@@ -1,152 +1,86 @@
-/* Steps 1 to 9: the chat with the number, the copies in the app, the copy shop, the mask at the entry, the code, the count, masking and truncation. */
+/* Steps 2 to 8: where the copies come from, the copy shop, what each part means, the mask at the entry, the code, the count, card or order */
 (function () {
-  var S = KIT.S, k = KIT, t = k.f10, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, RED = t.RED, L = t.L, at = t.at, G = t.R, CARD = t.CARD, MASK = t.MASK;
-  var RUN = 'Real run: qwen3.5:4b, public test number';
-  var red = function (x, y, w, h, o) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="none" stroke="' + RED + '" stroke-width="2.6"/>', KP(o)); };
+  var k = KIT, S = k.S, t = k.so, f = k.f10, v = k.studio, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, mix = t.mix, nb = function (s) { return s.replace(/ /g, '\u00a0'); };
+  var EDGE = '#8DA3C4', hop = function (q, a, h) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - (h || 18), z: (q.z || 0) + 36 }), v.IO], [a + 640, q]]; }, mid = { a: 'middle', s: w.bold };
+  var CARD = '4111 1111 1111 1111', SH = '•••• 1111', DARK = ['#6B7893', '#46536E', '#36425C', '#232C42', '#FFFFFF'];
 
-  // step 1: the chat, and the screen of the support worker
-  S[1] = function () {
-    var s = '', A = { x: 212, w: 404 }, C = { x: 644, w: 414 }, H = 420, m;
-    s += part(k.halo(136, 440, 40, 19) + k.draw('Figure', 136, 440, 1.22, Object.assign({ pose: 'phone' }, k.CAST.Zoe)) + label(136, 482, 'Zoe'), { on: 0, now: ['1@zoe'] });
-    s += part(k.win(A.x, 118, A.w, H, 'Support chat') + k.input(A.x + 16, 118 + H - 62, A.w - 32), KP({ on: 0 }));
-    s += t.msg(A, 186, ['My card ' + CARD, 'was charged twice this', 'month. Why?'], 1, { on: 2, now: ['2@card'], wait: '@asks' });
-    s += t.msg(A, 316, ['Double charge on', CARD + '? That', 'looks suspicious. Please', 'contact your bank ...'], 0, { on: 3, now: ['3@answer'], wait: '@writes' }) + t.note(A.x, 570, RUN, { on: 3, wait: '@writes' });
-    s += part(k.win(C.x, 118, C.w, H, 'Screen of the worker', 'serve'), KP({ on: 3, wait: '@support' })) + t.man(t.HELP, 1130, 440, 1.22, { on: 3, now: ['3@support'], wait: '@support' }, { pose: 'type' }) + t.txt(1130, 482, ['Support', 'worker'], { on: 3, wait: '@support' }, { a: 'middle' });
-    s += t.msg(C, 186, ['My card ' + MASK, 'was charged twice this', 'month. Why?'], 1, { on: 4, now: ['4@last'], wait: '@shows' });
-    s += t.msg(C, 316, ['Double charge on', MASK + '? That', 'looks suspicious. Please', 'contact your bank ...'], 0, { on: 4, wait: L(4, '@shows') + 250 });
-    s += t.lab(C.x + 14, 500, 'The number is hidden', { on: 5, now: ['5@hidden'], wait: '@hidden' });
-    s += t.lab(C.x, 592, 'Where is the full number now?', { on: 6, now: ['6@number'], wait: '@where' });
-    return { s: s };
-  };
-
-  // step 2: the places of the number in the app
-  var P2 = [[466, 118], [838, 118], [466, 368], [838, 368]], W2 = 346, H2 = 216;
+  // step 2: one message, eight copies
   S[2] = function () {
-    var s = '', X = 85, W = 300;
-    s += t.card(X, 118, W, ['Message of Zoe', 'My card', CARD, 'was charged twice ...'], { on: 0, now: ['1@message'] });
-    s += t.ar('M' + (X + W + 8) + ',198 H440', [456, 198], { on: 2, wait: '@puts' });
-    [['Prompt', t.BLUE, ['user:', 'My card', CARD], [2], 2, '@prompt', '1', '@one'], ['Log', t.TEAL, ['user:', CARD, 'reply:', CARD], [1, 3], 3, '@log', '2', '@two'], ['Trace', t.PLUM, ['agent, in and out:', '2 x ' + CARD, 'model, in and out:', '2 x ' + CARD], [1, 3], 4, '@trace', '4', '@four'], ['Answer', t.OLIVE, ['Double charge on', CARD + '?', 'That looks suspicious.'], [1], 5, '@answer', '1', '@one#2']].forEach(function (q, i) {
-      var g = P2[i], o = { on: q[4], wait: q[5] };
-      s += t.paper(g[0], g[1], W2, H2, q[0], q[1], Object.assign({ now: [q[4] + q[5]] }, o));
-      q[3].forEach(function (j) { s += part('<rect x="' + (g[0] + 14) + '" y="' + (g[1] + 72 + j * 32) + '" width="' + (W2 - 28) + '" height="31" rx="6" fill="#F4E2DD"/>', KP(o)); });
-      s += part(q[2].map(function (z, j) { return text(g[0] + 26, g[1] + 96 + j * 32, z, q[3].indexOf(j) < 0 ? { c: 'k' } : {}); }).join(''), KP(o));
-      s += part('<circle cx="' + (g[0] + W2 - 34) + '" cy="' + (g[1] + 32) + '" r="19" fill="#A06353"/>' + text(g[0] + W2 - 34, g[1] + 40.4, q[6], { a: 'middle', s: 'fill:#fff;font-weight:650' }), KP({ on: 6, wait: q[7] }));
+    var s = '', X = 262, at = function (x, y) { return { x: x, y: y, z: 0, rx: -13, ry: -5 }; }, PL = [['Prompt', 1, 2, '@prompt', '@one'], ['Log', 2, 3, '@log', '@two'], ['Trace', 4, 4, '@trace', '@four'], ['Answer', 1, 5, '@answer', '@number']], html = '', list = [];
+    s += w.who('Victor', 158, 440, 1.6, { on: 0, now: ['1@victor'] }) + part('<rect class="hl" x="' + (X - 6) + '" y="98" width="934" height="72" rx="13"/><rect class="sheet" x="' + X + '" y="104" width="922" height="60" rx="12"/>' + text(X + 26, 143, 'The message', B), KP({ on: 0, now: ['1@message'] })) + w.txt(X + 238, 143, 'My card ' + CARD + ' was charged twice.', { on: 1, wait: '@message' });
+    PL.forEach(function (p, j) {
+      var y = 236 + j * 92; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 40) + '" width="934" height="84" rx="13"/><rect class="sheet" x="' + X + '" y="' + (y - 34) + '" width="922" height="72" rx="12"/>' + text(X + 26, y + 9, p[0], B), KP({ on: p[2], now: [p[2] + p[3]], wait: p[3] })) + w.txt(X + 896, y + 9, p[1] === 1 ? '1 copy' : p[1] + ' copies', { on: p[2], now: [p[2] + p[4]], wait: p[4] }, { a: 'end', s: w.bold });
+      for (var i = 0; i < p[1]; i++) (function (i) { var id = 'g2' + j + i, q = at(500 + i * 144, y + 2); html += v.solid(id, '… 1111', 126, 42, 'clay', { d: 26, fs: 24, r: 11 }); var m = {}; m[p[2]] = function () { return v.slide(q, L(p[2], p[4], 0) + i * 190, 560, 180); }; list.push({ id: id, at: function (n) { return n >= p[2] && q; }, m: m }); })(i);
     });
-    s += t.big(X, 344, '8 full copies', { on: 6, wait: '@answer' }) + t.txt(X, 378, 'of one number', { on: 6, wait: '@answer' }, { c: 'k' });
-    s += t.card(X, 424, W, ['Screen of the worker', 'My card', MASK], { on: 7, now: ['7@screen'], wait: L(7, '@app') }, GREEN) + t.note(X, 612, 'Real run: qwen3.5:4b, tracer.py', { on: 1, wait: '@computer' });
-    return { s: s };
+    s += v.scene(html, { on: 0 }, 'g2', [2600, '50% 50%']) + part(label(0, 596, '8 full copies of one number', null, { left: X }), { on: 5, now: ['5@eight'], wait: '@eight' }) + w.txt(X + 922, 604, 'The screen: only here it is hidden', { on: 6, now: ['6@screen'], wait: '@screen' }, { a: 'end' }) + w.note(X, 646, 'Real run: qwen3.5:4b, a public test number', { on: 2, wait: '@prompt' });
+    return { s: s, dy: -6, go: t.act(6, list) };
   };
 
-  // the five landlords as five houses with a page for each
-  var HX = 664, HS = 108;
-  var houses = function (y, o) { var s = '', i, w = k.when(o.on, o.wait); for (i = 0; i < 5; i++) s += part(k.halo(HX + 40 + i * HS, y, 44, 20) + k.draw('HomeHouse', HX + 40 + i * HS, y, .5, {}), KP(Object.assign({}, o, { wait: w + i * 150 }))); return s; };
-  // step 3: Carl copies first
+  // step 3: the copy shop, one time
   S[3] = function () {
-    var s = '', X = 660, W = 362, z = at(G, -30, -42), c = at(G, -32, 20), q = at(G, 40, 22);
-    s += t.room('CopyShop', { on: 0 }) + t.zoe(z[0], z[1], 1.8, { on: 0, now: ['1@zoe'] }, { pose: 'stand' });
-    s += t.man(t.CARL, c[0], c[1], 1.8, { on: 0, now: ['1@carl', '3@carl', '6@carl'] }, { pose: 'carry' }) + t.thing('CopierPages', q, 1.62, { on: 0, off: 3, now: [] }) + t.thing('CopierPages', q, 1.62, { on: 3, now: ['3@makes'], wait: 0 }, { pages: 'full' });
-    s += part(label(c[0], c[1] + 36, 'Carl'), KP({ on: 0 }));
-    s += houses(410, { on: 2, now: ['2@landlord', '4@landlords'], wait: '@five' }) ;
-    s += t.stm(X, 118, W, 'Carl', { on: 3, now: ['3@bank'], wait: '@prints' }) + t.note(X + W + 16, 142, 'Example', { on: 3, wait: '@prints' });
-    s += t.pages(HX + 4, 446, 5, HS, 'full', { on: 4, now: ['4@sends', '7@number'], wait: '@sends' });
-    s += part(k.bubble(z[0] + 22, z[1] - 246, 'Did you cover your number?', z[0]), KP({ on: 5, off: 6, wait: '@did' }));
-    s += t.pen(X, 118, W, 'Carl', { on: 6, wait: '@covers' }, 1) + part(k.draw('InkPen', X + W + 24, 304, 1, {}), KP({ on: 6, wait: '@takes' }));
-    s += t.lab(HX, 584, 'Five full numbers at five landlords', { on: 7, now: ['7@number'], wait: '@already' });
+    var s = '', R = { x: 330, y: 396, f: 1.5 }, c = f.at(R, -32, 20), z = f.at(R, -30, -42), q = f.at(R, 40, 22), X = 690, HX = X + 20;
+    s += f.room('CopyShop', { on: 0 }, R) + f.thing('CopierPages', q, 1.5, { on: 0, off: '6@five', now: [] }, { pages: 'full' }) + f.thing('CopierPages', q, 1.5, { on: 6, now: ['6@safe'], wait: '@five' }, { pages: 'black' });
+    s += f.man(f.CARL, c[0], c[1], 1.66, { on: 0, now: ['1@carl', '2@he', '3@he'] }, { pose: 'carry' }) + part(label(c[0], c[1] + 36, 'Carl'), { on: 0, now: ['1@carl'] }) + f.zoe(z[0], z[1], 1.66, { on: 5, now: ['5@zoe', '6@she'], wait: '@friend' }, { pose: 'stand' }) + part(label(z[0] - 6, z[1] - 196, 'Zoe'), { on: 5, now: ['5@zoe'], wait: '@friend' });
+    s += part(k.paper(X, 104, 494, 246, 'Carl: copies first', BAD), KP({ on: 0, now: [] })) + f.pages(HX, 176, 5, 82, 'full', { on: 2, now: ['2@copies', '4@number'], wait: '@five' }, .82) + w.txt(HX, 298, '5 landlords can read it', { on: 4, now: ['4@read'], wait: '@landlords' }, w.BAD) + w.txt(HX, 330, 'His own page is clean, but too late', { on: 3, now: ['3@page'], wait: '@covers' }, { c: 'k' });
+    s += part(k.draw('InkPen', X + 452, 240, 1.2, {}), KP({ on: 3, off: '5@pen', wait: '@pen' }));
+    s += part(k.paper(X, 372, 494, 246, 'Zoe: the pen first', GREEN), KP({ on: 5, now: [], wait: '@zoe' })) + part(k.draw('InkPen', X + 452, 508, 1.2, {}), KP({ on: 5, wait: '@pen' })) + f.pages(HX, 444, 5, 82, 'black', { on: 5, now: ['5@copies'], wait: '@five' }, .82) + w.txt(HX, 566, 'One line, five safe copies', { on: 6, now: ['6@one', '6@safe'], wait: '@one' }, w.G);
     return { s: s };
   };
 
-  // step 4: three pairs
+  // step 4: a table that fills row by row
   S[4] = function () {
-    var s = '', X = 85, W = 440, R = 640, Y = [118, 270, 422], z = 1.22, a = function (i, o) { return t.ar('M' + (X + W + 14) + ',' + (Y[i] + 58) + ' H' + (R - 34), [R - 22, Y[i] + 58], o); };
-    s += t.card(X, Y[0] + 5, W, ['Message of Zoe', 'My card ' + CARD], { on: 0, now: ['2@message'] }, RED);
-    s += t.card(X, Y[1] + 5, W, ['Prompt, log, trace', 'My card ' + CARD], { on: 0, now: ['3@prompt'] }, RED) + t.card(X, Y[2] + 5, W, ['Screen of the worker', 'My card ' + MASK], { on: 0, now: ['4@screen'] }, GREEN);
-    s += a(0, { on: 2, wait: '@like' }) + a(1, { on: 3, wait: '@like' }) + a(2, { on: 4, wait: '@like' });
-    s += t.pages(R, Y[0], 1, 0, 'full', { on: 2, now: ['2@statement'], wait: '@statement' }, z) + t.txt(R + 108, Y[0] + 66, 'Bank statement of Carl', { on: 2, wait: '@statement' });
-    s += t.pages(R, Y[1], 5, 106, 'full', { on: 3, now: ['3@copies', '5@copies'], wait: '@five' }, z);
-    s += t.pages(R, Y[2], 1, 0, 'all', { on: 4, now: ['4@page', '5@page'], wait: '@own' }, z) + t.txt(R + 108, Y[2] + 52, ['His own page:', 'clean, but too late'], { on: 4, wait: '@black' });
-    s += t.man(t.CARL, 1110, 540, 1.7, { on: 0, now: ['1@carl'] }, { pose: 'stand', flip: 1 });
-    s += t.lab(X, 594, 'Hide the number before the first copy', { on: 6, now: ['6@hide'], wait: '@hide' });
+    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 112, C1 = 130, C2 = 640, y = function (i) { return Y + HD + 3 + i * H + H / 2; };
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(C1, Y + 36, 'In the copy shop', B) + text(C2, Y + 36, 'In your app', B), KP({ on: 0 }));
+    [['The account number', 'The card number', 'It comes with the message', 1, '@account', '@card', '@message'], ['The five copies', 'Prompt, log and trace', 'And each other place that saves text', 2, '@copies', '@prompt', '@place'], ['The page of Carl', 'The clean screen', 'It changes nothing for the copies', 3, '@page', '@screen', '@nothing'], ['The pen of Zoe', 'The mask at the entry', 'In the first code that gets the message', 4, '@pen', '@mask', '@code']].forEach(function (r, i) {
+      var py = y(i); if (i) s += part('<path d="M' + (X + 24) + ',' + (py - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+      s += part('<rect class="hl" x="' + (C1 - 14) + '" y="' + (py - 30) + '" width="390" height="60" rx="8"/>' + text(C1, py + 8, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + w.ar('M540,' + py + ' H604', [616, py], { on: r[3], wait: r[5] });
+      s += part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (py - 42) + '" width="520" height="84" rx="8"/>' + text(C2, py - 6, r[1], B), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(C2, py + 27, r[2], { on: r[3], wait: L(r[3], r[6]) + 500 }, { c: 'k' });
+    });
     return { s: s };
   };
 
-  // step 5: Zoe covers the number, and then she copies
+  // step 5: the mask stands before the app, and each copy is short
   S[5] = function () {
-    var s = '', X = 660, W = 362, z = at(G, -44, 10), q = at(G, 40, 22), Y = X + W + 24;
-    s += t.room('CopyShop', { on: 0 }) + t.zoe(z[0], z[1], 1.8, { on: 0, now: ['1@zoe'] }, { pose: 'carry' }) + part(label(z[0], z[1] + 36, 'Zoe'), KP({ on: 0 }));
-    s += t.thing('CopierPages', q, 1.62, { on: 0, off: 5, now: [] }) + t.thing('CopierPages', q, 1.62, { on: 5, now: ['5@makes'], wait: 0 }, { pages: 'black' });
-    s += t.stm(X, 118, W, 'Zoe', { on: 0, now: ['1@statement'] }) + part(k.draw('InkPen', X + 190, 452, 1, {}), KP({ on: 1, off: 4, wait: '@pen' }));
-    s += t.txt(Y, 216, 'needed', { on: 2, wait: '@name' }, { s: 'fill:' + GREEN }) + t.txt(Y, 262, 'needed', { on: 2, wait: '@income' }, { s: 'fill:' + GREEN }) + t.txt(Y, 308, 'not needed', { on: 2, wait: '@not' }, { s: 'fill:#8E4636' });
-    s += t.pen(X, 118, W, 'Zoe', { on: 3, wait: '@covers' });
-    s += t.card(X, 372, 290, ['Two accounts of Zoe', '... 2831  and  ... 9047'], { on: 4, off: 5, now: ['4@digits'], wait: '@two' });
-    s += t.pages(HX + 4, 392, 5, HS, 'black', { on: 5, now: ['5@copy', '6@copies'], wait: '@five' }, 1, 220) + t.lab(HX, 540, 'One black line, five safe copies', { on: 6, now: ['6@five'], wait: '@one' });
-    s += t.note(HX, 612, 'Example numbers', { on: 0 });
-    return { s: s };
+    var s = '', X = 96, at = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -13, ry: -5 }; }, N0 = at(250, 262), M = at(560, 262), CP = [0, 1, 2].map(function (i) { return at(1010, 172 + i * 90); }), html;
+    html = v.shade('g5g', 1080, 70, .1) + v.solid('g5n', CARD, 300, 74, 'sky', { d: 44, fs: 27, r: 16 }) + v.solid('g5t', SH, 180, 60, DARK, { d: 34, fs: 28, r: 14 }) + ['Prompt', 'Log', 'Trace'].map(function (q, i) { return v.solid('g5c' + i, q + '&nbsp;&nbsp;' + SH, 300, 66, DARK, { d: 40, fs: 27, r: 15 }); }).join('') + v.solid('g5m', 'Mask', 170, 190, 'violet', { d: 110, fs: 36, r: 24 });
+    s += v.scene(html, { on: 0 }, 'g5', [2600, '50% 35%']) + w.ar('M416,262 H444', [458, 262], { on: 1, wait: '@puts' }) + [0, 1, 2].map(function (i) { return w.ar('M664,262 C740,262 760,' + (172 + i * 90) + ' 826,' + (172 + i * 90), [840, 172 + i * 90], { on: 3, wait: L(3, '@copies') + i * 200 }); }).join('');
+    s += part(label(560, 128, 'The entry of the app'), { on: 1, now: ['1@entry'], wait: '@entry' }) + part(label(250, 340, 'The full number stops here'), { on: 2, now: ['2@full'], wait: '@full' });
+    s += w.term(X, 420, 530, 122, 'The text after the mask', { on: 2, now: [], wait: 0 }) + w.cmd(X + 12, 496, 506, 'My card [CARD ending 1111] …', { on: 2, now: ['2@text', '2@digits', '3@text'], wait: '@text' });
+    s += t.duo(X + 558, 420, 530, 'The support worker knows the card', 'By the last four digits', { on: 4, now: ['4@worker'], wait: '@worker' }, GREEN, 0, { on: 4, wait: '@digits' }) + t.duo(X + 558, 530, 530, 'The model can still help', 'It does not need the full number', { on: 5, now: ['5@model'], wait: '@model' }, GREEN, 0, { on: 5, wait: '@need' });
+    return { s: s, go: t.act(5, [{ id: 'g5g', at: function () { return { x: 640, y: 392, z: -240 }; } }, { id: 'g5n', at: function () { return N0; }, m: { 2: function () { return hop(N0, L(2, '@full', 0), 14); } } }, { id: 'g5m', at: function (n) { return n > 0 && M; }, m: { 1: function () { return v.drop(M, L(1, '@mask', 0), 720, 200); }, 2: function () { return hop(M, L(2, '@replaces', 0), 14); } } }, { id: 'g5t', at: function () { return null; } }].concat(CP.map(function (q, i) { return { id: 'g5c' + i, at: function (n) { return n > 2 && q; }, m: { 3: function () { var a = L(3, '@copies', 0) + i * 200 + 200, P = mix(M, { z: -80, s: .001 }); return [[0, P], [a, P], [a + 40, mix(P, { s: .4 }), v.OUT], [a + 800, q]]; } } }; }))) };
   };
 
-  // step 6: the entry of the app, and below it the copy shop
+  // step 6: the function
   S[6] = function () {
-    var s = '', X = 85, M = 446, R = 802, V = 384;
-    s += t.txt(X, 134, 'In the app', { on: 0 }, B) + t.card(X, 158, 286, ['My card', CARD, 'was charged ...'], { on: 0, now: ['1@message'] }, RED);
-    s += t.ar('M' + (X + 296) + ',222 H' + (M - 20), [M - 8, 222], { on: 1, wait: '@entry' }) + t.card(M, 158, 300, ['Entry', 'My card', MASK], { on: 1, now: ['1@entry', '3@mask'], wait: '@entry' }).replace('>My card<', '><').replace('>' + MASK + '<', '><');
-    s += t.txt(M + 22, 230, ['My card', CARD], { on: 1, off: '2@replaces', wait: '@entry' }) + t.txt(M + 22, 230, ['My card', MASK], { on: 2, wait: L(2, '@replaces') + 450 });
-    s += part('<rect x="' + (M + 176) + '" y="172" width="104" height="36" rx="18" fill="' + GREEN + '"/>' + text(M + 228, 198.4, 'Mask', { a: 'middle', s: 'fill:#fff;font-weight:650' }), KP({ on: 3, wait: '@mask' }));
-    ['Prompt', 'Log', 'Trace'].forEach(function (q, i) { var y = 118 + i * 72, w = ['@prompt', '@log', '@trace'][i]; s += part(t.hl(R, y, V, 58) + '<rect class="sheet" x="' + R + '" y="' + y + '" width="' + V + '" height="58" rx="10"/><path d="M' + R + ',' + (y + 10) + ' v38" stroke="' + [t.BLUE, t.TEAL, t.PLUM][i] + '" stroke-width="4" stroke-linecap="round"/>' + text(R + 22, y + 37, q, B), KP({ on: 4, now: ['5' + w].concat(i ? [] : ['6@model']), wait: L(4, '@copies') + i * 150 })) + t.txt(R + 120, y + 37, MASK, { on: 5, wait: w }); });
-    s += t.ar('M' + (M + 308) + ',222 H' + (R - 22), [R - 10, 222], { on: 4, wait: '@makes' });
-    s += part('<path d="M85,356 H1184" stroke="#D5D9E2" stroke-width="1.6"/>', KP({ on: 0 })) + t.txt(X, 398, 'In the copy shop', { on: 0 }, B);
-    s += t.pages(X + 86, 432, 1, 0, 'full', { on: 0, now: [] }, 1.3) + t.ar('M' + (X + 288) + ',492 H' + (M - 20), [M - 8, 492], { on: 3, wait: '@work' });
-    s += t.pages(M + 84, 432, 1, 0, 'black', { on: 3, now: ['3@pen'], wait: '@work' }, 1.3, 0) + part(k.draw('InkPen', M + 186, 516, .95, {}), KP({ on: 3, wait: '@black' }));
-    s += t.ar('M' + (M + 308) + ',492 H' + (R - 22), [R - 10, 492], { on: 4, wait: '@copy' }) + t.thing('CopierPages', [R + 62, 552], 1.35, { on: 4, now: ['4@machine'], wait: '@copy' }, { pages: 'black' });
-    s += t.pages(R + 160, 446, 3, 38, 'black', { on: 4, now: [], wait: '@machine' }, 1).replace(/class="sheet"/g, 'class="sheet pile"');
-    s += t.lab(R, 614, 'The model does not need it', { on: 6, now: ['6@without'], wait: '@model' });
+    var s = '', X = 96, W = 1088, LN = [[C.k('def') + ' ' + C.f('safe_chat') + '(user_text):', 0, 0, ['1@function']], ['    masked, cards = ' + C.f('mask_pii') + '(user_text)', 2, '@masks', ['2@masks', '2@message']], ['    reply = ' + C.f('chat') + '([{' + C.s('"role"') + ': ' + C.s('"user"') + ', ' + C.s('"content"') + ': masked}])', 3, '@sends', ['3@masked', '3@model']], ['    reply, _ = ' + C.f('mask_pii') + '(reply)', 4, '@masks', ['4@answer', '4@model']], ['    log.' + C.f('write') + '({' + C.s('"user"') + ': masked, ' + C.s('"reply"') + ': reply, ' + C.s('"cards_masked"') + ': cards})', 5, '@writes', ['5@log', '5@number', '6@line']]];
+    s += w.ide(X, 104, W, 300, 'safe_chat.py, shortened', { on: 0, now: [] }) + LN.map(function (q, i) { return w.src(X + 12, 188 + i * 44, W - 24, i + 1, q[0].replace(/^    /, nb('    ')), { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += [['1', 'Mask the text', 2, '@masks'], ['2', 'Call the model', 3, '@model'], ['3', 'Mask the answer', 4, '@answer'], ['4', 'Write the log', 5, '@log']].map(function (q, i) { var x = X + i * 279; return part('<rect class="hl" x="' + (x - 6) + '" y="424" width="263" height="70" rx="13"/><rect class="sheet" x="' + x + '" y="430" width="251" height="58" rx="12"/>', KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })) + t.num(x + 30, 459, q[0], { on: q[2], wait: q[3] }) + w.txt(x + 56, 467, q[1], { on: q[2], wait: q[3] }, B); }).join('');
+    s += t.duo(X, 514, W, 'The log line at the top?', 'Then the full number is in the file again', { on: 6, now: ['6@top', '6@full'], wait: '@somebody' }, BAD, 0, { on: 6, wait: '@full' });
     return { s: s };
   };
 
-  // step 7: the function safe_chat
+  // step 7: eight trays with ten tiles each. Clay: the full number is there
   S[7] = function () {
-    var s = '', T = k.tok, X = 85, W = 690, Y = 830, V = 354, H = 104, yl;
-    s += t.paper(X, 118, W, 412, 'safe_chat.py, shortened', '#8793AC', { on: 0 });
-    [[T.k('def') + ' safe_chat(user_text):', ['1@function']], ['  masked, cards = mask_pii(user_text)', ['2@masks']], ['  reply = chat([{..., ' + T.s('"content"') + ': masked}])', ['3@masked']], ['  reply, _ = mask_pii(reply)', ['4@answer']], ['  log.write({' + T.s('"user"') + ': masked, ' + T.s('"reply"') + ': reply})', ['5@writes', '6@log']], ['  ' + T.k('return') + ' reply', []]].forEach(function (q, i) { var y = 214 + i * 52; s += part(k.hi(X + 12, y, W - 24) + k.mono(X + 24, y + 8, q[0]), { cls: 'code', on: 0, now: q[1] }); });
-    [['Message', MASK, 2, '@message', t.BLUE], ['Prompt', MASK, 3, '@model', t.BLUE], ['Answer', 'mask again', 4, '@mask', t.OLIVE], ['Log', 'masked texts only', 5, '@log', t.TEAL]].forEach(function (q, i) {
-      var y = 118 + i * 106;
-      s += part(t.hl(Y, y, V, H - 10) + '<rect class="sheet" x="' + Y + '" y="' + y + '" width="' + V + '" height="' + (H - 10) + '" rx="10"/><path d="M' + Y + ',' + (y + 10) + ' v' + (H - 30) + '" stroke="' + q[4] + '" stroke-width="5" stroke-linecap="round"/>' + text(Y + 24, y + 38, (i + 1) + '. ' + q[0], B), KP({ on: 0, now: [q[2] + q[3]] }));
-      var f = i === 3 ? '6@full' : 99; s += t.txt(Y + 24, y + 72, q[1], { on: q[2], off: f, wait: q[3] }) + t.badge(Y + V - 36, y + 47, 1, { on: q[2], off: f, wait: L(q[2], q[3]) + 300 });
-    });
-    s += t.txt(Y + 24, 508, 'the full number', { on: 6, wait: L(6, '@full') + 350 }) + t.badge(Y + V - 36, 483, 0, { on: 6, wait: L(6, '@full') + 350 });
-    yl = 214 + 4 * 52; s += t.ar('M' + (X + W + 6) + ',' + yl + ' H796 V214 H' + (X + W + 14), [X + W + 4, 214], { on: 6, wait: '@moves' }, 180, '#A06353');
-    s += t.lab(X, 586, 'Log at the top: the full number is in the file', { on: 6, now: ['6@full'], wait: '@full' });
-    return { s: s };
+    var s = '', CX = [370, 598, 826, 1054], RY = [218, 420], TW = 206, html = '', list = [], CNT = [[10, 10, 10, 2], [0, 0, 0, 0]], WD = ['@prompts', '@logs', '@traces'];
+    s += ['Prompt', 'Log', 'Trace', 'Answer'].map(function (q, i) { return w.txt(CX[i], 128, q, { on: 1, wait: '@ten' }, { a: 'middle', s: w.bold }); }).join('');
+    s += [['Mask only on', 'the screen', 2, '@old'], ['Mask at', 'the entry', 4, '@new']].map(function (q, j) { return part('<rect class="hl" x="88" y="' + (RY[j] - 42) + '" width="166" height="84" rx="10"/>' + text(98, RY[j] - 6, q[0], B) + text(98, RY[j] + 26, q[1], B), KP({ on: 0, now: [q[2] + q[3]] })); }).join('');
+    RY.forEach(function (ry, j) { CX.forEach(function (cx, i) {
+      var P = { x: cx, y: ry, rx: -14, ry: -4 }, id = 'g7' + j + i, n0 = j ? 4 : i === 3 ? 3 : 2, a0 = function () { return j ? L(4, '@none', 0) + i * 260 : i === 3 ? L(3, '@two', 0) : L(2, WD[i], 0); };
+      html += v.glass(id + 'w', TW, 96, '', { d: 60, r: 20, e: 6 }); list.push({ id: id + 'w', at: function () { return P; } });
+      for (var n = 0; n < 10; n++) (function (n) { var q = v.on(P, { x: -TW / 2 + 35 + (n % 5) * 34, y: n < 5 ? -20 : 20, z: -14 }), bad = n < CNT[j][i], m = {}; html += v.solid(id + n, '', 28, 33, bad ? 'clay' : 'mint', { d: 26, r: 8 }); m[n0] = function () { return v.drop(q, a0() + n * 45, 420, 80); }; list.push({ id: id + n, at: function (b) { return b >= n0 && q; }, m: m }); })(n);
+      s += w.txt(cx, ry + 84, CNT[j][i] + ' of 10', { on: n0, now: [], wait: j ? L(4, '@none') + i * 260 + 400 : i === 3 ? '@two' : WD[i] }, { a: 'middle', s: CNT[j][i] ? w.BAD.s : w.G.s });
+    }); });
+    s += v.scene(html, { on: 0 }, 'g7', [2600, '50% 45%']) + t.duo(96, 536, 760, 'The answers still help', 'The question is about a payment', { on: 5, now: ['5@useful'], wait: '@useful' }, GREEN, 0, { on: 5, wait: '@payment' }) + w.note(886, 590, 'Runs with the full number', { on: 2, wait: '@old' });
+    return { s: s, go: t.act(5, list) };
   };
 
-  // step 8: ten runs in each version
+  // step 8: a card and an order, both with sixteen digits
   S[8] = function () {
-    var s = '', X = 85, C = 214, Y = 780, V = 404, C2 = { x: Y, w: V };
-    [['Mask only on the screen', 128, 2, '@screen'], ['Mask at the entry', 372, 4, '@entry']].forEach(function (g, a) {
-      s += t.txt(X, g[1] + 10, g[0], { on: 0 }, B);
-      ['Prompt', 'Log', 'Trace', 'Answer'].forEach(function (q, i) {
-        var y = g[1] + 50 + i * 42, bad = a ? 0 : i < 3 ? 10 : 2, on = a ? 4 : i < 3 ? 2 : 3, w = a ? '@none' : i < 3 ? ['@prompts', '@logs', '@traces'][i] : '@two';
-        s += part('<rect class="hl" x="' + (X - 10) + '" y="' + (y - 21) + '" width="680" height="42" rx="8"/>' + text(X, y + 8, q), KP({ on: 0, now: [on + w] }));
-        s += k.cells(C, y, 10, 10, function () { return 'off'; }, { on: 0, off: on + w, wait: 0, step: 0 }, 32, 38) + k.cells(C, y, 10, 10, function (j) { return a || (i === 3 && j !== 1 && j !== 7) ? 'ok' : 'bad'; }, { on: on, wait: a ? L(4, w) + i * 120 : w, step: 20 }, 32, 38);
-        s += part(text(598, y + 8, bad + ' of 10'), KP({ on: on, wait: a ? L(4, w) + i * 120 : w }));
-      });
-    });
-    s += t.note(X, 612, 'Cross: the full number is there. Real runs of qwen3.5:4b', { on: 0 });
-    s += part(k.win(Y, 118, V, 340, 'Support chat'), KP({ on: 0 })) + t.msg(C2, 184, ['My card ' + CARD, 'was charged twice ...'], 1, { on: 0, now: ['1@question'] });
-    s += t.msg(C2, 282, ['... Check your transaction', 'history on our app for', 'details ...'], 0, { on: 5, now: ['5@answer'], wait: '@answer' });
-    s += t.card(Y, 494, V, ['Screen of the worker', 'My card ' + MASK], { on: 0, now: ['6@worker'] }, GREEN);
-    return { s: s };
-  };
-
-  // step 9: masking, truncation, and the digits that can stay
-  S[9] = function () {
-    var s = '', X = 85, W = 520, R = 664, N = '4111111111111111', gx = 292, st = 56, y0 = 398, name = function (y, a, o) { return t.txt(X, y + 8, a, o); };
-    s += t.paper(X, 118, W, 200, 'Masking', t.BLUE, { on: 2, now: ['3@masking'], wait: L(2, '@hide') }).replace('>Masking<', '><') + t.txt(X + 26, 161, 'Masking', { on: 3, wait: '@masking' }, B) + t.txt(X + 26, 161, 'Hidden on the screen', { on: 2, off: '3@masking', wait: '@hide' }, { c: 'k' });
-    s += t.txt(X + 26, 222, 'Screen', { on: 2, wait: '@screen' }, { c: 'k' }) + t.txt(X + 180, 222, '**** **** **** 1111', { on: 2, wait: '@screen' }) + t.txt(X + 26, 276, 'Database', { on: 2, wait: '@database' }, { c: 'k' }) + t.txt(X + 180, 276, CARD, { on: 2, wait: '@full' });
-    s += t.paper(R, 118, W, 200, 'Truncation', t.PLUM, { on: 4, now: ['5@truncation'], wait: '@remove' }).replace('>Truncation<', '><') + t.txt(R + 26, 161, 'Truncation', { on: 5, wait: '@truncation' }, B) + t.txt(R + 26, 161, 'Removed from the copy', { on: 4, off: '5@truncation', wait: '@remove' }, { c: 'k' });
-    s += t.txt(R + 26, 222, 'Database', { on: 4, wait: '@stored' }, { c: 'k' }) + t.txt(R + 180, 222, '4111 11** **** 1111', { on: 4, wait: '@stored' }) + t.txt(R + 26, 276, 'The six digits are gone', { on: 4, wait: '@nobody' });
-    s += name(y0, 'Card number', { on: 0 }) + t.grid(gx, y0, st, function (i) { return [N[i]]; }, { on: 0 });
-    s += name(y0 + 72, 'Stored copy', { on: 6, wait: '@stored' }) + t.grid(gx, y0 + 72, st, function (i) { return i < 8 || i > 11 ? [N[i], 'blue'] : ['', 'gone']; }, { on: 6, wait: '@stored' }, 40);
-    s += name(y0 + 144, 'Model', { on: 7, wait: '@model' }) + t.grid(gx, y0 + 144, st, function (i) { return i > 11 ? [N[i], 'ok'] : ['', 'gone']; }, { on: 7, wait: '@last' }, 30);
-    s += t.note(X, 612, 'Rule: PCI Security Standards Council, FAQ 1091. The digits that stay: the first eight and four others', { on: 6, wait: '@rule' });
+    var s = '', X = 96, W = 530, X2 = X + 558;
+    s += [['A card', CARD, 1, '@numbers', '@hide'], ['An order', '1234 5678 9012 3456', 3, '@order', '@sixteen']].map(function (q, i) { var x = i ? X2 : X; return part(k.paper(x, 104, W, 150, q[0], i ? NAVY : BAD), KP({ on: i ? 3 : 0, now: i ? ['3@order'] : ['1@numbers'], wait: i ? '@customer' : 0 })) + part('<text x="' + (x + 28) + '" y="214" style="font-size:34px;font-weight:650">' + q[1] + '</text>', KP({ on: q[2], now: [q[2] + q[4]], wait: q[3] })); }).join('');
+    s += w.ide(X, 276, 1088, 118, 'The simple rule', { on: 2, now: ['2@rule'], wait: 0 }) + w.src(X + 12, 362, 1064, 1, 're.' + C.f('sub') + '(' + C.s('r"\\d{4} \\d{4} \\d{4} \\d{4}"') + ', ' + C.s('"[HIDDEN]"') + ', text)', { on: 2, now: ['2@sixteen', '4@rule'], wait: '@hide' });
+    s += w.term(X, 416, W, 122, 'The card', { on: 2, now: [], wait: '@digits' }) + w.cmd(X + 12, 492, W - 24, 'My card [HIDDEN] …', { on: 2, wait: L(2, '@digits') + 300 }) + w.term(X2, 416, W, 122, 'The order', { on: 4, now: [], wait: 0 }) + w.cmd(X2 + 12, 492, W - 24, 'Where is my order [HIDDEN]?', { on: 4, now: ['4@hides', '4@find'], wait: '@hides' }, 1);
+    s += w.txt(X2, 584, 'Nobody can find this order', { on: 4, wait: '@cannot' }, w.BAD) + w.txt(X, 584, 'A false alarm:', { on: 5, now: ['5@alarm'], wait: '@mistake' }, B) + w.txt(X + 160, 584, 'the mask hides too much', { on: 5, wait: '@alarm' });
     return { s: s };
   };
 })();

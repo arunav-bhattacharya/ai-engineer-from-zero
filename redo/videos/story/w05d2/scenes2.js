@@ -11,7 +11,7 @@
     s += q(1, '[1] # Payment queue is stuck ## Check the queue Run `make queue-status`. If more …', 1, a, ['1@five']);
     s += q(2, '[2] is stuck. Then read the last error in the log of the worker.', 1, a + 200, ['1@five', '2@end']) + q(3, '    ## Restart the worker Stop the import job first, because it writes to the …', 1, a + 200, ['1@five', '2@start']);
     s += q(4, '[3] job first, because it writes to the same queue. If you do not stop it,', 1, a + 400, ['1@five', 3], 0) + q(5, '    customers pay two times. Then run `make restart-worker`. The queue is …', 1, a + 400, ['1@five', '3@bot']);
-    s += q(6, '[4] run `make restart-worker`. The queue is empty again after about 10 minutes.', 1, a + 600, ['1@five']) + q(7, '    ## Who to call | Time | Team | Channel | |---|---|---| | Day | Payments | #payments', 1, a + 600, ['1@five', '4@table', '5@cut']);
+    s += q(6, '[4] run `make restart-worker`. The queue is empty again after about 10 minutes.', 1, a + 600, ['1@five']) + q(7, '    ## Who to call | Time | Team | Channel | |---|---|---| | Day | Payments | …', 1, a + 600, ['1@five', '4@table', '5@cut']);
     s += q(8, '[5] … | Day | Payments | #payments | | Night | On-call | #night |', 1, a + 800, ['1@five']);
     var cd = function (i, n, l, b, wt, wt2) { return d.duo(X + i * 370, 506, 348, n, l, { on: b, now: [b === 5 ? '5@missing' : b], wait: wt }, '#C07F6E', { c: 'badt' }, { on: b, wait: wt2 }); };
     s += cd(0, 'Chunk 2', 'Two topics in one chunk', 2, '@two', '@topic') + cd(1, 'Chunk 3', 'Which job?', 3, '@three', '@which') + part('', { on: 0 });

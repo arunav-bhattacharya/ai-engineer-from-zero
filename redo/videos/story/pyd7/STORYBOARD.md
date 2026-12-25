@@ -1,8 +1,8 @@
 # Build: a bill-summary CLI: storyboard
 
-**Claim:** A small tool that you can trust has one job for each file, reports its bad rows, tests its network call with a fake client, and sends one key with each try.
+**Claim:** One job for each file, a rule for each field, a client that you pass in, and one key for each file.
 
-**The idea:** Victor builds a tool that reads ten payments, prints a summary and sends it. Two rows are bad and the network can fail. The treasurer of his club does the same work with paper slips, two trays and letters that have a number.
+**The idea:** Victor's quick script gives a wrong total without an error, and a second start sends the report again. The treasurer of his club puts bad slips into another tray, and gives a letter a number. Victor builds the same into a small tool: four files, rules, a fake client in the tests, two outputs and a key.
 
 | Real thing | In the story |
 |---|---|
@@ -14,229 +14,200 @@
 ## Where the comparison stops
 
 1. The office reads the number because a person looks at it. A server does it only if its code saves the key.
-2. The hash of the file is the key, so a file with one more row counts as new work.
+2. The key comes from the file. A file with one more row is new work for the server.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A small tool for the terminal | Flat | 16 s |
-| 2 | Two things go wrong | Flat | 18 s |
-| 3 | Each file has one job | Flat | 18 s |
-| 4 | One file touches the network | Flat | 15 s |
-| 5 | Four steps, four checkpoints | Flat | 12 s |
-| 6 | An empty project | Flat | 25 s |
-| 7 | The first checkpoint | Flat | 23 s |
-| 8 | Two of ten rows break a rule | Flat | 27 s |
-| 9 | Skip the row, count the rest | Flat | 22 s |
-| 10 | Ten slips on a desk | 3D | 25 s |
-| 11 | Try again, or stop | Flat | 15 s |
-| 12 | Pass the client in | Flat | 20 s |
-| 13 | Pass the waiting in, too | Flat | 13 s |
-| 14 | A report that cannot be read | Flat | 21 s |
-| 15 | Two output streams | Flat | 21 s |
-| 16 | Did the server save it? | Flat | 23 s |
-| 17 | A letter with a number | 3D | 26 s |
-| 18 | A key from the file | Flat | 29 s |
-| 19 | A tool that he can trust | Flat | 32 s |
+| 1 | Twelve dollars too low |  | 38 s |
+| 2 | The quick script |  | 26 s |
+| 3 | Ten slips on a desk |  | 21 s |
+| 4 | A letter with a number |  | 21 s |
+| 5 | Four files, four jobs |  | 27 s |
+| 6 | An empty project first |  | 25 s |
+| 7 | A rule for each field |  | 26 s |
+| 8 | Loud, but not dead |  | 23 s |
+| 9 | A test without a server |  | 31 s |
+| 10 | Try again, or stop |  | 23 s |
+| 11 | Two ways out |  | 28 s |
+| 12 | A key from the file |  | 26 s |
+| 13 | The same file two times |  | 25 s |
+| 14 | When do you build such a tool? |  | 32 s |
+| 15 | Dos and don'ts |  | 28 s |
+| 16 | The whole picture, and your turn |  | 28 s |
 
-Total: about 6:41.
+Total: about 7:06.
 
-### 1. A small tool for the terminal
+### 1. Twelve dollars too low
 
-**Picture:** Victor. A file of payments, the tool, a summary, a server.
+**Picture:** Victor next to a machine out of one block: Script. Ten small rows go in, one of them has a minus. A total comes out and turns to clay. A second copy of it falls beside the first. Then the name, Command-line tool: the one block opens into four blocks. The promise.
 
-1. Victor knows Kotlin, and he can now write small pieces of Python from memory.
-2. Next, he wants a complete tool.
-3. It runs in the terminal.
-4. It reads a file of bill payments, prints a summary, and sends that summary to a server.
+1. You write a small Python script that adds up the payments of one day.
+2. It runs, it prints a total, and it sends this total to the finance team.
+3. But the total is twelve dollars too low, because one row in the file is bad, and nobody sees it.
+4. Then the network fails, you start the script again, and now finance has two reports.
+5. The script was quick to write, but nobody can trust it.
+6. You need a command-line tool: a program for the terminal that checks, reports and repeats safely.
+7. In this video, you split it into four files, test it with no server, and send one report, not two.
 
-### 2. Two things go wrong
+### 2. The quick script
 
-**Picture:** The same picture: two red rows, a broken line to the server, two copies of the summary.
+**Picture:** The editor with four lines of Python and the real output. The bad row with the amount minus twelve. Two questions.
 
-1. But two rows in the file are bad, and the call to the server can fail.
-2. If the tool sends the summary again, the server can save it two times.
-3. So how does Victor build a small tool that he can trust?
-4. Keep that question in mind.
+1. Victor, a Kotlin developer, wrote this quick script in Python.
+2. It reads ten payments, and it adds up all that have the status settled, so the money arrived.
+3. One settled row has the amount minus twelve, and the script adds it like all the others.
+4. No error comes, so Victor finds out only when finance calls.
+5. He wants two things: a bad row must be loud, and a second start must do no harm.
 
-### 3. Each file has one job
-
-**Picture:** Four files side by side, each with its job.
-
-1. Victor does not write one long script.
-2. He gives each file one job.
-3. The first file describes the data.
-4. The second one does the sums.
-5. The third one makes the network call.
-6. The fourth one reads the command and prints the result.
-
-### 4. One file touches the network
-
-**Picture:** Java classes and Python files. Only one file has a line to the server; the other three get a tick.
-
-1. In Java, each job often gets its own class.
-2. In Python, a file with a few functions is enough.
-3. Now only one file touches the network.
-4. So he can test the other three with no server at all.
-
-### 5. Four steps, four checkpoints
-
-**Picture:** Four steps in a row, each with a gate. A gate that fails leads back to its step.
-
-1. He builds the tool in four steps, and each step ends with a checkpoint.
-2. If the checkpoint fails, he repairs that step first.
-3. Move on only when the checkpoint passes.
-
-### 6. An empty project
-
-**Picture:** Gradle in Kotlin, UV in Python. Two commands, and two projects with their own libraries.
-
-1. The first step is an empty project.
-2. In Kotlin, Victor uses Gradle for this.
-3. In Python, a tool with the name UV does the work.
-4. One command makes the folder, and one more command adds the libraries.
-5. The project gets its own place for its libraries.
-6. So another project on the same Mac can use other versions, and the two do not disturb each other.
-
-### 7. The first checkpoint
-
-**Picture:** The course folder with the new project in it. The empty tool prints a greeting.
-
-1. The course folder is also a project.
-2. So Victor tells the tool to keep the new project separate.
-3. Without that, the tool also changes the project file of the course.
-4. Then he runs the empty tool.
-5. It prints a short greeting, and that is the first checkpoint.
-6. First make an empty program run.
-7. Then add your code.
-
-### 8. Two of ten rows break a rule
-
-**Picture:** Ten rows, two red. The data model with its rules checks each row.
-
-1. The file has ten payments, and two of them break a rule.
-2. One has a bad amount.
-3. The other one has three bad fields.
-4. Victor writes a data model with the library Pydantic.
-5. In Kotlin, the compiler checks the types in his code.
-6. But a file arrives when the program runs, so the model checks each row at that moment.
-7. It checks rules too, for example that an amount is above zero.
-
-### 9. Skip the row, count the rest
-
-**Picture:** The terminal with the skipped rows and the report. Exact decimal numbers beside float numbers.
-
-1. If a row is bad, the tool prints a clear message and goes on.
-2. The eight good rows still give a summary.
-3. The money needs care.
-4. Victor uses exact decimal numbers from the first sum to the last.
-5. Java developers know this from the Big Decimal type.
-6. Report a bad row, and still count the good ones.
-
-### 10. Ten slips on a desk
+### 3. Ten slips on a desk
 
 **Picture:** The treasurer at a desk with two trays. Eight good slips, two slips with a note.
 
-1. Victor knows this work from his sports club.
-2. The treasurer has ten payment slips on the desk.
-3. One slip has no clear amount, and one slip has no name.
+1. The treasurer of his sports club does the same work with paper.
+2. Ten payment slips are on the desk.
+3. One slip has an amount below zero, and one slip has no name.
 4. These two go into another tray, and a note says what is wrong.
 5. The treasurer still adds up the eight good slips.
-6. The slips are the rows, and the note is the message of the tool.
 
-### 11. Try again, or stop
-
-**Picture:** A busy server: wait and try again. A wrong request: stop at once.
-
-1. Now the tool sends its summary to a server.
-2. The server can be busy, so the tool waits a moment and tries again.
-3. But a request that is wrong fails at once, because a second try cannot help.
-
-### 12. Pass the client in
-
-**Picture:** Two functions: one makes its own client, one gets it as a parameter. The test passes a fake client.
-
-1. How does Victor test this without a real server?
-2. He does not create the network client inside the function.
-3. He passes it in as a parameter.
-4. The test then passes a fake client, which answers from a small function.
-5. A Quarkus test with a mock client uses the same idea.
-
-### 13. Pass the waiting in, too
-
-**Picture:** The real function waits. The function of the test only writes down the times.
-
-1. He also passes in the function that waits.
-2. So the test checks the waiting times, and it does not really wait.
-3. Pass the client in, and your tests never touch the network.
-
-### 14. A report that cannot be read
-
-**Picture:** The report and the problem messages come out together, and the next program stops.
-
-1. The tool prints two kinds of text.
-2. One is the report.
-3. The other one is the problems, such as a skipped row.
-4. On the screen, both look fine together.
-5. But the report can also be JSON for another program.
-6. If a problem message comes first, that program cannot read the text, and it stops.
-
-### 15. Two output streams
-
-**Picture:** The tool with two pipes: the report goes to the next program, the problems go to the screen.
-
-1. So Victor sends them to different places.
-2. Each program has two output streams, a normal one and one for errors.
-3. The report goes to the normal stream, and the problems go to the error stream.
-4. Java has the same two streams.
-5. Print results to the normal output, and print problems to the error output.
-
-### 16. Did the server save it?
-
-**Picture:** The answer of the server gets lost. Two cases that look the same for the tool.
-
-1. Victor sends the summary, and the connection breaks.
-2. So the tool tries again.
-3. Pause, and make a guess.
-4. Did the server save the first one?
-5. Victor cannot know.
-6. Perhaps the server saved it, and only the answer got lost.
-7. So each request needs a key that tells the server that it is the same work.
-
-### 17. A letter with a number
+### 4. A letter with a number
 
 **Picture:** The desk of the treasurer and the main office. Two letters with the same number, one stays.
 
-1. The treasurer of a club has the same problem with a letter.
-2. The letter with the total goes to the main office, and no answer comes.
+1. The treasurer sends the total in a letter.
+2. It goes to the main office, and no answer comes.
 3. Was the letter lost, or only the answer?
-4. So each letter has a number, and the second letter has the same number.
-5. The office looks at the number, and it keeps only one letter.
-6. The number on the letter is the key of the request.
+4. The treasurer sends a second letter, and it has the same number as the first one.
+5. The office sees the same number again, and it keeps only one letter.
 
-### 18. A key from the file
+### 5. Four files, four jobs
 
-**Picture:** The file goes through a hash function and gives a key. The second request with this key saves nothing new.
+**Picture:** The one block opens into four blocks: models, summary, client, cli. Only one of them has a line to the server.
 
-1. The tool makes this key from the content of the file.
-2. A hash function turns the content into a short text, like a fingerprint.
-3. The same file always gives the same key, today and tomorrow.
-4. In the lab, Victor sends the same file two times.
-5. The second time, the server answers that this is a duplicate.
-6. It returns the first id, and it saves nothing new.
-7. Send the same key with each try, and a repeat does no harm.
+1. Victor builds his tool in the same way, and first he splits the work.
+2. The first file has the rules for the data.
+3. The second one does the sums.
+4. The third one sends the report, and it is the only one that touches the network.
+5. The fourth one reads the command, and prints the result.
+6. In Kotlin, he makes a class for each job: here, a file with a few functions is enough.
 
-### 19. A tool that he can trust
+### 6. An empty project first
 
-**Picture:** Victor with four rules. Then the first step for the learner.
+**Picture:** The terminal with the four commands and the greeting.
 
-1. How does Victor build a tool that he can trust?
-2. He builds it in small steps, and a test closes each step.
-3. Remember four rules.
-4. Give each file one job.
-5. Report bad rows, and count the good ones.
-6. Pass the network client in, so that tests need no server.
-7. And give each request a key, so that a repeat is safe.
-8. Now go to the page and start with step one.
-9. Make the empty project run, and then build the tool file by file.
+1. He starts with an empty project, and in Python, the tool U V makes it, like Gradle in Kotlin.
+2. One command makes the folder, and the next ones add the libraries.
+3. The project gets its own place for them, so other projects do not change.
+4. Then he runs the empty tool, and it says hello.
+5. First make an empty program run, and then add your code, step by step.
+
+### 7. A rule for each field
+
+**Picture:** The editor with the model. The two bad rows from the file, each with the field that breaks a rule.
+
+1. In Kotlin, the compiler checks the types before the program runs.
+2. But a file comes in when the program runs, so something must check it at that moment.
+3. Victor uses the library Pydantic, and he writes a rule for each field.
+4. The amount must be above zero, and the status must be one of the three known words.
+5. The amount is an exact decimal number, like Big Decimal, and never a float.
+
+### 8. Loud, but not dead
+
+**Picture:** Ten blocks. Two fall into another tray. The real output of the tool.
+
+1. Now ten rows go through the rules.
+2. Row nine has a bad amount, and row ten has three bad fields, but it was never settled.
+3. The tool prints one line for each of them, and it goes on.
+4. Eight good rows give the total, and now it is right.
+5. So a bad row does not stop the work, and it does not hide.
+
+### 9. A test without a server
+
+**Picture:** Two versions of one function. Under them the test puts a fake client into the function, and the real test output.
+
+1. Next, the tool must send the report, and Victor wants to test this without a real server.
+2. If the function makes its own network client, each test needs the network.
+3. So he passes the client in, as a parameter.
+4. The real tool passes a real client, and the test passes a fake one, a small function that answers.
+5. The tool must wait between two tries, so he passes in a fake sleep function, too.
+6. Four tests run in about one second, and no server is on.
+
+### 10. Try again, or stop
+
+**Picture:** A busy server: wait and try again. A wrong request: stop at once.
+
+1. The fake client can also play a bad day.
+2. It says: I am busy, so the tool waits a moment, and tries again.
+3. But if the request itself is wrong, the tool stops at once, because a second try cannot help.
+4. After three tries, it gives up, and it says why.
+5. With a fake client, Victor tests all of this in no time.
+
+### 11. Two ways out
+
+**Picture:** The tool with two pipes. First both texts in one pipe, and the next program stops with the real error. Then two pipes.
+
+1. The tool prints two kinds of text: the report, and the problems.
+2. On the screen, both look fine together.
+3. But often another program reads the report, as JSON, and now the first line is a problem.
+4. So this program stops with an error.
+5. Each program has two outputs, one for results and one for errors, and Java has the same two.
+6. Victor prints the report to the first one, and the problems to the second one.
+
+### 12. A key from the file
+
+**Picture:** The file goes through a hash and gives a key. The answer of the server gets lost, and the second request has the same key.
+
+1. One question is left: the tool sends the report, and the connection breaks.
+2. Did the server save it? The tool cannot know, because perhaps only the answer was lost.
+3. So each request carries a key, like the number on the letter.
+4. The tool makes this key from the content of the file, with a hash function.
+5. This function turns a file into a short text, like a fingerprint: same file, same key.
+
+### 13. The same file two times
+
+**Picture:** The terminal with the real output of two runs. The server holds one report.
+
+1. Now Victor sends the same file two times, to a small server on his own computer.
+2. The first time, the server saves the report, and gives it an id.
+3. The second time, it knows the key, and it answers: this is a duplicate.
+4. It sends back the first id, and it saves nothing new.
+5. All nine tests are green, and finance gets one report with the right total.
+
+### 14. When do you build such a tool?
+
+**Picture:** Three places. Then three questions from top to bottom.
+
+1. You need this for a report each night, a file from a partner, or a job in a pipeline.
+2. Three questions tell you how much of it you need.
+3. Do you run it only one time?
+4. Then a quick script is enough, but check the result by hand.
+5. Does the data come from other people?
+6. Then check each row, and report the bad ones.
+7. Does it change something, such as a report or a payment?
+8. Then send a key, and test it with a fake client.
+
+### 15. Dos and don'ts
+
+**Picture:** Two columns.
+
+1. Some habits make a small tool strong.
+2. Give each file one job.
+3. Report each bad row with its number.
+4. Pass the network client in.
+5. Send the problems to the error output.
+6. Do not add up money with float numbers.
+7. Do not stop the whole file for one bad row.
+8. Do not try again when the request is wrong.
+9. And do not make a new key for each try.
+
+### 16. The whole picture, and your turn
+
+**Picture:** The four blocks one more time. Ten rows go in, two fall out, one report arrives. Then three steps.
+
+1. Look at the tool one more time.
+2. Ten rows go in, and the rules take two of them out, with a message.
+3. The sums use the eight good rows, and the client sends one report with one key.
+4. Your turn: make the empty project, and run it.
+5. Then build file after file, and go on only when the tests are green.
+6. At the end, send the same file two times, and look for the word: duplicate.

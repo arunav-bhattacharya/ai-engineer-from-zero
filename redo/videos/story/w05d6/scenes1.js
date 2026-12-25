@@ -60,7 +60,7 @@
     s += part('<rect class="sheet" x="' + X + '" y="424" width="' + W + '" height="198" rx="12"/>', KP({ on: 4, wait: 0 }));
     [['Can you waive my late fee?', 2.7, '@texts', 0], ['Ask us to cancel a fee', 2.7, '@similar', 1], ['Add a bank account', 5.3, '@compares', 2]].forEach(function (q, i) { var y = 470 + i * 58; s += w.txt(X + 26, y, q[0], { on: 4, wait: q[2] }) + t.vec(X + 390, y - 21, 15, q[1], { on: 4, wait: q[2] }); });
     s += part('<rect x="' + (X + 390 + 7 * 28) + '" y="507" width="24" height="24" rx="6" fill="#4680DB"/><rect x="' + (X + 390 + 12 * 28) + '" y="507" width="24" height="24" rx="6" fill="#C3D5F5"/>', KP({ on: 4, wait: '@similar' })) + w.txt(1160, 499, 'similar', { on: 4, wait: '@numbers' }, { a: 'end', s: w.G.s }) + w.txt(1160, 586, 'different', { on: 4, wait: '@compares' }, { a: 'end', s: w.BAD.s });
-    s += part(k.small(X, 641, 'The squares are a simple picture of the numbers'), KP({ on: 4, wait: '@similar' })) + part(k.small(1184, 641, 'More: the lesson Embeddings', 'end'), KP({ on: 5, wait: '@lesson' }));
+    s += part(k.small(X, 650, 'The squares are a simple picture of the numbers'), KP({ on: 4, wait: '@similar' })) + part(k.small(1184, 650, 'More: the lesson Embeddings', 'end'), KP({ on: 5, wait: '@lesson' }));
     return { s: s, dy: 0 };
   };
 })();

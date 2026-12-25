@@ -1,205 +1,224 @@
 # Fresh answers: edits, access and caches: storyboard
 
-**Claim:** Use a stored answer only for the same question and the same reader, and only while its page is unchanged.
+**Claim:** Use a stored answer only for the same reader and the same question, and only while its source is unchanged.
 
-**The idea:** The support bot of a bill app gives Leo an old price, because it takes a stored answer and does not look at the new help page. In Leo's hotel, the receptionist writes answers from a thick binder on small notes. When a page changes, the note is old. So each note has the number and the date of its page, and a mark for guest or staff, and she checks them each time.
+**The idea:** A support bot gives a customer an old late fee, because it takes a stored answer and does not look at the changed help page. Leo, the developer, knows the problem from a hotel desk, where the notes with prices got old. He gives each text a version, stores the source and the reader with each answer, makes three checks before a stored answer goes out, and writes a test: ask, change the page, ask again.
 
 | Real thing | In the story |
 |---|---|
 | The search index | The binder with the hotel rules |
-| The cache | The box of notes on the counter |
+| The cache | The box of notes |
 | A stored answer | One note |
 | The version of a text | The date of a page |
 | The versions in the index | The list on the first page of the binder |
-| The reader scope | The mark guest or staff on the note |
-| A new, filtered search | The receptionist opens the binder and reads the page |
+| The reader | The mark guest or staff |
 
 ## Where the comparison stops
 
-1. The receptionist reads the note and sees that it is about another question, but the cache sees only a score. Step 14 says it.
-2. The answers, versions and scores come from the test program of the lesson. It has a simple word-based score and no language model, so a real model gives other scores.
-3. In the test, a stored answer belongs to one person and the role of this person. The mark on the note is only a role.
+1. The receptionist reads the note and sees that it is about another question. The cache sees only a score. Steps 7 and 12 say it.
+2. The app, the issue and the pull request are examples. The answers, versions, scores and test results come from the labs of the lesson. They use a simple word-based score and no language model, so a real model gives other scores.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The old price comes back | Software | 24 s |
-| 2 | The bot has a second way | Flat | 28 s |
-| 3 | The question of many guests | Hotel | 22 s |
-| 4 | A note for the next guest | Hotel | 23 s |
-| 5 | Leo changes the price | Hotel | 22 s |
-| 6 | A page number and a date | Both | 22 s |
-| 7 | Compare the two dates | Hotel | 31 s |
-| 8 | A note for staff only | Hotel | 26 s |
-| 9 | The same parts in the bot | Both | 25 s |
-| 10 | One stored answer | Flat | 26 s |
-| 11 | Three checks in the code | Code | 25 s |
-| 12 | The same day, with the checks | Software | 27 s |
-| 13 | Four traps | Flat | 25 s |
-| 14 | Is it the same question? | Both | 34 s |
-| 15 | Test your own bot | Both | 23 s |
+| 1 | The old price comes back |  | 39 s |
+| 2 | The page is right, the answer is wrong |  | 27 s |
+| 3 | The answer comes from a store |  | 32 s |
+| 4 | What the store knows |  | 24 s |
+| 5 | The notes at the hotel desk |  | 27 s |
+| 6 | A date on each note |  | 25 s |
+| 7 | The same parts in the bot |  | 28 s |
+| 8 | A version for each text |  | 30 s |
+| 9 | The source goes with the answer |  | 28 s |
+| 10 | Three checks |  | 26 s |
+| 11 | Why the reader counts |  | 32 s |
+| 12 | Is it the same question? |  | 36 s |
+| 13 | The test: change the page |  | 29 s |
+| 14 | The full job: from issue to release |  | 30 s |
+| 15 | When to store an answer |  | 27 s |
+| 16 | Dos and don’ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 6:24.
+Total: about 8:23.
 
 ### 1. The old price comes back
 
-**Picture:** Leo with his phone and the chat of the bill app. At the right, the help page: $25 becomes $30 at noon. The bot says $25 two times.
+**Picture:** A glass box with stored answers stands in front of the help page. The page turns from 25 to 30 dollars. The question of a customer flies to the box, the old answer comes out, and the question never reaches the page. The name of the topic.
 
-1. In the morning, Leo asks the support bot of his bill app: what is the late fee?
-2. The bot says: the late fee is twenty-five dollars.
-3. At noon, the company changes its help page from twenty-five to thirty dollars.
-4. In the evening, Leo asks the same question again.
-5. The bot still says twenty-five dollars.
-6. Leo pays this amount, and now five dollars are missing.
+1. At noon, a company changes its help page: the late fee goes from twenty-five to thirty dollars.
+2. In the evening, a customer asks the support bot for the fee, and it says: twenty-five dollars.
+3. So the customer pays five dollars too little, and the bill stays open.
+4. The page is right, but the bot did not look at it: it took a stored answer.
+5. No error comes, and each customer with this question gets the old number.
+6. This lesson is about fresh answers: a stored answer goes out only if its page did not change.
+7. You see how an answer gets old, which three checks stop it, and how to test your own bot.
 
-### 2. The bot has a second way
+### 2. The page is right, the answer is wrong
 
-**Picture:** Below, the long way: question, search in the help pages, model, answer. Above it, the short way: a store with finished answers.
+**Picture:** Leo with an issue, the merged pull request of noon, and his search for the late fee in the terminal.
 
-1. For a new question, the bot searches the help pages, and a model writes the answer.
-2. The search already has the new page with thirty dollars.
-3. But each search and each model call costs time and money.
-4. So the bot also keeps its finished answers in a store.
-5. When the same question comes again, it takes the stored answer and does not search.
-6. Leo gets the old number, because the bot never looked at the new page.
+1. Leo is the developer of this support bot, and he gets an issue: the bot gives an old late fee.
+2. He opens the pull request from noon, and it changed one line in the help page.
+3. It is merged, and the search index of the bot has the new text.
+4. So Leo asks the search for the late fee, and it finds thirty dollars.
+5. The page is right and the search is right, but the answer is wrong.
 
-### 3. The question of many guests
+### 3. The answer comes from a store
 
-**Picture:** The lobby of the hotel: the receptionist, the thick binder and a guest. At the right, the binder opens and one page is marked.
+**Picture:** The way of a question: the store, the search, the model. With a stored answer, the question turns back at the store.
 
-1. Leo knows this problem from the front desk of his hotel.
-2. Many guests ask the same question: what does an extra bed cost?
-3. The answer is in a thick binder with all the rules of the hotel.
-4. The receptionist opens the binder, looks for the right page, and reads it.
-5. This takes a minute, and the other guests must wait.
+1. Then Leo reads the log of the bot, and for this question it says: cache hit.
+2. A cache is a store for finished work, and this one keeps full answers.
+3. For a new question, the bot searches the help pages, and a model writes the answer.
+4. Each search and each model call costs time and money, so the bot stores the answer.
+5. When the question comes again, the bot takes the stored answer and goes no further.
+6. So a cache hit means: no search, no model, and no look at the page.
 
-### 4. A note for the next guest
+### 4. What the store knows
 
-**Picture:** The receptionist writes a small note. The note flies into a box on the counter. The binder stays closed.
+**Picture:** The stored entry with two fields. What is missing: the page, the version, the reader. A line of time with a limit of one day.
 
-1. So she writes the answer on a small note: extra bed, forty dollars.
-2. She puts the note into a box on the counter.
-3. The next guest asks the same question, and she takes the note.
-4. The answer is there in a few seconds, and the binder stays closed.
-5. But this note is a second copy, and only the binder has the first one.
+1. Leo looks at the entry in the store, and he finds two fields: the question and the answer.
+2. It does not say which page the answer came from, so the bot cannot see that it is old.
+3. Can a time limit help, for example one day?
+4. Then the old answer goes away, but only the next day.
+5. Until then, each customer gets the wrong number.
 
-### 5. Leo changes the price
+### 5. The notes at the hotel desk
 
-**Picture:** A new page with $50 flies into the binder. The note in the box still says $40, and the receptionist reads it.
+**Picture:** The hotel lobby with the binder, the box of notes, a guest, and the new page.
 
-1. Then Leo changes the price from forty to fifty dollars.
-2. He puts a new page into the binder, but he forgets the box with the notes.
-3. A guest asks, and the receptionist reads the old note: forty dollars.
-4. Later, the guest finds fifty dollars on his bill, and he is angry.
-5. The binder was right, and the note was wrong.
+1. Leo knows this problem from a hotel where he worked as a student.
+2. Many guests ask what an extra bed costs, and the answer is in a thick binder.
+3. So the receptionist writes it on a note, and she puts the note into a box.
+4. Then the price changes, and a new page goes into the binder, but nobody looks into the box.
+5. The next guest hears the old price, because the note is a second copy.
 
-### 6. A page number and a date
+### 6. A date on each note
 
-**Picture:** The page with its date at the bottom, the note with two new lines, and the first page of the binder: a list of pages and dates.
+**Picture:** The note, the list of pages with their dates, and the mark for staff.
 
-1. So Leo makes a new rule for the notes.
-2. Each page of the binder has a number and a date.
-3. Now each note must show the same number and the same date.
-4. The first page of the binder is a list: all the pages, with their dates.
-5. For each new page, Leo writes the new date into this list.
+1. So each note gets the number and the date of its page.
+2. The first page of the binder is a list of all pages with their dates.
+3. The receptionist compares the two dates, and this takes only a few seconds.
+4. If they are different, she throws the note away and reads the page.
+5. Some notes are only for the staff, so each note also gets a mark: guest or staff.
 
-### 7. Compare the two dates
+### 7. The same parts in the bot
 
-**Picture:** The note and the list side by side. The two dates differ. The note goes out, page 12 says $60, and a new note comes in.
+**Picture:** A table with two columns: at the desk, in the bot.
 
-1. In June, the price goes up again, to sixty dollars, and Leo puts in a new page.
-2. Then a guest asks for the price of an extra bed.
-3. The receptionist takes the note, and it says: page twelve, first of March.
-4. Then she looks at the list, and it says: page twelve, first of June.
-5. The two dates are different, so the note is old.
-6. She throws it away, reads page twelve, and says: sixty dollars.
-7. Then she writes a new note with the new date.
+1. Now the same in the bot. The binder is the search index, with the text of all help pages.
+2. The box is the cache, and one note is one stored answer.
+3. The date is the version of a text, and the mark is the reader.
+4. One thing is different: the receptionist reads the note and sees if it is about another question.
+5. The bot does not read. It has only a score for two questions, and you see this problem later.
 
-### 8. A note for staff only
+### 8. A version for each text
 
-**Picture:** A second note with a rule for staff. The guest hears it. Then each note gets a mark: guest or staff.
+**Picture:** Two solid blocks of one page. At noon, only the block with the fee turns into version two.
 
-1. The box also has a note that is only for the staff.
-2. It says: after a complaint, staff can give the extra bed for free.
-3. One evening, a new receptionist reads this note to a guest.
-4. Now this guest complains too, because he wants a free bed.
-5. So each note also gets a mark: guest or staff.
-6. Each receptionist looks at this mark first, and only then reads the note aloud.
+1. Leo starts with the index, where the help pages are cut into small pieces, the chunks.
+2. Each chunk now gets a version, and it goes up only when the text of this chunk changes.
+3. We ran the change from noon: the page has two chunks, and only the fee gets version two.
+4. Each chunk has a list of numbers for the search, its vector, and only this chunk gets a new one.
+5. If somebody deletes a page, its chunks and their vectors go out of the index too.
 
-### 9. The same parts in the bot
+### 9. The source goes with the answer
 
-**Picture:** Left the binder, the box and one note. Right, the same parts of the bot with their names.
+**Picture:** The stored answer with four fields, and the chunk in the index with its version.
 
-1. The support bot has the same parts.
-2. The binder is the search index: it holds the text of all the help pages.
-3. The box is the cache: the store for finished answers.
-4. One note is one stored answer.
-5. The date is the version of the help text, for example version one.
-6. The mark is the reader: the person who asked, and the role of this person.
+1. Then Leo changes what the bot stores: four fields and not two.
+2. They are the question, the answer, the reader, and the source.
+3. The source names each chunk that the answer used, with its version: here late fees, version one.
+4. When the question comes again, the bot looks up the version in the index.
+5. There it finds version two, so the stored answer is old.
+6. This look is fast: it needs no search and no model.
 
-### 10. One stored answer
+### 10. Three checks
 
-**Picture:** The stored answer of Leo with its four fields. At the right, the index with version 2 of the same text.
+**Picture:** Three gates of glass in a row. The stored answer goes through the first two and falls at the third.
 
-1. Look at the answer that the bot stored in the morning.
-2. It needs four fields: the question, the answer, the reader and the source.
-3. The source is the text about late fees, in version one.
-4. But the index has version two, because the company changed this text at noon.
-5. So one look at the version shows that the answer is old.
-6. This look needs no search and no model.
+1. So the bot makes three checks before it uses a stored answer.
+2. One: was the answer stored for a reader with the same rights?
+3. Two: is it the same question?
+4. Three: is each source still there, in the same version, and can this reader still read it?
+5. If all three say yes, the customer gets the stored answer at once.
+6. If one says no, the bot searches the help pages again.
 
-### 11. Three checks in the code
+### 11. Why the reader counts
 
-**Picture:** The lookup function of the cache, a little shorter. One check after the other gets the highlight, with its name at the right.
+**Picture:** A worker and a customer ask the same question. The answer from the staff page must not go to the customer.
 
-1. The code does three checks before it uses a stored answer.
-2. First, it takes only the answers for this reader.
-3. Then it looks for the same question.
-4. Last, it looks at each source: the version must be the same, and this reader can still read it.
-5. Only after all three checks, the bot uses the stored answer.
-6. If one check fails, the bot searches the help pages again.
+1. Why does the reader count? The support team of the company uses the same bot.
+2. A worker asks for a rule about late fees. The bot finds it on a staff page and stores it.
+3. Then a customer asks the same question.
+4. If the store does not know the reader, this customer gets the rule for the staff.
+5. So the bot takes only answers that it stored for a reader with the same rights.
+6. And if a worker loses the right to read the page, the third check stops the old answer.
 
-### 12. The same day, with the checks
+### 12. Is it the same question?
 
-**Picture:** The day of Leo as a line: morning, noon, evening. In the evening, the old answer goes out and $30 comes.
+**Picture:** Two pairs of questions with the same score, and two limits.
 
-1. We ran the same day again, now with the three checks.
-2. In the morning, the bot stores its answer: twenty-five dollars, version one.
-3. At noon, the help page changes, and the index has version two.
-4. In the evening, the bot finds the stored answer, but its version is old.
-5. So it removes this answer, searches again, and says: thirty dollars.
-6. Leo asks one more time, and now the right answer comes from the store.
+1. The second check is the hard one, because two people use different words for one question.
+2. So the bot gives two questions a score up to one, and a limit says how high it must be.
+3. Late fee and late fee amount get zero point seven seven, and one answer is right for both.
+4. AutoPay on and AutoPay off also get zero point seven seven, but they need two different answers.
+5. So a low limit takes both pairs, and one customer gets a wrong answer.
+6. A high limit takes none, and the bot searches again. This costs a little, but the answer is right.
 
-### 13. Four traps
+### 13. The test: change the page
 
-**Picture:** A table with four rows: what happened, the bot without the checks, the bot with the checks.
+**Picture:** The test file, a red run with the old cache, a green run with the three checks, and four changes.
 
-1. Our test has four traps for the bot.
-2. One page changed, and one page was deleted.
-3. One worker lost the right to read a page for staff.
-4. And a customer asked the same question that a worker asked before.
-5. Without the checks, the bot gave a wrong answer all four times.
-6. With the checks, it used no old answer, and it searched again each time.
+1. Now Leo writes a test for the case from the issue: ask, change the page, and ask again.
+2. He runs it with the old cache, and the test is red: the answer still says twenty-five dollars.
+3. Then he adds the three checks, and the test is green.
+4. We also ran a full day with an edit, a deleted page, a lost right, and a second reader.
+5. The old cache gave a wrong answer in all four cases, and the new one in none.
 
-### 14. Is it the same question?
+### 14. The full job: from issue to release
 
-**Picture:** The receptionist with a note. Then two pairs of questions on one line, both at 0.77. The strict line stands at 0.9.
+**Picture:** The pull request of Leo, the test in CI, the log with hit, miss and stale, and the empty store.
 
-1. One check is harder for the bot than for the receptionist.
-2. She reads the note, and she sees if it is about another question.
-3. The cache only gets a score for two questions, and one point zero means a full match.
-4. AutoPay on and AutoPay off: this pair gets zero point seven seven.
-5. Late fee and late fee amount: this pair also gets zero point seven seven.
-6. The first pair needs two answers, and the second pair needs only one.
-7. So be strict: one more search costs little, but a wrong answer costs trust.
+1. Leo opens a pull request with the checks and the test, and the test runs on each new change.
+2. The old entries have no source, so he empties the store one time after the release.
+3. And the bot writes one word into the log for each question: hit, miss, or stale.
+4. Stale means that an answer was there, but it was old.
+5. If the log never says stale, he looks at the third check, because pages always change.
+6. Then he closes the issue.
 
-### 15. Test your own bot
+### 15. When to store an answer
 
-**Picture:** The note in the middle with its three questions. Then the test for you in three steps.
+**Picture:** Three questions from top to bottom, each with the best choice at the right.
 
-1. A stored answer is a second copy, and it does not change with the page.
-2. So check three things each time: the question, the reader and the page.
-3. If your bot stores its answers, make a small test.
-4. Ask a question, change the help page, and ask the same question again.
-5. If the old answer comes back, your bot needs the three checks.
+1. When is a store for answers a good idea?
+2. Do many people ask the same thing, and does the answer come from a page? Then store it.
+3. Is the answer about one person, such as a balance? Then ask the database each time.
+4. Did the bot say that it does not know? Do not store this: a new page can answer it tomorrow.
+5. And if only few questions come again, you do not need a cache at all.
+
+### 16. Dos and don’ts
+
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
+
+1. Do store the source and its version with each answer.
+2. Do check the right to read at each question, because it can change in one minute.
+3. Do start with a high limit for the score, and test it with real questions.
+4. Do delete the vector of a chunk when you delete its text.
+5. Do not trust a time limit alone, because the old answer lives until the time is over.
+6. Do not use only the question to find an answer, because the reader counts too.
+7. And do not store an answer with no source, because you can never check it.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The question, the three checks, the stored answer or the way to search and model. Then a small test.
+
+1. Look at the whole way one more time.
+2. A question comes in, and the bot looks for a stored answer.
+3. Same reader, same question, same version: then it uses this answer.
+4. If not, it searches, the model writes a new answer, and the bot stores it with its source.
+5. Now test your own bot: ask a question, change the page, and ask again.
+6. If the old answer comes back, add the three checks.

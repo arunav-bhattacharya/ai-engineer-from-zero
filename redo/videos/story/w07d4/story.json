@@ -2,284 +2,275 @@
  "slug": "w07d4-concept",
  "lesson": "w07d4",
  "title": "Code checks",
- "claim": "If a plain rule can find a fault, let a small piece of code find it, and test that code too.",
- "idea": "A help bot names a source that does not exist, and Victor cannot read thousands of answers. At a fair, a bar in front of a ride does such a job: each child must be taller than it, and a man looks at the rest. A code check is the bar, and a second model is the man. The bar can hang in the wrong place, so somebody must test it.",
+ "claim": "When plain code can decide a rule, let a small tested function read every answer, and keep the model and the person for what code cannot see.",
+ "idea": "Victor has a wrong answer that sounds right. He writes one function for one rule, tests it with pytest, runs it over twenty-one answers, and sees where words are not enough.",
  "map": [
   [
-   "A code check",
-   "The bar in front of the ride"
+   "Each child",
+   "One answer of the bot"
   ],
   [
-   "The rule",
-   "The height of the bar"
+   "The bar and its height",
+   "The code check and its rule"
   ],
   [
-   "One answer",
-   "One child"
-  ],
-  [
-   "The second model",
-   "The man who asks if the child is afraid"
-  ],
-  [
-   "The tests of a check",
-   "Three sticks under the bar"
+   "The man who looks at the face",
+   "The second model"
   ]
  ],
  "limits": [
-  "The bar measures one thing only, and it is always in front of the ride. A code check can also run later and only count.",
-  "A child has no words, so the traps of text (three dollars in thirty dollars, two and 2) have no partner at the fair. They are flat.",
-  "The answers, the code and the scores 0.12 and 0.80 come from the page. The rates of the checks and the numbers of the report are examples."
+  "The bar stops a child before the ride. A check in your tests reads the answer after it is written."
  ],
- "poster": "6.3",
- "say": {},
+ "poster": "7.6",
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "where": [
+   2,
+   15
+  ],
+  "job": [
+   2,
+   10
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "what a check returns": [
+    6
+   ],
+   "a check needs tests": [
+    10
+   ],
+   "three in thirty": [
+    11
+   ],
+   "shared words are not truth": [
+    13
+   ],
+   "block or count": [
+    14
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "A source that does not exist",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The chat of the help bot: the answer with [5]. At the right the four sources of the search, and an empty fifth place.",
+   "title": "The answer that sounds right",
+   "picture": "A customer with a phone. Answers of the bot fly through an open frame of thick glass, and the wrong one gets to the customer. Then a gate with one rule comes down, and it holds the next wrong answer.",
+   "open": {
+    "problem": "The bot gives wrong answers that sound right, and nobody can read them all.",
+    "topic": "Code checks",
+    "promise": "You write a check, you test it, and you learn which faults it cannot see."
+   },
    "lines": [
-    "Victor looks after a help bot for bills.",
-    "One answer says that the late fee is thirty dollars, and it names source five.",
-    "But the search sent only four sources to the bot.",
-    "Source five does not exist."
+    "A customer writes to your help bot: I paid at nine in the evening. Is that late?",
+    "The bot says: no, your payment is not late.",
+    "But it is late. After eight, a payment counts for the next day. So the customer pays a late fee.",
+    "The bot writes hundreds of answers, and nobody can read them all.",
+    "This needs a code check: a few lines of plain code that test one rule in an answer.",
+    "In this video, you write a check, you test it, and you learn which faults it cannot see."
    ]
   },
   {
-   "title": "Thousands of answers",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Victor in front of a wall of answers. One of them is red. A customer opens a wrong page.",
+   "title": "One issue on GitHub",
+   "picture": "The issue, Victor, and the list of test questions with the facts that a right answer needs.",
    "lines": [
-    "The bot gives thousands of answers, and Victor cannot read them all.",
-    "A customer who trusts a wrong source reads the wrong page.",
-    "Which faults can a few lines of code find for him, and which faults can they not find?",
-    "Keep that question in mind."
+    "Victor is the developer of this bot, and the wrong answer is now an issue on GitHub.",
+    "He can repair this one answer. But his next change to the bot can break another one.",
+    "He has a list of twenty-one test questions. Each one has the facts that a right answer needs.",
+    "For this question, the fact is: next business day.",
+    "After each change, somebody must compare twenty-one answers with this list.",
+    "Victor does not want to do that by hand."
    ]
   },
   {
-   "title": "A few lines find it",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The real code reads the number 5 and compares it with 4. The result is a fail with its reason.",
+   "title": "Who can grade an answer?",
+   "picture": "A table with three graders: code, a second model, a person. Speed, result, limit.",
    "lines": [
-    "A few lines of code find this fault at once.",
-    "They read the number of the source, and they compare it with the number of sources in the search.",
-    "This is a code check: a small piece of code that tests one rule in an answer."
-   ]
-  },
-  {
-   "title": "Code, a model, a person",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A table with three graders fills row by row, then the order one, two, three.",
-   "lines": [
-    "An answer can have three kinds of grader.",
-    "Code is fast, and it gives the same result each time.",
-    "A second model understands more, but it costs more, and its result can change.",
-    "A person is the best grader, but slow and expensive.",
-    "So Victor uses them in that order.",
-    "If code can decide a rule, he needs no model and no person for it.",
-    "Code first, a model second, and a person at the root of both."
+    "Three kinds of graders can read an answer and say pass or fail.",
+    "Code is fast, it costs almost nothing, and its result is always the same. But it reads only words.",
+    "A second model understands more. But it costs money, and its result can change.",
+    "A person understands most, but a person is slow.",
+    "So start with code. When code can decide a rule, you need no model and no person for it."
    ]
   },
   {
    "title": "The bar in front of the ride",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The fair: a ride, a fence with a bar, children. One child is too small. A man at the ride asks a child.",
+   "picture": "3D: a fair with a fast ride. In front of it stands a post with a bar, and a man looks at the children.",
    "lines": [
-    "Victor knows such a rule from a fair with his daughter.",
+    "First the fast one, then the one who understands: Victor knows this order from a fair.",
     "In front of a fast ride stands a bar, and each child must be taller than this bar.",
-    "It is fast, and it gives the same result for each child.",
-    "But the bar does not know if a child is afraid.",
-    "A man at the ride looks at the face of the child, and he asks."
+    "The bar takes one second, and it is the same for each child.",
+    "But the bar does not see that a tall child is afraid.",
+    "A man at the ride sees it. He looks at the face, and he asks.",
+    "So the bar comes first, and the man looks only at the children who pass it."
    ]
   },
   {
-   "title": "The bar is the check",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "The same place. The bar gets the name code check, the child gets the name answer, the man gets the name second model.",
+   "title": "The same order for the bot",
+   "picture": "A table that fills row by row: at the fair, in the bot, what it does.",
    "lines": [
-    "The bar is the code check, and its height is the rule.",
+    "Now give each part its real name.",
     "Each child is one answer of the bot.",
-    "The man is the second model: he understands more, but he needs more time.",
-    "So the bar comes first, and the man looks only at the children who pass."
+    "The bar is the code check, and its height is the rule.",
+    "The man is the second model: he sees more, but he needs more time.",
+    "A code check is one small function. It gets an answer, and it returns pass or fail with a reason."
    ]
   },
   {
-   "title": "Rules that code can read",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Victor and his list of failures. One row after the other gets its example from an answer.",
+   "title": "The first check",
+   "picture": "The editor: a function with one rule. Beside it the test case and the answer. Below it the result with its reason.",
    "lines": [
-    "Victor goes through his list of failures.",
-    "Many of them break a plain rule.",
-    "Code can check the form of an answer.",
-    "Code can check that the answer names a source, and that this source is the right one.",
-    "It can check that a fact is there, such as the fee of thirty dollars.",
-    "And it can find what must never appear, such as a card number."
+    "This is the check for the wrong answer, in a short form.",
+    "The function gets the test case and the answer of the bot.",
+    "The test case has the facts that must be in the answer.",
+    "For each fact, the code looks for the words in the answer.",
+    "If a fact is missing, the check fails, and it returns the reason: missing, next business day.",
+    "If all facts are there, it returns pass.",
+    "This reason is important. Victor reads one line, and he knows what to repair."
    ]
   },
   {
-   "title": "Look at the end result",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The bot says: paid. An arrow goes to the database, where the row is missing.",
+   "title": "Twenty-one answers at once",
+   "picture": "3D: the answers fly to the gate. Seventeen pass, and four stay in a tray in front of it. Two of them get larger.",
    "lines": [
-    "If the bot takes actions, check the end result.",
-    "Is the payment really in the database?",
-    "The order of the steps matters less.",
-    "For each failure, first ask if a plain rule can find it."
+    "Victor sends all twenty-one questions to the bot. The answers take almost two minutes.",
+    "Then the checks read all of them in two milliseconds.",
+    "Seventeen answers pass, and four fail.",
+    "One is the payment at nine. Another one says that autopay is still on, but it is paused.",
+    "The other two miss the highest amount, and the late fee.",
+    "Victor reads only four answers, and not twenty-one."
    ]
   },
   {
-   "title": "One check, one rule",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The real function with its rule and its reason. Then four checks with a rate each, and one average that hides the bad one.",
+   "title": "Which rules can code read?",
+   "picture": "A list that fills line by line: the fault and the check for it. Then the end result in the database.",
    "lines": [
-    "Victor writes each check as one small function.",
-    "It tests one rule, and it returns pass or fail, with a short reason.",
-    "So each failure has one meaning.",
-    "An answer passes only if every check passes.",
-    "Do not mix the checks into one average score.",
-    "In an average, one rule can get much worse, and nobody sees it.",
-    "Report a rate for each check instead."
+    "A fact is only one kind of rule. Which other faults can plain code see?",
+    "This bot gets help texts from a search, and it names its source by number.",
+    "One answer names source five, but the search sent only four. Code can count that.",
+    "An answer shows a card number. Code can find a long row of digits.",
+    "An answer must be JSON for the next program. Code can read it and look for each key.",
+    "And if the bot takes an action, check the end result: is the payment really in the database?"
    ]
   },
   {
-   "title": "Test the check itself",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three answers go into one check: good, bad, difficult. The test run is green.",
+   "title": "One check for one rule",
+   "picture": "Left: one large check with one number. Right: a small check for each rule with its own rate.",
    "lines": [
-    "A check is code, so it can have bugs.",
-    "A wrong check reports wrong results with full confidence.",
-    "So Victor tests each check with three answers.",
-    "A good one must pass, a bad one must fail, and one is difficult on purpose.",
-    "These tests need no model, and they run in less than a second.",
-    "Write one function for one rule, and test the check itself."
+    "Do not put all rules into one large check with the name: answer is good.",
+    "When it fails, you do not know why.",
+    "Write one small function for each rule, and give it the name of the rule.",
+    "An answer passes only if each check passes.",
+    "And count each check alone, because an average can hide a fault.",
+    "Here, one answer has no source, and four miss a fact. So Victor starts with the facts."
    ]
   },
   {
-   "title": "A bar in the wrong place",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The bar at the fair hangs too low, a small child goes in. Then three sticks stand below the bar.",
+   "title": "Test the check",
+   "picture": "The editor with three tests, and the terminal with pytest. Then a fault in the check: one test fails.",
    "lines": [
-    "At the fair, the bar can also be wrong.",
-    "One morning, it hangs ten centimeters too low.",
-    "It lets a small child into the ride, and nobody sees a problem.",
-    "So the man tests the bar each morning with three sticks.",
-    "One stick is long enough, one is too short, and one is only a little too short."
+    "A check is code, so it can have a fault too. Then it gives a wrong result each time.",
+    "So Victor writes three small tests for each check, in pytest.",
+    "A good answer must pass. A bad answer must fail. And one answer is difficult on purpose.",
+    "The tests need no model, and they run in less than a second.",
+    "Then he breaks the check on purpose, and one test fails. Now he knows that the tests work."
    ]
   },
   {
    "title": "Three dollars in thirty dollars",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The answer with $30. The search for $3 finds its first two signs. The guard looks at the next sign.",
+   "picture": "3D: the answer as a row of blocks. The search for dollar three finds the start of thirty. Then a guard block stands on each side.",
    "lines": [
-    "Now Victor writes a check for a fee of three dollars.",
-    "The answer of the bot says thirty dollars.",
-    "Pause, and make a guess.",
-    "Does a simple text search find three dollars in that answer?",
-    "Yes, it does.",
-    "The dollar sign and the digit three are the start of thirty dollars.",
-    "So the check passes a wrong answer.",
+    "This case is difficult. A debit card payment costs three dollars, so the check looks for that.",
+    "But the bot says thirty dollars. Does the check pass or fail?",
+    "It passes, because thirty dollars also starts with a dollar sign and a three.",
+    "So the check lets a wrong answer through.",
     "Victor adds a guard: no other digit can stand directly before or after the number.",
-    "For money, he compares the amounts in cents."
-   ],
-   "more": {
-    "3": 2.3
-   }
+    "Now the check fails, and that is right.",
+    "For money, he compares amounts and not letters. So the bot can also write the cents."
+   ]
   },
   {
-   "title": "Right words, wrong check",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The answer has the word two, the check wants the digit. Then two forms are allowed. Friday goes to a model.",
+   "title": "A right answer that fails",
+   "picture": "Three pairs: what the check wants and what the bot writes. Two get a repair, and the last one goes to a model.",
    "lines": [
-    "The opposite fault is also common.",
-    "The check wants the digit two in \"two days\", and the bot writes the word.",
-    "The answer is right, and the check fails it.",
-    "So he allows both forms.",
-    "Some facts are not text at all.",
-    "\"Friday\" and \"the business day before\" can both be right.",
-    "A model must judge those.",
-    "When a check fails a good answer, repair the check."
+    "The other fault is just as bad: the answer is right, and the check says fail.",
+    "The check looks for the digit two, and the bot writes the word two. So allow both forms.",
+    "It can also go the other way. The bot says: the fee is not thirty dollars. The amount is there.",
+    "But the meaning is the opposite. So the check also looks for a no or a not before the amount.",
+    "This finds the usual cases, and not all of them.",
+    "But some facts have no fixed words. Friday, or the day before the weekend: both can be right.",
+    "Code cannot decide that. Give this rule to a second model."
    ]
   },
   {
    "title": "The score that likes copies",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The reference and two answers. The shared words light up. Two bars: 0.12 and 0.80.",
+   "picture": "One reference answer, and two answers with their scores: right with new words, low. Wrong with copied words, high.",
    "lines": [
-    "Some test cases have a reference answer, a good answer that a person wrote before.",
-    "It seems easy to score each new answer against it.",
-    "One such score counts the words that both answers share.",
-    "Victor tries it.",
-    "A right answer in new words gets only zero point one two.",
-    "The wrong answer says three hundred dollars, and it gets zero point eight.",
-    "It copied almost every word of the reference, and changed only the number.",
-    "Use such scores as cheap signals.",
-    "When a fact matters, check the fact in code."
+    "Some teams do not write rules. They have one good answer, and they score all others against it.",
+    "A usual score counts the words that both answers share.",
+    "Victor tries it. The good answer says: the late fee is thirty dollars.",
+    "The best score is one. A right answer in new words gets only zero point one two.",
+    "A wrong answer says three hundred dollars, and it gets zero point eight. It copied the rest.",
+    "So use such a score only as a hint, and test each important fact with its own check."
    ]
   },
   {
-   "title": "In front of the customer",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The check stands between the bot and the customer. The card number stops. An order number stops too, and it goes into the log.",
+   "title": "Stop it, or count it",
+   "picture": "Two places on one track: in front of the customer the check blocks, after it the check counts.",
    "lines": [
-    "One check finds card numbers in a reply.",
-    "Victor can use it in two places.",
-    "He can run it before the customer sees the reply.",
-    "Then it is a guardrail, and it blocks the reply.",
-    "It must be fast, and a false alarm now hurts a real customer.",
-    "For example, a long order number can seem like a card number.",
-    "So he logs each time that it blocks."
+    "You can run the same check in two places.",
+    "Before the customer sees the answer, it is a guardrail. It can block the answer.",
+    "A card number needs this.",
+    "But a false alarm hurts a real customer: here, a long order number is blocked too.",
+    "After the answer, or in your tests, it is an evaluator. It blocks nothing, and it counts.",
+    "A missing fact belongs there, because the list of right facts exists only for the test questions.",
+    "Decide this for each check."
    ]
   },
   {
-   "title": "Later, over many replies",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same check reads a pile of replies and fills a report. One leak stops the release.",
+   "title": "Do you need a code check?",
+   "picture": "Three questions, each with yes and what to do.",
    "lines": [
-    "He can also run it later, over many replies.",
-    "Then it is an evaluator.",
-    "It blocks nothing, and it counts the failures for a report.",
-    "In his tests, one leaked card number stops the release, whatever the rate.",
-    "Decide for each check if it stops a reply, or counts it."
+    "You meet code checks in help bots, in agents, and where a program reads the output of a model.",
+    "Can you write the rule in one sentence, with no word like good or friendly? Then use code.",
+    "Must the answer have a fixed form, such as JSON? Then use code, on each answer.",
+    "Is it about meaning or tone? Then use a second model, and check that model with people.",
+    "Did the fault happen only one time? First add a test question, and then decide."
    ]
   },
   {
-   "title": "What to remember",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Five cards, one for each idea. Then the lab.",
+   "title": "Dos and don'ts",
+   "picture": "Two columns: do and do not, each line with its reason.",
    "lines": [
-    "Code finds faults that break a plain rule such as a false source, a wrong amount or a card number.",
-    "It cannot judge meaning.",
-    "A model or a person must do that.",
-    "Write one small check for each rule, and test the check.",
-    "Guard your numbers, and allow different words for the same fact.",
-    "Do not trust a score that only counts shared words.",
-    "And decide which checks stop a reply.",
-    "Now go to the lab on the page.",
-    "Write one check of your own, and then break it on purpose."
+    "Return a reason with each fail, because you read many of them.",
+    "Test each check with a good, a bad and a difficult answer, because a check can be wrong too.",
+    "Run the checks on each pull request, because they are fast and need no model.",
+    "Do not mix the results into one average, because it hides the rule that got worse.",
+    "Do not change the bot when the check is wrong, because then you repair the wrong thing.",
+    "Do not write a rule for meaning, because code reads only words."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "A track: pull request, test questions, checks, reasons. Then one thing to do.",
+   "lines": [
+    "Look at the full way one more time.",
+    "Victor opens a pull request. The bot answers the test questions, and the checks read each answer.",
+    "A new fail stops the pull request and shows the reason.",
+    "Now take one wrong answer of your own bot, and write its rule in one sentence.",
+    "Write a small function for it, and three tests.",
+    "Then run it over all answers that you have. You will probably find the same fault again."
    ]
   }
- ],
- "fine": [
-  "thing",
-  "missing",
-  "nothing",
-  "something"
  ]
 }

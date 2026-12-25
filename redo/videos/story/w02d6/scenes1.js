@@ -7,7 +7,7 @@
     s += h.file(364, 112, 376, 'settings.py', [['BOT = ' + T.s('"card-bills"')], ['MODEL = ' + T.s('""'), { now: ['2@empty'] }], ['EFFORT = ' + T.s('"none"')]], { on: 0, now: ['1@settings'] }) + h.tag('10,000 answers a month', 552, 580, o('3@ten', '.'));
     s += h.paper(764, 112, 420, 420, 'Cost of one month', C.teal, o('3@month'));
     s += part(k.logo('claude', 808, 222, 30), KP(o('4@claude'))) + h.b(836, 230, 'Claude Haiku 5.5', o('4@claude', '4@haiku')) + h.bar(790, 258, 6, 44, C.teal, '$3.50', o('4@three', '.'));
-    s += part(k.logo('claude', 808, 382, 30), KP(o('5@claude'))) + h.b(836, 390, 'Claude Opus 5.5', o('5@claude', '5@opus')) + h.bar(790, 418, 240, 44, NAVY, '$140', o('5@cost', '.'));
+    s += part(k.logo('claude', 808, 382, 30), KP(o('5@claude'))) + h.b(836, 390, 'Claude Opus 5.6', o('5@claude', '5@opus')) + h.bar(790, 418, 240, 44, NAVY, '$140', o('5@cost', '.'));
     return { s: s + h.note(974, 574, 'List prices, December 2026. Bars to scale.', o('4@three'), 'middle') };
   };
   S[3] = function () {

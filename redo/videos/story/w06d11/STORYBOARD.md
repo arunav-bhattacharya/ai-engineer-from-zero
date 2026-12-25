@@ -2,7 +2,7 @@
 
 **Claim:** Save the file and its job together, let a worker do the slow part, and make a second run harmless, because a job can always come back.
 
-**The idea:** Olivia uploads a page, and she does not wait for the slow model. The page and its job are saved, and a worker does the rest. The mail room of a company does the same with parcels, tickets on a rail and clerks.
+**The idea:** An editor waits for an upload, and half of the page gets lost. Olivia, the developer, puts a queue between the upload and the slow model. The comparison comes one time: a mail room with tickets. After it, only the work of Olivia: the transaction, the lock, the lease, a job that runs two times, a broken file, near copies, the test that stops a worker, and the same parts in the cloud.
 
 | Real thing | In the story |
 |---|---|
@@ -10,239 +10,187 @@
 | The job | The ticket |
 | The queue | The rail |
 | The worker | The clerk |
-| The dead-letter queue | The shelf for the manager |
+| The dead letter queue | The shelf for the manager |
 
 ## Where the comparison stops
 
-1. A clerk remembers that a parcel is already delivered. A worker does not, so the write must be safe to repeat.
+1. A clerk remembers that a parcel is already delivered. A worker does not, so the write must be safe to repeat: steps 7 and 8.
 2. The facts about Amazon and Kafka come from their documentation. We did not run these services.
+3. The broken upload of the editor is an example. The counts are real runs of the lab.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Olivia waits for an upload | Flat | 26 s |
-| 2 | Save the page, and let her go | Flat | 23 s |
-| 3 | A worker does the slow part | Flat | 26 s |
-| 4 | A mail room with tickets | 3D | 24 s |
-| 5 | Two workers see the same job | Flat | 15 s |
-| 6 | Find and lock in one step | Flat | 16 s |
-| 7 | A job is only lent | Flat | 16 s |
-| 8 | A clerk goes home | 3D | 22 s |
-| 9 | Stop before the delete | Flat | 20 s |
-| 10 | A second run that does no harm | Flat | 26 s |
-| 11 | An old version comes late | Flat | 14 s |
-| 12 | Two failures that look the same | Flat | 18 s |
-| 13 | Three tries, then away | Flat | 18 s |
-| 14 | Repair it, and put it back | Flat | 11 s |
-| 15 | A shelf for the manager | 3D | 23 s |
-| 16 | Three copies in the top three | Flat | 27 s |
-| 17 | One word changes the rule | Flat | 23 s |
-| 18 | The same parts at Amazon | Flat | 18 s |
-| 19 | Kafka moves one position | Flat | 23 s |
-| 20 | Safe when a worker stops | Flat | 31 s |
+| 1 | Half of the page |  | 33 s |
+| 2 | Too much work in one request |  | 29 s |
+| 3 | Save the page and a job |  | 27 s |
+| 4 | A mail room with tickets |  | 31 s |
+| 5 | Two workers, one job |  | 30 s |
+| 6 | A job is only lent |  | 27 s |
+| 7 | The same job runs two times |  | 28 s |
+| 8 | Make the second run harmless |  | 27 s |
+| 9 | Where a broken file goes |  | 29 s |
+| 10 | Copies push good pages out |  | 29 s |
+| 11 | A test that stops the worker |  | 29 s |
+| 12 | The same parts in the cloud |  | 28 s |
+| 13 | When do you need a queue? |  | 22 s |
+| 14 | Dos and don’ts |  | 30 s |
+| 15 | The whole path, and your turn |  | 30 s |
 
-Total: about 6:59.
+Total: about 7:08.
 
-### 1. Olivia waits for an upload
+### 1. Half of the page
 
-**Picture:** Olivia at the help site. The page is cut into pieces, a slow model reads each one. Then a worker that stops halfway.
+**Picture:** An editor uploads a help page and waits. Four blocks go one after the other to a slow model. After two blocks, the line breaks, and two blocks fall. Then the blocks stand on a belt as jobs, and a worker takes them one by one.
 
-1. Olivia uploads the new page about late fees to the help site of her company.
-2. The site cuts the page into small pieces, and a slow model reads each piece.
-3. So Olivia waits, and one error in the middle stops everything.
-4. The site can do the slow work later, without her.
-5. But what happens to her page when the program that does the work stops halfway?
-6. Keep that question in mind.
+1. An editor uploads a new help page to your site, and waits.
+2. For the search of your site, a slow AI model must read each piece of the page.
+3. Then the connection breaks. Two pieces are in the search, and two are lost.
+4. The editor tries again. Now the first pieces are in the search two times.
+5. A queue ends this. Your site saves a job, and answers at once. A worker does the slow part later.
+6. In this video, you see who gets a job, what a crash does, and where a broken file goes.
 
-### 2. Save the page, and let her go
+### 2. Too much work in one request
 
-**Picture:** The page and a job go to the site and the queue in the same moment. The site answers Olivia.
+**Picture:** The issue on GitHub, and the code of the upload: four things, one after the other, while the editor waits.
 
-1. The path from a file to a search that can find it is called ingest.
-2. The site splits it into two parts.
-3. First, the site saves the page of Olivia.
-4. In the same moment, it puts a job in a queue.
-5. A queue is a list of work that waits.
-6. Then the site answers Olivia, and she can go.
+1. Olivia is the developer of this help site, and the broken upload is now an issue on GitHub.
+2. In one request, her code saves the file, cuts it, calls the model, and writes the result.
+3. The model makes a vector for each piece, a list of numbers that the search can compare.
+4. This way from a file to the search has a name: ingest.
+5. The slow part is the model. And the editor must wait for all of it, with an open connection.
 
-### 3. A worker does the slow part
+### 3. Save the page and a job
 
-**Picture:** Queue, worker, model, search index. The file and its job in one Postgres transaction.
+**Picture:** One glass box with two blocks in it: the file and the job. Both go in, or none.
 
-1. Later, a worker takes the job.
-2. This program reads the file, cuts it into chunks, and asks the model for a vector for each chunk.
-3. A vector is a list of numbers that the search compares.
-4. In the lab, the file and its job go into one Postgres database, in one transaction.
-5. So a file with no job cannot exist.
-6. The user waits for the save, and not for the model.
+1. So Olivia cuts the request into two parts. The first part is fast.
+2. It saves the file, and it writes one job into a table: please do the work for this file.
+3. Both go into the database in one transaction. So both are there, or none of them.
+4. Then the site answers: saved. The editor can go.
+5. The second part comes later. A worker, a separate program, reads the table and does the slow work.
 
 ### 4. A mail room with tickets
 
-**Picture:** The front desk takes a parcel, the ticket hangs on the rail, a clerk works. Each thing gets the name of its part.
+**Picture:** A mail room with a front desk, a rail with tickets, a clerk at a table, and a shelf for the manager.
 
-1. The mail room of a company works in the same way.
-2. The front desk takes a parcel, writes a ticket, and lets the visitor go.
-3. The ticket hangs on a rail, and a clerk takes one ticket at a time.
-4. The clerk then does the slow work with the parcel.
-5. The parcel is the file, the ticket is the job, and the clerk is the worker.
+1. A mail room works in this way. The front desk takes a parcel, and hangs a ticket on a rail.
+2. The visitor can go. Later, a clerk takes one ticket, and does the work with this parcel.
+3. Does the clerk go home sick? The ticket goes back to the rail, and the next clerk takes it.
+4. Does a parcel have no address? After some tries, it goes on a shelf for the manager.
+5. The parcel is your file, the ticket is the job, and the clerk is the worker.
 
-### 5. Two workers see the same job
+### 5. Two workers, one job
 
-**Picture:** Two workers at the first job of the queue. A bar: 169 of 200 jobs ran more than one time.
+**Picture:** Two blocks, the workers, reach for the same job. Then a glass lock stands over the job, and the second worker takes the next one.
 
-1. Now two workers check the queue at the same moment, and both see the same first job.
-2. We tested this with two hundred jobs and four workers.
-3. In the first run, one hundred and sixty-nine jobs ran more than one time.
+1. With many files, you start more than one worker. And here comes the first trap.
+2. Two workers look into the table at the same moment. Both read the same job, and both start it.
+3. In our test with two hundred jobs, one hundred sixty-nine of them ran more than one time.
+4. The repair is one line in the database query. It finds a job and locks it in one step.
+5. The next worker skips a locked job. In the same test, each job ran exactly one time.
 
-### 6. Find and lock in one step
+### 6. A job is only lent
 
-**Picture:** Worker one locks the first job, worker two goes past it. The bar falls to zero.
+**Picture:** A clock over the job: thirty seconds. The worker is gone, and the job comes back to the belt.
 
-1. The repair is a lock.
-2. A worker finds a job and locks it in one step.
-3. The next worker skips the locked job, and it takes the next one.
-4. In the same test, each job then ran exactly one time.
+1. What happens to a job when its worker stops in the middle?
+2. The worker gets the job only for a limited time, here thirty seconds. This is called a lease.
+3. In this time, no other worker sees the job.
+4. After the work, it deletes the job. If it stops too early, the time ends, and the job comes back.
+5. So no job gets lost. But the lease must be longer than the work for your slowest file.
 
-### 7. A job is only lent
+### 7. The same job runs two times
 
-**Picture:** A time line of thirty seconds. The worker stops, the lease ends, another worker gets the job.
+**Picture:** Three blocks in the search. The worker stops, the job comes back, and now six blocks stand there.
 
-1. The worker owns its job only for a limited time, here thirty seconds.
-2. This time is called a lease.
-3. If the worker stops, the lease ends, and another worker gets the job.
-4. Make the lease longer than your slowest file needs.
+1. A job that comes back has a price. Olivia stops a worker at the worst moment.
+2. It saved the three pieces of the page. But it did not delete the job yet.
+3. After the lease, a second worker does all of it again, and it adds three more rows.
+4. Now the search has six pieces. The same one stands at place one and at place two.
+5. A useful piece falls out of the first three. And the database shows no error.
 
-### 8. A clerk goes home
+### 8. Make the second run harmless
 
-**Picture:** The clerk is gone, the ticket hangs on the rail again, the next clerk takes it. Then the point where the comparison fails.
+**Picture:** The three blocks get names. The second run finds the same names and lands on the same places. Three stay three.
 
-1. In the mail room, a clerk can go home sick in the middle of the work.
-2. Then the ticket goes back to the rail, and the next clerk takes it.
-3. But the comparison fails at one point.
-4. A clerk remembers that a parcel is already delivered.
-5. A worker remembers nothing, so it can do the same work again.
+1. You cannot stop a second run. So make it harmless.
+2. Each piece gets a fixed name, made from its file and its place in the file.
+3. The second run makes the same names. For a name that is there, the database replaces the row.
+4. Then three pieces stay three, after one run and after ten.
+5. Two edits make two jobs for one page. So each job has a version, and the old one writes nothing.
 
-### 9. Stop before the delete
+### 9. Where a broken file goes
 
-**Picture:** Three chunks are saved, then the worker stops. A second worker runs the job again.
+**Picture:** The real output: one file fails three times, and another file goes in between.
 
-1. A worker saves the three chunks of the page.
-2. Then it stops, just before it deletes the job.
-3. The lease ends, the job comes back, and a second worker runs it again.
-4. Pause, and make a guess.
-5. If the worker only adds rows, what does the search of Olivia show?
+1. The next file is broken. The worker cannot read one character in it.
+2. Some errors go away, for example when the model restarts. Then a second try helps. This one stays.
+3. So Olivia sets a limit. The worker waits two seconds, then four, and tries again.
+4. After the third try, the job goes to a separate table, with the text of the error.
+5. This is a dead letter queue. The other files go on, and a person looks at the broken one.
 
-### 10. A second run that does no harm
+### 10. Copies push good pages out
 
-**Picture:** Six rows with the fee chunk two times. Then three rows with fixed names that the second run replaces.
+**Picture:** Four brands with the same page. Three blocks fill the first three places. Then one stays, and the others get a link.
 
-1. It shows the fee chunk two times.
-2. Three chunks became six, and one useful chunk fell out of the top three.
-3. The database gave no error.
-4. So the second run must do no harm.
-5. Each chunk gets a fixed name, made from its file and its place in the file.
-6. The second run finds the same names, and it replaces the rows.
-7. Three chunks stay three.
+1. All files are in now. But some searches get worse, and again, no error comes.
+2. Four brands upload nearly the same page. Now three copies fill the first three places.
+3. So the worker compares each new piece with the old ones. A near copy gets only a link.
+4. But look at these two texts: you can cancel, you cannot cancel. Only one word is different.
+5. So the worker also compares numbers, and words such as not. If they differ, both texts stay.
 
-### 11. An old version comes late
+### 11. A test that stops the worker
 
-**Picture:** Version three is in the index, version two comes late, and the worker writes nothing.
+**Picture:** The test in the editor, the two results in the terminal, and the pull request.
 
-1. Old events can also arrive late.
-2. So each job carries the version of its file, and the worker ignores an old version.
-3. Accept that a job can run two times, and make the second run harmless.
+1. How does Olivia know that all of this works? She writes a test that breaks it.
+2. The test saves the pieces, and stops before the job is deleted. Then a second worker runs.
+3. With the old code, the result is six pieces. With the fixed names, it is three.
+4. A teammate reads the pull request and says yes, and the issue is closed.
+5. On the live site, she watches the age of the oldest job. If it grows, the workers are too slow.
 
-### 12. Two failures that look the same
+### 12. The same parts in the cloud
 
-**Picture:** A server that restarts, and a file with a broken letter. The first one gets a tick at the second try.
+**Picture:** Three rows: the queue, the worker, the shelf, each with its name at Amazon. Then a Kafka line with one bad record.
 
-1. The next file is broken.
-2. The worker cannot read one letter in it, so it fails at each try.
-3. For the worker, all failures look the same.
-4. After a restart of the model server, a second try works.
-5. For a broken file, no try works.
+1. Your company has no job table? The same parts have other names in the cloud.
+2. At Amazon, a file lands in a bucket, a queue holds the job, and a small function is the worker.
+3. The lease and the dead letter queue are settings there.
+4. Kafka is a long list, and a reader keeps one position in it. So it cannot leave one record open.
+5. So your code writes a bad record to another list first, and then goes on.
 
-### 13. Three tries, then away
+### 13. When do you need a queue?
 
-**Picture:** Try one, two seconds, try two, four seconds, try three, and the dead-letter queue with the text of the error.
+**Picture:** A list that fills row by row: the work at the left, the way at the right.
 
-1. A limit handles both.
-2. After the first failure, the worker waits two seconds.
-3. After the second, it waits four.
-4. After the third, it moves the job to a separate place, with the text of the error.
-5. This place is called a dead-letter queue.
+1. Does the work take longer than a user waits, about one second? Then use a queue.
+2. Do your files and your data live in Postgres? One more table is enough to start.
+3. Do other teams need the same events, or are the files many? Then take a cloud queue or Kafka.
+4. Ten files, one time, by hand? A small script is enough.
 
-### 14. Repair it, and put it back
+### 14. Dos and don’ts
 
-**Picture:** A person repairs the cause, the job goes back with zero tries. Without a limit, a loop.
+**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
 
-1. A person then repairs the cause, and puts the job back.
-2. Set a limit of tries.
-3. Without it, a broken file runs again without end.
+1. Do save the file and the job together.
+2. Do give each piece a fixed name.
+3. Do set a limit of tries, and keep the error.
+4. Do look at the age of the oldest job.
+5. Do not delete the job before the work is done.
+6. Do not trust that a job comes only one time.
+7. Do not start more and more workers. They all call the same model.
+8. And do not merge two texts only because they look the same.
 
-### 15. A shelf for the manager
+### 15. The whole path, and your turn
 
-**Picture:** A parcel with no address, three clerks, the shelf for the manager.
+**Picture:** The path as blocks: upload, queue, worker, search, and the shelf below. Then a sheet with three tasks.
 
-1. One parcel in the mail room has no address.
-2. Three clerks try, one after the other, and no clerk can deliver it.
-3. So the parcel goes on a shelf for the manager.
-4. The manager finds the address, and the ticket goes back to the rail.
-5. The shelf is the dead-letter queue, and the manager is the person who repairs the cause.
-
-### 16. Three copies in the top three
-
-**Picture:** A search with three copies of one page. MinHash compares the texts, and a near copy becomes a link.
-
-1. Every file is in the index now, but some searches get worse.
-2. Olivia uploaded the same page for four brands.
-3. In our test, three copies of one page took all three top places.
-4. So the worker compares the words.
-5. It uses a method called MinHash, which turns each text into sixty-four numbers.
-6. Similar texts share many of these numbers.
-7. For a near copy, the worker saves only a link.
-
-### 17. One word changes the rule
-
-**Picture:** Two sentences that are almost the same. The second check finds the word not, and both stay.
-
-1. But this method has a trap.
-2. "You can cancel" and "you cannot cancel" are almost the same text.
-3. So the worker makes a second check.
-4. It compares the amounts in the two texts, and words such as "not" and "only".
-5. If they differ, both chunks stay.
-6. Before you merge two texts, check the words that set the rule.
-
-### 18. The same parts at Amazon
-
-**Picture:** The parts of the lab at the left, the names in the documentation of AWS at the right.
-
-1. Perhaps you do this work in the cloud.
-2. This part comes from the documentation, because we did not run these services.
-3. On Amazon, a queue service holds the job, and a small function does the work.
-4. The lease and the dead-letter queue exist in that service, under similar names.
-
-### 19. Kafka moves one position
-
-**Picture:** A queue takes out one bad job. A row of records with one position: the bad record goes to another topic first.
-
-1. Kafka is different when a file is broken.
-2. A queue can take out one bad job, and the rest goes on.
-3. A Kafka reader keeps only one position in its list of records.
-4. So your code must move the bad record to another place first, and then go on.
-5. A queue takes out one job.
-6. Kafka moves one position.
-
-### 20. Safe when a worker stops
-
-**Picture:** Olivia with four rules. Then the first task for the learner.
-
-1. A worker can stop halfway, and the page of Olivia is still safe.
-2. The job comes back, and the second run writes the same rows.
-3. Save the file and its job together, and let a worker do the slow part.
-4. Give each job to one worker, for a limited time.
-5. Make a second run harmless.
-6. And after three tries, move a bad file away.
-7. Now go to the lab on the page.
-8. Stop a worker at the worst moment, and count the chunks.
+1. Look at the whole path one more time.
+2. The upload saves the file and a job, and answers at once.
+3. A worker gets the job for a limited time, and writes the pieces with fixed names.
+4. A lost worker gives the job back, and a broken file goes to the side.
+5. Now find one slow request in your own project.
+6. Write down what happens when it stops in the middle.
+7. Then run the same work two times, and count the rows.

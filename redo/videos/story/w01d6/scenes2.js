@@ -26,7 +26,7 @@
     s += w.pr(PX, 396, PW, 182, 'One new line', 57, { on: 1, now: ['1@pull', '3@pull'], wait: '@pull' }) + w.row(PX, 482, PW, '“Always give a short, clear answer.”', '+ 1 line', { on: 1, now: ['1@new'], wait: '@new' }, w.G);
     s += part(text(PX + 24, 544, 'Check: eval') + text(PX + PW - 24, 544, 'runs', { a: 'end', c: 'k' }), KP({ on: 3, off: '7@red', wait: '@runs' })) + part('<rect class="hl hbad" x="' + (PX + 12) + '" y="513" width="' + (PW - 24) + '" height="44" rx="8"/>' + text(PX + 24, 544, 'Check: eval') + k.xmark(PX + PW - 104, 536) + text(PX + PW - 24, 544, 'failed', { a: 'end', c: 'badt' }), KP({ on: 7, now: ['7@red'], wait: '@red' }));
     s += part(label(0, 618, 'Not accepted', null, { left: PX }), { on: 7, now: ['7@accept'], wait: '@not' }) + w.note(PX + PW, 625, 'Real counts: small model, laptop', { on: 5, wait: '@old' }, 'end');
-    s += w.note(311, 632, 'One column: one question, three tries', { on: 4, off: '8@two', wait: '@tries' }, 'middle') + part(label(311, 617, 'Tried by hand: these two'), { on: 8, now: ['8@two'], wait: '@two+350' });
+    s += w.note(311, 632, 'One column: one question, three tries', { on: 4, off: '8@two', wait: '@tries' }, 'middle') + part(label(311, 620, 'Tried by hand: these two'), { on: 8, now: ['8@two'], wait: '@two+350' });
     // the twenty-four replies as a wall: eight questions side by side, three tries each. The real results of the run
     var v = k.studio, d = k.d3, BD = [5, 13, 15, 21], TWO = [0, 8, 16, 4, 12, 20], UPP = function (q) { return A.at(q, { z: 20 }); }, A = d.grid('w11', 24, 8, 35, 45, BD), P = { x: 308, y: 524, rx: -12, ry: -11 };
     s += v.scene(A.html, { on: 0 }, 'w11s', d.CAM);

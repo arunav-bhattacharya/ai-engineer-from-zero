@@ -115,9 +115,9 @@
       if (n === 2) B8.forEach(function (b) { v3.move('g8' + b[0], mv, v3.drop(in8(b), L(2, b[4]), 620, 120)); });
       if (n === 3) k.pulse('m17', mv, [L(3, '@fooled')]);
       if (n === 4) {
-        var a = L(4, '@gate'), e = L(4, '@each'), c = Math.max(e + 500, L(4, '@code') - 100), u = { x: 640, y: 232, z: -50, s: .6 }, top = Object.assign({}, M1, { y: M1.y - 74 });
+        var a = L(4, '@gate'), e = L(4, '@each'), c = Math.max(e + 500, L(4, '@code') - 100), u = { x: 640, y: 232, z: -50, s: .6 }, top = Object.assign({}, M1, { y: M1.y - 26 });
         v3.move('g8g', mv, [[0, GT], [a, GT, v3.IO], [a + 320, Object.assign({}, GT, { z: 60 }), v3.IO], [a + 900, GT]]);
-        v3.move('g8m', mv, [[0, gone(u)], [e, gone(u)], [e + 100, u, v3.IO], [e + 700, { x: 930, y: 190, z: 40, s: .72 }, v3.IO], [e + 1150, top, v3.IN], [e + 1500, M1]]);
+        v3.move('g8m', mv, [[0, gone(u)], [e, gone(u)], [e + 100, u, v3.IO], [e + 700, { x: 930, y: 232, z: 40, s: .72 }, v3.IO], [e + 1150, top, v3.IN], [e + 1500, M1]]);
         v3.move('g8k', mv, [[0, gone(M2)], [c, gone(Object.assign({}, M2, { x: 640, y: 250, rz: 0 })), v3.IO], [c + 350, { x: 668, y: 262, z: 90, s: .76, ry: -10 }, v3.IN], [c + 900, M2, v3.OUT], [c + 1000, Object.assign({}, M2, { y: M2.y - 7 }), v3.IN], [c + 1100, M2]]);
       }
     }; })(n);

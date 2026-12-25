@@ -35,7 +35,7 @@
     [['6:00 PM', 1, 2, '@run'], ['7:10 PM', 2, 3, '@stops'], ['8:40 PM', 3, 4, '@start'], ['10:15 PM', 4, 5, '@repair'], ['11:55 PM', 5, 6, '@evening']].forEach(function (q) { s += t.words(458, 58, 56, [q[0]], { on: q[1], off: q[2] === 6 ? 6 : q[2] + ['', '', '@stops', '@start', '@repair', '@evening'][q[2]], wait: q[1] === 1 || q[1] === 5 ? q[3] : q[3] + '+220' }); });
     s += t.log(738, 66, 'lines of code: 0', { on: 5, off: 6, wait: '@line' });
     s += t.stamp(536, 172, 'Error 1', { on: 2, off: 6, wait: '@missing' }, -5) + t.stamp(718, 172, 'Error 2', { on: 3, off: 6, wait: '@next' }, 4) + t.stamp(898, 166, 'Error 3', { on: 4, off: 6, wait: '@and' }, -4);
-    s += t.name(84, 86, ['Set up', 'your Mac'], ['Four parts that your', 'programs need'], { on: 6, wait: '@set' }, '@tools', 112);
+    s += t.name(84, 86, ['Set up', 'your Mac'], ['Four parts that your', 'programs need'], { on: 6, wait: '@set' }, '@tools', 100);
     s += t.promise(92, 484, [['Set up all four', '@set'], ['Check with one command', '@check'], ['Find each fault fast', '@find']], 7);
     var hide = [0, { x: 0, y: 0, o: 0 }], START = { x: -2 * P - 104, y: 0, z: 16 }, PRE = Object.assign({}, START, { s: .001 }), UP = function (i) { return { x: MID(i), y: -190, z: 70, rx: 10, s: .001 }; }, foot = function (Q) { return { x: Q.x, y: Q.y + 258 * Q.s, z: -300, s: Q.s * 1.45 }; };
     var down = function (g) { return { x: MID(g) + 2, y: FLOOR - 3, z: 22, rz: g === 3 ? -7 : 9 }; };

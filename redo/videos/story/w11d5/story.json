@@ -2,295 +2,289 @@
  "slug": "w11d5-concept",
  "lesson": "w11d5",
  "title": "Build: small fine-tune",
- "claim": "A trained model proves itself only on messages that it never saw, in the same format as its training.",
- "idea": "Olivia trains a small adapter that knows six labels. Its score on the training rows says little, because a model can learn rows by heart. She compares it to a clerk in a mail room who sorts letters into six trays: she tests him with new letters, she stops the practice in time, and she keeps the address on the same side.",
+ "claim": "A trained model proves itself only on messages that it never saw, in the same form as in its training.",
+ "idea": "A small model is perfect on its practice messages, and fails on the first message in other words. A clerk in a mail room makes the same mistake: he knows each practice letter by its stamp. Olivia trains an adapter on her Mac, stops at the lowest validation loss, tests it in the same form, compares three scores, and tests the served copy again.",
  "map": [
   [
-   "The adapter",
-   "The new clerk in the mail room"
+   "The small model",
+   "The new clerk"
   ],
   [
    "A label",
    "One of the six trays"
   ],
   [
-   "The training rows",
+   "The training set",
    "The practice pile"
   ],
   [
-   "The test rows",
-   "The letters that he never saw"
+   "The test set",
+   "Letters that the clerk never saw"
   ],
   [
-   "The prompt format",
-   "The side of the letter with the address"
+   "Overfitting",
+   "The clerk who knows only the stamps"
   ]
  ],
  "limits": [
-  "A clerk can say why a letter goes to a tray. The model gives only the label.",
-  "The frozen base model has no partner in the mail room.",
-  "The losses are from one real run of the lesson. The final scores depend on the run of the viewer."
+  "A clerk can tell you why a letter went into a tray. The model gives only the label."
  ],
- "poster": "4.5",
- "say": {},
+ "poster": "10.4",
+ "say": {
+  "MLX": "M L X",
+  "LoRA": "Lora"
+ },
+ "fine": [
+  "fine-tuning",
+  "tuning",
+  "training",
+  "overfitting",
+  "learning",
+  "wording"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "where": [
+   2,
+   8,
+   9,
+   13,
+   14
+  ],
+  "job": [
+   8,
+   9,
+   13,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "what the training changes": [
+    7
+   ],
+   "two losses": [
+    9,
+    10
+   ],
+   "the form of the prompt": [
+    11
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "A small model for six labels",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Olivia at her Mac. The bot sends the long rules with each message. A perfect score in training, a miss on a new message.",
+   "title": "Perfect in training",
+   "picture": "A customer with a phone, and a thick board with four holes. Each practice message is a solid piece that fits its hole exactly. A new message with the same meaning is longer: it hits the edge of its hole, turns to clay and falls.",
+   "open": {
+    "problem": "A model is perfect on its practice messages, and it fails on the first message in other words.",
+    "topic": "Fine-tuning",
+    "promise": "You see how to train on your own laptop, when to stop, and how to test the result."
+   },
    "lines": [
-    "Olivia has a support bot that sorts messages about bills.",
-    "With each message, the bot sends the same long rules to the model again.",
-    "She wants a small model that already knows the labels.",
-    "She can train one on her own Mac, in about two minutes.",
-    "But a model can learn its examples by heart.",
-    "Then it looks perfect in training, and it fails on the next new message.",
-    "So how does Olivia know that her trained model really works?",
-    "Keep that question in mind."
+    "You train a small AI model to sort the messages of your customers.",
+    "The practice messages all go to the right place, and the training error falls to zero.",
+    "So you put the model into your app. A customer writes: do not pay my internet bill on its own.",
+    "In your practice messages, this wish has other words. So the model picks the wrong label.",
+    "The wrong team gets the message, and next month the money leaves the account again.",
+    "The model learned its examples by heart.",
+    "This happens fast in fine-tuning: you train a ready model again, with your own examples.",
+    "In this video, you see how to train on a laptop, when to stop, and how to test the result."
    ]
   },
   {
-   "title": "The rules in each call",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "One call: the long rules above the short message. Then the plan: a prompt of one line.",
+   "title": "Long rules in each call",
+   "picture": "Olivia, the prompt of her support bot with the long rules, and the plan: a small model that needs one line.",
    "lines": [
-    "Olivia's bot knows six labels, such as late fee and autopay.",
-    "The rules for them take about one hundred ten tokens, and a token is a small piece of text.",
-    "The bot sends them with each call.",
-    "Her plan is to train the labels into a small open model.",
-    "Then a prompt of one line can be enough."
-   ]
-  },
-  {
-   "title": "Three groups of rows",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A model with a small adapter on top. The rows in three groups: 192, 48 and 48. The test group gets a lock.",
-   "lines": [
-    "She trains an adapter, a small file of extra numbers on top of the model.",
-    "One hundred ninety-two rows are for the training.",
-    "Forty-eight more rows show when to stop.",
-    "The last forty-eight rows are the test, and their wording never appears in the training.",
-    "Keep the test rows out of the training, and score them one time, at the end."
+    "Olivia is a developer, and her support bot gives each message one of six labels.",
+    "For this, the bot sends the rules for the labels to a large model, with each message.",
+    "These rules have one hundred and ten tokens, small pieces of text. Each one costs time and money.",
+    "Her idea: train the six labels into a small open model. Then one line is enough as a prompt.",
+    "But she knows the danger: a perfect training can hide a bad model. So she needs a plan."
    ]
   },
   {
    "title": "A new clerk in the mail room",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The mail room with six trays. The practice pile with the right tray on each letter, and a second pile of unseen letters.",
+   "picture": "A mail room with six trays, a new clerk and a pile of practice letters. Then letters that the clerk never saw.",
    "lines": [
-    "Olivia knows this from the mail room of her office.",
-    "A new clerk learns to put letters into six trays.",
-    "Olivia gives him a pile of letters that already show the right tray.",
-    "Then she tests him with letters that he never saw.",
-    "The clerk is the adapter, and each tray is one label."
+    "Think of a new clerk in a mail room, who must put each letter into one of six trays.",
+    "You give him a practice pile. On each letter, you wrote the right tray.",
+    "He sorts the pile again and again, and soon he makes no mistake.",
+    "Is he ready? You cannot know that from this pile.",
+    "So you test him with letters that he never saw."
    ]
   },
   {
-   "title": "Two billion frozen numbers",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The base model in a Mac: 1.7 GB, frozen. The adapter beside it, less than one percent.",
+   "title": "He knows the stamps",
+   "picture": "The same room. The clerk looks at the stamps. A new letter goes into the wrong tray.",
    "lines": [
-    "A laptop can train a model, if the model is small.",
-    "Olivia's model has about two billion numbers.",
-    "In a compressed form, it takes less than two gigabytes.",
-    "During the training, these numbers stay frozen.",
-    "Only the adapter learns, and it holds less than one percent of the numbers.",
-    "That is why the run fits on a Mac."
+    "And the clerk fails, because he did not read the letters.",
+    "He learned each one by its stamp, and a new letter has another stamp.",
+    "More practice with the same pile makes this worse.",
+    "So you stop the practice on the day when he is best with new letters."
    ]
   },
   {
-   "title": "What fits on a Mac",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A scale of model sizes: up to 4 billion on the Mac, above 14 billion in the cloud.",
+   "title": "Each part has its place",
+   "picture": "Two columns: the mail room and the training. Five rows come in one after the other.",
    "lines": [
-    "On our test Mac, the full run took about two minutes.",
-    "Your time can be different.",
-    "A Mac with thirty-two gigabytes is comfortable with models up to about four billion numbers.",
-    "For models above about fourteen billion, rent a GPU in the cloud.",
-    "Freeze the model, and train only the small adapter."
+    "In the training, the clerk is the small model, and each tray is one label.",
+    "The practice pile is the training set: messages with their right label.",
+    "The new letters are the test set, and the model never trains on them.",
+    "The clerk who knows only the stamps has a name: overfitting.",
+    "And the day to stop is a step in the training: the one with the best result on new messages."
    ]
   },
   {
-   "title": "Only the label counts",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The settings file. One row with the graded part. 100 steps of four rows are about two passes.",
+   "title": "Three groups of messages",
+   "picture": "Three trays of glass with small blocks: 192 for the training, 48 to find the right moment, 48 for the test.",
    "lines": [
-    "One small file holds the settings, and three of them are worth a thought.",
-    "The first one says what counts as a mistake.",
-    "Olivia grades only the label, and never the customer's question.",
-    "The second one is the number of steps.",
-    "One step shows the model four rows.",
-    "In one hundred steps, it sees each row about two times."
+    "Olivia has two hundred and eighty-eight messages, each with its label.",
+    "One hundred and ninety-two are for the training.",
+    "Forty-eight are for checks during the training. This validation set tells her when to stop.",
+    "The last forty-eight are the test set. She uses it only at the end.",
+    "In both small groups, the wording is new: the model never saw these sentences in the training."
    ]
   },
   {
-   "title": "The size of each change",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two settings that both make the update larger: the learning rate and the scale.",
+   "title": "What the training changes",
+   "picture": "A large solid block, the frozen model, and a thin plate on top of it, the adapter. Only the plate changes its colour during the training.",
    "lines": [
-    "The third one is the learning rate, the size of each small change.",
-    "For an adapter, it is about ten times larger than for the training of a full model.",
-    "Another setting, the scale, also makes each update larger.",
-    "So change the learning rate and the scale together."
+    "Can a laptop train a model? Yes, if the model is small, and most of it stays as it is.",
+    "Olivia takes a model with two billion numbers. In four-bit form, it needs less than two gigabytes.",
+    "During the training, these numbers are frozen.",
+    "Only a small add-on learns, the adapter. It has less than one percent of the numbers.",
+    "This way to train is called LoRA. On our test Mac, the full run took about two minutes."
    ]
   },
   {
-   "title": "The training loss falls to zero",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The chart of the run draws its first line, from step 20 to step 100.",
+   "title": "The full job: one settings file",
+   "picture": "The file intent_lora.yaml in the editor. The lines for the model, the label, the steps and the learning rate light up one after the other.",
    "lines": [
-    "Now the training runs, and Olivia watches two numbers.",
-    "Each one is a loss, a score for how far off the guesses are.",
-    "Lower is better.",
-    "The first loss comes from the training rows.",
-    "In our run, it fell to zero by step sixty."
+    "The tool for the training is MLX, a library for the chip of a Mac.",
+    "Olivia writes the settings into one file. It names the model and the folder with the messages.",
+    "One line says: grade only the label that the model writes. The text of the customer is not graded.",
+    "One step shows four messages to the model.",
+    "With one hundred steps, the model sees each message about two times.",
+    "And the learning rate is the size of each small change."
    ]
   },
   {
-   "title": "The second loss goes up",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The second line in the same chart: lowest at step 25, then higher. The name: overfitting.",
+   "title": "The full job: watch two numbers",
+   "picture": "The command in the terminal, and the real table with two columns: the loss on practice messages, the loss on new messages.",
    "lines": [
-    "Pause, and make a guess.",
-    "Is the model at its best when this number is zero?",
-    "No, because the second loss tells another story.",
-    "This loss comes from rows that the training never shows.",
-    "It was lowest at step twenty-five, and then it went up again.",
-    "After that step, the adapter learned its rows by heart.",
-    "This problem has the name overfitting."
-   ],
-   "more": {
-    "1": 0.4,
-    "2": 2.3
-   }
-  },
-  {
-   "title": "He knows each letter by its stamp",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The clerk and the same pile, no mistake. A new letter goes into the wrong tray.",
-   "lines": [
-    "In the mail room, Olivia saw the same problem.",
-    "The clerk practised with the same pile again and again.",
-    "Soon he knew each letter by its stamp, and he made no mistake.",
-    "Then a new letter came, and he put it into the wrong tray.",
-    "So she stopped the practice when he was best with new letters.",
-    "A model that learns by heart is like this clerk."
+    "Then she starts the training with one command, and she watches two numbers.",
+    "Each number is a loss, a score for the error of the model. Lower is better.",
+    "The training loss comes from the practice messages. In our run, it fell to zero by step sixty.",
+    "The validation loss comes from the forty-eight messages with new wording.",
+    "It fell too, and it was lowest at step twenty-five. Then it went up again."
    ]
   },
   {
    "title": "Stop at step twenty-five",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "Two ways to keep the adapter from step 25, and the rule.",
+   "picture": "Two rows of solid columns for the steps 25, 50, 75 and 100. The lowest column of the second row turns green, the later ones turn to clay.",
    "lines": [
-    "So Olivia keeps the adapter from about step twenty-five.",
-    "She can train again with fewer steps, or save a copy at each check.",
-    "Stop where the loss on unseen rows is lowest."
+    "Look at both numbers after step twenty-five.",
+    "On the practice messages, the model gets better and better.",
+    "On new messages, it gets worse. So from here on, it learns the examples by heart.",
+    "This is overfitting, and you see it only if you look at both numbers.",
+    "Olivia trains again with only twenty-five steps, because the first run saved no copy from there."
    ]
   },
   {
-   "title": "The prompt must end the same way",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The end of a training row and the end of two test prompts. One is the same, one leaves the think tag open.",
+   "title": "The same form in the test",
+   "picture": "Two prompts side by side. In both, the message is the same, but the last line is different. The second one ends with an open think tag.",
    "lines": [
-    "A low loss is only a signal.",
-    "The real score is the number of right labels on the test rows.",
-    "One trap waits here.",
-    "In the training, each prompt ended in one exact format.",
-    "If the test uses another format, the model sees a shape that it does not know.",
-    "In the lab, you break the format on purpose.",
-    "The model still knows the labels, but the score falls toward zero."
+    "Now the test, and here waits a trap. A model learns the form of a prompt too.",
+    "In the training, each prompt ended in one exact form, and then came the label.",
+    "This model can also think: before it answers, it writes notes. In MLX, this is on by default.",
+    "Then the prompt ends in another form, and the model writes notes in place of a label.",
+    "So the score falls toward zero, but the model still knows the labels.",
+    "Use the same first line and the same form in the training, in the test and in the app."
    ]
   },
   {
-   "title": "Three scores, the same rows",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A table with three empty scores for the same 48 rows. One row is about two points.",
+   "title": "Three scores on the same messages",
+   "picture": "Three rows for the same 48 messages: the small model alone, the long rules, the adapter. The fields for the scores are empty. One message is about two points.",
    "lines": [
-    "So use the same system line and the same format as in the training.",
-    "Then compare three scores on the same forty-eight rows.",
-    "They come from the model alone, the long prompt, and the adapter.",
-    "The page gives no final score, because your run decides.",
-    "One row is about two points.",
-    "So a gap of one or two rows is only noise.",
-    "Score unseen rows, in the same format as the training."
+    "One score alone says little. Olivia needs three, on the same forty-eight messages.",
+    "First, the small model alone, with no training.",
+    "Second, the long rules from before, with no training. This is the score to beat.",
+    "Third, the small model with the adapter.",
+    "One message is about two points. So a difference of one or two messages can be chance.",
+    "We show no scores, because your own run decides.",
+    "If the adapter does not win clearly, keep the long rules."
    ]
   },
   {
-   "title": "The address on the back",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The clerk with a letter whose address is on the other side. The trays are the same, and he does not know where to look.",
+   "title": "The full job: make one model",
+   "picture": "The thin plate sinks into the large block. Below it the command, and a request to the server with one line and the answer payment_status.",
    "lines": [
-    "The clerk had one more bad day.",
-    "In his practice, the address was always on the front of the letter.",
-    "In the test, the address was on the back.",
-    "He still knew the six trays, but he did not know where to look.",
-    "The side with the address is the prompt format."
+    "The adapter wins, and now the bot must use it.",
+    "An adapter is only a set of changes. So Olivia fuses it: a tool writes the changes into the model.",
+    "The result is one normal model in a folder.",
+    "It has about four gigabytes now, because each number has sixteen bits again, and not four.",
+    "She starts a small server on her Mac, and sends a message: has the water bill been paid yet?",
+    "The prompt is one line now. The answer is one label: payment status."
    ]
   },
   {
-   "title": "Fuse the adapter into the model",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The model and the adapter become one normal model folder.",
+   "title": "The full job: test the copy",
+   "picture": "The same test runs two times: on the adapter, and on the server. Two bars with the same length get a tick, a shorter one gets a cross.",
    "lines": [
-    "The adapter wins, and Olivia wants to use it in her bot.",
-    "An adapter alone is only a set of changes.",
-    "So she fuses it: a tool adds the changes to the model, and saves one normal model."
+    "Is she done? Not yet, because the served model is a new copy.",
+    "So she runs the same test again, and this time each message goes through the server.",
+    "The score must be the same as before, because only the place of the model changed.",
+    "If the copy is worse, the server probably uses another form for the prompt.",
+    "Then the function that the bot already calls uses the new model. The app stays as it is."
    ]
   },
   {
-   "title": "Test the served copy again",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The bot sends one line to the server on the Mac. The same test runs against the server.",
+   "title": "When fine-tuning helps",
+   "picture": "A table with four cases and what to do in each of them.",
    "lines": [
-    "Then she serves this model on her Mac.",
-    "The bot now sends one line, and it gets a label back.",
-    "But she does not trust the copy yet.",
-    "She runs the same test again, against the server.",
-    "If the score is lower, the server probably uses another prompt format.",
-    "Use this small server only for your own tests.",
-    "Its makers do not recommend it for production.",
-    "Fuse the adapter, then check that the served copy gets the same score."
+    "When do you train a model, and when not?",
+    "The same small task runs many thousand times each day: a small trained model can save money.",
+    "The answer must always have one fixed form or tone: training can help.",
+    "The model needs facts, such as prices or rules: do not train them. Put them into the prompt.",
+    "And if you have no test set yet, begin with that, and not with the training."
    ]
   },
   {
-   "title": "Four rules for a trained model",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Four rules, one after the other, and the three scores of the task.",
+   "title": "Dos and don'ts",
+   "picture": "Two columns with three rules each, each with its reason.",
    "lines": [
-    "How does Olivia know that her model works?",
-    "She scores it on messages that it never saw, and she compares it with the long prompt.",
-    "Remember four rules.",
-    "Keep the test rows out of the training.",
-    "Stop when the loss on unseen rows is lowest.",
-    "Use the same prompt format everywhere.",
-    "And score the served copy again.",
-    "Now go to the task on the page.",
-    "Train the adapter, and write down three scores: the model alone, the long prompt and the adapter."
+    "Keep the test messages out of the training, because the model can learn them by heart.",
+    "Watch both losses, because only the second one shows when to stop.",
+    "Test the served copy again, because its prompt can have another form.",
+    "Do not trust a training loss of zero, because it says nothing about new messages.",
+    "Do not change two settings at one time, because then you cannot see which one helped.",
+    "And do not train before you have the score of a good prompt, because maybe you need no training."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The way of one small model: messages, training, stop, test, fuse, test again. Below it the task.",
+   "lines": [
+    "This is the way of one small model.",
+    "Split the messages, train the adapter, and stop at the lowest validation loss.",
+    "Then test it with new messages, fuse it, and test the served copy.",
+    "Now it is your turn: think of one label that your app gives to texts.",
+    "Write ten real messages for it. Then write the same wishes in other words: this is your test."
    ]
   }
- ],
- "fine": [
-  "wording",
-  "learning",
-  "training",
-  "overfitting"
  ]
 }

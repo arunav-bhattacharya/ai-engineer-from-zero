@@ -1,238 +1,224 @@
 # Drills day: storyboard
 
-**Claim:** You learn to write Python when you type small functions from memory, with a clock and a test, and repeat the slow ones after longer gaps.
+**Claim:** You learn to write Python when you write small functions from memory, with a clock and a test, and repeat the slow ones after longer gaps.
 
-**The idea:** Victor can read Python, but a blank file stops him. A pianist has the same problem before a concert, so she plays scales until the fingers find the notes. The thirty drills are the scales: each one is a tiny function from memory with a clock and a test. A pass that was too slow goes on a list, and he repeats it after one day, three days and a week.
+**The idea:** Victor can read Python, but an empty file stops him. He does thirty tiny drills from memory, puts each slow one on a list, and repeats it after one day, three days and a week. Two weeks later, a ticket needs one of these functions, and he writes it without a search.
 
 | Real thing | In the story |
 |---|---|
-| A drill | A scale |
-| The AI code in the later labs | The music in the concert |
-| The answer comes fast | The fingers find the notes |
-| Old code deleted before a repeat | The scale again from its first note |
+| A scale | A drill |
+| The fingers find the notes | The line comes with no search |
+| The concert | The real task at work |
 
 ## Where the comparison stops
 
-1. A musician repeats the same scale for years. Victor can drop a drill after three easy runs in a row.
-2. A scale has no test that says pass or fail. The test and the clock stay flat.
-3. The calls and the results come from the page. The times of Victor and the curve of the memory are examples.
+1. A scale has no test, but a drill has one. Step 4 says it.
+2. The times of Victor and the ticket are examples. The failed test in step 10 and the two tests in step 14 are real runs of pytest.
+3. People need a different number of repeats. One day, three days and a week are a simple plan and no law.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A blank file stops Victor | 3D | 17 s |
-| 2 | He can read, not write | Flat | 15 s |
-| 3 | Thirty drills, one test for each | Flat | 21 s |
-| 4 | Memory, or a second read? | Flat | 19 s |
-| 5 | The scales of a pianist | 3D | 22 s |
-| 6 | One drill with a clock | Flat | 16 s |
-| 7 | Ten warm-up drills | Flat | 18 s |
-| 8 | One line in place of a loop | Flat | 19 s |
-| 9 | Three blank values are false | Flat | 15 s |
-| 10 | Twelve drills with data | Flat | 18 s |
-| 11 | Mark a bill as paid | Flat | 18 s |
-| 12 | Run the two slowest again | Flat | 15 s |
-| 13 | Eight drills that join ideas | Flat | 25 s |
-| 14 | Read the test first | Flat | 20 s |
-| 15 | A pass that was too slow | Flat | 23 s |
-| 16 | A test without the clock | Flat | 21 s |
-| 17 | Wait, then try again | Flat | 18 s |
-| 18 | Start each repeat from zero | 3D | 25 s |
-| 19 | Four rules for each drill | Flat | 29 s |
+| 1 | The keys do not move |  | 34 s |
+| 2 | Victor reads, but he does not write |  | 24 s |
+| 3 | The scales of a pianist |  | 18 s |
+| 4 | Each part gets its place |  | 22 s |
+| 5 | One drill has three parts |  | 29 s |
+| 6 | The clock runs |  | 31 s |
+| 7 | Why from memory? |  | 31 s |
+| 8 | Thirty drills in three groups |  | 32 s |
+| 9 | Three lines that Kotlin does in another way |  | 36 s |
+| 10 | Red? Read the test first |  | 28 s |
+| 11 | Green, but too slow |  | 29 s |
+| 12 | One day, three days, a week |  | 30 s |
+| 13 | The full job: one small ticket |  | 28 s |
+| 14 | The full job: test, then pull request |  | 34 s |
+| 15 | When do drills help? |  | 26 s |
+| 16 | Dos and don’ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 6:16.
+Total: about 8:09.
 
-### 1. A blank file stops Victor
+### 1. The keys do not move
 
-**Picture:** Victor at his desk. Five finished lessons on the left, then a blank file on the screen in which he cannot write the first line.
+**Picture:** A thick keyboard with solid keys. A teammate asks for one small function. The keys stay still. Search cards drop in front of the keyboard, one after the other, until they turn to clay. Four lines need ten minutes.
 
-1. Victor knows Kotlin, and he learns Python.
-2. He has read the first five Python lessons, and each example looked clear.
-3. Then he opens a blank file.
-4. He wants to write one small function, and he cannot type the first line without a search.
+1. You learn Python. You read five lessons, and each example was clear.
+2. Now a teammate asks for one small function: please hide the card number.
+3. You open an empty file, and your fingers do not move.
+4. You search for the first line, and then for the second one. Ten minutes are gone.
+5. You can read Python, but you cannot write it yet.
+6. Drills repair this: small functions from memory, with a clock and a test.
+7. In this video, you do one drill, you see which ones to repeat, and you use one at work.
 
-### 2. He can read, not write
+### 2. Victor reads, but he does not write
 
-**Picture:** Two columns: read has five lessons with a tick, write is a blank file. The question of the lesson stands below.
+**Picture:** The profile of Victor: Kotlin for years, Python for some days. A text that he can read, and the empty file beside it.
 
-1. He can read Python, but he cannot write it yet.
-2. In the later labs, he must write the code himself.
-3. So how does Python get from the page into his fingers?
-4. Keep that question in mind.
+1. Victor is a developer. He knows Kotlin well, and he is new to Python.
+2. He understands this function at once: it counts the open bills.
+3. But he cannot write it without help. Does the condition come first, or the loop?
+4. Reading and writing are two skills. He trained only the first one.
+5. In his next task, he must write Python himself, and nobody gives him the lines.
 
-### 3. Thirty drills, one test for each
+### 3. The scales of a pianist
 
-**Picture:** The real stub of the first drill: a name, a docstring, an error in the body. Victor replaces the last line, and the test checks it.
-
-1. This lesson has no new ideas.
-2. It has thirty drills.
-3. A drill is a tiny function that you write from memory, and a test checks it.
-4. Each drill starts as a name with a short text that describes the task.
-5. The body only raises an error, like a to-do in Kotlin, and he replaces it.
-
-### 4. Memory, or a second read?
-
-**Picture:** Two cards. The answer from memory wins, because of the effort. A paste goes around the effort.
-
-1. Pause, and make a guess.
-2. Which one helps Victor more?
-3. A second read of the lessons, or an answer from memory that is sometimes wrong?
-4. The answer from memory helps more.
-5. The effort to remember is the part that trains him.
-6. A paste skips that effort.
-
-### 5. The scales of a pianist
-
-**Picture:** A practice room with a piano. The pianist plays scales. Next to it the concert hall. The two parts get their names in Python.
+**Picture:** A room with a piano. The pianist plays scales, and then the music of a concert.
 
 1. A pianist has the same problem before a concert.
-2. So she plays scales, each day, one after the other.
-3. Nobody plays scales in a concert.
-4. But the fingers find the notes, and the mind is free for the music.
-5. The drills are the scales of Victor.
-6. The music is the AI code in the later labs.
+2. So she plays scales: small rows of notes, each day, from memory.
+3. Nobody plays scales in a concert. But now her fingers find the notes.
+4. So in the concert, she can think about the music, and not about the keys.
 
-### 6. One drill with a clock
+### 4. Each part gets its place
 
-**Picture:** The runner in the terminal: the task, the time limit, then pass and the time.
+**Picture:** A table: a scale is a drill, the fingers find the notes means that the line comes without a search, the concert is the real task.
 
-1. So a small program shows Victor one drill, and it starts a clock.
-2. He types, saves, and gets a pass or a fail.
-3. Type each drill yourself.
-4. Open the solution only after a pass, or after the time is over.
+1. Now put the real parts in their places.
+2. A scale is a drill: one tiny function that you write from memory.
+3. When the fingers find the notes, the line comes with no search.
+4. The concert is the real task at work.
+5. One thing is different: a drill has a test, so a program tells you if it is right.
 
-### 7. Ten warm-up drills
+### 5. One drill has three parts
 
-**Picture:** Four real warm-up drills with the call and its result: money, blank text, card number, word count.
+**Picture:** Three solid blocks: the name, the text with the task, the empty body. The test stands beside them.
 
-1. The first ten drills are the basics, with one minute for each.
-2. Victor formats an amount of money.
-3. He checks if a text is blank.
-4. He hides a card number, and he keeps only the last four digits.
-5. He counts the words in a sentence.
+1. Look at one drill. It is a small piece of a Python file.
+2. The first line gives the name, and what goes in: here, the number of a card.
+3. Below stands a short text with the task: keep the last four digits, and put stars in front.
+4. The body is empty. It only raises an error, like a to-do in Kotlin.
+5. You replace this line with your own code.
+6. And in a second file, a test waits. It knows the right result.
 
-### 8. One line in place of a loop
+### 6. The clock runs
 
-**Picture:** The Kotlin line with filter and map on top, the Python line with loop and condition below, with matching colours.
+**Picture:** The terminal with the runner: the drill, the target of one minute, and then PASS with the time.
 
-1. Some of these feel different from Kotlin.
-2. In Kotlin, he calls filter and map on a list.
-3. In Python, he writes the loop and the condition in one short line.
-4. That line stands inside the brackets of the new list.
-5. This form has the name list comprehension.
+1. How does Victor do this drill? He starts a small program with the number of the drill.
+2. It shows the task, and it starts a clock. For this one, the target is one minute.
+3. He types the code in his editor, saves the file, and presses return.
+4. The program runs the test, and it says pass or fail, and the time.
+5. He may try a line in the Python prompt, as he does at work.
+6. But he never pastes, and he opens no solution before the time is over.
 
-### 9. Three blank values are false
+### 7. Why from memory?
 
-**Picture:** Three values go through a condition, and each one ends at false. Kotlin asks for a Boolean.
+**Picture:** Two ways as solid blocks: read again, and write from memory. Only one of them goes to the hands.
 
-1. Blank values also need care.
-2. In a Python condition, an empty text, a zero and a missing value all count as false.
-3. Kotlin does not allow that.
-4. If a drill takes longer than one minute, repeat it tomorrow.
+1. Is it not easier to read the lesson again? It feels easier, and this is the trap.
+2. When you read a text again, you know it again. You think that you can do it.
+3. But at work, nobody shows you the line. You must find it in your memory.
+4. And each time you find it there, the next time gets easier.
+5. So a wrong try is good training, when you look at the right result after it.
+6. A paste trains nothing, because your memory did not work.
 
-### 10. Twelve drills with data
+### 8. Thirty drills in three groups
 
-**Picture:** The list of bills goes into totals and into a sorted list. Then two dicts merge, and a broken text gives an empty dict.
+**Picture:** Three thick stacks: ten with one minute, twelve with two minutes, eight with three minutes.
 
-1. The next twelve drills work with data, and each one has two minutes.
-2. Victor adds up the bills for each company, and he sorts them by amount.
-3. He merges two sets of settings.
-4. He reads a broken text as JSON, and he returns an empty result with no crash.
+1. This lesson has thirty drills in three groups.
+2. The first ten are the basics, with one minute for each: money as a text, a loop, a default value.
+3. The next twelve work with data, with two minutes for each: add bills, sort them, read broken text.
+4. The last eight join ideas, with three minutes for each: check data, or wait for many calls.
+5. On the first day, most people miss some targets. That is normal.
+6. You do not learn new things here. You learn to be fast with the old ones.
 
-### 11. Mark a bill as paid
+### 9. Three lines that Kotlin does in another way
 
-**Picture:** A frozen bill. A change of the field fails. A copy with one new value works.
+**Picture:** Three rows: Kotlin at the left, Python at the right. A list with a condition, blank values, a copy with one new value.
 
-1. One drill uses a data class, as in Kotlin.
-2. In Python, he must say that it is frozen, so that nobody can change its fields.
-3. To mark a bill as paid, he makes a copy with one new value.
-4. That is the copy function of Kotlin.
+1. Some drills feel strange for a Kotlin developer. Three of them come back in each project.
+2. The first one is filter and map. Python writes both in one line, inside the brackets of a list.
+3. The second one is a blank value. In a condition, an empty text, a zero and None are false.
+4. So a fee of zero looks like no fee. If you mean a missing value, write: is None.
+5. The third one is a copy of a data class with one new value: in Kotlin copy, in Python replace.
+6. If one of them takes too long, it goes on your list.
 
-### 12. Run the two slowest again
+### 10. Red? Read the test first
 
-**Picture:** Bars of the drill times. The two longest get a second, shorter bar.
+**Picture:** The terminal with the failed test: four thousand in place of one two three four. The repair is one small change.
 
-1. Then Victor takes his two slowest drills, and he runs each one again.
-2. The second run is usually faster.
-3. That gain is the aim of the practice.
-4. Repeat the slowest drills one more time on the same day.
+1. A drill fails. Now Victor wants to look at the solution. But he reads the test first.
+2. The test shows two lines: what must come out, and what his code gave.
+3. Twelve stars are right in both. But his code kept the first four digits, and not the last four.
+4. So the fault is in one small part, and he repairs it himself.
+5. Such a test tells you more than a solution, because it talks about your own mistake.
 
-### 13. Eight drills that join ideas
+### 11. Green, but too slow
 
-**Picture:** Three cases: a negative amount is an error, a second try after a connection error, three calls at the same time.
+**Picture:** The log with four drills, their best time and their target. One drill is far over the target and goes on a list.
 
-1. The last eight drills join several ideas, with three minutes for each.
-2. Victor writes a model that checks its own data, so a negative amount is an error.
-3. He tries a network call again, but only for an error that can go away.
-4. He also starts several calls at the same time and collects the results.
-5. Kotlin has coroutines for that, and Python has a similar tool with async functions.
-
-### 14. Read the test first
-
-**Picture:** A drill fails. The test with the exact call and the expected result opens before the solution. Then the count of passed tests goes to thirty.
-
-1. One drill fails.
-2. Victor wants to open the solution, but he reads the test first.
-3. The test shows the exact call and the result that it expects.
-4. At the end, all thirty tests pass.
-5. Four more drills are optional.
-6. When a drill fails, read the test before the solution.
-
-### 15. A pass that was too slow
-
-**Picture:** The log with the best times against the targets. One drill is above its target and goes on the list for tomorrow.
-
-1. All tests are green, so is Victor ready?
-2. Not yet.
+1. All thirty tests are green. Is Victor ready? He looks at his log first.
+2. The log shows his best time for each drill, and the target beside it.
 3. One drill passed, but he needed four minutes, and the target was two.
-4. The code is right, but the answer did not come fast.
-5. So he opens the log.
-6. It shows his best time for each drill.
-7. Each drill above its target goes on a list for tomorrow.
+4. The code is right, but he still had to search for it.
+5. So a slow pass goes on a list, just as a fail does.
+6. This list is short, and it is the best plan for the next days.
 
-### 16. A test without the clock
+### 12. One day, three days, a week
 
-**Picture:** Three questions from memory. A weak answer leads back to the drill that trains it.
+**Picture:** A line of time with three solid blocks. Before each block, the old code goes out of the file.
 
-1. Then he tests himself without the clock.
-2. Can he write a function with a default value from memory?
-3. Can he explain why money needs exact decimal numbers?
-4. Can he sort a list by one field?
-5. For each weak answer, he finds the drill that trains it.
-6. A slow pass is not a finished drill.
+1. When does Victor repeat them? Not ten times today. He waits.
+2. He repeats each drill on the list after one day, after three days, and after a week.
+3. In each gap, he forgets a little. So the next try is hard again, and this makes it strong.
+4. Before each repeat, he deletes his old code and starts with the empty body.
+5. If he only looks at his old code, his memory does nothing.
+6. After three tries under the target, the drill goes off the list.
 
-### 17. Wait, then try again
+### 13. The full job: one small ticket
 
-**Picture:** A curve that falls a little in each gap and goes up at each repeat. The gaps grow: one day, three days, a week.
+**Picture:** The list of the job with four questions, the ticket on GitHub, and the log line with a full card number.
 
-1. Victor has his list, and now he waits.
-2. He repeats each slow drill after one day, then after three days, and then after a week.
-3. Each gap lets him forget a little.
-4. So the next try takes effort, and an answer with effort stays longer in the memory.
+1. Two weeks later, a ticket comes in: a log line shows the full card number.
+2. Victor goes through four questions. Question one: what must come out?
+3. Stars, and the last four digits. Support needs them to find a payment.
+4. Question two: can he write it from memory? He did this drill four times.
+5. He types one line: stars for all but four, plus the last four.
+6. He searches for nothing, and this takes less than a minute.
 
-### 18. Start each repeat from zero
+### 14. The full job: test, then pull request
 
-**Picture:** The practice room again: the pianist starts the scale from its first note. Next to it the code of Victor is deleted and typed again.
+**Picture:** The terminal with one green test and one red test for a short number. The repaired line, and the pull request.
 
-1. Before each repeat, he deletes his old code.
-2. Then he types the answer again from the start.
-3. The pianist also starts each scale from the first note.
-4. When she only listens to another pianist, her fingers learn nothing.
-5. For her, the concert is the goal.
-6. For Victor, the goal is the AI code in the later labs.
-7. Repeat with longer gaps, and always from memory.
+1. Question three: which test shows that it works? He writes the same test as in the drill.
+2. It is green. But a drill has only one clean number, and real data has more.
+3. So he adds a second test, with a number that has only three digits. It is red: nothing is hidden.
+4. This part was in no drill, so now he has time to think about it.
+5. Four digits or less become only stars, and both tests are green.
+6. Question four: can a teammate check it? The pull request has four lines of code and two tests.
 
-### 19. Four rules for each drill
+### 15. When do drills help?
 
-**Picture:** The question from the start, then the four rules as cards, then the first drill with its minute.
+**Picture:** Four cases with their answers.
 
-1. How does Python get into Victor's fingers?
-2. He writes small functions from memory, with a clock and a test.
-3. Remember four rules.
-4. Type each drill, and never paste.
-5. Read the test before the solution.
-6. Put each slow pass on the list.
-7. And repeat after one day, three days and a week.
-8. Now go to the page and start the first drill.
-9. It formats an amount of money, and you have one minute.
+1. When do drills help you? It depends on what is slow.
+2. You understand code, but you cannot start to write? Drills are made for this.
+3. You do not understand the idea yet? Read the lesson first. A drill does not explain.
+4. You need a line once a year? Search for it. Do not train it.
+5. An AI assistant writes most of your code? Train the forms that you must check each day.
+
+### 16. Dos and don’ts
+
+**Picture:** Two columns, each rule with its reason.
+
+1. A few rules make this practice work.
+2. Type each drill yourself, because a paste trains nothing.
+3. Use the clock, because it shows where you still search.
+4. Read the test before the solution, because it shows your own mistake.
+5. Do not do all thirty again each day, because the easy ones cost time.
+6. Do not repeat the slow ones at once, because the gap does the work.
+7. Do not stop at a green test, because slow is not ready.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The keyboard again. Now the keys go down one after the other, and a line of code comes out. Below: what to do now.
+
+1. Look at the whole picture one more time.
+2. A drill is one tiny function, from memory, with a clock and a test.
+3. A fail and a slow pass go on the list, and you repeat them after longer gaps.
+4. Then your fingers write the simple lines, and your head is free for the hard ones.
+5. Now start the first drill. It writes an amount of money, and you have one minute.
+6. Tomorrow, start with your list.

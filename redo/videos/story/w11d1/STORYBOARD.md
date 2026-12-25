@@ -1,221 +1,225 @@
 # Open vs closed models: storyboard
 
-**Claim:** Whoever holds the weights can run the model, but the license, the data and your own test cases decide which model you use.
+**Claim:** If you hold the weights, you can run the model, but the license, the data rules and a test of your own decide which model you use.
 
-**The idea:** Kate builds a tool that sums up card disputes. She can pay a vendor for each call, or run a free model on her laptop. She has the same choice on her way to work: a taxi that she pays for each ride, or a car of her own with a garage and repairs. Who holds the key can drive, and the papers of the car say what is allowed.
+**The idea:** Kate builds a tool that sums up card disputes. She can call a vendor, or run a free model on a computer of her company. She asks about the data and the license first, tests both models with thirty old cases, and puts the choice behind one setting.
 
 | Real thing | In the story |
 |---|---|
-| The taxi | A closed model behind an API |
-| Her own car | A model with open weights |
-| The key | The file with the weights |
-| The papers of the car | The license |
-| The trips that nobody sees | The data that stays on her laptop |
+| A closed model | The taxi |
+| A model with open weights | Her own car |
+| The file with the weights | The key |
+| The license | The papers of the car |
 
 ## Where the comparison stops
 
-1. Two cars can be equally good, but an open model can be weaker than a closed one on a task. Step 8 and 9 say it.
-2. The thirty cases, their results and the prices are examples.
+1. Two cars bring her to work equally well, but one model can be much weaker than the other one. Step 4 says it.
+2. The product in the opening is a story. Models with a license for research only are real.
+3. The thirty cases, their results and the prices are examples. The license text comes from a real run of ollama show with qwen3.5:4b.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Pay, or download | 3D | 32 s |
-| 2 | Two kinds of models | Flat | 29 s |
-| 3 | The weights are enough | Flat | 24 s |
-| 4 | A taxi or her own car | 3D | 23 s |
-| 5 | Each part has its twin | Both | 24 s |
-| 6 | Free is not open source | Flat | 29 s |
-| 7 | Read the license | Flat | 31 s |
-| 8 | Four months behind | Flat | 20 s |
-| 9 | An average hides things | Flat | 28 s |
-| 10 | Where does the data go? | 3D | 17 s |
-| 11 | The two costs meet | Flat | 25 s |
-| 12 | Who can take it away? | Flat | 16 s |
-| 13 | Thirty cases for two models | Flat | 18 s |
-| 14 | The data has the last word | Flat | 27 s |
-| 15 | A switch is one setting | Flat | 9 s |
-| 16 | Four things to remember | Flat | 32 s |
+| 1 | The free model that nobody may sell |  | 39 s |
+| 2 | A tool for card disputes |  | 29 s |
+| 3 | A taxi or a car of her own |  | 26 s |
+| 4 | Each part gets its place |  | 27 s |
+| 5 | What you download |  | 33 s |
+| 6 | Free is not open source |  | 30 s |
+| 7 | Read the license |  | 30 s |
+| 8 | How good is an open model? |  | 31 s |
+| 9 | Where do the texts go? |  | 27 s |
+| 10 | Where the costs meet |  | 31 s |
+| 11 | Who can take it away? |  | 27 s |
+| 12 | The full job: rules first |  | 28 s |
+| 13 | The full job: thirty old cases |  | 32 s |
+| 14 | The full job: one setting |  | 29 s |
+| 15 | Which kind, and when? |  | 27 s |
+| 16 | Dos and don’ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 6:22.
+Total: about 8:27.
 
-### 1. Pay, or download
+### 1. The free model that nobody may sell
 
-**Picture:** Kate at her desk. At the right the tool with a dispute, then the two ways, then the three rules that can break.
+**Picture:** A thick gift box with a ribbon and the word Free. The lid flies off, and a model comes out, with a product on top. A customer wants to buy it. A small paper comes out of the box and grows: not for paid products. The product turns to clay, sinks back, and the lid closes.
 
-1. Kate builds a tool that sums up card disputes for the support agents of her company.
-2. The tool needs a language model, and she can get one in two ways.
-3. She can pay a vendor for each call.
-4. Or she can download a model for free, and run it on her own laptop.
-5. The free model sounds like the easy choice.
-6. But a wrong choice can break a rule on customer data, a license, or her budget.
-7. So how does Kate decide?
-8. Keep that question in mind.
+1. Your team finds an AI model on the internet. It is free, and everybody can download it.
+2. You build a product on it for three months, and the first customer wants to buy it.
+3. Then somebody reads the license of the model, the text with its rules.
+4. One line says: not for paid products. So you cannot sell it.
+5. You can download it for free, but you may not use it in any way you like.
+6. You need to know open and closed models: who holds the model, and what you may do with it.
+7. In this video, you compare the two kinds, you read a license, and you choose with your own test.
 
-### 2. Two kinds of models
+### 2. A tool for card disputes
 
-**Picture:** Above: her text goes to the servers of the vendor and a summary comes back. Below: a file of numbers comes onto her laptop.
+**Picture:** Kate, the issue on GitHub with the task, and two ways to get a model: call a vendor, or download a file.
 
-1. The first kind is a closed model.
-2. It stays on the servers of the vendor.
-3. Kate sends her text to the vendor's API, and a summary comes back.
-4. Claude is a model of this kind.
-5. The second kind has open weights.
-6. The weights are the numbers that a model learned in training.
-7. Kate downloads them as one file.
-8. A small open model holds about four billion of these numbers, and it fits on a laptop.
+1. Kate is a developer, and she does not want such a surprise.
+2. Her support team needs a tool. It reads the notes of a card dispute and writes a short summary.
+3. The notes have the names of customers.
+4. For this, she needs a language model, and she has two ways.
+5. She can send each text to a company, a vendor, and pay for each call.
+6. Or she can download a model for free, and run it on a computer of her own.
 
-### 3. The weights are enough
+### 3. A taxi or a car of her own
 
-**Picture:** Text becomes numbers, and the weights multiply them. Then a window with the network off and a reply.
+**Picture:** A street with a taxi and a blue car. Kate can pay for each ride, or she holds the key and pays for the garage.
 
-1. To answer a question, a program turns the text into numbers and multiplies them by the weights.
-2. That program is free for everybody.
-3. So only the weights matter.
-4. You can test this on your own Mac.
-5. Turn off the network, and ask your local model a question.
-6. The reply still arrives.
-7. Whoever holds the weights can run the model.
+1. Kate has the same choice on her way to work.
+2. She can call a taxi. She pays for each ride, and the driver knows where she goes.
+3. Or she takes a car of her own. She holds the key, and nobody else knows the way.
+4. But then she pays for the garage and the repairs.
+5. And the papers of the car say what is allowed. With some cars, she may not take paid passengers.
 
-### 4. A taxi or her own car
+### 4. Each part gets its place
 
-**Picture:** A street. A taxi, Kate, and her own car. At the right the costs of each.
+**Picture:** A table: the taxi is a closed model, her own car is a model with open weights, the key is the file with the weights, the papers are the license.
 
-1. Kate has the same choice each morning on her way to work.
-2. She can call a taxi, and she pays for each ride.
-3. The car belongs to the taxi company, and the company knows where she goes.
-4. Or she can use a car of her own.
-5. Then she holds the key, but she also pays for the garage and the repairs.
+1. Now put the real parts in their places.
+2. The taxi is a closed model: it stays with the vendor, and Kate pays for each call.
+3. Her own car is a model with open weights: she downloads it and runs it herself.
+4. The key is the file with the weights, and the papers of the car are the license.
+5. One thing is different: both cars bring her to work, but one model can be much weaker.
 
-### 5. Each part has its twin
+### 5. What you download
 
-**Picture:** Five pairs: the car at the left, the model at the right.
+**Picture:** Left, the server of the vendor in a glass box: a text goes in, a summary comes out. Right, the laptop: a thick block with 4.5 billion numbers lands in it, the network cable falls away, and the answer still comes.
 
-1. The taxi is the closed model: Kate pays for each call.
-2. Her own car is the model with open weights.
-3. The key is the file with the weights: the person who holds it can drive.
-4. The papers of the car are the license, and they say what is allowed.
-5. And nobody else sees her trips, as nobody else sees the data on her laptop.
+1. What is in this file? The weights: the numbers that the model learned in its training.
+2. A small open model has about four billion of them, and it fits on a laptop.
+3. To answer, a program such as Ollama turns your text into numbers, and uses the weights on them.
+4. So if you have the weights, you can run the model.
+5. Try it with a local model: turn off the network, and ask a question. The answer still comes.
+6. With a closed model, only your text and the answer travel. The weights stay with the vendor.
 
 ### 6. Free is not open source
 
-**Picture:** A free file with a question mark. Then the list of the official definition: only the weights are there.
+**Picture:** Three thick blocks that open source asks for: weights, code, information about the training data. For most downloads, only the first one is there.
 
-1. Kate finds a model that she can download for free.
-2. Pause, and make a guess.
-3. May she now put it in a product that she sells?
-4. She does not know yet, because only the license decides that.
-5. Many people call each free download open source.
-6. But the official definition asks for more than weights.
-7. It also asks for the code, and for enough detail about the training data.
-8. That is why this course says open weights.
+1. Many people say open source for each model that they can download.
+2. But the open source rule for AI asks for three things.
+3. You get the weights, the code, and enough information about the training data to build it again.
+4. Most free models give you only the weights.
+5. This is like a program with no source code: you can run it, but you cannot build it.
+6. So the right name is open weights. And what you may do with them is in the license.
 
 ### 7. Read the license
 
-**Picture:** Three sheets: Apache, Llama, and the ones with no paid product.
+**Picture:** A table with three licenses and what each one asks for. Then the command that shows the license of a local model.
 
-1. The licenses differ a lot.
-2. Apache two point zero is a permissive license.
-3. Kate may change the model and sell a product with it, if she keeps the notices.
-4. The Llama four license adds rules.
-5. Her product must show the words "Built with Llama".
-6. A very large company also needs a separate license from Meta.
-7. And some other models do not allow a paid product at all.
-8. Read the license of each model before you write the first line of code.
+1. The licenses are very different. Kate compares three of them.
+2. Apache two point zero lets her change the model and sell a product. She must keep the notices.
+3. The license of Llama four has more rules: the product must show the words, built with Llama.
+4. And a very big company needs one more license from the maker.
+5. Other models say: only for research, or not for paid products.
+6. So read the license before the first line of code, and not before the first sale.
 
-### 8. Four months behind
+### 8. How good is an open model?
 
-**Picture:** Two lines over the time. The open line reaches the same height four months later.
+**Picture:** Two solid bars on a time line: the best closed model and the best open model, four months behind. Then the average splits into tasks: short summaries equal, long texts and agents weaker.
 
-1. Now Kate asks how much quality she gives up with an open model.
-2. A research group, Epoch AI, measured the gap in May twenty twenty-six.
+1. How much quality does Kate lose with an open model?
+2. A research group with the name Epoch AI measured this in May of twenty twenty-six.
 3. On average, the best open models were about four months behind the best closed ones.
-4. So the best open model scores about where the best closed model scored four months earlier.
+4. But an average hides weak points, such as very long texts, and agents with many steps.
+5. For a small and clear task, such as a short summary, the difference is often small.
+6. Nobody can tell Kate the answer for her own task. Only a test can.
 
-### 9. An average hides things
+### 9. Where do the texts go?
 
-**Picture:** Two weak spots and one narrow job. The hint of the leaderboard beside her own test cases.
+**Picture:** Two paths of one note with a name. One path leaves the company and goes to the server of the vendor. The other one ends at a computer inside.
 
-1. But an average hides weak spots.
-2. Open models are weaker on very long texts.
-3. They are also weaker in agents, where the model must remember what matters over many steps.
-4. For a narrow job with a clear scope, the gap often does not matter.
-5. Kate's summaries of disputes can be such a job.
-6. No leaderboard can tell her that.
-7. An average is only a hint.
-8. Your own test cases decide.
+1. The next question is about the data. Follow one note with the name of a customer.
+2. With a closed model, the note usually leaves the company. Then the rules of the vendor count.
+3. Many vendors do not train on it, but they can keep it for some weeks.
+4. With a local model, the note stays on a computer of the company.
+5. So ask the person who is responsible for data, before you send the first real text.
 
-### 10. Where does the data go?
+### 10. Where the costs meet
 
-**Picture:** Kate's room with a line around it. The notes stay inside, or they go to the vendor.
+**Picture:** A chart. The line of the vendor goes up with each message, the line of the rented computer is flat. They meet at about three million messages a month.
 
-1. Quality is one part of the choice.
-2. Three more questions decide most real cases.
-3. First, where does the data go?
-4. With a local model, nothing leaves the machine.
-5. With a closed model, the vendor processes each prompt under its own terms.
+1. The third question is money. With a closed model, the bill grows with each message.
+2. A rented computer for a model costs the same each month, for one message or for a million.
+3. Our example: one dollar for a million tokens, or two dollars an hour for the computer.
+4. Then the two lines meet at about three million messages a month.
+5. Below this point, the vendor is cheaper.
+6. Above it, your own server can be cheaper. But somebody must take care of it, also at night.
 
-### 11. The two costs meet
+### 11. Who can take it away?
 
-**Picture:** A chart: the bill of the vendor grows, the rented GPU stays flat. They meet at three million messages.
+**Picture:** A calendar with the end of a service. The glass box of the vendor closes and goes away. The block with the weights stays.
 
-1. Second, how does the cost grow?
-2. The bill of a vendor grows with each message.
-3. A rented GPU costs the same for one message or for millions.
-4. With the example prices of the page, the two costs meet at about three million messages a month.
-5. With fewer messages, the vendor is cheaper.
-6. With more, your own server can win, but somebody must keep that server healthy.
+1. The last question is about the future. Can somebody take the model away from you?
+2. A vendor can stop a model or a service, and then you must move.
+3. OpenAI stopped its service to train your own version of a model in December of twenty twenty-six.
+4. Weights that you have on your disk stay there, and they do not change.
+5. But nobody repairs them for you. A better model is a new download and a new test.
 
-### 12. Who can take it away?
+### 12. The full job: rules first
 
-**Picture:** A time line with the end of a service. The file on her laptop goes on.
+**Picture:** The list of the job with four questions, the terminal with the license of the local model, and the rule for the data.
 
-1. Third, who can take the model away?
-2. Open AI had a service that trained its models on your examples.
-3. It closed in December twenty twenty-six.
-4. Teams that built on it must move.
-5. Nobody can withdraw weights that you hold.
+1. Back to the tool for disputes. Kate asks the hard questions first: they can stop everything.
+2. Question one: may the notes leave the company? The rule of this company is: only with a contract.
+3. Question two: may she use the open model in this tool? She asks the terminal for its license.
+4. It is Apache two point zero, so the answer is yes.
+5. Now she knows: a closed model needs a contract first, and the open one can start today.
 
-### 13. Thirty cases for two models
+### 13. The full job: thirty old cases
 
-**Picture:** Two fields with thirty squares: twenty-eight and twenty-six pass.
+**Picture:** The terminal with the result of thirty cases for two models, and one case with its checklist.
 
-1. Now Kate can choose.
-2. She takes thirty past cases, and she sends the same cases through both models.
-3. The numbers of this example are made up.
-4. The closed model passes twenty-eight cases, and the open model passes twenty-six.
-5. So the closed model wins by two.
+1. Question three: is the open model good enough for these summaries?
+2. Kate takes thirty old cases, with invented names.
+3. For each one, she writes down what a good summary must have.
+4. It must have the amount, the date, and the wish of the customer.
+5. Then she sends the same thirty cases to both models.
+6. The closed model is right in twenty-eight cases, and the open one in twenty-six.
+7. The two are close, and with the open one, the data stays inside. Her team says yes to it.
 
-### 14. The data has the last word
+### 14. The full job: one setting
 
-**Picture:** The verdict turns to the open model. Then the list for your own task.
+**Picture:** The code with one setting for the provider, the pull request with four lines, and the approval.
 
-1. But Kate starts with the open model.
-2. The dispute notes hold customer names, and no other company may see them without a contract.
-3. The rule on data has the last word.
-4. Do the same with your own task.
-5. Take twenty to fifty real cases.
-6. Compare the right answers, the seconds and the cost.
-7. Then add the work that no test shows: the hosting, the night calls and the license review.
+1. Question four: what if she wants to change the model later?
+2. Kate does not write the name of a vendor into each file. All calls go through one function.
+3. One setting says which model answers. A change is one line, and then the thirty cases run again.
+4. In the pull request, she writes the data rule, the license, the two results, and the cost.
+5. A teammate says yes. The tool goes live, with the open model on a server of the company.
 
-### 15. A switch is one setting
+### 15. Which kind, and when?
 
-**Picture:** The code with one setting. The arrow moves from one model to the other.
+**Picture:** Four cases with their answers.
 
-1. Also keep your code free of any one vendor.
-2. Then a later switch is only a change of a setting.
+1. Which kind of model do you take? Look at your task.
+2. You need the best quality, for example for an agent with many steps? Start with a closed model.
+3. Your texts must stay inside? Take an open model on your own computer.
+4. You have a small and clear task with millions of messages? Test an open model.
+5. You do not know yet? Start with the one that you can use today, and keep the change easy.
 
-### 16. Four things to remember
+### 16. Dos and don’ts
 
-**Picture:** The answer, the four rules, and the next action beside Kate.
+**Picture:** Two columns, each rule with its reason.
 
-1. How does Kate decide?
-2. She starts with the rules on her data, and she tests both models on her own cases.
-3. Remember four things.
-4. Whoever holds the weights can run the model.
-5. The license says what is allowed.
-6. An average gap does not tell you about your task.
-7. And nobody can withdraw weights that you hold.
-8. Now go to the task on the page.
-9. Add seven tickets to the test, with two that are hard to label, and compare two models.
+1. A few rules keep the choice safe.
+2. Read the license first, because one line can stop your product.
+3. Test with your own cases, because an average does not know your task.
+4. Keep the model behind one setting, because better models come often.
+5. Do not choose only from a public list, because the first place can still fail on your texts.
+6. Do not say that an open model costs nothing, because the computer and the work cost money.
+7. Do not send real names to a vendor before somebody says yes.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The gift box again, with the license on top. The model and the product stand, and the paper has a tick. Below: what to do now.
+
+1. Look at the whole picture one more time.
+2. A closed model stays with the vendor: you pay for each call, and the text leaves your company.
+3. Open weights are a file that you hold: the text stays, and you do the work.
+4. The license, the data, the cost and the future decide first. Then your own test decides.
+5. Now take a model on your computer, and read its license in the terminal.
+6. Then write one line: may you sell a product with it?

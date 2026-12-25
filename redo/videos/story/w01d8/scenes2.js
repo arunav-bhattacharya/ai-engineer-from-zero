@@ -37,12 +37,12 @@ s += k.work.phone(Z, 106, 270, { on: 0 }, { h: 344, name: 'Pay River' }) + k.wor
 
   S[15] = function () {
     var s = '', X = 96, W = 640, y = function (i) { return 188 + i * 40; }, Z = 790, V = 394;
-    s += t.ide(X, 108, W, 262, 'contract.py', { on: 0, now: ['1@class'] });
+    s += t.ide(X, 108, W, 274, 'contract.py', { on: 0, now: ['1@class'] });
     [[C.k('class') + ' ' + C.f('Triage') + '(BaseModel):', 1, '@class', ['1@class']], ['    label: Literal[' + C.s('"late_fee"') + ', ' + C.s('"refund"') + ', …]', 1, '@line', ['2@label']], ['    bill_id: str | ' + C.k('None'), 1, '@field', []], ['    amount_usd: float | ' + C.k('None'), 1, '@field+250', ['2@amount']], ['    needs_human: bool', 1, '@field+500', []]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
     s += t.duo(Z, 108, V, 'JSON schema', 'The fields and their types', { on: 3, now: ['3@schema', '4@schema'], wait: '@schema' }, NAVY, 0, { on: 3, wait: '@fields' }) + t.ar('M745,155 H764', [776, 155], { on: 3, wait: '@schema' });
     s += t.net(987, 280, .56, 'm13', { on: 4, now: ['4@model'], wait: '@model' }, 'Model') + t.ar('M987,208 V218', [987, 230], { on: 4, wait: '@request' }, NAVY, { a: 90 });
-    s += t.term(X, 402, W, 212, 'Terminal', { on: 5, now: ['5@ten'], wait: 0 });
-    k.w8.schema.forEach(function (l, i) { s += t.cmd(X + 12, 478 + i * 38, W - 24, l, { on: 5, now: i === 3 ? ['5@same'] : [], wait: i * 250 }); });
+    s += t.term(X, 396, W, 226, 'Terminal', { on: 5, now: ['5@ten'], wait: 0 });
+    k.w8.schema.forEach(function (l, i) { s += t.cmd(X + 12, 470 + i * 38, W - 24, l, { on: 5, now: i === 3 ? ['5@same'] : [], wait: i * 250 }); });
     s += t.duo(Z, 402, V, 'The code checks each reply', 'Three tries at most', { on: 6, now: ['6@checks'], wait: '@checks' }, '#7FA487', 0, { on: 6, wait: '@three' }) + t.duo(Z, 520, V, 'Still wrong?', 'A person takes the ticket', { on: 6, now: ['6@person'], wait: '@calls' }, RED, 0, { on: 6, wait: '@person' });
     return { s: s, dy: 4, go: { 4: function (mv) { k.pulse('m13', mv, [when(4, '@write')]); } } };
   };

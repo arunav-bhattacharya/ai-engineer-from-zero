@@ -49,12 +49,12 @@
     s += five(2, 'ok', { on: 7, wait: '@five' }, 90) + t.txt(296, ys[2] + 70, 'Only the search', { on: 4, off: 7, wait: '@repairs' }) + t.txt(296, ys[2] + 70, 'Right text: 5 of 5', { on: 7, wait: '@right' }, t.G) + t.note(85, 590, 'Real runs: qwen3.5:4b and qwen3.5:9b, 30 example questions', { on: 2, wait: '@ten' });
     var sol = function (id, name, w, h, c) { return v.solid('t12' + id, name, w, h, c, { d: 44, fs: 21, r: 10 }); };
     s += v.scene(sol('s0', 'Search', 168, 38, 'slate') + sol('m0', 'Small model', 138, 36, 'sky') + sol('s1', 'Search', 168, 38, 'slate') + sol('m1', 'Larger model', 168, 48, 'blue') + sol('s2', 'Search', 168, 38, 'slate') + sol('b2', 'Better search', 168, 38, 'mint') + sol('m2', 'Small model', 138, 36, 'sky'), { on: 0 }, 't12c', [2600, '15% 45%']);
-    var P = function (i, up) { return { x: BX, y: ys[i] + 90 - (up || 0), z: 0, rx: -13, ry: -11 }; }, gone = { x: BX, y: 0, o: 0 }, away = function (i) { return Object.assign(P(i), { x: BX - 150, z: 60, rz: -8, o: 0 }); };
+    var P = function (i, up) { return { x: BX, y: ys[i] + 90 - (up || 0), z: 0, rx: -13, ry: -11 }; }, gone = { x: BX, y: 0, o: 0 }, no2 = function (p) { return Object.assign({}, p, { s: .001 }); }, away = function (i) { return Object.assign(P(i), { x: BX - 150, z: 60, rz: -8, o: 0 }); };
     function rest(n) { [['s0', P(0), 0], ['m0', P(0, 39), 0], ['s1', P(1), 1], ['m1', P(1, 45), 1], ['m2', P(2, 39), 4], ['b2', P(2), 4]].forEach(function (q) { v.move('t12' + q[0], false, [[0, n >= q[2] ? q[1] : gone]]); }); v.move('t12s2', false, [[0, gone]]); }
     var go = {}; [0, 2, 3, 5, 6, 7].forEach(function (n) { go[n] = function () { rest(n); }; });
     go[1] = function (mv) { rest(1); var a = L(1, '@larger', 100); v.move('t12s1', mv, v.drop(P(1), a - 100, 520, 60)); v.move('t12m1', mv, v.drop(P(1, 45), a + 250, 640, 130)); };
-    go[4] = function (mv) { rest(4); if (!mv) return; var a = L(4, '@small', 100), b = L(4, '@repairs', 100); v.move('t12m2', true, v.drop(P(2, 39), a + 250, 620, 110));
-      v.move('t12s2', true, [[0, Object.assign(P(2, 60), { o: 0 })], [a, Object.assign(P(2, 60), { o: 0 }), v.OUT], [a + 420, P(2)], [b, P(2), v.IO], [b + 560, away(2)]]); v.move('t12b2', true, v.slide(P(2), b + 380, 700, 150)); };
+    go[4] = function (mv) { rest(4); if (!mv) return; var a = L(4, '@small', 100), b = L(4, '@repairs', 100); v.move('t12m2', true, [[0, no2(P(2, 60))], [a + 250, no2(P(2, 60)), v.OUT], [a + 470, P(2, 60), 'ease-in'], [a + 760, P(2, 39)]]);
+      v.move('t12s2', true, [[0, no2(P(2, 16))], [a, no2(P(2, 16)), v.OUT], [a + 220, P(2, 16), 'ease-in'], [a + 420, P(2)], [b, P(2), v.IO], [b + 560, away(2)]]); v.move('t12b2', true, v.slide(P(2), b + 380, 700, 150)); };
     return { s: s, go: go };
   };
 

@@ -1,109 +1,93 @@
-/* Steps 1 to 8 */
+/* Steps 2 to 9 */
 (function () {
-  var k = KIT, S = k.S, t = k.h10, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, IO = 'ease-in-out', keep = t.keep, PAGE = t.PAGE, NOTE = t.NOTE, BED = '“What does an extra bed cost?”';
-
-  // step 1: the old price, two times
-  S[1] = function () {
-    var c = k.chatPlace({ name: 'Leo', app: 'Bill app: support', x: 232, y: 106, w: 430, h: 500, nx: 150, ny: 470 }), s = '', X = 730, W = 460, Q1 = ['What is the late fee?'], A1 = ['The late fee is $25.'];
-    s += c.who({ on: 1, now: ['1@leo', '4@leo', '6@leo'] }) + c.win({ on: 1, wait: 0 });
-    s += keep(text(447, 186, 'Morning', { a: 'middle', c: 'k' }), { on: 1, wait: '@morning' }) + c.q(200, Q1, { on: 1, wait: '@what' }) + c.a(262, A1, { on: 2, now: ['2@twenty'], wait: '@says' });
-    s += keep(text(447, 366, 'Evening', { a: 'middle', c: 'k' }), { on: 4, wait: '@evening' }) + c.q(380, Q1, { on: 4, wait: '@asks' }) + c.a(442, A1, { on: 5, now: ['5@twenty'], wait: '@says' });
-    s += keep(k.paper(X, 106, W, 190, 'Help page: late fees', PAGE) + text(X + 26, 210, 'The late fee is'), { on: 1, wait: '@fee' }) + keep(text(X + 32 + k.tw('The late fee is'), 210, '$25', B), { on: 1, cls: 'keep plain', off: '3@thirty', wait: '@fee' }) + keep('<rect x="' + (X + 28 + k.tw('The late fee is')) + '" y="184" width="54" height="38" rx="6" fill="#E1E8F5"/>' + text(X + 34 + k.tw('The late fee is'), 210, '$30', { s: bold + ';fill:' + NAVY }), { on: 3, wait: '@thirty' });
-    s += t.lab(X + 26, 258, 'Changed at noon', { on: 3, now: ['3@changes'], wait: '@changes' });
-    s += keep(k.paper(X, 356, W, 200, 'The bill', '#8793AC') + t.ln(X, 452, W, 'Leo pays', '$25'), { on: 6, wait: '@pays' }) + keep(k.cross(X + 40, 508) + text(X + 68, 516.2, '$5 are missing', { s: bold + ';fill:' + BAD }), { on: 6, wait: '@five' });
-    s += t.small(232, 636, 'Real output of our test program', { on: 2, wait: '@says' });
-    return { s: s };
-  };
-
-  // step 2: the long way and the short way
-  S[2] = function () {
-    var s = '', Y1 = 196, Y2 = 474, SX = 400, long = ['1@searches'];
-    s += t.block(96, 306, 278, 58, 'What is the late fee?', NAVY, { on: 1, now: ['1@question', '5@question'], wait: 0 });
-    s += part(arrow('M224,370 V' + Y2 + ' H' + (SX - 22), [SX - 10, Y2], NAVY), { on: 1, cls: 'draw', wait: '@searches' }) + part('<rect class="hl" x="' + (SX - 6) + '" y="' + (Y2 - 78) + '" width="272" height="148" rx="16"/>' + k.win(SX, Y2 - 72, 260, 136, 'Search', 'data', '#F6EBE7') + text(SX + 24, Y2 + 28, 'Help pages'), { on: 1, off: '2@new', now: long, wait: '@searches' }) + part('<rect class="hl" x="' + (SX - 6) + '" y="' + (Y2 - 78) + '" width="272" height="148" rx="16"/>' + k.win(SX, Y2 - 72, 260, 136, 'Search', 'data', '#F6EBE7') + text(SX + 24, Y2 + 12, 'Late fee: $30', B) + text(SX + 24, Y2 + 44, 'the new page'), { on: 2, now: ['2@new', '6@new'], wait: '@new' });
-    s += part(arrow('M' + (SX + 268) + ',' + Y2 + ' H716', [728, Y2], NAVY), { on: 1, cls: 'draw', wait: '@model' }) + t.model(808, Y2 - 10, .76, 'm2', { on: 1, now: ['1@model', '3@model'], wait: '@model' }) + part(arrow('M888,' + Y2 + ' H912', [924, Y2], GREEN), { on: 1, cls: 'draw', wait: '@writes' }) + t.block(934, Y2 - 29, 256, 58, 'A new answer', NOTE, { on: 1, now: ['1@answer'], cls: '', wait: '@answer' });
-    s += t.lab(SX, 584, 'Time and money, each time', { on: 3, off: 6, now: ['3@costs'], wait: '@costs' });
-    s += part('<rect class="hl" x="' + (SX - 6) + '" y="' + (Y1 - 86) + '" width="442" height="164" rx="16"/>' + k.win(SX, Y1 - 80, 430, 152, 'Finished answers', 'serve', '#E9F0E6'), { on: 4, now: ['4@store'], cls: 'keep', wait: '@keeps' }) + t.block(SX + 22, Y1 - 8, 300, 56, 'The late fee is $25.', NOTE, { on: 4, now: ['5@stored', '6@old'], wait: '@answers' });
-    s += part(arrow('M224,300 V' + Y1 + ' H' + (SX - 22), [SX - 10, Y1], NAVY), { on: 5, cls: 'draw keep', wait: '@comes' }) + part(arrow('M' + (SX + 438) + ',' + Y1 + ' H912', [924, Y1], GREEN), { on: 5, cls: 'draw keep', wait: '@takes' }) + t.block(934, Y1 - 29, 256, 58, 'The late fee is $25.', NOTE, { on: 5, now: ['6@old'], wait: '@takes' });
-    s += keep(k.cross(950, 268) + text(977, 276.2, 'the old number', { s: bold + ';fill:' + BAD }), { on: 6, wait: '@old' });
-    s += t.lab(SX, 584, 'Not used for this answer', { on: 6, now: ['6@never'], wait: '@never' });
-    return { s: s };
-  };
-
-  // the places at the right of steps 3 to 5: the binder with its page above, the box with a note below
+  var k = KIT, S = k.S, t = k.h10, v = k.studio, w = k.work, d = k.d3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, bold = t.bold, KP = w.KP, C = k.tokd, keep = t.keep, PAGE = t.PAGE, NOTE = t.NOTE, GONE = { x: 0, y: 0, o: 0 }, FAR = { x: -3000, y: 0 }, IO = 'ease-in-out';
+  var hop = function (id, p, a) { v.move(id, true, [[0, p], [a, p, v.OUT], [a + 260, Object.assign({}, p, { y: p.y - 12, z: (p.z || 0) + 56 }), v.IO], [a + 880, p]]); };
   var OX = 800, CXX = 930, W = 260, binder = function (o, f) { return part(k.halo(OX, 216, 104, 50) + k.draw('Binder', OX, 214, 2.25, f), o); }, pg = function (o) { return keep(k.paper(CXX, 122, W, 172, 'Page 12', PAGE), o); }, nt = function (o) { return keep(k.paper(CXX, 382, W, 134, 'Note', NOTE), o); }, PY = 218, NY = 478;
 
-  // step 3: the question of many guests
+  // step 2: the issue, the change, the search
+  S[2] = function () {
+    var s = '', X = 96, R = 652, W = 532;
+    s += w.issue(X, 110, W, 132, 'The bot gives an old late fee', 118, { on: 1, now: ['1@issue'], wait: '@issue' }, { by: 'the support team', repo: 'billbird / support-bot' }) + k.person('Leo', 170, 372, 1.5, { on: 0, now: ['1@leo', '4@leo'] });
+    s += w.pr(R, 110, W, 132, 'Late fee: $30', 117, { on: 2, now: ['2@pull'], wait: '@pull' }).replace(/<rect [^>]*height="32" rx="16"[^>]*>[\s\S]*?Open<\/text>/, '<rect x="' + (R + W - 122) + '" y="122" width="106" height="32" rx="16" fill="#8250DF"/><text x="' + (R + W - 69) + '" y="145" text-anchor="middle" style="font-size:20px;font-weight:600;fill:#fff">Merged</text>') + w.txt(R + 24, 212, '1 line changed', { on: 2, wait: '@line' }, { c: 'k' }) + w.approved(R + 250, 204, 'In the search index', { on: 3, wait: '@index' });
+    s += w.ide(R, 262, W, 148, 'help/late-fees.md', { on: 2, now: ['2@line'], wait: '@changed' }) + w.src(R + 12, 340, W - 24, 5, 'The late fee is $25.', { on: 2, now: [], wait: '@line' }, 'del') + w.src(R + 12, 378, W - 24, 5, 'The late fee is $30.', { on: 2, now: [], wait: '@line+300' }, 'add');
+    s += w.term(X, 432, 1088, 128, 'Terminal of Leo', { on: 4, now: [], wait: 0 }) + w.cmd(X + 12, 504, 1064, '$ search "late fee"', { on: 4, now: ['4@asks'], wait: '@asks' }) + w.cmd(X + 12, 540, 1064, 'late-fees.md#0@v2   The late fee is $30.', { on: 4, now: ['4@finds'], wait: '@finds' });
+    s += w.ok(112, 604, { on: 5, wait: '@page' }) + w.txt(140, 612, 'The page', { on: 5, wait: '@page' }, w.G) + w.ok(352, 604, { on: 5, wait: '@search' }) + w.txt(380, 612, 'The search', { on: 5, wait: '@search' }, w.G) + part(k.xmark(620, 604), KP({ on: 5, wait: '@answer' })) + w.txt(646, 612, 'The answer', { on: 5, wait: '@answer' }, w.BAD);
+    return { s: s };
+  };
+
+  // step 3: the way of a question. The answer comes in front of the search and the model
   S[3] = function () {
-    var s = '';
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, now: ['1@desk', '4@receptionist'], wait: 0 }) + t.man(-60, -16, k.CAST.Leo, { on: 1, off: 3, now: ['1@leo'], wait: 0 }) + part(label(0, 612, 'Leo', t.at(-60, -16), { left: 96 }), { on: 1, off: 2, now: ['1@leo'], wait: 0 });
-    s += t.guest({ on: 2, now: ['2@guests'], wait: 0 }) + t.tag(BED, 10, -34, 280, { on: 2, off: 5, now: ['2@what'], wait: '@what' });
-    s += t.tag('The front desk', 30, 6, 370, { on: 1, off: 2, now: ['1@desk'], wait: '@front' });
-    s += [t.G2, t.G3, { top: '#5E9698', topD: '#47787B', hair: '#241D1B' }].map(function (f, i) { var x = 760 + i * 176; return part(k.halo(x, 380, 40, 20) + k.draw('Figure', x, 380, 1.7, Object.assign({}, f)) + label(x, 212, 'Extra bed?'), { on: 2, off: 3, now: ['2@guests'], wait: L(2, '@guests', 0) + i * 260 }); }).join('');
-    s += binder({ on: 3, off: '4@opens', now: ['3@binder'], wait: '@binder' }, { h: 18 }) + part(label(0, 330, 'All the rules of the hotel', null, { left: 690 }), { on: 3, off: 4, now: ['3@rules'], wait: '@rules' });
-    s += binder({ on: 4, now: ['4@opens'], wait: '@opens' }, { h: 15, open: 1, on: 1, mark: 1 }) + pg({ on: 4, wait: '@page' }) + t.hl(CXX, PY, W, 'Extra bed', '$40', { on: 4, now: ['4@reads'], wait: '@page' }) + keep(text(CXX + 24, PY + 46, 'for one night'), { on: 4, wait: '@page' });
-    s += t.man(-34, -50, t.G2, { on: 5, now: ['5@guests'], wait: '@guests' }) + t.man(-66, -54, t.G3, { on: 5, now: ['5@guests'], wait: '@guests' }) + t.tag('The other guests wait', -34, -50, 210, { on: 5, now: ['5@wait'], wait: '@guests' }) + t.lab(690, 400, 'One minute for each question', { on: 5, now: ['5@minute'], wait: '@minute' });
-    s += t.small(690, 636, 'Example prices', { on: 4, wait: '@page' });
-    return { s: s };
+    var s = '', Y = 330, P = { x: 470, y: Y, rx: -10, ry: -12 }, IN = v.on(P, { x: 0, y: 14, z: -30 }), Q0 = { x: 176, y: Y, rx: -10, ry: -12 }, Q1 = { x: 330, y: Y, z: 40, rx: -10, ry: -12, s: .86 }, BACK = { x: 210, y: 474, rx: -10, ry: -12 }, M = { x: 1040, y: Y - 10, z: 20, rx: -10, ry: -12, s: .6, o: 0 };
+    s += w.term(96, 108, 1088, 82, 'Log of the bot', { on: 0 }) + w.cmd(108, 172, 1064, 'question="What is the late fee?"  cache=hit', { on: 1, now: ['1@hit'], wait: '@says' });
+    s += v.scene(v.shade('b3f', 340, 60, .14) + v.glass('b3w', 236, 170, '', { d: 84, r: 28, e: 9 }) + v.solid('b3a', '$25', 150, 72, 'mint', { d: 30, fs: 32 }) + v.solid('b3q', 'Late fee?', 160, 60, 'blue', { d: 26, fs: 25 }) + v.solid('b3o', '$25', 150, 72, 'mint', { d: 30, fs: 32 }), { on: 0 }, 'b3c', [2600, '45% 45%']);
+    s += w.tag('Cache', 470, 456, { on: 2, now: ['2@cache', '5@stored'], wait: '@cache' }) + w.ar('M596,' + Y + ' H668', [680, Y], { on: 3, wait: '@searches' }, NAVY) + w.win(690, Y - 66, 210, 132, 'Search', 'data', { on: 3, now: ['3@searches', '4@search'], wait: '@searches' }) + w.txt(716, Y + 34, 'Help pages', { on: 3, wait: '@pages' }, { c: 'k' }) + w.ar('M910,' + Y + ' H954', [966, Y], { on: 3, wait: '@model' }, NAVY) + k.brain(1050, Y - 8, .72, 'n3', { on: 3, now: ['3@model', '4@model'], wait: '@model' });
+    s += w.tag('Time and money, each time', 934, 480, { on: 4, now: ['4@time'], wait: '@time' }) + [['No search', 706], ['No model', 880], ['No look at the page', 1086]].map(function (q, i) { return w.tag(q[0], q[1], 548, { on: 6, now: ['6' + ['@search', '@model', '@look'][i]], wait: ['@search', '@model', '@look'][i] }); }).join('');
+    function rest(n) { v.move('b3f', false, [[0, { x: P.x, y: 440, z: -60 }]]); v.move('b3w', false, [[0, P]]); v.move('b3a', false, [[0, n < 1 ? GONE : n === 1 || n > 3 ? IN : GONE]]); v.move('b3q', false, [[0, Q0]]); v.move('b3o', false, [[0, n > 4 ? BACK : GONE]]); }
+    return { s: s, go: {
+      0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (mv) { rest(2); v.move('b3a', false, [[0, IN]]); v.glow('b3wr', mv, L(2, '@cache', 0), 1300); }, 3: function (mv) { rest(3); v.move('b3a', false, [[0, mv ? GONE : GONE]]); k.pulse('n3', mv, [L(3, '@model', 0)]); },
+      4: function (mv) { rest(4); if (mv) { var a = L(4, '@stores', 0); v.move('b3a', true, [[0, M], [a, M, v.IO], [a + 180, Object.assign({}, M, { o: 1 }), v.IO], [a + 1050, IN]]); } },
+      5: function (mv) { rest(5); if (mv) { var a = L(5, '@comes', 0), b = Math.max(a + 900, L(5, '@takes', 0)); v.move('b3q', true, [[0, Q0], [a, Q0, v.IO], [a + 700, Q1], [b + 500, Q1, v.IO], [b + 1100, Q0]]); v.move('b3o', true, [[0, Object.assign({}, IN, { o: 0 })], [b, Object.assign({}, IN, { o: 0 })], [b + 120, Object.assign({}, IN, { z: 50 }), v.IO], [b + 950, BACK]]); } }, 6: function () { rest(6); }
+    } };
   };
 
-  // step 4: a note
+  // step 4: two fields, and a limit of one day
   S[4] = function () {
-    var s = '', put = function (mv) { var a = L(2, '@puts', 0); k.fly('n4', mv, [[0, [1010, 330], 0], [a, [1010, 330], 0], [a + 150, [1010, 330], 1, IO], [a + 900, [OX, 400], 1, IO], [a + 1200, [OX, 424], 0]]); }, take = function (mv) { var a = L(3, '@takes', 0); k.fly('n4', mv, [[0, [OX, 424], 0], [a, [OX, 424], 0], [a + 150, [OX, 400], 1, IO], [a + 800, [880, 360], 1]]); };
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, now: ['1@she', '3@she'], wait: 0 }) + t.box({ on: 2, now: ['2@box'], wait: '@box' }, { m: 3 }) + t.guest({ on: 3, now: ['3@guest'], wait: 0 }, t.G3) + t.tag(BED, 10, -34, 280, { on: 3, now: ['3@question'], wait: '@asks' });
-    s += binder({ on: 1, now: ['4@binder', '5@first'], wait: 0 }, { h: 18 }) + pg({ on: 1, wait: 0 }) + keep(t.ln(CXX, PY, W, 'Extra bed', '$40') + text(CXX + 24, PY + 46, 'for one night'), { on: 1, wait: 0 });
-    s += nt({ on: 1, wait: '@note' }) + t.hl(CXX, NY, W, 'Extra bed', '$40', { on: 1, now: ['1@forty', '3@note', '5@note'], wait: '@note' });
-    s += part(k.halo(OX, 470, 84, 40) + k.draw('NoteBox', OX, 468, 4.4, { sh: 0, m: 3 }), { on: 2, now: ['2@box'], wait: '@box' }) + t.fly3('n4', 'Note', 2.2, { on: 2, off: 4, wait: 0 });
-    s += part(label(0, 572, 'A few seconds', null, { left: 690 }), { on: 4, off: 5, now: ['4@seconds'], wait: '@seconds' }) + part(label(0, 330, 'The binder stays closed', null, { left: 690 }), { on: 4, off: 5, now: ['4@binder'], wait: '@binder' });
-    s += t.lab(690, 330, 'The first one', { on: 5, now: ['5@first'], wait: '@only' }) + t.lab(690, 572, 'The second copy', { on: 5, now: ['5@second'], wait: '@second' });
-    return { s: s, go: { 2: put, 3: take } };
+    var s = '', X = 96, tx = function (h) { return 130 + h * 41; };
+    s += w.ide(X, 110, 620, 170, 'One stored answer', { on: 0, now: ['1@entry'] }, 'Cache') + w.src(X + 12, 190, 596, 1, C.s('"question"') + ': ' + C.s('"What is the late fee?"') + ',', { on: 1, now: ['1@question'], wait: '@question' }) + w.src(X + 12, 228, 596, 2, C.s('"answer"') + ': ' + C.s('"The late fee is $25."'), { on: 1, now: ['1@answer'], wait: '@answer' });
+    s += part('<rect class="sheet" x="744" y="110" width="440" height="170" rx="14"/>' + text(772, 152, 'Not in the entry', B), KP({ on: 2, wait: 0 })) + part(k.xmark(784, 194) + text(812, 202, 'Which page?'), KP({ on: 2, wait: '@page' })) + part(k.xmark(784, 240) + text(812, 248, 'Is it still true?'), KP({ on: 2, wait: '@old' }));
+    s += w.txt(X, 336, 'With a time limit of one day', { on: 3, wait: '@limit' }, B) + part('<path d="M130,440 H1160" stroke="#A9B8CF" stroke-width="3" stroke-linecap="round"/>' + [['Morning', 130], ['Noon', 340], ['Evening', 700], ['The next day', 1130]].map(function (q, i) { return '<circle cx="' + q[1] + '" cy="440" r="8" fill="#5B7195"/>' + text(q[1] - (i === 3 ? 30 : 0), 482, q[0], { a: i ? 'middle' : 'start', c: 'k' }); }).join(''), KP({ on: 3, wait: '@limit' }));
+    s += part('<rect x="130" y="380" width="1000" height="40" rx="12" fill="#DCE5F4"/>' + text(150, 408, 'Stored: $25'), KP({ on: 3, wait: '@day' })) + part('<rect x="340" y="380" width="790" height="40" rx="12" fill="#CF6D57"/><text x="735" y="408" text-anchor="middle" style="fill:#fff;font-weight:650">Old, and still in use</text>', KP({ on: 5, wait: '@wrong' })) + w.tag('The page changes', 340, 536, { on: 4, now: ['4@old'], wait: '@old' }) + w.tag('It goes away', 1090, 536, { on: 4, now: ['4@next'], wait: '@next' });
+    return { s: s };
   };
 
-  // step 5: the price changes
+  // step 5: the notes at the desk
   S[5] = function () {
-    var s = '', put = function (mv) { var a = L(2, '@puts', 0); k.fly('p5', mv, [[0, [890, 130], 0], [a, [890, 130], 0], [a + 150, [890, 130], 1, IO], [a + 900, [824, 196], 1, IO], [a + 1200, [824, 196], 0]]); };
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, now: ['3@receptionist'], wait: 0 }, { box: { m: 4 } }) + t.man(-60, -16, k.CAST.Leo, { on: 1, off: 4, now: ['1@leo', '2@he'], wait: 0 }) + part(label(0, 612, 'Leo', t.at(-60, -16), { left: 96 }), { on: 1, off: 4, now: ['1@leo', '2@he'], wait: 0 }) + t.guest({ on: 3, now: ['3@guest', '4@guest'], wait: 0 }) + part(label(0, 612, '“Forty dollars.”', t.at(30, 6), { left: 370, from: [396, 592] }), { on: 3, off: 4, now: ['3@forty'], wait: '@forty' });
-    s += binder({ on: 1, off: '2@puts', wait: 0 }, { h: 18 }) + binder({ on: 2, now: ['2@page', '5@binder'], wait: '@puts' }, { h: 15, open: 1, on: 1, mark: 1 }) + t.fly3('p5', 'Sheet', 1.9, { on: 2, off: 3, wait: 0 });
-    s += pg({ on: 1, wait: 0 }) + keep(text(CXX + 24, PY + 8.2, 'Extra bed') + text(CXX + 24, PY + 46, 'for one night'), { on: 1, wait: 0 }) + keep(text(CXX + W - 24, PY + 8.2, '$40', { a: 'end', s: bold }), { on: 0, cls: 'keep plain', off: '1@fifty', wait: 0 }) + keep('<rect x="' + (CXX + W - 76) + '" y="' + (PY - 19) + '" width="60" height="38" rx="6" fill="#E1E8F5"/>' + text(CXX + W - 24, PY + 8.2, '$50', { a: 'end', s: bold + ';fill:' + NAVY }), { on: 1, wait: '@fifty' });
-    s += part(k.halo(OX, 470, 84, 40) + k.draw('NoteBox', OX, 468, 4.4, { sh: 0, m: 4 }), { on: 1, now: ['2@box'], wait: 0 }) + nt({ on: 1, wait: 0 }) + t.hl(CXX, NY, W, 'Extra bed', '$40', { on: 1, now: ['3@old'], wait: 0 });
-    s += part(label(0, 572, 'Leo forgets the box', null, { left: 690 }), { on: 2, off: 3, now: ['2@forgets'], wait: '@forgets' }) + part(label(0, 612, 'On his bill: $50', t.at(10, -34), { left: 280, from: [306, 592] }), { on: 4, now: ['4@fifty'], wait: '@fifty' });
-    s += keep(k.tick(702, 332) + text(728, 340.2, 'The binder is right', { s: bold + ';fill:' + GREEN }), { on: 5, wait: '@right' }) + keep(k.xmark(702, 566) + text(728, 574.2, 'The note is wrong', { s: bold + ';fill:' + BAD }), { on: 5, wait: '@note' });
-    return { s: s, go: { 2: put } };
+    var s = '', put = function (mv) { var a = L(3, '@puts', 0); k.fly('n4', mv, [[0, [1010, 330], 0], [a, [1010, 330], 0], [a + 150, [1010, 330], 1, IO], [a + 900, [OX, 400], 1, IO], [a + 1200, [OX, 424], 0]]); }, BED2 = '“What does an extra bed cost?”';
+    s += t.lobby({ on: 0 }) + t.desk({ on: 0, now: ['1@hotel', '3@receptionist'] }, { box: { m: 4 } }) + t.guest({ on: 2, now: ['2@guests', '5@guest'], wait: '@guests' }, t.G3) + t.tag(BED2, 10, -34, 96, { on: 2, off: 3, now: ['2@costs'], wait: '@costs' }) + part(label(0, 612, '“Forty dollars.”', t.at(30, 6), { left: 370, from: [396, 592] }), { on: 5, now: ['5@old'], wait: '@old' });
+    s += binder({ on: 2, now: ['2@binder', '4@binder'], wait: '@binder' }, { h: 18 }) + pg({ on: 2, wait: '@binder' }) + keep(text(CXX + 24, PY + 8.2, 'Extra bed'), { on: 2, off: '4@changes', wait: '@binder' }) + keep(text(CXX + W - 24, PY + 8.2, '$40', { a: 'end', s: bold }), { on: 2, off: '4@changes', wait: '@binder' }) + part(k.hi(CXX + 10, PY, W - 20) + text(CXX + 24, PY + 8.2, 'Extra bed') + text(CXX + W - 24, PY + 8.2, '$50', { a: 'end', s: bold }), KP({ on: 4, now: ['4@changes'], wait: '@changes' }));
+    s += part(k.halo(OX, 470, 84, 40) + k.draw('NoteBox', OX, 468, 4.4, { sh: 0, m: 4 }), { on: 3, now: ['3@box', '4@box'], wait: '@box' }) + t.fly3('n4', 'Note', 2.2, { on: 3, off: 4, wait: 0 }) + nt({ on: 3, wait: '@note' }) + t.hl(CXX, NY, W, 'Extra bed', '$40', { on: 3, now: ['3@note', '5@note'], wait: '@note' });
+    s += t.lab(690, 330, 'The new page', { on: 4, now: ['4@page'], wait: '@page' }) + t.lab(690, 572, 'Nobody looks here', { on: 4, off: 5, now: ['4@nobody'], wait: '@nobody' }) + t.lab(690, 572, 'The second copy', { on: 5, now: ['5@second'], wait: '@second' }) + part(label(0, 612, 'Receptionist', t.at(30, 6), { left: 396, from: [416, 592] }), { on: 3, off: 5, now: ['3@receptionist'], wait: '@receptionist' });
+    return { s: s, go: { 3: put } };
   };
 
-  // steps 6 and 7: the page above, the note below, the list of the binder at the right
-  var PX = 680, PW = 244, LX = 950, LW = 240, LY = function (i) { return 206 + i * 44; };
-  function list(o, d) { return keep(k.paper(LX, 112, LW, 216, 'List of pages', PAGE) + ['11', '12', '13'].map(function (q, i) { return i === 1 && d ? '' : text(LX + 24, LY(i) + 8.2, 'Page ' + q); }).join('') + text(LX + LW - 24, LY(0) + 8.2, '4 Feb', { a: 'end' }) + text(LX + LW - 24, LY(2) + 8.2, '9 Jan', { a: 'end' }), o); }
-
+  // step 6: the date on the note, the list, the mark
   S[6] = function () {
-    var s = '';
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, wait: 0 }, { box: { m: 4 } }) + t.man(-60, -16, k.CAST.Leo, { on: 1, now: ['1@leo', '5@leo'], wait: 0 }) + part(label(0, 612, 'Leo', t.at(-60, -16), { left: 96 }), { on: 1, now: ['1@leo', '5@leo'], wait: 0 });
-    s += keep(k.paper(PX, 112, PW, 192, '', PAGE) + '<path class="rule" d="M' + (PX + 26) + ',173 H' + (PX + PW - 26) + '"/>', { on: 1, wait: 0 }) + keep(text(PX + 26, 155, 'Page 12', B), { on: 1, off: 2, wait: 0 }) + keep(t.ln(PX, 206, PW, 'Extra bed', '$50'), { on: 1, wait: 0 }) + t.hl(PX, 262, PW, 'Date', '1 March', { on: 2, now: ['2@date'], wait: '@date' }) + part('<rect class="hl" x="' + (PX + 14) + '" y="122" width="116" height="46" rx="8"/>' + text(PX + 26, 155, 'Page 12', B), { on: 2, now: ['2@number'], cls: 'keep', wait: 0 });
-    s += keep(k.paper(PX, 364, PW, 224, 'Note', NOTE), { on: 1, wait: '@notes' }) + keep(t.ln(PX, 458, PW, 'Extra bed', '$50'), { on: 1, wait: '@notes' }) + t.hl(PX, 504, PW, 'Page', '12', { on: 3, now: ['3@number'], wait: '@number' }) + t.hl(PX, 550, PW, 'Date', '1 March', { on: 3, now: ['3@date'], wait: '@date' });
-    s += list({ on: 4, wait: '@list' }, 1) + t.hl(LX, LY(1), LW, 'Page 12', '1 Mar', { on: 4, now: ['4@dates', '5@date'], wait: '@list' });
-    s += t.lab(LX, 384, 'First page of binder', { on: 4, now: ['4@first'], wait: '@list' }) + t.lab(LX, 440, 'Leo adds each date', { on: 5, now: ['5@writes'], wait: '@writes' });
+    var s = '', NX = 690, NW = 236, LX = 948, LW = 240, LY = function (i) { return 206 + i * 44; };
+    s += t.lobby({ on: 0 }) + t.desk({ on: 0, now: ['3@receptionist', '4@she'] }, { box: { m: 4 } }) + part(label(0, 612, 'Receptionist', t.at(30, 6), { left: 396, from: [416, 592] }), { on: 3, now: ['3@receptionist'], wait: '@receptionist' });
+    s += keep(k.paper(NX, 112, NW, 216, 'Note', NOTE) + t.ln(NX, LY(0), NW, 'Extra bed', '$40'), { on: 0 }) + t.hl(NX, LY(1), NW, 'Page', '12', { on: 1, now: ['1@number'], wait: '@number' }) + t.hl(NX, LY(2), NW, 'Date', '1 March', { on: 1, now: ['1@date', '3@dates'], wait: '@date' });
+    s += keep(k.paper(LX, 112, LW, 216, 'List of pages', PAGE) + text(LX + 24, LY(0) + 8.2, 'Page 11') + text(LX + LW - 24, LY(0) + 8.2, '4 Feb', { a: 'end' }) + text(LX + 24, LY(2) + 8.2, 'Page 13') + text(LX + LW - 24, LY(2) + 8.2, '9 Jan', { a: 'end' }), { on: 2, wait: '@list' }) + t.hl(LX, LY(1), LW, 'Page 12', '1 June', { on: 2, now: ['3@dates'], wait: '@dates' });
+    s += t.lab(NX, 384, '1 March or 1 June? The note is old', { on: 4, now: ['4@different'], wait: '@different' }) + part(k.halo(1130, 470, 40, 20) + k.draw('PaperBin', 1130, 470, 1.6, { full: 0 }), { on: 4, now: ['4@throws'], wait: '@throws' });
+    s += w.tag('Guest', 740, 520, { on: 5, now: ['5@guest'], wait: '@guest' }) + w.txt(800, 528, 'everybody can hear it', { on: 5, wait: '@guest' }) + w.tag('Staff', 740, 576, { on: 5, now: ['5@staff'], wait: '@staff' }) + w.txt(800, 584, 'only for the staff', { on: 5, wait: '@staff' });
     return { s: s };
   };
 
+  // step 7: the pairs
   S[7] = function () {
-    var s = '', out = function (mv) { var a = L(6, '@throws', 0); k.fly('n7', mv, [[0, [890, 470], 0], [a, [890, 470], 0], [a + 150, [890, 470], 1, IO], [a + 700, [1070, 420], 1, IO], [a + 1100, [1070, 490], 0]]); };
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, now: ['3@receptionist', '4@she', '6@she', '7@she'], wait: 0 }, { box: { m: 4 } }) + t.man(-60, -16, k.CAST.Leo, { on: 1, off: 2, now: ['1@leo'], wait: 0 }) + part(label(0, 612, 'Leo', t.at(-60, -16), { left: 96 }), { on: 1, off: 2, now: ['1@leo'], wait: 0 }) + t.guest({ on: 2, now: ['2@guest'], wait: 0 }) + part(label(0, 612, BED, t.at(10, -34), { left: 280, from: [306, 592] }), { on: 2, off: '6@sixty', now: ['2@price'], wait: '@price' }) + part(label(0, 612, '“Sixty dollars.”', t.at(30, 6), { left: 370, from: [396, 592] }), { on: 6, now: ['6@sixty'], wait: '@sixty' });
-    s += keep(k.paper(PX, 112, PW, 192, 'Page 12', PAGE) + text(PX + 24, 270.2, 'Date'), { on: 1, wait: 0 }) + keep(text(PX + 24, 214.2, 'Extra bed') + text(PX + PW - 24, 214.2, '$50', { a: 'end', s: bold }), { on: 0, cls: 'keep plain', off: '1@sixty', wait: 0 }) + keep(text(PX + PW - 24, 270.2, '1 March', { a: 'end', s: bold }), { on: 0, cls: 'keep plain', off: '1@puts', wait: 0 }) + part(k.hi(PX + 10, 206, PW - 20) + text(PX + 24, 214.2, 'Extra bed') + text(PX + PW - 24, 214.2, '$60', { a: 'end', s: bold }), { on: 1, now: ['1@sixty', '6@reads'], cls: 'keep', wait: '@sixty' }) + keep(text(PX + PW - 24, 270.2, '1 June', { a: 'end', s: bold }), { on: 1, wait: '@puts' });
-    s += keep(k.paper(PX, 364, PW, 224, 'Note', NOTE), { on: 3, off: '6@throws', wait: '@note' }) + keep(t.ln(PX, 458, PW, 'Extra bed', '$50'), { on: 3, off: '6@throws', wait: '@note' }) + t.hl(PX, 504, PW, 'Page', '12', { on: 3, off: '6@throws', now: ['3@page'], wait: '@note' }) + t.hl(PX, 550, PW, 'Date', '1 March', { on: 3, off: '6@throws', now: ['3@march', '5@dates'], wait: '@note' });
-    s += keep(k.paper(PX, 364, PW, 224, 'New note', NOTE) + t.ln(PX, 458, PW, 'Extra bed', '$60') + t.ln(PX, 504, PW, 'Page', '12'), { on: 7, wait: '@writes' }) + t.hl(PX, 550, PW, 'Date', '1 June', { on: 7, now: ['7@date'], wait: '@writes' });
-    s += list({ on: 1, wait: 0 }, 1) + keep(t.ln(LX, LY(1), LW, 'Page 12', '1 Mar'), { on: 0, cls: 'keep plain', off: '1@puts', wait: 0 }) + t.hl(LX, LY(1), LW, 'Page 12', '1 June', { on: 1, now: ['4@june', '5@dates'], wait: '@puts' });
-    s += t.lab(LX, 384, 'The note is old', { on: 5, now: ['5@old'], wait: '@different' }) + part(k.halo(1070, 566, 40, 20) + k.draw('PaperBin', 1070, 566, 1.8, { full: 0 }), { on: 6, now: ['6@throws'], wait: 0 }) + t.fly3('n7', 'Note', 2.2, { on: 6, off: 7, wait: 0 });
-    return { s: s, go: { 6: out } };
+    return { s: d.table(96, 104, 1088, [132, 560], ['At the desk', 'In the bot'], [
+      [['The binder', 1, '@binder'], ['The search index: the text of all pages', 1, '@index']], [['The box', 2, '@box'], ['The cache', 2, '@cache']], [['One note', 2, '@note'], ['One stored answer', 2, '@stored']],
+      [['The date', 3, '@date'], ['The version of a text', 3, '@version']], [['The mark', 3, '@mark'], ['The reader', 3, '@reader']], [['The receptionist reads', 4, '@reads'], ['The bot has only a score', 5, '@score']]], { H: 78, HD: 56 }) };
   };
 
-  // step 8: a note for staff only
+  // step 8: two chunks, and the version of one of them goes up
   S[8] = function () {
-    var s = '', X = 690, W = 500, chip = function (y, q, c, o) { var w = k.tw(q) + 34; return part('<rect class="hl" x="' + (X + W - 24 - w - 5) + '" y="' + (y + 7) + '" width="' + (w + 10) + '" height="46" rx="11"/><rect x="' + (X + W - 24 - w) + '" y="' + (y + 12) + '" width="' + w + '" height="36" rx="8" fill="#fff" stroke="' + c + '" stroke-width="1.8"/>' + text(X + W - 24 - w / 2, y + 38.2, q, { a: 'middle', s: bold + ';fill:' + c }), Object.assign({ cls: 'keep' }, o)); };
-    s += t.lobby({ on: 1, wait: 0 }) + t.desk({ on: 1, off: '3@new', now: ['1@box'], wait: 0 }, { box: { m: 4 } }) + t.desk({ on: 3, now: ['3@receptionist', '6@receptionist'], wait: '@new' }, { who: t.NEW, box: { m: 4 } }) + t.guest({ on: 3, now: ['3@guest', '4@guest'], wait: '@guest' });
-    s += part(label(0, 612, 'New receptionist', t.at(30, 6), { left: 396, from: [416, 592] }), { on: 3, now: ['3@new'], wait: '@new' }) + t.tag('“A free bed, please!”', 10, -34, 96, { on: 4, off: 5, now: ['4@complains'], wait: '@complains' });
-    s += part('<rect class="hl" x="' + (X - 6) + '" y="106" width="' + (W + 12) + '" height="172" rx="16"/>' + k.paper(X, 112, W, 160, 'Note', NOTE), { on: 1, now: ['1@note', '2@says', '3@note'], cls: 'keep', wait: '@note' }) + keep(text(X + 26, 208, 'After a complaint:'), { on: 2, wait: '@complaint' }) + keep(text(X + 26, 242, 'staff can give the extra bed for free', B), { on: 2, wait: '@staff' });
-    s += keep(k.paper(X, 332, W, 126, 'Note', NOTE) + t.ln(X, 428, W, 'Extra bed', '$60'), { on: 1, wait: 0 });
-    s += chip(112, 'Staff', BAD, { on: 5, now: ['5@staff'], wait: '@staff' }) + chip(332, 'Guest', GREEN, { on: 5, now: ['5@guest'], wait: '@guest' });
-    s += keep(k.tick(X + 12, 514) + text(X + 40, 522.2, 'Guest: read it aloud'), { on: 6, wait: '@reads' }) + keep(k.xmark(X + 12, 562) + text(X + 40, 570.2, 'Staff: never to a guest'), { on: 6, wait: '@reads+400' });
-    return { s: s };
+    var s = '', P = { x: 420, y: 274, rx: -10, ry: -10 }, A = v.on(P, { x: 0, y: -52, z: -26 }), Z = v.on(P, { x: 0, y: 56, z: -26 }), bar = function (x, y, a, c, o) { return part([.5, .9, .35, .7, .55, .95, .4, .8].map(function (h, i) { h = i % 2 ? h : (h + a) % 1 * .7 + .3; return '<rect x="' + (x + i * 17) + '" y="' + (y - h * 40) + '" width="11" height="' + h * 40 + '" rx="4" fill="' + c + '"/>'; }).join(''), KP(o)); };
+    s += v.scene(v.glass('v8w', 560, 250, '', { d: 80, r: 28, e: 9 }) + v.solid('v8a', 'The late fee is $25.', 480, 86, 'sky', { d: 40, fs: 26, sub: 'late-fees.md, version 1' }) + v.solid('v8b', 'The late fee is $30.', 480, 86, 'blue', { d: 40, fs: 26, sub: 'late-fees.md, version 2' }) + v.solid('v8c', 'Ask us to cancel one late fee …', 480, 86, 'sky', { d: 40, fs: 26, sub: 'late-fees.md, version 1' }), { on: 0 }, 'v8z', [2600, '34% 38%']);
+    s += w.txt(140, 124, 'One help page in the index', { on: 0 }, B) + w.tag('Chunk', 212, 440, { on: 1, now: ['1@chunks'], wait: '@chunks' }) + w.tag('A version for each chunk', 440, 440, { on: 2, now: ['2@version'], wait: '@version' });
+    s += w.txt(800, 170, 'The numbers for the search', { on: 4, wait: '@list' }, B) + bar(810, 240, .1, '#A9BDDA', { on: 4, off: '4@new', wait: '@list' }) + bar(810, 240, .45, '#4680DB', { on: 4, now: [], wait: '@new' }) + bar(810, 344, .25, '#A9BDDA', { on: 4, wait: '@list' }) + w.txt(980, 236, 'new vector', { on: 4, wait: '@new' }, B) + w.txt(980, 340, 'no change', { on: 4, wait: '@only' }, { c: 'k' });
+    s += w.term(96, 482, 1088, 92, 'Real output of the lab', { on: 3, now: [], wait: 0 }) + w.cmd(108, 552, 1064, '[mid] put late-fees.md: 1 embedded, 1 reused', { on: 3, now: ['3@only'], wait: '@ran' }) + w.tag('A deleted page: its chunks and vectors go too', 640, 616, { on: 5, now: ['5@vectors'], wait: '@chunks' });
+    function rest(n) { v.move('v8w', false, [[0, P]]); v.move('v8a', false, [[0, n < 3 ? A : GONE]]); v.move('v8b', false, [[0, n < 3 ? GONE : A]]); v.move('v8c', false, [[0, Z]]); }
+    return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); if (mv) { hop('v8a', A, L(1, '@chunks', 0)); hop('v8c', Z, L(1, '@chunks', 0) + 260); } }, 2: function () { rest(2); },
+      3: function (mv) { rest(3); if (!mv) return; var a = L(3, '@fee', 0), up = Object.assign({}, A, { z: 70, y: A.y - 8 }); v.move('v8a', true, [[0, A], [a, A, v.OUT], [a + 260, Object.assign({}, up, { rx: 80 })], [a + 261, FAR]]); v.move('v8b', true, [[0, FAR], [a + 260, FAR], [a + 261, Object.assign({}, up, { rx: -90 }), v.OUT], [a + 640, up, v.IO], [a + 1000, A]]); }, 4: function () { rest(4); }, 5: function () { rest(5); } } };
+  };
+
+  // step 9: four fields, and the look at the version
+  S[9] = function () {
+    var s = '', X = 96, A = { x: 330, y: 470, rx: -12, ry: 8 }, I = { x: 950, y: 470, rx: -12, ry: -8 }, y = function (i) { return 190 + i * 38; }, F = [['question', '"What is the late fee?"', '@question'], ['answer', '"The late fee is $25."', '@answer'], ['reader', '"role:customer"', '@reader'], ['source', '"late-fees.md#0@v1"', '@source']];
+    s += w.ide(X, 110, 1088, 232, 'One stored answer', { on: 0, now: ['1@four'] }, 'Cache') + F.map(function (f, i) { return w.src(X + 12, y(i), 1064, i + 1, C.s('"' + f[0] + '"') + ': ' + C.s(f[1]) + (i < 3 ? ',' : ''), { on: i < 2 ? 0 : 2, now: i < 2 ? ['2' + f[2]] : i < 3 ? ['2' + f[2]] : ['2' + f[2], '3@source'], wait: i < 2 ? 0 : f[2] }, i < 2 ? '' : 'add'); }).join('');
+    s += v.scene(v.solid('e9a', 'Source: version 1', 340, 96, 'sky', { d: 42, fs: 27, sub: 'late-fees.md#0' }) + v.solid('e9x', 'Source: version 1', 340, 96, 'clay', { d: 42, fs: 27, sub: 'late-fees.md#0' }) + v.solid('e9i', 'Index: version 2', 340, 96, 'mint', { d: 42, fs: 27, sub: 'late-fees.md#0' }), { on: 0 }, 'e9z', [2600, '50% 66%']);
+    s += w.ar('M530,470 H738', [750, 470], { on: 4, wait: '@looks' }, NAVY) + w.tag('Different: the answer is old', 640, 588, { on: 5, now: ['5@old'], wait: '@old' }) + w.txt(640, 640, 'No search, no model', { on: 6, wait: '@no' }, { a: 'middle', s: 'font-weight:650;fill:' + GREEN });
+    function rest(n) { v.move('e9a', false, [[0, n > 2 && n < 5 ? A : GONE]]); v.move('e9x', false, [[0, n > 4 ? A : GONE]]); v.move('e9i', false, [[0, n > 3 ? I : GONE]]); }
+    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function (mv) { rest(3); if (mv) v.move('e9a', true, v.drop(A, L(3, '@source', 0), 640, 120)); }, 4: function (mv) { rest(4); if (mv) v.move('e9i', true, v.slide(I, L(4, '@version', 0), 700, 200)); },
+      5: function (mv) { rest(5); if (mv) { var a = L(5, '@old', -150), up = Object.assign({}, A, { y: A.y - 12, z: 60 }); hop('e9i', I, L(5, '@two', 0)); v.move('e9a', true, [[0, A], [a, A, v.OUT], [a + 240, up], [a + 241, FAR]]); v.move('e9x', true, [[0, FAR], [a + 240, FAR], [a + 241, up, v.IO], [a + 820, A]]); } }, 6: function () { rest(6); } } };
   };
 })();

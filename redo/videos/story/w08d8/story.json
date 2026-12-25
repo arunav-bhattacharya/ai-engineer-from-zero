@@ -2,8 +2,8 @@
  "slug": "w08d8-concept",
  "lesson": "w08d8",
  "title": "Agentic RAG: your RAG bot becomes an agent",
- "claim": "Send questions about rules to the simple pipeline, and keep the agent for questions where one answer decides the next step.",
- "idea": "Olivia asks a help chat about a failed payment and gets only half of an answer, because the bot never looks at her payment. In her library, a clerk brings the same kind of books for each slip, but a librarian looks at her card first and then picks the book. The clerk is the pipeline and the librarian is the agent. A test with twenty-one questions shows that the agent is not always the better bot.",
+ "claim": "Send questions that need one search to the simple pipeline, and use an agent only where one result decides the next step. Then check each reply in the code.",
+ "idea": "Olivia is the developer of a help bot. A teammate wants to replace its fixed pipeline with an agent. She tests both, reads the trace of one wrong reply, repairs two checks, and decides which bot gets which question. The comparison comes one time, near the start: a clerk who treats each slip in the same way, and a librarian who looks at the card first.",
  "map": [
   [
    "The pipeline",
@@ -18,271 +18,254 @@
    "The card of Olivia"
   ],
   [
-   "The help docs",
+   "The help texts",
    "The books"
   ]
  ],
  "limits": [
-  "A librarian knows when a search goes in circles. A model does not always know it. Step 5 says it.",
-  "The router, the score and the three gates have no partner in the library. They are flat.",
-  "The numbers are the measures of the page with one local model. Another model gives other numbers."
+  "A librarian knows when a search goes in circles. A model does not. Step 5 says it.",
+  "The router, the score and the checks have no partner in the library.",
+  "All numbers are real runs with qwen3.5:9b on our computers. Another model gives other numbers. The five runs of steps 8, 10 and 11 are one question."
  ],
- "poster": "4.7",
+ "poster": "9.5",
+ "fine": [
+  "clerk",
+  "librarian",
+  "slip",
+  "slips",
+  "router",
+  "pipeline",
+  "agentic",
+  "tomorrow"
+ ],
  "say": {},
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   8,
+   12
+  ],
+  "where": [
+   2,
+   8,
+   10
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "open": [
+   1
+  ],
+  "hard": {
+   "what an agent changes in the search": [
+    5,
+    7
+   ],
+   "why the reply passed the checks": [
+    8,
+    9
+   ],
+   "why a check needs the text of the rule": [
+    10
+   ],
+   "a no that answers another question": [
+    11
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "Half of an answer",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The help chat of Acme BillPay: the question, the rule, and the payment that nobody checks.",
+   "title": "Two bots, two half answers",
+   "picture": "A customer asks one question. It rolls as a ball on two tracks. The straight one passes the rule, but not her payment. The other one passes her payment and falls off before the rule. Two half answers. Then the name of the topic.",
    "lines": [
-    "Olivia asks the help chat of Acme BillPay about a failed payment.",
-    "Will you try it again?",
-    "The bot finds the right rule: it does not retry a returned payment, so she must make a new one.",
-    "But the bot never checks her payment.",
-    "It cannot tell her what happened to it, so she gets half of an answer."
-   ]
+    "A customer asks your help bot: my payment failed. Will you try it again?",
+    "The bot searches the help texts one time and finds the rule. But it never looks at her payment.",
+    "In a smarter bot, the AI model picks each step. This one looks at her payment first.",
+    "Then it stops too early. It never reads the rule, and it tells her that no such rule exists.",
+    "It calls the model three times, not one time, and each bot still gives only half of the answer.",
+    "The smarter bot has a name: agentic RAG. The model decides when, where and how often to search.",
+    "In this video, you see how it works, where it goes wrong, and which bot to use for which question."
+   ],
+   "open": {
+    "problem": "A bot that picks its own steps can stop too early, and a bot with fixed steps cannot look at the account.",
+    "topic": "Agentic RAG",
+    "promise": "You see how it works, where it goes wrong, and which bot to use for which question."
+   }
   },
   {
-   "title": "The bot of today",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The question of the video, then the fixed path of the pipeline. Her account stays outside.",
+   "title": "The pull request",
+   "picture": "Olivia at her desk, the pull request of Max on GitHub, and the four fixed steps of the bot of today.",
    "lines": [
-    "An agent can check the payment and also search the rules.",
-    "Is the agent then the better bot for every question?",
-    "Keep that question in mind.",
-    "The bot of today is a pipeline.",
-    "Your code runs the same steps for each question.",
-    "It searches the help docs one time, it refuses if nothing fits, and it answers with sources.",
-    "No step reads the account of Olivia."
+    "Olivia is a developer, and she takes care of the help bot of a bill app.",
+    "This morning, her teammate Max opens a pull request: replace our bot with an agent.",
+    "The bot of today finds a help text first, and the model writes the answer from it. This is RAG.",
+    "It is a pipeline: your code runs the same steps for each question, one after the other.",
+    "In an agent, the model picks each step. Max writes: it can do more, so it must be better.",
+    "Olivia does not know if this is true. So she tests both bots before she says yes."
    ]
   },
   {
    "title": "The clerk with the slips",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The library: the clerk at the desk, the slip, the books. The card stays in its box.",
+   "picture": "A library with a clerk. A slip of paper, four books, and a card that nobody reads.",
    "lines": [
-    "Olivia knows this from her library.",
-    "One desk takes each question on a slip of paper.",
-    "A clerk fetches the four best books, and she reads what comes back.",
-    "He does the same steps for each slip.",
-    "Today she writes: my book is late, so what must I pay?",
-    "He brings the book with the rules, but he does not look at her card."
+    "Olivia knows the difference from her library, because it has two desks for questions.",
+    "At the first desk, she writes on a slip of paper: my book is late, so what must I pay?",
+    "The clerk brings the four best books for each slip, always in the same way.",
+    "One book has the rules, but the clerk does not look at Olivia’s card."
    ]
   },
   {
    "title": "The librarian looks first",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The same library, with the librarian. The card, then the first book, then the second book.",
+   "picture": "The same library with the librarian. The card, then the rules, then the list of fees.",
    "lines": [
-    "The library also has a librarian.",
-    "She reads the question, and she looks at the card of Olivia first.",
-    "The card says that the book is two weeks late.",
-    "Now she knows which rule she needs, so she gets the book with the rules.",
-    "That book points to a second one, so she goes back for it.",
-    "Each step depends on the last one.",
-    "Now Olivia gets the full answer."
-   ]
-  },
-  {
-   "title": "Each person in your app",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "Four rows: the object of the library at the left, the part of the app at the right.",
-   "lines": [
-    "Now give each person a place in your app.",
-    "The clerk is the bot of today: one search, and the same steps each time.",
-    "The librarian is the new bot: the model picks each next step.",
-    "The card of Olivia is the record of her payment.",
-    "The books are the help docs.",
-    "One thing is different: a librarian knows when a search goes in circles.",
-    "A model does not always know it, so your code must limit the steps."
+    "At the second desk, the librarian looks at Olivia’s card first: her book is two weeks late.",
+    "Now the librarian knows which rule to look for, and she gets the book with the rules.",
+    "That book points to a list of fees, so she goes back for the list.",
+    "Each step depends on the last one, and Olivia gets the full answer."
    ]
   },
   {
    "title": "Search becomes a tool",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The model in the middle, and four things that it can pick.",
+   "picture": "The pipeline as four fixed blocks on a rail. The agent: the model in a ring, and the tools around it as blocks.",
    "lines": [
-    "So the team turns search into a tool.",
-    "A tool is a function that the model can ask for.",
-    "Now the model picks each next step.",
-    "It can search, search again with other words, read the account, or answer.",
-    "This is called agentic RAG."
-   ]
-  },
-  {
-   "title": "The old parts stay",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same boxes, first in a fixed line, then around the model.",
-   "lines": [
-    "The old parts stay.",
-    "The search, the limits and the checks are the same code, and they now sit behind tools.",
-    "A pipeline fixes the path.",
-    "An agent picks its path."
+    "The clerk is the pipeline of today, and the librarian is the agent.",
+    "For his agent, Max changed one thing: the search becomes a tool.",
+    "A tool is a function that the model can ask for, and your code runs it.",
+    "The agent has two tools for the help texts, and three tools for bills and payments.",
+    "After each result, the model picks again: search, look up a payment, or answer.",
+    "A model can go in circles and not see it. So the code stops it after six model calls."
    ]
   },
   {
    "title": "A router reads it first",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One message, the router, three labels with what each path gets.",
+   "picture": "Three messages, the router as a switch, and three tracks with the tools of each one.",
    "lines": [
-    "If the model picks the steps, it needs a good start.",
-    "So one small call reads each message first, and gives it a label.",
-    "This call is the router.",
-    "A greeting gets a short reply, with no search.",
-    "A question about rules or fees gets only the search tools.",
-    "A message about a payment or a bill gets the search tools and the account tools.",
-    "So a simple question about fees never comes near a payment tool."
-   ]
-  },
-  {
-   "title": "When the label is not clear",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The message of Olivia goes to the account path. An unclear one goes to the docs.",
-   "lines": [
-    "The message of Olivia names her payment, so the router opens the account path.",
-    "Sometimes the label is not clear.",
-    "Then the router picks the docs.",
-    "One search too many costs little, and a guess in front of a customer can be wrong.",
-    "Give each path only the tools that it needs."
+    "Must a simple thank you go through all of this? No, so a router reads each message first.",
+    "The router is one small call of the model, and it gives the message a label.",
+    "Thanks, that helped: the label is direct, and the bot answers with no search.",
+    "How much is the late fee: the label is docs, and the agent gets only the two search tools.",
+    "My payment failed: the label is account, and the agent gets all five tools.",
+    "So a question about a fee never comes near the tool that pays a bill."
    ]
   },
   {
    "title": "The model writes the search",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The call of the tool with three searches, the score, the limit.",
+   "picture": "The words of the customer turn into two short searches. Results with a score, and a gate at 0.5.",
    "lines": [
-    "Now the model writes the search words itself.",
-    "It can send up to three searches at once, one for each part of a question.",
-    "Each result has a score for how close it is to the question.",
+    "In the pipeline, your code searches with the words of the customer.",
+    "In the agent, the model writes the search words, for example: retry a failed payment.",
+    "Each result has a score between zero and one, and a high score means a similar text.",
     "If the best score is under zero point five, the tool returns a warning and no text.",
-    "Weak text invites the model to guess."
+    "The question who won the world cup has zero point four four, so it gets no text.",
+    "But weather tomorrow has zero point five six and passes. So this limit stops only some questions."
    ]
   },
   {
-   "title": "The limit misses some",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "A scale of the score with the limit, and two questions on it.",
+   "title": "One run, step by step",
+   "picture": "The terminal with the real steps of one run, and the reply of the bot.",
    "lines": [
-    "But this limit stops only questions that are far away.",
-    "In our test, a question about the world cup scored zero point four four, and it was stopped.",
-    "A question about the weather scored zero point five six.",
-    "It got four pieces of text about payment times."
+    "Olivia asks the agent about the failed payment, and she reads its trace, the list of all steps.",
+    "The router writes account, and the model looks up the payment. Its state is failed.",
+    "Then the model writes its answer, and it never searched the help texts.",
+    "One reply says that the help texts have no such rule. Another one names a search that never ran.",
+    "She asks the same question five times, and no reply has the right rule from the help texts."
    ]
   },
   {
-   "title": "The order matters",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "First the payment, then the rule. Then the two rules to keep.",
+   "title": "Why did no check stop it?",
+   "picture": "Three gates in a row. The reply passes gate two, because one lookup is enough.",
    "lines": [
-    "For Olivia, the order matters.",
-    "The agent must first learn that her payment failed.",
-    "Only then does it know which rule to search for.",
-    "Return no text when the match is weak, and do not trust that limit alone."
+    "The agent has three checks in its code, and each reply must pass them.",
+    "Check one reads the text numbers in the reply: did the agent really see each of these texts?",
+    "This reply has no text number, so check one has nothing to stop.",
+    "Check two asks: is there a source, or did the agent look up a payment?",
+    "The agent looked up a payment, so this reply passes.",
+    "Check three asks a second model if the text is enough, but it needs a reply with a source.",
+    "A check stops only what it looks for, and no check looks for the missing rule."
    ]
   },
   {
-   "title": "Three gates in code",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A reply goes through three gates, one after the other.",
+   "title": "The full job: one more check",
+   "picture": "The editor with the new check in Python, and the result of five runs.",
    "lines": [
-    "Before a reply goes out, three gates in code check it.",
-    "The first refuses a source that the agent never saw.",
-    "The second refuses a reply with no source and no account check.",
-    "The third asks another model if the evidence is enough."
+    "So Olivia adds a check. It looks for words in the question, such as fee, late or again.",
+    "If it finds one, and the reply has no source, the agent must search the help texts first.",
+    "She runs the question five times again, and in four runs the agent now finds the rule.",
+    "But all five replies say: I do not know. Why?",
+    "She reads the trace: check three said no to a good text."
    ]
   },
   {
-   "title": "The agent stops too early",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The steps of the run: the payment, then no search, then the reply.",
+   "title": "The no that meant something else",
+   "picture": "The question, the evidence, and the checker. Its no is the answer to the customer, not to the check.",
    "lines": [
-    "Olivia asks, and the agent reads her payment.",
-    "It failed.",
-    "Then the agent stops, and it never searches for the retry rule.",
-    "It even says that the docs have no such rule.",
-    "Pause, and make a guess.",
-    "Do the gates stop this reply?"
-   ],
-   "more": {
-    "5": 2.3
-   }
-  },
-  {
-   "title": "What the gates do not see",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The same reply at each gate, and the good replies that a gate stops.",
-   "lines": [
-    "They let it out.",
-    "The agent did check the account, and that is enough for the second gate.",
-    "No gate asks if a reply about a rule has a source from the docs.",
-    "The gates also stop good replies.",
-    "In one run, the checking model refused good evidence five times.",
-    "A gate stops only what it checks."
+    "In check three, a second model reads the text that was found, and it must say yes or no.",
+    "The code asks it: is this text enough to answer the question?",
+    "The text says that a failed payment is not tried again, so it is enough.",
+    "But the model writes: no, we do not try it again. That is the answer for the customer.",
+    "The code reads only the word no, so it throws the good reply away.",
+    "So Olivia changes the words to enough or missing, and now four of five replies have the rule."
    ]
   },
   {
    "title": "The same test for both bots",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two bars with the same scale, and the calls for each question.",
+   "picture": "The terminal with the two lines of the compare script, and the bars.",
    "lines": [
-    "Which bot is better?",
-    "The team gives both bots the same twenty-one test questions, with the same model.",
-    "The pipeline passes eighteen, with one model call for each question.",
-    "The agent passes thirteen to sixteen, with about four calls.",
-    "So it makes more calls, and it does worse on this set.",
-    "It often stopped before a search, or its checker refused good evidence."
+    "One question is not a test, so both bots get the same twenty-one test questions.",
+    "A reply passes when it has the right facts and the right source.",
+    "The pipeline passes eighteen, with one call of the model for each question.",
+    "In four runs, the agent passes thirteen to sixteen, with about four calls each time.",
+    "With the two repairs, it passes sixteen in both runs.",
+    "Most of these questions need one search, and the pipeline does that well.",
+    "So here, more freedom gives more ways to go wrong, and it costs four times as many calls."
    ]
   },
   {
-   "title": "Where an agent helps",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "Two kinds of question, and the bot for each one.",
+   "title": "Which bot for which question?",
+   "picture": "Three questions with their answers.",
    "lines": [
-    "This does not make the agent useless.",
-    "Most questions about rules need one search, and the pipeline does that well.",
-    "The question of Olivia is different, because the rule depends on the state of her payment.",
-    "So her question goes to the agent.",
-    "But first the agent needs one more gate, and you build it in the lab.",
-    "Use an agent where the next step depends on the last answer."
+    "So Olivia does not replace the pipeline. She writes three questions into the pull request.",
+    "Is one search enough, as for a fee or a rule?",
+    "Then take the pipeline, because it is cheaper and it passes more tests.",
+    "Do you know the steps before you start? For the failed payment, yes: the payment, then the rule.",
+    "So her code looks up the payment, and then the pipeline answers. All five replies have the rule.",
+    "Does each result decide the next step, in a way that you cannot plan?",
+    "Then use an agent, with checks and limits, and measure it."
    ]
   },
   {
-   "title": "Which bot for which question",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The four rules row by row, then the lab.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each line with its reason.",
    "lines": [
-    "The agent is not the better bot for every question.",
-    "On our test, the simple pipeline won, with a quarter of the calls.",
-    "Send questions about rules to the pipeline.",
-    "Keep the agent for questions where one answer decides the next step.",
-    "Let a router pick the path.",
-    "And remember that a gate stops only what it checks.",
-    "Now go to the lab on the page.",
-    "Add the missing gate: a reply about a rule needs a source from the docs.",
-    "Then count again."
+    "Follow a few rules when your bot gets this freedom.",
+    "Give each label only the tools that it needs, so that a mistake stays small.",
+    "Limit the calls of the model, because a model does not see that it goes in circles.",
+    "Read the trace of each wrong reply, because the reply alone does not show the cause.",
+    "Do not trust a source because the reply names it. Check in the code that the text was really read.",
+    "Do not let a checker say yes or no, when the customer also asks a yes or no question.",
+    "And do not replace a simple bot before both have the same test."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The router, the two tracks, the checks, and the full answer. Then one thing to do.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "A question comes in, and the router reads it first.",
+    "A question about a rule goes to the pipeline: one search, and an answer with its source.",
+    "For a failed payment, the code looks up the payment first, and then it goes the same way.",
+    "Only a question with steps that you cannot plan goes to the agent, and the checks read its reply.",
+    "Now take ten questions from your own users, and mark each one: is one search enough?"
    ]
   }
- ],
- "fine": [
-  "checking",
-  "greeting"
  ]
 }

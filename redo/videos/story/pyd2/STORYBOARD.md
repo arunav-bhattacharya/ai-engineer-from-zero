@@ -1,211 +1,191 @@
-# Data every day: storyboard
+# Data in Python: lists, dicts and classes: storyboard
 
-**Claim:** Python has the data tools of Kotlin, but a method that changes a list in its place returns None, so never store its result.
+**Claim:** Python has the data tools of Kotlin with small differences. The method sort changes the list in its place and returns None, so do not store its result.
 
-**The idea:** A shelf with books: a helper puts the books in order on the shelf itself, and gives nothing back.
+**The idea:** An app says that no bill is open, because one line stored the result of sort. Victor finds the line, learns the daily tools for lists and dicts, and gives the bill a class.
 
 | Real thing | In the story |
 |---|---|
-| The list | The shelf with books |
-| bills.sort() | A helper who sorts the shelf itself |
-| None | Nothing in the hand |
+| The shelf | The list |
+| Emma works on the shelf | The method sort, with the result None |
+| A new stack on the table | The function sorted, with a new list |
+| Empty hands | None |
 
 ## Where the comparison stops
 
-1. The shelf shows only the method sort. The function sorted makes a new list, and a person cannot copy a shelf in one moment.
-2. A dataclass gives a shape to the data. It does not check the values.
+1. The new stack holds the same books, not copies of them: if you change a bill, both lists show it.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The lost list | Flat | 25 s |
-| 2 | A piece of a list | Flat | 24 s |
-| 3 | Count from the end | Flat | 21 s |
-| 4 | A bill with no status | Flat | 28 s |
-| 5 | A fault or a normal case | Flat | 25 s |
-| 6 | Read from the middle | Flat | 32 s |
-| 7 | One value after the other | Flat | 22 s |
-| 8 | Python counts for you | Flat | 18 s |
-| 9 | Two lists side by side | Flat | 25 s |
-| 10 | What does sort return | Flat | 30 s |
-| 11 | Put the shelf in order | 3D | 20 s |
-| 12 | Two ways to sort | Flat | 21 s |
-| 13 | Give the bill a shape | Flat | 34 s |
-| 14 | One limit stays | Flat | 16 s |
-| 15 | The rules to keep | Flat | 28 s |
+| 1 | No open bills |  | 34 s |
+| 2 | The line that lost the list |  | 27 s |
+| 3 | Books on a shelf |  | 27 s |
+| 4 | Two ways to sort |  | 21 s |
+| 5 | The repair |  | 27 s |
+| 6 | Take a piece of a list |  | 29 s |
+| 7 | A bill with no status |  | 31 s |
+| 8 | Six bills in, four ids out |  | 31 s |
+| 9 | One total, and no list between |  | 25 s |
+| 10 | Sort by what? |  | 28 s |
+| 11 | Pairs that say nothing |  | 24 s |
+| 12 | A shape that shows a mistake |  | 36 s |
+| 13 | List, dict or class? |  | 25 s |
+| 14 | Dos and don'ts |  | 30 s |
+| 15 | Five open bills |  | 25 s |
 
-Total: about 6:08.
+Total: about 6:58.
 
-### 1. The lost list
+### 1. No open bills
 
-**Picture:** A teammate sends Victor a file with six bills. Victor sorts them and prints the result: only the word None.
+**Picture:** A customer with a phone. Five blocks, the open bills, stand in a tray. One line of Python comes in, the blocks move into order, and then they all fall out through the bottom. The tray shows one word: None. The phone says: You have no open bills.
 
-1. A teammate sends Victor a file with six bills.
-2. Which ones are still open, and how much is that in total?
-3. Python has the same tools as Kotlin, but with small differences.
-4. Victor sorts the bills, and he prints the result.
-5. The list is gone.
-6. Python prints only the word None.
-7. What happened to his list?
-8. Keep that question in mind.
+1. A customer opens your bill app. It says: you have no open bills. So the customer closes it.
+2. But five bills are open, and the largest one is more than a thousand dollars.
+3. Your app had the right list. Then one line of Python put it in order, and the list was gone.
+4. No error came. Python did exactly what the line says.
+5. So this video is about data in Python: lists, dicts, and your own classes.
+6. You find the lost list, you learn the tools of each day, and you see when a class is better.
 
-### 2. A piece of a list
+### 2. The line that lost the list
 
-**Picture:** Six bills in a row with the numbers zero to five. A slice from one to three takes two of them.
+**Picture:** The editor with three lines of the app, and the terminal with the word None.
 
-1. Victor starts with the list.
-2. It works like a mutable list in Kotlin, and it counts from zero.
-3. Python has one short way to take a piece of it.
-4. This is called a slice.
-5. You name a start and a stop, and Python leaves out the stop.
-6. So a slice from one to three gives two items, item one and item two.
+1. Victor must repair the app. He knows Kotlin well, and Python is new for him.
+2. This line must put the largest bill first. It calls the method sort, and it stores the result.
+3. Victor prints the result. It is not a list. It is None, the null of Python.
+4. The next line asks if the list is empty. Here, Python treats None like an empty list.
+5. So the app tells the customer that nothing is open.
 
-### 3. Count from the end
+### 3. Books on a shelf
 
-**Picture:** A card number with sixteen digits. The last four stay, the others become stars.
+**Picture:** A shelf with books. Emma puts them in order on the shelf itself. Victor holds out his hands, and they stay empty.
 
-1. A negative number counts from the end.
-2. Minus one is the last item.
-3. This helps with a card number.
-4. A slice from minus four to the end gives the last four digits.
-5. Victor puts twelve stars before them, and the card is safe to show.
-6. The start is in, and the stop is out.
+1. It is the same in an office. Victor asks Emma to put the books on a shelf in order.
+2. Emma moves the books on the shelf itself. Now they stand in order.
+3. But she does not bring him anything. Victor stands there with empty hands.
+4. He can also ask for something else: a stack in the right order, on his own table.
+5. Then the shelf stays as it was, and he has something in his hands.
 
-### 4. A bill with no status
+### 4. Two ways to sort
 
-**Picture:** One bill as a dict: keys at the left, values at the right. The brackets stop with an error, get gives a default.
+**Picture:** A table that fills row by row: at the shelf, in Python, what you get back.
 
-1. Each bill is a dict.
-2. That is the Python name for a map, with keys and values.
-3. One bill in Victor's test has no status.
-4. What happens when he reads it?
-5. He can choose.
-6. With square brackets, Python stops with a key error, and it names the missing key.
-7. With the method get, Victor gives a default.
-8. If the bill has no status, the program continues with the word "due".
+1. The shelf is the list, and Emma has two ways to work.
+2. In the first way, she works on the shelf. This is the method sort. Its result is None.
+3. In the second way, she makes a new stack. This is the function sorted. Its result is a new list.
+4. The empty hands are the result that Victor stored.
 
-### 5. A fault or a normal case
+### 5. The repair
 
-**Picture:** Kotlin gives null, Python stops. Two cards: a key that must exist, and an optional key.
+**Picture:** The change in the editor: one red line, one green line. The phone shows five bills, the largest first.
 
-1. Kotlin has a small trap for him here.
-2. In Kotlin, square brackets on a map give null for a missing key.
-3. In Python, they stop the program.
-4. If each bill must have the key, use the brackets, and let a fault show itself.
-5. If the key is optional, use get.
-6. A missing key is a fault or a normal case, and you decide which one.
+1. The repair is small. Victor calls sorted, and he stores the new list.
+2. Now the customer sees five open bills, and the largest one is at the top.
+3. Other methods work like this too. Append puts a new bill into the list, and it returns None.
+4. So look first at what a method returns, and only then store it.
+5. And if a name is None by surprise, look for such a method some lines above.
 
-### 6. Read from the middle
+### 6. Take a piece of a list
 
-**Picture:** The comprehension in three coloured parts. Below, six bills go through the filter and four come out.
+**Picture:** 3D: five blocks in a row with the numbers zero to four. A frame takes the first three. Below: a card number with stars.
 
-1. Now the teammate wants the numbers of all bills that are due.
-2. Victor thinks of filter and map.
-3. Python does both in one expression, a comprehension.
-4. It has three parts, and it is easiest to read from the middle.
-5. The middle is the loop: for each bill in the list.
-6. Then comes the filter: only if the status is due.
-7. The front says what goes into the new list, and here it is the number of the bill.
-8. Four of the six bills come out.
+1. The start screen has room for three bills only. Victor takes a piece of the list, a slice.
+2. He names a start and a stop. The start is in, and the stop is out.
+3. So a slice from zero to three gives the bills zero, one and two.
+4. A negative number counts from the end. With minus four, he gets the last four digits of a card.
+5. He puts twelve stars before them, and the full card number never comes on the screen.
 
-### 7. One value after the other
+### 7. A bill with no status
 
-**Picture:** The five open amounts go one by one into a sum. The total is 1,545.28 dollars.
+**Picture:** The editor with two ways to read a key, and the terminal: KeyError, and due.
 
-1. Inside a sum, the same form builds no list.
-2. It gives one value after the other, as a sequence does in Kotlin.
-3. So one line also gives the total of the open bills.
-4. If the line needs two loops and two conditions, write a normal loop.
-5. Read the loop first, then the filter, and then the result.
+1. Look at one bill. It is a dict, the map of Python: a key leads to a value.
+2. One day, a partner sends a bill with no status. What does Python do?
+3. With square brackets, the program stops with a key error. In Kotlin, the same form gives null.
+4. With the method get, Victor can name a value for this case, a default. He reads: due.
+5. If each bill must have the key, take the brackets, because then a mistake shows itself.
+6. If the key is optional, take get.
 
-### 8. Python counts for you
+### 8. Six bills in, four ids out
 
-**Picture:** The loop with enumerate at the left. The numbered list at the right.
+**Picture:** 3D: six blocks with their status. Two of them fall away, and the other four become ids.
 
-1. Next, the teammate wants a number in front of each bill, from one to six.
-2. Victor does not need a counter of his own.
-3. The function enumerate gives the number and the bill together, in one pair.
-4. He takes the pair apart into two names, in the loop itself.
+1. The file has six bills: one is paid, one is late, and four are due. Support wants these four ids.
+2. In Kotlin, this is filter, and then map. Python has one expression for both, a comprehension.
+3. Read it from the middle. The middle is the loop: for each bill in the list.
+4. At the end is the filter: only if the status is due. Two of the six bills fall away.
+5. And at the front is the result: take the id. Out comes a new list with four ids.
 
-### 9. Two lists side by side
+### 9. One total, and no list between
 
-**Picture:** Three bill numbers and two amounts. Zip makes two pairs, and the third bill disappears. Strict gives an error.
+**Picture:** The same line with a sum around it: the values go one by one into a total.
 
-1. The function zip walks through two lists side by side.
-2. It makes pairs from them, as in Kotlin.
-3. But if one list is shorter, zip stops at its end, and it says nothing.
-4. So a bill can disappear, and nobody sees it.
-5. One extra option, called strict, turns this into an error.
-6. Let Python count for you, and use strict when two lists must match.
+1. How much is still open, due and late together? The same form also works inside a sum.
+2. Here, Python builds no list. It takes one amount after the other, like a sequence in Kotlin.
+3. Python adds them, and the total of the five open bills comes out.
+4. If such a line needs two loops and two conditions, write a normal loop.
+5. The next person must read it too.
 
-### 10. What does sort return
+### 10. Sort by what?
 
-**Picture:** The line bills = bills.sort(). The name points at the list, then at None.
+**Picture:** 3D: five blocks with their amounts. A small function takes the amount from each one, and the blocks change places.
 
-1. Now we find the lost list.
-2. The largest bill must come first, so Victor calls the method sort.
-3. He stores the result in the same name.
-4. Pause, and make a guess.
-5. What does this method return?
-6. It returns None.
-7. The method sorts the list itself, in its place, and it gives nothing back.
-8. So the name of the list now points at None.
-9. The next line fails, and that error is far from the real fault.
+1. Back to the sort. How does Python know that largest means the amount, and not the date?
+2. You give it a key, a small function. For each bill, it returns the value to compare.
+3. Such a function with no name is a lambda. In Kotlin, you write it in braces.
+4. It can also return a pair, such as status and date. Python compares the first value.
+5. Only when two bills are equal there, it looks at the second one.
 
-### 11. Put the shelf in order
+### 11. Pairs that say nothing
 
-**Picture:** A shelf with books of different heights. Emma puts them in order and goes away with empty hands.
+**Picture:** 3D: three ids and two amounts. Zip makes two pairs, and the third id falls away. With strict, an error comes.
 
-1. Think of a shelf with books.
-2. Victor asks Emma to put the books in order.
-3. Emma does it on the shelf itself.
-4. Now the shelf is in order, but Emma gives nothing to Victor.
-5. If Victor writes down what he got, he writes: nothing.
-6. That is the method sort.
+1. A partner sends two files: one with three ids, and one with the amounts.
+2. The function zip goes through both lists, and it makes pairs.
+3. But one amount is missing. Zip stops at two pairs, and the third bill is gone, with no error.
+4. With the option strict, Python stops with an error.
+5. This is the lost list again: a mistake must be loud.
 
-### 12. Two ways to sort
+### 12. A shape that shows a mistake
 
-**Picture:** The function sorted leaves the old list and gives a new one. The code names the amount and asks for the largest first.
+**Picture:** The editor: a dict with a wrong key takes it. A dataclass with the same mistake gives an error.
 
-1. Python has a second way.
-2. The function sorted leaves the old list as it was, and it returns a new one.
-3. You can tell it which field to compare, such as the amount.
-4. You can also ask for the largest first.
-5. If a method changes the list in its place, do not store its result.
+1. A program grows, and many places read and write the same bill. Then one key has a wrong letter.
+2. A dict takes it, and now it has two amounts: the old one, and a wrong key beside it.
+3. So Victor writes a class for the bill, with a name and a type for each field.
+4. In Python, this is a dataclass. It is like a data class in Kotlin.
+5. Now he makes each bill from its row. With a wrong key in the row, Python stops at once.
+6. One limit stays. Python does not check the types, so a word goes in as an amount.
 
-### 13. Give the bill a shape
+### 13. List, dict or class?
 
-**Picture:** The JSON text becomes a dict. Then the dataclass with four fields, and what Python writes for it.
+**Picture:** Three questions, each with yes and what to do.
 
-1. The bills came from a JSON file.
-2. Python reads this text, and it gives Victor lists and dicts.
-3. For a quick script, that is enough.
-4. But now the bills go through more and more code.
-5. A dict has no fixed shape, and a wrong key shows itself late.
-6. So Victor writes a dataclass.
-7. It is the data class of Kotlin.
-8. He names the fields, and Python writes the constructor, the print form and the comparison.
-9. He can also make the fields read-only, and make a copy with one change.
+1. You make this choice each time when data comes into your program.
+2. Do you have many equal things in an order? Take a list.
+3. Do you find a value by its name, or do the keys change? Take a dict.
+4. Does the same shape go through a lot of code? Then write a dataclass.
+5. And if you only ask if something is there, take a set. It also drops all doubles.
 
-### 14. One limit stays
+### 14. Dos and don'ts
 
-**Picture:** The field amount has the type float. The word oops goes in, and Python says nothing.
+**Picture:** Two columns: do and do not, each line with its reason.
 
-1. One limit stays.
-2. A dataclass has types for its fields, but Python does not check them.
-3. The word "oops" goes in as an amount, without any error.
-4. A dataclass gives your data a shape, but it does not check the values.
+1. Use sorted when you store the result, because sort returns None.
+2. Use strict with zip, because a shorter list must not hide a bill.
+3. Read a key with brackets if it must be there, because a mistake then stops at the right place.
+4. Do not count with your own number in a loop, because enumerate gives the number and the bill.
+5. Do not write long comprehensions, because nobody can read them.
+6. Do not trust the types of a dataclass, because Python does not check them.
 
-### 15. The rules to keep
+### 15. Five open bills
 
-**Picture:** Four rules on cards with Victor. Then the task on the page.
+**Picture:** The customer with the right list, and one thing to do in the terminal.
 
-1. What happened to Victor's list?
-2. He stored the result of a method that returns None.
-3. Use sorted when you want a new list.
-4. A slice leaves out its stop.
-5. Use brackets for a key that must exist, and get for an optional one.
-6. And read a comprehension from its middle.
-7. Now go to the page, and load the six bills.
-8. Filter them, and then sort them by hand at the Python prompt.
+1. The customer opens the app again. Five bills are open, and the largest one is at the top.
+2. Victor changed one line, and he knows why.
+3. Now it is your turn. Open Python in the terminal, and make a list of three numbers.
+4. Store the result of sort, and print it. Then do the same with sorted.
+5. You see the difference one time, and you do not forget it.

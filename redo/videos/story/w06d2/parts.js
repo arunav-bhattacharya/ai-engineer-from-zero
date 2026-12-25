@@ -13,10 +13,10 @@
   var e0 = at(-44, -40), t0 = [e0[0] + 33 * F, e0[1] + 1.5 * F], m0 = [t0[0] + 33 * F, t0[1] + 1.5 * F];
   var t = {
     B: B, bold: bold, at: at, F: F, KP: KP, N: N, ORDER: ORDER, POINTS: POINTS, CODES: CODES, sorted: sorted, TALK: TALK, MAN: MAN, who: who, slot: slot, e0: e0, t0: t0, m0: m0, W: '#8DA3C4', M: '#A394B8', G: '#93AB90',
-    room: function (o) { return part(draw('Cafe', CX, CY, F, { th: 'blue' }), KP(o)); },
-    // Emma on her chair at the table; pile: how many sheets lie on it; man: he sits on the other side
-    emma: function (o, pose) { return part(halo(e0[0] + 14 * F, e0[1] + 2, 60, 27) + draw('Seated', e0[0], e0[1], F, { who: Object.assign({ pose: pose || 'type' }, k.CAST.Emma) }) + draw('CafeTable', t0[0], t0[1], F), o); },
-    stand: function (u, v, o, f) { var p = at(u, v); return part(halo(p[0], p[1], 36, 17) + draw('Figure', p[0], p[1], F, Object.assign({}, k.CAST.Emma, f)), o); },
+    room: function (o) { return part(draw('OfficeRoom', CX, CY, F, {}), KP(o)); },
+    // Sam on a chair at the table; pile: how many sheets lie on it; man: he sits on the other side
+    dev: function (o, pose) { return part(halo(e0[0] + 14 * F, e0[1] + 2, 60, 27) + draw('Seated', e0[0], e0[1], F, { who: Object.assign({ pose: pose || 'type' }, k.CAST.Sam) }) + draw('CafeTable', t0[0], t0[1], F), o); },
+    stand: function (u, v, o, f) { var p = at(u, v); return part(halo(p[0], p[1], 36, 17) + draw('Figure', p[0], p[1], F, Object.assign({}, k.CAST.Sam, f)), o); },
     table: function (o) { return part(draw('CafeTable', t0[0], t0[1], F), KP(o)); },
     pile: function (m, h, o, dx) { return part(draw('CvPile', t0[0] + (dx || 0), t0[1] - 27 * F, F, { n: m, h: h }), KP(o)); },
     man: function (o) { return part(halo(m0[0] - 4, m0[1] + 2, 46, 22) + draw('Seated', m0[0], m0[1], F, { flip: 1, who: Object.assign({ pose: 'type' }, MAN) }), o); },
@@ -30,7 +30,7 @@
     cv: function (x, y, i, s, hot) { s = s || .8; return (hot ? '<rect x="' + (x - 34 * s) + '" y="' + (y - 43 * s) + '" width="' + 68 * s + '" height="' + 86 * s + '" rx="7" fill="#EAF1E8" stroke="' + k.GREEN + '" stroke-width="2"/>' : '') + draw('Cv', x, y, 1, { s: s, who: who(i) }); },
     places: function (y, o, m) { return part(N(m || 20).map(function (i) { return '<text x="' + slot(i).toFixed(1) + '" y="' + y + '" text-anchor="middle" class="k" style="font-size:20px">' + (i + 1) + '</text>'; }).join(''), KP(o)); },
     cut: function (y0, y1, o, i) { var x = slot(i === undefined ? 3 : i) + 27.3; return part('<path d="M' + x + ',' + y0 + ' V' + y1 + '" stroke="' + k.NAVY + '" stroke-width="2.4" stroke-dasharray="8 6"/>', KP(o)); },
-    job: function (x, y, w, o) { return part(k.paper(x, y, w, 194, 'Wanted: 4 waiters', '#6B87B5'), KP(o)); },
+    job: function (x, y, w, o) { return part(k.paper(x, y, w, 194, 'Wanted: 4 developers', '#6B87B5'), KP(o)); },
     nums: function (x, y, L, c) { return L.map(function (q, i) { return '<rect x="' + (x + i * 84) + '" y="' + (y - 17) + '" width="80" height="34" rx="5" fill="' + (c || '#E9E3EF') + '"/>' + text(x + 40 + i * 84, y + 8.2, q, { a: 'middle' }); }).join('') + text(x + L.length * 84 + 4, y + 8.2, '…'); }
   };
   k.r2 = t;

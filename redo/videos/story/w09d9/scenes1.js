@@ -1,122 +1,99 @@
-/* Steps 1 to 10: the message of Nina, the team, one run, the repair company, the shared state, the ticket that asks for too much. */
+/* Steps 2 to 8: why more than one agent, the repair company, what each part means, one run, the shared state, the bad ticket, the repair */
 (function () {
-  var k = KIT, S = k.S, z = k.z, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, RED = z.RED, OK = z.OK, NO = z.NO, draw = k.draw, BLUE = '#8DA3C4', TEAL = '#5E9698', VIO = '#84749B';
-  // the stop: a gate with a name
-  var gate = z.gate = function (x, y, w, h, title, sub, o) { return z.gh(x, y, w, h, o) + part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="15"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/><path d="M' + (x + w / 2 - 34) + ',' + (y + 20) + ' v42 M' + (x + w / 2 + 34) + ',' + (y + 20) + ' v42" stroke="' + NAVY + '" stroke-width="5" stroke-linecap="round"/><path d="M' + (x + w / 2 - 28) + ',' + (y + 33) + ' h56 M' + (x + w / 2 - 28) + ',' + (y + 49) + ' h56" stroke="#8DA3C4" stroke-width="4"/>' + text(x + w / 2, y + 98, title, { a: 'middle', s: B.s }) + (sub ? text(x + w / 2, y + 128, sub, { a: 'middle' }) : ''), KP(o)); };
-
-  S[1] = function () {
-    var s = '', C = k.chatPlace({ name: 'Nina', app: 'Bill app', x: 236, y: 112, w: 400, h: 480, nx: 148, ny: 450 }), X = 700, W = 484;
-    s += C.who({ on: 0, now: ['1@nina'] }) + C.win({ on: 0 }) + C.q(200, ['How much is the late fee?'], { on: 1, now: [2], wait: '@message' }) + C.q(264, ['And pay my power bill.'], { on: 1, now: [3], wait: L(1, '@message') + 500 });
-    s += z.win(X, 112, W, 176, 'One agent', 'model', { on: 0, now: ['6@agent'] }) + z.net(X + 90, 226, .58, 'a1', { on: 0 }, 0) + z.txt(X + 190, 218, 'Reads the docs', { on: 6, now: ['6@reads'], wait: '@reads' }) + z.txt(X + 190, 256, 'Holds the payment tool', { on: 6, now: ['6@holds'], wait: '@holds' });
-    s += z.tile(X, 366, 230, 118, 'data', 'Help docs', ['read only'], { on: 4, now: ['4@docs'], wait: '@needs' }) + z.tile(X + 254, 366, 230, 118, 'serve', 'Payment tool', ['moves money'], { on: 5, now: ['5@money'], wait: '@moves' });
-    s += z.ar('M' + (X + 115) + ',300 V346', [X + 115, 358], { on: 6, wait: '@reads' }, NAVY, { a: 90 }) + z.ar('M' + (X + 369) + ',300 V346', [X + 369, 358], { on: 6, wait: '@holds' }, RED, { a: 90 });
-    s += z.ltag('You do not want that', X, 560, { on: 7, now: ['7@want'], wait: '@want' }) + z.badge(X + k.tw('You do not want that') + 62, 560, 0, { on: 7, wait: '@want' });
-    return { s: s };
-  };
-
-  S[2] = function () {
-    var s = '', X = 96, i, a = function (i) { return X + 30 + i * 214; };
-    s += z.sheet(X, 112, 700, 280, { on: 0, now: ['1@team'] }) + z.txt(X + 26, 158, 'A small team', { on: 0 }, B);
-    for (i = 0; i < 3; i++) s += part('<rect x="' + a(i) + '" y="188" width="196" height="172" rx="12" fill="#F6F8FC" stroke="' + BLUE + '" stroke-width="1.8" stroke-dasharray="7 6"/>' + text(a(i) + 98, 340, 'Agent', { a: 'middle' }), KP({ on: 0 })) + z.net(a(i) + 98, 258, .66, 'b' + i, { on: 0 }, 0);
-    s += z.ar('M' + (a(2) + 208) + ',274 H890', [902, 274], { on: 1, wait: '@pay' }, GREEN) + z.tile(914, 214, 270, 118, 'serve', 'Payment tool', ['for one agent only'], { on: 0, now: ['1@one', '1@pay'] });
-    s += z.paper(X, 440, 700, 170, 'Payment', GREEN, { on: 0, now: ['1@payment'] }) + z.row(X, 552, 700, 'Power bill', '$84.20', { on: 0 }) + z.ltag('It must not get lost', 914, 500, { on: 1, now: ['1@lost'], wait: '@lost' }) + z.ltag('Keep that in mind', 914, 560, { on: 2, now: [2] });
-    return { s: s };
-  };
-
-  // the map of the team in the window of LangGraph. w: the times of its parts
-  z.team = function (w, sub) {
-    var s = '', o = function (q, n) { return Object.assign({ on: 0, now: n || [] }, q); };
-    s += z.win(256, 104, 940, 400, 'LangGraph' + (sub || ''), 'code', o(w.g, w.gn));
-    s += z.tile(280, 250, 226, 140, 'model', 'Coordinator', ['plans the work', 'writes tickets'], o(w.c, w.cn));
-    s += z.ar('M518,300 H536 V236 H738', [750, 236], o(w.h)) + z.tag('Ticket: the fee', 640, 200, o(w.ht || w.h, w.hn)) + z.tile(762, 166, 226, 140, 'model', 'Help', ['reads the docs', 'cannot pay'], o(w.h, w.hn));
-    s += z.ar('M518,340 H536 V412 H738', [750, 412], o(w.b)) + z.tag('Ticket: the bill', 640, 450, o(w.bt || w.b, w.bn)) + z.tile(762, 342, 226, 140, 'model', 'Billing', ['finds bills', 'can pay'], o(w.b, w.bn));
-    return s + z.ar('M1000,412 H1022', [1034, 412], o(w.s)) + gate(1046, 342, 128, 140, 'Stop', 'a yes', o(w.s, w.sn));
-  };
-
-  S[3] = function () {
-    var s = z.person('Nina', 160, 380, 1.5, { on: 0, now: ['3@ninas', '7@nina'] }, { pose: 'phone' });
-    s += z.team({ gn: ['1@langgraph', '1@graph'], c: { on: 2, wait: '@three' }, cn: ['3@coordinator', '3@writes'], h: { on: 2, wait: L(2, '@three') + 300 }, ht: { on: 4, wait: '@ticket' }, hn: ['4@help', '5@search'], b: { on: 2, wait: L(2, '@three') + 600 }, bt: { on: 6, wait: '@ticket' }, bn: ['6@billing', '6@bill'], s: { on: 7, wait: '@stops' }, sn: ['7@stops', '7@yes'] }, ': runs agents as a graph of steps');
-    return { s: s + z.ltag('Three agents share the work', 280, 560, { on: 2, now: ['2@three'], wait: '@three' }) + z.rtag('The stop: Nina must say yes', 1184, 560, { on: 7, now: ['7@yes'], wait: '@say' }) };
-  };
-
-  S[4] = function () {
-    var s = '', X = 96;
-    s += z.tile(X, 112, 210, 104, 'model', 'Help', ['the late fee'], { on: 0, now: ['1@help'] }) + z.ar('M318,164 H376', [388, 164], { on: 1, wait: '@answered' }) + z.msg(400, 126, ['The late fee is $30.', '[source: a page of the docs]'], { on: 1, now: ['1@thirty', '1@source'], wait: '@answered' }, { fill: '#E1ECE2' });
-    s += z.tile(X, 254, 210, 104, 'model', 'Billing', ['the power bill'], { on: 0, now: ['2@billing'] }) + z.ar('M318,306 H376', [388, 306], { on: 2, wait: '@stopped' }) + gate(400, 244, 150, 120, 'Stop', '', { on: 2, now: ['2@stopped'], wait: '@stopped' }) + z.ar('M562,306 H660', [672, 306], { on: 2, wait: '@scheduled' }, GREEN) + z.txt(596, 290, 'yes', { on: 2, wait: '@scheduled' }, { s: OK });
-    s += z.paper(684, 232, 500, 142, 'Payment', GREEN, { on: 2, now: ['2@scheduled'], wait: '@scheduled' }) + z.row(684, 334, 500, 'BILL-1001, power', '$84.20', { on: 2, wait: '@scheduled' });
-    s += z.sheet(X, 410, 1088, 124, { on: 0, now: ['3@ten'] }) + z.txt(X + 24, 458, 'Model calls', { on: 0 }, B) + z.txt(X + 24, 498, '10 in most runs', { on: 3, wait: '@ten' }) + k.cells(372, 454, 10, 10, function () { return 'off'; }, { on: 0, step: 0 }, 38, 64) + [[3, 'coordinator', 0], [4, 'help', 3], [3, 'billing', 7]].map(function (q) { var x = 372 + q[2] * 64; return k.cells(x, 454, q[0], q[0], function () { return 'blue'; }, { on: 3, wait: L(3, '@ten') + q[2] * 90, step: 90 }, 38, 64) + z.txt(x - 19, 512, q[1], { on: 3, wait: L(3, '@ten') + q[2] * 90 }); }).join('');
-    s += z.tags(X, 592, [['The reason is permission', { on: 4, now: ['4@permission'], wait: '@reason' }], ['Only billing holds the payment tool', { on: 5, now: ['5@one'], wait: '@one' }]]);
-    return { s: s };
-  };
-
-  // the kitchen of Nina. R: its place; d: its state
+  var k = KIT, S = k.S, t = k.so, z = k.z, v = k.studio, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, mix = t.mix, nb = function (s) { return s.replace(/ /g, '\u00a0'); };
+  var EDGE = '#8DA3C4', hop = function (q, a, h) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - (h || 18), z: (q.z || 0) + 36 }), v.IO], [a + 640, q]]; }, mid = { a: 'middle', s: w.bold };
   var kit = function (R, d) {
     var p = z.at(R, -38, 22), l = z.at(R, 88, 30), s = '';
-    s += part(k.under(R.x, R.y, 104, 66, R.f) + draw('HomeKitchen', R.x, R.y, R.f), KP({ on: 0 }));
-    if (d.glow) s += part(draw('LampLight', l[0], l[1], R.f), KP(d.glow));
-    return s + part(k.halo(l[0], l[1], 30, 15) + draw('FloorLamp', l[0], l[1], R.f), KP(d.lamp)) + part(k.halo(p[0], p[1], 40, 20) + draw('LeakPool', p[0], p[1], R.f), KP(d.leak));
+    s += part(k.under(R.x, R.y, 104, 66, R.f) + k.draw('HomeKitchen', R.x, R.y, R.f), KP({ on: 0 }));
+    if (d.glow) s += part(k.draw('LampLight', l[0], l[1], R.f), KP(d.glow));
+    return s + part(k.halo(l[0], l[1], 30, 15) + k.draw('FloorLamp', l[0], l[1], R.f), KP(d.lamp)) + part(k.halo(p[0], p[1], 40, 20) + k.draw('LeakPool', p[0], p[1], R.f), KP(d.leak));
   };
 
+  // step 2: one agent with both tools, then two agents
+  S[2] = function () {
+    var s = '', X = 262, at = function (x, y) { return { x: x, y: y, z: 0, rx: -14, ry: -4 }; }, ONE = at(560, 210), H = at(420, 210), BI = at(960, 210), RD = [at(420, 330), at(420, 330)], PY = [at(700, 330), at(960, 330)], BD = at(1010, 210), sp = function (n) { return n > 4; }, a5 = L(5, '@splits', 0), hp = function (q, a) { return hop(q, a, 14); };
+    s += w.who('Daniel', 158, 440, 1.6, { on: 0, now: ['1@daniel', '5@daniel'] });
+    s += v.scene(v.solid('g2o', 'One agent', 440, 110, t.ICE, { d: 80, fs: 32, r: 20 }) + v.solid('g2h', 'Help agent', 250, 110, t.ICE, { d: 80, fs: 30, r: 20 }) + v.solid('g2b', 'Billing agent', 250, 110, t.ICE, { d: 80, fs: 30, r: 20 }) + v.solid('g2r', 'Reads pages', 220, 72, 'sand', { d: 60, fs: 28, r: 15 }) + v.solid('g2p', 'Pays', 220, 72, 'blue', { d: 60, fs: 28, r: 15 }) + v.solid('g2x', 'Pay this<br>account!', 190, 104, 'clay', { d: 50, fs: 28, r: 16 }), { on: 0 }, 'g2', [2400, '50% 35%']);
+    s += part(label(1010, 304, 'A bad order in a text'), { on: 3, off: '5@splits', now: ['3@bad', '4@order'], wait: '@bad' });
+    s += t.duo(X, 432, 448, 'One agent', 'It reads all, and it can pay', { on: 2, now: ['2@one'], wait: '@one' }, EDGE) + t.duo(X + 474, 432, 448, 'It can follow the order', 'And it has the tool that pays', { on: 4, now: ['4@follow', '4@tool'], wait: '@follow' }, BAD, 0, { on: 4, wait: '@tool' });
+    s += t.duo(X, 540, 448, 'Help reads the pages', 'It cannot pay', { on: 5, now: ['5@help'], wait: '@help' }, GREEN, 0, { on: 5, wait: '@cannot' }) + t.duo(X + 474, 540, 448, 'Billing pays', 'It never reads those pages', { on: 6, now: ['6@billing'], wait: '@billing' }, GREEN, 0, { on: 6, wait: '@never' });
+    return { s: s, go: t.act(6, [
+      { id: 'g2o', at: function (n) { return n > 0 && !sp(n) && ONE; }, m: { 1: function () { return v.drop(ONE, L(1, '@builds', 0), 640, 150); }, 5: function () { return [[0, ONE], [a5, ONE, v.IO], [a5 + 420, mix(ONE, { s: .001 })]]; } } },
+      { id: 'g2h', at: function (n) { return sp(n) && H; }, m: { 5: function () { return [[0, mix(ONE, { s: .001 })], [a5 + 260, mix(ONE, { s: .001 }), v.OUT], [a5 + 1100, H]]; } } }, { id: 'g2b', at: function (n) { return sp(n) && BI; }, m: { 5: function () { return [[0, mix(ONE, { s: .001 })], [a5 + 260, mix(ONE, { s: .001 }), v.OUT], [a5 + 1100, BI]]; }, 6: function () { return hp(BI, L(6, '@billing', 0)); } } },
+      { id: 'g2r', at: function (n) { return n > 1 && RD[0]; }, m: { 2: function () { return v.drop(RD[0], L(2, '@tools', 0), 600, 110); } } }, { id: 'g2p', at: function (n) { return n > 1 && PY[sp(n) ? 1 : 0]; }, m: { 2: function () { return v.drop(PY[0], L(2, '@tools', 0) + 300, 600, 110); }, 4: function () { return hp(PY[0], L(4, '@tool', 0)); }, 5: function () { return [[0, PY[0]], [a5 + 200, PY[0], v.IO], [a5 + 1200, PY[1]]]; } } },
+      { id: 'g2x', at: function (n) { return n > 2 && n < 5 && BD; }, m: { 3: function () { return v.slide(BD, L(3, '@bad', 0), 700, 240); }, 4: function () { return hp(BD, L(4, '@order', 0)); }, 5: function () { return [[0, BD], [a5 - 100, BD, v.IO], [a5 + 300, mix(BD, { s: .001 })]]; } } }
+    ]) };
+  };
+
+  // step 3: the repair company, one time
+  S[3] = function () {
+    var s = '', R = { x: 350, y: 400, f: 1.42 }, n = z.at(R, -72, -24), l = z.at(R, 88, 30), e = z.at(R, 58, -14), p = z.at(R, 14, 18), X = 706, W = 478, D = [1090, 214], G = { top: '#6F8F6B', topD: '#587455', hair: '#241D1B', cut: 'curly', skin: '#8A5F47', skinD: '#744D38' };
+    s += kit(R, { lamp: { on: 0, now: ['1@lamp'] }, glow: { on: 3, wait: '@repairs' }, leak: { on: 0, now: ['1@pipe'] } }) + k.solid(k.draw('Figure', n[0], n[1], R.f, G), { on: 0, now: ['1@customer', '5@customer'] }, k.halo(n[0], n[1], 34, 16)) + part(label(n[0], n[1] + 36, 'Customer'), { on: 0, now: ['1@customer', '5@customer'] });
+    s += part(k.halo(e[0], e[1], 40, 20) + k.draw('Crew', e[0], e[1], R.f, { job: 'fit' }), { on: 3, off: '4@plumber', now: ['3@electrician'], wait: 0 }) + part(label(e[0], e[1] + 36, 'Electrician'), { on: 3, off: '4@plumber', now: ['3@electrician'], wait: 0 });
+    s += part(k.halo(p[0], p[1], 40, 20) + k.draw('Crew', p[0], p[1], R.f, { job: 'pipe', tool: 'wrench' }), { on: 4, now: ['4@plumber', '5@plumber'], wait: '@plumber' }) + part(label(p[0], p[1] + 36, 'Plumber'), { on: 4, now: ['4@plumber', '5@plumber'], wait: '@plumber' });
+    s += part(k.halo(D[0], D[1], 78, 40) + k.draw('PhoneDesk', D[0], D[1], 1.36, { who: k.CAST.Sam, off: 1 }), KP({ on: 0, now: ['2@sam', '4@sam'] })) + part(label(D[0], 288, 'Sam'), { on: 0, now: ['2@sam', '4@sam'] });
+    s += t.duo(X, 130, 280, 'Work ticket', 'One job, one person', { on: 2, now: ['2@ticket'], wait: '@ticket' }, NAVY, 0, { on: 2, wait: '@sends' });
+    s += part(k.paper(X, 322, W, 188, 'Job sheet', NAVY), KP({ on: 3, now: ['3@sheet', '4@note'], wait: '@writes' })) + [['Lamp', 'works again', 3, '@note', w.G.s], ['New pipe', 'costs money', 5, '@costs', w.BAD.s], ['Signature', 'the plumber waits', 5, '@signature', w.bold]].map(function (q, i) { var y = 410 + i * 40; return w.txt(X + 26, y, q[0], { on: q[2], wait: q[3] }) + w.txt(X + W - 26, y, q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, { a: 'end', s: q[4] }); }).join('');
+    s += t.duo(X, 532, W, 'House rule', 'The same job: two times at most', { on: 6, now: ['6@rule'], wait: '@house' }, EDGE, 0, { on: 6, wait: '@job' });
+    return { s: s };
+  };
+
+  // step 4: a table that fills row by row
+  S[4] = function () {
+    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 92, C1 = 130, C2 = 640, y = function (i) { return Y + HD + 3 + i * H + H / 2; };
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 5 * H + 6) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(C1, Y + 36, 'In the company', B) + text(C2, Y + 36, 'In your code', B), KP({ on: 0 }));
+    [['Sam', 'The coordinator', 'An agent that plans, with no tools', 1, '@sam', '@coordinator', '@plans'], ['The technicians', 'The other agents', 'Each one gets only its own ticket', 2, '@technicians', '@agents', '@ticket'], ['The job sheet', 'The shared state', 'All agents of one run can read it', 3, '@sheet', '@state', '@read'], ['The signature', 'The approval', 'A person says yes or no', 4, '@signature', '@approval', '@approval'], ['The house rule', 'A limit', 'A number in your code', 4, '@house', '@limit', '@code']].forEach(function (r, i) {
+      var py = y(i); if (i) s += part('<path d="M' + (X + 24) + ',' + (py - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+      s += part('<rect class="hl" x="' + (C1 - 14) + '" y="' + (py - 28) + '" width="390" height="56" rx="8"/>' + text(C1, py + 8, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + w.ar('M540,' + py + ' H604', [616, py], { on: r[3], wait: r[5] });
+      s += part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (py - 40) + '" width="520" height="80" rx="8"/>' + text(C2, py - 6, r[1], B), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(C2, py + 26, r[2], { on: r[3], wait: L(r[3], r[6]) + 500 }, { c: 'k' });
+    });
+    return { s: s };
+  };
+
+  // step 5: one run. The ticket jumps from block to block, and the trace grows
   S[5] = function () {
-    var s = '', R = { x: 350, y: 400, f: 1.42 }, n = z.at(R, -72, -24), l = z.at(R, 88, 30), p = z.at(R, -38, 22), D = [890, 340];
-    s += kit(R, { lamp: { on: 0, now: ['2@lamp'] }, leak: { on: 0, now: ['2@pipe'] } }) + z.person('Nina', n[0], n[1], R.f, { on: 0, now: ['2@nina'] }, { pose: 'phone' }, 0) + z.tag('Nina', n[0], n[1] + 36, { on: 2, now: ['2@nina'] });
-    s += z.lead('Dark lamp', 640, 214, [l[0] + 8, l[1] - 80 * R.f], { on: 2, now: ['2@lamp'], wait: '@lamp' }) + z.tag('Leak', p[0] + 4, p[1] + 40, { on: 2, now: ['2@pipe'], wait: '@pipe' });
-    s += part(k.halo(D[0], D[1], 96, 50) + draw('PhoneDesk', D[0], D[1], 1.9, { who: k.CAST.Sam, off: 1 }), KP({ on: 0, now: ['1@company', '3@sam', '3@desk'] })) + z.tag('Repair company', D[0], 122, { on: 0, now: ['1@company'] }) + z.tag('Sam takes the call', 1084, 262, { on: 3, now: ['3@sam', '3@call'], wait: '@sam' });
-    s += z.paper(690, 448, 270, 176, 'Work ticket', NAVY, { on: 0, now: ['4@ticket'] }) + z.txt(714, 546, ['Repair the lamp', 'Technician: one'], { on: 4, wait: '@ticket' }) + z.ar('M972,536 H1014', [1026, 536], { on: 4, wait: '@sends' }) + part(k.halo(1084, 566, 46, 22) + draw('Crew', 1084, 566, 1.5, { job: 'fit' }), { on: 4, now: ['4@technician'], wait: '@sends' }) + z.tag('Electrician', 1084, 612, { on: 4, now: ['4@technician'], wait: '@technician' });
-    return { s: s };
+    var s = '', X = 96, W = 1088, BL = [['c', 'Coordinator', 236, 228, t.ICE], ['h', 'Help', 196, 482, t.ICE], ['b', 'Billing', 196, 716, t.ICE], ['a', 'Approval', 200, 954, 'blue']], pos = {}, at = function (x, y) { return { x: x, y: y, z: 0, rx: -16, ry: -4 }; }, FL = { x: 594, y: 318, z: 0, rx: -16, ry: -4 }, U = function (i) { return { x: BL[i][3], y: 160, z: 30, rx: -14, ry: -4 }; }, J = function (P, Q, a) { return [[a, P, v.IO], [a + 340, mix(P, { x: (P.x + Q.x) / 2, y: P.y - 28 }), v.IO], [a + 740, Q]]; }, sz = { s: .001 };
+    BL.forEach(function (b) { pos[b[0]] = at(b[3], 254); });
+    s += v.scene(v.shade('g5g', 1080, 70, .12) + v.solid('g5f', '', 990, 18, 'slate', { d: 110, r: 9 }) + BL.map(function (b) { return v.solid('g5' + b[0], b[1], b[2], 100, b[4], { d: 74, fs: 29, r: 18 }); }).join('') + v.solid('g5t', 'Ticket 1', 136, 54, 'violet', { d: 30, fs: 25, r: 13 }) + v.solid('g5u', 'Ticket 2', 136, 54, 'violet', { d: 30, fs: 25, r: 13 }) + v.solid('g5n', 'Note', 110, 54, 'sand', { d: 30, fs: 25, r: 13 }) + v.solid('g5y', 'Yes', 100, 54, 'mint', { d: 30, fs: 25, r: 13 }), { on: 0 }, 'g5', [2600, '50% 30%']);
+    s += w.term(X, 380, W, 236, 'The trace of the run, shortened', { on: 2, now: [], wait: 0 }) + [['coordinator  ->  help      “late fee”', 2, '@ticket', ['2@ticket', '2@help']], ['help         ->  note      $30, late-fees.md', 3, '@note', ['3@note', '3@page']], ['coordinator  ->  billing   “power bill”', 4, '@ticket', ['4@ticket', '4@billing']], ['billing      ->  approval  BILL-1001, $84.20', 5, '@stops', ['5@stops', '5@yes']], ['approval     ->  yes, paid one time', 6, '@pays', ['6@yes', '6@pays']]].map(function (q, i) { return w.cmd(X + 12, 446 + i * 38, W - 24, nb(q[0]), { on: q[1], now: q[3], wait: q[2] }); }).join('') + part(label(0, 598, '10 calls to the model', null, { right: 1160 }), { on: 7, now: ['7@ten'], wait: '@ten' });
+    var list = [{ id: 'g5g', at: function () { return { x: 594, y: 344, z: -240 }; } }, { id: 'g5f', at: function () { return FL; } }].concat(BL.map(function (b, i) { var q = pos[b[0]]; return { id: 'g5' + b[0], at: function (n) { return n > 0 && q; }, m: { 1: function () { return v.drop(q, 100 + i * 260, 620, 130); } } }; }));
+    list.push({ id: 'g5t', at: function (n) { return n === 2 && U(1); }, m: { 2: function () { var a = L(2, '@ticket', 0), b = L(2, '@help', 0); return v.drop(U(0), a, 560, 90).concat(J(U(0), U(1), Math.max(b, a + 700))); }, 3: function () { return [[0, U(1)], [300, U(1), v.IO], [650, mix(U(1), sz)]]; } } });
+    list.push({ id: 'g5n', at: function (n) { return n === 3 && U(0); }, m: { 3: function () { var a = L(3, '@note', 0), b = L(3, '@back', 0); return v.drop(U(1), a, 560, 90).concat(J(U(1), U(0), Math.max(b, a + 700))); }, 4: function () { return [[0, U(0)], [200, U(0), v.IO], [550, mix(U(0), sz)]]; } } });
+    list.push({ id: 'g5u', at: function (n) { return (n === 4 && U(2)) || (n === 5 && U(3)); }, m: { 4: function () { var a = L(4, '@ticket', 0), b = L(4, '@billing', 0); return v.drop(U(0), a, 560, 90).concat(J(U(0), U(2), Math.max(b - 200, a + 700))); }, 5: function () { return [[0, U(2)]].concat(J(U(2), U(3), L(5, '@stops', 200))); }, 6: function () { return [[0, U(3)], [200, U(3), v.IO], [550, mix(U(3), sz)]]; } } });
+    list.push({ id: 'g5y', at: function (n) { return n > 5 && U(0); }, m: { 6: function () { var a = L(6, '@yes', 200), b = L(6, '@pays', 0), c = L(6, '@coordinator', 0); return v.drop(U(3), a, 500, 90).concat(J(U(3), U(2), Math.max(b, a + 620)), J(U(2), U(0), Math.max(c, b + 900))); } } });
+    return { s: s, dy: -4, go: t.act(7, list) };
   };
 
+  // step 6: the shared state as a tray of glass, the private part and the number of the customer outside
   S[6] = function () {
-    var s = '', R = { x: 350, y: 400, f: 1.42 }, n = z.at(R, -72, -24), l = z.at(R, 88, 30), e = z.at(R, 58, -14), p = z.at(R, 14, 18), X = 706, W = 478;
-    s += kit(R, { lamp: { on: 0, now: ['1@lamp'] }, glow: { on: 1, wait: '@lamp' }, leak: { on: 0, now: ['3@pipe'] } }) + z.person('Nina', n[0], n[1], R.f, { on: 0, now: ['3@ninas'] }, {}, 0) + z.tag('Nina', n[0], n[1] + 36, { on: 0, now: ['3@ninas'] });
-    s += part(k.halo(e[0], e[1], 40, 20) + draw('Crew', e[0], e[1], R.f, { job: 'fit' }), { on: 0, off: '2@plumber', now: ['1@electrician'] }) + z.tag('Electrician', e[0], e[1] + 36, { on: 0, off: '2@plumber', now: ['1@electrician'] });
-    s += part(k.halo(p[0], p[1], 40, 20) + draw('Crew', p[0], p[1], R.f, { job: 'pipe', tool: 'wrench' }), { on: 2, now: ['2@plumber', '3@plumber'], wait: '@plumber' }) + z.tag('Plumber', p[0], p[1] + 36, { on: 2, now: ['2@plumber', '3@plumber'], wait: '@plumber' });
-    s += z.paper(X, 112, W, 286, 'Job sheet', NAVY, { on: 0, now: ['1@sheet', '2@note'] }) + z.row(X, 214, W, 'Lamp', 'works again', { on: 1, now: ['1@note', '2@note'], wait: '@note' }, OK) + z.row(X, 266, W, 'Pipe', 'plumber goes', { on: 2, wait: '@sends' }) + z.row(X, 318, W, 'New pipe', 'costs money', { on: 3, now: ['3@money'], wait: '@money' }, NO) + z.txt(X + 24, 370, 'Signature', { on: 0 }) + part('<path d="M' + (X + 170) + ',374 H' + (X + W - 24) + '" stroke="' + NAVY + '" stroke-width="2" stroke-dasharray="7 6"/>', KP({ on: 0, now: ['3@signature'] }));
-    s += z.ltag('No signature, no new pipe', X, 444, { on: 3, now: ['3@signature'], wait: '@signature' });
-    s += z.paper(X, 488, W, 126, 'House rule', TEAL, { on: 0, now: ['4@rule'] }) + z.txt(X + 24, 586, 'Same technician, same job: two times', { on: 4, now: ['4@twice'], wait: '@technician' });
-    return { s: s };
+    var s = '', TW = 760, P = { x: 480, y: 230, rx: -14, ry: -5 }, BL = [['q', 'Question', 'sky', 1, '@state', 166], ['t', 'Ticket', 'violet', 3, '@ticket', 160], ['n', 'Notes', 'sand', 3, '@notes', 160], ['a', 'Answer', 'mint', 3, '@answer', 166]], x = -TW / 2 + 28, pos = {}, PR = { x: 1030, y: 184, z: 0, rx: -14, ry: -7 }, NR = { x: 1030, y: 292, z: 0, rx: -14, ry: -7 };
+    BL.forEach(function (b) { pos[b[0]] = v.on(P, { x: x + b[5] / 2, y: 0, z: -16 }); x += b[5] + 18; });
+    s += w.txt(96, 130, 'The shared state', { on: 0, now: ['1@shared'] }, B) + v.scene(v.shade('g6g', 1060, 60, .1) + v.glass('g6w', TW, 132, '', { d: 74, r: 24, e: 7 }) + BL.map(function (b) { return v.solid('g6' + b[0], b[1], b[5], 98, b[2], { d: 44, fs: 28, r: 14 }); }).join('') + v.solid('g6p', 'Private: billing', 270, 74, 'slate', { d: 50, fs: 27, r: 15 }) + v.solid('g6c', 'Account number', 270, 74, 'blue', { d: 50, fs: 27, r: 15 }), { on: 0 }, 'g6', [2600, '50% 25%']);
+    s += t.duo(96, 392, 350, 'One owner for each value', 'Only the owner writes it', { on: 2, now: ['2@owner'], wait: '@one' }, NAVY, 0, { on: 2, wait: '@only' }) + t.duo(465, 392, 350, 'Ticket and answer', 'From the coordinator', { on: 3, now: ['3@coordinator'], wait: '@coordinator' }, NAVY) + t.duo(834, 392, 350, 'Notes', 'From the workers', { on: 3, now: ['3@workers'], wait: '@workers' }, NAVY);
+    s += t.duo(96, 506, 530, 'Billing and its tools', 'Nobody else needs to read this', { on: 4, now: ['4@private'], wait: '@private' }, EDGE, 0, { on: 4, wait: '@nobody' }) + t.duo(654, 506, 530, 'The account number', 'Your code passes it with each run', { on: 5, now: ['5@number', '6@code'], wait: '@number' }, GREEN, 0, { on: 6, wait: '@code' });
+    return { s: s, go: t.act(6, [{ id: 'g6g', at: function () { return { x: 640, y: 326, z: -200 }; } }, { id: 'g6w', at: function () { return P; } }, { id: 'g6p', at: function (n) { return n > 3 && PR; }, m: { 4: function () { return v.slide(PR, L(4, '@private', 100), 640, 220); } } }, { id: 'g6c', at: function (n) { return n > 4 && NR; }, m: { 5: function () { return v.slide(NR, L(5, '@number', 100), 640, 220); }, 6: function () { return hop(NR, L(6, '@number', 0), 12); } } }].concat(BL.map(function (b, i) { var q = pos[b[0]], m = {}; m[b[3]] = function () { return v.drop(q, L(b[3], b[4], 0), 640, 140); }; return { id: 'g6' + b[0], at: function (n) { return n >= b[3] && q; }, m: m }; }))) };
   };
 
+  // the runs as tiles: v = reached the approval
+  function runs(y, L0, o, word, st) { return L0.split('').map(function (c, i) { var x = 118 + i * 58; return part('<rect class="sheet" x="' + (x - 22) + '" y="' + (y - 22) + '" width="44" height="44" rx="10"/>', KP({ on: o, wait: L(o, word) + i * (st || 160) })) + (c === 'v' ? w.ok : w.no || function (a, b, q) { return part(k.xmark(a, b), KP(q)); })(x, y, { on: o, wait: L(o, word) + i * (st || 160) + 120 }); }).join(''); }
+
+  // step 7: the ticket of the first version
   S[7] = function () {
-    var s = '', w = 204, x = function (i) { return 96 + i * 221; }, m = function (i) { return x(i) + w / 2; }, T = 322, Y = 424;
-    var n = [['1@sam', '1@coordinator'], ['1@sheet', '1@state'], [2], [3], [4]], o1 = [{ on: 1, wait: '@coordinator' }, { on: 1, wait: '@shared' }, { on: 2, wait: '@agents' }, { on: 3, wait: '@yes' }, { on: 4, wait: '@limit' }], b = function (i) { return { on: 0, now: n[i] }; }, c = function (i) { return Object.assign({ now: n[i] }, o1[i]); };
-    var card = function (i, t) { return part('<rect class="hl" x="' + (m(i) - 84) + '" y="158" width="168" height="112" rx="14"/><rect class="sheet" x="' + (m(i) - 77) + '" y="165" width="154" height="98" rx="10"/>' + t, KP(b(i))); };
-    s += part(k.halo(m(0), 262, 48, 22) + draw('Figure', m(0), 262, 1.9, k.CAST.Sam), b(0)) + part(k.halo(m(1), 262, 58, 14) + draw('JobSheet', m(1), 262, 2.7), b(1));
-    s += part(k.halo(m(2), 262, 84, 24) + draw('Crew', m(2) - 42, 256, 1.75, { job: 'fit' }) + draw('Crew', m(2) + 34, 266, 1.75, { job: 'pipe' }), b(2));
-    s += card(3, '<path d="M' + (m(3) - 52) + ',226 q14,-46 24,-10 q8,28 24,-8 q12,-30 24,4 q8,16 26,-8" fill="none" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/><path d="M' + (m(3) - 58) + ',242 h116" stroke="#C3CAD8" stroke-width="2"/>') + card(4, text(m(4), 204, 'Same job', { a: 'middle' }) + text(m(4), 242, 'two times', { a: 'middle', s: B.s }));
-    ['Sam', 'Job sheet', 'Technicians', 'Signature', 'House rule'].forEach(function (t, i) { s += z.tag(t, m(i), T, b(i)) + z.ar('M' + m(i) + ',350 V' + (Y - 20), [m(i), Y - 8], o1[i], NAVY, { a: 90 }); });
-    s += [['model', 'Coordinator', 'writes tickets'], ['data', 'Shared state', 'keeps notes'], ['model', 'Two agents', 'help, billing'], ['chat', 'The yes', 'of the user'], ['code', 'A limit', 'in your code']].map(function (q, i) { return z.tile(x(i), Y, w, 108, '', q[1], [q[2]], c(i)); }).join('');
-    s += z.tags(96, 594, [['A technician remembers the last visit', { on: 5, now: ['5@remembers'], wait: '@technician' }], ['An agent knows only its ticket and the state', { on: 6, now: ['6@only'], wait: '@agent' }]]);
+    var s = '', X = 96, W = 1088;
+    s += w.ide(X, 104, W, 116, 'Ticket for billing', { on: 0, now: [] }) + w.src(X + 12, 188, W - 24, 1, 'Find the power bill, and ' + C.s('ask the user for approval') + '.', { on: 2, now: ['2@find', '2@ask'], wait: '@wrote' });
+    s += w.term(X, 240, W, 122, 'The note of billing', { on: 3, now: ['3@text'], wait: 0 }) + w.cmd(X + 12, 316, W - 24, '“The bill is $84.20. Do you want me to pay it? Please say yes.”', { on: 3, now: ['3@asked'], wait: '@asked' }, 1);
+    s += t.duo(X, 384, 530, 'The real approval', 'It starts only with the payment tool', { on: 4, now: ['4@approval'], wait: '@real' }, NAVY, 0, { on: 4, wait: '@tool' }) + t.duo(X + 558, 384, 530, 'Billing never called this tool', 'So no approval, and no payment', { on: 4, now: ['4@never'], wait: '@never' }, BAD);
+    s += runs(526, 'vxxxx', 5, '@five', 200) + w.txt(420, 534, '1 of 5 runs reached the approval', { on: 5, now: ['5@one'], wait: '@runs' }, B) + w.txt(X, 602, 'One answer:', { on: 6, wait: '@answer' }, B) + w.txt(X + 144, 602, 'scheduled', { on: 6, now: ['6@scheduled'], wait: '@scheduled' }, w.BAD) + w.txt(420, 602, 'The payments table:', { on: 6, wait: '@although' }, B) + w.txt(650, 602, '0 rows', { on: 6, now: ['6@no'], wait: '@no' }, w.BAD) + w.note(820, 602, 'Real runs, the note is an example', { on: 5, wait: '@five' });
     return { s: s };
   };
 
+  // step 8: the new line in the prompts, ten runs, and the check in code
   S[8] = function () {
-    var s = '', X = 410, W = 440, Y = 112;
-    s += [['Coordinator', 126, '5@coordinator'], ['Help', 262, '6@worker'], ['Billing', 398, '7@billing']].map(function (q, i) { return z.tile(96, q[1], 214, 74, 'model', q[0], [], { on: 0, now: i === 2 ? ['6@worker', q[2]] : i ? [q[2]] : [q[2], '6@back'] }) + z.ar('M322,' + (q[1] + 37) + ' H386', [398, q[1] + 37], { on: 2, wait: '@read' }); }).join('');
-    s += z.paper(X, Y, W, 394, 'Shared state', NAVY, { on: 0, now: ['2@state'] }) + z.txt(X + 24, 202, 'Key', { on: 3, now: ['3@key'], wait: '@name' }, B) + z.txt(X + 200, 202, 'Owner', { on: 4, now: ['4@owner'], wait: '@owner' }, B);
-    [['task', 'coordinator', '5@ticket'], ['answer', 'coordinator', '5@answer'], ['notes', 'help, billing', '6@note'], ['question', 'the app', '']].forEach(function (q, i) { var y = 260 + i * 60; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 31) + '" width="' + (W - 24) + '" height="46" rx="8"/>' + text(X + 24, y, q[0]), KP({ on: 2, wait: L(2, '@named') + i * 150, now: q[2] ? [q[2]] : [] })) + z.txt(X + 200, y, q[1], { on: 4, wait: L(4, '@one') + i * 160 }); });
-    s += part(draw('JobSheet', 1047, 290, 3), KP({ on: 0, off: '7@private' })) + z.tag('Like the job sheet', 1047, 336, { on: 0, off: '7@private' });
-    s += z.paper(910, 190, 274, 150, 'Private notes', VIO, { on: 7, now: ['7@private'], wait: L(7, '@private') + 400, ghost: 0 }) + z.txt(934, 292, 'billing messages', { on: 7, wait: L(7, '@private') + 600 }) + z.ar('M203,484 V548 H1047 V364', [1047, 352], { on: 7, wait: L(7, '@private') + 600 }, VIO, { a: -90 }) + z.rtag('The coordinator never reads them', 1184, 600, { on: 7, now: ['7@never'], wait: '@never' });
-    s += z.ltag('One owner for each key', X, 600, { on: 4, now: ['4@owner'], wait: '@one' });
-    return { s: s };
-  };
-
-  S[9] = function () {
-    var s = '', X = 96;
-    s += z.win(X, 112, 330, 160, 'Your code', 'code', { on: 0, now: ['2@code'] }) + part(k.mono(X + 24, 222, 'user_id'), { cls: 'keep', on: 1, wait: '@id' }) + z.ar('M438,192 H610', [622, 192], { on: 2, wait: '@passes' }, GREEN) + z.tag('with each run', 526, 152, { on: 2, now: ['2@run'], wait: '@run' }) + z.win(634, 112, 250, 160, 'The run', 'model', { on: 0 }) + z.txt(658, 222, 'three agents', { on: 0 }) + z.txt(916, 182, ['No agent can', 'change the id'], { on: 2, wait: '@agent' }, B);
-    s += z.tile(X, 336, 300, 156, 'model', 'Billing', [], { on: 0, now: ['4@billing', '4@question'] }) + z.txt(X + 20, 424, ['Which bill do you', 'want to pay?'], { on: 4, wait: '@question' }) + z.ar('M408,414 H466', [478, 414], { on: 3, wait: '@becomes' }, RED) + z.paper(490, 336, 300, 156, 'Shared state', NAVY, { on: 0, now: ['1@state', '3@input'] }) + z.txt(514, 438, 'no user id', { on: 1, wait: '@id', off: '4@note' }) + z.txt(514, 438, 'note: a question', { on: 4, wait: L(4, '@note') + 500 });
-    s += z.ar('M802,414 H860', [872, 414], { on: 5, wait: '@coordinator' }, RED) + z.tile(884, 336, 300, 156, 'chat', 'The answer', [], { on: 0, now: ['5@answer'] }) + z.txt(904, 424, ['Which bill do you', 'want to pay?'], { on: 5, wait: '@question' }) + z.note(884, 530, 'Nina gets an agent question', { on: 5, wait: '@answer' });
-    s += z.tags(X, 590, [['Give every key one owner', { on: 6, now: ['6@owner'], wait: '@give' }], ['Keep private notes private', { on: 6, now: ['6@private'], wait: '@keep' }]]);
-    return { s: s };
-  };
-
-  S[10] = function () {
-    var s = '', X = 96;
-    s += z.paper(X, 112, 400, 180, 'Ticket for billing', NAVY, { on: 0, now: ['1@tickets', '2@ticket'] }) + z.txt(X + 24, 214, 'Look up the power bill.', { on: 0 }) + part(k.hi(X + 12, 252, 376) + text(X + 24, 260, 'Get a yes from the user.', { s: NO }), KP({ on: 1, now: ['2@approval'], wait: '@much' }));
-    s += z.ar('M508,204 H556', [568, 204], { on: 3, wait: '@billing' }) + z.msg(580, 180, ['Do you want me to pay it?'], { on: 3, now: ['3@text'], wait: '@asked' }) + z.note(580, 258, 'Only text in the chat', { on: 3, wait: '@text' });
-    s += z.tile(934, 142, 250, 118, 'serve', 'Payment tool', [], { on: 0, now: ['3@tool'] }) + z.txt(954, 226, 'no call', { on: 3, wait: '@never' }) + z.badge(1150, 218, 0, { on: 3, wait: '@tool' });
-    s += z.sheet(X, 336, 1088, 100, { on: 0, now: ['4@one'] }) + z.txt(X + 24, 394, 'Runs that reached the stop', { on: 0 }, B) + k.cells(500, 386, 5, 5, function () { return 'off'; }, { on: 0, step: 0 }, 46, 60) + k.cells(500, 386, 5, 5, function (i) { return i ? 'bad' : 'ok'; }, { on: 4, wait: '@one', step: 130 }, 46, 60) + z.ltag('1 of 5', 820, 386, { on: 4, now: ['4@five'], wait: '@five' });
-    s += z.msg(X, 516, ['Your payment is scheduled.'], { on: 5, now: ['5@scheduled'], wait: '@answer' }) + z.badge(X + k.tw('Your payment is scheduled.') + 66, 539, 0, { on: 5, wait: '@empty' }) + z.paper(600, 474, 584, 140, 'Payments table', RED, { on: 0, now: ['5@table'] }) + z.txt(624, 574, 'empty: no payment', { on: 5, wait: '@empty' }, { s: NO });
-    return { s: s };
+    var s = '', X = 96, W = 1088;
+    s += w.ide(X, 104, W, 116, 'The prompts of the agents', { on: 0, now: ['1@prompts'] }) + w.src(X + 12, 188, W - 24, 18, 'Never ask for a yes in text: ' + C.s('the app asks') + '.', { on: 1, now: ['1@line', '1@never'], wait: '@line' });
+    s += runs(272, 'vvvvvvvvxx', 2, '@eight', 130) + w.txt(720, 280, '8 of 10 reached the approval', { on: 2, now: ['2@reached'], wait: '@reached' }, B) + w.txt(X, 340, 'One answer again:', { on: 3, wait: '@one' }, B) + w.txt(X + 206, 340, 'a payment that did not exist', { on: 3, now: ['3@claimed'], wait: '@claimed' }, w.BAD) + w.note(820, 340, 'Real runs', { on: 2, wait: '@eight' });
+    s += w.ide(X, 370, W, 154, 'After each run, before the answer', { on: 5, now: [], wait: 0 }) + ['rows = db.' + C.f('execute') + '(' + C.s('"SELECT * FROM payments WHERE bill_id = ?"') + ', (bill,)).' + C.f('fetchall') + '()', C.k('if not') + ' rows: answer = ' + C.s('"The payment is not scheduled yet."')].map(function (q, i) { return w.src(X + 12, 454 + i * 40, W - 24, i + 1, q, { on: 5, now: i ? ['5@before'] : ['5@look', '5@table'], wait: i ? '@before' : '@look' }); }).join('');
+    s += t.duo(X, 542, 530, 'A ticket for one job', 'Of one agent', { on: 6, now: ['6@ticket'], wait: '@ticket' }, NAVY) + t.duo(X + 558, 542, 530, 'The approval', 'It belongs to the app', { on: 6, now: ['6@approval'], wait: '@approval' }, GREEN);
+    return { s: s, dy: -2 };
   };
 })();

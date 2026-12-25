@@ -1,100 +1,90 @@
-/* Steps 1 to 9: the two files, the holes in the claim, the rehearsal, the good night, the cheap test, the two switches, the three questions, the four kinds of nights. */
+/* Steps 2 to 5, 7, 9, 10, 12 to 16: the two files, the nights (one time), the tasks, the record, the run, the sentences for the team, the answers, the paid agent, the questions, dos and don'ts. */
 (function () {
-  var k = KIT, S = k.S, t = k.w, o = t.o, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, VIC = k.CAST.Victor, TEAL = '#5E9698', PLUM = '#84749B';
-  // the two files. kind r: house rules, s: skill
-  t.file = function (x, y, w, kind, op) { return t.card(x, y, w, kind === 'r' ? ['AGENTS.md', 'house rules'] : ['SKILL.md', 'how to calculate'], op, kind === 'r' ? TEAL : PLUM); };
-
-  // step 1: two files, one good afternoon
-  S[1] = function () {
-    var s = '', X = 300, Y = 740, V = 444;
-    s += t.person(VIC, 180, 420, 1.9, o(0, 0, ['1@victor', '6@victor']), { pose: 'phone' }, 'Victor') + t.txt(X, 142, 'Two new files', o(0), B) + t.sheet(X, 164, 370, 270, o(0));
-    s += t.card(X + 20, 184, 330, ['AGENTS.md', 'house rules of the project'], o(2, '@house', ['2@rules']), TEAL) + t.card(X + 20, 306, 330, ['skills/money/SKILL.md', 'how to calculate money'], o(3, '@skill', ['3@skill', '4@skill']), PLUM) + t.ar('M680,298 H724', [736, 298], o(1, '@gives'));
-    s += t.win(Y + 6, 112, V - 6, 322, 'Coding agent', 'code', o(0, 0, ['1@agent', '5@agent'])) + [0, 1, 2, 3, 4, 5].map(function (i) { var y = 206 + (i % 3) * 72, x = Y + 34 + (i > 2 ? 212 : 0); return t.txt(x + 28, y + 8, 'Task ' + (i + 1), o(0)) + t.ok(x + 8, y, o(5, L(5, '@fixes') + i * 160)); }).join('');
-    s += t.sheet(96, 494, 1088, 110, o(0)) + t.txt(122, 558, 'Team chat', o(0), B) + t.msg(256, 526, ['The skill works.'], o(6, '@skill', ['6@works']), { fill: '#DCE5F4' }) + t.tag('Can he know that?', 640, 549, o(7, 0, ['7@know'])) + t.tag('How can he find out?', 940, 549, o(8, '@find', ['8@find']));
-    return { s: s };
-  };
-
-  // step 2: two holes
-  S[2] = function () {
-    var s = '', X = 96, W = 524, Y = 660;
-    s += t.msg(X, 116, ['The skill works.'], o(0, 0, ['1@claim']), { fill: '#DCE5F4' }) + t.tag('Three holes', 440, 139, o(1, '@three', ['1@holes']));
-    s += t.paper(X, 196, W, 392, '1. Runs are not the same', RED, o(0, 0, ['2@agent'])) + t.txt(X + 26, 306, 'Today', o(0), B) + t.chip(X + 170, 274, 220, 'Task fixed', 'a', o(3, '@fix'), { h: 54 }) + t.ok(X + 430, 300, o(3, '@fix')) + t.txt(X + 26, 396, 'Tomorrow', o(0), B) + t.chip(X + 170, 364, 220, 'Task failed', 'bad', o(3, '@fail'), { h: 54 }) + t.no(X + 430, 390, o(3, '@fail')) + t.tag('Victor saw one run', X + W / 2, 510, o(4, 0, ['4@one']));
-    s += t.paper(Y, 196, W, 392, '2. Two changes at one time', RED, o(0, 0, ['5@second', '5@two'])) + t.file(Y + 26, 280, 230, 'r', o(0, 0, ['6@rules'])) + t.file(Y + 268, 280, 230, 's', o(0, 0, ['6@skill'])) + t.ar('M' + (Y + 140) + ',386 L' + (Y + 214) + ',440', [Y + 224, 447], o(6, 0), NAVY, { a: 36 }) + t.ar('M' + (Y + 384) + ',386 L' + (Y + 310) + ',440', [Y + 300, 447], o(6, 0), NAVY, { a: 144 }) + t.chip(Y + 142, 458, 240, 'All tasks fixed', 'a', o(5, '@changed'), { h: 54, mid: 1 }) + t.tag('Which one helped?', Y + W / 2, 552, o(6, '@perhaps', ['6@helped']));
-    return { s: s, dy: 6 };
-  };
-
-  // step 3: no record, then the plan
-  S[3] = function () {
-    var s = '', X = 96, Y = 480, V = 704;
-    s += t.paper(X, 112, 340, 480, '3. No record', RED, o(0, 0, ['1@third'])) + [['Which version?', '@version'], ['Which files?', '@files']].map(function (q, i) { return t.txt(X + 26, 218 + i * 80, q[0], o(1, q[1]), B) + t.txt(X + 26, 250 + i * 80, 'nobody knows', o(1, q[1])) + t.no(X + 290, 224 + i * 80, o(1, q[1])); }).join('') + t.tag('Nobody can repeat it', X + 170, 440, o(2, '@repeat', ['2@repeat']));
-    s += t.paper(Y, 112, V, 480, 'A small, fair experiment', GREEN, o(0, 0, ['3@experiment']));
-    s += ['none', 'the rules', 'the skill', 'both'].map(function (n, c) { var x = Y + 130 + c * 144; return t.txt(x + 52, 214, n, o(4, L(4, '@four') + c * 90), { a: 'middle', s: t.bold }) + t.cells(x + 14, 250, 18, 3, function () { return 'blue'; }, { on: 4, wait: L(4, '@four') + 300 + c * 200, step: 25 }, 32, 40); }).join('');
-    s += [0, 1, 2, 3, 4, 5].map(function (i) { return t.txt(Y + 26, 258 + i * 40, 'Task ' + (i + 1), o(4, '@six')); }).join('') + t.tag('6 tasks × 3 repeats × 4 = 72 trials', Y + V / 2, 540, o(4, '@seventy', ['4@trials']));
-    return { s: s };
-  };
-
-  // step 4: a rehearsal
-  S[4] = function () {
-    var s = '', X = 96, W = 524, Y = 660, box = function (x, n, ti, a, op, c) { return t.paper(x, 112, W, 330, ti, c, o(0, 0, n)); };
-    s += box(X, ['2@lab', '2@rehearsal', '3@recorded'], 'The lab: a rehearsal', 0, 0, TEAL) + ['Run 1: fixes it at once', 'Run 2: takes a longer way', 'Run 3: fails'].map(function (q, i) { return t.chip(X + 24, 196 + i * 62, W - 48, q, i > 1 ? 'bad' : 'a', o(3, L(3, '@recorded') + i * 260), { h: 50 }); }).join('') + t.txt(X + 26, 416, 'The odds: our example', o(3, '@odds'), B);
-    s += box(Y, ['4@real#2'], 'A real agent', 0, 0, '#8793AC') + t.net(Y + W / 2, 250, 1.05, 'm4', o(0), 'Not in this lab') + t.cut(Y + 90, 250, o(4, '@nothing'));
-    s += t.sheet(X, 478, 1088, 128, o(0)) + t.ok(X + 40, 536, o(4, '@method')) + t.txt(X + 68, 544, 'The method is real', o(4, '@method'), B) + t.no(X + 400, 536, o(4, '@numbers')) + t.txt(X + 428, 544, 'The numbers are not', o(4, '@numbers'), B) + t.tag('One good run proves little', X + 890, 542, o(5, 0, ['5@one', '5@little']));
-    return { s: s };
-  };
-
+  var k = KIT, S = k.S, t = k.w3, u = k.o9, w = k.work, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = t.RED, L = t.L, o = t.o, draw = k.draw, TEAL = '#5E9698', PLUM = '#84749B', C = k.tokd, X = 96, W = 1088, VIC = k.CAST.Victor, BAD = 'font-weight:650;fill:#8E4636', OKK = 'font-weight:650;fill:#4C7A57';
   var N = { x: 368, y: 366, f: 1.56, U: 104, V: 66 }, A = { x: 940, y: 300, f: .98, U: 104, V: 66 };
-  // step 5: the bed, the coffee and the phone
-  S[5] = function () {
-    var s = '', X = 700;
-    s += t.room('Bedroom', N, o(0)) + t.thing('KidBed', N, 4, 28, o(0, 0, ['1@victor', '2@he', '5@he']), { who: Object.assign({ long: 0 }, VIC) }, 0, 60);
-    s += t.tag('Victor sleeps badly', 230, 620, o(2, '@slept', ['2@badly'], '5@slept')) + t.tag('One good night', 230, 620, o(5, '@slept', ['5@well', '6@night']));
-    s += t.room('HomeKitchen', A, o(0)) + t.cup(X + 90, 480, 1.7, o(3, '@changed', ['4@coffee', '6@coffee'])) + t.fone(X + 330, 476, 1.8, o(3, '@changed', ['4@phone', '5@phone'])) + t.tag('No coffee', X + 90, 552, o(4, '@coffee', ['4@coffee'])) + t.tag('Phone in the kitchen', X + 330, 552, o(4, '@phone', ['4@phone']));
-    s += t.tag('Which one helped?', X + 210, 620, o(6, '@perhaps', ['6@perhaps']));
-    return { s: s, dy: 2 };
-  };
-
-  // step 6: half the work
-  S[6] = function () {
-    var s = '', col = function (x, ti, n) { return t.paper(x, 112, 380, 300, ti, NAVY, o(0, 0, n)); };
-    s += t.person(VIC, 170, 360, 1.7, o(0, 0, ['1@victor', '6@victor']), {}, 'Victor') + col(300, 'Test 1: no files', ['2@no']) + t.txt(490, 280, 'nothing', o(0), { a: 'middle' }) + col(740, 'Test 2: both files', ['2@both', '5@both']) + t.file(766, 190, 328, 'r', o(2, '@both')) + t.file(766, 300, 328, 's', o(2, '@both'));
-    s += t.tag('Half the work', 710, 462, o(3, '@half', ['3@half'], 5)) + t.tag('Better', 930, 462, o(5, '@better', ['5@better'])) + t.sheet(96, 506, 1088, 104, o(0)) + t.txt(122, 568, 'What can Victor claim?', o(6, 0), B) + ['The skill helped?', 'The rules helped?', 'Both together?'].map(function (q, i) { return t.chip(420 + i * 250, 534, 236, q, 'q', o(6, L(6, '@claim') + i * 260), { h: 50, mid: 1 }); }).join('');
-    return { s: s };
-  };
-
-  // the two by two table: c(i) are the four contents: none, rules, skill, both
   var GRID = function (x, y, w, h, ti, tops, sides, on0, nows) {
     var s = t.sheet(x, y, 150 + w * 2, 70 + h * 2, o(0)) + t.line('M' + (x + 140) + ',' + (y + 12) + ' v' + (h * 2 + 46), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 14) + ',' + (y + 62) + ' h' + (w * 2 + 122), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 14) + ',' + (y + 62 + h) + ' h' + (w * 2 + 122), '#D5DAE4', 1.4, o(0)) + t.line('M' + (x + 142 + w) + ',' + (y + 12) + ' v' + (h * 2 + 46), '#D5DAE4', 1.4, o(0));
     s += tops.map(function (q, i) { return t.txt(x + 142 + w * (i + .5), y + 42, q, on0[0], { a: 'middle', s: t.bold }); }).join('') + sides.map(function (q, i) { return q.split('|').map(function (l, j, a) { return t.txt(x + 24, y + 62 + h * (i + .5) + 8 + (j - (a.length - 1) / 2) * 30, l, on0[1], B); }).join(''); }).join('');
     return s + [0, 1, 2, 3].map(function (i) { return k.part('<rect class="hl" x="' + (x + 150 + (i % 2) * w) + '" y="' + (y + 70 + (i > 1 ? h : 0)) + '" width="' + (w - 16) + '" height="' + (h - 16) + '" rx="10"/>', t.KP(o(0, 0, nows[i]))); }).join('');
   };
-  t.GRID = GRID;
 
-  // step 7: two switches
+  S[2] = function () {
+    var s = t.person(VIC, 170, 262, 1.7, { on: 0, now: ['1@victor'] }, {}) + t.tag('Victor', 170, 318, { on: 0, now: ['1@victor'] });
+    s += u.file(300, 104, 884, 'The project', [['billing.py', { on: 1, now: [], wait: '@code' }], ['AGENTS.md                  # house rules', { on: 2, now: ['2@rules'], wait: '@agents' }], ['skills/money/SKILL.md      # how we handle money', { on: 4, now: ['4@skill'], wait: '@skill' }], ['tests/', { on: 1, wait: '@code' }]], { on: 0 });
+    s += t.paper(X, 366, 532, 150, 'AGENTS.md', TEAL, { on: 2, now: ['2@agents'], wait: '@agents' }) + t.txt(X + 26, 470, 'Write short and simple code.', { on: 3, now: [], wait: '@write' }) + t.ltag('Loaded each time', X, 552, { on: 2, now: ['2@each'], wait: '@loads' });
+    s += t.paper(652, 366, 532, 150, 'SKILL.md', PLUM, { on: 4, now: ['4@skill'], wait: '@skill' }) + t.txt(678, 470, 'Round half a cent up.', { on: 5, now: [], wait: '@round' }) + t.ltag('Loaded when the task needs it', 652, 552, { on: 5, now: ['5@needs'], wait: '@loads' });
+    s += t.tag('Tokens in each call: do they help?', 640, 612, { on: 6, now: ['6@tokens', '6@help'], wait: '@tokens' });
+    return { s: s, dy: 0 };
+  };
+  S[3] = function () {
+    var s = '', Y = 700;
+    s += t.room('Bedroom', N, o(0)) + t.thing('KidBed', N, 4, 28, o(0, 0, ['1@victor', '3@slept']), { who: Object.assign({ long: 0 }, VIC) }, 0, 60);
+    s += t.tag('Victor sleeps badly', 230, 612, o(1, '@slept', ['1@badly'], '3@slept')) + t.tag('One good night', 230, 612, o(3, '@slept', ['3@well', '4@night']));
+    s += t.room('HomeKitchen', A, o(0)) + t.cup(Y + 90, 480, 1.7, o(2, '@coffee', ['2@coffee', '4@coffee'])) + t.fone(Y + 330, 476, 1.8, o(2, '@phone', ['2@phone', '3@phone']));
+    s += t.tag('No coffee', Y + 90, 552, o(2, '@coffee', ['2@coffee', '4@coffee'])) + t.tag('Phone in the kitchen', Y + 330, 552, o(2, '@phone', ['2@phone', '3@phone'])) + t.tag('Which one helped?', Y + 210, 612, o(4, '@perhaps', ['4@perhaps']));
+    return { s: s, dy: 2 };
+  };
+  S[4] = function () {
+    var s = '', gw = 210, h = 180, y0 = 112, c = function (i) { return [X + 142 + gw * (i % 2 + .5), y0 + 62 + h * ((i > 1 ? 1 : 0) + .5)]; }, D = [['1@change'], ['1@coffee'], ['1@phone'], ['1@both']], TT = ['no change', 'no coffee', 'no phone', 'both'], Y = 720, V = 464;
+    s += GRID(X, y0, gw, h, '', ['coffee as before', 'no coffee'], ['phone|in bed', 'phone|away'], [o(1, 0, []), o(1, 0, [])], D);
+    s += [0, 1, 2, 3].map(function (i) { var p = c(i), W2 = [L(1, '@change'), L(1, '@coffee'), L(1, '@phone'), L(1, '@both')][i]; return t.cup(p[0] - 44, p[1] - 22, 1.35, o(1, W2)) + t.fone(p[0] + 44, p[1] - 22, 1.35, o(1, W2)) + (i % 2 ? t.cut(p[0] - 44, p[1] - 22, o(1, W2)) : '') + (i > 1 ? t.cut(p[0] + 44, p[1] - 22, o(1, W2)) : '') + t.txt(p[0], p[1] + 54, TT[i], o(1, W2), { a: 'middle', s: t.bold }); }).join('');
+    s += t.tag('Each kind some times', 366, 598, o(2, '@repeats', ['2@repeats'])) + t.paper(Y, y0, V, 380, 'The notebook of Victor', TEAL, o(3, '@morning', ['3@notebook'])) + [['Night 1', 'no coffee', 'good'], ['Night 2', 'no change', 'bad'], ['Night 3', 'both', 'good'], ['Night 4', 'no coffee', 'bad'], ['Night 5', 'no phone', 'good']].map(function (q, i) { var y = 212 + i * 52, w8 = L(3, '@writes') + i * 220; return t.txt(Y + 26, y, q[0], o(3, w8), B) + t.txt(Y + 146, y, q[1], o(3, w8)) + t.txt(Y + 330, y, q[2], o(3, w8)); }).join('') + t.note(Y, 532, 'Example nights', o(3, '@writes'));
+    return { s: s };
+  };
+  S[5] = function () {
+    var s = t.txt(236, 136, 'The nights', { on: 0 }, B) + t.txt(746, 136, 'The agent', { on: 0 }, B);
+    [['Coffee, and phone', 'House rules, and skill', 'doc', 1, '@coffee', '@files', function (y) { return t.cup(146, y - 4, .8, { on: 1, wait: '@coffee' }) + t.fone(186, y - 6, .8, { on: 1, wait: '@phone' }); }], ['One night', 'One trial', 'code', 1, '@night', '@trial', function (y) { return part(draw('Figure', 160, y + 22, .9, VIC), KP({ on: 1, wait: '@night' })); }], ['The notebook', 'The record of each trial', 'data', 2, '@notebook', '@record', function (y) { return part('<rect x="138" y="' + (y - 26) + '" width="44" height="54" rx="5" fill="#fff" stroke="#8FA0BE" stroke-width="1.8"/><path d="M146,' + (y - 12) + ' h28 M146,' + y + ' h28 M146,' + (y + 12) + ' h18" stroke="#5E9698" stroke-width="3.2" stroke-linecap="round"/>', KP({ on: 2, wait: '@notebook' })); }]].forEach(function (q, i) {
+      var y = 204 + i * 104; s += q[6](y) + part('<rect class="hl" x="222" y="' + (y - 28) + '" width="300" height="56" rx="10"/>' + text(236, y + 8, q[0]), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })) + t.right(540, 676, y, { on: q[3], wait: q[5] }) + t.box(696, y, 460, q[2], q[1], { on: q[3], now: [q[3] + q[5]], wait: q[5] });
+    });
+    s += u.duo(X, 504, 520, 'Victor', 'He feels how he slept', { on: 3, now: ['3@feels'], wait: '@victor' }, GREEN, { on: 3, wait: '@feels' }) + u.duo(X + 568, 504, 520, 'The code of an agent', 'It needs a test', { on: 3, now: ['3@test'], wait: '@code' }, NAVY, { on: 3, wait: '@needs' });
+    return { s: s, dy: 0 };
+  };
+
   S[7] = function () {
-    var s = '', X = 96, w = 210, h = 158, c = function (i) { return [X + 142 + w * (i % 2 + .5), 184 + h * ((i > 1 ? 1 : 0) + .5) + 6]; }, nm = ['none', 'the rules', 'the skill', 'both'], sw = function (x, y, n, col, op) { return t.sheet(x, y, 220, 190, o(0)) + k.part('<rect class="hl" x="' + (x + 82) + '" y="' + (y + 24) + '" width="56" height="96" rx="28"/><rect x="' + (x + 90) + '" y="' + (y + 32) + '" width="40" height="80" rx="20" fill="' + col + '"/><circle cx="' + (x + 110) + '" cy="' + (y + 53) + '" r="15" fill="#fff"/>', t.KP(op)) + t.txt(x + 110, y + 160, n, o(0), { a: 'middle', s: t.bold }); };
-    s += GRID(X, 122, w, h, '', ['rules off', 'rules on'], ['skill|off', 'skill|on'], [o(0), o(0)], [['1@two', '5@none'], ['3@alone', '5@rules'], ['3@alone', '5@skill'], ['1@two', '5@both']]);
-    s += [0, 1, 2, 3].map(function (i) { var p = c(i), first = i === 0 || i === 3; return t.chip(p[0] - 78, p[1] - 27, 156, nm[i], first ? 'q' : 'a', o(first ? 1 : 3, first ? '@two' : L(3, '@alone') + i * 200, ['5@' + ['none', 'rules', 'skill', 'both'][i]]), { h: 54, mid: 1 }); }).join('');
-    s += [1, 2].map(function (i) { return t.txt(c(i)[0], c(i)[1] + 10, '?', o(1, '@two', ['2@which'], '3@alone'), { a: 'middle', s: 'font-size:30px;font-weight:650' }); }).join('');
-    s += sw(712, 122, 'house rules', TEAL, o(0, 0, ['4@rules'])) + sw(964, 122, 'skill', PLUM, o(0, 0, ['4@skill'])) + t.txt(712, 376, 'Only none and both:', o(1, 0), B) + t.txt(712, 410, 'who did the work? Nobody knows.', o(2, '@which')) + t.txt(712, 470, 'Each file alone, too:', o(3, 0), B) + t.txt(712, 504, 'now he can see it.', o(3, '@alone'));
-    s += t.tag('A factorial design', 640, 590, o(6, '@factorial', ['6@factorial']));
-    return { s: s, dy: 6 };
+    var K = C.k, F = C.f, Q = C.s, s = t.txt(X, 134, 'Six small tasks', { on: 1, wait: '@six' }, B) + ['late-fee', 'tax', 'split', 'validate', 'format', 'parse-due'].map(function (q, i) { return t.chip(X + (i % 6) * 183, 152, 172, q, 'q', { on: 1, now: i ? [] : ['2@late'], wait: L(1, '@six') + i * 110 }, { h: 46, mid: 1 }); }).join('');
+    s += u.duo(X, 222, W, 'The task', 'late_fee() must charge 2% of the amount.', { on: 2, now: ['2@task', '3@say'], wait: '@task' }, NAVY, { on: 2, wait: '@charge' });
+    s += u.file(X, 344, 640, 'tests/test_billing.py', [[K('def') + ' ' + F('test_it') + '():', { on: 4, now: [], wait: '@hidden' }], ['    ' + K('assert') + ' late_fee(' + C.n('8425') + ') == ' + C.n('169'), { on: 4, now: ['4@answer', '6@passes'], wait: '@right' }]], { on: 4, now: ['5@test'], wait: 0 }, 'hidden');
+    s += u.duo(760, 344, 424, 'The fee is 168.5 cents', 'Round it up: 169, and not 168', { on: 4, now: ['4@round'], wait: '@right' }, GREEN, { on: 4, wait: '@round' }) + t.tag('How to round? Nobody says it', 972, 482, { on: 3, now: ['3@round'], wait: '@round' });
+    s += u.duo(X, 534, 520, 'The agent', 'It never sees the test', { on: 5, now: ['5@never'], wait: '@agent' }, '#8793AC') + u.duo(X + 568, 534, 520, 'A success', 'The hidden test passes', { on: 6, now: ['6@success'], wait: '@trial' }, GREEN);
+    return { s: s, dy: -2 };
   };
 
-  // step 8: three questions
-  S[8] = function () {
-    var s = '', X = 96, W = 1088, Q = [['1. Do the rules help?', 2, '@rules', ['none', 'the rules']], ['2. Does the skill help?', 3, '@skill', ['none', 'the skill']], ['3. More together?', 4, '@more', ['each alone', 'both']]];
-    s += t.paper(X, 112, W, 420, 'The plan answers three questions', NAVY, o(0, 0, ['1@three'])) + Q.map(function (q, i) { var y = 194 + i * 108; return k.part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 8) + '" width="' + (W - 24) + '" height="96" rx="10"/>', t.KP(o(0, 0, [q[1]]))) + t.txt(X + 30, y + 48, q[0], o(1, L(1, '@three') + i * 300), B) + t.chip(X + 420, y + 12, 230, q[3][0], 'q', o(q[1], q[2]), { h: 56, mid: 1 }) + t.ar('M' + (X + 664) + ',' + (y + 40) + ' h50', [X + 726, y + 40], o(q[1], q[2])) + t.chip(X + 740, y + 12, 230, q[3][1], 'a', o(q[1], q[2]), { h: 56, mid: 1 }) + t.txt(X + 1000, y + 49, '?', o(q[1], q[2]), B); }).join('');
-    s += t.tag('Two switches need four conditions', 640, 586, o(5, 0, ['5@four']));
-    return { s: s };
-  };
-
-  // step 9: the nights in the same table
   S[9] = function () {
-    var s = '', X = 96, w = 210, h = 180, y0 = 112, c = function (i) { return [X + 142 + w * (i % 2 + .5), y0 + 62 + h * ((i > 1 ? 1 : 0) + .5)]; }, D = [['4@nothing'], ['4@coffee'], ['4@phone'], ['4@both']], T = ['no change', 'no coffee', 'no phone', 'both'], Y = 720, V = 464;
-    s += GRID(X, y0, w, h, '', ['coffee as before', 'no coffee'], ['phone|in bed', 'phone|away'], [o(2, '@coffee', []), o(2, '@phone', [])], D);
-    s += [0, 1, 2, 3].map(function (i) { var p = c(i), W2 = [L(4, '@nothing'), L(4, '@coffee'), L(4, '@phone'), L(4, '@both')][i]; return t.cup(p[0] - 44, p[1] - 22, 1.35, o(2, '@coffee')) + t.fone(p[0] + 44, p[1] - 22, 1.35, o(2, '@phone')) + (i % 2 ? t.cut(p[0] - 44, p[1] - 22, o(4, W2)) : '') + (i > 1 ? t.cut(p[0] + 44, p[1] - 22, o(4, W2)) : '') + t.txt(p[0], p[1] + 54, T[i], o(4, W2), { a: 'middle', s: t.bold }); }).join('');
-    s += t.paper(Y, y0, V, 430, 'The notebook of Victor', TEAL, o(0, 0, ['6@notebook', '7@record'])) + [['Night 1', 'no coffee', 'good'], ['Night 2', 'no change', 'bad'], ['Night 3', 'both', 'good'], ['Night 4', 'no coffee', 'bad'], ['Night 5', 'no phone', 'good']].map(function (q, i) { var y = 212 + i * 56, w8 = i < 1 ? L(6, '@line') : L(6, '@line') + i * 260; return t.txt(Y + 26, y, q[0], o(6, w8), B) + t.txt(Y + 146, y, q[1], o(6, w8)) + t.txt(Y + 330, y, q[2], o(6, w8)); }).join('') + t.txt(Y + 26, 516, 'Repeat each kind', o(5, '@repeats'), B);
-    s += t.tag('One night = one trial', 366, 598, o(7, 0, ['7@night', '7@trial'])) + t.tag('One line = its record', Y + V / 2, 598, o(7, '@line', ['7@line'])) + t.note(X, 634, 'Example nights', o(6, '@line'));
-    return { s: s };
+    var ln = function (h) { return '{' + C.s('"task"') + ': ' + C.s('"tax"') + ', ' + C.s('"condition"') + ': ' + C.s('"skill"') + ', ' + C.s('"model"') + ': ' + C.s('"qwen3.5:4b"') + ', ' + C.s('"success"') + ': ' + C.k('true'); };
+    var s = t.paper(X, 108, 520, 150, 'SKILL.md, before', PLUM, { on: 1, now: [], wait: 0 }) + t.txt(X + 26, 212, '- Round half up to the cent.', { on: 1, wait: 0 }) + t.paper(X + 568, 108, 520, 150, 'SKILL.md, after', PLUM, { on: 1, now: ['1@improves', '2@another'], wait: '@improves' }) + t.txt(X + 594, 212, '- Round half a cent up.', { on: 1, wait: '@sentence' }) + t.right(622, 658, 184, { on: 1, wait: '@improves' });
+    s += t.tag('The same name, another text', 640, 290, { on: 2, now: ['2@name'], wait: '@name' });
+    s += u.file(X, 326, W, 'trials.jsonl', [[ln(), { on: 3, now: ['3@line'], wait: '@line' }], [' ' + C.s('"loaded"') + ': {' + C.s('"SKILL.md"') + ': ' + C.s('"37bc55cb572f"') + '}}', { on: 4, now: ['4@hash'], wait: '@hash' }], [ln(), { on: 5, now: [], wait: '@changed' }], [' ' + C.s('"loaded"') + ': {' + C.s('"SKILL.md"') + ': ' + C.s('"a58463c4ca6f"') + '}}', { on: 5, now: ['5@new'], wait: '@changed' }]], { on: 3, wait: 0 }, 'shorter here');
+    s += u.duo(X, 554, W, 'The hash', 'One changed letter in the file gives another code', { on: 4, now: ['4@code', '5@letter'], wait: '@hash' }, NAVY, { on: 5, wait: '@letter' });
+    return { s: s, dy: -4 };
+  };
+
+  S[10] = function () {
+    var R = [['no file', 5, 'slate', 2, '@no', '@succeed'], ['house rules', 3, 'sky', 3, '@rules', '@it'], ['skill', 11, 'sand', 4, '@skill', '@it'], ['both files', 13, 'mint', 4, '@both', '@files']], X0 = 330, U = 34, v = k.studio, P = function (x, y) { return { x: x, y: y, z: 0, rx: -10, ry: 0 }; }, Y = function (i) { return 318 + i * 68; }, bar = function (i) { return P(X0 + R[i][1] * U / 2, Y(i)); };
+    var s = u.shell(X, 104, W, 3, 'Terminal: 6 tasks, 3 repeats, 4 settings', [['$ uv run python -m coder.local_trials', { on: 1, now: ['1@starts'], wait: '@starts' }], ['none    5 of 18      rules   3 of 18', { on: 2, now: ['2@no', '3@rules'], wait: '@no' }], ['skill  11 of 18      both   13 of 18', { on: 4, now: ['4@skill'], wait: '@skill' }]], { on: 1, wait: 0 });
+    s += R.map(function (r, i) { return t.txt(X, Y(i) + 8, r[0], { on: r[3], wait: r[4] }, B) + t.rect2(X0, Y(i) - 24, 18 * U, 48, { on: r[3], wait: r[4] }) + t.txt(X0 + 18 * U + 24, Y(i) + 8, r[1] + ' of 18', { on: r[3], wait: r[5] }, B); }).join('') + v.scene(R.map(function (r, i) { return v.solid('t0b' + i, '', r[1] * U, 48, r[2], { d: 32, r: 10 }); }).join(''), { on: 1 }, 't0cam', [2600, '50% 60%']);
+    s += t.tag('Best, or luck?', 640, 598, { on: 5, now: ['5@luck'], wait: '@luck' }) + t.note(X, 602, 'Real runs, qwen3.5:4b', { on: 1, wait: '@starts' });
+    var ac = {}; R.forEach(function (r, i) { var f = ac[r[3]]; ac[r[3]] = function () { if (f) f(); v.move('t0b' + i, true, v.slide(bar(i), u.T(r[3], r[4], 0), 760, -200)); }; });
+    return { s: s, dy: 0, go: u.stage(R.map(function (r, i) { return ['t0b' + i, u.up(r[3], bar(i))]; }), ac, 5) };
+  };
+
+  S[13] = function () {
+    var K = C.k, F = C.f, Q = C.s, N = C.n, s = u.file(X, 104, W, 'late_fee(), with no file', [[K('return') + ' ' + F('int') + '(amount_cents * ' + N('0.02') + ')', { on: 2, now: ['2@cuts', '2@looks'], wait: '@agent' }]], { on: 1, wait: '@opens' }) + t.tag('168: wrong', 1080, 181, { on: 2, now: ['2@fee'], wait: '@fee' });
+    s += u.file(X, 236, W, 'late_fee(), with the skill', [['raw_fee = Decimal(amount_cents) * Decimal(' + Q('"0.02"') + ')', { on: 3, wait: '@skill' }], [K('return') + ' ' + F('int') + '(raw_fee.quantize(Decimal(' + Q('"1"') + '), rounding=ROUND_HALF_UP))', { on: 3, now: ['3@rounds'], wait: '@rounds' }]], { on: 3, wait: 0 }) + t.tag('169: right', 1080, 313, { on: 3, now: ['3@up'], wait: '@up' });
+    s += u.file(X, 402, W, 'late_fee(), with the skill, in another trial', [[K('if not') + ' (' + N('1') + ' <= amount_cents <= ' + N('1_000_000') + '):', { on: 4, now: ['4@refuses'], wait: '@refuses' }], ['    ' + K('raise') + ' ValueError(...)', { on: 4, now: ['4@zero'], wait: '@zero' }]], { on: 4, wait: 0 }) + t.tag('0: refused', 1080, 479, { on: 4, now: ['4@wrong'], wait: '@wrong' });
+    s += t.box(X, 594, W, 'doc', 'SKILL.md: say where the limits of an amount count, and where not', { on: 5, now: ['5@line', '5@clearer'], wait: '@line' });
+    return { s: s, dy: 0 };
+  };
+
+  S[14] = function () {
+    var s = w.issue(X, 100, W, 444, 'Which file helps our agent?', 47, { on: 0 }, { by: 'victor', repo: 'bill-app / agents' }) + w.comment(X + 22, 246, W - 44, 'victor', [['The skill helps on these six tasks, with this model.', '24 of 36, against 8 of 36', { on: 2, now: ['2@skill'], wait: '@skill' }], ['House rules: no clear difference.', '16 of 36, against 16 of 36', { on: 3, now: ['3@clear'], wait: '@rules' }], ['Both files, or only the skill? This needs more trials.', '13 of 18, against 11 of 18', { on: 4, now: ['4@both'], wait: '@both' }]], { on: 1, wait: '@sentences' });
+    s += u.duo(X + 22, 434, W - 44, 'Next: more repeats', 'Smaller ranges: do both files help more than one?', { on: 5, now: ['5@repeats', '5@answer'], wait: '@repeats' }, GREEN);
+    return { s: s, dy: 14 };
+  };
+
+  S[16] = function () {
+    return { s: u.qa([['Only a wrong word repaired?', 'The rules stay the same', 'No test', 'Go on with your work', 2, '@repair', 2, '@no'], ['Will other teams copy it?', 'They trust your word', 'Test it first', 'Each file alone, and both', 3, '@teams', 3, '@yes'], ['A new model, a new tool?', 'Or only a new version', 'Run the same test again', 'The old numbers are old', 4, '@new', 4, '@run']]), dy: 6 };
+  };
+  S[17] = function () {
+    return { s: u.dd([['Test each file alone', 'Two changes hide the cause', 2, '@test'], ['Hide the test', 'The agent must not see it', 3, '@hide'], ['Show the range', 'Few trials can lie', 4, '@range']], [['Believe one good day', 'Each run is different', 5, '@believe'], ['Say worse too early', 'Do the ranges overlap?', 6, '@worse'], ['Keep a file that does not help', 'It costs tokens in each call', 7, '@keep']]), dy: 24 };
   };
 })();

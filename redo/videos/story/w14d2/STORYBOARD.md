@@ -1,220 +1,233 @@
 # System design: RAG chatbot at scale: storyboard
 
-**Claim:** Plan the fifty minutes, say each number as an assumption, and put the permission filter inside the search.
+**Claim:** Plan the time, say each number as an assumption, put the permission filter inside the search, and plan for each part that fails.
 
-**The idea:** Zoe must design a support chatbot for one million conversations a day, in fifty minutes. She plans the time, asks questions, counts, draws the path of a message, goes deep on the search, and then breaks her own design. The permission check works like the clerk in a parcel shop: only the parcels with her name come over the counter.
+**The idea:** A support bot takes the texts of a stranger into an answer. Zoe designs the bot in fifty minutes: questions, numbers, the path of one message with the filter inside the search, one deep part, and failures. The comparison comes one time: a shop where she collects her parcels.
 
 | Real thing | In the story |
 |---|---|
-| The index | The shelves in the back |
-| The search with its filter | The clerk |
-| The texts that the model reads | What comes over the counter |
-| The customer id | The card |
+| The shelves in the back | The index |
+| The clerk who checks the card | The search with its filter |
+| The counter | The text that the model reads |
+| A sign on the wall | A rule in the prompt |
 
 ## Where the comparison stops
 
-1. A clerk can read a name wrong. A filter in code compares it exactly. Step 8 says it.
-2. The traffic, the price and the texts are example numbers of the lesson.
+1. The parcel shop is in step 3, and step 4 gives each part its place. All other steps show software.
+2. A clerk can read a name wrong. A filter in code compares it exactly.
+3. Traffic, prices and texts are example numbers (w14/capacity.py, filter_demo.py, cache_trap.py, guard_cost.py).
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Fifty minutes, one empty page | 3D | 26 s |
-| 2 | A plan for the time | Flat | 27 s |
-| 3 | The usual faults | Flat | 18 s |
-| 4 | Questions, then the math | Flat | 24 s |
-| 5 | What it costs | Flat | 30 s |
-| 6 | Where does the check go? | Flat | 19 s |
-| 7 | The filter goes inside | Flat | 24 s |
-| 8 | The clerk at the counter | 3D | 32 s |
-| 9 | The work behind the scenes | Flat | 15 s |
-| 10 | One part in depth | Flat | 22 s |
-| 11 | A wrong answer, very fast | Flat | 30 s |
-| 12 | The provider is down | Flat | 25 s |
-| 13 | A cheap check first | Flat | 23 s |
-| 14 | Two real systems | Flat | 23 s |
-| 15 | Three lines at the end | Flat | 16 s |
-| 16 | Fifty minutes, well spent | 3D | 27 s |
+| 1 | The bill of a stranger |  | 35 s |
+| 2 | Fifty minutes, one empty page |  | 31 s |
+| 3 | The parcel shop |  | 24 s |
+| 4 | What each part means |  | 22 s |
+| 5 | A plan for fifty minutes |  | 27 s |
+| 6 | Questions first |  | 31 s |
+| 7 | Say the numbers out loud |  | 31 s |
+| 8 | What it costs |  | 29 s |
+| 9 | The path of one message |  | 29 s |
+| 10 | The filter goes inside the search |  | 34 s |
+| 11 | Go deep on one part |  | 29 s |
+| 12 | A wrong answer, very fast |  | 33 s |
+| 13 | The provider is down |  | 31 s |
+| 14 | A cheap check first |  | 32 s |
+| 15 | Which design do you need? |  | 27 s |
+| 16 | Dos and don’ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 6:21.
+Total: about 8:25.
 
-### 1. Fifty minutes, one empty page
+### 1. The bill of a stranger
 
-**Picture:** The room for interviews. Zoe stands at the table, and the board is empty. The task is on the right.
+**Picture:** A customer with a phone. At the right, a floor with eight solid text blocks: blue ones are of this customer, the others are of another customer. Three blocks jump into the answer tray, and two of them are of the other customer: they turn to clay. At the name of the topic, a solid filter stands in front of the texts, and only blue blocks pass.
 
-1. Zoe sits in a system design round.
-2. The interviewer wants a support chatbot for a bill-pay product.
-3. It must handle one million conversations a day.
-4. Zoe has fifty minutes and an empty page.
-5. Many candidates start to draw boxes at once.
-6. Then the clock runs out before they talk about failures or tests.
-7. So how does she spend these fifty minutes?
-8. Keep that question in mind.
+1. A customer asks your support bot: when does my automatic payment run?
+2. The bot searches its texts, and it takes the three that fit the question best.
+3. But two of these texts belong to another customer.
+4. The model reads all three, and the payment dates of a stranger go into the answer.
+5. Your tests did not show this, because they had only one customer.
+6. This lesson is about system design: a chatbot that searches texts for a million chats a day.
+7. You plan your time, say the numbers out loud, put the filter in its place, and plan for failures.
 
-### 2. A plan for the time
+### 2. Fifty minutes, one empty page
 
-**Picture:** A time bar of fifty minutes. Each part comes in at its word, with its minutes.
+**Picture:** Zoe at the left. The task on a card. Three solid blocks: search, model, answer, and the name RAG. Under them, the question.
 
-1. Zoe plans her time before she draws anything.
-2. About seven minutes go to questions, and five more to the task.
-3. She decides what the model does, and what stays plain code.
-4. For ten minutes, she draws the path of a message.
-5. Then she spends fifteen minutes on the one part that decides success.
-6. After that, she tests her design against failures.
-7. The last five minutes are for a short close.
+1. Zoe is a developer, and today she must design this bot in fifty minutes.
+2. It is an interview, but you get the same task when your team starts a new bot.
+3. The idea has a short name, RAG: first search the texts, and then let the model answer from them.
+4. Three boxes are easy to draw.
+5. But who may read which text, what does it cost, and what happens when a part fails?
+6. Her design must answer all three, and the first one is the reason for the leak.
 
-### 3. The usual faults
+### 3. The parcel shop
 
-**Picture:** Two time bars: with a plan, and without a plan. Two faults in red.
+**Picture:** The parcel shop: the shelves in the back, the clerk at the counter, and Zoe with her card. Then only her parcels stand on the counter.
 
-1. The plan protects her from the usual faults.
-2. One fault is to trust the model as a source of truth.
-3. Another one is to have no plan for evals, the repeatable tests that score the answers.
-4. Give each part its minutes, or the first part takes them all.
-
-### 4. Questions, then the math
-
-**Picture:** The questions of Zoe on the left, and the sum for the calls on the right.
-
-1. Zoe's first question is simple.
-2. Does the bot only answer, or can it also move money?
-3. Then she asks about languages, speed, budget and private data.
-4. Each answer changes the design.
-5. Now she does the math out loud.
-6. She assumes four turns in a conversation, and she says that this is an assumption.
-7. That gives about forty-six model calls each second.
-
-### 5. What it costs
-
-**Picture:** Two bars for the price of one day, and one cached prompt that needs no search.
-
-1. Next comes the price.
-2. With no cache, the sample numbers give sixty thousand dollars a day.
-3. With a cache, and a small model for most turns, it is about fifteen and a half thousand.
-4. One more number can change everything.
-5. If all the help texts are under about five hundred pages, they can fit in one cached prompt.
-6. Then the bot perhaps needs no search at all.
-7. Say each number as an assumption, and then do the math out loud.
-
-### 6. Where does the check go?
-
-**Picture:** The path of a question: service, search, model. Three places with a question mark.
-
-1. A customer asks a question, and the service checks who that customer is.
-2. Then the bot searches the documents, and the model writes an answer.
-3. The index holds texts of many customers.
-4. Pause, and make a guess.
-5. Where must the bot check what this customer may see?
-
-### 7. The filter goes inside
-
-**Picture:** Eight texts of two customers. The filter inside the search leaves three good texts, the late filter leaves one.
-
-1. The check goes inside the search itself.
-2. The search returns only texts that this customer may read.
-3. The model never sees the other texts, so it cannot leak them.
-4. A line in the prompt is not enough, because the model can ignore it.
-5. A check after the search is also weak.
-6. In our small example, it left only one useful text out of three.
-
-### 8. The clerk at the counter
-
-**Picture:** A shop for parcels. The clerk stands between Zoe and the shelves, and brings only her parcels.
-
-1. Zoe knows this rule from the shop where she collects her parcels.
+1. Zoe knows the correct place for this check from the shop where she collects her parcels.
 2. The shelves in the back hold the parcels of many people.
-3. First, she shows her card at the counter.
-4. Then the clerk goes to the shelves, and takes only the parcels with her name.
-5. The shelves are the index, and the clerk is the search with its filter.
-6. What comes over the counter is all that the model can read.
-7. But a clerk can read a name wrong, and a filter in code compares it exactly.
+3. Zoe shows her card, and the clerk brings only the parcels with her name.
+4. So the parcel of a stranger never comes to the counter.
+5. A sign with the words, please take only your own, is much weaker.
 
-### 9. The work behind the scenes
+### 4. What each part means
 
-**Picture:** Below the path of the message, a changed document goes through a queue and a worker into the index.
+**Picture:** A table with four rows: in the shop, in the bot.
 
-1. Zoe also draws the work that runs offline.
-2. When a document changes, a worker puts the new version into the index.
-3. Tests with known answers run on every change.
-4. Put the permission filter inside the search.
+1. The shelves are the index: the place with all the texts, cut into small pieces.
+2. The clerk is the search, and he checks the name before he takes a thing.
+3. The counter is the text that the model reads: only this can go into an answer.
+4. And the sign is a rule in the prompt: the model can ignore it.
 
-### 10. One part in depth
+### 5. A plan for fifty minutes
 
-**Picture:** Two searches, one merged list, fifty results, then five.
+**Picture:** Six solid blocks in one row, each as wide as its minutes: seven, five, ten, fifteen, eight, five.
 
-1. The interviewer now asks Zoe to explain one part in depth.
-2. She picks the search, because it decides the quality of a support bot.
-3. She cuts the documents at their headings.
-4. She searches by words and by meaning, and she merges the two lists.
-5. Then a second model ranks the best fifty results again, and it keeps five.
+1. Many people draw boxes at once, and then the time is over before they talk about failures.
+2. So Zoe makes a plan first.
+3. Seven minutes for questions and numbers.
+4. Five minutes for the task: what does the model do, and what stays normal code?
+5. Ten minutes for the path of one message, and fifteen for the one part that decides the quality.
+6. Eight minutes for failures, and five for a short close.
 
-### 11. A wrong answer, very fast
+### 6. Questions first
 
-**Picture:** The measure for the search, then the cache with two questions that look equal.
+**Picture:** Four questions as cards. Next to each one, what it changes in the design.
 
-1. Then she names her measure.
-2. For how many test questions does the right text arrive in the results?
-3. If it does not arrive, no prompt can save the answer.
-4. She also warns about one kind of cache.
-5. It reuses an old answer when a new question seems to mean the same.
-6. But "turn on AutoPay" and "turn off AutoPay" look almost equal.
-7. In our example, the wrong steps came back, very fast.
-8. Measure the search before you touch the prompt.
+1. Zoe asks before she draws, because each answer changes the design.
+2. Does the bot only answer, or can it also move money? If it moves money, a person must say yes.
+3. How fast must the first word come? That decides how many steps you can have.
+4. Which private data can come in? Card numbers must not go into the prompt or the log.
+5. And how much text is there? A small amount needs no search at all.
+6. Then you put all of it into one prompt.
 
-### 12. The provider is down
+### 7. Say the numbers out loud
 
-**Picture:** A ladder of five steps. Each step stands below the step before it.
+**Picture:** The calculation as four solid blocks: one million chats, four turns, calls each second, the peak. Under them, the real output of the script.
 
-1. Then the interviewer turns off the model provider.
-2. What does the customer get now?
-3. First, the service tries again a few times, with random waits.
-4. If the failures go on, it stops its calls to that provider for a while.
-5. It tries a second provider.
-6. If that fails, the customer still gets the search results.
-7. And a customer can always reach a person.
+1. Now the numbers, and Zoe says each one as an assumption.
+2. One million chats a day, with four turns in each chat: this is four million calls to the model.
+3. A day has eighty-six thousand seconds, so this is about forty-six calls each second.
+4. Already this is eight times more text than the first limit of our example provider permits.
+5. And at the busiest time, she plans for three times as many, about a hundred forty.
+6. So she must ask for a higher limit before the first customer comes.
 
-### 13. A cheap check first
+### 8. What it costs
 
-**Picture:** All answers go through a cheap check, and only the flagged ones go to the judge.
+**Picture:** Three solid columns: sixty thousand dollars a day, about forty-five thousand, about fifteen and a half thousand.
 
-1. Answers can also be wrong.
-2. A second model can judge each answer, but that costs time and money.
-3. DoorDash used two steps.
-4. A cheap check looked at every answer, and the judge saw only the suspicious ones.
-5. The company reported ninety percent fewer hallucinations, the false statements of a model.
-6. Plan the failure, and always keep a way to a person.
+1. Next, the price: with our example prices, the simple design costs sixty thousand dollars a day.
+2. The start of each prompt is always the same, so the provider can keep it in a cache.
+3. This brings the price to about forty-five thousand.
+4. Then a router, a small step before the model, sends seven of ten questions to a cheaper model.
+5. Now it is about fifteen and a half thousand dollars a day.
+6. So two decisions make it almost four times cheaper.
 
-### 14. Two real systems
+### 9. The path of one message
 
-**Picture:** Two cards with the choice and the result of each company.
+**Picture:** Six solid blocks on one track: sign-in, router, search, ranking, model, check. A small message block moves over them.
 
-1. At the end, Zoe connects her choices to real systems.
-2. Dropbox built a search across the apps of a company.
-3. It chose keyword search and a second ranking.
-4. More than ninety-five percent of its queries took under one to two seconds.
-5. Uber built an assistant for its engineers.
-6. It measured first, and then it repaired its documents before the prompt.
+1. Now Zoe draws the path of one message.
+2. First, the service finds out who the customer is.
+3. The router chooses the small model or the large one.
+4. Then comes the search, and a second model ranks the results again.
+5. The model writes the answer from the best texts, and it names its sources.
+6. A last check reads the answer before the customer sees it.
+7. And beside this path, a worker brings each changed document into the index.
 
-### 15. Three lines at the end
+### 10. The filter goes inside the search
 
-**Picture:** Three lines with an example for each of them.
+**Picture:** Eight solid text blocks in a row by similarity. Three ways: no filter, filter after the search, filter inside the search. The real output of the script.
 
-1. Then Zoe closes in three lines.
-2. She says what she optimized, with a number.
-3. She names the main risk.
-4. And she names what she gave up for it.
-5. A real system shows that your choice can work.
+1. Where on this path does the permission check go? Make a guess.
+2. We tested three places with eight small texts of two customers.
+3. Without a filter, the model reads two texts of a stranger.
+4. With a filter after the search, only one of three texts is left, and the answer is weak.
+5. With the filter inside the search, all three texts belong to this customer.
+6. For this, each text holds the id of its customer, and the search gets the id from the login.
+7. Text that the model never reads cannot go into an answer.
 
-### 16. Fifty minutes, well spent
+### 11. Go deep on one part
 
-**Picture:** The room for interviews again, with the design on the board. The five verbs fill the list, then the task.
+**Picture:** A funnel of solid blocks: two lists, fifty results, five results. Under it, the measure.
 
-1. How does Zoe spend her fifty minutes?
-2. She asks, she counts, she draws, she goes deep, and then she breaks her own design.
-3. Say each number as an assumption.
-4. Put the permission filter inside the search.
-5. Measure the search before the prompt.
-6. And keep a path to a person.
-7. Now go to the first practice on the page.
-8. Set the clock, and sketch this chatbot in ten minutes.
+1. The interviewer says: explain one part in depth.
+2. Zoe picks the search, because without the correct text, no prompt can save the answer.
+3. She searches in two ways, by the same words and by the same meaning, and she merges the two lists.
+4. Then the second model ranks the best fifty again, and it keeps five.
+5. Her measure is simple: for how many test questions is the correct text in the results?
+6. She improves this number first, and only then the prompt.
+
+### 12. A wrong answer, very fast
+
+**Picture:** Two question blocks: turn on, turn off. A cache in the middle that gives the same answer to both. The real output.
+
+1. One idea to save money is a cache of old answers.
+2. A new question comes, it looks like an old one, and the old answer goes out again.
+3. But turn on and turn off look almost the same.
+4. In our small example, a customer wants to turn a payment off, and gets the steps to turn it on.
+5. So use such a cache only for a few general questions that you tested, and never for private data.
+6. The cache for the start of the prompt is different: there, the model still writes each answer.
+
+### 13. The provider is down
+
+**Picture:** A chain of four solid blocks: try again, second provider, search results, a person. The first ones turn to clay one after the other.
+
+1. Then the interviewer asks: the provider of your model is down, so what does the customer get?
+2. First, the service tries again a few times, and each time it waits a little longer.
+3. If the failures go on, it stops these calls, and it goes to a second provider.
+4. If this one fails too, the customer gets the search results: the same filter, but no model.
+5. And a person can always take over.
+6. Each step is worse than the one before, but the customer never gets an empty page.
+
+### 14. A cheap check first
+
+**Picture:** Two rows: a judge for each answer, or a cheap check first and the judge only for one of ten. Time and money as solid columns.
+
+1. An answer can also be wrong, so a judge, one more model, can read each answer.
+2. In our example, this adds six hundred milliseconds, and sixteen hundred dollars each day.
+3. So a cheap check looks at each answer first: does it use the words of the sources?
+4. Only one answer of ten looks strange, and only this one goes to the judge.
+5. Now both checks take eighty milliseconds on average, and the judge costs a tenth of the money.
+6. A delivery company, DoorDash, built its support bot in this way.
+
+### 15. Which design do you need?
+
+**Picture:** Three rows as a decision: little text, private text, an answer about money.
+
+1. Before you build all this, ask three questions.
+2. Is there little text, less than about five hundred pages?
+3. Then put all of it into one prompt with a cache, and skip the search.
+4. Does the correct answer depend on the customer?
+5. Then the filter goes inside the search.
+6. Can a wrong answer cost money, or hurt a person?
+7. Then add a check, and keep a way to a person.
+
+### 16. Dos and don’ts
+
+**Picture:** Two cards with a list each.
+
+1. Do these four things.
+2. Ask first, and draw second.
+3. Say each number as an assumption, so that others can correct it.
+4. Test with two customers, because one customer never shows a leak.
+5. Say what you give up: each good choice has a price.
+6. And do not do these three things.
+7. Do not trust a sentence in the prompt with private data.
+8. Do not go deep on each part, because then no time is left for failures.
+9. Do not stop at the boxes: say how you measure that the bot is good.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The full design as solid blocks: ask, count, draw, go deep, break it. Under it, one task for the viewer.
+
+1. So the stranger from the start stays out, because the filter is inside the search.
+2. Zoe asks, she counts, and she draws the path of one message.
+3. She goes deep on the search, and then she breaks her own design.
+4. Now take a chatbot that you know, or our support bot.
+5. Set a clock to ten minutes, and draw the path of one message.
+6. Mark the place where the bot checks who may read what.

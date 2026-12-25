@@ -1,231 +1,233 @@
 # Durable agents with Temporal: storyboard
 
-**Claim:** Save the result of each step, and a crash repeats only the open step.
+**Claim:** Save the result of each step outside the program, and a crash repeats only the open step. A key makes this step safe.
 
-**The idea:** The program behind Rosa's assistant crashes in the middle of a payment, and after the restart it does not know if the money went out. Rosa knits a large blanket and ticks each row on the pattern. When she hurts her hand, her sister reads the ticks, takes out the half row and knits only that row again. A durable agent does the same: a server keeps the result of each finished step, and a new worker continues at the open one.
+**The idea:** A deploy stops a program in the middle of a payment. It forgets its steps, starts again, and the customer pays two times. Nina, the developer, knows a good answer from her mother, who puts a tick on her knitting pattern after each row, so that another person can take over. She moves the agent to Temporal: a server keeps the result of each finished step, and a new worker goes on at the open one. The payment gets a key, because an open step can run two times.
 
 | Real thing | In the story |
 |---|---|
 | The workflow: code that says what comes next | The pattern |
-| An activity: one model call or one tool call | One row |
+| An activity: one model call or one payment | One row |
 | The history on the server | The ticks |
 | The worker: the program that does the steps | The person with the needles |
-| A step that the crash stopped | The half row |
-| The wait for a yes | The blanket in the bag until the customer picks the colour |
-| Changed code under a waiting run | A new pattern with one more row at the top |
+| The step that the crash stopped | The half row |
 
 ## Where the comparison stops
 
-1. A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 12 and 13 say it.
-2. A tick says only that a row is finished. The history keeps the full result. Step 7 says it.
-3. The blanket, its rows and the wool bill are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money; the 28 tries come from the lesson.
+1. A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 5, 11 and 12 say it.
+2. The issue, the customer and the deploy are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment stops halfway | Software | 32 s |
-| 2 | The memory is empty | Flat | 30 s |
-| 3 | A tick for each row | 3D | 28 s |
-| 4 | Another pair of hands | 3D | 27 s |
-| 5 | The half row | 3D | 32 s |
-| 6 | Pattern, row, tick, worker | Both | 32 s |
-| 7 | What the history keeps | Flat | 29 s |
-| 8 | A new worker reads from the top | Flat | 32 s |
-| 9 | The same way each time | Both | 32 s |
-| 10 | The last colour | 3D | 28 s |
-| 11 | The run waits, not the worker | Flat | 30 s |
-| 12 | Half a payment | Both | 29 s |
-| 13 | One key for one payment | Flat | 31 s |
-| 14 | A model that is down | Flat | 30 s |
-| 15 | When you need it | Flat | 30 s |
-| 16 | Try it | Both | 30 s |
+| 1 | Paid two times |  | 38 s |
+| 2 | Two rows for one bill |  | 29 s |
+| 3 | An agent in the memory |  | 28 s |
+| 4 | Ticks on a pattern |  | 34 s |
+| 5 | The same parts in the program |  | 29 s |
+| 6 | A server that remembers |  | 26 s |
+| 7 | The code in two parts |  | 27 s |
+| 8 | Stop it on purpose |  | 27 s |
+| 9 | A new worker reads from the top |  | 30 s |
+| 10 | The same way each time |  | 29 s |
+| 11 | The open step |  | 27 s |
+| 12 | One key for one payment |  | 31 s |
+| 13 | A yes that comes in the evening |  | 25 s |
+| 14 | When the model is down |  | 29 s |
+| 15 | The full job: from issue to deploy |  | 28 s |
+| 16 | When you need it |  | 26 s |
+| 17 | Dos and don’ts |  | 35 s |
+| 18 | The whole picture, and your turn |  | 27 s |
 
-Total: about 8:03.
+Total: about 8:46.
 
-### 1. The payment stops halfway
+### 1. Paid two times
 
-**Picture:** Rosa with the chat of her bill app at the left, the model behind it, the payment service at the right. The bill, the yes, the payment goes out. Then the program crashes, and the end of the payment stays open.
+**Picture:** The finished steps of a payment stand as solid blocks on a glass plate, the memory of the program. A new version comes, the plate goes away, and all blocks fall. The program builds them again, and a second payment lands next to the first one and turns to clay. The name of the topic.
 
-1. Rosa knits at home, and she needs more wool for a large blanket.
-2. First she must pay her last wool bill, so she asks the assistant in her bill app.
-3. The assistant is a program, and a model in it chooses each next step.
-4. The model finds the bill: ninety-six dollars and fifty cents.
-5. Rosa taps yes, and the program starts the payment.
-6. Then the program crashes: it stops in the middle of the payment.
-7. After a minute it runs again, but did the money go out?
+1. A customer tells an AI assistant: pay my bill. It finds the bill, it asks, and it sends the money.
+2. In this moment, the team puts a new version online, and the old program stops.
+3. All that it knew was in its memory, and now this memory is empty.
+4. The new program starts from the first step, and it pays the same bill again.
+5. No error comes. Each program did its work, but the customer paid two times.
+6. The cure is called durable execution: a run that goes on where it stopped.
+7. You see who remembers the finished steps, and what protects the one step that was open.
 
-### 2. The memory is empty
+### 2. Two rows for one bill
 
-**Picture:** At the left the memory of the program with four finished things; the crash empties it. At the right the second start, step by step, and the table of payments with two rows.
+**Picture:** Nina with the issue, the payments table with two rows, and the log that ends in the middle.
 
-1. The program kept everything in its memory: the question, the bill and the yes.
-2. A crash empties this memory, so the program starts with nothing.
-3. Rosa asks again, and the program does each step again from the start.
-4. It asks the model again, and then it sends the payment again.
-5. We tried this on our computer with example money.
-6. After the second start, the table had two payments for one bill.
-7. So how does a program find the place where it stopped?
+1. Nina is the developer of this program, and she gets an issue: a customer paid two times.
+2. She looks into the payments table, and she finds two rows for the same bill.
+3. Then she reads the log. The first run ends in the middle, in the same minute as the deploy.
+4. A deploy stops the old program and starts the new one, so for this run, it is like a crash.
+5. The second run starts with step one, because nobody saved what was finished.
 
-### 3. A tick for each row
+### 3. An agent in the memory
 
-**Picture:** The room of Rosa: she knits a striped blanket. At the right her pattern from near, with a row, a colour and a tick for each row.
+**Picture:** The four steps of the agent, and the variable that holds them.
 
-1. Rosa has the same question when she knits.
-2. A customer ordered a large blanket, and it has one hundred and twenty rows.
-3. The pattern is a sheet of paper, and it says the colour of each row.
-4. Rosa knits one row, and then she puts a tick next to it.
-5. The blanket takes three weeks, and nobody remembers the right row for so long.
-6. So each evening, she looks at the ticks and knits the next row.
+1. The program is an agent: a model picks the next tool, and the program runs it.
+2. It asks the model, it looks for the bill, it waits for a yes, and then it pays.
+3. After each step, it puts the result into a list, and the model reads this list.
+4. This list is a variable, so it goes away together with the program.
+5. Nina can save it in a file. But who then starts the run again, and at which step?
 
-### 4. Another pair of hands
+### 4. Ticks on a pattern
 
-**Picture:** The room again. Rosa has a bandage on her hand. Her sister comes in. At the right the half row on the needle, and the question where to start.
+**Picture:** The room of Rosa with the blanket, the pattern with its ticks, and the sister who takes over.
 
-1. One evening, Rosa is in the middle of row sixty-four, and the doorbell rings.
-2. She stands up too fast, falls, and hurts her hand.
-3. The doctor says: do not knit for two weeks.
-4. But the customer needs the blanket before that, for a wedding.
-5. So Rosa calls her sister, because she can knit too.
-6. Her sister sees this blanket for the first time.
-7. Must she start again with row one?
+1. Nina knows a good answer from her mother Rosa, who knits large blankets.
+2. A blanket has one hundred and twenty rows, and Rosa puts a tick on the pattern after each row.
+3. The work takes three weeks, and nobody can remember the right row for so long.
+4. One day she hurts her hand in the middle of row sixty-four, and her sister takes over.
+5. The sister reads the ticks from the top, and she does not knit these rows again.
+6. Row sixty-four has no tick, so she takes the half row out, and she knits only this one again.
 
-### 5. The half row
+### 5. The same parts in the program
 
-**Picture:** The blanket from near with the needle at the top, and the pattern beside it. A finger goes down the ticks to row 64. The half row comes off, the full row goes on, and the tick comes.
+**Picture:** A table with two columns: with the blanket, in the program.
 
-1. The sister does not start again, because the pattern has the ticks.
-2. She reads it from the top: row one has a tick, so she does not knit it.
-3. She goes on in this way until row sixty-three.
-4. Row sixty-four has no tick, but half of it is on the needle.
-5. She does not know if this half is right, so she takes it out.
-6. Then she knits the full row and puts a tick next to it.
-7. The accident costs half a row, and the other sixty-three rows stay.
+1. Now the same in the program. The pattern is the workflow: code that says what comes next.
+2. One row is an activity: one call to the model, or one payment.
+3. The ticks are the history: a list of the finished steps, and it does not lie in the program.
+4. The person with the needles is the worker: the program that does the steps.
+5. One thing is different: a half row is still in the room, but half a payment can be out already.
 
-### 6. Pattern, row, tick, worker
+### 6. A server that remembers
 
-**Picture:** Four pairs, one below the other. At the left the thing of Rosa, at the right the part of the program.
+**Picture:** Two terminals, the server and the worker, and a glass tray on the server that keeps each result as a solid block.
 
-1. The assistant can work in the same way, with four parts.
-2. The pattern is the workflow: code that says which step comes next.
-3. One row is an activity: one call to the model or to a tool.
-4. The ticks are the history: a list of the finished steps.
-5. And the person with the needles is the worker: the program that does the steps.
-6. A separate server keeps the history, so it stays when the worker crashes.
-7. Temporal is such a server, and this method is called durable execution.
+1. Nina does not write this list by hand. She takes Temporal, an open source program for such runs.
+2. It has two sides. The server keeps the history, and the worker is her own program.
+3. She starts both on her computer, each in its own terminal.
+4. The worker does a step, and then it sends the result to the server.
+5. So if the worker stops, all finished results are still on the server.
 
-### 7. What the history keeps
+### 7. The code in two parts
 
-**Picture:** The history of a real run with the wool bill: three saved results come in one by one, then the wait for the yes. At the right one tick beside one full reply.
+**Picture:** The workflow in the editor with two calls to execute activity, and the two activities next to it.
 
-1. This is the history of a real run, and we show only its main lines.
-2. The model asks for a search, and the history keeps this reply.
-3. Then the tool finds the bill, and the history keeps this result too.
-4. Next, the model asks for the payment, and now the run waits for the yes of Rosa.
-5. On paper, a tick says only that a row is finished.
-6. The history keeps the full result, because the next step needs it.
+1. Her code now has two parts.
+2. The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.
+3. It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.
+4. An activity does one thing in the outside world, and the server saves its result.
+5. So the rule is short: the workflow holds the order, and the activities do the work.
 
-### 8. A new worker reads from the top
+### 8. Stop it on purpose
 
-**Picture:** The server in the middle with its history. The first worker goes away, the run stays. A new worker reads the four lines from the top. The model at the right rests.
+**Picture:** The web page of Temporal: the run is open with no worker, and its history has the finished steps.
 
-1. We stopped the worker with force while a run waited for the yes.
-2. The worker was gone, but the server still kept the open run.
-3. Then we started a new worker, and it did the same as the sister.
-4. It runs the code from the top, and for each finished step it takes the saved result.
-5. This is called replay.
-6. In twenty-eight of twenty-eight tries, the new worker did not ask the model again before the yes.
-7. This matters, because a model can give another answer the second time.
+1. Now she makes the accident on purpose: she starts a payment, and the run waits for a yes.
+2. Then she stops the worker with force, and no program of hers runs now.
+3. She opens the web page of Temporal, and it says that the run is still open.
+4. She clicks on it and reads the history: what the model said, and which bill the tool found.
+5. Nothing is lost, and nothing goes on, because a worker is missing.
 
-### 9. The same way each time
+### 9. A new worker reads from the top
 
-**Picture:** At the left a pattern with one new row at the top: the ticks stand at the wrong rows. At the right the code with a new first step, the history, and the error of Temporal.
+**Picture:** The tray of the server with three solid blocks. The new worker goes along, takes each result, and stops at the open place.
+
+1. She starts a new worker, and it runs the workflow code from the top.
+2. At each finished step, it gets the saved result from the server, and the step does not run again.
+3. This is called replay.
+4. We ran this test thirty times. In two of them, the model only asked a question and paid nothing.
+5. In the other twenty-eight, the new worker did not ask the model again before the decision.
+6. This is important, because a model can give another answer the second time.
+
+### 10. The same way each time
+
+**Picture:** The history and the changed code side by side, and the real error.
 
 1. Replay has one condition: the code must take the same way each time.
-2. Think of a new pattern with one more row at the top.
-3. Now the old ticks stand next to the wrong rows.
-4. We made this mistake in code: a run waited, and we added a new first step.
-5. Temporal compared the code with the history, and it stopped with an error.
-6. It paid nothing, and with the old code, the same run continued.
-7. The clock and random numbers also change the way, so take both from Temporal.
+2. We broke this on purpose: a run waited, and we added a new first step to the code.
+3. Temporal compared the code with the history, and the worker stopped with an error.
+4. It paid nothing, and with the old code, the same run went on.
+5. So give new code only to new runs.
+6. The clock and random numbers also change the way, so take both from Temporal.
 
-### 10. The last colour
+### 11. The open step
 
-**Picture:** The room with the sister. She asks the customer for the colour of the edge. The blanket and the pattern go into a bag. Two days later the answer comes.
+**Picture:** The payment block leaves the tray, the money is out, and the worker stops before the result is saved. The server gives the step out again.
 
-1. Later, only the edge of the blanket is open, and the customer wants to choose its colour.
-2. The sister sends a photo of two colours and asks: which one?
-3. She does not sit there with the needles until the answer comes.
-4. She puts the blanket and the pattern into a bag, and she goes home.
-5. Two days later, the customer writes: the blue one, please.
-6. The sister opens the bag, looks at the ticks and knits the edge.
+1. But the history protects only the finished steps.
+2. Think of the payment: the worker sends the money, and it stops before it can send the result.
+3. The server sees an open step, and it does not know about the money.
+4. It waits until the time limit of this step is over, and then a worker gets the step again.
+5. So a step that was open can run two times, and this is the step that pays.
 
-### 11. The run waits, not the worker
+### 12. One key for one payment
 
-**Picture:** The phone of Rosa at the left, the server with the waiting run in the middle, the worker at the right. The worker goes, the wait stays. A yes with an old number comes back, the right yes goes in.
+**Picture:** The tool in the editor, and the payments table with two rows without a key, and one row with a key.
 
-1. The payment waits for the yes of Rosa in the same way.
-2. The server keeps the wait and its deadline, so no worker must run.
-3. Rosa can answer now, or in the evening.
-4. Her yes goes to the server with the number of this one request.
-5. A worker refuses a yes with an old number, and it does not come into the history.
-6. With the right number, the worker continues the run and pays.
-7. No answer in twenty-four hours means no.
+1. The payment tool needs its own protection: a key.
+2. Nina makes it from the user, the bill, the amount and the payment day. It is the same each time.
+3. The tool looks for the key first, and it saves it with the payment. Payment services do this too.
+4. We stopped the worker after the payment. Without a key, the table had two rows.
+5. With the key, the tool found the first payment and sent its result back.
+6. The step ran two times, and the money went out one time.
 
-### 12. Half a payment
+### 13. A yes that comes in the evening
 
-**Picture:** At the left the half row that comes off the needle. At the right a line of time: the payment goes out, then the crash, and the result is not saved. The payment runs again.
+**Picture:** The wait on the server with a clock, the phone of the customer, and the message with a request number.
 
-1. At one point, a payment is different from a row.
-2. A half row is still in the room, so the sister can take it out.
-3. But a crash can come after the money goes out, and before the history gets the result.
-4. Then the server sees an open step, and it does not know about the money.
-5. After a time limit, it gives the payment to a worker again.
-6. So the history protects each finished step, but not the open one.
+1. A customer does not always answer at once, so who waits for the yes?
+2. The server does. It keeps the wait and a time limit, and no worker must run.
+3. The yes comes as a message with the number of this one request.
+4. A yes with an old number is refused, and it does not go into the history.
+5. And no answer in twenty-four hours means no, so nothing is paid.
 
-### 13. One key for one payment
+### 14. When the model is down
 
-**Picture:** The key grows from user, bill, amount and day. Below, two rows from real runs: without a key two payments, with the key one.
-
-1. The open step needs its own protection: a key.
-2. Our code makes this key from the user, the bill, the amount and the day.
-3. The payment tool saves the key together with the payment.
-4. We tested it: the worker crashed after the payment, before the result was saved.
-5. Without a key, the new worker paid a second time.
-6. With the key, the tool found the first payment and sent its result back.
-7. So the step ran two times, and the money went out one time.
-
-### 14. A model that is down
-
-**Picture:** A line of time with seven tries; the breaks grow to 30 seconds. Below, the model server comes back and the run continues. At the right a wrong request that stops at once.
+**Picture:** The tries of one step on a line of time, with longer and longer waits.
 
 1. Sometimes the worker is fine, but the model server is down.
-2. Then the step fails, and Temporal tries it again.
-3. It waits two seconds, then four, eight and sixteen, and then thirty.
-4. In our test, the model server came back, and the same run continued.
-5. A wrong request does not get better with time, so our code stops it at once.
-6. And switch off the retries in the library of the model.
-7. If two layers try again, the number of calls multiplies.
+2. Then Temporal tries the step again: after two seconds, then four, eight, sixteen, and then thirty.
+3. In our test, the worker reached the model again after about a minute, and the same run went on.
+4. A request with a mistake does not get better with time, so her code stops it at once.
+5. And she switches off the retries in the model library, or each try here becomes three calls there.
 
-### 15. When you need it
+### 15. The full job: from issue to deploy
 
-**Picture:** A table that fills with the voice: three kinds of jobs, and what each one needs: a new start, a key, a saved history.
+**Picture:** The pull request, the deploy in the middle of a payment, the history that goes on, and one row in the table.
+
+1. Nina opens a pull request with the workflow, the activities, and the key.
+2. Her test starts a payment, stops the worker, starts a new one, and counts the rows in the table.
+3. The count must be one, also when the worker stops after the money went out.
+4. Then comes the next deploy, and it stops the worker in the middle of a payment.
+5. The new worker takes over, and the customer pays one time.
+6. She closes the issue.
+
+### 16. When you need it
+
+**Picture:** Three questions from top to bottom, each with the best choice at the right.
 
 1. Not each agent needs all of this.
-2. A short job that only reads can start again, and it costs some model calls.
-3. A job that pays or writes needs a key for each write.
-4. A job that waits for a person needs a saved history too.
-5. Temporal is not the only tool: LangGraph also saves the state after each step.
-6. But after a crash, each of them runs the open step again.
-7. So with each tool, make the open step safe to repeat.
+2. Does the job only read, and is it short? Then start it again. It costs some model calls.
+3. Does it pay, write, or send something? Then each of these steps needs a key.
+4. Does it wait for a person, or run for hours? Then it needs a saved history too.
+5. Temporal is one tool for this. Another one is LangGraph, which saves the state after each step.
 
-### 16. Try it
+### 17. Dos and don’ts
 
-**Picture:** A list with four things to do. At the right Rosa, her sister and the finished blanket.
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
 
-1. Write a list of the steps in one of your agents.
-2. Make each model call and each payment its own step, and save each result outside the program.
-3. Then stop the program with force in the middle, and start it again.
-4. Count the model calls and the payments: a finished step must not run a second time.
-5. The customer has the blanket now, and only half a row was knitted again.
-6. So save each finished step, and a crash repeats only the open one.
+1. Do make each model call and each write its own activity.
+2. Do give each write a key, because an open step can run two times.
+3. Do set a time limit for each step, or the server waits too long for a dead worker.
+4. Do stop the worker on purpose, in a test, before a deploy does it.
+5. Do not call the model or the database from the workflow code.
+6. Do not put an API key into the input of a run, because the history keeps it.
+7. And do not change the order of the steps while old runs wait.
+
+### 18. The whole picture, and your turn
+
+**Picture:** The workflow, the worker, the server with its history, and the key at the payment. Then three things to do.
+
+1. Look at the whole picture one more time.
+2. The workflow decides, the worker does the steps, and the server keeps each result.
+3. After a crash, a new worker takes the saved results, and it goes on at the open step.
+4. And a key makes this open step safe.
+5. Now write down the steps of one program of yours.
+6. Then ask at each step: what happens if my program stops here, and starts again?

@@ -51,7 +51,7 @@
     s += h.sheet(96, 206, 1088, 256, o(2)) + h.b(684, 242, 'It reads', o('2@reads'), 'end') + h.b(984, 242, 'It writes', o('2@writes'), 'end') + h.b(1160, 242, 'Sum', o('6@pays'), 'end');
     s += [['Tokens for one question', 3, '@question'], ['Tokens for 10,000 questions', 4, '@ten'], ['Price of one million, Haiku 5.5', 5, '@haiku'], ['Cost of a month', 6, '@pays']].map(function (r, i) { return part('<path d="M116,' + (258 + i * 50) + ' H1164" stroke="#E3E7EF" stroke-width="1.6"/>' + text(124, 292 + i * 50, r[0], i === 3 ? B : {}), KP({ on: r[1], wait: r[2] })); }).join('');
     s += cell(292, 0, '2,000', '3@two') + cell(292, 1, '300', '3@three') + cell(342, 0, '20 million', '4@twenty') + cell(342, 1, '3 million', '4@three') + cell(392, 0, '$0.10', '5@ten') + cell(392, 1, '$0.50', '5@fifty') + cell(442, 0, '$2.00', '6@two', undefined, 1) + cell(442, 1, '$1.50', '6@fifty', undefined, 1) + part(text(1160, 442, '$3.50', { a: 'end', s: bold }), KP(o('6@output', '')));
-    s += h.txt(96, 522, 'Claude Haiku 5.5', o('6@output')) + h.bar(320, 496, 15, 38, C.teal, '$3.50', o('6@output', '')) + h.txt(96, 582, 'Claude Opus 5.5', o('7@opus')) + h.bar(320, 556, 600, 38, NAVY, '$140', o('7@forty', '7@forty'));
+    s += h.txt(96, 522, 'Claude Haiku 5.5', o('6@output')) + h.bar(320, 496, 15, 38, C.teal, '$3.50', o('6@output', '')) + h.txt(96, 582, 'Claude Opus 5.6', o('7@opus')) + h.bar(320, 556, 600, 38, NAVY, '$140', o('7@forty', '7@forty'));
     return { s: s + h.note(1184, 522, 'List prices, December 2026', o('5@haiku'), 'end'), dy: 6 };
   };
   S[15] = function () {

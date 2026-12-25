@@ -91,7 +91,7 @@
     }, {
       4: function () { var a = L(4, '@repair', 300), P = PO[0]; v.move('w6g0', true, [[0, Object.assign({}, P, { ry: -48, z: -160, o: 0 })], [120, Object.assign({}, P, { ry: -48, z: -160, o: 0 }), v.OUT], [900, P]]); v.move('w6a', true, [[0, W0], [Math.max(200, a - 700), W0, v.IO], [Math.max(200, a - 700) + 620, Object.assign({}, inn(P), { y: P.y - 40, z: 190 }), v.IO], [Math.max(200, a - 700) + 1150, inn(P)]]); },
       6: function () { box(1); }, 8: function () { box(2); var a = L(8, '@hold', 0), U = Object.assign({}, KEYP, { y: KEYP.y - 70, z: 160, o: 0 }); v.move('w6k', true, [[0, U], [a, U, v.IN], [a + 420, KEYP]]); },
-      9: function () { [L(9, '@twenty', 100), L(9, '@twenty#2', 100)].forEach(function (a, i) { for (var q = 0; q < 20; q++) GR[i + 1].drop(1, 19 - q, 'off', a + q * 48, 130); }); }
+      9: function () { [L(9, '@twenty', 100), L(9, '@twenty#2', 100)].forEach(function (a, i) { for (var q = 0; q < 20; q++) GR[i + 1].drop(1, 19 - q, 'off', a + q * 48, 48); }); }
     }) };
     function box(i) { var P = PO[i], F = Object.assign({}, P, { ry: -48, z: -160, o: 0 }); v.move('w6g' + i, true, [[0, F], [120, F, v.OUT], [900, P]]); }
   };

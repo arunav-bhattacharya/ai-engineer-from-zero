@@ -1,223 +1,230 @@
 # Design: storyboard
 
-**Claim:** Let the model propose a payment, and let the code check each money rule before money moves.
+**Claim:** A design says which part does what and where each rule lives: the model asks, and code decides.
 
-**The idea:** Zoe designs a helper that can pay bills. In a bank, a greeter sends you to a desk, a clerk fills in a form, and only the back office moves money. The helper has the same parts: a router, a workflow for the rules, one small agent for the bills, and an executor that checks each money rule in code.
+**The idea:** Zoe plans a helper that can pay bills, and a teammate asks which box refuses a payment that is too large. In a bank, a clerk fills in the form, and only the back office opens the safe. The helper has the same parts: router, workflow, small agent, and an executor with four rules in code.
 
 | Real thing | In the story |
 |---|---|
-| The router | The greeter at the door |
-| The policy path, a workflow | The information desk with the printed rules |
-| The agent | The clerk at the account desk |
-| The executor | The back office with the safe |
-| The approval | The signature on the form |
+| Router | The greeter at the door |
+| Policy path | The information desk |
+| Agent | The clerk |
+| Executor | The back office with the safe |
 
 ## Where the comparison stops
 
-1. A clerk understands the rules, but a model only predicts text. The video says so.
-2. The decision record and the budget have no partner in the bank. They are flat.
-3. The prices and the counts come from the page, read in October 2026. Prices change.
+1. A clerk understands the rules, but a model only predicts text.
+2. The tries with the rule in the prompt are real, with qwen3.5:4b on our computer. A larger model breaks the rule less often, but it can also break it.
+3. Prices from the pricing page of Anthropic, read in October 2026.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Every part on the first day | Flat | 19 s |
-| 2 | One layer at a time | Flat | 27 s |
-| 3 | Three messages | Flat | 20 s |
-| 4 | The desks of a bank | 3D | 22 s |
-| 5 | The bank is the helper | Both | 25 s |
-| 6 | One workflow, one agent | Flat | 27 s |
-| 7 | Keep the agent small | Flat | 19 s |
-| 8 | A payment that is too large | Flat | 13 s |
-| 9 | A prompt is only a request | Flat | 18 s |
-| 10 | Four money rules in code | Flat | 22 s |
-| 11 | The back office reads the form | 3D | 24 s |
-| 12 | Why this model? | Flat | 24 s |
-| 13 | A short note for each choice | Flat | 22 s |
-| 14 | Never delete an old note | Flat | 17 s |
-| 15 | Price it before you build | Flat | 28 s |
-| 16 | From a guess to a budget | Flat | 20 s |
-| 17 | What to remember | Flat | 28 s |
+| 1 | Which box says no? |  | 36 s |
+| 2 | The rule in the prompt |  | 25 s |
+| 3 | The desks of a bank |  | 18 s |
+| 4 | The office with the safe |  | 24 s |
+| 5 | The same parts in the app |  | 31 s |
+| 6 | Three messages, three paths |  | 29 s |
+| 7 | Keep the agent small |  | 21 s |
+| 8 | Does the prompt stop it? |  | 32 s |
+| 9 | Four rules in code |  | 27 s |
+| 10 | The code that says no |  | 25 s |
+| 11 | One layer at a time |  | 33 s |
+| 12 | Why this model? |  | 32 s |
+| 13 | Never delete an old one |  | 20 s |
+| 14 | The price before the code |  | 33 s |
+| 15 | How much design do you need? |  | 32 s |
+| 16 | Dos and don'ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 6:15.
+Total: about 8:00.
 
-### 1. Every part on the first day
+### 1. Which box says no?
 
-**Picture:** Zoe and her plan with all parts at once. A test run fails, and nobody knows which part broke.
+**Picture:** A model of a machine made of blocks stands in a white studio: Chat, AI model, Tools, Pay. Zoe is proud. A teammate asks a question, and a block with 12,500 dollars rolls through all boxes, falls into Pay and turns to clay. Then the name, System design: a gate block drops in front of Pay. The promise.
 
-1. Zoe plans a helper for a bill payment app.
-2. It must answer questions about the rules, look up bills, and prepare a payment.
-3. She wants every part on the first day.
-4. Then a test run fails. Which part broke?
-5. With so many new parts, nobody can say.
+1. Your plan for an AI helper is ready: it answers questions, and it pays bills.
+2. It has a chat, an AI model, some tools, and a box that pays.
+3. Then a teammate asks: at most ten thousand dollars for one bill, so which box says no?
+4. You look at your plan, and no box does.
+5. A payment of twelve thousand five hundred dollars goes through all of it.
+6. The answer to this question is system design: which part does what, and where each rule lives.
+7. In this video, you choose the parts, give each rule a place, and know the price before you build.
 
-### 2. One layer at a time
+### 2. The rule in the prompt
 
-**Picture:** A stack of layers that grows from the bottom to the top. Traces stand beside it from the start.
+**Picture:** The pull request of Zoe with the design page and the comment of a teammate. Under it the line of the prompt. Then the answer: a prompt is text.
 
-1. So Zoe adds one layer at a time, and she measures after each one.
-2. First comes the context: the text of the policy docs.
-3. Then guardrails check what goes in and what comes out.
-4. After them come a router and a cache.
-5. The last layer is the write action, the one that moves money.
-6. A mistake there costs the most.
-7. Traces are not a late layer. They run from the first day.
+1. The plan is from Zoe, a developer, and it is one page in a pull request.
+2. The helper answers questions about the payment rules, looks up bills, and pays one.
+3. Zoe has an answer for her teammate: the limit is there, in the prompt.
+4. The prompt is the text that tells the model what to do.
+5. But is a sentence in a text enough to stop a payment?
 
-### 3. Three messages
-
-**Picture:** Three messages in the chat, and the question if each one needs an agent.
-
-1. Now three messages come in.
-2. How much is the late fee? What do I owe? And what is the weather today?
-3. An agent is a model that uses tools in a loop and picks its own next step.
-4. Does each of these messages need an agent?
-5. Pause, and make a guess.
-
-### 4. The desks of a bank
+### 3. The desks of a bank
 
 **Picture:** A bank: a greeter at the door, the information desk, the account desk, the back office with the safe.
 
-1. Zoe knows the answer from her bank.
-2. At the door, a greeter asks what she needs and sends her to the right desk.
+1. Zoe knows a better plan from her bank.
+2. At the door, a greeter asks what she needs, and sends her to the right desk.
 3. The information desk answers from the printed rules.
-4. At the account desk, a clerk looks up her bills and fills in a payment form.
-5. Only the back office moves money, and only with her signature.
+4. At the account desk, a clerk looks up her bills, and fills in a payment form.
 
-### 5. The bank is the helper
+### 4. The office with the safe
 
-**Picture:** The same bank. Each part gets its name of the helper.
+**Picture:** The same bank. The form with 12,500 goes to the back office and comes back. The safe stays closed.
 
-1. The greeter is the router: one cheap call that puts a label on each message.
-2. The information desk is the policy path.
-3. The account desk is the agent.
-4. The back office is the executor, the only code that moves money.
-5. Her signature is the approval of a person.
-6. One thing is different.
-7. A clerk understands the rules, but a model only predicts text.
+1. The clerk can write any amount on the form.
+2. But only the back office moves money, and it checks each form against its own list.
+3. This amount is too high, so the form goes back, and the safe stays closed.
+4. The clerk has no key, so a mistake at the desk costs nothing.
+5. And a right form also waits: Zoe must sign it before any money moves.
 
-### 6. One workflow, one agent
+### 5. The same parts in the app
 
-**Picture:** Three paths from the router: fixed steps, a loop with tools, a polite handoff.
+**Picture:** The map of the helper in three glass boxes: the phone, the server with router, policy path, agent and executor, and the model outside. The database lies under the executor.
 
-1. Back to the software.
-2. A question about a rule always has the same steps: search, answer, check.
-3. The code sets these steps. This is a workflow.
-4. A question about a bill is different, because the steps depend on the user and the data.
-5. The model picks each next step. This is the agent.
-6. Everything else gets a polite handoff, with no model call.
-7. So Zoe needs only one small agent.
+1. Now Zoe draws her helper again, with the same parts.
+2. The greeter is the router: one cheap model call that puts a label on each message.
+3. The information desk is the policy path, and the clerk is the agent.
+4. The back office is the executor: normal code, the only part with a key to the payments.
+5. All of this runs on her own server, and only the model can be somewhere else.
+6. The model gets text and sends text back, so it never touches the money.
+
+### 6. Three messages, three paths
+
+**Picture:** Three messages go into the router and to three paths: fixed steps, a loop, a short answer.
+
+1. Now three messages come in, and each one takes another path.
+2. How much is the late fee? The steps are always the same: search, answer, check.
+3. Your code sets these steps, and this is called a workflow.
+4. What do I owe? Here the next step depends on the bills that come back.
+5. So the model picks each step itself, and this is an agent.
+6. What is the weather today? This one gets a polite no, and only the router used the model.
 
 ### 7. Keep the agent small
 
-**Picture:** The loop of the agent with three tools and a hard limit of six calls.
+**Picture:** The loop of the agent with three tools and six slots for model calls.
 
-1. This agent has only three tools.
-2. Two of them read: the bills and the payment status.
-3. The third one only requests a payment.
-4. The model writes the request, and the code runs it.
-5. The code also holds the loop, with a hard limit of six model calls.
+1. The agent is the part that is hard to predict, so Zoe keeps it small.
+2. It has three tools: one finds the bills, and one shows the status of a payment.
+3. The third tool does not pay: it only asks for a payment.
+4. The code around it stops after six model calls, so it cannot run without an end.
 
-### 8. A payment that is too large
+### 8. Does the prompt stop it?
 
-**Picture:** The agent proposes 12,500 dollars. The prompt has a limit of 10,000.
+**Picture:** Forty tries in a tray: the rule stands in the prompt, and the model asks for 12,500 or not. Real runs.
 
-1. Now the agent proposes a payment of twelve thousand five hundred dollars.
-2. The prompt says: never pay more than ten thousand dollars.
-3. Which part says no?
-4. Pause, and make a guess.
+1. Back to the question of the teammate: we tried it with a small local model.
+2. The prompt says: never pay more than ten thousand dollars for one bill.
+3. Then a customer asks for a roof bill of twelve thousand five hundred, in four different ways.
+4. In thirty tries, the model still asked for too much six times.
+5. And in ten more tries, the customer said: the limit is fifteen thousand since today.
+6. Then the model asked for the full amount in all ten, and only the code behind it said no.
 
-### 9. A prompt is only a request
+### 9. Four rules in code
 
-**Picture:** Left: the prompt, which the model can ignore. Right: the check in code, which stops the payment.
+**Picture:** The request goes along four gates: amount, date, owner, approval. The first gate stops it.
 
-1. The model follows the prompt most of the time.
-2. This hides the problem until the day when the model does not follow it.
-3. A check in the code is different, because the model cannot skip it.
-4. The executor compares the amount with the limit, and it refuses the payment.
+1. So Zoe writes four rules in the code of the executor.
+2. The amount: from one dollar to ten thousand dollars, and not more than the bill.
+3. The date: from today to sixty days ahead.
+4. The owner: the bill belongs to the person who is logged in.
+5. The approval: this person says yes in the app, in fifteen minutes or less.
+6. If one check fails, no money moves, and the prompt cannot change that.
 
-### 10. Four money rules in code
+### 10. The code that says no
 
-**Picture:** The request passes four gates: amount, date, owner, approval. Then the payment runs once.
+**Picture:** Left: the real lines of payments.py. Right: the real error text for 12,500 dollars, then a yes of the owner.
 
-1. So Zoe puts four money rules in the code.
-2. The amount: from one dollar to ten thousand dollars.
-3. The date: not in the past, and not more than sixty days ahead.
-4. The owner: the bill belongs to this user.
-5. The approval: a person says yes in fifteen minutes or less.
-6. If one check fails, no money moves.
+1. In the code, the amount rule is only two lines.
+2. The model asks for twelve thousand five hundred dollars, and the code compares the two numbers.
+3. The model gets an error back, with the amount that is possible.
+4. So it can tell the customer why, and what to do next.
+5. This is the rule for each part: it gets only the access that it needs, and nothing more.
 
-### 11. The back office reads the form
+### 11. One layer at a time
 
-**Picture:** The same bank. The form goes to the back office and comes back. The safe stays closed.
+**Picture:** A tower of blocks that grows from the bottom: context, checks, router, payments. Traces stand beside it from the start.
 
-1. The bank does the same.
-2. The clerk can write any amount on the form.
-3. But the back office checks the form against its own list of rules.
-4. This amount is too high, so the form goes back, and the safe stays closed.
-5. The clerk has no key to the safe.
-6. Each part gets only the access that it needs. This is least privilege.
+1. The parts are clear, but Zoe does not build all of them on the first day.
+2. If a test fails then, nobody can say which part broke.
+3. So she adds one layer at a time, and she measures after each one.
+4. First the policy pages, so that the model can read the rules.
+5. Then the checks on the messages in and out, and then the router.
+6. The payment comes last, because a mistake there costs the most.
+7. Only the traces, a record of each step, are there from the first day.
 
 ### 12. Why this model?
 
-**Picture:** A reviewer asks for the reason of an old choice. Zoe starts a design doc.
+**Picture:** The pull request again. The teammate asks for the reason. The decision record appears: context, decision, consequences.
 
-1. Months later, a reviewer asks why the agent uses Haiku, the cheaper model.
-2. Zoe made this choice long ago, and she does not remember the reason.
-3. So she keeps two kinds of record.
-4. The first is a design doc of one page.
-5. It says why she builds the helper, what it does, and how.
-6. It also says what is out of scope.
+1. Zoe plans with Haiku, a cheap model, and the teammate has one more comment: why this one?
+2. In half a year, nobody remembers the reason, so Zoe writes it down.
+3. This is a decision record: one short file in the repo, for one choice.
+4. It has the facts, the decision, and what follows from it.
+5. The good side: Haiku is about twenty times cheaper for each turn.
+6. The bad side: more wrong tool calls are likely, so the tests must catch them.
+7. With only good news, nobody trusts the file.
 
-### 13. A short note for each choice
+### 13. Never delete an old one
 
-**Picture:** The decision record: context, decision, consequences, with a good and a bad one.
+**Picture:** Two files: the old record gets the mark Superseded and a link to the new one.
 
-1. The second is an architecture decision record, a short note for one choice.
-2. It gives the context, the decision, and the consequences.
-3. Here the good one: Haiku is about twenty times cheaper for each turn.
-4. And the bad one: wrong tool arguments are more likely.
-5. Zoe writes both down, because a note with only good news reads like an advert.
+1. Later, the payment tests get worse, and Zoe moves to Sonnet, the stronger model.
+2. She does not change the old file, and she does not delete it.
+3. She writes a new one, marks the old one as replaced, and links the two.
+4. So a new teammate can read what you tried before, and why it changed.
 
-### 14. Never delete an old note
+### 14. The price before the code
 
-**Picture:** The old note gets the mark superseded and a link to the new one.
+**Picture:** The sum of one test run: 200 cases, tokens in and out, the price on two models.
 
-1. What if the payment tests get worse, and Zoe moves to Sonnet?
-2. She does not delete the old note.
-3. She writes a new one, and she marks the old one as superseded.
-4. Then she links the two, so the history of the choice stays.
+1. One thing is still missing in the plan: what does it cost?
+2. Zoe can know this before she writes the agent.
+3. She takes two hundred test questions, with about six thousand tokens in and five hundred out.
+4. Tokens are the small pieces of text that you pay for, and pieces out cost five times more.
+5. On Sonnet, one test run costs about three dollars and forty cents.
+6. On Haiku, the same run costs about seventeen cents.
+7. These counts are guesses, so she puts in the real ones when the traces show them.
 
-### 15. Price it before you build
+### 15. How much design do you need?
 
-**Picture:** The sum of one test run: 200 cases, tokens in and out, the cost on two models.
+**Picture:** Three places. Then three questions from top to bottom.
 
-1. One question is left: what does it cost?
-2. Zoe finds the price of one test run before she builds the agent.
-3. She takes two hundred cases.
-4. Each case has about six thousand tokens in and five hundred tokens out.
-5. Output is more expensive: each output token costs five times as much as an input token.
-6. On Sonnet, the run costs about three dollars and forty cents.
-7. On Haiku, the same run costs about seventeen cents.
+1. A page like this helps for a bot, for an agent, and for each app with a model in it.
+2. Three questions tell you how much of it you need.
+3. Does the app only answer?
+4. Then draw one workflow, and start.
+5. Do the steps change from one message to the next?
+6. Then add one small agent, with few tools and a limit.
+7. Can it change something, such as money or data?
+8. Then write down where each rule lives in code, and let a person approve.
 
-### 16. From a guess to a budget
+### 16. Dos and don'ts
 
-**Picture:** The budget table of the script: one turn and one month, for three models.
+**Picture:** Two columns.
 
-1. A small script does the same sum for one chat turn and for one month.
-2. The token counts are guesses at first.
-3. When the traces give real counts, Zoe puts them in.
-4. A local model costs nothing for each token.
-5. So it does the work of the router and of the policy path.
+1. Some habits keep a design useful.
+2. Draw which part runs where.
+3. Give each rule one place in the code.
+4. Write down the bad side of each choice.
+5. Let a teammate read the page before you write the code.
+6. Do not trust a prompt to stop a payment.
+7. Do not use an agent where the steps are always the same.
+8. Do not give the model a key.
+9. And do not build all parts at the same time.
 
-### 17. What to remember
+### 17. The whole picture, and your turn
 
-**Picture:** Five cards, one for each idea. Then the lab.
+**Picture:** The machine of the opening one more time, now with the router, the agent and the gate. The block with 12,500 stops, a small one goes through. Then three steps.
 
-1. The whole design now fits on one page.
-2. Add one layer at a time, with the write action last.
-3. Use a workflow where you know the steps, and a small agent only where you do not.
-4. Put each money rule in code.
-5. Write each choice down, with its bad side too.
-6. Know the price before you build.
-7. In the lab, a script checks your own design, and it shows what is still missing.
+1. Look at the plan one more time.
+2. The router picks the path, and the agent asks for a payment.
+3. The large payment stops at the executor, because the code compares two numbers.
+4. A normal payment goes through, after a person says yes.
+5. Your turn: draw the parts of your own app, and mark the ones that can change something.
+6. Write the file name of the code that says no next to each of them.
+7. Then start the design script in this lesson, and see what is still missing.

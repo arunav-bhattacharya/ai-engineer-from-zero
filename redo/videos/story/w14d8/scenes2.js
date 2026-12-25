@@ -1,91 +1,77 @@
-/* Steps 10 to 17: the word synthetic, the ten postings and their gaps, the plan of four weeks, the rules. */
+/* Steps 10 to 17: synthetic data, the line about people, ten postings, three gaps, four weeks, which line, dos and don'ts, the whole picture */
 (function () {
-  var S = KIT.S, k = KIT, t = k.w3, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, L = t.L, X = 96, BAD = { s: 'font-weight:650;fill:#8E4636' };
-  var SK = [['Python', 1], ['RAG', 1], ['Evals', 1], ['Tracing', 0], ['Cost control', 0]];   // posting P01 of career/postings.json
-  var FAKE = { top: '#B4BCCB', topD: '#98A2B5', hair: '#8C96A9', skin: '#D5DAE3', skinD: '#BCC4D1', pants: '#8C96A9', pantsD: '#78839A' }, HAIR = ['short', 'long', 'curly', 'bun', 'crop'];
+  var k = KIT, S = k.S, t = k.w3, b = k.b7, w = k.work, u = k.dv, v = k.studio, part = k.part, label = k.label, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, RED = '#C07F6E', put = b.put, off = b.off, up = b.up, CAM = b.CAM, C = k.tokd;
+  var red = function (s) { return '<tspan fill="#FF6B5E">' + s + '</tspan>'; }, G = { rx: -8, ry: -12 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, N = function (n) { for (var i = 0, a = []; i < n; i++) a.push(i); return a; }, each = function (n, f) { var go = {}; N(n).forEach(function (i) { go[i] = function (mv) { f(i, mv); }; }); return go; };
+  var head = function (x, y, s, q, a) { return part(text(x, y, s, { a: a || 'middle', s: B.s }), KP(q)); }, clay = function (mv, a, bl, p, at, d) { if (!mv) return; var way = b.hid([[0, p], [at, p, v.IO], [at + 260, Object.assign({}, p, { z: 60 }), v.IO], [at + 740, p]]); v.move(a, true, way); v.tint(a, bl, way, at, d || 300); };
 
-  // step 10: real people in the head of the interviewer, invented users in the test
   S[10] = function () {
-    var s = '', w = 524, x = 660;
-    s += t.paper(X, 112, 700, 150, 'Résumé of Zoe', t.PLUM, { on: 0, now: ['1@line'] }) + t.txt(X + 28, 224, 'A bill-pay helper:', { on: 0 }) + t.txt(X + 240, 224, '10 of 10 access cases hold', { on: 0, now: ['2@ten'] }, B);
-    s += t.pers(t.BOSS, 1000, 262, 1.55, { on: 0, now: ['3@interviewer'] }, { flip: 1 }) + t.tag('Interviewer', 1106, 200, { on: 0, now: ['3@interviewer'] });
-    s += t.sheet(x, 320, w, 270, { on: 3, now: ['3@real'], wait: '@pictures' }) + t.txt(x + 26, 362, 'What the interviewer pictures', { on: 3, wait: '@pictures' }, B) + [0, 1, 2, 3, 4].map(function (i) { return t.pers(t.CAST(i), x + 68 + i * 97, 510, 1.4, { on: 3, wait: L(3, '@pictures') + 150 + i * 120 }); }).join('') + t.txt(x + w / 2, 566, 'real users', { on: 3, wait: '@real' }, { a: 'middle' });
-    s += t.sheet(X, 320, w, 270, { on: 4, now: ['4@program'], wait: '@program' }) + t.txt(X + 26, 362, 'What the test used', { on: 4, wait: '@program' }, B) + [0, 1, 2, 3, 4].map(function (i) { return t.pers(Object.assign({ cut: HAIR[i] }, FAKE), X + 68 + i * 97, 510, 1.4, { on: 4, wait: L(4, '@program') + 150 + i * 120 }); }).join('') + t.txt(X + w / 2, 566, 'users that a program made up', { on: 4, wait: '@users' }, { a: 'middle', s: BAD.s });
-    return { s: s };
+    var s = '', LB = P(980, 170), PEO = [k.CAST.Mia, t.GUEST, t.BOSS];
+    s += part('<rect class="hl" x="90" y="112" width="1100" height="116" rx="20"/><rect class="sheet" x="96" y="118" width="1088" height="104" rx="18"/>' + text(124, 180, 'Built a bill-pay helper: 10 of 10 access tests pass', { s: B.s + ';font-size:27px' }), KP({ on: 1, now: ['2@line'], wait: 0 })) + v.scene(v.solid('l10', 'on synthetic users', 300, 66, 'mint', { d: 54, fs: 29, r: 20 }), { on: 0 }, 'c10', CAM);
+    s += head(350, 280, 'What the reader thinks', { on: 2, wait: '@reader' }) + PEO.map(function (q, i) { return part(k.halo(200 + i * 150, 434, 44, 20) + draw('Figure', 200 + i * 150, 434, 1.7, q), KP({ on: 2, now: [], wait: L(2, '@reader') + i * 200 })); }).join('') + part(label(350, 482, 'Real users, real bills'), { on: 2, now: ['2@real'], wait: '@real' });
+    s += head(910, 280, 'What the test used', { on: 3, wait: '@program' }) + w.ide(660, 304, 524, 176, 'helper/fakedata.py', { on: 3, now: ['3@program'], wait: '@program' }) + ['fake = Faker("en_US")', 'fake.seed_instance(SEED)', '…  (user_id, fake.name(), last4)'].map(function (q, i) { return w.src(674, 380 + i * 38, 496, 0, q, { on: 3, now: [], wait: L(3, '@users') + i * 200 }); }).join('');
+    s += u.duo(96, 512, 524, 'The label is there', 'The reader knows what is real', { on: 5, now: ['5@label'], wait: '@label' }, '#7FA487') + u.duo(660, 512, 524, 'The reader finds it alone', 'It looks like a trick', { on: 5, now: ['5@alone'], wait: '@finds' }, RED);
+    return { s: s, dy: 2, go: each(6, function (n, mv) { put('l10', n >= 4 ? LB : off(LB)); if (n === 4) v.move('l10', mv, v.slide(LB, L(4, '@three') - 100, 700, 260)); if (n === 5) up(mv, 'l10', LB, L(5, '@label'), 60); }) };
   };
 
-  // step 11: on synthetic users
   S[11] = function () {
-    var s = '', w = 760, W = 530, x = 654;
-    s += t.paper(X, 112, w, 150, 'Résumé of Zoe', t.PLUM, { on: 0, now: ['2@line'] }) + t.txt(X + 28, 224, '10 of 10 access cases hold', { on: 0 }, B) + t.tag('on synthetic users', X + 480, 216, { on: 2, now: ['2@synthetic', '7@data'], wait: L(2, '@synthetic') - 500 });
-    s += t.pers('Zoe', 1010, 262, 1.55, { on: 4, now: ['4@zoe'] }) + t.pers('Zoe', 440, 572, 1.9, { on: 0, off: 4, now: ['2@zoe'] }) + t.tag('Zoe', 440, 618, { on: 0, off: 4, now: ['2@zoe'] }) + t.pers(t.BOSS, 840, 572, 1.9, { on: 0, off: 4 }, { flip: 1 }) + t.tag('Interviewer', 840, 618, { on: 0, off: 4 }) + t.txt(X, 312, 'Synthetic: made up by a program', { on: 1, wait: '@synthetic' }, B) + t.txt(x, 312, 'Does it look smaller?', { on: 3, wait: '@smaller' }, B);
-    s += t.card(X, 344, W, ['Zoe says it first', 'An honest engineer'], { on: 4, now: ['4@honest'], wait: '@hears' }, GREEN) + t.ok(X + W - 40, 391, { on: 4, wait: '@honest' }) + t.card(x, 344, W, ['The interviewer finds it alone', 'The résumé hid it'], { on: 5, now: ['5@hid'], wait: '@find' }, t.RED) + t.no(x + W - 40, 391, { on: 5, wait: '@hid' });
-    s += t.box(X, 490, 560, 'code', 'The check runs her own real code', { on: 6, now: ['6@check'], wait: '@check' }) + t.ltag('No label', X + 584, 490, { on: 6, now: ['6@no'], wait: L(6, '@check') + 200 });
-    s += t.card(X, 550, 1088, ['Name the data before somebody asks for it.'], { on: 7, now: ['7@name'], wait: '@name' });
-    return { s: s };
+    var s = '', TB = P(220, 250), D = ['Helper', 'Search', 'Research', 'Release gate', 'Clean folder'], X = function (i) { return 200 + i * 220; }, AT = function (i) { return P(X(i), 512); };
+    s += v.scene(v.solid('t11', 'Team of 12', 232, 120, 'violet', { d: 80, fs: 36, r: 28 }) + D.map(function (q, i) { return v.solid('d11' + i, q, 186, 84, 'mint', { d: 62, fs: 26, r: 22 }); }).join(''), { on: 0 }, 'c11', CAM) + part(label(220, 356, 'No command prints it'), { on: 1, now: ['1@command'], wait: '@command' });
+    s += w.ar('M356,214 C396,196 400,160 420,160', [436, 160], { on: 3, wait: '@not' }) + w.ar('M356,276 C396,292 400,300 420,300', [436, 300], { on: 4, wait: '@true' }) + u.duo(456, 112, 340, 'Not true', 'Or nobody can confirm it', { on: 3, now: ['3@not'], wait: '@not' }, RED) + u.duo(836, 112, 348, 'Take it out', 'A line with no proof', { on: 3, now: ['3@out'], wait: '@take' }, RED);
+    s += u.duo(456, 252, 340, 'True', 'Your jobs, your own work', { on: 4, now: ['4@jobs'], wait: '@true' }, '#7FA487') + u.duo(836, 252, 348, 'The proof is a person', 'Somebody who was there', { on: 5, now: ['5@person'], wait: '@person' }, '#7FA487') + w.ar('M808,160 H816', [826, 160], { on: 3, wait: '@take' }) + w.ar('M808,300 H816', [826, 300], { on: 5, wait: '@person' });
+    s += part('<path d="M96,410 H1184" stroke="#DDE4F0" stroke-width="2"/>', KP({ on: 6, wait: 0 })) + part(label(640, 598, '5 of 5 statements link to a run'), { on: 6, now: ['6@pass'], wait: '@pass' });
+    return { s: s, dy: 2, go: each(7, function (n, mv) { put('t11', TB); if (n === 1) v.move('t11', mv, v.drop(TB, L(1, '@team') - 200, 640, 120)); if (n === 2) up(mv, 't11', TB, L(2, '@people'), 70); D.forEach(function (q, i) { put('d11' + i, n >= 6 ? AT(i) : off(AT(i))); if (n === 6) v.move('d11' + i, mv, v.drop(AT(i), i < 3 ? 100 + i * 140 : L(6, '@adds') + (i - 3) * 240, 600, 90)); }); }) };
   };
 
-  // step 12: ten postings, and posting P01: 3 of 5 skills
+  // steps 12 and 13: ten postings (the real output of the lab); the missing skills of each one
+  var CO = [3, 3, 2, 3, 2, 3, 2, 4, 3, 3], MI = [['tracing', 'cost'], ['tracing', 'ci'], ['tracing', 'workflow'], ['tracing', 'ci'], ['cost', 'sql'], ['cost', 'workflow'], ['tracing', 'fine-tuning'], ['ci'], ['cost', 'sql'], ['tracing', 'ci', 'cost', 'workflow']], PX = function (i) { return 134 + i * 76; }, PB = function (i, j) { return P(PX(i), 522 - j * 58); };
   S[12] = function () {
-    var s = '', x = 480, w = 330, x2 = 880, W = 304;
-    s += t.txt(X, 144, 'Ten job postings', { on: 0, now: [] }, B) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return t.doc(X + (i % 4) * 66, 172 + Math.floor(i / 4) * 78, 0, { on: 0 }); }).join('') + t.tag('Skills that each one requires', X + 156, 450, { on: 3, now: ['3@skills'], wait: '@skills' });
-    s += t.pers('Zoe', 1032, 330, 2, { on: 0, off: 4, now: ['2@zoe', '3@she'] }) + t.tag('Which jobs fit?', 1032, 384, { on: 2, off: 4, now: ['2@fit'], wait: '@fit' });
-    s += t.right(X + 270, x - 14, 276, { on: 3, wait: '@lists' }) + t.paper(x, 112, w, 390, 'Posting P01', '#B98D5E', { on: 3, now: ['3@each', '4@skills'], wait: '@lists' }) + SK.map(function (q, i) { var y = 214 + i * 58; return t.row(x, y, w, q[0], '', { on: 3, wait: L(3, '@skills') + i * 90 }) + (q[1] ? t.ok(x + w - 36, y - 8, { on: 5, wait: L(5, '@counts') + i * 120 }) : t.no(x + w - 36, y - 8, { on: 5, wait: L(5, '@shows') + i * 60 })); }).join('');
-    s += t.left(x2 - 12, x + w + 14, 276, { on: 4, wait: '@compares' }, NAVY) + t.paper(x2, 112, W, 280, 'Her runs', t.TEAL, { on: 4, now: ['4@runs'], wait: '@compares' }) + ['The helper', 'The search', 'The research agent'].map(function (q, i) { return t.row(x2, 214 + i * 58, W, q, '', { on: 4, wait: L(4, '@compares') + 150 + i * 120 }); }).join('');
-    s += t.card(X, 546, 1088, ['A skill counts only if at least one run shows it.'], { on: 5, now: ['5@skill'], wait: '@one' });
-    return { s: s };
+    var s = '', H = '';
+    CO.forEach(function (c, i) { N(c + MI[i].length).forEach(function (j) { var m = j >= c; H += v.solid('p12' + i + '-' + j, '', 56, 46, 'slate', { d: 38, r: 13 }) + v.solid('q12' + i + '-' + j, m ? '!' : '', 56, 46, m ? v.KIND.hot : 'mint', { d: 38, r: 13, fs: 24 }); }); });
+    s += v.scene(H, { on: 0 }, 'c12', CAM) + CO.map(function (c, i) { return w.txt(PX(i), 582, 'P' + (i < 9 ? '0' : '') + (i + 1), { on: 2, wait: L(2, '@ten') + i * 80 }, { a: 'middle', c: 'k', s: 'font-size:21px' }); }).join('');
+    s += u.duo(890, 118, 294, 'Ten job postings', 'One column for each', { on: 2, now: ['2@ten'], wait: '@ten' }, '#8DA3C4') + u.duo(890, 234, 294, 'One block, one skill', 'The job asks for it', { on: 2, now: ['2@skills'], wait: '@skills' }, '#8DA3C4') + u.duo(890, 350, 294, 'A run shows it', 'Green', { on: 4, now: ['4@green'], wait: '@green' }, '#7FA487') + u.duo(890, 466, 294, 'No run shows it', 'Red', { on: 4, now: ['4@red', '5@gap'], wait: '@red' }, RED);
+    return { s: s, dy: 0, go: each(6, function (n, mv) { CO.forEach(function (c, i) { N(c + MI[i].length).forEach(function (j) { var m = j >= c, p = PB(i, j), id = 'p12' + i + '-' + j, q = 'q12' + i + '-' + j, done = n >= 4; put(id, n >= 2 && !done ? p : off(p)); put(q, done ? p : off(p)); if (n === 2) v.move(id, mv, v.drop(p, L(2, '@ten') + i * 80 + j * 110, 460, 80)); if (n === 4) clay(mv, id, q, p, L(4, m ? '@red' : '@green') + i * 50, 240); if (n === 5 && m) up(mv, q, p, L(5, '@each') + i * 60, 50); }); }); }) };
   };
 
-  // step 13: 6, 5 and 4 of ten postings (career.check)
   S[13] = function () {
-    var s = t.txt(X, 140, 'Which postings does each gap block?', { on: 0 }, B);
-    [['Tracing', 6, 2, '@tracing', '@six'], ['Cost control', 5, 4, '@cost', '@five'], ['Automatic checks', 4, 5, '@automatic', '@four']].forEach(function (q, i) {
-      var y = 176 + i * 116; s += part('<rect class="hl" x="' + (X - 12) + '" y="' + (y - 14) + '" width="1112" height="78" rx="12"/>' + text(X, y + 33, q[0], B), KP({ on: 0, now: [q[2] + q[3]].concat(i ? [] : ['3@tracing']) }));
-      for (var j = 0; j < 10; j++) s += t.doc(360 + j * 64, y, 0, { on: 0 }) + (j < q[1] ? t.doc(360 + j * 64, y, i ? '#6E86AB' : NAVY, { on: q[2], wait: L(q[2], q[4]) + j * 70 }) : '');
-      s += t.txt(1184, y + 33, q[1] + ' of 10', { on: q[2], wait: q[4] }, { a: 'end', s: t.bold });
-    });
-    s += t.note(360, 262, 'Tracing: a record of each step of a request', { on: 3, wait: '@records' });
-    s += t.card(X, 540, 1088, ['Learn first what blocks the most postings.'], { on: 6, now: ['6@learn'], wait: '@learn' });
-    return { s: s };
+    var s = '', H = '', D = [['Tracing', 'tracing', 2, '@tracing', 210], ['Cost control', 'cost', 3, '@cost', 450], ['Release checks', 'ci', 3, '@automatic', 690]].map(function (r) { return r.concat([N(10).filter(function (i) { return MI[i].indexOf(r[1]) >= 0; })]); }), AT = function (r, j) { return P(r[4], 500 - j * 62); };
+    D.forEach(function (r) { r[5].forEach(function (i, j) { H += v.solid('g13' + r[1] + j, 'P' + (i < 9 ? '0' : '') + (i + 1), 150, 50, r[1] === 'tracing' ? v.KIND.hot : 'sand', { d: 56, fs: 25, r: 15 }); }); });
+    s += v.scene(H, { on: 0 }, 'c13', CAM) + D.map(function (r) { return head(r[4], 572, r[0], { on: r[2], wait: r[3] }) + w.txt(r[4], 606, r[5].length + ' postings', { on: r[2], wait: L(r[2], r[3]) + 700 }, { a: 'middle', c: 'k' }); }).join('');
+    s += u.duo(850, 126, 334, 'Tracing', 'A record of each step', { on: 2, now: ['2@record'], wait: '@record' }, RED) + u.duo(850, 242, 334, 'First: tracing', 'It opens the most doors', { on: 4, now: ['4@first'], wait: '@first' }, '#7FA487') + u.duo(850, 358, 334, 'Samples of the lab', 'Take ten of your own', { on: 5, now: ['5@found'], wait: '@samples' }, '#8DA3C4') + u.duo(850, 474, 334, 'Ten is a small number', 'A direction, not the market', { on: 6, now: ['6@small'], wait: '@ten' }, '#CDB88E');
+    return { s: s, dy: 0, go: each(7, function (n, mv) { D.forEach(function (r) { r[5].forEach(function (i, j) { var p = AT(r, j), id = 'g13' + r[1] + j; put(id, n >= r[2] ? p : off(p)); if (n === r[2]) v.move(id, mv, v.drop(p, Math.max(80, L(n, r[3]) - 100) + j * 130, 520, 120)); if (n === 4 && r[1] === 'tracing') up(mv, id, p, L(4, '@first') + j * 80, 60); }); }); }) };
   };
 
-  // step 14: samples, and your own ten
   S[14] = function () {
-    var s = '', w = 470, x = 714, G = function (x0, c, on, w8) { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return t.doc(x0 + 40 + (i % 5) * 88, 190 + Math.floor(i / 5) * 72, c, { on: on, wait: w8 ? L(on, w8) + i * 60 : 0 }); }).join(''); };
-    s += t.sheet(X, 116, w, 220, { on: 0, now: ['1@samples'] }) + t.txt(X + 26, 158, 'Samples of the lab', { on: 0 }, B) + G(X, 0, 0);
-    s += t.right(X + w + 14, x - 14, 226, { on: 2, wait: '@replace' }) + t.sheet(x, 116, w, 220, { on: 2, now: ['2@saved'], wait: '@replace' }) + t.txt(x + 26, 158, 'Ten that you saved yourself', { on: 2, wait: '@replace' }, B) + G(x, '#6E86AB', 2, '@ten');
-    s += t.pers('Zoe', 180, 580, 1.75, { on: 0 }) + t.tag('Ten is a small number', 420, 420, { on: 3, now: ['3@small'], wait: '@small' });
-    s += t.box(270, 520, 430, '', 'The counts show a direction', { on: 4, now: ['4@direction'], wait: '@direction' }) + t.ok(670, 520, { on: 4, wait: '@direction' }) + t.box(724, 520, 460, '', 'Not the full market', { on: 4, now: ['4@market'], wait: '@not' }) + t.no(1150, 520, { on: 4, wait: '@market' });
-    return { s: s };
+    var s = '', D = [['Tracing', v.KIND.hot, 'Week 1'], ['Cost control', 'sand', 'Week 2'], ['Release checks', 'sand', 'Week 3'], ['Check all', 'sky', 'Week 4']], X = function (i) { return 224 + i * 278; }, AT = function (i) { return P(X(i), 206); }, RN = function (i) { return P(X(i), 330); };
+    s += v.scene(D.map(function (r, i) { return v.solid('d14' + i, r[0], 226, 110, r[1], { d: 74, fs: 27, r: 26 }) + (i < 3 ? v.solid('r14' + i, 'A new run', 176, 58, 'mint', { d: 54, fs: 26, r: 17 }) : ''); }).join(''), { on: 0 }, 'c14', CAM) + D.map(function (r, i) { return head(X(i), 126, r[2], { on: i < 3 ? 1 : 6, wait: i < 3 ? L(1, '@three') + i * 260 : '@fourth' }); }).join('');
+    s += u.duo(96, 412, 348, 'She adds tracing', 'To her helper', { on: 2, now: ['2@tracing'], wait: '@adds' }, '#8FAFE3') + w.ar('M452,460 H458', [470, 460], { on: 3, wait: '@done' }) + u.duo(478, 412, 348, 'Done?', 'Only with a new result', { on: 3, now: ['3@prints'], wait: '@done' }, '#7FA487') + w.ar('M834,460 H836', [848, 460], { on: 4, wait: '@new' }) + u.duo(856, 412, 328, 'A new line', 'On the résumé', { on: 4, now: ['4@line'], wait: '@line' }, '#7FA487');
+    s += u.duo(96, 524, 730, 'Only reading for a week', 'Nothing is there that she can show', { on: 5, now: ['5@nothing'], wait: '@reads' }, RED) + u.duo(856, 524, 328, 'One interview', 'As a practice', { on: 6, now: ['6@interview'], wait: '@interview' }, '#8FAFE3');
+    return { s: s, dy: 2, go: each(7, function (n, mv) { D.forEach(function (r, i) { var on = i < 3 ? 1 : 6; put('d14' + i, n >= on ? AT(i) : off(AT(i))); if (n === on) v.move('d14' + i, mv, v.drop(AT(i), i < 3 ? L(1, '@three') + i * 260 : L(6, '@fourth'), 640, 110)); if (i < 3) { var o = i ? 4 : 3; put('r14' + i, n >= o ? RN(i) : off(RN(i))); if (n === o) v.move('r14' + i, mv, v.slide(RN(i), i ? L(4, '@then') + i * 260 : L(3, '@run'), 600, 160)); } }); }) };
   };
 
-  // steps 15 and 16: the plan of career.check
-  var plan = function (o) { return t.paper(X, 112, 600, 380, 'The plan', t.TEAL, { on: 0, now: o.now }) + [['Week 1', 'Tracing', 2, '@largest'], ['Week 2', 'Cost control', 6, '@two'], ['Week 3', 'Automatic checks', 6, '@weeks'], ['Week 4', 'New lines, and the check', 0, 0]].map(function (q, i) { var y = 222 + i * 76; return t.row(X, y, 600, q[0], '', { on: 0, now: o.row[i] || [] }) + t.txt(X + 170, y, q[1], { on: 0 }, B); }).join(''); };
   S[15] = function () {
-    var x = 790, w = 394, m = x + w / 2, s = plan({ now: ['1@week'], row: [['2@largest', '3@first'], ['6@two'], ['6@weeks']] });
-    s += t.pers('Zoe', m, 350, 2.1, { on: 0, off: 3, now: ['1@zoe'] }) + t.tag('One week for each gap', m, 406, { on: 1, off: 3, now: ['1@one'], wait: '@one' });
-    s += t.right(710, x - 14, 160, { on: 3, wait: '@takes' }) + t.box(x, 160, w, '', 'The lesson on tracing', { on: 3, now: ['3@lesson'], wait: '@takes' }) + t.tag('Not the end', m, 232, { on: 4, now: ['4@stop'], wait: '@not' });
-    s += t.down(m, 262, 304, { on: 5, wait: '@ends' }) + t.sheet(x, 314, w, 100, { on: 5, now: ['5@run'], wait: '@ends' }) + t.txt(x + 26, 356, 'A new run', { on: 5, wait: '@ends' }, B) + t.txt(x + 26, 392, 'It prints a result', { on: 5, wait: '@prints' }) + t.down(m, 426, 468, { on: 5, wait: '@adds' }) + t.box(x, 510, w, 'data', 'Her list of runs', { on: 5, now: ['5@list'], wait: '@adds' });
-    s += t.tag('The same way each week', X + 300, 550, { on: 6, now: ['6@same'], wait: '@same' });
-    return { s: s };
-  };
-  S[16] = function () {
-    var x = 790, w = 394, m = x + w / 2, s = plan({ now: ['3@plan'], row: [['4@week'], ['4@week'], ['4@week'], ['1@fourth']] });
-    s += t.right(710, x - 14, 160, { on: 1, wait: '@writes' }) + t.box(x, 160, w, '', 'New lines for the résumé', { on: 1, now: ['1@lines'], wait: '@writes' }) + t.down(m, 200, 236, { on: 1, wait: '@checks' }) + t.box(x, 276, w, 'code', 'The check of all lines', { on: 1, now: ['1@checks'], wait: '@checks' }) + t.down(m, 316, 352, { on: 2, wait: '@practice' }) + t.box(x, 392, w, 'chat', 'A practice interview', { on: 2, now: ['2@practice'], wait: '@practice' });
-    s += t.tag('A week without a result: FAIL', X + 414, 146, { on: 4, now: ['4@fails'], wait: '@fails' });
-    s += t.box(X, 570, 240, 'code', 'The script', { on: 3, now: ['3@script', '5@script'], wait: '@script' }) + t.ar('M' + (X + 252) + ',570 H' + (X + 372), [X + 384, 570], { on: 5, wait: '@sends' }, t.RED, { dash: 1 }) + t.no(X + 312, 570, { on: 5, wait: '@never' }) + t.box(X + 396, 570, 204, '', 'Employers', { on: 5, now: ['5@application'], wait: '@sends' });
-    s += t.pers('Zoe', x + 70, 618, 1.4, { on: 0, now: ['6@zoe'] }) + t.ltag('Zoe decides', x + 130, 570, { on: 6, now: ['6@decides'], wait: '@decides' });
-    return { s: s };
+    return { s: u.when([
+      ['A command prints it?', 'With real data', 'Yes', 'Keep the line', 'And link it to the run', 2, '@command', 2, '@keep', '@link', GREEN],
+      ['A command prints it?', 'But a program made the data', 'Yes', 'Keep it, and say “synthetic”', 'In the same line', 3, '@program', 3, '@keep', '@synthetic', NAVY],
+      ['Is it about people?', 'And not about code', 'Yes', 'Name your part', 'And a person who was there', 4, '@people', 4, '@name', '@person', NAVY]
+    ]) + u.duo(146, 506, 1038, 'Nobody and nothing can confirm it?', 'Take the line out', { on: 5, now: ['5@nobody'], wait: '@nobody' }, RED, 0, { on: 5, wait: '@take' }), dy: 4 };
   };
 
-  // step 17: the answer, the four rules, the task
+  S[16] = function () {
+    return { s: u.dos([
+      ['Run it in a clean folder', 'Before you send the résumé', 1, '@run', '@before'],
+      ['Copy the number', 'From the result', 2, '@copy', '@result'],
+      ['Link the project', 'Next to the line', 3, '@link', '@next'],
+      ['Start with the largest gap', 'Most postings have it', 4, '@gap', '@most']], [
+      ['Make a number round', 'To make it look better', 5, '@number', '@better'],
+      ['Hide that data is synthetic', 'The reader finds it', 6, '@hide', '@synthetic'],
+      ['Let a program apply for you', 'Read each posting yourself', 7, '@program', '@read']]), dy: 4 };
+  };
+
   S[17] = function () {
-    var s = '', w = 660, x = 780;
-    s += t.pers('Zoe', x + 90, 360, 1.9, { on: 0, now: ['1@zoe', '2@she'] }) + t.pers(t.BOSS, x + 300, 360, 1.9, { on: 0 }, { flip: 1 }) + t.msg(0, 112, ['How did you measure it?'], { on: 0, now: ['1@question'] }, { right: 1184, fill: '#E1ECE2' });
-    s += t.paper(X, 112, w, 230, 'Résumé of Zoe', t.PLUM, { on: 0, off: 3, now: ['1@line'] }) + t.txt(X + 28, 222, 'The search finds the right text: 8 of 8', { on: 0, off: 3 }, B) + part('<rect x="' + (X + 28) + '" y="250" width="' + (w - 56) + '" height="62" rx="10" fill="#EDF1F8" stroke="#C3CAD8" stroke-width="1.4"/>' + k.mono(X + 48, 289, 'recall@2 8/8', { fill: GREEN }) + k.tick(X + w - 60, 281), KP({ on: 2, off: 3, wait: '@run' }));
-    s += t.paper(X, 112, w, 330, 'Four rules', t.TEAL, { on: 3, now: ['3@rules'], wait: '@four' }) + [['1. Quote only numbers that a run prints', '4@quote'], ['2. Say when the data is synthetic', '5@synthetic'], ['3. Start with the gap that blocks the most', '6@gap'], ['4. Finish each week with a new run', '7@run']].map(function (q, i) { return t.row(X, 218 + i * 62, w, q[0], '', { on: +q[1][0], now: [q[1]], wait: i ? q[1].slice(1) : 0 }); }).join('');
-    s += t.txt(X, 494, 'The task on the page', { on: 8, wait: '@task' }, B);
-    [['1. Write your lines', '@write', 320], ['2. Link each one to a run', '@link', 356], ['3. Correct each FAIL', '@correct', 320]].forEach(function (q, i) { s += t.box(X + [0, 366, 768][i], 556, q[2], '', q[0], { on: 9, now: ['9' + q[1]], wait: q[1] }); });
-    return { s: s };
+    var s = '', TY = 412, V = [124, 560, 900], D = [['Command', 'violet', 2, '@command', 184], ['List', 'sky', 2, '@list', 412], ['Check', 'sand', 3, '@check', 640], ['Résumé', 'mint', 3, '@line', 868], ['Reader', 'mint', 3, '@reader', 1096]], AT = function (r) { return P(r[4], 180); }, NX = P(412, 330);
+    s += v.scene(D.map(function (r, i) { return v.solid('d17' + i, r[0], 166, 92, r[1], { d: 68, fs: 29, r: 24 }); }).join('') + v.solid('n17', 'Next skill', 170, 62, v.KIND.hot, { d: 56, fs: 26, r: 18 }), { on: 0 }, 'c17', CAM) + [0, 1, 2, 3].map(function (i) { return w.ar('M' + (D[i][4] + 98) + ',180 H' + (D[i + 1][4] - 114), [D[i + 1][4] - 100, 180], { on: D[i + 1][2], wait: D[i + 1][3] }); }).join('') + w.ar('M412,238 V268', [412, 282], { on: 4, wait: '@skill' }) + part(label(983, 262, 'The same number for both'), { on: 3, now: ['3@same'], wait: '@same' });
+    s += part(k.paper(96, TY - 12, 1088, 218, 'Your turn: one line with a number', NAVY), KP({ on: 5, now: [], wait: 0 }));
+    [['Line', 'Search: 8 of 8 questions', 'Yours', 5, 6, '@line'], ['Command', '… keyword_vs_hybrid.py', '?', 5, 7, '@command'], ['Prints it today?', 'Yes', '?', 5, 7, '@today']].forEach(function (r, i) { s += w.txt(V[i], TY + 92, r[0], { on: r[3], wait: L(5, '@turn') + i * 160 }, { c: 'k' }) + w.txt(V[i], TY + 136, r[1], { on: r[3], wait: L(5, '@turn') + 300 + i * 160 }) + w.txt(V[i], TY + 180, r[2], { on: r[4], wait: r[5] }, i ? { c: 'badt', s: w.bold } : B); });
+    return { s: s, dy: 4, go: each(8, function (n, mv) { D.forEach(function (r, i) { put('d17' + i, n >= r[2] ? AT(r) : off(AT(r))); if (n === r[2]) v.move('d17' + i, mv, v.drop(AT(r), Math.max(80, L(n, r[3]) - 200), 620, 100)); }); put('n17', n >= 4 ? NX : off(NX)); if (n === 4) v.move('n17', mv, v.drop(NX, L(4, '@skill') - 100, 600, 90)); }) };
   };
 })();

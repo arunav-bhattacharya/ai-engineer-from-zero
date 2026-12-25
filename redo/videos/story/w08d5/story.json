@@ -2,288 +2,308 @@
  "slug": "w08d5-concept",
  "lesson": "w08d5",
  "title": "Agent patterns",
- "claim": "Split one big prompt into small calls with the simplest pattern that passes your tests, and check each plan in code before it runs.",
- "idea": "Nina gets a wrong reply from a bot, and one big prompt did four jobs, so nobody can see which job failed. A bank solves this with four desks: one person sorts, one looks up, one writes, one checks. An app does it with small calls to a model, in five patterns. And a large payment needs a second person who compares the form with the rules: in an app, this is plain code that reads the plan first.",
+ "claim": "Split one large prompt into small steps, connect them with the smallest pattern that passes your tests, and check each plan in code.",
+ "idea": "A customer asks one small question, and an AI system starts fifty helpers. Nina has the other extreme: one large prompt with four jobs, and a wrong reply that nobody can explain. The bank with one clerk and then four desks comes one time, near the start. After that, the story is only her work: she splits the prompt, counts each step, repairs two of them, and meets one pattern after the other when a new kind of message needs it.",
  "map": [
   [
-   "One big prompt",
-   "One clerk who does four jobs"
+   "The label step (router)",
+   "The desk that sorts the letters"
   ],
   [
-   "Several small calls",
-   "Four desks"
+   "The step that finds the payment",
+   "The desk that looks at the account"
   ],
   [
-   "The lead model",
-   "The head of the team"
+   "The writer",
+   "The desk that writes"
   ],
   [
-   "The plan of the model",
-   "The payment form"
-  ],
-  [
-   "The check in code",
-   "The second person with the rules"
+   "The check",
+   "The desk that reads the reply"
   ]
  ],
  "limits": [
-  "Clerks remember past mistakes. Each call to a model starts fresh.",
-  "The patterns of Anthropic and the number fifteen come from its two posts of December 2024 and June 2025.",
-  "The replies of the bot are short examples. The limits and the messages of the plan checker come from the code of the page."
+  "A clerk remembers past mistakes. Each call to a model starts with no memory of the last one.",
+  "The messages, payments and names are examples. The replies and the counts are from real runs of qwen3.5:4b on a laptop, with 12 to 20 replies for each number. That is a small test.",
+  "The fifty helpers and the fifteen times are from the report of Anthropic about its research system."
  ],
- "poster": "6.6",
+ "poster": "16.7",
  "say": {},
+ "fine": [
+  "during",
+  "thing",
+  "something",
+  "nothing",
+  "routing",
+  "coding"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "where": [
+   2,
+   11,
+   16
+  ],
+  "job": [
+   5,
+   15
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "hard": {
+   "why one large prompt hides its fault, and a chain shows it": [
+    2,
+    3,
+    5,
+    6
+   ],
+   "why parallel calls do not cost less": [
+    9
+   ],
+   "why a wrong label is dangerous, and how to test it": [
+    7,
+    8
+   ],
+   "when a lead model is necessary, and its price": [
+    10,
+    11
+   ],
+   "why code reads the plan, and what it misses": [
+    13,
+    15
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "One prompt, four jobs",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Nina and the bill bot with a wrong reply. Behind it one big prompt with four jobs in it, each one with a question mark.",
+   "title": "Fifty helpers for one date",
+   "picture": "A customer with a phone. Her small question becomes one block on the floor. It starts a helper, then two, then rows of them, until fifty blocks fill the floor and turn to clay. The answer is one date.",
+   "open": {
+    "problem": "A system starts far too many model calls for a small question, and the customer waits while you pay.",
+    "topic": "Agent patterns",
+    "promise": "You see five patterns, what each one costs, and how to pick the smallest one that works."
+   },
    "lines": [
-    "Nina asks the bill bot a question.",
-    "Why was I charged a late fee this month?",
-    "The reply is wrong.",
-    "One big prompt did the full job.",
-    "It put a label on her question, looked things up, wrote the reply and checked it.",
-    "Nobody can see which of these four jobs failed.",
-    "So nobody knows what to repair.",
-    "How do you split such a job into parts that you can check?",
-    "Keep that question in mind."
+    "A customer asks your app one small question: when is my water bill due?",
+    "An AI model takes the question, and it starts a helper. Then one more, and one more.",
+    "Soon, fifty AI helpers look for one date. The customer waits, and you pay for all of them.",
+    "This really happened, in an early research system of the company Anthropic.",
+    "For this question, one call was enough. The way you connect such calls is an agent pattern.",
+    "In this video, you see five patterns, their price, and how to pick the smallest one that works."
    ]
   },
   {
-   "title": "One clerk, or four desks",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The back office of a bank: one clerk with four jobs. Then four desks in a row, and the letter goes from desk to desk.",
+   "title": "A friendly reply, a wrong rule",
+   "picture": "The issue on GitHub, the chat of the customer in the phone, and the rule of the company.",
    "lines": [
-    "Nina also writes a letter to her bank, and a wrong reply comes back.",
-    "One clerk opened the letter, looked at the account, wrote the reply and checked it.",
-    "Where did the mistake start? The clerk does not know.",
-    "So the bank gives the work to four people at four desks.",
-    "The first one sorts the letters, and the second one looks at the account.",
-    "The third one writes the reply, and the last one checks it.",
-    "Now the bank can see at which desk a mistake starts."
+    "Nina, a developer, has the opposite problem. Her support bot does all its work in one call.",
+    "In the morning, she reads an issue. A customer paid the water bill two times, and asked for help.",
+    "The bot wrote to him: a refund is your choice. A refund is money that goes back.",
+    "That is wrong. In this company, a person of the team decides about each refund.",
+    "The reply was friendly and short, so no program stopped it."
    ]
   },
   {
-   "title": "Five patterns connect small calls",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "A table with five small drawings that fills with the voice. Who fixes the path: your code or a model.",
+   "title": "Four jobs in one prompt",
+   "picture": "The large prompt in the editor with four numbered jobs. A row of replies, some of them clay.",
    "lines": [
-    "The team splits the work into several small calls to a model.",
-    "Now each call has one job, and you can see which one fails.",
-    "Five common patterns connect such calls.",
-    "In a chain, each step works on the output of the step before.",
-    "With routing, a first call sends the question to the right place.",
-    "With parallel calls, several checks run at the same time.",
-    "In the fourth pattern, a lead model splits the task for other models.",
-    "In the fifth, one model writes and another one grades.",
-    "In the first three, your code fixes the path.",
-    "In the fourth, a model picks the parts itself.",
-    "Pick the simplest pattern that passes your tests."
+    "Nina opens the prompt, the text that tells the model what to do. It has four jobs.",
+    "Sort the message, find the payment, write the reply, and check the reply.",
+    "She sends messages about a refund again, twenty times. Eight replies break the rule.",
+    "But which job went wrong? Only the last text comes out, so she cannot see it.",
+    "And a new line for one job can change the other three jobs too."
    ]
   },
   {
-   "title": "Routing: one word picks the path",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The question goes to the router, the word billing comes out, and code picks one of three prompts. Then the wrong way in red.",
+   "title": "One clerk, then four desks",
+   "picture": "A bank office with one clerk and a wrong letter. Then four desks in a line, and a paper that goes from desk to desk.",
    "lines": [
-    "The question of Nina comes in again.",
-    "A small first call reads it and returns one word: billing.",
-    "Your code then picks the billing prompt.",
-    "This is routing.",
-    "The danger is a wrong label.",
-    "If her question goes to the payments prompt, she gets a confident, wrong answer.",
-    "So test the router alone, with questions whose label you know."
+    "A bank had the same problem with its letters. One clerk did all: open, look up, write and check.",
+    "One day, a wrong letter went out. Where did the mistake start? The clerk did not know.",
+    "So the bank gave the work to four desks. The first one sorts the letters.",
+    "The second desk looks at the account, the third one writes, and the last one checks.",
+    "Each desk writes its result on the paper, and gives the paper to the next desk.",
+    "Now the bank sees at which desk a mistake starts."
+   ]
+  },
+  {
+   "title": "The same four desks in code",
+   "picture": "The large block splits into four solid blocks in a line. A card moves through them and gets a result at each one.",
+   "lines": [
+    "Nina does the same in her app. The large prompt becomes four small steps.",
+    "The first step sorts the message. It returns one word, the label.",
+    "The second step finds the payment, the third one writes the reply, and the last one checks it.",
+    "Each step works on the result of the step before. This is the first pattern: a chain.",
+    "And between two steps, her code can read the result, and stop."
+   ]
+  },
+  {
+   "title": "Each step gets a score",
+   "picture": "The log of one message with four results. Then four rows with twelve blocks each: right or wrong.",
+   "lines": [
+    "Each step now writes its result into the log, a file with one line for each call.",
+    "Nina runs twelve messages, and she counts.",
+    "The label is right only five times. The right payment comes ten times.",
+    "So now she knows where to work: at the first step, and at the second one.",
+    "The other two steps stay as they are, and this is the gain of a chain."
+   ]
+  },
+  {
+   "title": "Repair one step alone",
+   "picture": "The prompt of the label step with one example for each label, and its score before and after. Then two scores of the payment step: the old one and a new one that is worse. An empty result stops.",
+   "lines": [
+    "For the label, she adds one example for each word. Then she asks ten new questions.",
+    "The old prompt had six or seven right. The new one has all ten.",
+    "For the payment, she tries two other prompts. The score falls to seven, and then to four.",
+    "So she keeps the old step. Without a score, nobody can see that the new ones are worse.",
+    "One more thing: when step two found nothing, the writer invented an amount.",
+    "So her code stops at an empty result, and a person gets the message."
+   ]
+  },
+  {
+   "title": "The label picks the way",
+   "picture": "A block with one entrance and three ways out: billing, payments, other. A card slides to its handler.",
+   "lines": [
+    "The label can do more. Other messages come in, for example a question about a late fee.",
+    "Nina writes one prompt for bills, and she keeps the chain for payments.",
+    "Her code reads the label, and it picks the way. This is the second pattern: routing.",
+    "A wrong label is dangerous: the wrong prompt still writes a reply that sounds sure.",
+    "So she tests this step alone, and a label that nobody knows goes to a safe reply."
    ]
   },
   {
    "title": "Three checks at the same time",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The draft with three checks beside it. The check on promises stops it. Then three bars on a time line, one after another and at the same time.",
-   "lines": [
-    "Next, three checks read the draft at the same time.",
-    "Is it polite?",
-    "Is it clear?",
-    "Does it promise money back?",
-    "The last check finds a promise, so the draft does not go out.",
-    "Pause, and make a guess.",
-    "Three checks run at the same time.",
-    "What do you save?",
-    "You save time, and not money.",
-    "The wait is about as long as the slowest check, but you pay for all three.",
-    "Parallel calls cut the wait, and not the cost."
-   ],
+   "picture": "One reply and three checks as solid blocks. In a line, then side by side. The time gets short, the number of calls stays.",
    "more": {
-    "6": 2.3
-   }
-  },
-  {
-   "title": "A lead model splits the task",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The task of Nina, the lead model, two workers and one merged reply.",
+    "4": 2.3
+   },
    "lines": [
-    "Now Nina asks for more.",
-    "She wants to compare a bank payment with a card payment.",
-    "Nobody wrote a list of steps for that.",
-    "So a lead model picks the parts itself: the cost and the speed.",
-    "Two worker models answer, one for each part.",
-    "Then the lead merges the two answers into one reply."
+    "Now look at the last step. It asks three questions about each reply.",
+    "Is it polite? Is it clear? Does it promise money?",
+    "No check needs another one, so all three run at the same time. The third pattern: parallel calls.",
+    "Pause, and make a guess. What does Nina save, time or money?",
+    "She saves time. The wait is about as long as the slowest check.",
+    "But she still pays for three calls."
    ]
   },
   {
-   "title": "The head of the team",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The office: the head of the team at her desk, two clerks at their desks. The file goes out in two parts and two notes come back.",
+   "title": "When nobody knows the steps",
+   "picture": "The question of a customer, a lead block, and three worker blocks that come at their word.",
    "lines": [
-    "A bank does the same with a large and unusual case.",
-    "The head of the team reads the file, and she splits the work.",
-    "One clerk looks at the cost, and another clerk looks at the time.",
-    "Then she writes one answer from their two notes."
+    "One message fits no way of the router: is a bank payment better, or a card?",
+    "Nina has no list of steps for this question.",
+    "So a lead model reads it, and it writes the list: the cost, the speed and the risk.",
+    "Three workers get one part each. A worker is one more call to a model.",
+    "At the end, the lead makes one reply from the answers. The fourth pattern: a lead with workers."
    ]
   },
   {
-   "title": "The most expensive pattern",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Two bars to scale: the tokens of a chat, and fifteen times as many.",
+   "title": "What a lead costs",
+   "picture": "Five solid blocks, the calls. Then the floor of the opening with its many blocks, and a gate that lets only four through.",
    "lines": [
-    "This pattern fits research, because the next search depends on what the first one found.",
-    "But it is expensive.",
-    "Anthropic reported that its research system used about fifteen times the tokens of a chat.",
-    "Tokens are the pieces of text that you pay for.",
-    "Use a lead model only when nobody can list the parts in advance."
+    "Count the calls for this one reply: one for the list, three for the workers, and one at the end.",
+    "The lead picks the number of workers, and this is how fifty helpers can start.",
+    "Anthropic measured such systems: they used about fifteen times the tokens of a chat.",
+    "Tokens are small pieces of text, and you pay for each one.",
+    "So let your code set a limit, for example four workers. The lead cannot go over it.",
+    "You know this pattern from coding assistants that start other agents for a part of the work."
    ]
   },
   {
-   "title": "One writes, one grades",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The writer, the count of words in code, the judge. Round one fails because the date is missing, round two passes.",
+   "title": "One writes, one judges",
+   "picture": "A writer block and a judge block with the rule between them. The draft goes there and back. A counter with three rounds.",
    "lines": [
-    "For her next payment, Nina gets a short message.",
-    "One model writes it, and a second call grades it.",
-    "The second one is the judge.",
-    "First, plain code counts the words.",
-    "A draft that is too long fails at once, for free.",
-    "Then the judge reads the draft.",
-    "Does it state the amount and the date?",
-    "Does it promise nothing extra?",
-    "The first draft has no date, so the judge says what to repair.",
-    "The writer tries again, and the second draft passes."
+    "One of the three checks is hard: does the reply promise money? Many words can say this.",
+    "So a second call to a model reads the reply, with the rule next to it. This is the judge.",
+    "The judge says pass or fail, with one short reason.",
+    "After a fail, the writer gets the reason, and it writes again.",
+    "The fifth pattern: a writer with a judge. After three rounds with no pass, a person takes over.",
+    "But test the judge too. Nina graded twenty-four replies, six of them bad. The judge found two."
    ]
   },
   {
-   "title": "Two risks of the loop",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Left: writer and judge agree on a wrong draft. Right: three rounds and then a person.",
+   "title": "Read the plan before it runs",
+   "picture": "The message of the customer, the plan as three solid blocks, and a gate of code with its rules.",
    "lines": [
-    "This pattern has two risks.",
-    "The writer and the judge can agree on something wrong.",
-    "So test the judge on drafts that you graded yourself.",
-    "And a judge that never says yes keeps the loop alive.",
-    "So set a limit.",
-    "After three rounds with no pass, a person takes over."
+    "Now the bot gets tools: small functions that the model can ask for. One of them pays a bill.",
+    "A customer writes: pay nine hundred dollars for me. Here, a mistake costs money.",
+    "So the model first writes the full plan, a list of tool calls, and nothing runs.",
+    "Then plain code reads the plan. Does each tool exist? Does each step have the right values?",
+    "And is the amount allowed? The limit is five hundred dollars, so the answer is no.",
+    "The error goes back to the model, and it writes a new plan."
    ]
   },
   {
-   "title": "Write the plan before you pay",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The plan with two steps as JSON. Four checks in code. The amount of 900 is over the limit of 500. A new plan.",
+   "title": "The plan goes around the limit",
+   "picture": "The block with 900 breaks into 500 and 400. Both slide through the gate.",
    "lines": [
-    "Now Nina wants to pay nine hundred dollars.",
-    "A bad payment costs money, so a model first writes the full plan, with every step.",
-    "Nothing runs yet.",
-    "Then plain code reads the plan.",
-    "Does each tool exist?",
-    "Does each step have the right values?",
-    "Does a step repeat?",
-    "Is the amount under the limit?",
-    "The limit is five hundred dollars, so the plan fails.",
-    "The error goes back to the model, and it writes a new plan.",
-    "After three plans, a person takes the task."
+    "Nina runs this five times. In three runs, no plan passes, so a person takes over.",
+    "But one time, the new plan has two payments: five hundred, and then four hundred.",
+    "Each one is under the limit, so the code says yes.",
+    "And one time, the plan pays only five hundred, and it does not tell the customer."
    ]
   },
   {
-   "title": "The second person at the bank",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The office: a clerk with a payment form, a second person with the rules. The form goes back.",
+   "title": "Code knows only your rules",
+   "picture": "The check in the editor with two new lines. The two blocks come again, and the gate stays closed.",
    "lines": [
-    "The bank does the same with a large payment.",
-    "A clerk writes each step on a form, and no money moves yet.",
-    "A second person compares the form with the rules of the bank.",
-    "The amount is over the limit, so the form goes back.",
-    "The clerk is the model, and the second person is your code."
+    "The code did its job. It checks each rule that Nina wrote, and it knows no other rule.",
+    "So she writes two more. All payments of a plan together must stay under the limit.",
+    "And the sum must be the amount that the customer asked for.",
+    "Now both bad plans stop before a tool runs, and the terminal shows the reason.",
+    "Do not ask the model if its own plan is good. Let code check it."
    ]
   },
   {
-   "title": "Code checks only your rules",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The output of the plan checker for six plans. Two payments with two dates pass. The new rule stops them.",
+   "title": "Which pattern do you need?",
+   "picture": "Four questions with their pattern, one row after the other.",
    "lines": [
-    "Do not ask the model if its own plan is good.",
-    "Code is exact.",
-    "But code checks only the rules that you wrote.",
-    "In the lab, a double payment with two different dates still passes.",
-    "You add the rule that stops it.",
-    "Check a plan in code before anything runs."
+    "Start small. Nina wrote the rule in clear words: our team decides, and the customer does not.",
+    "Then even the large prompt kept this rule, in twelve of twelve replies.",
+    "So does one call pass your tests? Then stop there.",
+    "Can you write the list of steps? Then use a chain, in a support bot or in a nightly report.",
+    "Do you get different kinds of messages? Put a router in front of it.",
+    "Do some steps not need each other? Then run them at the same time.",
+    "Does nobody know the steps before the start? Only then use a lead with workers, and a limit."
    ]
   },
   {
-   "title": "How an agent fails",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A grid of runs with some red ones. Five kinds of failure come in one by one.",
+   "title": "Dos and don'ts",
+   "picture": "Two columns with four rows each.",
    "lines": [
-    "How often does the agent fail?",
-    "One run cannot tell you, so run a set of tasks, several times each.",
-    "An agent fails in a few ways that repeat.",
-    "The plan is bad, or the tool is wrong.",
-    "It sends wrong values, it wastes steps, or it does not stop."
+    "Do give each step one job, and write its result into the log.",
+    "Do test each step alone, with cases whose answer you know.",
+    "Do put a limit on workers, rounds and plans.",
+    "Do let code check all that code can check. It is free, and it does not guess.",
+    "Do not start with the largest pattern. Each new call costs time and money.",
+    "Do not trust a judge or a router that you did not test.",
+    "Do not let a plan move money before code has read it."
    ]
   },
   {
-   "title": "Keep three scores",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A score sheet: end state, rejected plans, cost. Few tools with clear names.",
+   "title": "The whole picture, and your turn",
+   "picture": "The way of a message through the finished app: router, chain of four blocks, lead with a gate, plan check. Below, the work for today.",
    "lines": [
-    "So keep three scores.",
-    "First, the end state: is the payment really there?",
-    "Second, the errors: how many plans did your code reject?",
-    "Third, the cost: how many steps, tokens and seconds did each task use?",
-    "More tools bring more wrong choices, so give the agent few tools, with clear names.",
-    "Name each kind of failure, because each one needs its own check."
-   ]
-  },
-  {
-   "title": "The simplest pattern that works",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The six rules come one by one, each with its small drawing. Then the lab with the plan checker.",
-   "lines": [
-    "Split one big prompt into small calls, and you can see which part fails.",
-    "Start with the simplest pattern.",
-    "Let your code fix the path when you can list the steps.",
-    "Use a lead model only when you cannot.",
-    "Put a limit on every loop.",
-    "And check a plan in code before it touches money.",
-    "Now go to the lab on the page.",
-    "Give the plan checker a plan that pays two times, and write the rule that stops it."
+    "One call is enough at the start. With more kinds of messages, the app of Nina grows.",
+    "A router picks the way, and a payment goes through the chain of small steps.",
+    "An open question goes to a lead with four workers at most.",
+    "A judge reads the replies, and code reads each plan before money moves.",
+    "Now it is your turn. Take one prompt of your own app that does more than one job.",
+    "Split it into two steps, write both results into the log, and count which step fails."
    ]
   }
- ],
- "fine": [
-  "routing"
  ]
 }

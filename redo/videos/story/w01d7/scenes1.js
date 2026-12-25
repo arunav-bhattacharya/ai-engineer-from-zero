@@ -85,9 +85,9 @@
 
   // step 7: what one call costs
   S[7] = function () {
-    var s = '', X = 96, W = 360, RX = 640, RW = 544, V = [RX + 26, RX + 188, RX + 366, RX + 518];
+    var s = '', X = 96, W = 360, RX = 664, RW = 520, V = [RX + 26, RX + 176, RX + 350, RX + 494];
     // the call is a glass box: the question is in it, the pages and the instructions drop in. The answer comes out of the bot
-    var GP = { x: 268, y: 296, rx: -10, ry: -15 }, B7 = [['i', 'Instructions', 76, -88, 'violet', 4, '@instructions'], ['p', 'Help pages', 94, 1, 'sand', 3, '@searches'], ['q', 'Question', 68, 86, 'sky', 0, '']], in7 = function (b) { return v3.on(GP, { x: 0, y: b[3], z: -18 }); }, BP = { x: 538, y: 268, ry: -20, rx: 2, s: .4 }, AN = { x: 196, y: 536, rx: -10, ry: -8 };
+    var GP = { x: 268, y: 296, rx: -10, ry: -15 }, B7 = [['i', 'Instructions', 76, -88, 'violet', 4, '@instructions'], ['p', 'Help pages', 94, 1, 'sand', 3, '@searches'], ['q', 'Question', 68, 86, 'sky', 1, '']], in7 = function (b) { return v3.on(GP, { x: 0, y: b[3], z: -18 }); }, BP = { x: 536, y: 268, ry: -20, rx: -14, s: .38 }, AN = { x: 196, y: 536, rx: -10, ry: -8 };
     s += w.txt(X, 134, 'One call of the bot', { on: 0 }, B) + v3.scene(v3.glass('g7', 312, 282, '', { d: 80, r: 26, e: 8 }) + B7.map(function (b) { return v3.solid('g7' + b[0], b[1], 274, b[2], b[4], { d: 48, fs: 24, r: 14 }); }).join('') + k.bot1('b7') + v3.solid('g7a', 'Answer', 196, 54, 'mint', { d: 40, fs: 24, r: 14 }), { on: 0 }, 'g7c', CAM);
     s += w.ar('M452,276 H464', [476, 276], { on: 4, wait: '@sends' }) + part(label(550, 344, 'Model'), { on: 0, now: ['2@model'] }) + w.txt(X, 482, 'The prompt: 2,000 tokens', { on: 5, now: [], wait: '@prompt' }, B) + w.txt(X + 216, 543, '300 tokens', { on: 7, wait: '@three' }, B) + w.ar('M560,372 C560,450 545,535 474,535', [460, 535], { on: 7, wait: '@answer' }, NAVY, { a: 180 });
     s += part('<rect class="sheet" x="' + RX + '" y="112" width="' + RW + '" height="272" rx="12"/>' + text(V[0], 152, 'The price of one call', B) + '<path d="M' + RX + ',172 H' + (RX + RW) + '" stroke="#C9D3E6" stroke-width="2"/>', KP({ on: 0 }));
@@ -97,7 +97,7 @@
     s += part('<rect class="hl" x="' + (RX - 6) + '" y="418" width="' + (RW + 12) + '" height="168" rx="15"/><rect class="sheet" x="' + RX + '" y="424" width="' + RW + '" height="156" rx="12"/><path d="M' + RX + ',436 v132" stroke="' + RED + '" stroke-width="4" stroke-linecap="round"/>' + text(RX + 26, 468, '100,000 calls each day') + '<text x="' + (RX + 26) + '" y="540" style="font-size:52px;font-weight:700;fill:#8E4636">$700 a day</text>', KP({ on: 9, now: ['9@seven'], wait: '@one' }));
     s += w.note(RX + RW, 620, 'List prices of one model, October 2026', { on: 6, wait: '@two' }, 'end');
     var rest = function (n) { put('g7', GP); put('b7', BP); B7.forEach(function (b) { put('g7' + b[0], n >= b[5] ? in7(b) : Object.assign({}, in7(b), { o: 0 })); }); put('g7a', n >= 7 ? AN : Object.assign({}, AN, { o: 0 })); }, go = {};
-    for (var n = 0; n < 10; n++) (function (n) { go[n] = function (mv) { rest(n);
+    for (var n = 0; n < 10; n++) (function (n) { go[n] = function (mv) { rest(n); if (!n) put('g7', Object.assign({}, GP, { ry: -34, z: -120 }));
       if (n === 1) v3.move('g7', mv, [[0, Object.assign({}, GP, { ry: -34, z: -120 }), v3.OUT], [1300, GP]]), v3.move('g7q', mv, v3.drop(in7(B7[2]), 700));
       if (n === 3) v3.move('g7p', mv, v3.drop(in7(B7[1]), L(3, '@searches')));
       if (n === 4) v3.move('g7i', mv, v3.drop(in7(B7[0]), L(4, '@instructions'))), up(mv, 'b7', BP, L(4, '@sends'));

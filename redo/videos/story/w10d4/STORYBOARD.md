@@ -1,240 +1,206 @@
-# Hide the number before the copy: storyboard
+# PII and privacy: storyboard
 
-**Claim:** Hide the number before the first copy, because each later copy keeps it.
+**Claim:** A mask on the screen comes too late, because the app already copied the number; hide it one time at the entry, before the prompt, the log and the trace.
 
-**The idea:** Zoe types her card number into a support chat. The team hides it on the screen, but the prompt, the log and the trace already have the full number. Her friend Carl makes the same mistake with his bank statement: he makes five copies for five landlords, and then he covers the account number. Zoe covers the number first and then copies. So the app masks the message at its entry, before the first copy.
+**The idea:** The support screen hides a card number, but one message left eight full copies in the app. Victor finds them, puts one mask at the entry, uses the Luhn check to tell a card from an order number, and closes two ways back: a cut before the mask, and a tool that opens the vault. The comparison comes one time: a pen and a copy machine.
 
 | Real thing | In the story |
 |---|---|
 | The card number | The account number on the statement |
-| The mask at the entry of the app | The black pen before the copy machine |
-| The prompt, the log and the trace | The five copies |
-| The last four digits | The end of the number that stays visible |
-| A mask that is only on the screen | Carl, who covers his page after the copies |
-| A tool that turns a token into the number | The key of the drawer with the original statement |
+| Prompt, log, trace | The five copies |
+| The clean screen | The page of Carl |
+| The mask at the entry | The pen of Zoe, before the copies |
 
 ## Where the comparison stops
 
-1. Zoe sees each copy that she makes. An app makes copies that nobody sees, such as a log line. Step 2 shows them, and step 17 says to search for them.
-2. Zoe sees each number on the page and knows what it is. The code knows only the forms that it was written for: steps 11 to 13.
-3. The card numbers are public test numbers. The account numbers, the names and the messages are examples that we wrote. The counts are real runs of qwen3.5:4b with pii.py and tracer.py of the lesson.
+1. The copy shop is in step 3, and step 4 gives each part its place. All other steps show software.
+2. Zoe sees each copy that she makes. An app makes copies that nobody sees, such as a log line.
+3. The company is the story. The card number is a public test number. The counts come from real runs on our computer (qwen3.5:4b, w10/pii.py, w10/safe_chat.py).
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Hidden on the screen | Software | 27 s |
-| 2 | One message, many copies | Software | 36 s |
-| 3 | Carl copies first | 3D | 30 s |
-| 4 | The pen came too late | Both | 26 s |
-| 5 | Zoe covers first | 3D | 28 s |
-| 6 | Mask at the entry | Both | 30 s |
-| 7 | Four steps in code | Software | 28 s |
-| 8 | Count again | Software | 30 s |
-| 9 | Hidden or removed | Software | 29 s |
-| 10 | Two copies, one number | Both | 37 s |
-| 11 | Too much black | Both | 26 s |
-| 12 | The last digit is a check | Software | 32 s |
-| 13 | What the check cannot do | Software | 32 s |
-| 14 | Mask first, then cut | Software | 27 s |
-| 15 | The key to the full number | Both | 35 s |
-| 16 | What others keep | Both | 29 s |
-| 17 | Try it | Both | 32 s |
+| 1 | Eight copies of one number |  | 38 s |
+| 2 | Where the copies come from |  | 34 s |
+| 3 | A pen and a copy machine |  | 29 s |
+| 4 | What each part means |  | 21 s |
+| 5 | One mask at the entry |  | 26 s |
+| 6 | Four steps in code |  | 29 s |
+| 7 | Ten messages, two versions |  | 25 s |
+| 8 | Which numbers are cards? |  | 25 s |
+| 9 | The last digit is a check |  | 31 s |
+| 10 | What the check cannot do |  | 29 s |
+| 11 | Mask first, then cut |  | 29 s |
+| 12 | The key to the vault |  | 30 s |
+| 13 | What do you have to hide? |  | 32 s |
+| 14 | Dos and don’ts |  | 39 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:34.
+Total: about 7:29.
 
-### 1. Hidden on the screen
+### 1. Eight copies of one number
 
-**Picture:** Zoe beside the support chat with her full card number and the answer of the model. At the right the screen of a support worker, with only the last four digits.
+**Picture:** A customer with a phone. At the right, a machine: the app. The card number goes in as a solid block, and eight copies come out in a fan. A dark cover drops only on the first one, the screen. The others stay readable and turn to clay. At the name of the topic, the cover comes down before the machine, and all the copies are covered.
 
-1. Zoe pays her bills with an app, and this month it charged her card twice.
-2. She asks in the support chat, and she types her full card number.
-3. A model writes the answer, and a support worker can read the chat too.
-4. On the screen of the worker, the app shows only the last four digits.
-5. The team says: the number is hidden, so it is safe.
-6. But where is the full number now?
+1. A customer types a full card number into the chat of your app.
+2. The support screen hides the number, so your team thinks that it is safe.
+3. But before that, the app made copies: in the prompt, in the log and in the trace.
+4. In our test, one message left eight full copies, and no person had planned them.
+5. Now one lost log file is enough, and a stranger has the card number.
+6. The cure is a PII mask: it hides personal data, such as this number, before the first copy.
+7. In this video, you find all the copies, hide the right numbers, and close the ways back.
 
-### 2. One message, many copies
+### 2. Where the copies come from
 
-**Picture:** The message at the left. The prompt, the log, the trace and the answer come one after the other, each with the full number. Then the count.
+**Picture:** Victor at the left. The path of one message through the app, with a counter at each place.
 
-1. We built such an app on our computer, and we followed the message.
-2. First, the app puts the message into the prompt: the text that goes to the model.
-3. Next, it writes the message and the answer into a log: a file about each chat.
-4. It also saves a trace: a record of each step in the app.
-5. And the model can repeat the number in its answer, as it did here.
-6. So we counted: one in the prompt, two in the log, four in the trace, and one in the answer.
-7. The app hid the number only on the screen.
+1. Victor is a developer, and he follows one message through this app.
+2. First, the app puts the message into the prompt, the text for the model, and this is copy one.
+3. Then it writes a log, a file about each chat, and there he finds the number two times.
+4. The trace is a record of each step in the app, and it has the number four times.
+5. And in this chat, the model repeated the number in its answer, so that makes eight.
+6. The screen is the last place, and only there somebody thought about the number.
 
-### 3. Carl copies first
+### 3. A pen and a copy machine
 
-**Picture:** The copy shop with Zoe and Carl. At the right the bank statement of Carl and five small copies that go to the landlords. Then the black line on his page only.
+**Picture:** A copy shop: Carl with his bank statement, five copies, and a black pen.
 
-1. At the same time, Zoe and her friend Carl look for a flat together.
-2. They ask for five flats, and each landlord wants to see that they can pay.
-3. So Carl prints his bank statement, and he makes five copies in a copy shop.
-4. He sends them to the five landlords.
-5. Then Zoe asks him: did you cover your account number?
-6. Carl takes a black pen, and he covers the number on his page.
-7. But the five landlords already have the full number.
+1. Carl looks for a flat, and five landlords want to see his bank statement.
+2. He makes five copies first, and he sends them away.
+3. Then he takes a black pen, and he covers the account number on his own page.
+4. His page looks safe, but the five landlords can still read the number.
+5. His friend Zoe takes the pen first, and then she makes her five copies.
+6. She used the pen only one time, and all five copies are safe.
 
-### 4. The pen came too late
+### 4. What each part means
 
-**Picture:** Three pairs in rows: the message and the statement, the copies of the app and the five copies, the clean screen and the page with the black line. Then the claim.
+**Picture:** A table with four rows: in the copy shop, in your app.
 
-1. The app and Carl made the same mistake.
-2. The message of Zoe is like the bank statement of Carl.
-3. The prompt, the log and the trace are like his five copies.
-4. And the clean screen is like his own page with the black line.
-5. The page looks safe, but the pen did not change the copies.
-6. So hide the number before the first copy, because each later copy keeps it.
+1. The account number is the card number in the message.
+2. The five copies are the prompt, the log, the trace and each other place that saves text.
+3. The page of Carl is the clean screen, and it changes nothing for the copies.
+4. The pen of Zoe is the mask at the entry, the first code that gets the message.
 
-### 5. Zoe covers first
+### 5. One mask at the entry
 
-**Picture:** The copy shop with Zoe at the copy machine. At the right her statement close up: the pen covers the number, the last four digits stay. Then five clean copies.
+**Picture:** A track of solid blocks: message, mask, then prompt, log and trace. Behind the mask, each block shows only the last four digits.
 
-1. Zoe prints her bank statement too, but she takes the pen first.
-2. A landlord needs her name and her income, but he does not need the account number.
-3. So she covers it, and she leaves only the last four digits.
-4. Zoe has two accounts, and these digits show her which account it is.
-5. Then she makes five copies, and each copy has the black line.
-6. She used the pen one time, and all five copies are safe.
+1. So Victor puts the mask at the entry of the app, before all other code.
+2. There, a short text replaces the full number: the word card, and the last four digits.
+3. Now the app makes its copies, and each copy gets only this short text.
+4. The support worker still knows the card, because the last four digits are there.
+5. And the model can still help, because it does not need the full number.
 
-### 6. Mask at the entry
+### 6. Four steps in code
 
-**Picture:** The message goes through the entry of the app. The mask changes the number. Then the prompt, the log and the trace get the masked text. Below each part its partner in the copy shop.
-
-1. In the app, the right place is the entry: the first code that gets the message.
-2. Here, the code replaces the card number with a short text that has the last four digits.
-3. This is the mask, and it does the work of the black pen.
-4. After the mask, the app makes its copies, as the copy machine does.
-5. So the prompt, the log and the trace get only the masked text.
-6. The model can explain a double charge without the card number.
-
-### 7. Four steps in code
-
-**Picture:** The function safe_chat as short real code. At the right what each step has: the masked message, the prompt, the masked answer, the log line.
+**Picture:** The editor with the real function, line by line.
 
 1. In the code, this is one function with four steps.
-2. First, it masks the message of the user, before other code can read it.
-3. Only the masked text goes to the model.
-4. The answer gets a mask too, because a model can also write a card number.
-5. At the end, the function writes the two masked texts into the log.
-6. If a developer moves the log line to the top, the full number is in the file again.
+2. First, it masks the message, before other code can read it.
+3. Then it sends only the masked text to the model.
+4. It masks the answer too, because a model can also write a card number.
+5. At the end, it writes the log, with the masked texts and the number of masked cards.
+6. If somebody moves the log line to the top, the full number is back in the file.
 
-### 8. Count again
+### 7. Ten messages, two versions
 
-**Picture:** Two groups of rows with ten squares: the mask only on the screen, and the mask at the entry. At the right the real answer to the masked question.
+**Picture:** Two rows of glass trays: mask on the screen, mask at the entry. Prompt, log, trace and answer, with ten tiles each.
 
-1. We asked the question of Zoe ten times in each version of the app.
-2. With the mask only on the screen, all ten prompts, logs and traces had the full number.
-3. In two of the ten answers, the model repeated it.
-4. With the mask at the entry, the number was in none of these places.
-5. And the answer still helps: it tells Zoe to look at her payments in the app.
-6. The support worker still knows the card, because the last four digits are there.
+1. Victor sends the same question ten times to each version of the app.
+2. In the old version, all ten prompts, all ten logs and all ten traces have the full number.
+3. In two of the ten answers, the model repeats it.
+4. In the new version, the number is in none of these places.
+5. And the answers are still useful, because the question is about a payment, not about digits.
 
-### 9. Hidden or removed
+### 8. Which numbers are cards?
 
-**Picture:** Two columns. Left masking: a screen with hidden digits and a database with all digits. Right truncation: a stored copy where the digits are gone. Below sixteen places for digits and what can stay.
+**Picture:** A chat with a card number and an order number. Both have sixteen digits. The simple rule hides both, and the support worker cannot find the order.
 
-1. How many digits can stay?
-2. An app can hide digits on a screen, and still have the full number in a database.
-3. The name for this is masking.
-4. An app can also remove digits from the stored copy, and then nobody can bring them back.
-5. The name for this is truncation.
-6. The payment industry has a rule: of sixteen digits, a stored copy keeps twelve at most.
-7. A model needs less, because the last four digits are enough.
+1. Now the mask must know which numbers it has to hide.
+2. A simple rule is: hide each number with sixteen digits.
+3. But the next customer asks about a late order, and this order number has sixteen digits too.
+4. The simple rule hides it, and the support worker cannot find the order.
+5. Such a mistake is a false alarm, and with many of them, somebody turns the mask off.
 
-### 10. Two copies, one number
+### 9. The last digit is a check
 
-**Picture:** Above Carl and two pages of his statement: on one the start is covered, on the other one the end. Below two stored forms of one card number, and the sixteen digits together.
+**Picture:** The digits of a card as solid blocks. Every second one is doubled, and the sum appears. Under it, the order number.
 
-1. Two safe copies can still make a problem.
-2. Carl sends a landlord a page, and he covers the start of the number.
-3. One week later, he sends a second page, and there he covers the end.
-4. The landlord puts the two pages together, and he can read the full number.
-5. Two systems can do the same: one keeps the first eight digits and the last four.
-6. The other one keeps the first six, and the digits from nine to twelve.
-7. Each copy follows the rule, but together they show all sixteen digits.
-8. So use one form of the number in all places.
+1. A card number has a check inside, because its last digit comes from the other digits.
+2. The check has the name of the man who invented it: the Luhn check.
+3. You start at the right, and you double every second digit.
+4. If a result is more than nine, you subtract nine, and then you add up all the digits.
+5. For our card, the sum is thirty, and it ends in zero, so the code hides the number.
+6. For the order, the sum is sixty-four, so the number stays readable.
 
-### 11. Too much black
+### 10. What the check cannot do
 
-**Picture:** Carl with a page where all numbers are black, and the landlord who gives it back. At the right the support chat with an order number, and the screen of the worker without it.
+**Picture:** One hundred thousand random numbers as a bar: one tenth passes. Then three texts that the code does not change.
 
-1. Now the app must know which numbers it has to hide.
-2. This time Carl is careful, and he covers all the numbers on his page.
-3. The landlord sends it back, because he cannot see the income.
-4. An app can make the same mistake.
-5. Zoe asks about a late order, and the order number has sixteen digits too.
-6. If the app hides each long number, the support worker cannot find the order.
+1. The check is not perfect, so Victor tests it.
+2. He takes one hundred thousand random numbers, and about one in ten passes the check.
+3. So the code still hides some order numbers, but far fewer than before.
+4. It also misses some card numbers: one had dots between the digits, and one was in words.
+5. And it finds no names and no addresses, because they have no check digit.
+6. So test the mask with texts of your own, and count what it misses.
 
-### 12. The last digit is a check
+### 11. Mask first, then cut
 
-**Picture:** The card number as sixteen digits. Below the doubled digits and the sum of thirty. Then the order number with the sum of sixty-four.
+**Picture:** A row of digit blocks and a blade: the cut goes through the card number. The mask after the cut sees only fourteen digits and does nothing. Then the other order.
 
-1. A card number has a check inside: its last digit comes from the other digits.
-2. The name is Luhn check, after the man who invented it.
-3. Start at the right, and double every second digit.
-4. If a result is more than nine, subtract nine, and then add all the digits.
-5. For the card of Zoe, the sum is thirty.
-6. It ends in zero, so the number passes, and the code hides it.
-7. For the order, the sum is sixty-four, so the code does not change the number.
+1. The number can also come back, and the first way is a cut.
+2. To save space, the trace keeps only the first three hundred characters of a text.
+3. In one long message, this cut goes through the card number.
+4. If the mask comes after the cut, it sees only fourteen digits, and that is no card.
+5. So these fourteen digits stay in the trace, and anyone can read them.
+6. If the mask comes first, only the last four digits can be left.
 
-### 13. What the check cannot do
+### 12. The key to the vault
 
-**Picture:** At the left ten squares, one of them passes. At the right four texts that went through the code, and what came out.
+**Picture:** A solid vault with the full number. A token goes to the app. An agent with a key opens the vault.
 
-1. We tested one hundred thousand random numbers, and about one in ten passed the check.
-2. So the code still hides some order numbers, but far fewer than before.
-3. And a number that passes is not always a real card.
-4. The code also misses some card numbers.
-5. We typed one with dots and one in words, and the code did not change them.
-6. It does not find names and addresses, because they have no check digit.
-7. So test the mask with your own examples, and count what it misses.
+1. The second way back is a tool.
+2. The payment system still needs the full number, so it keeps it in a vault, a locked database.
+3. The app gets only a random code for it, and this code is a token.
+4. A token from the vault is safe, because without the vault it says nothing.
+5. But some agents have a tool that changes the token back into the number.
+6. This tool is the key to the vault, so do not give it to an agent.
 
-### 14. Mask first, then cut
+### 13. What do you have to hide?
 
-**Picture:** A long message with a cut line through the card number. Below two orders of the work: cut and then mask, mask and then cut, each with the real end of the saved text.
+**Picture:** Three questions with an answer.
 
-1. The order of the work is also important in the trace.
-2. Our trace keeps only the first three hundred characters of a text.
-3. In this long message, the cut goes through the card number.
-4. If the mask comes after the cut, it sees only a part of the number.
-5. It does not find a card there, so fourteen digits stay in the trace.
-6. If the mask comes first, only the last four digits can stay.
+1. What do you have to hide in your app? Ask three questions about each text.
+2. Can the text have a card number, an account number or an email address?
+3. Then mask it at the entry, before the first copy.
+4. Does somebody really need the full number?
+5. Then keep it in one vault, and give the app only a token.
+6. Does the text go to another company, such as the provider of a model?
+7. Then ask how long this company keeps your texts, or use a local model for them.
 
-### 15. The key to the full number
+### 14. Dos and don’ts
 
-**Picture:** At the left Zoe at home with a drawer. At the right the vault, the app with its token, and the agent with a tool that gives the number back.
+**Picture:** Two columns, each line with its reason.
 
-1. The payment system still needs the full number, so one place must keep it.
-2. This place is the vault: a database with a lock, and very few programs can open it.
-3. The app gets only a token: a random code in place of the number.
-4. Zoe does the same at home: the original statement is in a locked drawer.
-5. Each person with the key can read it.
-6. Some agents have a tool that is such a key: it changes the token into the number.
-7. Then the agent can read card data, so do not give it this tool.
+1. Four things help.
+2. Search all your files for a test card number, because you do not know each copy.
+3. Mask the answer too, because a model can repeat what it read.
+4. Use one short form in all places, because two different halves make a full number.
+5. Delete the old logs, because the new mask does not change them.
+6. And do not do these three things.
+7. Do not hide the number only on the screen, because the copies are already there.
+8. Do not cut a text before the mask, because the mask cannot find half a number.
+9. Do not hide each long number, because people still need their order numbers.
 
-### 16. What others keep
+### 15. The whole picture, and your turn
 
-**Picture:** Three rows. A landlord with the copy, the provider of the model with its rules, and the chat with a notice that it is an AI.
+**Picture:** The full path as solid blocks: message, mask, prompt, log, trace, answer, and the vault apart. Under it, one task for the project of the viewer.
 
-1. Zoe also asks each landlord how long he keeps her copy.
-2. Ask the provider of your model the same question.
-3. The provider of Claude, for example, can keep a chat for two years if a safety check marks it.
-4. Our app sends a chat with a card number only to a local model.
-5. So this chat never leaves the computer.
-6. The law has rules too: in the EU, a chatbot must tell people that it is not a person.
-
-### 17. Try it
-
-**Picture:** A list with things to do. At the right the new flat with Zoe and Carl, and the copies of the other landlords. Then the claim.
-
-1. Send a public test card number to your own app.
-2. Then search for it in each place that saves text: logs, traces and test data.
-3. Send an order number too, and check that you can still read it.
-4. Delete the old logs, because they still have the full numbers.
-5. In the end, one landlord said yes, and Zoe and Carl got the flat.
-6. The other four still have a copy from Zoe, but not her account number.
-7. Hide the number before the first copy, because each later copy keeps it.
+1. Look at the message one more time.
+2. The mask stands at the entry, and it hides only the numbers that pass the check.
+3. The prompt, the log, the trace and the answer get the last four digits.
+4. The full number is only in the vault, and no agent has the key.
+5. Now send a public test card number to an app of your own.
+6. Search for it in the logs, in the traces and in your test data.
+7. Each file that you find is one more copy to clean.

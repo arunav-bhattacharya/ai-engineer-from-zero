@@ -1,105 +1,76 @@
-/* Steps 1 to 7: the question, the two printers, six cards, the sum, the map, thirty real tries. */
+/* Steps 2 to 8: the pull request, the old printer, the sum, thirty tries, the division, two numbers that mislead */
 (function () {
-  var S = KIT.S, k = KIT, t = k.q1, draw = k.draw, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, at = t.at, RED = t.RED, BLUE = t.BLUE, bold = t.bold, L = k.when;
+  var k = KIT, S = k.S, t = k.q1, w4 = k.work, v = k.studio, F = k.tokd, draw = k.draw, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, at = t.at, RED = t.RED, BLUE = t.BLUE, bold = t.bold, L = k.when;
   var printer = function (g, o, f) { var q = at(g, 20, 39, 29.5); return part(draw('OldPrinter', q[0], q[1], g.f, f || {}), KP(o)); };
   k.q1.printer = printer;
 
-  // step 1: the question of Alice, a wrong answer, two models
-  S[1] = function () {
-    var s = '', C = k.chatPlace({ name: 'Alice', app: 'Bill app', x: 226, y: 112, w: 456, h: 486, nx: 146, ny: 470 });
-    s += C.who({ on: 1, now: ['1@alice'] }) + C.win({ on: 1, wait: '@app' }) + C.q(176, t.MESSY, { on: 1, wait: '@did' });
-    s += C.a(308, ['Yes, your payment went through', 'but it was unsuccessful due to a', 'returned payment fee of $25.', 'Your remaining balance is $84.20.'], { on: 2, now: ['2@yes'], wait: '@yes' }, '#F3DFD8');
-    s += t.paper(740, 112, 440, 166, 'In the records', '#8793AC', { on: 3, now: ['3@payment'], wait: '@payment' }) + t.row(740, 208, 440, 'Payment', 'failed', { on: 3, now: ['3@failed'], wait: '@failed' }) + t.row(740, 254, 440, 'Still to pay', '$41.75', { on: 3, now: ['3@still'], wait: '@forty' });
-    s += t.model(800, 366, .52, '', { on: 2, now: ['2@small', '4@small'], wait: '@small' }) + t.line(868, 358, 'Small model, low price', { on: 2, now: [], wait: '@cheap' }, bold) + t.line(868, 392, 'wrong in most tries', { on: 4, now: ['4@wrong'], wait: '@wrong' });
-    s += t.model(800, 484, .74, '', { on: 5, now: ['5@large'], wait: '@large' }) + t.line(868, 476, 'Large model, higher price', { on: 5, wait: '@price' }, bold) + t.line(868, 510, 'right more often', { on: 5, wait: '@more' });
-    s += part(label(960, 580, 'Which costs less for one right answer?'), { on: 6, now: ['6@costs'], wait: '@costs' }) + t.note(236, 630, 'Real answer of a small model on our computer', { on: 2, wait: '@through' });
-    return { s: s };
-  };
-
-  // step 2: the printer at home and the copy shop
-  S[2] = function () {
-    var H = { x: 296, y: 334, f: 1.3 }, G = { x: 946, y: 346, f: 1.24 }, s = '', q;
-    s += part(draw('HomeDesk', H.x, H.y, H.f, {}), KP({ on: 0 })) + printer(H, { on: 0, now: ['3@old'] }, {}) + t.alice(H, -34, -8, { on: 0, now: ['1@alice'] }, { pose: 'stand' });
-    s += part(label(296, 500, 'Old printer at home'), { on: 3, now: ['3@old'], wait: '@old' }) + part(label(296, 556, 'One card: 30 cents'), { on: 3, now: ['3@thirty'], wait: '@thirty' });
-    s += t.inv(620, 220, 136, 'clean', { on: 2, now: ['2@invitations'], wait: '@invitations' }) + part(label(620, 312, '20 cards'), { on: 2, now: ['2@twenty'], wait: '@invitations' });
-    s += part(draw('CopyShop', G.x, G.y, G.f, {}), KP({ on: 4, wait: 0 })); q = at(G, 40, 24); s += part(draw('ShopCopier', q[0], q[1], G.f, { sheet: 1 }), KP({ on: 4, now: ['4@copy'], wait: 0 }));
-    s += t.fig(G, -44, 26, { on: 4, wait: 0 }, Object.assign({}, t.WORKER)); q = at(G, -44, 4); s += part(draw('ShopCounter', q[0], q[1], G.f, {}), KP({ on: 4, wait: 0 }));
-    s += part(label(946, 500, 'Copy shop'), { on: 4, now: ['4@shop'], wait: '@shop' }) + part(label(946, 556, 'One card: 60 cents'), { on: 4, now: ['4@sixty'], wait: '@sixty' });
-    s += part(arrow('M786,556 H446', [430, 556], GREEN, { a: 180 }), { on: 5, cls: 'draw keep', wait: '@half' }) + part(label(616, 600, 'Half the price?'), { on: 5, now: ['5@half'], wait: '@half' });
-    return { s: s };
-  };
-
-  // step 3: a test sheet and six cards
   var COL = [700, 880, 1060], ST = ['stripe', 'skew', 'clean'];
+  // step 2: the pull request with one changed line, the comment, and the question of the reviewer
+  S[2] = function () {
+    var s = '', X = 96, W = 700;
+    s += w4.pr(X, 108, W, 208, 'Cheaper model', 58, { on: 0, now: ['1@pull'] }) + w4.txt(X + 26, 194, 'app/config.py', { on: 0 }, { c: 'k' }) + w4.src(X + 14, 234, W - 28, ' ', 'MODEL = ' + F.s('"large"'), { on: 0, now: ['1@large'] }, 'del') + w4.src(X + 14, 278, W - 28, ' ', 'MODEL = ' + F.s('"small"'), { on: 0, now: ['1@small'] }, 'add');
+    s += w4.block(X, 344, W, 62, 'Teammate: 20 times cheaper for each token', '#F1F3F7', '#8793AC', { on: 2, now: ['2@twenty'], wait: '@writes' }) + w4.who('Olivia', 1010, 292, 1.6, { on: 0, now: ['4@olivia'] }) + part(label(1010, 400, 'How often is it right?'), { on: 4, now: ['4@right'], wait: '@often' });
+    s += w4.txt(X, 470, 'Tokens', { on: 3, wait: 0 }, B) + ['Did', 'my', 'water', 'pay', 'ment', 'go', 'through', '?'].map(function (q, i) { return w4.block(X + 110 + i * 122, 440, 112, 50, q, '#DCE8FA', '#7FA6E8', { on: 3, now: ['3@token'], wait: L(3, '@small') + i * 70 }); }).join('') + part(label(0, 526, 'You pay for each one, read or written', null, { left: X + 110 }), { on: 3, now: ['3@pay'], wait: '@pay' }) + part(label(0, 526, 'First a test, then the merge', null, { right: 1184 }), { on: 5, now: ['5@test'], wait: '@test' }) + w4.note(X, 592, 'The cut into tokens is an example', { on: 3, wait: '@piece' });
+    return { s: s };
+  };
   S[3] = function () {
     var g = t.HOME, s = part(draw('HomeDesk', g.x, g.y, g.f, {}), KP({ on: 0 }));
-    s += printer(g, { on: 0, off: '1@test' }, {}) + printer(g, { on: 1, now: ['1@test'], off: 2, wait: '@test' }, { sheet: 'test' }) + printer(g, { on: 2, now: ['2@prints'], wait: '@prints' }, { sheet: 'stripe' });
-    s += t.alice(g, -34, -10, { on: 0, now: ['1@she', '2@she'] }, { pose: 'stand' });
-    s += t.inv(700, 540, 116, 'test', { on: 1, now: ['1@ink'], wait: '@test+500' }) + part(label(0, 540, 'Test sheet', null, { left: 780 }), { on: 1, now: ['1@test'], wait: '@test+500' });
-    COL.forEach(function (x, i) { [180, 310].forEach(function (y, j) { s += t.inv(x, y, 144, ST[i], { on: 2, now: [[3, 4, 5][i] + '@two'], wait: L(2, '@six') + (j * 3 + i) * 260 }); }); });
-    s += part(label(700, 408, 'A stripe'), { on: 3, now: ['3@stripe'], wait: '@stripe' }) + part(label(880, 408, 'Crooked'), { on: 4, now: ['4@crooked'], wait: '@crooked' }) + part(label(1060, 408, 'Clean'), { on: 5, now: ['5@clean'], wait: '@clean' });
-    s += t.note(880, 456, 'too thick for this printer', { on: 4, wait: '@thick' }, 'middle');
+    s += printer(g, { on: 0, off: '4@prints' }, {}) + printer(g, { on: 4, now: ['4@prints'], wait: '@prints' }, { sheet: 'stripe' });
+    s += t.alice(g, -34, -10, { on: 0, now: ['1@alice', '4@she'] }, { pose: 'stand' });
+    COL.forEach(function (x, i) { [180, 310].forEach(function (y, j) { s += t.inv(x, y, 144, ST[i], { on: 4, now: [['4@stripe', '4@crooked', '5@clean'][i]], wait: L(4, '@six') + (j * 3 + i) * 260 }); }); });
+    s += part(label(700, 408, 'A stripe'), { on: 4, now: ['4@stripe'], wait: '@stripe' }) + part(label(880, 408, 'Crooked'), { on: 4, now: ['4@crooked'], wait: '@crooked' }) + part(label(1060, 408, 'Clean'), { on: 5, now: ['5@clean'], wait: '@clean' });
+    s += part(label(300, 566, 'At home: 30 cents for a card'), { on: 2, now: ['2@thirty'], wait: '@thirty' }) + part(label(880, 540, 'Copy shop: 60 cents for a card'), { on: 3, now: ['3@sixty'], wait: '@sixty' });
     return { s: s };
   };
-
-  // step 4: the four spoiled cards go into the bin, the sum of the two places
   S[4] = function () {
     var X = [160, 300, 460], s = '', go = {}, b = [300, 560], F = [], fly;
     s += part(k.halo(b[0], b[1], 74, 32) + draw('PaperBin', b[0], b[1], 2.9, {}), KP({ on: 0, now: ['1@bin'] }));
     X.forEach(function (x, i) { [160, 268].forEach(function (y, j) { var id = 'cd' + i + j; s += t.inv(x, y, 122, ST[i], { on: 0, now: i === 2 ? ['3@two'] : [] }, i < 2 ? id : ''); if (i < 2) F.push([id, x, y]); }); });
     s += part(label(300, 612, '4 cards: also paid'), { on: 1, now: ['1@paid'], wait: '@paid' }) + part(label(460, 344, '2 clean cards'), { on: 3, now: ['3@two'], wait: '@two' });
-    s += t.paper(630, 112, 550, 262, 'Old printer at home', '#74977A', { on: 2, now: ['2@six'], wait: '@six' }) + t.row(630, 208, 550, '6 cards for 30 cents each', '$1.80', { on: 2, now: ['2@eighty'], wait: '@thirty' }) + t.row(630, 254, 550, 'Clean cards', '2', { on: 3, now: ['3@two'], wait: '@two' }) + t.row(630, 300, 550, 'One clean card: $1.80 ÷ 2', '90 cents', { on: 3, now: ['3@ninety'], wait: '@ninety' }) + t.row(630, 346, 550, 'Test sheet', 'comes on top', { on: 4, now: ['4@test'], wait: '@test' });
-    s += t.paper(630, 408, 550, 120, 'Copy shop', NAVY, { on: 5, now: ['5@copy'], wait: '@copy' }) + t.row(630, 504, 550, 'One clean card', '60 cents', { on: 5, now: ['5@sixty'], wait: '@sixty' });
-    s += t.pic('CardPile', 690, 606, 1.5, { on: 6, now: ['6@party'], wait: '@takes' }, { n: 8 }) + part(label(0, 600, 'Party cards from the copy shop', null, { left: 750 }), { on: 6, now: ['6@shop'], wait: '@shop' });
-    fly = function (f, i) { return function (mv) { var w = L(1, '@spoiled') + i * 320, dx = b[0] - f[1], dy = b[1] - 120 - f[2]; k.fly(f[0], mv, [[0, [0, 0], 1], [w, [0, 0], 1, 'cubic-bezier(.4,.1,.4,1)'], [w + 760, [dx, dy], 1, 'ease-in'], [w + 1080, [dx, dy + 60], 0]]); }; };
+    s += t.paper(630, 112, 550, 262, 'Old printer at home', '#74977A', { on: 2, now: ['2@six'], wait: '@six' }) + t.row(630, 208, 550, '6 cards for 30 cents each', '$1.80', { on: 2, now: ['2@eighty'], wait: '@thirty' }) + t.row(630, 254, 550, 'Clean cards', '2', { on: 3, now: ['3@two'], wait: '@two' }) + t.row(630, 300, 550, 'One clean card: $1.80 ÷ 2', '90 cents', { on: 3, now: ['3@ninety'], wait: '@ninety' });
+    s += t.paper(630, 408, 550, 120, 'Copy shop', NAVY, { on: 4, now: ['4@copy'], wait: '@copy' }) + t.row(630, 504, 550, 'One clean card', '60 cents', { on: 4, now: ['4@sixty'], wait: '@sixty' });
+    s += t.pic('CardPile', 690, 606, 1.5, { on: 5, now: ['5@printer'], wait: '@cheap' }, { n: 8 }) + part(label(0, 600, 'The cheap printer is the expensive one', null, { left: 750 }), { on: 5, now: ['5@expensive'], wait: '@expensive' });
+    fly = function (f, i) { return function (mv) { var w = L(1, '@bad') + i * 320, dx = b[0] - f[1], dy = b[1] - 120 - f[2]; k.fly(f[0], mv, [[0, [0, 0], 1], [w, [0, 0], 1, 'cubic-bezier(.4,.1,.4,1)'], [w + 760, [dx, dy], 1, 'ease-in'], [w + 1080, [dx, dy + 60], 0]]); }; };
     go[1] = function (mv) { F.forEach(function (f, i) { fly(f, i)(mv); }); };
-    [2, 3, 4, 5, 6].forEach(function (n) { go[n] = function () { F.forEach(function (f) { k.fly(f[0], false, [[0, [b[0] - f[1], b[1] - 60 - f[2]], 0]]); }); }; });
+    [2, 3, 4, 5].forEach(function (n) { go[n] = function () { F.forEach(function (f) { k.fly(f[0], false, [[0, [b[0] - f[1], b[1] - 60 - f[2]], 0]]); }); }; });
     return { s: s, go: go };
   };
-
-  // step 5: each part has its place
+  // step 5: the sum out of blocks, and the check in code
   S[5] = function () {
-    var X = 85, W = 430, X2 = 660, W2 = 520, y0 = 200, g = 82, s = t.card2(X, 112, W, 460, { on: 1, wait: 300 }) + t.card2(X2, 112, W2, 460, { on: 1, wait: '@app' }) + t.line(X + 124, 150, 'Printing', { on: 1, wait: 300 }, bold) + t.line(X2 + 96, 150, 'An app with a model', { on: 1, wait: '@app' }, bold);
-    var net = function (x, y, z) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + k.net('') + '</g>'; };
-    var ic = [draw('OldPrinter', X + 62, y0 + 14, .82, {}), draw('ShopCopier', X + 58, y0 + g + 22, .74, {}), P0(X + 62, y0 + 2 * g), '<text x="' + (X + 62) + '" y="' + (y0 + 3 * g + 9) + '" text-anchor="middle" style="' + bold + '">30 ¢</text>', PRO.invite(X + 62, y0 + 4 * g, 66, 'clean')];
-    var i2 = [net(X2 + 50, y0, .34), net(X2 + 50, y0 + g, .5), '<rect x="' + (X2 + 22) + '" y="' + (y0 + 2 * g - 16) + '" width="56" height="32" rx="7" fill="#E6ECF6"/>' + text(X2 + 50, y0 + 2 * g + 8, 'pay', { a: 'middle' }), '<text x="' + (X2 + 50) + '" y="' + (y0 + 3 * g + 9) + '" text-anchor="middle" style="' + bold + '">$</text>', t.sq(X2 + 50, y0 + 4 * g, 'v')];
-    [['Old printer', 'Small model', '', 2, '@printer', '@small'], ['Copy shop', 'Large model', '', 2, '@copy', '@large'], ['Sheet of paper', 'Token', 'a small piece of text', 3, '@sheet', '@token'], ['Price of a sheet', 'Price of a token', '', 4, '@price', '@token'], ['Clean card', 'Right answer', '', 5, '@clean', '@right']].forEach(function (q, i) {
-      var y = y0 + i * g, n = q[3];
-      s += part('<rect class="hl" x="' + (X + 112) + '" y="' + (y - 24) + '" width="' + (W - 126) + '" height="48" rx="8"/>' + ic[i] + text(X + 124, y + 8, q[0]), KP({ on: n, now: [n + q[4]], wait: q[4] }));
-      s += part('<rect class="hl" x="' + (X2 + 84) + '" y="' + (y - 24) + '" width="' + (W2 - 98) + '" height="48" rx="8"/>' + i2[i] + text(X2 + 96, y + 8, q[1], B) + (q[2] ? text(X2 + 200, y + 8, q[2]) : ''), KP({ on: n, now: [n + q[5]], wait: q[5] }));
-      s += part(arrow('M' + (X + W + 12) + ',' + y + ' H' + (X2 - 28), [X2 - 14, y], NAVY), { on: n, cls: 'draw keep', wait: q[5] });
-    });
-    s += part(label(632, 612, 'The cost per successful task'), { on: 6, now: ['6@cost'], wait: '@cost' });
-    return { s: s };
+    var s = '', T = { rx: -10, ry: -10 }, html = v.solid('s5t', 'Tokens of all tries', 470, 92, 'sand', { d: 80, fs: 33, r: 16 }) + v.solid('s5l', '', 540, 14, 'slate', { d: 60, r: 7 }) + v.solid('s5r', 'Right answers', 470, 92, 'mint', { d: 80, fs: 33, r: 16 }) + v.solid('s5e', '=', 74, 74, 'slate', { d: 50, fs: 44, r: 14 }) + v.solid('s5c', 'Cost per successful task', 440, 130, 'blue', { d: 90, fs: 32, r: 18 }), at = function (x, y) { return Object.assign({ x: x, y: y }, T); };
+    var th = [['s5t', [[3, at(352, 192), 'drop', L(3, '@tokens') - 200]]], ['s5l', [[3, at(352, 268), 'slide', L(3, '@divides') - 200, 600]]], ['s5r', [[3, at(352, 346), 'drop', L(3, '@right') - 200]]], ['s5e', [[3, at(694, 268), 'drop', L(3, '@right') + 500]]], ['s5c', [[3, at(966, 268), 'drop', L(3, '@right') + 800, 760]]]];
+    s += v.scene(html, { on: 0 }, 's5s', k.cam3) + part(label(0, 126, 'The same sum as for the cards', null, { left: 96 }), { on: 1, off: 3, now: ['1@sum'], wait: '@sum' });
+    s += [['A card', 'One try', '@try', NAVY], ['A clean card', 'A right answer', '@answer', GREEN]].map(function (q, i) { return k.duo(96 + i * 372, 190, 344, q[0], q[1], { on: 2, off: 3, now: ['2' + q[2]], wait: i ? '@clean' : '@card' }, q[3], 0, { on: 2, off: 3, wait: q[2] }); }).join('');
+    s += w4.ide(96, 452, 1088, 128, 'the check of one question', { on: 4, now: ['4@code', '5@check'], wait: '@code' }) + w4.src(108, 536, 1064, ' ', 'amounts(answer) == {' + F.n('41.75') + '} ' + F.k('and') + ' ' + F.s('"fail"') + ' ' + F.k('in') + ' answer.lower()', { on: 5, now: ['5@failed', '5@dollars'], wait: '@writes' });
+    return { s: s, go: k.d3(5, th) };
   };
-  function P0(x, y) { return '<rect x="' + (x - 17) + '" y="' + (y - 23) + '" width="34" height="46" rx="2.5" fill="#fff" stroke="#B4BFD0" stroke-width="1.4"/><path d="M' + (x - 10) + ',' + (y - 11) + ' h20 m-20,9 h20 m-20,9 h13" stroke="#A9B5CD" stroke-width="2.6" stroke-linecap="round"/>'; }
-
-  // step 6: three questions, ten times each, and the check in code
+  // step 6: thirty real tries in three trays
   S[6] = function () {
-    var s = t.model(166, 316, .76, '', { on: 1, now: ['1@small'], wait: '@small' }) + part(label(166, 404, 'Small model'), { on: 1, now: ['1@small'], wait: '@small' });
-    var Y = [112, 252, 442], H = [116, 166, 116], T = [['Simple', ['How much is due on bill', 'BILL-1001?'], 3, '@simple', ['amounts(a) == {84.2}'], '$84.20'], ['Messy', t.MESSY, 4, '@messy', ['amounts(a) == {41.75}', 'and "fail" in a.lower()'], ''], ['No answer', ['How much is due on my gas bill?'], 5, '@gas', ['not amounts(a)'], '']];
-    T.forEach(function (q, i) {
-      var y = Y[i], h = H[i];
-      s += part('<rect class="hl" x="268" y="' + (y - 6) + '" width="428" height="' + (h + 12) + '" rx="13"/><rect class="sheet" x="274" y="' + y + '" width="416" height="' + h + '" rx="10"/><path d="M274,' + (y + 10) + ' v' + (h - 20) + '" stroke="' + BLUE + '" stroke-width="4" stroke-linecap="round"/>', KP({ on: 2, now: [q[2] + q[3]], wait: L(2, '@three') + i * 260 })) + part(text(668, y + 34, '10 times', { a: 'end' }), KP({ on: 2, now: [], wait: L(2, '@ten') + i * 200 }));
-      s += part(text(296, y + 34, q[0], B), KP({ on: q[2], wait: q[3] })) + part(q[1].map(function (l, j) { return text(296, y + 68 + j * 32, l); }).join(''), KP({ on: q[2], wait: q[3] + (i === 2 ? '' : '+400') }));
-      s += part('<rect class="hl" x="744" y="' + (y + h / 2 - 20 * q[4].length - 14) + '" width="436" height="' + (40 * q[4].length + 28) + '" rx="10"/>' + q[4].map(function (l, j) { return k.mono(760, y + h / 2 + 8 + (j - (q[4].length - 1) / 2) * 38, l); }).join(''), KP({ on: 6, now: ['6@code'], wait: L(6, '@code') + i * 260 })) + part(arrow('M698,' + (y + h / 2) + ' H726', [738, y + h / 2], NAVY), { on: 6, cls: 'draw keep', wait: L(6, '@code') + i * 260 });
-    });
-    s += t.note(296, 596, 'Real test on our computer (qwen3.5:4b)', { on: 1, wait: '@real' }) + part(label(0, 596, 'The check: code', null, { left: 760 }), { on: 6, now: ['6@check'], wait: '@check' });
+    var s = '', T = { rx: -10, ry: -8 }, Y = [180, 328, 476], N = [10, 4, 8], Q = [['Simple', 'How much is due?', 2, '@simple'], ['Messy', 'did it go thru, and ...', 3, '@messy'], ['No answer', 'My gas bill?', 4, '@without']], html = '', th = [], w = L(5, '@twenty');
+    Q.forEach(function (q, r) { var P = Object.assign({ x: 726, y: Y[r] }, T), i; html += v.glass('t6g' + r, 560, 100, '', { d: 60, r: 20, e: 7 }); th.push(['t6g' + r, [[q[2], P, 'slide', L(q[2], q[3]) - 200, 600]]]); s += w4.txt(96, Y[r] - 6, q[0], { on: q[2], now: [], wait: q[3] }, B) + w4.txt(96, Y[r] + 28, q[1], { on: q[2], wait: q[3] }, { c: 'k' }) + part(text(1184, Y[r] + 10, N[r] + ' of 10', { a: 'end', s: 'font-size:28px;font-weight:700' }), KP(r === 2 ? { on: 5, wait: '@thirty' } : { on: 6, wait: r ? '@messy' : '@simple' }));
+      for (i = 0; i < 10; i++) { var I = v.on(P, { x: -239 + i * 53, y: 0, z: -12 }); html += v.solid('t6w' + r + i, '', 44, 58, 'sky', { d: 30, r: 10 }) + v.solid('t6x' + r + i, '', 44, 58, i < N[r] ? 'mint' : 'clay', { d: 30, r: 10 }); th.push(['t6w' + r + i, [[q[2], I, 'drop', L(q[2], q[3]) + 150 + i * 45, 480], [5, 0, 'cut', w + (r * 10 + i) * 30]]], ['t6x' + r + i, [[5, I, 'in', w + (r * 10 + i) * 30 - 40]]]); } });
+    s += v.scene(html, { on: 0 }, 't6s', k.cam3) + part(label(0, 126, 'Three questions, ten times each', null, { left: 96 }), { on: 1, off: 2, now: ['1@three'], wait: '@three' }) + part(label(0, 572, '22 of 30 are right', null, { left: 96 }), { on: 5, now: ['5@twenty'], wait: '@twenty' }) + w4.note(1184, 580, 'Real runs of qwen3.5:4b', { on: 5, wait: '@small' }, 'end');
+    return { s: s, go: k.d3(6, th) };
+  };
+  // step 7: the real output of the script, and the price of each question
+  S[7] = function () {
+    var s = '', X = 96, W = 1088, z = 640 / 8651, R = [['All three', 3403, 2, '@three', NAVY, '3,403'], ['Simple', 2523, 3, '@two', '#5C8FD6', '2,523'], ['Messy', 8651, 4, '@eight', '#C4604A', '8,651']];
+    s += w4.term(X, 108, W, 164, 'w10/cost_per_success.py', { on: 0, now: [] }) + [['small model, all docs: 22 of 30 pass, 72,698 input + 2,170 output tokens', 1, '@tries', ['1@tokens']], ['  3,403 tokens per pass', 2, '@costs', ['2@costs']]].map(function (q, i) { return w4.cmd(X + 12, 190 + i * 46, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += w4.txt(X, 326, 'Tokens for one right answer', { on: 2, wait: '@costs' }, B) + w4.txt(1184, 326, '74,868 / 22', { on: 2, wait: '@divide' }, { a: 'end', c: 'k' });
+    s += R.map(function (q, i) { var y = 352 + i * 68; return w4.txt(X, y + 32, q[0], { on: q[2], wait: q[3] }) + part('<rect x="250" y="' + y + '" width="' + q[1] * z + '" height="46" rx="10" fill="' + q[4] + '"/>' + text(250 + q[1] * z + 18, y + 32, q[5], B), KP({ on: q[2], now: [], wait: q[3] })); }).join('');
+    s += part(label(0, 590, '6 of 10 tries failed', null, { left: 250 }), { on: 4, now: ['4@failed'], wait: '@six' }) + part(label(0, 590, 'The price depends on the question', null, { right: 1184 }), { on: 5, now: ['5@depends'], wait: '@depends' });
     return { s: s };
   };
-
-  // step 7: thirty tries, the division, a bar for each question
-  S[7] = function () {
-    var s = '', N = [10, 4, 8], R = ['Simple', 'Messy', 'No answer'], x0 = 250, y0 = 138, z = 640 / 8651;
-    R.forEach(function (r, i) {
-      var y = y0 + i * 52, j; s += t.line(85, y + 8, r, { on: 0 }, bold);
-      for (j = 0; j < 10; j++) s += part(t.sq(x0 + j * 43, y, '', 36), KP({ on: 0, off: j < N[i] ? '2@answers' : '2@eight' })) + part(t.sq(x0 + j * 43, y, j < N[i] ? 'v' : 'x', 36), KP({ on: 2, wait: j < N[i] ? L(2, '@answers') + (i * 10 + j) * 22 : L(2, '@eight') + j * 40 }));
+  S[8] = function () {
+    var s = '', x = 420, z = 560 / 3403, Y = [168, 308, 448], T = [['All tries count', 'as right answers', 2496, 2, '@divide', '@two', '#C6D3E8', '74,868 ÷ 30'], ['Failed tries', 'left out', 2330, 4, '@leave', '@two', '#C6D3E8', '51,260 ÷ 22'], ['The full count', '', 3403, 6, '@full', '@full+300', NAVY, '74,868 ÷ 22']];
+    s += t.line(x, 124, 'Tokens for one right answer', { on: 1, wait: '@numbers' }, bold);
+    T.forEach(function (q, i) {
+      var y = Y[i];
+      s += t.line(96, y + (q[1] ? -6 : 8), q[0], { on: q[3], wait: q[4] }, bold) + (q[1] ? t.line(96, y + 26, q[1], { on: q[3], wait: q[4] }) : '') + t.bar(x, y, q[2] * z, String(q[2]).replace(/(\d)(\d{3})$/, '$1,$2'), { on: q[3], now: [q[3] + q[4]], wait: q[5] }, q[6], 44) + part('<text x="' + (x + 18) + '" y="' + (y + 8) + '" style="fill:' + (i === 2 ? '#fff' : NAVY) + '">' + q[7] + '</text>', KP({ on: q[3], wait: q[5] }));
     });
-    s += t.paper(740, 106, 440, 246, 'The small model, all help pages', '#8793AC', { on: 1, wait: '@tokens' }) + t.row(740, 202, 440, 'All tokens', '74,868', { on: 1, now: ['1@tokens', '3@tokens'], wait: '@tokens' }) + t.row(740, 248, 440, 'Right answers', '22 of 30', { on: 2, now: ['2@answers', '3@right'], wait: '@answers' }) + t.row(740, 294, 440, 'One right answer', '3,403', { on: 4, now: ['4@one'], wait: '@three' });
-    s += part('<path d="M764,264 H1156" stroke="#2C4273" stroke-width="2"/>', KP({ on: 3, wait: '@divide' })) + t.note(1156, 332, '74,868 ÷ 22', { on: 4, wait: '@three' }, 'end');
-    s += t.line(85, 398, 'Tokens for one right answer', { on: 4, wait: '@one' }, bold);
-    [['All three', 3403, 4, '@three', NAVY, '3,403'], ['Simple', 2523, 5, '@two', BLUE, '2,523'], ['Messy', 8651, 6, '@eight', RED, '8,651']].forEach(function (q, i) { var y = 442 + i * 56; s += t.line(85, y + 8, q[0], { on: q[2], wait: q[3] }) + t.bar(x0 - 18, y, q[1] * z, q[5], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[4]); });
-    s += part(label(0, 612, '6 of 10 tries failed', null, { left: 232 }), { on: 6, now: ['6@failed'], wait: '@six' }) + t.note(1180, 612, 'One real test, 30 tries', { on: 1, wait: '@tokens' }, 'end');
+    s += part(label(0, 232, 'A wrong answer counts like a right one', null, { left: x }), { on: 3, now: ['3@wrong'], wait: '@wrong' });
+    s += part(label(0, 372, 'The cards in the bin: forgotten', null, { left: x }), { on: 5, now: ['5@forget'], wait: '@forget' }) + t.pic('PaperBin', 1124, 326, 1.7, { on: 5, now: ['5@bin'], wait: '@cards' }) + t.inv(1078, 356, 54, 'stripe', { on: 5, wait: '@cards' }) + t.inv(1150, 366, 54, 'skew', { on: 5, wait: '@cards+200' });
+    s += part(label(0, 514, 'The price of a right answer', null, { left: x }), { on: 6, now: ['6@price'], wait: '@price' }) + t.note(96, 600, 'The same real test, 30 tries of the small model', { on: 1, wait: '@tries' });
     return { s: s };
   };
 })();

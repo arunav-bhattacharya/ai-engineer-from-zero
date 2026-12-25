@@ -1,82 +1,77 @@
-/* pyd2, steps 9 to 15: zip, sort and None, the shelf, sorted, the dataclass, its limit, the rules. */
+/* Steps 9 to 15: a sum with no list, the key of a sort, zip, the dataclass, when, dos and don'ts, the right list. Real runs: 1,545.28, the ValueError of zip, the TypeError of the dataclass. */
 (function () {
-  var k = KIT, S = k.S, h = k.h, part = k.part, text = k.text, draw = k.draw, t = k.tok, GREEN = k.GREEN, NAVY = k.NAVY, RED = h.RED, B = h.B, L = h.L, KP = h.KP, BLUE = '#6E86AB', TEAL = '#5E9698', D = k.py2;
+  var k = KIT, S = k.S, t = k.g, h = k.h, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd, T = { rx: -11 };
+  var at = function (x, y) { return Object.assign({ x: x, y: y, z: 0 }, T); };
 
+  // step 9: the amounts go one by one into the total
   S[9] = function () {
-    var s = h.btxt(85, 160, 'ids', { on: 0, now: ['1@lists'] }) + h.btxt(85, 256, 'amounts', { on: 0, now: ['1@lists'] }), i, cell = function (x, y, w, q, o, c) { return part(h.hl(x, y, w, 62, 12) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="62" rx="9"' + (c ? ' style="fill:' + c + '"' : '') + '/>' + text(x + w / 2, y + 39, q, { a: 'middle', s: h.bold }), KP(o)); };
-    for (i = 0; i < 3; i++) s += cell(220 + i * 200, 120, 180, D.IDS[i], { on: 0, now: i === 2 ? ['4@bill'] : [] });
-    for (i = 0; i < 2; i++) s += cell(220 + i * 200, 216, 180, D.AM[i], { on: 0, now: ['3@shorter'] });
-    s += h.tag('One is shorter', 710, 247, { on: 3, now: ['3@shorter'], wait: '@shorter' });
-    s += h.btxt(85, 378, 'zip', { on: 0, now: ['1@zip', '3@zip'] });
-    for (i = 0; i < 2; i++) s += h.ar('M' + (310 + i * 200) + ',290 V326', [310 + i * 200, 338], { on: 2, wait: L(2, '@pairs') + i * 200 }, null, { a: 90 }) + part(h.hl(220 + i * 200, 350, 180, 84, 12) + '<rect class="sheet" x="' + (220 + i * 200) + '" y="350" width="180" height="84" rx="9"/>' + text(310 + i * 200, 384, D.IDS[i], { a: 'middle', s: h.bold }) + text(310 + i * 200, 417, D.AM[i], { a: 'middle' }), KP({ on: 2, now: ['2@pairs'], wait: L(2, '@pairs') + i * 200 }));
-    s += h.no(710, 391, { on: 4, wait: '@disappear' }) + h.ltag('B-103 is lost, no message', 740, 391, { on: 4, now: ['4@disappear', '4@nobody'], wait: '@disappear' });
-    s += h.person('Victor', 1110, 250, 1.35, { on: 0, now: ['4@nobody'] });
-    s += h.code(85, 472, 640, 'With one extra option', [['zip(ids, amounts, strict=' + t.k('True') + ')', 5, ['5@strict', '6@strict'], '@strict']], { on: 5, late: 1, now: ['5@option'], wait: '@option' }, 40) + h.ar('M740,530 H812', [824, 530], { on: 5, wait: '@error' }) + h.box(null, 'ValueError', 840, 496, 220, { on: 5, now: ['5@error'], wait: '@error' }, 68) + h.no(1094, 530, { on: 5, wait: '@error' });
-    return { s: s };
+    var F = { d: 40, r: 16, fs: 25 }, s = '', V = ['84.20', '91.10', '59.99', '1,250.00', '59.99'];
+    var d = k.d3({ id: 'k9', g: 0, cam: [2500, '50% 32%'], items: V.map(function (q, i) { return { k: 'b' + i, t: q, w: 148, h: 72, c: 'sky', f: F, at: at(172 + i * 162, 292), path: [[0], [2, 'hop', L(2, '@one', 0) + i * 320, 640]] }; }).concat([{ k: 't', t: '1,545.28', sub: 'Still open', w: 208, h: 100, c: 'mint', f: { d: 46, r: 18, fs: 32 }, at: at(1078, 292), up: 90, path: [[3, 'drop', L(3, '@total', -400), 760]] }]) });
+    s += t.ar('M902,292 H948', [960, 292], { on: 3, wait: '@adds' });
+    s += t.ide(96, 106, 1088, 112, 'The same form inside a sum', { on: 1, now: ['1@form'], wait: '@form' }) + t.src(108, 190, 1064, 1, C.f('sum') + '(b[' + C.s('"amount"') + '] ' + C.k('for') + ' b ' + C.k('in') + ' open_bills)', { on: 1, now: ['1@sum', '2@builds'], wait: '@sum' });
+    s += d.s + t.duo(96, 380, 532, 'Python builds no list here', 'Like a sequence in Kotlin', { on: 2, now: ['2@no', '2@sequence'], wait: '@builds' }, '#8DA3C4', 0, { on: 2, wait: '@sequence' }) + t.duo(652, 380, 532, 'The five open bills', '$1,545.28', { on: 3, now: ['3@total'], wait: '@adds' }, '#7FA487', t.G, { on: 3, wait: '@total' });
+    s += t.duo(96, 488, 532, 'Two loops, two conditions?', 'Then write a normal loop', { on: 4, now: ['4@two', '4@normal'], wait: '@two' }, RED, 0, { on: 4, wait: '@normal' }) + t.duo(652, 488, 532, 'The next person', 'Must read it too', { on: 5, now: ['5@person'], wait: '@next' }, NAVY, 0, { on: 5, wait: '@read' });
+    return { s: s, dy: 10, go: d.go };
   };
 
+  // step 10: the blocks change their places
   S[10] = function () {
-    var s = h.code(85, 112, 680, 'Python', [['bills = bills.sort(', 2, ['2@sort', '3@name'], '@calls'], ['    key=' + t.k('lambda') + ' b: b[' + t.s('"amount"') + '], reverse=' + t.k('True') + ')', 2, ['2@sort'], L(2, '@calls') + 120], [t.k('print') + '(bills[' + t.n('0') + '])', 9, ['9@line'], '@next']], { on: 0 }, 40);
-    s += h.person('Victor', 1080, 280, 1.45, { on: 0, now: ['2@victor', '3@he'] });
-    s += h.box(null, 'bills', 85, 420, 170, { on: 0, now: ['3@name', '8@name'] }, 74) + h.txt(85, 402, 'The name', { on: 0 });
-    s += h.paper(560, 336, 300, 246, 'The list', TEAL, { on: 0, now: ['1@list', '7@list'] });
-    [0, 0, 0, 0].forEach(function (q, i) { var old = ['84.20', '41.75', '91.10', '59.99'], nw = ['91.10', '84.20', '59.99', '41.75']; s += h.txt(590, 428 + i * 42, old[i], { on: 0, off: '7@sorts' }) + h.btxt(590, 428 + i * 42, nw[i], { on: 7, now: [], wait: L(7, '@itself') + i * 120 }); });
-    s += h.tag('Sorted in its place', 710, 612, { on: 7, now: ['7@place'], wait: '@place' });
-    s += part(k.arrow('M270,440 C380,440 440,430 534,430', [546, 430], NAVY, { a: 0 }), { on: 0, off: '8@points', cls: 'keep' }) + h.ar('M270,474 C330,474 300,574 360,574', [372, 574], { on: 8, wait: '@points' }, RED, { a: 0 });
-    s += h.box(null, 'What does it return?', 890, 420, 294, { on: 4, off: '6@none', now: ['4@guess', '5@return'], wait: '@guess' }, 74) + h.box(null, 'None', 388, 540, 140, { on: 6, now: ['6@none', '8@none'], wait: '@none' }, 68);
-    s += h.card(890, 420, 294, ['It returns None', 'It gives nothing back'], { on: 6, now: ['6@returns', '7@nothing'], wait: L(6, '@none') + 260 }, RED);
-    s += h.tag('TypeError here', 620, 280, { on: 9, now: ['9@error', '9@fails'], wait: '@fails' }) + h.tag('The fault is here', 610, 197, { on: 9, now: ['9@fault'], wait: '@fault' });
+    var F = { d: 44, r: 16, fs: 25 }, s = '', V = [['Power Co', 84.2, 2], ['Power Co', 91.1, 1], ['Net Co', 59.99, 3], ['Card Co', 1250, 0], ['Net Co', 59.99, 4]], X = function (i) { return 194 + i * 223; };
+    var d = k.d3({ id: 'k10', g: 0, cam: [2500, '50% 32%'], items: V.map(function (q, i) { return { k: 'b' + i, t: q[0], sub: '$' + q[1].toFixed(2).replace('1250', '1,250'), w: 200, h: 96, c: q[2] ? 'white' : 'blue', f: F, at: at(X(i), 180), path: [[0], [2, 'go', L(2, '@compare', 0) + i * 60, 1000, at(X(q[2]), 180)]] }; }) });
+    s += d.s + t.ide(96, 258, 1088, 112, 'A function as the key', { on: 2, now: [], wait: 0 }) + t.src(108, 342, 1064, 1, C.f('sorted') + '(bills, key=' + C.k('lambda') + ' b: b[' + C.s('"amount"') + '], reverse=' + C.k('True') + ')', { on: 2, now: ['2@key', '3@lambda'], wait: '@key' });
+    s += t.duo(96, 392, 532, 'key: which value to compare', 'Here, the amount of the bill', { on: 2, now: ['2@key', '2@value'], wait: '@function' }, '#8DA3C4', 0, { on: 2, wait: '@value' }) + t.duo(652, 392, 532, 'lambda: a function with no name', 'In Kotlin: { it.amount }', { on: 3, now: ['3@lambda', '3@kotlin'], wait: '@lambda' }, '#84749B', 0, { on: 3, wait: '@kotlin' });
+    s += t.duo(96, 500, 1088, 'A pair: (b["status"], b["due"])', 'First the status. If two are equal there, the date', { on: 4, now: ['4@pair', '5@second'], wait: '@pair' }, '#7FA487', 0, { on: 4, wait: '@first' });
+    return { s: s, dy: 8, go: d.go };
+  };
+
+  // step 11: three ids, two amounts
+  S[11] = function () {
+    var F = { d: 40, r: 16, fs: 26 }, s = '', a = ['84.20', '41.75'], it = [], X = function (i) { return 420 + i * 260; };
+    ['B-101', 'B-102', 'B-103'].forEach(function (q, i) { it.push({ k: 'i' + i, t: q, w: 200, h: 62, c: i < 2 ? 'sky' : 'white', c2: i === 2 ? 'clay' : 0, f: F, at: at(X(i), 146), up: 110, path: [[1, 'drop', L(1, '@ids', 0) + i * 130, 640], i === 2 ? [3, 'hop', L(3, '@third', 0), 760, 0, 1] : [2, 'hop', L(2, '@pairs', 0) + i * 160]] }); });
+    a.forEach(function (q, i) { it.push({ k: 'a' + i, t: q, w: 200, h: 62, c: 'mint', f: F, at: at(X(i), 236), up: 110, path: [[1, 'drop', L(1, '@amounts', 0) + i * 130, 640], [2, 'hop', L(2, '@pairs', 0) + i * 160 + 60]] }); });
+    var d = k.d3({ id: 'k11', g: 0, cam: [2500, '50% 32%'], items: it }); s += d.s + t.txt(96, 154, 'The ids', { on: 1, now: ['1@ids'], wait: '@one' }, B) + t.txt(96, 244, 'The amounts', { on: 1, now: ['1@amounts'], wait: '@amounts' }, B) + part('<rect x="840" y="205" width="200" height="62" rx="16" fill="none" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="8 7"/>' + text(940, 244, 'missing', { a: 'middle', s: 'font-weight:650;fill:#A24B37' }), KP({ on: 3, wait: '@missing' }));
+    s += t.term(96, 304, 1088, 212, 'Terminal: Python', { on: 2, now: [], wait: 0 }) + t.cmd(108, 384, 1064, '&gt;&gt;&gt; list(zip(ids, amounts))', { on: 2, now: ['2@zip'], wait: '@zip' }) + t.cmd(108, 422, 1064, "[('B-101', 84.2), ('B-102', 41.75)]", { on: 3, now: ['3@stops', '3@gone'], wait: '@stops' }) + t.cmd(108, 460, 1064, '&gt;&gt;&gt; list(zip(ids, amounts, strict=True))', { on: 4, now: ['4@strict'], wait: '@strict' }) + t.cmd(108, 498, 1064, 'ValueError: zip() argument 2 is shorter than argument 1', { on: 4, now: ['4@error'], wait: '@error' }, 1);
+    s += t.duo(96, 536, 1088, 'The lost list again', 'A mistake must be loud', { on: 5, now: ['5@lost', '5@loud'], wait: '@lost' }, NAVY, 0, { on: 5, wait: '@mistake' });
+    return { s: s, dy: 0, go: d.go };
+  };
+
+  // step 12: the dict takes the wrong key, the class does not
+  S[12] = function () {
+    var X = 96, V = 532, Y = 652, s = t.term(X, 106, V, 216, 'A dict', { on: 1, now: [], wait: 0 });
+    s += t.cmd(X + 12, 186, V - 24, '&gt;&gt;&gt; bill["amont"] = 90', { on: 1, now: ['1@wrong'], wait: '@key' }) + t.cmd(X + 12, 228, V - 24, '&gt;&gt;&gt; bill', { on: 2, wait: '@takes' }) + t.cmd(X + 12, 270, V - 24, "{'amount': 84.2, 'amont': 90}", { on: 2, now: ['2@two', '2@wrong'], wait: '@two' }, 1);
+    s += t.ide(Y, 106, V, 216, 'bill.py', { on: 3, now: ['4@dataclass'], wait: '@class' });
+    [['@dataclass', 4, '@dataclass'], [C.k('class') + ' Bill:', 3, '@class'], ['    id: str', 3, '@name'], ['    amount: float', 3, '@type']].forEach(function (q, i) { s += t.src(Y + 12, 186 + i * 38, V - 24, i + 1, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }); });
+    s += t.term(X, 344, 1088, 212, 'Terminal: Python', { on: 5, now: [], wait: 0 }) + t.cmd(X + 12, 424, 1064, '&gt;&gt;&gt; Bill(**row)', { on: 5, now: ['5@row'], wait: '@makes' }) + t.cmd(X + 12, 462, 1064, "TypeError: … unexpected keyword argument 'amont'. Did you mean 'amount'?", { on: 5, now: ['5@stops'], wait: '@stops' }, 1) + t.cmd(X + 12, 500, 1064, '&gt;&gt;&gt; Bill(id="B-107", amount="oops")', { on: 6, now: ['6@types'], wait: '@check' }) + t.cmd(X + 12, 538, 1064, "Bill(id='B-107', amount='oops')", { on: 6, now: ['6@word'], wait: '@word' });
+    s += part(label(640, 592, 'A shape, but no check of the values'), { on: 6, now: ['6@limit', '6@amount'], wait: '@amount' });
     return { s: s, dy: 0 };
   };
 
-  S[11] = function () {
-    var g = { x: 560, y: 380, f: 1.75 }, mix = [[34, 'b'], [54, 'r'], [24, 's'], [60, 't'], [44, 'v'], [38, 'o'], [28, 'b'], [49, 's']], srt = mix.slice().sort(function (a, b) { return b[0] - a[0]; }), s = '';
-    s += part(draw('BookRow', g.x, g.y, g.f, { order: mix }), KP({ on: 0, off: '3@itself', now: ['1@shelf', '2@books'] })) + part(draw('BookRow', g.x, g.y, g.f, { order: srt }), KP({ on: 3, now: ['3@shelf', '4@shelf'], wait: '@itself' }));
-    s += h.person('Emma', 320, 470, 1.6, { on: 0, now: ['2@emma', '3@emma', '4@emma'] }) + h.person('Victor', 1010, 330, 1.6, { on: 0, now: ['2@victor', '4@victor', '5@victor'] });
-    s += h.tag('The books, in order', 640, 160, { on: 4, now: ['4@order'], wait: '@order' });
-    s += part(k.arrow('M400,540 C560,610 780,600 890,470', [898, 459], RED, { a: -55 }), { on: 4, wait: '@gives', cls: 'draw keep' }) + h.tag('Gives nothing back', 660, 596, { on: 4, now: ['4@nothing'], wait: '@nothing' });
-    s += h.card(896, 470, 288, ['What Victor got', 'nothing'], { on: 5, now: ['5@writes', '5@nothing'], wait: '@writes' }, RED) + h.tag('bills.sort()', 200, 160, { on: 6, now: ['6@sort'], wait: '@method' });
-    return { s: s };
-  };
-
-  S[12] = function () {
-    var s = h.code(85, 112, 1099, 'Python', [['top = sorted(bills, key=' + t.k('lambda') + ' b: b[' + t.s('"amount"') + '], reverse=' + t.k('True') + ')', 1, ['2@sorted'], '@second']], { on: 0 }, 44);
-    s += h.paper(85, 286, 340, 312, 'bills', BLUE, { on: 0, now: ['2@old', '2@list'] }) + h.paper(560, 286, 340, 312, 'top', TEAL, { on: 2, wait: '@returns', now: ['2@new'] });
-    ['84.20', '41.75', '91.10', '1,250.00'].forEach(function (q, i) { s += h.txt(111, 384 + i * 54, D.IDS[[0, 1, 2, 4][i]], { on: 0 }) + h.btxt(399, 384 + i * 54, q, { on: 0, now: ['3@amount'] }, 'end'); });
-    [['B-105', '1,250.00'], ['B-103', '91.10'], ['B-101', '84.20'], ['B-102', '41.75']].forEach(function (q, i) { s += h.txt(586, 384 + i * 54, q[0], { on: 2, wait: L(2, '@new') + i * 130 }) + h.btxt(874, 384 + i * 54, q[1], { on: 2, now: i ? [] : ['4@largest'], wait: L(2, '@new') + i * 130 }, 'end'); });
-    s += h.ar('M440,442 H530', [542, 442], { on: 2, wait: '@returns' }) + h.tag('Stays as it was', 255, 626, { on: 2, now: ['2@leaves'], wait: '@was' }) + h.tag('A new list', 730, 626, { on: 2, now: ['2@new'], wait: '@new' });
-    s += h.card(934, 286, 250, ['key', 'the amount'], { on: 3, now: ['3@field', '3@amount'], wait: '@field' }, BLUE) + h.card(934, 396, 250, ['reverse=True', 'largest first'], { on: 4, now: ['4@largest'], wait: '@largest' }, BLUE) + h.card(934, 506, 250, ['bills.sort()', 'store no result'], { on: 5, now: ['5@method', '5@store'], wait: '@changes' }, RED);
-    return { s: s };
-  };
-
+  // step 13: when
   S[13] = function () {
-    var s = h.box('data', 'bills.json', 85, 124, 220, { on: 0, now: ['1@file', '2@text'] }, 70) + h.ar('M320,159 H374', [386, 159], { on: 2, wait: '@gives' }) + h.box('code', 'Lists and dicts', 402, 124, 280, { on: 2, now: ['2@lists', '5@dict'], wait: '@lists' }, 70) + h.ltag('Enough for a quick script', 716, 159, { on: 3, off: '5@dict', now: ['3@enough'], wait: '@quick' }) + h.ltag('No fixed shape', 716, 159, { on: 5, now: ['5@shape'], wait: '@shape' });
-    s += h.line('M542,204 V222', { on: 6, wait: '@writes' });
-    s += h.code(85, 232, 597, 'pya/bill.py', [[t.d('@dataclass') + '(frozen=' + t.k('True') + ')', 6, ['6@dataclass', '9@read'], '@dataclass'], [t.k('class') + ' Bill:', 6, ['7@class'], L(6, '@dataclass') + 250], ['    id: str', 8, ['8@fields'], '@fields'], ['    biller: str', 8, ['8@fields'], L(8, '@fields') + 100], ['    amount: float', 8, ['8@fields'], L(8, '@fields') + 200], ['    due: str', 8, ['8@fields'], L(8, '@fields') + 300], ['    status: str = ' + t.s('"due"'), 8, ['8@fields'], L(8, '@fields') + 400]], { on: 6, wait: '@writes' }, 43);
-    s += h.paper(85, 232, 597, 300, 'One bill in the file', '#8793AC', { on: 0, off: '6@writes', now: ['2@text'] });
-    [['id', 'B-101'], ['biller', 'Power Co'], ['amount', '84.2'], ['status', 'due']].forEach(function (q, i) { s += h.mono(112, 334 + i * 46, (i ? '  ' : '{ ') + t.s('"' + q[0] + '"') + ': ' + (i === 2 ? t.n(q[1]) : t.s('"' + q[1] + '"')) + (i === 3 ? ' }' : ','), { on: 0, off: '6@writes' }); });
-    s += h.person('Victor', 1110, 260, 1.2, { on: 0, now: ['2@victor', '6@victor'] });
-    s += h.btxt(730, 366, 'Python writes', { on: 8, now: ['8@python'], wait: '@writes' });
-    [['The constructor', '@constructor'], ['The print form', '@print'], ['The comparison', '@comparison']].forEach(function (q, i) { s += h.box(null, q[0], 730, 384 + i * 66, 214, { on: 8, now: ['8' + q[1]], wait: q[1] }, 54); });
-    s += h.card(964, 384, 220, ['Read-only', 'frozen=True'], { on: 9, now: ['9@read'], wait: '@read' }, BLUE) + h.card(964, 494, 220, ['One change', 'replace(bill, …)'], { on: 9, now: ['9@copy'], wait: '@copy' }, BLUE) + h.tag('data class of Kotlin', 830, 612, { on: 7, now: ['7@data'], wait: '@data' });
-    return { s: s };
+    var s = '', A = [['Many equal things, in an order?', 'The open bills', 'Yes', 'A list', 'Slice it, sort it', 2, 2, '@many', '@list', '@take'], ['Find a value by its name?', 'The total of each biller', 'Yes', 'A dict', 'The keys can change', 3, 3, '@find', '@dict', '@take'], ['The same shape in much code?', 'A bill', 'Yes', 'A dataclass', 'Fixed fields', 4, 4, '@same', '@dataclass', '@write']]; A.n0 = 2;
+    s += t.duo(420, 250, 440, 'Data comes into your program', 'Which one do you take?', { on: 0, off: 2, now: ['1@data', '1@choice'] }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@choice' });
+    s += t.ask3(A, 0) + t.duo(146, 498, 1038, 'Is it there, yes or no?', 'A set: it also drops all doubles', { on: 5, now: ['5@set', '5@doubles'], wait: '@something' }, '#8E9F66', 0, { on: 5, wait: '@set' });
+    return { s: s, dy: 6 };
   };
 
+  // step 14: dos and don'ts
   S[14] = function () {
-    var s = h.box(null, '"oops"', 85, 270, 200, { on: 0, now: ['3@oops'] }, 80) + h.txt(185, 392, 'not a number', { on: 0 }, { a: 'middle' }) + h.ar('M300,310 H424', [436, 310], { on: 3, wait: '@goes' });
-    s += h.paper(452, 124, 400, 380, 'Bill', TEAL, { on: 0, now: ['2@dataclass', '4@shape'] });
-    [['id', 'str', '"B-101"'], ['amount', 'float', ''], ['status', 'str', '"due"']].forEach(function (q, i) { var y = 232 + i * 84; s += h.btxt(478, y, q[0], { on: 0, now: [] }) + h.txt(596, y, q[1], { on: 0, now: ['2@types'] }, { c: 'k' }) + (q[2] ? h.txt(826, y, q[2], { on: 0 }, { a: 'end' }) : ''); });
-    s += part('<rect x="700" y="286" width="140" height="46" rx="8" fill="#F4E2DD"/>' + text(826, 317, '"oops"', { a: 'end', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 3, now: [], wait: '@amount' }));
-    s += h.ar('M866,310 H930', [942, 310], { on: 3, wait: '@without' }) + h.card(958, 262, 226, ['No error', 'Python goes on'], { on: 3, now: ['3@error'], wait: '@without' }, RED) + h.tag('Types are not checked', 1040, 168, { on: 2, now: ['2@check'], wait: '@check' });
-    s += h.card(200, 540, 420, ['Shape: yes', 'fixed names for the fields'], { on: 4, now: ['4@shape'], wait: '@shape' }, GREEN) + h.card(650, 540, 420, ['Check of the values: no', 'you must do it'], { on: 4, now: ['4@values', '4@check'], wait: '@check' }, RED);
-    return { s: s };
+    return { s: t.dos([
+      ['sorted, if you store the result', 'sort returns None', 1, '@sorted', '@because'],
+      ['zip with strict', 'No bill gets lost', 2, '@strict', '@because'],
+      ['Brackets for a key that must exist', 'It stops at the right place', 3, '@brackets', '@because']], [
+      ['Your own counter in a loop', 'enumerate gives the number', 4, '@number', '@because'],
+      ['Long comprehensions', 'Nobody can read them', 5, '@long', '@because'],
+      ['Trust the types of a dataclass', 'Python does not check them', 6, '@trust', '@because']]), dy: 30 };
   };
 
+  // step 15: the right list, and the exercise
   S[15] = function () {
-    var s = h.person('Victor', 150, 380, 1.75, { on: 0, now: ['1@list', '2@he'] }), Q = [['sorted(bills)', 'when you want a new list', 3, '@sorted', TEAL], ['bills[1:3]', 'the stop is out', 4, '@slice', BLUE], ['d[key]  or  d.get(key)', 'must exist, or optional', 5, '@brackets', '#84749B'], ['[result  loop  filter]', 'read it from the middle', 6, '@comprehension', GREEN]];
-    s += h.box('code', 'bills = bills.sort(…)', 290, 118, 420, { on: 0, now: ['1@list', '2@stored'] }, 70) + h.ar('M724,153 H802', [814, 153], { on: 2, wait: '@returns' }) + h.box(null, 'None', 830, 118, 200, { on: 2, now: ['2@none'], wait: '@returns' }, 70) + h.no(1064, 153, { on: 2, wait: '@none' });
-    Q.forEach(function (q, i) { s += h.card(290 + (i % 2) * 456, 234 + Math.floor(i / 2) * 122, 438, [q[0], q[1]], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[4]); });
-    s += h.card(290, 492, 894, ['Your task', 'Load the six bills. Filter them, and sort them by hand.'], { on: 7, now: ['7@page', '8@sort'], wait: '@page' }, NAVY);
-    return { s: s };
+    var X = 96, s = t.paper(X, 106, 380, 352, 'Your app: open bills', '#5E9698', { on: 1, now: ['1@app'], wait: 0 }) + [['Card Co', '$1,250.00'], ['Power Co', '$91.10'], ['Power Co', '$84.20'], ['Net Co', '$59.99'], ['Net Co', '$59.99']].map(function (q, i) { return t.row(X, 202 + i * 50, 380, q[0], q[1], { on: 1, now: i ? [] : ['1@largest'], wait: '@five+' + i * 110 }, i ? 0 : t.G); }).join('');
+    s += part(label(286, 494, 'One changed line'), { on: 2, now: ['2@one'], wait: '@one' });
+    s += t.term(504, 106, 680, 352, 'Your turn: Python in the terminal', { on: 3, now: ['3@turn', '3@terminal'], wait: 0 });
+    [['&gt;&gt;&gt; amounts = [91.1, 41.75, 84.2]', 3, '@three'], ['&gt;&gt;&gt; result = amounts.sort()', 4, '@store'], ['&gt;&gt;&gt; print(result)', 4, '@print'], ['?', 4, '@print+500'], ['&gt;&gt;&gt; result = sorted(amounts)', 4, '@sorted'], ['&gt;&gt;&gt; print(result)', 4, '@sorted+500'], ['?', 4, '@sorted+900']].forEach(function (q, i) { s += t.cmd(516, 186 + i * 40, 656, q[0], { on: q[1], now: [q[1] + q[2].split('+')[0]], wait: q[2] }); });
+    s += t.duo(X, 526, 1088, 'See the difference one time', 'You do not forget it', { on: 5, now: ['5@difference'], wait: '@see' }, '#7FA487', 0, { on: 5, wait: '@forget' });
+    return { s: s, dy: 0 };
   };
 })();

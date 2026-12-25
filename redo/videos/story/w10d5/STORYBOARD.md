@@ -1,8 +1,8 @@
 # Cost control and model routing: storyboard
 
-**Claim:** Send easy questions to a cheap model, hard ones up, and check both.
+**Claim:** Send easy questions to a small model and hard ones to a large model, and test the answers of both.
 
-**The idea:** Each question to the assistant of a choir goes to an expensive model, also the question about the start of the rehearsal. Olivia knows a better way from the animal doctor: a man at the front desk asks two questions, and then the assistant cuts the claws or the doctor looks at the leg. An app does the same with a router, a small model and a large model. The assistant calls the doctor when she sees a red paw, but a small model is often wrong and sounds sure. So a test must check the easy answers too.
+**The idea:** Olivia is the developer of an app for choirs. A small model makes the bill twenty times smaller, but a mother gets a wrong answer, and no error comes. The comparison comes one time: the front desk of an animal doctor. Then Olivia writes a rule in code, gives the small model a way up, tests three setups with 24 questions, repairs the rule, and shows cost and answers in one pull request.
 
 | Real thing | In the story |
 |---|---|
@@ -11,219 +11,225 @@
 | The small model | The assistant |
 | The large model | The animal doctor |
 | Escalation, the way up | The assistant calls the doctor |
-| The test with known answers | The doctor looks at some easy cases too |
-| A new word in the rule | The third question on the phone |
+| The test with known answers | The doctor looks at some easy cases again |
 
 ## Where the comparison stops
 
-1. The assistant knows when a case is too hard. A small model often does not. Step 10 says it.
-2. The cache, the lower price for work that waits and the limit for each day have no partner at the animal doctor. Steps 14 and 15 show them flat.
-3. The page of the choir and its questions are examples. All replies and counts are real runs on our computer (small: qwen3.5:4b, large: qwen3.5:9b, temperature 0). The cost uses the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026) with the measured tokens.
+1. The assistant knows when a case is too hard. A small model often does not. Steps 4 and 8 say it.
+2. The choir and its questions are examples. All replies and counts are real runs on our computer (small: qwen3.5:4b, large: qwen3.5:9b, temperature 0).
+3. The cost uses the measured tokens and the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026). The dollars for a month are for 10,000 questions a day.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same price for each question | Software | 25 s |
-| 2 | What one answer costs | Software | 30 s |
-| 3 | Only the small model? | Software | 33 s |
-| 4 | Olivia calls about her dog | 3D | 30 s |
-| 5 | Another day, another room | 3D | 27 s |
-| 6 | The same desk in the app | Both | 25 s |
-| 7 | A rule that costs nothing | Software | 29 s |
-| 8 | A red paw | 3D | 25 s |
-| 9 | Two words open the way up | Software | 37 s |
-| 10 | Wrong, but very sure | Both | 35 s |
-| 11 | The doctor looks at easy cases | 3D | 27 s |
-| 12 | Test each way | Software | 30 s |
-| 13 | A better rule | Software | 32 s |
-| 14 | The same question again | Software | 43 s |
-| 15 | A limit for each day | Software | 32 s |
-| 16 | Try it | Both | 28 s |
+| 1 | The bill falls, and an answer is wrong |  | 40 s |
+| 2 | What does one answer cost? |  | 39 s |
+| 3 | The front desk of the animal doctor |  | 26 s |
+| 4 | The same desk in the app |  | 30 s |
+| 5 | Easy or hard? |  | 34 s |
+| 6 | The full job: a rule in code |  | 29 s |
+| 7 | The way up |  | 31 s |
+| 8 | Wrong, and very sure |  | 31 s |
+| 9 | The full job: 24 known questions |  | 29 s |
+| 10 | A mistake makes the rule better |  | 33 s |
+| 11 | The full job: the pull request |  | 29 s |
+| 12 | Where does the router live? |  | 32 s |
+| 13 | Do not pay two times |  | 31 s |
+| 14 | A limit for each day |  | 29 s |
+| 15 | When do you need a router? |  | 24 s |
+| 16 | Dos and don’ts |  | 27 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:09.
+Total: about 8:46.
 
-### 1. The same price for each question
+### 1. The bill falls, and an answer is wrong
 
-**Picture:** A singer with a phone and the chat of the choir. At the right the large model. The question and its short answer. Then Olivia, who pays.
+**Picture:** A high clay column with the bill of the month, 273 dollars. It sinks to a small mint block, 14 dollars. Then a mother with the phone gets the answer: she pays nothing. The page says 9 dollars. Then two models stand side by side, and a sign in front of them sends each question to one of them.
 
-1. The singers of a choir can ask its assistant, day and night.
-2. One of them asks: when does the rehearsal start?
-3. The app sends this question to a large language model, and the answer comes back: at seven.
-4. The choir pays for each answer, and Olivia looks after the money.
-5. She sees that this short question goes to an expensive model.
-6. Does each question need this model?
+1. An app for choirs answers its singers with a large AI model, and the bill is high.
+2. So the team takes a small one. The bill falls from two hundred seventy-three dollars to fourteen.
+3. Then a mother asks: my daughter is fourteen, what does she pay for the concert?
+4. The app says: she pays nothing. But on the page of the choir, her ticket costs nine dollars.
+5. No error comes, so nobody in the team sees this answer.
+6. The way out is model routing: easy questions go to the small model, hard ones to the large one.
+7. In this video, you build and test a router, so you pay less and know which answers are wrong.
 
-### 2. What one answer costs
+### 2. What does one answer cost?
 
-**Picture:** The page of the choir and the question go into the model as tokens. Two models give the same answer. Two bars in scale: 1 and 20.
+**Picture:** Olivia, the trace of one question with its tokens, and two price tags. A token of the large model costs 20 times more.
 
-1. A model reads and writes tokens, small pieces of text, and each token has a price.
-2. For one answer, it reads the page with the facts of the choir, and then the question.
-3. We gave this question to two models on our computer, a small one and a large one.
-4. Both models said seven, so both answers are right.
-5. But on a real price list, a token of a large model costs twenty times as much.
-6. So for this question, the choir pays too much.
+1. Olivia is a developer in this team, and she starts with the price of one question.
+2. A model counts text in tokens, small pieces of text, and each token has a price.
+3. Every request has two parts: the tokens that go in, and the tokens that come out.
+4. Her log shows an average: three hundred twenty-nine tokens in, and twenty-five out.
+5. Most of the input is the page with the facts of the choir. It goes in each time.
+6. And a token of the large model costs twenty times as much as a token of the small one.
+7. So the choice of the model changes the bill more than a shorter prompt.
 
-### 3. Only the small model?
+### 3. The front desk of the animal doctor
 
-**Picture:** The question of a student. At the left the reply of the small model with two false reasons, at the right the reply of the large one.
+**Picture:** The room with the front desk, Olivia on the phone, the dog, the assistant and the doctor.
 
-1. So can Olivia take the small model for all questions?
-2. A student asks: why must I pay thirteen dollars this month?
-3. The small model says: twelve dollars for a lost book, and one dollar for a late fee.
-4. This is wrong, because the student did not lose a book.
-5. The large model finds the reason: ten dollars for the month, and three for a late payment.
-6. The small model is too weak for some questions, and the large one is too expensive for the others.
-7. So somebody must look at each question first.
+1. Olivia knows this problem from the doctor of her dog.
+2. When she calls, a man at the front desk asks two short questions.
+3. A dog with long claws goes to the assistant. A dog with a bad leg goes to the doctor.
+4. Sometimes the assistant sees a red paw. Then she stops, and she calls the doctor.
+5. And each week, the doctor looks at some easy cases again, to find what nobody saw.
 
-### 4. Olivia calls about her dog
+### 4. The same desk in the app
 
-**Picture:** Olivia with her dog and her phone. The practice: the front desk, the room of the assistant, the room of the doctor. The dog goes to the assistant.
+**Picture:** Five rows: desk and router, assistant and small model, doctor and large model, red paw and escalation, second look and test.
 
-1. Olivia knows such a decision from her dog.
-2. His claws are too long, so she calls the animal doctor.
-3. A man at the front desk takes the call, and he asks two questions.
-4. Does the dog walk normally, and does he eat?
-5. Olivia says yes two times, so the man sends the dog to the assistant.
-6. She cuts the claws, and the doctor does not have to come.
-7. One hour of the doctor costs much more than one hour of the assistant.
+1. The app gets the same desk, and it is called a router.
+2. It is a few lines of code between the app and the models.
+3. The assistant is the small model, and the doctor is the large one.
+4. When the small model is not sure, the question goes up. This is called escalation.
+5. The weekly look of the doctor becomes a test with known answers.
+6. But a small model often does not see its own mistake, so the app needs this test even more.
 
-### 5. Another day, another room
+### 5. Easy or hard?
 
-**Picture:** The same places. The dog holds one leg up. The same two questions, one no. The dog goes to the doctor.
+**Picture:** Two questions as blocks. The first one needs one line of the page. The second one needs two lines and a small sum, and the small model takes the wrong lines.
 
-1. Some weeks later, the dog holds one leg up.
-2. Olivia calls again, and the man asks the same two questions.
-3. This time the dog does not walk normally.
-4. So the man sends him directly to the doctor, and not to the assistant first.
-5. The doctor looks at the leg, and he finds a small thorn.
-6. The man at the desk is not a doctor, but two simple questions are enough for his decision.
+1. What makes a question hard for a small model?
+2. The first question is: when does the rehearsal start?
+3. The answer is in one line of the page, and both models say seven.
+4. The second question comes from a student: why must I pay thirteen dollars this month?
+5. The page has no line for this. The model must take two lines, and put them together.
+6. The large model does it: ten dollars for a student, and three because the payment was late.
+7. The small model takes a wrong line. It says: twelve dollars are for a lost book.
 
-### 6. The same desk in the app
+### 6. The full job: a rule in code
 
-**Picture:** The front desk, the assistant and the doctor. Each real part comes beside its person: the router, the small model, the large model.
+**Picture:** The editor with the function looks_hard. Three questions go through it, two to the small model and one to the large one.
 
-1. The app of the choir can also have a front desk.
-2. The small model does the job of the assistant: it answers the easy questions.
-3. The large model is the doctor, and it gets only the hard questions.
-4. The man at the desk becomes a few lines of code between the app and the models.
-5. This code is called a router, because it picks the route of each question.
+1. Olivia writes a rule that finds such questions.
+2. It looks for three words: why, compare and explain.
+3. It also looks for a long text, and for two question marks in one message.
+4. One sign is enough, and the question goes to the large model.
+5. The question about the rehearsal has no sign, so the small model answers it.
+6. The student asks why, and this is a sign.
+7. No model works for this decision, so the rule itself costs nothing.
 
-### 7. A rule that costs nothing
+### 7. The way up
 
-**Picture:** The real rule in code. Below it two questions go through it: one to the small model, one to the large model.
+**Picture:** A question goes to the small model. It says NOT SURE, and the question moves up to the large model. Both are on the bill.
 
-1. The router also has simple questions for each message.
-2. This real rule looks for three words: why, compare and explain.
-3. It also counts the question marks, because two questions in one message are harder.
-4. The question about the rehearsal has none of these signs, so it goes to the small model.
-5. The student asks why, so this question goes to the large model, and the reason is right.
-6. No model reads the question for this decision, so the rule costs nothing.
+1. A rule does not find every hard question. So the small model gets a way up.
+2. Its prompt says: if you are not sure, say not sure.
+3. A singer asks: can I come at seven thirty for the concert?
+4. The small model says: not sure. The code looks for these two words in each answer.
+5. Then it sends the question to the large model, and the answer is no: come at six.
+6. You pay both models for this question, so this must happen only for a few of them.
 
-### 8. A red paw
+### 8. Wrong, and very sure
 
-**Picture:** The room of the assistant, large. She stands at the table with the dog. A red paw. The doctor comes in. Beside it the bill with two lines.
+**Picture:** The question of the mother runs through both checks. The rule has no sign, the answer has no NOT SURE, and the wrong text reaches her phone.
 
-1. Two questions on the phone do not find everything.
-2. On his next visit, the dog comes only for his claws again, so he goes to the assistant.
-3. But she sees that one paw is red.
-4. She does not guess: she stops, and she calls the doctor.
-5. Now Olivia pays for the assistant and for the doctor.
-6. This is fine, because it happens only with a few dogs.
+1. Now look at the question of the mother again, with this router.
+2. It has no why and no compare, so the rule sends it to the small model.
+3. The small model reads: children under twelve pay nothing. The daughter is fourteen.
+4. But it begins with: she pays nothing. Some lines later, the same answer says the opposite.
+5. It never says that it is not sure. So the answer goes out, and the mother reads it.
+6. The router saves money, but it cannot tell you which answers are wrong.
 
-### 9. Two words open the way up
+### 9. The full job: 24 known questions
 
-**Picture:** The sentence in the prompt. A question about 7:30 pm. The small model says NOT SURE, the code finds it, the large model answers.
+**Picture:** The terminal with the real counts of three setups. Three columns in 3D show the cost, and under each one the wrong answers.
 
-1. The small model also needs a way to the large one.
-2. So its instructions have this sentence: if you are not sure, say not sure.
-3. A singer asks: I can only come at seven thirty, is that fine for the concert?
-4. In our run, the small model said: not sure.
-5. The code finds these two words, and it sends the question to the large model.
-6. The large model says no, because all singers must come at six.
-7. This way up is called escalation, and the choir pays for both answers.
-8. If the large model is not sure either, the question goes to Olivia.
+1. So Olivia writes a test: twenty-four questions of singers, each with its right answer.
+2. She runs them three times: only small, only large, and with the router.
+3. The small model costs five percent of the large one, but four of its answers are wrong.
+4. The large model gives no wrong answer. Two times, it says that it is not sure.
+5. The router costs forty-three percent, and two wrong answers come through.
+6. The bill shows only the first number. The test shows both.
 
-### 10. Wrong, but very sure
+### 10. A mistake makes the rule better
 
-**Picture:** The question about the daughter, 14 years. The line of the page. The real reply of the small model with its first and its later sentence. The code looks for NOT SURE and finds nothing.
+**Picture:** The two missed questions, the two new words in the rule, and the new result.
 
-1. But this way up has a hole.
-2. A mother asks: my daughter is fourteen, what does she pay for the concert?
-3. The page says: a ticket costs nine dollars, and children under twelve pay nothing.
-4. The small model begins with: she pays nothing.
-5. Some lines later, the same reply says that she must pay the full price.
-6. It never says not sure, so the code sends this reply to the mother.
-7. No error comes, and nobody sees the mistake.
-8. The assistant sees a red paw, but a small model often does not see its own mistake.
+1. Which two questions went wrong? Olivia reads them, one after the other.
+2. One is about the daughter of fourteen years, and one about a family with three children.
+3. Both need the age of a child, so the rule gets two more words: child and daughter.
+4. She runs all questions again. Now no answer is wrong, and the cost is forty-nine percent.
+5. For the daughter, the large model also says: not sure. Then a person answers the mother.
+6. But the two words come from this same test. So Olivia also needs new questions each month.
 
-### 11. The doctor looks at easy cases
+### 11. The full job: the pull request
 
-**Picture:** The room of the assistant with the doctor in it. He looks at a dog that was there only for its claws. Then the front desk gets a third question.
+**Picture:** The pull request with a table: cost for the month, right answers and wrong answers for three setups. A teammate approves.
 
-1. The doctor knows that the assistant can also miss something.
-2. So each week, he looks at some of the dogs that only she saw.
-3. One of them came for his claws, but the doctor finds a sore paw.
-4. Nobody asked about it on the phone.
-5. So the man at the desk gets a third question: does the dog lick his paw?
-6. The doctor checks the easy cases, and the front desk gets better questions.
+1. Olivia opens a pull request, and she puts a table into it, with the bill for one month.
+2. Only the large model: two hundred seventy-three dollars, and no wrong answer.
+3. Only the small one: fourteen dollars, and four wrong answers.
+4. The new router: one hundred thirty-five dollars, and no wrong answer in this test.
+5. Her teammate sees the cost and the answers in one place, and approves the change.
+6. The questions stay in the project. Each new mistake becomes one more question.
 
-### 12. Test each way
+### 12. Where does the router live?
 
-**Picture:** A table that fills with the voice: small only, large only, the router. Right answers, wrong answers, not sure, cost as a bar.
+**Picture:** Left: the router in one app. Right: a gateway in front of the models, three apps go through it, and its config file.
 
-1. The app needs the same check.
-2. We wrote twenty-four questions of singers, and we know the right answer to each one.
-3. The small model alone gives eighteen right answers and four wrong ones.
-4. The large model gives twenty-two right answers, and two times it says not sure.
-5. The router gives twenty-one right answers, for less than half the cost of the large model.
-6. But two wrong answers still come through.
-7. The bill alone does not show them: only a test does.
+1. The change is approved. But where does such a router run? You have two choices.
+2. With one app, a function in your own code is enough. Olivia does this.
+3. With many apps, put a gateway in front of the models, such as LiteLLM.
+4. A gateway is a small server. All apps send their requests to it, and it calls the models.
+5. One file lists the models, and one place counts the cost of each app.
+6. But the test stays your job, because a gateway does not know the right answers.
 
-### 13. A better rule
+### 13. Do not pay two times
 
-**Picture:** The two questions with a wrong answer. Both are about a child. The rule gets two more words. The test runs again: 0 wrong.
+**Picture:** Three blocks: the stored answer, the stored start of the prompt, the work for the night, each with its price.
 
-1. Which two questions went to the wrong model?
-2. One is the question about the daughter of fourteen years.
-3. The other one is from a family with three children, and only two of them are under twelve.
-4. Both are about the age of a child, so we gave the rule two more words: child and daughter.
-5. Then we ran all twenty-four questions again.
-6. Now no wrong answer comes through, and the cost is about half of the large model.
-7. New questions bring new mistakes, so add each one to the test.
-
-### 14. The same question again
-
-**Picture:** Many singers ask the same question. The first answer is kept in a store. Then a long prompt with an equal start, and a pile of jobs for the night.
-
-1. The right model answers now, but the choir can still pay two times for the same work.
+1. The right model answers now, but you can still pay again and again for the same work.
 2. Before a concert, many singers ask: when do we come?
-3. The app can keep the first answer and give it to all the others, without a model.
-4. This store is called a cache, and it is only for answers that are the same for everybody.
-5. What do I owe has a different answer for each singer, so it never goes into the cache.
-6. For each question, the model also reads the same page of facts again.
-7. If this start is long and always equal, some providers read it for a tenth of the price or less.
-8. And work that can wait until tomorrow often costs half the price.
+3. Store the first answer in a cache, and the next singer gets it without a model.
+4. But never store an answer about one person, such as: what do I owe?
+5. The page of facts goes in each time. Many providers charge less for a long start that repeats.
+6. And work that can wait until tomorrow often costs half the price.
 
-### 15. A limit for each day
+### 14. A limit for each day
 
-**Picture:** A bar that fills with the cost of the day. At 80 percent an alert to Olivia, at 100 percent the way to the large model closes. Then the student asks again.
+**Picture:** A glass that fills up during the day. At 80 percent a message goes to Olivia, at 100 percent the way to the large model closes.
 
-1. One danger is still open: a program with a fault can ask all night.
-2. So the router adds up the cost of each answer, and the choir sets a limit for the day.
-3. At eighty percent of the limit, Olivia gets a message, and she can look for the reason.
-4. At one hundred percent, the router stops all calls to the large model.
-5. In our run, the student asked again after that, and the small model gave the wrong reason.
-6. So the limit protects the money, but not the answers.
+1. One danger stays: a program with a fault can ask all night.
+2. So the router adds up the cost of the day, and Olivia sets a limit.
+3. At eighty percent, she gets a message, and she can look for the reason.
+4. At one hundred percent, the way to the large model closes.
+5. In our run, the student then asked again. The small model answered, and it was wrong again.
+6. So the limit protects your money. It does not protect the answers.
 
-### 16. Try it
+### 15. When do you need a router?
 
-**Picture:** A list with four things to do. At the right the front desk, Olivia and her dog.
+**Picture:** Three questions in a column, each with the answer at the right.
 
-1. Take twenty real questions of your own app, and write down the right answers.
-2. Send all of them to a small model and to a large one, and compare.
-3. Then write one simple rule for the hard ones, and give the small model a way up.
-4. Test again, and count the wrong answers next to the cost.
-5. The choir pays about half now, and the student knows the right reason.
-6. And the dog of Olivia walks normally again.
+1. When is a router worth the work? Ask three questions.
+2. Is your bill small? Then take one good model, and do something else.
+3. Does a small model answer all your test questions? Then use only this one.
+4. Are many questions easy, and a few hard? Then build a router.
+5. And if a wrong answer can hurt a person, always send this topic to the large model.
+
+### 16. Dos and don’ts
+
+**Picture:** Two columns: four things to do, and three things not to do.
+
+1. Do measure the tokens before you change anything.
+2. Do start with a simple rule, and read what it gets wrong.
+3. Do show the cost and the wrong answers together.
+4. Do test again when a model or a price changes.
+5. Do not hope that a small model always says when it is not sure.
+6. Do not store answers about one person.
+7. Do not celebrate a smaller bill before you read the answers.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The question, the store, the router and the two models in 3D, and the way up. Under it, the table for the own app.
+
+1. So this is the whole picture.
+2. A question first goes to the cache, and then to the router.
+3. Easy ones go to the small model, hard ones to the large one, and unsure answers go up.
+4. A limit protects the day, and a test protects the answers.
+5. Now it is your turn.
+6. Take twenty real questions of your app, and write down the right answers.
+7. Send them to a small model and to a large one. Which ones does the small one get wrong?

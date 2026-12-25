@@ -1,236 +1,204 @@
 # Agentic RAG: your RAG bot becomes an agent: storyboard
 
-**Claim:** Send questions about rules to the simple pipeline, and keep the agent for questions where one answer decides the next step.
+**Claim:** Send questions that need one search to the simple pipeline, and use an agent only where one result decides the next step. Then check each reply in the code.
 
-**The idea:** Olivia asks a help chat about a failed payment and gets only half of an answer, because the bot never looks at her payment. In her library, a clerk brings the same kind of books for each slip, but a librarian looks at her card first and then picks the book. The clerk is the pipeline and the librarian is the agent. A test with twenty-one questions shows that the agent is not always the better bot.
+**The idea:** Olivia is the developer of a help bot. A teammate wants to replace its fixed pipeline with an agent. She tests both, reads the trace of one wrong reply, repairs two checks, and decides which bot gets which question. The comparison comes one time, near the start: a clerk who treats each slip in the same way, and a librarian who looks at the card first.
 
 | Real thing | In the story |
 |---|---|
 | The pipeline | The clerk with the slips |
 | The agent | The librarian |
 | The record of the payment | The card of Olivia |
-| The help docs | The books |
+| The help texts | The books |
 
 ## Where the comparison stops
 
-1. A librarian knows when a search goes in circles. A model does not always know it. Step 5 says it.
-2. The router, the score and the three gates have no partner in the library. They are flat.
-3. The numbers are the measures of the page with one local model. Another model gives other numbers.
+1. A librarian knows when a search goes in circles. A model does not. Step 5 says it.
+2. The router, the score and the checks have no partner in the library.
+3. All numbers are real runs with qwen3.5:9b on our computers. Another model gives other numbers. The five runs of steps 8, 10 and 11 are one question.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half of an answer | Flat | 22 s |
-| 2 | The bot of today | Flat | 26 s |
-| 3 | The clerk with the slips | 3D | 24 s |
-| 4 | The librarian looks first | 3D | 27 s |
-| 5 | Each person in your app | Both | 29 s |
-| 6 | Search becomes a tool | Flat | 18 s |
-| 7 | The old parts stay | Flat | 13 s |
-| 8 | A router reads it first | Flat | 29 s |
-| 9 | When the label is not clear | Flat | 20 s |
-| 10 | The model writes the search | Flat | 23 s |
-| 11 | The limit misses some | Flat | 18 s |
-| 12 | The order matters | Flat | 16 s |
-| 13 | Three gates in code | Flat | 17 s |
-| 14 | The agent stops too early | Flat | 18 s |
-| 15 | What the gates do not see | Flat | 22 s |
-| 16 | The same test for both bots | Flat | 24 s |
-| 17 | Where an agent helps | Flat | 26 s |
-| 18 | Which bot for which question | Flat | 32 s |
+| 1 | Two bots, two half answers |  | 43 s |
+| 2 | The pull request |  | 36 s |
+| 3 | The clerk with the slips |  | 22 s |
+| 4 | The librarian looks first |  | 22 s |
+| 5 | Search becomes a tool |  | 32 s |
+| 6 | A router reads it first |  | 33 s |
+| 7 | The model writes the search |  | 33 s |
+| 8 | One run, step by step |  | 29 s |
+| 9 | Why did no check stop it? |  | 37 s |
+| 10 | The full job: one more check |  | 27 s |
+| 11 | The no that meant something else |  | 33 s |
+| 12 | The same test for both bots |  | 34 s |
+| 13 | Which bot for which question? |  | 35 s |
+| 14 | Dos and don’ts |  | 38 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 6:44.
+Total: about 8:05.
 
-### 1. Half of an answer
+### 1. Two bots, two half answers
 
-**Picture:** The help chat of Acme BillPay: the question, the rule, and the payment that nobody checks.
+**Picture:** A customer asks one question. It rolls as a ball on two tracks. The straight one passes the rule, but not her payment. The other one passes her payment and falls off before the rule. Two half answers. Then the name of the topic.
 
-1. Olivia asks the help chat of Acme BillPay about a failed payment.
-2. Will you try it again?
-3. The bot finds the right rule: it does not retry a returned payment, so she must make a new one.
-4. But the bot never checks her payment.
-5. It cannot tell her what happened to it, so she gets half of an answer.
+1. A customer asks your help bot: my payment failed. Will you try it again?
+2. The bot searches the help texts one time and finds the rule. But it never looks at her payment.
+3. In a smarter bot, the AI model picks each step. This one looks at her payment first.
+4. Then it stops too early. It never reads the rule, and it tells her that no such rule exists.
+5. It calls the model three times, not one time, and each bot still gives only half of the answer.
+6. The smarter bot has a name: agentic RAG. The model decides when, where and how often to search.
+7. In this video, you see how it works, where it goes wrong, and which bot to use for which question.
 
-### 2. The bot of today
+### 2. The pull request
 
-**Picture:** The question of the video, then the fixed path of the pipeline. Her account stays outside.
+**Picture:** Olivia at her desk, the pull request of Max on GitHub, and the four fixed steps of the bot of today.
 
-1. An agent can check the payment and also search the rules.
-2. Is the agent then the better bot for every question?
-3. Keep that question in mind.
-4. The bot of today is a pipeline.
-5. Your code runs the same steps for each question.
-6. It searches the help docs one time, it refuses if nothing fits, and it answers with sources.
-7. No step reads the account of Olivia.
+1. Olivia is a developer, and she takes care of the help bot of a bill app.
+2. This morning, her teammate Max opens a pull request: replace our bot with an agent.
+3. The bot of today finds a help text first, and the model writes the answer from it. This is RAG.
+4. It is a pipeline: your code runs the same steps for each question, one after the other.
+5. In an agent, the model picks each step. Max writes: it can do more, so it must be better.
+6. Olivia does not know if this is true. So she tests both bots before she says yes.
 
 ### 3. The clerk with the slips
 
-**Picture:** The library: the clerk at the desk, the slip, the books. The card stays in its box.
+**Picture:** A library with a clerk. A slip of paper, four books, and a card that nobody reads.
 
-1. Olivia knows this from her library.
-2. One desk takes each question on a slip of paper.
-3. A clerk fetches the four best books, and she reads what comes back.
-4. He does the same steps for each slip.
-5. Today she writes: my book is late, so what must I pay?
-6. He brings the book with the rules, but he does not look at her card.
+1. Olivia knows the difference from her library, because it has two desks for questions.
+2. At the first desk, she writes on a slip of paper: my book is late, so what must I pay?
+3. The clerk brings the four best books for each slip, always in the same way.
+4. One book has the rules, but the clerk does not look at Olivia’s card.
 
 ### 4. The librarian looks first
 
-**Picture:** The same library, with the librarian. The card, then the first book, then the second book.
+**Picture:** The same library with the librarian. The card, then the rules, then the list of fees.
 
-1. The library also has a librarian.
-2. She reads the question, and she looks at the card of Olivia first.
-3. The card says that the book is two weeks late.
-4. Now she knows which rule she needs, so she gets the book with the rules.
-5. That book points to a second one, so she goes back for it.
-6. Each step depends on the last one.
-7. Now Olivia gets the full answer.
+1. At the second desk, the librarian looks at Olivia’s card first: her book is two weeks late.
+2. Now the librarian knows which rule to look for, and she gets the book with the rules.
+3. That book points to a list of fees, so she goes back for the list.
+4. Each step depends on the last one, and Olivia gets the full answer.
 
-### 5. Each person in your app
+### 5. Search becomes a tool
 
-**Picture:** Four rows: the object of the library at the left, the part of the app at the right.
+**Picture:** The pipeline as four fixed blocks on a rail. The agent: the model in a ring, and the tools around it as blocks.
 
-1. Now give each person a place in your app.
-2. The clerk is the bot of today: one search, and the same steps each time.
-3. The librarian is the new bot: the model picks each next step.
-4. The card of Olivia is the record of her payment.
-5. The books are the help docs.
-6. One thing is different: a librarian knows when a search goes in circles.
-7. A model does not always know it, so your code must limit the steps.
+1. The clerk is the pipeline of today, and the librarian is the agent.
+2. For his agent, Max changed one thing: the search becomes a tool.
+3. A tool is a function that the model can ask for, and your code runs it.
+4. The agent has two tools for the help texts, and three tools for bills and payments.
+5. After each result, the model picks again: search, look up a payment, or answer.
+6. A model can go in circles and not see it. So the code stops it after six model calls.
 
-### 6. Search becomes a tool
+### 6. A router reads it first
 
-**Picture:** The model in the middle, and four things that it can pick.
+**Picture:** Three messages, the router as a switch, and three tracks with the tools of each one.
 
-1. So the team turns search into a tool.
-2. A tool is a function that the model can ask for.
-3. Now the model picks each next step.
-4. It can search, search again with other words, read the account, or answer.
-5. This is called agentic RAG.
+1. Must a simple thank you go through all of this? No, so a router reads each message first.
+2. The router is one small call of the model, and it gives the message a label.
+3. Thanks, that helped: the label is direct, and the bot answers with no search.
+4. How much is the late fee: the label is docs, and the agent gets only the two search tools.
+5. My payment failed: the label is account, and the agent gets all five tools.
+6. So a question about a fee never comes near the tool that pays a bill.
 
-### 7. The old parts stay
+### 7. The model writes the search
 
-**Picture:** The same boxes, first in a fixed line, then around the model.
+**Picture:** The words of the customer turn into two short searches. Results with a score, and a gate at 0.5.
 
-1. The old parts stay.
-2. The search, the limits and the checks are the same code, and they now sit behind tools.
-3. A pipeline fixes the path.
-4. An agent picks its path.
-
-### 8. A router reads it first
-
-**Picture:** One message, the router, three labels with what each path gets.
-
-1. If the model picks the steps, it needs a good start.
-2. So one small call reads each message first, and gives it a label.
-3. This call is the router.
-4. A greeting gets a short reply, with no search.
-5. A question about rules or fees gets only the search tools.
-6. A message about a payment or a bill gets the search tools and the account tools.
-7. So a simple question about fees never comes near a payment tool.
-
-### 9. When the label is not clear
-
-**Picture:** The message of Olivia goes to the account path. An unclear one goes to the docs.
-
-1. The message of Olivia names her payment, so the router opens the account path.
-2. Sometimes the label is not clear.
-3. Then the router picks the docs.
-4. One search too many costs little, and a guess in front of a customer can be wrong.
-5. Give each path only the tools that it needs.
-
-### 10. The model writes the search
-
-**Picture:** The call of the tool with three searches, the score, the limit.
-
-1. Now the model writes the search words itself.
-2. It can send up to three searches at once, one for each part of a question.
-3. Each result has a score for how close it is to the question.
+1. In the pipeline, your code searches with the words of the customer.
+2. In the agent, the model writes the search words, for example: retry a failed payment.
+3. Each result has a score between zero and one, and a high score means a similar text.
 4. If the best score is under zero point five, the tool returns a warning and no text.
-5. Weak text invites the model to guess.
+5. The question who won the world cup has zero point four four, so it gets no text.
+6. But weather tomorrow has zero point five six and passes. So this limit stops only some questions.
 
-### 11. The limit misses some
+### 8. One run, step by step
 
-**Picture:** A scale of the score with the limit, and two questions on it.
+**Picture:** The terminal with the real steps of one run, and the reply of the bot.
 
-1. But this limit stops only questions that are far away.
-2. In our test, a question about the world cup scored zero point four four, and it was stopped.
-3. A question about the weather scored zero point five six.
-4. It got four pieces of text about payment times.
+1. Olivia asks the agent about the failed payment, and she reads its trace, the list of all steps.
+2. The router writes account, and the model looks up the payment. Its state is failed.
+3. Then the model writes its answer, and it never searched the help texts.
+4. One reply says that the help texts have no such rule. Another one names a search that never ran.
+5. She asks the same question five times, and no reply has the right rule from the help texts.
 
-### 12. The order matters
+### 9. Why did no check stop it?
 
-**Picture:** First the payment, then the rule. Then the two rules to keep.
+**Picture:** Three gates in a row. The reply passes gate two, because one lookup is enough.
 
-1. For Olivia, the order matters.
-2. The agent must first learn that her payment failed.
-3. Only then does it know which rule to search for.
-4. Return no text when the match is weak, and do not trust that limit alone.
+1. The agent has three checks in its code, and each reply must pass them.
+2. Check one reads the text numbers in the reply: did the agent really see each of these texts?
+3. This reply has no text number, so check one has nothing to stop.
+4. Check two asks: is there a source, or did the agent look up a payment?
+5. The agent looked up a payment, so this reply passes.
+6. Check three asks a second model if the text is enough, but it needs a reply with a source.
+7. A check stops only what it looks for, and no check looks for the missing rule.
 
-### 13. Three gates in code
+### 10. The full job: one more check
 
-**Picture:** A reply goes through three gates, one after the other.
+**Picture:** The editor with the new check in Python, and the result of five runs.
 
-1. Before a reply goes out, three gates in code check it.
-2. The first refuses a source that the agent never saw.
-3. The second refuses a reply with no source and no account check.
-4. The third asks another model if the evidence is enough.
+1. So Olivia adds a check. It looks for words in the question, such as fee, late or again.
+2. If it finds one, and the reply has no source, the agent must search the help texts first.
+3. She runs the question five times again, and in four runs the agent now finds the rule.
+4. But all five replies say: I do not know. Why?
+5. She reads the trace: check three said no to a good text.
 
-### 14. The agent stops too early
+### 11. The no that meant something else
 
-**Picture:** The steps of the run: the payment, then no search, then the reply.
+**Picture:** The question, the evidence, and the checker. Its no is the answer to the customer, not to the check.
 
-1. Olivia asks, and the agent reads her payment.
-2. It failed.
-3. Then the agent stops, and it never searches for the retry rule.
-4. It even says that the docs have no such rule.
-5. Pause, and make a guess.
-6. Do the gates stop this reply?
+1. In check three, a second model reads the text that was found, and it must say yes or no.
+2. The code asks it: is this text enough to answer the question?
+3. The text says that a failed payment is not tried again, so it is enough.
+4. But the model writes: no, we do not try it again. That is the answer for the customer.
+5. The code reads only the word no, so it throws the good reply away.
+6. So Olivia changes the words to enough or missing, and now four of five replies have the rule.
 
-### 15. What the gates do not see
+### 12. The same test for both bots
 
-**Picture:** The same reply at each gate, and the good replies that a gate stops.
+**Picture:** The terminal with the two lines of the compare script, and the bars.
 
-1. They let it out.
-2. The agent did check the account, and that is enough for the second gate.
-3. No gate asks if a reply about a rule has a source from the docs.
-4. The gates also stop good replies.
-5. In one run, the checking model refused good evidence five times.
-6. A gate stops only what it checks.
+1. One question is not a test, so both bots get the same twenty-one test questions.
+2. A reply passes when it has the right facts and the right source.
+3. The pipeline passes eighteen, with one call of the model for each question.
+4. In four runs, the agent passes thirteen to sixteen, with about four calls each time.
+5. With the two repairs, it passes sixteen in both runs.
+6. Most of these questions need one search, and the pipeline does that well.
+7. So here, more freedom gives more ways to go wrong, and it costs four times as many calls.
 
-### 16. The same test for both bots
+### 13. Which bot for which question?
 
-**Picture:** Two bars with the same scale, and the calls for each question.
+**Picture:** Three questions with their answers.
 
-1. Which bot is better?
-2. The team gives both bots the same twenty-one test questions, with the same model.
-3. The pipeline passes eighteen, with one model call for each question.
-4. The agent passes thirteen to sixteen, with about four calls.
-5. So it makes more calls, and it does worse on this set.
-6. It often stopped before a search, or its checker refused good evidence.
+1. So Olivia does not replace the pipeline. She writes three questions into the pull request.
+2. Is one search enough, as for a fee or a rule?
+3. Then take the pipeline, because it is cheaper and it passes more tests.
+4. Do you know the steps before you start? For the failed payment, yes: the payment, then the rule.
+5. So her code looks up the payment, and then the pipeline answers. All five replies have the rule.
+6. Does each result decide the next step, in a way that you cannot plan?
+7. Then use an agent, with checks and limits, and measure it.
 
-### 17. Where an agent helps
+### 14. Dos and don’ts
 
-**Picture:** Two kinds of question, and the bot for each one.
+**Picture:** Two columns, each line with its reason.
 
-1. This does not make the agent useless.
-2. Most questions about rules need one search, and the pipeline does that well.
-3. The question of Olivia is different, because the rule depends on the state of her payment.
-4. So her question goes to the agent.
-5. But first the agent needs one more gate, and you build it in the lab.
-6. Use an agent where the next step depends on the last answer.
+1. Follow a few rules when your bot gets this freedom.
+2. Give each label only the tools that it needs, so that a mistake stays small.
+3. Limit the calls of the model, because a model does not see that it goes in circles.
+4. Read the trace of each wrong reply, because the reply alone does not show the cause.
+5. Do not trust a source because the reply names it. Check in the code that the text was really read.
+6. Do not let a checker say yes or no, when the customer also asks a yes or no question.
+7. And do not replace a simple bot before both have the same test.
 
-### 18. Which bot for which question
+### 15. The whole picture, and your turn
 
-**Picture:** The four rules row by row, then the lab.
+**Picture:** The router, the two tracks, the checks, and the full answer. Then one thing to do.
 
-1. The agent is not the better bot for every question.
-2. On our test, the simple pipeline won, with a quarter of the calls.
-3. Send questions about rules to the pipeline.
-4. Keep the agent for questions where one answer decides the next step.
-5. Let a router pick the path.
-6. And remember that a gate stops only what it checks.
-7. Now go to the lab on the page.
-8. Add the missing gate: a reply about a rule needs a source from the docs.
-9. Then count again.
+1. Look at the whole picture one more time.
+2. A question comes in, and the router reads it first.
+3. A question about a rule goes to the pipeline: one search, and an answer with its source.
+4. For a failed payment, the code looks up the payment first, and then it goes the same way.
+5. Only a question with steps that you cannot plan goes to the agent, and the checks read its reply.
+6. Now take ten questions from your own users, and mark each one: is one search enough?

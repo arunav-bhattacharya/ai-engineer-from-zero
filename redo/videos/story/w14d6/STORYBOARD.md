@@ -1,208 +1,214 @@
 # Talking about your project: storyboard
 
-**Claim:** Tell your project as a story: the problem first, one decision, one failure, and only numbers that are in your files.
+**Claim:** Tell the problem first, one decision, one failure and your numbers, and have one proof for each sentence.
 
-**The idea:** An interviewer asks Zoe about her project. A list of tools gives no reason, so she starts with the people who had the problem. After two minutes the hard questions come, and she has one honest line for each.
+**The idea:** Zoe is a developer in a job interview. She says a number that she cannot prove, and the interviewer stops to trust the rest. The comparison comes one time: two flats, and only one owner has a folder with a paper for each repair. Then she puts one proof from her repository under each sentence, says the size of her test, tells one failure in four parts, and keeps the names of her company private.
+
+| Real thing | In the story |
+|---|---|
+| Zoe | The owner of the flat |
+| The project | The flat |
+| The repository with its files | The folder |
+| The failure log | The paper about the wet wall |
 
 ## Where the comparison stops
 
-1. A real interviewer asks other questions too, and the order can change.
-2. The score of ninety-one percent is a sample of the page.
+1. A tenant can walk through the flat. An interviewer often sees only a few files, so the order of the story is important.
+2. The counts of the steps 2 and 7 are the real output of the lab scripts for the sample files. The score of 91 percent on 23 tasks is a sample of the course, and not a real product.
+3. The work story of step 12 is an example. A real interviewer can ask other questions, in another order.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A list of tools | Both | 22 s |
-| 2 | Two minutes, then questions | Flat | 10 s |
-| 3 | Start with the problem | Flat | 21 s |
-| 4 | The order that works | Flat | 28 s |
-| 5 | What she built, one decision | Flat | 24 s |
-| 6 | One failure, and her numbers | Flat | 27 s |
-| 7 | Three lengths | Flat | 10 s |
-| 8 | Who made the call? | Both | 16 s |
-| 9 | I did | Flat | 20 s |
-| 10 | Say it out loud | Flat | 25 s |
-| 11 | Four parts of a work story | Flat | 27 s |
-| 12 | We or I | Flat | 18 s |
-| 13 | A number and two stories | Flat | 18 s |
-| 14 | What is not hers to share | Both | 18 s |
-| 15 | Three patterns that are safe | Flat | 16 s |
-| 16 | The bridge to her project | Flat | 13 s |
-| 17 | Two minutes of Zoe | Flat | 29 s |
+| 1 | The number with no proof |  | 31 s |
+| 2 | The first try |  | 31 s |
+| 3 | Two flats, and one folder |  | 27 s |
+| 4 | Your repository is the folder |  | 22 s |
+| 5 | Start with the people |  | 26 s |
+| 6 | The full job: four proofs |  | 29 s |
+| 7 | The full job: a card with real numbers |  | 29 s |
+| 8 | A number needs its size |  | 29 s |
+| 9 | A failure in four parts |  | 34 s |
+| 10 | Who made this decision? |  | 31 s |
+| 11 | Say it out loud |  | 32 s |
+| 12 | A story from your job |  | 30 s |
+| 13 | What is not yours to tell |  | 33 s |
+| 14 | Which proof for which sentence? |  | 27 s |
+| 15 | Dos and don’ts |  | 27 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 5:42.
+Total: about 7:44.
 
-### 1. A list of tools
+### 1. The number with no proof
 
-**Picture:** The interview room: the interviewer and Zoe at a table. A sheet with her tools. Two questions stay open.
+**Picture:** Zoe in an interview. Her sentences are thick blocks, and each one stands on a small block, its proof. The number has no proof under it: it turns to clay and tips over, and the sentence beside it starts to shake. At the end, four sentences stand on four proofs.
 
-1. An interviewer looks at Zoe and says: tell me about your project.
-2. She has two minutes.
-3. Her first idea is a list of tools.
-4. She used a model, a database and a workflow engine.
-5. But after that list, the interviewer still does not know why the project exists.
-6. They also do not know what Zoe decided.
+1. Zoe has a job interview, and she talks about her project.
+2. She says: my helper passes ninety-one percent of the tests. The interviewer asks: can I see this?
+3. Zoe cannot show it. She has the number in her head, but not in a file.
+4. Now the interviewer also doubts her other sentences.
+5. This round is called a project deep dive: one project, and a question for each sentence.
+6. In this video, you tell your project in two minutes, and you put a proof under each sentence.
 
-### 2. Two minutes, then questions
+### 2. The first try
 
-**Picture:** Zoe and the interviewer. A clock of two minutes, and the hard questions after it.
+**Picture:** Zoe and the terminal with the real counts of her first try: 13 fillers, 4 times I, 7 times we.
 
-1. So what does she say in these two minutes?
-2. And what does she say when the hard questions come?
-3. Keep that in mind.
+1. Zoe is a developer, and her project is a helper for a bill app.
+2. For her first try, she records one minute, and a small script counts the words.
+3. It finds thirteen fillers, such as: um, or: you know.
+4. She says we seven times, and I only four times.
+5. And her first sentence is only a list: I built a chat bot with Claude and some other tools.
+6. So the tools come first. Who has a problem, and what did Zoe decide? That comes too late.
 
-### 3. Start with the problem
+### 3. Two flats, and one folder
 
-**Picture:** A customer who asks the same things and checks bills by hand. The helper takes over. Each tool has a reason.
+**Picture:** An empty flat, Zoe and the owner. The first owner only talks. The second one opens a folder with a paper for each repair.
 
-1. Zoe starts again, and this time she starts with people.
+1. Think of the day when Zoe looked for a flat.
+2. The first owner said: the heating is new, and the walls are dry. He had nothing to show.
+3. The second owner said the same, and then he opened a folder.
+4. It had one paper for each repair, with a date. One paper was about a wet wall, and its repair.
+5. Zoe took the second flat, and the paper about the wet wall was one of the reasons.
+
+### 4. Your repository is the folder
+
+**Picture:** Four rows: owner and Zoe, flat and project, folder and repository, the wet wall and the failure log.
+
+1. In the interview, the roles change. Zoe is the owner now, and her project is the flat.
+2. Her folder is the repository, with all files and changes of the project.
+3. Each sentence needs one paper in it, a file that she can open.
+4. And the wet wall is a failure that she repaired. It is a good story, not a weak point.
+
+### 5. Start with the people
+
+**Picture:** The story as six blocks on one line of two minutes. The first one is the problem.
+
+1. What does Zoe say first? She starts with the people, and not with the tools.
 2. Customers ask the same questions every day, and they check their bills by hand.
-3. That is the problem, and her helper takes over both jobs.
-4. Now each tool has a reason.
-5. The interviewer can follow her, because they know what the project must solve.
+3. Then she says what she built, and one decision that was hard.
+4. After that comes one failure, and then her numbers.
+5. The last sentence is her next step.
+6. This order works, because each sentence gives a reason for the next one.
 
-### 4. The order that works
+### 6. The full job: four proofs
 
-**Picture:** A sheet with six numbered parts of the story, and one more: what failed.
+**Picture:** The repository in the editor. Four sentences as 3D blocks, and under each one its file.
 
-1. This round is called a project deep dive.
-2. The interviewer wants to see how you think, and your project is the case.
-3. A good order is simple.
-4. Say what the problem was, and who had it.
-5. Say what you built, and why you stopped there.
-6. Then explain your decisions, your tests and your next step.
-7. Also say what failed.
-8. Lead with the problem, and never with the list of tools.
+1. Before the interview, Zoe opens her repository, and she looks for four proofs.
+2. For the decision, she finds a short record. It says why a person must approve each payment.
+3. For the failure, she finds an entry in her failure log.
+4. For the repair, she finds a test, and it runs again before each release.
+5. For the numbers, she finds the file of the last test run.
+6. For one sentence, users love it, she finds nothing. So she takes it out.
 
-### 5. What she built, one decision
+### 7. The full job: a card with real numbers
 
-**Picture:** The router, two paths, and a person before the payment.
+**Picture:** The terminal with the real output of the story card script.
 
-1. After the opening, Zoe says what she built.
-2. A router sends each message down one path.
-3. A question about the rules gets an answer with its source.
-4. A question about an account goes to a small agent.
-5. Then she names one key decision.
-6. The agent can only request a payment, and a person approves it.
-7. She chose this because money moves.
+1. Zoe does not copy numbers by hand. A small script reads the last test run, and prints a card.
+2. The card has the story in seven lines. One line names what she did not build.
+3. Zoe fills in the first line, the problem, because no script knows it.
+4. The number for the interview comes from the file, with the date of the run in its name.
+5. So when somebody asks how she measured it, she can run one command and show it.
 
-### 6. One failure, and her numbers
+### 8. A number needs its size
 
-**Picture:** The failure log with four rows. The score with its task count.
+**Picture:** 23 blocks in 3D, 21 mint and 2 clay. One more clay block, and the number falls by four points.
 
-1. Next comes one failure.
-2. She takes it from her failure log, with its cause, its repair and the test that now catches it.
-3. Then she gives her numbers.
-4. In the sample story on the page, the score is ninety-one percent, on only twenty-three tasks.
-5. She says both parts, because one task moves this score by about four points.
-6. These sample numbers are not real, so use the numbers from your own run.
+1. Ninety-one percent sounds good. But ninety-one percent of what?
+2. Zoe has twenty-three test tasks, and each one runs three times.
+3. A task counts only if all three runs are right. That is so for twenty-one tasks.
+4. If one more task fails, the number falls by four points. So this is a small test.
+5. Zoe says all this before the interviewer asks, and she names the two tasks that still fail.
+6. A number with its size is stronger than a number alone.
 
-### 7. Three lengths
+### 9. A failure in four parts
 
-**Picture:** Three bars to scale: thirty seconds, two minutes, five minutes. A number that comes from a file.
+**Picture:** Four blocks in a row: what you saw, why, the repair, the guard. Each one has its line from the log.
 
-1. Prepare the story in three lengths: thirty seconds, two minutes and five minutes.
-2. Never say a number that is not in your files.
+1. Which failure does she tell? One with an end. It has four parts.
+2. What did she see? In one run of three, the helper gave no answer about the late fee.
+3. What was the reason? The model named a source that it never got, and her check stopped the answer.
+4. What did she change? The helper now tries one more time, with the list of the right sources.
+5. And why can it not come back? A test asks this question three times, before each release.
+6. To tell it takes twenty seconds, and it shows how she works.
 
-### 8. Who made the call?
+### 10. Who made this decision?
 
-**Picture:** The interview room. The question of the interviewer, and an empty answer.
+**Picture:** The interviewer asks, and two answers: we decided, and I decided, because.
 
-1. The story is over, and now the probes come.
-2. A probe is a short question that tests one decision.
-3. The interviewer asks who made the call about payments.
-4. Pause, and make a guess.
-5. How does a good answer begin?
+1. After two minutes, the short questions come. The first one is: who made this decision?
+2. A weak answer is: we did it like this.
+3. Zoe says: I did. The model can only ask for a payment, and a person says yes, because money moves.
+4. And she names the price: each customer must click one more time.
+5. Other questions are: why do you need AI here? And what happens when it is wrong?
+6. For each one, she prepares one honest line. If she did not measure something, she says so.
 
-### 9. I did
+### 11. Say it out loud
 
-**Picture:** The word I, large. The request, the person, the payment. Two more questions, each with one line.
+**Picture:** The terminal with the counts of the first and of the last try, side by side as columns.
 
-1. It begins with the word "I".
-2. Zoe says: "I did.
-3. The payment tool only makes a request, because the model must never move money on its own."
-4. Other probes ask why she used AI at all, and what happens when it is wrong.
-5. She prepares one honest line for each of them.
+1. A story on paper is not ready. Zoe says it out loud, and she records it on her laptop.
+2. A speech model turns the sound into text, but it can miss an um. The script counts again.
+3. After some tries, the script finds no fillers, and five times I. And she listens too.
+4. She also cuts each sentence that has no fact.
+5. Then she makes three lengths: thirty seconds, two minutes and five minutes.
+6. The short one is for the first call, and the long one is for: tell me more.
 
-### 10. Say it out loud
+### 12. A story from your job
 
-**Picture:** From a line on paper to a recording, to text, to a count of filler words.
+**Picture:** Four blocks for the four letters of STAR, each with one line of the example.
 
-1. Then she says each line out loud, and she records herself.
-2. A line on paper often gets longer when you speak it, and small filler words come in.
-3. A script on the page turns the recording into text, and it counts them.
-4. The count is a minimum, because the speech model often leaves out sounds such as "um".
-5. Prepare one honest line for each probe, and say it out loud.
+1. Many interviews have one more round: a story from your job. It has four parts.
+2. The situation: after a time-out, a customer can pay two times.
+3. The task: Zoe wrote the code that tries a payment again.
+4. The action: she gave each payment its own key, so a second try does not pay again.
+5. The result: no double payment in three months, and she says how she knows it.
+6. The first letters make the word star, and people call it the STAR method.
 
-### 11. Four parts of a work story
+### 13. What is not yours to tell
 
-**Picture:** The four letters S, T, A, R in a table.
+**Picture:** The script marks a line of the first text: a name, a number, an incident. Below, the same story as a pattern.
 
-1. The next round asks for a story from Zoe's job.
-2. Now she needs a different form, and it has four parts.
-3. First, the situation, in two sentences.
-4. Second, the task, which is what she was responsible for.
-5. Third, the action, which is what she did.
-6. Fourth, the result, with something that she measured or learned.
-7. The first letters make the word "star", so people call it the STAR method.
+1. Her first text for this story had the name of a system, a number and the date of an incident.
+2. These things belong to her company, so she must not tell them.
+3. A script on the page marks such places, and Zoe writes the line again.
+4. Now it says: a payment service at large scale.
+5. The pattern is still in it: a key for each payment. That is what the interviewer wants to hear.
+6. And then she makes a bridge: my own project does the same, and I can show you the code.
 
-### 12. We or I
+### 14. Which proof for which sentence?
 
-**Picture:** Two sheets: a story with we, where nobody knows who did it, and a story with I and a teammate.
+**Picture:** Three questions in a column, each with the answer at the right.
 
-1. One small word matters here.
-2. Many people say "we" all the time, and then nobody knows who did the work.
-3. Zoe says "I" for her own part, and she gives credit to other people.
-4. My teammate built the dashboard.
-5. I designed the rules for the retries.
+1. How do you decide what goes into your story? Ask three questions about each sentence.
+2. Can you open a file of your project for it? Then keep it, and write down the file name.
+3. Do you only remember it? Then measure it again, or say that it is a rough number.
+4. Does it belong to your company? Then tell only the pattern.
+5. And if a sentence gives no fact and no reason, take it out.
 
-### 13. A number and two stories
+### 15. Dos and don’ts
 
-**Picture:** A result with a rough number and its source. Two story cards.
+**Picture:** Two columns: four things to do, and three things not to do.
 
-1. The result needs a number.
-2. A rough number is fine, if she says how she knows it.
-3. Prepare at least two stories.
-4. In one of them, you disagree with somebody, and you handle it well.
-5. Say "I" for your own part, and finish with a result.
+1. Do start with the people who have the problem.
+2. Do say the size of your test with each number.
+3. Do tell one failure, with the test that guards it now.
+4. Do say I for your part, and name the part of others.
+5. Do not start with a list of tools.
+6. Do not hide what still fails.
+7. Do not learn the text by heart. Learn the order and the proofs.
 
-### 14. What is not hers to share
+### 16. The whole picture, and your turn
 
-**Picture:** The interview room. The question about payments at her company. A list with crosses.
+**Picture:** Six sentences as blocks on their proofs, the interviewer beside them. Under it, the table for the own project.
 
-1. Then the interviewer wants to know more.
-2. How do payments work at your company?
-3. This is Zoe's strongest subject, and it is also a risk.
-4. Names of internal systems, real volumes and incidents are not hers to share.
-5. If something is not public, it stays private.
-
-### 15. Three patterns that are safe
-
-**Picture:** Three pictures: a retry with a key, a flow that continues after a crash, a log without card numbers.
-
-1. But a pattern is safe.
-2. Zoe says that every retry of a payment carries a key, so the customer never pays twice.
-3. She says that long payment flows continue after a crash.
-4. She says that card numbers never reach the logs.
-
-### 16. The bridge to her project
-
-**Picture:** Two columns: at work, in the helper.
-
-1. Then she makes a bridge to her own project.
-2. The helper works in the same way, and there she can show the code.
-3. Share the pattern, and keep the system private.
-
-### 17. Two minutes of Zoe
-
-**Picture:** Zoe with the full sheet of her story. Then the three things to do.
-
-1. What does Zoe say in two minutes?
-2. She tells the problem, one decision, one failure and her own numbers.
-3. Lead with the problem.
-4. Take each number from your files.
-5. Have one honest line ready for each hard question.
-6. Say "I" for your own work, and share only patterns from your employer.
-7. Now go to the page, and write your opening in two or three sentences.
-8. Then record your story, and listen to it one time.
+1. So this is the whole picture.
+2. You start with the problem, and you say what you built and why.
+3. Under each sentence about your work stands a proof: a record, a log, a test or a number file.
+4. Then a hard question is easy, because you open the file.
+5. Now it is your turn.
+6. Write six sentences about a project of your own.
+7. Then write a file name next to each one. Which sentence has none?

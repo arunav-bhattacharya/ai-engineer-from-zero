@@ -1,255 +1,204 @@
 # A voice agent loop: storyboard
 
-**Claim:** Let code read the numbers, read them back to the caller, and pay only after a clear yes.
+**Claim:** Let code read the numbers from the text, check them with your records, read them back, and pay only after a clear yes.
 
-**The idea:** Nora says eighty thirty-three, and the agent hears a perfect sentence with 8,033 dollars. In a loud kitchen, Rosa takes an order by phone, writes it down, reads it back, and waits for a yes. The agent does the same: code checks the records, reads the values back, and pays only after a clear yes.
+**The idea:** Nora says eighty thirty-three to a voice agent, and the text says 8,033 dollars. Kate, the developer of the agent, tests it with 144 recorded requests, finds out why numbers go wrong, and adds two checks: the records and the read-back. The comparison comes one time, near the start: Rosa takes an order by phone in a loud kitchen, and she reads the note back.
 
 | Real thing | In the story |
 |---|---|
 | The text of the call | The note of Rosa |
-| The read-back of the agent | Rosa reads the note to the waiter |
-| The code that pays | The cook, who starts only after the yes |
+| The read-back of the agent | Rosa reads the note back |
+| The code that pays | The cook, who waits for the yes |
 | A wrong amount that looks good | Table five, which is a real table |
 
 ## Where the comparison stops
 
-1. Rosa hears doubt in a voice and asks again without a rule. The agent has only text, so the code needs a rule. Step 13 says it.
-2. The waits, the cough and the history have no partner in the kitchen. Their steps are flat.
-3. The voices of the tests are synthetic. Real callers can give other numbers.
+1. Rosa hears doubt in a voice and asks again without a rule. The agent has only text. Step 4 says it.
+2. The voices of the tests are computer voices. Real callers can give other numbers.
+3. The times are from one Mac, with a small speech model and qwen3.5:4b.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One hundred times too much | Both | 22 s |
-| 2 | One quick yes | Both | 11 s |
-| 3 | An order by phone | 3D | 18 s |
-| 4 | Speech at the two ends | Flat | 26 s |
-| 5 | Code reads the numbers | Flat | 26 s |
-| 6 | Four waits | Flat | 23 s |
-| 7 | The first sentence at once | Flat | 23 s |
-| 8 | A pause that is too short | Flat | 18 s |
-| 9 | Three lines | Flat | 18 s |
-| 10 | The short form | Flat | 17 s |
-| 11 | Noise breaks the bill number | Flat | 27 s |
-| 12 | The records find some errors | Both | 28 s |
-| 13 | Table five or table nine | 3D | 30 s |
-| 14 | Read it back | Flat | 18 s |
-| 15 | The rules, measured | Flat | 16 s |
-| 16 | A yes that comes too early | Both | 19 s |
-| 17 | A cough or a word | Flat | 18 s |
-| 18 | Only what she heard | Flat | 17 s |
-| 19 | What to keep | Both | 24 s |
-| 20 | Try it now | Flat | 9 s |
+| 1 | One hundred times too much |  | 36 s |
+| 2 | Forty-eight test calls |  | 25 s |
+| 3 | An order in a loud kitchen |  | 22 s |
+| 4 | The same order for a payment |  | 22 s |
+| 5 | Speech at the two ends |  | 28 s |
+| 6 | Code reads the numbers |  | 31 s |
+| 7 | Why the amount goes wrong |  | 22 s |
+| 8 | Why the bill number goes wrong |  | 26 s |
+| 9 | First check: the records |  | 24 s |
+| 10 | Second check: the caller |  | 26 s |
+| 11 | The full job: measure the rules |  | 27 s |
+| 12 | The wait after her last word |  | 26 s |
+| 13 | A yes that comes too early |  | 25 s |
+| 14 | When do you build one? |  | 26 s |
+| 15 | Dos and don’ts |  | 33 s |
+| 16 | The whole picture, and your turn |  | 22 s |
 
-Total: about 6:46.
+Total: about 7:02.
 
 ### 1. One hundred times too much
 
-**Picture:** Nora with a phone in a street. Her bill of $80.33. The agent writes $8033.
+**Picture:** Nora with her phone. Her words go as sound into a large block, the voice agent, and a clean text comes out. Next to it, a small tower for 80 dollars grows to a tower for 8,033 dollars. Then the name of the topic.
 
-1. Nora calls the voice agent of her bill app, and she wants to pay.
-2. She owes eighty dollars and thirty-three cents.
-3. She says it in the short way: eighty thirty-three.
-4. The agent writes down a perfect sentence.
-5. But the amount in it is eight thousand and thirty-three dollars.
-6. That is one hundred times too much.
+1. Nora calls the voice agent of your bill app, because she wants to pay a bill.
+2. She says: eighty thirty-three. She means eighty dollars and thirty-three cents.
+3. The agent writes down a clean sentence, and it looks perfect.
+4. But the amount in it is eight thousand and thirty-three dollars.
+5. That is one hundred times too much, and one quick yes from Nora can pay it.
+6. This is the risk of a voice agent, an agent that hears a person and speaks the answer.
+7. In this video, you see how it works, why numbers go wrong, and how to stop a wrong payment.
 
-### 2. One quick yes
+### 2. Forty-eight test calls
 
-**Picture:** The wrong text, a yes, and the money that goes out. The question of the video.
+**Picture:** Kate, the terminal with the test of 48 requests on three lines, and the number of wrong payments.
 
-1. One quick yes from Nora can pay it.
-2. So how do you stop a wrong amount that looks right?
-3. Keep that question in mind.
+1. Kate is the developer of this agent, and she must know how often this happens.
+2. So she tests it with forty-eight payment requests, spoken by computer voices.
+3. Each request goes over three lines: a quiet room, a phone line, and a loud street.
+4. These are one hundred forty-four calls. If the code pays at once, six payments are wrong.
+5. And no error message tells her, because each text looks fine.
 
-### 3. An order by phone
+### 3. An order in a loud kitchen
 
-**Picture:** A kitchen with Rosa at the phone. The waiter calls. The note, the reading back, the yes, the two soups.
+**Picture:** The kitchen of a restaurant. Rosa takes an order by phone, writes a note, and reads it back. The cook waits for the yes.
 
-1. The kitchen of a restaurant has the same problem.
-2. A waiter calls from the garden, and Rosa takes his order by phone.
-3. She writes it down: two soups, table nine.
-4. Then she reads the note back to him.
-5. The cook starts only after his yes.
+1. A restaurant has the same problem. A waiter calls from the garden, and the kitchen is loud.
+2. Rosa writes the order down: two soups, table five.
+3. Table five is a real table, so the note looks right. But the waiter said table nine.
+4. So she reads the note back to him. He says: no, table nine. The cook starts only after his yes.
 
-### 4. Speech at the two ends
+### 4. The same order for a payment
 
-**Picture:** Four stages from left to right, each with the real words of one turn.
+**Picture:** Four pairs: the note, the text; the list of tables, the records; the read-back; the cook, the code that pays. One line for the difference.
 
-1. How does a phone call reach the code that pays?
-2. It arrives as text.
-3. One turn has four stages.
-4. Speech to text writes down what Nora says.
-5. The model reads the text, and it picks a tool.
-6. Your code checks the values, and it runs the tool.
-7. Then text to speech reads the reply aloud.
-8. So sound is only at the two ends.
+1. The note is the text that the agent writes, and the cook is the code that pays.
+2. Rosa reads the note back, and your agent reads the amount and the bill back.
+3. One thing is different: Rosa hears doubt in a voice, and she asks again without a rule.
+4. Your agent has only the text, so your code needs a clear rule.
 
-### 5. Code reads the numbers
+### 5. Speech at the two ends
 
-**Picture:** The model picks the job. The code reads the values. 911 becomes 9111. The table of 96 texts.
+**Picture:** Four solid blocks in a row: speech to text, the model, your code, text to speech. Sound at the two ends, text in the middle.
 
-1. One rule matters most.
-2. The model decides what Nora wants, but it does not decide the numbers.
-3. Your code reads the amount and the bill from the text.
-4. In one test, the model changed a bill number from three digits to four.
-5. We sent ninety-six recorded texts through this loop, and no payment had a wrong value.
-6. The tools and the checks see only text, so test them as text.
+1. How does the call of Nora reach the code that pays?
+2. First, a speech model changes the sound into text. This stage is speech to text.
+3. Then the model reads the text, and it picks a tool.
+4. Your code checks the values, and it runs the tool.
+5. At the end, another model reads the answer aloud. This is text to speech.
+6. So sound is only at the two ends, and Kate can test the middle with a keyboard.
 
-### 6. Four waits
+### 6. Code reads the numbers
 
-**Picture:** A time line with the real seconds of one turn: pause, hear, model, speak.
+**Picture:** Two ways for a number: through the model, where it can change, and from the text into the code.
 
-1. Nora stops speaking.
-2. Then she hears nothing for a moment.
-3. Why?
-4. Four waits come one after another.
-5. The agent waits for silence, to know that she is done.
-6. In the lab, that is zero point eight seconds.
-7. Then it writes her words down.
-8. Then the model answers.
-9. Then the voice is made.
+1. Who takes the amount out of the text, the model or your code?
+2. A model can change a number. In one test, it read bill nine one one and added a fourth digit.
+3. So the model only says what Nora wants: she wants to pay.
+4. The code reads the amount and the bill from the text itself.
+5. It also needs a strict form: a bill has four digits, and nothing else is a bill.
+6. So a number with three digits becomes a question, and not a payment.
 
-### 7. The first sentence at once
+### 7. Why the amount goes wrong
 
-**Picture:** Two time lines for one long answer: 3.95 and 2.62 seconds. The gap between two persons.
+**Picture:** Two forms of the same amount as bars: the long form and the short form.
 
-1. For a long answer, all of this took almost four seconds on our test Mac.
-2. Between two persons, the gap is about a fifth of a second.
-3. One change helps a lot.
-4. Do not wait for the full answer.
-5. Speak the first sentence, while the model writes the next one.
-6. The wait went down to two point six seconds.
+1. Why did the agent write eight thousand? For the amount, noise is not the reason.
+2. The long form, with the words dollars and cents, was right in each of ninety-six tests.
+3. The short form failed in twenty-nine of forty-eight, and seven times it gave a wrong amount.
+4. Nothing in the sound says where the cents begin, so the speech model must guess.
 
-### 8. A pause that is too short
+### 8. Why the bill number goes wrong
 
-**Picture:** The sound of a caller who stops to think. After 500 ms the agent cuts the caller off.
+**Picture:** Three lines as bars: quiet room, phone line, loud street. One safe error and one dangerous error.
 
-1. You can also make the first pause shorter, but this has a price.
-2. A caller who stops to think is cut off.
-3. In our test, the agent heard only: I want to pay.
-4. The caller waits for the first sentence, and not for the last one.
+1. The bill number has another problem: noise.
+2. In a quiet room, forty-six of forty-eight bill numbers were right. On a loud street, only thirty.
+3. Each digit is a short word, and no other word helps the speech model.
+4. Some errors are safe: a bill number with a letter in it is easy to see.
+5. The dangerous error is always a number that looks good, and a strict form does not see it.
 
-### 9. Three lines
+### 9. First check: the records
 
-**Picture:** A quiet room, a phone line and a loud street, each with its sound. A pause for a guess.
+**Picture:** A gate with the records. The amount of Nora stops, and the amount of Sam goes through.
 
-1. Now the wrong amount.
-2. We tested payment requests with synthetic voices.
-3. The calls came from a quiet room, a phone line and a loud street.
-4. Pause, and make a guess.
-5. What breaks the amount: the noise, or the way that the caller says it?
+1. What can stop a wrong amount that looks good? First, your own records.
+2. The open bill of Nora is eighty thirty-three, so eight thousand cannot be right.
+3. The code does not pay. It asks: how much do you want to pay?
+4. Another customer, Sam, says: forty ninety-seven. But the text says fourteen ninety-seven.
+5. This is less than his bill, so the records find no fault.
 
-### 10. The short form
+### 10. Second check: the caller
 
-**Picture:** 96 right squares for the long form. 29 wrong squares of 48 for the short form.
+**Picture:** The second gate, the read-back. Sam hears the wrong amount and says no. Then the right one, and a clear yes.
 
-1. It is the way that the caller says it.
-2. The long form, with the words dollars and cents, was right each time, also on the loud street.
-3. The short form failed in twenty-nine of forty-eight tests.
-4. Nothing in the sound says where the cents begin.
+1. Only Sam knows the right amount, so the agent reads the values back to him.
+2. You want to pay fourteen dollars and ninety-seven cents. Sam says: no.
+3. He says the amount again, in the long form, and the agent reads the new value back.
+4. Now he says: yes, that is right. Only this clear yes starts the payment.
+5. The code writes this sentence from the values that it will pay, and not the model.
 
-### 11. Noise breaks the bill number
+### 11. The full job: measure the rules
 
-**Picture:** The digits 1861 become 1A61: the code sees it. $8033 looks good: this one is dangerous.
+**Picture:** The terminal with three rules and their results, and the three results as bars.
 
-1. The bill number is different.
-2. Noise breaks it, because each digit is a short word, and no other word helps.
-3. Some errors are safe.
-4. If a bill number has a letter in it, your code sees that and asks again.
-5. The dangerous error is a value that looks good, such as eight thousand dollars.
-6. So make the rules strict.
-7. A strict form turns many wrong values into a question.
+1. Do the two checks really help? Kate runs the same calls with three rules.
+2. Pay at once: ninety-one are right, six are wrong, and the others have no clear number.
+3. Check the records: in these calls none is wrong, but fifty-three go to a person.
+4. Check the records and read back: none is wrong, and one hundred twenty-six are right.
+5. The price is time, because a call now has two or three turns, and not one.
 
-### 12. The records find some errors
+### 12. The wait after her last word
 
-**Picture:** The bill of Nora stops $8033. Sam says $40.97, the text says $14.97, and it passes.
+**Picture:** Four waits as blocks in a row, then the same answer sentence by sentence.
 
-1. Who finds a wrong amount that looks good?
-2. First, the records.
-3. Nora's bill is only eighty dollars, so eight thousand cannot be right.
-4. The code asks her again, and she loses no money.
-5. But the records do not find everything.
-6. Sam wants to pay forty dollars and ninety-seven cents.
-7. The text says fourteen ninety-seven.
-8. That is less than the bill, so it looks possible.
-9. Only Sam can hear this error.
+1. Now Nora asks for a longer answer, and she hears nothing for almost four seconds. Why?
+2. The agent waits for silence, to know that she is done.
+3. Then it writes her words down, the model answers, and the voice is made.
+4. One change helps: speak the first sentence while the model writes the next one.
+5. In the test of Kate, the wait goes down from about four seconds to two point six.
 
-### 13. Table five or table nine
+### 13. A yes that comes too early
 
-**Picture:** The kitchen again. The note says table 5. The waiter hears it and says no.
+**Picture:** The read-back in three phrases. Nora says yes after the first one, before the bill number.
 
-1. Rosa has the same problem in her kitchen.
-2. The waiter says table nine, but she writes down table five.
-3. Table five is a real table, so the note looks right.
-4. Only the waiter can find this error, so she reads the note back to him.
-5. The note is like the text, and the cook is like the code that pays.
-6. Rosa can also hear doubt in a voice.
-7. Your agent has only the text, so your code needs a clear rule.
+1. Next time, Nora does not wait: she says yes in the middle of the sentence, before the bill.
+2. Does this yes count? No, because she did not hear the bill.
+3. So the code remembers which parts of the sentence she really heard.
+4. The agent reads the values again, and then her yes counts.
+5. It also stops its own voice when she speaks. But a short cough does not stop it.
 
-### 14. Read it back
+### 14. When do you build one?
 
-**Picture:** The code writes the read-back from the values that it pays. A new value needs a new yes.
+**Picture:** Three questions with their answers.
 
-1. So the agent reads the values back, and it waits for a yes.
-2. Your code writes this sentence, from the same values that it will pay.
-3. If the model writes it, it can say one amount and send another.
-4. A corrected amount needs a new yes.
+1. When is a voice agent a good idea? Kate asks three questions.
+2. Can the caller look at a screen? Then a normal page is safer and faster.
+3. Must the caller give a long number, such as a card number? Then let them press the keys.
+4. Are the hands or the eyes busy, or has the caller no screen? Then a voice agent helps.
+5. Start with questions that change nothing, and add payments later.
 
-### 15. The rules, measured
+### 15. Dos and don’ts
 
-**Picture:** Bars for 144 requests: 91, 6 and 47, then 126, 0 and 18.
+**Picture:** Two columns, each line with its reason.
 
-1. We compared the rules on one hundred and forty-four recorded requests.
-2. With no check, six payments were wrong.
-3. With both checks, none were wrong, and more payments were complete.
-4. A reply that is not a clear yes is a no.
+1. Follow a few rules when your agent hears numbers.
+2. Ask for the long form, because the short form hides the cents.
+3. Give the caller the words for the yes, because a short yes gets lost in noise.
+4. Give the call to a person after a few tries, because more tries only cost patience.
+5. Do not let the model write the read-back, because it can say one amount and send another one.
+6. Do not take silence or a strange word as a yes.
+7. And do not keep an old yes when a value changes.
 
-### 16. A yes that comes too early
+### 16. The whole picture, and your turn
 
-**Picture:** Nora and a read-back in three phrases. Her yes comes before the bill number.
+**Picture:** Sound, text, records, the read-back and the payment as a chain. Then one thing to do.
 
-1. The agent reads Nora's payment back.
-2. She says yes in the middle, before she hears the bill number.
-3. Does that yes count?
-4. It does not.
-5. She said yes to something that she did not hear.
-6. So the agent reads the values again, and it waits.
-
-### 17. A cough or a word
-
-**Picture:** Two sounds and a line at 200 ms: a cough of 160 ms, and the words: no, wait.
-
-1. The agent must also stop when a person speaks.
-2. But a cough is also a sound.
-3. In the lab, the agent stops after two hundred milliseconds of sound.
-4. The cough is shorter, so the agent goes on.
-5. The words "no, wait" are longer, so it stops.
-
-### 18. Only what she heard
-
-**Picture:** The history of the model: one phrase stays, two phrases go out.
-
-1. The model also keeps a history of the call.
-2. If Nora heard only one of three phrases, keep only that one in it.
-3. If not, the model thinks that she knows the rest.
-4. A yes belongs to the values that the caller heard.
-
-### 19. What to keep
-
-**Picture:** The kitchen, and five results, one line each.
-
-1. How do you stop a wrong amount that looks right?
-2. Your code checks the records, reads the values back, and waits for a clear yes.
-3. Let code read the numbers, and never the model.
-4. Speak the first sentence early.
-5. Ask again when a value does not fit the strict form.
-6. And count a yes only for the words that the caller heard.
-
-### 20. Try it now
-
-**Picture:** The lab: the typed caller, and the last line with the paid bill.
-
-1. Now go to the lab on the page.
-2. Be the caller with a keyboard, and try to pay without a clear yes.
+1. Look at the whole picture one more time.
+2. Sound becomes text, and the code reads the numbers from it.
+3. The records stop what cannot be right, and the caller stops the rest.
+4. Only a clear yes, for values that the caller heard, starts the payment.
+5. Now be the caller with a keyboard, and try to pay without a clear yes.

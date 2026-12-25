@@ -1,109 +1,104 @@
-/* Steps 1 to 10: the lost request, the loop, the two versions, the office, state and nodes, the thread, the savers. */
+/* Steps 2 to 9: the issue, the office, the names, one node, the graph, the copies, the two places, the stop. */
 (function () {
-  var k = KIT, S = k.S, t = k.h, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, L = t.L, C = t.C, RO = k.CAST.Rosa, G2 = '#E1ECE2', RD = 'font-weight:650;fill:#8E4636', OK = 'font-weight:650;fill:#3F6B47';
+  var k = KIT, S = k.S, t = k.h, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = t.C, X = 96, K = C2.k, f = C2.f, q = C2.s;
+  var L = function (b, y, d) { return Math.max(0, k.when(b, y, 0) + (d || 0)); };
 
-  S[1] = function () {
-    var s = '', X = 236, V = 500, Z = 800, U = 384;
-    s += t.person(RO, 150, 330, 1.45, { on: 0, now: ['1@rosa', '5@her'] }, { pose: 'phone' }, 'Rosa') + t.win(X, 104, V, 400, 'Bill agent', 'chat', { on: 0, now: ['1@agent', '2@agent'] });
-    s += part(k.msg(X + V - 18, 176, ['Pay my power bill', 'in full today'], { fill: '#DCE5F4', right: X + V - 18 }).s, KP({ on: 1, off: 5, wait: '@pay' })) + part(k.msg(X + 18, 276, ['Pay $84.20 to City Power?', 'approve? [y/N]'], { fill: G2 }).s, KP({ on: 2, off: 5, wait: '@waits' })) + t.tag('It waits for her yes', X + V / 2, 404, { on: 2, off: 5, now: ['2@yes'], wait: '@yes' });
-    s += t.txt(X + V / 2, 306, 'No request, no message', { on: 5, wait: L(5, '@gone') }, { a: 'middle', s: RD });
-    s += t.card(Z, 118, U, ['The server', 'runs the agent'], { on: 0, off: 3, now: [] }, C.blue) + t.card(Z, 118, U, ['The server restarts', 'all programs start again'], { on: 3, ng: 1, now: [3], wait: '@restarts' }, C.red);
-    s += t.paper(Z, 260, U, 220, 'Chat in memory', C.plum, { on: 4, now: ['4@memory'], wait: '@chat' }) + t.txt(Z + 26, 372, 'Pay my power bill', { on: 4, off: 5, wait: '@memory' }) + t.txt(Z + 26, 410, 'approve? [y/N]', { on: 4, off: 5, wait: '@memory' }) + t.txt(Z + 26, 372, 'Nothing is left', { on: 5, now: [], wait: '@gone' }, { s: RD }) + t.no(Z + 340, 364, { on: 5, wait: '@gone' });
-    s += t.card(X, 540, V, ['Keep the payment', 'through a restart'], { on: 6, now: ['6@keep', 7], wait: '@keep' }, NAVY) + t.card(Z, 540, U, ['Pay it', 'exactly one time'], { on: 6, now: ['6@exactly', 7], wait: '@exactly' }, NAVY);
-    return { s: s };
-  };
-
+  // step 2: the issue and the loop
   S[2] = function () {
-    var s = '', X = 96, V = 600, Z = 760, U = 424;
-    s += t.win(X, 104, V, 470, 'One Python process', 'chat', { on: 0, now: ['1@loop'] }) + t.net(X + 130, 226, .72, 'n2', { on: 0, now: ['1@agent'] }, 'Model') + t.nd(X + 380, 200, 'Tools', { on: 0, now: ['1@loop'] }, C.teal) + t.ar('M318,216 H456', [468, 216], { on: 1, wait: '@loop' }) + t.ar('M468,246 H330', [318, 246], { on: 1, wait: '@loop' }, NAVY, { a: 180 });
-    s += t.paper(X + 40, 370, V - 80, 176, 'The chat: a list in memory', C.plum, { on: 1, now: ['1@list', '2@list'], wait: '@chat' }) + t.txt(X + 66, 470, 'Pay my power bill in full today', { on: 1, off: 2, wait: '@list' }) + t.txt(X + 66, 510, 'approve? [y/N]', { on: 1, off: 2, wait: '@list' });
-    s += t.txt(X + V / 2, 490, 'The list is gone', { on: 2, wait: L(2, '@list') }, { a: 'middle', s: RD }) + t.tag('The process ends', X + V / 2, 612, { on: 2, now: [2], wait: '@process' });
-    s += t.txt(Z, 146, 'Hard to add to this loop', { on: 3, wait: '@three' }, B) + t.card(Z, 176, U, ['1. The chat survives', 'a restart'], { on: 4, now: [4], wait: '@chat' }, C.plum) + t.card(Z, 312, U, ['2. A stop waits for a person', 'for minutes or for days'], { on: 5, now: [5], wait: '@stop' }, C.red) + t.card(Z, 448, U, ['3. The screen shows', 'each step'], { on: 6, now: [6], wait: '@screen' }, C.teal);
+    var s = '', W = 680, U = W - 24, y = function (i) { return 424 + i * 36; };
+    s += w.who('Daniel', 996, 268, 1.85, { on: 0, now: ['1@daniel'] });
+    s += w.issue(X, 106, W, 206, 'Customer said yes, nothing was paid', 72, { on: 2, now: ['2@issue'], wait: '@issue' }, { by: 'this morning', repo: 'bill-app / agent' }) + w.txt(X + 26, 282, 'It happened after a deploy.', { on: 2, now: [], wait: '@deploy' });
+    s += w.ide(X, 344, W, 268, 'agent.py', { on: 3, now: ['3@code'], wait: '@code' }, 'Python');
+    ['messages = []', K('while') + ' True:', '    messages.' + f('append') + '(' + f('next_message') + '())', '    reply = ' + f('model') + '(messages, tools)', '    messages.' + f('append') + '(reply)'].forEach(function (c, i) { s += w.src(X + 12, y(i), U, i + 1, c, { on: 3, now: [['3@list', '4@list', '5@list'], ['3@loop', '4@loop'], ['4@messages'], ['4@model'], []][i], wait: L(3, '@code') + 200 + i * 90 }); });
+    s += w.ltag('In memory', 440, 424, { on: 5, now: ['5@memory'], wait: '@memory' });
+    s += w.paper(812, 372, 372, 206, 'What is missing', C.red, { on: 5, now: ['6@needs'], wait: '@ends' }) + w.no(848, 470, { on: 6, now: ['6@save'], wait: '@save' }) + w.txt(876, 478, 'Save its work', { on: 6, wait: '@save' }) + w.no(848, 526, { on: 6, wait: '@wait' }) + w.txt(876, 534, 'A wait that survives', { on: 6, wait: '@wait' }) + w.note(X, 640, 'Short form of the code', { on: 3, wait: '@code' });
     return { s: s };
   };
 
+  // step 3: the city office
   S[3] = function () {
-    var s = '', X = 96, V = 520, Z = 664, c = ['Pay my power bill', 'approve? [y/N]'];
-    s += t.card(X, 112, 340, ['LangGraph', 'a Python library'], { on: 0, now: ['1@graph'] }, NAVY) + ['Step', 'Step', 'Step'].map(function (q, i) { return t.nd(520 + i * 247, 124, q, { on: 2, now: ['2@steps', '2@graph'], wait: L(2, '@graph') + i * 160 }, [C.blue, C.teal, C.olive][i]); }).join('') + t.ar('M698,155 H753', [764, 155], { on: 2, now: ['2@rules'], wait: '@rules' }) + t.ar('M945,155 H1000', [1011, 155], { on: 2, wait: '@rules' }) + t.txt(852, 220, 'A rule picks the next step', { on: 2, wait: '@rules' }, { a: 'middle' });
-    s += [['Survive a restart', 'the chat stays', C.teal], ['Wait for a person', 'minutes or days', C.red], ['Show each step', 'on the screen', C.blue]].map(function (q, i) { return t.card(X + i * 372, 330, 344, [q[0], q[1]], { on: 1, off: 3, now: ['1@three'], wait: L(1, '@three') + i * 160 }, q[2]); }).join('');
-    [[X, 'The loop', C.grey], [Z, 'The graph', NAVY]].forEach(function (q, i) {
-      s += t.paper(q[0], 254, V, 330, q[1], q[2], { on: 3, now: [i ? '5@graph' : '4@loop'], wait: '@both' }) + t.txt(q[0] + 26, 356, c[0], { on: 3, wait: '@payment' }) + t.txt(q[0] + 26, 394, 'approve? [y/N]', { on: 3, wait: '@waited' }) + part('<path d="M' + (q[0] + 24) + ',426 H' + (q[0] + V - 24) + '" stroke="' + C.red + '" stroke-width="2.4" stroke-dasharray="8 7"/>' + label(q[0] + V - 100, 426, 'Restart'), { on: 3, now: ['3@started'], wait: '@started' });
-    });
-    s += t.srow(X, 500, V, 'bad', '0 messages', { on: 4, now: ['4@nothing', 6], wait: '@nothing' }) + t.srow(Z, 500, V, 'ok', '6 messages', { on: 5, now: ['5@chat'], wait: '@chat' }) + t.srow(Z, 550, V, 'ok', 'It still waits for her yes', { on: 5, now: ['5@waited'], wait: '@waited' });
-    s += t.tag('Gone with the process', X + V / 2, 620, { on: 6, now: [6], wait: '@memory' });
+    var s = '', Z = 820, V = 364;
+    s += t.office() + t.copier({ on: 0, now: ['4@clerk', '4@copy'] }, { sheet: 1 }) + t.desk(0, { on: 0, now: ['3@desk'] }) + t.desk(1, { on: 0, now: ['3@desk#2'] }) + t.desk(2, { on: 0, now: ['5@boss'] }, { pile: ['#fff'] }) + t.rosa({ on: 0, now: ['2@person'] });
+    s += t.file(0, { on: 2, off: '3@desk#2', now: ['2@file'], wait: '@file' }) + t.file(1, { on: 3, off: '5@desk', now: ['4@file'], wait: '@desk#2' }) + t.file(2, { on: 5, now: ['5@file'], wait: '@desk' });
+    s += w.tag('File 1207', 330, 626, { on: 2, now: ['2@number'], wait: '@number' }) + w.tag('Boss', 660, 626, { on: 5, now: ['5@boss'], wait: '@boss' });
+    [['A file with a number', 2, '@file', C.plum], ['Each desk adds one page', 3, '@adds', C.blue], ['A clerk makes a copy', 4, '@clerk', C.teal], ['The file waits for the boss', 5, '@stays', C.red]].forEach(function (r, i) { s += w.card(Z, 150 + i * 104, V, [r[0]], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, r[3]); });
     return { s: s };
   };
 
+  // step 4: the names
   S[4] = function () {
-    var s = '', X = 830, V = 354, st = [['A desk adds a page', 'a node', 3, '@desk', C.blue], ['A clerk keeps a copy', 'the checkpointer', 4, '@copies', C.teal], ['The number of the file', 'the thread', 2, '@number', C.plum], ['The boss must sign', 'the stop for a yes', 5, '@boss', C.red]];
-    s += t.office() + t.copier({ on: 0, now: ['4@copies', '4@copy', '6@copy'] }, { sheet: 1 }) + t.desk(0, { on: 0, now: ['3@desk'] }) + t.desk(1, { on: 0, now: ['3@desk#2'] }) + t.desk(2, { on: 0, now: ['5@boss'] }, { pile: ['#fff'] }) + t.rosa({ on: 0, now: ['1@rosa', '2@she'] });
-    s += t.file(0, { on: 2, off: 3, now: ['2@file'], wait: '@file' }) + t.file(1, { on: 3, off: 5, now: ['3@file'], wait: '@desk' }) + t.file(2, { on: 5, now: ['5@file'], wait: '@desk' });
-    s += t.tag('Rosa', 250, 624, { on: 0, now: ['1@rosa', '2@she'] }) + t.tag('File 1207', 400, 624, { on: 2, now: ['2@number', '3@file'], wait: '@number' }) + t.tag('Boss', 660, 624, { on: 5, now: ['5@boss'], wait: '@boss' });
-    s += part(text(X, 146, 'In the office', B), KP({ on: 2, wait: '@file' })) + [2, 0, 1, 3].map(function (j, i) { var q = st[j]; return t.card(X, 162 + i * 109, V, [q[0], q[1]], { on: q[2], now: [q[2] + q[3], 7], wait: q[3] }, q[4]); }).join('');
-    s += t.tag('Closed for the night', 1007, 624, { on: 6, now: ['6@night'], wait: '@night' });
+    var s = w.txt(X + 24, 132, 'In the office', { on: 0 }, B) + w.txt(626, 132, 'In LangGraph', { on: 1, wait: '@langgraph' }, B);
+    [['The file', 'State', 'the data that all steps share', 2, '@file', '@state', C.plum], ['A desk', 'Node', 'one step, a function', 3, '@desk', '@node', C.blue], ['The way to the next desk', 'Edge', 'a rule: which node is next', 4, '@way', '@edge', '#8793AC'], ['The clerk with the copies', 'Checkpointer', 'saves the state', 5, '@clerk', '@checkpointer', C.teal], ['The number of the file', 'Thread id', 'one thread is one chat', 6, '@number', '@thread', C.olive]].forEach(function (r, i) {
+      var y = 186 + i * 84, o = { on: r[3], now: [r[3] + r[5]], wait: r[5] };
+      s += w.card(X, y - 30, 400, [r[0]], { on: 0, now: [r[3] + r[4]] }, r[6]) + w.ar('M510,' + y + ' H584', [596, y], { on: r[3], wait: r[5] });
+      s += part('<rect class="hl" x="604" y="' + (y - 36) + '" width="586" height="72" rx="13"/><rect class="sheet" x="610" y="' + (y - 30) + '" width="574" height="60" rx="11"/>' + text(634, y + 8, r[1], B) + text(832, y + 8, r[2], { c: 'k' }), KP(o));
+    });
+    s += w.ltag('Nodes and edges together: the graph', 610, 614, { on: 7, now: ['7@graph'], wait: '@graph' });
     return { s: s };
   };
 
+  // step 5: one node, one change
   S[5] = function () {
-    var s = '', X = 96, V = 420, Z = 580;
-    s += t.paper(X, 104, V, 300, '1. The state', C.plum, { on: 0, now: ['2@state', '2@data'] }) + t.row(X, 212, V, 'messages', '4', { on: 3, now: ['3@messages'], wait: '@messages' }) + t.row(X, 266, V, 'route', 'account', { on: 3, wait: L(3, '@messages') + 250 }) + t.row(X, 320, V, 'approved', 'True', { on: 3, now: ['3@yes'], wait: '@yes' }) + t.note(X + 24, 372, 'All steps share it', { on: 2, wait: '@share' });
-    s += t.txt(Z, 142, '2. The nodes', { on: 1, wait: '@three' }, B) + t.nd(Z, 170, 'agent', { on: 4, now: ['4@nodes', '5@node'], wait: '@nodes' }) + t.card(Z + 220, 148, 384, ['def agent_node(state)', 'one step, a plain function'], { on: 5, now: ['5@function'], wait: '@step' }, C.blue);
-    s += t.txt(Z, 306, '3. The edges', { on: 1, wait: L(1, '@three') + 200 }, B);
-    [['approve', 'asks for a payment', C.red], ['tools', 'asks for another tool', C.teal], ['check', 'asks for no tool', C.olive]].forEach(function (q, i) { var y = 336 + i * 92; s += t.card(Z, y, 330, [q[1]], { on: 6, now: ['6@rules'], wait: L(6, '@rules') + i * 300 }, q[2]) + t.ar('M' + (Z + 342) + ',' + (y + 31) + ' H' + (Z + 414), [Z + 426, y + 31], { on: 6, wait: L(6, '@next') + i * 200 }) + t.nd(Z + 434, y, q[0], { on: 6, now: ['6@node'], wait: L(6, '@node') + i * 200 }, q[2]); });
-    s += t.person(RO, 170, 560, 1.05, { on: 3, now: ['3@rosa'], wait: '@rosa' }, { pose: 'phone' }, 'Rosa') + t.msg(236, 494, ['approve? [y/N]', 'y'], { on: 3, wait: '@yes' }, { fill: '#DCE5F4' });
-    return { s: s };
+    var s = '', W = 540, U = W - 24, G = { x: 936, y: 352, rx: -10, ry: -10 }, on = function (y) { return k.studio.on(G, { x: 0, y: y, z: -14 }); };
+    s += w.ide(X, 122, W, 236, 'graph.py', { on: 0, now: ['1@node'] }, 'Python');
+    [K('def') + ' ' + f('approve') + '(state):', '    # ask Rosa, see step 9', '    ' + K('return') + ' {' + q('"approved"') + ': True}'].forEach(function (c, i) { s += w.src(X + 12, 212 + i * 46, U, i + 1, c, { on: 0, now: [['2@function', '2@state'], [], ['2@change', '5@returns']][i] }); });
+    s += h.duo(X, 400, 258, 'In', 'the state', { on: 2, now: ['2@state'], wait: '@state' }, C.plum) + h.duo(X + 282, 400, 258, 'Out', 'a small change', { on: 2, now: ['2@change'], wait: '@change' }, C.olive);
+    s += w.txt(936, 142, 'The state of the chat with Rosa', { on: 3, wait: '@state' }, { a: 'middle', s: w.bold }) + w.ltag('The other fields stay', X, 560, { on: 6, now: ['6@stay'], wait: '@stay' });
+    var D = k.blocks('n5', [{ k: 'g', glass: 1, w: 470, h: 346, d: 70, p: G, b: 3, at: L(3, '@state'), way: 'side' }, { k: 'm', t: 'messages: 4', w: 380, h: 80, c: 'sky', fs: 28, d: 40, p: on(-100), b: 4, at: L(4, '@messages'), hop: [[6, L(6, '@messages')]] }, { k: 'r', t: 'route: account', w: 380, h: 80, c: 'violet', fs: 28, d: 40, p: on(0), b: 4, at: L(4, '@label') }, { k: 'e', t: 'approved: false', w: 380, h: 80, c: 'slate', fs: 28, d: 40, p: on(100), b: 4, at: L(4, '@approved'), off: [6, L(6, '@puts', -150), G.x, 500] }, { k: 'a', t: 'approved: true', w: 380, h: 80, c: 'mint', fs: 28, d: 40, p: on(100), b: 6, at: L(6, '@puts'), way: [470, 304] }], { on: 0 }, [2400, '70% 45%']);
+    return { s: s + D.s, go: D.all(6) };
   };
 
-  // the graph of the page
-  var graph = t.graph = function (o) {
-    var s = '';
-    s += t.nd(300, 170, 'route', o.route) + t.nd(560, 170, 'agent', o.agent, NAVY) + t.nd(560, 420, 'approve', o.approve, C.red) + t.nd(900, 420, 'tools', o.tools, C.teal) + t.nd(900, 170, 'check', o.check, C.olive);
-    s += t.ar('M478,201 H542', [554, 201], o.a1 || o.agent) + t.ar('M645,240 V402', [645, 414], o.approve, NAVY, { a: 90 }) + t.ar('M738,451 H882', [894, 451], o.approve) + t.ar('M738,186 H882', [894, 186], o.check);
-    s += t.ar('M750,220 H820 V350 H985 V402', [985, 414], o.tools, NAVY, { a: 90 }) + t.ar('M760,220 H750', [738, 220], o.tools, NAVY, { a: 180 });
-    return s;
-  };
+  // the five nodes of the agent, and the way of the request
+  var N = { route: [196, 254, 'violet'], agent: [520, 254, 'blue'], check: [1064, 254, 'mint'], approve: [520, 484, 'clay'], tools: [880, 484, 'sand'] };
   S[6] = function () {
-    var s = '', nt = function (x, y, a, o) { return part(text(x, y, a, { a: 'middle' }), KP(o)); };
-    s += t.person(RO, 150, 236, 1.2, { on: 0, now: ['1@rosa'] }, { pose: 'phone' }, 'Rosa') + t.ar('M204,201 H282', [294, 201], { on: 1, wait: '@message' }) + graph({ route: { on: 1, now: ['1@node'], wait: '@node' }, agent: { on: 2, now: ['2@node'], wait: '@agent' }, tools: { on: 3, now: ['3@node'], wait: '@tools' }, approve: { on: 4, now: ['4@node'], wait: '@approve' }, check: { on: 5, now: ['5@node'], wait: '@last' } });
-    s += nt(385, 270, 'puts a label', { on: 1, wait: '@label' }) + nt(645, 150, 'calls the model', { on: 2, wait: '@calls' }) + nt(985, 520, 'runs what the model asks for', { on: 3, wait: '@runs' }) + nt(645, 520, 'waits for a person', { on: 4, wait: '@waits' }) + nt(985, 150, 'checks the reply', { on: 5, wait: '@checks' });
-    s += t.msg(96, 380, ['Pay my power bill', 'in full today'], { on: 0, now: ['1@message'] }, { fill: '#DCE5F4' }) + t.tag('Label: account', 230, 500, { on: 1, now: ['1@label'], wait: '@label' });
-    return { s: s };
+    var s = '', I = [], b = { route: [2, '@route'], agent: [3, '@agent'], tools: [4, '@tools'], approve: [5, '@approve'], check: [6, '@check'] };
+    Object.keys(N).forEach(function (n, i) { var c = N[n][2] === 'clay' ? 'slate' : N[n][2]; I.push({ k: n, t: n, w: 200, h: 88, c: c, fs: 32, d: 56, p: { x: N[n][0], y: N[n][1] }, b: 1, at: L(1, '@five', -300) + i * 170, hop: [[b[n][0], L(b[n][0], b[n][1])]] }); });
+    I.push({ k: 'q', t: 'Rosa’s request', w: 190, h: 50, c: 'white', fs: 23, d: 22, r: 14, p: { x: 0, y: 0 }, b: 99 });
+    s += w.ar('M308,254 H390', [402, 254], { on: 3, wait: 0 }) + w.ar('M632,240 H934', [946, 240], { on: 6, wait: '@last' }, GREEN) + w.ar('M520,306 V418', [520, 430], { on: 5, wait: '@edge' }, NAVY, { a: 90 }) + w.ar('M632,484 H750', [762, 484], { on: 6, wait: '@yes' }) + w.ar('M632,268 H906 V416', [906, 428], { on: 4, wait: '@search' }, NAVY, { a: 90 }) + w.ar('M846,430 V292 H646', [634, 292], { on: 4, wait: '@result' }, GREEN, { a: 180 });
+    s += w.txt(196, 332, 'label: account', { on: 2, wait: '@account' }, { a: 'middle', c: 'k' }) + w.txt(1006, 494, 'the bill: $84.20', { on: 4, off: '6@pays', wait: '@search' }, { c: 'k' }) + w.txt(1006, 494, '$84.20 is paid', { on: 6, wait: '@pays' }, { s: w.bold }) + w.txt(400, 492, 'needs a yes', { on: 5, wait: '@person' }, { a: 'end', c: 'k' }) + w.txt(1064, 332, 'tests the reply', { on: 6, wait: '@tests' }, { a: 'middle', c: 'k' });
+    s += w.ltag('Same prompts, same tools: only the loop is new', X, 618, { on: 7, now: ['7@loop'], wait: '@only' });
+    var up = function (n) { return { x: N[n][0], y: 172, z: 40, rx: -13, ry: -8 }; }, dn = function (n) { return { x: N[n][0], y: 566, z: 40, rx: -13, ry: -8 }; }, st = k.studio;
+    var to = function (mv, P) { st.move('m6q', mv, P.length ? P : [[0, { x: 0, y: 0, o: 0 }]]); }, hold = function (a) { return function (mv) { to(false, [[0, a]]); }; };
+    var go = function (A, seq) { return function (mv) { var K1 = [[0, A]], P = A; seq.forEach(function (z) { K1.push([z[1], P, st.IO], [z[1] + 800, z[0]]); P = z[0]; }); if (mv) to(true, K1); else to(false, [[0, P]]); }; };
+    var D = k.blocks('m6', I, { on: 0 }, [2600, '50% 42%']);
+    return { s: s + D.s, go: D.all(7, { 2: function (mv) { if (mv) to(true, st.slide(up('route'), L(2, '@first'), 700, -200)); else to(false, [[0, up('route')]]); }, 3: go(up('route'), [[up('agent'), L(3, '@agent', -300)]]), 4: go(up('agent'), [[dn('tools'), L(4, '@tools', -300)], [up('agent'), L(4, '@back')]]), 5: go(up('agent'), [[dn('approve'), L(5, '@edge')]]), 6: go(dn('approve'), [[dn('tools'), L(6, '@tools', -300)], [up('check'), L(6, '@last')]]), 7: hold(up('check')) }) };
   };
 
+  // step 7: the memory of the server at the left, the copies of the thread at the right
   S[7] = function () {
-    var s = '', X = 96, Z = 640;
-    s += ['Prompts', 'Tools', 'Checks'].map(function (q, i) { return t.card(X, 112 + i * 84, 300, [q], { on: 0, now: ['1@' + q.toLowerCase()] }, [C.plum, C.teal, C.olive][i]) + t.ok(X + 268, 142 + i * 84, { on: 1, wait: L(1, '@stay') + i * 150 }); }).join('') + t.txt(X, 382, 'They stay the same', { on: 1, wait: '@same' });
-    s += t.nd(500, 196, 'while True:', { on: 0, now: ['2@loop'] }, C.grey, 200) + t.ar('M710,227 H778', [790, 227], { on: 2, wait: '@moves' }) + t.txt(600, 170, 'Your loop', { on: 0 }, { a: 'middle' }) + t.paper(804, 112, 380, 226, 'The graph', NAVY, { on: 2, now: ['2@graph'], wait: '@moves' }) + t.nd(830, 216, 'agent', { on: 2, wait: L(2, '@graph') }, C.blue, 130) + t.nd(1028, 216, 'tools', { on: 2, wait: L(2, '@graph') + 200 }, C.teal, 130) + t.ar('M968,234 H1008', [1020, 234], { on: 2, wait: L(2, '@graph') + 300 }) + t.ar('M1020,262 H980', [968, 262], { on: 2, wait: L(2, '@graph') + 300 }, NAVY, { a: 180 });
-    s += t.nd(X, 470, 'approve', { on: 3, now: ['3@node'], wait: '@node' }, C.red) + t.ar('M274,501 H332', [344, 501], { on: 3, wait: '@returns' }) + t.card(356, 470, 300, ['{"approved": True}'], { on: 3, now: ['3@change'], wait: '@change' }, C.red) + t.ar('M668,501 H786', [798, 501], { on: 3, wait: '@change' });
-    s += t.paper(804, 412, 380, 212, 'State', C.plum, { on: 3, wait: '@change' }) + t.row(804, 520, 380, 'messages', 'same', { on: 3, wait: '@change' }) + t.row(804, 572, 380, 'approved', 'True', { on: 3, now: ['3@change'], wait: '@change' }) + t.txt(X, 588, 'An edge picks the next node: tools', { on: 3, now: ['3@picks'], wait: '@edge' }, B);
-    return { s: s };
+    var s = '', A = { x: 246, y: 336, rx: -13, ry: -8 }, G = { x: 850, y: 336, rx: -13, ry: -8 }, on = function (x) { return k.studio.on(G, { x: x, y: 2, z: -14 }); }, inA = k.studio.on(A, { x: 0, y: 2, z: -14 });
+    s += w.txt(X, 190, 'Memory of the server', { on: 0, now: ['1@server', '4@memory'] }, B) + w.txt(542, 190, 'Thread t7, saved', { on: 2, now: ['5@thread'], wait: '@checkpointer' }, B);
+    s += w.ar('M412,316 H500', [512, 316], { on: 2, wait: '@saves' }) + w.ltag('One copy after each node: a checkpoint', 542, 500, { on: 2, now: ['2@checkpoint', '3@copies'], wait: '@checkpoint' });
+    s += w.no(X + 14, 500, { on: 4, off: '5@loads', wait: '@stops' }) + w.txt(X + 40, 508, 'Restart: empty', { on: 4, off: '5@loads', wait: '@empty' }, { s: w.bold + ';fill:' + BAD }) + w.ok(X + 14, 500, { on: 5, wait: '@loads' }) + w.txt(X + 40, 508, 'The last copy is back', { on: 5, wait: '@loads' }, { s: w.bold });
+    s += w.ar('M512,366 H424', [412, 366], { on: 5, wait: '@loads' }, GREEN, { a: 180 }) + w.ltag('Next node: approve', X, 580, { on: 6, now: ['6@next'], wait: '@knows' });
+    var I = [{ k: 'a', glass: 1, w: 296, h: 176, d: 70, p: A, b: 0 }, { k: 'g', glass: 1, w: 640, h: 176, d: 70, p: G, b: 2, at: L(2, '@checkpointer'), way: 'side' }, { k: 's', t: 'The state', w: 196, h: 104, c: 'blue', fs: 32, d: 40, p: inA, b: 0, off: [4, L(4, '@stops'), A.x, A.y], hop: [[1, L(1, '@request')]] }];
+    ['route', 'agent', 'tools', 'agent'].forEach(function (n, i) { I.push({ k: 'c' + i + 'x', t: n, w: 132, h: 104, c: i === 3 ? 'mint' : 'sand', fs: 28, d: 40, p: on(-225 + i * 150), b: 3, at: L(3, ['@route', '@agent', '@tools', '@agent#2'][i], -300), way: [A.x, A.y], hop: i === 3 ? [[5, L(5, '@last')]] : [] }); });
+    I.push({ k: 'z', t: 'The state', w: 196, h: 104, c: 'blue', fs: 32, d: 40, p: inA, b: 5, at: L(5, '@loads'), way: [on(225).x, G.y], hop: [[6, L(6, '@chat')]] });
+    var D = k.blocks('c7', I, { on: 0 }, [2600, '45% 45%']); return { s: s + D.s, go: D.all(6) };
   };
 
+  // step 8: two places for the copies
   S[8] = function () {
-    var s = '', X = 96, N = ['route', 'agent', 'check'], CC = [C.blue, NAVY, C.olive], Z = 800, U = 384;
-    s += N.map(function (q, i) { return t.nd(X + i * 232, 118, q, { on: 0, now: ['1@step'] }, CC[i]) + (i ? t.ar('M' + (X + i * 232 - 54) + ',149 H' + (X + i * 232 - 20), [X + i * 232 - 8, 149], { on: 0 }) : '') + t.ar('M' + (X + i * 232 + 85) + ',190 V238', [X + i * 232 + 85, 250], { on: 1, wait: L(1, '@saves') + i * 250 }, NAVY, { a: 90 }) + part(k.page(X + i * 232 + 85, 306, 1.35), KP({ on: 1, now: ['1@state'], wait: L(1, '@state') + i * 250 })); }).join('') + t.txt(X + 317, 384, 'A copy of the state after each step', { on: 1, wait: '@state' }, { a: 'middle' });
-    s += t.paper(Z, 104, U, 300, 'Checkpointer', C.teal, { on: 2, now: ['2@checkpointer'], wait: '@part' }) + t.ar('M716,306 H776', [788, 306], { on: 2, wait: '@checkpointer' }) + t.row(Z, 212, U, 'Thread', 't7', { on: 3, now: ['3@name', '3@thread'], wait: '@name' }) + t.srow(Z, 268, U, C.plum, 'copy after route', { on: 3, wait: L(3, '@saves') + 900 }) + t.srow(Z, 316, U, C.plum, 'copy after agent', { on: 3, wait: L(3, '@saves') + 1100 }) + t.srow(Z, 364, U, C.plum, 'copy after check', { on: 3, wait: L(3, '@saves') + 1300 });
-    s += t.person(RO, 150, 550, 1.15, { on: 4, now: ['4@rosa'], wait: '@rosa' }, { pose: 'phone' }, 'Rosa') + t.msg(226, 482, ['Yes, pay it'], { on: 4, now: ['4@message'], wait: '@message' }, { fill: '#DCE5F4' }) + t.txt(226, 576, 'Only the new message', { on: 4, wait: '@only' }) + t.ar('M400,505 H546', [558, 505], { on: 4, wait: '@sends' });
-    s += t.card(570, 466, 170, ['Graph'], { on: 4, wait: '@code' }, NAVY) + t.ar('M992,412 V505 H770', [758, 505], { on: 5, wait: '@loads' }, NAVY, { a: 180 }) + t.ltag('The saved messages', 800, 550, { on: 5, now: ['5@rest'], wait: '@rest' });
+    var s = '', W = 532, R = 652, U = W - 24;
+    s += w.term(X, 110, W, 254, 'Copies in memory', { on: 0, now: ['3@memory'] }) + w.term(R, 110, W, 254, 'Copies in a file', { on: 0, now: ['4@file'] });
+    s += w.cmd(X + 12, 190, U, '$ python -m lg.run', { on: 2, wait: '@starts' }) + w.cmd(X + 12, 232, U, 'Thread 4f2a: 0 saved messages.', { on: 3, now: ['3@zero'], wait: '@finds' }, 1);
+    s += w.cmd(R + 12, 190, U, '$ python -m lg.run --sqlite', { on: 2, wait: L(2, '@starts') + 250 }) + w.cmd(R + 12, 232, U, 'Thread t7: 4 saved messages.', { on: 4, now: ['4@four'], wait: '@finds' }) + w.cmd(R + 12, 274, U, 'APPROVAL NEEDED: $84.20', { on: 4, now: ['4@yes'], wait: '@asks' }) + w.cmd(R + 12, 316, U, 'approve? [y/N]', { on: 4, wait: '@yes' });
+    s += w.note(X, 398, 'Short form of two runs. The name of the first thread is an example.', { on: 3, wait: 0 });
+    s += w.txt(X, 452, 'Where do you keep the copies?', { on: 5, wait: 0 }, B);
+    [['Memory', 'Lost at a restart', 5, 0, '#8793AC'], ['A file', 'Your own computer', 5, '@file', C.blue], ['A database', 'Real customers', 6, '@database', C.teal]].forEach(function (r, i) { s += h.duo(X + i * 370, 478, 348, r[0], r[1], { on: r[2], now: r[3] ? [r[2] + r[3]] : [], wait: r[3] }, r[4]); });
+    s += w.ltag('Such as Postgres', X + 740, 610, { on: 6, now: ['6@postgres'], wait: '@postgres' });
     return { s: s };
   };
 
+  // step 9: the stop
   S[9] = function () {
-    var s = '', V = 340, D = [['In memory', 'InMemorySaver', 'A restart loses it', 'A first try', 2, '@memory', '@restart', C.grey, 'bad'], ['In a file', 'SqliteSaver', 'The chat survives', 'Development', 3, '@file', '@file', C.teal, 'ok'], ['In a database', 'PostgresSaver', 'The chat survives', 'Real customers', 4, '@postgres', '@database', NAVY, 'ok']];
-    s += t.tag('Where does the checkpointer save?', 640, 128, { on: 0, now: [1] }) + D.map(function (q, i) {
-      var x = 96 + i * 374, m = x + V / 2, ic = i === 0 ? '<rect x="' + (m - 44) + '" y="236" width="88" height="66" rx="8" fill="#DCE2EC" stroke="#8793AC" stroke-width="2"/>' + [0, 1, 2, 3].map(function (j) { return '<path d="M' + (m - 30 + j * 20) + ',302 v12 M' + (m - 30 + j * 20) + ',236 v-12" stroke="#8793AC" stroke-width="4" stroke-linecap="round"/>'; }).join('') + '<rect x="' + (m - 24) + '" y="254" width="48" height="30" rx="4" fill="#fff"/>' : i === 1 ? k.page(m, 270, 1.7) : [0, 1, 2].map(function (j) { var y = 300 - j * 27; return '<path d="M' + (m - 46) + ',' + (y - 22) + ' v22 a46,14 0 0 0 92,0 v-22" fill="#C9D5E8" stroke="' + NAVY + '" stroke-width="2"/><ellipse cx="' + m + '" cy="' + (y - 22) + '" rx="46" ry="14" fill="#E6ECF6" stroke="' + NAVY + '" stroke-width="2"/>'; }).join('');
-      return t.paper(x, 166, V, 400, q[0], q[7], { on: q[4], now: [q[4] + q[5]], wait: 0 }) + part('<g transform="translate(0,30)">' + ic + '</g>', KP({ on: q[4], wait: q[5] })) + t.txt(m, 402, q[1], { on: q[4], wait: q[5] }, { a: 'middle' }) + t.srow(x - 8, 466, V + 16, q[8], q[2], { on: q[4], now: i ? [] : ['2@loses'], wait: q[6] }) + t.tag(q[3], m, 520, { on: q[4], now: [q[4] + (i === 0 ? '@first' : i === 1 ? '@development' : '@customers')], wait: i === 0 ? '@first' : i === 1 ? '@development' : '@real' });
-    }).join('');
-    return { s: s };
-  };
-
-  S[10] = function () {
-    var s = '', X = 96, V = 420, Z = 580, U = 604;
-    s += t.paper(X, 104, V, 366, 'Thread t7: old copies', C.teal, { on: 0, now: ['1@copies'] }) + part([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return k.page(X + 60 + (i % 5) * 74, 240 + Math.floor(i / 5) * 92, 1.1); }).join(''), KP({ on: 0, now: [] })) + t.txt(X + 24, 420, 'Nothing removes them', { on: 1, wait: '@nothing' }, B) + t.card(X, 510, V, ['delete_thread(thread_id)', 'your code must call it'], { on: 1, now: ['1@delete'], wait: '@delete' }, C.red);
-    s += t.nd(Z, 118, 'route', { on: 2, now: ['2@step', '3@node'], wait: '@step' }) + t.card(Z + 260, 104, U - 260, ['Reads only', 'the new message'], { on: 3, now: ['3@message'], wait: '@reads' }, C.blue) + t.ar('M' + (Z + 250) + ',149 H' + (Z + 190), [Z + 178, 149], { on: 3, wait: '@reads' }, NAVY, { a: 180 });
-    s += t.msg(Z + 114, 246, ['Yes'], { on: 4, now: ['4@yes'], wait: '@bare' }, { fill: '#DCE5F4' }) + t.ar('M' + (Z + 196) + ',269 H' + (Z + 246), [Z + 258, 269], { on: 4, wait: '@greeting' }) + t.card(Z + 270, 226, U - 270, ['Direct path', 'a greeting, no payment'], { on: 4, now: ['4@greeting'], wait: '@greeting' }, C.red);
-    s += t.msg(Z + 48, 372, ['Yes, pay it'], { on: 4, now: ['4@pay'], wait: '@yes#2' }, { fill: '#DCE5F4' }) + t.ar('M' + (Z + 196) + ',395 H' + (Z + 246), [Z + 258, 395], { on: 4, wait: '@went' }) + t.card(Z + 270, 352, U - 270, ['Account path', 'the right way'], { on: 4, now: ['4@right'], wait: '@went' }, GREEN);
-    s += t.card(Z, 510, 290, ['Memory', 'for a first try'], { on: 5, now: ['5@memory'], wait: '@memory' }, C.grey) + t.card(Z + 314, 510, 290, ['A database', 'for customers'], { on: 5, now: ['5@database'], wait: '@database' }, NAVY);
+    var s = '', W = 660, U = W - 24, PX = 896, PW = 270;
+    s += w.ide(X, 106, W, 236, 'graph.py', { on: 0, now: ['2@node'] }, 'Python');
+    [K('def') + ' ' + f('approve') + '(state):', '    answer = ' + f('interrupt') + '(' + q('"Pay $84.20?"') + ')', '    ' + K('return') + ' {' + q('"approved"') + ': answer == ' + q('"yes"') + '}'].forEach(function (c, i) { s += w.src(X + 12, 196 + i * 46, U, i + 1, c, { on: 0, now: [['2@node'], ['2@interrupt', '3@stops', '6@interrupt'], []][i] }); });
+    s += w.ltag('The graph stops here', X, 386, { on: 3, now: ['3@stops'], wait: '@stops' }) + w.ltag('The state is saved', X + 330, 386, { on: 3, now: ['3@saved'], wait: '@saved' });
+    s += w.ide(X, 430, W, 148, 'app.py', { on: 5, now: ['5@sends'], wait: '@taps' }, 'Python') + w.src(X + 12, 518, U, 1, 'graph.' + f('stream') + '(' + f('Command') + '(resume=' + q('"yes"') + '), thread)', { on: 5, now: ['5@thread'], wait: '@sends' });
+    s += w.phone(PX, 106, PW, { on: 0 }, { name: 'Bill agent' }) + w.chat(PX, 106, PW, [{ t: 'City Power: $84.20. Pay it today?', o: { on: 3, now: ['4@bill', '4@amount'], wait: '@question' } }, { me: 1, t: 'Yes', o: { on: 5, now: ['5@yes'], wait: '@yes' } }]);
+    s += w.ltag('Now, or in two days', X + 400, 618, { on: 4, now: ['4@days'], wait: '@now' }) + w.ltag('interrupt returns: yes', X, 618, { on: 6, now: ['6@yes'], wait: '@gives' });
     return { s: s };
   };
 })();

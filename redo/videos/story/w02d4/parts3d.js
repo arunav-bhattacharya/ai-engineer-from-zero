@@ -12,7 +12,11 @@
     return '<div class="a d3" id="' + id + '">' + d.piece(id + 'p', w, h, 26, 26, PALE, '<svg class="a" style="left:0;top:0" width="' + w + '" height="' + h + '"><path d="' + s + '" stroke="#DCE5F3" stroke-width="1.500"/></svg>') + flat + stand + '</div>'; };
   // a name that lies on the plate, x, y = its middle; hl = the pale blue behind it when the voice names it
   d.name = function (id, x, y, t) { var w = k.tw(t) + 26; return '<div class="a" id="' + id + 'h" style="left:' + (x - w / 2) + 'px;top:' + (y - 20) + 'px;width:' + w + 'px;height:40px;border-radius:12px;background:#CFE0FA"></div><div class="a" style="left:' + (x - w / 2) + 'px;top:' + (y - 15) + 'px;width:' + w + 'px;text-align:center;font-size:24px;line-height:30px;font-weight:600;white-space:nowrap;color:#1B2438"><span class="t">' + t + '</span></div>'; };
-  d.go = function (n, rest, moves) { var g = {}, i; for (i = 0; i <= n; i++) (function (b) { g[b] = function (mv) { rest(b); if (mv && moves[b]) moves[b](); }; })(i); return g; };
+  // state 0 (the title, before the first sentence) takes the first pose of the moves of sentence 1, so that nothing stands there, vanishes and comes again
+  d.go = function (n, rest, moves) {
+    var g = {}, i, first = function (f) { var mv = v.move; v.move = function (id, m, w) { mv(id, false, [[0, w[0][1]]]); }; try { f(); } finally { v.move = mv; } };
+    for (i = 0; i <= n; i++) (function (b) { g[b] = function (mv) { rest(b); if (!b && moves[1]) first(moves[1]); if (mv && moves[b]) moves[b](); }; })(i); return g;
+  };
 
   // the map of steps 7 and 8: p = prefix of its ids, q: 1 = with the question
   d.map = function (p, q) {

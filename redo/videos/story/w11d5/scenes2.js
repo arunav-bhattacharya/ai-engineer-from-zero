@@ -1,92 +1,101 @@
-/* Steps 10 to 18: the second loss, the clerk who knows his pile by heart, the prompt format, the served copy, the rules. */
+/* Steps 9 to 17: the two losses, step 25, the form of the prompt, three scores, fuse, the served copy, when, dos and don'ts, the whole picture.
+   The losses are one real run of intent_lora.yaml on our test Mac (seed 7). No score is shown, because we did not measure one here. */
 (function () {
-  var k = KIT, S = k.S, h = k.h, part = k.part, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, B = h.B, L = h.L, tok = k.tok, X4 = 770, W4 = 410;
+  var k = KIT, S = k.S, t = k.f5, h = k.h, w = k.work, L = k.when, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, B = w.B, KP = w.KP, C = k.tokd, D = k.d3, v = k.studio, GD = { s: w.bold + ';fill:#4C7A57' }, BD = { s: w.bold + ';fill:#8E4636' };
+  var H0 = function () { return [[0, { o: 0 }]]; }, A = function (p, m) { return Object.assign({}, p, m); }, HOP = function (p, a, z) { return [[0, p], [a, p, v.IO], [a + 240, A(p, { z: (p.z || 0) + (z || 46), y: p.y - 6 }), v.IO], [a + 620, p]]; }, AT = function (p) { return function () { return [[0, p]]; }; };
+  var tag = function (x, y, s, o) { return part(label(x, y, s), o); }, tagL = function (x, y, s, o) { return part(label(0, y, s, null, { left: x }), o); }, tagR = function (x, y, s, o) { return part(label(0, y, s, null, { right: x }), o); };
 
+  // step 9: the run in the terminal
+  S[9] = function () {
+    var s = '', X = 96, W = 700, R = [['Trainable parameters: 0.894% (16.819M of 1882M)', 1, '@training', [], 0], ['step   20    train loss  0.330', 3, '@training', [], 0], ['step   25    val loss    0.101', 4, '@validation', ['5@lowest'], 0], ['step   50    train loss  0.003', 3, '@fell', [], 0], ['step   50    val loss    0.243', 5, '@up', ['5@up'], 1], ['step   60    train loss  0.000', 3, '@zero', ['3@zero'], 0], ['step  100    val loss    0.158', 5, '@again', [], 1]];
+    s += w.term(X, 106, W, 340, '$ mlx_lm.lora -c w11/intent_lora.yaml --train', { on: 1, now: ['1@command'], wait: '@command' }) + R.map(function (q, i) { return w.cmd(X + 12, 176 + i * 41, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
+    s += w.who('Olivia', 1000, 300, 2.1, { on: 0, now: ['1@she'] }) + w.card(836, 366, 348, ['Loss', 'Error: lower is better'], { on: 2, now: ['2@loss', '2@lower'], wait: '@loss' });
+    s += w.card(X, 474, 520, ['Training loss', 'Practice messages: down to 0'], { on: 3, now: ['3@training', '3@practice'], wait: '@training' }) + w.card(664, 474, 520, ['Validation loss', 'New wording: lowest at step 25'], { on: 4, now: ['4@validation', '5@lowest'], wait: '@validation' }, GREEN) + w.note(X, 604, 'Real run on our test Mac, shortened', { on: 3, wait: '@training' });
+    return { s: s };
+  };
+
+  // step 10: two rows of columns. The height is the loss
   S[10] = function () {
-    var s = h.chart(), PX = h.PX, PY = h.PY, Z = 900, V = 280;
-    s += h.curve(h.TR, '#5E9698', { on: 0 }) + h.txt(PX(24), PY(.30), 'training rows', { on: 0 }, { s: 'font-weight:650;fill:#3F7578' });
-    s += h.tag('Best at zero? Your guess', PX(66), PY(.36), { on: 1, off: 3, now: [1, 2] });
-    s += h.curve(h.VA, '#84749B', { on: 3, wait: '@second' }) + h.txt(PX(64), PY(.24), 'rows that it never saw', { on: 4, wait: '@never' }, { s: 'font-weight:650;fill:#6A5B80' });
-    s += h.raw('<circle cx="' + PX(25) + '" cy="' + PY(.101) + '" r="13" fill="none" stroke="' + NAVY + '" stroke-width="3.4"/><path d="M' + PX(25) + ',' + (PY(.101) + 15) + ' V478" stroke="' + NAVY + '" stroke-width="2" stroke-dasharray="4 5"/>', { on: 5, wait: '@lowest' }) + h.tag('Lowest: step 25', PX(25) + 10, 570, { on: 5, now: ['5@lowest'], wait: '@twenty' });
-    s += h.frames([[Z, 250, V, 128], [Z, 404, V, 128]]) + h.card(Z, 130, V, ['Known rows', 'loss 0 at step 60'], { on: 0, now: [1] }, h.TEAL) + h.card(Z, 250, V, ['New rows', 'lowest at step 25,', 'then it goes up'], { on: 5, now: ['5@lowest'], wait: '@lowest' }, h.PLUM) + h.card(Z, 404, V, ['After step 25', 'it learns the rows', 'by heart'], { on: 6, now: ['6@heart'], wait: '@after' }, h.RED) + h.tag('Overfitting', Z + V / 2, 580, { on: 7, now: ['7@overfitting'], wait: '@name' });
-    return { s: s };
+    var s = '', tr = {}, T = { rx: -10, ry: -16 }, R = [[['20', .330], ['50', .003], ['60', 0], ['100', 0]], [['25', .101], ['50', .243], ['75', .164], ['100', .158]]], BX = [150, 730], X = function (g, i) { return BX[g] + 60 + i * 122; }, YB = 418, HH = function (n) { return Math.max(14, n * 610); }, cols = '';
+    R.forEach(function (r, g) { r.forEach(function (q, i) { cols += v.solid('g10_' + g + i, '', 76, HH(q[1]), g ? (i ? 'clay' : 'mint') : 'sky', { d: 52, r: 12 }); }); });
+    s += v.scene(D.blk('g10p0', 520, 18, 100, D.PALE, '', 9) + D.blk('g10p1', 520, 18, 100, D.PALE, '', 9) + cols, { on: 0 }, 'g10', [2600, '50% 46%']);
+    s += w.txt(96, 142, 'Practice messages: training loss', { on: 0 }, B) + w.txt(676, 142, 'New messages: validation loss', { on: 0 }, B);
+    R.forEach(function (r, g) { r.forEach(function (q, i) { var n = g ? (i ? 3 : 1) : 2; s += w.txt(X(g, i) - 6, 478, 'Step ' + q[0], { on: 0 }, { a: 'middle', c: 'k' }) + w.txt(X(g, i) - 6, YB - HH(q[1]) - 30, q[1].toFixed(3), { on: n, wait: g ? (i ? L(3, '@worse', 0) - 300 + i * 200 : '@both') : L(2, '@practice', 0) + i * 180 }, { a: 'middle', s: w.bold }); }); });
+    s += w.card(96, 508, 344, ['Better and better', 'On what it knows'], { on: 2, now: ['2@better'], wait: '@better' }) + w.card(468, 508, 344, ['Overfitting', 'It learns by heart'], { on: 3, now: ['3@heart', '4@overfitting'], wait: '@heart' }, RED) + w.card(840, 508, 344, ['Stop at step 25', '--iters 25'], { on: 5, now: ['5@twenty', '5@steps'], wait: '@twenty' }, GREEN);
+    tr.g10p0 = { 0: AT(A({ x: 382, y: 438, z: 10 }, T)) }; tr.g10p1 = { 0: AT(A({ x: 962, y: 438, z: 10 }, T)) };
+    R.forEach(function (r, g) { r.forEach(function (q, i) { var n = g ? (i ? 3 : 1) : 2, p = A({ x: X(g, i), y: YB - HH(q[1]) / 2, z: 0 }, T); tr['g10_' + g + i] = { 0: H0 }; tr['g10_' + g + i][n] = function () { return v.drop(p, g ? (i ? L(3, '@worse', 0) - 300 + i * 200 : L(1, '@both', 0)) : L(2, '@practice', 0) + i * 180, 560, 170); }; }); });
+    tr.g10_10[5] = function () { return HOP(A({ x: X(1, 0), y: YB - HH(.101) / 2, z: 0 }, T), L(5, '@twenty', 0)); };
+    return { s: s, go: D.play(tr, 5) };
   };
 
+  // step 11: two ends of one prompt
   S[11] = function () {
-    var s = h.room({ on: 0, now: ['1@olivia', '5@she'] }, { on: 0, now: ['2@clerk', '3@he', '4@he', '6@clerk'] });
-    s += h.desk('MailPile', -14, { on: 0, now: ['2@pile'] }, { n: 6, c: h.TC[0] }) + h.desk('MailPile', 18, { on: 4, now: ['4@letter'], wait: '@letter' }, { n: 1 });
-    s += h.tag('Clerk', 170, 620, { on: 0, now: ['2@clerk', '3@he', '6@clerk'] }) + h.tag('Olivia', 300, 620, { on: 0, now: ['1@olivia', '5@she'] }) + h.lead('Wrong tray', 590, 620, h.at(h.R, 62, 44, 22), { on: 4, now: ['4@tray'], wait: '@wrong' });
-    s += h.paper(X4, 116, W4, 190, 'The same pile again', h.TEAL, { on: 0, now: ['2@again'] }) + [0, 1, 2].map(function (i) { return h.pic('Mail', X4 + 76 + i * 112, 272, 2.5, { on: 0 }, { stamp: h.TC[i] }, 8); }).join('') + h.raw([0, 1, 2].map(function (i) { return '<circle cx="' + (X4 + 76 + i * 112 + 30.5) + '" cy="225" r="17" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }).join(''), { on: 3, wait: '@stamp' }) + h.ok(X4 + 378, 240, { on: 3, wait: '@no' });
-    s += h.paper(X4, 330, W4, 170, 'A new letter', h.RED, { on: 4, now: ['4@letter'] }) + h.pic('Mail', X4 + 76, 482, 2.5, { on: 4, wait: '@letter' }, { stamp: '#46536E' }, 8) + h.txt(X4 + 146, 460, 'wrong tray', { on: 4, wait: '@wrong' }, h.BAD) + h.no(X4 + 300, 452, { on: 4, wait: '@wrong' });
-    s += h.card(X4, 524, W4, ['Stop the practice in time'], { on: 5, now: ['5@stopped'], wait: '@stopped' }, GREEN) + h.tag('Clerk = overfitted model', X4 + W4 / 2 - 6, 622, { on: 6, now: ['6@model'], wait: '@model' });
+    var s = '', X = [96, 664], W = 520, T = ['In the training', 'In a test with thinking on'], y = function (i) { return 170 + i * 62; }, cell = function (x, i, tx, c, o, code) { return part('<rect class="hl" x="' + (x + 14) + '" y="' + (y(i) - 6) + '" width="' + (W - 28) + '" height="58" rx="14"/><rect x="' + (x + 20) + '" y="' + y(i) + '" width="' + (W - 40) + '" height="46" rx="10" fill="' + c + '"/>' + (code ? k.mono(x + 40, y(i) + 31, tx) : text(x + 40, y(i) + 31, tx)), KP(o)); };
+    T.forEach(function (q, j) { var n = j ? 3 : 1, ws = j ? '@mlx' : '@form';
+      s += w.win(X[j], 106, W, 324, q, 'model', { on: n, now: j ? ['3@on'] : ['2@form'], wait: ws });
+      s += cell(X[j], 0, 'Label this bill-pay message.', '#E7E0F1', { on: n, now: ['6@first'], wait: ws }) + cell(X[j], 1, '“Has the water bill been paid yet?”', '#D8E3F5', { on: n, wait: ws }) + cell(X[j], 2, j ? '&lt;think&gt;' : '&lt;think&gt;&lt;/think&gt;', j ? '#F4E2DD' : '#E3E9F3', { on: j ? 4 : 2, now: j ? ['4@another'] : ['2@exact'], wait: j ? '@ends' : '@exact' }, 1) + cell(X[j], 3, j ? 'The user asks about a bill, so ...' : 'payment_status', j ? '#F4E2DD' : '#DDEBDD', { on: j ? 4 : 2, now: j ? ['4@notes'] : ['2@label'], wait: j ? '@notes' : '@label' }, !j); });
+    s += w.no(X[1] + W - 34, 132, { on: 4, wait: '@notes' }) + w.ok(X[0] + W - 34, 132, { on: 2, wait: '@label' });
+    s += w.card(96, 462, 520, ['The score falls toward zero', 'The model still knows the labels'], { on: 5, now: ['5@score', '5@knows'], wait: '@score' }, RED) + w.card(664, 462, 520, ['One form for all', 'Training, test and app'], { on: 6, now: ['6@same', '6@app'], wait: '@same' }, GREEN) + w.note(96, 604, 'In the code: enable_thinking=False', { on: 6, wait: '@form' });
     return { s: s };
   };
 
+  // step 12: three scores to write down
   S[12] = function () {
-    var s = '', X = 90, xs = [250, 520, 790, 1060];
-    s += h.txt(X, 146, 'The run and its checks', { on: 0 }, B) + h.raw('<path d="M110,230 H1180" stroke="#8793AC" stroke-width="3" stroke-linecap="round"/>', { on: 0 });
-    [25, 50, 75, 100].forEach(function (v, i) { s += h.raw('<circle cx="' + xs[i] + '" cy="230" r="13" fill="' + (i ? '#A9B2C4' : NAVY) + '"/>', { on: 0 }) + h.txt(xs[i], 190, 'step ' + v, { on: 0 }, i ? h.MID : { a: 'middle', s: B.s }) + h.txt(xs[i], 278, ['0.101', '0.243', '0.164', '0.158'][i], { on: 0 }, { a: 'middle' }); });
-    s += h.note(1180, 318, 'loss on unseen rows, one run', { on: 0 }, 'end') + h.cell(155, 300, 190, 60, 'Keep this one', { on: 1, now: ['1@keeps'], wait: '@keeps' }, '#EAF1E8', GREEN, B);
-    s += h.paper(X, 396, 520, 130, 'Way 1: train again, fewer steps', h.TEAL, { on: 0, now: ['2@again'] }) + h.mono(X + 26, 498, '--iters 25', { on: 2, wait: '@fewer' }) + h.paper(660, 396, 520, 130, 'Way 2: save a copy at each check', h.PLUM, { on: 2, now: ['2@save'] }) + h.mono(686, 498, '--save-every 25', { on: 2, wait: '@copy' });
-    s += h.tag('Stop where the loss on unseen rows is lowest', 640, 590, { on: 3, now: ['3@stop'], wait: '@stop' });
+    var s = '', X = 96, W = 1088, R = [['1', 'The small model alone', 'No training', 2, '@alone'], ['2', 'The long rules', 'The score to beat', 3, '@rules'], ['3', 'The small model with the adapter', 'Trained to step 25', 4, '@adapter']], y = function (i) { return 150 + i * 104; };
+    s += w.txt(X + 760, 136, 'Right, of 48', { on: 2, wait: '@alone' }, { c: 'k' }) + w.card(X, 150, 520, ['3 scores', 'On the same 48 messages'], { on: 1, off: '2@small', now: ['1@three', '1@same'], wait: '@three' });
+    s += R.map(function (q, i) { var o = { on: q[3], now: [q[3] + q[4]].concat(i === 1 ? ['3@beat'] : []), wait: q[4] }; return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y(i) - 6) + '" width="' + (W + 12) + '" height="100" rx="18"/><rect class="sheet" x="' + X + '" y="' + y(i) + '" width="' + W + '" height="88" rx="14"/><circle cx="' + (X + 42) + '" cy="' + (y(i) + 44) + '" r="20" fill="#4680DB"/><text x="' + (X + 42) + '" y="' + (y(i) + 52) + '" text-anchor="middle" style="font-size:23px;font-weight:700;fill:#fff">' + q[0] + '</text>' + text(X + 84, y(i) + 38, q[1], B) + text(X + 84, y(i) + 70, q[2], { c: 'k' }) + '<rect x="' + (X + 760) + '" y="' + (y(i) + 20) + '" width="220" height="48" rx="12" fill="#F3F6FB" stroke="#A9B8CF" stroke-width="1.6" stroke-dasharray="7 6"/>' + text(X + 870, y(i) + 52, 'your run', { a: 'middle', c: 'k' }), KP(o)); }).join('');
+    s += w.card(X, 484, 344, ['1 message: 2 points', '1 or 2 messages: chance'], { on: 5, now: ['5@two', '5@chance'], wait: '@message' }) + w.card(X + 372, 484, 344, ['No score from us', 'Your own run decides'], { on: 6, now: ['6@run'], wait: '@scores' }) + w.card(X + 744, 484, 344, ['No clear win?', 'Keep the long rules'], { on: 7, now: ['7@win', '7@keep'], wait: '@win' }, RED);
     return { s: s };
   };
 
+  // step 13: the adapter sinks into the model
   S[13] = function () {
-    var s = '', col = function (x, t, c, o) { return h.paper(x, 226, 340, 270, t, c, o); }, X = 90, Y = 470, Z = 850, W = 340;
-    s += h.card(X, 112, 480, ['Loss: only a signal'], { on: 0, now: ['1@signal'] }) + h.card(610, 112, 580, ['Real score: right labels of 48 test rows'], { on: 2, now: ['2@score', '2@labels'], wait: '@real' }, GREEN);
-    s += col(X, 'Training row', h.TEAL, { on: 0, now: ['4@training'] }) + h.txt(X + 26, 330, 'message', { on: 0 }) + part(k.hi(X + 14, 364, 312) + k.mono(X + 24, 372, '&lt;think&gt;&lt;/think&gt;', {}), { cls: 'code', on: 0, now: ['4@format'] }) + h.txt(X + 26, 430, 'label', { on: 0 }, B);
-    s += col(Y, 'Test, the same end', GREEN, { on: 0 }) + h.txt(Y + 26, 330, 'message', { on: 0 }) + h.mono(Y + 26, 372, '&lt;think&gt;&lt;/think&gt;', { on: 4, wait: '@exact' }) + h.txt(Y + 26, 430, 'label', { on: 4, wait: '@format' }, h.GOOD) + h.ok(Y + 300, 422, { on: 4, wait: '@format' });
-    s += col(Z, 'Test, another end', h.RED, { on: 0, now: ['3@trap', '5@another'] }) + h.txt(Z + 26, 330, 'message', { on: 0 }) + part(k.hi(Z + 14, 364, 312) + k.mono(Z + 24, 372, '&lt;think&gt;', {}), { cls: 'code', on: 5, now: ['5@shape'], wait: '@another' }) + h.txt(Z + 26, 430, 'reasoning, no label', { on: 5, wait: '@shape' }, h.BAD) + h.txt(Z + 26, 470, 'score: toward zero', { on: 7, wait: '@zero' });
-    s += h.tag('In the lab, you break it on purpose', 330, 560, { on: 6, now: ['6@break'], wait: '@break' }) + h.tag('It still knows the labels', 840, 560, { on: 7, now: ['7@knows'], wait: '@knows' });
-    return { s: s };
+    var s = '', tr = {}, M = { x: 296, y: 300, z: 0, rx: -16, ry: -22 }, ON = v.on(M, { x: 0, y: -108, z: 0 }), IN = v.on(M, { x: 0, y: -60, z: -40 });
+    s += v.scene(v.shade('m13s', 420, 46, .15) + v.solid('m13m', 'Model', 320, 180, 'slate', { d: 120, fs: 32, r: 24 }) + v.solid('m13n', 'One model', 320, 180, 'mint', { d: 120, fs: 32, r: 24, sub: 'models/intent-bot' }) + v.solid('m13a', 'Adapter', 320, 32, 'blue', { d: 120, fs: 23, r: 13 }), { on: 0 }, 'm13', [2600, '30% 36%']);
+    s += w.term(560, 106, 624, 150, 'Terminal of Olivia', { on: 2, now: ['2@tool'], wait: '@tool' }) + w.cmd(572, 178, 600, '$ mlx_lm.fuse --adapter-path adapters/intent', { on: 2, now: ['2@writes'], wait: '@tool' }) + w.cmd(572, 218, 600, '    --save-path models/intent-bot', { on: 3, now: ['3@folder'], wait: '@folder' });
+    s += tagL(560, 296, 'About 4 GB: 16 bits for each number', { on: 4, now: ['4@gigabytes', '4@sixteen'], wait: '@gigabytes' });
+    s += w.term(96, 452, 1088, 156, '$ mlx_lm.server --model models/intent-bot', { on: 5, now: ['5@server'], wait: '@server' }) + w.cmd(108, 526, 1064, 'system  Label this bill-pay message.    user  Has the water bill been paid yet?', { on: 5, now: ['6@line'], wait: '@sends' }) + w.cmd(108, 574, 1064, 'answer  payment_status', { on: 6, now: ['6@label', '6@status'], wait: '@answer' });
+    s += w.who('Olivia', 1096, 374, 1.1, { on: 0, now: ['2@olivia', '5@she'] });
+    tr.m13s = { 0: AT({ x: 310, y: 440, z: -110 }) }; tr.m13a = { 0: H0, 1: function () { return v.drop(ON, L(1, '@adapter', 0), 640, 180); }, 2: function () { var a = L(2, '@writes', 0); return [[0, ON], [a, ON, v.IO], [a + 900, IN], [a + 920, A(IN, { s: .001 })], [a + 940, { o: 0 }]]; } }; tr.m13n = { 0: H0 };
+    var end = function () { v.move('m13m', false, H0()); v.move('m13n', false, [[0, M]]); };
+    return { s: s, go: D.play(tr, 6, { 0: function () { v.move('m13m', false, [[0, M]]); }, 1: function () { v.move('m13m', false, [[0, M]]); }, 2: function (mv) { if (!mv) return end(); var a = L(2, '@writes', 0) + 500; D.swap('m13m', 'm13n', M, a, [[a + 900, M]]); }, 3: end, 4: end, 5: end, 6: end }) };
   };
 
+  // step 14: the same test on the served copy
   S[14] = function () {
-    var s = '', X = 90, W = 640, Z = 780, V = 400;
-    s += h.paper(X, 116, W, 330, 'The same 48 rows', NAVY, { on: 0, now: ['2@rows'] }) + [['The model alone', '@alone'], ['The long prompt', '@prompt'], ['The adapter', '@adapter']].map(function (q, i) { return h.txt(X + 26, 236 + i * 72, q[0], { on: 3, wait: q[1] }, B) + h.cell(X + W - 176, 204 + i * 72, 150, 50, '? of 48', { on: 0 }); }).join('');
-    s += h.paper(Z, 116, V, 330, 'The same as in the training', GREEN, { on: 0, now: ['1@same'] }) + h.txt(Z + 66, 226, 'system line', { on: 1, wait: '@system' }) + h.ok(Z + 38, 218, { on: 1, wait: '@system' }) + h.txt(Z + 66, 282, 'prompt format', { on: 1, wait: '@format' }) + h.ok(Z + 38, 274, { on: 1, wait: '@format' }) + h.txt(Z + 26, 372, 'Your run decides', { on: 4, wait: '@run' }, B) + h.txt(Z + 26, 410, 'the page gives no final score', { on: 4, wait: '@page' });
-    s += h.cell(X, 480, 300, 64, '1 row = about 2 points', { on: 5, now: ['5@row'], wait: '@row' }) + h.cell(X + 340, 480, 300, 64, '1 or 2 rows = noise', { on: 6, now: ['6@noise'], wait: '@gap' }, '#F6E9E4', h.RED) + h.cell(Z, 480, V, 64, 'Unseen rows, same format', { on: 7, now: ['7@unseen'], wait: '@unseen' }, '#EAF1E8', GREEN, B);
-    s += h.raw([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47].map(function (i) { return '<rect x="' + (X + i * 22.7) + '" y="574" width="17" height="26" rx="4" fill="#C48C7D"/>'; }).join(''), { on: 0 });
-    s += h.note(X, 628, '48 test rows', { on: 0 });
+    var s = '', X = 96, W = 700, bar = function (y, n, wd, c, o) { return w.txt(X, y - 14, n, o, B) + part('<rect x="' + X + '" y="' + y + '" width="' + W + '" height="38" rx="10" fill="#EEF2F9"/><rect x="' + X + '" y="' + y + '" width="' + wd + '" height="38" rx="10" fill="' + c + '"/>', KP(o)); };
+    s += w.term(X, 106, 1088, 150, 'Terminal of Olivia', { on: 1, now: ['1@copy'], wait: '@copy' }) + w.cmd(X + 12, 180, 1064, '$ python w11/eval_adapter.py                  the adapter', { on: 1, now: [], wait: '@copy' }) + w.cmd(X + 12, 222, 1064, '$ SERVER=mlx python w11/eval_served.py       the served copy', { on: 2, now: ['2@test', '2@server'], wait: '@test' });
+    s += bar(312, 'The adapter', 560, '#A9C1EA', { on: 3, wait: '@score' }) + bar(398, 'The served copy', 560, '#9FD3B4', { on: 3, wait: '@same' }) + w.ok(X + W + 34, 417, { on: 3, wait: '@before' }) + part('<path d="M656,300 V446" stroke="#6E7C97" stroke-width="2.4" stroke-dasharray="7 6"/>', KP({ on: 3, wait: '@same' })) + bar(484, 'Or like this', 210, '#E3A592', { on: 4, wait: '@worse' }) + w.no(X + W + 34, 503, { on: 4, wait: '@worse' });
+    s += w.card(880, 300, 304, ['Same numbers,', 'same score'], { on: 3, now: ['3@same'], wait: '@same' }, GREEN) + w.card(880, 412, 304, ['Worse?', 'Look at the prompt form'], { on: 4, now: ['4@form'], wait: '@another' }, RED) + w.card(880, 524, 304, ['label(message)', 'The app stays as it is'], { on: 5, now: ['5@function', '5@app'], wait: '@function' }) + w.note(X, 566, 'Example bars, not a measurement', { on: 3, wait: '@score' });
     return { s: s };
   };
 
+  // step 15: when a training helps
   S[15] = function () {
-    var s = h.room(null, { on: 0, now: ['1@clerk', '4@he'] });
-    s += h.desk('MailPile', 8, { on: 0 }, { n: 4 }) + h.tag('Clerk', 170, 620, { on: 0, now: ['1@clerk', '4@he'] }) + h.lead('Six trays', 590, 620, h.at(h.R, 62, 44, 22), { on: 0, now: ['4@trays'] });
-    s += h.paper(X4, 116, W4, 200, 'In the practice', h.TEAL, { on: 0, now: ['2@practice'] }) + h.pic('Mail', X4 + 100, 290, 3.6, { on: 0 }, { stamp: h.TC[1] }, 8) + h.txt(X4 + 190, 236, 'address', { on: 2, wait: '@address' }, B) + h.txt(X4 + 190, 272, 'on the front', { on: 2, wait: '@front' }) + h.ok(X4 + 360, 228, { on: 2, wait: '@front' });
-    s += h.paper(X4, 340, W4, 200, 'In the test', h.RED, { on: 3, now: ['3@test'] }) + h.pic('Mail', X4 + 100, 514, 3.6, { on: 3, wait: '@address' }, { blank: 1 }, 8) + h.txt(X4 + 190, 460, 'nothing in front:', { on: 3, wait: '@address' }) + h.txt(X4 + 190, 496, 'it is on the back', { on: 3, wait: '@back' }, h.BAD);
-    s += h.tag('Address side = prompt format', X4 + W4 / 2 - 8, 600, { on: 5, now: ['5@format'], wait: '@side' });
-    s += h.tag('Where to look?', 360, 620, { on: 4, now: ['4@look'], wait: '@where' });
+    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 196 + i * 112; }, R = [['One small task, very often', 'Labels for each message', 'Train a small model', 'It can save money', '@small', '@trained', 1], ['One fixed form or tone', 'Each answer looks the same', 'Training can help', 'First try a good prompt', '@fixed', '@training', 1], ['Facts', 'Prices, rules, dates', 'Put them into the prompt', 'They change, a model does not', '@facts', '@put', 0], ['No test set yet', 'Nobody can say if it works', 'Begin with the test set', 'Then decide', '@no', '@begin', 0]];
+    s += part('<rect class="sheet" x="' + X + '" y="108" width="' + W + '" height="502" rx="14"/>' + text(X + 28, 142, 'Your case', { c: 'k' }) + text(X2 + 50, 142, 'What to do', { c: 'k' }), KP({ on: 0 }));
+    R.forEach(function (q, i) { var Y = y(i), n = i + 2;
+      if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[4] }));
+      s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (Y - 32) + '" width="500" height="96" rx="12"/>' + text(X + 28, Y + 8, q[0], B) + text(X + 28, Y + 42, q[1], { c: 'k' }), KP({ on: n, now: [n + q[4]], wait: q[4] }));
+      s += part('<rect class="hl" x="' + (X2 - 10) + '" y="' + (Y - 32) + '" width="534" height="96" rx="12"/>' + text(X2 + 50, Y + 8, q[2], B) + text(X2 + 50, Y + 42, q[3], { c: 'k' }), KP({ on: n, now: [n + q[5]], wait: q[5] })) + (q[6] ? w.ok : w.no)(X2 + 18, Y, { on: n, wait: q[5] }); });
     return { s: s };
   };
 
+  // step 16: dos and don'ts
   S[16] = function () {
-    var s = '';
-    s += h.net(210, 280, 1.2, 'm16', { on: 0, now: ['3@changes'] }, 'Small model') + h.txt(368, 292, '+', { on: 0 }, { a: 'middle', s: 'font-weight:650;font-size:44px' }) + h.cell(420, 220, 200, 120, ['Adapter', 'only changes'], { on: 0, now: ['1@adapter', '2@adapter'] }, '#F3EEF6', h.PLUM, B);
-    s += h.ar([[640, 280], [800, 280]], { on: 3, wait: '@fuses' }) + h.tag('Fuse', 716, 232, { on: 3, now: ['3@fuses'], wait: '@fuses' }) + h.win(820, 140, 360, 280, 'One normal model', 'model', { on: 3, now: ['3@normal'] }, '#EAF1E8') + h.raw('<g transform="translate(1000 306)"><g transform="scale(1.1)">' + k.net('') + '</g></g>', { on: 3, wait: '@saves' });
-    s += h.fig('Olivia', 180, 580, 1.4, { on: 0, now: ['1@olivia', '3@she'] }, {}, 0) + h.ltag('Wants it in her bot', 240, 540, { on: 1, now: ['1@bot'], wait: '@use' }) + h.card(600, 480, 580, ['mlx_lm.fuse', 'adds the changes, saves a model folder'], { on: 3, now: ['3@tool'], wait: '@tool' }, h.TEAL);
-    s += h.frames([[600, 480, 580, 94]]) + h.note(520, 384, 'not a model by itself', { on: 2, wait: '@alone' }, 'middle');
-    return { s: s };
+    return { s: k.dos([['Keep test messages out', 'The model can learn them by heart', 1, '@keep', '@learn'], ['Watch both losses', 'The second one says when to stop', 2, '@watch', '@second'], ['Test the served copy again', 'Its prompt can have another form', 3, '@test', '@another']],
+      [['Trust a training loss of zero', 'It is only about old messages', 4, '@trust', '@nothing'], ['Change two settings at one time', 'Which one helped?', 5, '@change', '@which'], ['Train before a good prompt', 'Maybe you need no training', 6, '@train', '@maybe']]) };
   };
 
+  // step 17: the way of one small model
   S[17] = function () {
-    var s = '', Y = 116;
-    s += h.win(90, Y, 330, 190, 'Bot', 'chat', { on: 0, now: ['2@bot'] }) + h.txt(116, 222, 'one line + message', { on: 2, wait: '@line' }) + h.win(850, Y, 330, 190, 'Server on her Mac', 'serve', { on: 0, now: ['1@model', '4@server'] }, '#EAF1E8') + h.raw('<g transform="translate(1015 238)"><g transform="scale(.82)">' + k.net('') + '</g></g>', { on: 1, wait: '@serves' });
-    s += h.ar([[430, 200], [838, 200]], { on: 2, wait: '@sends' }) + h.ar([[838, 260], [430, 260]], { on: 2, wait: '@gets' }) + h.tag('autopay', 634, 304, { on: 2, now: ['2@label'], wait: '@label' }) + h.txt(116, 270, 'gets one label', { on: 2, wait: '@gets' });
-    s += h.fig('Olivia', 150, 470, 1.4, { on: 0, now: ['3@she', '4@she'] }, { pose: 'type' }) + h.paper(260, 356, 560, 170, 'The same test, two times', NAVY, { on: 4, now: ['4@test'] }) + h.row(260, 456, 560, 'The adapter', '? of 48', { on: 4, wait: '@same' }) + h.row(260, 504, 560, 'The served copy', '? of 48', { on: 4, now: ['5@lower'], wait: '@server' });
-    s += h.frames([[850, 356, 330, 94], [850, 470, 330, 94]]) + h.card(850, 356, 330, ['Lower score?', 'Look at the format'], { on: 5, now: ['5@format'], wait: '@lower' }, h.RED) + h.card(850, 470, 330, ['Your own tests only', 'not for production'], { on: 6, now: ['6@tests', '7@production'], wait: '@only' }, h.OLIVE);
-    s += h.tag('Fuse, then check that the score is the same', 640, 608, { on: 8, now: ['8@fuse', '8@same'], wait: '@fuse' });
-    return { s: s };
-  };
-
-  S[18] = function () {
-    var s = '', X = 330, W = 850, r = [['Keep the test rows out of the training', 4, '@keep', h.RED], ['Stop when the loss on unseen rows is lowest', 5, '@stop', h.PLUM], ['Use the same prompt format everywhere', 6, '@use', h.TEAL], ['Score the served copy again', 7, '@score', NAVY]];
-    s += h.fig('Olivia', 180, 330, 1.9, { on: 0, now: ['1@olivia', '2@she'] }) + h.tag('New messages', 180, 440, { on: 2, now: ['2@messages'], wait: '@messages' }) + h.tag('vs. long prompt', 188, 496, { on: 2, now: ['2@prompt'], wait: '@compares' });
-    s += h.frames([0, 1, 2, 3].map(function (i) { return [X + 54, 120 + i * 84, W - 54, 60]; }));
-    r.forEach(function (q, i) { var y = 120 + i * 84; s += h.raw('<circle cx="' + (X + 16) + '" cy="' + (y + 30) + '" r="21" fill="#fff" stroke="' + NAVY + '" stroke-width="2"/>' + text(X + 16, y + 38, String(i + 1), { a: 'middle', s: B.s }), { on: 0 }) + h.card(X + 54, y, W - 54, [q[0]], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, q[3]); });
-    s += h.paper(X + 54, 470, W - 54, 136, 'Your task: three scores', GREEN, { on: 9, now: ['8@task', '9@train'] }) + [['The model alone', '@alone', 0], ['The long prompt', '@prompt', 270], ['The adapter', '@adapter#2', 540]].map(function (q) { return h.txt(X + 80 + q[2], 576, q[0], { on: 9, wait: q[1] }); }).join('');
-    return { s: s };
+    var s = '', tr = {}, RP = { x: 640, y: 258, z: 14, rx: -13 }, E = [['Split', 'sand', 136, 184, 2, '@split', '3 groups'], ['Train', 'blue', 136, 364, 2, '@train', 'the adapter'], ['Stop', 'clay', 136, 544, 2, '@stop', 'lowest loss'], ['Test', 'sky', 136, 724, 3, '@test', 'new messages'], ['Fuse', 'violet', 136, 904, 3, '@fuse', 'one model'], ['Test again', 'mint', 156, 1090, 3, '@served', 'served copy']], P = function (x) { return { x: x, y: 208, z: 6, rx: -13 }; };
+    s += v.scene(D.blk('x17r', 1088, 20, 96, D.PALE, '', 10) + E.map(function (q, i) { return v.solid('x17e' + i, q[0], q[2], 68, q[1] === 'clay' ? 'white' : q[1], { d: 44, fs: 25, r: 15 }); }).join(''), { on: 0 }, 'x17', [2600, '50% 33%']);
+    E.forEach(function (q) { s += w.txt(q[3], 326, q[6], { on: q[4], wait: q[5] }, { a: 'middle' }); });
+    s += part(k.paper(96, 386, 1088, 214, '', NAVY) + text(124, 428, 'Your turn', B) + '<path class="rule" d="M124,446 H1156"/>', KP({ on: 4, wait: 0 }));
+    [['Think of one label for texts in your app', 4, '@label'], ['Write 10 real messages for it', 5, '@ten'], ['Write the same wishes in other words', 5, '@other']].forEach(function (q, i) { var Y = 478 + i * 42; s += part('<rect class="hl" x="112" y="' + (Y - 19) + '" width="640" height="38" rx="8"/><circle cx="140" cy="' + Y + '" r="15" fill="' + NAVY + '"/><text x="140" y="' + (Y + 7.4) + '" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#fff">' + (i + 1) + '</text>' + text(170, Y + 8, q[0]), KP({ on: q[1], now: [q[1] + q[2]], wait: q[2] })); });
+    s += w.card(800, 470, 356, ['This is your test', 'Do not train on it'], { on: 5, now: ['5@test'], wait: '@test' }, GREEN);
+    tr.x17r = { 0: AT(RP) }; E.forEach(function (q, i) { tr['x17e' + i] = { 0: H0 }; tr['x17e' + i][q[4]] = function () { return v.slide(P(q[3]), L(q[4], q[5], 0), 640, 280); }; });
+    return { s: s, go: D.play(tr, 5) };
   };
 })();

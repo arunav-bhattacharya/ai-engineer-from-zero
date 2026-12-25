@@ -1,248 +1,228 @@
 # When fine-tuning is worth it: storyboard
 
-**Claim:** Fine-tune a model for a habit that stays the same, and give it the facts from a document.
+**Claim:** Fine-tune a model for a habit that stays the same, take facts from a document, and train only when a test shows a gap that a good prompt leaves.
 
-**The idea:** A support bot puts wrong labels on messages and invents a late fee. A training repairs only the labels. Daniel learns the same in a post office: after hundreds of letters his hand finds the right box, but he reads each price in the book, because prices change. So train for habits, use RAG for facts, and measure a good prompt before you train.
+**The idea:** Olivia is the developer of a support bot with two mistakes: wrong labels and an invented fee. Her manager wants to train an own model. She repairs the fee with one line of text, measures the labels, improves the prompt, and answers with numbers. The comparison comes one time, near the start: a new worker in a post office who learns the boxes by practice and reads the prices in a book.
 
 | Real thing | In the story |
 |---|---|
-| The fine-tune | Daniel's practice with hundreds of letters |
-| The right label | The right box for a letter |
-| The document with the fees | The price book on the counter |
-| RAG | The look into the book before he answers |
+| The fine-tuning | The practice with hundreds of letters |
+| The right label | The right box |
+| The document with the fees | The price book |
+| RAG | The look into the book |
 
 ## Where the comparison stops
 
-1. Daniel learns a new rule from one email, but a trained model needs another training run. Step 7 says it.
-2. The adapters, the merge and the vendor scores have no partner in the post office. Steps 12 to 18 show them flat.
+1. Daniel learns a new rule from one email, but a model needs a new training. Step 5 says it.
+2. The two weeks in step 1 are an example. The numbers of the tests are real runs with qwen3.5:4b on our computer.
+3. Adapters, the merge and the score of the vendor have no partner in the post office.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One bot, two faults | Flat | 20 s |
-| 2 | Only one fault goes away | Flat | 12 s |
-| 3 | One step of training | Flat | 20 s |
-| 4 | A label is a habit, a fee is a fact | Flat | 34 s |
-| 5 | Practice in a post office | 3D and flat | 17 s |
-| 6 | A price from the book | 3D and flat | 17 s |
-| 7 | Practice and the book | 3D and flat | 18 s |
-| 8 | Worth the work? | Flat | 20 s |
-| 9 | When training is the wrong choice | Flat | 32 s |
-| 10 | First a test, then a number | Flat | 26 s |
-| 11 | Forty of forty-eight | Flat | 21 s |
-| 12 | Three jobs in one model | Flat | 19 s |
-| 13 | One adapter for each job | Flat | 18 s |
-| 14 | A merge of models | Flat | 16 s |
-| 15 | The hosted training closes | Flat | 16 s |
-| 16 | Three places for the training | Flat | 20 s |
-| 17 | A high score from a vendor | Flat | 25 s |
-| 18 | Her own test decides | Flat | 17 s |
-| 19 | Which tool for which fault? | Flat | 23 s |
-| 20 | Your baseline first | Flat | 11 s |
+| 1 | Two mistakes, one training |  | 38 s |
+| 2 | The question of the manager |  | 31 s |
+| 3 | Practice in a post office |  | 17 s |
+| 4 | A price from the book |  | 17 s |
+| 5 | Practice for the bot, and a book |  | 22 s |
+| 6 | One step of training |  | 28 s |
+| 7 | A habit stays, a fact fades |  | 32 s |
+| 8 | The fee needs one line of text |  | 25 s |
+| 9 | A test before all else |  | 31 s |
+| 10 | A better prompt first |  | 30 s |
+| 11 | When is a training worth it? |  | 27 s |
+| 12 | What you win when it fits |  | 25 s |
+| 13 | Your data picks the method |  | 26 s |
+| 14 | Three jobs, one model |  | 29 s |
+| 15 | Where do you train? |  | 23 s |
+| 16 | A very good number |  | 28 s |
+| 17 | Dos and don’ts |  | 34 s |
+| 18 | The answer for the manager |  | 28 s |
 
-Total: about 6:42.
+Total: about 8:10.
 
-### 1. One bot, two faults
+### 1. Two mistakes, one training
 
-**Picture:** Olivia and the support bot; a wrong label and an invented fee; the idea of a training
+**Picture:** A large block, the model of the bot, with two red marks: wrong label, wrong fee. Hundreds of example cards fly into it. One mark turns green. A customer asks for the fee, and the other mark stays red. Then the name of the topic.
 
-1. Olivia runs the support bot of a company that pays bills for its customers.
-2. The bot has two faults.
-3. It puts wrong labels on messages, and it invents a late fee that does not exist.
-4. A teammate wants to fine-tune the model.
-5. Fine-tuning means more training on your own examples.
+1. Your support bot makes two mistakes: it picks wrong labels, and it invents a late fee.
+2. So your team collects hundreds of examples and trains the AI model. This takes two weeks.
+3. After the training, the labels are right.
+4. Then a customer asks: how much is the late fee? And the bot invents a number again.
+5. The team did good work, but it took the wrong tool for this mistake.
+6. This work has a name: fine-tuning. You train a ready model a little more, with your own examples.
+7. In this video, you see what it repairs, what it does not repair, and when it is worth the work.
 
-### 2. Only one fault goes away
+### 2. The question of the manager
 
-**Picture:** The two faults side by side with the cost of a training between them
+**Picture:** Olivia, the issue of her manager on GitHub, and the log with the two faults.
 
-1. But training costs work, and it repairs only one of the two faults.
-2. Which one does it repair, and when is it worth the work?
-3. Keep that question in mind.
+1. Olivia is a developer, and her support bot makes the same two mistakes. Nobody has trained it yet.
+2. Her manager opens an issue: other teams train their own model. Do we need one too?
+3. Olivia opens the log, the list of all messages and answers.
+4. A customer wants to stop autopay, the automatic payments, and the bot picks another label.
+5. Another customer asks for the late fee, and the bot names a number that stands in no document.
+6. She must answer with numbers, and she has none.
 
-### 3. One step of training
+### 3. Practice in a post office
 
-**Picture:** An example goes in, the answer is far off, the weights move a tiny step; a counter of examples
+**Picture:** A post office. Daniel, six boxes, a pile of letters. First a list in his hand, later no list.
 
-1. Training shows the model one example, and measures how far off its answer was.
-2. Then it moves the weights, the numbers inside the model, by a tiny step.
-3. It repeats this for hundreds of examples.
-4. Pause, and make a guess.
-5. Which fault can this repair: the wrong labels, or the invented fee?
+1. Think of Daniel, who is new in a post office and has two jobs.
+2. The first job is to put each letter into one of six boxes, and he needs a list for it.
+3. After hundreds of letters, his hand finds the right box without the list.
 
-### 4. A label is a habit, a fee is a fact
+### 4. A price from the book
 
-**Picture:** Left the six labels with many equal pushes, right the fee with a weak push, then the document
+**Picture:** The counter with the price book. A customer with a parcel. One page of the book is new.
 
-1. It repairs the labels.
-2. The same six labels come back in every example, so each step pushes the same way.
-3. The labels become a habit.
-4. A fee is a fact.
-5. It gets only a weak push, and it mixes with other facts.
-6. When the fee changes, the model still holds the old number.
-7. So the fee belongs in a document.
-8. Your code finds the right passage and adds it to the question.
-9. This method has the name RAG.
-10. Fine-tune for habits, and use RAG for facts.
+1. The second job is to tell customers the price of a parcel, and practice does not help here.
+2. Daniel opens the price book on the counter, and he reads the number.
+3. When a price changes, one page of the book is new, and Daniel needs no new practice.
 
-### 5. Practice in a post office
+### 5. Practice for the bot, and a book
 
-**Picture:** A post office with six boxes on the wall; Daniel sorts letters, first with a list, then without it
+**Picture:** Four pairs: practice and fine-tuning, box and label, price book and document, look and RAG. One line for the difference.
 
-1. Daniel is new in a post office.
-2. He puts each letter into one of six boxes.
-3. On the first day he reads a list for each letter, and he is slow.
-4. After hundreds of letters, his hand finds the right box without the list.
+1. The practice is the fine-tuning, and the right box is the right label.
+2. The price book is the document with the fees.
+3. Your code finds the right lines and adds them to the prompt, the text for the model. That is RAG.
+4. One thing is different: Daniel learns a new rule from one email, but a model needs a new training.
 
-### 6. A price from the book
+### 6. One step of training
 
-**Picture:** The same post office with a customer and a parcel; the price book opens at the right
+**Picture:** The model as a glass block with small dials inside. One example goes in, a guess comes out, and the dials turn a little.
 
-1. Then a customer asks for the price of a parcel.
-2. Daniel does not guess the price from memory.
-3. He opens the price book on the counter, and reads the number.
-4. When a price changes, the post office replaces one page of the book.
+1. So what does training change in the model?
+2. A model holds billions of numbers, and they have the name weights.
+3. You show it one example: a message, and the label that you want.
+4. The model makes a guess, and the training measures how far off the guess was.
+5. Then it moves the weights by a very small step, so that the right label gets more likely.
+6. One step changes almost nothing, but hundreds of steps do.
 
-### 7. Practice and the book
+### 7. A habit stays, a fact fades
 
-**Picture:** Sorted letters over the fine-tune, the price book over RAG; the limit below
+**Picture:** Two rows of small pushes. The label gets thirty-two pushes in the same direction. The fee gets one push, and then its number changes.
 
-1. Daniel's practice is the fine-tune, and the right box is the right label.
-2. The price book is your document, and RAG is the look into the book.
-3. But Daniel also learns a new rule from one email.
-4. A trained model needs another training run for that.
+1. Think of one hundred ninety-two examples for six labels, so each label comes thirty-two times.
+2. So the same label gets a push in the same direction again and again, and it becomes a habit.
+3. If you add one or two examples with the fee, their push is weak, and the number does not stay.
+4. Next month the fee changes, but the weights still hold the old number.
+5. And the model cannot tell you where a number in its weights comes from.
+6. So train for habits, and take facts from a document.
 
-### 8. Worth the work?
+### 8. The fee needs one line of text
 
-**Picture:** Three signs for a training; the long prompt against the short prompt
+**Picture:** The terminal with the two runs: no document, and one line of document.
 
-1. Olivia's labels are a habit.
-2. But is the training worth the work?
-3. It pays off for one narrow job that stays the same and runs very often.
-4. A trained model needs only a short prompt, so each call is cheaper and faster.
-5. A small model can also learn such a job.
+1. Olivia can prove this in one minute, with no training.
+2. First she asks the model for the late fee with no document.
+3. In five tries, it names three different fees, and each one sounds sure.
+4. Then she adds one line from the help docs to the prompt, and now all five answers are right.
+5. So the invented fee is a job for a document, and nobody has to train for it.
 
-### 9. When training is the wrong choice
+### 9. A test before all else
 
-**Picture:** Four signs against it; three kinds of data with their training
+**Picture:** Forty-eight messages with the right label in the editor, and the result of the first run in the terminal.
 
-1. Sometimes training is the wrong choice.
-2. The job is broad, or its rules change often.
-3. Or you have no examples with the exact answer.
-4. Hundreds of pages of documentation are not examples.
-5. Your data also decides the kind of training.
-6. With exact answers, the model learns to copy them.
-7. With pairs of a better and a worse reply, it learns a tone.
-8. With a program that scores each try, it learns from the scores.
-9. Train for a job that is narrow, stable and frequent.
+1. The wrong labels are a habit, so here a training can help.
+2. But Olivia does not train yet, because she does not know how bad the bot is.
+3. She takes forty-eight messages with the right label. This is the test, and no training sees it.
+4. Then she runs the bot on all of them. Its prompt has only the names of the six labels.
+5. Thirty-five of the forty-eight labels are right, so thirteen are wrong.
+6. This number is her baseline: the result that each new idea must beat.
 
-### 10. First a test, then a number
+### 10. A better prompt first
 
-**Picture:** A path with four stations: test messages, better prompt, documents, baseline
+**Picture:** The editor with the new lines in the prompt, and three results as bars.
 
-1. Olivia does not train yet.
-2. First, she writes test messages with the right label for each.
-3. Without such a test, she cannot tell later if the training helped.
-4. Then she improves the prompt as far as it goes.
-5. If the bot needs facts, she adds the documents.
-6. Now she measures again, and this score is her baseline.
-7. The baseline is the result of the simplest approach that works.
+1. Now she wants a better prompt, but she does not use the test for it. Else it proves nothing.
+2. So she reads the misses of forty-eight other messages, and she looks for a reason.
+3. The names of the labels are not clear enough. For the bot, a monthly payment is a normal payment.
+4. So she writes one line for each label, and now the test gives forty-six of forty-eight.
+5. For a training, only two messages are left to repair, and this is a very small gain.
 
-### 11. Forty of forty-eight
+### 11. When is a training worth it?
 
-**Picture:** Forty-eight squares, forty green; the number to beat; the base model retires
+**Picture:** Three questions with their answers.
 
-1. The page shows an example from the local model.
-2. It labels forty of forty-eight messages correctly.
-3. That is eighty-three percent, and your own number can be different.
-4. Olivia trains only if a clear gap is left.
-5. When the base model retires, she must train again.
-6. Build the test and the baseline before you train.
+1. So when is it worth the work? Olivia writes down three questions.
+2. Does the bot miss a fact? Then use a document, and do not train.
+3. Do the rules change often, or is the job very broad? Then keep the prompt.
+4. A trained model still follows the rules of last month.
+5. Is it one small job, always the same, and very often?
+6. Then a training can pay off, if the test still shows a gap.
 
-### 12. Three jobs in one model
+### 12. What you win when it fits
 
-**Picture:** Three jobs pull at one model; one change starts the run again
+**Picture:** Two prompts as bars, and the sum for one month at an example price.
 
-1. Now Olivia has three jobs, and not one.
-2. The bot must label messages, read receipts and write replies in the style of the company.
-3. She can train one model on all three jobs.
-4. But then the jobs can pull against each other, and one change means a new run for all three.
+1. What does a training give you then? A shorter prompt, and often a smaller model.
+2. The lines for the labels take one hundred twenty-five tokens: small pieces of text.
+3. A trained model knows the labels already, so one short line is enough.
+4. With two million messages a day, this saves thousands of dollars a month, at an example price.
+5. With a few thousand messages, the same training saves almost nothing.
 
-### 13. One adapter for each job
+### 13. Your data picks the method
 
-**Picture:** One frozen base model with three small files on top
+**Picture:** Three kinds of data as cards, each with its method.
 
-1. She can also train an adapter for each job.
-2. An adapter is a small file of extra numbers on top of a base model that does not change.
-3. The three adapters share one base.
-4. She can change one of them, and the other two stay the same.
+1. What do you need for it? Examples, and not documents.
+2. With a message and its exact label, the model learns to copy the label.
+3. With a good reply and a bad reply to the same message, it learns a tone.
+4. With a program that gives points to each try, it learns to get more points.
+5. One hundred pages of help text are none of these, so they belong in a document search.
 
-### 14. A merge of models
+### 14. Three jobs, one model
 
-**Picture:** Several models go into one; the score of each job goes down; the choice for payments
+**Picture:** A base model as a large block, three small adapters that click into it. Then the merge.
 
-1. The third way is a merge.
-2. It combines several trained models into one, with no extra training.
-3. But the merged model can be worse at each job.
-4. For a payments team, separate adapters are often the easiest to run.
+1. Soon the team has three jobs: labels, receipts, and replies in the tone of the company.
+2. Must Olivia train three large models? No, she trains an adapter for each job.
+3. An adapter is a small file of extra numbers on top of a model that does not change.
+4. She can change one adapter, and the other two jobs stay as they are.
+5. You can also mix trained models into one, but then each job can get worse, so test each one again.
 
-### 15. The hosted training closes
+### 15. Where do you train?
 
-**Picture:** A time line with the end of the hosted training and of its models
+**Picture:** Three places: her Mac, a rented GPU, a hosted service. The service with a closed door.
 
-1. Next, Olivia needs a place for the training.
-2. In December twenty twenty-six, Open AI shut down its self-serve fine-tuning for all customers.
-3. Models that customers trained there stop later, together with their base models.
-4. So you now mostly train open models.
+1. A small open model can learn on her own Mac.
+2. For a larger one, she rents a computer with a strong graphics card.
+3. A hosted service does all the work for you, but it can close.
+4. In December twenty twenty-six, OpenAI ended this service for all customers.
+5. An open model and the adapter that you trained stay on your own disk.
 
-### 16. Three places for the training
+### 16. A very good number
 
-**Picture:** Olivia at her desk; Mac, rented GPU and hosted service; what stays with her
+**Picture:** The web page of a vendor with 88.8%, two questions, and the own test.
 
-1. Olivia can train an adapter on her own Mac.
-2. She can also rent a GPU, or use a hosted service.
-3. In this course, you train on the Mac.
-4. A vendor can withdraw a service that you rent.
-5. An adapter that you trained, and the open model under it, stay with you.
+1. A vendor sells a small trained model for banks. Almost nine of ten labels are right, it says.
+2. Olivia asks two questions. Who checked the labels? A second model did, and no person.
+3. Did the model see the test in its training? The page of the vendor is not clear about it.
+4. A model that saw the test shows its memory, and not its skill.
+5. So a new model must pass her own forty-eight messages, and only this number counts.
 
-### 17. A high score from a vendor
+### 17. Dos and don’ts
 
-**Picture:** The table of the vendor with two questions beside it
+**Picture:** Two columns, each line with its reason.
 
-1. A vendor shows Olivia a small trained model for banking questions.
-2. The post claims almost eighty-nine percent right answers.
-3. A large model from Open AI gets about eighty-three.
-4. She asks two questions.
-5. Who gave the scores?
-6. A second model graded the answers, and no person did.
-7. Did the test questions stay out of the training?
-8. The post is not clear about that.
+1. Take these rules with you before you train.
+2. Write the test first, because without it you do not see if the training helped.
+3. Make the prompt as good as you can, because this costs hours and not weeks.
+4. Plan the next training now, because your model gets old when its base model goes away.
+5. Do not train for facts, because prices and rules change.
+6. Do not train when two people disagree about the right label. The model learns the same confusion.
+7. And do not trust a score if you do not know what the training saw.
 
-### 18. Her own test decides
+### 18. The answer for the manager
 
-**Picture:** A test that is in the training against a test that stays out
+**Picture:** The note of Olivia in the issue. Then one thing to do.
 
-1. If the model saw the test in training, the score shows only its memory.
-2. So Olivia checks the model on her own messages, and she keeps them out of the training.
-3. Before you trust a score, ask who graded it, and what the training saw.
-
-### 19. Which tool for which fault?
-
-**Picture:** The two faults again, each with its tool; three rules
-
-1. Which fault does the training repair?
-2. Only the labels.
-3. The late fee comes from a document, and the bot reads it for each question.
-4. Remember the rules.
-5. Fine-tune for habits, and use RAG for facts.
-6. Measure a good prompt first, and train only for a gap that is left.
-7. Keep the test out of the training.
-
-### 20. Your baseline first
-
-**Picture:** The command of the page and three requests with three tools
-
-1. Now go to the task on the page.
-2. Get your baseline on the forty-eight test messages.
-3. Then decide for three requests: a prompt, RAG or a fine-tune.
+1. Olivia now answers her manager with half a page.
+2. The late fee comes from a document, and this is ready today.
+3. A better prompt gives forty-six of forty-eight right labels, and before it was thirty-five.
+4. So the answer is: not now. A training comes back on the list if the misses cost too much money.
+5. Now look at your own bot, and take its last ten mistakes.
+6. Write one word next to each: habit, or fact.

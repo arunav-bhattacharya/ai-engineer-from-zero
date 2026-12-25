@@ -2,289 +2,272 @@
  "slug": "w10d10-concept",
  "lesson": "w10d10",
  "title": "User feedback: signals, design and traps",
- "claim": "Use feedback to choose which answers to read, and let your tests decide if the bot is good.",
- "idea": "Mia gets a wrong date from the help chat of a bill app, and she leaves without a vote. A restaurant has the same problem: almost nobody fills in the comment card, but the cook sees each plate that comes back. In the app, the plates are what users do: they copy, they stop, they ask again. Each sign leads to one answer, and the worst answers become tests.",
+ "claim": "Few people vote, and the ones who do are not typical; so read what people do after an answer, use it to choose the traces that you read, and let tests decide what is right.",
+ "idea": "A bot gives a wrong date, nobody votes, and the dashboard shows no problem. Emma reads the signals in the logs: copies, stops, repeats. She sees why the votes mislead, opens the trace of the worst answer, and turns it into a test. The comparison comes one time: a cook who looks at the plates that come back.",
  "map": [
   [
    "The vote with the thumbs",
    "The comment card"
   ],
   [
-   "What users do after an answer",
+   "The signals",
    "The plates that come back"
   ],
   [
-   "One answer of the bot",
+   "One answer",
    "One dish"
+  ],
+  [
+   "You",
+   "The cook"
   ]
  ],
  "limits": [
-  "A plate does not show how the meal was made. Each answer has a full record of its steps. Step 4 says it.",
-  "The logs of the week are practice logs. All the numbers come from them.",
-  "The signs are only hints. Step 8 shows two of them with another meaning."
+  "The restaurant is in step 3, and step 4 gives each part its place. All other steps show software.",
+  "A plate does not show how the dish was made. Each answer of a bot has a trace.",
+  "The logs are made up for practice (feedback/make_fake_logs.py). All numbers come from real runs of feedback/signals.py and feedback/bias_check.py on these logs."
  ],
- "poster": "3.6",
+ "sources": {
+  "1783 answers, 138 votes, 8%": "feedback/make_fake_logs.py",
+  "20% and 45%": "feedback/bias_check.py",
+  "days three, four and six": "feedback/signals.py",
+  "3 of 7 = 0.43, limit 0.4": "feedback/signals.py, jaccard()",
+  "friendly answers win votes": "Sharma et al. 2023; OpenAI on sycophancy, May 2025"
+ },
+ "poster": "5.7",
  "say": {},
+ "fine": [
+  "during",
+  "morning",
+  "warning"
+ ],
  "steps": [
   {
-   "title": "A wrong answer, no vote",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The chat with the two thumbs, the dashboard that shows only votes, and the question of the video.",
+   "title": "The fault that nobody reported",
+   "picture": "A customer with a phone. At the right, a floor with sixty solid tiles, each one is an answer. Only five tiles stand up, the ones with a vote, and the dashboard counts only them. At the name of the topic, a wave of light goes over the floor, and the wrong answers rise and turn to clay.",
+   "open": {
+    "problem": "A bot gives a wrong date, nobody votes, and the dashboard shows no problem, so the next customers get the same wrong answer.",
+    "topic": "User feedback",
+    "promise": "You read what people do, learn why votes mislead, and turn one signal into a test."
+   },
    "lines": [
-    "Mia asks the help chat when AutoPay takes the money, and the bot gives a wrong date.",
-    "Two thumbs appear under the answer.",
-    "Mia does not touch them, and she leaves.",
-    "The dashboard of your team shows only the thumbs.",
-    "So nobody sees this fault.",
-    "Most users are like Mia.",
-    "They do not vote, but they still tell you something.",
-    "So how do you find the bad answers, when almost nobody votes?",
-    "Keep that question in mind."
+    "A customer asks your bot when the automatic payment takes the money.",
+    "The bot gives a wrong date, so the account is empty on that day, and the payment fails.",
+    "Two thumbs stand under the answer, but the customer does not touch them.",
+    "So your dashboard shows no problem, and the next customers get the same wrong date.",
+    "In our practice logs, only eight of a hundred answers got a vote.",
+    "The cure is a second kind of user feedback: the things that people do after an answer.",
+    "In this video, you read these signals, learn why votes mislead, and turn one signal into a test."
    ]
   },
   {
-   "title": "The comment card",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The restaurant with a card on each table. Ten cards, one with words on it.",
+   "title": "What the dashboard shows",
+   "picture": "Emma at the left. The dashboard with one number. Next to it, the practice logs: answers, votes and the share of votes.",
    "lines": [
-    "Mia knows this from a restaurant.",
-    "On each table lies a comment card, and almost nobody writes on it.",
-    "The guests who write are mostly very happy or very angry.",
-    "So the owner cannot learn much from the cards alone."
+    "Emma is a developer, and her team looks at one number: the share of thumbs up.",
+    "To see how good this number is, she takes the practice logs of one week.",
+    "They are made up, but they have the same form as the logs of a real chat app.",
+    "The week has about eighteen hundred answers, and fewer than a hundred and forty have a vote.",
+    "The share of answers with a vote is the coverage, and here it is eight percent.",
+    "So for each answer with a vote, about twelve others say nothing on the dashboard."
    ]
   },
   {
    "title": "The plates come back",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The kitchen with the cook. Three plates, three signs.",
+   "picture": "A restaurant: a guest, a comment card on the table, and the cook who sees the plates that come back.",
    "lines": [
-    "But the cook sees each plate that comes back.",
-    "An empty plate is a good sign.",
-    "A half full plate is a warning.",
-    "And a plate that a guest sends back is a clear failure.",
-    "One plate can mislead: perhaps the guest was not hungry.",
-    "So the cook looks for the same dish on many plates."
+    "A cook knows this problem from the restaurant.",
+    "On each table lies a comment card, but almost nobody writes on it.",
+    "The guests who write are mostly very happy or very angry.",
+    "But the cook sees each plate that comes back to the kitchen.",
+    "An empty plate is a good sign, and a full one is a bad sign.",
+    "One plate can mislead, because perhaps the guest was not hungry, so the cook looks at many plates."
    ]
   },
   {
-   "title": "Each part in your app",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "Three rows: the thing of the restaurant at the left, the part of the app at the right.",
+   "title": "What each part means",
+   "picture": "A table with four rows: in the restaurant, in your app.",
    "lines": [
-    "Now give each part a place in your app.",
     "The comment card is the vote with the thumbs.",
-    "The plates are what users do: they copy, they stop, they ask again.",
+    "The plates are the signals: things that people do after an answer.",
     "The dish is one answer of your bot.",
-    "One thing is better in your app.",
-    "A plate does not show how the meal was made, but each answer has a full record."
+    "And the cook is you, but you have more: each answer has a record of how it was made."
    ]
   },
   {
-   "title": "How rare is a vote?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One long bar for all answers. The part with a vote is small.",
+   "title": "How to ask for a vote",
+   "picture": "A phone with a chat: the answer comes, then two thumbs, then one question after a payment.",
    "lines": [
-    "First, how rare is a vote?",
-    "The lab has practice logs of one week.",
-    "They are made up.",
-    "Of one thousand seven hundred and eighty-three answers, one hundred and thirty-eight got a thumb.",
-    "That is about eight percent, and this share is called the coverage."
+    "A vote is still the clearest sign, because a person gives it on purpose.",
+    "But each tap is work, so ask at the right moment.",
+    "Do not ask while the answer still comes in, because nobody has read it yet.",
+    "After the answer, show two thumbs, so that one tap is enough.",
+    "After a full job, such as a payment, you can ask one question: did this work for you?",
+    "And say what happens with a vote, because then more people give one."
    ]
   },
   {
-   "title": "Ask late, ask for one tap",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three moments and what the page shows, then three rules.",
+   "title": "What people do",
+   "picture": "Four cards: copy, a new answer, stop, a changed text. Each one with a meaning.",
    "lines": [
-    "A vote is still the clearest signal, because a person tells you on purpose.",
-    "But each tap is work, so ask with care.",
-    "Ask nothing while the answer streams, because nobody knows yet if it is good.",
-    "After the answer, show two thumbs, and one tap is enough.",
-    "After a full task, such as a scheduled payment, you can ask one question.",
-    "Did this get it done?",
-    "A comment stays optional.",
-    "And tell people what their feedback changes.",
-    "Ask late, ask for one tap, and always show the coverage next to the rate."
+    "Now to the signals, because each user gives them, and you do not have to ask.",
+    "If a person copies the answer, it was probably good.",
+    "If a person clicks for a new answer, the first one probably missed the point.",
+    "If a person stops the answer, it probably went the wrong way.",
+    "And if a person changes a text that the bot wrote, the change shows exactly what was wrong.",
+    "Your app writes each signal into the log, with the number of the answer."
    ]
   },
   {
-   "title": "What users do",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Four actions row by row, each with what it often means.",
+   "title": "Wait for several signals",
+   "picture": "Seven days as columns of solid blocks. On days three and four, three signals grow together, and the copies fall.",
    "lines": [
-    "Mia did not vote, but every user leaves signs.",
-    "You do not have to ask for them.",
-    "A copy often means that the answer was good.",
-    "A stop, or a click for a new answer, often means that it missed.",
-    "If a person edits a draft, the edit shows exactly what was wrong."
+    "But one signal can mean two things.",
+    "Perhaps a person copies a wrong answer, only to send it with a complaint.",
+    "Perhaps a person stops an answer, only because it was too long.",
+    "So look for several signals that move together, as on day three and day four of the practice week.",
+    "More people want a new answer, more people ask again, and more people complain.",
+    "At the same time, fewer people copy, and this is much stronger than one signal alone."
    ]
   },
   {
-   "title": "One sign can mean two things",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The other meaning of a copy and of a stop. Then three signs on day four, next to a normal day.",
+   "title": "The next message is a judge",
+   "picture": "Four solid blocks: question, answer, the same question again, a new answer. The mark goes back to the first answer.",
    "lines": [
-    "But each sign can mean two things.",
-    "Perhaps a user copies a wrong answer into a complaint.",
-    "Perhaps a user stops because the answer was only too long.",
-    "So wait for several signs that move together.",
-    "In the practice week, day four shows this.",
-    "More people ask for a new answer, more people ask again in other words, and fewer people copy.",
-    "That is much stronger than one sign alone."
+    "The strongest signal is often the next message.",
+    "A customer asks: how much is the late fee, and the bot answers.",
+    "Then the customer asks the same thing again, in other words.",
+    "Which answer does this second question judge, the one before it or the one after it?",
+    "The one before it, because it did not help.",
+    "So write the bad mark to the first answer, and the new answer has no mark yet."
    ]
   },
   {
-   "title": "Each sign knows its answer",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The log with the trace id, and the trace that it leads to.",
+   "title": "A small script finds the repeat",
+   "picture": "Two questions as rows of word blocks. Three words are in both. Three of seven is zero point four three. Then a repeat that the script misses.",
    "lines": [
-    "Each sign goes to the logs with the trace id of its answer.",
-    "The trace is the full record of that request, and you need it soon.",
-    "Never trust one signal alone."
+    "A small script can find such a repeat, with no model.",
+    "It leaves out very short words, and then it counts the words that are in both questions.",
+    "Here, the words the, late and fee are in both, and together there are seven different words.",
+    "Three of seven is zero point four three, over the limit of zero point four, so this is a repeat.",
+    "But another customer uses completely different words, and the script misses it.",
+    "Larger teams use a small model for this job, but the script is a good start."
    ]
   },
   {
-   "title": "Which answer gets the bad mark?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Two questions and two answers. A question mark at each answer.",
+   "title": "Who gives a vote?",
+   "picture": "Two glass trays: all answers with twenty percent clay, the answers with a vote with forty-five percent clay.",
    "lines": [
-    "Now think of a user who stays in the chat, and asks the same thing again in new words.",
-    "Pause, and make a guess.",
-    "Which answer gets the bad mark: the one before this message, or the one after it?"
-   ],
-   "more": {
-    "2": 2.3
-   }
-  },
-  {
-   "title": "The answer before it",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The mark goes to the first answer. The two questions, word by word, and the score.",
-   "lines": [
-    "The one before.",
-    "The second question tells you that the first answer failed.",
-    "The new answer has no judgment yet.",
-    "A small script can find such a repeat.",
-    "It counts the words that both questions share, and divides them by all the different words.",
-    "If the result is over a line, here zero point four, it counts as a repeat."
-   ]
-  },
-  {
-   "title": "What the script misses",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "A repeat with other words. Then a complaint, and the wish for a person.",
-   "lines": [
-    "This method is crude.",
-    "In the lab, it misses a repeat about the late fee, because the user chose other words.",
-    "So bigger teams ask a small model to label the messages.",
-    "Other messages also judge the answer before them.",
-    "A complaint is the clearest one.",
-    "If the user asks for a person, the bot failed.",
-    "Charge the next message to the answer before it."
-   ]
-  },
-  {
-   "title": "One hundred percent on day six",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The rate for each day, then the new page that hides the thumbs.",
-   "lines": [
-    "On day six of the practice week, the thumbs up rate jumps to one hundred percent.",
-    "Is the bot better now?",
-    "No.",
-    "On that day, a new page went out.",
-    "It shows the thumbs only after a user copies the answer.",
-    "So only pleased users can vote.",
-    "The bot is the same."
-   ]
-  },
-  {
-   "title": "Upset users click more",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Two bars with one scale. Then two replies, and which one gets the thumb.",
-   "lines": [
-    "The opposite also happens.",
-    "In the full week, twenty percent of all answers were bad.",
+    "Now back to the votes, because the ones that you get can mislead.",
+    "In the practice week, twenty percent of all answers were bad.",
     "But among the answers with a vote, it was forty-five percent.",
-    "Upset users click more.",
-    "People also vote for style.",
-    "A long, sure and friendly answer can beat a correct one.",
-    "For a bill-pay bot, this is the worst trap.",
-    "A user likes to hear that no late fee exists, also when that is false."
+    "Angry people click more often, so the votes do not show the normal user.",
+    "This is called selection bias: the people who answer are different from the people who do not.",
+    "And a long and friendly answer gets a thumbs up, also when it is false."
    ]
   },
   {
-   "title": "Do not chase the thumbs",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "Two goals for the bot, the few voters in a crowd, and two versions of the page.",
+   "title": "One hundred percent in one night",
+   "picture": "The rate of thumbs up for seven days as solid columns. On day six it jumps to 100. Then the new page: the thumbs come only after a copy.",
    "lines": [
-    "So do not tune the bot to get more thumbs.",
-    "You get answers that please people, and not answers that are right.",
-    "The votes describe the voters.",
-    "Compare rates only within one version of the page."
+    "On day six, the share of thumbs up jumps to one hundred percent.",
+    "Is the bot better now? Emma looks at the signals, and they are the same as before.",
+    "Then she finds the cause: on that day, a new version of the page went live.",
+    "It shows the thumbs only after a person copies the answer, so almost only happy people can vote.",
+    "So compare a rate only with the same version of the page.",
+    "And do not tune the bot for more thumbs, or it learns to please people, and not to be right."
    ]
   },
   {
-   "title": "Feedback tells you where to read",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Four signals lead to one trace. The answer and the help text side by side.",
+   "title": "From a signal to a test",
+   "picture": "A path of solid blocks: signal, trace, cause, test. The wrong date in the trace and the right one in the help text.",
    "lines": [
-    "So what is feedback good for?",
-    "It tells you where to read.",
-    "Each signal has a trace id, so it leads to one answer.",
-    "In the lab, the worst answer got a thumbs down, a stop, a new try and a repeat.",
-    "You open its trace.",
-    "The bot said that AutoPay runs on the due date.",
-    "The help text says two days before."
+    "So what is all this feedback good for? It tells you where to read.",
+    "A script gives each answer points for its bad signals, and one answer is at the top.",
+    "This customer stopped it and asked again, so Emma opens its trace, the record of each step.",
+    "The bot said: on the due date, but the help page says: two days before it.",
+    "She writes a test with this question and the right date.",
+    "If somebody changes the bot, this test shows at once if the fault comes back."
    ]
   },
   {
-   "title": "From a trace to a test",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The test case with its fact. Then the list of traces to read.",
+   "title": "Which feedback do you need?",
+   "picture": "Three questions with an answer.",
    "lines": [
-    "Now this question becomes a test case, with the right fact in it.",
-    "When somebody changes the bot, the test tells you if the fault is gone.",
-    "Read the worst traces first.",
-    "Then read a few random ones with no vote, because voters are not typical.",
-    "Feedback picks the traces that you read.",
-    "The tests judge the bot."
+    "Which feedback do you need? Ask three questions.",
+    "Do you want to know where the bot fails?",
+    "Then sort the answers by their signals, and read the worst ones.",
+    "Do you want to know if a change made the bot better?",
+    "Then run your tests, because a vote does not say what is right.",
+    "Do you want to know if people like the page?",
+    "Then ask them, with one tap, after the job is done."
    ]
   },
   {
-   "title": "Find the answers that nobody marked",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The rules row by row, then the lab.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each line with its reason.",
    "lines": [
-    "How do you find the bad answers, when almost nobody votes?",
-    "You read what people do, and you follow each signal to its trace.",
-    "Ask for one tap, after the answer.",
-    "Wait for several signs that move together.",
-    "Charge a repeat to the answer before it.",
-    "And do not use the thumbs as your score, because they describe the voters.",
-    "Now go to the lab on the page.",
-    "Find what broke on day three, and write two tests for it."
+    "Four things help.",
+    "Show the coverage next to each rate, because a rate of a few votes says little.",
+    "Write each signal with the number of its answer, because you want to open the trace later.",
+    "Read some answers with no signal too, because voters are not the normal users.",
+    "Make a test from each real fault, because then it cannot come back in silence.",
+    "And do not do these three things.",
+    "Do not trust one signal alone, because it can mean two things.",
+    "Do not use the thumbs as your score, because people vote for friendly answers too.",
+    "Do not send the full chat to another company with a vote, because it can hold private data."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The full path as solid blocks: answer, signals, the worst answers, trace, test. Under it, one task for the project of the viewer.",
+   "lines": [
+    "So the wrong date from the start does not stay hidden.",
+    "Most customers give no vote, but some of them ask again, and some stop the answer.",
+    "These signals bring the answer to the top of the list, and its trace shows the fault.",
+    "The test then keeps the right date in the bot.",
+    "Now open the logs of your own app, or of a search box.",
+    "Find people who ask the same thing two times in a row.",
+    "Read the answer between the two questions."
    ]
   }
  ],
- "fine": [
-  "pleased"
- ]
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   3
+  ],
+  "job": [
+   5,
+   12
+  ],
+  "where": [
+   2,
+   13
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "hard": {
+   "few people vote": [
+    1,
+    2,
+    10
+   ],
+   "a signal can mean two things": [
+    6,
+    7
+   ],
+   "the next message judges the answer before it": [
+    8,
+    9
+   ]
+  }
+ }
 }

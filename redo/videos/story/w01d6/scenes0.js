@@ -23,7 +23,7 @@
     // the two tries by hand
     s += t.sheet(394, 150, 316, 216, 'You try', { on: 2, off: '3@next', wait: '@try' }) + t.words(426, 218, 30, ['Late fee'], { on: 2, off: '3@next', wait: '@two' }) + t.words(426, 288, 30, ['Autopay'], { on: 2, off: '3@next', wait: '@both' }) + t.sure(630, 208, { on: 2, off: '3@next', wait: '@two+1200' }) + t.sure(630, 278, { on: 2, off: '3@next', wait: '@both+1100' });
     s += t.says(306, 44, ['Do I pay a lower', 'late fee?'], { on: 3, off: 6, wait: '@do' }, { size: 30, tail: 34 });
-    s += t.sheet(394, 202, 322, 186, 'Chat bot', { on: 4, off: 6, wait: '@says' }, 1) + t.words(426, 268, 42, ['No, it is', 'always $25'], { on: 4, off: 6, wait: '@no' }) + t.sure(604, 262, { on: 4, off: '4@made', wait: '@sure' });
+    s += t.sheet(394, 202, 322, 186, 'Chat bot', { on: 4, off: 6, wait: '@says' }, 1) + t.words(426, 268, 42, ['No, it is', 'always $25'], { on: 4, off: 6, wait: '@no' }) + t.sure(644, 262, { on: 4, off: '4@made', wait: '@sure' });
     s += t.stamp(560, 176, 'Made up', { on: 4, off: 6, wait: '@made' });
     s += t.name(84, 86, ['Evals'], ['A test that asks many questions', 'and counts the right answers'], { on: 6, wait: '@eval' }, '@test');
     s += t.promise(92, 390, [['Build one', '@build'], ['Read its score', '@read'], ['Stop a bad change', '@stops']], 7);

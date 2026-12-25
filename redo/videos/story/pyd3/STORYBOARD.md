@@ -2,225 +2,194 @@
 
 **Claim:** Let a type checker read your own code, and let a model with rules check all data from outside at the door.
 
-**The idea:** Types in Python are only notes, so a payment that came in as text goes through the code and gives a wrong total. A hint is like the label on a box in a warehouse: useful, but nobody stops a box with a wrong label. A type checker reads the hints before the run, and a Pydantic model is the receiving desk that opens each box from outside.
+**The idea:** A bill shows a total of 1001.5 for a payment of 100 dollars. Victor, the developer, learns that Python does not read type hints. The comparison comes one time: a warehouse with labels and a receiving desk. After it, only the work of Victor: the type checker in the terminal, in the editor and in the pull request, a value that can be missing, a Pydantic model, one error with four faults, and the way back to the partner or to an AI model.
 
 | Real thing | In the story |
 |---|---|
-| The type hint | The label on a box |
-| The call that Python lets through | The door where nobody opens the box |
+| A type hint | The label on a box |
+| A value from outside | The content of the box |
 | The Pydantic model | The receiving desk |
 | The rules of the fields | The order |
 | The error with all faults | The list that goes back with a bad box |
 
 ## Where the comparison stops
 
-1. A receiving desk does not change what is in a box. The model also converts a safe text into a number or a date. Step 12 shows it.
-2. The type checker and None have no partner in the warehouse. Steps 5 to 8 show them flat.
+1. A receiving desk does not change what is in a box. The model also converts a safe text into a number or a date: step 9 shows it.
+2. The bill of the customer is an example. The wrong total, the error with four faults and the tests are real runs of the lab.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A total that cannot be right | Flat | 31 s |
-| 2 | Two texts in place of numbers | Flat | 19 s |
-| 3 | A hint is only a note | Flat | 22 s |
-| 4 | A label on a box | A small warehouse with a door, shelves and boxes | 22 s |
-| 5 | A tool that reads the hints | Flat | 25 s |
-| 6 | The editor checks too | Flat | 16 s |
-| 7 | A name that can be None | Flat | 25 s |
-| 8 | Check for None first | Flat | 20 s |
-| 9 | One bad row, three records | Flat | 39 s |
-| 10 | Where does the data come from? | Flat | 20 s |
-| 11 | A receiving desk | A small warehouse with a door, shelves and boxes | 19 s |
-| 12 | The desk for a payment | Flat | 30 s |
-| 13 | One model, each payment | Flat | 27 s |
-| 14 | Four faults, one error | Flat | 22 s |
-| 15 | Send the list back | Flat | 20 s |
-| 16 | From a hint to a checked object | Flat | 21 s |
-| 17 | Find the fault yourself | Flat | 9 s |
+| 1 | One thousand dollars too much |  | 33 s |
+| 2 | The function looks safe |  | 30 s |
+| 3 | A hint is only a note |  | 27 s |
+| 4 | A label on a box |  | 25 s |
+| 5 | A tool that reads the hints |  | 28 s |
+| 6 | Where the checker runs |  | 23 s |
+| 7 | A value that can be missing |  | 28 s |
+| 8 | The checker cannot see tomorrow |  | 29 s |
+| 9 | The model does two jobs |  | 30 s |
+| 10 | Four faults, one error |  | 25 s |
+| 11 | The list goes back |  | 28 s |
+| 12 | The repair in the pull request |  | 27 s |
+| 13 | Which record do you use? |  | 24 s |
+| 14 | Dos and don’ts |  | 30 s |
+| 15 | The whole path, and your turn |  | 28 s |
 
-Total: about 6:24.
+Total: about 6:56.
 
-### 1. A total that cannot be right
+### 1. One thousand dollars too much
 
-**Picture:** The payment, the fee and the wrong total in a report; Victor at his desk; the two questions
+**Picture:** A customer sees a wrong total. Two blocks, one hundred and one point five, slide together and become one red block: one thousand and one point five. Then a glass gate opens the first block, and a green number comes out.
 
-1. A partner sends payments to Victor's service, and his Python code adds a small fee to each one.
-2. One payment is a hundred dollars, and the fee is one dollar and fifty cents.
-3. The report shows a total of one thousand and one point five.
-4. No error came.
-5. And each function in the code has types, so Victor trusted it.
-6. How can a wrong value go through code with types?
-7. And who can stop it?
-8. Keep these two questions in mind.
+1. A customer pays one hundred dollars, and the fee is one dollar and fifty cents.
+2. But the bill says: one thousand and one dollars and fifty cents.
+3. The code has a type for each value, and still no error came.
+4. The hundred and the fee were not numbers. They were texts, and Python put them side by side.
+5. Validation stops this. It opens each value from outside, and checks it before your code uses it.
+6. In this video, you see what types in Python do, and how to check data at the door.
 
-### 2. Two texts in place of numbers
+### 2. The function looks safe
 
-**Picture:** The function with its hints, the call with two texts, and the question
+**Picture:** The issue on GitHub, and the function in the editor, with its types.
 
-1. Victor opens the function.
-2. The amount has the type float, a number with decimals.
-3. The line looks like Kotlin.
-4. But the amount came in as a text, and the fee was also a text.
-5. Pause, and make a guess.
-6. What does Python do at the call?
+1. Victor is the developer of this bill service, and the wrong total is now an issue on GitHub.
+2. He opens the function. It takes an amount and a fee, and it gives back the sum.
+3. Each one has the type float, a number with decimals. In Kotlin, a text cannot go in here.
+4. But a partner sends the payments as JSON, a text format. In it, the amount stands in quotes.
+5. So a text went into a function that wants a number. Why did Python let it in?
 
 ### 3. A hint is only a note
 
-**Picture:** The two texts join; the result next to the right sum
+**Picture:** The type stands over the function as a paper note. Two texts pass under it, and stick together.
 
-1. It lets the call through.
-2. The types in Python are type hints, and a hint is only a note.
-3. Inside the function, the plus sign meets two texts, and it joins them.
+1. The types in Python have the name type hints. A hint is a note for people and for tools.
+2. Python itself does not read them when the code runs.
+3. So the call goes through. The plus sign meets two texts, and for texts, plus means: join them.
 4. One hundred and one point five, side by side, look like one thousand and one point five.
-5. Python ignores type hints when the code runs.
+5. This is the bad part: the result looks like a number.
 
 ### 4. A label on a box
 
-**Picture:** The door is open; a box with a wrong label goes to the shelf and nobody opens it
+**Picture:** A warehouse with a receiving desk. A box says plates, but stones are in it.
 
-1. A type hint is like the label on a box in a warehouse.
-2. The label says plates, so the worker knows how to carry the box.
-3. But this box contains stones, and its label is wrong.
-4. Nobody at the door opens it, so the wrong box goes to the shelf.
-5. The label is useful, but it stops nothing.
+1. Think of a warehouse. A box comes in, and its label says: plates.
+2. The label helps each worker. But this label is wrong, and stones are in the box.
+3. If nobody opens the box, the stones go to the shelf.
+4. So a good warehouse has a receiving desk. A worker opens each box, and compares it with the order.
+5. A bad box goes back, with a list of all its faults.
 
 ### 5. A tool that reads the hints
 
-**Picture:** The checker reads the call before the run; two errors; the repaired call
+**Picture:** The real output of the type checker in the terminal: two errors in one line.
 
-1. So who reads the hints?
-2. A separate tool does it, before the program starts.
-3. It is called a type checker.
-4. It compares each call with the hints, and it reports each call that does not fit.
-5. Victor runs the checker on his file.
-6. It finds two errors in one line, because both values are texts.
-7. He repairs the call, and the total is right.
+1. In Python, a type hint is the label. Now you need the worker who reads it.
+2. For your own code, this worker is a type checker, for example mypy.
+3. It reads your files, and it does not run them. It compares each call with the hints.
+4. Victor puts the bad call into a small file. The checker finds two errors: each value is a text.
+5. He writes two numbers in place of the texts, and the checker finds no more issues.
 
-### 6. The editor checks too
+### 6. Where the checker runs
 
-**Picture:** Three tools in a row: Kotlin compiler, type checker, editor; Python does not start the checker
+**Picture:** The editor with a red line under the call, and the checks of a pull request.
 
-1. Your editor can do the same check while you type.
-2. So the checker does a part of the work that the Kotlin compiler does for you.
-3. But Python does not start it.
-4. A hint is useful only when a tool reads it.
+1. You do not want to remember this command. So let it run by itself, in two places.
+2. The first place is your editor. It puts a red line under the wrong call while you type.
+3. The second place is the pull request. There, a wrong call stops the merge.
+4. In Kotlin, the compiler does this for you. In Python, you must switch it on.
 
-### 7. A name that can be None
+### 7. A value that can be missing
 
-**Picture:** Kotlin and Python side by side; two billers, one with no name; the error
+**Picture:** The function that writes a name in capital letters. One name is missing, and the program stops. A check at the top repairs it.
 
-1. Next, one biller has no name.
-2. In Kotlin, Victor writes a question mark after the type.
-3. In Python, he writes that the value is a text or None.
-4. The checker then asks for the same care as Kotlin.
-5. Victor's code writes the name in capital letters.
-6. If the name is None, the program stops with an error.
-7. The checker finds this fault without a run.
+1. The checker finds one more fault. Another function writes a company name in capital letters.
+2. But a name can be missing. Kotlin has a question mark for this. In Python, you write: or None.
+3. None means: no value. It has no capital letters, so the program stops with an error.
+4. Victor adds a check at the top. If the name is None, the function gives back the word unknown.
+5. After this line, the checker knows that the name is a text.
 
-### 8. Check for None first
+### 8. The checker cannot see tomorrow
 
-**Picture:** The function with the check; two paths, None and text
+**Picture:** Three gates, and the same bad payment in front of each one. Two gates let it in. The third one stops it.
 
-1. The repair is a check at the top of the function.
-2. If the name is None, the function returns the word "unknown".
-3. After that line, the checker knows that the name is a text.
-4. This is called narrowing.
-5. Say in the type that a value can be None, and check for None first.
+1. But the checker reads only code. It cannot see the data that the partner sends tomorrow.
+2. It needs a check while the program runs. Victor tests three kinds of records with one bad payment.
+3. Its amount is the word oops. A typed dict, a dict with hints, takes it.
+4. A dataclass, the data class of Python, takes it too. Nobody reads the hints at this moment.
+5. The third one is a model of the library Pydantic. It checks each field, and refuses the payment.
 
-### 9. One bad row, three records
+### 9. The model does two jobs
 
-**Picture:** One row goes to three records; two let it in, the third one refuses
+**Picture:** The model in the editor. At the side, a text goes in and an exact number comes out, and then each rule gets a tick.
 
-1. The checker sees only Victor's own code.
-2. It cannot see the data that the partner sends tomorrow.
-3. That data needs a check while the program runs.
-4. Victor makes a test.
-5. He takes a row with the word "oops" as the amount, and he gives it to three kinds of records.
-6. The first is a typed dict, a plain dict with hints.
-7. The row goes in.
-8. The second is a dataclass, the data class of Python.
-9. The row goes in again.
-10. The third is a model from the library Pydantic.
-11. It checks each field, and it refuses the row at once.
+1. So the Pydantic model is the receiving desk of your program. It is a class with fields and rules.
+2. First, it converts what is safe. The amount comes in as a text, and goes on as an exact number.
+3. Second, it checks the rules. The amount must be above zero, with two decimals at most.
+4. The status must be one of three words. And the name of the company must not be empty.
+5. You write these rules one time, and each payment gets the same check.
 
-### 10. Where does the data come from?
+### 10. Four faults, one error
 
-**Picture:** Two groups: your own code and the outside; the door between them
+**Picture:** A bad payment in JSON, and the real output of the program: one error with four lines.
 
-1. So the source of the data decides.
-2. For values that your own code builds, a dataclass is enough.
-3. For data from outside, use a Pydantic model.
-4. The reply of an AI model is also data from outside.
-5. Check outside data once, at the door, and then pass the checked object on.
+1. Now a payment arrives that breaks four rules at the same time.
+2. Many programs stop at the first fault. You repair it, and then you see the next one.
+3. The model gives one error with all four faults.
+4. For each one, you get the name of the field, a short code, and a sentence for people.
+5. And if the JSON itself is broken, you get the same kind of error.
 
-### 11. A receiving desk
+### 11. The list goes back
 
-**Picture:** The same warehouse with a desk at the door; each box is opened; a good one goes to the shelf, a bad one goes back with a list
+**Picture:** Two loops with the same list: one to the partner, one to an AI model.
 
-1. Now the warehouse gets a receiving desk at the door.
-2. Each box from outside stops there, and the worker opens it.
-3. She compares the content with the order.
-4. A good box goes to the shelf.
-5. A bad box goes back, with a list of all its faults.
+1. What do you do with this list? You send it back.
+2. The partner sees all faults, and repairs them in one step.
+3. With an AI model, you do the same. Its reply is also data from outside, and it can be wrong.
+4. Your code checks the reply. If the check fails, the model gets the list, and writes a new reply.
+5. This is the main reason to learn this library now. You need it in each AI app of this course.
 
-### 12. The desk for a payment
+### 12. The repair in the pull request
 
-**Picture:** A payment before and after the model: texts become a number and a date; the rules of each field
+**Picture:** The new code with the model at the door, the test, and the pull request.
 
-1. Think of the Pydantic model as a receiving desk.
-2. Each payment stops there, and somebody opens it.
-3. The desk does two jobs.
-4. First, it converts what is safe.
-5. The amount arrives as a text, and it becomes an exact number.
-6. A date in a text becomes a real date.
-7. Second, it applies the rules of each field.
-8. The amount must be above zero, with two decimals at most.
-9. The status must be one of three words.
+1. Victor puts the model at the door, in the one place where the JSON comes in.
+2. Behind it, each function gets a checked payment, and no longer a text.
+3. His first test sends one hundred as a text. Now the total is right: one hundred one point five.
+4. The second test sends the word oops, and the payment stops at the door.
+5. Both tests pass. A teammate reads the pull request, says yes, and the issue is closed.
 
-### 13. One model, each payment
+### 13. Which record do you use?
 
-**Picture:** JSON in, object out, JSON back; the unknown field; the AI reply
+**Picture:** A list that fills row by row: the source of the data at the left, the record at the right.
 
-1. The same model can read JSON text, and it can write it again.
-2. By default, it ignores a field that it does not know.
-3. You can also tell it to refuse such a field.
-4. Later in the course, you give a model like this to an AI service.
-5. Then the reply comes back as a checked object.
-6. Write the rules one time, in the model, and each payment gets the same check.
+1. Where does your data come from? This question decides.
+2. From outside, such as JSON, a file or an AI model? Use a Pydantic model.
+3. Your own code makes the values? A dataclass is enough, and it is simple.
+4. You only read some fields of a dict, and you want help from the editor? Use a typed dict.
+5. And a script with ten lines needs none of them.
 
-### 14. Four faults, one error
+### 14. Dos and don’ts
 
-**Picture:** The payment with four bad fields, and the list with four messages
+**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
 
-1. Now a payment arrives that breaks four rules.
-2. Victor expects one error, then a repair, and then the next error.
-3. He gets one error with a list of all four faults.
-4. For each fault, it names the field, and it says what is wrong there.
-5. Text that is not correct JSON gives the same type of error.
+1. Do write a hint for each function.
+2. Do run the checker for each pull request.
+3. Do check outside data one time, at the door.
+4. Do keep money in an exact decimal, and not in a float.
+5. Do not trust a hint at run time.
+6. Do not check the same data again in each function.
+7. Do not hide an error of the checker with a comment.
+8. And do not go on with a default value when the check fails.
 
-### 15. Send the list back
+### 15. The whole path, and your turn
 
-**Picture:** Two loops: the partner, and the AI model that repairs its reply
+**Picture:** The path as blocks: your code and the checker, the data and the model. Then a sheet with three tasks.
 
-1. Victor sends the list back to the partner, and they can repair everything in one step.
-2. An AI model can use the same list.
-3. When its reply fails the check, your code sends the messages back, and it asks for a new reply.
-4. One clear list of faults saves many rounds of repair.
-
-### 16. From a hint to a checked object
-
-**Picture:** The path: own code and type checker, outside data and model; the total cannot come back
-
-1. How did a wrong value go through code with types?
-2. The types were only hints, and nobody checked them.
-3. Let a type checker read your own code before it runs.
-4. Check outside data at the door, with a model that has rules.
-5. After that, the total of one thousand and one cannot come back.
-
-### 17. Find the fault yourself
-
-**Picture:** Victor at his desk; two commands
-
-1. Now go to the page, and run the small program with the fault.
-2. Then let the type checker find it.
+1. Look at the whole path one more time.
+2. The checker reads your code before the run.
+3. The model checks the data while the code runs, and it converts what is safe.
+4. Behind this door, your code gets only checked values.
+5. Now find the place in your project where JSON comes in.
+6. Write a model for it, with one rule for each field.
+7. Then send the word oops as an amount, and read the error.

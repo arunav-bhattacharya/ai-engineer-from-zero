@@ -1,101 +1,78 @@
-/* Steps 1 to 7 */
+/* Steps 2 to 5, 7, 8 and 9: what a weight costs, the T-shirts (one time), what stands for what, four weights by hand, what you lose, the speed, the label */
 (function () {
-  var k = KIT, S = k.S, t = k.qz, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, KP = k.keep, small = k.small;
-  var bar = function (x, y, w, c, d) { return '<rect x="' + x + '" y="' + (y - 20) + '" width="' + w + '" height="40" rx="7" fill="' + c + '" stroke="' + (d || '#8DA3C4') + '" stroke-width="1.4"/>'; };
+  var k = KIT, S = k.S, Z = k.qz, t = k.w, w = k.work, o = t.o, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, CLAY = '#C07F6E';
+  var BLUE = ['#DCE5F4', '#8DA3C4'], OK = ['#E3EFE3', '#7FA487'], BAD = ['#F6E9E3', '#C79C8C'], SAND = ['#F5ECDB', '#CDB88E'], VIO = ['#EDE6F6', '#BBA7DB'];
+  var no = function (q) { return '<tspan fill="#F0808A">' + q + '</tspan>'; }, yes = function (q) { return '<tspan fill="#8FE3A0">' + q + '</tspan>'; }, kw = function (q) { return '<tspan fill="#D08A5E">' + q + '</tspan>'; }, st = function (q) { return '<tspan fill="#7EC699">' + q + '</tspan>'; };
+  t.cols = { BLUE: BLUE, OK: OK, BAD: BAD, SAND: SAND, VIO: VIO, CLAY: CLAY, no: no, yes: yes, kw: kw, st: st };
+  // a row with a name, a bar and a value
+  var bar = function (x, y, W, name, val, f, c, op, nw) { nw = nw || 190; return part(text(x, y + 26, name) + '<rect x="' + (x + nw) + '" y="' + y + '" width="' + (W - nw) + '" height="38" rx="10" fill="#EDF1F8"/><rect class="hl" x="' + (x + nw - 5) + '" y="' + (y - 5) + '" width="' + (W - nw + 10) + '" height="48" rx="13"/><rect x="' + (x + nw) + '" y="' + y + '" width="' + (W - nw) * f + '" height="38" rx="10" fill="' + c + '"/>' + text(x + W + 18, y + 27, val, B), KP(op)); };
+  t.bar = bar;
 
-  // step 1: sixteen does not fit into sixteen
-  S[1] = function () {
-    var s = '', X = 290, U = 40, G = 350, y = [450, 522, 594];
-    s += k.person('Jack', 150, 330, 1.7, { on: 1, now: ['1@jack', '2@he'], wait: 0 }) + part(t.laptop(X, 108, 420, 226), KP({ on: 1, wait: 0 })) + part(t.kids(X + 34, 154, 356), KP({ on: 1, wait: '@list' }));
-    var m = k.msg(790, 104, ['Who cannot eat nuts?'], { fill: '#DCE5F4' }); s += part(t.hl(784, 98, m.w + 12, m.h + 12) + m.s, KP({ on: 2, now: ['2@who'], wait: '@who' }));
-    s += t.ring(X - 8, 100, 436, 242, { on: 2, now: ['2@list', '3@laptop'], wait: '@list' }) + part(label(X + 210, 392, 'The list stays here'), { on: 2, now: ['2@leave'], wait: '@leave' });
-    s += k.brain(960, 246, .82, 'q1', { on: 3, now: ['3@model', '4@it'], wait: '@model' }) + part(arrow('M862,246 H768', [756, 246], NAVY, { a: 180 }), KP({ on: 3, cls: 'draw keep', wait: '@run' })) + part(label(960, 392, '8 billion weights'), { on: 4, now: ['4@eight'], wait: '@eight' });
-    s += part(text(96, y[0] + 8, 'Model, normal form', B) + bar(G, y[0], 16 * U, '#B9C9E4'), KP({ on: 5, wait: '@form' })) + part(label(0, y[0], '16 GB', null, { left: G + 16 * U + 16 }), { on: 5, now: ['5@sixteen'], wait: '@sixteen' });
-    s += part(text(96, y[1] + 8, 'Laptop memory', B) + '<rect x="' + G + '" y="' + (y[1] - 20) + '" width="' + 16 * U + '" height="40" rx="7" fill="none" stroke="#46536E" stroke-width="2.4"/>', KP({ on: 6, wait: 0 })) + part(label(0, y[1], '16 GB', null, { left: G + 16 * U + 16 }), { on: 6, now: ['6@sixteen'], wait: '@sixteen' }) + part('<rect x="' + (G + 4) + '" y="' + (y[1] - 16) + '" width="220" height="32" rx="5" fill="#E6E1D8"/>' + text(G + 114, y[1] + 8, 'Other programs', { a: 'middle' }), KP({ on: 6, wait: '@everything' })) + part(k.cross(1138, y[0]), KP({ on: 6, wait: '@not' }));
-    s += part(text(96, y[2] + 8, 'Same model, small', B) + bar(G, y[2], 5 * U, '#CBDDCB', GREEN), KP({ on: 7, wait: '@same' })) + part(label(0, y[2], 'About 5 GB', null, { left: G + 5 * U + 16 }), { on: 7, now: ['7@five'], wait: '@five' }) + part(label(0, y[2], 'What is gone?', null, { left: G + 5 * U + 196 }), { on: 7, now: ['7@gone'], wait: '@what' });
-    return { s: s, go: { 3: function (mv) { k.pulse('q1', mv, [L(3, '@run', 0)]); } } };
-  };
-
-  // step 2: bits, bytes, gigabytes
   S[2] = function () {
-    var sd = 7, rnd = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, s = '', X = 340, z = 46, bits = '0010010101110100', bx = function (i) { return X + i * z + (i > 7 ? 14 : 0); }, G = 580, i, d = '', c = function (x, y, v) { return '<rect class="pick" x="' + x + '" y="' + y + '" width="40" height="48" rx="6" fill="#fff" stroke="#8793AC" stroke-width="1.5"/><text class="mono" x="' + (x + 20) + '" y="' + (y + 32) + '" text-anchor="middle">' + v + '</text>'; };
-    s += part(text(96, 118, 'One weight', { c: 'k' }), KP({ on: 1, wait: 0 })) + part(t.hl(88, 128, 176, 54) + text(96, 170, '0.0213', { s: 'font-size:42px;font-weight:650' }), KP({ on: 1, now: ['1@number'], wait: '@zero' }));
-    for (i = 0; i < 16; i++) s += part(c(bx(i), 116, bits[i]), KP({ on: 2, now: i === 0 ? ['2@bit'] : [], wait: L(2, '@bits') + i * 90 }));
-    s += [0, 8].map(function (a) { return part('<path d="M' + bx(a) + ',174 v8 H' + (bx(a + 7) + 40) + ' v-8" fill="none" stroke="#8793AC" stroke-width="2"/>' + text((bx(a) + bx(a + 7) + 40) / 2, 212, '1 byte', { a: 'middle' }), KP({ on: 3, wait: '@two' })); }).join('') + part(label(0, 206, '16 bits', null, { left: 96 }), { on: 3, now: ['3@sixteen'], wait: '@sixteen' });
-    s += part(text(96, 300, '8 billion × 2 bytes', B) + bar(G, 292, 16 * 28, '#B9C9E4'), KP({ on: 4, wait: '@two' })) + part(label(0, 292, '16 GB', null, { left: G + 464 }), { on: 4, now: ['4@sixteen'], wait: '@sixteen' });
-    s += part(text(96, 372, '8 billion × about 4 bits', B) + bar(G, 364, 5 * 28, '#CBDDCB', GREEN), KP({ on: 5, wait: '@four' })) + part(label(0, 364, 'About 5 GB', null, { left: G + 156 }), { on: 5, now: ['5@five'], wait: '@five' });
-    for (i = 0; i < 4; i++) s += part(c(96 + i * z, 446, '01'[i % 2]), KP({ on: 6, wait: L(6, '@four') + i * 90 }));
-    for (i = 0; i < 16; i++) d += '<path d="M' + (X + 14 + i * 50) + ',458 v24" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/>';
-    s += part(t.hl(X - 6, 444, 790, 52) + '<path d="M' + (X + 6) + ',470 H' + (X + 772) + '" stroke="#9AA5BA" stroke-width="2"/>' + d, KP({ on: 6, now: ['6@sixteen', '7@sixteen'], wait: '@sixteen' })) + part(text(96, 532, 'Only 16 values', B), KP({ on: 6, wait: '@values' }));
-    for (i = 0, d = ''; i < 210; i++) d += '<circle cx="' + (X + 8 + rnd() * 760).toFixed(1) + '" cy="' + (560 + rnd() * 46).toFixed(1) + '" r="3.4"/>';
-    s += part('<g fill="#8DA3C4">' + d + '</g>' + text(96, 592, '8 billion numbers', B), KP({ on: 7, wait: '@eight' })) + part(label(0, 528, 'How?', null, { left: X + 350 }), { on: 7, now: ['7@how'], wait: '@numbers' });
-    return { s: s };
+    var s = '', X = 330;
+    s += w.who('Jack', 190, 330, 1.8, { on: 0, now: ['1@jack', '1@he'] });
+    s += w.paper(X, 112, 854, 150, 'The model: 8 billion weights', '#84749B', { on: 1, now: ['2@model', '2@weights'], wait: '@size' }) + ['0.0213', '-0.31', '0.12', '0.05', '0.27', '...'].map(function (q, i) { return part(k.mono(X + 26 + i * 138, 232, q), KP({ on: 2, wait: L(2, '@numbers') + i * 160 })); }).join('');
+    s += k.duo(X, 288, 415, 'One weight', '16 bits = 2 bytes', { on: 3, now: ['3@weight', '3@bytes'], wait: '@normal' }, '#8DA3C4') + k.duo(X + 439, 288, 415, 'One weight', 'about 4 bits', { on: 5, now: ['5@four'], wait: '@four' }, '#7FA487');
+    s += bar(X, 414, 710, '8 billion × 2', '16 GB', 1, '#8DA3C4', { on: 4, now: ['4@sixteen'], wait: '@make' }) + bar(X, 476, 710, 'With 4 bits', '5 GB', 5 / 16, '#7FA487', { on: 5, now: ['5@five'], wait: '@five' });
+    s += w.txt(X, 584, '4 bits: only 16 different values', { on: 6, now: ['6@sixteen'], wait: '@sixteen' }, B) + part([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (i) { return '<rect x="' + (X + 410 + i * 27) + '" y="562" width="21" height="30" rx="6" fill="' + BLUE[0] + '" stroke="' + BLUE[1] + '" stroke-width="1.4"/>'; }).join(''), KP({ on: 6, wait: '@values' }));
+    return { s: s, dy: 2 };
   };
 
-  // step 3: a size for each child
+  // step 3: the list of Jack, the shop, the chart
   S[3] = function () {
-    var s = '', X = [310, 440, 570], F = 330, Y = 432, W = 460;
-    s += k.person('Jack', 150, F, 1.7, { on: 1, now: ['1@jack', '4@jack'], wait: 0 });
-    X.forEach(function (x, i) { s += t.kid(i, x, F, 1.42, { on: 1, off: 2, now: ['1@shirts'], wait: L(1, '@from') + i * 200 }) + t.kid(i, x, F, 1.42, { on: 2, off: '3@nobody', now: ['2@child'], wait: 0 }, { tape: 1 }) + t.kid(i, x, F, 1.42, { on: 3, now: ['4@child'], wait: L(3, '@nobody') });
-      s += part(label(x, F + 36, t.CM[i]), { on: 2, off: '3@nobody', now: i ? [] : ['2@sixty'], wait: L(2, '@sixty') + i * 500 }) + part(label(x, F + 36, 'Size ' + t.SIZE[i]), { on: 4, now: ['4@size'], wait: L(4, '@size') + i * 350 }); });
-    s += part(k.halo(714, F, 46, 22) + k.draw('Figure', 714, F, 1.7, { flip: 1, top: '#6B7C99', topD: '#566681', hair: '#8C9099', cut: 'bun', wears: 'cardigan', skin: '#8F6750', skinD: '#7C5743', glasses: 1, thing: '<path d="M14.6,-51 h3.4 v21 h-3.4 Z" fill="#F4F6FA" stroke="#5A6884" stroke-width=".7"/><path d="M14.6,-46 h1.8 M14.6,-42 h1.8 M14.6,-38 h1.8 M14.6,-34 h1.8" stroke="#2C4273" stroke-width=".6"/>' }) + label(714, F + 36, 'Tailor'), { on: 2, off: '3@nobody', now: ['2@tailor'], wait: '@tailor' });
-    s += part(t.hl(90, Y - 6, W + 12, 184) + k.paper(96, Y, W, 172, 'The list of Jack', '#93AB90') + text(122, Y + 104, 'Child', { c: 'k' }) + text(122, Y + 148, 'Size', { c: 'k' }) + [0, 1, 2].map(function (i) { return text(260 + i * 110, Y + 104, i + 1, { a: 'middle' }); }).join(''), KP({ on: 4, now: ['7@list'], wait: '@writes' }));
-    s += t.SIZE.map(function (v, i) { return part(text(260 + i * 110, Y + 148, v, { a: 'middle', s: 'font-weight:650' }), KP({ on: 4, wait: L(4, '@size') + i * 350 })); }).join('');
-    s += t.shop({ on: 5, now: ['5@shop'], wait: '@shop' }, 1) + part(t.wall(22, 14, 58, 66), KP({ on: 5, now: ['5@chart', '6@chart'], wait: '@chart' }));
-    s += t.chart(620, Y, { on: 6, wait: '@chart' }, ['7@chart']) + t.chartRow(620, Y, 0, { on: 6, wait: '@chart' }) + t.chartRow(620, Y, 1, { on: 6, wait: '@centimeters' });
-    return { s: s + part(small(96, 636, 'Example numbers, in cm around the chest'), KP({ on: 2, wait: '@sixty' })) };
+    Z.H = { x: 1010, y: 280, f: 1 }; var s = '', Y = 412, W = 460, SZ = [5, 3, 4];
+    s += w.who('Jack', 190, 296, 1.7, { on: 0, now: ['1@jack', '2@jack'] }) + w.txt(296, 180, 'Player 1, around the chest:', { on: 1, wait: '@player' }) + part('<rect class="hl" x="290" y="196" width="190" height="62" rx="14"/><rect x="296" y="202" width="178" height="50" rx="10" fill="' + BLUE[0] + '" stroke="' + BLUE[1] + '" stroke-width="1.4"/>' + text(385, 235, '101.4 cm', { a: 'middle', s: 'font-weight:650' }), KP({ on: 1, now: ['1@measures', '2@number', '4@measure'], wait: '@measures' })) + part('<path d="M290,227 H480" stroke="' + CLAY + '" stroke-width="3"/>', KP({ on: 4, wait: '@lost' }));
+    s += w.paper(96, Y, W, 172, 'The list of Jack', '#93AB90', { on: 2, now: ['2@writes', '2@size'], wait: '@shop' }) + part(text(122, Y + 104, 'Player', { c: 'k' }) + text(122, Y + 148, 'Size', { c: 'k' }) + [0, 1, 2].map(function (i) { return text(280 + i * 110, Y + 104, i + 1, { a: 'middle' }); }).join(''), KP({ on: 2, wait: '@writes' })) + SZ.map(function (q, i) { return part(text(280 + i * 110, Y + 148, q, { a: 'middle', s: 'font-weight:650' }), KP({ on: 2, wait: L(2, '@size') + i * 220 })); }).join('');
+    s += Z.shop({ on: 1, now: ['3@shop'], wait: '@shirts' }, 1);
+    s += w.paper(620, Y, 564, 172, 'The size chart of the shop', '#A06353', { on: 3, now: ['3@chart'], wait: '@chart' }) + part(text(646, Y + 104, 'Size', { c: 'k' }) + text(646, Y + 148, 'cm', { c: 'k' }) + [1, 2, 3, 4, 5].map(function (i) { return text(710 + i * 88, Y + 104, i, { a: 'middle' }); }).join(''), KP({ on: 3, wait: '@chart' })) + part([86, 91, 96, 100, 104].map(function (q, i) { return text(798 + i * 88, Y + 148, q, { a: 'middle', s: 'font-weight:650' }); }).join(''), KP({ on: 3, wait: '@centimeters' }));
+    s += w.txt(96, 620, 'Size 5 is made for 104 cm: a little loose. The 101.4 is gone.', { on: 4, now: ['4@loose', '4@lost'], wait: '@loose' }, B) + part(k.small(1184, 620, 'Example numbers', 'end'), KP({ on: 1, wait: '@measures' }));
+    return { s: s };
   };
 
-  // step 4: the exact number is gone
   S[4] = function () {
-    var s = '', X = 420, Y = 104, cx = 200, F = 470, z = 3.6, q = ['66.9 ?', '67.4 ?', '68.2 ?'];
-    s += t.kid(0, cx, F, z, { on: 1, now: ['1@child', '1@shirt'], wait: 0 }, { loose: 1 });
-    s += part(label(0, 520, 'Child: 67.4', null, { left: 110 }), { on: 1, now: ['1@sixty'], wait: '@sixty' }) + part(label(0, 572, 'Shirt: 69', null, { left: 110 }), { on: 1, now: ['1@shirt'], wait: '@shirt' }) + part(label(0, 546, '1.6 loose', null, { left: 268 }), { on: 2, now: ['2@loose'], wait: '@loose' });
-    s += part(k.paper(X, Y, 420, 150, 'The list of Jack', '#93AB90') + text(X + 26, Y + 112, 'Child 1'), KP({ on: 1, wait: '@sixty' })) + part(text(X + 160, Y + 112, '67.4', B), KP({ on: 1, off: '3@list', wait: '@sixty' })) + part(text(X + 300, Y + 112, 'Size 3', B), KP({ on: 1, wait: '@made' })) + t.ring(X + 286, Y + 78, 100, 52, { on: 3, now: ['3@size', '4@size'], wait: '@size' }) + part('<rect x="' + (X + 146) + '" y="' + (Y + 82) + '" width="96" height="44" rx="8" fill="none" stroke="#B9C1D0" stroke-width="1.8" stroke-dasharray="7 6"/>', KP({ on: 3, wait: '@only' }));
-    s += part(arrow('M' + (X + 336) + ',246 V296', [X + 336, 308], NAVY, { a: 90 }), KP({ on: 4, cls: 'draw keep', wait: '@alone' })) + q.map(function (v, i) { return part(t.num(X + 336, 338 + i * 58, 130, v), { on: 4, now: ['4@measure'], wait: L(4, '@exact') + i * 220 }); }).join('') + part(label(0, 396, 'Lost for good', null, { right: X + 240 }), { on: 4, now: ['4@lost'], wait: '@lost' });
-    s += part(k.halo(1040, 262, 70, 20) + k.draw('TeeShirt', 1040, 180, 1.9, { no: 3 }), { on: 5, now: ['5@shirt'], wait: '@shirt' }) + part(k.tick(1146, 180), KP({ on: 5, wait: '@fine' }));
-    s += part(k.halo(1040, 528, 60, 20) + k.draw('DivingSuit', 1040, 440, 1.24), { on: 6, now: ['6@suit'], wait: '@diving' }) + part('<circle cx="1146" cy="440" r="20" fill="#fff" stroke="' + BAD + '" stroke-width="2.2"/>' + text(1146, 448.4, '?', { a: 'middle', s: t.badf }), KP({ on: 6, wait: '@problem' })) + part(label(1040, 584, 'Must fit exactly'), { on: 6, now: ['6@exactly'], wait: '@must' });
-    return { s: s + part(small(96, 636, 'Example numbers, in cm around the chest'), KP({ on: 1, wait: '@sixty' })) };
+    var s = '', Q = [['The exact measure', '101.4 cm', 'The weight', '0.12', 1, '@measure', '@weight', []], ['The size', 'Size 5', 'A small whole number', '3', 1, '@size', '@small', ['3@steps']], ['The size chart', 'Size 5 means 104 cm', 'The scale', 'One step means 0.044', 2, '@chart', '@scale', ['3@steps']]];
+    Q.forEach(function (q, i) { var y = 112 + i * 112; s += k.duo(150, y, 420, q[0], q[1], { on: q[4], now: [q[4] + q[5]], wait: q[5] }, '#A06353') + w.ar('M590,' + (y + 47) + ' H698', [710, y + 47], { on: q[4], wait: q[6] }) + k.duo(726, y, 420, q[2], q[3], { on: q[4], now: [q[4] + q[6]].concat(q[7]), wait: q[6] }, '#8DA3C4'); });
+    s += w.txt(150, 482, 'Quantization: exact numbers become a few fixed steps', { on: 3, now: ['3@quantization'], wait: '@quantization' }, B);
+    s += w.block(150, 520, 490, 72, 'A shirt: one small error', SAND[0], SAND[1], { on: 4, now: ['4@shirt'], wait: '@shirt' }) + w.block(656, 520, 490, 72, 'A model: billions. Test it', BAD[0], BAD[1], { on: 4, now: ['4@model', '4@test'], wait: '@model' });
+    return { s: s, dy: 2 };
   };
 
-  // step 5: four pairs
+  // step 5: four weights by hand
   S[5] = function () {
-    var s = '', y = [186, 296, 406, 516], A = [['Exact measure', 2, '@measure'], ['Size', 3, '@size'], ['Size chart', 4, '@chart'], ['A little loose', 5, '@loose']], R = [['0.12', 'Weight', '@weight'], ['3', 'Small whole number', '@number'], ['0.044', 'Scale', '@scale'], ['0.01', 'Rounding error', '@error']], V = 730;
-    var pic = [k.draw('ShirtChild', 190, 234, 1.2, Object.assign({}, t.KIDS[0], { tape: 1 })), k.draw('TeeShirt', 190, 296, 1.05, { no: 3 }), k.paper(150, 366, 80, 80, '', NAVY) + [0, 1, 2].map(function (i) { return t.dot(166, 390 + i * 19, NAVY, 5) + '<rect x="178" y="' + (386 + i * 19) + '" width="' + (24 + i * 8) + '" height="8" rx="4" fill="#B9C5DA"/>'; }).join(''), k.draw('ShirtChild', 190, 564, 1.2, Object.assign({}, t.KIDS[1], { loose: 1 }))];
-    s += part(text(270, 122, 'The T-shirts', B), KP({ on: 1, wait: 0 })) + part(k.draw('TeeShirt', 190, 200, 1.05, {}), KP({ on: 1, off: 2, wait: 0 })) + part(text(V - 60, 122, 'The small file', B), KP({ on: 1, wait: '@file' })) + k.brain(1060, 300, .9, 'q5', { on: 1, off: 2, now: ['1@model'], wait: '@model' }) + part(label(0, 200, 'Weights', null, { left: V - 60 }), { on: 1, off: 2, now: ['1@weights'], wait: '@weights' });
-    A.forEach(function (a, i) {
-      s += part(k.halo(190, y[i] + 42, 48, 14) + pic[i], { on: a[1], now: [a[1] + a[2]], wait: a[2] }) + part(label(0, y[i], a[0], null, { left: 270 }), { on: a[1], now: [a[1] + a[2]], wait: a[2] });
-      s += part(arrow('M492,' + y[i] + ' H638', [650, y[i]], NAVY), KP({ on: a[1], cls: 'draw keep', wait: L(a[1], R[i][2]) - 300 })) + part(t.num(V, y[i], 120, R[i][0]), { on: a[1], now: [a[1] + R[i][2]], wait: R[i][2] }) + part(text(V + 80, y[i] + 8, R[i][1], B), KP({ on: a[1], wait: R[i][2] }));
-    });
-    s += part(label(640, 604, 'Quantization: exact numbers become fixed steps'), { on: 6, now: ['6@quantization'], wait: '@quantization' });
-    return { s: s, go: {} };
+    var s = '', X = 96, W = 1088, C = [440, 660, 880, 1100], V = ['0.12', '-0.31', '0.05', '0.27'], Q = ['3', '-7', '1', '6'], R = ['0.13', '-0.31', '0.04', '0.27'], cell = function (x, y, q, c, op) { return part('<rect class="hl" x="' + (x - 86) + '" y="' + (y - 40) + '" width="172" height="64" rx="14"/><rect x="' + (x - 80) + '" y="' + (y - 34) + '" width="160" height="52" rx="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/>' + text(x, y, q, { a: 'middle', s: 'font-weight:650' }), KP(op)); };
+    s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="98" rx="12"/>', KP({ on: 1, wait: 0 })) + w.txt(X + 22, 169, 'Weight', { on: 1, wait: '@weights' }, B) + V.map(function (q, i) { return cell(C[i] - 30, 169, q, BLUE, { on: 1, now: i === 1 ? ['1@largest', '2@divide'] : i === 0 ? ['5@weight'] : [], wait: L(1, '@four') + i * 180 }); }).join('');
+    s += w.paper(X, 236, W, 116, 'The step', '#A06353', { on: 2, now: ['2@step', '4@scale'], wait: '@numbers' }) + w.txt(X + 26, 332, '0.31 / 7 = 0.044', { on: 2, wait: '@divide' }, B) + w.txt(X + 340, 332, 'the small numbers go from -7 to 7', { on: 2, wait: '@minus' });
+    s += part('<rect class="sheet" x="' + X + '" y="378" width="' + W + '" height="98" rx="12"/>', KP({ on: 3, wait: 0 })) + w.txt(X + 22, 424, 'In the file', { on: 3, now: ['4@file'], wait: '@divide' }, B) + part(k.small(X + 22, 456, 'weight / 0.044'), KP({ on: 3, wait: '@divide' })) + Q.map(function (q, i) { return cell(C[i] - 30, 435, q, SAND, { on: 3, now: [['3@three', '3@minus', '3@one', '3@six'][i], '4@numbers'], wait: ['@three', '@minus', '@one', '@six'][i] }); }).join('');
+    s += part('<rect class="sheet" x="' + X + '" y="502" width="' + W + '" height="98" rx="12"/>', KP({ on: 5, wait: 0 })) + w.txt(X + 22, 548, 'Comes back', { on: 5, wait: '@back' }, B) + part(k.small(X + 22, 580, 'number × 0.044'), KP({ on: 5, wait: '@multiplies' })) + R.map(function (q, i) { return cell(C[i] - 30, 559, q, i === 1 ? OK : i === 3 ? OK : BAD, { on: 5, now: i === 0 ? ['5@three'] : [], wait: i ? L(5, '@three') + 300 + i * 160 : '@three' }); }).join('');
+    return { s: s, dy: 2 };
   };
 
-  // step 6: four weights by hand
-  S[6] = function () {
-    var s = '', x = function (i) { return 400 + i * 165; }, W = ['0.12', '−0.31', '0.05', '0.27'], D = ['2.7', '−7.0', '1.1', '6.1'], Z = ['3', '−7', '1', '6'], w = ['@three', '@minus', '@one', '@six'], m = [], i;
-    for (i = -7; i <= 7; i++) m.push([680 + i * 48, String(i).replace('-', '−')]);
-    s += part(text(96, 142, 'Weights', B), KP({ on: 1, wait: 0 })) + W.map(function (v, i) { return part(t.num(x(i), 134, 130, v), { on: 1, now: i === 1 ? ['2@largest', '4@largest'] : [], wait: L(1, '@four') + i * 160 }); }).join('') + part(text(x(1), 188, 'The largest', { a: 'middle' }), KP({ on: 2, wait: '@largest' }));
-    s += part(text(96, 250, 'Whole numbers', B), KP({ on: 3, wait: '@use' })) + part(t.hl(318, 220, 724, 72) + t.line(332, 1028, 242, m), KP({ on: 3, now: ['3@seven'], wait: '@whole' }));
-    s += part(text(96, 358, 'One step', B), KP({ on: 4, wait: '@divide' })) + part(k.mono(335, 358, '0.31 ÷ 7 ='), KP({ on: 4, wait: '@divide' })) + part(t.num(x(1) + 15, 350, 120, '0.044'), { on: 4, now: ['4@zero#2'], wait: '@zero' }) + part(label(0, 350, 'This is the scale', null, { left: 670 }), { on: 5, now: ['5@scale'], wait: '@scale' });
-    s += part(text(96, 448, 'Weight ÷ 0.044', B), KP({ on: 6, wait: '@divide' })) + D.map(function (v, i) { return part('<text class="mono" x="' + x(i) + '" y="448" text-anchor="middle">' + v + '</text>', KP({ on: 6, wait: L(6, '@divide') + i * 200 })); }).join('') + D.map(function (v, i) { return part(arrow('M' + x(i) + ',460 V477', [x(i), 489], '#8793AC', { a: 90 }), KP({ on: 6, cls: 'draw keep', wait: L(6, '@round') + i * 120 })); }).join('');
-    s += part(text(96, 540, 'Rounded', B), KP({ on: 6, wait: '@round' })) + Z.map(function (v, i) { return part(t.num(x(i), 532, 90, v), { on: 7, now: ['7' + w[i]], wait: w[i] }); }).join('');
-    s += part('<rect x="330" y="496" width="812" height="112" rx="14" fill="none" stroke="' + NAVY + '" stroke-width="2.2"/>' + text(346, 592, 'The file', B), KP({ on: 7, wait: '@file' })) + part(t.num(1060, 532, 120, '0.044') + '', { on: 7, now: ['7@scale'], wait: '@scale' }) + part(text(1060, 586, 'Scale', { a: 'middle' }), KP({ on: 7, wait: '@scale' }));
-    return { s: s };
-  };
-
-  // step 7: and back
+  // step 7: our speech test, and the study
   S[7] = function () {
-    var s = '', st = .31 / 7, X = function (v) { return +(640 + v * 1500).toFixed(1); }, W = [.12, -.31, .05, .27], N = [3, -7, 1, 6], T = ['0.12', '−0.31', '0.05', '0.27'], m = [], i, Y = 340;
-    for (i = -7; i <= 7; i++) m.push([X(i * st)]);
-    s += part(t.num(160, 134, 90, '3'), { on: 1, now: ['1@number', '2@three'], wait: '@number' }) + part(text(222, 142, 'Small number  ×', { c: 'k' }), KP({ on: 1, off: '2@three', wait: 0 })) + part(text(222, 144, '×', B), KP({ on: 2, wait: '@times' })) + part(t.num(310, 134, 110, '0.044'), { on: 2, now: ['2@step'], wait: '@step' }) + part(text(400, 142, 'Scale', { c: 'k' }), KP({ on: 1, off: '2@is', wait: '@scale' }));
-    s += part(text(382, 144, '=', B), KP({ on: 2, wait: '@is' })) + part(t.num(465, 134, 110, '0.13'), { on: 2, now: ['2@zero'], wait: '@zero' }) + part(label(0, 134, 'Exact: 0.12', null, { left: 600 }), { on: 2, now: ['2@exact'], wait: '@exact' }) + part(label(0, 134, 'Close, not equal', null, { left: 800 }), { on: 3, now: ['3@close'], wait: '@close' });
-    s += part(t.line(X(-.33), X(.33), Y, m), KP({ on: 3, wait: 0 })) + part(text(96, 240, 'All four weights', B), KP({ on: 3, wait: 0 }));
-    var pt = function (i, o) { return part(t.dot(X(W[i]), Y - 32, BAD) + text(X(W[i]), Y - 50, T[i], { a: 'middle' }), KP(o)); }, go = function (i, o) { return part('<path class="wire" pathLength="1" d="M' + X(W[i]) + ',' + (Y - 22) + ' L' + X(N[i] * st) + ',' + (Y - 4) + '" stroke="' + BAD + '" stroke-width="3"/>' + t.dot(X(N[i] * st), Y, NAVY, 9), KP(Object.assign({ cls: 'draw keep' }, o))); };
-    s += pt(0, { on: 3, wait: '@close' }) + go(0, { on: 3, wait: '@equal' }) + pt(1, { on: 4, wait: '@largest' }) + go(1, { on: 4, wait: '@back' }) + part(label(0, Y + 44, 'Comes back exactly', null, { left: 96 }), { on: 4, now: ['4@exactly'], wait: '@exactly' });
-    s += [2, 3].map(function (i) { return pt(i, { on: 5, wait: '@others' }) + go(i, { on: 5, wait: '@move' }); }).join('') + part(label(0, Y + 44, 'To the nearest step', null, { left: 740 }), { on: 5, now: ['5@nearest'], wait: '@nearest' });
-    var ru = function (y, g, v, o, name, wd) { var a = [], n; for (n = 0; n * g <= 560; n++) a.push([470 + n * g]); var near = 470 + Math.round((v - 470) / g) * g; return part(t.line(470, 1030, y, a), KP({ on: 6, wait: o })) + part(label(0, y, name, null, { left: 96 }), { on: 6, now: ['6' + o], wait: o }) + part('<path d="M' + v + ',' + (y - 24) + ' H' + near + '" stroke="' + BAD + '" stroke-width="5" stroke-linecap="round"/>' + t.dot(v, y - 24, BAD, 7), KP({ on: 6, wait: wd })); };
-    s += ru(490, 28, 744, '@small', 'Small steps, small errors', '@small#2') + ru(580, 140, 688, '@large', 'Large steps, large errors', '@large#2');
-    return { s: s };
+    var s = '', X = 96, W = 1088, R = 652;
+    s += w.win(X, 112, W, 224, 'One speech model, 20 recordings', 'chat', { on: 1, now: ['1@twenty'], wait: '@recordings' }) + k.duo(X + 24, 180, 508, '32 bits', '7 of 284 words wrong', { on: 1, now: ['2@thirty'], wait: '@forms' }, '#8DA3C4', 0, { on: 2, wait: '@bits' }) + k.duo(X + 556, 180, 508, '8 bits', '7 of 284 words wrong', { on: 1, now: ['2@eight'], wait: L(1, '@forms') + 250 }, '#7FA487', 0, { on: 2, wait: '@eight' }) + w.txt(640, 312, 'The same text in 20 of 20', { on: 2, now: ['2@same'], wait: '@same' }, { a: 'middle', s: w.G.s });
+    s += w.paper(X, 362, W, 164, 'A large study: language models', '#84749B', { on: 3, now: ['3@study'], wait: '@study' }) + w.row(X, 464, 620, '8 bits', 'lost 0 to 3 percent', { on: 3, now: ['3@eight'], wait: '@eight' }) + w.row(X, 510, 620, '4 bits', 'close to 8 bits', { on: 4, now: ['4@four', '4@close'], wait: '@close' }) + w.block(776, 440, 384, 66, 'A good start: 4 bits', OK[0], OK[1], { on: 4, now: ['4@start'], wait: '@start' });
+    s += w.block(X, 552, W, 60, 'Not sure for your job? Test with 20 of your own questions', SAND[0], SAND[1], { on: 5, now: ['5@test', '5@questions'], wait: '@job' });
+    return { s: s, dy: 0 };
+  };
+
+  // step 8: the speed
+  S[8] = function () {
+    var s = '', X = 96, W = 1088, fl = function (y, n, name, c, op) { var q = ''; for (var i = 0; i < n; i++) q += '<rect x="' + (516 + i * 30) + '" y="' + y + '" width="22" height="30" rx="6" fill="' + c + '"/>'; return part(text(516, y - 12, name) + q, KP(op)); };
+    s += w.block(X, 112, 320, 200, 'The memory', BLUE[0], BLUE[1], { on: 1, now: ['1@file', '2@memory'], wait: '@small' }) + w.block(904, 112, 280, 200, 'The chip', VIO[0], VIO[1], { on: 1, now: ['1@faster', '2@chip', '2@token'], wait: '@faster' });
+    s += fl(160, 11, '16 bits: many bytes', CLAY, { on: 2, now: [], wait: '@reads' }) + fl(264, 4, '4 bits: few bytes', '#7FA487', { on: 3, now: [], wait: '@fewer' }) + w.ar('M430,212 H882', [894, 212], { on: 2, wait: '@reads' });
+    s += w.paper(X, 344, W, 250, 'Tokens per second, one 8B model', '#8DA3C4', { on: 4, now: ['4@test'], wait: '@test' }) + bar(X + 26, 420, 860, '16 bits', '29', 29 / 72, CLAY, { on: 4, now: ['4@twenty'], wait: '@sixteen' }) + bar(X + 26, 476, 860, '8 bits', '51', 51 / 72, '#CDB88E', { on: 4, now: [], wait: L(4, '@sixteen') - 700 }) + bar(X + 26, 532, 860, 'about 4', '72', 1, '#7FA487', { on: 4, now: ['4@seventy'], wait: '@four' });
+    s += part(k.small(1160, 390, 'llama.cpp table', 'end'), KP({ on: 4, wait: '@test' }));
+    return { s: s, dy: 2 };
+  };
+
+  // step 9: the label of a real model
+  S[9] = function () {
+    var s = '', X = 96, W = 640, R = 760, RW = 424;
+    s += w.term(X, 112, W, 292, 'Terminal', { on: 1, now: ['1@ollama'], wait: '@ollama' }) + w.cmd(X + 14, 194, W - 28, '$ ollama show qwen3.5:4b', { on: 2, now: ['2@show'], wait: '@ollama' }) + w.cmd(X + 14, 240, W - 28, '  parameters      ' + yes('4.5B'), { on: 2, now: ['2@weights', '3@weights'], wait: '@number' }) + w.cmd(X + 14, 282, W - 28, '  quantization    ' + yes('nvfp4'), { on: 2, now: ['2@form', '3@form'], wait: '@form' }) + w.cmd(X + 14, 324, W - 28, '$ ollama list', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 366, W - 28, '  qwen3.5:4b      ' + yes('4.0 GB'), { on: 5, now: ['5@file', '6@file'], wait: '@file' });
+    s += k.duo(R, 112, RW, 'Ollama', 'It runs models on your computer', { on: 1, now: ['1@program'], wait: '@program' }, '#8DA3C4') + k.duo(R, 216, RW, '4.5B', '4.5 billion weights', { on: 3, now: ['3@weights'], wait: '@billion' }, '#84749B') + k.duo(R, 320, RW, 'fp4', '4 bits for each weight', { on: 3, now: ['3@bits'], wait: '@four' }, '#7FA487');
+    s += w.block(X, 440, 532, 72, '4.5 × 4 / 8 = 2.3 GB', BLUE[0], BLUE[1], { on: 4, now: ['4@multiply', '4@gigabytes', '6@calculate'], wait: '@multiply' }) + w.block(652, 440, 532, 72, 'The real file: 4.0 GB', SAND[0], SAND[1], { on: 5, now: ['5@real', '6@size'], wait: '@real' });
+    s += w.txt(X, 566, 'Why? The list of words and the part for pictures stay in 16 bits: about 1.9 GB', { on: 5, now: ['5@words'], wait: '@parts' });
+    return { s: s, dy: 2 };
   };
 })();

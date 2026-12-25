@@ -105,6 +105,12 @@
       if (KIT.skin) KIT.skin(host);
       set(0, 0, false); window.READY = true;
     });
+    // The start of a step, before its first sentence: each 3D thing stands where its first move begins. Without this it shows in its last place, goes away and comes again
+    function begin(q) {
+      var v = KIT.studio, off = ['glow', 'sway', 'tint'], old = {}, mv = v && v.move, pu = KIT.pulse, fl = KIT.fly, no = function () {}; if (!v || !q.go || !q.go[1]) return;
+      v.move = function (id, m, w) { if (m && w && w[0]) mv(id, false, [[0, w[0][1]]]); }; off.forEach(function (f) { old[f] = v[f]; if (old[f]) v[f] = no; }); if (pu) KIT.pulse = no; if (fl) KIT.fly = function (id, m, w) { if (m && w && w[0]) fl(id, false, [[0].concat(w[0].slice(1))]); };
+      try { q.go[1](true); } finally { v.move = mv; off.forEach(function (f) { if (old[f]) v[f] = old[f]; }); if (pu) KIT.pulse = pu; if (fl) KIT.fly = fl; }
+    }
     function set(i, b, moving) {
       [].forEach.call(host.children, function (g, k) { g.classList.toggle('on', k === i); });
       var ps = [].slice.call(host.children[i].querySelectorAll('.part')), tok = function (p) { return p.dataset.now.split(' ').filter(function (x) { return x && +x.split(':')[0] === b; })[0]; }, has = function (p) { return !!tok(p); }, first = moving ? ps.some(function (p) { return has(p) && !(+tok(p).split(':')[1] > 400); }) : ps.some(has);
@@ -117,7 +123,7 @@
         if (same) TT.push(setTimeout(function () { p.late = 0; p.style.transitionDelay = '0ms'; [].forEach.call(p.querySelectorAll('.wire,.tip'), function (w) { w.style.transitionDelay = '0ms'; }); p.classList.remove('show', 'now', 'rest'); }, same));      // it comes and goes in the same sentence
         p.classList.toggle('show', sh); p.classList.toggle('gone', !sh && b >= +p.dataset.off); has.any = first; on(nw && d <= 400); if (nw && d > 400) TT.push(setTimeout(function () { var left = function (o) { o.style.transitionDelay = Math.max(0, o.late - d) + 'ms'; }; has.any = true; left(p); on(true); if (!first) { first = true; ps.forEach(function (o) { if (o.classList.contains('show') && !o.classList.contains('now')) { left(o); o.classList.add('rest'); } }); } }, d));
       });
-      cur = i + 1; var q = S[i + 1]; if (q.go && q.go[b]) q.go[b](moving);
+      cur = i + 1; var q = S[i + 1]; if (q.go && q.go[b]) q.go[b](moving); if (i && !b) begin(q);
     }
     window.DECK = { set: set, n: n };
     document.addEventListener('ve:beat', function (e) { set(e.detail.scene, e.detail.beat, true); });

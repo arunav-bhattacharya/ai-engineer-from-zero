@@ -1,216 +1,203 @@
-# Break it on purpose: storyboard
+# Fault injection: break it on purpose: storyboard
 
-**Claim:** Break one part at a time on purpose, look for a clear stop, and pin the text that can grow old without a sign.
+**Claim:** Break one part of your app on purpose, one at a time. A good run ends with a right result, or with a stop and a clear reason.
 
-**The idea:** The app of Mia works while each service works. She wants to know what it does when one part breaks, so she breaks the parts herself, one after the other. A school does the same in a fire drill: it blocks one door, looks at what the class does, and checks the date on the plan.
+**The idea:** An app tells a customer that a payment does not exist, but the bank service was only slow. Mia, the developer, finds this with faults on purpose. The comparison comes one time: a fire drill with one blocked door. After it, only the work of Mia: a wrapper around one service, the normal result, a slow service, an empty answer, a crash, an old text, the pinned hash, the cost, and a drill that runs each night.
 
 | Real thing | In the story |
 |---|---|
-| One fault at a time | The drill blocks one door |
-| The run stops and gives a reason | The class stops and calls the teacher |
-| The resume from the saved state | The bookmark in the book |
-| The old policy text | The old plan on the wall |
-| The pinned hash | The date on the plan |
+| A fault on purpose | One blocked door in the drill |
+| One fault at a time | Only one door is blocked |
+| A stop with a reason | The class stops and calls the teacher |
 
 ## Where the comparison stops
 
-1. The teacher sees at once that a door on the plan is wrong. Code sees only what somebody told it to compare.
-2. The numbers are from six cases with two runs each, so one run more or less is noise.
+1. A teacher sees that a door is wrong. Code sees only what it compares, so step 11 pins a hash.
+2. The question of the customer is an example. The counts and the tokens are real runs of the lab with qwen3.5:4b.
+3. The price has no time of a person in it. Step 12 says it.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Today each part works | Flat | 25 s |
-| 2 | The fire drill | 3D | 22 s |
-| 3 | One fault at a time | Flat | 25 s |
-| 4 | What is normal? | Flat | 19 s |
-| 5 | No answer | Flat | 27 s |
-| 6 | An empty answer | Flat | 25 s |
-| 7 | Stop at the blocked door | 3D | 21 s |
-| 8 | A crash in the middle | Flat | 28 s |
-| 9 | The page where they stopped | 3D | 17 s |
-| 10 | An old text | Flat | 22 s |
-| 11 | Nothing looks wrong | Flat | 24 s |
-| 12 | The old plan on the wall | 3D | 26 s |
-| 13 | The pinned hash | Flat | 29 s |
-| 14 | The price of one solved case | Flat | 27 s |
-| 15 | What stays open | Flat | 20 s |
-| 16 | After the drill | 3D | 25 s |
-| 17 | Break a second service | Flat | 15 s |
+| 1 | The payment that does not exist |  | 29 s |
+| 2 | What can break in this app? |  | 28 s |
+| 3 | The fire drill |  | 22 s |
+| 4 | A fault is a thin wrapper |  | 29 s |
+| 5 | First, a normal day |  | 22 s |
+| 6 | The bank does not answer |  | 28 s |
+| 7 | No record is not the same as no answer |  | 25 s |
+| 8 | An empty answer |  | 29 s |
+| 9 | A crash in the middle |  | 25 s |
+| 10 | The fault that nobody sees |  | 30 s |
+| 11 | The pinned hash |  | 26 s |
+| 12 | What one solved case costs |  | 30 s |
+| 13 | The drill runs each night |  | 24 s |
+| 14 | Which fault do you test first? |  | 25 s |
+| 15 | Dos and don’ts |  | 29 s |
+| 16 | The whole path, and your turn |  | 28 s |
 
-Total: about 6:35.
+Total: about 7:12.
 
-### 1. Today each part works
+### 1. The payment that does not exist
 
-**Picture:** Mia, her app, and the three services that it needs: bank data, policy service and chat model.
+**Picture:** A customer asks about a payment. The app says that it does not exist. Three blocks feed the app: the bank, the rules and the model. The bank block is red: it gave no answer. Then the same red goes on purpose, block after block.
 
-1. Mia has an app that writes a report about a bill payment that came back.
-2. It gets the bill from the bank, the rules from a policy service, and the words from a chat model.
-3. Today each of them works.
-4. But one slow service, one crash or one old text can change that.
-5. What does the app do then? Mia wants to know it before a customer does.
+1. A customer asks your app: my payment failed, what must I do now?
+2. The app says: this payment does not exist.
+3. But it does exist. The bank service was only slow, and it gave no answer.
+4. All your tests passed, because in a test each service answers.
+5. Fault injection closes this gap. You break one thing on purpose, before it breaks by itself.
+6. In this video, you see four breaks, what a good app does, and what a solved case costs.
 
-### 2. The fire drill
+### 2. What can break in this app?
 
-**Picture:** The hall of a school with two doors. A class with its teacher. One door is blocked for the drill.
+**Picture:** The issue on GitHub, and the parts of the app: the bank data, the policy texts, the model, the letter.
 
-1. A school has the same question: do all the children come out in a fire?
-2. Nobody waits for a real fire to learn that.
-3. The school has a fire drill, and today the teacher blocks one door on purpose.
-4. Then everybody can see what the class does.
-5. Only one door is blocked, so it is clear what caused the trouble.
+1. Mia is the developer of this app, and the false answer is now an issue on GitHub.
+2. She draws the parts. The app reads the payment and the bill from a bank service.
+3. It reads the rules from a policy service, and an AI model makes a plan and writes a letter.
+4. Before the letter goes out, rules in code compare it with the data.
+5. So the bank, the policy or the model can break. And the program itself can stop.
 
-### 3. One fault at a time
+### 3. The fire drill
 
-**Picture:** The app and its services again. One service gets a red wrapper. Below, the plan of the runs.
+**Picture:** A school with one door that is blocked. The class stops, and the teacher writes down what happened.
 
-1. Mia does the same with her app.
-2. She breaks one thing on purpose, and such a break is called a fault.
-3. The fault is a thin wrapper around one service, and the app does not know about it.
-4. If she breaks two things at once, she cannot know which one made the change.
-5. She runs six cases two times each, first with no fault and then with each fault.
+1. A school does not wait for a real fire to test its doors. It has a fire drill.
+2. The teacher blocks one door on purpose, and then looks at what the class does.
+3. Only one door is blocked, so it is clear what caused the trouble.
+4. A good class does not climb out of a window. It stops, and it calls the teacher.
 
-### 4. What is normal?
+### 4. A fault is a thin wrapper
 
-**Picture:** Twelve runs as squares: ten solved, two stopped. The column for wrong reports is zero.
+**Picture:** The three services as blocks. A glass cover goes over one of them. The code of the wrapper stands below.
 
-1. First she needs the normal result.
-2. With no fault, ten of twelve runs are solved, and two runs stop.
-3. A stopped run gives a reason, and a person takes the case.
-4. No wrong report goes out to a customer.
-5. That is the number that Mia looks at first.
+1. In software, the blocked door is a fault: one thing that you break on purpose.
+2. Mia does not change the app, and she does not touch the real bank.
+3. She puts a small function around the call to the bank. It holds the call, and gives no answer.
+4. The app does not know about it. So it does what it will do on a bad day.
+5. And she breaks one thing at a time. With two faults, she cannot know which one made the change.
 
-### 5. No answer
+### 5. First, a normal day
 
-**Picture:** The app asks the bill service two times, five seconds each. Then the run stops. The model stays grey.
+**Picture:** Twelve blocks for twelve runs: ten are green, two are sand. The number of wrong letters is zero.
 
-1. The first fault is a bill service that does not answer.
-2. The app waits five seconds, and then it tries one more time.
-3. That is safe, because the app only reads the bill.
-4. Again nothing comes, so the run stops and gives the reason.
-5. The chat model never runs, so it cannot invent a bill.
-6. And the run uses no tokens, the small pieces of text that a model reads and writes.
+1. Before the first fault, Mia needs a normal result. She takes six cases, and runs each two times.
+2. Ten of twelve runs are solved. Two runs stop, and a person gets the case with a reason.
+3. But Mia looks at another number first: the wrong letters that go out to a customer. It is zero.
+4. With each fault, this number must stay zero.
 
-### 6. An empty answer
+### 6. The bank does not answer
 
-**Picture:** The reply of the service: ok, with no data. Below, two cards: no record, and no answer.
+**Picture:** The terminal with the real run, and a time line: five seconds, one more try, stop.
 
-1. The second fault looks different: the service says okay, but it sends no data.
-2. The app sees the empty bill, it tries again, and it stops.
-3. Here Mia found a fault in her own code.
-4. Her first version took each error for the answer: no record of this payment.
-5. But no record is an answer, and no answer is not one.
-6. Now her code keeps the two apart.
+1. The first fault: the bank service takes the call, and does not answer.
+2. The app has a time limit. It waits five seconds, tries one more time, and then it stops.
+3. A second try is safe here, because this call only reads. A call that pays money needs more care.
+4. The run gives its reason: no answer in five seconds, do not guess the data.
+5. The model never ran. So it cannot invent a bill, and this run costs no tokens.
 
-### 7. Stop at the blocked door
+### 7. No record is not the same as no answer
 
-**Picture:** The class stands at the blocked door. The teacher comes. At the right, the three parts of a good stop.
+**Picture:** Two cards side by side. Below, the change in the code.
 
-1. In the school, the class comes to the blocked door.
-2. The children push it, and they try one more time.
-3. Then they stop and call the teacher, and that is the right end.
-4. Nobody guesses, and nobody climbs out of a window.
-5. A good stop needs a time limit, one more try and a clear reason.
+1. This test also shows the fault from the issue.
+2. The old code had one line for each error. It took all of them for: no record of this payment.
+3. But no record is an answer. The bank looked, and found nothing.
+4. No answer is different. Nobody knows if this payment exists.
+5. So Mia gives them two ends. No record is an answer for the customer. No answer goes to a person.
 
-### 8. A crash in the middle
+### 8. An empty answer
 
-**Picture:** Three calls in a row and the file with the saved results. The program dies at the third call.
+**Picture:** A green light with an empty box behind it. The app looks into the box, and not only at the light.
 
-1. What happens when the whole program dies in the middle of a case?
-2. Two calls to the model are finished, and the third one, the letter, is open.
-3. After each call, the app saved the result in a file.
-4. So the next start takes two results from the file, and only the letter runs again.
-5. To go on from a saved state is called a resume.
-6. In twelve of twelve runs, the finished calls were kept.
+1. The second fault is harder to see. The service says that all is well, but it sends no data.
+2. Code that looks only at the status goes on with an empty bill.
+3. So the app looks at the data too. It is empty, so it tries one more time, and stops.
+4. The model can also give an empty reply. Then the app asks for this one part again.
+5. In our run, this cost one more call, and no wrong letter went out.
 
-### 9. The page where they stopped
+### 9. A crash in the middle
 
-**Picture:** A classroom with desks. At the right, an open book with a bookmark.
+**Picture:** Three blocks for three model calls. The third one is red. The first two stand on a shelf, the saved state.
 
-1. The school has a resume too.
-2. The bell rings in the middle of a lesson, and the class goes out.
-3. After the drill, nobody starts the book again at page one.
-4. A bookmark shows the page, and the class goes on from there.
+1. The third fault: the program dies in the middle of a case.
+2. Two model calls are finished. The third one, the letter, is open.
+3. After each call, the app saved the result in a file. So the next start reads this file.
+4. It takes two results from there, and only the letter runs again. This is called a resume.
+5. In twelve of twelve runs, the finished calls were kept.
 
-### 10. An old text
+### 10. The fault that nobody sees
 
-**Picture:** Two policy texts side by side: the right one and the old one. They look the same but for two numbers.
+**Picture:** Two texts that look the same. One says twenty-five dollars, one says fifteen. The results stay green.
 
-1. The quietest fault is an old text from the policy service.
-2. The right text says a fee of twenty-five dollars and a wait of three days.
-3. The old text says fifteen dollars and one day.
-4. Nothing on it says that it is old.
-5. Pause, and make a guess.
-6. What does Mia see in her results?
+1. The last fault is a quiet one. The policy service sends an old text.
+2. The right text has a fee of twenty-five dollars. The old one says fifteen, and it has no date.
+3. Mia looks at the results. Nine of twelve runs are solved, and no wrong letter goes out.
+4. One run less is normal, because a model is not always the same. So it looks like a good day.
+5. The rules in her code corrected the letter. But nobody told her that the policy service is wrong.
 
-### 11. Nothing looks wrong
+### 11. The pinned hash
 
-**Picture:** The runs with the old text look like the normal runs. Code corrects the fee and the day.
+**Picture:** The approved text gives one short code, the old text gives another one. The gate opens only for the first one.
 
-1. Mia sees nothing: nine of twelve runs are solved, and no wrong report goes out.
-2. Nine in place of ten is only noise, because the same test gives small differences each time.
-3. Code writes the fee, so the customer gets the right one.
-4. And a rule in code corrects the day.
-5. The letter is right, but nobody told Mia that the service is wrong.
+1. So Mia needs a check for the text itself.
+2. A hash is a short code that a program makes from a text. One number changes, and the code changes.
+3. Mia writes the hash of the approved text into her app. This is a pinned hash.
+4. Each run compares the two codes before the first model call.
+5. Now all twelve runs with the old text stop, and they say why. This is the right end.
 
-### 12. The old plan on the wall
+### 12. What one solved case costs
 
-**Picture:** The plan on the wall of the hall shows two ways out, but one door is closed. Then the plan gets a date.
+**Picture:** Bars for the tokens of twelve runs. The two runs that stopped are in the sum too.
 
-1. Now look at the plan on the wall of the school.
-2. It still shows a way out through a door that the school closed last year.
-3. The teacher knows the right way, so all the children come out.
-4. The drill looks perfect, and nobody corrects the plan.
-5. But a new teacher will trust it.
-6. So the school writes a date on the plan, and someone checks it before each drill.
+1. What does one solved case cost? Tokens are the small pieces of text that you pay for.
+2. For the normal day, Mia adds the tokens of all twelve runs, and divides by the ten solved ones.
+3. One solved case costs about two thousand three hundred tokens. A crash changes it only a little.
+4. With the slow bank, the runs use no tokens. But they solve nothing, so they have no price.
+5. And each stopped run takes the time of a person. Write that next to the number.
 
-### 13. The pinned hash
+### 13. The drill runs each night
 
-**Picture:** A text goes in, a short code comes out. The code of the old text is not the approved one, so the run stops.
+**Picture:** The command in the terminal, the table of results, and the pull request.
 
-1. Mia needs such a date for the policy text.
-2. A program can make a short code from a text, and this code is called a hash.
-3. If one number in the text changes, the hash changes too.
-4. Mia writes the hash of the approved text into her code, and that is a pinned hash.
-5. Now each run compares the two codes before it calls the model.
-6. The old text has another hash, so all twelve runs stop and say why.
+1. Mia does not do this only one time. The faults are a file in the project, next to the tests.
+2. One command runs all of them, and it takes some minutes. So it runs each night.
+3. It fails if one wrong letter goes out, or if a stop has no reason.
+4. The test and the repair go into one pull request. A teammate says yes, and the issue is closed.
 
-### 14. The price of one solved case
+### 14. Which fault do you test first?
 
-**Picture:** The tokens of ten solved and two stopped runs go into one sum. Then the table with the price for each fault.
+**Picture:** A list that fills row by row: the kind of service at the left, the first fault at the right.
 
-1. What does one solved case cost?
-2. Mia adds up the tokens of all twelve runs, also of the two that stopped.
-3. Then she divides the sum by the ten solved runs.
-4. One solved case costs about two thousand three hundred tokens.
-5. With a crash or an old text, it costs about three hundred more.
-6. Runs that stop at the start use no tokens, but they solve nothing, so they have no price.
+1. A service that you read from? Start with no answer, and then an empty answer.
+2. A service that pays or sends? Test a lost answer: did it pay, or not? Never pay two times.
+3. A text that others can change? Test an old version of it.
+4. A run that takes many minutes? Stop the program in the middle.
+5. A small script that you run by hand needs none of this.
 
-### 15. What stays open
+### 15. Dos and don’ts
 
-**Picture:** Three cards: the time of the person, both texts old, a real change of the policy.
+**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
 
-1. This test does not show everything.
-2. A person takes each stopped case, and that time is not in the price.
-3. If the text and the rules in code are both old, no check here can find it.
-4. And when the bank changes its policy, a person must change the rules and the hash together.
+1. Do write down what you expect before you break a thing.
+2. Do give each call to a service a time limit.
+3. Do show the reason of each stop.
+4. Do test with a copy of the data.
+5. Do not break two things at the same time.
+6. Do not start with the live system.
+7. Do not take each error for an empty result.
+8. And do not trust a good result if you do not know its source.
 
-### 16. After the drill
+### 16. The whole path, and your turn
 
-**Picture:** The school yard. The class and the teacher are outside. The faults and their ends at the right.
+**Picture:** The path as blocks: normal, one fault, the end, the repair. Then a sheet with three tasks.
 
-1. So what does the app do when one part breaks?
-2. If a service is slow or empty, the app stops and gives a reason.
-3. After a crash, it goes on from the saved state.
-4. An old text looks normal, so a pinned hash must catch it.
-5. In eighty-four runs, no wrong report went out.
-6. Mia learned this in a drill, and no customer had to find it.
-
-### 17. Break a second service
-
-**Picture:** The command of the task and three empty boxes for the guess.
-
-1. Now go to the task on the page, and break a second service: the customer data.
-2. First write down what you expect: the end, the calls and the tokens.
-3. Then run it, and see if your guess was right.
+1. Look at the whole path one more time.
+2. First comes a normal run, and then one fault.
+3. The run must end well: a right letter, or a stop with a reason.
+4. If not, you repair the code, and the fault stays as a test.
+5. Now take your own project, and list the services that it calls.
+6. Put a wrapper around one of them, and let it give no answer.
+7. Then read what your user sees.

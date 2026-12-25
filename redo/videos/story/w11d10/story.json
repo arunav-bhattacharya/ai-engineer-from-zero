@@ -2,262 +2,278 @@
  "slug": "w11d10-concept",
  "lesson": "w11d10",
  "title": "KV cache blocks and FlashAttention",
- "claim": "The memory for the running requests fills the GPU, not only the model. Give it out in small blocks, and five times more requests fit.",
- "idea": "A server for a model reserves the maximum memory for each request, so twelve requests fill the GPU and most of the memory stays empty. Leo knows this from an archive that gives each client a full shelf. With one box at a time and a list, many more clients fit. A server does the same with blocks and a block table.",
+ "claim": "A server that gives out the cache in blocks serves many more chats. But a limit that you take from the worst case makes people wait next to an empty memory.",
+ "idea": "Leo gets the answer: busy, please wait. Emma, who runs the server, sees twelve running chats, twenty-eight waiting ones and a cache with seventeen percent in use. She learns what a token costs, why old servers reserve the maximum, how blocks and tables work, and what the start log of vLLM really says. Then she changes one limit and measures it, also with too many customers. The archive with its shelves comes one time, in steps 3 and 4.",
  "map": [
   [
-   "The memory for the KV cache",
-   "The archive room"
+   "The client",
+   "One chat"
   ],
   [
-   "A request",
-   "A client"
+   "The full shelf",
+   "The reserved maximum"
   ],
   [
-   "A token with its key and value",
-   "A paper"
+   "The box",
+   "The block"
   ],
   [
-   "The reserved maximum",
-   "The full shelf for each client"
-  ],
-  [
-   "A block (16 tokens)",
-   "A box"
-  ],
-  [
-   "The block table",
-   "The list of the client"
-  ],
-  [
-   "The small fast memory in the chip",
-   "The small desk of the clerk"
-  ],
-  [
-   "The largest score so far and the sum so far",
-   "The note with the largest bill and the sum"
+   "The list of places",
+   "The block table"
   ]
  ],
  "limits": [
-  "A box in the archive holds the papers of one client only, but requests with the same start can share a block. Step 12 says it.",
-  "Blocks do not make memory: when all requests grow, the free blocks can run out. Step 11 says it.",
-  "The server of the app is an example: Llama 3.1 70B with 4-bit weights on 80 GB, requests of 1,500 tokens. The block numbers and the FlashAttention numbers are real output of the lab programs."
+  "Two clients of the archive never share a box, but two chats can share a block. Step 4 says it.",
+  "The server is an example: Llama 3.1 70B with 4 bits (42.5 GB), 5 GB for the software, 80 GB of memory. The words of the log are from the source code of vLLM.",
+  "The waiting times and the pauses are a run of our small scheduler, with no GPU: 40 and 120 customers, 4,000 steps. A real step takes longer when more chats run."
  ],
- "poster": "6.6",
+ "poster": "7.3",
+ "say": {
+  "KV": "K V",
+  "seqs": "seeks"
+ },
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [],
+  "where": [
+   2,
+   10,
+   11
+  ],
+  "job": [
+   2,
+   5,
+   10,
+   11,
+   12
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "what the KV cache holds and costs": [
+    5
+   ],
+   "why reserved memory stays empty": [
+    3,
+    6
+   ],
+   "how blocks and the table work": [
+    7,
+    8,
+    9
+   ],
+   "what the start log means": [
+    2,
+    10,
+    11
+   ],
+   "why the limit cannot be endless": [
+    12
+   ]
+  }
+ },
  "fine": [
-  "thing",
   "nothing",
-  "during",
-  "building",
-  "king"
+  "running",
+  "waiting"
  ],
  "steps": [
   {
-   "title": "Busy, please wait",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Leo with his phone and the chat of the bill app. At the right the memory of the GPU as one long bar: the model, and a part with a question mark.",
+   "title": "Busy, but almost empty",
+   "picture": "The memory of the server as a glass tray: the large block of the model, and four glass boxes, each with a tiny block. The question of the customer finds no place, turns to clay and falls. Then the boxes go, the tiny blocks move together, and the question gets a place.",
+   "open": {
+    "problem": "A customer must wait because the memory of the AI server looks full, but most of each reserved place is empty.",
+    "topic": "The KV cache in blocks",
+    "promise": "You see what fills the memory, how small blocks free it, and which setting makes people wait."
+   },
    "lines": [
-    "Leo asks the helper in his bill app a short question: is my water bill paid?",
-    "The app says: busy, please wait.",
-    "The model behind this helper runs on a GPU, a chip with its own memory of eighty gigabytes.",
-    "The model itself takes only forty-two and a half gigabytes.",
-    "So almost half of the memory looks free, and still Leo must wait.",
-    "What fills the rest?"
+    "Leo is a customer. He asks the chat of his bill app: is my water bill paid?",
+    "The question goes to a server with an AI model. The answer is: busy, please wait.",
+    "Twelve chats run on this server. The plan gives each one the place for the longest possible text.",
+    "But look inside. Most of this memory, the cache, is empty, and Leo still gets nothing.",
+    "If each chat takes only what it needs, many more chats fit into the same memory.",
+    "In this video, you see what fills this memory, how blocks help, and which limit makes people wait."
    ]
   },
   {
-   "title": "What the server keeps",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The question as a row of tokens. Under each token a key and a value. Then all of them go into the KV cache.",
+   "title": "Three numbers in the log",
+   "picture": "Emma, the terminal with the start command and the line with Running, Waiting and cache usage.",
    "lines": [
-    "A model reads and writes text in small pieces, the tokens.",
-    "For each token, it computes two lists of numbers: a key and a value.",
-    "Later tokens use the key to find this token, and the value is what they take from it.",
-    "The model needs both again for each new token, so the server keeps them in the memory.",
-    "This store is the KV cache: K is for key, and V is for value.",
-    "A cache keeps results that you need again.",
-    "One question with its answer is one request, and each request has its own part of the cache."
+    "Emma is the developer who runs this server. She reads its log.",
+    "Twelve chats are running, and twenty-eight are waiting.",
+    "The line also names a cache. Only seventeen percent of it is in use.",
+    "So the memory has room, and still people wait. A larger chip does not help here.",
+    "So first, Emma wants to know what lies in this cache."
    ]
   },
   {
-   "title": "Twelve requests",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "The memory bar again. The free part is cut into twelve equal parts. In each part only a small piece has colour.",
+   "title": "One full shelf for each client",
+   "picture": "The archive with its shelves: each client has a full shelf, most places are empty, and Leo stands there with his box.",
    "lines": [
-    "This model needs about a third of a megabyte for each token.",
-    "The server software takes five gigabytes, so thirty-two and a half stay for the cache.",
-    "But the server does not know how long an answer will be.",
-    "So it reserves the maximum for each request, here about eight thousand tokens.",
-    "Twelve requests fit, and Leo has number thirteen.",
-    "But a usual request uses only fifteen hundred tokens, so most of this memory stays empty."
+    "Leo knows this from an archive that keeps old papers for many firms. He brings one box.",
+    "The clerk says: sorry, we are full. But most places on the shelves are empty.",
+    "The rule is one full shelf for each client, because nobody knows how many boxes will come.",
+    "Then comes a new rule. Each box goes to any free place, and a list says where it is."
    ]
   },
   {
-   "title": "The room is full",
-   "beat": "MAP",
-   "shows": "Archive",
-   "picture": "The office of the hotel with too many papers. Then the archive room with its shelves and a woman at the desk.",
+   "title": "The shelf, the box and the list",
+   "picture": "Four rows: client and chat, box and block, list and block table, full shelf and reserved maximum.",
    "lines": [
-    "Leo knows this problem from the old papers of his hotel.",
-    "The hotel must keep its bills for years, and the office has no more space.",
-    "So he asks a company that keeps the papers of many firms in one large room.",
-    "The company says: sorry, the archive is full.",
-    "But Leo looks into the room, and most places on the shelves are empty."
+    "A client is one chat with the model. The room is the memory for all chats.",
+    "The full shelf is the longest text that a chat can have. Old servers reserved this for each one.",
+    "A box is a block, a small piece of memory. And the list is the block table.",
+    "One thing is different. Two clients never share a box, but two chats can share a block."
    ]
   },
   {
-   "title": "A full shelf for each client",
-   "beat": "SHOW",
-   "shows": "Archive",
-   "picture": "The six shelves from the front, with the name of a client on each. Few boxes, many empty places.",
+   "title": "What one token costs",
+   "picture": "The formula with its numbers from the config file, and the bar of the memory: model, software, cache.",
    "lines": [
-    "The woman who runs the archive explains the rule.",
-    "Nobody knows how many papers a client will bring, so each client gets a full shelf.",
-    "This client has only two boxes, and the other places wait for papers that can still come.",
-    "Six shelves are enough for six clients.",
-    "So Leo, the seventh client, gets no place, but most of the places are empty."
+    "What lies in a block? A model reads text in small pieces, the tokens.",
+    "For each token, it keeps two lists of numbers that it needs again. This store is the KV cache.",
+    "How large is it for one token? Multiply five numbers, such as the layers of the model.",
+    "For this large model, one token needs about a third of a megabyte.",
+    "The chip has eighty gigabytes of memory. The model and the software take almost forty-eight.",
+    "The rest holds about ninety-nine thousand tokens, for all chats together."
    ]
   },
   {
-   "title": "One box at a time",
-   "beat": "SHOW",
-   "shows": "Archive",
-   "picture": "The same shelves without names. The boxes of Leo fly to free places on different shelves. His list grows line by line.",
+   "title": "Reserved, and never used",
+   "picture": "A glass tray with places for the longest text. Each has a tiny block inside. After twelve, no place is left.",
    "lines": [
-    "Then the archive gets a new rule.",
-    "A client gets one box, and it goes to any free place.",
-    "When this box is full, the client gets the next box.",
-    "So the three boxes of Leo stand on three different shelves.",
-    "A list for each client keeps the boxes in order, with the place of each one.",
-    "The room is the same, but now many more clients fit."
-   ]
-  },
-  {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Rows: at the left the archive, at the right the server.",
-   "lines": [
-    "A server for a model can use the same rule.",
-    "The archive room is the memory for the KV cache.",
-    "A client is a request, and a paper is a token with its key and its value.",
-    "The full shelf is the maximum that the server reserves.",
-    "A box is a block, and one block holds sixteen tokens.",
-    "The list of the client is the block table."
+    "An old server does not know how long an answer will be. So it reserves the maximum.",
+    "Here this is about eight thousand tokens for each chat. After twelve chats, the memory is gone.",
+    "But a usual chat needs only fifteen hundred tokens. The rest of its place stays empty.",
+    "The team behind the server vLLM measured this in older servers.",
+    "Only twenty to thirty-eight percent of the cache held real tokens."
    ]
   },
   {
    "title": "One block at a time",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "Three requests grow at the left. In the middle the memory with twelve places. At the right the block table of request A.",
+   "picture": "A row of numbered places. Three chats in three colours take a block when they need one. Their blocks lie mixed.",
    "lines": [
-    "We ran this rule in a small program with three requests that grow at the same time.",
-    "A request gets a new block only when its last block is full.",
-    "So the blocks of request A are at the places zero, one and six.",
-    "Its block table keeps the order, and the model reads the blocks as one text.",
-    "This way has the name PagedAttention.",
-    "Attention is the step that reads the keys and the values.",
-    "And pages are the blocks of a normal computer memory."
+    "vLLM gives out the memory in blocks. One block holds sixteen tokens.",
+    "A chat gets its next block only when the last one is full. It takes any free place.",
+    "So the blocks of three chats lie mixed. This does no harm, because each chat has its table.",
+    "Only the last block of a chat has some empty room.",
+    "A chat of fifteen hundred tokens takes ninety-four blocks. Now sixty-five chats fit, not twelve."
    ]
   },
   {
-   "title": "Where is token 37?",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "The block table of request A. The number 37 is divided by 16. A line goes from the table to place 6 and to slot 5.",
+   "title": "Find one token again",
+   "picture": "The block table of chat A, the sum 37 / 16, and the slot in the block.",
    "lines": [
-    "The server must also find each token again.",
-    "Say that it needs token thirty-seven of request A, and it counts from zero.",
-    "Thirty-seven divided by sixteen is two, and five is left.",
-    "So the token is in block two, at slot five.",
-    "The table says that block two is at place six, and there the server reads."
+    "How does the server find a token again? Take token thirty-seven of a chat, and count from zero.",
+    "Divide it by sixteen. The result is two, and five is left.",
+    "So it is in block two, at position five.",
+    "The table says where block two really is: at place six.",
+    "Your computer does the same for each program, with pages of memory."
    ]
   },
   {
-   "title": "Only the last block",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "Two bars in scale: the reserved slots and the slots in blocks. The part with tokens has colour. Then the numbers of the study.",
+   "title": "One block for many chats",
+   "picture": "Three chats start with the same system prompt. Three copies turn into one, and a new block for each chat comes behind it.",
    "lines": [
-    "Then we compared both rules with three requests of different length.",
-    "With a reserved maximum, only twenty-two percent of the memory holds tokens.",
-    "With blocks, it is almost ninety-nine percent.",
-    "Only the last block of each request still has empty slots.",
-    "The team that made this way measured other servers with the old rule.",
-    "There, only twenty to thirty-eight percent of the cache held tokens."
+    "Many chats start with the same text, for example the rules of your app.",
+    "The server keeps this text one time, and three block tables point to the same blocks.",
+    "A full block never changes, so it is safe to share it.",
+    "If a chat must write into a shared block, it first gets its own copy.",
+    "In our small program, three answers to one question needed five blocks, not nine."
    ]
   },
   {
-   "title": "Sixty-five requests",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "The memory bar with twelve large parts changes to sixty-five small parts. Leo is one of them.",
+   "title": "What the start log really says",
+   "picture": "The terminal with the start line of the server, and the meaning of each number.",
    "lines": [
-    "Now the server of Leo's app gives out blocks too.",
-    "A usual request of fifteen hundred tokens needs ninety-four blocks.",
-    "So sixty-five requests fit, not twelve, with the same GPU and the same model.",
-    "Leo is one of them, and he does not wait.",
-    "But blocks do not make new memory.",
-    "When all requests grow and no block is free, the server must pause one of them."
+    "Back to the log. When vLLM starts, it writes one important line.",
+    "The first number is the size of the cache in tokens.",
+    "The second one is the maximum concurrency: twelve requests of eight thousand tokens each.",
+    "Somebody read this as: only twelve chats fit. So they set the limit, max num seqs, to twelve.",
+    "But the line means the worst case: twelve chats, if each one is as long as possible.",
+    "Usual chats are much shorter. So the limit of twelve is the reason why Leo waits."
    ]
   },
   {
-   "title": "One block for three",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "A box with one name. Then three block tables that point at the same three blocks. Two copies appear.",
+   "title": "Change one number, and measure",
+   "picture": "A table with three runs: reserve, limit twelve, limit forty.",
    "lines": [
-    "At one point, the server can do more than the archive.",
-    "A box in the archive holds the papers of one client only.",
-    "But two requests that start with the same text can use the same block.",
-    "In our program, one question gets three answers, and all three use the same three blocks.",
-    "Before an answer writes into a shared block, the server makes a copy for it.",
-    "At the end it holds five blocks, not nine."
+    "Emma tests this in a small program, with forty customers and the same cache.",
+    "With twelve, a chat waits seven hundred thirty steps. In one step, each chat gets one new token.",
+    "This is as slow as the old server. The blocks do not help at all.",
+    "With a limit of forty, a chat waits one step, and fifty-seven percent of the cache is in use.",
+    "In as many steps, it gives three times more answers. On a real chip, measure the time too."
    ]
   },
   {
-   "title": "One box on the desk",
-   "beat": "SHOW",
-   "shows": "Archive",
-   "picture": "The woman at her small desk with one open box. A note with two numbers changes with each box.",
+   "title": "When the cache is really full",
+   "picture": "The tray is full of blocks. The newest chat must go out, and later it computes its text again.",
    "lines": [
-    "Now the papers fit into the room, but someone must also read them.",
-    "Leo asks: what was our largest bill last year, and what is the total?",
-    "The desk is small, so the woman takes one box after the other.",
-    "On a note, she keeps only two numbers: the largest bill so far, and the sum so far.",
-    "After the last box, the note has the answer, and the desk never held more than one box."
+    "Can the limit be as high as you want? No. Blocks do not make new memory.",
+    "With one hundred twenty customers, seventy chats run, and the cache is full.",
+    "All chats grow with each token. When no block is free, the server pauses the newest chat.",
+    "Later it must compute the text of this chat again. This costs time.",
+    "In our test, this happened two hundred eight times. The log shows it as preemptions.",
+    "So raise the limit in steps, for example from twelve to forty. Stop when such pauses come often."
    ]
   },
   {
-   "title": "FlashAttention",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "The two memories of a GPU as two bars. A large grid of scores. One tile after the other has colour, and three numbers stay.",
+   "title": "The other half: read it fast",
+   "picture": "Two sizes of memory: a large table that goes to the slow memory, and small tiles that stay in the fast one.",
    "lines": [
-    "A GPU has such a desk too: a small memory in the chip.",
-    "It is about ten times faster than the large memory.",
-    "Attention gives a score to each pair of tokens, and for a long text this table is very large.",
-    "The old way writes the full table to the slow memory, and reads it back.",
-    "FlashAttention computes one part of the table at a time, and never writes the full table.",
-    "It keeps the largest score so far, the sum so far, and the result so far.",
-    "In our test, the result was the same, and the program held sixteen times fewer scores."
+    "Now the texts fit. But for each new token, the chip must also read them.",
+    "To compare all tokens of a long text with each other, it makes a very large table.",
+    "The old way writes this table to the slow memory, and reads it back.",
+    "FlashAttention computes one tile of the table at a time, in a memory that is ten times faster.",
+    "Between the tiles, it keeps only three small results. The end result is the same.",
+    "In most servers, this is already on. You only need to know its name."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TRY",
-   "shows": "Flat",
-   "picture": "Five numbered rows. At the right the formula for one token and the bar of the GPU.",
+   "title": "Do you need this?",
+   "picture": "Three questions with their answers: one user, many users, a service.",
    "lines": [
-    "Open the config file of your model, and compute the memory for one token.",
-    "Multiply it by the tokens of all requests that run at the same time.",
-    "Add the model and the server software, and compare the sum with your GPU memory.",
-    "Use a server that works with blocks, for example vLLM.",
-    "And measure how long a usual request is, because this decides how many people get an answer."
+    "Do you work with these settings? It depends on who runs the model.",
+    "You call a service of a company: you never see these blocks. But a shared start is often cheaper.",
+    "You run a model on your laptop, for yourself: look only at the longest text that you allow.",
+    "You run a server for many people: then these three numbers are your daily work.",
+    "Begin with the real length of your requests. Without it, each limit is a guess."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
+   "lines": [
+    "Four things to do, and four things to leave out.",
+    "Do calculate the cache for one token. The model alone is never the full plan.",
+    "Do measure how long your chats really are. The maximum says very little.",
+    "Do look at three numbers: running, waiting, and cache usage.",
+    "Do put the shared text at the start. Then many chats use the same blocks.",
+    "Do not buy a larger chip before you read the log.",
+    "Do not take the worst case as your limit. Most of the memory stays empty.",
+    "Do not raise the limit without a test. Paused chats must be computed again.",
+    "Do not allow very long texts for everybody. A chat of thirty-two thousand tokens takes a third."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The tray with the model and many small blocks, and Leo with his answer. Two things to do.",
+   "lines": [
+    "Now the whole picture. The memory holds the model and one block after the other.",
+    "Each chat takes only what it needs, and its table finds the blocks again.",
+    "The limit fits the real length of the chats, and Leo gets his answer at once.",
+    "Now it is your turn. Open the config file of a model, and calculate the cache for one token.",
+    "Then multiply it by the usual length of your chats. How many fit into your memory?"
    ]
   }
  ]

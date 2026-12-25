@@ -25,11 +25,11 @@
     return { s: s, bare: 1, go: {
       0: function () { base(0); set('c1h', BLOCK0); },
       1: function (mv) {
-        base(0); var w = Math.max(1950, L(1, '@language', 0)); t.move('c1h', mv, [[0, BLOCK0, t.OUT], [1900, BLOCK], [w, BLOCK, t.IO], [w + 500, Object.assign({}, BLOCK, { ry: -24, z: 60 }), t.IO], [w + 1200, BLOCK]]);
+        base(1); [0, 1, 2, 3, 4, 5].forEach(function (i) { var a = 500 + (i >> 1) * 620 + (i % 2) * 90, P = IN(i), u = Object.assign({}, P, { x: P.x - 60, y: P.y + 40, z: 220, s: .001 }); t.move('c1t' + i, mv, [[0, u], [a, u, t.OUT], [a + 160, Object.assign({}, u, { x: P.x - 40, y: P.y + 26, z: 160, s: 1 }), t.OUT], [a + 660, P]]); }); var w = Math.max(1950, L(1, '@language', 0)); t.move('c1h', mv, [[0, BLOCK0, t.OUT], [1900, BLOCK], [w, BLOCK, t.IO], [w + 500, Object.assign({}, BLOCK, { ry: -24, z: 60 }), t.IO], [w + 1200, BLOCK]]);
         if (mv) { t.sway('c1cam', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
       },
       2: function (mv) {      // each word comes as one row: two pieces with four numbers each
-        base(1); [0, 1, 2, 3, 4, 5].forEach(function (i) { var a = L(2, ['@dog', '@bites', '@man'][i >> 1], -80) + (i % 2) * 90, P = IN(i), u = Object.assign({}, P, { x: P.x - 60, y: P.y + 50, z: 220, o: 0 }); t.move('c1t' + i, mv, [[0, u], [a, u, t.OUT], [a + 140, Object.assign({}, u, { x: P.x - 40, y: P.y + 32, z: 160, o: 1 }), t.OUT], [a + 620, P]]); });
+        base(1); [0, 1, 2, 3, 4, 5].forEach(function (i) { var a = L(2, ['@dog', '@bites', '@man'][i >> 1], -80) + (i % 2) * 90, P = IN(i); t.move('c1t' + i, mv, [[0, P], [a, P, t.OUT], [a + 260, Object.assign({}, P, { y: P.y - 10, z: 96 }), t.IO], [a + 660, P]]); });
       },
       3: function (mv) {      // the rows go in, and the table comes out piece by piece
         base(2); press(mv, 1000); [0, 1, 2, 3, 4, 5].forEach(function (i) { var P = IN(i), Q = OUT(i), a = (i >> 1) * 170 + (1 - i % 2) * 90, b = 1500 + (i % 3) * 260 + (i > 2 ? 0 : 110); t.move('c1t' + i, mv, [[0, P], [a, P, t.IN], [a + 700, mid(P)], [a + 710, mid(Q)], [b, mid(Q), t.OUT], [b + 760, Q]]); });

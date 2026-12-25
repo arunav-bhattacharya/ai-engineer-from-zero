@@ -1,80 +1,89 @@
-/* Steps 1 to 9: the question of the teammate, the parts, the furnished flat, the hidden text, the log, LangGraph, the pause. */
+/* Steps 2 to 8: the issue and the log, what a framework packs, the flat (one time), the graph with its pause, the step that starts again, the repair.
+   The run of step 8 is real: labs/w09/message_twice.py with LangGraph 1.3.3. */
 (function () {
-  var k = KIT, S = k.S, h = k.h, o = h.o, C = h.C, B = h.B, part = k.part, text = k.text, NAVY = k.NAVY, KP = h.KP, tok = k.tok;
-  var MATE = h.MATE = { top: '#8D8A6B', topD: '#737054', hair: '#3B2E28', cut: 'short', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' };
-  S[1] = function () {
-    var s = h.person('Max', 150, 400, 1.45, o(0, '1@max 6@max'), {}) + h.paper(270, 176, 400, 250, 'The files of Max', C.teal, o(0, '1@hand')), Y = 270;
-    s += h.row(270, Y, 400, 'agent_loop_local.py', '', o('2@loop', '2@loop')) + h.row(270, Y + 50, 400, 'approvals.py', '', o('3@approval', '3@approval')) + h.row(270, Y + 100, 400, 'workflow.py', '', o('3@survive', '3@survive'));
-    s += h.person(MATE, 1100, 400, 1.45, o(0, '4@teammate'), { flip: 1 }, 'A teammate') + h.msg(0, 176, ['Why by hand?'], o('4@asks', '4@why'), { right: 1040 });
-    s += h.sheet(710, 270, 290, 90, o('5@framework', '5@framework')) + h.b(734, 306, 'A framework', o('5@framework')) + h.txt(734, 342, 'all in one import', o('5@import'));
-    s += h.msg(96, 112, ['It depends.'], o('6@depends', '6@depends')) + h.badge(290, 134, 0, o('6@not'));
-    s += h.card(270, 500, 370, ['A framework: when?'], o('7@framework', '7@framework')) + h.card(670, 500, 370, ['Your own loop: when?'], o('7@own', '7@own'));
-    return { s: s };
-  };
+  var k = KIT, S = k.S, t = k.g, h = k.h, v = k.studio, w = k.work, L = k.when, part = k.part, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', B = t.B, C = k.tokd, MAX = k.CAST.Max;
+
+  // step 2: the issue, the one line of code, and the log of one run
   S[2] = function () {
-    var s = h.paper(96, 112, 480, 400, 'An agent framework', C.plum, o(0, '1@framework 1@library')), X = 650, W = 534;
-    [['A tool loop', '2@loop'], ['Some memory', '2@memory'], ['Pauses for approval', '2@pauses'], ['A record of each model call', '3@record']].forEach(function (q, i) { s += h.row(96, 226 + i * 70, 480, q[0], '', o(i ? q[1] : '1@parts', q[1])); });
-    s += h.tag('One package', 336, 560, o('1@packs', '.'));
-    s += h.paper(X, 112, W, 400, 'The files of Max', C.teal, o(0, '4@owns')) + h.txt(X + 26, 214, 'The loop', o(0)) + h.txt(X + 26, 324, 'The approval step', o(0)) + h.txt(X + 26, 434, 'The durable run', o(0));
-    s += h.bar(X + 26, 234, 170, 34, '#8DA3C4', 'about 50 lines', o('5@fifty', '.')) + h.bar(X + 26, 344, 285, 34, '#8DA3C4', 'about 100 lines', o('6@approval', '.')) + h.bar(X + 26, 454, 285, 34, '#8DA3C4', 'about 100 lines', o('6@durable', '.'));
-    s += h.tag('Short', X + W / 2, 560, o('4@short', '.'));
-    return { s: s };
+    var s = '', X = 96, y = function (i) { return 438 + i * 40; };
+    s += part(k.halo(1080, 284, 42, 18) + k.draw('Figure', 1080, 284, 1.7, MAX) + label(1080, 316, 'Max'), { on: 0, now: ['1@max', '2@he'] });
+    s += w.issue(X, 106, 480, 218, 'The app asks two times', 95, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / agent', by: 'this morning' }) + w.comment(X + 16, 236, 448, 'support', [['One yes, two messages', 'Paid?', { on: 1, now: [], wait: '@message' }, '#8E4636']], { on: 1, wait: '@second' });
+    s += t.duo(606, 120, 366, 'In the code: 1 time', 'send_message(...)', { on: 2, now: ['2@line', '6@line'], wait: '@code' }, '#7FA487', 0, { on: 2, wait: '@one' }) + t.duo(606, 226, 366, 'In the log: 2 times', 'Something runs it again', { on: 4, now: ['4@again', '6@two'], wait: '@again' }, RED, 0, { on: 6, wait: '@runs' });
+    s += t.term(X, 344, 1088, 262, 'Terminal: agent.log', { on: 3, now: ['3@log'], wait: 0 });
+    [['message    Pay $84.20 to City Power?', 3, '@message', ['3@message']], ['pause      waits for the customer', 3, '@waits', ['3@waits']], ['answer     yes', 4, '@yes', ['4@yes']], ['message    Pay $84.20 to City Power?', 4, '@message', ['4@message']], ['payment    $84.20, one time.  errors: 0', 5, '@log', ['5@error', '5@money']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) - 8, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }, i === 3); });
+    s += t.note(1184, 634, 'A made-up log in the form of our test', { on: 3, wait: '@run' }, 'end');
+    return { s: s, dy: 0 };
   };
-  var max = function (now, q) { var a = h.A(70, -30); return h.person('Max', q ? q[0] : a[0], q ? q[1] : a[1], 1.42, o(0, now), {}, 0); };
+
+  // step 3: the parts fall into the box
   S[3] = function () {
-    var s = h.flat({ lamp: '2@lamp 5@approvals', chair: '2@chair 5@memory', table: '2@table 5@loop', wire: o('3@wires', '') }) + max('1@max'), X = 700, W = 484;
-    s += h.tag('Max', 190, 610, o(0, '1@max')) + h.tag('A furnished flat', 356, 610, o(0, '1@furnished 2@moves'));
-    s += h.tag('Somebody else chose this', X + W / 2, 140, o('3@chose', '.'));
-    s += h.paper(X, 190, W, 330, 'In the flat', C.plum, o(0, '4@framework')) + h.b(X + W - 26, 226, 'In a framework', o('4@framework'), 'end');
-    [['Table', 'the loop', '5@loop'], ['Chair', 'the memory', '5@memory'], ['Lamp', 'the approvals', '5@approvals'], ['Wires', 'the texts it sends', '6@wires']].forEach(function (q, i) { s += h.row(X, 304 + i * 56, W, q[0], '', o(['2@table', '2@chair', '2@lamp', '3@wires'][i], '. ' + q[2])) + h.b(X + W - 26, 304 + i * 56, q[1], o(q[2]), 'end'); });
-    return { s: s };
+    var P = { x: 384, y: 300, rx: -7, ry: 13 }, W = 576, F = { d: 46, r: 16, fs: 25 }, it = [['l', 'The loop', 'blue', 1, '@loop', -72], ['c', 'Keeps the chat', 'sky', 4, '@chat', -4], ['w', 'Waits for a person', 'violet', 4, '@stop', 64], ['s', 'Saves the work', 'mint', 5, '@saves', 132], ['r', 'Records each call', 'white', 5, '@records', 200]];
+    var d = k.d3({ id: 'k3', P: P, W: W, H: 400, g: { d: 90 }, title: 'Framework', cam: [2400, '30% 40%'], items: it.map(function (q) { return { k: q[0], t: q[1], w: 480, h: 56, c: q[2], f: F, x: 0, y: q[5] - 28, z: -12, up: 170, path: [[q[3] === 1 ? 3 : q[3], 'drop', L(q[3] === 1 ? 3 : q[3], q[3] === 1 ? '@loop' : q[4], 0), 720]].concat(q[3] === 1 ? [[6, 'hop', L(6, '@parts', 0)]] : []) }; }) });
+    var s = d.s;
+    s += t.duo(720, 116, 464, 'An agent = a model in a loop', 'It asks, and your code runs the tool', { on: 0, now: ['1@agent', '1@loop'] }, '#8DA3C4', 0, { on: 1, wait: '@asks' }) + t.duo(720, 222, 464, 'Your own loop', 'About 50 lines of code', { on: 2, now: ['2@yourself', '2@fifty'], wait: '@write' }, '#7FA487', 0, { on: 2, wait: '@fifty' });
+    s += t.duo(720, 328, 464, 'A framework', 'The loop, and more parts around it', { on: 3, now: ['3@framework'], wait: 0 }, NAVY, 0, { on: 3, wait: '@more' }) + t.duo(720, 434, 464, 'Somebody else decided', 'How each part works', { on: 6, now: ['6@somebody'], wait: '@somebody' }, RED, 0, { on: 6, wait: '@work' });
+    return { s: s, dy: 2, go: d.go };
   };
+
+  // step 4: the flat, one time. The lamp goes on and off, and its wire is in the wall
   S[4] = function () {
-    var L = h.A(3, 46), s = h.flat({ wire: o('2@wire', '') , lamp: '1@lamp' }), X = 700, W = 484, i, t0 = k.when(1, '@flickers');
-    for (i = 0; i < 4; i++) s += part('<ellipse cx="' + L[0] + '" cy="' + (L[1] - 88) + '" rx="' + 46 + '" ry="36" fill="#F3D9A4" opacity=".55"/>', KP({ on: 1, wait: t0 + i * 700, off: '1@flickers+' + (350 + i * 700) }));
-    s += max('2@max') + h.tag('Max', 190, 610, o(0, '2@max')) + h.tag('Where does it go?', 370, 610, o('2@guess', '.'));
-    s += h.paper(X, 130, W, 260, 'What the model gets', C.teal, o('3@agent', '.')) + h.row(X, 236, W, 'The question', '', o('3@agent')) + h.row(X, 288, W, 'The words of Max', '', o('3@agent')) + h.row(X, 340, W, 'A text of the framework', '', o('4@text', '4@text'));
-    s += h.ar('M942,402 V448', [942, 460], o('4@strange'), { a: 90 }) + h.card(X, 474, W, ['The agent does something strange'], o('4@strange', '.'), h.RED) + h.tag('Max never saw it', X + W / 2, 590, o('4@never', '.'));
+    var s = h.flat({ lamp: '3@lamp', chair: '2@sit', table: '2@eat', wire: { on: 4, now: ['4@wires'], wait: '@wires' } });
+    s += h.fig('Max', h.A(-44, 28)[0], h.A(-44, 28)[1], 1.45, { on: 0, now: ['1@max', '4@max'] }, {});
+    s += t.duo(790, 130, 394, 'A flat with furniture', 'He rents it', { on: 1, now: ['1@flat'], wait: '@flat' }, '#8DA3C4', 0, { on: 1, wait: '@rents' }) + t.duo(790, 236, 394, 'Ready on the first day', 'It saves weeks of work', { on: 2, now: ['2@day'], wait: '@day' }, '#7FA487', 0, { on: 2, wait: '@saves' });
+    s += t.duo(790, 342, 394, 'The lamp goes on and off', 'The wire is in the wall. Where?', { on: 3, now: ['3@lamp', '4@wall'], wait: '@lamp' }, RED, 0, { on: 4, wait: '@wires' }) + t.duo(790, 448, 394, 'His own house', 'He knows each wire, after a year', { on: 5, now: ['5@house'], wait: '@builds' }, '#84749B', 0, { on: 5, wait: '@knows' });
     return { s: s };
   };
+
+  // step 5: the parts get their real names
   S[5] = function () {
-    var s = h.person('Max', 150, 330, 1.35, o(0, '1@max'), {}) + h.tag('Some choices are out of sight', 420, 134, o('2@sight', '.')), X = 640, W = 544;
-    s += h.win(250, 200, 300, 110, 'Bill agent', 'chat', o(0, '3@one')) + h.txt(276, 290, 'has the conversation', o(0)) + h.ar('M400,322 V394', [400, 406], o('3@pass'), { a: 90 }) + h.tag('Handoff', 490, 364, o('3@pass', '.')) + h.win(250, 420, 300, 110, 'Refund agent', 'chat', o('3@another', '3@another')) + h.txt(276, 510, 'carries on', o('3@another'));
-    s += h.paper(X, 112, W, 420, 'The tools that the model sees', C.plum, o(0, '4@model')) + h.mono(X + 26, 214, 'billpay_schedule_payment', o(0)) + h.txt(X + 26, 252, 'from Max', o(0));
-    s += part('<rect x="' + (X + 14) + '" y="286" width="' + (W - 28) + '" height="224" rx="10" fill="#F6E9E4"/>', KP(o('4@extra'))) + h.tag('An extra tool', X + W - 110, 316, o('4@extra', '.')) + h.mono(X + 26, 366, 'transfer_to_refunds_agent', o('5@name')) + h.txt(X + 26, 410, 'and a description', o('5@description')) + h.skel(X + 28, 436, [440, 330], o('5@description'), '#DDBFB5', 20) + h.b(X + 26, 494, 'from the library, not from Max', o('5@library'));
-    s += h.tag('The model reads it on every call', X + W / 2, 580, o('6@reads', '.'));
-    return { s: s };
+    var s = '', X = 96, W = 1088, CC = [X + 30, X + 370, X + 700];
+    s += t.grid(X, 110, W, 54, 84, CC, [['In the flat', { on: 0 }], ['In the code', { on: 1, wait: '@framework' }], ['For example', { on: 1, wait: '@like' }]], [
+      [['The furniture', { on: 1, wait: '@flat' }], ['The parts', { on: 2, now: ['2@parts'], wait: '@parts' }, B, 310], ['Loop, pause, record', { on: 2, now: ['2@loop'], wait: '@loop' }]],
+      [['The wires in the wall', { on: 1, wait: '@flat+200' }], ['The hidden choices', { on: 3, now: ['3@choices'], wait: '@choices' }, B, 310], ['A step that runs again', { on: 4, now: ['4@step'], wait: '@step' }]],
+      [['Your own house', { on: 1, wait: '@flat+400' }], ['Your own loop', { on: 5, now: ['5@build'], wait: '@build' }, B, 310], ['You know each line', { on: 5, wait: '@yourself' }]]], { on: 0 });
+    s += t.duo(X, 454, 532, 'Another hidden choice', 'A text that goes to the model', { on: 4, now: ['4@text'], wait: '@text' }, RED, 0, { on: 4, wait: '@model' }) + t.duo(652, 454, 532, 'Look into the walls', 'Before you move in', { on: 5, now: ['5@look'], wait: '@look' }, NAVY, 0, { on: 5, wait: '@before' });
+    return { s: s, dy: 12 };
   };
+
+  // step 6: the graph, and the saver under it
   S[6] = function () {
-    var s = h.paper(96, 112, 620, 170, 'Anthropic: Building effective agents', C.sand, o(0, '1@anthropic 1@guide')) + h.b(122, 214, '"Start by calling LLM APIs directly"', o('1@start')) + h.txt(122, 254, 'because a framework can hide the prompts', o('1@direct'));
-    s += h.tag('Not: never use a framework', 960, 196, o('2@never', '.'));
-    s += h.win(96, 360, 240, 120, 'Framework', 'code', o(0, '3@framework')) + h.ar('M348,420 H424', [436, 420], o('3@sends')) + h.paper(450, 340, 330, 160, 'The exact request', C.plum, o('3@exact', '3@request')) + h.skel(478, 430, [260, 200, 240], o('3@exact'), 0, 22) + h.ar('M792,420 H888', [900, 420], o('3@sends')) + h.net(1000, 420, .9, '', o(0)) + h.tag('The model', 1000, 522, o(0));
-    s += h.ar('M615,512 V552', [615, 564], o('3@log', '', 9), { a: 90 }) + h.card(450, 578, 330, ['Your log file'], o('3@log', '.'), C.teal);
-    return { s: s };
+    var T = { rx: -11 }, at = function (x, y) { return Object.assign({ x: x, y: y || 238, z: 0 }, T); }, s = '', F = { d: 50, r: 18, fs: 28 };
+    var d = k.d3({ id: 'k6', g: 0, cam: [2500, '50% 34%'], items: [
+      { k: 'a', t: 'Send and wait', sub: 'One message, one pause', w: 360, h: 116, c: 'violet', f: F, at: at(420), up: 130, path: [[2, 'drop', L(2, '@step', 0), 760], [5, 'hop', L(5, '@first', 0)]] },
+      { k: 'b', t: 'Pay', sub: '$84.20', w: 300, h: 116, c: 'blue', f: F, at: at(890), up: 130, path: [[2, 'drop', L(2, '@next', -200), 760], [5, 'hop', L(5, '@second', 0)]] },
+      { k: 'c', t: 'Copy 1', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(420, 392), up: 100, path: [[3, 'drop', L(3, '@saves', 0), 640], [4, 'hop', L(4, '@go', 0)]] },
+      { k: 'd', t: 'Copy 2', w: 190, h: 60, c: 'mint', f: { d: 30, r: 16, fs: 24 }, at: at(890, 392), up: 100, path: [[3, 'drop', L(3, '@work', 0), 640]] }] });
+    s += part(k.logo('langgraph', 124, 128, 40) + k.text(160, 137, 'LangGraph', { s: 'font-weight:650' }), t.KP({ on: 0, now: ['1@langgraph'] })) + part(label(880, 128, 'An agent as a graph'), { on: 1, now: ['1@graph'], wait: '@graph' }) + d.s;
+    s += t.ar('M620,238 H716', [728, 238], { on: 2, now: ['2@arrow'], wait: '@arrow' }) + t.txt(96, 402, 'Checkpointer', { on: 3, now: ['3@checkpointer'], wait: '@checkpointer' }, B);
+    s += t.duo(96, 462, 340, 'It can stop', 'And wait for 3 days', { on: 4, now: ['4@stop'], wait: '@stop' }, '#8DA3C4', 0, { on: 4, wait: '@three' }) + t.duo(470, 462, 340, 'Step 1', 'Sends, and waits for the yes', { on: 5, now: ['5@sends'], wait: '@first' }, '#84749B', 0, { on: 5, wait: '@waits' }) + t.duo(844, 462, 340, 'Step 2', 'Pays', { on: 5, now: ['5@pays'], wait: '@second' }, NAVY, 0, { on: 5, wait: '@pays' });
+    return { s: s, dy: 12, go: d.go };
   };
+
+  // step 7: the lines of one step as blocks. The marker jumps from the pause to the first line
   S[7] = function () {
-    var s = h.ltag('LangGraph', 96, 134, o(0, '1@langgraph 2@langgraph')), x = [96, 490, 884], W = 300, N = [['propose', 'a payment'], ['approve', 'wait for a yes'], ['pay', 'the bill']], T = ['5@propose', '5@wait', '5@pay'], i;
-    for (i = 0; i < 3; i++) s += part(h.hl(x[i], 190, W, 110, 28) + '<rect class="sheet" x="' + x[i] + '" y="190" width="' + W + '" height="110" rx="24"/>', KP(o(i ? '2@graph' : 0, '3@node ' + T[i] + (i === 1 ? ' 6@waiting' : i === 2 ? ' 7@continues' : '')))) + h.b(x[i] + W / 2, 236, N[i][0], o(i ? '2@graph' : 0), 'middle') + h.txt(x[i] + W / 2, 274, N[i][1], o(T[i]), { a: 'middle' });
-    s += h.ar('M408,245 H464', [476, 245], o('3@edge')) + h.ar('M802,245 H858', [870, 245], o('3@edge')) + h.tag('Node: a step', 246, 340, o('3@step', '.', '4@checkpointer')) + h.tag('Edge: what runs next', 836, 340, o('3@next', '.', '4@checkpointer'));
-    s += h.paper(96, 410, 1088, 170, 'Checkpointer', C.teal, o('4@checkpointer', '.'));
-    for (i = 0; i < 3; i++) s += h.ar('M' + (x[i] + 150) + ',312 V382', [x[i] + 150, 394], Object.assign(o(i === 2 ? '7@continues' : '4@saves'), i === 2 ? { wait: k.when(7, '@continues') + 500 } : i ? o('6@stops') : {}), { a: 90 }) + h.txt(x[i] + 26, 528, ['state after propose', 'state at the pause', 'state after pay'][i], Object.assign(o(i === 2 ? '7@continues' : i ? '6@saved' : '4@state', i === 1 ? '6@saved' : ''), i === 2 ? { wait: k.when(7, '@continues') + 700 } : {}));
-    s += h.tag('Stop', 640, 134, o('6@stops', '.', '7@yes')) + h.msg(596, 112, ['yes'], o('7@yes', '7@yes'));
-    return { s: s };
+    var P = { x: 400, y: 286, rx: -7, ry: 13 }, F = { d: 46, r: 16, fs: 26 }, m = function (i) { return v.on(P, { x: -238, y: -56 + i * 86, z: 26 }); }, J = v.on(P, { x: -330, y: 20, z: 120 }), b = L(2, '@starts', 0);
+    var d = k.d3({ id: 'k7', P: P, W: 600, H: 340, g: { d: 84 }, title: 'Step 1: send and wait', cam: [2400, '32% 40%'], items: [
+      { k: 'a', t: '1. send the message', w: 420, h: 66, c: 'violet', c2: 'clay', f: F, x: 36, y: -56, z: -12, path: [[0], [3, 'hop', L(3, '@first', 0), 760, 0, 1]] },
+      { k: 'b', t: '2. pause: wait for the yes', w: 420, h: 66, c: 'sky', c2: 'mint', f: F, x: 36, y: 30, z: -12, path: [[0], [4, 'hop', L(4, '@answer', 0), 760, 0, 1]] },
+      { k: 'c', t: '3. go on', w: 420, h: 66, c: 'white', f: F, x: 36, y: 116, z: -12, path: [[0], [4, 'hop', L(4, '@not', 0)]] },
+      { k: 'm', t: '', w: 44, h: 44, c: 'blue', f: { d: 20, r: 22 }, at: m(1), path: [[0]] }],
+      more: { 0: function () { v.move('k7m', false, [[0, m(1)]]); }, 1: function () { v.move('k7m', false, [[0, m(1)]]); }, 2: function (mv) { v.move('k7m', mv, [[0, m(1)], [b, m(1), v.IO], [b + 420, J, v.IO], [b + 900, m(0)]]); }, 3: function () { v.move('k7m', false, [[0, m(0)]]); },
+        4: function (mv) { var e = L(4, '@pause', 0), g = L(4, '@not', 0); v.move('k7m', mv, [[0, m(0)], [e, m(0), v.IO], [e + 600, m(1), v.IO], [Math.max(g, e + 700), m(1), v.IO], [Math.max(g, e + 700) + 600, m(2)]]); }, 5: function () { v.move('k7m', false, [[0, m(2)]]); }, 6: function () { v.move('k7m', false, [[0, m(2)]]); }, 7: function () { v.move('k7m', false, [[0, m(2)]]); } } });
+    var s = d.s;
+    s += t.duo(760, 116, 424, 'You think', 'It goes on at line 2', { on: 1, now: ['1@where'], wait: '@where' }, '#8DA3C4', 0, { on: 2, wait: '@line' }) + t.duo(760, 222, 424, 'LangGraph', 'Starts the step at line 1', { on: 2, now: ['2@langgraph'], wait: '@langgraph' }, RED, 0, { on: 2, wait: '@starts' }) + t.duo(760, 328, 424, 'Messages: 2', 'The first line ran two times', { on: 3, now: ['3@second'], wait: '@out' }, RED, t.BAD, { on: 3, wait: '@second' });
+    s += t.duo(96, 482, 532, 'Not a fault: it is in the documents', '“The node restarts from the beginning”', { on: 5, now: ['5@documents'], wait: '@fault' }, '#7FA487', 0, { on: 5, wait: '@clearly' }) + t.duo(652, 482, 532, 'A line that pays, in this place', 'Also runs two times', { on: 6, now: ['6@pays', '6@two'], wait: '@pays' }, RED, 0, { on: 6, wait: '@two' });
+    return { s: s, dy: 2, go: d.go };
   };
+
+  // step 8: the pull request and the count
   S[8] = function () {
-    var I = '&#160;&#160;', X = 720, W = 464, s = h.code(150, 150, 520, 'The approve step (shortened)', [[tok.k('def') + ' approve(state):', 0], [I + 'print(' + tok.s('"approve starts"') + ')', 0, '3@first 4@first 6@write'], [I + 'answer = interrupt(...)', 0, '2@stopped'], [I + tok.k('return') + ' answer == ' + tok.s('"yes"'), 0]], o(0));
-    s += h.tag('Here?', 606, 318, o('2@stopped', '.', '3@again')) + h.tag('Or somewhere else?', 410, 440, o('2@somewhere', '.', '3@again'));
-    s += part(k.arrow('M138,318 H104 V278 H124', [136, 278], NAVY, {}), Object.assign({}, o('3@again'), { cls: 'draw keep' })) + h.tag('Again from its first line', 410, 440, o('3@again', '.'));
-    s += h.paper(X, 150, W, 268, 'The output of the lab', C.teal, o(0, '4@lab'));
-    [['approve node starts (run 1)', '0', '4@two 5@print'], ['paused with: ...', '0', ''], ['approve node starts (run 2)', '4@two', '4@two 5@print']].forEach(function (q, i) { var y = 252 + i * 48; s += part(k.hi(X + 12, y - 8, W - 24) + k.mono(X + 26, y, q[0]), Object.assign({}, o(q[1], q[2]), { cls: 'code', wait: q[1] === '0' ? 0 : k.when(4, q[1].slice(1)) + i * 200 })); });
-    s += h.card(150, 520, 440, ['A print, two times', 'no harm'], o('5@print', '.'), C.teal) + h.badge(550, 567, 1, o('5@harm')) + h.card(720, 520, 464, ['A write, two times', 'two payments'], o('6@write', '6@two'), h.RED) + h.badge(1144, 567, 0, o('6@two'));
-    return { s: s };
-  };
-  S[9] = function () {
-    var L = function (x, rows, now) { return rows.map(function (r, i) { return [r[0], r[1], r[2]]; }); }, s = '';
-    s += h.code(96, 112, 520, 'Two writes', [['save_payment()', 0], ['interrupt(...)', 0]], o(0), 44, h.RED) + h.badge(576, 148, 0, o(0)) + h.code(664, 112, 520, 'One write', [['interrupt(...)', '1@put', '1@pause'], ['save_payment()', '1@put', '1@write']], o('1@put', '1@after'), 44, C.teal) + h.badge(1144, 148, 1, o('1@after'));
-    s += h.paper(96, 330, 520, 250, 'Or: a key', C.sand, o(0, '2@key')) + h.row(96, 436, 520, 'write 1: BILL-1001', 'saved', o('2@key')) + h.row(96, 490, 520, 'write 2: BILL-1001', 'no change', o('2@second', '2@second 2@nothing')) + h.note(122, 554, 'Example key', o('2@key'));
-    s += h.paper(664, 330, 520, 250, 'The saved state', C.plum, o('3@state', '.')) + h.row(664, 436, 520, 'In memory only', '', o('3@memory', '3@memory 3@restart')) + h.txt(1100, 436, 'lost at a restart', o('3@restart'), { a: 'end' }) + h.badge(1140, 428, 0, o('3@restart')) + h.row(664, 506, 520, 'In a database', '', Object.assign(o('3@loses'), { wait: k.when(3, '@loses') + 300 })) + h.txt(1100, 506, 'stays', Object.assign(o('3@loses'), { wait: k.when(3, '@loses') + 300 }), { a: 'end' }) + h.badge(1140, 498, 1, Object.assign(o('3@loses'), { wait: k.when(3, '@loses') + 300 }));
-    return { s: s };
+    var s = '', X = 96, W = 1088, row = function (i, sign, tx, o) { var y = 166 + i * 44, add = sign === '+'; return part('<rect class="hl" x="' + (X + 16) + '" y="' + (y - 4) + '" width="' + (W - 32) + '" height="42" rx="8"/><rect x="' + (X + 20) + '" y="' + y + '" width="' + (W - 40) + '" height="34" rx="6" fill="' + (add ? '#E3F3E9' : '#F9E6E0') + '"/>' + k.mono(X + 36, y + 25, sign + '  ' + tx), t.KP(o)); };
+    s += w.pr(X, 98, W, 252, 'Send in a step of its own', 96, { on: 0, now: ['1@two'] });
+    [['-', 'graph:  send_and_wait  ->  pay', 1, '@first', []], ['+', 'graph:  send  ->  wait  ->  pay', 1, '@makes', ['1@steps']], ['+', 'send:   sends the message', 2, '@sends', ['2@sends']]].forEach(function (r, i) { s += row(i, r[0], r[1], { on: r[2], now: r[4], wait: r[3] }); });
+    s += t.term(X, 356, W, 146, 'Terminal: message_twice.py', { on: 4, now: ['4@runs'], wait: 0 }) + t.cmd(X + 12, 438, W - 24, 'send and wait in one step    messages: 2', { on: 4, now: ['4@old'], wait: '@old' }, 1) + t.cmd(X + 12, 478, W - 24, 'send in a step of its own    messages: 1', { on: 4, now: ['4@new'], wait: '@new' });
+    s += t.duo(X, 520, 532, 'Before a pause: change nothing', 'Do not send, do not pay', { on: 5, now: ['5@rule', '5@nothing'], wait: '@rule' }, NAVY, 0, { on: 5, wait: '@nothing' }) + t.duo(652, 520, 532, 'Not possible? Use a key', 'Your code skips the second one', { on: 6, now: ['6@key', '6@skips'], wait: '@key' }, '#7FA487', 0, { on: 6, wait: '@skips' });
+    s += part(label(640, 320, 'After the yes, only “wait” starts again'), { on: 3, off: 4, now: ['3@only'], wait: '@only' });
+    s += t.note(1184, 641, 'Our run with LangGraph 1.3.3', { on: 4, wait: '@old' }, 'end');
+    return { s: s, dy: 0 };
   };
 })();

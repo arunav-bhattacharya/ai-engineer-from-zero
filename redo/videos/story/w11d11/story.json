@@ -1,29 +1,25 @@
 {
  "slug": "w11d11-concept",
  "lesson": "w11d11",
- "title": "Long context without quadratic cost",
+ "title": "Long context: what the model really reads",
  "claim": "If each token reads all earlier tokens, twice the text is almost four times the work. A window makes it cheap, but it forgets, so test a fact from page two.",
- "idea": "Nina gives a long rental contract to a chat app, and the app misses a rule on page two. In a hospital, the nurse of each shift reads only the last four pages at the bed, because the time is short. The ward doctor reads the full file, because the doctor decides when Nina goes home. A model does the same with window layers and global layers.",
+ "idea": "A contract app does not find a rule on page two, although the contract fits into the model. Nina, the developer, gets the issue. The comparison comes one time: a hospital file, with nurses who read the last four pages and a ward doctor who reads all. After it, only the work of Nina: what attention costs, window layers and global layers, the config file, a test with one fact in three places, the limit of her server, and the choice between the full text and a search.",
  "map": [
   [
    "A token",
    "One page of the file"
   ],
   [
-   "A window layer: each token reads only the last few",
-   "The nurses, one for each shift"
+   "A window layer",
+   "The nurses, who read the last pages"
   ],
   [
-   "The memory of a window layer, with a fixed number of places",
+   "A global layer",
+   "The ward doctor, who reads all pages"
+  ],
+  [
+   "The KV cache of a window layer",
    "The clipboard with four pages"
-  ],
-  [
-   "A global layer: each token reads all before it",
-   "The ward doctor"
-  ],
-  [
-   "The memory of a global layer, which grows with each token",
-   "The full file on the desk of the doctor"
   ],
   [
    "The rule that the model misses",
@@ -31,229 +27,252 @@
   ]
  ],
  "limits": [
-  "A layer also gives its result to the next layer, so a weak trace of page two can still arrive. Step 11 says it.",
-  "Attention sinks have no partner in the hospital, so step 12 shows them flat.",
-  "The answer in step 1 is an example. The counts, the memory and the tests in step 14 are real runs on our computer."
+  "A layer also gives its result to the next layer, so a weak trace of page two can still arrive. Step 8 says it.",
+  "Attention sinks have no partner in the hospital, so step 9 shows them as blocks.",
+  "The answer in step 1 is an example. The counts, the memory and the tests are real runs on our computer."
  ],
- "poster": "7.5",
+ "poster": "6.9",
+ "fine": [
+  "meaning",
+  "morning",
+  "thing",
+  "nothing",
+  "during",
+  "context"
+ ],
  "say": {
-  "KV": "K V",
-  "7B": "seven B"
+  "AI": "A I",
+  "KV": "K V"
  },
- "fine": [],
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "job": [
+   11,
+   12,
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   10,
+   13
+  ],
+  "hard": {
+   "why a long text is so much work": [
+    3
+   ],
+   "what a window layer does not see": [
+    4,
+    6
+   ],
+   "what the first tokens do": [
+    9
+   ],
+   "how to read the config": [
+    10
+   ],
+   "how to test what a model finds": [
+    11,
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "The rule on page two",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Nina with her phone and the chat app. She sends the contract, and the answer says that it has no rule about dogs. At the right page two of the contract opens with the rule. Below, the text fits into the limit of the model.",
+   "title": "The rule that the app skips",
+   "picture": "A customer asks a contract app about a dog. Many pages stand in a row, and a glass frame covers only the last ones. Page two, with the rule, stays outside. Then a second, long glass covers all pages, and the rule is found.",
    "lines": [
-    "Nina wants to rent a flat, and the contract has more than forty pages.",
-    "She gives it to a chat app and asks: can I keep a dog?",
-    "The app answers: the contract does not say anything about dogs.",
-    "But page two has this rule: the tenant must not keep dogs.",
-    "The model in the app can take thirty-two thousand tokens: small pieces of text.",
-    "The contract has only twenty-eight thousand, so it fits.",
-    "Why does the model not find the rule on page two?"
+    "A customer asks your contract app: can I keep a dog in this flat?",
+    "The app says: the contract does not mention dogs.",
+    "But page two has the rule: no dogs.",
+    "The full contract went into the AI model, and no error came.",
+    "But some models and some servers read mostly the last part, because this is much less work.",
+    "Long context means that a very long text goes in. It does not mean that the model finds each fact.",
+    "In this video, you see what a long text costs, what a model skips, and how to test yours."
+   ],
+   "open": {
+    "problem": "A contract app does not find a rule on page two, although the full contract went into the model and no error came.",
+    "topic": "Long context",
+    "promise": "You see what a long text costs, what a model skips, and how to test your own model."
+   }
+  },
+  {
+   "title": "The number on the model card",
+   "picture": "The issue on GitHub, the size of the contract, and the model card. The contract fits, and the rule is still lost.",
+   "lines": [
+    "Nina is the developer of this app, and the wrong answer is now an issue on GitHub.",
+    "She counts the contract: thirty thousand tokens. Tokens are small pieces of text.",
+    "The model card says thirty-two thousand, so the contract fits.",
+    "But this number only says how much text goes in.",
+    "So Nina looks at how a model reads a text."
    ]
   },
   {
    "title": "Each token looks back",
-   "beat": "PAIN",
-   "shows": "Software",
-   "picture": "A row of twelve tokens. Under it a grid fills row by row: one read, two reads, twelve reads. Beside it the grid for twenty-four tokens, with squares of the same size.",
+   "picture": "Twelve tokens as a triangle of reads, then twenty-four tokens as a much larger one.",
    "lines": [
     "A model works in layers, one after the other.",
-    "In a layer, each token looks back at all tokens before it, and this is called attention.",
-    "Take a short text with twelve tokens.",
-    "The first token reads only itself, the second reads two, and the last one reads all twelve.",
+    "In a layer, each token looks back at all tokens before it. This is called attention.",
+    "In a text with twelve tokens, the first one reads only itself, and the last one reads all twelve.",
     "Together, that is seventy-eight reads.",
-    "A text with twenty-four tokens needs three hundred.",
-    "So twice the text is almost four times the work."
-   ]
-  },
-  {
-   "title": "One more page for each shift",
-   "beat": "PAIN",
-   "shows": "Hospital",
-   "picture": "A hospital room with Nina in bed and a nurse. At the right the pages that each nurse reads grow as columns: one, two, up to twelve.",
-   "lines": [
-    "Nina once saw the same problem in a hospital.",
-    "She had a broken leg, and she stayed there for some days.",
-    "The first page of her file is about the leg, and each shift adds one more page.",
-    "Say that each nurse reads the full file when the shift starts.",
-    "The first nurse reads one page, and the twelfth nurse reads twelve.",
-    "Twelve nurses read seventy-eight pages, the same number as before.",
-    "If Nina stays twice as long, the nurses read three hundred pages."
+    "With twenty-four tokens, it is three hundred. So twice the text is almost four times the work."
    ]
   },
   {
    "title": "The clipboard at the bed",
-   "beat": "SHOW",
-   "shows": "Hospital",
-   "picture": "The same room, now with a clipboard at the bed. At the right the clipboard from the front with four places. A new page comes in, and the oldest one leaves.",
+   "picture": "A hospital room: a nurse, a bed, and a clipboard with the last four pages of the file. Page two is not on it.",
    "lines": [
-    "A nurse has many patients, and only a few minutes when the shift starts.",
-    "So a clipboard hangs at the bed, with the last four pages of the file.",
-    "When a new page comes, the oldest of the four leaves the clipboard.",
-    "Now each nurse reads four pages at most, and twelve nurses together read forty-two.",
-    "For most things this is enough: the last night, the pain, the next medicine.",
-    "And if Nina stays longer, a nurse still reads only four pages."
-   ]
-  },
-  {
-   "title": "The way home",
-   "beat": "BREAK",
-   "shows": "Hospital",
-   "picture": "Nina stands beside the bed on crutches. The four pages on the clipboard are good, and a taxi is ordered. Then page two appears alone, far from the clipboard: third floor, no lift.",
-   "lines": [
-    "One morning, Nina can go home.",
-    "The last four pages look good: little pain, and she walks well on crutches.",
-    "So the nurse prepares everything, and a taxi comes at two o'clock.",
-    "But page two says: Nina lives on the third floor, and the house has no lift.",
-    "She cannot climb three floors on crutches yet.",
-    "This page left the clipboard long ago, so the nurse does not see it at the bed."
+    "Think of a hospital. A patient gets a file, and each shift adds one page.",
+    "If each nurse reads the full file, the work grows like the reads of the tokens.",
+    "So a clipboard hangs at the bed, and it holds only the last four pages.",
+    "For most questions, this is enough.",
+    "But can the patient go home? Page two says: third floor, and no lift. The nurse does not see it."
    ]
   },
   {
    "title": "One person reads all pages",
-   "beat": "SHOW",
-   "shows": "Hospital",
-   "picture": "The desk of the ward doctor with the full file. The doctor finds page two. Then Nina learns to climb stairs, and the taxi comes one day later.",
+   "picture": "The ward doctor with the full file at the desk. Then each part gets its name in the model.",
    "lines": [
-    "The ward doctor has the full file on the desk.",
-    "The doctor decides when a patient goes home, and reads all pages before that.",
-    "On page two, the doctor finds the third floor without a lift.",
-    "So Nina first learns to climb stairs on crutches, and she goes home one day later.",
-    "Not every nurse needs the full file, but one person must read all pages."
-   ]
-  },
-  {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Left the hospital, right the model. Row by row: page and token, nurses and window layer, clipboard and small memory, doctor and global layer, full file and growing memory.",
-   "lines": [
-    "A model can share the work in the same way.",
-    "A page of the file is a token.",
-    "The nurses are a window layer: each token reads only the last few tokens.",
-    "The clipboard is the memory of this layer, with a fixed number of places.",
-    "The ward doctor is a global layer: each token reads all tokens before it.",
-    "The full file is the memory of this layer, and it grows with each new token.",
-    "This memory of a layer is called the KV cache."
+    "The ward doctor reads the full file, and finds page two.",
+    "A model can share its work like this. The nurses are window layers: they read the last tokens.",
+    "The doctor is a global layer, and it reads all tokens.",
+    "The pages that a layer keeps are its memory. The name of this memory is KV cache."
    ]
   },
   {
    "title": "A window of four",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The same row of twelve tokens and the same grid as before, now with a window that moves down. The rule stands in token three, the question in token twelve.",
+   "picture": "Twelve tokens as blocks. A glass frame covers the last four. The rule in token three stands outside.",
    "lines": [
-    "Look again at the text with twelve tokens, now with a window of four.",
+    "Look at a window layer with twelve tokens and a window of four.",
     "Each token reads itself and the three tokens before it.",
-    "That is forty-two reads, not seventy-eight.",
-    "Now put the rule about dogs into token three, and the question of Nina into the last token.",
-    "The last token reads only tokens nine to twelve.",
-    "The rule stands outside this window, so the last token does not see it directly."
+    "That is forty-two reads, and not seventy-eight.",
+    "Now the rule about dogs is in token three, and the question is in the last token.",
+    "The last token reads only nine to twelve, so this layer does not see the rule."
    ]
   },
   {
-   "title": "One more line of code",
-   "beat": "PROOF",
-   "shows": "Code",
-   "picture": "The lines of the program at the left. At the right its real output: the count and the last row for each picture.",
+   "title": "What a window saves",
+   "picture": "Two towers of reads for a very long text, then two towers of memory.",
    "lines": [
-    "A small program draws these pictures, and one line of its code makes the difference.",
-    "The first rule says: a token reads only itself and the tokens before it.",
-    "The second rule adds the window, so each token reads only the last few.",
-    "We ran the program, and without the window it counted seventy-eight reads.",
-    "The last token has twelve marks, one for each token that it reads.",
-    "With the window it counted forty-two, and the last token has only four marks."
-   ]
-  },
-  {
-   "title": "A long text saves more",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Two bars on one scale for a text of 131,072 tokens: full attention goes over the full width, the window is a small piece. Below the same for a short text.",
-   "lines": [
-    "How much does a window save with a real text?",
-    "Take a text with one hundred thirty-one thousand tokens, as long as a thick book.",
+    "How much does this save? Take a thick book, with one hundred thirty-one thousand tokens.",
     "In one layer, full attention needs eight point six billion reads.",
-    "A window of four thousand tokens needs only half a billion.",
-    "That is sixteen times less work.",
-    "And for a text of twice this length, the window needs only about twice the work."
+    "A window of four thousand tokens needs sixteen times less.",
+    "The memory gets smaller too, because a window layer keeps only its last tokens.",
+    "For this text, the small Gemma model needs two point six gigabytes, and not seventeen."
    ]
   },
   {
    "title": "A summary of a summary",
-   "beat": "BREAK",
-   "shows": "Software",
-   "picture": "Layers as rows of tokens, one above the other. A path climbs from layer to layer and goes back one window each time. The colour of the rule becomes paler with each layer.",
+   "picture": "Three layers as slabs. Each one reaches a little further back, and the fact gets paler.",
    "lines": [
-    "Here the picture of the nurses has a limit.",
-    "A layer gives its result to the next layer, and this result is a kind of summary.",
-    "So the second layer can look back a little further, and the third layer further again.",
-    "The model Mistral 7B has thirty-two layers, each with a window of four thousand tokens.",
-    "In theory, a trace of page two can travel through all these layers to the end.",
-    "But it arrives as a summary of a summary, and small details get lost."
+    "Can a window model find page two at all? Sometimes, a trace of it arrives.",
+    "Each layer gives its result to the next one, so the next layer reaches a little further back.",
+    "In theory, the many layers together reach the start of a long text.",
+    "But the fact arrives as a summary of a summary, and small details get lost."
    ]
   },
   {
    "title": "The first tokens must stay",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The grid with the window. The first two columns light up: each token reads them too. The rule in token three stays outside.",
+   "picture": "Twelve tokens with the window at the end and two more tokens at the start. The rule in token three is still outside.",
    "lines": [
-    "A window has one more problem, and the hospital has nothing like it.",
-    "A model gives a lot of attention to the first tokens of a text, even if they mean nothing.",
-    "Researchers call them attention sinks.",
-    "When the window drops these tokens, the answers of the model become very bad.",
-    "So each token also reads the first two, and our small picture now has fifty-seven reads.",
-    "This keeps the model stable, also in a very long chat.",
-    "But the rule about dogs is in token three, so the last token still does not see it."
+    "A window has one more problem. Models look very often at the first tokens of a text.",
+    "If a window drops them, the answers get very bad.",
+    "Some servers always keep these first tokens. Their name is attention sinks.",
+    "This keeps a long chat stable, but it does not keep the rule about dogs."
    ]
   },
   {
-   "title": "Nurses and a doctor in one model",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "Thirty-four layers as thin bars: twenty-nine light, five navy. Below the memory in scale: with five global layers, with only global layers, and a model with only windows.",
+   "title": "Count the global layers",
+   "picture": "The config file of a model in the editor, and the output of a small program in the terminal.",
    "lines": [
-    "So many new models use both kinds of layers.",
-    "Gemma three from Google, in its small version, has thirty-four layers.",
-    "Twenty-nine of them are window layers, and five are global layers.",
-    "For the text of a thick book, all layers together need two point six gigabytes of memory.",
-    "If every layer reads everything, the same model needs seventeen gigabytes.",
-    "Mistral 7B has only window layers, and half a gigabyte is enough for any length.",
-    "But then no layer keeps page two."
+    "How does Nina see this for a model? She opens its config file.",
+    "This is the config of the small Gemma model. It has thirty-four layers.",
+    "The window is one thousand twenty-four tokens, and only each sixth layer is global.",
+    "So five layers read all, and twenty-nine read only the window.",
+    "An old Mistral model has no global layer. Its memory stays small, but no layer keeps page two."
    ]
   },
   {
-   "title": "One fact in three places",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "A table with three models and three places: start, middle, end. The cells fill with the real results.",
+   "title": "One fact, three places",
+   "picture": "The test file in the editor. A long contract as a strip, with the rule at the start, in the middle and at the end.",
    "lines": [
-    "Does a model find page two? Test it with one fact in three places.",
-    "We trained two very small models to find one number in a short text.",
-    "The first one has only window layers, and it found the number only near the end.",
-    "The second one has one global layer, and it found the number in all three places.",
-    "Then a larger model on our computer read the contract of Nina, with the rule in three places.",
-    "Eight of its layers read everything, and it found the rule each time."
+    "A config shows the design, but only a test shows what the model finds.",
+    "So Nina writes a test with one fact in three places: the start, the middle and the end.",
+    "The text is as long as her real contracts, and the question is always the same.",
+    "For this video, we trained two very small models, and gave them this test.",
+    "The one with only window layers found the fact only at the end.",
+    "The one with a global layer found it in all three places."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "RECAP",
-   "shows": "Both",
-   "picture": "Left the clipboard and the full file, right three rows with what to do. Then the last sentence.",
+   "title": "The limit of your own server",
+   "picture": "The test in the terminal with only the last part of the contract, then with the full text. Two rows of three places.",
    "lines": [
-    "The number on a model card says how much text goes in, not what the model finds.",
-    "So open the config file of your model, and count the global layers.",
-    "Then take your longest text, and put one fact at the start, in the middle and at the end.",
-    "Ask for this fact each time, and compare the answers.",
-    "A window makes a long text cheap, but one part of the model must still read page two."
+    "The model is only the first suspect. The second one is the limit of the server.",
+    "With a small graphics memory, the normal setting of Ollama is only four thousand tokens.",
+    "So Nina tests this case: she sends only the last part of the contract.",
+    "The model misses the rule at the start and in the middle. It says: not mentioned.",
+    "This is the wrong answer from the issue. So her server did cut the text.",
+    "Then she sends the full text. The model reads thirty thousand tokens and finds the rule each time."
+   ]
+  },
+  {
+   "title": "The repair and the pull request",
+   "picture": "The change in the code, the number that the server reports, and the pull request.",
+   "lines": [
+    "So Nina repairs two things.",
+    "The server reports how many tokens it really read. Now the app looks at this number.",
+    "If it is much too small for the text, the app shows an error, and no answer.",
+    "And the test with three places runs before each new version.",
+    "A teammate reads the pull request and says yes, and Nina closes the issue."
+   ]
+  },
+  {
+   "title": "When does a long text make sense?",
+   "picture": "A list that fills row by row: the job at the left, the way at the right.",
+   "lines": [
+    "A summary of a contract needs the full text. A comparison of two versions needs it too.",
+    "Do you look for one fact in many pages? Then a search is cheaper, and gives only the right page.",
+    "The same text for many questions? Then put the text first, so the server can keep its work.",
+    "And one short page needs nothing special."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill row by row, four rules in each, each with its reason.",
+   "lines": [
+    "Do test at the real length of your texts.",
+    "Do put the question after the long text, near the end.",
+    "Do ask for the rule in its own words, so you can check it in the text.",
+    "Do count the memory for all users who ask at the same time.",
+    "Do not trust the number on the model card.",
+    "Do not test only with a fact at the end.",
+    "Do not forget the limit of your own server.",
+    "And do not send the full book for one small question."
+   ]
+  },
+  {
+   "title": "The whole path, and your turn",
+   "picture": "The path as blocks: the long text, window layers, a global layer, the test. Then a sheet with three tasks.",
+   "lines": [
+    "Look at the whole path one more time.",
+    "A long text goes in, and most layers read only its last part.",
+    "A few global layers read all of it, and they need the memory.",
+    "A test shows what the model really finds.",
+    "Now open the config of your own model, and count the global layers.",
+    "Take your longest text, and put one fact at the start, in the middle and at the end.",
+    "Ask for it each time, and compare."
    ]
   }
  ]

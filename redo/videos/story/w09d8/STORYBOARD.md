@@ -1,238 +1,216 @@
 # Multi-agent frameworks: CrewAI and AutoGen: storyboard
 
-**Claim:** A framework gives a team its order and its stop rule. Your code must keep the check and the payment.
+**Claim:** A framework gives a team its order, its shared space and its end. It does not make the answer right, so your code keeps the check and the payment.
 
-**The idea:** Nina wants to pay one power bill, and two agents work on it. She knows two ways to organize people from the summer party of her street: a board with tickets, or a table with a leader and a clock. CrewAI is the board, and a group chat is the table. In both, the helpers only write a note, and Nina keeps the cash box.
+**The idea:** Sam builds a team of two agents for one bill, with two frameworks. He knows two ways to organize people from the summer party of his street: a board with tickets, or a meeting with a leader and a clock. CrewAI is the board, a group chat is the meeting. When an agent does not stop, the limit forces an answer, and this answer can be invented. So the agents only propose, his code checks and pays, and for this job, one agent is enough.
 
 | Real thing | In the story |
 |---|---|
-| The agents | The helpers |
-| The tasks of a crew | The tickets on the board |
-| The rule that picks the next speaker | The leader of the meeting |
-| The rule that ends the chat | The clock |
-| The proposal | The note with the price |
-| Your code with the pay tool | Nina with the cash box |
+| A crew with its tasks | The board with the tickets |
+| A group chat | The meeting at a table |
+| The rule that picks the next speaker | The leader |
+| The rule for the end | The clock |
+| The proposal | The note |
+| Your code with the pay tool | Sam with the cash box |
 
 ## Where the comparison stops
 
-1. People remember the meeting. An agent reads the whole chat again at each turn, and you pay for it. Step 9 says it.
-2. The numbers of calls are one test with a small local model.
+1. People remember the meeting. An agent reads the full chat again at each turn, and you pay for it. Steps 5 and 10 say it.
+2. The numbers of calls are one test with a small local model. The clerk that never stops is a test with a fake model server.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A team for one bill | Flat | 16 s |
-| 2 | Fast to build, real money | Flat | 15 s |
-| 3 | By hand, or with a framework | Flat | 27 s |
-| 4 | A board, or a table | 3D | 24 s |
-| 5 | Two styles of teams | Both | 21 s |
-| 6 | CrewAI: tasks in order | Flat | 25 s |
-| 7 | Two decisions about CrewAI | Flat | 17 s |
-| 8 | One chat, two rules | Flat | 23 s |
-| 9 | The table and the chat | 3D | 25 s |
-| 10 | Which library to take | Flat | 21 s |
-| 11 | Your code keeps the money | Flat | 27 s |
-| 12 | Who opens the cash box | 3D | 16 s |
-| 13 | A clerk that never stops | Flat | 19 s |
-| 14 | The cap forces an answer | Flat | 20 s |
-| 15 | One job, three builds | Flat | 23 s |
-| 16 | Pick by what you control | Flat | 26 s |
-| 17 | When one agent is enough | Flat | 33 s |
-| 18 | The team proposes, your code pays | Flat | 30 s |
+| 1 | The limit makes it guess |  | 41 s |
+| 2 | One bill, two agents |  | 25 s |
+| 3 | What a framework gives you |  | 30 s |
+| 4 | A board, or a table |  | 31 s |
+| 5 | The same parts in the code |  | 29 s |
+| 6 | CrewAI: one task for each agent |  | 25 s |
+| 7 | The crew at work |  | 26 s |
+| 8 | A group chat: two rules |  | 29 s |
+| 9 | Which library for a group chat? |  | 26 s |
+| 10 | Each agent reads everything again |  | 29 s |
+| 11 | The limit gives no error |  | 35 s |
+| 12 | Your code keeps the money |  | 27 s |
+| 13 | One job, three builds |  | 32 s |
+| 14 | When a team is worth it |  | 36 s |
+| 15 | Dos and don’ts |  | 37 s |
+| 16 | The whole picture, and your turn |  | 27 s |
 
-Total: about 6:49.
+Total: about 8:04.
 
-### 1. A team for one bill
+### 1. The limit makes it guess
 
-**Picture:** The bill app of Nina with her message. The clerk and the planner come in at their words.
+**Picture:** Two agents as solid blocks at the ends of a glass table. The messages of the first agent pile up on the table. A heavy limit falls on the pile, and an answer comes out at the other end: pay the bill NONE. It turns to clay. The name of the topic.
 
-1. Nina opens her bill app and writes: pay my power bill in full on its due date.
-2. You decide to build a team for her.
-3. One agent, the clerk, finds the bill.
-4. A second agent, the planner, proposes the payment.
+1. A developer builds a team of two AI agents. It must pay the power bill of a customer.
+2. The first agent looks for the bill, but it asks the same thing again and again.
+3. A limit on the number of calls stops it, and now the second agent must answer.
+4. It has no bill, so it invents one, and it says: pay the bill with the name none.
+5. No error comes. The team is finished, and its answer looks like each other answer.
+6. Such a team is easy to build with a multi-agent framework: a library that connects the agents.
+7. You see what a framework does for you, what it does not do, and when one agent is better.
 
-### 2. Fast to build, real money
+### 2. One bill, two agents
 
-**Picture:** The proposal and the bank account. A wrong proposal moves real money.
+**Picture:** Sam with the issue, his agent of today, and the plan for a team: a clerk and a planner.
 
-1. A framework makes such a team fast to build.
-2. But a wrong proposal can move real money.
-3. So what does the framework do for you, and when is one agent the better choice?
-4. Keep that question in mind.
+1. Sam is the developer of a bill app, and its assistant already pays bills with one agent.
+2. Now his team wants a new version: build it with several agents, and use a framework.
+3. So Sam makes a plan. One agent, the clerk, finds the bill.
+4. A second agent, the planner, reads what the clerk found, and proposes the payment.
+5. He tries two frameworks, and he compares both with his one agent.
 
-### 3. By hand, or with a framework
+### 3. What a framework gives you
 
-**Picture:** You carry text from one agent to the other. Then a frame with four parts takes over.
+**Picture:** A glass box, the framework, that takes four solid blocks: the agents, the shared space, the order, and the end.
 
-1. You can connect the two agents by hand.
-2. You call the clerk, and you paste its answer into the planner's prompt.
-3. You decide who goes next, and you decide when to stop.
-4. A framework for agent teams gives you these parts ready.
-5. It holds the agents and their instructions.
-6. It gives them a shared space.
-7. It has a rule for who works next, and a rule for the end.
+1. Sam can also connect two agents by hand.
+2. Then he calls the clerk, and he puts its answer into the prompt of the planner.
+3. A framework brings the parts for this. It holds the agents and their instructions.
+4. It gives them a shared space, where one agent sees the work of the other.
+5. It has a rule for who works next, and a rule for the end.
+6. The model calls are the same. The framework only decides when they happen, and with which text.
 
 ### 4. A board, or a table
 
-**Picture:** A room with a board of tickets, then a table with helpers, a leader and a clock.
+**Picture:** The hall of the street party with a board of tickets, then a meeting at a table with a leader and a clock.
 
-1. Nina knows two ways to organize people, because she plans the summer party of her street.
+1. Sam knows two ways to organize people, because he plans the summer party of his street.
 2. The first way is a board on the wall, with one ticket for each helper.
-3. One helper finishes a ticket, and gives the result to the next helper.
-4. The second way is a meeting at a table.
-5. A leader says who speaks next, and a clock ends the meeting.
+3. One helper finishes a ticket, and gives the result to the next one.
+4. The second way is a meeting at a table, where a leader says who speaks next.
+5. A clock ends the meeting, even if nobody is finished.
+6. And in both ways, the helpers only write a note. Sam alone opens the cash box.
 
-### 5. Two styles of teams
+### 5. The same parts in the code
 
-**Picture:** Left the tickets, right the shared chat. Both end in a proposal, then a person, then your code.
+**Picture:** A table with two columns: at the party, in the code.
 
-1. Two styles are common.
-2. CrewAI works like a project team with tickets: each agent gets a task.
-3. A group chat works like a meeting: the agents speak in turns.
-4. On the page, you build the same helper in both styles.
-5. In both, the agents only propose.
-6. A person approves, and then your code pays.
+1. Now the same in the code. The board is a crew, the team of the framework CrewAI.
+2. The meeting is a group chat, for example in the Agent Framework of Microsoft.
+3. The leader is the rule that picks the next speaker, and the clock is the rule for the end.
+4. The note is a proposal, and Sam with the cash box is your own code.
+5. One thing is different: people remember a meeting, but an agent reads the full chat each time.
 
-### 6. CrewAI: tasks in order
+### 6. CrewAI: one task for each agent
 
-**Picture:** Role, goal and backstory become the system prompt. Two tasks, and the result goes into the next prompt.
+**Picture:** The code of the crew in the editor: two agents, two tasks, one crew.
 
-1. In CrewAI, a team is called a crew.
-2. You give each agent a role, a goal and a short backstory.
-3. CrewAI turns them into the system prompt, the instructions that the model reads first.
-4. Task one goes to the clerk: find the power bill.
-5. Task two goes to the planner: propose one payment.
-6. The tasks run in order, and CrewAI pastes the clerk's result into the planner's prompt.
+1. Sam starts with CrewAI. He gives each agent a role and a goal.
+2. Then he writes two tasks. Task one, for the clerk: find the bill.
+3. Task two, for the planner: propose one payment. Its context is task one.
+4. So CrewAI puts the result of the clerk into the prompt of the planner.
+5. At the end, he puts the agents and the tasks into one crew, and he starts it.
 
-### 7. Two decisions about CrewAI
+### 7. The crew at work
 
-**Picture:** Two switches: memory and usage data.
+**Picture:** The terminal with the real run: a proposal, three model calls, and the question to the person.
 
-1. Two extras need a decision from you.
-2. The memory feature makes extra model calls to decide what to save.
-3. And CrewAI sends anonymous usage data to its makers, unless you turn that off.
-4. In a crew, the list of tasks decides who works next.
+1. We ran this crew with a small model on our computer.
+2. The clerk called its tool and found the bill, eighty-four dollars and twenty cents.
+3. The planner proposed this payment, and the full run needed three model calls.
+4. Two things in CrewAI need a decision. Its memory makes more model calls to choose what it keeps.
+5. And it sends usage data to its makers, with no names, until you switch this off.
 
-### 8. One chat, two rules
+### 8. A group chat: two rules
 
-**Picture:** The shared chat with turns of the clerk and the planner, and the two rules beside it.
+**Picture:** The code of the group chat in the editor: who speaks next, and when it ends.
 
-1. A group chat has no list of tasks.
-2. The clerk and the planner share one conversation.
-3. Each agent reads all of it, adds one message, and then the next agent speaks.
-4. Two rules control this chat.
-5. The first rule picks the next speaker.
-6. The second rule ends the chat, for example after six messages, or when the proposal is ready.
+1. The second way is a group chat. It has no tasks, only one conversation.
+2. Each agent reads all of it, and adds one message.
+3. Sam writes two rules. The first one picks the next speaker: the clerk, then the planner.
+4. The second one ends the chat: when the planner writes a proposal, or after four turns.
+5. This rule looks only at the planner. So a wrong word of the clerk cannot end the chat.
+6. This run needed three model calls too.
 
-### 9. The table and the chat
+### 9. Which library for a group chat?
 
-**Picture:** The table again. The helpers, the leader and the clock get the names of the software.
+**Picture:** Three libraries in three rows: AutoGen, Agent Framework, AG2.
 
-1. A group chat works like the table of Nina.
-2. The helpers at the table are the agents.
-3. The leader is the rule that picks the next speaker.
-4. The clock is the rule that ends the chat.
-5. But the picture is not exact.
-6. People remember the meeting, and an agent reads the whole chat again each time it speaks.
-7. You pay for each of these reads.
+1. You find many examples of group chats with AutoGen, an older library of Microsoft.
+2. But Microsoft does not build new things for it, and its code is now archived.
+3. The next one is called Microsoft Agent Framework, and new projects start there.
+4. A third name is AG two, a copy of AutoGen that volunteers continue.
+5. So before you copy an example, look at the name of the library, and at its last release.
 
-### 10. Which library to take
+### 10. Each agent reads everything again
 
-**Picture:** AutoGen in maintenance, its archive in November 2026, and Agent Framework as the successor.
+**Picture:** The chat as a stack of solid messages that grows. Each turn sends the full stack to the model.
 
-1. Many teams know this style from AutoGen, a library from Microsoft.
-2. But AutoGen gets only maintenance, and Microsoft archived its code in November twenty twenty-six.
-3. Its successor is Microsoft Agent Framework.
-4. Start new projects with that one, and use AutoGen only to read older code.
-5. In a group chat, always write the rule that ends it.
+1. A team has a price, and it is the text.
+2. In turn one, the clerk reads the request.
+3. In turn two, the planner reads the request and the message of the clerk.
+4. With each turn, the chat gets longer, and the next agent reads all of it again.
+5. CrewAI also adds its own words. In an offline test, it sent about twice as much text.
+6. You pay for each of these words, and you do not see them in your code.
 
-### 11. Your code keeps the money
+### 11. The limit gives no error
 
-**Picture:** The proposal goes through the check and the yes of Nina, and only then to the pay tool.
+**Picture:** The run with the clerk that never stops: four tool calls, the text of the framework, and the proposal with the bill NONE.
 
-1. Now the planner proposes to pay Nina's power bill.
-2. Who lets the money move?
-3. Not the agents, because they have no tool that pays.
-4. Your code takes over.
-5. First it checks that the bill belongs to Nina and is unpaid.
-6. It also checks that the amount is not more than she owes.
-7. Then Nina sees the exact payment and says yes.
-8. Only then does your code pay.
+1. In our run, the clerk found the bill. But what if an agent does not stop?
+2. We tried this with a fake model that calls its tool each time and never answers.
+3. Each framework has a limit for this, the step cap. We set it to four calls for each agent.
+4. At the limit, CrewAI gives no error. It tells the agent: give your best final answer now.
+5. The planner got no bill from the clerk, so it proposed one with the name none.
+6. So a limit protects your money for model calls. It does not protect the money of the customer.
 
-### 12. Who opens the cash box
+### 12. Your code keeps the money
 
-**Picture:** A helper gives a note to Nina. The cash box stays with her.
+**Picture:** Three gates of glass: the check in code, the yes of a person, and the payment. The wrong proposal falls at the first gate.
 
-1. At the party, the helpers do not hold the money.
-2. A helper writes a note: what to buy, and what it costs.
-3. Nina reads the note, and she compares it with her list.
-4. Only she opens the cash box.
+1. So Sam gives the agents only tools that read. No agent can pay.
+2. The team proposes, and then his own code works.
+3. First it checks the proposal: is it a bill of this customer, is it open, is the amount right?
+4. The bill with the name none stops here.
+5. Then the customer sees the exact payment, and says yes or no.
+6. Only after a yes, the code pays, with exactly the same values.
 
-### 13. A clerk that never stops
+### 13. One job, three builds
 
-**Picture:** The clerk calls the same tool again and again, up to the cap.
+**Picture:** A table: one agent, the crew, the group chat, with agents, calls and text.
 
-1. You also set a step cap, a limit on how often an agent can call its tools.
-2. In one test with a fake model, the clerk called its search tool again and again.
-3. Pause, and make a guess.
-4. What does the framework do at the cap: does it stop with an error?
+1. Now Sam compares the three builds for the same bill.
+2. His own loop has one agent, and it needs three model calls: find, ask for the payment, and answer.
+3. The crew needs three calls, and so does the group chat, each with two agents.
+4. So the team saved no call, and CrewAI also adds its own text to each prompt.
+5. And when an answer is wrong, he must read two prompts, and also the text of the framework.
+6. Sam keeps his one agent, and he writes these numbers into the issue.
 
-### 14. The cap forces an answer
+### 14. When a team is worth it
 
-**Picture:** The real message of the cap, the proposal NONE, and the check that blocks it.
+**Picture:** Three questions from top to bottom, each with the best choice at the right.
 
-1. It gives no error.
-2. It makes the agent answer anyway, and that answer can be wrong.
-3. In our test, the planner then proposed a bill that does not exist.
-4. The check in the code blocked it before Nina saw it.
-5. A step cap forces an answer, so check every result after the run.
+1. When is a team the better choice?
+2. Does each step need the result of the step before? Then take one agent with tools.
+3. Can parts of the work run at the same time, and can code check each one? Then take a team.
+4. For example, thirty statements to read: one agent for each, and code checks each sum.
+5. Then pick the framework by what you want to control.
+6. For roles and tasks, take CrewAI. For turns in one chat, take Agent Framework.
+7. LangGraph is the third way: you draw the steps as a graph, and each agent is one step in it.
 
-### 15. One job, three builds
+### 15. Dos and don’ts
 
-**Picture:** Three builds with three model calls each.
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
 
-1. Did the team do the job better than one agent?
-2. For this small job, it saved nothing.
-3. Your own loop, with one agent, needs three model calls when the model behaves.
-4. It finds the bill, schedules the payment and replies.
-5. The crew needed three calls in our test.
-6. The group chat needed three too, and each of them has two agents.
+1. Do build the job with one agent first, and count its calls.
+2. Do set a limit for each agent, and one for the full run.
+3. Do check each result in code, because a limit can force an answer.
+4. Do let only the last agent end the chat. Then no other word can stop it.
+5. Do not give an agent a tool that pays, also when the framework can ask a person.
+6. Do not believe the call counter of a framework before you test it with the log of the model.
+7. And do not copy an old example before you know if the library still lives.
 
-### 16. Pick by what you control
+### 16. The whole picture, and your turn
 
-**Picture:** The text of the crew against the text of the chat, then three choices.
+**Picture:** The team in its glass box, the proposal, the check, the person, and the payment. Then three things to do.
 
-1. But the crew sent a little more than twice as much text as the group chat.
-2. We measured that offline, with a fake model server.
-3. Most of the extra text was CrewAI's own wording.
-4. So pick by what you must control.
-5. For roles and tasks, take CrewAI.
-6. For turns in a shared chat, take Agent Framework.
-7. For steps that you draw as a graph, take LangGraph.
-
-### 17. When one agent is enough
-
-**Picture:** A chain of steps for one agent, and parallel parts with a check for a team.
-
-1. In a payment, each step needs the step before.
-2. A second agent reads the same text again, and you pay for each read.
-3. A wrong answer is also harder to trace.
-4. So for Nina's bill, one agent with tools is enough.
-5. Most agents in real use stay small.
-6. In one study, sixty-eight percent of them ran at most ten steps before a person stepped in.
-7. A team is worth its price when the work has parallel parts, and a checker can verify each part.
-8. Without both, take one agent.
-
-### 18. The team proposes, your code pays
-
-**Picture:** What the framework gives, what it does not protect, and the task.
-
-1. What does a framework do for you?
-2. It gives a team its order, its shared space and its stop rule.
-3. It does not protect Nina's money.
-4. Let the agents read and propose, and keep the payment in your code.
-5. Check every result, because a cap forces an answer.
-6. Use one agent when each step needs the step before.
-7. Now go to the lab on the page.
-8. Set a very low step cap, and read what the crew proposes.
+1. Look at the whole picture one more time.
+2. The framework decides who works next, what they share, and when they stop.
+3. The team only proposes. Your code checks, a person says yes, and your code pays.
+4. Now take the crew of this lesson, and set its limit to one.
+5. Read what it proposes, and see if your check stops it.
+6. Then do the same job with one agent, and count the calls of both.

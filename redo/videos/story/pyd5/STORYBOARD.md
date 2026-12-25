@@ -1,235 +1,229 @@
 # Errors, HTTP and async: storyboard
 
-**Claim:** Expect each fault by name, close what you open, repeat only what can get better, and let slow calls wait together.
+**Claim:** Catch each error by its name, give each call a time limit, repeat only what can get better, and let slow calls wait together.
 
-**The idea:** Victor writes a screen that asks a partner about three payments. One amount is not a number, an answer comes late, and three calls take three seconds. At breakfast he does not wait for the kettle before he puts the bread in the toaster: he starts all three things and waits for them together. Async code does the same with the three calls.
+**The idea:** A support screen asks a partner about three payments, one answer is an error, and the screen stays empty. Victor, a Kotlin developer, repairs it: he catches errors by name, closes what he opens, sets a limit, tries again, and lets three calls wait together. The comparison comes one time: his breakfast.
 
 | Real thing | In the story |
 |---|---|
-| The kettle, the toaster and the pan | The three calls |
+| The kettle, the toaster and the pan | Three calls |
 | Start all three, then wait | gather |
-| One cook in the kitchen | One thread |
-| He looks only at the pan | A blocking call |
+| A new slice for the burnt one | A retry |
+| The end of the wait | A timeout |
 
 ## Where the comparison stops
 
-1. The three things at breakfast all take four minutes, so the numbers are easy. Real calls take different times.
-2. The amounts in the test file are examples.
+1. The breakfast is in step 3, and step 4 gives each part its place. All other steps show software.
+2. Each thing at breakfast takes four minutes, so the numbers are easy. Real calls take different times.
+3. The partner is a small fake service on your own Mac (pya/fake_api.py).
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | So much can go wrong | Flat | 28 s |
-| 2 | One bad amount | Flat | 26 s |
-| 3 | The else branch | Flat | 24 s |
-| 4 | A name for the problem | Flat | 21 s |
-| 5 | Keep the first cause | Flat | 19 s |
-| 6 | Open it with the word with | Flat | 30 s |
-| 7 | A helper of your own | Flat | 16 s |
-| 8 | A bad answer is no error | Flat | 29 s |
-| 9 | The answer comes late | Flat | 20 s |
-| 10 | Try again, and wait longer | Flat | 25 s |
-| 11 | What never gets better | Flat | 29 s |
-| 12 | Three calls at once | Flat | 21 s |
-| 13 | Breakfast, one thing at a time | 3D | 21 s |
-| 14 | Start all, then wait | 3D | 26 s |
-| 15 | The same in the code | Both | 17 s |
-| 16 | The word await | Flat | 31 s |
-| 17 | Expect each fault | Flat | 29 s |
+| 1 | The screen stays empty |  | 37 s |
+| 2 | Read the error from the bottom |  | 29 s |
+| 3 | Breakfast for one |  | 27 s |
+| 4 | What each part means |  | 19 s |
+| 5 | Catch the error that you expect |  | 32 s |
+| 6 | Give the problem a name |  | 25 s |
+| 7 | Close what you open |  | 25 s |
+| 8 | A bad answer is not an error |  | 29 s |
+| 9 | An answer that comes too late |  | 29 s |
+| 10 | Try again, and wait longer |  | 28 s |
+| 11 | Some errors never get better |  | 29 s |
+| 12 | Three calls wait together |  | 29 s |
+| 13 | The word that you must not forget |  | 26 s |
+| 14 | The full job |  | 26 s |
+| 15 | Do you need async? |  | 27 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 6:52.
+Total: about 8:05.
 
-### 1. So much can go wrong
+### 1. The screen stays empty
 
-**Picture:** Victor and the support screen with three payments. Then the four faults, one after the other.
+**Picture:** A customer with a phone. At the right, the support screen as a solid board with three places. The first answer lands, the second one comes as a red block with 503. The board falls flat, and the first answer slides off. At the name of the topic, three blocks come at the same time, the red one goes back and comes again in green, and all three places are full.
 
-1. Victor writes a support screen in Python.
-2. It asks a partner about three payments, and it must answer in about a second.
-3. But each call takes about one second.
-4. On a busy day, the partner sometimes says that its service is not available.
-5. And in the test file, one amount is not even a number.
-6. How does the screen stay correct and fast when so much can go wrong?
-7. Keep that question in mind.
+1. A customer calls your support team and asks about three payments.
+2. The support screen asks a partner about the first payment, and the answer comes after a second.
+3. Then it asks about the second one, but the partner is busy, and it answers with an error.
+4. Nobody planned for this error, so the script stops, and the screen stays empty.
+5. Even the first answer is lost, and the customer hears: please call again later.
+6. This lesson is about errors, web calls and async code in Python.
+7. You catch each error by its name, set a time limit, try again, and let three calls wait together.
 
-### 2. One bad amount
+### 2. Read the error from the bottom
 
-**Picture:** The test file with one row of letters. The script stops, then the code with except skips the row.
+**Picture:** Victor at the left. The real error report in a terminal, with three parts from the bottom up.
 
-1. Victor adds up the amounts of the test file.
-2. One amount is only letters.
-3. Python cannot make a number from it, so it raises an error, and the script stops.
-4. Victor gets no total.
-5. Kotlin has try and catch.
-6. In Python, the second word is "except".
-7. Victor names the one error that he expects.
-8. He skips the bad row, and the script goes on.
+1. Victor is the developer of this screen, and he opens the log.
+2. He writes Kotlin in his daily work, and this script is in Python.
+3. Python prints a long report, the traceback, and he reads it from the bottom.
+4. The last line has the name of the error: here, the partner answered with the number five oh three.
+5. Above it is the line of code where it happened.
+6. So the script got one bad answer, and it had no plan for it.
 
-### 3. The else branch
+### 3. Breakfast for one
 
-**Picture:** The code with try, except and else. Only the risky line is in try.
+**Picture:** The kitchen of Victor with a kettle, a toaster and a pan. At the right, three bars: one after the other twelve minutes, all at once four minutes.
 
-1. Python also has a branch that Kotlin does not have, with the name "else".
-2. It runs only when the first part had no error.
-3. So Victor puts only the risky line into the try part.
-4. The next step goes into the else part.
-5. Then he cannot catch a fault of that next step by mistake.
-6. Catch the narrowest error that you can.
+1. Victor knows a better plan from his breakfast: water, toast and eggs, four minutes for each.
+2. One after the other, he waits twelve minutes, and the water is cold.
+3. So he starts all three, and then he waits for them together: four minutes.
+4. If a slice of bread burns, he does not stop the breakfast, he puts in a new slice.
+5. And if the kettle is still cold after ten minutes, he stops the wait.
 
-### 4. A name for the problem
+### 4. What each part means
 
-**Picture:** A family tree: Exception, PaymentError, InvalidAmount. Two ways to catch.
+**Picture:** A table with four rows: in the kitchen, in the code.
 
-1. Python calls this problem a value error.
-2. The name says nothing about payments.
-3. So Victor defines his own error, with the name invalid amount.
-4. It is a small class with almost no code.
-5. It belongs to a family, the payment errors.
-6. Then a caller can catch one problem, or the whole family.
+1. The kettle, the toaster and the pan are three calls to the partner.
+2. Start all of them and then wait: this is the function gather.
+3. The new slice is a retry: the script tries one more time.
+4. And the end of the wait is a timeout: after this time, the call stops.
 
-### 5. Keep the first cause
+### 5. Catch the error that you expect
 
-**Picture:** The error report with both errors and the line between them.
+**Picture:** The code with try, except, else and finally. At the right, what each part does. Under it, the real output.
 
-1. But the first error still matters, because it shows the real cause.
-2. Python can connect the two.
-3. With the word "from", the new error carries the old one with it.
-4. The error report then shows both.
-5. Give your problem its own name, and keep the first cause.
+1. First the errors, with a small file: each row has an amount, but one amount is only letters.
+2. Python cannot make a number from letters, so it raises a value error, and the script stops.
+3. Kotlin has try and catch, and in Python the second word is except.
+4. Victor writes the name of the one error that he expects, and he skips this row.
+5. The part else runs only when nothing went wrong, so the sum goes there.
+6. The part finally runs each time, and the script now prints a total.
 
-### 6. Open it with the word with
+### 6. Give the problem a name
 
-**Picture:** The connection: open, work, close. An error jumps over the last line. Then the block with the word with.
+**Picture:** Two solid blocks: ValueError, InvalidAmount. The second one carries the first one inside. The real last lines of the report.
 
-1. The script now opens a connection.
-2. At the end, Victor must close it.
-3. But an error in the middle can jump over the last line, and then the connection stays open.
-4. Kotlin has a function for this, with the name use.
-5. Python has the word "with".
-6. You open something with it, and you do your work in the block under it.
-7. When the block ends, Python runs the clean-up.
-8. It also does this when the block fails.
+1. A value error can come from many places, and the name says nothing about payments.
+2. So Victor makes his own error, a small class with the name invalid amount.
+3. With the word raise, he throws it, as with throw in Kotlin.
+4. And with the word from, the new error keeps the first one as its cause.
+5. The report then shows both, so the next developer sees what happened and why.
 
-### 7. A helper of your own
+### 7. Close what you open
 
-**Picture:** The code of the timing helper with yield and finally.
+**Picture:** A solid block of work between open and close. An error jumps over the close. With the word with, the close always comes.
 
-1. You can also write your own helper, for example to measure the time of a block.
-2. Put its clean-up into a finally part.
-3. Without that, an error skips it again.
-4. If you open something, open it with the word "with".
+1. A web call opens a connection, and at the end, somebody must close it.
+2. But an error in the middle jumps over the last line, and the connection stays open.
+3. After many such errors, no connection is free.
+4. Kotlin has the function use for this, and Python has the word with.
+5. The block under it does the work, and then Python closes the connection, also after an error.
 
-### 8. A bad answer is no error
+### 8. A bad answer is not an error
 
-**Picture:** The screen, the partner, and the answer 404. Then the method that checks the status.
+**Picture:** Three solid blocks for three answers: 200, 404, 503. A small check turns the bad ones into errors. The real output.
 
-1. Now the screen calls the partner.
-2. This course uses the library HTTPX, which works much like a Kotlin web client.
-3. Two things can surprise Victor.
-4. First, a bad answer is not an error by itself.
-5. If the partner does not know a payment, it sends the status four oh four, not found.
-6. Python gives that back as a normal response.
-7. One extra method checks the status, and it raises an error when the status is bad.
+1. Now the call itself, with a library that works like a web client in Kotlin.
+2. The partner sends a number with each answer: two hundred is good, and four oh four is not found.
+3. But Python does not raise an error for a four oh four: it is only an answer.
+4. If you forget this, your screen shows an error text as if it were a payment.
+5. So Victor calls one more method, raise for status, and now he can catch a bad number.
 
-### 9. The answer comes late
+### 9. An answer that comes too late
 
-**Picture:** Two time lines: five seconds of the library, one second in the test.
+**Picture:** A solid bar for the time. The answer comes after the limit, and the call stops at the limit.
 
-1. Second, an answer can come late.
-2. By default, the library waits five seconds, and then it gives up.
-3. That is too long here, so Victor sets the limit himself.
-4. In the test on the page, the call stops after one second with a timeout error.
-5. Check the status, and set the timeout yourself.
+1. An answer can also come too late.
+2. Without a word from you, this library waits five seconds at each step, and then it gives up.
+3. For a customer on the phone, that is a long time.
+4. So Victor writes his own limit into the code: two seconds.
+5. When the time is over, he gets a timeout error, and the screen can say: no answer yet.
+6. A limit that you can read in the code is better than a limit that nobody knows.
 
 ### 10. Try again, and wait longer
 
-**Picture:** Four tries on a time line, each wait double the one before.
+**Picture:** Three solid blocks for three tries: 503, 503, 200, with a wider gap each time. The real output.
 
-1. On a busy day, the partner answers with five oh three.
-2. It means that the service is not available now.
-3. A second try can help.
-4. Victor writes a small loop.
-5. The first two tries fail, and the third one gets the answer.
-6. Between the tries, the loop waits, and each wait is double the one before.
-7. After four tries, it gives up.
+1. Five oh three means: this service is busy now, so a second try can help.
+2. Victor writes a loop with at most four tries.
+3. Between two tries it waits, and each wait is double the one before.
+4. So a busy partner gets time to recover.
+5. In our test, the first two tries fail, and the third one gets the answer.
+6. Without a last try, the loop can run for hours, so it always needs a limit.
 
-### 11. What never gets better
+### 11. Some errors never get better
 
-**Picture:** Two columns: repeat, and do not repeat. Below, a payment with the same key in both tries.
+**Picture:** A row of solid answers before a gate: timeout, 429 and 503 go through to a retry, 404 and 422 stop. A second row for a payment with a key.
 
-1. But some errors never get better.
-2. A bad request stays bad, so the loop does not repeat it.
-3. It repeats only timeouts, lost connections, server errors and the answer "too many requests".
-4. A write needs one more thing.
-5. If the script sends a payment two times, the work can happen two times.
-6. So each try carries the same key, and the partner can see the repeat.
-7. Repeat only what can get better, and stop after a few tries.
+1. But do not repeat each error.
+2. A wrong request stays wrong: four oh four is the same answer again tomorrow.
+3. Repeat only a timeout, a lost connection, too many requests, and an error of the server.
+4. And be careful when a call changes something, such as a payment.
+5. If the answer gets lost and you try again, the partner can pay two times.
+6. So send one unique key with each try of this payment, and the partner sees the repeat.
 
-### 12. Three calls at once
+### 12. Three calls wait together
 
-**Picture:** Two time lines: one call after the other, and three calls together.
+**Picture:** Two groups of solid bars: one by one, together. The real output: 3.2 seconds, 1.0 second.
 
-1. Three calls, one after the other, take about three seconds.
-2. Most of that time, the program only waits.
-3. Kotlin has coroutines for this, and Python has almost the same idea.
-4. A function can be async.
-5. One thread starts all three calls, and it waits for them together.
-6. The answers arrive after about one second.
+1. Now the time: three calls, one after the other, took more than three seconds in our test.
+2. But the computer does almost nothing in this time, it only waits.
+3. With async, one thread starts all three calls, and then it waits for all of them.
+4. In Kotlin, this is a suspend function, and in Python, you write async def.
+5. The function gather starts them together, and the answers come in the same order.
+6. The same three calls took one second.
 
-### 13. Breakfast, one thing at a time
+### 13. The word that you must not forget
 
-**Picture:** The kitchen of Victor. The kettle, then the toaster, then the pan: twelve minutes.
+**Picture:** Two solid blocks: with await, without await. Three calls behind a blocked thread. The real warning.
 
-1. Victor knows this from his breakfast.
-2. He needs hot water, toast and eggs, and each of them takes four minutes.
-3. First he waits for the kettle.
-4. Then he puts the bread in the toaster, and he waits again.
-5. Last, he makes the eggs.
-6. After twelve minutes he can eat, but the water is cold.
+1. Async code in Python has two traps.
+2. What happens if Victor calls an async function, and he forgets the word await? Make a guess.
+3. The call never goes out, and Python only prints a warning.
+4. So read the warnings, because the script goes on as if all were well.
+5. The second trap is a normal sleep in async code.
+6. It stops the one thread, so all the other calls stop too.
 
-### 14. Start all, then wait
+### 14. The full job
 
-**Picture:** The same kitchen. All three are on at the same time: four minutes.
+**Picture:** The new code of the screen in short, and the real output: the simple screen is empty, the new one has three rows.
 
-1. The next morning, he switches on the kettle, the toaster and the pan.
-2. Now all three work at the same time, and Victor waits.
-3. When one of them is ready, he takes it, and then he waits for the others.
-4. After about four minutes, his breakfast is on the table.
-5. Victor is still one person, and he does not work faster.
-6. He only stopped the waste of time between the things.
+1. Now Victor puts all of it into the support screen.
+2. Each call has its limit, its loop with four tries, and its own except.
+3. A payment that the partner does not know is no error here: the row says unknown.
+4. And gather runs the three calls together.
+5. In our test, the simple screen stays empty after the busy answer.
+6. The new screen shows all three rows, in about half a second.
 
-### 15. The same in the code
+### 15. Do you need async?
 
-**Picture:** Four pairs: the kitchen at the left, the code at the right.
+**Picture:** Three rows as a decision: one call, many calls that wait, a long calculation.
 
-1. The kettle, the toaster and the pan are the three calls.
-2. Victor is the one thread that runs the code.
-3. When he starts all three and waits, that is the function gather.
-4. And each await is a moment when he can look after another thing.
+1. Async is not always better, so ask three questions.
+2. Does your script make one call at a time?
+3. Then write normal code, because it is easier to read.
+4. Do many slow calls wait at the same time, such as calls to a model?
+5. Then use async and gather.
+6. Is your code slow because it calculates, and not because it waits?
+7. Then async does not help, and you need more processes.
 
-### 16. The word await
+### 16. Dos and don’ts
 
-**Picture:** The call without await: no request leaves. Then the normal sleep that blocks all three calls.
+**Picture:** Two cards with a list each.
 
-1. But Python has a trap.
-2. Pause, and make a guess.
-3. What happens if Victor calls an async function and forgets the word "await"?
-4. Nothing runs.
-5. Kotlin refuses to compile a wrong call, but Python only gives a warning.
-6. The request never goes out.
-7. A second trap is a normal sleep inside async code.
-8. It blocks the one thread, and all the other calls stop with it.
-9. Use async when many slow calls can wait together, and never forget the await.
+1. Do these four things.
+2. Catch the smallest error that fits, and write its name.
+3. Set a time limit for each call, so that each developer can see it.
+4. Give each loop a last try, and a longer wait each time.
+5. Open files and connections with the word with.
+6. And do not do these three things.
+7. Do not write an except for all errors, because it also hides your own mistakes.
+8. Do not repeat a request that is wrong, because it stays wrong.
+9. Do not use a normal sleep in async code, because it stops all the calls.
 
-### 17. Expect each fault
+### 17. The whole picture, and your turn
 
-**Picture:** The six rules beside Victor, then the next action.
+**Picture:** The full path as solid blocks: start together, time limit, try again, named error, one row for each payment. Under it, one task for the viewer.
 
-1. How does the screen stay correct and fast?
-2. It expects each fault, and it waits for all three calls together.
-3. Catch narrow errors, and give your own problems a name.
-4. Open things with the word "with".
-5. Set a timeout, and repeat only what can get better.
-6. And write await before each async call.
-7. Now go to the page, and start the fake partner service.
-8. Run the three calls one by one, and then all at once.
+1. So the customer from the start gets three answers, and nobody must call again.
+2. The three calls start together, and each one has its time limit.
+3. A busy partner gets a second try, and a wrong request gets none.
+4. And one bad answer costs one row, and not the full screen.
+5. Now open a script of your own that calls a service.
+6. Find the place where a call has no limit, or no plan for a bad answer.
+7. Add it, turn the service off, and look what your user sees.

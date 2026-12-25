@@ -64,7 +64,7 @@
       ['Does the last try fail too?', 'The limit is reached', 'Use a second model', 'Or show a clear message', 5, '@last', '@second', '@message', '#8DA3C4']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
       s += k.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: i ? L(1, '@three') + i * 200 : 0 }) + k.duo(X, y, W, r[0], r[1], { on: i ? r[4] : 1, now: [r[4] + r[5]], wait: i ? 0 : '@questions' }, '#8DA3C4');
-      s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, i === 2 ? CLAY : NAVY) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[8], {}, { on: r[4], wait: r[7] }); });
+      s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, i === 2 ? CLAY : NAVY) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[8], {}, { on: r[4], wait: Math.max(L(r[4], r[6]) + 200, L(r[4], r[7])) }); });
     s += w.block(X, 570, 300, 54, 'The log of your app', BLUE[0], BLUE[1], { on: 1, now: ['1@log'], wait: '@log' }, 'code') + w.block(X + 324, 570, 420, 54, 'A review of code that calls a server', BLUE[0], BLUE[1], { on: 6, now: ['6@review'], wait: '@review' });
     return { s: s, dy: 0 };
   };

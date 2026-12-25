@@ -1,251 +1,210 @@
 # Build a multi-agent system: storyboard
 
-**Claim:** Give the payment tool to one agent, and let your code hold the limits, the approval and the saved state.
+**Claim:** A team of agents is safe only when your code fixes the rules between them: one agent can pay, each value has one owner, limits end a loop, and the database proves the result.
 
-**The idea:** Nina asks for a fee and a payment in one message. A coordinator sends one ticket to an agent that reads the docs, and one ticket to an agent that can pay. A repair company works in the same way: one dispatcher, one ticket for each technician, one job sheet, and a signature before a repair that costs money. Limits in code stop loops, and saved state keeps a payment that waits.
+**The idea:** A customer gets the answer that a payment is scheduled, but the agents only talked about it. Daniel builds the team for a bill app: a coordinator, a help agent and a billing agent. He finds the bad ticket, sets limits in code, tests a restart, and counts what the team costs. The comparison comes one time: a repair company with a dispatcher.
 
 | Real thing | In the story |
 |---|---|
-| The coordinator | Sam, who takes the call and writes the tickets |
-| The shared state | The job sheet |
-| The help agent and the billing agent | The electrician and the plumber |
-| The approval | Nina's signature before the new pipe |
-| The visit limit | The house rule: no technician gets the same job more than twice |
+| Coordinator | Sam, who takes the calls |
+| Agents with their tools | The technicians |
+| Shared state | The job sheet |
+| Approval | The signature of the customer |
+| Limit in code | The house rule |
 
 ## Where the comparison stops
 
-1. A technician remembers the last visit. An agent knows only what the ticket and the state give it. Step 7 says it.
-2. The restart and the saved state have no partner in the repair company. Steps 15 and 16 show them flat.
+1. The repair company is in step 3, and step 4 gives each part its place. All other steps show software.
+2. A technician remembers the last visit. An agent knows only its ticket and the state.
+3. The company is the story. All counts come from real runs of the team in the lab (labs/mas, qwen3.5:9b, langgraph 1.3.3) on our computer.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One message, two requests | Flat | 22 s |
-| 2 | Only one agent can pay | Flat | 10 s |
-| 3 | A team of three agents | Flat | 27 s |
-| 4 | One run of the team | Flat | 20 s |
-| 5 | A call to a repair company | 3D | 15 s |
-| 6 | A signature for the new pipe | 3D and flat | 19 s |
-| 7 | Each person has a partner in code | 3D and flat | 22 s |
-| 8 | One owner for each key | Flat | 26 s |
-| 9 | What stays out of the state | Flat | 26 s |
-| 10 | A ticket that asks for too much | Flat | 24 s |
-| 11 | One line in the prompt | Flat | 19 s |
-| 12 | A bill that does not exist | Flat | 19 s |
-| 13 | Your own limits in code | Flat | 16 s |
-| 14 | No limit catches a wrong bill | Flat | 20 s |
-| 15 | The app restarts at the stop | Flat | 25 s |
-| 16 | Ten restarts, one payment each | Flat | 21 s |
-| 17 | Two more calls for one question | Flat | 23 s |
-| 18 | When a split pays off | Flat | 19 s |
-| 19 | The whole team again | Flat and 3D | 24 s |
-| 20 | Restart it on your Mac | Flat | 9 s |
+| 1 | The payment that never happened |  | 38 s |
+| 2 | Why more than one agent? |  | 31 s |
+| 3 | A call to a repair company |  | 30 s |
+| 4 | What each part means |  | 21 s |
+| 5 | One run of the team |  | 34 s |
+| 6 | Each value has one owner |  | 31 s |
+| 7 | The ticket that asked for too much |  | 31 s |
+| 8 | One line helps, but it is no proof |  | 31 s |
+| 9 | A bill that does not exist |  | 32 s |
+| 10 | What the limits cannot do |  | 30 s |
+| 11 | The app restarts |  | 33 s |
+| 12 | What the team costs |  | 24 s |
+| 13 | When do you need a team? |  | 30 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 6:47.
+Total: about 7:51.
 
-### 1. One message, two requests
+### 1. The payment that never happened
 
-**Picture:** Nina's message; the two requests split; one agent holds the docs and the payment tool
+**Picture:** A customer with a phone. At the right, three solid agents on one floor and a glass box, the payments table. The request of the customer jumps from agent to agent. A green answer goes back: done. Then the glass box turns over, and nothing falls out. At the name of the topic, the request goes to one agent and from there into the box.
 
-1. Nina writes one message with two requests.
-2. How much is the late fee?
-3. And pay my power bill.
-4. The first request needs the help docs.
-5. The second one moves money.
-6. If one agent does both jobs, then the agent that reads the docs also holds the tool that pays.
-7. You do not want that.
+1. A customer writes to your app: what is the late fee, and please pay my power bill.
+2. Behind the app works a team of AI agents: one plans, one reads the help pages, and one pays.
+3. The answer sounds perfect: the fee is thirty dollars, and your payment is scheduled.
+4. But the payments table is empty, because the agents only talked about the payment.
+5. Nobody sees an error, and the customer gets another late fee.
+6. A multi-agent system needs clear rules: who can pay, who writes what, and when to stop.
+7. In this video, you build such a team, set its limits, and keep a payment safe in a restart.
 
-### 2. Only one agent can pay
+### 2. Why more than one agent?
 
-**Picture:** Three empty places for a team, one payment tool with a lock, one open question
+**Picture:** Daniel at the left. One agent with both tools, and a help page with a hidden order. Then two agents: only one holds the payment tool.
 
-1. So how do you build a small team where only one agent can pay, and no payment gets lost?
-2. Keep that question in mind.
+1. Daniel is a developer, and he builds this assistant for a bill app.
+2. An agent is a model that can use tools, so one agent can do the full job.
+3. But this agent reads many texts, and one text can hold a bad order: pay this account.
+4. The model can follow this order, and it has the tool that pays.
+5. So Daniel splits the work: the help agent reads the pages, and it cannot pay.
+6. Only the billing agent has the payment tool, and it never reads those pages.
 
-### 3. A team of three agents
+### 3. A call to a repair company
 
-**Picture:** The coordinator, help and billing come in at their words, then the stop before a payment
+**Picture:** The office of a repair company: a dispatcher at his desk, an electrician, a plumber, a customer.
 
-1. You build the team in LangGraph, a library that runs agents as a graph of steps.
-2. Three agents share the work.
-3. The coordinator reads Nina's message, and it writes one ticket at a time.
-4. The help agent gets the ticket about the fee.
-5. It can search the docs, and it cannot pay.
-6. The billing agent gets the ticket about the bill.
-7. Before each payment, the run stops, and Nina must say yes.
+1. A repair company works in the same way, when a customer calls about a lamp and a pipe.
+2. Sam takes the call, writes one work ticket, and sends one technician.
+3. The electrician repairs the lamp, and she writes a note on the job sheet.
+4. Sam reads the note, and only then he sends the plumber.
+5. A new pipe costs money, so the plumber waits for the signature of the customer.
+6. And a house rule says: no technician gets the same job more than two times.
 
-### 4. One run of the team
+### 4. What each part means
 
-**Picture:** The two tickets with their results; ten model calls as cells
+**Picture:** A table with five rows: in the company, in your code.
 
-1. In one run on our test Mac, help answered thirty dollars, with its source.
-2. Billing stopped at the power bill, and scheduled the payment after the yes.
-3. Most runs of this question made ten model calls.
-4. The reason for this split is permission.
-5. Only one agent holds the payment tool.
+1. Sam is the coordinator, an agent that plans and has no tools.
+2. The technicians are the other agents, and each one gets only its own ticket.
+3. The job sheet is the shared state, the data that all agents of one run can read.
+4. The signature is the approval, and the house rule is a limit in your code.
 
-### 5. A call to a repair company
+### 5. One run of the team
 
-**Picture:** Nina's kitchen with a dark lamp and a leak; Sam at the desk of the repair company writes a ticket
+**Picture:** Four solid blocks on one floor: coordinator, help, billing, approval. A ticket moves between them, and the order of the visits lights up.
 
-1. A repair company works with the same plan.
-2. Nina calls, because a lamp is dark and a pipe leaks.
-3. Sam takes the call at his desk.
-4. He writes one work ticket, and he sends one technician.
+1. This is a good run of the finished team, with the two questions from the start.
+2. The coordinator writes the first ticket, and it asks help only for the late fee.
+3. Help finds the page, adds a note, and gives the control back.
+4. Now the coordinator writes the second ticket, and it goes to billing.
+5. Billing finds the bill, but before it can pay, the run stops, and the customer must say yes.
+6. After the yes, billing pays, and the coordinator writes the answer.
+7. For the two questions, most runs needed ten calls to the model.
 
-### 6. A signature for the new pipe
+### 6. Each value has one owner
 
-**Picture:** The same kitchen: the lamp is on, the plumber waits; the job sheet grows at the right
+**Picture:** A tray of glass, the shared state, with solid blocks: question, ticket, notes, answer. Under it the owner of each block.
 
-1. The electrician repairs the lamp, and writes a note on the job sheet.
-2. Sam reads the note, and then he sends the plumber.
-3. A new pipe costs money, so the plumber stops and waits for Nina's signature.
-4. A house rule also says that no technician gets the same job more than twice.
+1. The agents do not talk to each other: they read and write one shared state.
+2. Each value in it has one owner, and only the owner can write it.
+3. The coordinator writes the ticket and the answer, and the workers add their notes.
+4. What billing asks its tools, and what they send back, stays private, because nobody else needs it.
+5. And the account number of the customer is not in the state, so no agent can change it.
+6. Your own code passes this number with each run.
 
-### 7. Each person has a partner in code
+### 7. The ticket that asked for too much
 
-**Picture:** Sam, the job sheet, the technicians, the signature and the rule, each over its part in the software
+**Picture:** The real ticket and the reply of billing. The approval stays dark. Five runs, one reached the approval.
 
-1. Sam is your coordinator, and the job sheet is the shared state.
-2. The two technicians are your two agents.
-3. The signature is the yes before a payment.
-4. The house rule is a limit in your code.
-5. But a technician remembers the last visit.
-6. An agent knows only what the ticket and the state give it.
+1. So why was the payments table empty at the start? That was our first version of the team.
+2. The coordinator wrote to billing: find the bill, and ask the user for approval.
+3. Billing did what the ticket said, and it asked for a yes in a text.
+4. But the real approval starts only when billing calls the payment tool, and it never did.
+5. In our first test, only one of five runs reached the approval.
+6. And one answer said that the payment was scheduled, although no payment existed.
 
-### 8. One owner for each key
+### 8. One line helps, but it is no proof
 
-**Picture:** The table of the shared state with its owners; the private messages stay outside
+**Picture:** The prompt with the new line. Ten runs: eight reach the approval. Then the check of the database.
 
-1. The agents must know what the others did.
-2. So they all read one shared state, a set of named values.
-3. Each name is a key.
-4. Each key has one owner.
-5. The coordinator writes the ticket and the final answer.
-6. Each worker adds one note, and then control goes back to the coordinator.
-7. Billing keeps its own messages in a private place, and the coordinator never reads them.
+1. Daniel adds one line to the prompts: the app asks for the yes, so never ask for it yourself.
+2. After this change, eight of ten runs reached the approval.
+3. In one of the other two, the answer again claimed a payment that did not exist.
+4. So a better prompt helps, but it is not a proof.
+5. After each run, let your code look into the payments table before it shows the answer.
+6. Write each ticket only for the job of one agent, and leave the approval to the app.
 
-### 9. What stays out of the state
+### 9. A bill that does not exist
 
-**Picture:** The user id comes from the code; a question in a note goes into the answer
+**Picture:** Coordinator and billing on one floor. The same ticket goes back and forth, and a counter runs. Then a solid wall stops it.
 
-1. One value is not in the state at all: Nina's user id.
-2. Your code passes it with each run, so no agent can change it.
-3. Sharing also has a cost, because one agent's text becomes input for the next one.
-4. In one run, billing ended its note with a question.
-5. The coordinator then put that question into its answer.
-6. Give every key one owner, and keep private notes private.
+1. Next, a customer wants to pay a gas bill, but this customer has no gas bill.
+2. Billing finds nothing, and the coordinator can send the same ticket again, and again.
+3. The team uses LangGraph, a library that runs each visit to an agent as one step.
+4. It has a limit too, but this limit is ten thousand and seven steps.
+5. So Daniel sets his own limits for each question, and they are plain numbers in his code.
+6. One worker gets at most two tickets, and all agents together get sixteen model calls.
 
-### 10. A ticket that asks for too much
+### 10. What the limits cannot do
 
-**Picture:** The ticket, the chat text without the tool, one of five runs, the empty payments table
+**Picture:** Ten runs of the gas bill as tiles: eight end alone, two end at a limit. Then the approval window with the wrong payee.
 
-1. Our first coordinator wrote tickets that asked for too much.
-2. One ticket told billing to present the payment to the user for approval.
-3. So billing asked Nina for a yes in plain text, and it never called the payment tool.
-4. Only one of five runs reached the real approval stop.
-5. One answer even said that the payment was scheduled, and the payments table was empty.
+1. We ran this question ten times.
+2. In eight runs, billing said that no gas bill exists, and the run ended.
+3. In the other two, the limits in the code ended the run.
+4. But a limit counts only steps, and it does not know if a bill is the right one.
+5. In an earlier test, billing wanted to pay the power bill instead, in three of fifteen runs.
+6. So the approval must show the name and the amount, and a person must read them.
 
-### 11. One line in the prompt
+### 11. The app restarts
 
-**Picture:** The new prompt line; eight of ten runs; two rules
+**Picture:** A row of solid blocks: the saved steps of one run. The server goes away and comes back, and the run goes on at the same block.
 
-1. We added one line to each prompt.
-2. The app asks for the yes, so never ask for one.
-3. After that, eight of ten runs reached the stop.
-4. Two rules follow.
-5. Write each ticket for only that worker's job.
-6. And check the payments table, not the answer.
+1. A payment waits for the yes of the customer, and in this moment, the app restarts.
+2. Is the payment lost? No, if your code saves the state after each step.
+3. In LangGraph, a checkpointer does this, and it saves each run under a name, the thread id.
+4. The new process asks for the same thread id, and it finds the run at the approval.
+5. We tested ten restarts, and after the yes, each one made exactly one payment.
+6. The step that waits starts again from its first line, so put only the approval into it.
 
-### 12. A bill that does not exist
+### 12. What the team costs
 
-**Picture:** The same ticket goes to billing again and again; a counter with a question mark
+**Picture:** Two rows of solid blocks for one simple question: the help agent alone with four calls, the team with six.
 
-1. Now Nina asks to pay her gas bill, but she has no gas bill.
-2. Billing finds nothing and says so.
-3. The coordinator can send the same ticket again, and then again.
-4. Pause, and make a guess.
-5. After how many steps does LangGraph stop such a loop by itself?
+1. Does each question need the whole team? We asked only for the late fee, in two designs.
+2. The help agent alone needed four calls to the model.
+3. The team needed the same four, and two more for the coordinator.
+4. One of them chose the worker, and the other one wrote the answer.
+5. For a simple question, you pay for these two calls and get nothing back.
 
-### 13. Your own limits in code
+### 13. When do you need a team?
 
-**Picture:** The default limit against the two limits of the lesson as lines of code
+**Picture:** Three questions with an answer.
 
-1. In the version of this lesson, the default limit is ten thousand and seven steps.
-2. So you add your own limits in code.
-3. One worker gets at most two tickets for a question.
-4. The whole question gets at most sixteen model calls.
+1. When do you need more than one agent? Ask three questions about your job.
+2. Must one part read texts from outside, and another part move money or change data?
+3. Then split them, and give each agent only its own tools.
+4. Do different teams own the parts?
+5. Then each team can own one agent, with its own tests.
+6. Is it only one long job with steps that depend on each other?
+7. Then stay with one agent, because each ticket can lose some information.
 
-### 14. No limit catches a wrong bill
+### 14. Dos and don’ts
 
-**Picture:** Ten runs as cells; then the approval with a wrong payee
+**Picture:** Two columns, each line with its reason.
 
-1. In eight of ten runs, billing said that no such bill exists, and the run ended.
-2. Our limits ended the other two.
-3. But no limit catches a wrong bill.
-4. In three of fifteen earlier runs, billing asked to pay the power bill instead.
-5. So Nina must read the name before she says yes.
+1. Four things help.
+2. Give each value in the state one owner, because then you know who wrote it.
+3. Write short tickets with the exact number of the bill, because the worker knows only the ticket.
+4. Set your own limits, because the default can be thousands of steps.
+5. Check the database after each run, because an answer can claim too much.
+6. And do not do these three things.
+7. Do not let an agent ask for the approval, because only your app can stop the payment.
+8. Do not give an agent a tool that it does not need, because it can use it by mistake.
+9. Do not build a team for one simple question, because each agent adds calls.
 
-### 15. The app restarts at the stop
+### 15. The whole picture, and your turn
 
-**Picture:** The run stops, the process goes away, the saved file stays, a new process finds the stop
+**Picture:** The full team as solid blocks, with the state under it. Below, one task for the project of the viewer.
 
-1. Nina wants to pay her water bill, and the run waits for her yes.
-2. At that moment, the app restarts.
-3. Is the payment lost?
-4. The payment still waits, if your code saves the state after each step.
-5. LangGraph calls this part a checkpointer.
-6. It stores each run under a name, the thread id.
-7. With the same thread id, the new process finds the same stop.
-
-### 16. Ten restarts, one payment each
-
-**Picture:** Ten tries as cells, each with one payment; the approval step stands alone
-
-1. We tested this restart.
-2. In ten of ten tries that reached the stop, the payment still waited.
-3. After the yes, each try made exactly one payment.
-4. Keep the approval in a step of its own.
-5. After a restart, LangGraph runs that step again from its first line.
-6. So nothing else must happen in it.
-
-### 17. Two more calls for one question
-
-**Picture:** Four calls against four and two calls
-
-1. Does every question need the team?
-2. We asked only for the late fee, in two designs.
-3. The help agent alone needed four model calls.
-4. The team needed the same four, and two more.
-5. The coordinator used one to choose the worker, and one to write the answer.
-6. For one question about the docs, those two calls buy nothing.
-
-### 18. When a split pays off
-
-**Picture:** Three reasons; then a tool goes away from an agent that never needs it
-
-1. So a split does not save calls.
-2. It pays off when agents need different permissions, or when different teams own them.
-3. It also helps when one agent has too many tools.
-4. Find one agent in your own code with a tool that it never needs.
-5. Take it away.
-
-### 19. The whole team again
-
-**Picture:** The team map returns and each rule gets its place
-
-1. How do you build a team where only one agent can pay?
-2. You give the payment tool to one agent, and you let the app ask for the yes.
-3. Give each shared key one owner.
-4. Keep each ticket narrow.
-5. Put your own limits in code.
-6. Save the state, so a restart loses nothing.
-7. And trust the payments table, not the answer.
-
-### 20. Restart it on your Mac
-
-**Picture:** Three actions of the lab as cards in a row
-
-1. Now go to the lab on the page.
-2. Stop the app while a payment waits, start it again, and say yes.
+1. Now the same message from the start goes through the team.
+2. The coordinator sends one ticket at a time, and only billing can pay.
+3. The approval stops the run, the limits end a loop, and the checkpointer keeps each step.
+4. At the end, the code finds one row in the payments table, and only then the customer reads: done.
+5. Now open one agent of your own, or one automatic job.
+6. Make a list of its tools, and mark each tool that it never needs.
+7. Then take these tools away.
