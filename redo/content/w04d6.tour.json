@@ -1,0 +1,127 @@
+{
+ "lesson": "w04d6",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w04d6.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A sure but made-up answer",
+   "beats": [
+    {
+     "text": "Helen asks the bot of her bill app how much the late fee is."
+    },
+    {
+     "text": "The prompt has no fee policy, so the model writes the most likely next words."
+    },
+    {
+     "text": "The bot says $29. It sounds sure, but the model made it up.",
+     "say": "The bot says twenty-nine dollars. It sounds sure, but the model made it up."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A fluent answer is not a checked answer."
+   ]
+  },
+  {
+   "title": "The company pays for it",
+   "beats": [
+    {
+     "text": "The chatbot of Air Canada promised a discount that the real policy did not allow."
+    },
+    {
+     "text": "A tribunal made the airline pay about 650 Canadian dollars, plus interest and fees.",
+     "say": "A tribunal made the airline pay about six hundred fifty Canadian dollars, plus interest and fees."
+    },
+    {
+     "text": "So your company may have to keep each promise that its bot makes to Helen."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A check is cheap next to a promise that you must keep."
+   ]
+  },
+  {
+   "title": "Sources, and a way out",
+   "beats": [
+    {
+     "text": "Now your code puts the fee policy into the prompt, as tagged sources."
+    },
+    {
+     "text": "The model may answer only from them, so Helen gets the real fee, $30.",
+     "say": "The model may answer only from them, so Helen gets the real fee, thirty dollars."
+    },
+    {
+     "text": "No source covers a payment in euros, so the bot says so, and a person takes over."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Log every fallback. The questions show which docs to write next."
+   ]
+  },
+  {
+   "title": "Check each quote in code",
+   "beats": [
+    {
+     "text": "The model first copies exact quotes from the sources, and then it answers."
+    },
+    {
+     "text": "Your code looks for each quote in the sources."
+    },
+    {
+     "text": "If a quote is not there, the code blocks the answer, and Helen never sees it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check every quote in code before anyone sees the answer."
+   ]
+  },
+  {
+   "title": "Exact values from your systems",
+   "beats": [
+    {
+     "text": "A temperature of zero does not help, because the bot only repeats its wrong answer."
+    },
+    {
+     "text": "A tool gets the real amount from your systems, and the model only writes the sentence."
+    },
+    {
+     "text": "A schema blocks each label that the model invents."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Exact values come from your systems, never from the model."
+   ]
+  },
+  {
+   "title": "Count the wrong answers",
+   "beats": [
+    {
+     "text": "A small test set asks questions with known answers, and some that no source covers."
+    },
+    {
+     "text": "Your code counts three results: correct, abstained and wrong."
+    },
+    {
+     "text": "In a test by OpenAI, the model that almost never abstained was wrong 75% of the time.",
+     "say": "In a test by Open A I, the model that almost never abstained was wrong seventy-five percent of the time."
+    },
+    {
+     "text": "So push the wrong count down, but a bot that refuses everything does not help Helen."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A bot that refuses everything is safe and useless."
+   ]
+  }
+ ]
+}

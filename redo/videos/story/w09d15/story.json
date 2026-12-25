@@ -1,0 +1,289 @@
+{
+ "slug": "w09d15-concept",
+ "lesson": "w09d15",
+ "title": "A code-review agent that starts from a webhook",
+ "claim": "Let a small hook check the sender, give each commit one id, and reply at once; then count the false alarms of the review.",
+ "idea": "Olivia wants a second reader for each code change, and it must start by itself. A small program gets the event, checks it, starts the work and replies at once. The front desk of a laboratory works in the same way: a number from the label, a receipt at once, and the test in another room. A measurement with known faults shows how far the team can trust the reviewer.",
+ "map": [
+  [
+   "The hook",
+   "The front desk of a laboratory"
+  ],
+  [
+   "The id from the commit",
+   "The number from the label of the sample"
+  ],
+  [
+   "Temporal",
+   "The book on the desk"
+  ],
+  [
+   "The worker with the model",
+   "The test room behind the desk"
+  ],
+  [
+   "The fast reply",
+   "The receipt"
+  ]
+ ],
+ "limits": [
+  "A laboratory test has a known quality. The reviewer has one only after a measurement. Step 6 says it.",
+  "The signature, the hunk and the crash have no partner in the laboratory. Steps 7, 8 and 11 to 14 show them flat."
+ ],
+ "poster": "5.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "A fault that nobody saw",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "A change with one faulty line, a list of bills with the first one skipped, Olivia, and the question of the lesson",
+   "lines": [
+    "In Olivia's team, one small code change skipped the first bill in a list.",
+    "Nobody saw the fault.",
+    "Now Olivia wants a second reader for each change.",
+    "An agent must read it, and it must start by itself, with no person at the keyboard.",
+    "So how does an event on GitHub become one good review, and can the team trust that review?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "The hook replies at once",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "GitHub, the hook and the model on one line; two time bars: ten seconds, and a review that is much longer",
+   "lines": [
+    "When somebody proposes a change, GitHub sends an event to a web address.",
+    "The small program behind that address is called a hook.",
+    "GitHub wants a reply within ten seconds.",
+    "A local model needs much longer for a large change.",
+    "So the hook does not call the model.",
+    "It checks the event, starts the work, and replies at once."
+   ]
+  },
+  {
+   "title": "Four programs share the work",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Four programs in a row, and the report file at the end",
+   "lines": [
+    "Three other programs share the rest.",
+    "GitHub is the sender.",
+    "Temporal remembers the work and each finished step.",
+    "The worker reads the change, and it asks the model about it.",
+    "The agent only writes a file with its findings.",
+    "It cannot approve a change, so a wrong review costs some minutes, and not more.",
+    "Keep the hook small, and do the slow work somewhere else."
+   ]
+  },
+  {
+   "title": "A front desk for samples",
+   "beat": "MAP",
+   "shows": "The front desk of a laboratory",
+   "picture": "Olivia at the desk, Leo with the book, the test room behind; the sample label, the number and the receipt",
+   "lines": [
+    "Think of the front desk of a laboratory.",
+    "Olivia brings a sample, and Leo first checks who she is.",
+    "He makes a number from the label on the sample, and writes it in his book.",
+    "He gives her a receipt at once, and she can go.",
+    "The slow test runs in another room."
+   ]
+  },
+  {
+   "title": "The same sample again",
+   "beat": "MAP",
+   "shows": "The front desk of a laboratory",
+   "picture": "The same tube comes a second time; the number is in the book; the tube does not go to the test room",
+   "lines": [
+    "Later, a second tube arrives, with the same label.",
+    "The same label gives the same number.",
+    "Leo finds this number in his book, so nobody tests the sample again.",
+    "He only says that the test already runs."
+   ]
+  },
+  {
+   "title": "From the desk to the hook",
+   "beat": "MAP",
+   "shows": "Flat",
+   "picture": "Four pairs: desk and hook, number and id, book and Temporal, test room and worker; one limit",
+   "lines": [
+    "The hook is the front desk.",
+    "The number from the label is the id of the review.",
+    "The book is Temporal, and the test room is the worker.",
+    "The comparison stops at one point.",
+    "A laboratory test has a known quality.",
+    "Our reviewer has one only after somebody measures it."
+   ]
+  },
+  {
+   "title": "A signature on each event",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two rows: the event as it was sent, and the event with one changed character; two signatures compared",
+   "lines": [
+    "The address of the hook is public, so a stranger can send an event too.",
+    "How does the hook know the real sender?",
+    "GitHub and the hook share a secret.",
+    "GitHub makes a signature from the secret and the exact text of the event.",
+    "The hook makes the same signature again, and compares the two.",
+    "If one character changed, the signatures are different, and the hook refuses the event."
+   ]
+  },
+  {
+   "title": "Who sent it, and what it says",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Three checks in order; the event must pass each one",
+   "lines": [
+    "Do this before you read anything else.",
+    "And if nobody set the secret, the hook must not start.",
+    "But a good signature proves only who sent the event.",
+    "It does not make the content safe.",
+    "So the hook accepts only projects from a fixed list, and only a commit number in the right form.",
+    "First check who sent it.",
+    "Then check what it says."
+   ]
+  },
+  {
+   "title": "One commit, one id",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The same event two times; the id built from three parts; Temporal with one review",
+   "lines": [
+    "Somebody presses a button, and GitHub sends the same event again.",
+    "The second delivery is correct in each detail.",
+    "Pause, and make a guess.",
+    "What stops a second review?",
+    "An id does, and the hook makes it from the work itself.",
+    "It holds the project, the number of the change, and the commit, its exact version.",
+    "The second event gives the same id.",
+    "Temporal already knows it, so no second review starts."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Never report lost work as done",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The hook and a server that is down; reply with success against reply with an error",
+   "lines": [
+    "One more case matters.",
+    "Suppose that Temporal is down, and the hook cannot start the work.",
+    "Then it must reply with an error.",
+    "If it replies with success, everybody thinks that the review runs, and nobody looks again.",
+    "Never report success for an event that you lost."
+   ]
+  },
+  {
+   "title": "One hunk at a time",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A diff with hunks; one goes to the model; the copied line comes back, and code finds its number",
+   "lines": [
+    "Now the worker needs the change.",
+    "It asks Git, and Git returns the change in blocks.",
+    "One block of changed lines is called a hunk.",
+    "The model gets one hunk at a time.",
+    "It looks for a fault, and it copies the faulty line.",
+    "It does not give the line number, because in our first version that number was often wrong.",
+    "Code finds the copied line in the hunk, and code counts."
+   ]
+  },
+  {
+   "title": "What the model does not see",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "One long command text against a list; a file with one visible hunk and a hidden second place",
+   "lines": [
+    "The worker is careful with Git too.",
+    "It never builds a command as one long text, because a strange name can start a second one.",
+    "This way has a price.",
+    "The model does not see the rest of the file, so a fault that needs two places stays hidden.",
+    "Let the model judge, and let code count."
+   ]
+  },
+  {
+   "title": "The worker stops",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two lanes of time: the old worker and the new worker with the steps",
+   "lines": [
+    "In the middle of a review, we killed the worker on purpose.",
+    "Then we started a new one.",
+    "The step with Git did not run again, because Temporal had its result.",
+    "Two hunks were in work at that moment, and only those two ran again.",
+    "A hunk that had not started ran one time, as usual."
+   ]
+  },
+  {
+   "title": "Two hunks wait",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The same two lanes with the long wait; then the rule for the limit",
+   "lines": [
+    "But the new worker did not take the two hunks at once.",
+    "Temporal cannot see that a worker died.",
+    "It waits for the time limit of the step.",
+    "Our limit was five minutes, so the review stood still for five minutes.",
+    "Now the limit is two minutes.",
+    "Make each hunk a step of its own, and set the limit a little above your slowest step."
+   ]
+  },
+  {
+   "title": "Twenty-four small changes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Twelve faulty and twelve good changes; three runs; two bars of the found faults",
+   "lines": [
+    "The report is ready.",
+    "Can Olivia's team trust it?",
+    "Only a measurement can say that.",
+    "We took twelve small changes with a known fault, and twelve good ones.",
+    "Two local models read each change three times.",
+    "The small model found thirty-three of thirty-six faults.",
+    "The larger one found only nineteen."
+   ]
+  },
+  {
+   "title": "Count the false alarms too",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The two bars, and next to them the bars of the false alarms",
+   "lines": [
+    "The small model seems better.",
+    "But it also reported twenty-eight of the thirty-six good changes.",
+    "A reviewer that complains about everything tells you nothing.",
+    "The larger model gave only two false alarms.",
+    "So the larger one is quiet, and it still misses many faults.",
+    "Its report is a comment for a person, and Olivia decides.",
+    "Count the false alarms together with the faults that it finds."
+   ]
+  },
+  {
+   "title": "From an event to a review",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The whole path, and three rules below",
+   "lines": [
+    "How does an event become one good review?",
+    "A small hook checks the sender, gives the work an id, and replies at once.",
+    "A worker does the slow part, one hunk at a time.",
+    "Make the id from the commit.",
+    "Never report success for lost work.",
+    "Count false alarms, and let a person decide."
+   ]
+  },
+  {
+   "title": "Send it two times",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Olivia at her desk; the command, and one review in the list",
+   "lines": [
+    "Now go to the lab on the page.",
+    "Send the same event two times, and count the reviews."
+   ]
+  }
+ ]
+}

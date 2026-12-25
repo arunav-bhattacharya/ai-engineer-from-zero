@@ -1,0 +1,307 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:06.735
+Kate pays her bills with a company named Pay River, and she asks its support bot about a late fee.
+
+00:00:07.435 --> 00:00:10.794
+The bot says sorry, and it promises her a refund.
+
+00:00:11.494 --> 00:00:13.268
+But the company has no such refund.
+
+00:00:13.968 --> 00:00:17.847
+The bot worked well in every demo, and it got the question of Kate correctly.
+
+00:00:18.547 --> 00:00:20.186
+The app showed no error.
+
+00:00:20.886 --> 00:00:26.026
+So why did it promise something that does not exist, and what must your code send to prevent that?
+
+00:00:26.726 --> 00:00:27.879
+Keep that question in mind.
+
+00:00:30.079 --> 00:00:35.063
+A teammate wrote the prompt of this bot in one line: answer customer questions.
+
+00:00:35.763 --> 00:00:38.131
+A prompt is the text that you send to the model.
+
+00:00:39.431 --> 00:00:42.514
+This one did not give the rules, so the model guessed them.
+
+00:00:44.714 --> 00:00:46.708
+A person can make the same mistake.
+
+00:00:47.408 --> 00:00:50.856
+A new colleague starts today at the service desk of a company.
+
+00:00:51.556 --> 00:00:54.301
+Her boss says only: answer the customers.
+
+00:00:55.001 --> 00:00:58.300
+A man comes in, and he asks why he must pay a late fee.
+
+00:00:59.000 --> 00:01:01.929
+She wants to help him, but nobody told her the rules.
+
+00:01:02.629 --> 00:01:05.674
+So she is friendly, and she promises him the money back.
+
+00:01:07.874 --> 00:01:12.461
+Treat the model like a new colleague who is smart, and who knows nothing about your company.
+
+00:01:13.161 --> 00:01:14.024
+Give a briefing.
+
+00:01:14.724 --> 00:01:20.216
+Say who the model acts as, what the task is, which rules apply, and what form the answer has.
+
+00:01:20.916 --> 00:01:23.790
+Then add an example, and the data for this call.
+
+00:01:25.990 --> 00:01:27.447
+Give each rule its reason.
+
+00:01:28.147 --> 00:01:31.475
+"Do not promise refunds" covers refunds and nothing else.
+
+00:01:32.175 --> 00:01:37.465
+"Answer only from the policy, because fees change" also helps in cases that you did not list.
+
+00:01:38.165 --> 00:01:41.214
+Then show the prompt to a colleague who does not know the task.
+
+00:01:41.914 --> 00:01:44.905
+Each question of that person is a place where the model must guess.
+
+00:01:47.105 --> 00:01:49.862
+The model sees only what your code sends in one call.
+
+00:01:51.262 --> 00:01:54.468
+It does not see your app, your database or an earlier chat.
+
+00:01:55.168 --> 00:01:59.220
+All the text of the call stands in one place, the context window.
+
+00:01:59.920 --> 00:02:03.472
+Its size is counted in tokens, which are small pieces of text.
+
+00:02:05.672 --> 00:02:07.287
+Compare it with the service desk.
+
+00:02:07.987 --> 00:02:12.856
+The colleague answers from her papers: the briefing, the policy and the letter of the customer.
+
+00:02:13.556 --> 00:02:16.272
+A paper in the cupboard does not help her.
+
+00:02:16.972 --> 00:02:18.120
+But one thing is different.
+
+00:02:18.820 --> 00:02:21.851
+She remembers her talks from yesterday, and the model does not.
+
+00:02:22.551 --> 00:02:26.442
+So your code puts all the papers on the desk again, for every call.
+
+00:02:28.642 --> 00:02:31.230
+Take the call for Kate, with example sizes.
+
+00:02:31.930 --> 00:02:36.151
+It holds the briefing, three sections of the policy, the chat so far and her question.
+
+00:02:36.851 --> 00:02:39.743
+Together, that is about two thousand seven hundred tokens.
+
+00:02:40.443 --> 00:02:42.084
+Pause, and make a guess.
+
+00:02:45.084 --> 00:02:46.495
+How many of them are the question?
+
+00:02:48.695 --> 00:02:49.363
+About ten.
+
+00:02:50.063 --> 00:02:51.655
+That is under one percent.
+
+00:02:52.355 --> 00:02:56.541
+Your code chose all the rest, so your code decides most of the answer.
+
+00:02:57.241 --> 00:02:58.369
+The order matters too.
+
+00:02:59.069 --> 00:03:02.259
+Put the parts that never change first, and the question last.
+
+00:03:02.959 --> 00:03:06.675
+Anthropic reports better answers when the question stands after long documents.
+
+00:03:07.375 --> 00:03:11.679
+The fixed start is also cheaper, because a provider can use its work on that start again.
+
+00:03:12.379 --> 00:03:16.064
+If a fact is not in the window, it does not exist for the model.
+
+00:03:18.264 --> 00:03:21.330
+After the false refund, your team wants to be safe.
+
+00:03:22.030 --> 00:03:25.372
+So the code now sends all forty sections of the fee policy.
+
+00:03:26.072 --> 00:03:30.091
+The right rule is surely in the text, and still the answer can get worse.
+
+00:03:32.291 --> 00:03:33.658
+One reason is the length.
+
+00:03:34.358 --> 00:03:39.071
+A test of eighteen models found more mistakes as the input grew, even on simple tasks.
+
+00:03:39.771 --> 00:03:41.245
+Another reason is a conflict.
+
+00:03:41.945 --> 00:03:46.645
+An old copy of the policy says thirty-five dollars, and the new rule says twenty-five.
+
+00:03:47.345 --> 00:03:50.986
+The model cannot tell which one is current, so Kate can get two different fees.
+
+00:03:53.186 --> 00:03:56.715
+At the service desk, this is a pile of forty papers.
+
+00:03:57.415 --> 00:04:00.066
+The colleague reads and reads, and the customer waits.
+
+00:04:00.766 --> 00:04:03.363
+Between the new papers, she finds an old price list.
+
+00:04:04.063 --> 00:04:07.539
+Now she has two fees, and she cannot see which one is right.
+
+00:04:08.239 --> 00:04:12.192
+Then her boss takes the pile away, and he leaves only one page.
+
+00:04:12.892 --> 00:04:15.568
+With this page, she gives the right fee in one minute.
+
+00:04:17.768 --> 00:04:21.481
+Each token also costs money and time, on every call.
+
+00:04:22.181 --> 00:04:24.502
+The question of Kate needs only section forty.
+
+00:04:25.202 --> 00:04:28.628
+So the code sends that one section, and the answer is right again.
+
+00:04:29.328 --> 00:04:32.267
+Send the text that helps with this question, and leave the rest out.
+
+00:04:34.467 --> 00:04:37.612
+Next, the bot sorts the message of Kate for the billing team.
+
+00:04:38.312 --> 00:04:40.829
+Now your code reads the reply, and not a person.
+
+00:04:41.529 --> 00:04:44.941
+It needs a label, a bill number and an amount.
+
+00:04:45.641 --> 00:04:50.157
+You can ask for JSON in the prompt, and that works most of the time.
+
+00:04:50.857 --> 00:04:54.408
+But sometimes the reply leaves out a field, or gives it a different name.
+
+00:04:55.108 --> 00:04:58.864
+If this happens one time in fifty, it happens many times a day.
+
+00:05:01.064 --> 00:05:02.949
+So send a schema with the request.
+
+00:05:03.649 --> 00:05:08.272
+A schema describes the exact shape of the reply: the name of each field, and its type.
+
+00:05:08.972 --> 00:05:11.747
+The model can then write only text that fits this shape.
+
+00:05:12.447 --> 00:05:15.695
+Your code still checks each reply against the same schema.
+
+00:05:16.395 --> 00:05:20.974
+If a reply is wrong, the code asks again, three times at most.
+
+00:05:21.674 --> 00:05:23.078
+Then a person takes the case.
+
+00:05:23.778 --> 00:05:26.487
+The schema is a contract between the model and your code.
+
+00:05:28.687 --> 00:05:31.271
+At the service desk, a schema is a paper form.
+
+00:05:31.971 --> 00:05:36.964
+It has one box for the reason, one for the bill number, and one for the amount.
+
+00:05:37.664 --> 00:05:41.917
+The colleague fills in each box, and the billing team finds everything in its place.
+
+00:05:42.617 --> 00:05:45.448
+But a full box can still hold a wrong number.
+
+00:05:47.648 --> 00:05:51.706
+Now a reply comes back, and each field has the right name and the right type.
+
+00:05:52.406 --> 00:05:53.554
+Can your code trust it?
+
+00:05:54.254 --> 00:05:54.861
+Not yet.
+
+00:05:55.561 --> 00:05:59.406
+The reply gives a bill number, but no bill with that number exists.
+
+00:06:00.106 --> 00:06:02.476
+The shape is perfect, and the value is wrong.
+
+00:06:03.176 --> 00:06:06.957
+A schema cannot see this, because it knows only the shape.
+
+00:06:09.157 --> 00:06:11.808
+So your code does one more check before it acts.
+
+00:06:12.508 --> 00:06:14.105
+Does this bill exist?
+
+00:06:14.805 --> 00:06:16.349
+Is the amount above zero?
+
+00:06:17.049 --> 00:06:19.842
+These are normal checks, and you know them from other code.
+
+00:06:20.542 --> 00:06:21.917
+A schema checks the shape.
+
+00:06:22.617 --> 00:06:23.973
+Your code checks the values.
+
+00:06:26.173 --> 00:06:30.513
+The bot promised a refund because its prompt had one line, and no rules.
+
+00:06:31.213 --> 00:06:33.118
+The model filled the gaps with guesses.
+
+00:06:33.818 --> 00:06:37.583
+So write the prompt like a briefing, with a reason for each rule.
+
+00:06:38.283 --> 00:06:40.753
+Send only the text that helps with this question.
+
+00:06:41.453 --> 00:06:45.793
+Ask for a reply in a fixed shape, and then check the values in your own code.
+
+00:06:46.493 --> 00:06:50.203
+Now go to the page, and run the bot with the one-line prompt.
+
+00:06:50.903 --> 00:06:54.150
+Then give it the full briefing, and compare the two answers.

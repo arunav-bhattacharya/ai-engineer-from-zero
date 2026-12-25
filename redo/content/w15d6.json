@@ -1,0 +1,388 @@
+{
+ "id": "w15d6",
+ "title": "Ship it with its limits",
+ "minutes": 55,
+ "lead": "Mia's helper now solves 36 of 40 runs, and it solved 8 before. The number looks ready for her team. Then she reads the letters, and three of them are wrong.",
+ "goal": "By the end you can compare an agent before and after, read what the score cannot see, and ship proposals with their limits.",
+ "guess": {
+  "q": "The rules say that 36 of 40 runs are solved. Mia reads all the letters of these runs. How many of the 36 are really good?",
+  "options": [
+   "All 36, because the rules were tested",
+   "33",
+   "About 18",
+   "None, because a model wrote them"
+  ],
+  "answer": 1,
+  "why": "Three letters pass each rule and are still wrong. One gives a false reason, and two talk about a dispute that nobody asked for. So the honest number is 33 of 40."
+ },
+ "terms": [
+  {
+   "term": "Kept-back cases",
+   "plain": "Cases that you do not use while you build. You run them at the end, to see if the result holds."
+  },
+  {
+   "term": "Pass",
+   "plain": "A record that one exact report passed the check, with one exact state of the data and the rules."
+  },
+  {
+   "term": "Stale",
+   "plain": "A pass that is too old: the report, the data or the rules changed after the check."
+  },
+  {
+   "term": "Hand-over",
+   "plain": "A note for the person who takes a case that did not finish, with the reason and the draft."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The same cases again",
+   "q": "The helper has a harness, a checker and a graph now. Is it better than at the start?",
+   "body": "Run the old helper and the new one on the same cases, on the same computer. Mia takes her 12 work cases and 8 cases that she kept back. Each case runs 2 times, so each row has 40 runs.\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Before: the helper of w15d1 | 8 | 20 | 12 | 40,128 |\n| The repair loop of w15d3 | 32 | 0 | 8 | 10,431 |\n| After: the graph, with facts and money in code | 36 | 0 | 4 | 1,660 |\n| The same graph, with `qwen3.5:9b` | 31 | 1 | 8 | 2,041 |\n\nThe first three rows use `qwen3.5:4b`. \"Wrong out\" is the number to fear, and it went from 20 to 0 by our rules.\n\nRead the last row too. The larger model is not better here. It asks the customer to \"approve\" a new account, and a rule refuses that word. In one run it proposed a dispute. Its own answer about the customer made the same mistake, so the wrong report left. Two answers of one model are not two witnesses.\n\nWhy keep 8 cases back? You change your code until the work cases pass. So the work cases always look too good. [The scikit-learn guide](https://scikit-learn.org/stable/common_pitfalls.html) gives the general rule: never use test data to make choices about the model.",
+   "refs": [
+    {
+     "title": "scikit-learn: common pitfalls, data leakage",
+     "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "ends",
+    "title": "From 8 solved runs to 36, and no wrong report out by the rules",
+    "lead": "The ends of 40 runs, before and after, `qwen3.5:4b`.",
+    "caption": "The accent is a wrong answer that leaves as if it were good."
+   },
+   "try": {
+    "title": "Print the table",
+    "minutes": 10,
+    "steps": [
+     "Save the two files from [The code](#code).",
+     "Run `uv run python -m w15.d6_ship`. It took about 10 minutes on our busy computer.",
+     "Compare the row `before` with the row `after`."
+    ],
+    "expect": "Two rows with the columns `solved`, `12 work`, `8 kept back`, `wrong out` and `stopped`. We got 8 of 40 and 36 of 40. Your numbers can differ by some runs, because a seed does not repeat a run exactly."
+   },
+   "next": "The rules say 36 of 40. Can Mia trust that number?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.7"
+  },
+  {
+   "h": "Read the letters",
+   "q": "The rules say 36 of 40. Can Mia trust that number?",
+   "body": "Not before she reads the letters. The rules compare fields, dates and amounts. They do not understand a sentence.\n\nOf the 36 solved runs, 32 end with a letter. The other 4 are cases with no record, and there the right end is `blocked`. We read all 32 letters one time. Three are clearly wrong, and each of them passes all the rules:\n\n| Case | What the letter says | Why it is wrong |\n|---|---|---|\n| C-05, run 2 | \"account ACC-51 is currently closed\" | ACC-51 is the savings account that pays. The old account is closed. |\n| C-16, run 1 | \"we propose a dispute\" | The customer must add an account. Nobody asked for a dispute. |\n| C-16, run 2 | \"a new payment for your dispute\" | The same: there is no dispute. |\n\nSo the honest number is 33 of 40. **Report both numbers, and say who read the letters.**\n\nHere the reader was the author of the lab, an AI model. No person from a bank read them.\n\nThis also happened earlier in the work. The first letter rule was weak, and the graph scored 36 of 36 on the work cases. Then we read the letters. Some of them gave IDs that do not exist, or a date such as `[YYYY-MM-DD]`. The rule got stricter, and the same 36 saved runs scored 24. After that we measured all setups again.\n\n[Anthropic's guide to agent tests](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) makes this a step of its own. Read the records of many runs, or you do not know if your checks work.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "honest",
+    "title": "Three of the 36 solved runs have a wrong letter",
+    "lead": "The 40 runs of the new helper, after we read the letters.",
+    "caption": "The accent is what the rules cannot see."
+   },
+   "next": "A report passed its check. Can the helper send it now?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "8.6"
+  },
+  {
+   "h": "The last gate",
+   "q": "A report passed its check. Can the helper send it now?",
+   "body": "Only if nothing changed after the check. A pass belongs to one exact report and one exact state of the data. This is the bound pass of w09d16, in `longcase/ship.py`.\n\n`seal()` checks the report and writes down four things:\n\n1. Is the report good?\n2. The hash of the report.\n3. The hash of each input: the payment, the bill, the accounts.\n4. The version of the rules.\n\n`propose()` computes the hashes again at the moment of the exit. If one is different, the pass is stale, and nothing leaves. Mia tests it with C-02. After the check, the company moves the due date of the bill to 31 January. The late fee of 30 dollars is now wrong, and the gate sees the change:\n\n```text\nthe same report, one minute later: STALE: input bill changed after the check\n```\n\nThe result of the gate is a proposal, and its status is `WAITING_FOR_CUSTOMER`. No function in this project moves money. The customer approves the payment in the app, as in w09d4.\n\nSo the last step belongs to a person. That matters, because 3 of our letters were wrong and the gate let them through. The gate checks that nothing changed. It does not check the meaning.",
+   "fig": {
+    "id": "pass",
+    "title": "A pass names what it checked",
+    "lead": "The record that `seal()` makes for the case C-02.",
+    "caption": "The accent changed after the check, so the pass is stale."
+   },
+   "try": {
+    "title": "Make a pass stale",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m w15.d6_ship C-02`.",
+     "Read the status, the total and the pay date.",
+     "Read the last line."
+    ],
+    "expect": "A proposal with `\"status\": \"WAITING_FOR_CUSTOMER\"`, `\"total_usd\": 162.1` and `\"pay_date\": \"2027-01-12\"`. Then `STALE: input bill changed after the check`. If your run stops on a letter rule, you see the note for a person of the next part. Then run it again."
+   },
+   "next": "Four of the 40 runs stopped. Who helps these customers?",
+   "refs": [],
+   "steps": [
+    10,
+    12
+   ],
+   "still": "12.5"
+  },
+  {
+   "h": "Hand over to a person",
+   "q": "Four of the 40 runs stopped. Who helps these customers?",
+   "body": "A person takes each stopped case, and the helper must give that person a good start. `hand_over()` writes a note with the reason, the number of open defects and the last draft.\n\nThis is the note for C-07, without the fields of the draft:\n\n```text\n\"case\": \"C-07\",\n\"status\": \"FOR_A_PERSON\",\n\"end\": \"exhausted\",\n\"why\": \"stuck: no drop for 2 rounds\",\n\"open_defects\": 2,\n\"draft_not_accepted\": { ... }\n```\n\nLook at the name `draft_not_accepted`. The draft proposes a new payment with no account, and that is wrong. The name tells the person not to send it.\n\nThe four stopped runs are C-07 and C-08, two times each. In both cases the customer has no other verified account, so the right action is to add one. The small model proposes something else. So this is one kind of case, and Mia can give it to people from the start until it works.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) names two moments to call a person: too many failed tries, and an action with a high risk, such as a payment. Our helper has both. A stopped run goes to a person, and the customer approves each payment.",
+   "refs": [
+    {
+     "title": "OpenAI: a practical guide to building agents (PDF)",
+     "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Read a hand-over note",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m w15.d6_ship C-07`.",
+     "Read `why`, and then the field `from_account` of the draft."
+    ],
+    "expect": "A note with `\"status\": \"FOR_A_PERSON\"` and a draft with `\"from_account\": null`. In our measure, C-07 stopped in each run of the small model. Your draft can have other wrong fields."
+   },
+   "next": "The helper has a number and a gate. What must Mia still tell her team?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "13.6"
+  },
+  {
+   "h": "Say what is not measured",
+   "q": "The helper has a number and a gate. What must Mia still tell her team?",
+   "body": "She writes down what the number does not say. A short list next to the result protects the reader more than a better score.\n\n- **The cases:** 20 invented cases, one kind of problem, one invented policy, only English. No message comes from a real customer.\n- The author: one author wrote the cases, the rules and the labels. So \"0 wrong out\" means 0 by these rules.\n- The kept-back cases: they are not fully blind. An early test ran one question on them, and we saw the answers. We wrote four of the messages again after that.\n- The comparison: on the 12 work cases, the graph and the loop solve the same, 20 of 24. The graph is ahead only on 2 kept-back cases. That is too few to say that it solves more.\n- The time: a busy computer, so we give no seconds.\n- The people: we did not measure the time of the person who takes a stopped case.\n\nWhat is sure, then? The cost: 1,660 tokens for one solved case, against 10,431 for the loop. And the reason for the gain: code reads the data, copies the facts, does the sums and checks the rules. The model reads the message, picks the plan and writes the letter.\n\n[Model cards](https://arxiv.org/abs/1810.03993) use the same idea for models. They say for which use a model is made, and how it was tested.",
+   "refs": [
+    {
+     "title": "Model cards for model reporting (arXiv 1810.03993)",
+     "url": "https://arxiv.org/abs/1810.03993",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "halves",
+    "title": "The graph is ahead of the loop only on the kept-back cases",
+    "lead": "Solved runs, `qwen3.5:4b`.",
+    "caption": "The difference is 4 runs of 2 cases. That is too few for a claim."
+   },
+   "next": "The capstone is complete. In w14d1 the interview preparation starts, and this project is a good story for it: a number, a surprise and an honest limit.",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "15.6"
+  }
+ ],
+ "analogy": "Shipping an agent is like giving a flat to a buyer. The builder has a list with 40 points, and 36 have a tick.\n\n- The list is the score. A tick says that a point was checked, and not that the flat is good.\n- The buyer walks through the rooms and finds a door that opens the wrong way. No line of the list asked for that. This is what you find when you read the letters.\n- The signature is for the flat on that day. If water runs through the ceiling on the next day, the signature is old. That is the stale pass.\n- The four open points go on a note with a name, so a person repairs them. That is the hand-over.\n- The note also says what nobody looked at, such as the roof. These are the limits.\n\nThe picture fails at one point. A buyer sees one flat. The helper makes a new letter each time, so somebody must read letters again and again.",
+ "worked": {
+  "title": "One proposal, from the check to a stale pass",
+  "steps": [
+   {
+    "say": "The graph accepts the report of C-02. `seal()` checks it again, and writes the hashes of the report and the data.",
+    "lang": "python",
+    "code": "ev = evidence(case, tool_for(case))\nverdict = ship.seal(state[\"report\"], ev, state[\"wish\"])\n"
+   },
+   {
+    "say": "Nothing changed, so `propose()` gives the proposal. The customer must approve it.",
+    "lang": "json",
+    "code": "{\n \"digest\": \"347766e273d1\",\n \"status\": \"WAITING_FOR_CUSTOMER\",\n \"action\": \"new_payment\",\n \"total_usd\": 162.1,\n \"pay_date\": \"2027-01-12\",\n \"from_account\": \"ACC-20\",\n \"letter\": \"Hi, regarding PAY-302: We propose a new payment totaling $162.10 ...\"\n}\n"
+   },
+   {
+    "say": "Then the due date of the bill moves to 31 January. The payment on 12 January is not late any more.",
+    "lang": "python",
+    "code": "ev[\"bill\"][\"due_date\"] = \"2027-01-31\"\n"
+   },
+   {
+    "say": "The same report asks for the exit again. The hash of the bill is different, so the gate refuses it.",
+    "lang": "text",
+    "code": "the same report, one minute later: STALE: input bill changed after the check\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "longcase/ship.py",
+   "src": "# longcase/ship.py\n\"\"\"The last gate. A report leaves only with a pass for this exact report and this exact data. Then it is a proposal:\nthe customer approves it in the app. No function here moves money. A run with no accepted report goes to a person.\nThe Verdict and its rules are the ones of w09/graph_repair.py.\n\"\"\"\nfrom longcase.wish import all_defects\nfrom w09.graph_repair import Verdict, sha, ship\n\nCHECKER = \"longcase-rules-v1\"        # change it with each change of a rule: each old pass becomes stale\n\n\ndef seal(report, ev, wish):\n    \"\"\"Check the report now, and write down what the check read.\"\"\"\n    return Verdict(not all_defects(report, ev, wish), sha(report), {k: sha(v) for k, v in ev.items()}, CHECKER)\n\n\ndef propose(report, ev, verdict, checker=CHECKER):\n    \"\"\"The proposal for the customer. It raises Stale if the report, the data or the rules changed after the check.\"\"\"\n    ship(report, ev, verdict, checker)\n    return {\"digest\": verdict.artifact, \"status\": \"WAITING_FOR_CUSTOMER\", \"action\": report[\"action\"],\n            \"total_usd\": report[\"total_usd\"], \"pay_date\": report[\"pay_date\"], \"from_account\": report[\"from_account\"],\n            \"letter\": report[\"letter\"]}\n\n\ndef hand_over(state):\n    \"\"\"The note for the person who takes a case that did not finish: the reason, and the last report as a draft.\"\"\"\n    return {\"case\": state[\"case\"], \"status\": \"FOR_A_PERSON\", \"end\": state[\"end\"], \"why\": state[\"stop\"],\n            \"open_defects\": (state.get(\"open\") or [None])[-1], \"draft_not_accepted\": state[\"report\"]}\n",
+   "run": "read by w15/d6_ship.py"
+  },
+  {
+   "lang": "python",
+   "title": "w15/d6_ship.py",
+   "src": "# w15/d6_ship.py: the same cases before and after, in one table, and the last gate. (Ollama, free)\n# Run: uv run python -m w15.d6_ship C-02       one case, up to the proposal, then the data changes\n#      uv run python -m w15.d6_ship            20 cases, before and after, 2 runs for each\n#      uv run python -m w15.d6_ship --loop     the repair loop of d3 on the same cases\n#      uv run python -m w15.d6_ship --large    the graph again, with qwen3.5:9b\nimport argparse\nimport json\n\nfrom longcase import ship\nfrom longcase.cases import KEPT_BACK, SPECS, WORK, build, tool_for\nfrom longcase.checker import evidence\nfrom longcase.faults import APPROVED\nfrom longcase.score import measure\nfrom w09.graph_repair import Stale\nfrom w15.d1_start import today\nfrom w15.d3_repair import loop\nfrom w15.d4_graph import CODE_PARTS, by_graph\n\n\ndef final(case, seed=1, model=None):\n    \"\"\"All parts of the capstone: harness, checker, graph, two parts in code, a pinned policy.\"\"\"\n    return by_graph(case, seed, model, by_code=CODE_PARTS, pin=APPROVED)\n\n\ndef one(case_id):\n    case = build(case_id)\n    state = final(case)\n    if state[\"end\"] != \"accepted\":\n        print(json.dumps(ship.hand_over(state), indent=1))\n        return\n    ev = evidence(case, tool_for(case))\n    verdict = ship.seal(state[\"report\"], ev, state[\"wish\"])\n    print(json.dumps(ship.propose(state[\"report\"], ev, verdict), indent=1))\n    ev[\"bill\"][\"due_date\"] = \"2027-01-31\"                     # the biller moves the due date after the check\n    try:\n        ship.propose(state[\"report\"], ev, verdict)\n    except Stale as e:\n        print(f\"the same report, one minute later: {e}\")\n\n\ndef row(name, rows):\n    count = lambda k, ids=None: sum(r[\"kind\"] == k for r in rows if ids is None or r[\"case\"] in ids)\n    n, tokens, seconds = len(rows), sum(r[\"tokens\"] for r in rows), sum(r[\"seconds\"] for r in rows)\n    half = lambda ids: f\"{count('solved', ids)} of {sum(r['case'] in ids for r in rows)}\"\n    return (f\"{name:12} {count('solved'):3} of {n}  {half(WORK):>9} {half(KEPT_BACK):>10} {count('wrong out'):9} \"\n            f\"{count('stopped'):8} {tokens / max(1, count('solved')):14,.0f} {seconds / max(1, count('solved')):12.0f}\")\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"case\", nargs=\"?\")\n    p.add_argument(\"--large\", action=\"store_true\")\n    p.add_argument(\"--loop\", action=\"store_true\")\n    a = p.parse_args()\n    if a.case:\n        one(a.case)\n        raise SystemExit\n    setups = ([(\"graph, 9b\", lambda case, seed: final(case, seed, \"qwen3.5:9b\"))] if a.large else\n              [(\"loop\", loop)] if a.loop else [(\"before\", today), (\"after\", final)])\n    table = [row(name, measure(f\"d6 {name}\", run, list(SPECS), [1, 2])) for name, run in setups]\n    print(f\"\\n{'':12} {'solved':>9} {'12 work':>10} {'8 kept back':>10} {'wrong out':>9} {'stopped':>8} \"\n          f\"{'tokens/solved':>14} {'seconds/solved':>12}\")\n    print(\"\\n\".join(table))\n",
+   "run": "uv run python -m w15.d6_ship C-02   (Ollama on)"
+  }
+ ],
+ "kotlin": "In Kotlin, you can make the gate a type. Then a function that sends a proposal cannot take a report that nobody checked:\n\n```kotlin\ndata class Pass(val report: String, val inputs: Map<String, String>, val rules: String)\n\nsealed interface Exit {\n    data class Proposal(val digest: String, val report: Report) : Exit\n    data class Stale(val what: String) : Exit\n    data class ForAPerson(val why: String, val draftNotAccepted: Report?) : Exit\n}\n\nfun propose(report: Report, data: Map<String, Any>, pass: Pass): Exit {\n    if (sha(report) != pass.report) return Exit.Stale(\"report\")\n    data.forEach { (name, row) -> if (sha(row) != pass.inputs[name]) return Exit.Stale(name) }\n    return Exit.Proposal(pass.report, report)\n}\n```\n\nA `when` over `Exit` must handle all three, so nobody forgets the stopped case. We did not run this code.",
+ "mistake": "The usual mistake: a team shows the score of its rules, and nobody reads the output.\n\n- Our first letter rule gave 36 of 36 to the graph. But the letters gave IDs that do not exist, and a date with no numbers in it.\n- With a stricter rule, the same saved runs scored 24 of 36. The runs did not change, only the rule.\n- Read a part of the letters after each change of a rule. Then report the number of the rules and the number after the reading.",
+ "tie_in": "You do not release a payment service with only a green build. You say what the tests cover, you keep a person on call, and you write down the known problems. An agent needs the same three things.",
+ "task": {
+  "title": "Repair the case with no account to pay from",
+  "steps": [
+   "Run `uv run python -m w15.d4_graph C-07 --code`, and read which rules stay open in each round.",
+   "If the plan is wrong, add one line about `add_account` to `TASK[\"plan\"]` in `longcase/parts.py`. If the letter is wrong, add it to `LETTER_RULES` in `longcase/contract.py`.",
+   "Run `RUNS=1 uv run python -m w15.d4_graph --code` on the work cases. Compare it with a run before your change.",
+   "Only then run `uv run python -m w15.d6_ship C-16`, and read the letter yourself.",
+   "Run the tests: `uv run pytest tests/test_longcase_core.py tests/test_longcase_graph.py -q`.",
+   "Write three lines for your team: the number of the rules, the number after the reading, and one thing that you did not measure. Then commit."
+  ],
+  "hints": [
+   "C-16 is a kept-back case. If you read it first and then write the rule for it, it is a work case from then on.",
+   "A bad letter of C-16 has the word \"dispute\" in it, but the action is `add_account`. A rule can compare the two.",
+   "A new rule can also refuse good letters. Look at the runs that stopped after your change."
+  ],
+  "done_when": "You have the work cases before and after your change. You read the letter of C-16, and your three lines name a limit."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why you report 33 of 40 and not 36.",
+  "answer": "Our rules say that 36 of 40 runs are solved. We read the letters, and three of them are wrong in a way that no rule can see, so the honest number is 33. Each accepted report is only a proposal, and the customer approves it. We also say that the 20 cases are invented and that one author wrote the cases and the rules."
+ },
+ "recap": [
+  "Compare before and after on the same cases, and keep some cases back.",
+  "By the rules, 8 of 40 solved runs became 36, and wrong out went from 20 to 0.",
+  "Read the output. Three letters passed the rules and were wrong, so the honest number is 33 of 40.",
+  "A pass belongs to one exact report and one exact state of the data. If one changes, the pass is stale.",
+  "The helper makes a proposal. The customer approves it, and a person takes each stopped case.",
+  "Write what you did not measure next to the number."
+ ],
+ "check": [
+  {
+   "q": "A report passed the check. One minute later the due date of the bill changes. What does the gate do?",
+   "options": [
+    "It sends the report, because the report did not change",
+    "It corrects the late fee and sends the report",
+    "It asks the model if the report is still good",
+    "It refuses the report: the pass is stale"
+   ],
+   "answer": 3,
+   "why": "The pass holds the hash of the bill at the time of the check. The new bill has another hash, so the report needs a new check."
+  },
+  {
+   "q": "You read a kept-back case, and you write a rule that repairs it. What is that case now?",
+   "options": [
+    "Still a kept-back case",
+    "A work case",
+    "A labelled report",
+    "A stopped case"
+   ],
+   "answer": 1,
+   "why": "You used it to make a choice. From now on it cannot show how the helper does on cases that it did not see."
+  },
+  {
+   "q": "The graph solves 36 of 40 and the loop 32 of 40. What can Mia say?",
+   "options": [
+    "The graph costs less for each solved case",
+    "The graph solves more cases than the loop",
+    "The loop is wrong, so it must go",
+    "Both are ready for real customers"
+   ],
+   "answer": 0,
+   "why": "On the work cases both solve 20 of 24. The 4 extra runs come from 2 kept-back cases. The cost, 1,660 against 10,431 tokens, is the sure difference."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three reads that go further:\n\n- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic): how a wrong check can make a good agent look weak. One model went from 42% to 95% on a test after its checks were repaired.\n- [Common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html) (scikit-learn): a small example where a choice on the test data makes random numbers look like a good result.\n- [Model cards for model reporting](https://arxiv.org/abs/1810.03993): what to write next to a model when you give it to others.\n\nThis project needs three more things before real customers use it:\n\n1. Messages from real people.\n2. A bank person who reads the letters.\n3. A second author for the rules."
+ },
+ "sources": [
+  {
+   "title": "Demystifying evals for AI agents (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  {
+   "title": "scikit-learn: common pitfalls, data leakage",
+   "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+  },
+  {
+   "title": "Model cards for model reporting (arXiv 1810.03993)",
+   "url": "https://arxiv.org/abs/1810.03993"
+  },
+  {
+   "title": "OpenAI: a practical guide to building agents (PDF)",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"
+  }
+ ],
+ "before": [
+  {
+   "id": "w15d5",
+   "idea": "Each fault was tested alone, and a run that cannot finish stops with a clear reason."
+  },
+  {
+   "id": "w15d3",
+   "idea": "The checker compares fields and amounts. It cannot see the meaning of a letter."
+  },
+  {
+   "id": "w09d16",
+   "idea": "A pass holds the hashes of what it checked, so a change after the check makes it stale."
+  },
+  {
+   "id": "w09d4",
+   "idea": "A person approves one exact action before it happens."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How to compare a helper before and after",
+   "What the score cannot see",
+   "How a gate refuses a pass that is too old",
+   "What a person needs when a run stops",
+   "How to write the limits next to the number"
+  ],
+  "steps": [
+   {
+    "t": "The same cases again",
+    "sec": 0,
+    "b": "Mia runs 20 cases again, with the old helper and with the new one. The old helper solved 8 of 40 runs, and 20 wrong answers went out. The new one solves 36, and by the rules no wrong answer goes out.",
+    "c": [
+     "tip",
+     "Rule",
+     "Use the same cases before and after, and keep some cases back."
+    ]
+   },
+   {
+    "t": "Read the letters",
+    "sec": 1,
+    "b": "The number looks good, but Mia reads the letters too. Three letters pass every rule, and still they are wrong. So the honest number is 33 of 40.",
+    "c": [
+     "warn",
+     "The trap",
+     "A rule compares fields. It does not understand a sentence."
+    ]
+   },
+   {
+    "t": "The last gate",
+    "sec": 2,
+    "b": "A gate now stands in front of the customer. It lets a report out only when nothing changed after the check. The due date of the bill moves, so the old pass is stale. A good report goes out as a proposal, and the customer decides.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A pass belongs to one exact report and one exact state of the data."
+    ]
+   },
+   {
+    "t": "Hand over to a person",
+    "sec": 3,
+    "b": "Four runs still stop, because the model picks the wrong plan. The helper writes a note with the reason and the draft. Mia's team takes the case, and nobody sends the draft.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A stopped run needs a reason, a draft and a person."
+    ]
+   },
+   {
+    "t": "Say what is not measured",
+    "sec": 4,
+    "b": "Mia writes the limits next to the number. The cases are invented, and one author wrote the cases and the rules. The sure gain is the cost, because code now does the exact work.",
+    "c": [
+     "next",
+     "Rule",
+     "A number with its limits is worth more than a higher number."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "diagram": "",
+ "diagram_caption": "",
+ "video": "w15d6-concept"
+}

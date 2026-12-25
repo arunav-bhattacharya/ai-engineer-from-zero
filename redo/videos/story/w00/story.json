@@ -1,0 +1,335 @@
+{
+ "slug": "w00-concept",
+ "lesson": "w00",
+ "title": "The whole map, in one sitting",
+ "claim": "An AI engineer builds a product around one model call, and each other area of the field does one job for that call.",
+ "idea": "The model is like a worker whom an agency sends for one day. Each day another person comes: able, but with no knowledge of the company or of yesterday. So the office must give this worker all that the work needs.",
+ "map": [
+  [
+   "Model",
+   "The worker of today"
+  ],
+  [
+   "Prompt",
+   "The task note"
+  ],
+  [
+   "RAG",
+   "The right binder, open at the right page"
+  ],
+  [
+   "Tools",
+   "The request form"
+  ],
+  [
+   "Evals",
+   "The review of the answers"
+  ],
+  [
+   "Production",
+   "The log of the office"
+  ],
+  [
+   "Fine-tuning",
+   "A training course"
+  ]
+ ],
+ "limits": [
+  "A real worker learns during the day and can act alone. The model never changes from a chat, and it can only ask the code to act."
+ ],
+ "poster": "19.5",
+ "say": {
+  "AP": "A P",
+  "MCP": "M C P"
+ },
+ "steps": [
+  {
+   "title": "Zoe needs one map",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe at the left. Her task as a card, then three guides, each with another word on its cover. At the end an empty map with a question mark.",
+   "lines": [
+    "Zoe gets a new task: she must build a helper that answers questions about bills.",
+    "She knows backend code.",
+    "But each guide that she opens starts with a different word: RAG, agents, evals.",
+    "So before she writes code, she needs one map of the whole field."
+   ]
+  },
+  {
+   "title": "A product around a model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A lab trains the model. Zoe calls it from her code. Around it, the parts that she knows. Then the model gives two answers to one input.",
+   "lines": [
+    "Zoe does not train a model.",
+    "A model is a program that learned its behavior from data, and a large lab trained it.",
+    "She calls it from her code, and she builds a reliable product around it.",
+    "Most of this work is familiar to her: AP Is, queues, logs and cost limits.",
+    "The model is the new part.",
+    "It can give two different answers to the same input.",
+    "It can also sound sure, and be wrong."
+   ]
+  },
+  {
+   "title": "A new worker each day",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The office with a desk. A worker comes in, then another one on the next day. The model takes the place of the worker.",
+   "lines": [
+    "The office of Zoe has too much work, so an agency sends a worker.",
+    "Each day, the agency sends another person.",
+    "This person reads a lot, and writes well.",
+    "But they know nothing about the company, and nothing about yesterday.",
+    "The model is like this worker.",
+    "So one model call is in the middle of the map.",
+    "The other areas help that call."
+   ]
+  },
+  {
+   "title": "One token at a time",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The sentence of the page grows by one token. Bars show the chance of each next token.",
+   "lines": [
+    "The helper sends text, and the model writes the answer one token at a time.",
+    "A token is a short word, or a part of a long word.",
+    "For each step, the model gives a probability to every possible next token.",
+    "Then one of them is picked.",
+    "That is why the same question can get two different answers."
+   ]
+  },
+  {
+   "title": "Each call starts from zero",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two calls, one below the other. The second one does not have the name. Then the chat app sends all the messages again.",
+   "lines": [
+    "Zoe tells the model her name in one call.",
+    "In the next call, she asks only: what is my name?",
+    "Pause, and make a guess.",
+    "What does the model say?",
+    "It cannot know.",
+    "Each call starts from zero, and a chat never changes the model.",
+    "A chat app only seems to remember, because it sends the whole conversation again each time."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "A note for the worker",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "The worker at the desk, and the task note of Zoe. It is large at the right: only one line, and three open questions.",
+   "lines": [
+    "A prompt is the text that you send to the model.",
+    "In the office, it is the task note that Zoe puts on the desk.",
+    "Her first note says only: answer the customer.",
+    "The worker is able, but knows nothing about the product.",
+    "So the worker must guess the rest."
+   ]
+  },
+  {
+   "title": "Five parts stop the guess",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The prompt fills part by part. At the right the versions of the file.",
+   "lines": [
+    "So she adds the task, the facts and the rules.",
+    "She also says what form the answer has, and what to say when the model is not sure.",
+    "That last part stops a guess.",
+    "A small change in the words can change the output a lot.",
+    "So she keeps each prompt in a file, with a version.",
+    "She changes one thing at a time, and then she tests again."
+   ]
+  },
+  {
+   "title": "The right binder first",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The customer asks about a late fee. The binder of the fee policy comes to the desk. Below, the same three things in the software.",
+   "lines": [
+    "A customer asks about a late fee.",
+    "The worker of today never read the fee policy, so they can only guess.",
+    "So Zoe puts the right binder on the desk, open at the right page.",
+    "RAG does the same for the model.",
+    "It finds the right text first, and then the model answers from that text."
+   ]
+  },
+  {
+   "title": "How the search finds the text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A document in three chunks, each with its numbers. The question finds the nearest one, and it goes into the prompt.",
+   "lines": [
+    "Before any question, the code divides the documents into small chunks.",
+    "For each chunk, it stores a list of numbers that stands for the meaning.",
+    "When a question comes, the code finds the chunks with the nearest meaning.",
+    "It puts them into the prompt.",
+    "But the search can bring the wrong chunk, and then the answer is wrong too.",
+    "So when an answer is wrong, check first what the search found."
+   ]
+  },
+  {
+   "title": "One good answer proves little",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A set of questions with pass and fail. Then the math of three runs.",
+   "lines": [
+    "One good answer proves little, because the next one can be different.",
+    "So Zoe writes evals.",
+    "An eval is a set of realistic questions, with a check that gives each answer a pass or a fail.",
+    "Take a task that passes in seventy-five percent of its runs.",
+    "The chance that it passes three times in a row is only about forty-two percent."
+   ]
+  },
+  {
+   "title": "Read first, then write checks",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Records in a pile, notes in groups, and one check for each group.",
+   "lines": [
+    "Before she writes a check, Zoe reads thirty or more real records of the helper.",
+    "She notes each failure, puts the notes in groups, and repairs the largest group first.",
+    "Then each group gets a check of its own.",
+    "She runs the evals after each change, so a new fault shows at once."
+   ]
+  },
+  {
+   "title": "The model asks for a tool",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The customer, the code and the model. The request and the result go between them.",
+   "lines": [
+    "Now a customer asks: did my payment go through?",
+    "No document knows this.",
+    "The model must ask for a tool.",
+    "A tool is a function in the code of Zoe.",
+    "She sends the model a description of it.",
+    "The model replies with a request to use the tool.",
+    "Her code checks the request, and runs the function.",
+    "Then the result goes back to the model."
+   ]
+  },
+  {
+   "title": "The loop of an agent",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four boxes in a circle. A step limit and a cost limit stop it.",
+   "lines": [
+    "An agent repeats this loop until the task is done.",
+    "The model chooses each next step, so each run can be different.",
+    "If you know the steps before, write them in normal code.",
+    "That is cheaper, and easier to test.",
+    "A confused agent can repeat its loop without an end, so give it a step limit and a cost limit.",
+    "And remember who acts.",
+    "The model only asks, and your code does the work."
+   ]
+  },
+  {
+   "title": "One server for two apps",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two apps and three tools: six lines. Then one server in the middle.",
+   "lines": [
+    "Then a second app wants the same tools.",
+    "For this, Zoe uses MCP, an open standard.",
+    "She writes one server for her tools, and each app that knows the standard can use them.",
+    "Her code still checks each call."
+   ]
+  },
+  {
+   "title": "A team is not always better",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Left the study of research, right the study of a plan. Below, the steps of a payment.",
+   "lines": [
+    "Her manager asks for a team of agents.",
+    "The evidence goes two ways.",
+    "In one study by Anthropic, the workers of a team searched at the same time.",
+    "The team did much better than one agent on research.",
+    "It also used about fifteen times the tokens of a chat.",
+    "In a study by Google, each step of a task needed the step before it.",
+    "There, every team did worse than one agent.",
+    "A payment is a task of that second kind.",
+    "So divide a task only when its parts can run alone."
+   ]
+  },
+  {
+   "title": "Many users, many calls",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars for the cost of one day. Then the trace of one request.",
+   "lines": [
+    "Real users bring many calls, and small prices become large.",
+    "In the example of the page, the helper gets one hundred thousand calls a day.",
+    "A larger model costs seven hundred dollars a day, and a small one costs thirty-five.",
+    "A user also says that the helper was wrong.",
+    "So Zoe records each step of a request in a trace, and the trace shows the reason."
+   ]
+  },
+  {
+   "title": "A text can hide an order",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A message goes through the checks in code. A text with a hidden order. Three things that must not come together.",
+   "lines": [
+    "Her code also checks what goes in and what comes out.",
+    "It hides a card number, for example.",
+    "One risk is new.",
+    "Text that the model reads can hide an order, and the model can obey it.",
+    "No filter repairs this fully.",
+    "So never give one agent these three together.",
+    "Private data, text from outside, and a way to send data out."
+   ]
+  },
+  {
+   "title": "Change the model last",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four stairs: prompt, RAG, tools, fine-tuning. Then the document and the tuned model side by side.",
+   "lines": [
+    "Fine-tuning is the only area that changes the model itself.",
+    "It trains the model a little more, on your own examples.",
+    "Zoe tries it last.",
+    "A better prompt comes first, for the words and the form of an answer.",
+    "RAG comes next, for facts, and tools come after that, for actions.",
+    "A document changes in minutes, but a tuned model needs new training.",
+    "And without evals, she cannot know if the new model is better."
+   ]
+  },
+  {
+   "title": "The whole map in one office",
+   "beat": "RECAP",
+   "shows": "3D",
+   "picture": "The office again. The note, the binder, the request form, the review, the log and the course come one by one, each with the name of its area.",
+   "lines": [
+    "Now the map is complete, and one worker sits in the middle.",
+    "The prompt is the note, and RAG brings the right binder.",
+    "A tool is a request form: the worker asks, and the office does the work.",
+    "Evals review the answers, and production keeps a log of each step.",
+    "Fine-tuning sends the worker to a training course, and it comes last.",
+    "But a real worker learns during the day.",
+    "The model remembers nothing between calls, so your code sends all that it needs."
+   ]
+  },
+  {
+   "title": "Draw the map from memory",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The six stages of the course as a path. Then a sheet of paper with the map, first empty, then drawn.",
+   "lines": [
+    "The course goes through each area again, slowly, with code that runs.",
+    "At the end, Zoe has a bill helper that she can show.",
+    "On a busy day, read the lesson and do its test.",
+    "Do the larger task later.",
+    "Now take a sheet of paper, and draw this map from memory.",
+    "Then compare it with the diagram on the page."
+   ]
+  }
+ ],
+ "fine": [
+  "tuning",
+  "training"
+ ]
+}

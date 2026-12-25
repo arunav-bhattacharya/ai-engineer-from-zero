@@ -1,0 +1,532 @@
+{
+ "id": "w02d4",
+ "title": "Embeddings",
+ "minutes": 40,
+ "goal": "By the end, you can turn text into embeddings with a local model, repair a search that compares only words, and say where the scores mislead.",
+ "guess": {
+  "q": "With a good embedding model, which pair of sentences scores as the most similar?",
+  "options": [
+   "\"My payment went through\" and \"My payment did not go through\"",
+   "\"Pay my electricity bill\" and \"Reset my online banking password\"",
+   "\"Pay my bill\" and \"A recipe for banana bread with walnuts\"",
+   "\"Card declined at checkout\" and \"Login failed after three tries\""
+  ],
+  "answer": 0,
+  "why": "Embeddings mostly capture topic and how people use words. So a negated sentence stays very close to the original. You measure this trap yourself in the hands-on."
+ },
+ "terms": [
+  {
+   "term": "Embedding",
+   "plain": "A fixed-length list of numbers that stands for the meaning of a piece of text."
+  },
+  {
+   "term": "Embedding model",
+   "plain": "A model that reads text and returns one embedding. It writes no text."
+  },
+  {
+   "term": "Vector",
+   "plain": "A list of numbers that you can picture as an arrow that points in some direction."
+  },
+  {
+   "term": "Cosine similarity",
+   "plain": "A score for how closely two vectors point the same way. 1 means the same direction."
+  },
+  {
+   "term": "Normalized vector",
+   "plain": "A vector scaled to a length of exactly 1, so cosine equals the plain dot product."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Other words, no result",
+   "q": "The help page exists. Why does the search not find it?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.97",
+   "body": "The search compares words, and the words are different. The help search of Emma's app is one query in Postgres, the database of the app:\n\n```sql\nSELECT title FROM help_pages\nWHERE to_tsvector(title || ' ' || body)\n   @@ plainto_tsquery(%(question)s)\n```\n\n`plainto_tsquery` joins the words of the question with AND, so a page must have all of them: card, got, reject and shop. The page says payment, declined and store. In our run, the query gives no row.\n\nEmma can write a list of words with the same meaning. But each new customer uses other words, so the list is never complete.\n\nYou meet this problem in each box where people type their own words: a help search, a search for an issue that somebody opened before, or a chat that must find the right document first.\n\nThis trap is easy to miss, because keyword search works in every demo that uses the right words. It also still wins on exact codes and IDs, such as a payment ID. w06d1 combines both kinds of search.",
+   "try": {
+    "title": "Rank sentences by meaning",
+    "minutes": 3,
+    "steps": [
+     "Save `similarity.py` from the Code section as `w02/similarity.py`, and run `uv run python w02/similarity.py`.",
+     "Add `\"My card was refused at the store.\"` to `SENTENCES` and run it again."
+    ],
+    "expect": "The decline and rejection sentences rank near the top, and banana bread comes last. Your new sentence lands near them, though it shares only `card` with the query. The scores themselves depend on the model."
+   },
+   "refs": [
+    {
+     "title": "Controlling text search (Postgres docs)",
+     "url": "https://www.postgresql.org/docs/current/textsearch-controls.html",
+     "kind": "docs"
+    }
+   ],
+   "next": "How can a text have a place?"
+  },
+  {
+   "h": "A place for each text",
+   "q": "How can a text have a place?",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.97",
+   "body": "A program turns the text into a list of numbers, and this list is its place. The list has a fixed length and stands for the meaning of the text, such as `[0.12, -0.48, 0.03, ...]`. It is called an embedding.\n\nAn embedding model reads the text and returns the list. It is not your chat model, and it writes no text.\n\n| Embedding model | Numbers for each text |\n|---|---|\n| `nomic-embed-text`, the local model in this course | 768 |\n| `text-embedding-3-small` from OpenAI | 1,536 |\n| Voyage 4 models | 1,024 by default |\n\nAnthropic has no embedding model of its own. Its [docs](https://platform.claude.com/docs/en/build-with-claude/embeddings) point to Voyage AI, which is now part of MongoDB. So this course uses `nomic-embed-text` on Ollama, or the OpenAI model when you want a hosted one.\n\nPicture a map where each text has a spot: `pay my bill` and `make a payment` stand close together. Password questions stand in another neighborhood, and recipes far away.\n\n- Each position in the list is one dimension, like one direction on the map. A flat map squashes hundreds of dimensions to two, but near and far still hold.\n- A single number means nothing to a person. Only the place next to other texts matters.\n- The same text through the same model gives the same numbers. So Emma computes them once for each help page and stores them.\n- You cannot compare the numbers of two different embedding models.",
+   "try": {
+    "title": "Make your first embedding",
+    "minutes": 3,
+    "steps": [
+     "Check that `ollama list` shows `nomic-embed-text`. The setup lesson pulled it. If the list does not show it, run `ollama pull nomic-embed-text`.",
+     "Save the snippet as `w02/embed_one.py` and run it."
+    ],
+    "expect": "`768 numbers`, then five small decimals that mean nothing on their own. The length line prints `1.000`, because Ollama scales every embedding to length 1. The difference between the two runs is `0.0e+00`, or a tiny number such as `1e-07`.",
+    "code": {
+     "lang": "python",
+     "title": "w02/embed_one.py",
+     "src": "# w02/embed_one.py\n# Turn one text into an embedding with the local model, twice, and look at the numbers.\nimport math\n\nfrom openai import OpenAI\n\nTEXT = \"search_document: Pay my credit card bill.\"\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\na = client.embeddings.create(model=\"nomic-embed-text\", input=TEXT).data[0].embedding\nb = client.embeddings.create(model=\"nomic-embed-text\", input=TEXT).data[0].embedding\nprint(f\"{len(a)} numbers, first five: {[round(x, 3) for x in a[:5]]}\")\nprint(f\"length of the vector: {math.sqrt(sum(x * x for x in a)):.3f}\")\nprint(f\"largest difference between the two runs: {max(abs(x - y) for x, y in zip(a, b)):.1e}\")\n",
+     "run": "uv run python w02/embed_one.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Embeddings: What they are and why they matter (Simon Willison)",
+     "url": "https://simonwillison.net/2023/Oct/23/embeddings/",
+     "kind": "read"
+    },
+    {
+     "title": "Vector embeddings (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/embeddings",
+     "kind": "docs"
+    }
+   ],
+   "next": "How does the search use these places?"
+  },
+  {
+   "h": "The nearest text wins",
+   "q": "How does the search use these places?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.97",
+   "body": "The search gives the question a place too, and it returns the nearest text:\n\n1. Embed each document once, and store the numbers.\n2. Embed each question with the same model.\n3. Return the closest documents.\n\nWe ran this for the words of the customer and six help pages, with `nomic-embed-text` on a laptop. The right page comes first, although the important words are all different:\n\n| Help page | Score |\n|---|---|\n| Payment declined | 0.65 |\n| Order a new card | 0.60 |\n| Pay your bill | 0.58 |\n| Reset your password | 0.45 |\n\nA chat that answers from your documents starts with the same search. Its name is RAG, and w05d1 shows it.\n\nA short question and a long document can land close, because each one gets one list of the same size. But they are different kinds of text. So Voyage has a separate `input_type` for queries and documents, and nomic wants a label before each text:\n\n```text\nsearch_document: Payment declined. ...\nsearch_query: my card got rejected in a shop\n```\n\nWithout the labels, the right page got 0.70 in our run, and with them 0.65. The first four pages kept their order. But the scores are different, so use the labels on both sides or on no side.\n\nOther jobs ask the same question: which stored texts are closest to this one?\n\n- Find duplicate support tickets that describe one problem in different words.\n- Group customer feedback into topics, with no rules that you write by hand.\n- Label new text by its nearest labeled examples, a simple kind of classification.\n- Spot the odd one out. A text far from everything else can be a new kind of problem.",
+   "try": {
+    "title": "Find duplicate tickets",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w02/dupes.py` and run it.",
+     "Add a ticket that repeats one of the others in new words, and run it again."
+    ],
+    "expect": "The top line pairs `I was billed two times for one purchase.` with `My card was charged twice for the same order.`, though they share almost no words. Your new ticket pairs with the one that it repeats.",
+    "code": {
+     "lang": "python",
+     "title": "w02/dupes.py",
+     "src": "# w02/dupes.py\n# Find the support tickets that mean the same thing in different words.\nimport itertools\n\nimport numpy as np\nfrom openai import OpenAI\n\nTICKETS = [\n    \"I was billed two times for one purchase.\",\n    \"How do I change my mailing address?\",\n    \"My card was charged twice for the same order.\",\n    \"The app logs me out every few minutes.\",\n    \"Can I set up autopay for my statement?\",\n]\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nresp = client.embeddings.create(model=\"nomic-embed-text\", input=[\"clustering: \" + t for t in TICKETS])\nvecs = np.array([d.embedding for d in resp.data])\n\npairs = sorted(itertools.combinations(range(len(TICKETS)), 2), key=lambda p: -(vecs[p[0]] @ vecs[p[1]]))\nfor i, j in pairs[:3]:   # the three closest pairs\n    print(f\"{vecs[i] @ vecs[j]:.3f}  {TICKETS[i]}  |  {TICKETS[j]}\")\n",
+     "run": "uv run python w02/dupes.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "Agentic Commerce Protocol and building the Economic Infrastructure for AI (Latent Space, with Stripe)",
+     "url": "https://latent.space/p/stripe",
+     "kind": "listen"
+    },
+    {
+     "title": "RAG (LangChain4j docs)",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "next": "How does a program measure how near two texts are?"
+  },
+  {
+   "h": "The angle is the score",
+   "q": "How does a program measure how near two texts are?",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.97",
+   "body": "A program measures how near two texts are: it takes the angle between two arrows. The list of numbers is also called a vector. Picture it as an arrow: `[3, 4]` means 3 steps east and 4 steps north. Texts with similar meaning get arrows that point in similar directions.\n\nCosine similarity is the dot product of the two vectors, divided by the product of their lengths. For [1, 2] and [3, 4]:\n\n1. Multiply matching numbers and add them. The dot product is 1×3 + 2×4 = 11.\n2. Find each length, the square root of the dot product of a vector with itself. [3, 4] has length √(9 + 16) = 5, and [1, 2] has length √5, about 2.24.\n3. Divide. The cosine is 11 ÷ (2.24 × 5), about 0.98. The arrows point almost the same way.\n\nA score of 1 means the same direction, and a score near 0 means unrelated. Cosine ignores the length, because the meaning is in the direction.\n\nMany models return normalized vectors, with a length of exactly 1. Then the plain dot product equals cosine. OpenAI lets you keep only the first few hundred numbers to save space. If you shorten vectors yourself, normalize them again before you compare: divide each number by the length. [3, 4] has length 5, so it becomes [0.6, 0.8].",
+   "try": {
+    "title": "Check the math with numpy",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w02/cosine_numpy.py` and run it.",
+     "Compare the `cosine` column with the worked example on this page."
+    ],
+    "expect": "`payment declined` scores 0.991, `reset your password` 0.218 and `banana bread` 0.012, as in the worked example. The dot of unit vectors matches the cosine every time, and the raw dot product does not. The vectors from Ollama already have length 1, so a plain dot product is enough for them.",
+    "code": {
+     "lang": "python",
+     "title": "w02/cosine_numpy.py",
+     "src": "# w02/cosine_numpy.py\n# Cosine similarity with numpy, on the tiny made-up vectors from the worked example.\nimport numpy as np\n\nquery = np.array([0.9, 0.1, 0.0])\nDOCS = {\"payment declined\": [0.8, 0.2, 0.0], \"reset your password\": [0.1, 0.9, 0.1], \"banana bread\": [0.0, 0.1, 0.9]}\n\nfor name, values in DOCS.items():\n    d = np.array(values)\n    cosine = query @ d / (np.linalg.norm(query) * np.linalg.norm(d))\n    unit_dot = (query / np.linalg.norm(query)) @ (d / np.linalg.norm(d))   # normalize first, then a plain dot\n    print(f\"{name:20} cosine {cosine:.3f}   dot of unit vectors {unit_dot:.3f}   raw dot {query @ d:.2f}\")\n",
+     "run": "uv run python w02/cosine_numpy.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "AI Vector Search FAQ (Oracle)",
+     "url": "https://www.oracle.com/database/ai-vector-search/faq/",
+     "kind": "read"
+    }
+   ],
+   "next": "Who decides which texts stand near each other?"
+  },
+  {
+   "h": "Pairs decide the places",
+   "q": "Who decides which texts stand near each other?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.97",
+   "body": "Pairs of texts decide which texts stand near each other, in the training of the embedding model. The training works roughly like this:\n\n1. Collect huge numbers of text pairs that belong together, such as a question and its answer.\n2. Move the two vectors of each pair closer. Each time, the training changes the weights of the model a little.\n3. Push unrelated texts further apart.\n4. Repeat over millions of pairs.\n\nNobody tells the model what each number means. The places come only from the pairs. So \"similar\" really means \"used in similar ways\".\n\nThe model also reads the whole text. We compared two sentences with `I opened a savings account.`, on a laptop with `nomic-embed-text`:\n\n| Sentence | Score |\n|---|---|\n| The one about the bank account | 0.92 |\n| The one about the river bank | 0.67 |\n\nBoth have the word `bank`, but only one is about money. Even the wrong sentence is not near zero. So compare the scores with each other, and do not read one score alone.",
+   "try": {
+    "title": "Same word, different company",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w02/bank_check.py` and run it."
+    ],
+    "expect": "`bank account vs savings account` scores clearly higher than `river bank vs savings account`. Both sentences contain `bank`, but the whole-text vector follows what the sentence means.",
+    "code": {
+     "lang": "python",
+     "title": "w02/bank_check.py",
+     "src": "# w02/bank_check.py\n# The same word in different company: does the whole-text embedding follow the meaning?\nimport numpy as np\nfrom openai import OpenAI\n\nTEXTS = [\"I sat on the river bank.\", \"I opened a bank account.\", \"I opened a savings account.\"]\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nresp = client.embeddings.create(model=\"nomic-embed-text\", input=[\"clustering: \" + t for t in TEXTS])\nvecs = np.array([d.embedding for d in resp.data])\nsims = vecs @ vecs.T   # Ollama returns vectors of length 1, so the dot product is the cosine\nprint(f\"river bank   vs savings account: {sims[0, 2]:.3f}\")\nprint(f\"bank account vs savings account: {sims[1, 2]:.3f}\")\n",
+     "run": "uv run python w02/bank_check.py"
+    }
+   },
+   "refs": [
+    {
+     "title": "The Illustrated Word2vec (Jay Alammar)",
+     "url": "https://jalammar.github.io/illustrated-word2vec/",
+     "kind": "read"
+    },
+    {
+     "title": "Embeddings (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+     "kind": "docs"
+    },
+    {
+     "title": "Transformers, the tech behind LLMs (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/gpt",
+     "kind": "watch"
+    }
+   ],
+   "next": "How does Emma put this into her app?"
+  },
+  {
+   "h": "Emma repairs the search",
+   "q": "How does Emma put this into her app?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.97",
+   "body": "Emma repairs the search with one new column, one short script and one new query. The job has four questions:\n\n| Question | Emma's answer |\n|---|---|\n| 1. Where do the numbers go? | Into a new column of the table `help_pages` |\n| 2. How do they get there? | A script gives each page to the model |\n| 3. How does the search find a page? | The query puts the highest score first |\n| 4. Does it work? | A test asks with the words of the customer |\n\nQuestion 1. Postgres has a free extension, pgvector, that stores such lists. The number 768 is the length of the list:\n\n```sql\nCREATE EXTENSION IF NOT EXISTS vector;\nALTER TABLE help_pages ADD COLUMN embedding vector(768);\n```\n\nQuestion 2. `embed` is one request to the model on the laptop:\n\n```python\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\ndef embed(text):\n    reply = client.embeddings.create(model=\"nomic-embed-text\", input=text)\n    return np.array(reply.data[0].embedding)\n```\n\nThe script runs one time, and then again for each page that changes. This is its main part:\n\n```python\nSAVE = \"UPDATE help_pages SET embedding = %s WHERE id = %s\"\n\nfor id, title, body in pages:\n    page = f\"search_document: {title}. {body}\"\n    numbers = embed(page)\n    db.execute(SAVE, (numbers, id))\n```\n\nIn our run it prints `6 pages, 768 numbers for each page`.\n\nQuestion 3. Emma takes out the two lines that compare words, and puts in two lines that sort the pages:\n\n```sql\nSELECT title FROM help_pages\nORDER BY embedding <=> %(numbers)s\nLIMIT 3\n```\n\n`<=>` is the cosine distance: 1 minus the cosine similarity. A small distance is a high score, so the best page comes first. To see the score, select `1 - (embedding <=> %(numbers)s)` too.\n\nQuestion 4. The words of the customer become a test, so the same fault cannot come back without a red test:\n\n```python\ndef test_card_rejected():\n    asked = \"my card got rejected in a shop\"\n    best = search(asked)[0]\n    assert best[0] == \"Payment declined\"\n```\n\nIn our run, `uv run pytest` prints `1 passed`.\n\nWe ran all this code with Postgres 18, pgvector and Ollama on a laptop. Read it here, and build this store yourself in w05d4. [Oracle AI Database 26ai](https://www.oracle.com/database/ai-vector-search/faq/) has a native `VECTOR` column type and a `VECTOR_DISTANCE` function. Its default metric is cosine. It returns a distance, so a smaller number means closer. Order the rows by that distance and fetch the first few.",
+   "refs": [
+    {
+     "title": "pgvector: vector search for Postgres (GitHub)",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    }
+   ],
+   "next": "Can you trust a high score?"
+  },
+  {
+   "h": "Near is only a hint",
+   "q": "Can you trust a high score?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.97",
+   "body": "**A high score is only a hint.** It says that two texts have the same topic. It does not say that they mean the same. Embeddings capture topic and tone well. They are weaker at logic and exact details. We measured two pairs with `nomic-embed-text` on a laptop:\n\n| Pair | Meaning | Score |\n|---|---|---|\n| `My payment went through.` and `My payment did not go through.` | Opposite | 0.98 |\n| `Pay my bill.` and `Settle my card balance.` | The same | 0.76 |\n\nThese traps show up in almost every project:\n\n- A negation scores high, as in the first pair.\n- Opposites such as \"good\" and \"bad\" can stand close, because they appear in similar places.\n- Exact values blur. Notes about a $50 refund and a $5,000 refund can look almost the same.\n- A long text gets one vector for everything, so one detail in it carries little weight. Split a long page into parts, and embed each part.\n\nFor a help search, the same topic is often enough. For a yes or no about money, it is not.",
+   "try": {
+    "title": "Catch the blind spots",
+    "minutes": 3,
+    "steps": [
+     "Save `pair_check.py` from the Code section, and run `uv run python w02/pair_check.py`.",
+     "Add the pair `(\"Autopay is on.\", \"Autopay is off.\")` to `PAIRS` and run it again."
+    ],
+    "expect": "The negation pair and the refund pair ($50 against $5,000) score high, often as high as the true paraphrase (`Pay my bill.` and `Settle my card balance.`) or higher. The autopay pair scores high too, though it means the opposite. Exact scores depend on the model."
+   },
+   "refs": [
+    {
+     "title": "Contextual retrieval in AI systems (Anthropic)",
+     "url": "https://www.anthropic.com/news/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Is Cosine-Similarity of Embeddings Really About Similarity?",
+     "url": "https://arxiv.org/abs/2403.05440",
+     "kind": "read"
+    }
+   ],
+   "next": "Does each search need embeddings?"
+  },
+  {
+   "h": "When to use embeddings",
+   "q": "Does each search need embeddings?",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "16.97",
+   "body": "Not each search needs embeddings. Ask three questions:\n\n| Question | Example | Use this |\n|---|---|---|\n| Do people type an exact code? | A payment number | Search by words |\n| Do they use their own words? | `my card got rejected in a shop` | Embeddings |\n| Do your users do both? | A help search with codes in it | The two searches together (w06d1) |\n\nEmbeddings give wrong results with no error message, so set these things up.\n\nDo this:\n\n1. Add a column `model` next to the vector, and write the name and the version into it.\n2. Fill the vector in the same place in the code that saves the page. Then a changed text always gets new numbers.\n3. Keep a file with 20 real questions and the right page for each one. Run it as a test after each change.\n4. Put the label of the model before each text. For nomic, this is `search_document: ` for a page and `search_query: ` for a question.\n\nDo not do this:\n\n1. Do not change the model with old vectors in the table. Embed all pages again, as in a data migration.\n2. Do not take a cut-off such as 0.8 from a blog post. In our run, the right page had only 0.65.\n3. Do not let a score decide about `not`, an amount or a date. Read these values from the text in code.\n4. Do not send private texts to a hosted model before your company agrees. With Ollama, they stay on your computer.",
+   "refs": [],
+   "next": "The search now finds the right page, although the customer uses other words. But how does a model know that `bank` means money in one sentence and a river in another? In w02d5, you see how each token looks at the words before it."
+  }
+ ],
+ "analogy": "A clerk in a supermarket solves the same problem as the search of Emma.\n\nEmma wants to bake a cake. In the app of the supermarket she types: powder that makes a cake rise. The app finds nothing, because no product has that name. A clerk understands what she wants to do, and walks with her to a shelf. The baking powder stands there, next to the flour and the yeast.\n\nMap it part by part. A product is a stored text. Its place in the store is the embedding: aisle, shelf, meter. The clerk is the embedding model, who knows the place from the use. The search box in the app is keyword search. Another supermarket has other aisles, so you cannot mix the places of two models.\n\nThe picture breaks at one point. Salt and sugar can stand side by side. So near is only a hint, and it does not mean the same.",
+ "diagram": "<svg viewBox=\"0 0 520 236\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A map of meaning: payment sentences cluster together near the query, other topics sit far away\"><text class=\"t\" x=\"130\" y=\"30\" font-size=\"13\" text-anchor=\"middle\">payment questions</text><text class=\"t\" x=\"410\" y=\"30\" font-size=\"13\" text-anchor=\"middle\">other topics</text><circle class=\"bxt\" cx=\"80\" cy=\"70\" r=\"7\"/><text class=\"ts\" x=\"92\" y=\"74\" font-size=\"11\">pay my bill</text><circle class=\"bxt\" cx=\"110\" cy=\"112\" r=\"7\"/><text class=\"ts\" x=\"122\" y=\"116\" font-size=\"11\">make a payment</text><circle class=\"bxt\" cx=\"150\" cy=\"190\" r=\"7\"/><text class=\"ts\" x=\"162\" y=\"194\" font-size=\"11\">payment declined</text><circle class=\"bxo\" cx=\"220\" cy=\"150\" r=\"8\"/><text class=\"ts\" x=\"233\" y=\"154\" font-size=\"11\">query: card rejected?</text><line class=\"lnd\" x1=\"213\" y1=\"155\" x2=\"157\" y2=\"186\"/><text class=\"ts\" x=\"180\" y=\"164\" font-size=\"11\" text-anchor=\"end\">close</text><circle class=\"bx\" cx=\"400\" cy=\"80\" r=\"7\"/><text class=\"ts\" x=\"400\" y=\"102\" font-size=\"11\" text-anchor=\"middle\">reset password</text><circle class=\"bx\" cx=\"440\" cy=\"180\" r=\"7\"/><text class=\"ts\" x=\"440\" y=\"202\" font-size=\"11\" text-anchor=\"middle\">banana bread</text></svg>",
+ "diagram_caption": "Similar meanings land close together. Real vectors have hundreds of dimensions, squashed to two here.",
+ "worked": {
+  "title": "Rank three FAQ snippets by hand",
+  "steps": [
+   {
+    "say": "A query and three stored FAQ snippets get tiny made-up embeddings of 3 numbers. Pretend that the numbers mean payment, login and food. Real dimensions have no labels, but labels keep the math readable.",
+    "code": "query  'card payment failed'  [0.9, 0.1, 0.0]\ndoc A  'payment declined'     [0.8, 0.2, 0.0]\ndoc B  'reset your password'  [0.1, 0.9, 0.1]\ndoc C  'banana bread'         [0.0, 0.1, 0.9]",
+    "lang": "text"
+   },
+   {
+    "say": "Score doc A in three steps:\n\n1. Take the dot product of the query with doc A: multiply matching numbers and add them.\n2. Work out each length with a square root.\n3. Divide.",
+    "code": "dot(q, A) = 0.9*0.8 + 0.1*0.2 + 0.0*0.0 = 0.74\n|q| = sqrt(0.81 + 0.01) = 0.906\n|A| = sqrt(0.64 + 0.04) = 0.825\ncos(q, A) = 0.74 / (0.906 * 0.825) = 0.991",
+    "lang": "text"
+   },
+   {
+    "say": "Do the same for B and C. B shares only a little of the payment direction. C sits almost at a right angle to the query, and that means unrelated.",
+    "code": "cos(q, B) = 0.18 / (0.906 * 0.911) = 0.218\ncos(q, C) = 0.01 / (0.906 * 0.906) = 0.012\nranking: A 0.991, B 0.218, C 0.012",
+    "lang": "text"
+   },
+   {
+    "say": "Normalize, and the lengths drop out. Divide each vector by its length, so it has length 1. Now the plain dot product gives the same 0.991. That is why many vector stores use the dot product on normalized vectors: it is less work per comparison.",
+    "code": "q / 0.906 = [0.994, 0.110, 0.000]\nA / 0.825 = [0.970, 0.243, 0.000]\ndot = 0.964 + 0.027 = 0.991",
+    "lang": "text"
+   },
+   {
+    "say": "In Oracle AI Database 26ai, the same ranking is one query. `VECTOR_DISTANCE` with COSINE returns 1 minus the similarity, so you sort the smallest first. Check the Oracle SQL reference for the exact syntax on your version.",
+    "code": "SELECT id, body\nFROM   faq_chunks\nORDER  BY VECTOR_DISTANCE(embedding, :query_vec, COSINE)\nFETCH  FIRST 3 ROWS ONLY;\n-- distances here: A 0.009, B 0.782, C 0.988",
+    "lang": "sql"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/similarity.py",
+   "src": "# w02/similarity.py\n# Embed sentences with a local model and rank them against a query by cosine similarity.\n# The setup lesson pulled nomic-embed-text. If `ollama list` lacks it: ollama pull nomic-embed-text\nimport math\n\nfrom openai import OpenAI\n\nMODEL = \"nomic-embed-text\"\nQUERY = \"my card payment failed\"\nSENTENCES = [\n    \"How do I pay my credit card bill?\",\n    \"I want to make a payment on my card.\",\n    \"My payment was declined.\",\n    \"Why did my card get rejected at checkout?\",\n    \"How do I reset my password?\",\n    \"The best recipe for banana bread.\",\n]\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    len_a = math.sqrt(sum(x * x for x in a))\n    len_b = math.sqrt(sum(y * y for y in b))\n    return dot / (len_a * len_b)\n\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n# nomic-embed-text works best with these task prefixes.\ntexts = [\"search_query: \" + QUERY] + [\"search_document: \" + s for s in SENTENCES]\nresp = client.embeddings.create(model=MODEL, input=texts)\nvectors = [d.embedding for d in resp.data]\nquery_vec, doc_vecs = vectors[0], vectors[1:]\n\nprint(f\"each vector has {len(query_vec)} numbers\")\nprint(f\"first five: {[round(x, 3) for x in query_vec[:5]]}\\n\")\n\nscored = sorted(zip(SENTENCES, doc_vecs), key=lambda p: cosine(query_vec, p[1]), reverse=True)\nfor sentence, vec in scored:\n    print(f\"{cosine(query_vec, vec):.3f}  {sentence}\")\n",
+   "run": "uv run python w02/similarity.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/pair_check.py",
+   "src": "# w02/pair_check.py\n# Score pairs of sentences to find where embeddings mislead you.\nimport math\n\nfrom openai import OpenAI\n\nMODEL = \"nomic-embed-text\"\nPREFIX = \"clustering: \"    # nomic's prefix for grouping similar texts, fine for pair checks\nPAIRS = [\n    (\"My payment went through.\", \"My payment did not go through.\"),\n    (\"Refund of $50 issued.\", \"Refund of $5,000 issued.\"),\n    (\"Pay my bill.\", \"Settle my card balance.\"),\n    (\"Pay my bill.\", \"Reset my password.\"),\n]\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nfor left, right in PAIRS:\n    resp = client.embeddings.create(model=MODEL, input=[PREFIX + left, PREFIX + right])\n    a, b = [d.embedding for d in resp.data]\n    print(f\"{cosine(a, b):.3f}  {left}  |  {right}\")\n",
+   "run": "uv run python w02/pair_check.py"
+  }
+ ],
+ "kotlin": "LangChain4j puts every embedding model behind one `EmbeddingModel` interface, with an Ollama version and a `CosineSimilarity` helper. Its Easy RAG feature defaults to bge-small-en-v1.5, which runs inside the JVM through ONNX Runtime. So you can embed text with no server at all. In Quarkus LangChain4j, the same choice is a dependency plus some config. Check the current LangChain4j docs for the exact names.\n\n```kotlin\nval model = OllamaEmbeddingModel.builder()\n    .baseUrl(\"http://localhost:11434\")\n    .modelName(\"nomic-embed-text\")\n    .build()\n\nval q = model.embed(\"search_query: my card payment failed\").content()\nval d = model.embed(\"search_document: My payment was declined.\").content()\nprintln(CosineSimilarity.between(q, d))\n```",
+ "mistake": "The usual mistake: a fixed threshold, such as 0.8, that came from a blog post. Each embedding model spreads its scores in its own way. So the same cut-off can match everything with one model and nothing with another. Rank by score, and set any threshold with a test on 20 or 30 labeled pairs of your own.",
+ "tie_in": "If you run Oracle AI Database 26ai, it can already do this. It stores vectors in a `VECTOR` column and ranks them with `VECTOR_DISTANCE`, and Postgres does the same with pgvector. A lookup of dispute reasons or merchant descriptions by meaning becomes one more SQL query.",
+ "task": {
+  "title": "Compare sentences by meaning",
+  "steps": [
+   "Check that `ollama list` shows `nomic-embed-text`, and save the two scripts from this lesson in `w02/`.",
+   "Run `uv run python w02/similarity.py`. Check that the two decline sentences rank at the top.",
+   "Change `QUERY` to `forgot my login` and run it again. Watch how the ranking changes.",
+   "Remove the prefixes from `texts` and compare the scores. Then put the prefixes back.",
+   "Run `uv run python w02/pair_check.py`. Note how close the negation pair and the refund pair score.",
+   "Add three pairs from a made-up payments FAQ: one true match, one near miss and one unrelated pair. Write down the scores.",
+   "From your scores, pick a cut-off that separates true matches from near misses. Say how sure you are.",
+   "Commit your work: `git add -A && git commit -m \"w02d4\"`."
+  ],
+  "hints": [
+   "Compare the gap between the true match and the near miss with the gap between the near miss and the unrelated pair.",
+   "With only a few pairs, ask yourself whether one new pair can move your cut-off."
+  ],
+  "done_when": "You are done when you can explain why the negation pair scores high, and what that means for search."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, what an embedding is and how search by meaning uses it. Mention one way that the scores can mislead you.",
+  "answer": "An embedding is a fixed-length list of numbers that an embedding model makes from a piece of text, so texts that people use in similar ways get vectors that point in similar directions. To search by meaning, we embed every stored document once, embed each question with the same model, and rank the documents by cosine similarity in pgvector or Oracle 26ai. The scores mislead on negation and exact numbers: \"payment went through\" and \"payment did not go through\" can score very close. So I treat the score as a ranking hint, and I test any cut-off on our own labeled pairs."
+ },
+ "recap": [
+  "An embedding is a fixed-length vector for the meaning of a text, made by a separate model.",
+  "Texts that people use in similar ways get vectors that point in similar directions.",
+  "Cosine similarity is the dot product divided by the two lengths. On normalized vectors, it is just the dot product.",
+  "To add search by meaning to an app: one vector column, one script that fills it, one query that sorts by distance, and one test with real words.",
+  "Anthropic has no embedding model. Use nomic-embed-text locally, or text-embedding-3-small from OpenAI.",
+  "Negation, opposites and exact numbers blur, so test on your own pairs.",
+  "Use one model for stored text and for queries. A change of model means that you embed everything again.",
+  "Exact codes need a search by words. Own words need embeddings. Many apps need both."
+ ],
+ "check": [
+  {
+   "q": "A user searches for 'card got rejected', and your docs say 'payment declined'. Why can embedding search still find the doc?",
+   "options": [
+    "The words share some letters, so their tokens overlap in the vectors",
+    "Embedding search adds synonyms from a built-in dictionary",
+    "People use both phrases in similar ways, so their vectors sit close",
+    "The chat model rewrites the query into the words of the docs"
+   ],
+   "answer": 2,
+   "why": "Embeddings place text by meaning and usage. So phrases with no shared words can still sit close together."
+  },
+  {
+   "q": "You switch to a new embedding model, but you keep the stored vectors from last month. What happens?",
+   "options": [
+    "Search quality improves at once, because the new model is stronger",
+    "The vectors come from different spaces, so scores mean nothing",
+    "Nothing, because all vectors of the same length are compatible",
+    "Scores drop a little, but the rankings stay the same"
+   ],
+   "answer": 1,
+   "why": "Each model builds its own space. So you must embed the stored text again with the new model."
+  },
+  {
+   "q": "In Oracle, `VECTOR_DISTANCE` with COSINE returns 0.05 for doc A and 0.40 for doc B against one query. Which is the better match?",
+   "options": [
+    "Doc A, because a smaller distance means closer",
+    "Doc B, because a higher score means more similar",
+    "Neither, because values below 0.5 mean unrelated",
+    "You cannot tell without the lengths of the vectors"
+   ],
+   "answer": 0,
+   "why": "Cosine distance is 1 minus the similarity. So 0.05 means a similarity of about 0.95."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "Five extras follow:\n\n- How to choose an embedding model.\n- The interview question about distance metrics.\n- A payments example that goes beyond text.\n- The vectors inside a chat model.\n- A paper that warns about cosine scores.\n\nHow to choose a model. Public rankings use a benchmark called MTEB. Treat it as a starting list. A model that ranks first can still lose on your own documents. A better test fits in an afternoon:\n\n1. Write 30 realistic questions about your docs, with fake data.\n2. Mark which document must come back for each one.\n3. Embed everything with each candidate model.\n4. Count how often the right document lands in the top 3. That count is called recall at 3.\n\nCost rarely decides it. From the page-per-dollar figures of OpenAI, `text-embedding-3-small` works out to about $0.02 per million tokens, and the large model to about $0.13. That is far cheaper than chat models. The [embeddings guide from OpenAI](https://developers.openai.com/api/docs/guides/embeddings) also explains its `dimensions` setting. It shortens vectors, and the large model cut to 256 numbers still beats the older ada-002 model at 1,536. If you shorten vectors by hand instead, normalize them again.\n\nThe interview question: \"Which distance do you use?\" The usual options are:\n\n- Cosine similarity.\n- The dot product.\n- Euclidean distance, the straight-line distance between the two arrow tips.\n\nOn normalized vectors, all three give the same ranking. Cosine equals the dot product, and Euclidean distance shrinks exactly as cosine grows. So the real answer is to check whether your model normalizes. The vectors from Voyage are normalized, [its docs say](https://platform.claude.com/docs/en/build-with-claude/embeddings), so dot product and cosine match. Then pick whatever your database indexes fastest.\n\nInterviewers also ask about indexes. Exact search compares the query with every vector, and that gets slow at millions of rows. Approximate indexes trade a little recall for speed. The [AI Vector Search FAQ from Oracle](https://www.oracle.com/database/ai-vector-search/faq/) describes two kinds:\n\n- HNSW is a graph that lives in memory.\n- IVF splits vectors into partitions on disk.\n\nOracle 26ai can also embed text inside the database with ONNX models, through `VECTOR_EMBEDDING()`. Then the text never leaves your database server.\n\nBeyond text. Stripe [described](https://latent.space/p/stripe) a payments foundation model that treats each charge as a token and makes an embedding for each payment. It serves jobs like fraud detection. The idea comes from an [interview summary](https://www.zenml.io/llmops-database/building-economic-infrastructure-for-ai-with-foundation-models-and-agentic-commerce), so read it as a direction and not as a measured result. Still, it shows the pattern: any object with a history can become a vector, and similar vectors mean similar behavior. A payments platform can compare merchants or dispute reasons the same way.\n\nVectors inside a chat model. A chat model has vectors inside too, one for each token. Such a token embedding starts the same wherever the token appears. So `bank` starts out identical in `river bank` and in `bank account`, and attention (w02d5) then adjusts it with the words around it. An embedding model returns one vector for the whole text, after that adjustment.\n\nA warning about cosine. One [2024 paper](https://arxiv.org/abs/2403.05440) showed that cosine scores on some learned embeddings can be arbitrary. Its authors caution against cosine as a blind default."
+ },
+ "sources": [
+  {
+   "title": "Vector embeddings (OpenAI docs)",
+   "url": "https://developers.openai.com/api/docs/guides/embeddings"
+  },
+  {
+   "title": "Embeddings (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+  },
+  {
+   "title": "AI Vector Search FAQ (Oracle)",
+   "url": "https://www.oracle.com/database/ai-vector-search/faq/"
+  },
+  {
+   "title": "The Illustrated Word2vec (Jay Alammar)",
+   "url": "https://jalammar.github.io/illustrated-word2vec/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small chunk of text, often part of a word, that a model reads and writes as one unit."
+  },
+  {
+   "id": "w01d2",
+   "idea": "A chat model writes one token at a time. It predicts each token with billions of numbers called weights, which training sets."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Ollama is a free tool that downloads open models and runs them on your own machine."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a search by words misses the right page",
+   "What an embedding is",
+   "How a search by meaning works",
+   "How cosine similarity scores two vectors",
+   "Why similar texts land close",
+   "How a developer adds this search to an app",
+   "Where the scores mislead you",
+   "When to use embeddings, and when not"
+  ],
+  "steps": [
+   {
+    "t": "Other words, no result",
+    "sec": 0,
+    "b": "Emma, a developer, types the words of a customer into the help search of her app. The right page exists, but its title uses other words: payment declined. The search compares only words, so it finds nothing.",
+    "c": [
+     "warn",
+     "The trap",
+     "Keyword search works in every demo that uses the right words."
+    ]
+   },
+   {
+    "t": "A place for each text",
+    "sec": 1,
+    "b": "An embedding model can read a text and turn it into a list of numbers. This list is the place of the text on a map of meaning. Emma does this one time for each help page, and saves the places.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The same text and the same model give the same numbers. Compute them once and store them."
+    ]
+   },
+   {
+    "t": "The nearest text wins",
+    "sec": 2,
+    "b": "Now Emma asks again, and the same model reads the question. 768 numbers come out, and they put a new pin on the map. The search returns the page with the nearest pin.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each search by meaning asks one thing: which stored text is closest?"
+    ]
+   },
+   {
+    "t": "The angle is the score",
+    "sec": 3,
+    "b": "Each pin gets an arrow from the middle of the map. The arrow to payment declined points almost the same way, so its score is near one. The arrow to the password page points another way, so its score is low.",
+    "c": [
+     "next",
+     "Rule",
+     "A score of 1 means the same direction. A score near 0 means unrelated."
+    ]
+   },
+   {
+    "t": "Pairs decide the places",
+    "sec": 4,
+    "b": "The model learned these places from pairs, such as a question and its answer. In the training, the two pins of a pair move together, and other pins move away. At the end, bills are in one corner, and recipes are in another one.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Similar means used in similar ways. It does not mean the same."
+    ]
+   },
+   {
+    "t": "Emma repairs the search",
+    "sec": 5,
+    "b": "Emma adds one column for the numbers to the table of the help pages. A script sends each page through the model and into this column. At each search, the question takes the same way, and the nearest page comes back first.",
+    "c": [
+     "tip",
+     "Key idea",
+     "One column, one script, one query, one test."
+    ]
+   },
+   {
+    "t": "Near is only a hint",
+    "sec": 6,
+    "b": "Went through, and did not go through: these two pins stand almost together. Two ways to say that you pay a bill stand further apart. So a high score is a hint, and Emma tests the search with real questions.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Rank by score first. Then test any limit on your own pairs."
+    ]
+   },
+   {
+    "t": "When to use embeddings",
+    "sec": 7,
+    "b": "An exact code goes to the search by words. A question in own words goes to the search by meaning. With both in one text, the two searches run together.",
+    "c": [
+     "next",
+     "Rule",
+     "Use one model for the pages and the questions. If you change it, embed everything again."
+    ]
+   }
+  ]
+ },
+ "lead": "Emma is a developer of a card app. A customer writes that the help search finds nothing for `my card got rejected in a shop`. The right page exists, but it uses other words.",
+ "form": "one-video",
+ "video": "w02d4-concept"
+}

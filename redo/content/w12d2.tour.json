@@ -1,0 +1,120 @@
+{
+ "lesson": "w12d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w12d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One layer at a time",
+   "beats": [
+    {
+     "text": "Zoe builds a bill-pay helper, and she wants every part on the first day."
+    },
+    {
+     "text": "But then a run fails, and nobody can say which part broke it."
+    },
+    {
+     "text": "So she starts small: a chat model that reads the policy docs."
+    },
+    {
+     "text": "Traces start at once, but payments come last, because a mistake there costs money."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Add one layer at a time. Add the write action last."
+   ]
+  },
+  {
+   "title": "Workflow first, one agent",
+   "beats": [
+    {
+     "text": "Now Zoe types a question, and a cheap router picks one of three paths."
+    },
+    {
+     "text": "A question about a rule always takes the same steps, so it needs no agent."
+    },
+    {
+     "text": "A question about a bill depends on what the tools return: a small agent takes it."
+    },
+    {
+     "text": "Anything else gets a polite handoff, with no other model call."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If you can map the decision tree, use a workflow."
+   ]
+  },
+  {
+   "title": "Money rules in code",
+   "beats": [
+    {
+     "text": "The agent proposes a payment, and the limit of $10,000 stands in a prompt.",
+     "say": "The agent proposes a payment, and the limit of ten thousand dollars stands in a prompt."
+    },
+    {
+     "text": "But a prompt is only a request, and the model can ignore it."
+    },
+    {
+     "text": "So the executor checks the amount, the date and the owner in code."
+    },
+    {
+     "text": "Zoe says yes, and only then the executor pays, one time."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A prompt is a request. The model can ignore it."
+   ]
+  },
+  {
+   "title": "Write each choice down",
+   "beats": [
+    {
+     "text": "Zoe writes one page: why she builds the helper, what it does and how."
+    },
+    {
+     "text": "Each big choice gets a short record, and it lists the bad side too."
+    },
+    {
+     "text": "When she changes the model, the old record stays, and a new one replaces it."
+    },
+    {
+     "text": "A small script checks that no section is empty."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Replace an old record with a new one. Never delete it."
+   ]
+  },
+  {
+   "title": "Price it before you build",
+   "beats": [
+    {
+     "text": "Before Zoe builds, a small script prices one turn on each model."
+    },
+    {
+     "text": "On Haiku 5.5, a turn costs about a tenth of a cent.",
+     "say": "On Haiku five point five, a turn costs about a tenth of a cent."
+    },
+    {
+     "text": "On Sonnet 5.5, the same turn costs about twenty times as much.",
+     "say": "On Sonnet five point five, the same turn costs about twenty times as much."
+    },
+    {
+     "text": "One eval run on Haiku costs $0.12, and that number goes into her README.",
+     "say": "One eval run on Haiku costs twelve cents, and that number goes into her read-me file."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Put the cost of one eval run in your README."
+   ]
+  }
+ ]
+}

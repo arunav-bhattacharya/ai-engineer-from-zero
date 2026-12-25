@@ -1,0 +1,346 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.066
+Jack leads a youth group, and the parents send him many messages.
+
+00:00:04.766 --> 00:00:09.693
+He wants one short label for each message: the name of the child, then the subject.
+
+00:00:10.393 --> 00:00:15.308
+So a small program sends each message to a model, with one rule: write one short label.
+
+00:00:16.008 --> 00:00:18.567
+We ran this with ten messages, five times each.
+
+00:00:19.267 --> 00:00:22.595
+In twenty-nine of the fifty labels, the name of the child is missing.
+
+00:00:23.295 --> 00:00:26.554
+Jack writes ten rules, and now each label starts with the name.
+
+00:00:27.254 --> 00:00:31.443
+But the form still changes: a colon, a comma, two words, five words.
+
+00:00:32.143 --> 00:00:33.748
+What helps more than one more rule?
+
+00:00:35.948 --> 00:00:39.230
+Jack knows this problem from the club house of his group.
+
+00:00:39.930 --> 00:00:42.733
+The group packs food boxes for families in need.
+
+00:00:43.433 --> 00:00:49.030
+A sheet has ten rules: cans at the bottom, bread on top, a card at the front, and more.
+
+00:00:49.730 --> 00:00:53.276
+But the helpers want to start, and nobody reads the sheet to the end.
+
+00:00:53.976 --> 00:00:56.333
+In the first box, a can lies on the bread.
+
+00:00:57.033 --> 00:01:00.883
+The second box has no card, so nobody knows which family gets it.
+
+00:01:03.083 --> 00:01:04.919
+Jack does not write a longer sheet.
+
+00:01:05.619 --> 00:01:09.632
+He packs one box himself, and he puts it in the middle of the table.
+
+00:01:10.332 --> 00:01:15.139
+Now the helpers see where the cans go, where the bread goes, and where the card goes.
+
+00:01:15.839 --> 00:01:19.610
+They pack the next boxes, and they compare each one with his box.
+
+00:01:20.310 --> 00:01:23.085
+One finished box does the work of many rules.
+
+00:01:25.285 --> 00:01:28.761
+The model is like a helper at this table, and the prompt has the rules.
+
+00:01:29.461 --> 00:01:33.853
+The finished box is a solved example: one message, together with the right label.
+
+00:01:34.553 --> 00:01:39.029
+Jack adds one example to his prompt: the message from the mother of Mia, and her label.
+
+00:01:39.729 --> 00:01:42.523
+The label says: Mia, absent, call back.
+
+00:01:43.223 --> 00:01:44.809
+We ran the same fifty tests again.
+
+00:01:45.509 --> 00:01:49.931
+Now forty-eight of the fifty labels start with the name, then a line, then the subject.
+
+00:01:50.631 --> 00:01:54.841
+A prompt with only rules is called zero-shot, because it has zero examples.
+
+00:01:55.541 --> 00:01:57.773
+With some solved examples, it is called few-shot.
+
+00:01:59.973 --> 00:02:01.058
+Why does this work?
+
+00:02:01.758 --> 00:02:05.098
+A model writes the text that is most likely to come next.
+
+00:02:05.798 --> 00:02:09.383
+The prompt shows a message and its label, and then a new message.
+
+00:02:10.083 --> 00:02:13.358
+So the most likely next text is a label in the same form.
+
+00:02:14.058 --> 00:02:16.896
+The helpers still know the box of Jack on the next day.
+
+00:02:17.596 --> 00:02:23.116
+A model remembers nothing from one call to the next, so the program sends the example each time.
+
+00:02:23.816 --> 00:02:28.424
+You pay for it each time: this call grows from forty-five to seventy-nine tokens.
+
+00:02:30.624 --> 00:02:33.564
+An example can stand in two places of the request.
+
+00:02:34.264 --> 00:02:38.127
+The first place is the system prompt, next to the rules, between two tags.
+
+00:02:38.827 --> 00:02:43.279
+The second place is the chat: a user message with its label as the reply.
+
+00:02:43.979 --> 00:02:47.249
+Then the model sees the example as its own earlier reply.
+
+00:02:47.949 --> 00:02:50.756
+In our test, the form was right in both places.
+
+00:02:51.456 --> 00:02:53.902
+In both places, the real message comes last.
+
+00:02:54.602 --> 00:02:58.864
+If your list ends with a reply that you wrote, the current Claude models reject the request.
+
+00:03:01.064 --> 00:03:04.200
+At the end of the day, Jack looks into the finished boxes.
+
+00:03:04.900 --> 00:03:06.955
+Each box has a toy bear in it.
+
+00:03:07.655 --> 00:03:10.439
+This family has two children, so the bear is right.
+
+00:03:11.139 --> 00:03:14.479
+But this box is for two adults, and they get a bear too.
+
+00:03:15.179 --> 00:03:19.324
+The helpers did nothing wrong, because the box of Jack also had a bear.
+
+00:03:20.024 --> 00:03:23.708
+He packed it for a family with children, but he did not say that.
+
+00:03:24.408 --> 00:03:29.223
+So the helpers copied everything, also the part that was only for that family.
+
+00:03:31.423 --> 00:03:35.294
+The example in the prompt also has a bear: the words call back.
+
+00:03:35.994 --> 00:03:39.876
+The mother of Mia asked for a call, so this label has a third part.
+
+00:03:40.576 --> 00:03:44.533
+Our ten new messages are different: in none of them does a parent ask for a call.
+
+00:03:45.233 --> 00:03:48.147
+But forty-six of the fifty labels got a third part.
+
+00:03:48.847 --> 00:03:51.937
+For the nut allergy, the model wrote: avoid peanuts.
+
+00:03:52.637 --> 00:03:55.652
+For the new address, it wrote: confirm delivery address.
+
+00:03:56.352 --> 00:04:00.448
+Jack did not ask for this. The model copied the form, together with the accident.
+
+00:04:02.648 --> 00:04:05.599
+How much does a model learn from the answers in the examples?
+
+00:04:06.299 --> 00:04:10.072
+Researchers tested this: they put random labels into the examples.
+
+00:04:10.772 --> 00:04:12.657
+The accuracy went down only a little.
+
+00:04:13.357 --> 00:04:17.860
+The model already knows many words, and the examples mostly show the task and the form.
+
+00:04:18.560 --> 00:04:22.821
+We also gave two examples with wrong labels, and all fifty labels kept the form.
+
+00:04:23.521 --> 00:04:28.170
+But wrong labels are still a risk: Max paid the camp fee, and one label says absent.
+
+00:04:28.870 --> 00:04:33.196
+Another study found that models prefer the label that they see most often in the examples.
+
+00:04:35.396 --> 00:04:37.415
+What does Jack do about the bears?
+
+00:04:38.115 --> 00:04:41.645
+He packs a second box and puts it next to the first one.
+
+00:04:42.345 --> 00:04:45.807
+This box is for two adults, so it has no bear.
+
+00:04:46.507 --> 00:04:51.195
+Now the helpers can compare: cans, bread and a card are in both boxes.
+
+00:04:51.895 --> 00:04:54.657
+The bear is only in the box with children on the card.
+
+00:04:55.357 --> 00:04:58.595
+So they look at the card first, and the next boxes are right.
+
+00:05:00.795 --> 00:05:04.814
+The prompt gets a second example too: a parent sends a new phone number.
+
+00:05:05.514 --> 00:05:09.227
+This parent does not want a call, so the label has only two parts.
+
+00:05:09.927 --> 00:05:15.442
+With one example, only one of the fifty labels was right: a name, a subject, and nothing more.
+
+00:05:16.142 --> 00:05:18.791
+With two different examples, thirty-six were right.
+
+00:05:19.491 --> 00:05:22.483
+Then we sent other messages, where a parent does ask for a call.
+
+00:05:23.183 --> 00:05:25.779
+Only five of these fifteen labels said call back.
+
+00:05:26.479 --> 00:05:29.021
+So two examples are better, but they are not enough.
+
+00:05:31.221 --> 00:05:32.769
+How do you pick a good example?
+
+00:05:33.469 --> 00:05:37.101
+Take a message that looks like the real ones, with fake names in it.
+
+00:05:37.801 --> 00:05:41.721
+Look at the wrong answers first, and pick examples for those cases.
+
+00:05:42.421 --> 00:05:46.322
+Make the examples different, so that no accident is in all of them.
+
+00:05:47.022 --> 00:05:51.367
+Keep a balance: do not show one kind of label much more often than the others.
+
+00:05:52.067 --> 00:05:55.662
+Give one example for a message that fits nowhere, with the label other.
+
+00:05:56.362 --> 00:05:59.100
+And write all labels in exactly the same form.
+
+00:06:01.300 --> 00:06:04.231
+How many examples do you need? The experts do not agree.
+
+00:06:04.931 --> 00:06:06.633
+Anthropic says three to five.
+
+00:06:07.333 --> 00:06:11.201
+Eugene Yan, an engineer who writes about prompts, uses at least twelve.
+
+00:06:11.901 --> 00:06:16.860
+OpenAI says: reasoning models, which think in writing before they answer, often need none.
+
+00:06:17.560 --> 00:06:22.697
+The authors of one such model, DeepSeek R one, saw that examples made its results worse.
+
+00:06:23.397 --> 00:06:26.027
+They all tested different models with different tasks.
+
+00:06:26.727 --> 00:06:29.888
+So no number is right for each case, and you need a small test.
+
+00:06:32.088 --> 00:06:35.531
+Jack also tests his boxes before they go to the families.
+
+00:06:36.231 --> 00:06:40.604
+He opens ten boxes, and he compares each one with the list for that family.
+
+00:06:41.304 --> 00:06:44.594
+His own two boxes do not count, because he packed them himself.
+
+00:06:45.294 --> 00:06:47.105
+With your prompt, you do the same.
+
+00:06:47.805 --> 00:06:51.541
+Collect twenty to thirty messages, and write the right label for each one.
+
+00:06:52.241 --> 00:06:56.726
+Some of them become examples. The others are the test, and they never go into the prompt.
+
+00:06:58.926 --> 00:07:03.251
+Jack wants to repair the missing calls, so he adds a third example, with a call.
+
+00:07:03.951 --> 00:07:06.832
+The number of right calls goes from five to eleven of fifteen.
+
+00:07:07.532 --> 00:07:11.905
+But the right short labels go down, from thirty-six to twenty-four of fifty.
+
+00:07:12.605 --> 00:07:17.183
+Two of the three examples now have a third part, so the model adds it too often.
+
+00:07:17.883 --> 00:07:21.018
+He adds a fourth example without a call, and the balance is back.
+
+00:07:21.718 --> 00:07:26.266
+Now forty-three of fifty are right, and ten of the fifteen calls.
+
+00:07:26.966 --> 00:07:29.442
+Without the test, he sees only one half of this.
+
+00:07:31.642 --> 00:07:34.950
+When you have many solved examples, you do not send all of them.
+
+00:07:35.650 --> 00:07:37.894
+The program can pick new ones for each message.
+
+00:07:38.594 --> 00:07:43.012
+It turns each message into a list of numbers, and similar messages get similar numbers.
+
+00:07:43.712 --> 00:07:46.931
+A new message comes in, and the program takes the nearest examples.
+
+00:07:47.631 --> 00:07:49.369
+This is called dynamic few-shot.
+
+00:07:50.069 --> 00:07:54.231
+In a test by Anthropic, a simple prompt gave seventy-four percent right labels.
+
+00:07:54.931 --> 00:07:57.906
+With five near examples for each message, ninety-four percent were right.
+
+00:08:00.106 --> 00:08:03.626
+Show the model a solved example when the form is hard to describe.
+
+00:08:04.326 --> 00:08:07.853
+Then ask: which part of this example is only an accident?
+
+00:08:08.553 --> 00:08:11.323
+Add a second example that is different in this part.
+
+00:08:12.023 --> 00:08:16.565
+Test with messages that are not in the prompt, and run each one more than one time.
+
+00:08:17.265 --> 00:08:19.918
+When you change the model, run the same test again.
+
+00:08:20.618 --> 00:08:24.454
+Now take one prompt of yours, and put one solved example into it.

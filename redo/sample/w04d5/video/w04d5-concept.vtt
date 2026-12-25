@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.782
+Sam is on call for a bill app.
+
+00:00:03.482 --> 00:00:07.330
+A model turns each ticket of a customer into four short lines for his pager.
+
+00:00:08.030 --> 00:00:11.503
+Then a teammate adds one word to the prompt: briefly.
+
+00:00:12.203 --> 00:00:14.921
+Now some replies come back as one line.
+
+00:00:15.621 --> 00:00:18.584
+The code that reads four lines fails, and Sam gets no summary.
+
+00:00:20.784 --> 00:00:24.125
+It was only one word, and nobody ran a test.
+
+00:00:24.825 --> 00:00:28.707
+So how do you change a live prompt, and not break the system around it?
+
+00:00:29.407 --> 00:00:30.607
+Keep that question in mind.
+
+00:00:32.807 --> 00:00:36.357
+A prompt change can change your system as much as a code change.
+
+00:00:37.057 --> 00:00:39.258
+The new word changed the format of the reply.
+
+00:00:39.958 --> 00:00:42.021
+Two more things make this hard.
+
+00:00:42.721 --> 00:00:46.816
+If you do not know which prompt produced an answer, you cannot debug that answer.
+
+00:00:47.516 --> 00:00:51.709
+And a new model is also a change, even when nobody edited a file.
+
+00:00:53.909 --> 00:00:57.742
+Open AI once stored prompts for its customers on its own servers.
+
+00:00:58.442 --> 00:01:00.831
+It closed that service in November twenty twenty-six.
+
+00:01:01.531 --> 00:01:06.733
+It now tells teams to move prompts into their own code, because review and tests are easier there.
+
+00:01:07.433 --> 00:01:10.727
+A prompt that you edit live is a quick repair with no way back.
+
+00:01:12.927 --> 00:01:15.139
+Sam knows this problem from his own kitchen.
+
+00:01:15.839 --> 00:01:18.846
+One card on his fridge has the recipe for dough.
+
+00:01:19.546 --> 00:01:22.861
+From this dough he bakes bread, rolls and pizza.
+
+00:01:23.561 --> 00:01:27.834
+One day the bread is too dry, so he changes the amount of water on the card.
+
+00:01:28.534 --> 00:01:32.266
+The next bread is good, but now the pizza dough sticks to the table.
+
+00:01:32.966 --> 00:01:36.729
+And he cannot go back, because the old amount is gone from the card.
+
+00:01:37.429 --> 00:01:41.079
+That card is a live prompt, and Sam changed it with no test.
+
+00:01:43.279 --> 00:01:47.796
+So move the prompt of Sam into your repo, the folder where git keeps your code.
+
+00:01:48.496 --> 00:01:50.476
+Give it one function with a clear name.
+
+00:01:51.176 --> 00:01:53.230
+This function is a prompt builder.
+
+00:01:53.930 --> 00:01:56.647
+It takes the ticket, and it returns the finished prompt.
+
+00:01:58.847 --> 00:02:00.414
+The builder does three jobs.
+
+00:02:01.114 --> 00:02:04.154
+It puts the fixed rules first, and the ticket last.
+
+00:02:04.854 --> 00:02:08.306
+This order helps the cache, because the start of the prompt stays the same.
+
+00:02:09.006 --> 00:02:12.028
+It stops an empty ticket before any call to the model.
+
+00:02:12.728 --> 00:02:15.054
+And it gives a version number and a hash.
+
+00:02:15.754 --> 00:02:18.747
+A hash is a short code that changes when the text changes.
+
+00:02:19.447 --> 00:02:23.887
+One prompt, one builder, in a place where a review sees each change.
+
+00:02:26.087 --> 00:02:28.210
+Some teams keep prompts in template files.
+
+00:02:28.910 --> 00:02:34.608
+A template is fixed text with named slots, and your code fills the slots for each call.
+
+00:02:35.308 --> 00:02:38.845
+Now think of a customer who types the name of a slot in the ticket.
+
+00:02:39.545 --> 00:02:41.406
+It can be the slot for the account number.
+
+00:02:42.106 --> 00:02:46.885
+If your code fills the template two times, the second pass puts a real account number there.
+
+00:02:47.585 --> 00:02:49.935
+So fill all slots in one pass.
+
+00:02:50.635 --> 00:02:53.493
+Then the text of the customer stays as it was.
+
+00:02:55.693 --> 00:02:58.236
+After that, check that no slot is empty.
+
+00:02:58.936 --> 00:03:03.520
+An empty slot sends a strange prompt to the model, and you get no error.
+
+00:03:04.220 --> 00:03:07.011
+Your code must stop and name the missing slot.
+
+00:03:07.711 --> 00:03:10.467
+A loud failure is better than a prompt with a hole in it.
+
+00:03:12.667 --> 00:03:16.837
+The app of Sam now runs version three of the prompt, and you want to improve it.
+
+00:03:17.537 --> 00:03:18.699
+Do not touch version three.
+
+00:03:19.399 --> 00:03:22.676
+Copy it to version four, and change only the copy.
+
+00:03:23.376 --> 00:03:24.277
+Test the copy.
+
+00:03:24.977 --> 00:03:29.498
+Then switch the active version in your config, the settings file of the app.
+
+00:03:30.198 --> 00:03:33.992
+Version three stays in the repo, so the way back is one changed setting.
+
+00:03:36.192 --> 00:03:38.816
+In his kitchen, Sam now works in the same way.
+
+00:03:39.516 --> 00:03:41.593
+Card number three stays on the fridge.
+
+00:03:42.293 --> 00:03:46.755
+He writes a second card with the number four, and he changes the water only there.
+
+00:03:47.455 --> 00:03:49.810
+He makes a small dough with card four.
+
+00:03:50.510 --> 00:03:55.119
+If it is good, card four goes on the fridge, and card three goes into a drawer.
+
+00:03:55.819 --> 00:03:58.561
+If it is bad, card three is still there.
+
+00:04:00.761 --> 00:04:03.791
+With every call, log the version and the hash.
+
+00:04:04.491 --> 00:04:08.298
+The hash catches a person who changed the text and forgot the new number.
+
+00:04:08.998 --> 00:04:12.824
+Keep the model name with the prompt also: another model can act differently.
+
+00:04:13.524 --> 00:04:16.420
+And give a new version to a small part of the traffic first.
+
+00:04:17.120 --> 00:04:18.649
+Never edit a live prompt.
+
+00:04:19.349 --> 00:04:22.007
+Make a new version, test it, and then switch.
+
+00:04:24.207 --> 00:04:26.138
+How do you test version four?
+
+00:04:26.838 --> 00:04:28.188
+You use a golden set.
+
+00:04:28.888 --> 00:04:33.500
+This is a small group of saved tickets, with the output that you expect for each one.
+
+00:04:35.700 --> 00:04:39.857
+Sam has such a set in his kitchen: bread, rolls and pizza.
+
+00:04:40.557 --> 00:04:42.396
+He knows how each of the three must be.
+
+00:04:43.096 --> 00:04:46.859
+So he bakes all three with card four, before it goes on the fridge.
+
+00:04:47.559 --> 00:04:51.407
+The bread is good, and the rolls are good, but the pizza dough sticks.
+
+00:04:52.107 --> 00:04:55.044
+With only the bread, he does not see this fault.
+
+00:04:55.744 --> 00:05:00.927
+Each of the three is one saved ticket, and the good result is the output that he expects.
+
+00:05:03.127 --> 00:05:04.838
+Take an example from the page.
+
+00:05:05.538 --> 00:05:07.660
+A teammate writes a shorter version four.
+
+00:05:08.360 --> 00:05:11.975
+One rule is gone: what to do when the ticket does not give a fact.
+
+00:05:12.675 --> 00:05:15.068
+Version three passes twelve of twelve runs.
+
+00:05:17.268 --> 00:05:18.961
+Pause, and make a guess.
+
+00:05:20.161 --> 00:05:23.025
+What does version four do with a ticket that names no amount?
+
+00:05:26.025 --> 00:05:27.559
+It writes zero dollars.
+
+00:05:28.259 --> 00:05:32.527
+Only eight of twelve runs pass, and every failure is a ticket with no amount.
+
+00:05:33.227 --> 00:05:35.590
+When the rule comes back, all twelve runs pass.
+
+00:05:37.790 --> 00:05:41.262
+Run each ticket a few times, because the replies of a model vary.
+
+00:05:41.962 --> 00:05:44.453
+Let code check the format and the exact amount.
+
+00:05:45.153 --> 00:05:49.057
+Run the golden set on every prompt change, and on every model change.
+
+00:05:51.257 --> 00:05:53.123
+Must the prompts stay in the repo?
+
+00:05:53.823 --> 00:05:58.300
+Start there, because git already keeps each version, and it adds no service that can fail.
+
+00:05:59.000 --> 00:06:00.788
+The other choice is a prompt registry.
+
+00:06:01.488 --> 00:06:04.299
+This is a service that stores prompts outside your code.
+
+00:06:04.999 --> 00:06:09.120
+Take one when people outside engineering must change prompts without a new release.
+
+00:06:09.820 --> 00:06:12.874
+A registry also needs access control and tests of its own.
+
+00:06:15.074 --> 00:06:18.303
+In both cases, the running app logs which version it used.
+
+00:06:19.003 --> 00:06:22.394
+And in both cases, keep secrets and customer data out of the prompt.
+
+00:06:23.094 --> 00:06:24.818
+Remember also the closed service.
+
+00:06:25.518 --> 00:06:28.257
+A store that one company owns can go away.
+
+00:06:28.957 --> 00:06:31.121
+Keep your prompts in a place that you control.
+
+00:06:33.321 --> 00:06:35.574
+One word broke the pager of Sam.
+
+00:06:36.274 --> 00:06:39.561
+To change a live prompt safely, you treat it like code.
+
+00:06:40.261 --> 00:06:42.787
+Give each prompt one builder function in your repo.
+
+00:06:43.487 --> 00:06:45.134
+Never edit the live version.
+
+00:06:45.834 --> 00:06:48.280
+Make a new one, and let the golden set decide.
+
+00:06:48.980 --> 00:06:51.610
+Log the version and the hash with every call.
+
+00:06:52.310 --> 00:06:54.196
+Now go to the task on the page.
+
+00:06:54.896 --> 00:06:59.441
+Delete one rule from the prompt, run the golden check, and find the case that fails.

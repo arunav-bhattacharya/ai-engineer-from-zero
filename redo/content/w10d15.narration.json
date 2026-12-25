@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "Every run counts",
+   "text": "Keep one question in mind for this lesson. A small model and a large model do the same agent tasks. Which one costs less? ...\n\nFirst, what do we count? Not the cost of one call, and not the cost of one run. We add the tokens of every run. The retries too. The failed runs too. Then we divide by the runs that pass a check. That is the cost of one success.\n\nThink of Alice, who prints invitations at home. A sheet costs thirty cents, and only one sheet in three is clean. So she counts every sheet, and divides by the clean invitations. One clean invitation costs at least ninety cents.\n\nOur script runs three kinds of task, ten times each. A simple one: how much is due on a bill. A messy one, written in a hurry, about a payment that failed. And one with no answer at all.\n\nIn one run of thirty tasks, the small model with all help docs used about seventy-five thousand tokens. Twenty-two tasks passed. So one success cost about thirty-four hundred tokens."
+  },
+  {
+   "title": "One run, call by call",
+   "text": "Where do the tokens go? Look at one messy run, call by call.\n\nIt had three model calls. The first read about twelve hundred tokens. The second, about thirteen hundred and seventy. The third, about fourteen hundred and fifty. And the output? Under one hundred tokens each time.\n\nWhy is the input so large? Each call sends everything again. The prompt, the tool definitions, the help docs, and each result from the calls before. So a long prompt costs you again at each step of the loop.\n\nOllama gives the exact counts in each reply. The input count includes the tokens that come from the cache. We sent the same question two times. The second call read almost all of its input from the cache, in a twentieth of the time. A new question after the same docs got almost nothing from the cache."
+  },
+  {
+   "title": "The cheap model",
+   "text": "So is the small model cheaper? Per call, yes. Per success, it depends.\n\nOn the simple task, both models passed ten of ten. On the messy task, the small model passed one or two times in ten. The large model passed between one and seven times. Each failed run still used its tokens. So one messy success cost the small model about thirteen thousand tokens. The large model, about thirty-five hundred.\n\nOver all tasks, the large model used fewer tokens for each success, in each of our three runs.\n\nBut look at the price. At the example prices, the large model costs twenty times more for each token. So in dollars, the small model still wins, by fifteen to eighteen times. Which number counts? The one that you pay for. Your hardware time, or a price per token."
+  },
+  {
+   "title": "A lighter prompt",
+   "text": "Next, the prompt. The first setup put seven help docs in the prompt. None of our tasks needed them.\n\nSo we took them out, and kept only three rules. The input of thirty tasks fell from about seventy-three thousand tokens to about twenty-eight thousand. The passes stayed about the same. And the tokens for each success fell by more than half.\n\nA study found the same with fewer examples in the prompt. The cost fell by about half, at a similar accuracy.\n\nBut a cut can go too far. Take out a fact that a task needs, and that task fails more. Each failure adds tokens and no pass. So run the task set again after each cut."
+  },
+  {
+   "title": "An honest report",
+   "text": "Now the report. The same thirty runs give three numbers.\n\nPer run, about twenty-five hundred tokens. This hides the failed tasks. Per success, with the failed runs dropped, about twenty-three hundred. The failed runs were the longest, so they vanish. Per success, with every run counted, about thirty-four hundred. Only the last one is honest.\n\nAnd one run is not enough. Three runs of the same setup gave different numbers. On the messy task, the cost of one success changed by four times from one run to the next.\n\nSo a good report has four lines. The pass rate, as a range. The tokens for each success, with every run counted. The seconds for each success, on a named machine. And dollars only at a named price.\n\nKeep that picture. Count every sheet, and divide by the clean invitations."
+  }
+ ]
+}

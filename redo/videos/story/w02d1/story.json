@@ -1,0 +1,304 @@
+{
+ "slug": "w02d1-concept",
+ "lesson": "w02d1",
+ "title": "Tokens",
+ "claim": "A model reads and bills pieces of text, not words. Count them with the model that you use, in each language that your users write.",
+ "idea": "Alice must say what a new button costs. The price is for tokens, and she has only words. A party shop shows one time how a text is cut into pieces with numbers. Then she counts three tickets, reads the usage in the reply of her model, calculates the cost, and writes the answer into the issue.",
+ "map": [
+  [
+   "The tokenizer",
+   "The order page, which cuts the text into pieces from the stock"
+  ],
+  [
+   "A token",
+   "One piece of the banner"
+  ],
+  [
+   "The token ID",
+   "The item number of the piece"
+  ],
+  [
+   "The model",
+   "The packer, who gets only a list of item numbers"
+  ]
+ ],
+ "limits": [
+  "The shop is in steps 2 to 4, and step 5 gives each real part its place. All other steps show software.",
+  "The app, the issue, the tickets, the prices and the number of clicks are examples. The counts are real: the tokenizers o200k_base and cl100k_base of OpenAI, and the model qwen3.5:4b on a laptop.",
+  "The joins of step 7 are a real run of byte pair encoding on a very small text. A real tokenizer learns from a very large amount of text.",
+  "The wrong answer in step 6 comes from qwen3.5:4b, and the three pieces from o200k_base. The small model cuts the word in its own way, also with no single letter for each letter."
+ ],
+ "poster": "13.7",
+ "say": {
+  "Aparajita": "Aparajita"
+ },
+ "fine": [
+  "packer",
+  "encoding"
+ ],
+ "view": {
+  "analogy": [
+   3,
+   5
+  ],
+  "job": [
+   11,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   14,
+   15
+  ],
+  "hard": {
+   "a model gets numbers, not words": [
+    6,
+    7
+   ],
+   "why a common word is one piece": [
+    8
+   ],
+   "why each model counts differently": [
+    9,
+    10
+   ],
+   "why the model counts more than the library": [
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
+ "steps": [
+  {
+   "title": "The bill that grew past the plan",
+   "picture": "A developer, a ticket with a button and a tower of costs. Each click drops a piece on the tower. The pieces are blue up to the line of the plan, and turn to clay over it, until the bill of 479 dollars lands on the top. Then one word breaks into two pieces.",
+   "open": {
+    "problem": "A model bills pieces of text, not words, so a cost that you plan from words is too low.",
+    "topic": "Tokens",
+    "promise": "You see how text becomes tokens, how to count them, and how to know the cost before the bill comes."
+   },
+   "lines": [
+    "Your app gets a new button, and each click sends a support ticket to an AI model.",
+    "The model costs money, so you count words: for one million clicks, you plan one hundred dollars.",
+    "The clicks come, and the cost grows: two hundred dollars, three hundred, four hundred.",
+    "After one million clicks, the bill is four hundred and seventy-nine dollars, not one hundred.",
+    "The model does not count words. It cuts your text into small pieces.",
+    "You pay for each piece that goes in, and for each piece that comes out.",
+    "These pieces are tokens: the units in which a model reads, writes and bills your text.",
+    "In this video, you see how text becomes tokens, how to count them, and the cost before the bill."
+   ]
+  },
+  {
+   "title": "What does the button cost?",
+   "picture": "Alice, the ticket app with the new button, the issue on GitHub with the question, and the price page. The price counts tokens, and she has words.",
+   "lines": [
+    "Alice is a developer, and her team builds an app for support tickets.",
+    "The next release has a new button, and it sends each ticket to a language model.",
+    "On GitHub, her team lead asks: what do one million clicks cost?",
+    "Alice opens the price page of the model: one dollar for one million tokens.",
+    "One ticket has about one hundred words, so her first guess is one hundred dollars.",
+    "But the price is for tokens, not for words. So how many tokens does a ticket have?"
+   ]
+  },
+  {
+   "title": "A banner for a birthday",
+   "beat": "MAP",
+   "shows": "Party shop",
+   "picture": "Alice at home at her table with a laptop. The order page of the shop at the right: she types the text. Three words, three pieces? Then a pair of scissors over the text.",
+   "lines": [
+    "An online party shop can show it: Alice orders a birthday banner for a friend.",
+    "She types the text: happy birthday, Aparajita.",
+    "She sees three words, so she expects three pieces.",
+    "But the shop does not count words.",
+    "Its order page cuts the text into pieces that the shop has in stock."
+   ]
+  },
+  {
+   "title": "Eleven pieces",
+   "beat": "SHOW",
+   "shows": "Party shop",
+   "picture": "The pieces of the banner come out of the order page: one long piece HAPPY, one long piece BIRTHDAY, then nine single letters. The receipt counts 1, 1, 9 and 11.",
+   "lines": [
+    "The shop sells happy as one ready piece, because people buy this word each day.",
+    "Birthday is one ready piece too.",
+    "But nobody makes a ready piece for the name Aparajita, so it needs nine single letters.",
+    "Together that is eleven pieces, and Alice pays for eleven.",
+    "A common word is one piece, and a rare word needs many."
+   ]
+  },
+  {
+   "title": "The packer sees only numbers",
+   "beat": "SHOW",
+   "shows": "Warehouse",
+   "picture": "The warehouse of the shop: shelves with boxes, a packing table, the packer with a list. The list shows only item numbers. The closed bags go from the shelves into the parcel, one after the other.",
+   "lines": [
+    "In the warehouse, a packer gets the order, but not as words.",
+    "Each piece has an item number, and the packer gets only the list of these numbers.",
+    "The pieces lie in closed bags, and each bag shows only its number too.",
+    "So the packer takes bag after bag from the shelves, and puts them into the parcel.",
+    "How many letters A are on this banner? The packer sees only numbers, and cannot say."
+   ]
+  },
+  {
+   "title": "A ticket goes the same way",
+   "picture": "Flat: one sentence of a ticket goes into the tokenizer. Seven cards come out, and under each card its real number. The numbers go to the model.",
+   "lines": [
+    "A ticket goes the same way before a model can read it.",
+    "First, the tokenizer cuts the text into pieces. It is a program, and it is like the order page.",
+    "One piece is called a token.",
+    "This sentence has five words, and it makes seven tokens.",
+    "Refund is a common word, so it is one token.",
+    "Chargeback is a rare word, so it is two, and the period at the end is one more.",
+    "Each token has a number, the token ID, like the item number of the shop.",
+    "The model gets only these numbers, like the packer."
+   ]
+  },
+  {
+   "title": "Why the model cannot count letters",
+   "picture": "At the left the question and the wrong answer. In the middle the word in three pieces with their numbers. At the bottom one line of Python with the right answer.",
+   "lines": [
+    "This also explains a strange mistake.",
+    "Alice asks the model: how many letters e are in the word idempotency?",
+    "The model says three. She asks ten times, and it says three each time.",
+    "But the word has only two.",
+    "A tokenizer cuts the word into three pieces, so the model gets three numbers and no letters.",
+    "Code sees each letter, and one line of Python gives the right answer.",
+    "So let code do exact work with letters and digits."
+   ]
+  },
+  {
+   "title": "How a tokenizer learns its pieces",
+   "picture": "A small text with four words and how often each one comes. The letters of late join, one pair at a time. At the right the list of the joins.",
+   "lines": [
+    "Who decides that a common word is one token, and chargeback is two?",
+    "Nobody writes this list by hand. The tokenizer learns it from a very large amount of text.",
+    "Start with single letters, and look for the two neighbors that come together most often.",
+    "In this small text, L and A come together six times, so they become one piece.",
+    "Then look again, and join the next pair.",
+    "After three joins, late is one piece.",
+    "Chargeback comes only one time, so it stays in small pieces.",
+    "This is byte pair encoding. A byte is one small unit of text, and a pair is two neighbors."
+   ]
+  },
+  {
+   "title": "Each model has its own list",
+   "picture": "One ticket goes into two tokenizers, and two counts come out. Under them the facts about the list.",
+   "lines": [
+    "The full list of pieces is called the vocabulary.",
+    "One real list has about two hundred thousand pieces.",
+    "It also has a piece for each single letter, so no word is unknown. A rare word needs more pieces.",
+    "Each model family has a list of its own.",
+    "So the same ticket gets one count in an older model, and a different count in a newer one."
+   ]
+  },
+  {
+   "title": "One sentence, three languages",
+   "beat": "PROOF",
+   "shows": "Flat",
+   "picture": "One sentence in English, Hindi and Bengali. Three bars on one scale for the older tokenizer: 7, 29 and 35. Then three bars for the newer one: 7, 9 and 7.",
+   "lines": [
+    "Take one sentence: your bill is due on Friday.",
+    "In English, an older tokenizer needs seven tokens for it.",
+    "In Hindi, the same sentence needs twenty-nine, and in Bengali thirty-five.",
+    "The reason is the old text: most of it was English, so other languages got only very small pieces.",
+    "A newer tokenizer has twice as many pieces, and it needs seven, nine and seven.",
+    "So measure each language that your users write."
+   ]
+  },
+  {
+   "title": "Count three tickets",
+   "picture": "The editor with the short program, and the terminal with its output: words and tokens of three tickets.",
+   "lines": [
+    "Now Alice can work on the question in the issue.",
+    "Her customers write in three languages, so she takes one ticket in each language.",
+    "A short program in Python counts the words, and a free tokenizer counts the tokens.",
+    "The English ticket has one hundred and six words, and one hundred and twenty-four tokens.",
+    "The Bengali ticket has only ninety-one words, but one hundred and eighty-two tokens.",
+    "So the ticket with the fewest words has the most tokens."
+   ]
+  },
+  {
+   "title": "Ask the model that you use",
+   "picture": "The request at the left, the model in the middle, the reply with the usage numbers at the right. Then the numbers of the three tickets.",
+   "lines": [
+    "But this tokenizer belongs to another model, and each model has its own list.",
+    "So Alice sends the English ticket to her own model, with the instruction to summarize it.",
+    "The reply has the summary, and it also has a part with the name usage.",
+    "One hundred and fifty-two tokens went in, and forty-two came out.",
+    "Why more than in the first count? The instruction is text too, and the chat format adds marks.",
+    "The tickets in Hindi and Bengali need even more: about two hundred and fifty tokens each."
+   ]
+  },
+  {
+   "title": "From tokens to dollars",
+   "picture": "A table: input and output, tokens for one ticket, price for one million tokens, cost for one million clicks. Under it the first guess.",
+   "lines": [
+    "Now Alice can calculate the cost of the button.",
+    "The average of the three tickets is two hundred and nineteen tokens in, and fifty-two out.",
+    "One million tokens in cost one dollar, and one million tokens out cost five.",
+    "So one million clicks cost two hundred and nineteen dollars in, and two hundred and sixty out.",
+    "The tokens out are only one fifth, but they are more than half of the cost.",
+    "Together that is four hundred and seventy-nine dollars.",
+    "Her first guess was one hundred dollars, so it was much too low."
+   ]
+  },
+  {
+   "title": "The answer in the issue",
+   "picture": "The issue on GitHub with the comment of Alice. At the right the code that writes the usage of each reply into the log.",
+   "lines": [
+    "Alice writes the answer into the issue: about four hundred and eighty dollars.",
+    "She adds how she got it: three tickets, three languages, and the name of the model.",
+    "The team lead can check each number, and says yes to the button.",
+    "Alice adds one more line of code: the app writes the usage of each reply into its log.",
+    "So after the release, she can compare her estimate with the real count."
+   ]
+  },
+  {
+   "title": "Which count is good enough?",
+   "picture": "Three questions from top to bottom, and the best way to count for each one at the right.",
+   "lines": [
+    "You do not need a real call each time, so ask three questions.",
+    "Do you need only a rough idea, and is the text English?",
+    "Then divide the number of characters by four.",
+    "Does a model take only a certain length, and must your text fit?",
+    "Then count in your code with a tokenizer library, because this is fast and costs nothing.",
+    "Do you plan a budget, or do your users write in other languages?",
+    "Then send real texts to the model, and read the usage in the reply."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, four things not to do, each with its reason.",
+   "lines": [
+    "A few rules keep your numbers right.",
+    "Count with the model that your users get, because each model has its own list.",
+    "Test each language that your users write.",
+    "Write the usage of each reply into a log.",
+    "And count again when you change the model, because the same price can give a higher bill.",
+    "Do not count words, because the price is for tokens.",
+    "Do not forget the tokens that come out, because each one costs more.",
+    "Do not let a model count letters or check digits, because it does not see them.",
+    "And do not send a card number. It becomes tokens, but this hides nothing."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The full way in one row: text, tokenizer, tokens, model, reply, usage, cost. Under it the table that the viewer fills for the own app.",
+   "lines": [
+    "Look at the whole way one more time.",
+    "The tokenizer cuts your text into tokens, and each token has a number.",
+    "The model reads these numbers, and it writes new ones for the reply.",
+    "You pay for both, and the usage in the reply gives you the two counts.",
+    "Now take one real text of your own users.",
+    "Send it to your model, read the usage, and write the cost of one million calls next to it."
+   ]
+  }
+ ]
+}

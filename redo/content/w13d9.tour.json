@@ -1,0 +1,111 @@
+{
+ "lesson": "w13d9",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w13d9.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One passcode, one user",
+   "beats": [
+    {
+     "text": "Zoe gives Alice and Bob the same passcode for her helper."
+    },
+    {
+     "text": "Alice asks for a payment."
+    },
+    {
+     "text": "Bob approves it, and the money leaves."
+    },
+    {
+     "text": "The helper sees only one user, so it cannot tell Bob from Alice."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A shared passcode keeps strangers out. It cannot tell the people inside apart."
+   ]
+  },
+  {
+   "title": "Check the token",
+   "beats": [
+    {
+     "text": "Now each tester signs in, and sends a signed token."
+    },
+    {
+     "text": "The helper checks who made the token, for which app, and until when."
+    },
+    {
+     "text": "A false token fails one check, and nothing changes."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Anybody can write a token. Check it before you read it."
+   ]
+  },
+  {
+   "title": "From token to user",
+   "beats": [
+    {
+     "text": "A good token names a person, but not a user of the app."
+    },
+    {
+     "text": "The helper finds this person in its own list of users."
+    },
+    {
+     "text": "Bob writes the user number of Alice into his request, but the helper never reads it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The user comes from the token and the list, never from the request."
+   ]
+  },
+  {
+   "title": "A rule for each action",
+   "beats": [
+    {
+     "text": "Bob is signed in, and he tries to approve the payment of Alice."
+    },
+    {
+     "text": "The rule says that the request must be his own, so the helper refuses."
+    },
+    {
+     "text": "Alice signed in 20 minutes ago, so she must sign in again.",
+     "say": "Alice signed in twenty minutes ago, so she must sign in again."
+    },
+    {
+     "text": "After a fresh sign-in, her payment goes out."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A login says who you are. A rule says what you can do."
+   ]
+  },
+  {
+   "title": "Keep the state, list the gaps",
+   "beats": [
+    {
+     "text": "The helper restarts, and the waiting request is still in its file."
+    },
+    {
+     "text": "A second yes for the same request pays nothing."
+    },
+    {
+     "text": "Zoe repeats all the attack tests, and they hold as before."
+    },
+    {
+     "text": "Then she writes down what only the real host can prove."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A list of untested behaviour is part of the result."
+   ]
+  }
+ ]
+}

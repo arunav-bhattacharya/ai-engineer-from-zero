@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "Count after each round",
+   "text": "Keep one question in mind for this lesson. Your repair loop runs four rounds. How do you know that it makes progress? ...\n\nA repair loop checks a draft, sends feedback to a fixer, and checks the new draft again. After each round, count the open defects, and keep their names. That count is your sign of progress.\n\nThe count must come from code. Rules, tests, a schema. Do not ask the model if its draft is good now. In one study, a model checked its own answers with no outside signal. On one test, its score fell from about seventy-six to thirty-eight.\n\nOur lab drafts a payment request for a water bill. The checker has five house rules, and one of them needs a person: the approval. With a list of defects as feedback, the count went five, three, one."
+  },
+  {
+   "title": "When the loop is stuck",
+   "text": "Now give the small model only one line. The draft is wrong. Fix it.\n\nWe ran it three times. One run went five, three, two, and then three again. The pay date rule was fixed, and then it was back. The other runs went flat: three, three, three.\n\nSo the loop stops on two rules. A defect that comes back means stop. A count that does not drop for two rounds means stop. Then change the approach, or give the run to a person. Another round of the same thing is waste.\n\nResearch shows the same shape. In one study of a coding agent, an edit fixed its problem in about nine of ten cases. After one failed edit, it was fewer than six in ten. One open source agent stops when the same action and the same error come three times. Most toolkits give you only a cap on turns. The progress check is your code."
+  },
+  {
+   "title": "A list, not one line",
+   "text": "So what does the fixer need? A list of defect records, and its last draft.\n\nEach record has six fields. An id, which stays the same in each round. The location, the field to change. The rule. The evidence, the value that the check saw. A fix hint. And blocking, which is true when only a person can fix it.\n\nThe prompt ends with one order. Change only the fields in the list, and keep each other field as it is.\n\nPapers agree. In one study, test results as feedback scored about eighty-nine, and one line scored about eighty-one. But a wrong hint misleads. In another study, the feedback of a large model was wrong in thirty-two of eighty cases. So write each hint from the rule in code.\n\nAfter two or three rounds, a fresh start can do better. When you restart, keep the list."
+  },
+  {
+   "title": "Three ways to end",
+   "text": "With the list, one defect stays open: the approval. More rounds cannot give it.\n\nSo each run ends in one of three states. Accepted: no defect is open, and the draft ships. Blocked: only a person can fix what is left. The run stops at once, names the missing item, and resumes later. Exhausted: the rounds are used up, or the loop is stuck. The last draft does not ship.\n\nWe gave the approval by hand, and the blocked run went on. It passed each rule at once.\n\nNever fill the missing item yourself. With a fresh start, the model wrote a name in the approval field by itself, such as customer or system. The check caught each one.\n\nThe tools have names for some of these states. The A two A protocol has a state named input required. GitHub has action required. Most agent toolkits have only a turn limit, so your code adds blocked."
+  },
+  {
+   "title": "Three ways, three runs",
+   "text": "Last, we compared the three kinds of feedback on the same first draft. Three runs each, on the small local model.\n\nOne line of feedback ended stuck in three of three runs, with two or three defects open. A fresh start ended stuck in three of three runs, with three open. The defect list reached the approval after one fix call, in three of three runs.\n\nWhy? The task showed the bill and the account. So each kind fixed the amount and the account id. The house rules were not in the task. Only the list told the model about them.\n\nA second set of runs on a larger model gave the same order.\n\nKeep that picture. Count the open defects after each round. Stop when one comes back or the count stays flat. And end each run as accepted, blocked or exhausted. What does your loop count after each round?"
+  }
+ ]
+}

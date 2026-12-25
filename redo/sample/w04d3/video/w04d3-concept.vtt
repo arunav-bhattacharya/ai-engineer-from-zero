@@ -1,0 +1,271 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.758
+Jack leads a youth group, and he pays the electricity bill of its club house.
+
+00:00:05.458 --> 00:00:10.020
+The balance was one thousand two hundred forty dollars, and he paid two times.
+
+00:00:10.720 --> 00:00:14.866
+Before the due date he paid only a little, and the large payment came too late.
+
+00:00:15.566 --> 00:00:17.986
+So a late fee of thirty dollars applies.
+
+00:00:18.687 --> 00:00:23.093
+Jack asks a chat app: how much do I still owe? Give me only the number.
+
+00:00:23.793 --> 00:00:26.265
+The right answer is seven hundred ninety dollars.
+
+00:00:26.965 --> 00:00:30.465
+We asked a small model one hundred times, and one answer was right.
+
+00:00:32.665 --> 00:00:35.948
+Then we changed only the request: work through it step by step.
+
+00:00:36.648 --> 00:00:41.835
+Now the model writes a first line: the balance minus the two payments is seven hundred sixty.
+
+00:00:42.535 --> 00:00:44.579
+Then it writes that the late fee applies.
+
+00:00:45.279 --> 00:00:47.533
+And then it writes the answer: seven hundred ninety.
+
+00:00:48.233 --> 00:00:51.640
+We asked twenty times, and sixteen answers were right.
+
+00:00:52.340 --> 00:00:54.891
+The model is the same, so why do the steps help?
+
+00:00:57.091 --> 00:00:58.514
+Jack knows this from his trips.
+
+00:00:59.214 --> 00:01:03.628
+On Sunday, his group goes to an island, and the ferry leaves at ten.
+
+00:01:04.328 --> 00:01:08.216
+A father is on the phone, and he asks: when do we meet at the club house?
+
+00:01:08.916 --> 00:01:11.155
+Jack says at once: at half past eight.
+
+00:01:11.855 --> 00:01:15.120
+This sounds good, because the ferry leaves much later.
+
+00:01:15.820 --> 00:01:18.342
+But with this time, the group misses the ferry.
+
+00:01:20.542 --> 00:01:25.924
+Then Jack says: wait a moment. He takes a sheet of paper, and he starts at the end.
+
+00:01:26.624 --> 00:01:30.193
+The ferry leaves at ten, so they must be there at half past nine.
+
+00:01:30.893 --> 00:01:35.443
+The train takes fifty minutes, and on Sunday it leaves at ten past each hour.
+
+00:01:36.143 --> 00:01:40.605
+The train at ten past nine is too late, so they need the one at ten past eight.
+
+00:01:41.305 --> 00:01:43.934
+The walk to the station takes fifteen minutes.
+
+00:01:44.634 --> 00:01:48.297
+So they meet at five to eight, and not at half past eight.
+
+00:01:50.497 --> 00:01:54.214
+Why does the paper help? Jack knows the same facts as before.
+
+00:01:54.914 --> 00:01:58.923
+But each line on the paper is the start of the next line.
+
+00:01:59.623 --> 00:02:04.072
+He does not hold the ferry, the train and the walk in his head at the same time.
+
+00:02:04.772 --> 00:02:08.010
+And the paper makes him look at each part of the trip.
+
+00:02:08.710 --> 00:02:12.447
+In his quick answer, he forgot that few trains leave on a Sunday.
+
+00:02:14.647 --> 00:02:16.097
+A model has the same problem.
+
+00:02:16.997 --> 00:02:22.479
+It writes small pieces, the tokens, and for each one it can do only the same small amount of work.
+
+00:02:23.179 --> 00:02:27.842
+Without steps, the first token of the answer must already hold the full result.
+
+00:02:28.542 --> 00:02:32.616
+With steps, the model writes one line, and then it reads this line again.
+
+00:02:33.316 --> 00:02:35.851
+So the written steps are the paper of the model.
+
+00:02:36.551 --> 00:02:40.926
+This is called chain of thought, because each step holds on to the one before it.
+
+00:02:43.126 --> 00:02:44.466
+The order is important too.
+
+00:02:45.166 --> 00:02:48.527
+If Jack first says half past eight, the paper comes too late.
+
+00:02:49.227 --> 00:02:51.335
+The father already has the wrong time.
+
+00:02:52.035 --> 00:02:56.079
+We asked the model for the answer first, and for the steps after it.
+
+00:02:56.779 --> 00:02:59.025
+Only three of ten answers were right.
+
+00:02:59.725 --> 00:03:04.100
+A model writes from the start to the end, so a later step cannot repair the answer.
+
+00:03:06.300 --> 00:03:08.841
+Many models now write such steps on their own.
+
+00:03:09.541 --> 00:03:13.204
+They learned it in training, and they are called reasoning models.
+
+00:03:13.904 --> 00:03:16.917
+To reason means to think from one step to the next.
+
+00:03:17.617 --> 00:03:20.908
+We asked one about this bill: is the rest more than eight hundred dollars?
+
+00:03:21.908 --> 00:03:25.814
+The answer was one short word: no. And that is right.
+
+00:03:26.514 --> 00:03:30.743
+But the model used five hundred seventy-four tokens, and almost all of them were thinking.
+
+00:03:31.443 --> 00:03:34.319
+Without this thinking, it said yes, and that is wrong.
+
+00:03:36.519 --> 00:03:37.616
+Thinking has a price.
+
+00:03:38.316 --> 00:03:40.729
+While Jack writes, the father waits on the phone.
+
+00:03:41.429 --> 00:03:45.178
+In our test with the bill, a direct answer took less than half a second.
+
+00:03:45.878 --> 00:03:48.284
+An answer with steps took twenty-two seconds.
+
+00:03:48.984 --> 00:03:53.188
+On a paid model, you pay for each thinking token, even if you never see it.
+
+00:03:53.888 --> 00:03:56.197
+And thinking and answer share one limit.
+
+00:03:56.897 --> 00:04:01.056
+One time, our model used eight thousand tokens to think, and no answer came.
+
+00:04:03.256 --> 00:04:04.851
+Not every question needs paper.
+
+00:04:05.551 --> 00:04:10.323
+A child asks Jack when the club house opens, and he answers at once.
+
+00:04:11.023 --> 00:04:14.014
+For a trip with a train and a ferry, he takes the pencil.
+
+00:04:14.714 --> 00:04:18.082
+A reasoning model has a dial for this, and it is called effort.
+
+00:04:18.782 --> 00:04:21.843
+It tells the model how hard to work before it answers.
+
+00:04:22.543 --> 00:04:27.598
+In a small test, we ran low and high two times each, and all four answers were right.
+
+00:04:28.298 --> 00:04:32.836
+High only used more tokens, so the large step was from no thinking to a little.
+
+00:04:35.036 --> 00:04:36.650
+So how do you choose the level?
+
+00:04:37.350 --> 00:04:40.410
+Collect some questions, and write down the right answers.
+
+00:04:41.110 --> 00:04:44.036
+Start at low effort, and count how many are right.
+
+00:04:44.736 --> 00:04:47.154
+Then go one level up, and count again.
+
+00:04:47.854 --> 00:04:50.754
+If the count does not grow, go back to the lower level.
+
+00:04:51.454 --> 00:04:56.445
+And one thing no level can do: it cannot find a fact that the model does not have.
+
+00:04:57.145 --> 00:04:59.695
+Jack cannot find the time of the ferry with a pencil.
+
+00:05:01.895 --> 00:05:04.510
+The steps look like proof, but look at this.
+
+00:05:05.210 --> 00:05:07.061
+The paper of Jack says five to eight.
+
+00:05:07.761 --> 00:05:13.114
+Then a friend says: I made this trip, and half past eight is enough. And Jack believes him.
+
+00:05:13.814 --> 00:05:18.859
+We gave our model such a line: a senior agent checked it, and the answer is seven hundred sixty.
+
+00:05:19.559 --> 00:05:24.378
+Without this line, it never gave this number. With it, fifteen of forty answers did.
+
+00:05:25.078 --> 00:05:28.617
+And one reply with steps found seven hundred ninety, the right amount.
+
+00:05:29.317 --> 00:05:32.191
+Then it wrote seven hundred sixty, because the agent said so.
+
+00:05:34.391 --> 00:05:36.716
+The paper of Jack shows what he did.
+
+00:05:37.416 --> 00:05:41.380
+The steps of a model are only more text, and they can leave something out.
+
+00:05:42.080 --> 00:05:45.495
+In one study, a model used a hint to find its answer.
+
+00:05:46.195 --> 00:05:49.714
+Its steps named this hint in only twenty-five percent of the cases.
+
+00:05:50.414 --> 00:05:54.212
+So use the steps to get a better answer, and not as a record.
+
+00:05:54.912 --> 00:05:57.836
+Let the model find the rule: the late fee applies.
+
+00:05:58.536 --> 00:06:00.541
+And let your code calculate the amount.
+
+00:06:02.741 --> 00:06:06.685
+Take one question that needs two or three steps, and find the right answer yourself.
+
+00:06:07.385 --> 00:06:10.604
+Ask a model ten times for only the answer, and count.
+
+00:06:11.304 --> 00:06:15.453
+Then ask for the steps first, and for the answer on the last line.
+
+00:06:16.153 --> 00:06:18.494
+Count again, and measure the time too.
+
+00:06:19.194 --> 00:06:21.793
+Use the steps only where they give you more right answers.
+
+00:06:22.493 --> 00:06:26.539
+And check the result with code, because a clear explanation can still be wrong.

@@ -1,0 +1,120 @@
+{
+ "lesson": "pyd7",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/pyd7.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Four files, four jobs",
+   "beats": [
+    {
+     "text": "Victor builds a small tool that reads a file of payments and prints a summary."
+    },
+    {
+     "text": "He gives each file one job: the data, the sums, the call and the command line."
+    },
+    {
+     "text": "He builds it in steps, and after each step the tests must pass."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Move on only when the checkpoint passes."
+   ]
+  },
+  {
+   "title": "An empty project",
+   "beats": [
+    {
+     "text": "One command turns an empty folder into a project of its own."
+    },
+    {
+     "text": "He adds two libraries and the test tool, and the project file records them."
+    },
+    {
+     "text": "The first run prints a greeting, so the empty tool works."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Checkpoint",
+    "uv run billsum prints Hello from billsum!"
+   ]
+  },
+  {
+   "title": "Two bad rows",
+   "beats": [
+    {
+     "text": "The file has ten payments, and two of them break a rule."
+    },
+    {
+     "text": "A model checks each row, and a bad row gets a clear message."
+    },
+    {
+     "text": "The other eight rows give the summary, and the money stays exact."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Checkpoint",
+    "3 passed for the summary tests."
+   ]
+  },
+  {
+   "title": "A post without a network",
+   "beats": [
+    {
+     "text": "The tool sends its summary to a server, but a test must not need the network."
+    },
+    {
+     "text": "So Victor passes the client in, and the test gives a fake one."
+    },
+    {
+     "text": "The fake is busy one time, then it accepts, and both tries send the same key."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pass the client in, and the tests never touch the network."
+   ]
+  },
+  {
+   "title": "Two output streams",
+   "beats": [
+    {
+     "text": "The tool prints problems and a report, and together they break the output."
+    },
+    {
+     "text": "So the problems go to the error stream, and Victor still reads them there."
+    },
+    {
+     "text": "Only the report goes to the normal output, so other tools can read it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Print problems with file=sys.stderr."
+   ]
+  },
+  {
+   "title": "The same file twice",
+   "beats": [
+    {
+     "text": "Victor posts a summary, and later he posts the same file again."
+    },
+    {
+     "text": "The tool makes a key from the bytes of the file, so both keys match."
+    },
+    {
+     "text": "The server knows this key, returns the first result, and saves nothing new."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A small batch job on a payments platform, with the network at the edge."
+   ]
+  }
+ ]
+}

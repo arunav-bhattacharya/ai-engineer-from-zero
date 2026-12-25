@@ -1,0 +1,286 @@
+{
+ "slug": "pyd5-concept",
+ "lesson": "pyd5",
+ "title": "Errors, HTTP and async",
+ "claim": "Expect each fault by name, close what you open, repeat only what can get better, and let slow calls wait together.",
+ "idea": "Victor writes a screen that asks a partner about three payments. One amount is not a number, an answer comes late, and three calls take three seconds. At breakfast he does not wait for the kettle before he puts the bread in the toaster: he starts all three things and waits for them together. Async code does the same with the three calls.",
+ "map": [
+  [
+   "The kettle, the toaster and the pan",
+   "The three calls"
+  ],
+  [
+   "Start all three, then wait",
+   "gather"
+  ],
+  [
+   "One cook in the kitchen",
+   "One thread"
+  ],
+  [
+   "He looks only at the pan",
+   "A blocking call"
+  ]
+ ],
+ "limits": [
+  "The three things at breakfast all take four minutes, so the numbers are easy. Real calls take different times.",
+  "The amounts in the test file are examples."
+ ],
+ "poster": "14.4",
+ "say": {
+  "HTTPX": "H T T P X"
+ },
+ "fine": [
+  "morning"
+ ],
+ "steps": [
+  {
+   "title": "So much can go wrong",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Victor and the support screen with three payments. Then the four faults, one after the other.",
+   "lines": [
+    "Victor writes a support screen in Python.",
+    "It asks a partner about three payments, and it must answer in about a second.",
+    "But each call takes about one second.",
+    "On a busy day, the partner sometimes says that its service is not available.",
+    "And in the test file, one amount is not even a number.",
+    "How does the screen stay correct and fast when so much can go wrong?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "One bad amount",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The test file with one row of letters. The script stops, then the code with except skips the row.",
+   "lines": [
+    "Victor adds up the amounts of the test file.",
+    "One amount is only letters.",
+    "Python cannot make a number from it, so it raises an error, and the script stops.",
+    "Victor gets no total.",
+    "Kotlin has try and catch.",
+    "In Python, the second word is \"except\".",
+    "Victor names the one error that he expects.",
+    "He skips the bad row, and the script goes on."
+   ]
+  },
+  {
+   "title": "The else branch",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code with try, except and else. Only the risky line is in try.",
+   "lines": [
+    "Python also has a branch that Kotlin does not have, with the name \"else\".",
+    "It runs only when the first part had no error.",
+    "So Victor puts only the risky line into the try part.",
+    "The next step goes into the else part.",
+    "Then he cannot catch a fault of that next step by mistake.",
+    "Catch the narrowest error that you can."
+   ]
+  },
+  {
+   "title": "A name for the problem",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "A family tree: Exception, PaymentError, InvalidAmount. Two ways to catch.",
+   "lines": [
+    "Python calls this problem a value error.",
+    "The name says nothing about payments.",
+    "So Victor defines his own error, with the name invalid amount.",
+    "It is a small class with almost no code.",
+    "It belongs to a family, the payment errors.",
+    "Then a caller can catch one problem, or the whole family."
+   ]
+  },
+  {
+   "title": "Keep the first cause",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The error report with both errors and the line between them.",
+   "lines": [
+    "But the first error still matters, because it shows the real cause.",
+    "Python can connect the two.",
+    "With the word \"from\", the new error carries the old one with it.",
+    "The error report then shows both.",
+    "Give your problem its own name, and keep the first cause."
+   ]
+  },
+  {
+   "title": "Open it with the word with",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The connection: open, work, close. An error jumps over the last line. Then the block with the word with.",
+   "lines": [
+    "The script now opens a connection.",
+    "At the end, Victor must close it.",
+    "But an error in the middle can jump over the last line, and then the connection stays open.",
+    "Kotlin has a function for this, with the name use.",
+    "Python has the word \"with\".",
+    "You open something with it, and you do your work in the block under it.",
+    "When the block ends, Python runs the clean-up.",
+    "It also does this when the block fails."
+   ]
+  },
+  {
+   "title": "A helper of your own",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code of the timing helper with yield and finally.",
+   "lines": [
+    "You can also write your own helper, for example to measure the time of a block.",
+    "Put its clean-up into a finally part.",
+    "Without that, an error skips it again.",
+    "If you open something, open it with the word \"with\"."
+   ]
+  },
+  {
+   "title": "A bad answer is no error",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The screen, the partner, and the answer 404. Then the method that checks the status.",
+   "lines": [
+    "Now the screen calls the partner.",
+    "This course uses the library HTTPX, which works much like a Kotlin web client.",
+    "Two things can surprise Victor.",
+    "First, a bad answer is not an error by itself.",
+    "If the partner does not know a payment, it sends the status four oh four, not found.",
+    "Python gives that back as a normal response.",
+    "One extra method checks the status, and it raises an error when the status is bad."
+   ]
+  },
+  {
+   "title": "The answer comes late",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two time lines: five seconds of the library, one second in the test.",
+   "lines": [
+    "Second, an answer can come late.",
+    "By default, the library waits five seconds, and then it gives up.",
+    "That is too long here, so Victor sets the limit himself.",
+    "In the test on the page, the call stops after one second with a timeout error.",
+    "Check the status, and set the timeout yourself."
+   ]
+  },
+  {
+   "title": "Try again, and wait longer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four tries on a time line, each wait double the one before.",
+   "lines": [
+    "On a busy day, the partner answers with five oh three.",
+    "It means that the service is not available now.",
+    "A second try can help.",
+    "Victor writes a small loop.",
+    "The first two tries fail, and the third one gets the answer.",
+    "Between the tries, the loop waits, and each wait is double the one before.",
+    "After four tries, it gives up."
+   ]
+  },
+  {
+   "title": "What never gets better",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two columns: repeat, and do not repeat. Below, a payment with the same key in both tries.",
+   "lines": [
+    "But some errors never get better.",
+    "A bad request stays bad, so the loop does not repeat it.",
+    "It repeats only timeouts, lost connections, server errors and the answer \"too many requests\".",
+    "A write needs one more thing.",
+    "If the script sends a payment two times, the work can happen two times.",
+    "So each try carries the same key, and the partner can see the repeat.",
+    "Repeat only what can get better, and stop after a few tries."
+   ]
+  },
+  {
+   "title": "Three calls at once",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two time lines: one call after the other, and three calls together.",
+   "lines": [
+    "Three calls, one after the other, take about three seconds.",
+    "Most of that time, the program only waits.",
+    "Kotlin has coroutines for this, and Python has almost the same idea.",
+    "A function can be async.",
+    "One thread starts all three calls, and it waits for them together.",
+    "The answers arrive after about one second."
+   ]
+  },
+  {
+   "title": "Breakfast, one thing at a time",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "The kitchen of Victor. The kettle, then the toaster, then the pan: twelve minutes.",
+   "lines": [
+    "Victor knows this from his breakfast.",
+    "He needs hot water, toast and eggs, and each of them takes four minutes.",
+    "First he waits for the kettle.",
+    "Then he puts the bread in the toaster, and he waits again.",
+    "Last, he makes the eggs.",
+    "After twelve minutes he can eat, but the water is cold."
+   ]
+  },
+  {
+   "title": "Start all, then wait",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "The same kitchen. All three are on at the same time: four minutes.",
+   "lines": [
+    "The next morning, he switches on the kettle, the toaster and the pan.",
+    "Now all three work at the same time, and Victor waits.",
+    "When one of them is ready, he takes it, and then he waits for the others.",
+    "After about four minutes, his breakfast is on the table.",
+    "Victor is still one person, and he does not work faster.",
+    "He only stopped the waste of time between the things."
+   ]
+  },
+  {
+   "title": "The same in the code",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Four pairs: the kitchen at the left, the code at the right.",
+   "lines": [
+    "The kettle, the toaster and the pan are the three calls.",
+    "Victor is the one thread that runs the code.",
+    "When he starts all three and waits, that is the function gather.",
+    "And each await is a moment when he can look after another thing."
+   ]
+  },
+  {
+   "title": "The word await",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The call without await: no request leaves. Then the normal sleep that blocks all three calls.",
+   "lines": [
+    "But Python has a trap.",
+    "Pause, and make a guess.",
+    "What happens if Victor calls an async function and forgets the word \"await\"?",
+    "Nothing runs.",
+    "Kotlin refuses to compile a wrong call, but Python only gives a warning.",
+    "The request never goes out.",
+    "A second trap is a normal sleep inside async code.",
+    "It blocks the one thread, and all the other calls stop with it.",
+    "Use async when many slow calls can wait together, and never forget the await."
+   ],
+   "more": {
+    "2": 2.3
+   }
+  },
+  {
+   "title": "Expect each fault",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The six rules beside Victor, then the next action.",
+   "lines": [
+    "How does the screen stay correct and fast?",
+    "It expects each fault, and it waits for all three calls together.",
+    "Catch narrow errors, and give your own problems a name.",
+    "Open things with the word \"with\".",
+    "Set a timeout, and repeat only what can get better.",
+    "And write await before each async call.",
+    "Now go to the page, and start the fake partner service.",
+    "Run the three calls one by one, and then all at once."
+   ]
+  }
+ ]
+}

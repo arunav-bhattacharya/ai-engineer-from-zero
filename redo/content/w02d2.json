@@ -1,0 +1,544 @@
+{
+ "id": "w02d2",
+ "title": "Next-token prediction and temperature",
+ "minutes": 40,
+ "form": "one-video",
+ "video": "w02d2-concept",
+ "lead": "Emma asks her chat app for one line about her tomato soup, for the menu board of her café. She asks the same question again, and she gets a different line. She did not change one word.",
+ "goal": "By the end, you can explain how a model picks each token, set temperature and top-p, read logprobs, and say which models take these settings.",
+ "guess": {
+  "q": "An open-weight model on a hosted inference server runs one prompt 1,000 times at temperature 0. What do you expect?",
+  "options": [
+   "Exactly one completion, because temperature 0 always picks the top token",
+   "Several completions, because batching on the server shifts the math",
+   "A different completion every time, because sampling is always random",
+   "An error, because temperature 0 means a division by zero"
+  ],
+  "answer": 1,
+  "why": "The Thinking Machines team got 80 different completions from 1,000 runs at temperature 0. The server batches your request with the requests of other people, and tiny math differences can flip a near tie between two tokens."
+ },
+ "terms": [
+  {
+   "term": "Logits",
+   "plain": "The raw scores that a model gives every token in its vocabulary, before they become probabilities."
+  },
+  {
+   "term": "Logprob",
+   "plain": "The natural log of the probability of a token. 0 means certain, and a more negative value means less likely."
+  },
+  {
+   "term": "Sampling",
+   "plain": "A random pick of the next token, weighted by the probabilities. A likely token wins more often."
+  },
+  {
+   "term": "Temperature",
+   "plain": "A number that sharpens (low) or flattens (high) the probabilities before the pick."
+  },
+  {
+   "term": "Top-p",
+   "plain": "A filter that keeps only the most likely tokens whose probabilities add up to p."
+  },
+  {
+   "term": "Effort",
+   "plain": "A setting on newer hosted models for how hard the model works on a reply, thinking included. It does not change how random the reply is."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Same question, another line",
+   "q": "Why does the same question not give the same answer?",
+   "next": "One word is different. Why does the full line change?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.9",
+   "body": "The app picks each word by chance. The model gives a probability to each token of its vocabulary, and then the app picks one of them.\n\nWith the local model on the test Mac, `Start` got 37%, `Fresh` 20%, `Today` 14% and `Warm` 6.5%. All the other tokens shared the rest. The first line of Emma starts with \"Start\", and the second one starts with \"Fresh\".\n\nThe probabilities come from scores with the name logits. A logit can be any number, such as 4.1 or -2.7. A function with the name softmax changes the logits into probabilities that add up to 1:\n\n1. Softmax raises e (about 2.718) to the power of each score. So each value becomes positive.\n2. Softmax divides each value by the total.\n\nA token that scores 1 point higher than a second token gets about 2.7 times its share.\n\nThe figure shows a toy model with five tokens. The text so far is `Your credit card payment is`. A real model scores its full vocabulary at each step, frequently more than 100,000 tokens. Two methods pick one token:\n\n| Method | The pick | In the figure | The text |\n|---|---|---|---|\n| Greedy decoding | The top token each time | Always ` due` | It can sound flat, and it can repeat a phrase |\n| Sampling | A weighted random pick | ` due` about 71 times in 100, ` late` about 16 times | It sounds more natural |\n\nChat apps sample. That is why the same prompt can give different answers.",
+   "fig": {
+    "id": "odds",
+    "title": "Greedy decoding takes the top token, and sampling makes a weighted random pick",
+    "lead": "The odds of the next token after \"Your credit card payment is\".",
+    "caption": "Example numbers from a toy model. A real model gives a probability to each token of its vocabulary."
+   },
+   "refs": [
+    {
+     "title": "Transformers, the tech behind LLMs (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/gpt",
+     "kind": "watch"
+    },
+    {
+     "title": "How to generate text (Hugging Face)",
+     "url": "https://huggingface.co/blog/how-to-generate",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Make the weighted pick",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w02/toy_sampler.py` from the Code section.",
+     "Run `uv run python w02/toy_sampler.py`.",
+     "Run it a second time. Compare the `picked` column with the first run."
+    ],
+    "expect": "At temperature 1.0, the odds are the same in each run (` due` 70.9%, ` late` 15.8%, ` scheduled` 9.6%). The `picked` counts change a little between runs. On the test Mac, ` due` came up 739 times of 1,000. Each pick is random, and a likely token wins more often."
+   }
+  },
+  {
+   "h": "One token at a time",
+   "q": "One word is different. Why does the full line change?",
+   "next": "Each pick has a probability. Can you see how sure the model was?",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.9",
+   "body": "The model reads its own words before it picks the next one. After `Start`, the word \"your\" got 91%. After `Fresh`, \"tomato\" got 46%. So the two lines go two different ways, and twenty tries gave nineteen different lines.\n\nA model does one job: it scores each possible next token (w02d1). It writes a full reply with that job in a loop:\n\n1. Read all the tokens so far, and give a score to each token in the vocabulary.\n2. Change the scores into probabilities, and pick one token.\n3. Add that token to the end, and go back to step 1.\n\nThe model reads your prompt in one pass, because all its tokens are known. The tokens of the reply do not exist until the model picks them. On the test Mac, the model read about 11 times as many tokens in one second as it wrote.\n\nThe loop stops when one of these things occurs:\n\n- The model picks a special token for the end of the text.\n- The text gets to a stop sequence that you set.\n- The reply gets to `max_tokens`, the length cap that you send with the request.\n\nA stop sequence is a text that ends the reply when the model writes it, such as a blank line or `</answer>`. It stops a label of one word before the label becomes a paragraph. Support is different for each provider:\n\n- Ollama takes `stop` in its options. On the test Mac, a stop at the first line break cut a reply down to one word: `fraud`.\n- Claude takes `stop_sequences`, and gives `stop_reason` as `\"stop_sequence\"` ([docs](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)).\n- OpenAI has `stop` in Chat Completions, its older API. But [developers report](https://community.openai.com/t/does-gpt-5-4-not-support-stop-sequences-with-the-chat-completions-api/1378338) that reasoning models reject it. A reasoning model writes hidden thinking before it answers.\n\nThe loop looks nothing up. In training, the model learned which tokens usually come after which. A wrong token that sounds right can get a high score. Many hallucinations start that way. A hallucination is a false statement that sounds sure.",
+   "fig": {
+    "id": "loop",
+    "title": "One turn of the loop adds one token",
+    "lead": "The three steps that write each token of a reply.",
+    "caption": "The numbers are from the toy example of this lesson. The loop runs one time for each token of the reply."
+   },
+   "refs": [
+    {
+     "title": "Large Language Models explained briefly (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/mini-llm/",
+     "kind": "watch"
+    },
+    {
+     "title": "How to generate text (Hugging Face)",
+     "url": "https://huggingface.co/blog/how-to-generate",
+     "kind": "read"
+    },
+    {
+     "title": "Handling stop reasons (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the loop run",
+    "minutes": 4,
+    "steps": [
+     "Start a chat that shows the times: `ollama run qwen3.5:4b --verbose --think=false`.",
+     "Ask `Write two sentences about paying a card bill on time.` Read the lines under the reply.",
+     "Type `/set parameter num_predict 8`, and ask the same question again. Then type `/bye`."
+    ],
+    "expect": "Under the first reply, `prompt eval rate` is much higher than `eval rate`: on the test Mac, about 800 and 75 tokens for each second. `eval count` is the number of tokens in the reply. With `num_predict 8`, the reply stops after 8 tokens. On the test Mac it was `Paying your card bill on time prevents`. A reply that gets to `max_tokens` looks the same."
+   }
+  },
+  {
+   "h": "How sure was the model?",
+   "q": "Can you see how sure the model was?",
+   "next": "The model gives the chances. Can you change them?",
+   "body": "Some APIs show how sure the model was. They give the probability of each token as a logprob: the natural log of the probability. The video does not show this part.\n\nA very small probability, such as 0.00002, is hard to read and to store. A log changes it into a simple negative number:\n\n| Logprob | Probability |\n|---|---|\n| 0 | 100% |\n| -0.1 | about 90% |\n| -2.3 | about 10% |\n\nTo get the probability back, raise e to the power of the logprob.\n\nThe figure shows a real case from the test Mac. The prompt was \"Complete in five words: The capital of Australia is\". The local model wrote \"Sydney, not Canberra.\" That is wrong: the capital is Canberra. The first token was a real choice: `Sy` had 47%, and `Can`, the start of the correct city, had 25%. A strong second choice marks the guess.\n\nEngineers use logprobs in three ways:\n\n- Confidence of a classifier. A classifier puts each input into one fixed label, such as `billing` or `fraud`. Ask for a label of one word, and read the probability of that token.\n- Routing. Send the cases with low confidence to a person or to a stronger model.\n- Guess detection. A low probability on a date or a name can mark a guess. A low number on a comma or a small word tells you little: here `,` had 32%, and ` not` had 19%.\n\nThe number is the confidence of the model. It does not measure accuracy. Before you trust a threshold, compare it with labeled examples.\n\nSupport is different for each provider, so start with a local model:\n\n- Ollama gives logprobs from its own `/api/chat`, with `logprobs` and `top_logprobs`. [From version 0.12.11](https://github.com/ollama/ollama/releases/tag/v0.12.11), its OpenAI-compatible endpoint takes the same two fields. Its [compatibility page](https://docs.ollama.com/api/openai-compatibility) still lists them as not supported.\n- The [GPT-6 model pages of OpenAI](https://developers.openai.com/api/docs/models) do not list logprobs. Test a request on your model before you rely on them.\n- Claude gives none. Its [OpenAI-compatible layer](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) ignores the field.",
+   "fig": {
+    "id": "sydney",
+    "title": "The wrong city won the first token with 47%, and the correct city had 25%",
+    "lead": "The choices for the first token of the answer \"Sydney, not Canberra.\"",
+    "caption": "Measured on the test Mac at temperature 0. \"Sy\" starts Sydney, and \"Can\" starts Canberra. Later tokens were lower (\",\" 32%, \" not\" 19%), and they were not the mistake."
+   },
+   "refs": [
+    {
+     "title": "Using logprobs (OpenAI Cookbook)",
+     "url": "https://developers.openai.com/cookbook/examples/using_logprobs",
+     "kind": "read"
+    },
+    {
+     "title": "Chat API with logprobs (Ollama docs)",
+     "url": "https://docs.ollama.com/api/chat",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read how sure the model was",
+    "minutes": 4,
+    "steps": [
+     "Open the Ollama app. Make the file `w02/first_logprobs.py` with the code of the box, and run it.",
+     "Change the prompt to `Complete in five words: The capital of Australia is`. Run the file again.",
+     "In each run, find the token with the lowest percentage."
+    ],
+    "expect": "One line for each token, with its probability and the three most likely tokens. On the test Mac, the first run started with `'Due'` at 17.9%, and only `'th'` was near 100%. The second run gave `Sydney, not Canberra.`, with `'Sy'` at 47% and `'Can'` at 25%. A low percentage shows a place where the model had a real choice. Your tokens and numbers can be different.",
+    "code": {
+     "lang": "python",
+     "title": "w02/first_logprobs.py",
+     "src": "# w02/first_logprobs.py\n# Print each token the local model writes, how sure it was, and the runners-up.\n# Uses Ollama's native /api/chat, which takes think and options directly and returns logprobs.\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nimport math\n\nimport httpx\n\nbody = {\n    \"model\": \"qwen3.5:4b\",\n    \"messages\": [{\"role\": \"user\", \"content\": \"Complete in five words: Your credit card payment is\"}],\n    \"stream\": False,\n    \"think\": False,          # answer directly, so every token we see is part of the reply\n    \"logprobs\": True,\n    \"top_logprobs\": 3,       # the 3 most likely tokens at each position\n    \"options\": {\"temperature\": 0, \"num_predict\": 12},\n}\ndata = httpx.post(\"http://localhost:11434/api/chat\", json=body, timeout=120).json()\n\nfor step in data[\"logprobs\"]:\n    alts = \", \".join(f\"{a['token']!r} {math.exp(a['logprob']):.0%}\" for a in step[\"top_logprobs\"])\n    print(f\"{step['token']!r:14} {math.exp(step['logprob']):6.1%}   runners-up: {alts}\")\n",
+     "run": "uv run python w02/first_logprobs.py"
+    }
+   }
+  },
+  {
+   "h": "Temperature changes the chances",
+   "q": "Can you change the chances?",
+   "next": "A low temperature gives nearly the same line. Is zero a promise?",
+   "steps": [
+    6,
+    9
+   ],
+   "still": "8.9",
+   "body": "The temperature changes the chances. A low temperature gives more to the top token, and a high one gives more to the others. We asked the question of Emma 100 times at each value, on the test Mac:\n\n| Temperature | `Start` came first |\n|---|---|\n| 0.2 | 96 times |\n| 1 | 40 times |\n| 1.5 | 18 times |\n\nAt 1.5, some of the other words did not fit a menu at all.\n\nTemperature works in two steps:\n\n1. The app divides each logit by the temperature.\n2. Then softmax changes the results into probabilities.\n\nA temperature below 1 makes the gaps between the scores larger. A temperature above 1 makes them smaller. The figure shows the toy example: ` due` gets 99.9% at 0.2, 70.9% at 1.0 and 56.0% at 1.5, where ` banana` gets 1%. When the temperature goes to 0, sampling becomes greedy decoding.\n\nThree filters remove unlikely tokens before the pick:\n\n- Top-p, or nucleus sampling, keeps the smallest set of top tokens with probabilities that add up to p or more. With p at 0.9, three tokens of the toy example stay at temperature 1.0, and only one stays at 0.2.\n- Top-k keeps a fixed number of top tokens, such as 40.\n- Min-p keeps each token with a set part of the probability of the top token, or more. With `min_p` 0.1 and a top token at 60%, each token below 6% goes. [Its authors report](https://arxiv.org/abs/2407.01082) that it helps most at a high temperature.\n\nTop-p and min-p adapt. When the model is sure, few tokens stay. When it is not sure, many stay. Top-k cannot adapt.\n\nMost docs say: change the temperature or top-p, and do not change the two together. Then you know which dial caused a change.\n\nOn a local Ollama model, all four dials work. The [Modelfile docs](https://docs.ollama.com/modelfile) list these defaults: `temperature` 0.8, `top_k` 40, `top_p` 0.9, and `min_p` 0, which means off.",
+   "fig": {
+    "id": "temps",
+    "title": "A low temperature gives almost all the odds to the top token",
+    "lead": "The odds of the same five tokens at three temperatures.",
+    "caption": "The toy example of this lesson. The number on top is the probability of the token \" due\". At 1.0 you get the odds that the model learned."
+   },
+   "refs": [
+    {
+     "title": "How to generate text (Hugging Face)",
+     "url": "https://huggingface.co/blog/how-to-generate",
+     "kind": "read"
+    },
+    {
+     "title": "Modelfile reference (Ollama docs)",
+     "url": "https://docs.ollama.com/modelfile",
+     "kind": "docs"
+    },
+    {
+     "title": "Min-p sampling (Nguyen et al.)",
+     "url": "https://arxiv.org/abs/2407.01082",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Turn the dial on a real model",
+    "minutes": 5,
+    "steps": [
+     "Make the file `w02/temperature_test.py` from the Code section.",
+     "Run `uv run python w02/temperature_test.py`.",
+     "Read the line `distinct replies` under each temperature."
+    ],
+    "expect": "At 0.0, the three replies are usually the same (`distinct replies: 1 of 3`). On the test Mac, 0.8 and 1.5 each gave `2 of 3`, and one reply at 1.5 was longer and less natural. Your replies depend on the model."
+   }
+  },
+  {
+   "h": "Zero is not a promise",
+   "q": "Is a temperature of zero a promise?",
+   "next": "So the setting helps, but it promises nothing. Which models take it?",
+   "steps": [
+    10,
+    13
+   ],
+   "still": "12.9",
+   "body": "A temperature of zero is not a promise. At zero, the app always takes the top token, but the numbers of the model can move a little.\n\nFor the short line of Emma, that changed nothing: the test Mac gave the same line 24 times out of 24. Then she asked for a longer text, 20 times at zero. The first 33 tokens were always the same. At the next place, two tokens were nearly equal, and Emma got five different texts.\n\nIn 2025, the AI lab [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran one prompt 1,000 times at temperature 0 on an open model, Qwen3-235B:\n\n- They got 80 different completions.\n- All of them were the same for the first 102 tokens.\n- At token 103, 992 runs said \"Queens, New York\", and 8 runs said \"New York City\".\n\nThe main cause is the batch. A hosted server puts your request in a group with the requests of other people:\n\n1. The batch size changes the order of small math steps.\n2. A computer rounds decimal numbers at each step. So (a + b) + c can be different from a + (b + c) in the last digit.\n3. The scores change by a very small quantity from run to run.\n4. When two tokens are almost equal, that small change picks the other token.\n5. The rest of the text follows that token.\n\nThe team wrote code that gives the same result for each batch size. Then all 1,000 runs were the same. That code was about 1.6 times slower.\n\nOllama usually runs your request alone, so temperature 0 usually repeats. But the figure shows one run of five with two different replies. A fixed `seed`, the start number of the random picks, also helps on one machine. On the test Mac, three runs at 0.8 with the same seed gave the same reply.\n\nDo not rely on the seed or on temperature 0:\n\n- If you need the same answer two times, store it the first time and use it again.\n- In a test, check the meaning. Or check the JSON against a schema: a description of the fields and the types that you expect.\n- Do not compare exact strings, and do not use a reply as a cache key.",
+   "fig": {
+    "id": "repeat",
+    "title": "At temperature 0, one run of five gave two different replies",
+    "lead": "Different replies in 5 calls with the same prompt, on the test Mac.",
+    "caption": "The local model served only this Mac. A hosted server, with batches, changes more."
+   },
+   "refs": [
+    {
+     "title": "Defeating Nondeterminism in LLM Inference (Thinking Machines)",
+     "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Repeat at temperature 0",
+    "minutes": 4,
+    "steps": [
+     "Make the file `w02/repeat_check.py` from the Code section. Set `RUNS = 5`, so that the run is short.",
+     "Run `uv run python w02/repeat_check.py`.",
+     "Change `temperature=0` to `temperature=0.8`, and run the file again."
+    ],
+    "expect": "At temperature 0, you usually see `ollama / qwen3.5:4b: 1 distinct replies out of 5`. On the test Mac, four runs of five gave that line, and one run gave `2 distinct replies out of 5`. At 0.8, the test Mac gave 5 distinct replies, each with a line `splits from run 1 at character`."
+   }
+  },
+  {
+   "h": "Which models take it",
+   "q": "Which models take a temperature?",
+   "next": "Now you know how a model writes. But how much text can it read in one call? In w02d3, you see its limit.",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "14.9",
+   "body": "A local model takes a temperature. On the newest hosted models, the provider sets the sampling.\n\n**Build each request for its provider. Send a dial only to a model that accepts it.**\n\n| Model | What a temperature does |\n|---|---|\n| Local, with Ollama | It works |\n| Claude, API version `2026-10-21` | A 400 error, also for `top_p` and `top_k`, and also at their default values |\n| OpenAI GPT-6 | The [model pages](https://developers.openai.com/api/docs/models) do not name `temperature` or `top_p`. Read the page of your model first |\n| [Gemini 3.5 Flash and newer](https://aistudio.google.com/docs/text-generation) | The API ignores it, also `top_p` and `top_k` |\n\nMore about each provider:\n\n- Claude samples at the default temperature of 1.0 ([migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21)). No setting changes the randomness. The [guide for Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide) adds that temperature 0 \"never guaranteed identical outputs\" on older models.\n- The anthropic 2.x Python SDK, the client library of Anthropic, has no `temperature` argument. So old code fails before it sends a request.\n- Effort is a different setting, `output_config={\"effort\": \"low\"}`, with levels from low to max. It sets how hard the model works on a reply, with its thinking. OpenAI also steers its GPT-6 models with reasoning effort.\n- Google tells you to remove the three settings, and says that future models will answer with a 400 error.\n\nReal code fails on this. In April 2026, [the Cursor code editor](https://forum.cursor.com/t/opus-4-7-not-functioning-on-bedrock-because-of-temperature-deprecation-400/158212) sent `temperature` to Claude Opus 4.7 on Amazon Bedrock. Bedrock is the cloud service of Amazon for models from other companies. Each request failed with a 400 error. Cursor removed the parameter on the same day.\n\nThe figure shows which dials the two SDKs accept. On the test Mac, the Claude SDK refused `temperature` before a call went out. But Ollama accepted the same field in a request made by hand.\n\nOn a hosted model, do this:\n\n1. Write the tone and the length that you want in the prompt.\n2. Use structured output (w03d4), and check the result in code.\n3. Save each answer that you need again, as Emma does with her line.\n4. In your code, search for `temperature`, most of all in a shared client or a request DTO.",
+   "fig": {
+    "id": "dials",
+    "title": "The Claude SDK accepts no sampling dial, and the OpenAI SDK accepts two",
+    "lead": "The arguments of the two Python SDKs on the test Mac.",
+    "caption": "Printed by sdk_knobs.py with anthropic 2.3.0 and openai 3.37.0. A dial in an SDK does not prove that the model accepts it."
+   },
+   "refs": [
+    {
+     "title": "Migrating to API version 2026-10-21 (Claude API docs)",
+     "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+     "kind": "docs"
+    },
+    {
+     "title": "Claude Opus 5.5 migration guide",
+     "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide",
+     "kind": "docs"
+    },
+    {
+     "title": "Using GPT-6 (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/latest-model",
+     "kind": "docs"
+    },
+    {
+     "title": "Opus 4.7 not functioning on Bedrock because of temperature deprecation (Cursor forum)",
+     "url": "https://forum.cursor.com/t/opus-4-7-not-functioning-on-bedrock-because-of-temperature-deprecation-400/158212",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Ask the SDKs which dials exist",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w02/sdk_knobs.py` with the code of the box, and run it. It makes no API call and needs no key.",
+     "Make `w02/claude_no_temperature.py` from the Code section, and run `uv run python w02/claude_no_temperature.py`. It uses the local model."
+    ],
+    "expect": "First: `anthropic 2.3.0  temperature=no  top_p=no  top_k=no  logprobs=no  reasoning_effort=no  output_config=yes`, then `openai 3.37.0  temperature=yes  top_p=yes ...`. Your versions can be newer. Second: `SDK refused: Messages.create() got an unexpected keyword argument 'temperature'`, then a line that says that the local model accepted the field, then three replies. A dial in an SDK does not prove that the model accepts it.",
+    "code": {
+     "lang": "python",
+     "title": "w02/sdk_knobs.py",
+     "src": "# w02/sdk_knobs.py\n# Which sampling knobs do the installed SDKs still accept? No API call and no key needed.\nimport inspect\n\nimport anthropic\nimport openai\nfrom anthropic.resources.messages import Messages\nfrom openai.resources.chat.completions import Completions\n\nKNOBS = [\"temperature\", \"top_p\", \"top_k\", \"logprobs\", \"reasoning_effort\", \"output_config\"]\nfor name, version, create in [\n    (\"anthropic\", anthropic.__version__, Messages.create),\n    (\"openai\", openai.__version__, Completions.create),\n]:\n    params = inspect.signature(create).parameters\n    print(f\"{name:9} {version:7} \" + \"  \".join(f\"{k}={'yes' if k in params else 'no'}\" for k in KNOBS))\n",
+     "run": "uv run python w02/sdk_knobs.py"
+    }
+   }
+  }
+ ],
+ "analogy": "A regular guest comes to Emma's café each day. On a work day the break is short, so the guest nearly always takes the usual soup. On a free day there is time, so the guest often tries another dish. Map it part by part. The guest is the model, and the dishes are the tokens that can come next. How much the guest likes each dish is its score. The dish of today is the pick. The free time is the temperature: with little time, the usual dish wins almost always. If Emma pours the soup before the guest orders, she is like a test that expects the same text each time. The picture breaks at one point. The guest has a reason for the choice. A model makes a weighted random pick.",
+ "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The generation loop: tokens go into the model, scores become probabilities, one token is sampled and appended\"><rect class=\"bx\" x=\"30\" y=\"30\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"100\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Tokens so far</text><line class=\"ln\" x1=\"172\" y1=\"50\" x2=\"196\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"200\" y=\"30\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"322\" y1=\"50\" x2=\"346\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"350\" y=\"30\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"420\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Probabilities</text><line class=\"ln\" x1=\"420\" y1=\"72\" x2=\"420\" y2=\"146\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"430\" y=\"104\" font-size=\"11\">temperature</text><text class=\"ts\" x=\"430\" y=\"120\" font-size=\"11\">top-p</text><rect class=\"bxo\" x=\"350\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"420\" y=\"175\" font-size=\"13\" text-anchor=\"middle\">Sample one</text><line class=\"ln\" x1=\"348\" y1=\"170\" x2=\"174\" y2=\"170\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"30\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"100\" y=\"175\" font-size=\"13\" text-anchor=\"middle\">Append it</text><line class=\"ln\" x1=\"100\" y1=\"148\" x2=\"100\" y2=\"74\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"114\" font-size=\"11\" text-anchor=\"middle\">repeat until a stop</text></svg>",
+ "diagram_caption": "The generation loop: score every token, turn the scores into odds, pick one, add it to the end, and repeat.",
+ "worked": {
+  "title": "Work out temperature and top-p by hand",
+  "steps": [
+   {
+    "say": "Start with the logits. After `Your payment of $40 was`, a toy model scores three candidates. Scores are not probabilities yet, so softmax comes next.",
+    "code": "' received'  3.0\n' declined'  2.0\n' lost'      0.0",
+    "lang": "text"
+   },
+   {
+    "say": "At temperature 1, raise e to each score and divide by the total. The scores stay as they are, because a division by 1 changes nothing.",
+    "code": "e^3.0 = 20.1   e^2.0 = 7.4   e^0.0 = 1.0   total 28.5\nreceived 20.1 / 28.5 = 70.5%\ndeclined  7.4 / 28.5 = 25.9%\nlost      1.0 / 28.5 =  3.5%",
+    "lang": "text"
+   },
+   {
+    "say": "Now set temperature 0.5. A division by 0.5 doubles the gaps between the scores. After softmax, the leader grows from 70.5% to 87.9%, and ` lost` almost vanishes.",
+    "code": "scores / 0.5 = 6.0, 4.0, 0.0\nreceived 87.9%   declined 11.9%   lost 0.2%",
+    "lang": "text"
+   },
+   {
+    "say": "Try temperature 2. A division by 2 halves the gaps, so the odds even out. ` lost` climbs from 3.5% to 12.2%. In a message about the money of a customer, that is a real risk.",
+    "code": "scores / 2.0 = 1.5, 1.0, 0.0\nreceived 54.7%   declined 33.1%   lost 12.2%",
+    "lang": "text"
+   },
+   {
+    "say": "Last, apply top-p 0.9. At temperature 1, the top two add up to 96.4%, so ` lost` goes before the pick. At temperature 2, the top two make only 87.8%, so all three survive. Top-p adapts to how sure the model is.",
+    "code": "T=1.0: 70.5 + 25.9 = 96.4% >= 90%  -> keep 2 tokens\nT=2.0: 54.7 + 33.1 = 87.8% <  90%  -> keep all 3",
+    "lang": "text"
+   },
+   {
+    "say": "Finally, read the temperature 1 odds as logprobs, the way an API returns them. Take the natural log of each probability. The gaps between them match the gaps between the original scores, because softmax keeps differences.",
+    "code": "ln(0.705) = -0.35   ln(0.259) = -1.35   ln(0.035) = -3.35\ngaps: 1.0 and 2.0, the same as 3.0 - 2.0 and 2.0 - 0.0",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/toy_sampler.py",
+   "src": "# w02/toy_sampler.py\n# A pretend model with fixed scores (logits) for the next token after\n# \"Your credit card payment is\". No real model needed.\nimport math\nimport random\nfrom collections import Counter\n\nSCORES = {\" due\": 4.0, \" late\": 2.5, \" scheduled\": 2.0, \" declined\": 1.0, \" banana\": -2.0}\nTEMPERATURES = [0.2, 1.0, 1.5]\nTOP_P = 0.9\nDRAWS = 1000\n\n\ndef softmax(scores, temperature):\n    \"\"\"Divide scores by temperature, then turn them into probabilities.\"\"\"\n    scaled = {tok: s / temperature for tok, s in scores.items()}\n    top = max(scaled.values())\n    exps = {tok: math.exp(s - top) for tok, s in scaled.items()}  # subtract top to avoid overflow\n    total = sum(exps.values())\n    return {tok: e / total for tok, e in exps.items()}\n\n\ndef top_p_filter(probs, p):\n    \"\"\"Keep the most likely tokens until they add up to p, then rescale them to sum to 1.\"\"\"\n    kept, total = {}, 0.0\n    for tok, prob in sorted(probs.items(), key=lambda kv: kv[1], reverse=True):\n        kept[tok] = prob\n        total += prob\n        if total >= p:\n            break\n    return {tok: prob / total for tok, prob in kept.items()}\n\n\nfor t in TEMPERATURES:\n    probs = softmax(SCORES, t)\n    kept = top_p_filter(probs, TOP_P)\n    picks = Counter(random.choices(list(kept), weights=list(kept.values()), k=DRAWS))\n    print(f\"\\ntemperature {t}  (top-p {TOP_P} keeps {len(kept)} of {len(probs)} tokens)\")\n    for tok, p in probs.items():\n        print(f\"  {tok!r:13} prob {p:6.1%}   picked {picks[tok]:4d} / {DRAWS}\")\n",
+   "run": "uv run python w02/toy_sampler.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/logprobs_confidence.py",
+   "src": "# w02/logprobs_confidence.py\n# Label support tickets with the local model, and read how sure it was from logprobs.\n# Uses Ollama's native /api/chat, which takes think and options directly and returns logprobs.\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nimport math\n\nimport httpx\n\nOLLAMA_URL = \"http://localhost:11434/api/chat\"\nMODEL = \"qwen3.5:4b\"\nLABELS = [\"billing\", \"fraud\", \"other\"]   # pick labels whose first tokens differ\nTHRESHOLD = 0.80                         # below this, a person reviews the ticket\nTICKETS = [\n    \"I was charged twice for my October statement.\",\n    \"There is a purchase on my card that I never made.\",\n    \"My payment went through, but the balance looks wrong and I don't recognize one charge.\",\n]\n\n\ndef label_with_odds(ticket):\n    body = {\n        \"model\": MODEL,\n        \"messages\": [\n            {\"role\": \"system\", \"content\": \"Label the ticket. Reply with one word: billing, fraud or other.\"},\n            {\"role\": \"user\", \"content\": ticket},\n        ],\n        \"stream\": False,\n        \"think\": False,         # no hidden thinking, so the first token is the label\n        \"logprobs\": True,\n        \"top_logprobs\": 5,      # the 5 most likely tokens at each position\n        \"options\": {\"temperature\": 0, \"num_predict\": 4, \"stop\": [\"\\n\"]},\n    }\n    data = httpx.post(OLLAMA_URL, json=body, timeout=120).json()\n    first = data[\"logprobs\"][0]   # the first token the model wrote\n    odds = {}\n    for alt in first[\"top_logprobs\"]:\n        piece = alt[\"token\"].strip().lower()\n        for label in LABELS:\n            if piece and label.startswith(piece):   # \"bill\" counts toward \"billing\"\n                odds[label] = odds.get(label, 0.0) + math.exp(alt[\"logprob\"])   # logprob -> probability\n    return data[\"message\"][\"content\"].strip(), odds\n\n\nfor ticket in TICKETS:\n    label, odds = label_with_odds(ticket)\n    top = max(odds.values(), default=0.0)\n    route = \"auto\" if top >= THRESHOLD else \"send to a person\"\n    shown = \"  \".join(f\"{k} {v:.0%}\" for k, v in sorted(odds.items(), key=lambda kv: -kv[1]))\n    print(f\"{label:8} | {shown:32} | {route}\\n         {ticket}\")\n",
+   "run": "uv run python w02/logprobs_confidence.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/temperature_test.py",
+   "src": "# w02/temperature_test.py\n# Same prompt, several temperatures, several runs each, on the local model.\n# Watch the variety change. Local models still accept temperature.\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nPROMPT = \"Write a one-line reminder that a credit card bill is due on Friday.\"\nTEMPERATURES = [0.0, 0.8, 1.5]   # 0.8 is Ollama's documented default\nRUNS = 3\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfor t in TEMPERATURES:\n    print(f\"\\n=== temperature {t} ===\")\n    replies = []\n    for run in range(RUNS):\n        resp = client.chat.completions.create(\n            model=MODEL,\n            messages=[{\"role\": \"user\", \"content\": PROMPT}],\n            temperature=t,\n            reasoning_effort=\"none\",\n        )\n        replies.append((resp.choices[0].message.content or \"\").strip())\n        print(f\"{run + 1}. {replies[-1]}\")\n    print(f\"distinct replies: {len(set(replies))} of {RUNS}\")\n",
+   "run": "uv run python w02/temperature_test.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/repeat_check.py",
+   "src": "# w02/repeat_check.py: run one prompt many times at temperature 0, and count the different answers\n#   uv run python w02/repeat_check.py                       # the local model: no key, no cost\n#   LLM_PROVIDER=openai uv run python w02/repeat_check.py   # a paid API: your choice (10 short calls, less than 1 cent)\nfrom openai import OpenAI\n\nimport llm\n\nPROMPT = \"In about 150 words, explain how a credit card grace period works.\"\nRUNS = 10\n\nif llm.PROVIDER == \"openai\":\n    # GPT-6 Luna accepts reasoning effort \"none\". Check its model page before you rely on temperature.\n    client, model = OpenAI(api_key=llm.api_key(\"openai\")), \"gpt-6-luna\"\nelif llm.is_local():   # Ollama, or LM Studio with LLM_PROVIDER=lmstudio\n    client, model = OpenAI(base_url=llm.local_url(), api_key=\"ollama\"), llm.MODELS[llm.local_runtime()]\nelse:\n    raise SystemExit(\"Claude takes no temperature. Use the local model, or LLM_PROVIDER=openai.\")\nextra = {\"reasoning_effort\": \"none\"}\n\nreplies = []\nfor run in range(RUNS):\n    resp = client.chat.completions.create(\n        model=model,\n        messages=[{\"role\": \"user\", \"content\": PROMPT}],\n        temperature=0,\n        **extra,\n    )\n    replies.append(resp.choices[0].message.content or \"\")\n\nfirst = replies[0]\nprint(f\"{llm.PROVIDER} / {model}: {len(set(replies))} distinct replies out of {RUNS}\")\nfor i, text in enumerate(replies[1:], start=2):\n    if text != first:\n        # Find the first character where this reply splits from reply 1.\n        at = next((k for k, (a, b) in enumerate(zip(first, text)) if a != b), min(len(first), len(text)))\n        print(f\"run {i} splits from run 1 at character {at}: ...{text[max(0, at - 30):at + 30]!r}\")\n",
+   "run": "uv run python w02/repeat_check.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/claude_no_temperature.py",
+   "src": "# w02/claude_no_temperature.py: the Claude SDK takes no temperature, so the tone goes in the prompt\n#   uv run python w02/claude_no_temperature.py                       # the local model: no key, no cost\n#   LLM_PROVIDER=claude uv run python w02/claude_no_temperature.py   # the paid API: your choice (4 short calls, less than 1 cent)\nimport anthropic\n\nimport llm\n\nPROMPT = \"Write a one-line reminder that a credit card bill is due on Friday.\"\nMESSAGES = [{\"role\": \"user\", \"content\": PROMPT}]\n\nclient = llm.claude_client()  # the local model, or the paid API with LLM_PROVIDER=claude\nmodel = \"claude-sonnet-5-5\" if llm.PROVIDER == \"claude\" else llm.claude_model()\n\n# 1. The anthropic 2.x SDK has no temperature argument. Old tutorial code fails in Python, before a call goes out.\ntry:\n    client.messages.create(model=model, max_tokens=1024, messages=MESSAGES, temperature=0)\nexcept TypeError as e:\n    print(\"SDK refused:\", e)\n\n# 2. A client that you build by hand can put temperature in the body. The paid API answers 400. Ollama accepts the field.\ntry:\n    client.messages.create(model=model, max_tokens=1024, messages=MESSAGES,\n                           extra_body={\"temperature\": 0}, **llm.claude_extras())\n    print(\"The local model accepted temperature in the body. The paid API refuses it.\\n\")\nexcept anthropic.BadRequestError as e:\n    print(f\"API refused with {e.status_code}: {str(e)[:120]}\\n\")\n\n# 3. Send no sampling setting. The prompt sets the tone. On the paid API, effort sets how hard the model works.\nextras = {\"output_config\": {\"effort\": \"low\"}} if llm.PROVIDER == \"claude\" else llm.claude_extras()\nfor run in range(3):\n    resp = client.messages.create(\n        model=model,\n        max_tokens=1024,   # includes any hidden thinking tokens\n        messages=MESSAGES,\n        **extras,\n    )\n    text = \"\".join(b.text for b in resp.content if b.type == \"text\")\n    print(f\"{run + 1}. {text.strip()}\")\n",
+   "run": "uv run python w02/claude_no_temperature.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, sampling settings are config properties for each model. For the Ollama extension, the pattern is `quarkus.langchain4j.ollama.chat-model.temperature=0.2`. Check the exact key in the current Quarkus LangChain4j docs before you rely on it. The Anthropic extension still lists temperature, top-p and top-k settings, and its page gives no warning that current Claude models reject them. So leave them unset for the current Claude models.\n\nAlso check any hand-written Kotlin DTO or shared HTTP client. A field like `temperature: Double? = 0.7` goes into every request. If a Temporal workflow needs a model call, put the call in an activity, because the output can change between runs.\n\nFor logprobs on the JVM, the simplest path is a plain Quarkus REST client call to Ollama's native `/api/chat`. Set `logprobs` to true in it. Check the current LangChain4j docs before you assume that its Ollama model exposes them.",
+ "mistake": "The usual mistake: a shared client or DTO (the plain class that holds the request fields) sends `temperature` to every model, even as a default. It works on Ollama for months. Then a model upgrade turns every call into a 400. Build the request for each provider. Set sampling dials only for local models. Steer hosted ones with the prompt.",
+ "tie_in": "This is why Temporal records activity results in the workflow history. Temporal is a workflow engine that replays long-running processes after a crash. Put an LLM call inside an activity. A replay then reads the stored result. It does not ask the model again and get different text.",
+ "task": {
+  "title": "Watch temperature and repeatability",
+  "steps": [
+   "Run `uv run python w02/toy_sampler.py`. Set `TOP_P` to 1.0, and run it again. Write what changes in the `picked` column.",
+   "Run `uv run python w02/temperature_test.py`. Compare the replies at each temperature.",
+   "Run `uv run python w02/logprobs_confidence.py`. Write one ticket of your own that you expect below the threshold, and test it.",
+   "Run `uv run python w02/repeat_check.py` with `RUNS = 10`. Write the number of different replies at temperature 0.",
+   "Write one line for each: the sampling setup for a local ticket classifier, and for a hosted reminder writer. Then commit: `git add -A && git commit -m \"w02d2\"`."
+  ],
+  "hints": [
+   "With `TOP_P` at 0.9, the tokens that top-p removes are never picked. With 1.0, each token can come up.",
+   "Your choice, with your own key: `LLM_PROVIDER=openai uv run python w02/repeat_check.py`. Ten short calls cost less than one cent. On a hosted model, a difference usually comes late in a long reply.",
+   "For the hosted writer, first ask which dials that API accepts."
+  ],
+  "done_when": "You can say what low and high temperature do to the odds, and why temperature 0 is still no promise on a hosted model."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how a model picks its next token and what temperature does. Say why temperature 0 is no guarantee, and what changed on hosted models in 2026.",
+  "answer": "At each step, the model scores every token, softmax turns the scores into probabilities, and the model samples one token and adds it before the loop repeats. Temperature divides the scores first: low values sharpen the odds toward the top token, and high values flatten them. Even at temperature 0, a hosted server batches our request with others, and tiny math differences can flip a near tie. So outputs can still differ. The newest Claude models reject temperature, and the newest Gemini models ignore it. On Claude, no other setting changes randomness. So I steer them with the prompt, I use effort only for how hard they think, and I use temperature on local models."
+ },
+ "recap": [
+  "The model scores every token, picks one, adds it to the end, and repeats until a stop.",
+  "Softmax turns logits into probabilities. Logprobs expose them, so code can read the model's confidence.",
+  "Temperature divides the logits: a low value sharpens toward the top token, and a high value flattens the odds.",
+  "Top-p, top-k and min-p trim unlikely tokens. Stop sequences end a reply early.",
+  "Temperature 0 is not fully repeatable on hosted servers, because of batching.",
+  "Current Claude and Gemini models drop these dials, and OpenAI steers GPT-6 with effort. On Claude, tone goes in the prompt, effort sets how hard the model works, and no logprobs come back."
+ ],
+ "check": [
+  {
+   "q": "Your local ticket classifier returns the label token `fraud` with a logprob of -0.69. Auto-routing needs at least 80% confidence. What must the code do?",
+   "options": [
+    "Route it automatically, because -0.69 is close to 0",
+    "Send it to a person, because e to the -0.69 is about 50%",
+    "Route it automatically, because it means 69% and rounds up",
+    "Ignore the number, because logprobs work only on hosted models"
+   ],
+   "answer": 1,
+   "why": "A logprob turns back into a probability with e to its power. e to the -0.69 is about 0.5, well under the 80% bar."
+  },
+  {
+   "q": "Your Quarkus service moves from an older Claude model to `claude-sonnet-5-5`, and every call now fails with a 400. The config still sets `temperature=0.2`. What is the fix?",
+   "options": [
+    "Delete it, and state the tone in the prompt",
+    "Set temperature to 0 instead of 0.2 in the config",
+    "Retry each failed call up to five times",
+    "Replace it with top_p=0.2, which is still allowed"
+   ],
+   "answer": 0,
+   "why": "API version 2026-10-21 rejects all three sampling settings, so top_p and retries fail too. No setting takes their place, so the prompt carries the tone."
+  },
+  {
+   "q": "Top-p is 0.9. At one step, the top token has 95%. At another step, the top five tokens have 30%, 25%, 20%, 10% and 8%. How many tokens can the model sample from at each step?",
+   "options": [
+    "5, then 1",
+    "1, then 4",
+    "3 at both steps",
+    "1, then 5"
+   ],
+   "answer": 3,
+   "why": "Top-p adds tokens until they reach 0.9. One token covers 95% at the first step. At the second step, it takes all five (93%)."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Here are three short extras. The first shows why greedy decoding can miss the better sentence.\n\nThe [guide to text generation from Hugging Face](https://huggingface.co/blog/how-to-generate) has a clean toy example. After the word \"The\", a model gives these odds:\n\n- \"nice\" 0.5\n- \"dog\" 0.4\n- \"car\" 0.1\n\nGreedy decoding takes \"nice\". The best next word after \"nice\" is \"woman\" at 0.4, so that path scores 0.5 times 0.4, which is 0.2. Greedy never looks at \"dog\". But \"dog\" followed by \"has\" at 0.9 scores 0.4 times 0.9, which is 0.36. The best first word did not lead to the best two-word phrase.\n\nBeam search fixes part of this. It keeps several candidate phrases alive at each step. It suits short, fixed outputs such as translation. For open-ended chat, sampled text usually reads better, which is why chat models sample.\n\nEvaluation papers use four words built on logprobs. Here they are in plain terms:\n\n- Entropy measures how spread out the odds are at one step. One token at 100% gives 0. Two tokens at 50% each give 1 bit. High entropy means that the model is unsure.\n- Cross-entropy measures how surprised the model is by real text. It is the average of minus the logprob of each actual next token. The \"loss\" in training charts is this number.\n- Perplexity is e to the power of the cross-entropy. A perplexity of 4 means that the model is as unsure as a pick among 4 equal tokens. [The guide from Hugging Face](https://huggingface.co/docs/transformers/perplexity) shows how to compute it.\n- Bits-per-byte divides the surprise by bytes of text instead of tokens. That removes tokenizer differences, so models with different vocabularies compare fairly. [Karpathy's nanochat](https://github.com/karpathy/nanochat) reports its validation loss this way.\n\nThese numbers mostly serve model builders. They compare base models and track training. They also help to find test leaks. In the [GSM1k study](https://arxiv.org/abs/2405.00332), models that found the text of a benchmark more likely tended to drop more on fresh questions. To pick a chat model, your own task test is the better guide.\n\nHere is a strong 2026 answer to \"What is temperature?\":\n\n1. The model produces logits, and temperature divides them before softmax. Low values sharpen the distribution, and high values flatten it.\n2. Top-p trims the unlikely tail, and top-k keeps a fixed number. Change one dial at a time.\n3. None of them guarantees identical output on a hosted server, because batching changes the math. The [write-up from Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) explains the cause and a fix.\n4. On current Claude and Gemini models, these dials are gone. For reliable output, I lean on structured output and evals instead. I still tune sampling on self-hosted models.\n\nThat last point makes an answer sound current. Many interview prep lists still assume that you can set temperature everywhere.\n\nOne more link to your world. A Temporal workflow must be deterministic, because Temporal replays the workflow code to rebuild state. A model call is not deterministic, even at temperature 0. So it belongs in an activity. Temporal records the result of the activity in the workflow history, and a replay reads that stored result. It does not call the model again.\n\nThe same idea helps outside Temporal. When the answer of a model drives a payment step, store the answer and its inputs. Then you can explain later why the step happened."
+ },
+ "sources": [
+  {
+   "title": "How to generate text (Hugging Face)",
+   "url": "https://huggingface.co/blog/how-to-generate"
+  },
+  {
+   "title": "Defeating nondeterminism in LLM inference (Thinking Machines)",
+   "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+  },
+  {
+   "title": "Claude Opus 5.5 migration guide (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide"
+  },
+  {
+   "title": "Modelfile reference (Ollama docs)",
+   "url": "https://docs.ollama.com/modelfile"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A tokenizer splits text into tokens, small pieces with ID numbers. The vocabulary is the fixed list of every token that a model knows."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Ollama runs open models on your own machine. It also accepts requests in the OpenAI format, through an OpenAI-compatible endpoint."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why two answers differ",
+   "How a reply grows",
+   "How sure the model was",
+   "What temperature and top-p do",
+   "Why zero can still change",
+   "Which models take these settings"
+  ],
+  "steps": [
+   {
+    "t": "Same question, another line",
+    "sec": 0,
+    "b": "Emma asks her chat app two times for one line about her tomato soup. The model gives each word a chance to come first, and Start gets 37%. The app picks one word by chance, so the second line starts with Fresh.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model gives chances, and the app picks one token by chance."
+    ]
+   },
+   {
+    "t": "One token at a time",
+    "sec": 1,
+    "b": "After Start, the model reads the text again, and now your gets 91%. But after Fresh, the word tomato is in front, with 46%. So each pick changes the rest, and 20 tries gave 19 different lines.",
+    "c": [
+     "tip",
+     "Tip",
+     "The loop ends at an end token, a stop sequence or the token cap that you set."
+    ]
+   },
+   {
+    "t": "How sure was the model?",
+    "sec": 2,
+    "b": "Emma also asks for the capital of Australia, and the app says Sydney. The first piece had only 47%, and the right city, Canberra, had 25%. Code can read these numbers, and send an unsure answer to a person.",
+    "c": [
+     "warn",
+     "Watch out",
+     "This number is the confidence of the model. It does not measure accuracy."
+    ]
+   },
+   {
+    "t": "Temperature changes the chances",
+    "sec": 3,
+    "b": "At a low temperature, Start wins nearly each time: 96 of 100 tries. At temperature 1, the chances stay as the model gave them. At a high temperature, the other words win more often, and Start wins 18 times.",
+    "c": [
+     "tip",
+     "Rule",
+     "Change the temperature or top-p, and never the two together."
+    ]
+   },
+   {
+    "t": "Zero is not a promise",
+    "sec": 4,
+    "b": "Emma wants the same text two times, so she sets the temperature to zero. But a large server puts her question into one group with the questions of other people. This moves the numbers a little, and of two equal words, the other one wins.",
+    "c": [
+     "warn",
+     "The trap",
+     "Zero makes the output more stable, never fixed."
+    ]
+   },
+   {
+    "t": "Which models take it",
+    "sec": 5,
+    "b": "The model on her own computer takes the temperature from Emma. But the newest Claude models refuse it, and the newest Gemini models ignore it. So Emma saves the line that she likes, and she uses it again.",
+    "c": [
+     "next",
+     "Rule",
+     "Send a dial only to a model that accepts it. Store each answer that you need two times."
+    ]
+   }
+  ]
+ }
+}

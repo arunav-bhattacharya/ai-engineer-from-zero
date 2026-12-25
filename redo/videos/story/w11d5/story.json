@@ -1,0 +1,296 @@
+{
+ "slug": "w11d5-concept",
+ "lesson": "w11d5",
+ "title": "Build: small fine-tune",
+ "claim": "A trained model proves itself only on messages that it never saw, in the same format as its training.",
+ "idea": "Olivia trains a small adapter that knows six labels. Its score on the training rows says little, because a model can learn rows by heart. She compares it to a clerk in a mail room who sorts letters into six trays: she tests him with new letters, she stops the practice in time, and she keeps the address on the same side.",
+ "map": [
+  [
+   "The adapter",
+   "The new clerk in the mail room"
+  ],
+  [
+   "A label",
+   "One of the six trays"
+  ],
+  [
+   "The training rows",
+   "The practice pile"
+  ],
+  [
+   "The test rows",
+   "The letters that he never saw"
+  ],
+  [
+   "The prompt format",
+   "The side of the letter with the address"
+  ]
+ ],
+ "limits": [
+  "A clerk can say why a letter goes to a tray. The model gives only the label.",
+  "The frozen base model has no partner in the mail room.",
+  "The losses are from one real run of the lesson. The final scores depend on the run of the viewer."
+ ],
+ "poster": "4.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "A small model for six labels",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Olivia at her Mac. The bot sends the long rules with each message. A perfect score in training, a miss on a new message.",
+   "lines": [
+    "Olivia has a support bot that sorts messages about bills.",
+    "With each message, the bot sends the same long rules to the model again.",
+    "She wants a small model that already knows the labels.",
+    "She can train one on her own Mac, in about two minutes.",
+    "But a model can learn its examples by heart.",
+    "Then it looks perfect in training, and it fails on the next new message.",
+    "So how does Olivia know that her trained model really works?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "The rules in each call",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "One call: the long rules above the short message. Then the plan: a prompt of one line.",
+   "lines": [
+    "Olivia's bot knows six labels, such as late fee and autopay.",
+    "The rules for them take about one hundred ten tokens, and a token is a small piece of text.",
+    "The bot sends them with each call.",
+    "Her plan is to train the labels into a small open model.",
+    "Then a prompt of one line can be enough."
+   ]
+  },
+  {
+   "title": "Three groups of rows",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A model with a small adapter on top. The rows in three groups: 192, 48 and 48. The test group gets a lock.",
+   "lines": [
+    "She trains an adapter, a small file of extra numbers on top of the model.",
+    "One hundred ninety-two rows are for the training.",
+    "Forty-eight more rows show when to stop.",
+    "The last forty-eight rows are the test, and their wording never appears in the training.",
+    "Keep the test rows out of the training, and score them one time, at the end."
+   ]
+  },
+  {
+   "title": "A new clerk in the mail room",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The mail room with six trays. The practice pile with the right tray on each letter, and a second pile of unseen letters.",
+   "lines": [
+    "Olivia knows this from the mail room of her office.",
+    "A new clerk learns to put letters into six trays.",
+    "Olivia gives him a pile of letters that already show the right tray.",
+    "Then she tests him with letters that he never saw.",
+    "The clerk is the adapter, and each tray is one label."
+   ]
+  },
+  {
+   "title": "Two billion frozen numbers",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The base model in a Mac: 1.7 GB, frozen. The adapter beside it, less than one percent.",
+   "lines": [
+    "A laptop can train a model, if the model is small.",
+    "Olivia's model has about two billion numbers.",
+    "In a compressed form, it takes less than two gigabytes.",
+    "During the training, these numbers stay frozen.",
+    "Only the adapter learns, and it holds less than one percent of the numbers.",
+    "That is why the run fits on a Mac."
+   ]
+  },
+  {
+   "title": "What fits on a Mac",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A scale of model sizes: up to 4 billion on the Mac, above 14 billion in the cloud.",
+   "lines": [
+    "On our test Mac, the full run took about two minutes.",
+    "Your time can be different.",
+    "A Mac with thirty-two gigabytes is comfortable with models up to about four billion numbers.",
+    "For models above about fourteen billion, rent a GPU in the cloud.",
+    "Freeze the model, and train only the small adapter."
+   ]
+  },
+  {
+   "title": "Only the label counts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The settings file. One row with the graded part. 100 steps of four rows are about two passes.",
+   "lines": [
+    "One small file holds the settings, and three of them are worth a thought.",
+    "The first one says what counts as a mistake.",
+    "Olivia grades only the label, and never the customer's question.",
+    "The second one is the number of steps.",
+    "One step shows the model four rows.",
+    "In one hundred steps, it sees each row about two times."
+   ]
+  },
+  {
+   "title": "The size of each change",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two settings that both make the update larger: the learning rate and the scale.",
+   "lines": [
+    "The third one is the learning rate, the size of each small change.",
+    "For an adapter, it is about ten times larger than for the training of a full model.",
+    "Another setting, the scale, also makes each update larger.",
+    "So change the learning rate and the scale together."
+   ]
+  },
+  {
+   "title": "The training loss falls to zero",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The chart of the run draws its first line, from step 20 to step 100.",
+   "lines": [
+    "Now the training runs, and Olivia watches two numbers.",
+    "Each one is a loss, a score for how far off the guesses are.",
+    "Lower is better.",
+    "The first loss comes from the training rows.",
+    "In our run, it fell to zero by step sixty."
+   ]
+  },
+  {
+   "title": "The second loss goes up",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The second line in the same chart: lowest at step 25, then higher. The name: overfitting.",
+   "lines": [
+    "Pause, and make a guess.",
+    "Is the model at its best when this number is zero?",
+    "No, because the second loss tells another story.",
+    "This loss comes from rows that the training never shows.",
+    "It was lowest at step twenty-five, and then it went up again.",
+    "After that step, the adapter learned its rows by heart.",
+    "This problem has the name overfitting."
+   ],
+   "more": {
+    "1": 0.4,
+    "2": 2.3
+   }
+  },
+  {
+   "title": "He knows each letter by its stamp",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The clerk and the same pile, no mistake. A new letter goes into the wrong tray.",
+   "lines": [
+    "In the mail room, Olivia saw the same problem.",
+    "The clerk practised with the same pile again and again.",
+    "Soon he knew each letter by its stamp, and he made no mistake.",
+    "Then a new letter came, and he put it into the wrong tray.",
+    "So she stopped the practice when he was best with new letters.",
+    "A model that learns by heart is like this clerk."
+   ]
+  },
+  {
+   "title": "Stop at step twenty-five",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Two ways to keep the adapter from step 25, and the rule.",
+   "lines": [
+    "So Olivia keeps the adapter from about step twenty-five.",
+    "She can train again with fewer steps, or save a copy at each check.",
+    "Stop where the loss on unseen rows is lowest."
+   ]
+  },
+  {
+   "title": "The prompt must end the same way",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The end of a training row and the end of two test prompts. One is the same, one leaves the think tag open.",
+   "lines": [
+    "A low loss is only a signal.",
+    "The real score is the number of right labels on the test rows.",
+    "One trap waits here.",
+    "In the training, each prompt ended in one exact format.",
+    "If the test uses another format, the model sees a shape that it does not know.",
+    "In the lab, you break the format on purpose.",
+    "The model still knows the labels, but the score falls toward zero."
+   ]
+  },
+  {
+   "title": "Three scores, the same rows",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with three empty scores for the same 48 rows. One row is about two points.",
+   "lines": [
+    "So use the same system line and the same format as in the training.",
+    "Then compare three scores on the same forty-eight rows.",
+    "They come from the model alone, the long prompt, and the adapter.",
+    "The page gives no final score, because your run decides.",
+    "One row is about two points.",
+    "So a gap of one or two rows is only noise.",
+    "Score unseen rows, in the same format as the training."
+   ]
+  },
+  {
+   "title": "The address on the back",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The clerk with a letter whose address is on the other side. The trays are the same, and he does not know where to look.",
+   "lines": [
+    "The clerk had one more bad day.",
+    "In his practice, the address was always on the front of the letter.",
+    "In the test, the address was on the back.",
+    "He still knew the six trays, but he did not know where to look.",
+    "The side with the address is the prompt format."
+   ]
+  },
+  {
+   "title": "Fuse the adapter into the model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The model and the adapter become one normal model folder.",
+   "lines": [
+    "The adapter wins, and Olivia wants to use it in her bot.",
+    "An adapter alone is only a set of changes.",
+    "So she fuses it: a tool adds the changes to the model, and saves one normal model."
+   ]
+  },
+  {
+   "title": "Test the served copy again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The bot sends one line to the server on the Mac. The same test runs against the server.",
+   "lines": [
+    "Then she serves this model on her Mac.",
+    "The bot now sends one line, and it gets a label back.",
+    "But she does not trust the copy yet.",
+    "She runs the same test again, against the server.",
+    "If the score is lower, the server probably uses another prompt format.",
+    "Use this small server only for your own tests.",
+    "Its makers do not recommend it for production.",
+    "Fuse the adapter, then check that the served copy gets the same score."
+   ]
+  },
+  {
+   "title": "Four rules for a trained model",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Four rules, one after the other, and the three scores of the task.",
+   "lines": [
+    "How does Olivia know that her model works?",
+    "She scores it on messages that it never saw, and she compares it with the long prompt.",
+    "Remember four rules.",
+    "Keep the test rows out of the training.",
+    "Stop when the loss on unseen rows is lowest.",
+    "Use the same prompt format everywhere.",
+    "And score the served copy again.",
+    "Now go to the task on the page.",
+    "Train the adapter, and write down three scores: the model alone, the long prompt and the adapter."
+   ]
+  }
+ ],
+ "fine": [
+  "wording",
+  "learning",
+  "training",
+  "overfitting"
+ ]
+}

@@ -1,0 +1,319 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.409
+Rosa asks the bill agent to pay her power bill.
+
+00:00:04.109 --> 00:00:06.971
+The agent stops, and it waits for her yes.
+
+00:00:07.671 --> 00:00:09.745
+In that moment, the server restarts.
+
+00:00:10.445 --> 00:00:12.157
+The chat was only in memory.
+
+00:00:12.857 --> 00:00:15.530
+So her request is gone, and nobody tells her.
+
+00:00:16.230 --> 00:00:21.052
+How does an agent keep a waiting payment through a restart, and then pay it exactly one time?
+
+00:00:21.752 --> 00:00:22.846
+Keep that question in mind.
+
+00:00:25.046 --> 00:00:30.117
+The agent of today is a loop in Python, and the chat is a list in its memory.
+
+00:00:30.817 --> 00:00:33.220
+When the process ends, the list ends with it.
+
+00:00:33.920 --> 00:00:36.181
+Three things are hard to add to such a loop.
+
+00:00:36.881 --> 00:00:38.960
+The chat must survive a restart.
+
+00:00:39.660 --> 00:00:43.288
+A stop must wait for a person, for minutes or for days.
+
+00:00:43.988 --> 00:00:46.018
+And the screen must show each step.
+
+00:00:48.218 --> 00:00:51.217
+Lang Graph is a Python library for these three things.
+
+00:00:51.917 --> 00:00:56.047
+It runs an agent as a graph, which means steps, and rules for the next step.
+
+00:00:56.747 --> 00:01:01.077
+We stopped both versions while the payment of Rosa waited, and we started them again.
+
+00:01:01.777 --> 00:01:03.426
+The loop came back with nothing.
+
+00:01:04.126 --> 00:01:08.347
+The graph came back with the chat, and it still waited for her yes.
+
+00:01:09.047 --> 00:01:11.447
+A chat in memory goes away with the process.
+
+00:01:13.647 --> 00:01:16.599
+Rosa knows a better way from the city office.
+
+00:01:17.299 --> 00:01:21.247
+She asks for a permit, and her request goes into a file with a number.
+
+00:01:21.947 --> 00:01:25.954
+The file goes from desk to desk, and each desk adds a page.
+
+00:01:26.654 --> 00:01:30.391
+After each desk, a clerk copies the file and keeps the copy.
+
+00:01:31.091 --> 00:01:34.837
+At the last desk, the boss must sign, so the file waits.
+
+00:01:35.537 --> 00:01:39.133
+If the office closes for the night, the copy is still there in the morning.
+
+00:01:39.833 --> 00:01:41.514
+A graph does the same with a chat.
+
+00:01:43.714 --> 00:01:45.248
+A graph has three parts.
+
+00:01:45.948 --> 00:01:49.483
+The first is the state, the data that all steps share.
+
+00:01:50.183 --> 00:01:52.447
+It holds the messages and the yes of Rosa.
+
+00:01:53.147 --> 00:01:54.673
+The second is the nodes.
+
+00:01:55.373 --> 00:01:58.154
+A node is one step, and it is a plain function.
+
+00:01:58.854 --> 00:02:02.451
+The third is the edges, the rules that say which node runs next.
+
+00:02:05.051 --> 00:02:08.016
+For Rosa, the first node puts a label on her message.
+
+00:02:08.716 --> 00:02:10.417
+The agent node calls the model.
+
+00:02:11.117 --> 00:02:13.586
+The tools node runs what the model asks for.
+
+00:02:14.286 --> 00:02:16.202
+The approve node waits for a person.
+
+00:02:16.902 --> 00:02:18.829
+The last node checks the reply.
+
+00:02:21.029 --> 00:02:23.965
+The prompts, the tools and the checks stay the same.
+
+00:02:24.665 --> 00:02:26.601
+Only the loop moves into the graph.
+
+00:02:27.701 --> 00:02:31.450
+A node returns only its change, and an edge picks the next node.
+
+00:02:33.650 --> 00:02:37.036
+After each step, a part of Lang Graph saves the state.
+
+00:02:37.736 --> 00:02:39.355
+This part is the checkpointer.
+
+00:02:40.055 --> 00:02:44.458
+It saves under a name for the conversation, and that conversation is called a thread.
+
+00:02:45.158 --> 00:02:48.564
+When Rosa writes again, your code sends only her new message.
+
+00:02:49.264 --> 00:02:50.768
+Lang Graph loads the rest.
+
+00:02:52.968 --> 00:02:54.057
+Where does it save?
+
+00:02:54.757 --> 00:02:58.313
+In memory, for a first try, and then a restart still loses everything.
+
+00:02:59.013 --> 00:03:00.780
+In a file, for development.
+
+00:03:01.480 --> 00:03:04.447
+Or in a Postgres database, for real customers.
+
+00:03:06.647 --> 00:03:10.547
+Nothing removes the old copies, so you must delete them yourself.
+
+00:03:11.247 --> 00:03:13.680
+And a step can read less than the full thread.
+
+00:03:14.380 --> 00:03:16.611
+The first node reads only the new message.
+
+00:03:17.311 --> 00:03:21.983
+In one run, a bare "yes" got a greeting, and "yes, pay it" went the right way.
+
+00:03:22.683 --> 00:03:25.594
+Use memory for a first try, and a database for customers.
+
+00:03:27.794 --> 00:03:29.515
+Now the agent wants to pay.
+
+00:03:30.215 --> 00:03:33.731
+The graph goes to the approve node, and one call stops it there.
+
+00:03:34.431 --> 00:03:37.856
+The server restarts, and the thread still waits at the same node.
+
+00:03:38.556 --> 00:03:40.062
+Pause, and make a guess.
+
+00:03:43.062 --> 00:03:44.383
+Rosa says yes.
+
+00:03:45.083 --> 00:03:46.382
+Where does the approve node continue?
+
+00:03:48.582 --> 00:03:50.471
+It starts again from its first line.
+
+00:03:51.171 --> 00:03:54.200
+Lang Graph does not remember the place inside a node.
+
+00:03:54.900 --> 00:03:58.235
+So if the node pays before the stop, it can pay two times.
+
+00:03:58.935 --> 00:04:01.277
+The approve node only reads and asks.
+
+00:04:01.977 --> 00:04:04.061
+The payment comes later, in the tools node.
+
+00:04:06.261 --> 00:04:08.873
+A real clerk knows in the morning what is already done.
+
+00:04:09.573 --> 00:04:14.062
+But think of a clerk who forgets the night, and starts the file again from the top.
+
+00:04:14.762 --> 00:04:19.275
+If this clerk pays first and then asks the boss, the money goes out two times.
+
+00:04:19.975 --> 00:04:23.735
+So this desk only reads the file, and asks for the signature.
+
+00:04:24.435 --> 00:04:27.760
+The boss signs, and only then the next desk pays.
+
+00:04:29.960 --> 00:04:32.035
+We tested this with a restart in the middle.
+
+00:04:32.735 --> 00:04:36.108
+With a yes, twenty of twenty tries left exactly one payment.
+
+00:04:36.808 --> 00:04:39.408
+With a no, twenty of twenty left none.
+
+00:04:40.108 --> 00:04:42.654
+And a yes in the chat is not the approval.
+
+00:04:43.354 --> 00:04:45.121
+Only the stop in code is.
+
+00:04:45.821 --> 00:04:47.317
+Change nothing before the stop.
+
+00:04:49.517 --> 00:04:52.011
+Rosa sees the words while the model writes them.
+
+00:04:52.711 --> 00:04:53.857
+But this has a risk.
+
+00:04:54.557 --> 00:04:58.902
+After the model, a last node checks the reply, and it can replace it.
+
+00:04:59.602 --> 00:05:02.782
+In our run, it replaced seven of twenty-two drafts.
+
+00:05:03.482 --> 00:05:07.487
+The better way is to show her the progress first, such as the name of each step.
+
+00:05:08.187 --> 00:05:10.221
+Send the text only after the check.
+
+00:05:12.421 --> 00:05:14.932
+The second risk is a run that does not end.
+
+00:05:15.632 --> 00:05:19.819
+Lang Graph has a limit on steps, but the default is more than ten thousand.
+
+00:05:20.519 --> 00:05:24.172
+The lab uses fourteen, and a question with two parts took nine.
+
+00:05:24.872 --> 00:05:29.218
+Show progress, send only checked text, and set your own step limit on each run.
+
+00:05:31.418 --> 00:05:35.055
+The graph gives Rosa a chat that survives, and a payment that waits.
+
+00:05:35.755 --> 00:05:37.483
+It also hides some things from you.
+
+00:05:38.183 --> 00:05:41.839
+The full history goes to the model on each turn, and nothing makes it shorter.
+
+00:05:42.539 --> 00:05:44.641
+The graph also hid a mistake of ours.
+
+00:05:45.341 --> 00:05:50.087
+The agent used one model, and the check used a smaller one, because that was the default.
+
+00:05:50.787 --> 00:05:54.422
+With the smaller model, the check replaced eighteen of twenty-two drafts.
+
+00:05:55.122 --> 00:05:58.602
+With the same model in both places, it replaced seven.
+
+00:05:59.302 --> 00:06:01.409
+The code now uses one model for both.
+
+00:06:03.609 --> 00:06:05.440
+How do you find such a fault?
+
+00:06:06.140 --> 00:06:07.115
+Read the trace.
+
+00:06:07.815 --> 00:06:10.566
+It is a file that shows what each node returned.
+
+00:06:11.266 --> 00:06:15.548
+A framework does work for you, so read the trace to see what it did.
+
+00:06:17.748 --> 00:06:21.608
+The payment of Rosa survives because the graph saves its state after each step.
+
+00:06:22.308 --> 00:06:27.114
+It runs one time because the payment comes after the stop, in another node.
+
+00:06:27.814 --> 00:06:29.939
+Save threads in a database when you have customers.
+
+00:06:30.639 --> 00:06:32.035
+Change nothing before a stop.
+
+00:06:32.735 --> 00:06:35.515
+Show progress, and send only checked text.
+
+00:06:36.215 --> 00:06:37.747
+And set your own step limit.
+
+00:06:38.447 --> 00:06:39.886
+Now go to the lab on the page.
+
+00:06:40.586 --> 00:06:44.485
+Ask for a payment, stop the program at the approval, and start it again.

@@ -1,0 +1,238 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.032
+Mia has a helper that works on payment cases for a bank.
+
+00:00:04.732 --> 00:00:07.602
+She gave it twelve long cases, three times each.
+
+00:00:08.302 --> 00:00:10.809
+It solved only seven of the thirty six runs.
+
+00:00:11.509 --> 00:00:16.101
+In fourteen runs, it asked for the same thing again and again, until its calls were used up.
+
+00:00:16.801 --> 00:00:19.369
+The other fifteen runs ended with a wrong answer.
+
+00:00:20.069 --> 00:00:23.204
+Mia starts with the circle. How can she stop it?
+
+00:00:25.404 --> 00:00:27.063
+Think of a cook in a restaurant.
+
+00:00:27.763 --> 00:00:31.145
+The cook works well only if the kitchen has clear rules.
+
+00:00:31.845 --> 00:00:35.015
+A timer rings when a pan stays on the fire too long.
+
+00:00:35.715 --> 00:00:39.553
+The order slips hang on a board, so no order is lost.
+
+00:00:40.253 --> 00:00:43.708
+And the store gives out each thing only one time for an order.
+
+00:00:45.908 --> 00:00:48.220
+For a model, this kitchen is called a harness.
+
+00:00:48.920 --> 00:00:51.860
+A harness is all the code around the model and its loop.
+
+00:00:52.560 --> 00:00:54.041
+Mia does not change the loop.
+
+00:00:54.741 --> 00:00:56.863
+But now each run has four limits.
+
+00:00:57.563 --> 00:01:01.436
+It gets twelve model calls, forty thousand tokens, and three minutes.
+
+00:01:02.136 --> 00:01:03.791
+And each tool gets five seconds.
+
+00:01:05.991 --> 00:01:08.589
+What does the model read when a tool hangs?
+
+00:01:09.289 --> 00:01:13.735
+After five seconds, the harness stops the wait, and the model reads the word failed.
+
+00:01:14.435 --> 00:01:18.575
+It reads the same word when a tool says ok, but sends no data.
+
+00:01:19.275 --> 00:01:22.785
+No record is a different thing, because this is a real answer.
+
+00:01:23.485 --> 00:01:25.478
+It means that the bank does not have this bill.
+
+00:01:26.178 --> 00:01:29.884
+But failed means that nobody knows, so the model must not guess.
+
+00:01:32.084 --> 00:01:37.280
+Some runs still go in a circle, because the model asks for the same policy text again.
+
+00:01:37.980 --> 00:01:41.316
+So the harness keeps a list of each call that gave a result.
+
+00:01:42.016 --> 00:01:45.267
+When the same call comes again, the harness does not run it.
+
+00:01:45.968 --> 00:01:48.350
+It tells the model to use the earlier result.
+
+00:01:49.050 --> 00:01:50.926
+Pause, and make a guess.
+
+00:01:53.926 --> 00:01:55.940
+Is this text enough to stop the circle?
+
+00:01:58.140 --> 00:02:01.401
+It is not enough, because the model can ask a third time.
+
+00:02:02.101 --> 00:02:05.190
+So after two repeats, the harness takes the tools away.
+
+00:02:05.890 --> 00:02:08.283
+Now the model can only write its report.
+
+00:02:08.983 --> 00:02:12.681
+A call that failed can still run again, because a second try can work.
+
+00:02:14.881 --> 00:02:17.319
+This is one real run, call by call.
+
+00:02:18.019 --> 00:02:22.498
+First, the model asks for six things, and one of the bills does not exist.
+
+00:02:23.198 --> 00:02:27.783
+In the second call, it asks for the right bill, so now it has all the data.
+
+00:02:28.483 --> 00:02:33.939
+In the third call, it asks for two policy texts again, and the harness runs neither of them.
+
+00:02:34.639 --> 00:02:38.288
+The fourth call has no tools, so the model writes the report.
+
+00:02:38.988 --> 00:02:41.508
+The run ends in a clean way, but the report is wrong.
+
+00:02:43.708 --> 00:02:47.065
+Now the power fails in the kitchen, in the middle of the evening.
+
+00:02:47.765 --> 00:02:49.886
+Does the cook ask each guest again?
+
+00:02:50.586 --> 00:02:53.468
+No, because the slips still hang on the board.
+
+00:02:54.168 --> 00:02:57.136
+So the cook reads the slips, and goes on from there.
+
+00:02:59.336 --> 00:03:02.221
+A program can also stop in the middle of its work.
+
+00:03:02.921 --> 00:03:06.722
+So the harness saves the full state in a file before each model call.
+
+00:03:07.422 --> 00:03:12.062
+Mia tests this, and she ends the process before the answer of the third call.
+
+00:03:12.762 --> 00:03:14.591
+Then she starts it again.
+
+00:03:15.291 --> 00:03:18.965
+The first two calls come from the file, so they do not run a second time.
+
+00:03:19.665 --> 00:03:21.703
+Only the open call is lost.
+
+00:03:23.903 --> 00:03:26.203
+What if the crash comes in the middle of a save?
+
+00:03:26.903 --> 00:03:30.241
+Then the file is only half written, and nobody can read it.
+
+00:03:30.941 --> 00:03:34.572
+So the harness writes a new file first, and the old file stays.
+
+00:03:35.272 --> 00:03:38.853
+Only when the new file is complete, the harness swaps it in.
+
+00:03:39.553 --> 00:03:44.468
+This swap happens fully or not at all, so one whole file is always there.
+
+00:03:46.668 --> 00:03:50.385
+Mia measures the same twelve cases again, three times each.
+
+00:03:51.085 --> 00:03:53.807
+Now every run finishes, and the circle is gone.
+
+00:03:54.507 --> 00:03:55.459
+The numbers look great.
+
+00:03:56.159 --> 00:03:57.602
+But then she looks at the answers.
+
+00:03:58.302 --> 00:04:00.604
+Before the harness, fifteen of them were wrong.
+
+00:04:01.304 --> 00:04:02.782
+Pause, and make a guess.
+
+00:04:05.782 --> 00:04:06.779
+How many are wrong now?
+
+00:04:08.979 --> 00:04:10.746
+Now twenty seven answers are wrong.
+
+00:04:11.446 --> 00:04:15.577
+The helper solves nine runs, and this is only two more than before.
+
+00:04:16.277 --> 00:04:18.709
+The fourteen runs that stopped before now finish.
+
+00:04:19.409 --> 00:04:21.281
+But most of them finish with a wrong answer.
+
+00:04:23.481 --> 00:04:24.997
+The kitchen shows the reason.
+
+00:04:25.697 --> 00:04:28.010
+Each plate now leaves the kitchen on time.
+
+00:04:28.710 --> 00:04:30.302
+But nobody tastes the food.
+
+00:04:31.002 --> 00:04:34.022
+So a fast and tidy kitchen can send out more salty soups.
+
+00:04:36.222 --> 00:04:38.991
+When a run stops, a person takes the case.
+
+00:04:39.691 --> 00:04:43.024
+When a run finishes with a wrong answer, the customer gets it.
+
+00:04:43.724 --> 00:04:46.974
+So a stop is safer than an answer that nobody checked.
+
+00:04:47.674 --> 00:04:52.311
+The harness did its job: it gives limits, a clean end, and a saved state.
+
+00:04:53.011 --> 00:04:57.154
+But it cannot know if the answer is right, because no part of it reads the answer.
+
+00:04:59.354 --> 00:05:03.521
+Put each loop in a harness, with limits, a stop for repeats, and a saved state.
+
+00:05:04.221 --> 00:05:08.111
+Then count the solved, the wrong, and the stopped runs again.
+
+00:05:08.811 --> 00:05:10.621
+Mia still needs one more thing.
+
+00:05:11.321 --> 00:05:14.466
+It is a check that reads each answer before it leaves.
+
+00:05:15.166 --> 00:05:17.932
+Now open the page, and end a run in the middle yourself.

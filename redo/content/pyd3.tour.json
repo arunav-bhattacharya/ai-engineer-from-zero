@@ -1,0 +1,125 @@
+{
+ "lesson": "pyd3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/pyd3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A hint stops nothing",
+   "beats": [
+    {
+     "text": "A partner sends payments, and the program of Victor adds a fee to each one."
+    },
+    {
+     "text": "The function has type hints, but Python lets a text go in as the amount."
+    },
+    {
+     "text": "Python joins the two texts, so the total is 1001.5.",
+     "say": "Python joins the two texts, so the total is one thousand and one point five."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Python ignores type hints when the code runs."
+   ]
+  },
+  {
+   "title": "A checker before the run",
+   "beats": [
+    {
+     "text": "A type checker, such as mypy, reads the hints before the program runs.",
+     "say": "A type checker, such as my pie, reads the hints before the program runs."
+    },
+    {
+     "text": "It compares each call with the hints, and here it reports two errors."
+    },
+    {
+     "text": "Victor repairs the call, and now the total is 101.5.",
+     "say": "Victor repairs the call, and now the total is a hundred and one point five."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The checker reads your code. It never sees the data that arrives later."
+   ]
+  },
+  {
+   "title": "A value or None",
+   "beats": [
+    {
+     "text": "The name of a biller can be a text, or it can be None."
+    },
+    {
+     "text": "With None, the call of upper() fails, and the program stops.",
+     "say": "With None, the call for capital letters fails, and the program stops."
+    },
+    {
+     "text": "So the program checks for None first, and then it writes the word unknown."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check is None before you use a str | None."
+   ]
+  },
+  {
+   "title": "Three records, one bad row",
+   "beats": [
+    {
+     "text": "A new payment arrives, and its amount is the word oops."
+    },
+    {
+     "text": "A typed dict and a dataclass both take this row, and they say nothing."
+    },
+    {
+     "text": "A Pydantic model checks each field, so the bad row stops at the door."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Use a dataclass for values that your own code builds."
+   ]
+  },
+  {
+   "title": "A model with rules",
+   "beats": [
+    {
+     "text": "The model is like a receiving desk: it opens each payment that comes in."
+    },
+    {
+     "text": "It turns the text \"84.20\" into a real Decimal, and checks each rule.",
+     "say": "It turns the text of the amount into a real number, and checks each rule."
+    },
+    {
+     "text": "Only a checked payment goes into the program, with the right type in each field."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model converts what it safely can, and it refuses the rest."
+   ]
+  },
+  {
+   "title": "One error lists all faults",
+   "beats": [
+    {
+     "text": "Another payment breaks four rules, and the model raises one error for all of them."
+    },
+    {
+     "text": "The error names each bad field, and it says what is wrong there."
+    },
+    {
+     "text": "Victor sends the list back to the partner, and the next payment is right."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check outside data once, at the boundary, and pass checked objects inward."
+   ]
+  }
+ ]
+}

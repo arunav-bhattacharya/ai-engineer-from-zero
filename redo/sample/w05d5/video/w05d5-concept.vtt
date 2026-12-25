@@ -1,0 +1,307 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.529
+Nina asks the help bot of her bill app: when does automatic payment happen?
+
+00:00:06.229 --> 00:00:09.964
+The bot has six short documents, and one of them has the answer.
+
+00:00:10.664 --> 00:00:12.709
+The bot gives each document a score.
+
+00:00:13.509 --> 00:00:15.713
+One number is high, and another number is low.
+
+00:00:16.413 --> 00:00:20.732
+If the bot reads these numbers the wrong way, Nina gets the worst document.
+
+00:00:21.432 --> 00:00:22.533
+No error comes.
+
+00:00:23.233 --> 00:00:26.370
+So how does a bot use scores to find the text that Nina needs?
+
+00:00:27.070 --> 00:00:28.091
+Keep that question in mind.
+
+00:00:30.291 --> 00:00:35.160
+The bot compares the question of Nina with every chunk, which is a short piece of a document.
+
+00:00:35.860 --> 00:00:38.839
+Then it sorts the scores, and it keeps only the best ones.
+
+00:00:39.539 --> 00:00:45.147
+Before that, a model turns the question into a vector, a list of numbers that holds the meaning.
+
+00:00:45.847 --> 00:00:48.890
+The chunks already have their vectors, from the same model.
+
+00:00:49.590 --> 00:00:53.152
+At the end, the bot also drops each chunk with a weak score.
+
+00:00:55.352 --> 00:00:57.549
+All of this is about ten lines of Python.
+
+00:00:58.249 --> 00:01:02.015
+A database adds speed and filters, but the idea stays the same.
+
+00:01:02.715 --> 00:01:04.240
+Similarity search is a sort.
+
+00:01:06.440 --> 00:01:07.946
+What does a score measure?
+
+00:01:08.646 --> 00:01:10.627
+Think of two people who walk north-east.
+
+00:01:11.327 --> 00:01:13.690
+One walks two kilometers, and the other walks ten.
+
+00:01:14.390 --> 00:01:17.231
+The distance is different, but the direction is the same.
+
+00:01:17.931 --> 00:01:19.076
+A vector is like that.
+
+00:01:19.776 --> 00:01:22.314
+The meaning is in its direction, and not in its length.
+
+00:01:23.014 --> 00:01:25.880
+Cosine similarity compares only the direction.
+
+00:01:26.580 --> 00:01:30.322
+One means the same direction, and zero means that the texts are not related.
+
+00:01:32.522 --> 00:01:34.231
+A faster score is the dot product.
+
+00:01:34.931 --> 00:01:37.852
+It multiplies the matching numbers, and it adds them up.
+
+00:01:38.552 --> 00:01:40.065
+But it also rewards length.
+
+00:01:40.765 --> 00:01:44.055
+A long vector that points the wrong way can win against the right one.
+
+00:01:44.755 --> 00:01:47.284
+The repair is to give each vector the length one.
+
+00:01:47.984 --> 00:01:49.552
+This is called normalizing.
+
+00:01:50.252 --> 00:01:53.772
+After that, the dot product and the cosine are the same number.
+
+00:01:54.472 --> 00:01:57.506
+Normalize once, and then use the dot product everywhere.
+
+00:01:59.706 --> 00:02:01.030
+Is a high number good or bad?
+
+00:02:01.730 --> 00:02:02.954
+It depends on the tool.
+
+00:02:03.654 --> 00:02:05.571
+Your Python code returns a similarity.
+
+00:02:06.271 --> 00:02:08.099
+A high similarity is good.
+
+00:02:08.799 --> 00:02:12.725
+But a database usually returns a distance, and a low distance is good.
+
+00:02:13.425 --> 00:02:16.519
+Take a chunk with a similarity of zero point nine six.
+
+00:02:17.219 --> 00:02:19.750
+Its cosine distance is only zero point zero four.
+
+00:02:21.950 --> 00:02:25.013
+A swimming competition has the same two kinds of numbers.
+
+00:02:25.713 --> 00:02:28.984
+Nina helps at the table, and she writes the list of the winners.
+
+00:02:29.684 --> 00:02:33.022
+In the race, she notes a time, and the lowest number wins.
+
+00:02:33.722 --> 00:02:36.514
+In diving, she notes points, and the highest number wins.
+
+00:02:37.214 --> 00:02:41.949
+If she sorts the times from high to low, the slowest swimmer gets the gold medal.
+
+00:02:44.149 --> 00:02:46.878
+Now think of a bot that sorts distances from high to low.
+
+00:02:47.578 --> 00:02:49.939
+The worst chunk comes first, and Nina gets it.
+
+00:02:50.639 --> 00:02:51.584
+Nothing fails.
+
+00:02:52.284 --> 00:02:55.838
+So give each column a clear name, distance or similarity.
+
+00:02:56.538 --> 00:02:58.545
+Convert between them in one place only.
+
+00:02:59.245 --> 00:03:00.682
+Read the sign before you sort.
+
+00:03:02.882 --> 00:03:04.135
+The order is right now.
+
+00:03:04.835 --> 00:03:06.366
+How many chunks go to the model?
+
+00:03:07.066 --> 00:03:10.723
+If you keep only one, one mistake of the search loses the answer.
+
+00:03:11.423 --> 00:03:13.846
+If you keep twenty, the prompt is long.
+
+00:03:14.546 --> 00:03:19.039
+Each reply costs more, and the model can choose a wrong chunk that sounds right.
+
+00:03:19.739 --> 00:03:23.900
+And some answers need two chunks, for example a fee and a time limit.
+
+00:03:26.100 --> 00:03:28.238
+The number that you keep is called top k.
+
+00:03:28.938 --> 00:03:32.425
+Common Java frameworks use three, four or five as the default.
+
+00:03:33.125 --> 00:03:36.835
+Start with three to five short chunks, and measure with your own questions.
+
+00:03:39.035 --> 00:03:41.894
+Now Nina asks the bot about the weather in Paris.
+
+00:03:42.594 --> 00:03:44.081
+No document has the answer.
+
+00:03:44.781 --> 00:03:46.536
+Pause, and make a guess.
+
+00:03:49.536 --> 00:03:51.553
+How many chunks does the search return?
+
+00:03:52.253 --> 00:03:54.254
+It returns the same number as before.
+
+00:03:54.954 --> 00:03:58.579
+Top k always gives you the same number, also when none of them is good.
+
+00:03:59.279 --> 00:04:01.938
+Then the model can answer from the wrong text.
+
+00:04:04.138 --> 00:04:07.639
+The swimming competition also gives three medals each time.
+
+00:04:08.339 --> 00:04:12.399
+The three best swimmers get them, also on a day when all of them are slow.
+
+00:04:13.099 --> 00:04:17.270
+But the national final has a limit: a swimmer must be faster than one minute.
+
+00:04:17.970 --> 00:04:20.570
+On a slow day, nobody goes to the final.
+
+00:04:21.270 --> 00:04:24.701
+And each race has its own limit, because a long race takes more time.
+
+00:04:26.901 --> 00:04:29.763
+In the bot, a threshold does the job of that limit.
+
+00:04:30.463 --> 00:04:33.550
+It is a minimum score, and each weaker chunk is dropped.
+
+00:04:34.250 --> 00:04:36.464
+Then the bot can say: I do not know.
+
+00:04:37.164 --> 00:04:39.363
+Do not copy the number from a blog.
+
+00:04:40.063 --> 00:04:42.005
+Each model has its own range of scores.
+
+00:04:42.705 --> 00:04:48.176
+In one test, related words scored about zero point four five with the newer OpenAI models.
+
+00:04:48.876 --> 00:04:51.799
+A limit of zero point eight drops almost everything there.
+
+00:04:53.999 --> 00:04:58.255
+So write questions that your documents answer, and some that they do not.
+
+00:04:58.955 --> 00:05:00.664
+Note the best score of each one.
+
+00:05:01.364 --> 00:05:05.555
+Set the limit between the two groups, and do it again when you change the model.
+
+00:05:07.755 --> 00:05:10.412
+With a million chunks, a full comparison is slow.
+
+00:05:11.112 --> 00:05:14.878
+So a database uses an index, which skips most of the vectors.
+
+00:05:15.578 --> 00:05:18.304
+It is fast, but it can miss some of the best chunks.
+
+00:05:19.004 --> 00:05:22.279
+Exact search compares everything, so it gives the true result.
+
+00:05:22.979 --> 00:05:24.290
+Compare the index with it.
+
+00:05:24.990 --> 00:05:29.004
+If the index finds four of the true best five, its recall is eighty percent.
+
+00:05:31.204 --> 00:05:33.232
+You can tell the index to check more candidates.
+
+00:05:33.932 --> 00:05:36.173
+Then it finds more, and it gets slower.
+
+00:05:36.873 --> 00:05:41.414
+In our tests, the default setting gave a recall between sixty-four and eighty-eight percent.
+
+00:05:42.114 --> 00:05:45.457
+With a much longer candidate list, it was ninety-eight percent or more.
+
+00:05:47.657 --> 00:05:50.060
+The small bot of Nina needs no index.
+
+00:05:50.760 --> 00:05:53.847
+Exact search is instant there, and it misses nothing.
+
+00:05:54.547 --> 00:05:57.443
+Measure the index against exact search, and tune it after that.
+
+00:05:59.643 --> 00:06:04.991
+A bot scores each text against the question, sorts the scores, and keeps only the best ones.
+
+00:06:05.691 --> 00:06:07.693
+A minimum score stops the weak ones.
+
+00:06:08.393 --> 00:06:09.766
+Normalize each vector.
+
+00:06:10.466 --> 00:06:12.850
+Know if your number is a distance or a similarity.
+
+00:06:13.550 --> 00:06:15.357
+Keep three to five chunks at the start.
+
+00:06:16.057 --> 00:06:19.454
+And set the threshold from your own questions, for each model again.
+
+00:06:20.154 --> 00:06:22.282
+Now go to the task on the page.
+
+00:06:22.982 --> 00:06:28.282
+Add two questions that the documents answer, and one that they do not, and see if the limit moves.

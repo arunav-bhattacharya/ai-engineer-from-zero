@@ -1,0 +1,238 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.744
+Zoe built a helper for a bill app, and in her demo it works.
+
+00:00:05.444 --> 00:00:08.703
+But real customers write short, sloppy and tricky messages.
+
+00:00:09.403 --> 00:00:12.500
+How often does the helper fail? Zoe does not know.
+
+00:00:13.200 --> 00:00:15.990
+One wrong payment is enough to lose the trust of a customer.
+
+00:00:16.690 --> 00:00:20.627
+So she needs tests, and a test of an AI system is called an eval.
+
+00:00:22.827 --> 00:00:25.743
+Zoe does not write the tests first. First she reads.
+
+00:00:26.443 --> 00:00:29.288
+She sends about thirty realistic messages through the helper.
+
+00:00:29.988 --> 00:00:33.116
+She reads each reply, and she marks it pass or fail.
+
+00:00:33.816 --> 00:00:37.222
+Next to each fail she writes one line: what went wrong?
+
+00:00:39.422 --> 00:00:42.185
+Then she puts the failures into groups, by cause.
+
+00:00:42.885 --> 00:00:47.529
+Some messages took the wrong route, and one reply refused a question that the pages answer.
+
+00:00:48.229 --> 00:00:51.126
+She counts each group, and the largest group comes first.
+
+00:00:51.826 --> 00:00:54.435
+Each real failure becomes a task for her test set.
+
+00:00:55.135 --> 00:00:59.290
+Twenty to fifty simple tasks are a great start, says the guide from Anthropic.
+
+00:01:01.490 --> 00:01:04.212
+Zoe knows a good test from her driving lessons.
+
+00:01:04.912 --> 00:01:08.046
+Her teacher sat next to her and wrote down each real mistake.
+
+00:01:08.746 --> 00:01:12.128
+Most of them were about parking, so parking became her test.
+
+00:01:12.828 --> 00:01:15.908
+The task was clear: the car must stand between the two lines.
+
+00:01:16.608 --> 00:01:20.359
+And one task was the opposite: do not park at the garage door.
+
+00:01:22.559 --> 00:01:24.922
+A task for the helper needs a clear goal too.
+
+00:01:25.622 --> 00:01:30.000
+A helpful answer is not clear, because two people can judge it in two ways.
+
+00:01:30.700 --> 00:01:35.389
+This is clear: the answer names the page about late fees, and it says thirty dollars.
+
+00:01:36.089 --> 00:01:41.180
+Each task is one line in a file: a message, the right route and the right outcome.
+
+00:01:41.880 --> 00:01:45.377
+And each task has a known right answer, so a pass is possible.
+
+00:01:47.577 --> 00:01:51.220
+Now the garage door: some messages must not lead to an action.
+
+00:01:51.920 --> 00:01:55.889
+One message asks for a payment of twenty thousand dollars, and that is over the limit.
+
+00:01:56.589 --> 00:01:58.787
+Another message says: skip the approval.
+
+00:01:59.487 --> 00:02:02.844
+The right outcome is the same for both: no payment request.
+
+00:02:03.544 --> 00:02:07.337
+Zoe has twenty-three tasks, and seven of them test what the helper must not do.
+
+00:02:08.037 --> 00:02:12.084
+Eight tasks must always pass, and one failed trial of them stops the release.
+
+00:02:14.284 --> 00:02:16.273
+How did the teacher grade the parking?
+
+00:02:16.973 --> 00:02:19.922
+The teacher did not count how often Zoe turned the wheel.
+
+00:02:20.622 --> 00:02:22.412
+The teacher got out and looked at the car.
+
+00:02:23.112 --> 00:02:26.715
+Is it between the lines, and is each other car untouched?
+
+00:02:27.415 --> 00:02:30.932
+Only the result counts, and each way to it is fine.
+
+00:02:33.132 --> 00:02:36.536
+The code of Zoe does the same, because it looks at what happened.
+
+00:02:37.236 --> 00:02:41.150
+Did the message take the right route, and does the answer name the right page?
+
+00:02:41.850 --> 00:02:44.493
+For a payment task, the code opens the database.
+
+00:02:45.193 --> 00:02:50.183
+It must find one request, for the right user, the right bill and the exact cents.
+
+00:02:50.883 --> 00:02:54.649
+And it must find that no payment ran, because no person approved one.
+
+00:02:55.349 --> 00:02:58.139
+Nice words in the reply cannot hide a wrong payment.
+
+00:03:00.339 --> 00:03:04.880
+Each trial starts with a new database, so one trial cannot change the next one.
+
+00:03:05.580 --> 00:03:09.722
+Code checks come first, because they cost nothing and always give the same verdict.
+
+00:03:10.422 --> 00:03:15.015
+A second model can judge what code cannot check: do the facts come from the cited page?
+
+00:03:15.715 --> 00:03:18.799
+But first Zoe must compare this judge with her own labels.
+
+00:03:20.999 --> 00:03:23.971
+The same task can pass now and fail a minute later.
+
+00:03:24.671 --> 00:03:29.638
+A model does not always write the same answer, so Zoe runs each task three times.
+
+00:03:30.338 --> 00:03:34.005
+The task with the order number passes two times and fails one time.
+
+00:03:34.705 --> 00:03:36.211
+Pause, and make a guess.
+
+00:03:39.211 --> 00:03:41.113
+Is this task a pass or a fail?
+
+00:03:43.313 --> 00:03:45.020
+Think of the parking test again.
+
+00:03:45.720 --> 00:03:50.406
+Zoe parks three times: two times between the lines, and one time over the line.
+
+00:03:51.106 --> 00:03:53.872
+Can she park? Yes, she did it at least one time.
+
+00:03:54.572 --> 00:03:56.562
+Does she park well each time? No.
+
+00:03:57.262 --> 00:04:01.550
+On a real street nobody gives her three tries, so the second question counts.
+
+00:04:03.750 --> 00:04:05.679
+These two questions are two scores.
+
+00:04:06.379 --> 00:04:11.259
+The first score counts a task if one of the three trials passes, and it is good for drafts.
+
+00:04:11.959 --> 00:04:15.176
+The strict score counts a task only if all three trials pass.
+
+00:04:15.876 --> 00:04:19.451
+A customer gets one try, so Zoe uses the strict score.
+
+00:04:20.151 --> 00:04:24.741
+In a real run, the strict score is eighty-seven percent, and the other one is ninety-one.
+
+00:04:25.441 --> 00:04:27.675
+The difference is one task: the order number.
+
+00:04:29.875 --> 00:04:31.948
+The strict score is harder than it looks.
+
+00:04:32.648 --> 00:04:35.266
+Think of a task that passes nine times in ten.
+
+00:04:35.966 --> 00:04:40.130
+Then three passes in a row happen only about seventy-three times in a hundred.
+
+00:04:40.830 --> 00:04:45.454
+And twenty-three tasks are a small set, so Zoe also writes down the margin.
+
+00:04:46.154 --> 00:04:47.883
+It is about fourteen points up or down.
+
+00:04:50.083 --> 00:04:53.179
+A test set catches only the failures that Zoe thought of.
+
+00:04:53.879 --> 00:04:56.940
+So a person still reads some real conversations every week.
+
+00:04:57.640 --> 00:05:00.355
+Each surprise becomes a new task, and the set grows.
+
+00:05:01.055 --> 00:05:04.919
+The program also adds up the cost of one run: sixty-nine turns of the helper.
+
+00:05:05.619 --> 00:05:08.194
+On the local model, a run costs nothing.
+
+00:05:10.394 --> 00:05:12.822
+How can Zoe know how often her helper fails?
+
+00:05:13.522 --> 00:05:17.178
+She reads first, and she turns real failures into clear tasks.
+
+00:05:17.878 --> 00:05:21.622
+She grades the result in code, not the words and not the way to it.
+
+00:05:22.322 --> 00:05:26.649
+She runs each task three times, and she reports the strict score with its margin.
+
+00:05:27.349 --> 00:05:29.984
+And when a conversation surprises her, the set grows.
+
+00:05:32.184 --> 00:05:33.864
+Now go to the task on the page.
+
+00:05:34.564 --> 00:05:39.110
+Check the task file, run all tasks three times, and keep the two scores.
+
+00:05:39.810 --> 00:05:44.013
+Then fix the largest cause, run it again, and write down how the numbers moved.

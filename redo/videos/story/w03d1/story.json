@@ -1,0 +1,270 @@
+{
+ "slug": "w03d1-concept",
+ "lesson": "w03d1",
+ "title": "Setup and first API call",
+ "claim": "Before you use a reply, read why the model stopped: an empty answer can mean that the thinking used the cap.",
+ "idea": "An old script of Max fails, so he looks at one model call from close up: one request and one reply. A reply can come back with no answer in it. Max knows this from an exam at his evening school: his notes on the rough paper used the whole hour, and the answer sheet stayed empty. The model also makes notes before it answers, and one cap covers the notes and the answer.",
+ "map": [
+  [
+   "The thinking block",
+   "The rough paper with the notes"
+  ],
+  [
+   "The text block",
+   "The answer sheet"
+  ],
+  [
+   "max_tokens, the cap",
+   "The one hour of the exam"
+  ],
+  [
+   "The stop reason",
+   "The words of the teacher on the sheet: time is over"
+  ]
+ ],
+ "limits": [
+  "In an exam, the student sees the clock. The video does not say that the model knows its cap.",
+  "The helper file, the old temperature line and the key have no partner in the exam. They are shown flat."
+ ],
+ "poster": "11.5",
+ "say": {
+  "ID": "I D",
+  "OpenAI": "Open A I"
+ },
+ "steps": [
+  {
+   "title": "The old script fails",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Max and his editor with the old script. An error. The model at the right gets nothing.",
+   "lines": [
+    "Max copies a script from an old tutorial into his editor.",
+    "The script must ask a model for a short text about his bill.",
+    "But it stops with an error, and no request leaves his computer.",
+    "Max can only guess, because he does not know what one model call looks like.",
+    "So he starts again with the smallest call that works."
+   ]
+  },
+  {
+   "title": "One request",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code of Max at the left, the local model at the right. The JSON of the request fills line by line.",
+   "lines": [
+    "A model call begins with one web request.",
+    "The code of Max sends a small text in the format JSON: names, and a value for each name.",
+    "The first name is model: the exact name of the model that must answer.",
+    "The second name is messages, a list with each message of the chat.",
+    "Each message has a role, which says who wrote it, and the content, its text.",
+    "This request goes to a local model on his own computer, so it costs nothing."
+   ]
+  },
+  {
+   "title": "One reply",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real reply. Three parts light up: text, finish reason, usage.",
+   "lines": [
+    "The model sends a JSON text back, and Max reads three parts of it.",
+    "The first part is the answer: a short reminder to pay the bill.",
+    "The second part is the finish reason, which says why the model stopped.",
+    "The third part is the usage: it counts tokens, small pieces of text.",
+    "This call used nineteen tokens for the question and seventeen for the answer.",
+    "A paid service works the same way, but it needs a key, and each token has a price."
+   ]
+  },
+  {
+   "title": "Three providers, two formats",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Three provider cards. Two formats as connectors. Three scripts with many lines to them.",
+   "lines": [
+    "A provider is a company or a program that runs models, and Max can use three.",
+    "Ollama runs the local model, with no key and no cost.",
+    "OpenAI and Claude are paid services.",
+    "OpenAI has a request format with the name Chat Completions, and Ollama accepts it too.",
+    "Claude has another format with the name Messages, and Ollama also accepts this one.",
+    "Max has many scripts. Must each script know all these differences?"
+   ]
+  },
+  {
+   "title": "One file knows the differences",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The scripts at the left, the helper in the middle, the providers at the right.",
+   "lines": [
+    "No, because Max puts the differences into one helper file.",
+    "Each of his scripts calls one function in this file, with the name chat.",
+    "It takes a list of messages, and it gives the text of the answer back.",
+    "One setting picks the provider, and without a setting it is the local model.",
+    "When Max wants another provider, he changes this setting, and his scripts stay the same."
+   ]
+  },
+  {
+   "title": "One call with an SDK",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Real code of first_call.py, line by line. At the right what each line is for.",
+   "lines": [
+    "The helper gives only the text, so for the whole reply Max makes one call himself.",
+    "He uses the SDK of Claude: a library that puts the web request into a normal function.",
+    "The call still goes to the local model, because Ollama accepts the format of Claude.",
+    "Max gives the function the name of the model and the list of messages.",
+    "He also gives it a cap, with the name max tokens: the model cannot write more tokens than this."
+   ]
+  },
+  {
+   "title": "Read each line",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real output of first_call.py, line by line, with a short meaning beside each line.",
+   "lines": [
+    "Now the script prints each part of the reply.",
+    "The reply is a list of content blocks, and each block has a type.",
+    "This reply has one block, and its type is text: that is the answer.",
+    "The stop reason is end turn, so the model came to the end of its answer.",
+    "The call used twenty-five tokens for the input and thirty-seven for the output.",
+    "A paid service also puts an ID on each reply, and its support asks for this ID after an error."
+   ]
+  },
+  {
+   "title": "A reply with no answer",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The same question with a cap of 60. The reply window: one block thinking, max_tokens, 0 characters.",
+   "lines": [
+    "But a reply can also come back with no answer in it.",
+    "Max asks the same question again, with a cap of only sixty tokens.",
+    "This time the reply has one block, but its type is thinking, and not text.",
+    "The stop reason is max tokens, and the answer has zero characters.",
+    "The model did not crash. So where is the answer?"
+   ],
+   "more": {
+    "5": 1.8
+   }
+  },
+  {
+   "title": "One hour, two kinds of paper",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The classroom of the evening school. Max at a desk, the teacher in front. Rough paper and answer sheet, large, at the right.",
+   "lines": [
+    "Max knows this problem from an exam at his evening school.",
+    "The exam takes one hour, and each student gets two kinds of paper.",
+    "The rough paper is for notes: first ideas, and small calculations.",
+    "The answer sheet is for the answer.",
+    "At the end, the teacher reads only the answer sheet."
+   ]
+  },
+  {
+   "title": "The hour is over",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "The same room. The rough paper fills with notes, the bar of the hour fills. The answer sheet stays empty. The words of the teacher.",
+   "lines": [
+    "Max starts with his notes, because the first question is hard.",
+    "He fills the rough paper with one idea after the other.",
+    "His notes are good, but they use the whole hour.",
+    "The teacher takes the answer sheet, and it is empty.",
+    "She writes on it: the time is over.",
+    "So this empty sheet does not say that Max knows nothing. It says that he had no time left."
+   ]
+  },
+  {
+   "title": "The model has rough paper too",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Four pairs, exam at the left and the reply at the right. They come one after the other.",
+   "lines": [
+    "Many models also make notes before they answer, and this is called thinking.",
+    "The thinking is the rough paper: hidden text in a block of its own.",
+    "The text block is the answer sheet, and it comes after the thinking.",
+    "Max tokens is the hour: one cap for the notes and the answer together.",
+    "And the stop reason is the sentence of the teacher: it says that the cap stopped the model."
+   ]
+  },
+  {
+   "title": "Sixty tokens, two times",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars of 60 tokens. With thinking: all 60 are notes. Without: 36 for the answer. Below the two repairs.",
+   "lines": [
+    "In the test of Max, the thinking used all sixty tokens, and no token stayed for the answer.",
+    "Then he turned the thinking off and asked again, with the same cap.",
+    "Now the full answer needed only thirty-six tokens.",
+    "So you can repair an empty answer in two ways: set a larger cap, or turn the thinking off.",
+    "A cap of three hundred was still too small for the thinking on our computer.",
+    "So the helper file does both: no thinking, and a cap of more than four thousand tokens."
+   ]
+  },
+  {
+   "title": "Read a block by its type",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two replies as rows of blocks. The old line takes the first block and fails. The new line takes the text blocks.",
+   "lines": [
+    "Old code often takes the first block of the reply and reads its text.",
+    "This works when the answer is the only block.",
+    "But when the model thinks first, the first block is the thinking, and it has no text field.",
+    "Then the old line fails with an error.",
+    "The better line looks at the type of each block, and it takes only the blocks of type text."
+   ]
+  },
+  {
+   "title": "The line that stops the script",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The old script with the line temperature=0.7, the Claude SDK as a gate, the model behind it. The real error.",
+   "lines": [
+    "Now Max looks at his old script again, and he finds the line that stops it.",
+    "It sets the temperature, a number for how much chance the model uses for each token.",
+    "Many old tutorials have this line, but the rules of Claude changed.",
+    "Each request carries an API version, a date that says which rules the server uses.",
+    "The version of the new SDK has no temperature, so the SDK does not accept this line.",
+    "It raises a type error, and it stops the call before a request leaves the computer."
+   ]
+  },
+  {
+   "title": "Say it in the prompt",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The line goes out. The wish goes into the message. Below the three providers and who gets a temperature.",
+   "lines": [
+    "The repair is small: Max deletes the line.",
+    "He writes the tone and the length that he wants into his message.",
+    "The local model still accepts a temperature, so the helper sends it only to such a model.",
+    "Now the same script works with each provider."
+   ]
+  },
+  {
+   "title": "A key is your choice",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The free local model at the left. At the right three steps for a paid service.",
+   "lines": [
+    "Max did all this without a key, because his model is on his own computer.",
+    "A paid service has larger models, but it needs a key: a password that can spend your money.",
+    "So first, set a spend limit for each month. Then a loop that does not stop cannot cost much.",
+    "Then type the key as hidden input into one terminal window, and it is gone when the window closes.",
+    "And never write a key into a file, because a line that you delete stays in the Git history."
+   ]
+  },
+  {
+   "title": "Why did it stop?",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "One request, one reply, and the three things to read. Then the next action.",
+   "lines": [
+    "One model call is one request and one reply.",
+    "Before you use a reply, look at three things: the block types, the stop reason, and the tokens.",
+    "Is the answer empty, and the stop reason is max tokens? Then the thinking used the cap.",
+    "Now make the helper file, and run your first call.",
+    "Then ask your first reply: why did the model stop?"
+   ]
+  }
+ ],
+ "fine": [
+  "evening",
+  "thinking"
+ ]
+}

@@ -1,0 +1,670 @@
+{
+ "id": "w00s",
+ "title": "Set up your Mac",
+ "minutes": 110,
+ "goal": "By the end, you can run one command and see each required check pass: the tools, Python, a local model and a database.",
+ "guess": {
+  "q": "A local model uses 4.1 GB of memory. You send it one document of 53,000 tokens. What did the test Mac of the course show?",
+  "options": [
+   "Ollama stops the call with an out-of-memory error",
+   "The model reads it all, and its memory grows by half",
+   "The model reads only the first 4,096 tokens of it",
+   "macOS moves the model to the CPU, and no answer comes"
+  ],
+  "answer": 1,
+  "why": "In one test on a Mac with 32 GB, the model read all 53,000 tokens in 100 seconds. Its memory went from 4.1 GB to 6.1 GB. A long input costs memory and time, so measure the two."
+ },
+ "terms": [
+  {
+   "term": "Homebrew",
+   "plain": "A package manager for macOS. One command installs or updates a tool."
+  },
+  {
+   "term": "uv",
+   "plain": "A tool that installs Python, makes the private library folder of a project, and pins exact library versions."
+  },
+  {
+   "term": "Virtual environment (.venv)",
+   "plain": "A folder of libraries that belongs to one project, so that projects do not break each other."
+  },
+  {
+   "term": "Local model",
+   "plain": "An AI program that reads and writes text on your computer, with no company server."
+  },
+  {
+   "term": "Parameters (weights)",
+   "plain": "The numbers that a model learned from text. A `4b` model has about 4 billion of them."
+  },
+  {
+   "term": "Container",
+   "plain": "A sealed package that holds a program and all that it needs. In this course, the databases run this way."
+  },
+  {
+   "term": "Token",
+   "plain": "A small piece of text, about three quarters of a word. You count the size of an input in tokens."
+  },
+  {
+   "term": "Context window",
+   "plain": "The number of tokens that a model can see at one time."
+  },
+  {
+   "term": "Unified memory",
+   "plain": "On Apple Silicon, one pool of memory that the CPU and the GPU share."
+  },
+  {
+   "term": "Environment variable",
+   "plain": "A named value that a program reads from the shell that started it."
+  },
+  {
+   "term": "API key",
+   "plain": "A password that lets code use a paid service. It lets code spend your money."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Four parts, one Mac",
+   "q": "What must be on your computer before the first lab?",
+   "body": "Set up four parts. Then one command checks them all.\n\n| Part | What it is |\n|---|---|\n| Tools | Homebrew, git, uv with Python, and an editor |\n| A local model | An AI program that reads and writes text on your computer, with no company server. The Ollama app runs it |\n| Two services in containers | Postgres for data, and Phoenix for traces. A container is a sealed package with a program and all that the program needs |\n| Your course repo | One folder for all your code |\n\nYou need no API key and no account. Each lab runs on the local model, at no cost. A paid API is your choice, and part 6 shows the safe way.\n\nThe steps are for a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer. That is the tested path of the course. On Linux, or on Windows with WSL, read part 7 first.\n\nGive this lesson about two hours. The downloads are about 6 GB, so start them and do other work while they run.\n\nThe figure shows the disk and the memory that the setup used on the test Mac.",
+   "next": "Which tools come first, and who installs Python?",
+   "refs": [
+    {
+     "title": "Ollama on macOS",
+     "url": "https://docs.ollama.com/macos",
+     "kind": "docs"
+    },
+    {
+     "title": "OrbStack container networking",
+     "url": "https://docs.orbstack.dev/docker/network",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check your computer",
+    "minutes": 3,
+    "steps": [
+     "Open Terminal (Applications, then Utilities).",
+     "Paste the lines of the box, and press Return."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "check your Mac",
+     "run": "",
+     "src": "uname -m                          # chip type\nsw_vers -productVersion           # macOS version\nsysctl -n hw.memsize              # memory in bytes\nsysctl -n sysctl.proc_translated  # 1 means Rosetta (Intel mode)\necho $SHELL\ndf -h ~ | tail -1                 # free disk space: the column Avail\n"
+    },
+    "expect": "`arm64`, a macOS version of 14 or higher, the memory in bytes (`17179869184` is 16 GB), `0`, and `/bin/zsh`. The last line shows the free disk space. If you see `x86_64` or `1`, Terminal runs under Rosetta. In Finder, select Terminal, select Get Info, and untick Open using Rosetta."
+   },
+   "fig": {
+    "id": "budget",
+    "title": "The course parts use 5.3 GB of disk and 4.5 GB of memory",
+    "lead": "The chat model is the largest part.",
+    "caption": "Measured on the test Mac, a Mac with 32 GB of memory. The apps (Ollama, the container engine, VS Code) and the Phoenix image are not in these numbers."
+   },
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.6"
+  },
+  {
+   "h": "Homebrew, then uv",
+   "q": "Which tools come first, and who installs Python?",
+   "body": "Install Homebrew first, because it installs the other tools. Homebrew is a package manager for macOS: one command installs or updates a tool.\n\n1. Install the Command Line Tools of Apple. They bring git and a C compiler.\n2. Run the install script of Homebrew. It asks for your Mac password.\n3. Add one line to `~/.zprofile`, the file that zsh reads when a Terminal window opens. zsh is the default shell of the Mac. Then each new window finds `brew`.\n4. Install git, uv, direnv, the Temporal CLI and VS Code. You use direnv in part 3. Temporal continues a long job after a crash, and w09d5 uses it.\n\nCheck one thing before you go on: what does `brew --prefix` print?\n\n| It prints | What it means | What to do |\n|---|---|---|\n| `/opt/homebrew` | Homebrew is right for Apple Silicon | Go on |\n| `/usr/local` | Homebrew runs in Intel mode. Rosetta, the Apple translator for Intel code, runs each package, and each one is slow | Open a Terminal that does not use Rosetta, and install Homebrew again |\n\nAfter a large macOS upgrade, git or brew can fail. Then run `xcode-select --install` again.\n\nUse uv for all Python work. It installs the Python version that a project asks for, and it keeps the libraries of the project. The course uses Python 3.13, because each library of the course supports it.\n\n| Command | What it does |\n|---|---|\n| `uv sync` | Builds `.venv`, the private library folder of the project |\n| `uv add <library>` | Adds a library and records it |\n| `uv run python <file>` | Runs a file with the Python of the project |\n\nDo not use `pip install` or `sudo pip` on your computer. pip is the basic installer of Python. It puts a library into the Python that it belongs to, and that is often the wrong one. **Let uv own Python.**",
+   "next": "Where does all your code live?",
+   "refs": [
+    {
+     "title": "Install Homebrew on Mac (Mac Install Guide)",
+     "url": "https://mac.install.guide/homebrew/1",
+     "kind": "read"
+    },
+    {
+     "title": "Installing the command-line tools (Apple)",
+     "url": "https://developer.apple.com/documentation/xcode/installing-the-command-line-tools.md",
+     "kind": "docs"
+    },
+    {
+     "title": "uv: working on projects",
+     "url": "https://docs.astral.sh/uv/guides/projects/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Install the tools, then meet uv",
+    "minutes": 13,
+    "steps": [
+     "Run the lines of the first block one at a time. If `xcode-select` says that the tools are there, go on.",
+     "Type your Mac password when the Homebrew script asks for it. Nothing shows while you type.",
+     "Open a new Terminal window. Then run the last two lines of the first block again.",
+     "Run the second block. It prints the uv version, gets Python 3.13 and runs one line of code. The first run downloads Python, which takes a few seconds."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "install the tools, then the first uv run",
+     "run": "",
+     "src": "xcode-select --install\n/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"\necho 'eval \"$(/opt/homebrew/bin/brew shellenv zsh)\"' >> ~/.zprofile\neval \"$(/opt/homebrew/bin/brew shellenv zsh)\"\nbrew install git uv direnv temporal\nbrew install --cask visual-studio-code\nbrew --prefix\nbrew doctor\n\nuv --version\nuv run --python 3.13 python -c \"import platform; print(platform.python_version(), platform.machine())\"\n"
+    },
+    "expect": "`brew --prefix` prints `/opt/homebrew`, and `brew doctor` ends with `Your system is ready to brew.` Then you see `uv 0.13.15` or newer, and a line such as `3.13.18 arm64`. The last number can be different."
+   },
+   "steps": [
+    4,
+    6
+   ],
+   "still": "6.4"
+  },
+  {
+   "h": "One course repo",
+   "q": "Where does all your code live?",
+   "body": "Put all your course code in one folder, `~/code/ai-from-zero-labs`. The folder is a git repo and one uv project:\n\n| In the folder | What it is |\n|---|---|\n| `pyproject.toml`, `uv.lock` | The libraries that you asked for, and their exact versions |\n| `doctor.py`, `Makefile`, `compose.yaml` | The checks, the short commands and the services of this lesson |\n| `w01/` to `w15/` | The scripts of the lessons |\n| Shared folders, such as `rag/` and `evals/` | Code that grows from lesson to lesson. The lessons make them |\n| `envs/` | Small projects for frameworks that do not fit the main project |\n\n`uv.lock` makes your code run the same way next month. The figure shows what `uv run` does before your code starts.\n\nRun each lesson file from the top of the repo, as in `uv run python w02/count_tokens.py`. The project puts the top folder on the import path, the list of folders that Python searches for an `import`. So `from llm import chat` works from each folder. You write `llm.py`, your model helper, in w03d1.\n\n`.env` holds plain settings, such as the address of the database. direnv loads it each time that you `cd` into the repo. For safety, direnv loads a new file only after you approve it one time with `direnv allow`. Git ignores `.env`, and no file holds an API key.\n\nTwo problems can come later:\n\n- `uv add` fails with \"No solution found\". One `.venv` holds only one version of each library, and some frameworks need an old version. Such a framework gets its own small uv project in `envs/`. Its lesson shows the steps.\n- zsh prints \"no matches found\". Put quotes around a library name that has square brackets, as in `uv add \"psycopg[binary]\"`. Without quotes, zsh reads the brackets as a file pattern.\n\nCommit at the end of each lesson. Then you can go back to a version that worked.",
+   "next": "How does a model run on your own computer?",
+   "refs": [
+    {
+     "title": "uv: working on projects",
+     "url": "https://docs.astral.sh/uv/guides/projects/",
+     "kind": "docs"
+    },
+    {
+     "title": "direnv: setup (shell hook)",
+     "url": "https://direnv.net/docs/hook.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Create the repo",
+    "minutes": 12,
+    "steps": [
+     "Get the starter files. On the [course starter](https://github.com/arunav-bhattacharya/ai-from-zero-labs) page, select \"Use this template\", and clone your copy into `~/code/ai-from-zero-labs`. A ZIP download also works.",
+     "No starter? Make the seven files of the Code section in that folder. For each file, use Copy, and paste the text into a new file with the same name.",
+     "Run the first block of the box, down to `code .`. It makes the folders, sets your git name, and opens the folder in VS Code.",
+     "Run the second block. It installs the libraries, loads your settings, and makes the first commit.",
+     "With the starter, also run `uv run pytest tests -q`. Its five tests need no network and no key."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "create the course repo",
+     "run": "",
+     "src": "mkdir -p ~/code/ai-from-zero-labs && cd ~/code/ai-from-zero-labs\nmkdir -p envs w{01..15} && touch envs/.gitkeep w{01..15}/.gitkeep\n[ -f .python-version ] || echo \"3.13\" > .python-version\n[ -f README.md ] || echo \"# ai-from-zero-labs\" > README.md   # pyproject.toml names this file\ngit init -b main\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ncode .\n\nuv sync\nuv run python -c \"import anthropic, openai; print(anthropic.__version__, openai.__version__)\"\ncp .env.example .env && cp .envrc.example .envrc\necho 'eval \"$(direnv hook zsh)\"' >> ~/.zshrc && eval \"$(direnv hook zsh)\"\ndirenv allow\ngit add -A && git commit -m \"w00s: starter repo\"\n"
+    },
+    "expect": "`uv sync` makes `.venv`. The check prints two version numbers. `direnv allow` prints a line that starts with `direnv: loading`. The commit lists your starter files, and `git status` does not list `.env` or `.envrc`."
+   },
+   "fig": {
+    "id": "uvrun",
+    "title": "uv checks the lock file before each run",
+    "lead": "`uv run` checks first.",
+    "caption": "If `.venv` does not agree with `uv.lock`, uv repairs `.venv`. Then it runs your file. So your code does not run on old libraries."
+   },
+   "steps": [
+    7,
+    8
+   ],
+   "still": "7.6"
+  },
+  {
+   "h": "A model on your Mac",
+   "q": "How does a model run on your own computer?",
+   "body": "Install Ollama, an app that gets open models and runs them. Each person can download the files of an open model. Ollama serves the model at `http://localhost:11434`. Your code sends a request to that address, and the answer comes back. No data leaves your computer.\n\nThe course starts with two models:\n\n| Model | Size | Its job |\n|---|---|---|\n| `qwen3.5:4b` | 4.0 GB | The chat model of each lab |\n| `nomic-embed-text` | 274 MB | Changes a text into numbers for search, from w02d4 |\n\nA model is one large file of numbers. The numbers are its parameters, or weights, and the model learned them from text. The `4b` in a name means about 4 billion parameters. In most cases, more parameters give better answers, and they need more memory.\n\nOllama runs as a normal app, not in a container. On a Mac, a container runs inside a small Linux virtual machine, and that machine does not get the GPU. The GPU (graphics processor) does thousands of multiplications at one time, and a model run is a very large number of multiplications.\n\nA model reads text as tokens. A token is a small piece of text, about three quarters of a word. The context window is the number of tokens that a model can see at one time. The default of Ollama depends on the GPU memory: 4,096 tokens under 24 GB, and 32,768 tokens from 24 GB to 48 GB.\n\nA long input costs memory and time. The figure shows one test on the test Mac. The text was longer than the window, but Ollama did not cut it on this Mac. w01d3 shows when Ollama cuts a text.\n\nOn Apple Silicon, the CPU and the GPU share one pool of memory, called unified memory. So a loaded model takes memory from your browser and your containers. Ollama removes a model from memory after 5 minutes with no call. `ollama stop qwen3.5:4b` removes it at once.",
+   "next": "Where do the databases run?",
+   "refs": [
+    {
+     "title": "Ollama on macOS",
+     "url": "https://docs.ollama.com/macos",
+     "kind": "docs"
+    },
+    {
+     "title": "Ollama: context length",
+     "url": "https://docs.ollama.com/context-length",
+     "kind": "docs"
+    },
+    {
+     "title": "Ollama FAQ (settings and environment variables)",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Install Ollama and pull the models",
+    "minutes": 12,
+    "steps": [
+     "Install the app with the first line. Then open Ollama from Applications one time. Its icon shows in the menu bar.",
+     "Pull the two course models with the next two lines. The chat model is 4.0 GB, so this takes some minutes.",
+     "Ask one question with the `ollama run` line.",
+     "Run `ollama ps` while the model is in memory."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Ollama setup",
+     "run": "",
+     "src": "brew install --cask ollama-app\nollama --version\nollama pull qwen3.5:4b\nollama pull nomic-embed-text\nollama run qwen3.5:4b --think=false \"In one sentence, what is unified memory?\"\nollama ps\n"
+    },
+    "expect": "An answer of one sentence. Then `ollama ps` lists `qwen3.5:4b` with a SIZE near `4.1 GB` and `100% GPU` under PROCESSOR. The column CONTEXT shows your context window, `4096` or `32768`."
+   },
+   "fig": {
+    "id": "longinput",
+    "title": "A long input needs 2 GB more memory and 100 seconds",
+    "lead": "The model read all 53,000 tokens.",
+    "caption": "Its memory went from 4.1 GB to 6.1 GB, and the answer took 100 seconds. The same text a second time took 4 seconds, because Ollama kept its work. Measured one time, with `qwen3.5:4b`."
+   },
+   "steps": [
+    9,
+    11
+   ],
+   "still": "11.7"
+  },
+  {
+   "h": "Services in containers",
+   "q": "Where do the databases run?",
+   "body": "Install a container engine. It runs Linux containers on your Mac. Use one of these two:\n\n| Engine | Cost | Note |\n|---|---|---|\n| OrbStack | Free for personal use. Work use needs a paid licence | Fast, and it uses little memory. The box below uses it |\n| Docker Desktop | Free for personal use, education and small companies. Large companies pay | Runs the same `docker compose` commands |\n\n`docker compose` starts many containers from one file. The file `compose.yaml` of the course has three services:\n\n| Service | What it is | First used in |\n|---|---|---|\n| `postgres` | Postgres 18 with pgvector, an add-on for search by meaning | w05d4 |\n| `phoenix` | Records each model call, so that you can read the call later. Its page is at `http://localhost:6006` | w10d1 |\n| `oracle` | Oracle Database Free. It needs about 2 GB of memory | Optional: it starts only with `make oracle` |\n\nTwo network rules save hours later:\n\n1. Each port binds to `127.0.0.1`. So no service is open to your Wi-Fi.\n2. Inside a container, `localhost` means that container. A container gets to Ollama on your Mac at `host.docker.internal:11434`.",
+   "next": "How do you know that all of it works?",
+   "refs": [
+    {
+     "title": "OrbStack licensing",
+     "url": "https://docs.orbstack.dev/licensing",
+     "kind": "docs"
+    },
+    {
+     "title": "Install Docker Desktop on Mac",
+     "url": "https://docs.docker.com/desktop/setup/install/mac-install/",
+     "kind": "docs"
+    },
+    {
+     "title": "Oracle Database Free container images (gvenzl)",
+     "url": "https://github.com/gvenzl/oci-oracle-free",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Start the services",
+    "minutes": 10,
+    "steps": [
+     "Install OrbStack with the first line. Open it one time, so that the engine starts.",
+     "From the repo, run `make up`. The first run downloads the images.",
+     "Run `docker compose ps`.",
+     "Run `make psql`. At the SQL prompt, run `CREATE EXTENSION IF NOT EXISTS vector;`. Then run `SELECT extversion FROM pg_extension WHERE extname = 'vector';`. Type `\\q` to stop.",
+     "Open `http://localhost:6006` in your browser."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "start Postgres and Phoenix",
+     "run": "",
+     "src": "brew install --cask orbstack\ncd ~/code/ai-from-zero-labs\nmake up\ndocker compose ps\nmake psql\n"
+    },
+    "expect": "`docker compose ps` lists `postgres` (healthy) and `phoenix`. The SQL query prints a version number, such as `1.0.0`. The browser shows the Phoenix page."
+   },
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.6"
+  },
+  {
+   "h": "One command checks all",
+   "q": "How do you know that all of it works?",
+   "body": "Run `make doctor`. It runs `doctor.py`, which tests each part of this lesson. Each line starts with one of four marks:\n\n| Mark | What to do |\n|---|---|\n| `ok` | Nothing. The part works |\n| `FAIL` | Fix it before you go on. The line under it gives the fix |\n| `warn` | It can wait. The line tells you which lesson needs the part |\n| `skip` | Nothing. You did not set up an optional part, such as an API key |\n\nFix the first `FAIL` line, then run the command again. One fault can cause the `FAIL` lines after it. When the Ollama app is down, the model check and the test chat fail too, and one fix repairs the three lines.\n\nYour editor for the Python code is VS Code, with two extensions from Microsoft: Python and Jupyter. Jupyter is for notebooks, files that mix code cells with their output. Open the repo from Terminal with `code .`, so that VS Code gets the settings that direnv loaded. VS Code finds `.venv` by itself. If it does not, open the Command Palette (Cmd+Shift+P), run Python: Select Interpreter, and select `.venv/bin/python`.\n\nA paid API, such as Claude or GPT, is optional. An API key is a password that lets code spend your money. If you use one, follow three rules:\n\n1. Give the key to one shell session only, with hidden input: `read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`.\n2. Do not put the key in a file: no `.env`, no script and no note.\n3. Set a spend limit in the console of the provider before the first call. Then a loop that does not stop ends in a failed call, and not in a large bill.\n\n`read -s` hides the text that you type, so the key is not on the screen and not in the shell history. `export` makes the key an environment variable: a named value that a program reads from its shell. Close the window, and the key is gone.\n\n`llm.py`, the model helper of the course, asks for a key that it does not find, with hidden input. It does not print the key, and it does not write the key to a file, a log or a trace. The figure shows the path of a key.",
+   "next": "What do you do without a Mac?",
+   "refs": [
+    {
+     "title": "Python environments in VS Code",
+     "url": "https://code.visualstudio.com/docs/python/environments",
+     "kind": "docs"
+    },
+    {
+     "title": "uv: using uv with Jupyter",
+     "url": "https://docs.astral.sh/uv/guides/integration/jupyter/",
+     "kind": "docs"
+    },
+    {
+     "title": "Claude API: spend and rate limits",
+     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the doctor",
+    "minutes": 10,
+    "steps": [
+     "Install the two VS Code extensions with the first two lines of the box.",
+     "Run `make doctor` from the top of the repo.",
+     "Find the first `FAIL` line. Do the fix that the line under it gives.",
+     "Run `make doctor` again. Do this until no `FAIL` line stays.",
+     "Optional: run the second block. It shows a value that lives in one session, with a test word in place of a key. At the first line, type the word `mango` and press Return. Nothing shows while you type.",
+     "Optional: open a new Terminal window, and run the line `echo ${#DEMO_KEY}` there."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "final check, then a value in one session",
+     "run": "",
+     "src": "code --install-extension ms-python.python\ncode --install-extension ms-toolsai.jupyter\ncd ~/code/ai-from-zero-labs\nmake doctor\n\nread -s DEMO_KEY && export DEMO_KEY\necho ${#DEMO_KEY}\nhistory | tail -3\n"
+    },
+    "expect": "A list that ends with `All required checks pass. You are ready.` The two key lines show `skip`. That is correct: you need no key. The second block prints `5` in the first window and `0` in the new window, and the history does not show the word. A real key works the same way."
+   },
+   "fig": {
+    "id": "keypath",
+    "title": "A key stays in memory, from your keyboard to the paid API",
+    "lead": "No file, no log and no screen holds the key.",
+    "caption": "You type it with hidden input into one shell session. Your code reads it from that session and sends it only to the provider."
+   },
+   "steps": [
+    14,
+    17
+   ],
+   "still": "16.5"
+  },
+  {
+   "h": "Linux or Windows",
+   "q": "What do you do without a Mac?",
+   "body": "Use the dev container if your computer is not a Mac. A dev container is a container that holds your tools, and VS Code opens your repo inside it. On a Mac, you do not need this part.\n\n| Part of this lesson | On Linux or Windows |\n|---|---|\n| 2, 4 and 5: tools, model, services | The dev container replaces them |\n| 3: the repo | Get the starter files, as in part 3. The dev container installs Python and the libraries |\n| 6: the check and the key | Do it inside the dev container |\n\nThe folder `.devcontainer/` of the course repo starts three containers:\n\n| Container | What it holds | Its address inside |\n|---|---|---|\n| `dev` | Your shell, with Python 3.13, uv and the libraries from `uv.lock` | |\n| `ollama` | The model server. On the first start, it pulls the two course models | `http://ollama:11434` |\n| `postgres` | Postgres 18 with pgvector | `postgres:5432` |\n\nThe compose file sets these addresses for you. It opens no port on your computer.\n\nHere the model runs on the CPU, not on the GPU, so it is slower. These are the numbers of the test Mac in Docker Desktop:\n\n| Measure | Value |\n|---|---|\n| An answer of 40 tokens, with 4 CPU threads | 2 to 7 seconds. Other programs used the CPU too |\n| The same answer with 12 threads | More than 3 minutes, because the threads waited for each other |\n| The first load of the model | 1 to 4 minutes |\n| Disk for the images and the models | About 17 GB. The Linux build of PyTorch brings the NVIDIA libraries |\n| Memory of the containers, with the model loaded | About 4.4 GB |\n\nSo the compose file sets 4 threads. To try a different number, set `NUM_THREAD` before you start the containers.\n\nThe course measured the dev container only on the test Mac. There, `make doctor` passes, and the 603 tests of the finished labs pass in about 2.5 minutes. It did not measure a Linux computer, a GPU in a container, or Windows with WSL. The WSL steps follow the guides of Microsoft and Docker.\n\nThe fine-tune lesson, w11d5, uses MLX on a Mac. On Linux, it gives a second path with TRL and PEFT.",
+   "next": "Your computer is ready. Go to w00, the map of the whole course: it shows what you build with these parts.",
+   "refs": [
+    {
+     "title": "Developing inside a container (VS Code)",
+     "url": "https://code.visualstudio.com/docs/devcontainers/containers",
+     "kind": "docs"
+    },
+    {
+     "title": "Install Docker Engine",
+     "url": "https://docs.docker.com/engine/install/",
+     "kind": "docs"
+    },
+    {
+     "title": "Install WSL (Microsoft)",
+     "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+     "kind": "docs"
+    },
+    {
+     "title": "Docker Desktop WSL 2 backend",
+     "url": "https://docs.docker.com/desktop/features/wsl/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Start the dev container",
+    "minutes": 20,
+    "steps": [
+     "Linux: install git, Docker Engine with the compose plugin, and VS Code with the Dev Containers extension.",
+     "Windows (not measured): in PowerShell as administrator, run `wsl --install`, and start the computer again. Install Docker Desktop, and turn on its WSL integration. Install VS Code with the WSL and Dev Containers extensions.",
+     "Get the starter into `~/code/ai-from-zero-labs`, as in part 3. On Windows, put it in the Linux files of WSL, not under `/mnt/c`, because files there are slow for Docker.",
+     "Open the folder in VS Code, and select Reopen in Container. The first start builds the image and pulls the models, about 12 GB of downloads.",
+     "In the terminal of VS Code, run `make doctor`. No VS Code? Run the lines of the box from the repo."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "the dev container without VS Code",
+     "run": "",
+     "src": "cd ~/code/ai-from-zero-labs\ndocker compose -f .devcontainer/compose.yaml up -d --build --wait\ndocker compose -f .devcontainer/compose.yaml exec dev uv sync --locked\ndocker compose -f .devcontainer/compose.yaml exec dev make doctor\ndocker compose -f .devcontainer/compose.yaml exec dev uv run pytest tests -q\ndocker compose -f .devcontainer/compose.yaml down    # stops it; the models and the data stay\n"
+    },
+    "expect": "The doctor shows `skip` for Mac, Homebrew and Docker, and `warn` for direnv and Phoenix. It shows no `FAIL`. The test chat line gives the time of the first load, which can be minutes. The tests of the starter pass."
+   },
+   "steps": [
+    18,
+    20
+   ],
+   "still": "18.7"
+  }
+ ],
+ "analogy": "Setup is like the work in a kitchen before the first dinner. Each thing has its place:\n\n- Homebrew and uv are the tool wall. Each knife is on its hook.\n- The local model is your own cook. The cook works in your kitchen and sends no bill.\n- The containers are the cold room that each dish gets its food from.\n- A paid API is a delivery service. You can order from it, and you pay for each order.\n- `make doctor` is the list that the chef checks before the doors open.\n\nThe analogy stops in one place. A kitchen prepares each day. You set up one time, and then you update with `brew upgrade` and `uv sync`.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Read a doctor report and fix it",
+  "steps": [
+   {
+    "say": "This doctor run comes after a restart of the Mac. It shows three of the lines that are not `ok`. Read from the top.",
+    "code": "[FAIL] Ollama server          nothing at http://localhost:11434\n                              fix: open the Ollama app (or run: ollama serve)\n[FAIL] Postgres + pgvector    nothing on localhost:5432\n                              fix: make up\n[skip] ANTHROPIC_API_KEY      not set (optional: only a paid API lab uses it)",
+    "lang": "text"
+   },
+   {
+    "say": "The Ollama line is first. No program answers on port 11434, so the server is down. The app did not start after the restart. Open the app. Then a version check proves that the server runs.",
+    "code": "open -a Ollama\ncurl -s localhost:11434/api/version",
+    "lang": "bash"
+   },
+   {
+    "say": "Postgres is next. The Docker line passed, so the engine runs, and no program listens on port 5432. The containers did not start after the restart, and `make up` starts them. If `make up` says that port 5432 is in use, a different program holds the port. Find that program and stop it. Then run `make up` again. (The output is shortened.)",
+    "code": "$ make up\n$ docker compose ps        # postgres must say (healthy)\n# only if make up says port 5432 is already in use:\n$ lsof -nP -iTCP:5432 -sTCP:LISTEN\nCOMMAND  PID  USER  ...  NAME\npostgres 812  you   ...  TCP 127.0.0.1:5432 (LISTEN)\n$ brew services stop postgresql@18 && make up",
+    "lang": "text"
+   },
+   {
+    "say": "The key line shows `skip`. That is no problem. The labs run on the local model, so you do nothing for this line.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Run the doctor again after each fix. A clean run has no `FAIL` line and ends with these two lines.",
+    "code": "15 passed, 0 failed, 0 warnings.\nAll required checks pass. You are ready.",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "doctor.py",
+   "src": "#!/usr/bin/env python3\n\"\"\"doctor.py: check that your computer is ready for the course (a Mac, or the Linux dev container).\n\nRun it from the repo root:\n    make doctor            (or: uv run python doctor.py)\n\nIt prints one line per check: green PASS, yellow WARN (optional for now),\nred FAIL (fix before you go on). It never prints an API key.\nStandard library only, so it also runs with macOS's own python3 before uv exists.\n\"\"\"\nimport json\nimport os\nimport platform\nimport re\nimport shutil\nimport socket\nimport subprocess\nimport sys\nimport time\nimport urllib.error\nimport urllib.parse\nimport urllib.request\n\n# Config: the course defaults. Change them with environment variables if you need to.\nCHAT_MODEL = os.getenv(\"DOCTOR_CHAT_MODEL\", \"qwen3.5:4b\")\nEMBED_MODEL = os.getenv(\"DOCTOR_EMBED_MODEL\", \"nomic-embed-text\")\n# Ollama stays the default runtime: the checks use its own /api/ endpoints (also with LLM_PROVIDER=lmstudio).\nOLLAMA_URL = os.getenv(\"OLLAMA_URL\", \"http://localhost:11434\")\nDATABASE_URL = os.getenv(\"DATABASE_URL\", \"postgresql://course:course@localhost:5432/course\")\n_pg = urllib.parse.urlsplit(DATABASE_URL)\nPG_HOST, PG_PORT = _pg.hostname or \"localhost\", _pg.port or 5432\nPHOENIX_URL = os.getenv(\"PHOENIX_URL\", \"http://localhost:6006\")\nKEYS = [(\"ANTHROPIC_API_KEY\", \"sk-ant-\"), (\"OPENAI_API_KEY\", \"sk-\")]\nIS_MAC = platform.system() == \"Darwin\"\nIN_DEVCONTAINER = os.getenv(\"AIFZ_DEVCONTAINER\") == \"1\"   # set by .devcontainer/compose.yaml\n\nCOLOR = sys.stdout.isatty() and not os.getenv(\"NO_COLOR\")\nSTYLE = {\"PASS\": (\"32\", \"ok  \"), \"WARN\": (\"33\", \"warn\"), \"FAIL\": (\"31\", \"FAIL\"), \"SKIP\": (\"90\", \"skip\")}\nresults = []\n\n\ndef show(status, name, detail, fix=\"\"):\n    \"\"\"Print one checklist line, plus a fix hint when something is wrong.\"\"\"\n    code, label = STYLE[status]\n    tag = f\"\\033[{code}m[{label}]\\033[0m\" if COLOR else f\"[{label}]\"\n    print(f\"{tag} {name:<22} {detail}\")\n    if fix and status in (\"FAIL\", \"WARN\"):\n        print(f\"       {'':<22} fix: {fix}\")\n    results.append(status)\n\n\ndef run(cmd, timeout=10):\n    \"\"\"Run a command. Returns (exit code, output). Never raises.\"\"\"\n    if not shutil.which(cmd[0]):\n        return 127, \"\"\n    try:\n        p = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=timeout)\n        return p.returncode, (p.stdout + p.stderr).strip()\n    except (subprocess.TimeoutExpired, OSError) as e:\n        return 1, str(e)\n\n\ndef http(method, url, body=None, timeout=10):\n    \"\"\"Small JSON HTTP helper. Returns (status, parsed JSON or text).\"\"\"\n    data = json.dumps(body).encode() if body is not None else None\n    req = urllib.request.Request(url, data=data, method=method, headers={\"Content-Type\": \"application/json\"})\n    try:\n        with urllib.request.urlopen(req, timeout=timeout) as r:\n            raw = r.read().decode()\n            status = r.status\n    except urllib.error.HTTPError as e:\n        raw, status = e.read().decode(errors=\"replace\"), e.code\n    try:\n        return status, json.loads(raw)\n    except ValueError:\n        return status, raw\n\n\ndef port_open(host, port, timeout=2.0):\n    try:\n        with socket.create_connection((host, port), timeout=timeout):\n            return True\n    except OSError:\n        return False\n\n\ndef check_machine():\n    if not IS_MAC:\n        show(\"SKIP\", \"Mac (Apple Silicon)\", f\"this is {platform.system()} {platform.machine()}, Mac checks skipped\")\n        return\n    _, translated = run([\"sysctl\", \"-n\", \"sysctl.proc_translated\"])\n    if translated.strip() == \"1\":\n        show(\"FAIL\", \"Mac (Apple Silicon)\", \"this terminal runs under Rosetta (Intel mode)\",\n             \"Finder > Applications > Utilities > Terminal > Get Info > untick 'Open using Rosetta'\")\n    elif platform.machine() == \"arm64\":\n        show(\"PASS\", \"Mac (Apple Silicon)\", f\"macOS {platform.mac_ver()[0]}, arm64\")\n    else:\n        show(\"FAIL\", \"Mac (Apple Silicon)\", f\"machine is {platform.machine()}\", \"the course expects an M-series Mac\")\n\n\ndef check_brew_and_git():\n    code, prefix = run([\"brew\", \"--prefix\"])\n    if code == 127:\n        status = \"FAIL\" if IS_MAC else \"SKIP\"\n        show(status, \"Homebrew\", \"not found\", \"install it from brew.sh, then add brew shellenv to ~/.zprofile\")\n    elif IS_MAC and prefix != \"/opt/homebrew\":\n        show(\"WARN\", \"Homebrew\", f\"prefix is {prefix}\", \"an Apple Silicon Mac should use /opt/homebrew\")\n    else:\n        show(\"PASS\", \"Homebrew\", prefix)\n    if IS_MAC:\n        code, path = run([\"xcode-select\", \"-p\"])\n        show(\"PASS\" if code == 0 else \"FAIL\", \"Command Line Tools\", path if code == 0 else \"not installed\",\n             \"xcode-select --install\")\n    code, out = run([\"git\", \"--version\"])\n    show(\"PASS\" if code == 0 else \"FAIL\", \"git\", out if code == 0 else \"not found\", \"brew install git\")\n\n\ndef check_uv_and_python():\n    code, out = run([\"uv\", \"--version\"])\n    show(\"PASS\" if code == 0 else \"FAIL\", \"uv\", out if code == 0 else \"not found\", \"brew install uv\")\n    v = sys.version_info\n    in_venv = sys.prefix != sys.base_prefix\n    where = sys.prefix if in_venv else \"system Python, not the project .venv\"\n    if (v.major, v.minor) == (3, 13) and in_venv:\n        show(\"PASS\", \"Python\", f\"{platform.python_version()} in {where}\")\n    elif (v.major, v.minor) == (3, 13):\n        show(\"WARN\", \"Python\", f\"{platform.python_version()}, {where}\", \"run it as: uv run python doctor.py\")\n    else:\n        show(\"FAIL\", \"Python\", f\"{platform.python_version()} ({where}); the course uses 3.13\",\n             \"uv python install 3.13, then: uv run python doctor.py\")\n\n\ndef check_direnv():\n    code, out = run([\"direnv\", \"version\"])\n    show(\"PASS\" if code == 0 else \"WARN\", \"direnv\", out if code == 0 else \"not found\",\n         \"brew install direnv, then add the hook to ~/.zshrc\")\n\n\ndef check_ollama():\n    try:\n        status, info = http(\"GET\", f\"{OLLAMA_URL}/api/version\", timeout=3)\n    except (urllib.error.URLError, OSError):\n        show(\"FAIL\", \"Ollama server\", f\"nothing at {OLLAMA_URL}\", \"open the Ollama app (or run: ollama serve)\")\n        return\n    show(\"PASS\", \"Ollama server\", f\"version {info.get('version', '?')} at {OLLAMA_URL}\")\n\n    _, tags = http(\"GET\", f\"{OLLAMA_URL}/api/tags\")\n    names = {m.get(\"name\", \"\") for m in tags.get(\"models\", [])} if isinstance(tags, dict) else set()\n    names |= {n.split(\":\")[0] for n in names if n.endswith(\":latest\")}\n    have = {}\n    for model in (CHAT_MODEL, EMBED_MODEL):\n        have[model] = model in names\n        show(\"PASS\" if have[model] else \"FAIL\", f\"model {model}\", \"pulled\" if have[model] else \"not pulled\",\n             f\"ollama pull {model}\")\n    if not have[CHAT_MODEL]:\n        return\n\n    # A tiny chat call. think=False asks a thinking model to answer directly.\n    body = {\"model\": CHAT_MODEL, \"stream\": False, \"think\": False, \"options\": {\"num_predict\": 40},\n            \"messages\": [{\"role\": \"user\", \"content\": \"Reply with exactly one word: ready\"}]}\n    start = time.monotonic()\n    try:\n        wait = 600 if IN_DEVCONTAINER else 180   # on the CPU, the first load takes minutes\n        status, reply = http(\"POST\", f\"{OLLAMA_URL}/api/chat\", body, timeout=wait)\n        if status == 400:  # an older model may refuse the think field\n            body.pop(\"think\")\n            status, reply = http(\"POST\", f\"{OLLAMA_URL}/api/chat\", body, timeout=wait)\n    except (urllib.error.URLError, OSError) as e:\n        show(\"FAIL\", \"test chat\", f\"request failed: {e}\", \"check the Ollama app is running\")\n        return\n    secs = time.monotonic() - start\n    msg = reply.get(\"message\", {}) if isinstance(reply, dict) else {}\n    text = (msg.get(\"content\") or msg.get(\"thinking\") or \"\").strip()\n    if status == 200 and text:\n        show(\"PASS\", \"test chat\", f\"{CHAT_MODEL} said '{text[:30]}' in {secs:.1f}s (first call loads the model)\")\n    else:\n        show(\"FAIL\", \"test chat\", f\"HTTP {status}: {str(reply)[:80]}\", \"see ~/.ollama/logs/server.log\")\n\n    if not have[EMBED_MODEL]:\n        return\n    status, emb = http(\"POST\", f\"{OLLAMA_URL}/api/embed\", {\"model\": EMBED_MODEL, \"input\": \"hello\"}, timeout=60)\n    vecs = emb.get(\"embeddings\", []) if isinstance(emb, dict) else []\n    show(\"PASS\" if status == 200 and vecs else \"FAIL\", \"test embedding\",\n         f\"{len(vecs[0])} numbers per text\" if vecs else f\"HTTP {status}\", f\"ollama pull {EMBED_MODEL}\")\n\n\ndef check_docker():\n    if IN_DEVCONTAINER:   # the services run next to this container, so it needs no docker command\n        show(\"SKIP\", \"Docker\", \"inside the dev container: Postgres and Ollama are compose services\")\n        return True\n    code, out = run([\"docker\", \"info\", \"--format\", \"{{.ServerVersion}} {{.OSType}}/{{.Architecture}}\"], timeout=15)\n    if code == 127:\n        show(\"FAIL\", \"Docker\", \"docker command not found\", \"install OrbStack or Docker Desktop\")\n        return False\n    if code != 0:\n        show(\"FAIL\", \"Docker\", \"engine not running\", \"open OrbStack (or Docker Desktop) and wait for it to start\")\n        return False\n    _, ctx = run([\"docker\", \"context\", \"show\"])\n    arch_ok = \"aarch64\" in out or \"arm64\" in out or not IS_MAC\n    show(\"PASS\" if arch_ok else \"WARN\", \"Docker\", f\"engine {out}, context {ctx or '?'}\",\n         \"an Apple Silicon Mac should report aarch64\")\n    return True\n\n\ndef check_postgres():\n    if not port_open(PG_HOST, PG_PORT):\n        show(\"FAIL\", \"Postgres + pgvector\", f\"nothing on {PG_HOST}:{PG_PORT}\",\n             \"docker compose -f .devcontainer/compose.yaml up -d\" if IN_DEVCONTAINER else \"make up\")\n        return\n    try:\n        import psycopg  # installed by uv sync\n    except ImportError:\n        show(\"PASS\", \"Postgres + pgvector\", f\"port {PG_PORT} open (install deps with uv sync to test SQL)\")\n        return\n    try:\n        with psycopg.connect(DATABASE_URL, connect_timeout=5) as conn:\n            row = conn.execute(\"SELECT default_version FROM pg_available_extensions WHERE name = 'vector'\").fetchone()\n            ver = conn.execute(\"SHOW server_version\").fetchone()[0]\n        if row:\n            show(\"PASS\", \"Postgres + pgvector\", f\"Postgres {ver.split()[0]}, pgvector {row[0]} available\")\n        else:\n            show(\"FAIL\", \"Postgres + pgvector\", f\"Postgres {ver} has no vector extension\", \"use the pgvector/pgvector:pg18 image\")\n    except Exception as e:  # noqa: BLE001 (report any driver error as one line)\n        show(\"FAIL\", \"Postgres + pgvector\", f\"login failed: {str(e).splitlines()[0][:70]}\", \"check DATABASE_URL in .env\")\n\n\ndef check_optional_services():\n    try:\n        http(\"GET\", PHOENIX_URL, timeout=3)\n        show(\"PASS\", \"Phoenix (tracing)\", f\"UI at {PHOENIX_URL}\")\n    except (urllib.error.URLError, OSError):\n        show(\"WARN\", \"Phoenix (tracing)\", \"not running (needed from w10d1)\", \"make up\")\n    if port_open(\"localhost\", 1521):\n        show(\"PASS\", \"Oracle Free\", \"listening on localhost:1521\")\n    else:\n        show(\"SKIP\", \"Oracle Free\", \"not running (optional: make oracle)\")\n\n\ndef check_keys():\n    \"\"\"A key is optional: the labs run on the local model. This check prints no part of a key.\"\"\"\n    for env, prefix in KEYS:\n        value = os.getenv(env, \"\")\n        if value and not value.startswith(prefix):\n            show(\"WARN\", env, \"set, but it does not look like this provider's key\",\n                 f\"unset {env}, then set it again in this shell: read -s {env} && export {env}\")\n        elif value:\n            show(\"PASS\", env, \"set in this shell (not shown)\")\n        else:\n            show(\"SKIP\", env, \"not set (optional: only a paid API lab uses it)\")\n\n\ndef check_jdk():\n    if IS_MAC:\n        code, _ = run([\"/usr/libexec/java_home\", \"-v\", \"21+\"])\n        if code != 0:\n            show(\"SKIP\", \"JDK 21+\", \"not found (optional: only the Kotlin notes use it)\")\n            return\n    code, out = run([\"java\", \"-version\"])\n    line = next((x for x in out.splitlines() if 'version \"' in x), \"\")\n    m = re.search(r'version \"(\\d+)', line)\n    if code == 0 and m and int(m.group(1)) >= 21:\n        show(\"PASS\", \"JDK 21+\", line.strip())\n    else:\n        show(\"SKIP\", \"JDK 21+\", \"java 21+ not on PATH (optional: only the Kotlin notes use it)\")\n\n\ndef main():\n    print(\"AI Engineer, from zero: setup check\\n\")\n    for check in (check_machine, check_brew_and_git, check_uv_and_python, check_direnv, check_ollama):\n        check()\n    if check_docker():\n        check_postgres()\n        check_optional_services()\n    else:\n        show(\"SKIP\", \"Postgres + pgvector\", \"needs Docker\")\n    check_keys()\n    check_jdk()\n    fails, warns = results.count(\"FAIL\"), results.count(\"WARN\")\n    print(f\"\\n{results.count('PASS')} passed, {fails} failed, {warns} warnings.\")\n    print(\"All required checks pass. You are ready.\" if not fails else \"Fix the FAIL lines, then run make doctor again.\")\n    return 1 if fails else 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "make doctor"
+  },
+  {
+   "lang": "toml",
+   "title": "pyproject.toml",
+   "src": "# pyproject.toml: the course's main Python project (managed by uv).\n# Add a library:      uv add <name>        (writes it here and to uv.lock)\n# Run a lesson file:  uv run python w03/first_call.py\n# Frameworks that clash with these pins live in envs/<name>/ (see README.md).\n[project]\nname = \"ai-from-zero-labs\"\nversion = \"0.1.0\"\ndescription = \"Hands-on code for the course AI Engineer, from zero (macOS on Apple Silicon).\"\nreadme = \"README.md\"\nrequires-python = \">=3.13,<3.14\"\ndependencies = [\n    \"anthropic>=2.3\",          # Claude SDK; 2.x is the version the course teaches\n    \"openai>=3.37\",            # OpenAI SDK; also talks to Ollama at localhost:11434/v1\n    \"httpx>=0.28\",\n    \"pydantic>=2.12\",\n    \"numpy>=2.3\",\n    \"psycopg[binary]>=3.3\",    # Postgres driver\n    \"pgvector>=0.5\",           # pgvector types for psycopg\n    \"faker==40.43.0\",          # fake users and bills (helper/fakedata.py); pinned: output changes between versions\n    \"fastapi>=0.135.0\",        # the bot's API (w10/app.py, helper/api.py); 0.135 adds fastapi.sse\n    \"uvicorn>=0.54.0\",         # serves the API; w10/requirements.txt pins both for the container\n]\n\n[dependency-groups]\ndev = [\n    \"ipykernel>=7.0\",          # lets VS Code run notebooks with this .venv\n    \"pytest>=9.0\",\n    \"ruff>=0.17\",\n]\nui = [\n    \"streamlit>=1.68.0\",       # the chat page (ui/app.py); not in the container image\n]\n\n[tool.uv]\ndefault-groups = [\"dev\", \"ui\"]  # uv sync installs both; the image uses w10/requirements.txt, not these groups\n\n# Build setup: installs the repo root on the import path of .venv, so\n# `from llm import chat` works from every section folder once w03d1 creates llm.py.\n[build-system]\nrequires = [\"hatchling>=1.27\"]\nbuild-backend = \"hatchling.build\"\n\n[tool.hatch.build.targets.wheel]\nbypass-selection = true\n\n[tool.hatch.build]\ndev-mode-dirs = [\".\"]\n\n[tool.ruff]\nline-length = 110\nextend-exclude = [\"envs\"]\n",
+   "run": "uv sync"
+  },
+  {
+   "lang": "yaml",
+   "title": "compose.yaml",
+   "src": "# compose.yaml: local services for the course. Ollama is NOT here: it runs as a Mac app,\n# because containers on a Mac cannot use the Apple GPU.\n#   make up       start Postgres (with pgvector) and Phoenix\n#   make oracle   also start Oracle Database Free (about 2 GB of RAM)\n#   make down     stop everything (data stays in the named volumes)\n# Ports bind to 127.0.0.1, so nothing is open to your network (and no firewall prompt).\nname: aifz\n\nservices:\n  postgres:\n    image: pgvector/pgvector:pg18\n    environment:\n      POSTGRES_USER: ${POSTGRES_USER:-course}\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-course}\n      POSTGRES_DB: ${POSTGRES_DB:-course}\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      # Postgres 18 images keep data under /var/lib/postgresql (not .../data).\n      - pgdata:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}\"]\n      interval: 5s\n      timeout: 3s\n      retries: 20\n\n  phoenix:\n    # Tracing UI (w10d1). Pinned so the UI does not change under you; bump it on purpose.\n    image: arizephoenix/phoenix:version-20.26.1\n    environment:\n      PHOENIX_WORKING_DIR: /mnt/data\n    ports:\n      - \"127.0.0.1:6006:6006\"   # web UI and OTLP over HTTP\n      - \"127.0.0.1:4317:4317\"   # OTLP over gRPC\n    volumes:\n      - phoenixdata:/mnt/data\n\n  oracle:\n    # Oracle AI Database 26ai Free (version 23.26.x). Native arm64 image, no Rosetta needed.\n    image: gvenzl/oracle-free:23\n    profiles: [\"oracle\"]\n    environment:\n      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-course}\n      APP_USER: ${ORACLE_APP_USER:-course}\n      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD:-course}\n    ports:\n      - \"127.0.0.1:1521:1521\"   # service name FREEPDB1\n    volumes:\n      - oradata:/opt/oracle/oradata\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\"]\n      interval: 10s\n      timeout: 5s\n      retries: 30\n      start_period: 30s\n\nvolumes:\n  pgdata:\n  phoenixdata:\n  oradata:\n",
+   "run": "make up"
+  },
+  {
+   "lang": "makefile",
+   "title": "Makefile",
+   "src": "# Makefile: short commands for the course. Run them from the repo root.\n# Type `make` to see this list.\n.PHONY: help setup doctor up oracle down logs psql models\n\nhelp: ## list the commands\n\t@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf \"  make %-7s %s\\n\", $$1, $$2}'\n\nsetup: ## create .venv and install the Python libraries\n\tuv sync\n\ndoctor: ## check the whole setup (prints a checklist)\n\t@if command -v uv >/dev/null 2>&1; then uv run python doctor.py; else python3 doctor.py; fi\n\nup: ## start Postgres (pgvector) and Phoenix in containers\n\tdocker compose up -d --wait\n\noracle: ## also start Oracle Database Free (about 2 GB of RAM)\n\tdocker compose --profile oracle up -d --wait\n\ndown: ## stop all containers (your data is kept)\n\tdocker compose --profile oracle down\n\nlogs: ## follow the container logs\n\tdocker compose --profile oracle logs -f --tail=50\n\npsql: ## open a SQL prompt in Postgres\n\tdocker compose exec postgres psql -U course -d course\n\nmodels: ## pull the course's two local models into Ollama\n\tollama pull qwen3.5:4b\n\tollama pull nomic-embed-text\n",
+   "run": "make help"
+  },
+  {
+   "lang": "bash",
+   "title": ".envrc.example",
+   "src": "# .envrc.example: copy it to .envrc, then run `direnv allow` once.\n#   cp .envrc.example .envrc && direnv allow\n# direnv runs this file each time you cd into the repo, and undoes it when you leave.\n# .envrc is git-ignored. It holds no secrets and no API key.\n\n# 1. Plain settings (database URLs, provider choice) from .env, if it exists.\ndotenv_if_exists .env\n\n# 2. No API key here. The labs run on the local model and need no key.\n#    For a lab on a paid API, give the key to this shell session only:\n#      read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY\n#    (read -s hides the input, so the key is not on the screen and not in the shell history.)\n#    Or run the lab without it: llm.py asks for the key with hidden input and keeps it in memory.\n",
+   "run": "cp .envrc.example .envrc && direnv allow"
+  },
+  {
+   "lang": "bash",
+   "title": ".env.example",
+   "src": "# .env.example: copy it to .env (git-ignored). docker compose and direnv both read .env.\n# Never put API keys here. A key lives in your shell session only (see .envrc.example).\n# The passwords below are for local containers bound to 127.0.0.1 only.\n\n# Which model provider llm.py uses by default (w03d1): ollama, claude or openai\nLLM_PROVIDER=ollama\n\n# Postgres with pgvector (compose service \"postgres\")\nPOSTGRES_USER=course\nPOSTGRES_PASSWORD=course\nPOSTGRES_DB=course\nDATABASE_URL=postgresql://course:course@localhost:5432/course\n\n# Oracle Database Free (compose service \"oracle\", started with: make oracle)\nORACLE_PASSWORD=course\nORACLE_APP_USER=course\nORACLE_APP_PASSWORD=course\nORACLE_DSN=localhost:1521/FREEPDB1\n\n# Phoenix tracing (compose service \"phoenix\", w10d1)\nPHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006\n",
+   "run": "cp .env.example .env"
+  },
+  {
+   "lang": "text",
+   "title": ".gitignore",
+   "src": "# Local settings. No file holds an API key: a key stays in your shell session.\n.env\n.envrc\n*.pem\n\n# Python and uv\n.venv/\n__pycache__/\n*.pyc\n.pytest_cache/\n.ruff_cache/\n.ipynb_checkpoints/\ndist/\nbuild/\n\n# Framework sandboxes keep their lock files, but not their environments\nenvs/*/.venv/\n\n# Model files and training output (large; rebuild or re-download them)\n*.gguf\n*.safetensors\nadapters/\nfused_model/\n/models/\n\n# Local runtime data\ntemporal.db\n*.sqlite3\ntraces/\n\n# macOS\n.DS_Store\n\n# Tools and agents local data: billpay.db is rebuilt by w08/billpay_db.py, the rest is made on first run\nw08/*.db\nw08/memories/\nlg/threads.db\nlg/trace.jsonl\n\n# Advanced agents local data: approvals, audit log, mas/ checkpoints and eval results\nw09/*.db\nw09/audit.jsonl\nw09/pending.log\nmas/mas_checkpoints.db\nmas/evals/results/\n\n# Capstone local data: helper.fakedata rebuilds the database; traces are logs\nhelper/data/\nevals/helper_results/traces.jsonl\nhelper/review/out/\n\n# RAG files written by rag.make_docs, rag.more_docs and rag.ingest\nrag/docs/\nrag/index/\n",
+   "run": ""
+  }
+ ],
+ "kotlin": "The Kotlin notes are optional. They need JDK 21, IntelliJ IDEA and the Quarkus CLI. Check the three with a small Quarkus app:\n\n1. Install them: `brew install --cask temurin@21 intellij-idea`, then `brew install quarkusio/tap/quarkus`.\n2. Make the app outside the Python repo: `cd ~/code && quarkus create app org.acme:hello-kotlin --extension='kotlin,rest-jackson'`.\n3. Start dev mode with `cd hello-kotlin && quarkus dev`. Then open `http://localhost:8080/hello`.\n4. In IntelliJ, select File, then Open, and select the `hello-kotlin` folder. Set the project JDK to Temurin 21.\n\nThe generated resource looks like this. Change the string while dev mode runs, and load the page again: the change shows at once. If the generated names are different, read the current Quarkus docs. Without a JDK, `make doctor` shows `skip` on the JDK line.\n\n```kotlin\n@Path(\"/hello\")\nclass ReactiveGreetingResource {\n    @GET\n    @Produces(MediaType.TEXT_PLAIN)\n    fun hello() = \"Hello from Quarkus REST\"\n}\n```",
+ "mistake": "The most common mistake is a mix of ways to install Python. A Mac collects them fast:\n\n- the `python3` that comes with macOS,\n- the Python of Homebrew, pyenv or conda,\n- libraries that you added with plain `pip`.\n\nThen each tool can run a different Python, so an import works in one place and fails in another. Let uv own Python. Run code with `uv run`, and add libraries with `uv add`. In VS Code, select `.venv`.",
+ "tie_in": "This works like a service repo that a team runs well. The lock file pins versions as a Gradle lock file does, and `make doctor` does the work of a readiness probe.",
+ "task": {
+  "title": "Get a clean doctor run",
+  "steps": [
+   "Do the try boxes of parts 1 to 6, in order. On Linux or Windows, do part 7 in place of parts 2, 4 and 5.",
+   "Run `make doctor` from the top of the repo.",
+   "Fix the first `FAIL` line with the fix under it. Run the doctor again. Do this until no `FAIL` line stays.",
+   "Run `ollama ps` in the 5 minutes after the test chat. Write the SIZE and CONTEXT values in `w01/NOTES.md`.",
+   "Commit. Then run `git status`: it must show nothing to commit."
+  ],
+  "hints": [
+   "A `FAIL` near the top often causes the `FAIL` lines below it, so fix from the top down.",
+   "If a command works in one Terminal window and fails in another, compare `echo $PATH` in the two windows.",
+   "`git check-ignore -v .env` shows which line of `.gitignore` hides a file."
+  ],
+  "done_when": "`make doctor` shows no `FAIL` line, and `git status` shows nothing to commit."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, how your course setup works. Say where the model runs and why, where the databases run, and what happens with an API key.",
+  "answer": "All my code is in one git repo that is also a uv project. I run each file from the top of the repo with `uv run`, on Python 3.13 in `.venv`. Ollama runs the model as a normal app, so the model can use the GPU, and my code calls it at localhost port 11434. The databases run in containers from one compose file, bound to 127.0.0.1. I need no API key. If I use a paid API, I give the key to one shell session with hidden input, and no file holds it."
+ },
+ "recap": [
+  "The tools run on your system: Homebrew in `/opt/homebrew`, uv for Python 3.13, and the Ollama app on the GPU.",
+  "Run lesson files from the top of the repo with `uv run python wNN/file.py`. Add libraries with `uv add`.",
+  "Each lab runs on the local model. You need no API key and no account.",
+  "Databases run in containers bound to 127.0.0.1. A container gets to your Mac at `host.docker.internal`.",
+  "On Linux, or on Windows with WSL, the dev container holds the tools, the model and Postgres. There the model runs on the CPU, so it is slower.",
+  "A long input costs memory and time. On the test Mac, 53,000 tokens took 100 seconds and 2 GB more memory.",
+  "A key for a paid API stays in one shell session. `make doctor` checks the whole setup."
+ ],
+ "check": [
+  {
+   "q": "On the M2 Mac of a teammate, `brew --prefix` prints `/usr/local`. What is the most likely cause?",
+   "options": [
+    "Their Homebrew version is too old to know Apple Silicon",
+    "Homebrew was installed in Intel mode, under Rosetta",
+    "The Mac has no Command Line Tools installed yet",
+    "Their shell is bash, which reports another prefix"
+   ],
+   "answer": 1,
+   "why": "Homebrew on Apple Silicon is always in /opt/homebrew. /usr/local is the Intel location, and its packages run through Rosetta, which is slow."
+  },
+  {
+   "q": "You run `uv add` for a new framework in the main project, and you get \"No solution found\". What do you do?",
+   "options": [
+    "Install the framework with `pip install` in place of uv",
+    "Remove the `openai` line from `pyproject.toml`, then try again",
+    "Make a separate project in `envs/`, and run it from there",
+    "Change the whole project to Python 3.12, and try again"
+   ],
+   "answer": 2,
+   "why": "The framework needs a different version of a library than your main project. So it gets its own environment, and your main project stays as it is."
+  },
+  {
+   "q": "A FastAPI app that runs in a container must call Ollama on your Mac. Which base URL works?",
+   "options": [
+    "http://localhost:11434/v1",
+    "http://127.0.0.1:11434/v1",
+    "http://ollama:11434/v1",
+    "http://host.docker.internal:11434/v1"
+   ],
+   "answer": 3,
+   "why": "Inside a container, localhost is the container. host.docker.internal is the name that points back to your Mac."
+  },
+  {
+   "q": "You want to run one lab on a paid API. Where do you put the key?",
+   "options": [
+    "In one shell session, typed with hidden input",
+    "In the `.env` file, because git ignores that file",
+    "In the lab script, in a variable at the top",
+    "In `.envrc`, so that direnv loads it each time"
+   ],
+   "answer": 0,
+   "why": "A file can leak through a backup, a screen share or a commit. A value in one shell session goes away when you close the window."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Memory. On the test Mac, the parts of the course use this much memory:\n\n- `qwen3.5:4b`: 4.1 GB, and 6.1 GB after an input of 53,000 tokens.\n- `nomic-embed-text`: 0.3 GB.\n- Postgres: 0.1 GB.\n- Oracle: about 2 GB while it runs.\n\nThe test Mac has 32 GB of memory. The course has no test on a smaller computer yet.\n\nA larger model. `qwen3.5:9b` is 7.6 GB on disk. It gives better answers and needs more memory. To try it, run `ollama pull qwen3.5:9b`, and set `LLM_MODEL=qwen3.5:9b` in `.env`.\n\nThe context window. To set it by hand, use the slider in the settings of the Ollama app. Or run `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768`, and start the app again. You use `launchctl` because a Mac app does not read the settings of your Terminal. A larger window needs more memory.\n\nMLX is the machine learning library of Apple. w11d5 uses it to train a small model on a Mac.\n\nLinux and Windows. Part 7 gives the steps with the dev container. The course tested it in Docker on the test Mac, on the CPU. It has no test on a Linux computer or on Windows yet. With an NVIDIA GPU on Linux, the compose file has the lines for the GPU, as a comment. The course did not measure them. The key rule is the same on each system: one shell session, hidden input, no file.\n\nAn interview question: \"How do you keep secrets out of a repo?\" Your answer is now concrete. A secret comes from outside the repo at run time, as an environment variable. In production, a secret store gives it to the service. The repo holds a `.gitignore` and example files, and no real value."
+ },
+ "sources": [
+  {
+   "title": "Ollama FAQ",
+   "url": "https://docs.ollama.com/faq"
+  },
+  {
+   "title": "Ollama: context length",
+   "url": "https://docs.ollama.com/context-length"
+  },
+  {
+   "title": "OrbStack licensing",
+   "url": "https://docs.orbstack.dev/licensing"
+  },
+  {
+   "title": "uv: working on projects",
+   "url": "https://docs.astral.sh/uv/guides/projects/"
+  },
+  {
+   "title": "Oracle Database Free container images (gvenzl)",
+   "url": "https://github.com/gvenzl/oci-oracle-free"
+  }
+ ],
+ "before": [],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "The four parts of the setup",
+   "Why Homebrew comes before uv",
+   "What goes in the course repo, and what does not",
+   "Why the model runs outside the containers",
+   "How to read the report of the doctor",
+   "What to do on Linux or Windows"
+  ],
+  "steps": [
+   {
+    "t": "Four parts, one Mac",
+    "sec": 0,
+    "b": "Zoe starts the course on her Mac, and she sets up four parts. The tools and her repo hold the code that she writes. A local model answers, and Postgres stores data in a container. She needs no account and no API key.",
+    "c": [
+     "insight",
+     "No key needed",
+     "Each lab runs on the local model of your own computer, at no cost."
+    ]
+   },
+   {
+    "t": "Homebrew, then uv",
+    "sec": 1,
+    "b": "Homebrew comes first, because one command of it installs each other tool. Then uv gets Python 3.13 for Zoe. It keeps the libraries of the project in .venv.",
+    "c": [
+     "next",
+     "Rule",
+     "Let uv own Python. Do not use pip install on your computer."
+    ]
+   },
+   {
+    "t": "One course repo",
+    "sec": 2,
+    "b": "All the code of Zoe goes in one folder, her course repo. The lock file keeps the exact version of each library. Her settings are in .env, and git ignores that file. She commits after each lesson, so she can go back.",
+    "c": [
+     "tip",
+     "Tip",
+     "Run each lesson file from the top of the repo."
+    ]
+   },
+   {
+    "t": "A model on your Mac",
+    "sec": 3,
+    "b": "The Ollama app runs the model on her Mac, outside the containers. So the model can use the GPU, which a container does not get. One text of 53,000 tokens took 100 seconds and 2 GB more memory.",
+    "c": [
+     "tip",
+     "Tip",
+     "Run ollama ps to see the memory and the context window of a loaded model."
+    ]
+   },
+   {
+    "t": "Services in containers",
+    "sec": 4,
+    "b": "Postgres and Phoenix run in containers, and one command starts the two. Each port is open only to her own Mac, at 127.0.0.1. An app in a container calls the model at host.docker.internal.",
+    "c": [
+     "warn",
+     "The trap",
+     "Inside a container, localhost means that container. It does not mean your Mac."
+    ]
+   },
+   {
+    "t": "One command checks all",
+    "sec": 5,
+    "b": "Zoe runs make doctor, and it tests each part. One line says FAIL, because the Ollama app is not open. She opens the app and runs the check again, and all is well. If she wants a paid API, the key stays in one Terminal window.",
+    "c": [
+     "next",
+     "Rule",
+     "Fix the first FAIL line, then run the check again. Put no key in a file."
+    ]
+   },
+   {
+    "t": "Linux or Windows",
+    "sec": 6,
+    "b": "Without a Mac, Zoe uses the dev container, and it holds her tools. It starts the model and Postgres next to her shell. Here the model runs on the CPU, so each answer is slower.",
+    "c": [
+     "tip",
+     "Tip",
+     "The first start downloads about 12 GB. Start it, and do other work."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Zoe starts this course on her Mac. One missing tool or one wrong Python can stop her in the first lab. So she sets up four parts now, and one command proves that they work.",
+ "video": "w00s-concept"
+}

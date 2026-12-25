@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "One call, three ways",
+   "text": "In this lesson, you call a model from your own code. You do it in three ways: with one web request, with an S D K, and with one helper file.\n\nYou need no A P I key and no account. Each call goes to the model on your own computer, at no cost.\n\nKeep one question in mind. A reply comes back from the model. What is in it, and how do you know that the answer is complete? ...\n\nThe plan has three parts. First, one request and one reply. Then the helper file and the parts of a reply. And last, two traps: a reply with no answer, and old tutorial code that fails."
+  },
+  {
+   "title": "One request, one reply",
+   "text": "A model call is one web request and one reply. Your code sends a small JSON text. It has the name of the model and a list of messages. Each message has a role, which says who wrote it, and the text.\n\nThe model sends a JSON text back. You read three parts of it: the text of the answer, the stop reason, and the token counts.\n\nOn the test Mac, one question used nineteen tokens, and the answer used seventeen tokens. The first call took about three seconds, because the model loads into memory first. The next calls took less than one second.\n\nA paid service works the same way. Its address is different, the request carries a key, and each token has a price."
+  },
+  {
+   "title": "One helper for each provider",
+   "text": "The course uses three providers. Ollama runs the local model on your computer. Claude and Open A I are paid services.\n\nThe providers use two request formats. Open A I has the Chat Completions format, and Ollama accepts it too. Claude has the Messages format, and Ollama accepts that one too.\n\nYou do not want this difference in each script, so you make one helper file. It gives you one function with the name chat. You give it a list of messages, and it returns the text of the answer.\n\nOne setting picks the provider, and the default is the local model. A payment gateway adapter works the same way: your code calls charge, and the adapter knows the format of each processor."
+  },
+  {
+   "title": "Read the whole reply",
+   "text": "Now you run one call with the Claude S D K, on the local model. The script prints each part of the reply.\n\nThe reply is a list of content blocks. A content block is one piece of a reply, and it has a type. The type of an answer block is text.\n\nThe stop reason says why the model stopped. End turn means that the model came to the end of its answer. Max tokens means that the cap stopped it.\n\nThe usage block gives the token counts. On the test Mac, the call used twenty-five tokens in and thirty-seven tokens out.\n\nOne rule comes from this. Get the text from the blocks of type text. Do not use the position of a block."
+  },
+  {
+   "title": "A reply with no answer",
+   "text": "Why does the position of a block fail? Many models can think before they answer. Thinking is hidden text that the model writes first. It comes in a block of its own, before the text block.\n\nThinking uses tokens, and one cap covers the thinking and the answer together. ...\n\nThe demo of this lesson sets the cap to sixty tokens. With thinking on, the thinking used all sixty tokens. The reply had one thinking block and no answer, and the stop reason was max tokens.\n\nWith thinking off, the same cap gave a full answer in thirty-six tokens.\n\nSo when an answer is empty, look at the stop reason first. If it says max tokens, the thinking used the cap. Use a larger cap, or turn the thinking off for a simple question."
+  },
+  {
+   "title": "Old code that fails",
+   "text": "The second trap comes from old tutorials. A tutorial from twenty twenty-five often sets a temperature, such as zero point seven.\n\nThat line fails on Claude now. The current S D K sends a new A P I version, and that version has no temperature, no top p and no top k.\n\nThe S D K does not accept these settings. It raises a type error, and no request leaves your computer. So you can test this at no cost.\n\nHow do you set the tone on Claude? Write the tone and the length that you want in the prompt. The local model accepts a temperature, so the helper file sends it only to a model that accepts it."
+  },
+  {
+   "title": "A paid service is your choice",
+   "text": "You need no key for this course. If you use a paid service, three rules keep you safe.\n\nFirst, set a monthly spend limit before the first call. With a limit, a loop that does not stop ends in a failed call, and your bill stays small.\n\nSecond, type the key with hidden input into one shell session. The key stays in the memory of that session. Close the window, and the key is gone.\n\nThird, keep the key out of each file: no code, no notebook and no settings file. A line that you delete stays in the git history.\n\nNow do the task. Make the helper file, run the first call, and read each part of the reply. Then cause two errors, and write the name of each one."
+  }
+ ]
+}

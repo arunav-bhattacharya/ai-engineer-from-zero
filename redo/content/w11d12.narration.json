@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A clean sentence with a wrong number",
+   "text": "Picture a caller on the phone. The caller owes eighty dollars and thirty-three cents, and says: I want to pay eighty thirty-three. The speech model writes the sentence down. The grammar is perfect. The amount is eight thousand and thirty-three dollars.\n\nThis is a real result from our test. The sentence looks good, and the number is one hundred times too large.\n\nSo keep one question in mind. Your agent hears a number, and nobody can see that it is wrong. How do you keep it out of a payment?\n\nWe take it in five parts. First, one turn of a voice agent. Then, where the wait comes from. Then, the numbers that go wrong. Then, the read-back and the yes. And last, a caller who interrupts."
+  },
+  {
+   "title": "Text in the middle",
+   "text": "A voice agent is the agent that you already know, with speech at its two ends.\n\nOne turn has four stages. Speech to text changes the sound into text. The model reads the text and picks a tool. Your code checks the values and runs the tool. And text to speech changes the reply into sound.\n\nNotice what is in the middle. Text. Your tools never touch the sound, so you can test all of them with a keyboard.\n\nAnd notice who reads the numbers. The model decides what the caller wants. Your code reads the amount and the bill from the transcript. If a value exists only in the head of the model, it does not go into a payment."
+  },
+  {
+   "title": "Where the wait comes from",
+   "text": "People answer each other fast. One study measured ten languages, and the mean gap between a question and its answer was about two hundred and eight milliseconds. Your agent is slower, and the reason is a sum.\n\nFirst, the pause. Your code waits for silence, to know that the caller is done. Then, speech to text. Then, the model. Then, text to speech. Four waits, one after another.\n\nThe best repair is simple. Do not wait for the full answer. When the model ends its first sentence, speak it. The model writes the next one while the caller listens.\n\nCan you make the pause very short? Be careful. Our test caller stops for seven hundred milliseconds to think. With a wait of five hundred, the agent hears only: I want to pay."
+  },
+  {
+   "title": "Numbers that go wrong",
+   "text": "We made forty-eight payment requests with synthetic voices. Then we sent each one through three lines: a quiet room, a phone line, and a loud street.\n\nIn the quiet room, both values were right in thirty-seven of forty-eight requests. On the loud street, in only twenty-four.\n\nThe two values fail for different reasons. The bill number fails from noise. A digit is a short word, and the other words do not help the model to guess it. The amount fails from its form. With the words dollars and cents, the small model was right in all ninety-six tests. With the short form, such as eighty thirty-three, it failed in twenty-nine of forty-eight.\n\nNow think like a backend engineer. One kind of failure is safe. A bill number with a letter in it has a bad form, so your code asks again. The other kind is dangerous. The value is wrong, and it looks good."
+  },
+  {
+   "title": "The read-back and the yes",
+   "text": "The first defense costs no time. Compare the values with the records. Is this a bill of the caller? Is the amount more than the amount due? In our test, this check stopped all six wrong payments of the small model.\n\nBut it cannot see each error. In one test, the caller said forty dollars and ninety-seven cents, and a larger speech model wrote fourteen dollars and ninety-seven cents. The amount is below the amount due. No record shows the error. Only the caller knows.\n\nSo the agent reads the values back. Your code writes that sentence, from the same values that it will pay. If the caller changes a value, the agent reads it back again, and it needs a new yes.\n\nAnd the words of the yes matter. The single word, correct, got lost in more than half of the tests. The longer reply, yes, that is right, was clear in twenty-eight of thirty. So tell the caller which words to say."
+  },
+  {
+   "title": "A caller who interrupts",
+   "text": "A good agent stops when the caller speaks. But a cough is also a sound. In our test, a rule of two hundred milliseconds ignored the cough, and it stopped for the words: no, wait.\n\nThen comes the part that many teams forget. The model wrote the full reply, but the caller heard only the first phrase. So remove the rest from the history. If you keep it, the model thinks that the caller knows something that the caller never heard.\n\nIn a payment, this rule protects the money. The caller says yes in the middle of the read-back, before the bill number. That yes does not count. The agent reads the values again."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to add one more limit. Above one hundred dollars, the agent also asks for the last two digits of the bill. Your code compares them, and you prove the rule with two tests.\n\nSo, back to our question. How do you keep a wrong number out of a payment? You do not trust the transcript. Your code checks the form and the records. The caller hears the values and says a clear yes. And a yes belongs only to the values that the caller heard.\n\nKeep the picture of the loud kitchen. The person writes the order down, reads it back, and waits for the yes. Only then does the kitchen start.\n\nThis lesson ends here. Thank you."
+  }
+ ]
+}

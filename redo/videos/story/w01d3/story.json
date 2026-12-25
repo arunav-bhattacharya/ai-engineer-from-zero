@@ -1,0 +1,301 @@
+{
+ "slug": "w01d3-concept",
+ "lesson": "w01d3",
+ "title": "Calling a model from code",
+ "claim": "The model remembers nothing, and a long text can lose a part without an error: compare the tokens that it read with the window.",
+ "idea": "You ask a model about page one of a long text, and the sure answer is wrong. A call is one web request that carries all that the model knows. It is like a helpline where another person answers each day: you tell the whole story again. And it is like a scan of thirty pages of which twelve arrive: the clerk answers politely, and only the number of pages shows the gap.",
+ "map": [
+  [
+   "The model",
+   "The person on the phone"
+  ],
+  [
+   "The list of messages",
+   "The story that you tell again"
+  ],
+  [
+   "The long prompt",
+   "The thirty pages in the scanner"
+  ],
+  [
+   "What the model read",
+   "The twelve pages that arrive"
+  ],
+  [
+   "The count of input tokens",
+   "The number of pages on the letter"
+  ]
+ ],
+ "limits": [
+  "A scanner loses pages by accident. A runner cuts at a fixed limit, the context window.",
+  "The clerk can count the pages and call. The model does not tell you, so your code must compare the two numbers.",
+  "The count of thirty and twelve pages is an example. 7,531 tokens and the windows are real values of the page."
+ ],
+ "poster": "12.5",
+ "say": {
+  "CPP": "C P P",
+  "JSON": "J S O N"
+ },
+ "steps": [
+  {
+   "title": "Where did page one go?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "You with a phone at the left, the test server: thirty pages go into the prompt. The answer looks sure, status 200, no error. Then the cross on the answer and the question.",
+   "lines": [
+    "You run a small model on a test server.",
+    "You paste a fee schedule of thirty pages into the prompt, and you ask about a rule on page one.",
+    "The answer comes back, and it sounds sure.",
+    "The call reports success, and no error shows.",
+    "But the answer is wrong.",
+    "So where did page one go?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "One web request with a text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Your script, the request with its JSON text, and Ollama with the open model on your Mac. The graphics processor. A line round the Mac: the text stays inside.",
+   "lines": [
+    "To find page one, start with the call itself.",
+    "A call to a model is one normal web request, with a JSON text inside.",
+    "The text names the model, and it holds your question.",
+    "On your Mac, an app with the name Ollama receives the request.",
+    "Ollama is free, and it runs open models.",
+    "Anyone can download the numbers that such a model learned.",
+    "They run on the graphics processor of your Mac, so your text does not leave the computer."
+   ]
+  },
+  {
+   "title": "Change the address and the name",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code of the client: base_url and model come in navy. The same package points at Open AI or at your Mac.",
+   "lines": [
+    "Ollama takes requests in the format of Open AI, a large provider.",
+    "So you can use the official Python package of this provider.",
+    "You change only two things: the address and the model name.",
+    "A local call costs nothing.",
+    "So make your mistakes here, where they are free."
+   ]
+  },
+  {
+   "title": "Check before you write code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A terminal that fills command by command, and a list with three checks. The name in the code and the name in the list are joined.",
+   "lines": [
+    "Before you write code, do four checks.",
+    "First, ask Ollama for its version.",
+    "Second, list the models on your Mac.",
+    "The name in your code must match the name in that list exactly.",
+    "Third, ask the server for the same list over the network.",
+    "If the connection is refused, the app does not run.",
+    "Open it, and try again."
+   ]
+  },
+  {
+   "title": "Is the model on the graphics processor?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The columns of ollama ps with 100% GPU. Two bars: the whole model on the graphics processor, or a part on the normal one. Then the first call that loads the model.",
+   "lines": [
+    "The fourth check comes after a call.",
+    "Ollama can show you the loaded model.",
+    "The graphics processor must run one hundred percent of it.",
+    "If the normal processor does a part of the work, the model did not fit, and the replies are slow.",
+    "The first call after a pause is also slow, because the model loads into memory first.",
+    "So check the server before you search for a fault in your code."
+   ]
+  },
+  {
+   "title": "One call, and two things come back",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The two messages go to the model. The reply text and the two token counts come back.",
+   "lines": [
+    "Now send one call.",
+    "Your script sends a list of messages.",
+    "The system message holds the rules that always apply, and the user message holds your question.",
+    "Two useful things come back.",
+    "One is the text of the reply.",
+    "The other is a pair of numbers: how many tokens the model read, and how many it wrote.",
+    "A token is a small piece of text, and a paid service bills you for each one."
+   ]
+  },
+  {
+   "title": "The model thinks before it answers",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two time lines: notes and answer, or only the answer. The line of code that turns the notes off. Then the two counts.",
+   "lines": [
+    "One setting surprises people.",
+    "The course model thinks before it answers.",
+    "It writes working notes first, and those notes count as output tokens.",
+    "So an answer of two sentences can take many seconds.",
+    "One line in your script turns the notes off, and then the model answers directly.",
+    "Read the two token counts on every call.",
+    "They explain your wait, and later your bill."
+   ]
+  },
+  {
+   "title": "Make it shorter: shorter than what?",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A chat with the first answer. The second request has only three words. The model asks back. Then the full list of four messages goes to the model.",
+   "lines": [
+    "You ask the model what a late fee is, and you get a good answer.",
+    "Then you send three words: make it shorter.",
+    "Pause, and make a guess.",
+    "What does the model answer?",
+    "It asks what it must shorten.",
+    "The model keeps nothing from the first call, because each call starts fresh.",
+    "To ask a follow-up question, your script sends the whole chat again.",
+    "It sends the rules, the first question, the first answer, and the new request."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Each call, another person",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The helpline: you with a phone at the left, the help desk at the right. A man answers, then a woman. Your story goes again to her. Below: the model, the messages.",
+   "lines": [
+    "You know this from the helpline of a large company.",
+    "You call, and you ask about the late fee on your bill.",
+    "A man answers the phone, and he explains the fee.",
+    "The next day you call again, and you ask: can I still avoid it?",
+    "But now another person answers, and she asks: avoid what?",
+    "She does not know you, so you must tell the whole story again.",
+    "The person on the phone is the model, and your story is the list of messages."
+   ]
+  },
+  {
+   "title": "The memory is a list in your code",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "A list that grows in the code. For each turn, a longer bar of tokens goes to the model.",
+   "lines": [
+    "So the memory of a chat app is only a list in your code.",
+    "That list has a cost.",
+    "Each turn sends all the old turns again.",
+    "So a long chat gets slower, and on a paid service it costs more.",
+    "The model remembers nothing.",
+    "Your code keeps the history, and sends it every time."
+   ]
+  },
+  {
+   "title": "Each call has a limit",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The context window as a box, to scale: thirty pages are longer than the window of 4,096 tokens.",
+   "lines": [
+    "Now back to page one.",
+    "Each call has a limit on the number of tokens that it can hold.",
+    "This limit is the context window.",
+    "On a computer with little graphics memory, Ollama sets it to about four thousand tokens.",
+    "Thirty pages do not fit."
+   ]
+  },
+  {
+   "title": "Pages get lost, and nobody sees it",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "You at a scanner with thirty pages. The office with a clerk gets twelve. Page one is not there. Her polite answer comes back.",
+   "lines": [
+    "Paper can get lost in the same silent way.",
+    "You put thirty pages into a scanner, and you send them to an office.",
+    "The scanner pulls some sheets through together, and nobody sees it.",
+    "So the office gets only twelve pages, and page one is not there.",
+    "A clerk reads these twelve pages, and she sends you a polite answer.",
+    "She does not know that pages are missing, so she gives no warning."
+   ]
+  },
+  {
+   "title": "One runner cuts, with no error",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The long prompt on one line. The runner llama.cpp keeps the start and the end. The middle goes away. The model answers from the rest.",
+   "lines": [
+    "What happens then depends on the runner, the program inside Ollama that runs the model.",
+    "One runner, llama CPP, cuts the text and gives no error.",
+    "It keeps a few tokens from the start, and the end of the text.",
+    "The model answered from that remainder, and it sounded just as sure."
+   ]
+  },
+  {
+   "title": "The other runner did not cut",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Table of the two runners with their window and the tokens that they read. Then page one outside of the model and a sure answer.",
+   "lines": [
+    "The other runner is for Macs with an Apple chip.",
+    "On the test Mac, it did not cut.",
+    "It read a prompt of about seven thousand five hundred tokens.",
+    "But the window was only about four thousand.",
+    "But your test server has the first runner, so page one never reached the model.",
+    "A cut text gives a confident answer, and no warning."
+   ]
+  },
+  {
+   "title": "Move the limit, then test",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The settings of the app with a slider from 4k to 32k. Then two numbers side by side: 7,531 read, 32,768 window. The question about the fact BLUE-7.",
+   "lines": [
+    "The repair is simple.",
+    "Open the settings of the Ollama app, and move the context length to thirty-two thousand tokens.",
+    "That is enough for this course.",
+    "A larger window also needs more memory.",
+    "Then check that it worked.",
+    "Send the same text again, and compare two numbers.",
+    "One is the count of tokens that the model read, and the other is the size of the window.",
+    "Also ask for a fact that you know is in the text."
+   ]
+  },
+  {
+   "title": "One number finds the gap",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The letter says thirty pages, the clerk counts twelve and calls. Below: the usage of a reply.",
+   "lines": [
+    "In the office, one number finds the gap.",
+    "You write on the letter that it has thirty pages.",
+    "The clerk counts only twelve, so she calls you before she answers.",
+    "Your code can count too, because each reply says how many tokens the model read."
+   ]
+  },
+  {
+   "title": "Print the count in your scripts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A script with one new line that prints the input tokens next to the window.",
+   "lines": [
+    "Then go through your own scripts.",
+    "Find each place that sends a long text to a model, and print the number of input tokens there.",
+    "Check the tokens that the model read before you trust an answer about a long text."
+   ]
+  },
+  {
+   "title": "What to remember",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Four cards: the cut, the request, the history, the count. Then the page with the context check.",
+   "lines": [
+    "Page one did not fit in the context window, and Ollama removed it without an error.",
+    "The model answered from the rest.",
+    "A call is one web request, and the reply brings the text and two token counts.",
+    "The model remembers nothing, so your code sends the history each time.",
+    "And a long text can lose a part on the way, so compare the tokens with the window.",
+    "Now go to the page, and run the context check.",
+    "It shows you a real cut on your own Mac."
+   ]
+  }
+ ],
+ "fine": [
+  "working"
+ ]
+}

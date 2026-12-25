@@ -1,0 +1,275 @@
+{
+ "slug": "w02d5-concept",
+ "lesson": "w02d5",
+ "title": "Attention",
+ "claim": "Each token looks at all earlier tokens and takes most from the ones that match. So a text of double length needs about four times the work.",
+ "idea": "Grace writes to her bank: the card was declined because it had expired. The model must find out that the word “it” means the card. Grace also comes to a party in a house, and at home her washing machine leaks. She says hello to each guest who is there, talks longest with the plumber, and goes home with a mix of advice. A token does the same with the tokens before it.",
+ "map": [
+  [
+   "A token",
+   "A guest"
+  ],
+  [
+   "The query",
+   "The question that a guest brings"
+  ],
+  [
+   "The key",
+   "What a guest says first: name and job"
+  ],
+  [
+   "The value",
+   "What a guest tells you"
+  ],
+  [
+   "The weight",
+   "The share of time for each talk"
+  ],
+  [
+   "The new numbers of the token",
+   "The mix of advice that Grace takes home"
+  ],
+  [
+   "The causal mask",
+   "The order of arrival: you greet only the people who are there"
+  ],
+  [
+   "The KV cache",
+   "The guests do not greet each other again when a new guest comes"
+  ]
+ ],
+ "limits": [
+  "Grace can skip a guest, but a token scores each earlier token. Step 14 says it.",
+  "The scores, shares and the mix are the output of a small example with made-up numbers (toy_attention.py). The table in step 10 has random numbers, so only its zeros have a meaning.",
+  "Heads and layers have no partner at the party, so step 11 is flat."
+ ],
+ "poster": "4.5",
+ "say": {
+  "KV": "K V",
+  "GPT-3": "G P T three"
+ },
+ "fine": [
+  "washing",
+  "plumber",
+  "baker",
+  "nurse",
+  "leak",
+  "leaks",
+  "hose",
+  "tap",
+  "training",
+  "query",
+  "greet",
+  "greets",
+  "greetings"
+ ],
+ "steps": [
+  {
+   "title": "What does this word mean?",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Grace with her phone. The app of her bank, her message. The word it lights up, then the word card, and a thin line goes from one to the other. The model comes out behind the window.",
+   "lines": [
+    "Grace wants to pay with her card, and the payment fails.",
+    "She writes to the app of her bank: the card was declined because it had expired.",
+    "You know at once that the word “it” means the card.",
+    "The app sends the sentence to a model, and the model must find this too.",
+    "So how does a model know what such a small word means?"
+   ]
+  },
+  {
+   "title": "Each word starts alone",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The sentence as tokens in a row. Below, the token “it” with a short list of numbers. Then a second sentence about a bus: the same token, the same numbers.",
+   "lines": [
+    "A model reads tokens, small pieces of text, and in this example each word is one token.",
+    "It changes each token into a list of numbers.",
+    "Look at another sentence: the bus was late because it had a flat tire.",
+    "Now the word “it” means the bus.",
+    "But at the start, the token has the same numbers in both sentences.",
+    "So these numbers cannot say what the word means, and the token needs something from its neighbors."
+   ]
+  },
+  {
+   "title": "Grace comes to a party",
+   "beat": "MAP",
+   "shows": "Party",
+   "picture": "A living room with a sofa, a table with drinks and a garland. Four guests stand there. Grace comes in at the door. She goes from one guest to the next, and at each one a card with the job shows.",
+   "lines": [
+    "In the evening, Grace goes to a party in the house of a friend.",
+    "At home, her washing machine leaks, and she does not know what to do.",
+    "Four guests are there before her.",
+    "She does what most people do: she goes to each guest and says hello.",
+    "Each guest says a name and a job: a baker, a plumber, a teacher, a nurse.",
+    "The plumber knows about leaks, so Grace talks longest with the plumber."
+   ]
+  },
+  {
+   "title": "She goes home with a mix",
+   "beat": "MAP",
+   "shows": "Party",
+   "picture": "The same room. At the right, a paper with the name What Grace takes home fills, one line for each guest. The line of the plumber has the longest bar.",
+   "lines": [
+    "The plumber says: the hose is old, so buy a new one.",
+    "The teacher had such a leak too, and says: first close the water tap.",
+    "The baker and the nurse tell Grace a little about their day.",
+    "So Grace hears something from each guest, but most of it comes from the plumber.",
+    "She came with a question, and she goes home with a mix of answers."
+   ]
+  },
+  {
+   "title": "A token does the same",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The tokens in a row. The last one, it, sends a line to each token before it. The line to card is thick, the others are thin. Then the word attention comes in below.",
+   "lines": [
+    "The token “it” does the same with the tokens before it.",
+    "It looks at the tokens card, was, declined and because, one after the other.",
+    "It takes most from the token that matches best, and here that is card.",
+    "It takes a little from the others.",
+    "After this, its numbers have a part of the meaning of card.",
+    "This step is called attention, because the token listens more to one word than to the others."
+   ]
+  },
+  {
+   "title": "A question, a name, an answer",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "Three rows. At the left Grace or the plumber with a card of words, at the right the token with a small list: query, key, value.",
+   "lines": [
+    "For this, each token makes three lists of numbers, and each list has its own job.",
+    "The query is the question that a token brings, as Grace asks: who knows about a leak?",
+    "The key says what a token is, as a guest says: I am a plumber.",
+    "The value is what a token gives, as the plumber gives advice.",
+    "Nobody writes these lists by hand.",
+    "The model learns in its training how to make them."
+   ]
+  },
+  {
+   "title": "One score for each token",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The query of it at the left: 3.0, 0.4, 0.0. At the right the keys of the five tokens, one row each. The scores fill in: 1.73, 0.02, 0.58, 0.05, 0.87.",
+   "lines": [
+    "Look at the numbers of a small example.",
+    "The program compares the query of “it” with the key of card: the score is one point seven three.",
+    "It multiplies the numbers in pairs, adds them, and divides the sum to keep it small.",
+    "With the key of was, the score is almost zero.",
+    "It does this for each token, and also for the token “it” itself.",
+    "A high score means that the question and the key match well."
+   ]
+  },
+  {
+   "title": "Scores become shares",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The same five rows. Next to each score a bar grows: 47.6%, 8.6%, 15.0%, 8.8%, 20.0%. At the bottom one bar of 100% with the five parts.",
+   "lines": [
+    "Then the program changes the scores into shares, and together they are one hundred percent.",
+    "Card gets about forty-eight percent, more than all the others.",
+    "The token “it” keeps twenty percent for itself.",
+    "Declined gets fifteen, and the two other words get about nine each.",
+    "Grace has only one evening too, so a long talk with one guest leaves less time for the others."
+   ]
+  },
+  {
+   "title": "The shares make the mix",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The values as two bars for each token: thing and action. The five values flow into one box: 0.57 thing, 0.18 action. The box goes into the token it.",
+   "lines": [
+    "With these shares, the program mixes the values.",
+    "In this example, a value has two numbers: how much a thing, and how much an action.",
+    "The value of card is all thing, and the value of declined is mostly action.",
+    "Card has the largest share, so the mix is mostly thing.",
+    "The token “it” adds this mix to its own numbers.",
+    "Now the token knows more than at the start: it means a thing, and most of that comes from card."
+   ]
+  },
+  {
+   "title": "Only the guests who are there",
+   "beat": "SHOW",
+   "shows": "Party and flat",
+   "picture": "The room: a guest who is not there yet stands pale outside the door. Then the table from the program at the right: rows look, columns are looked at, with empty places for the later tokens.",
+   "lines": [
+    "Grace can greet only the guests who are already there.",
+    "She cannot talk to a guest who comes one hour later.",
+    "A token also looks only at the tokens before it and at itself.",
+    "In this table, each row is a token that looks, and a zero is a token that comes later.",
+    "The reason is simple: when a model writes, the next words do not exist yet.",
+    "This rule is called causal mask, because it covers all the later tokens."
+   ]
+  },
+  {
+   "title": "Many rounds side by side",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One small grid becomes a row of grids with the name heads. Then three layers above each other with arrows from one to the next.",
+   "lines": [
+    "One such round finds only one kind of match.",
+    "So a model does many of them side by side, and each one is called a head.",
+    "Each head learns to look for something else.",
+    "One older large model, GPT-3, has ninety-six heads in each layer.",
+    "The next layer starts with the new numbers, and does it all again.",
+    "Large models have dozens of these layers."
+   ]
+  },
+  {
+   "title": "Twice the text, four times the work",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "Two rings of guests, 10 and 20, with a line for each greeting: 45 and 190. Then two squares for the tokens: 1,000 and 2,000, the second one four times as large.",
+   "lines": [
+    "Now count all the greetings at a party.",
+    "With ten guests, that is forty-five greetings.",
+    "With twenty guests, it is one hundred ninety, about four times as many.",
+    "With tokens it is the same: one thousand tokens need about five hundred thousand scores.",
+    "Two thousand tokens need about two million.",
+    "This is one reason why long texts are slow, and why each model has a limit."
+   ]
+  },
+  {
+   "title": "Nobody says hello twice",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "The room: a new guest comes and goes round, the others stay. Then the flat row: the saved keys and values of the old tokens in a box, and only the new token makes a new pair.",
+   "lines": [
+    "When a new guest comes, the other guests do not greet each other again.",
+    "A model that writes an answer adds one token after the other.",
+    "The keys and values of the older tokens do not change, because they cannot see the new one.",
+    "So the program saves them, and only the new token makes its own.",
+    "This store is the KV cache: K is for key, V is for value, and a cache keeps things for later.",
+    "It saves much time, but it needs more memory with each new token."
+   ]
+  },
+  {
+   "title": "A large party, short talks",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "The share bar of a small party and of a large party: the part of the plumber gets thin. Then a long prompt with one rule in the middle that turns pale.",
+   "lines": [
+    "At a very large party, Grace has only a short time for each guest.",
+    "So the talk with the plumber gets short too.",
+    "In a long text, the shares get small in the same way.",
+    "Then an important rule in the middle can get very little weight.",
+    "One thing is different: Grace can skip a guest, but a token scores each token before it.",
+    "And the shares do not explain why a model gave an answer, because most heads are hard to read."
+   ]
+  },
+  {
+   "title": "Give it less to read",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The pairs one last time: guest and token, question and query, job and key, advice and value. Then the message of Grace with the right answer. Then a long prompt that gets shorter, with its rule at the start.",
+   "lines": [
+    "So a guest is a token, and the question of Grace is the query.",
+    "The job that a guest says is the key, and the advice is the value.",
+    "In this way, the word “it” finds the card, and the bank can offer Grace a new one.",
+    "Now open the longest prompt that you use.",
+    "Take out all the text that does not help with the question.",
+    "Then look for your most important rule, and do not leave it in the middle."
+   ]
+  }
+ ]
+}

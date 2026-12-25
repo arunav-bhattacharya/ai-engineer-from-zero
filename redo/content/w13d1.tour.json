@@ -1,0 +1,118 @@
+{
+ "lesson": "w13d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w13d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One line is not enough",
+   "beats": [
+    {
+     "text": "Ana asks the helper if she can schedule a payment for next year."
+    },
+    {
+     "text": "The helper answers that it does not know."
+    },
+    {
+     "text": "Zoe has only one log line for the whole turn, and it names no step."
+    },
+    {
+     "text": "But three steps ran: the router, the search and the answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The problem",
+    "One line for each turn cannot name the step that failed."
+   ]
+  },
+  {
+   "title": "A span for each step",
+   "beats": [
+    {
+     "text": "So the whole turn gets a span, a small timed record."
+    },
+    {
+     "text": "Each step opens its own span, and it finds its parent by itself."
+    },
+    {
+     "text": "When a step ends, its span writes the time and one line."
+    },
+    {
+     "text": "If a step fails, its span keeps the error, and the tree stays complete."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The span that you are inside becomes the parent of the next one."
+   ]
+  },
+  {
+   "title": "Numbers, not words",
+   "beats": [
+    {
+     "text": "A span keeps numbers: the model, the tokens and the time."
+    },
+    {
+     "text": "It leaves out the words of Ana, because they can hold private data."
+    },
+    {
+     "text": "For a test with fake data, Zoe can turn the text on."
+    },
+    {
+     "text": "Even then, a mask hides card numbers, but it never touches the ids."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Record the numbers. Ask for the text only on fake data."
+   ]
+  },
+  {
+   "title": "Find the right trace",
+   "beats": [
+    {
+     "text": "A small viewer reads the file and prints each turn as a tree."
+    },
+    {
+     "text": "With one option, it shows only the turns where a step went wrong."
+    },
+    {
+     "text": "A web viewer is a choice, and a hosted one counts every span."
+    },
+    {
+     "text": "One pay request uses 8 units there, so Zoe counts before she chooses.",
+     "say": "One pay request uses eight units there, so Zoe counts before she chooses."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Read the file first. Add a web viewer only when you need one."
+   ]
+  },
+  {
+   "title": "Read from the top",
+   "beats": [
+    {
+     "text": "Zoe opens the tree of Ana, and she reads it from the top."
+    },
+    {
+     "text": "The router chose the right path, so she goes on."
+    },
+    {
+     "text": "The search found the rule: at most 60 days ahead.",
+     "say": "The search found the rule: at most sixty days ahead."
+    },
+    {
+     "text": "The answer step had this rule and still refused, so she repairs that step."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Stop at the first step that looks wrong."
+   ]
+  }
+ ]
+}

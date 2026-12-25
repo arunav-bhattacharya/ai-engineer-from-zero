@@ -1,0 +1,131 @@
+{
+ "lesson": "w07d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w07d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A wrong citation",
+   "beats": [
+    {
+     "text": "The bot of Victor says that the late fee is 30 dollars, and it cites source 5.",
+     "say": "The bot of Victor says that the late fee is thirty dollars, and it cites source five."
+    },
+    {
+     "text": "But the search sent only 4 chunks.",
+     "say": "But the search sent only four chunks."
+    },
+    {
+     "text": "A few lines of code catch this fault, free and the same each time."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Code first, judge second, with a human at the root of both."
+   ]
+  },
+  {
+   "title": "Rules that code can check",
+   "beats": [
+    {
+     "text": "Victor looks at his groups of failures, and many of them are plain rules."
+    },
+    {
+     "text": "Code can check the format, the source and the facts that must appear."
+    },
+    {
+     "text": "Code also finds what must never appear, such as a card number."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "For agents, check the end state, not the order of tool calls."
+   ]
+  },
+  {
+   "title": "One check, one rule",
+   "beats": [
+    {
+     "text": "Each check is one small function with one rule, and it gives a reason."
+    },
+    {
+     "text": "A case passes only if every check passes."
+    },
+    {
+     "text": "A check can have bugs too, so Victor tests it with three answers."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A buggy check reports wrong verdicts with full confidence."
+   ]
+  },
+  {
+   "title": "Traps in the text",
+   "beats": [
+    {
+     "text": "One rule looks for $3, and it also finds it inside $30.",
+     "say": "One rule looks for three dollars, and it also finds that text inside thirty dollars."
+    },
+    {
+     "text": "A guard repairs this: no digit can stand before or after the number."
+    },
+    {
+     "text": "When a check fails a good answer, Victor repairs the check."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A check that fails a good answer is a wrong check."
+   ]
+  },
+  {
+   "title": "A reference answer",
+   "beats": [
+    {
+     "text": "Some cases have a reference answer, and a score counts the shared words."
+    },
+    {
+     "text": "A right answer in new words gets only 0.12.",
+     "say": "A right answer in new words gets only zero point one two."
+    },
+    {
+     "text": "The wrong answer, $300, gets 0.80.",
+     "say": "The wrong answer, three hundred dollars, gets zero point eight."
+    },
+    {
+     "text": "So the score is a signal, and a code check must guard the fact."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Word overlap and embeddings miss flipped facts."
+   ]
+  },
+  {
+   "title": "Stop it or count it",
+   "beats": [
+    {
+     "text": "The card check can also run before the customer sees the reply."
+    },
+    {
+     "text": "Then it is a guardrail, and it blocks the reply."
+    },
+    {
+     "text": "After the replies, the same check is an evaluator that counts the failures."
+    },
+    {
+     "text": "One leaked card number is enough to stop the build."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Log each time that a guardrail fires. A false alarm is a bug in production."
+   ]
+  }
+ ]
+}

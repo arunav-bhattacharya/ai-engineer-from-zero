@@ -1,0 +1,137 @@
+{
+ "lesson": "w06d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The code gets lost",
+   "beats": [
+    {
+     "text": "A payment of Sam comes back, so he asks about the code R03.",
+     "say": "A payment of Sam comes back, so he asks about the code R zero three."
+    },
+    {
+     "text": "The search compares meaning, and all 20 texts say almost the same.",
+     "say": "The search compares meaning, and all twenty texts say almost the same."
+    },
+    {
+     "text": "The right text comes at place 6, but the model reads only the first 4.",
+     "say": "The right text comes at place six, but the model reads only the first four."
+    },
+    {
+     "text": "So the bot says that it does not know the code."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The right text exists. A short code changes its vector only a little."
+   ]
+  },
+  {
+   "title": "Rare words weigh more",
+   "beats": [
+    {
+     "text": "An older kind of search looks for each word of the question."
+    },
+    {
+     "text": "R03 is in only one text, so this word weighs a lot.",
+     "say": "R zero three is in only one text, so this word weighs a lot."
+    },
+    {
+     "text": "Now the right text is at place 2.",
+     "say": "Now the right text is at place two."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The fewer texts a word is in, the higher its weight."
+   ]
+  },
+  {
+   "title": "Opposite blind spots",
+   "beats": [
+    {
+     "text": "Next, Sam asks a question without a code, in everyday words."
+    },
+    {
+     "text": "The right text uses other words, so the word search does not find it."
+    },
+    {
+     "text": "The search by meaning finds it, at place 4.",
+     "say": "The search by meaning finds it, at place four."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Exact words and meaning fail in opposite places. Run both searches."
+   ]
+  },
+  {
+   "title": "Merge by place",
+   "beats": [
+    {
+     "text": "For the question about R03, the app now has two lists.",
+     "say": "For the question about R zero three, the app now has two lists."
+    },
+    {
+     "text": "The merge forgets the scores, and it uses only the place in each list."
+    },
+    {
+     "text": "The right text is on both lists, so it moves to place 3.",
+     "say": "The right text is on both lists, so it moves to place three."
+    },
+    {
+     "text": "The model reads it, and Sam gets the reason."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A good place on both lists beats a first place on one list."
+   ]
+  },
+  {
+   "title": "Count on your own questions",
+   "beats": [
+    {
+     "text": "In a test with 40 questions, the word search is right 31 times.",
+     "say": "In a test with forty questions, the word search is right thirty-one times."
+    },
+    {
+     "text": "The search by meaning is right 26 times.",
+     "say": "The search by meaning is right twenty-six times."
+    },
+    {
+     "text": "The merge is right 33 times, and that is the best total.",
+     "say": "The merge is right thirty-three times, and that is the best total."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The merge does not win each time. Count with real questions from your users."
+   ]
+  },
+  {
+   "title": "Run it inside Postgres",
+   "beats": [
+    {
+     "text": "One query in Postgres can run both searches and the merge."
+    },
+    {
+     "text": "But its own word search gives a rare word no extra weight."
+    },
+    {
+     "text": "For that, add an extension with the real formula."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The full-text search of Postgres is not BM25."
+   ]
+  }
+ ]
+}

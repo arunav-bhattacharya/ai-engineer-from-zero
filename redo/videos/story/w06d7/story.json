@@ -1,0 +1,270 @@
+{
+ "slug": "w06d7-concept",
+ "lesson": "w06d7",
+ "title": "Review: how to improve a RAG bot",
+ "claim": "Measure first, find the stage that failed, and repair only that stage.",
+ "idea": "In an interview, Kate gets one question: how do you improve a RAG bot that gives wrong answers? She does not list all repairs. She measures, and for each wrong answer she asks where the right text is. A mechanic works in the same way: he asks when the noise comes, and then he looks at one part. When studies disagree, she names both and measures on her own data.",
+ "map": [
+  [
+   "The symptom of the bot",
+   "The noise of the car"
+  ],
+  [
+   "The stage: docs, search or answer",
+   "The part of the car"
+  ],
+  [
+   "The repair of one stage",
+   "The new brake pad"
+  ]
+ ],
+ "limits": [
+  "The parts of a car stay the same. The docs, the users and the models of a bot change each month, so the test must run again. Step 4 says it.",
+  "The questions, the counts and the scores on the screen are examples, if the note says so."
+ ],
+ "poster": "6.6",
+ "say": {},
+ "steps": [
+  {
+   "title": "One question in the interview",
+   "beat": "QUESTION",
+   "shows": "Both",
+   "picture": "Kate at the table of the interviewer. The question. A RAG bot: docs, bot, model. Then a long list of repairs without an order.",
+   "lines": [
+    "Kate has a job interview, and she gets one question.",
+    "Your RAG bot gives wrong answers.",
+    "How do you improve it?",
+    "A RAG bot searches your docs, and a model answers from the pieces of text that it finds.",
+    "Kate knows many ways to repair such a bot.",
+    "But if she names them all, she only shows that she can remember a list.",
+    "How does she show that she can choose the right one?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Measure first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The log. Real questions come out of it, and each one gets the doc with its answer. Then the number to beat.",
+   "lines": [
+    "Kate starts with a measurement, and not with a repair.",
+    "She collects twenty to thirty real questions from the logs.",
+    "For each question, she notes the doc that holds the answer.",
+    "Now each later step has a number to beat."
+   ]
+  },
+  {
+   "title": "The search, step by step",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A follow-up becomes a full question. Docs with a lock go away. Two lists become one, and a second model sorts it.",
+   "lines": [
+    "Then she walks through the search.",
+    "The bot turns a follow-up into a full question.",
+    "It keeps only the docs that this user can see.",
+    "It searches wide, by keywords and by meaning, and it joins the two lists.",
+    "If the numbers support it, a second model sorts the results again.",
+    "This is called reranking."
+   ]
+  },
+  {
+   "title": "The answer, and the log",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The answer step: refuse, name the source, check it in code, log. At the right the whole list grows.",
+   "lines": [
+    "Last comes the answer.",
+    "The bot refuses when nothing fits.",
+    "If not, it answers and names its sources, and code checks that these sources exist.",
+    "It also logs every step.",
+    "Say these steps aloud until you need no notes.",
+    "Measure first, and measure again after every change."
+   ]
+  },
+  {
+   "title": "Where is the right text?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One wrong answer and one question. Three ways: write the doc, repair the search, repair the answer step.",
+   "lines": [
+    "Now Kate gets one wrong answer.",
+    "Before she changes any code, she asks a single question: where is the right text?",
+    "Three answers are possible.",
+    "If no doc has the text, she writes the doc.",
+    "If a doc has it, but the search did not bring it to the model, she repairs the search.",
+    "If the model had it and still failed, she repairs the answer step."
+   ]
+  },
+  {
+   "title": "One noise, one part",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A car workshop. Kate and the mechanic. The noise comes only at the brakes, so he looks at the brakes first.",
+   "lines": [
+    "Kate knows this way of work from her own car.",
+    "One day the car made a loud noise, so she drove it to a mechanic.",
+    "He did not change every part of the car.",
+    "He asked one question: when does the noise come?",
+    "It came only when Kate used the brakes.",
+    "So he looked at the brakes first, and he found a worn brake pad."
+   ]
+  },
+  {
+   "title": "From the symptom to the repair",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table that fills: symptom, stage, repair. Three rows from the page.",
+   "lines": [
+    "In the bot, the symptom is the noise, and the stage is the part.",
+    "Then the symptom points to the repair.",
+    "The bot misses an exact error code?",
+    "Add a keyword search.",
+    "The right text comes only in place eight?",
+    "Search wider, and rerank.",
+    "The bot invents sources?",
+    "Check them in code."
+   ]
+  },
+  {
+   "title": "Faults before the search",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "An index with an old page, an answer that is cut across two pieces, and a page that nobody wrote.",
+   "lines": [
+    "Some faults start before the search runs.",
+    "An old page can still be in the index, or an answer can sit across two pieces.",
+    "No search can find a page that nobody wrote."
+   ]
+  },
+  {
+   "title": "Two studies disagree",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The question of the interviewer. Then two studies side by side: one with fewer failures, one with a worse result.",
+   "lines": [
+    "The interviewer goes on with the next question.",
+    "Does reranking help every search?",
+    "Pause, and make a guess.",
+    "What is the honest answer?",
+    "The honest answer is that it depends on your data.",
+    "One study, from Anthropic, saw that reranking cut the failures of the search.",
+    "Another study saw that reranking hurt a search that was already strong."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Three steps for an honest answer",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Name both, say what differs, measure. Below it her own questions run two times, with reranking and without it.",
+   "lines": [
+    "Kate does not choose the study that she likes.",
+    "She names both results.",
+    "She says what differs between them: here, how strong the first search was.",
+    "Then she says how she measures it.",
+    "She runs her own questions with reranking and without it, and she compares the scores.",
+    "The same three steps work for every topic where experts disagree.",
+    "Name both results, say what differs, and say how you measure it."
+   ]
+  },
+  {
+   "title": "Older ideas in the prompt",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A long prompt: sources with ids, the refusal sentence, the question at the end. The middle gets less attention.",
+   "lines": [
+    "Kate also explains why her fixes work, because each one uses an older idea.",
+    "From the lessons on prompts, she takes the source ids.",
+    "She also takes one exact sentence for a refusal.",
+    "Code can find that sentence, because it never changes.",
+    "And a model gives less attention to text in the middle of a long prompt.",
+    "That is one reason to rerank."
+   ]
+  },
+  {
+   "title": "A lowest score, and a first test set",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Search results on a scale with a lowest score. Then the log gives the questions of the test set.",
+   "lines": [
+    "From the first RAG lessons, she takes a lowest score for the search.",
+    "Below that score, the bot refuses.",
+    "Her work also helps with the next step, the evals.",
+    "An eval is a repeatable test for an AI feature.",
+    "The questions in her log become the start of a test set."
+   ]
+  },
+  {
+   "title": "A real source is not enough",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The answer and its source. Code finds the id. Only an eval compares the claim with the text.",
+   "lines": [
+    "One limit stays.",
+    "Code can check that a source exists.",
+    "It takes an eval to check that the source supports the answer."
+   ]
+  },
+  {
+   "title": "A count needs every row",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "All bills as a table. The search takes four of them. A database query counts all, with walls around it.",
+   "lines": [
+    "Some questions need another tool.",
+    "A user asks how many bills are overdue.",
+    "The search brings back a few rows, but a count needs every row.",
+    "So the bot needs a database query.",
+    "The model writes that query, and code puts walls around it.",
+    "It can only read, and it has a limit on rows and time."
+   ]
+  },
+  {
+   "title": "A framework and a cache",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars for the code, the hidden choices. Then the cache with its three checks.",
+   "lines": [
+    "The second tool is a framework.",
+    "It saves about half of the code, but it hides choices, such as how many pieces the model reads.",
+    "Kate checks these choices before she uses it.",
+    "The third is a cache, a store of earlier answers.",
+    "An old answer is safe only when three things are true.",
+    "The question is close enough.",
+    "The reader has the same rights.",
+    "And each source is still current."
+   ]
+  },
+  {
+   "title": "Each technique has a price",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Parts come onto a line one by one, and time and cost grow. Only a failure opens the door for the next part.",
+   "lines": [
+    "Each new technique adds time, cost and parts.",
+    "Add one only when a failure asks for it."
+   ]
+  },
+  {
+   "title": "Kate chooses one repair",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "The interview again. The short answer of Kate as a list, then the lab.",
+   "lines": [
+    "Kate does not list every fix.",
+    "She shows how she chooses one.",
+    "Measure first, on real questions.",
+    "For each wrong answer, ask where the right text is, because that names the stage to repair.",
+    "When studies disagree, name both, and measure on your own data.",
+    "And add a new technique only for a failure that you saw.",
+    "Now go to the lab on the page.",
+    "Rebuild the core of the search from memory, and run the check until all nine tests pass."
+   ]
+  }
+ ],
+ "fine": [
+  "reranking"
+ ]
+}

@@ -1,0 +1,364 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.169
+Zoe gets a new task: she must build a helper that answers questions about bills.
+
+00:00:05.869 --> 00:00:07.038
+She knows backend code.
+
+00:00:07.738 --> 00:00:13.163
+But each guide that she opens starts with a different word: RAG, agents, evals.
+
+00:00:13.863 --> 00:00:17.021
+So before she writes code, she needs one map of the whole field.
+
+00:00:19.221 --> 00:00:21.067
+Zoe does not train a model.
+
+00:00:21.767 --> 00:00:26.474
+A model is a program that learned its behavior from data, and a large lab trained it.
+
+00:00:27.174 --> 00:00:30.624
+She calls it from her code, and she builds a reliable product around it.
+
+00:00:31.324 --> 00:00:36.491
+Most of this work is familiar to her: AP Is, queues, logs and cost limits.
+
+00:00:37.191 --> 00:00:38.688
+The model is the new part.
+
+00:00:39.388 --> 00:00:41.640
+It can give two different answers to the same input.
+
+00:00:42.340 --> 00:00:44.912
+It can also sound sure, and be wrong.
+
+00:00:47.112 --> 00:00:51.496
+The office of Zoe has too much work, so an agency sends a worker.
+
+00:00:52.196 --> 00:00:54.345
+Each day, the agency sends another person.
+
+00:00:55.045 --> 00:00:57.273
+This person reads a lot, and writes well.
+
+00:00:57.973 --> 00:01:01.253
+But they know nothing about the company, and nothing about yesterday.
+
+00:01:01.953 --> 00:01:03.363
+The model is like this worker.
+
+00:01:04.063 --> 00:01:06.713
+So one model call is in the middle of the map.
+
+00:01:07.413 --> 00:01:09.135
+The other areas help that call.
+
+00:01:11.335 --> 00:01:15.811
+The helper sends text, and the model writes the answer one token at a time.
+
+00:01:16.511 --> 00:01:19.598
+A token is a short word, or a part of a long word.
+
+00:01:20.298 --> 00:01:24.870
+For each step, the model gives a probability to every possible next token.
+
+00:01:25.570 --> 00:01:26.867
+Then one of them is picked.
+
+00:01:27.567 --> 00:01:30.483
+That is why the same question can get two different answers.
+
+00:01:32.683 --> 00:01:34.862
+Zoe tells the model her name in one call.
+
+00:01:35.562 --> 00:01:38.759
+In the next call, she asks only: what is my name?
+
+00:01:39.459 --> 00:01:41.017
+Pause, and make a guess.
+
+00:01:44.017 --> 00:01:45.006
+What does the model say?
+
+00:01:45.706 --> 00:01:46.553
+It cannot know.
+
+00:01:47.253 --> 00:01:51.005
+Each call starts from zero, and a chat never changes the model.
+
+00:01:51.705 --> 00:01:56.501
+A chat app only seems to remember, because it sends the whole conversation again each time.
+
+00:01:58.701 --> 00:02:01.134
+A prompt is the text that you send to the model.
+
+00:02:01.834 --> 00:02:05.899
+In the office, it is the task note that Zoe puts on the desk.
+
+00:02:06.599 --> 00:02:09.648
+Her first note says only: answer the customer.
+
+00:02:10.348 --> 00:02:13.352
+The worker is able, but knows nothing about the product.
+
+00:02:14.052 --> 00:02:15.672
+So the worker must guess the rest.
+
+00:02:17.872 --> 00:02:20.919
+So she adds the task, the facts and the rules.
+
+00:02:21.619 --> 00:02:27.009
+She also says what form the answer has, and what to say when the model is not sure.
+
+00:02:27.709 --> 00:02:29.714
+That last part stops a guess.
+
+00:02:30.414 --> 00:02:33.783
+A small change in the words can change the output a lot.
+
+00:02:34.483 --> 00:02:37.339
+So she keeps each prompt in a file, with a version.
+
+00:02:38.039 --> 00:02:40.811
+She changes one thing at a time, and then she tests again.
+
+00:02:43.011 --> 00:02:45.185
+A customer asks about a late fee.
+
+00:02:45.885 --> 00:02:50.009
+The worker of today never read the fee policy, so they can only guess.
+
+00:02:50.709 --> 00:02:54.683
+So Zoe puts the right binder on the desk, open at the right page.
+
+00:02:55.383 --> 00:02:57.066
+RAG does the same for the model.
+
+00:02:57.766 --> 00:03:01.635
+It finds the right text first, and then the model answers from that text.
+
+00:03:03.835 --> 00:03:07.602
+Before any question, the code divides the documents into small chunks.
+
+00:03:08.302 --> 00:03:11.869
+For each chunk, it stores a list of numbers that stands for the meaning.
+
+00:03:12.569 --> 00:03:16.049
+When a question comes, the code finds the chunks with the nearest meaning.
+
+00:03:16.749 --> 00:03:18.268
+It puts them into the prompt.
+
+00:03:18.968 --> 00:03:23.400
+But the search can bring the wrong chunk, and then the answer is wrong too.
+
+00:03:24.100 --> 00:03:27.402
+So when an answer is wrong, check first what the search found.
+
+00:03:29.602 --> 00:03:33.496
+One good answer proves little, because the next one can be different.
+
+00:03:34.196 --> 00:03:35.856
+So Zoe writes evals.
+
+00:03:36.556 --> 00:03:41.629
+An eval is a set of realistic questions, with a check that gives each answer a pass or a fail.
+
+00:03:42.329 --> 00:03:45.413
+Take a task that passes in seventy-five percent of its runs.
+
+00:03:46.113 --> 00:03:49.955
+The chance that it passes three times in a row is only about forty-two percent.
+
+00:03:52.155 --> 00:03:56.419
+Before she writes a check, Zoe reads thirty or more real records of the helper.
+
+00:03:57.119 --> 00:04:01.981
+She notes each failure, puts the notes in groups, and repairs the largest group first.
+
+00:04:02.681 --> 00:04:04.616
+Then each group gets a check of its own.
+
+00:04:05.316 --> 00:04:09.231
+She runs the evals after each change, so a new fault shows at once.
+
+00:04:11.431 --> 00:04:14.589
+Now a customer asks: did my payment go through?
+
+00:04:15.289 --> 00:04:16.742
+No document knows this.
+
+00:04:17.442 --> 00:04:19.429
+The model must ask for a tool.
+
+00:04:20.129 --> 00:04:22.398
+A tool is a function in the code of Zoe.
+
+00:04:23.098 --> 00:04:25.169
+She sends the model a description of it.
+
+00:04:25.869 --> 00:04:28.517
+The model replies with a request to use the tool.
+
+00:04:29.217 --> 00:04:31.924
+Her code checks the request, and runs the function.
+
+00:04:32.624 --> 00:04:34.745
+Then the result goes back to the model.
+
+00:04:36.945 --> 00:04:39.725
+An agent repeats this loop until the task is done.
+
+00:04:40.425 --> 00:04:44.425
+The model chooses each next step, so each run can be different.
+
+00:04:45.125 --> 00:04:47.768
+If you know the steps before, write them in normal code.
+
+00:04:48.468 --> 00:04:50.777
+That is cheaper, and easier to test.
+
+00:04:51.477 --> 00:04:56.533
+A confused agent can repeat its loop without an end, so give it a step limit and a cost limit.
+
+00:04:57.233 --> 00:04:58.731
+And remember who acts.
+
+00:04:59.431 --> 00:05:02.133
+The model only asks, and your code does the work.
+
+00:05:04.333 --> 00:05:06.682
+Then a second app wants the same tools.
+
+00:05:07.382 --> 00:05:10.821
+For this, Zoe uses MCP, an open standard.
+
+00:05:11.521 --> 00:05:15.465
+She writes one server for her tools, and each app that knows the standard can use them.
+
+00:05:16.165 --> 00:05:17.733
+Her code still checks each call.
+
+00:05:19.933 --> 00:05:22.315
+Her manager asks for a team of agents.
+
+00:05:23.015 --> 00:05:24.499
+The evidence goes two ways.
+
+00:05:25.199 --> 00:05:29.773
+In one study by Anthropic, the workers of a team searched at the same time.
+
+00:05:30.473 --> 00:05:33.279
+The team did much better than one agent on research.
+
+00:05:33.979 --> 00:05:37.108
+It also used about fifteen times the tokens of a chat.
+
+00:05:37.808 --> 00:05:41.856
+In a study by Google, each step of a task needed the step before it.
+
+00:05:42.556 --> 00:05:44.989
+There, every team did worse than one agent.
+
+00:05:45.689 --> 00:05:47.906
+A payment is a task of that second kind.
+
+00:05:48.606 --> 00:05:51.439
+So divide a task only when its parts can run alone.
+
+00:05:53.639 --> 00:05:57.094
+Real users bring many calls, and small prices become large.
+
+00:05:57.794 --> 00:06:01.495
+In the example of the page, the helper gets one hundred thousand calls a day.
+
+00:06:02.195 --> 00:06:06.798
+A larger model costs seven hundred dollars a day, and a small one costs thirty-five.
+
+00:06:07.498 --> 00:06:10.015
+A user also says that the helper was wrong.
+
+00:06:10.715 --> 00:06:15.141
+So Zoe records each step of a request in a trace, and the trace shows the reason.
+
+00:06:17.341 --> 00:06:20.612
+Her code also checks what goes in and what comes out.
+
+00:06:21.312 --> 00:06:23.402
+It hides a card number, for example.
+
+00:06:24.102 --> 00:06:25.242
+One risk is new.
+
+00:06:25.942 --> 00:06:29.650
+Text that the model reads can hide an order, and the model can obey it.
+
+00:06:30.350 --> 00:06:32.094
+No filter repairs this fully.
+
+00:06:32.794 --> 00:06:34.949
+So never give one agent these three together.
+
+00:06:35.649 --> 00:06:38.991
+Private data, text from outside, and a way to send data out.
+
+00:06:41.191 --> 00:06:44.177
+Fine-tuning is the only area that changes the model itself.
+
+00:06:44.877 --> 00:06:47.822
+It trains the model a little more, on your own examples.
+
+00:06:48.522 --> 00:06:49.732
+Zoe tries it last.
+
+00:06:50.432 --> 00:06:53.799
+A better prompt comes first, for the words and the form of an answer.
+
+00:06:54.499 --> 00:06:58.704
+RAG comes next, for facts, and tools come after that, for actions.
+
+00:06:59.404 --> 00:07:02.986
+A document changes in minutes, but a tuned model needs new training.
+
+00:07:03.686 --> 00:07:06.642
+And without evals, she cannot know if the new model is better.
+
+00:07:08.842 --> 00:07:11.978
+Now the map is complete, and one worker sits in the middle.
+
+00:07:12.678 --> 00:07:16.210
+The prompt is the note, and RAG brings the right binder.
+
+00:07:16.910 --> 00:07:21.054
+A tool is a request form: the worker asks, and the office does the work.
+
+00:07:21.754 --> 00:07:24.931
+Evals review the answers, and production keeps a log of each step.
+
+00:07:25.631 --> 00:07:29.016
+Fine-tuning sends the worker to a training course, and it comes last.
+
+00:07:29.716 --> 00:07:31.779
+But a real worker learns during the day.
+
+00:07:32.479 --> 00:07:36.739
+The model remembers nothing between calls, so your code sends all that it needs.
+
+00:07:38.939 --> 00:07:43.639
+The course goes through each area again, slowly, with code that runs.
+
+00:07:44.339 --> 00:07:47.136
+At the end, Zoe has a bill helper that she can show.
+
+00:07:47.836 --> 00:07:51.020
+On a busy day, read the lesson and do its test.
+
+00:07:51.720 --> 00:07:53.514
+Do the larger task later.
+
+00:07:54.214 --> 00:07:56.996
+Now take a sheet of paper, and draw this map from memory.
+
+00:07:57.696 --> 00:07:59.687
+Then compare it with the diagram on the page.

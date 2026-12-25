@@ -1,0 +1,124 @@
+{
+ "lesson": "w03d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The bot forgets Sam",
+   "beats": [
+    {
+     "text": "Sam tells the bot a name and the date of a bill."
+    },
+    {
+     "text": "Then Sam asks for the name, and your code sends only that question."
+    },
+    {
+     "text": "The model keeps nothing between two calls, so it does not know Sam."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Each call starts from zero. The model sees only this one request."
+   ]
+  },
+  {
+   "title": "Your code keeps the list",
+   "beats": [
+    {
+     "text": "So your code keeps the chat in one list."
+    },
+    {
+     "text": "Each call sends the full list, and now the model knows Sam."
+    },
+    {
+     "text": "But the list grows. By turn 10, one call sends 19 messages.",
+     "say": "But the list grows. By turn ten, one call sends nineteen messages."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Append the question, send the full list, append the reply."
+   ]
+  },
+  {
+   "title": "Who said what",
+   "beats": [
+    {
+     "text": "Each message has a role: a question from the user, or a reply from the assistant."
+    },
+    {
+     "text": "The system role holds the rules, such as: never promise a refund."
+    },
+    {
+     "text": "Sam asks in a clever way, and the model promises a refund."
+    },
+    {
+     "text": "A rule is only a strong hint, so a check in your code stops it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A rule that must hold needs a check in code."
+   ]
+  },
+  {
+   "title": "A place for the rules",
+   "beats": [
+    {
+     "text": "Your helper file takes the rules one time, for each provider."
+    },
+    {
+     "text": "For Claude, the rules go in a field next to the list."
+    },
+    {
+     "text": "For most other models, the rules are the first message of the list."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Send the rules in each call. The model does not keep them."
+   ]
+  },
+  {
+   "title": "Why the model stopped",
+   "beats": [
+    {
+     "text": "Each reply also says why the model stopped. A normal end is what you want."
+    },
+    {
+     "text": "If the reply hits your cap, the text is cut off."
+    },
+    {
+     "text": "With thinking on, the thinking can use the whole cap, and the answer is empty."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the stop reason before you trust the text."
+   ]
+  },
+  {
+   "title": "What stays, what changes",
+   "beats": [
+    {
+     "text": "The balance of Sam changes, so do not put it on top of the rules."
+    },
+    {
+     "text": "Put it at the end, next to the question."
+    },
+    {
+     "text": "Now each call starts with the same text, and the answer comes faster."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Think of it as",
+    "A job description that stays, and a new case file for each call."
+   ]
+  }
+ ]
+}

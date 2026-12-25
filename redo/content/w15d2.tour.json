@@ -1,0 +1,90 @@
+{
+ "lesson": "w15d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w15d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Limits and clear failures",
+   "beats": [
+    {
+     "text": "Mia puts a harness around the loop: code that sets limits for each run."
+    },
+    {
+     "text": "Each tool now gets 5 seconds, and each model call counts.",
+     "say": "Each tool now gets five seconds, and each model call counts."
+    },
+    {
+     "text": "A tool that hangs or sends no data now gives a clear FAILED.",
+     "say": "A tool that hangs or sends no data now gives a clear failure."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "\"No record\" is an answer. FAILED means that nobody knows the answer."
+   ]
+  },
+  {
+   "title": "Stop the repeats",
+   "beats": [
+    {
+     "text": "In our case, the helper asks for the same policy text again."
+    },
+    {
+     "text": "The harness does not run it, and points to the earlier result."
+    },
+    {
+     "text": "After two repeats, it takes the tools away, so the model must answer."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Stop an exact repeat in code. Do not ask the model to stop."
+   ]
+  },
+  {
+   "title": "Save and resume",
+   "beats": [
+    {
+     "text": "Before each model call, the harness saves the full state in a file."
+    },
+    {
+     "text": "Mia ends the process in the middle of a run, like a power cut."
+    },
+    {
+     "text": "The next start reads the file, so calls 1 and 2 do not run again.",
+     "say": "The next start reads the file, so calls one and two do not run again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Write a new file, and then swap it in. The old file stays whole."
+   ]
+  },
+  {
+   "title": "More runs finish wrong",
+   "beats": [
+    {
+     "text": "Mia measures the same twelve cases again, and now every run finishes."
+    },
+    {
+     "text": "The helper solves 9 of the 36 runs, only two more than before.",
+     "say": "The helper solves nine of the thirty-six runs, only two more than before."
+    },
+    {
+     "text": "But 27 wrong answers go out now, and before it was 15.",
+     "say": "But twenty-seven wrong answers go out now, and before it was fifteen."
+    },
+    {
+     "text": "So Mia needs one more thing: a check that reads each answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A run that finishes looks better than a run that stops. Without a check, it is worse."
+   ]
+  }
+ ]
+}

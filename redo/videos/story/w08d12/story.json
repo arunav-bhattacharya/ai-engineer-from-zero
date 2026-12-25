@@ -1,0 +1,276 @@
+{
+ "slug": "w08d12-concept",
+ "lesson": "w08d12",
+ "title": "Harness engineering",
+ "claim": "The model picks the next step, and the code around it, the harness, decides how a run ends.",
+ "idea": "The assistant of Kate's bill app calls a payment service that never answers. The clock of the run does not help, because the code reads it only between two steps. In the office of her lawyer, the secretary ends a call after five minutes on hold, and she gives the lawyer a red note. She is the harness: she limits each call, writes down each failure, and keeps the file and the call book.",
+ "map": [
+  [
+   "The model",
+   "The lawyer, who says what to ask next"
+  ],
+  [
+   "The harness",
+   "The secretary"
+  ],
+  [
+   "A tool, such as the payment service",
+   "The bank on the telephone"
+  ],
+  [
+   "The time limit for one tool call",
+   "The five minutes on the display of the telephone"
+  ],
+  [
+   "The clock of the run",
+   "The clock on the wall"
+  ],
+  [
+   "The FAILED result",
+   "The red note"
+  ],
+  [
+   "The saved state",
+   "The file of Kate"
+  ],
+  [
+   "The trace",
+   "The call book"
+  ]
+ ],
+ "limits": [
+  "A lawyer writes no amount that nobody gave, but a model can. Step 14 says it.",
+  "The pending fault and the silent setup of the fault test are only in the lesson.",
+  "The bills and payments are example data of the course. The runs are real runs of qwen3.5:4b on our computer, from the lesson."
+ ],
+ "poster": "5.4",
+ "say": {
+  "SDK": "S D K"
+ },
+ "fine": [
+  "could",
+  "morning",
+  "evening",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "during",
+  "engineering"
+ ],
+ "steps": [
+  {
+   "title": "An empty chat",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Kate with her phone. The chat with her question and no answer. At the right the app calls the payment service, and no arrow comes back.",
+   "lines": [
+    "Kate pays two bills with an app, and she asks its assistant about them.",
+    "Did both payments go through, and how much does she still owe?",
+    "The app calls the payment service.",
+    "The service takes the call, but it never answers.",
+    "So Kate looks at an empty chat."
+   ]
+  },
+  {
+   "title": "A clock that does not help",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "A time line of the run: the first call to the model, then the payment service that waits and waits. A mark at 60 seconds that nobody reads, and a mark at 120 seconds where we stopped it.",
+   "lines": [
+    "Does the app have no clock?",
+    "It has one, and each run must end after sixty seconds.",
+    "But the code reads this clock only before it calls the model.",
+    "Now the code waits for the payment service, so it never reaches the clock.",
+    "In our test, we stopped this run by hand after one hundred twenty seconds."
+   ]
+  },
+  {
+   "title": "The office of the lawyer",
+   "beat": "MAP",
+   "shows": "Office",
+   "picture": "A law office. The lawyer sits at the desk with Kate. The secretary sits at the front desk with a telephone. At the right the flat of Kate and the part that she still owes the bank.",
+   "lines": [
+    "Kate knows the same problem from the office of her lawyer.",
+    "She sells her flat, but she still owes the bank a part of its price.",
+    "The lawyer needs the exact amount for the contract.",
+    "So the lawyer says: ask the bank how much Kate still owes.",
+    "The secretary makes this call, because the lawyer talks with Kate."
+   ]
+  },
+  {
+   "title": "Before the call",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The secretary writes in the file of Kate: the contract is read, next: ask the bank. Then she picks up the telephone, and she starts a line in the call book.",
+   "lines": [
+    "But the secretary does more than make a call.",
+    "First she writes in the file of Kate what is done, and what comes next.",
+    "Then she calls the bank.",
+    "And each call gets one line in the call book, because Kate pays for the time."
+   ]
+  },
+  {
+   "title": "Only music",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The telephone, large, with its display. The bank says one moment, then music. The clock on the wall is far away. The display counts to five minutes, and the secretary ends the call.",
+   "lines": [
+    "The bank says: one moment, please. Then only music plays.",
+    "A clock hangs on the wall, but nobody looks at it during a call.",
+    "The telephone helps more, because its display shows the minutes of this call.",
+    "After five minutes, the secretary ends the call."
+   ]
+  },
+  {
+   "title": "The red note",
+   "beat": "SHOW",
+   "shows": "Office",
+   "picture": "The secretary writes a red note. The note goes to the desk of the lawyer. The lawyer tells Kate that the amount is not known today.",
+   "lines": [
+    "Now the lawyer must know what happened.",
+    "So the secretary writes a red note: no answer from the bank, do not guess.",
+    "She puts it on the desk of the lawyer.",
+    "The lawyer tells Kate that nobody knows the amount today.",
+    "Kate hoped for a number, but this answer is true."
+   ]
+  },
+  {
+   "title": "The same in the app",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Two columns, the office at the left and the app at the right: lawyer and model, secretary and the code around the model, bank and tool, five minutes and the time limit, red note and FAILED, file and saved state, call book and trace.",
+   "lines": [
+    "An AI app can work like this office.",
+    "The lawyer is the model, because it says what to ask next.",
+    "The secretary is the code around the model.",
+    "The bank is a tool, such as the payment service.",
+    "The five minutes are the time limit for one tool call.",
+    "The red note is a result that starts with the word failed.",
+    "The file is the saved state, and the call book is the trace."
+   ]
+  },
+  {
+   "title": "The word harness",
+   "beat": "TERM",
+   "shows": "Both",
+   "picture": "A horse with its straps in front of a cart, and a driver who holds the straps. Next to it: a model with the code around it.",
+   "lines": [
+    "The code around the model has a name: the harness.",
+    "On a farm, a harness is the set of straps on a horse.",
+    "The horse has the power, but the straps connect it to the cart.",
+    "And with the straps, the driver can stop the horse.",
+    "In the same way, the harness connects the model to its tools, and it can stop the run.",
+    "So an agent is a model plus its harness."
+   ]
+  },
+  {
+   "title": "A limit for each call",
+   "beat": "HOW",
+   "shows": "Code",
+   "picture": "Three real lines of the harness: start the tool in a thread, and wait at most some seconds. Under them the result that the harness writes: FAILED, no answer in 5 seconds.",
+   "lines": [
+    "This is the part of the harness that ends the wait.",
+    "It starts the tool next to the main code, in its own thread.",
+    "The main code waits for the result, but only for five seconds.",
+    "If no result comes, the harness writes one itself.",
+    "It says: failed, no answer in five seconds, do not call it again."
+   ]
+  },
+  {
+   "title": "The same question again",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The real trace of the run: call 1, two tool lines with 5.0 s and error, call 2, stop. Then the real answer of the model.",
+   "lines": [
+    "We ask the question of Kate again, now with this limit.",
+    "The model asks for both payments, and each call stops after five seconds.",
+    "The model reads the two errors, and it does not call the service again.",
+    "It writes that this data is not available now.",
+    "The last line looks like a normal end, and only the trace shows the two errors."
+   ]
+  },
+  {
+   "title": "An empty letter",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "A letter of the bank with OK and an empty amount. Next to it the result of a tool with status ok and no amount. Then two bars: invented answers 45.3 percent and 0.0 percent.",
+   "lines": [
+    "A silent bank is easy to see, but an empty letter is not.",
+    "The bank writes that all is okay, but the letter shows no amount.",
+    "A tool can do the same: its status is okay, but the amount is not there.",
+    "In a large study, models invented an answer in about forty-five percent of such cases.",
+    "After a clear error, they invented no answer.",
+    "So the harness looks for data in each result, and it writes failed if it finds none."
+   ]
+  },
+  {
+   "title": "The file",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "The desk of the secretary is empty, and a colleague opens the file of Kate. Under it the run of the app: call 1, a save, a stop at call 2, and a new start at call 2.",
+   "lines": [
+    "The next day the secretary is ill, and a colleague takes over.",
+    "The colleague opens the file of Kate, and goes on at the last line.",
+    "The harness also saves the state, before each call to the model.",
+    "In our test, we stopped the program at call two, five times.",
+    "Each new start went on at call two, so nobody paid for call one again."
+   ]
+  },
+  {
+   "title": "The same step again",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "A save, then a step with a payment, then a stop in the middle. The new start runs the step again. Two payments with the same number, and the service pays one of them.",
+   "lines": [
+    "But a stop in the middle of a step has a price.",
+    "The last save came before this step, so the full step runs again.",
+    "A question that runs two times does no harm, but a payment does.",
+    "So each payment gets its own number.",
+    "The service pays each number only one time."
+   ]
+  },
+  {
+   "title": "Break it on purpose",
+   "beat": "PROOF",
+   "shows": "Both",
+   "picture": "A colleague plays a silent bank for a new secretary. Then a table with four faults and five runs each. Two answers with an invented amount.",
+   "lines": [
+    "How do we know that the harness works?",
+    "A new secretary trains with a colleague, who plays a silent bank.",
+    "We also break one part on purpose, and we look if the harness reacts.",
+    "We ran each fault five times, with a small model on our computer.",
+    "The harness reacted each time that the fault came up.",
+    "A lawyer writes no amount that nobody gave, but the model did it in two of twenty answers.",
+    "So your code must also check each amount in the answer."
+   ]
+  },
+  {
+   "title": "Read the default limits",
+   "beat": "CHOICE",
+   "shows": "Flat",
+   "picture": "Three frameworks with their default limits: 10 turns, no limit, about 10,000 steps.",
+   "lines": [
+    "A framework gives you a ready loop, but its limits can surprise you.",
+    "The OpenAI Agents SDK stops after ten turns.",
+    "The Claude Agent SDK has no limit until you set one.",
+    "And LangGraph allows about ten thousand steps in its new versions.",
+    "So set your own limits in each framework."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with four things to do. At the right the secretary at her desk with the file, the call book and the red note.",
+   "lines": [
+    "Give each tool call its own time limit.",
+    "Turn silence, errors and empty results into a clear failed.",
+    "Save the state before each call to the model.",
+    "Then break each part on purpose, and run each fault five times.",
+    "The model picks the next step, but the harness decides how the run ends."
+   ]
+  }
+ ]
+}

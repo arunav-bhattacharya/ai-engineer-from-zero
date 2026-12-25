@@ -1,0 +1,498 @@
+{
+ "id": "pyd4",
+ "title": "Projects and tooling",
+ "minutes": 44,
+ "goal": "By the end, you can start a project with uv, add libraries, import your own modules, read settings from the environment, and run pytest.",
+ "guess": {
+  "q": "In the course repo, you run `uv add httpx`. Where does httpx go?",
+  "options": [
+   "Into the system Python of macOS, so every project can import it",
+   "Into a shared cache only, like `~/.m2`, and nowhere else",
+   "Into your home folder, so every project of yours can use it",
+   "Into the `.venv` of this project, recorded in `pyproject.toml`"
+  ],
+  "answer": 3,
+  "why": "uv installs into the virtual environment of the project. It writes the dependency to `pyproject.toml`, and the exact version to `uv.lock`. Other projects stay as they were."
+ },
+ "terms": [
+  {
+   "term": "Virtual environment",
+   "plain": "A folder, `.venv`, that holds the Python and the libraries of one project, apart from every other project."
+  },
+  {
+   "term": "pyproject.toml",
+   "plain": "The project file, with the name, the Python version and the dependencies. The `build.gradle.kts` of Python."
+  },
+  {
+   "term": "Lock file",
+   "plain": "`uv.lock`, with the exact version of every library, so every machine installs the same set."
+  },
+  {
+   "term": "Module",
+   "plain": "One `.py` file. You import it by its name, without `.py`."
+  },
+  {
+   "term": "Package",
+   "plain": "A folder of modules, usually with an `__init__.py` file inside."
+  },
+  {
+   "term": "Environment variable",
+   "plain": "A named text setting that the shell gives to a program. You read it with `os.getenv`."
+  }
+ ],
+ "sections": [
+  {
+   "h": "It runs on one Mac only",
+   "q": "The same script fails on another Mac. What is different there?",
+   "body": "Victor pushes a small script that calls a payments API with httpx, an HTTP client library. On his Mac, it runs. A teammate clones the repo and starts it, and the last line says `ModuleNotFoundError: No module named 'httpx'`.\n\nThe other Mac does not have the library. Victor ran `pip install httpx` one time, and no file recorded it.\n\nOn the JVM, you rarely see this. Gradle downloads the libraries, picks the JDK through a toolchain, and runs your code. Older Python setups split that work: `pip` installs libraries, `venv` makes an environment that you \"activate\" in each shell, and `requirements.txt` lists the libraries. Forget one step, and a teammate gets a different set.\n\nIn this course, one tool does all of that work: uv. You installed it in the lesson Set up your Mac.\n\n| Command | What it does |\n|---|---|\n| `uv init` | Creates a project |\n| `uv add <name>`, `uv remove <name>` | Adds a library, or takes it out |\n| `uv run <command>` | Runs a command inside the environment of the project |\n| `uv sync` | Makes the environment match the lock file, for example after a `git pull` |\n| `uv tree` | Shows what depends on what |\n\n**You never activate an environment, and you never run `pip install`.** `uv run` finds the right environment, and creates or updates it when necessary.\n\nIn current uv (0.13 in this course), `uv init name` creates a small package:\n\n- a `src/name/` folder\n- a `pyproject.toml` with an entry point, a command name that runs one of your functions\n- a `.python-version` file that records the Python version\n\nOlder versions, and many tutorials, show a single `main.py`. Always pass `--python 3.13`. Then the project cannot pick an older Python on your Mac.",
+   "refs": [
+    {
+     "title": "Working on projects (uv docs)",
+     "url": "https://docs.astral.sh/uv/guides/projects/",
+     "kind": "docs"
+    },
+    {
+     "title": "Creating projects (uv docs)",
+     "url": "https://docs.astral.sh/uv/concepts/projects/init/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Start a project from nothing",
+    "minutes": 4,
+    "steps": [
+     "Run the commands below in Terminal, one at a time. Type them. Do not paste them.",
+     "List what you got: `ls -a` and `find src`.",
+     "Open `src/hello_uv/__init__.py`, and change the greeting text. Run `uv run hello-uv` again."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: a sandbox project",
+     "src": "# Run in Terminal. A sandbox outside the course repo, so nothing here touches the course project.\nmkdir -p ~/code/py-sandbox && cd ~/code/py-sandbox\nuv init --python 3.13 hello-uv        # a new project folder with pyproject.toml\ncd hello-uv\nuv run hello-uv                       # creates .venv on first use, then runs the entry point\n",
+     "run": ""
+    },
+    "expect": "`uv init` prints a line that starts with `Initialized project`. The first `uv run` prints `Creating virtual environment at: .venv` and a build line, then `Hello from hello-uv!`. `ls -a` shows `.gitignore`, `.python-version`, `README.md`, `pyproject.toml` and `src`, and now `.venv` and `uv.lock` too. On a Mac, uv also runs `git init` here, because the sandbox sits outside any git repo."
+   },
+   "next": "Where does uv write down what a project needs?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.4"
+  },
+  {
+   "h": "Two files and a toolbox",
+   "q": "Where does uv write down what a project needs?",
+   "body": "uv writes it into two files, and it puts the libraries into a folder. `uv add httpx` changes all three:\n\n| Place | What it holds | Like | In git? |\n|---|---|---|---|\n| `pyproject.toml` | A lower bound, such as `httpx>=0.28.1` | `build.gradle.kts` | Yes |\n| `uv.lock` | The exact versions of httpx, and of every library that httpx needs | A Gradle lock file | Yes |\n| `.venv` | The Python and the libraries of this project, the virtual environment | A classpath with its own JDK | Never |\n\nThe teammate then runs `uv sync`, and gets exactly the same set. The script now runs on that Mac, and on the CI machine too.\n\nYou can delete `.venv` at any time, because `uv sync` builds it again. Two projects can use two versions of the same library, and neither one breaks the other.\n\n`pyproject.toml` is in TOML, a simple settings format with `[section]` headers and `key = value` lines:\n\n- `[project]` holds the name, the version, `requires-python` and `dependencies`.\n- `[dependency-groups]` holds `dev` tools such as pytest, which production does not need.\n- `[project.scripts]` maps a command name to a function. So `uv run hello-uv` calls `hello_uv:main`, the `main` function in the `hello_uv` module.\n- `[build-system]` tells tools how to build the package.\n\nThe course repo is one uv project as well. So every lab command starts with `uv run`, from the repo root.",
+   "refs": [
+    {
+     "title": "Working on projects (uv docs)",
+     "url": "https://docs.astral.sh/uv/guides/projects/",
+     "kind": "docs"
+    },
+    {
+     "title": "Virtual environments and packages (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/venv.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "lock",
+    "title": "Two files go into git, and .venv is built again from the lock file",
+    "lead": "One project on your Mac, in git, and on the Mac of a teammate.",
+    "caption": "The files and the rule of this part. `uv sync` reads `uv.lock` and installs the exact versions."
+   },
+   "try": {
+    "title": "Add a library and look inside",
+    "minutes": 5,
+    "steps": [
+     "In the sandbox project, run the commands below, one by one.",
+     "Read `pyproject.toml`. Find the new `dependencies` line and the `dev` group.",
+     "Open `uv.lock`, and search for `name = \"httpx\"` to see the exact version.",
+     "Remove httpx again with `uv remove httpx`, and read `pyproject.toml` once more."
+    ],
+    "code": {
+     "lang": "bash",
+     "title": "Terminal: add, inspect, remove",
+     "src": "# Still in ~/code/py-sandbox/hello-uv\nuv run python -c \"import httpx\"       # fails: not installed yet\nuv add httpx                          # adds it to pyproject.toml and uv.lock, installs into .venv\nuv add --dev pytest                   # a dev-only dependency\ncat pyproject.toml\nuv tree --depth 1\nuv run python -c \"import sys; print(sys.prefix)\"\n",
+     "run": ""
+    },
+    "expect": "The first import fails with `ModuleNotFoundError: No module named 'httpx'`. After `uv add`, `pyproject.toml` lists `\"httpx>=0.28.1\"` and a `dev` group with pytest. `uv tree` shows `hello-uv`, `httpx` and `pytest (group: dev)`. `sys.prefix` prints a path that ends in `hello-uv/.venv`."
+   },
+   "next": "The library is in `.venv`. How does an import find it?",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "7.6"
+  },
+  {
+   "h": "How an import finds code",
+   "q": "The library is in `.venv`. How does an import find it?",
+   "body": "An import looks through a list of folders, `sys.path`, in order, like a classpath. The folder of the script comes first, and then the libraries in `.venv`. The course repo adds its own root to the list, so `from pya.models import Payment` works from any folder in the repo.\n\nEvery `.py` file is a module. A folder of modules is a package, and an `__init__.py` file inside marks it as one. That file can stay empty. Python has no `package` line as Kotlin has: the folder path is the package name.\n\n| Import | What you get |\n|---|---|\n| `from pya.billing.fees import late_fee` | One name from the module |\n| `from pya.billing import fees` | The module. You write `fees.RATE` |\n| `import json` | A module from the standard library |\n| `import numpy as np` | A module with a short local name, like `import ... as` in Kotlin. numpy is a library for arrays of numbers |\n\nTwo rules prevent most import problems:\n\n1. Never give your file the name of a library that you use. A file called `json.py` or `httpx.py` hides the real one.\n2. Run code with `uv run` from the repo root. A bare `python3` is the Python of macOS. It has neither your libraries nor the repo root on its path.",
+   "refs": [
+    {
+     "title": "Modules (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/modules.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Packages (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/modules.html#packages",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Import from a package",
+    "minutes": 4,
+    "steps": [
+     "Go back to the course repo (`cd ~/code/ai-from-zero-labs`). Open `pya/billing/fees.py` and `pya/use_fees.py`.",
+     "Run `uv run python pya/use_fees.py`.",
+     "Now run the same file with the Python of macOS: `python3 pya/use_fees.py`. Read the last line."
+    ],
+    "expect": "`6.0`, `0.015` and `pya.billing.fees`, the full dotted name of the module. With a plain `python3`, you get `ModuleNotFoundError: No module named 'pya'`. Only the `.venv` of the project puts the repo root on the search path."
+   },
+   "next": "An import can start code that nobody asked for. How do you stop it?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "8.8"
+  },
+  {
+   "h": "Run it or import it",
+   "q": "An import can start code that nobody asked for. How do you stop it?",
+   "body": "You put that code under a guard: `if __name__ == \"__main__\":`.\n\nThe cause is a large difference from Kotlin. A Kotlin `import` only tells the compiler about names. A Python `import` runs the file from top to bottom, the first time. That run creates the functions, because each `def` is a statement that runs. Later imports reuse the loaded module.\n\nSo without the guard, every `print`, network call or slow setup at the top level also runs in every test that imports the module. Many tests that hang, or print noise, start here.\n\nThe guard uses `__name__`, a name that each module has. Names with two underscores on each side are \"dunder\" names (double underscore), and Python itself sets them or uses them.\n\n| How the file starts | `__name__` is | The code under the guard |\n|---|---|---|\n| `uv run python pya/billing/fees.py` | `\"__main__\"` | runs |\n| `uv run python -m pya.billing.fees` | `\"__main__\"` | runs |\n| another file imports `fees` | `\"pya.billing.fees\"` | does not run |\n\nSo one file can be a library and a small script. The guard plays the role of `fun main()` in Kotlin. Put a quick self-check or a command-line entry point under it. Many tools start with the `-m` form, such as `python -m pytest`.",
+   "refs": [
+    {
+     "title": "__main__: top-level code environment (Python docs)",
+     "url": "https://docs.python.org/3/library/__main__.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch a module run on import",
+    "minutes": 4,
+    "steps": [
+     "In `pya/billing/fees.py`, add this line under the comment at the top: `print(f\"loading {__name__}\")`.",
+     "Run `uv run python pya/use_fees.py`. Then run `uv run python pya/billing/fees.py`.",
+     "Run `uv run python -m pya.billing.fees`.",
+     "Delete the `print` line again."
+    ],
+    "expect": "Through the import, you see `loading pya.billing.fees` before `6.0`, and the quick check stays silent. When you run the file directly, you see `loading __main__` and then `quick check: 6.0`. The `-m` form prints the same two lines as the direct run."
+   },
+   "next": "The address and the timeout differ on each machine. Where do they live?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.6"
+  },
+  {
+   "h": "Settings from outside",
+   "q": "The address and the timeout differ on each machine. Where do they live?",
+   "body": "They live in environment variables, as in a twelve-factor Quarkus service. `os.environ`, from the standard `os` module, is a dict of them, and every value is text.\n\n| You write | A missing variable | Use it for |\n|---|---|---|\n| `os.environ[\"REGION\"]` | raises `KeyError` | a required setting |\n| `os.getenv(\"PAYMENTS_TIMEOUT\", \"5\")` | gives the default | an optional setting |\n\nConvert the text yourself: `float(...)`, `int(...)`, or a check such as `.lower() in (\"1\", \"true\", \"yes\")`.\n\nA service that starts with a guessed value fails later, far from the cause. A `KeyError` at the start names the variable at once.\n\nA `.env` file is a list of `NAME=value` lines. Programs do not read it by themselves, so something must load it:\n\n- In this course, direnv, a small shell tool, loads the `.env` file when you `cd` into the repo.\n- `uv run --env-file pya/demo.env` loads a file for one command.\n- Other projects use the python-dotenv library, and call `load_dotenv()`.\n\nAPI keys never go into a `.env` file in this course. A key stays in one shell session, typed with hidden input, as in the lesson Set up your Mac. A `.env` file holds only settings that are safe to read aloud, such as a URL or a timeout. Git ignores it all the same.",
+   "refs": [
+    {
+     "title": "os: environment and files (Python docs)",
+     "url": "https://docs.python.org/3/library/os.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Environment variables (uv docs)",
+     "url": "https://docs.astral.sh/uv/reference/environment/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read settings three ways",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/settings.py`, and read the error on the last line.",
+     "Run it with the demo file: `uv run --env-file pya/demo.env python pya/settings.py`.",
+     "Set one variable for one command only: `REGION=eu uv run python pya/settings.py`."
+    ],
+    "expect": "First the defaults (`API_URL=http://127.0.0.1:8765 TIMEOUT=5.0 DEBUG=False`), `REGION set? False`, and a traceback ending in `KeyError: 'REGION'`. With the file: `API_URL=http://127.0.0.1:9000 TIMEOUT=2.5 DEBUG=True`, `REGION set? True` and `test`. With `REGION=eu`: the defaults, `True` and `eu`."
+   },
+   "next": "How does Victor know that the code works on the other Mac too?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.7"
+  },
+  {
+   "h": "Tests on every Mac",
+   "q": "How does Victor know that the code works on the other Mac too?",
+   "body": "Victor and the teammate run the same tests, with the same versions from the lock file. pytest is the JUnit of Python.\n\nA test is a plain function. Its name starts with `test_`, and so does the name of its file. It checks with a plain `assert`, such as `assert late_fee(400.0, 3) == 6.0`. When an assert fails, pytest shows both sides, so you rarely need special assert methods.\n\n| pytest | What it does | JUnit |\n|---|---|---|\n| `with pytest.raises(TypeError):` | Passes only when the indented block raises that error (pyd5 explains `with`) | `assertThrows` |\n| `@pytest.mark.parametrize(\"balance, days, expected\", [...])` | Runs one test for each row | `@ParameterizedTest` |\n\nA fixture is an argument that pytest fills in by its name. Write `def test_save(tmp_path):`, and pytest gives you a fresh temporary folder.\n\nRun it from the repo root:\n\n- `uv run pytest pya/test_billing_fees.py -q` runs one file, with quiet output.\n- `-k table` runs only the tests whose names match `table`.\n- `-x` stops at the first failure, and `-v` lists every test by name.\n\nKeep tests fast and offline. When code calls HTTP or a model, pass the client in as a parameter. A test can then give it a fake.",
+   "refs": [
+    {
+     "title": "How to invoke pytest (pytest docs)",
+     "url": "https://docs.pytest.org/en/stable/how-to/usage.html",
+     "kind": "docs"
+    },
+    {
+     "title": "How to write and report assertions in tests (pytest docs)",
+     "url": "https://docs.pytest.org/en/latest/assert.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make a test fail on purpose",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run pytest pya/test_billing_fees.py -q`.",
+     "In `test_fee_is_capped`, change `25.0` to `20.0`, and run the file again. Read the failure report.",
+     "Change it back. Run only the table rows with `uv run pytest pya/test_billing_fees.py -q -k table`.",
+     "Add a fourth row of your own to the parametrize list, such as `(2000.0, 1, 25.0)`, and run the file."
+    ],
+    "expect": "First `6 passed`. The broken test shows `assert 25.0 == 20.0` and `+  where 25.0 = late_fee(10000.0, 5)`, then `1 failed, 5 passed`. The `-k` run prints `3 passed, 3 deselected`. With your row, `7 passed`."
+   },
+   "next": "The script now starts on both Macs. But it still calls an API, and an API can be slow or fail. pyd5 shows errors, HTTP and async code, and a fake client for the tests.",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "16.6"
+  }
+ ],
+ "analogy": "A uv project is a well-run workshop. `pyproject.toml` is the list of tools that the job needs. `uv.lock` is the receipt, with exact model numbers. `.venv` is the toolbox on the bench, filled from that receipt. `uv run` means \"use the toolbox on this bench\". Lose the toolbox, and `uv sync` fills a new one from the receipt in seconds. The picture breaks in one place. The toolbox also holds its own copy of Python, and no real toolbox comes with its own workbench.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"uv add writes pyproject.toml and uv.lock, uv sync fills .venv, and uv run runs code with .venv\"><rect class=\"bxg\" x=\"10\" y=\"20\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"65\" y=\"45\" font-size=\"13\" text-anchor=\"middle\">uv add httpx</text><rect class=\"bx\" x=\"160\" y=\"10\" width=\"150\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"235\" y=\"32\" font-size=\"13\" text-anchor=\"middle\">pyproject.toml</text><rect class=\"bx\" x=\"160\" y=\"56\" width=\"150\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"235\" y=\"78\" font-size=\"13\" text-anchor=\"middle\">uv.lock</text><rect class=\"bxt\" x=\"360\" y=\"34\" width=\"150\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"435\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">.venv</text><line class=\"ln\" x1=\"122\" y1=\"36\" x2=\"156\" y2=\"28\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"122\" y1=\"46\" x2=\"156\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"312\" y1=\"72\" x2=\"356\" y2=\"58\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"334\" y=\"100\" font-size=\"11\" text-anchor=\"middle\">uv sync</text><rect class=\"bxo\" x=\"10\" y=\"130\" width=\"150\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"85\" y=\"155\" font-size=\"13\" text-anchor=\"middle\">uv run python x.py</text><line class=\"ln\" x1=\"162\" y1=\"150\" x2=\"432\" y2=\"80\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"330\" y=\"150\" font-size=\"11\" text-anchor=\"middle\">uses this Python and libraries</text><text class=\"ts\" x=\"235\" y=\"108\" font-size=\"11\" text-anchor=\"middle\">commit both</text></svg>",
+ "diagram_caption": "`uv add` records a dependency in two files. `uv run` always uses the `.venv` of the project.",
+ "worked": {
+  "title": "Find why an import fails",
+  "steps": [
+   {
+    "say": "Import errors are the most common Python setup problem. They have three usual causes, and the last line of the traceback tells them apart. First case: a script works with `uv run`, and fails with a plain `python3`.",
+    "code": "$ python3 pya/payment_demo.py\nModuleNotFoundError: No module named 'pya'",
+    "lang": "text"
+   },
+   {
+    "say": "The cause is the wrong Python. `python3` on a Mac is the system interpreter. It has no course libraries, and no repo root on its path. The fix is a habit: `uv run python pya/payment_demo.py`.",
+    "code": "$ uv run python pya/payment_demo.py\nPayment(payment_id='P-1001', biller='Power Co', amount=Decimal('84.20'), ...)",
+    "lang": "text"
+   },
+   {
+    "say": "Second case: a library that the project does not list. In the sandbox project, `import pydantic` fails, even with `uv run`. The fix is `uv add pydantic`, which also records the library for your teammates. Never fix it with a global install.",
+    "code": "$ uv run python -c \"import pydantic\"\nModuleNotFoundError: No module named 'pydantic'\n$ uv add pydantic",
+    "lang": "text"
+   },
+   {
+    "say": "Third case: a file that hides a library. Someone saves notes as `pya/scratch/json.py`, and a script next to it does `import json`. Python searches the folder of the script first, so it imports the notes. Python 3.13 adds a hint that names the file.",
+    "code": "AttributeError: module 'json' has no attribute 'loads' (consider renaming\n'.../pya/scratch/json.py' since it has the same name as the standard library\nmodule named 'json' and prevents importing that standard library module)",
+    "lang": "text"
+   },
+   {
+    "say": "So read the last line first. `No module named` means a wrong interpreter or a missing `uv add`. `has no attribute` on a well-known module usually means a file with the same name. Rename the file. Then delete any `__pycache__` folder next to it, where Python keeps compiled copies of modules."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/billing/fees.py",
+   "src": "# pya/billing/fees.py: a module inside a package (pyd4)\nRATE = 0.015\n\n\ndef late_fee(balance: float, days_late: int, rate: float = RATE, cap: float = 25.0) -> float:\n    \"\"\"Return the late fee for a bill, never more than cap.\"\"\"\n    if days_late <= 0:\n        return 0.0\n    return round(min(balance * rate, cap), 2)\n\n\nif __name__ == \"__main__\":         # true only when you run this file itself\n    print(\"quick check:\", late_fee(400.0, 3))\n",
+   "run": "uv run python pya/billing/fees.py"
+  },
+  {
+   "lang": "python",
+   "title": "pya/use_fees.py",
+   "src": "# pya/use_fees.py: import from a package (pyd4)\nfrom pya.billing import fees                 # the module, used as fees.RATE\nfrom pya.billing.fees import late_fee        # one name from the module\n\nprint(late_fee(400.0, 3))\nprint(fees.RATE)\nprint(fees.__name__)\n",
+   "run": "uv run python pya/use_fees.py"
+  },
+  {
+   "lang": "python",
+   "title": "pya/settings.py",
+   "src": "# pya/settings.py: read settings from environment variables (pyd4)\nimport os\n\nAPI_URL = os.getenv(\"PAYMENTS_API_URL\", \"http://127.0.0.1:8765\")   # default when unset\nTIMEOUT = float(os.getenv(\"PAYMENTS_TIMEOUT\", \"5\"))                 # values are always text\nDEBUG = os.getenv(\"DEBUG\", \"false\").lower() in (\"1\", \"true\", \"yes\")\n\nprint(f\"API_URL={API_URL} TIMEOUT={TIMEOUT} DEBUG={DEBUG}\")\nprint(\"REGION set?\", \"REGION\" in os.environ)\nprint(os.environ[\"REGION\"])        # KeyError when REGION is not set\n",
+   "run": "uv run --env-file pya/demo.env python pya/settings.py"
+  },
+  {
+   "lang": "text",
+   "title": "pya/demo.env",
+   "src": "# pya/demo.env: non-secret settings for pya/settings.py. Never put an API key in a .env file.\nPAYMENTS_API_URL=http://127.0.0.1:9000\nPAYMENTS_TIMEOUT=2.5\nDEBUG=true\nREGION=test\n",
+   "run": ""
+  },
+  {
+   "lang": "python",
+   "title": "pya/test_billing_fees.py",
+   "src": "# pya/test_billing_fees.py: pytest runs every test_* function in test_*.py files (pyd4)\nimport pytest\n\nfrom pya.billing.fees import late_fee\n\n\ndef test_no_fee_when_on_time():\n    assert late_fee(400.0, 0) == 0.0\n\n\ndef test_fee_is_capped():\n    assert late_fee(10_000.0, 5) == 25.0\n\n\n@pytest.mark.parametrize(\"balance, days, expected\", [(400.0, 3, 6.0), (100.0, 1, 1.5), (0.0, 9, 0.0)])\ndef test_fee_table(balance, days, expected):\n    assert late_fee(balance, days) == expected\n\n\ndef test_text_balance_fails():\n    with pytest.raises(TypeError):\n        late_fee(\"400\", 3)\n",
+   "run": "uv run pytest pya/test_billing_fees.py -q"
+  }
+ ],
+ "kotlin": "Most of this lesson has a twin in Gradle and Quarkus:\n\n- `uv init` is `gradle init`, and `uv add httpx` is a new line in `dependencies { }`.\n- `uv.lock` is the dependency lock file of Gradle, and `.python-version` is the JVM toolchain setting.\n- `uv run` is `./gradlew run`, with only the classpath of the project.\n- A Python package is a folder. A Kotlin `package` line is only a name.\n- `if __name__ == \"__main__\":` is `fun main()`.\n- pytest with `parametrize` is JUnit 5 with `@ParameterizedTest`.\n\nSettings look like this in Quarkus:\n\n```kotlin\n@ApplicationScoped\nclass PaymentsClientConfig(\n    @ConfigProperty(name = \"payments.api-url\", defaultValue = \"http://127.0.0.1:8765\") val apiUrl: String,\n    @ConfigProperty(name = \"payments.timeout\", defaultValue = \"5\") val timeout: Double,\n)\n// PAYMENTS_API_URL in the environment overrides payments.api-url, as os.getenv does in Python\n```",
+ "mistake": "The usual mistake: you run a lab with a bare `python3`, or you install a library with `pip install`. The script then uses the Python of macOS, which lacks the course libraries. Or the library lands in a place that no project records. To avoid it:\n\n1. Run every command with `uv run`.\n2. Add every library with `uv add`.\n3. Commit `pyproject.toml` and `uv.lock` together.",
+ "tie_in": "Exact locked versions are the same discipline as pinned library versions in a payments service. There, an unplanned upgrade is a change that nobody reviewed. `uv.lock`, with `uv sync --locked` in CI, gives you that discipline for Python.",
+ "task": {
+  "title": "Exercise set 4: settings, modules and your own tests",
+  "steps": [
+   "In `~/code/py-sandbox`, create a second project from memory: `uv init --python 3.13 rates`, then `cd rates`, `uv add pydantic` and `uv add --dev pytest`.",
+   "In `rates`, create `tests/test_hello.py` with one test that imports `rates` and passes. Run `uv run pytest -q`.",
+   "Go back to the course repo. Open `pya/exercises/ex4.py`, and run `uv run pytest pya/exercises/test_ex4.py -q` to see 12 failures.",
+   "Write `get_str`, `get_float` and `get_bool`. In `get_float`, chain the error with `raise ... from e`.",
+   "Write `load_settings`. Then run the file directly with `uv run --env-file pya/demo.env python pya/exercises/ex4.py`. That run uses its `__main__` block.",
+   "Write your own test file, `pya/exercises/test_my_settings.py`, with three tests of `load_settings`. Import it as `from pya.exercises.ex4 import load_settings`.",
+   "Run your tests with `-v`. Then break one on purpose, and read the report.",
+   "Compare with `pya/solutions/ex4.py`. Then commit: `git add -A && git commit -m \"pyd4\"`."
+  ],
+  "hints": [
+   "`get_bool` needs two lines. Return the default when `env.get(name)` is None. Else, check `.strip().lower()` against a tuple.",
+   "If the import in your own test fails, make sure that you ran pytest with `uv run`, from the repo root."
+  ],
+  "done_when": "The 12 tests in `test_ex4.py` and your own three tests pass. In the `rates` sandbox project, `uv run pytest -q` passes too."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate who knows Gradle what `uv add`, `uv.lock`, `.venv` and `uv run` do. Say why you never run a plain `python3`.",
+  "answer": "`uv add httpx` records the library in `pyproject.toml`, like a line in `dependencies`. It writes the exact versions of the library, and of everything that it needs, to `uv.lock`. `.venv` holds the Python and the libraries of the project, and `uv sync` fills it from the lock file. `uv run` runs a command in that environment, so every script sees exactly the locked libraries. A plain `python3` is the interpreter of macOS. It has none of those libraries, so imports fail, or pick up something else."
+ },
+ "recap": [
+  "`uv init --python 3.13 name`, `uv add`, `uv run` and `uv sync` replace pip, the activation of an environment, and requirements files.",
+  "Commit `pyproject.toml` and `uv.lock`. Never commit `.venv`.",
+  "A file is a module, and a folder is a package. Never give a file the name of a library.",
+  "`if __name__ == \"__main__\":` runs only when you start the file directly.",
+  "Use `os.environ[\"X\"]` for a required setting and `os.getenv(\"X\", default)` for an optional one. A key stays in one shell session.",
+  "pytest: `test_` functions, a plain `assert`, `pytest.raises`, `parametrize`, and `-k`, `-x` and `-v`."
+ ],
+ "check": [
+  {
+   "q": "A teammate clones your repo, and `uv run python app.py` gives `ModuleNotFoundError: No module named 'httpx'`. On your machine, httpx works. What is the most likely cause?",
+   "options": [
+    "They must activate the virtual environment before `uv run`",
+    "You installed it with pip, so `uv.lock` does not list it",
+    "httpx does not support their Mac or their chip",
+    "They ran a different build of Python 3.13 than you"
+   ],
+   "answer": 1,
+   "why": "Only `uv add` records a dependency. A library that you install another way exists on one machine only."
+  },
+  {
+   "q": "When a test imports `report.py`, the module prints a table and calls an API. What do you change in `report.py`?",
+   "options": [
+    "Rename it to `test_report.py`, so pytest skips it",
+    "Put the script part under `if __name__ == \"__main__\":`",
+    "Import it inside the test function, not at the top of the file",
+    "Add an empty `__init__.py` next to `report.py`"
+   ],
+   "answer": 1,
+   "why": "Top-level code runs on import. The guard keeps the script part out of every import."
+  },
+  {
+   "q": "Production must set `MAX_RETRIES`, and a missing value must stop the service at start. Which read fits?",
+   "options": [
+    "`int(os.environ[\"MAX_RETRIES\"])`",
+    "`int(os.getenv(\"MAX_RETRIES\", \"3\"))`",
+    "`os.getenv(\"MAX_RETRIES\") or 3`",
+    "`int(os.getenv(\"MAX_RETRIES\"))` inside `try`, with the error ignored"
+   ],
+   "answer": 0,
+   "why": "`os.environ[...]` raises `KeyError` when the environment has no such variable. The service stops at start-up, and runs with no guessed value."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "A few uv features come up in real projects.\n\nScripts with inline dependencies. A single file can declare its own dependencies in a comment block at the top. Then `uv run script.py` builds a short-lived environment for it. `uv add --script tool.py httpx` writes that block for you. It suits a small tool that you share as one file.\n\nTools without a project. `uvx ruff check .` or `uv run --with mypy mypy file.py` runs a tool once, and leaves `pyproject.toml` as it was. The second form, from pyd3, also sees the libraries of your project, which a type checker needs.\n\nCI. Use `uv sync --locked` in CI. It fails when `uv.lock` is out of date with `pyproject.toml`, and it never resolves the versions again in silence. The CI file of the course does this.\n\nSeparate projects in one repo. The course repo is one uv project. When a library clashes with it, the course puts a second project in `envs/<name>`, with `uv init --no-workspace`. Without that flag, `uv init` inside a project adds the new folder to the `[tool.uv.workspace]` members of the parent, and edits the parent `pyproject.toml`. pyd7 uses `--no-workspace` for the same reason.\n\nPackage layout. The default `src/` layout of uv keeps your package off the import path until uv installs it into `.venv`. Tests then import the installed package, as users do, and this catches packaging mistakes early.\n\nThe configuration of pytest lives in `pyproject.toml` too, under `[tool.pytest.ini_options]`. For example, `testpaths = [\"tests\"]` limits where pytest looks.\n\nDo you want the story behind uv? Charlie Marsh, who leads the team that makes it, talks about it on [Talk Python To Me](https://talkpython.fm/episodes/show/453/uv-the-next-evolution-in-python-packages).\n\nLinux and Windows: the same uv commands work. On Windows, run them in PowerShell or in WSL2. There, the `.venv` folder has `Scripts` in place of `bin`."
+ },
+ "sources": [
+  {
+   "title": "Working on projects (uv docs)",
+   "url": "https://docs.astral.sh/uv/guides/projects/"
+  },
+  {
+   "title": "Creating projects (uv docs)",
+   "url": "https://docs.astral.sh/uv/concepts/projects/init/"
+  },
+  {
+   "title": "Modules (Python tutorial)",
+   "url": "https://docs.python.org/3/tutorial/modules.html"
+  },
+  {
+   "title": "How to invoke pytest (pytest docs)",
+   "url": "https://docs.pytest.org/en/stable/how-to/usage.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "pyd1",
+   "idea": "Python runs a file from top to bottom, with no required `main` function, so every top-level line runs."
+  },
+  {
+   "id": "pyd2",
+   "idea": "`d[\"key\"]` raises `KeyError` when the dict has no such key, and `d.get(\"key\", default)` returns the default."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a script runs on one Mac only",
+   "What uv add writes, and where",
+   "How an import finds a module",
+   "What the main guard does",
+   "How to read a setting",
+   "How to run tests with pytest"
+  ],
+  "steps": [
+   {
+    "t": "It runs on one Mac only",
+    "sec": 0,
+    "b": "Victor sends a script to a teammate, and on his own Mac it runs. On the Mac of the teammate, the same script stops at its first import. Victor installed the library httpx by hand, and no file recorded it.",
+    "c": [
+     "warn",
+     "The trap",
+     "pip install on one machine records nothing for the next one."
+    ]
+   },
+   {
+    "t": "Two files and a toolbox",
+    "sec": 1,
+    "b": "Now Victor uses uv add, and it writes the library into the project file. A second file, the lock file, gets the exact versions, and both files go into git. The teammate runs uv sync, gets the same versions, and the script starts.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Commit pyproject.toml and uv.lock. Never commit .venv."
+    ]
+   },
+   {
+    "t": "How an import finds code",
+    "sec": 2,
+    "b": "An import looks through a list of folders, one after the other. The script folder comes first, so a file named json.py hides the real module. The libraries of the project come next, and there the import finds the right one.",
+    "c": [
+     "next",
+     "Rule",
+     "Never give a file the name of a library that you use."
+    ]
+   },
+   {
+    "t": "Run it or import it",
+    "sec": 3,
+    "b": "A Python import runs the full file, so a quick check inside it runs too. The main guard stops this: on an import, the quick check does not run. When Victor starts the file himself, the guard opens, and the check runs.",
+    "c": [
+     "tip",
+     "Tip",
+     "The main guard plays the role of fun main() in Kotlin."
+    ]
+   },
+   {
+    "t": "Settings from outside",
+    "sec": 4,
+    "b": "The address and the timeout change from Mac to Mac, so they stay outside the code. An optional setting has a default, so the program can start without it. A required setting has no default, so the program stops at once and names it.",
+    "c": [
+     "warn",
+     "Rule",
+     "An API key stays in one shell session, never in a .env file."
+    ]
+   },
+   {
+    "t": "Tests on every Mac",
+    "sec": 5,
+    "b": "Six small tests compare each result of the code with the expected one. Victor runs them with pytest, and all 6 pass on his Mac. The teammate has the same lock file, so the same 6 tests pass there.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep tests fast and offline. Pass a fake client in."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Victor writes a small Python script that calls a payments API. On his Mac, it runs. A teammate clones the repo and starts the same script, and it stops at the first import.",
+ "video": "pyd4-concept"
+}

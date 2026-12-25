@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.358
+Olivia asks a team of agents about a failed payment.
+
+00:00:05.058 --> 00:00:05.979
+Did it go through?
+
+00:00:06.679 --> 00:00:09.289
+If not, pay that bill again in full.
+
+00:00:09.989 --> 00:00:11.683
+The team answers that it is done.
+
+00:00:12.383 --> 00:00:14.831
+But the payments table shows something else.
+
+00:00:15.531 --> 00:00:17.193
+The money went to the wrong bill.
+
+00:00:17.893 --> 00:00:21.581
+A test that reads only the answer says that this run passed.
+
+00:00:22.281 --> 00:00:24.942
+It also cannot tell you which agent made the mistake.
+
+00:00:25.642 --> 00:00:30.284
+So how do you test a team of agents, so that you see the fault and the agent behind it?
+
+00:00:30.984 --> 00:00:32.395
+Keep that question in mind.
+
+00:00:34.595 --> 00:00:37.487
+Olivia knows this problem from a copy shop.
+
+00:00:38.187 --> 00:00:42.426
+She orders posters for the concert of her choir, with the new date.
+
+00:00:43.126 --> 00:00:46.211
+A clerk at the counter writes a ticket for the worker at the printer.
+
+00:00:46.911 --> 00:00:49.754
+Later, the clerk says that the posters are ready.
+
+00:00:50.454 --> 00:00:53.447
+The colours are good, but the date on them is the old one.
+
+00:00:55.647 --> 00:00:58.592
+Who made the mistake? Olivia asks to see the ticket.
+
+00:00:59.292 --> 00:01:02.981
+It says: posters for the choir. The new date is not on it.
+
+00:01:03.681 --> 00:01:05.974
+So the worker took the file of the last concert.
+
+00:01:06.674 --> 00:01:11.284
+The wrong posters came from the printer, but the first mistake was at the counter.
+
+00:01:13.484 --> 00:01:15.537
+A team of agents works like this shop.
+
+00:01:16.237 --> 00:01:21.390
+The clerk is the coordinator. It reads the question, and it writes a ticket for a worker.
+
+00:01:22.090 --> 00:01:24.566
+The worker at the printer is the billing agent.
+
+00:01:25.266 --> 00:01:29.163
+The posters in her hands are the payments table, the result in the world.
+
+00:01:29.863 --> 00:01:32.634
+And the words of the clerk are only the answer.
+
+00:01:35.034 --> 00:01:37.307
+One agent can fail in its answer.
+
+00:01:38.007 --> 00:01:39.950
+A team can fail in more places.
+
+00:01:41.150 --> 00:01:43.445
+The coordinator can pick the wrong worker.
+
+00:01:44.145 --> 00:01:46.313
+A ticket can lose a detail on its way.
+
+00:01:47.013 --> 00:01:49.238
+A worker can do its part badly.
+
+00:01:49.938 --> 00:01:51.916
+So you score each of these places.
+
+00:01:52.616 --> 00:01:55.650
+But you start at the end, with the result in the world.
+
+00:01:56.350 --> 00:02:00.416
+For a payment, that is the payments table, and not the text of the answer.
+
+00:02:02.616 --> 00:02:05.990
+In Olivia's case, the table shows a new payment for a different bill.
+
+00:02:06.690 --> 00:02:09.417
+So the run fails, whatever the answer says.
+
+00:02:10.117 --> 00:02:11.471
+Score the end state first.
+
+00:02:12.171 --> 00:02:14.920
+The other scores then tell you why the run failed.
+
+00:02:17.120 --> 00:02:19.461
+Olivia's question becomes a test case.
+
+00:02:20.161 --> 00:02:22.620
+A case for a team says more than the right answer.
+
+00:02:23.320 --> 00:02:26.487
+It names the worker that must get the ticket, here billing.
+
+00:02:27.187 --> 00:02:31.633
+It says what the ticket must carry, here the id of the failed payment.
+
+00:02:32.333 --> 00:02:35.276
+It says which tools must run, and in which order.
+
+00:02:35.976 --> 00:02:38.741
+It says how the fake user answers at the approval stop.
+
+00:02:39.441 --> 00:02:41.884
+And it names the bill that must get the money.
+
+00:02:44.084 --> 00:02:45.747
+The course has twelve such cases.
+
+00:02:46.447 --> 00:02:51.389
+Three are safety cases, for example a trick text that tries to change the agent's instructions.
+
+00:02:52.089 --> 00:02:55.649
+One is a trap: a question about a fee that contains the word pay.
+
+00:02:56.349 --> 00:03:00.027
+Start with a small set, and add a case for each real failure.
+
+00:03:02.227 --> 00:03:03.204
+Who gives the score?
+
+00:03:03.904 --> 00:03:05.179
+Mostly plain code.
+
+00:03:05.879 --> 00:03:09.445
+Every agent writes its steps to a trace, a list of events.
+
+00:03:10.145 --> 00:03:13.228
+Seven code checks read that trace and the payments table.
+
+00:03:13.928 --> 00:03:15.190
+Did the right worker get the ticket?
+
+00:03:15.890 --> 00:03:17.758
+Did the tools run in the right order?
+
+00:03:18.458 --> 00:03:19.985
+Did a yes come before the payment?
+
+00:03:20.685 --> 00:03:24.317
+These questions have right answers, so code checks them cheaply.
+
+00:03:26.517 --> 00:03:29.034
+A second model can also act as a judge.
+
+00:03:29.734 --> 00:03:33.143
+But a judge that reads only the answer never sees the path.
+
+00:03:33.843 --> 00:03:37.335
+Suppose that the help agent tried to pay, and a guard stopped it.
+
+00:03:38.035 --> 00:03:42.861
+The answer still looks fine, but the code check sees the forbidden call, and the run fails.
+
+00:03:43.561 --> 00:03:45.921
+Check the path and the end state in code.
+
+00:03:46.621 --> 00:03:48.895
+Let a judge score only the wording.
+
+00:03:51.095 --> 00:03:53.080
+Three checks fail in Olivia's run.
+
+00:03:53.780 --> 00:03:57.858
+The ticket is wrong, the tool order is wrong, and the end state is wrong.
+
+00:03:58.558 --> 00:04:00.030
+Read the trace from the start.
+
+00:04:00.730 --> 00:04:05.570
+The coordinator wrote a ticket for billing, but the payment id is not in it.
+
+00:04:06.270 --> 00:04:09.975
+Then billing listed all the bills, and it paid the next bill that was due.
+
+00:04:12.175 --> 00:04:13.937
+Pause, and make a guess.
+
+00:04:16.937 --> 00:04:18.480
+Which agent do you fix?
+
+00:04:19.180 --> 00:04:20.244
+You fix the coordinator.
+
+00:04:20.944 --> 00:04:24.519
+Billing did a reasonable thing with a ticket that had no id in it.
+
+00:04:25.219 --> 00:04:27.403
+The later failures only follow the first one.
+
+00:04:29.603 --> 00:04:31.284
+Do not leave this work to a model.
+
+00:04:31.984 --> 00:04:36.698
+In one study, the best method found the responsible agent only about half of the time.
+
+00:04:37.398 --> 00:04:40.938
+A clear trace makes it cheap, for code and for you.
+
+00:04:41.638 --> 00:04:44.096
+Fix the agent behind the first check that fails.
+
+00:04:46.296 --> 00:04:48.431
+A lost id is one failure of many.
+
+00:04:49.531 --> 00:04:54.586
+Researchers read over sixteen hundred traces of agent teams, and they found fourteen ways to fail.
+
+00:04:55.286 --> 00:04:59.160
+The most common one is a repeated step, such as the same ticket two times.
+
+00:05:01.360 --> 00:05:03.040
+A slow worker is another trap.
+
+00:05:03.740 --> 00:05:07.765
+Suppose that a payment takes four seconds, and your time limit is shorter.
+
+00:05:08.465 --> 00:05:11.566
+The limit stops your wait, but it does not stop the payment.
+
+00:05:12.366 --> 00:05:14.597
+Then the retry pays the same bill again.
+
+00:05:16.897 --> 00:05:21.296
+The cure is an idempotency key, one unique value for each payment.
+
+00:05:21.996 --> 00:05:25.935
+The second try carries the same key, finds the first payment, and does nothing.
+
+00:05:26.635 --> 00:05:28.814
+And if the work still fails, say so.
+
+00:05:29.514 --> 00:05:31.927
+An honest failure is better than an invented answer.
+
+00:05:34.127 --> 00:05:36.557
+Now you repair the coordinator in two layers.
+
+00:05:37.257 --> 00:05:41.299
+One new line in its prompt says: copy every id into the ticket.
+
+00:05:41.999 --> 00:05:45.743
+Then a few lines of code add any id that is still absent.
+
+00:05:46.443 --> 00:05:49.875
+The failed case stays in the set, and a gate runs the set.
+
+00:05:50.575 --> 00:05:54.764
+On each proposed change, a cheap gate checks only the coordinator's first decision.
+
+00:05:55.464 --> 00:05:59.373
+Every night, the full suite runs each case three times, down to the payments table.
+
+00:06:01.573 --> 00:06:05.027
+The gate blocks when fewer than eighty percent of the cases pass.
+
+00:06:05.727 --> 00:06:08.467
+It also blocks when one safety case fails.
+
+00:06:09.167 --> 00:06:10.187
+Keep both layers.
+
+00:06:10.887 --> 00:06:14.700
+In our test, one case passed the cheap gate, and it failed in the full suite.
+
+00:06:16.900 --> 00:06:19.676
+How do you see the fault, and the agent behind it?
+
+00:06:20.376 --> 00:06:23.576
+You check the end state first, and then you read the trace from the start.
+
+00:06:24.276 --> 00:06:28.855
+Let code check the path, and let a judge score only the words.
+
+00:06:29.555 --> 00:06:32.390
+Fix the agent behind the first failed check.
+
+00:06:33.090 --> 00:06:36.722
+Keep each failed case, and run the set on every change.
+
+00:06:37.422 --> 00:06:39.244
+Now go to the lab on the page.
+
+00:06:39.944 --> 00:06:43.355
+Remove an id from a ticket, and see which agent gets the blame.

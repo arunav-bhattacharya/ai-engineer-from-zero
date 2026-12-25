@@ -1,0 +1,331 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.421
+Olivia wants to train a small model that labels support messages.
+
+00:00:05.121 --> 00:00:07.881
+Her one hundred ninety-two examples are all correct.
+
+00:00:08.581 --> 00:00:10.983
+But a script wrote them from fixed patterns.
+
+00:00:11.683 --> 00:00:13.922
+They hold only about twenty-four different wordings.
+
+00:00:14.622 --> 00:00:16.663
+A real customer writes in many more ways.
+
+00:00:17.363 --> 00:00:20.956
+A model that trains on thin or copied data fails on real people.
+
+00:00:21.656 --> 00:00:23.360
+So Olivia needs better data.
+
+00:00:24.060 --> 00:00:26.846
+Where does it come from, and how does she know that it is good?
+
+00:00:27.546 --> 00:00:28.751
+Keep that question in mind.
+
+00:00:30.951 --> 00:00:34.620
+Olivia's set has six labels, and each label has thirty-two rows.
+
+00:00:35.320 --> 00:00:37.707
+The set is balanced, and it has no mistakes.
+
+00:00:38.407 --> 00:00:42.388
+Still, each wording comes back eight times, and only the company name changes.
+
+00:00:43.088 --> 00:00:44.950
+Good training data has three properties.
+
+00:00:45.650 --> 00:00:49.184
+The first is quality: each example is correct and has the right format.
+
+00:00:49.884 --> 00:00:54.029
+The second is coverage: the examples show the many ways in which real people write.
+
+00:00:54.730 --> 00:00:58.153
+The third is quantity: the set has enough rows for the goal.
+
+00:01:00.353 --> 00:01:01.490
+Quality comes first.
+
+00:01:02.190 --> 00:01:06.475
+One research team got a strong chat assistant from only one thousand careful examples.
+
+00:01:07.175 --> 00:01:09.479
+So Olivia does not miss quality.
+
+00:01:10.179 --> 00:01:11.206
+She misses coverage.
+
+00:01:11.906 --> 00:01:15.440
+Check quality first, then coverage, and only then the number of rows.
+
+00:01:17.640 --> 00:01:20.230
+Olivia knows this problem from her friend Jack.
+
+00:01:20.930 --> 00:01:25.199
+Before a trip to Italy, he learned twenty-four sentences from a small book.
+
+00:01:25.899 --> 00:01:31.014
+He said each sentence eight times, and each time he changed only the name of the town.
+
+00:01:31.714 --> 00:01:32.799
+He made no mistake.
+
+00:01:33.499 --> 00:01:35.725
+Then he sat in a real café in Rome.
+
+00:01:36.425 --> 00:01:40.040
+The waiter spoke fast, he joked, and he used none of the sentences of the book.
+
+00:01:42.240 --> 00:01:46.061
+The book of Jack is the training set, and Jack is the small model.
+
+00:01:46.761 --> 00:01:49.670
+Each sentence is correct, so the quality is good.
+
+00:01:50.370 --> 00:01:53.790
+He repeated it eight times, so the number looks good too.
+
+00:01:54.490 --> 00:01:57.351
+The waiter is the real customer, with his own words.
+
+00:01:58.051 --> 00:02:00.552
+More rounds with the same book do not help Jack.
+
+00:02:01.252 --> 00:02:03.776
+He needs to hear many people, and that is coverage.
+
+00:02:05.976 --> 00:02:07.654
+How many rows does she need?
+
+00:02:08.354 --> 00:02:11.519
+For a narrow job, fifty good examples are a start.
+
+00:02:12.219 --> 00:02:16.531
+If they change nothing, she fixes the task or the prompt before she adds more.
+
+00:02:17.231 --> 00:02:19.447
+After that, she draws a learning curve.
+
+00:02:20.147 --> 00:02:24.220
+She trains on a quarter of her rows, then on half, then on all of them.
+
+00:02:24.920 --> 00:02:26.385
+Each run takes the same test.
+
+00:02:28.585 --> 00:02:33.368
+The page has an example with made-up scores: seventy-one percent, then eighty, then eighty-six.
+
+00:02:34.068 --> 00:02:35.669
+Pause, and make a guess.
+
+00:02:38.669 --> 00:02:40.143
+Does more data help here?
+
+00:02:40.843 --> 00:02:43.495
+It probably does, because the score still climbs.
+
+00:02:44.195 --> 00:02:47.688
+If the curve is flat, more rows of the same kind do not help.
+
+00:02:48.388 --> 00:02:51.934
+Then the problem is the coverage, or the labels are wrong.
+
+00:02:52.634 --> 00:02:54.447
+Let the curve tell you if you need more rows.
+
+00:02:56.647 --> 00:02:58.566
+Olivia gets a year of support logs.
+
+00:02:59.266 --> 00:03:00.616
+They bring new wordings.
+
+00:03:01.316 --> 00:03:02.777
+But two jobs come first.
+
+00:03:03.477 --> 00:03:06.773
+The first job is to hide personal data, such as card numbers.
+
+00:03:07.473 --> 00:03:09.853
+A model can repeat what it saw in training.
+
+00:03:10.553 --> 00:03:12.149
+The second job is the labels.
+
+00:03:12.849 --> 00:03:17.148
+Two people label the same fifty to one hundred messages, and they do not talk about them.
+
+00:03:17.848 --> 00:03:20.489
+Then Olivia measures how often they agree.
+
+00:03:22.689 --> 00:03:24.362
+Simple agreement can fool her.
+
+00:03:25.062 --> 00:03:28.193
+In the lab, two people agree on eighty-five percent of the messages.
+
+00:03:28.893 --> 00:03:33.298
+But almost all messages have the same common label, so chance explains most of that.
+
+00:03:33.998 --> 00:03:36.625
+A score with the name kappa takes the chance away.
+
+00:03:37.325 --> 00:03:39.708
+Here, kappa is only about zero point two.
+
+00:03:40.408 --> 00:03:43.588
+A model cannot learn a label that people do not agree on.
+
+00:03:44.288 --> 00:03:45.603
+Fix the definition first.
+
+00:03:47.803 --> 00:03:50.135
+Some labels have only a few messages.
+
+00:03:50.835 --> 00:03:52.728
+A language model can write more of them.
+
+00:03:53.428 --> 00:03:57.658
+It can write angry ones, short ones, or ones with many mistakes.
+
+00:03:58.358 --> 00:04:01.207
+But a wrong training row is worse than a wrong test case.
+
+00:04:01.907 --> 00:04:04.008
+The test case gives one wrong score.
+
+00:04:04.708 --> 00:04:06.885
+The training row teaches the mistake to the model.
+
+00:04:09.085 --> 00:04:14.356
+So check each new row with a rule, with a second model, or with a person on a sample.
+
+00:04:15.056 --> 00:04:17.648
+Then drop the rows that are almost copies of others.
+
+00:04:18.348 --> 00:04:19.896
+One more risk is slow.
+
+00:04:20.596 --> 00:04:23.548
+Models write common cases more often than rare ones.
+
+00:04:24.248 --> 00:04:28.170
+If you train on such text again and again, the rare cases vanish.
+
+00:04:28.870 --> 00:04:32.408
+Keep real messages as the core, and mark each row that a model wrote.
+
+00:04:34.608 --> 00:04:36.682
+A large model can also be the teacher.
+
+00:04:37.382 --> 00:04:41.832
+It answers many real messages, and Olivia keeps only the answers that pass her checks.
+
+00:04:42.532 --> 00:04:44.240
+Then the small model trains on them.
+
+00:04:44.940 --> 00:04:49.079
+This method is distillation, and it gives a small, cheap model for one job.
+
+00:04:51.279 --> 00:04:53.726
+But first, she reads the terms of the teacher.
+
+00:04:54.426 --> 00:04:59.630
+Open AI, Anthropic and Google do not let you use their services to build competing models.
+
+00:05:00.330 --> 00:05:02.531
+Does a small internal tool compete with them?
+
+00:05:03.231 --> 00:05:06.742
+The terms do not define the word, so ask your legal team.
+
+00:05:07.442 --> 00:05:09.549
+She also reads the license of the small model.
+
+00:05:10.249 --> 00:05:12.650
+These are two separate checks, and both must pass.
+
+00:05:14.850 --> 00:05:18.523
+Now all the rows go through one pipeline, and the order matters.
+
+00:05:19.223 --> 00:05:21.221
+First, Olivia counts what she has.
+
+00:05:21.921 --> 00:05:25.420
+Then she hides the personal data, so it never reaches a later file.
+
+00:05:26.120 --> 00:05:30.100
+Next, she removes the exact copies, the broken rows and the near copies.
+
+00:05:30.800 --> 00:05:33.944
+A near copy differs only a little, such as one extra "thanks".
+
+00:05:34.644 --> 00:05:37.623
+In the lab, the near copies alone are three hundred five rows.
+
+00:05:39.823 --> 00:05:42.818
+Then she drops each row that is close to a test message.
+
+00:05:43.518 --> 00:05:46.485
+With a test message in the training, the score looks too good.
+
+00:05:47.185 --> 00:05:51.062
+The split into training and test comes last, and she splits by customer.
+
+00:05:51.862 --> 00:05:54.073
+So one customer never lands on both sides.
+
+00:05:54.773 --> 00:05:57.842
+The lab ends with four hundred nineteen clean training rows.
+
+00:05:58.542 --> 00:06:01.440
+Remove the copies before you split, and never after.
+
+00:06:03.640 --> 00:06:05.338
+Think of Jack in a language school.
+
+00:06:06.038 --> 00:06:09.675
+The teacher gives him a practice sheet, and later he writes the test.
+
+00:06:10.375 --> 00:06:14.573
+If the same questions are on both papers, Jack gets a very good mark.
+
+00:06:15.273 --> 00:06:19.484
+But he only remembers the answers, and the mark says nothing about his Italian.
+
+00:06:20.184 --> 00:06:22.634
+So the teacher keeps the test in a closed envelope.
+
+00:06:23.334 --> 00:06:27.419
+The test messages of Olivia stay out of the training in the same way.
+
+00:06:29.619 --> 00:06:30.907
+Where does good data come from?
+
+00:06:31.607 --> 00:06:36.565
+It comes from real messages, with hidden personal data and labels that people agree on.
+
+00:06:37.265 --> 00:06:38.676
+Remember four rules.
+
+00:06:39.376 --> 00:06:42.037
+Coverage matters more than a large number of similar rows.
+
+00:06:42.737 --> 00:06:44.945
+Let a learning curve decide if you need more.
+
+00:06:45.645 --> 00:06:47.230
+Check each row that a model writes.
+
+00:06:47.930 --> 00:06:49.717
+And remove copies before the split.
+
+00:06:51.917 --> 00:06:53.701
+Now go to the task on the page.
+
+00:06:54.401 --> 00:06:59.415
+Run the pipeline, and find out why it dropped twelve rows that still held personal data.

@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.221
+Peter asks his bill app: when is my power bill due?
+
+00:00:04.920 --> 00:00:06.901
+The app answers: on August seventh.
+
+00:00:07.601 --> 00:00:10.423
+So he lets the app pay the bill on that day.
+
+00:00:11.123 --> 00:00:15.355
+Then a letter comes from the power company: his payment was thirty days late.
+
+00:00:16.055 --> 00:00:19.934
+The right day was July eighth, and now he pays a late fee.
+
+00:00:20.634 --> 00:00:24.032
+What went wrong? On the day of his question, the app got a new version.
+
+00:00:26.232 --> 00:00:30.178
+The power company sends the due day as two numbers: seven and eight.
+
+00:00:30.878 --> 00:00:33.985
+The old version read the month first, so it got July eighth.
+
+00:00:34.685 --> 00:00:39.542
+The new version has one bad line: it reads the day first, so it gets August seventh.
+
+00:00:40.242 --> 00:00:44.391
+The app has rules for each payment, so we sent the wrong payment through them.
+
+00:00:45.091 --> 00:00:50.063
+The amount is right, and the day is less than sixty days away. So each rule said yes.
+
+00:00:50.763 --> 00:00:54.837
+Only one check finds this error: it compares the answer with the bill itself.
+
+00:00:57.037 --> 00:01:01.013
+What comes first when a new thing goes wrong? Peter learned it on his farm.
+
+00:01:01.713 --> 00:01:06.196
+In his barn he fills apple juice into bottles, and three village shops sell it.
+
+00:01:06.896 --> 00:01:10.954
+This autumn he buys new caps for the bottles, because they cost less.
+
+00:01:11.654 --> 00:01:15.153
+The bottles look good: they are full, and each cap is on.
+
+00:01:15.853 --> 00:01:20.133
+Then a shop calls. A customer brought back a bottle, and the juice is sour.
+
+00:01:20.833 --> 00:01:23.966
+Peter does not know why. He knows only that the caps are new.
+
+00:01:26.166 --> 00:01:30.096
+He wants to know the reason, so he can open bottle after bottle in his barn.
+
+00:01:30.796 --> 00:01:35.192
+But that takes all day, and in that time the shops sell more bad bottles.
+
+00:01:35.892 --> 00:01:40.160
+So he calls the three shops first: please do not sell my juice today.
+
+00:01:40.860 --> 00:01:42.629
+The three calls take some minutes.
+
+00:01:43.329 --> 00:01:46.929
+The shops still sell his apples, because the apples are good.
+
+00:01:47.629 --> 00:01:51.110
+Now no new customer gets a bad bottle, and Peter has time to think.
+
+00:01:53.310 --> 00:01:56.424
+The team of the bill app needs the same call to the shops.
+
+00:01:57.124 --> 00:02:02.780
+It is called a kill switch. On a machine, that is one button that stops the motor at once.
+
+00:02:03.480 --> 00:02:08.265
+In an app, it is one setting, and each version reads it before it asks for a payment.
+
+00:02:08.965 --> 00:02:13.237
+If the switch is on, the app says: payments are paused, and nothing was paid.
+
+00:02:13.937 --> 00:02:19.619
+The app still answers questions. An answer can still be wrong, but no wrong payment starts.
+
+00:02:20.319 --> 00:02:24.196
+Keep this setting outside the code. Then nobody must start a new version to change it.
+
+00:02:26.396 --> 00:02:29.808
+We practised this on our computer, with a small copy of such a service.
+
+00:02:30.508 --> 00:02:35.562
+The new version gets one request in four, and after ten seconds a check finds a wrong day.
+
+00:02:36.262 --> 00:02:38.990
+One wrong payment request is already on the list.
+
+00:02:39.690 --> 00:02:43.268
+In the first run, we only send the users back to the old version.
+
+00:02:43.968 --> 00:02:48.255
+This change takes thirty seconds, and three more wrong payment requests come in.
+
+00:02:48.955 --> 00:02:53.995
+In the second run, the switch comes first. It works after one second, and no more come in.
+
+00:02:54.695 --> 00:02:57.169
+So first stop the harm, and then repair.
+
+00:02:59.369 --> 00:03:03.785
+The sale is stopped. Now Peter goes back to the last thing that worked.
+
+00:03:04.485 --> 00:03:08.849
+That is the old cap. He used it for years, and no juice went bad.
+
+00:03:09.549 --> 00:03:14.024
+He does not buy a third kind of cap now, because he does not know it either.
+
+00:03:14.724 --> 00:03:18.460
+He still has a box of the old caps, so he can start today.
+
+00:03:19.160 --> 00:03:23.439
+He puts the new caps away in a closed box, and no bottle gets one.
+
+00:03:24.139 --> 00:03:28.257
+But he does not throw them out, because he wants to find the reason later.
+
+00:03:30.457 --> 00:03:33.616
+An app can go back too, if each version stays saved.
+
+00:03:34.316 --> 00:03:39.748
+Cloud Run, a service of Google that runs apps, saves each version. It is called a revision.
+
+00:03:40.448 --> 00:03:44.245
+A revision never changes, so the old one is exactly as it was before.
+
+00:03:44.945 --> 00:03:49.351
+A router sends each request to one revision: now one in four goes to the new one.
+
+00:03:50.051 --> 00:03:54.202
+One command sends all requests to the old revision. This is called a rollback.
+
+00:03:54.902 --> 00:03:59.705
+The new revision stays with zero percent, so it does no harm, and the team can study it.
+
+00:04:01.905 --> 00:04:05.453
+The old caps are back, but bad bottles are still in the shops.
+
+00:04:06.153 --> 00:04:10.776
+Which ones? On each label, Peter writes a number for the day when he filled the bottle.
+
+00:04:11.476 --> 00:04:16.088
+All bottles from one day have the same number, and they are called a batch.
+
+00:04:16.788 --> 00:04:18.796
+The new caps are only on batch twelve.
+
+00:04:19.496 --> 00:04:23.827
+So he calls the shops again, and they send batch twelve back to him.
+
+00:04:24.527 --> 00:04:27.688
+Batch eleven stays in the shops, because it has the old caps.
+
+00:04:29.888 --> 00:04:34.250
+The bill app also has something outside: the payment requests on its list.
+
+00:04:34.950 --> 00:04:38.804
+Each request has a kind of batch number: the revision that made it.
+
+00:04:39.504 --> 00:04:43.522
+In our run, request nine came from the new revision, and it has the wrong day.
+
+00:04:44.222 --> 00:04:47.533
+It still waits for the yes of the user, so no money moved.
+
+00:04:48.233 --> 00:04:51.099
+The team cancels it, as Peter takes back batch twelve.
+
+00:04:51.799 --> 00:04:55.117
+The requests of the old revision are right, so nobody touches them.
+
+00:04:57.317 --> 00:05:00.696
+Peter cannot take back a bottle that somebody already drank.
+
+00:05:01.396 --> 00:05:03.960
+He can only say sorry and give the money back.
+
+00:05:04.660 --> 00:05:09.030
+The same is true for a payment that already went out, like the one for his power bill.
+
+00:05:09.730 --> 00:05:13.436
+The rollback repairs the app, but it does not repair this payment.
+
+00:05:14.136 --> 00:05:18.545
+The team must find each late payment, tell the user, and pay the late fee.
+
+00:05:19.245 --> 00:05:23.613
+So let a payment wait for the yes of the user: that leaves time to cancel.
+
+00:05:25.813 --> 00:05:30.472
+One more thing stays behind. Peter ordered a box of the new caps for each month.
+
+00:05:31.172 --> 00:05:34.665
+If he does not cancel this order, the bad caps come back.
+
+00:05:35.365 --> 00:05:40.872
+In our run, the release also added two things: a test address and a job that runs on a plan.
+
+00:05:41.572 --> 00:05:44.824
+Both still point to the new revision, so the team removes them.
+
+00:05:45.524 --> 00:05:49.212
+How do you find all of them? Save a list of the service before each release.
+
+00:05:49.912 --> 00:05:52.789
+After the rollback, make the list again, and compare the two.
+
+00:05:53.489 --> 00:05:58.516
+Each difference needs a reason. One stays here: the new revision, with zero percent.
+
+00:06:00.716 --> 00:06:05.930
+The old caps are back, and batch twelve is gone. Can the shops sell the juice again?
+
+00:06:06.630 --> 00:06:11.936
+Not yet. Peter fills some bottles, closes them with the old caps, and waits for a week.
+
+00:06:12.636 --> 00:06:15.528
+Then he opens them and tastes the juice. It is sweet.
+
+00:06:16.228 --> 00:06:19.630
+Only now he calls the shops: you can sell my juice again.
+
+00:06:20.330 --> 00:06:24.967
+And if the juice is sour again? Then the caps are not the reason, and the sale stays closed.
+
+00:06:27.167 --> 00:06:29.997
+The app needs the same test, while the switch is still on.
+
+00:06:30.697 --> 00:06:35.941
+The team asks for two things with a known answer: the due day, and a payment for this bill.
+
+00:06:36.641 --> 00:06:40.026
+This test only shows the payment. It writes nothing on the list.
+
+00:06:40.726 --> 00:06:44.931
+Both answers are right, so the switch goes off, and payments start again.
+
+00:06:45.631 --> 00:06:48.910
+From the alarm to this moment, our run took forty-one seconds.
+
+00:06:49.610 --> 00:06:54.470
+This is the recovery time. Write it down each time, and you see which step is slow.
+
+00:06:56.670 --> 00:07:01.538
+Some weeks later, Peter finds the reason: the new caps are a little too wide.
+
+00:07:02.238 --> 00:07:05.486
+The maker sends him better ones, but this time he starts small.
+
+00:07:06.186 --> 00:07:09.521
+He fills one crate, and he sells it only at the market.
+
+00:07:10.221 --> 00:07:14.412
+If this juice goes bad, it is one crate, and not the bottles of three shops.
+
+00:07:15.112 --> 00:07:20.587
+A new version of an app also starts with a few users. This is called a canary release.
+
+00:07:21.287 --> 00:07:25.784
+A canary is a small bird. Miners took one with them, because it felt bad air first.
+
+00:07:26.484 --> 00:07:31.025
+And a check compares each answer with the bill, so the team sees an error in seconds.
+
+00:07:33.225 --> 00:07:36.411
+This is the full order, for the juice and for the app.
+
+00:07:37.111 --> 00:07:40.681
+First stop the harm: call the shops, or turn on the switch.
+
+00:07:41.381 --> 00:07:45.131
+Then go back to what worked: the old caps, or the old revision.
+
+00:07:45.831 --> 00:07:50.333
+Take back what is wrong: batch twelve, or the wrong requests and the job.
+
+00:07:51.033 --> 00:07:54.219
+Then test, and only after that open the sale or the payments.
+
+00:07:54.919 --> 00:07:58.172
+The search for the reason comes last, when nobody gets harm any more.
+
+00:08:00.372 --> 00:08:04.949
+Do not wait for the first bad release. Practise now, when nothing is wrong.
+
+00:08:05.649 --> 00:08:10.544
+Write the steps on one page, in this order. Such a page is called a runbook.
+
+00:08:11.244 --> 00:08:15.241
+Add the name of the version that works now, because that is your way back.
+
+00:08:15.941 --> 00:08:19.207
+Then break a copy of your app on purpose, and follow the page.
+
+00:08:19.907 --> 00:08:23.218
+Measure the time from the alarm to the moment when payments start again.
+
+00:08:23.918 --> 00:08:27.832
+If a step is slow or not clear, correct the page, and practise again.

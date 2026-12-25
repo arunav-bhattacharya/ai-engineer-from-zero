@@ -1,0 +1,508 @@
+{
+ "id": "w04d5",
+ "title": "Prompt templates and versions",
+ "minutes": 45,
+ "goal": "By the end, you can keep prompts as versioned code, log which version ran, and test every change against a golden set.",
+ "guess": {
+  "q": "Your team stores its production prompts in the hosted prompt objects of OpenAI, and calls them by ID. What is the current advice of OpenAI?",
+  "options": [
+   "Keep them, because OpenAI recommends hosted prompt objects for teams",
+   "Copy them into a shared spreadsheet that the team can edit",
+   "Rebuild them as a fine-tuned model, so no prompt is needed",
+   "Move the prompts into your code, because that endpoint is closed"
+  ],
+  "answer": 3,
+  "why": "OpenAI shut down its stored prompt objects on November 30, 2026. It now says to store production prompts in your code. There, they get the same review and tests as other changes."
+ },
+ "terms": [
+  {
+   "term": "Prompt template",
+   "plain": "Fixed prompt text with named slots that your code fills in for each call."
+  },
+  {
+   "term": "Prompt builder",
+   "plain": "A small function that takes typed arguments and returns the finished prompt."
+  },
+  {
+   "term": "Prompt version",
+   "plain": "A numbered copy of a prompt. Nobody changes it after release, so logs can name it."
+  },
+  {
+   "term": "Golden set",
+   "plain": "Saved inputs with the outputs that you expect. You run them again on every prompt or model change."
+  },
+  {
+   "term": "Prompt registry",
+   "plain": "A service that stores prompts outside your code and serves the version that you choose."
+  },
+  {
+   "term": "Pass rate",
+   "plain": "The share of runs that pass a check. You use it because one run proves little."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One word breaks the code",
+   "q": "One small word changed. Why does the code fail now?",
+   "body": "The new word changed the format of the reply, and nobody ran a test. The prompt asks for four labeled lines: Issue, Amount, Account and Next step. A teammate adds \"briefly\". Now some replies come back as one line, and the code that reads four lines fails on them.\n\nA prompt change can change the behavior of your system as much as a code change. A prompt edited live in production is a hotfix with no rollback. So give it the same review and tests as code:\n\n- One changed word can flip outputs on cases that you did not look at, and nothing fails loudly.\n- If you cannot say which prompt produced an answer, you cannot debug that answer.\n- A model upgrade is a change too, even when no file changed.\n\nOpenAI made this official in 2026. It [shut down its stored prompt objects](https://community.openai.com/t/deprecation-notice-prompt-objects-in-the-api-will-be-shut-down-on-november-30th-2026/1382593?page=2), which were prompts on the servers of OpenAI that your code called by ID. The `v1/prompts` endpoint closed on November 30, 2026.\n\nThe new advice of OpenAI is to [move your prompts into your application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md), because you get more control over review and tests there. If your code still calls a stored prompt by ID, move its text into the code.",
+   "refs": [
+    {
+     "title": "Migrate from prompt objects, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt objects deprecation notice, OpenAI community",
+     "url": "https://community.openai.com/t/deprecation-notice-prompt-objects-in-the-api-will-be-shut-down-on-november-30th-2026/1382593?page=2",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Version a prompt file with git",
+    "minutes": 4,
+    "steps": [
+     "Save `prompts/ticket_summary.py` from the Code section. The `prompts/` folder sits at the repo root, next to `llm.py`.",
+     "Run the first two lines to commit it.",
+     "Change one word in `SYSTEM` as the comment says, then run `git diff`.",
+     "Undo the edit with the last line."
+    ],
+    "expect": "`git diff` shows one removed line (`-`) and one added line (`+`) inside `SYSTEM`. A reviewer reads that small diff before a prompt ships. `git restore` puts the file back.",
+    "code": {
+     "title": "version a prompt with git",
+     "lang": "bash",
+     "src": "cd ~/code/ai-from-zero-labs\ngit add prompts/ticket_summary.py && git commit -m \"ticket_summary v3\"\n# now change \"pager alert\" to \"pager message\" in SYSTEM and save, then:\ngit diff prompts/\ngit restore prompts/ticket_summary.py\n",
+     "run": ""
+    }
+   },
+   "next": "Where do you keep a prompt, so that a review sees each change?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "One builder for each prompt",
+   "q": "Where do you keep a prompt, so that a review sees each change?",
+   "body": "Keep each prompt in one named function in your repo. A prompt template is fixed prompt text with named slots, such as `{ticket}`, that code fills in for each call. A prompt builder does the same job as a plain function. For example, `build_ticket_summary(ticket: str) -> str` returns the fixed rules, then the ticket inside `<ticket>` tags.\n\n[The OpenAI migration guide](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md) gives a simple pattern:\n\n1. Make one named builder function per prompt, in a `prompts/` module. A prompt deep inside a service method is hard to find and hard to test.\n2. Replace template variables with typed function arguments.\n3. Keep a few light test cases next to each prompt.\n4. Version prompts with git. Gate changes with review and evals, which are tests that score the outputs of the model.\n\nThe prompt in the code of this lesson serves the same pager. It asks for JSON with three keys, in place of the four labeled lines. Its builder does three jobs:\n\n- It returns the fixed text first and the data of this call last, inside tags. That order keeps the cached prefix stable.\n- It checks its input and fails loudly, for example on an empty ticket.\n- It exposes a version number and a short hash of the fixed text, for your logs.\n\nPlain functions also avoid two Python traps. `str.format` reads the braces in a JSON example as slots, and fails. `string.Template` treats the `$` in `$25` as the start of a slot, and fails. So keep the fixed text as a plain string, and add the data with an f-string or `+`.",
+   "refs": [
+    {
+     "title": "Migrate from prompt objects, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Patterns for building LLM-based systems and products, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Call the builder and hit the traps",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w04/try_builder.py`.",
+     "Run it. It prints the user message that the builder made. Then it tries three things that fail on purpose."
+    ],
+    "expect": "The user message, with `Channel: app` and the ticket inside `<ticket>` tags, then `version 3 hash 6db41d02`. Then `empty ticket ValueError: ticket is empty`, `str.format   KeyError: '\"issue\"'` and `Template     ValueError: Invalid placeholder in string: line 1, col 8`.",
+    "code": {
+     "title": "w04/try_builder.py",
+     "lang": "python",
+     "src": "# w04/try_builder.py\n# Call the builder, read what it returns, then hit the three traps on purpose.\nfrom string import Template\nfrom prompts import ticket_summary as prompt\n\nsystem, messages = prompt.build(\"Autopay ran twice, $58.00 each time.\")\nprint(messages[0][\"content\"])\nprint(\"version\", prompt.VERSION, \"hash\", prompt.fingerprint(), \"\\n\")\n\nTRAPS = {\n    \"empty ticket\": lambda: prompt.build(\"   \"),\n    \"str.format\": lambda: prompt.SYSTEM.format(ticket=\"x\"),          # JSON braces look like slots\n    \"Template\": lambda: Template(\"Fee is $25 for $ticket\").substitute(ticket=\"x\"),  # $25 looks like a slot\n}\nfor name, trap in TRAPS.items():\n    try:\n        trap()\n        print(f\"{name:12} no error\")\n    except (ValueError, KeyError) as e:\n        print(f\"{name:12} {type(e).__name__}: {e}\")\n",
+     "run": "uv run python w04/try_builder.py"
+    }
+   },
+   "next": "What if your prompts are files with slots?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.9"
+  },
+  {
+   "h": "Fill each slot once",
+   "q": "What if your prompts are files with slots?",
+   "body": "Prompts in template files work too, and the same rules hold. Only the slot syntax differs:\n\n| Stack | What it is | A slot |\n|---|---|---|\n| LangChain4j | A Java library for model calls | `{{ticket}}` |\n| Quarkus LangChain4j | Its Quarkus version, with the Qute template engine | `{ticket}` |\n| Spring AI | The Spring library for model calls, with the StringTemplate engine | `{ticket}` |\n| Langfuse | A prompt registry, a service that stores and serves prompts | `{{ticket}}` |\n\nTwo habits keep templates safe:\n\n- Fill every slot in one pass, so text inside user data is never filled again. Say a customer types `{account_id}` in a ticket. A second pass swaps a real account ID into their words.\n- After the fill, check that no slot is left. An empty slot sends a strange prompt without any error.\n\nSingle braces clash with JSON examples inside the prompt. [Spring AI documents a switch](https://docs.spring.io/spring-ai/reference/api/prompt.html) to `<` and `>` as delimiters for this case. For Qute, check [the docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/prompt-and-template.html). Or let the framework add the JSON schema for you, as Quarkus does for typed return values.",
+   "refs": [
+    {
+     "title": "Prompts and templates, Quarkus LangChain4j docs",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/prompt-and-template.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompts, Spring AI docs",
+     "url": "https://docs.spring.io/spring-ai/reference/api/prompt.html",
+     "kind": "docs"
+    },
+    {
+     "title": "AI Services, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/ai-services",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Fill a template in one pass",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w04/fill_template.py`. Its slots look like LangChain4j and Langfuse slots: `{{name}}`.",
+     "Run it. The ticket text contains `{{channel}}` on purpose.",
+     "Read the error at the end. The second call forgot a slot."
+    ],
+    "expect": "The filled prompt, with `I typed {{channel}} into my ticket.` left exactly as the customer wrote it. Then a traceback that ends in `ValueError: unfilled slots: ['language']`. A loud failure beats a prompt with a hole in it.",
+    "code": {
+     "title": "w04/fill_template.py",
+     "lang": "python",
+     "src": "# w04/fill_template.py\n# Fill every {{slot}} in one pass, and fail loudly if a slot has no value.\nimport re\n\nTEMPLATE = \"Channel: {{channel}}\\n<ticket>\\n{{ticket}}\\n</ticket>\\nReply in {{language}}.\"\nSLOT = re.compile(r\"\\{\\{(\\w+)\\}\\}\")\n\n\ndef fill(template, **values):\n    missing = [name for name in SLOT.findall(template) if name not in values]\n    if missing:\n        raise ValueError(f\"unfilled slots: {missing}\")\n    return SLOT.sub(lambda m: values[m.group(1)], template)  # one pass: user text is never filled again\n\n\nprint(fill(TEMPLATE, channel=\"app\", ticket=\"I typed {{channel}} into my ticket.\", language=\"English\"))\nprint()\nfill(TEMPLATE, channel=\"app\", ticket=\"Paid twice for water.\")  # language is missing\n",
+     "run": "uv run python w04/fill_template.py"
+    }
+   },
+   "next": "How do you change a prompt that customers use now?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "8.9"
+  },
+  {
+   "h": "A new version, never an edit",
+   "q": "How do you change a prompt that customers use now?",
+   "body": "**Never edit a live prompt. Make a new version, test it, then switch in config.** Change a prompt the way you ship a database migration:\n\n1. Copy it to a new version, and change the copy.\n2. Run the golden set (next part) on the new version.\n3. Switch the active version in config.\n4. Keep the old version, so a rollback is one config change.\n\nA version is useful only if you can see it and trust it:\n\n- Log the version and a short hash of the text with every call. The hash catches edits made without a version bump.\n- Pin the model with the prompt. [OpenAI recommends](https://developers.openai.com/api/docs/guides/prompt-engineering) that production apps pin specific model snapshots. A snapshot is a dated model name whose behavior does not change. [The Quarkus docs warn](https://docs.quarkiverse.io/quarkus-langchain4j/dev/prompt-and-template.html) that prompts are \"not universal.\"\n- Keep the effort setting with the prompt too. Effort says how hard a reasoning model thinks (w04d3). On Claude, a change of effort between requests breaks the prompt cache.\n- Write one changelog line per version, with the reason and the new pass rate.\n- Roll a new version out to a slice of traffic first, like a canary deploy.",
+   "refs": [
+    {
+     "title": "Prompt engineering, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt management overview, Langfuse",
+     "url": "https://langfuse.com/docs/prompt-management/overview",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Log which version ran",
+    "minutes": 3,
+    "steps": [
+     "Save `w04/summarize.py` from the Code section.",
+     "Run `uv run python w04/summarize.py` two times.",
+     "Print the last two log lines with `tail -n 2 w04/calls.jsonl`."
+    ],
+    "expect": "A JSON summary each time. Then two log lines with the same `\"version\": 3` and `\"sha\": \"6db41d02\"`, plus the provider, model, seconds and reply. Any answer in the log now points to the exact prompt text behind it."
+   },
+   "next": "How do you know that the new version works?",
+   "fig": {
+    "id": "release",
+    "title": "The old version stays until the new one passes, so a rollback is one config change",
+    "lead": "The four steps of this part, in order.",
+    "caption": "The steps of this part. `w04/summarize.py` logs the version and a hash of the text with each call."
+   },
+   "steps": [
+    10,
+    12
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "The golden set decides",
+   "q": "How do you know that the new version works?",
+   "body": "A golden set tells you if a new version works. It is a small set of saved inputs with the outputs that you expect, a regression suite for behavior.\n\n**Run the golden set on every prompt change and every model change.**\n\n[The evals FAQ of Hamel Husain](https://hamel.dev/blog/posts/evals-faq/) (September 2026) gives useful rules:\n\n- \"Start with error analysis, not infrastructure.\" Read real outputs before you build tools (w01d6).\n- For a significant change, review 20 to 50 outputs by hand.\n- Run your error analysis again on prompt updates and on model switches.\n- Prefer binary pass or fail checks. Generic scores \"create false confidence.\"\n\nThen add a few rules of your own:\n\n- Let code check what code can check, such as valid JSON and allowed labels.\n- For exact fields, compare after a light cleanup, such as a drop of `$` and a change to lowercase.\n- Run each case a few times, because outputs vary. Temperature 0 is not fully repeatable on hosted models either (w02d2).\n- Keep the set small enough to run in a minute or two, so that people run it.\n\nThen look at the pass rate, the share of runs that pass. For example, 12 cases run 3 times each make 36 runs. If 33 pass, the pass rate is about 92 percent. In w07d7, this set grows into a full eval suite.",
+   "refs": [
+    {
+     "title": "Evals FAQ, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Your AI Product Needs Evals, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Make the golden check fail",
+    "minutes": 4,
+    "steps": [
+     "Save `w04/golden_check.py`. Set `RUNS = 1` for a quick run.",
+     "In `GOLDEN`, change the first expected amount from `\"142.50\"` to `\"142.00\"`. This expectation is wrong on purpose.",
+     "Run `uv run python w04/golden_check.py`, then `echo $?` to see the exit code.",
+     "Put the amount back afterward."
+    ],
+    "expect": "A line that starts with `FAIL amount` for the first ticket, and a summary such as `3/4 runs passed (75%)`. Then `1` from `echo $?`. 75 percent is below `MIN_PASS`, so a CI job blocks this merge."
+   },
+   "next": "Must the prompts stay in the repo?",
+   "steps": [
+    13,
+    17
+   ],
+   "still": "16.9"
+  },
+  {
+   "h": "Where prompts live",
+   "q": "Must the prompts stay in the repo?",
+   "body": "Start with code or files in your repo. Move to a prompt registry only when people outside engineering must edit prompts without a deploy.\n\n| | Files in git | A registry, such as [Langfuse](https://langfuse.com/docs/prompt-management/overview) |\n|---|---|---|\n| A new version | A commit | A save under the same name |\n| What is live | The version in your config | The version with a label such as `production` |\n| If it is down | No extra service that can go down | [The Langfuse SDKs](https://langfuse.com/docs/prompt-management/get-started) keep the cached prompt inside your app |\n| Extra | Simple. The best default | Links each version to traces, the saved records of each request. So you can compare versions on real traffic |\n| You also need | Review | Access control and its own tests, like any config store |\n\nThree rules hold in both cases:\n\n- The running app must log which version it used.\n- Keep secrets and customer data out of prompts, because people copy prompt text like any code.\n- Remember [the OpenAI lesson](https://community.openai.com/t/deprecation-notice-prompt-objects-in-the-api-will-be-shut-down-on-november-30th-2026/1382593?page=2): a store owned by one vendor can go away.",
+   "refs": [
+    {
+     "title": "Prompt management: get started, Langfuse",
+     "url": "https://langfuse.com/docs/prompt-management/get-started",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenAI deletes your stored prompts on November 30, DEV Community",
+     "url": "https://dev.to/booyaka101/openai-is-deleting-your-stored-prompts-on-november-30-there-is-no-export-api-189p",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find prompts hidden in code",
+    "minutes": 3,
+    "steps": [
+     "From the repo root, run the search below. It lists the Python files in the `w03` and `w04` folders that hold prompt text.",
+     "Pick one file from the list.",
+     "Write down what it takes to move its prompt into `prompts/`, with a version and a hash."
+    ],
+    "expect": "A list of files such as `w04/prompt_anatomy.py` and `w04/classifier/ticket_prompts.py`, plus `prompts/ticket_summary.py`. Only the last one has a version and a hash. The others are the scattered inline prompts that this part warns about.",
+    "code": {
+     "title": "find inline prompts",
+     "lang": "bash",
+     "src": "grep -rln --include=\"*.py\" -e \"You are\" -e \"You classify\" -e \"You answer\" -e \"You clean\" w03 w04 prompts\n",
+     "run": ""
+    }
+   },
+   "next": "Your prompts now have a home, a number, a test and a log line. But a tested bot can still state a rule that does not exist. In w04d6, you make it answer only from sources, and you check it in code.",
+   "steps": [
+    18,
+    20
+   ],
+   "still": "20.9"
+  }
+ ],
+ "analogy": "A prompt template is like a SQL statement with bind variables. The statement is fixed and reviewed, and the values arrive at runtime through named slots. In production, you never glue SQL strings together, and you never change a live statement without a migration and a test. Where it breaks: a SQL statement gives the same result every time for the same values. A prompt can give a different answer on the next run, so you test it with a pass rate instead of one run.",
+ "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A versioned template is filled, tested and shipped, failures loop back, and each call logs the version\"><text class=\"ts\" x=\"64\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">version 3</text><text class=\"ts\" x=\"192\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">typed arguments</text><text class=\"ts\" x=\"320\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">golden cases</text><text class=\"ts\" x=\"448\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">pin the version</text><rect class=\"bxg\" x=\"14\" y=\"36\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"64.0\" y=\"63.0\" font-size=\"13\" text-anchor=\"middle\">Template</text><rect class=\"bx\" x=\"142\" y=\"36\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"192.0\" y=\"63.0\" font-size=\"13\" text-anchor=\"middle\">Build</text><rect class=\"bxt\" x=\"270\" y=\"36\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"320.0\" y=\"63.0\" font-size=\"13\" text-anchor=\"middle\">Run tests</text><rect class=\"bxo\" x=\"398\" y=\"36\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"448.0\" y=\"63.0\" font-size=\"13\" text-anchor=\"middle\">Ship</text><line class=\"ln\" x1=\"118\" y1=\"58\" x2=\"138\" y2=\"58\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"246\" y1=\"58\" x2=\"266\" y2=\"58\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"58\" x2=\"394\" y2=\"58\" marker-end=\"url(#ar)\"/><path class=\"lnd\" d=\"M320 80 L320 116 L64 116 L64 88\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"192\" y=\"134\" font-size=\"11\" text-anchor=\"middle\">fail: fix the prompt</text><line class=\"lnd\" x1=\"448\" y1=\"80\" x2=\"448\" y2=\"150\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"388\" y=\"156\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"448.0\" y=\"179.0\" font-size=\"13\" text-anchor=\"middle\">Log version</text><text class=\"ts\" x=\"448\" y=\"210\" font-size=\"11\" text-anchor=\"middle\">each call logs it</text></svg>",
+ "diagram_caption": "A prompt change goes through the same loop as a code change, and every call logs its version.",
+ "worked": {
+  "title": "Review a prompt pull request",
+  "steps": [
+   {
+    "say": "A teammate opens a pull request for `ticket_summary` version 4. It adds \"Be concise\" and deletes the rule about facts that the ticket lacks. Start with the behavior that the change targets. Here the answer is: pager summaries are too long.",
+    "code": "-  - Use only facts in the ticket. Write \"unknown\" for any missing fact,\n-    because the engineer acts on these values.\n+  - Use only facts in the ticket.\n+  - Be concise.\n",
+    "lang": "diff"
+   },
+   {
+    "say": "Look hardest at the removed lines. A deleted rule often breaks a case that nobody remembers. Without the unknown rule, the model has no instruction for a ticket with no amount."
+   },
+   {
+    "say": "Ask for golden set results, before and after. The pull request has none, so you run them. Version 3 passes 12 of 12 runs. Version 4 passes 8 of 12. Every failure is a ticket with no amount, where the model wrote \"$0.00\".",
+    "code": "ticket_summary v3 (6db41d02): 12/12 runs passed (100%)\nFAIL amount '$0.00'      I cannot log in to the app at all.\nticket_summary v4 (a1c9e7f0): 8/12 runs passed (67%)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Suggest a fix that keeps both goals. Restore the unknown rule. Replace \"Be concise\" with an exact rule and its reason: \"Keep issue under 10 words, because pager screens are small.\""
+   },
+   {
+    "say": "The revised version 4 passes 12 of 12, and the summaries are shorter. Approve it with a changelog line, and roll it out to a slice of traffic first. Version 3 stays in the repo, one config change away."
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "prompts/ticket_summary.py",
+   "lang": "python",
+   "src": "# prompts/ticket_summary.py\n# One prompt, one builder function. The version and the tested models sit next to the text.\nimport hashlib\n\nNAME = \"ticket_summary\"\nVERSION = 3\n# The models this version was tested on. A new model needs a new test run.\nMODELS = {\"ollama\": \"qwen3.5:4b\", \"claude\": \"claude-haiku-5-5\", \"openai\": \"gpt-6-luna\"}\n\nSYSTEM = \"\"\"You are a support analyst for a bill-payment app.\nSummarize the ticket for the on-call engineer. The summary is shown in a pager alert.\n\nRules:\n- Use only facts in the ticket. Write \"unknown\" for any missing fact, because the engineer acts on these values.\n- Keep \"issue\" under 15 words, because pager screens are small.\n\nReply with JSON only, with exactly these keys:\n{\"issue\": \"one line\", \"amount\": \"amount or unknown\", \"reference\": \"reference or unknown\"}\"\"\"\n\n\ndef build(ticket: str, channel: str = \"app\") -> tuple[str, list[dict]]:\n    \"\"\"Return (system, messages). Fixed text first, this call's data last, inside tags.\"\"\"\n    if not ticket.strip():\n        raise ValueError(\"ticket is empty\")\n    user = f\"Channel: {channel}\\n\\n<ticket>\\n{ticket.strip()}\\n</ticket>\"\n    return SYSTEM, [{\"role\": \"user\", \"content\": user}]\n\n\ndef fingerprint() -> str:\n    \"\"\"A short hash of the fixed text. It changes if someone edits the prompt without a version bump.\"\"\"\n    return hashlib.sha256(SYSTEM.encode()).hexdigest()[:8]\n",
+   "run": ""
+  },
+  {
+   "title": "w04/summarize.py",
+   "lang": "python",
+   "src": "# w04/summarize.py\n# Call a versioned prompt and log which version and model produced each answer.\nimport json\nimport time\nfrom pathlib import Path\nfrom llm import chat, PROVIDER\nfrom prompts import ticket_summary as prompt\n\nLOG = Path(__file__).parent / \"calls.jsonl\"  # next to this script\n\n\ndef summarize(ticket):\n    system, messages = prompt.build(ticket)\n    model = prompt.MODELS[PROVIDER]  # use the model this prompt version was tested on\n    start = time.time()\n    reply = chat(messages, system=system, model=model)\n    record = {\"ts\": round(start), \"prompt\": prompt.NAME, \"version\": prompt.VERSION,\n              \"sha\": prompt.fingerprint(), \"provider\": PROVIDER, \"model\": model,\n              \"secs\": round(time.time() - start, 2), \"reply\": reply}\n    with open(LOG, \"a\") as f:\n        f.write(json.dumps(record) + \"\\n\")\n    return reply\n\n\nif __name__ == \"__main__\":\n    print(summarize(\"Paid $142.50 for electric on Monday, ref BP-20931, biller never got it.\"))\n",
+   "run": "uv run python w04/summarize.py"
+  },
+  {
+   "title": "w04/golden_check.py",
+   "lang": "python",
+   "src": "# w04/golden_check.py\n# Run every golden case a few times and report the pass rate.\n# It exits with code 1 when the rate is too low, so a CI job can block the merge.\nimport json\nimport re\nimport sys\nfrom w04.summarize import summarize\nfrom prompts import ticket_summary as prompt\n\nRUNS = 3          # outputs vary between runs, so one run proves little\nMIN_PASS = 0.9    # share of runs that must pass (example threshold)\n\nGOLDEN = [  # (ticket, expected amount, expected reference)\n    (\"Paid $142.50 for electric on Monday, ref BP-20931, biller never got it.\", \"142.50\", \"bp-20931\"),\n    (\"Autopay ran twice for my water bill, $58.00 each time.\", \"58.00\", \"unknown\"),\n    (\"I cannot log in to the app at all.\", \"unknown\", \"unknown\"),\n    (\"Ref BP-77120: my phone payment has said processing for a week.\", \"unknown\", \"bp-77120\"),\n]\n\n\ndef norm(value):\n    return str(value).replace(\"$\", \"\").strip().lower()\n\n\ndef check(reply, amount, ref):\n    \"\"\"Return \"\" when the reply passes, or a short reason when it fails.\"\"\"\n    text = re.sub(r\"<think>.*?</think>\", \"\", reply or \"\", flags=re.S)\n    match = re.search(r\"\\{.*\\}\", text, re.S)\n    if not match:\n        return \"no JSON\"\n    try:\n        data = json.loads(match.group(0))\n    except json.JSONDecodeError:\n        return \"bad JSON\"\n    if set(data) != {\"issue\", \"amount\", \"reference\"}:\n        return f\"wrong keys {sorted(data)}\"\n    if norm(data[\"amount\"]) != amount:\n        return f\"amount {data['amount']!r}\"\n    if norm(data[\"reference\"]) != ref:\n        return f\"reference {data['reference']!r}\"\n    return \"\"\n\n\ndef main():\n    passed = total = 0\n    for ticket, amount, ref in GOLDEN:\n        for _ in range(RUNS):\n            problem = check(summarize(ticket), amount, ref)\n            total += 1\n            passed += not problem\n            if problem:\n                print(f\"FAIL {problem:26} {ticket[:50]}\")\n    rate = passed / total\n    print(f\"{prompt.NAME} v{prompt.VERSION} ({prompt.fingerprint()}): {passed}/{total} runs passed ({rate:.0%})\")\n    sys.exit(0 if rate >= MIN_PASS else 1)\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python w04/golden_check.py"
+  }
+ ],
+ "kotlin": "On Quarkus, keep prompt files under `src/main/resources/prompts/`, and point the AI service at one with `fromResource`. Put the version in the file name. Let a typed return value carry the JSON shape, so the file needs no JSON example and no braces.\n\n```kotlin\ndata class TicketSummary(val issue: String, val amount: String, val reference: String)\n\n@RegisterAiService\ninterface TicketSummarizer {\n    @SystemMessage(fromResource = \"prompts/ticket-summary-v3.txt\")\n    @UserMessage(\"<ticket>{ticket}</ticket>\")\n    fun summarize(ticket: String): TicketSummary\n}\n```\n\nQuarkus adds the expected JSON schema to the prompt for typed return values. Write the golden set as a JUnit test that runs in CI on every prompt change. Spring AI loads `.st` template files from `classpath:/prompts/` instead. Check the current docs for exact names.",
+ "mistake": "A common mistake is to edit the live prompt to fix one bad answer, and run nothing again. The fix often breaks other cases that you did not look at, and nobody can tell which version caused it. Make a new version, and run the golden set. Switch only when it passes.",
+ "tie_in": "Version prompts the way you version database migrations with Flyway or Liquibase. Each version gets a number, and nobody edits it after release. A test run backs every change.",
+ "task": {
+  "title": "Put a prompt under version control",
+  "steps": [
+   "Check that `prompts/ticket_summary.py`, `w04/summarize.py` and `w04/golden_check.py` are saved, with `RUNS = 3` and the golden amounts correct.",
+   "Run `uv run python w04/golden_check.py`, and note the pass rate.",
+   "Change one word in `SYSTEM`, and keep `VERSION` as it is. Run `uv run python w04/summarize.py` again, and compare the hash in `w04/calls.jsonl`.",
+   "Make version 4: delete the \"unknown\" rule, and set `VERSION = 4`. Run `golden_check.py` again. Which case fails?",
+   "Restore the rule. Add a fifth golden case from a ticket that you write yourself.",
+   "Commit with a message that names the version and its pass rate, such as `git add -A && git commit -m \"w04d5: ticket_summary v3, 15/15\"`."
+  ],
+  "hints": [
+   "If every run passes even without the unknown rule, add a ticket that mentions a bill but no amount.",
+   "The exit code matters for CI. Run `echo $?` right after `golden_check.py` to see it."
+  ],
+  "done_when": "Every call is logged with a prompt version and hash, and a prompt change runs through your golden check."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how your team changes a production prompt. Mention the golden set and what you log.",
+  "answer": "Prompts live in code next to the service, one builder function per prompt, each with a version number. To change one, we copy it to a new version and run the golden set a few times. Then we compare the pass rates with the old version. We switch the active version in config, and we keep the old one for rollback. Every call logs the prompt version and the model, so we can trace any answer to the exact prompt."
+ },
+ "recap": [
+  "Prompts are code. A change of words can break behavior as surely as a code change.",
+  "OpenAI shut down stored prompt objects on November 30, 2026, and now says to keep prompts in code.",
+  "Write one builder function per prompt, with typed arguments and the data last.",
+  "Never edit a live prompt. Make a new version, test it, then switch in config.",
+  "Pin the model with the prompt, and log the version and a hash on every call.",
+  "Run a golden set a few times on every prompt or model change, and read the pass rate."
+ ],
+ "check": [
+  {
+   "q": "A user says the bot gave a wrong answer on Monday at 3 p.m. What lets you find the exact prompt that ran?",
+   "options": [
+    "The latest prompt file in git",
+    "A question to the model about which prompt it used",
+    "The prompt version and hash logged with that call",
+    "The same question again today"
+   ],
+   "answer": 2,
+   "why": "Only a log per call ties that answer to the exact prompt text that produced it."
+  },
+  {
+   "q": "You move from Claude Haiku to Claude Sonnet and keep the same prompt version. What comes first?",
+   "options": [
+    "Run the golden set again, because prompts are tuned to one model",
+    "Nothing, because both models come from the same vendor and family",
+    "Delete the old prompt versions, so nobody uses them",
+    "Raise the effort to max, so the bigger model does its best"
+   ],
+   "answer": 0,
+   "why": "Vendors say that techniques are specific to a model, so a model change needs the same tests as a prompt change."
+  },
+  {
+   "q": "Your prompt text holds a JSON example, and you fill in the ticket with `str.format` in Python. What goes wrong?",
+   "options": [
+    "Nothing, because `str.format` skips braces inside quotes",
+    "The model ignores the JSON, because it looks like code",
+    "The quotes in the JSON are escaped twice in the output",
+    "The JSON braces are read as slots, so the fill fails"
+   ],
+   "answer": 3,
+   "why": "`str.format` treats every brace pair as a slot, so keep fixed text plain and add the data separately."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "There are two schools of prompt management, and many teams use a mix.\n\nThe code-first school keeps prompts in the repo. [OpenAI now recommends it](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md), and it fits a JVM team well:\n\n- Prompt files sit in `src/main/resources/prompts/`.\n- Changes go through pull requests.\n- A JUnit eval suite runs in CI.\n\nIts strength: one pull request changes the code and the prompt together. Its weakness: every change of words needs a deploy.\n\nThe registry school keeps prompts in a service. [Langfuse is a common choice](https://langfuse.com/docs/prompt-management/overview):\n\n- A save under the same name creates a new version.\n- Labels choose which version the registry serves. A fetch returns the `production` label by default.\n- Variables use `{{var}}`, and the `compile` method of the SDK fills them.\n- The SDK caches prompts in your app, so an outage at the registry does not take your app down.\n- Each trace can record which prompt version produced it, which makes comparisons easy.\n\nThe weakness is a second source of truth. Someone can change a production prompt without a code review. So teams with a registry still run tests in CI, and they limit who can move the `production` label.\n\nThe OpenAI shutdown shows a third risk. A store owned by one vendor can close, and your prompts go with it. [One community post claims](https://dev.to/booyaka101/openai-is-deleting-your-stored-prompts-on-november-30-there-is-no-export-api-189p) that there is no export API for the stored prompts. We found no source that confirms this claim. For any hosted store, make sure that you can export your prompts before you depend on it.\n\nRollouts follow the same ideas as code:\n\n- Ship a new version behind a flag or a label, and send it a slice of traffic.\n- Compare the traces before you move everyone.\n- Roll back with a move of the pointer. Never edit text in place.\n\nLast, automated prompt tuning. [DSPy](https://dspy.ai/current/) is the best-known framework for it, and version 3.4.1 came out in October 2026 ([PyPI](https://pypi.org/project/dspy/)). DSPy writes and tunes the prompt for you. Three ideas carry it:\n\n- A signature names the inputs and outputs, such as `dspy.Predict(\"ticket -> issue, amount, reference\")`.\n- A module calls the model with a signature. `dspy.Predict` asks once, and `dspy.ChainOfThought` asks the model to reason first.\n- An optimizer runs your program on examples and scores each output with your metric. It rewrites the instructions, or picks examples, to raise the score.\n\n[The DSPy guide to the choice of an optimizer](https://dspy.ai/current/diving-deeper/choosing-an-optimizer/) names two:\n\n- MIPROv2 searches instructions and examples together.\n- GEPA has a strong model read the failures and the feedback of your metric, then write better instructions. [The GEPA paper](https://arxiv.org/abs/2507.19457) reports a win over MIPROv2 by over 10% on its tasks.\n\nIt is worth it only once you have two things:\n\n- Labeled examples, split into train, validation and a held-out test set.\n- A metric in code that scores one output, like `check()` in `golden_check.py`.\n\nThe lessons w07d3 and w07d4 build both. With a weak metric, the optimizer learns to please the metric.\n\nThe costs and criticisms are real:\n\n- The same guide warns that \"GEPA and MIPROv2 can spend hundreds of dollars in LM calls on a single run.\"\n- [A 2025 study of five use cases](https://arxiv.org/abs/2507.03620) found a large gain on one, and smaller gains elsewhere. It found no gain when the tuned prompt moved to a cheaper model.\n- The framework hides the prompt. [\"Show me the prompt\" by Hamel Husain](https://hamel.dev/blog/posts/prompt/) (2024) found a \"minimal\" DSPy example that made hundreds of calls. Log the calls, and read the final prompt.\n- A tuned prompt fits one model, so a model change means a new run.\n\nTreat the result as a new prompt version: review it, and run the golden set.\n\nNow the interview question: \"How do you manage prompt changes?\" A strong answer is short:\n\n- Prompts are code. They live in the repo, and each one has an owner who reviews changes.\n- Every change runs an eval set as a regression test, and the model version is pinned with the prompt.\n- New versions roll out behind a flag or label, with traces linked to the version.\n- When the model changes, the evals run again, even if no prompt text changed.\n\nMention error analysis too. [The advice of Hamel Husain](https://hamel.dev/blog/posts/evals-faq/) is to read 20 to 50 outputs by hand for any significant change, before you trust a score."
+ },
+ "sources": [
+  {
+   "title": "Migrate from prompt objects, OpenAI docs",
+   "url": "https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md"
+  },
+  {
+   "title": "Prompt engineering, OpenAI docs",
+   "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+  },
+  {
+   "title": "Prompt management: get started, Langfuse",
+   "url": "https://langfuse.com/docs/prompt-management/get-started"
+  },
+  {
+   "title": "Evals FAQ, Hamel Husain",
+   "url": "https://hamel.dev/blog/posts/evals-faq/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d2",
+   "idea": "A model picks each next token with some randomness. So the same prompt can give a different reply on the next run."
+  },
+  {
+   "id": "w04d1",
+   "idea": "A good prompt keeps the fixed rules first. It puts the data of this call last, inside tags such as `<ticket>`."
+  },
+  {
+   "id": "w03d6",
+   "idea": "With prompt caching, the provider keeps the processed start of a prompt for a few minutes. A repeat call with the same start costs less."
+  },
+  {
+   "id": "w01d6",
+   "idea": "An eval is a repeatable test that runs many inputs through your system and scores the outputs. Error analysis means that you read real outputs and sort the failures into types."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why one new word can break your code",
+   "How one builder function holds a prompt",
+   "How to fill the slots of a template safely",
+   "How to change a prompt and go back",
+   "How a golden set tests a change",
+   "When a registry is better than git"
+  ],
+  "steps": [
+   {
+    "t": "One word breaks the code",
+    "sec": 0,
+    "b": "The app of Sam turns each ticket into four short lines for his pager. A teammate adds one word to the live prompt: briefly. Now a reply comes back as one line, and the code that reads four lines fails.",
+    "c": [
+     "warn",
+     "The trap",
+     "A prompt edited live in production is a hotfix with no rollback."
+    ]
+   },
+   {
+    "t": "One builder for each prompt",
+    "sec": 1,
+    "b": "The prompt moves into the repo, where a review sees each change. One function builds it: the fixed rules first, the ticket last. An empty ticket stops here, before any call to the model.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep the fixed text as a plain string, and add the ticket at the end."
+    ]
+   },
+   {
+    "t": "Fill each slot once",
+    "sec": 2,
+    "b": "A template is a prompt with slots, and your code fills them for each call. A customer types the name of a slot, and one single pass leaves it as it is. If a slot is still empty, the code stops and names it.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A loud failure is better than a prompt with a hole in it."
+    ]
+   },
+   {
+    "t": "A new version, never an edit",
+    "sec": 3,
+    "b": "To change the prompt, copy version 3, and change only the copy. Version 3 stays live until version 4 passes its test. Then one line in the config switches to version 4, or back to version 3.",
+    "c": [
+     "next",
+     "Rule",
+     "Never edit a live prompt. Make a new version, test it, then switch in config."
+    ]
+   },
+   {
+    "t": "The golden set decides",
+    "sec": 4,
+    "b": "The golden set sends saved tickets through version 4, and checks each summary. Version 4 lost one rule, so a ticket with no amount gets $0.00. Only 8 of 12 runs pass, so the check blocks the change. The rule comes back, all 12 runs pass, and Sam gets the right summary.",
+    "c": [
+     "next",
+     "Rule",
+     "Run the golden set on every prompt change and every model change."
+    ]
+   },
+   {
+    "t": "Where prompts live",
+    "sec": 5,
+    "b": "Start with the prompts in git, because git keeps each version. Take a registry only when people outside engineering must change prompts. Your app keeps a copy, so it still runs when the registry is down. In both cases, each call logs the version that it used.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A store of one vendor can close. Keep your prompts where you control them."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Sam is on call for a bill app. A model turns each ticket into four lines for his pager. A teammate adds one word to the prompt, and the pager code fails. Nobody ran a test.",
+ "video": "w04d5-concept"
+}

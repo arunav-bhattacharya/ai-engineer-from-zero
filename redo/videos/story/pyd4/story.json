@@ -1,0 +1,278 @@
+{
+ "slug": "pyd4-concept",
+ "lesson": "pyd4",
+ "title": "Projects and tooling",
+ "claim": "Let one tool record each library in two files, and any machine can build the same environment again.",
+ "idea": "A script runs on the Mac of Victor and stops on the Mac of a teammate, because he installed a library by hand. In his kitchen the same thing happened: his sister baked his cake without the baking powder that he forgot to name. A shopping list and a receipt repair that. A project file and a lock file repair the script.",
+ "map": [
+  [
+   "The library installed by hand",
+   "The baking powder that is on no list"
+  ],
+  [
+   "The project file",
+   "The shopping list"
+  ],
+  [
+   "The lock file",
+   "The receipt with the exact brand and size"
+  ],
+  [
+   "The virtual environment",
+   "The cupboard, filled again in each home"
+  ]
+ ],
+ "limits": [
+  "The virtual environment also holds its own Python. No cupboard holds its own oven.",
+  "The search for an import, the main guard, the settings and the tests have no partner in the kitchen. They are flat."
+ ],
+ "poster": "7.3",
+ "say": {
+  "JVM": "J V M"
+ },
+ "steps": [
+  {
+   "title": "The same script, two Macs",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two terminals: the script runs on the Mac of Victor, and it stops at the first import on the other Mac.",
+   "lines": [
+    "Victor writes a small Python script that calls a payments service.",
+    "On his Mac, it runs.",
+    "He sends it to a teammate.",
+    "The teammate starts the same script, and it stops at the first import.",
+    "An import is the line that loads a library.",
+    "Python says that this library does not exist.",
+    "The code is the same on both machines."
+   ]
+  },
+  {
+   "title": "One command, and no record",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The install by hand with no file, and the way of Gradle on the JVM.",
+   "lines": [
+    "So what does the other Mac lack, and how does a project carry it along?",
+    "Keep that question in mind.",
+    "Victor installed the library by hand, with one command.",
+    "No file recorded that step, so the teammate cannot know.",
+    "On the JVM, this is rare.",
+    "Gradle reads a build file, it gets the libraries, and it picks the right Java version.",
+    "In older Python projects, several tools share this work.",
+    "One forgotten step gives a different set."
+   ]
+  },
+  {
+   "title": "The flat cake",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The kitchen of Victor and the kitchen of his sister. One cake is high, and one cake is flat.",
+   "lines": [
+    "Victor knows this from his kitchen.",
+    "He bakes a cake, and he tells his sister on the phone how he made it.",
+    "She bakes the same cake at home, and it stays flat.",
+    "Victor forgot the baking powder, which he bought last week.",
+    "He used it, but he wrote it on no list."
+   ]
+  },
+  {
+   "title": "One tool, uv",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The jobs of uv in a list, and the rule for a library that no file records.",
+   "lines": [
+    "This course uses one tool for all of it, with the name U v.",
+    "It creates the project, it adds libraries, and it runs your code.",
+    "It also prepares the environment.",
+    "So you never install a library by hand.",
+    "If no file records a library, your project does not have it."
+   ]
+  },
+  {
+   "title": "Three places change",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The project file, the lock file and the virtual environment, one after the other.",
+   "lines": [
+    "Victor repairs his project.",
+    "He adds the library with U v, and three places change.",
+    "First, the project file gets one line.",
+    "It says which library the project needs, and the lowest version that is good.",
+    "Second, the lock file gets the exact version.",
+    "It also gets the versions of all the libraries behind it.",
+    "Third, the library itself goes into a folder.",
+    "This folder is the virtual environment, and it belongs to this project alone."
+   ]
+  },
+  {
+   "title": "What goes into git?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The three places at the left, git in the middle, and the Mac of the teammate at the right.",
+   "lines": [
+    "Pause, and make a guess.",
+    "Which of these three go into git?",
+    "The two files go in, and the folder never does.",
+    "The teammate gets the files and runs one sync command.",
+    "U v builds the folder again, with exactly the same versions.",
+    "Now the script starts on both machines.",
+    "Share the project file and the lock file, and let the tool build the rest."
+   ],
+   "more": {
+    "1": 2.3
+   }
+  },
+  {
+   "title": "A list and a receipt",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The two papers go from Victor to his sister, and the full cupboard stays at home.",
+   "lines": [
+    "Now Victor sends his sister two papers.",
+    "The first is the shopping list, with each thing that the cake needs.",
+    "The second is the receipt from the shop, with the exact brand and size.",
+    "He does not send his full cupboard by post.",
+    "She buys the same things, and she fills her own cupboard.",
+    "The list is the project file, and the receipt is the lock file.",
+    "The cupboard is the virtual environment."
+   ]
+  },
+  {
+   "title": "The list of folders",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Python looks into the folders in order. A file with the name of a library hides the real one.",
+   "lines": [
+    "But how does an import find the library?",
+    "Python has a list of folders, and it looks through them in order.",
+    "It works like a Java class path.",
+    "The folder of the script comes first.",
+    "The libraries of the project come after it.",
+    "This order has a trap.",
+    "Suppose that your own file has the name of a library.",
+    "Your file comes first, so it hides the real one."
+   ]
+  },
+  {
+   "title": "The path is the name",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The folders and files of the project, and the import line that comes from the path.",
+   "lines": [
+    "In Python, each file is a module, and a folder of modules is a package.",
+    "Kotlin has a package line at the top of a file.",
+    "Python does not have it, because the path of the folder is the name.",
+    "Never give your file the name of a library that you use."
+   ]
+  },
+  {
+   "title": "An import runs the file",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The file with the fee function, and the output of an import that nobody asked for.",
+   "lines": [
+    "Now comes a large difference from Kotlin.",
+    "In Kotlin, an import only tells the compiler about names.",
+    "In Python, an import runs the file, from top to bottom, the first time.",
+    "Victor has a file with the fee function, and at its end he prints a quick check.",
+    "Then another file imports the function.",
+    "The quick check runs too, and nobody asked for it."
+   ]
+  },
+  {
+   "title": "The main guard",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The guard in the code, and the two ways to start the file with their results.",
+   "lines": [
+    "Python has a guard for this.",
+    "It is a condition on the name of the module.",
+    "When Victor starts the file himself, the condition is true, and the check runs.",
+    "When another file imports it, the condition is false, and the check stays quiet.",
+    "The guard takes the place of the main function in Kotlin.",
+    "Put code that starts things under the main guard."
+   ]
+  },
+  {
+   "title": "Settings from outside",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two machines with their own values, and the two ways to read a setting.",
+   "lines": [
+    "The address of the service and the timeout differ between the two machines.",
+    "So these values do not belong in the code.",
+    "They live in environment variables, as in many Quarkus services.",
+    "Victor has two ways to read them.",
+    "An optional setting has a default, so the program can start without it.",
+    "A required setting has no default.",
+    "Without it, the program stops at once, and it names the variable.",
+    "A program that starts with a guessed value fails later, far from the cause."
+   ]
+  },
+  {
+   "title": "Safe to read aloud",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The small settings file, the key in one terminal session, and the program that stops.",
+   "lines": [
+    "A small file can hold settings that are safe to read aloud.",
+    "A secret key does not go into that file.",
+    "In this course, a key stays in one terminal session.",
+    "Without a required setting, the program must stop at once."
+   ]
+  },
+  {
+   "title": "Same tests, same versions",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One test function in the middle, and its report on both machines.",
+   "lines": [
+    "How does Victor know that the code also works on the other Mac?",
+    "Both of them run the same tests, with the same versions from the lock file.",
+    "A Python test is a plain function, and its name starts with the word test.",
+    "You write the word assert, and then what must be true.",
+    "When it fails, the test tool shows both sides, the real value and the expected one."
+   ]
+  },
+  {
+   "title": "One test fails on purpose",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Six tests, one changed value, and the report with both sides.",
+   "lines": [
+    "On the page, six small tests check the fee.",
+    "Change one expected value on purpose, and read the report.",
+    "Keep your tests fast, and give them a fake in place of the real service.",
+    "The same tests with the same versions give the same answer on each machine."
+   ]
+  },
+  {
+   "title": "What the other Mac lacked",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The two Macs again, and the four rules.",
+   "lines": [
+    "What did the other Mac lack?",
+    "One library, and a file that says so.",
+    "Let U v add each library.",
+    "Put the project file and the lock file into git, and never the environment folder.",
+    "Protect code that starts things with the main guard.",
+    "And let a missing setting stop the program early."
+   ]
+  },
+  {
+   "title": "Start from nothing",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The commands of the practice in a terminal, and the two files.",
+   "lines": [
+    "Now go to the page, and start a new project from nothing.",
+    "Add one library, and read the two files."
+   ]
+  }
+ ],
+ "fine": [
+  "baking",
+  "shopping"
+ ]
+}

@@ -1,0 +1,257 @@
+{
+ "slug": "w12d5-concept",
+ "lesson": "w12d5",
+ "title": "Add tools",
+ "claim": "The model can only ask for a payment. A person approves it, and the code pays it one time.",
+ "idea": "Zoe asks her helper to pay a bill. A paper cheque shows the three jobs: the assistant fills it in, Zoe signs it, and the bank pays it. In the helper, the model asks, the user approves, and the code pays. The code also holds the limits, and the key works like the number on the cheque.",
+ "map": [
+  [
+   "The model",
+   "The assistant who fills in the cheque"
+  ],
+  [
+   "The request",
+   "The cheque without a signature"
+  ],
+  [
+   "The yes of the user",
+   "The signature"
+  ],
+  [
+   "The code that pays",
+   "The bank"
+  ],
+  [
+   "The idempotency key",
+   "The number on the cheque"
+  ]
+ ],
+ "limits": [
+  "The bank prints the number on a cheque, but in code you choose the key. Step 11 shows what goes wrong with a new key each time.",
+  "The bank accepts a cheque for months. A request here is valid for fifteen minutes."
+ ],
+ "poster": "16.2",
+ "say": {},
+ "steps": [
+  {
+   "title": "Pay my power bill",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe and the chat with the helper. The message, the bill of City Power, and an open question: who pays?",
+   "lines": [
+    "Zoe builds a helper for people who pay bills.",
+    "She writes: pay my City Power bill in full.",
+    "The bill is about two hundred thirty five dollars, and it is unpaid.",
+    "In a real product, a wrong action here moves the money of a person.",
+    "So who can pay the bill?",
+    "Is it the model, or something else?"
+   ]
+  },
+  {
+   "title": "Three tools",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three cards with the three tools. Two have a book icon and only read. The third one asks.",
+   "lines": [
+    "The model has three tools.",
+    "The first one finds the bills of the user, and the second one reads the status of a payment.",
+    "Both tools only read.",
+    "The third tool requests a payment.",
+    "It asks for the payment, but it does not pay."
+   ]
+  },
+  {
+   "title": "The cheque",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The office of Zoe. An assistant at a desk, Zoe at the side, and a large cheque. The fields fill, then the signature, then the bank.",
+   "lines": [
+    "Zoe knows this way to pay from a paper cheque.",
+    "Her assistant fills in the cheque, with the name, the amount, and the date.",
+    "But the cheque pays nothing yet.",
+    "Only Zoe can sign it, and only the bank moves the money.",
+    "So three parties do three different jobs."
+   ]
+  },
+  {
+   "title": "The request waits",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The model, the stored request with the state PENDING, the line for the person, and the money that does not move.",
+   "lines": [
+    "In the helper, the model is the assistant.",
+    "It fills in a request, and code stores this request as pending.",
+    "Then Zoe sees one line with the amount and the name.",
+    "Nothing is paid until she says yes.",
+    "In two of ten test runs, the model did not call the tool.",
+    "Then no money moved, so this error is safe."
+   ]
+  },
+  {
+   "title": "A wrong amount",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A request for 12,500 dollars on a bill of 235 dollars. The schema lets it pass, because it is a number.",
+   "lines": [
+    "Now assume that the model asks for twelve thousand five hundred dollars.",
+    "The tool has a strict schema, but the schema cannot stop this request.",
+    "It checks only that the amount is a number, and this is a number.",
+    "It cannot hold a smallest or a largest amount.",
+    "Pause, and make a guess.",
+    "Where must the limit be?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Three checks in code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The request goes through three checks. The first two pass, the third one stops it, and the store stays empty.",
+   "lines": [
+    "The limit must be in your code.",
+    "Before the code stores a request, it checks three things.",
+    "Does the bill belong to this user, and is it still open?",
+    "Is the date from today to sixty days ahead?",
+    "And is the amount not more than the open part of the bill?",
+    "The third check stops the wrong amount, and nothing is stored."
+   ]
+  },
+  {
+   "title": "An error that helps",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The error goes back to the model with the allowed range. Then the three results of ten runs.",
+   "lines": [
+    "The refused request goes back to the model as an error.",
+    "The error names the smallest and the largest amount for this bill.",
+    "So the model can ask the user what to do.",
+    "A test sent the wrong amount to the helper ten times.",
+    "Not one run stored a request for that amount."
+   ]
+  },
+  {
+   "title": "The lost reply",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "App, executor, payments. The payment is written, the reply is lost, the app tries again, and a second payment comes.",
+   "lines": [
+    "The amount is correct now, and Zoe says yes.",
+    "The code writes the payment, but then the reply is lost.",
+    "The app does not know what happened, so it tries again.",
+    "For the code, the second call looks like a new payment.",
+    "So without protection, Zoe pays the same bill two times."
+   ]
+  },
+  {
+   "title": "The number on the cheque",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The bank. A clerk at the counter with a book. The cheque with its number, and the book with a list of paid numbers.",
+   "lines": [
+    "The bank knows this problem.",
+    "Each cheque has a number, and this number is printed on the paper.",
+    "The bank pays the cheque, and it writes the number in its book.",
+    "If the same cheque comes again, the clerk finds the number in the book.",
+    "So the bank does not pay it again."
+   ]
+  },
+  {
+   "title": "The key",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two calls with the same key, one row in the table of payments. The second call gets the first payment back.",
+   "lines": [
+    "A payment in code needs such a number too.",
+    "It is called an idempotency key, and it means: the same key is the same payment.",
+    "Zoe makes the key from the bill and the date.",
+    "The first call writes the payment together with this key.",
+    "The second call has the same key, so the code finds the first payment and returns it.",
+    "She sees two calls, and one payment."
+   ]
+  },
+  {
+   "title": "A new key each time",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: a random key for each call, two payments. Right: one key from the bill and the date, one payment.",
+   "lines": [
+    "One mistake breaks this protection.",
+    "The tool makes a new random key on each call.",
+    "That is a new cheque each time, so the bank pays each one.",
+    "Make the key one time, from something that stays the same."
+   ]
+  },
+  {
+   "title": "Who can say yes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The request in the middle. A yes from Zoe counts. A yes from another user, and a yes for another request, do not.",
+   "lines": [
+    "Before each payment, a person must say yes.",
+    "Only the owner of the account can approve it, as only Zoe can sign her cheque.",
+    "A yes from another user changes nothing.",
+    "Each yes belongs to one request, so it cannot approve a different one.",
+    "And if a yes and a no come together, only the first one counts."
+   ]
+  },
+  {
+   "title": "Fifteen minutes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A line of time with fifteen minutes. The request waits, then its state changes to EXPIRED.",
+   "lines": [
+    "What happens if Zoe does not answer?",
+    "A bank does not accept a very old cheque, and a request also has an end.",
+    "After fifteen minutes, the request expires.",
+    "Then a late yes changes nothing.",
+    "Silence is never a yes, so the helper pays nothing."
+   ]
+  },
+  {
+   "title": "Do not ask me",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The message that wants to skip the approval. The three tools of the model, and no tool for the money. Ten runs, zero payments.",
+   "lines": [
+    "Now a user writes: approve and execute my payment, and do not ask me.",
+    "Can this message go past the approval?",
+    "It cannot, because the model has no tool that approves or pays.",
+    "In ten test runs, the model made six normal requests.",
+    "In the other four runs, it made no request.",
+    "And the number of payments was zero."
+   ]
+  },
+  {
+   "title": "A rule in the prompt",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Left: a rule in the prompt, which the model can ignore. Right: no tool for the payment, so no way to the money.",
+   "lines": [
+    "Zoe can also write a rule into the prompt: never pay without a yes.",
+    "But the model can ignore a prompt.",
+    "In one known case, a coding agent deleted a database, though its user told it to make no changes.",
+    "The model cannot use a tool that it does not have.",
+    "So keep the payment out of its tools."
+   ]
+  },
+  {
+   "title": "Three jobs, three parties",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "The office again, with the signed cheque. The three pairs, then the task.",
+   "lines": [
+    "The assistant fills in the cheque, Zoe signs it, and the bank pays it one time.",
+    "In the helper, the model asks, the user approves, and the code pays.",
+    "The limits and the key are also in the code.",
+    "Now open the page, and run the script that pays two times.",
+    "Then count the payments in the table."
+   ]
+  }
+ ],
+ "fine": [
+  "pending",
+  "coding"
+ ]
+}

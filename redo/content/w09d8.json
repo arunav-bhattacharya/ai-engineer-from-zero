@@ -1,0 +1,491 @@
+{
+ "id": "w09d8",
+ "title": "Multi-agent frameworks: CrewAI and AutoGen",
+ "minutes": 45,
+ "goal": "By the end, you can build an agent team in two frameworks, keep the approval in your code, and say when one agent is better.",
+ "guess": {
+  "q": "You start a new multi-agent project on the stack of Microsoft. Which package do you start with?",
+  "options": [
+   "AutoGen 0.7, because it is the best-known agent library of Microsoft",
+   "AG2, the official new version of AutoGen from Microsoft",
+   "Microsoft Agent Framework, the successor to AutoGen",
+   "Semantic Kernel, which replaced AutoGen"
+  ],
+  "answer": 2,
+  "why": "AutoGen is in maintenance mode, and its own page tells new users to start with Microsoft Agent Framework, which reached 1.0 in April 2026. AG2 is a community fork, and Microsoft does not maintain it."
+ },
+ "terms": [
+  {
+   "term": "Crew",
+   "plain": "In CrewAI, a team of agents plus the list of tasks that they work through."
+  },
+  {
+   "term": "Flow",
+   "plain": "In CrewAI, plain Python steps with saved state. One step can run a crew."
+  },
+  {
+   "term": "Group chat",
+   "plain": "A setup where several agents take turns and add messages to one shared conversation."
+  },
+  {
+   "term": "Termination condition",
+   "plain": "A rule that ends a group chat, such as a message count or a phrase from one agent."
+  },
+  {
+   "term": "Step cap",
+   "plain": "A hard limit on the model calls of an agent. At the limit, the agent must stop."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A team for one bill",
+   "q": "Nina wants one bill paid. What does a team of agents need?",
+   "body": "Nina writes: \"Pay my power bill in full on its due date\". A clerk agent finds the bill, and a planner agent proposes a payment. A person approves, and only then does your code call `billpay_schedule_payment`, the tool of w08d7 that schedules a payment.\n\nYou can wire this team by hand. You call the clerk, paste its output into the prompt of the planner, decide who goes next, and decide when to stop. A multi-agent framework gives you these parts ready:\n\n| Part | CrewAI | Group chat (AutoGen, Agent Framework) |\n|---|---|---|\n| Agents, each with instructions and tools | Role, goal, backstory | Name, instructions |\n| A shared space | A list of tasks | One shared conversation |\n| Who works next | The order of the tasks | A rule that picks the next speaker |\n| When to stop | After the last task | A rule that ends the chat |\n\nCrewAI works like a project team with tickets. A group chat works like a meeting. You build the same helper in both styles, and then you compare them with your loop from w08d7 and with LangGraph from w09d6.",
+   "refs": [
+    {
+     "title": "CrewAI introduction (docs)",
+     "url": "https://docs.crewai.com/en/introduction",
+     "kind": "docs"
+    },
+    {
+     "title": "Microsoft Agent Framework overview (Microsoft Learn)",
+     "url": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Give CrewAI its own environment",
+    "minutes": 5,
+    "steps": [
+     "Run `uv init --bare --no-workspace --name env-crewai envs/crewai`.",
+     "Run `uv add --project envs/crewai \"crewai==1.15.30\"`.",
+     "Now try it in the main project: run `uv add \"crewai==1.15.30\"`. Read the error, then run `git diff pyproject.toml`."
+    ],
+    "expect": "The install into the environment works. The main project stops with `No solution found`: crewai needs `openai>=2.30.0,<3`, and your project pins `openai>=3.37`. `git diff` shows no change, because uv keeps `pyproject.toml` as it was when it cannot solve."
+   },
+   "next": "How does CrewAI split the job between two agents?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.7"
+  },
+  {
+   "h": "CrewAI: tasks in order",
+   "q": "How does CrewAI split the job between two agents?",
+   "body": "CrewAI gives each agent a task and runs the tasks in order. [CrewAI](https://docs.crewai.com/en/introduction) is a Python framework, and this lesson uses version 1.15.30, from October 2026. A crew has three parts:\n\n| Part | What you write | For Nina's bill |\n|---|---|---|\n| Agents | A role, a goal and a backstory. CrewAI turns them into the system prompt | The clerk and the planner |\n| Tasks | A description, an expected output and an agent | Task 1: find the power bill. Task 2: propose one payment |\n| A process | Sequential: the tasks run in list order | Task 1, then task 2 |\n\nTask 2 has task 1 in its `context`, so CrewAI pastes the output of the clerk into the prompt of the planner. The other process, hierarchical, adds a manager agent that hands out the tasks ([processes docs](https://docs.crewai.com/en/concepts/processes)).\n\nCrewAI also has Flows. A Flow is plain Python steps with state: `@start` marks the first step, and `@listen` marks a step that runs when another step finishes. The docs advise a Flow as the base of a production app, with a crew inside one step ([Flows docs](https://docs.crewai.com/en/concepts/flows)).\n\nTwo extras need a decision:\n\n- Memory. `memory=True` keeps notes in LanceDB, a small database in local files. By default, it uses OpenAI embeddings and extra model calls to decide what to save ([memory docs](https://docs.crewai.com/en/concepts/memory)).\n- Telemetry. CrewAI sends anonymous usage data unless you set `CREWAI_DISABLE_TELEMETRY=true` ([telemetry docs](https://docs.crewai.com/en/telemetry)).\n\nThe company also sells CrewAI AMP, a hosted platform that deploys and monitors crews.\n\nOn your Mac, CrewAI gets its own uv project, `envs/crewai`, because it needs `openai<3` and `mcp<2`. Your main project has newer versions of both. That environment cannot see the repo root, so you run the crew as a module from the root, as in the box below.",
+   "refs": [
+    {
+     "title": "Processes (CrewAI docs)",
+     "url": "https://docs.crewai.com/en/concepts/processes",
+     "kind": "docs"
+    },
+    {
+     "title": "Flows (CrewAI docs)",
+     "url": "https://docs.crewai.com/en/concepts/flows",
+     "kind": "docs"
+    },
+    {
+     "title": "Memory (CrewAI docs)",
+     "url": "https://docs.crewai.com/en/concepts/memory",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the crew",
+    "minutes": 5,
+    "steps": [
+     "Reset the fake data with `uv run python w08/billpay_db.py`, and save `w09/billpay_crew.py` from The code.",
+     "Run `uv run --project envs/crewai python -m w09.billpay_crew`. The `-m` form runs it from the repo root, so the environment can import `w08.billpay_tools`.",
+     "Answer `no`, then run `sqlite3 w08/billpay.db \"SELECT COUNT(*) FROM payments\"`."
+    ],
+    "expect": "In our test: `proposal: {'bill_id': 'BILL-1001', 'amount_usd': 84.2, ...} | model calls: 3`, then the yes or no question and `not paid`. The count stays at 2, the two payments from w08d7. A small local model can propose a wrong bill, and then you see `blocked by the checker` instead."
+   },
+   "next": "What if the agents talk in one chat and have no task list?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "6.6"
+  },
+  {
+   "h": "A group chat takes turns",
+   "q": "What if the agents talk in one chat and have no task list?",
+   "body": "In a group chat, agents take turns in one shared conversation. The parts are the same in AutoGen and in Agent Framework, under other names:\n\n| Part | What it does | AutoGen | Agent Framework |\n|---|---|---|---|\n| Group chat | An agent reads the whole conversation and adds one message | `RoundRobinGroupChat` | `GroupChatBuilder` |\n| Speaker selection | Code or a model picks who speaks next | Round robin: clerk, planner, clerk | `selection_func` |\n| Termination condition | A rule ends the chat, such as \"the planner wrote a proposal\" or \"six messages\" | `MaxMessageTermination` | `termination_condition` |\n\nCheck the status before you choose a package:\n\n| Package | Status |\n|---|---|\n| AutoGen 0.7.5 | It \"is now in maintenance mode\" ([GitHub](https://github.com/microsoft/autogen)). The last release was in September 2025. Microsoft archived the repo in November 2026 |\n| [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/) | The successor of AutoGen. Version 1.0 for Python and .NET is from April 2026 ([release post](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)). The Python package reached 1.23.0 in October 2026 |\n| AG2 | A community fork of AutoGen, run by volunteers. Its new version is not a drop-in upgrade from classic AutoGen ([AG2 on GitHub](https://github.com/ag2ai/ag2)) |\n\nAgent Framework joins the agent ideas of AutoGen with the enterprise features of Semantic Kernel, the older AI library of Microsoft. Start new projects with it.\n\nIt fits your main project, so a plain `uv add` works. Use AutoGen 0.7 only to read older code. Run it once with `uv run --with`, which adds nothing to `pyproject.toml`.",
+   "refs": [
+    {
+     "title": "Microsoft Agent Framework version 1.0 (Microsoft dev blog)",
+     "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+     "kind": "read"
+    },
+    {
+     "title": "Group chat orchestration (Agent Framework docs)",
+     "url": "https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/group-chat",
+     "kind": "docs"
+    },
+    {
+     "title": "Migration guide from AutoGen (Agent Framework docs)",
+     "url": "https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the group chat",
+    "minutes": 5,
+    "steps": [
+     "Run `uv add \"agent-framework-core>=1.23\" agent-framework-openai agent-framework-orchestrations`.",
+     "Save `w09/billpay_groupchat.py`, and run `uv run python w09/billpay_groupchat.py`.",
+     "Answer `no` if it asks."
+    ],
+    "expect": "One line for each turn, such as `[Clerk] ...` with the bill JSON and `[Planner] {\"bill_id\": ...}`. Then the yes or no question, or `blocked by the checker` when the planner names a bill that is not an unpaid bill of this user. Agent Framework installs into the main project with no clash."
+   },
+   "next": "The team proposes a payment. Who lets the money move?",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "9.6"
+  },
+  {
+   "h": "Your code keeps the money",
+   "q": "The team proposes a payment. Who lets the money move?",
+   "body": "Your code does, after a person says yes. In both builds, the agents can only read. The clerk has `billpay_find_bills`, and in the crew also `billpay_get_payment_status`. The planner has no tools. It returns a proposal, and then your code takes over:\n\n1. A code checker confirms that the bill belongs to this user and is unpaid, and that the amount is at most what is due.\n2. The person sees the exact payment, and answers yes or no.\n3. Only on yes does your code call `billpay_schedule_payment`, with the same arguments.\n\nBoth frameworks have an approval feature, but they approve different things:\n\n- CrewAI: `human_input=True` asks a person to review the final answer text of a task. It does not bind the exact arguments that run later.\n- Agent Framework: `approval_mode=\"always_require\"` marks a tool, and the yes counts only for that one call with those arguments ([tool approval docs](https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval)).\n\nA gate outside the framework works the same way in each build. **Keep the approval outside the framework, on the exact arguments that run.**\n\nAn agent can also call its tool again and again. A step cap limits this:\n\n| Build | Cap for an agent | Cap for the chat |\n|---|---|---|\n| CrewAI | `max_iter`: the installed 1.15.30 code defaults to 25, and the docs say 20 | |\n| Agent Framework | `max_iterations` for each turn, default 40 | `max_rounds` |\n| AutoGen | `max_tool_iterations` | `MaxMessageTermination` |\n\nA cap does not raise an error. The framework asks for a best answer, and it can be wrong. **A step cap forces an answer, so check every result after the run.**",
+   "refs": [
+    {
+     "title": "Agents (CrewAI docs)",
+     "url": "https://docs.crewai.com/en/concepts/agents",
+     "kind": "docs"
+    },
+    {
+     "title": "Tool approval (Agent Framework docs)",
+     "url": "https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Trip a step cap",
+    "minutes": 4,
+    "steps": [
+     "In `w09/billpay_crew.py`, set `MAX_STEPS = 1`.",
+     "Run the crew again, and read the proposal.",
+     "Set `MAX_STEPS` back to 4."
+    ],
+    "expect": "No error comes up. The crew still returns a proposal, often with a guessed or empty bill, because the cap forces a final answer. If the proposal is wrong, the checker blocks it before anything asks you."
+   },
+   "next": "Does the team do this job better than your own loop?",
+   "steps": [
+    11,
+    14
+   ],
+   "still": "11.8"
+  },
+  {
+   "h": "One job, four builds",
+   "q": "Does the team do this job better than your own loop?",
+   "body": "For this small job, the team saved nothing. Each team made 3 model calls in our test, as many as your own loop. We did not compare its text with the text of your loop.\n\n| Build | Agents | Model calls | What you get |\n|---|---|---|---|\n| Your loop from w08d7 | 1 | 3 when the model behaves: find, schedule, reply | You wrote every prompt, so you can read every prompt |\n| LangGraph (w09d6) | your choice | not counted | The steps are a graph. `interrupt()` pauses for approval, and a checkpointer saves the state for the resume |\n| CrewAI crew | 2 | 3 in our test | CrewAI adds its own words to your prompts |\n| Agent Framework group chat | 2 | 3 in our test | The planner sees only the text of the clerk, and not the raw tool data |\n\nIn an offline test with a fake model server, the crew sent a little more than twice as much prompt text as the group chat. Most of it was the task wording and the output schema of CrewAI.\n\nSo pick a framework by what you must control:\n\n- The steps, as an explicit graph: LangGraph.\n- Roles and tasks: CrewAI.\n- Turns in a shared chat: Agent Framework.\n- Handoffs, where one agent gives the whole conversation to another: the [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) from w09d6.",
+   "refs": [
+    {
+     "title": "Interrupts (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenAI Agents SDK docs",
+     "url": "https://openai.github.io/openai-agents-python/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Count the calls of each build",
+    "minutes": 5,
+    "steps": [
+     "Run `grep -c \"/v1/chat/completions\" ~/.ollama/logs/server.log`, and note the number.",
+     "Run the group chat once, then count again.",
+     "Run `uv run --with \"autogen-agentchat==0.7.5\" --with \"autogen-ext[openai]==0.7.5\" python w09/autogen_legacy.py`, then count again."
+    ],
+    "expect": "Each model call adds one line to the Ollama log. The group chat adds about 3 in our test. AutoGen adds more, because it runs until its cap of 6 messages or the stop phrase. AutoGen ends with `stopped because:` and the rule that ended the chat. The `--with` run did not change `pyproject.toml`."
+   },
+   "next": "When is a team worth its extra text?",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "16.7"
+  },
+  {
+   "h": "When one agent is better",
+   "q": "When is a team worth its extra text?",
+   "body": "A team is worth it when the work splits into parallel parts that a checker can verify, as in w09d3. It also helps when your company already runs a framework, or when you need a built-in feature, such as tracing or checkpoints.\n\nChoose one agent with tools when any of these is true:\n\n- The steps depend on each other, as in a payment.\n- Cost matters. Every extra agent reads the context again, and you pay for each read.\n- You must debug it. Hidden framework prompts make a wrong answer harder to trace.\n- Loops hurt. More agents give more ways to repeat steps or to miss the stop.\n\nMost production agents stay small. In the [Measuring Agents in Production](https://arxiv.org/html/2512.04123v3) study, 17 of 20 case-study teams built their own agent code. Also, 68% of the agents ran at most 10 steps before a person stepped in.\n\nThe hierarchical process shows the risk of a team. [Partha Sarkar tested the built-in manager of CrewAI](https://towardsdatascience.com/why-crewais-manager-worker-architecture-fails-and-how-to-fix-it/). The manager ran the tasks in order, and it did not route them. One test used 15,759 tokens for about 200 tokens of answer. A custom manager with explicit routing rules repaired it.\n\nIn your own code, find one place where two agents pass text that one agent can keep.",
+   "refs": [
+    {
+     "title": "Measuring Agents in Production (arXiv)",
+     "url": "https://arxiv.org/html/2512.04123v3",
+     "kind": "read"
+    },
+    {
+     "title": "Why the manager-worker setup of CrewAI fails (Towards Data Science)",
+     "url": "https://towardsdatascience.com/why-crewais-manager-worker-architecture-fails-and-how-to-fix-it/",
+     "kind": "read"
+    },
+    {
+     "title": "Why do multi-agent LLM systems fail? (MAST paper)",
+     "url": "https://arxiv.org/html/2503.13657v3",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Ask one agent instead",
+    "minutes": 4,
+    "steps": [
+     "Run `grep -c \"/api/chat\" ~/.ollama/logs/server.log`. The local agent of w08d7 uses the native API of Ollama.",
+     "Run `uv run python w08/billpay_agent_local.py`, ask \"Pay my power bill in full on its due date\", answer `n`, then type `quit`.",
+     "Count again."
+    ],
+    "expect": "About three calls (find, schedule, reply), with no framework wording in your prompt. For this step-by-step job, the single agent does the same work as the team, with less to read when it goes wrong."
+   },
+   "next": "For one bill, one agent is enough. But some jobs need agents with different permissions. In w09d9, you build a team where only one agent can pay.",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.6"
+  }
+ ],
+ "analogy": "A multi-agent framework works like work that runs through a meeting. CrewAI is a project plan: each person has a role and a ticket, and the tickets go in order. A group chat is a meeting with a chair who picks the next speaker, and a timer that ends the meeting. Map it part by part. The people are the agents, the tickets are the tasks, the chair is the speaker selection, and the timer is the termination condition. The picture breaks at one point. People remember the meeting. An agent reads the whole transcript again each time it speaks, and you pay for every read.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A request goes to a clerk agent and a planner agent inside the framework. The planner only proposes. A code check, your yes or no, and then the schedule tool follow in your own code.\"><line class=\"lnd\" x1=\"164\" y1=\"14\" x2=\"504\" y2=\"14\"/><line class=\"lnd\" x1=\"164\" y1=\"96\" x2=\"504\" y2=\"96\"/><line class=\"lnd\" x1=\"164\" y1=\"14\" x2=\"164\" y2=\"96\"/><line class=\"lnd\" x1=\"504\" y1=\"14\" x2=\"504\" y2=\"96\"/><text class=\"ts\" x=\"334\" y=\"31\" font-size=\"11\" text-anchor=\"middle\">framework: turns and step cap</text><rect class=\"bx\" x=\"12\" y=\"44\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"64\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Request</text><rect class=\"bxt\" x=\"176\" y=\"44\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"240\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Clerk agent</text><rect class=\"bxt\" x=\"352\" y=\"44\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"422\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">Planner agent</text><line class=\"ln\" x1=\"116\" y1=\"64\" x2=\"174\" y2=\"64\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"304\" y1=\"64\" x2=\"350\" y2=\"64\" marker-end=\"url(#ar)\"/><path class=\"ln\" d=\"M422 84 V136 H82 V168\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"252\" y=\"128\" font-size=\"11\" text-anchor=\"middle\">proposal only</text><rect class=\"bxg\" x=\"12\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"82\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Code check</text><rect class=\"bxo\" x=\"190\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Your yes or no</text><rect class=\"bx\" x=\"368\" y=\"170\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"438\" y=\"194.5\" font-size=\"13\" text-anchor=\"middle\">Schedule tool</text><line class=\"ln\" x1=\"152\" y1=\"190\" x2=\"188\" y2=\"190\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"330\" y1=\"190\" x2=\"366\" y2=\"190\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">your code: nothing is paid until you say yes</text></svg>",
+ "diagram_caption": "The agents only read and propose. Your code checks, you approve, and then the bill-pay tool pays.",
+ "worked": {
+  "title": "A clerk that does not stop",
+  "steps": [
+   {
+    "say": "The case: the model of the clerk keeps calling `billpay_find_bills`, and it never answers. w09d3 showed that steps that repeat are the most common multi-agent failure. You can cause it on purpose and spend no tokens. Point `base_url`, the address that gets the model requests of the client, at a small fake server that always returns the same tool call."
+   },
+   {
+    "say": "CrewAI with `max_iter=4`: after four tool rounds, CrewAI makes one more call with no tools, and adds a message of its own. So the cap forces an answer, and it raises no error.",
+    "code": "Now it's time you MUST give your absolute best final answer. You'll ignore all previous\ninstructions, stop using any tools, and just return your absolute BEST Final answer.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Agent Framework with `max_iterations=3`: on the fourth call, it sets `tool_choice` to none, which tells the model not to call tools. When the model still asks for a tool, the turn of the clerk ends with a short note that the limit is reached. Then the chat moves on to the planner.",
+    "code": "[Clerk] Function invocation limit reached before a final answer could be produced.\n",
+    "lang": "text"
+   },
+   {
+    "say": "AutoGen with `max_tool_iterations=3` and `MaxMessageTermination(6)`: the chat ends at six messages. A first draft used `TextMentionTermination(\"PROPOSAL READY\")` without `sources`. The confused clerk wrote the phrase, and the chat ended before the planner spoke. The fix is `sources=[\"Planner\"]`, so only a message of the planner can end the chat.",
+    "code": "stop = TextMentionTermination(\"PROPOSAL READY\", sources=[\"Planner\"]) | MaxMessageTermination(6)\n# stopped because: Maximum number of messages 6 reached, current message count: 6\n",
+    "lang": "python"
+   },
+   {
+    "say": "In every build, the planner got no real bill data, so it proposed a bill called `NONE`. The checker blocked it before you saw it. The caps limited the cost, and the checker and your yes or no protected the money.",
+    "code": "blocked by the checker: NONE is not an unpaid bill of this user\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w09/billpay_crew.py",
+   "src": "# w09/billpay_crew.py: the bill-pay helper from w08/ as a CrewAI crew with two agents.\n# The crew only PROPOSES a payment. Your code checks it, asks a person, then calls the w08/ tool.\n# CrewAI lives in envs/crewai (it needs openai<3 and mcp<2). Run it as a module from the repo root:\n#   uv run --project envs/crewai python -m w09.billpay_crew   (check the current CrewAI docs; the API moves fast)\nimport os\nimport sqlite3\nimport sys\n\nos.environ.setdefault(\"CREWAI_DISABLE_TELEMETRY\", \"true\")   # CrewAI sends anonymous usage data unless told not to\nos.environ.setdefault(\"CREWAI_TRACING_ENABLED\", \"false\")    # and offers hosted traces; keep both off for practice\n\nfrom crewai import LLM, Agent, Crew, Process, Task\nfrom crewai.tools import tool\nfrom pydantic import BaseModel\n\nfrom w08.billpay_tools import DB_PATH, run_tool   # the w08/ tools; run w08/billpay_db.py first\n\nUSER_ID = \"u-100\"     # comes from login, never from the model\nMAX_STEPS = 4         # step cap per agent: model calls before it must answer (CrewAI's default is 25)\nMODEL_NAME = \"ollama/qwen3.5:4b\"   # or \"openai/gpt-6-luna\", or \"anthropic/claude-haiku-5-5\"\n\n\ndef model():   # one LLM object per agent: a shared one gets its calls counted once per agent\n    no_think = {\"reasoning_effort\": \"none\"} if MODEL_NAME.startswith(\"ollama/\") else {}   # as llm.py does\n    return LLM(model=MODEL_NAME, max_tokens=1024, **no_think)\n\n\nclass Proposal(BaseModel):\n    bill_id: str\n    amount_usd: float\n    pay_date: str\n    reason: str\n\n\n@tool(\"billpay_find_bills\")\ndef find_bills(payee: str) -> str:\n    \"\"\"Search the user's bills by payee name, for example 'power'. Use '' for all. Read only.\"\"\"\n    return run_tool(\"billpay_find_bills\", {\"payee\": payee}, USER_ID)[0]\n\n\n@tool(\"billpay_get_payment_status\")\ndef payment_status(payment_id: str) -> str:\n    \"\"\"Get one payment's status by its ID, for example PAY-0042. Read only.\"\"\"\n    return run_tool(\"billpay_get_payment_status\", {\"payment_id\": payment_id}, USER_ID)[0]\n\n\nclerk = Agent(role=\"Bills clerk\", goal=\"Find the exact bills the user means, using the tools.\",\n              backstory=\"You work for a FAKE bill-payment app. You never guess an amount or an ID.\",\n              tools=[find_bills, payment_status], llm=model(), max_iter=MAX_STEPS)\nplanner = Agent(role=\"Payment planner\", goal=\"Propose one payment, based only on the clerk's findings.\",\n                backstory=\"You cannot pay anything. You write a proposal that a person will approve or reject.\",\n                llm=model(), max_iter=MAX_STEPS)\nfind = Task(description=\"User request: {request}\\nFind the bills this request is about.\",\n            expected_output=\"The matching bills, with the JSON copied exactly from the tool.\", agent=clerk)\npropose = Task(description=\"Propose one payment for this request: {request}\",\n               expected_output=\"bill_id, amount_usd, pay_date (YYYY-MM-DD) and a one-line reason.\",\n               agent=planner, context=[find], output_pydantic=Proposal)\ncrew = Crew(agents=[clerk, planner], tasks=[find, propose], process=Process.sequential)\n\n\ndef check(p):\n    \"\"\"Plain-code checker: the bill is this user's, unpaid, and the amount is above 0 and at most what is due.\"\"\"\n    with sqlite3.connect(DB_PATH) as conn:\n        row = conn.execute(\"SELECT amount_due_cents FROM bills WHERE bill_id = ? AND user_id = ? AND status = 'UNPAID'\",\n                           (p.bill_id, USER_ID)).fetchone()\n    if row is None:\n        return f\"{p.bill_id} is not an unpaid bill of this user\"\n    return None if 0 < round(p.amount_usd * 100) <= row[0] else f\"amount {p.amount_usd} is not allowed\"\n\n\nif __name__ == \"__main__\":\n    request = sys.argv[1] if len(sys.argv) > 1 else \"Pay my power bill in full on its due date\"\n    p = crew.kickoff(inputs={\"request\": request}).pydantic\n    print(\"proposal:\", p.model_dump(), \"| model calls:\", crew.usage_metrics.successful_requests)\n    if problem := check(p):\n        sys.exit(f\"blocked by the checker: {problem}\")\n    if input(f\"Pay ${p.amount_usd:.2f} for {p.bill_id} on {p.pay_date}? yes/no: \").strip().lower() != \"yes\":\n        sys.exit(\"not paid\")   # the human said no, so nothing runs\n    args = {\"bill_id\": p.bill_id, \"amount_usd\": p.amount_usd, \"pay_date\": p.pay_date}\n    print(run_tool(\"billpay_schedule_payment\", args, USER_ID)[0])   # the same exact request the person saw\n",
+   "run": "uv run python w08/billpay_db.py && uv run --project envs/crewai python -m w09.billpay_crew"
+  },
+  {
+   "lang": "python",
+   "title": "w09/billpay_groupchat.py",
+   "src": "# w09/billpay_groupchat.py: the same helper as a group chat in Microsoft Agent Framework, AutoGen's successor.\n# Two agents share one conversation. Plain code picks who speaks next, and two caps stop runaway loops.\n# Add once: uv add \"agent-framework-core>=1.23\" agent-framework-openai agent-framework-orchestrations\n# Run: uv run python w09/billpay_groupchat.py   (the API moves fast, so check the current Agent Framework docs)\nimport asyncio\nimport json\nimport re\nimport sqlite3\nimport sys\nfrom typing import Annotated\n\nfrom agent_framework import Agent, tool\nfrom agent_framework.openai import OpenAIChatCompletionClient\nfrom agent_framework.orchestrations import GroupChatBuilder, GroupChatState\n\nfrom w08.billpay_tools import DB_PATH, run_tool   # the w08/ tools; run w08/billpay_db.py first\n\nimport llm\n\nUSER_ID = \"u-100\"     # comes from login, never from the model\nMAX_ROUNDS = 4        # cap on turns in the group chat\nMAX_TOOL_LOOPS = 3    # cap on model calls inside one agent's turn\nclient = OpenAIChatCompletionClient(model=\"qwen3.5:4b\", base_url=llm.local_url(), api_key=\"ollama\",\n                                    function_invocation_configuration={\"max_iterations\": MAX_TOOL_LOOPS})\n# OpenAI: OpenAIChatClient(model=\"gpt-6-luna\") from the same module. Claude: the agent-framework-anthropic package.\n\n\n@tool\ndef billpay_find_bills(payee: Annotated[str, \"Part of the payee name, for example 'power'. '' for all.\"]) -> str:\n    \"\"\"Search the user's bills by payee name. Returns JSON. Read only.\"\"\"\n    return run_tool(\"billpay_find_bills\", {\"payee\": payee}, USER_ID)[0]\n\n\nNO_THINK = {\"reasoning_effort\": \"none\"}   # qwen3.5 thinks by default; llm.py turns it off the same way\nclerk = Agent(client=client, name=\"Clerk\", tools=[billpay_find_bills], default_options=NO_THINK,\n              instructions=\"You find the user's bills with the tool and repeat the tool's JSON exactly.\")\nplanner = Agent(client=client, name=\"Planner\", default_options=NO_THINK,\n                instructions=\"You cannot pay. Reply with only a JSON proposal: bill_id, amount_usd, pay_date, reason.\")\n\n\ndef next_speaker(state: GroupChatState) -> str:   # code, not a model, picks the speaker: cheap and predictable\n    return [\"Clerk\", \"Planner\"][state.current_round % 2]\n\n\ndef planner_done(conversation) -> bool:           # stop as soon as the planner has written a proposal\n    return any(m.author_name == \"Planner\" and '\"bill_id\"' in m.text for m in conversation)\n\n\ndef check(p):\n    \"\"\"Plain-code checker: the bill is this user's, unpaid, and the amount is above 0 and at most what is due.\"\"\"\n    with sqlite3.connect(DB_PATH) as conn:\n        row = conn.execute(\"SELECT amount_due_cents FROM bills WHERE bill_id = ? AND user_id = ? AND status = 'UNPAID'\",\n                           (p.get(\"bill_id\"), USER_ID)).fetchone()\n    if row is None:\n        return f\"{p.get('bill_id')} is not an unpaid bill of this user\"\n    return None if 0 < round(p[\"amount_usd\"] * 100) <= row[0] else f\"amount {p['amount_usd']} is not allowed\"\n\n\nasync def main(request):\n    chat = GroupChatBuilder(participants=[clerk, planner], selection_func=next_speaker, output_from=\"all\",\n                            termination_condition=planner_done, max_rounds=MAX_ROUNDS).build()\n    turns = (await chat.run(request)).get_outputs()   # one response per turn, in order\n    for t in turns:\n        print(f\"  [{t.messages[-1].author_name}] {t.text[:90]}\")\n    said = next((t.text for t in reversed(turns) if t.messages[-1].author_name == \"Planner\"), \"\")\n    found = re.search(r\"\\{.*\\}\", said, re.S)\n    if not found:\n        sys.exit(\"no proposal within the round cap, so nothing is paid\")\n    p = json.loads(found.group(0))\n    if problem := check(p):\n        sys.exit(f\"blocked by the checker: {problem}\")\n    if input(f\"Pay ${p['amount_usd']:.2f} for {p['bill_id']} on {p['pay_date']}? yes/no: \").strip().lower() != \"yes\":\n        sys.exit(\"not paid\")\n    args = {k: p[k] for k in (\"bill_id\", \"amount_usd\", \"pay_date\")}\n    print(run_tool(\"billpay_schedule_payment\", args, USER_ID)[0])\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else \"Pay my power bill in full on its due date\"))\n",
+   "run": "uv run python w09/billpay_groupchat.py   (after the uv add line in its header)"
+  },
+  {
+   "lang": "python",
+   "title": "w09/autogen_legacy.py",
+   "src": "# w09/autogen_legacy.py: the same two-agent chat in AutoGen 0.7, which is now in maintenance mode.\n# Read it to understand older code and interview questions. Start new work on Agent Framework instead.\n# A one-off run that adds nothing to pyproject.toml:\n#   uv run --with \"autogen-agentchat==0.7.5\" --with \"autogen-ext[openai]==0.7.5\" python w09/autogen_legacy.py\nimport asyncio\n\nfrom autogen_agentchat.agents import AssistantAgent\nfrom autogen_agentchat.conditions import MaxMessageTermination, TextMentionTermination\nfrom autogen_agentchat.teams import RoundRobinGroupChat\nfrom autogen_ext.models.openai import OpenAIChatCompletionClient\n\nfrom w08.billpay_tools import run_tool   # the w08/ tools; run w08/billpay_db.py first\n\nimport llm\n\nUSER_ID = \"u-100\"\nmodel = OpenAIChatCompletionClient(\n    model=\"qwen3.5:4b\", base_url=llm.local_url(), api_key=\"ollama\", reasoning_effort=\"none\",\n    model_info={\"vision\": False, \"function_calling\": True, \"json_output\": True,\n                \"family\": \"unknown\", \"structured_output\": False})   # AutoGen must be told what a local model can do\n\n\ndef billpay_find_bills(payee: str) -> str:\n    \"\"\"Search the user's bills by payee name, for example 'power'. Read only.\"\"\"\n    return run_tool(\"billpay_find_bills\", {\"payee\": payee}, USER_ID)[0]\n\n\nclerk = AssistantAgent(\"Clerk\", model_client=model, tools=[billpay_find_bills], reflect_on_tool_use=True,\n                       max_tool_iterations=3, system_message=\"Find the user's bills with the tool. Repeat its JSON exactly.\")\nplanner = AssistantAgent(\"Planner\", model_client=model,\n                         system_message=\"You cannot pay. Reply with a JSON proposal (bill_id, amount_usd, pay_date, \"\n                                        \"reason), then the words PROPOSAL READY.\")\nstop = TextMentionTermination(\"PROPOSAL READY\", sources=[\"Planner\"]) | MaxMessageTermination(6)   # first one wins\nteam = RoundRobinGroupChat([clerk, planner], termination_condition=stop)\n\n\nasync def main():\n    result = await team.run(task=\"Pay my power bill in full on its due date\")\n    for m in result.messages:\n        print(f\"  [{m.source}] {str(m.content)[:90]}\")\n    print(\"stopped because:\", result.stop_reason)   # the approval step stays in your code, as before\n\n\nasyncio.run(main())\n",
+   "run": "uv run --with \"autogen-agentchat==0.7.5\" --with \"autogen-ext[openai]==0.7.5\" python w09/autogen_legacy.py"
+  }
+ ],
+ "kotlin": "CrewAI and Agent Framework have no Java version. Agent Framework lists .NET, Python and Go ([overview](https://learn.microsoft.com/en-us/agent-framework/overview/)). On the JVM, you have three real choices:\n\n- The `langchain4j-agentic` module of LangChain4j. It has `sequenceBuilder()` for a chain in the style of a crew, and `supervisorBuilder()` for a manager. `loopBuilder()` with `maxIterations(...)` gives a step cap. Its docs call it \"experimental and is subject to change\" ([LangChain4j agents](https://docs.langchain4j.dev/tutorials/agents)).\n- [Koog](https://docs.koog.ai/) from JetBrains: graph strategies for Kotlin and Java.\n- Your own loop in a Temporal workflow, as in w09d5.\n\nHere is a sketch of the chain of two agents in LangChain4j, with the approval still in your code. Check the current LangChain4j docs for the exact names:\n\n```kotlin\ninterface Clerk {\n    @UserMessage(\"Find the bills for: {{request}}. Repeat the tool's JSON exactly.\")\n    @Agent(description = \"Finds the user's bills\", outputKey = \"bills\")\n    fun find(@V(\"request\") request: String): String\n}\n\ninterface Planner {\n    @UserMessage(\"Bills: {{bills}}. Reply with one JSON payment proposal for: {{request}}\")\n    @Agent(description = \"Proposes one payment\", outputKey = \"proposal\")\n    fun propose(@V(\"bills\") bills: String, @V(\"request\") request: String): String\n}\n\nval clerk = AgenticServices.agentBuilder(Clerk::class.java)\n    .chatModel(model).tools(BillPayReadTools(userId)).build()   // read-only tools\nval planner = AgenticServices.agentBuilder(Planner::class.java).chatModel(model).build()\nval crew = AgenticServices.sequenceBuilder().subAgents(clerk, planner).outputKey(\"proposal\").build()\n\nval proposal = crew.invoke(mapOf(\"request\" to \"Pay my power bill in full\")) as String\n// Next, in your own code: the checker, a person's yes, then billpay_schedule_payment.\n```",
+ "mistake": "The usual mistake: the team trusts the stop rule and the review step of a framework with money. Teams add `human_input=True` or a \"stop when you are done\" instruction, and assume that the run is safe. Do this instead:\n\n- Give the agents read-only tools, and let them only propose.\n- Set a step cap on every agent, and a cap on the whole run.\n- Check the proposal in code, then ask a person to approve those exact arguments.",
+ "tie_in": "On your payments platform, a Temporal workflow already plays the role of a CrewAI Flow. If you ever use a crew there, call it from one Temporal activity, and keep the approval and the payment in the workflow.",
+ "task": {
+  "title": "Ask the team a question in two parts",
+  "steps": [
+   "Set up `envs/crewai`, and add Agent Framework to the main project, as in the try boxes. Reset the fake data with `uv run python w08/billpay_db.py`.",
+   "Run the crew, and answer yes. Run it again, and answer no. Check the payments table after each run with `sqlite3 w08/billpay.db \"SELECT payment_id, bill_id, status FROM payments\"`.",
+   "Do the same with `w09/billpay_groupchat.py`. If the local model does not call the tool, try `qwen3.5:9b`, or switch both files to a paid model.",
+   "Give the clerk of the group chat a second `@tool` function for `billpay_get_payment_status`.",
+   "Ask both builds: \"Did payment PAY-0043 go through? If not, pay that bill again in full.\" Note which bill each one proposes.",
+   "Count the model calls of each build. The crew prints its count. For the group chat, count the `/v1/chat/completions` lines in `~/.ollama/logs/server.log`.",
+   "Ask your local agent `w08/billpay_agent_local.py` the same question, and count its calls.",
+   "Set `MAX_STEPS = 1` and `MAX_TOOL_LOOPS = 1`, run again, and write down what each build does at the cap.",
+   "Write three lines in your notes: which build you ship for this question, and why.",
+   "Commit your work: `git add -A && git commit -m \"w09d8\"`."
+  ],
+  "hints": [
+   "The clerk needs two lookups here: one for the payment status, and one to find the bill.",
+   "With a cap of 1, look for the forced final answer, and check that the checker still blocks a bad proposal."
+  ],
+  "done_when": "You are done when both builds pause for your yes and a \"no\" keeps the payments table as it was. You also have call counts for three builds."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, explain to a teammate when you use CrewAI or Agent Framework for the bill-pay helper. Also say when one agent with tools is better. Name the approval, a step cap and the cost.",
+  "answer": "For a payment, one agent with tools is usually better, because each step needs the result of the last one, and a team adds calls and hidden prompts. I use CrewAI or Microsoft Agent Framework when the work splits into parallel parts, such as a review of many payees, and a checker can verify each part. In any build, the agents only read and propose, and my code checks the proposal and asks a person before it calls the payment tool. I also cap the steps of each agent and of the whole run, because a cap forces an answer and raises no error."
+ },
+ "recap": [
+  "AutoGen is in maintenance mode. New projects use Microsoft Agent Framework, which reached 1.0 in April 2026.",
+  "A CrewAI crew is agents plus tasks plus a process, and a Flow wraps crews in plain code with state.",
+  "A group chat shares one conversation. A selection rule picks the speaker, and a termination condition ends the chat.",
+  "Keep the approval in your code: agents read and propose, a checker verifies, and a person says yes.",
+  "A step cap forces an answer at the limit, so check every result after the run.",
+  "For dependent steps, such as a payment, one agent with tools costs less and is easier to debug."
+ ],
+ "check": [
+  {
+   "q": "Your AutoGen chat uses `TextMentionTermination(\"DONE\")`. It keeps ending early when the research agent writes \"I am not DONE yet\". What is the best fix?",
+   "options": [
+    "Make the phrase longer, such as ALL DONE NOW, so that normal replies never contain it",
+    "Pass `sources=[\"Writer\"]`, so only the final agent can end the chat, and keep a message cap",
+    "Switch every agent to a bigger model that understands when the chat is really done",
+    "Remove the termination condition, and trust the system prompt of each agent to end the chat at the right time"
+   ],
+   "answer": 1,
+   "why": "When only the agent that must finish can end the chat, a stray mention does nothing. A message cap still limits the cost."
+  },
+  {
+   "q": "A CrewAI agent with `max_iter=3` keeps calling a search tool. What happens on its last step?",
+   "options": [
+    "CrewAI raises an error on the last step, and the whole crew stops",
+    "The agent keeps calling the search tool past the limit, until the request times out",
+    "CrewAI asks a person in the terminal to step in and give the answer",
+    "CrewAI asks the model for a final answer with no tools, and the crew goes on"
+   ],
+   "answer": 3,
+   "why": "The cap forces an answer of unknown quality, and nothing fails. So your code must check the result."
+  },
+  {
+   "q": "Which job is the best fit for a multi-agent framework?",
+   "options": [
+    "Summarize the statements of 30 payees in parallel, check each summary in code, then combine them",
+    "Find a bill, confirm the amount and schedule the payment, with a separate agent for each of the three steps",
+    "Answer one FAQ question from the policy docs, with a researcher and a writer agent",
+    "Check the status of one payment by its ID, with a planner and a checker agent"
+   ],
+   "answer": 0,
+   "why": "Parallel, separable parts with a checker are where several agents pay off. Dependent steps suit one agent."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "An interview angle: \"Do you use CrewAI or AutoGen for this?\" A strong answer goes in this order:\n\n- Name the status. AutoGen is in maintenance mode, and Microsoft Agent Framework is its successor for Python and .NET.\n- Ask if the work splits into parallel parts that a checker can verify. If not, use one agent with tools.\n- If it does, pick by control: CrewAI for roles and tasks, Agent Framework for group chat and workflows, LangGraph for an explicit graph.\n- Say where the approval, the step caps and the audit live: in your code, outside the framework.\n- Name one trap that you saw, such as a cap that forces an answer, or a stop phrase from the wrong agent.\n\nSpeaker selection is worth knowing well. A selector in code, such as round robin, is cheap and predictable. A selector that is a model costs one extra model call for each turn, and it can pick the wrong agent. Examples are `SelectorGroupChat` in AutoGen and `orchestrator_agent` in Agent Framework. The Agent Framework docs advise a `termination_condition` as a hard limit even then ([group chat docs](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/group-chat)). Magentic-One goes further. A manager agent directs the team, with caps on rounds, stalls and resets ([migration guide](https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/)).\n\nThree framework details cause trouble in practice:\n\n- In CrewAI 1.15.30, when two agents share one `LLM` object, `crew.usage_metrics` counts its calls twice. Give each agent its own object, as `billpay_crew.py` does.\n- The group chat of Agent Framework shares only text between agents. The planner never sees the raw tool results of the clerk, so ask the clerk to repeat the data that it found.\n- CrewAI memory adds hidden model calls to decide what to save, so measure the cost with memory on and off.\n\nHuman review inside the frameworks also exists. The group chat of Agent Framework has `with_request_info()`, which pauses after the turn of an agent, so a person can review it or add guidance. CrewAI Flows have a `@human_feedback` decorator that pauses a Flow step ([Flows docs](https://docs.crewai.com/en/concepts/flows)). Both are good for review. For money, the course pattern still holds: a person approves one exact request, and your code runs it.\n\nA tip for tests: we ran every script in this lesson against a small fake model server that returns scripted tool calls. The same trick lets you test caps, approvals and checkers in CI, with no tokens to pay and no real model to wait for."
+ },
+ "sources": [
+  {
+   "title": "Microsoft Agent Framework version 1.0 (Microsoft dev blog)",
+   "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+  },
+  {
+   "title": "AutoGen README: maintenance mode (GitHub)",
+   "url": "https://github.com/microsoft/autogen"
+  },
+  {
+   "title": "CrewAI introduction (docs)",
+   "url": "https://docs.crewai.com/en/introduction"
+  },
+  {
+   "title": "Measuring Agents in Production (arXiv)",
+   "url": "https://arxiv.org/html/2512.04123v3"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d3",
+   "idea": "An agent loop is your code. It calls the model, runs the tools that the model asks for, and feeds the results back. It repeats until the model answers or a step cap stops it."
+  },
+  {
+   "id": "w09d3",
+   "idea": "Several agents beat one when the work splits into parallel parts that a checker can verify. For step-by-step work, one agent is cheaper and makes fewer errors."
+  },
+  {
+   "id": "w09d4",
+   "idea": "An approval gate is code that stops a risky tool call until a person approves those exact arguments. Anything unclear or late counts as no."
+  },
+  {
+   "id": "w09d6",
+   "idea": "An agent framework gives you a ready agent loop plus extras. LangGraph runs steps as a graph of nodes with shared state, and it can pause for approval and resume."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What a multi-agent framework gives you",
+   "How a CrewAI crew runs its tasks",
+   "How a group chat picks a speaker and stops",
+   "Why the approval stays in your code",
+   "What four builds of one helper cost",
+   "When one agent with tools is better"
+  ],
+  "steps": [
+   {
+    "t": "A team for one bill",
+    "sec": 0,
+    "b": "Nina asks her bill app to pay her power bill in full. A clerk agent finds the bill, and a planner agent proposes a payment. A framework gives this team its order, its shared space and its stop rule.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A framework decides who works next and when the team stops."
+    ]
+   },
+   {
+    "t": "CrewAI: tasks in order",
+    "sec": 1,
+    "b": "In CrewAI, each agent has a role, and each job is a task. Task one goes to the clerk: find the power bill and its amount. Task two goes to the planner, who reads that output and proposes the payment.",
+    "c": [
+     "insight",
+     "Key idea",
+     "CrewAI pastes the output of task one into the prompt of task two."
+    ]
+   },
+   {
+    "t": "A group chat takes turns",
+    "sec": 2,
+    "b": "The second style is a group chat, now in Microsoft Agent Framework, the successor of AutoGen. Each agent reads the whole chat, adds one message, and then the next one speaks. A stop rule ends the chat, for example after six messages.",
+    "c": [
+     "tip",
+     "Tip",
+     "AutoGen is in maintenance mode. Start new projects with Microsoft Agent Framework."
+    ]
+   },
+   {
+    "t": "Your code keeps the money",
+    "sec": 3,
+    "b": "In both styles, the agents only read and propose, and they cannot pay. Your code checks the bill and the amount, and then Nina says yes. Only now does your code pay the $84.20. If a step cap forces an answer with no real bill, the same check stops it.",
+    "c": [
+     "warn",
+     "The trap",
+     "A step cap raises no error. It forces an answer, so check every result."
+    ]
+   },
+   {
+    "t": "One job, four builds",
+    "sec": 4,
+    "b": "Your own loop does the job of Nina with one agent and three model calls. LangGraph draws the steps as a graph, and it can pause for her yes. The crew and the group chat use two agents, and they also need three calls. But the crew sends about twice as much text as the group chat.",
+    "c": [
+     "insight",
+     "Key idea",
+     "For this small job, the team saved nothing."
+    ]
+   },
+   {
+    "t": "When one agent is better",
+    "sec": 5,
+    "b": "In a payment, each step needs the step before, so one agent with tools is enough. A second agent reads the context again, and you pay for each read. So take a team only for parallel parts that a checker can verify.",
+    "c": [
+     "next",
+     "Rule",
+     "Start with one agent. Add a second one only for parallel work."
+    ]
+   }
+  ]
+ },
+ "lead": "Nina asks her bill app to pay her power bill. You build a team of two agents for it, with two frameworks. A framework makes the team fast to build, but a wrong proposal can move real money.",
+ "form": "one-video",
+ "video": "w09d8-concept"
+}

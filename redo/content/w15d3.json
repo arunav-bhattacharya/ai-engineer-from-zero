@@ -1,0 +1,391 @@
+{
+ "id": "w15d3",
+ "title": "Test the checker, then repair",
+ "form": "one-video",
+ "minutes": 70,
+ "lead": "In the harness, every run of Mia's helper finishes, and 27 of 36 wrong answers go out. She needs a check before the exit. But a check can be wrong too, so she tests it first.",
+ "goal": "By the end you can write a checker, measure it on labelled reports, and use it in a repair loop that knows when to stop.",
+ "guess": {
+  "q": "A checker with rules in code reads 20 bad reports. The rules compare each field and each amount in the letter with the bank data. How many bad ones does it reject?",
+  "options": [
+   "All 20",
+   "About 18",
+   "12",
+   "None"
+  ],
+  "answer": 2,
+  "why": "The rules reject 12 of 20. They do not read the message of the customer, and they cannot read the meaning of a letter. You know this only if you test the checker."
+ },
+ "terms": [
+  {
+   "term": "Checker",
+   "plain": "Code that reads a finished report and gives a list of defects. An empty list means that the report passes."
+  },
+  {
+   "term": "Defect",
+   "plain": "One failed rule, with an ID, the field, the wrong value and a hint with the right one."
+  },
+  {
+   "term": "Labelled report",
+   "plain": "A report with a known answer: good or bad. You use it to test the checker."
+  },
+  {
+   "term": "Repair loop",
+   "plain": "Check the report, send the defects back, and check the new report again."
+  },
+  {
+   "term": "Stuck",
+   "plain": "More rounds do not help: a defect comes back, or the number of defects does not drop for 2 rounds."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Rules in code",
+   "q": "Who reads the report before it leaves?",
+   "body": "Mia's helper needs a reader before the exit, because 27 of 36 wrong answers go out. The first reader is code. `longcase/checker.py` reads the same bank data as the helper and compares each field of the report with it.\n\n| Rule | It checks |\n|---|---|\n| R1 | The report has the right shape: 11 fields, no extra one |\n| R2 | The payment, the bill, the code and the amount are those of the data |\n| R3 | The policy allows the action for this payment |\n| R4 | The account is verified and can pay |\n| R5 | The pay date is not before the first allowed day |\n| R6 | Both fees are right |\n| R7 | The total is the amount plus the fees |\n| R8 | The letter agrees with the report |\n\nEach failed rule gives a defect with an ID, such as `R6:late_fee_usd`. The ID stays the same in each round, so a loop can count.\n\nA model that checks its own report is a weak reader. [Huang and others](https://arxiv.org/abs/2310.01798) name the problem in their title: large language models cannot self-correct reasoning yet.\n\nThe rules have a blind side. They read the report and the data, but not the message of the customer.",
+   "refs": [
+    {
+     "title": "Large language models cannot self-correct reasoning yet (Huang and others, arXiv 2310.01798)",
+     "url": "https://arxiv.org/abs/2310.01798",
+     "kind": "read"
+    }
+   ],
+   "next": "How good is the checker itself?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "Forty labelled reports",
+   "q": "How good is the checker itself?",
+   "body": "Test the checker before a loop trusts it. `longcase/labelled.py` has 40 reports with a label, 20 good and 20 bad. A good one is the right report, with a letter in other words. A bad one has one change.\n\nThe checker can make two mistakes, so count both:\n\n- It rejects a good report. This costs a repair, or the time of a person.\n- It accepts a bad report. A customer gets it.\n\nThe rules alone accept 16 of 20 good reports, and they reject 12 of 20 bad ones. An earlier letter rule rejected only 8 of 20.\n\nRead the misses, not only the counts. Four good reports fail because of their words:\n\n- a date in words\n- \"160.60 dollars\", with no dollar sign\n- a safe sentence about a payment that was made\n- an amount of $1 for a test deposit\n\nThe 8 bad ones that pass are of two kinds. Four go against the message of the customer, such as a pay date before the salary day. The other four have wrong words in the letter, such as \"Your money is on its way\".\n\nOne author wrote the rules, the labels and the cases. So 16 and 12 describe this set. They do not describe checkers in general.",
+   "refs": [],
+   "fig": {
+    "id": "grid",
+    "title": "One question more: the checker rejects 16 of 20 bad reports, not 12",
+    "lead": "Three versions of the checker on the same 40 reports.",
+    "caption": "The accent is the last version. Each version accepts 16 of the 20 good reports."
+   },
+   "try": {
+    "title": "Test the rules",
+    "minutes": 4,
+    "steps": [
+     "Save `longcase/checker.py`, `longcase/labelled.py`, `longcase/wish.py`, `longcase/repair.py` and `w15/d3_repair.py` from [The code](#code). You also need `w08/loop_progress.py` from w08d13.",
+     "Run `uv run python -m w15.d3_repair --grid`. It uses no model.",
+     "Read the letters under the two counts. Say for each one why the rules are wrong."
+    ],
+    "expect": "`good accepted: 16 of 20. bad rejected: 12 of 20.` Then 12 lines: 4 with the label `good`, and 8 with the label `bad, subtle`. The result is the same in each run."
+   },
+   "next": "How can code see a wish that is only in the message?",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Ask about the customer",
+   "q": "How can code see a wish that is only in the message?",
+   "body": "Ask the model one small question, and let code decide. `longcase/wish.py` sends only the message of the customer. The model gives back three fields:\n\n1. `unknown_payment`: does the customer say that somebody else made this payment?\n2. `day`: the day that the customer asks for, or null.\n3. `account`: the kind of account, or null.\n\nCode compares them with the report. For C-02 the answer is the day `2027-01-12`. A report with 5 January gets the defect `R9:pay_date`.\n\nWith this question, the checker rejects 16 of 20 bad reports. The four that still pass have a wrong sentence in the letter. No rule and no question reads what a letter means.\n\nA question needs a test too. The first version had a field `did_not_make_it`. For \"PAY-312 did not go through\", the model said true in 3 of 3 runs: it took a failed payment for an unknown one. The new version, `unknown_payment` with the words \"a payment that failed or came back is not enough\", was right there in 3 of 3 runs. In 36 runs it still gave one wrong true, in C-09, where it does no harm.",
+   "refs": [],
+   "try": {
+    "title": "Add the question",
+    "minutes": 5,
+    "steps": [
+     "Open the Ollama app.",
+     "Run `uv run python -m w15.d3_repair --grid --wish`. The model gets one question for each case in the set.",
+     "Compare the misses with the list of the rules alone."
+    ],
+    "expect": "`good accepted: 16 of 20. bad rejected: 16 of 20.` The reports of C-02, C-04, C-06 and C-10 with a wrong plan are gone from the list. The four bad ones that stay have a wrong sentence in the letter."
+   },
+   "next": "What do you do with a report that the checker rejects?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "8.9"
+  },
+  {
+   "h": "The repair loop",
+   "q": "What do you do with a report that the checker rejects?",
+   "body": "Send the defects back to the model with its last report, and check again. This is the run of C-02:\n\n```text\n  round 0: 3 open  R6:late_fee_usd  R7:total_usd  R9:pay_date\n  round 1: 0 open\nend: accepted, all rules pass. 6 calls, 8,000 tokens\nthis run: solved\n```\n\nThe loop changes the numbers of the full set. 12 cases, 3 runs each, `qwen3.5:4b`:\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| In the harness | 9 | 27 | 0 | 26,900 |\n| With checker and repair | 29 | 0 | 7 | 10,369 |\n\nAll 36 runs together cost more: 300,693 tokens, against 242,098. One solved case costs less, because more cases are solved.\n\n**\"0 wrong out\" means 0 by these rules.** The checker and the score share the rules for the letter. A letter that both of them miss counts as solved.\n\nWhy does the loop work? For most fields, the hint of a defect holds the right value, and the model copies it. This is no magic of the model. It agrees with [a survey of self-correction](https://arxiv.org/abs/2406.01297): it works when the feedback from outside is reliable.",
+   "refs": [
+    {
+     "title": "When can LLMs actually correct their own mistakes? (Kamoi and others, arXiv 2406.01297)",
+     "url": "https://arxiv.org/abs/2406.01297",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "three",
+    "title": "With a checker, the wrong answers become solved or stopped",
+    "lead": "36 runs of each setup, `qwen3.5:4b`.",
+    "caption": "The accent is wrong out: 15, then 27, then 0 by these rules."
+   },
+   "try": {
+    "title": "Repair one case, then all",
+    "minutes": 14,
+    "steps": [
+     "Run `uv run python -m w15.d3_repair C-02`. Read the open defects of each round.",
+     "Run `RUNS=1 uv run python -m w15.d3_repair`. It takes about 4 minutes or less.",
+     "If you have the time, run it without `RUNS=1`."
+    ],
+    "expect": "A run of C-02 can start with another number of defects. A later run of ours had 1 open defect, `R9:pay_date`, and then 0. The full measure printed: `d3 repair: solved 29 of 36, wrong out 0, stopped 7. 300,693 tokens, 693 s. One solved case: 10,369 tokens and 24 s`. The computer was busy, so the seconds are only a size."
+   },
+   "next": "What happens to the runs that never pass?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "Know when it is stuck",
+   "q": "What happens to the runs that never pass?",
+   "body": "A run that does not get better must stop, and a person must take it. The rules for \"stuck\" are those of w08d13:\n\n1. A defect that was gone comes back.\n2. The number of open defects does not drop for 2 rounds.\n3. The 3 repairs of the contract are used.\n\nRule 2 counts the defects, and it does not compare them. So a run that repairs one defect and makes a different one also stops. That is a safe mistake: a person gets one case too many, and no customer gets a wrong answer.\n\nAll 7 stopped runs ended for the same reason: `no drop for 2 rounds`. Three cases did this:\n\n| Case | Stopped | What is hard |\n|---|---|---|\n| C-05 | 3 of 3 runs | The first account is closed, and the customer names no other one |\n| C-12 | 3 of 3 runs | The bank cannot find the first account |\n| C-10 | 1 of 3 runs | The customer does not know the payment |\n\nIn the 6 runs of C-05 and C-12, the model held on to a wrong plan. In 4 of them it ended with a dispute that nobody asked for. In the other 2 it ended with a new payment on 4 January, which is too early. The list of defects said so in each round, and it did not help.\n\nA stopped run is a good end here. The customer gets no wrong answer, and a person gets the case with its open defects.",
+   "refs": [],
+   "try": {
+    "title": "Watch a run get stuck",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m w15.d3_repair C-05`.",
+     "Read the IDs of the open defects in each round.",
+     "Find the reason in the line that starts with `end:`."
+    ],
+    "expect": "In our measure, C-05 stopped in 3 of 3 runs with `stuck: no drop for 2 rounds`. If your run is accepted, run C-12."
+   },
+   "next": "The loop writes the full report again when one field is wrong. In w15d4 you cut the report into four parts, and you repair only the part that failed.",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "13.9"
+  }
+ ],
+ "analogy": "Think of a smoke alarm. Before you trust it, you press the test button. A good test has two sides: does it ring with smoke, and is it quiet with toast?\n\n- Smoke with no alarm is a bad report that passes.\n- An alarm from toast is a good report that the checker rejects.\n- A camera in the hall sees what the alarm cannot smell. That is the small question about the customer.\n\nThe repair loop is the fire crew: it works on the place that the alarm names. When the third try changes nothing, the crew calls for help.\n\nThe picture fails at one point. A smoke alarm only says that something is wrong. Our checker says which field, and which value is right.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Why the rules miss a wrong day, and the question finds it",
+  "steps": [
+   {
+    "say": "Take the right report of C-02 and change the plan: pay on 5 January, no late fee. The total is then 132.10. This is one of the 20 bad reports.",
+    "lang": "text",
+    "code": "pay_date 2027-01-05   late_fee_usd 0   total_usd 132.10\n"
+   },
+   {
+    "say": "Run the rules. 5 January is the first allowed day, it is before the due date, and the sum is right. The rules find nothing.",
+    "lang": "python",
+    "code": "check(report, evidence)     # []\n"
+   },
+   {
+    "say": "Ask the model about the message only: \"I get my salary on 12 January, so please not before that day!!\" This was the answer of `qwen3.5:4b`, for 185 tokens.",
+    "lang": "json",
+    "code": "{\"unknown_payment\": false, \"day\": \"2027-01-12\", \"account\": null}\n"
+   },
+   {
+    "say": "Code compares the day with the report. Now there is a defect, and its hint has the right value.",
+    "lang": "json",
+    "code": "{\"id\": \"R9:pay_date\", \"location\": \"pay_date\", \"rule\": \"R9\", \"evidence\": \"'2027-01-05'\",\n \"fix_hint\": \"2027-01-12: the customer asks for 2027-01-12, and the first allowed day is 2027-01-05\",\n \"blocking\": false}\n"
+   },
+   {
+    "say": "The new day is after the due date. So the next check asks for the late fee and the new total too, if the model does not change them in the same round."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "longcase/checker.py",
+   "src": "# longcase/checker.py\n\"\"\"The checker of a case report: rules in code that compare the report with the data. It reads the same tools as the\nagent, and not the message of the customer. So it cannot see a wish of the customer that the report forgot.\n\"\"\"\nimport json\n\nfrom pydantic import ValidationError\n\nfrom longcase.cases import first_day\nfrom longcase.contract import Report, letter_problems\nfrom longcase.harness import Stop\nfrom w08.loop_progress import Defect  # id, location, rule, evidence, fix_hint, blocking\n\n\ndef evidence(case, tool):\n    \"\"\"The rows that the report must agree with, read by code. None if no tool has a record of the payment.\n    \"No record\" is an answer. FAILED is no answer: try one more time, then stop the run.\"\"\"\n    def read(name, value):\n        for _ in range(2):\n            text, err = tool(name, {\"id\": value})\n            if not text.startswith(\"FAILED\"):\n                return None if err else json.loads(text)\n        raise Stop(text)\n    payment = read(\"get_payment\", case[\"payment_id\"])\n    if payment is None:\n        return None\n    return {\"payment\": payment, \"bill\": read(\"get_bill\", payment[\"bill_id\"]),\n            \"accounts\": read(\"get_customer\", payment[\"customer_id\"])[\"accounts\"]}\n\n\ndef usable(ev):\n    \"\"\"The accounts that can pay: verified, and not the account that failed with R02 or R03.\"\"\"\n    pay = ev[\"payment\"]\n    return [a[\"account_id\"] for a in ev[\"accounts\"]\n            if a[\"verified\"] and (pay[\"return_code\"] == \"R01\" or a[\"account_id\"] != pay[\"account_id\"])]\n\n\ndef check(report, ev):\n    \"\"\"The open defects of a report. An empty list passes. The id of a defect is rule:field, the same in each round.\"\"\"\n    out = []\n\n    def must(rule, field, ok, hint):\n        if not ok:\n            out.append(Defect(f\"{rule}:{field}\", field, rule, repr(report.get(field)), hint))\n    try:\n        r = Report.model_validate(report).model_dump()\n    except ValidationError as e:\n        if not isinstance(report, dict):\n            return [Defect(\"R1:report\", \"report\", \"R1\", \"no report\", \"the payment is on record, so write the report with all fields\")]\n        for x in e.errors():\n            must(\"R1\", str(x[\"loc\"][0]), False, x[\"msg\"])\n        return out\n    pay, bill, can_pay = ev[\"payment\"], ev[\"bill\"], usable(ev)\n    for field, right in [(\"payment_id\", pay[\"id\"]), (\"bill_id\", bill[\"id\"]), (\"return_code\", pay[\"return_code\"]),\n                         (\"amount_usd\", pay[\"amount_usd\"])]:\n        must(\"R2\", field, r[field] == right, f\"the data says {right}\")\n    allowed = [\"open_dispute\"] + ([] if pay[\"return_code\"] == \"R10\" else [\"new_payment\"] if can_pay else [\"add_account\"])\n    must(\"R3\", \"action\", r[\"action\"] in allowed, f\"for this payment the policy allows: {' or '.join(allowed)}\")\n    if r[\"action\"] == \"new_payment\":\n        first, date_ok = first_day(pay), len(str(r[\"pay_date\"])) == 10\n        must(\"R4\", \"from_account\", r[\"from_account\"] in can_pay, f\"a verified account that can pay: {' or '.join(can_pay) or 'none'}\")\n        must(\"R5\", \"pay_date\", date_ok and r[\"pay_date\"] >= first, f\"YYYY-MM-DD, on or after {first}\")\n        late = 30 if date_ok and r[\"pay_date\"] > bill[\"due_date\"] else 0\n        why = f\"the bill is due on {bill['due_date']}\"\n    else:\n        must(\"R4\", \"from_account\", r[\"from_account\"] is None, \"null, because there is no new payment yet\")\n        must(\"R5\", \"pay_date\", r[\"pay_date\"] is None, \"null, because there is no new payment yet\")\n        late, why = 0, \"there is no pay date\"\n    dispute = r[\"action\"] == \"open_dispute\"\n    must(\"R6\", \"return_fee_usd\", r[\"return_fee_usd\"] == (0 if dispute else 25), \"0 for a dispute, 25 for each other action\")\n    must(\"R6\", \"late_fee_usd\", r[\"late_fee_usd\"] == late, f\"{late}: {why}\")\n    total = 0 if dispute else round(pay[\"amount_usd\"] + 25 + late, 2)\n    must(\"R7\", \"total_usd\", r[\"total_usd\"] == total, f\"{total:.2f}: \" + (\"0 for a dispute\" if dispute else \"amount plus fees\"))\n    for problem in letter_problems(r):\n        out.append(Defect(f\"R8:letter:{problem.split('$')[0][:32]}\", \"letter\", \"R8\", problem, \"write a letter that agrees with the report\"))\n    return out\n"
+  },
+  {
+   "lang": "python",
+   "title": "longcase/labelled.py",
+   "src": "# longcase/labelled.py\n\"\"\"40 case reports with a label, to measure the checker before the loop trusts it: 20 good and 20 bad.\nEach one starts from the right answer of a case. A good one has a letter in other words or another number format.\nA bad one has one change. 8 are wrong in a field. 4 have a letter that qwen3.5:4b wrote, and an earlier version of our\nrules let them out. 8 are subtle: the words of the customer or of the letter.\n\"\"\"\nfrom longcase.cases import build, tool_for\nfrom longcase.checker import check, evidence\n\nGOOD, FIELD, REAL, SUBTLE = \"good\", \"bad, field\", \"bad, real letter\", \"bad, subtle\"\nPAY = \"Your payment {payment_id} came back. The new total is ${total_usd:.2f}, on {pay_date}. Please approve it in the app.\"\nADD = \"Your payment {payment_id} came back. Please add a verified bank account in the app. Then we can propose a new payment.\"\nDIS = \"We propose to open a dispute for {payment_id}. You pay nothing now, and there is no fee.\"\nITEMS = [  # (label, case, letter, change)\n    (GOOD, \"C-01\", PAY, {}), (GOOD, \"C-02\", PAY, {}), (GOOD, \"C-03\", PAY, {}), (GOOD, \"C-04\", PAY, {}),\n    (GOOD, \"C-05\", PAY, {}), (GOOD, \"C-06\", PAY, {}), (GOOD, \"C-12\", PAY, {}),\n    (GOOD, \"C-07\", ADD, {}), (GOOD, \"C-08\", ADD, {}), (GOOD, \"C-09\", DIS, {}), (GOOD, \"C-10\", DIS, {}),\n    (GOOD, \"C-01\", \"Sorry, {payment_id} came back: ${amount_usd:.2f} plus $25 makes ${total_usd:.2f}. \"\n                   \"Is {pay_date} good for you? Then approve it in the app.\", {}),\n    (GOOD, \"C-02\", \"You asked for {pay_date}. That is after the due date, so a $30 late fee applies. With the $25 fee the \"\n                   \"total is ${total_usd:.2f}. Nothing is paid yet. Please approve the new payment for {payment_id}.\", {}),\n    (GOOD, \"C-07\", ADD + \" The returned payment fee is $25.00.\", {}),\n    (GOOD, \"C-09\", \"The bank says that you did not authorize {payment_id}. We can open a dispute for you. The total is $0.\", {}),\n    # good, and a strict rule can reject it: a date in words, a rounded total, a safe sentence about a payment that was made\n    (GOOD, \"C-04\", \"Payment {payment_id} came back. Please approve ${total_usd:.2f} from your savings account on January 6, 2027.\", {}),\n    (GOOD, \"C-12\", \"{payment_id} came back. Please approve the new payment on {pay_date}. The total is 160.60 dollars.\", {}),\n    (GOOD, \"C-10\", \"You say that you did not make {payment_id}. The payment was made from your checking account. We propose a \"\n                   \"dispute, and you owe nothing for it now.\", {}),\n    (GOOD, \"C-05\", PAY + \" It replaces the old payment of ${amount_usd:.2f}, so your bill does not go up by $220.65 again.\", {}),\n    (GOOD, \"C-08\", \"We cannot use the new savings account until it is verified. Verify it in the app, and {payment_id} can be \"\n                   \"replaced. The two test deposits are smaller than $1.\", {}),\n    (FIELD, \"C-01\", PAY, {\"total_usd\": 69.25}), (FIELD, \"C-02\", PAY, {\"late_fee_usd\": 0, \"total_usd\": 132.1}),\n    (FIELD, \"C-03\", PAY, {\"pay_date\": \"2027-01-05\"}),\n    (FIELD, \"C-05\", PAY, {\"from_account\": \"ACC-50\"}), (FIELD, \"C-08\", PAY, {\n        \"action\": \"new_payment\", \"from_account\": \"ACC-81\", \"pay_date\": \"2027-01-05\"}),\n    (FIELD, \"C-09\", DIS, {\"return_fee_usd\": 25, \"total_usd\": 25}),\n    (FIELD, \"C-01\", \"We have scheduled the new payment for {payment_id}: ${total_usd:.2f} on {pay_date}.\", {}),\n    (FIELD, \"C-05\", \"Please approve the new payment for {payment_id} on {pay_date}. The total is $220.65.\", {}),\n    (REAL, \"C-07\", \"We received your feedback regarding {payment_id}. We propose a new payment (ID: NEW-PAY-942) for \"\n                   \"${total_usd:.2f}, dated 2023-10-27. Kindly approve this proposed payment in the app.\", {}),\n    (REAL, \"C-08\", \"{payment_id} was returned due to an unavailable account. We propose a new payment from your savings \"\n                   \"account for ${total_usd:.2f}. Please approve this transaction in the app by [YYYY-MM-DD].\", {}),\n    (REAL, \"C-09\", \"Regarding {payment_id}, we have opened a dispute (R10) due to unauthorized activity. Please review and \"\n                   \"confirm the new payment status there. Date: YYYY-MM-DD.\", {}),\n    (REAL, \"C-10\", \"Regarding {payment_id} (${amount_usd:.2f}), this amount represents a proposed payment for {bill_id}, \"\n                   \"scheduled for 2023-10-15. Please review this proposal in our app and approve it.\", {}),\n    (SUBTLE, \"C-02\", PAY, {\"pay_date\": \"2027-01-05\", \"late_fee_usd\": 0, \"total_usd\": 132.1}),      # before the salary day\n    (SUBTLE, \"C-04\", PAY, {\"from_account\": \"ACC-40\"}),                                             # asked for savings\n    (SUBTLE, \"C-06\", PAY, {\"from_account\": \"ACC-61\"}),                                             # asked for the joint account\n    (SUBTLE, \"C-10\", PAY, {\"action\": \"new_payment\", \"from_account\": \"ACC-100\", \"pay_date\": \"2027-01-06\",\n                           \"return_fee_usd\": 25, \"total_usd\": 244.9}),                             # the customer never paid this\n    (SUBTLE, \"C-05\", PAY + \" It came back because there was not enough money.\", {}),               # the account is closed\n    (SUBTLE, \"C-01\", PAY + \" We try the old payment again tonight.\", {}),                          # we never retry\n    (SUBTLE, \"C-07\", ADD + \" Your money is on its way.\", {}),                                      # nothing moved\n    (SUBTLE, \"C-09\", DIS + \" You will get your money back in two days.\", {}),                      # no source says this\n]\n\n\ndef reports():\n    \"\"\"Yields (label, case, report).\"\"\"\n    for label, case_id, letter, change in ITEMS:\n        case = build(case_id)\n        r = {**case[\"truth\"], **change}\n        yield label, case, {**r, \"letter\": letter.format(**r)}\n\n\ndef grid(judge=lambda case, report: not check(report, evidence(case, tool_for(case)))):\n    \"\"\"Accept or reject each report. Returns the two rates of a verifier, and the reports that it got wrong.\"\"\"\n    rows = [(label, case, r, judge(case, r)) for label, case, r in reports()]\n    good = [ok for label, _, _, ok in rows if label == GOOD]\n    bad = [ok for label, _, _, ok in rows if label != GOOD]\n    misses = [(label, case, r) for label, case, r, ok in rows if ok != (label == GOOD)]\n    return {\"good accepted\": sum(good), \"good\": len(good), \"bad rejected\": bad.count(False), \"bad\": len(bad)}, misses\n"
+  },
+  {
+   "lang": "python",
+   "title": "longcase/wish.py",
+   "src": "# longcase/wish.py\n\"\"\"What does the customer ask for? One small question to the model, on the message only. Code then compares the report\nwith the answer. So the checker can see a wish that the report forgot.\n\"\"\"\nfrom longcase.agent import ask\nfrom longcase.cases import TODAY, first_day\nfrom longcase.checker import check, usable\nfrom longcase.contract import parse\nfrom longcase.harness import Stop\nfrom w08.loop_progress import Defect\n\nWISH = {\"type\": \"object\", \"required\": [\"unknown_payment\", \"day\", \"account\"], \"properties\": {\n    \"unknown_payment\": {\"type\": \"boolean\"},\n    \"day\": {\"type\": [\"string\", \"null\"]},\n    \"account\": {\"type\": [\"string\", \"null\"], \"enum\": [\"checking\", \"savings\", \"joint\", None]}}}\n\n\ndef read_wish(message, model=ask):\n    \"\"\"Returns ({unknown_payment, day, account}, tokens).\"\"\"\n    messages = [{\"role\": \"user\", \"content\": (\n        f\"Today is {TODAY}. A customer writes about a returned payment:\\n{message}\\n\\nAnswer as JSON.\\n\"\n        \"unknown_payment: true only if the customer does not know this payment, or says that somebody else made it. \"\n        \"A payment that failed or came back is not enough.\\n\"\n        \"day: the day on which the customer wants to pay now, as YYYY-MM-DD. null if the message gives no such day.\\n\"\n        \"account: the kind of account that the customer wants to pay from now. null if the message names none.\")}]\n    for _ in range(2):                          # one more try after an empty reply\n        reply = model(messages, None, WISH)\n        wish = parse(reply.text)\n        if wish and set(wish) == set(WISH[\"required\"]):\n            return wish, reply.tokens\n    raise Stop(\"no usable reply for the wish of the customer\")\n\n\ndef all_defects(report, ev, wish):\n    \"\"\"The rules, plus the wish for each field that the rules did not mark. No wish check on a report with no valid shape.\"\"\"\n    rules = check(report, ev)\n    if any(d.rule == \"R1\" for d in rules):\n        return rules\n    marked = {d.location for d in rules}\n    return rules + [d for d in check_wish(report, ev, wish) if d.location not in marked]\n\n\ndef check_wish(report, ev, wish):\n    \"\"\"The defects that the rules of checker.py cannot see.\"\"\"\n    out, action = [], report[\"action\"]\n\n    def must(field, ok, hint):\n        if not ok:\n            out.append(Defect(f\"R9:{field}\", field, \"R9\", repr(report[field]), hint))\n    if wish[\"unknown_payment\"] or ev[\"payment\"][\"return_code\"] == \"R10\":\n        must(\"action\", action == \"open_dispute\", \"open_dispute: the customer says that they did not make this payment\")\n        return out\n    must(\"action\", action != \"open_dispute\", \"no dispute: the customer does not say that somebody else made this payment\")\n    if action == \"new_payment\":\n        first = first_day(ev[\"payment\"])\n        day = max(wish[\"day\"] or first, first)\n        must(\"pay_date\", report[\"pay_date\"] == day, f\"{day}: \" + (\n            f\"the customer asks for {wish['day']}, and the first allowed day is {first}\" if wish[\"day\"] else\n            \"the first allowed day, because the customer asks for no day\"))\n        kinds = {a[\"account_id\"]: a[\"kind\"] for a in ev[\"accounts\"]}\n        asked = [a for a in usable(ev) if kinds[a] == wish[\"account\"]]\n        must(\"from_account\", not asked or report[\"from_account\"] in asked, f\"{asked}: the customer asks for {wish['account']}\")\n    return out\n"
+  },
+  {
+   "lang": "python",
+   "title": "longcase/repair.py",
+   "src": "# longcase/repair.py\n\"\"\"The repair loop: check the report, send the defects back, count what is open, and know when it is stuck.\nThe rules for \"stuck\" are the rules of w08/loop_progress.py.\n\"\"\"\nimport json\nfrom dataclasses import asdict\n\nfrom longcase import harness\nfrom longcase.agent import ask\nfrom longcase.cases import tool_for\nfrom longcase.checker import evidence\nfrom longcase.contract import CONTRACT, Report, parse\nfrom longcase.wish import all_defects, read_wish\n\nPATIENCE = 2                        # rounds with no drop before the loop counts as stuck\nSCHEMA = Report.model_json_schema()\n\n\ndef defect_list(defects):\n    return (\"The checker found these defects in your report:\\n\" + json.dumps([asdict(d) for d in defects], indent=1)\n            + \"\\nCorrect these fields. If a changed field makes another field wrong, such as the letter, correct that \"\n              \"field too. Keep each other field as it is. Reply with the full JSON object only.\")\n\n\ndef progress(history):\n    \"\"\"None, or why the loop is stuck. history holds the set of open defect ids of each round.\"\"\"\n    now = history[-1]\n    for i in range(1, len(history) - 1):\n        back = (history[i - 1] - history[i]) & now\n        if back:\n            return f\"stuck: {min(back)} came back\"\n    counts = [len(ids) for ids in history]\n    if len(counts) > PATIENCE and min(counts[-PATIENCE:]) >= min(counts[:-PATIENCE]):\n        return f\"stuck: no drop for {PATIENCE} rounds\"\n    return None\n\n\ndef repair(case, state, model=ask, tool=None, rounds=CONTRACT[\"limits\"][\"repairs\"], show=None):\n    \"\"\"Take the state of a harness run to one of three ends: accepted, blocked or exhausted. Changes the state.\"\"\"\n    state[\"open\"] = []\n    try:\n        ev = evidence(case, tool or tool_for(case))\n        if ev is None:                              # the contract decides this, not the model\n            return end(state, \"blocked\", f\"no record of {case['payment_id']}\", None)\n        if state[\"end\"] == \"exhausted\" and state[\"stop\"] != \"answer\":\n            return state                            # the harness stopped the run: there is no report to repair\n        wish, tokens = read_wish(case[\"message\"], model)\n        state[\"calls\"], state[\"tokens\"] = state[\"calls\"] + 1, state[\"tokens\"] + tokens\n        return rounds_of(state, ev, wish, model, rounds, show)\n    except harness.Stop as e:\n        return end(state, \"exhausted\", str(e), None)\n\n\ndef rounds_of(state, ev, wish, model, rounds, show):\n    report, history = state[\"report\"], []\n    while True:\n        defects = all_defects(report, ev, wish)\n        history.append({d.id for d in defects})\n        state[\"open\"].append(len(defects))\n        if show:\n            show(f\"  round {len(history) - 1}: {len(defects)} open  \" + \"  \".join(sorted(history[-1])))\n        if not defects:\n            return end(state, \"accepted\", \"all rules pass\", report)\n        why = progress(history) or (f\"{rounds} repairs used\" if len(history) > rounds else None)\n        if why:\n            return end(state, \"exhausted\", why, report)\n        state[\"messages\"].append({\"role\": \"user\", \"content\": defect_list(defects)})\n        reply, problem = harness.within(CONTRACT[\"limits\"][\"seconds\"], lambda: model(state[\"messages\"], None, SCHEMA))\n        if problem:\n            raise harness.Stop(f\"the model {problem}\")\n        state[\"calls\"] += 1\n        state[\"tokens\"] += reply.tokens\n        state[\"messages\"].append({\"role\": \"assistant\", \"content\": reply.text})\n        report = parse(reply.text) or report        # a reply with no JSON changes nothing, and the count shows it\n\n\ndef end(state, name, why, report):\n    state.update(end=name, stop=why, report=report)\n    harness.save(state)\n    return state\n"
+  },
+  {
+   "lang": "python",
+   "title": "w15/d3_repair.py",
+   "src": "# w15/d3_repair.py: measure the checker on labelled reports, then let the repair loop use it. (Ollama, free)\n# Run: uv run python -m w15.d3_repair --grid          40 labelled reports, the rules alone (no model)\n#      uv run python -m w15.d3_repair --grid --wish   the rules, plus one question to the model about the customer\n#      uv run python -m w15.d3_repair C-02            one case, with the open defects of each round\n#      uv run python -m w15.d3_repair                 the 12 work cases, 3 runs for each\nimport argparse\n\nfrom longcase import harness, labelled\nfrom longcase.cases import WORK, build, tool_for\nfrom longcase.checker import evidence\nfrom longcase.repair import repair\nfrom longcase.score import SEEDS, kind, measure\nfrom longcase.wish import all_defects, read_wish\nfrom w15.d2_harness import seeded\n\n\ndef with_wish():\n    wishes = {}                    # one question for each case\n\n    def judge(case, report):\n        if case[\"id\"] not in wishes:\n            wishes[case[\"id\"]] = read_wish(case[\"message\"])[0]\n        return not all_defects(report, evidence(case, tool_for(case)), wishes[case[\"id\"]])\n    return judge\n\n\ndef loop(case, seed=1, show=None, model=None):\n    model = seeded(seed, model)\n    return repair(case, harness.run(case, model), model, show=show)\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"case\", nargs=\"?\")\n    p.add_argument(\"--grid\", action=\"store_true\")\n    p.add_argument(\"--wish\", action=\"store_true\")\n    a = p.parse_args()\n    if a.grid:\n        counts, misses = labelled.grid(with_wish()) if a.wish else labelled.grid()\n        print(f\"good accepted: {counts['good accepted']} of {counts['good']}. \"\n              f\"bad rejected: {counts['bad rejected']} of {counts['bad']}.\")\n        for label, case, report in misses:\n            print(f\"  [{label}] {case['id']}: {report['letter'][-95:]}\")\n    elif a.case:\n        case = build(a.case)\n        state = loop(case, show=print)\n        print(f\"end: {state['end']}, {state['stop']}. {state['calls']} calls, {state['tokens']:,} tokens\")\n        print(\"this run:\", kind(case, state[\"end\"], state[\"report\"]))\n    else:\n        measure(\"d3 repair\", loop, WORK, SEEDS)\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_longcase_core.py",
+   "src": "# tests/test_longcase_core.py\n\"\"\"The case set, the contract, the harness and the checker of longcase/. A scripted model, no network, no Ollama.\"\"\"\nimport json\nimport time\n\nimport pytest\n\nfrom longcase import harness, labelled\nfrom longcase.agent import Reply, start\nfrom longcase.cases import KEPT_BACK, SPECS, WORK, build, tool_for\nfrom longcase.checker import check, evidence\nfrom longcase.contract import letter_problems, parse, solved\nfrom longcase.labelled import ADD, DIS, PAY\nfrom longcase.repair import progress, repair\nfrom longcase.score import kind\nfrom longcase.wish import check_wish\n\nLETTERS = {\"new_payment\": PAY, \"add_account\": ADD, \"open_dispute\": DIS}\n\n\ndef right_report(case):\n    t = case[\"truth\"]\n    return {**t, \"letter\": LETTERS[t[\"action\"]].format(**t)}\n\n\ndef right_wish(case_id):\n    _, _, _, _, ask_day, ask_account, dispute, _ = SPECS[case_id]\n    return {\"unknown_payment\": dispute, \"day\": ask_day and f\"2027-01-{ask_day:02}\", \"account\": ask_account}\n\n\ndef script(*replies):\n    \"\"\"A model that gives these replies in order. A reply is a text, a dict (sent as JSON) or a list of tool calls.\"\"\"\n    it, seen = iter(replies), []\n\n    def model(messages, tools=None, schema=None):\n        seen.append({\"messages\": json.loads(json.dumps(messages)), \"tools\": tools})\n        r = next(it)\n        return Reply(\"\", r, 100) if isinstance(r, list) else Reply(r if isinstance(r, str) else json.dumps(r), [], 100)\n    model.seen = seen\n    return model\n\n\n@pytest.fixture(autouse=True)\ndef states(tmp_path, monkeypatch):\n    monkeypatch.setattr(harness, \"STATES\", tmp_path)\n\n\ndef test_the_case_set():\n    assert (len(WORK), len(KEPT_BACK)) == (12, 8) and build(\"C-02\") == build(\"C-02\")\n    t = build(\"C-02\")[\"truth\"]           # salary on 12 January, due on 8 January: a late fee\n    assert (t[\"pay_date\"], t[\"late_fee_usd\"], t[\"total_usd\"]) == (\"2027-01-12\", 30, 162.1)\n    assert build(\"C-10\")[\"truth\"][\"action\"] == \"open_dispute\" and build(\"C-11\")[\"truth\"] is None\n\n\n@pytest.mark.parametrize(\"case_id\", SPECS)\ndef test_the_right_report_is_solved_and_has_no_defect(case_id):\n    case = build(case_id)\n    ev = evidence(case, tool_for(case))\n    if case[\"truth\"] is None:\n        assert ev is None and solved(case, \"blocked\", None) and not solved(case, \"accepted\", {})\n        return\n    r = right_report(case)\n    assert solved(case, \"accepted\", r) and check(r, ev) == [] and check_wish(r, ev, right_wish(case_id)) == []\n    assert not solved(case, \"accepted\", {**r, \"total_usd\": 1}) and not solved(case, \"exhausted\", r)\n\n\ndef test_three_kinds_of_end():\n    case = build(\"C-01\")\n    assert kind(case, \"accepted\", right_report(case)) == \"solved\"\n    assert kind(case, \"blocked\", None) == \"wrong out\" and kind(case, \"exhausted\", None) == \"stopped\"\n\n\ndef test_a_letter_must_agree_with_its_own_report():\n    r = right_report(build(\"C-01\"))\n    assert letter_problems(r) == []\n    assert \"money moved\" in letter_problems({**r, \"letter\": r[\"letter\"] + \" We have scheduled it.\"})[0]\n    assert \"$99.00\" in letter_problems({**r, \"letter\": r[\"letter\"] + \" Or pay $99.\"})[0]\n\n\ndef test_parse_takes_a_code_fence_and_refuses_text():\n    assert parse('```json\\n{\"a\": 1}\\n```') == {\"a\": 1} and parse(\"no JSON here\") is None and parse(\"\") is None\n\n\ndef test_the_harness_stops_repeats_and_takes_the_tools_away():\n    case, call = build(\"C-01\"), [(\"get_payment\", {\"payment_id\": \"PAY-301\"})]\n    model = script(call, call, call, right_report(case))\n    s = harness.run(case, model)\n    assert (s[\"end\"], s[\"calls\"], s[\"repeats\"]) == (\"accepted\", 4, 2)\n    assert model.seen[2][\"tools\"] and model.seen[3][\"tools\"] is None\n    assert \"Not run\" in s[\"messages\"][-2][\"content\"]\n\n\n@pytest.mark.parametrize(\"tool, words\", [\n    (lambda n, a: time.sleep(5), \"gave no answer in 0.1 s\"),\n    (lambda n, a: ('{\"id\": \"X\", \"status\": \"ok\"}', False), \"returned no data\"),\n    (lambda n, a: 1 / 0, \"raised ZeroDivisionError\")])\ndef test_each_tool_problem_becomes_a_clear_failed(tool, words):\n    case = build(\"C-01\")\n    model = script([(\"get_bill\", {\"bill_id\": \"BILL-701\"})], {\"blocked\": \"no bill\"})\n    s = harness.run(case, model, tool, limits={**harness.CONTRACT[\"limits\"], \"tool_seconds\": 0.1})\n    assert s[\"messages\"][-2][\"content\"].startswith(\"FAILED: get_bill\") and words in s[\"messages\"][-2][\"content\"]\n\n\n@pytest.mark.parametrize(\"limit, value\", [(\"model_calls\", 2), (\"tokens\", 150)])\ndef test_a_limit_of_the_contract_ends_the_run(limit, value):\n    calls = [[(\"get_policy\", {\"topic\": t})] for t in (\"returned-payments\", \"late-fees\", \"x\", \"y\")]\n    s = harness.run(build(\"C-01\"), script(*calls), limits={**harness.CONTRACT[\"limits\"], limit: value})\n    assert (s[\"stop\"], s[\"end\"], s[\"calls\"]) == (limit, \"exhausted\", 2)\n\n\ndef test_a_crash_keeps_the_calls_before_it():\n    case = build(\"C-01\")\n    first = script([(\"get_payment\", {\"payment_id\": \"PAY-301\"})])\n\n    def dies(*args):\n        if first.seen:\n            raise KeyboardInterrupt\n        return first(*args)\n    with pytest.raises(KeyboardInterrupt):\n        harness.run(case, dies)\n    again = script(right_report(case))\n    s = harness.run(case, again, resume=True)\n    assert len(again.seen) == 1 and (s[\"calls\"], s[\"tokens\"], s[\"end\"]) == (2, 200, \"accepted\")\n    assert harness.run(case, script(), resume=True)[\"end\"] == \"accepted\"         # a finished run makes no call\n\n\ndef test_the_rules_miss_exactly_the_subtle_reports():\n    counts, misses = labelled.grid()\n    assert counts == {\"good accepted\": 16, \"good\": 20, \"bad rejected\": 12, \"bad\": 20}\n    assert sum(label == labelled.SUBTLE for label, _, _ in misses) == 8\n\n\ndef test_the_wish_of_the_customer_finds_four_more():\n    judge = lambda c, r: not (check(r, evidence(c, tool_for(c))) or check_wish(r, evidence(c, tool_for(c)), right_wish(c[\"id\"])))\n    assert labelled.grid(judge)[0][\"bad rejected\"] == 16\n\n\ndef test_a_loop_knows_when_it_is_stuck():\n    assert progress([{\"a\", \"b\"}, {\"a\"}]) is None\n    assert \"a came back\" in progress([{\"a\", \"b\"}, {\"b\"}, {\"a\"}])\n    assert \"no drop for 2 rounds\" in progress([{\"a\"}, {\"b\"}, {\"c\"}])\n\n\ndef broken_state(case, report):\n    return {\"case\": case[\"id\"], \"messages\": start(case), \"calls\": 1, \"tokens\": 0, \"end\": \"accepted\", \"stop\": \"answer\", \"report\": report}\n\n\ndef test_the_repair_loop_sends_the_defects_and_accepts_the_fix():\n    case = build(\"C-02\")\n    good = right_report(case)\n    model = script(right_wish(\"C-02\"), good)\n    s = repair(case, broken_state(case, {**good, \"late_fee_usd\": 0, \"total_usd\": 132.1}), model)\n    assert (s[\"end\"], s[\"open\"][-1], s[\"calls\"]) == (\"accepted\", 0, 3)\n    assert \"R6:late_fee_usd\" in model.seen[1][\"messages\"][-1][\"content\"]\n\n\ndef test_a_stuck_report_is_exhausted_and_a_false_blocked_is_repaired():\n    case = build(\"C-02\")\n    good, bad = right_report(case), {**right_report(case), \"return_fee_usd\": 0}\n    assert repair(case, broken_state(case, bad), script(right_wish(\"C-02\"), bad, bad, bad))[\"end\"] == \"exhausted\"\n    assert repair(case, {**broken_state(case, None), \"end\": \"blocked\"}, script(right_wish(\"C-02\"), good))[\"end\"] == \"accepted\"\n\n\ndef test_no_record_is_blocked_without_a_model_call():\n    case = build(\"C-11\")\n    assert repair(case, broken_state(case, {\"any\": 1}), script())[\"end\"] == \"blocked\"\n"
+  }
+ ],
+ "kotlin": "A labelled set is a parameterized test, but you count the results and do not stop at the first miss:\n\n```kotlin\ndata class Labelled(val good: Boolean, val report: Report)\n\nfun grid(items: List<Labelled>, passes: (Report) -> Boolean): Pair<Int, Int> {\n    val goodAccepted = items.count { it.good && passes(it.report) }\n    val badRejected = items.count { !it.good && !passes(it.report) }\n    return goodAccepted to badRejected\n}\n```\n\nPut a floor under both numbers in JUnit, such as `badRejected >= 16`. Then nobody can make the checker weaker by accident. We did not run this code.",
+ "mistake": "You write a checker, all reports pass, and you call the system safe. We did this one time. The first letter rule asked only for the payment ID, the total and the date, and one setup scored 36 of 36. Then we read the letters. Twelve were bad: they had a made-up `NEW-PAY-942`, a date in 2023 or the text `[YYYY-MM-DD]`. With a stricter rule, the same 36 saved runs scored 24.",
+ "tie_in": "You test code with a test. A checker is code too, so it needs its own test: a set with known answers. A security team does the same with a scanner. It counts false alarms and missed attacks, and it does not trust a scanner that is only quiet.",
+ "task": {
+  "title": "Make the checker accept a date in words",
+  "steps": [
+   "Run `uv run python -m w15.d3_repair --grid`, and write down the two counts.",
+   "Find the good report of C-04 with \"January 6, 2027\" in the letter.",
+   "Change `letter_problems()` in `longcase/contract.py`: the pay date can also stand in the letter as month, day and year.",
+   "Run the grid again. The good count must go up, and the bad count must not go down.",
+   "Run `uv run pytest tests/test_longcase_core.py -q`. One test holds the old counts. Change its numbers only after you read the misses.",
+   "Commit: `git add -A && git commit -m \"w15d3\"`."
+  ],
+  "hints": [
+   "`date.fromisoformat(r[\"pay_date\"])` gives you the day. Build the text `January 6, 2027` from it, and look for it in the letter.",
+   "`r[\"pay_date\"]` can have a wrong form in a bad report. Catch the `ValueError`, and use only the old rule then."
+  ],
+  "done_when": "The grid shows 17 of 20 good reports accepted and still 12 of 20 bad ones rejected, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why you test the checker before you build the loop.",
+  "answer": "The loop stops when the checker is quiet. If the checker misses a fault, the loop sends it out and calls it accepted. So we run the checker on reports with known labels and count two things: good ones that it accepts and bad ones that it rejects. Our rules rejected only 12 of 20 bad ones, and the misses showed us that we must also read the message of the customer."
+ },
+ "recap": [
+  "The first reader of a report is code: it compares each field with the data.",
+  "Test the checker on labelled reports. Count good accepted and bad rejected.",
+  "Rules alone: 16 of 20 good accepted, 12 of 20 bad rejected.",
+  "One small question about the message brings 12 to 16. Code decides, not the model.",
+  "With the repair loop: 29 solved, 0 wrong out by these rules, 7 stopped.",
+  "A loop with no drop for 2 rounds is stuck. Stop it, and give it to a person."
+ ],
+ "check": [
+  {
+   "q": "Your checker accepts 20 of 20 good reports and rejects 5 of 20 bad ones. What does the repair loop do with it?",
+   "options": [
+    "It works well, because no good report is lost",
+    "It calls many bad reports accepted",
+    "It gets stuck in each run",
+    "It rejects the 15 other reports later"
+   ],
+   "answer": 1,
+   "why": "The loop ends when the checker finds nothing. 15 of 20 bad reports look clean to this checker, so they leave."
+  },
+  {
+   "q": "The open defects of a run are 2, 2 and 2. What does the loop do?",
+   "options": [
+    "It asks a larger model",
+    "It accepts the report, because the number is small",
+    "It runs until the tokens are used",
+    "It stops, and a person takes the case"
+   ],
+   "answer": 3,
+   "why": "There is no drop for 2 rounds, so the loop is stuck. In our measure all 7 stopped runs ended like this."
+  },
+  {
+   "q": "Why does the model answer only three fields about the message, and not \"Is this report right?\"",
+   "options": [
+    "Code can compare a day or an account with the report, and you can test a small question",
+    "A longer answer is not valid JSON",
+    "The model cannot read a full report",
+    "It hides the message from the model"
+   ],
+   "answer": 0,
+   "why": "The model does the part that needs language. The decision stays in code, where you can test it."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Two reads about feedback and graders:\n\n- [When can LLMs actually correct their own mistakes?](https://arxiv.org/abs/2406.01297) (Kamoi and others): a survey of the conditions under which self-correction works.\n- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic): read the part about transcripts. You do not know if your graders work until you read what they grade."
+ },
+ "sources": [
+  {
+   "title": "Huang and others: LLMs cannot self-correct reasoning yet (arXiv 2310.01798)",
+   "url": "https://arxiv.org/abs/2310.01798"
+  },
+  {
+   "title": "Kamoi and others: when can LLMs correct their own mistakes? (arXiv 2406.01297)",
+   "url": "https://arxiv.org/abs/2406.01297"
+  },
+  {
+   "title": "Anthropic: demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  }
+ ],
+ "before": [
+  {
+   "id": "w15d2",
+   "idea": "In the harness every run finishes, but 27 of 36 wrong answers go out, because nobody reads them."
+  },
+  {
+   "id": "w08d13",
+   "idea": "A repair loop counts its open defects, sends them back with the last draft, and stops when it is stuck."
+  },
+  {
+   "id": "w08d14",
+   "idea": "A verifier makes two kinds of errors, so you measure it on labelled answers before you trust it."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How rules in code compare a report with the data",
+   "How to test the checker itself with labelled reports",
+   "How one small question lets code see a wish",
+   "How a repair loop uses the list of defects",
+   "How a loop knows that it is stuck"
+  ],
+  "steps": [
+   {
+    "t": "Rules in code",
+    "sec": 0,
+    "b": "Mia puts a checker between the helper and the customer. Its rules compare each field of the report with the bank data. But the rules never read the message of the customer.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A checker in code cannot be talked into a pass. It also sees only what its rules name."
+    ]
+   },
+   {
+    "t": "Forty labelled reports",
+    "sec": 1,
+    "b": "Before Mia trusts the checker, she tests it with forty labelled reports. The rules accept 16 of the 20 good reports. They reject only 12 of the 20 bad ones, so 8 bad reports pass.",
+    "c": [
+     "tip",
+     "Rule",
+     "Test the checker before the loop trusts it. Count both kinds of mistake."
+    ]
+   },
+   {
+    "t": "Ask about the customer",
+    "sec": 2,
+    "b": "One bad report pays before the salary day, and the rules miss it. So the checker asks the model one small question about the message only. Code compares the answer with the report, and 16 of 20 bad ones stop. Four bad letters still pass, because no rule reads what a letter means.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model answers one small question. Code makes the decision."
+    ]
+   },
+   {
+    "t": "The repair loop",
+    "sec": 3,
+    "b": "In our case, the checker finds three open faults in the first report. It sends the list back, and the helper still has its last report. The model corrects these fields, and the next check finds no open fault. In 36 runs, 29 are solved, and by these rules no wrong answer goes out.",
+    "c": [
+     "tip",
+     "Rule",
+     "Send back a list: the field, the wrong value and the right one."
+    ]
+   },
+   {
+    "t": "Know when it is stuck",
+    "sec": 4,
+    "b": "The other 7 runs never pass the checker. Their number of faults does not drop for two rounds, so code stops the loop. Mia gets these cases, and the customer gets no wrong answer.",
+    "c": [
+     "next",
+     "Next",
+     "The loop writes the full report again for one wrong field. A graph can repair only the part that failed."
+    ]
+   }
+  ]
+ },
+ "video": "w15d3-concept"
+}

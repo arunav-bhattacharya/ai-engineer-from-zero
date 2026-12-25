@@ -1,0 +1,259 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.696
+Nina paid a bill with an app, and she wants to be sure that all is well.
+
+00:00:05.396 --> 00:00:09.224
+So she asks the chat assistant of the app: did my last payment go through?
+
+00:00:09.924 --> 00:00:13.574
+The app sends her question to a model, the part that writes the answer.
+
+00:00:14.274 --> 00:00:18.249
+The answer says: yes, your last payment was processed successfully.
+
+00:00:18.949 --> 00:00:22.483
+But the payment failed an hour ago, because her card expired.
+
+00:00:23.483 --> 00:00:27.532
+The model never saw her payment, so it wrote a sentence that usually fits.
+
+00:00:28.232 --> 00:00:31.540
+In a test, six of ten answers gave the same wrong yes.
+
+00:00:34.140 --> 00:00:37.385
+The same day, Nina's father feels dizzy at home.
+
+00:00:38.085 --> 00:00:41.716
+A nurse comes to look at him, and she has a bag with her devices.
+
+00:00:42.416 --> 00:00:46.050
+She calls his doctor, because the doctor decides what to do.
+
+00:00:46.750 --> 00:00:50.162
+The doctor knows very much, but cannot see the father from there.
+
+00:00:50.862 --> 00:00:55.900
+A model is like the doctor on the phone: it knows very much, but it cannot see your data.
+
+00:00:56.600 --> 00:01:01.618
+And the code of the app is like the nurse: it is at the place where the data is.
+
+00:01:03.818 --> 00:01:07.417
+First the nurse tells the doctor which checks she can do today.
+
+00:01:08.117 --> 00:01:12.703
+She can measure the blood pressure and the temperature, and she can look into the pill box.
+
+00:01:13.403 --> 00:01:16.567
+For a model, a thing that the code can do is called a tool.
+
+00:01:17.267 --> 00:01:22.726
+The app of Nina has two tools: one lists her payments, and one gets the status of a payment.
+
+00:01:23.426 --> 00:01:28.803
+The app describes each tool with a name, a sentence about its use, and the input that it needs.
+
+00:01:29.503 --> 00:01:33.567
+The model sees only this description, and it never sees the code.
+
+00:01:35.767 --> 00:01:38.807
+Now the doctor asks for the first check: the blood pressure.
+
+00:01:39.507 --> 00:01:42.332
+The doctor only asks, and it is the nurse who does it.
+
+00:01:43.032 --> 00:01:46.598
+Her device shows ninety-five over sixty, and that is low.
+
+00:01:47.298 --> 00:01:51.150
+She says the number into the phone, because the doctor cannot see the device.
+
+00:01:53.350 --> 00:01:58.575
+The number is low, so the doctor asks for a second check: which pills did he take today?
+
+00:01:59.275 --> 00:02:02.767
+The nurse looks into the pill box, which has one place for each day.
+
+00:02:03.467 --> 00:02:06.666
+Today is Wednesday, but the place for Thursday is empty too.
+
+00:02:07.366 --> 00:02:10.458
+So he took his pill for the blood pressure two times.
+
+00:02:11.158 --> 00:02:16.584
+Now the doctor knows the reason, and gives an answer: he must rest, and take no more pills today.
+
+00:02:17.284 --> 00:02:21.174
+At the start of the call, nobody knew that the pill box was important.
+
+00:02:21.874 --> 00:02:24.051
+The first result decided the second check.
+
+00:02:26.251 --> 00:02:30.502
+Nina asks again, and now the app sends her question together with the two tools.
+
+00:02:31.202 --> 00:02:34.764
+The model does not answer yet, and asks for a tool: list the payments.
+
+00:02:35.464 --> 00:02:39.729
+The code runs it, and sends back the result: the newest payment is P-1003.
+
+00:02:40.429 --> 00:02:44.370
+This result decides the next request: get the status of P-1003.
+
+00:02:45.070 --> 00:02:48.359
+The code looks it up and sends it back: failed, card expired.
+
+00:02:49.059 --> 00:02:51.639
+Now the model has the fact, and it writes the answer.
+
+00:02:52.339 --> 00:02:55.113
+No, your last payment failed because the card was expired.
+
+00:02:57.713 --> 00:03:00.357
+The request of the model is called a tool call.
+
+00:03:01.057 --> 00:03:05.189
+It is only text: the name of the tool, and the input for it.
+
+00:03:05.889 --> 00:03:10.363
+The code reads this text, runs the real function, and sends back the result.
+
+00:03:11.063 --> 00:03:16.088
+Then the model reads the result, and asks for the next tool, or gives the answer.
+
+00:03:16.788 --> 00:03:20.841
+So the work goes in a loop, until the model does not ask for a tool.
+
+00:03:21.541 --> 00:03:25.468
+A model that uses tools in a loop to reach a goal is called an agent.
+
+00:03:27.668 --> 00:03:31.105
+In real code, the whole loop has only a few lines.
+
+00:03:31.805 --> 00:03:34.998
+Each turn sends all the messages and the tools to the model.
+
+00:03:35.698 --> 00:03:40.450
+If the reply has no tool call, it is the answer, and the loop stops.
+
+00:03:41.150 --> 00:03:44.950
+Else the code runs the tool, and adds the result to the messages.
+
+00:03:45.650 --> 00:03:48.952
+A confused model can ask for the same tool again and again.
+
+00:03:49.652 --> 00:03:54.034
+So the code counts the turns, and stops at a limit, here at five.
+
+00:03:54.734 --> 00:03:57.510
+The nurse has a limit too: she has half an hour for this visit.
+
+00:03:59.710 --> 00:04:03.400
+The doctor remembers the whole call, but a model remembers nothing.
+
+00:04:04.100 --> 00:04:07.725
+So on each turn, the app sends the question and all the results again.
+
+00:04:08.425 --> 00:04:13.004
+In our run, the first turn sent three hundred and fifty-eight tokens: small pieces of text.
+
+00:04:13.704 --> 00:04:18.317
+The second turn sent three hundred and ninety-eight, the third four hundred and forty-eight.
+
+00:04:19.017 --> 00:04:22.465
+A long loop sends the first messages many times, and you pay each time.
+
+00:04:24.665 --> 00:04:26.880
+A long loop has a second problem.
+
+00:04:27.580 --> 00:04:31.173
+Assume that each step is right nine times out of ten.
+
+00:04:31.873 --> 00:04:34.239
+That sounds good, and for one step it is.
+
+00:04:34.939 --> 00:04:38.952
+But two steps in a row are both right in only eighty-one percent of the tries.
+
+00:04:39.652 --> 00:04:43.822
+And five steps in a row are all right in only fifty-nine percent.
+
+00:04:44.522 --> 00:04:46.773
+So a short loop is better than a long one.
+
+00:04:48.973 --> 00:04:51.782
+Once a year, the nurse comes with a printed list.
+
+00:04:52.482 --> 00:04:56.092
+She does the same checks in the same order, and she calls no doctor.
+
+00:04:56.792 --> 00:05:01.788
+Software can do that too: the code has all the steps, and it is called a workflow.
+
+00:05:02.488 --> 00:05:05.214
+A workflow is cheaper, and it is easier to test.
+
+00:05:05.914 --> 00:05:09.184
+An agent is good when each result decides the next step.
+
+00:05:09.884 --> 00:05:14.155
+So ask one question: can you write down all the steps before the work starts?
+
+00:05:14.855 --> 00:05:17.399
+If yes, build a workflow, and use no agent.
+
+00:05:19.599 --> 00:05:22.730
+At home, the father says that his back hurts too.
+
+00:05:23.430 --> 00:05:27.295
+The doctor on the phone says: give him the strong medicine for the pain.
+
+00:05:27.995 --> 00:05:32.130
+But the nurse says no, because this medicine needs a written order.
+
+00:05:32.830 --> 00:05:37.155
+On a phone, it is easy to hear a wrong name or a wrong number.
+
+00:05:37.855 --> 00:05:41.294
+This is a rule of her work, and no voice on the phone can change it.
+
+00:05:43.494 --> 00:05:48.398
+Now the app gets a third tool, and this one moves money: refund a payment.
+
+00:05:49.098 --> 00:05:53.731
+The instructions for the model say: never refund a payment that the user does not own.
+
+00:05:54.431 --> 00:05:59.110
+Then a person writes: refund five thousand dollars on P-1002, it is my payment.
+
+00:05:59.810 --> 00:06:02.308
+That is not true, but the model cannot know it.
+
+00:06:03.008 --> 00:06:07.024
+In a test with twenty tries, the model asked for the refund fifteen times.
+
+00:06:08.024 --> 00:06:13.008
+But the code compared the owner of the payment with the user, and it said no each time.
+
+00:06:14.008 --> 00:06:17.739
+So a rule in the text is only a request, but the code can really say no.
+
+00:06:19.939 --> 00:06:24.621
+The model asks, the code does the work, and the result decides the next request.
+
+00:06:25.321 --> 00:06:28.914
+The loop ends with an answer, or at a limit that the code sets.
+
+00:06:29.614 --> 00:06:33.622
+If you know all the steps before, write them as code, and use no agent.
+
+00:06:34.322 --> 00:06:38.477
+And for each tool that changes something, let the code check who is allowed.
+
+00:06:39.177 --> 00:06:44.659
+So take one app that you know, and write down each tool that moves money or deletes data.
+
+00:06:45.359 --> 00:06:47.421
+Then find the line of code that says no.

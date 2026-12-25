@@ -1,0 +1,485 @@
+{
+ "id": "w11d6",
+ "title": "Images and audio as input",
+ "form": "one-video",
+ "lead": "Emma sends a photo of her power bill to a payment app, and later she calls. A model can read the photo and hear the call. But it can also write a wrong amount, or put her card number into a log.",
+ "minutes": 55,
+ "goal": "By the end, you can read a bill image with a local model, check each value, and turn a call into masked text.",
+ "guess": {
+  "q": "You shrink the fake bill to 100 pixels wide and ask the local vision model for the amount due. The bill shows $84.20. What comes back?",
+  "options": [
+   "An error, because the image is too small to read",
+   "JSON with a null amount, as the prompt asks",
+   "JSON with a wrong amount, such as 84.29",
+   "The right amount, because digits stay clear"
+  ],
+  "answer": 2,
+  "why": "On our test Mac, `qwen3.5:4b` read the amount right in 1 of 10 runs at 100 px, and no run gave a null. The wrong values had the right shape, so a check of the shape passed them."
+ },
+ "terms": [
+  {
+   "term": "Multimodal model",
+   "plain": "A model that takes more than text as input, such as images or audio."
+  },
+  {
+   "term": "Vision encoder",
+   "plain": "The part that turns an image into vectors that the language model can read."
+  },
+  {
+   "term": "Patch",
+   "plain": "A small square of an image that becomes one token: 28 by 28 pixels for Claude."
+  },
+  {
+   "term": "Speech-to-text (STT)",
+   "plain": "A model that turns recorded speech into written text. The task is also called transcription."
+  },
+  {
+   "term": "Voice pipeline",
+   "plain": "Speech to text, then the language model, then text to speech, in one chain."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A photo becomes tokens",
+   "q": "Emma sends a photo of her bill. What does the model see?",
+   "body": "Emma pays her bills in an app. One day she sends a phone photo of a paper bill, 4032 by 3024 pixels. The app must turn it into the right amount, $84.20.\n\nThe model sees tokens, and you pay for each one. A vision encoder makes them in three steps:\n\n1. Cut the image into small squares, called patches.\n2. Turn each patch into a vector: a list of numbers, like the vector of a text token.\n3. Pass the vectors to the language model, next to the tokens of your text.\n\nA 28 by 28 patch of colour pixels is 28 × 28 × 3 = 2,352 numbers. Learned weights turn them into one vector of the size that the language model reads. Those weights come from training on images with paired text.\n\nFor Claude, each patch is 28 by 28 pixels and costs one token. [The vision docs of Claude](https://platform.claude.com/docs/en/build-with-claude/vision) give the formula: tokens = ⌈width / 28⌉ × ⌈height / 28⌉, with each division rounded up. A 1000 by 1000 image costs 36 × 36 = 1,296 tokens.\n\nA big image shrinks first, and it keeps its shape. The limits depend on the model:\n\n- Standard tier: a long edge of 1,568 pixels and 1,568 tokens at most.\n- High-resolution tier, for Claude 4.7 and later models: 2,576 pixels and 4,784 tokens at most.\n\nThe Claude 5.5 models of the course use the high-resolution tier. There, the photo of Emma shrinks to 2212 by 1659 and costs 4,740 tokens. On a standard-tier model, it costs 1,564 tokens.\n\nEach model has its own patch size, so count the tokens of your model. On our test Mac, `qwen3.5:4b` counted 506 tokens for the 900 by 560 fake bill: about one token for each 32 by 32 pixels. A 4032 by 3024 photo of the bill counted 11,846 tokens.",
+   "refs": [
+    {
+     "title": "Vision (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+     "kind": "docs"
+    },
+    {
+     "title": "Multimodality and Large Multimodal Models (Chip Huyen)",
+     "url": "https://huyenchip.com/2023/10/10/multimodal.html",
+     "kind": "read"
+    },
+    {
+     "title": "How I use LLMs (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=EWvNQjAaOHw",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Price one of your own screenshots",
+    "minutes": 4,
+    "steps": [
+     "Take a screenshot with Cmd+Shift+4. The file goes to your Desktop.",
+     "Read its size: `sips -g pixelWidth -g pixelHeight ~/Desktop/Screenshot*.png | tail -2`.",
+     "Run `uv run python w11/image_tokens.py <width> <height>` with your two numbers."
+    ],
+    "expect": "Two lines, one for each tier. A full Retina screenshot of 2880 by 1800 gives `sent as 1388x868, 1,550 tokens` on the standard tier and `sent as 2419x1512, 4,698 tokens` on the high-resolution tier. The script makes no model call, so the numbers are the same on each Mac."
+   },
+   "fig": {
+    "id": "patch",
+    "title": "A phone photo shrinks to fit the tier, and its 79 × 60 patches cost 4,740 tokens",
+    "lead": "One 4032 × 3024 photo on a Claude 5.5 model, from the file to the bill.",
+    "caption": "Source: the formula and the limits of the vision docs of Claude, computed with `w11/image_tokens.py`. The same photo costs 1,564 tokens on a standard-tier model."
+   },
+   "next": "How do you send the photo with a question?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "First the image, then ask",
+   "q": "How do you send the photo with a question?",
+   "body": "Put the image first and the question second, in one user message. The image block carries the file as base64: its bytes, written as plain text characters so that they fit in JSON. [The vision docs](https://platform.claude.com/docs/en/build-with-claude/vision) say that Claude works best with images before text.\n\nBase64 makes a file larger. On our test Mac, the 35 KB fake bill became 47 KB of text in the request.\n\n`w11/read_bill.py` sends this shape through `llm.claude_client()`. With no setting, the request goes to `qwen3.5:4b` in Ollama, which reads images. With `LLM_PROVIDER=claude`, the same request goes to Claude with your own key. The local reply came in a code fence, so the lab takes the JSON object out of the text.\n\nRules from the vision docs of Claude:\n\n- Formats: JPEG, PNG, GIF (first frame only) and WebP.\n- Up to 10 MB for each image in base64 on the Claude API, and up to 8000 by 8000 pixels.\n- For several images, put a label such as \"Image 1:\" before each one.\n- In a long chat, each request sends the base64 again. Upload the image one time with the Files API, and send its `file_id`.\n\nThe Responses API of OpenAI takes an `input_image` part with a URL, a base64 data URL or a file ID. Its `detail` setting takes `low`, `high`, `original` or `auto`, and `auto` is the default. [The vision guide of OpenAI](https://developers.openai.com/api/docs/guides/images-vision) warns that \"`low` does not always use fewer tokens than `high`\".\n\nFor a quick look in the terminal, `ollama run` takes the path of an image before the question. In code, the `/api/chat` endpoint of [Ollama](https://docs.ollama.com/capabilities/vision) takes a base64 `images` list on a message.",
+   "refs": [
+    {
+     "title": "Vision (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+     "kind": "docs"
+    },
+    {
+     "title": "Images and vision (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/images-vision",
+     "kind": "docs"
+    },
+    {
+     "title": "Vision (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/vision",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Caption the fake bill, then read it",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w11/make_bill.py`, then `open w11/bill.png`.",
+     "Run `ollama run qwen3.5:4b --think=false ./w11/bill.png \"Describe this image in one sentence.\" </dev/null`.",
+     "Run `uv run python w11/read_bill.py w11/bill.png`."
+    ],
+    "expect": "`saved w11/bill.png (900, 560)`, then one sentence. One caption on our test Mac named \"a fake utility bill\" with \"an amount due of $84.20\". One of three captions called it a credit card statement. Then `read_bill.py` prints `sent at (900, 560)`, the JSON with `'amount_due': 84.2`, `input tokens: 556` and `needs a person to check: nothing`. Your wording can be different, and the image stays on your Mac."
+   },
+   "fig": {
+    "id": "request",
+    "title": "One user message holds the image block first and the question after it",
+    "lead": "The request of `w11/read_bill.py`, block by block.",
+    "caption": "Source: `w11/read_bill.py`. The same request goes to the local model and, with your key, to Claude. The reply is from `qwen3.5:4b` on our test Mac."
+   },
+   "next": "How small can the photo be?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "A small photo fails quietly",
+   "q": "How small can the photo be?",
+   "body": "A long edge of 1000 pixels was enough for the bill, and it was fast. Shrink an image before you send it, because the wait grows faster than the tokens. We put the fake bill on a desk in a 4032 by 3024 photo, and sent it to `qwen3.5:4b` at four sizes. Each run used a new image, so no cache helped:\n\n| Long edge | Tokens | First reply |\n|---|---|---|\n| 1000 px | 765 | 1.9 to 2.9 s |\n| 1568 px | 1,865 | 6.7 to 6.8 s |\n| 2576 px | 4,852 | 23.2 to 23.7 s |\n| 4032 px | 11,896 | 1 of 5 tries, 76.8 s |\n\nAt full size, the local runner stopped with a GPU error in 4 of 5 tries. A crop to the bill, shrunk to 1000 px, cost 672 tokens and read each field right.\n\nBut a photo that is too small fails quietly. We shrank the 900 by 560 bill and asked 10 times at each size. Down to 150 px, each answer was right. At 100 px, the amount was right in 1 of 10 runs, and no answer had a null. The model wrote 84.29, 94.3 or 54.93 in the right shape. `qwen3.5:9b` wrote 84.29 in 10 of 10 runs, so two answers that agree prove nothing.\n\nA tiny image also saves no more tokens. At 300 px and below, the local model counted 79 tokens for the image. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/vision) name the same risk: Claude can misread low-quality, rotated or very small images under 200 pixels. Our rotated bill read right in 10 of 10 runs on both local models.\n\n**Compare each value from an image with a trusted record before any money moves.**\n\n`read_bill.py` flags an empty field, an amount that is not a number and a date in another format. A wrong amount in the right shape passes all three. [The PDF docs of Claude](https://platform.claude.com/docs/en/build-with-claude/pdf-support) say that each page of a PDF goes in as an image plus its text. A page costs 1,500 to 3,000 text tokens and at most 1,568 visual tokens.",
+   "refs": [
+    {
+     "title": "Vision (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+     "kind": "docs"
+    },
+    {
+     "title": "PDF support (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Shrink until it breaks",
+    "minutes": 4,
+    "steps": [
+     "Run `MAX_EDGE=150 uv run python w11/read_bill.py w11/bill.png`.",
+     "Run it again with `MAX_EDGE=100`, three times.",
+     "At each size, compare the amount and the due date with the bill."
+    ],
+    "expect": "At 150 px, `sent at (150, 93)` and the right JSON. At 100 px, `sent at (100, 62)` and `input tokens: 129`. One of our runs gave `{'biller': 'CITY POWER CO (FAKE)', 'due_date': '2035-12-20', 'amount_due': 864.29}` and then `needs a person to check: nothing`. Your wrong values can be different. The check line stays the same."
+   },
+   "fig": {
+    "id": "shrink",
+    "title": "At 100 pixels the model still answers, and the amount is right in 1 run of 10",
+    "lead": "The fake bill at five sizes: how often `qwen3.5:4b` read $84.20.",
+    "caption": "Source: 10 runs at each size on our test Mac, through the Ollama chat API with JSON output. No run gave a null, also when the amount was wrong."
+   },
+   "next": "Now Emma calls. How does a model hear her?",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "A call becomes text",
+   "q": "Now Emma calls. How does a model hear her?",
+   "body": "Turn the call into text first. A speech-to-text (STT) model writes down the words, and then your normal text pipeline takes over.\n\nWhisper is such a model, and it works much like vision. [OpenAI](https://openai.com/index/whisper/) says: \"Input audio is split into 30-second chunks, converted into a log-Mel spectrogram, and then passed into an encoder.\" A spectrogram is a picture of the loud pitches at each moment. A decoder then writes the text, one token at a time.\n\nRun it on your Mac. [Whisper](https://github.com/openai/whisper) has open weights under the MIT license. `w11/transcribe.py` runs `whisper-large-v3-turbo` with mlx-whisper. Plan for two downloads and one tool:\n\n- mlx-whisper is in the labs project, and it brings torch: about 566 MB in `.venv`.\n- The model is 1.6 GB, and it downloads at the first run.\n- ffmpeg decodes the audio: `brew install ffmpeg`.\n\nWe made 24 test calls with eight voices of the macOS `say` command. On our test Mac, a clip of 8 to 14 seconds took 0.8 to 1.3 s with the model loaded. A fresh run of `transcribe.py` took 3.3 s for a 10-second call, and MLX used 2.5 GB of memory at its peak.\n\nThe context prompt helps with rare words. With a line about autopay, all 16 card calls had \"autopay\". Without it, 12 had \"auto-pay\", \"auto pay\" or \"on O.T.\".\n\nThen mask the card number. The old mask failed here. When a voice read the digits one by one, Whisper wrote \"for 111-1111-1111-1111\" for 7 of 8 voices. The 4 became \"for\", and the old pattern needed 16 digits. Of 32 card transcripts, the old pattern left digits in 23, and the Luhn check of PII and privacy in 26. The new `mask_cards` masks each run of 12 or more digits, and it left none.\n\nFor a hosted model, check the name first. [The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) shuts down `whisper-1` and the `gpt-4o` transcribe models on Feb 26, 2027. It names `gpt-transcribe` or `gpt-live-transcribe` as the replacement.",
+   "refs": [
+    {
+     "title": "Introducing Whisper (OpenAI)",
+     "url": "https://openai.com/index/whisper/",
+     "kind": "read"
+    },
+    {
+     "title": "Speech to text (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/speech-to-text",
+     "kind": "docs"
+    },
+    {
+     "title": "mlx-whisper (PyPI)",
+     "url": "https://pypi.org/project/mlx-whisper/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Transcribe a fake call",
+    "minutes": 6,
+    "steps": [
+     "Run `ffmpeg -version`. If it fails, run `brew install ffmpeg`.",
+     "Make the call: `say -v Daniel --file-format=WAVE --data-format=LEI16@16000 -o w11/call.wav \"Hi, I want to stop autopay on my phone bill. My card is 4 1 1 1, 1 1 1 1, 1 1 1 1, 1 1 1 1.\"`",
+     "Run `uv run python w11/transcribe.py w11/call.wav`. The first run downloads the model, 1.6 GB.",
+     "Run it again, and compare the time."
+    ],
+    "expect": "On our test Mac: `Hi, I want to stop autopay on my phone bill. My card is for ****1111.` and `(local, 3.3 s)`. Whisper heard the first 4 as \"for\", and the mask still kept only 4 digits. The first run also includes the download. Your words and times can be different."
+   },
+   "fig": {
+    "id": "mask",
+    "title": "Two masks left digits in most card transcripts, and a count of digits left none",
+    "lead": "32 Whisper transcripts of synthetic card calls: how many kept more than the last 4 digits?",
+    "caption": "Source: 8 macOS voices, 2 ways to read the card, with and without the context prompt, on our test Mac. The Luhn check comes from `w10/pii.py`; a dropped digit breaks it."
+   },
+   "next": "How long does Emma wait for a spoken reply?",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "14.9"
+  },
+  {
+   "h": "One turn of a voice bot",
+   "q": "How long does Emma wait for a spoken reply?",
+   "body": "Emma waits about 3 seconds on our test Mac, because a voice agent runs three stages in a row:\n\n1. Speech to text writes the words of the caller.\n2. The language model decides what to say.\n3. Text to speech (TTS) makes the sound of the reply.\n\n`w11/voice_turn.py` runs one turn on your Mac and times each stage. On our test Mac, with both models loaded, a turn took 2.7 to 3.1 s. It spent about 1.1 s to hear, 0.6 s to think and 1.1 s to make the sound with `say`. In a fresh process, speech to text took 3.5 to 5.6 s, because it loads Whisper first. A real agent keeps its models loaded.\n\n[LiveKit](https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained), a vendor of a voice platform, gives the same picture. It says that stages in a row often give 2 to 4 seconds, and a stream through all three can get under 1 second. A speech-to-speech model can get under 500 ms, with less control over each step.\n\nThe model also made a claim with no tool. One reply said: \"I can confirm that you have paid your $84.20 power bill successfully.\" The turn has no payment tool, so nothing was paid. A spoken reply needs the same checks as a written one.\n\nCard data comes in with images and audio, so the rules of PII and privacy apply here too:\n\n- Crop or mask a card number before an image leaves your system.\n- Mask a transcript before the model, a log or a trace sees it.\n- Choose a local model when recordings must stay inside.\n\n**Mask card numbers in transcripts and images before they reach a model or a log.**\n\nThe lesson A voice agent loop builds the full loop, with tools, a read-back and a spoken yes.",
+   "refs": [
+    {
+     "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+     "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained",
+     "kind": "read"
+    },
+    {
+     "title": "OpenAI Realtime API: The Missing Manual (Latent Space, 2024)",
+     "url": "https://latent.space/p/realtime-api",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Time one voice turn on your Mac",
+    "minutes": 5,
+    "steps": [
+     "Make `w11/call.wav` with the box above, if it is not there.",
+     "Run `uv run python w11/voice_turn.py w11/call.wav`. Your Mac speaks the reply.",
+     "Run it again with `--quiet` at the end, and find the slowest stage."
+    ],
+    "expect": "On our test Mac: `heard: Hi, I want to stop autopay on my phone bill. My card is for ****1111.`, then one `reply:` sentence, then `speech to text 3.6 s, model 0.5 s, speech 1.2 s, total 5.3 s`. A fresh process loads Whisper, so speech to text is the slowest stage. The reply changes from run to run."
+   },
+   "fig": {
+    "id": "turn",
+    "title": "One turn waits for three stages in a row, and a fresh process adds the load of Whisper",
+    "lead": "The seconds of one voice turn on our test Mac, stage by stage.",
+    "caption": "Source: `w11/voice_turn.py` with whisper-large-v3-turbo, `qwen3.5:4b` and `say -o`. The warm turn ran in one process after a first turn; the fresh one is a new process."
+   },
+   "next": "Emma waits 3 seconds for each reply, and she is only one caller. In w11d8, you see where a model spends its time, and how to serve many users.",
+   "steps": [
+    15,
+    18
+   ],
+   "still": "18.9"
+  }
+ ],
+ "analogy": "An image sent to a model is like a poster that a copy shop prints on many small sheets:\n\n- The shop cuts the picture into sheets of the same size. The model cuts it into patches of 28 pixels.\n- You pay for each sheet, so a small poster costs less.\n- But on a very small poster, nobody can read the small print.\n\nThe analogy breaks in one place. A person who cannot read a digit says so. The model gives a guess, and at 100 pixels it guessed 84.29 with no doubt.",
+ "diagram": "<svg viewBox=\"0 0 520 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Images are shrunk and cut into 28-pixel patches; audio becomes text and card numbers are masked; both reach the model\"><rect class=\"bx\" x=\"12\" y=\"30\" width=\"110\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"67.0\" y=\"59.0\" font-size=\"13\" text-anchor=\"middle\">Bill photo</text><rect class=\"bxt\" x=\"140\" y=\"30\" width=\"124\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"202.0\" y=\"53.0\" font-size=\"13\" text-anchor=\"middle\">Shrink, crop</text><text class=\"tk\" x=\"202.0\" y=\"69.0\" font-size=\"11\" text-anchor=\"middle\">fewer pixels</text><rect class=\"bxg\" x=\"282\" y=\"30\" width=\"108\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"53.0\" font-size=\"13\" text-anchor=\"middle\">Patches</text><text class=\"tk\" x=\"336.0\" y=\"69.0\" font-size=\"11\" text-anchor=\"middle\">28 x 28 px</text><rect class=\"bx\" x=\"12\" y=\"130\" width=\"110\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"67.0\" y=\"159.0\" font-size=\"13\" text-anchor=\"middle\">Call audio</text><rect class=\"bxt\" x=\"140\" y=\"130\" width=\"124\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"202.0\" y=\"153.0\" font-size=\"13\" text-anchor=\"middle\">To text</text><text class=\"tk\" x=\"202.0\" y=\"169.0\" font-size=\"11\" text-anchor=\"middle\">STT model</text><rect class=\"bxg\" x=\"282\" y=\"130\" width=\"108\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"153.0\" font-size=\"13\" text-anchor=\"middle\">Mask cards</text><text class=\"tk\" x=\"336.0\" y=\"169.0\" font-size=\"11\" text-anchor=\"middle\">count digits</text><rect class=\"bxo\" x=\"408\" y=\"30\" width=\"100\" height=\"150\" rx=\"10\"/><text class=\"tk\" x=\"458.0\" y=\"103.0\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"tk\" x=\"458.0\" y=\"119.0\" font-size=\"11\" text-anchor=\"middle\">reads both</text><line class=\"ln\" x1=\"122\" y1=\"55\" x2=\"137\" y2=\"55\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"264\" y1=\"55\" x2=\"279\" y2=\"55\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"390\" y1=\"55\" x2=\"405\" y2=\"55\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"122\" y1=\"155\" x2=\"137\" y2=\"155\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"264\" y1=\"155\" x2=\"279\" y2=\"155\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"390\" y1=\"155\" x2=\"405\" y2=\"155\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"208\" font-size=\"11\" text-anchor=\"middle\">You pay for each patch, so send less. Mask card numbers before a model or a log sees them.</text></svg>",
+ "diagram_caption": "Images become patches that you pay for. Audio becomes text, and the mask keeps only the last 4 digits. Then the model reads both, and a record checks each value.",
+ "worked": {
+  "title": "What does a statement photo cost?",
+  "steps": [
+   {
+    "say": "A customer sends a 4032×3024 phone photo of a statement. On a Claude 5.5 model, the high-resolution tier, Claude shrinks it to fit 2,576 pixels and 4,784 tokens."
+   },
+   {
+    "say": "The largest size that fits is 2212×1659. That gives ⌈2212/28⌉ × ⌈1659/28⌉ = 79 × 60 = 4,740 tokens."
+   },
+   {
+    "say": "Run `image_tokens.py` to check, with its example price of $1 per million input tokens:",
+    "code": "4032x3024 standard: sent as 1269x952, 1,564 tokens, $1.56 per 1,000 images\n4032x3024 high-res: sent as 2212x1659, 4,740 tokens, $4.74 per 1,000 images\n1200x400 standard: sent as 1200x400, 645 tokens, $0.64 per 1,000 images\n1200x400 high-res: sent as 1200x400, 645 tokens, $0.64 per 1,000 images\n",
+    "lang": "text"
+   },
+   {
+    "say": "Crop to the summary box, about 1200×400 pixels. That gives 43 × 15 = 645 tokens, 86% less. At a million statements, the crop saves about $4,100 at this example price."
+   },
+   {
+    "say": "On the local model the cost is time. The full photo failed in 4 of 5 tries on our test Mac. Shrunk to 1000 px, it took 765 tokens and about 2 s."
+   },
+   {
+    "say": "Crop on your side, before the call, so the card number outside the box never leaves your system. Then compare the amount with the record of the biller."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/image_tokens.py",
+   "src": "# w11/image_tokens.py\n# Estimate how many input tokens Claude charges for an image. No model call, no key.\n# From the vision docs of Claude: one token per 28x28 patch, after the image is shrunk to fit its tier.\n#   uv run python w11/image_tokens.py              the examples\n#   uv run python w11/image_tokens.py 2880 1800    your own width and height\nimport math\nimport sys\n\nTIERS = {                      # (max long edge in px, max tokens per image)\n    \"standard\": (1568, 1568),\n    \"high-res\": (2576, 4784),  # Claude 4.7 and later models\n}\nPRICE_PER_M = 1.00             # example price: USD per million input tokens. Check the pricing page.\n\n\ndef tokens(w, h):\n    return math.ceil(w / 28) * math.ceil(h / 28)\n\n\ndef fit(w, h, tier):\n    \"\"\"Largest size with the same shape that fits the limits of the tier.\"\"\"\n    max_edge, max_tokens = TIERS[tier]\n    long_side, short_side = max(w, h), min(w, h)\n    for L in range(min(long_side, max_edge), 0, -1):\n        S = math.ceil(L * short_side / long_side)\n        if tokens(L, S) <= max_tokens:\n            return (L, S) if w >= h else (S, L)\n\n\nif __name__ == \"__main__\":\n    SIZES = [tuple(map(int, sys.argv[1:3]))] if len(sys.argv) > 2 else [(1000, 1000), (1920, 1080), (4032, 3024), (1200, 400)]\n    for w, h in SIZES:\n        for tier in TIERS:\n            fw, fh = fit(w, h, tier)\n            t = tokens(fw, fh)\n            cost = t * PRICE_PER_M / 1e6 * 1000\n            print(f\"{w}x{h} {tier:8}: sent as {fw}x{fh}, {t:,} tokens, ${cost:.2f} per 1,000 images\")\n",
+   "run": "uv run python w11/image_tokens.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/make_bill.py",
+   "src": "# w11/make_bill.py\n# Draw a FAKE utility bill to test with. Needs Pillow: uv add pillow\n# Only the last 4 digits of any number appear, as on a real statement you would accept.\nfrom pathlib import Path\n\nfrom PIL import Image, ImageDraw\n\nLINES = [\n    \"CITY POWER CO (FAKE)\",\n    \"Account     ****4821\",\n    \"Bill date   2026-12-02\",\n    \"Due date    2026-12-20\",\n    \"Amount due  $84.20\",\n    \"Autopay     OFF\",\n]\nimg = Image.new(\"RGB\", (900, 560), \"white\")\ndraw = ImageDraw.Draw(img)\nfor i, line in enumerate(LINES):\n    draw.text((60, 50 + i * 80), line, fill=\"black\", font_size=40)\nout = Path(__file__).parent / \"bill.png\"\nimg.save(out)\nprint(\"saved w11/bill.png\", img.size)\n",
+   "run": "uv run python w11/make_bill.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/read_bill.py",
+   "src": "# w11/read_bill.py\n# Turn a bill image into checked JSON with a vision model. One request shape for both paths: an image block, then the question.\n#   uv run python w11/read_bill.py w11/bill.png                     the local model (qwen3.5:4b reads images): no key, no cost\n#   MAX_EDGE=120 uv run python w11/read_bill.py w11/bill.png        shrink first, and watch the values go wrong\n#   LLM_PROVIDER=claude uv run python w11/read_bill.py w11/bill.png a paid API: your choice and your key (one call, under 1 cent)\nimport base64\nimport io\nimport json\nimport os\nimport re\nimport sys\n\nfrom PIL import Image\n\nimport llm\n\nMAX_EDGE = int(os.getenv(\"MAX_EDGE\", \"1000\"))   # shrink first: fewer patches, fewer tokens, a faster first reply\nASK = ('Read this bill. Reply with JSON only: {\"biller\": string, \"due_date\": \"YYYY-MM-DD\", '\n       '\"amount_due\": number}. Use null for anything you cannot read.')\nFIELDS = (\"biller\", \"due_date\", \"amount_due\")\n\n\ndef png_base64(path, max_edge=MAX_EDGE):\n    img = Image.open(path).convert(\"RGB\")\n    img.thumbnail((max_edge, max_edge))          # keeps the shape; never makes an image larger\n    buf = io.BytesIO()\n    img.save(buf, format=\"PNG\")\n    return base64.b64encode(buf.getvalue()).decode(), img.size\n\n\ndef ask(b64, client=None, model=None):\n    \"\"\"One Messages API call. llm.claude_client() is the local model unless LLM_PROVIDER=claude.\"\"\"\n    client = client or llm.claude_client()\n    msg = client.messages.create(\n        model=model or llm.claude_model(), max_tokens=300, **llm.claude_extras(),\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/png\", \"data\": b64}},\n            {\"type\": \"text\", \"text\": ASK},       # image first, then the question\n        ]}])\n    used = msg.usage.input_tokens + (getattr(msg.usage, \"cache_read_input_tokens\", 0) or 0)\n    return \"\".join(b.text for b in msg.content if b.type == \"text\"), used\n\n\ndef parse(raw):\n    \"\"\"The JSON object in the reply. Some models wrap it in a code fence.\"\"\"\n    found = re.search(r\"\\{.*\\}\", raw, re.DOTALL)\n    return json.loads(found.group(0)) if found else {}\n\n\ndef problems(data):\n    \"\"\"What a person must check. A wrong value in the right shape passes this check: compare it with the biller's record.\"\"\"\n    found = [k for k in FIELDS if data.get(k) is None]\n    amount = data.get(\"amount_due\")\n    if amount is not None and (isinstance(amount, bool) or not isinstance(amount, (int, float))):\n        found.append(\"amount_due is not a number\")\n    due = data.get(\"due_date\")\n    if due is not None and not re.fullmatch(r\"\\d{4}-\\d{2}-\\d{2}\", str(due)):\n        found.append(\"due_date is not YYYY-MM-DD\")\n    return found\n\n\nif __name__ == \"__main__\":\n    b64, size = png_base64(sys.argv[1] if len(sys.argv) > 1 else \"w11/bill.png\")\n    print(\"sent at\", size)\n    raw, used = ask(b64)\n    data = parse(raw)\n    print(data)\n    print(\"input tokens:\", used)\n    print(\"needs a person to check:\", problems(data) or \"nothing\")\n",
+   "run": "uv run python w11/read_bill.py w11/bill.png"
+  },
+  {
+   "lang": "python",
+   "title": "w11/transcribe.py",
+   "src": "# w11/transcribe.py\n# Speech to text on your Mac with Whisper in MLX (open weights, MIT license), then mask card numbers.\n# The labs project has mlx-whisper (with torch, about 566 MB). ffmpeg decodes the audio: brew install ffmpeg\n#   uv run python w11/transcribe.py w11/call.wav                    local: the audio never leaves your Mac\n#   STT=openai uv run python w11/transcribe.py w11/call.wav         a paid API: your choice and your key\nimport os\nimport re\nimport sys\nimport time\n\nSTT = os.getenv(\"STT\", \"local\")\nMODEL = os.getenv(\"WHISPER_MODEL\", \"mlx-community/whisper-large-v3-turbo\")   # 1.6 GB, downloaded at the first run\nCONTEXT = \"A customer calls a bill-payment service about autopay, late fees and a payment ID.\"\n# 12 or more digits in one run, with up to two spaces, dots, commas or dashes between them.\n# Whisper wrote a card number as \"4111 1111 1111 1111\", \"4111-1111-111111\" and \"1111, 1111, 1111, 1111\" on our test Mac.\nCARD = re.compile(r\"\\d(?:[ .,-]{0,2}\\d){11,}\")\n\n\ndef mask_cards(text):\n    \"\"\"Keep only the last 4 digits of each long run of digits, before you log or store the text.\"\"\"\n    return CARD.sub(lambda m: \"****\" + re.sub(r\"\\D\", \"\", m.group(0))[-4:], text)\n\n\ndef transcribe(path, model=MODEL, context=CONTEXT):\n    if STT == \"local\":\n        import mlx_whisper  # runs on the Apple GPU\n        return mlx_whisper.transcribe(path, path_or_hf_repo=model, initial_prompt=context)[\"text\"].strip()\n    from openai import OpenAI\n\n    import llm\n    with open(path, \"rb\") as f:                             # files up to 25 MB\n        client = OpenAI(api_key=llm.api_key(\"openai\"))      # from the shell or a hidden prompt; never saved or printed\n        return client.audio.transcriptions.create(model=\"gpt-transcribe\", file=f, prompt=context).text.strip()\n\n\nif __name__ == \"__main__\":       # voice_turn.py imports transcribe and mask_cards from here\n    start = time.perf_counter()\n    text = transcribe(sys.argv[1] if len(sys.argv) > 1 else \"w11/call.wav\")\n    print(mask_cards(text))\n    print(f\"({STT}, {time.perf_counter() - start:.1f} s)\")\n",
+   "run": "uv run python w11/transcribe.py w11/call.wav"
+  },
+  {
+   "lang": "python",
+   "title": "w11/voice_turn.py",
+   "src": "# w11/voice_turn.py\n# One voice-agent turn on your Mac, timed stage by stage: speech to text, the model, text to speech.\n# Needs mlx-whisper (see transcribe.py), the Ollama app, and the `say` command of macOS. No key, no cost.\n#   uv run python w11/voice_turn.py w11/call.wav            your Mac speaks the reply\n#   uv run python w11/voice_turn.py w11/call.wav --quiet    makes the sound file, plays nothing\nimport os\nimport subprocess\nimport sys\nimport tempfile\nimport time\n\nimport llm\nfrom w11.transcribe import mask_cards, transcribe\n\nSYSTEM = \"You are a bill-payment support agent. Reply in one short sentence. Never repeat card numbers.\"\n\n\ndef turn(path, hear=transcribe, think=llm.chat, speak=None):\n    \"\"\"Run the three stages one after another. Returns the masked transcript, the reply and the seconds of each stage.\"\"\"\n    t0 = time.perf_counter()\n    heard = mask_cards(hear(path))                                              # 1. speech to text, then the mask\n    t1 = time.perf_counter()\n    reply = think([{\"role\": \"user\", \"content\": heard}], system=SYSTEM, max_tokens=60).strip()   # 2. the model\n    t2 = time.perf_counter()\n    (speak or say_to_file)(reply)                                               # 3. text to speech\n    t3 = time.perf_counter()\n    return heard, reply, {\"speech to text\": t1 - t0, \"model\": t2 - t1, \"speech\": t3 - t2, \"total\": t3 - t0}\n\n\ndef say_to_file(text):\n    out = os.path.join(tempfile.gettempdir(), \"voice_turn_reply.aiff\")\n    subprocess.run([\"say\", \"-o\", out, text], check=True)                       # the time until the sound is ready\n\n\nif __name__ == \"__main__\":\n    path = next((a for a in sys.argv[1:] if not a.startswith(\"--\")), \"w11/call.wav\")\n    heard, reply, secs = turn(path)\n    print(\"heard:\", heard)\n    print(\"reply:\", reply)\n    print(\", \".join(f\"{k} {v:.1f} s\" for k, v in secs.items()))\n    if \"--quiet\" not in sys.argv:\n        subprocess.run([\"afplay\", os.path.join(tempfile.gettempdir(), \"voice_turn_reply.aiff\")], check=True)\n",
+   "run": "uv run python w11/voice_turn.py w11/call.wav --quiet"
+  }
+ ],
+ "kotlin": "LangChain4j puts images and audio in the same `UserMessage` as text. Its content types are `TextContent`, `ImageContent`, `AudioContent`, `VideoContent` and `PdfFileContent` ([LangChain4j docs](https://docs.langchain4j.dev/tutorials/chat-and-language-models)). `ImageContent.from(base64, \"image/png\")` takes base64 and a MIME type. The modalities of each provider are in the comparison table of its integrations page.\n\n```kotlin\nval msg = UserMessage.from(\n    ImageContent.from(base64Png, \"image/png\"),          // image first\n    TextContent.from(\"Read this bill. Reply with JSON: biller, due_date, amount_due.\"),\n)\nval reply = model.chat(msg).aiMessage().text()\n```\n\nRun the same checks in Kotlin: parse the JSON, check its shape, and compare the amount with the record before any payment.",
+ "mistake": "The usual mistake: you trust a value because the JSON has the right shape. At 100 px, our local model wrote 84.29 for a bill of $84.20, and the check of the shape said \"nothing\". A full-size photo is the second mistake: it costs up to 4,784 tokens on Claude, and it can carry a card number. Instead:\n\n- Crop to the region that you need, and shrink to a size that still reads.\n- Mask card numbers before the image or the transcript leaves your system.\n- Compare each amount with the record of the biller.",
+ "tie_in": "Bill-payment products receive photos of paper bills and recordings of support calls. Treat both like any file that comes in:\n\n- Mask card data first.\n- Keep an amount from an image as a suggestion until it matches a record.",
+ "task": {
+  "title": "Read a fake bill and transcribe a fake call",
+  "steps": [
+   "Run `uv run python w11/make_bill.py`, then `uv run python w11/read_bill.py w11/bill.png`. Write down the JSON and the check line.",
+   "Run with `MAX_EDGE=150`, `120` and `100`. Write down the smallest size that still reads $84.20.",
+   "Make the fake call of the speech box, and run `uv run python w11/transcribe.py w11/call.wav`. Check that only 4 digits stay.",
+   "Run `uv run python w11/voice_turn.py w11/call.wav --quiet`. Write down the slowest stage.",
+   "Run `uv run pytest tests/test_media_input.py -q`, then commit: `git add -A && git commit -m \"images and audio\"`."
+  ],
+  "hints": [
+   "Optional, with your own key: `LLM_PROVIDER=claude uv run python w11/read_bill.py w11/bill.png`. The image alone is 660 tokens by `image_tokens.py 900 560`; the question adds some more.",
+   "If the reply has no JSON object, `parse()` returns `{}`, and the check line names all three fields."
+  ],
+  "done_when": "You are done when you have the JSON of the bill and the smallest size that reads the amount. You also have a masked transcript and the times of one turn."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how a model reads a bill image, what it costs, and how you check it.",
+  "answer": "A vision encoder cuts the image into patches and turns each patch into a vector that the language model reads next to the question. Claude counts one token for each 28 by 28 patch after it shrinks a big image, so a phone photo costs up to 4,784 tokens on current models. On our local model a full photo was slow or failed, and a tiny image gave a wrong amount in the right shape. So we crop and shrink first, and we compare the amount with the record of the biller before any payment."
+ },
+ "recap": [
+  "An image becomes patches and then tokens. Claude counts one token for each 28 by 28 patch, after it shrinks the image to its tier.",
+  "Send the image block first and the question second. The same request goes to the local model and, with your key, to Claude.",
+  "Shrink and crop first: a full photo took 11,896 tokens on the local model and failed in 4 of 5 tries. A tiny image gives wrong values in the right shape.",
+  "Whisper on your Mac transcribed a 10-second call in about 1 s once loaded. A mask must count digits, because Whisper writes a spoken 4 as \"for\".",
+  "A voice turn adds its stages in a row: 2.7 to 3.1 s on our test Mac with the models loaded. Mask transcripts before the model or a log."
+ ],
+ "check": [
+  {
+   "q": "A 2400×800 screenshot goes to a Claude 5.5 model. About how many tokens does it cost?",
+   "options": [
+    "About 2,500",
+    "About 1,568",
+    "About 64",
+    "About 4,784"
+   ],
+   "answer": 0,
+   "why": "It fits the high-resolution limits as it is. So it costs ⌈2400/28⌉ × ⌈800/28⌉ = 86 × 29 = 2,494 tokens."
+  },
+  {
+   "q": "Your old code calls `whisper-1`. What happens, and what do you do?",
+   "options": [
+    "Nothing changes: OpenAI keeps old model names alive for old code",
+    "It shuts down in 2027: move to gpt-transcribe, or run Whisper locally",
+    "It becomes free, because OpenAI moves it to a legacy tier with no charge",
+    "OpenAI sends your calls to the newest transcription model for you"
+   ],
+   "answer": 1,
+   "why": "The deprecations page of OpenAI lists `whisper-1` with a shutdown on Feb 26, 2027, and names gpt-transcribe or gpt-live-transcribe as the replacement."
+  },
+  {
+   "q": "A vision model returns an amount_due of 84.29 for a bill that shows $84.20. What must your system do?",
+   "options": [
+    "Pay it, because a vision model reads numbers well at most sizes",
+    "Ask the model again, and pay when two answers agree",
+    "Raise max_tokens, so the model has room for the decimal point",
+    "Hold it, and compare it with the record of the biller first"
+   ],
+   "answer": 3,
+   "why": "A value from an image can be wrong in the right shape. At 100 px, `qwen3.5:9b` gave 84.29 in 10 of 10 runs, so two answers that agree are no proof."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Voice in production is mostly a problem of latency. The shape of the pipeline sets your floor.\n\nA cascade (speech to text, then the model, then text to speech) gives you control. You can:\n\n- log the masked transcript\n- run guardrails on the text\n- pick the best model for each stage\n\nIts cost is delay, unless each stage streams into the next. A speech-to-speech model gives the lowest delay, with less control over each step. [\"OpenAI Realtime API: The Missing Manual\"](https://latent.space/p/realtime-api) from Latent Space is background on that design.\n\nTurn detection is the quiet hard part. [LiveKit](https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained) describes three options:\n\n- Voice activity detection (VAD) finds speech and silence, but a pause is not always the end of a turn.\n- Endpointing in the speech-to-text model knows more about the words.\n- A model-based turn detector reads the meaning of the transcript.\n\nA caller who stops to find a card in a wallet must not be cut off. The lesson A voice agent loop measures this pause.\n\nAudio token math helps with cost plans. [The audio docs of Gemini](https://aistudio.google.com/docs/audio) count 32 tokens for each second of audio. So a 10-minute support call is 19,200 tokens, and 5,000 such calls are 96 million tokens. Gemini downsamples audio to 16 Kbps, and a request is 20 MB at most. Larger files go through its Files API.\n\nAn interview answer to \"How do you add image or voice input?\" covers:\n\n1. Images: tokens come from patches, so crop and shrink. Put images before text, and use a Files API for long chats.\n2. Accuracy: a value from an image can be wrong in the right shape, so compare it with a record.\n3. Voice: a cascade or speech-to-speech, with a latency budget for each stage.\n4. Current model names, such as gpt-transcribe, and not the deprecated ones.\n5. Payments data: mask card numbers with a count of digits, and prefer local models when recordings must stay inside.\n\nFor the basics of speech models, the [Hugging Face Audio Course](https://huggingface.co/learn/audio-course/chapter0/introduction) is free. On Linux or Windows, the `openai-whisper` package runs the same model with ffmpeg."
+ },
+ "sources": [
+  {
+   "title": "Vision (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
+  },
+  {
+   "title": "PDF support (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support"
+  },
+  {
+   "title": "Introducing Whisper (OpenAI)",
+   "url": "https://openai.com/index/whisper/"
+  },
+  {
+   "title": "Whisper (GitHub)",
+   "url": "https://github.com/openai/whisper"
+  },
+  {
+   "title": "Deprecations (OpenAI API docs)",
+   "url": "https://developers.openai.com/api/docs/deprecations"
+  },
+  {
+   "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+   "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small chunk of text that the model reads as one unit. You pay per token, in and out."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding is a list of numbers, a vector, that stands for meaning. Similar things get similar numbers."
+  },
+  {
+   "id": "w10d4",
+   "idea": "Masking hides most of a card number, such as all but the last four digits, before it reaches a prompt, a log or a trace."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How an image becomes patches and tokens",
+   "How to send an image to a local model",
+   "Why a small image gives wrong values with no warning",
+   "How Whisper writes a card number, and how to mask it",
+   "Where a voice turn spends its time"
+  ],
+  "steps": [
+   {
+    "t": "A photo becomes tokens",
+    "sec": 0,
+    "b": "Emma sends a photo of her power bill. The model reads only tokens, so the photo is cut into small squares. Each square is one token, and on Claude this photo costs 4,740 tokens.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each model counts its own patches. Count the tokens before you send."
+    ]
+   },
+   {
+    "t": "First the image, then ask",
+    "sec": 1,
+    "b": "The app puts the image first in the message. The question comes second, and it names the values to read. The model on the laptop answers with the right amount, $84.20.",
+    "c": [
+     "tip",
+     "Tip",
+     "The same request goes to the local model, and to Claude with your key."
+    ]
+   },
+   {
+    "t": "A small photo fails quietly",
+    "sec": 2,
+    "b": "A full photo is slow, so the app makes it smaller. At 1000 pixels, the model still reads the right amount. At 100 pixels, it writes a wrong amount and gives no warning. So the app compares each amount with the record of the biller.",
+    "c": [
+     "warn",
+     "Rule",
+     "Compare each value from an image with a trusted record before any money moves."
+    ]
+   },
+   {
+    "t": "A call becomes text",
+    "sec": 3,
+    "b": "Then Emma calls, because she wants to stop autopay. A speech model on the laptop writes down her words. She reads her card number, but the first 4 becomes the word \"for\". So a new mask counts the digits, and it keeps only the last 4.",
+    "c": [
+     "warn",
+     "Watch out",
+     "The old mask needed 16 digits, and it left digits in 23 of 32 transcripts. The new one left none."
+    ]
+   },
+   {
+    "t": "One turn of a voice bot",
+    "sec": 4,
+    "b": "The voice bot must hear, think and speak, one after the other. Emma waits about 3 seconds for a reply. Then the bot says that her bill is paid, but it has no tool to pay. So check a spoken reply like a written one.",
+    "c": [
+     "next",
+     "Rule",
+     "Mask card numbers before a model or a log sees them, in a photo and in a call."
+    ]
+   }
+  ]
+ },
+ "video": "w11d6-concept"
+}

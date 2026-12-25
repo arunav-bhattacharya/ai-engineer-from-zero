@@ -1,0 +1,260 @@
+{
+ "slug": "w10d1-concept",
+ "lesson": "w10d1",
+ "title": "Tracing",
+ "claim": "A wrong answer can look like a success, so record each step and read down to the first wrong one.",
+ "idea": "The chat bot of a bill company gives Tom the late fee of last year, and the server log says OK. Tom knows this from a lamp: the web page says delivered, but he has no parcel. The list of scans shows the reason in its first line: the old address. A trace is this list for one answer of the bot.",
+ "map": [
+  [
+   "One question",
+   "The parcel"
+  ],
+  [
+   "The trace",
+   "The web page of the parcel with all scans"
+  ],
+  [
+   "The id of the trace",
+   "The parcel number"
+  ],
+  [
+   "One span",
+   "One scan, with a time and a place"
+  ],
+  [
+   "The old fee page in the search",
+   "The old address in the account"
+  ],
+  [
+   "The model that writes the reply",
+   "The driver, who follows the label"
+  ],
+  [
+   "The status 200 OK",
+   "The word delivered"
+  ]
+ ],
+ "limits": [
+  "A parcel goes in one line, but a question can branch into steps inside other steps. Step 14 says it.",
+  "The shop, the towns and the times of the parcel are examples. The trace is a real run on our computer, with an old page that we put in on purpose.",
+  "The week with the alerts is made-up data of the lab."
+ ],
+ "poster": "4.6",
+ "say": {
+  "Lakeside": "Lake side"
+ },
+ "fine": [
+  "string",
+  "during",
+  "building",
+  "evening",
+  "morning",
+  "nothing",
+  "something"
+ ],
+ "steps": [
+  {
+   "title": "A wrong answer that says OK",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Tom with his phone and the chat of the bill company. At the right the page with the rules, then one line of the server log.",
+   "lines": [
+    "Tom asks the chat bot of his bill company: what is the late fee now?",
+    "The bot says twenty-five dollars, but the new rules say thirty.",
+    "The company looks into its server log and finds one line for this question.",
+    "It says: two hundred OK, in under three seconds.",
+    "OK means only that an answer went out, not that the answer is right.",
+    "So at which point did this answer go wrong?"
+   ]
+  },
+  {
+   "title": "Delivered, but no lamp",
+   "beat": "MAP",
+   "shows": "Home",
+   "picture": "The hall in front of the new flat of Tom. An empty door mat. At the right the web page of the parcel with one large word.",
+   "lines": [
+    "Tom knows this kind of problem from a lamp.",
+    "He moved to a new flat last month, and he ordered a lamp in a web shop.",
+    "The web page of the parcel says: delivered.",
+    "But no parcel stands at his door.",
+    "The word delivered does not tell him where his lamp is."
+   ]
+  },
+  {
+   "title": "One line for each scan",
+   "beat": "SHOW",
+   "shows": "Parcel",
+   "picture": "Three places in a row: the shop, the depot, the van. At each one the parcel is scanned, and below one line of the list appears.",
+   "lines": [
+    "So he opens the full list behind this word.",
+    "Each place on the way scans the label of the parcel and writes one line.",
+    "A line has a time, a place and the thing that happened there.",
+    "The first line comes from the shop.",
+    "The second line comes from a depot, a hall where parcels go from truck to truck.",
+    "The last two lines come from the driver."
+   ]
+  },
+  {
+   "title": "Read from the top",
+   "beat": "SHOW",
+   "shows": "Parcel",
+   "picture": "The list, large. A mark goes from line to line. The first line has the wrong town. Then the account in the shop with the old address.",
+   "lines": [
+    "Tom reads the lines from the top, in the order of the trip.",
+    "The first line already says: label for Lakeside.",
+    "Lakeside is the town where he lived before.",
+    "So the depot and the driver did nothing wrong, because they followed the label.",
+    "Tom opens his account in the shop, and it still has the old address.",
+    "The word delivered stands at the end, but the mistake was at the start."
+   ]
+  },
+  {
+   "title": "Each part has its place",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Rows: at the left the parcel, at the right the bot.",
+   "lines": [
+    "An answer of the bot is also a trip with many stops.",
+    "One question is the parcel.",
+    "The full list of its steps is called a trace.",
+    "One line in this list is called a span: one step with a start and an end.",
+    "All lines of one question have the same id, like the parcel number.",
+    "And two hundred OK is the word delivered."
+   ]
+  },
+  {
+   "title": "The trace of one question",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The real trace as a tree of four rows: name, time, status.",
+   "lines": [
+    "This is a real trace from our computer.",
+    "We put the fee page of last year into the bot on purpose.",
+    "The first line is the full answer, and its three steps stand under it.",
+    "Step one is a model call that writes the question again in clear words.",
+    "Step two is the search, which finds the texts for this question.",
+    "Step three is a second model call, and it writes the reply.",
+    "Each of the four lines says OK."
+   ]
+  },
+  {
+   "title": "Where the time goes",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The same four rows as bars on one time line.",
+   "lines": [
+    "Each span also has a time, so you can draw it as a bar.",
+    "The full answer takes two point eight seconds.",
+    "The first model call needs most of this time.",
+    "The search is so short that its bar is only a thin line.",
+    "So a trace shows a slow step in the same way as a wrong step."
+   ]
+  },
+  {
+   "title": "Down to the first wrong line",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The rows open one after the other: what went in, what came out. The search row is wrong.",
+   "lines": [
+    "To find the mistake, open each step from the top.",
+    "The first model call wrote: what is the current late fee?",
+    "This is right, so go down one line.",
+    "The search found the page of last year, with twenty-five dollars.",
+    "This is the first wrong line.",
+    "The second model call read this page and gave its number to Tom.",
+    "So this model did its job, like the driver with the wrong label."
+   ]
+  },
+  {
+   "title": "Repair the first wrong step",
+   "beat": "PROOF",
+   "shows": "Both",
+   "picture": "At the left Tom changes the address in his account. At the right the old page goes out, the new page comes in, and the second real run says thirty dollars.",
+   "lines": [
+    "Tom corrects the address in his account, and the next parcel comes to his door.",
+    "The company takes out the page of last year and puts in the new page.",
+    "We did this too, and we asked the same question again.",
+    "Now the search finds the new page, and the bot says thirty dollars.",
+    "Then put this question into your tests, so the next old page fails a test first."
+   ]
+  },
+  {
+   "title": "How your code writes the list",
+   "beat": "SHOW",
+   "shows": "Code",
+   "picture": "Three functions with one mark above each. At the right the spans that the marks write.",
+   "lines": [
+    "How does your code write such a list?",
+    "You put a mark on each function that is a step.",
+    "At the start of the function, the mark opens a span.",
+    "At the end, it saves the time, the status and the result.",
+    "A function that runs inside another function gets its line under it.",
+    "The names of the marks come from an open standard, so many tools can show your trace."
+   ]
+  },
+  {
+   "title": "A quiet error",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The second real trace: the tool line is red, the model line says OK. At the right the chat with the reply.",
+   "lines": [
+    "A second trace shows an error that no user sees.",
+    "The user asks when a payment will arrive, but the payment number is wrong.",
+    "The tool does not find this payment, and it stops with an error.",
+    "The model answers all the same.",
+    "In one of five runs, it said that the payment was posted today.",
+    "This is made up, and only the trace shows the error above it."
+   ]
+  },
+  {
+   "title": "Do not save each word",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "A question with a card number. Two of three lines of the trace hold it. Then the number is covered.",
+   "lines": [
+    "A trace can also save too much.",
+    "A user types a card number into the chat.",
+    "In our test, this number was in two of the three lines.",
+    "Times, ids and the number of tokens are safe to save.",
+    "For the text, cover such numbers first, and save it after that."
+   ]
+  },
+  {
+   "title": "One bot, many questions",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "A line of eight days with one number for each day. The last day falls, and an alert appears.",
+   "lines": [
+    "One trace explains one answer, but nobody reads thousands of traces.",
+    "So count a few things each day, for example the share of good answers and the cost.",
+    "In this example week, the share of good answers falls on day eight.",
+    "An alert tells you that something changed.",
+    "Then open some traces from this day, and read them from the top."
+   ]
+  },
+  {
+   "title": "The limit",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "At the left the parcel on one line. At the right a tree with branches, and one step that has no mark.",
+   "lines": [
+    "One thing is different from the parcel.",
+    "A parcel goes in one line, from place to place.",
+    "A question can branch: one step starts two others, and each one can start more.",
+    "So a trace is a tree, not a line.",
+    "And it shows only the steps that you marked."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Software",
+   "picture": "Three rows with a small picture.",
+   "lines": [
+    "Take one wrong answer of your own bot.",
+    "Write down each step: what went in, and what came out.",
+    "Read from the top, and stop at the first wrong line."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "slug": "w06d10-concept",
+ "lesson": "w06d10",
+ "title": "Fresh answers: edits, access and caches",
+ "claim": "Use a stored answer only for the same question and the same reader, and only while its page is unchanged.",
+ "idea": "The support bot of a bill app gives Leo an old price, because it takes a stored answer and does not look at the new help page. In Leo's hotel, the receptionist writes answers from a thick binder on small notes. When a page changes, the note is old. So each note has the number and the date of its page, and a mark for guest or staff, and she checks them each time.",
+ "map": [
+  [
+   "The search index",
+   "The binder with the hotel rules"
+  ],
+  [
+   "The cache",
+   "The box of notes on the counter"
+  ],
+  [
+   "A stored answer",
+   "One note"
+  ],
+  [
+   "The version of a text",
+   "The date of a page"
+  ],
+  [
+   "The versions in the index",
+   "The list on the first page of the binder"
+  ],
+  [
+   "The reader scope",
+   "The mark guest or staff on the note"
+  ],
+  [
+   "A new, filtered search",
+   "The receptionist opens the binder and reads the page"
+  ]
+ ],
+ "limits": [
+  "The receptionist reads the note and sees that it is about another question, but the cache sees only a score. Step 14 says it.",
+  "The answers, versions and scores come from the test program of the lesson. It has a simple word-based score and no language model, so a real model gives other scores.",
+  "In the test, a stored answer belongs to one person and the role of this person. The mark on the note is only a role."
+ ],
+ "poster": "7.5",
+ "say": {},
+ "fine": [
+  "morning",
+  "evening",
+  "thing",
+  "nothing",
+  "something",
+  "string",
+  "building",
+  "meaning",
+  "during",
+  "missing"
+ ],
+ "steps": [
+  {
+   "title": "The old price comes back",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Leo with his phone and the chat of the bill app. At the right, the help page: $25 becomes $30 at noon. The bot says $25 two times.",
+   "lines": [
+    "In the morning, Leo asks the support bot of his bill app: what is the late fee?",
+    "The bot says: the late fee is twenty-five dollars.",
+    "At noon, the company changes its help page from twenty-five to thirty dollars.",
+    "In the evening, Leo asks the same question again.",
+    "The bot still says twenty-five dollars.",
+    "Leo pays this amount, and now five dollars are missing."
+   ]
+  },
+  {
+   "title": "The bot has a second way",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "Below, the long way: question, search in the help pages, model, answer. Above it, the short way: a store with finished answers.",
+   "lines": [
+    "For a new question, the bot searches the help pages, and a model writes the answer.",
+    "The search already has the new page with thirty dollars.",
+    "But each search and each model call costs time and money.",
+    "So the bot also keeps its finished answers in a store.",
+    "When the same question comes again, it takes the stored answer and does not search.",
+    "Leo gets the old number, because the bot never looked at the new page."
+   ]
+  },
+  {
+   "title": "The question of many guests",
+   "beat": "MAP",
+   "shows": "Hotel",
+   "picture": "The lobby of the hotel: the receptionist, the thick binder and a guest. At the right, the binder opens and one page is marked.",
+   "lines": [
+    "Leo knows this problem from the front desk of his hotel.",
+    "Many guests ask the same question: what does an extra bed cost?",
+    "The answer is in a thick binder with all the rules of the hotel.",
+    "The receptionist opens the binder, looks for the right page, and reads it.",
+    "This takes a minute, and the other guests must wait."
+   ]
+  },
+  {
+   "title": "A note for the next guest",
+   "beat": "SHOW",
+   "shows": "Hotel",
+   "picture": "The receptionist writes a small note. The note flies into a box on the counter. The binder stays closed.",
+   "lines": [
+    "So she writes the answer on a small note: extra bed, forty dollars.",
+    "She puts the note into a box on the counter.",
+    "The next guest asks the same question, and she takes the note.",
+    "The answer is there in a few seconds, and the binder stays closed.",
+    "But this note is a second copy, and only the binder has the first one."
+   ]
+  },
+  {
+   "title": "Leo changes the price",
+   "beat": "PAIN",
+   "shows": "Hotel",
+   "picture": "A new page with $50 flies into the binder. The note in the box still says $40, and the receptionist reads it.",
+   "lines": [
+    "Then Leo changes the price from forty to fifty dollars.",
+    "He puts a new page into the binder, but he forgets the box with the notes.",
+    "A guest asks, and the receptionist reads the old note: forty dollars.",
+    "Later, the guest finds fifty dollars on his bill, and he is angry.",
+    "The binder was right, and the note was wrong."
+   ]
+  },
+  {
+   "title": "A page number and a date",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "The page with its date at the bottom, the note with two new lines, and the first page of the binder: a list of pages and dates.",
+   "lines": [
+    "So Leo makes a new rule for the notes.",
+    "Each page of the binder has a number and a date.",
+    "Now each note must show the same number and the same date.",
+    "The first page of the binder is a list: all the pages, with their dates.",
+    "For each new page, Leo writes the new date into this list."
+   ]
+  },
+  {
+   "title": "Compare the two dates",
+   "beat": "SHOW",
+   "shows": "Hotel",
+   "picture": "The note and the list side by side. The two dates differ. The note goes out, page 12 says $60, and a new note comes in.",
+   "lines": [
+    "In June, the price goes up again, to sixty dollars, and Leo puts in a new page.",
+    "Then a guest asks for the price of an extra bed.",
+    "The receptionist takes the note, and it says: page twelve, first of March.",
+    "Then she looks at the list, and it says: page twelve, first of June.",
+    "The two dates are different, so the note is old.",
+    "She throws it away, reads page twelve, and says: sixty dollars.",
+    "Then she writes a new note with the new date."
+   ]
+  },
+  {
+   "title": "A note for staff only",
+   "beat": "SHOW",
+   "shows": "Hotel",
+   "picture": "A second note with a rule for staff. The guest hears it. Then each note gets a mark: guest or staff.",
+   "lines": [
+    "The box also has a note that is only for the staff.",
+    "It says: after a complaint, staff can give the extra bed for free.",
+    "One evening, a new receptionist reads this note to a guest.",
+    "Now this guest complains too, because he wants a free bed.",
+    "So each note also gets a mark: guest or staff.",
+    "Each receptionist looks at this mark first, and only then reads the note aloud."
+   ]
+  },
+  {
+   "title": "The same parts in the bot",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Left the binder, the box and one note. Right, the same parts of the bot with their names.",
+   "lines": [
+    "The support bot has the same parts.",
+    "The binder is the search index: it holds the text of all the help pages.",
+    "The box is the cache: the store for finished answers.",
+    "One note is one stored answer.",
+    "The date is the version of the help text, for example version one.",
+    "The mark is the reader: the person who asked, and the role of this person."
+   ]
+  },
+  {
+   "title": "One stored answer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The stored answer of Leo with its four fields. At the right, the index with version 2 of the same text.",
+   "lines": [
+    "Look at the answer that the bot stored in the morning.",
+    "It needs four fields: the question, the answer, the reader and the source.",
+    "The source is the text about late fees, in version one.",
+    "But the index has version two, because the company changed this text at noon.",
+    "So one look at the version shows that the answer is old.",
+    "This look needs no search and no model."
+   ]
+  },
+  {
+   "title": "Three checks in the code",
+   "beat": "HOW",
+   "shows": "Code",
+   "picture": "The lookup function of the cache, a little shorter. One check after the other gets the highlight, with its name at the right.",
+   "lines": [
+    "The code does three checks before it uses a stored answer.",
+    "First, it takes only the answers for this reader.",
+    "Then it looks for the same question.",
+    "Last, it looks at each source: the version must be the same, and this reader can still read it.",
+    "Only after all three checks, the bot uses the stored answer.",
+    "If one check fails, the bot searches the help pages again."
+   ]
+  },
+  {
+   "title": "The same day, with the checks",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The day of Leo as a line: morning, noon, evening. In the evening, the old answer goes out and $30 comes.",
+   "lines": [
+    "We ran the same day again, now with the three checks.",
+    "In the morning, the bot stores its answer: twenty-five dollars, version one.",
+    "At noon, the help page changes, and the index has version two.",
+    "In the evening, the bot finds the stored answer, but its version is old.",
+    "So it removes this answer, searches again, and says: thirty dollars.",
+    "Leo asks one more time, and now the right answer comes from the store."
+   ]
+  },
+  {
+   "title": "Four traps",
+   "beat": "PROOF",
+   "shows": "Flat",
+   "picture": "A table with four rows: what happened, the bot without the checks, the bot with the checks.",
+   "lines": [
+    "Our test has four traps for the bot.",
+    "One page changed, and one page was deleted.",
+    "One worker lost the right to read a page for staff.",
+    "And a customer asked the same question that a worker asked before.",
+    "Without the checks, the bot gave a wrong answer all four times.",
+    "With the checks, it used no old answer, and it searched again each time."
+   ]
+  },
+  {
+   "title": "Is it the same question?",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "The receptionist with a note. Then two pairs of questions on one line, both at 0.77. The strict line stands at 0.9.",
+   "lines": [
+    "One check is harder for the bot than for the receptionist.",
+    "She reads the note, and she sees if it is about another question.",
+    "The cache only gets a score for two questions, and one point zero means a full match.",
+    "AutoPay on and AutoPay off: this pair gets zero point seven seven.",
+    "Late fee and late fee amount: this pair also gets zero point seven seven.",
+    "The first pair needs two answers, and the second pair needs only one.",
+    "So be strict: one more search costs little, but a wrong answer costs trust."
+   ]
+  },
+  {
+   "title": "Test your own bot",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The note in the middle with its three questions. Then the test for you in three steps.",
+   "lines": [
+    "A stored answer is a second copy, and it does not change with the page.",
+    "So check three things each time: the question, the reader and the page.",
+    "If your bot stores its answers, make a small test.",
+    "Ask a question, change the help page, and ask the same question again.",
+    "If the old answer comes back, your bot needs the three checks."
+   ]
+  }
+ ]
+}

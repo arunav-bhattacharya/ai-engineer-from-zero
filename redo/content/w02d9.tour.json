@@ -1,0 +1,111 @@
+{
+ "lesson": "w02d9",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d9.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A block keeps the shape",
+   "beats": [
+    {
+     "text": "Jack writes one block of a model, and it runs, but it learns nothing."
+    },
+    {
+     "text": "So he follows 3 tokens: a table gives each token a vector of 8 numbers.",
+     "say": "So he follows three tokens: a table gives each token a vector of eight numbers."
+    },
+    {
+     "text": "The block returns the same shape that it takes, so blocks can stack."
+    },
+    {
+     "text": "The output head gives 10 scores for each token, one for each token in its vocabulary.",
+     "say": "The output head gives ten scores for each token, one for each token in its vocabulary."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A block keeps the shape, so blocks stack like train cars."
+   ]
+  },
+  {
+   "title": "Same shape, wrong numbers",
+   "beats": [
+    {
+     "text": "Inside the block, attention splits each token into 2 halves, one for each head.",
+     "say": "Inside the block, attention splits each token into two halves, one for each head."
+    },
+    {
+     "text": "The reshape of Jack gives head 1 both halves of token 1, and nothing crashes.",
+     "say": "The reshape of Jack gives head one both halves of token one, and nothing crashes."
+    },
+    {
+     "text": "So reshape first, and then swap the axes: each head gets half of each token."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A right shape does not prove right data. Test the values too."
+   ]
+  },
+  {
+   "title": "Add, normalize, then widen",
+   "beats": [
+    {
+     "text": "Then the block adds its result to its input, so the input stays."
+    },
+    {
+     "text": "Before each half, a norm keeps the numbers in a stable range."
+    },
+    {
+     "text": "The feed-forward network holds 176 million numbers per layer, and attention only 42 million.",
+     "say": "The feed-forward network holds one hundred seventy-six million numbers per layer, and attention only forty-two million."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each layer adds a small change, and the input stays."
+   ]
+  },
+  {
+   "title": "Two softmaxes",
+   "beats": [
+    {
+     "text": "The first softmax sits inside attention, and it weighs the earlier tokens."
+    },
+    {
+     "text": "The second one stands at the end, and it gives the odds of the next token."
+    },
+    {
+     "text": "Temperature changes only the second one, and attention stays the same."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Temperature changes softmax 2 only. Attention stays the same."
+   ]
+  },
+  {
+   "title": "Order, by rotation",
+   "beats": [
+    {
+     "text": "One problem is left: attention alone does not see the order of the words."
+    },
+    {
+     "text": "RoPE turns each query and key by an angle that grows with the position.",
+     "say": "Rope turns each query and key by an angle that grows with the position."
+    },
+    {
+     "text": "So positions 5 and 3 score the same as 105 and 103: only the distance counts.",
+     "say": "So positions five and three score the same as one hundred five and one hundred three: only the distance counts."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "In the next attention code that you read, check the order of the reshape and the swap."
+   ]
+  }
+ ]
+}

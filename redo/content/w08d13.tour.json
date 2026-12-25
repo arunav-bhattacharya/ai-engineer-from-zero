@@ -1,0 +1,124 @@
+{
+ "lesson": "w08d13",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d13.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "It is wrong, fix it",
+   "beats": [
+    {
+     "text": "Sam asks his bill app to pay the water bill."
+    },
+    {
+     "text": "A model writes the payment request, but 5 of its 7 fields are wrong.",
+     "say": "A model writes the payment request, but five of its seven fields are wrong."
+    },
+    {
+     "text": "The app tells the model only one line: it is wrong, fix it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One line does not say what is wrong. So the model must guess."
+   ]
+  },
+  {
+   "title": "Count the open defects",
+   "beats": [
+    {
+     "text": "After each new draft, a check in code counts the open defects."
+    },
+    {
+     "text": "The count goes from 5 to 3, and then to 2.",
+     "say": "The count goes from five to three, and then to two."
+    },
+    {
+     "text": "The number goes down, so the loop makes progress."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The count comes from code. Do not ask the model if its draft is better."
+   ]
+  },
+  {
+   "title": "When the loop is stuck",
+   "beats": [
+    {
+     "text": "In round three, the pay date is wrong again."
+    },
+    {
+     "text": "So the count goes up, from 2 to 3.",
+     "say": "So the count goes up, from two to three."
+    },
+    {
+     "text": "The app stops the loop, because an old defect came back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Stop when a defect comes back, or when the count stays flat for two rounds."
+   ]
+  },
+  {
+   "title": "Send a defect list",
+   "beats": [
+    {
+     "text": "Now the app sends a list, with one record for each defect."
+    },
+    {
+     "text": "Each record says what is wrong, and what is right."
+    },
+    {
+     "text": "The model repairs 4 defects in one call, and 1 stays open.",
+     "say": "The model repairs four defects in one call, and one stays open."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Start here",
+    "Write each hint from the rule in code. A wrong hint misleads the model."
+   ]
+  },
+  {
+   "title": "Some defects need a person",
+   "beats": [
+    {
+     "text": "The last open defect is the approval, and no model can repair it."
+    },
+    {
+     "text": "So the loop stops at once, and the app asks Sam."
+    },
+    {
+     "text": "Sam approves, and no defect is open."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Never fill a missing approval, key or fact. Name it, and ask the person."
+   ]
+  },
+  {
+   "title": "Three ends of a run",
+   "beats": [
+    {
+     "text": "If no defect is open, the draft is accepted and goes out."
+    },
+    {
+     "text": "If only a person can go on, the run is blocked, so ask this person."
+    },
+    {
+     "text": "If the loop is stuck, the run is exhausted, and its draft stays here."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Only an accepted draft ships. The last draft of a stuck loop does not."
+   ]
+  }
+ ]
+}

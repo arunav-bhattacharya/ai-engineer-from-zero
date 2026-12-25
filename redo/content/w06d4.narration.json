@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Where does it say that?",
+   "text": "Here is a question. Your bot cites a real source, and that source really was in the prompt. Can the answer still be wrong? ...\n\nPicture a customer in your help chat. The customer asks how much the late fee is. Your bot answers: thirty dollars. Then the customer asks: where does it say that? Can your bot point to the exact place? Without a pointer, the customer cannot check the answer. Your reviewer cannot check it either, and you cannot debug it.\n\nSo keep one question in mind for this whole lesson. Can a bot that cites a real source still be wrong? We come back to it at the end.\n\nHere is the plan. First, a name for every chunk, so the model has something to cite. Then two gates in code, one before the model call and one after it. And last, Claude cites for us."
+  },
+  {
+   "title": "Receipts",
+   "text": "An answer is grounded when every claim in it comes from the sources that you gave the model. A citation is the pointer. It names the exact chunk that a claim came from.\n\nThink of an expense report. Every line needs a receipt. Finance checks that each receipt is real and attached, before it pays out. Without a receipt, finance pays nothing. In a RAG bot, chunk ids are the receipts, and your two gates are finance.\n\nCitations earn their place in four ways. Users can click through and check, and that matters when the topic is their money. Reviewers can audit an answer, and read only the cited chunks. You can debug, because a wrong answer with a citation shows which chunk misled the model. And hallucinations hide in sentences with no citation. Citations make those sentences visible.\n\nA refusal is a grounded answer too. When the docs are silent, the honest answer is: I do not know. A confident wrong answer about a fee costs a customer far more."
+  },
+  {
+   "title": "A name the model can copy",
+   "text": "The model can cite only what it can see. So every chunk needs a name.\n\nYour help bot numbered the chunks one, two and three. Those numbers change with every question, and they mean nothing in a log. The chunk ids in your index are stable. An id is the file name and a position, like autopay dot m d, chunk two. One id leads you back to the file, the heading and the full text.\n\nSo the prompt shows each source with its id. The sources come first, and the question comes last. And avoid long random ids. Small models copy them wrong.\n\nThen the system prompt sets the rules. Use only the sources. End every sentence with its source id, and show the format by example. Use only ids that appear in the sources. And if the sources do not answer, reply with one exact sentence. Then code can find a refusal with a simple check.\n\nSmall local models still break these rules sometimes. The prompt asks, and only code can check. So now we add two gates."
+  },
+  {
+   "title": "Gate one",
+   "text": "Ask your bot: what is the capital of France? Search still hands back four chunks, because one chunk is always the closest. Search always returns something.\n\nThe model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it.\n\nGate one is the fix. A gate is a check in code that can stop the answer. Before the model call, take the best cosine score among the chunks. If it is below your threshold, refuse at once. You also save a model call.\n\nTo pick the threshold, print the best score for ten questions in scope and ten out of scope. On the test Mac, the two groups overlap. So pick a value below all the questions in scope. If it is too high, the bot refuses real questions. If it is too low, junk gets through."
+  },
+  {
+   "title": "Gate two",
+   "text": "Gate two runs after the model replies. Code pulls the ids out of the brackets, and compares them with the ids that you sent. Three rules follow. If the reply contains the refusal sentence, return the refusal. If it has no citations at all, refuse. And if it cites an id that you never sent, the model invented a source, so refuse.\n\nHere is one by hand. The question is about AutoPay, and search sent three chunks. The model replies with three sentences, each with an id. The third one cites autopay dot m d, chunk four. Your app never sent that chunk, and it does not even exist. So gate two refuses.\n\nLog the raw reply before you replace it with the refusal. If you do not, you never see what went wrong."
+  },
+  {
+   "title": "A real id that lies",
+   "text": "Now the trap that catches most people. Gate two proves that the cited chunks exist. It does not prove that they support the claim.\n\nSay the answer reads: debit card payments are free. It cites the payment methods chunk. That chunk is real, and search sent it, so gate two passes the answer. But the chunk lists a three dollar debit card fee. This gap has a name: citation laundering. The citations are real, and they do not back up the sentence.\n\nOur expense report breaks at the same point. Finance also checks that the receipt matches the amount. Gate two checks only that the receipt exists. You build the check for support, with evals, in the lesson on evaluating RAG."
+  },
+  {
+   "title": "Let Claude cite",
+   "text": "Claude can cite for you. Send each chunk as a search result block, with your chunk id as the source. Claude replies with citations, and each one carries the source and the quoted text. And you do not pay for the quoted text as output.\n\nThe docs promise that the pointers are always valid. So the API does the job of gate two. Support is still not guaranteed, so you still need the support check from the lesson on evaluating RAG. And gate one stays in your code.\n\nKnow the limits. Citations work on text only. And you cannot combine citations with structured output in one call. That returns a four hundred error."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to make the bot show its receipts. Write five questions in scope and five out of scope, and run them through the grounded bot. Write down the best score and the note of each one. Lower the minimum score if it stops a real question. Open the chunk of one answer with the note ok, and compare each sentence with it. Run the quote check, and look for a quote that does not support its sentence. Last, run the citation tests, and commit.\n\nSo, back to our question. Can a bot that cites a real source still be wrong? Yes. A valid id proves only that the chunk exists. Gate two checks the receipt, and an eval checks the amount.\n\nHere are the pictures to keep. Chunk ids as receipts. A gate before the model, for questions with no good match. A gate after the model, for ids that nobody sent. And a real receipt that does not match the amount.\n\nThis lesson ends here. Thank you. Next, in the lesson called Where RAG breaks, we find the stage that caused a bad answer."
+  }
+ ]
+}

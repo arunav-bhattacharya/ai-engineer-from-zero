@@ -1,0 +1,142 @@
+{
+ "lesson": "w09d15",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d15.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One event, four programs",
+   "beats": [
+    {
+     "text": "Olivia opens a pull request on GitHub, and she wants a second reader."
+    },
+    {
+     "text": "GitHub sends an event to a small program of her team, the hook."
+    },
+    {
+     "text": "GitHub waits 10 seconds at most, so the hook replies at once.",
+     "say": "GitHub waits ten seconds at most, so the hook replies at once."
+    },
+    {
+     "text": "Another program, the worker, reads the change later and takes its time."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The hook starts the work. The worker does it."
+   ]
+  },
+  {
+   "title": "Check the signature first",
+   "beats": [
+    {
+     "text": "The hook has a public address, so a stranger can send an event too."
+    },
+    {
+     "text": "So Olivia gives GitHub and the hook the same secret."
+    },
+    {
+     "text": "GitHub signs each event with it, and the hook makes the same signature again."
+    },
+    {
+     "text": "The stranger does not have the secret, so the hook refuses the false event."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check the raw bytes before you read the event."
+   ]
+  },
+  {
+   "title": "The same event twice",
+   "beats": [
+    {
+     "text": "Somebody presses a button, and GitHub sends the same event a second time."
+    },
+    {
+     "text": "The hook makes an ID from the repository, the number and the commit."
+    },
+    {
+     "text": "Temporal knows this ID, so no second review starts."
+    },
+    {
+     "text": "If Temporal is down, the hook replies 503, so nobody thinks that the review runs.",
+     "say": "If Temporal is down, the hook replies with an error, so nobody thinks that the review runs."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Make the ID of the work from the work."
+   ]
+  },
+  {
+   "title": "Read one hunk at a time",
+   "beats": [
+    {
+     "text": "The worker asks git for the change, and no shell reads the command."
+    },
+    {
+     "text": "The change comes in hunks, and each header says where its lines start."
+    },
+    {
+     "text": "The model gets one hunk at a time, and it copies the faulty line."
+    },
+    {
+     "text": "Then code finds the number of that line and writes it down for Olivia."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give git a list of arguments, and no shell."
+   ]
+  },
+  {
+   "title": "The review survives a crash",
+   "beats": [
+    {
+     "text": "The worker stops in the middle, with two hunks in work."
+    },
+    {
+     "text": "Temporal has the result of each finished step, so git does not run again."
+    },
+    {
+     "text": "Temporal cannot see the crash, so it waits for the time limit, two minutes."
+    },
+    {
+     "text": "Then a new worker repeats only the two lost hunks."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A long time limit means a long wait after a crash."
+   ]
+  },
+  {
+   "title": "Count the false alarms",
+   "beats": [
+    {
+     "text": "The team measures two models on changes with a known fault, and on good changes."
+    },
+    {
+     "text": "The small model finds 33 of 36 faults, but it also reports 28 of 36 good changes.",
+     "say": "The small model finds thirty-three of thirty-six faults, but it also reports twenty-eight good changes."
+    },
+    {
+     "text": "The larger one finds only 19 faults, with 2 false alarms.",
+     "say": "The larger one finds only nineteen faults, with two false alarms."
+    },
+    {
+     "text": "So a report is only a comment, and Olivia decides."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A reviewer that reports almost everything tells you nothing."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "lesson": "w06d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The bot gives an old time",
+   "beats": [
+    {
+     "text": "A customer asks the bot for the cutoff time, and it says 8 pm.",
+     "say": "A customer asks the bot for the cutoff time, and it says eight in the evening."
+    },
+    {
+     "text": "But the limit is now 6 pm, so Leo, a developer, gets an issue.",
+     "say": "But the limit is now six, so Leo, a developer, gets an issue."
+    },
+    {
+     "text": "He writes a stricter rule, and the model still says 8 pm.",
+     "say": "He writes a stricter rule, and the model still says eight."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The instructions are easy to edit, but the fault is often in another place."
+   ]
+  },
+  {
+   "title": "Look at the prompt first",
+   "beats": [
+    {
+     "text": "So Leo looks at the text that the search brought to the model."
+    },
+    {
+     "text": "All four pieces come from one page, and one of them says 8 pm.",
+     "say": "All four pieces come from one page, and one of them says eight."
+    },
+    {
+     "text": "The model gets the old page, so it cannot know the new time."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the text in the prompt before you change the instructions."
+   ]
+  },
+  {
+   "title": "Two pages for one fact",
+   "beats": [
+    {
+     "text": "In the index, the old page lies next to the new page."
+    },
+    {
+     "text": "The search brings one page or the other, and the bot changes its answer."
+    },
+    {
+     "text": "Leo writes a test and deletes the old page, and then the test passes."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Two pages for one fact give two answers. Keep one page."
+   ]
+  },
+  {
+   "title": "A question with two facts",
+   "beats": [
+    {
+     "text": "The next question needs two facts: what a code means, and if AutoPay goes on."
+    },
+    {
+     "text": "The search brings four pieces, and one of the facts is at place 5.",
+     "say": "The search brings four pieces, and one of the facts is at place five."
+    },
+    {
+     "text": "Leo splits the question, and each short search brings its fact first."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Split the question, search for each half, and answer with all the pieces."
+   ]
+  },
+  {
+   "title": "A row without its header",
+   "beats": [
+    {
+     "text": "Then a customer asks for a debit card fee, and the search brings one table row."
+    },
+    {
+     "text": "The row says 3, but its header is in another piece.",
+     "say": "The row says three, but its header is in another piece."
+    },
+    {
+     "text": "With the header in each piece, the answer is right each time."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A piece of a table without its header is only a list of numbers."
+   ]
+  },
+  {
+   "title": "A staff page for a customer",
+   "beats": [
+    {
+     "text": "A customer asks about a fee, and the bot shows a page of the staff."
+    },
+    {
+     "text": "The page went from the index into the prompt, and from there to the customer."
+    },
+    {
+     "text": "So the code now removes such pages before the search ranks the others."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Filter by user before the ranking. A rule in the prompt is not a control."
+   ]
+  },
+  {
+   "title": "Find the place that failed",
+   "beats": [
+    {
+     "text": "For the next wrong answer, Leo reads the text in the prompt first."
+    },
+    {
+     "text": "If the right text is there, he repairs the instructions of the model."
+    },
+    {
+     "text": "If the text is not there, he looks for it in the index."
+    },
+    {
+     "text": "And each repair gets a test, so that the fault cannot come back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First the prompt, then the index. Change something only after that."
+   ]
+  }
+ ]
+}

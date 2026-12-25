@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A year of logs",
+   "text": "Picture a support lead who sends you a year of chat logs. The request sounds simple. Train a small model that labels each message. In the lesson When fine-tuning is worth it, a script wrote one hundred ninety two rows from fixed sentence patterns. The lesson Build: small fine-tune trains an adapter on rows like these. The training call is the easy part. The data decides most of the result. So in this lesson we make the data good before we train. We start with what good means, then we clean real logs, and last we keep the test honest."
+  },
+  {
+   "title": "Quality, coverage, quantity",
+   "text": "Good training data needs three things. Quality means each example is correct, consistent with the others, and formatted the way the model gets called. Coverage means the examples span the messages that real users send, the rare and awkward ones too. Quantity means enough rows for the goal, and no more than you can keep clean. Quality comes first. The LIMA study tuned a big model on only one thousand chosen examples, and still got a strong chat assistant. For a narrow label set, fifty well-made examples are a good start. Now look at the set of one hundred ninety two rows. It holds only about twenty four wordings, each one used eight times. The set is clean and balanced, but its coverage is thin."
+  },
+  {
+   "title": "Let a curve decide",
+   "text": "So how many rows do you need? Draw a learning curve instead of a guess. Train on a quarter of your rows, then on half, then on all of them. Score each run on the same test set. Take some made-up numbers. Forty eight rows score seventy one percent, ninety six rows score eighty, and one hundred ninety two rows score eighty six. The curve still climbs, so more rows of this kind can help. A flat curve says something else. More of the same does not help, so look at coverage or at the labels. And when fifty good rows change nothing at all, fix the task or the prompt first."
+  },
+  {
+   "title": "Logs, scrubbed first",
+   "text": "Your best source is usually your own logs, in the words of real users. Scrub personal data first. The lesson PII and privacy masked card numbers before the prompt, the log and the trace. Training data needs the same care, because a model can repeat what it trained on. One study found that over one percent of the output of some models copied training data word for word. So use the same placeholders as your live app, such as a card placeholder. Then the training rows look like real traffic, and no card number ever reaches the weights."
+  },
+  {
+   "title": "Labels people agree on",
+   "text": "Next, check the labels. Agents tag tickets in a rush, and they disagree. So write a guideline, with one short definition per label and rules for the edge cases. Then two people label the same fifty to one hundred messages, without a talk between them. Measure their agreement with Cohen's kappa. Kappa removes the agreement that chance alone gives. In one try box, two people agree on eighty five percent of the tickets. That sounds good. But one label covers most tickets, so chance alone gives eighty one percent. Kappa comes out at zero point one nine, which is weak. Read every disagreement, fix the guideline, and label a fresh batch. If your best labelers cannot agree on a label, the model cannot learn it either."
+  },
+  {
+   "title": "Rows an LLM writes",
+   "text": "When the logs are thin, an LLM can write more rows. It can write short, angry or misspelled messages for each label, or rewrite real messages in new words. The lesson Building a test set made eval inputs this way. Training rows need more care, because a bad row teaches the model in every later answer. So check each label with a rule, a judge or a person. Then filter out near copies, and copies of your eval rows. Keep real data as the core, because round after round of model-written data makes rare cases vanish. Distillation goes further. A big model writes the answers, and a small model learns to copy them. Before you start, read the terms of the big model. Several providers forbid training competing models on their outputs."
+  },
+  {
+   "title": "The pipeline",
+   "text": "The pipeline runs in a fixed order. Inspect first, then scrub, then remove exact copies. Filter out rows that are too short, too long, or still hold personal data. Then remove near copies. A near copy differs only a little, such as a typo or an extra thanks. MinHash finds them fast. It cuts each ticket into runs of three words, and turns each ticket into sixty four numbers. Two tickets that share most numbers share most words. Next, remove every row close to a frozen eval set. Last, split by customer. A hash of the customer id picks the side, so the words of one person never sit on both sides. Remove near copies before you split, or they land in train and test, and the test measures memory. On the data of this lesson, one thousand two hundred raw tickets end as four hundred nineteen clean training rows."
+  },
+  {
+   "title": "Format, and your turn",
+   "text": "Last comes the format. Store messages with role tags, and let the tokenizer apply the chat template of the model. Keep the system line the same in training and at inference. Now your turn. Run the pipeline, and write down every count that it removes. Fix the scrub until no personal data is left. Plant a leak, and find the check that catches it. Then read the learning curve, and explain why the frozen set scores so much lower. In the lesson Build: small fine-tune, you train an adapter, and then a second one on this clean set."
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.052
+Grace is a teacher, and she runs the help bot of her school.
+
+00:00:04.752 --> 00:00:08.085
+Parents ask it about holidays, lunches and school trips.
+
+00:00:08.785 --> 00:00:13.999
+The bot searches in ten thousand short texts, and the school pays for the space that they need.
+
+00:00:14.699 --> 00:00:18.150
+Many of the texts are old, so Grace deletes three thousand of them.
+
+00:00:18.850 --> 00:00:21.654
+Next month, she opens the bill, and it is the same.
+
+00:00:23.854 --> 00:00:25.801
+We tried the same thing with a real database.
+
+00:00:26.501 --> 00:00:28.870
+Ten thousand texts took eighty-four megabytes.
+
+00:00:29.570 --> 00:00:32.805
+We deleted three thousand of them, and the size stayed the same.
+
+00:00:33.505 --> 00:00:37.174
+Then we changed one thousand texts, and the size went up to ninety-two.
+
+00:00:37.874 --> 00:00:41.536
+So a delete saved nothing, and a change cost more space.
+
+00:00:42.236 --> 00:00:45.218
+To see why, look at a list that Grace keeps on paper.
+
+00:00:47.418 --> 00:00:50.639
+In the evening, Grace looks after the members of a swim club.
+
+00:00:51.339 --> 00:00:53.705
+She keeps the member list in a paper notebook.
+
+00:00:54.405 --> 00:00:57.510
+Each member has one line, with a name and a phone number.
+
+00:00:58.210 --> 00:01:02.430
+Ten lines fill one page, and a new member goes on the next free line.
+
+00:01:03.130 --> 00:01:07.401
+The club has one hundred members, so the book has ten full pages.
+
+00:01:09.601 --> 00:01:12.197
+After the summer, thirty members leave the club.
+
+00:01:12.897 --> 00:01:16.501
+Grace writes with a pen, so she cannot use their lines again.
+
+00:01:17.201 --> 00:01:19.454
+She only draws a line through each name.
+
+00:01:20.354 --> 00:01:22.322
+Ten other members have a new phone number.
+
+00:01:23.022 --> 00:01:26.792
+For each of them, she crosses out the old line and writes a new one at the end.
+
+00:01:27.492 --> 00:01:31.323
+Now the book has eleven pages, but only seventy members.
+
+00:01:33.523 --> 00:01:37.127
+When she looks for a name, her eyes must pass all the dead lines too.
+
+00:01:37.827 --> 00:01:40.237
+So one quiet evening, she takes a new book.
+
+00:01:40.937 --> 00:01:45.052
+She copies only the live lines, and they fill seven pages.
+
+00:01:45.752 --> 00:01:48.574
+While she copies, both books lie on the table.
+
+00:01:49.274 --> 00:01:52.735
+Only when the copy is complete, the old book goes into the paper bin.
+
+00:01:54.935 --> 00:01:57.962
+The database of the school bot works in the same way.
+
+00:01:58.662 --> 00:02:04.494
+One line is one row: a short text and its vector, a list of numbers that stands for the meaning.
+
+00:02:05.194 --> 00:02:09.522
+One page is a segment, a small part of the store with its own search index.
+
+00:02:10.222 --> 00:02:14.137
+The line through a name is a mark on a row, and its name is tombstone.
+
+00:02:14.837 --> 00:02:17.774
+The copy onto clean pages is called compaction.
+
+00:02:19.974 --> 00:02:22.412
+A small program can count the rows for us.
+
+00:02:23.112 --> 00:02:25.582
+Ten thousand new rows fill ten segments.
+
+00:02:26.282 --> 00:02:30.243
+Then it deletes three thousand rows, and each one stays with a tombstone.
+
+00:02:30.943 --> 00:02:36.126
+It also changes one thousand rows, so each of these leaves a dead row and adds a new one.
+
+00:02:36.826 --> 00:02:40.601
+Now the store holds eleven thousand rows, and four thousand of them are dead.
+
+00:02:41.301 --> 00:02:42.669
+That is more than one third.
+
+00:02:44.869 --> 00:02:47.205
+The copy does not run after each delete.
+
+00:02:47.905 --> 00:02:51.145
+A background job looks at the dead share of each segment.
+
+00:02:51.845 --> 00:02:55.443
+In Qdrant, a well-known vector database, the limit is twenty percent.
+
+00:02:56.143 --> 00:03:00.733
+Over this limit, the job copies the live rows into a new segment, and removes the old one.
+
+00:03:01.433 --> 00:03:04.753
+In our program, eleven segments become seven, with no dead row.
+
+00:03:05.453 --> 00:03:09.911
+But with five percent deleted, no segment is over the limit, and all the dead rows stay.
+
+00:03:12.111 --> 00:03:15.115
+Now back to our real database, with ninety-two megabytes.
+
+00:03:15.815 --> 00:03:18.709
+It was Postgres, and it has two ways to clean up.
+
+00:03:19.409 --> 00:03:24.358
+The normal cleanup gives the dead places to new rows, but the size stays at ninety-two.
+
+00:03:25.058 --> 00:03:29.771
+The full cleanup copies the live rows into new files, and the size falls to fifty-eight.
+
+00:03:30.471 --> 00:03:35.018
+But during this copy, nobody can use the table, and the old and the new files both need space.
+
+00:03:37.218 --> 00:03:41.699
+One more thing lies on the table of Grace: a small pad, next to the phone.
+
+00:03:42.399 --> 00:03:47.190
+When a member calls, she writes the change on the pad first, and later into the book.
+
+00:03:47.890 --> 00:03:50.850
+If somebody interrupts her, the change is still on the pad.
+
+00:03:51.550 --> 00:03:55.030
+A database has such a pad too: the write-ahead log.
+
+00:03:55.730 --> 00:03:59.757
+Our program made fourteen thousand changes, and then we stopped it like a crash.
+
+00:04:00.457 --> 00:04:05.555
+The last fifteen hundred were not yet in the segments, but the log had them, so no row was lost.
+
+00:04:07.755 --> 00:04:09.658
+Now look into one segment.
+
+00:04:10.358 --> 00:04:14.805
+Each row is a point, and it has links to its neighbors, so the points make a net.
+
+00:04:15.505 --> 00:04:18.583
+A question has its own vector, so it is also a point.
+
+00:04:19.283 --> 00:04:24.231
+The search starts at one point and jumps from neighbor to neighbor, always nearer to the question.
+
+00:04:25.131 --> 00:04:29.517
+Grace stops when she finds the name, but this search must visit each segment.
+
+00:04:30.217 --> 00:04:35.142
+Then the database puts all the results into one list, so many small segments make a search slower.
+
+00:04:37.342 --> 00:04:41.992
+In each segment, the search is fast, because it looks at only a few of the points.
+
+00:04:42.692 --> 00:04:45.566
+It stops when no neighbor is nearer to the question.
+
+00:04:46.266 --> 00:04:50.614
+But a nearer point can stand close by, with no link to this place.
+
+00:04:51.314 --> 00:04:54.589
+Then the search misses the best text, and it gives you another one.
+
+00:04:55.289 --> 00:04:57.350
+Such a search is called approximate.
+
+00:04:58.050 --> 00:05:01.148
+The share of the best texts that it finds is called recall.
+
+00:05:03.348 --> 00:05:08.610
+Each jump goes to another place, so the net must be in RAM, the fast memory of the computer.
+
+00:05:09.310 --> 00:05:13.373
+For one hundred million vectors, that is about three hundred and thirty-three gigabytes.
+
+00:05:14.073 --> 00:05:19.395
+This way keeps the full numbers, so each distance is exact, but so much RAM is expensive.
+
+00:05:20.095 --> 00:05:23.915
+The second way keeps shorter numbers, and one hundred and two gigabytes are enough.
+
+00:05:24.615 --> 00:05:26.563
+It saves more than two thirds of the RAM.
+
+00:05:27.263 --> 00:05:32.322
+The cost is a small loss of recall: the search misses a few more of the best texts.
+
+00:05:34.522 --> 00:05:39.143
+The third way keeps only one bit for each number, and thirty-five gigabytes are enough.
+
+00:05:39.843 --> 00:05:44.888
+But one bit says very little, so the bits alone miss many of the best texts.
+
+00:05:45.588 --> 00:05:50.023
+So the search takes a longer list, and compares it again with the full numbers on a disk.
+
+00:05:50.723 --> 00:05:54.293
+This second check brings back most of the best texts, but not all.
+
+00:05:54.993 --> 00:05:59.737
+The fourth way puts the net itself on a fast disk, and ten gigabytes of RAM are enough.
+
+00:06:00.437 --> 00:06:03.745
+Its cost is time, because each search reads from the disk.
+
+00:06:04.445 --> 00:06:09.039
+In a published test, it still found the best text in ninety-five of one hundred searches.
+
+00:06:11.239 --> 00:06:14.571
+When one computer is too small, the database splits the rows.
+
+00:06:15.271 --> 00:06:18.181
+Each part is a shard, and each computer holds one.
+
+00:06:18.881 --> 00:06:22.778
+A question goes to every shard, so the slowest one decides how long you wait.
+
+00:06:23.478 --> 00:06:26.371
+A copy of a shard on another computer is a replica.
+
+00:06:27.071 --> 00:06:30.059
+If one computer fails, the replica still gives the answer.
+
+00:06:30.759 --> 00:06:32.766
+But each copy needs its own memory.
+
+00:06:34.966 --> 00:06:38.045
+Before you choose a database, answer five questions.
+
+00:06:38.745 --> 00:06:41.411
+How many vectors do you have, and how long are they?
+
+00:06:42.111 --> 00:06:44.129
+How often do rows change or go away?
+
+00:06:44.829 --> 00:06:48.353
+Which filters do you need, for example one school or one class?
+
+00:06:49.053 --> 00:06:50.902
+How fast must the answer come?
+
+00:06:51.602 --> 00:06:53.883
+And which database does your team run already?
+
+00:06:54.583 --> 00:06:58.882
+For ten thousand rows of a school, a table in the Postgres that you have is enough.
+
+00:07:01.082 --> 00:07:04.828
+Grace now looks at two numbers: the live rows and the dead rows.
+
+00:07:05.528 --> 00:07:11.356
+The dead share is over the limit, so she starts the copy at night, when nobody asks the bot.
+
+00:07:12.056 --> 00:07:13.800
+In the morning, the store is smaller.
+
+00:07:14.500 --> 00:07:19.993
+Do the same with your own store: count its dead rows, and ask when the last copy ran.
+
+00:07:20.693 --> 00:07:25.442
+And keep free space, because the old and the new rows exist side by side for a time.
+
+00:07:26.142 --> 00:07:29.704
+A delete only leaves a mark, and the space comes back with the copy.

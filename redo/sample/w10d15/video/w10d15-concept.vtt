@@ -1,0 +1,247 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.702
+Alice asks the bill app: did my water payment go through, and what is left to pay?
+
+00:00:06.402 --> 00:00:09.618
+A small, cheap model writes: yes, your payment went through.
+
+00:00:10.318 --> 00:00:13.586
+But the payment failed, and she still has to pay about forty-two dollars.
+
+00:00:14.286 --> 00:00:18.511
+In our test, the small model got this question wrong in most tries.
+
+00:00:19.211 --> 00:00:22.683
+A large model gets it right more often, but it has a higher price.
+
+00:00:23.383 --> 00:00:25.780
+So which model costs less for one right answer?
+
+00:00:27.980 --> 00:00:30.016
+Alice knows this question from paper.
+
+00:00:30.716 --> 00:00:34.949
+She plans a party, and she wants to print twenty invitations on thick card.
+
+00:00:35.649 --> 00:00:39.419
+Her old printer at home needs thirty cents for one card, with the ink.
+
+00:00:40.119 --> 00:00:42.943
+The copy shop takes sixty cents for one card.
+
+00:00:43.643 --> 00:00:45.797
+So at home, a card looks like half the price.
+
+00:00:47.997 --> 00:00:51.879
+She starts at home with a test sheet, to see if the ink comes out.
+
+00:00:52.579 --> 00:00:54.656
+Then she prints six cards.
+
+00:00:55.356 --> 00:00:57.174
+Two cards have a stripe of ink.
+
+00:00:57.874 --> 00:01:01.281
+Two more are crooked, because the card is too thick for this printer.
+
+00:01:01.981 --> 00:01:03.479
+Only two cards are clean.
+
+00:01:05.679 --> 00:01:09.124
+The four spoiled cards go into the bin, but she paid for them too.
+
+00:01:09.824 --> 00:01:12.827
+Six cards for thirty cents each cost one dollar eighty.
+
+00:01:13.527 --> 00:01:17.322
+She has two clean cards, so one clean card costs ninety cents.
+
+00:01:18.022 --> 00:01:20.313
+And the test sheet comes on top.
+
+00:01:21.013 --> 00:01:25.194
+In the copy shop, all the cards are clean, so one clean card costs sixty cents.
+
+00:01:25.894 --> 00:01:28.362
+So Alice takes her party to the copy shop.
+
+00:01:30.562 --> 00:01:33.756
+An app with a model pays for its answers in the same way.
+
+00:01:34.456 --> 00:01:38.836
+The old printer is the small model, and the copy shop is the large one.
+
+00:01:39.536 --> 00:01:44.998
+A sheet of paper is a token: a small piece of text that a model reads or writes.
+
+00:01:45.698 --> 00:01:48.668
+The price of a sheet is the price of a token.
+
+00:01:49.368 --> 00:01:52.027
+A clean card is a task with a right answer.
+
+00:01:52.727 --> 00:01:56.645
+So the number that we need is called the cost per successful task.
+
+00:01:58.845 --> 00:02:02.012
+To get this number, we ran a real test with the small model.
+
+00:02:02.712 --> 00:02:05.744
+It got three questions, ten times each.
+
+00:02:06.444 --> 00:02:08.943
+The first one is simple: how much is due on this bill?
+
+00:02:09.643 --> 00:02:12.234
+The second one is the messy question of Alice.
+
+00:02:12.934 --> 00:02:18.481
+The third one asks about a gas bill, but she has no gas bill, so the model must say so.
+
+00:02:19.181 --> 00:02:23.485
+A few lines of code check each answer, like Alice looks at each card.
+
+00:02:25.685 --> 00:02:28.812
+The thirty tries used about seventy-five thousand tokens.
+
+00:02:29.512 --> 00:02:32.459
+Twenty-two answers passed the check, and eight did not.
+
+00:02:33.159 --> 00:02:35.420
+Now divide all the tokens by the right answers.
+
+00:02:36.120 --> 00:02:38.963
+One right answer costs about three thousand four hundred tokens.
+
+00:02:39.663 --> 00:02:42.393
+For the simple question, it is two thousand five hundred.
+
+00:02:43.093 --> 00:02:47.080
+For the question of Alice, it is more than eight thousand, because six of ten tries failed.
+
+00:02:49.280 --> 00:02:53.087
+From the same tries, you can also make two numbers that look better.
+
+00:02:53.787 --> 00:02:57.218
+Divide by all thirty tries, and you get two thousand five hundred.
+
+00:02:57.918 --> 00:03:00.714
+But then a failed answer counts like a right one.
+
+00:03:01.414 --> 00:03:05.013
+Or leave out the failed tries, and you get two thousand three hundred.
+
+00:03:05.713 --> 00:03:07.948
+But then you forget the cards in the bin.
+
+00:03:08.648 --> 00:03:11.632
+Only the full count shows the price of a right answer.
+
+00:03:13.832 --> 00:03:16.142
+Why does one answer need so many tokens?
+
+00:03:16.842 --> 00:03:20.675
+Because for one question, the app calls the model more than once.
+
+00:03:21.375 --> 00:03:24.334
+In this try, the question of Alice needed three calls.
+
+00:03:25.034 --> 00:03:28.441
+The first call reads the question and all the help pages of the company.
+
+00:03:29.141 --> 00:03:34.126
+Then the app looks up data, and the second call reads everything again, with this data.
+
+00:03:34.826 --> 00:03:36.806
+The third call reads everything once more.
+
+00:03:37.506 --> 00:03:40.993
+A printer does not do this, because it never prints the old sheets again.
+
+00:03:43.193 --> 00:03:46.025
+Before each batch of cards, Alice prints a test sheet.
+
+00:03:46.725 --> 00:03:50.923
+The help pages are like this test sheet, because each call pays for them again.
+
+00:03:51.623 --> 00:03:54.085
+So we took the pages out and ran the test again.
+
+00:03:54.785 --> 00:03:56.653
+About the same number of answers passed.
+
+00:03:57.353 --> 00:04:01.076
+But one right answer now costs less than half of the tokens.
+
+00:04:01.776 --> 00:04:07.263
+If a question needs one of the pages, this cut breaks the answer, so test after each cut.
+
+00:04:09.463 --> 00:04:12.848
+Now the large model gets the same questions, also without the pages.
+
+00:04:13.548 --> 00:04:16.037
+Both models get the simple question right each time.
+
+00:04:16.737 --> 00:04:21.697
+But the question of Alice is hard, and the small model is right in one or two of ten tries.
+
+00:04:22.397 --> 00:04:26.187
+So its price for one right answer is about thirteen thousand tokens.
+
+00:04:26.887 --> 00:04:29.280
+The large model needs only three thousand five hundred.
+
+00:04:29.980 --> 00:04:33.650
+Counted in tokens, the small model loses, like the old printer.
+
+00:04:35.850 --> 00:04:38.270
+But the company pays in dollars, not in tokens.
+
+00:04:38.970 --> 00:04:44.319
+At home, Alice needs three cards for a clean one, and the copy shop takes two times the price.
+
+00:04:45.019 --> 00:04:47.943
+Three is more than two, so the old printer loses.
+
+00:04:48.643 --> 00:04:50.643
+The small model needs four times the tokens.
+
+00:04:51.343 --> 00:04:55.985
+But with our example prices, a token of the large model costs twenty times as much.
+
+00:04:56.685 --> 00:05:00.030
+Four is less than twenty, so here the small model wins.
+
+00:05:02.230 --> 00:05:03.210
+One thing is different.
+
+00:05:03.910 --> 00:05:05.861
+Alice sees a spoiled card at once.
+
+00:05:06.561 --> 00:05:09.959
+This real answer looks clean, but the amount belongs to another bill.
+
+00:05:10.659 --> 00:05:13.698
+So each question needs a check that knows the right answer.
+
+00:05:14.398 --> 00:05:19.113
+Without a check, you cannot count the right answers, and you do not know their price.
+
+00:05:21.313 --> 00:05:26.764
+Take three questions of your own app: a simple one, a messy one, and one without an answer.
+
+00:05:27.464 --> 00:05:29.185
+Write a small check for each one.
+
+00:05:29.885 --> 00:05:33.810
+Run each question ten times, and add up the tokens of all the tries.
+
+00:05:34.510 --> 00:05:36.394
+Then divide by the answers that pass.
+
+00:05:37.094 --> 00:05:40.378
+Read the failed answers too, because a check can be too strict.
+
+00:05:41.078 --> 00:05:45.534
+Now change one thing, a shorter text or another model, and run the test again.

@@ -1,0 +1,274 @@
+{
+ "slug": "w11d6-concept",
+ "lesson": "w11d6",
+ "title": "Images and audio as input",
+ "claim": "A model can read a photo and write down a call, but a wrong value can look correct, so the app checks each amount and hides each card number.",
+ "idea": "An image for a model is a poster that a copy shop prints on many small sheets: you pay for each sheet, and nobody can read the print of a tiny poster.",
+ "map": [
+  [
+   "Photo",
+   "The poster"
+  ],
+  [
+   "Square of the photo",
+   "One sheet of paper"
+  ],
+  [
+   "Price in tokens",
+   "The price of all the sheets"
+  ],
+  [
+   "Photo that is too small",
+   "A poster as small as a stamp"
+  ]
+ ],
+ "limits": [
+  "A clerk who cannot read a digit tells you so. The model writes a guess, and nothing warns you.",
+  "A copy shop prints each sheet for you to see. The squares of the model become lists of numbers that no person reads."
+ ],
+ "poster": "3.9",
+ "say": {
+  "JSON": "J S O N"
+ },
+ "steps": [
+  {
+   "title": "Emma sends a photo",
+   "beat": "QUESTION",
+   "shows": "3D",
+   "picture": "The kitchen of Emma. A paper bill lies on the counter. At the right, the app gets her photo with the amount, and later her call.",
+   "lines": [
+    "Emma pays her bills in an app.",
+    "One day, she takes a photo of her paper power bill and sends it to the app.",
+    "The bill says eighty-four dollars and twenty cents.",
+    "Later, she also calls, because she wants to stop autopay."
+   ]
+  },
+  {
+   "title": "Two things go wrong",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two rows: photo and call. Each one goes to a model, and each one gives a fault: a wrong amount, a card number in a log.",
+   "lines": [
+    "A model can read the photo, and another model can hear the call.",
+    "But the first one can write a wrong amount.",
+    "The second one can put her card number into a log.",
+    "So how do you use images and calls, and still trust the result?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "A photo becomes tokens",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The photo of the bill under a grid of squares. One square becomes a list of numbers, and that is one token.",
+   "lines": [
+    "A language model does not see a photo as you do.",
+    "It reads tokens, small units of input, and you pay for each one.",
+    "So a part of the model cuts the photo into small squares.",
+    "It turns each square into a list of numbers, and that list is one token.",
+    "For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high."
+   ]
+  },
+  {
+   "title": "Claude shrinks it first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The large photo shrinks. Two bars compare the tokens of the newer and the older models. Then a small table for other models.",
+   "lines": [
+    "A phone photo is much larger than the model needs.",
+    "So Claude shrinks it first.",
+    "On the newer Claude models, Emma's photo then costs about four thousand seven hundred tokens.",
+    "On older models with a lower limit, it costs about sixteen hundred.",
+    "Other models cut the photo in other sizes.",
+    "Count the tokens of your own model before you send many photos."
+   ]
+  },
+  {
+   "title": "A poster on many sheets",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A copy shop with a large copier. At the right, a poster that is made of many sheets, and a smaller one with few sheets.",
+   "lines": [
+    "Think of a copy shop that prints a large poster.",
+    "The poster goes on many small sheets, side by side.",
+    "You pay for each sheet, so a smaller poster costs less.",
+    "The sheets are the squares of the photo.",
+    "So a smaller photo costs less too."
+   ]
+  },
+  {
+   "title": "First the image, then ask",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One message with two blocks: first the image, second the question. It goes to the model. The three values come back.",
+   "lines": [
+    "Now the app sends the photo to the model, together with a question.",
+    "Both go into one message.",
+    "The image comes first, and the question comes second.",
+    "The documentation of Claude says that this order works best.",
+    "The question names the values that the app needs: the company, the date and the amount."
+   ]
+  },
+  {
+   "title": "The image travels as text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The file becomes a longer text. Then the request goes to the model on the Mac, or to Claude with a key.",
+   "lines": [
+    "The request is JSON, so the image travels as text characters.",
+    "That makes it larger.",
+    "On our test Mac, a file of thirty-five kilobytes became forty-seven.",
+    "In the lab, the request goes to a model on your own Mac, and the photo stays there.",
+    "With your own key, the same request goes to Claude.",
+    "Put the image first, and ask for exact values."
+   ]
+  },
+  {
+   "title": "A large photo is slow",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two rows: the full photo with five tries, four of them failed, and the small photo with a fast right answer.",
+   "lines": [
+    "A large photo is slow.",
+    "On our test Mac, the full phone photo failed in four of five tries.",
+    "The good try took more than a minute.",
+    "At one thousand pixels, the answer came after two or three seconds, and the amount was right."
+   ]
+  },
+  {
+   "title": "How small can it be",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The bill gets smaller and smaller, to one hundred pixels. The model gets the question.",
+   "lines": [
+    "So a smaller photo is better.",
+    "But how small can it be?",
+    "We made the bill only one hundred pixels wide, and we asked for the amount again.",
+    "Pause, and make a guess.",
+    "Does the model say that it cannot read the bill?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "A wrong amount looks right",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Ten squares, nine red. The wrong answer passes the check of the form. The record shows the right amount.",
+   "lines": [
+    "It does not say that.",
+    "It gave a wrong amount in nine of ten runs, for example eighty-four dollars and twenty-nine cents.",
+    "The answer had the right form, so a check of the form found nothing.",
+    "A second model gave the same wrong amount ten times.",
+    "So two equal answers prove nothing.",
+    "Compare each value from an image with a trusted record before any money moves."
+   ]
+  },
+  {
+   "title": "A poster like a stamp",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The copy shop again. The clerk holds a tiny poster and says that the print is too small. The model writes a number.",
+   "lines": [
+    "Go back to the copy shop.",
+    "Now the poster is as small as a stamp.",
+    "The clerk cannot read the small print, and the clerk tells you so.",
+    "The model does not tell you.",
+    "It writes a number that looks right, with no warning."
+   ]
+  },
+  {
+   "title": "A call becomes text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Emma at the left. Her sound wave goes to Whisper, and the words come out on a sheet.",
+   "lines": [
+    "Then Emma calls.",
+    "A speech model on the Mac writes down her words, and after that, the app works with normal text.",
+    "The model of the lab has the name Whisper.",
+    "It needs about one second for a call of ten seconds, when it is already loaded."
+   ]
+  },
+  {
+   "title": "A four becomes a word",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Sixteen digits in a row. The first one turns into the word for. Fifteen digits stay.",
+   "lines": [
+    "Emma reads her card number aloud, one digit after the other.",
+    "Now the app must hide this number.",
+    "But Whisper hears the first digit, a four, and writes the word \"for\", as in \"for you\".",
+    "So one digit is lost."
+   ]
+  },
+  {
+   "title": "Count the digits",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two masks, and thirty-two squares for each. The old one leaves digits in twenty-three. The new one leaves none.",
+   "lines": [
+    "The old mask looked for sixteen digits, and it found only fifteen.",
+    "We tested thirty-two transcripts of fake calls.",
+    "The old mask left card digits in twenty-three of them.",
+    "The new mask hides each long run of digits, from twelve digits up.",
+    "It left none.",
+    "Do not expect a perfect card number in a transcript.",
+    "Count the digits."
+   ]
+  },
+  {
+   "title": "Three stages in a row",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Emma speaks. Three stages from left to right: speech to text, language model, text to speech.",
+   "lines": [
+    "Emma wants a spoken answer.",
+    "So three stages run, one after the other.",
+    "The first one turns her speech into text.",
+    "The second one is the language model, and it decides on a reply.",
+    "The third one turns the reply into sound."
+   ]
+  },
+  {
+   "title": "Emma waits for all three",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A time line of one turn: three bars, about three seconds. Below, the short time of a stream.",
+   "lines": [
+    "Emma waits for all three.",
+    "On our test Mac, that took about three seconds, with the models already loaded.",
+    "A vendor of voice software says that a stream through all three can take less than one second."
+   ]
+  },
+  {
+   "title": "The bot says it is paid",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The chat of the bot with a wrong claim. At the right, the list of tools has no payment tool.",
+   "lines": [
+    "In one test, the bot told the caller that her bill was paid.",
+    "But the bot had no tool for payments, so nothing was paid.",
+    "A spoken reply needs the same checks as a written one.",
+    "And hide the card numbers before a model or a log gets the text."
+   ]
+  },
+  {
+   "title": "Trust, but check",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Four rules on cards, each with a small picture. Then the task for the lab.",
+   "lines": [
+    "How do you trust the result?",
+    "You check each value, because a wrong value can look correct.",
+    "Remember four rules.",
+    "Shrink a photo, but keep it large enough to read.",
+    "Compare each amount with a trusted record.",
+    "Hide each long run of digits in a transcript.",
+    "And check a spoken reply like a written one.",
+    "Now go to the task on the page.",
+    "Shrink the fake bill step by step, and find the smallest size that still gives the right amount."
+   ]
+  }
+ ]
+}

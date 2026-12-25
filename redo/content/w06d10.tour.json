@@ -1,0 +1,135 @@
+{
+ "lesson": "w06d10",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d10.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The old price comes back",
+   "beats": [
+    {
+     "text": "Leo asks for the late fee. The bot says $25, and it stores this answer.",
+     "say": "Leo asks for the late fee. The bot says twenty-five dollars, and it stores this answer."
+    },
+    {
+     "text": "At noon, the help page changes to $30, and the index gets the new text.",
+     "say": "At noon, the help page changes to thirty dollars, and the index gets the new text."
+    },
+    {
+     "text": "Leo asks again, and the bot takes the old answer from its cache.",
+     "say": "Leo asks again, and the bot takes the old answer from its store, the cache."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A hit in the cache skips the search. So a fresh index does not help."
+   ]
+  },
+  {
+   "title": "A version for every text",
+   "beats": [
+    {
+     "text": "Each change of a page goes to the index as one event."
+    },
+    {
+     "text": "The index embeds only the changed text, and it keeps the other vectors."
+    },
+    {
+     "text": "The new text is version 2, but the stored answer still names version 1.",
+     "say": "The new text is now version two, but the stored answer still names version one."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A citation with a version shows later that an answer came from older text."
+   ]
+  },
+  {
+   "title": "Filter by reader first",
+   "beats": [
+    {
+     "text": "One help page is for staff only, and a support agent asks about it."
+    },
+    {
+     "text": "The search reads the access list first, so Leo never gets this page."
+    },
+    {
+     "text": "When the agent loses the right, the next search drops the page at once."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A page that the reader cannot see never gets a score, so it cannot reach the prompt."
+   ]
+  },
+  {
+   "title": "Three checks before a hit",
+   "beats": [
+    {
+     "text": "The cache is a second copy, so the bot checks each stored answer first."
+    },
+    {
+     "text": "The question is close enough, and the reader is the same."
+    },
+    {
+     "text": "But the source is version 1, so the bot removes the answer and searches again.",
+     "say": "But the source is version one, so the bot removes the answer and searches again."
+    },
+    {
+     "text": "Now Leo hears the right fee: $30.",
+     "say": "Now Leo hears the right late fee: thirty dollars."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Three checks: the question, the reader and the version of each source."
+   ]
+  },
+  {
+   "title": "Same score, other question",
+   "beats": [
+    {
+     "text": "To compare two questions, the cache has only a score."
+    },
+    {
+     "text": "Late fee and late fee amount get 0.77, and one answer fits both.",
+     "say": "Late fee and late fee amount get zero point seven seven, and one answer fits both."
+    },
+    {
+     "text": "AutoPay on and AutoPay off also get 0.77, and they need two answers.",
+     "say": "Auto pay on and auto pay off get the same score, and they need two answers."
+    },
+    {
+     "text": "So be strict: one more search costs little, but a wrong answer costs trust."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "No single threshold separates these two pairs. Measure with your own questions."
+   ]
+  },
+  {
+   "title": "Test every reply",
+   "beats": [
+    {
+     "text": "So the team tests a full day: questions, four changes, and the questions again."
+    },
+    {
+     "text": "Without the checks, the test finds 8 leaks of old or denied answers.",
+     "say": "Without the checks, the test finds eight leaks of old or denied answers."
+    },
+    {
+     "text": "With the checks, it finds none, and Leo can trust the fee."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Run this test after each change of the code. One leak must stop the release."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,303 @@
+{
+ "slug": "w06d11-concept",
+ "lesson": "w06d11",
+ "title": "Ingest documents with a queue",
+ "claim": "Save the file and its job together, let a worker do the slow part, and make a second run harmless, because a job can always come back.",
+ "idea": "Olivia uploads a page, and she does not wait for the slow model. The page and its job are saved, and a worker does the rest. The mail room of a company does the same with parcels, tickets on a rail and clerks.",
+ "map": [
+  [
+   "The file",
+   "The parcel"
+  ],
+  [
+   "The job",
+   "The ticket"
+  ],
+  [
+   "The queue",
+   "The rail"
+  ],
+  [
+   "The worker",
+   "The clerk"
+  ],
+  [
+   "The dead-letter queue",
+   "The shelf for the manager"
+  ]
+ ],
+ "limits": [
+  "A clerk remembers that a parcel is already delivered. A worker does not, so the write must be safe to repeat.",
+  "The facts about Amazon and Kafka come from their documentation. We did not run these services."
+ ],
+ "poster": "4.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Olivia waits for an upload",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Olivia at the help site. The page is cut into pieces, a slow model reads each one. Then a worker that stops halfway.",
+   "lines": [
+    "Olivia uploads the new page about late fees to the help site of her company.",
+    "The site cuts the page into small pieces, and a slow model reads each piece.",
+    "So Olivia waits, and one error in the middle stops everything.",
+    "The site can do the slow work later, without her.",
+    "But what happens to her page when the program that does the work stops halfway?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Save the page, and let her go",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The page and a job go to the site and the queue in the same moment. The site answers Olivia.",
+   "lines": [
+    "The path from a file to a search that can find it is called ingest.",
+    "The site splits it into two parts.",
+    "First, the site saves the page of Olivia.",
+    "In the same moment, it puts a job in a queue.",
+    "A queue is a list of work that waits.",
+    "Then the site answers Olivia, and she can go."
+   ]
+  },
+  {
+   "title": "A worker does the slow part",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Queue, worker, model, search index. The file and its job in one Postgres transaction.",
+   "lines": [
+    "Later, a worker takes the job.",
+    "This program reads the file, cuts it into chunks, and asks the model for a vector for each chunk.",
+    "A vector is a list of numbers that the search compares.",
+    "In the lab, the file and its job go into one Postgres database, in one transaction.",
+    "So a file with no job cannot exist.",
+    "The user waits for the save, and not for the model."
+   ]
+  },
+  {
+   "title": "A mail room with tickets",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The front desk takes a parcel, the ticket hangs on the rail, a clerk works. Each thing gets the name of its part.",
+   "lines": [
+    "The mail room of a company works in the same way.",
+    "The front desk takes a parcel, writes a ticket, and lets the visitor go.",
+    "The ticket hangs on a rail, and a clerk takes one ticket at a time.",
+    "The clerk then does the slow work with the parcel.",
+    "The parcel is the file, the ticket is the job, and the clerk is the worker."
+   ]
+  },
+  {
+   "title": "Two workers see the same job",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two workers at the first job of the queue. A bar: 169 of 200 jobs ran more than one time.",
+   "lines": [
+    "Now two workers check the queue at the same moment, and both see the same first job.",
+    "We tested this with two hundred jobs and four workers.",
+    "In the first run, one hundred and sixty-nine jobs ran more than one time."
+   ]
+  },
+  {
+   "title": "Find and lock in one step",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Worker one locks the first job, worker two goes past it. The bar falls to zero.",
+   "lines": [
+    "The repair is a lock.",
+    "A worker finds a job and locks it in one step.",
+    "The next worker skips the locked job, and it takes the next one.",
+    "In the same test, each job then ran exactly one time."
+   ]
+  },
+  {
+   "title": "A job is only lent",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A time line of thirty seconds. The worker stops, the lease ends, another worker gets the job.",
+   "lines": [
+    "The worker owns its job only for a limited time, here thirty seconds.",
+    "This time is called a lease.",
+    "If the worker stops, the lease ends, and another worker gets the job.",
+    "Make the lease longer than your slowest file needs."
+   ]
+  },
+  {
+   "title": "A clerk goes home",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The clerk is gone, the ticket hangs on the rail again, the next clerk takes it. Then the point where the comparison fails.",
+   "lines": [
+    "In the mail room, a clerk can go home sick in the middle of the work.",
+    "Then the ticket goes back to the rail, and the next clerk takes it.",
+    "But the comparison fails at one point.",
+    "A clerk remembers that a parcel is already delivered.",
+    "A worker remembers nothing, so it can do the same work again."
+   ]
+  },
+  {
+   "title": "Stop before the delete",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Three chunks are saved, then the worker stops. A second worker runs the job again.",
+   "lines": [
+    "A worker saves the three chunks of the page.",
+    "Then it stops, just before it deletes the job.",
+    "The lease ends, the job comes back, and a second worker runs it again.",
+    "Pause, and make a guess.",
+    "If the worker only adds rows, what does the search of Olivia show?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "A second run that does no harm",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Six rows with the fee chunk two times. Then three rows with fixed names that the second run replaces.",
+   "lines": [
+    "It shows the fee chunk two times.",
+    "Three chunks became six, and one useful chunk fell out of the top three.",
+    "The database gave no error.",
+    "So the second run must do no harm.",
+    "Each chunk gets a fixed name, made from its file and its place in the file.",
+    "The second run finds the same names, and it replaces the rows.",
+    "Three chunks stay three."
+   ]
+  },
+  {
+   "title": "An old version comes late",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Version three is in the index, version two comes late, and the worker writes nothing.",
+   "lines": [
+    "Old events can also arrive late.",
+    "So each job carries the version of its file, and the worker ignores an old version.",
+    "Accept that a job can run two times, and make the second run harmless."
+   ]
+  },
+  {
+   "title": "Two failures that look the same",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A server that restarts, and a file with a broken letter. The first one gets a tick at the second try.",
+   "lines": [
+    "The next file is broken.",
+    "The worker cannot read one letter in it, so it fails at each try.",
+    "For the worker, all failures look the same.",
+    "After a restart of the model server, a second try works.",
+    "For a broken file, no try works."
+   ]
+  },
+  {
+   "title": "Three tries, then away",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Try one, two seconds, try two, four seconds, try three, and the dead-letter queue with the text of the error.",
+   "lines": [
+    "A limit handles both.",
+    "After the first failure, the worker waits two seconds.",
+    "After the second, it waits four.",
+    "After the third, it moves the job to a separate place, with the text of the error.",
+    "This place is called a dead-letter queue."
+   ]
+  },
+  {
+   "title": "Repair it, and put it back",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A person repairs the cause, the job goes back with zero tries. Without a limit, a loop.",
+   "lines": [
+    "A person then repairs the cause, and puts the job back.",
+    "Set a limit of tries.",
+    "Without it, a broken file runs again without end."
+   ]
+  },
+  {
+   "title": "A shelf for the manager",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A parcel with no address, three clerks, the shelf for the manager.",
+   "lines": [
+    "One parcel in the mail room has no address.",
+    "Three clerks try, one after the other, and no clerk can deliver it.",
+    "So the parcel goes on a shelf for the manager.",
+    "The manager finds the address, and the ticket goes back to the rail.",
+    "The shelf is the dead-letter queue, and the manager is the person who repairs the cause."
+   ]
+  },
+  {
+   "title": "Three copies in the top three",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A search with three copies of one page. MinHash compares the texts, and a near copy becomes a link.",
+   "lines": [
+    "Every file is in the index now, but some searches get worse.",
+    "Olivia uploaded the same page for four brands.",
+    "In our test, three copies of one page took all three top places.",
+    "So the worker compares the words.",
+    "It uses a method called MinHash, which turns each text into sixty-four numbers.",
+    "Similar texts share many of these numbers.",
+    "For a near copy, the worker saves only a link."
+   ]
+  },
+  {
+   "title": "One word changes the rule",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two sentences that are almost the same. The second check finds the word not, and both stay.",
+   "lines": [
+    "But this method has a trap.",
+    "\"You can cancel\" and \"you cannot cancel\" are almost the same text.",
+    "So the worker makes a second check.",
+    "It compares the amounts in the two texts, and words such as \"not\" and \"only\".",
+    "If they differ, both chunks stay.",
+    "Before you merge two texts, check the words that set the rule."
+   ]
+  },
+  {
+   "title": "The same parts at Amazon",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The parts of the lab at the left, the names in the documentation of AWS at the right.",
+   "lines": [
+    "Perhaps you do this work in the cloud.",
+    "This part comes from the documentation, because we did not run these services.",
+    "On Amazon, a queue service holds the job, and a small function does the work.",
+    "The lease and the dead-letter queue exist in that service, under similar names."
+   ]
+  },
+  {
+   "title": "Kafka moves one position",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A queue takes out one bad job. A row of records with one position: the bad record goes to another topic first.",
+   "lines": [
+    "Kafka is different when a file is broken.",
+    "A queue can take out one bad job, and the rest goes on.",
+    "A Kafka reader keeps only one position in its list of records.",
+    "So your code must move the bad record to another place first, and then go on.",
+    "A queue takes out one job.",
+    "Kafka moves one position."
+   ]
+  },
+  {
+   "title": "Safe when a worker stops",
+   "beat": "TAKEAWAY",
+   "shows": "Flat",
+   "picture": "Olivia with four rules. Then the first task for the learner.",
+   "lines": [
+    "A worker can stop halfway, and the page of Olivia is still safe.",
+    "The job comes back, and the second run writes the same rows.",
+    "Save the file and its job together, and let a worker do the slow part.",
+    "Give each job to one worker, for a limited time.",
+    "Make a second run harmless.",
+    "And after three tries, move a bad file away.",
+    "Now go to the lab on the page.",
+    "Stop a worker at the worst moment, and count the chunks."
+   ]
+  }
+ ]
+}

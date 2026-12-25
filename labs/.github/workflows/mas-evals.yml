@@ -1,0 +1,43 @@
+# .github/workflows/mas-evals.yml: the multi-agent quality gate. evals.yml keeps running too.
+# Pull requests: unit tests for the checks, then the coordinator's routing with pass^3.
+# Nightly: the full end-to-end suite with pass^3. The agents run on Claude Haiku here, with your own key.
+# Action versions checked in October 2026; check GitHub's docs.
+name: mas-evals
+on:
+  pull_request:
+    paths: ["mas/**", "rag_agent/**", "w08/billpay_tools.py"]
+  schedule:
+    - cron: "41 3 * * *"
+jobs:
+  mas-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_PROVIDER: claude               # the runner has no GPU for the 9b model of the team
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.15"             # the uv that wrote uv.lock, so uv sync --locked agrees
+      - run: uv sync --locked              # Python 3.13 and the exact versions in uv.lock
+      - run: uv run pytest mas/evals -q
+      - name: Coordinator routing, 3 trials (pull request)
+        if: github.event_name == 'pull_request'
+        run: uv run python -m mas.evals.run_mas_evals --only routing --trials 3
+      - name: Start Ollama for the embeddings and build the RAG index (nightly)
+        if: github.event_name == 'schedule'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > ollama.log 2>&1 &)
+          until curl -s http://localhost:11434 > /dev/null; do sleep 1; done
+          ollama pull nomic-embed-text
+          uv run python -m rag.ingest
+      - name: End to end, 3 trials (nightly)
+        if: github.event_name == 'schedule'
+        run: uv run python -m mas.evals.run_mas_evals --trials 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mas-eval-results
+          path: mas/evals/results/

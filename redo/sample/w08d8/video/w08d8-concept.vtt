@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.235
+Olivia asks the help chat of Acme BillPay about a failed payment.
+
+00:00:05.935 --> 00:00:07.181
+Will you try it again?
+
+00:00:07.881 --> 00:00:13.269
+The bot finds the right rule: it does not retry a returned payment, so she must make a new one.
+
+00:00:13.969 --> 00:00:16.059
+But the bot never checks her payment.
+
+00:00:16.759 --> 00:00:20.229
+It cannot tell her what happened to it, so she gets half of an answer.
+
+00:00:22.429 --> 00:00:25.283
+An agent can check the payment and also search the rules.
+
+00:00:25.983 --> 00:00:28.457
+Is the agent then the better bot for every question?
+
+00:00:29.157 --> 00:00:31.026
+Keep that question in mind.
+
+00:00:31.726 --> 00:00:33.785
+The bot of today is a pipeline.
+
+00:00:34.485 --> 00:00:36.869
+Your code runs the same steps for each question.
+
+00:00:37.569 --> 00:00:42.858
+It searches the help docs one time, it refuses if nothing fits, and it answers with sources.
+
+00:00:43.558 --> 00:00:45.333
+No step reads the account of Olivia.
+
+00:00:47.533 --> 00:00:49.712
+Olivia knows this from her library.
+
+00:00:50.412 --> 00:00:53.638
+One desk takes each question on a slip of paper.
+
+00:00:54.338 --> 00:00:58.357
+A clerk fetches the four best books, and she reads what comes back.
+
+00:00:59.057 --> 00:01:01.102
+He does the same steps for each slip.
+
+00:01:01.802 --> 00:01:05.324
+Today she writes: my book is late, so what must I pay?
+
+00:01:06.024 --> 00:01:09.068
+He brings the book with the rules, but he does not look at her card.
+
+00:01:11.268 --> 00:01:13.676
+The library also has a librarian.
+
+00:01:14.376 --> 00:01:17.453
+She reads the question, and she looks at the card of Olivia first.
+
+00:01:18.153 --> 00:01:21.111
+The card says that the book is two weeks late.
+
+00:01:21.811 --> 00:01:25.815
+Now she knows which rule she needs, so she gets the book with the rules.
+
+00:01:26.515 --> 00:01:29.788
+That book points to a second one, so she goes back for it.
+
+00:01:30.488 --> 00:01:32.552
+Each step depends on the last one.
+
+00:01:33.252 --> 00:01:35.201
+Now Olivia gets the full answer.
+
+00:01:37.401 --> 00:01:40.003
+Now give each person a place in your app.
+
+00:01:40.703 --> 00:01:44.967
+The clerk is the bot of today: one search, and the same steps each time.
+
+00:01:45.667 --> 00:01:49.574
+The librarian is the new bot: the model picks each next step.
+
+00:01:50.274 --> 00:01:53.035
+The card of Olivia is the record of her payment.
+
+00:01:53.735 --> 00:01:55.554
+The books are the help docs.
+
+00:01:56.254 --> 00:01:59.842
+One thing is different: a librarian knows when a search goes in circles.
+
+00:02:00.542 --> 00:02:03.986
+A model does not always know it, so your code must limit the steps.
+
+00:02:06.186 --> 00:02:08.624
+So the team turns search into a tool.
+
+00:02:09.324 --> 00:02:11.746
+A tool is a function that the model can ask for.
+
+00:02:12.446 --> 00:02:14.981
+Now the model picks each next step.
+
+00:02:15.681 --> 00:02:19.329
+It can search, search again with other words, read the account, or answer.
+
+00:02:20.029 --> 00:02:21.582
+This is called agentic RAG.
+
+00:02:23.782 --> 00:02:24.968
+The old parts stay.
+
+00:02:25.668 --> 00:02:30.338
+The search, the limits and the checks are the same code, and they now sit behind tools.
+
+00:02:31.038 --> 00:02:32.659
+A pipeline fixes the path.
+
+00:02:33.359 --> 00:02:34.645
+An agent picks its path.
+
+00:02:36.945 --> 00:02:39.203
+If the model picks the steps, it needs a good start.
+
+00:02:39.903 --> 00:02:43.431
+So one small call reads each message first, and gives it a label.
+
+00:02:44.131 --> 00:02:45.364
+This call is the router.
+
+00:02:46.064 --> 00:02:48.997
+A greeting gets a short reply, with no search.
+
+00:02:49.697 --> 00:02:53.091
+A question about rules or fees gets only the search tools.
+
+00:02:53.791 --> 00:02:58.503
+A message about a payment or a bill gets the search tools and the account tools.
+
+00:02:59.203 --> 00:03:03.002
+So a simple question about fees never comes near a payment tool.
+
+00:03:05.202 --> 00:03:09.560
+The message of Olivia names her payment, so the router opens the account path.
+
+00:03:10.260 --> 00:03:11.909
+Sometimes the label is not clear.
+
+00:03:12.609 --> 00:03:14.343
+Then the router picks the docs.
+
+00:03:15.043 --> 00:03:19.749
+One search too many costs little, and a guess in front of a customer can be wrong.
+
+00:03:20.449 --> 00:03:22.657
+Give each path only the tools that it needs.
+
+00:03:24.857 --> 00:03:27.252
+Now the model writes the search words itself.
+
+00:03:27.952 --> 00:03:32.216
+It can send up to three searches at once, one for each part of a question.
+
+00:03:32.916 --> 00:03:36.174
+Each result has a score for how close it is to the question.
+
+00:03:36.874 --> 00:03:42.142
+If the best score is under zero point five, the tool returns a warning and no text.
+
+00:03:42.842 --> 00:03:44.860
+Weak text invites the model to guess.
+
+00:03:47.060 --> 00:03:49.676
+But this limit stops only questions that are far away.
+
+00:03:50.376 --> 00:03:55.606
+In our test, a question about the world cup scored zero point four four, and it was stopped.
+
+00:03:56.306 --> 00:03:59.479
+A question about the weather scored zero point five six.
+
+00:04:00.179 --> 00:04:02.462
+It got four pieces of text about payment times.
+
+00:04:04.662 --> 00:04:06.581
+For Olivia, the order matters.
+
+00:04:07.281 --> 00:04:09.823
+The agent must first learn that her payment failed.
+
+00:04:10.523 --> 00:04:13.164
+Only then does it know which rule to search for.
+
+00:04:13.864 --> 00:04:17.818
+Return no text when the match is weak, and do not trust that limit alone.
+
+00:04:20.018 --> 00:04:22.573
+Before a reply goes out, three gates in code check it.
+
+00:04:23.273 --> 00:04:25.790
+The first refuses a source that the agent never saw.
+
+00:04:26.490 --> 00:04:30.415
+The second refuses a reply with no source and no account check.
+
+00:04:31.115 --> 00:04:34.276
+The third asks another model if the evidence is enough.
+
+00:04:36.476 --> 00:04:38.935
+Olivia asks, and the agent reads her payment.
+
+00:04:39.635 --> 00:04:40.251
+It failed.
+
+00:04:40.951 --> 00:04:44.289
+Then the agent stops, and it never searches for the retry rule.
+
+00:04:44.989 --> 00:04:47.361
+It even says that the docs have no such rule.
+
+00:04:48.061 --> 00:04:49.848
+Pause, and make a guess.
+
+00:04:52.848 --> 00:04:54.481
+Do the gates stop this reply?
+
+00:04:56.681 --> 00:04:57.539
+They let it out.
+
+00:04:58.239 --> 00:05:02.198
+The agent did check the account, and that is enough for the second gate.
+
+00:05:02.898 --> 00:05:06.619
+No gate asks if a reply about a rule has a source from the docs.
+
+00:05:07.319 --> 00:05:09.318
+The gates also stop good replies.
+
+00:05:10.018 --> 00:05:13.616
+In one run, the checking model refused good evidence five times.
+
+00:05:14.316 --> 00:05:16.228
+A gate stops only what it checks.
+
+00:05:18.428 --> 00:05:19.401
+Which bot is better?
+
+00:05:20.101 --> 00:05:23.919
+The team gives both bots the same twenty-one test questions, with the same model.
+
+00:05:24.619 --> 00:05:28.231
+The pipeline passes eighteen, with one model call for each question.
+
+00:05:28.931 --> 00:05:32.447
+The agent passes thirteen to sixteen, with about four calls.
+
+00:05:33.147 --> 00:05:35.737
+So it makes more calls, and it does worse on this set.
+
+00:05:36.437 --> 00:05:40.325
+It often stopped before a search, or its checker refused good evidence.
+
+00:05:42.525 --> 00:05:44.517
+This does not make the agent useless.
+
+00:05:45.217 --> 00:05:49.624
+Most questions about rules need one search, and the pipeline does that well.
+
+00:05:50.324 --> 00:05:54.701
+The question of Olivia is different, because the rule depends on the state of her payment.
+
+00:05:55.401 --> 00:05:57.073
+So her question goes to the agent.
+
+00:05:57.773 --> 00:06:02.011
+But first the agent needs one more gate, and you build it in the lab.
+
+00:06:02.711 --> 00:06:05.804
+Use an agent where the next step depends on the last answer.
+
+00:06:08.004 --> 00:06:10.882
+The agent is not the better bot for every question.
+
+00:06:11.582 --> 00:06:15.635
+On our test, the simple pipeline won, with a quarter of the calls.
+
+00:06:16.335 --> 00:06:18.516
+Send questions about rules to the pipeline.
+
+00:06:19.216 --> 00:06:22.923
+Keep the agent for questions where one answer decides the next step.
+
+00:06:23.623 --> 00:06:25.116
+Let a router pick the path.
+
+00:06:25.816 --> 00:06:28.571
+And remember that a gate stops only what it checks.
+
+00:06:29.271 --> 00:06:31.074
+Now go to the lab on the page.
+
+00:06:31.774 --> 00:06:35.843
+Add the missing gate: a reply about a rule needs a source from the docs.
+
+00:06:36.543 --> 00:06:37.400
+Then count again.

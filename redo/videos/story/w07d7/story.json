@@ -1,0 +1,279 @@
+{
+ "slug": "w07d7-concept",
+ "lesson": "w07d7",
+ "title": "Build: eval suite for your bot",
+ "claim": "One command runs every check through one adapter, and a gate stops each change that fails, so nobody has to remember anything.",
+ "idea": "The checks are a charger, the bot is the wall of a hotel, and the adapter is the travel plug between them. The gate works like a car inspection: one bad brake stops the car, even when all the rest is good.",
+ "map": [
+  [
+   "Checks and runner",
+   "The charger"
+  ],
+  [
+   "Adapter",
+   "The travel plug"
+  ],
+  [
+   "Bot",
+   "The wall"
+  ],
+  [
+   "Gate",
+   "The car inspector"
+  ],
+  [
+   "Special cases",
+   "The brakes"
+  ]
+ ],
+ "limits": [
+  "A travel plug only changes the form of the contacts. The adapter also gives back the answer in a fixed form.",
+  "An inspection is one clear yes or no. The suite gives a rate with a margin, so a small move can be chance."
+ ],
+ "poster": "9.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "One of five scripts",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Daniel and five scripts. He runs one, the other four stay grey. The release waits behind a question.",
+   "lines": [
+    "Daniel changed the prompt of the bot that answers questions about bills.",
+    "The release is tomorrow.",
+    "Five scripts can tell him if the change is safe.",
+    "But it is late, so he runs only one of them.",
+    "Nobody sees what the other four can find.",
+    "How does he build one test that always runs, and that stops a bad change?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "One command, one scorecard",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The terminal with one command. The test set goes through the bot and becomes a scorecard. Twenty-one cases: eighteen to answer, three to refuse.",
+   "lines": [
+    "Daniel puts all the checks behind one command.",
+    "It sends every test question through the bot, prints a scorecard, and saves the results.",
+    "The test set has twenty-one cases.",
+    "The bot must answer eighteen of them, and it must refuse three.",
+    "The bot itself does not change."
+   ]
+  },
+  {
+   "title": "Check the test set first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A case with a wrong fact. The small script finds it, before any call to the bot.",
+   "lines": [
+    "Before the first run, he checks the test set.",
+    "A case with a wrong fact makes every later result wrong, and nobody sees why.",
+    "A small script finds such cases, before any call to the bot.",
+    "A script that a person must remember is a script that a person skips."
+   ]
+  },
+  {
+   "title": "Only one file knows the bot",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four tools with lines to the bot. The bot changes, and the lines break. Then the adapter stands between them and gives one fixed form.",
+   "lines": [
+    "The bot will change.",
+    "Later in the course, it becomes an agent that uses tools.",
+    "If every check knows how the bot returns its answer, then every check breaks on that day.",
+    "So only one small file knows the bot.",
+    "This file is the adapter.",
+    "It calls the bot, and it returns the result in one fixed form.",
+    "That form holds the question, the answer, the text that the search found, and the sources."
+   ]
+  },
+  {
+   "title": "A charger in another country",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Daniel in a hotel room with his suitcase. At the right, large: the charger, the wall that does not fit, and the travel plug between them.",
+   "lines": [
+    "Daniel knows this problem from his travels.",
+    "In a hotel in another country, his charger does not fit the wall.",
+    "He does not buy a new charger.",
+    "He puts a small travel plug between the charger and the wall."
+   ]
+  },
+  {
+   "title": "The adapter is a travel plug",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The charger, the plug and the wall in one row. Below each one its part in the software. Then another wall comes, and only the plug changes.",
+   "lines": [
+    "Think of a travel plug.",
+    "Your charger stays the same in every country, and only the small plug changes.",
+    "The checks are the charger, and the bot is the wall.",
+    "When Daniel builds a new bot, he changes the adapter and nothing else.",
+    "One file knows the bot.",
+    "The checks know only the fixed form."
+   ]
+  },
+  {
+   "title": "Two of three",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "One question goes three times through the bot. Two passes and one fail.",
+   "lines": [
+    "A model can give a different answer each time.",
+    "So the runner can ask each question three times.",
+    "Each run is a trial.",
+    "One case passes two of its three trials.",
+    "Pause, and make a guess.",
+    "Does that case pass?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Every trial must pass",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The case is a fail. Then the gate with its two rules: eighty percent, and the special cases.",
+   "lines": [
+    "It fails.",
+    "A customer gets one answer, and not a vote of three.",
+    "So a case passes only when every trial passes.",
+    "Then comes the gate, the rule that stops a bad change.",
+    "It stops the change when fewer than eighty percent of the cases pass.",
+    "It also stops it when one special case fails.",
+    "These cases hold personal data, such as a card number, or a trick question."
+   ]
+  },
+  {
+   "title": "Bad brakes stop the car",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A car in the workshop with an inspector. The list at the right fills: lights, tires, brakes. The brakes fail, and the car stays.",
+   "lines": [
+    "A car inspection works in the same way.",
+    "The inspector tests the lights, the tires and the brakes.",
+    "One small fault does not always stop the car.",
+    "But with bad brakes, the car stays off the road, even when all the rest is good.",
+    "The brakes are the special cases, and the inspector is the gate."
+   ]
+  },
+  {
+   "title": "Small moves can be chance",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A scale from fifty to one hundred percent, with a wide band around eighty percent.",
+   "lines": [
+    "Be careful with small moves.",
+    "With only twenty-one cases, the pass rate can be wrong by about seventeen points.",
+    "A move of one or two cases can be chance, so run it again.",
+    "Count a case as passed only when every trial passes."
+   ]
+  },
+  {
+   "title": "Read from the top",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real scorecard, line by line, with a mark at the part that the voice names.",
+   "lines": [
+    "The gate says no.",
+    "Now Daniel must find out why, so he reads the scorecard from the top.",
+    "The first lines name each case that failed, with the reason.",
+    "Next come the rates for each check and for each group of cases.",
+    "They show which kind of failure grows.",
+    "Then come the cases that changed.",
+    "The total pass rate comes near the end.",
+    "It says that something moved, but not what."
+   ]
+  },
+  {
+   "title": "The bot or the case?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One failed case, two ways: repair the case with the docs open, or repair the bot. Two commits.",
+   "lines": [
+    "For each failed case, he asks one question.",
+    "Is the bot wrong, or is the case wrong?",
+    "In a first run, some faults are in the test set itself.",
+    "He repairs those first, with the docs open, and he saves that change alone.",
+    "Then he repairs the bot.",
+    "Read the lines that name cases before you read the one large number."
+   ]
+  },
+  {
+   "title": "A job in the cloud",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A change goes through the four steps of the cloud job. At the right the longer run of the night.",
+   "lines": [
+    "Now nobody has to remember the command.",
+    "A job in the cloud runs the same steps for every change that waits for review.",
+    "This is called continuous integration.",
+    "The job for a change uses only the free parts.",
+    "Every night, a longer run adds three trials and a paid judge.",
+    "That is eighteen calls to the judge, usually under five cents a night."
+   ]
+  },
+  {
+   "title": "Never lower the gate",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The red build and the line with the gate. The easy edit is crossed out. The two right repairs stay.",
+   "lines": [
+    "Late in the day, the build is red.",
+    "One small edit can make it green: lower the gate from eighty to seventy percent.",
+    "Daniel does not do it.",
+    "Never lower the gate to get a green build.",
+    "Repair the bot, or repair a wrong case."
+   ]
+  },
+  {
+   "title": "A grid of twenty-four setups",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four settings with their values. Their mixes fill a grid of twenty-four squares.",
+   "lines": [
+    "The suite tells Daniel if one setup is good.",
+    "But which setup is the best?",
+    "He tries every mix of four settings.",
+    "How large is a piece of text?",
+    "How many pieces does the model read?",
+    "Does the search also use keywords?",
+    "And does a second model sort the results again?",
+    "That makes twenty-four setups.",
+    "This is a grid."
+   ]
+  },
+  {
+   "title": "A rule before the scores",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The grid gets scores. The four best write answers. The rows within one case of the best stay, and the cheapest one wins.",
+   "lines": [
+    "All twenty-four get a score for the search, because that is cheap.",
+    "Only the four best also write answers.",
+    "Several setups are almost equal, and one case of difference is chance.",
+    "So the script takes every setup within one case of the best.",
+    "From those, it picks the cheapest and fastest.",
+    "Write the rule for the winner before you see the scores."
+   ]
+  },
+  {
+   "title": "One command and a gate",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The whole path: change, adapter, checks, scorecard, gate. The four rules. Then the task for the lab.",
+   "lines": [
+    "Daniel no longer has to remember five scripts.",
+    "One command runs every check, a cloud job runs it for each change, and a gate stops a bad one.",
+    "Keep one adapter between the bot and the checks.",
+    "Pass a case only when every trial passes.",
+    "Read the failed cases before the total.",
+    "And never lower the gate to get a green build.",
+    "Now go to the lab on the page.",
+    "Run the suite two times with no change, and see which cases move."
+   ]
+  }
+ ]
+}

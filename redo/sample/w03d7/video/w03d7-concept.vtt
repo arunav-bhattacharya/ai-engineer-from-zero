@@ -1,0 +1,307 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.422
+You show your new chat app to your team, and Sam types a question.
+
+00:00:05.122 --> 00:00:08.676
+The reply appears word by word, while the model writes it.
+
+00:00:09.376 --> 00:00:10.700
+Then the network drops.
+
+00:00:11.400 --> 00:00:14.159
+Half a reply is on the screen, and nothing more comes.
+
+00:00:16.359 --> 00:00:21.526
+Your app keeps a history of the chat, and it sends that history to the model in each turn.
+
+00:00:22.226 --> 00:00:24.441
+So what is in the history now?
+
+00:00:25.141 --> 00:00:28.461
+Does the app save the half reply, or does it drop it?
+
+00:00:29.161 --> 00:00:30.564
+Keep that question in mind.
+
+00:00:32.764 --> 00:00:35.976
+A loop that calls a model looks complete after ten lines.
+
+00:00:36.676 --> 00:00:38.987
+The hard part is the turn that goes wrong.
+
+00:00:39.687 --> 00:00:44.022
+In this lesson, you build one small app that is ready for that turn.
+
+00:00:44.722 --> 00:00:48.388
+It runs in the terminal, on a local model, and it needs no key.
+
+00:00:50.588 --> 00:00:53.160
+The app shows each reply while it arrives.
+
+00:00:54.060 --> 00:00:57.906
+After each reply, it prints the tokens and an estimate of the cost.
+
+00:00:58.606 --> 00:01:01.982
+Tokens are the small pieces of text that a model reads and writes.
+
+00:01:02.682 --> 00:01:06.129
+A chat app is complete only when it can survive a bad turn.
+
+00:01:08.329 --> 00:01:11.646
+Cut the app into two files, and give each file one job.
+
+00:01:12.346 --> 00:01:14.075
+The first file talks to the model.
+
+00:01:14.775 --> 00:01:17.447
+It hands over the reply in small pieces of text.
+
+00:01:18.147 --> 00:01:20.198
+The second file is the chat loop.
+
+00:01:20.898 --> 00:01:25.269
+It reads the question, keeps the history, prints the pieces, and counts the cost.
+
+00:01:27.469 --> 00:01:29.950
+The loop does not ask which model answers.
+
+00:01:30.650 --> 00:01:34.845
+If you change from the local model to a paid one, you change only the first file.
+
+00:01:35.545 --> 00:01:37.857
+The first file has one more duty.
+
+00:01:38.557 --> 00:01:42.191
+When a stream fails after its start, it reports a special error.
+
+00:01:42.891 --> 00:01:45.735
+So the loop can tell a broken stream from other errors.
+
+00:01:46.435 --> 00:01:48.998
+Keep the details of the provider in one file.
+
+00:01:51.198 --> 00:01:53.980
+A front desk in a hospital has the same two jobs.
+
+00:01:54.680 --> 00:01:58.998
+Sam is on holiday, he is ill, and he does not speak the language of the doctor.
+
+00:01:59.698 --> 00:02:03.930
+So the man at the desk phones an interpreter, a person who translates.
+
+00:02:04.630 --> 00:02:08.162
+Each call reaches another interpreter, who knows nothing about Sam.
+
+00:02:08.862 --> 00:02:12.608
+So the man first reads his notes aloud, and then he asks the new question.
+
+00:02:14.808 --> 00:02:16.863
+The man at the desk is the chat loop.
+
+00:02:17.563 --> 00:02:19.664
+His notes are the history of the chat.
+
+00:02:20.364 --> 00:02:23.161
+The interpreter is the model, which forgets each call.
+
+00:02:23.861 --> 00:02:27.580
+The telephone is the first file, because it only carries the words.
+
+00:02:28.280 --> 00:02:32.548
+If the hospital changes to another interpreter, the desk and the notes stay the same.
+
+00:02:34.748 --> 00:02:36.313
+Now Sam types a question again.
+
+00:02:37.013 --> 00:02:38.979
+Each turn has the same six steps.
+
+00:02:39.679 --> 00:02:41.702
+First, the app reads the line.
+
+00:02:42.402 --> 00:02:45.621
+If the line is a command, such as reset, no model runs.
+
+00:02:46.321 --> 00:02:48.633
+Second, the app adds the question to the history.
+
+00:02:49.333 --> 00:02:53.258
+Third, it streams the reply, prints each piece, and collects the full text.
+
+00:02:55.458 --> 00:02:58.027
+Fourth, it adds the full reply to the history.
+
+00:02:58.727 --> 00:03:01.834
+Fifth, it cuts the history to the last twenty messages.
+
+00:03:02.534 --> 00:03:07.188
+Sixth, it adds up the tokens and the cost, and it prints the cost line.
+
+00:03:07.888 --> 00:03:10.849
+A turn that fails leaves this path after step three.
+
+00:03:11.549 --> 00:03:13.946
+So the failed reply never reaches the history.
+
+00:03:14.646 --> 00:03:17.042
+A loop with no surprises is easy to debug.
+
+00:03:19.242 --> 00:03:21.499
+Step five drops old messages.
+
+00:03:22.199 --> 00:03:25.881
+The app always drops two together: the oldest question and its answer.
+
+00:03:26.581 --> 00:03:30.301
+If only the question goes, the history starts with an answer to nothing.
+
+00:03:31.001 --> 00:03:33.166
+And a provider expects a question first.
+
+00:03:33.866 --> 00:03:36.282
+In our test, we set the limit to four messages.
+
+00:03:36.982 --> 00:03:40.611
+In the first turn, the user said that a bill was due on the twentieth.
+
+00:03:41.311 --> 00:03:45.198
+Then came more questions, and in turn five the user asked for the due date.
+
+00:03:47.398 --> 00:03:49.374
+Pause, and make a guess.
+
+00:03:52.374 --> 00:03:53.499
+What did the model answer?
+
+00:03:54.199 --> 00:03:56.524
+It answered: the fifth of every month.
+
+00:03:57.224 --> 00:04:02.012
+The date was no longer in the request, and the model did not say that it did not know.
+
+00:04:02.712 --> 00:04:08.153
+A real app keeps a short summary of the old turns, or it always sends the important facts.
+
+00:04:08.853 --> 00:04:12.084
+A limit on the history keeps the cost low, but it also forgets.
+
+00:04:14.284 --> 00:04:15.793
+Now the question from the start.
+
+00:04:16.493 --> 00:04:18.747
+Sam has half a reply on the screen.
+
+00:04:19.447 --> 00:04:20.955
+The app does not save it.
+
+00:04:21.655 --> 00:04:25.501
+It drops the question also, and it tells Sam to ask again.
+
+00:04:26.201 --> 00:04:28.054
+Why not keep the half reply?
+
+00:04:28.754 --> 00:04:31.861
+On the next turn, the model reads it as a full answer.
+
+00:04:34.061 --> 00:04:37.418
+At the hospital, the line also drops in the middle of a sentence.
+
+00:04:38.118 --> 00:04:40.032
+The man heard: do not eat.
+
+00:04:40.732 --> 00:04:43.198
+He did not hear the end: before the blood test.
+
+00:04:43.898 --> 00:04:48.830
+If he writes the half sentence down, the next interpreter reads it as the full advice.
+
+00:04:49.530 --> 00:04:51.446
+Then Sam eats nothing for days.
+
+00:04:52.146 --> 00:04:54.579
+So the man writes nothing, and he asks again.
+
+00:04:56.779 --> 00:04:59.598
+The moment of the failure decides what the app does.
+
+00:05:00.298 --> 00:05:04.002
+If the stream breaks before the first text, the app tries one more time.
+
+00:05:04.702 --> 00:05:07.373
+Sam saw nothing, so a retry is safe.
+
+00:05:08.073 --> 00:05:12.961
+If some text is already on the screen, a retry prints a second, different answer under the first.
+
+00:05:13.661 --> 00:05:15.443
+So the app does not retry.
+
+00:05:17.643 --> 00:05:18.954
+One case is different.
+
+00:05:19.654 --> 00:05:25.568
+If Sam stops the reply on purpose, the app keeps the text, with a mark that says it was stopped.
+
+00:05:26.268 --> 00:05:28.954
+The model then knows that the reply was cut.
+
+00:05:29.654 --> 00:05:32.731
+Do not save half a reply as if it is a full one.
+
+00:05:34.931 --> 00:05:38.833
+The chat is over, and Sam tells you that one answer was strange.
+
+00:05:39.533 --> 00:05:40.397
+How do you find it?
+
+00:05:41.097 --> 00:05:42.779
+Write each turn to a trace file.
+
+00:05:43.479 --> 00:05:45.717
+Each line of the file is one record.
+
+00:05:46.417 --> 00:05:50.104
+It holds the question, the reply, the tokens and the cost.
+
+00:05:50.804 --> 00:05:53.051
+In our test, two turns wrote two lines.
+
+00:05:55.251 --> 00:05:57.779
+A trace file contains the words of your users.
+
+00:05:58.479 --> 00:06:01.695
+So keep it out of git, the tool that stores your code.
+
+00:06:02.395 --> 00:06:04.834
+Then do one more thing in your own code.
+
+00:06:05.534 --> 00:06:08.744
+Find each place that adds a message to a chat history.
+
+00:06:09.444 --> 00:06:12.206
+Check what the history contains after a failed call.
+
+00:06:12.906 --> 00:06:16.192
+After a bad turn, read its line in the trace file first.
+
+00:06:18.392 --> 00:06:21.698
+Sam saw half a reply, and the history does not contain it.
+
+00:06:22.398 --> 00:06:25.510
+The app saves a reply only when it is complete.
+
+00:06:26.210 --> 00:06:29.445
+Keep the provider in one file, and the loop in another.
+
+00:06:30.145 --> 00:06:34.373
+Drop old messages in pairs, and remember that the model then forgets them.
+
+00:06:35.073 --> 00:06:38.424
+Retry a broken stream only when no text is on the screen.
+
+00:06:39.124 --> 00:06:40.827
+Now go to the task on the page.
+
+00:06:41.527 --> 00:06:46.050
+Build the app, stop a long reply in the middle, and ask the model what you asked.

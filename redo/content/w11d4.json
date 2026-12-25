@@ -1,0 +1,520 @@
+{
+ "id": "w11d4",
+ "title": "LoRA (intuition)",
+ "minutes": 40,
+ "goal": "By the end, you can explain how LoRA changes a model with a small add-on, estimate the size of an adapter, and choose start settings.",
+ "guess": {
+  "q": "A teammate says: a higher LoRA rank always gives better quality, so use the biggest rank that fits. What does recent research say?",
+  "options": [
+   "Rank is mostly a capacity limit. Past what the data needs, a higher rank adds little",
+   "True: quality rises steadily with rank, so the biggest rank that fits is best",
+   "Rank 1 always fails, so use at least rank 64 for any real task",
+   "Rank must equal the number of transformer layers in the model, or the trainer refuses the config"
+  ],
+  "answer": 0,
+  "why": "Recent tests found that LoRA matches full fine-tuning until the data outgrows the adapter. The best learning rate also barely depends on the rank."
+ },
+ "terms": [
+  {
+   "term": "LoRA",
+   "plain": "Low-rank adaptation: fine-tuning that freezes the model and trains two small matrices per layer. Their product adds on top of the weights."
+  },
+  {
+   "term": "Rank (r)",
+   "plain": "How thin the two LoRA matrices are. A bigger rank means more numbers to train."
+  },
+  {
+   "term": "Adapter",
+   "plain": "The small file of trained LoRA numbers that sits on top of a base model."
+  },
+  {
+   "term": "Merge",
+   "plain": "You add the adapter into the base weights for good, so the result runs as a normal model."
+  },
+  {
+   "term": "QLoRA",
+   "plain": "LoRA trained on top of a base model stored in 4-bit, to save memory."
+  },
+  {
+   "term": "Learning rate",
+   "plain": "How big a step training takes each time it updates the numbers."
+  },
+  {
+   "term": "Loss",
+   "plain": "A number for the distance between the output of the model and the target. Training lowers it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Too heavy to train",
+   "q": "Why can Nina not train the whole model on her computer?",
+   "body": "Nina reads the messages of customers at work, and she puts one of six labels on each. She wants the model on her own computer to do it. But the model writes a long text with many options. In our test of 48 new messages with one line of prompt, a 2B model gave the right label 0 times.\n\nFull fine-tuning can teach this habit, and it moves every weight. It needs much more memory than running the model. For each weight, [the napkin math of Johno Whitaker](https://parlance-labs.com/education/fine_tuning/napkin_math.html) counts:\n\n- the weight itself, 4 bytes in fp32 (32-bit decimals)\n- one gradient, about 4 bytes: the direction to move the weight\n- the running averages of the optimizer, about 4 to 8 bytes. The optimizer is the code that decides how far each weight moves, and Adam is the usual one\n\nThat is about 16 bytes for each weight. [The training memory guide from Hugging Face](https://huggingface.co/docs/transformers/model_memory_anatomy) counts about the same for mixed precision. That does most math in 16 bits, and it keeps a 32-bit master copy. Serving needs about 2 bytes per weight in bf16, and about half a byte at 4-bit.\n\n| Model | Full fine-tuning | Serving at 4-bit |\n|---|---|---|\n| 2B, the model of Nina | 32 GB | |\n| 7B | over 100 GB | about 4 GB |\n\nThe GPU of her 32 GB Mac can use about 27 GB, so even the 2B model does not fit. The activations come on top: the results between the layers, kept for the backward pass that finds how to move each weight. They grow with the batch size (examples per step) and with the sequence length (tokens per example). So a long batch can run out of memory, even when the model fits. The same guide estimates about 85 GB to train a 4B model in mixed precision at a batch size of 16. Each full fine-tune also gives you a new copy of the model: 14 GB in bf16 for a 7B model.",
+   "refs": [
+    {
+     "title": "Napkin Math for Fine Tuning (Johno Whitaker)",
+     "url": "https://parlance-labs.com/education/fine_tuning/napkin_math.html",
+     "kind": "read"
+    },
+    {
+     "title": "Model training anatomy (Hugging Face Transformers)",
+     "url": "https://huggingface.co/docs/transformers/model_memory_anatomy",
+     "kind": "docs"
+    },
+    {
+     "title": "AI Engineering chapter summaries (Chip Huyen)",
+     "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Will it train on your Mac?",
+    "minutes": 3,
+    "steps": [
+     "Save `w11/train_memory.py` from the box below.",
+     "Run `uv run python w11/train_memory.py`.",
+     "Find the largest model that fits with each method."
+    ],
+    "expect": "Three rows. Full fine-tuning fails even at 2B (32 GB). LoRA on a bf16 base fits at 2B (4.3 GB) and at 8B (17.2 GB), and it does not fit at 14B. QLoRA fits all three, with 14B at about 10.4 GB. Activations come on top. For this reason, an 8B run on a bf16 base is tight in practice, and w11d5 uses a 4-bit base.",
+    "code": {
+     "lang": "python",
+     "title": "w11/train_memory.py",
+     "src": "# w11/train_memory.py\n# Will it train on a 32 GB Mac? Napkin math: full fine-tuning needs about 16 bytes per parameter.\n# LoRA keeps the base frozen (2 bytes in bf16, about 0.6 at 4-bit) and trains a small add-on.\nGPU_GB = 26.8                  # 25 GiB: what macOS lets the GPU use on the 32 GB test Mac (other Macs differ)\nLORA_SHARE = 0.009             # rank 16 on every layer trains about 0.9% of the parameters (w11d5)\n\nfor name, params_b in ((\"2B\", 2.0), (\"8B\", 8.0), (\"14B\", 14.0)):\n    full = params_b * 16                                   # weights, gradients and Adam state\n    lora = params_b * 2 + params_b * LORA_SHARE * 16       # bf16 base + trainable part\n    qlora = params_b * 0.6 + params_b * LORA_SHARE * 16    # 4-bit base + trainable part\n    row = [f\"{label} {gb:5.1f} GB {'fits' if gb < GPU_GB else 'NO  '}\"\n           for label, gb in ((\"full\", full), (\"LoRA\", lora), (\"QLoRA\", qlora))]\n    print(f\"{name:>3}: \" + \"   \".join(row))\nprint(f\"(about {GPU_GB:.0f} GB usable by the GPU; activations come on top and grow with batch and length)\")\n",
+     "run": "uv run python w11/train_memory.py"
+    }
+   },
+   "fig": {
+    "id": "bytes",
+    "title": "Training keeps about 16 bytes for each weight, and serving keeps 2 or less",
+    "lead": "Bytes for each weight, in training and in serving.",
+    "caption": "The napkin math of this part, for full fine-tuning with Adam. Activations come on top of the training bar."
+   },
+   "next": "How can the model learn, when its weights do not move?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.9"
+  },
+  {
+   "h": "A small add-on",
+   "q": "How can the model learn, when its weights do not move?",
+   "body": "The model gets a small add-on, as Nina gets glasses. The optician does not operate on her eye to make a bus number clear, and puts a thin lens in front of it. [LoRA](https://arxiv.org/abs/2106.09685) (Hu et al., 2021) stands for low-rank adaptation, and it does the same with a model.\n\nA layer of a model multiplies the list of numbers of a token by a grid of weights, the matrix W. In a big model, W can be 4,096 by 4,096, about 16.8 million numbers, and a model has hundreds of matrices. LoRA keeps W frozen. Next to W, it adds two thin matrices, A and B. Their product B × A has the same shape as W, and LoRA adds it on top:\n\n`output = W·x + (alpha / r) · B·A·x`\n\nHere, x is the input. The rank r is how thin A and B are. Alpha is a setting for the strength of the add-on, and the division by r keeps that strength steady when you change the rank. At rank 8:\n\n1. A is 8 by 4,096: 32,768 numbers.\n2. B is 4,096 by 8: another 32,768 numbers.\n3. Together, they hold 65,536 numbers, about 0.4% of the 16.8 million in W.\n\nA small example shows how so few numbers can change a full grid. Take a 4 by 4 change at rank 1. B is one column: 1, 2, 0, -1. A is one row: 0.1, 0, -0.1, 0.2. Multiply each number of B by each number of A, and all 16 cells are full. Eight stored numbers describe sixteen, because every row is the same pattern with a different scale.\n\n[The LoRA guide from PEFT](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) explains the start. A starts random, and B starts as all zeros. So B × A is zero, like an empty test frame at the optician, and the training starts with no change. If both start at zero, training can never move them.",
+   "refs": [
+    {
+     "title": "LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)",
+     "url": "https://arxiv.org/abs/2106.09685",
+     "kind": "read"
+    },
+    {
+     "title": "LoRA conceptual guide (Hugging Face PEFT)",
+     "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora",
+     "kind": "docs"
+    },
+    {
+     "title": "LoRA (Hugging Face LLM Course)",
+     "url": "https://huggingface.co/learn/llm-course/chapter11/4",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Compute LoRA parameter counts",
+    "minutes": 4,
+    "steps": [
+     "Save `w11/lora_count.py` from the box below. It uses the real layer shapes of Qwen3.5-2B.",
+     "Run `uv run python w11/lora_count.py`.",
+     "Run `RANK=8 uv run python w11/lora_count.py`.",
+     "Keep the rank-16 number. The training log in w11d5 prints it too."
+    ],
+    "expect": "Two lines per run. Rank 16 on every linear layer gives `16,819,200 numbers = 0.894% of the model, 67.3 MB as float32`. Only q_proj and v_proj give 835,584 (0.044%). Rank 8 halves both. mlx-lm stores adapters as float32, 4 bytes per number.",
+    "code": {
+     "lang": "python",
+     "title": "w11/lora_count.py",
+     "src": "# w11/lora_count.py\n# Count the numbers LoRA trains on Qwen3.5-2B, the model w11d5 fine-tunes.\n# Each adapted layer that maps d_in to d_out gets rank * (d_in + d_out) new numbers.\n# Shapes come from the model's config.json (hidden 2048, MLP 6144, 24 layers: 18 linear-attention, 6 full).\nimport os\n\nRANK = int(os.getenv(\"RANK\", \"16\"))\nH, MLP = 2048, 6144\nFULL_ATTN = {\"q_proj\": (H, 8 * 256 * 2), \"k_proj\": (H, 2 * 256), \"v_proj\": (H, 2 * 256), \"o_proj\": (8 * 256, H)}\nLINEAR_ATTN = {\"in_proj_qkv\": (H, 16 * 128 * 3), \"in_proj_z\": (H, 16 * 128), \"in_proj_b\": (H, 16),\n               \"in_proj_a\": (H, 16), \"out_proj\": (16 * 128, H)}\nMLP_LAYERS = {\"gate_proj\": (H, MLP), \"up_proj\": (H, MLP), \"down_proj\": (MLP, H)}\nTOTAL_PARAMS = 1_881.8e6      # the text model, as mlx-lm counts it\n\n\ndef count(layers):\n    return sum(RANK * (d_in + d_out) for d_in, d_out in layers.values())\n\n\nevery_layer = 6 * count(FULL_ATTN) + 18 * count(LINEAR_ATTN) + 24 * count(MLP_LAYERS)\nattn_only = 6 * count({k: FULL_ATTN[k] for k in (\"q_proj\", \"v_proj\")})\nfor name, n in ((\"every linear layer\", every_layer), (\"q_proj and v_proj only\", attn_only)):\n    print(f\"rank {RANK}, {name:22}: {n:>11,} numbers = {n / TOTAL_PARAMS:.3%} of the model, \"\n          f\"{n * 4 / 1e6:5.1f} MB as float32\")\n",
+     "run": "uv run python w11/lora_count.py"
+    }
+   },
+   "fig": {
+    "id": "patch",
+    "title": "One column times one row fills the whole grid",
+    "lead": "The 4 by 4 example, at rank 1.",
+    "caption": "Each cell is one number of B times one number of A. The marked cell is 2 × 0.2 = 0.4."
+   },
+   "next": "What happens to these new numbers in the training?",
+   "steps": [
+    3,
+    7
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Train only the add-on",
+   "q": "What happens to the new numbers in the training?",
+   "body": "Only A and B move, and the model stays as it is. After each small group of examples, the training measures the loss: a number for the distance between the output and the right answer. Then it moves the numbers of the adapter, so that the loss becomes smaller.\n\nWe trained an adapter for the six labels of Nina on 192 messages. On new messages, the loss was almost 6 at the start and 0.1 after 25 steps. After that, more steps did not help. We scored the 48 new messages before and after:\n\n| The same 2B model | Right labels |\n|---|---|\n| One line of prompt | 0 of 48 |\n| One line of prompt, with the adapter | 40 of 48 |\n\nAll 8 mistakes were one kind of message: stop my automatic payment. So the next training needs more examples of this kind.\n\nA fair start for the settings, before your eval decides:\n\n- all linear layers, the W matrices in each block. [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) from Thinking Machines (September 2025) found that LoRA on attention only did worse. The MLP layers, the feed-forward part of each block, matter most.\n- a learning rate near 2e-4 (0.0002), the size of each step. The same tests found about 10 times the rate of full fine-tuning best, at almost every rank.\n- 1 to 3 epochs, or full passes over the data. Stop when the validation loss, the loss on examples outside the training, starts to rise. Then the model starts to memorize.\n- an effective batch of 4 to 8: the batch size times the steps of gradient accumulation (`--grad-accumulation-steps` in mlx-lm). Accumulation adds up several small batches before one update, so it needs less memory. LoRA handled very large batches less well than full fine-tuning.\n\nLoRA is one member of a family called PEFT, parameter-efficient fine-tuning. All of them freeze most of the model:\n\n| Method | What it trains |\n|---|---|\n| LoRA | Two thin matrices beside each W |\n| Adapters, in the older meaning | Small new layers inside each block |\n| Prompt tuning | A few \"virtual token\" vectors before the input. They act like extra words, but no real word is behind them |\n| Prefix tuning | The same idea, at every layer |\n\nFor the older adapters, [Houlsby et al.](https://arxiv.org/abs/1902.00751) came within 0.4% of full fine-tuning on GLUE, a standard set of language tests. They added 3.6% more parameters per task. [The PEFT guide to soft prompts](https://huggingface.co/docs/peft/main/en/conceptual_guides/prompting) explains prompt tuning and prefix tuning.",
+   "refs": [
+    {
+     "title": "LoRA Without Regret (Thinking Machines, Sep 2025)",
+     "url": "https://thinkingmachines.ai/blog/lora/",
+     "kind": "read"
+    },
+    {
+     "title": "Soft prompts (Hugging Face PEFT)",
+     "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/prompting",
+     "kind": "docs"
+    },
+    {
+     "title": "Parameter-Efficient Transfer Learning for NLP (Houlsby et al., 2019)",
+     "url": "https://arxiv.org/abs/1902.00751",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Count what prompt tuning trains",
+    "minutes": 2,
+    "steps": [
+     "Save `w11/peft_sizes.py` from the box below.",
+     "Run `uv run python w11/peft_sizes.py`."
+    ],
+    "expect": "`prompt tuning:     40,960 numbers` and `LoRA rank 16:  16,819,200 numbers (411 times more)`. Prompt tuning trains far fewer numbers. For this reason, it can also learn less.",
+    "code": {
+     "lang": "python",
+     "title": "w11/peft_sizes.py",
+     "src": "# w11/peft_sizes.py\n# How many numbers does each method train on Qwen3.5-2B? Prompt tuning versus LoRA.\nHIDDEN = 2048                    # the model's hidden size, from its config.json\nVIRTUAL_TOKENS = 20              # prompt tuning: 20 trained vectors placed before the input\nLORA_RANK_16 = 16_819_200        # from w11/lora_count.py: rank 16 on every linear layer\n\nprompt_tuning = VIRTUAL_TOKENS * HIDDEN\nprint(f\"prompt tuning: {prompt_tuning:>10,} numbers\")\nprint(f\"LoRA rank 16:  {LORA_RANK_16:>10,} numbers ({LORA_RANK_16 / prompt_tuning:,.0f} times more)\")\n",
+     "run": "uv run python w11/peft_sizes.py"
+    }
+   },
+   "next": "How large must the add-on be?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.9"
+  },
+  {
+   "h": "How much the rank holds",
+   "q": "How large must the add-on be?",
+   "body": "The rank sets the size: it is the number of independent kinds of change that fit. One column with one row is rank 1, and two pairs are rank 2. One lens can take away the blur. Nina needs a second kind of lens for the lines in one direction, and a third kind does not help her.\n\n`lora_toy.py` in [The code](#code) shows this with a task that needs two kinds of change:\n\n| Rank | The loss |\n|---|---|\n| 1 | Stops at about half |\n| 2 | Goes down to zero |\n| 4 | Goes down to zero, with twice as many numbers as rank 2 |\n\n**Treat rank as a capacity limit: past what your data needs, more rank buys little.** Two studies fit together here:\n\n- [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) found that LoRA matched full fine-tuning on small and medium datasets. It fell behind only when the data held more than the adapter had room for.\n- [Biderman et al.](https://arxiv.org/abs/2405.09673) trained on around 100,000 instruction pairs or billions of tokens of code and math. There, standard LoRA \"substantially underperforms\" full fine-tuning. It also forgets less of what the model knew before.\n\nThe defaults differ across docs:\n\n| Source | Rank and alpha |\n|---|---|\n| [TRL](https://huggingface.co/docs/trl/peft_integration), the training library from Hugging Face | r of 8 to 64, alpha about 2 times r. Its own QLoRA example uses r=32 with alpha=16 |\n| [The Hugging Face course](https://huggingface.co/learn/llm-course/chapter11/4) | r of 4 to 32, all linear layers, dropout of 0.05 to 0.1 |\n| [Thinking Machines](https://thinkingmachines.ai/blog/lora/) | alpha of 32 |\n| mlx-lm | rank 8, scale 20, a learning rate of 1e-5, the last 16 layers |\n| w11d5 | rank 16, scale 2.0, a learning rate of 2e-4, every layer |\n\nmlx-lm calls alpha / r the `scale`, so alpha 32 at rank 16 is a scale of 2.0. Dropout switches off a small random share of the inputs of the adapter at each step, so the adapter memorizes less. A fair start is r=16 and alpha=32.",
+   "refs": [
+    {
+     "title": "LoRA Learns Less and Forgets Less (Biderman et al.)",
+     "url": "https://arxiv.org/abs/2405.09673",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "See rank as capacity",
+    "minutes": 4,
+    "steps": [
+     "Save `w11/lora_toy.py` from The code.",
+     "Run `uv run python w11/lora_toy.py`. It uses rank 4.",
+     "Run `RANK=1 uv run python w11/lora_toy.py`, then `RANK=2 uv run python w11/lora_toy.py`."
+    ],
+    "expect": "Rank 4 prints `at the start the adapter changes nothing: True`. The loss falls from 0.047446 to 0.000000, and the last line is `numbers trained: full 65,536 vs LoRA 2,048 (3.1%)`. Rank 1 stops near 0.023, about half, because the task needs two directions. Rank 2 reaches zero and trains only 1.6% of the numbers."
+   },
+   "next": "Does the training now fit into the memory of Nina?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "Now the training fits",
+   "q": "Does the training now fit into the memory of Nina?",
+   "body": "LoRA makes the training small enough. The frozen weights need no gradient and no optimizer state, so 2 bytes for each weight are enough. Only the adapter needs about 16 bytes per number, and it has less than 1% of the numbers. For the 2B model of Nina:\n\n| Method | Memory, without activations |\n|---|---|\n| Full fine-tuning | 32 GB |\n| LoRA on a bf16 base | about 4.3 GB |\n| QLoRA on a 4-bit base | about 1.5 GB |\n\nThese are estimates. With the activations, our real QLoRA run used almost 15 GB at its peak, and that still fits. For GPT-3 175B, an older OpenAI model, [the LoRA paper](https://arxiv.org/abs/2106.09685) reports 10,000 times fewer trainable parameters than full fine-tuning. It also reports 3 times less GPU memory, with similar quality.\n\n[QLoRA](https://arxiv.org/abs/2305.14314) (Dettmers et al., 2023) stores the frozen base in 4-bit and trains LoRA adapters on top. It adds three tricks:\n\n- NF4, a 4-bit number format. Most weights sit near zero, so NF4 puts more of its 16 values there.\n- Double quantization, which also rounds the scale numbers of each block to fewer bits.\n- Paged optimizers, which move the state of the optimizer out of GPU memory during spikes.\n\nThe paper fine-tuned a 65B model on one 48 GB GPU, and it kept the task quality of 16-bit fine-tuning. In mlx-lm, QLoRA needs no extra flag. Point it at a 4-bit model, as [its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) says.\n\nQLoRA saves memory, and it costs time. In [the runs of Sebastian Raschka](https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms) on a 7B model, memory fell from 21.33 GB to 14.18 GB. Training time rose from 1.85 to 2.79 hours.\n\nTwo more terms sound the same:\n\n- Post-training quantization (PTQ) rounds the weights of a finished model. The 4-bit models in w11d2 are made like this.\n- Quantization-aware training (QAT) fakes the rounding during training, so the weights learn to live with it. In [tests from PyTorch](https://pytorch.org/blog/quantization-aware-training/) on Llama3-8B, QAT won back 96% of the accuracy that PTQ lost on one benchmark. Fine-tuning ran about 34% slower.",
+   "refs": [
+    {
+     "title": "QLoRA: Efficient Finetuning of Quantized LLMs (Dettmers et al., 2023)",
+     "url": "https://arxiv.org/abs/2305.14314",
+     "kind": "read"
+    },
+    {
+     "title": "Practical Tips for Finetuning LLMs Using LoRA (Sebastian Raschka)",
+     "url": "https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms",
+     "kind": "read"
+    },
+    {
+     "title": "Quantization-Aware Training for LLMs with PyTorch",
+     "url": "https://pytorch.org/blog/quantization-aware-training/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Look at a 4-bit model on disk",
+    "minutes": 3,
+    "steps": [
+     "Run `du -sh ~/.cache/huggingface/hub/models--mlx-community--Qwen3.5-2B-4bit`. w11d2 downloaded this model.",
+     "Work out the bf16 size of its text weights: 1.88 billion parameters times 2 bytes.",
+     "Run `ollama list`. Compare `qwen3.5:4b` with the 9.3 GB that the tags page of Ollama lists for `qwen3.5:4b-bf16`."
+    ],
+    "expect": "About 1.7 GB on disk, against about 3.8 GB for the text weights in bf16, so less than half. The file is more than a quarter of the bf16 size. Some parts stay at higher precision, and each small group of weights stores its own scale numbers. `qwen3.5:4b` shows 3.3 to 4.0 GB in `ollama list`, against 9.3 GB in bf16."
+   },
+   "next": "The training gives Nina one small file. How does she use it?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.9"
+  },
+  {
+   "h": "Keep it or merge it",
+   "q": "The training gives Nina one small file. How does she use it?",
+   "body": "Nina can keep the adapter beside the model, or add it to the weights. The file is small. The adapter in w11d5 uses rank 16 on every layer of a 2B model, and it is about 67 MB. The size depends on the rank and on the layers: [the docs of TRL](https://huggingface.co/docs/trl/peft_integration) say a few MB, and [Unsloth](https://unsloth.ai/docs/get-started/fine-tuning-llms-guide) says about 100 MB.\n\n| | Keep it separate | Merge it |\n|---|---|---|\n| Like | Glasses | Laser surgery |\n| How | The server picks an adapter for each request | `merge_and_unload()` in PEFT, or `mlx_lm.fuse` on a Mac, adds B × A into W one time |\n| Cost | One extra small multiply per layer and token | No extra latency |\n| Good for | 50 fine-tunes for 50 customers, on one base model in memory | One job |\n\n[vLLM](https://docs.vllm.ai/en/latest/), a popular open-source model server, supports the first way as multi-LoRA serving. The second way is the reason why LoRA won against the older adapter layers. [The LoRA paper](https://arxiv.org/abs/2106.09685) points out that those layers add latency. They have a step that is more than plain multiplication, so you cannot fold them into the weights.\n\nThe glasses of Nina are right for her eyes only. An adapter is a change to specific weights, so it needs its own base. mlx-lm checks the shapes when it loads an adapter. If they differ, it stops with \"does not match model parameter shape\". A different base with the same shapes loads with no error, and its behavior is unpredictable.\n\n**Train and serve an adapter on the exact same base model.**\n\nOllama 0.40 no longer accepts new adapters. So w11d5 fuses the adapter into the model before it serves the model there.\n\nBefore you train at all, try a longer prompt. With a rule for each label in the prompt, the same model got 37 of 48 right in our test. The adapter got 40, with one line of prompt.",
+   "refs": [
+    {
+     "title": "PEFT integration (Hugging Face TRL docs)",
+     "url": "https://huggingface.co/docs/trl/peft_integration",
+     "kind": "docs"
+    },
+    {
+     "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    },
+    {
+     "title": "vLLM documentation",
+     "url": "https://docs.vllm.ai/en/latest/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Time the extra multiply",
+    "minutes": 3,
+    "steps": [
+     "Save `w11/merge_cost.py` from the box below.",
+     "Run `uv run python w11/merge_cost.py` two times, because the timings vary.",
+     "Change `R` to 256, and run it again."
+    ],
+    "expect": "Two timing lines, and `same output: True`. At rank 16, the separate adapter costs only a few percent more per layer call. Its two thin multiplies are tiny next to the multiply of 4,096 by 4,096. At rank 256, the gap grows. Your microseconds depend on the Mac.",
+    "code": {
+     "lang": "python",
+     "title": "w11/merge_cost.py",
+     "src": "# w11/merge_cost.py\n# What does keeping an adapter separate cost per token? Time one layer with and without the extra multiply.\nimport time\n\nimport numpy as np\n\nD, R, TOKENS, RUNS = 4096, 16, 8, 200\nrng = np.random.default_rng(0)\nW = rng.normal(0, 0.02, (D, D)).astype(np.float32)\nA = rng.normal(0, 0.02, (R, D)).astype(np.float32)\nB = rng.normal(0, 0.02, (D, R)).astype(np.float32)\nx = rng.normal(0, 1, (TOKENS, D)).astype(np.float32)\nmerged = W + 2.0 * B @ A                                  # bake the adapter in once\n\n\ndef timed(fn):\n    start = time.perf_counter()\n    for _ in range(RUNS):\n        fn()\n    return (time.perf_counter() - start) / RUNS * 1e6    # microseconds per call\n\n\nseparate = timed(lambda: x @ W.T + 2.0 * (x @ A.T) @ B.T)\nbaked = timed(lambda: x @ merged.T)\nprint(f\"separate adapter: {separate:6.0f} us per layer call\")\nprint(f\"merged weights:   {baked:6.0f} us per layer call  ({separate / baked - 1:+.0%} for the separate one)\")\nprint(\"same output:\", np.allclose(x @ W.T + 2.0 * (x @ A.T) @ B.T, x @ merged.T, atol=1e-3))\n",
+     "run": "uv run python w11/merge_cost.py"
+    }
+   },
+   "next": "Now you know what LoRA trains and what it leaves alone. In w11d5, you train an adapter for these labels on your own Mac, and you score it.",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "15.5"
+  }
+ ],
+ "analogy": "Nina cannot read the number of her bus from far away. The optician does not change her eye.\n\n- The optician starts with an empty test frame. LoRA starts with a correction of zero.\n- The optician puts in one thin lens after another, and asks: better or worse? That is the training.\n- The result is a small pair of glasses. Her eye stays the same, like the frozen base.\n- The glasses are right for her eyes only, as an adapter works only on its exact base.\n\nThe analogy breaks in one place. Glasses change the light before it gets to the eye. LoRA adds its correction beside the weights, inside the layers.",
+ "diagram": "<svg viewBox=\"0 0 520 236\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"LoRA: the input goes through the frozen weight W and through two thin trained matrices A and B, and the results are added\"><rect class=\"bx\" x=\"12\" y=\"92\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Input x</text><rect class=\"bx\" x=\"118\" y=\"28\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"198.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">W (frozen)</text><text class=\"t\" x=\"198.0\" y=\"70.0\" font-size=\"11\" text-anchor=\"middle\">d x d, millions</text><rect class=\"bxt\" x=\"118\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"150.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">A</text><text class=\"tk\" x=\"150.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">r x d</text><rect class=\"bxt\" x=\"214\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"246.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">B</text><text class=\"tk\" x=\"246.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">d x r</text><rect class=\"bxg\" x=\"310\" y=\"92\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"342.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Add</text><rect class=\"bx\" x=\"404\" y=\"92\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"456.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Output</text><text class=\"t\" x=\"456.0\" y=\"128.0\" font-size=\"11\" text-anchor=\"middle\">W·x + B·A·x</text><line class=\"ln\" x1=\"92\" y1=\"106\" x2=\"115\" y2=\"64\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"92\" y1=\"122\" x2=\"115\" y2=\"166\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"182\" y1=\"171\" x2=\"211\" y2=\"171\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"56\" x2=\"307\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"171\" x2=\"307\" y2=\"128\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"114\" x2=\"401\" y2=\"114\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"198\" y=\"216\" font-size=\"11\" text-anchor=\"middle\">Only A and B train. B starts at zero.</text></svg>",
+ "diagram_caption": "The input goes through the frozen W, and also through the thin A and B. The layer adds the two results.",
+ "worked": {
+  "title": "How big is a rank-16 adapter on all layers?",
+  "steps": [
+   {
+    "say": "A linear layer maps d_in numbers to d_out numbers. LoRA gives it r × (d_in + d_out) new numbers. So q_proj, which maps 4,096 to 4,096, gets 16 × 8,192 = 131,072 at rank 16."
+   },
+   {
+    "say": "Do all seven linear layers in one block of an example 8B shape. Attention uses q, k, v and o. These matrices make the query, key and value of each token, and they mix the result. The MLP uses gate, up and down, which are wider.",
+    "code": "r = 16\nlayers = {\"q\": (4096, 4096), \"k\": (4096, 1024), \"v\": (4096, 1024), \"o\": (4096, 4096),\n          \"gate\": (4096, 14336), \"up\": (4096, 14336), \"down\": (14336, 4096)}\nper_block = sum(r * (d_in + d_out) for d_in, d_out in layers.values())\nprint(per_block, per_block * 32)   # 1,310,720 per block, 41,943,040 in total\n",
+    "lang": "python"
+   },
+   {
+    "say": "With 32 blocks, the total is about 42 million trainable numbers, about 0.5% of 8 billion."
+   },
+   {
+    "say": "In bf16, at 2 bytes each, the adapter is about 84 MB. This is close to the \"about 100 MB\" from Unsloth. Rank 16 on q and v only gives about 6.8 million numbers, about 14 MB, which is nearer the \"few MB\" from TRL."
+   },
+   {
+    "say": "Estimate the training memory with the napkin rule of Whitaker: the model size, plus about 4 times the trainable size. That gives about 16 GB for the bf16 base, plus a few hundred MB. The base is the largest part."
+   },
+   {
+    "say": "On the 32 GB test Mac, the GPU gets about 25 GiB, or 27 GB. A bf16 8B base plus activations is tight, so 4-bit QLoRA is the safe choice. The 2B model of w11d5 fits easily."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/lora_toy.py",
+   "src": "# w11/lora_toy.py\n# LoRA on one weight matrix, in plain numpy. No GPU and no model download.\n# A frozen matrix W needs a small change for a new task. We learn that change as B @ A.\n# Run: uv run python w11/lora_toy.py      Try other ranks:  RANK=1 uv run python w11/lora_toy.py\nimport os\n\nimport numpy as np\n\nD = 256                                  # the layer is D x D (real layers are 1,000s wide)\nRANK = int(os.getenv(\"RANK\", \"4\"))       # r: how thin A and B are\nALPHA = 2 * RANK                         # a common starting point; the update is scaled by ALPHA / RANK\nSTEPS = 400\nLR = float(os.getenv(\"LR\", \"0.02\"))      # too high and the loss blows up to nan\n\nrng = np.random.default_rng(0)\nW = rng.normal(0, 0.05, (D, D))                                    # frozen \"pretrained\" weights\nTASK_RANK = int(os.getenv(\"TASK_RANK\", \"2\"))                       # how many \"directions\" the task changes\ntask_change = rng.normal(0, 0.1, (D, TASK_RANK)) @ rng.normal(0, 0.1, (TASK_RANK, D))\nX = rng.normal(0, 1, (1024, D))                                    # example inputs\nY = X @ (W + task_change).T                                        # outputs we want after tuning\n\nA = rng.normal(0, 1 / np.sqrt(D), (RANK, D))   # random start\nB = np.zeros((D, RANK))                         # zeros, so the adapter starts as \"no change\"\nscale = ALPHA / RANK\n\n\ndef forward(x):\n    return x @ W.T + scale * (x @ A.T) @ B.T    # base output + adapter output\n\n\nprint(\"at the start the adapter changes nothing:\", np.allclose(forward(X), X @ W.T))\nfor step in range(STEPS + 1):\n    err = forward(X) - Y\n    if step % 100 == 0:\n        print(f\"step {step:3}: loss {np.mean(err ** 2):.6f}\")\n    grad_B = scale * err.T @ (X @ A.T) / len(X)      # only A and B get gradients\n    grad_A = scale * B.T @ err.T @ X / len(X)        # W never changes\n    B -= LR * grad_B\n    A -= LR * grad_A\n\nmerged = W + scale * B @ A                           # bake the adapter in: same size as W\nprint(\"merged weights give the same output:\", np.allclose(X @ merged.T, forward(X)))\nfull, lora = D * D, RANK * D * 2\nprint(f\"numbers trained: full {full:,} vs LoRA {lora:,} ({lora / full:.1%})\")\n",
+   "run": "uv run python w11/lora_toy.py"
+  }
+ ],
+ "kotlin": "LoRA training stays in Python, with mlx-lm on your Mac. The JVM side handles serving and rollout. If you serve several adapters on vLLM, each adapter gets its own model name on the API that is compatible with OpenAI. So a LangChain4j or Quarkus OpenAI client picks an adapter with a change to one model-name property. Check the current vLLM docs for how to register adapters.\n\nTreat adapters like versioned migrations. Name them `intent-lora-v3`, and pin the exact version of the base model. To roll back, point the property at `v2`. A Temporal workflow can promote a new adapter only after its eval passes.",
+ "mistake": "The usual mistake: LoRA with the learning rate of full fine-tuning, or LoRA on attention layers only, because an old example did it. The adapter barely moves, and you decide that LoRA does not work. Start near 2e-4, about 10 times the full rate, on all linear layers. Change one setting at a time, and check your eval after each change.",
+ "tie_in": "Adapters fit the way that you already ship database changes on a payments platform:\n\n- Give each adapter a version.\n- Pin the base that it depends on.\n- To roll back, switch to the previous version.",
+ "task": {
+  "title": "Find the smallest rank that works",
+  "steps": [
+   "Run `uv run python w11/lora_toy.py`. It needs only numpy, which the course project already has. Write down the first and the last loss, and the two True lines.",
+   "Run it with `RANK=1`. Explain in one sentence why the loss stops at about half its start value.",
+   "Set `TASK_RANK=6`. Before you run it, predict the smallest `RANK` with a loss near zero.",
+   "Try `RANK` 2, 4, 6 and 8, and compare the results with your prediction.",
+   "Run with `LR=0.3`, and watch the loss.",
+   "Find the largest learning rate that still works.",
+   "Compute the adapter size for rank 8 on q_proj and v_proj only, for the example 8B shape from the worked example.",
+   "Write two sentences: what rank controls, and what it does not control.",
+   "Commit your work: `git add -A && git commit -m \"w11d4\"`."
+  ],
+  "hints": [
+   "With `RANK` below `TASK_RANK`, the adapter has fewer directions than the change needs.",
+   "In the example shape, q_proj maps 4,096 to 4,096, and v_proj maps 4,096 to 1,024."
+  ],
+  "done_when": "You found the smallest rank that works for `TASK_RANK=6`. You also saw a learning rate blow up, and you computed the size of an adapter on attention only."
+ },
+ "explain_back": {
+  "prompt": "Explain LoRA to a teammate in 3 or 4 sentences. Mention what stays frozen, what rank means and why the file is small.",
+  "answer": "LoRA freezes the weights of the model and trains two thin matrices next to each chosen layer, and their product adds to the frozen weight. The rank is how thin those matrices are, and it limits how many directions the change can take. Only the thin matrices train, so the adapter is often well under 1% of the model, from a few MB to about 100 MB. We can merge it into the base for speed, or keep many adapters on one base and pick one per request."
+ },
+ "recap": [
+  "Training needs about 16 bytes per parameter, plus activations. Serving needs about 2 bytes or less.",
+  "LoRA freezes W and trains two thin matrices, A and B. Their product adds to W, and B starts at zero.",
+  "Rank is capacity. A rank-8 patch on a 4,096 by 4,096 matrix is about 0.4% of its size.",
+  "Merge for zero extra latency, or keep adapters separate to serve many on one base.",
+  "QLoRA keeps the base in 4-bit and trains on top. PTQ rounds after training, and QAT trains with the rounding.",
+  "Defaults: all linear layers, about 10 times the full learning rate, 1 to 3 epochs. Then let evals decide."
+ ],
+ "check": [
+  {
+   "q": "Your rank-8 adapter on attention layers learned little after one epoch at a learning rate of 2e-5. What do you change first?",
+   "options": [
+    "Raise the rank to 256, so that the adapter has room to learn more",
+    "Raise the learning rate toward 2e-4, and adapt all linear layers",
+    "Train for 10 more epochs, and keep the rate at 2e-5",
+    "Switch to full fine-tuning, because LoRA cannot learn this task"
+   ],
+   "answer": 1,
+   "why": "2e-5 is a rate for full fine-tuning. LoRA wants about 10 times more, and all layers work better."
+  },
+  {
+   "q": "You serve 30 fine-tunes of one base model, one for each customer. Which setup fits best?",
+   "options": [
+    "30 merged models, one per GPU",
+    "One model trained on the data of all 30 customers together",
+    "QLoRA at serving time, to quantize each customer model",
+    "One base model with 30 adapters, picked per request"
+   ],
+   "answer": 3,
+   "why": "Adapters are small and share the base. Multi-LoRA serving exists for this case."
+  },
+  {
+   "q": "A teammate loads your adapter for a Qwen model onto a Llama model of the same size. What happens?",
+   "options": [
+    "It works, because the sizes match and both models are transformers",
+    "It runs slower, and it gives the same answers as on the Qwen model it came from",
+    "It fails or behaves erratically, because an adapter fits only its exact base",
+    "Ollama converts it automatically to fit the Llama model at load time"
+   ],
+   "answer": 2,
+   "why": "The adapter is a change to specific weights. On another model, those weights do not exist, or they mean something else."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Two findings from [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) are good to know for interviews.\n\nFirst, reinforcement learning needs very little capacity. In their RL tests, even a rank-1 adapter matched full fine-tuning. Their explanation: an RL episode carries only about one bit of information back to the model, roughly \"did it work?\". Supervised data carries far more per example, so it needs more rank. This is one reason why hosted LoRA services pair well with RL.\n\nSecond, LoRA is cheaper per step. It used about two thirds of the compute of full fine-tuning per training pass, and it also saves memory.\n\nThe scale factor deserves a closer look. PEFT multiplies the update by alpha / r. If you double r and keep alpha fixed, the effect of each direction shrinks. [The PEFT guide](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) also offers `use_rslora=True`, which scales by alpha / √r instead. That keeps the size of the update more stable when you change the rank.\n\nOn [Latent Space](https://www.latent.space/p/why-rl-won-kyle-corbitt-openpipe), Kyle Corbitt calls LoRA adapters \"underrated\" in production. The reasons connect to this lesson:\n\n- Many adapters share one base, so a server can hold dozens.\n- Each adapter is a small file that you can version and roll back.\n- A merge removes the extra latency when you need only one adapter.\n\nAn interview answer to \"Explain LoRA and QLoRA\" covers:\n\n- the frozen base plus a low-rank update B × A, scaled by alpha / r\n- B starts at zero, so training starts from the behavior of the base model\n- a merge for zero added latency, or separate adapters for many tenants\n- QLoRA: a 4-bit NF4 base with LoRA on top, which trades training time for memory\n- practical settings: all layers, and a learning rate about 10 times that of full fine-tuning\n- the limit: LoRA learns less on very large datasets, and it also forgets less ([Biderman et al.](https://arxiv.org/abs/2405.09673))"
+ },
+ "sources": [
+  {
+   "title": "LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)",
+   "url": "https://arxiv.org/abs/2106.09685"
+  },
+  {
+   "title": "LoRA conceptual guide (Hugging Face PEFT)",
+   "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora"
+  },
+  {
+   "title": "LoRA Without Regret (Thinking Machines, Sep 2025)",
+   "url": "https://thinkingmachines.ai/blog/lora/"
+  },
+  {
+   "title": "Practical Tips for Finetuning LLMs Using LoRA (Sebastian Raschka)",
+   "url": "https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d5",
+   "idea": "In each layer, attention makes a query, a key and a value vector for every token. A feed-forward network then works on each token on its own."
+  },
+  {
+   "id": "w11d2",
+   "idea": "A weight takes about 2 bytes in bf16, and about half a byte at 4 bits. Quantization rounds weights to fewer bits to save memory."
+  },
+  {
+   "id": "w11d3",
+   "idea": "Fine-tuning trains a model further on your own examples, and its weights move. It suits stable habits, such as labels and format."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why full training does not fit",
+   "What the two thin grids do",
+   "What moves in the training",
+   "What the rank limits",
+   "How LoRA and QLoRA save memory",
+   "When to keep an adapter, and when to merge it"
+  ],
+  "steps": [
+   {
+    "t": "Too heavy to train",
+    "sec": 0,
+    "b": "Nina wants one label for each message, but the model writes a long text. Full training moves every weight, so the computer keeps notes for each one. That needs 32 gigabytes, and her computer can use only about 27.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Training needs about 16 bytes for each weight. Serving needs 2 or less."
+    ]
+   },
+   {
+    "t": "A small add-on",
+    "sec": 1,
+    "b": "For a bus number far away, Nina gets glasses, and nobody changes her eye. LoRA does the same: the model stays frozen, and a small adapter stands beside it. The adapter has two thin grids, and their product gives a small correction.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One grid starts at zero, so the training starts with no change."
+    ]
+   },
+   {
+    "t": "Train only the add-on",
+    "sec": 2,
+    "b": "The training shows the model 192 messages, each with the right label. After each small group, only the numbers of the adapter move. On new messages, 40 of 48 labels are right, and the model itself did not change.",
+    "c": [
+     "tip",
+     "Tip",
+     "Stop when the loss on new messages does not become smaller."
+    ]
+   },
+   {
+    "t": "How much the rank holds",
+    "sec": 3,
+    "b": "The rank says how many pairs of a column and a row the adapter has. One test task needs two kinds of change, and rank 1 learns only half of it. Rank 2 learns all of it, and a higher rank only adds more numbers.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Rank is a limit for what fits. More rank than the task needs does not help."
+    ]
+   },
+   {
+    "t": "Now the training fits",
+    "sec": 4,
+    "b": "The frozen weights need no notes, so LoRA needs only about 4 gigabytes. QLoRA also stores the frozen weights in 4 bits, and it needs about 1.5. The results inside the layers come on top, so a real run used almost 15.",
+    "c": [
+     "tip",
+     "Tip",
+     "QLoRA saves memory, but the training takes longer."
+    ]
+   },
+   {
+    "t": "Keep it or merge it",
+    "sec": 5,
+    "b": "The adapter is one small file, and it works only with its own model. Nina can keep it beside the model, so one model can do many jobs. Or she adds it to the weights one time, and this is called a merge.",
+    "c": [
+     "next",
+     "Rule",
+     "Try a longer prompt before you train. In our test, it got 37 of 48, and the adapter got 40."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Nina wants the model on her computer to give each message one label, and it writes long texts. Training can teach it this habit. But a full training needs 32 GB, and that does not fit.",
+ "video": "w11d4-concept"
+}

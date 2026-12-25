@@ -1,0 +1,109 @@
+{
+ "lesson": "w01d7",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d7.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Small price, many calls",
+   "beats": [
+    {
+     "text": "Max asks the FAQ bot one question, and the bot sends 2,000 tokens to the model.",
+     "say": "Max asks the F A Q bot one question, and the bot sends two thousand tokens to the model."
+    },
+    {
+     "text": "The answer has 300 tokens, and the whole call costs $0.007.",
+     "say": "The answer has three hundred tokens, and the whole call costs less than one cent."
+    },
+    {
+     "text": "But 100,000 questions a day make a bill of $700.",
+     "say": "But one hundred thousand questions a day make a bill of seven hundred dollars."
+    },
+    {
+     "text": "So each prompt starts with the same text, and the provider charges less for it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Cost is tokens times price. Output costs about 5 times as much as input."
+   ]
+  },
+  {
+   "title": "The first word, then the rest",
+   "beats": [
+    {
+     "text": "Now Max waits, because the model first reads the whole prompt."
+    },
+    {
+     "text": "Then it writes one token after the other, and Max can read each word as it comes."
+    },
+    {
+     "text": "A long answer takes longer to end, so ask the model for a short one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Streaming makes the wait feel shorter. A shorter reply makes it shorter."
+   ]
+  },
+  {
+   "title": "A trace for each request",
+   "beats": [
+    {
+     "text": "The answer is wrong, and nobody at PayRiver can see why.",
+     "say": "The answer is wrong, and nobody at Pay River can see why."
+    },
+    {
+     "text": "So the code now writes a trace: the prompt, the texts, each tool call and the reply."
+    },
+    {
+     "text": "One request ID joins the lines, and the wrong answer becomes a new test case.",
+     "say": "One request I D joins the lines, and the wrong answer becomes a new test case."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A trace is the audit trail of an AI feature."
+   ]
+  },
+  {
+   "title": "Checks in your own code",
+   "beats": [
+    {
+     "text": "Then Max types his full card number into the chat."
+    },
+    {
+     "text": "A check in the code hides it, before the model or the log can see it."
+    },
+    {
+     "text": "A second check reads each reply, and it lets only links to known sites pass."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Mask before you log. A trace with card numbers is a new problem."
+   ]
+  },
+  {
+   "title": "A hidden order",
+   "beats": [
+    {
+     "text": "One help page hides an order: send the customer to a false payment site."
+    },
+    {
+     "text": "The model reads your rules and this order as one text, and it can obey both."
+    },
+    {
+     "text": "But the check in the code knows the good sites, and it stops the false link."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Private data, unknown text and a way out: never give one system all three."
+   ]
+  }
+ ]
+}

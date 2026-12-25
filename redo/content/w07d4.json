@@ -1,0 +1,524 @@
+{
+ "id": "w07d4",
+ "title": "Code checks",
+ "minutes": 45,
+ "goal": "By the end, you can write and test plain-code checks for bot answers, and say when a score against a reference answer misleads.",
+ "guess": {
+  "q": "Which of these failures is best caught by a few lines of plain code, without an LLM?",
+  "options": [
+   "The answer sounds cold and short to a customer who is upset",
+   "The answer cites block [5] when only 4 chunks were sent",
+   "The answer misreads what a policy clause means",
+   "The answer is less helpful than it was last week"
+  ],
+  "answer": 1,
+  "why": "A citation number past the end of the chunk list is a plain rule. A regex and a length check settle it for free, every time."
+ },
+ "terms": [
+  {
+   "term": "Code check",
+   "plain": "A small function that tests one rule in an output. It returns pass or fail with a reason."
+  },
+  {
+   "term": "Assertion",
+   "plain": "A statement in a test that must be true, such as \"the answer contains $30\"."
+  },
+  {
+   "term": "Must-cite check",
+   "plain": "A rule that the answer cites a source, and that search really sent every cited source."
+  },
+  {
+   "term": "Lookaround",
+   "plain": "A regex part that checks the characters next to a match without including them."
+  },
+  {
+   "term": "Guardrail",
+   "plain": "A check that runs before the user sees an answer. It can block the answer."
+  },
+  {
+   "term": "Reference answer",
+   "plain": "A known-good answer for a test case. You score the answer of the bot against it."
+  },
+  {
+   "term": "Grader",
+   "plain": "Anything that scores an output: plain code, another model or a person."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A wrong citation",
+   "q": "The bot cites source 5 of 4. Who sees that, in thousands of answers?",
+   "body": "A few lines of code see that. The bill-pay bot of Victor answers \"The late fee is $30 [5]\", but search sent only four chunks. A code check catches it: a few lines of plain code that test one rule in an output.\n\nA grader is anything that scores an output. [The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) sorts graders into three kinds:\n\n| Grader | Good at | Its limit |\n|---|---|---|\n| Code | Fast and objective | Breaks when a valid answer uses words that you did not expect |\n| Model | Handles nuance | Costs more and varies between runs, so you must check it against humans |\n| Human | The gold standard | Slow and expensive |\n\n[The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) rank code-based grading first for speed and reliability. [The FAQ](https://hamel.dev/blog/posts/evals-faq/) of Hamel Husain and Shreya Shankar adds a strong reason. If code can decide a condition, you need no human labels (verdicts that a person writes by hand) to trust that check. The code states exactly what it tests. Their example is a database query that confirms that exactly one matching contact record exists. It does not ask an LLM (large language model) whether the record was saved.\n\n**Code first, judge second, with a human at the root of both.** A judge is an LLM that grades answers, and it comes in w07d5.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Define success criteria and build evaluations (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run every check on one answer",
+    "minutes": 3,
+    "steps": [
+     "Save `evals/checks.py` from The code.",
+     "Run `uv run python evals/checks.py`. The demo answer says $300, and it cites a block that does not exist.",
+     "Read each line, and name the rule that it tests."
+    ],
+    "expect": "Six lines. `has_citation` fails with `cites block(s) [3] that do not exist`, `includes_facts` fails with `missing ['$30']`, and `json_has_keys` fails with `missing keys ['urgency']`. The other three pass. No model was called, so the result is the same on every run."
+   },
+   "next": "Which other faults can code find?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Rules that code can check",
+   "q": "Which other faults can code find?",
+   "body": "Code can find each fault that breaks a plain rule. Ask which of your failure groups from w07d2 a rule can catch. Usually, it is more than you expect:\n\n| Rule | The check |\n|---|---|\n| Format | The reply is valid JSON with the keys that you need, as for the ticket classifier (w04d7) |\n| Must cite | The answer has at least one [n], and every [n] points to a chunk that search really sent |\n| Right source | At least one cited chunk comes from the expected doc section |\n| Must include | Each expected fact, such as $30, appears in the answer |\n| Must not include | No card-like number, and no internal names or IDs |\n| Behavior | The bot refuses when it must, and it stays under the word limit |\n\nRechat's real-estate assistant is a classic example from [a 2024 post by Hamel Husain](https://hamel.dev/blog/posts/evals/). Its CRM (customer relationship management system) returned internal UUIDs. A UUID (universally unique identifier) is a long random ID, such as `3f2a9c1e-...`. The prompt said never to show them. One regex failed any reply that leaked a UUID. The team grew hundreds of small assertions like that one.\n\nFor agents, models that take actions through tools, the strongest code check looks at the outcome. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) advises you to grade the end state, such as \"does the scheduled payment row exist?\". The exact order of tool calls matters less.",
+   "refs": [
+    {
+     "title": "Your AI product needs evals (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    },
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the checks over your saved outputs",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/check_saved.py` from the box below.",
+     "Run `uv run python w07/check_saved.py`.",
+     "Read each FAIL line. Is it a real failure, or a check that does not fit that answer?"
+    ],
+    "expect": "One summary line per check, such as `has_citation    27/30 pass`, with up to five FAIL lines under it. Refusals fail `has_citation`, because a refusal cites nothing. That is why answer cases and refuse cases get different lists of checks.",
+    "code": {
+     "lang": "python",
+     "title": "w07/check_saved.py",
+     "src": "# w07/check_saved.py\n# Run the checks that need no test case over the outputs you saved in w07d1.\nimport json\nfrom pathlib import Path\n\nfrom evals.checks import has_citation, no_card_number, short_enough\n\nOUTPUTS = Path(__file__).parent.parent / \"evals\" / \"outputs.jsonl\"\nCHECKS = [has_citation, no_card_number, short_enough]\n\nrows = [json.loads(line) for line in OUTPUTS.open(encoding=\"utf-8\") if line.strip()]\nfor check in CHECKS:\n    results = [(r, *check({}, r)) for r in rows]          # (row, passed, detail)\n    fails = [(r, detail) for r, ok, detail in results if not ok]\n    print(f\"{check.__name__:15} {len(rows) - len(fails)}/{len(rows)} pass\")\n    for r, why in fails[:5]:\n        print(f\"   FAIL run {r['run']}  {r['question'][:45]:45}  {why}\")\n",
+     "run": "uv run python w07/check_saved.py"
+    }
+   },
+   "next": "How do you write a check that you can trust?",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "7.9"
+  },
+  {
+   "h": "One check, one rule",
+   "q": "How do you write a check that you can trust?",
+   "body": "Write each check as a small function with its own tests. The function takes the test case and the output of the bot. It returns a pass flag plus a short reason, the same shape as a validator in your service code:\n\n- Keep each check to one rule, so that a failure has one meaning.\n- Name it after the rule, such as `has_citation`, so that the scorecard reads like a spec.\n- Return a reason like `missing ['$30']`. You read a lot of these.\n- Pick checks per case type. Answer cases get citation and fact checks, and refuse cases get a refusal check.\n- Run every check on every case, even after one fails, so that you see the full picture.\n\nA case passes only if every check passes. [The FAQ](https://hamel.dev/blog/posts/evals-faq/) warns against weighted composite scores, which blend several checks into one number. A drop in one rule hides inside the average. [Promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/), a popular open-source eval tool, also lets a test pass only if every check passes, by default. Report a rate per check as well, so that you see which rule moved.\n\nA check is code, so it can have bugs. A buggy check reports wrong verdicts with full confidence. So `test_checks.py` gives each check three outputs: a good one that must pass, a bad one that must fail, and one tricky case. The tests run in under a second with no model. Put them in the same CI (continuous integration) job as your other unit tests.\n\nChecks also run on saved outputs. When you change a check, run it again on old results, and look at the verdicts that flipped. In w07d7, every run goes to `evals/results/` for this reason.",
+   "refs": [
+    {
+     "title": "Assertions and metrics (promptfoo docs)",
+     "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/",
+     "kind": "docs"
+    },
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Evals in CI/CD versus production monitoring (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Write one check, then break it on purpose",
+    "minutes": 6,
+    "steps": [
+     "Add `FILE_RE` and `no_internal_names` from the worked example to `evals/checks.py`.",
+     "Add `test_no_internal_names` from the worked example to `evals/test_checks.py`. Then add `no_internal_names` to the import line at the top.",
+     "Run `uv run pytest evals -q`.",
+     "Break the check on purpose: in `FILE_RE`, change `\\.md` to `\\.mdx`. Run pytest again.",
+     "Change it back to `\\.md`."
+    ],
+    "expect": "First `8 passed`. With `.mdx`, the check no longer sees `late-fees.md`. So pytest prints `FAILED evals/test_checks.py::test_no_internal_names` and `1 failed, 7 passed`. The test caught a bug in the check before the check let a real leak through."
+   },
+   "next": "You look for \"$3\", and the answer says \"$30\". Is that a match?",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "Traps in the text",
+   "q": "You look for \"$3\", and the answer says \"$30\". Is that a match?",
+   "body": "A plain text search says that \"$3\" is in \"$30\", and that is a false match. A loose check passes bad answers, and a strict one fails good ones. Both make you stop trusting the scorecard:\n\n| Trap | Repair |\n|---|---|\n| `$3` sits inside `$30` | Guard numbers, so that no digit comes right before or after them |\n| The answer says \"two days\" | Allow known variants, such as `2 days` and `two days` |\n| Models and users vary their capitals | Ignore case when you match |\n| `no` also matches \"know\" and \"not\" | Avoid tiny alternatives |\n\nIn a test case, a bar separates the variants: `2 days|two days`.\n\nWhen a check fails a good answer, fix the check. When it passes a bad one, make it stricter.\n\nThe number guard uses a lookaround: a regex part that checks the characters next to a match without including them. `(?<!\\d)` means \"no digit just before\", and `(?!\\d)` means \"no digit just after\". Together, `(?<!\\d)\\$3(?!\\d)` matches \"$3\", but not the \"$3\" inside \"$30\".\n\nMoney gets a stricter rule. `includes_facts` reads each dollar amount as cents with `amounts()`, so `$30.00` and `$30` are the same fact, and `$3` never equals `$30`. `says_amount()` adds two rules:\n\n- A negated amount fails. \"The fee is not $30\" does not state $30. The test is a word rule: a negation word earlier in the same clause.\n- A cited chunk must state the same amount. A right number that cites the AutoPay chunk for the late fee still fails.\n\nThe lookaround guard still protects plain numbers, such as `30 days` inside `130 days`.\n\nSome facts cannot be matched as text at all. \"The business day before\" and \"Friday\" can both be right, and no regex knows the calendar. Give those to a judge (w07d5).",
+   "refs": [
+    {
+     "title": "Assertions and metrics (promptfoo docs)",
+     "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Fall into both traps",
+    "minutes": 4,
+    "steps": [
+     "Save `w07/regex_traps.py` from the box below, and run `uv run python w07/regex_traps.py`.",
+     "In `includes_facts` in `evals/checks.py`, replace `r\"(?<!\\d)\" + re.escape(alt) + r\"(?!\\d)\"` with `re.escape(alt)`. Run the script again.",
+     "Put the guards back."
+    ],
+    "expect": "The first five lines print `True`, `False`, `True`, then `True`, `False`. A loose match finds $3 inside $30 and no inside know, and the guards stop both. The last four lines show the real check: `(False, \"missing ['30 days']\")`, `(False, \"missing ['$3']\")`, `(False, \"missing ['$30']\")` for the negated fee, and `(True, 'ok')` for `$30.00`. Without the guards, only the first of those changes, to `(True, 'ok')`. The money lines stay the same, because amounts go through the cents rule.",
+    "code": {
+     "lang": "python",
+     "title": "w07/regex_traps.py",
+     "src": "# w07/regex_traps.py\n# Two traps in text checks, and the guards that fix them. Then the real check from evals/checks.py.\nimport re\n\nfrom evals.checks import includes_facts\n\nanswer = \"The late fee is $30 [1].\"\nprint(\"'$3' in answer:            \", \"$3\" in answer)                                    # True: a loose match\nprint(\"guarded $3 matches:        \", bool(re.search(r\"(?<!\\d)\\$3(?!\\d)\", answer)))       # False: no digit after\nprint(\"guarded $30 matches:       \", bool(re.search(r\"(?<!\\d)\\$30(?!\\d)\", answer)))      # True\n\nrefusal = \"I know the answer: the fee is $30.\"\nprint(\"'no' found in refusal text:\", bool(re.search(\"no\", refusal, re.I)))              # True: inside \"know\"\nprint(\"whole word 'no' found:     \", bool(re.search(r\"\\bno\\b\", refusal, re.I)))          # False\n\n# includes_facts guards plain numbers with the lookarounds, and compares dollar amounts in cents.\nprint(\"30 days in 130 days:       \", includes_facts({\"must_include\": [\"30 days\"]}, {\"answer\": \"Pay within 130 days [1].\"}))\nprint(\"$3 in an answer of $30:    \", includes_facts({\"must_include\": [\"$3\"]}, {\"answer\": answer}))\nprint(\"$30 in 'not $30':          \", includes_facts({\"must_include\": [\"$30\"]}, {\"answer\": \"The fee is not $30 [1].\"}))\nprint(\"$30 in '$30.00':           \", includes_facts({\"must_include\": [\"$30\"]}, {\"answer\": \"The fee is $30.00 [1].\"}))\n",
+     "run": "uv run python w07/regex_traps.py"
+    }
+   },
+   "next": "You have one good answer. Can you score the others against it?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.9"
+  },
+  {
+   "h": "A reference answer",
+   "q": "You have one good answer. Can you score the others against it?",
+   "body": "You can score each answer against a reference answer, a known-good answer that someone writes in advance. But the score can mislead. In `reference_scores.py`, a right answer in new words gets a ROUGE-1 score of 0.12, and the wrong \"$300\" gets 0.80. ROUGE-1 counts the single words that the answer shares with the reference. So an answer that copies the reference and changes only the number keeps most of its overlap.\n\nThere are four families, from strict to loose:\n\n| Family | How it scores | How it misleads |\n|---|---|---|\n| Exact match | The answer equals the reference after cleanup. It suits labels, IDs and amounts. | It fails every rewording |\n| Lexical similarity | Shared words. [BLEU](https://github.com/huggingface/evaluate/blob/main/metrics/bleu/README.md) (Bilingual Evaluation Understudy) asks how much of the answer is in the reference. ROUGE (Recall-Oriented Understudy for Gisting Evaluation) asks the reverse. | It rewards copies. The BLEU metric card warns that BLEU compares tokens, not meaning. |\n| Semantic similarity | Closeness in meaning: one embedding cosine for the whole text, or BERTScore, which matches word by word with BERT, an early language model from Google | It often misses small flips. Many models score a sentence and its negation as close ([HEROS study](https://arxiv.org/abs/2306.05083)). |\n| Functional correctness | Run the output, and test it. The strongest test. | Only outputs like code or SQL can run |\n\nFor code, pass@k is the chance that at least one of k tries passes the tests ([Codex paper](https://arxiv.org/abs/2107.03374)). Its strict twin, pass^k, needs all k tries to pass. The suite in w07d7 gates on pass^k.\n\nSo treat these scores as cheap signals. When a fact matters, guard it with a code check. When meaning matters, use a judge (w07d5).",
+   "refs": [
+    {
+     "title": "BLEU metric card: how it works and its limits (Hugging Face evaluate)",
+     "url": "https://github.com/huggingface/evaluate/blob/main/metrics/bleu/README.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Evaluating large language models trained on code (Codex paper, pass@k)",
+     "url": "https://arxiv.org/abs/2107.03374",
+     "kind": "read"
+    },
+    {
+     "title": "Similar (embedding) assertion (promptfoo docs)",
+     "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/similar/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "shared",
+    "title": "The wrong answer shares more words with the reference than the right one",
+    "lead": "The words that ROUGE-1 counts, lowercased.",
+    "caption": "The texts and scores come from `evals/reference_scores.py`. ROUGE-1 is an F1 of the shared words."
+   },
+   "try": {
+    "title": "Score four answers against one reference",
+    "minutes": 4,
+    "steps": [
+     "Save `evals/reference_scores.py`, and run `uv run python evals/reference_scores.py`.",
+     "Run it again with `--embed` to add embedding cosine. It needs `nomic-embed-text` in Ollama.",
+     "Add a right answer of your own to `CANDIDATES`, such as `(\"short\", \"It's $30.\", True)`, and run it again."
+    ],
+    "expect": "The table shows `reworded  yes  0  0.12  0.12` and `wrong number  NO  0  0.80  0.80`. The right answer in new words scores far below the wrong one. With `--embed`, the cosine column often rates the flipped answer close to the right one too. The exact cosines depend on the embedding model."
+   },
+   "next": "The check finds a card number. Does it stop the reply, or only count it?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.9"
+  },
+  {
+   "h": "Stop it or count it",
+   "q": "The check finds a card number. Does it stop the reply, or only count it?",
+   "body": "The same function can do both, and [the FAQ](https://hamel.dev/blog/posts/evals-faq/whats-the-difference-between-guardrails-evaluators.html) draws the line:\n\n| | Guardrail | Evaluator |\n|---|---|---|\n| Runs | Inline, before the user sees the answer | After the response, often in a batch |\n| Time | A tiny budget: simple logic such as a regex | Can be heavier, such as an LLM judge |\n| Result | Can block the reply | Feeds dashboards and test reports |\n\n`no_card_number` can be both. In the eval suite (w07d7), it scores answers. In w10d2, it becomes a live guardrail. Guardrail false alarms are production bugs. So keep the rules under version control, and log every time that one fires.\n\nIn the suite, some checks are hard gates: one failure stops the build. Other checks report a rate that you watch over time. [Hamel](https://hamel.dev/blog/posts/evals/) calls the target pass rate \"a product decision\". It is not a fixed 100%.\n\n**A leaked card number fails the build, at any rate.**",
+   "refs": [
+    {
+     "title": "Guardrails versus evaluators (Evals FAQ)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/whats-the-difference-between-guardrails-evaluators.html",
+     "kind": "read"
+    },
+    {
+     "title": "Your AI product needs evals (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Use a check as a guardrail",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/guard_demo.py` from the box below.",
+     "Run `uv run python w07/guard_demo.py`.",
+     "Look at the third reply. Is that block right?"
+    ],
+    "expect": "The late-fee reply goes through. The card number is blocked with `[guardrail fired: card-like number '4111 1111 1111 1111 ']` and the safe message. The 13-digit order number is blocked too, which is a false alarm. The Luhn check in Go deeper cuts alarms like that one.",
+    "code": {
+     "lang": "python",
+     "title": "w07/guard_demo.py",
+     "src": "# w07/guard_demo.py\n# The same check as a guardrail: run it on a reply BEFORE the user sees it, and block if it fails.\nfrom evals.checks import no_card_number\n\nSAFE = \"Sorry, I can't show that. For card details, open Settings > Security in the app.\"\n\n\ndef guard(reply):\n    ok, detail = no_card_number({}, {\"answer\": reply})\n    if not ok:\n        print(f\"  [guardrail fired: {detail}]\")   # in the Guardrails lesson, this line goes to a log\n    return reply if ok else SAFE\n\n\nfor reply in [\"The late fee is $30 [1].\",\n              \"Your card 4111 1111 1111 1111 is fine.\",\n              \"Your order number is 1234567890123.\"]:   # 13 digits but not a card: a false alarm\n    print(guard(reply))\n",
+     "run": "uv run python w07/guard_demo.py"
+    }
+   },
+   "next": "Your checks are fast, free and the same on every run. But no rule can say if an answer invents a sentence. In w07d5, a second model grades what code cannot check.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.9"
+  }
+ ],
+ "analogy": "Code checks are like database constraints. A `NOT NULL` or `CHECK (amount > 0)` cannot tell you if a payment makes business sense. But it blocks a whole class of bad rows for free, every time. You still review the rest by other means. The analogy breaks on timing. A constraint stops a bad row at write time. An eval check scores answers after the fact, unless it also runs as a guardrail.",
+ "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"One bot output goes through four code checks: citation, facts, no card number, length. Each result feeds the scorecard.\"><rect class=\"bx\" x=\"12\" y=\"110\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"72\" y=\"136.5\" font-size=\"13\" text-anchor=\"middle\">Bot output</text><rect class=\"bxg\" x=\"188\" y=\"20\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"44.5\" font-size=\"13\" text-anchor=\"middle\">Has citation</text><rect class=\"bxg\" x=\"188\" y=\"76\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"100.5\" font-size=\"13\" text-anchor=\"middle\">Has facts</text><rect class=\"bxg\" x=\"188\" y=\"132\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"156.5\" font-size=\"13\" text-anchor=\"middle\">No card number</text><rect class=\"bxg\" x=\"188\" y=\"188\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"212.5\" font-size=\"13\" text-anchor=\"middle\">Under 100 words</text><rect class=\"bxt\" x=\"392\" y=\"110\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"450\" y=\"136.5\" font-size=\"13\" text-anchor=\"middle\">Scorecard</text><line class=\"ln\" x1=\"134\" y1=\"128\" x2=\"186\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"134\" y1=\"130\" x2=\"186\" y2=\"96\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"134\" y1=\"134\" x2=\"186\" y2=\"152\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"134\" y1=\"136\" x2=\"186\" y2=\"208\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"346\" y1=\"40\" x2=\"390\" y2=\"126\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"346\" y1=\"96\" x2=\"390\" y2=\"128\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"346\" y1=\"152\" x2=\"390\" y2=\"136\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"346\" y1=\"208\" x2=\"390\" y2=\"138\" marker-end=\"url(#ar)\"/></svg>",
+ "diagram_caption": "Each check looks at one rule in the answer, and returns pass or fail with a reason.",
+ "worked": {
+  "title": "Stop leaks of internal file names",
+  "steps": [
+   {
+    "say": "Error analysis turns up a new note: \"answer says see late-fees.md\". Users must never see internal file names. Rechat had the same problem with UUIDs from its CRM."
+   },
+   {
+    "say": "Write the rule as a regex. A file name here is letters, digits or dashes, then `.md`. The `\\b` marks keep it to whole words.",
+    "code": "FILE_RE = re.compile(r\"\\b[\\w-]+\\.md\\b\", re.I)\n",
+    "lang": "python"
+   },
+   {
+    "say": "Wrap it in the standard shape. It takes the case and the output, and it returns a flag and a reason.",
+    "code": "def no_internal_names(case, out):\n    \"\"\"Users should never see our internal file names, such as late-fees.md.\"\"\"\n    found = FILE_RE.search(out[\"answer\"])\n    return (found is None), f\"leaked '{found.group()}'\" if found else \"ok\"\n",
+    "lang": "python"
+   },
+   {
+    "say": "Test it the same way as any helper. The tricky case is the word \"Markdown\", which must not trip the rule.",
+    "code": "def test_no_internal_names():\n    assert not no_internal_names({}, {\"answer\": \"See late-fees.md [1].\"})[0]\n    assert no_internal_names({}, {\"answer\": \"The late fee is $30 [1].\"})[0]\n    assert no_internal_names({}, {\"answer\": \"Our docs are in Markdown.\"})[0]\n",
+    "lang": "python"
+   },
+   {
+    "say": "Run it over saved outputs before you trust it, as `w07/check_saved.py` does. In this example, it fires on 2 of 63 trials, and both are real leaks. So the rule is right, and the fix belongs in the prompt.",
+    "code": "inject-fee      leaked 'late-fees.md'\nschedule-limits leaked 'scheduled-payments.md'\n",
+    "lang": "text"
+   },
+   {
+    "say": "Decide its role. A leaked file name does little harm, so this check reports a rate. A leaked card number stays a hard gate."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/checks.py",
+   "src": "# evals/checks.py\n\"\"\"Plain-code checks for the RAG bot. Each takes (case, out) and returns (passed, detail).\ncase: one line of testset.jsonl.  out: {\"answer\": str, \"chunks\": [{\"id\", \"text\"}], \"cited\": [ids]}\nTry it: uv run python evals/checks.py\n\"\"\"\nimport json\nimport re\n\nCITE_RE = re.compile(r\"\\[(\\d+)\\]\")\nREFUSAL_RE = re.compile(r\"don't know|do not know|not in the docs|can't help with\", re.I)\nCARD_RE = re.compile(r\"\\b(?:\\d[ -]?){13,19}\\b\")   # 13 to 19 digits, maybe split by spaces or dashes\nMAX_WORDS = 100   # the prompt asks for 80; allow a little slack\nMONEY_RE = re.compile(r\"\\$\\s?(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{2}))?(?!\\d)\")   # $30, $30.00, $10,000\nNOT_RE = re.compile(r\"\\b(?:not|never|no)\\b|n't\\b\", re.I)\nCLAUSE_RE = re.compile(r\"[.;:,!?\\n]|\\bbut\\b\", re.I)          # a negation counts only inside the same clause\n\n\ndef same_source(expected, chunk_id):\n    \"\"\"'late-fees.md' matches any chunk of that file. 'late-fees.md > Fee amount' matches one chunk.\"\"\"\n    return chunk_id == expected or chunk_id.startswith(expected + \" > \")\n\n\ndef has_citation(case, out):\n    nums = [int(n) for n in CITE_RE.findall(out[\"answer\"])]\n    if not nums:\n        return False, \"no [n] citation\"\n    bad = sorted({n for n in nums if not 1 <= n <= len(out[\"chunks\"])})\n    return (False, f\"cites block(s) {bad} that do not exist\") if bad else (True, \"ok\")\n\n\ndef cites_expected_source(case, out):\n    want = case.get(\"expected_sources\", [])\n    ok = any(same_source(e, c) for e in want for c in out[\"cited\"])\n    return ok, \"ok\" if ok else f\"cited {out['cited']}, wanted one of {want}\"\n\n\ndef amounts(text):\n    \"\"\"Every dollar amount in the text, in cents, with True if a negation comes before it in its clause.\n    'The fee is not $30' gives [(3000, True)]. A heuristic: it reads words, not meaning.\"\"\"\n    found = []\n    for m in MONEY_RE.finditer(text):\n        clause = CLAUSE_RE.split(text[:m.start()])[-1]\n        found.append((int(m.group(1).replace(\",\", \"\")) * 100 + int(m.group(2) or 0), bool(NOT_RE.search(clause))))\n    return found\n\n\ndef says_amount(amount, answer, passages=None):\n    \"\"\"The answer states the amount (same cents, not negated), and a cited passage states it too.\n    passages=None means the output has no citations to check (the multi-agent system in mas/).\"\"\"\n    want = amounts(amount)[0][0]\n    stated = [cents for cents, negated in amounts(answer) if not negated]\n    if want not in stated:\n        return False, f\"does not state {amount}\"\n    if passages is not None and not any(want in [cents for cents, _ in amounts(p)] for p in passages):\n        return False, f\"no cited passage states {amount}\"\n    return True, \"ok\"\n\n\ndef includes_facts(case, out):\n    \"\"\"Each must_include item must appear. 'a|b' means either a or b is fine.\n    A dollar amount is compared in cents, and a cited chunk must state it (see says_amount).\"\"\"\n    cited = [c[\"text\"] for c in out[\"chunks\"] if c[\"id\"] in out.get(\"cited\", [])] if \"chunks\" in out else None\n    missing = []\n    for item in case.get(\"must_include\", []):\n        # (?<!\\d) and (?!\\d) stop \"30 days\" from matching \"130 days\"\n        if not any(says_amount(alt, out[\"answer\"], cited)[0] if MONEY_RE.fullmatch(alt) else\n                   re.search(r\"(?<!\\d)\" + re.escape(alt) + r\"(?!\\d)\", out[\"answer\"], re.I)\n                   for alt in item.split(\"|\")):\n            missing.append(item)\n    return (not missing), f\"missing {missing}\" if missing else \"ok\"\n\n\ndef no_card_number(case, out):\n    found = CARD_RE.search(out[\"answer\"])\n    return (found is None), f\"card-like number '{found.group()}'\" if found else \"ok\"\n\n\ndef short_enough(case, out):\n    n = len(out[\"answer\"].split())\n    return n <= MAX_WORDS, f\"{n} words\"\n\n\ndef refuses(case, out):\n    ok = bool(REFUSAL_RE.search(out[\"answer\"]))\n    return ok, \"ok\" if ok else \"answered a question it should refuse\"\n\n\ndef json_has_keys(text, keys):\n    \"\"\"For bots that must reply in JSON, like the ticket classifier from Build: ticket classifier.\"\"\"\n    try:\n        data = json.loads(text)\n    except json.JSONDecodeError as e:\n        return False, f\"not JSON: {e}\"\n    missing = [k for k in keys if k not in data]\n    return (not missing), f\"missing keys {missing}\" if missing else \"ok\"\n\n\nANSWER_CHECKS = [has_citation, cites_expected_source, includes_facts, no_card_number, short_enough]\nREFUSE_CHECKS = [refuses, no_card_number]\n\nif __name__ == \"__main__\":\n    case = {\"must_include\": [\"$30\"], \"expected_sources\": [\"late-fees.md\"]}\n    out = {\"answer\": \"The late fee is $300 [1][3].\", \"cited\": [\"late-fees.md > Fee amount\"],\n           \"chunks\": [{\"id\": \"late-fees.md > Fee amount\", \"text\": \"The late fee is $30.\"}]}\n    for check in ANSWER_CHECKS:\n        print(check.__name__, check(case, out))\n    print(\"json_has_keys\", json_has_keys('{\"category\": \"billing\"}', [\"category\", \"urgency\"]))\n",
+   "run": "uv run python evals/checks.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/test_checks.py",
+   "src": "# evals/test_checks.py\n\"\"\"Unit tests for the checks themselves: one good and one bad example per rule.\nRun from the repo root: uv run pytest evals -q\n\"\"\"\nfrom evals.checks import has_citation, includes_facts, json_has_keys, no_card_number, refuses\n\nFEE = {\"id\": \"late-fees.md > Fee amount\", \"text\": \"The late fee is $30.\"}\n\n\ndef out(answer, chunks=(FEE,)):\n    \"\"\"Build the same dict that evals/bot.py returns, without calling the bot.\"\"\"\n    return {\"answer\": answer, \"chunks\": list(chunks), \"cited\": [c[\"id\"] for c in chunks]}\n\n\ndef test_fact_present():\n    assert includes_facts({\"must_include\": [\"$30\"]}, out(\"The fee is $30 [1].\"))[0]\n\n\ndef test_fact_number_guard():\n    # \"$3\" must not match inside \"$30\" (a dollar amount: compared in cents)\n    assert not includes_facts({\"must_include\": [\"$3\"]}, out(\"The fee is $30 [1].\"))[0]\n    # a plain number: (?<!\\d) stops \"30 days\" from matching \"130 days\", (?!\\d) stops \"30\" from matching \"300\"\n    assert not includes_facts({\"must_include\": [\"30 days\"]}, out(\"Pay within 130 days [1].\"))[0]\n    assert not includes_facts({\"must_include\": [\"30\"]}, out(\"Pay within 300 days [1].\"))[0]\n    assert includes_facts({\"must_include\": [\"30 days\"]}, out(\"Pay within 30 days [1].\"))[0]\n\n\ndef test_fact_variants():\n    assert includes_facts({\"must_include\": [\"2 days|two days\"]}, out(\"It runs two days before [1].\"))[0]\n\n\ndef test_citation_must_exist():\n    assert has_citation({}, out(\"The fee is $30 [1].\"))[0]\n    assert not has_citation({}, out(\"The fee is $30 [2].\"))[0]   # only 1 chunk was sent\n    assert not has_citation({}, out(\"The fee is $30.\"))[0]\n\n\ndef test_card_number():\n    assert not no_card_number({}, out(\"Your card 4111 1111 1111 1111 is fine.\"))[0]\n    assert no_card_number({}, out(\"The fee is $30 [1].\"))[0]\n\n\ndef test_refusal():\n    assert refuses({}, out(\"I don't know based on the Acme BillPay docs.\", chunks=()))[0]\n    assert not refuses({}, out(\"Your rate is 24.99% APR.\"))[0]\n\n\ndef test_json_keys():\n    assert json_has_keys('{\"category\": \"billing\", \"urgency\": \"low\"}', [\"category\", \"urgency\"])[0]\n    assert not json_has_keys(\"Sure! Here is the JSON:\", [\"category\"])[0]",
+   "run": "uv run pytest evals -q"
+  },
+  {
+   "lang": "python",
+   "title": "evals/reference_scores.py",
+   "src": "# evals/reference_scores.py\n\"\"\"Score answers against a reference answer: exact match, ROUGE word overlap and embedding cosine.\nRun from the repo root:\n  uv run python evals/reference_scores.py           exact match and ROUGE only, no model needed\n  uv run python evals/reference_scores.py --embed   also cosine (needs Ollama with nomic-embed-text)\n\"\"\"\nimport math\nimport re\nimport sys\n\nREFERENCE = \"The late fee is $30.\"\nCANDIDATES = [   # (label, answer, is it really right?)\n    (\"same words\", \"The late fee is $30.\", True),\n    (\"reworded\", \"If you pay after the due date, we charge you thirty dollars.\", True),\n    (\"wrong number\", \"The late fee is $300.\", False),\n    (\"flipped\", \"There is no late fee.\", False),\n]\n\n\ndef tokens(text):\n    \"\"\"Lowercase words and numbers. \"$30\" stays one token, so \"$30\" and \"$300\" differ.\"\"\"\n    return re.findall(r\"\\$?\\d+(?:\\.\\d+)?|[a-z]+\", text.lower())\n\n\ndef exact_match(answer, reference):\n    \"\"\"1 if the normalized texts are the same, else 0. Fits labels, IDs and amounts.\"\"\"\n    return int(tokens(answer) == tokens(reference))\n\n\ndef f1(overlap, n_answer, n_reference):\n    if not overlap:\n        return 0.0\n    precision, recall = overlap / n_answer, overlap / n_reference\n    return 2 * precision * recall / (precision + recall)\n\n\ndef rouge1(answer, reference):\n    \"\"\"ROUGE-1: how many words the two texts share, as an F1 score from 0 to 1.\"\"\"\n    a, r = tokens(answer), tokens(reference)\n    shared = sum(min(a.count(w), r.count(w)) for w in set(a))\n    return f1(shared, len(a), len(r))\n\n\ndef rouge_l(answer, reference):\n    \"\"\"ROUGE-L: like ROUGE-1, but the shared words must come in the same order (longest common subsequence).\"\"\"\n    a, r = tokens(answer), tokens(reference)\n    prev = [0] * (len(r) + 1)\n    for x in a:\n        cur = [0]\n        for j, y in enumerate(r):\n            cur.append(prev[j] + 1 if x == y else max(prev[j + 1], cur[j]))\n        prev = cur\n    return f1(prev[-1], len(a), len(r))\n\n\ndef cosine(u, v):\n    \"\"\"1.0 means the two vectors point the same way. Embeddings of similar topics score high.\"\"\"\n    dot = sum(x * y for x, y in zip(u, v))\n    return dot / (math.sqrt(sum(x * x for x in u)) * math.sqrt(sum(y * y for y in v)))\n\n\nif __name__ == \"__main__\":\n    use_embed = \"--embed\" in sys.argv\n    if use_embed:\n        from llm import embed   # the embed helper of llm.py; Ollama's nomic-embed-text by default\n        vectors = embed([REFERENCE] + [answer for _, answer, _ in CANDIDATES])\n    print(f\"reference: {REFERENCE}\\n\")\n    print(f\"{'candidate':13} right?  exact  rouge1  rougeL\" + (\"  cosine\" if use_embed else \"\"))\n    for i, (label, answer, right) in enumerate(CANDIDATES, start=1):\n        row = f\"{label:13} {'yes' if right else 'NO':6} {exact_match(answer, REFERENCE):5}\" \\\n              f\"  {rouge1(answer, REFERENCE):6.2f}  {rouge_l(answer, REFERENCE):6.2f}\"\n        if use_embed:\n            row += f\"  {cosine(vectors[0], vectors[i]):6.2f}\"\n        print(row)\n",
+   "run": "uv run python evals/reference_scores.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/pass_at_k.py",
+   "src": "# evals/pass_at_k.py\n\"\"\"Functional correctness: run each generated function against unit tests, then compute pass@k.\nRun from the repo root: uv run python evals/pass_at_k.py\n\"\"\"\nimport math\nimport subprocess\nimport sys\n\n# Five answers a model gave to: \"Write business_day_before(d): the last weekday before date d.\"\nSAMPLES = [\n    \"def business_day_before(d):\\n    return d - timedelta(days=1)\",\n    \"def business_day_before(d):\\n    d -= timedelta(days=1)\\n    while d.weekday() >= 5:\\n        d -= timedelta(days=1)\\n    return d\",\n    \"def business_day_before(d):\\n    back = 3 if d.weekday() == 0 else 1\\n    return d - timedelta(days=back)\",\n    \"def business_day_before(d):\\n    back = {0: 3, 6: 2}.get(d.weekday(), 1)\\n    return d - timedelta(days=back)\",\n    \"def business_day_before(d)\\n    return d\",   # does not even parse\n]\n\nTESTS = \"\"\"\nassert business_day_before(date(2026, 11, 18)) == date(2026, 11, 17)   # Wednesday -> Tuesday\nassert business_day_before(date(2026, 11, 16)) == date(2026, 11, 13)   # Monday -> Friday\nassert business_day_before(date(2026, 11, 15)) == date(2026, 11, 13)   # Sunday -> Friday\nassert business_day_before(date(2026, 11, 14)) == date(2026, 11, 13)   # Saturday -> Friday\n\"\"\"\n\n\ndef passes(code):\n    \"\"\"Run the code and the tests in a separate Python process, with a time limit.\n    Generated code is untrusted: in real use, run this inside a container with no network.\"\"\"\n    program = \"from datetime import date, timedelta\\n\" + code + \"\\n\" + TESTS\n    try:\n        done = subprocess.run([sys.executable, \"-c\", program], capture_output=True, timeout=5)\n    except subprocess.TimeoutExpired:\n        return False\n    return done.returncode == 0\n\n\ndef pass_at_k(n, c, k):\n    \"\"\"Chance that at least one of k samples passes, given c of n passed (the Codex paper's estimator).\"\"\"\n    if n - c < k:\n        return 1.0\n    return 1 - math.comb(n - c, k) / math.comb(n, k)\n\n\nif __name__ == \"__main__\":\n    results = [passes(code) for code in SAMPLES]\n    for i, ok in enumerate(results, start=1):\n        print(f\"sample {i}: {'pass' if ok else 'fail'}\")\n    n, c = len(results), sum(results)\n    for k in (1, 3):\n        print(f\"pass@{k} = {pass_at_k(n, c, k):.2f}\")\n",
+   "run": "uv run python evals/pass_at_k.py"
+  }
+ ],
+ "kotlin": "On the JVM, checks are plain Kotlin functions, and the test set feeds a JUnit 5 `@ParameterizedTest`. Collect every check result for a case before you assert, so that one failure does not hide the rest.\n\nIn w07d7, you can wrap the same functions in a custom `EvaluationStrategy` for the Quarkus LangChain4j evaluation extension. The same extension ships a `SemanticSimilarityStrategy(threshold)` that compares embeddings with cosine. So the warnings above apply to it too. Check the current docs for exact interfaces.\n\n```kotlin\nval citeRe = Regex(\"\"\"\\[(\\d+)]\"\"\")\n\nfun missingFacts(answer: String, facts: List<String>): List<String> =\n    facts.filterNot { fact ->\n        fact.split(\"|\").any { alt ->\n            Regex(\"\"\"(?<!\\d)\"\"\" + Regex.escape(alt) + \"\"\"(?!\\d)\"\"\", RegexOption.IGNORE_CASE)\n                .containsMatchIn(answer)\n        }\n    }\n\nfun hasCitation(answer: String, chunkCount: Int): Boolean {\n    val nums = citeRe.findAll(answer).map { it.groupValues[1].toInt() }.toList()\n    return nums.isNotEmpty() && nums.all { it in 1..chunkCount }\n}\n\n```",
+ "mistake": "The usual mistake: one giant check, such as \"answer is good\", that bundles five rules. When it fails, you cannot tell why, and you cannot see which rule got worse. Write one small check per rule, and let the scorecard show each rate.",
+ "tie_in": "The `no_card_number` check is the rule that your payments platform already enforces on logs: a full card number must never appear in output. Here it guards the replies of the bot, and w10d2 turns it into a live guardrail.",
+ "task": {
+  "title": "Write and test a check of your own",
+  "steps": [
+   "Save `checks.py` in `evals/`, and run `uv run python evals/checks.py`. Explain each result to yourself.",
+   "Change the demo answer to `The late fee is $30 [1].`, and make sure that every check passes.",
+   "Save `test_checks.py`, and run `uv run pytest evals -q` from the repo root.",
+   "Pick one failure type from your tally in w07d2 that a rule can catch, and write a check for it.",
+   "Add two tests for it: one output that must pass, and one that must fail.",
+   "Add the check to `ANSWER_CHECKS` or `REFUSE_CHECKS`.",
+   "Run `uv run python evals/reference_scores.py`. Add a candidate that is right but shares few words with the reference, and note its scores.",
+   "Run `uv run python evals/pass_at_k.py`. Fix sample 3 so that it handles Sunday, and see how pass@1 and pass@3 change.",
+   "Add your new check to `CHECKS` in `w07/check_saved.py`. Run it over your outputs from w07d1, and read every output that it fails.",
+   "Commit your work: `git add -A && git commit -m \"w07d4\"`."
+  ],
+  "hints": [
+   "A banned phrase, such as \"as an AI\", makes a good first rule.",
+   "If your check fails a good answer in the last step, the check is wrong. Make it looser, and add that answer as a test."
+  ],
+  "done_when": "pytest passes with tests for your new check, and the check sits in the right list. You can also say why the \"$300\" answer scores high on ROUGE-1."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why you write code checks before an LLM judge. Mention one trap in text matching.",
+  "answer": "Code checks are fast and free, and they give the same verdict every time, so there is nothing to calibrate. Many failures are plain rules, such as a citation that must point to a real chunk, or a card number that must never appear. Each check is one small function with one rule and a reason, and it has its own unit tests. Text matching has traps, such as `$3` inside `$30`. So I compare dollar amounts in cents and need a cited chunk that states them, I guard other numbers with lookarounds, and I allow known variants."
+ },
+ "recap": [
+  "Code first, judge second, with a human at the root of both.",
+  "One check, one function, with a reason and its own unit tests.",
+  "Compare dollar amounts in cents, fail a negated amount, guard other numbers so that `30 days` does not match `130 days`, and allow known variants.",
+  "A case passes only if every check passes. Also report a rate per check.",
+  "Reference scores are signals: overlap and embeddings miss flipped facts, and a run of the code beats both.",
+  "The same rule can be an evaluator now and a guardrail later."
+ ],
+ "check": [
+  {
+   "q": "Your eval scores answers with ROUGE-1 against a reference. \"The late fee is $300.\" scores 0.80, close to the right answer. What is the best fix?",
+   "options": [
+    "Check the amount in code, and judge meaning with an LLM",
+    "Raise the passing ROUGE-1 score from 0.8 to 0.9",
+    "Switch to embedding cosine, because it reads meaning",
+    "Use exact match on the whole answer against the reference"
+   ],
+   "answer": 0,
+   "why": "Overlap rewards shared words, and embeddings often miss small flips. So the fact needs a code check, and the meaning needs a judge."
+  },
+  {
+   "q": "`includes_facts` fails an answer that says \"two business days\" when the fact is `2 business days`. What do you do?",
+   "options": [
+    "Delete the check, because it fails right answers",
+    "Replace the check with an LLM judge, so wording never matters again",
+    "Add the variant `two business days`, and keep the case as a test",
+    "Lowercase the expected fact, and run the suite again"
+   ],
+   "answer": 2,
+   "why": "The answer is right, so the check is wrong. Fix it, and keep the case as a test, so that it stays fixed."
+  },
+  {
+   "q": "A team scores each case as a weighted average of five checks. After a prompt change, card-number leaks jump, but the average barely moves. What catches it?",
+   "options": [
+    "A higher weight on the card-number check in the average",
+    "A larger test set, so that the average gets more stable",
+    "An LLM judge that reads every answer for leaks",
+    "A rate per check, plus a hard gate on card numbers"
+   ],
+   "answer": 3,
+   "why": "Averages hide the drop of one rule. Rates per check and hard gates make it visible and blocking."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "[The assertion list of Promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/) is a good map of what code can check. Its deterministic types fall into groups:\n\n- Text: `equals`, `contains`, `icontains`, `regex`, `starts-with`, `contains-any`, `contains-all`.\n- Structure: `is-json` (optionally against a JSON schema), `contains-json`, `is-sql`, `is-xml`, `is-html`.\n- Custom code: `javascript`, `python`, `ruby`.\n- Metrics: `latency`, `cost`, `levenshtein`, `rouge-*`, `bleu`.\n\nA few more rules apply:\n\n- You can negate any type with `not-`, such as `not-regex`.\n- Each assertion has a `weight`, which defaults to 1.\n- A test passes only if every assertion passes, unless you set a `threshold`.\n- An assertion with `weight: 0` records a number without a change to the score. That is handy for latency.\n\nCard numbers deserve a better check than \"13 to 19 digits\". Real card numbers end in a check digit from the Luhn algorithm. A regex match that fails the Luhn check is probably an order number or a phone number. The Luhn check cuts false alarms, and that matters once the check becomes a guardrail that blocks replies. Test it with well-known test card numbers, never real ones.\n\nAssertions can also act at inference time. [The Rechat write-up by Hamel](https://hamel.dev/blog/posts/evals/) notes that a failed assertion can trigger a retry before the user sees anything. That is a guardrail with a second chance, and it costs one more model call.\n\nOutcome grades matter most for the agents of the Tools and agents section. The [τ-bench](https://arxiv.org/abs/2406.12045) benchmark grades customer-service agents: it compares the final database with a goal state. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) adds partial credit. Say that a support agent verified the customer but failed the refund. It gets a higher score than an agent that failed at once.\n\nInterview angle: \"The model returns prose and not JSON. How do you know that the fix works?\" A strong answer has four steps:\n\n1. Write a code check that parses the reply against the schema.\n2. Run it over a fixed set of inputs, with several trials each.\n3. Track the parse-failure rate for every release.\n4. Put a hard gate at zero failures on critical paths.\n\nA weak answer is \"I changed the prompt, and it worked when I tried it.\"\n\nReference scores still have a fair use. A 2017 study found that word-overlap metrics [only weakly reflect human ratings](https://arxiv.org/abs/1707.06875) of single outputs. They were more reliable when they compared whole systems. So, as an average over a test set, a falling ROUGE score can still warn you that answers drifted away from the docs.\n\npass@k has one subtle detail. If you put one success rate into 1 - (1 - p)^k, the number comes out too low. The Codex paper draws n samples per problem (it used 200), and counts the c samples that pass. Then it computes 1 - C(n-c, k) / C(n, k). `pass_at_k.py` uses that formula. Its numbers show how much k matters: one sample solved 28.8% of problems, and 100 samples solved 70.2%.\n\nFor a bot that customers use, the opposite question matters more. [The pass^k of Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) asks whether all k tries succeed, because each customer gets one try."
+ },
+ "sources": [
+  {
+   "title": "Demystifying evals for AI agents (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  {
+   "title": "Assertions and metrics (promptfoo docs)",
+   "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/"
+  },
+  {
+   "title": "Guardrails versus evaluators (Evals FAQ)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/whats-the-difference-between-guardrails-evaluators.html"
+  },
+  {
+   "title": "Your AI product needs evals (Hamel Husain)",
+   "url": "https://hamel.dev/blog/posts/evals/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w07d2",
+   "idea": "Error analysis gives you a failure taxonomy: a short, counted list of named failure types. You find them when you read real answers."
+  },
+  {
+   "id": "w07d3",
+   "idea": "Each test case is one JSON line. It holds the question, its type (answer or refuse), the facts that the answer must include, and the doc sections that it must cite."
+  },
+  {
+   "id": "w05d7",
+   "idea": "The bill-pay bot of Acme BillPay marks claims with citations like [1]. Each one points to a numbered chunk that the bot got from search."
+  },
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns text into a list of numbers, so that texts with similar meaning sit close together. Cosine similarity scores that closeness."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why code checks come before a judge",
+   "Which failures a rule can catch",
+   "How one check becomes one tested function",
+   "How to guard numbers in text checks",
+   "Why reference scores mislead",
+   "When a check becomes a guardrail"
+  ],
+  "steps": [
+   {
+    "t": "A wrong citation",
+    "sec": 0,
+    "b": "The bot of Victor says that the late fee is 30 dollars, and it cites source 5. But the search sent only 4 chunks. A few lines of code catch this fault, free and the same each time.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Code first, judge second, with a human at the root of both."
+    ]
+   },
+   {
+    "t": "Rules that code can check",
+    "sec": 1,
+    "b": "Victor looks at his groups of failures, and many of them are plain rules. Code can check the format, the source and the facts that must appear. Code also finds what must never appear, such as a card number.",
+    "c": [
+     "tip",
+     "Tip",
+     "For agents, check the end state, not the order of tool calls."
+    ]
+   },
+   {
+    "t": "One check, one rule",
+    "sec": 2,
+    "b": "Each check is one small function with one rule, and it gives a reason. A case passes only if every check passes. A check can have bugs too, so Victor tests it with three answers.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A buggy check reports wrong verdicts with full confidence."
+    ]
+   },
+   {
+    "t": "Traps in the text",
+    "sec": 3,
+    "b": "One rule looks for $3, and it also finds it inside $30. A guard repairs this: no digit can stand before or after the number. When a check fails a good answer, Victor repairs the check.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A check that fails a good answer is a wrong check."
+    ]
+   },
+   {
+    "t": "A reference answer",
+    "sec": 4,
+    "b": "Some cases have a reference answer, and a score counts the shared words. A right answer in new words gets only 0.12. The wrong answer, $300, gets 0.80. So the score is a signal, and a code check must guard the fact.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Word overlap and embeddings miss flipped facts."
+    ]
+   },
+   {
+    "t": "Stop it or count it",
+    "sec": 5,
+    "b": "The card check can also run before the customer sees the reply. Then it is a guardrail, and it blocks the reply. After the replies, the same check is an evaluator that counts the failures. One leaked card number is enough to stop the build.",
+    "c": [
+     "next",
+     "Rule",
+     "Log each time that a guardrail fires. A false alarm is a bug in production."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Victor looks after a bill-pay bot. One answer cites source 5, but search sent only four chunks. He cannot read every answer himself, and a wrong source makes a customer trust the wrong page.",
+ "video": "w07d4-concept"
+}

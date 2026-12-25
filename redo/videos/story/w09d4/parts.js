@@ -1,0 +1,32 @@
+/* The helpers of this video: three places (classroom, kitchen, school yard), the slip, the saved request and flat cards. Objects: objects-trip.js, objects-school.js, objects-hardware.js, objects-kitchen.js */
+(function () {
+  var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
+  var RED = '#C07F6E', at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
+  var SON = { top: '#93AB90', topD: '#748D72', hair: '#6B4A35', pants: '#3F4B66', pantsD: '#323D56', bag: '#8DA3C4' }, KID = { top: '#D9A598', topD: '#B98474', hair: '#2B2E3B', skin: '#B9835B', skinD: '#9A6A47', pants: '#6B7690', pantsD: '#566180', bag: '#84749B' };
+  var t = {
+    B: B, bold: bold, KP: KP, at: at, RED: RED, SON: SON, KID: KID,
+    ROOM: { x: 352, y: 396, f: 1.48 }, HOME: { x: 345, y: 396, f: 1.5 }, YARD: { x: 398, y: 396, f: 1.28 },
+    // the class teacher and the teacher at the bus door: two people with two looks
+    CLASS: { top: '#C07F6E', topD: '#A06353', hair: '#4A3A33', long: 1, pants: '#3F4B66', pantsD: '#323D56' },
+    fig: function (name, g, u, v, o, f, id) { var q = at(g, u, v), z = name === 'Pupil' ? .74 : 1; return part((id ? '<g id="' + id + '">' : '') + halo(q[0], q[1], 24 * g.f * z, 11 * g.f * z) + (name === 'Tom' ? draw('Figure', q[0], q[1], g.f, Object.assign({}, k.CAST.Tom, f)) : draw(name, q[0], q[1], g.f, f || {})) + (id ? '</g>' : ''), KP(o)); },
+    thing: function (name, g, u, v, o, f, id) { var q = at(g, u, v); return part((id ? '<g id="' + id + '">' : '') + draw(name, q[0], q[1], g.f, f || {}) + (id ? '</g>' : ''), KP(o)); },
+    pic: function (name, x, y, z, o, f, hw) { return part(halo(x, y, hw || 24 * z, 11 * z) + (name === 'Tom' ? draw('Figure', x, y, z, Object.assign({}, k.CAST.Tom, f)) : draw(name, x, y, z, f || {})), KP(o)); },
+    model: function (x, y, z, id, o, n) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>', KP(o)) + (n ? part(text(x, y + 74 * z + 24, n, { a: 'middle', s: bold }), KP({ on: o.on, off: o.off, wait: o.wait })) : ''); },
+    // a phone from the front with some lines and, if yes is 1, two buttons
+    phone: function (x, y, w, h, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="26"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="20" style="stroke:#3A4F7E;stroke-width:2.4"/><path d="M' + (x + w / 2 - 26) + ',' + (y + 15) + ' h52" stroke="#B9C1D0" stroke-width="5" stroke-linecap="round"/>', KP(o)); },
+    btn: function (x, y, w, s, o, full) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="44" rx="9" fill="' + (full ? NAVY : '#fff') + '" stroke="' + NAVY + '" stroke-width="1.8"/><text x="' + (x + w / 2) + '" y="' + (y + 30) + '" text-anchor="middle" style="' + bold + ';fill:' + (full ? '#fff' : NAVY) + '">' + s + '</text>', KP(o)); },
+    // the signature of Tom: his name as a line of ink
+    sign: function (x, y, o) { return part('<path class="wire" d="M' + x + ',' + y + ' c8,-22 20,-26 26,-24 c-14,4 -20,24 -16,28 c6,4 12,-12 18,-12 c4,0 0,12 6,12 c6,0 8,-14 14,-14 c5,0 0,14 6,14 c7,0 8,-14 14,-14 c5,0 0,14 8,13 c10,-2 20,-8 34,-10" fill="none" stroke="#2C4273" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>', Object.assign({ cls: 'draw keep' }, o)); },
+    okrow: function (x, y, c, o) { return part(t.badge(x, y, c), KP(o)); },
+    // the slip from the school: x, y, w; o: the time of the sheet; r: the times of its rows
+    slip: function (x, y, w, o, r, s) { r = r || []; s = s || {}; return t.paper(x, y, w, 300, 'Slip for the trip', '#5E9698', o) + [['Child', "Tom's son"], ['Trip', 'Zoo'], ['Day', s.day || 'Friday'], ['Price', '12 dollars'], ['Signature', '']].map(function (q, i) { return s.skip === i ? '' : t.row(x, y + 90 + i * 46, w, q[0], q[1], r[i] || { on: o.on, wait: o.wait, off: o.off }); }).join(''); },
+    small: function (x, y, s, a) { return '<text x="' + x + '" y="' + y + '" class="k" style="font-size:20px"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>'; },
+    note: function (x, y, s, o, a) { return part(t.small(x, y, s, a), KP(o)); },
+    paper: function (x, y, w, h, title, c, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="14"/>' + k.paper(x, y, w, h, title, c), KP(o)); },
+    row: function (x, y, w, a, b, o) { return part('<rect class="hl" x="' + (x + 12) + '" y="' + (y - 31) + '" width="' + (w - 24) + '" height="44" rx="8"/>' + text(x + 24, y, a) + (b ? text(x + w - 24, y, b, { a: 'end', s: bold }) : ''), KP(o)); },
+    card: function (x, y, w, rows, o, c) { var h = 26 + rows.length * 34; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v' + (h - 20) + '" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + rows.map(function (r, i) { return text(x + 22, y + 38 + i * 34, r, i ? {} : B); }).join(''), KP(o)); },
+    code: function (x, y, w, title, lines, o) { var H = 40, a = t.paper(x, y, w, 76 + lines.length * H, title, '#8793AC', o); return a + lines.map(function (l, i) { var ly = y + 86 + i * H; return part(k.hi(x + 12, ly, w - 24) + k.mono(x + 24, ly + 8, l[0]), { cls: 'code', on: l[1], now: l[2] || [], wait: l[3] || 0 }); }).join(''); },
+    badge: function (x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + ({ bad: '#F6E9E4', ok: '#EAF1E8', run: '#E6ECF6' }[c]) + '" stroke="' + ({ bad: RED, ok: GREEN, run: NAVY }[c]) + '" stroke-width="1.8"/>' + (c === 'ok' ? k.tick(x, y) : c === 'bad' ? '<path d="M' + (x - 5) + ',' + (y - 5) + ' l10,10 m0,-10 l-10,10" stroke="' + RED + '" stroke-width="2.6" stroke-linecap="round"/>' : '<path d="M' + (x + 5.4) + ',' + (y - 3.4) + ' a6.4,6.4 0 1 0 1,4.6 M' + (x + 6.4) + ',' + (y - 8) + ' v5.4 h-5.4" fill="none" stroke="' + NAVY + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'); }
+  };
+  k.a4 = t;
+})();

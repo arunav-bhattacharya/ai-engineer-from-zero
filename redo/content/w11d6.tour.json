@@ -1,0 +1,117 @@
+{
+ "lesson": "w11d6",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d6.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A photo becomes tokens",
+   "beats": [
+    {
+     "text": "Emma sends a photo of her power bill."
+    },
+    {
+     "text": "The model reads only tokens, so the photo is cut into small squares."
+    },
+    {
+     "text": "Each square is one token, and on Claude this photo costs 4,740 tokens.",
+     "say": "Each square is one token, and on Claude this photo costs four thousand seven hundred forty tokens."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each model counts its own patches. Count the tokens before you send."
+   ]
+  },
+  {
+   "title": "First the image, then ask",
+   "beats": [
+    {
+     "text": "The app puts the image first in the message."
+    },
+    {
+     "text": "The question comes second, and it names the values to read."
+    },
+    {
+     "text": "The model on the laptop answers with the right amount, $84.20.",
+     "say": "The model on the laptop answers with the right amount, eighty four dollars and twenty cents."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The same request goes to the local model, and to Claude with your key."
+   ]
+  },
+  {
+   "title": "A small photo fails quietly",
+   "beats": [
+    {
+     "text": "A full photo is slow, so the app makes it smaller."
+    },
+    {
+     "text": "At 1000 pixels, the model still reads the right amount.",
+     "say": "At one thousand pixels, the model still reads the right amount."
+    },
+    {
+     "text": "At 100 pixels, it writes a wrong amount and gives no warning.",
+     "say": "At one hundred pixels, it writes a wrong amount and gives no warning."
+    },
+    {
+     "text": "So the app compares each amount with the record of the biller."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Compare each value from an image with a trusted record before any money moves."
+   ]
+  },
+  {
+   "title": "A call becomes text",
+   "beats": [
+    {
+     "text": "Then Emma calls, because she wants to stop autopay."
+    },
+    {
+     "text": "A speech model on the laptop writes down her words."
+    },
+    {
+     "text": "She reads her card number, but the first 4 becomes the word \"for\".",
+     "say": "She reads her card number, but the first digit becomes the word \"for\"."
+    },
+    {
+     "text": "So a new mask counts the digits, and it keeps only the last 4.",
+     "say": "So a new mask counts the digits, and it keeps only the last four."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The old mask needed 16 digits, and it left digits in 23 of 32 transcripts. The new one left none."
+   ]
+  },
+  {
+   "title": "One turn of a voice bot",
+   "beats": [
+    {
+     "text": "The voice bot must hear, think and speak, one after the other."
+    },
+    {
+     "text": "Emma waits about 3 seconds for a reply.",
+     "say": "Emma waits about three seconds for a reply."
+    },
+    {
+     "text": "Then the bot says that her bill is paid, but it has no tool to pay."
+    },
+    {
+     "text": "So check a spoken reply like a written one."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Mask card numbers before a model or a log sees them, in a photo and in a call."
+   ]
+  }
+ ]
+}

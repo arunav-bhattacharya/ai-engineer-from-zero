@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A question from Helen",
+   "text": "Helen, a teammate, stops at your desk with one question. What happens between a prompt and its reply?\n\nYou learned about tokens, windows, attention, embeddings, prices and training. You know each piece. But the pieces sit in your head as separate ideas, and Helen needs one story.\n\nThis lesson joins them, and then it tests you. Can you explain the whole path without your notes, and use it to find a fault? Keep that question in mind."
+  },
+  {
+   "title": "From prompt to reply",
+   "text": "Take one question from Helen: when is my bill due? A tokenizer cuts it into about six tokens, the small pieces of text that a model reads.\n\nThe tokens go into the context window. That is all the text that the model can see at one time, and the reply needs room there too.\n\nThen attention lets each token take meaning from the tokens before it. Here it links the word \"due\" back to the word \"bill\". The model repeats this in many layers.\n\nAt the last position, the model gives a score to every possible next token. One token is picked, and it goes to the end of the text. Then the model starts again for the next token, until the reply is complete.\n\nTell it as one path: tokens, window, attention, scores, and one pick at a time."
+  },
+  {
+   "title": "Rebuild the math from memory",
+   "text": "You heard the path. That does not mean that you can use it. A review of study methods put practice tests among the most useful ways to learn. It put a second reading among the least useful.\n\nSo rebuild the math from memory. The page has a file with seven small functions, and each one has only a hint. You count tokens, and you compute the price of a call. You turn scores into probabilities, and you keep only the best tokens. You find how many notes fit in a window. Then you compare two meanings, and you write attention itself.\n\nEach function takes two to eight lines. A script checks your numbers, and it tells you which function is wrong.\n\nDo not look back before you try. Write down what you remember first, and then read only the one lesson that you need."
+  },
+  {
+   "title": "Mixed questions, on purpose",
+   "text": "Real questions do not say which lesson they come from. So practice them mixed. In one study, students who practiced mixed problems got sixty-three percent in a test a week later. Students who practiced one kind at a time got twenty percent.\n\nTry one now. A chat has thirty turns, and each message is short. Pause, and make a guess. Why does turn thirty cost so much more than turn three?\n\nThe model remembers nothing, so your code sends the whole chat again with each turn. In the example of the page, the first turn sends five hundred and sixty tokens. Turn thirty sends about nine thousand five hundred.\n\nAnother question: why does the same sentence cost more in Hindi? That one belongs to the tokenizer. In the test on the page, Hindi needed about four times as many tokens as English.\n\nSo first ask which idea a question belongs to. Then half of the answer is there."
+  },
+  {
+   "title": "Numbers worth remembering",
+   "text": "Many answers start from a number, so keep a few of them in your head.\n\nIn English, one token is about four characters. Ollama, the app that runs models on your laptop, gives a window of about four thousand tokens on most laptops. The large hosted models reach about one million.\n\nA small hosted model costs about ten cents for one million input tokens. Output costs five times as much.\n\nWith these numbers, you can estimate most prompts before you write any code. For example, take a text of four thousand characters. It has about one thousand tokens, so it fits in the small window.\n\nBut they are rough rules, and prices change. A different language, or a newer tokenizer, gives a different count. So use them for a first estimate, and measure the real tokens before you promise a budget."
+  },
+  {
+   "title": "Traps that fail quietly",
+   "text": "Some faults stop your program, and you see them at once. The dangerous ones give no error.\n\nSuppose that the prompt of Helen is too long for a small window. Ollama can cut it and say nothing. The rules at the start can disappear, and the answer still sounds sure. Then people blame the model.\n\nOther traps work in the same way. A budget counts words, and not tokens. A limit for similar meanings comes from another project, and nobody tests it. A team takes a model because it is famous. Or the shapes in the attention code are right, and the data is wrong.\n\nIn each case, the call succeeds, and only the answer gets worse. So you need a number that shows the fault, and the token count is the cheapest one.\n\nWhen an answer looks wrong, measure the tokens first."
+  },
+  {
+   "title": "What to remember",
+   "text": "Now you can answer Helen. Text becomes tokens, and the tokens fill a window. Attention joins them, the model scores each next token, and one is picked. Then it starts again.\n\nPractice from memory, and mix the questions. Keep a few rough numbers for a first estimate. And when an answer looks wrong, count the tokens before you blame the model.\n\nNow go to the page, and open the file with the seven functions. Write the first two without your notes."
+  }
+ ]
+}

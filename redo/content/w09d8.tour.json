@@ -1,0 +1,127 @@
+{
+ "lesson": "w09d8",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d8.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A team for one bill",
+   "beats": [
+    {
+     "text": "Nina asks her bill app to pay her power bill in full."
+    },
+    {
+     "text": "A clerk agent finds the bill, and a planner agent proposes a payment."
+    },
+    {
+     "text": "A framework gives this team its order, its shared space and its stop rule."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A framework decides who works next and when the team stops."
+   ]
+  },
+  {
+   "title": "CrewAI: tasks in order",
+   "beats": [
+    {
+     "text": "In CrewAI, each agent has a role, and each job is a task."
+    },
+    {
+     "text": "Task one goes to the clerk: find the power bill and its amount."
+    },
+    {
+     "text": "Task two goes to the planner, who reads that output and proposes the payment."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "CrewAI pastes the output of task one into the prompt of task two."
+   ]
+  },
+  {
+   "title": "A group chat takes turns",
+   "beats": [
+    {
+     "text": "The second style is a group chat, now in Microsoft Agent Framework, the successor of AutoGen."
+    },
+    {
+     "text": "Each agent reads the whole chat, adds one message, and then the next one speaks."
+    },
+    {
+     "text": "A stop rule ends the chat, for example after six messages."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "AutoGen is in maintenance mode. Start new projects with Microsoft Agent Framework."
+   ]
+  },
+  {
+   "title": "Your code keeps the money",
+   "beats": [
+    {
+     "text": "In both styles, the agents only read and propose, and they cannot pay."
+    },
+    {
+     "text": "Your code checks the bill and the amount, and then Nina says yes."
+    },
+    {
+     "text": "Only now does your code pay the $84.20.",
+     "say": "Only now does your code pay the eighty-four dollars and twenty cents."
+    },
+    {
+     "text": "If a step cap forces an answer with no real bill, the same check stops it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A step cap raises no error. It forces an answer, so check every result."
+   ]
+  },
+  {
+   "title": "One job, four builds",
+   "beats": [
+    {
+     "text": "Your own loop does the job of Nina with one agent and three model calls."
+    },
+    {
+     "text": "LangGraph draws the steps as a graph, and it can pause for her yes."
+    },
+    {
+     "text": "The crew and the group chat use two agents, and they also need three calls."
+    },
+    {
+     "text": "But the crew sends about twice as much text as the group chat."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "For this small job, the team saved nothing."
+   ]
+  },
+  {
+   "title": "When one agent is better",
+   "beats": [
+    {
+     "text": "In a payment, each step needs the step before, so one agent with tools is enough."
+    },
+    {
+     "text": "A second agent reads the context again, and you pay for each read."
+    },
+    {
+     "text": "So take a team only for parallel parts that a checker can verify."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Start with one agent. Add a second one only for parallel work."
+   ]
+  }
+ ]
+}

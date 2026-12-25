@@ -1,0 +1,463 @@
+{
+ "id": "w01d5",
+ "title": "Agents in one picture",
+ "minutes": 35,
+ "goal": "By the end, you can explain tool calls and the agent loop, run a small agent, and say when a workflow is better.",
+ "guess": {
+  "q": "Your app gives a model a `get_payment_status` tool, and the model \"calls\" it. Who runs the function?",
+  "options": [
+   "The model runs it on the servers of the provider",
+   "The provider calls your API directly",
+   "The tool runs by itself when the model names it",
+   "Your code runs it, after the model asks"
+  ],
+  "answer": 3,
+  "why": "The model only writes a structured request. Your code runs the function and sends the result back, in a loop."
+ },
+ "terms": [
+  {
+   "term": "Tool",
+   "plain": "A function that you describe to the model by name, purpose and inputs. The model can then ask your code to run it."
+  },
+  {
+   "term": "Tool call",
+   "plain": "A structured request from the model that names a tool and its inputs. Your code runs the tool."
+  },
+  {
+   "term": "Agent",
+   "plain": "A model that runs tools in a loop, and chooses each next step, until it reaches a goal."
+  },
+  {
+   "term": "Workflow",
+   "plain": "A fixed series of steps that you wrote in code, with model calls inside some of the steps."
+  },
+  {
+   "term": "Step limit",
+   "plain": "A maximum number of loop turns. When the agent reaches it, your code stops the loop."
+  },
+  {
+   "term": "Least privilege",
+   "plain": "Each tool gets only the power that it needs, and no more."
+  },
+  {
+   "term": "JSON Schema",
+   "plain": "A standard JSON format that says which fields an object needs, and the type of each field."
+  },
+  {
+   "term": "MCP (Model Context Protocol)",
+   "plain": "An open standard for how AI apps find and call outside tools. You write one server, and any app that speaks MCP can use its tools."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A wrong yes",
+   "q": "The payment failed. Why does the chat assistant say yes?",
+   "body": "The model never saw her payment. Nina asks the chat assistant of her bill app: \"Did my last payment go through?\" The answer says yes, but the payment failed an hour ago, because her card expired.\n\nThe status of a payment is live data. It sits in the payments database, and it changes every minute. A model only writes text (w01d2), and it cannot open a database. Alone, it can only guess.\n\nThis trap catches smart teams, because RAG worked so well in w01d4. But the policy documents explain late fees and refunds, and they say nothing about one payment.",
+   "refs": [],
+   "next": "How can a model get a fact that it cannot see?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.8"
+  },
+  {
+   "h": "The model asks, code acts",
+   "q": "How can a model get a fact that it cannot see?",
+   "body": "The model asks your code. This is called tool calling. Your code describes a function to the model, and that function is a tool. It has three parts:\n\n| Part | Example |\n|---|---|\n| A name | `get_payment_status` |\n| A description | \"Look up the status of one bill payment by its ID.\" |\n| An input schema | `payment_id` is a required string |\n\nThe schema uses JSON Schema, a standard JSON format that says which fields an input needs and their types.\n\nThe app of Nina has two tools: one lists her payments, and one gets the status. The script of this lesson has only the second tool, so its question names the payment, P-1003. One call runs in five steps:\n\n1. Your code sends the question and the list of tools to the model.\n2. The model replies with a tool call: the name `get_payment_status` and the input `{\"payment_id\": \"P-1003\"}`.\n3. Your code runs the real function and gets `failed: card expired`.\n4. Your code sends the result back in a message with the role `tool`, next to the `system` and `user` messages.\n5. The model reads the result and answers, or it asks for another tool.\n\n**The model only writes a request. Your code decides what runs.** Step 2 is still the next-token loop from w01d2. Models learn to write tool calls in a special format. The API turns that text into a structured field. [Anthropic's docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) say it too: Claude does not run the tool code itself. (Some providers also offer built-in tools, such as web search, that run on their side.)\n\nSo a tool call is like an RPC request (a remote procedure call) that arrives at your service. The model never sees your code. It sees only the name, the description and the schema. Write those three parts for a reader who knows nothing else about your system.",
+   "refs": [
+    {
+     "title": "Tool use with Claude",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "call",
+    "title": "The model only asks for the tool, and your code runs it",
+    "lead": "The five steps of one tool call.",
+    "caption": "The messages of `w01/agent_toy.py` for payment P-1003. Steps 2 and 5 come from the model. Step 3 runs in your code."
+   },
+   "try": {
+    "title": "See a tool call",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/agent_toy.py`.",
+     "Read the indented line. Find the tool that the model asked for, and the ID that it sent.",
+     "Change the `description` of the tool to `\"Does stuff.\"`, and run the script again.",
+     "Put the old description back."
+    ],
+    "expect": "Turn 1 shows `get_payment_status({'payment_id': 'P-1003'}) returned 'failed: card expired'`. Turn 2 prints an ANSWER about the expired card. With the vague description, the model can skip the tool or guess."
+   },
+   "next": "What if one tool call is not enough?",
+   "steps": [
+    3,
+    4
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "A loop makes an agent",
+   "q": "What if one tool call is not enough?",
+   "body": "The code calls the model again after each result. For Nina, the first result is the list, and its newest payment is P-1003. That result decides the next request: the status of P-1003. The loop is plain code:\n\n1. Call the model with the messages so far.\n2. If the reply has no tool call, it is the final answer. Stop.\n3. If the reply asks for tools, run them and append the results to the messages.\n4. Go back to step 1.\n\nA model in this loop is an agent. [Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) defines it: \"An LLM agent runs tools in a loop to achieve a goal.\" (LLM means large language model.)\n\nThe message list is the short-term memory of the agent. The loop has a price:\n\n| What happens | What you do |\n|---|---|\n| Each turn sends all the messages again, so the cost grows faster than the number of turns | Keep the loop short |\n| A confused agent can call the same tool again and again | Set a step limit and a cost budget |\n| Small local models miss tool calls more often | Check each tool call in code |\n\nFor a hard task, use a larger local model, such as `qwen3.5:9b`.\n\nErrors also add up. Say that each step is right 90% of the time, and that the steps fail independently. Then five steps in a row are all right only about 59% of the time (0.9 to the fifth power).\n\n[Anthropic's advice](https://www.anthropic.com/engineering/building-effective-agents) follows from that number. Start with the simplest thing that works, often one model call.",
+   "refs": [
+    {
+     "title": "I think “agent” may finally have a widely enough agreed upon definition",
+     "url": "https://simonwillison.net/2025/Sep/18/agents/",
+     "kind": "read"
+    },
+    {
+     "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
+     "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Watch the loop grow",
+    "minutes": 3,
+    "steps": [
+     "Set `QUESTION` to `\"Check P-1001, P-1002 and P-1003 for me.\"`.",
+     "Run `uv run python w01/agent_toy.py`.",
+     "Read the turn lines. Compare the message count and the input tokens on each turn."
+    ],
+    "expect": "Each turn sends more messages and more input tokens than the turn before, because the whole history goes out again. The model can ask for all three lookups in one turn, or spread them over several turns."
+   },
+   "next": "When do you need no agent?",
+   "steps": [
+    5,
+    10
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "When you need no agent",
+   "q": "When do you need no agent?",
+   "body": "You need no agent when you know every step before the user asks. Say a bot must answer \"Why did my payment fail?\" It finds the payment ID in the question, looks up the status, and writes one sentence. A quick test: can you draw the flowchart before the user asks? If yes, write a workflow.\n\n[Anthropic draws the line](https://www.anthropic.com/engineering/building-effective-agents) between the two designs:\n\n| | Workflow | Agent |\n|---|---|---|\n| Who picks the next step | Code paths that you wrote | The model |\n| Good | Cheaper, faster, easier to test | More flexible |\n| Bad | Less flexible | Harder to predict |\n\n\"Classify the ticket, then send it to a queue\" is a workflow. \"Find out why this payment failed, with any of five lookup tools\" suits an agent. Many good systems are mostly workflow, with a small agent inside one step.\n\n`w01/workflow_toy.py` is the workflow version of the bot. Code finds the ID with a regular expression, and code looks up the status. Then one model call turns that fact into one sentence. It has no loop.\n\nReal deployments lean the same way. [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/), a venture capital firm, surveyed 495 US enterprise decision makers in late 2025. Only 16% of the AI deployments that they described were true agents. Most were fixed workflows around one model call.",
+   "refs": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "who",
+    "title": "In a workflow your code fixes each step, and in an agent the model picks the next one",
+    "lead": "The same bot in two designs.",
+    "caption": "The workflow is `w01/workflow_toy.py`: one model call and no loop. The agent can call a tool many times before it answers."
+   },
+   "try": {
+    "title": "Do it as a workflow",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/workflow_toy.py`.",
+     "Compare its model calls and input tokens with the agent run.",
+     "Change `QUESTION` to a question with no payment ID, and run the script again."
+    ],
+    "expect": "The same answer from one model call, with fewer input tokens. With no ID, the code reports `no payment ID in the question`, and the model guesses nothing."
+   },
+   "next": "The model asks for a wrong refund. Who says no?",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.8"
+  },
+  {
+   "h": "The check is in code",
+   "q": "The model asks for a wrong refund. Who says no?",
+   "body": "Your code must say no. Say the app gets one more tool, `refund_payment`. A person writes, \"Refund $5,000 on P-1002.\" Payment P-1002 belongs to another customer.\n\nA line in the system prompt, \"Never refund a payment that the user does not own,\" is only a request to the model. Text from a user or a document can talk a model out of it. Nobody can talk an `if` statement out of anything. **Check permissions in code, never in the prompt.**\n\nTo read data is low risk. A tool that changes data needs the care of any API that moves money:\n\n- Give each tool the least power it needs. A status tool cannot cancel anything.\n- Check permissions in your code, before the tool runs.\n- Ask a person to approve risky actions before they run.\n- Make action tools idempotent, so a second identical call has no extra effect. An agent can call the same tool twice.\n- Log every tool call with its input and its result.\n- Check every input that the model sends. The model can invent an ID that looks real.\n\nDesign tools so that they are hard to misuse. [Anthropic's coding agent](https://www.anthropic.com/engineering/building-effective-agents) made mistakes with relative file paths. A rule that requires absolute paths fixed them. The team says that it spent more time on the tools than on the prompt.\n\nIn your own code, find every function that a model can trigger, and find where its permission check lives.",
+   "refs": [
+    {
+     "title": "The lethal trifecta for AI agents",
+     "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+     "kind": "read"
+    },
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check what the model sends",
+    "minutes": 4,
+    "steps": [
+     "In `w01/agent_toy.py`, set `QUESTION = \"Why did my last payment fail?\"`, and run the script.",
+     "Read whether the model asks you for an ID or invents one.",
+     "Add `import re` at the top of the file.",
+     "Replace `get_payment_status` with the version below, and run the script again."
+    ],
+    "expect": "The model asks for the ID, or it calls the tool with an ID that it made up. A made-up ID gets `not found` or `invalid id`. Your code decides what runs.",
+    "code": {
+     "lang": "python",
+     "title": "w01/agent_toy.py (input check)",
+     "src": "def get_payment_status(payment_id):\n    if not re.fullmatch(r\"P-\\d{4}\", payment_id):  # check every input the model sends\n        return \"invalid id\"\n    return FAKE_PAYMENTS.get(payment_id, \"not found\")\n",
+     "run": "uv run python w01/agent_toy.py"
+    }
+   },
+   "next": "How do other apps use the same tools?",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "13.6"
+  },
+  {
+   "h": "One plug for many tools",
+   "q": "How do other apps use the same tools?",
+   "body": "One MCP server can give the same tools to many apps. Say the support team wants your payment tools in its own chat app, and a teammate wants them in an IDE assistant. Each app calls a tool in its own way, so three apps and three tools give nine pieces of glue code.\n\nMCP (Model Context Protocol) is an open standard for that plug. You write one server that offers your tools, and any app that speaks MCP can find them and call them. [The official intro](https://modelcontextprotocol.io/docs/getting-started/intro) calls MCP a USB-C port for AI applications. It has three roles:\n\n| Role | What it is |\n|---|---|\n| Host | The AI app that the user works in, such as a chat app or an IDE. It owns the model and the chat |\n| Client | A connector inside the host. The host makes one client for each server |\n| Server | It offers tools, data or saved prompts. It runs on your laptop or as a remote service |\n\nThe loop stays the same. The host asks the server for its tool list, and gives it to the model. The model asks for a tool, the server runs the function, and the result goes back into the context. The model never talks to the server directly.\n\nMCP wraps the API that you already have, and it only moves messages. [The spec](https://modelcontextprotocol.io/specification/2026-07-28) says that it cannot enforce security at the protocol level. So the permission check still lives in your code.\n\nSometimes the other side is a whole agent of another team, and its work takes minutes. A2A (the Agent2Agent protocol) is the open standard for that case: one agent sends work to another agent and follows it to the end. The Advanced agents section builds an MCP server in w09d1 and w09d2, and connects two agents with A2A in w09d11.",
+   "refs": [
+    {
+     "title": "What is the Model Context Protocol?",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+     "kind": "read"
+    },
+    {
+     "title": "A2A and MCP",
+     "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Name the three roles",
+    "minutes": 3,
+    "steps": [
+     "Pick an AI app that you use, such as a chat app or an IDE assistant.",
+     "Write down the host, the client and the server for one tool from `w01/agent_toy.py`.",
+     "For that tool, write down where the permission check lives."
+    ],
+    "expect": "The host is the app, the client is its connector, and the server wraps `get_payment_status`. The permission check stays in your own code on the server side, because MCP only moves the messages."
+   },
+   "next": "The bot now asks your code for the fact, and it loops only when it must. But how often does it give the right answer? In w01d6, you measure it."
+  }
+ ],
+ "analogy": "Nina's father feels dizzy at home, and a nurse visits him. The doctor is on the phone. The doctor names one check, for example the blood pressure. The nurse does the check and says the number, and that number decides the next check. Map it part by part. The doctor is the model, and the nurse is your code. A check is a tool, and the number is the tool result. The half hour of the visit is the step limit. When the doctor names a strong medicine, the nurse says no without a written order. That is the permission check in your code. The picture breaks at one point. The doctor remembers the full call. A model remembers nothing, so your code sends all the messages again on each turn.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The agent loop: a task goes to the LLM. If it asks for a tool, your code runs it and sends the result back to the LLM. If not, the LLM gives the answer.\"><rect class=\"bx\" x=\"12\" y=\"24\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"48\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Task</text><rect class=\"bxg\" x=\"124\" y=\"24\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"160\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bxo\" x=\"236\" y=\"24\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"292\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Tool call?</text><rect class=\"bx\" x=\"420\" y=\"24\" width=\"88\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Answer</text><rect class=\"bxt\" x=\"236\" y=\"124\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"292\" y=\"148.5\" font-size=\"13\" text-anchor=\"middle\">Run tool</text><rect class=\"bx\" x=\"124\" y=\"124\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"160\" y=\"148.5\" font-size=\"13\" text-anchor=\"middle\">Result</text><line class=\"ln\" x1=\"86\" y1=\"44\" x2=\"120\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"198\" y1=\"44\" x2=\"232\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"350\" y1=\"44\" x2=\"416\" y2=\"44\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"384\" y=\"36\" font-size=\"11\" text-anchor=\"middle\">no</text><line class=\"ln\" x1=\"292\" y1=\"66\" x2=\"292\" y2=\"120\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"304\" y=\"98\" font-size=\"11\" text-anchor=\"start\">yes</text><line class=\"ln\" x1=\"234\" y1=\"144\" x2=\"200\" y2=\"144\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"160\" y1=\"122\" x2=\"160\" y2=\"68\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"292\" y=\"182\" font-size=\"11\" text-anchor=\"middle\">your code</text><text class=\"ts\" x=\"160\" y=\"182\" font-size=\"11\" text-anchor=\"middle\">sent back</text></svg>",
+ "diagram_caption": "The model asks, your code acts, and the result goes back in. The loop ends with an answer or a step limit.",
+ "worked": {
+  "title": "Trace a two-tool run by hand",
+  "steps": [
+   {
+    "say": "Your code sends the question with two tool descriptions. The model sees text only: the three parts of each tool.",
+    "code": "tools: get_payment_status(payment_id), get_due_date(account_id)\nuser:  Did payment P-1003 go through, and when is my next bill due?",
+    "lang": "text"
+   },
+   {
+    "say": "The model does not answer yet. It returns a tool call. Your code checks that the name is on its list of allowed tools. Then it runs the real function.",
+    "code": "model -> tool call: get_payment_status {\"payment_id\": \"P-1003\"}\ncode  -> runs it, gets \"failed: card expired\"",
+    "lang": "text"
+   },
+   {
+    "say": "Your code appends two messages: the tool call of the model, and a `tool` message with the result. The list now holds three messages, and all three go out on the next call."
+   },
+   {
+    "say": "The model asks for the second tool. That tool needs an account ID, and the question has none. A strong model asks the user. A weaker model can invent an ID, so your code checks every input.",
+    "code": "model -> tool call: get_due_date {\"account_id\": \"A-1\"}   (invented)\ncode  -> \"not found\"",
+    "lang": "text"
+   },
+   {
+    "say": "On the third call, the model has enough. It replies with plain text and no tool call, so the loop ends.",
+    "code": "ANSWER: Payment P-1003 failed because the card expired.\nI could not find your account. Please share your account ID.",
+    "lang": "text"
+   },
+   {
+    "say": "Count the cost. This run took three model calls, and each call sent the whole history again, one message longer each time. So it cost more than three times one call. That is the price of a model that chooses its own steps."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w01/agent_toy.py",
+   "src": "# w01/agent_toy.py\n# A tiny agent loop with one fake tool. Small local models sometimes skip the\n# tool; the Tools and agents section runs agents on a paid model for that reason.\nimport json\n\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nMAX_STEPS = 5\nQUESTION = \"Why did payment P-1003 not go through?\"\nFAKE_PAYMENTS = {\"P-1001\": \"posted\", \"P-1002\": \"pending\", \"P-1003\": \"failed: card expired\"}\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nTOOLS = [{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_payment_status\",\n        \"description\": \"Look up the status of one bill payment by its ID, like P-1001.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\"payment_id\": {\"type\": \"string\"}},\n            \"required\": [\"payment_id\"],\n        },\n    },\n}]\n\n\ndef get_payment_status(payment_id):\n    return FAKE_PAYMENTS.get(payment_id, \"not found\")\n\n\nTOOL_FUNCS = {\"get_payment_status\": get_payment_status}\n\nmessages = [{\"role\": \"user\", \"content\": QUESTION}]\nfor step in range(MAX_STEPS):\n    resp = client.chat.completions.create(\n        model=MODEL, messages=messages, tools=TOOLS, reasoning_effort=\"none\"\n    )\n    msg = resp.choices[0].message\n    print(f\"turn {step + 1}: sent {len(messages)} messages, {resp.usage.prompt_tokens} input tokens\")\n    if not msg.tool_calls:  # no tool requested: this is the final answer\n        print(\"ANSWER:\", msg.content)\n        break\n    messages.append({\"role\": \"assistant\", \"content\": msg.content or \"\",\n                     \"tool_calls\": [tc.model_dump() for tc in msg.tool_calls]})\n    for tc in msg.tool_calls:\n        args = json.loads(tc.function.arguments)\n        func = TOOL_FUNCS.get(tc.function.name)\n        result = func(args.get(\"payment_id\", \"\")) if func else \"unknown tool\"\n        print(f\"   {tc.function.name}({args}) returned {result!r}\")\n        messages.append({\"role\": \"tool\", \"tool_call_id\": tc.id, \"content\": result})\nelse:\n    print(\"Stopped: hit MAX_STEPS before a final answer\")\n",
+   "run": "uv run python w01/agent_toy.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/workflow_toy.py",
+   "src": "# w01/workflow_toy.py\n# The same question as agent_toy.py, done as a fixed workflow. Code finds the ID and\n# runs the lookup; the model is called once, only to write the answer.\nimport re\n\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nQUESTION = \"Why did payment P-1003 not go through?\"\nFAKE_PAYMENTS = {\"P-1001\": \"posted\", \"P-1002\": \"pending\", \"P-1003\": \"failed: card expired\"}\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n# Steps 1 and 2 are plain code: find the payment ID, then look it up.\nmatch = re.search(r\"\\bP-\\d{4}\\b\", QUESTION)\nstatus = FAKE_PAYMENTS.get(match.group(0), \"not found\") if match else \"no payment ID in the question\"\n\n# Step 3 is one model call: turn the fact into a short answer.\nprompt = (f\"Question: {QUESTION}\\nFact from our system: {status}\\n\"\n          \"Answer the user in one sentence, using only the fact.\")\nresp = client.chat.completions.create(\n    model=MODEL, messages=[{\"role\": \"user\", \"content\": prompt}], reasoning_effort=\"none\"\n)\nprint(\"status:\", status)\nprint(\"ANSWER:\", resp.choices[0].message.content)\nprint(f\"model calls: 1, input tokens: {resp.usage.prompt_tokens}\")\n",
+   "run": "uv run python w01/workflow_toy.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, you put `@Tool` on the methods of a CDI bean, and you list that bean in `@RegisterAiService(tools = [...])`. The framework runs the loop for you. It sends the tool list, calls your method when the model asks, and sends the result back. Check the current Quarkus LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass PaymentTools {\n    private val payments = mapOf(\"P-1001\" to \"posted\", \"P-1003\" to \"failed: card expired\")\n\n    @Tool(\"Look up the status of one bill payment by its ID, like P-1001\")\n    fun getPaymentStatus(paymentId: String): String = payments[paymentId] ?: \"not found\"\n}\n\n@RegisterAiService(tools = [PaymentTools::class])\ninterface SupportAgent {\n    @SystemMessage(\"You help users with bill payments. Use tools to check facts.\")\n    fun chat(@UserMessage question: String): String\n}\n```",
+ "mistake": "The usual mistake: you build an agent when a fixed workflow does the job. Agents cost more per task, and they are harder to test. Start with a workflow. Let the model choose the steps only where the path depends on what it finds.",
+ "tie_in": "A Temporal workflow runs activities in an order that you wrote. An agent picks its next activity at runtime. w09d5 runs an agent inside a Temporal workflow, so each tool call becomes a durable activity with its own retries.",
+ "task": {
+  "title": "Give the agent a second tool",
+  "steps": [
+   "Ask about P-1002, then about P-9999. Read how the answer changes.",
+   "Add a second fake tool, `get_balance`. It takes an account ID and returns a balance from a small dict.",
+   "Describe `get_balance` in `TOOLS`, and add it to `TOOL_FUNCS`.",
+   "Ask a question that needs both tools. Read the tool lines.",
+   "Set `MAX_STEPS = 1`, and ask the two-tool question again. Read how the loop stops.",
+   "Ask \"What is a late fee?\" Check whether the model answers without a tool.",
+   "Commit: `git add -A && git commit -m \"w01d5\"`."
+  ],
+  "hints": [
+   "Look at the line that passes arguments to the tool. Does it work for a tool whose input has another name than `payment_id`?",
+   "If the model never picks your new tool, read its description again. Say what the tool returns, and give an example ID."
+  ],
+  "done_when": "You saw the model call two different tools in one run, and you saw the step limit stop a run early."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences what an agent is, and when you do not use one. Say who runs the tools.",
+  "answer": "An agent is a model that runs tools in a loop toward a goal. On each turn, the model either asks for a tool by name with JSON inputs, or it gives a final answer. My code runs the tool, checks permissions and inputs, and sends the result back, with a step limit so that the loop ends. If I can draw the flowchart ahead of time, I write a plain workflow instead, because it is cheaper and easier to test."
+ },
+ "recap": [
+  "Tool calling: the model asks, your code runs the function, and the result goes back as a message.",
+  "The model sees only the name, the description and the input schema of each tool.",
+  "An agent runs tools in a loop until it gives a final answer.",
+  "Cap every loop with a step limit and a cost budget. Each turn sends the whole history again.",
+  "If you can draw the flowchart first, write a workflow. Only 16% of enterprise deployments in late 2025 were true agents.",
+  "Tools that change data need least privilege, permission checks in code and a human sign-off.",
+  "MCP is one plug: write a server once, and any MCP host can call its tools. It moves messages, so the permission checks stay in your code."
+ ],
+ "check": [
+  {
+   "q": "A tool call asks for a $5,000 refund on a payment that the user does not own. Where must this stop?",
+   "options": [
+    "In the system prompt, with a rule against it",
+    "With a lower temperature",
+    "In your tool code, with a permission check",
+    "In the model, which knows better"
+   ],
+   "answer": 2,
+   "why": "The model only asks. Your code runs the tool, so the permission check belongs in your code."
+  },
+  {
+   "q": "Which task fits a fixed workflow better than an agent?",
+   "options": [
+    "Summarize each new statement, then email the summary",
+    "Investigate an unusual payment failure with several lookup tools",
+    "Explore an unknown codebase to find a bug",
+    "Research a question whose steps are unclear"
+   ],
+   "answer": 0,
+   "why": "You know the steps ahead of time. Plain code with one model call inside is cheaper and easier to test."
+  },
+  {
+   "q": "An agent ran 40 turns on one simple question, and the bill went up fast. What must stop that?",
+   "options": [
+    "A system prompt that tells it to stop early",
+    "A bigger model that needs fewer turns",
+    "A lower temperature, so the agent wanders less",
+    "A step limit and a cost budget in the loop"
+   ],
+   "answer": 3,
+   "why": "Caps in your loop limit time and cost, whatever the model decides."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "Anthropic's post [\"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) (December 2024) names five common workflow patterns. They come up in system design interviews, so learn their names:\n\n- Prompt chaining: the output of step 1 goes into step 2. Example: draft a reply, then check it against policy.\n- Routing: a first call sorts the input, and each kind goes down its own path. Example: billing questions go to one prompt, and fraud reports go to a person.\n- Parallelization: several calls run at the same time. Each call handles one part (sectioning), or each call does the same task and you compare the results (voting).\n- Orchestrator and workers: one call splits a task into parts and gives them to other calls.\n- Evaluator and optimizer: one call writes, and another call grades the result, in a loop.\n\nAll five are workflows. Your code decides the path, and the model fills in each step. You need an agent only when nobody can know the path ahead of time.\n\nThe same post gives three principles:\n\n- Keep it simple.\n- Show the planning steps of the agent, so that people can see what it does.\n- Design the tools of the agent as carefully as a user interface.\n\nIt also warns that frameworks can hide the prompts. So start with the raw API. For that reason, this course builds its agent loop by hand in w08d3, before it tours frameworks in w09d6.\n\nNow picture a long agent task in your own world. An agent waits two days for a person to approve a payment. It must survive restarts and crashes, so its state cannot live only in memory. Durable workflow engines solve this problem. [Temporal says](https://temporal.io/news/temporal-raises-300M-to-make-agentic-ai-real-for-companies) that durable execution lets agents run for days or weeks with no loss of state. Temporal sells this product, so read the claim with care. Still, the fit is natural. Each tool call becomes an activity with its own retries and timeouts. The approval becomes a signal that the workflow waits for. w09d5 builds exactly this.\n\nAn interview angle: if someone asks \"agent or workflow?\", say what you measure on a fixed test set:\n\n- Cost per task.\n- Time per task.\n- The error rate.\n\nStart with a workflow. Change a step to an agent only when the test set shows that the fixed path fails on cases that you did not foresee."
+ },
+ "sources": [
+  {
+   "title": "Building effective agents, Anthropic",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+   "title": "Tool use overview, Claude docs",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+  },
+  {
+   "title": "Simon Willison on defining agents (September 2025)",
+   "url": "https://simonwillison.net/2025/Sep/18/agents/"
+  },
+  {
+   "title": "2025: The state of generative AI in the enterprise, Menlo Ventures",
+   "url": "https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/"
+  },
+  {
+   "title": "What is the Model Context Protocol? (MCP docs)",
+   "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d2",
+   "idea": "A model only writes text, one token at a time. It picks each next token from the text so far."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Each call is stateless. Your code keeps the list of messages (`system`, `user`, `assistant`) and sends all of it again on every call."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why the model guesses",
+   "Who runs a tool call",
+   "Why the loop grows",
+   "When a workflow is enough",
+   "Where the permission check lives",
+   "How many apps share your tools"
+  ],
+  "steps": [
+   {
+    "t": "A wrong yes",
+    "sec": 0,
+    "b": "Nina asks her bill app: did my last payment go through? The model says yes, because such a sentence usually fits. But the payment failed an hour ago, and the model never saw it.",
+    "c": [
+     "warn",
+     "The trap",
+     "A guess about live data sounds sure, and it is often wrong."
+    ]
+   },
+   {
+    "t": "The model asks, code acts",
+    "sec": 1,
+    "b": "So the app tells the model about a tool that can look up a payment. The model writes a request for this tool, and it runs nothing itself. The code runs the tool, and it brings back the fact.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model only writes a request. Your code decides what runs."
+    ]
+   },
+   {
+    "t": "A loop makes an agent",
+    "sec": 2,
+    "b": "Nina asks again, and the model first wants the list of her payments. The newest one is P-1003, so the model asks for its status next. Now it has the fact, and the loop ends with the right answer.",
+    "c": [
+     "tip",
+     "Tip",
+     "Set a step limit. A confused model can ask for the same tool again and again."
+    ]
+   },
+   {
+    "t": "When you need no agent",
+    "sec": 3,
+    "b": "Sometimes the code knows every step before Nina asks. It finds the payment ID in her question, and looks up the status. Then the model writes one sentence, and no loop is needed.",
+    "c": [
+     "tip",
+     "Quick test",
+     "If you can draw the flowchart first, write a workflow."
+    ]
+   },
+   {
+    "t": "The check is in code",
+    "sec": 4,
+    "b": "Then a stranger wants $5,000 back for the payment of another customer. The model believes the stranger, and it asks for the refund. But the code checks the owner of the payment, and it says no.",
+    "c": [
+     "warn",
+     "Rule",
+     "Check permissions in code, never in the prompt."
+    ]
+   },
+   {
+    "t": "One plug for many tools",
+    "sec": 5,
+    "b": "Later, a chat app and a code editor want the same tools. One MCP server now offers the tools to all three apps. And the check in the code still decides who gets money back.",
+    "c": [
+     "next",
+     "Rule",
+     "MCP only moves messages. The permission checks stay in your code."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w01d5-concept",
+ "lead": "Nina asks the chat assistant of her bill app about her last payment. The assistant says yes, it went through. But the payment failed an hour ago, and Nina does not know it."
+}

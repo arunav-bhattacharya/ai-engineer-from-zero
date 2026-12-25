@@ -1,0 +1,122 @@
+{
+ "lesson": "w05d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Compare with all of them",
+   "beats": [
+    {
+     "text": "Peter looks for a used ladder in a market with a million offers."
+    },
+    {
+     "text": "Exact search compares his question with every offer, and it never misses."
+    },
+    {
+     "text": "But that is 768 million multiplications for each question.",
+     "say": "But that is seven hundred sixty-eight million multiplications for each question."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "With some thousand texts, exact search is fast enough, and it misses nothing."
+   ]
+  },
+  {
+   "title": "Vectors in a normal table",
+   "beats": [
+    {
+     "text": "Postgres keeps each offer as one row, with its text and its vector."
+    },
+    {
+     "text": "A query sorts the rows by distance, and a smaller distance means a closer meaning."
+    },
+    {
+     "text": "The same query can also keep only the region of Peter."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with the database that you already run."
+   ]
+  },
+  {
+   "title": "Follow the neighbors",
+   "beats": [
+    {
+     "text": "An index links each offer to a few offers that are similar to it."
+    },
+    {
+     "text": "The search starts at one offer, and goes to the neighbor that is closer."
+    },
+    {
+     "text": "When no neighbor is closer, it stops, after only a few comparisons."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The index is fast, because it skips most of the rows."
+   ]
+  },
+  {
+   "title": "Fast, but it can miss",
+   "beats": [
+    {
+     "text": "The best ladder is in another place, and no error comes."
+    },
+    {
+     "text": "With more candidates, the search finds it, but it takes more time."
+    },
+    {
+     "text": "Then a filter keeps one region, and only about 4 of 40 candidates are left.",
+     "say": "Then a filter keeps one region, and only about four of forty candidates are left."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Check the row count of every filtered vector search."
+   ]
+  },
+  {
+   "title": "Prove that it is used",
+   "beats": [
+    {
+     "text": "An index helps Peter only if the query really uses it."
+    },
+    {
+     "text": "With another distance than the index, Postgres reads every row."
+    },
+    {
+     "text": "So read the query plan, and compare the rows with exact search."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Order by the matching distance operator, ascending, with a LIMIT."
+   ]
+  },
+  {
+   "title": "The same search in Oracle",
+   "beats": [
+    {
+     "text": "The market can also run on Oracle, with the same kind of query."
+    },
+    {
+     "text": "But its fast index lives in a memory pool, and that pool starts at zero."
+    },
+    {
+     "text": "With another distance than the index, Oracle also reads every row, with no error."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Size the vector pool first, and look for the index in the plan."
+   ]
+  }
+ ]
+}

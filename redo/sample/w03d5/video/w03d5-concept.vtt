@@ -1,0 +1,319 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.704
+Victor pays his power bill in an app: sixty-two dollars and forty cents.
+
+00:00:05.404 --> 00:00:09.567
+The app calls a payment service: it sends the payment and waits for a reply.
+
+00:00:10.267 --> 00:00:11.321
+No reply comes.
+
+00:00:12.021 --> 00:00:14.927
+If the app tries again, Victor can pay two times.
+
+00:00:15.627 --> 00:00:18.328
+If it stops, perhaps the bill stays unpaid.
+
+00:00:19.028 --> 00:00:21.190
+What is the right thing to do when a call fails?
+
+00:00:23.390 --> 00:00:25.705
+Victor knows failed calls from his telephone.
+
+00:00:26.405 --> 00:00:29.987
+On Friday evening he wants a pizza, and he calls the shop.
+
+00:00:30.687 --> 00:00:33.683
+The line is busy, because the shop talks to another customer.
+
+00:00:34.383 --> 00:00:37.069
+He waits some minutes, and he calls the same number again.
+
+00:00:37.769 --> 00:00:40.570
+Now the line is free, and the shop takes his order.
+
+00:00:41.270 --> 00:00:43.884
+Victor changed nothing: this error passed with time.
+
+00:00:46.084 --> 00:00:48.588
+On another evening, a hair salon answers.
+
+00:00:49.288 --> 00:00:52.254
+Victor typed two digits of the number in the wrong order.
+
+00:00:52.954 --> 00:00:56.968
+He can call this number ten times, and each time the salon answers.
+
+00:00:57.668 --> 00:00:58.994
+Time does not help here.
+
+00:00:59.694 --> 00:01:02.412
+He must look at the flyer again and correct the number.
+
+00:01:03.112 --> 00:01:05.329
+Then the next call gets to the pizza shop.
+
+00:01:07.529 --> 00:01:09.695
+An app gets the same two kinds of errors.
+
+00:01:10.395 --> 00:01:14.191
+Each reply has a status: a number of three digits that says what happened.
+
+00:01:14.891 --> 00:01:18.531
+Status 529 means that the servers of Claude are too busy.
+
+00:01:19.231 --> 00:01:22.783
+That is the busy line: the app waits and tries again.
+
+00:01:23.483 --> 00:01:28.545
+Status 400 means a wrong request, and 404 often means a wrong model name.
+
+00:01:29.245 --> 00:01:32.421
+That is the wrong number: you must correct the request first.
+
+00:01:33.121 --> 00:01:36.282
+So ask one question about each error: who must act?
+
+00:01:38.482 --> 00:01:42.077
+One status needs a closer look: 429, too many requests.
+
+00:01:42.777 --> 00:01:46.129
+Usually this error passes after some seconds, and the app tries again.
+
+00:01:46.829 --> 00:01:51.582
+But Claude sends the same 429 when your account is at its spend limit for the month.
+
+00:01:52.282 --> 00:01:55.361
+A second try does not help now, because a person must act.
+
+00:01:56.061 --> 00:01:59.827
+The status is the same, so your code must read the details of the error.
+
+00:02:00.527 --> 00:02:02.682
+They say it: enforced spend limit reached.
+
+00:02:04.882 --> 00:02:06.978
+When is the right moment for the second call?
+
+00:02:07.678 --> 00:02:12.765
+Sometimes the shop says it: we have too many orders, so call back in ten minutes.
+
+00:02:13.465 --> 00:02:16.376
+Then Victor waits ten minutes, and he does not guess.
+
+00:02:17.076 --> 00:02:19.026
+Sometimes he hears only the busy tone.
+
+00:02:19.726 --> 00:02:23.542
+Then he waits a little, and after each busy tone he waits longer.
+
+00:02:24.242 --> 00:02:28.241
+But if all hungry people call at the same moment, the line is busy again.
+
+00:02:28.941 --> 00:02:30.766
+So each person needs a different moment.
+
+00:02:32.966 --> 00:02:37.204
+A server can also say the time, in a header: a small extra line in the reply.
+
+00:02:37.904 --> 00:02:41.188
+This one is called retry after, and it says two seconds.
+
+00:02:41.888 --> 00:02:45.277
+In our test, the app waited two seconds before each new try.
+
+00:02:45.977 --> 00:02:50.937
+Without this header, the longest wait doubles: one second, two seconds, four seconds.
+
+00:02:51.637 --> 00:02:56.277
+The app picks a random time up to that limit, so a thousand apps do not come back together.
+
+00:02:56.977 --> 00:03:01.429
+The code libraries of Claude and OpenAI already do this, and they try two more times.
+
+00:03:03.629 --> 00:03:07.394
+Often a 429 comes because the app sends too much in one moment.
+
+00:03:08.094 --> 00:03:11.778
+The limit works like a bucket of permits, and each request takes one out.
+
+00:03:12.478 --> 00:03:16.805
+In our example, the bucket holds five permits, and one new permit comes each second.
+
+00:03:17.505 --> 00:03:21.923
+In a simulation, thirty requests came in two seconds, and only six got through.
+
+00:03:22.623 --> 00:03:26.304
+Then thirty requests came in one minute, and all thirty got through.
+
+00:03:27.004 --> 00:03:28.975
+So send a large job at a steady speed.
+
+00:03:31.175 --> 00:03:35.306
+One error is harder: the call starts well, and it ends too early.
+
+00:03:36.006 --> 00:03:39.035
+Victor says his order, and the shop writes it on the list.
+
+00:03:39.735 --> 00:03:42.605
+Then the line drops, before the shop says yes.
+
+00:03:43.305 --> 00:03:46.152
+The shop has the order, but Victor does not know that.
+
+00:03:46.852 --> 00:03:49.669
+He calls again and orders the pizza one more time.
+
+00:03:50.369 --> 00:03:53.034
+Now the list has two orders, and two pizzas come.
+
+00:03:55.234 --> 00:03:56.680
+Victor has a better way.
+
+00:03:57.380 --> 00:04:01.529
+He calls again and says: I ordered a minute ago, and my name is Victor.
+
+00:04:02.229 --> 00:04:04.414
+The shop looks for his name on the list.
+
+00:04:05.114 --> 00:04:08.104
+The order is there, so nobody writes a second one.
+
+00:04:08.804 --> 00:04:12.217
+If the name is not on the list, the shop writes the order now.
+
+00:04:12.917 --> 00:04:15.733
+In both cases, Victor gets exactly one pizza.
+
+00:04:17.933 --> 00:04:22.826
+The payment of Victor has the same problem: the app does not know if the money moved.
+
+00:04:23.526 --> 00:04:28.216
+So the app gives the payment a number before the first try: the bill and the day.
+
+00:04:28.916 --> 00:04:32.240
+The service moves the money, and it saves this number with the result.
+
+00:04:32.940 --> 00:04:36.802
+The reply gets lost, so the app sends the payment again with the same number.
+
+00:04:37.502 --> 00:04:41.448
+The service finds the number, moves no money, and sends the saved result.
+
+00:04:42.148 --> 00:04:44.631
+This number is called an idempotency key.
+
+00:04:45.331 --> 00:04:48.528
+Idempotent means: two times has the same effect as one time.
+
+00:04:50.728 --> 00:04:55.144
+We built a small payment service, and its first reply always came too late.
+
+00:04:55.844 --> 00:04:58.656
+Without a key, the second try made a second payment.
+
+00:04:59.356 --> 00:05:02.363
+With a new key in each try, two payments again.
+
+00:05:03.063 --> 00:05:06.178
+With the same key in both tries, only one payment.
+
+00:05:06.878 --> 00:05:09.682
+A person in the shop can guess that two calls are one order.
+
+00:05:10.382 --> 00:05:14.329
+A server does not guess, so make the key one time and keep it.
+
+00:05:16.529 --> 00:05:20.133
+A call to a language model is different, because it only writes text.
+
+00:05:20.933 --> 00:05:24.088
+If you repeat it, no money moves, and no pizza comes.
+
+00:05:24.788 --> 00:05:29.209
+But the second answer has other words, so save the answer that you accept.
+
+00:05:29.909 --> 00:05:34.024
+A payment changes something outside your code, and that is called a side effect.
+
+00:05:34.724 --> 00:05:39.517
+So keep them apart: the model call is one step, and the payment is the next step.
+
+00:05:40.217 --> 00:05:42.745
+Then a second try of the model never pays a bill.
+
+00:05:44.945 --> 00:05:47.712
+One question is still open: who tries again?
+
+00:05:48.412 --> 00:05:52.871
+On Saturday, a friend eats with Victor, and the line drops after the order.
+
+00:05:53.571 --> 00:05:56.248
+Both of them take a phone, and they do not tell each other.
+
+00:05:56.948 --> 00:06:00.182
+Victor gives his name, and the shop finds the order.
+
+00:06:00.882 --> 00:06:04.156
+The friend gives another name, so the shop writes a second order.
+
+00:06:04.856 --> 00:06:07.336
+Two pizzas come, because two people did the same job.
+
+00:06:09.536 --> 00:06:12.159
+In an app, these people are layers of code.
+
+00:06:12.859 --> 00:06:15.554
+The library of the model sends a request up to three times.
+
+00:06:16.254 --> 00:06:20.411
+Your own loop around it also tries three times, and that makes nine requests.
+
+00:06:21.111 --> 00:06:26.645
+A workflow engine runs the steps of a long job: with its three tries, the total is twenty-seven.
+
+00:06:27.345 --> 00:06:31.572
+We counted them at a busy test server: twenty-seven requests for one question.
+
+00:06:32.272 --> 00:06:34.714
+With only the library, it was three requests.
+
+00:06:35.414 --> 00:06:38.432
+So let one layer try again, and turn it off in the others.
+
+00:06:40.632 --> 00:06:44.243
+Some errors do not pass in time, so your code needs a limit.
+
+00:06:44.943 --> 00:06:47.304
+In our script, the limit is four tries.
+
+00:06:48.004 --> 00:06:51.581
+When the server was busy for a short time, the third try got the reply.
+
+00:06:52.281 --> 00:06:57.289
+When it stayed busy, the script stopped after four tries and asked a second model on our computer.
+
+00:06:57.989 --> 00:07:02.460
+With no valid access, or at the spend limit, it stopped after one request.
+
+00:07:03.160 --> 00:07:06.715
+If you have no second model, show the user a clear message.
+
+00:07:08.915 --> 00:07:11.582
+When a call fails, ask first who must act.
+
+00:07:12.282 --> 00:07:16.100
+If time helps, wait and try again, in one layer and with a limit.
+
+00:07:16.800 --> 00:07:20.998
+If the request is wrong, correct it, and at a spend limit, tell a person.
+
+00:07:21.698 --> 00:07:25.638
+Give each payment one key, and send the same key in each try.
+
+00:07:26.338 --> 00:07:29.899
+Then Victor pays his bill one time, also when a reply gets lost.
+
+00:07:30.599 --> 00:07:34.236
+Now search your own code for except Exception, and sort the errors there.

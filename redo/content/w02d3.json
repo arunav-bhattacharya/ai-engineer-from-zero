@@ -1,0 +1,540 @@
+{
+ "id": "w02d3",
+ "title": "Context window",
+ "minutes": 40,
+ "form": "one-video",
+ "video": "w02d3-concept",
+ "lead": "A model reads only a limited amount of text for one answer. When your text is longer, some tools cut a part and show no error. That is how Grace's support app gave a customer a wrong refund date.",
+ "goal": "By the end, you can list what fills a context window, find a silent cut, and plan a call that fits.",
+ "guess": {
+  "q": "A model has a 1 million token window. You paste a 113,000-token case history and ask one question. Compared with a paste of only the 300 tokens that matter, what do you expect?",
+  "options": [
+   "The full history gives a better answer, because the model sees everything",
+   "Both give the same answer, since both fit in the window",
+   "The full history fails with an error",
+   "The focused 300-token prompt usually gives the better answer"
+  ],
+  "answer": 3,
+  "why": "In the 2025 tests from Chroma, focused prompts of about 300 tokens beat full prompts of about 113,000 tokens for every model. A prompt that fits in the window is no promise that the model uses every part well."
+ },
+ "terms": [
+  {
+   "term": "Context window",
+   "plain": "The most tokens that a model can handle in one call. It counts your input and the reply."
+  },
+  {
+   "term": "Stateless",
+   "plain": "Nothing kept between calls. Each call starts fresh unless you send the history again."
+  },
+  {
+   "term": "Truncation",
+   "plain": "A cut that makes text fit, sometimes with no warning."
+  },
+  {
+   "term": "Context rot",
+   "plain": "Worse answers as the prompt grows longer, even when everything fits."
+  },
+  {
+   "term": "num_ctx",
+   "plain": "The Ollama setting for how many tokens of context a local model gets."
+  },
+  {
+   "term": "Compaction",
+   "plain": "A short summary takes the place of the old part of a chat, so the window has room again."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A wrong date, no error",
+   "q": "The date is in the notes. Why does the model not use it?",
+   "next": "So all the text must be in one call. How much fits?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "2.98",
+   "body": "The model did not see the note with the date. It knows a case only from the text that it gets in this call. A call is one request to the model, with all its text.\n\nGrace builds the support app of a card company. In issue 31, a customer asked about a refund of $84. The app said seven to ten business days, but the right date is June 12.\n\nGrace looks in three places:\n\n1. The database: the case has 12 notes, and note 3 says: refund by June 12.\n2. The log of the app: the app sent all 12 notes, the answer has the status `200 OK`, and no error shows.\n3. The call: it has three parts: the instructions, the notes and the question of the customer.\n\nNo note says seven to ten days, so the model made it up. In the video, this answer comes from `qwen3.5:4b` at temperature 0, with only the last four notes.\n\nA model keeps nothing between two calls. So a note that does not get to the model in this call cannot help it.\n\nA developer meets this fault in many forms. A chat bot forgets the start of a talk, or a coding assistant ignores a rule that you pasted an hour ago. The next parts find where note 3 went."
+  },
+  {
+   "h": "One window for everything",
+   "q": "How much text fits in one call?",
+   "next": "Twelve notes do not fit. What does the server do with them?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.98",
+   "body": "The context window sets how much text fits: the most tokens that a model can work with in one call. [The docs of Anthropic](https://platform.claude.com/docs/en/build-with-claude/context-windows) define it as all the text that the model can refer to while it writes, the response included.\n\nEverything that you send counts, and the answer counts too:\n\n- The system prompt and any tool definitions. A tool definition describes a function that the model can ask your code to run.\n- The chat history and the new question.\n- Pasted documents, images and tool results.\n- The reply, with any hidden thinking tokens. Some models write this private reasoning before they answer.\n\nThis is the call of the support app, for a window of 4,096 tokens:\n\n| Part | Tokens |\n|---|---|\n| System prompt | 600 |\n| Question | 80 |\n| 12 notes of 450 | 5,400 |\n| Reply | 500 |\n| Total | 6,580 |\n\nA call with no notes can also be too long. With 3,000 tokens of chat history in their place, the total is 4,180.\n\nWindow sizes vary a lot. As of October 2026:\n\n- Claude 5.5 models take 1 million tokens, and [the GPT-6 models of OpenAI](https://developers.openai.com/api/docs/models) about 1.05 million. Both allow 128,000 output tokens.\n- A local model on Ollama gets 4,096 tokens by default on a small machine, and 32,768 or more on a larger one.\n\nWhy is there a limit? Each extra token adds work and memory for the model. A model also learns in training to handle texts only up to a certain length.\n\nPrompt caching (w03d6) is a discount when your prompt starts the same way as a recent one. It makes repeated tokens cheaper, but they still fill the window. Anthropic says that caching changes what you pay for those tokens, \"not whether they count.\"",
+   "refs": [
+    {
+     "title": "Context windows (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+     "kind": "docs"
+    },
+    {
+     "title": "Effective context engineering for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Read your window",
+    "minutes": 3,
+    "steps": [
+     "Load the model with one short question: `ollama run qwen3.5:4b --think=false \"Say hi.\"`",
+     "While the model stays loaded, run `ollama ps`. Read the columns CONTEXT, PROCESSOR and RUNNER.",
+     "Run `ollama show qwen3.5:4b`, and find `context length`."
+    ],
+    "expect": "On the 32 GB test Mac, `ollama ps` shows CONTEXT `32768`, PROCESSOR `100% GPU` and RUNNER `mlx`. `ollama show` lists `context length` as `262144`. The model supports 8 times more than you get by default. A machine with less than 24 GiB of GPU memory shows `4096`."
+   }
+  },
+  {
+   "h": "A cut with no error",
+   "q": "What does the server do with text that does not fit?",
+   "next": "Twelve notes can fill a window. Can a long chat do it too?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.98",
+   "body": "The server can cut a text that does not fit, and say nothing. Each system does this in its own way:\n\n- The API of Claude returns a 400 error, \"prompt is too long\", when the input alone is over the limit.\n- If the reply gets to the limit while the model writes, Claude stops. It sets `stop_reason`, the field that says why the reply ended, to `model_context_window_exceeded`.\n- Ollama can cut the prompt with no error. It drops the oldest chat turns first. If the prompt is still too long, it keeps the first few tokens and the end, and cuts the middle.\n\nWe sent a prompt of 6,032 tokens to a small test model with a window of 4,096. Ollama kept the first 5 tokens and the last 2,046, about half the window. The rest stays free for the reply. All of our text stood in one long message, so there were no old turns to drop, and the cut went through the message. The question stood at the end, so it stayed. The system prompt was at the start, so it went. For the case of Grace, only the last four notes stay, and note 3 is gone.\n\n**Check the prompt token count on every call.** Compare `resp.usage.prompt_tokens`, the count that the server reports, with what you expected to send. A number far below your estimate means that text was cut.\n\nThe cut depends on the runner, the program that runs the model. `ollama ps` shows it in the column RUNNER:\n\n- `llamacpp`: Ollama cuts, as above.\n- `mlx`, for Macs with Apple chips: no cut on the test Mac. With the window at 4,096, `qwen3.5:4b` read all 9,344 tokens of a prompt.\n\nThe default window depends on your GPU memory, the memory of the graphics chip that runs the model ([Ollama docs](https://docs.ollama.com/context-length)). One GiB is about 1.07 GB:\n\n| GPU memory | Default window |\n|---|---|\n| Under 24 GiB | 4,096 tokens |\n| 24 to 48 GiB | 32,768 tokens |\n| 48 GiB or more | About 256,000 tokens |\n\nOn the 32 GB test Mac, Ollama counts 25 GiB of GPU memory and sets 32,768. Other pages of the docs still give one number for all machines: 4,096 in the FAQ, and 2,048 on the Modelfile page. So read the real value in `ollama ps`, in the column CONTEXT.\n\nTo raise the window on a Mac, pick one of these:\n\n1. In the Ollama app, open Settings and move the context length slider.\n2. Run `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768`, then quit and reopen Ollama. Mac apps read this value when they start, and it resets when the Mac restarts.\n3. For one request on `/api/chat` of Ollama, pass `num_ctx` in `options`. The OpenAI-compatible endpoint has no way to set it.\n4. For a service that uses this endpoint, make your own copy of the model. Write a `Modelfile` with the two lines `FROM qwen3.5:4b` and `PARAMETER num_ctx 32768`. Run `ollama create qwen-32k -f Modelfile`, and call the model `qwen-32k`.\n\nA bigger window uses more memory, because the model keeps saved working data for every token that the window can hold.\n\nYou can also make the cut loud. On the native API of Ollama, send `\"truncate\": false`. Then a prompt that is too long for `llamacpp` gives an error.",
+   "refs": [
+    {
+     "title": "Context length (Ollama docs)",
+     "url": "https://docs.ollama.com/context-length",
+     "kind": "docs"
+    },
+    {
+     "title": "Context windows (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch a silent cut",
+    "minutes": 5,
+    "steps": [
+     "Save `context_cut.py` from the Code section. Run `uv run python w02/context_cut.py`.",
+     "Compare the estimate with the tokens that the model read. Find the window that lost the fact.",
+     "Run `ollama ps`, and read CONTEXT and RUNNER of `nomic-embed-text`."
+    ],
+    "expect": "The estimate is 4,660 tokens. With the 512 window, the model read 512 tokens, and the fact was cut. With the 2,048 window, it read 2,048 tokens, and the fact was in them. Your code got no error, and `ollama ps` shows the runner `llamacpp`. The script uses an embedding model, because Ollama does not cut the prompt of `qwen3.5:4b` on the `mlx` runner. An embedding model keeps the start of a long text and loses the end. This model cuts the end of a text, and a chat model cuts the start. Both do it with no error."
+   }
+  },
+  {
+   "h": "A chat sends everything again",
+   "q": "Can a long chat fill the window too?",
+   "next": "Your own coding assistant is a long chat too. What fills its window?",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.98",
+   "body": "A long chat can fill the window too, because the model remembers nothing between two calls (w01d3). The app saves the chat, and it sends all of it again on every turn:\n\n1. Turn 1 sends the system prompt and one question.\n2. Turn 10 sends the system prompt, nine earlier questions and answers, and the new question.\n3. Turn 30 sends all of that again, plus twenty more turns.\n\nSo the cost and the wait time grow on every turn. Over a whole chat, the total input grows roughly with the square of the number of turns. The sum 1 + 2 + ... + 20 gives 210 turns of messages, and a chat that sends each message once sends 20.\n\nIn `history_growth.py` of this lesson, turn 1 sends 560 tokens, and turn 20 sends 6,450. All 20 turns send 70,100 input tokens in total. If each turn sent only its own message, the total is 11,200.\n\nOn the newest Claude models, earlier thinking also stays in the history. So you pay for it again as input on later turns.\n\nAt some turn, the history alone fills the window, and something must go or shrink. Memory features in chat products live outside the model. The app stores notes and adds them back into the prompt.",
+   "refs": [
+    {
+     "title": "Conversation state (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/conversation-state",
+     "kind": "docs"
+    },
+    {
+     "title": "Intro to Large Language Models (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Watch the history grow",
+    "minutes": 3,
+    "steps": [
+     "Save `history_growth.py` from the Code section as `w02/history_growth.py`.",
+     "Run `uv run python w02/history_growth.py`.",
+     "Set `SYSTEM_TOKENS = 2000` and `TURNS = 40`, and run it again."
+    ],
+    "expect": "First, turn 20 sends 6,450 input tokens, and the whole chat sends 70,100. After the change, turn 40 alone sends 14,150. The total is 324,200, against 82,400 if each turn sent only its own message."
+   }
+  },
+  {
+   "h": "The window of your assistant",
+   "q": "What fills the window of a coding assistant?",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.98",
+   "next": "The text grows. Is a bigger window the answer?",
+   "body": "A coding assistant is a chat that also reads files and runs commands. All of that goes into one window, and you fill it each day.\n\nGrace types `/context` in Claude Code, and it shows what fills the window. These are the usual parts:\n\n- The rules of the project, for example the file `CLAUDE.md`.\n- The files that the assistant read.\n- The output of commands, and each log that you paste.\n- The chat, with all earlier questions and answers.\n\nIn the video, a build log is the biggest part, and only a few of its lines show the error. The numbers there are examples. Run `/context` to see your own.\n\nThree habits keep the window small:\n\n1. Paste only the lines around the error, not the full log.\n2. Type `/clear` before a new task. The new chat starts empty, and the project rules load again.\n3. Type `/compact` in the same long task. A short summary takes the place of the old chat. You can say what it must keep, for example `/compact keep the refund bug`.\n\nClaude Code also compacts by itself when the window is almost full ([docs](https://code.claude.com/docs/en/context-window)). So a long session does not stop, but a detail can get lost in the summary. Write a rule that must stay into `CLAUDE.md`, because Claude Code loads that file again after the summary.",
+   "refs": [
+    {
+     "title": "Explore the context window (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/context-window",
+     "kind": "docs"
+    },
+    {
+     "title": "Commands: /context, /clear and /compact (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/commands",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look into your own assistant",
+    "minutes": 3,
+    "steps": [
+     "Open a session that you used today in Claude Code. In another assistant, look for its view of the context.",
+     "Type `/context`, and read the largest part.",
+     "Decide: does the current task still need that part? If not, type `/clear` before the next task."
+    ],
+    "expect": "A list of the parts with their tokens, and the free space. After a day of work, files and command output are often the largest parts."
+   }
+  },
+  {
+   "h": "A big window, read poorly",
+   "q": "Is a bigger window the answer?",
+   "next": "So less text is better, but it must be the right text. How does Grace repair the app?",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.98",
+   "body": "A bigger window stops the cut, but more text can make the answer worse. This problem is called [context rot](https://platform.claude.com/docs/en/build-with-claude/context-windows).\n\n[Chroma](https://www.trychroma.com/research/context-rot) makes a vector database, a store that searches text by meaning. In 2025, it tested 18 models and found three things:\n\n- Accuracy dropped as the input grew, even on simple tasks.\n- One related but wrong passage, called a distractor, hurt the answers. Four distractors hurt more.\n- On a memory test, focused prompts of about 300 tokens beat full prompts of about 113,000 tokens, for every model.\n\nWhy? Each time the model writes a token, it weighs every token in the window. More look-alike text gives it more chances to use the wrong part.\n\nAn older 2023 study, [\"Lost in the Middle\"](https://arxiv.org/abs/2307.03172), found that models used facts at the start and the end of a long prompt best. They used facts in the middle less well. Chroma saw little effect from position in its own tests. The studies disagree on position, so treat long context as unreliable in general.\n\nVendors also report long-context scores for their own models. On one test at 1 million tokens, these self-reported scores ran from about 84% down to about 27%.\n\nA long prompt also costs more and starts later. You pay for the input tokens again on every call, and the model reads everything before the first token. Claude models from 4.6 on charge nothing extra for long prompts, with one exception. Haiku 5.5, the small, fast Claude model, costs five times as much per token for prompts above 100,000 tokens.",
+   "refs": [
+    {
+     "title": "Context Rot: how increasing input tokens impacts LLM performance (Chroma)",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "kind": "read"
+    },
+    {
+     "title": "Lost in the Middle: how language models use long contexts",
+     "url": "https://arxiv.org/abs/2307.03172",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Add a distractor",
+    "minutes": 4,
+    "steps": [
+     "In `w02/context_limit.py`, set `DISTRACTOR = \"Note: the old test vault code 7243 was retired.\"`. Then run it.",
+     "Move the distractor near the end: change `len(lines) // 2` to `len(lines) - 5`. Run it again."
+    ],
+    "expect": "Everything fits, so nothing is cut. On the test Mac, the answer stayed `7342` in six runs of six. A small model can still pick `7243`, and the answer can change when the distractor moves. The first run takes about 15 seconds, because the model reads 9,360 tokens before it writes."
+   }
+  },
+  {
+   "h": "Find the cut, plan the call",
+   "q": "How does Grace repair the app?",
+   "next": "The repair works. Is less text always the best choice?",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "14.98",
+   "body": "Grace repairs the app with five questions. Each one has an answer that she can check.\n\n1. Was text cut? The reply has a count of the tokens that the model read: `reply.usage.prompt_tokens`. She logs this number next to her own estimate of what she sent. The estimate is the number of characters divided by four: `sent = sum(len(m[\"content\"]) for m in messages) // 4`. The log says `sent=6080 read=2051`, so text was cut. (The two numbers are an example. They follow from the measured cut above.)\n2. How much fits? She plans the window of 4,096 tokens in a fixed order: 500 for the reply, 600 for the system prompt, 80 for the question. Then 2,916 are left, and that is enough for six notes. She sends five, because her count and the count of the server can differ.\n3. Which five notes? The app takes the five notes that are closest to the question, and note 3 is the first of them. Embeddings (w02d4) find the closest text. RAG (w05d1) does the same with your documents.\n4. Is the answer right now? Yes: 84 dollars, by June 12. She changed no model and no instruction.\n5. Can the fault come back with no sign? A test stops that. It compares the two numbers, and it fails when the model reads much less than the app sent: `assert read > 0.9 * sent`. If your estimate is more than 10% wrong for normal texts, use 0.8.\n\nThen Grace opens a pull request, and a teammate says yes.\n\nIf you do not choose the text, the server can cut it for you, and it does not know what matters. So plan each call in this order:\n\n1. Reserve room for the reply, with any thinking.\n2. Add the parts that you always need: the system prompt and the question.\n3. Fill what is left with the most relevant text, best first.\n4. Keep recent chat turns in full, and summarize the older ones. For example: \"Summarize this chat in 100 words. Keep each name, amount and date.\"\n5. Leave a safety margin.",
+   "refs": [
+    {
+     "title": "Contextual retrieval in AI systems (Anthropic)",
+     "url": "https://www.anthropic.com/news/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Prompt caching (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Plan before you send",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet as `w02/budget.py`, and run it.",
+     "Set `REPLY_RESERVE = 2000`, room for a model that thinks before it answers. Run it again."
+    ],
+    "expect": "With 4,096 tokens, 2,916 are left for notes, so it sends 5 of 12 notes, about 2,930 input tokens, as in the worked example. With 32,768, all 12 fit. With a 2,000-token reserve, the small window takes only 2 notes.",
+    "code": {
+     "lang": "python",
+     "title": "w02/budget.py",
+     "src": "# w02/budget.py\n# How many case notes fit in the window? Reserve the reply first, then fill what is left.\nWINDOWS = [4096, 32768]\nSYSTEM = 600          # tokens for the system prompt\nQUESTION = 80\nREPLY_RESERVE = 500   # room kept for the reply\nNOTE_TOKENS = 450     # one case note\nNOTES = 12\nMARGIN = 0.10   # keep 10% spare, because your count and the server's count can differ\n\nfor window in WINDOWS:\n    left = window - REPLY_RESERVE - SYSTEM - QUESTION\n    fits = int(left * (1 - MARGIN)) // NOTE_TOKENS\n    send = min(fits, NOTES)\n    print(f\"window {window:6,}: {left:6,} tokens left for notes -> send {send} of {NOTES} notes, \"\n          f\"about {SYSTEM + QUESTION + send * NOTE_TOKENS:,} input tokens\")\n",
+     "run": "uv run python w02/budget.py"
+    }
+   }
+  },
+  {
+   "h": "Less text, or a bigger window?",
+   "q": "Is less text always the best choice?",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "16.98",
+   "next": "Your plan takes the five notes that are closest to the question. But how does code find them? In w02d4, embeddings rank text by meaning.",
+   "body": "Most calls need only a part of the text. Choose with this table:\n\n| The job | What to send |\n|---|---|\n| One date, one name, one rule | The closest pieces of text, a few hundred tokens each |\n| A summary of a full case or a contract | All of it, in a window that fits, or one summary for each part |\n| An amount or a date that an agent confirmed | A field from the database, in each call |\n| Two lines that a user typed | The text as it is, with no plan |\n\nYou meet the choice in a support bot with a long history, in a script that reads logs, and in each session with a coding assistant.\n\nDo this:\n\n1. Set the room for the reply in the call, for example `max_tokens=500`. If the reply ends with `finish_reason` `length`, the limit was too small.\n2. Write `prompt_tokens` into the log of each call, the way you log latency. Set an alert at 80% of the window.\n3. Set the context length of Ollama for your service, and read it in `ollama ps` after each start.\n4. In a chat, keep the last few turns in full. Write a summary of the rest when the history gets to half of the window.\n\nDo not do this:\n\n1. Do not paste a log of 2,000 lines. Send the output of `grep -n -A 5 FAILED build.log`.\n2. Do not take a good tone as a sign of a good answer. Compare each amount and date with its source.\n3. Do not let a summary be the only place of a decision. Save the number in a table before you cut the chat.\n\nNow search your own code for local model calls that never set the context length.",
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Best practices for Claude Code",
+     "url": "https://code.claude.com/docs/en/best-practices",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Three numbers for one call",
+    "minutes": 4,
+    "steps": [
+     "Open a project of your own, and find one call to a model.",
+     "Write down the size of its window, the tokens that you send, and the tokens that the model reads.",
+     "Compare the last two numbers."
+    ],
+    "expect": "The two numbers are close, so nothing fell out. If the second one is much smaller, text was cut. If you cannot find the second number, log it first."
+   }
+  }
+ ],
+ "analogy": "A community center serves a lunch each week, and each week another volunteer cooks. The cook was not at the meetings, and reads only the whiteboard in the kitchen. The board is full, so a helper wipes the oldest line to write a new one: the delivery comes at nine. The line that is gone said: 40 guests, two without nuts. The cook starts to make a nut cake.\n\nThe parts fit like this: the whiteboard is the text of one call, and its size is the context window. The cook is the model. The helper is the server that cuts text with no error.\n\nThe picture breaks at one point. A cook can ask about a gap. A model answers from what is left, and it sounds sure.",
+ "diagram": "<svg viewBox=\"0 0 520 204\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"System prompt, history, documents, question and reply share one context window; too much input gives an error or cut text\"><text class=\"t\" x=\"260\" y=\"26\" font-size=\"13\" text-anchor=\"middle\">One context window, one token budget</text><rect class=\"bxg\" x=\"16\" y=\"44\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"56\" y=\"71\" font-size=\"13\" text-anchor=\"middle\">System</text><rect class=\"bx\" x=\"108\" y=\"44\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"163\" y=\"71\" font-size=\"13\" text-anchor=\"middle\">History</text><rect class=\"bxt\" x=\"230\" y=\"44\" width=\"90\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"275\" y=\"71\" font-size=\"13\" text-anchor=\"middle\">Docs</text><rect class=\"bxo\" x=\"332\" y=\"44\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"380\" y=\"71\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bx\" x=\"440\" y=\"44\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"472\" y=\"71\" font-size=\"13\" text-anchor=\"middle\">Reply</text><line class=\"ln\" x1=\"16\" y1=\"104\" x2=\"504\" y2=\"104\"/><line class=\"ln\" x1=\"16\" y1=\"98\" x2=\"16\" y2=\"110\"/><line class=\"ln\" x1=\"504\" y1=\"98\" x2=\"504\" y2=\"110\"/><text class=\"ts\" x=\"260\" y=\"124\" font-size=\"11\" text-anchor=\"middle\">every part is counted in tokens</text><rect class=\"bxo\" x=\"70\" y=\"148\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"135\" y=\"173\" font-size=\"13\" text-anchor=\"middle\">Too long?</text><line class=\"ln\" x1=\"202\" y1=\"168\" x2=\"246\" y2=\"168\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"250\" y=\"148\" width=\"200\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"350\" y=\"173\" font-size=\"13\" text-anchor=\"middle\">Error, or text cut</text></svg>",
+ "diagram_caption": "The system prompt, the history, documents, the question and the reply all share one token budget.",
+ "worked": {
+  "title": "Budget a dispute summary for a small local window",
+  "steps": [
+   {
+    "say": "A support tool asks the local model to summarize a card dispute. Ollama runs on a small test server, with the `llamacpp` runner and a window of 4,096 tokens. First, list what must go in, and estimate each part in tokens.",
+    "code": "system prompt                 600\nquestion                       80\n12 case notes  12 x 450 =   5,400\nreply reserve                 500\ntotal                       6,580   (window: 4,096)",
+    "lang": "text"
+   },
+   {
+    "say": "Reserve the reply first. A summary of about 300 words needs about 400 tokens, so keep 500. If the model thinks before it answers, keep more. Then subtract the parts that you always need.",
+    "code": "4,096 - 500 reply - 600 system - 80 question = 2,916 left for notes",
+    "lang": "text"
+   },
+   {
+    "say": "Divide what is left by the size of one note. Six notes fit on paper. But your estimate and the server's count can differ, and the chat format adds a few tokens. So plan on five. Without this step, Ollama can cut text on its own, and you do not choose which.",
+    "code": "2,916 / 450 = 6.5 notes  ->  plan on 5 (margin of about 670 tokens)",
+    "lang": "text"
+   },
+   {
+    "say": "Choose which five. Rank the notes by how well they match the question, and keep the best ones. In w02d4, embeddings do exactly this: they rank text by meaning."
+   },
+   {
+    "say": "Check after the call. Your plan sends about 2,930 input tokens, so compare that with `prompt_tokens` in the response. If it comes back much lower, text was cut. If the summary truly needs all 12 notes, raise the window to 16,384, or summarize the notes in two rounds.",
+    "code": "planned input: 600 + 80 + 5 x 450 = 2,930 tokens\nresp.usage.prompt_tokens -> about 2,950 means it all fit",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/history_growth.py",
+   "src": "# w02/history_growth.py\n# How many input tokens a chat sends as it grows. No model call needed.\nSYSTEM_TOKENS = 500    # system prompt size\nUSER_TOKENS = 60       # average user message\nREPLY_TOKENS = 250     # average model reply\nTURNS = 20\n\ntotal_input = 0\nfor turn in range(1, TURNS + 1):\n    history = (turn - 1) * (USER_TOKENS + REPLY_TOKENS)   # every earlier turn is resent\n    sent = SYSTEM_TOKENS + history + USER_TOKENS\n    total_input += sent\n    if turn == 1 or turn % 5 == 0:\n        print(f\"turn {turn:2d}: sends {sent:6,} input tokens\")\n\nprint(f\"\\ninput tokens over {TURNS} turns: {total_input:,}\")\nprint(f\"if each turn sent only its own message: {TURNS * (SYSTEM_TOKENS + USER_TOKENS):,}\")\n",
+   "run": "uv run python w02/history_growth.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/context_limit.py",
+   "src": "# w02/context_limit.py\n# Hide a fact at the start of a long prompt, then ask for it.\n# Compare your estimate with the tokens that the model read. A count far below the estimate means a cut.\nfrom openai import OpenAI\n\nMODEL = \"qwen3.5:4b\"\nFILLER_LINES = 300     # each line is roughly 25 to 30 tokens, since digits split into many tokens\nFACT = \"Remember this: the test vault code is 7342.\"\nDISTRACTOR = \"\"        # later, try: \"Note: the old test vault code 7243 was retired.\"\nQUESTION = \"What is the test vault code? Reply with the number only.\"\n\nlines = [\n    f\"2026-10-{i % 28 + 1:02d} payment pay_{i:05d} amount {100 + i}.00 USD status SETTLED\"\n    for i in range(FILLER_LINES)\n]\nlines.insert(len(lines) // 2, DISTRACTOR)   # an empty line when DISTRACTOR is \"\"\nprompt = FACT + \"\\n\\nPayment log:\\n\" + \"\\n\".join(lines) + \"\\n\\n\" + QUESTION\nprint(f\"characters: {len(prompt):,}   estimate at 4 chars per token: {len(prompt) // 4:,}\")\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\ntry:\n    resp = client.chat.completions.create(\n        model=MODEL,\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n        temperature=0,\n        reasoning_effort=\"none\",\n    )\n    print(\"prompt tokens the model actually saw:\", resp.usage.prompt_tokens)\n    print(\"answer:\", (resp.choices[0].message.content or \"\").strip())\nexcept Exception as e:\n    print(\"request failed:\", e)\n",
+   "run": "uv run python w02/context_limit.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/context_cut.py",
+   "src": "# w02/context_cut.py\n# Send one long text to a model with two window sizes, and see the small window cut it with no error.\n# The model is nomic-embed-text. It turns a text into a list of numbers, and Ollama runs it on llama.cpp.\n# Two texts that differ only in the fact must give two different lists. Equal lists: the model never saw the fact.\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nimport httpx\n\nMODEL = \"nomic-embed-text\"\nWINDOWS = [512, 2048]   # 2,048 is the largest window of this model\nFACT_LINE = 60          # the line of the log that holds the fact\n\n\ndef build(code):\n    lines = [f\"2026-10-{i % 28 + 1:02d} payment pay_{i:05d} amount {100 + i}.00 USD status SETTLED\" for i in range(300)]\n    lines.insert(FACT_LINE, f\"Remember this: the test vault code is {code}.\")\n    return \"\\n\".join(lines)\n\n\ndef embed(text, window):\n    body = {\"model\": MODEL, \"input\": text, \"options\": {\"num_ctx\": window}}\n    return httpx.post(\"http://localhost:11434/api/embed\", json=body, timeout=120).json()\n\n\ntext = build(7342)\nprint(f\"characters: {len(text):,}   estimate at 4 chars per token: {len(text) // 4:,}\")\nfor window in WINDOWS:\n    a, b = embed(text, window), embed(build(9981), window)\n    seen = a[\"embeddings\"] != b[\"embeddings\"]\n    print(f\"window {window:5,}: model read {a['prompt_eval_count']:5,} tokens, no error.  \"\n          f\"The fact was {'in the text that it read' if seen else 'cut'}.\")\n",
+   "run": "uv run python w02/context_cut.py"
+  }
+ ],
+ "kotlin": "LangChain4j keeps chat history in chat memory classes. `MessageWindowChatMemory` keeps the last N messages. `TokenWindowChatMemory` keeps as many recent messages as fit in a token budget, with a token count estimator. In Quarkus LangChain4j, an `@RegisterAiService` gets a chat memory for each user or session id. So it resends the history for you, as in this lesson. Set the window on purpose, and log the token usage that the response reports. Check the current LangChain4j docs for how to configure the memory provider.",
+ "mistake": "The usual mistake: a local model runs on its default context, and you paste in a long document. On the `llamacpp` runner, the prompt gets cut with no error, and the model still answers confidently from what is left. So the bug looks like a weak model. Compare `prompt_tokens` with your estimate on every call. Then raise the context length, or send less text.",
+ "tie_in": "Treat chat history like session state in a stateless REST service. Load it from Postgres or Oracle on each request, and decide on purpose how much of it to send.",
+ "task": {
+  "title": "Overflow a context window on purpose",
+  "steps": [
+   "Save the three scripts from this lesson in `w02/`. Run `uv run python w02/history_growth.py`, and compare turn 20 with turn 1.",
+   "Run `uv run python w02/context_limit.py`. Then run `ollama ps`. Write down the estimate, `prompt tokens`, CONTEXT and RUNNER.",
+   "Run `uv run python w02/context_cut.py`. Write down which window lost the fact, and the number that shows the cut.",
+   "Set `FACT_LINE = 5`, and run it again. Then set `FACT_LINE = 250`. Explain the two results.",
+   "Commit your work: `git add -A && git commit -m \"w02d3\"`."
+  ],
+  "hints": [
+   "If the tokens read are far below your estimate and equal to the window, what does that tell you?",
+   "When you move the fact, ask whether it now sits in the part of the text that survived."
+  ],
+  "done_when": "You saw the fact lost with a small window and found with a large one. You can point to the token count that proves it."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what a context window is and why a full window is a bad plan. Say what happens on a local model when the prompt is too long.",
+  "answer": "The context window is the token budget for one call, and it holds everything: the system prompt, the history, documents, tool results and the reply. The model is stateless, so a chat resends its history every turn, and the input keeps growing. Even when everything fits, long prompts cost more, start slower and get less reliable, so a short, focused prompt often answers better. On Ollama, the default window can be only 4,096 tokens, and the `llamacpp` runner cuts a longer prompt with no error. So I check prompt_tokens and set the context length on purpose."
+ },
+ "recap": [
+  "The context window is the token budget for one call, with the reply and any thinking.",
+  "Models are stateless. Chats resend the full history, so input grows every turn.",
+  "Cached tokens cost less, but they still fill the window.",
+  "A coding assistant has a window too. `/context` shows what fills it, `/clear` empties it for a new task.",
+  "Hosted APIs fail loudly on overflow. Ollama can cut text quietly.",
+  "The default window of Ollama depends on the GPU memory. Check `ollama ps`, and raise it with OLLAMA_CONTEXT_LENGTH.",
+  "Focused prompts beat full ones. Plan the budget, and log token counts."
+ ],
+ "check": [
+  {
+   "q": "A chat app has run for 30 turns, and each reply gets slower and more expensive. Why?",
+   "options": [
+    "The model slows down as its memory of the chat fills",
+    "Each turn resends the whole history as input tokens",
+    "The provider gives long chats a lower priority",
+    "The cache of the chat expires after many turns"
+   ],
+   "answer": 1,
+   "why": "The model is stateless, so every turn pays again for all earlier turns as input tokens."
+  },
+  {
+   "q": "You turn on prompt caching for a 200,000-token document that every request includes. What changes?",
+   "options": [
+    "Cached tokens cost less, but they still fill the window",
+    "The document stops counting toward the context window limit",
+    "Nothing, because caching applies only to output tokens",
+    "Requests get faster, but cached tokens cost the same"
+   ],
+   "answer": 0,
+   "why": "Caching changes what you pay for repeated tokens. They still count toward the window."
+  },
+  {
+   "q": "Your local prototype ignores a policy that you pasted into a long prompt, and `prompt_tokens` is far below your estimate. What do you do first?",
+   "options": [
+    "Lower the temperature to 0, so the model follows the policy closely",
+    "Add a line at the end that says to read the whole prompt",
+    "Switch to a different embedding model, and run it again",
+    "Raise the context length or send less, then check `prompt_tokens`"
+   ],
+   "answer": 3,
+   "why": "A count far below your estimate means that the server cut the prompt. So the fix is a bigger window or a smaller prompt."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "\"Why is the context window limited, and is 1 million tokens enough?\" is a common interview question. A strong answer joins three ideas:\n\n1. Attention compares every token with every earlier token (w02d5), so the work grows with the square of the length.\n2. While it writes, the model keeps a key and a value for every past token in a KV cache. That memory grows with every token.\n3. Even when it fits, quality falls as the prompt grows, above all with distractors. That is context rot.\n\nWhy does quality fall with length? Perhaps you expect a model to treat every token in its window the same way. It does not, and part of the answer is position. Most open models encode positions with RoPE, which w02d9 builds by hand. RoPE scores tend to fall as the distance between two tokens grows.\n\nModels also see few very long texts in training, and many extend their window late, with a scaling factor on RoPE. [Lost in the Middle](https://arxiv.org/abs/2307.03172) found that models use facts at the start or the end of a long prompt best. They use facts in the middle worst, much as listeners remember how a long talk starts and ends. So put the key evidence near the start or the end, and test the middle on your own data.\n\nSo treat 1 million tokens as a ceiling to stay well under. Then say what you do about it:\n\n- Retrieve the few passages that matter instead of a paste of everything (w05d1).\n- Summarize or drop old chat turns.\n- Put the key instruction and the evidence in a short, focused prompt.\n- Test position effects on your own data, because the studies disagree.\n\nAnthropic has a [related tip](https://www.anthropic.com/news/contextual-retrieval). If a knowledge base is under about 200,000 tokens, roughly 500 pages, you can sometimes skip retrieval. Put it all in the prompt and use prompt caching. That trades some reliability for simplicity, so test it with your own questions first.\n\nTwo newer details matter for hosted Claude models, from the [context windows page](https://platform.claude.com/docs/en/build-with-claude/context-windows):\n\n- Thinking tokens count inside `max_tokens`, and you pay for them as output. On newer models, earlier thinking stays in the history, and you pay for it again as input.\n- Server-side compaction (in beta as of October 2026, Claude 4.6 and later) summarizes old turns, so a conversation can run past the window.\n\nAnother favorite question: \"Our chatbot loses track after about ten turns. Why?\" Walk through the chain out loud:\n\n- Each turn resends the history, so the prompt grows.\n- On a small local window, text can get cut with no error.\n- On a large hosted window, the prompt can still fit. But context rot and distractors make old details less likely to get used.\n\nThe fixes are the same budget steps from this lesson:\n\n1. Reserve room for the reply.\n2. Summarize old turns.\n3. Log `prompt_tokens`, so that you see the growth.\n\nUse `history_growth.py` to make the point concrete. With a 500-token system prompt and about 310 tokens per turn, the chat passes a 4,096-token window at turn 13. With that window, Ollama starts to drop old turns there on the `llamacpp` runner.\n\nThe [context rot report from Chroma](https://www.trychroma.com/research/context-rot) has the charts. The [context length page from Ollama](https://docs.ollama.com/context-length) shows how to set the window for each machine."
+ },
+ "sources": [
+  {
+   "title": "Context windows (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+  },
+  {
+   "title": "Context rot: how increasing input tokens impacts LLM performance (Chroma)",
+   "url": "https://www.trychroma.com/research/context-rot"
+  },
+  {
+   "title": "Context length (Ollama docs)",
+   "url": "https://docs.ollama.com/context-length"
+  },
+  {
+   "title": "Lost in the Middle: how language models use long contexts (Liu et al.)",
+   "url": "https://arxiv.org/abs/2307.03172"
+  },
+  {
+   "title": "Explore the context window (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/context-window"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, often part of a word. Every limit and every bill counts tokens, never words."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Ollama runs open models on your own machine and also takes requests in the OpenAI format. Each call stands alone: the server keeps nothing from earlier calls."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What the model can see",
+   "What fills a context window",
+   "What a silent cut looks like",
+   "Why a chat grows every turn",
+   "What fills the window of your assistant",
+   "How to plan and test a call that fits"
+  ],
+  "steps": [
+   {
+    "t": "A wrong date, no error",
+    "sec": 0,
+    "b": "A customer asks the support app of Grace when the refund comes. The app sends the 12 notes of the case, and note 3 has the date. But the answer names another time, and the log shows no error.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model knows only the text that it gets in this call."
+    ]
+   },
+   {
+    "t": "One window for everything",
+    "sec": 1,
+    "b": "The model has one window for each call, and this one holds 4,096 tokens. The instructions and the question go in, and the answer needs room there too. With all 12 notes, the call needs 6,580 tokens, so it does not fit.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The context window is one space for the input and the answer together."
+    ]
+   },
+   {
+    "t": "A cut with no error",
+    "sec": 2,
+    "b": "The server now cuts the text until it fits, and it sends no error. Only the last four notes stay, and note three is gone. But the app can see the cut: it sent far more tokens than the model read.",
+    "c": [
+     "warn",
+     "The trap",
+     "A local model can cut your prompt with no error. Check the token count on every call."
+    ]
+   },
+   {
+    "t": "A chat sends everything again",
+    "sec": 3,
+    "b": "Then the customer asks more questions, and the model remembers none of the old ones. So the app saves the chat, and it sends all of it again each time. In our example, the first question sends 560 tokens, and number 20 sends 6,450.",
+    "c": [
+     "warn",
+     "Watch out",
+     "The input grows on every turn, and so do the cost and the wait time."
+    ]
+   },
+   {
+    "t": "The window of your assistant",
+    "sec": 4,
+    "b": "Grace writes code with an assistant, and its window holds files, rules and the chat. Then she pastes a full build log, and it takes most of the window. With only the lines around the error, the window has room again.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start an empty chat for a new task."
+    ]
+   },
+   {
+    "t": "A big window, read poorly",
+    "sec": 5,
+    "b": "A bigger window can hold all the notes and the full chat. But in one study, 300 tokens of the right text beat 113,000 of everything. So the app must send less text, and it must be the right text.",
+    "c": [
+     "tip",
+     "Tip",
+     "One wrong text that looks right can hurt the answer. Leave it out."
+    ]
+   },
+   {
+    "t": "Find the cut, plan the call",
+    "sec": 6,
+    "b": "Grace logs two numbers, and they show the cut: sent and read. Now the app plans first, and it keeps 500 tokens free for the answer. Then it adds the instructions, the question and the five best notes. Note 3 is one of them, and the answer has the right date: June 12.",
+    "c": [
+     "next",
+     "Rule",
+     "Reserve the reply first, then fill the rest with the best text."
+    ]
+   },
+   {
+    "t": "Less text, or a bigger window?",
+    "sec": 7,
+    "b": "One date is enough here, so the app sends only a few notes. A summary of the full case needs all 12 notes, so take a bigger window. And a date that must always be right gets its own field in the database.",
+    "c": [
+     "next",
+     "Rule",
+     "First ask: is a part of the text enough?"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,480 @@
+{
+ "id": "w13d1",
+ "title": "Tracing",
+ "minutes": 45,
+ "goal": "By the end, you can record each turn as a tree of timed steps, keep private text out, and find the step that failed.",
+ "guess": {
+  "q": "By default, what does the OpenTelemetry GenAI instrumentation record about each model call?",
+  "options": [
+   "The full prompt and reply text of each call, so that you can debug",
+   "Metadata only: the model, the token counts and the time",
+   "Nothing at all, until you install and start a trace backend",
+   "The prompt text, but never the reply, for privacy"
+  ],
+  "answer": 1,
+  "why": "The OpenTelemetry blog says that by default no prompt content or tool arguments are captured, because they can hold sensitive data. Text capture is a choice that you turn on."
+ },
+ "terms": [
+  {
+   "term": "Trace",
+   "plain": "The full record of one request, from the first message to the final reply, with every step inside it."
+  },
+  {
+   "term": "Span",
+   "plain": "One timed step inside a trace, such as one model call. A span has a name, a duration and a few facts."
+  },
+  {
+   "term": "Parent span",
+   "plain": "The span that a step runs inside. These links turn the spans of a trace into a tree."
+  },
+  {
+   "term": "Content capture",
+   "plain": "The choice to record the actual prompt and reply text in a trace. Without it, a trace holds numbers and ids only."
+  },
+  {
+   "term": "Trace ID",
+   "plain": "A random id that every span of one request shares, so you can find them all together."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One line is not enough",
+   "body": "One log line for the whole turn cannot tell you. Ana asks \"Can I schedule a payment for next year?\". The helper replies with its refusal sentence, `I don't know based on the Acme BillPay docs.` The one line per turn of w12d3 says: policy, about 1 s, a refusal. But three steps ran in that turn:\n\n- the router, the small model call that picks a path\n- retrieval, the search of the policy docs\n- the answer call, which writes the reply\n\nSo give each step its own timed record. A span is one timed step with a name and a few facts. A step that runs inside another step is its child, so each turn becomes a tree of spans. The full tree is a trace. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html) define it as \"the complete record of all actions, messages, tool calls, and data retrievals\".\n\nOpenTelemetry (OTel) is the open standard for traces (w10d1). [Its blog](https://opentelemetry.io/blog/2026/genai-observability/) shows the shape of an agent, and the helper uses the same names:\n\n| Span | Stands for |\n|---|---|\n| `invoke_agent` | The full turn, at the top |\n| `chat` | One model call |\n| `execute_tool` | One tool call |\n\nOne look then shows where the time goes. On our test Mac, one pay request took 9.09 s and made 7 spans. The three model calls of the agent took 9.0 s together, and the router took 81 ms. The two tools took 0.7 ms and 2.9 ms.",
+   "refs": [
+    {
+     "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html",
+     "kind": "read"
+    },
+    {
+     "title": "Inside the LLM call: GenAI observability with OpenTelemetry (OTel blog)",
+     "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "steps",
+    "title": "In one pay request, the model calls take 9.0 s and the tools take 4 ms",
+    "lead": "The 6 child spans of one turn, on one scale: the full width is the 9.09 s of the root span.",
+    "caption": "One run on our test Mac: the router on qwen3.5:4b, the agent on qwen3.5:9b. Two more runs took 6.3 s and 8.4 s, and the second agent call was the slowest each time."
+   },
+   "try": {
+    "title": "Read the lines of one turn",
+    "minutes": 3,
+    "steps": [
+     "Open the Ollama app. Ask Ana's question with its own trace file: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"Can I schedule a payment for next year?\"`.",
+     "Pretty-print the last line: `tail -n 1 w13/try.jsonl | uv run python -m json.tool`.",
+     "Print each line of the turn: `cat w13/try.jsonl`."
+    ],
+    "expect": "The last line is the root span, `invoke_agent bill-pay-helper`. On our test Mac it held `\"route\": \"policy\"`, `\"note\": \"model refused\"`, about 1,100 for `ms` and `\"cost_usd\": 0.0`. The three lines above it are the router, retrieval and the answer call, each with its own `ms`. The root line comes last, because a span writes its line when it closes."
+   },
+   "q": "Ana gets a refusal. Which step of the helper gave it?",
+   "next": "How does the code record each step, and how does it build the tree?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "A span for each step",
+   "body": "A span is a Python `with` block, which runs its cleanup code also when the code inside raises an error. `helper/trace.py` keeps `write()` from w12d3 and adds `span()`, with three moments:\n\n1. It opens. It gets an id and reads its parent.\n2. Your code runs and adds facts, such as a route or token counts.\n3. It closes. It records its time and status, then writes one JSON line.\n\nThe parent link comes from a `ContextVar`, a Python variable whose value belongs to the code that runs now. It holds the span that you are inside. A new span reads it as its parent and puts itself there. When the span closes, the old value comes back. So no id goes through your functions by hand.\n\nIt plays the part of the MDC (mapped diagnostic context) in JVM logging, and it also works with `async` code. Ids have the OpenTelemetry sizes: 32 hex characters for a trace and 16 for a span. [The OpenTelemetry Python API](https://opentelemetry-python.readthedocs.io/en/latest/api/trace.html) formats a trace id as \"a 32-character hexadecimal string\".\n\nIf the code inside a span raises an exception, the span gets status `error` and the exception type. The exception then goes on up the stack. `w13/span_demo.py` shows this with no model. On our test Mac:\n\n| Span | Time | Status |\n|---|---|---|\n| Router child | 57.5 ms | ok |\n| Tool child | 120.3 ms | ok |\n| Answer child | | `error`, `TimeoutError` |\n| Root | 178.8 ms | ok, and its line came last |\n\nTwo limits come from the code. `chat()` in `llm.py` returns text only, so the router and answer spans have a time but no token counts. The agent spans of `agent.py` carry real counts, for example 759 tokens in and 31 out. When the turn ends, `helper/spend.py` prices every model call. On the local models, each turn showed `cost_usd` 0.0.",
+   "refs": [
+    {
+     "title": "OpenTelemetry Python API: trace (readthedocs)",
+     "url": "https://opentelemetry-python.readthedocs.io/en/latest/api/trace.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "span",
+    "title": "One span line names its own id and the id of its parent",
+    "lead": "The line of the answer child from `w13/span_demo.py`, field by field.",
+    "caption": "A real line from the demo on our test Mac. The ids are cut to 8 characters here; in the file they have 32 and 16."
+   },
+   "try": {
+    "title": "Build a span tree with no model",
+    "minutes": 4,
+    "steps": [
+     "Save `helper/trace.py` and `helper/trace_view.py` from the Code section, and `w13/span_demo.py` below.",
+     "Run the demo with its own trace file: `HELPER_TRACE=w13/demo_traces.jsonl uv run python w13/span_demo.py`.",
+     "Show the tree: `HELPER_TRACE=w13/demo_traces.jsonl uv run python -m helper.trace_view`.",
+     "Open `w13/demo_traces.jsonl`. Match each `parent_id` with the `span_id` of the root."
+    ],
+    "expect": "A tree of 4 spans. On our test Mac: `invoke_agent demo` took 178.8 ms, with `note=answer timed out`. Under it, the router child took 57.5 ms, and the tool child took 120.3 ms with `^ slowest step` under it. The answer child has status `error` and `error.type=TimeoutError`. In the file, the root line is the last line.",
+    "code": {
+     "lang": "python",
+     "title": "w13/span_demo.py",
+     "src": "# w13/span_demo.py\n\"\"\"Three nested spans and one error, with no model at all, so you can watch how a span tree is built.\nRun from the repo root, with its own trace file so your real traces stay clean:\n  HELPER_TRACE=w13/demo_traces.jsonl uv run python w13/span_demo.py\n  HELPER_TRACE=w13/demo_traces.jsonl uv run python -m helper.trace_view\n\"\"\"\nimport time\n\nfrom helper import trace\n\nwith trace.span(\"invoke_agent demo\", user_id=\"u-100\") as root:      # 1. the root opens first\n    with trace.span(\"chat fake-model\", step=\"router\") as a:          # 2. a child finds its parent by itself\n        time.sleep(0.05)\n        a[\"route\"] = \"account\"                                       # facts are added as you learn them\n    with trace.span(\"execute_tool lookup\", **{\"gen_ai.tool.name\": \"lookup\"}) as a:\n        time.sleep(0.12)\n        a[\"is_error\"] = False\n    try:\n        with trace.span(\"chat fake-model\", step=\"answer\"):\n            raise TimeoutError(\"the model took too long\")            # the span records the error type...\n    except TimeoutError:\n        root[\"note\"] = \"answer timed out\"                            # ...and the exception carries on\nprint(f\"Wrote 4 spans to {trace.TRACE_FILE}. The root's line comes last, because it closes last.\")\n",
+     "run": "HELPER_TRACE=w13/demo_traces.jsonl uv run python w13/span_demo.py"
+    }
+   },
+   "q": "How does the code record each step, and how does it build the tree?",
+   "next": "What does a span keep, and what must stay out of it?",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "7.8"
+  },
+  {
+   "h": "Numbers, not words",
+   "body": "Record the model, the tokens and the stop reason on every model span. Record prompt text only when you ask for it. Each fact on a span is an attribute, and [the OpenTelemetry post](https://opentelemetry.io/blog/2026/genai-observability/) lists the names that each tool knows:\n\n- `gen_ai.request.model`: the model\n- `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`: the token counts\n- `gen_ai.response.finish_reasons`: why the model stopped\n\nThe same post says that by default \"no prompt content or tool arguments are captured\", because they can hold sensitive data. The helper copies that default: text goes into a span only when `HELPER_TRACE_CONTENT=1`. Use it for local runs on fake data, and keep it off in the deployed build.\n\nOn our test Mac, the root line of \"When does AutoPay run?\" held `route`, `ms`, `sources`, `note` and `cost_usd`, and no text. With capture on, it also held `input` and `output`. The output stopped after 300 characters, with `...` at the end.\n\nEven with capture on, `clean()` masks text that looks like a card number, an email address or a phone number. The card pattern takes any long run of digits, with no checksum test. So `order 1234-5678-9012-3456` also became `order [CARD]`. That costs nothing in a log, and a missed card number is a leak.\n\nOne trap: a 32-character hex id can hold 13 digits in a row, and the pattern masks that run. The span then loses its trace. **So `clean()` masks the text and never touches the ids.**\n\nFor real traces, [the FAQ on sensitive data by Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-can-i-do-error-analysis-when-production-traces-contain-sensitive-data.html) gives an order:\n\n1. Real data that you can inspect.\n2. Experts who can see it.\n3. Redacted traces. Check their output, because redaction tools can miss sensitive information.\n4. Synthetic data.",
+   "refs": [
+    {
+     "title": "Inside the LLM call: GenAI observability with OpenTelemetry (OTel blog)",
+     "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+     "kind": "read"
+    },
+    {
+     "title": "How can I do error analysis when traces contain sensitive data? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-can-i-do-error-analysis-when-production-traces-contain-sensitive-data.html",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "capture",
+    "title": "The root line keeps numbers by default, and text only when you opt in",
+    "lead": "The root span of \"When does AutoPay run?\", run twice on our test Mac.",
+    "caption": "Both runs gave the same answer and the same sources. Only the second line holds the words of the user."
+   },
+   "try": {
+    "title": "Turn text capture off and on",
+    "minutes": 4,
+    "steps": [
+     "Save `helper/agent.py`, `helper/command.py`, `helper/spend.py` and `helper/main.py` from the Code section.",
+     "Run `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"When does AutoPay run?\"`. Then read the root span: `tail -n 1 w13/try.jsonl`.",
+     "Run the same command with `HELPER_TRACE_CONTENT=1` in front. Read the last line again.",
+     "Check the rough mask: `uv run python -c \"from helper import trace; print(trace.clean('card 4242 4242 4242 4242, order 1234-5678-9012-3456'))\"`."
+    ],
+    "expect": "The first root line holds `route`, `ms`, `sources`, `note` and `\"cost_usd\": 0.0`, and no text. The second also holds `\"input\": \"When does AutoPay run?\"` and an `output` that stops after 300 characters with `...`. The last command prints `card [CARD], order [CARD]`."
+   },
+   "q": "What does a span keep, and what must stay out of it?",
+   "next": "The file now holds many trees. How do you find the one that failed?",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "10.8"
+  },
+  {
+   "h": "Find the right trace",
+   "body": "Read the JSON lines file with `helper/trace_view.py`. It prints each trace as a tree with times, and a `^ slowest step` line marks the slowest child.\n\n| You want | Add this |\n|---|---|\n| Only traces where a step refused, failed or was blocked | `--problems` |\n| One trace | The first characters of its trace id |\n\nA web UI is a choice. This lesson describes two, and it does not run them:\n\n- [Phoenix](https://arize.com/docs/phoenix/self-hosting/deployment-options/docker), the open-source viewer from Arize, is in the course `compose.yaml`, and `make up` starts it. Its docs give port 6006 for the \"UI and OTLP HTTP collector\" and port 4317 for gRPC. OTLP is the protocol that sends spans.\n- [Langfuse Cloud Hobby](https://langfuse.com/pricing.md) is a hosted plan with no card. It gives 50k units a month, 30 days of data and 2 users. Its FAQ says \"Each trace, observation, score, and facet result counts as one unit.\"\n\nCount the units before you choose. If each span is one observation, a turn costs one unit for the trace and one for each span. Our measured turns make 5 units for a policy answer, 6 for a bill lookup and 8 for a pay request. So 50k units cover about 6,250 pay requests a month, and eval runs count too.\n\nThis lesson does not run the export to a backend. `trace.py` can send each span with the OpenTelemetry SDK when `HELPER_OTLP` holds an address, such as `http://localhost:6006/v1/traces`. The SDK is not part of the course project, and we did not install it. We checked the names in the code against [the OTel Python exporter docs](https://opentelemetry.io/docs/languages/python/exporters/): `OTLPSpanExporter`, `TracerProvider`, `BatchSpanProcessor` and `Resource.create`. [The Phoenix project docs](https://arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) name the resource attribute `openinference.project.name`, which the code sets.",
+   "refs": [
+    {
+     "title": "Deploy Phoenix with Docker (Arize docs)",
+     "url": "https://arize.com/docs/phoenix/self-hosting/deployment-options/docker",
+     "kind": "docs"
+    },
+    {
+     "title": "Langfuse pricing and plans",
+     "url": "https://langfuse.com/pricing.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Exporters (OpenTelemetry Python docs)",
+     "url": "https://opentelemetry.io/docs/languages/python/exporters/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "units",
+    "title": "A pay request uses 8 Langfuse units, and a policy answer uses 5",
+    "lead": "One unit for the trace and one for each span, from the span counts of our measured turns.",
+    "caption": "Span counts from runs on our test Mac. The count of one unit for each span assumes that Langfuse stores each span as one observation."
+   },
+   "try": {
+    "title": "List the problem traces",
+    "minutes": 4,
+    "steps": [
+     "Run two turns: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"When does AutoPay run?\" \"Can I schedule a payment for next year?\"`.",
+     "Print the problem traces only: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view --problems`.",
+     "Copy the first 4 characters of the trace id. Print that trace alone: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view` and the 4 characters."
+    ],
+    "expect": "Only the second turn is in the `--problems` list, with `note=model refused`. The AutoPay turn has `note=ok`, so the list leaves it out. The id prefix prints the same tree again: a root, the router, retrieval and the answer call."
+   },
+   "q": "The file now holds many trees. How do you find the one that failed?",
+   "next": "You have Ana's tree. How do you read it?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.9"
+  },
+  {
+   "h": "Read from the top",
+   "body": "Read from the root down, and stop at the first step that looks wrong. A later step often fails only because of an earlier one. Three patterns cover most traces of the helper:\n\n| What you see | Where to look |\n|---|---|\n| A refusal, and nothing in `kept`, the list of chunks that retrieval kept | Gate 1 refused: check the scores against the threshold |\n| A refusal with good chunks in `kept` | The answer step, because the search did its job |\n| A slow turn | The children: in our pay request, the second agent call took 4.7 s of 9.1 s |\n\nAna's question is the second pattern. On our test Mac, it got the refusal in 26 of 26 runs. In each tree, the router said `policy`, and retrieval kept `scheduled-payments.md#0` first. That chunk says that you can schedule a payment \"up to 60 days ahead\". The answer step had the rule, and it still refused.\n\nA second question shows the cause. \"Can I schedule a payment 90 days ahead?\" got a correct \"No\" with the chunk id in 20 of 20 runs. So the model can use the rule, but it does not turn \"next year\" into a number of days. The fix goes to the answer step, not to the search.\n\nMake each trace easy to find. `handle()` returns `trace_id` with each reply, and the API of w13d3 sends it to the caller. A complaint with that id leads to the right tree.",
+   "refs": [
+    {
+     "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "readdown",
+    "title": "Read down: the router and the search were right, and the answer step refused",
+    "lead": "The three child spans of Ana's turn, in the order that they ran.",
+    "caption": "One of the 26 refused runs on our test Mac. The retrieval span keeps chunk ids and scores, never chunk text."
+   },
+   "try": {
+    "title": "Find one slow span",
+    "minutes": 4,
+    "steps": [
+     "Run `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"Pay my City Power bill in full on its due date\"`. Answer `n` at the APPROVE prompt.",
+     "Print the tree: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view`.",
+     "Read the line above `^ slowest step`. Then add up the times of the children, and compare the sum with the root."
+    ],
+    "expect": "On our test Mac, three runs gave 7 spans in 6.3 to 9.1 s. The slowest step was the second agent call each time, at 2.7 to 5.0 s. Each tool took 1 to 3 ms. The children added up to the root within 5 ms, so no time hides outside the tree."
+   },
+   "q": "You have Ana's tree. How do you read it?",
+   "next": "A trace shows what went wrong after the turn. w13d2 puts checks in front of the helper, so that some trouble never starts.",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "15.9"
+  }
+ ],
+ "analogy": "A trace is like the itemized statement for one payment request. Each line is one step, with its time and its cost. When the total looks wrong, you read the lines and find the one that is off. The analogy breaks on trust. A card statement is the complete record of money. A trace is a debug record that can be cut short or sampled, so it is never the record of a payment.",
+ "diagram": "<svg viewBox=\"0 0 520 304\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A waterfall of one traced pay request on our test Mac, 9.09 seconds. The root span invoke_agent covers the whole turn. Inside it, in time order: the router call, agent call 1, a tool call, agent call 2, a second tool call and agent call 3. The three agent calls fill almost all of the time.\"><text class=\"ts\" x=\"330\" y=\"22\" font-size=\"11\" text-anchor=\"middle\">time runs left to right · 9.09 s in all</text><rect class=\"bx\" x=\"150.0\" y=\"34\" width=\"362.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"51\" font-size=\"13\">invoke_agent</text><rect class=\"bxt\" x=\"150.0\" y=\"68\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"85\" font-size=\"13\">chat router</text><rect class=\"bxo\" x=\"153.3\" y=\"102\" width=\"28.5\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"119\" font-size=\"13\">chat agent 1</text><rect class=\"bxp\" x=\"181.8\" y=\"136\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"153\" font-size=\"13\">execute_tool</text><rect class=\"bxo\" x=\"181.9\" y=\"170\" width=\"188.2\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"187\" font-size=\"13\">chat agent 2</text><rect class=\"bxp\" x=\"370.1\" y=\"204\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"221\" font-size=\"13\">execute_tool</text><rect class=\"bxo\" x=\"370.3\" y=\"238\" width=\"141.7\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"255\" font-size=\"13\">chat agent 3</text><text class=\"ts\" x=\"260\" y=\"292\" font-size=\"11\" text-anchor=\"middle\">one pay request: each bar is a span inside the root</text></svg>",
+ "diagram_caption": "One pay request as a waterfall: the root span covers the turn, and each child is one step. The tools are so short that their bars are thin lines.",
+ "worked": {
+  "title": "Which step made Ana's question refuse?",
+  "steps": [
+   {
+    "say": "Ana's question refuses on our test Mac. Ask it three times with text capture on. That is fine here, because the data is fake.",
+    "code": "HELPER_TRACE_CONTENT=1 uv run python -m helper.main \"Can I schedule a payment for next year?\" \\\n  \"Can I schedule a payment for next year?\" \"Can I schedule a payment for next year?\"\n[policy, 1291 ms, trace 58a2c862]\nI don't know based on the Acme BillPay docs.\n[policy, 896 ms, trace 6826ab1b]\nI don't know based on the Acme BillPay docs.\n[policy, 953 ms, trace 684a982c]\nI don't know based on the Acme BillPay docs.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Ask the viewer for problem traces only. The viewer prints up to three trees. The last one is below, and the other two have the same shape.",
+    "code": "uv run python -m helper.trace_view --problems\n\ntrace 684a982c  4 spans  $0.00000\ninvoke_agent bill-pay-helper          952.9 ms  ok    route=policy  note=model refused\n  chat qwen3.5:4b                        74.0 ms  ok    step=router  route=policy\n  retrieval policy-docs                  10.4 ms  ok    kept=['scheduled-payments.md#0', 'autopay.md#3', 'scheduled-payments.md#1', 'cutoff-times.md#1']\n  chat qwen3.5:4b                       866.4 ms  ok    step=answer  note=model refused\n  ^ slowest step\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read from the top. The router said policy, which is right. Retrieval kept four chunks, and `scheduled-payments.md#0` is first. Its text is \"You can schedule a one-time payment up to 60 days ahead.\" So retrieval did its job.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "The answer span carries `note=model refused`. The model had the rule and still gave the refusal sentence. With capture on, the root line also shows the input and the refusal, so you see what Ana saw.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Write it down before you change anything. The symptom, the trace id and the cause go into `FAILURES.md` from w12d7. In w13d6, you rank the open failures, then fix them.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/trace.py",
+   "src": "# helper/trace.py\n\"\"\"Every step of a turn becomes a span, written as one JSON line in helper/data/traces.jsonl.\nA turn is a tree: one root span, plus a child span per guard, model call, retrieval and tool call.\nSpan names follow the OpenTelemetry GenAI conventions, which are still marked \"Development\".\nRead them with: uv run python -m helper.trace_view\nAlso send them to Phoenix (make up first): HELPER_OTLP=http://localhost:6006/v1/traces\n\"\"\"\nimport json\nimport os\nimport re\nimport time\nimport uuid\nfrom contextlib import contextmanager, nullcontext\nfrom contextvars import ContextVar\nfrom pathlib import Path\n\nTRACE_FILE = os.getenv(\"HELPER_TRACE\", str(Path(__file__).parent / \"data\" / \"traces.jsonl\"))\nCAPTURE = os.getenv(\"HELPER_TRACE_CONTENT\", \"0\") == \"1\"   # prompt and reply text: off unless you opt in\nOTLP = os.getenv(\"HELPER_OTLP\")                           # where to export spans over OTLP/HTTP, if anywhere\nMAX_TEXT = 300                                            # keep lines small\nCARD = re.compile(r\"(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)\")   # rough on purpose: in a log, over-masking is cheap\nEMAIL = re.compile(r\"[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\")\nPHONE = re.compile(r\"(?<![\\d-])(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]?\\d{3}[ .-]?\\d{4}(?![\\d-])\")\nIDS = (\"trace_id\", \"span_id\", \"parent_id\", \"turn_id\")     # hex ids can hold 13 digits in a row: never mask them\n_current = ContextVar(\"current_span\", default=None)       # the span we are inside right now\n_calls = ContextVar(\"turn_calls\", default=None)           # every model call of this turn, for the cost report\n_otel = None\nif OTLP:                                                  # needs: uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http\n    import atexit\n\n    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter\n    from opentelemetry.sdk.resources import Resource\n    from opentelemetry.sdk.trace import TracerProvider\n    from opentelemetry.sdk.trace.export import BatchSpanProcessor\n\n    _provider = TracerProvider(resource=Resource.create({\"service.name\": \"bill-pay-helper\",\n                                                         \"openinference.project.name\": \"bill-pay-helper\"}))\n    _provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=OTLP)))\n    atexit.register(_provider.shutdown)                   # send the last spans before the process exits\n    _otel = _provider.get_tracer(\"bill-pay-helper\")\n\n\ndef clean(value):\n    if isinstance(value, list):\n        return [clean(v) for v in value]\n    if not isinstance(value, str):\n        return value\n    value = CARD.sub(\"[CARD]\", value)                     # never write a card number to a log\n    value = PHONE.sub(\"[PHONE]\", EMAIL.sub(\"[EMAIL]\", value))   # nor an email address or a phone number\n    return value if len(value) <= MAX_TEXT else value[:MAX_TEXT] + \"...\"\n\n\ndef _append(row):\n    out = {k: ({a: clean(v) for a, v in row[\"attrs\"].items()} if k == \"attrs\" else v if k in IDS else clean(v))\n           for k, v in row.items()}\n    Path(TRACE_FILE).parent.mkdir(parents=True, exist_ok=True)   # reads TRACE_FILE now, so evals can move it\n    with open(TRACE_FILE, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps(out, default=str) + \"\\n\")\n    return out\n\n\n@contextmanager\ndef span(name, **attrs):\n    \"\"\"with trace.span(\"chat qwen3.5:4b\", step=\"router\") as a: ... then a[\"key\"] = value as you learn it.\"\"\"\n    parent = _current.get()\n    op, _, target = name.partition(\" \")                    # \"{operation} {name}\", as OTel names spans\n    if op in (\"invoke_agent\", \"chat\", \"execute_tool\"):\n        attrs.setdefault(\"gen_ai.operation.name\", op)\n    if op == \"chat\":\n        attrs.setdefault(\"gen_ai.request.model\", target)\n    with _otel.start_as_current_span(name) if _otel else nullcontext() as ot:\n        ctx = ot.get_span_context() if ot else None       # with OTLP on, reuse its ids so Phoenix shows the same ones\n        s = {\"trace_id\": parent[\"trace_id\"] if parent else (f\"{ctx.trace_id:032x}\" if ctx else uuid.uuid4().hex),\n             \"span_id\": f\"{ctx.span_id:016x}\" if ctx else uuid.uuid4().hex[:16],\n             \"parent_id\": parent[\"span_id\"] if parent else None,\n             \"name\": name, \"start\": round(time.time(), 3), \"status\": \"ok\", \"attrs\": dict(attrs)}\n        token = _current.set(s)\n        calls = _calls.set([]) if parent is None else None    # a root span starts a new list of calls\n        t0 = time.perf_counter()\n        try:\n            yield s[\"attrs\"]\n        except Exception as e:\n            s[\"status\"] = \"error\"\n            s[\"attrs\"][\"error.type\"] = type(e).__name__\n            raise\n        finally:\n            s[\"ms\"] = round((time.perf_counter() - t0) * 1000, 1)\n            _current.reset(token)\n            if op == \"chat\" and _calls.get() is not None:   # the screen, each retry and each repair count\n                a = s[\"attrs\"]\n                _calls.get().append({\"model\": a.get(\"gen_ai.request.model\"), \"step\": a.get(\"step\"),\n                                     \"failed\": s[\"status\"] == \"error\" or \"error.type\" in a,\n                                     \"tokens_in\": a.get(\"gen_ai.usage.input_tokens\"),\n                                     \"tokens_out\": a.get(\"gen_ai.usage.output_tokens\")})\n            if calls is not None:\n                _calls.reset(calls)\n            row = _append(s)\n            if ot:                                        # the same masked facts go to the backend\n                ot.set_attributes({k: v for k, v in row[\"attrs\"].items() if v not in (None, [], \"\")})\n\n\ndef content(attrs, key, text):\n    \"\"\"Record prompt, reply or tool-argument text only when capture is on.\"\"\"\n    if CAPTURE:\n        attrs[key] = text\n\n\ndef calls():\n    \"\"\"The model calls of the current turn so far. helper/spend.py prices them.\"\"\"\n    return list(_calls.get() or [])\n\n\ndef trace_id():\n    s = _current.get()\n    return s[\"trace_id\"] if s else None\n\n\ndef write(**fields):\n    \"\"\"A one-off event, such as an approval. Joins the current trace if there is one.\"\"\"\n    row = {\"ts\": round(time.time(), 3), \"turn_id\": uuid.uuid4().hex[:12], \"trace_id\": trace_id(), **fields}\n    _append(row)\n    return row[\"turn_id\"]\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/trace_view.py",
+   "src": "# helper/trace_view.py\n\"\"\"Print traces as trees, with time, tokens and cost per span. Run from the repo root:\n  uv run python -m helper.trace_view               the last 3 traces\n  uv run python -m helper.trace_view --problems    only traces where some step refused, failed or was blocked\n  uv run python -m helper.trace_view 3f2a          one trace, by the start of its id\n\"\"\"\nimport json\nimport sys\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom helper import trace\n\nPRICES = {\"claude-haiku-5-5\": (0.10, 0.50), \"claude-sonnet-5-5\": (2.00, 10.00)}   # example $ per million tokens\nSHOW = (\"step\", \"route\", \"guard\", \"verdict\", \"tools\", \"kept\", \"note\", \"is_error\", \"error.type\")\n\n\ndef cost(a):\n    p_in, p_out = PRICES.get(a.get(\"gen_ai.request.model\"), (0.0, 0.0))     # local models cost nothing per token\n    return (a.get(\"gen_ai.usage.input_tokens\", 0) * p_in + a.get(\"gen_ai.usage.output_tokens\", 0) * p_out) / 1e6\n\n\ndef problem(s):\n    a = s[\"attrs\"]\n    return s[\"status\"] == \"error\" or a.get(\"note\", \"ok\") != \"ok\" or a.get(\"guard\") or a.get(\"is_error\")\n\n\ndef show(s, kids, depth=0):\n    a = s[\"attrs\"]\n    facts = [f\"{k}={a[k]}\" for k in SHOW if a.get(k) not in (None, \"\", [], False)]\n    if \"gen_ai.usage.input_tokens\" in a:\n        facts.append(f\"{a['gen_ai.usage.input_tokens']}+{a['gen_ai.usage.output_tokens']} tok ${cost(a):.5f}\")\n    children = sorted(kids[s[\"span_id\"]], key=lambda c: c[\"start\"])\n    slowest = max(children, key=lambda c: c[\"ms\"], default=None)\n    print(f\"{'  ' * depth}{s['name']:<34} {s['ms']:>8.1f} ms  {s['status']:<5} {'  '.join(facts)}\")\n    for c in children:\n        show(c, kids, depth + 1)\n        if c is slowest and len(children) > 1:\n            print(f\"{'  ' * (depth + 1)}^ slowest step\")\n\n\nif not Path(trace.TRACE_FILE).exists():\n    sys.exit(f\"No traces yet in {trace.TRACE_FILE}. Ask the helper something first.\")\nspans = [r for r in map(json.loads, open(trace.TRACE_FILE, encoding=\"utf-8\")) if \"span_id\" in r]\nby_trace = defaultdict(list)\nfor s in spans:\n    by_trace[s[\"trace_id\"]].append(s)\nids = list(by_trace)                                     # file order = time order\nargs = sys.argv[1:]\nif \"--problems\" in args:\n    ids = [t for t in ids if any(problem(s) for s in by_trace[t])]\nelif args:\n    ids = [t for t in ids if t.startswith(args[0])]\nfor t in ids[-3:]:\n    group, kids = by_trace[t], defaultdict(list)\n    for s in group:\n        kids[s[\"parent_id\"]].append(s)\n    total = sum(cost(s[\"attrs\"]) for s in group)\n    print(f\"\\ntrace {t[:8]}  {len(group)} spans  ${total:.5f}\")\n    for root in kids[None]:\n        show(root, kids)\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/agent.py",
+   "src": "# helper/agent.py\n\"\"\"The account path: a small tool loop over helper/tools.py. It can only REQUEST a payment;\npaying needs a person (see helper/main.py). Imported by helper/main.py.\nw13d1: one \"chat\" span per model call and one \"execute_tool\" span per tool call.\nLocal by default: qwen3.5:9b on Ollama, free and with no key (ollama pull qwen3.5:9b once).\nThe default follows LLM_PROVIDER of llm.py. LLM_PROVIDER=claude (or HELPER_AGENT=claude) uses Claude Haiku\nwith your own key, which llm.py asks for and never saves or prints.\nHELPER_AGENT=openai or google uses the same OpenAI-compatible step with OPENAI_API_KEY or GEMINI_API_KEY;\nset HELPER_MODEL, and add the model's price to helper/budget.py first (the spend cap refuses unpriced models).\nHELPER_OFFLINE=1 (or HELPER_AGENT=fake) plays recorded replies instead: no model, no network, no cost.\n\"\"\"\nimport json\nimport os\nfrom datetime import date\n\nimport anthropic\nimport openai\nfrom openai import OpenAI\n\nimport llm\nfrom helper import command, spend, trace\nfrom helper.tools import TOOLS, run_tool\n\nDEFAULT = {\"claude\": \"claude\", \"openai\": \"openai\"}.get(llm.PROVIDER, \"ollama\")   # follows llm.py: local first\nPROVIDER = os.getenv(\"HELPER_AGENT\") or (\"fake\" if os.getenv(\"HELPER_OFFLINE\") == \"1\" else DEFAULT)\nMODEL = os.getenv(\"HELPER_MODEL\") or {\"claude\": \"claude-haiku-5-5\", \"ollama\": \"qwen3.5:9b\", \"fake\": \"recorded\"}.get(PROVIDER)\n# OpenAI-compatible providers: (base URL, the variable that holds the key). A local runtime needs no key.\n# \"ollama\" means the local runtime of llm.py: Ollama, or LM Studio with LLM_PROVIDER=lmstudio (the address is in llm.py).\nCOMPAT = {\"ollama\": (llm.local_url(), None),\n          \"openai\": (None, \"OPENAI_API_KEY\"),\n          \"google\": (\"https://generativelanguage.googleapis.com/v1beta/openai/\", \"GEMINI_API_KEY\")}\nif PROVIDER not in (\"claude\", \"fake\", *COMPAT):\n    raise SystemExit(f\"HELPER_AGENT={PROVIDER}: use claude, ollama, openai, google or fake\")\nif not MODEL:\n    raise SystemExit(f\"HELPER_AGENT={PROVIDER} needs HELPER_MODEL, a model id from the provider's model list\")\nMAX_STEPS = 6                                               # model calls per user message\nRETRIES = 1                                                 # one more try after a dropped call, in its own span\nRETRYABLE = (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError,\n             openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError)\nSORRY = \"Sorry, I could not finish that. Please contact support.\"\nLOCAL_TOOLS = [{\"type\": \"function\", \"function\": {\"name\": t[\"name\"], \"description\": t[\"description\"],\n                                                 \"parameters\": t[\"input_schema\"]}} for t in TOOLS]\n\n\ndef system_prompt():\n    return (f\"You help Acme BillPay users with their own bills. Today is {date.today()}. Use the tools for every \"\n            \"bill, amount, date and status; never guess. To pay, find the bill, then call billpay_request_payment \"\n            \"once. Then tell the user to approve the payment in the app. If a tool returns an error, explain it.\")\n\n\ndef claude_step(messages):\n    \"\"\"One Claude call. Returns (text, [(call id, tool name, args)], tokens in, tokens out).\"\"\"\n    # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n    # max_retries=0: the loop in answer() retries, so each try is a span that the cost report can see.\n    chars = len(system_prompt()) + len(json.dumps(TOOLS)) + len(json.dumps(messages, default=str))\n    with spend.paid_call(MODEL, chars, 4096) as bill:            # no room left in the app cap: no call\n        resp = anthropic.Anthropic(api_key=llm.api_key(\"claude\"), max_retries=0).messages.create(model=MODEL, max_tokens=4096,\n                                                                  system=system_prompt(), tools=TOOLS, messages=messages)\n        bill(resp.usage.input_tokens, resp.usage.output_tokens)\n    messages.append({\"role\": \"assistant\", \"content\": resp.content})\n    calls = [(b.id, b.name, b.input) for b in resp.content if b.type == \"tool_use\"]\n    text = \"\".join(b.text for b in resp.content if b.type == \"text\")\n    return text, calls, resp.usage.input_tokens, resp.usage.output_tokens\n\n\ndef compat_client(provider):\n    \"\"\"An OpenAI SDK client for Ollama, OpenAI or Gemini. The loop retries, so the SDK does not.\"\"\"\n    base, key = COMPAT[provider]\n    return OpenAI(base_url=base, api_key=os.environ[key] if key else \"ollama\", max_retries=0)\n\n\ndef compat_step(messages):\n    \"\"\"The same step through an OpenAI-compatible endpoint. A paid provider goes through the spend cap.\"\"\"\n    full = [{\"role\": \"system\", \"content\": system_prompt()}] + messages\n    extra = {\"reasoning_effort\": \"none\"} if PROVIDER == \"ollama\" else {}   # qwen3.5 thinks by default; off is faster\n    if PROVIDER == \"ollama\":\n        resp = compat_client(PROVIDER).chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, messages=full, **extra)\n    else:\n        chars = len(json.dumps(LOCAL_TOOLS)) + len(json.dumps(full, default=str))\n        with spend.paid_call(MODEL, chars, 4096) as bill:\n            resp = compat_client(PROVIDER).chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, messages=full,\n                                                                   max_completion_tokens=4096)\n            bill(resp.usage.prompt_tokens, resp.usage.completion_tokens)\n    msg = resp.choices[0].message\n    calls = [(c.id, c.function.name, json.loads(c.function.arguments or \"{}\")) for c in msg.tool_calls or []]\n    messages.append({\"role\": \"assistant\", \"content\": msg.content or \"\",\n                     **({\"tool_calls\": [c.model_dump() for c in msg.tool_calls]} if msg.tool_calls else {})})\n    return msg.content or \"\", calls, resp.usage.prompt_tokens, resp.usage.completion_tokens\n\n\nclass FakeProvider:\n    \"\"\"A recording stand-in for the model. It plays recorded replies in order and keeps a copy of every\n    request it gets, so a test can read exactly what a model would have seen. No network, no cost.\n    A reply is (text, [(call id, tool name, args)]). The last reply repeats when the script runs out.\"\"\"\n\n    def __init__(self, replies=None):\n        self.replies = list(replies or [(OFFLINE_REPLY, [])])\n        self.requests = []\n\n    def step(self, messages):\n        self.requests.append(json.loads(json.dumps(messages, default=str)))\n        text, calls = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]\n        messages.append({\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": text}] + [\n            {\"type\": \"tool_use\", \"id\": i, \"name\": name, \"input\": args} for i, name, args in calls]})\n        return text, calls, 0, 0\n\n\nOFFLINE_REPLY = \"Offline mode: no model ran, so I cannot read your request. The money rules and approvals still work.\"\nFAKE = FakeProvider()\n\n\ndef add_results(messages, results):\n    \"\"\"Send every tool result back, in the shape each API expects.\"\"\"\n    if PROVIDER in (\"claude\", \"fake\"):\n        messages.append({\"role\": \"user\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": i, \"content\": text,\n                                                      \"is_error\": err} for i, text, err in results]})\n    else:\n        messages += [{\"role\": \"tool\", \"tool_call_id\": i, \"content\": text} for i, text, _ in results]\n\n\ndef model_call(step, messages, n):\n    \"\"\"One model step. A dropped call is tried once more; every try is its own \"chat\" span.\"\"\"\n    for attempt in range(1, RETRIES + 2):\n        try:\n            with trace.span(f\"chat {MODEL}\", step=f\"agent {n}\", attempt=attempt) as a:\n                text, calls, tokens_in, tokens_out = step(messages)\n                a.update({\"gen_ai.usage.input_tokens\": tokens_in, \"gen_ai.usage.output_tokens\": tokens_out,\n                          \"gen_ai.response.finish_reasons\": [\"tool_use\" if calls else \"end_turn\"]})\n                return text, calls, tokens_in, tokens_out\n        except RETRYABLE:\n            if attempt > RETRIES:\n                raise\n\n\ndef use_tool(name, args, message, user_id, meta, by=\"model\"):\n    \"\"\"One tool call in its own span. helper/command.py compares a payment request with the typed message first.\"\"\"\n    with trace.span(f\"execute_tool {name}\", **{\"gen_ai.tool.name\": name, \"by\": by}) as a:\n        wrong = command.check(message, name, args, user_id)      # the typed bill, amount and date win\n        out, is_error = (wrong, True) if wrong else run_tool(name, args, user_id)   # user_id: from login only\n        a[\"is_error\"] = is_error\n        trace.content(a, \"arguments\", json.dumps(args))          # arguments can hold user data: opt in\n    meta[\"tools\"].append(name)\n    if name == \"billpay_request_payment\" and not is_error:\n        meta[\"requests\"].append(json.loads(out))\n    return out, is_error\n\n\ndef finish(text, message, user_id, meta):\n    \"\"\"The model is done. A complete command with no payment request gets its request from code.\n    Not for the fake provider: a script that plays the model must stay the only source of its calls.\"\"\"\n    args = None if meta[\"requests\"] or PROVIDER == \"fake\" else command.plan(message, user_id)\n    if args:\n        out, is_error = use_tool(\"billpay_request_payment\", args, message, user_id, meta, by=\"code\")\n        if not is_error:\n            text = f\"{json.loads(out)['summary']}: please approve this payment in the app.\"\n    return text, meta\n\n\ndef answer(message, user_id):\n    \"\"\"Same shape as every path: (text, meta). meta lists tools, payment requests and tokens for the trace.\"\"\"\n    step = {\"claude\": claude_step, \"fake\": FAKE.step}.get(PROVIDER, compat_step)\n    messages = [{\"role\": \"user\", \"content\": message}]\n    meta = {\"tools\": [], \"requests\": [], \"tokens_in\": 0, \"tokens_out\": 0, \"model\": MODEL}\n    for n in range(1, MAX_STEPS + 1):\n        try:\n            text, calls, tokens_in, tokens_out = model_call(step, messages, n)\n        except spend.OverBudget:\n            return spend.MESSAGE, {**meta, \"note\": \"over budget\"}\n        meta[\"tokens_in\"] += tokens_in\n        meta[\"tokens_out\"] += tokens_out\n        if not calls:\n            read = None if meta[\"tools\"] or PROVIDER == \"fake\" else command.lookup(message, user_id)\n            if read is None:\n                return finish(text, message, user_id, meta)\n            out, _ = use_tool(*read, message, user_id, meta, by=\"code\")   # no bill facts without a read\n            messages.append({\"role\": \"user\", \"content\": f\"The app ran {read[0]} for you. Result: {out}\\n\"\n                             \"Use this result to do what I asked.\"})\n            continue\n        add_results(messages, [(call_id, *use_tool(name, args, message, user_id, meta))\n                               for call_id, name, args in calls])\n    return finish(SORRY, message, user_id, meta)\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/command.py",
+   "src": "# helper/command.py\n\"\"\"What the user typed, read by code and not by the model. Three checks on the account path:\n  check():  a payment request must match the bill, the amount and the date that the user typed.\n  plan():   a complete command gives a full set of arguments, so code can make the request that the model left out.\n  lookup(): the read that an account answer needs, for a reply that came with no tool call.\nNothing here pays. Every request still goes through helper/payments.py, and a person still approves it.\nImported by helper/agent.py. Try it (after uv run python -m helper.fakedata):\n  uv run python -m helper.command \"Pay $40 to Metro Water on its due date\"\n\"\"\"\nimport re\nimport sys\nfrom datetime import date, timedelta\n\nfrom helper import fakedata, payments\n\nPOLITE = r\"(?:please\\s+|can you\\s+|could you\\s+|i want to\\s+|i would like to\\s+)*\"\nCOMMAND = re.compile(rf\"(?:^|[.!?]\\s+){POLITE}(?:pay|send|schedule)\\b\", re.I)      # \"Did I pay ...?\" is no command\nDOLLARS = r\"(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{2}))?(?![\\d.,]*\\d)\"\nAMOUNT = re.compile(rf\"(?:(?<=\\bpay )|(?<=\\bsend ))(?:\\$\\s?{DOLLARS}|{DOLLARS}\\s+dollars\\b)\", re.I)   # right after pay or send\nFULL = re.compile(r\"(?<!not )\\b(?:in full|the full amount|the full balance)\\b\", re.I)\nDATES = [(\"due\", re.compile(r\"\\bon (?:its|the) due date\\b\", re.I)), (\"today\", re.compile(r\"\\btoday\\b\", re.I)),\n         (\"tomorrow\", re.compile(r\"\\btomorrow\\b\", re.I)), (\"iso\", re.compile(r\"\\b\\d{4}-\\d{2}-\\d{2}\\b\"))]\nBILL_ID, PAYMENT_ID = re.compile(r\"\\bBILL-\\d+\\b\", re.I), re.compile(r\"\\bPAY-\\d+\\b\", re.I)\nFILLER = re.compile(rf\"^{POLITE}(?:pay|send|schedule)\\b|\\b(?:to|for|on|my|the|bill|please)\\b|[\\s.,!]+\", re.I)\n\n\ndef user_bills(user_id):\n    conn = fakedata.connect()\n    try:\n        return conn.execute(\"SELECT * FROM bills WHERE user_id = ? ORDER BY bill_id\", (user_id,)).fetchall()\n    finally:\n        conn.close()\n\n\ndef payee_pattern(payee):\n    \"\"\"The full payee name, or one long word of it: 'Metro Water' also matches 'my water bill'.\"\"\"\n    words = [re.escape(w) for w in payee.split() if len(w) >= 5]\n    return re.compile(rf\"\\b(?:{'|'.join([re.escape(payee), *words])})\\b\", re.I)\n\n\ndef typed_amount(message):\n    \"\"\"Cents, 'full', or None when the user gave no amount right after the verb.\"\"\"\n    m = AMOUNT.search(message)\n    if m:\n        whole, cents = (m[1], m[2]) if m[1] else (m[3], m[4])\n        return int(whole.replace(\",\", \"\")) * 100 + int(cents or 0)\n    return \"full\" if FULL.search(message) else None\n\n\ndef typed_date(message):\n    \"\"\"'due', a date, or None when the user gave no date or more than one.\"\"\"\n    found = {(kind, m.group() if kind == \"iso\" else \"\") for kind, p in DATES for m in p.finditer(message)}\n    if len(found) != 1:\n        return None\n    kind, text = found.pop()\n    if kind == \"iso\":\n        try:\n            return date.fromisoformat(text)\n        except ValueError:\n            return None\n    return {\"due\": \"due\", \"today\": payments.today(), \"tomorrow\": payments.today() + timedelta(days=1)}[kind]\n\n\ndef typed_bills(message, bills):\n    \"\"\"The bill ids that the user typed. With no typed id: the ids of each bill whose payee the user named.\"\"\"\n    ids = {m.upper() for m in BILL_ID.findall(message)}\n    return ids or {b[\"bill_id\"] for b in bills if payee_pattern(b[\"payee\"]).search(message)}\n\n\ndef check(message, name, args, user_id):\n    \"\"\"Compare a payment request with the typed command. Returns an error text for the model, or None.\n    It looks only at what the user typed; the limits and the owner check stay in helper/payments.py.\"\"\"\n    if name != \"billpay_request_payment\" or not COMMAND.search(message):\n        return None\n    bills = user_bills(user_id)\n    ids, bill_id = typed_bills(message, bills), args.get(\"bill_id\")\n    if ids and bill_id not in ids:\n        return f\"Error: the user asked to pay {' or '.join(sorted(ids))}, not {bill_id}. Never pay a different bill.\"\n    bill = next((b for b in bills if b[\"bill_id\"] == bill_id), None)\n    if bill is None:\n        return None                                          # payments.py refuses an unknown bill\n    amount, when, usd = typed_amount(message), typed_date(message), args.get(\"amount_usd\")\n    cents = bill[\"amount_due_cents\"] if amount == \"full\" else amount\n    if cents is not None and isinstance(usd, (int, float)) and round(usd * 100) != cents:\n        return (f\"Error: the user typed this amount: {cents / 100:.2f}. Call again with amount_usd {cents / 100:.2f}. \"\n                \"Part of a bill is allowed. Never change the amount.\")\n    day = bill[\"due_date\"] if when == \"due\" else when and str(when)\n    if day and args.get(\"pay_date\") != day:\n        return f\"Error: the user asked for this date: {day}. Call again with pay_date {day}.\"\n    return None\n\n\ndef plan(message, user_id):\n    \"\"\"The arguments of a complete command, or None. Complete means: one open bill, an amount, a date, and\n    no word left over. A word that code cannot read (\"if\", \"not\", \"half\") leaves the decision to the model.\"\"\"\n    open_bills = [b for b in user_bills(user_id) if b[\"status\"] == \"UNPAID\"]\n    ids, amount, when = typed_bills(message, open_bills), typed_amount(message), typed_date(message)\n    bill = next((b for b in open_bills if ids == {b[\"bill_id\"]}), None)\n    if bill is None or amount is None or when is None or not COMMAND.match(message):\n        return None\n    rest = message\n    for pattern in (AMOUNT, FULL, *(p for _, p in DATES), BILL_ID, payee_pattern(bill[\"payee\"]), FILLER):\n        rest = pattern.sub(\" \", rest)\n    if rest.strip():\n        return None\n    cents = bill[\"amount_due_cents\"] if amount == \"full\" else amount\n    return {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": cents / 100,\n            \"pay_date\": bill[\"due_date\"] if when == \"due\" else str(when)}\n\n\ndef lookup(message, user_id):\n    \"\"\"(tool name, arguments) of the read that this message needs, or None when it names no bill or payment.\"\"\"\n    payment = PAYMENT_ID.search(message)\n    if payment:\n        return \"billpay_get_payment_status\", {\"payment_id\": payment.group().upper()}\n    payees = {b[\"payee\"] for b in user_bills(user_id) if payee_pattern(b[\"payee\"]).search(message)}\n    return (\"billpay_find_bills\", {\"payee\": payees.pop()}) if len(payees) == 1 else None\n\n\nif __name__ == \"__main__\":   # no model: what code reads in each message\n    for text in sys.argv[1:] or [\"Pay $40 to Metro Water on its due date\", \"What is my City Power bill?\"]:\n        print(f\"{text}\\n  plan:   {plan(text, 'u-100')}\\n  lookup: {lookup(text, 'u-100')}\")\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/spend.py",
+   "src": "# helper/spend.py\n\"\"\"What a turn really cost, and one spend cap for the whole app.\nreport(): every model call in the trace, priced with the example prices of helper/budget.py. The screen,\neach retry and each repair attempt is its own call, so none of them hides from the report.\nBudget: a monthly cap shared by every worker through one SQLite file. A paid call reserves its worst case\nfirst and settles to its real cost after. When the cap is used up, no new paid call starts.\nImported by helper/main.py, helper/guard.py and helper/agent.py.\n\"\"\"\nimport os\nimport sqlite3\nimport time\nfrom contextlib import closing, contextmanager\nfrom pathlib import Path\n\nimport llm\nfrom helper.budget import PRICES\n\nFREE = {\"recorded\", llm.MODELS[\"lmstudio\"]}   # the offline fake provider of helper/agent.py; the local model in LM Studio\n_BY_MODEL = {name.split(\" \")[0]: price for name, price in PRICES.items()}   # \"qwen3.5:4b (local)\" -> qwen3.5:4b\n\n\ndef price(model):\n    \"\"\"(dollars per million tokens in, out), or None when the price is unknown.\"\"\"\n    return (0.0, 0.0) if model in FREE else _BY_MODEL.get(model)\n\n\ndef report(calls):\n    \"\"\"calls: one dict per model call, from trace.calls(). A failed call (no reply) counts, at no price.\n    cost_usd is None, shown as unknown, when a call that got a reply has no price or no token counts.\"\"\"\n    done = [c for c in calls if not c[\"failed\"]]\n    tokens_in = sum(c[\"tokens_in\"] or 0 for c in done)\n    tokens_out = sum(c[\"tokens_out\"] or 0 for c in done)\n    dollars = 0.0\n    for c in done:\n        p = price(c[\"model\"])\n        if p == (0.0, 0.0):\n            continue                      # a local or recorded model: free, with or without token counts\n        if p is None or c[\"tokens_in\"] is None or c[\"tokens_out\"] is None:\n            dollars = None\n            break\n        dollars += (c[\"tokens_in\"] * p[0] + c[\"tokens_out\"] * p[1]) / 1_000_000\n    return {\"calls\": len(calls), \"failed_calls\": len(calls) - len(done), \"tokens_in\": tokens_in,\n            \"tokens_out\": tokens_out, \"cost_usd\": \"unknown\" if dollars is None else round(dollars, 8)}\n\n\n# The app budget. A file on one disk is enough for two workers on one machine. Cloud Run's disk lives in\n# memory, so a new instance starts at zero there: use a shared store (Redis, Postgres) for many instances,\n# and keep the spend limit in each provider's console as the last line.\nBUDGET_DB = os.getenv(\"HELPER_BUDGET_DB\", str(Path(__file__).parent / \"data\" / \"budget.db\"))\nCAP_USD = float(os.getenv(\"HELPER_BUDGET_USD\", \"5\"))   # dollars a month, for the whole app\nALERTS = (0.5, 0.8, 1.0)                  # notify at 50%, 80% and 100% of the cap\nNANO = 1_000_000_000                      # money in integer nanodollars: no float sums\nMESSAGE = \"The helper has used its model budget for this month. Please try again later.\"\nSCHEMA = \"\"\"CREATE TABLE IF NOT EXISTS spend (period TEXT PRIMARY KEY, nano INTEGER NOT NULL);\nCREATE TABLE IF NOT EXISTS alerts (period TEXT, level REAL, PRIMARY KEY (period, level));\"\"\"\n\n\nclass OverBudget(RuntimeError):\n    \"\"\"No new paid call: the cap is used up, or the model has no price, so its cost is unknown.\"\"\"\n\n\nclass Budget:\n    \"\"\"One monthly cap for the whole app. Enforcement and notification are separate on purpose:\n    reserve() and settle() decide if a paid call may start, and they never send anything.\n    alerts() records each threshold that the spend has crossed, once, and it never blocks a call.\"\"\"\n\n    def __init__(self, path, cap_usd, clock=time.time):\n        self.path, self.cap, self.clock = path, round(cap_usd * NANO), clock\n        Path(path).parent.mkdir(parents=True, exist_ok=True)\n        with closing(self._connect()) as conn:\n            conn.executescript(SCHEMA)\n\n    def _connect(self):\n        return sqlite3.connect(self.path, timeout=10, isolation_level=None)   # each statement commits by itself\n\n    def period(self):\n        return time.strftime(\"%Y-%m\", time.gmtime(self.clock()))\n\n    def reserve(self, dollars):\n        \"\"\"Hold the worst case of one call. Returns a ticket for settle(), or None when the cap would pass.\n        One UPDATE checks and adds, so two workers can never both take the last dollar.\"\"\"\n        period, nano = self.period(), round(dollars * NANO)\n        with closing(self._connect()) as conn:\n            conn.execute(\"INSERT OR IGNORE INTO spend VALUES (?, 0)\", (period,))\n            ok = conn.execute(\"UPDATE spend SET nano = nano + ? WHERE period = ? AND nano + ? <= ?\",\n                              (nano, period, nano, self.cap)).rowcount\n        return (period, nano) if ok else None\n\n    def settle(self, ticket, dollars):\n        \"\"\"Swap the held worst case for the real cost. A worker that dies before this keeps its hold:\n        the count can run high until the month ends, but never low.\"\"\"\n        period, nano = ticket\n        with closing(self._connect()) as conn:\n            conn.execute(\"UPDATE spend SET nano = nano - ? + ? WHERE period = ?\", (nano, round(dollars * NANO), period))\n\n    def spent(self):\n        with closing(self._connect()) as conn:\n            row = conn.execute(\"SELECT nano FROM spend WHERE period = ?\", (self.period(),)).fetchone()\n        return (row[0] if row else 0) / NANO\n\n    def alerts(self):\n        \"\"\"The thresholds crossed since the last call, each one once for all workers. Send them anywhere.\"\"\"\n        period, used, new = self.period(), self.spent() * NANO, []\n        with closing(self._connect()) as conn:\n            for level in ALERTS:\n                if self.cap and used >= level * self.cap and conn.execute(\n                        \"INSERT OR IGNORE INTO alerts VALUES (?, ?)\", (period, level)).rowcount:\n                    new.append(level)\n        return new\n\n\n_shared = {}\n\n\ndef shared():\n    \"\"\"The app's budget, read from HELPER_BUDGET_DB and HELPER_BUDGET_USD.\"\"\"\n    key = (BUDGET_DB, CAP_USD)\n    if key not in _shared:\n        _shared[key] = Budget(*key)\n    return _shared[key]\n\n\n@contextmanager\ndef paid_call(model, prompt_chars, max_tokens):\n    \"\"\"Wrap one paid model call: with spend.paid_call(model, chars, max_tokens) as bill: ...; bill(tokens_in, tokens_out)\n    It reserves the worst case first (about 3 characters a token in, every output token used), then settles to\n    the real tokens. A call that fails before a reply settles at zero. A free model reserves nothing.\"\"\"\n    p = price(model)\n    if p == (0.0, 0.0):\n        yield lambda tokens_in, tokens_out: None\n        return\n    if p is None:\n        raise OverBudget(f\"no price for {model}: add it to PRICES in helper/budget.py\")\n    budget, real = shared(), [0.0]\n    ticket = budget.reserve((prompt_chars / 3 * p[0] + max_tokens * p[1]) / 1_000_000)\n    if ticket is None:\n        raise OverBudget(MESSAGE)\n    try:\n        yield lambda tokens_in, tokens_out: real.__setitem__(0, (tokens_in * p[0] + tokens_out * p[1]) / 1_000_000)\n    finally:\n        budget.settle(ticket, real[0])\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/main.py (this lesson's version)",
+   "src": "# helper/main.py\n\"\"\"The entry point, with all three paths and the human approval step.\nw13d1: a root span per turn, the cost of every call, and the trace id in every reply.\nRun from the repo root: uv run python -m helper.main \"Pay my City Power bill in full on its due date\"\nor chat: uv run python -m helper.main   (empty line quits)\n\"\"\"\nimport sys\nimport time\n\nfrom helper import agent, fakedata, intent, payments, policy, spend, trace\n\nUSER_ID = \"u-100\"        # from login in a real app, never from the model\nHANDOFF = \"I can help with Acme BillPay rules, your bills and payments. For anything else, please contact support.\"\n\n\ndef handoff(message, user_id):\n    return HANDOFF, {}\n\n\nPATHS = {\"policy\": policy.answer, \"account\": agent.answer, \"other\": handoff}\n\n\ndef handle(message, user_id=USER_ID):\n    start = time.perf_counter()\n    with trace.span(\"invoke_agent bill-pay-helper\", user_id=user_id) as root:   # one root span per turn\n        route = intent.classify(message)\n        text, meta = PATHS[route](message, user_id)\n        ms = round((time.perf_counter() - start) * 1000)\n        root.update(route=route, ms=ms, tools=meta.get(\"tools\", []), sources=meta.get(\"sources\", []),\n                    note=meta.get(\"note\", \"ok\"), **spend.report(trace.calls()))   # every model call of the turn, priced\n        trace.content(root, \"input\", message)               # text only when HELPER_TRACE_CONTENT=1\n        trace.content(root, \"output\", text)\n        return {\"route\": route, \"answer\": text, \"ms\": ms, \"trace_id\": trace.trace_id(), **meta}\n\n\ndef ask(prompt):\n    try:\n        return input(prompt).strip()\n    except EOFError:     # the end of piped input counts as an empty line, so as \"no\"\n        return \"\"\n\n\ndef approve_step(requests, user_id, ask=ask):\n    \"\"\"The checker. The app asks the person; the model is not in this code path at all.\"\"\"\n    conn = fakedata.connect()\n    for req in {r[\"request_id\"]: r for r in requests}.values():     # one question per request\n        yes = ask(f\"  APPROVE? {req['summary']} [y/N] \").lower() == \"y\"\n        try:\n            status = payments.decide(conn, req[\"request_id\"], user_id, yes)\n            done = payments.execute(conn, req[\"request_id\"]) if status == \"APPROVED\" else {}\n            print(f\"  {req['request_id']}: {status} {done.get('payment_id', '')}\")\n        except payments.Refused as e:\n            print(f\"  {req['request_id']}: refused ({e})\")\n        trace.write(user_id=user_id, route=\"approval\", request_id=req[\"request_id\"], approved=yes)\n\n\nif __name__ == \"__main__\":\n    for message in sys.argv[1:] or iter(lambda: ask(\"\\nyou> \"), \"\"):\n        out = handle(message)\n        print(f\"[{out['route']}, {out['ms']} ms, trace {out['trace_id'][:8]}]\\n{out['answer']}\")\n        approve_step(out.get(\"requests\", []), USER_ID)\n"
+  }
+ ],
+ "kotlin": "On Quarkus, you rarely write model spans by hand. [The Quarkus LangChain4j observability docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html) say that traces are on when `quarkus-opentelemetry` is part of the application. Each AI service method creates its own span, and tool calls also create a span. Text capture is off by default, and four switches turn it on:\n\n- `quarkus.langchain4j.tracing.include-prompt`\n- `quarkus.langchain4j.tracing.include-completion`\n- `quarkus.langchain4j.tracing.include-tool-arguments`\n- `quarkus.langchain4j.tracing.include-tool-result`\n\nThe same page says that the `quarkus-langfuse` extension sets all four to `true`. So turn them off in the deployed profile.\n\nFor your own steps, such as the money rules, add a span with the OpenTelemetry API. The names below come from [the OpenTelemetry Java API docs](https://opentelemetry.io/docs/languages/java/api/). We did not run this code.\n\n```kotlin\nimport io.opentelemetry.api.GlobalOpenTelemetry\nimport io.opentelemetry.api.trace.Span\nimport io.opentelemetry.api.trace.StatusCode\n\nval tracer = GlobalOpenTelemetry.getOrNoop().getTracer(\"bill-pay-helper\")\n\nfun <T> span(name: String, block: (Span) -> T): T {\n    val span = tracer.spanBuilder(name).startSpan()\n    return span.makeCurrent().use {               // children find their parent through the current context\n        try { block(span) }\n        catch (e: Exception) { span.setStatus(StatusCode.ERROR); span.recordException(e); throw e }\n        finally { span.end() }\n    }\n}\n```",
+ "mistake": "Tracing only the model call. Ana's refusal looks like a search failure until the retrieval span shows `scheduled-payments.md#0` kept first. Give retrieval and each tool call their own span, with ids and scores, so the trace names the step that failed.",
+ "tie_in": "You already know a record like this: the Event History in Temporal. Event History is complete and drives replay, so you can trust it with money. A trace is a debug record that can be cut short or sampled, and nothing replays it. So the payments table stays the record of money.",
+ "task": {
+  "title": "Instrument the rest, then find the slowest step",
+  "steps": [
+   "Save the six files of the Code section: `trace.py`, `trace_view.py`, `agent.py`, `command.py`, `spend.py` and `main.py` in `helper/`.",
+   "Add a span around the router call in `helper/intent.py`. Name it `chat` and the model name, with `step=router`.",
+   "In `helper/policy.py`, call `gate1()` and `generate()` from `rag/grounded.py` (w06d4) yourself. Give each of the two calls a span.",
+   "Run three account messages and three policy messages through `uv run python -m helper.main`. Then name the slowest step of a pay request.",
+   "Commit your work: `git add -A && git commit -m \"Tracing\"`."
+  ],
+  "hints": [
+   "Follow `agent.py`: open the span, call the model, then add what you learned to the dict that the span gave you.",
+   "`llm.MODELS[llm.PROVIDER]` gives the name of the local model for the span name.",
+   "In the retrieval span, record the chunk ids and the best score. Never record the chunk text.",
+   "If nothing nests, check that each child span opens while the `with` block of the root still runs."
+  ],
+  "done_when": "You are done when a policy turn prints as a tree of 4 spans: the root, the router, retrieval and the answer call. You can also name the slowest step of one pay request."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, what a trace adds over one log line per turn. Mention spans, content capture and how you find the step that failed.",
+  "answer": "A trace records each step of one turn as a span, and all the spans hang from one root. With one line per turn, you only know that the turn refused. With spans, you read from the top and stop at the first step that looks wrong: for Ana's question, retrieval kept the 60-day rule and the answer step refused. By default, the spans hold numbers and ids only, and prompt text goes in only with content capture on, because text holds user data."
+ },
+ "recap": [
+  "A trace is the full record of one turn. Each step is a span, linked to its parent.",
+  "A `ContextVar` holds the span that you are inside, so a child finds its parent by itself.",
+  "Record the model, the tokens, the time and the stop reason by default. Record the text only when you opt in.",
+  "Mask free text before you write it. Never mask the ids.",
+  "Read a trace from the top, and stop at the first step that looks wrong.",
+  "Return the trace id with each reply, so a complaint leads to its trace."
+ ],
+ "check": [
+  {
+   "q": "A policy question refuses. Its trace shows a retrieval span with nothing in `kept`, and no answer span. Where do you look first?",
+   "options": [
+    "The answer prompt and the format of the ids that it asks for",
+    "The retrieval scores and the MIN_SCORE threshold",
+    "The instructions of the router and its three labels",
+    "The model choice for the account agent"
+   ],
+   "answer": 1,
+   "why": "Nothing passed the threshold, so the answer step never ran. The problem is in retrieval or in the threshold."
+  },
+  {
+   "q": "The deployed helper must let you debug a complaint about one reply, but its traces must not hold the words of the user. What setup fits?",
+   "options": [
+    "Content capture on, but only in the deployed build",
+    "No traces in production, and a log of errors only",
+    "Full text in each trace, encrypted at rest with a key",
+    "Content capture off, plus the trace id in each reply"
+   ],
+   "answer": 3,
+   "why": "Metadata is enough to find the step that failed, as Ana's trace shows. The trace id links the complaint to its spans."
+  },
+  {
+   "q": "A traced turn makes about 6 Langfuse units. You run a 23-task eval suite with 3 trials, 20 times a month, all traced. About how many units is that?",
+   "options": [
+    "About 8,000, a sixth of the free 50k",
+    "About 1,400, the number of turns",
+    "About 50,000, the full free plan",
+    "None, because eval runs do not count as traffic"
+   ],
+   "answer": 0,
+   "why": "23 x 3 x 20 is 1,380 turns, and 1,380 x 6 is 8,280 units. Eval runs count like any other traffic."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "At real traffic, you cannot keep every trace. Sampling decides which traces to keep. [The OpenTelemetry sampling page](https://opentelemetry.io/docs/concepts/sampling/) gives two kinds:\n\n- Head sampling makes the decision as early as possible. It is cheap, but it can drop the one trace that you need.\n- Tail sampling decides after it looks at all or most of the spans of a trace. So it can keep each trace with an error, or each slow trace.\n\nFor an LLM app, keep each trace with a guard trigger, a refusal or an error, plus a small share of the rest. Your error analysis needs exactly those traces.\n\nLong calls are a gap in the helper. The JSON lines file gets a span only when the span closes. So a model call that hangs leaves no line until its timeout fires. That is one more reason to give every model client a timeout.\n\nExpect this interview question: \"How do you observe your LLM app?\". A strong answer has five parts:\n\n1. One trace for each request, with spans for the guards, retrieval, each model call and each tool.\n2. Tokens, time and the stop reason on each model span, plus the cost at list prices.\n3. Text capture off in the deployed build, and card numbers masked before anything is written.\n4. OTLP export to a backend, and the unit count of that backend.\n5. One real story: \"Retrieval kept the right chunk, and the trace showed that the answer step refused.\"\n\nThe last part matters most. It shows that you used the traces, and did more than produce them."
+ },
+ "sources": [
+  {
+   "title": "Inside the LLM call: GenAI observability with OpenTelemetry (OTel blog)",
+   "url": "https://opentelemetry.io/blog/2026/genai-observability/"
+  },
+  {
+   "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html"
+  },
+  {
+   "title": "Deploy Phoenix with Docker (Arize docs)",
+   "url": "https://arize.com/docs/phoenix/self-hosting/deployment-options/docker"
+  },
+  {
+   "title": "Langfuse pricing and plans",
+   "url": "https://langfuse.com/pricing.md"
+  },
+  {
+   "title": "Sampling (OpenTelemetry docs)",
+   "url": "https://opentelemetry.io/docs/concepts/sampling/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w10d1",
+   "idea": "A trace records one request as a tree of timed steps called spans. OpenTelemetry (OTel) is the open standard, with shared attribute names, that most tracing tools can read."
+  },
+  {
+   "id": "w12d3",
+   "idea": "The helper runs one turn at a time. A small router call labels each message policy, account or other, and the trace file gets one JSON line for each turn."
+  },
+  {
+   "id": "w12d4",
+   "idea": "The policy path searches the docs. If even the best chunk scores below a threshold, it refuses (gate 1). If the reply cites a chunk id that retrieval did not return, it refuses too (gate 2)."
+  },
+  {
+   "id": "w12d5",
+   "idea": "The account path is a small agent. The model asks for bill tools in a loop, code runs them, and the agent can only request a payment."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why one log line cannot name the step that failed",
+   "How a span opens, finds its parent and closes",
+   "What a span keeps, and what stays out",
+   "How to find the trace of one bad turn",
+   "How to read a trace from the top"
+  ],
+  "steps": [
+   {
+    "t": "One line is not enough",
+    "sec": 0,
+    "b": "Ana asks the helper if she can schedule a payment for next year. The helper answers that it does not know. Zoe has only one log line for the whole turn, and it names no step. But three steps ran: the router, the search and the answer.",
+    "c": [
+     "warn",
+     "The problem",
+     "One line for each turn cannot name the step that failed."
+    ]
+   },
+   {
+    "t": "A span for each step",
+    "sec": 1,
+    "b": "So the whole turn gets a span, a small timed record. Each step opens its own span, and it finds its parent by itself. When a step ends, its span writes the time and one line. If a step fails, its span keeps the error, and the tree stays complete.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The span that you are inside becomes the parent of the next one."
+    ]
+   },
+   {
+    "t": "Numbers, not words",
+    "sec": 2,
+    "b": "A span keeps numbers: the model, the tokens and the time. It leaves out the words of Ana, because they can hold private data. For a test with fake data, Zoe can turn the text on. Even then, a mask hides card numbers, but it never touches the ids.",
+    "c": [
+     "warn",
+     "Rule",
+     "Record the numbers. Ask for the text only on fake data."
+    ]
+   },
+   {
+    "t": "Find the right trace",
+    "sec": 3,
+    "b": "A small viewer reads the file and prints each turn as a tree. With one option, it shows only the turns where a step went wrong. A web viewer is a choice, and a hosted one counts every span. One pay request uses 8 units there, so Zoe counts before she chooses.",
+    "c": [
+     "tip",
+     "Tip",
+     "Read the file first. Add a web viewer only when you need one."
+    ]
+   },
+   {
+    "t": "Read from the top",
+    "sec": 4,
+    "b": "Zoe opens the tree of Ana, and she reads it from the top. The router chose the right path, so she goes on. The search found the rule: at most 60 days ahead. The answer step had this rule and still refused, so she repairs that step.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Stop at the first step that looks wrong."
+    ]
+   }
+  ]
+ },
+ "lead": "Ana asks the bill-pay helper if she can schedule a payment for next year, and it says that it does not know. Zoe built the helper, and one log line cannot tell her which step failed.",
+ "form": "one-video",
+ "video": "w13d1-concept"
+}

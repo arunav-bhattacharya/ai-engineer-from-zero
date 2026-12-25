@@ -1,0 +1,133 @@
+{
+ "lesson": "w08d9",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d9.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A restart loses the chat",
+   "beats": [
+    {
+     "text": "Rosa asks the agent to pay her power bill."
+    },
+    {
+     "text": "The agent stops, and it waits for her yes."
+    },
+    {
+     "text": "Then a deploy restarts the server, and the chat in memory is gone."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The problem",
+    "A chat in a Python list goes with the process."
+   ]
+  },
+  {
+   "title": "State, nodes and edges",
+   "beats": [
+    {
+     "text": "LangGraph runs the same agent as a graph, and each step is a node."
+    },
+    {
+     "text": "One shared state holds the messages and the answer at the stop."
+    },
+    {
+     "text": "Each node returns only its change, and an edge picks the next node."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Nodes return changes. Edges pick the next node."
+   ]
+  },
+  {
+   "title": "A saved thread",
+   "beats": [
+    {
+     "text": "A checkpointer now saves the state after each step."
+    },
+    {
+     "text": "In memory, a restart still loses the thread of Rosa."
+    },
+    {
+     "text": "In a file, the same thread comes back with its messages."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Memory for a first try, a database for customers."
+   ]
+  },
+  {
+   "title": "Stop for a yes",
+   "beats": [
+    {
+     "text": "The agent asks for the payment, so the graph stops at approve."
+    },
+    {
+     "text": "The server restarts, and the saved thread still waits at approve."
+    },
+    {
+     "text": "Rosa says yes, and the approve node runs again from its first line."
+    },
+    {
+     "text": "Then the tools node pays the $84.20 one time.",
+     "say": "Then the tools node pays the eighty-four dollars and twenty cents one time."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Change nothing before the stop."
+   ]
+  },
+  {
+   "title": "Drafts and a step limit",
+   "beats": [
+    {
+     "text": "Next, Rosa reads the words while the model writes them."
+    },
+    {
+     "text": "But the check replaced 7 of 22 drafts in our run.",
+     "say": "But the check replaced seven of twenty-two drafts in our run."
+    },
+    {
+     "text": "So show her the progress first, and the reply after the check."
+    },
+    {
+     "text": "Set a step limit too, because the default is 10,007.",
+     "say": "Set a step limit too, because the default is ten thousand and seven."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Set your own step limit on each run."
+   ]
+  },
+  {
+   "title": "What the graph hides",
+   "beats": [
+    {
+     "text": "The graph now keeps the chat and the payment of Rosa."
+    },
+    {
+     "text": "But it hid that the check used another, smaller model."
+    },
+    {
+     "text": "With that model, the check replaced 18 of 22 drafts.",
+     "say": "With that model, the check replaced eighteen of twenty-two drafts."
+    },
+    {
+     "text": "So read the trace, which has one line for each node."
+    }
+   ],
+   "rule": [
+    "next",
+    "Key idea",
+    "Read the trace to see what the framework hides."
+   ]
+  }
+ ]
+}

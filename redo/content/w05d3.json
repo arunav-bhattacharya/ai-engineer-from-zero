@@ -1,0 +1,511 @@
+{
+ "id": "w05d3",
+ "title": "Embedding models",
+ "minutes": 45,
+ "goal": "By the end, you can pick an embedding model, call it with the right prefixes, and normalize its vectors safely.",
+ "guess": {
+  "q": "With `nomic-embed-text`, you embed chunks with the `search_document: ` prefix, and questions with no prefix at all. What happens?",
+  "options": [
+   "Ollama returns an error that names the missing prefix",
+   "Nothing changes, because the model ignores prefixes on short text",
+   "Ollama adds the missing prefix for you, based on the input",
+   "Search runs, but results can get worse, and nothing warns you"
+  ],
+  "answer": 3,
+  "why": "The model card says that you must include a task prefix. Nothing crashes when you forget it, so the only sign is matches that are quietly worse."
+ },
+ "terms": [
+  {
+   "term": "Embedding model",
+   "plain": "A model that turns text into a list of numbers of fixed length. It writes no text."
+  },
+  {
+   "term": "Dimensions",
+   "plain": "How many numbers are in each vector, such as 768."
+  },
+  {
+   "term": "Task prefix",
+   "plain": "A short label before the text, such as `search_query: `. It tells the model how the text is used."
+  },
+  {
+   "term": "Normalize",
+   "plain": "Scale a vector so that its length is exactly 1. Its direction stays the same."
+  },
+  {
+   "term": "Matryoshka embeddings",
+   "plain": "Vectors trained so that their first part still works on its own when you cut the rest off."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two models do not mix",
+   "q": "Why does the bot suddenly find the wrong pages?",
+   "body": "The question and the chunks now come from two different models, so their vectors do not line up. The teammate wanted better search, and changed only the query side.\n\nAn embedding model turns text into a list of numbers of fixed length, a vector. Picture each vector as an arrow. Texts with similar meaning point in similar directions (w02d4):\n\n| Text | Its vector |\n|---|---|\n| \"Can I skip the late fee?\" | [0.12, -0.40, 0.33, ...], 768 numbers in all |\n| \"Is there a way to waive the late fee?\" | Numbers close to those |\n| \"When does AutoPay run?\" | Numbers far from both |\n\nThe rules are strict:\n\n- Input: a string. Output: one vector, always the same length for a given model.\n- It is much smaller than your chat model, and it never writes text.\n- One request can carry many texts, so you send chunks in batches.\n- The same text gives the same vector, so you embed each chunk once, and you store it.\n- Two vectors are comparable only if the same model made them.\n\nThe teammate broke the last rule. Each model lays out meaning in its own way. A question from another model lands in a different space, and the scores turn into noise. [The Ollama docs](https://docs.ollama.com/capabilities/embeddings) tell you to use the same embedding model to index and to query.",
+   "refs": [
+    {
+     "title": "Embeddings: What they are and why they matter, Simon Willison",
+     "url": "https://simonwillison.net/2023/Oct/23/embeddings/",
+     "kind": "read"
+    },
+    {
+     "title": "The Illustrated Word2vec, Jay Alammar",
+     "url": "https://jalammar.github.io/illustrated-word2vec/",
+     "kind": "read"
+    },
+    {
+     "title": "Transformers, the tech behind LLMs, 3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "See a raw embedding",
+    "minutes": 3,
+    "steps": [
+     "With the Ollama app running, paste the lines below into Terminal from the repo root. They call Ollama's own embedding endpoint.",
+     "Change the text after `search_query:` to a whole paragraph, and run it again."
+    ],
+    "expect": "`768` and the first four numbers, each a small value between -1 and 1. The paragraph also gives exactly 768 numbers: the length never depends on the text.",
+    "code": {
+     "lang": "bash",
+     "title": "one embedding from Ollama",
+     "src": "curl -s http://localhost:11434/api/embed \\\n  -d '{\"model\": \"nomic-embed-text\", \"input\": \"search_query: How much is the late fee?\"}' \\\n  | uv run python -c \"import json, sys; v = json.load(sys.stdin)['embeddings'][0]; print(len(v), [round(x, 3) for x in v[:4]])\"\n",
+     "run": ""
+    }
+   },
+   "next": "The model is the same on both sides. What else must match?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "A label before each text",
+   "q": "The model is the same on both sides. What else must match?",
+   "body": "The labels before the text must match too. `nomic-embed-text`, the default in this course, needs a task prefix on each text:\n\n| Text | Prefix |\n|---|---|\n| A chunk | `search_document: ` |\n| A question | `search_query: ` |\n\nA question and the passage that answers it look different. One is short and asks. The other is longer and tells. Nomic trained the model with these labels in front. So it learned to place `search_query: Can I skip the late fee?` near `search_document: Late fees > Courtesy waiver ...`.\n\nWithout the labels, nothing fails, and the scores get worse. **Use the same model and the same prefixes for chunks and for questions.**\n\nWhat you need to know about this model:\n\n- It is [the most-pulled embedding model in the Ollama catalog](https://ollama.com/search?c=embedding), free and private. The setup lesson (w00s) pulled it with `make models`.\n- On your Mac, Ollama runs it on the GPU through Metal, Apple's way for programs to use the graphics chip.\n- It returns 768 numbers per text, for three words or for three paragraphs.\n- It has about 0.1 billion parameters, the learned numbers inside a model. Its Apache 2.0 license allows commercial use.\n- [The Ollama page](https://ollama.com/library/nomic-embed-text) lists a 2K-token context, and [the model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) says 8,192. Keep chunks well under 2,000 tokens.\n\nYou can call it in two ways:\n\n- `llm.py`, the shared helper of the course, uses the OpenAI-compatible endpoint of Ollama.\n- [Ollama's own endpoint is `/api/embed`](https://docs.ollama.com/capabilities/embeddings). It takes a list in `input`, and it returns vectors of length exactly 1. Ignore the older `/api/embeddings` endpoint on the page of the model.",
+   "refs": [
+    {
+     "title": "nomic-embed-text, Ollama",
+     "url": "https://ollama.com/library/nomic-embed-text",
+     "kind": "docs"
+    },
+    {
+     "title": "nomic-embed-text-v1.5, Hugging Face",
+     "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+     "kind": "docs"
+    },
+    {
+     "title": "Embeddings, Ollama docs",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read the model card on your Mac",
+    "minutes": 3,
+    "steps": [
+     "Run `ollama show nomic-embed-text` and `ollama list`.",
+     "Save `w05/embed_compare.py` from the Code section, and run `uv run python w05/embed_compare.py`."
+    ],
+    "expect": "`ollama show` lists an embedding length of 768 and a context length of 2048, and `ollama list` shows about 274 MB. The script prints `ollama: 768 dimensions` and two cosine scores, and the similar pair scores higher."
+   },
+   "next": "Do you run the model yourself, or do you rent one?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.9"
+  },
+  {
+   "h": "Run it, or rent it",
+   "q": "Do you run the model yourself, or do you rent one?",
+   "body": "Start with a local model. It costs nothing per call, and your text stays on your Mac. The Ollama catalog has more than the default:\n\n- `mxbai-embed-large` and `bge-m3`, larger general models\n- `qwen3-embedding`, in sizes up to 8B, with vectors up to 4,096 numbers\n- `embeddinggemma` and the new `embeddinggemma-2`, both with 768 numbers\n\nA hosted model needs no local hardware. You send text over HTTPS, and you pay per token. These are list prices from October 2026:\n\n| Hosted model | Price per million tokens | Good to know |\n|---|---|---|\n| [OpenAI `text-embedding-3-small`](https://developers.openai.com/api/docs/models/text-embedding-3-small) | $0.02 | 1,536 numbers per vector by default |\n| OpenAI `text-embedding-3-large` | $0.13 | 3,072 numbers |\n| [The Voyage 4 family](https://docs.voyageai.com/docs/pricing) | $0.02 (`voyage-4-lite`) to $0.12 (`voyage-4-large`) | 200 million free tokens |\n| Voyage `voyage-finance-2` | $0.12 | Trained on finance text |\n| Google [`gemini-embedding-2`](https://ai.google.dev/gemini-api/docs/pricing) | $0.20 for text | |\n\nAnthropic has no embedding model of its own, and [its docs point to Voyage AI](https://platform.claude.com/docs/en/build-with-claude/embeddings).\n\nDo the math once. A help center of 10,000 pages, at about 800 tokens a page, is about 8 million tokens. With `text-embedding-3-small`, the whole set costs about $0.16 to embed.\n\nSo the price rarely decides. The time to embed everything again does. With a new model, you embed every chunk again, and you rebuild the index.",
+   "refs": [
+    {
+     "title": "Embeddings, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+     "kind": "docs"
+    },
+    {
+     "title": "Pricing, Voyage AI docs",
+     "url": "https://docs.voyageai.com/docs/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "text-embedding-3-small, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Price a folder before you embed it",
+    "minutes": 3,
+    "steps": [
+     "Create `w05/embed_cost.py` from the code below. It counts characters only, and it calls no API.",
+     "Run `uv run python w05/embed_cost.py w05/sample_docs`.",
+     "Read the last column: the price of a corpus 10,000 times bigger."
+    ],
+    "expect": "About 438 tokens, and costs of a few millionths of a dollar. At 10,000 times the size, the small OpenAI model costs about $0.09, and the large one about $0.57, at example prices. Embedding is cheap. A new embedding of everything takes time.",
+    "code": {
+     "lang": "python",
+     "title": "w05/embed_cost.py",
+     "src": "# w05/embed_cost.py\n\"\"\"What would a hosted model charge to embed a folder? Example prices, USD per million tokens.\nRun: uv run python w05/embed_cost.py w05/sample_docs\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nPRICES = {\"text-embedding-3-small\": 0.02, \"voyage-4-large\": 0.12, \"text-embedding-3-large\": 0.13}\nCHARS_PER_TOKEN = 4          # rough rule for English text\n\nfolder = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / \"sample_docs\")\nchars = sum(len(p.read_text(encoding=\"utf-8\")) for p in folder.rglob(\"*.md\"))\ntokens = chars / CHARS_PER_TOKEN\nprint(f\"{folder}: about {tokens:,.0f} tokens\")\nfor model, price in PRICES.items():\n    once = tokens / 1e6 * price\n    print(f\"  {model:24} ${once:.6f} now   ${once * 10_000:,.2f} for a corpus 10,000x bigger\")\n",
+     "run": "uv run python w05/embed_cost.py w05/sample_docs"
+    }
+   },
+   "next": "The price does not decide. What does the size of a vector cost?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "The size of a vector",
+   "q": "The price does not decide. What does the size of a vector cost?",
+   "body": "A longer vector takes more space, and it can be too long for an index. Dimensions is the length of the vector. More dimensions can hold finer shades of meaning, but they are not automatically better on your data.\n\nIn pgvector, the Postgres add-on for vectors that you use in w05d4, each number takes 4 bytes, as a 32-bit float. A row costs 4 times the dimensions, plus 8 bytes:\n\n| Dimensions | One million chunks |\n|---|---|\n| 768 | About 3.1 GB |\n| 1,536 | About 6.2 GB |\n\nThe `halfvec` type of pgvector stores 2 bytes per number, which halves that.\n\nAn index keeps search fast on big tables, and it has a limit. [pgvector](https://github.com/pgvector/pgvector) can index plain `vector` columns only up to 2,000 dimensions, and `text-embedding-3-large` returns 3,072. You have two ways out:\n\n- Ask OpenAI for fewer dimensions with its `dimensions` setting.\n- Index a `halfvec` copy, which allows up to 4,000.\n\n[Oracle's `VECTOR` type](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/create-tables-using-vector-data-type.html) has no such limit below 65,535.",
+   "refs": [
+    {
+     "title": "pgvector on GitHub",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "EmbeddingGemma, Google AI docs",
+     "url": "https://ai.google.dev/gemma/docs/embeddinggemma",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "limits",
+    "title": "3,072 numbers are over the 2,000 limit of a plain vector index",
+    "lead": "Three vector lengths, and the two index limits of pgvector.",
+    "caption": "The lengths and the limits come from this part. The try box shows the error for 3,072 numbers."
+   },
+   "try": {
+    "title": "Measure vector sizes in Postgres",
+    "minutes": 4,
+    "steps": [
+     "Start Postgres if it is not running (`make up`), then open a SQL prompt with `make psql`.",
+     "Paste the statements below.",
+     "Read the error from the last line, then quit with `\\q`."
+    ],
+    "expect": "`3080`, `6152` and `1544` bytes: 4 bytes per number plus 8, or 2 per number for `halfvec`. The `halfvec` index builds. The last line fails with `column cannot have more than 2000 dimensions for hnsw index`.",
+    "code": {
+     "lang": "sql",
+     "title": "vector sizes (paste into make psql)",
+     "src": "SELECT pg_column_size(array_fill(0.1, ARRAY[768])::vector(768))   AS vector_768,\n       pg_column_size(array_fill(0.1, ARRAY[1536])::vector(1536)) AS vector_1536,\n       pg_column_size(array_fill(0.1, ARRAY[768])::halfvec(768))  AS halfvec_768;\nCREATE TEMP TABLE too_wide (embedding vector(3072));\nCREATE INDEX ON too_wide USING hnsw ((embedding::halfvec(3072)) halfvec_cosine_ops);\nCREATE INDEX ON too_wide USING hnsw (embedding vector_cosine_ops);\n",
+     "run": "make psql"
+    }
+   },
+   "next": "Can you make a vector shorter yourself?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.9"
+  },
+  {
+   "h": "Cut, then normalize",
+   "q": "Can you make a vector shorter yourself?",
+   "body": "You can cut a vector if its model was trained for it. Such a model is a Matryoshka model, named after the Russian nesting dolls. In training, it gets a score on the first 64 numbers, on the first 128, and so on. So it learns to put the most useful meaning first.\n\n`nomic-embed-text` can be cut as short as 64 numbers. A shorter vector is cheaper, and a little less precise.\n\nA cut has one catch: the shorter vector has a length below 1. Length here is the square root of the sum of the squares. To normalize a vector, divide it by its length. It keeps its direction, and now it has length 1:\n\n| Step | Vector | Length |\n|---|---|---|\n| Start | [3, 4] | 5, the square root of 9 + 16 |\n| Normalized | [0.6, 0.8] | 1 |\n\nLength 1 matters for the score. The dot product multiplies matching numbers and adds them up. Cosine similarity is the dot product divided by both lengths. On vectors of length 1, that division does nothing. So the dot product equals cosine similarity, and it is cheaper.\n\n[Ollama says](https://docs.ollama.com/capabilities/embeddings) that `/api/embed` returns vectors of length 1, and OpenAI's vectors are normalized too. A cut breaks that. **After you cut a vector short, normalize it again.**\n\n- [The Nomic model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) gives the full recipe: layer norm, then cut, then normalize. Layer norm shifts and scales the numbers so that their average is 0 and their spread is 1.\n- [The Ollama page for EmbeddingGemma 2](https://ollama.com/library/embeddinggemma-2) also says that cut vectors \"must be re-normalized\".\n- In numpy, the Python library for arrays of numbers, write `v / np.linalg.norm(v)`. For a matrix, add `axis=1, keepdims=True`.\n\nYour code normalizes every vector anyway, at ingest and for each question. It costs almost nothing, and it protects you when you switch models. It never changes which texts are similar. It only makes the scores comparable.",
+   "refs": [
+    {
+     "title": "Embeddings, Ollama docs",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "kind": "docs"
+    },
+    {
+     "title": "nomic-embed-text-v1.5, Hugging Face",
+     "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Normalize a vector by hand",
+    "minutes": 2,
+    "steps": [
+     "Run the line below from the repo root.",
+     "Change `[3.0, 4.0]` to three numbers of your own, and run it again."
+    ],
+    "expect": "`5.0 [0.6 0.8] 1.0 0.6`: the length 5, the unit vector, its length 1, and the length of its first part, 0.6. A cut piece of a unit vector is shorter than 1, so you normalize again.",
+    "code": {
+     "lang": "bash",
+     "title": "normalize a tiny vector",
+     "src": "uv run python -c \"import numpy as np; v = np.array([3.0, 4.0]); u = v / np.linalg.norm(v); print(np.linalg.norm(v), u, np.linalg.norm(u), np.linalg.norm(u[:1]))\"\n",
+     "run": ""
+    }
+   },
+   "next": "Which model do you take, and what do you write down?",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.9"
+  },
+  {
+   "h": "Pick it, then pin it",
+   "q": "Which model do you take, and what do you write down?",
+   "body": "Start with where your data can go, and then test on your own questions:\n\n1. Check the data rules. Private data stays on a local model, or goes only to an approved provider.\n2. Check the input limit against your chunk size, so that no chunk gets cut off.\n3. Check the languages. Multilingual models such as `bge-m3` matter if users write in several languages.\n4. Pick two or three candidates from [the MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard) (Massive Text Embedding Benchmark, a public ranking of embedding models). It gives a hint, and no final answer.\n5. Test the candidates on 20 to 50 of your own questions. Count how often the right chunk is in the top 5.\n\nThen pin the choice. Store the model name and its prefixes next to the vectors, and use exactly the same ones at query time. You can change the model later, but it costs a full re-index.\n\nThis also repairs the bot of Sam: both sides read the model name from one place, so nobody can change only one side. Check your own code for the same.",
+   "refs": [
+    {
+     "title": "MTEB Leaderboard, Hugging Face",
+     "url": "https://huggingface.co/spaces/mteb/leaderboard",
+     "kind": "docs"
+    },
+    {
+     "title": "qwen3-embedding, Ollama",
+     "url": "https://ollama.com/library/qwen3-embedding",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run a six-question bake-off",
+    "minutes": 5,
+    "steps": [
+     "Create `w05/mini_bench.py` from the code below.",
+     "Run `uv run python w05/mini_bench.py`.",
+     "Add two questions of your own to `TESTS`, each with the index of the doc that answers it, and run again."
+    ],
+    "expect": "Two lines, one per setup, each with a hit count out of 6 and an average margin. Easy questions often score 6 of 6 both ways. The margin shows how clearly the right doc won. You run the same test on two real candidate models.",
+    "code": {
+     "lang": "python",
+     "title": "w05/mini_bench.py",
+     "src": "# w05/mini_bench.py\n\"\"\"A tiny model test: is the right doc the top match for each question? Compare two setups.\nRun: uv run python w05/mini_bench.py\n\"\"\"\nimport numpy as np\n\nfrom llm import embed\n\nDOCS = [\"AutoPay runs 2 days before the due date.\", \"Debit card payments cost $3 each.\",\n        \"The late fee is $30.\", \"Payments made after 8 pm Eastern post the next business day.\",\n        \"We never ask for your PIN.\", \"You can schedule a payment up to 60 days ahead.\"]\nTESTS = [(\"When does automatic payment happen?\", 0), (\"Is paying by debit card free?\", 1),\n         (\"What happens if I pay late?\", 2), (\"I paid at 9 pm. When does it post?\", 3),\n         (\"Someone asked for my PIN on the phone\", 4), (\"How far ahead can I set up a payment?\", 5)]\nSETUPS = {\"with prefixes\": (\"search_query: \", \"search_document: \"), \"no prefixes\": (\"\", \"\")}\n\n\ndef unit(m):\n    return m / np.linalg.norm(m, axis=1, keepdims=True)\n\n\nfor name, (q_pre, d_pre) in SETUPS.items():\n    d = unit(np.array(embed([d_pre + t for t in DOCS])))\n    q = unit(np.array(embed([q_pre + t for t, _ in TESTS])))\n    sims = q @ d.T                                    # one row of scores per question\n    top = sims.argmax(axis=1)                         # index of the best doc for each question\n    hits = sum(int(got == want) for got, (_, want) in zip(top, TESTS))\n    ranked = np.sort(sims, axis=1)\n    margin = np.mean(ranked[:, -1] - ranked[:, -2])   # how far the winner is ahead of second place\n    print(f\"{name:14} hit@1 {hits}/{len(TESTS)}   average margin {margin:.3f}\")\n",
+     "run": "uv run python w05/mini_bench.py"
+    }
+   },
+   "next": "Your vectors now have one model, one length and one size. Where do you keep them, and how do you search a million of them fast? In w05d4, you put them into Postgres.",
+   "steps": [
+    17,
+    20
+   ],
+   "still": "18.9"
+  }
+ ],
+ "analogy": "An embedding model is the shelf system of a library. Every book gets a shelf place based on its topic, so books on the same subject sit near each other. Two libraries with different systems put the same book in different places. That is why you never mix vectors from two models. The picture breaks in one place. A librarian can explain the shelf rules, and nobody can say what each of the 768 numbers means.",
+ "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The same chunk embedded by two models gives 768 or 1536 numbers, then both are normalized\"><rect class=\"bx\" x=\"200\" y=\"12\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"37\" font-size=\"13\" text-anchor=\"middle\">Chunk text</text><line class=\"ln\" x1=\"236\" y1=\"54\" x2=\"146\" y2=\"80\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"284\" y1=\"54\" x2=\"374\" y2=\"80\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"28\" y=\"84\" width=\"200\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"128\" y=\"109\" font-size=\"13\" text-anchor=\"middle\">nomic-embed-text</text><rect class=\"bxo\" x=\"292\" y=\"84\" width=\"200\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"392\" y=\"109\" font-size=\"13\" text-anchor=\"middle\">text-embedding-3-small</text><line class=\"ln\" x1=\"128\" y1=\"126\" x2=\"128\" y2=\"152\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"392\" y1=\"126\" x2=\"392\" y2=\"152\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"78\" y=\"156\" width=\"100\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"128\" y=\"181\" font-size=\"13\" text-anchor=\"middle\">768 dims</text><rect class=\"bx\" x=\"342\" y=\"156\" width=\"100\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"392\" y=\"181\" font-size=\"13\" text-anchor=\"middle\">1536 dims</text><text class=\"ts\" x=\"128\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">local, free</text><text class=\"ts\" x=\"392\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">paid API</text><line class=\"ln\" x1=\"170\" y1=\"198\" x2=\"230\" y2=\"242\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"350\" y1=\"198\" x2=\"290\" y2=\"242\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"192\" y=\"246\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"271\" font-size=\"13\" text-anchor=\"middle\">Normalize to 1</text></svg>",
+ "diagram_caption": "The same text, two models, two vector sizes. Normalize to length 1 before you compare.",
+ "worked": {
+  "title": "Size an index for a help center with 50,000 chunks",
+  "steps": [
+   {
+    "say": "Count tokens first. 50,000 chunks at about 300 tokens each is 15 million tokens. Multiply by the list prices from October 2026 to get a one-time cost.",
+    "code": "tokens_m = 50_000 * 300 / 1e6          # 15.0 million tokens\nfor model, price in [(\"text-embedding-3-small\", 0.02), (\"voyage-4\", 0.06), (\"text-embedding-3-large\", 0.13)]:\n    print(f\"{model}: ${tokens_m * price:.2f}\")\n# text-embedding-3-small: $0.30\n# voyage-4: $0.90\n# text-embedding-3-large: $1.95\n",
+    "lang": "python"
+   },
+   {
+    "say": "OpenAI's large model costs about $2. Even the most expensive one in the list, at $0.20, costs about $3. So cost does not decide this. Storage and limits can, so check those next."
+   },
+   {
+    "say": "Work out the storage in pgvector: 4 bytes per number, plus 8 bytes per row. Bigger vectors grow the table in direct proportion.",
+    "code": "for dims in (768, 1536, 3072):\n    print(dims, f\"{(4 * dims + 8) * 50_000 / 1e6:.0f} MB\")\n# 768 154 MB\n# 1536 308 MB\n# 3072 615 MB\n",
+    "lang": "python"
+   },
+   {
+    "say": "Check the index limit. 3,072 is above pgvector's 2,000-dimension limit for an HNSW index on a plain `vector` column. HNSW is the fast-search index that you meet in w05d4. If you pick the large model, ask it for 1,536 numbers, or index a `halfvec` copy."
+   },
+   {
+    "say": "If you shorten vectors yourself, normalize them again. A cut piece of a unit vector is shorter than 1, and the scores drift.",
+    "code": "v = v[:256]                    # keep the first 256 numbers\nv = v / np.linalg.norm(v)      # length back to 1\n",
+    "lang": "python"
+   },
+   {
+    "say": "Decide. For a private help center on a laptop, `nomic-embed-text` costs nothing, and it fits easily. If you go hosted, test the small model first. Move up only if your own questions show a real gain."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w05/embed_compare.py",
+   "src": "# w05/embed_compare.py\n\"\"\"Look at real embeddings: size, length, similarity, normalizing, shortening.\nRun: uv run python w05/embed_compare.py            (Ollama only, free)\n     uv run python w05/embed_compare.py --openai   (also OpenAI; needs OPENAI_API_KEY, costs far under a cent)\n\"\"\"\nimport sys\n\nimport numpy as np\n\nfrom llm import embed\n\nPAIRS = [\n    (\"How do I cancel a scheduled payment?\", \"Steps to stop a payment I set up earlier\"),\n    (\"How do I cancel a scheduled payment?\", \"Debit card payments cost $3 each\"),\n]\nSHORT = 256   # keep only the first 256 numbers, to see what shortening does\nPROVIDERS = [\"ollama\", \"openai\"] if \"--openai\" in sys.argv else [\"ollama\"]\n\n\ndef unit(v):\n    \"\"\"Same direction, length 1.\"\"\"\n    return v / np.linalg.norm(v)\n\n\nfor provider in PROVIDERS:\n    # nomic-embed-text wants task prefixes; OpenAI's model does not.\n    q_pre, d_pre = (\"search_query: \", \"search_document: \") if provider == \"ollama\" else (\"\", \"\")\n    texts = [t for a, b in PAIRS for t in (q_pre + a, d_pre + b)]\n    vecs = [np.array(v) for v in embed(texts, provider=provider)]\n\n    print(f\"\\n{provider}: {len(vecs[0])} dimensions\")\n    print(f\"  length as returned:          {np.linalg.norm(vecs[0]):.3f}\")\n    print(f\"  length after normalizing:    {np.linalg.norm(unit(vecs[0])):.3f}\")\n    print(f\"  length after cutting to {SHORT}: {np.linalg.norm(unit(vecs[0])[:SHORT]):.3f}  (normalize again!)\")\n    for n, (a, b) in enumerate(PAIRS):\n        score = unit(vecs[2 * n]) @ unit(vecs[2 * n + 1])   # dot of unit vectors = cosine\n        print(f\"  cosine {score:.3f}  '{a}' vs '{b}'\")\n",
+   "run": "uv run python w05/embed_compare.py"
+  }
+ ],
+ "kotlin": "LangChain4j puts every provider behind one `EmbeddingModel` interface, so a model swap is a config change:\n\n- In Quarkus, you set the embedding model in `application.properties`, and inject `EmbeddingModel`.\n- You add the nomic prefixes to the text yourself.\n- For providers that support it, the content retriever also has an `embeddingInputType(EmbeddingInputType.QUERY)` setting.\n- `Embedding.normalize()` scales a vector to length 1.\n\nCheck the current LangChain4j docs for the exact names.\n\n```kotlin\nval model = OllamaEmbeddingModel.builder()\n    .baseUrl(\"http://localhost:11434\")\n    .modelName(\"nomic-embed-text\")\n    .build()\nval a = model.embed(\"search_query: How do I cancel a payment?\").content()\nval b = model.embed(\"search_document: Cancel in Activity > Scheduled.\").content()\nprintln(a.dimension())                    // 768\nprintln(CosineSimilarity.between(a, b))   // closer to 1 means more similar\n```",
+ "mistake": "The usual mistake: you embed the docs with one model, and the questions with another, or with a different prefix. Nothing crashes if the sizes happen to match, and the results just get quietly worse. Save the model name and the prefixes with the index, and read them back at query time.",
+ "tie_in": "Treat the embedding model like a schema version. It defines your vector column, so a model change is a migration. Embed everything again, then switch the reads, the same way that you roll out a new column in Oracle.",
+ "task": {
+  "title": "Meet your embedding model",
+  "steps": [
+   "Check that `ollama list` shows `nomic-embed-text` (if not, run `make models`). Then run `uv run python w05/embed_compare.py`.",
+   "Check that it prints 768 dimensions, and note the length of the vector as it comes back.",
+   "Confirm that the similar pair scores higher than the unrelated pair.",
+   "Add a pair of your own: two different wordings of a late fee question. Run again.",
+   "Remove both prefixes in the code, and compare the scores with the earlier run.",
+   "Read the line for the vector cut to 256 numbers, and explain its length.",
+   "Optional, with your own OpenAI key in `OPENAI_API_KEY`: run `uv run python w05/embed_compare.py --openai` (four short texts, far under a cent). Compare the sizes and the scores.",
+   "Commit your work: `git add -A && git commit -m \"w05d3\"`."
+  ],
+  "hints": [
+   "The prefixes are set in one line near the top of the loop.",
+   "Squared lengths add up across the numbers, so a part of a vector holds only part of its squared length."
+  ],
+  "done_when": "You can say the vector size of each model, show that a normalized vector has length 1, and explain why a cut vector does not."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how you pick an embedding model. Also say what must stay the same at index time and at query time.",
+  "answer": "I start from where the data can go, then I shortlist two or three models and test them on our own questions. Price rarely decides, because a whole help center costs cents to embed, but a new embedding of everything takes time. Chunks and questions must share one model version and its matching prefixes, or the scores turn into noise. I store the model name with the index, and I normalize every vector, above all after I shorten it."
+ },
+ "recap": [
+  "An embedding model maps text to a vector of fixed length. Close meaning, close direction.",
+  "`nomic-embed-text`: local, free, 768 numbers, and it needs `search_document: ` and `search_query: `.",
+  "Hosted models cost cents per million tokens. The time to embed everything again matters more than the price.",
+  "Dimensions drive storage. pgvector indexes plain vectors only up to 2,000 dimensions.",
+  "Normalize to length 1, and again after you cut a vector short.",
+  "Same model and same prefixes for chunks and questions. A new model means a re-index."
+ ],
+ "check": [
+  {
+   "q": "You switch from `nomic-embed-text` to `text-embedding-3-small`. What must you do?",
+   "options": [
+    "Nothing, because cosine works across any two models",
+    "Embed every chunk again, and resize the vector column",
+    "Embed only the docs that changed since the last run",
+    "Pad the old 768-number vectors with zeros to the new size"
+   ],
+   "answer": 1,
+   "why": "Each model has its own space and size, so the old vectors mean nothing to the new model."
+  },
+  {
+   "q": "To save storage, you keep only the first 256 numbers of each 768-number vector. Scores now look off. What did you most likely skip?",
+   "options": [
+    "A smaller chunk size for the shorter vectors",
+    "More overlap between the chunks, to keep context",
+    "A switch to Euclidean distance for short vectors",
+    "Another normalize step on the shortened vectors"
+   ],
+   "answer": 3,
+   "why": "A cut piece of a unit vector is shorter than 1, so you must normalize it again before you compare."
+  },
+  {
+   "q": "You want an HNSW index in pgvector on `text-embedding-3-large` vectors (3,072 numbers). What works?",
+   "options": [
+    "Ask for 2,000 or fewer dimensions, or index a `halfvec` copy",
+    "Use the default `vector(3072)` column, and build HNSW on it as is",
+    "Use an IVFFlat index, which has no dimension limit",
+    "Store the vectors as JSON, and index the JSON column"
+   ],
+   "answer": 0,
+   "why": "Plain `vector` columns can be indexed only up to 2,000 dimensions, and `halfvec` allows up to 4,000."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "The local catalog moves fast, so here is how to read it and keep your bearings.\n\nTwo newer local models show the trends. `qwen3-embedding` comes in three sizes, up to 8B. You can set its output anywhere from 32 to 4,096 numbers. The 8B model was first on the multilingual MTEB leaderboard in June 2025. `embeddinggemma-2` has 768 numbers, and it can be cut down to 128. Google says that this gives up to a 6x saving in storage. Its MTEB code score rose to 78.68, from 68.76 for version 1.\n\nModel pages also disagree with themselves, which is a useful lesson:\n\n- `embeddinggemma-2` lists 8K context in its overview, and 256K in its tags.\n- `qwen3-embedding` says 32K in its highlights, and 40K in its tags.\n- `nomic-embed-text` says 2K on Ollama, and 8,192 on Hugging Face.\n\nWhen the numbers clash, test with your own longest chunk:\n\n1. Embed it whole.\n2. Embed its first half.\n3. Compare the two vectors.\n\nIf they come out nearly the same, the end was probably cut off.\n\nDomain models are a real option for finance text. Voyage sells `voyage-finance-2` and `voyage-law-2` at $0.12 per million tokens. A general model, tested on your own questions, can still win, so measure before you pay.\n\nWhere the embedding call runs in production matters too. In a Temporal ingestion workflow, the embedding call goes in an activity. It is a network call that can fail, and it must not run inside workflow code. Make the upsert idempotent with a fixed chunk id. Build the id as a hash of these parts:\n\n- the file name\n- the position of the chunk in the file\n- the embedding model and its version\n\nThen a retry or a second run writes the same rows, and no duplicates.\n\nThe interview angle: \"Why do dimensions matter?\" A strong answer covers these points:\n\n- Memory and storage grow in direct proportion to dimensions.\n- Search time grows too, because every score touches every number.\n- Quality usually rises, but less with each extra number.\n- Matryoshka models let you trade some quality for size, if you normalize again after the cut."
+ },
+ "sources": [
+  {
+   "title": "Embeddings (Ollama docs)",
+   "url": "https://docs.ollama.com/capabilities/embeddings"
+  },
+  {
+   "title": "nomic-embed-text-v1.5 model card (Hugging Face)",
+   "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5"
+  },
+  {
+   "title": "text-embedding-3-small (OpenAI)",
+   "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small"
+  },
+  {
+   "title": "Pricing (Voyage AI)",
+   "url": "https://docs.voyageai.com/docs/pricing"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d4",
+   "idea": "An embedding is a list of numbers of fixed length for the meaning of a text. Cosine similarity scores how closely two such vectors point the same way."
+  },
+  {
+   "id": "w05d2",
+   "idea": "Docs are cut into chunks, short pieces that are embedded and searched one by one."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Ollama runs open models on your own machine, with an OpenAI-compatible API, so the same client code works locally."
+  },
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, often part of a word. Providers price and limit text in tokens."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why vectors from two models do not mix",
+   "Why nomic-embed-text needs prefixes",
+   "What a hosted model costs",
+   "How the vector size drives storage and limits",
+   "Why you normalize again after a cut",
+   "How to pick a model, and pin it"
+  ],
+  "steps": [
+   {
+    "t": "Two models do not mix",
+    "sec": 0,
+    "b": "Sam asks his help bot how to skip a late fee. An embedding model turns his question into a vector, close to the right chunk. Then a teammate changes the model, but only for the questions. Now the question lands far away, and no error comes.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Two vectors are comparable only if the same model made them."
+    ]
+   },
+   {
+    "t": "A label before each text",
+    "sec": 1,
+    "b": "Each chunk gets a label in front: search_document. The question of Sam gets another label: search_query. Without its label, the question drifts away from its chunk.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Nothing crashes without the label. The scores only get worse."
+    ]
+   },
+   {
+    "t": "Run it, or rent it",
+    "sec": 2,
+    "b": "Sam can run the model on his own Mac, and a call costs nothing. Or he rents one: 10,000 pages cost about 16 cents. But a new model means that he must embed every chunk again.",
+    "c": [
+     "tip",
+     "Tip",
+     "The price rarely decides. Plan for the time to embed everything again."
+    ]
+   },
+   {
+    "t": "The size of a vector",
+    "sec": 3,
+    "b": "Postgres stores the vectors, and a longer vector takes more space. A large model gives 3,072 numbers, and the index stops at 2,000. So Sam asks for fewer numbers, or he stores each number in half the space.",
+    "c": [
+     "warn",
+     "The trap",
+     "Check the index limit before you pick a large model."
+    ]
+   },
+   {
+    "t": "Cut, then normalize",
+    "sec": 4,
+    "b": "Each vector of Sam is an arrow with the length 1. He cuts it to save space, and now the arrow is too short. So he normalizes it again, and the scores are comparable again.",
+    "c": [
+     "next",
+     "Rule",
+     "After you cut a vector short, normalize it again."
+    ]
+   },
+   {
+    "t": "Pick it, then pin it",
+    "sec": 5,
+    "b": "First, Sam checks where his private data can go. Then he tests two or three models on his own questions. He writes the model and its labels in one place, for both sides.",
+    "c": [
+     "next",
+     "Rule",
+     "Ingest and query read the model name from one place."
+    ]
+   }
+  ]
+ },
+ "lead": "Sam runs the help bot of Acme BillPay. A teammate changes the embedding model, but only for the questions. Now the bot finds the wrong pages more often. No test fails, and no error shows up.",
+ "form": "one-video",
+ "video": "w05d3-concept"
+}

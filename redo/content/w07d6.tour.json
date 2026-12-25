@@ -1,0 +1,123 @@
+{
+ "lesson": "w07d6",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w07d6.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Thirty days or sixty",
+   "beats": [
+    {
+     "text": "Jack asks a bot how far ahead he can plan a payment."
+    },
+    {
+     "text": "The bot says 30 days, but the help page says 60.",
+     "say": "The bot says thirty days, but the help page says sixty."
+    },
+    {
+     "text": "Did the search miss this page, or did the model use it badly?"
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One score for the full bot shows that something is wrong. It does not show where."
+   ]
+  },
+  {
+   "title": "Score the search",
+   "beats": [
+    {
+     "text": "For each test question, a person writes down the texts that it needs."
+    },
+    {
+     "text": "The question of Jack needs two texts, and the search brought only one."
+    },
+    {
+     "text": "So the recall is one half, and no chat model had to run."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Look at the search first. The model cannot use a text that it never saw."
+   ]
+  },
+  {
+   "title": "Score the answer",
+   "beats": [
+    {
+     "text": "Now the answer gets its own score, and code cuts it into its claims."
+    },
+    {
+     "text": "The first claim, $10,000, stands in the texts.",
+     "say": "The first claim, ten thousand dollars, stands in the texts."
+    },
+    {
+     "text": "The second one, 30 days, stands in none of them.",
+     "say": "The second one, thirty days, stands in none of them."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Faithfulness is the share of claims that the texts support."
+   ]
+  },
+  {
+   "title": "Read the two scores",
+   "beats": [
+    {
+     "text": "Jack puts the two scores of his question side by side."
+    },
+    {
+     "text": "Both are bad, so he repairs the search first."
+    },
+    {
+     "text": "If only the answer is bad, he repairs the prompt or the model."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A right answer after a bad search is luck. Repair the search too."
+   ]
+  },
+  {
+   "title": "When no text fits",
+   "beats": [
+    {
+     "text": "Then Jack asks about the weather, and no help text fits."
+    },
+    {
+     "text": "A limit stops the weak texts, and the bot says that it does not know."
+    },
+    {
+     "text": "If this limit is too high, it also stops the texts for real questions."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Count the real questions with a right text, and the strange ones with no text."
+   ]
+  },
+  {
+   "title": "More questions from your chunks",
+   "beats": [
+    {
+     "text": "Jack wants more test questions, so a model writes some from each text."
+    },
+    {
+     "text": "Code drops the copies, and Jack reads a sample."
+    },
+    {
+     "text": "Now he can test each change of the search with many questions."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Tune on one half of the texts, and report on the other half."
+   ]
+  }
+ ]
+}

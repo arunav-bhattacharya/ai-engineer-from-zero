@@ -1,0 +1,304 @@
+{
+ "slug": "w05d1-concept",
+ "lesson": "w05d1",
+ "title": "Why RAG",
+ "claim": "Put small documents in the prompt, search in large ones, and train a model for its style, not for facts that change.",
+ "idea": "Leo, the developer of the support chat of a bill app, gets an issue: the chat gives the wrong holiday rule. The model never read the help page. A small guest house has one page of rules, a large hotel has a binder with tabs, and a service course teaches style. Leo writes a script that fills a Postgres store, the app searches it for each question, and the chat gives the right rule with its page.",
+ "map": [
+  [
+   "The model",
+   "The receptionist"
+  ],
+  [
+   "Long context: all documents in the prompt",
+   "The one page of the guest house"
+  ],
+  [
+   "The store with all the pieces",
+   "The thick binder"
+  ],
+  [
+   "The search",
+   "The tabs of the binder"
+  ],
+  [
+   "The pieces in the prompt",
+   "The open page"
+  ],
+  [
+   "Fine-tuning",
+   "The service course"
+  ]
+ ],
+ "limits": [
+  "The receptionist turns the pages, but in RAG your code finds them before the model reads. Step five says it.",
+  "The answers and the scores come from small models on a laptop (qwen3.5:4b and nomic-embed-text), with help pages that we wrote for the test. The size of the dispute rules is an example."
+ ],
+ "poster": "11.5",
+ "steps": [
+  {
+   "title": "The wrong holiday rule",
+   "picture": "Leo, his GitHub issue, the chat of the bill app, the help page",
+   "lines": [
+    "Leo is a developer, and he takes care of the support chat in a bill app.",
+    "Today he gets an issue on GitHub: the chat gives the wrong holiday rule.",
+    "A customer uses AutoPay, so the app pays the bill without a click.",
+    "The question was: when does AutoPay run, and what if that day is a holiday?",
+    "The chat said that the payment moves to the next business day.",
+    "But the help page says: two days before the due date, and on a holiday, the business day before.",
+    "So this customer paid too late, and nobody on the team saw the error."
+   ]
+  },
+  {
+   "title": "The model never read this page",
+   "picture": "The pile of training text stops at a date, the help page is outside; ten answers",
+   "lines": [
+    "A language model writes the answers in this chat.",
+    "It learned from a very large amount of text, and this text ends at one date.",
+    "The help pages of this small app were not in it.",
+    "So the model gives the usual rule of other companies, and it sounds sure.",
+    "We asked a small model ten times, and all ten answers gave the wrong day.",
+    "An instruction such as \"be correct\" does not help, because the model has no page to look at."
+   ]
+  },
+  {
+   "title": "One page, or a thick binder",
+   "picture": "Guest house with one page, large hotel with a binder with tabs",
+   "lines": [
+    "Now think of a hotel, because it has the same problem with each new receptionist.",
+    "In a small guest house, all the rules are on one page.",
+    "A guest asks a question, and the receptionist reads the full page.",
+    "In a large hotel, the rules fill a thick binder, and nobody can read all of it for one question.",
+    "So the binder has a tab for each topic, and the receptionist opens it at the right page.",
+    "The answer is on this page, and the guest can see the page too."
+   ]
+  },
+  {
+   "title": "A course for good service",
+   "picture": "A trainer and the staff, a greeting; the price page changes",
+   "lines": [
+    "The hotel also pays for a service course.",
+    "There, the staff learns how to greet a guest, and how to stay calm when a guest is angry.",
+    "After the course, each guest gets the same friendly service.",
+    "But nobody learns the prices there, because prices change.",
+    "For one new price, nobody goes to a new course: a new page in the binder is enough."
+   ]
+  },
+  {
+   "title": "Three ways to give facts",
+   "picture": "Table: in the hotel, for the model, name",
+   "lines": [
+    "For a model, you have the same three ways, and each one has a name.",
+    "One page of rules: you put all your documents in the prompt, the text that the model gets.",
+    "This is long context.",
+    "The binder with tabs: for each question, your code puts only the right pages in the prompt.",
+    "This is RAG.",
+    "The course: you train the model again, with your own examples.",
+    "This is fine-tuning.",
+    "One thing is different: the receptionist turns the pages, but in RAG, your code does it."
+   ]
+  },
+  {
+   "title": "Is the text small enough?",
+   "picture": "Terminal: size of the help folder; bar against the line",
+   "lines": [
+    "Leo starts with the easy way: can all the pages go into the prompt?",
+    "The size decides, and models count text in tokens, small pieces of words.",
+    "The help center is small: sixty pages, and one page has about eight hundred tokens.",
+    "Together, that is about forty-eight thousand tokens.",
+    "Anthropic, the company behind Claude, gives a line: two hundred thousand tokens.",
+    "Under this line, you can put everything in the prompt, and you build no search."
+   ]
+  },
+  {
+   "title": "When it does not fit",
+   "picture": "The dispute rules, forty times over the line, change each week",
+   "lines": [
+    "But the chat must also know the rules for disputes, when a customer says that a charge is wrong.",
+    "These rules have ten thousand pages, and that gives about eight million tokens.",
+    "This is forty times over the line, and most models cannot read so much in one call.",
+    "You also pay for each token, with each question.",
+    "And some of these rules change each week.",
+    "So Leo needs the second way, RAG, and he builds it with the help pages first."
+   ]
+  },
+  {
+   "title": "The three words of RAG",
+   "picture": "Three rows: retrieval, augmented, generation; the prompt fills",
+   "lines": [
+    "RAG is short for retrieval augmented generation.",
+    "Retrieval: your code finds the pieces of text that fit the question.",
+    "Augmented: your code adds these pieces to the prompt, together with the question.",
+    "Generation: the model reads the prompt, and it writes the answer.",
+    "The model itself does not change, only the text that it reads."
+   ]
+  },
+  {
+   "title": "What runs where",
+   "picture": "Map: docs in Git, script, Postgres, app, model",
+   "lines": [
+    "Leo draws the parts on one map.",
+    "The help pages are text files, in the Git project of his team.",
+    "A script reads these files, and it writes them to a store.",
+    "The store is a Postgres database, with an addition for search by meaning: its name is pgvector.",
+    "The app gets the question from the customer, and it asks the store for the best pieces.",
+    "Then the app sends the pieces and the question to the model.",
+    "Leo writes the script and the search, and the rest is ready to use."
+   ]
+  },
+  {
+   "title": "A script fills the store",
+   "picture": "Editor with ingest.py; one piece becomes numbers and goes into the table",
+   "lines": [
+    "First, the script, and it runs one time for each change of the pages.",
+    "It cuts each page into short pieces, one for each title in the text.",
+    "Then an embedding model turns each piece into a list of numbers.",
+    "This is a second, small model, and texts with a similar meaning get similar numbers.",
+    "The script writes the piece, its page and its numbers into one row of the table.",
+    "A first try with three help pages gives seven rows."
+   ]
+  },
+  {
+   "title": "A question finds its pieces",
+   "picture": "The question gets numbers too; the table is sorted; top three go to the prompt",
+   "lines": [
+    "Now the search, and it runs for each question.",
+    "The question goes through the same embedding model, so it gets numbers too.",
+    "The database compares the numbers of the question with the numbers of each piece.",
+    "The closest piece comes first: it is about the day when AutoPay runs.",
+    "The app takes only the best pieces, usually three to five.",
+    "It puts them in the prompt, with one rule: answer from these pages, or say that you do not know."
+   ]
+  },
+  {
+   "title": "The same question again",
+   "picture": "Terminal: ask.py with real output; ten of ten; pull request",
+   "lines": [
+    "Leo asks the question of the customer again, in his terminal.",
+    "The search shows three pieces, and the right one is at the top.",
+    "The model says: two days before the due date, and on a holiday, the business day before.",
+    "It also names its page, so everybody can check the answer.",
+    "We asked the same small model ten times, and all ten answers were right.",
+    "Leo opens a pull request, a teammate says yes, and the issue is closed."
+   ]
+  },
+  {
+   "title": "A page changes",
+   "picture": "Diff of autopay.md 2 -> 3; script; answer 3 days",
+   "lines": [
+    "Next month, the company changes the rule from two days to three days.",
+    "A teammate edits one line in the help page, and Leo runs the script again.",
+    "The script makes new numbers, and the new text is in the store.",
+    "Then we asked again, and ten of ten answers said: three days.",
+    "Nobody trained a model, and nobody changed the code."
+   ]
+  },
+  {
+   "title": "What training is good for",
+   "picture": "Two columns: style, facts",
+   "lines": [
+    "So when do you train a model again?",
+    "Fine-tuning changes the numbers inside the model, a little with each example.",
+    "So it is good for a habit: a friendly tone, or always the same three lines.",
+    "For facts it is weak, because one example about a fact changes almost nothing.",
+    "A study compared both ways, and RAG gave more right answers than training on the same text.",
+    "And a trained model cannot show you the page of its answer."
+   ]
+  },
+  {
+   "title": "Which way for you?",
+   "picture": "Four questions with answers",
+   "lines": [
+    "Four questions help you to choose.",
+    "Is all your text under the line? Put it in the prompt, and stop there.",
+    "Is your text over the line, or does it change each week? Then use RAG.",
+    "Must each answer show its page? RAG is good for that too.",
+    "Do you only want another style? Try a better prompt first, and training only after that."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns, four rows",
+   "lines": [
+    "These rules help you when you build it.",
+    "When an answer is wrong, look first at the pieces that the search found.",
+    "We gave our model a wrong page, about late fees, and ten times it said: I do not know.",
+    "So let the model say that, because a sure and wrong answer is worse.",
+    "Show the page with each answer, so people can check it.",
+    "Run the script again when a page changes.",
+    "Do not build a search for a few pages.",
+    "Do not train a model to learn facts that change.",
+    "Do not use two different embedding models, because their numbers do not fit together.",
+    "And do not put a secret page in the store, because the chat can show it to a customer."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The full map, then three actions",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The script cuts the pages into pieces, and it writes them to the store.",
+    "For each question, the app finds the best pieces and puts them in the prompt.",
+    "The model reads only that, and it answers with the name of the page.",
+    "Now take the documents of your own project, and count the pages.",
+    "Multiply by eight hundred: is the result under two hundred thousand?",
+    "Then put them all in one prompt, and ask your first question today."
+   ]
+  }
+ ],
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   9,
+   13
+  ],
+  "where": [
+   1,
+   9,
+   12
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "why the model does not know your page": [
+    2
+   ],
+   "when all the text fits": [
+    6,
+    7
+   ],
+   "how a question finds a piece": [
+    10,
+    11
+   ],
+   "why training is weak for facts": [
+    14
+   ]
+  }
+ },
+ "say": {},
+ "fine": [
+  "morning",
+  "evening",
+  "thing",
+  "nothing",
+  "something",
+  "string",
+  "building",
+  "meaning",
+  "during",
+  "training",
+  "tuning",
+  "embedding"
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "lesson": "w12d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w12d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Cite or refuse",
+   "beats": [
+    {
+     "text": "Zoe asks her helper how much the late fee is."
+    },
+    {
+     "text": "The search finds four chunks, and it keeps the staff docs out."
+    },
+    {
+     "text": "The first gate looks at the best score: one chunk must be close enough."
+    },
+    {
+     "text": "Then the model answers, and it names the chunk that it used."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Cite the chunks, or refuse."
+   ]
+  },
+  {
+   "title": "One feature for each request",
+   "beats": [
+    {
+     "text": "Claude can quote its sources, and it can also answer in a fixed JSON shape.",
+     "say": "Claude can quote its sources, and it can also answer in a fixed J SON shape."
+    },
+    {
+     "text": "But a request that asks for both gets an error."
+    },
+    {
+     "text": "So Zoe takes another way: the model writes chunk ids, and code checks them."
+    },
+    {
+     "text": "This works on each model, and she writes the choice down with its cost."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Citations and structured outputs in one request return a 400 error."
+   ]
+  },
+  {
+   "title": "Check each source in code",
+   "beats": [
+    {
+     "text": "Now the model names chunk nine of the late fees as its source."
+    },
+    {
+     "text": "But the search found only the chunks zero to three."
+    },
+    {
+     "text": "The second gate compares the two lists in code, and it stops the answer."
+    },
+    {
+     "text": "Zoe gets an honest reply, and the log keeps the reason."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A schema checks shape. Only your code knows what it retrieved."
+   ]
+  },
+  {
+   "title": "Measure the search first",
+   "beats": [
+    {
+     "text": "If the search misses the right chunk, no prompt can save the answer."
+    },
+    {
+     "text": "So Zoe tests the search alone, with questions and their right chunks."
+    },
+    {
+     "text": "One question needs two chunks, and one comes back: the recall is 50%.",
+     "say": "One question needs two chunks, and one comes back: the recall is fifty percent."
+    },
+    {
+     "text": "Then she repairs the search, for example with a reranker."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Measure retrieval before you judge answers."
+   ]
+  },
+  {
+   "title": "One line to wire it in",
+   "beats": [
+    {
+     "text": "The router still sends each policy question to the stub."
+    },
+    {
+     "text": "Zoe changes one line, and now the real policy path answers."
+    },
+    {
+     "text": "The trace line holds the chunks that came back, the sources and a note."
+    },
+    {
+     "text": "If the helper refuses, the note tells Zoe which part to repair."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep one seam: the same text and meta come out, whatever runs inside."
+   ]
+  }
+ ]
+}

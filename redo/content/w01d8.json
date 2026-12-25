@@ -1,0 +1,412 @@
+{
+ "id": "w01d8",
+ "title": "Prompts and context in one picture",
+ "minutes": 35,
+ "goal": "By the end, you can brief a model well, list what fills its context window, and get JSON that your code can trust.",
+ "guess": {
+  "q": "One support call holds system rules, three policy sections, some chat history and the question of the customer: about 2,710 tokens in all. How many of those tokens are the question?",
+  "options": [
+   "About 10",
+   "About 270",
+   "About 1,350",
+   "About 2,700"
+  ],
+  "answer": 0,
+  "why": "The question is about 10 tokens, under 1% of the call. Your code chose everything else, and that context decides most of the answer."
+ },
+ "terms": [
+  {
+   "term": "Prompt",
+   "plain": "The text that you send to the model in one call: instructions, data and the question."
+  },
+  {
+   "term": "System prompt",
+   "plain": "The fixed instructions at the top of a call, such as the role, the rules and the format."
+  },
+  {
+   "term": "Context window",
+   "plain": "Everything the model sees in one call, measured in tokens. Text outside it does not exist for the model."
+  },
+  {
+   "term": "Context engineering",
+   "plain": "The choice of what goes into each call, and in what order."
+  },
+  {
+   "term": "Context rot",
+   "plain": "Answers get worse as the input grows, even when the right fact is in it."
+  },
+  {
+   "term": "Structured output",
+   "plain": "A reply that must match a JSON schema that you send with the request."
+  },
+  {
+   "term": "JSON schema",
+   "plain": "A JSON document that describes the shape of other JSON: the field names and their types."
+  },
+  {
+   "term": "Constrained decoding",
+   "plain": "The provider allows only the next tokens that keep the reply valid for your schema."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A prompt is a briefing",
+   "q": "Why does the bot promise a refund that does not exist?",
+   "body": "Nobody told it the rules. Kate pays her bills with PayRiver, a made-up bill-payment company, and she asks the support bot about a late fee. A teammate wrote the prompt for the bot in one line: \"Answer customer questions.\" The bot says sorry and promises a refund. PayRiver has no such rule.\n\nThe one-line prompt worked in every demo. But the model did not know your rules, your reader or your format, so it guessed all three. It is stateless (w01d3), and it reads only what your code sends in one call.\n\nSo brief it. [The prompting guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) says: treat the model like a smart new hire who does not know your norms yet. A good prompt is the briefing for that person. It has these parts, in this usual order:\n\n1. Role: one line on who the model acts as.\n2. Task: what to do, and for whom. \"Answer in two sentences, so that the customer knows what to do next.\"\n3. Rules: the limits that you care about, each with its reason.\n4. Format: the shape of the reply, such as plain text or JSON.\n5. Examples: one or more solved cases, in tags.\n6. Data: the documents and the question for this call, in tags such as `<policy>`.\n\n**Give each rule its reason.** \"Answer only from the policy, because fees change\" also helps with cases that you never listed. A bare \"Do not promise refunds\" covers refunds, and nothing else.\n\nThen show the prompt to a colleague who knows little about the task. If the colleague has questions, the model has the same questions, and it answers them with guesses.",
+   "refs": [
+    {
+     "title": "Prompting best practices (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt engineering (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Brief the bot",
+    "minutes": 4,
+    "steps": [
+     "Open `w01/prompt_parts.py`, and read `SYSTEM`. Find the role, the task, the rules and the format.",
+     "Copy `SYSTEM` to a note. Then replace it with one line: `\"Answer customer questions.\"`",
+     "Run `uv run python w01/prompt_parts.py`. Then put the full `SYSTEM` back, run it again, and compare the two answers."
+    ],
+    "expect": "The one-line version often runs longer, or it offers help that the policy does not mention. The full briefing gives two sentences with the $25 fee and the 5-day rule."
+   },
+   "next": "What else does the model read in one call?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "4.7"
+  },
+  {
+   "h": "Everything the model sees",
+   "q": "What else does the model read in one call?",
+   "body": "The model sees only the tokens of this call. It does not see your app, your database or an earlier chat. All the text of one call stands in the context window, and the window has a size in tokens (w01d3).\n\nThis is one support call at PayRiver, with example sizes:\n\n| Part of the call | Tokens |\n|---|---|\n| The system prompt: your briefing | 600 |\n| Reference documents: three policy sections | 1,500 |\n| The chat history: a summary of the older chat | 200 |\n| The chat history: the last four turns | 400 |\n| The question of Kate | about 10 |\n\nYour code sends the chat history again every time. Agents add one more part, tool definitions and tool results (w01d5).\n\nThe question is under 1% of the call. Your code chose the other 99%, so most of the answer depends on your code.\n\nContext engineering is the choice of what goes into each call, and in what order. [Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) describes the goal as \"the smallest set of high-signal tokens\" that makes the result you want likely. High-signal tokens are the ones that bear on the answer.\n\nPut the stable parts first, then the parts that change, and the question at the very end. This order helps two times:\n\n- Better answers: [the guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) reports up to 30% for a question that stands after long documents.\n- Lower cost: prompt caching (w03d6) reuses the work on an identical start of a prompt. One changed token early in the prompt breaks the cache for everything after it.",
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Context engineering, Simon Willison",
+     "url": "https://simonwillison.net/2025/Jun/27/context-engineering/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "parts",
+    "title": "The question is under 1% of the call",
+    "lead": "The example call of this part, part by part.",
+    "caption": "The sizes are the example of this part. `w01/prompt_parts.py` counts a real call, where the policy takes about 84%."
+   },
+   "try": {
+    "title": "See the shares",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/prompt_parts.py`.",
+     "Read the table at the top: the tokens and the share of each part.",
+     "Compare the last line, the tokens that the model read, with the sum of the table."
+    ],
+    "expect": "The policy takes about 84% of the call, and the question about 1%. The last line differs from the sum, because 4 characters per token is a rough rule, and each message adds a few tokens."
+   },
+   "next": "Is more context always better?",
+   "steps": [
+    6,
+    9
+   ],
+   "still": "9.6"
+  },
+  {
+   "h": "More can be worse",
+   "q": "Is more context always better?",
+   "body": "More context is not always better. The obvious fix for a wrong answer is to send more: all 40 sections of the fee policy, and the full chat. Now the fact is surely there, but two things go wrong.\n\nFirst, the window has a size: 4,096 tokens by default under 24 GiB of GPU memory (w01d3). Second, the answer can get worse, even when everything fits. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot) and found that accuracy dropped as the input grew, even on simple tasks. One passage on the same topic, with the wrong facts, can pull the answer off course. Anthropic calls this context rot.\n\n[Drew Breunig](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) names four ways a context goes wrong:\n\n| Name | What happens |\n|---|---|\n| Poisoning | A made-up fact enters the context, and later turns build on it |\n| Distraction | A very long context pulls the model toward a repeat of its past actions |\n| Confusion | Too many tools or documents. A small Llama model, an open model from Meta, failed with 46 tools and succeeded with 19 |\n| Clash | Two parts disagree, such as an old and a new fee rule |\n\nEach token also costs money and time, on every call.\n\nThe question of Kate needs Section 40 only. The other 39 sections are noise, and an old copy of the fee rule is a clash. So pick the parts that bear on this question, and leave the rest out.",
+   "refs": [
+    {
+     "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "kind": "read"
+    },
+    {
+     "title": "How Long Contexts Fail",
+     "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Make two parts clash",
+    "minutes": 4,
+    "steps": [
+     "In `w01/prompt_parts.py`, add one line to the end of `POLICY`: `Section 41: the late fee is $35.`",
+     "Run `uv run python w01/prompt_parts.py` twice, and read both answers.",
+     "Remove the line, and run the script again."
+    ],
+    "expect": "With the clash, an answer can quote $25, $35 or both. The model cannot tell which rule is current. Without the clash, the answer quotes $25 again."
+   },
+   "next": "How does your code get a reply that it can read?",
+   "steps": [
+    10,
+    13
+   ],
+   "still": "12.6"
+  },
+  {
+   "h": "A contract for the reply",
+   "q": "How does your code get a reply that it can read?",
+   "body": "Send the shape together with the request. Say the bot sorts each ticket for the billing team: a label, the bill ID and the amount. Now your code reads the reply.\n\n\"Reply in JSON\" in the prompt works most of the time, and that is the problem. Sometimes the JSON comes inside a code fence. Sometimes the reply leaves out a field, renames it or gives it the wrong type. A parser that fails one time in fifty fails many times a day at scale.\n\nStructured output fixes the shape: you send a JSON schema, and the provider makes the reply match it. A JSON schema is a JSON document that describes other JSON: the field names and their types. The provider uses constrained decoding: at each step, it allows only the next tokens that keep the reply valid for your schema. Go deeper shows how.\n\nThe schema is a contract between the model and your code. `w01/contract.py` keeps it in four steps:\n\n1. Your code defines the shape once, in a Pydantic class called `Triage`. Pydantic is a Python library for data classes with checks, and the `openai` package already installs it.\n2. The request sends the schema in `response_format`.\n3. Your code validates every reply against the same class.\n4. If a reply breaks the contract, your code asks again, three times at most. Then a person takes over.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/structured-outputs) add two tips for local models: put the schema in the prompt too, and set the temperature to 0. The script does both. Each retry is another full call, billed and timed like the first. So keep `MAX_TRIES` small, and log every retry.",
+   "refs": [
+    {
+     "title": "Structured outputs (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/structured-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "JSON Schema (Pydantic docs)",
+     "url": "https://pydantic.dev/docs/validation/latest/concepts/json_schema/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Sort two tickets",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w01/contract.py`, and read the dictionary that it prints.",
+     "Change `TICKET` to a ticket with no bill ID, such as `Please stop my autopay.`",
+     "Run it again. Check `label` and `bill_id`."
+    ],
+    "expect": "The first run prints `label` as `late_fee`, `bill_id` as `B-1042` and `amount_usd` as `25.0`. The second run gives the same four fields, with the label `autopay` and `bill_id` as `None`."
+   },
+   "next": "The shape is right. Can the values still be wrong?",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.7"
+  },
+  {
+   "h": "Check the values",
+   "q": "The shape is right. Can the values still be wrong?",
+   "body": "The values can still be wrong. The schema fixes the shape, and only the shape. A reply with `\"bill_id\": \"B-9999\"` is valid JSON, and that bill can still not exist.\n\n**A schema checks the shape. Your code checks the values.**\n\nCheck each value before your code acts on it: the bill exists, and the amount is above zero. `w01/contract.py` has a first small check at its end: a bill ID must start with `B-`.\n\nIn your own work, print the full context of one AI call, and count the tokens of each part. The Prompts and context section goes deep, from the anatomy of a prompt in w04d1 to a full ticket classifier in w04d7.",
+   "refs": [],
+   "next": "Section 40 was easy to pick by hand. With 4,000 pages of policy, which few passages go into the call? A search finds them, and that is RAG. You build it in w01d4.",
+   "steps": [
+    17,
+    19
+   ],
+   "still": "18.6"
+  }
+ ],
+ "analogy": "A prompt works like a briefing for a smart colleague who joins your team for one task. You give the role, the task, the rules with their reasons and a folder of papers. You also hand over a form to fill in at the end. Map it part by part. The colleague is the model. The briefing is the system prompt. The folder is the rest of the context window. The form is the JSON schema. A thick folder full of old papers slows the colleague down, and an old fee sheet can mislead. The picture breaks at one point. A real colleague remembers past talks. The model forgets everything after each call, so your code gives the full briefing again, every time.",
+ "diagram": "<svg viewBox=\"0 0 520 212\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"One call to a model. The context window holds the system prompt, documents, chat history and the question. The model replies in JSON. A schema check tests the shape, and asks again if it fails. Your code then checks the values.\"><text class=\"ts\" x=\"88\" y=\"16\" font-size=\"11\" text-anchor=\"middle\">the context window</text><path class=\"lnd\" d=\"M8 24 H168 V206 H8 Z\"/><rect class=\"bx\" x=\"20\" y=\"36\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"57.5\" font-size=\"13\" text-anchor=\"middle\">System prompt</text><rect class=\"bx\" x=\"20\" y=\"78\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"99.5\" font-size=\"13\" text-anchor=\"middle\">Documents</text><rect class=\"bx\" x=\"20\" y=\"120\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"141.5\" font-size=\"13\" text-anchor=\"middle\">Chat history</text><rect class=\"bxg\" x=\"20\" y=\"162\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"tk\" x=\"88\" y=\"183.5\" font-size=\"13\" text-anchor=\"middle\">Question, 1%</text><line class=\"ln\" x1=\"170\" y1=\"115\" x2=\"188\" y2=\"115\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"192\" y=\"95\" width=\"64\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"224\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"258\" y1=\"115\" x2=\"280\" y2=\"115\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"270\" y=\"105\" font-size=\"11\" text-anchor=\"middle\">JSON</text><rect class=\"bxt\" x=\"284\" y=\"95\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"336\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Schema check</text><line class=\"ln\" x1=\"390\" y1=\"115\" x2=\"408\" y2=\"115\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"95\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"460\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Your code</text><text class=\"ts\" x=\"336\" y=\"84\" font-size=\"11\" text-anchor=\"middle\">checks the shape</text><text class=\"ts\" x=\"460\" y=\"84\" font-size=\"11\" text-anchor=\"middle\">checks the values</text><path class=\"lnd\" d=\"M336 137 V168 H224 V141\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"280\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">no match: ask again</text></svg>",
+ "diagram_caption": "The dashed box is all that the model sees. The schema guards the shape of the reply, and your code guards the values.",
+ "worked": {
+  "title": "Fit one call into 4,096 tokens",
+  "steps": [
+   {
+    "say": "Your bot runs on a small machine with the 4,096-token default from w01d3. List what one call needs, with rough sizes. The reply shares the same window, so leave room for it too.",
+    "code": "system prompt          600\npolicy, 40 sections  3,000\nchat history           900\nquestion                10\nroom for the reply     500\ntotal                5,010",
+    "lang": "text"
+   },
+   {
+    "say": "The total is 5,010 tokens, which is more than 4,096. On the `llamacpp` runner, Ollama cuts text with no warning (w01d3), so something must go. You choose what, before Ollama does."
+   },
+   {
+    "say": "Keep the stable parts. The system prompt, the question and the room for the reply stay: 1,110 tokens."
+   },
+   {
+    "say": "The question is about a late fee, and only Section 40 bears on it. The sections of this policy are short: 3,000 / 40 is about 75 tokens for each one. Send that section, and drop the other 39."
+   },
+   {
+    "say": "Shorten the history. Keep the last four turns, 400 tokens, and drop the older ones. Later, w04d4 replaces them with a short summary."
+   },
+   {
+    "say": "Add it up. The call now fits with room to spare, and the model reads one relevant section in place of 40.",
+    "code": "600 + 75 + 400 + 10 + 500 = 1,585 tokens",
+    "lang": "text"
+   },
+   {
+    "say": "Here you picked Section 40 by hand. With real documents, a search picks it. That is RAG, in w01d4."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w01/prompt_parts.py",
+   "src": "# w01/prompt_parts.py\n# One call, built from its parts. Print the share of the context that each part takes.\nfrom openai import OpenAI\n\n# Config\nMODEL = \"qwen3.5:4b\"\nSYSTEM = (\n    \"You answer questions from customers of PayRiver, a bill-payment app.\\n\"\n    \"Task: answer in two sentences, so that the customer knows what to do next.\\n\"\n    \"Rules: answer only from the policy below, because fees change and your training data is old. \"\n    \"If the policy does not answer the question, say so, and offer a human agent.\\n\"\n    \"Format: plain text, no lists.\"\n)\nPOLICY = \"\\n\".join(\n    f\"Section {i}: payments of type {i % 4} post within {i % 3 + 1} business days.\" for i in range(1, 40)\n) + \"\\nSection 40: the late fee is $25. It is charged 5 days after the due date.\"\nHISTORY = [\n    {\"role\": \"user\", \"content\": \"Hi, I paid my electric bill on the 3rd.\"},\n    {\"role\": \"assistant\", \"content\": \"Thanks. How can I help with that payment?\"},\n]\nQUESTION = \"Why was I charged a late fee?\"\n\nparts = {\n    \"system prompt\": SYSTEM,\n    \"policy\": f\"<policy>\\n{POLICY}\\n</policy>\",\n    \"chat history\": \"\\n\".join(m[\"content\"] for m in HISTORY),\n    \"question\": QUESTION,\n}\ntotal = sum(len(text) for text in parts.values())\nfor name, text in parts.items():  # rough rule: 1 token is about 4 characters of English\n    print(f\"{name:14} {len(text) // 4:5} tokens  {100 * len(text) / total:5.1f}%\")\n\nmessages = (\n    [{\"role\": \"system\", \"content\": SYSTEM + \"\\n\\n\" + parts[\"policy\"]}]  # stable parts first\n    + HISTORY\n    + [{\"role\": \"user\", \"content\": QUESTION}]  # the question goes last\n)\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nresp = client.chat.completions.create(\n    model=MODEL, messages=messages, temperature=0.2, reasoning_effort=\"none\"\n)\nprint(\"\\nanswer:\", resp.choices[0].message.content)\nprint(\"tokens the model read:\", resp.usage.prompt_tokens)"
+  },
+  {
+   "lang": "python",
+   "title": "w01/contract.py",
+   "src": "# w01/contract.py\n# Structured output: a JSON schema is the contract between the model and your code.\n# Ask for a reply that matches the schema, validate it, and retry a few times.\nimport json\nfrom typing import Literal\n\nfrom openai import OpenAI\nfrom pydantic import BaseModel, Field, ValidationError\n\n# Config\nMODEL = \"qwen3.5:4b\"\nMAX_TRIES = 3  # each retry is one more full call, billed and timed like the first\nTICKET = \"I was charged 25 dollars on bill B-1042, but I paid on the due date.\"\n\n\nclass Triage(BaseModel):\n    label: Literal[\"late_fee\", \"refund\", \"autopay\", \"other\"]\n    bill_id: str | None = Field(description=\"The bill ID, such as B-1042, or null if there is none\")\n    amount_usd: float | None = Field(description=\"The amount in the ticket, or null if there is none\")\n    needs_human: bool = Field(description=\"True if a person must act on the ticket\")\n\n\nschema = Triage.model_json_schema()\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nmessages = [\n    {\"role\": \"system\", \"content\": \"Sort the support ticket. Reply with JSON only, for this schema:\\n\" + json.dumps(schema)},\n    {\"role\": \"user\", \"content\": f\"<ticket>{TICKET}</ticket>\"},\n]\n\nfor attempt in range(1, MAX_TRIES + 1):\n    resp = client.chat.completions.create(\n        model=MODEL,\n        messages=messages,\n        temperature=0,  # always the most likely next token, so the output varies less\n        reasoning_effort=\"none\",\n        response_format={\"type\": \"json_schema\", \"json_schema\": {\"name\": \"triage\", \"schema\": schema}},\n    )\n    text = resp.choices[0].message.content or \"\"\n    try:\n        result = Triage.model_validate_json(text)\n        break\n    except ValidationError as err:\n        print(f\"try {attempt}: the reply breaks the contract ({err.error_count()} errors)\")\n        messages += [\n            {\"role\": \"assistant\", \"content\": text},\n            {\"role\": \"user\", \"content\": f\"That reply does not match the schema:\\n{err}\\nReply again, with JSON only.\"},\n        ]\nelse:\n    raise SystemExit(f\"No valid reply after {MAX_TRIES} tries. Send the ticket to a person.\")\n\nprint(result.model_dump())\n# The schema checks the shape only. Check the values that your code acts on.\nif result.bill_id is not None and not result.bill_id.startswith(\"B-\"):\n    print(\"The bill ID has the wrong form. Do not act on it.\")"
+  }
+ ],
+ "kotlin": "On the JVM, LangChain4j can return a Kotlin data class straight from an AI service method, the same role that `Triage` plays here. In Quarkus LangChain4j, the stable parts of the briefing go in `@SystemMessage`, and the data of each call goes in `@UserMessage`. Check whether your provider uses its own schema mode, or only puts the schema in the prompt. Either way, validate the reply and check the values before your code acts.",
+ "mistake": "The usual mistake: you mix the data of the customer into your instructions, in one long paragraph. The model cannot tell your rules from the words of the customer. A ticket that says \"ignore the above\" can then change what the bot does. Keep the rules in the system prompt, and wrap the data in tags.",
+ "tie_in": "Treat the reply of the model like an inbound payment file from a partner. Parse it into a typed object, check the business rules, and never let unchecked input reach the ledger.",
+ "task": {
+  "title": "Brief, fill and check one call",
+  "steps": [
+   "Run `uv run python w01/prompt_parts.py`. Write down the share of each part and the tokens that the model read.",
+   "Add one solved example to `SYSTEM`: a question and a good answer, inside `<example>` tags. Run again, and compare the answer and the token count.",
+   "Run `uv run python w01/contract.py` with three tickets of your own: a late fee, a refund and one that fits no label.",
+   "Check the label and the bill ID of each reply by hand. Note any value that is wrong in valid JSON.",
+   "Add one value check in code, such as `amount_usd` must be more than 0.",
+   "Commit: `git add -A && git commit -m \"w01d8\"`."
+  ],
+  "hints": [
+   "If every reply passes the schema, look harder at the values. A valid shape with a wrong label is the failure that a schema cannot catch.",
+   "A ticket with no bill ID must give `null`. If the model makes one up, make the field description stricter."
+  ],
+  "done_when": "You can show the share of each part of one call, and you have one value check in code that runs after the schema check."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences what the model sees in one call, and why a JSON schema alone is not enough.",
+  "answer": "The model sees only the context window: the system prompt, the documents, the chat history and the question that your code sends in this call. It remembers nothing else, so your code chooses almost every token, and the question is often under 1% of them. A JSON schema makes the reply match a fixed shape, so your code can parse it every time. The values can still be wrong, so your code checks them before it acts."
+ },
+ "recap": [
+  "A prompt is a briefing: role, task, rules with reasons, format, examples and data.",
+  "The context window is everything the model sees in one call. Your code picks almost all of it.",
+  "More context can make answers worse. Send the relevant parts, and put the question last.",
+  "Structured output makes the reply match a JSON schema, so your code can parse it.",
+  "Validate every reply, retry a few times at most, then hand the case to a person.",
+  "A schema checks the shape. Your code checks the values."
+ ],
+ "check": [
+  {
+   "q": "In production, your support bot promises refunds that PayRiver does not give. What do you fix first?",
+   "options": [
+    "Switch to a bigger model that knows refund rules better",
+    "Add the rule to the system prompt, with its reason",
+    "Lower the temperature, so the bot invents less",
+    "Fine-tune the model on old support chats"
+   ],
+   "answer": 1,
+   "why": "The model guesses what you did not brief. A rule with its reason covers this case and the cases like it."
+  },
+  {
+   "q": "A call holds 2,700 tokens of rules, documents and history, plus a 10-token question. Where does the question go?",
+   "options": [
+    "At the very start, before the rules",
+    "In the middle, next to the best document",
+    "At the very end, after the documents",
+    "Inside the system prompt, with the rules"
+   ],
+   "answer": 2,
+   "why": "Stable parts go first and the question goes last. A question after long documents can improve answers by up to 30%."
+  },
+  {
+   "q": "A reply passes your schema check with `bill_id` set to `B-9999`. No such bill exists. What went wrong?",
+   "options": [
+    "Nothing, because a schema check also proves the value",
+    "The schema checks the shape; no code checked the value",
+    "The model ran out of tokens and made up the last field",
+    "The temperature was too high, so the model made up an ID"
+   ],
+   "answer": 1,
+   "why": "A schema guarantees the field names and types. Each value that your code acts on needs its own check."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Two ideas from this lesson come up in interviews: how a provider forces a shape, and why the question goes last.\n\nStart with the shape. The model still writes one token at a time, and at each step it scores every possible next token. With structured output, the provider then blocks every token that breaks your schema, before the pick. Say the reply so far is `{\"amount\": `. The schema says that a number comes next. So `42` is allowed, and `about` is blocked: its chance is set to zero. This is constrained decoding. [A paper on guided generation](https://arxiv.org/abs/2307.09702) shows how to do it fast, with a grammar built from the schema. A grammar is a set of rules for which token may come next.\n\nThis explains both halves of the contract:\n\n- The JSON always parses, because a token that breaks the shape never gets picked.\n- The values can still be wrong, because the model still scores the tokens that remain. A blocked word cannot make a wrong number right.\n\nOn Claude, the first request with a new schema is slower, because the grammar is built then. It then stays cached for 24 hours.\n\nNow the order. [The guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) reports that a question placed after long documents can improve answers by up to 30%. A stable start has a second gain. Prompt caching, in w03d6, reuses the work on an identical start of a prompt. One changed token early in the prompt breaks the cache for everything after it. So the stable parts go first, the parts that change go next, and the question goes last."
+ },
+ "sources": [
+  {
+   "title": "Prompting best practices, Anthropic",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  },
+  {
+   "title": "Effective context engineering for AI agents, Anthropic",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  {
+   "title": "How long contexts fail, Drew Breunig",
+   "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html"
+  },
+  {
+   "title": "Structured outputs, Ollama docs",
+   "url": "https://docs.ollama.com/capabilities/structured-outputs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d2",
+   "idea": "A model reads tokens and predicts the next one. What it knows about the world is frozen in its weights."
+  },
+  {
+   "id": "w01d3",
+   "idea": "The model is stateless. Your code sends the whole chat in every call, and the default context of Ollama is only 4,096 tokens under 24 GiB of GPU memory."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a prompt is a briefing",
+   "What fills the context window",
+   "Why the question is under 1%",
+   "Where more context hurts",
+   "How a schema guards the reply",
+   "Why your code still checks values"
+  ],
+  "steps": [
+   {
+    "t": "A prompt is a briefing",
+    "sec": 0,
+    "b": "Kate asks the support bot why it charged her a late fee. The prompt of the bot has one line: answer customer questions. So the model guesses, and it promises a refund that does not exist. A briefing gives it the task and the rules, each with a reason.",
+    "c": [
+     "warn",
+     "The trap",
+     "The model knows only what this call tells it."
+    ]
+   },
+   {
+    "t": "Everything the model sees",
+    "sec": 1,
+    "b": "Your code fills one window for each call, and the briefing goes in first. Then it adds three sections of the fee policy, and the chat so far. The question of Kate goes last, and it is under 1% of the call.",
+    "c": [
+     "insight",
+     "Key idea",
+     "If a part is not in the window, it does not exist for the model."
+    ]
+   },
+   {
+    "t": "More can be worse",
+    "sec": 2,
+    "b": "To be safe, your code now sends all 40 sections of the policy. An old copy says $35, so the model gives Kate two different fees. With only Section 40 in the window, the answer is right.",
+    "c": [
+     "warn",
+     "Watch out",
+     "More text costs more, and it can make the answer worse."
+    ]
+   },
+   {
+    "t": "A contract for the reply",
+    "sec": 3,
+    "b": "Next, the bot sorts the ticket of Kate, and your code must read the reply. So your code sends a JSON schema, with the exact fields of the reply. It checks each reply, and it asks again if a field is wrong.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Validate every reply. Retry a few times, then hand the case to a person."
+    ]
+   },
+   {
+    "t": "Check the values",
+    "sec": 4,
+    "b": "Now a reply comes back, and every field has the right shape. But its bill ID points to a bill that does not exist. So your code checks each value before it acts.",
+    "c": [
+     "next",
+     "Rule",
+     "A schema checks the shape. Your code checks the values."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Kate pays her bills with PayRiver. She asks the support bot about a late fee, and the bot promises a refund that does not exist. It knew none of the rules, so it guessed.",
+ "video": "w01d8-concept"
+}

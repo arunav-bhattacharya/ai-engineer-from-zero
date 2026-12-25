@@ -1,0 +1,297 @@
+{
+ "slug": "w09d14-concept",
+ "lesson": "w09d14",
+ "title": "Check a plan before it runs",
+ "claim": "Check the full plan before the first step, because some steps have no way back.",
+ "idea": "The model in the bill app of Victor writes a plan with six steps. Step three cancels his old payment, and step four needs a number that nobody gave. In his kitchen Victor has the same problem with a recipe: the sauce is on a page that he does not have. So he reads the page to the end before he cuts the fish. Code does the same with a plan: it follows each reference, and it rejects a plan with a gap, a circle or a cost over the limit.",
+ "map": [
+  [
+   "The plan of the model",
+   "The recipe"
+  ],
+  [
+   "A step with no way back (cancel the payment)",
+   "The cut in the fish"
+  ],
+  [
+   "A value that no step makes",
+   "The sauce from page nine"
+  ],
+  [
+   "The cost limit",
+   "The three hours until the guests come"
+  ],
+  [
+   "The check",
+   "He reads the page to the end first"
+  ],
+  [
+   "A step that gives no answer",
+   "The friend who brings the dessert"
+  ]
+ ],
+ "limits": [
+  "A printed recipe almost never goes in a circle, and a plan of a model can. Step 9 shows it flat and says it.",
+  "Victor knows food, so he sees a wrong amount of salt. The check sees only that a value has a source. Step 13 says it.",
+  "The bill, the accounts and the prices of the tools are examples. The plans, counts and times come from runs of a small model on our computer."
+ ],
+ "poster": "4.5",
+ "say": {},
+ "fine": [
+  "could",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "missing",
+  "morning",
+  "evening",
+  "during"
+ ],
+ "steps": [
+  {
+   "title": "The old payment is gone",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Victor with his phone and the bill app at the left. The model writes a plan with six steps at the right. The app runs it: step three cancels the old payment, step four has no value and stops.",
+   "lines": [
+    "Victor has a new bank account, so he writes to his bill app.",
+    "Cancel my old payment to City Power, and pay this bill from my new account.",
+    "The language model in the app writes a plan: a list of six steps.",
+    "The app starts to run the plan, and step three cancels the old payment.",
+    "Step four needs the number of the new account, and nobody gave this number.",
+    "So the app stops: the old payment is gone, and no new payment exists.",
+    "How can the app find this gap before step one?"
+   ]
+  },
+  {
+   "title": "Seventeen of twenty",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Twenty squares from a real run, 17 in red. Below the six steps as cards; the gap stands between step three and step four.",
+   "lines": [
+    "We gave this request to a small model twenty times.",
+    "Each time, the app ran the plan with no check.",
+    "In seventeen runs, the old payment was cancelled, and no new payment came.",
+    "The other three plans failed at the cancel step.",
+    "Each step alone looks right: find the bill, cancel the old payment, look at the balance, pay.",
+    "The gap is between the steps: one step needs a value that no other step makes."
+   ]
+  },
+  {
+   "title": "A recipe with a gap",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Victor in his kitchen, the fish on the table. At the right the copy of one page. He starts at once: the fish is cut, and then page nine is not there.",
+   "lines": [
+    "Victor knows this problem from his kitchen.",
+    "On Saturday he cooks for six guests, and he buys an expensive fish.",
+    "A friend gave him a copy of one page from a cookbook.",
+    "If he starts at the first line, he soon cuts the fish into pieces.",
+    "Then line four says: add the sauce from page nine.",
+    "He has no page nine, so he has no sauce.",
+    "And nobody can make this fish whole again."
+   ]
+  },
+  {
+   "title": "He reads to the end",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same kitchen, the fish is whole. He reads the page line by line and marks two problems. The first page goes, and another recipe comes.",
+   "lines": [
+    "So Victor reads the full page first, and he does not touch the fish.",
+    "In line four he finds the sauce from page nine.",
+    "In line five he reads: leave the fish in the fridge for one night.",
+    "But his guests come in three hours.",
+    "He finds both problems, and the fish is still whole.",
+    "So he takes another recipe: it needs one hour, and he has everything for it."
+   ]
+  },
+  {
+   "title": "The recipe is the plan",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "The kitchen at the left, the parts of the app at the right. Each real part comes in beside its object.",
+   "lines": [
+    "The recipe is the plan of the model.",
+    "The cut in the fish is the step that cancels the payment, because it has no way back.",
+    "The sauce from page nine is a value that no step makes.",
+    "The three hours are the limit of the plan.",
+    "And Victor reads to the end before the first cut: that is the check.",
+    "So your code must read the full plan before the first step runs."
+   ]
+  },
+  {
+   "title": "Each value has a source",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Three steps of the real plan as cards. The reference of step three points to step two. The reference of step four points to an empty place.",
+   "lines": [
+    "What does the code look for in a plan?",
+    "These are three steps from the real plan of the model.",
+    "Step three cancels a payment, and it reads the payment number from step two.",
+    "Such a pointer is called a reference, and it starts with a dollar sign.",
+    "Step four reads the new account from the input: the values that the app already has.",
+    "The app has no such value, so this reference points to an empty place.",
+    "Your code sees this gap in the text of the plan, before any step runs."
+   ]
+  },
+  {
+   "title": "The references give the order",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Six cards in the order of the file, the receipt first. Arrows come in, then the cards stand in the safe order.",
+   "lines": [
+    "Each reference is also an arrow from one step to another.",
+    "The payment needs the bill, and the receipt needs the payment.",
+    "What happens if the model writes the receipt in the first line?",
+    "The plan is still good, because the arrows show the right order.",
+    "Your code takes the first step that has all its values, and then it looks for the next one.",
+    "In our test, the receipt moved from the first place to the last place.",
+    "The name of this method is topological sort."
+   ]
+  },
+  {
+   "title": "Four problems",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A table that fills with the voice: four problems, each with an example from a plan.",
+   "lines": [
+    "Our check looks for four problems in a plan.",
+    "One: a step reads a value that nobody gives, as in the plan of Victor.",
+    "Two: a step reads from another step, but that step is not in the plan.",
+    "Three: some steps wait for each other in a circle.",
+    "Four: the plan can cost more than its limit.",
+    "If the check finds one of these problems, no step runs."
+   ]
+  },
+  {
+   "title": "A circle",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Three step cards in a triangle, with arrows from one to the next. Below the real message of the check.",
+   "lines": [
+    "A circle is easy to miss, because each step looks good alone.",
+    "Step one waits for step six, step six waits for step five, and step five waits for step one.",
+    "No step can go first, so this plan never starts.",
+    "A printed recipe almost never has a circle, but a model can write one.",
+    "We built this plan for a test, and the check found the circle.",
+    "Its message names each step on the way, so the model knows which arrows to change."
+   ]
+  },
+  {
+   "title": "Add the costs first",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "Above: the time of the recipe against three hours. Below: the top price of the plan against its limit.",
+   "lines": [
+    "Some plans have no gap, but they cost too much.",
+    "The fish needs one night in the fridge, and Victor has only three hours.",
+    "He sees that before he starts, because he adds the times on the page.",
+    "Your code does the same with money: each tool has a top price for one call.",
+    "In our example, two steps use a model, for four cents and two cents at most.",
+    "Together they can cost six cents, but the limit is five, so the check rejects the plan."
+   ]
+  },
+  {
+   "title": "All problems in one message",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The plan, the check and the model in a row. Below two rows with ten runs: with all problems, with only the first one.",
+   "lines": [
+    "Who corrects a bad plan?",
+    "The check sends a message to the model, and the model writes a new plan.",
+    "We tested this with a plan that has three mistakes, ten times in each way.",
+    "When the message had all mistakes, one new plan was enough in all ten runs.",
+    "When it had only the first mistake, two of the ten runs needed three or four new plans.",
+    "Victor also reads to the last line, and he does not stop at the first problem."
+   ]
+  },
+  {
+   "title": "Only Victor knows it",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "Two halves of the twenty plans: ten with a gap, ten with an invented name. One more rule stops them all. Then the app asks Victor.",
+   "lines": [
+    "One value in this plan only Victor knows: the number of his new account.",
+    "In ten of our twenty plans, the check found a gap.",
+    "The other ten plans hid the gap: the model wrote an invented name in place of the number.",
+    "So we added one rule: the number of an account must come from a reference.",
+    "Now the check stopped all twenty plans before the first step.",
+    "The app asks Victor for the number, and then the plan runs to its end."
+   ]
+  },
+  {
+   "title": "What the check cannot see",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "At the left a line in a recipe: one kilo of salt. At the right a reference with a source, but with the wrong value.",
+   "lines": [
+    "The check sees that a value has a source, but not that the value is right.",
+    "In another test, the app gave the model the user number of Victor.",
+    "In fifteen of twenty plans, the model used it as the number of his account.",
+    "The check found no problem there, because this value has a source.",
+    "If a recipe says one kilo of salt, Victor sees the mistake, because he knows food.",
+    "The code does not know that, so ask the user before the money moves."
+   ]
+  },
+  {
+   "title": "The dessert does not come",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Victor in his kitchen with his phone. At the right a line of time from five to seven: he calls, nobody answers, at six he stops the wait.",
+   "lines": [
+    "Victor has a good recipe for his six guests, but the dessert comes from a friend.",
+    "At five he calls this friend, and nobody answers.",
+    "How long does he wait?",
+    "Not until seven, because then the guests sit at the table.",
+    "Victor sets a limit: he waits until six, and then he buys ice cream.",
+    "Now his dinner does not depend on one person who does not answer."
+   ]
+  },
+  {
+   "title": "Read first, change later",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two rows with the steps of the plan. Above: step four gives no answer after the cancel. Below: the steps that only read come first, and nothing changed.",
+   "lines": [
+    "A step in a plan can also give no answer, and then the app waits without end.",
+    "So give each step a time limit: in our test it was half a second.",
+    "The bank did not send the balance, so the run stopped, and the error named step four.",
+    "But step three already cancelled the old payment.",
+    "So we changed the order: first the steps that only read, then the steps that change something.",
+    "Again the bank did not answer, but now the old payment was still there."
+   ]
+  },
+  {
+   "title": "Keep a good plan",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "The model with twenty requests and twelve different plans. Then one saved file. Below the check of the saved plan after a tool is gone.",
+   "lines": [
+    "A good plan is only text, so the app can save it.",
+    "For the same request, our model wrote twelve different plans in twenty runs.",
+    "A saved plan is always the same, and it needs no new call to the model.",
+    "A new plan took about five and a half seconds, and the saved plan took less than one millisecond.",
+    "But check a saved plan again before each run.",
+    "We removed the tool that sends the receipt, and the check rejected the saved plan.",
+    "Victor keeps his good recipe too, and next time he looks into his fridge first."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The plan in the good order with ticks. At the right Victor, his old payment and his new payment. Below one thing to do.",
+   "lines": [
+    "Now the app of Victor checks the full plan before step one.",
+    "Each value has a source, no steps wait in a circle, and the cost is under the limit.",
+    "The steps that only read come first, and each step has a time limit.",
+    "So the app finds a gap while the old payment is still there.",
+    "Take a plan of your own, and mark the first step that has no way back.",
+    "Then ask at each step after it: where does each value come from?"
+   ]
+  }
+ ]
+}

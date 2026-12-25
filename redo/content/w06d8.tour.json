@@ -1,0 +1,131 @@
+{
+ "lesson": "w06d8",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d8.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "What a framework gives",
+   "beats": [
+    {
+     "text": "Grace wrote the five stages of her help bot by hand."
+    },
+    {
+     "text": "A framework has a ready part for each stage, so she writes less code."
+    },
+    {
+     "text": "But four choices stay hers, and they decide how good the answers are."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A framework saves code. The chunks, the top k, the prompt and the refusal stay your work."
+   ]
+  },
+  {
+   "title": "LangChain: four packages",
+   "beats": [
+    {
+     "text": "LangChain is a set of packages, and her bot needs four of them."
+    },
+    {
+     "text": "Her bot always searches first and then answers, so it needs no agent."
+    },
+    {
+     "text": "One part needs help: she adds a short prefix for the embedding model."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Add the prefix in one place only. If you add it in two, each question gets it twice."
+   ]
+  },
+  {
+   "title": "LlamaIndex: read the defaults",
+   "beats": [
+    {
+     "text": "With no settings, LlamaIndex chooses the chunks and the top k for her."
+    },
+    {
+     "text": "It makes 9 nodes from 9 files, and the model reads only 2.",
+     "say": "It makes nine nodes from nine files, and the model reads only two."
+    },
+    {
+     "text": "She cuts at each heading, gets 34 nodes, and gives the model 4.",
+     "say": "She cuts at each heading, gets thirty-four nodes, and gives the model four."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A default can be good for your docs today. But nobody chose it, so nobody checks it."
+   ]
+  },
+  {
+   "title": "Same bot, same score",
+   "beats": [
+    {
+     "text": "Now each bot gets the same 18 questions, with the same model.",
+     "say": "Now each bot gets the same eighteen questions, with the same model."
+    },
+    {
+     "text": "Each one has 15 to 17 right answers, so no bot is clearly better.",
+     "say": "Each one has fifteen to seventeen right answers, so no bot is clearly better."
+    },
+    {
+     "text": "But the bot with only defaults never says where its answer comes from."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The same model reads the same docs, so expect the same score. Look at what else changed."
+   ]
+  },
+  {
+   "title": "A project for each framework",
+   "beats": [
+    {
+     "text": "One LangChain package needs the Claude SDK below version 2.",
+     "say": "One LangChain package needs the Claude software kit below version two."
+    },
+    {
+     "text": "Grace has code that needs a newer one, so no version fits both."
+    },
+    {
+     "text": "So the framework gets its own project, with exact versions."
+    },
+    {
+     "text": "After each change, she asks her test questions again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Do this",
+    "Give each framework its own project, and keep the lock file."
+   ]
+  },
+  {
+   "title": "Read the prompt, then decide",
+   "beats": [
+    {
+     "text": "Now Grace prints one real prompt, and she did not write all of it."
+    },
+    {
+     "text": "A rule of the framework tells the model to name no source."
+    },
+    {
+     "text": "For many sources or a team standard, a framework is worth it."
+    },
+    {
+     "text": "Her bot is small and fixed, so she keeps her plain code."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Print one real prompt before you ship, with a framework or without one."
+   ]
+  }
+ ]
+}

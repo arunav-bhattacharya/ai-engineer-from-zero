@@ -1,0 +1,479 @@
+{
+ "id": "w14d9",
+ "title": "Design case practice: five designs and one talk",
+ "minutes": 110,
+ "goal": "By the end, you can write a design in 20 minutes, in five parts with numbers, and give it as a ten-minute talk.",
+ "guess": {
+  "q": "An interviewer gives you 20 minutes to design an AI code-review assistant. Which part do candidates leave out most often?",
+  "options": [
+   "The name of the model and its exact version",
+   "How they test it and what it costs",
+   "A drawing with many boxes and labelled arrows",
+   "The programming language and the web framework"
+  ],
+  "answer": 1,
+  "why": "Most first designs describe the flow and stop. Tests and cost are the parts that show judgment, and a reviewer looks for them first."
+ },
+ "terms": [
+  {
+   "term": "Design case",
+   "plain": "A short prompt that asks for a design, such as \"review pull requests with an assistant\", with 20 minutes to answer."
+  },
+  {
+   "term": "Assumptions",
+   "plain": "The numbers and facts that you choose before you design: volume per day, sizes, who approves what."
+  },
+  {
+   "term": "Flow",
+   "plain": "The steps in order, from the input to the result, with the step that each part of the system does."
+  },
+  {
+   "term": "Failures",
+   "plain": "What breaks, what the system does then, and where a human takes over."
+  },
+  {
+   "term": "Credit",
+   "plain": "A case that you passed in an earlier lesson. It counts once here, so you do not write it again."
+  },
+  {
+   "term": "Talk",
+   "plain": "A ten-minute spoken version of one design, in three timed parts."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Twenty minutes for one design",
+   "q": "Zoe has 20 minutes for a design. Where does the time go?",
+   "body": "Zoe draws boxes and arrows, and the timer ends before she mentions a test. She knows the topic well. But in 20 minutes she must choose what to say, and that is another skill than the long designs in w14d2 and w14d3.\n\nSo practice it. There are five cases of 20 minutes, and then a talk of ten minutes about one of them. That is 110 minutes at least, so split it over two or three sittings.\n\nTwo of the cases are an optional step in an earlier lesson:\n\n| Case | Earlier lesson | The prompt |\n|---|---|---|\n| Incident | w13d10 | A model update doubles the refund approvals overnight |\n| Docs bot | w13d4 | A bot updates the API docs through a pull request |\n\nIf you wrote and passed one of them there, it counts here once. Keep the design in `cases/designs/`, and pass the finished lessons with `--done`. The checker scores the design again first. With both credits, the practice takes 70 minutes. Nothing credits a case that you did not write.",
+   "refs": [
+    {
+     "title": "Managing incidents (Google SRE book)",
+     "url": "https://sre.google/sre-book/managing-incidents/",
+     "kind": "book"
+    }
+   ],
+   "fig": {
+    "id": "credit",
+    "title": "A credit needs a design that passes, not only a finished lesson",
+    "lead": "The path from an earlier lesson to a credit.",
+    "caption": "One earlier lesson credits one case, once."
+   },
+   "try": {
+    "title": "Score the examples, then use your credits",
+    "minutes": 4,
+    "steps": [
+     "Add the files from the Code section to `cases/`.",
+     "Run `uv run python -m cases.score`.",
+     "If you finished the earlier lessons, run `uv run python -m cases.score --done w13d10,w13d4`."
+    ],
+    "expect": "Step 2: five lines at `10/10  pass`, the talk at `3 parts, 10 min  ok`, and `time: 110 min (110 min with no credit)`. Step 3: `incident  credited once: Roll back a bad release`, `docs  credited once: Write the README`, and `time: 70 min (110 min with no credit)`."
+   },
+   "next": "Zoe needs a shape that leaves no part out. Which parts does each design have?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.5"
+  },
+  {
+   "h": "Five parts, each scored",
+   "q": "Which parts does each design have?",
+   "body": "Each design has five parts, each under its own heading:\n\n| Part | What you write |\n|---|---|\n| Assumptions | The numbers you choose, such as 60 pull requests per day |\n| Flow | The steps in order |\n| Tests | How you know it works, before and after a release |\n| Failures | What breaks, and what happens then |\n| Cost | A number per unit, such as dollars per review |\n\nThe checker gives each part 0, 1 or 2 points:\n\n- 1 point for the general signal, such as a number or a test.\n- 2 points when the part also makes the point that this case needs. For code review, that point is a seeded bug in the tests.\n\nThe figure shows a design that fails at 8. **A design passes at 7 of 10, with no part at 0.**\n\nThe score matches words, so treat each line as a prompt to look again. A design that games the words still fails the interviewer.",
+   "refs": [
+    {
+     "title": "How to do a code review (Google engineering practices)",
+     "url": "https://google.github.io/eng-practices/review/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "parts",
+    "title": "One empty part fails a design, even at 8 of 10",
+    "lead": "The code review example with no Cost section.",
+    "caption": "The box below gives this score."
+   },
+   "try": {
+    "title": "Score one part at a time",
+    "minutes": 3,
+    "steps": [
+     "Copy `cases/examples/code-review.md` to `cases/designs/code-review.md`.",
+     "Delete its Cost section, then run `uv run python -m cases.score --file cases/designs/code-review.md --case code-review`."
+    ],
+    "expect": "`code-review: 8/10 FAIL` with `cost 0`: a part at 0 fails the design, even above 7."
+   },
+   "next": "The shape is clear. What does Zoe say first in each design?",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "8.6"
+  },
+  {
+   "h": "Split model and code",
+   "q": "What does Zoe say first in each design?",
+   "body": "First say which part the model does, and which part code does. The model does the part that needs language. Code does the part that needs to be exact.\n\nEach of the three new cases also has one point that a strong answer makes:\n\n| Case | The strong answer |\n|---|---|\n| Fact check the fee answers | Check each fee claim against the fee table. Say \"unresolved\" when no row supports it. A guessed fee is worse than no fee. |\n| Review code with an assistant | Run the linters and tests first. A human approves each comment. Test it with old pull requests that have a known bug put back in. |\n| Design a workflow with model steps | Code checks the totals, and the model only writes the summary. |\n\nIn the workflow, a crash in the middle of a run resumes at the last finished step. An idempotency key stops a second send.",
+   "refs": [
+    {
+     "title": "Workflows (Temporal docs)",
+     "url": "https://docs.temporal.io/workflows",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "halves",
+    "title": "The model does the language, and code does the exact part",
+    "lead": "The same three cases, in two halves.",
+    "caption": "The steps come from the example designs in `cases/examples/`. In the code review, a person approves each comment."
+   },
+   "try": {
+    "title": "Write one case",
+    "minutes": 20,
+    "steps": [
+     "Pick `fact-check`, `code-review` or `workflow` from `cases/cases.json`, and start a 20-minute timer.",
+     "Write `cases/designs/<id>.md` with the five headings, then score it with `--file` and `--case`."
+    ],
+    "expect": "A score out of 10 with one number per part. Fix each part at 0 or 1 before you look at the example."
+   },
+   "next": "The designs are on paper. How does Zoe say one of them out loud?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.6"
+  },
+  {
+   "h": "Ten minutes out loud",
+   "q": "How does Zoe say a design out loud?",
+   "body": "Zoe gives one design as a talk of ten minutes, in three timed parts:\n\n1. The problem and its numbers.\n2. The flow, and the one failure that matters most.\n3. Tests, cost and the next step.\n\nThe checker reads the minute marks, and it fails a talk over ten minutes. Say the numbers out loud. A spoken design without a number sounds like an opinion.\n\nFirst practice on a weak design. The file `code-review-weak.md` is a typical first attempt. It says that the assistant reads the code and writes comments, with a strong model for accuracy. If it fails, it retries.\n\nThis design scores 2 of 10. It has no assumptions, no tests and no cost, and its flow and failures are only general.",
+   "refs": [
+    {
+     "title": "Postmortem culture: learning from failure (Google SRE book)",
+     "url": "https://sre.google/sre-book/postmortem-culture/",
+     "kind": "book"
+    }
+   ],
+   "fig": {
+    "id": "talk",
+    "title": "Half of the talk goes to the flow and one failure",
+    "lead": "The three timed parts of the example talk.",
+    "caption": "From `cases/examples/talk.md`. Your own talk can have other minutes, with ten at most."
+   },
+   "try": {
+    "title": "Fix the weak design and time a talk",
+    "minutes": 15,
+    "steps": [
+     "Copy `cases/examples/code-review-weak.md`, and add Assumptions, Tests and Cost until it passes.",
+     "Write `cases/designs/talk.md` with three `- N min:` lines, then give the talk with a timer."
+    ],
+    "expect": "The fixed design passes at 7 or more with no part at 0, and the talk shows `3 parts` and 10 minutes or less."
+   },
+   "next": "Two extra cases are harder. In the first one, what does Zoe calculate before she draws?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "11.5"
+  },
+  {
+   "h": "Size before boxes",
+   "q": "What does Zoe calculate before she draws a search?",
+   "body": "Calculate the size of the vectors first, because the size decides the design.\n\nThe prompt: a company wants one search box over 10 million documents, and each user sees only the documents that they can open. Take 3 chunks for each document and 768 numbers for each vector. That is 30 million vectors.\n\n[The pgvector docs](https://github.com/pgvector/pgvector) give the bytes for each vector, and the figure shows the result for three types. The smallest type keeps 1 bit of each number, so it loses detail. The docs tell you to sort the best results again with the full vectors.\n\nA strong answer makes these five points:\n\n- Assumptions: the number of chunks and the gigabytes.\n- Flow: the filter for the groups of the user runs in the database, before the list of results.\n- Tests: compare the index with an exact search, and give the recall. Recall is the part of the right results that the index finds.\n- Failures: a deleted document that still shows, and a change of the embedding model.\n- Cost: the memory for the index, each month, and the one time that you embed all chunks.\n\nThe usual weak point is the permission filter. If the code filters after the search, the 10 best results can all be secret, and the user gets an empty page.\n\nAs an exercise, calculate the sizes again with 1,024 numbers for each vector.",
+   "refs": [
+    {
+     "title": "pgvector: storage, indexes, filtering and recall (README)",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "sizes",
+    "title": "One bit for each number makes the vectors about 30 times smaller",
+    "lead": "30 million vectors with 768 numbers each.",
+    "caption": "Calculated from the bytes in the pgvector docs: 4 x 768 + 8, 2 x 768 + 8, and 768 / 8 + 8. The index graph needs more space."
+   },
+   "try": {
+    "title": "Write the search case",
+    "minutes": 20,
+    "steps": [
+     "Read the prompt of `big-search` in `cases/cases.json`, and start a 20-minute timer.",
+     "Write `cases/designs/big-search.md` with the five headings.",
+     "Run `uv run python -m cases.score --file cases/designs/big-search.md --case big-search`."
+    ],
+    "expect": "One line with the score and five numbers. The example in `cases/examples/big-search.md` gets `10/10 pass`. Read it after your own try."
+   },
+   "next": "The last case has an agent that writes code. What must exist before it starts?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "13.9"
+  },
+  {
+   "h": "Checks before the agent",
+   "q": "An agent writes code from a paper. What must exist before it starts?",
+   "body": "The checks must exist before the agent writes code. If the agent chooses its own checks at the end, each run looks like a success.\n\nThe prompt: an agent reads a machine learning paper and writes code that reproduces one result. This task is hard. [PaperBench](https://arxiv.org/abs/2504.01848) tested agents on 20 papers, with rubrics that the authors of the papers helped to write. The best agent in that paper got 21.0% on average.\n\nSo design for a run that fails, and make the failure useful:\n\n1. The model writes a rubric: small yes or no checks from the paper.\n2. A researcher approves it. From now on, the agent can read it and cannot change it.\n3. The agent writes the code and does a small run, in a sandbox with no network and no keys.\n4. Code compares the numbers with the paper. Only a good small run starts the full run.\n\nA strong answer also has these points:\n\n- Assumptions: one result for each run, and not the full paper.\n- Failures: a setting that the paper does not give. The agent writes it down as a missing detail.\n- Cost: a limit of tokens and GPU hours for each paper.\n\nThe report can say \"not reproduced\". That is a result, and the list of checks shows how far the agent came.",
+   "refs": [
+    {
+     "title": "PaperBench: Evaluating AI's Ability to Replicate AI Research (OpenAI)",
+     "url": "https://arxiv.org/abs/2504.01848",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "rubric",
+    "title": "The checks come first, and the agent cannot change them",
+    "lead": "The path from the paper to the report.",
+    "caption": "A small run costs little. It stops a wrong program before the full run."
+   },
+   "try": {
+    "title": "Write the paper case, then score all seven",
+    "minutes": 22,
+    "steps": [
+     "Read the prompt of `paper-code` in `cases/cases.json`, and start a 20-minute timer.",
+     "Write `cases/designs/paper-code.md`, and score it with `--file` and `--case paper-code`.",
+     "Run `uv run python -m cases.score --extra`, and compare your design with the example."
+    ],
+    "expect": "The last command scores the examples. It prints seven lines at `10/10  pass`, the talk, and `time: 150 min (150 min with no credit)`."
+   },
+   "next": "Zoe can now design on a short clock. One interviewer has another question: can the helper run in Kotlin? In w14d10, she builds it again and proves that both versions do the same.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.7"
+  }
+ ],
+ "analogy": "Design case practice works like a pianist who plays five short pieces before a recital, not one long one. Each piece trains one hard passage, and the teacher marks the same five things every time.\n\nMap it part by part. A piece is a case, and the 20 minutes are the length of the piece. The five marks are assumptions, flow, tests, failures and cost. A piece that the pianist played at an earlier lesson counts once, not again. The recital is the ten-minute talk.\n\nThe picture breaks at one point. A pianist plays notes that are fixed. You choose your own assumptions, so you must say them out loud before you design.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Five design cases, each written in five parts and scored out of 10. Two cases from earlier lessons are credited once. A ten-minute talk closes the practice: 110 minutes, or 70 with both credits.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Five designs in five parts, then one short talk</text><rect class=\"bx\" x=\"2\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"44\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Five cases</text><text class=\"ts\" x=\"44\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">20 min each</text><rect class=\"bxp\" x=\"110\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"152\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Five parts</text><text class=\"tk\" x=\"152\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">0 to 2 each</text><rect class=\"bxg\" x=\"218\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Pass</text><text class=\"tk\" x=\"260\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">7 of 10, no 0</text><rect class=\"bxp\" x=\"326\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"368\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Talk</text><text class=\"tk\" x=\"368\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">10 minutes</text><rect class=\"bxo\" x=\"434\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"476\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Total</text><text class=\"tk\" x=\"476\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">110 min</text><line class=\"ln\" x1=\"86\" y1=\"110\" x2=\"108\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"194\" y1=\"110\" x2=\"216\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"110\" x2=\"324\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"410\" y1=\"110\" x2=\"432\" y2=\"110\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"98\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">assumptions, flow, tests,</text><text class=\"ts\" x=\"98\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">failures, cost</text><text class=\"ts\" x=\"422\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">70 min when two earlier</text><text class=\"ts\" x=\"422\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">cases are credited</text><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">a case from an earlier lesson counts once, never twice</text></svg>",
+ "diagram_caption": "Five cases, each written in five parts and scored out of 10, then a ten-minute talk. Two earlier cases are credited once, which takes the practice from 110 to 70 minutes.",
+ "worked": {
+  "title": "Score the cases, use the credits, read a weak design",
+  "steps": [
+   {
+    "say": "The five example designs pass on every part, and the talk fits in ten minutes. With no credit, the practice takes 110 minutes.",
+    "lang": "text",
+    "code": "  fact-check   10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  incident     10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  code-review  10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  workflow     10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  docs         10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  talk         3 parts, 10 min  ok\ntime: 110 min (110 min with no credit)"
+   },
+   {
+    "say": "With both earlier lessons finished and their designs in place, two cases are credited once, and the practice takes 70 minutes.",
+    "lang": "text",
+    "code": "  fact-check   10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  incident     credited once: Roll back a bad release\n  code-review  10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  workflow     10/10  pass  assumptions 2  flow 2  tests 2  failures 2  cost 2\n  docs         credited once: Write the README\n  talk         3 parts, 10 min  ok\ntime: 70 min (110 min with no credit)"
+   },
+   {
+    "say": "A typical first attempt scores 2 of 10. It has no assumptions, tests or cost, and the other two parts are only general.",
+    "lang": "text",
+    "code": "code-review: 2/10 FAIL  assumptions 0  flow 1  tests 0  failures 1  cost 0"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "cases/score.py",
+   "src": "\"\"\"w14d9 design case practice: five 20-minute designs and one 10-minute talk.\n\nEach design has five parts: Assumptions, Flow, Tests, Failures and Cost. Each part scores 0, 1 or 2:\n  2  the part has the general signal (numbers, steps, tests...) and the point that this case needs\n  1  only the general signal\n  0  the part is missing or says nothing checkable\nA design passes at 7 of 10 with no part at 0. Two cases come earlier in the course; a case that passed there is\ncredited once: it is not scored again and saves its 20 minutes. The score matches words, so read every line as a\nprompt to look again, not as a grade.\n\n  python -m cases.score                                   # score the examples\n  python -m cases.score --designs cases/designs --done w13d10,w13d4\n  python -m cases.score --file cases/examples/code-review-weak.md --case code-review\n  python -m cases.score --extra                           # also the two extra cases: a large search, a paper-to-code agent\n\"\"\"\nimport argparse\nimport json\nimport re\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent\nDATA = json.loads((HERE / \"cases.json\").read_text())\nCASES = {c[\"id\"]: c for c in DATA[\"cases\"]}\nPARTS = [\"assumptions\", \"flow\", \"tests\", \"failures\", \"cost\"]\nLABELS = {\"w13d10\": \"Roll back a bad release\", \"w13d4\": \"Write the README\"}\n\n\ndef sections(text):\n    \"\"\"'## Part' headings -> the text under each, lower case.\"\"\"\n    out, cur = {}, None\n    for line in text.splitlines():\n        m = re.match(r\"##\\s+(\\w+)\", line)\n        if m:\n            cur = m.group(1).lower()\n            out[cur] = \"\"\n        elif cur:\n            out[cur] += line.lower() + \"\\n\"\n    return out\n\n\ndef score(text, case):\n    sec, c, parts = sections(text), CASES[case], {}\n    for p in PARTS:\n        body = sec.get(p, \"\")\n        gen = bool(body.strip()) and re.search(DATA[\"generic\"][p], body) is not None\n        spec = re.search(c[\"specific\"][p], body) is not None\n        parts[p] = 2 if gen and spec else 1 if gen or spec else 0\n    total = sum(parts.values())\n    return {\"case\": case, \"parts\": parts, \"total\": total, \"ok\": total >= DATA[\"pass\"] and 0 not in parts.values()}\n\n\ndef talk(text):\n    \"\"\"Three parts with minute marks that add up to 10 or less.\"\"\"\n    mins = [int(m) for m in re.findall(r\"^-\\s*(\\d+)\\s*min\", text, re.M)]\n    return {\"parts\": len(mins), \"minutes\": sum(mins), \"ok\": len(mins) == 3 and 0 < sum(mins) <= DATA[\"minutes\"][\"talk\"]}\n\n\ndef plan(folder, done=frozenset(), extra=False):\n    \"\"\"Score each case, credit earlier cases once, and add up the minutes. extra: also the cases marked \"extra\".\"\"\"\n    folder, used, rows = Path(folder), set(), []\n    cases = [c for c in DATA[\"cases\"] if extra or not c.get(\"extra\")]\n    for c in cases:\n        f = folder / f\"{c['id']}.md\"\n        lid = c[\"earlier\"]\n        if lid and lid in done and lid not in used and f.exists() and score(f.read_text(), c[\"id\"])[\"ok\"]:\n            used.add(lid)                    # one earlier lesson credits one case, once\n            rows.append({\"case\": c[\"id\"], \"credited\": lid, \"minutes\": 0, \"ok\": True})\n            continue\n        r = score(f.read_text(), c[\"id\"]) if f.exists() else {\"case\": c[\"id\"], \"parts\": {}, \"total\": 0, \"ok\": False}\n        rows.append({**r, \"credited\": None, \"minutes\": DATA[\"minutes\"][\"case\"]})\n    t = folder / \"talk.md\"\n    tk = talk(t.read_text()) if t.exists() else {\"parts\": 0, \"minutes\": 0, \"ok\": False}\n    minutes = sum(r[\"minutes\"] for r in rows) + DATA[\"minutes\"][\"talk\"]\n    full = len(cases) * DATA[\"minutes\"][\"case\"] + DATA[\"minutes\"][\"talk\"]\n    return {\"rows\": rows, \"talk\": tk, \"minutes\": minutes, \"full\": full, \"ok\": all(r[\"ok\"] for r in rows) and tk[\"ok\"]}\n\n\ndef show(r, out=print):\n    for row in r[\"rows\"]:\n        if row[\"credited\"]:\n            out(f\"  {row['case']:12} credited once: {LABELS.get(row['credited'], row['credited'])}\")\n        else:\n            p = \"  \".join(f\"{k} {v}\" for k, v in row[\"parts\"].items()) or \"no design\"\n            out(f\"  {row['case']:12} {row['total']:2}/10  {'pass' if row['ok'] else 'FAIL'}  {p}\")\n    tk = r[\"talk\"]\n    out(f\"  {'talk':12} {tk['parts']} parts, {tk['minutes']} min  {'ok' if tk['ok'] else 'FAIL'}\")\n    out(f\"time: {r['minutes']} min ({r['full']} min with no credit)\")\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--designs\", default=str(HERE / \"examples\"))\n    ap.add_argument(\"--done\", default=\"\", help=\"finished lessons, comma separated, e.g. w13d10,w13d4\")\n    ap.add_argument(\"--extra\", action=\"store_true\", help=\"also score the two extra cases\")\n    ap.add_argument(\"--file\")\n    ap.add_argument(\"--case\", choices=sorted(CASES))\n    a = ap.parse_args(argv)\n    if a.file:\n        r = score(Path(a.file).read_text(), a.case)\n        print(f\"{a.case}: {r['total']}/10 {'pass' if r['ok'] else 'FAIL'}  \" + \"  \".join(f\"{k} {v}\" for k, v in r[\"parts\"].items()))\n        return 0 if r[\"ok\"] else 1\n    r = plan(a.designs, frozenset(x for x in a.done.split(\",\") if x), a.extra)\n    show(r)\n    return 0 if r[\"ok\"] else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m cases.score --done w13d10,w13d4"
+  },
+  {
+   "lang": "json",
+   "title": "cases/cases.json",
+   "src": "{\n \"note\": \"Five design cases. Two of them come earlier in the course: the incident in Roll back a bad release, the docs bot in Write the README. A case done there is credited once. A case with \\\"extra\\\" is more practice: score it with --extra.\",\n \"minutes\": {\n  \"case\": 20,\n  \"talk\": 10\n },\n \"pass\": 7,\n \"generic\": {\n  \"assumptions\": \"assum|per (day|week|month|hour)|\\\\b\\\\d[\\\\d,]*\\\\s+(requests|calls|prs|pull requests|statements|pages|questions|changes|users)\",\n  \"flow\": \"->|→|\\\\bstep \\\\d|\\\\bthen\\\\b\",\n  \"tests\": \"\\\\btest|\\\\beval|golden|fixture|replay\",\n  \"failures\": \"fail|timeout|fallback|roll ?back|retry|kill switch|human\",\n  \"cost\": \"\\\\$\\\\s*\\\\d|cents|tokens|cost\"\n },\n \"cases\": [\n  {\n   \"id\": \"fact-check\",\n   \"title\": \"Fact check the fee answers\",\n   \"earlier\": null,\n   \"prompt\": \"A support assistant answers questions about bill-pay fees. Design a step that checks each answer against the fee table before the user sees it.\",\n   \"specific\": {\n    \"assumptions\": \"fee table|price list\",\n    \"flow\": \"claim|extract\",\n    \"tests\": \"wrong fee|planted|false\",\n    \"failures\": \"unresolved|no source|cannot (check|verify)\",\n    \"cost\": \"per answer|per check\"\n   }\n  },\n  {\n   \"id\": \"incident\",\n   \"title\": \"Respond to an incident\",\n   \"earlier\": \"w13d10\",\n   \"prompt\": \"A model update doubles the refund approvals overnight. Design the response: detect, stop the harm, restore, and review.\",\n   \"specific\": {\n    \"assumptions\": \"baseline|normal rate\",\n    \"flow\": \"kill switch|stop\",\n    \"tests\": \"smoke|drill\",\n    \"failures\": \"pending|in flight|partial\",\n    \"cost\": \"refund|per hour of\"\n   }\n  },\n  {\n   \"id\": \"code-review\",\n   \"title\": \"Review code with an assistant\",\n   \"earlier\": null,\n   \"prompt\": \"Design an assistant that reviews pull requests in the payments repo and leaves comments that a human approves.\",\n   \"specific\": {\n    \"assumptions\": \"pull requests? per|prs? per|diff size|lines\",\n    \"flow\": \"diff|comment\",\n    \"tests\": \"seeded bug|known bug|planted\",\n    \"failures\": \"false positive|noise|human\",\n    \"cost\": \"per (pr|pull request|review)\"\n   }\n  },\n  {\n   \"id\": \"workflow\",\n   \"title\": \"Design a workflow with model steps\",\n   \"earlier\": null,\n   \"prompt\": \"Design the monthly statement workflow: extract the charges, check the totals, get an approval and send. Some steps use a model.\",\n   \"specific\": {\n    \"assumptions\": \"statements? per|per month\",\n    \"flow\": \"approv\",\n    \"tests\": \"total|sum|reconcil\",\n    \"failures\": \"retry|resume|durable|idempot\",\n    \"cost\": \"per statement\"\n   }\n  },\n  {\n   \"id\": \"docs\",\n   \"title\": \"Keep documentation current\",\n   \"earlier\": \"w13d4\",\n   \"prompt\": \"Design a bot that opens a pull request to update the API docs when the code changes, and never publishes on its own.\",\n   \"specific\": {\n    \"assumptions\": \"changes? per|per week|endpoints?\",\n    \"flow\": \"pull request|\\\\bpr\\\\b|diff\",\n    \"tests\": \"run the example|doc ?test|clean clone|example runs\",\n    \"failures\": \"stale|wrong|human|review\",\n    \"cost\": \"per (change|update|pr|pull request)\"\n   }\n  },\n  {\n   \"id\": \"big-search\",\n   \"title\": \"Search over 10 million documents\",\n   \"earlier\": null,\n   \"extra\": true,\n   \"prompt\": \"A company wants one search box over 10 million internal documents. Each user sees only the documents that they can open. Design the search, from the new document to the result list.\",\n   \"specific\": {\n    \"assumptions\": \"chunks?|\\\\bgb\\\\b|bytes\",\n    \"flow\": \"filter|permission\",\n    \"tests\": \"recall|exact search\",\n    \"failures\": \"stale|deleted|new embedding|re-?embed\",\n    \"cost\": \"per (1,000 )?(query|queries|document|chunk)\"\n   }\n  },\n  {\n   \"id\": \"paper-code\",\n   \"title\": \"Turn a paper into code\",\n   \"earlier\": null,\n   \"extra\": true,\n   \"prompt\": \"Design an agent that reads a machine learning paper and writes code that reproduces one result of it. A researcher reads the report.\",\n   \"specific\": {\n    \"assumptions\": \"one (result|table|claim)|which (result|table|claim)\",\n    \"flow\": \"sandbox|small run\",\n    \"tests\": \"rubric|tolerance|reported (number|value)\",\n    \"failures\": \"not reproduced|missing detail|budget|does not say\",\n    \"cost\": \"per (paper|attempt|run)\"\n   }\n  }\n ]\n}",
+   "run": "(five cases and two extra cases: the prompt, the earlier lesson, and the point that each part needs)"
+  },
+  {
+   "lang": "markdown",
+   "title": "cases/examples/workflow.md",
+   "src": "# Design a workflow with model steps\n\n## Assumptions\n- 120,000 statements per month, built on the first day of the month.\n- A statement is sent only after its totals reconcile.\n\n## Flow\n1. Extract the charges for each account (code, not a model).\n2. Then a model writes the plain-English summary of unusual charges.\n3. Then code checks the totals: the sum of charges equals the balance change.\n4. Then an approval step: a person approves any statement with a flag.\n5. Then send, with an idempotency key per statement.\n\n## Tests\n- Fixtures with known totals, including a refund and a reversed charge; the reconcile step must catch a 1-cent gap.\n- A replay of last month's run in a test account.\n\n## Failures\n- A crash mid-run fails one step: the workflow is durable and resumes at the last finished step; the idempotency key stops a second send.\n- Model step down: send the statement without the summary.\n\n## Cost\n- One model call for about 1 in 10 statements, 800 tokens: about $0.0001 per statement, $12 per month.\n",
+   "run": "(one example per case, and a weak code review, in cases/examples/)"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_cases.py",
+   "src": "\"\"\"w14d9: five designs scored on assumptions, flow, tests, failures and cost; earlier cases credited once; a 10-minute talk.\"\"\"\nimport shutil\n\nfrom cases import score as C\n\n\ndef test_examples_pass_and_take_110_minutes():\n    r = C.plan(C.HERE / \"examples\")\n    assert r[\"ok\"] and r[\"minutes\"] == 110 == r[\"full\"]\n    assert [x[\"total\"] for x in r[\"rows\"]] == [10, 10, 10, 10, 10]\n\n\ndef test_two_earlier_cases_are_credited_and_save_40_minutes():\n    r = C.plan(C.HERE / \"examples\", frozenset({\"w13d10\", \"w13d4\"}))\n    assert r[\"ok\"] and r[\"minutes\"] == 70\n    assert [x[\"credited\"] for x in r[\"rows\"]] == [None, \"w13d10\", None, None, \"w13d4\"]\n\n\ndef test_weak_design_fails_on_missing_parts():\n    r = C.score((C.HERE / \"examples\" / \"code-review-weak.md\").read_text(), \"code-review\")\n    assert not r[\"ok\"] and r[\"parts\"] == {\"assumptions\": 0, \"flow\": 1, \"tests\": 0, \"failures\": 1, \"cost\": 0}\n\n\ndef test_credit_needs_a_design_that_passed(tmp_path):\n    shutil.copytree(C.HERE / \"examples\", tmp_path, dirs_exist_ok=True)\n    shutil.copy(tmp_path / \"code-review-weak.md\", tmp_path / \"incident.md\")\n    r = C.plan(tmp_path, frozenset({\"w13d10\"}))\n    row = r[\"rows\"][1]\n    assert row[\"credited\"] is None and not row[\"ok\"] and not r[\"ok\"] and r[\"minutes\"] == 110\n\n\ndef test_one_earlier_lesson_credits_one_case_once(monkeypatch):\n    docs = next(c for c in C.DATA[\"cases\"] if c[\"id\"] == \"docs\")\n    monkeypatch.setitem(docs, \"earlier\", \"w13d10\")\n    r = C.plan(C.HERE / \"examples\", frozenset({\"w13d10\"}))\n    assert [x[\"credited\"] for x in r[\"rows\"]] == [None, \"w13d10\", None, None, None] and r[\"minutes\"] == 90\n\n\ndef test_a_talk_over_ten_minutes_fails():\n    assert C.talk(\"- 4 min: a\\n- 5 min: b\\n- 3 min: c\\n\") == {\"parts\": 3, \"minutes\": 12, \"ok\": False}\n    assert C.talk((C.HERE / \"examples\" / \"talk.md\").read_text())[\"ok\"]\n\n\ndef test_the_two_extra_cases_are_more_practice_and_do_not_change_the_five():\n    r = C.plan(C.HERE / \"examples\", extra=True)\n    assert r[\"ok\"] and r[\"minutes\"] == 150\n    assert [(x[\"case\"], x[\"total\"]) for x in r[\"rows\"][5:]] == [(\"big-search\", 10), (\"paper-code\", 10)]\n\n\ndef test_the_sizes_in_the_search_example_are_right():\n    chunks, dims = 10_000_000 * 3, 768\n    gb = [round(chunks * size / 1e9, 1) for size in (4 * dims + 8, 2 * dims + 8, dims // 8 + 8)]\n    text = (C.HERE / \"examples\" / \"big-search.md\").read_text()\n    assert gb == [92.4, 46.3, 3.1] and all(f\"{g} GB\" in text for g in gb)\n",
+   "run": "uv run python -m pytest -q tests/test_cases.py"
+  }
+ ],
+ "kotlin": "The five-part score is a small parser and two patterns per part. In Kotlin:\n\n```kotlin\nval parts = listOf(\"assumptions\", \"flow\", \"tests\", \"failures\", \"cost\")\n\nfun sections(text: String): Map<String, String> {\n    val out = mutableMapOf<String, String>(); var cur: String? = null\n    for (line in text.lines()) {\n        val m = Regex(\"\"\"^##\\s+(\\w+)\"\"\").find(line)\n        if (m != null) { cur = m.groupValues[1].lowercase(); out[cur] = \"\" }\n        else if (cur != null) out[cur] = out[cur] + line.lowercase() + \"\\n\"\n    }\n    return out\n}\n\nfun score(text: String, generic: Map<String, Regex>, specific: Map<String, Regex>): Map<String, Int> {\n    val sec = sections(text)\n    return parts.associateWith { p ->\n        val body = sec[p].orEmpty()\n        val gen = body.isNotBlank() && generic.getValue(p).containsMatchIn(body)\n        val spec = specific.getValue(p).containsMatchIn(body)\n        if (gen && spec) 2 else if (gen || spec) 1 else 0\n    }\n}\n```",
+ "mistake": "The usual mistake: spend the 20 minutes on boxes and arrows, and stop before tests and cost. Do this instead:\n\n- Write the assumptions first, with numbers.\n- Give every design the same five parts, in the same order.\n- Leave the last five minutes for failures and cost, and say a number for each.",
+ "tie_in": "Your team already writes a short design note before a change. It says what the change assumes, how it flows, how you test it, what fails and what it costs. A design case is the same note, written in 20 minutes and said out loud.",
+ "task": {
+  "title": "Run the full practice",
+  "steps": [
+   "Add the files from the Code section to `cases/`.",
+   "Write each case that is not credited in `cases/designs/`, one per sitting, with a 20-minute timer. Score it, and fix each part at 0 or 1.",
+   "Copy your passed incident and docs designs from the earlier lessons into `cases/designs/`, if you wrote them.",
+   "Write `cases/designs/talk.md`, and give the talk to a friend or a recording, with a timer.",
+   "Run `uv run python -m cases.score --designs cases/designs --done w13d10,w13d4` with the lessons that you finished."
+  ],
+  "done": "Every case shows pass or credited once, the talk shows 3 parts and 10 minutes or less, and the run ends with exit code 0."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a friend how you practice design cases. Name the five parts, say how a design passes, and explain the credit rule.",
+  "answer": "Each 20-minute design has five parts: assumptions, flow, tests, failures and cost. Each part scores 0, 1 or 2, and a design passes at 7 of 10 with no part at 0. Two cases come in earlier lessons, and a design that passed there counts once here, so I write it only one time. A ten-minute talk in three timed parts closes the practice, which takes 110 minutes, or 70 with both credits."
+ },
+ "recap": [
+  "Five cases, 20 minutes each, and a ten-minute talk: 110 minutes at least.",
+  "Every design has the same five parts: assumptions, flow, tests, failures and cost.",
+  "A part scores 2 when it makes the point that the case needs.",
+  "A design passes at 7 of 10 with no part at 0.",
+  "Two earlier cases are credited once, and only when their design passes.",
+  "Say the numbers out loud in the talk.",
+  "Two extra cases give more practice: calculate the size first, and write the checks before the code."
+ ],
+ "check": [
+  {
+   "q": "A design scores 8 of 10, but its Cost part is 0. Does it pass?",
+   "options": [
+    "Yes: 8 is above the pass mark of 7, so it passes",
+    "Yes, if the talk at the end passes on its own",
+    "Only with a credit from one of the earlier lessons",
+    "No: a part at 0 fails the design, even above 7"
+   ],
+   "answer": 3,
+   "why": "The pass rule is 7 of 10 with no part at 0. A design without a cost is not finished."
+  },
+  {
+   "q": "You finished Roll back a bad release, but you did not write the incident design there. What happens?",
+   "options": [
+    "It is scored as missing: a credit needs a passing design",
+    "It is credited, because the lesson is finished either way",
+    "The docs case is credited instead, as the other earlier case",
+    "The practice stops until you go back and write it there"
+   ],
+   "answer": 0,
+   "why": "The checker scores the earlier design again before it credits it. A finished lesson alone gives no credit."
+  },
+  {
+   "q": "What is the first thing to say in each of the three new cases?",
+   "options": [
+    "The model's name, its version and its context window",
+    "How many boxes the drawing has and where they go",
+    "Which part the model does and which part code does",
+    "The cloud provider and the region that it runs in"
+   ],
+   "answer": 2,
+   "why": "The model does the part that needs language, and code does the part that needs to be exact, such as totals and fee checks."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Incidents. Read [Managing incidents](https://sre.google/sre-book/managing-incidents/), and add the roles of an incident to your incident design.\n- Reviews. Read [How to do a code review](https://google.github.io/eng-practices/review/), and add one of its review rules to your code-review assistant.\n- Workflows. Read about [Temporal workflows](https://docs.temporal.io/workflows), and mark the steps in your workflow design that must be deterministic."
+ },
+ "sources": [
+  {
+   "title": "Managing incidents (Google SRE book)",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "book"
+  },
+  {
+   "title": "Postmortem culture: learning from failure (Google SRE book)",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "book"
+  },
+  {
+   "title": "How to do a code review (Google engineering practices)",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "docs"
+  },
+  {
+   "title": "Workflows (Temporal docs)",
+   "url": "https://docs.temporal.io/workflows",
+   "kind": "docs"
+  },
+  {
+   "title": "pgvector (README)",
+   "url": "https://github.com/pgvector/pgvector",
+   "kind": "docs"
+  },
+  {
+   "title": "PaperBench: Evaluating AI's Ability to Replicate AI Research (OpenAI)",
+   "url": "https://arxiv.org/abs/2504.01848",
+   "kind": "read"
+  }
+ ],
+ "before": [
+  {
+   "id": "w14d2",
+   "idea": "A 45-minute design of a RAG chatbot: numbers, the request path, failures and evals."
+  },
+  {
+   "id": "w13d10",
+   "idea": "A rollback stops the harm first, then restores and proves that the system is clean."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How to use 20 minutes for a design",
+   "How the five parts are scored",
+   "What the model does and what code does",
+   "How to give a ten-minute talk",
+   "Why the size of the data comes first",
+   "Why the checks come before the agent"
+  ],
+  "steps": [
+   {
+    "t": "Twenty minutes for one design",
+    "sec": 0,
+    "b": "The interviewer gives Zoe a prompt and 20 minutes for a design. She draws boxes and arrows, and the time ends before she mentions a test. So she practices with five small cases, each on the same clock. Two cases can come from earlier lessons, and each of them counts once.",
+    "c": [
+     "warn",
+     "The trap",
+     "Boxes and arrows use up the time before tests and cost."
+    ]
+   },
+   {
+    "t": "Five parts, each scored",
+    "sec": 1,
+    "b": "Each design now has the same five parts, from the assumptions to the cost. A checker gives each part up to 2 points, and a design passes at 7. This design has 8 points, but nothing about the cost. One empty part fails the full design.",
+    "c": [
+     "next",
+     "Rule",
+     "The same five parts, in the same order, every time."
+    ]
+   },
+   {
+    "t": "Split model and code",
+    "sec": 2,
+    "b": "Zoe first says which part the model does, and which part code does. The model does the language, so it drafts the review comments. Code does the exact part, so it runs the tests. And a person approves each comment before it goes out.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model does the language. Code does the part that must be exact."
+    ]
+   },
+   {
+    "t": "Ten minutes out loud",
+    "sec": 3,
+    "b": "Then she gives one design as a talk of ten minutes. Two minutes go to the problem and its numbers. Half of the talk goes to the flow and the failure that matters most. The last three minutes go to the tests, the cost and the next step.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A design without a number sounds like an opinion."
+    ]
+   },
+   {
+    "t": "Size before boxes",
+    "sec": 4,
+    "b": "An extra case asks for one search box over 10 million documents. Three chunks for each document make 30 million vectors. They need 92 gigabytes, or only 3 with one bit for each number. The filter runs in the database, so each user finds only their own documents.",
+    "c": [
+     "next",
+     "Rule",
+     "Calculate the size before you draw a box."
+    ]
+   },
+   {
+    "t": "Checks before the agent",
+    "sec": 5,
+    "b": "In the last case, an agent reads a paper and writes the code for it. But first, a researcher approves a list of yes or no checks. The agent can read these checks, and it cannot change them. It does a small run first, and only a good one starts the full run.",
+    "c": [
+     "insight",
+     "Key idea",
+     "\"Not reproduced\" is also a result."
+    ]
+   }
+  ]
+ },
+ "lead": "An interviewer gives Zoe a design prompt and starts a timer for 20 minutes. She knows the topic, but she draws boxes until the time ends. She never says how she tests the system or what it costs.",
+ "form": "one-video",
+ "video": "w14d9-concept"
+}

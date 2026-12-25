@@ -1,0 +1,159 @@
+{
+ "lesson": "w02d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Other words, no result",
+   "beats": [
+    {
+     "text": "Emma, a developer, types the words of a customer into the help search of her app."
+    },
+    {
+     "text": "The right page exists, but its title uses other words: payment declined."
+    },
+    {
+     "text": "The search compares only words, so it finds nothing."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Keyword search works in every demo that uses the right words."
+   ]
+  },
+  {
+   "title": "A place for each text",
+   "beats": [
+    {
+     "text": "An embedding model can read a text and turn it into a list of numbers."
+    },
+    {
+     "text": "This list is the place of the text on a map of meaning."
+    },
+    {
+     "text": "Emma does this one time for each help page, and saves the places."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The same text and the same model give the same numbers. Compute them once and store them."
+   ]
+  },
+  {
+   "title": "The nearest text wins",
+   "beats": [
+    {
+     "text": "Now Emma asks again, and the same model reads the question."
+    },
+    {
+     "text": "768 numbers come out, and they put a new pin on the map.",
+     "say": "Seven hundred sixty-eight numbers come out, and they put a new pin on the map."
+    },
+    {
+     "text": "The search returns the page with the nearest pin."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Each search by meaning asks one thing: which stored text is closest?"
+   ]
+  },
+  {
+   "title": "The angle is the score",
+   "beats": [
+    {
+     "text": "Each pin gets an arrow from the middle of the map."
+    },
+    {
+     "text": "The arrow to payment declined points almost the same way, so its score is near one."
+    },
+    {
+     "text": "The arrow to the password page points another way, so its score is low."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A score of 1 means the same direction. A score near 0 means unrelated."
+   ]
+  },
+  {
+   "title": "Pairs decide the places",
+   "beats": [
+    {
+     "text": "The model learned these places from pairs, such as a question and its answer."
+    },
+    {
+     "text": "In the training, the two pins of a pair move together, and other pins move away."
+    },
+    {
+     "text": "At the end, bills are in one corner, and recipes are in another one."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Similar means used in similar ways. It does not mean the same."
+   ]
+  },
+  {
+   "title": "Emma repairs the search",
+   "beats": [
+    {
+     "text": "Emma adds one column for the numbers to the table of the help pages."
+    },
+    {
+     "text": "A script sends each page through the model and into this column."
+    },
+    {
+     "text": "At each search, the question takes the same way, and the nearest page comes back first."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Key idea",
+    "One column, one script, one query, one test."
+   ]
+  },
+  {
+   "title": "Near is only a hint",
+   "beats": [
+    {
+     "text": "Went through, and did not go through: these two pins stand almost together."
+    },
+    {
+     "text": "Two ways to say that you pay a bill stand further apart."
+    },
+    {
+     "text": "So a high score is a hint, and Emma tests the search with real questions."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Rank by score first. Then test any limit on your own pairs."
+   ]
+  },
+  {
+   "title": "When to use embeddings",
+   "beats": [
+    {
+     "text": "An exact code goes to the search by words."
+    },
+    {
+     "text": "A question in own words goes to the search by meaning."
+    },
+    {
+     "text": "With both in one text, the two searches run together."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Use one model for the pages and the questions. If you change it, embed everything again."
+   ]
+  }
+ ]
+}

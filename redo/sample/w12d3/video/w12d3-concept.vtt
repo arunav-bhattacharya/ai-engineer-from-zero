@@ -1,0 +1,259 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.077
+Zoe has the plan for her bill helper, and now she must build it.
+
+00:00:05.777 --> 00:00:10.248
+The plan has five new parts, for example the data, the router and the trace.
+
+00:00:10.948 --> 00:00:13.909
+She can finish one part, and then start the next one.
+
+00:00:14.609 --> 00:00:17.201
+But then the first full run comes near the end.
+
+00:00:17.901 --> 00:00:21.680
+All five parts can fail at once, and she does not know where to look.
+
+00:00:22.380 --> 00:00:24.115
+So which part comes first?
+
+00:00:24.815 --> 00:00:26.131
+Keep that question in mind.
+
+00:00:28.331 --> 00:00:31.145
+Zoe remembers the first evening in her new flat.
+
+00:00:31.845 --> 00:00:35.825
+The rooms were empty, but she wanted to eat, to read and to sleep.
+
+00:00:36.525 --> 00:00:40.901
+A box was the table, a kettle made hot water, and a mattress lay on the floor.
+
+00:00:41.601 --> 00:00:43.965
+Nothing was nice, but the whole evening worked.
+
+00:00:44.665 --> 00:00:49.230
+In the next weeks, she replaced one thing at a time: first the bed, then the table.
+
+00:00:49.930 --> 00:00:52.104
+And each evening, the flat still worked.
+
+00:00:54.304 --> 00:00:56.606
+Zoe builds her helper in the same way.
+
+00:00:57.306 --> 00:01:01.722
+The evening is one full run: a message goes in, and an answer comes out.
+
+00:01:02.422 --> 00:01:07.283
+The box is a stub, a placeholder that gives a fixed answer until the real code exists.
+
+00:01:07.983 --> 00:01:11.436
+The real table that comes later is the real code in place of the stub.
+
+00:01:12.136 --> 00:01:17.448
+The name of this thin version is a walking skeleton: it is not complete, but it runs.
+
+00:01:19.648 --> 00:01:21.542
+Look at one turn of the skeleton.
+
+00:01:22.242 --> 00:01:25.093
+Zoe types a question: when does AutoPay run?
+
+00:01:25.793 --> 00:01:29.834
+The router, one cheap model call, puts a label on it: policy.
+
+00:01:30.534 --> 00:01:34.384
+The label picks a path, and the stub of this path gives its fixed answer.
+
+00:01:35.084 --> 00:01:39.429
+Then the code writes one line in a trace file, with the route and the time.
+
+00:01:40.129 --> 00:01:43.162
+It is a small answer, but the message went through the whole helper.
+
+00:01:45.362 --> 00:01:49.643
+Now Zoe puts a fake card number in a message, and she asks what she owes.
+
+00:01:50.343 --> 00:01:55.357
+The router says account, and the code reads three unpaid bills from the fake database.
+
+00:01:56.057 --> 00:01:59.484
+The trace line has the route, the time and the message.
+
+00:02:00.184 --> 00:02:03.206
+But in place of the card number, it has only a mark.
+
+00:02:03.906 --> 00:02:06.268
+A log must never hold a full card number.
+
+00:02:06.968 --> 00:02:10.888
+From now on, she replaces one stub at a time, and the helper still runs.
+
+00:02:13.088 --> 00:02:16.296
+The helper needs users and bills, and all of them are fake.
+
+00:02:16.996 --> 00:02:20.903
+One test says which user has the bill with the number one thousand and four.
+
+00:02:21.603 --> 00:02:25.689
+Zoe builds the database again, and now this bill belongs to another user.
+
+00:02:26.389 --> 00:02:29.456
+The test fails, but no line of the code changed.
+
+00:02:30.156 --> 00:02:31.390
+Only the data is different.
+
+00:02:33.590 --> 00:02:37.477
+Zoe uses Faker, a library that makes fake names and numbers.
+
+00:02:38.177 --> 00:02:41.684
+It picks them at random, and a seed is the start number for that choice.
+
+00:02:42.384 --> 00:02:45.991
+With the same seed, each run gives the same users and bills.
+
+00:02:46.691 --> 00:02:51.035
+But a new version of the library can give other names, also with the same seed.
+
+00:02:51.735 --> 00:02:55.809
+So she also pins the version: the project file holds its exact number.
+
+00:02:56.509 --> 00:03:00.006
+The seed and the version together keep the data the same on each run.
+
+00:03:02.206 --> 00:03:06.294
+One file makes all the tables that the helper needs, also those for later.
+
+00:03:06.994 --> 00:03:11.061
+So the next parts add code, and they do not change the tables.
+
+00:03:11.761 --> 00:03:15.894
+Each user has a card, but the table keeps only its last four digits.
+
+00:03:16.594 --> 00:03:19.633
+They come from test numbers that a payments company publishes.
+
+00:03:20.333 --> 00:03:23.341
+A full number that is not in the database can never leak from it.
+
+00:03:25.541 --> 00:03:29.855
+The router is a model, and a model can reply in a way that you do not expect.
+
+00:03:30.555 --> 00:03:34.004
+Zoe asks for one word: policy, account or other.
+
+00:03:34.704 --> 00:03:37.878
+But the router replies: this is about policy, or maybe account.
+
+00:03:38.578 --> 00:03:40.056
+Pause, and make a guess.
+
+00:03:43.056 --> 00:03:44.532
+Which path runs now?
+
+00:03:45.232 --> 00:03:48.291
+The third path runs, with the name other, because it takes no action.
+
+00:03:50.491 --> 00:03:52.705
+Look at the code that reads the reply.
+
+00:03:53.405 --> 00:03:57.711
+It makes all letters small, because a model does not always follow the case.
+
+00:03:58.411 --> 00:04:01.388
+Then it looks for each of the three labels in the reply.
+
+00:04:02.088 --> 00:04:04.799
+If it finds one label, it takes this path.
+
+00:04:05.499 --> 00:04:08.725
+If it finds two labels, or none, it returns other.
+
+00:04:09.425 --> 00:04:12.604
+A wrong guess can start a wrong action, but a polite handoff cannot.
+
+00:04:14.804 --> 00:04:17.607
+In the new flat, a box is always a box.
+
+00:04:18.307 --> 00:04:22.644
+The router is different, because it is a model, and it can still pick the wrong path.
+
+00:04:23.344 --> 00:04:26.926
+Zoe runs it with temperature zero, the least random setting.
+
+00:04:27.626 --> 00:04:31.018
+This makes the labels steadier, but it does not make them certain.
+
+00:04:31.718 --> 00:04:35.764
+So she sends ten messages of her own, and three of them are tricky.
+
+00:04:36.464 --> 00:04:39.174
+She counts the wrong labels before she builds the next part.
+
+00:04:41.374 --> 00:04:45.311
+A model can also fill in a form for the code, for example for a payment.
+
+00:04:46.011 --> 00:04:50.609
+A strict schema describes this form, and the API enforces it.
+
+00:04:51.309 --> 00:04:55.436
+Each field must be there, no other field may come, and the amount must be a number.
+
+00:04:56.136 --> 00:04:59.006
+Now the model asks for a payment of twenty thousand dollars.
+
+00:04:59.706 --> 00:05:01.497
+Does the strict schema stop it?
+
+00:05:02.197 --> 00:05:04.963
+No, because twenty thousand is a number like any other.
+
+00:05:07.163 --> 00:05:09.802
+The schema checks only the shape of the reply.
+
+00:05:10.502 --> 00:05:14.966
+It can say that the amount is a number, but it cannot set a highest amount.
+
+00:05:15.666 --> 00:05:17.959
+So this rule lives in the code of Zoe.
+
+00:05:18.659 --> 00:05:22.056
+The code compares the amount with the limit of ten thousand dollars.
+
+00:05:22.756 --> 00:05:27.561
+Twenty thousand is too much, so the code returns an error, and no money moves.
+
+00:05:28.261 --> 00:05:30.994
+The schema checks the shape, and the code checks the rules.
+
+00:05:33.194 --> 00:05:34.397
+Which part comes first?
+
+00:05:35.097 --> 00:05:39.695
+None of them, because Zoe first builds a thin slice of all the parts.
+
+00:05:40.395 --> 00:05:44.887
+It runs from end to end, and it writes a trace line for each turn.
+
+00:05:45.587 --> 00:05:47.752
+Then she replaces one stub at a time.
+
+00:05:48.452 --> 00:05:51.116
+The fake data has a seed and a pinned version.
+
+00:05:51.816 --> 00:05:55.026
+An unclear label goes to the path that takes no action.
+
+00:05:55.726 --> 00:05:57.609
+And each limit lives in the code.
+
+00:05:58.309 --> 00:06:00.245
+Now go to the task on the page.
+
+00:06:00.945 --> 00:06:05.260
+Build the skeleton, and send it five messages, one of them with a fake card number.
+
+00:06:05.960 --> 00:06:08.254
+Then look for this number in the trace file.

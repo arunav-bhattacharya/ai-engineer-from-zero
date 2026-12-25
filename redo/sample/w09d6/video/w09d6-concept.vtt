@@ -1,0 +1,292 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.274
+Max wrote the agent of a bill app by hand.
+
+00:00:03.974 --> 00:00:07.314
+He wrote the loop that calls the model and runs the tools.
+
+00:00:08.014 --> 00:00:11.803
+He wrote the approval step, and he made the run survive a crash.
+
+00:00:12.503 --> 00:00:14.839
+Then a teammate asks why.
+
+00:00:15.539 --> 00:00:18.223
+A framework gives all of this in one import.
+
+00:00:18.923 --> 00:00:22.187
+Max wants to say that it depends, but that is not an answer.
+
+00:00:22.887 --> 00:00:26.808
+So when does a framework earn its place, and when is your own loop better?
+
+00:00:27.508 --> 00:00:28.809
+Keep that question in mind.
+
+00:00:31.009 --> 00:00:34.504
+An agent framework is a library that packs the parts of an agent for you.
+
+00:00:35.204 --> 00:00:39.469
+Most of them offer a tool loop, some memory, and pauses for approval.
+
+00:00:40.169 --> 00:00:42.131
+Many also record each model call.
+
+00:00:42.831 --> 00:00:45.567
+Max already owns these parts, and they are short.
+
+00:00:46.267 --> 00:00:48.064
+His loop is about fifty lines.
+
+00:00:48.764 --> 00:00:52.067
+The approval step and the durable run are about a hundred lines each.
+
+00:00:54.267 --> 00:00:56.442
+Think of Max when he rents a furnished flat.
+
+00:00:57.142 --> 00:01:01.000
+He moves in fast, because the table, the chair and the lamp are there already.
+
+00:01:01.700 --> 00:01:05.854
+Somebody else chose them, and somebody else put the wires behind the walls.
+
+00:01:06.554 --> 00:01:08.667
+A framework is a flat like that.
+
+00:01:09.367 --> 00:01:12.544
+The furniture is the loop, the memory and the approvals.
+
+00:01:13.244 --> 00:01:16.506
+The wires are the texts that the framework sends to the model.
+
+00:01:18.706 --> 00:01:21.540
+One evening, the lamp in this flat flickers.
+
+00:01:23.540 --> 00:01:27.959
+Max did not put in its wire, so he can only guess where the wire goes.
+
+00:01:28.659 --> 00:01:30.855
+An agent can surprise him in the same way.
+
+00:01:31.555 --> 00:01:35.398
+It does something strange, and the cause is a text that Max never saw.
+
+00:01:37.598 --> 00:01:39.737
+So what does Max lose with a framework?
+
+00:01:40.437 --> 00:01:41.967
+He loses sight of some choices.
+
+00:01:42.667 --> 00:01:48.342
+For example, in the Open AI agents library, one agent can pass the conversation to another agent.
+
+00:01:49.042 --> 00:01:50.892
+The model sees this as an extra tool.
+
+00:01:51.592 --> 00:01:54.721
+Its name and description come from the library, not from Max.
+
+00:01:55.421 --> 00:01:57.515
+The model reads that text on every call.
+
+00:01:59.715 --> 00:02:04.804
+Anthropic gives the same advice in its guide on agents: start with direct calls to the model.
+
+00:02:05.504 --> 00:02:06.719
+It does not say never.
+
+00:02:07.419 --> 00:02:11.008
+So before you trust a framework, log the exact request that it sends.
+
+00:02:13.208 --> 00:02:14.800
+Max tries LangGraph first.
+
+00:02:15.500 --> 00:02:17.537
+LangGraph draws an agent as a graph.
+
+00:02:18.237 --> 00:02:21.002
+Each node is a step, and each edge says what runs next.
+
+00:02:21.702 --> 00:02:24.717
+A part called the checkpointer saves the state after each step.
+
+00:02:25.417 --> 00:02:29.604
+Max builds three steps: propose a payment, wait for a yes, and pay.
+
+00:02:30.304 --> 00:02:33.460
+At the waiting step, the run stops and its state is saved.
+
+00:02:34.160 --> 00:02:36.399
+Later the yes arrives, and the run continues.
+
+00:02:38.999 --> 00:02:40.653
+Pause, and make a guess.
+
+00:02:43.653 --> 00:02:47.732
+Where does the waiting step continue: at the line where it stopped, or somewhere else?
+
+00:02:49.632 --> 00:02:51.644
+It starts again from its first line.
+
+00:02:52.344 --> 00:02:55.420
+In the lab, the step prints its first line two times.
+
+00:02:56.120 --> 00:02:57.503
+A print does no harm.
+
+00:02:58.203 --> 00:03:01.002
+But a write above the pause also happens two times.
+
+00:03:03.202 --> 00:03:05.512
+So put each write after the pause.
+
+00:03:06.212 --> 00:03:09.344
+Or give it a key, so that the second write changes nothing.
+
+00:03:10.044 --> 00:03:14.176
+And do not keep the saved state in memory only, because a restart loses it.
+
+00:03:16.376 --> 00:03:18.860
+The big model companies have libraries of their own.
+
+00:03:19.560 --> 00:03:21.686
+They look similar, but they do different jobs.
+
+00:03:22.386 --> 00:03:26.153
+The one from Open AI is a light loop, and you bring the tools.
+
+00:03:26.853 --> 00:03:30.803
+It adds handoffs, where one agent passes the conversation to another agent.
+
+00:03:31.503 --> 00:03:35.104
+It also adds guardrails, which are checks on the input or the output.
+
+00:03:35.804 --> 00:03:39.339
+One of Max's agents can pass a question about refunds to another agent.
+
+00:03:41.539 --> 00:03:43.940
+The one from Anthropic brings its own tools.
+
+00:03:44.640 --> 00:03:48.833
+It has the loop and the tools of Claude Code, the coding agent for the terminal.
+
+00:03:49.533 --> 00:03:52.773
+So it can read files, change files and run commands.
+
+00:03:53.473 --> 00:03:56.794
+Before each tool call, a permission system checks the call.
+
+00:03:57.494 --> 00:03:58.933
+So the choice follows the work.
+
+00:03:59.633 --> 00:04:02.742
+If your agent has its own business tools, the first one fits.
+
+00:04:03.442 --> 00:04:06.972
+If your agent works on files and code, start with the second one.
+
+00:04:09.172 --> 00:04:11.309
+Max's services do not run on Python.
+
+00:04:12.009 --> 00:04:16.119
+They run on Quarkus, in Kotlin, and Temporal keeps the long jobs alive.
+
+00:04:16.819 --> 00:04:19.093
+For such a team, the least new work is a pair.
+
+00:04:19.793 --> 00:04:23.509
+Quarkus LangChain4j makes the model call a normal part of a service.
+
+00:04:24.209 --> 00:04:28.005
+You write an interface, and the library writes the code that calls the model.
+
+00:04:28.705 --> 00:04:31.371
+Temporal keeps each run alive, as it does today.
+
+00:04:33.571 --> 00:04:34.789
+Other choices exist.
+
+00:04:35.489 --> 00:04:38.709
+Koog comes from JetBrains, and it is made for Kotlin first.
+
+00:04:39.409 --> 00:04:42.325
+Spring AI is the natural pick for a team on Spring Boot.
+
+00:04:43.025 --> 00:04:44.208
+Be careful with the versions.
+
+00:04:44.908 --> 00:04:49.337
+One LangChain4j module for agents is still experimental, and its docs say so.
+
+00:04:50.037 --> 00:04:52.452
+Even the sources disagree on the latest release.
+
+00:04:53.152 --> 00:04:55.652
+Pick the tools that your team can already run and debug.
+
+00:04:57.852 --> 00:04:59.646
+Now Max can answer his teammate.
+
+00:05:00.346 --> 00:05:02.478
+He starts with the job, and the choice follows.
+
+00:05:03.178 --> 00:05:06.467
+To learn, write your own loop, because you see every message.
+
+00:05:07.167 --> 00:05:09.868
+For a mostly fixed workflow in Python, take LangGraph.
+
+00:05:10.568 --> 00:05:13.415
+For work on files and code, take the Claude library.
+
+00:05:15.615 --> 00:05:19.094
+Max's agent moves money, and every step needs a record.
+
+00:05:19.794 --> 00:05:24.601
+So his answer is his own loop inside Temporal, or a framework that runs through Temporal.
+
+00:05:25.301 --> 00:05:27.768
+But a framework does not make an agent reliable by itself.
+
+00:05:28.468 --> 00:05:31.063
+Three things do that, and Max already built them.
+
+00:05:31.763 --> 00:05:33.217
+The run survives a crash.
+
+00:05:33.917 --> 00:05:36.214
+A person approves each payment, in code.
+
+00:05:36.914 --> 00:05:38.315
+And tests check the results.
+
+00:05:39.015 --> 00:05:40.301
+Pick any loop for the job.
+
+00:05:41.001 --> 00:05:44.439
+Keep the approvals, the durable run and the tests under your own control.
+
+00:05:46.639 --> 00:05:48.551
+When does a framework earn its place?
+
+00:05:49.251 --> 00:05:53.833
+When it gives you one specific feature that you need, and you can see what it sends to the model.
+
+00:05:54.533 --> 00:05:55.884
+Start with your own loop.
+
+00:05:56.584 --> 00:05:58.712
+Log the exact request of any framework.
+
+00:05:59.412 --> 00:06:02.275
+In LangGraph, put each write after the pause.
+
+00:06:02.975 --> 00:06:06.233
+And keep approvals, durability and tests in your own hands.
+
+00:06:08.433 --> 00:06:10.245
+Now go to the lab on the page.
+
+00:06:10.946 --> 00:06:15.624
+Run the small graph, count how many times the waiting step starts, and explain why.

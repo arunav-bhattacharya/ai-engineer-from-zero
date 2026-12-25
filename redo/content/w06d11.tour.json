@@ -1,0 +1,124 @@
+{
+ "lesson": "w06d11",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d11.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The upload does not wait",
+   "beats": [
+    {
+     "text": "Olivia uploads a help page, and the site makes her wait for a slow model."
+    },
+    {
+     "text": "So the site now saves the page, puts a job in a queue, and lets her go."
+    },
+    {
+     "text": "A worker takes the job later, and fills the search index."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The user waits for the save, not for the model."
+   ]
+  },
+  {
+   "title": "One job, one worker",
+   "beats": [
+    {
+     "text": "Two workers look at the queue at the same moment, and both take job 1.",
+     "say": "Two workers look at the queue at the same moment, and both take job one."
+    },
+    {
+     "text": "In our test, 169 of 200 jobs ran more than one time.",
+     "say": "In our test, one hundred and sixty-nine of two hundred jobs ran more than one time."
+    },
+    {
+     "text": "So a worker now locks its job, and the other worker takes the next one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Remember",
+    "The lock belongs to the job, and it ends after a time limit."
+   ]
+  },
+  {
+   "title": "The same job comes twice",
+   "beats": [
+    {
+     "text": "One worker saves three chunks, and it stops before it deletes the job."
+    },
+    {
+     "text": "The job comes back, the second worker runs it again, and now the index has six chunks."
+    },
+    {
+     "text": "With a fixed name for each chunk, the second run replaces them, and three stay three."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Accept that a job runs two times, and make the second run harmless."
+   ]
+  },
+  {
+   "title": "Retry, then move it away",
+   "beats": [
+    {
+     "text": "Then a broken page arrives, and the worker cannot read it."
+    },
+    {
+     "text": "The worker waits longer after each try, and other pages go in between."
+    },
+    {
+     "text": "After three tries, the job goes to a place for dead jobs, with its error."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "With no limit, a broken file runs again without end."
+   ]
+  },
+  {
+   "title": "Near copies in the search",
+   "beats": [
+    {
+     "text": "Olivia uploads the same page for four brands, and the copies fill the top of the search."
+    },
+    {
+     "text": "So the worker finds each near copy, and it saves only a link."
+    },
+    {
+     "text": "It also compares the numbers, so a fee of $25 and a fee of $30 both stay.",
+     "say": "It also compares the numbers, so a fee of twenty-five dollars and one of thirty both stay."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "\"You can\" and \"you cannot\" are almost the same text."
+   ]
+  },
+  {
+   "title": "The same parts in the cloud",
+   "beats": [
+    {
+     "text": "In the cloud, the queue can be SQS, and the worker can be Lambda.",
+     "say": "In the cloud, the queue can be S Q S, and the worker can be Lambda."
+    },
+    {
+     "text": "A Kafka partition has only one position, so one bad record stops the rest."
+    },
+    {
+     "text": "Your code moves the bad record away, and then the page of Olivia goes in."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A queue takes out one job. A partition moves one position."
+   ]
+  }
+ ]
+}

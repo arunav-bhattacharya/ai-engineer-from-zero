@@ -1,0 +1,82 @@
+# .devcontainer/compose.yaml: the Linux path. Three services on one private network.
+#   dev       your shell: Python 3.13, uv and the locked libraries
+#   ollama    the local model server (CPU only here; see the note below)
+#   postgres  Postgres 18 with pgvector, as in the main compose.yaml
+# VS Code starts it with "Reopen in Container". Without VS Code:
+#   docker compose -f .devcontainer/compose.yaml up -d --build
+#   docker compose -f .devcontainer/compose.yaml exec dev bash
+# No port is published, so nothing clashes with services on your computer and nothing is open
+# to your network. Inside the dev container, Ollama is at ollama:11434 and Postgres at postgres:5432.
+# GPU: Docker Desktop on a Mac gives a container no GPU, so the model runs on the CPU.
+# On Linux with an NVIDIA card, add the gpus line under ollama (not measured by the course).
+name: aifz-dev
+
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    volumes:
+      - ..:/workspace:cached
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      DATABASE_URL: postgresql://course:course@postgres:5432/course
+      LLM_PROVIDER: ollama
+      AIFZ_DEVCONTAINER: "1"
+    command: sleep infinity
+    depends_on:
+      ollama:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:0.40.22
+    # Start the server, then pull each model once. The models stay in the volume.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve & pid=$$!
+        until ollama list >/dev/null 2>&1; do sleep 1; done
+        for m in $${PULL_MODELS}; do ollama list | grep -q "^$$m" || ollama pull "$$m"; done
+        # Fewer CPU threads: with one thread per core, the threads wait for each other, and a busy
+        # computer makes the model very slow (measured: 0.2 tokens per second with 12, 8 with 4).
+        for m in $${PULL_MODELS}; do
+          printf 'FROM %s\nPARAMETER num_thread %s\n' "$$m" "$${NUM_THREAD}" > /tmp/Modelfile
+          ollama create "$$m" -f /tmp/Modelfile >/dev/null
+        done
+        touch /tmp/ready
+        wait $$pid
+    environment:
+      PULL_MODELS: ${PULL_MODELS:-qwen3.5:4b nomic-embed-text}
+      NUM_THREAD: ${NUM_THREAD:-4}
+      OLLAMA_KEEP_ALIVE: 30m  # a load from disk takes minutes on the CPU, so keep the model in memory longer
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 720            # the first start downloads about 4 GB, so wait up to an hour
+    # deploy:                 # Linux + NVIDIA only (not measured): needs the NVIDIA Container Toolkit
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+      POSTGRES_DB: course
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d course"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  ollama:
+  pgdata:

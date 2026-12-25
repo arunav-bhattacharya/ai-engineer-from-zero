@@ -1,0 +1,63 @@
+# A new computer, a new site
+
+## The computer
+
+Run `python3 $CV DIR doctor`. It says what is missing. Ask him before you install: `setup` downloads Python packages, playwright-core, and at the first use the voice model and the speech model (about 4 GB).
+
+| Need | For | Where it works |
+|---|---|---|
+| ffmpeg, Node 20 or newer, Google Chrome | Stills, checks, the video | macOS, Linux |
+| numpy, scipy | The score | All |
+| faster-whisper, soundfile | The time of each word, the speech check | All |
+| mlx-audio and the my-clone-voices skill | The voice | A Mac with Apple Silicon |
+
+The Python packages go into `~/.cache/concept-video/venv`. If this computer already has them in another place, name that place in `cv.json` and download nothing.
+
+**A second Mac.** It can record or render one video while this one does another. Copy the story folder and the work folder with `rsync`, run the stage there over `ssh`, and copy the result back. Never copy a story folder back over the one that a writer changes. Keep the second Mac on power, and ask him before the first use.
+
+No Apple Silicon: run `voice` on his Mac, copy the folder `voice/` of the work folder, and go on here. The other stages do not need the voice model.
+
+## The site
+
+Put one `cv.json` above the folders of the videos. All keys can stay out; these are the ones that a site usually sets:
+
+```json
+{
+  "work": "../.work/{lesson}",
+  "publish": "../web/video/{lesson}",
+  "limit_mb": 48,
+  "pace": 212,
+  "python": {"voice": "~/.cache/concept-video/venv/bin/python"},
+  "say": {"SQL": "sequel"},
+  "avoid": "\\bchapter \\d+\\b",
+  "shared": ["cast.js"],
+  "font": "Open Runde",
+  "page": "#FFFFFF"
+}
+```
+
+- Paths start at the folder of `cv.json`. `{lesson}` and `{slug}` come from `story.json`.
+- Put the work folder into `.gitignore`: it holds the takes and the parts, a few hundred MB for each video. Put `story.json`, `scenes.js` and `parts.js` into git.
+- `shared`: script files of the site that each video loads before its own `parts.js`, for example the looks of the cast.
+- `font`, `page`: the look of all films of the site. The values above are the standard, so a site can leave them out. The engine keeps the font files in `~/.cache/concept-video/fonts`. Any font of Google Fonts works by its name. Never use an Apple system font in a film that others see.
+- `CV_FONT` and `CV_PAGE` in the shell change both for one try.
+- `limit_mb`: the largest film file, in MiB. 48 keeps the light compression of a film in 1440p and stays under the warning of GitHub (50). Cloudflare takes a static file only up to 25 MiB: cut the film into pieces of 8 MiB for the upload and join them in the worker (in AI Engineer from zero: `redo/pipeline/pieces.py` and `joined()` in `worker/index.js`; tested in Chrome and with the engine of Safari, no pause at a cut). Without such a worker set 24: then `publish` makes the file smaller until it fits.
+- `publish` writes `<slug>.mp4`, `.vtt`, `.jpg` and `.json` (title, claim, length). The clean video has no captions in the picture, because the player of the site shows the `.vtt`. `review` has them in the picture, because he watches it as a file on his phone.
+- A video file over 30 MiB does not reach his phone. Make a smaller copy with `-crf 24`.
+- Use the player in `engine/player/`: copy `player.js` and `player.css` to the site, and call `VideoPlayer.playlist(frame, items, options)`. The top of `player.js` tells how. If the site has a player already, give it the same behavior. Each video of the site must have the same player.
+- The controls lie in the picture, as on YouTube: a large play button on the poster, a thin line for the place, play, next, sound, time, captions, speed and full screen. No row of buttons goes under the video. A mouse move or a touch shows them. They go away after 2.5 to 3 seconds while the video plays, and they stay while it is paused. A click on the picture plays or pauses on a computer. On a phone, two quick touches on a side go 10 seconds back or forward.
+- In full screen, the name of the video shows with the controls, at the top left. It does not show at the start of a video.
+- One `<video>` element plays each video of a playlist: change its `src`, its poster and its `<track>`. The frame around it goes to full screen, not the `<video>`. Thus the full screen, the controls and the name stay when the next video starts.
+- Full screen follows the way the phone is held, upright or on its side. Do not turn the picture and do not lock the screen.
+- On an iPhone, always keep your own controls and the name. Safari and Chrome there give a page box no full screen, and the full screen of a `<video>` (`webkitEnterFullscreen`) has the controls of Apple. So the frame covers the window (`fvOpen` in `player.js`). In a browser tab a small bar of the browser stays. Let the invisible page behind the video scroll, because a swipe up makes that bar small, and make the page black, because the bar takes its color.
+- To lose the bar too, let the site open from the Home Screen: a `manifest.webmanifest` with `"display": "standalone"` and `"scope": "/"`, without `start_url` (the icon opens the page where it was made), an `apple-touch-icon` of 180 px, and both links in the head of each page. The controls keep clear of the camera with `env(safe-area-inset-*)`. The progress of the learner is kept apart from the browser, so tell the learner to export and import it.
+- Test the phone with an iPhone user agent and with no full screen for page boxes, then on a real iPhone. Ask where the tester opened it: in a tab or from the Home Screen.
+- Give each video a "Mark as watched" button under the player and a tick in the playlist. The site marks a video after 90%. The learner can also mark it, or take the mark back, and the count changes at once. When the learner takes a mark back, also forget the parts that played. If not, the video is marked again after one second.
+- The pace is already in the voice, so the player starts a concept video at 1x and shows it as 1x: never write 0.95 on the site. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
+
+## Many videos
+
+- First a list of all analogies in one table (the real thing, the story, why it is true), and one OK from him.
+- Then one video at a time from start to end, or two or three writers at the same time, each with its own folder. New shared objects go into one file for each place, so that two writers never change the same file.
+- The heavy steps wait for each other by themselves (the locks in `cv.json`), so two sessions cannot overload the computer.
+- Publish in small groups, and after each group tell him what is live and what is left.

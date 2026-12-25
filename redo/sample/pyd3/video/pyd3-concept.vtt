@@ -1,0 +1,298 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.908
+A partner sends payments to Victor's service, and his Python code adds a small fee to each one.
+
+00:00:06.608 --> 00:00:11.114
+One payment is a hundred dollars, and the fee is one dollar and fifty cents.
+
+00:00:11.814 --> 00:00:15.154
+The report shows a total of one thousand and one point five.
+
+00:00:15.854 --> 00:00:17.028
+No error came.
+
+00:00:17.728 --> 00:00:21.272
+And each function in the code has types, so Victor trusted it.
+
+00:00:21.972 --> 00:00:24.555
+How can a wrong value go through code with types?
+
+00:00:25.255 --> 00:00:26.279
+And who can stop it?
+
+00:00:26.979 --> 00:00:28.524
+Keep these two questions in mind.
+
+00:00:30.724 --> 00:00:32.286
+Victor opens the function.
+
+00:00:32.986 --> 00:00:35.890
+The amount has the type float, a number with decimals.
+
+00:00:36.590 --> 00:00:38.006
+The line looks like Kotlin.
+
+00:00:38.706 --> 00:00:42.248
+But the amount came in as a text, and the fee was also a text.
+
+00:00:42.948 --> 00:00:44.722
+Pause, and make a guess.
+
+00:00:47.722 --> 00:00:49.490
+What does Python do at the call?
+
+00:00:51.690 --> 00:00:52.914
+It lets the call through.
+
+00:00:53.614 --> 00:00:57.098
+The types in Python are type hints, and a hint is only a note.
+
+00:00:57.798 --> 00:01:01.569
+Inside the function, the plus sign meets two texts, and it joins them.
+
+00:01:02.269 --> 00:01:07.369
+One hundred and one point five, side by side, look like one thousand and one point five.
+
+00:01:08.069 --> 00:01:10.611
+Python ignores type hints when the code runs.
+
+00:01:12.811 --> 00:01:16.089
+A type hint is like the label on a box in a warehouse.
+
+00:01:16.789 --> 00:01:20.485
+The label says plates, so the worker knows how to carry the box.
+
+00:01:21.185 --> 00:01:24.724
+But this box contains stones, and its label is wrong.
+
+00:01:25.424 --> 00:01:28.968
+Nobody at the door opens it, so the wrong box goes to the shelf.
+
+00:01:29.668 --> 00:01:32.018
+The label is useful, but it stops nothing.
+
+00:01:34.218 --> 00:01:35.519
+So who reads the hints?
+
+00:01:36.219 --> 00:01:38.994
+A separate tool does it, before the program starts.
+
+00:01:39.694 --> 00:01:41.305
+It is called a type checker.
+
+00:01:42.005 --> 00:01:46.740
+It compares each call with the hints, and it reports each call that does not fit.
+
+00:01:47.440 --> 00:01:49.338
+Victor runs the checker on his file.
+
+00:01:50.038 --> 00:01:53.508
+It finds two errors in one line, because both values are texts.
+
+00:01:54.208 --> 00:01:56.565
+He repairs the call, and the total is right.
+
+00:01:58.765 --> 00:02:01.721
+Your editor can do the same check while you type.
+
+00:02:02.421 --> 00:02:06.882
+So the checker does a part of the work that the Kotlin compiler does for you.
+
+00:02:07.582 --> 00:02:09.444
+But Python does not start it.
+
+00:02:10.144 --> 00:02:12.686
+A hint is useful only when a tool reads it.
+
+00:02:14.886 --> 00:02:17.215
+Next, one biller has no name.
+
+00:02:17.915 --> 00:02:20.947
+In Kotlin, Victor writes a question mark after the type.
+
+00:02:21.647 --> 00:02:24.824
+In Python, he writes that the value is a text or None.
+
+00:02:25.524 --> 00:02:28.457
+The checker then asks for the same care as Kotlin.
+
+00:02:29.157 --> 00:02:31.143
+Victor's code writes the name in capital letters.
+
+00:02:31.844 --> 00:02:34.966
+If the name is None, the program stops with an error.
+
+00:02:35.666 --> 00:02:37.528
+The checker finds this fault without a run.
+
+00:02:39.728 --> 00:02:42.491
+The repair is a check at the top of the function.
+
+00:02:43.191 --> 00:02:47.118
+If the name is None, the function returns the word "unknown".
+
+00:02:47.818 --> 00:02:50.925
+After that line, the checker knows that the name is a text.
+
+00:02:51.625 --> 00:02:53.185
+This is called narrowing.
+
+00:02:53.885 --> 00:02:57.453
+Say in the type that a value can be None, and check for None first.
+
+00:02:59.653 --> 00:03:02.359
+The checker sees only Victor's own code.
+
+00:03:03.059 --> 00:03:05.674
+It cannot see the data that the partner sends tomorrow.
+
+00:03:06.374 --> 00:03:08.798
+That data needs a check while the program runs.
+
+00:03:09.498 --> 00:03:10.895
+Victor makes a test.
+
+00:03:11.595 --> 00:03:16.479
+He takes a row with the word "oops" as the amount, and he gives it to three kinds of records.
+
+00:03:17.179 --> 00:03:20.110
+The first is a typed dict, a plain dict with hints.
+
+00:03:20.810 --> 00:03:21.746
+The row goes in.
+
+00:03:22.446 --> 00:03:25.911
+The second is a dataclass, the data class of Python.
+
+00:03:26.611 --> 00:03:28.016
+The row goes in again.
+
+00:03:28.716 --> 00:03:31.141
+The third is a model from the library Pydantic.
+
+00:03:31.841 --> 00:03:34.798
+It checks each field, and it refuses the row at once.
+
+00:03:36.998 --> 00:03:38.783
+So the source of the data decides.
+
+00:03:39.483 --> 00:03:43.081
+For values that your own code builds, a dataclass is enough.
+
+00:03:43.781 --> 00:03:45.944
+For data from outside, use a Pydantic model.
+
+00:03:46.644 --> 00:03:49.868
+The reply of an AI model is also data from outside.
+
+00:03:50.568 --> 00:03:54.257
+Check outside data once, at the door, and then pass the checked object on.
+
+00:03:56.457 --> 00:03:59.198
+Now the warehouse gets a receiving desk at the door.
+
+00:03:59.898 --> 00:04:03.070
+Each box from outside stops there, and the worker opens it.
+
+00:04:03.770 --> 00:04:05.860
+She compares the content with the order.
+
+00:04:06.560 --> 00:04:08.251
+A good box goes to the shelf.
+
+00:04:08.951 --> 00:04:12.480
+A bad box goes back, with a list of all its faults.
+
+00:04:14.680 --> 00:04:17.283
+Think of the Pydantic model as a receiving desk.
+
+00:04:17.983 --> 00:04:20.706
+Each payment stops there, and somebody opens it.
+
+00:04:21.406 --> 00:04:22.991
+The desk does two jobs.
+
+00:04:23.691 --> 00:04:25.377
+First, it converts what is safe.
+
+00:04:26.077 --> 00:04:29.346
+The amount arrives as a text, and it becomes an exact number.
+
+00:04:30.046 --> 00:04:32.196
+A date in a text becomes a real date.
+
+00:04:32.896 --> 00:04:35.192
+Second, it applies the rules of each field.
+
+00:04:35.892 --> 00:04:38.686
+The amount must be above zero, with two decimals at most.
+
+00:04:39.386 --> 00:04:41.666
+The status must be one of three words.
+
+00:04:43.866 --> 00:04:47.998
+The same model can read JSON text, and it can write it again.
+
+00:04:48.698 --> 00:04:51.951
+By default, it ignores a field that it does not know.
+
+00:04:52.651 --> 00:04:55.223
+You can also tell it to refuse such a field.
+
+00:04:55.923 --> 00:04:59.607
+Later in the course, you give a model like this to an AI service.
+
+00:05:00.307 --> 00:05:02.876
+Then the reply comes back as a checked object.
+
+00:05:03.576 --> 00:05:07.657
+Write the rules one time, in the model, and each payment gets the same check.
+
+00:05:09.857 --> 00:05:12.238
+Now a payment arrives that breaks four rules.
+
+00:05:12.938 --> 00:05:16.669
+Victor expects one error, then a repair, and then the next error.
+
+00:05:17.369 --> 00:05:19.973
+He gets one error with a list of all four faults.
+
+00:05:20.673 --> 00:05:24.679
+For each fault, it names the field, and it says what is wrong there.
+
+00:05:25.379 --> 00:05:28.795
+Text that is not correct JSON gives the same type of error.
+
+00:05:30.995 --> 00:05:35.488
+Victor sends the list back to the partner, and they can repair everything in one step.
+
+00:05:36.188 --> 00:05:38.373
+An AI model can use the same list.
+
+00:05:39.073 --> 00:05:44.420
+When its reply fails the check, your code sends the messages back, and it asks for a new reply.
+
+00:05:45.120 --> 00:05:48.055
+One clear list of faults saves many rounds of repair.
+
+00:05:50.255 --> 00:05:52.731
+How did a wrong value go through code with types?
+
+00:05:53.431 --> 00:05:56.265
+The types were only hints, and nobody checked them.
+
+00:05:56.965 --> 00:06:00.021
+Let a type checker read your own code before it runs.
+
+00:06:00.721 --> 00:06:03.957
+Check outside data at the door, with a model that has rules.
+
+00:06:04.657 --> 00:06:08.357
+After that, the total of one thousand and one cannot come back.
+
+00:06:10.557 --> 00:06:14.460
+Now go to the page, and run the small program with the fault.
+
+00:06:15.160 --> 00:06:16.884
+Then let the type checker find it.

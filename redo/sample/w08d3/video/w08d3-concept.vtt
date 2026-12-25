@@ -1,0 +1,247 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.778
+Max pays two bills with an app, and he asks its assistant about them.
+
+00:00:05.478 --> 00:00:09.716
+Did both payments go through, and if one failed, how much is still due?
+
+00:00:10.416 --> 00:00:14.459
+The assistant says that one payment failed, and that five hundred dollars are due.
+
+00:00:15.159 --> 00:00:18.302
+But the real amount is forty-one dollars and seventy-five cents.
+
+00:00:19.002 --> 00:00:21.927
+The app looked up both payments, but it did not read the bill.
+
+00:00:24.127 --> 00:00:26.982
+Can the app plan all its lookups before the start?
+
+00:00:27.682 --> 00:00:29.483
+First it looks up both payments.
+
+00:00:30.183 --> 00:00:32.270
+If both went through, the answer is ready.
+
+00:00:32.970 --> 00:00:35.690
+If one failed, the app must also read the bill.
+
+00:00:36.390 --> 00:00:39.241
+Only the first result says which bill that is.
+
+00:00:39.941 --> 00:00:42.559
+So nobody knows the number of steps before the start.
+
+00:00:44.759 --> 00:00:47.713
+Max knows the same problem from a car workshop.
+
+00:00:48.413 --> 00:00:50.839
+His car makes a noise, and nobody knows the cause.
+
+00:00:51.539 --> 00:00:53.991
+The mechanic cannot list all the tests in the morning.
+
+00:00:54.691 --> 00:00:58.023
+The result of the first test shows what to test next.
+
+00:00:58.723 --> 00:01:02.769
+But somebody must stop the work in time, and somebody must check the price.
+
+00:01:04.969 --> 00:01:06.890
+This is the job of the service desk.
+
+00:01:07.590 --> 00:01:09.999
+The desk writes the noise on a job card.
+
+00:01:10.699 --> 00:01:14.411
+It also writes a limit: two hours, because Max agreed to two.
+
+00:01:15.111 --> 00:01:16.823
+Then the card goes to the mechanic.
+
+00:01:17.523 --> 00:01:21.023
+The mechanic picks the tests, but the desk owns the job.
+
+00:01:23.222 --> 00:01:27.290
+The mechanic reads the card and picks the first test, a short drive.
+
+00:01:27.990 --> 00:01:31.902
+The result goes on the card: the noise comes only with the brakes.
+
+00:01:32.602 --> 00:01:36.255
+The desk looks at the clock: twenty minutes, so the work can go on.
+
+00:01:36.955 --> 00:01:41.040
+The mechanic reads the full card again, and the next test is the front wheel.
+
+00:01:41.740 --> 00:01:44.348
+The brake pads are thin, and this is the cause.
+
+00:01:46.548 --> 00:01:48.311
+How much are new brake pads?
+
+00:01:49.011 --> 00:01:51.775
+About one hundred fifty dollars, the mechanic says from memory.
+
+00:01:52.475 --> 00:01:56.644
+The desk does not trust a price from memory, and it looks in the price list.
+
+00:01:57.344 --> 00:01:59.157
+The list says one hundred eighty dollars.
+
+00:01:59.857 --> 00:02:03.432
+Only then does the desk call Max, with the right price.
+
+00:02:05.632 --> 00:02:07.699
+An app can work in the same way.
+
+00:02:08.399 --> 00:02:11.913
+The mechanic is the model, because it picks the next step.
+
+00:02:12.613 --> 00:02:15.703
+The desk is your code, because it owns the job.
+
+00:02:16.403 --> 00:02:20.539
+The job card is the list of messages, and the tests are the tools.
+
+00:02:21.239 --> 00:02:23.282
+The two hours are the limits of the run.
+
+00:02:23.982 --> 00:02:26.565
+And the price list is the check of the answer.
+
+00:02:28.765 --> 00:02:30.449
+This is the loop in your code.
+
+00:02:31.149 --> 00:02:33.717
+It calls the model with the list of messages.
+
+00:02:34.417 --> 00:02:37.207
+If the model asks for a tool, your code runs it.
+
+00:02:37.907 --> 00:02:42.294
+The result goes into the list, and your code calls the model again.
+
+00:02:42.994 --> 00:02:45.645
+If the model writes an answer, the loop ends.
+
+00:02:46.345 --> 00:02:49.740
+A model that uses tools in such a loop is called an agent.
+
+00:02:51.940 --> 00:02:54.325
+This is a real run with the question of Max.
+
+00:02:55.025 --> 00:02:57.089
+First the model asks for both payments.
+
+00:02:57.789 --> 00:03:01.353
+One went through, and one failed, and the result names its bill.
+
+00:03:02.053 --> 00:03:06.027
+Now the model asks for this bill, and no code planned that step.
+
+00:03:06.727 --> 00:03:09.275
+The bill says forty-one dollars and seventy-five cents.
+
+00:03:09.975 --> 00:03:12.631
+So the model writes the right answer, and the loop ends.
+
+00:03:14.831 --> 00:03:16.928
+The model keeps nothing between two calls.
+
+00:03:17.628 --> 00:03:21.554
+So each call sends the full list again, and you pay for it again.
+
+00:03:22.254 --> 00:03:25.810
+We count the text in tokens, and a token is a small piece of text.
+
+00:03:26.510 --> 00:03:28.838
+The first call used four hundred ninety-five tokens.
+
+00:03:29.538 --> 00:03:33.814
+The second used six hundred sixty-six, and the third used seven hundred eighty-one.
+
+00:03:34.514 --> 00:03:37.041
+So three short calls used nearly two thousand tokens.
+
+00:03:39.241 --> 00:03:42.069
+What if the model asks for tools again and again?
+
+00:03:42.769 --> 00:03:46.182
+The desk has its two hours, and your code has four limits.
+
+00:03:46.882 --> 00:03:49.704
+A run has at most six calls to the model.
+
+00:03:50.404 --> 00:03:53.805
+It uses at most twenty thousand tokens and sixty seconds.
+
+00:03:54.505 --> 00:03:57.051
+And the same request does not run a second time.
+
+00:03:57.751 --> 00:04:00.887
+The model cannot change these limits, because they are in your code.
+
+00:04:03.087 --> 00:04:05.248
+But a run can also stop too early.
+
+00:04:05.948 --> 00:04:09.212
+We ran the question of Max thirty times with a small model.
+
+00:04:09.912 --> 00:04:12.598
+In twelve runs, the model did not read the bill.
+
+00:04:13.298 --> 00:04:17.102
+It invented an amount, and this is where the five hundred dollars came from.
+
+00:04:17.802 --> 00:04:21.157
+Each run ended normally, so no limit found the mistake.
+
+00:04:23.357 --> 00:04:27.111
+So your code checks the answer, as the desk checked the price.
+
+00:04:27.811 --> 00:04:30.897
+It takes each amount from the answer, here five hundred dollars.
+
+00:04:31.597 --> 00:04:33.412
+Is this amount in a tool result?
+
+00:04:34.112 --> 00:04:39.355
+It is not, so your code asks the model again, and it adds: read the bill first.
+
+00:04:40.055 --> 00:04:43.615
+If the second answer is wrong too, the user gets a text with no amount.
+
+00:04:44.315 --> 00:04:47.560
+With this check, no invented amount came through in thirty runs.
+
+00:04:49.760 --> 00:04:53.004
+Each step can go wrong, so a short run is better.
+
+00:04:53.704 --> 00:04:57.784
+We gave the model a chain of bills, and each bill named the next one.
+
+00:04:58.984 --> 00:05:02.316
+With two lookups, eighteen of twenty answers were right.
+
+00:05:03.016 --> 00:05:05.978
+With thirteen lookups, only fourteen of twenty were right.
+
+00:05:06.678 --> 00:05:09.640
+So let the model ask for both payments in one step.
+
+00:05:10.340 --> 00:05:13.285
+And if the order is always the same, write the steps in your code.
+
+00:05:15.485 --> 00:05:19.600
+Write the loop one time by hand, because it has only about thirty lines.
+
+00:05:20.300 --> 00:05:24.011
+Set a limit for the full run, and not only for one reply.
+
+00:05:24.711 --> 00:05:27.478
+Compare each amount in the answer with the tool results.
+
+00:05:28.178 --> 00:05:31.406
+The model picks the next step, but your code owns the loop.

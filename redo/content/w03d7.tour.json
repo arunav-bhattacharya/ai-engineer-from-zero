@@ -1,0 +1,123 @@
+{
+ "lesson": "w03d7",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d7.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The network drops",
+   "beats": [
+    {
+     "text": "Sam types a question in your chat app."
+    },
+    {
+     "text": "The reply appears piece by piece, while the model writes it."
+    },
+    {
+     "text": "Then the network drops, and only half a reply is on the screen."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The hard part",
+    "A chat loop looks complete after ten lines. Then one turn goes wrong."
+   ]
+  },
+  {
+   "title": "Two files, two jobs",
+   "beats": [
+    {
+     "text": "One file runs the chat: it reads, it prints, and it keeps the history."
+    },
+    {
+     "text": "The other file talks to the model, and hands over pieces of text."
+    },
+    {
+     "text": "If you change the model, the chat file stays the same."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep the provider details in one file."
+   ]
+  },
+  {
+   "title": "Six steps, each turn",
+   "beats": [
+    {
+     "text": "In each turn, the app adds the question of Sam to the history."
+    },
+    {
+     "text": "It streams the reply, and prints each piece."
+    },
+    {
+     "text": "When the stream ends, it adds the full reply."
+    },
+    {
+     "text": "Last, it drops old turns, and prints the tokens and the cost."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A loop with no surprises is easy to debug."
+   ]
+  },
+  {
+   "title": "Old turns go out",
+   "beats": [
+    {
+     "text": "Each turn adds a question and its answer, so the history grows."
+    },
+    {
+     "text": "At the limit, the oldest pair goes out together."
+    },
+    {
+     "text": "Sam gave the due date in that pair, so now the model invents one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A limit on the history keeps the cost low, and it also forgets."
+   ]
+  },
+  {
+   "title": "Save only full replies",
+   "beats": [
+    {
+     "text": "If the stream breaks before the first text, the app tries one more time."
+    },
+    {
+     "text": "If some text is on the screen, the app drops the question and tells Sam."
+    },
+    {
+     "text": "If Sam stops the reply, the text stays, with a mark."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Do not save half a reply as if it is a full one."
+   ]
+  },
+  {
+   "title": "Write each turn down",
+   "beats": [
+    {
+     "text": "The app can also write each turn to a trace file."
+    },
+    {
+     "text": "One line holds the question, the reply, the tokens and the cost."
+    },
+    {
+     "text": "The file has the words of Sam in it, so keep it out of git."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "After a bad turn, read its line in the trace file first."
+   ]
+  }
+ ]
+}

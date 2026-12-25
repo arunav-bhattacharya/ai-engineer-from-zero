@@ -1,0 +1,13 @@
+# .envrc.example: copy it to .envrc, then run `direnv allow` once.
+#   cp .envrc.example .envrc && direnv allow
+# direnv runs this file each time you cd into the repo, and undoes it when you leave.
+# .envrc is git-ignored. It holds no secrets and no API key.
+
+# 1. Plain settings (database URLs, provider choice) from .env, if it exists.
+dotenv_if_exists .env
+
+# 2. No API key here. The labs run on the local model and need no key.
+#    For a lab on a paid API, give the key to this shell session only:
+#      read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+#    (read -s hides the input, so the key is not on the screen and not in the shell history.)
+#    Or run the lab without it: llm.py asks for the key with hidden input and keeps it in memory.

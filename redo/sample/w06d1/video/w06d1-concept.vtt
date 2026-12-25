@@ -1,0 +1,265 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.168
+Sam pays his electricity bill with an app, and the bank sends the payment back.
+
+00:00:05.868 --> 00:00:09.263
+The app shows a short code next to it: R03.
+
+00:00:09.963 --> 00:00:12.674
+So he asks the support bot: what is the reason?
+
+00:00:13.374 --> 00:00:15.919
+The bot says: your code is not in my list.
+
+00:00:16.619 --> 00:00:19.785
+But the help pages of the app have a text for exactly this code.
+
+00:00:20.485 --> 00:00:25.177
+We asked a small model five times, and each time it knew nothing about R03.
+
+00:00:27.377 --> 00:00:30.417
+The bot does not read all the help pages for each question.
+
+00:00:31.117 --> 00:00:35.939
+First, a search picks four short texts, and the model reads only those four.
+
+00:00:36.639 --> 00:00:39.689
+Our test has twenty texts, one for each code of the bank.
+
+00:00:40.389 --> 00:00:43.295
+For Sam's question, the right text came at place six.
+
+00:00:43.995 --> 00:00:45.412
+So the model never saw it.
+
+00:00:47.612 --> 00:00:49.036
+This search compares the meaning.
+
+00:00:49.736 --> 00:00:52.517
+A model turns each text into a long list of numbers.
+
+00:00:53.217 --> 00:00:55.542
+Texts with a similar meaning get similar numbers.
+
+00:00:56.242 --> 00:01:00.166
+But all twenty texts say almost the same: a payment came back.
+
+00:01:00.866 --> 00:01:05.466
+The code is only a very small part of the text, so it changes the numbers only a little.
+
+00:01:06.166 --> 00:01:10.406
+That is why exact things get lost here: codes, names and order numbers.
+
+00:01:12.606 --> 00:01:14.724
+An older kind of search compares words.
+
+00:01:15.424 --> 00:01:19.566
+It cuts the question into words, and it looks for each word in each text.
+
+00:01:20.266 --> 00:01:24.816
+R03 is in only one text, so this word weighs a lot: two point six.
+
+00:01:25.516 --> 00:01:29.107
+Payment is in eight texts, so it weighs only zero point nine.
+
+00:01:29.807 --> 00:01:32.717
+Bank is in all twenty, so it weighs almost nothing.
+
+00:01:33.417 --> 00:01:39.260
+Its name is BM25: BM means best matching, and it was number twenty-five in a long series.
+
+00:01:41.460 --> 00:01:45.393
+For Sam's question, word search puts the right text at place two.
+
+00:01:46.093 --> 00:01:48.119
+But many people do not write a code.
+
+00:01:48.819 --> 00:01:52.215
+One question in our test was: did you cancel it yourselves?
+
+00:01:52.915 --> 00:01:56.537
+The right text says: we asked the bank to send the payment back.
+
+00:01:57.237 --> 00:02:01.059
+The two do not share one word, so word search does not find it.
+
+00:02:01.759 --> 00:02:04.127
+Search by meaning finds it, at place four.
+
+00:02:04.827 --> 00:02:07.479
+So each search is blind where the other one can see.
+
+00:02:09.679 --> 00:02:11.664
+Sam has a problem like this at home.
+
+00:02:13.564 --> 00:02:17.709
+The tap in his kitchen drips, because a small part inside is old.
+
+00:02:18.409 --> 00:02:20.670
+The part has a number with four digits.
+
+00:02:21.370 --> 00:02:25.934
+But lime covers two of them, so his photo shows only five and eight.
+
+00:02:26.634 --> 00:02:30.181
+The part must stay in the tap, because it holds the water back.
+
+00:02:30.881 --> 00:02:34.086
+So he goes to the hardware store with a photo and half a number.
+
+00:02:36.286 --> 00:02:39.042
+The store has a screen where customers can search.
+
+00:02:39.742 --> 00:02:43.299
+Sam types five eight, and the computer compares digits.
+
+00:02:43.999 --> 00:02:46.482
+It lists four parts that start with five eight.
+
+00:02:47.182 --> 00:02:50.967
+The first one is for a shower, and the third one is for a garden hose.
+
+00:02:51.667 --> 00:02:53.822
+The computer does not know that this is wrong.
+
+00:02:54.522 --> 00:02:58.400
+It has only the digits, and it never asks what Sam wants to repair.
+
+00:03:00.600 --> 00:03:02.950
+So Sam also asks the clerk.
+
+00:03:03.650 --> 00:03:09.431
+He has no number for her, but he describes the problem: one handle, and water drips from the end.
+
+00:03:10.131 --> 00:03:14.257
+She knows a lot about taps, and she names three parts that stop such a drip.
+
+00:03:14.957 --> 00:03:16.753
+But three parts are two too many.
+
+00:03:17.453 --> 00:03:20.020
+She cannot see from here which one is in his tap.
+
+00:03:22.220 --> 00:03:24.350
+Now Sam has two lists.
+
+00:03:25.050 --> 00:03:28.028
+The part in first place is not the same on the two lists.
+
+00:03:28.728 --> 00:03:33.866
+But one part is second on the list of the computer, and second on the list of the clerk.
+
+00:03:34.566 --> 00:03:38.156
+It is the only part on both lists, so Sam takes it.
+
+00:03:38.856 --> 00:03:41.649
+At home, he puts it in, and the drip stops.
+
+00:03:43.849 --> 00:03:45.908
+A search for your bot can do the same.
+
+00:03:46.608 --> 00:03:49.140
+The computer of the store is the word search.
+
+00:03:49.840 --> 00:03:52.076
+The clerk is the search by meaning.
+
+00:03:52.776 --> 00:03:56.045
+Each one makes its own list, with the best text at the top.
+
+00:03:56.745 --> 00:03:59.965
+Then a merge makes one list out of two, as Sam did.
+
+00:04:00.665 --> 00:04:06.039
+All of this together is hybrid search: hybrid means that two different kinds work as one.
+
+00:04:08.239 --> 00:04:10.808
+Each search also gives a score to each text.
+
+00:04:11.508 --> 00:04:15.903
+The right text gets two point five from the words, and zero point seven from the meaning.
+
+00:04:16.603 --> 00:04:19.788
+These are two different scales, like meters and kilograms.
+
+00:04:20.488 --> 00:04:23.549
+If you add them, the larger scale decides almost alone.
+
+00:04:24.249 --> 00:04:27.961
+So the merge forgets the scores, and it uses only the place in each list.
+
+00:04:30.161 --> 00:04:34.042
+For each list, a text gets one divided by sixty plus its place.
+
+00:04:34.742 --> 00:04:37.869
+The right text is at place two and at place six.
+
+00:04:38.569 --> 00:04:41.395
+Its two numbers together are zero point zero three one.
+
+00:04:42.095 --> 00:04:45.774
+A text that is first, but on one list only, gets zero point zero one six.
+
+00:04:46.474 --> 00:04:49.028
+So two good places beat one first place.
+
+00:04:49.728 --> 00:04:53.439
+The name of this rule is RRF, reciprocal rank fusion.
+
+00:04:54.139 --> 00:04:59.145
+Reciprocal means one divided by, rank means place, and fusion means merge.
+
+00:05:01.345 --> 00:05:03.691
+We ran this merge on Sam's question.
+
+00:05:04.391 --> 00:05:07.175
+The right text moves from place six to place three.
+
+00:05:07.875 --> 00:05:11.227
+Now it is one of the four texts that the model reads.
+
+00:05:12.427 --> 00:05:15.397
+The model is the same, and the question is the same.
+
+00:05:16.097 --> 00:05:20.063
+But now the bot says: the bank could not find an account with that number.
+
+00:05:20.763 --> 00:05:24.233
+Sam looks at his account number, and he sees one wrong digit.
+
+00:05:26.433 --> 00:05:28.832
+One question proves little, so we tried forty.
+
+00:05:29.532 --> 00:05:32.922
+Twenty questions had a code, and twenty used everyday words.
+
+00:05:33.622 --> 00:05:36.368
+We counted how often the right text was in the first four.
+
+00:05:37.068 --> 00:05:40.980
+With a code, word search was right twenty times, and search by meaning only twelve times.
+
+00:05:41.680 --> 00:05:45.990
+With everyday words, word search was right eleven times, and search by meaning fourteen times.
+
+00:05:46.690 --> 00:05:51.493
+The merge got twenty and thirteen, and that is the best total: thirty-three of forty.
+
+00:05:53.693 --> 00:05:56.053
+The merge is simple, and it has limits.
+
+00:05:56.753 --> 00:06:02.190
+It sees only the place, so a weak text on both lists can pass a good text on one list.
+
+00:06:02.890 --> 00:06:07.417
+With a shorter code question, word search alone was better: thirty-one against twenty-eight.
+
+00:06:08.117 --> 00:06:11.374
+So collect real questions from your own users, and count.
+
+00:06:12.074 --> 00:06:14.260
+Put some codes, names and numbers in the list.
+
+00:06:14.960 --> 00:06:18.710
+Run both searches, merge them by place, and give the best four texts to the model.

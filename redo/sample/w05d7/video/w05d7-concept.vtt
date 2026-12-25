@@ -1,0 +1,319 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.408
+Nina asks the help bot of her bill app: can I pay with a credit card?
+
+00:00:06.108 --> 00:00:09.764
+The bot searches its help pages, and it finds the right piece of text.
+
+00:00:10.464 --> 00:00:11.377
+Then it stops.
+
+00:00:12.077 --> 00:00:14.465
+The bot can search, but it cannot write.
+
+00:00:15.165 --> 00:00:17.388
+A language model can write the answer.
+
+00:00:18.088 --> 00:00:21.911
+But a model also writes an answer when it does not know the facts.
+
+00:00:22.611 --> 00:00:25.754
+So how does Nina get an answer that she can check?
+
+00:00:26.454 --> 00:00:27.642
+Keep that question in mind.
+
+00:00:29.842 --> 00:00:33.424
+In the first part of this build, you made the index and the search.
+
+00:00:34.124 --> 00:00:37.736
+The search returns chunks, which are short pieces of the help pages.
+
+00:00:38.436 --> 00:00:40.347
+But a chunk is not an answer.
+
+00:00:41.047 --> 00:00:42.876
+Now you add the second half.
+
+00:00:43.576 --> 00:00:47.087
+A chat model reads the chunks, and it writes the answer for Nina.
+
+00:00:47.787 --> 00:00:49.925
+This half runs again for each question.
+
+00:00:52.124 --> 00:00:54.420
+Nina knows this job from a hotel.
+
+00:00:55.120 --> 00:00:57.977
+At the reception she asks: can I bring my dog?
+
+00:00:58.677 --> 00:01:02.388
+The receptionist is new, and he does not know the rules of the house.
+
+00:01:03.088 --> 00:01:06.306
+But a thick binder lies on the counter, with all the rules in it.
+
+00:01:07.006 --> 00:01:12.189
+He finds the right page, he reads it, and he says: yes, small dogs can stay.
+
+00:01:12.889 --> 00:01:17.882
+Your bot needs the same two jobs: the search finds the page, and the model writes the answer.
+
+00:01:20.082 --> 00:01:22.437
+Your main function returns two things together.
+
+00:01:23.137 --> 00:01:24.770
+One is the text of the answer.
+
+00:01:25.470 --> 00:01:28.276
+The other is the list of chunks that the search found.
+
+00:01:28.976 --> 00:01:32.671
+Later lessons and tests need the two, so keep this form.
+
+00:01:33.371 --> 00:01:35.906
+A good bot returns its answer together with its sources.
+
+00:01:38.106 --> 00:01:39.168
+What does the model get?
+
+00:01:39.868 --> 00:01:43.298
+First, it gets rules, and they are the same for every question.
+
+00:01:43.998 --> 00:01:45.772
+Answer only from these chunks.
+
+00:01:46.472 --> 00:01:48.722
+Name the number of each chunk that you use.
+
+00:01:49.422 --> 00:01:53.099
+Keep the answer short, because long answers move away from the sources.
+
+00:01:55.299 --> 00:01:56.741
+Then it gets the chunks.
+
+00:01:57.441 --> 00:02:00.166
+Each one has a number and the name of its page.
+
+00:02:00.866 --> 00:02:02.873
+The question of Nina comes last.
+
+00:02:03.573 --> 00:02:05.175
+One more rule is important.
+
+00:02:05.875 --> 00:02:10.933
+If the chunks do not answer the question, the model must reply with one exact sentence.
+
+00:02:11.633 --> 00:02:13.562
+It says that the bot does not know.
+
+00:02:14.262 --> 00:02:15.778
+The words are always the same.
+
+00:02:16.478 --> 00:02:20.608
+So your code can find a refusal, in the same way that it finds an error code.
+
+00:02:21.308 --> 00:02:25.495
+Give the model numbered chunks, strict rules, and one exact way to refuse.
+
+00:02:27.695 --> 00:02:31.157
+Nina asks the bot who won the World Cup in nineteen ninety-eight.
+
+00:02:31.857 --> 00:02:36.058
+No help page is about football, so no chunk passes the minimum score.
+
+00:02:36.758 --> 00:02:38.486
+Pause, and make a guess.
+
+00:02:41.486 --> 00:02:42.944
+What must your code do now?
+
+00:02:43.644 --> 00:02:46.241
+It must refuse, and not call the model at all.
+
+00:02:46.941 --> 00:02:50.983
+A small model can answer from its memory, or from a chunk about payments.
+
+00:02:51.683 --> 00:02:53.932
+Then it looks as if your help pages said it.
+
+00:02:54.632 --> 00:02:56.878
+A refusal in code is cheap and certain.
+
+00:02:59.078 --> 00:03:01.486
+Then Nina asks if she can pay with Bitcoin.
+
+00:03:02.186 --> 00:03:02.915
+This is harder.
+
+00:03:03.615 --> 00:03:07.441
+The page about payment methods is similar to the question, so its chunk passes.
+
+00:03:08.141 --> 00:03:10.431
+But the chunk does not mention Bitcoin.
+
+00:03:11.131 --> 00:03:14.157
+Now the model must refuse, with the same exact sentence.
+
+00:03:14.857 --> 00:03:17.617
+Small models follow this rule less reliably, so test it.
+
+00:03:18.317 --> 00:03:21.099
+Refuse in code when no chunk passes the minimum score.
+
+00:03:23.299 --> 00:03:25.632
+The hotel has the same two cases.
+
+00:03:26.332 --> 00:03:30.899
+Nina asks when the museum opens, and the binder has no page about it.
+
+00:03:31.599 --> 00:03:34.272
+Then she asks if she can bring a cat.
+
+00:03:34.972 --> 00:03:38.801
+He finds the page about dogs, but this page does not mention a cat.
+
+00:03:39.501 --> 00:03:42.434
+He does not guess, and he says two times that he does not know.
+
+00:03:44.634 --> 00:03:49.416
+The answer for Nina ends with a number, and the number points to a chunk.
+
+00:03:50.116 --> 00:03:51.406
+Can she trust it?
+
+00:03:52.106 --> 00:03:52.821
+Not yet.
+
+00:03:53.521 --> 00:03:57.300
+A model writes a number in the same way that it writes any other word.
+
+00:03:58.000 --> 00:04:00.644
+So it can name chunk three when you sent only two.
+
+00:04:02.844 --> 00:04:05.971
+At the reception, Nina does not have to trust a number.
+
+00:04:06.671 --> 00:04:10.822
+The receptionist turns the binder to her, and she reads the page about dogs.
+
+00:04:11.522 --> 00:04:15.225
+This page comes from the binder of the hotel, and not from his memory.
+
+00:04:17.425 --> 00:04:19.685
+But your bot knows exactly what it sent.
+
+00:04:20.385 --> 00:04:22.125
+It has its own list of chunks.
+
+00:04:22.825 --> 00:04:26.904
+So it prints the sources from that list, with the name of the page and the score.
+
+00:04:27.604 --> 00:04:30.546
+Nina can then open the page, and check the answer.
+
+00:04:31.246 --> 00:04:36.321
+If the model names a chunk that is not in your list, take it as a warning sign.
+
+00:04:37.021 --> 00:04:41.072
+Print the sources from your own list, never from the text of the model.
+
+00:04:43.272 --> 00:04:47.660
+One setting changes the chat model, for example from the local model to Claude.
+
+00:04:48.360 --> 00:04:49.502
+What happens to the search?
+
+00:04:50.202 --> 00:04:50.775
+Nothing.
+
+00:04:51.475 --> 00:04:54.618
+The index decides which model reads the question for the search.
+
+00:04:55.318 --> 00:05:00.027
+So the sources and the scores stay the same, and only the words of the answer change.
+
+00:05:02.227 --> 00:05:04.333
+But be careful with the length of the prompt.
+
+00:05:05.033 --> 00:05:07.951
+Tokens are the small pieces of text that a model reads.
+
+00:05:08.651 --> 00:05:13.757
+On a computer with little graphics memory, the local server accepts only about four thousand.
+
+00:05:14.457 --> 00:05:17.245
+Four chunks need about eight hundred of them, so they fit.
+
+00:05:17.945 --> 00:05:19.901
+Twenty chunks need about four thousand.
+
+00:05:20.601 --> 00:05:23.428
+Then the server can cut the prompt, and you get no warning.
+
+00:05:24.128 --> 00:05:25.335
+Raise the limit first.
+
+00:05:26.035 --> 00:05:27.394
+Then send more chunks.
+
+00:05:29.594 --> 00:05:31.187
+Does the whole bot work?
+
+00:05:31.887 --> 00:05:35.595
+Start with a smoke test, a quick run over a few known questions.
+
+00:05:36.295 --> 00:05:37.358
+This one has eight.
+
+00:05:38.058 --> 00:05:40.489
+For each question, you know which page must come back.
+
+00:05:41.189 --> 00:05:45.793
+If a real question misses its page, the score of the right chunk was too low.
+
+00:05:46.493 --> 00:05:51.132
+If the question about the World Cup finds a page, your minimum score is too low.
+
+00:05:53.332 --> 00:05:55.975
+But a pass proves only that the search works.
+
+00:05:56.675 --> 00:06:00.106
+The answer can still be wrong, or it can have no source.
+
+00:06:00.806 --> 00:06:02.683
+So read each answer also.
+
+00:06:03.383 --> 00:06:04.427
+Keep these questions.
+
+00:06:05.127 --> 00:06:07.462
+They become the start of a real test set later.
+
+00:06:08.162 --> 00:06:10.390
+A passed search is not yet a correct answer.
+
+00:06:12.590 --> 00:06:16.589
+Nina can check her answer, because the bot shows the pages that it used.
+
+00:06:17.289 --> 00:06:20.468
+Give the model numbered chunks, and tell it to use only those.
+
+00:06:21.168 --> 00:06:26.354
+Refuse in code when nothing is similar enough, and let the model refuse the difficult cases.
+
+00:06:27.054 --> 00:06:28.872
+Print the sources from your own list.
+
+00:06:29.572 --> 00:06:31.917
+And read the answers, not only the test result.
+
+00:06:32.617 --> 00:06:34.625
+Now go to the task on the page.
+
+00:06:35.325 --> 00:06:37.464
+Ask your bot if you can send a check by mail.
+
+00:06:38.164 --> 00:06:41.697
+The pages never say, so the bot must refuse.

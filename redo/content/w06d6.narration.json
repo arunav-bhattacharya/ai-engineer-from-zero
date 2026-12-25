@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "Helen meets the whole bot",
+   "text": "Helen asks your new help bot a question. You built this bot piece by piece: a better search, a rewriter for short questions, a filter for private pages, and more. Each piece passed its own test.\n\nBut Helen never meets one piece. She meets the whole bot, and nobody has run the pieces together. You also have the old bot, which is simpler.\n\nSo how do you know that the new bot is better than the old one?\n\nKeep that question in mind. A good feeling is not an answer."
+  },
+  {
+   "title": "Six pieces, never together",
+   "text": "Think of a factory line where each station passed its own test. The product can still be bad at the end, because one station changes what the next one gets. Your bot is like that. If the rewriter changes the meaning of a question, the search looks for the wrong thing.\n\nSo you write one new program that calls all the pieces in order. The index and the first search stay as they were. You do not build the index again, unless a page changes.\n\nKeep the old bot also, under another name. You need it to compare the answers.\n\nGood pieces do not prove a good bot. Run them together."
+  },
+  {
+   "title": "One turn, two gates",
+   "text": "Follow one question of Helen through the bot.\n\nShe types a short follow-up question. First, the rewriter makes a complete question from it. Then a filter keeps only the pages that she is allowed to read, and the search ranks them.\n\nNow comes the first gate. If nothing is similar enough to her question, the bot refuses here, and it writes no answer. If something is, a second model can sort the results again. This step is optional.\n\nThen the model writes the answer, and it names the chunks that it used. A chunk is a short piece of a page. The second gate checks those names. If they are bad, the bot refuses. At the end, the bot writes the turn into a log.\n\nOne gate stands before the answer, and one stands after it."
+  },
+  {
+   "title": "Numbers before and after",
+   "text": "Is the new bot better? Give the old search and the new search the same questions, and compare two numbers.\n\nThe first number is the hit rate. It is the share of questions where the right page is in the top four. The second number tells you how high the right text stands in the list. The first place counts one, the second place counts a half, and a miss counts zero. The average of these is called the mean reciprocal rank.\n\nNow you turn on three new features at once, and the answers get worse.\n\nPause, and make a guess. Which feature is the cause?\n\nYou cannot know. Three changes at once hide the cause. So add one feature, measure, and then add the next. The test on the page has only six questions, so a difference of one question can be luck.\n\nKeep only the features that move the numbers."
+  },
+  {
+   "title": "Keyword or hybrid",
+   "text": "Is the more complex search worth it? Keyword search finds the same words. Hybrid search does this too, but it also searches by meaning.\n\nHelen asks about an overdue bill, but the pages say late. Keyword search finds nothing. The bot says that it does not know, although the answer is on a page.\n\nThe lesson tests both with nine questions, and eight of them have an answer. Keyword search finds the right page for five of the eight. Hybrid search finds it for all eight. In this small test, a list of similar words, made by hand, takes the place of a real model.\n\nBut hybrid search does not solve everything. Both searches give a wrong answer about crypto, because the word pay is on another page. A minimum score can stop that.\n\nHybrid search wins where the user and the pages use different words."
+  },
+  {
+   "title": "One line per turn",
+   "text": "Tomorrow, Helen gets a wrong answer. How do you find the reason?\n\nYou read the log. The bot writes one line for each turn, and each field answers one question. What did the search really get, after the rewrite? Which chunks came back, and which ones did the answer name? Which gate refused? How many seconds did it take?\n\nStart with the rewrite. If it kept the meaning, check the chunks. If the right chunk came back and a gate refused, check your minimum score.\n\nThe log also shows the price of a feature. Run the same question with the extra sorting and without it, and compare the seconds.\n\nKeep the log, because your next test questions come from it."
+  },
+  {
+   "title": "What to remember",
+   "text": "You know that the new bot is better only when you measure both bots on the same questions.\n\nRun the pieces together, not only alone. Add one feature at a time, and keep only what moves the numbers. When an answer is wrong, read its line in the log, and start with the rewrite.\n\nNow go to the task on the page. Write ten questions of your own, and note the numbers of the old search and the new one."
+  }
+ ]
+}

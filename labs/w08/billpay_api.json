@@ -1,0 +1,245 @@
+{
+ "openapi": "3.1.0",
+ "info": {"title": "BillPay API (fake data)", "version": "1.8.0"},
+ "servers": [{"url": "http://localhost:8010"}],
+ "paths": {
+  "/v1/users/{userId}/bills": {
+   "get": {"operationId": "listBills", "tags": ["bills"], "summary": "List bills", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}, {"name": "payee", "in": "query", "required": false, "description": "Payee name", "schema": {"type": "string"}}, {"name": "status", "in": "query", "required": false, "description": "Bill status", "schema": {"type": "string", "enum": ["UNPAID", "PAID", "ANY"]}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BillList"}}}}}}
+  },
+  "/v1/bills/{billId}": {
+   "get": {"operationId": "getBill", "tags": ["bills"], "summary": "Get bill", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Bill"}}}}}},
+   "patch": {"operationId": "updateBill", "tags": ["bills"], "summary": "Update bill", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["amountUsd"], "properties": {"amountUsd": {"type": "number", "description": "Amount"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Bill"}}}}}},
+   "delete": {"operationId": "deleteBill", "tags": ["bills"], "summary": "Delete bill", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/bills/{billId}/pdf": {
+   "get": {"operationId": "getBillPdf", "tags": ["bills"], "summary": "Get bill PDF", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}}}
+  },
+  "/v1/bills": {
+   "post": {"operationId": "createBill", "tags": ["bills"], "summary": "Create bill", "security": [{"login": ["staff:admin"]}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["userId", "payee", "amountUsd"], "properties": {"userId": {"type": "string"}, "payee": {"type": "string"}, "amountUsd": {"type": "number", "description": "Amount"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Bill"}}}}}}
+  },
+  "/v1/bills/{billId}/disputes": {
+   "post": {"operationId": "createDispute", "tags": ["bills"], "summary": "Create dispute", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["reason"], "properties": {"reason": {"type": "string", "description": "Reason"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/bills/{billId}/fee-waiver": {
+   "post": {"operationId": "waiveFee", "tags": ["bills"], "summary": "Waive fee", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"$ref": "#/components/parameters/BillId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users/{userId}/payments": {
+   "get": {"operationId": "listPayments", "tags": ["payments"], "summary": "List payments", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}, {"name": "status", "in": "query", "required": false, "description": "Payment status", "schema": {"type": "string", "enum": ["SCHEDULED", "POSTED", "FAILED", "ANY"]}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentList"}}}}}}
+  },
+  "/v1/payments/{paymentId}": {
+   "get": {"operationId": "getPayment", "tags": ["payments"], "summary": "Get payment", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/PaymentId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}}}}
+  },
+  "/v1/payments/{paymentId}/receipt": {
+   "get": {"operationId": "getReceipt", "tags": ["payments"], "summary": "Get receipt", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/PaymentId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Receipt"}}}}}}
+  },
+  "/v1/payments/search": {
+   "get": {"operationId": "searchPayments", "tags": ["payments"], "summary": "Search payments", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"name": "q", "in": "query", "required": false, "description": "Query", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentList"}}}}}}
+  },
+  "/v1/payments/export": {
+   "get": {"operationId": "exportPayments", "tags": ["payments"], "summary": "Export payments", "security": [{"login": ["user:read"]}],
+    "parameters": [{"name": "from", "in": "query", "required": false, "description": "Start date", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"text/csv": {"schema": {"type": "string", "format": "binary"}}}}}}
+  },
+  "/v1/payments": {
+   "post": {"operationId": "createPayment", "tags": ["payments"], "summary": "Create payment", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/IdempotencyKey"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["billId", "amountUsd", "payDate"], "properties": {"billId": {"type": "string", "description": "Bill ID"}, "amountUsd": {"type": "number", "description": "Amount"}, "payDate": {"type": "string", "description": "Date", "format": "date"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}}}}
+  },
+  "/v1/payments/{paymentId}/cancel": {
+   "post": {"operationId": "cancelPayment", "tags": ["payments"], "summary": "Cancel payment", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/PaymentId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}}}}
+  },
+  "/v1/payments/{paymentId}/refund": {
+   "post": {"operationId": "refundPayment", "tags": ["payments"], "summary": "Refund payment", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"$ref": "#/components/parameters/PaymentId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}}}}
+  },
+  "/v1/payments/{paymentId}/retry": {
+   "post": {"operationId": "retryPayment", "tags": ["payments"], "summary": "Retry payment", "security": [{"login": ["service:internal"]}],
+    "parameters": [{"$ref": "#/components/parameters/PaymentId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}}}}
+  },
+  "/v0/pay": {
+   "post": {"operationId": "payBillV0", "tags": ["payments"], "summary": "Pay bill", "deprecated": true, "security": [{"login": ["user:write"]}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["bill", "amount"], "properties": {"bill": {"type": "string"}, "amount": {"type": "string"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v0/payment-status": {
+   "get": {"operationId": "getStatusV0", "tags": ["payments"], "summary": "Get payment status", "deprecated": true, "security": [{"login": ["user:read"]}],
+    "parameters": [{"name": "id", "in": "query", "required": true, "description": "ID", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users/{userId}/autopay": {
+   "get": {"operationId": "getAutopay", "tags": ["autopay"], "summary": "Get autopay", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Autopay"}}}}}},
+   "put": {"operationId": "setAutopay", "tags": ["autopay"], "summary": "Set autopay", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["payee", "enabled"], "properties": {"payee": {"type": "string", "description": "Payee name"}, "enabled": {"type": "boolean", "description": "On or off"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Autopay"}}}}}}
+  },
+  "/v1/users/{userId}/autopay/runs": {
+   "get": {"operationId": "listAutopayRuns", "tags": ["autopay"], "summary": "List autopay runs", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaymentList"}}}}}}
+  },
+  "/v1/users/{userId}/payees": {
+   "get": {"operationId": "listPayees", "tags": ["payees"], "summary": "List payees", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PayeeList"}}}}}},
+   "post": {"operationId": "addPayee", "tags": ["payees"], "summary": "Add payee", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["payee"], "properties": {"payee": {"type": "string", "description": "Payee name"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PayeeList"}}}}}}
+  },
+  "/v1/users/{userId}/payees/{payee}": {
+   "delete": {"operationId": "removePayee", "tags": ["payees"], "summary": "Remove payee", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}, {"name": "payee", "in": "path", "required": true, "description": "Payee name", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/payee-directory": {
+   "get": {"operationId": "searchDirectory", "tags": ["payees"], "summary": "Search directory", "security": [{"login": ["user:read"]}],
+    "parameters": [{"name": "q", "in": "query", "required": true, "description": "Query", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PayeeList"}}}}}}
+  },
+  "/v1/users/{userId}/reminders": {
+   "get": {"operationId": "listReminders", "tags": ["reminders"], "summary": "List reminders", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReminderList"}}}}}},
+   "post": {"operationId": "createReminder", "tags": ["reminders"], "summary": "Create reminder", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["billId", "remindOn"], "properties": {"billId": {"type": "string", "description": "Bill ID"}, "remindOn": {"type": "string", "description": "Date", "format": "date"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReminderList"}}}}}}
+  },
+  "/v1/users/{userId}/bank-accounts": {
+   "get": {"operationId": "listBankAccounts", "tags": ["accounts"], "summary": "List bank accounts", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AccountList"}}}}}},
+   "post": {"operationId": "addBankAccount", "tags": ["accounts"], "summary": "Add bank account", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["accountNumber", "routingNumber"], "properties": {"accountNumber": {"type": "string"}, "routingNumber": {"type": "string"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AccountList"}}}}}}
+  },
+  "/v1/bank-accounts/{accountId}/number": {
+   "get": {"operationId": "getAccountNumber", "tags": ["accounts"], "summary": "Get account number", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/AccountId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AccountNumber"}}}}}}
+  },
+  "/v1/bank-accounts/{accountId}": {
+   "delete": {"operationId": "removeBankAccount", "tags": ["accounts"], "summary": "Remove bank account", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/AccountId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users/{userId}": {
+   "get": {"operationId": "getUser", "tags": ["users"], "summary": "Get user", "security": [{"login": ["user:read"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/User"}}}}}},
+   "patch": {"operationId": "updateUser", "tags": ["users"], "summary": "Update user", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": [], "properties": {"email": {"type": "string", "description": "Email"}, "phone": {"type": "string", "description": "Phone"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/User"}}}}}},
+   "delete": {"operationId": "deleteUser", "tags": ["users"], "summary": "Delete user", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users/{userId}/password": {
+   "post": {"operationId": "setPassword", "tags": ["users"], "summary": "Set password", "security": [{"login": ["user:write"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["password"], "properties": {"password": {"type": "string", "format": "password"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users/{userId}/lock": {
+   "post": {"operationId": "lockUser", "tags": ["users"], "summary": "Lock user", "security": [{"login": ["staff:admin"]}],
+    "parameters": [{"$ref": "#/components/parameters/UserId"}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/users": {
+   "get": {"operationId": "listUsers", "tags": ["users"], "summary": "List users", "security": [{"login": ["staff:admin"]}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserList"}}}}}}
+  },
+  "/v1/api-keys": {
+   "post": {"operationId": "createApiKey", "tags": ["service"], "summary": "Create API key", "security": [{"login": ["staff:admin"]}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiKey"}}}}}}
+  },
+  "/health": {
+   "get": {"operationId": "getHealth", "tags": ["service"], "summary": "Health check", "security": [],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/metrics": {
+   "get": {"operationId": "getMetrics", "tags": ["service"], "summary": "Get metrics", "security": [{"login": ["service:internal"]}],
+    "responses": {"200": {"description": "OK", "content": {"text/plain": {"schema": {"type": "string", "format": "binary"}}}}}}
+  },
+  "/v1/jobs/{name}": {
+   "post": {"operationId": "runJob", "tags": ["service"], "summary": "Run job", "security": [{"login": ["service:internal"]}],
+    "parameters": [{"name": "name", "in": "path", "required": true, "description": "Name", "schema": {"type": "string"}}],
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/v1/settings/late-fee": {
+   "put": {"operationId": "setLateFee", "tags": ["service"], "summary": "Set late fee", "security": [{"login": ["staff:admin"]}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["amountUsd"], "properties": {"amountUsd": {"type": "number", "description": "Amount"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  },
+  "/hooks/bank": {
+   "post": {"operationId": "receiveBankEvent", "tags": ["service"], "summary": "Receive bank event", "security": [{"login": ["service:internal"]}],
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["event"], "properties": {"event": {"type": "string"}}}}}},
+    "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}
+  }
+ },
+ "components": {
+  "securitySchemes": {"login": {"type": "oauth2", "flows": {}}},
+  "parameters": {
+   "UserId": {"name": "userId", "in": "path", "required": true, "description": "User ID", "schema": {"type": "string"}},
+   "BillId": {"name": "billId", "in": "path", "required": true, "description": "Bill ID", "schema": {"type": "string"}},
+   "PaymentId": {"name": "paymentId", "in": "path", "required": true, "description": "Payment ID", "schema": {"type": "string"}},
+   "AccountId": {"name": "accountId", "in": "path", "required": true, "description": "Account ID", "schema": {"type": "string"}},
+   "IdempotencyKey": {"name": "Idempotency-Key", "in": "header", "required": true, "description": "A unique key for this payment", "schema": {"type": "string"}}
+  },
+  "schemas": {
+   "Ok": {"type": "object", "properties": {"ok": {"type": "boolean"}}},
+   "Bill": {"type": "object", "properties": {"billId": {"type": "string"}, "payee": {"type": "string"}, "amountDueUsd": {"type": "number"}, "dueDate": {"type": "string", "format": "date"}, "status": {"type": "string"}}},
+   "BillList": {"type": "array", "items": {"$ref": "#/components/schemas/Bill"}},
+   "Payment": {"type": "object", "properties": {"paymentId": {"type": "string"}, "billId": {"type": "string"}, "amountUsd": {"type": "number"}, "payDate": {"type": "string", "format": "date"}, "status": {"type": "string"}, "reason": {"type": "string"}}},
+   "PaymentList": {"type": "array", "items": {"$ref": "#/components/schemas/Payment"}},
+   "Receipt": {"type": "object", "properties": {"paymentId": {"type": "string"}, "confirmation": {"type": "string"}, "paidOn": {"type": "string", "format": "date"}}},
+   "Autopay": {"type": "object", "properties": {"payee": {"type": "string"}, "enabled": {"type": "boolean"}}},
+   "Payee": {"type": "object", "properties": {"payee": {"type": "string"}}},
+   "PayeeList": {"type": "array", "items": {"$ref": "#/components/schemas/Payee"}},
+   "Reminder": {"type": "object", "properties": {"billId": {"type": "string"}, "remindOn": {"type": "string", "format": "date"}}},
+   "ReminderList": {"type": "array", "items": {"$ref": "#/components/schemas/Reminder"}},
+   "Account": {"type": "object", "properties": {"accountId": {"type": "string"}, "bank": {"type": "string"}, "lastFour": {"type": "string"}}},
+   "AccountList": {"type": "array", "items": {"$ref": "#/components/schemas/Account"}},
+   "AccountNumber": {"type": "object", "properties": {"accountNumber": {"type": "string"}, "routingNumber": {"type": "string"}}},
+   "User": {"type": "object", "properties": {"userId": {"type": "string"}, "name": {"type": "string"}, "email": {"type": "string"}}},
+   "UserList": {"type": "array", "items": {"$ref": "#/components/schemas/User"}},
+   "ApiKey": {"type": "object", "properties": {"apiKey": {"type": "string"}}}
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "Two languages",
+   "text": "Keep this question in mind for the whole lesson. You rewrite a system that works in another language. How do you prove that nothing changed? ...\n\nPicture a team that runs every service on Java and Kotlin. The architect likes the bill-pay helper. Then comes the question. Can it run next to our other services, in Kotlin?\n\nSo you rewrite it. The guard, the router, the three paths, and the person who approves each payment. A few hundred lines. That part is easy.\n\nThe hard part comes next. How do you know that the Kotlin helper does the same thing as the Python one? You can read both codebases side by side, and nod. But a nod proves nothing.\n\nSo in this lesson, we build proof. And one rule stays fixed from the start. Model training stays in Python. Only the service around the model moves."
+  },
+  {
+   "title": "One set of files",
+   "text": "A fair test gives both paths the same inputs. So the Kotlin path reads the Python path's own files, right where they are.\n\nThree files. The task list, with twenty-three tasks and what each one checks. The recorded model replies for those tasks. And the refusal sentence, read straight from the Python source.\n\nWhy not copy them? Because a copy drifts. Someone fixes a task in one copy, and now the two paths test different things. And nobody notices.\n\nThe model client is typed. A request is a class with a purpose, messages and tools. A reply is a list of blocks: text, or a tool call. Only the transport changes. The recorded transport plays the saved replies, so the tests need no key, no network and no money.\n\nOne small detail matters. The transport finds each reply by the masked message. So it sees exactly what a real model sees, after the guard."
+  },
+  {
+   "title": "Postgres does both jobs",
+   "text": "The Kotlin service runs on Quarkus, with one Postgres pool. In the tests, Quarkus starts Postgres in Docker for you, from the same image as the course database.\n\nRetrieval uses P G vector. The policy passages sit in a table with a vector column, and one operator finds the four closest. Gate one refuses when even the best passage is too far away. Gate two refuses a reply that cites a passage it never got.\n\nNow an honest confession. The recordings hold no vectors, and the offline path calls no model. So a tiny word hasher stands in for the embedding model. The hasher is weak on purpose. Its only job: keep the cited passage in the top four of eight.\n\nThe payment tables live in the same database. In the Python path, the S Q Lite write lock keeps two proposals apart. In Postgres, a lock on the one bill row does the same job."
+  },
+  {
+   "title": "The approval waits",
+   "text": "In Python, the approval step asks the person, then calls the money rules. In Kotlin, each proposal starts a Temporal workflow. And the workflow waits.\n\nApprove? The workflow decides, then pays. Once. Deny? It decides, and pays nothing. No answer in fifteen minutes? The request expires. Silence never approves.\n\nEach database step is an activity, and each one is safe to run again. Decide only changes a pending row. Execute pays once for each idempotency key. And a refusal comes back as plain text, so Temporal does not retry a rule that said no.\n\nEvery step also leaves a span. The turn, the retrieval, each model call, each tool call. The spans stay in memory, so a test can read them. They carry ids and counts. Never the message text."
+  },
+  {
+   "title": "Compare the two paths",
+   "text": "Now the proof. The parity check copies each path into its own clean folder, with only the files that the path needs. A forgotten file fails right there.\n\nThen it runs all twenty-three recorded tasks on both paths, each on fresh data. For every task, it compares four things. The source ids that the answer cites. The decision. The database rows, after the turn and again after the person approves. And every graded check.\n\nNot the wording. The block message of the guard, for example, is a different sentence in each path. And the check does not care. Last, it runs both rollback drills and compares every line of their logs.\n\nSo we plant a bug. Copy the gate threshold of zero point five from the Python path. Five policy tasks now refuse in Kotlin, and the check names every difference.\n\nThe moral of the story: a rewrite is done when a test says so. Same inputs, same decisions, same rows. The words may differ."
+  }
+ ]
+}

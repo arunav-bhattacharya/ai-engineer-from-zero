@@ -1,0 +1,271 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.058
+Jack has a list of the children in his youth group, with phone numbers and allergies.
+
+00:00:05.758 --> 00:00:10.960
+He wants to ask a model: who cannot eat nuts? But this list must not leave his laptop.
+
+00:00:11.660 --> 00:00:14.135
+So the model must run on the laptop itself.
+
+00:00:14.835 --> 00:00:18.313
+It has eight billion weights: the numbers that it learned in training.
+
+00:00:19.013 --> 00:00:21.992
+In their normal form, they need sixteen gigabytes.
+
+00:00:22.692 --> 00:00:25.913
+The laptop has sixteen for everything, so the model does not fit.
+
+00:00:26.613 --> 00:00:31.237
+But the same model also comes in a file of about five gigabytes. What is gone from it?
+
+00:00:33.437 --> 00:00:36.770
+A weight is a number like zero point zero two one three.
+
+00:00:37.470 --> 00:00:41.505
+A computer stores it in bits, and a bit is a zero or a one.
+
+00:00:42.205 --> 00:00:46.088
+The normal form has sixteen bits, and that is two bytes for each weight.
+
+00:00:46.788 --> 00:00:49.627
+Two bytes for eight billion weights are sixteen gigabytes.
+
+00:00:50.327 --> 00:00:53.992
+With about four bits for each weight, the file is only about five gigabytes.
+
+00:00:54.692 --> 00:00:57.458
+But four bits give only sixteen different values.
+
+00:00:58.158 --> 00:01:00.875
+How can sixteen values stand for eight billion different numbers?
+
+00:01:03.075 --> 00:01:06.058
+Jack knows an answer to this from the T-shirts of his group.
+
+00:01:06.758 --> 00:01:11.680
+A tailor measures each child around the chest, for example sixty-seven point four centimeters.
+
+00:01:12.380 --> 00:01:14.380
+For a T-shirt, nobody does that.
+
+00:01:15.080 --> 00:01:18.868
+Jack writes only a size for each child, and that is one small number.
+
+00:01:19.568 --> 00:01:21.380
+The shop has a size chart on the wall.
+
+00:01:22.080 --> 00:01:24.683
+The chart says how many centimeters each size has.
+
+00:01:25.383 --> 00:01:28.974
+So a short list and one chart are enough for all the shirts.
+
+00:01:31.174 --> 00:01:36.028
+The child has sixty-seven point four around the chest, and the shirt is made for sixty-nine.
+
+00:01:36.728 --> 00:01:39.082
+It is a little loose, and nobody cares.
+
+00:01:39.782 --> 00:01:42.322
+But look at the list: it has only the size now.
+
+00:01:43.022 --> 00:01:48.034
+From the size alone, Jack cannot get the exact measure back. It is lost for good.
+
+00:01:48.734 --> 00:01:50.325
+For a T-shirt, this is fine.
+
+00:01:51.025 --> 00:01:54.675
+For a diving suit, it can be a problem, because it must fit exactly.
+
+00:01:56.875 --> 00:01:59.737
+The small file of the model does the same with its weights.
+
+00:02:00.437 --> 00:02:02.248
+The exact measure is the weight.
+
+00:02:02.948 --> 00:02:06.737
+The size is a small whole number, and the file stores only this one.
+
+00:02:07.437 --> 00:02:11.028
+The size chart is the scale: it says how large one step is.
+
+00:02:11.728 --> 00:02:15.669
+The loose shirt is the rounding error: the small difference to the first number.
+
+00:02:16.369 --> 00:02:20.121
+This is called quantization: exact numbers become a few fixed steps.
+
+00:02:22.321 --> 00:02:24.491
+Now do it by hand, with four weights.
+
+00:02:25.191 --> 00:02:29.059
+The largest one is zero point three one, if you ignore the minus sign.
+
+00:02:29.759 --> 00:02:34.356
+We do not use all sixteen values, only the whole numbers from minus seven to seven.
+
+00:02:35.056 --> 00:02:39.894
+So divide the largest weight by seven, and one step is zero point zero four four.
+
+00:02:40.594 --> 00:02:41.772
+This step is the scale.
+
+00:02:42.472 --> 00:02:45.631
+Then divide each weight by the step, and round it to a whole number.
+
+00:02:46.331 --> 00:02:51.506
+You get three, minus seven, one and six. The file stores these and the scale.
+
+00:02:53.706 --> 00:02:57.508
+To use a weight, the computer multiplies the small number by the scale.
+
+00:02:58.208 --> 00:03:03.579
+Three times the step is zero point one three, and the exact weight was zero point one two.
+
+00:03:04.279 --> 00:03:06.128
+This is close, but it is not equal.
+
+00:03:06.828 --> 00:03:10.908
+The largest weight comes back exactly, because the scale was made from it.
+
+00:03:11.608 --> 00:03:13.419
+All the others move to the nearest step.
+
+00:03:14.119 --> 00:03:17.576
+So small steps give small errors, and large steps give large ones.
+
+00:03:19.776 --> 00:03:24.088
+Now Jack wants a shirt too, and he is much larger than the children.
+
+00:03:24.788 --> 00:03:30.269
+Say that the shop has one chart with only seven sizes, from the smallest child to Jack.
+
+00:03:30.969 --> 00:03:35.253
+Then each step is very large, and almost all the children get the same size.
+
+00:03:35.953 --> 00:03:38.684
+The chart is right for Jack, and bad for all the others.
+
+00:03:39.384 --> 00:03:43.200
+That is why real shops have one chart for children and one for adults.
+
+00:03:43.900 --> 00:03:46.139
+Each chart has small steps for its own group.
+
+00:03:48.339 --> 00:03:52.946
+Weights have the same problem, because a few of them are much larger than the rest.
+
+00:03:53.646 --> 00:03:58.038
+We made a table with a million small numbers, and we put twenty very large ones in it.
+
+00:03:58.738 --> 00:04:03.254
+With one scale for the full table, ninety-three percent of the small numbers became zero.
+
+00:04:03.954 --> 00:04:07.735
+Then we used one scale for each group of one hundred twenty-eight numbers.
+
+00:04:08.435 --> 00:04:13.402
+Now a small number was wrong by only about thirteen percent of its size, on average.
+
+00:04:14.102 --> 00:04:16.622
+That is why a real file stores many scales.
+
+00:04:17.322 --> 00:04:21.074
+They need room too, so four bits are really a little more than four.
+
+00:04:23.274 --> 00:04:25.183
+A smaller file has a second advantage.
+
+00:04:25.883 --> 00:04:30.424
+For each new token, a small piece of text, the model reads all its weights from memory.
+
+00:04:31.124 --> 00:04:33.862
+If the weights have fewer bytes, this takes less time.
+
+00:04:34.562 --> 00:04:37.223
+One test used the same model in three forms.
+
+00:04:37.923 --> 00:04:40.865
+With sixteen bits, it wrote twenty-nine tokens in a second.
+
+00:04:41.565 --> 00:04:45.220
+With eight bits, it wrote fifty-one, and with about four bits, seventy-two.
+
+00:04:47.420 --> 00:04:52.795
+Is the small model worse? A large study measured it, with the Llama 3.1 models.
+
+00:04:53.495 --> 00:04:57.962
+One form with eight bits still has a decimal point, and it lost almost nothing.
+
+00:04:58.662 --> 00:05:02.417
+The form with whole numbers and eight bits lost about one to three percent.
+
+00:05:03.117 --> 00:05:04.966
+And four bits came close to eight.
+
+00:05:05.666 --> 00:05:08.175
+So for most jobs, four bits are a good start.
+
+00:05:08.875 --> 00:05:12.195
+But this is an average, and your job can be the diving suit.
+
+00:05:12.895 --> 00:05:16.160
+So test the small model with your own questions before you use it.
+
+00:05:18.360 --> 00:05:21.336
+On a download page, the name of a file tells you all this.
+
+00:05:22.036 --> 00:05:25.870
+Q4 in a name means about four bits, and Q8 means about eight.
+
+00:05:26.570 --> 00:05:28.975
+The number sixteen means the normal form.
+
+00:05:29.675 --> 00:05:31.633
+You can also calculate the size yourself.
+
+00:05:32.333 --> 00:05:35.841
+Take the weights in billions, multiply by the bits, and divide by eight.
+
+00:05:36.541 --> 00:05:41.963
+The result is in gigabytes. The real file is a little larger, because it also stores the scales.
+
+00:05:44.163 --> 00:05:47.380
+Back to the laptop of Jack, with its sixteen gigabytes.
+
+00:05:48.080 --> 00:05:50.105
+The small file takes about five of them.
+
+00:05:50.805 --> 00:05:55.407
+The model also needs memory for the open chat, and this part grows with the text.
+
+00:05:56.107 --> 00:05:58.846
+In our example, a very long text needs about four more.
+
+00:05:59.546 --> 00:06:04.015
+Together this is about nine, so some room is left for his other programs.
+
+00:06:04.715 --> 00:06:08.824
+Now Jack can ask the model about his list, and the list stays on his laptop.
+
+00:06:11.024 --> 00:06:14.905
+Look at a model on your own computer, and find the bits in its name.
+
+00:06:15.605 --> 00:06:19.483
+Calculate its size, and compare it with the size of the file.
+
+00:06:20.183 --> 00:06:23.537
+Then load the same model with eight bits, if it fits.
+
+00:06:24.237 --> 00:06:28.509
+Give both the same twenty questions from your work, and count the right answers.
+
+00:06:29.209 --> 00:06:32.277
+If the two counts are almost the same, keep the small one.
+
+00:06:32.977 --> 00:06:35.958
+Fewer bits are good, as long as your own answers stay right.

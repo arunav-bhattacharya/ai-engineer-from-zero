@@ -1,0 +1,300 @@
+{
+ "slug": "w05d6-concept",
+ "lesson": "w05d6",
+ "title": "Build: first RAG bot, part 1",
+ "claim": "Build the index before the question comes, write the name of its model into it, and build it again after each edit.",
+ "idea": "The help bot of a bill app cannot search seven short help pages, so it cannot answer Nina. At home she has a thick health book, and the list of words at its back sends her to the right page at once, because somebody made that list before. A program does the same for the bot. But a list from an old edition sends Nina to a wrong page with no alarm, and in the same way an index and a question from two different models give only noise.",
+ "map": [
+  [
+   "The seven help pages",
+   "The pages of the health book"
+  ],
+  [
+   "The index",
+   "The list of words at the back"
+  ],
+  [
+   "Ingest",
+   "The work of the person who made the list"
+  ],
+  [
+   "The search",
+   "Nina looks into the list"
+  ],
+  [
+   "Vectors of another model",
+   "The list of an old edition"
+  ],
+  [
+   "The file with the settings",
+   "The name of the edition on the list"
+  ]
+ ],
+ "limits": [
+  "The list of a book matches the same word. The search of the bot matches meaning, so it can also find a page that only sounds related.",
+  "The scores of step 11 are examples. The number of chunks, the size of a vector and the size of the files are from the page."
+ ],
+ "poster": "3.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Seven pages, and no way in",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Nina, the help bot and her question. At the right, a folder with seven files. The bot sees only names.",
+   "lines": [
+    "Nina asks the help bot of her bill app: can you waive my late fee?",
+    "She wants to know if the company can cancel it.",
+    "The company has seven short help pages, and one of them has the answer.",
+    "But the bot cannot search them.",
+    "For the bot, they are only files in a folder.",
+    "So what must you build, so that the bot can find the one sentence that Nina needs?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Two programs",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One sentence on one page. Ingest at the left makes an index before the question, search at the right uses it.",
+   "lines": [
+    "Nina does not need a page.",
+    "She needs one sentence from one page, and the bot must find it.",
+    "You build two programs for this.",
+    "The first is called ingest.",
+    "It works before any question comes.",
+    "It turns the pages into an index that a program can search.",
+    "The second is the search itself.",
+    "It runs for each question.",
+    "The written answer comes in part two of this build."
+   ]
+  },
+  {
+   "title": "The list at the back of a book",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Nina in her living room with the thick health book. The list of words and the page with the right lines.",
+   "lines": [
+    "Nina uses an index at home too, in her thick health book.",
+    "One evening she has a cough, but she does not read six hundred pages.",
+    "She turns to the list of words at the back of the book.",
+    "The list says: cough, page two hundred and twelve.",
+    "She opens this page, and she finds the right lines.",
+    "Somebody made the list before the book came to her, and ingest does the same for the bot."
+   ]
+  },
+  {
+   "title": "Read the folder first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The seven files with three checks: old versions, copies, strange text.",
+   "lines": [
+    "Before you start, read the pages.",
+    "They are short, and the company in them is not real.",
+    "Search for old versions, for copies, and for text that does not belong there.",
+    "This set is clean.",
+    "The index is only as good as the folder that it reads."
+   ]
+  },
+  {
+   "title": "Cut each page at its headings",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The page about late fees falls into four chunks. Each one starts with title and heading.",
+   "lines": [
+    "Ingest does the slow work one time.",
+    "It cuts each page at its headings.",
+    "Each piece is a chunk, and the seven pages give twenty-seven chunks.",
+    "Every chunk starts with the title of its page and its heading, so it makes sense alone."
+   ]
+  },
+  {
+   "title": "Three files on the disk",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Chunks go through the embedding model and become rows of numbers. Then three files. Row five and text five light up.",
+   "lines": [
+    "Then an embedding model turns each chunk into a vector.",
+    "A vector is a list of seven hundred and sixty-eight numbers.",
+    "The numbers hold the meaning of the text.",
+    "Ingest sends many chunks in one request, because that saves calls.",
+    "At the end, it saves three files.",
+    "One has the vectors, one has the texts, and one has the settings.",
+    "The vectors and the texts are in the same order.",
+    "So when row five gets a good score, text five is the match.",
+    "Do the slow work before the question comes."
+   ]
+  },
+  {
+   "title": "Two ideas of meaning",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The saved index of model one, and a question that goes through model two.",
+   "lines": [
+    "The file with the settings looks unimportant, but it prevents the worst bug in a bot like this.",
+    "Think of a teammate who changes the embedding model for the questions.",
+    "The teammate forgets the saved index.",
+    "The two models have different ideas of meaning."
+   ]
+  },
+  {
+   "title": "No error, only noise",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two cases: other size gives an error, the same size gives scores with no sense.",
+   "lines": [
+    "Pause, and make a guess.",
+    "Does the bot stop with an error?",
+    "Only if the two vectors have different sizes.",
+    "If the sizes are equal, no error comes.",
+    "The bot returns scores, but they are noise.",
+    "Nina can get a page that does not mention her fee."
+   ],
+   "more": {
+    "1": 2.3
+   }
+  },
+  {
+   "title": "A list from the old book",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Nina, the new book and the old list. Page 212 is now about burns.",
+   "lines": [
+    "The health book can have the same problem.",
+    "Nina buys the new edition, and now each topic has another page.",
+    "But she still looks into the list of her old book.",
+    "It sends her to page two hundred and twelve again.",
+    "No alarm rings, but this page is now about burns.",
+    "So a good list has the name of its edition on it."
+   ]
+  },
+  {
+   "title": "The index names its model",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The real settings file. Search reads the name and the size from it.",
+   "lines": [
+    "So ingest writes the name of the model into the settings file.",
+    "The search reads the name from there.",
+    "It also checks the size, and it stops with a clear message if the size is wrong.",
+    "Read the model from the index, never from the settings of the moment."
+   ]
+  },
+  {
+   "title": "Nina asks again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The question becomes a vector, 27 rows get a score, the best four stay, one is under the minimum.",
+   "lines": [
+    "Now Nina asks again.",
+    "The same model turns her question into a vector.",
+    "The bot compares this vector with all twenty-seven rows, and each row gets a score.",
+    "It keeps the best four.",
+    "Then it drops each one with a score under a set minimum.",
+    "The chunk about a courtesy waiver is near the top, and that is the text that Nina needs."
+   ]
+  },
+  {
+   "title": "Set the minimum score",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A line of scores: questions with an answer at the right, others at the left, and the limit between them.",
+   "lines": [
+    "Each result has the text, its source and its score.",
+    "The next step, the written answer, needs nothing more.",
+    "The first minimum score is zero point five, and it is only a guess.",
+    "To set it well, ask some questions that the pages answer, and some that they do not.",
+    "Note the best score each time.",
+    "Then put the limit between the two groups.",
+    "Tune the minimum score with your own questions."
+   ]
+  },
+  {
+   "title": "A file is enough",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "83 KB in a small file, microseconds, and a database that waits. Only the search file changes.",
+   "lines": [
+    "Do you need a database for this?",
+    "No.",
+    "All the vectors together are about eighty-three kilobytes.",
+    "One search takes a few microseconds.",
+    "A database server has nothing to speed up at this size.",
+    "If the bot grows later, you can move the vectors into a database.",
+    "Only the search file changes.",
+    "The programs that call it stay the same."
+   ]
+  },
+  {
+   "title": "The index is a copy",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The fee on the page changes from 30 to 35 dollars, the index still has 30. Then a new build.",
+   "lines": [
+    "But remember one thing.",
+    "The index is a copy of the pages.",
+    "If someone changes the late fee on a page today, the bot still finds the old fee.",
+    "The search never reads the pages themselves.",
+    "The repair is cheap.",
+    "Delete the index, and build it again.",
+    "Run ingest again after every edit of a page."
+   ]
+  },
+  {
+   "title": "The two programs again",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Ingest above, search below, the index between them.",
+   "lines": [
+    "The bot needs two programs.",
+    "One builds the index before Nina asks.",
+    "The other searches it for each question.",
+    "Ingest cuts the pages at their headings, and it turns each chunk into a vector.",
+    "It saves them with the name of the model.",
+    "The search uses that same model, keeps the best four, and drops the weak ones.",
+    "After an edit, you build the index again."
+   ]
+  },
+  {
+   "title": "Build it now",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The three commands of the task.",
+   "lines": [
+    "Now go to the task on the page.",
+    "Build the index, ask a question that no page answers, and set the minimum score."
+   ]
+  }
+ ],
+ "fine": [
+  "batching",
+  "caching",
+  "embedding",
+  "embeddings",
+  "feeling",
+  "greeting",
+  "heading",
+  "headings",
+  "indexing",
+  "learning",
+  "logging",
+  "meeting",
+  "parsing",
+  "pricing",
+  "prompting",
+  "ranking",
+  "rating",
+  "reasoning",
+  "reranking",
+  "spelling",
+  "streaming",
+  "testing",
+  "thinking",
+  "timing",
+  "training",
+  "training-data",
+  "tuning",
+  "warnings",
+  "wording"
+ ]
+}

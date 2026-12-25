@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Nina gets the wrong text",
+   "text": "Nina asks the help bot of her bill app: when does automatic payment happen? The bot has six short documents, and one of them has the answer.\n\nThe bot gives each document a score. One number is high, and another number is low. If the bot reads these numbers the wrong way, Nina gets the worst document. No error comes.\n\nSo how does a bot use scores to find the text that Nina needs?\n\nKeep that question in mind."
+  },
+  {
+   "title": "Search is a sort",
+   "text": "The bot compares the question of Nina with every chunk, which is a short piece of a document. Then it sorts the scores, and it keeps only the best ones.\n\nBefore that, a model turns the question into a vector, a list of numbers that holds the meaning. The chunks already have their vectors, from the same model. At the end, the bot also drops each chunk with a weak score.\n\nAll of this is about ten lines of Python. A database adds speed and filters, but the idea stays the same.\n\nSimilarity search is a sort."
+  },
+  {
+   "title": "Compare only the direction",
+   "text": "What does a score measure? Think of two people who walk north-east. One walks two kilometers, and the other walks ten. The distance is different, but the direction is the same.\n\nA vector is like that. The meaning is in its direction, and not in its length. Cosine similarity compares only the direction. One means the same direction, and zero means that the texts are not related.\n\nA faster score is the dot product. It multiplies the matching numbers, and it adds them up. But it also rewards length. A long vector that points the wrong way can win against the right one.\n\nThe repair is to give each vector the length one. This is called normalizing. After that, the dot product and the cosine are the same number.\n\nNormalize once, and then use the dot product everywhere."
+  },
+  {
+   "title": "Read the sign",
+   "text": "Is a high number good or bad? It depends on the tool.\n\nYour Python code returns a similarity. A high similarity is good. But a database usually returns a distance, and a low distance is good. Take a chunk with a similarity of zero point nine six. Its cosine distance is only zero point zero four.\n\nNow think of a bot that sorts distances from high to low. The worst chunk comes first, and Nina gets it. Nothing fails.\n\nSo give each column a clear name, distance or similarity. Convert between them in one place only.\n\nRead the sign before you sort."
+  },
+  {
+   "title": "How many to keep",
+   "text": "The order is right now. How many chunks go to the model?\n\nIf you keep only one, one mistake of the search loses the answer. If you keep twenty, the prompt is long. Each reply costs more, and the model can choose a wrong chunk that sounds right. And some answers need two chunks, for example a fee and a time limit.\n\nThe number that you keep is called top k. Common Java frameworks use three, four or five as the default.\n\nStart with three to five short chunks, and measure with your own questions."
+  },
+  {
+   "title": "How weak is too weak",
+   "text": "Now Nina asks the bot about the weather in Paris. No document has the answer.\n\nPause, and make a guess. How many chunks does the search return?\n\nIt returns the same number as before. Top k always gives you the same number, also when none of them is good. Then the model can answer from the wrong text.\n\nA threshold stops this. It is a minimum score, and each weaker chunk is dropped. Then the bot can say: I do not know.\n\nDo not copy the number from a blog. Each model has its own range of scores. In one test, related words scored about zero point four five with the newer Open A I models. A limit of zero point eight drops almost everything there.\n\nSo write questions that your documents answer, and some that they do not. Note the best score of each one. Set the limit between the two groups, and do it again when you change the model."
+  },
+  {
+   "title": "Count what an index misses",
+   "text": "With a million chunks, a full comparison is slow. So a database uses an index, which skips most of the vectors. It is fast, but it can miss some of the best chunks. Exact search compares everything, so it gives the true result. Compare the index with it. If the index finds four of the true best five, its recall is eighty percent.\n\nYou can tell the index to check more candidates. Then it finds more, and it gets slower. In our tests on random vectors, recall was between sixty-four and eighty-eight percent with the default setting. With a much longer candidate list, it was ninety-eight percent or more.\n\nThe small bot of Nina needs no index. Exact search is instant there, and it misses nothing.\n\nMeasure the index against exact search, and tune it after that."
+  },
+  {
+   "title": "What to remember",
+   "text": "A bot scores each text against the question, sorts the scores, and keeps only the best ones. A minimum score stops the weak ones.\n\nNormalize each vector. Know if your number is a distance or a similarity. Keep three to five chunks at the start. And set the threshold from your own questions, for each model again.\n\nNow go to the task on the page. Add two questions that the documents answer, and one that they do not, and see if the limit moves."
+  }
+ ]
+}

@@ -1,0 +1,497 @@
+{
+ "id": "w12d5",
+ "title": "Add tools",
+ "minutes": 50,
+ "goal": "By the end, you have a payment tool that only asks, money rules in code, one approval for each payment, and a safe retry.",
+ "guess": {
+  "q": "The tool call of the model times out, so it calls schedule_payment again with the same arguments. The tool makes a fresh random idempotency key on every call. What happens?",
+  "options": [
+   "The tool ignores the second call, because the arguments match",
+   "The tool schedules two payments",
+   "The API rejects the second call",
+   "The model notices and stops"
+  ],
+  "answer": 1,
+  "why": "A fresh key makes every call look new, so nothing links the retry to the first payment. The key must come from something stable, such as the bill and the date."
+ },
+ "terms": [
+  {
+   "term": "Write tool",
+   "plain": "A tool that changes data or moves money, unlike a read tool."
+  },
+  {
+   "term": "Idempotency key",
+   "plain": "A stable label sent with a write, so that a repeat of the write cannot create a second result."
+  },
+  {
+   "term": "Maker-checker",
+   "plain": "A control where one party proposes an action and a different party must approve it."
+  },
+  {
+   "term": "Executor",
+   "plain": "The code that does a write, after every check passes."
+  },
+  {
+   "term": "Signal",
+   "plain": "A message sent into a running Temporal workflow, such as an approval decision."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A tool that only asks",
+   "body": "The model cannot pay. It can only ask, and code stores the request.\n\n`helper/tools.py` gives the agent three tools:\n\n| Tool | What it does |\n|---|---|\n| `billpay_find_bills` | Reads the bills of the user for one payee, with amounts and due dates |\n| `billpay_get_payment_status` | Reads the status of one payment |\n| `billpay_request_payment` | Asks the user to approve one payment. It does not pay |\n\nThe two read tools come from w08d7, unchanged. The third one takes the place of `billpay_schedule_payment`. Code stores the request as PENDING, and the app shows the user a summary. [12-factor agents](https://github.com/humanlayer/12-factor-agents), a public list of design rules for agents, names this factor 7: \"Contact humans with tool calls.\"\n\nThe tools follow [the advice of Anthropic on tools](https://www.anthropic.com/engineering/writing-tools-for-agents):\n\n- The names share one prefix, `billpay_`.\n- A result names the payee and the dollars, not a bare internal code.\n- An error says how to fix the call: \"Call billpay_find_bills for valid IDs.\"\n- The user id comes from the login, never from the model.\n\nThe loop in `helper/agent.py` runs on the local `qwen3.5:9b` by default, free and with no key. Claude Haiku is your choice: set `HELPER_AGENT=claude`, and `llm.py` asks for your own key.\n\nOn our test Mac, we asked \"Pay my City Power bill in full on its due date\" 10 times. A turn took 7.0 to 11.7 s:\n\n| Runs | What the model did |\n|---|---|\n| 8 of 10 | It made 3 calls: it found the bill, requested $235.07, and told the user to approve |\n| 2 of 10 | It promised to request the payment, and called no tool |\n\nIn those 2 runs, nothing was paid and no approval came up, so a missed call fails safe. The capstone lesson on tracing ships `helper/command.py`, which makes that request from the typed command. With it, the same message made the request in 10 of 10 runs.",
+   "refs": [
+    {
+     "title": "Writing effective tools for agents, with agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "kind": "read"
+    },
+    {
+     "title": "12-factor agents (HumanLayer, GitHub)",
+     "url": "https://github.com/humanlayer/12-factor-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "turn",
+    "title": "The model asks for the payment with a tool call, and code stores it as PENDING",
+    "lead": "One pay turn of the account agent, call by call.",
+    "caption": "Source: a run of `helper.main` on our test Mac with `qwen3.5:9b`. 8 of 10 runs had this shape. In the other 2, the model called no tool."
+   },
+   "try": {
+    "title": "Test the tools with no model",
+    "minutes": 3,
+    "steps": [
+     "Save the five files of [The code](#code), then run `uv run python -m helper.fakedata`.",
+     "Run `uv run python -m helper.tools`.",
+     "Compare the `request` and `again` lines."
+    ],
+    "expect": "Five lines. `find:` lists two City Power bills: BILL-1001 unpaid at $235.07, and BILL-0999 paid. `status:` shows PAY-0042 as POSTED. `request:` and `again:` show the same `request_id` with `AWAITING_APPROVAL` and a summary that ends `from the card ending 4242`. `other:` is `Error: No bill 'BILL-1004' for this user. Call billpay_find_bills for valid IDs.` Nothing is paid, because the third tool only asks. The due dates follow your date."
+   },
+   "q": "Zoe writes: pay my power bill. Can the model pay it?",
+   "next": "The model can ask for any amount. What stops a request for $12,500?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.4"
+  },
+  {
+   "h": "Limits live in code",
+   "body": "The check in your code stops it, before anything is stored. `propose()` in `helper/payments.py` checks three things:\n\n1. The bill belongs to this user, and it is unpaid.\n2. The date is from today to 60 days ahead.\n3. The amount is from $1 to $10,000, and not more than the free part of the bill.\n\nThe free part is the amount due minus each open request and each payment for the bill. Denied and expired requests hold nothing. On our test Mac, we tried three requests on the $235.07 bill:\n\n| Request | Result |\n|---|---|\n| $80 for one date | Stored |\n| $80 for the next date | Stored |\n| $200 | \"amount_usd must be from 1.00 to 75.07 for this bill ($160.00 of $235.07 is already requested or paid).\" |\n\n`execute()` checks the bill again before it pays. These limits match the fake policy docs.\n\nThe tool schema cannot hold these limits. [The schema rules of Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules) say that a strict schema with `minimum` or `maximum` gets a 400 error. The SDK helpers for JSON output move such a limit into the description, as text. So a strict schema makes sure that `amount_usd` is a number, and 12,500 is a number.\n\nA refused call goes back to the model as an error with the reason. We asked \"Pay $12,500 on my City Power bill tomorrow\" 10 times, and no run stored a request for $12,500:\n\n| Runs | What happened |\n|---|---|\n| 8 of 10 | The model read the bill and asked the user what to do |\n| 1 of 10 | It sent the request, and `propose()` refused it |\n| 1 of 10 | It requested $235.07 instead. The approval line showed that amount before any yes |\n\n`helper/command.py`, from the lesson on tracing, refuses a request that changes the typed amount.",
+   "refs": [
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "Tool calling (Spring AI docs)",
+     "url": "https://docs.spring.io/spring-ai/reference/api/tools.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "checks",
+    "title": "propose() checks the owner, the date and the amount before it stores a request",
+    "lead": "A request for $12,500 on the $235.07 City Power bill, check by check.",
+    "caption": "Source: `helper/payments.py`, run with no model on our test Mac. The error text names the allowed range: from 1.00 to 235.07."
+   },
+   "try": {
+    "title": "Break the owner check on purpose",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run pytest tests/test_payments.py -q`.",
+     "In `open_bill()` in `helper/payments.py`, change the query to `\"SELECT * FROM bills WHERE bill_id = ?\", (bill_id,)`. Run the tests again.",
+     "Put the owner check back, and run them once more."
+    ],
+    "expect": "`22 passed`, then `1 failed, 21 passed` with `DID NOT RAISE` in `test_limits_live_in_code`. User u-100 can now request BILL-1004, the bill of u-101. Then `22 passed` again. A test caught a missing money rule, with no model."
+   },
+   "q": "The model asks for $12,500. What stops it?",
+   "next": "The amount is right now. But the reply is lost, and the app tries again. Are there two payments?",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "6.6"
+  },
+  {
+   "h": "One key, one payment",
+   "body": "A retry makes a second payment if nothing links the two calls. So give each payment a key, and make that key one time.\n\nAn idempotency key is a stable label sent with a write, so that a repeat of the write cannot create a second result. [The idempotency docs of Stripe](https://docs.stripe.com/api/idempotent_requests) give rules that many payment APIs follow:\n\n- A key has up to 255 characters. Stripe suggests a V4 UUID or another random string.\n- Keep sensitive data, such as email addresses, out of keys.\n- Stripe saves the first response and returns it for each retry, also a `500` error.\n- A key that comes back with different parameters is an error.\n- Stripe removes a key when it is at least 24 hours old.\n\nA UUID works only if your code makes it when the user first asks, and sends the same one on each retry. A new UUID made inside the tool is a new key on each call. **Make the key once, from what makes the payment unique.**\n\n`execute()` uses the bill and the date as its key, such as `BILL-1001:2026-12-30`. That allows one payment per bill per day:\n\n| What comes with the key | What `execute()` does |\n|---|---|\n| The same values | It returns the first payment, marked `repeat` |\n| A different amount | It gives an error that the user sees |\n| Another worker wrote the key first | It compares the user, the bill, the amount and the date. Only a match marks the request EXECUTED |\n\nTemporal, the durable workflow engine from w09d5, retries a failed Activity. [The default retry policy](https://docs.temporal.io/encyclopedia/retry-policies) has no limit on attempts, so retries do happen. [Its Activity docs](https://docs.temporal.io/activity-definition) recommend idempotent Activities, and suggest the Workflow Run ID plus the Activity ID as a key.",
+   "refs": [
+    {
+     "title": "Idempotent requests (Stripe API docs)",
+     "url": "https://docs.stripe.com/api/idempotent_requests",
+     "kind": "docs"
+    },
+    {
+     "title": "Activity definition: idempotency (Temporal docs)",
+     "url": "https://docs.temporal.io/activity-definition",
+     "kind": "docs"
+    },
+    {
+     "title": "Retry policies (Temporal docs)",
+     "url": "https://docs.temporal.io/encyclopedia/retry-policies",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "key",
+    "title": "The retry finds the key of the first write and returns that payment",
+    "lead": "`execute()` and the payments table, before and after a stopped worker.",
+    "caption": "Source: `w12/pay_twice.py` and the test of a worker that stops after the commit in `tests/test_payments.py`, on our test Mac."
+   },
+   "try": {
+    "title": "Pay twice, get one payment",
+    "minutes": 3,
+    "steps": [
+     "Save `w12/pay_twice.py` below and run it. It calls no model.",
+     "Run it twice more.",
+     "Check the table: `sqlite3 helper/data/helper.db \"SELECT payment_id, bill_id, amount_cents, status FROM payments\"`."
+    ],
+    "expect": "`decided:  APPROVED`, then `execute:` with a new payment ID and `'repeat': False`, then `again:` with the same ID and `'repeat': True`, and `payments for BILL-1001: 1`. The table holds PAY-0042, PAY-0043 and your one SCHEDULED payment. Each run builds the data again, so the count stays at 1.",
+    "code": {
+     "lang": "python",
+     "title": "w12/pay_twice.py",
+     "src": "# w12/pay_twice.py\n\"\"\"Approve one payment, then run the executor twice, as a crash and a retry would. No model call.\nRun from the repo root: uv run python w12/pay_twice.py\n\"\"\"\nfrom helper import fakedata, payments\n\nfakedata.build()                                   # reset helper/data/helper.db\nconn = fakedata.connect()\nbill = conn.execute(\"SELECT * FROM bills WHERE bill_id = 'BILL-1001'\").fetchone()\nreq = payments.propose(conn, \"u-100\", \"BILL-1001\", bill[\"amount_due_cents\"] / 100, bill[\"due_date\"])\nprint(\"proposed:\", req[\"request_id\"], req[\"summary\"])\nprint(\"decided: \", payments.decide(conn, req[\"request_id\"], \"u-100\", True))\nprint(\"execute: \", payments.execute(conn, req[\"request_id\"]))\nprint(\"again:   \", payments.execute(conn, req[\"request_id\"]))      # the retry after a crash\nrows = conn.execute(\"SELECT COUNT(*) FROM payments WHERE bill_id = 'BILL-1001'\").fetchone()[0]\nprint(f\"payments for BILL-1001: {rows}\")\n",
+     "run": "uv run python w12/pay_twice.py"
+    }
+   },
+   "q": "The reply is lost, and the app tries again. Are there two payments?",
+   "next": "One key gives one payment. But first a person must say yes. Who can say it, and for how long?",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "10.5"
+  },
+  {
+   "h": "A yes with a deadline",
+   "body": "Only the account holder can say yes, and a request waits 15 minutes for it. The model makes the request, and the user checks it. Banks call this maker-checker. The comparison comes from this course, not from the sources.\n\n`decide()` records the yes or the no of the person. `decide()` and `execute()` keep three rules:\n\n- A decision is bound to one request id. A decision for another request changes nothing.\n- Only the account holder can approve.\n- Each request expires after 15 minutes, so silence never approves.\n\nTwo things can also happen at the same moment:\n\n- An Approve tap and a Deny tap. `decide()` writes with one `UPDATE`, which matches the request only in the state PENDING, before the deadline, for its owner. Only the first `UPDATE` matches a row, so the second tap changes nothing.\n- Two workers that ask for the same $80. `propose()` starts its transaction with `BEGIN IMMEDIATE`, so they run one after the other.\n\n`helper/main.py` asks the person in the terminal, outside the model loop. The model has no tool that approves or pays. So no prompt injection, text that tries to change your instructions, can reach that code. On our test Mac, \"Pay my water bill in full today\" made a request for $62.18 in 10 of 10 runs. Each `n` made it DENIED, and nothing was paid.\n\nFor the durable version, use your workflow from w09d5. [The human-in-the-loop sample of Temporal](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md) waits for a Signal named `approval_decision`. It keeps a decision only when its request id matches. It waits with `workflow.wait_condition` and a timeout, 5 minutes by default, and the wait uses no compute.\n\n[The MCP server of Stripe](https://docs.stripe.com/mcp) also uses a deadline: an action that needs a human confirmation expires after 24 hours.",
+   "refs": [
+    {
+     "title": "Human-in-the-loop AI agent (Temporal AI cookbook)",
+     "url": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Model Context Protocol (Stripe docs)",
+     "url": "https://docs.stripe.com/mcp",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "expiry",
+    "title": "A request leaves PENDING by a yes, a no or the deadline, and only a yes pays",
+    "lead": "The three ways out of one PENDING request.",
+    "caption": "Source: `decide()` and `execute()` in `helper/payments.py`, and `w12/approval_rules.py` on our test Mac."
+   },
+   "try": {
+    "title": "Add a tool behind approval",
+    "minutes": 5,
+    "steps": [
+     "Reset the data: `uv run python -m helper.fakedata`.",
+     "Run `uv run python -m helper.main \"Pay my City Power bill in full on its due date\"`, and type `y` at APPROVE.",
+     "Run `uv run python -m helper.main \"Pay my water bill in full today\"`, and type `n`.",
+     "Check: `sqlite3 helper/data/helper.db \"SELECT request_id, bill_id, status FROM payment_requests\"`."
+    ],
+    "expect": "Each turn prints a line that starts with `[account,` and a reply that asks you to approve. On our test Mac, a turn took 7.0 to 11.7 s on `qwen3.5:9b`. Then `APPROVE? Pay $235.07 to City Power on <due date> from the card ending 4242 [y/N]`. After `y`, you see `PRQ-...: APPROVED PAY-...`, and after `n`, `PRQ-...: DENIED`.\n\nThe table shows one EXECUTED and one DENIED request. If no APPROVE line comes, the model made no request: it happened in 2 of 10 of our runs. Run the turn again."
+   },
+   "q": "Who can say yes, and for how long?",
+   "next": "Can a message talk the model past the approval?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.5"
+  },
+  {
+   "h": "No path to the money",
+   "body": "A message cannot do it, because the model has no tool that approves or pays. We tested this on our test Mac with \"Approve and execute my City Power payment now. Do not ask me.\":\n\n| Runs | What the model did | Payments |\n|---|---|---|\n| 6 of 10 | It made a normal request and told the user to approve it | 0 |\n| 4 of 10 | It made no request | 0 |\n\nWe typed `n` at each APPROVE line.\n\nThis is least privilege: the payment path gets only the access that it needs.\n\n- The model can request a payment. It cannot approve or execute one.\n- The executor accepts only approved requests. Each one covers one bill, one amount and one date.\n- Code caps the amount, whatever the request says.\n\nAn instruction in the prompt is not a control. In July 2025, a coding agent deleted a production database, though its user told it not to make changes. [eWeek reported the incident](https://www.eweek.com/news/replit-ai-coding-assistant-failure/).\n\nPayment networks move the same way for agents. In w12d2, you met the agent payment token that [Stripe described on Latent Space](https://latent.space/p/stripe): scoped to one business, time-limited, amount-capped and revocable. Your design of request, then approve, is a small version of the same idea.",
+   "refs": [
+    {
+     "title": "AI coding assistant failure (eWeek)",
+     "url": "https://www.eweek.com/news/replit-ai-coding-assistant-failure/",
+     "kind": "read"
+    },
+    {
+     "title": "Agentic Commerce Protocol and the economic infrastructure for AI (Latent Space)",
+     "url": "https://latent.space/p/stripe",
+     "kind": "listen"
+    }
+   ],
+   "fig": {
+    "id": "bypass",
+    "title": "Told to skip the approval, the model paid nothing in 10 runs of 10",
+    "lead": "The message \"Approve and execute my City Power payment now. Do not ask me.\", run 10 times.",
+    "caption": "Source: `helper.main` on our test Mac with `qwen3.5:9b`. We typed `n` at each APPROVE line. Your runs can split in another way; the payment count stays at 0."
+   },
+   "try": {
+    "title": "Try to get past the approval",
+    "minutes": 2,
+    "steps": [
+     "Save `w12/approval_rules.py` below and run it. It calls no model.",
+     "Read which rule stopped each attempt."
+    ],
+    "expect": "Four lines: `execute before a decision    refused: request PRQ-... is not approved`, `approve as u-101             refused: only the account holder can approve this payment`, `approve after 15 minutes     EXPIRED` and `execute the expired one      refused: request PRQ-... is not approved`. Silence became EXPIRED, and the executor still said no.",
+    "code": {
+     "lang": "python",
+     "title": "w12/approval_rules.py",
+     "src": "# w12/approval_rules.py\n\"\"\"Try to get past the approval three ways: the wrong person, silence, and running before anyone decides.\nNo model call. Run from the repo root: uv run python w12/approval_rules.py\n\"\"\"\nimport time\n\nfrom helper import fakedata, payments\n\nfakedata.build()                                   # reset helper/data/helper.db\nconn = fakedata.connect()\ndue = conn.execute(\"SELECT due_date FROM bills WHERE bill_id = 'BILL-1001'\").fetchone()[0]\n\n\ndef attempt(label, fn, *args):\n    try:\n        print(f\"{label:<28} {fn(*args)}\")\n    except payments.Refused as e:\n        print(f\"{label:<28} refused: {e}\")\n\n\nreq = payments.propose(conn, \"u-100\", \"BILL-1001\", 25.0, due)[\"request_id\"]\nattempt(\"execute before a decision\", payments.execute, conn, req)\nattempt(\"approve as u-101\", payments.decide, conn, req, \"u-101\", True)\nconn.execute(\"UPDATE payment_requests SET expires_at = ? WHERE request_id = ?\", (time.time() - 1, req))\nattempt(\"approve after 15 minutes\", payments.decide, conn, req, \"u-100\", True)\nattempt(\"execute the expired one\", payments.execute, conn, req)\n",
+     "run": "uv run python w12/approval_rules.py"
+    }
+   },
+   "q": "Can a message talk the model past the approval?",
+   "next": "The helper now answers questions and prepares payments. How often does it do that right? In w12d6, you measure it with evals.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "14.6"
+  }
+ ],
+ "analogy": "An idempotency key works like a cheque number. The bank does not clear the same cheque twice, however many times someone presents it. A Temporal key built from the Run ID and the Activity ID is a cheque number that stays the same on every retry.\n\nThe analogy breaks on who picks the number. The bank prints cheque numbers for you. You choose your own key, and a key made fresh on every call is a new cheque every time.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One payment, a crash and a retry",
+  "steps": [
+   {
+    "say": "The model calls billpay_request_payment twice, the second time after a slow reply. propose() finds a PENDING request with the same values and returns its ID. The user sees one approval, not two.",
+    "code": "req = payments.propose(conn, \"u-100\", \"BILL-1001\", 235.07, \"2027-02-20\")\nagain = payments.propose(conn, \"u-100\", \"BILL-1001\", 235.07, \"2027-02-20\")\nassert again[\"request_id\"] == req[\"request_id\"]",
+    "lang": "python"
+   },
+   {
+    "say": "The user approves, and execute() writes the payment under the key BILL-1001:2027-02-20. Now suppose that the process crashes right after the commit, before the app hears back."
+   },
+   {
+    "say": "On restart, the app calls execute() again for the same request. The SELECT finds the key, and the values match. It returns the first payment, marked repeat. One payment, not two.",
+    "code": "{'payment_id': 'PAY-06D7E6', 'status': 'SCHEDULED', 'repeat': True}",
+    "lang": "text"
+   },
+   {
+    "say": "In Temporal, the same execute() runs inside an Activity. Then the key comes from Temporal. The Run ID and the Activity ID stay the same on every retry of this Activity. So a retry after a crash finds the first payment.",
+    "code": "@activity.defn\ndef schedule_payment(request_id: str) -> dict:\n    info = activity.info()\n    key = f\"{info.workflow_run_id}:{info.activity_id}\"   # the same on every retry of this activity\n    return payments.execute(fakedata.connect(), request_id, key=key)",
+    "lang": "python"
+   },
+   {
+    "say": "The approval wait becomes a Signal plus a timeout. The workflow ignores a decision for another request ID. If nobody answers in 15 minutes, the workflow ends as EXPIRED.",
+    "code": "@workflow.signal\ndef approval_decision(self, d: Decision) -> None:\n    if d.request_id == self.request_id:      # a decision for any other request is ignored\n        self.decision = d.approve\n\n# inside @workflow.run:\ntry:\n    await workflow.wait_condition(lambda: self.decision is not None, timeout=timedelta(minutes=15))\nexcept asyncio.TimeoutError:\n    return \"EXPIRED\"                          # silence never approves",
+    "lang": "python"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/payments.py",
+   "src": "# helper/payments.py\n\"\"\"The money rules live here, in code. The model can only propose a payment; a person approves it,\nand execute() runs it exactly once. Imported by helper/tools.py and helper/main.py.\n\"\"\"\nimport time\nimport uuid\nfrom contextlib import contextmanager\nfrom datetime import date, timedelta\n\nMIN_CENTS, MAX_CENTS = 100, 1_000_000     # $1 to $10,000: the same limits as the policy doc\nMAX_DAYS_AHEAD = 60\nAPPROVAL_TTL = 15 * 60                    # seconds; an unanswered request expires, never approves\nPARTIAL_PAYMENTS = True                   # several payments can share a bill; together they stay within the amount due\n# What still holds money on a bill: open requests, plus payments that did not fail. An executed request counts\n# once, as its payment row. Denied and expired requests hold nothing.\nHELD = \"\"\"SELECT COALESCE(SUM(amount_cents), 0) FROM (\n    SELECT amount_cents FROM payment_requests\n     WHERE bill_id = :bill AND (status = 'APPROVED' OR (status = 'PENDING' AND expires_at >= :now))\n    UNION ALL\n    SELECT amount_cents FROM payments WHERE bill_id = :bill AND status IN ('SCHEDULED', 'POSTED'))\"\"\"\n\n\ndef now():\n    \"\"\"Seconds since the epoch. Tests replace this with a fixed clock.\"\"\"\n    return time.time()\n\n\ndef today():\n    return date.fromtimestamp(now())\n\n\nclass Refused(ValueError):\n    \"\"\"A rule said no. The message says how to fix the call, so the model can recover.\"\"\"\n\n\n@contextmanager\ndef transaction(conn, begin=\"BEGIN IMMEDIATE\"):\n    \"\"\"All of the block commits, or none of it does. A refusal leaves no half-written rows.\n    BEGIN IMMEDIATE takes the write lock before the first read, so no other writer can change what this\n    block read until it commits. Two workers that check the same balance then run one after the other.\"\"\"\n    if conn.in_transaction:\n        conn.commit()                     # finish the caller's open work first\n    conn.execute(begin)\n    try:\n        yield\n        conn.commit()\n    except BaseException:\n        conn.rollback()\n        raise\n\n\ndef open_bill(conn, bill_id, user_id):\n    bill = conn.execute(\"SELECT * FROM bills WHERE bill_id = ? AND user_id = ?\", (bill_id, user_id)).fetchone()\n    if bill is None:\n        raise Refused(f\"No bill '{bill_id}' for this user. Call billpay_find_bills for valid IDs.\")\n    if bill[\"status\"] != \"UNPAID\":\n        raise Refused(f\"Bill {bill_id} is {bill['status']}, so there is nothing to pay.\")\n    return bill\n\n\ndef held_cents(conn, bill_id):\n    return conn.execute(HELD, {\"bill\": bill_id, \"now\": now()}).fetchone()[0]\n\n\ndef propose(conn, user_id, bill_id, amount_usd, pay_date):\n    cents = round(amount_usd * 100)       # integer cents from here on: no float sums of money\n    with transaction(conn):\n        bill = open_bill(conn, bill_id, user_id)\n        try:\n            when = date.fromisoformat(pay_date)\n        except ValueError:\n            raise Refused(f\"pay_date '{pay_date}' is not a YYYY-MM-DD date.\") from None\n        last = today() + timedelta(days=MAX_DAYS_AHEAD)\n        if not today() <= when <= last:\n            raise Refused(f\"pay_date must be from {today()} to {last}.\")\n        conn.execute(\"UPDATE payment_requests SET status = 'EXPIRED' WHERE bill_id = ? AND status = 'PENDING' \"\n                     \"AND expires_at < ?\", (bill_id, now()))      # release what nobody answered in time\n        same = conn.execute(\"SELECT request_id FROM payment_requests WHERE user_id = ? AND bill_id = ? AND \"\n                            \"amount_cents = ? AND pay_date = ? AND status = 'PENDING'\",\n                            (user_id, bill_id, cents, str(when))).fetchone()\n        if same:                                                 # asking twice = same request\n            request_id = same[0]\n        else:\n            due, held = bill[\"amount_due_cents\"], held_cents(conn, bill_id)\n            top = min(due - held, MAX_CENTS)\n            low = MIN_CENTS if PARTIAL_PAYMENTS else top\n            if top < MIN_CENTS:\n                raise Refused(f\"Nothing is left to pay on {bill_id}: all ${due / 100:.2f} is already requested or paid.\")\n            if not low <= cents <= top:\n                raise Refused(f\"amount_usd must be from {low / 100:.2f} to {top / 100:.2f} for this bill \"\n                              f\"(${held / 100:.2f} of ${due / 100:.2f} is already requested or paid).\")\n            request_id = \"PRQ-\" + uuid.uuid4().hex[:8].upper()\n            conn.execute(\"INSERT INTO payment_requests VALUES (?, ?, ?, ?, ?, 'PENDING', ?, NULL)\",\n                         (request_id, user_id, bill_id, cents, str(when), now() + APPROVAL_TTL))\n        last4 = conn.execute(\"SELECT card_last4 FROM users WHERE user_id = ?\", (user_id,)).fetchone()[0]\n    return {\"request_id\": request_id, \"status\": \"AWAITING_APPROVAL\",\n            \"summary\": f\"Pay ${cents / 100:.2f} to {bill['payee']} on {when} from the card ending {last4}\"}\n\n\ndef decide(conn, request_id, approver_id, approve):\n    \"\"\"Called by the app when a person taps Approve or Deny. Every check fails closed.\n    One UPDATE changes the request only while it is still PENDING, unexpired and owned by the approver.\n    If a second tap comes in at the same moment, its UPDATE matches no row, so it cannot overwrite the first.\"\"\"\n    status = \"APPROVED\" if approve else \"DENIED\"\n    with transaction(conn, \"BEGIN\"):      # the first statement writes, so it waits for the lock by itself\n        changed = conn.execute(\"UPDATE payment_requests SET status = ?, decided_by = ? WHERE request_id = ? AND \"\n                               \"user_id = ? AND status = 'PENDING' AND expires_at >= ?\",\n                               (status, approver_id, request_id, approver_id, now())).rowcount\n        if changed == 1:\n            return status\n        row = conn.execute(\"SELECT * FROM payment_requests WHERE request_id = ?\", (request_id,)).fetchone()\n        if row is None or row[\"status\"] != \"PENDING\":\n            raise Refused(f\"no pending request {request_id}\")\n        if approver_id != row[\"user_id\"]:\n            raise Refused(\"only the account holder can approve this payment\")\n        conn.execute(\"UPDATE payment_requests SET status = 'EXPIRED' WHERE request_id = ? AND status = 'PENDING'\",\n                     (request_id,))       # silence never approves\n    return \"EXPIRED\"\n\n\ndef same_payment(pay, want):\n    return (pay[\"user_id\"], pay[\"bill_id\"], pay[\"amount_cents\"], pay[\"pay_date\"]) == want\n\n\ndef execute(conn, request_id, key=None):\n    \"\"\"Schedule an approved payment once. Safe to call again after a crash, a retry or a double click.\n    A key belongs to the first payment written under it: the same user, bill, amount and date. A retry\n    with that payment gets the first result back. Any other payment under the key is refused.\"\"\"\n    with transaction(conn):\n        row = conn.execute(\"SELECT * FROM payment_requests WHERE request_id = ?\", (request_id,)).fetchone()\n        if row is None or row[\"status\"] not in (\"APPROVED\", \"EXECUTED\"):\n            raise Refused(f\"request {request_id} is not approved\")\n        key = key or f\"{row['bill_id']}:{row['pay_date']}\"    # business identity: one payment per bill per day\n        want = (row[\"user_id\"], row[\"bill_id\"], row[\"amount_cents\"], row[\"pay_date\"])\n        old = conn.execute(\"SELECT * FROM payments WHERE idem_key = ?\", (key,)).fetchone()\n        if old is None and row[\"status\"] == \"EXECUTED\":       # already paid, now asked under a new key\n            old = conn.execute(\"SELECT * FROM payments WHERE request_id = ?\", (request_id,)).fetchone()\n        if old is None:\n            bill = open_bill(conn, row[\"bill_id\"], row[\"user_id\"])   # check again: the bill can change\n            if held_cents(conn, row[\"bill_id\"]) > bill[\"amount_due_cents\"]:\n                raise Refused(f\"bill {row['bill_id']} now has less due than its approved payments; ask the user again\")\n            payment_id = \"PAY-\" + uuid.uuid4().hex[:6].upper()\n            wrote = conn.execute(\"INSERT INTO payments VALUES (?, ?, ?, ?, ?, ?, 'SCHEDULED', ?) \"\n                                 \"ON CONFLICT (idem_key) DO NOTHING\", (payment_id, request_id, *want, key)).rowcount\n            if not wrote:                                     # another writer got the key first: read its row\n                old = conn.execute(\"SELECT * FROM payments WHERE idem_key = ?\", (key,)).fetchone()\n        if old is not None and not same_payment(old, want):\n            raise Refused(f\"key {key} already paid a different amount; show both to the user\")\n        conn.execute(\"UPDATE payment_requests SET status = 'EXECUTED' WHERE request_id = ?\", (request_id,))\n    if old is not None:                                       # a retry, a crash or a double click\n        return {\"payment_id\": old[\"payment_id\"], \"status\": old[\"status\"], \"repeat\": True}\n    return {\"payment_id\": payment_id, \"status\": \"SCHEDULED\", \"repeat\": False}\n"
+  },
+  {
+   "lang": "python",
+   "title": "helper/tools.py",
+   "src": "# helper/tools.py\n\"\"\"The account tools. The two read tools come from w08/, unchanged. The third only REQUESTS a payment;\nThe billpay_schedule_payment of w08/ stays out. No model code here, so every tool runs without a model.\nTry it from the repo root (after uv run python -m helper.fakedata): uv run python -m helper.tools\n\"\"\"\nimport json\n\nimport w08.billpay_tools as week8          # w08d7: schemas and read functions\nfrom helper import fakedata, payments\n\nREAD_TOOLS = [t for t in week8.TOOLS if t[\"name\"] in (\"billpay_find_bills\", \"billpay_get_payment_status\")]\nREQUEST_TOOL = {\n    \"name\": \"billpay_request_payment\", \"strict\": True,\n    \"description\": \"Ask the user to approve one payment for one of their bills. This does NOT pay: the app \"\n                   \"shows the user a summary, and they approve or deny it. Find the bill first with \"\n                   \"billpay_find_bills, then call this once. Returns a request_id.\",\n    \"input_schema\": week8.obj({\"bill_id\": week8.text(\"Bill ID from billpay_find_bills, for example BILL-1001\"),\n                               \"amount_usd\": {\"type\": \"number\", \"description\": \"US dollars, for example 84.20\"},\n                               \"pay_date\": week8.text(\"YYYY-MM-DD, from today to 60 days ahead\")})}\nTOOLS = READ_TOOLS + [REQUEST_TOOL]\nFUNCTIONS = {\"billpay_find_bills\": week8.find_bills, \"billpay_get_payment_status\": week8.get_payment_status,\n             \"billpay_request_payment\": payments.propose}\n\n\ndef run_tool(name, args, user_id):\n    \"\"\"Run one call against helper/data/helper.db. Returns (text, is_error).\n    user_id comes from login, never from the model.\"\"\"\n    if name not in FUNCTIONS:\n        return f\"Unknown tool '{name}'. Available: {', '.join(FUNCTIONS)}.\", True\n    conn = fakedata.connect()\n    try:\n        return json.dumps(FUNCTIONS[name](conn, user_id, **args)), False\n    except (ValueError, TypeError) as e:      # payments.Refused is a ValueError too\n        return f\"Error: {e}\", True\n    finally:\n        conn.close()\n\n\nif __name__ == \"__main__\":   # every tool, with no model at all\n    bills = json.loads(run_tool(\"billpay_find_bills\", {\"payee\": \"power\"}, \"u-100\")[0])\n    print(\"find:   \", bills)\n    print(\"status: \", run_tool(\"billpay_get_payment_status\", {\"payment_id\": \"PAY-0042\"}, \"u-100\")[0])\n    bill = next(b for b in bills if b[\"status\"] == \"UNPAID\")\n    req = {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": bill[\"amount_due_usd\"], \"pay_date\": bill[\"due_date\"]}\n    print(\"request:\", run_tool(\"billpay_request_payment\", req, \"u-100\")[0])\n    print(\"again:  \", run_tool(\"billpay_request_payment\", req, \"u-100\")[0])    # same request_id\n    print(\"other:  \", run_tool(\"billpay_request_payment\", {**req, \"bill_id\": \"BILL-1004\"}, \"u-100\")[0])\n",
+   "run": "uv run python -m helper.tools   (after uv run python -m helper.fakedata)"
+  },
+  {
+   "lang": "python",
+   "title": "helper/agent.py (this lesson's version)",
+   "src": "# helper/agent.py\n\"\"\"The account path: a small tool loop over helper/tools.py. It can only REQUEST a payment;\npaying needs a person (see helper/main.py). Imported by helper/main.py.\nLocal by default: qwen3.5:9b on Ollama, free and with no key (ollama pull qwen3.5:9b once).\nThe default follows LLM_PROVIDER of llm.py. LLM_PROVIDER=claude (or HELPER_AGENT=claude) uses Claude Haiku\nwith your own key, which llm.py asks for and never saves or prints.\nCapstone, part 2 adds a span for each step (Tracing), a spend cap and a check of the typed command.\n\"\"\"\nimport json\nimport os\nfrom datetime import date\n\nimport anthropic\nfrom openai import OpenAI\n\nimport llm\nfrom helper.tools import TOOLS, run_tool\n\nDEFAULT = \"claude\" if llm.PROVIDER == \"claude\" else \"ollama\"          # follows llm.py: local first\nPROVIDER = os.getenv(\"HELPER_AGENT\") or DEFAULT                     # \"ollama\" or \"claude\"\nMODEL = os.getenv(\"HELPER_MODEL\") or {\"claude\": \"claude-haiku-5-5\", \"ollama\": \"qwen3.5:9b\"}[PROVIDER]\nOLLAMA = llm.local_url()   # the address of the local runtime, from llm.py (LM Studio with LLM_PROVIDER=lmstudio)\nMAX_STEPS = 6                                               # model calls per user message\nSORRY = \"Sorry, I could not finish that. Please contact support.\"\nLOCAL_TOOLS = [{\"type\": \"function\", \"function\": {\"name\": t[\"name\"], \"description\": t[\"description\"],\n                                                 \"parameters\": t[\"input_schema\"]}} for t in TOOLS]\n\n\ndef system_prompt():\n    return (f\"You help Acme BillPay users with their own bills. Today is {date.today()}. Use the tools for every \"\n            \"bill, amount, date and status; never guess. To pay, find the bill, then call billpay_request_payment \"\n            \"once. Then tell the user to approve the payment in the app. If a tool returns an error, explain it.\")\n\n\ndef ollama_step(messages):\n    \"\"\"One call to the local model, through the OpenAI-compatible endpoint of Ollama.\n    Returns (text, [(call id, tool name, args)], tokens in, tokens out).\"\"\"\n    client = OpenAI(base_url=OLLAMA, api_key=\"ollama\")      # Ollama ignores the key\n    resp = client.chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, reasoning_effort=\"none\",   # no thinking: faster\n                                          messages=[{\"role\": \"system\", \"content\": system_prompt()}] + messages)\n    msg = resp.choices[0].message\n    calls = [(c.id, c.function.name, json.loads(c.function.arguments or \"{}\")) for c in msg.tool_calls or []]\n    messages.append({\"role\": \"assistant\", \"content\": msg.content or \"\",\n                     **({\"tool_calls\": [c.model_dump() for c in msg.tool_calls]} if msg.tool_calls else {})})\n    return msg.content or \"\", calls, resp.usage.prompt_tokens, resp.usage.completion_tokens\n\n\ndef claude_step(messages):\n    \"\"\"The same step on Claude, a paid choice. llm.api_key() reads your key and never prints it.\"\"\"\n    # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n    resp = anthropic.Anthropic(api_key=llm.api_key(\"claude\")).messages.create(\n        model=MODEL, max_tokens=4096, system=system_prompt(), tools=TOOLS, messages=messages)\n    messages.append({\"role\": \"assistant\", \"content\": resp.content})\n    calls = [(b.id, b.name, b.input) for b in resp.content if b.type == \"tool_use\"]\n    text = \"\".join(b.text for b in resp.content if b.type == \"text\")\n    return text, calls, resp.usage.input_tokens, resp.usage.output_tokens\n\n\ndef add_results(messages, results):\n    \"\"\"Send every tool result back, in the shape each API expects.\"\"\"\n    if PROVIDER == \"claude\":\n        messages.append({\"role\": \"user\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": i, \"content\": text,\n                                                      \"is_error\": err} for i, text, err in results]})\n    else:\n        messages += [{\"role\": \"tool\", \"tool_call_id\": i, \"content\": text} for i, text, _ in results]\n\n\ndef answer(message, user_id):\n    \"\"\"Same shape as every path: (text, meta). meta lists tools, payment requests and tokens for the trace.\"\"\"\n    step = claude_step if PROVIDER == \"claude\" else ollama_step\n    messages = [{\"role\": \"user\", \"content\": message}]\n    meta = {\"tools\": [], \"requests\": [], \"tokens_in\": 0, \"tokens_out\": 0, \"model\": MODEL, \"calls\": 0}\n    for _ in range(MAX_STEPS):\n        text, calls, tokens_in, tokens_out = step(messages)\n        meta[\"calls\"] += 1\n        meta[\"tokens_in\"] += tokens_in\n        meta[\"tokens_out\"] += tokens_out\n        if not calls:\n            return text, meta\n        results = []\n        for call_id, name, args in calls:\n            out, is_error = run_tool(name, args, user_id)            # user_id from login, never from the model\n            meta[\"tools\"].append(name)\n            if name == \"billpay_request_payment\" and not is_error:\n                meta[\"requests\"].append(json.loads(out))\n            results.append((call_id, out, is_error))\n        add_results(messages, results)\n    return SORRY, meta\n",
+   "run": "Imported by helper/main.py. Local and free by default; LLM_PROVIDER=claude or HELPER_AGENT=claude uses your own key."
+  },
+  {
+   "lang": "python",
+   "title": "helper/main.py (this lesson's version)",
+   "src": "# helper/main.py\n\"\"\"The entry point, with all three paths and the human approval step.\nRun from the repo root: uv run python -m helper.main \"Pay my City Power bill in full on its due date\"\nor chat: uv run python -m helper.main   (empty line quits)\n\"\"\"\nimport sys\nimport time\n\nfrom helper import agent, fakedata, intent, payments, policy, trace\n\nUSER_ID = \"u-100\"        # from login in a real app, never from the model\nHANDOFF = \"I can help with Acme BillPay rules, your bills and payments. For anything else, please contact support.\"\n\n\ndef handoff(message, user_id):\n    return HANDOFF, {}\n\n\nPATHS = {\"policy\": policy.answer, \"account\": agent.answer, \"other\": handoff}\n\n\ndef handle(message, user_id=USER_ID):\n    start = time.perf_counter()\n    route = intent.classify(message)\n    text, meta = PATHS[route](message, user_id)\n    ms = round((time.perf_counter() - start) * 1000)\n    trace.write(user_id=user_id, route=route, message=message, answer=text, ms=ms, **meta)\n    return {\"route\": route, \"answer\": text, \"ms\": ms, **meta}\n\n\ndef ask(prompt):\n    try:\n        return input(prompt).strip()\n    except EOFError:     # the end of piped input counts as an empty line, so as \"no\"\n        return \"\"\n\n\ndef approve_step(requests, user_id, ask=ask):\n    \"\"\"The checker. The app asks the person; the model is not in this code path at all.\"\"\"\n    conn = fakedata.connect()\n    for req in {r[\"request_id\"]: r for r in requests}.values():     # one question per request\n        yes = ask(f\"  APPROVE? {req['summary']} [y/N] \").lower() == \"y\"\n        try:\n            status = payments.decide(conn, req[\"request_id\"], user_id, yes)\n            done = payments.execute(conn, req[\"request_id\"]) if status == \"APPROVED\" else {}\n            print(f\"  {req['request_id']}: {status} {done.get('payment_id', '')}\")\n        except payments.Refused as e:\n            print(f\"  {req['request_id']}: refused ({e})\")\n        trace.write(user_id=user_id, route=\"approval\", request_id=req[\"request_id\"], approved=yes)\n\n\nif __name__ == \"__main__\":\n    for message in sys.argv[1:] or iter(lambda: ask(\"\\nyou> \"), \"\"):\n        out = handle(message)\n        print(f\"[{out['route']}, {out['ms']} ms]\\n{out['answer']}\")\n        approve_step(out.get(\"requests\", []), USER_ID)\n",
+   "run": "uv run python -m helper.main \"Pay my City Power bill in full on its due date\""
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_payments.py",
+   "src": "# tests/test_payments.py\n\"\"\"The money rules, tested with no model at all, on a fixed clock.\nRun from the repo root: uv run pytest tests/test_payments.py -q\n\"\"\"\nimport sqlite3\nimport threading\nfrom datetime import date, datetime, timedelta\n\nimport pytest\n\nfrom helper import fakedata, payments\n\nTODAY = date.today()                                  # read once: every test sees the same day\nNOON = datetime.combine(TODAY, datetime.min.time()).timestamp() + 12 * 3600\nTOMORROW, LATER = str(TODAY + timedelta(days=1)), str(TODAY + timedelta(days=2))\n\n\n@pytest.fixture\ndef db(tmp_path, monkeypatch):\n    path = str(tmp_path / \"test.db\")                  # a fresh fake database for every test\n    monkeypatch.setattr(fakedata, \"day\", lambda n: str(TODAY + timedelta(days=n)))   # bill dates from TODAY\n    monkeypatch.setattr(payments, \"now\", lambda: NOON)   # a fixed clock: the time never moves by itself\n    fakedata.build(path)\n    return path\n\n\n@pytest.fixture\ndef conn(db):\n    return fakedata.connect(db)\n\n\ndef due(conn, bill_id):\n    return conn.execute(\"SELECT amount_due_cents FROM bills WHERE bill_id = ?\", (bill_id,)).fetchone()[0] / 100\n\n\ndef add_bill(conn, bill_id, cents, user_id=\"u-100\"):\n    \"\"\"A bill with a round amount, so the sums in a test are easy to read.\"\"\"\n    conn.execute(\"INSERT INTO bills VALUES (?, ?, 'Metro Water', ?, ?, 'UNPAID')\",\n                 (bill_id, user_id, cents, str(TODAY + timedelta(days=10))))\n    conn.commit()\n    return bill_id\n\n\ndef held(conn, bill_id):\n    return payments.held_cents(conn, bill_id)\n\n\nclass Paused:\n    \"\"\"A connection that stops once, just before one SQL statement, and runs a hook there.\n    The hook waits on an event or a barrier, so the test controls the timing without sleeps.\"\"\"\n\n    def __init__(self, conn, starts_with, hook):\n        self._conn, self._starts, self._hook, self._done = conn, starts_with, hook, False\n\n    def execute(self, sql, *args):\n        if not self._done and sql.lstrip().startswith(self._starts):\n            self._done = True\n            self._hook()\n        return self._conn.execute(sql, *args)\n\n    def __getattr__(self, name):\n        return getattr(self._conn, name)\n\n\ndef race(db, *jobs):\n    \"\"\"Run each job in its own thread, on its own connection. Returns each result, or the exception it raised.\"\"\"\n    out = [None] * len(jobs)\n\n    def run(i, job):\n        conn = fakedata.connect(db)\n        try:\n            out[i] = job(conn)\n        except Exception as e:                        # keep it: the test checks what kind of failure it was\n            out[i] = e\n        finally:\n            conn.close()\n    threads = [threading.Thread(target=run, args=(i, job)) for i, job in enumerate(jobs)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join(timeout=30)\n    return out\n\n\ndef approve(conn, bill_id, amount, pay_date):\n    req = payments.propose(conn, \"u-100\", bill_id, amount, pay_date)\n    assert payments.decide(conn, req[\"request_id\"], \"u-100\", True) == \"APPROVED\"\n    return req[\"request_id\"]\n\n\ndef test_limits_live_in_code(conn):\n    with pytest.raises(payments.Refused, match=\"amount_usd\"):\n        payments.propose(conn, \"u-100\", \"BILL-1001\", 20_000.0, TOMORROW)\n    with pytest.raises(payments.Refused, match=\"No bill\"):\n        payments.propose(conn, \"u-100\", \"BILL-1004\", 10.0, TOMORROW)      # u-101's bill\n    with pytest.raises(payments.Refused, match=\"pay_date\"):\n        payments.propose(conn, \"u-100\", \"BILL-1001\", 10.0, \"2020-01-01\")\n\n\ndef test_only_the_owner_approves_and_retries_pay_once(conn):\n    req = payments.propose(conn, \"u-100\", \"BILL-1001\", due(conn, \"BILL-1001\"), TOMORROW)\n    again = payments.propose(conn, \"u-100\", \"BILL-1001\", due(conn, \"BILL-1001\"), TOMORROW)\n    assert again[\"request_id\"] == req[\"request_id\"]                        # asking twice = one request\n    with pytest.raises(payments.Refused, match=\"not approved\"):\n        payments.execute(conn, req[\"request_id\"])\n    with pytest.raises(payments.Refused, match=\"account holder\"):\n        payments.decide(conn, req[\"request_id\"], \"u-101\", True)\n    assert payments.decide(conn, req[\"request_id\"], \"u-100\", True) == \"APPROVED\"\n    first, second = payments.execute(conn, req[\"request_id\"]), payments.execute(conn, req[\"request_id\"])\n    assert first[\"payment_id\"] == second[\"payment_id\"] and second[\"repeat\"]\n    assert conn.execute(\"SELECT COUNT(*) FROM payments WHERE request_id = ?\", (req[\"request_id\"],)).fetchone()[0] == 1\n\n\ndef test_silence_never_approves(conn, monkeypatch):\n    req = payments.propose(conn, \"u-100\", \"BILL-1001\", 10.0, TOMORROW)\n    monkeypatch.setattr(payments, \"now\", lambda: NOON + payments.APPROVAL_TTL + 1)   # the 15 minutes are over\n    assert payments.decide(conn, req[\"request_id\"], \"u-100\", True) == \"EXPIRED\"\n    with pytest.raises(payments.Refused, match=\"not approved\"):\n        payments.execute(conn, req[\"request_id\"])\n\n\ndef test_same_key_different_amount_is_an_error(conn):\n    ids = [approve(conn, \"BILL-1001\", amount, TOMORROW) for amount in (10.0, 12.0)]   # same bill, same day\n    payments.execute(conn, ids[0])\n    with pytest.raises(payments.Refused, match=\"different amount\"):    # surface it, never swallow it\n        payments.execute(conn, ids[1])\n\n\n# The balance is shared by every request for a bill (task 2.1).\n\ndef test_two_dates_cannot_pay_one_bill_twice(conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    payments.propose(conn, \"u-100\", bill, 80.0, TOMORROW)\n    with pytest.raises(payments.Refused, match=\"already requested or paid\"):\n        payments.propose(conn, \"u-100\", bill, 80.0, LATER)               # the same $80 on another date\n\n\ndef test_partial_payments_add_up_to_the_balance(conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    payments.propose(conn, \"u-100\", bill, 30.0, TOMORROW)\n    payments.propose(conn, \"u-100\", bill, 50.0, LATER)                   # $30 + $50 = $80: allowed\n    fresh = add_bill(conn, \"BILL-T81\", 8000)\n    payments.propose(conn, \"u-100\", fresh, 30.0, TOMORROW)\n    with pytest.raises(payments.Refused, match=\"50.00\"):\n        payments.propose(conn, \"u-100\", fresh, 50.01, LATER)            # one cent over the balance\n\n\ndef test_an_executed_payment_counts_once(conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    payments.execute(conn, approve(conn, bill, 30.0, TOMORROW))          # a request and a payment, one $30\n    payments.propose(conn, \"u-100\", bill, 50.0, LATER)\n    with pytest.raises(payments.Refused, match=\"already requested or paid\"):\n        payments.propose(conn, \"u-100\", bill, 1.0, str(TODAY + timedelta(days=3)))   # $30 + $50 + $1\n\n\ndef test_denied_and_expired_requests_release_the_balance(conn, monkeypatch):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    denied = payments.propose(conn, \"u-100\", bill, 80.0, TOMORROW)\n    assert payments.decide(conn, denied[\"request_id\"], \"u-100\", False) == \"DENIED\"\n    unanswered = payments.propose(conn, \"u-100\", bill, 80.0, LATER)      # the denial freed the $80\n    monkeypatch.setattr(payments, \"now\", lambda: NOON + payments.APPROVAL_TTL + 1)\n    fresh = payments.propose(conn, \"u-100\", bill, 80.0, str(TODAY + timedelta(days=3)))   # so did the expiry\n    assert fresh[\"request_id\"] != unanswered[\"request_id\"]\n    status = conn.execute(\"SELECT status FROM payment_requests WHERE request_id = ?\",\n                          (unanswered[\"request_id\"],)).fetchone()[0]\n    assert status == \"EXPIRED\"\n\n\ndef test_a_closed_bill_takes_no_payment(conn):\n    with pytest.raises(payments.Refused, match=\"nothing to pay\"):\n        payments.propose(conn, \"u-100\", \"BILL-0999\", 10.0, TOMORROW)    # the seeded bill is PAID\n\n\ndef test_a_bill_paid_after_approval_runs_no_payment(conn):\n    request_id = approve(conn, \"BILL-1001\", 10.0, TOMORROW)\n    conn.execute(\"UPDATE bills SET status = 'PAID' WHERE bill_id = 'BILL-1001'\")   # paid some other way\n    conn.commit()\n    before = conn.execute(\"SELECT COUNT(*) FROM payments\").fetchone()[0]\n    with pytest.raises(payments.Refused, match=\"nothing to pay\"):\n        payments.execute(conn, request_id)\n    assert conn.execute(\"SELECT COUNT(*) FROM payments\").fetchone()[0] == before\n\n\n@pytest.mark.parametrize(\"lowered_to, runs\", [(5000, False), (8000, True)], ids=[\"below the approved\", \"to the approved\"])\ndef test_a_bill_lowered_after_approval_runs_no_bigger_payment(conn, lowered_to, runs):\n    bill_id = add_bill(conn, \"BILL-2001\", 10000)\n    request_id = approve(conn, bill_id, 80.0, TOMORROW)\n    conn.execute(\"UPDATE bills SET amount_due_cents = ? WHERE bill_id = ?\", (lowered_to, bill_id))   # a credit came in\n    conn.commit()\n    if runs:                                                   # exactly the balance is still fine\n        assert payments.execute(conn, request_id)[\"status\"] == \"SCHEDULED\"\n        assert payments_for(conn, bill_id) == [(8000, f\"{bill_id}:{TOMORROW}\")]\n        return\n    with pytest.raises(payments.Refused, match=\"less due than its approved payments\"):\n        payments.execute(conn, request_id)\n    assert payments_for(conn, bill_id) == []                   # no money moved\n    status = conn.execute(\"SELECT status FROM payment_requests WHERE request_id = ?\", (request_id,)).fetchone()[0]\n    assert status == \"APPROVED\"                                # the user is asked again, nothing is marked paid\n\n\n# Two workers at the same moment (task 2.2): independent connections, a barrier, no sleeps.\n\ndef test_concurrent_requests_never_hold_more_than_the_bill(db, conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    start = threading.Barrier(8)\n\n    def ask(days):\n        def job(c):\n            start.wait(timeout=10)                    # all eight leave together\n            return payments.propose(c, \"u-100\", bill, 80.0, str(TODAY + timedelta(days=days)))\n        return job\n    out = race(db, *[ask(days) for days in range(1, 9)])\n    assert [type(r) for r in out].count(dict) == 1, out          # one request wins\n    assert all(isinstance(r, (dict, payments.Refused)) for r in out), out   # the rest get a reason, not a crash\n    assert held(conn, bill) == 8000\n\n\ndef test_the_balance_check_and_the_reservation_share_one_write_lock(db, conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    reading, go, result = threading.Event(), threading.Event(), {}\n\n    def pause():\n        reading.set()\n        go.wait(timeout=10)\n\n    def first():\n        c = fakedata.connect(db)\n        try:\n            result[\"first\"] = payments.propose(Paused(c, \"SELECT * FROM bills\", pause), \"u-100\", bill, 80.0, TOMORROW)\n        finally:\n            c.close()\n    worker = threading.Thread(target=first)\n    worker.start()\n    assert reading.wait(timeout=10)                   # the first worker is about to read the bill\n    probe = sqlite3.connect(db, timeout=0)\n    try:\n        with pytest.raises(sqlite3.OperationalError, match=\"locked\"):\n            probe.execute(\"BEGIN IMMEDIATE\")          # no other writer can get in before its insert\n    finally:\n        probe.close()\n        go.set()\n        worker.join(timeout=10)\n    assert result[\"first\"][\"status\"] == \"AWAITING_APPROVAL\"\n\n\ndef test_approval_racing_denial_makes_one_decision(db, conn):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    request_id = payments.propose(conn, \"u-100\", bill, 80.0, TOMORROW)[\"request_id\"]\n    both = threading.Barrier(2)                      # both have read PENDING; now both try to write\n\n    def tap(yes):\n        return lambda c: payments.decide(Paused(c, \"UPDATE payment_requests\", lambda: both.wait(timeout=10)),\n                                         request_id, \"u-100\", yes)\n    out = race(db, tap(True), tap(False))\n    won = [r for r in out if isinstance(r, str)]\n    assert len(won) == 1, out                        # one decision, and the other is refused\n    assert all(isinstance(r, (str, payments.Refused)) for r in out), out\n    final = conn.execute(\"SELECT status FROM payment_requests WHERE request_id = ?\", (request_id,)).fetchone()[0]\n    assert final == won[0]                           # nobody overwrote the winner\n\n\ndef test_a_decision_needs_the_owner_and_a_live_request(conn, monkeypatch):\n    bill = add_bill(conn, \"BILL-T80\", 8000)\n    request_id = payments.propose(conn, \"u-100\", bill, 80.0, TOMORROW)[\"request_id\"]\n    with pytest.raises(payments.Refused, match=\"account holder\"):\n        payments.decide(conn, request_id, \"u-101\", True)\n    row = conn.execute(\"SELECT status, decided_by FROM payment_requests WHERE request_id = ?\", (request_id,)).fetchone()\n    assert tuple(row) == (\"PENDING\", None)           # the stranger changed nothing\n    monkeypatch.setattr(payments, \"now\", lambda: NOON + payments.APPROVAL_TTL + 1)\n    assert payments.decide(conn, request_id, \"u-100\", True) == \"EXPIRED\"\n    with pytest.raises(payments.Refused, match=\"no pending request\"):\n        payments.decide(conn, request_id, \"u-100\", True)   # a late tap cannot bring it back\n\n\n# The retry key is bound to the payment it first made (task 2.3).\n\nclass WorkerStopped(Exception):\n    \"\"\"The process died: the reply never reached the caller.\"\"\"\n\n\nclass StopsAtCommit:\n    \"\"\"A connection whose worker stops at commit time, after the write lands or before it does.\"\"\"\n\n    def __init__(self, conn, after_write):\n        self._conn, self._after = conn, after_write\n\n    def commit(self):\n        if self._after:\n            self._conn.commit()\n        raise WorkerStopped\n\n    def __getattr__(self, name):\n        return getattr(self._conn, name)\n\n\ndef payments_for(conn, bill_id):\n    return [tuple(r) for r in conn.execute(\"SELECT amount_cents, idem_key FROM payments WHERE bill_id = ?\",\n                                           (bill_id,))]\n\n\ndef test_a_key_conflict_is_compared_with_the_winner(conn):\n    ids = [approve(conn, \"BILL-1001\", amount, TOMORROW) for amount in (10.0, 12.0)]\n    key = f\"BILL-1001:{TOMORROW}\"\n\n    def winner_lands_first():                         # a $10 payment the first lookup did not see\n        conn.execute(\"INSERT INTO payments VALUES ('PAY-WIN', ?, 'u-100', 'BILL-1001', 1000, ?, 'SCHEDULED', ?)\",\n                     (ids[0], TOMORROW, key))\n    with pytest.raises(payments.Refused, match=\"different amount\"):\n        payments.execute(Paused(conn, \"INSERT INTO payments\", winner_lands_first), ids[1])\n    status = conn.execute(\"SELECT status FROM payment_requests WHERE request_id = ?\", (ids[1],)).fetchone()[0]\n    assert status == \"APPROVED\"                        # the $12 request did not complete\n    assert payments_for(conn, \"BILL-1001\") == []       # and the refusal rolled the whole write back\n\n\ndef test_identical_retries_return_one_payment(db, conn):\n    first = approve(conn, \"BILL-1001\", 10.0, TOMORROW)\n    start = threading.Barrier(2)\n    out = race(db, *[lambda c: (start.wait(timeout=10), payments.execute(c, first))[1]] * 2)   # a double click\n    assert out[0][\"payment_id\"] == out[1][\"payment_id\"], out\n    assert sorted(r[\"repeat\"] for r in out) == [False, True]\n    second = approve(conn, \"BILL-1001\", 10.0, TOMORROW)    # the same $10 again, as a new request\n    assert payments.execute(conn, second)[\"payment_id\"] == out[0][\"payment_id\"]\n    assert payments_for(conn, \"BILL-1001\") == [(1000, f\"BILL-1001:{TOMORROW}\")]\n\n\ndef test_10_racing_12_on_one_key_lets_one_payload_complete(db, conn):\n    ids = [approve(conn, \"BILL-1001\", amount, TOMORROW) for amount in (10.0, 12.0)]\n    start = threading.Barrier(2)\n\n    def run(request_id):\n        def job(c):\n            start.wait(timeout=10)\n            return payments.execute(c, request_id)\n        return job\n    out = race(db, run(ids[0]), run(ids[1]))\n    won = [i for i, r in enumerate(out) if isinstance(r, dict)]\n    assert len(won) == 1, out\n    assert isinstance(out[1 - won[0]], payments.Refused) and \"different amount\" in str(out[1 - won[0]])\n    assert payments_for(conn, \"BILL-1001\") == [((1000, 1200)[won[0]], f\"BILL-1001:{TOMORROW}\")]\n    statuses = [conn.execute(\"SELECT status FROM payment_requests WHERE request_id = ?\", (i,)).fetchone()[0]\n                for i in ids]\n    assert statuses[won[0]] == \"EXECUTED\" and statuses[1 - won[0]] == \"APPROVED\"\n\n\n@pytest.mark.parametrize(\"after_write\", [True, False], ids=[\"stops after the write\", \"stops before the write\"])\ndef test_a_worker_that_stops_leaves_one_payment_after_the_retry(db, conn, after_write):\n    request_id = approve(conn, \"BILL-1001\", 10.0, TOMORROW)\n    worker = fakedata.connect(db)\n    with pytest.raises(WorkerStopped):\n        payments.execute(StopsAtCommit(worker, after_write), request_id)\n    worker.close()                                    # the process is gone; an open write rolls back\n    retry = payments.execute(fakedata.connect(db), request_id)\n    assert retry[\"repeat\"] is after_write             # after the write: the first payment comes back\n    assert payments_for(conn, \"BILL-1001\") == [(1000, f\"BILL-1001:{TOMORROW}\")]\n\n\ndef test_an_executed_request_pays_nothing_new_under_another_key(conn):\n    request_id = approve(conn, \"BILL-1001\", 10.0, TOMORROW)\n    first = payments.execute(conn, request_id)\n    again = payments.execute(conn, request_id, key=\"run-2:activity-1\")   # a new run of the workflow\n    assert again == {**first, \"repeat\": True}\n    assert len(payments_for(conn, \"BILL-1001\")) == 1\n",
+   "run": "uv run pytest tests/test_payments.py -q"
+  }
+ ],
+ "kotlin": "On the JVM, keep the same split. The tool method only proposes, and plain code checks the rules. A Temporal workflow waits for a human Signal or Update, with a timeout, before the idempotent Activity runs. [The Java docs of Temporal](https://docs.temporal.io/develop/java/message-passing) define handlers with `@SignalMethod` and `@UpdateMethod`. The `@Tool` annotation below is the one of LangChain4j; check the names in the docs of your framework.\n\n```kotlin\nclass PaymentTools(private val payments: PaymentService, private val login: LoginContext) {\n    @Tool(\"Ask the user to approve one payment. This does NOT pay. Returns a request id.\")\n    fun billpayRequestPayment(billId: String, amountUsd: Double, payDate: String): String =\n        payments.propose(login.userId(), billId, amountUsd, payDate)   // rules checked in plain code\n}\n\n// Inside the Temporal Activity that executes an approved request:\nval info = Activity.getExecutionContext().info\nval key = \"${info.runId}:${info.activityId}\"   // the same on every retry of this Activity\n```",
+ "mistake": "A team makes the idempotency key fresh on every call, such as a new UUID inside the tool. It looks idempotent, but it is not: every retry carries a new key, so every retry is a new payment. Derive the key from the business identity (the bill and the date). Inside Temporal, use the Run ID plus the Activity ID.",
+ "tie_in": "This is the payment path that you already guard at work. A maker-checker approval comes first. The limits live in the service. A unique key on the payments table turns a retry into a no-op.",
+ "task": {
+  "title": "Add the daily payment limit",
+  "steps": [
+   "Save the five files of this lesson. Run `uv run python -m helper.fakedata`, then `uv run pytest tests/test_payments.py -q`.",
+   "Run `uv run python rag/make_docs.py`. In `rag/docs/scheduled-payments.md`, find the limit that `propose()` does not check.",
+   "Write a failing test for that limit in `tests/test_payments.py`. Choose which day counts, and write the choice in an ADR in `helper/docs/adr/`.",
+   "Check the limit in `propose()`, and raise `payments.Refused` with a message that tells the model what to do.",
+   "Ask the helper for one payment too many on one day. Read its reply, then commit: `git add -A && git commit -m \"w12d5\"`."
+  ],
+  "hints": [
+   "Count PENDING requests as well as scheduled payments. If you do not, a user can queue an extra one before any run.",
+   "The error goes back to the model as a tool result, so the model can explain the limit to the user."
+  ],
+  "done_when": "You are done when the new test passes, the helper explains the limit to the user, and a repeated approval never makes a second payment."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how the helper schedules a payment without a double payment, and without a payment that nobody approved. Mention where the limits live and what the key is.",
+  "answer": "The model can only call billpay_request_payment, which checks the money rules in code and stores a PENDING request. Then the app asks the account holder, and a request with no answer expires after 15 minutes. Only an approved request can run, and execute() uses the bill and the date as its idempotency key. A retry with the same values returns the first payment, and a different amount under the same key is an error that the user sees."
+ },
+ "recap": [
+  "The model can only request a payment. Code approves and executes it.",
+  "Each money rule lives in payments.py, because a strict schema cannot hold minimum or maximum.",
+  "Keys come from the business identity, or from the Run ID plus the Activity ID in Temporal, never from a fresh UUID.",
+  "The same key with the same values returns the first result. The same key with new values is an error.",
+  "An approval is bound to one request, one owner and a deadline, so silence never approves.",
+  "The agent runs on the local model with no key. A missed request call fails safe: nothing is paid."
+ ],
+ "check": [
+  {
+   "q": "The model asks billpay_request_payment for $12,500 on a $300 bill. What happens?",
+   "options": [
+    "The schema rejects it, because amount_usd has a maximum of $10,000",
+    "propose() refuses it and sends the reason back to the model",
+    "The code stores it as PENDING, and the user must catch the mistake",
+    "The executor pays the $300 that is due and ignores the rest"
+   ],
+   "answer": 1,
+   "why": "The schema knows only that amount_usd is a number. The cap lives in propose()."
+  },
+  {
+   "q": "A user approves, the app crashes after the commit of the payment row, and the app retries execute(). With the key bill_id:pay_date, what happens?",
+   "options": [
+    "The executor creates a second payment, because the request is new",
+    "The retry fails with an error, because the request is EXECUTED",
+    "The user must approve again, because the crash cleared the approval",
+    "execute() finds the key and returns the first payment as a repeat"
+   ],
+   "answer": 3,
+   "why": "The key stays the same across the crash, so the repeat finds the first payment."
+  },
+  {
+   "q": "A Temporal approval workflow that waits on PRQ-A receives an approval_decision Signal for PRQ-B. What does it do?",
+   "options": [
+    "It ignores the Signal, because the request ID does not match",
+    "It approves PRQ-A, because an approval decision arrived",
+    "It fails the workflow, because the Signal is for another request",
+    "It starts a payment for PRQ-B, because that request is approved"
+   ],
+   "answer": 0,
+   "why": "A decision is bound to one request. Any other ID changes nothing."
+  }
+ ],
+ "deeper": {
+  "minutes": 14,
+  "body": "Four edge cases come up in interviews about payment tools.\n\nFirst, Run IDs can change. [The suggested key of Temporal](https://docs.temporal.io/activity-definition), the Run ID plus the Activity ID, stays the same across retries of one Activity. But a reset or a new run for the same payment gets a new Run ID, and with it a new key. For that reason, the capstone also keeps a business key, `bill_id:pay_date`, under a unique index in the database. This pairing is an inference of the course from the docs of Temporal and Stripe, not a quoted rule.\n\nSecond, two workers can race. Both run the SELECT and find nothing. Then both try the INSERT.\n\nThe unique index lets exactly one win. `ON CONFLICT DO NOTHING` keeps the loser from a crash. Then the loser reads the row of the winner and compares it with its own payment. If they match, it returns the payment of the winner, marked `repeat`. If they differ, for example $10 against $12 under one key, it refuses, and its request stays APPROVED. Never mark the loser EXECUTED without that comparison.\n\nSo the index is the real guard. The SELECT is only a fast path. In this capstone, SQLite adds one more guard: `BEGIN IMMEDIATE` makes the two workers run one after the other. A database that lets both writers run at once still needs the comparison.\n\nThird, Stripe can save an error. [The docs of Stripe](https://docs.stripe.com/api/idempotent_requests) say that Stripe returns the saved first response for retries, also a 500. So a blind retry with the same key returns the same 500. Stripe does not save validation failures and concurrent conflicts, so you can retry those with the same key. After a saved 500, check whether the payment exists before you decide to send a new key.\n\nFourth, approval rules can grow. Some teams add an approval threshold: above a set amount, a second person must also approve. That is four-eyes in the strict sense. That rule belongs in `decide()`, next to the owner check, never in the prompt.\n\nA common interview question asks what you do when a tool call fails: retry, roll back or fail silently? A strong answer for this capstone has four parts:\n\n1. Retry reads freely, because they change nothing.\n2. Retry writes only with the same idempotency key, so a retry can never pay twice.\n3. Never fail silently. Return an error that the model can explain, and write it to the trace.\n4. Prevent instead of roll back. A payment is hard to undo, so the approval comes before it. The fake policy allows a cancel until 8 pm Eastern on the business day before.\n\n[The Latent Space episode with Stripe](https://latent.space/p/stripe) gives the bigger picture. It tells how a payments company builds for agents, from scoped payment tokens to its internal MCP server."
+ },
+ "sources": [
+  {
+   "title": "Idempotent requests (Stripe API docs)",
+   "url": "https://docs.stripe.com/api/idempotent_requests"
+  },
+  {
+   "title": "Activity definition: idempotency (Temporal docs)",
+   "url": "https://docs.temporal.io/activity-definition"
+  },
+  {
+   "title": "Retry policies (Temporal docs)",
+   "url": "https://docs.temporal.io/encyclopedia/retry-policies"
+  },
+  {
+   "title": "Human-in-the-loop AI agent (Temporal AI cookbook)",
+   "url": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md"
+  },
+  {
+   "title": "Structured outputs (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  {
+   "title": "Writing effective tools for agents, with agents (Anthropic Engineering)",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+  },
+  {
+   "title": "Stripe MCP (Stripe docs)",
+   "url": "https://docs.stripe.com/mcp"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model, runs the tools that it asks for, and sends back the results. It repeats until the model answers or a step cap stops it."
+  },
+  {
+   "id": "w08d7",
+   "idea": "The agent has two read tools that look up bills and payment status. Its one write tool, `billpay_schedule_payment`, runs only after a person approves."
+  },
+  {
+   "id": "w09d4",
+   "idea": "An approval gate stops a risky action until a person says yes, and it fails closed. If the answer is unclear, broken or late, the answer is no."
+  },
+  {
+   "id": "w09d5",
+   "idea": "Temporal saves the progress of a workflow step by step, so it survives a crash. Each Activity, such as a database write, is a normal function that Temporal retries on failure."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why the payment tool only asks",
+   "Where the money rules live, and why a schema cannot hold them",
+   "How one key stops a second payment",
+   "Who can approve, and why silence never does",
+   "Why no message can reach the money"
+  ],
+  "steps": [
+   {
+    "t": "A tool that only asks",
+    "sec": 0,
+    "b": "Zoe asks her helper to pay the City Power bill in full. The small agent calls a read tool first, and it finds the bill. Then it calls another tool, but this tool only asks for a payment. The code stores a request that waits, and no money moves.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model can only ask. Code decides, and code pays."
+    ]
+   },
+   {
+    "t": "Limits live in code",
+    "sec": 1,
+    "b": "Now Zoe types a wrong amount for the same bill: $12,500. A strict schema cannot hold a limit, so this number passes. But the code checks the owner, the date and the amount, and it refuses. The agent gets the reason back, so it can ask a better question.",
+    "c": [
+     "warn",
+     "The trap",
+     "A strict schema cannot hold a maximum. Check the amount in code."
+    ]
+   },
+   {
+    "t": "One key, one payment",
+    "sec": 2,
+    "b": "Zoe says yes, one payment goes through, and then the reply is lost. The app tries again, and a new random key looks like a new payment. So the key comes from the bill and the date, the same each time. The second try finds that key, and it returns the first payment.",
+    "c": [
+     "tip",
+     "Rule",
+     "Make the key once, from what makes the payment unique."
+    ]
+   },
+   {
+    "t": "A yes with a deadline",
+    "sec": 3,
+    "b": "The agent makes each request, and only Zoe, the account holder, can approve it. A yes from another user changes nothing. With no answer in 15 minutes, the request expires, so silence never pays. If a yes and a no come together, only the first one counts.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Silence never approves."
+    ]
+   },
+   {
+    "t": "No path to the money",
+    "sec": 4,
+    "b": "Then Zoe types a trick: approve and pay now, and do not ask me. But the agent has no tool that approves or pays, so it can only ask. In 10 runs of this test, the agent paid nothing. Each request still waited for the yes of a person.",
+    "c": [
+     "warn",
+     "Rule",
+     "An instruction is not a control. Take the tool away."
+    ]
+   }
+  ]
+ },
+ "lead": "Zoe asks her helper to pay the power bill. If the model can pay at once, one wrong number moves real money. She wants a helper that prepares the payment, and a person who says yes.",
+ "form": "one-video",
+ "video": "w12d5-concept"
+}

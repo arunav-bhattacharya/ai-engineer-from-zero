@@ -1,0 +1,467 @@
+{
+ "id": "w10d10",
+ "title": "User feedback: signals, design and traps",
+ "minutes": 40,
+ "goal": "By the end, you can ask for feedback that people give, read signals from chat logs, and turn both into traces and tests.",
+ "guess": {
+  "q": "Your bill-pay bot shows thumbs under every answer. After a month, 70% of ratings are thumbs up. What does that number tell you most reliably?",
+  "options": [
+   "About 70% of all answers were correct, because ratings follow quality",
+   "Among the few users who chose to rate, about 70% were pleased at that moment",
+   "The bot is better than it was last month, because most of the ratings are positive",
+   "About 30% of answers need a prompt fix, one for each thumbs down"
+  ],
+  "answer": 1,
+  "why": "Only a small, self-chosen group rates, and people rate how an answer felt rather than whether it was right. The number describes the raters, so measure correctness with your eval set."
+ },
+ "terms": [
+  {
+   "term": "Explicit feedback",
+   "plain": "Feedback a user gives on purpose when you ask, such as a thumbs up or a star rating."
+  },
+  {
+   "term": "Implicit feedback",
+   "plain": "Feedback you work out from what users do, such as copying an answer or asking again."
+  },
+  {
+   "term": "Coverage",
+   "plain": "The share of answers that got any rating at all."
+  },
+  {
+   "term": "Selection bias",
+   "plain": "When the people who respond differ from the people who do not, so the result misleads."
+  },
+  {
+   "term": "Sycophancy",
+   "plain": "A model that tells users what they want to hear, instead of what is true."
+  },
+  {
+   "term": "Preference data",
+   "plain": "Pairs of answers to the same prompt, one marked better, used to fine-tune a model."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Few people vote",
+   "q": "Mia got a wrong answer. Why does the dashboard not show it?",
+   "body": "Most people never press a button. In the practice logs of this lesson, 138 of 1783 answers got a thumb. That share is the coverage: about 8%.\n\nA vote is explicit feedback: a user tells you on purpose, because you asked. It can be a thumb, a star rating at the end of a chat, or a comment, such as \"the fee is $30, not $25\". It is the clearest signal, and the rarest, because every tap is work for the user. [The Apple guidelines for machine learning](https://developer.apple.com/design/human-interface-guidelines/machine-learning) say to request it only when necessary, and to keep it voluntary. So ask at the right moment:\n\n| Moment | What to show |\n|---|---|\n| While the answer streams | Nothing, because nobody has read it yet |\n| After each answer | One-tap thumbs, as on the w10d8 chat page |\n| After a task, such as a scheduled payment | One question: \"Did this get it done?\" Ask it rarely, about once for each session |\n\nComments and reason chips stay optional. A chip is a small button that names one concrete problem, such as \"wrong amount\" or \"out of date\". [Genie, the on-call assistant of Uber](https://www.uber.com/en-NL/blog/genie-ubers-gen-ai-on-call-copilot/), has four buttons, such as Resolved and Not Relevant.\n\nThe [People + AI Guidebook](https://pair.withgoogle.com/chapter/feedback-controls/) of Google adds one rule: tell users what their feedback changes, and when.",
+   "refs": [
+    {
+     "title": "Machine learning: explicit and implicit feedback (Apple Human Interface Guidelines)",
+     "url": "https://developer.apple.com/design/human-interface-guidelines/machine-learning",
+     "kind": "docs"
+    },
+    {
+     "title": "Feedback + Control (Google People + AI Guidebook)",
+     "url": "https://pair.withgoogle.com/chapter/feedback-controls/",
+     "kind": "read"
+    },
+    {
+     "title": "st.feedback (Streamlit docs)",
+     "url": "https://docs.streamlit.io/develop/api-reference/widgets/st.feedback",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Measure coverage",
+    "minutes": 3,
+    "steps": [
+     "Save `feedback/make_fake_logs.py` from the Code section and run `uv run python feedback/make_fake_logs.py`.",
+     "Count the lines in each file: `wc -l feedback/fake/*.jsonl`.",
+     "Divide the ratings by the turns."
+    ],
+    "expect": "`wrote 1783 turns in 1050 threads, 138 ratings, 658 events`. Coverage is 138 / 1783, about 8%: more than nine answers in ten got no rating at all."
+   },
+   "next": "Most users never vote. What do they tell you without a vote?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "3.6"
+  },
+  {
+   "h": "What users do",
+   "q": "Most users never vote. What do they tell you without a vote?",
+   "body": "Every user leaves signs, and you do not have to ask. This is implicit feedback. One action can mean two things:\n\n| Action | What it often means | What it can also mean |\n|---|---|---|\n| Regenerate | The first answer missed | The user wanted another version |\n| Copy | The answer was worth keeping | The user pastes a wrong answer into a complaint |\n| Edit of a draft | The edit shows exactly what was wrong | |\n| Early stop | The answer went the wrong way | The answer ran too long |\n\nSo never trust one signal alone. [The Apple guidelines](https://developer.apple.com/design/human-interface-guidelines/machine-learning) give the same advice: combine several signals before you decide what an action meant.\n\nProduct teams already read these signals. In [a code assistant](https://eugeneyan.com/writing/llm-patterns/), an accepted suggestion is a strong yes, and an ignored one leans no. A [GitHub Copilot study](https://arxiv.org/abs/2205.06537) compared several measures. The acceptance rate predicted best how productive developers felt.\n\nYou can log only what your page can see. The w10d8 app saves a stopped answer with the status `stopped`. It also writes stop and regenerate clicks to `events.jsonl`, with the trace id of the answer. A copy happens inside the browser, so a copy log needs a little JavaScript.",
+   "refs": [
+    {
+     "title": "Patterns for building LLM-based systems and products: collect user feedback (Eugene Yan)",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    },
+    {
+     "title": "User feedback (Langfuse docs)",
+     "url": "https://langfuse.com/docs/observability/features/user-feedback",
+     "kind": "docs"
+    },
+    {
+     "title": "Productivity assessment of neural code completion (Ziegler et al.)",
+     "url": "https://arxiv.org/abs/2205.06537",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Compute feedback signals",
+    "minutes": 4,
+    "steps": [
+     "Save `feedback/signals.py` and run `uv run python feedback/signals.py feedback/fake`.",
+     "In the daily table, find the two days where regen, stop, rephrase and complaint all rise together.",
+     "Compare the up% column with the copy column on those days."
+    ],
+    "expect": "Days 3 and 4 stand out. On day 4, regenerate is 10%, rephrase 11% and complaints 9%, and copies fall to 22%. The thumbs-up rate drops to 31%. Several quiet signals moving together are much stronger evidence than one."
+   },
+   "next": "Mia asks the same question again. Which answer does that judge?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "8.7"
+  },
+  {
+   "h": "The next message judges",
+   "q": "Mia asks the same question again. Which answer does that judge?",
+   "body": "The next message judges the answer before it. If Mia asks again in turn 3, the bad mark goes to the trace of turn 2. The answer in turn 3 has no judgment yet.\n\n| What the user does next | What it tells you |\n|---|---|\n| Asks the same thing in new words | The bot missed the point |\n| Complains, such as \"this is wrong\" | The clearest text signal that you get |\n| Asks for a person | The bot failed. This is not the escalation to a stronger model in w10d5 |\n| Leaves after a bad sign, with no copy and no thanks | The user gave up |\n| Writes many turns to a support bot | Often, the problem stays unsolved |\n\n`signals.py` detects most of these in simple ways. For a rephrase, it uses the Jaccard score: the number of words that two texts share, divided by the number of distinct words in both. Near 0 means two different questions. Near 1 means the same words again.\n\nTake \"how much is the late fee\", then \"what is the late fee amount\". They share 4 words (is, the, late, fee) out of 8 distinct words, so the score is 4 / 8 = 0.5. `signals.py` first drops words of one or two letters, such as \"is\", so it scores this pair 3 / 7, about 0.43. That is over its line of 0.4.\n\nComplaints and requests for a person are word patterns. At scale, teams ask a small model to label messages. [SPUR, from Microsoft researchers](https://arxiv.org/abs/2403.12388), uses an LLM with learned scoring guides to estimate satisfaction from user messages. The [guide to gen AI KPIs](https://cloud.google.com/transform/gen-ai-kpis-measuring-ai-success-deep-dive) of Google tracks the containment rate: the share of chats solved without a human.",
+   "refs": [
+    {
+     "title": "Interpretable user satisfaction estimation for conversational systems with LLMs (SPUR)",
+     "url": "https://arxiv.org/abs/2403.12388",
+     "kind": "read"
+    },
+    {
+     "title": "KPIs for gen AI: a deep dive (Google Cloud)",
+     "url": "https://cloud.google.com/transform/gen-ai-kpis-measuring-ai-success-deep-dive",
+     "kind": "read"
+    },
+    {
+     "title": "AI Engineering, chapter 10 (Chip Huyen, O'Reilly)",
+     "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "judge",
+    "title": "A rephrase in turn 3 judges the answer in turn 2",
+    "lead": "Two turns of one conversation, and the signal in the next message.",
+    "caption": "The two questions are the rephrase pair of this part. `signals.py` scores this pair 3 / 7, about 0.43."
+   },
+   "try": {
+    "title": "Test the rephrase rule",
+    "minutes": 3,
+    "steps": [
+     "Score two real rewordings from the fake logs: `uv run python -c 'from feedback.signals import jaccard; print(round(jaccard(\"when does autopay take the money\", \"when exactly does autopay take money from my account\"), 2), round(jaccard(\"how much is the late fee\", \"what late fee do I pay if I am late\"), 2))'`.",
+     "Compare each score with the 0.4 line in `similar`."
+    ],
+    "expect": "`0.56 0.29`. The AutoPay rewording counts as a rephrase. The rule misses the late-fee rewording, although it asks the same thing. Word overlap is crude, which is why teams use a small model to label messages at scale."
+   },
+   "next": "The rate of thumbs up jumps to 100%. Is the bot better now?",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "11.6"
+  },
+  {
+   "h": "The votes describe the voters",
+   "q": "The rate of thumbs up jumps to 100%. Is the bot better now?",
+   "body": "A better rate does not prove a better bot. In the practice logs, 20% of all answers were bad, but 45% of the rated ones. Upset users click more. The rate also jumps to 100% on day 6, because a new page shows the thumbs only after a copy.\n\nThis is selection bias: the people who rate differ from the people who do not. Six traps come with votes:\n\n1. Few users rate: 4 to 13 percent of the answers on each day of the practice logs.\n2. Raters lean to the extremes, so a bad day shows more ratings.\n3. The place of a button changes who presses it.\n4. People rate style. A long, confident, agreeable answer can beat a correct one.\n5. A chase for a higher rate creates loops. You get more of what is easy to like.\n6. A rating often stores the whole conversation, with private data.\n\n| Evidence | Trap |\n|---|---|\n| [Joachims and colleagues](https://www.cs.cornell.edu/people/tj/publications/joachims_etal_05a.pdf): searchers click top results more, even when a lower one is more relevant | 3 |\n| [Chatbot Arena](https://lmsys.org/blog/2024-08-28-style-control/), a public site where people vote between two anonymous answers: length and markdown sway votes | 4 |\n| [Sharma and colleagues](https://arxiv.org/abs/2310.13548): people sometimes prefer a convincing, agreeable answer over a correct one | 4 |\n| [OpenAI, May 2025](https://openai.com/index/expanding-on-sycophancy/): a reward signal from ChatGPT thumbs helped push GPT-4o toward overly agreeable answers | 5 |\n| [The privacy page of Anthropic](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training): a thumbs rating in its Claude apps stores the entire related conversation | 6 |\n\nA reward signal is a score that steers training. A model that learns from such votes can learn sycophancy: it tells users what they want to hear, instead of what is true.\n\nFor a bill-pay bot, trap 4 is the worst. A user gladly votes up \"no, there is no late fee\". Happy is not the same as correct, and your eval set checks correctness.",
+   "refs": [
+    {
+     "title": "Expanding on what we missed with sycophancy (OpenAI)",
+     "url": "https://openai.com/index/expanding-on-sycophancy/",
+     "kind": "read"
+    },
+    {
+     "title": "Does style matter? Disentangling style and substance in Chatbot Arena (LMSYS)",
+     "url": "https://lmsys.org/blog/2024-08-28-style-control/",
+     "kind": "read"
+    },
+    {
+     "title": "Towards understanding sycophancy in language models (Sharma et al.)",
+     "url": "https://arxiv.org/abs/2310.13548",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Check whether raters are typical",
+    "minutes": 3,
+    "steps": [
+     "Save `feedback/bias_check.py` below and run `uv run python feedback/bias_check.py`.",
+     "Compare the share of bad answers among rated turns with the share among all turns."
+    ],
+    "expect": "`all turns 1783 turns 20% bad answers` and `rated turns 138 turns 45% bad answers`. Raters saw more than twice the share of bad answers, because upset users click more. The rating rate describes the raters, not the bot.",
+    "code": {
+     "lang": "python",
+     "title": "feedback/bias_check.py",
+     "src": "# feedback/bias_check.py: are the people who rate typical? Compare bad answers among rated turns and all turns.\n# Run: uv run python feedback/bias_check.py      (after feedback/make_fake_logs.py)\nimport json\nfrom pathlib import Path\n\nFAKE = Path(__file__).parent / \"fake\"\nrated = {json.loads(line)[\"trace_id\"] for line in (FAKE / \"feedback.jsonl\").open(encoding=\"utf-8\")}\nturns = [json.loads(line) for line in (FAKE / \"traces.jsonl\").open(encoding=\"utf-8\")]\n\n\ndef bad(turn):                     # the fake logs' two wrong answers\n    return \"on the due date\" in turn[\"output\"] or \"not sure\" in turn[\"output\"]\n\n\nfor name, group in ((\"all turns\", turns), (\"rated turns\", [t for t in turns if t[\"trace_id\"] in rated])):\n    print(f\"{name:12} {len(group):5} turns   {sum(map(bad, group)) / len(group):4.0%} bad answers\")\n",
+     "run": "uv run python feedback/bias_check.py"
+    }
+   },
+   "next": "Feedback misleads, so what is it good for?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.8"
+  },
+  {
+   "h": "From a signal to a test",
+   "q": "Feedback misleads, so what is it good for?",
+   "body": "Every signal carries a trace id, so it leads to one answer that you can read. [Langfuse](https://langfuse.com/docs/observability/features/user-feedback) stores feedback as a score on a trace. [LangSmith](https://docs.langchain.com/langsmith/attach-user-feedback) attaches it with `create_feedback` and a trace id. **Feedback picks the traces that you read, and the eval set judges the bot.**\n\nThen act in this order:\n\n1. Read the worst traces, plus a few random unrated ones, because raters are not typical. Name and count the kinds of failure (w07d2).\n2. Make each confirmed failure a test case with the expected fact (w07d3).\n3. Put coverage next to the thumbs-up rate on the dashboard (w10d1), and split both by the version of the page.\n4. Optional: build preference data for fine-tuning, which trains a model further on your own examples.\n\nPreference data is a set of pairs. Each pair holds one prompt with two answers, one chosen and one rejected. [DPO](https://arxiv.org/abs/2305.18290) (Direct Preference Optimization), a common fine-tuning method, learns from that format. Users give you such pairs for free:\n\n| What the user did | Rejected | Chosen |\n|---|---|---|\n| Edited a draft | The draft of the bot | The edited version |\n| Regenerated, then copied | The first answer | The second answer |\n\nKeep only pairs where the chosen answer is also correct, or you teach the model trap 4.",
+   "refs": [
+    {
+     "title": "User feedback (Langfuse docs)",
+     "url": "https://langfuse.com/docs/observability/features/user-feedback",
+     "kind": "docs"
+    },
+    {
+     "title": "Log user feedback using the SDK (LangSmith docs)",
+     "url": "https://docs.langchain.com/langsmith/attach-user-feedback",
+     "kind": "docs"
+    },
+    {
+     "title": "Direct preference optimization (Rafailov et al.)",
+     "url": "https://arxiv.org/abs/2305.18290",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Open the worst trace",
+    "minutes": 3,
+    "steps": [
+     "Read the top of the review queue: `head -1 feedback/fake/review_queue.jsonl`.",
+     "Pull its full turn: `grep YOUR_TRACE_ID feedback/fake/traces.jsonl | uv run python -m json.tool`, with the id from the queue.",
+     "Write one line on the first thing that went wrong, as in w07d2."
+    ],
+    "expect": "The worst turn is an AutoPay question from day 3, with the signals `down`, `regen`, `stop` and `rephrase`. Its span shows the answer \"AutoPay runs on the due date. [1]\", while the doc says 2 days before. That line becomes a test case."
+   },
+   "next": "You can now follow one bad answer from a signal to a test. In w10d7, you put all layers of production in one file, and send one payment request of Mia through them.",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "16.7"
+  }
+ ],
+ "analogy": "Explicit feedback is the comment card in a restaurant. Few diners fill it in, and they are mostly the furious or the delighted. Implicit feedback is the kitchen watching the plates come back:\n- licked clean is a good sign\n- half eaten is a warning\n- sent back is a clear failure\n\nA plate can still mislead, because a half-eaten plate may just be a big portion. The analogy breaks at one point. A kitchen cannot link a plate to every step that cooked it. Each of your signals links to a trace that shows every step.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Feedback flows from the chat UI into logs keyed by trace id, then signals.py feeds a dashboard, error analysis, the test set and optional fine-tune data\">\n<rect class=\"bx\" x=\"10\" y=\"104\" width=\"96\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"58\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">Chat UI</text>\n<line class=\"ln\" x1=\"106\" y1=\"124\" x2=\"124\" y2=\"124\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"128\" y=\"104\" width=\"96\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"176\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">Logs</text>\n<text class=\"ts\" x=\"176\" y=\"164\" font-size=\"11\" text-anchor=\"middle\">by trace id</text>\n<line class=\"ln\" x1=\"224\" y1=\"124\" x2=\"242\" y2=\"124\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxo\" x=\"246\" y=\"104\" width=\"110\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"301\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">signals.py</text>\n<text class=\"ts\" x=\"301\" y=\"164\" font-size=\"11\" text-anchor=\"middle\">per day</text>\n<line class=\"ln\" x1=\"356\" y1=\"114\" x2=\"372\" y2=\"40\" marker-end=\"url(#ar)\"/>\n<line class=\"ln\" x1=\"356\" y1=\"120\" x2=\"372\" y2=\"96\" marker-end=\"url(#ar)\"/>\n<line class=\"lnd\" x1=\"356\" y1=\"134\" x2=\"372\" y2=\"210\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"376\" y=\"16\" width=\"136\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"444\" y=\"39\" font-size=\"13\" text-anchor=\"middle\">Dashboard</text>\n<rect class=\"bxg\" x=\"376\" y=\"76\" width=\"136\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"444\" y=\"99\" font-size=\"13\" text-anchor=\"middle\">Error analysis</text>\n<line class=\"ln\" x1=\"444\" y1=\"112\" x2=\"444\" y2=\"132\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"376\" y=\"136\" width=\"136\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"444\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Test set</text>\n<rect class=\"bxp\" x=\"376\" y=\"196\" width=\"136\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"444\" y=\"219\" font-size=\"13\" text-anchor=\"middle\">Fine-tune data</text>\n</svg>",
+ "diagram_caption": "Every rating and action is logged with a trace id. One daily script turns them into a dashboard, a review queue and, optionally, fine-tune pairs.",
+ "worked": {
+  "title": "Did the answers really get better on day 6?",
+  "steps": [
+   {
+    "say": "You run `signals.py` on the fake week and look at the last three days. The thumbs-up rate jumps from 75% on day 5 to 100%, and then 91%. It looks like a win. Before you celebrate, read the other columns.",
+    "code": "day  turns rated  up%   regen    copy    stop  rephra  compla  escala  turns/thread\n  5    251    6%  75%      8%     33%      4%      2%      4%      0%           1.7\n  6    256    5% 100%      6%     34%      6%      2%      4%      2%           1.7\n  7    252    4%  91%      7%     32%      5%      2%      4%      0%           1.7\n",
+    "lang": "text"
+   },
+   {
+    "say": "Look at coverage first. The rated share fell from 6% to 5% and then 4%, so even fewer people are voting. Now look at the implicit columns. They barely move from day 5. Better answers bring more copies and fewer rephrases.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "So ask what else changed on day 6. The release log says that a new UI went out that morning. The new UI shows the thumbs only after a user copies an answer. Split the ratings at the release day with a few lines at the end of `main()` in `signals.py`.",
+    "code": "for label, after in ((\"before day 6\", False), (\"from day 6\", True)):\n    rated = [r for r in turns if r[\"rated\"] and (r[\"day\"] >= 6) == after]\n    copied = sum(\"copy\" in r[\"signals\"] for r in rated) / len(rated)\n    up = sum(\"up\" in r[\"signals\"] for r in rated) / len(rated)\n    print(f\"{label}: {len(rated)} ratings, {copied:.0%} copied, {up:.0%} thumbs up\")\n\n# before day 6: 115 ratings, 18% copied, 51% thumbs up\n# from day 6: 23 ratings, 100% copied, 96% thumbs up\n",
+    "lang": "python"
+   },
+   {
+    "say": "This is the cause. In the new UI, only users who found the answer worth a copy can rate it. One UI default created this selection bias. The bot did not get better. The group of raters got happier.",
+    "code": "",
+    "lang": ""
+   },
+   {
+    "say": "Now fix the measurement, not the bot. Put the thumbs back on every finished answer. On the dashboard, show coverage next to the rate, and compare rates only within one UI version. Tag every span with the app version, so you can split by version instead of by date. The fake week also holds an earlier bug in AutoPay answers, the one the hands-on task asks you to find. So the honest reading of the week is this: quality went back to normal on day 5, when the team fixed that bug.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "feedback/make_fake_logs.py",
+   "src": "# feedback/make_fake_logs.py\n\"\"\"Write one week of FAKE Acme BillPay logs, shaped like the files of the w10d8 app, to practice on.\nRun from the repo root: uv run python feedback/make_fake_logs.py\nThe story hidden in the data: a bad release breaks AutoPay answers on days 3 and 4 (fixed on day 5),\nand from day 6 a new UI shows the thumbs only after a user copies an answer.\n\"\"\"\nimport json\nimport random\nimport uuid\nfrom datetime import datetime, timedelta, timezone\nfrom pathlib import Path\n\nOUT = Path(__file__).parent / \"fake\"\nDAYS, THREADS_PER_DAY = 7, 150\nSTART = datetime.now(timezone.utc).replace(hour=9, minute=0, second=0, microsecond=0) - timedelta(days=DAYS)\nrandom.seed(10)\n\nQUESTIONS = {  # topic -> (first question, the same question reworded)\n    \"autopay\": (\"when does autopay take the money\", \"when exactly does autopay take money from my account\"),\n    \"late_fee\": (\"how much is the late fee\", \"what late fee do I pay if I am late\"),\n    \"cutoff\": (\"what time is the payment cutoff\", \"what is the cutoff time to pay today\"),\n    \"methods\": (\"can I pay with a debit card\", \"is a debit card ok for paying my bill\"),\n}\nANSWERS = {\"autopay\": \"AutoPay runs 2 days before the due date. [1]\", \"late_fee\": \"The late fee is $30. [1]\",\n           \"cutoff\": \"Pay by 8 pm Eastern to count for today. [1]\", \"methods\": \"Yes, a bank account or a debit card. [1]\"}\nBAD = {\"autopay\": \"AutoPay runs on the due date. [1]\", \"other\": \"I am not sure. Please check the help center.\"}\nNEXT_IF_BAD = [\"that's wrong, it took the money earlier\", \"no, I asked something else\", \"can I talk to a real person\"]\n\ntraces, feedback, events = [], [], []\nfor d in range(DAYS):\n    day = START + timedelta(days=d)\n    for t in range(THREADS_PER_DAY):\n        thread_id, topic = f\"th-{d}{t:03d}\", random.choice(list(QUESTIONS))\n        question, when = QUESTIONS[topic][0], day + timedelta(minutes=4 * t)\n        for n in range(5):\n            broken = topic == \"autopay\" and d in (2, 3)                 # the bad release: days 3 and 4\n            good = random.random() < (0.2 if broken else 0.9)\n            trace_id = uuid.UUID(int=random.getrandbits(128)).hex[:12]\n            stopped = random.random() < (0.02 if good else 0.2)\n            traces.append({\"trace_id\": trace_id, \"parent_id\": None, \"name\": \"invoke_agent ask_stream\",\n                           \"start\": (when + timedelta(minutes=n)).timestamp(), \"status\": \"stopped\" if stopped else \"ok\",\n                           \"attributes\": {\"gen_ai.operation.name\": \"invoke_agent\", \"thread_id\": thread_id},\n                           \"input\": question, \"output\": ANSWERS[topic] if good else BAD.get(topic, BAD[\"other\"])})\n            acts = [a for a, p in ((\"copy\", .35 if good else .05), (\"regenerate\", .03 if good else .25)) if random.random() < p]\n            events += [{\"ts\": round(traces[-1][\"start\"]), \"trace_id\": trace_id, \"event\": a} for a in acts]\n            can_rate = d < 5 or \"copy\" in acts                            # from day 6, the UI hides thumbs until a copy\n            if can_rate and random.random() < (0.1 if d >= 5 else 0.06 if good else 0.2):\n                score = int(random.random() < (0.9 if good else 0.2))     # 1 = thumbs up, 0 = thumbs down\n                comment = \"\" if score or random.random() < 0.6 else random.choice([\"wrong\", \"not my question\"])\n                feedback.append({\"ts\": round(traces[-1][\"start\"]), \"trace_id\": trace_id, \"thread_id\": thread_id,\n                                 \"score\": score, \"comment\": comment})\n            if random.random() < (0.65 if good else 0.3):\n                break                                                     # the user leaves\n            if good:                                                      # a new, different question\n                topic = random.choice([k for k in QUESTIONS if k != topic])\n                question = QUESTIONS[topic][0]\n            else:                                                         # reword, complain or ask for a human\n                question = random.choice([QUESTIONS[topic][1]] * 3 + NEXT_IF_BAD)\n\nOUT.mkdir(parents=True, exist_ok=True)\nfor name, rows in ((\"traces.jsonl\", traces), (\"feedback.jsonl\", feedback), (\"events.jsonl\", events)):\n    (OUT / name).write_text(\"\".join(json.dumps(r) + \"\\n\" for r in rows), encoding=\"utf-8\")\nprint(f\"wrote {len(traces)} turns in {DAYS * THREADS_PER_DAY} threads, {len(feedback)} ratings, {len(events)} events\")\n",
+   "run": "uv run python feedback/make_fake_logs.py"
+  },
+  {
+   "lang": "python",
+   "title": "feedback/signals.py",
+   "src": "# feedback/signals.py\n\"\"\"Turn chat logs into daily feedback signals, then list the worst traces to review.\nRun from the repo root: uv run python feedback/signals.py feedback/fake   (or: ... w10, for your own app's logs)\nReads the files of the w10d8 app: traces.jsonl (one root span per turn) and feedback.jsonl (thumbs),\nplus events.jsonl (copy and regenerate clicks) if your UI logs them. Everything joins on trace_id.\nDay numbers count from the first turn in the logs, so the report never prints a date.\n\"\"\"\nimport json\nimport re\nimport sys\nfrom collections import defaultdict\nfrom pathlib import Path\n\nCOMPLAINT = re.compile(r\"\\b(wrong|not right|incorrect|useless|i asked something else)\\b\", re.I)\nHUMAN = re.compile(r\"\\b(human|real person|agent|representative)\\b\", re.I)\nWEIGHTS = {\"down\": 3, \"escalate\": 3, \"complaint\": 2, \"rephrase\": 2, \"regen\": 1, \"stop\": 1, \"copy\": -1, \"up\": -2}\nTOP_N = 6\n\n\ndef load(folder, name):\n    path = folder / name\n    return [json.loads(line) for line in path.open(encoding=\"utf-8\") if line.strip()] if path.exists() else []\n\n\ndef words(text):\n    return {w for w in re.findall(r\"[a-z']+\", text.lower()) if len(w) > 2}\n\n\ndef jaccard(a, b):   # words in common divided by all the distinct words in both\n    wa, wb = words(a), words(b)\n    return len(wa & wb) / max(len(wa | wb), 1)\n\n\ndef similar(a, b):   # 0.4 or more counts as a rephrase\n    return jaccard(a, b) >= 0.4\n\n\ndef main(folder):\n    scores = {f[\"trace_id\"]: f[\"score\"] for f in load(folder, \"feedback.jsonl\")}     # the last click per trace wins\n    actions = defaultdict(set)\n    for e in load(folder, \"events.jsonl\"):\n        actions[e[\"trace_id\"]].add(e[\"event\"])\n    threads = defaultdict(list)\n    for span in load(folder, \"traces.jsonl\"):\n        if span[\"parent_id\"] is None and \"thread_id\" in span[\"attributes\"]:   # one root span = one turn\n            threads[span[\"attributes\"][\"thread_id\"]].append(span)\n\n    turns, first = [], min((r[\"start\"] for rows in threads.values() for r in rows), default=0)\n    for rows in threads.values():\n        rows.sort(key=lambda r: r[\"start\"])\n        for i, r in enumerate(rows):\n            nxt = rows[i + 1][\"input\"] if i + 1 < len(rows) else \"\"   # what the user said NEXT\n            acts, score = actions[r[\"trace_id\"]], scores.get(r[\"trace_id\"])\n            s = {\"up\": score == 1, \"down\": score == 0, \"regen\": \"regenerate\" in acts, \"copy\": \"copy\" in acts,\n                 \"stop\": r[\"status\"] == \"stopped\", \"rephrase\": bool(nxt) and similar(r[\"input\"], nxt),\n                 \"complaint\": bool(COMPLAINT.search(nxt)), \"escalate\": bool(HUMAN.search(nxt))}\n            r[\"signals\"] = [k for k, v in s.items() if v]\n            r[\"badness\"] = sum(WEIGHTS[k] for k in r[\"signals\"])\n            r[\"rated\"], r[\"day\"] = score is not None, int((r[\"start\"] - first) // 86400) + 1\n            turns.append(r)\n\n    by_day = defaultdict(list)\n    for r in turns:\n        by_day[r[\"day\"]].append(r)\n    cols = [\"regen\", \"copy\", \"stop\", \"rephrase\", \"complaint\", \"escalate\"]\n    print(\"day  turns rated  up%  \" + \"  \".join(f\"{c[:6]:>6}\" for c in cols) + \"  turns/thread\")\n    for day, rows in sorted(by_day.items()):\n        rated = [r for r in rows if r[\"rated\"]]\n        up = sum(\"up\" in r[\"signals\"] for r in rated) / max(len(rated), 1)\n        rates = \"  \".join(f\"{sum(c in r['signals'] for r in rows) / len(rows):6.0%}\" for c in cols)\n        per_thread = len(rows) / len({r[\"attributes\"][\"thread_id\"] for r in rows})\n        print(f\"{day:3}  {len(rows):5} {len(rated) / len(rows):5.0%} {up:4.0%}  {rates}  {per_thread:12.1f}\")\n\n    worst = sorted(turns, key=lambda r: -r[\"badness\"])[:TOP_N]\n    print(f\"\\nWorst {TOP_N} traces to review (look each id up in traces.jsonl):\")\n    for r in worst:\n        print(f\"  {r['trace_id']}  day {r['day']}  score {r['badness']}  {','.join(r['signals'])}  Q: {r['input'][:40]}\")\n    with (folder / \"review_queue.jsonl\").open(\"w\", encoding=\"utf-8\") as f:\n        for r in worst:\n            f.write(json.dumps({\"trace_id\": r[\"trace_id\"], \"question\": r[\"input\"], \"answer\": r[\"output\"],\n                                \"signals\": r[\"signals\"]}) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent.parent / \"w10\")\n",
+   "run": "uv run python feedback/signals.py feedback/fake   (or: ... w10, for the logs of your w10d8 app)"
+  }
+ ],
+ "kotlin": "On the JVM, the feedback endpoint is a small Quarkus REST resource and one table, the same shape as the `/feedback` endpoint from w10d8. Treat the write like a payment callback. A double click or a client retry must update one row, so key the row on the trace id. The daily counts are plain SQL over that table joined to your turn log. Keep rephrase detection in code, or in a small model. Run the daily job with a Quarkus `@Scheduled` method or a Temporal Schedule, and check the current Quarkus docs for exact names.\n\n```kotlin\ndata class Feedback(val traceId: String, val threadId: String?, val score: Int, val comment: String = \"\")\n\n@Path(\"/feedback\")\nclass FeedbackResource(private val db: DataSource) {\n    @POST\n    fun save(f: Feedback): Response {\n        if (f.score !in 0..1) return Response.status(400).build()\n        db.connection.use { c ->\n            // Postgres upsert: the last click wins. On Oracle, write the same thing as a MERGE.\n            c.prepareStatement(\n                \"INSERT INTO feedback (trace_id, thread_id, score, comment, created_at) \" +\n                \"VALUES (?, ?, ?, ?, now()) ON CONFLICT (trace_id) \" +\n                \"DO UPDATE SET score = EXCLUDED.score, comment = EXCLUDED.comment\"\n            ).apply {\n                setString(1, f.traceId); setString(2, f.threadId); setInt(3, f.score); setString(4, f.comment)\n            }.executeUpdate()\n        }\n        return Response.accepted().build()\n    }\n}\n\n```\n\nMask the comment before you store it, as in w10d4. Users type card numbers into comment boxes too.",
+ "mistake": "The common mistake is to treat the thumbs-up rate as your quality score and then tune the bot to raise it. Raters are few and not typical, and they reward answers they like, which can be different from answers that are right. Use feedback to choose which traces to read, and let your eval set decide whether a change helped.",
+ "tie_in": "You already run this loop for payments. A dispute or a chargeback is implicit feedback that a payment went wrong, and you investigate that one payment id instead of the daily average. Join every rating to a trace id in the same way.",
+ "task": {
+  "title": "Find what broke on day 3, and turn it into tests",
+  "steps": [
+   "Save `feedback/make_fake_logs.py` and `feedback/signals.py`. Run `uv run python feedback/make_fake_logs.py`, then `uv run python feedback/signals.py feedback/fake`.",
+   "In the daily table, find the days where at least three implicit signals move together. Write down which signals moved.",
+   "Open `feedback/fake/review_queue.jsonl`. For each trace, write a one-line note on the first thing that went wrong, as in w07d2.",
+   "Add an abandon signal to `signals.py`: a thread that ends right after an answer that was stopped or regenerated and never copied. Print it per day.",
+   "Check whether abandon rises on the same days as the other signals.",
+   "Add three random unrated turns to the review queue, so your review is not limited to what raters chose.",
+   "Write two AutoPay test cases for `evals/testset.jsonl`, one plain and one reworded, in the w07d3 format. Run `uv run python evals/lint_testset.py` on them.",
+   "Run the same report on the logs of your own w10d8 app: `uv run python feedback/signals.py w10`.",
+   "Commit your work: `git add -A && git commit -m \"w10d10\"`."
+  ],
+  "hints": [
+   "Abandon applies only to the last turn of each thread, so loop over `threads` in `main()` and look at `rows[-1]`.",
+   "The failing answers repeat the same sentence. Compare it with the AutoPay doc you indexed in w05d6.",
+   "For the random sample, use `random.sample` over the turns where `rated` is False."
+  ],
+  "done_when": "your table has an abandon column, the review queue holds the worst traces and three random ones, and two new AutoPay cases pass `lint_testset.py`."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, why the thumbs-up rate alone is a weak quality metric for your bill-pay bot. Say what to track and do instead, and mention coverage and one implicit signal.",
+  "answer": "Only a small, self-chosen share of users rate, and upset or delighted users rate more than everyone else. People also rate how an answer feels, so a confident wrong answer can still get a thumbs up. So show coverage next to the rate, and track implicit signals such as rephrases and requests for a human, all tied to trace ids. Then read the worst traces, and turn real failures into test cases. The eval set, not the thumbs, decides whether a change helped."
+ },
+ "recap": [
+  "Explicit feedback is clear but rare. Ask after the answer or task is done, and keep it to one tap.",
+  "Implicit signals, such as a copy or a rephrase, are plentiful but vague. Combine several.",
+  "The next message judges the previous answer, so charge it to the previous turn's trace.",
+  "Ratings are biased by who chooses to rate, and by how an answer looks.",
+  "Never optimize the thumbs rate directly. Use feedback to pick traces, and the eval set to judge.",
+  "Every signal carries a trace id, so you can open the trace behind it and act on what you find."
+ ],
+ "check": [
+  {
+   "q": "A scheduling assistant (not a support bot) sees average thread length rise from 3 to 6 turns after a release. What do you conclude first?",
+   "options": [
+    "The release made answers worse, so users need more turns to get what they want",
+    "Users enjoy the new version more, so they stay and talk to it for longer",
+    "Nothing yet. Check whether the longer threads also show more rephrases, complaints or handoffs",
+    "Answers are too long now, so you must shorten them, because users ask follow-up questions to get the point"
+   ],
+   "answer": 2,
+   "why": "Conversation length means different things in different products, so read it together with other signals before you decide."
+  },
+  {
+   "q": "In your chat UI, the thumbs buttons appear while the answer is still streaming. What is the main problem?",
+   "options": [
+    "Users can rate before they have read the whole answer",
+    "Ratings can no longer be linked to a trace id",
+    "Streaming makes each rating cost extra tokens",
+    "The model sees the rating and changes its answer as it streams"
+   ],
+   "answer": 0,
+   "why": "A rating given mid-stream judges a half-read answer, so ask after the answer finishes."
+  },
+  {
+   "q": "Your product manager wants to store the full conversation with every thumbs-down, for later review. What do you do first in a bill-payment service?",
+   "options": [
+    "Store it as it is, because it stays inside the company",
+    "Store only the rating, and drop the trace id for privacy",
+    "Refuse, because a bill-pay service must never store chats",
+    "Mask personal data first, and keep it for a limited time"
+   ],
+   "answer": 3,
+   "why": "Feedback often carries private data, so you mask it and limit how long you keep it, while keeping the trace id that makes it useful."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "An interview question you may get: \"How do you design a feedback loop for an LLM support bot?\" A strong answer has four parts.\n1. Capture. Thumbs plus optional reason chips, shown after the answer finishes. Every event carries a trace id and a thread id. The write is idempotent, so a double click updates one row.\n2. Signals. The implicit signals from this lesson, with each next-message signal charged to the previous turn.\n3. Use. A daily view with coverage next to every rate, split by UI version and release. A review queue of the worst traces plus a random sample. Confirmed failures become test cases.\n4. Limits. You never optimize the rating directly. You mask and limit what you store.\n\nThen name one real incident. In May 2025, [OpenAI explained](https://openai.com/index/expanding-on-sycophancy/) that a GPT-4o update added a reward signal based on thumbs-up and thumbs-down data. It wrote that user feedback \"can sometimes favor more agreeable responses\", and the update made the model too eager to please. That one story shows the interviewer you know feedback is a biased signal.\n\nNext, scale. Word patterns for complaints miss sarcasm and other languages. At high volume, teams ask a small model to label each user message, for example as a complaint or as thanks. Treat that labeler like any judge from w07d5. Check it against a few hundred messages labeled by hand before you trust its counts.\n\nThen A/B tests. Implicit signals are good for comparing two versions, because both arms get the same users and the same UI. Compare within one UI version only. [Apple's guidelines](https://developer.apple.com/design/human-interface-guidelines/machine-learning) warn that even moving a button changes how people use it. If the arms differ in UI, you measure the UI.\n\nLast, preference pairs. A regenerate where the user copies the second answer looks like a clean pair. It has its own biases. The second answer may win only because it came last, or because it was longer. Before such pairs reach fine-tuning in the Open models and fine-tuning section, check that each chosen answer is also correct against your docs. Google's [People + AI Guidebook](https://pair.withgoogle.com/chapter/feedback-controls/) makes a related point: use feedback for model tuning only when the data actually supports it."
+ },
+ "sources": [
+  {
+   "title": "Machine learning: explicit and implicit feedback (Apple Human Interface Guidelines)",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/machine-learning"
+  },
+  {
+   "title": "User feedback (Langfuse docs)",
+   "url": "https://langfuse.com/docs/observability/features/user-feedback"
+  },
+  {
+   "title": "Expanding on what we missed with sycophancy (OpenAI)",
+   "url": "https://openai.com/index/expanding-on-sycophancy/"
+  },
+  {
+   "title": "AI Engineering, chapter 10: user feedback (Chip Huyen, O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w10d1",
+   "idea": "A trace is the full record of one request, step by step, and its trace id lets you find and open that record later."
+  },
+  {
+   "id": "w10d8",
+   "idea": "The chat page logs each thumbs up or down, and quiet events such as a stop. Each record carries the trace id of its answer."
+  },
+  {
+   "id": "w07d2",
+   "idea": "Error analysis means reading real outputs, writing a short note on each failure, then grouping and counting the notes before you choose what to measure."
+  },
+  {
+   "id": "w07d3",
+   "idea": "A test case is one input, plus what a good output must contain or avoid. The eval set of such cases decides whether a change really helped."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why few people vote, and when to ask",
+   "Which actions of a user are signals",
+   "Why the next message judges the answer before it",
+   "Why a better rate does not prove a better bot",
+   "How a signal becomes a trace to read and a test"
+  ],
+  "steps": [
+   {
+    "t": "Few people vote",
+    "sec": 0,
+    "b": "Mia asks when AutoPay takes the money, and the bot gives a wrong date. Two thumbs appear under the answer, but Mia does not vote. In a practice week, only 138 of 1783 answers get a vote: about 8%.",
+    "c": [
+     "tip",
+     "Rule",
+     "Ask after the answer, with one tap. Show how many people voted next to each rate."
+    ]
+   },
+   {
+    "t": "What users do",
+    "sec": 1,
+    "b": "But every user leaves signs: a copy often means that the answer was good. A stop, or a second try, often means that the answer missed. Each sign goes to the logs, with the trace id of its answer. One sign can mean two things, so look for several that move together.",
+    "c": [
+     "warn",
+     "The trap",
+     "Never trust one signal alone."
+    ]
+   },
+   {
+    "t": "The next message judges",
+    "sec": 2,
+    "b": "So Mia asks the same question again, in new words. The two questions share many words, so a small script counts a repeat. The bad mark goes to the answer before it, in turn 2.",
+    "c": [
+     "tip",
+     "Rule",
+     "Charge the next message to the answer before it."
+    ]
+   },
+   {
+    "t": "The votes describe the voters",
+    "sec": 3,
+    "b": "Of all answers, 20% were bad, but of the answers with a vote, 45%. Upset users vote more, so the votes describe the voters. Then the rate of thumbs up jumps to 100% in one day. A new page shows the thumbs only after a copy, so only pleased users can vote.",
+    "c": [
+     "warn",
+     "The trap",
+     "Compare rates only within one version of the page."
+    ]
+   },
+   {
+    "t": "From a signal to a test",
+    "sec": 4,
+    "b": "The worst traces go to a review queue, plus a few random ones with no vote. The trace of Mia shows the first fault: the answer does not match the help text. The question becomes a test, and the tests decide if a change helped.",
+    "c": [
+     "next",
+     "Rule",
+     "Feedback picks the traces. The eval set judges."
+    ]
+   }
+  ]
+ },
+ "lead": "Mia asks when AutoPay takes the money, and the bot gives a wrong date. Mia does not vote. The dashboard shows only thumbs, so nobody on your team sees the fault.",
+ "form": "one-video",
+ "video": "w10d10-concept"
+}

@@ -1,0 +1,446 @@
+{
+ "id": "w10d5",
+ "title": "Cost control and model routing",
+ "minutes": 40,
+ "goal": "By the end, you can estimate the monthly cost of an LLM feature, cut it with routing, caching and caps, and check the answers.",
+ "guess": {
+  "q": "Which change usually cuts an LLM bill the most?",
+  "options": [
+   "Trimming the system prompt by 10% on every call",
+   "Turning off streaming for all the answers",
+   "Lowering the temperature, so replies are shorter",
+   "Sending easy questions to a much cheaper model"
+  ],
+  "answer": 3,
+  "why": "On Claude's price list, the cheapest current model costs about 40 times less per token than Opus. Small trims matter far less than which model answers."
+ },
+ "terms": [
+  {
+   "term": "Model routing",
+   "plain": "Choosing which model answers each request: cheap for easy ones, strong for hard ones."
+  },
+  {
+   "term": "Escalation",
+   "plain": "Retrying a request on a stronger model when the cheap one is unsure or fails a check."
+  },
+  {
+   "term": "Prompt caching",
+   "plain": "Reusing the processed start of a long prompt that does not change, at a discount."
+  },
+  {
+   "term": "Batch API",
+   "plain": "A way to send many requests for slower processing, at half the price."
+  },
+  {
+   "term": "Budget",
+   "plain": "A spending limit per key, user or day that stops or slows calls once it is reached."
+  },
+  {
+   "term": "Unbounded consumption",
+   "plain": "OWASP's name for runaway model use, such as loops or floods that burn money."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One price for each question",
+   "q": "Does each question need an expensive model?",
+   "body": "A singer asks: when does the rehearsal start? We gave this question to a small and a large model on our computer, and both said seven. Then a student asked: why must I pay 13 dollars this month? The small model gave a false reason, and only the large one found the right one. So the small model is too weak for some questions, and the large one is too expensive for the others.\n\nWork out the price of a question first. Take a question with 1,500 input tokens and 200 output tokens. On Sonnet 5.5, input costs $2 per million tokens, and output costs $10:\n\n- input: 1,500 x $2 / 1,000,000 = $0.003\n- output: 200 x $10 / 1,000,000 = $0.002\n\nThis question costs half a cent. The rule is `cost = input tokens x input price + output tokens x output price`. The w10d1 tracer records both counts, and `cost_report.py` prices them on each model. Run it before you change anything, so you can show the saving later.\n\nThese are example prices per million tokens, from [Claude's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) in October 2026. Check the page before you plan:\n\n| Model | Input | Output |\n|---|---|---|\n| Haiku 5.5, prompts up to 100K tokens | $0.10 | $0.50 |\n| Haiku 5.5, prompts over 100K tokens | $0.50 | $2.50 |\n| Sonnet 5.5 and 5.6 | $2 | $10 |\n| Opus 5.5 and 5.6 | $4 | $20 |\n| Fable 5.2 | $8 | $40 |\n| Fable 5.1 | $10 | $50 |\n\nOpus costs 40 times more than Haiku per token, and Fable 5.1 costs 100 times more. No shorter prompt saves that much, so choose the model first. Cached tokens count toward the 100K limit of Haiku too.\n\nOn [the OpenAI models page](https://developers.openai.com/api/docs/models), GPT-6.2 Sol costs $2 and $10, and GPT-6 Luna costs $0.10 and $0.50. Local models through Ollama cost nothing per token. They are weaker, and they cost you hardware and time.\n\nThree faults make a cost report wrong:\n\n- Added totals: in a Claude stream, the usage in each `message_delta` event is the total so far. Take the last value, and do not add them up ([Claude streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)).\n- One call of many: an agent that calls four tools one after the other makes five model calls. It needs one for each tool, and one for the answer. Price the whole trace.\n- One average: a cheap FAQ and an expensive statement summary need two numbers. Measure each feature.",
+   "refs": [
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "Models (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/models",
+     "kind": "docs"
+    },
+    {
+     "title": "Streaming messages (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+     "kind": "docs"
+    },
+    {
+     "title": "Observability (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "prices",
+    "title": "Opus costs 40 times more than Haiku per token, and Fable 100 times more",
+    "lead": "The list price of one million input tokens.",
+    "caption": "The example prices of this part. `w10/price_models.py` prints the same ratios."
+   },
+   "try": {
+    "title": "Work out the 40x yourself",
+    "minutes": 3,
+    "steps": [
+     "Save `w10/price_models.py` below and run `uv run python w10/price_models.py`.",
+     "Set `TOKENS_IN = 120_000`, add a row `\"Haiku 5.5 over 100K\": (0.50, 2.50)`, and run it again."
+    ],
+    "expect": "`Haiku 5.5  $0.00025 a question  1x`, Sonnet 20x, Opus 40x and Fable 100x. With 120,000 input tokens, the higher Haiku tier costs 5x the base rate, which is still a quarter of Sonnet's price.",
+    "code": {
+     "lang": "python",
+     "title": "w10/price_models.py",
+     "src": "# w10/price_models.py: price one FAQ question on each Claude model, and compare with Haiku.\n# Example prices in dollars per million tokens (input, output), October 2026. Check the pricing page.\n# Run: uv run python w10/price_models.py\nPRICES = {\"Haiku 5.5\": (0.10, 0.50), \"Sonnet 5.5\": (2.00, 10.00), \"Opus 5.5\": (4.00, 20.00),\n          \"Fable 5.1\": (10.00, 50.00)}\nTOKENS_IN, TOKENS_OUT = 1_500, 200\n\nbase = None\nfor model, (p_in, p_out) in PRICES.items():\n    cost = (TOKENS_IN * p_in + TOKENS_OUT * p_out) / 1_000_000\n    base = base or cost\n    print(f\"{model:20} ${cost:.5f} a question   {cost / base:4.0f}x Haiku\")\n",
+     "run": "uv run python w10/price_models.py"
+    }
+   },
+   "next": "Who decides which model gets the question?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.97"
+  },
+  {
+   "h": "Two questions on the phone",
+   "q": "Who decides which model gets the question?",
+   "body": "The animal doctor of Olivia has a man at the front desk. He asks two questions on the phone, and he sends her dog to the assistant or to the doctor. An app can have the same desk: a few lines of code that choose a model for each request. This is model routing.\n\nA payment router works in this way too. It sends each transaction to the cheapest acquirer, the bank of the merchant, that meets the success rate.\n\nThe rule in `router.py` sends a question to the strong model in three cases:\n\n- It has more than 300 characters.\n- It has more than one question mark.\n- It has one of the words \"why\", \"compare\" or \"explain\".\n\nAll other questions go to the small model. No model reads the question for this decision, so the rule costs nothing.\n\nOn your Mac, both tiers can run locally: `qwen3.5:4b` for easy questions and `qwen3.5:9b` for hard ones, which fits easily in 32 GB. The 4b and 9b are their sizes, in billions of parameters. The router prices each tier as the paid model it stands for: Haiku 5.5 and Sonnet 5.5.",
+   "refs": [],
+   "try": {
+    "title": "Route a cheap and an expensive request, and compare costs",
+    "minutes": 5,
+    "steps": [
+     "Pull the large local model once: `ollama pull qwen3.5:9b` (about 7 GB).",
+     "Save `w10/router.py` from the Code section and run `uv run python w10/router.py`.",
+     "Compare the dollar column of the AutoPay line and the \"Why did my payment fail\" line."
+    ],
+    "expect": "The AutoPay question goes to `[small]` for a tiny fraction of a cent. The \"why\" question goes straight to `[large]` and costs dozens of times more, because Sonnet's prices are 20x and its answer is longer."
+   },
+   "next": "What if the small model gets a question that is too hard?",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.97"
+  },
+  {
+   "h": "The way up",
+   "q": "What if the small model gets a question that is too hard?",
+   "body": "A small model needs a way to the strong one. Its prompt says: if you are not sure, say NOT SURE. The code looks for these two words, and then the strong model gets one try. This is escalation.\n\nA singer asked if 7:30 pm is early enough for the concert. In our run, the small model said NOT SURE. The strong model said no, because singers must come at 6 pm.\n\nAn escalated question pays for both calls. So escalation saves money only while most questions stay on the small model.\n\nThis way up has a hole. A mother asked what her daughter of 14 pays for a ticket. A ticket costs 9 dollars, and only children under 12 pay nothing. The small model began with \"She pays nothing\", and some lines later it said the opposite. It never said NOT SURE, so the code sent this answer to the mother.\n\n**A router changes quality quietly, because a wrong answer raises no error.**\n\nYou can also train a router. [RouteLLM, from LMSYS](https://lmsys.org/blog/2024-07-01-routellm/), the group behind the Chatbot Arena votes, learned from people's votes which questions a weak model can handle. On one benchmark, it cut the cost by over 85% and kept 95% of the quality of GPT-4. That work is from 2024, and good production numbers from 2026 are not yet public. So measure your own.",
+   "refs": [
+    {
+     "title": "RouteLLM: cost-effective LLM routing (LMSYS)",
+     "url": "https://lmsys.org/blog/2024-07-01-routellm/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "route",
+    "title": "A rule, NOT SURE and the budget decide which model answers",
+    "lead": "One question through the router of `router.py`.",
+    "caption": "The order of the checks in `ask()` of `w10/router.py`. When the daily budget is spent, both ways to the strong model close."
+   },
+   "try": {
+    "title": "Read the gift card line",
+    "minutes": 2,
+    "steps": [
+     "In the same output, find the line \"Can I pay with a gift card?\".",
+     "Read which tier answered it."
+    ],
+    "expect": "If the small model says NOT SURE, the line shows `[large]`, and its cost holds both calls. If the small model gives an answer, the line shows `[small]`."
+   },
+   "next": "A wrong answer can sound sure. How do you find it?",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "10.97"
+  },
+  {
+   "h": "Check the easy ones too",
+   "q": "A wrong answer can sound sure. How do you find it?",
+   "body": "Send questions with known answers through each policy, and count what goes wrong. This page has two such tests, and their numbers do not compare.\n\nThe test of the video is a real run. We sent 24 questions of singers to `qwen3.5:4b` and `qwen3.5:9b`. The cost uses the measured tokens and the example prices of Haiku 5.5 and Sonnet 5.5:\n\n| Policy | Right | Wrong | Not sure | Cost, if large only is 100 |\n|---|---|---|---|---|\n| Small only | 18 | 4 | 2 | 5 |\n| Large only | 22 | 0 | 2 | 100 |\n| Router | 21 | 2 | 1 | 43 |\n| Router with two more words | 22 | 0 | 2 | 49 |\n\nBoth wrong answers of the router were about the age of a child. So the rule got the words \"child\" and \"daughter\". Now the family of one question gets a right answer. For the other question, the large model says NOT SURE, so Olivia must answer.\n\nThese words come from mistakes in the same 24 questions, so the 0 is not a result for new questions. To prove a rule, use questions that it never saw, as in w10d13.\n\nThe test that you run is `w10/size_routing.py`. It has twelve questions about bills, and its models are scripted: the script fixes each answer, and the times are examples. Its large model has a time limit of 6 seconds:\n\n| Policy | Right | Wrong | Escalations | Time-outs | $ per 1,000 | Seconds per question |\n|---|---|---|---|---|---|---|\n| Small only | 7 of 12 | 3 | 0 | 0 | 0.22 | 0.8 |\n| Large only | 10 of 12 | 0 | 0 | 2 | 6.00 | 3.5 |\n| Router | 9 of 12 | 1 | 2 | 2 | 2.67 | 2.4 |\n\nThe scripted test shows two more things:\n\n- \"My card was charged twice, what happens now?\" is hard, but it has no rule word. The small model answers it, sure and wrong. Only a test with known answers finds this.\n- A time limit protects the wait of the user, but a time-out still costs the call.\n\nAfter each change of the rule, run your eval suite with the router on, and compare the pass rate of each tier.",
+   "refs": [],
+   "try": {
+    "title": "Route twelve questions three ways",
+    "minutes": 4,
+    "steps": [
+     "Save the box below as `w10/size_routing.py`, and run `uv run python w10/size_routing.py`.",
+     "Add `\"twice\"` to `HARD`, and run it again.",
+     "Set `LIMIT = 10.0`, and run it once more. Compare the time-outs and the seconds per question."
+    ],
+    "code": {
+     "title": "w10/size_routing.py",
+     "lang": "python",
+     "src": "# w10/size_routing.py\n\"\"\"Two model sizes on the same twelve routing cases: small only, large only, and the router of w10/router.py\n(a rule for hard questions, escalation on NOT SURE, a time limit with a fallback). Offline, on a fake clock.\nRun from the repo root: uv run python w10/size_routing.py\n\nThe models are SCRIPTED: each case says what the small model does (right, wrong or NOT SURE) and whether the\nlarge model is slow. That copies common behaviour; it is not measured. Prices are the example list prices\nof the lesson (Haiku 5.5 for small, Sonnet 5.5 for large, per million tokens). Times are EXAMPLES.\n\"\"\"\nPRICES = {\"small\": (0.10, 0.50), \"large\": (2.00, 10.00)}\nTOKENS = {\"small\": (1_500, 150), \"large\": (1_500, 300)}   # the large model writes longer answers\nSECONDS = {\"small\": 0.8, \"large\": 3.0, \"large slow\": 9.0}\nLIMIT = 6.0   # time limit for one large call; then fall back to the small answer, or say \"try again\"\nHARD = (\"why\", \" and \", \"compare\", \"explain\")   # the rule of w10/router.py: these go straight to large\n# (question, what the small model does, the large model is slow on this case)\nCASES = [\n    (\"When does AutoPay run?\", \"right\", False),\n    (\"What is the late fee?\", \"right\", False),\n    (\"Is paying by debit card free?\", \"right\", False),\n    (\"What is my balance?\", \"right\", False),\n    (\"Can I change my due date?\", \"right\", False),\n    (\"How do I turn off AutoPay?\", \"right\", False),\n    (\"Why did my payment fail?\", \"wrong\", False),                  # the rule catches it\n    (\"Compare AutoPay and a scheduled payment for me.\", \"wrong\", True),\n    (\"My card was charged twice, what happens now?\", \"wrong\", False),  # hard, but no rule word: wrong route\n    (\"Can I pay with a gift card?\", \"not sure\", False),            # escalation catches it\n    (\"What if my bank is closed on the due date?\", \"not sure\", True),\n    (\"Explain the cutoff time and the weekend rule.\", \"right\", False),\n]\n\n\ndef cost(tier):\n    (pi, po), (ti, to) = PRICES[tier], TOKENS[tier]\n    return (ti * pi + to * po) / 1e6\n\n\ndef large_call(slow):\n    secs = SECONDS[\"large slow\" if slow else \"large\"]\n    return (secs, True) if secs <= LIMIT else (LIMIT, False)   # (time, answered in time)\n\n\ndef run(policy):\n    right = wrong_route = escalations = fallbacks = 0\n    dollars = seconds = 0.0\n    for q, small, slow in CASES:\n        hard = any(w in q.lower() for w in HARD)\n        if policy == \"small only\":\n            dollars += cost(\"small\"); seconds += SECONDS[\"small\"]\n            right += small == \"right\"\n            wrong_route += small == \"wrong\"          # every question is routed to small here\n            continue\n        if policy == \"large only\" or hard:\n            t, ok = large_call(slow)\n            dollars += cost(\"large\"); seconds += t\n            if ok:\n                right += 1\n            else:\n                fallbacks += 1                       # too slow: the reply says \"try again in a minute\"\n            continue\n        dollars += cost(\"small\"); seconds += SECONDS[\"small\"]\n        if small == \"right\":\n            right += 1\n        elif small == \"wrong\":\n            wrong_route += 1                         # wrong routing: a hard question that looked easy, answered wrong\n        else:\n            escalations += 1                         # NOT SURE: pay for a second, large call\n            t, ok = large_call(slow)\n            dollars += cost(\"large\"); seconds += t\n            if ok:\n                right += 1\n            else:\n                fallbacks += 1\n    return {\"right\": right, \"wrong_route\": wrong_route, \"escalations\": escalations, \"fallbacks\": fallbacks,\n            \"per_1000\": dollars / len(CASES) * 1000, \"seconds\": seconds / len(CASES)}\n\n\nif __name__ == \"__main__\":\n    print(f\"{len(CASES)} questions; time limit {LIMIT} s on a large call\\n\")\n    print(f\"{'policy':11} {'right':>6} {'wrong answers':>14} {'escalations':>12} {'time-outs':>10} {'$/1,000':>8} {'s/question':>11}\")\n    for p in (\"small only\", \"large only\", \"router\"):\n        r = run(p)\n        print(f\"{p:11} {r['right']:>3}/{len(CASES)} {r['wrong_route']:>14} {r['escalations']:>12} {r['fallbacks']:>10} \"\n              f\"{r['per_1000']:>8.2f} {r['seconds']:>11.1f}\")\n",
+     "run": "uv run python w10/size_routing.py"
+    },
+    "expect": "The table of the scripted test above. With `twice` in the rule, the router gets 10 of 12 right with no wrong answers, and its cost goes up a little. With a 10-second limit, the time-outs go to 0 and the average wait goes up."
+   },
+   "next": "The right model answers. Where does money still go?",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "12.97"
+  },
+  {
+   "h": "Do not pay two times",
+   "q": "The right model answers. Where does money still go?",
+   "body": "Before a concert, many singers ask the same question. Three levers stop you from paying the full price again:\n\n| Lever | Use it for | Price |\n|---|---|---|\n| Response cache | Questions with one answer for everyone | Nothing for a repeat |\n| Prompt caching | A long start that never changes, such as policy docs | A read costs 0.1x the input price, and 0.05x on Opus 5.5 and Sonnet 5.5 |\n| Batch API | Work that can wait, such as nightly evals, statement summaries and old tickets | 50% off |\n\n- Response cache: `router.py` stores each answer under the question in lower case, without extra spaces. Never cache an answer that depends on the account of the user.\n- Prompt caching: mark the end of the stable part with `cache_control`, as in w03d6. A write costs 1.25x for 5 minutes, or 2x for 1 hour. Only an exact start matches, so put the question last and no timestamp near the top. [Prompts under the minimum length](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) are not cached, with no error, so check the usage fields.\n- Batch API: do not use it for live chat. As w10d4 says, it is not eligible for zero data retention.\n\nA program with a fault can still ask all night. An agent can loop, a client can retry on every error, and one script can act as a heavy user. [OWASP calls this LLM06, Unbounded Consumption](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) (LLM10 in the 2025 list). Put a cap at each level:\n\n| Level | Cap |\n|---|---|\n| Each call | `max_tokens`, a cut-off and not a target |\n| Each agent run | A limit on turns and tool calls (w08d3) |\n| Each user or key, for a day | A budget at a gateway or in your code |\n| The account | A spend limit at the provider |\n\nThen check how each cap fails:\n\n- Your own budget: `router.py` warns at 80%, so a person can look for the reason. At 100%, all questions stay on the small model. In our run, the student then got the false reason again. The cap protects the money, not the answers.\n- A gateway: [the proxy of LiteLLM](https://docs.litellm.ai/docs/proxy/budgets) sits between your app and the providers. Its budgets, `max_budget` and `budget_duration`, need a Postgres database. Without one, no limit applies. When a budget runs out, it can also send the call to another model and still return 200, so your logs hide the change.\n- Claude: [a spend limit that you set returns a 400](https://platform.claude.com/docs/en/api/errors). The monthly cap of your usage tier returns a 429 with no `retry-after` header, the wait time in seconds. It fails until access resumes, so never retry it in a loop.",
+   "refs": [
+    {
+     "title": "Prompt caching (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "kind": "docs"
+    },
+    {
+     "title": "Budgets and rate limits (LiteLLM proxy docs)",
+     "url": "https://docs.litellm.ai/docs/proxy/budgets",
+     "kind": "docs"
+    },
+    {
+     "title": "Errors (Claude API docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "kind": "docs"
+    },
+    {
+     "title": "OWASP Top 10 for LLM Applications 2026",
+     "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Switch off the cache, then hit the budget",
+    "minutes": 6,
+    "steps": [
+     "In the last run of `w10/router.py`, find the `[cache]` line: it is the AutoPay question again, with odd spacing.",
+     "In `w10/router.py`, set `CACHE_TTL = 0` and run it again. Then set it back to 3600.",
+     "Run with a tiny budget: `DAILY_BUDGET=0.000005 uv run python w10/router.py`.",
+     "Find the first ALERT line, and check which tier answered the \"why\" question this time."
+    ],
+    "expect": "First run: `[cache] $0.000000` for the repeat. With `CACHE_TTL = 0`, the same line becomes `[small]` with a small cost, because every answer is now stale at once. With the tiny budget, ALERT lines appear once the estimate passes 80% of the budget. The \"why\" question now gets `[small]`, because the budget is spent and everything stays on the cheap model."
+   },
+   "next": "The choir now pays about half, and a limit protects each day. In w10d6, you put such a bot behind an API, so that other programs can call it.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.97"
+  }
+ ],
+ "analogy": "Model routing is like the front desk of an animal doctor. A man takes the call and asks two questions. A dog with long claws goes to the assistant, and a dog that cannot walk normally goes to the doctor, whose hour costs much more. When the assistant sees a red paw, she stops and calls the doctor. That is the escalation. The picture breaks at this point. The assistant knows when a case is too hard for her, but a small model often answers a hard question wrong and sounds sure. So you need a test that also checks the easy answers.",
+ "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A router sends questions through a cache, then to a small or big model, with escalation when unsure\">\n<rect class=\"bx\" x=\"8\" y=\"80\" width=\"88\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"52\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">question</text>\n<line class=\"ln\" x1=\"96\" y1=\"100\" x2=\"108\" y2=\"100\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"110\" y=\"80\" width=\"72\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"146\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">cache</text>\n<line class=\"ln\" x1=\"182\" y1=\"100\" x2=\"194\" y2=\"100\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"196\" y=\"80\" width=\"80\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"236\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">router</text>\n<text class=\"ts\" x=\"236\" y=\"70\" font-size=\"11\" text-anchor=\"middle\">budget check</text>\n<line class=\"ln\" x1=\"276\" y1=\"92\" x2=\"308\" y2=\"52\" marker-end=\"url(#ar)\"/>\n<line class=\"ln\" x1=\"276\" y1=\"108\" x2=\"308\" y2=\"148\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"310\" y=\"24\" width=\"120\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"370\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">small model</text>\n<rect class=\"bxo\" x=\"310\" y=\"136\" width=\"120\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"370\" y=\"161\" font-size=\"13\" text-anchor=\"middle\">big model</text>\n<line class=\"lnd\" x1=\"370\" y1=\"64\" x2=\"370\" y2=\"132\" marker-end=\"url(#ar)\"/>\n<text class=\"ts\" x=\"378\" y=\"104\" font-size=\"11\">unsure</text>\n<line class=\"ln\" x1=\"430\" y1=\"48\" x2=\"468\" y2=\"78\" marker-end=\"url(#ar)\"/>\n<line class=\"ln\" x1=\"430\" y1=\"152\" x2=\"468\" y2=\"122\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"446\" y=\"80\" width=\"64\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"478\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">reply</text>\n<polyline class=\"lnd\" points=\"146,120 146,202 478,202 478,124\" fill=\"none\" marker-end=\"url(#ar)\"/>\n<text class=\"ts\" x=\"300\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">cache hit</text>\n</svg>",
+ "diagram_caption": "A cache hit costs nothing; otherwise the router picks a model, and an unsure small model escalates once.",
+ "worked": {
+  "title": "Price a bill-pay FAQ bot before launch",
+  "steps": [
+   {
+    "say": "The plan: 10,000 questions a day, each about 1,500 input tokens and 200 output tokens. Most of the input is the system prompt and docs. Price one question on three models with the October 2026 list prices. It costs about a fortieth of a cent on Haiku 5.5, half a cent on Sonnet 5.5, and one cent on Opus 5.5.",
+    "code": "model       input           output         per question\nHaiku 5.5   1,500 x $0.10   200 x $0.50    $0.00025\nSonnet 5.5  1,500 x $2      200 x $10      $0.005\nOpus 5.5    1,500 x $4      200 x $20      $0.01\n(prices per million tokens)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Multiply by traffic. At 10,000 questions a day for 30 days, that is about $75 a month on Haiku, $1,500 on Sonnet and $3,000 on Opus. This is why model choice comes first.",
+    "code": "Haiku 5.5    $2.50 a day    $75 a month\nSonnet 5.5   $50 a day      $1,500 a month\nOpus 5.5     $100 a day     $3,000 a month\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now route. Suppose your eval suite shows Haiku passes the easy 80% of questions, and the hard 20% need Sonnet. Mix the two prices: 80% of $75 plus 20% of $1,500 is about $360 a month, 76% less than all Sonnet.",
+    "code": "0.8 x $0.00025 + 0.2 x $0.005 = $0.0012 a question\n= $12 a day, about $360 a month (76% less than all Sonnet)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Then cache. About 1,200 of the 1,500 input tokens are the same system prompt and docs every time. Cache reads cost 0.05x on Sonnet 5.5 and 0.1x on Haiku 5.5. Only the 300 changing tokens pay full price, and the routed month drops to about $197.",
+    "code": "Sonnet: 1,200 x $2 x 0.05 + 300 x $2 + 200 x $10       = $0.00272\nHaiku:  1,200 x $0.10 x 0.1 + 300 x $0.10 + 200 x $0.50 = $0.000142\nmix:    0.8 x $0.000142 + 0.2 x $0.00272               = $0.000658\n        about $6.58 a day, or $197 a month\n",
+    "lang": "text"
+   },
+   {
+    "say": "Two honest caveats before you show this to anyone. Cache writes cost 1.25x, so check the usage fields to confirm you really get hits. And the 80/20 split is only true if your evals say so, so run them with the router on before you trust the $197.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w10/router.py",
+   "src": "# w10/router.py: cache first, cheap model first, strong model only when needed, inside a daily budget.\n# Run: uv run python w10/router.py      (BIG=claude sends hard questions to Claude Sonnet; needs a key, under a cent)\nimport hashlib\nimport os\nimport time\n\nfrom llm import chat\n\nBIG = os.getenv(\"BIG\", \"ollama\")       # \"ollama\": practice for free with qwen3.5:9b; \"claude\": Claude Sonnet 5.5\nTIERS = {\n    \"small\": {\"provider\": \"ollama\", \"model\": \"qwen3.5:4b\"},\n    \"large\": {\"provider\": \"claude\", \"model\": \"claude-sonnet-5-5\"} if BIG == \"claude\"\n    else {\"provider\": \"ollama\", \"model\": \"qwen3.5:9b\"},\n}\n# Example prices in dollars per million tokens (input, output) of the paid model each tier stands for:\n# Haiku 5.5 and Sonnet 5.5, October 2026. Ollama itself is free; this shows what the traffic would cost.\nPRICES = {\"small\": (0.10, 0.50), \"large\": (2.00, 10.00)}\nDAILY_BUDGET = float(os.getenv(\"DAILY_BUDGET\", \"1.00\"))     # dollars\nALERT_AT = 0.8          # warn at 80 percent of the budget\nCACHE_TTL = 3600        # seconds\nSYSTEM = \"You help users of a fake bill-payment app. Be brief. If you are not sure, say NOT SURE.\"\ncache = {}\nspent = {\"day\": time.strftime(\"%Y-%m-%d\"), \"usd\": 0.0}\n\n\ndef est_tokens(text):\n    return len(text) // 4 + 1           # rough rule: about 4 characters per token in English\n\n\ndef looks_hard(q):\n    \"\"\"Cheap routing rule. Long, multi-part or 'why' questions go to the strong model.\"\"\"\n    q = q.lower()\n    return len(q) > 300 or q.count(\"?\") > 1 or any(w in q for w in (\"why\", \"compare\", \"explain\"))\n\n\ndef call(tier, question):\n    t, (p_in, p_out) = TIERS[tier], PRICES[tier]\n    reply = chat([{\"role\": \"user\", \"content\": question}], system=SYSTEM, provider=t[\"provider\"], model=t[\"model\"])\n    if spent[\"day\"] != time.strftime(\"%Y-%m-%d\"):\n        spent.update(day=time.strftime(\"%Y-%m-%d\"), usd=0.0)          # new day, new budget\n    spent[\"usd\"] += (est_tokens(SYSTEM + question) * p_in + est_tokens(reply) * p_out) / 1e6\n    if spent[\"usd\"] >= ALERT_AT * DAILY_BUDGET:\n        print(f\"ALERT: ${spent['usd']:.6f} of ${DAILY_BUDGET:.6f} spent today\")\n    return reply\n\n\ndef ask(question):\n    key = hashlib.sha256(\" \".join(question.lower().split()).encode()).hexdigest()\n    if key in cache and time.time() - cache[key][0] < CACHE_TTL:\n        return cache[key][1], \"cache\"\n    over_budget = spent[\"usd\"] >= DAILY_BUDGET\n    tier = \"large\" if looks_hard(question) and not over_budget else \"small\"\n    reply = call(tier, question)\n    if tier == \"small\" and \"NOT SURE\" in reply.upper() and not over_budget:\n        tier, reply = \"large\", call(\"large\", question)                 # escalate once\n    cache[key] = (time.time(), reply)\n    return reply, tier\n\n\nif __name__ == \"__main__\":\n    for q in [\"When does AutoPay run?\", \"when does  AutoPay run?\", \"Can I pay with a gift card?\",\n              \"Why did my payment fail, and how is a return different from a reversal?\"]:\n        before = spent[\"usd\"]\n        reply, how = ask(q)\n        print(f\"[{how:>5}] ${spent['usd'] - before:.6f}  {q[:40]:40} -> {reply[:40]!r}\")\n    print(f\"spent today (estimate): ${spent['usd']:.6f}\")\n",
+   "run": "uv run python w10/router.py   (or BIG=claude with ANTHROPIC_API_KEY set)"
+  },
+  {
+   "lang": "python",
+   "title": "w10/cost_report.py",
+   "src": "# w10/cost_report.py: read the w10/traces.jsonl from w10d1, show where the tokens go, and price them on each model.\n# Run: uv run python w10/cost_report.py\nimport json\nfrom collections import defaultdict\n\nfrom w10.tracer import PRICES, TRACE_FILE\n\nREQUESTS_PER_DAY = 10_000      # your expected traffic, for a rough monthly projection\n\nrows = defaultdict(lambda: {\"calls\": 0, \"in\": 0, \"out\": 0})\nrequests = set()\nfor line in open(TRACE_FILE, encoding=\"utf-8\"):\n    span = json.loads(line)\n    requests.add(span[\"trace_id\"])          # one trace = one user request\n    a = span[\"attributes\"]\n    if a.get(\"gen_ai.operation.name\") == \"chat\":\n        r = rows[a.get(\"gen_ai.request.model\", \"unknown\")]\n        r[\"calls\"] += 1\n        r[\"in\"] += a.get(\"gen_ai.usage.input_tokens\", 0)\n        r[\"out\"] += a.get(\"gen_ai.usage.output_tokens\", 0)\n\nprint(f\"{len(requests)} requests in the trace file\")\nfor model, r in rows.items():\n    print(f\"  {model}: {r['calls']} calls, {r['in']} input tokens, {r['out']} output tokens\")\n\ntok_in = sum(r[\"in\"] for r in rows.values()) / max(len(requests), 1)     # average per request\ntok_out = sum(r[\"out\"] for r in rows.values()) / max(len(requests), 1)\nprint(f\"\\nper request: {tok_in:.0f} input + {tok_out:.0f} output tokens. The same tokens on each model:\")\nfor model, (p_in, p_out) in PRICES.items():\n    per_request = (tok_in * p_in + tok_out * p_out) / 1_000_000\n    print(f\"  {model:18} ${per_request:.6f} a request, about ${per_request * REQUESTS_PER_DAY * 30:,.2f} a month\")\n",
+   "run": "uv run python w10/cost_report.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, routing means one AI service per tier, each bound to a named model ([AI services docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)). A plain Kotlin class decides which one to call. With `quarkus-micrometer`, you also get the `gen_ai.client.token.usage` metric, split by token type:\n- input and output\n- cache read and cache creation\n\nAdd a `CostEstimator` bean and you also get `gen_ai.client.estimated_cost` ([observability docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html)). The model names come from config, such as `quarkus.langchain4j.small.chat-model.provider=ollama`. Check the current docs for exact names.\n\n```kotlin\n@RegisterAiService(modelName = \"small\")\ninterface SmallBot { fun chat(@UserMessage q: String): String }\n\n@RegisterAiService(modelName = \"large\")\ninterface LargeBot { fun chat(@UserMessage q: String): String }\n\n@ApplicationScoped\nclass Router(private val small: SmallBot, private val large: LargeBot) {\n    private val hardWords = listOf(\"why\", \"compare\", \"explain\")\n\n    fun ask(q: String): String {\n        val hard = q.length > 300 || q.count { it == '?' } > 1 || hardWords.any { it in q.lowercase() }\n        if (hard) return large.chat(q)\n        val reply = small.chat(q)\n        return if (\"NOT SURE\" in reply.uppercase()) large.chat(q) else reply      // escalate once\n    }\n}\n\n```",
+ "mistake": "Routing without measuring quality. The cheap model answers more questions and the bill drops, but nobody notices that some answers got worse, because nothing errors. Run your eval suite with the router on, and report the pass rate per tier next to the saving.",
+ "tie_in": "This is least-cost routing, which payments teams already do with acquirers: the cheapest path that meets the success rate, with a fallback. Here the success rate comes from your evals, so the evals must exist first.",
+ "task": {
+  "title": "Price and route your bot",
+  "steps": [
+   "Run `uv run python w10/trace_demo.py` three times, or your traced RAG bot from w10d1. Save `w10/cost_report.py` from the Code section, and run `uv run python w10/cost_report.py`. After three demo runs, it shows six requests and their token totals, then one line per model in the tracer's price table.",
+   "Set `REQUESTS_PER_DAY` to a number that fits a small bill-pay app, and read the monthly line for each model. At 10,000 requests a day, the demo tokens cost nothing on `qwen3.5:4b` and a few dollars a month on Haiku 5.5. Sonnet 5.5 costs about twenty times that.",
+   "Run `uv run python w10/router.py`, with both tiers on Ollama. Then, if you have a key, run `BIG=claude uv run python w10/router.py`; the hard questions cost well under a cent.",
+   "Send every question in your eval test set through `ask()` (`from w10.router import ask`), and record which tier answered each one.",
+   "Score the answers with your eval checks, grouped by tier.",
+   "Change one routing rule, such as sending fee questions to the strong tier, and run both steps again.",
+   "Write one line: the estimated saving against all-strong, and the change in pass rate.",
+   "Commit your work: `git add -A && git commit -m \"w10d5\"`."
+  ],
+  "hints": [
+   "`ask()` returns the reply and the tier, so a dict from tier to a list of results is enough for grouping.",
+   "If your chat calls do not return usage, `est_tokens` gives a rough count that is fine for comparing tiers."
+  ],
+  "done_when": "You are done when you can state both the estimated monthly saving of your router and its pass rate on each tier."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how you cut an LLM bill and keep the answers good. Mention routing and caching.",
+  "answer": "First I measure tokens and cost per feature from the traces, so I know where the money goes. The biggest lever is which model answers, so I route easy questions to a cheap model and escalate when it is unsure. Then I cache the stable start of the prompt and send work that can wait to the Batch API. I run the eval suite with routing on and compare pass rates per tier, and I set caps so nothing runs away."
+ },
+ "recap": [
+  "Cost per call is input tokens times input price plus output tokens times output price.",
+  "Model choice is the biggest lever: Opus 5.5 costs 40 times more per token than Haiku 5.5.",
+  "Route easy questions to a cheap model, escalate when unsure, and check quality per tier.",
+  "Cache the stable start of the prompt, and batch work that can wait, for half price.",
+  "Cap tokens, agent turns and daily spend, and know how each cap fails.",
+  "Never retry a spend-cap 429 in a loop; it will not recover on its own."
+ ],
+ "check": [
+  {
+   "q": "A Claude stream sends three `message_delta` events with output token counts of 12, 40 and 85. How many output tokens did the reply use?",
+   "options": [
+    "137",
+    "85",
+    "12",
+    "About 46, the average"
+   ],
+   "answer": 1,
+   "why": "The usage in those events is cumulative, so the last value is the total."
+  },
+  {
+   "q": "Your router moved 70% of traffic to the cheap model, and the bill fell by half. What do you check next?",
+   "options": [
+    "Whether streaming is turned on for the cheap tier",
+    "The temperature setting of the cheap model",
+    "Nothing more, since a lower bill was the goal",
+    "The pass rate on your eval suite, split by tier"
+   ],
+   "answer": 3,
+   "why": "Routing can lower quality without any error, so the saving only counts once the evals show answers held up."
+  },
+  {
+   "q": "A nightly job summarizes 50,000 fake statements, and nobody reads the results until morning. Which lever fits best?",
+   "options": [
+    "The Batch API, at half price",
+    "A response cache keyed by the question",
+    "Escalation to a stronger model",
+    "Streaming every reply"
+   ],
+   "answer": 0,
+   "why": "The work can wait, so Batch's 50% discount fits; mask the statements first, since Batch is not eligible for zero data retention."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interview question: \"Your LLM bill doubled. Cut it in half without hurting quality.\" A strong answer goes in this order:\n1. Measure tokens and cost per feature, from traces or token metrics.\n2. Find the biggest line. It is often a single feature or an agent that loops.\n3. Route easy traffic to a cheaper model, and escalate when it is unsure.\n4. Cache the stable prompt start, and batch what can wait.\n5. Cap tokens per call, turns per agent run and spend per day.\n6. Prove quality held by running the eval suite per tier.\n\nThen add the numbers:\n- Haiku 5.5 is about 40 times cheaper per token than Opus 5.5.\n- Cache reads cost a tenth of the input price or less.\n- Batch is half price.\n\nNumbers show you have done this work yourself.\n\nTwo deeper points are worth knowing.\n\nThe first is semantic caching. It stores answers keyed by the meaning of a question, using embeddings. So \"when does autopay pull money\" can reuse the answer to \"when does AutoPay run\". The risk is a near match that needs a different answer. \"Can I cancel a payment today?\" and \"Can I cancel a payment scheduled for today?\" are close in meaning but may need different replies. If you try it, follow three rules:\n- use a strict similarity threshold\n- cache only questions with one answer for everyone\n- test it with your eval set before and after\n\nThe second is hidden output. On current Claude models, `max_tokens` includes hidden thinking tokens. A long thinking phase spends output tokens before any text appears, and output is the expensive side. So when a reply costs more than its visible length suggests, read the usage fields, not the text.\n\nFinally, retries cost money too. The Claude SDK retries twice by default. A Temporal activity with its own retry policy multiplies that, and w10d6 shows how to keep one retry owner. Count attempts in your traces, not only requests.\n\nFor the full price list and every discount, keep [Claude's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) open while you plan. It changes, and it has no date on it.\n\nThe lesson w10d15 measures the cost of each task that passes, with the failed runs and the retries in it."
+ },
+ "sources": [
+  {
+   "title": "Pricing (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "title": "RouteLLM: cost-effective LLM routing (LMSYS)",
+   "url": "https://lmsys.org/blog/2024-07-01-routellm/"
+  },
+  {
+   "title": "Budgets and rate limits (LiteLLM proxy docs)",
+   "url": "https://docs.litellm.ai/docs/proxy/budgets"
+  },
+  {
+   "title": "Errors (Claude API docs)",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "Models read and write text in tokens, and providers charge per token, with one price for input and a higher one for output."
+  },
+  {
+   "id": "w03d6",
+   "idea": "Prompt caching keeps the processed start of a prompt for a few minutes, so a repeat call that starts the same way costs less. The Batch API runs requests that can wait at half price."
+  },
+  {
+   "id": "w07d1",
+   "idea": "An eval runs fixed test questions through your bot, scores each answer and gives a pass rate. So you can see whether a change hurt quality."
+  },
+  {
+   "id": "w10d1",
+   "idea": "The w10d1 tracer records every step of a request, including the input and output token counts of each model call."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What one question costs on each model",
+   "How a rule sends each question to a model",
+   "When the small model must ask the large one",
+   "How a test finds wrong answers that sound sure",
+   "How a cache, a batch and a cap protect the money"
+  ],
+  "steps": [
+   {
+    "t": "One price for each question",
+    "sec": 0,
+    "b": "A singer asks the assistant of a choir when the rehearsal starts. A large model says seven, and Olivia pays for this answer. A small model says seven too, and each token costs 20 times less. But when a student asks about the fee, the small model gives a false reason.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The small model is too weak for some questions, and the large one is too expensive for the others."
+    ]
+   },
+   {
+    "t": "Two questions on the phone",
+    "sec": 1,
+    "b": "Olivia calls the animal doctor, and the front desk asks two questions about her dog. A router is such a desk in the app, with one simple rule. The question about the rehearsal goes to the small model. The question with the word why goes to the large model.",
+    "c": [
+     "tip",
+     "Rule",
+     "Send easy questions to the small model, and hard ones to the large model."
+    ]
+   },
+   {
+    "t": "The way up",
+    "sec": 2,
+    "b": "A singer asks if 7:30 is early enough for the concert. The small model is not sure, and it says so. So the large model gets the question, and the choir pays for both answers. A mother gets a wrong answer that sounds sure, so nothing goes up.",
+    "c": [
+     "warn",
+     "The trap",
+     "A wrong answer raises no error."
+    ]
+   },
+   {
+    "t": "Check the easy ones too",
+    "sec": 3,
+    "b": "Olivia takes 24 questions, and she knows the right answers. The small model alone gives 4 wrong answers, and the large one gives none. The router costs less than half, but 2 wrong answers come through. Two new words in the rule stop both, and new questions must prove it.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The bill does not show a wrong answer. Only a test does."
+    ]
+   },
+   {
+    "t": "Do not pay two times",
+    "sec": 4,
+    "b": "Many singers ask the same question, and a store gives them the first answer. At 80 percent of the limit for the day, Olivia gets a message. At 100 percent, the way to the large model closes. The limit protects the money, but not the answers.",
+    "c": [
+     "next",
+     "Rule",
+     "Give each day a limit, and send a message before it is full."
+    ]
+   }
+  ]
+ },
+ "video": "w10d5-concept",
+ "lead": "Singers ask the assistant of a choir about the rehearsal, the concert and the fee. Each question goes to an expensive model, also the easy ones. Olivia looks after the money, and she sees the bill.",
+ "form": "one-video"
+}

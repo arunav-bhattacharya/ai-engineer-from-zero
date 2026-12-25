@@ -1,0 +1,115 @@
+{
+ "lesson": "w03d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The empty screen",
+   "beats": [
+    {
+     "text": "Daniel asks his chat app how to paint the baby's room."
+    },
+    {
+     "text": "The model writes about 50 tokens in one second, and this answer has 300.",
+     "say": "The model writes about fifty tokens in one second, and this answer has three hundred."
+    },
+    {
+     "text": "But the app keeps every word back until the last one is ready."
+    },
+    {
+     "text": "So Daniel looks at an empty screen for six seconds."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A blocking call shows nothing until the last word is ready."
+   ]
+  },
+  {
+   "title": "The first words at once",
+   "beats": [
+    {
+     "text": "Now the app asks for a stream, and each word comes when the model writes it."
+    },
+    {
+     "text": "After less than half a second, Daniel reads the first step."
+    },
+    {
+     "text": "The last word still comes after six seconds, and the price is the same."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A stream makes only the wait for the first word shorter."
+   ]
+  },
+  {
+   "title": "Events on one open line",
+   "beats": [
+    {
+     "text": "The app gets small events on one open line, and the first one opens the message."
+    },
+    {
+     "text": "Then about three hundred events bring the text, and Daniel reads each piece at once."
+    },
+    {
+     "text": "Near the end, one event says why the model stopped."
+    },
+    {
+     "text": "The last event is the end mark."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Each program on the way must send each piece on at once. A buffer brings the empty screen back."
+   ]
+  },
+  {
+   "title": "The line drops",
+   "beats": [
+    {
+     "text": "In a test, the line drops after step nine."
+    },
+    {
+     "text": "Step nine is the final cleanup, so for Daniel the answer looks complete."
+    },
+    {
+     "text": "But step ten never came: open the windows before the baby moves in."
+    },
+    {
+     "text": "The status was 200 from the start, so the app saves half an answer.",
+     "say": "The status was two hundred from the start, so the app saves half an answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A stream can fail after its status said that all is well."
+   ]
+  },
+  {
+   "title": "Check the end mark",
+   "beats": [
+    {
+     "text": "So the app looks for the end mark before it saves an answer."
+    },
+    {
+     "text": "The end mark is not there, so Daniel reads: this answer is not complete."
+    },
+    {
+     "text": "Then it removes the words and asks the model again, from the first word."
+    },
+    {
+     "text": "This time the end mark comes, and only now the app saves the answer."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Save the reply only after the final event."
+   ]
+  }
+ ]
+}

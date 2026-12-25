@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.726
+Nina opens her bill app and writes: pay my power bill in full on its due date.
+
+00:00:06.426 --> 00:00:07.923
+You decide to build a team for her.
+
+00:00:08.623 --> 00:00:10.788
+One agent, the clerk, finds the bill.
+
+00:00:11.488 --> 00:00:14.211
+A second agent, the planner, proposes the payment.
+
+00:00:16.411 --> 00:00:19.047
+A framework makes such a team fast to build.
+
+00:00:19.747 --> 00:00:21.952
+But a wrong proposal can move real money.
+
+00:00:22.652 --> 00:00:27.322
+So what does the framework do for you, and when is one agent the better choice?
+
+00:00:28.022 --> 00:00:29.176
+Keep that question in mind.
+
+00:00:31.376 --> 00:00:33.457
+You can connect the two agents by hand.
+
+00:00:34.157 --> 00:00:38.071
+You call the clerk, and you paste its answer into the planner's prompt.
+
+00:00:38.771 --> 00:00:42.601
+You decide who goes next, and you decide when to stop.
+
+00:00:43.301 --> 00:00:46.228
+A framework for agent teams gives you these parts ready.
+
+00:00:46.928 --> 00:00:49.371
+It holds the agents and their instructions.
+
+00:00:50.071 --> 00:00:51.471
+It gives them a shared space.
+
+00:00:52.171 --> 00:00:55.014
+It has a rule for who works next, and a rule for the end.
+
+00:00:57.214 --> 00:01:02.510
+Nina knows two ways to organize people, because she plans the summer party of her street.
+
+00:01:03.210 --> 00:01:07.171
+The first way is a board on the wall, with one ticket for each helper.
+
+00:01:07.871 --> 00:01:11.303
+One helper finishes a ticket, and gives the result to the next helper.
+
+00:01:12.003 --> 00:01:14.113
+The second way is a meeting at a table.
+
+00:01:14.813 --> 00:01:18.436
+A leader says who speaks next, and a clock ends the meeting.
+
+00:01:20.636 --> 00:01:22.019
+Two styles are common.
+
+00:01:22.719 --> 00:01:26.436
+CrewAI works like a project team with tickets: each agent gets a task.
+
+00:01:27.136 --> 00:01:30.574
+A group chat works like a meeting: the agents speak in turns.
+
+00:01:31.274 --> 00:01:34.031
+On the page, you build the same helper in both styles.
+
+00:01:34.731 --> 00:01:36.979
+In both, the agents only propose.
+
+00:01:37.679 --> 00:01:39.824
+A person approves, and then your code pays.
+
+00:01:42.024 --> 00:01:44.288
+In CrewAI, a team is called a crew.
+
+00:01:44.988 --> 00:01:48.016
+You give each agent a role, a goal and a short backstory.
+
+00:01:48.716 --> 00:01:52.615
+CrewAI turns them into the system prompt, the instructions that the model reads first.
+
+00:01:53.315 --> 00:01:55.803
+Task one goes to the clerk: find the power bill.
+
+00:01:56.503 --> 00:01:59.420
+Task two goes to the planner: propose one payment.
+
+00:02:00.120 --> 00:02:04.780
+The tasks run in order, and CrewAI pastes the clerk's result into the planner's prompt.
+
+00:02:06.980 --> 00:02:08.755
+Two extras need a decision from you.
+
+00:02:09.455 --> 00:02:12.752
+The memory feature makes extra model calls to decide what to save.
+
+00:02:13.452 --> 00:02:17.695
+And CrewAI sends anonymous usage data to its makers, unless you turn that off.
+
+00:02:18.395 --> 00:02:21.539
+In a crew, the list of tasks decides who works next.
+
+00:02:23.739 --> 00:02:25.712
+A group chat has no list of tasks.
+
+00:02:26.412 --> 00:02:28.830
+The clerk and the planner share one conversation.
+
+00:02:29.530 --> 00:02:34.113
+Each agent reads all of it, adds one message, and then the next agent speaks.
+
+00:02:34.813 --> 00:02:36.096
+Two rules control this chat.
+
+00:02:36.796 --> 00:02:38.742
+The first rule picks the next speaker.
+
+00:02:39.442 --> 00:02:44.232
+The second rule ends the chat, for example after six messages, or when the proposal is ready.
+
+00:02:46.432 --> 00:02:48.610
+A group chat works like the table of Nina.
+
+00:02:49.310 --> 00:02:51.892
+The helpers at the table are the agents.
+
+00:02:52.592 --> 00:02:54.985
+The leader is the rule that picks the next speaker.
+
+00:02:55.685 --> 00:02:58.165
+The clock is the rule that ends the chat.
+
+00:02:58.865 --> 00:03:00.658
+But the picture is not exact.
+
+00:03:01.358 --> 00:03:06.331
+People remember the meeting, and an agent reads the whole chat again each time it speaks.
+
+00:03:07.031 --> 00:03:08.925
+You pay for each of these reads.
+
+00:03:11.125 --> 00:03:14.469
+Many teams know this style from AutoGen, a library from Microsoft.
+
+00:03:15.169 --> 00:03:20.002
+But AutoGen gets only maintenance, and Microsoft archived its code in November twenty twenty-six.
+
+00:03:20.702 --> 00:03:22.968
+Its successor is Microsoft Agent Framework.
+
+00:03:23.668 --> 00:03:27.682
+Start new projects with that one, and use AutoGen only to read older code.
+
+00:03:28.382 --> 00:03:30.618
+In a group chat, always write the rule that ends it.
+
+00:03:32.818 --> 00:03:35.810
+Now the planner proposes to pay Nina's power bill.
+
+00:03:36.510 --> 00:03:37.654
+Who lets the money move?
+
+00:03:38.354 --> 00:03:41.050
+Not the agents, because they have no tool that pays.
+
+00:03:41.750 --> 00:03:42.962
+Your code takes over.
+
+00:03:43.662 --> 00:03:46.905
+First it checks that the bill belongs to Nina and is unpaid.
+
+00:03:47.605 --> 00:03:50.712
+It also checks that the amount is not more than she owes.
+
+00:03:51.412 --> 00:03:54.378
+Then Nina sees the exact payment and says yes.
+
+00:03:55.078 --> 00:03:56.685
+Only then does your code pay.
+
+00:03:58.885 --> 00:04:01.528
+At the party, the helpers do not hold the money.
+
+00:04:02.228 --> 00:04:06.117
+A helper writes a note: what to buy, and what it costs.
+
+00:04:06.817 --> 00:04:09.609
+Nina reads the note, and she compares it with her list.
+
+00:04:10.309 --> 00:04:11.964
+Only she opens the cash box.
+
+00:04:14.164 --> 00:04:18.697
+You also set a step cap, a limit on how often an agent can call its tools.
+
+00:04:19.397 --> 00:04:24.430
+In one test with a fake model, the clerk called its search tool again and again.
+
+00:04:25.130 --> 00:04:26.810
+Pause, and make a guess.
+
+00:04:29.810 --> 00:04:33.285
+What does the framework do at the cap: does it stop with an error?
+
+00:04:35.485 --> 00:04:36.540
+It gives no error.
+
+00:04:37.240 --> 00:04:40.768
+It makes the agent answer anyway, and that answer can be wrong.
+
+00:04:41.468 --> 00:04:45.078
+In our test, the planner then proposed a bill that does not exist.
+
+00:04:45.778 --> 00:04:48.228
+The check in the code blocked it before Nina saw it.
+
+00:04:48.928 --> 00:04:53.269
+A step cap forces an answer, so check every result after the run.
+
+00:04:55.469 --> 00:04:58.116
+Did the team do the job better than one agent?
+
+00:04:58.816 --> 00:05:00.638
+For this small job, it saved nothing.
+
+00:05:01.338 --> 00:05:05.800
+Your own loop, with one agent, needs three model calls when the model behaves.
+
+00:05:06.500 --> 00:05:09.498
+It finds the bill, schedules the payment and replies.
+
+00:05:10.198 --> 00:05:12.147
+The crew needed three calls in our test.
+
+00:05:12.847 --> 00:05:16.272
+The group chat needed three too, and each of them has two agents.
+
+00:05:18.472 --> 00:05:22.171
+But the crew sent a little more than twice as much text as the group chat.
+
+00:05:22.871 --> 00:05:25.582
+We measured that offline, with a fake model server.
+
+00:05:26.282 --> 00:05:29.059
+Most of the extra text was CrewAI's own wording.
+
+00:05:29.759 --> 00:05:31.372
+So pick by what you must control.
+
+00:05:32.072 --> 00:05:34.192
+For roles and tasks, take CrewAI.
+
+00:05:34.992 --> 00:05:38.035
+For turns in a shared chat, take Agent Framework.
+
+00:05:38.735 --> 00:05:41.438
+For steps that you draw as a graph, take LangGraph.
+
+00:05:43.638 --> 00:05:46.205
+In a payment, each step needs the step before.
+
+00:05:46.905 --> 00:05:50.403
+A second agent reads the same text again, and you pay for each read.
+
+00:05:51.103 --> 00:05:53.478
+A wrong answer is also harder to trace.
+
+00:05:54.178 --> 00:05:57.406
+So for Nina's bill, one agent with tools is enough.
+
+00:05:58.106 --> 00:06:00.608
+Most agents in real use stay small.
+
+00:06:01.308 --> 00:06:05.966
+In one study, sixty-eight percent of them ran at most ten steps before a person stepped in.
+
+00:06:06.666 --> 00:06:11.613
+A team is worth its price when the work has parallel parts, and a checker can verify each part.
+
+00:06:12.313 --> 00:06:13.806
+Without both, take one agent.
+
+00:06:16.006 --> 00:06:17.840
+What does a framework do for you?
+
+00:06:18.540 --> 00:06:22.042
+It gives a team its order, its shared space and its stop rule.
+
+00:06:22.742 --> 00:06:24.567
+It does not protect Nina's money.
+
+00:06:25.267 --> 00:06:29.018
+Let the agents read and propose, and keep the payment in your code.
+
+00:06:29.718 --> 00:06:32.406
+Check every result, because a cap forces an answer.
+
+00:06:33.106 --> 00:06:36.403
+Use one agent when each step needs the step before.
+
+00:06:37.103 --> 00:06:38.808
+Now go to the lab on the page.
+
+00:06:39.508 --> 00:06:42.872
+Set a very low step cap, and read what the crew proposes.

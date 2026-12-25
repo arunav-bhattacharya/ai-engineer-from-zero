@@ -1,0 +1,250 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.245
+Alice pays her bills with an app, and she asks its chat assistant about one of them.
+
+00:00:05.945 --> 00:00:07.724
+How much is it, and when is it due?
+
+00:00:08.424 --> 00:00:13.011
+The assistant says: fifty-four dollars and thirty-two cents, on the fifth of next month.
+
+00:00:13.711 --> 00:00:18.473
+But the real bill is eighty-four dollars and twenty cents, on the twenty-eighth of December.
+
+00:00:19.173 --> 00:00:22.325
+We asked a small model the same question twenty times.
+
+00:00:23.024 --> 00:00:27.541
+Twelve times it invented an amount, and eight times it said that it cannot see the bill.
+
+00:00:29.741 --> 00:00:31.878
+The bill is in the database of the company.
+
+00:00:32.578 --> 00:00:34.785
+The model never saw this database.
+
+00:00:35.485 --> 00:00:40.107
+It gets only the words of Alice, and it writes text that looks right.
+
+00:00:40.807 --> 00:00:43.430
+But the code of the app can read the database.
+
+00:00:44.130 --> 00:00:46.333
+So the model needs a way to ask the code.
+
+00:00:48.533 --> 00:00:51.237
+Alice sees the same problem in a shoe shop.
+
+00:00:51.937 --> 00:00:55.768
+She likes a shoe on the wall, and she needs it in size thirty-eight.
+
+00:00:56.468 --> 00:00:59.534
+The other sizes are in the stockroom, behind a door.
+
+00:01:00.234 --> 00:01:02.875
+The seller cannot see the shelves from the shop floor.
+
+00:01:03.575 --> 00:01:06.816
+A good seller does not guess, because Alice wants the real shoe.
+
+00:01:09.016 --> 00:01:12.050
+So the seller writes a ticket and stays with Alice.
+
+00:01:12.750 --> 00:01:16.642
+The ticket says what the seller needs: style two hundred seven, size thirty-eight.
+
+00:01:17.342 --> 00:01:19.444
+It also has its own number, fourteen.
+
+00:01:20.144 --> 00:01:22.114
+A colleague in the stockroom gets the ticket.
+
+00:01:22.814 --> 00:01:25.398
+The seller only asks, and the colleague does the work.
+
+00:01:27.598 --> 00:01:30.882
+The colleague reads each ticket before the walk to the shelf.
+
+00:01:31.582 --> 00:01:36.390
+On some tickets the size is missing, and they go back with a note: write the size.
+
+00:01:37.090 --> 00:01:41.208
+This ticket is complete, so the colleague takes the box from the shelf.
+
+00:01:41.908 --> 00:01:45.065
+The box goes to the shop floor with the number of the ticket.
+
+00:01:45.765 --> 00:01:48.715
+Now the seller knows the answer, and Alice gets her shoe.
+
+00:01:50.915 --> 00:01:52.730
+An app can work in the same way.
+
+00:01:53.430 --> 00:01:56.772
+The seller is the model, because it talks to the user.
+
+00:01:57.472 --> 00:02:01.003
+The colleague is your code, and the shelves are the database.
+
+00:02:01.703 --> 00:02:03.144
+The ticket is a tool call.
+
+00:02:03.844 --> 00:02:08.595
+A tool is a function that your code can run, and a call is the request to run it.
+
+00:02:09.295 --> 00:02:11.577
+The box is the tool result.
+
+00:02:13.777 --> 00:02:16.330
+The seller must know what a ticket can ask for.
+
+00:02:17.030 --> 00:02:20.965
+So your code tells the model about each tool, in three parts.
+
+00:02:21.665 --> 00:02:24.045
+The first part is the name: get bill.
+
+00:02:24.745 --> 00:02:28.441
+The second part says what the tool does, and when to use it.
+
+00:02:29.141 --> 00:02:33.738
+The third part is the field that the model must fill in: the ID of the bill.
+
+00:02:34.438 --> 00:02:37.840
+All of this goes to the model together with the question of Alice.
+
+00:02:40.040 --> 00:02:42.644
+This time the model does not write an amount.
+
+00:02:43.344 --> 00:02:46.928
+It writes a request: get bill, with the ID from the question.
+
+00:02:47.628 --> 00:02:51.779
+The request also has its own id, like the number on the ticket.
+
+00:02:52.479 --> 00:02:56.117
+Then the model stops, and it gives the reason: tool use.
+
+00:02:56.817 --> 00:02:59.969
+The model ran nothing, and it still does not know the amount.
+
+00:03:02.169 --> 00:03:06.020
+Now your code reads the request, as the colleague read the ticket.
+
+00:03:06.720 --> 00:03:08.053
+Is this tool in the list?
+
+00:03:08.753 --> 00:03:10.268
+Is the field filled in correctly?
+
+00:03:10.968 --> 00:03:13.771
+Is this a bill of Alice, or a bill of another person?
+
+00:03:14.471 --> 00:03:17.088
+Only then does your code read the database.
+
+00:03:17.788 --> 00:03:21.169
+It finds one row: eighty-four twenty, on the twenty-eighth of December.
+
+00:03:23.369 --> 00:03:26.932
+Your code sends this row back to the model, with the same id.
+
+00:03:27.632 --> 00:03:32.495
+The model keeps nothing between two calls, so your code sends the question and the request again.
+
+00:03:33.195 --> 00:03:36.370
+Now the model can read the amount, and it answers Alice.
+
+00:03:37.070 --> 00:03:39.898
+Bill one thousand one is eighty-four dollars and twenty cents.
+
+00:03:40.598 --> 00:03:44.669
+We ran this twenty times, and nineteen answers had the right amount and date.
+
+00:03:45.369 --> 00:03:48.713
+One run stopped without an answer, and no run invented an amount.
+
+00:03:50.913 --> 00:03:54.006
+Next, Alice asks about two bills in one question.
+
+00:03:54.706 --> 00:03:58.627
+The model writes two requests in one reply, and each one has its own id.
+
+00:03:59.327 --> 00:04:02.412
+Your code runs both, and it sends back two results.
+
+00:04:03.612 --> 00:04:06.305
+The id shows which result belongs to which request.
+
+00:04:07.005 --> 00:04:09.277
+So each request gets exactly one result.
+
+00:04:11.477 --> 00:04:14.013
+What happens if a result does not come back?
+
+00:04:14.713 --> 00:04:16.791
+A seller asks the colleague again.
+
+00:04:17.491 --> 00:04:19.567
+A model does not always do that.
+
+00:04:20.267 --> 00:04:23.370
+We left out both results on purpose, and we ran it twenty times.
+
+00:04:24.470 --> 00:04:26.715
+In eight runs, the model invented the amounts.
+
+00:04:27.415 --> 00:04:32.010
+One answer said forty-five dollars and one hundred twenty dollars, and nothing in it looked wrong.
+
+00:04:34.210 --> 00:04:37.588
+So send a result also when your code did not run the tool.
+
+00:04:38.288 --> 00:04:40.578
+The words of this result are important.
+
+00:04:41.278 --> 00:04:46.763
+With only the words wrong arguments, the model invented an amount in six of twenty runs.
+
+00:04:47.463 --> 00:04:50.699
+Then the text also said what to do next, and it was four of twenty.
+
+00:04:51.399 --> 00:04:55.321
+Then we added one rule for the model: if you have no result, say so.
+
+00:04:56.021 --> 00:04:58.851
+With this rule, it invented nothing in twenty runs.
+
+00:05:01.051 --> 00:05:02.440
+One problem stays.
+
+00:05:03.140 --> 00:05:05.573
+Alice asks: how much is my water bill?
+
+00:05:06.273 --> 00:05:07.943
+Her question has no ID.
+
+00:05:08.643 --> 00:05:11.425
+In nine of twenty runs, the model asked her for the ID.
+
+00:05:12.125 --> 00:05:15.963
+In eleven runs, it guessed one, and only three guesses were the water bill.
+
+00:05:16.663 --> 00:05:20.710
+A guessed ID has the right form, so only your code can find the mistake.
+
+00:05:22.910 --> 00:05:26.745
+Look at your own app, and find one fact that the model cannot know.
+
+00:05:27.445 --> 00:05:31.427
+Write a tool for it: a name, a description and its fields.
+
+00:05:32.127 --> 00:05:35.029
+Check each request in your code before you run it.
+
+00:05:35.729 --> 00:05:39.931
+Send back one result for each request, also when something fails.
+
+00:05:40.631 --> 00:05:43.099
+And tell the model to say so when it has no result.

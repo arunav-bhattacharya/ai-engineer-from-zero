@@ -1,0 +1,128 @@
+{
+ "lesson": "w11d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A long prompt, each time",
+   "beats": [
+    {
+     "text": "Olivia's bot sends 110 tokens of label rules with each call.",
+     "say": "Olivia's bot sends one hundred ten tokens of label rules with each call."
+    },
+    {
+     "text": "She wants to train a small add-on, the adapter, with 192 labeled messages.",
+     "say": "She wants to train a small add-on, the adapter, with one hundred ninety two labeled messages."
+    },
+    {
+     "text": "48 test rows stay out of the training.",
+     "say": "Forty eight test rows stay out of the training."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Keep the test rows out of training. Score them once, at the end."
+   ]
+  },
+  {
+   "title": "Train on your Mac",
+   "beats": [
+    {
+     "text": "The model takes only 1.7 GB, so it fits on her Mac.",
+     "say": "The model takes only one point seven gigabytes, so it fits on her Mac."
+    },
+    {
+     "text": "The weights of the model stay frozen."
+    },
+    {
+     "text": "Only the adapter learns, and it holds less than 1% of the numbers.",
+     "say": "Only the adapter learns, and it holds less than one percent of the numbers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A 4-bit base makes this run QLoRA."
+   ]
+  },
+  {
+   "title": "Settings for the run",
+   "beats": [
+    {
+     "text": "One small file holds the settings of the run."
+    },
+    {
+     "text": "The error counts only for the label, and never for the question."
+    },
+    {
+     "text": "In 100 steps, the adapter sees each row about two times.",
+     "say": "In one hundred steps, the adapter sees each row about two times."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The learning rate and the scale work together. Change them together."
+   ]
+  },
+  {
+   "title": "Stop at the right step",
+   "beats": [
+    {
+     "text": "The error on the training rows falls to zero."
+    },
+    {
+     "text": "But on new wording, the error is lowest at step 25.",
+     "say": "But on new wording, the error is lowest at step twenty five."
+    },
+    {
+     "text": "After that, the adapter learns the rows by heart, so Olivia stops early."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Overfitting",
+    "The train loss still falls, and the validation loss rises. Then the model starts to memorize."
+   ]
+  },
+  {
+   "title": "Score it like training",
+   "beats": [
+    {
+     "text": "Now Olivia scores the adapter on the 48 test rows.",
+     "say": "Now Olivia scores the adapter on the forty eight test rows."
+    },
+    {
+     "text": "If the prompt format is not the same as in training, the label gets lost."
+    },
+    {
+     "text": "With the same format, she compares the model alone, the long prompt and the adapter."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "One row is about 2 points of accuracy. A gap of one or two rows is noise."
+   ]
+  },
+  {
+   "title": "Fuse, serve, score again",
+   "beats": [
+    {
+     "text": "Olivia fuses the adapter into the model."
+    },
+    {
+     "text": "Her bot now sends a prompt of only one line."
+    },
+    {
+     "text": "The served model must get the same score as before."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Score the served copy again. A lower score means that its prompt format differs."
+   ]
+  }
+ ]
+}

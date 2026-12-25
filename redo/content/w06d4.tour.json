@@ -1,0 +1,103 @@
+{
+ "lesson": "w06d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A page that nobody finds",
+   "beats": [
+    {
+     "text": "Olivia asks her bill app if she can get a late fee back."
+    },
+    {
+     "text": "The bot says no, and it names a help page."
+    },
+    {
+     "text": "No help page has this name, so she cannot check the answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A made-up source sounds as sure as a real one."
+   ]
+  },
+  {
+   "title": "A name for each chunk",
+   "beats": [
+    {
+     "text": "The search brings short pieces of the help pages, called chunks."
+    },
+    {
+     "text": "Your code puts an id in front of each chunk in the prompt."
+    },
+    {
+     "text": "Now the bot ends its answer with an id that Olivia can look up."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Show one example of an id in the rules. Then almost each sentence gets one."
+   ]
+  },
+  {
+   "title": "Refuse before the model",
+   "beats": [
+    {
+     "text": "Olivia asks which train goes to the concert hall."
+    },
+    {
+     "text": "The search brings four chunks about bills, and none is near her question."
+    },
+    {
+     "text": "So gate 1 refuses, and the model does not run.",
+     "say": "So gate one refuses, and the model does not run."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Search always returns something. Refuse in code when the best match is too weak."
+   ]
+  },
+  {
+   "title": "Look for each id",
+   "beats": [
+    {
+     "text": "When the model does run, your code takes each id out of the reply."
+    },
+    {
+     "text": "It looks for the id in the list of ids that it sent."
+    },
+    {
+     "text": "An unknown id stops at gate 2, and Olivia gets the refusal.",
+     "say": "An unknown id stops at gate two, and Olivia gets the refusal."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A valid id proves only that the chunk exists."
+   ]
+  },
+  {
+   "title": "Ask for the exact words",
+   "beats": [
+    {
+     "text": "The model now also copies the exact words of its source."
+    },
+    {
+     "text": "Your code looks for these words in the chunk."
+    },
+    {
+     "text": "Then Olivia can read the answer next to its source."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Still open",
+    "Code can check the words. A person or a second model must compare them with the claim."
+   ]
+  }
+ ]
+}

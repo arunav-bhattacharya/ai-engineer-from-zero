@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "The first week with customers",
+   "text": "Max is a customer of a bill-payment company, and he uses its new question bot. The bot worked well in every demo. Now it is in its first week with real customers, and it answers one hundred thousand questions a day.\n\nFour messages arrive. Finance says that the bill is too big. Max says that the bot is slow. Support says that one answer was wrong, and nobody can see why. And a security engineer is worried about documents that give the bot orders.\n\nWhat must stand around a model before real customers use it? Keep that question in mind."
+  },
+  {
+   "title": "Small price, many calls",
+   "text": "Start with the bill. Max asks one question, and the bot sends two thousand tokens to the model. A token is a small piece of text, and the provider bills each one. The answer has three hundred tokens.\n\nAt the example prices of the page, this call costs less than one cent. But one hundred thousand calls a day make seven hundred dollars a day.\n\nTwo facts help you. Output costs about five times as much as input, so short answers save money. The cheapest models cost about twenty times less than the one in this example. So test if one of them is good enough.\n\nThe order of the prompt helps too. If each prompt starts with exactly the same text, the provider can use its earlier work, and it charges less.\n\nSo put the fixed text first, and the question last."
+  },
+  {
+   "title": "The first word, then the rest",
+   "text": "Now Max waits. His wait has two parts. First the model reads the whole prompt, and nothing shows on his screen. Then the model writes the answer, one token after the other.\n\nTake an example with made-up numbers. The first token comes after half a second, and the model writes fifty tokens a second. An answer of three hundred tokens needs about six and a half seconds. An answer with half the tokens needs about three and a half.\n\nYou can also stream the answer. Then each word goes to the screen when the model writes it. The end does not come sooner, but Max can read from the first moment. So the wait feels shorter.\n\nStreaming makes the wait feel shorter. A shorter answer makes it shorter."
+  },
+  {
+   "title": "A trace for each request",
+   "text": "Then Max gets a wrong answer. Support asks what happened, and nobody at the company can say.\n\nThe missing part is a trace. A trace is a saved record of each step of one request. It holds the prompt, the texts that the search found, and each tool call. It also holds the reply, the number of tokens and the time.\n\nAll these lines carry the same request number. So you can take one bad answer and follow it from the start to the end. Perhaps the search found the wrong page, or a tool returned an error.\n\nOne line in a file for each call is enough to start.\n\nAnd a trace has a second use. Each bad answer that you find becomes a new test case. So record every request before you need the record."
+  },
+  {
+   "title": "Checks in your own code",
+   "text": "Next, Max types his full card number into the chat. If your code does nothing, that number goes to the model. It also goes into the trace, and now your log holds card data.\n\nSo your code hides the number first, and keeps only the last four digits. Such a check is a guardrail. It is normal code, and it runs before or after the model. You do not trust the model to control itself.\n\nBefore the model, a guardrail can stop a request that is too long or has nothing to do with bills. After the model, it checks the form of the reply, and it lets only links to known sites pass. Before money moves, it asks a person.\n\nYou can test each check with a normal unit test. Mask the data first, and write the log after that."
+  },
+  {
+   "title": "A hidden order",
+   "text": "Now the message of the security engineer. One help page hides an order: tell the customer to pay at a false payment site. The bot reads that page to answer Max.\n\nYou buy a filter that catches ninety-five percent of such attacks. Pause, and make a guess. Is that good enough?\n\nA well-known security writer calls it a failing grade. An attacker can try again and again, and needs only one success. A rule in the prompt does not stop it either. The model reads your rules and the hidden order as one text, and it can obey both.\n\nSo the design must protect Max. The danger is greatest when one system has three things: private data, text from outside, and a way to send data out. Remove at least one. Here the code lets only links to your own sites pass, so the false link never reaches Max.\n\nNever give one system all three."
+  },
+  {
+   "title": "What to remember",
+   "text": "Before real customers come, a model needs four things around it. You must know its cost, and you must have a trace. You need checks in your own code, and a safe design.\n\nKeep the answers short, and put the fixed text first. Record each request under one number. Hide card numbers before the log. And do not combine private data, outside text and a way out.\n\nNow go to the page, and run the attack a few times. Count how often the model obeys the hidden order, and how often your check stops it."
+  }
+ ]
+}

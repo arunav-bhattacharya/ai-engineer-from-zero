@@ -1,0 +1,307 @@
+{
+ "slug": "w08d2-concept",
+ "lesson": "w08d2",
+ "title": "Writing good tools",
+ "claim": "A good tool does one full task, and its errors say what to do next.",
+ "idea": "The bill app of Victor calls a tool, gets only error 400, and has no answer for him. In a strange station, the old ticket machine treats him in the same way: it asks for numbers that he cannot know, and it shows error 12. The new machine has one button for his task and says what to do when his card fails. A tool for a model needs the same: one full task, a clear text, only fields that the reader can fill in, and errors with a next step.",
+ "map": [
+  [
+   "The model",
+   "Victor, who sees this machine for the first time"
+  ],
+  [
+   "The tool",
+   "The ticket machine"
+  ],
+  [
+   "The description of the tool",
+   "The text on the button"
+  ],
+  [
+   "The code behind the tool",
+   "The work inside the machine"
+  ],
+  [
+   "The ID of the user",
+   "The number of the station, which the machine already has"
+  ],
+  [
+   "An error with a next step",
+   "The line: please use coins"
+  ],
+  [
+   "A small result",
+   "One ticket, and not the full price list"
+  ]
+ ],
+ "limits": [
+  "Victor can ask the person behind him. The model has only the text of the tool, and it often guesses. Step 13 says it.",
+  "The number of tools and a tool that pays have no partner in the station. Steps 15 and 16 show them flat.",
+  "The bill, the machines and the price are examples. The counts, tokens, errors and answers come from runs of a small model on our computer."
+ ],
+ "poster": "4.4",
+ "say": {
+  "400": "four hundred",
+  "12": "twelve"
+ },
+ "fine": [
+  "could",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "missing"
+ ],
+ "steps": [
+  {
+   "title": "No amount, only an error",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Victor with his phone and the bill app at the left, the model and its tool at the right. The question goes to the tool, error 400 comes back, and the answer has no amount.",
+   "lines": [
+    "Victor is on a business trip, and he asks his bill app a short question.",
+    "How much do I owe City Power?",
+    "The language model in the app calls a tool: code that it can ask for help.",
+    "The tool sends back only an error: error 400.",
+    "So the model answers: sorry, but I was unable to retrieve that information for you.",
+    "We ran this twenty times, and no answer had the amount.",
+    "The bill is in the database, so what is wrong with this tool?"
+   ]
+  },
+  {
+   "title": "The old machine",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The hall of a station with two ticket machines. A man uses the new one, so Victor goes to the old one. At the right the front of the old machine, large: three fields, then error 12.",
+   "lines": [
+    "Victor is in a strange city, and he needs a train ticket to the airport.",
+    "The station has two ticket machines, and a man uses the new one.",
+    "So Victor goes to the old one.",
+    "It asks for a zone, a tariff code and the number of this station.",
+    "Victor does not know these numbers, so he guesses all three.",
+    "The machine shows: error 12.",
+    "He knows that something is wrong, but not what to do next."
+   ]
+  },
+  {
+   "title": "One button for his task",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same hall. The man is gone, and Victor stands at the new machine. At the right its front, large: two buttons, then the price.",
+   "lines": [
+    "The man leaves, so Victor tries the new machine.",
+    "One button has the words that he has in his head: to the airport.",
+    "He presses this button one time.",
+    "The machine finds the zone and the tariff itself, because this work is inside it.",
+    "Victor sees only the price: four dollars.",
+    "Both machines sell the same ticket, but the new one does his full task."
+   ]
+  },
+  {
+   "title": "The machine is the tool",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "The hall at the left, the parts of the app at the right. Each real part comes in beside its object, joined by a line.",
+   "lines": [
+    "An app works in the same way.",
+    "Victor is the model, because he sees this machine for the first time.",
+    "The machine is the tool.",
+    "The text on its button is the description: it tells the model what the tool does.",
+    "The work inside the machine is your code, and the model never sees it.",
+    "So write the text for a reader who cannot look inside."
+   ]
+  },
+  {
+   "title": "Two raw tools or one tool",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two columns. Left: the two raw tools and the long way. Right: one tool and one call. Below each one 30 squares from a real run.",
+   "lines": [
+    "We built both kinds of machine as tools, for an app with twenty-four bills.",
+    "The first app has two raw tools: one lists the numbers of all bills, and one opens a single bill.",
+    "The model must list, open and compare, and often it stops too early.",
+    "It gave the right amount in sixteen of thirty runs.",
+    "The second app has one tool: it finds the unpaid bills of a company.",
+    "One call is enough, and all thirty answers were right.",
+    "So build one tool for one full task."
+   ]
+  },
+  {
+   "title": "Two texts in the wrong place",
+   "beat": "PAIN",
+   "shows": "Both",
+   "picture": "Victor at the new machine. At the right its front with two buttons, each with a number and a text. The two texts change places, and the wrong ticket comes out.",
+   "lines": [
+    "How does Victor know which button of the ticket machine is right?",
+    "Each button has a number and a text.",
+    "Victor reads the text, and he does not look at the number.",
+    "What happens if a technician puts the two texts in the wrong places?",
+    "Victor presses the button that says to the airport.",
+    "He gets a ticket to the city center.",
+    "Victor made no mistake, because the text was wrong."
+   ]
+  },
+  {
+   "title": "The description wins",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two tools with name and description, and a table with three rows of a real run. The two descriptions change places in the last row.",
+   "lines": [
+    "A tool also has two signs: its name and its description.",
+    "We gave a model two tools: one finds bills, and one checks a payment.",
+    "With clear names and good descriptions, it picked the right tool in all twenty runs.",
+    "Then the names said nothing, and the good descriptions were still enough: again twenty of twenty.",
+    "Then we kept the clear names, and we swapped the two descriptions.",
+    "Now only three of twenty picks were right.",
+    "So check the description first, because the model trusts it more than the name."
+   ]
+  },
+  {
+   "title": "Write it for a new colleague",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The real description of the tool, line by line. Beside each line the question that it answers.",
+   "lines": [
+    "What does a good description say?",
+    "This one starts with the job of the tool: it searches bills by company and status.",
+    "Then it says when to use the tool: the user names a company.",
+    "It says what comes back, and it gives a limit.",
+    "It also says when to take another tool: to pay a bill.",
+    "Write it as a note for a new colleague who never saw your system."
+   ]
+  },
+  {
+   "title": "A number that he cannot know",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "Victor at the old machine. At the right its front: the field for the number of the station. Then the new machine, which has the number inside.",
+   "lines": [
+    "The old ticket machine also asked Victor for the number of this station.",
+    "Victor cannot know this number.",
+    "The field must not stay empty, so he types a one.",
+    "The machine cannot see that this is a guess.",
+    "The new machine never asks, because it already has the number of its station inside.",
+    "So a tool asks only for a value that its reader can know."
+   ]
+  },
+  {
+   "title": "Your code knows the user",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: a tool with the field user_id and the invented values of a real run. Right: the field is gone, and the code fills in the ID from the login.",
+   "lines": [
+    "Tools make the same mistake when they ask the model for the ID of the user.",
+    "The chat of Victor never says this ID.",
+    "In nineteen of twenty runs, the model invented one, and only one time it asked him.",
+    "Most often it sent the words: current user.",
+    "But Victor is signed in, so your code already has his real ID.",
+    "Take this field out of the tool, and let your code fill in the ID.",
+    "Then no text in a chat can open the bills of another person."
+   ]
+  },
+  {
+   "title": "Check each value again",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The fields of the tool with their rules. A call with 50 goes to the check in the code, and the check stops it.",
+   "lines": [
+    "Other values must come from the model, so make a wrong value difficult.",
+    "The status of a bill has a fixed list: unpaid, paid or any.",
+    "Such a list is called an enum.",
+    "But the rules in a tool are only a request to the model.",
+    "Our tool said at most ten bills, and we asked the model for fifty.",
+    "In eleven of twenty runs, it still sent fifty.",
+    "So your code checks each value again before it opens the database."
+   ]
+  },
+  {
+   "title": "Use coins",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "Victor at the new machine. His card fails, and the large front shows two sentences: what went wrong and what to do next. He pays with coins, and the ticket comes out.",
+   "lines": [
+    "Victor wants to pay at the new machine, and he holds his card to the reader.",
+    "The machine does not take the card.",
+    "But it does not show a number, as the old machine did.",
+    "It says: this card does not work here, please use coins.",
+    "The first part says what went wrong, and the second part says what to do next.",
+    "Victor has coins, so he pays, and his ticket comes out."
+   ]
+  },
+  {
+   "title": "The model tries again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two errors for the same failed search, one above the other. Beside each one 20 squares from a real run. Below: the person behind Victor.",
+   "lines": [
+    "Does a clear error also help a model?",
+    "It searched for an unpaid gas bill, and the search found nothing.",
+    "When the tool sent only error 400, no run of twenty tried a new search.",
+    "Then the error said what to do next: try status any.",
+    "Now thirteen of twenty runs tried a new search.",
+    "Victor can also ask the person behind him.",
+    "The model has only the text of the tool, so write the next step into it."
+   ]
+  },
+  {
+   "title": "One ticket, not the price list",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "The ticket beside the long price list. Then two results: 60 bills with all fields and one bill with five fields, with their tokens on one scale.",
+   "lines": [
+    "The new machine prints one ticket, and not the full price list.",
+    "The result of a tool must also be small, because the model reads all of it.",
+    "First, our tool sent back sixty bills with all their fields.",
+    "That was more than ten thousand tokens, and a token is a small piece of text.",
+    "Then our code picked the one right bill and sent only five fields.",
+    "That was fewer than six hundred tokens, and the answer had the same amount.",
+    "So let your code search, and send back only what the question needs."
+   ]
+  },
+  {
+   "title": "Each tool costs text",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Three bars on one scale: the tokens of one call with 1, 10 and 30 tools. Then eight calls.",
+   "lines": [
+    "How many tools does one app need?",
+    "The model reads the text of each tool in each call, also when it does not use the tool.",
+    "With one tool, a short question is four hundred fifty-seven tokens.",
+    "With ten tools, it is two thousand five hundred ninety.",
+    "With thirty tools, it is more than seven thousand.",
+    "A run with eight calls reads this text eight times.",
+    "So give the model only the tools that its questions can need."
+   ]
+  },
+  {
+   "title": "A tool that pays",
+   "beat": "BREAK",
+   "shows": "Software",
+   "picture": "The model asks for a payment two times with one key. Before the money moves, the app asks Victor: yes or no.",
+   "lines": [
+    "One kind of tool needs more care: a tool that moves money.",
+    "Before the money moves, the app shows Victor the company and the amount.",
+    "The model asks for the payment, but Victor says yes or no.",
+    "The model can also send the same call a second time.",
+    "So your code gives each payment one key.",
+    "When the same key comes again, no more money moves."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The app gives Victor the amount. At the right the list of the rules, and one thing to do.",
+   "lines": [
+    "With a good tool, the app tells Victor the amount: sixty-two dollars and forty cents.",
+    "The tool does one full task, and its text says when to use it.",
+    "It asks only for values that the model can know.",
+    "It sends back a small result, and each error says what to do next.",
+    "Now open one tool of your own, and hide the code.",
+    "Read only the name, the description and the fields.",
+    "If you cannot use the tool from this text, a model cannot use it."
+   ]
+  }
+ ]
+}

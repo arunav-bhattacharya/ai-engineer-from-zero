@@ -1,0 +1,283 @@
+{
+ "slug": "w05d7-concept",
+ "lesson": "w05d7",
+ "title": "Build: first RAG bot, part 2",
+ "claim": "Give the model numbered chunks and strict rules, and print the sources from your own list.",
+ "idea": "The help bot finds the right page piece for Nina, but it has no words. A new receptionist in a hotel does the same job with a binder: he finds the page, he answers from it, he says that he does not know when the page is not there, and he shows the page to the guest.",
+ "map": [
+  [
+   "The help pages",
+   "The binder of the hotel"
+  ],
+  [
+   "The search",
+   "He finds the right page"
+  ],
+  [
+   "The chat model",
+   "He says the answer"
+  ],
+  [
+   "The refusal",
+   "I do not know"
+  ],
+  [
+   "The list of sources",
+   "He turns the binder to Nina"
+  ]
+ ],
+ "limits": [
+  "A person sees that a binder is old. The bot trusts what the index holds. The video does not go into this.",
+  "The scores and the answers are the examples of the page. The words depend on the model."
+ ],
+ "poster": "3.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Nina gets no answer",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Nina and the help bot. The search finds a page piece and stops. A model can write, but it also guesses.",
+   "lines": [
+    "Nina asks the help bot of her bill app: can I pay with a credit card?",
+    "The bot searches its help pages, and it finds the right piece of text.",
+    "Then it stops.",
+    "The bot can search, but it cannot write.",
+    "A language model can write the answer.",
+    "But a model also writes an answer when it does not know the facts.",
+    "So how does Nina get an answer that she can check?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "The second half of the bot",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two halves: the index and the search exist. The chat model comes in and writes the answer.",
+   "lines": [
+    "In the first part of this build, you made the index and the search.",
+    "The search returns chunks, which are short pieces of the help pages.",
+    "But a chunk is not an answer.",
+    "Now you add the second half.",
+    "A chat model reads the chunks, and it writes the answer for Nina.",
+    "This half runs again for each question."
+   ]
+  },
+  {
+   "title": "A binder at the reception",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A hotel lobby. Nina, a new receptionist, a binder. He finds the page and answers in a sentence.",
+   "lines": [
+    "Nina knows this job from a hotel.",
+    "At the reception she asks: can I bring my dog?",
+    "The receptionist is new, and he does not know the rules of the house.",
+    "But a thick binder lies on the counter, with all the rules in it.",
+    "He finds the right page, he reads it, and he says: yes, small dogs can stay.",
+    "Your bot needs the same two jobs: the search finds the page, and the model writes the answer."
+   ]
+  },
+  {
+   "title": "The answer and its sources",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The function answer() gives two things: the text and the list of chunks.",
+   "lines": [
+    "Your main function returns two things together.",
+    "One is the text of the answer.",
+    "The other is the list of chunks that the search found.",
+    "Later lessons and tests need the two, so keep this form.",
+    "A good bot returns its answer together with its sources."
+   ]
+  },
+  {
+   "title": "First, the rules",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The prompt as a sheet. The rules come in one after the other, from the real code.",
+   "lines": [
+    "What does the model get?",
+    "First, it gets rules, and they are the same for every question.",
+    "Answer only from these chunks.",
+    "Name the number of each chunk that you use.",
+    "Keep the answer short, because long answers move away from the sources."
+   ]
+  },
+  {
+   "title": "Then the numbered chunks",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The real prompt: the number, the page, the text, and the question last. Then the exact refusal sentence.",
+   "lines": [
+    "Then it gets the chunks.",
+    "Each one has a number and the name of its page.",
+    "The question of Nina comes last.",
+    "One more rule is important.",
+    "If the chunks do not answer the question, the model must reply with one exact sentence.",
+    "It says that the bot does not know.",
+    "The words are always the same.",
+    "So your code can find a refusal, in the same way that it finds an error code.",
+    "Give the model numbered chunks, strict rules, and one exact way to refuse."
+   ]
+  },
+  {
+   "title": "Nothing is similar enough",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The question about the World Cup. All chunks stay below the minimum score. The code refuses; the model is not called.",
+   "lines": [
+    "Nina asks the bot who won the World Cup in nineteen ninety-eight.",
+    "No help page is about football, so no chunk passes the minimum score.",
+    "Pause, and make a guess.",
+    "What must your code do now?",
+    "It must refuse, and not call the model at all.",
+    "A small model can answer from its memory, or from a chunk about payments.",
+    "Then it looks as if your help pages said it.",
+    "A refusal in code is cheap and certain."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Similar, but no answer",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The question about Bitcoin. A chunk passes, but the word is not in it. The model refuses.",
+   "lines": [
+    "Then Nina asks if she can pay with Bitcoin.",
+    "This is harder.",
+    "The page about payment methods is similar to the question, so its chunk passes.",
+    "But the chunk does not mention Bitcoin.",
+    "Now the model must refuse, with the same exact sentence.",
+    "Small models follow this rule less reliably, so test it.",
+    "Refuse in code when no chunk passes the minimum score."
+   ]
+  },
+  {
+   "title": "Not in the binder",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The reception again. The museum: no page. The cat: a page about dogs. Two times: I do not know.",
+   "lines": [
+    "The hotel has the same two cases.",
+    "Nina asks when the museum opens, and the binder has no page about it.",
+    "Then she asks if she can bring a cat.",
+    "He finds the page about dogs, but this page does not mention a cat.",
+    "He does not guess, and he says two times that he does not know."
+   ]
+  },
+  {
+   "title": "A number is not proof",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The answer with a number. Two chunks were sent, and the model names number three.",
+   "lines": [
+    "The answer for Nina ends with a number, and the number points to a chunk.",
+    "Can she trust it?",
+    "Not yet.",
+    "A model writes a number in the same way that it writes any other word.",
+    "So it can name chunk three when you sent only two."
+   ]
+  },
+  {
+   "title": "She reads the page herself",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The receptionist turns the binder to Nina. She reads the page.",
+   "lines": [
+    "At the reception, Nina does not have to trust a number.",
+    "The receptionist turns the binder to her, and she reads the page about dogs.",
+    "This page comes from the binder of the hotel, and not from his memory."
+   ]
+  },
+  {
+   "title": "Print your own list",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The list of the bot with page and score. A number that is not in the list is a warning.",
+   "lines": [
+    "But your bot knows exactly what it sent.",
+    "It has its own list of chunks.",
+    "So it prints the sources from that list, with the name of the page and the score.",
+    "Nina can then open the page, and check the answer.",
+    "If the model names a chunk that is not in your list, take it as a warning sign.",
+    "Print the sources from your own list, never from the text of the model."
+   ]
+  },
+  {
+   "title": "One setting, another model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two models get the same chunks. The sources stay the same, the words change.",
+   "lines": [
+    "One setting changes the chat model, for example from the local model to Claude.",
+    "What happens to the search?",
+    "Nothing.",
+    "The index decides which model reads the question for the search.",
+    "So the sources and the scores stay the same, and only the words of the answer change."
+   ]
+  },
+  {
+   "title": "The prompt has a limit",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Bars on one scale: the limit, four chunks, twenty chunks. The server cuts the prompt.",
+   "lines": [
+    "But be careful with the length of the prompt.",
+    "Tokens are the small pieces of text that a model reads.",
+    "On a computer with little graphics memory, the local server accepts only about four thousand.",
+    "Four chunks need about eight hundred of them, so they fit.",
+    "Twenty chunks need about four thousand.",
+    "Then the server can cut the prompt, and you get no warning.",
+    "Raise the limit first.",
+    "Then send more chunks."
+   ]
+  },
+  {
+   "title": "Eight known questions",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The table of the smoke test, a question and its page in each row. Then the two kinds of a miss.",
+   "lines": [
+    "Does the whole bot work?",
+    "Start with a smoke test, a quick run over a few known questions.",
+    "This one has eight.",
+    "For each question, you know which page must come back.",
+    "If a real question misses its page, the score of the right chunk was too low.",
+    "If the question about the World Cup finds a page, your minimum score is too low."
+   ]
+  },
+  {
+   "title": "A pass is not proof",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The search passes, but the answer can be wrong. A person reads each answer.",
+   "lines": [
+    "But a pass proves only that the search works.",
+    "The answer can still be wrong, or it can have no source.",
+    "So read each answer also.",
+    "Keep these questions.",
+    "They become the start of a real test set later.",
+    "A passed search is not yet a correct answer."
+   ]
+  },
+  {
+   "title": "Nina can check it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "Nina with her answer and its page. The list of what to do, and the last question.",
+   "lines": [
+    "Nina can check her answer, because the bot shows the pages that it used.",
+    "Give the model numbered chunks, and tell it to use only those.",
+    "Refuse in code when nothing is similar enough, and let the model refuse the difficult cases.",
+    "Print the sources from your own list.",
+    "And read the answers, not only the test result.",
+    "Now go to the task on the page.",
+    "Ask your bot if you can send a check by mail.",
+    "The pages never say, so the bot must refuse."
+   ]
+  }
+ ],
+ "fine": []
+}

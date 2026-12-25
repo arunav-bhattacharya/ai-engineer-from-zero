@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Thirty answers and a fair question",
+   "text": "Here is a question. One failure in your bot happens five times, and another happens once. Which one do you fix first? ...\n\nPicture the morning after your first eval run. The bot saved thirty answers to a file, each one next to its chunks. A teammate looks at the file and asks a fair question. So, what is our score? The easy move is to pick a metric right away. Helpfulness, from one to five. It feels like progress, and smart teams make this move all the time.\n\nBut a metric that you pick first measures what is easy to name. And that is often not what hurts your users.\n\nSo keep one question in mind for this lesson. One failure happens five times, and one happens once. Which one do you fix first? We come back to it at the end.\n\nHere is the plan. First, why you read before you measure. Then, how to write one note per answer. Then, how to group the notes and count them. And last, how much to read, and who reads it."
+  },
+  {
+   "title": "Look before you measure",
+   "text": "Error analysis runs in the other order. You read the outputs, and you write down what went wrong. Only then do you decide what to measure.\n\nOne team shows why. The field guide of Hamel Husain describes them. They run an A I assistant for apartment leases. They built a simple viewer, and they wrote notes on dozens of conversations. Three kinds of problem made up over sixty percent of all failures. Conversations that lost the thread. Handoffs to a human that failed. And dates.\n\nDate questions alone failed sixty-six percent of the time, when a user said something like next Tuesday. After targeted fixes and tests, success rose from thirty-three percent to ninety-five. No helpfulness score points at dates. Only your eyes do.\n\nAnd this reading is most of the job. Hamel and Shreya Shankar report that their projects spent sixty to eighty percent of development time on error analysis and evaluation."
+  },
+  {
+   "title": "One note per trace",
+   "text": "So what do you write? A trace is the full record of one request: the question, the chunks, and the answer. For each trace, you mark pass or fail. Then you write a short note, in your own words, on the first thing that went wrong. This step is called open coding. Open, because you have no fixed list yet.\n\nSay the bot claims that AutoPay runs on the due date. The doc says two days before. Your note says just that.\n\nNote only the first failure. A wrong answer often sits on top of a wrong chunk. Fix the chunk, and the answer often fixes itself. So the note is about the chunk.\n\nPass or fail, and nothing in between. A scale from one to five starts an argument about a three or a four. Two choices end it.\n\nAnd do not write a rubric first. Your idea of a good answer changes as you read. Researchers call this criteria drift. You need criteria to grade the answers, yet you find your criteria only when you grade them."
+  },
+  {
+   "title": "Group the notes, then count",
+   "text": "After forty traces, you have thirteen fail notes. Now read them together, and sort them into groups. Each group is a failure type. This step is called axial coding.\n\nAim for four to eight groups. Twenty groups of one note each tell you nothing. Name each group by what went wrong, so that the name hints at the fix. Wrong chunk retrieved. Missed a second chunk. Answered out of scope. And give each group a one-line definition, so that a teammate puts a note in the same group.\n\nThen count, and sort from biggest to smallest. In our example, five notes say wrong chunk retrieved. Four say missed a second chunk. Together, that is nine of thirteen, about sixty-nine percent. And both are retrieval problems. So the first fix belongs in search, and the prompt can wait.\n\nA model can help you group the notes. But let it help only after you code thirty to fifty traces yourself, and then check every placement."
+  },
+  {
+   "title": "Harm as well as count",
+   "text": "Now look at the bottom of the list. One answer repeated the card number of a customer back to them. One trace. The smallest group.\n\nCount alone says: ignore it. But one leaked card number matters more than five clumsy sentences. So weigh harm as well as count. A rare leak still gets a check, and that check must pass every time. You write it later, in Code checks.\n\nHere is one more note from the bill-pay bot. One answer said that the late fee is twenty-five dollars. The doc says thirty. Twenty-five dollars is the returned-payment fee, so the model mixed up two real numbers. Only someone who knows the product spots that. That is why you do this reading yourself."
+  },
+  {
+   "title": "How much, and how often",
+   "text": "How many traces is enough? The evals FAQ by Hamel and Shreya gives a start. Code at least thirty traces yourself in the first session. A full round is about a hundred varied traces. You stop when new traces show no new kinds of failure. That point is called theoretical saturation. After that, do a full round after each big change, often every two to four weeks.\n\nAnd pick traces with a plan. Start at random. Then add outliers: the longest answers, the slowest ones, and the ones with bad user feedback. But always keep some random ones. They show you failures that no filter predicts."
+  },
+  {
+   "title": "Who reads, and with what",
+   "text": "Who does this work? The person who knows what a right answer looks like. On a team, one domain expert makes the final call. But for this bot, the expert is you.\n\nThe tools can be simple. A spreadsheet works. A small viewer helps more. It hides the long chunks until you ask. It takes one key per label. And it shows a counter, like twelve of thirty. The review script of this lesson does all three, in the terminal."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to label every saved output from Why gut feel fails. Write one note for each fail. Then make four to six groups, fill in the category column, and run the tally. Write down one cheap fix for the top group. And mark any group that is rare but harmful.\n\nSo, back to our question. One failure happens five times, and one happens once. Which one do you fix first? The big group gets the first fix, because it covers the most failures. But if the rare one is harmful, like a leaked card number, it gets a check right away. Count tells you where to start. Harm tells you what cannot wait.\n\nHere are the pictures to keep. Thirty answers under a lens, before any metric. One note per trace, about the first failure. A rack of named groups, counted and sorted. And one small card at the bottom of the list that still gets a check.\n\nThis lesson ends here. Thank you. Next, in the lesson called Building a test set, we write a small, balanced test set."
+  }
+ ]
+}

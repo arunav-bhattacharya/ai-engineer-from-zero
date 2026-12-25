@@ -1,0 +1,319 @@
+{
+ "slug": "w06d8-concept",
+ "lesson": "w06d8",
+ "title": "Frameworks: LangChain and LlamaIndex",
+ "claim": "A framework saves code, but it does not give better answers: read its defaults and set them yourself.",
+ "idea": "Grace builds her help bot again in two frameworks and measures. The code gets shorter, and the answers stay the same. It is like a meal kit: less work in the kitchen, but the box is for two persons, and the salt is already in the sauce. A framework also makes choices that nobody asked about, so she reads the defaults and one real prompt.",
+ "map": [
+  [
+   "The framework",
+   "The meal kit"
+  ],
+  [
+   "A ready part",
+   "A bag in the box"
+  ],
+  [
+   "The default of two pieces",
+   "The box is for two persons"
+  ],
+  [
+   "The prompt of the framework",
+   "The bag of sauce with its salt"
+  ],
+  [
+   "Her own bot",
+   "The curry that she cuts herself"
+  ]
+ ],
+ "limits": [
+  "A meal kit shows its number and its text on the box. A framework shows its defaults only when you look for them.",
+  "The versions of a library have no partner in the kitchen. Steps 14 and 15 show them flat.",
+  "All numbers and outputs come from the runs of the lesson."
+ ],
+ "poster": "9.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Move the bot to a framework?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Grace beside the window of her help bot. A teammate brings a framework with ready parts and two promises. The question stays.",
+   "lines": [
+    "Grace built the help bot of Acme BillPay by hand.",
+    "A teammate wants to move it to a framework.",
+    "A framework is a library of ready parts that you connect.",
+    "The teammate promises two things: less code and better answers.",
+    "If the answers do not get better, Grace changes a good bot for nothing.",
+    "So she builds the same bot again in two frameworks, and she measures.",
+    "What do you gain with a framework, and what does it decide without you?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "The bot that Grace built",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The five stages from left to right, each one at its word: load, cut, numbers, search, answer.",
+   "lines": [
+    "Her bot searches the help docs, and then a model answers from the pieces that it finds.",
+    "This is RAG.",
+    "Grace wrote five stages for it.",
+    "The bot loads the docs, cuts them into chunks, and turns each chunk into numbers.",
+    "Then it searches, and it answers."
+   ]
+  },
+  {
+   "title": "Ready parts and four choices",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "A table with the five stages and the part of each framework. Then the four choices as cards.",
+   "lines": [
+    "Two frameworks for this kind of work are LangChain and LlamaIndex.",
+    "Each of them has a ready part for each stage of her bot.",
+    "But four choices decide how good the answers are.",
+    "How large is a chunk?",
+    "How many chunks does the model read?",
+    "What does the prompt say?",
+    "And when does the bot refuse?"
+   ]
+  },
+  {
+   "title": "Who makes the choices?",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The four choices between Grace and the framework. The ones that she does not take go to the framework.",
+   "lines": [
+    "If Grace does not make these choices, the framework makes them for her.",
+    "A framework saves code, and the quality still comes from your own choices."
+   ]
+  },
+  {
+   "title": "A meal kit in the kitchen",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Grace in her kitchen with vegetables. Then the box with three bags. Less work, the same taste. Box = framework, bag = ready part.",
+   "lines": [
+    "Grace knows such a choice from her kitchen.",
+    "She cooks a vegetable curry, and she cuts everything herself.",
+    "Then she tries a meal kit: a box with cut vegetables, rice and a bag of sauce.",
+    "Now she has less work, and dinner is ready sooner.",
+    "But the curry is not better, because the recipe decides the taste.",
+    "The box is the framework, and each bag is one ready part."
+   ]
+  },
+  {
+   "title": "LangChain: four packages",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four packages and what the bot takes from each. The loop of an agent beside the straight way of her bot.",
+   "lines": [
+    "Grace starts with LangChain.",
+    "It is a set of packages, and her bot needs only four of them.",
+    "Many pages about LangChain start with an agent, a model that calls tools in a loop.",
+    "Her bot always searches first, and then it answers.",
+    "So she needs no agent."
+   ]
+  },
+  {
+   "title": "The part that needs help",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The text with its prefix goes into the embedding model. The real class of the lesson.",
+   "lines": [
+    "One part needs her help.",
+    "Her embedding model, which turns text into numbers, wants a short prefix before each text.",
+    "The LangChain part has no setting for it, so she adds the prefix in a few lines of her own.",
+    "Take only the parts that your bot needs, and check what each part does not do."
+   ]
+  },
+  {
+   "title": "LlamaIndex with no settings",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Nine files stay nine pieces. The model reads two of them.",
+   "lines": [
+    "Next comes LlamaIndex.",
+    "Grace sets nothing, and the bot works at once.",
+    "But a default is also a choice.",
+    "The framework picks it when you do not.",
+    "By default, LlamaIndex cuts large chunks.",
+    "Her nine help files are short, so each file stays in one piece.",
+    "Then the model reads only two of these pieces for each question."
+   ]
+  },
+  {
+   "title": "A box for two persons",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The table with four people and two full plates. The number on the box. Two plates = two pieces.",
+   "lines": [
+    "Her meal kit also has a default.",
+    "The box is for two persons, and nobody asked Grace.",
+    "Tonight four people sit at the table, and the food fills only two plates.",
+    "The two plates are the two pieces that the model reads by default.",
+    "So Grace reads the number on the box, and takes food for four."
+   ]
+  },
+  {
+   "title": "Defaults against her settings",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two rows on one scale: 9 pieces and 2, 34 pieces and 4. The words in the prompt: 163 and 83.",
+   "lines": [
+    "Her own bot cuts at each heading.",
+    "The same nine files give thirty-four chunks, and the model reads four of them.",
+    "The text for the model is then half as long.",
+    "The default works for these short docs.",
+    "For an answer in three places, two pieces are not enough.",
+    "So she sets the size of the chunks and their number herself.",
+    "Find each default, and decide if you want it."
+   ]
+  },
+  {
+   "title": "Four bots, eighteen questions",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Four windows with the same questions and the same model. A pause for a guess.",
+   "lines": [
+    "Now Grace has four bots: her own code, LangChain, and two versions of LlamaIndex.",
+    "One version has her settings, and the other one has only defaults.",
+    "Each one gets the same eighteen questions, and all use the same model.",
+    "Pause, and make a guess.",
+    "Which bot gives the best answers?"
+   ],
+   "more": {
+    "4": 0.4,
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Almost the same score",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four bars out of 18. Then the lines of code: 129, 70 and 72.",
+   "lines": [
+    "No bot is clearly better.",
+    "Each one has fifteen to seventeen correct answers.",
+    "The bot with only defaults has the highest score, but one or two answers prove nothing.",
+    "The code did change.",
+    "Her own bot has one hundred and twenty-nine lines.",
+    "Each framework version with her settings has about seventy."
+   ]
+  },
+  {
+   "title": "The answer without a source",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two answers to the same question: one with its source, one without. 18 of 18 against 0 of 18.",
+   "lines": [
+    "And one difference matters for a payment app.",
+    "The bot with only defaults never says where its answer comes from.",
+    "It gave a source for none of the eighteen answers.",
+    "Less code is certain.",
+    "Better answers are not."
+   ]
+  },
+  {
+   "title": "Two needs, no version",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "One project with two needs for the Claude library: below 2, and 2.3 or newer. The install stops.",
+   "lines": [
+    "The framework works today.",
+    "But the next update can break other code.",
+    "A project holds only one version of each library.",
+    "This is a real case.",
+    "One LangChain package needs the Claude library below version two.",
+    "The code of Grace needs a newer one.",
+    "No version fits both, so the install stops."
+   ]
+  },
+  {
+   "title": "A project for each framework",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three projects with a lock file. Then two bars of time: 120 seconds and 1.3 seconds.",
+   "lines": [
+    "So she gives each framework a project of its own, with exact versions.",
+    "A new model can also break the bot.",
+    "A local model in our test thinks before it answers, if you do not turn that off.",
+    "For one question, it thought for two minutes, and then the bot stopped.",
+    "With no thinking, it answered in one point three seconds.",
+    "After each change of a model or a version, ask your test questions again."
+   ]
+  },
+  {
+   "title": "The rule that Grace did not write",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real prompt of the framework: role, rule, file path. The parts that Grace wrote and the ones that she did not.",
+   "lines": [
+    "One question is still open.",
+    "Why does the bot with only defaults never name a source?",
+    "Grace prints one real prompt, and she finds text that she did not write.",
+    "A rule of the framework tells the model never to mention the given text."
+   ]
+  },
+  {
+   "title": "Salt in the bag of sauce",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The curry is too salty. Grace turns the bag around and reads the small text. Bag = prompt of the framework.",
+   "lines": [
+    "With the meal kit, Grace had the same surprise.",
+    "The curry was too salty, but she added no salt.",
+    "She turned the bag of sauce around, and she read the small text.",
+    "The salt was already in the sauce.",
+    "That bag is the prompt of the framework: read it before you use it."
+   ]
+  },
+  {
+   "title": "When is a framework worth it?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two columns that fill with the voice: use a framework, write plain code. Grace keeps her plain code.",
+   "lines": [
+    "A framework is worth it when you must read many kinds of sources.",
+    "It also helps when a team wants one common structure.",
+    "Plain code is better for a small flow, or when a person must review each prompt.",
+    "Her bot is small and fixed, so she keeps her plain code.",
+    "Before you choose a framework, print one real prompt and read it."
+   ]
+  },
+  {
+   "title": "Less code, not better answers",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Four rules that Grace keeps, one after the other.",
+   "lines": [
+    "A framework gives you less code.",
+    "It does not give you better answers, and it makes choices that you do not see.",
+    "So read its defaults, and set the important ones yourself.",
+    "Give each framework its own project with exact versions.",
+    "After each change, ask your test questions again.",
+    "And print one real prompt before you ship."
+   ]
+  },
+  {
+   "title": "The question outside the docs",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The World Cup question goes to three bots. Two refuse, one sends four useless pieces to the model.",
+   "lines": [
+    "Now go to the lab on the page.",
+    "Ask the three bots of the lab a question that the docs cannot answer.",
+    "One of them has no rule to refuse, and you add it."
+   ]
+  }
+ ],
+ "fine": [
+  "embedding",
+  "heading",
+  "thinking",
+  "thing",
+  "things",
+  "nothing",
+  "evening"
+ ]
+}

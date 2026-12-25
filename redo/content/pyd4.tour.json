@@ -1,0 +1,126 @@
+{
+ "lesson": "pyd4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/pyd4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "It runs on one Mac only",
+   "beats": [
+    {
+     "text": "Victor sends a script to a teammate, and on his own Mac it runs."
+    },
+    {
+     "text": "On the Mac of the teammate, the same script stops at its first import."
+    },
+    {
+     "text": "Victor installed the library httpx by hand, and no file recorded it.",
+     "say": "Victor installed the web library by hand, and no file recorded it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "pip install on one machine records nothing for the next one."
+   ]
+  },
+  {
+   "title": "Two files and a toolbox",
+   "beats": [
+    {
+     "text": "Now Victor uses uv add, and it writes the library into the project file.",
+     "say": "Now Victor uses the tool U V, and it writes the library into the project file."
+    },
+    {
+     "text": "A second file, the lock file, gets the exact versions, and both files go into git."
+    },
+    {
+     "text": "The teammate runs uv sync, gets the same versions, and the script starts.",
+     "say": "The teammate runs one sync command, gets the same versions, and the script starts."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Commit pyproject.toml and uv.lock. Never commit .venv."
+   ]
+  },
+  {
+   "title": "How an import finds code",
+   "beats": [
+    {
+     "text": "An import looks through a list of folders, one after the other."
+    },
+    {
+     "text": "The script folder comes first, so a file named json.py hides the real module.",
+     "say": "The script folder comes first, so a file with the same name hides the real module."
+    },
+    {
+     "text": "The libraries of the project come next, and there the import finds the right one."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Never give a file the name of a library that you use."
+   ]
+  },
+  {
+   "title": "Run it or import it",
+   "beats": [
+    {
+     "text": "A Python import runs the full file, so a quick check inside it runs too."
+    },
+    {
+     "text": "The main guard stops this: on an import, the quick check does not run."
+    },
+    {
+     "text": "When Victor starts the file himself, the guard opens, and the check runs."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The main guard plays the role of fun main() in Kotlin."
+   ]
+  },
+  {
+   "title": "Settings from outside",
+   "beats": [
+    {
+     "text": "The address and the timeout change from Mac to Mac, so they stay outside the code."
+    },
+    {
+     "text": "An optional setting has a default, so the program can start without it."
+    },
+    {
+     "text": "A required setting has no default, so the program stops at once and names it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "An API key stays in one shell session, never in a .env file."
+   ]
+  },
+  {
+   "title": "Tests on every Mac",
+   "beats": [
+    {
+     "text": "Six small tests compare each result of the code with the expected one."
+    },
+    {
+     "text": "Victor runs them with pytest, and all 6 pass on his Mac.",
+     "say": "Victor runs them with pie test, and all six pass on his Mac."
+    },
+    {
+     "text": "The teammate has the same lock file, so the same 6 tests pass there.",
+     "say": "The teammate has the same lock file, so the same six tests pass there."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Keep tests fast and offline. Pass a fake client in."
+   ]
+  }
+ ]
+}

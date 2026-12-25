@@ -1,0 +1,107 @@
+{
+ "lesson": "w06d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Found, but not read",
+   "beats": [
+    {
+     "text": "Emma asks why her payment came back."
+    },
+    {
+     "text": "The search finds the right text, but at place 6.",
+     "say": "The search finds the right text, but at place six."
+    },
+    {
+     "text": "The chat model reads only the first 4, so its answer is vague.",
+     "say": "The chat model reads only the first four, so its answer is vague."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The search log shows the right text. Only the cut after place 4 hides it."
+   ]
+  },
+  {
+   "title": "Search wide, then read again",
+   "beats": [
+    {
+     "text": "The search now hands over a pool of 20 texts.",
+     "say": "The search now hands over a pool of twenty texts."
+    },
+    {
+     "text": "A second step, the reranker, reads those 20 again.",
+     "say": "A second step, the reranker, reads those twenty again."
+    },
+    {
+     "text": "The best 4 go to the chat model, and the right text is first.",
+     "say": "The best four go to the chat model, and the right text is first."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The first step gets the right text into the pool. The second step puts it at the top."
+   ]
+  },
+  {
+   "title": "Read both together",
+   "beats": [
+    {
+     "text": "The fast search turned each text into a vector before Emma asked."
+    },
+    {
+     "text": "The reranker reads her question and one text together."
+    },
+    {
+     "text": "It gives one score for each pair."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Nothing can be ready before the question, because the question is part of the input."
+   ]
+  },
+  {
+   "title": "Choose the second step",
+   "beats": [
+    {
+     "text": "The second step can be the chat model that you already have."
+    },
+    {
+     "text": "It can be a small model that only gives scores."
+    },
+    {
+     "text": "Or it can be a rented one, outside your app."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Start here",
+    "Try the chat model first. If the wait is too long, change to a small cross-encoder."
+   ]
+  },
+  {
+   "title": "Look at the pool first",
+   "beats": [
+    {
+     "text": "A pool of 5 leaves place 6 outside.",
+     "say": "A pool of five leaves place six outside."
+    },
+    {
+     "text": "The reranker never sees that text, so it cannot move it up."
+    },
+    {
+     "text": "Look at the pool first, and then repair the search or the second step."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If the second step fails, keep the order of the search."
+   ]
+  }
+ ]
+}

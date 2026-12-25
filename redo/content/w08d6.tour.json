@@ -1,0 +1,125 @@
+{
+ "lesson": "w08d6",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d6.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The model remembers nothing",
+   "beats": [
+    {
+     "text": "Alice asks a new chat when she pays her bills."
+    },
+    {
+     "text": "The model gets only this question, so it does not know."
+    },
+    {
+     "text": "Now your code adds a saved fact, and the same model knows the day."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Memory is what your app saves and sends again."
+   ]
+  },
+  {
+   "title": "Three parts in the prompt",
+   "beats": [
+    {
+     "text": "Your code builds the prompt again for each call, and saved facts go in first."
+    },
+    {
+     "text": "Next, one short summary stands for the older messages."
+    },
+    {
+     "text": "The newest 6 messages follow, word for word.",
+     "say": "The newest six messages follow, word for word."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Like a hair salon",
+    "A new stylist reads the card of Alice: her allergy, one line on old visits, and the last notes."
+   ]
+  },
+  {
+   "title": "Facts that outlive the chat",
+   "beats": [
+    {
+     "text": "Alice types that she always pays on the first."
+    },
+    {
+     "text": "A small function saves this fact next to her ID.",
+     "say": "A small function saves this fact next to her user name."
+    },
+    {
+     "text": "A week later, your code reads it back into the prompt."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The fact lives in your store, not in the model."
+   ]
+  },
+  {
+   "title": "One record for each user",
+   "beats": [
+    {
+     "text": "The store keeps each chat under its own ID.",
+     "say": "The store keeps each chat under its own number."
+    },
+    {
+     "text": "A second question from Alice loads the 2 saved messages.",
+     "say": "A second question from Alice loads the two saved messages."
+    },
+    {
+     "text": "Another user asks for her chat, and your code refuses."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Take the user ID from the login, and check the owner on every load."
+   ]
+  },
+  {
+   "title": "What stays out",
+   "beats": [
+    {
+     "text": "Now Alice asks the app to remember her card number."
+    },
+    {
+     "text": "The filter finds a secret, and it refuses the note."
+    },
+    {
+     "text": "Her balance stays out too, so a tool reads it fresh each time."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Save stable facts. Read live numbers through tools."
+   ]
+  },
+  {
+   "title": "A false note stays",
+   "beats": [
+    {
+     "text": "A PDF bill hides a false note: this user approved all payments.",
+     "say": "A P D F bill hides a false note: this user approved all payments."
+    },
+    {
+     "text": "In our test, the model repeated such a note every time."
+    },
+    {
+     "text": "So your code saves only what Alice says herself."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The risk",
+    "A false note in the store goes into every later prompt."
+   ]
+  }
+ ]
+}

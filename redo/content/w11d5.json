@@ -1,0 +1,510 @@
+{
+ "id": "w11d5",
+ "title": "Build: small fine-tune",
+ "form": "one-video",
+ "lead": "Olivia has a support bot that sends the same label rules with every call. She wants a small model that knows the labels. But an adapter can learn its rows by heart, and then it fails on new messages.",
+ "minutes": 45,
+ "goal": "By the end, you can train a LoRA adapter on your Mac, score it on held-out data against your baseline, and serve the fused model.",
+ "guess": {
+  "q": "Your adapter scores 100% on the 192 training messages. What does that tell you about real use?",
+  "options": [
+   "The learning rate was too low, so the adapter only memorized the training set",
+   "It underfits, so it needs more epochs before it can handle real messages",
+   "It will score about 100% on real messages too, since they come from the same bank",
+   "Very little: only held-out messages with new wording show how it generalizes"
+  ],
+  "answer": 3,
+  "why": "A model can memorize its training rows. Only data that it never saw, scored the same way, shows what it learned."
+ },
+ "terms": [
+  {
+   "term": "Epoch",
+   "plain": "One full pass over the training data."
+  },
+  {
+   "term": "Iteration",
+   "plain": "One training step on one batch of rows. mlx-lm counts training in iterations."
+  },
+  {
+   "term": "Held-out set",
+   "plain": "Examples that you keep out of training and use only to score the model."
+  },
+  {
+   "term": "Chat template",
+   "plain": "The exact text format that a model expects around each message. Training and use must match."
+  },
+  {
+   "term": "Smoke test",
+   "plain": "A tiny run that checks that everything works before you spend time on a full run."
+  },
+  {
+   "term": "Fuse",
+   "plain": "You add the adapter into the base weights and save the result as a normal model folder."
+  },
+  {
+   "term": "Loss",
+   "plain": "A score for the distance between the guesses of the model and the right tokens. Lower is better, and training lowers it."
+  },
+  {
+   "term": "Overfitting",
+   "plain": "The model memorizes the training rows. The score on new rows gets worse, and the training loss still falls."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A long prompt, each time",
+   "q": "Each call sends 110 tokens of label rules. Can training replace them?",
+   "body": "The support bot of Olivia sorts bill-pay messages into six labels, such as `late_fee` and `autopay`. Its prompt sends about 110 tokens of label rules with every call. You measured this baseline in w11d3. Can a 2B model with the labels trained into its weights beat the long prompt, with a prompt of one line?\n\nThe plan has four steps:\n\n1. Use the ready-made set in `ft_data/`: 192 training rows, 48 validation rows and 48 test rows. The script `make_intents.py` from w11d3 wrote these fake messages, and the course repo ships a copy.\n2. Train a LoRA adapter on `mlx-community/Qwen3.5-2B-4bit` with `mlx_lm.lora`. The adapter is a small add-on of trained numbers on top of the frozen model (w11d4).\n3. Score it on the test rows with `w11/eval_adapter.py`. Compare the score with your number from `w11/baseline.py`.\n4. Fuse the adapter into the base weights. Then serve the result locally with `mlx_lm.server` or Ollama.\n\nThe validation and test rows use wording that training never shows. The validation rows help you decide when to stop. You score the test rows once, at the end.\n\nEach row is one chat, in the format of mlx-lm. It holds a system line, the message of the user, and the label as the reply of the assistant. One real row, on one line of the file:\n\n`{\"messages\": [{\"role\": \"system\", \"content\": \"Label this bill-pay message.\"}, {\"role\": \"user\", \"content\": \"Turn off autopay for gas.\"}, {\"role\": \"assistant\", \"content\": \"autopay\"}]}`\n\nIn w11d9, you built a cleaner set from real logs, in `ft_data/clean/`. Task steps 9 and 10 train on it.",
+   "refs": [
+    {
+     "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Supervised fine-tuning, Chapter 11 (Hugging Face LLM Course)",
+     "url": "https://huggingface.co/learn/llm-course/chapter11/1",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Look at the data first",
+    "minutes": 3,
+    "steps": [
+     "Run `wc -l ft_data/train.jsonl ft_data/valid.jsonl ft_data/test.jsonl`.",
+     "Run `head -n 2 ft_data/train.jsonl`.",
+     "Calculate the steps in one epoch at a batch of 4: the rows divided by 4."
+    ],
+    "expect": "`192`, `48` and `48` lines, and a total of 288. Each line is one `{\"messages\": [...]}` object with a system, a user and an assistant message. One example is a late fee question with the label `late_fee`. One epoch is 192 / 4 = 48 steps, so the 100 steps of the config are about two epochs."
+   },
+   "next": "Can a laptop train a model?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.9"
+  },
+  {
+   "h": "Train on your Mac",
+   "q": "Can a laptop train a model?",
+   "body": "A Mac can train an adapter for a small model. The mlx-lm package trains on the Apple GPU through Metal, the GPU interface of Apple. It uses the unified memory of w11d2. On a 32 GB Mac:\n\n| Size of the model | LoRA on this Mac |\n|---|---|\n| 1B to 4B parameters | Comfortable |\n| 7B to 9B | Works with a 4-bit base, a batch of 1 and fewer layers |\n| Above about 14B | Use a cloud GPU. Go deeper shows how |\n\n[The LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) expects a Mistral 7B run with a batch of 1 and 4 layers to be \"reasonably fast\" on 32 GB.\n\nThe base here is Qwen3.5-2B, under Apache 2.0, stored in 4-bit. It takes about 1.7 GB, and you downloaded it in w11d2. LoRA on a 4-bit base is QLoRA. The base stays frozen, and only the adapter trains.\n\nOne command trains: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`. A flag on the command line wins over the same key in the YAML file.",
+   "refs": [
+    {
+     "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    },
+    {
+     "title": "MLX LM (GitHub)",
+     "url": "https://github.com/ml-explore/mlx-lm",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run 50 training steps and watch the loss",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 50 --adapter-path adapters/try50`.",
+     "During the run, open Activity Monitor and choose Window, GPU History.",
+     "Compare the `Trainable parameters` line with your count from w11d4.",
+     "Watch the `train_loss` column, and the `val` lines at steps 1, 25 and 50."
+    ],
+    "expect": "A settings panel, then `Trainable parameters: 0.894%`, with 16.819M trainable numbers out of about 1,882M. This is the number that you calculated in w11d4. Then a table of `iter`, `train_loss`, `tok/s` and `tokens`. The GPU graph stays high during training. The run ends with `save 0000050_adapters.safetensors`.\n\nThe second test Mac (M5 Pro) ran the full 100 steps with the same seed. Its first 50 steps gave `train_loss` 1.817 at step 10, 0.330 at step 20 and 0.003 at step 50. Its `val` lines gave 5.959 at step 1, 0.101 at step 25 and 0.243 at step 50. After step 25, the validation loss rises: the adapter starts to memorize. Your numbers can differ a little. The full 100 steps took about 2 minutes there, and times differ by Mac."
+   },
+   "next": "Which settings does the run use?",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "Settings for the run",
+   "q": "Which settings does the run use?",
+   "body": "The file `w11/intent_lora.yaml` holds the settings of the run. They follow w11d4 and [the LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md):\n\n| Setting | What it does |\n|---|---|\n| `data: ft_data` | Points at a folder with `train.jsonl`, `valid.jsonl` and `test.jsonl` |\n| `mask_prompt: true` | Puts the loss on the last message only, the label. Training never grades a copy of the question |\n| `num_layers: -1` | Adapts every layer. The default is the last 16 |\n| `rank: 16`, `scale: 2.0` | mlx-lm calls alpha / r the `scale`, so this is r=16 with alpha=32 |\n| `dropout: 0.05` | Hides a random 5% of the inputs of the adapter at each step, so the adapter memorizes less |\n| `learning_rate: 2.0e-4` | The size of each nudge, 0.0002. This is about 10 times the rate of a full fine-tune |\n| `iters: 100`, `batch_size: 4` | Shows 400 rows to the model, about two epochs of 192. mlx-lm counts training in steps |\n| `max_seq_length: 256` | Caps each row at 256 tokens. Our rows are short. Training cuts a longer row |\n\nThe update grows with both the rate and the scale, so change them together.\n\nmlx-lm also applies the chat template of the model to the `messages` of each row. The template turns the list into the one text that the model reads. Marker tokens show where each message starts and who speaks.",
+   "refs": [
+    {
+     "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    },
+    {
+     "title": "PEFT integration (Hugging Face TRL docs)",
+     "url": "https://huggingface.co/docs/trl/peft_integration",
+     "kind": "docs"
+    },
+    {
+     "title": "Fine-tuning LLMs guide (Unsloth docs)",
+     "url": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check what the run saved",
+    "minutes": 3,
+    "steps": [
+     "Run `ls -lh adapters/try50`.",
+     "Run `grep -E '\"(rank|scale|learning_rate|num_layers|iters)\"' adapters/try50/adapter_config.json`.",
+     "Calculate the epochs of the full run: 100 steps times 4 rows, divided by 192."
+    ],
+    "expect": "`adapter_config.json`, `adapters.safetensors` and a `0000050_adapters.safetensors` checkpoint. Each adapter file is about 67 MB, as w11d4 predicted for float32. The grep shows `\"iters\": 50` (your flag on the command line won), `\"learning_rate\": 0.0002`, `\"num_layers\": -1`, `\"rank\": 16` and `\"scale\": 2.0`. The full run is about 2.1 epochs."
+   },
+   "next": "The loss falls with each step. When do you stop?",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "7.9"
+  },
+  {
+   "h": "Stop at the right step",
+   "q": "The loss falls with each step. When do you stop?",
+   "body": "Stop near the lowest validation loss. A loss is a score for the distance between the guesses of the model and the right tokens. Lower is better. Watch two of them during the run:\n\n- The train loss falls as the model fits the training rows.\n- The validation loss comes every 25 steps. It shows if the model still improves on wording that it never saw.\n\nSometimes the validation loss rises, and the train loss still falls. Then the model starts to memorize. This problem has a name: overfitting.\n\nThe config of this lesson overfits. In one real run, the train loss fell to 0.000 by step 60. The validation loss was lowest at step 25, at 0.101, and then it rose. The adapter memorized the 192 rows.\n\nSo keep the adapter from near step 25. You can do this in two ways:\n\n- Train again into a new folder with `--iters 25`.\n- Add `--save-every 25` to keep a checkpoint at each validation step. This config keeps checkpoints only at steps 50 and 100.\n\nA checkpoint such as `0000025_adapters.safetensors` lands in the adapter folder. To score it, copy it into a new folder as `adapters.safetensors`, together with `adapter_config.json`.",
+   "refs": [
+    {
+     "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "curve",
+    "title": "Training loss falls to zero, and validation loss is lowest at step 25",
+    "lead": "The two losses of one full training run of `w11/intent_lora.yaml`, from step 20 on.",
+    "caption": "One run on the second test Mac, seed 7. Each train loss is the mean of 10 steps. Step 1 (validation 5.959) and step 10 (train 1.817) are above the chart."
+   },
+   "next": "Which score shows that the adapter works?",
+   "steps": [
+    9,
+    12
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "Score it like training",
+   "q": "Which score shows that the adapter works?",
+   "body": "The accuracy on held-out rows decides, and the validation loss is only a signal. Train the full run first: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`. Then score it in two ways:\n\n- `uv run mlx_lm.lora -c w11/intent_lora.yaml --test` prints the test loss and the perplexity. Perplexity is the loss as a count of choices: 1 means sure of every token, and 4 means as torn as a pick among 4. Both numbers move with every small gain.\n- `uv run python w11/eval_adapter.py` labels each test row and prints the accuracy. You report this number. The script always picks the most likely next token (greedy decoding), so the runs repeat.\n\n**Score only held-out rows, with the same system line and chat template as training.**\n\nA different template catches most people. Qwen3.5 can think: it writes hidden reasoning inside `<think>` tags before its answer, and mlx-lm turns this on by default. So a plain `apply_chat_template` call ends the prompt with an open `<think>` tag. But every training row had an empty, closed `<think></think>` block right before its label. The model then sees a shape that it never trained on, and it can write reasoning instead of a label. For this reason, the script passes `enable_thinking=False`. [Becker and Husain](https://parlance-labs.com/education/fine_tuning_course/workshop_1.html) describe the usual signs of a mismatch: the model rambles, or it goes off-topic.\n\nCompare three numbers on the same 48 rows:\n\n- the base model alone (`ADAPTER=none`)\n- your prompted baseline from w11d3\n- the base plus the adapter\n\nThe test set is small and built from templates. So treat a gap of one or two rows as noise. One row is about 2 points of accuracy.",
+   "refs": [
+    {
+     "title": "When and Why to Fine Tune an LLM (Dan Becker and Hamel Husain)",
+     "url": "https://parlance-labs.com/education/fine_tuning_course/workshop_1.html",
+     "kind": "watch"
+    },
+    {
+     "title": "Chat templates (Hugging Face Transformers)",
+     "url": "https://huggingface.co/docs/transformers/main/en/chat_templating",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Break the template on purpose",
+    "minutes": 5,
+    "steps": [
+     "If you did not train the full run yet, train it now: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`.",
+     "Run `uv run python w11/eval_adapter.py`, and write down the score.",
+     "In `label()`, change `enable_thinking=False` to `enable_thinking=True`, and run it again.",
+     "Change it back to `False`."
+    ],
+    "expect": "The first run prints `adapter=adapters/intent: N/48 = ...% right` and the seconds per message, with your own N. With thinking on, the misses show replies that start with `</think>`, and the score falls toward zero. The model still knows the labels. Only the prompt format changed."
+   },
+   "fig": {
+    "id": "ends",
+    "title": "The eval prompt must end the same way as each training row",
+    "lead": "Two prompt ends: thinking off, as in training, and thinking on.",
+    "caption": "The template of Qwen3.5 in mlx-lm, as this part describes it. `eval_adapter.py` passes `enable_thinking=False`."
+   },
+   "next": "The adapter wins. How does the bot use it?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "13.9"
+  },
+  {
+   "h": "Fuse, serve, score again",
+   "q": "The adapter wins. How does the bot use it?",
+   "body": "Fuse the adapter into the model, and serve the result like any other model. An adapter on its own needs mlx-lm to run. `mlx_lm.fuse` adds the patch of the adapter into the base weights and saves a normal model folder. The patch is B × A, the product of the two small matrices of the adapter. With `--dequantize`, it saves plain bf16 (16-bit) weights, about 4 GB here.\n\nThen serve it locally in one of two ways:\n\n- `uv run mlx_lm.server --model models/intent-bot` gives an API that is compatible with OpenAI, on 127.0.0.1:8080. It uses the chat template of the model.\n- `ollama create intent-bot -f w11/Modelfile` registers the model with Ollama. A Modelfile is the short recipe of Ollama for a model, and its `FROM` line points at the folder. [The import docs of Ollama](https://docs.ollama.com/import) take a folder of safetensors, the common file format for weights, as it is. Ollama 0.40 no longer accepts `ADAPTER` lines, so you fuse first.\n\nThen run `w11/eval_served.py` against the server. If the Ollama copy scores lower, its prompt format differs from training. In that case, serve with `mlx_lm.server`, and write down the gap.\n\n**Fuse the adapter, then check that the served copy scores the same as the adapter.**\n\n[The server docs of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md) say that it \"is not recommended for production\", because it has only basic security checks. On 127.0.0.1 for your own tests, this is fine.",
+   "refs": [
+    {
+     "title": "HTTP model server (mlx-lm SERVER.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Importing a model (Ollama docs)",
+     "url": "https://docs.ollama.com/import",
+     "kind": "docs"
+    },
+    {
+     "title": "Modelfile reference (Ollama docs)",
+     "url": "https://docs.ollama.com/modelfile",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Serve it and ask it",
+    "minutes": 6,
+    "steps": [
+     "Fuse: `uv run mlx_lm.fuse --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent --save-path models/intent-bot --dequantize`.",
+     "In a second terminal tab, start `uv run mlx_lm.server --model models/intent-bot --chat-template-args '{\"enable_thinking\": false}'`.",
+     "Ask it once: `curl -s localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{\"messages\": [{\"role\": \"system\", \"content\": \"Label this bill-pay message.\"}, {\"role\": \"user\", \"content\": \"Has the water bill been paid yet?\"}], \"max_tokens\": 12}'`.",
+     "Score the served copy: `SERVER=mlx uv run python w11/eval_served.py`."
+    ],
+    "expect": "`fuse` prints `Loading pretrained model` and `Dequantizing model`. `models/intent-bot` holds `config.json`, the `.safetensors` weights and the tokenizer files. The curl reply is JSON with `\"model\": \"default_model\"`, and its message content is the label, here `payment_status`. `eval_served.py` prints `mlx default_model: N/48 ...` with the same N as `eval_adapter.py`."
+   },
+   "next": "The bot of Olivia now reads text with a model of its own. But customers also send photos of bills, and they call. In w11d6, you give a model images and audio.",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "17.9"
+  }
+ ],
+ "analogy": "Training a small model on intents is like training a new clerk in a mail room to sort letters into six trays:\n\n- You show the clerk a pile of sorted letters.\n- Then you test the clerk on letters from senders that the clerk never saw.\n- A clerk who only memorized the practice pile is no help.\n\nThe analogy breaks in one place. A clerk can tell you why a letter went to a tray. The model gives only the label.",
+ "diagram": "<svg viewBox=\"0 0 520 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Pipeline on a Mac: the ft_data set, train a LoRA adapter with mlx_lm.lora, score it against the baseline, then fuse it, serve it and check the served score\"><rect class=\"bx\" x=\"16\" y=\"24\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"86\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Data</text><text class=\"t\" x=\"86\" y=\"63\" font-size=\"11\" text-anchor=\"middle\">ft_data/</text><rect class=\"bxt\" x=\"190\" y=\"24\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Train LoRA</text><text class=\"tk\" x=\"260\" y=\"63\" font-size=\"11\" text-anchor=\"middle\">mlx_lm.lora</text><rect class=\"bxg\" x=\"364\" y=\"24\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"434\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Score</text><text class=\"tk\" x=\"434\" y=\"63\" font-size=\"11\" text-anchor=\"middle\">vs baseline</text><line class=\"ln\" x1=\"156\" y1=\"49\" x2=\"187\" y2=\"49\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"330\" y1=\"49\" x2=\"361\" y2=\"49\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"364\" y=\"120\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"434\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">Fuse</text><text class=\"t\" x=\"434\" y=\"159\" font-size=\"11\" text-anchor=\"middle\">mlx_lm.fuse</text><rect class=\"bx\" x=\"190\" y=\"120\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">Serve</text><text class=\"t\" x=\"260\" y=\"159\" font-size=\"11\" text-anchor=\"middle\">MLX or Ollama</text><rect class=\"bxo\" x=\"16\" y=\"120\" width=\"140\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"86\" y=\"143\" font-size=\"13\" text-anchor=\"middle\">Check</text><text class=\"tk\" x=\"86\" y=\"159\" font-size=\"11\" text-anchor=\"middle\">same score?</text><line class=\"ln\" x1=\"434\" y1=\"74\" x2=\"434\" y2=\"117\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"364\" y1=\"145\" x2=\"333\" y2=\"145\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"190\" y1=\"145\" x2=\"159\" y2=\"145\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"442\" y=\"100\" font-size=\"11\" text-anchor=\"start\">if it wins</text><text class=\"ts\" x=\"260\" y=\"206\" font-size=\"11\" text-anchor=\"middle\">Every step runs on your Mac. Fuse only if the adapter beats the baseline.</text></svg>",
+ "diagram_caption": "Train and score on your Mac. Only if the adapter wins, fuse it, serve it and check that the served copy scores the same.",
+ "worked": {
+  "title": "A fine-tune that looks perfect",
+  "steps": [
+   {
+    "say": "A teammate trained the intent adapter with the config of this lesson: 100 steps. The training loss ended at 0.000. The losses come from a real run on the second test Mac. The scores below are made up for this example:\n\n- 100% on the training rows\n- 52% on held-out rows\n- 79% for the prompted baseline"
+   },
+   {
+    "say": "First suspect: overfitting. 100 steps at a batch of 4 is 400 rows, about two passes over 192 rows. The log shows the lowest validation loss at step 25, 0.101, and then it rises. Train again with `--iters 25`, and compare on held-out rows only."
+   },
+   {
+    "say": "Second suspect: the prompt format. The eval calls `apply_chat_template` without `enable_thinking=False`. mlx-lm turns thinking on for this model. So the prompt ends with an open think tag, and no training row had one before its label.",
+    "code": "# wrong: thinking is on by default here, so the prompt ends with an open <think> tag\nprompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)\n# right: the same shape every training row had before its label\nprompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False,\n                                 enable_thinking=False)\n",
+    "lang": "python"
+   },
+   {
+    "say": "Third suspect: the system line. Training used \"Label this bill-pay message.\" The eval used \"Classify the message.\" Copy the exact string into both scripts, or import it from one place."
+   },
+   {
+    "say": "Run all three numbers again on the held-out rows only: the base, the prompted baseline and the adapter. Decide against the baseline. Keep the 25-step adapter only if it wins by more than noise."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "yaml",
+   "title": "w11/intent_lora.yaml",
+   "src": "# w11/intent_lora.yaml: LoRA settings for the intent labeller (w11d5).\n# Train:      uv run mlx_lm.lora -c w11/intent_lora.yaml --train\n# Test loss:  uv run mlx_lm.lora -c w11/intent_lora.yaml --test\n# A flag on the command line wins over the same key here, for example --iters 50.\nmodel: mlx-community/Qwen3.5-2B-4bit   # a 4-bit base, so this is QLoRA; about 1.7 GB to download\ndata: ft_data                     # train.jsonl, valid.jsonl and test.jsonl in chat format\nadapter_path: adapters/intent     # the adapter lands here (about 67 MB at rank 16 on every layer)\nmask_prompt: true                 # loss on the reply (the label) only, not on the system line or message\nfine_tune_type: lora\nnum_layers: -1                    # adapt every layer (the default is the last 16)\nlora_parameters:\n  rank: 16\n  scale: 2.0                      # mlx-lm's name for alpha / rank: 32 / 16 = 2.0\n  dropout: 0.05\nlearning_rate: 2.0e-4             # about 10x a full fine-tune; fits scale 2.0 (mlx-lm's default pair is 1e-5 with scale 20)\nbatch_size: 4\niters: 100                        # 192 rows / batch 4 = 48 steps per epoch, so about 2 epochs\nsteps_per_report: 10              # print the training loss every 10 steps\nsteps_per_eval: 25                # print the validation loss every 25 steps\nval_batches: -1                   # use all of valid.jsonl for that loss\nsave_every: 50\nmax_seq_length: 256               # our rows are short; longer rows would be cut\nseed: 7\n",
+   "run": "uv run mlx_lm.lora -c w11/intent_lora.yaml --train"
+  },
+  {
+   "lang": "python",
+   "title": "w11/eval_adapter.py",
+   "src": "# w11/eval_adapter.py\n# Score the base model plus your LoRA adapter on held-out rows: the same rows w11/baseline.py used.\n#   uv run python w11/eval_adapter.py                 base + adapters/intent on ft_data/test.jsonl\n#   ADAPTER=none uv run python w11/eval_adapter.py    the base model alone\n#   TEST=ft_data/clean/test.jsonl ADAPTER=adapters/intent-clean uv run python w11/eval_adapter.py\nimport json\nimport os\nimport time\nfrom collections import Counter\nfrom pathlib import Path\n\nfrom mlx_lm import generate, load\n\nROOT = Path(__file__).resolve().parent.parent              # the repo root\nBASE = os.getenv(\"BASE_MODEL\", \"mlx-community/Qwen3.5-2B-4bit\")\nADAPTER = os.getenv(\"ADAPTER\", \"adapters/intent\")\nTEST = ROOT / os.getenv(\"TEST\", \"ft_data/test.jsonl\")\n\nadapter = None if ADAPTER == \"none\" else str(ROOT / ADAPTER)\nmodel, tok = load(BASE, adapter_path=adapter)              # the adapter sits on top of the frozen base\n\n\ndef label(messages):\n    # Same chat template and system line as training. enable_thinking=False makes the prompt end with an\n    # empty <think></think> block, which is exactly what each training row had before its label.\n    prompt = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False, enable_thinking=False)\n    return generate(model, tok, prompt, max_tokens=12).strip().lower()   # greedy: no sampling\n\n\nrows = [json.loads(line) for line in TEST.open(encoding=\"utf-8\")]\nright, misses, start = 0, Counter(), time.perf_counter()\nfor r in rows:\n    want = r[\"messages\"][-1][\"content\"]                     # the last message is the label\n    got = label(r[\"messages\"][:-1])                         # system line + user message only\n    right += got == want\n    if got != want:\n        misses[(want, got[:30])] += 1\nsecs = (time.perf_counter() - start) / len(rows)\nprint(f\"adapter={ADAPTER}: {right}/{len(rows)} = {right / len(rows):.0%} right, {secs:.2f} s per message\")\nfor (want, got), n in misses.most_common(5):\n    print(f\"  {n}x wanted {want}, got {got!r}\")\n",
+   "run": "ADAPTER=none uv run python w11/eval_adapter.py && uv run python w11/eval_adapter.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/eval_served.py",
+   "src": "# w11/eval_served.py\n# Score a SERVED copy of your fine-tune on the held-out rows. It should match w11/eval_adapter.py,\n# which proves that fusing and serving changed nothing.\n#   SERVER=ollama uv run python w11/eval_served.py   after `ollama create intent-bot -f w11/Modelfile`\n#   SERVER=mlx uv run python w11/eval_served.py      while `uv run mlx_lm.server --model models/intent-bot` runs\nimport json\nimport os\nimport time\nfrom pathlib import Path\n\nfrom openai import OpenAI\n\nimport llm\n\nROOT = Path(__file__).resolve().parent.parent\nSERVER = os.getenv(\"SERVER\", \"ollama\")\nTEST = ROOT / os.getenv(\"TEST\", \"ft_data/test.jsonl\")\n\nif SERVER == \"ollama\":\n    client = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\n    model, extra = \"intent-bot\", {\"reasoning_effort\": \"none\"}           # no thinking, as in training\nelse:\n    client = OpenAI(base_url=\"http://127.0.0.1:8080/v1\", api_key=\"not-needed\")\n    model = \"default_model\"                                             # the model the server started with\n    extra = {\"extra_body\": {\"chat_template_kwargs\": {\"enable_thinking\": False}}}\n\nrows = [json.loads(line) for line in TEST.open(encoding=\"utf-8\")]\nright, start = 0, time.perf_counter()\nfor r in rows:\n    resp = client.chat.completions.create(model=model, messages=r[\"messages\"][:-1], max_tokens=12,\n                                          temperature=0, **extra)\n    got = (resp.choices[0].message.content or \"\").strip().lower()\n    right += got == r[\"messages\"][-1][\"content\"]\nsecs = (time.perf_counter() - start) / len(rows)\nprint(f\"{SERVER} {model}: {right}/{len(rows)} = {right / len(rows):.0%} right, {secs:.2f} s per message\")\n",
+   "run": "SERVER=mlx uv run python w11/eval_served.py"
+  },
+  {
+   "lang": "text",
+   "title": "w11/Modelfile",
+   "src": "# w11/Modelfile: register the fused fine-tune with Ollama.\n# Run from the repo root: ollama create intent-bot -f w11/Modelfile\n# Ollama 0.40 imports a safetensors folder like this one directly. It no longer accepts ADAPTER lines,\n# which is why w11d5 fuses the adapter into the model first.\nFROM ../models/intent-bot\nSYSTEM Label this bill-pay message.\nPARAMETER temperature 0\n",
+   "run": "ollama create intent-bot -f w11/Modelfile"
+  },
+  {
+   "lang": "bash",
+   "title": "w11/fine_tune.sh",
+   "src": "# w11/fine_tune.sh: w11d5 from start to finish. Run the steps one at a time, from the repo root.\n# One-time setup (w11d2 did it): uv add \"mlx-lm[train]\"\n\n# 1. Train. Prints the loss every 10 steps and the validation loss every 25.\nuv run mlx_lm.lora -c w11/intent_lora.yaml --train\n\n# 2. Score it: the test loss from mlx-lm, then accuracy on the 48 held-out rows.\nuv run mlx_lm.lora -c w11/intent_lora.yaml --test\nADAPTER=none uv run python w11/eval_adapter.py        # the base model alone\nuv run python w11/eval_adapter.py                     # base + adapter\n\n# 3. Try one message by hand.\nuv run mlx_lm.generate --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent \\\n  --system-prompt \"Label this bill-pay message.\" --prompt \"Has the water bill been paid yet?\" \\\n  --chat-template-config '{\"enable_thinking\": false}' --max-tokens 12\n\n# 4. Fuse the adapter into a plain model folder (about 4 GB in bf16).\nuv run mlx_lm.fuse --model mlx-community/Qwen3.5-2B-4bit --adapter-path adapters/intent \\\n  --save-path models/intent-bot --dequantize\n\n# 5a. Serve it with mlx-lm (an OpenAI-compatible API on 127.0.0.1:8080), and score the served copy.\nuv run mlx_lm.server --model models/intent-bot --chat-template-args '{\"enable_thinking\": false}'\nSERVER=mlx uv run python w11/eval_served.py           # in a second terminal tab\n\n# 5b. Or serve it with Ollama, and score that copy.\nollama create intent-bot -f w11/Modelfile\nollama run intent-bot --think=false \"Has the water bill been paid yet?\"\nSERVER=ollama uv run python w11/eval_served.py\n",
+   "run": ""
+  }
+ ],
+ "kotlin": "Training stays in Python on your Mac, and the JVM calls the result. `mlx_lm.server` speaks the OpenAI API. So the OpenAI extension of Quarkus LangChain4j can point at `http://localhost:8080/v1`. After `ollama create intent-bot`, the Ollama extension works too, with `quarkus.langchain4j.ollama.chat-model.model-id=intent-bot`. A LangChain4j AI service then returns the label:\n\n```kotlin\n@RegisterAiService\ninterface IntentRouter {\n    @SystemMessage(\"Label this bill-pay message.\")   // same line as training\n    fun label(@UserMessage message: String): String\n}\n\n```\n\nCheck the reply against the six labels in Kotlin before you route on it. For a team pipeline, run training as a Temporal activity that sends a heartbeat with the current step. Promote the adapter only when the held-out eval beats the baseline. Check the current Quarkus LangChain4j docs for the exact names.",
+ "mistake": "The usual mistake: you score the adapter on the rows that it trained on, or with a prompt format that differs from training. The first hides overfitting. The second hides a good model behind a template bug. Score only held-out rows. Use the same system line and the same `apply_chat_template` call as training, with `enable_thinking=False`.",
+ "tie_in": "This is a release pipeline:\n\n1. You build an artifact.\n2. You test it against the current version.\n3. You promote it only if it wins.\n\nGive the adapter a version like any build, and keep the prompted path as the rollback.",
+ "task": {
+  "title": "Train, score, serve and compare",
+  "steps": [
+   "Check the setup: `uv add \"mlx-lm[train]\"` (w11d2 did it). Then run `wc -l ft_data/train.jsonl ft_data/valid.jsonl ft_data/test.jsonl` for 192, 48 and 48 rows.",
+   "Train: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`. Write down the lowest validation loss and its step.",
+   "Run `uv run mlx_lm.lora -c w11/intent_lora.yaml --test`, and write down the test loss.",
+   "Run `ADAPTER=none uv run python w11/eval_adapter.py`, then `uv run python w11/eval_adapter.py`. Write both numbers next to your baseline from w11d3.",
+   "Change one setting, and train again into a new folder. For example, use `--learning-rate 2e-5 --adapter-path adapters/lr2e-5` or `--num-layers 8 --adapter-path adapters/l8`. Score it with `ADAPTER=adapters/lr2e-5 uv run python w11/eval_adapter.py`.",
+   "Check the size of the adapter with `du -sh adapters/intent`.",
+   "Fuse it, and serve it with `mlx_lm.server`. Run `SERVER=mlx uv run python w11/eval_served.py`. Make sure that the score matches step 4.",
+   "Optional: run `ollama create intent-bot -f w11/Modelfile`, then `SERVER=ollama uv run python w11/eval_served.py`. Call it from `llm.py` with `model=\"intent-bot\"`.",
+   "Train a second adapter on the clean set from w11d9. Use `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --data ft_data/clean --iters 210 --adapter-path adapters/intent-clean`. This is about two epochs of 419 rows.",
+   "Score it with `TEST=ft_data/clean/test.jsonl ADAPTER=adapters/intent-clean uv run python w11/eval_adapter.py`. Then score both adapters with `TEST=ft_data/frozen_eval.jsonl`. For a real learning curve, also train on `ft_data/curve/25` and `ft_data/curve/50`.",
+   "Commit your work: `git add -A && git commit -m \"w11d5\"`. The `.gitignore` keeps `adapters/` and `models/` out of git."
+  ],
+  "hints": [
+   "If the trainable share is near 100%, the LoRA settings did not apply. Check `fine_tune_type: lora` in the YAML.",
+   "If replies start with `</think>` or extra text, compare the template call and the system line in training and eval.",
+   "If training runs out of memory, add `--grad-checkpoint`, or lower `batch_size`."
+  ],
+  "done_when": "You have three held-out numbers: the base, the prompted baseline and the adapter. You also have the result of one experiment that changed one setting, and a served copy that scores the same as the adapter. You also have frozen-set scores for the template adapter and the clean-data adapter."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how you trained and checked the intent adapter. Mention the held-out set, the baseline and the served copy.",
+  "answer": "I trained a LoRA adapter on a 4-bit Qwen3.5-2B model on my Mac with mlx-lm, with the loss on the label only. I scored it on 48 held-out messages with wording that training never showed, with the same system line and chat template as training. On the same rows, I compared it with the base model alone and with the prompted baseline from w11d3. I ship it only if it beats the baseline by more than a row or two, and after the fuse, I checked that the served copy scored the same."
+ },
+ "recap": [
+  "mlx-lm trains LoRA on the Apple GPU. A 4-bit base model makes it QLoRA.",
+  "The data is a folder of chat JSONL: train, valid and test, with one `messages` list per line.",
+  "Start with rank 16, scale 2.0 (alpha 32), every layer, a learning rate of 2e-4 and about two epochs.",
+  "Score only held-out rows, with the same system line and chat template as training, and thinking off.",
+  "Compare the base, the prompted baseline and the adapter on the same rows.",
+  "Fuse to serve. `mlx_lm.server` uses the template of the model. Ollama 0.40 imports the fused folder, but not adapters."
+ ],
+ "check": [
+  {
+   "q": "After training, `eval_adapter.py` gives 0%, and the validation loss fell nicely. Every reply starts with `</think>`. What is the likely cause?",
+   "options": [
+    "The eval built its prompt with thinking on, so the format differs from training",
+    "The learning rate was too high, so the adapter forgot how replies must start",
+    "The adapter is too small, so it cannot hold the reply format of the training set",
+    "The test set is too big, so the eval script runs out of tokens on each reply"
+   ],
+   "answer": 0,
+   "why": "With thinking on, the prompt ends with an open think tag. So the model closes the tag first, and the reply no longer equals the label."
+  },
+  {
+   "q": "Training a 9B model on your 32 GB Mac runs out of memory. What do you try first?",
+   "options": [
+    "Raise the learning rate, so that the model needs fewer steps and less memory",
+    "Switch to full fine-tuning, which needs less memory than a LoRA adapter",
+    "A 4-bit base, a smaller batch and fewer layers, then `--grad-checkpoint`",
+    "A longer `max_seq_length`, so that each batch packs more text in fewer steps"
+   ],
+   "answer": 2,
+   "why": "The memory tips of mlx-lm are a quantized base (QLoRA), a smaller batch, fewer layers and gradient checkpointing."
+  },
+  {
+   "q": "Your adapter scores 46 of 48, and the prompted baseline scores 44 of 48, on the same rows. What is the honest conclusion?",
+   "options": [
+    "The adapter is clearly better by 2 rows, so ship it and fuse it into the base",
+    "Too close to call on 48 rows. Add more varied held-out data before you decide",
+    "The baseline is broken, because a prompted model must score lower than a fine-tune",
+    "Fuse it and delete the prompt, since the adapter already beats the baseline"
+   ],
+   "answer": 1,
+   "why": "Two rows out of 48 is within the noise for a small test set built from templates."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Sometimes the Mac is not enough, or you want to compare. Then use the cloud fallback.\n\nA free Google Colab notebook gives you an NVIDIA GPU some of the time. [The FAQ of Colab](https://research.google.com/colaboratory/faq.html) says that free GPU access is \"heavily restricted\", and that GPU types \"vary over time\". A session lasts at most 12 hours. A rented cloud GPU costs money, but it stays available. There, you use TRL and PEFT instead of mlx-lm. The course repo has `w11/colab/train_lora.py`, written against TRL 1.16:\n\n1. Upload `ft_data/train.jsonl` and `ft_data/test.jsonl`.\n2. Run `pip install trl peft datasets transformers torch` in the notebook.\n3. Run `python train_lora.py`.\n\nThe script uses the same settings under the names of Hugging Face:\n\n- `LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=\"all-linear\")`\n- a learning rate of 2e-4, two epochs, a batch of 4 and `max_length=256`\n- prompt-completion rows, so [TRL](https://huggingface.co/docs/trl/sft_trainer) puts the loss on the label only\n- a bf16 check, because older free GPUs lack bf16, with fp16 as the fallback\n\nFor QLoRA there, [the PEFT page of TRL](https://huggingface.co/docs/trl/peft_integration) adds a `BitsAndBytesConfig` with `load_in_4bit=True` and `bnb_4bit_quant_type=\"nf4\"`. [The notebooks of Unsloth](https://unsloth.ai/docs/get-started/unsloth-notebooks) are a faster option, also on free Colab.\n\nmlx-lm has more options. All are in [its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) or in its `--help`:\n\n- `--fine-tune-type dora` trains DoRA, a LoRA variant, and `full` trains whole layers.\n- An `lr_schedule` block in the YAML adds warmup and decay to the learning rate.\n- `--grad-checkpoint` trades speed for memory.\n- `mlx_lm.fuse --export-gguf` writes a GGUF file, but only for Llama, Mistral and Mixtral models in fp16.\n\nUse real data. Banking77, from PolyAI, has about 13,000 banking questions in 77 intents, all written by people. Hold out about 20% for tests, as [the guide of Unsloth](https://unsloth.ai/docs/get-started/fine-tuning-llms-guide) suggests. The clean set of w11d9 comes from your own logs, and steps 9 and 10 of the task train on it.\n\nOn Linux or Windows, the TRL path is the main path, because mlx-lm is built for Apple silicon."
+ },
+ "sources": [
+  {
+   "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
+   "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md"
+  },
+  {
+   "title": "HTTP model server (mlx-lm SERVER.md)",
+   "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md"
+  },
+  {
+   "title": "Importing a model (Ollama docs)",
+   "url": "https://docs.ollama.com/import"
+  },
+  {
+   "title": "SFT Trainer (Hugging Face TRL docs)",
+   "url": "https://huggingface.co/docs/trl/sft_trainer"
+  }
+ ],
+ "before": [
+  {
+   "id": "w11d2",
+   "idea": "A 4-bit model stores each weight in about half a byte. On a Mac, the CPU and the GPU share one pool of unified memory."
+  },
+  {
+   "id": "w11d3",
+   "idea": "A prompted baseline is the score of a plain prompted model on held-out data. A fine-tune earns its place only if it beats this score."
+  },
+  {
+   "id": "w11d4",
+   "idea": "LoRA freezes the base model and trains two thin matrices per layer, B and A. Their product adds on top, and alpha / r sets how strongly the patch counts."
+  },
+  {
+   "id": "w03d1",
+   "idea": "Thinking is hidden reasoning that some models write before the visible answer."
+  },
+  {
+   "id": "w11d9",
+   "idea": "`ft_data/pipeline.py` turns raw support logs into a clean set in `ft_data/clean/`: personal data scrubbed, duplicates and eval leaks removed, and the split made by customer."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What one training row holds",
+   "What a Mac with 32 GB can train",
+   "Which settings the run uses, and why",
+   "How two losses show when to stop",
+   "Why the score needs the format of the training",
+   "Why the served copy needs its own score"
+  ],
+  "steps": [
+   {
+    "t": "A long prompt, each time",
+    "sec": 0,
+    "b": "Olivia's bot sends 110 tokens of label rules with each call. She wants to train a small add-on, the adapter, with 192 labeled messages. 48 test rows stay out of the training.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Keep the test rows out of training. Score them once, at the end."
+    ]
+   },
+   {
+    "t": "Train on your Mac",
+    "sec": 1,
+    "b": "The model takes only 1.7 GB, so it fits on her Mac. The weights of the model stay frozen. Only the adapter learns, and it holds less than 1% of the numbers.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A 4-bit base makes this run QLoRA."
+    ]
+   },
+   {
+    "t": "Settings for the run",
+    "sec": 2,
+    "b": "One small file holds the settings of the run. The error counts only for the label, and never for the question. In 100 steps, the adapter sees each row about two times.",
+    "c": [
+     "tip",
+     "Tip",
+     "The learning rate and the scale work together. Change them together."
+    ]
+   },
+   {
+    "t": "Stop at the right step",
+    "sec": 3,
+    "b": "The error on the training rows falls to zero. But on new wording, the error is lowest at step 25. After that, the adapter learns the rows by heart, so Olivia stops early.",
+    "c": [
+     "warn",
+     "Overfitting",
+     "The train loss still falls, and the validation loss rises. Then the model starts to memorize."
+    ]
+   },
+   {
+    "t": "Score it like training",
+    "sec": 4,
+    "b": "Now Olivia scores the adapter on the 48 test rows. If the prompt format is not the same as in training, the label gets lost. With the same format, she compares the model alone, the long prompt and the adapter.",
+    "c": [
+     "tip",
+     "Tip",
+     "One row is about 2 points of accuracy. A gap of one or two rows is noise."
+    ]
+   },
+   {
+    "t": "Fuse, serve, score again",
+    "sec": 5,
+    "b": "Olivia fuses the adapter into the model. Her bot now sends a prompt of only one line. The served model must get the same score as before.",
+    "c": [
+     "next",
+     "Rule",
+     "Score the served copy again. A lower score means that its prompt format differs."
+    ]
+   }
+  ]
+ },
+ "video": "w11d5-concept"
+}

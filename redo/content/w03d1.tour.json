@@ -1,0 +1,128 @@
+{
+ "lesson": "w03d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One request, one reply",
+   "beats": [
+    {
+     "text": "Max copies a script from 2025, and it fails before a request leaves the Mac.",
+     "say": "Max copies a script from twenty twenty-five, and it fails before a request leaves the Mac."
+    },
+    {
+     "text": "So Max starts small: one request, with a model name and a message."
+    },
+    {
+     "text": "One reply comes back: the text, the stop reason and the token counts."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A model call is one web request and one reply, counted in tokens."
+   ]
+  },
+  {
+   "title": "One helper for all",
+   "beats": [
+    {
+     "text": "Three providers can answer, and they use two request formats."
+    },
+    {
+     "text": "One small helper file hides the difference, and each script calls it."
+    },
+    {
+     "text": "With no setting, the helper calls the local model, with no key."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Think of it as",
+    "An adapter for payment gateways: one charge call, and a different processor behind it."
+   ]
+  },
+  {
+   "title": "Read the whole reply",
+   "beats": [
+    {
+     "text": "Now Max reads the whole reply. It is a list of blocks, each with a type."
+    },
+    {
+     "text": "The stop reason says why the model stopped. Here, the answer came to its end."
+    },
+    {
+     "text": "The counts say how many tokens went in and came out."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Get the text from the blocks of type text. Do not use the position of a block."
+   ]
+  },
+  {
+   "title": "An empty answer",
+   "beats": [
+    {
+     "text": "Some models think first, in hidden text."
+    },
+    {
+     "text": "Thinking and the answer share one cap, here 60 tokens.",
+     "say": "Thinking and the answer share one cap, here sixty tokens."
+    },
+    {
+     "text": "The thinking uses all 60, so Max gets an empty answer.",
+     "say": "The thinking uses all sixty, so Max gets an empty answer."
+    },
+    {
+     "text": "With no thinking, the answer comes, in 36 tokens.",
+     "say": "With no thinking, the answer comes, in thirty-six tokens."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "An empty answer with the stop reason max_tokens: the thinking used the cap."
+   ]
+  },
+  {
+   "title": "The old line fails",
+   "beats": [
+    {
+     "text": "Back to the old script: one of its lines sets a temperature."
+    },
+    {
+     "text": "The current Claude SDK does not know that setting, and it stops the call.",
+     "say": "The current software kit for Claude does not know that setting, and it stops the call."
+    },
+    {
+     "text": "Max deletes the line, writes the tone in the prompt, and the call goes through."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Sampling settings fail on Claude, also at their default values."
+   ]
+  },
+  {
+   "title": "A key is your choice",
+   "beats": [
+    {
+     "text": "Each lab runs on the local model, so Max needs no key."
+    },
+    {
+     "text": "For a larger model, Max sets a spend limit before the first call."
+    },
+    {
+     "text": "Then Max types the key with hidden input, and no file holds it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "No file holds a key. Set a spend limit before the first paid call."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,304 @@
+{
+ "slug": "w05d3-concept",
+ "lesson": "w05d3",
+ "title": "Embedding models",
+ "claim": "Use one embedding model with its labels for pages and questions, and normalize each vector.",
+ "idea": "The help bot of Sam finds the wrong pages, because a teammate changed the embedding model only for the questions. Sam knows this error from two libraries. He takes a shelf number from the catalogue of the city library and goes to the library of his town, where the same shelf holds cook books. A vector is such a place, and it works only in the system that gave it.",
+ "map": [
+  [
+   "An embedding model",
+   "The shelf system of one library"
+  ],
+  [
+   "A vector",
+   "The shelf number of a book"
+  ],
+  [
+   "Two models",
+   "Two libraries with two systems"
+  ],
+  [
+   "The arrow of a question from another model",
+   "The number from the city, used in the town"
+  ],
+  [
+   "Texts with a similar meaning",
+   "Books about one topic on one shelf"
+  ]
+ ],
+ "limits": [
+  "A shelf number has a list that explains it. Nobody can say what each number of a vector means. Step 4 says it.",
+  "The labels, the length of a vector and the price have no partner in the library. Their steps are flat.",
+  "The shelf numbers are examples. The prices are list prices from October 2026."
+ ],
+ "poster": "6.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Only one side changed",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The help bot with a question and its page. Two rows: the questions and the pages, each with its model. The model of the questions changes.",
+   "lines": [
+    "Sam runs the help bot of a bill app.",
+    "The bot finds the right help page for each question.",
+    "Then a teammate changes the embedding model.",
+    "This is the small model that turns text into numbers for the search.",
+    "But the teammate changes it only for the questions, and not for the pages."
+   ]
+  },
+  {
+   "title": "Wrong pages, no error",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The same question, now with the wrong page. The tests stay green, the error list stays empty. One open question.",
+   "lines": [
+    "Now the bot finds the wrong pages more often.",
+    "No test fails, and no error appears.",
+    "So what must stay the same, when you choose an embedding model?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "A text becomes an arrow",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A text goes into the model and a list of numbers comes out. Three arrows: two texts about the late fee are near, AutoPay is far.",
+   "lines": [
+    "An embedding model reads a text and returns a vector, which is a list of numbers.",
+    "Think of each vector as an arrow.",
+    "Texts with a similar meaning point in similar directions.",
+    "So a question about a late fee points almost the same way as the page about that fee.",
+    "A question about automatic payment points somewhere else."
+   ]
+  },
+  {
+   "title": "A shelf for each topic",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The library of the town: three shelves with numbers. Sam at the shelf with books about taps. Then the shelf number and the vector side by side.",
+   "lines": [
+    "Sam knows such an order from the library of his town.",
+    "Each book has a number on its back, and this number says on which shelf it stands.",
+    "Books about pipes and taps stand together, and cook books stand on another shelf.",
+    "An embedding model does the same job for texts: it gives each text a place by its topic.",
+    "But a vector has hundreds of numbers, and nobody can say what each of them means."
+   ]
+  },
+  {
+   "title": "Another model, another place",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Help pages become chunks with arrows. The arrow of the question comes from another model and points to the wrong side.",
+   "lines": [
+    "The help pages are cut into short pieces, called chunks, and each chunk has its vector.",
+    "But each model has its own directions.",
+    "The arrow of a question from another model points to a place that means nothing for the chunks.",
+    "The scores become noise, and nothing tells you.",
+    "Two vectors are comparable only if the same model made them."
+   ]
+  },
+  {
+   "title": "Shelf 40 in two libraries",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Two libraries. In the city, shelf 40 has the book about taps. In the town, shelf 40 has cook books. The two models come as names.",
+   "lines": [
+    "One time, Sam wants to repair a tap at home.",
+    "In the catalogue of the big city library, he finds a good book with the number forty.",
+    "Then he goes to the library of his own town with this number.",
+    "Shelf forty exists there too, but it is full of cook books.",
+    "Each library has its own system, so a number works only in the library that gave it.",
+    "The two libraries are the two models: the pages use one, and the question uses the other."
+   ]
+  },
+  {
+   "title": "A label in front",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A chunk and a question. Each one gets its real label: search_document and search_query.",
+   "lines": [
+    "The model is now the same on both sides.",
+    "But the default model of this course needs one more thing.",
+    "Each text gets a short label in front.",
+    "The label for a chunk says that it is a document.",
+    "The label for a question says that it is a query."
+   ]
+  },
+  {
+   "title": "Why the labels help",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The short question and the long chunk side by side. With the labels, their arrows come together. Then a pause for a guess.",
+   "lines": [
+    "Why?",
+    "A question is short, and it asks.",
+    "The text that answers it is longer, and it tells.",
+    "The model learned with these labels, so it can place a question near its answer.",
+    "Pause, and make a guess.",
+    "What happens if you forget the label on the questions?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "No label, no warning",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The question without its label. The search runs, the match gets worse, no error. The rule: same model, correct labels.",
+   "lines": [
+    "The search still runs.",
+    "The results can get worse, and no error warns you.",
+    "Use the same model for chunks and questions, and give each its correct label."
+   ]
+  },
+  {
+   "title": "Run it, or rent it",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "Sam at his desk with the model on his Mac. At the right a hosted model with its price: 10,000 pages, about 16 cents.",
+   "lines": [
+    "Sam can run the model on his own Mac.",
+    "Then a call costs nothing, and the text of his customers stays on that Mac.",
+    "Start with this choice.",
+    "Or he can rent a model, and pay for each token, a small piece of text.",
+    "That is also cheap.",
+    "A small Open AI model reads a help center of ten thousand pages for about sixteen cents.",
+    "That was the list price in October twenty twenty-six."
+   ]
+  },
+  {
+   "title": "A change costs time",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "A small price at the left. At the right the work after a change: each chunk again, then the index again.",
+   "lines": [
+    "So the price rarely decides.",
+    "The time does.",
+    "With a new model, Sam must embed every chunk again, and then build the search index again.",
+    "Do not ask only what the first run costs.",
+    "Ask what a change costs."
+   ]
+  },
+  {
+   "title": "How long is a vector?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three words and three paragraphs give 768 numbers. The bar of 3,072 in scale. Then the space of one million vectors.",
+   "lines": [
+    "Each model gives vectors of a fixed length.",
+    "The default model gives seven hundred sixty-eight numbers, for three words or three paragraphs.",
+    "A large model from Open AI gives three thousand and seventy-two.",
+    "More numbers can hold finer meaning, but they are not always better for your data.",
+    "And they take space.",
+    "A million short vectors need about three gigabytes in Postgres, the database of this course."
+   ]
+  },
+  {
+   "title": "The index has a limit",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "One scale with a line at 2,000. 768 fits, 3,072 does not. The two ways out.",
+   "lines": [
+    "An index makes the search fast, and it has a limit.",
+    "In Postgres, a plain vector index stops at two thousand numbers.",
+    "So the vector of the large model does not fit.",
+    "Sam can ask the model for fewer numbers, or store each number in half the space.",
+    "Check the limit of the index before you choose a large model."
+   ]
+  },
+  {
+   "title": "Cut off the rest",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One long bar of 768 numbers. The first ones have the most meaning. The cut at 256.",
+   "lines": [
+    "You can also make a vector shorter yourself, but only if the model was trained for this.",
+    "Such a model puts the most useful meaning into the first numbers.",
+    "Then you can cut off the rest.",
+    "You save space, and you lose a little precision."
+   ]
+  },
+  {
+   "title": "Too short after the cut",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A circle with the radius 1. The arrow reaches the circle, the cut makes it shorter, the division brings it back.",
+   "lines": [
+    "But the cut has a catch.",
+    "The fast score of the search works only if each arrow has the length one.",
+    "After the cut, the arrow is shorter than one, and the scores are not comparable.",
+    "The repair is simple.",
+    "Divide the vector by its own length.",
+    "This is called normalizing.",
+    "The arrow keeps its direction, and its length is one again."
+   ]
+  },
+  {
+   "title": "Normalize every vector",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The two lines of code for the chunks and the question, and after a cut.",
+   "lines": [
+    "It costs almost nothing, so do it for every vector, for the chunks and for each question.",
+    "After you cut a vector, normalize it again."
+   ]
+  },
+  {
+   "title": "How Sam chooses",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A check list that fills: private data, chunk size, languages, ranking, own questions. The test with the right chunk in the top 5.",
+   "lines": [
+    "Which model does Sam take?",
+    "First, he checks where his private data can go.",
+    "Then he checks that his chunks fit into the model, and that it knows the languages of his users.",
+    "A public ranking gives him two or three candidates.",
+    "But a ranking is only a hint.",
+    "So he tests them on twenty to fifty questions of his own.",
+    "For each question, he checks if the right chunk is in the top five."
+   ]
+  },
+  {
+   "title": "One place for the choice",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The settings beside the vectors: model name and labels. The questions and the pages read the same card.",
+   "lines": [
+    "Then he stores the name of the model and its labels next to the vectors.",
+    "Both sides read them from this one place.",
+    "Now nobody can change only the questions.",
+    "Choose with your own questions, and write the choice in one place."
+   ]
+  },
+  {
+   "title": "What Sam knows now",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The two libraries become one. Then the five results, one line each.",
+   "lines": [
+    "The bot of Sam failed because the questions and the pages used two different models.",
+    "The model and its labels must match on both sides.",
+    "The price is small, but a new model means that you embed everything again.",
+    "Check the index limit before you take long vectors.",
+    "And after each cut, normalize."
+   ]
+  },
+  {
+   "title": "Try it now",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The task: the script without the labels, and the scores.",
+   "lines": [
+    "Now go to the task on the page.",
+    "Remove the labels, run the comparison again, and see how the scores move."
+   ]
+  }
+ ],
+ "fine": [
+  "embedding",
+  "normalizing",
+  "ranking"
+ ]
+}

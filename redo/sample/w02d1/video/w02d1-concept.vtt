@@ -1,0 +1,328 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.942
+Your app gets a new button, and each click sends a support ticket to an AI model.
+
+00:00:05.642 --> 00:00:11.116
+The model costs money, so you count words: for one million clicks, you plan one hundred dollars.
+
+00:00:11.816 --> 00:00:16.451
+The clicks come, and the cost grows: two hundred dollars, three hundred, four hundred.
+
+00:00:17.151 --> 00:00:22.048
+After one million clicks, the bill is four hundred and seventy-nine dollars, not one hundred.
+
+00:00:22.748 --> 00:00:26.476
+The model does not count words. It cuts your text into small pieces.
+
+00:00:27.176 --> 00:00:30.519
+You pay for each piece that goes in, and for each piece that comes out.
+
+00:00:31.219 --> 00:00:35.880
+These pieces are tokens: the units in which a model reads, writes and bills your text.
+
+00:00:36.580 --> 00:00:41.289
+In this video, you see how text becomes tokens, how to count them, and the cost before the bill.
+
+00:00:43.589 --> 00:00:47.880
+Alice is a developer, and her team builds an app for support tickets.
+
+00:00:48.580 --> 00:00:52.512
+The next release has a new button, and it sends each ticket to a language model.
+
+00:00:53.812 --> 00:00:57.756
+On GitHub, her team lead asks: what do one million clicks cost?
+
+00:00:58.456 --> 00:01:02.507
+Alice opens the price page of the model: one dollar for one million tokens.
+
+00:01:03.207 --> 00:01:07.401
+One ticket has about one hundred words, so her first guess is one hundred dollars.
+
+00:01:08.101 --> 00:01:12.241
+But the price is for tokens, not for words. So how many tokens does a ticket have?
+
+00:01:14.441 --> 00:01:18.704
+An online party shop can show it: Alice orders a birthday banner for a friend.
+
+00:01:19.404 --> 00:01:22.227
+She types the text: happy birthday, Aparajita.
+
+00:01:22.927 --> 00:01:25.606
+She sees three words, so she expects three pieces.
+
+00:01:26.306 --> 00:01:28.146
+But the shop does not count words.
+
+00:01:28.846 --> 00:01:31.972
+Its order page cuts the text into pieces that the shop has in stock.
+
+00:01:34.172 --> 00:01:38.834
+The shop sells happy as one ready piece, because people buy this word each day.
+
+00:01:39.534 --> 00:01:41.220
+Birthday is one ready piece too.
+
+00:01:41.920 --> 00:01:46.548
+But nobody makes a ready piece for the name Aparajita, so it needs nine single letters.
+
+00:01:47.248 --> 00:01:50.362
+Together that is eleven pieces, and Alice pays for eleven.
+
+00:01:51.062 --> 00:01:54.143
+A common word is one piece, and a rare word needs many.
+
+00:01:56.343 --> 00:01:59.652
+In the warehouse, a packer gets the order, but not as words.
+
+00:02:00.352 --> 00:02:04.511
+Each piece has an item number, and the packer gets only the list of these numbers.
+
+00:02:05.211 --> 00:02:09.486
+The pieces lie in closed bags, and each bag shows only its number too.
+
+00:02:10.186 --> 00:02:14.617
+So the packer takes bag after bag from the shelves, and puts them into the parcel.
+
+00:02:15.317 --> 00:02:20.129
+How many letters A are on this banner? The packer sees only numbers, and cannot say.
+
+00:02:22.329 --> 00:02:24.732
+A ticket goes the same way before a model can read it.
+
+00:02:25.432 --> 00:02:31.489
+First, the tokenizer cuts the text into pieces. It is a program, and it is like the order page.
+
+00:02:32.189 --> 00:02:34.083
+One piece is called a token.
+
+00:02:34.783 --> 00:02:37.833
+This sentence has five words, and it makes seven tokens.
+
+00:02:38.533 --> 00:02:41.361
+Refund is a common word, so it is one token.
+
+00:02:42.061 --> 00:02:47.284
+Chargeback is a rare word, so it is two, and the period at the end is one more.
+
+00:02:47.984 --> 00:02:52.046
+Each token has a number, the token ID, like the item number of the shop.
+
+00:02:52.746 --> 00:02:55.266
+The model gets only these numbers, like the packer.
+
+00:02:57.466 --> 00:02:59.538
+This also explains a strange mistake.
+
+00:03:00.238 --> 00:03:04.382
+Alice asks the model: how many letters e are in the word idempotency?
+
+00:03:05.082 --> 00:03:09.247
+The model says three. She asks ten times, and it says three each time.
+
+00:03:09.947 --> 00:03:11.403
+But the word has only two.
+
+00:03:12.103 --> 00:03:16.925
+A tokenizer cuts the word into three pieces, so the model gets three numbers and no letters.
+
+00:03:17.625 --> 00:03:20.730
+Code sees each letter, and one line of Python gives the right answer.
+
+00:03:21.430 --> 00:03:24.078
+So let code do exact work with letters and digits.
+
+00:03:26.278 --> 00:03:29.919
+Who decides that a common word is one token, and chargeback is two?
+
+00:03:30.619 --> 00:03:35.938
+Nobody writes this list by hand. The tokenizer learns it from a very large amount of text.
+
+00:03:36.638 --> 00:03:40.796
+Start with single letters, and look for the two neighbors that come together most often.
+
+00:03:41.496 --> 00:03:45.588
+In this small text, L and A come together six times, so they become one piece.
+
+00:03:46.288 --> 00:03:48.347
+Then look again, and join the next pair.
+
+00:03:49.047 --> 00:03:51.338
+After three joins, late is one piece.
+
+00:03:52.038 --> 00:03:55.221
+Chargeback comes only one time, so it stays in small pieces.
+
+00:03:55.921 --> 00:04:01.108
+This is byte pair encoding. A byte is one small unit of text, and a pair is two neighbors.
+
+00:04:03.308 --> 00:04:06.239
+The full list of pieces is called the vocabulary.
+
+00:04:06.939 --> 00:04:09.801
+One real list has about two hundred thousand pieces.
+
+00:04:10.501 --> 00:04:16.576
+It also has a piece for each single letter, so no word is unknown. A rare word needs more pieces.
+
+00:04:17.276 --> 00:04:19.286
+Each model family has a list of its own.
+
+00:04:19.986 --> 00:04:24.686
+So the same ticket gets one count in an older model, and a different count in a newer one.
+
+00:04:26.886 --> 00:04:29.331
+Take one sentence: your bill is due on Friday.
+
+00:04:30.031 --> 00:04:33.230
+In English, an older tokenizer needs seven tokens for it.
+
+00:04:33.930 --> 00:04:38.071
+In Hindi, the same sentence needs twenty-nine, and in Bengali thirty-five.
+
+00:04:38.771 --> 00:04:43.397
+The reason is the old text: most of it was English, so other languages got only very small pieces.
+
+00:04:44.097 --> 00:04:48.118
+A newer tokenizer has twice as many pieces, and it needs seven, nine and seven.
+
+00:04:48.818 --> 00:04:50.797
+So measure each language that your users write.
+
+00:04:52.997 --> 00:04:56.141
+Now Alice can work on the question in the issue.
+
+00:04:56.841 --> 00:05:01.130
+Her customers write in three languages, so she takes one ticket in each language.
+
+00:05:01.830 --> 00:05:05.884
+A short program in Python counts the words, and a free tokenizer counts the tokens.
+
+00:05:06.584 --> 00:05:10.587
+The English ticket has one hundred and six words, and one hundred and twenty-four tokens.
+
+00:05:11.287 --> 00:05:15.316
+The Bengali ticket has only ninety-one words, but one hundred and eighty-two tokens.
+
+00:05:16.016 --> 00:05:18.590
+So the ticket with the fewest words has the most tokens.
+
+00:05:20.790 --> 00:05:24.472
+But this tokenizer belongs to another model, and each model has its own list.
+
+00:05:25.172 --> 00:05:29.750
+So Alice sends the English ticket to her own model, with the instruction to summarize it.
+
+00:05:30.450 --> 00:05:34.234
+The reply has the summary, and it also has a part with the name usage.
+
+00:05:34.934 --> 00:05:38.483
+One hundred and fifty-two tokens went in, and forty-two came out.
+
+00:05:39.183 --> 00:05:44.445
+Why more than in the first count? The instruction is text too, and the chat format adds marks.
+
+00:05:45.145 --> 00:05:49.744
+The tickets in Hindi and Bengali need even more: about two hundred and fifty tokens each.
+
+00:05:51.944 --> 00:05:54.636
+Now Alice can calculate the cost of the button.
+
+00:05:55.336 --> 00:06:00.172
+The average of the three tickets is two hundred and nineteen tokens in, and fifty-two out.
+
+00:06:00.872 --> 00:06:05.425
+One million tokens in cost one dollar, and one million tokens out cost five.
+
+00:06:06.125 --> 00:06:10.937
+So one million clicks cost two hundred and nineteen dollars in, and two hundred and sixty out.
+
+00:06:11.637 --> 00:06:15.126
+The tokens out are only one fifth, but they are more than half of the cost.
+
+00:06:15.826 --> 00:06:18.382
+Together that is four hundred and seventy-nine dollars.
+
+00:06:19.082 --> 00:06:22.460
+Her first guess was one hundred dollars, so it was much too low.
+
+00:06:24.660 --> 00:06:28.573
+Alice writes the answer into the issue: about four hundred and eighty dollars.
+
+00:06:29.273 --> 00:06:34.117
+She adds how she got it: three tickets, three languages, and the name of the model.
+
+00:06:34.817 --> 00:06:38.218
+The team lead can check each number, and says yes to the button.
+
+00:06:38.918 --> 00:06:43.934
+Alice adds one more line of code: the app writes the usage of each reply into its log.
+
+00:06:44.634 --> 00:06:48.129
+So after the release, she can compare her estimate with the real count.
+
+00:06:50.329 --> 00:06:54.020
+You do not need a real call each time, so ask three questions.
+
+00:06:54.720 --> 00:06:58.011
+Do you need only a rough idea, and is the text English?
+
+00:06:58.711 --> 00:07:00.931
+Then divide the number of characters by four.
+
+00:07:01.631 --> 00:07:05.692
+Does a model take only a certain length, and must your text fit?
+
+00:07:06.392 --> 00:07:11.134
+Then count in your code with a tokenizer library, because this is fast and costs nothing.
+
+00:07:11.834 --> 00:07:15.346
+Do you plan a budget, or do your users write in other languages?
+
+00:07:16.046 --> 00:07:19.633
+Then send real texts to the model, and read the usage in the reply.
+
+00:07:21.833 --> 00:07:23.803
+A few rules keep your numbers right.
+
+00:07:24.503 --> 00:07:28.667
+Count with the model that your users get, because each model has its own list.
+
+00:07:29.367 --> 00:07:31.576
+Test each language that your users write.
+
+00:07:32.276 --> 00:07:34.753
+Write the usage of each reply into a log.
+
+00:07:35.453 --> 00:07:39.843
+And count again when you change the model, because the same price can give a higher bill.
+
+00:07:40.543 --> 00:07:43.449
+Do not count words, because the price is for tokens.
+
+00:07:44.149 --> 00:07:47.867
+Do not forget the tokens that come out, because each one costs more.
+
+00:07:48.567 --> 00:07:52.909
+Do not let a model count letters or check digits, because it does not see them.
+
+00:07:53.609 --> 00:07:57.896
+And do not send a card number. It becomes tokens, but this hides nothing.
+
+00:08:00.096 --> 00:08:02.071
+Look at the whole way one more time.
+
+00:08:02.771 --> 00:08:07.588
+The tokenizer cuts your text into tokens, and each token has a number.
+
+00:08:08.288 --> 00:08:11.837
+The model reads these numbers, and it writes new ones for the reply.
+
+00:08:12.537 --> 00:08:16.691
+You pay for both, and the usage in the reply gives you the two counts.
+
+00:08:17.391 --> 00:08:19.832
+Now take one real text of your own users.
+
+00:08:20.532 --> 00:08:25.283
+Send it to your model, read the usage, and write the cost of one million calls next to it.

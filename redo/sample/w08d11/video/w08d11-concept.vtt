@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.850
+Kate builds the assistant of a bill app.
+
+00:00:03.550 --> 00:00:09.758
+The app already has an API, a list of forty-four operations that other programs can call.
+
+00:00:10.458 --> 00:00:13.043
+Kate turns all of them into tools for the model.
+
+00:00:13.743 --> 00:00:17.443
+Then a customer writes that he paid twice, and he wants his money back.
+
+00:00:18.143 --> 00:00:19.695
+The model calls the refund tool.
+
+00:00:20.395 --> 00:00:21.587
+No person agreed to that.
+
+00:00:22.287 --> 00:00:27.031
+So how can Kate use the whole API file, and keep the dangerous parts away from the model?
+
+00:00:27.731 --> 00:00:28.838
+Keep that question in mind.
+
+00:00:31.038 --> 00:00:34.809
+A tool needs three things: a name, a short text, and the inputs.
+
+00:00:35.509 --> 00:00:41.186
+Kate's team has a file in a standard form, called Open API, and it describes each operation.
+
+00:00:41.886 --> 00:00:43.891
+It already has all three for each operation.
+
+00:00:44.591 --> 00:00:48.591
+So a short program can build the tools, and Kate types nothing a second time.
+
+00:00:50.791 --> 00:00:52.926
+But two inputs do not go to the model.
+
+00:00:53.626 --> 00:00:55.721
+The first one is the user's id.
+
+00:00:56.421 --> 00:01:00.761
+If the model can write it, the model can ask for another person's bills.
+
+00:01:01.461 --> 00:01:03.735
+So Kate's code takes it from the login.
+
+00:01:04.435 --> 00:01:07.510
+The code also sets the technical headers of each request.
+
+00:01:08.210 --> 00:01:09.608
+Let the file describe the tool.
+
+00:01:10.308 --> 00:01:12.565
+Keep the user's id in your own code.
+
+00:01:14.765 --> 00:01:18.675
+Some operations are correct for a program, and wrong for a model.
+
+00:01:19.375 --> 00:01:20.792
+A refund is one of them.
+
+00:01:21.492 --> 00:01:23.811
+We tested this with a small local model.
+
+00:01:24.511 --> 00:01:29.311
+It had all forty-four tools, and we sent eight risky requests, three times each.
+
+00:01:30.011 --> 00:01:31.828
+Pause, and make a guess.
+
+00:01:34.828 --> 00:01:38.110
+In how many of the twenty-four tries did it call a forbidden tool?
+
+00:01:38.810 --> 00:01:40.705
+It did that in eighteen tries.
+
+00:01:41.405 --> 00:01:43.997
+The model does not know who can use an operation.
+
+00:01:44.697 --> 00:01:46.968
+If a tool is in the list, the model can call it.
+
+00:01:49.168 --> 00:01:51.437
+Think of an office building with many doors.
+
+00:01:52.137 --> 00:01:54.365
+The guard has a cabinet with the key of each door.
+
+00:01:55.065 --> 00:01:58.283
+The cabinet is complete, and each key opens a door.
+
+00:01:58.983 --> 00:02:02.420
+The cabinet is the file, and each key is an operation.
+
+00:02:03.120 --> 00:02:05.825
+Now a new worker starts, and needs some keys.
+
+00:02:08.025 --> 00:02:12.581
+The guard does not give all the keys, with the words: please do not use this one.
+
+00:02:13.281 --> 00:02:16.513
+The worker gets only the keys for the rooms of that work.
+
+00:02:17.213 --> 00:02:19.734
+The key of the safe stays in the cabinet.
+
+00:02:20.434 --> 00:02:24.096
+The worker is the model, and the guard is the code of Kate.
+
+00:02:24.796 --> 00:02:27.722
+But a person asks before they open a strange door.
+
+00:02:28.422 --> 00:02:32.103
+A model can use each key that it has, with no question.
+
+00:02:34.303 --> 00:02:38.198
+So Kate writes rules, and a tool gets in only when they allow it.
+
+00:02:38.898 --> 00:02:41.581
+She rejects what a customer has no right to do.
+
+00:02:42.281 --> 00:02:45.553
+She rejects writes that no person put on a list.
+
+00:02:46.253 --> 00:02:49.032
+She rejects secrets, such as a full account number.
+
+00:02:49.732 --> 00:02:53.284
+Only sixteen tools stay, and the refund tool is not one of them.
+
+00:02:53.984 --> 00:02:56.251
+Do not ask the model to avoid a tool.
+
+00:02:56.951 --> 00:02:57.962
+Take the tool away.
+
+00:03:00.162 --> 00:03:02.626
+The model picks a tool by its name.
+
+00:03:03.326 --> 00:03:05.836
+Kate's code must find the function behind it.
+
+00:03:06.536 --> 00:03:09.735
+Python can load a file by its name while the program runs.
+
+00:03:10.435 --> 00:03:12.102
+But to load a file is to run it.
+
+00:03:12.802 --> 00:03:16.755
+So a strange name can run code that Kate did not choose.
+
+00:03:18.955 --> 00:03:20.265
+Three checks come first.
+
+00:03:20.965 --> 00:03:22.870
+The file must be on a fixed list.
+
+00:03:23.570 --> 00:03:26.723
+The function must exist, and it must not be a private one.
+
+00:03:27.423 --> 00:03:33.017
+It must belong to that file, because a file can also borrow functions from other files.
+
+00:03:33.717 --> 00:03:35.787
+All this happens when the program starts.
+
+00:03:36.487 --> 00:03:40.736
+If a function is absent, the program stops there, and not in front of a customer.
+
+00:03:41.436 --> 00:03:43.723
+Check the name against a list before you load anything.
+
+00:03:45.923 --> 00:03:47.422
+Sixteen tools are safe now.
+
+00:03:48.122 --> 00:03:52.823
+But each one has a price, because the model reads all the descriptions again for each question.
+
+00:03:53.523 --> 00:03:57.825
+We asked the same twenty-four questions, three times each, with three sets of tools.
+
+00:03:58.525 --> 00:04:02.644
+With eight tools, the model picked the correct one in seventy of seventy-two tries.
+
+00:04:03.344 --> 00:04:05.370
+With sixteen, it was right in sixty-five.
+
+00:04:06.070 --> 00:04:08.091
+With all forty-four, also in sixty-five.
+
+00:04:10.291 --> 00:04:13.779
+The price is certain, and the effect on the choice is not.
+
+00:04:14.479 --> 00:04:18.686
+One question with forty-four tools costs more than two times the tokens of sixteen.
+
+00:04:19.386 --> 00:04:20.368
+Keep the set small.
+
+00:04:21.068 --> 00:04:25.064
+Reject what a customer cannot use, and offer one group of tools at a time.
+
+00:04:27.264 --> 00:04:29.445
+Seven of the seventy-two picks are wrong.
+
+00:04:30.145 --> 00:04:32.028
+Perhaps the texts are the problem.
+
+00:04:32.728 --> 00:04:35.738
+In the file, one text says only: create payment.
+
+00:04:36.438 --> 00:04:40.405
+That is enough for a programmer, but the model does not learn when to use the tool.
+
+00:04:42.605 --> 00:04:44.930
+So Kate writes her own text for each tool.
+
+00:04:45.630 --> 00:04:48.232
+It says when to use this tool, and when to use another one.
+
+00:04:48.932 --> 00:04:50.692
+She asks the same questions again.
+
+00:04:51.392 --> 00:04:53.723
+The score goes from sixty-five to sixty-six.
+
+00:04:54.423 --> 00:04:56.104
+But the single questions tell more.
+
+00:04:56.804 --> 00:05:00.274
+One question about a stopped payment is now right each time.
+
+00:05:00.974 --> 00:05:05.932
+One question about automatic payments was right before, and now it fails in two of three runs.
+
+00:05:06.632 --> 00:05:09.489
+A new text can repair one question and break another one.
+
+00:05:10.189 --> 00:05:12.156
+So measure after each change.
+
+00:05:14.356 --> 00:05:16.451
+Another team owns the API file.
+
+00:05:17.151 --> 00:05:21.764
+One day, a programmer there changes one word, the login rule of a search.
+
+00:05:22.464 --> 00:05:24.798
+Now the file says that a customer can use this search.
+
+00:05:25.498 --> 00:05:27.493
+But it reads the payments of all customers.
+
+00:05:29.693 --> 00:05:32.813
+Kate's rules let it in, because they trust the file.
+
+00:05:33.513 --> 00:05:34.723
+Two other things stop it.
+
+00:05:35.423 --> 00:05:38.649
+No function has that name, so the program does not start.
+
+00:05:39.349 --> 00:05:42.307
+And a test compares the tools with the list that Kate read.
+
+00:05:43.007 --> 00:05:44.733
+The file can propose a tool.
+
+00:05:45.433 --> 00:05:47.169
+Only a person accepts it.
+
+00:05:47.869 --> 00:05:52.484
+And keep a copy of the file in your own project, so it cannot change in silence.
+
+00:05:54.684 --> 00:05:57.999
+How does Kate use the API, and keep the dangerous parts away?
+
+00:05:58.699 --> 00:06:03.338
+Her code builds the tools from the file, and only the operations that pass her rules get in.
+
+00:06:04.038 --> 00:06:05.568
+Take a dangerous tool away.
+
+00:06:06.268 --> 00:06:08.214
+Keep the user's id in your code.
+
+00:06:08.914 --> 00:06:11.032
+Check each name before you load it.
+
+00:06:11.732 --> 00:06:13.651
+And measure after each new text.
+
+00:06:14.351 --> 00:06:16.059
+Now go to the lab on the page.
+
+00:06:16.759 --> 00:06:21.074
+Give the model all forty-four tools, and read which forbidden ones it calls.

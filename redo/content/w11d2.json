@@ -1,0 +1,483 @@
+{
+ "id": "w11d2",
+ "title": "Running models locally",
+ "minutes": 40,
+ "goal": "By the end, you can calculate the memory of a local model, choose its precision, and run it in Ollama on purpose and in private.",
+ "guess": {
+  "q": "A model file is 5 GB on disk. You run it in Ollama with a context of 32k tokens. How much memory does it need?",
+  "options": [
+   "About 5 GB, the same as the file, whatever the context length",
+   "Less than 5 GB, because Ollama compresses the weights again when it loads them",
+   "More than 5 GB, because each request also needs a cache that grows with the context",
+   "Exactly 32 GB, because Ollama reserves one GB of memory for each thousand tokens of context"
+  ],
+  "answer": 2,
+  "why": "The file holds the weights. Each request adds a KV cache that grows with the context, so a long context can need several more GB."
+ },
+ "terms": [
+  {
+   "term": "Quantization",
+   "plain": "You store each weight with fewer bits, such as 4 instead of 16, to save memory. Some quality is lost."
+  },
+  {
+   "term": "KV cache",
+   "plain": "Memory that holds what the model already read in a request, so it does not do that work again. It grows with each token."
+  },
+  {
+   "term": "Context window (num_ctx)",
+   "plain": "How many tokens the model can see at once in one request."
+  },
+  {
+   "term": "GGUF",
+   "plain": "The model format in one file that llama.cpp and Ollama run."
+  },
+  {
+   "term": "Inference server",
+   "plain": "A program that loads a model and answers requests over HTTP."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Too large for the laptop",
+   "q": "Why does the model not fit on the laptop of Jack?",
+   "body": "Jack leads a youth group, and he has a list of the children with phone numbers and allergies. He wants to ask a model: who cannot eat nuts? The list must not leave his laptop, so the model must run there. The model has 8 billion weights, and the laptop has 16 GB of memory for everything.\n\nCheck the memory before you pull a model. It has two parts, and the first part is the weights: the numbers that the model learned. Each weight is a number, such as 0.0213. Its precision, the number of bits that store it, sets its size:\n\n| Precision | Bytes per weight | An 8B model |\n|---|---|---|\n| fp32, a normal 32-bit number | 4 | about 32 GB |\n| bf16 or fp16, two 16-bit formats | 2 | about 16 GB |\n| 8-bit | about 1 | about 8 GB |\n| 4-bit | about half | about 5 GB |\n\nThe rule: multiply the parameters (another word for weights) by the bytes per weight. [The memory guide from Hugging Face](https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization) gives the same rule: about 2 GB per billion parameters in bf16. A 70B model needs about 140 GB.\n\nIn 16 bits, the model of Jack needs all 16 GB, so it does not fit. But it also comes in a file of about 5 GB.",
+   "refs": [
+    {
+     "title": "Optimizing LLMs for speed and memory (Hugging Face)",
+     "url": "https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch memory while three sizes load",
+    "minutes": 6,
+    "steps": [
+     "Pull two more sizes: `ollama pull qwen3.5:0.8b` (about 1.2 GB) and `ollama pull qwen3.5:9b` (6.6 to 7.6 GB).",
+     "Open Activity Monitor, click the Memory tab, and watch Memory Used at the bottom.",
+     "For `qwen3.5:0.8b`, then `qwen3.5:4b`, then `qwen3.5:9b`: run `ollama run <tag> --think=false \"hi\"`, then `ollama ps`. Note SIZE and Memory Used.",
+     "Run `ollama stop <tag>` after each one, and watch Memory Used fall.",
+     "Check each SIZE against the rule of about 0.6 to 0.7 GB per billion parameters at 4-bit."
+    ],
+    "expect": "Memory Used climbs by roughly the SIZE that `ollama ps` shows, then drops after `ollama stop`. The 9B model needs several times the memory of the 0.8B one. SIZE is a little above the download, because it includes the cache. PROCESSOR says `100% GPU` for all three on a 32 GB Mac.",
+    "code": null
+   },
+   "next": "How can so few bits hold the numbers of a model?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.9"
+  },
+  {
+   "h": "Fewer bits for each weight",
+   "q": "How can so few bits hold the numbers of a model?",
+   "body": "Quantization stores each weight in fewer bits: exact numbers become a few fixed steps. Jack knows the idea from T-shirts. He does not send the exact measure of each child to the shop. He sends a size, and the size chart of the shop says what it means.\n\nFour bits allow only 16 levels. Take a small block of four weights (real blocks hold about 32):\n\n1. Find the largest weight without its sign, and divide it by 7. Here, 0.31 / 7 is about 0.044. This is the scale of the block.\n2. Divide each weight by the scale, and round it to a whole number, at most 7 either way.\n3. Store the whole numbers and the scale.\n4. To use a weight, multiply back.\n\n| Weight | Stored number | Multiplied back |\n|---|---|---|\n| 0.12 | 3 | about 0.13 |\n| -0.31 | -7 | -0.31 |\n| 0.05 | 1 | about 0.04 |\n| 0.27 | 6 | about 0.27 |\n\nThe rounding error is lost for good, as with the quality setting of a JPEG.\n\nOne very large weight makes the steps of its group large, and then small weights round to 0. So a real file keeps one scale for each small group. The scales need room too, and \"4-bit\" is really 4.1 to 4.9 bits. [Go deeper](#deeper) shows the test behind this.",
+   "refs": [
+    {
+     "title": "A Visual Guide to Quantization (Maarten Grootendorst)",
+     "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization",
+     "kind": "read"
+    }
+   ],
+   "next": "What does the small file gain, and what does it lose?",
+   "steps": [
+    3,
+    9
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Smaller, faster, almost as good",
+   "q": "What does the small file gain, and what does it lose?",
+   "body": "A smaller file is also a faster one. To write each new token, the model uses every weight once, so it must read all of them from memory. Fewer bytes usually mean more speed. [The table of llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) for an 8B Llama model shows it:\n\n| Name | Bits | File | Speed |\n|---|---|---|---|\n| Q4_K_M | about 4 | 4.58 GiB | about 72 tokens per second |\n| Q8_0 | about 8 | 7.95 GiB | about 51 tokens per second |\n| F16 | 16 | 14.96 GiB | about 29 tokens per second |\n\nThe number in the name gives the bits, and the letters after it name the rounding scheme. Ollama lists these variants as tags, the part of a model name after the colon. For Gemma 4, [the tags page](https://ollama.com/library/gemma4/tags) shows `e4b-it-q4_K_M` at 6.6 GB and `e4b-it-bf16` at 16 GB.\n\nThe cost is a little quality. A large study of Llama 3.1 models by [Kurtic et al.](https://arxiv.org/abs/2411.02355) found:\n\n- 8-bit floating point (FP8) was effectively lossless.\n- Tuned 8-bit integers lost about 1 to 3% of accuracy.\n- 4-bit weights were \"more competitive than expected\", close to 8-bit.\n\nSo 4-bit is a fair default on a laptop. Still, run your own eval cases at the size that you plan to ship.",
+   "refs": [
+    {
+     "title": "gemma4 tags and sizes (Ollama library)",
+     "url": "https://ollama.com/library/gemma4/tags",
+     "kind": "docs"
+    },
+    {
+     "title": "Accuracy and speed of quantized LLMs (Kurtic et al., arXiv 2411.02355)",
+     "url": "https://arxiv.org/abs/2411.02355",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "quant",
+    "title": "The smaller file is also the faster one",
+    "lead": "File size and speed of three formats of one 8B model.",
+    "caption": "The numbers come from the llama.cpp table for an 8B Llama model, as this part gives them."
+   },
+   "next": "The file fits now. What else needs memory?",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "Room for the open chat",
+   "q": "The file fits now. What else needs memory?",
+   "body": "The open chat is the second part of the memory, and it grows with the text. A 5 GB model can run fine on a 16 GB laptop. Then you raise the context for a long contract, and everything slows to a crawl. The weights did not grow, but the KV cache did.\n\nA model is a stack of layers. In each layer, every token looks back at the tokens before it (this is attention). For that, the layer makes two lists of numbers for each token: a key and a value. They never change, so the model saves them in the KV cache. Without it, token 1,001 means work through the first 1,000 tokens again.\n\nThe cache grows in a straight line with the context. [The guide from Hugging Face](https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization) gives its size as 2 × tokens × layers × heads × head size. The 2 is one key plus one value. Heads are parallel lookups inside each layer, and the head size is the length of each list. Use the count of key-value heads from the config of the model.\n\nAn example shape of an 8B model has 32 layers, 8 key-value heads and a head size of 128, stored in 16 bits. Each token needs 2 × 32 × 8 × 128 values × 2 bytes, about 131 KB:\n\n| Context | KV cache |\n|---|---|\n| 4,096 tokens | about 0.5 GB |\n| 32,768 tokens | about 4.3 GB |\n| 131,072 tokens | about 17 GB, far more than the 4-bit weights |\n\nFor Jack, 5 GB of weights and about 4 GB of cache make about 9 GB, so some room is left for his other programs. Parallel requests multiply the cache. [The Ollama FAQ](https://docs.ollama.com/faq) says that the RAM you need scales with `OLLAMA_NUM_PARALLEL` times `OLLAMA_CONTEXT_LENGTH`. The default is one request at a time.\n\nOn machines with under 24 GiB of GPU memory, the default window of Ollama is about 4,000 tokens, to keep the cache small. On the `llamacpp` runner, Ollama cuts text beyond the window without an error, so it can ignore half of a long document. To raise the window:\n\n- In the Ollama app, use the context length slider in Settings.\n- Or run `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768` (a macOS command that sets an environment variable for apps). Then quit Ollama and open it again.\n- In code, pass `num_ctx` in the options of a request.\n\nSome new models need less cache. [The config of Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/config.json) lists 32 layers, and only 8 of them use full attention. Only those 8 keep a KV cache that grows. The other 24 use a cheaper kind of layer that keeps a running summary of a fixed size.\n\n**Add the KV cache to the weights before you pick a model or raise the context.**",
+   "refs": [
+    {
+     "title": "Optimizing LLMs for speed and memory (Hugging Face)",
+     "url": "https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization",
+     "kind": "docs"
+    },
+    {
+     "title": "Ollama FAQ",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Size the cache of your own model",
+    "minutes": 5,
+    "steps": [
+     "In `w11/mem_math.py`, set `PARAMS_B = 4.0`, and set `LAYERS, KV_HEADS, HEAD_DIM = 8, 4, 256`. This is the cache shape of `qwen3.5:4b`.",
+     "Run `uv run python w11/mem_math.py`, and read the cache line for 32,768 tokens.",
+     "Run `NUM_CTX=4096 uv run python w11/ollama_native.py`, then `NUM_CTX=32768 uv run python w11/ollama_native.py`.",
+     "Compare the two \"GB loaded\" lines with your prediction."
+    ],
+    "expect": "The script prints `KV cache: 1.1 GB for 32,768 tokens x 1 request(s)`. That is a quarter of what 32 full layers need. The loaded size from `ollama_native.py` grows by roughly a gigabyte between 4k and 32k, and the last line shows the new context. Your exact numbers can differ a little, because Ollama adds working memory of its own.",
+    "code": null
+   },
+   "fig": {
+    "id": "cache",
+    "title": "The cache grows with the context, and it passes the weights",
+    "lead": "One 8B model at 4-bit, with three context lengths.",
+    "caption": "The sizes come from `w11/mem_math.py`. On the 32 GB test Mac, the GPU can use 25 GiB, or 26.8 GB."
+   },
+   "next": "Which program runs the model on a Mac?",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.9"
+  },
+  {
+   "h": "Run it on your Mac",
+   "q": "Which program runs the model on a Mac?",
+   "body": "Ollama is the default of the course. Five names come up:\n\n| Program | What it is | Use it for |\n|---|---|---|\n| Ollama | One app, one `ollama pull`, an API on port 11434. It uses the Apple GPU through Metal, the GPU interface from Apple | This course |\n| MLX | The array library from Apple. Its `mlx-lm` package runs and fine-tunes models \"on Apple silicon\" ([README](https://github.com/ml-explore/mlx-lm)) | Training in w11d5 |\n| LM Studio | A desktop app with a model browser. It uses llama.cpp or MLX ([docs](https://lmstudio.ai/docs/app)). `lms server start` gives an API (port 1234 in its docs) | A graphical app |\n| [llama.cpp](https://github.com/ggml-org/llama.cpp) | An engine in C and C++. It runs GGUF files, one file with the weights and the settings | Most hardware |\n| [vLLM](https://docs.vllm.ai/en/latest/getting_started/quickstart.html) | A server on Linux GPUs. `vllm serve` listens on port 8000 | Many users at once |\n\nOllama, MLX and LM Studio all speak the OpenAI API. So the `llm.py` helper from w03d1 works with each one, and you change only the base URL.\n\nOn Apple Silicon, the CPU and the GPU share one pool of unified memory. So a laptop with 32 GB can run models that need a large graphics card on a PC. On the 32 GB test Mac, macOS lets the GPU use about 25 GiB, about three quarters of the memory. Other Macs differ. The lesson Open models and fine-tuning in one picture shows how to read yours.\n\nA few settings from [the Ollama FAQ](https://docs.ollama.com/faq) change how a local model behaves:\n\n- `keep_alive`: a model stays loaded for 5 minutes after the last request. A negative value keeps it loaded, and `0` unloads it at once. Then the next request waits for a reload.\n- `ollama ps`: shows each loaded model and where it sits. \"48%/52% CPU/GPU\" means that part of it did not fit in the share of memory for the GPU. That part runs on the CPU, which is much slower.\n- `OLLAMA_NUM_PARALLEL`: how many requests one model serves at once. Each request gets its own cache.\n- `OLLAMA_KV_CACHE_TYPE`: stores the cache as `q8_0` or `q4_0`, and not as `f16`. This roughly halves or quarters it. It needs Flash Attention, a faster way to compute attention: set `OLLAMA_FLASH_ATTENTION=1`.\n\nOn a Mac, set one with `launchctl setenv OLLAMA_NUM_PARALLEL 2`, then quit Ollama and open it again. The app reads the settings when it starts, and a restart of the Mac resets them. For one request, `w11/ollama_native.py` sets `num_ctx` and `keep_alive`, and it prints the token counts, the speed and the data behind `ollama ps`.\n\nHow large can the model be? [The Thoughtworks podcast](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) suggests 7B to 14B on a GPU with 10 to 16 GB. On a Mac, the same range fits in 24 to 48 GB of unified memory. [Simon Willison](https://simonwillison.net/2025/Aug/5/gpt-oss/) ran gpt-oss-20b on a 32 GB Mac. It used about 12 to 13 GB and produced about 39 to 55 tokens per second.",
+   "refs": [
+    {
+     "title": "MLX LM (GitHub)",
+     "url": "https://github.com/ml-explore/mlx-lm",
+     "kind": "docs"
+    },
+    {
+     "title": "LM Studio docs",
+     "url": "https://lmstudio.ai/docs/app",
+     "kind": "docs"
+    },
+    {
+     "title": "Simon Willison's local-llms posts",
+     "url": "https://simonwillison.net/tags/local-llms/",
+     "kind": "read"
+    },
+    {
+     "title": "Ollama FAQ",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    },
+    {
+     "title": "Simon Willison on running gpt-oss locally (Aug 2025)",
+     "url": "https://simonwillison.net/2025/Aug/5/gpt-oss/",
+     "kind": "read"
+    },
+    {
+     "title": "Open-weight models: what they are and when to use them (Thoughtworks Technology Podcast, Sep 2026)",
+     "url": "https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Two runners, cold and warm",
+    "minutes": 10,
+    "steps": [
+     "Add MLX to the course project once: `uv add \"mlx-lm[train]\"`. w11d5 uses the same install.",
+     "Run `ollama run qwen3.5:2b --verbose --think=false \"Explain autopay in two sentences.\"` (about 2.7 GB to pull the first time).",
+     "Run `uv run mlx_lm.generate --model mlx-community/Qwen3.5-2B-4bit --prompt \"Explain autopay in two sentences.\" --chat-template-config '{\"enable_thinking\": false}' --max-tokens 80` (about 1.7 GB the first time).",
+     "Compare the speed lines: `eval rate` from Ollama and `Generation: ... tokens-per-sec` from MLX.",
+     "Run `ollama stop qwen3.5:4b`, so that the model is unloaded.",
+     "Run `ollama run qwen3.5:4b --verbose --think=false \"Say hi.\"`, and note the `load duration` line.",
+     "Run the same line again at once.",
+     "Run `ollama ps`, and read the PROCESSOR, CONTEXT and UNTIL columns."
+    ],
+    "expect": "Ollama prints the answer, then timing lines that end with `eval rate: ... tokens/s`. MLX prints the answer between two `==========` lines, then `Prompt: ...`, `Generation: ... tokens-per-sec` and `Peak memory: ... GB`. The two speeds are usually in the same range. The exact numbers depend on your Mac and on what else runs. w11d5 fine-tunes the MLX model that you just downloaded. For the cold start: the first run shows a load duration of a few seconds while the weights load. The second shows only milliseconds. `ollama ps` lists the model with `100% GPU` and a CONTEXT of 32768, the default on a 32 GB Mac. The UNTIL time is about 5 minutes away, the default keep-alive.",
+    "code": null
+   },
+   "next": "The model runs. Who else can reach it?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.9"
+  },
+  {
+   "h": "Keep the server private",
+   "q": "The model runs. Who else can reach it?",
+   "body": "Only your own machine can reach Ollama by default, because it listens on 127.0.0.1, port 11434. Then the list of Jack stays on his laptop. The exposure starts when someone changes `OLLAMA_HOST` to listen on every network interface.\n\nIn September 2025, [Cisco found 1,139 Ollama servers](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama) open to the internet. Many of them accepted requests with no login at all. Cisco lists these risks:\n\n- strangers use your models without permission\n- resource hijacking: others burn your compute\n- model extraction: others copy the model\n- poisoning: someone changes a model\n\nIf a team needs a shared server, apply the fixes from Cisco:\n\n1. Put the server behind a reverse proxy that checks authentication.\n2. Allow traffic only through a firewall or a VPN.\n3. Add rate limits.\n4. Verify the hashes of the model files.\n\nTreat it like any internal payments service. **Keep Ollama on 127.0.0.1, or put it behind authentication and a firewall.**",
+   "refs": [
+    {
+     "title": "Detecting exposed LLM servers: a Shodan case study on Ollama (Cisco, Sep 2025)",
+     "url": "https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Prove that your server is private",
+    "minutes": 5,
+    "steps": [
+     "Run `lsof -nP -iTCP:11434 -sTCP:LISTEN` to see the address that Ollama listens on.",
+     "Run `curl -s http://127.0.0.1:11434/api/version`.",
+     "Try it from your network address: `curl -s --max-time 3 http://$(ipconfig getifaddr en0):11434/api/version || echo \"not reachable from the network\"`.",
+     "Check the hash of a model file: `B=$(ls -S ~/.ollama/models/blobs/sha256-* | head -1); shasum -a 256 \"$B\"; basename \"$B\"`."
+    ],
+    "expect": "`lsof` shows `ollama` listening on `127.0.0.1:11434`. The first `curl` prints a version, such as `{\"version\":\"0.40.11\"}`, and the second prints `not reachable from the network`. The hash from `shasum` matches the hex in the file name of the blob. This check tells you that nobody changed the model file.",
+    "code": null
+   },
+   "next": "The model now runs on your own Mac, but it does not know your task yet. In w11d3, you find out if fine-tuning is the right repair."
+  }
+ ],
+ "analogy": "Running a model is like hosting a database. The weights are the data files on disk. The KV cache is the memory that each open connection holds while it works. A big data file can fit, and too many busy connections can still run you out of memory. The analogy breaks on growth. The memory of a connection stays fairly flat, while a KV cache grows with every token that the request reads.",
+ "diagram": "<svg viewBox=\"0 0 520 214\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Memory for a local model is the weights plus a KV cache that grows with context and parallel requests\"><rect class=\"bx\" x=\"16\" y=\"26\" width=\"170\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"101.0\" y=\"49.0\" font-size=\"13\" text-anchor=\"middle\">Parameters</text><text class=\"t\" x=\"101.0\" y=\"65.0\" font-size=\"11\" text-anchor=\"middle\">for example 8 billion</text><rect class=\"bxt\" x=\"210\" y=\"26\" width=\"130\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"275.0\" y=\"49.0\" font-size=\"13\" text-anchor=\"middle\">Weights</text><text class=\"tk\" x=\"275.0\" y=\"65.0\" font-size=\"11\" text-anchor=\"middle\">x bytes per weight</text><rect class=\"bx\" x=\"16\" y=\"112\" width=\"170\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"101.0\" y=\"135.0\" font-size=\"13\" text-anchor=\"middle\">Context x requests</text><text class=\"t\" x=\"101.0\" y=\"151.0\" font-size=\"11\" text-anchor=\"middle\">num_ctx, parallel</text><rect class=\"bxg\" x=\"210\" y=\"112\" width=\"130\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"275.0\" y=\"135.0\" font-size=\"13\" text-anchor=\"middle\">KV cache</text><text class=\"tk\" x=\"275.0\" y=\"151.0\" font-size=\"11\" text-anchor=\"middle\">grows per token</text><rect class=\"bxo\" x=\"366\" y=\"68\" width=\"140\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"436.0\" y=\"92.0\" font-size=\"13\" text-anchor=\"middle\">Total memory</text><text class=\"tk\" x=\"436.0\" y=\"108.0\" font-size=\"11\" text-anchor=\"middle\">must fit RAM or GPU</text><line class=\"ln\" x1=\"186\" y1=\"51\" x2=\"207\" y2=\"51\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"186\" y1=\"137\" x2=\"207\" y2=\"137\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"340\" y1=\"51\" x2=\"363\" y2=\"82\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"340\" y1=\"137\" x2=\"363\" y2=\"108\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"198\" font-size=\"11\" text-anchor=\"middle\">Too big? Use a smaller quantization, a shorter context or fewer parallel requests</text></svg>",
+ "diagram_caption": "Weights take parameters times bytes per weight. The KV cache grows with the context and with parallel requests. Together they must fit in RAM or in GPU memory.",
+ "worked": {
+  "title": "Will a 14B model fit on a 16 GB laptop?",
+  "steps": [
+   {
+    "say": "A teammate wants a 14B model at 4-bit with a context of 32k on a 16 GB laptop. Use an example shape for 14B: 48 layers, 8 key-value heads, a head size of 128. Real values come from the config of the model."
+   },
+   {
+    "say": "Weights first. At the 4.89 bits per weight of Q4_K_M, 14 billion weights take 14 × 4.89 / 8, about 8.6 GB."
+   },
+   {
+    "say": "Now the cache. Per token it is 2 × 48 × 8 × 128 × 2 bytes, about 197 KB. At 32,768 tokens, that makes about 6.4 GB. With these numbers in `w11/mem_math.py`, the script prints:",
+    "code": "KV cache: 6.4 GB for 32,768 tokens x 1 request(s)\nq4_K_M  weights   8.6 GB   weights + cache  15.0 GB\ncontext   4,096: cache   0.8 GB per request\n",
+    "lang": "text"
+   },
+   {
+    "say": "Add them: about 15 GB. The laptop also runs the operating system, an IDE and a browser, so the model does not fit. Ollama spills part of the model to the CPU, and `ollama ps` shows a CPU/GPU split."
+   },
+   {
+    "say": "Pick a fix. At a context of 8k, the cache drops to about 1.6 GB, for about 10 GB in total. If you truly need the long context, a `q8_0` cache halves it to about 3.2 GB, for about 11.8 GB. Ask first whether RAG can send less text instead."
+   },
+   {
+    "say": "Check the prediction. Run `NUM_CTX=8192 uv run python w11/ollama_native.py`, then run `ollama ps`. Make sure that the model shows `100% GPU`."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/mem_math.py",
+   "src": "# w11/mem_math.py\n# Rough memory needed to run a model locally: weights + KV cache.\n# Leave room for macOS and your other apps: on the 32 GB test Mac, macOS lets the GPU use about 25 GiB.\nPARAMS_B = 8.0                           # billions of parameters\nLAYERS, KV_HEADS, HEAD_DIM = 32, 8, 128  # an example 8B shape; read yours from the model's config.json\nCONTEXT = 32_768                         # tokens per request (num_ctx)\nPARALLEL = 1                             # requests at once (OLLAMA_NUM_PARALLEL)\nKV_BYTES = 2                             # f16 cache; q8_0 is about 1, q4_0 about 0.5\nBITS = {\"bf16\": 16, \"q8_0\": 8.5, \"q4_K_M\": 4.89}   # bits per weight, from llama.cpp's table\n\n\ndef weights_gb(bits):\n    return PARAMS_B * 1e9 * bits / 8 / 1e9\n\n\ndef kv_cache_gb(context, parallel):\n    per_token = 2 * LAYERS * KV_HEADS * HEAD_DIM * KV_BYTES   # 2 = one K and one V per layer\n    return per_token * context * parallel / 1e9\n\n\nkv = kv_cache_gb(CONTEXT, PARALLEL)\nprint(f\"KV cache: {kv:.1f} GB for {CONTEXT:,} tokens x {PARALLEL} request(s)\")\nfor name, bits in BITS.items():\n    w = weights_gb(bits)\n    print(f\"{name:7} weights {w:5.1f} GB   weights + cache {w + kv:5.1f} GB\")\nfor ctx in (4_096, 32_768, 131_072):\n    print(f\"context {ctx:>7,}: cache {kv_cache_gb(ctx, PARALLEL):5.1f} GB per request\")\n",
+   "run": "uv run python w11/mem_math.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/ollama_native.py",
+   "src": "# w11/ollama_native.py\n# Call Ollama's own API to set the context size for one request, then see speed and memory.\n# Ollama's own API takes num_ctx and keep_alive per request, so this uses /api/chat directly.\n#   uv run python w11/ollama_native.py          or   NUM_CTX=32768 uv run python w11/ollama_native.py\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nimport json\nimport os\nimport urllib.request\n\nBASE = \"http://localhost:11434\"\nMODEL = os.getenv(\"MODEL\", \"qwen3.5:4b\")\nNUM_CTX = int(os.getenv(\"NUM_CTX\", \"8192\"))   # context window for this request; the default is about 4k\nKEEP_ALIVE = os.getenv(\"KEEP_ALIVE\", \"10m\")   # how long the model stays loaded after the call (\"0\" unloads it)\n\n\ndef call(path, body=None):\n    data = json.dumps(body).encode() if body is not None else None   # no body means GET\n    req = urllib.request.Request(BASE + path, data=data, headers={\"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=300) as r:\n        return json.load(r)\n\n\nout = call(\"/api/chat\", {\n    \"model\": MODEL,\n    \"messages\": [{\"role\": \"user\", \"content\": \"In two sentences, what is an autopay grace period?\"}],\n    \"stream\": False,\n    \"think\": False,                           # qwen3.5 thinks by default; answer directly\n    \"keep_alive\": KEEP_ALIVE,\n    \"options\": {\"num_ctx\": NUM_CTX, \"temperature\": 0},\n})\nprint(out[\"message\"][\"content\"].strip())\nsecs = out[\"eval_duration\"] / 1e9            # Ollama reports durations in nanoseconds\nprint(f\"prompt tokens {out.get('prompt_eval_count', 0)}, reply tokens {out['eval_count']}, \"\n      f\"{out['eval_count'] / secs:.1f} tokens/s, load {out.get('load_duration', 0) / 1e9:.2f} s\")\n\nfor m in call(\"/api/ps\")[\"models\"]:          # the same data `ollama ps` prints\n    on_gpu = m[\"size_vram\"] / m[\"size\"] if m[\"size\"] else 0\n    print(f\"{m['name']}: {m['size'] / 1e9:.1f} GB loaded, {on_gpu:.0%} on GPU, context {m.get('context_length', '?')}\")\n",
+   "run": "NUM_CTX=8192 uv run python w11/ollama_native.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/quant_groups.py",
+   "src": "# w11/quant_groups.py\n\"\"\"4-bit quantization of one weight matrix: one scale for the whole tensor, or one scale per group.\nReal weights have a few large outliers, so the script adds some. Then it sizes an 8B model.\nRun: uv run python w11/quant_groups.py\n     uv run python w11/quant_groups.py --outliers 0\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nOUTLIERS = arg(\"--outliers\", 20)                  # weights 25 times larger than usual\nrng = np.random.default_rng(0)\nw = rng.normal(0, 0.02, size=(1024, 1024))\nspots = rng.choice(w.size, OUTLIERS, replace=False)\nw.flat[spots] = rng.choice([-0.5, 0.5], OUTLIERS)\nnormal = np.ones(w.size, dtype=bool)\nnormal[spots] = False\n\n\ndef quantize(w, group):\n    \"\"\"Symmetric 4-bit: 15 levels from -7 to 7, and one 16-bit scale per group.\"\"\"\n    flat = w.reshape(-1, group)\n    scale = np.abs(flat).max(axis=1, keepdims=True) / 7\n    q = np.clip(np.round(flat / scale), -7, 7)\n    return (q * scale).reshape(w.shape), q.reshape(-1), 4 + 16 / group\n\n\nprint(f\"1,048,576 weights, {OUTLIERS} outliers, 4-bit levels\\n\")\nfor name, group in [(\"per tensor\", w.size), (\"group 128\", 128), (\"group 32\", 32)]:\n    back, q, bits = quantize(w, group)\n    err = np.abs(back - w).reshape(-1)[normal].mean() / np.abs(w).reshape(-1)[normal].mean()\n    zeros = (q[normal] == 0).mean()\n    print(f\"{name:10}  bits per weight {bits:6.3f}  error on normal weights {err:6.1%}  rounded to 0: {zeros:5.1%}\")\n\nprint(\"\\nAn 8B model (8.03 billion weights) at several widths, scales included:\")\nfor label, bits in [(\"bf16\", 16), (\"8-bit\", 8), (\"Q4_K_M\", 4.89), (\"4-bit, group 128\", 4.125), (\"Q2_K\", 3.16)]:\n    print(f\"  {label:16} {bits:6.3f} bits  {8.03e9 * bits / 8 / 1e9:5.1f} GB\")\n",
+   "run": "uv run python w11/quant_groups.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/moe_router.py",
+   "src": "# w11/moe_router.py\n\"\"\"A toy top-2 router: 8 experts and 1,000 tokens. It counts the load on each expert,\nthen nudges a bias until the load is even. Last, it counts Mixtral's total and active parameters.\nRun: uv run python w11/moe_router.py\n     uv run python w11/moe_router.py --skew 0\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nE, K, D, TOKENS = 8, 2, 16, 1_000     # experts, experts per token, numbers per token, tokens\nSKEW = arg(\"--skew\", 1.5)             # extra score for experts 0 and 1, as in a router that is out of balance\nrng = np.random.default_rng(0)\nx = rng.normal(size=(TOKENS, D))\nW = rng.normal(size=(D, E)) / np.sqrt(D)\nbias = np.zeros(E)\nbias[:2] = SKEW\n\n\ndef route(bias):\n    logits = x @ W + bias\n    top = np.argsort(-logits, axis=1)[:, :K]                  # the 2 best experts for each token\n    picked = np.take_along_axis(logits, top, axis=1)\n    mix = np.exp(picked) / np.exp(picked).sum(axis=1, keepdims=True)   # weights for the 2 outputs\n    load = np.bincount(top.ravel(), minlength=E) / (TOKENS * K)\n    return load, mix\n\n\ndef show(label, load):\n    print(label)\n    for e, share in enumerate(load):\n        print(f\"   expert {e}: {share:5.1%} {'#' * int(share * 100)}\")\n\n\nload, mix = route(bias)\nshow(f\"Load per expert, skew {SKEW}:\", load)\nprint(f\"   token 0 mixes its 2 experts with weights {mix[0].round(2).tolist()}\")\n\nbalance_bias = np.zeros(E)\nfor _ in range(200):                                           # lower the bias of busy experts, raise idle ones\n    load, _ = route(bias + balance_bias)\n    balance_bias -= 0.5 * (load - 1 / E)\nshow(\"\\nAfter a balance bias:\", load)\n\nd, ffn, layers, vocab, kv = 4096, 14336, 32, 32000, 1024      # Mixtral 8x7B config\nexpert = 3 * d * ffn\nshared = layers * (2 * d * d + 2 * d * kv) + 2 * vocab * d     # attention and embeddings run for every token\ntotal = layers * 8 * expert + shared\nactive = layers * 2 * expert + shared\nprint(f\"\\nMixtral 8x7B: total {total / 1e9:.1f}B parameters, active per token {active / 1e9:.1f}B\")\n",
+   "run": "uv run python w11/moe_router.py"
+  }
+ ],
+ "kotlin": "The Ollama extension of Quarkus LangChain4j can manage the model for you. In dev mode, its Dev Services pull the models that you configure. They also start an `ollama/ollama` container if Ollama does not run. On a Mac, keep the Ollama app running instead: a container runs in a Linux VM, and it cannot use the Apple GPU. You set the model and the context in properties:\n\n```properties\nquarkus.langchain4j.ollama.chat-model.model-id=qwen3.5:4b\nquarkus.langchain4j.ollama.chat-model.model-options.num-ctx=8192\nquarkus.langchain4j.ollama.timeout=60s\n\n```\n\nSpring AI has a `pull-model-strategy` setting, which is `never` by default. Its docs advise against auto-pull in production, because it slows the start. For a model inside the JVM itself, the Jlama integration of LangChain4j runs small models in pure Java. It needs the preview features of Java 21 and the Vector API. Check the current docs for the exact property names.",
+ "mistake": "The usual mistake: you size a model by its download size alone. The file holds only the weights. Every request adds a KV cache that grows with the context, and parallel requests multiply it. Add the cache before you pick a model or raise `num_ctx`, and confirm with `ollama ps`.",
+ "tie_in": "A local model server is a service like any other in your stack. Give it the same review as a new database. Ask who can reach the port and how much memory it needs at peak load. Also ask what happens when it restarts cold. Write those three answers in the README of the service.",
+ "task": {
+  "title": "Size and tune your own setup",
+  "steps": [
+   "Note the total memory of your Mac (Apple menu, About This Mac). On Apple Silicon, the GPU shares it.",
+   "Find the layer count, the key-value heads and the head size of `qwen3.5:4b` or another model that you use. Read them in its `config.json` on Hugging Face or in `ollama show -v`.",
+   "Put those numbers in `w11/mem_math.py`, and predict the memory at a context of 4k and of 16k.",
+   "Run `NUM_CTX=4096 uv run python w11/ollama_native.py`, then `ollama ps`. Write down the size and the GPU share.",
+   "Do it again with `NUM_CTX=16384`, and compare with your prediction.",
+   "Run `KEEP_ALIVE=0 uv run python w11/ollama_native.py` twice, and compare the load time of the two calls.",
+   "Run `lsof -nP -iTCP:11434 -sTCP:LISTEN`, and make sure that Ollama listens only on 127.0.0.1.",
+   "Commit your work: `git add -A && git commit -m \"w11d2\"`."
+  ],
+  "hints": [
+   "`ollama ps` shows the loaded size, which includes the cache. `ollama list` shows only the file.",
+   "Use the key-value heads, which are often fewer than the attention heads. Count only the layers that keep a cache. In qwen3.5, that is 8 of 32.",
+   "If a CPU/GPU split appears, lower `num_ctx` first."
+  ],
+  "done_when": "Your predicted memory is within about 20% of what `ollama ps` shows. You also know the largest context that your laptop handles with ease."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you check whether a model fits on a laptop before you download it. Mention the weights and the KV cache.",
+  "answer": "First I size the weights: the parameters times the bytes per weight, so an 8B model is about 16 GB in bf16 and about 5 GB at 4-bit. Then I add the KV cache, which grows with every token of context and with each parallel request. For an example 8B shape, 32k tokens add about 4.3 GB. If the total is near the share of memory for the GPU, I lower the context, pick a smaller quantization or use a q8_0 cache, and I confirm with ollama ps."
+ },
+ "recap": [
+  "On a Mac, use Ollama by default, MLX for training and LM Studio as a GUI. vLLM serves many users on Linux GPUs.",
+  "Weight memory is parameters times bytes per weight: about 2 in bf16, about 0.5 at 4-bit.",
+  "The KV cache grows with the context, and parallel requests multiply it.",
+  "The default context of Ollama is about 4k on smaller GPUs. Raise it on purpose.",
+  "4-bit weights are usually close to 8-bit quality, but test on your own cases.",
+  "Keep Ollama on 127.0.0.1, or behind authentication and a firewall."
+ ],
+ "check": [
+  {
+   "q": "You raise `num_ctx` from 4k to 64k, and you set `OLLAMA_NUM_PARALLEL=4`. What happens to the cache memory?",
+   "options": [
+    "Nothing, because context is free until a request uses it",
+    "The weights grow 16 times, and the cache stays the same size",
+    "It halves, because the four requests share one cache between them",
+    "It grows about 64 times: 16 times the context, times 4 requests"
+   ],
+   "answer": 3,
+   "why": "The cache scales with the context length, and Ollama gives each parallel request its own cache."
+  },
+  {
+   "q": "`ollama ps` shows \"35%/65% CPU/GPU\". What does it tell you, and what do you try first?",
+   "options": [
+    "Part of the model spilled into system RAM, so lower the context or use a smaller quantization",
+    "The model is fully on the GPU and healthy, and the CPU part only runs the tokenizer and the sampler",
+    "Ollama downloads the model, and the numbers show how much of it is on disk",
+    "You must restart Ollama, because the GPU driver lost part of the model in memory"
+   ],
+   "answer": 0,
+   "why": "A split means that the model did not fit on the GPU. A smaller cache or smaller weights bring it back."
+  },
+  {
+   "q": "A teammate says that 4-bit ruins quality, so you must always use F16 locally. What is the best reply?",
+   "options": [
+    "Agreed: 4-bit always fails on numbers, so F16 is the only safe choice for amounts",
+    "Studies found 4-bit weights close to 8-bit, so we test 4-bit on our own cases before we decide",
+    "Use 2-bit instead, because it is faster, and studies found its quality loss about the same as 4-bit",
+    "Quality does not depend on precision at all, so pick whatever fits in memory first"
+   ],
+   "answer": 1,
+   "why": "A large study found 4-bit models with only quantized weights competitive with 8-bit, but your own eval decides."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Why is vLLM so much faster than a simple server when many users call it? Two ideas explain most of it.\n\nThe first idea is PagedAttention. [The vLLM post from 2023](https://vllm.ai/blog/2023-06-20-vllm) found a large waste in older servers. They lost 60 to 80% of their KV cache memory. The vLLM server stores the cache in small blocks instead, and w11d10 builds the block table by hand.\n\nWhy is \"4-bit\" really 4.1 to 4.9 bits? Each group of weights also stores a scale. Say that each group of 128 weights has one 16-bit scale. The scales add 16 / 128 = 0.125 bits, so the total is 4.125 bits per weight. With groups of 32, it is 4.5. The llama.cpp table lists `Q4_K_M` at 4.89 bits per weight for Llama 3.1 8B. K-quants also store scales for their scales, and `Q4_K_M` keeps some tensors at 6 bits.\n\nThe group size is a trade. Think of one ruler for a whole house, with marks set by the longest wall. A small shelf then gets no detail. In terms of weights, the ruler is the scale, and the long wall is an outlier:\n\n- One scale for a whole tensor is the cheapest. One outlier stretches the range, and most small weights round to 0.\n- Small groups follow the local range of the weights, at the cost of more scales.\n\nThree methods fight outliers in different ways:\n\n- [GPTQ](https://arxiv.org/abs/2210.17323) rounds one column at a time. It adjusts the other weights to make up for each rounding error, with second-order information.\n- [AWQ](https://arxiv.org/abs/2306.00978) finds the 1% of weights that matter most from the activations. It scales those channels up before it rounds.\n- GGUF K-quants in llama.cpp put small blocks inside super-blocks. An importance matrix (`--imatrix`) can guide them.\n\n`w11/quant_groups.py` shows the trade on one matrix with 20 outliers. With one scale for the whole tensor, 92.6% of the normal weights round to 0. With groups of 128, the error falls to 12.8%. One outlier ruins a shared scale, and small groups keep the damage local. The script also sizes an 8B model:\n\n- 16 bits: 16.1 GB\n- 8 bits: 8.0 GB\n- 4.89 bits (`Q4_K_M`): 4.9 GB\n- 4.125 bits (4-bit, groups of 128): 4.1 GB\n- 3.16 bits (`Q2_K`): 3.2 GB\n\nThe second idea is continuous batching. A GPU is most efficient when it works on many requests at once. Simple servers wait for a whole batch to finish. A continuous batcher adds new requests as soon as others finish, so the GPU stays busy. [The vLLM docs](https://docs.vllm.ai/en/latest/) list these features:\n\n- continuous batching\n- PagedAttention\n- chunked prefill\n- prefix caching\n- multi-LoRA serving, which w11d4 uses\n\nA detail matters in the cache formula: many models use fewer key-value heads than attention heads. Several query heads share one set of keys and values. This design is grouped-query attention, and it shrinks the cache. Multi-query attention keeps a single shared key-value head. With it, [the guide from Hugging Face](https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization) shows a cache for 16k tokens that falls from about 15 GB to under 400 MB.\n\nOne trap in vLLM: `llm.generate` does not apply the chat template, and `llm.chat` does. Send chat messages through `generate`, and a chat model sees raw text in the wrong format.\n\nAn interview answer to \"Ollama, llama.cpp or vLLM?\" names three uses:\n\n- Ollama for the convenience of a developer on one machine.\n- llama.cpp for portable GGUF inference, with offload to the CPU and the GPU.\n- vLLM for many users: PagedAttention, continuous batching, multi-LoRA and an API that is compatible with OpenAI.\n\nFor the visual intuition behind quantization, read [\"A Visual Guide to Quantization\" by Maarten Grootendorst](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization).\n\nOn Linux, the same Ollama commands work after `curl -fsSL https://ollama.com/install.sh | sh`. NVIDIA GPUs have separate video memory, so the weights and the cache must fit there.\n\nMixture-of-experts models change the memory math. A router sends each token to a few experts, so memory follows the total parameters, and speed follows the active ones. [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) has 47B parameters in total and 13B active. Plan memory for 47B, and expect a speed near that of a 13B model. `w11/moe_router.py` runs a router by hand. It shows a router out of balance, and the bias for each expert that [DeepSeek-V3](https://arxiv.org/abs/2412.19437) uses to fix it."
+ },
+ "sources": [
+  {
+   "title": "Ollama FAQ",
+   "url": "https://docs.ollama.com/faq"
+  },
+  {
+   "title": "Optimizing LLMs for speed and memory (Hugging Face)",
+   "url": "https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization"
+  },
+  {
+   "title": "llama.cpp quantize README",
+   "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md"
+  },
+  {
+   "title": "Detecting exposed LLM servers: a Shodan case study on Ollama (Cisco, Sep 2025)",
+   "url": "https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d8",
+   "idea": "The parameters of a model, or weights, are the numbers that it learned in training. \"8B\" means about 8 billion of them."
+  },
+  {
+   "id": "w02d5",
+   "idea": "In attention, each token looks back at earlier tokens through their keys and values. The KV cache saves those, so the model does not compute them again for every new token."
+  },
+  {
+   "id": "w02d3",
+   "idea": "The context window is the most tokens that a model can handle in one call. `num_ctx` in Ollama sets it, and the `llamacpp` runner cuts off text past it."
+  },
+  {
+   "id": "w11d1",
+   "idea": "Open-weight models publish their weights, so you can download them and run them on your own machine."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a model of 16 GB does not fit",
+   "How 4 bits can hold a weight",
+   "What a small file gains and loses",
+   "How the open chat takes memory",
+   "How to run the model with Ollama",
+   "How to keep the server private"
+  ],
+  "steps": [
+   {
+    "t": "Too large for the laptop",
+    "sec": 0,
+    "b": "Jack has a private list, so the model must run on his own laptop. This model has 8 billion weights, and each one normally takes 2 bytes. That makes 16 gigabytes, the full memory of the laptop, so the model does not fit.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The weights times the bytes per weight give the size of the file."
+    ]
+   },
+   {
+    "t": "Fewer bits for each weight",
+    "sec": 1,
+    "b": "For a T-shirt, Jack writes only a size, and the size chart gives the centimeters. The small file does the same: each weight becomes a small whole number, with a shared scale. Multiply back, and a small error stays, because the exact number is lost for good.",
+    "c": [
+     "warn",
+     "Watch out",
+     "One very large weight makes the steps too large. So each small group gets its own scale."
+    ]
+   },
+   {
+    "t": "Smaller, faster, almost as good",
+    "sec": 2,
+    "b": "With 4 bits, the file takes about 5 gigabytes, and now it fits. The small file is also faster: about 72 tokens in a second, up from 29. The loss of quality is small on average, so test the model with your own questions.",
+    "c": [
+     "tip",
+     "Tip",
+     "Q4 in a file name means about 4 bits for each weight."
+    ]
+   },
+   {
+    "t": "Room for the open chat",
+    "sec": 3,
+    "b": "The open chat needs memory too, and this part is called the KV cache. With a text of about 33,000 tokens, it takes about 4 gigabytes more. Together this makes about 9 gigabytes, so some room is left for his other programs.",
+    "c": [
+     "warn",
+     "Rule",
+     "Add the KV cache to the weights before you raise the context."
+    ]
+   },
+   {
+    "t": "Run it on your Mac",
+    "sec": 4,
+    "b": "Jack starts Ollama, and it loads the model into the memory. After 5 minutes without a request, it takes the model out again. If the model does not fit, one part runs on the slower CPU.",
+    "c": [
+     "tip",
+     "Tip",
+     "The command ollama ps shows where the model sits. Lower the context first."
+    ]
+   },
+   {
+    "t": "Keep the server private",
+    "sec": 5,
+    "b": "Ollama listens only to programs on the same laptop. One changed setting opens it to the network, and then strangers can use the model. Keep the door closed, and the list of Jack stays on his laptop.",
+    "c": [
+     "next",
+     "Rule",
+     "For a shared server, add a login, a firewall and rate limits."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Jack wants a model on his own laptop, because his list of names must not leave it. But the model needs all 16 GB of the memory. The same model also exists in a file of 5 GB.",
+ "video": "w11d2-concept"
+}

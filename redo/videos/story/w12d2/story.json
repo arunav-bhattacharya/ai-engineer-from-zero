@@ -1,0 +1,281 @@
+{
+ "slug": "w12d2-concept",
+ "lesson": "w12d2",
+ "title": "Design",
+ "claim": "Let the model propose a payment, and let the code check each money rule before money moves.",
+ "idea": "Zoe designs a helper that can pay bills. In a bank, a greeter sends you to a desk, a clerk fills in a form, and only the back office moves money. The helper has the same parts: a router, a workflow for the rules, one small agent for the bills, and an executor that checks each money rule in code.",
+ "map": [
+  [
+   "The router",
+   "The greeter at the door"
+  ],
+  [
+   "The policy path, a workflow",
+   "The information desk with the printed rules"
+  ],
+  [
+   "The agent",
+   "The clerk at the account desk"
+  ],
+  [
+   "The executor",
+   "The back office with the safe"
+  ],
+  [
+   "The approval",
+   "The signature on the form"
+  ]
+ ],
+ "limits": [
+  "A clerk understands the rules, but a model only predicts text. The video says so.",
+  "The decision record and the budget have no partner in the bank. They are flat.",
+  "The prices and the counts come from the page, read in October 2026. Prices change."
+ ],
+ "poster": "5.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Every part on the first day",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe and her plan with all parts at once. A test run fails, and nobody knows which part broke.",
+   "lines": [
+    "Zoe plans a helper for a bill payment app.",
+    "It must answer questions about the rules, look up bills, and prepare a payment.",
+    "She wants every part on the first day.",
+    "Then a test run fails. Which part broke?",
+    "With so many new parts, nobody can say."
+   ]
+  },
+  {
+   "title": "One layer at a time",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A stack of layers that grows from the bottom to the top. Traces stand beside it from the start.",
+   "lines": [
+    "So Zoe adds one layer at a time, and she measures after each one.",
+    "First comes the context: the text of the policy docs.",
+    "Then guardrails check what goes in and what comes out.",
+    "After them come a router and a cache.",
+    "The last layer is the write action, the one that moves money.",
+    "A mistake there costs the most.",
+    "Traces are not a late layer. They run from the first day."
+   ]
+  },
+  {
+   "title": "Three messages",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Three messages in the chat, and the question if each one needs an agent.",
+   "lines": [
+    "Now three messages come in.",
+    "How much is the late fee? What do I owe? And what is the weather today?",
+    "An agent is a model that uses tools in a loop and picks its own next step.",
+    "Does each of these messages need an agent?",
+    "Pause, and make a guess."
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "The desks of a bank",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A bank: a greeter at the door, the information desk, the account desk, the back office with the safe.",
+   "lines": [
+    "Zoe knows the answer from her bank.",
+    "At the door, a greeter asks what she needs and sends her to the right desk.",
+    "The information desk answers from the printed rules.",
+    "At the account desk, a clerk looks up her bills and fills in a payment form.",
+    "Only the back office moves money, and only with her signature."
+   ]
+  },
+  {
+   "title": "The bank is the helper",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "The same bank. Each part gets its name of the helper.",
+   "lines": [
+    "The greeter is the router: one cheap call that puts a label on each message.",
+    "The information desk is the policy path.",
+    "The account desk is the agent.",
+    "The back office is the executor, the only code that moves money.",
+    "Her signature is the approval of a person.",
+    "One thing is different.",
+    "A clerk understands the rules, but a model only predicts text."
+   ]
+  },
+  {
+   "title": "One workflow, one agent",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Three paths from the router: fixed steps, a loop with tools, a polite handoff.",
+   "lines": [
+    "Back to the software.",
+    "A question about a rule always has the same steps: search, answer, check.",
+    "The code sets these steps. This is a workflow.",
+    "A question about a bill is different, because the steps depend on the user and the data.",
+    "The model picks each next step. This is the agent.",
+    "Everything else gets a polite handoff, with no model call.",
+    "So Zoe needs only one small agent."
+   ]
+  },
+  {
+   "title": "Keep the agent small",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop of the agent with three tools and a hard limit of six calls.",
+   "lines": [
+    "This agent has only three tools.",
+    "Two of them read: the bills and the payment status.",
+    "The third one only requests a payment.",
+    "The model writes the request, and the code runs it.",
+    "The code also holds the loop, with a hard limit of six model calls."
+   ]
+  },
+  {
+   "title": "A payment that is too large",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The agent proposes 12,500 dollars. The prompt has a limit of 10,000.",
+   "lines": [
+    "Now the agent proposes a payment of twelve thousand five hundred dollars.",
+    "The prompt says: never pay more than ten thousand dollars.",
+    "Which part says no?",
+    "Pause, and make a guess."
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "A prompt is only a request",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: the prompt, which the model can ignore. Right: the check in code, which stops the payment.",
+   "lines": [
+    "The model follows the prompt most of the time.",
+    "This hides the problem until the day when the model does not follow it.",
+    "A check in the code is different, because the model cannot skip it.",
+    "The executor compares the amount with the limit, and it refuses the payment."
+   ]
+  },
+  {
+   "title": "Four money rules in code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The request passes four gates: amount, date, owner, approval. Then the payment runs once.",
+   "lines": [
+    "So Zoe puts four money rules in the code.",
+    "The amount: from one dollar to ten thousand dollars.",
+    "The date: not in the past, and not more than sixty days ahead.",
+    "The owner: the bill belongs to this user.",
+    "The approval: a person says yes in fifteen minutes or less.",
+    "If one check fails, no money moves."
+   ]
+  },
+  {
+   "title": "The back office reads the form",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same bank. The form goes to the back office and comes back. The safe stays closed.",
+   "lines": [
+    "The bank does the same.",
+    "The clerk can write any amount on the form.",
+    "But the back office checks the form against its own list of rules.",
+    "This amount is too high, so the form goes back, and the safe stays closed.",
+    "The clerk has no key to the safe.",
+    "Each part gets only the access that it needs. This is least privilege."
+   ]
+  },
+  {
+   "title": "Why this model?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "A reviewer asks for the reason of an old choice. Zoe starts a design doc.",
+   "lines": [
+    "Months later, a reviewer asks why the agent uses Haiku, the cheaper model.",
+    "Zoe made this choice long ago, and she does not remember the reason.",
+    "So she keeps two kinds of record.",
+    "The first is a design doc of one page.",
+    "It says why she builds the helper, what it does, and how.",
+    "It also says what is out of scope."
+   ]
+  },
+  {
+   "title": "A short note for each choice",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The decision record: context, decision, consequences, with a good and a bad one.",
+   "lines": [
+    "The second is an architecture decision record, a short note for one choice.",
+    "It gives the context, the decision, and the consequences.",
+    "Here the good one: Haiku is about twenty times cheaper for each turn.",
+    "And the bad one: wrong tool arguments are more likely.",
+    "Zoe writes both down, because a note with only good news reads like an advert."
+   ]
+  },
+  {
+   "title": "Never delete an old note",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The old note gets the mark superseded and a link to the new one.",
+   "lines": [
+    "What if the payment tests get worse, and Zoe moves to Sonnet?",
+    "She does not delete the old note.",
+    "She writes a new one, and she marks the old one as superseded.",
+    "Then she links the two, so the history of the choice stays."
+   ]
+  },
+  {
+   "title": "Price it before you build",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The sum of one test run: 200 cases, tokens in and out, the cost on two models.",
+   "lines": [
+    "One question is left: what does it cost?",
+    "Zoe finds the price of one test run before she builds the agent.",
+    "She takes two hundred cases.",
+    "Each case has about six thousand tokens in and five hundred tokens out.",
+    "Output is more expensive: each output token costs five times as much as an input token.",
+    "On Sonnet, the run costs about three dollars and forty cents.",
+    "On Haiku, the same run costs about seventeen cents."
+   ]
+  },
+  {
+   "title": "From a guess to a budget",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The budget table of the script: one turn and one month, for three models.",
+   "lines": [
+    "A small script does the same sum for one chat turn and for one month.",
+    "The token counts are guesses at first.",
+    "When the traces give real counts, Zoe puts them in.",
+    "A local model costs nothing for each token.",
+    "So it does the work of the router and of the policy path."
+   ]
+  },
+  {
+   "title": "What to remember",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Five cards, one for each idea. Then the lab.",
+   "lines": [
+    "The whole design now fits on one page.",
+    "Add one layer at a time, with the write action last.",
+    "Use a workflow where you know the steps, and a small agent only where you do not.",
+    "Put each money rule in code.",
+    "Write each choice down, with its bad side too.",
+    "Know the price before you build.",
+    "In the lab, a script checks your own design, and it shows what is still missing."
+   ]
+  }
+ ],
+ "fine": [
+  "thing",
+  "nothing",
+  "missing",
+  "ending"
+ ]
+}

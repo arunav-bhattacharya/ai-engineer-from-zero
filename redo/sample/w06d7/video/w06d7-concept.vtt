@@ -1,0 +1,298 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.649
+Kate has a job interview, and she gets one question.
+
+00:00:04.349 --> 00:00:06.345
+Your RAG bot gives wrong answers.
+
+00:00:07.045 --> 00:00:08.042
+How do you improve it?
+
+00:00:08.742 --> 00:00:14.298
+A RAG bot searches your docs, and a model answers from the pieces of text that it finds.
+
+00:00:14.998 --> 00:00:17.383
+Kate knows many ways to repair such a bot.
+
+00:00:18.083 --> 00:00:22.273
+But if she names them all, she only shows that she can remember a list.
+
+00:00:22.973 --> 00:00:25.861
+How does she show that she can choose the right one?
+
+00:00:26.561 --> 00:00:27.899
+Keep that question in mind.
+
+00:00:30.099 --> 00:00:32.762
+Kate starts with a measurement, and not with a repair.
+
+00:00:33.462 --> 00:00:36.745
+She collects twenty to thirty real questions from the logs.
+
+00:00:37.445 --> 00:00:40.243
+For each question, she notes the doc that holds the answer.
+
+00:00:40.943 --> 00:00:43.472
+Now each later step has a number to beat.
+
+00:00:45.672 --> 00:00:47.227
+Then she walks through the search.
+
+00:00:47.927 --> 00:00:50.296
+The bot turns a follow-up into a full question.
+
+00:00:50.996 --> 00:00:53.541
+It keeps only the docs that this user can see.
+
+00:00:54.241 --> 00:00:58.699
+It searches wide, by keywords and by meaning, and it joins the two lists.
+
+00:00:59.399 --> 00:01:02.529
+If the numbers support it, a second model sorts the results again.
+
+00:01:03.229 --> 00:01:04.744
+This is called reranking.
+
+00:01:06.944 --> 00:01:08.169
+Last comes the answer.
+
+00:01:08.869 --> 00:01:10.631
+The bot refuses when nothing fits.
+
+00:01:11.331 --> 00:01:15.785
+If not, it answers and names its sources, and code checks that these sources exist.
+
+00:01:16.485 --> 00:01:17.978
+It also logs every step.
+
+00:01:18.678 --> 00:01:20.943
+Say these steps aloud until you need no notes.
+
+00:01:21.643 --> 00:01:24.479
+Measure first, and measure again after every change.
+
+00:01:26.679 --> 00:01:28.683
+Now Kate gets one wrong answer.
+
+00:01:29.383 --> 00:01:33.492
+Before she changes any code, she asks a single question: where is the right text?
+
+00:01:34.192 --> 00:01:35.526
+Three answers are possible.
+
+00:01:36.226 --> 00:01:39.104
+If no doc has the text, she writes the doc.
+
+00:01:39.804 --> 00:01:44.550
+If a doc has it, but the search did not bring it to the model, she repairs the search.
+
+00:01:45.250 --> 00:01:49.106
+If the model had it and still failed, she repairs the answer step.
+
+00:01:51.306 --> 00:01:54.083
+Kate knows this way of work from her own car.
+
+00:01:54.783 --> 00:01:58.864
+One day the car made a loud noise, so she drove it to a mechanic.
+
+00:01:59.564 --> 00:02:01.793
+He did not change every part of the car.
+
+00:02:02.493 --> 00:02:05.393
+He asked one question: when does the noise come?
+
+00:02:06.093 --> 00:02:08.321
+It came only when Kate used the brakes.
+
+00:02:09.021 --> 00:02:13.116
+So he looked at the brakes first, and he found a worn brake pad.
+
+00:02:15.316 --> 00:02:19.162
+In the bot, the symptom is the noise, and the stage is the part.
+
+00:02:19.862 --> 00:02:21.709
+Then the symptom points to the repair.
+
+00:02:22.409 --> 00:02:24.371
+The bot misses an exact error code?
+
+00:02:25.071 --> 00:02:26.240
+Add a keyword search.
+
+00:02:26.940 --> 00:02:28.899
+The right text comes only in place eight?
+
+00:02:29.599 --> 00:02:31.254
+Search wider, and rerank.
+
+00:02:31.954 --> 00:02:33.466
+The bot invents sources?
+
+00:02:34.166 --> 00:02:34.944
+Check them in code.
+
+00:02:37.144 --> 00:02:39.686
+Some faults start before the search runs.
+
+00:02:40.386 --> 00:02:44.479
+An old page can still be in the index, or an answer can sit across two pieces.
+
+00:02:45.179 --> 00:02:47.826
+No search can find a page that nobody wrote.
+
+00:02:50.026 --> 00:02:51.856
+The interviewer goes on with the next question.
+
+00:02:52.556 --> 00:02:54.363
+Does reranking help every search?
+
+00:02:55.063 --> 00:02:56.721
+Pause, and make a guess.
+
+00:02:59.721 --> 00:03:01.031
+What is the honest answer?
+
+00:03:01.731 --> 00:03:04.324
+The honest answer is that it depends on your data.
+
+00:03:05.024 --> 00:03:08.835
+One study, from Anthropic, saw that reranking cut the failures of the search.
+
+00:03:09.535 --> 00:03:13.036
+Another study saw that reranking hurt a search that was already strong.
+
+00:03:15.236 --> 00:03:17.291
+Kate does not choose the study that she likes.
+
+00:03:17.991 --> 00:03:19.515
+She names both results.
+
+00:03:20.215 --> 00:03:24.195
+She says what differs between them: here, how strong the first search was.
+
+00:03:24.895 --> 00:03:27.126
+Then she says how she measures it.
+
+00:03:27.826 --> 00:03:31.883
+She runs her own questions with reranking and without it, and she compares the scores.
+
+00:03:32.583 --> 00:03:35.463
+The same three steps work for every topic where experts disagree.
+
+00:03:36.163 --> 00:03:39.534
+Name both results, say what differs, and say how you measure it.
+
+00:03:41.734 --> 00:03:46.286
+Kate also explains why her fixes work, because each one uses an older idea.
+
+00:03:46.986 --> 00:03:49.864
+From the lessons on prompts, she takes the source ids.
+
+00:03:50.564 --> 00:03:53.196
+She also takes one exact sentence for a refusal.
+
+00:03:53.896 --> 00:03:56.580
+Code can find that sentence, because it never changes.
+
+00:03:57.280 --> 00:04:00.717
+And a model gives less attention to text in the middle of a long prompt.
+
+00:04:01.417 --> 00:04:03.031
+That is one reason to rerank.
+
+00:04:05.231 --> 00:04:08.188
+From the first RAG lessons, she takes a lowest score for the search.
+
+00:04:08.888 --> 00:04:11.164
+Below that score, the bot refuses.
+
+00:04:11.864 --> 00:04:15.051
+Her work also helps with the next step, the evals.
+
+00:04:15.751 --> 00:04:18.874
+An eval is a repeatable test for an AI feature.
+
+00:04:19.574 --> 00:04:22.425
+The questions in her log become the start of a test set.
+
+00:04:24.625 --> 00:04:25.689
+One limit stays.
+
+00:04:26.389 --> 00:04:28.411
+Code can check that a source exists.
+
+00:04:29.111 --> 00:04:32.250
+It takes an eval to check that the source supports the answer.
+
+00:04:34.450 --> 00:04:36.248
+Some questions need another tool.
+
+00:04:36.948 --> 00:04:39.589
+A user asks how many bills are overdue.
+
+00:04:40.289 --> 00:04:43.642
+The search brings back a few rows, but a count needs every row.
+
+00:04:44.342 --> 00:04:46.182
+So the bot needs a database query.
+
+00:04:46.882 --> 00:04:50.042
+The model writes that query, and code puts walls around it.
+
+00:04:50.742 --> 00:04:53.997
+It can only read, and it has a limit on rows and time.
+
+00:04:56.197 --> 00:04:58.188
+The second tool is a framework.
+
+00:04:58.888 --> 00:05:04.078
+It saves about half of the code, but it hides choices, such as how many pieces the model reads.
+
+00:05:04.778 --> 00:05:06.773
+Kate checks these choices before she uses it.
+
+00:05:07.473 --> 00:05:10.410
+The third is a cache, a store of earlier answers.
+
+00:05:11.110 --> 00:05:14.224
+An old answer is safe only when three things are true.
+
+00:05:14.924 --> 00:05:16.416
+The question is close enough.
+
+00:05:17.116 --> 00:05:18.692
+The reader has the same rights.
+
+00:05:19.392 --> 00:05:21.198
+And each source is still current.
+
+00:05:23.398 --> 00:05:26.072
+Each new technique adds time, cost and parts.
+
+00:05:26.772 --> 00:05:28.964
+Add one only when a failure asks for it.
+
+00:05:31.164 --> 00:05:32.822
+Kate does not list every fix.
+
+00:05:33.522 --> 00:05:35.130
+She shows how she chooses one.
+
+00:05:35.830 --> 00:05:37.693
+Measure first, on real questions.
+
+00:05:38.393 --> 00:05:43.438
+For each wrong answer, ask where the right text is, because that names the stage to repair.
+
+00:05:44.138 --> 00:05:47.749
+When studies disagree, name both, and measure on your own data.
+
+00:05:48.449 --> 00:05:51.246
+And add a new technique only for a failure that you saw.
+
+00:05:51.946 --> 00:05:53.601
+Now go to the lab on the page.
+
+00:05:54.301 --> 00:05:59.180
+Rebuild the core of the search from memory, and run the check until all nine tests pass.

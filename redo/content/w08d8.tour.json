@@ -1,0 +1,112 @@
+{
+ "lesson": "w08d8",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d8.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One search, no account",
+   "beats": [
+    {
+     "text": "Olivia asks if the bot will try her failed payment again."
+    },
+    {
+     "text": "The bot searches the help docs once, and it finds the retry rule."
+    },
+    {
+     "text": "But it never looks at her payment, so she gets half of an answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A pipeline fixes the path. An agent picks it."
+   ]
+  },
+  {
+   "title": "A router picks the path",
+   "beats": [
+    {
+     "text": "Now a small first call, the router, reads her message."
+    },
+    {
+     "text": "A question about the rules gets only the search of the docs."
+    },
+    {
+     "text": "Her message names her payment, so the agent can read her payments too."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "When the router is unsure, it picks the docs."
+   ]
+  },
+  {
+   "title": "The model writes the search",
+   "beats": [
+    {
+     "text": "The model now writes the search words itself."
+    },
+    {
+     "text": "If the best score is under 0.5, the search gives back only a warning.",
+     "say": "If the best score is under zero point five, the search gives back only a warning."
+    },
+    {
+     "text": "That stops very little: a question about the weather scores 0.56.",
+     "say": "That stops very little: a question about the weather scores zero point five six."
+    },
+    {
+     "text": "For Olivia, the agent needs the state of her payment before the rule."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Weak text invites a guess. Give back none."
+   ]
+  },
+  {
+   "title": "Gates before the reply",
+   "beats": [
+    {
+     "text": "The agent reads her payment, and it failed."
+    },
+    {
+     "text": "Then the agent stops, and it never searches for the retry rule."
+    },
+    {
+     "text": "Three gates check the reply, but one lookup is enough to pass."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "A gate stops only what it checks."
+   ]
+  },
+  {
+   "title": "Count both bots",
+   "beats": [
+    {
+     "text": "Both bots now answer the same 21 test questions.",
+     "say": "Both bots now answer the same twenty-one test questions."
+    },
+    {
+     "text": "The pipeline passes 18, with one model call for each.",
+     "say": "The pipeline passes eighteen, with one model call for each."
+    },
+    {
+     "text": "The agent passes 13 to 16, with about 4 calls.",
+     "say": "The agent passes thirteen to sixteen, with about four calls."
+    },
+    {
+     "text": "So the pipeline gets the questions about rules, and the agent gets Olivia after a repair."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Use an agent where the steps depend on the answers."
+   ]
+  }
+ ]
+}

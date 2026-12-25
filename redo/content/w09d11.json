@@ -1,0 +1,514 @@
+{
+ "id": "w09d11",
+ "title": "A2A: agents talking to agents (with Google ADK)",
+ "minutes": 45,
+ "goal": "By the end, you can read an Agent Card, call a remote agent over A2A, and expose your own agent with safe limits.",
+ "guess": {
+  "q": "A partner company runs a bill-dispute agent. It asks follow-up questions and can take two days to finish. Your agent must hand cases to it. Which fits best?",
+  "options": [
+   "Wrap their agent as one MCP tool, and wait for the call to return the result",
+   "Copy their system prompt into your agent, so that your agent needs no call to them at all",
+   "Share one database table that both agents poll for new rows and status changes",
+   "Read their Agent Card, send a message over A2A, and follow the task that it returns"
+  ],
+  "answer": 3,
+  "why": "An MCP tool call suits a quick function that returns a result. A2A suits the long-running agent of another team, which keeps state. So you follow a task, in place of one call that stays open for two days."
+ },
+ "terms": [
+  {
+   "term": "A2A (Agent2Agent protocol)",
+   "plain": "An open standard for one agent to send work to another agent over HTTP, and to follow that work to the end."
+  },
+  {
+   "term": "Agent Card",
+   "plain": "A small JSON file that an agent publishes: who it is, what it can do, where to call it and how to log in."
+  },
+  {
+   "term": "Task",
+   "plain": "One piece of work in A2A, with an id and a state such as working, completed or failed."
+  },
+  {
+   "term": "Part",
+   "plain": "One piece of content in a message: text, a file, a link to a file, or structured data."
+  },
+  {
+   "term": "Artifact",
+   "plain": "An output of a task, such as an answer or a file, made of one or more parts."
+  },
+  {
+   "term": "Push notification",
+   "plain": "A call from the remote agent to your web address when a task changes, so you do not ask again and again."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Another team owns the agent",
+   "q": "The help agent belongs to another team. How does your coordinator call it?",
+   "body": "Daniel asks: \"Is there a fee if I pay by debit card?\" In w09d9, your coordinator called the help agent as a function. Now the docs team runs that agent as its own service, and it is not a tool. A tool that you serve over MCP (w09d1 and w09d2) is a function:\n\n| | A tool over MCP | The agent of another team |\n|---|---|---|\n| Time | A second or two | Can take minutes |\n| Owner | One agent uses it | Its own team and its own release cycle |\n| State | You call it, and it returns a result | Keeps state across turns, and can ask you for more input |\n| Inside | A function | You cannot see inside it, and you do not need to |\n\nA2A, the Agent2Agent protocol, is an open standard for the second column. One agent sends work to another agent and follows that work to the end. The [A2A docs](https://a2a-protocol.org/latest/topics/a2a-and-mcp/) put the split in two lines: \"MCP is vertical. It deepens a single agent.\" And: \"A2A is horizontal. It connects agents across that boundary.\"\n\nWith a plain web API, each team invents its own way to list skills, track a long job, ask a question and stream progress. So every caller writes new code for every agent. With A2A, one client can call any agent that speaks it.\n\nGoogle launched A2A in April 2025 and gave it to the Linux Foundation in June 2025. In August 2026, it became a hosted project of the [Agentic AI Foundation](https://aaif.io/blog/a2a-joins-aaif), the same home as MCP. The spec reached 1.0 in March 2026. Version 1.0.1, a bug-fix release from May 2026, is the [latest](https://github.com/a2aproject/A2A/releases).",
+   "refs": [
+    {
+     "title": "A2A and MCP: how they fit together",
+     "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A joins the Agentic AI Foundation (AAIF blog)",
+     "url": "https://aaif.io/blog/a2a-joins-aaif",
+     "kind": "read"
+    },
+    {
+     "title": "Google-backed A2A protocol gets a new home (Axios)",
+     "url": "https://axios.com/2026/08/17/a2a-agentic-ai-foundation-open-ai-standards",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Serve an ADK agent over A2A",
+    "minutes": 5,
+    "steps": [
+     "Use `envs/adk` from w09d6. If you skipped it, run `uv init --bare --no-workspace --name env-adk envs/adk`. Then run `uv add --project envs/adk \"google-adk[a2a]==2.13.0\" \"litellm>=1.106\" mcp`.",
+     "Save `w09/late_fee_agent.py` from The code. It uses `qwen3.5:4b` on Ollama, at no cost.",
+     "Run `uv run --project envs/adk uvicorn --app-dir w09 late_fee_agent:a2a_app --host 127.0.0.1 --port 8001`, and leave it open."
+    ],
+    "expect": "A few `[EXPERIMENTAL]` warnings that the A2A support of ADK \"is in experimental mode\". Then `Uvicorn running on http://127.0.0.1:8001`."
+   },
+   "next": "How does your coordinator learn what that agent can do?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.9"
+  },
+  {
+   "h": "Read the Agent Card",
+   "q": "How does your coordinator learn what that agent can do?",
+   "body": "Before the first call, your coordinator reads the Agent Card. It is a small JSON file that the agent serves at a fixed path: `/.well-known/agent-card.json`. It does for an agent what an OpenAPI file does for a web API: it lists what you can call.\n\nA card holds these fields ([spec](https://a2a-protocol.org/latest/specification/)). The last column is the card of the help agent:\n\n| Field | What it says | Help agent |\n|---|---|---|\n| `name`, `description`, `version` | Who the agent is, and its own release number | `billpay-help`, `1.0.0` |\n| `supportedInterfaces` | The URL, the binding (message style) and the protocol version | `https://help.example.com/a2a`, JSON-RPC, 1.0 |\n| `capabilities` | If it streams, and if it sends push notifications | It streams |\n| `skills` | What it can do, with example requests | Bill-pay policy questions, such as \"Is there a fee if I pay by debit card?\" |\n| `securitySchemes`, `securityRequirements` | How a caller must log in | A bearer token, a secret string that you send with each request |\n| `signatures` | An optional proof that nobody changed the card | |\n\nThe binding is JSON-RPC, gRPC or HTTP+JSON. gRPC is the remote-call system of Google, with compact binary messages.\n\nA card has two versions. Its `version` is the release of the agent, such as `1.0.0`. The `protocolVersion` is the A2A spec that it speaks, such as `1.0`. Clients also send an `A2A-Version` header on every request.\n\nClients find a card on the well-known path of the host, in a registry of agents, or from a card URL in the config. The spec asks servers to send `Cache-Control` and an `ETag` header. An ETag is a fingerprint of the current card. So a client can keep its copy, and skip the download when nothing changed.",
+   "refs": [
+    {
+     "title": "A2A specification (latest)",
+     "url": "https://a2a-protocol.org/latest/specification/",
+     "kind": "docs"
+    },
+    {
+     "title": "What is new in A2A 1.0",
+     "url": "https://a2a-protocol.org/latest/whats-new-v1/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Fetch an Agent Card with curl",
+    "minutes": 3,
+    "steps": [
+     "Run `curl -s localhost:8001/.well-known/agent-card.json | uv run python -m json.tool`.",
+     "Run `curl -si localhost:8001/.well-known/agent-card.json | grep -i etag`.",
+     "Find the `version` of the agent and the `protocolVersion`."
+    ],
+    "expect": "`\"name\": \"late_fee_agent\"`, a `supportedInterfaces` entry with `http://localhost:8001`, `JSONRPC` and `1.0`, `\"version\": \"0.0.1\"`, streaming true and two skills: `late_fee_agent` and `late_fee_agent-late_fee`. The second command shows an `etag:` header, so a caller can skip the download when nothing changed."
+   },
+   "next": "What comes back after you send a message?",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "One task, start to end",
+   "q": "What comes back after you send a message?",
+   "body": "A task comes back, and you follow it to its end. Your coordinator sends a message with the question of Daniel. The help agent replies with a task, id `t-81`, in the state `WORKING`. At the end, the task is `COMPLETED`. It holds one artifact, with the answer as a text part and its sources as a data part.\n\nThat call used the four nouns of A2A:\n\n| Noun | What it is | It has |\n|---|---|---|\n| Message | One turn | A role (user or agent), an id and a list of parts |\n| Task | The unit of work | An id, a state and a history |\n| Part | One piece of content | Text, raw bytes, a URL to a file, or JSON data |\n| Artifact | An output of a task, such as an answer | Parts |\n\nA very simple agent can reply with a plain message and keep no state. Most agents reply with a task. It moves through these states:\n\n- `SUBMITTED`, then `WORKING`: the agent accepted the task, then started it.\n- `INPUT_REQUIRED`: the agent needs more from you, such as an answer to a question.\n- `AUTH_REQUIRED`: the agent needs a credential, or the approval of a person, first.\n- `COMPLETED`, `FAILED`, `CANCELED` or `REJECTED`: the end states.\n\nYou get the result in one of four ways:\n\n| Way | How |\n|---|---|\n| Wait | `SendMessage` returns when the task ends or needs input |\n| Stream | `SendStreamingMessage` keeps the connection open and sends events with Server-Sent Events (SSE), one long HTTP response |\n| Get a call | A push notification is a POST from the agent to your webhook, a web address on your side |\n| Poll | Ask with `GetTask` |\n\nMany blog posts still show the 0.3 names, such as `message/send` and a `kind` field. Version 1.0 renamed the methods and removed `kind` ([what is new in 1.0](https://a2a-protocol.org/latest/whats-new-v1/)).",
+   "refs": [
+    {
+     "title": "A2A specification (latest)",
+     "url": "https://a2a-protocol.org/latest/specification/",
+     "kind": "docs"
+    },
+    {
+     "title": "What is new in A2A 1.0",
+     "url": "https://a2a-protocol.org/latest/whats-new-v1/",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A releases on GitHub",
+     "url": "https://github.com/a2aproject/A2A/releases",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Send one task by hand",
+    "minutes": 5,
+    "steps": [
+     "Run the first command below, and copy the `id` of the task.",
+     "Paste it into the second command, and run it.",
+     "Run the third command. It uses the old 0.3 method name and no `A2A-Version` header."
+    ],
+    "expect": "The first reply is a task in `TASK_STATE_COMPLETED`, with the answer in an artifact and the internal tool call of ADK in `history`. `GetTask` returns the same task. The 0.3 call also works and answers with `kind` fields, because the SDK keeps a 0.3 mode for older callers.",
+    "code": {
+     "lang": "bash",
+     "title": "SendMessage, GetTask, and a 0.3 call",
+     "src": "curl -s localhost:8001/ -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"1\",\n  \"method\": \"SendMessage\", \"params\": {\"message\": {\"messageId\": \"m-1\", \"role\": \"ROLE_USER\",\n  \"parts\": [{\"text\": \"Paid 4 days late. Fee?\"}]}}}'\n\ncurl -s localhost:8001/ -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"2\",\n  \"method\": \"GetTask\", \"params\": {\"id\": \"PASTE-THE-TASK-ID\"}}'\n\ncurl -s localhost:8001/ -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"3\",\n  \"method\": \"message/send\", \"params\": {\"message\": {\"messageId\": \"m-3\", \"role\": \"user\", \"kind\": \"message\",\n  \"parts\": [{\"kind\": \"text\", \"text\": \"Paid 4 days late. Fee?\"}]}}}'\n"
+    }
+   },
+   "fig": {
+    "id": "states",
+    "title": "A task can wait for you, or stop in one of four end states",
+    "lead": "The states of one A2A task.",
+    "caption": "The states of A2A 1.0. On the wire, each state has the prefix `TASK_STATE_`."
+   },
+   "next": "How do you put your own agent behind this protocol?",
+   "steps": [
+    7,
+    10
+   ],
+   "still": "9.9"
+  },
+  {
+   "h": "Wrap your own agent",
+   "q": "How do you put your own agent behind this protocol?",
+   "body": "You put a small server around your agent, and the agent stays as it is. The help agent is plain Python, so you wrap it with the [A2A Python SDK](https://github.com/a2aproject/a2a-python):\n\n1. An `AgentExecutor` class receives each request and calls `ask_agent`.\n2. A `TaskUpdater` reports that the work started, then sends the artifact, then completes the task.\n3. The remote version gets only the doc search. The bills of the users stay out of its reach.\n\nThe coordinator needs one change. In `mas/agents.py`, import `ask_agent` from `mas.remote_help` in place of `rag_agent.agent`. The new function returns the same `(text, hits, steps)`, so `build_mas()` stays as it was.\n\nIf your agent is built with the [Agent Development Kit](https://adk.dev/a2a/) of Google (ADK, Python 2.13.0), two helpers do the work. Install `google-adk[a2a]` in `envs/adk` from w09d6. It also brings the official `a2a-sdk` (1.2.3), which speaks spec 1.0 and has a 0.3 mode for older partners.\n\n- `to_a2a(agent, port=8001)` turns an ADK agent into a web app that serves its card and its tasks ([exposing quickstart](https://adk.dev/a2a/quickstart-exposing/)).\n- `RemoteA2aAgent(name=..., agent_card=url)` lets an ADK agent use a remote agent as a sub-agent ([consuming quickstart](https://adk.dev/a2a/quickstart-consuming/)).\n\nBoth print a warning that the A2A support of ADK \"is in experimental mode\". The same warning adds that the \"A2A protocol and SDK are themselves not experimental.\"\n\nOur offline runs found a few surprises:\n\n- The server must send the task object before any status update, or the client gets an error.\n- The default reply of ADK put the internal tool call of the agent, and its result, in the task history.\n- Numbers inside a data part come back as floats, so `4` arrives as `4.0`.\n- ADK 2.13.0 pins an older OpenTelemetry (the tracing library of w10d1) than CrewAI, so each one has its own folder in `envs/`. The plain A2A SDK fits the main project, so the server of the help agent and its caller live in `mas/`.\n- LiteLLM 1.106, the library that ADK uses for models from other vendors, imports `mcp` on every call. So `envs/adk` needs `mcp` too.",
+   "refs": [
+    {
+     "title": "ADK A2A quickstart: exposing an agent",
+     "url": "https://adk.dev/a2a/quickstart-exposing/",
+     "kind": "docs"
+    },
+    {
+     "title": "ADK A2A quickstart: consuming a remote agent",
+     "url": "https://adk.dev/a2a/quickstart-consuming/",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A Python SDK (GitHub)",
+     "url": "https://github.com/a2aproject/a2a-python",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Call it from Python, then wrap your help agent",
+    "minutes": 6,
+    "steps": [
+     "In the main project, run `uv add \"a2a-sdk[http-server]>=1.2.3\"`.",
+     "Run `uv run python w09/a2a_call.py http://localhost:8001 \"My payment posted 5 days late. What is the fee?\"`.",
+     "Save `mas/help_a2a_server.py` and `mas/remote_help.py`. Start the server with `HELP_AGENT_TOKEN=change-me uv run uvicorn mas.help_a2a_server:app --host 127.0.0.1 --port 8002`.",
+     "In another tab, run `HELP_AGENT_TOKEN=change-me uv run python -m mas.remote_help`."
+    ],
+    "expect": "`a2a_call.py` prints the agent, its endpoint, two skills and `Task ...: TASK_STATE_COMPLETED` with the fee. `remote_help` prints a tuple: the answer of the help agent with its citation, the cited sources and one `a2a:help_agent` step. The server logs JSON lines with the same `trace_id`."
+   },
+   "next": "The call now crosses a network. What can go wrong?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "Tokens and timeouts",
+   "q": "The call now crosses a network. What can go wrong?",
+   "body": "A remote agent is a remote service with a model inside. So your usual service rules apply, and two areas need extra care.\n\nThe first is the login. The spec says that a server must check credentials on every request ([section 7](https://a2a-protocol.org/latest/specification/)). Yet `to_a2a` only writes the security schemes onto the card. Nothing checks a token unless your code does. **The card only describes the login. Check every token in your own code.** For production:\n\n- Give each calling agent its own credential.\n- Prefer OAuth client credentials or mutual TLS (mTLS) to one shared secret. With OAuth client credentials, each caller trades its own id and secret for short-lived tokens. With mTLS, both sides prove who they are with certificates.\n- Require HTTPS, as the spec does.\n\nThe second is the timeout. In our test, the slow task finished after the client gave up, and the retry ran it a second time. The spec only says that agents \"MAY\" use the `messageId` to spot repeats. **A timeout ends only your wait. Retry a remote agent only when a repeat is safe, or check with `GetTask` first.**\n\nFour more rules are short:\n\n| Subject | Rule |\n|---|---|\n| Versions | Raise the card `version` when skills or outputs change. Callers check the major number. |\n| Tracing | Send a W3C `traceparent` header, and log its trace id on both sides. It carries one trace id across services. |\n| Data | Send the question only, and return the answer and its sources. |\n| Cost | Ask the owner team for usage numbers, or put them in the task metadata. |\n\nThe cost rule has a reason. In the w09d9 team, the help step counts its router, model and checker calls. After the swap, it reports `model_calls` as 0, because your coordinator never sees the model calls of the remote agent.",
+   "refs": [
+    {
+     "title": "A2A specification: auth, data scoping and push security",
+     "url": "https://a2a-protocol.org/latest/specification/",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A on AWS Bedrock AgentCore Runtime",
+     "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Time out a remote A2A call",
+    "minutes": 5,
+    "steps": [
+     "With the help server open, run `HELP_AGENT_TOKEN=change-me HELP_TIMEOUT_S=0.5 uv run python -m mas.remote_help`.",
+     "Watch the terminal of the server for a few seconds after the caller gives up.",
+     "Run it once more with `HELP_AGENT_TOKEN=wrong` and no timeout."
+    ],
+    "expect": "The caller prints the fallback text and `A2AClientTimeoutError('Client Request timed out')`. The server logs two `\"path\": \"/\"` lines with that trace id. Each one takes seconds and ends after the caller left, so the retry ran the work twice. The wrong token gets the fallback with a 401, and no retry."
+   },
+   "next": "A2A adds parts that you must run. When is that worth it?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "15.4"
+  },
+  {
+   "h": "When A2A pays off",
+   "q": "A2A adds parts that you must run. When is that worth it?",
+   "body": "A2A adds a network hop, a server, a token and a card. Compare your case with this table:\n\n| Your case | Take |\n|---|---|\n| Another team or company owns and ships the agent | A2A |\n| The agent uses another language or framework | A2A |\n| The work runs long, or needs follow-up questions | A2A |\n| You want to find agents through cards, in place of a hard-coded list | A2A |\n| The agents share a process, as in w09d9 | A plain function call |\n| One codebase, and the work must survive restarts | An internal queue or a Temporal workflow, as in w09d5 |\n\nAdoption is real, and young. The [AAIF post](https://aaif.io/blog/a2a-joins-aaif) counts \"over 150 organizations\" behind A2A, and it names several platforms that run it in production. Yet the [A2A guide of AWS AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html) still pins a 0.3 SDK in its example. So expect partners on both 0.3 and 1.0 for a while, and keep the 0.3 mode of the SDK on.",
+   "refs": [
+    {
+     "title": "A2A and MCP: how they fit together",
+     "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A joins the Agentic AI Foundation (AAIF blog)",
+     "url": "https://aaif.io/blog/a2a-joins-aaif",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Price the hop",
+    "minutes": 4,
+    "steps": [
+     "Run `time uv run python -m rag_agent.agent \"What is the late fee?\"`.",
+     "Run `time (HELP_AGENT_TOKEN=change-me uv run python -m mas.remote_help)`. It asks the same question through A2A.",
+     "Compare the two times."
+    ],
+    "expect": "Both take about as long, because the model calls take most of the time. On one Mac, the network hop costs little. The real cost of A2A is the extra parts to run: a server, a token, a card, and two logs to read when something fails."
+   },
+   "next": "You now have each part: a loop, a graph, a team and a remote agent. In w09d7, you see all the parts in one path.",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "17.9"
+  }
+ ],
+ "analogy": "An MCP tool call works like a power drill: you press the trigger, and it does one thing right away. An A2A call works like a job for a contractor. You read their business card for skills and contact details. You hand over a job ticket. They send updates as they work, and then they deliver the finished job. You check their badge at the door, and you tell them only what the job needs. The picture breaks in two places. A real contractor remembers your past jobs and signs a contract. A remote agent knows only what its task holds, and no protocol can promise what its model does.",
+ "diagram": "<svg viewBox=\"0 0 520 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A user talks to a coordinator agent. The coordinator reads the help agent's Agent Card, sends it a task over A2A and gets an artifact back. Each agent reaches its own tools over MCP.\"><line class=\"lnd\" x1=\"352\" y1=\"8\" x2=\"508\" y2=\"8\"/><line class=\"lnd\" x1=\"352\" y1=\"226\" x2=\"508\" y2=\"226\"/><line class=\"lnd\" x1=\"352\" y1=\"8\" x2=\"352\" y2=\"226\"/><line class=\"lnd\" x1=\"508\" y1=\"8\" x2=\"508\" y2=\"226\"/><text class=\"ts\" x=\"430\" y=\"24\" font-size=\"11\" text-anchor=\"middle\">help team's service</text><rect class=\"bxg\" x=\"366\" y=\"34\" width=\"128\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"430\" y=\"55.5\" font-size=\"13\" text-anchor=\"middle\">Agent Card</text><rect class=\"bxt\" x=\"366\" y=\"86\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"430\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">Help agent</text><rect class=\"bx\" x=\"366\" y=\"176\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"430\" y=\"200.5\" font-size=\"13\" text-anchor=\"middle\">Docs search</text><line class=\"ln\" x1=\"430\" y1=\"126\" x2=\"430\" y2=\"174\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"440\" y=\"154\" font-size=\"11\">MCP</text><rect class=\"bx\" x=\"12\" y=\"86\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">User</text><rect class=\"bxo\" x=\"124\" y=\"86\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"192\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">Coordinator</text><rect class=\"bx\" x=\"124\" y=\"176\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"192\" y=\"200.5\" font-size=\"13\" text-anchor=\"middle\">Billing tools</text><line class=\"ln\" x1=\"192\" y1=\"126\" x2=\"192\" y2=\"174\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"202\" y=\"154\" font-size=\"11\">MCP</text><line class=\"ln\" x1=\"92\" y1=\"106\" x2=\"122\" y2=\"106\" marker-end=\"url(#ar)\"/><path class=\"lnd\" d=\"M192 86 V51 H364\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"278\" y=\"44\" font-size=\"11\" text-anchor=\"middle\">1. read card</text><line class=\"ln\" x1=\"260\" y1=\"98\" x2=\"364\" y2=\"98\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"312\" y=\"90\" font-size=\"11\" text-anchor=\"middle\">2. send task</text><line class=\"lnd\" x1=\"366\" y1=\"116\" x2=\"262\" y2=\"116\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"312\" y=\"134\" font-size=\"11\" text-anchor=\"middle\">3. artifact</text><text class=\"ts\" x=\"260\" y=\"252\" font-size=\"11\" text-anchor=\"middle\">A2A: agent to agent, across teams</text><text class=\"ts\" x=\"260\" y=\"272\" font-size=\"11\" text-anchor=\"middle\">MCP: each agent to its own tools</text></svg>",
+ "diagram_caption": "The coordinator reads the card of the help agent, sends a task over A2A and gets an artifact back. Each agent reaches its own tools over MCP.",
+ "worked": {
+  "title": "Serve the late-fee rule as an ADK agent, then read the wire",
+  "steps": [
+   {
+    "say": "Start from the late-fee rule that you served over MCP in w09d1. This time an ADK agent owns the rule, and other agents call the agent. `to_a2a` wraps it in a web app, and uvicorn, a small Python web server, serves it. The port that you pass to `to_a2a` must match the port of uvicorn, because the card advertises it.",
+    "code": "root_agent = LlmAgent(name=\"late_fee_agent\", model=MODEL, tools=[late_fee],\n                      description=\"Works out late fees for the FAKE Acme BillPay product.\")\na2a_app = to_a2a(root_agent, port=8001)\n# then: uv run --project envs/adk uvicorn --app-dir w09 late_fee_agent:a2a_app --port 8001",
+    "lang": "python"
+   },
+   {
+    "say": "Read the card first, the way a caller does. ADK built it from the agent: one skill for the agent, and one for each tool. Its `version` is a default 0.0.1, so set a real one before anyone depends on it.",
+    "code": "$ curl -s localhost:8001/.well-known/agent-card.json\n{\"name\": \"late_fee_agent\",\n \"supportedInterfaces\": [{\"url\": \"http://localhost:8001\",\n     \"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\"}],\n \"version\": \"0.0.1\", \"capabilities\": {\"streaming\": true},\n \"skills\": [{\"id\": \"late_fee_agent\"}, {\"id\": \"late_fee_agent-late_fee\"}]}   (shortened)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Send one message by hand. It is a JSON-RPC call to the URL on the card, with the method `SendMessage` and the `A2A-Version` header. The reply is a task that already ended, with the answer in an artifact. Our run used a fake model server, so the text is a stub.",
+    "code": "$ curl -s localhost:8001/ -H \"A2A-Version: 1.0\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\": \"2.0\",\n  \"id\": \"1\", \"method\": \"SendMessage\", \"params\": {\"message\": {\"messageId\": \"m-1\",\n  \"role\": \"ROLE_USER\", \"parts\": [{\"text\": \"Paid 4 days late. Fee?\"}]}}}'\n{\"result\": {\"task\": {\"id\": \"db202373-...\", \"status\": {\"state\": \"TASK_STATE_COMPLETED\"},\n  \"artifacts\": [{\"parts\": [{\"text\": \"MOCK: tool said {\\\"days_late\\\": 4, \\\"fee_usd\\\": 25.0}\"}]}],\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now scroll down to `history`. The default of ADK put its internal tool call, and the result of the tool, there. For a fee rule, that is harmless. For an agent that reads account data, it hands those details to every caller. Notice also that `days_late` came back as 4.0, because numbers in data parts are floats.",
+    "code": "\"history\": [ (your message),\n  {\"role\": \"ROLE_AGENT\", \"parts\": [{\"data\": {\"name\": \"late_fee\", \"args\": {\"days_late\": 4.0}},\n                                     \"metadata\": {\"adk_type\": \"function_call\"}}]},\n  {\"role\": \"ROLE_AGENT\", \"parts\": [{\"data\": {\"name\": \"late_fee\",\n                                     \"response\": {\"fee_usd\": 25.0, \"days_late\": 4.0}}}]}]\n",
+    "lang": "text"
+   },
+   {
+    "say": "Last, make the same call from Python with `w09/a2a_call.py`. The client reads the card, picks the JSON-RPC interface and adds the `A2A-Version` header for you. You only build a message and read the task.",
+    "code": "$ uv run python w09/a2a_call.py http://localhost:8001 \"My payment posted 5 days late. What is the fee?\"\nAgent: late_fee_agent (card version 0.0.1)\n  endpoint: http://localhost:8001 [JSONRPC 1.0]\n  skill: late_fee_agent-late_fee: Return the late fee in US dollars for a payment ...\nTask f7170bc6: TASK_STATE_COMPLETED\n  artifact text: MOCK: tool said {\"days_late\": 5, \"fee_usd\": 25.0}\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w09/late_fee_agent.py",
+   "src": "# w09/late_fee_agent.py: a small Google ADK agent, served as an A2A server.\n# ADK lives in envs/adk (it pins an older OpenTelemetry, and LiteLLM needs openai<3). Set it up once:\n#   uv init --bare --no-workspace --name env-adk envs/adk\n#   uv add --project envs/adk \"google-adk[a2a]==2.13.0\" \"litellm>=1.106\" mcp   (LiteLLM imports mcp)\n# Run: uv run --project envs/adk uvicorn --app-dir w09 late_fee_agent:a2a_app --host 127.0.0.1 --port 8001\nimport os\n\nfrom google.adk.a2a.utils.agent_to_a2a import to_a2a\nfrom google.adk.agents import LlmAgent\nfrom google.adk.models.lite_llm import LiteLlm\n\nPORT = 8001\n# LiteLLM talks to local Ollama through its OpenAI-compatible API. This file runs in envs/adk, without llm.py,\n# so the address is here: for LM Studio, set LLM_BASE_URL=http://localhost:1234/v1.\n# For a paid model, change the model string (for example \"anthropic/claude-haiku-5-5\").\nMODEL = LiteLlm(\n    model=\"openai/qwen3.5:4b\",\n    api_base=os.getenv(\"LLM_BASE_URL\", \"http://localhost:11434/v1\"),\n    api_key=\"ollama\",\n    reasoning_effort=\"none\",   # qwen3.5 thinks by default; llm.py turns it off the same way\n)\n\nFEE_USD = 25.0   # the same fake rule as the w09d1 MCP server\nGRACE_DAYS = 2\n\n\ndef late_fee(days_late: int) -> dict:\n    \"\"\"Return the late fee in US dollars for a payment that posts this many days after its due date.\"\"\"\n    fee = FEE_USD if days_late > GRACE_DAYS else 0.0\n    return {\"days_late\": days_late, \"fee_usd\": fee}\n\n\nroot_agent = LlmAgent(\n    name=\"late_fee_agent\",\n    model=MODEL,\n    description=\"Works out late fees for the FAKE Acme BillPay product.\",\n    instruction=\"You answer late fee questions. Always call late_fee for the number. Reply in one or two sentences.\",\n    tools=[late_fee],\n)\n\n# to_a2a builds the Agent Card from the agent's name, description and tools, and returns a\n# Starlette app. It does not open a port itself, so PORT must match the uvicorn --port.\na2a_app = to_a2a(root_agent, port=PORT)\n",
+   "run": "uv run --project envs/adk uvicorn --app-dir w09 late_fee_agent:a2a_app --host 127.0.0.1 --port 8001"
+  },
+  {
+   "lang": "python",
+   "title": "w09/a2a_call.py",
+   "src": "# w09/a2a_call.py: read any A2A agent's card, send it one message, print what comes back.\n# Usage: uv run python w09/a2a_call.py http://localhost:8001 \"My payment posted 5 days late. What is the fee?\"\n# (the A2A SDK is in the main project and in envs/adk, so either environment can run this file)\nimport asyncio\nimport os\nimport sys\n\nimport httpx\nfrom a2a.client import A2ACardResolver, ClientConfig, create_client\nfrom a2a.helpers import get_artifact_text, get_message_text, new_text_message\nfrom a2a.types import Role, SendMessageRequest, TaskState\n\nTOKEN = os.getenv(\"A2A_TOKEN\")   # only needed when the card asks for a bearer token\n\n\nasync def main(url: str, question: str) -> None:\n    headers = {\"Authorization\": f\"Bearer {TOKEN}\"} if TOKEN else {}\n    async with httpx.AsyncClient(timeout=30, headers=headers) as http:\n        # 1. Discovery: GET /.well-known/agent-card.json\n        card = await A2ACardResolver(http, url).get_agent_card()\n        print(f\"Agent: {card.name} (card version {card.version})\")\n        for iface in card.supported_interfaces:\n            print(f\"  endpoint: {iface.url} [{iface.protocol_binding} {iface.protocol_version}]\")\n        for skill in card.skills:\n            print(f\"  skill: {skill.id}: {skill.description}\")\n\n        # 2. Send one message. The reply is a Task (with artifacts) or a plain Message.\n        client = await create_client(card, client_config=ClientConfig(httpx_client=http, streaming=False))\n        request = SendMessageRequest(message=new_text_message(question, role=Role.ROLE_USER))\n        async for event in client.send_message(request):\n            if event.HasField(\"task\"):\n                task = event.task\n                print(f\"Task {task.id[:8]}: {TaskState.Name(task.status.state)}\")\n                for art in task.artifacts:\n                    print(\"  artifact text:\", get_artifact_text(art))\n            elif event.HasField(\"message\"):\n                print(\"Message:\", get_message_text(event.message))\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main(sys.argv[1], sys.argv[2]))\n",
+   "run": "uv run python w09/a2a_call.py http://localhost:8001 \"My payment posted 5 days late. What is the fee?\""
+  },
+  {
+   "lang": "python",
+   "title": "mas/help_a2a_server.py",
+   "src": "# mas/help_a2a_server.py: the help agent (rag_agent.ask_agent), served as a remote A2A agent.\n# Add once: uv add \"a2a-sdk[http-server]>=1.2.3\"   (it fits the main project; ADK does not)\n# Run: HELP_AGENT_TOKEN=change-me uv run uvicorn mas.help_a2a_server:app --host 127.0.0.1 --port 8002\nimport asyncio, hmac, json, os, time\n\nfrom a2a.helpers import new_data_part, new_task_from_user_message, new_text_part\nfrom a2a.server.agent_execution import AgentExecutor, RequestContext\nfrom a2a.server.events import EventQueue\nfrom a2a.server.request_handlers import DefaultRequestHandler\nfrom a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes\nfrom a2a.server.tasks import InMemoryTaskStore, TaskUpdater\nfrom a2a.types import (AgentCapabilities, AgentCard, AgentInterface, AgentSkill,\n                       HTTPAuthSecurityScheme, SecurityRequirement, SecurityScheme, StringList)\nfrom starlette.applications import Starlette\nfrom starlette.middleware import Middleware\nfrom starlette.middleware.base import BaseHTTPMiddleware\nfrom starlette.responses import JSONResponse\n\nimport rag_agent.agent as rag   # rag.ask_agent(question) -> (text, hits, steps)\nrag.TOOLS = rag.DOC_TOOLS   # docs only: a remote caller must never reach the account tools\n\nPORT = 8002\nTOKEN = os.environ[\"HELP_AGENT_TOKEN\"]   # one shared secret per caller; real setups use OAuth or mTLS\nCARD = AgentCard(\n    name=\"help_agent\", version=\"1.0.0\",  # bump the version whenever skills or inputs change\n    description=\"Answers Acme BillPay policy and FAQ questions from the help docs, with sources.\",\n    supported_interfaces=[AgentInterface(url=f\"http://localhost:{PORT}/\", protocol_binding=\"JSONRPC\", protocol_version=\"1.0\")],\n    capabilities=AgentCapabilities(streaming=True),\n    default_input_modes=[\"text/plain\"], default_output_modes=[\"text/plain\", \"application/json\"],\n    skills=[AgentSkill(id=\"answer_help_question\", name=\"Answer a help question\", tags=[\"help\", \"faq\"],\n                       description=\"Policy and FAQ answers. Never sees account data.\",\n                       examples=[\"What is the late fee?\", \"When does AutoPay run?\"])],\n    security_schemes={\"bearer\": SecurityScheme(http_auth_security_scheme=HTTPAuthSecurityScheme(scheme=\"bearer\"))},\n    security_requirements=[SecurityRequirement(schemes={\"bearer\": StringList()})],\n)\n\n\nclass HelpExecutor(AgentExecutor):\n    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:\n        task = TaskUpdater(event_queue, context.task_id, context.context_id)\n        if not context.current_task:   # a new task: send the Task object first (state SUBMITTED)\n            await event_queue.enqueue_event(new_task_from_user_message(context.message))\n        await task.start_work()        # state WORKING\n        text, hits, _steps = await asyncio.to_thread(   # approve: never wait on a terminal, never pay\n            rag.ask_agent, context.get_user_input(), approve=lambda name, args: False)\n        sources = [{k: h[k] for k in (\"id\", \"source\", \"heading\")} for h in hits if h[\"cited\"]]\n        # Send only the answer and its sources. Chunks and internal steps stay on this side.\n        await task.add_artifact([new_text_part(text), new_data_part({\"sources\": sources})], name=\"answer\")\n        await task.complete()\n\n    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:\n        await TaskUpdater(event_queue, context.task_id, context.context_id).cancel()\n\n\nasync def auth_and_trace(request, call_next):\n    start, path = time.time(), request.url.path\n    if path != \"/.well-known/agent-card.json\":   # the card is public; everything else needs the token\n        sent = request.headers.get(\"authorization\", \"\").removeprefix(\"Bearer \")\n        if not hmac.compare_digest(sent.encode(), TOKEN.encode()):\n            return JSONResponse({\"error\": \"unauthorized\"}, status_code=401, headers={\"WWW-Authenticate\": \"Bearer\"})\n    response = await call_next(request)\n    trace_id = request.headers.get(\"traceparent\", \"00-none-\").split(\"-\")[1]   # same id as the caller's trace\n    print(json.dumps({\"agent\": \"help_agent\", \"trace_id\": trace_id, \"path\": path,\n                      \"status\": response.status_code, \"ms\": round((time.time() - start) * 1000)}), flush=True)\n    return response\n\n\nhandler = DefaultRequestHandler(agent_executor=HelpExecutor(), task_store=InMemoryTaskStore(), agent_card=CARD)\napp = Starlette(routes=[*create_agent_card_routes(CARD, cache_control=\"public, max-age=300\"),\n                        *create_jsonrpc_routes(handler, \"/\")],\n                middleware=[Middleware(BaseHTTPMiddleware, dispatch=auth_and_trace)])\n",
+   "run": "HELP_AGENT_TOKEN=change-me uv run uvicorn mas.help_a2a_server:app --host 127.0.0.1 --port 8002"
+  },
+  {
+   "lang": "python",
+   "title": "mas/remote_help.py",
+   "src": "# mas/remote_help.py: call the help agent over A2A, with the same shape as rag_agent.ask_agent.\n# In mas/agents.py, swap one import:  from mas.remote_help import ask_agent\n# Test alone: HELP_AGENT_TOKEN=change-me uv run python -m mas.remote_help\nimport asyncio, os, secrets\n\nimport httpx\nfrom a2a.client import A2ACardResolver, A2AClientError, ClientConfig, create_client\nfrom a2a.helpers import get_data_parts, get_text_parts, new_text_message\nfrom a2a.types import Role, SendMessageRequest, TaskState\n\nHELP_URL = os.getenv(\"HELP_AGENT_URL\", \"http://localhost:8002\")\nTOKEN = os.environ[\"HELP_AGENT_TOKEN\"]\nTIMEOUT_S = float(os.getenv(\"HELP_TIMEOUT_S\", \"20\"))   # a slow answer beats a coordinator that hangs\nRETRIES = 1             # safe only because the help agent never changes anything\nCARD_MAJOR = \"1.\"       # the card version this caller was written for\nFALLBACK = \"The help service is not available right now. Please try again in a few minutes.\"\n\n\nasync def _ask(question: str, trace_id: str):\n    headers = {\"Authorization\": f\"Bearer {TOKEN}\",\n               \"traceparent\": f\"00-{trace_id}-{secrets.token_hex(8)}-01\"}   # W3C trace header\n    async with httpx.AsyncClient(timeout=TIMEOUT_S, headers=headers) as http:\n        card = await A2ACardResolver(http, HELP_URL).get_agent_card()\n        if not card.version.startswith(CARD_MAJOR):\n            raise RuntimeError(f\"help_agent card is {card.version}, this caller expects {CARD_MAJOR}x\")\n        client = await create_client(card, client_config=ClientConfig(httpx_client=http, streaming=False))\n        # Send only the question. No account ids, no chat history, no billing data.\n        message = new_text_message(question, role=Role.ROLE_USER)\n        for attempt in range(RETRIES + 1):\n            try:\n                async for event in client.send_message(SendMessageRequest(message=message)):\n                    task = event.task\n                    if task.status.state != TaskState.TASK_STATE_COMPLETED:\n                        raise RuntimeError(f\"help_agent task ended as {TaskState.Name(task.status.state)}\")\n                    parts = [p for a in task.artifacts for p in a.parts]\n                    sources = [s for d in get_data_parts(parts) for s in d.get(\"sources\", [])]\n                    return \"\\n\".join(get_text_parts(parts)), sources, task.id\n            except A2AClientError as err:\n                retry = isinstance(err.__cause__, httpx.TransportError)   # timeouts and drops, never a 401\n                if not retry or attempt == RETRIES:\n                    raise\n                await asyncio.sleep(1)   # same message_id on the retry, so the server can spot a repeat\n\n\ndef ask_agent(question: str, history=None, approve=None, trace_id: str | None = None):\n    \"\"\"Drop-in for rag_agent.ask_agent: returns (text, hits, steps).\n    history and approve are accepted so callers need no change, but neither is sent:\n    the remote agent gets the question only, and it can never approve a payment.\"\"\"\n    trace_id = trace_id or secrets.token_hex(16)\n    try:\n        text, sources, task_id = asyncio.run(_ask(question, trace_id))\n    except Exception as err:   # the coordinator still answers, and the trace shows why\n        return FALLBACK, [], [{\"kind\": \"tool\", \"name\": \"a2a:help_agent\", \"args\": {\"trace_id\": trace_id},\n                               \"result\": f\"Error: {err!r}\"[:200]}]\n    hits = [{**s, \"cited\": True} for s in sources]   # id, source, heading: what mas/agents.py reads\n    # One \"tool\" step and no \"model\" steps: the remote agent's model calls stay invisible to your budget.\n    return text, hits, [{\"kind\": \"tool\", \"name\": \"a2a:help_agent\", \"args\": {\"trace_id\": trace_id},\n                         \"result\": f\"task {task_id} completed\"}]\n\n\nif __name__ == \"__main__\":\n    print(ask_agent(\"What is the late fee?\"))\n",
+   "run": "HELP_AGENT_TOKEN=change-me uv run python -m mas.remote_help   (then swap the import in mas/agents.py and run HELP_AGENT_TOKEN=change-me uv run python -m mas.run)"
+  }
+ ],
+ "kotlin": "The JVM side is solid here. The [A2A Java SDK reached 1.0.0.Final](https://quarkus.io/blog/a2a-java-sdk-1-0-0-final-released/) in June 2026 for spec 1.0, with a 0.3 mode. Its group id is now `org.a2aproject.sdk`, and its reference servers run on Quarkus. Maven Central shows 1.4.0.Final as the newest client.\n\nOn Quarkus, you produce two CDI beans ([A2A Java SDK docs](https://a2aproject.github.io/a2a-java/)):\n\n- An `AgentCard`, marked `@PublicAgentCard`.\n- An `AgentExecutor`, whose `execute` reports through an `AgentEmitter`.\n\nHere is the help agent as a sketch, with a Quarkus LangChain4j AI service for the answers. Check the current A2A Java SDK docs for the exact names:\n\n```kotlin\n@ApplicationScoped\nclass HelpA2a(private val help: HelpAssistant) {   // a @RegisterAiService interface\n\n    @Produces @PublicAgentCard\n    fun card(): AgentCard = buildHelpCard()        // name, version 1.0.0, interface, skill, bearer scheme\n\n    @Produces\n    fun executor(): AgentExecutor = object : AgentExecutor {\n        override fun execute(context: RequestContext, emitter: AgentEmitter) {\n            if (context.task == null) emitter.submit()\n            emitter.startWork()\n            val question = context.message.parts.filterIsInstance<TextPart>().joinToString(\" \") { it.text }\n            emitter.addArtifact(listOf(TextPart(help.answer(question))))\n            emitter.complete()\n        }\n        override fun cancel(context: RequestContext, emitter: AgentEmitter) = emitter.cancel()\n    }\n}\n```\n\nFor Kotlin callers, ADK for Kotlin can consume a remote agent with `A2AAgent(...)`, but it cannot serve one yet ([Kotlin quickstart](https://adk.dev/a2a/quickstart-consuming-kotlin/)). Koog from JetBrains also lists A2A support, marked beta.",
+ "mistake": "The usual mistake: you expose an existing agent exactly as it is. The help agent from w08d8 can also read the bills of a user, with a fixed user id. It also asks for approval on the terminal of the server. Served as is, anyone with the token gets the bills of that user, or a request waits for a prompt that nobody sees. Do this instead:\n\n- Give the remote version only the tools that its card promises, here the doc search.\n- Never let a remote request wait for a person on the server. Refuse, or return `INPUT_REQUIRED`.\n- Read one full reply, history included, and check what it carries.",
+ "tie_in": "On your payments platform, A2A fits where a partner integration fits today: the service of another team, with a contract that you read first. Inside one service, a Temporal child workflow or a queue is still the simpler tool.",
+ "task": {
+  "title": "Make the help agent remote, then break it on purpose",
+  "steps": [
+   "Use `envs/adk` from w09d6 for ADK. Add the A2A SDK to the main project: `uv add \"a2a-sdk[http-server]>=1.2.3\"`.",
+   "Save `mas/help_a2a_server.py` and `mas/remote_help.py`.",
+   "Start the server with a token that you pick. Open its Agent Card at `http://localhost:8002/.well-known/agent-card.json`, and find the version, the skill and the security scheme.",
+   "In `mas/agents.py`, change the import to `from mas.remote_help import ask_agent`.",
+   "Run `HELP_AGENT_TOKEN=<your token> uv run python -m mas.run`, ask a fee question, and find one trace id in both terminals.",
+   "Ask the server directly: `A2A_TOKEN=<your token> uv run python w09/a2a_call.py http://localhost:8002 \"What do I owe on my bill?\"`.",
+   "Comment out the docs-only line, restart the server and ask again. Compare the replies.",
+   "Send a wrong token, then stop the server and ask again. Write down which failures `mas/remote_help.py` retries, and which it does not.",
+   "Add `time.sleep(25)` before `ask_agent` in the server. Keep the default timeout of 20 seconds, and watch the server log while the caller gives up.",
+   "Move the card fetch inside the retry loop in `mas/remote_help.py`, so a server that restarts gets a second try.",
+   "Change the card version to 2.0.0, and restart. Check that the caller refuses it, with a clear reason in the trace.",
+   "Commit your work: `git add -A && git commit -m \"w09d11\"`."
+  ],
+  "hints": [
+   "The trace id is the second field of the `traceparent` header. The server prints it on every request.",
+   "A 401 arrives as an `A2AClientError` whose cause is not an httpx transport error.",
+   "In the sleep step, look at the `ms` value that the server logs after the caller gave up."
+  ],
+  "done_when": "You are done when the coordinator answers a fee question through the remote help agent. It must also refuse a 2.x card, and reply politely when the server is down."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, explain to a teammate how A2A differs from MCP, and what you check before you expose an agent over A2A. Name the Agent Card, tasks and auth.",
+  "answer": "MCP connects one agent to its own tools, which are quick function calls. A2A connects an agent to the agent of another team, which can run long and ask questions. The caller reads the Agent Card to learn what the agent does and how to log in, then follows a task until it ends with artifacts. Before I expose an agent, I check the token in my own code and give it only the tools that its card promises. Then I read one full reply, history included, to see what data it carries."
+ },
+ "recap": [
+  "MCP connects an agent to its tools. A2A connects an agent to another agent, which another team can own.",
+  "A2A 1.0 shipped in March 2026, with 1.0.1 as the latest. It now lives in the Agentic AI Foundation, next to MCP.",
+  "The Agent Card says what an agent does, where to call it and how to log in.",
+  "Work is a task with states. Results come back as artifacts made of parts: you wait, you stream or you get a webhook call.",
+  "The A2A helpers of ADK, `to_a2a` and `RemoteA2aAgent`, work but are experimental. The A2A Python SDK wraps any Python agent.",
+  "Check auth in your own code, retry only safe calls, version the card, pass a trace id and send only what the job needs."
+ ],
+ "check": [
+  {
+   "q": "Your coordinator calls a remote dispute agent that files a case with a card network. The call times out after 20 seconds, and your code retries. What can go wrong?",
+   "options": [
+    "Nothing, because A2A cancels the first task on the remote server as soon as the client times out, so only the retry runs",
+    "The first task can still finish, so two cases get filed unless the agent spots the repeat or you check GetTask first",
+    "The retry fails, because A2A forbids a second message with the same id, so the card network sees only one case",
+    "The Agent Card limits each client to one open task, so the second call waits until the first case is filed"
+   ],
+   "answer": 1,
+   "why": "A timeout only ends your wait, and the spec lets agents skip duplicate detection. So a retry can run the work twice."
+  },
+  {
+   "q": "You pass `security_schemes` to `to_a2a`, and the card now shows a bearer scheme. A request arrives with no token. What happens?",
+   "options": [
+    "ADK rejects it with a 401, because the card now asks for a bearer token",
+    "The A2A client library refuses to send it, because the card lists a scheme",
+    "It runs: the scheme is only written on the card, so your own middleware must check the token",
+    "The task moves to the AUTH_REQUIRED state on its own, and it waits there until a valid token arrives"
+   ],
+   "answer": 2,
+   "why": "The docstring of ADK says that these settings populate the card only and are not enforced at runtime."
+  },
+  {
+   "q": "Which job is the best fit for A2A?",
+   "options": [
+    "The coordinator calls its billing worker in the same Python process, so that each call is typed and fast",
+    "A retry of a payment step inside one Temporal workflow, after a short network error",
+    "A list of bills from your own Postgres database, read by your own billing agent",
+    "A fraud review by an agent that another company runs, which can take hours and ask for more documents"
+   ],
+   "answer": 3,
+   "why": "A2A pays off across team or company lines, for long work that keeps state. The other jobs fit a function call, a workflow or a query."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "An interview angle first: \"Our assistant must hand fraud reviews to the agent of a partner. How do you connect them?\" A strong answer goes in this order:\n\n- Say why this is A2A: another company owns the agent, and the work is long.\n- Start from the Agent Card. Pin its URL, check the major version, and verify its signature if the partner signs it.\n- Name the auth: OAuth client credentials or mTLS, with one credential for each caller.\n- Explain how you wait. Do not hold a connection open for hours. Send with `returnImmediately`, store the task id, then use a push notification or poll `GetTask`.\n- Cover failure: a timeout does not cancel the task. Call `CancelTask` when you give up, and retry only when a repeat is safe.\n- Say what crosses the boundary: the case details only, never your conversation or the data of other customers.\n\nLong tasks fit Temporal well. The A2A send goes in an activity, and the workflow keeps the task id. When the push notification of the partner reaches your webhook, the webhook sends a Signal or an Update to the workflow. If no notification comes, a timer wakes the workflow to poll `GetTask`. So the wait stays durable on your side, whatever the other agent does.\n\nTwo spec details matter here ([spec](https://a2a-protocol.org/latest/specification/)):\n\n- Webhooks. The agent must send credentials with each call. The spec also asks it to reject private and localhost addresses, to stop server-side request forgery. Your receiver must be idempotent, because \"duplicate deliveries may occur\".\n- Paused states. With `INPUT_REQUIRED` or `AUTH_REQUIRED`, the task waits for your next message on the same task id. This is how a remote agent asks for the approval of a person, in place of a wait at a terminal that nobody watches.\n\nOne more edge is the card itself. Anyone can serve a card that claims any name. Card signatures (JWS) let you check that a card came from the partner, unchanged. An extended card, fetched after login, can list skills that only some callers can use.\n\nLast, know the version story, because interviewers test it. Spec 0.3 used `message/send` and a `kind` field, and many hosted platforms still run 0.3 SDKs. Version 1.0 renamed the methods and merged the URL fields of the card into `supportedInterfaces`. The Python and Java SDKs both keep a 0.3 mode, so one server can talk to both kinds of caller."
+ },
+ "sources": [
+  {
+   "title": "A2A specification (latest)",
+   "url": "https://a2a-protocol.org/latest/specification/"
+  },
+  {
+   "title": "A2A joins the Agentic AI Foundation (AAIF blog)",
+   "url": "https://aaif.io/blog/a2a-joins-aaif"
+  },
+  {
+   "title": "ADK A2A quickstart: exposing an agent",
+   "url": "https://adk.dev/a2a/quickstart-exposing/"
+  },
+  {
+   "title": "A2A Python SDK (GitHub)",
+   "url": "https://github.com/a2aproject/a2a-python"
+  }
+ ],
+ "before": [
+  {
+   "id": "w09d1",
+   "idea": "MCP (Model Context Protocol) connects an AI app to tools. A server offers the tools. The messages use JSON-RPC: a JSON request with an id and a method name, and a reply with the same id."
+  },
+  {
+   "id": "w08d8",
+   "idea": "The help agent is an agentic RAG agent. A model calls a doc-search tool in a loop, decides when it has enough evidence, and answers with sources."
+  },
+  {
+   "id": "w09d9",
+   "idea": "In the team of w09d9, a coordinator hands tickets to a billing agent and a help agent. It calls the help agent through `ask_agent(question)`."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why the agent of another team is not a tool",
+   "What an Agent Card tells a caller",
+   "How a task moves from a message to an answer",
+   "How a small server wraps your own agent",
+   "Why you check tokens, and what a timeout does",
+   "When a plain function call is better"
+  ],
+  "steps": [
+   {
+    "t": "Another team owns the agent",
+    "sec": 0,
+    "b": "Daniel asks your coordinator: is there a fee if I pay by debit card? A tool over MCP gives its result in a second or two. But the help agent belongs to another team, and one answer can take minutes. A2A is an open standard that carries work from one agent to another.",
+    "c": [
+     "insight",
+     "Key idea",
+     "MCP connects an agent to its tools. A2A connects an agent to another agent."
+    ]
+   },
+   {
+    "t": "Read the Agent Card",
+    "sec": 1,
+    "b": "First, the coordinator reads the Agent Card, a small file at a fixed web address. The card says who the agent is, what it can do, and where to call it. It also says how a caller must log in, here with a secret token.",
+    "c": [
+     "tip",
+     "Tip",
+     "Check the major version on the card before every first call."
+    ]
+   },
+   {
+    "t": "One task, start to end",
+    "sec": 2,
+    "b": "The coordinator sends the question, and a task comes back, with an id and a state. The help agent searches its docs, and the state of the task says working. If the agent needs more from you, the task waits for your next message. At the end, the task holds the answer, and Daniel gets his reply.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A task can pause for input or approval, and wait for your next message."
+    ]
+   },
+   {
+    "t": "Wrap your own agent",
+    "sec": 3,
+    "b": "To share your own agent, put a small server around it. The agent stays as it is. In the coordinator, only one import changes, and the billing agent sees no difference. The remote version can search the docs, because the card promises that. It cannot read the bills of the users, because any caller with the token can ask.",
+    "c": [
+     "tip",
+     "Tip",
+     "Read one full reply, history included, and check what it carries."
+    ]
+   },
+   {
+    "t": "Tokens and timeouts",
+    "sec": 4,
+    "b": "The card only describes the login, so your own code must check every token. Now an answer is slow, and at the time limit the coordinator stops its wait. But the first task goes on, and the retry starts the same work again. So first ask for the state of the task, or retry only when a repeat is safe.",
+    "c": [
+     "warn",
+     "Rule",
+     "A timeout ends only your wait. Retry only when a repeat is safe."
+    ]
+   },
+   {
+    "t": "When A2A pays off",
+    "sec": 5,
+    "b": "A2A gives you more parts to run: a server, a token, a card and two logs. That pays off when another team owns the agent, or when the work runs long. The billing agent runs in the same program, so a plain function call is enough.",
+    "c": [
+     "tip",
+     "Tip",
+     "Inside one codebase, a function call or a workflow is simpler."
+    ]
+   }
+  ]
+ },
+ "lead": "Daniel asks your team of agents about a card fee. The help agent has the answer, but another team now runs it as its own service. Your coordinator cannot call it as a function any more.",
+ "form": "one-video",
+ "video": "w09d11-concept"
+}

@@ -1,0 +1,284 @@
+{
+ "slug": "w13d6-concept",
+ "lesson": "w13d6",
+ "title": "Fix what evals found",
+ "claim": "Give each failure a price, find out if the rule is missing or broken, and change one thing for each run.",
+ "idea": "Three tests of the helper fail. A new baker shows the two kinds of failure: a rule that is not on the recipe card needs a line on the card, and a rule that he forgets needs a timer. The helper gets a new rule in the prompt and a repair step in code, and a comparison task by task proves each fix.",
+ "map": [
+  [
+   "The model",
+   "The new baker"
+  ],
+  [
+   "The prompt",
+   "The recipe card"
+  ],
+  [
+   "A specification gap",
+   "The card says nothing about nuts"
+  ],
+  [
+   "A generalization failure",
+   "The baker forgets a rule that is on the card"
+  ],
+  [
+   "A check in code",
+   "The timer"
+  ],
+  [
+   "The baseline",
+   "The bread from before the change"
+  ]
+ ],
+ "limits": [
+  "A baker learns from yesterday, but the model knows only its prompt. The video says so.",
+  "The regression set and the held-out set have no partner in the bakery. They are flat.",
+  "The counts come from an earlier run of the course with recorded replies. Your counts are different."
+ ],
+ "poster": "5.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "Three open failures",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The result of the first run: fifteen tasks, three of them fail. Zoe asks which one comes first.",
+   "lines": [
+    "Zoe's helper for bill payments has its test results.",
+    "Fifteen tasks ran, each one three times, and three tasks still fail.",
+    "The first one refuses a question about the late fee, one time in three.",
+    "The second one takes a question about the largest payment down the wrong path.",
+    "The third one takes a question about Bitcoin down the wrong path too.",
+    "Which one does she fix first?"
+   ]
+  },
+  {
+   "title": "A price for each failure",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table: how often a task fails, times what it costs. The order changes.",
+   "lines": [
+    "She gives each failure a price: how often it happens, times what it costs.",
+    "A wrong answer about a policy can bring a complaint, or a fee that you must pay back.",
+    "In this example, such an answer costs twenty dollars.",
+    "The late fee fails one time in three, so it costs about six dollars and sixty-seven cents.",
+    "The other two fail each time, so they cost the full twenty dollars.",
+    "These two come first.",
+    "The prices are examples. Real prices come from support and finance."
+   ]
+  },
+  {
+   "title": "A new baker",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A small bakery: a new baker, the recipe card, a cake with nuts. The card gets a new rule.",
+   "lines": [
+    "Now the order is clear. What is the cheapest fix that works?",
+    "Zoe thinks of a small bakery with a new baker.",
+    "One day, he puts nuts in a cake for a guest who cannot eat nuts.",
+    "The recipe card says nothing about nuts, so he does not know the rule.",
+    "The fix is cheap: write the rule on the card."
+   ]
+  },
+  {
+   "title": "The rule is on the card",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same bakery. The bread is burnt, the card has the rule. A timer rings.",
+   "lines": [
+    "The next day, he burns the bread.",
+    "This time, the card has the rule: thirty minutes in the oven.",
+    "He knows the rule, but sometimes he forgets it.",
+    "The same rule in larger letters does not help much.",
+    "A timer helps, because it rings each time."
+   ]
+  },
+  {
+   "title": "Two kinds of failure",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "The same bakery. Each part gets its name of the software.",
+   "lines": [
+    "The baker is the model, and the recipe card is the prompt.",
+    "A rule that is not on the card is a specification gap. You write the rule.",
+    "A rule that is on the card, and still breaks, is a generalization failure.",
+    "The timer is a check in the code.",
+    "One thing is different.",
+    "A baker learns from yesterday, but the model knows only what its prompt says."
+   ]
+  },
+  {
+   "title": "The rule that nobody wrote",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The Bitcoin question goes to the account path. The router prompt has no rule. Zoe writes it.",
+   "lines": [
+    "Back to the helper, and to the question about Bitcoin.",
+    "The router sends it to the account path, but it belongs to the policy path.",
+    "Zoe searches the prompt of the router for a rule, and she finds nothing.",
+    "So this is a specification gap, and she writes the rule.",
+    "A question about what is allowed is policy, even when it mentions a payment.",
+    "She adds a few examples of the same kind, but not the test question itself."
+   ]
+  },
+  {
+   "title": "The rule that the model breaks",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The late fee answer cites a source that the search never found. A check in code refuses.",
+   "lines": [
+    "The late fee is the other kind.",
+    "The prompt already says: use only the sources that you were given.",
+    "But one time in three, the answer names a source that the search never found.",
+    "A check in the code sees this, and it refuses the answer.",
+    "This is safe, but the user gets no help."
+   ]
+  },
+  {
+   "title": "Three possible fixes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with three fixes and their costs. The cheapest one that can work wins.",
+   "lines": [
+    "Zoe compares three fixes before she writes any code.",
+    "A larger model needs a paid call for most messages.",
+    "A second model as a judge needs a hundred examples with labels, or more.",
+    "One repair step needs one more local call, and only after a failure.",
+    "She takes the cheapest fix that can work: the repair step."
+   ]
+  },
+  {
+   "title": "One chance to repair",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The answer with the wrong source goes back one time. The second answer is right.",
+   "lines": [
+    "The repair works like this.",
+    "The code sends the answer back to the model with one short message.",
+    "The message names the wrong source, and it lists the right ones.",
+    "The second answer names a right source, so the user gets it.",
+    "If the second answer is wrong too, the helper refuses, as before."
+   ]
+  },
+  {
+   "title": "Did it help?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two runs of fifteen tasks: twelve and thirteen pass. What changed?",
+   "lines": [
+    "The fix is in. How do you know that it helped?",
+    "Before, twelve of the fifteen tasks passed. Now thirteen pass.",
+    "So the score goes from eighty percent to eighty-seven.",
+    "Is this one fix? Or is it two fixes and one new fault?",
+    "Pause, and make a guess."
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Read the flips first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The two runs, task by task. Only one task flips.",
+   "lines": [
+    "The score alone cannot say it.",
+    "So Zoe compares the two runs task by task.",
+    "A task that goes from fail to pass is fixed.",
+    "A task that goes from pass to fail is broken.",
+    "Here one task flips: the late fee, from two passes of three to three of three.",
+    "No other task flips, so the repair helped, and it broke nothing."
+   ]
+  },
+  {
+   "title": "One change for each batch",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The bakery again: two changes on one day, then one change against the old bread.",
+   "lines": [
+    "The baker knows this rule too.",
+    "One day, he changes the flour and the oven time together, and the bread is better.",
+    "Which change helped? He cannot say.",
+    "So he now changes one thing, and he compares the new bread with the old one.",
+    "Zoe does the same. She makes one change for each run, and she compares it with a baseline."
+   ]
+  },
+  {
+   "title": "Keep each fixed failure",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The fixed task goes into the suite. Eight new tasks come from real traces: 15 becomes 23.",
+   "lines": [
+    "The failure is gone. How do you make sure that it stays gone?",
+    "Zoe keeps each fixed task in the test suite, which runs at each change of the code.",
+    "These tasks are the regression set.",
+    "She also reads real traces, and she makes eight new tasks from them.",
+    "Now the suite has twenty-three tasks."
+   ]
+  },
+  {
+   "title": "New tasks find new failures",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two tasks fail for new reasons: the answer step and the search.",
+   "lines": [
+    "New tasks often bring the score down. This is their job.",
+    "One new question is about a payment at nine in the evening.",
+    "The search finds the right text, but the answer uses another one.",
+    "The question about the largest payment takes the right path now, and it still fails.",
+    "Its text is number eight in the search, and only four texts reach the model.",
+    "So the next fixes belong to the search and to the answer step."
+   ]
+  },
+  {
+   "title": "Do not show the test",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: the test question in the prompt, the score jumps. Right: other examples and a held-out set.",
+   "lines": [
+    "One shortcut looks good, but it is wrong.",
+    "You can put the failed question into the prompt as an example.",
+    "Then the score jumps, but the test measures nothing, because the model has seen the answer.",
+    "So use other examples of the same kind.",
+    "And keep a few tasks that you never look at while you change the prompt.",
+    "These tasks are the held-out set."
+   ]
+  },
+  {
+   "title": "Write it down",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The entry of the failure log with four parts, and a score with its size.",
+   "lines": [
+    "The fix is proved. What do you write down?",
+    "Zoe writes four parts: the symptom, the cause, the fix, and the guard.",
+    "The guard is the test that stays in the suite.",
+    "And each score gets its size.",
+    "It was eighty percent on fifteen tasks, and it is ninety-one percent on twenty-three tasks.",
+    "The sizes are different, so this is not a clean comparison, and she says so."
+   ]
+  },
+  {
+   "title": "What to remember",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Five cards, one for each idea. Then the lab.",
+   "lines": [
+    "You can use this loop for each failure.",
+    "Give it a price before you fix it.",
+    "If the rule is missing, write the rule.",
+    "If the rule is there and it still breaks, add a check in the code.",
+    "Change one thing for each run, and compare task by task.",
+    "Keep each fixed failure as a test.",
+    "In the lab, you fix the router, and you compare the two runs."
+   ]
+  }
+ ],
+ "fine": [
+  "thing",
+  "nothing",
+  "missing",
+  "ending",
+  "evening"
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "chapters": [
+  {
+   "title": "Three jobs around the model",
+   "text": "Keep one question in mind for this lesson. Your agent works for one task. In what order do you make it bigger? ...\n\nLook at the agent as three jobs around the model. The harness runs one attempt. It holds the tools, the state, the permissions and the limits. The loop acts after each attempt. It checks the answer, asks for a repair, or stops.\n\nThe graph connects the steps. It says which step waits for which result.\n\nThis split is a way to look at agents. It is not a standard. It became popular in posts on X and in blogs. Anthropic and OpenAI use their own words. Anthropic says agent harness and workflow. OpenAI says the run, and agents as nodes with handoffs as edges.\n\nWhy split the system at all? Because a failure lives in one job. A hung tool is a harness problem. A repair that makes the same mistake again is a loop problem. You fix each one in its own place."
+  },
+  {
+   "title": "The run contract",
+   "text": "Before the run starts, write down what done means. Then load it at the start of the run.\n\nOur contract names the task, the two payments, and the two tools that the answer can use. It has a strict output schema. It lists the required checks, the forbidden actions, and a limit of three attempts.\n\nEach run ends in one of three states. Accepted means that each check passes. Blocked means that the run needs something that it cannot get. Exhausted means that the attempts ran out, and the last answer is not accepted.\n\nWe ran the simulator a thousand times. Eight hundred fifty runs were accepted, one hundred eleven were blocked, and thirty-nine were exhausted.\n\nBut accepted only means that the answer passed your checks. The simulator can write a wrong reason for a failed payment, and each check still passes."
+  },
+  {
+   "title": "The build order",
+   "text": "Build the layers in order. First one task, end to end, with a contract. Then validators for the failures that you see in real runs. Then a repair loop with a limit. Then a graph, only where a step truly needs another step. Last, scheduling and approval gates.\n\nWhy this order? Each layer needs the one before it. A repair loop needs the message of a validator. A graph adds places where a run can fail.\n\nThis order is advice from practitioners. We found no controlled study that tested it.\n\nOur local model showed why the contract comes first. In our first prompt, the model did not see the names of the allowed tools. It wrote its own names, and one run ended exhausted. Then we put the contract in the prompt. Three of three runs passed at the first attempt."
+  },
+  {
+   "title": "Two kinds of errors",
+   "text": "A verifier makes two kinds of errors. A false rejection stops a good answer, and it costs another attempt. A false acceptance lets a bad answer through, and the user sees it.\n\nWe wrote forty answers and labeled each one, good or bad. Our rules rejected all six good answers in an odd format, such as an answer inside a code fence. And they accepted all twelve bad answers with right fields and a wrong sentence. One of them told the user to pay the wrong company.\n\nThe rules read the fields. They do not read the sentence. A model judge can read it, but it makes its own errors."
+  },
+  {
+   "title": "Measure the gate",
+   "text": "So measure each gate on the labeled answers, with two rates. The true positive rate is the share of good answers that it accepts. The true negative rate is the share of bad answers that it rejects.\n\nWhy two? One agreement number hides a gate that accepts everything.\n\nOur local judge gave each answer a score from one to five. With a pass at four or more, it accepted eighteen of twenty good answers. But it caught only ten of the twenty bad ones. In three runs, it caught ten to thirteen.\n\nA higher pass mark catches more bad answers, and it throws away more good ones. So choose the pass mark from the cost of each error."
+  },
+  {
+   "title": "Label first",
+   "text": "Before you trust a judge, label answers yourself. One expert labels each answer pass or fail, with a reason. Keep a test pile apart. Tune the judge on the other answers. Then run the test pile one time.\n\nBig judges have weak spots too. In one study, GPT four agreed with people eighty-five percent of the time, and people agreed with each other eighty-one percent. But the judge often changed its verdict when the two answers swapped places.\n\nOur forty answers are a small set. They show the method, not the error rates of all judges.\n\nSo come back to your own agent. What is the true positive rate of its check, and what is its true negative rate?"
+  }
+ ]
+}

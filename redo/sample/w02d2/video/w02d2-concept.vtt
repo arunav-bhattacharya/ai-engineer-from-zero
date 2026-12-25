@@ -1,0 +1,277 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.175
+Emma has a café with two menu boards: one at the door, and one at the counter.
+
+00:00:05.875 --> 00:00:11.057
+On Friday, she asks the chat app on her laptop for one short line about her tomato soup.
+
+00:00:11.757 --> 00:00:14.590
+She likes the answer, and she writes it on the first board.
+
+00:00:15.290 --> 00:00:19.371
+On Monday, she asks the same question again, for the second board.
+
+00:00:20.071 --> 00:00:24.273
+She did not change one word, but now the answer is a different line.
+
+00:00:24.973 --> 00:00:27.701
+Why does the same question not give the same answer?
+
+00:00:29.901 --> 00:00:34.202
+One guest comes to Emma's café each day, and he always sits at the same table.
+
+00:00:34.902 --> 00:00:38.677
+The menu has four dishes: soup, pasta, salad and pie.
+
+00:00:39.377 --> 00:00:43.227
+He likes the soup best, so in ten visits he orders it five times.
+
+00:00:43.927 --> 00:00:47.272
+But he also takes the pasta, the salad, and one time the pie.
+
+00:00:47.972 --> 00:00:51.576
+Emma knows his taste well, and she still cannot say what he orders today.
+
+00:00:53.776 --> 00:00:58.831
+The app uses a model, the part that writes the answer, and the model is like this guest.
+
+00:00:59.531 --> 00:01:04.895
+Its menu is a long list of tokens: small pieces of text. Many of them are full words.
+
+00:01:05.595 --> 00:01:09.383
+The model reads Emma's question, and it gives each token a chance to come first.
+
+00:01:10.083 --> 00:01:14.086
+With the small model on her laptop, the word Start gets thirty-seven percent.
+
+00:01:14.786 --> 00:01:18.806
+Fresh gets twenty, Today gets fourteen, and Warm gets six and a half.
+
+00:01:19.506 --> 00:01:23.057
+All the other tokens share the rest, and most of them get almost nothing.
+
+00:01:25.257 --> 00:01:29.189
+Now the app picks one of these tokens, and it picks by chance.
+
+00:01:29.889 --> 00:01:34.970
+Put the chances on one line: Start gets the longest part, and Warm gets a short part.
+
+00:01:35.670 --> 00:01:40.632
+Then the computer takes a random number, and this number points to one place on the line.
+
+00:01:41.332 --> 00:01:45.641
+On Friday it points to the part of Start, so the first word is Start.
+
+00:01:46.341 --> 00:01:50.284
+On Monday it points to the part of Fresh, so the first word is Fresh.
+
+00:01:50.984 --> 00:01:54.441
+The guest has a reason for his choice, but this pick has no reason.
+
+00:01:56.641 --> 00:02:00.573
+Then the model reads the text again, with the new word in it, and it gives new chances.
+
+00:02:01.273 --> 00:02:04.083
+After Start, the word your gets ninety-one percent.
+
+00:02:04.783 --> 00:02:09.474
+After Fresh, the word tomato gets forty-six percent, and roasted gets less than one.
+
+00:02:10.174 --> 00:02:13.539
+But a small chance can win too, and on Monday the pick is roasted.
+
+00:02:14.239 --> 00:02:17.587
+So the two lines go two different ways, token after token.
+
+00:02:18.287 --> 00:02:21.598
+Twenty tries of the same question gave nineteen different lines.
+
+00:02:23.798 --> 00:02:26.697
+The guest does not choose in the same way each day.
+
+00:02:27.397 --> 00:02:31.791
+On a work day his break is short, and he has no time for a bad lunch.
+
+00:02:32.491 --> 00:02:35.083
+So he takes the soup, nine times out of ten.
+
+00:02:35.783 --> 00:02:41.324
+On a free day he has time, and he likes to try things, so he often takes another dish.
+
+00:02:42.024 --> 00:02:46.923
+The menu is the same, and his taste is the same. Only the time is different.
+
+00:02:49.123 --> 00:02:52.165
+The app has a number for this, and its name is temperature.
+
+00:02:52.865 --> 00:02:58.212
+A low temperature is like the short break: Start comes ninety-six times in one hundred tries.
+
+00:02:58.912 --> 00:03:03.914
+At temperature one, the chances stay as the model gave them, and Start comes forty times.
+
+00:03:04.614 --> 00:03:08.295
+A high temperature is like the free day: Start comes only eighteen times.
+
+00:03:08.995 --> 00:03:13.108
+Then the other tokens win more often, and some of them do not fit a menu at all.
+
+00:03:15.308 --> 00:03:16.538
+How can one number do this?
+
+00:03:17.238 --> 00:03:21.450
+The model first gives each token a score, and a better token gets a higher score.
+
+00:03:22.150 --> 00:03:27.141
+The app divides each score by the temperature, and then it turns the results into chances.
+
+00:03:27.841 --> 00:03:32.199
+Start has the score four, and Fresh has three point four, so the gap is small.
+
+00:03:32.899 --> 00:03:38.156
+Divide by zero point two, and the gap is five times larger: Start wins nearly each time.
+
+00:03:38.856 --> 00:03:43.759
+Divide by one point five, and the gap is smaller, so the other tokens win more often.
+
+00:03:45.959 --> 00:03:49.312
+Another number, top-p, can keep the strange words out.
+
+00:03:50.012 --> 00:03:54.310
+The app puts the tokens in order, the best one first, and it adds their chances.
+
+00:03:55.010 --> 00:03:57.564
+When the sum reaches the number p, it stops.
+
+00:03:58.264 --> 00:04:03.200
+With p at seventy percent, Start, Fresh and Today are enough: their sum is seventy-one.
+
+00:04:03.900 --> 00:04:07.637
+So the app picks one of these three, and all the other tokens are out.
+
+00:04:08.337 --> 00:04:13.016
+After Start, the word your has ninety-one percent, so this group has only one word.
+
+00:04:13.716 --> 00:04:17.886
+A sure model gets a small group, and a model that is not sure gets a large group.
+
+00:04:18.586 --> 00:04:21.742
+Change the temperature or top-p, but do not change the two together.
+
+00:04:23.942 --> 00:04:27.665
+Emma wants the same line two times, so she sets the temperature to zero.
+
+00:04:28.365 --> 00:04:32.709
+Now the app makes no random pick. It always takes the token with the best chance.
+
+00:04:33.409 --> 00:04:37.152
+On her laptop, the same line came twenty-four times out of twenty-four.
+
+00:04:37.852 --> 00:04:42.858
+But look at the chance of Start: it moved between thirty-four and thirty-seven percent.
+
+00:04:43.558 --> 00:04:46.832
+The question was the same each time, and still the numbers moved a little.
+
+00:04:47.532 --> 00:04:50.946
+Start is far in front of Fresh, so this small move changes nothing.
+
+00:04:53.146 --> 00:04:57.535
+Today the guest has only a short break, so Emma is sure that he takes the soup.
+
+00:04:58.235 --> 00:05:00.128
+She fills a bowl before he orders.
+
+00:05:00.828 --> 00:05:04.344
+But today he likes the soup and the pie nearly the same.
+
+00:05:05.044 --> 00:05:09.257
+A waiter carries a fresh pie to another table, and it goes past him.
+
+00:05:09.957 --> 00:05:12.203
+He smells it, and he orders the pie.
+
+00:05:12.903 --> 00:05:15.802
+Now Emma holds a bowl of soup that nobody ordered.
+
+00:05:18.002 --> 00:05:19.596
+The same thing happens to the model.
+
+00:05:20.296 --> 00:05:24.651
+Emma asks for a longer text about her soup, and the temperature stays at zero.
+
+00:05:25.351 --> 00:05:29.334
+In twenty tries, the first thirty-three tokens were always the same.
+
+00:05:30.034 --> 00:05:33.931
+At the next place, two tokens were nearly equal, and the small move was enough.
+
+00:05:34.631 --> 00:05:37.883
+Thirteen times the first one won, and seven times the second one won.
+
+00:05:38.583 --> 00:05:42.475
+After that the texts went different ways, and Emma had five different texts.
+
+00:05:44.675 --> 00:05:48.946
+On Emma's laptop, the numbers moved most often right after another question.
+
+00:05:49.646 --> 00:05:54.384
+A large chat app runs on a server, and this server works for many people at the same time.
+
+00:05:55.084 --> 00:05:59.999
+It puts their questions into one group, a batch, and the size of this batch changes all the time.
+
+00:06:00.699 --> 00:06:04.859
+The size changes the order of many small sums, and a computer rounds each result.
+
+00:06:05.559 --> 00:06:09.126
+Add three numbers in a different order, and the last digit can change.
+
+00:06:09.826 --> 00:06:15.122
+So the question of another person is like the pie for another table. It can change your answer.
+
+00:06:15.822 --> 00:06:20.368
+One team ran one question one thousand times at zero, and got eighty different answers.
+
+00:06:22.568 --> 00:06:25.010
+Not each model takes a temperature from you.
+
+00:06:25.710 --> 00:06:27.440
+A model on your own computer takes it.
+
+00:06:28.140 --> 00:06:30.499
+The newest Claude models refuse it with an error.
+
+00:06:31.199 --> 00:06:33.512
+The newest Gemini models ignore it.
+
+00:06:34.212 --> 00:06:38.673
+The same is true for top-p, so send these numbers only to a model that takes them.
+
+00:06:39.373 --> 00:06:44.881
+The newest Claude models have another setting, the effort: how hard the model works on an answer.
+
+00:06:45.581 --> 00:06:48.835
+The effort does not change how random the answer is.
+
+00:06:49.535 --> 00:06:52.360
+So write the tone and the length that you want into your question.
+
+00:06:54.560 --> 00:06:58.742
+Now Emma keeps the line from Friday, and she copies it onto the second board.
+
+00:06:59.442 --> 00:07:03.068
+Do the same in your code: save each answer that you need again.
+
+00:07:03.768 --> 00:07:06.985
+And a test must check the meaning of an answer, not the exact words.
+
+00:07:07.685 --> 00:07:13.408
+Remember the guest and his menu: the model gives chances, and the app picks one token by chance.
+
+00:07:14.108 --> 00:07:17.474
+The temperature changes these chances, and zero is not a promise.
+
+00:07:18.174 --> 00:07:22.605
+Ask your chat app one question two times, and find the first word that is different.

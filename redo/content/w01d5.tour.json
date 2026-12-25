@@ -1,0 +1,124 @@
+{
+ "lesson": "w01d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A wrong yes",
+   "beats": [
+    {
+     "text": "Nina asks her bill app: did my last payment go through?"
+    },
+    {
+     "text": "The model says yes, because such a sentence usually fits."
+    },
+    {
+     "text": "But the payment failed an hour ago, and the model never saw it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A guess about live data sounds sure, and it is often wrong."
+   ]
+  },
+  {
+   "title": "The model asks, code acts",
+   "beats": [
+    {
+     "text": "So the app tells the model about a tool that can look up a payment."
+    },
+    {
+     "text": "The model writes a request for this tool, and it runs nothing itself."
+    },
+    {
+     "text": "The code runs the tool, and it brings back the fact."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model only writes a request. Your code decides what runs."
+   ]
+  },
+  {
+   "title": "A loop makes an agent",
+   "beats": [
+    {
+     "text": "Nina asks again, and the model first wants the list of her payments."
+    },
+    {
+     "text": "The newest one is P-1003, so the model asks for its status next.",
+     "say": "The newest one is P ten oh three, so the model asks for its status next."
+    },
+    {
+     "text": "Now it has the fact, and the loop ends with the right answer."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Set a step limit. A confused model can ask for the same tool again and again."
+   ]
+  },
+  {
+   "title": "When you need no agent",
+   "beats": [
+    {
+     "text": "Sometimes the code knows every step before Nina asks."
+    },
+    {
+     "text": "It finds the payment ID in her question, and looks up the status.",
+     "say": "It finds the payment I D in her question, and looks up the status."
+    },
+    {
+     "text": "Then the model writes one sentence, and no loop is needed."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Quick test",
+    "If you can draw the flowchart first, write a workflow."
+   ]
+  },
+  {
+   "title": "The check is in code",
+   "beats": [
+    {
+     "text": "Then a stranger wants $5,000 back for the payment of another customer.",
+     "say": "Then a stranger wants five thousand dollars back for the payment of another customer."
+    },
+    {
+     "text": "The model believes the stranger, and it asks for the refund."
+    },
+    {
+     "text": "But the code checks the owner of the payment, and it says no."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Check permissions in code, never in the prompt."
+   ]
+  },
+  {
+   "title": "One plug for many tools",
+   "beats": [
+    {
+     "text": "Later, a chat app and a code editor want the same tools."
+    },
+    {
+     "text": "One MCP server now offers the tools to all three apps.",
+     "say": "One M C P server now offers the tools to all three apps."
+    },
+    {
+     "text": "And the check in the code still decides who gets money back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "MCP only moves messages. The permission checks stay in your code."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "lesson": "w06d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Three words for a search",
+   "beats": [
+    {
+     "text": "Helen asks how late she can pay today, and the bot answers well."
+    },
+    {
+     "text": "Then she types only three words: and on weekends?"
+    },
+    {
+     "text": "The search gets no subject, so the next answer is wrong."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A search can only match the text that it receives."
+   ]
+  },
+  {
+   "title": "Write the full question",
+   "beats": [
+    {
+     "text": "Now a new step, the rewriter, reads the chat before the search."
+    },
+    {
+     "text": "It writes a full question: do payments on weekends post the same day?"
+    },
+    {
+     "text": "The search finds the right text, and Helen gets her answer."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Rewrite every follow-up into a full question. Log both versions."
+   ]
+  },
+  {
+   "title": "Other words, more tries",
+   "beats": [
+    {
+     "text": "Later Helen writes that her payment bounced, but the help texts say returned."
+    },
+    {
+     "text": "So the rewriter adds three other versions of her question."
+    },
+    {
+     "text": "The search tries all four, and a text on many lists goes to the top."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Users and docs use different words. More versions bring them together."
+   ]
+  },
+  {
+   "title": "Search with a fake answer",
+   "beats": [
+    {
+     "text": "Next, Helen types one word: fees?"
+    },
+    {
+     "text": "The rewriter makes up a short help text, and its numbers can be wrong."
+    },
+    {
+     "text": "But its words are close to the real text, so the search finds that one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Never show the fake answer, and never use it as a source."
+   ]
+  },
+  {
+   "title": "Filters in the question",
+   "beats": [
+    {
+     "text": "Now Helen wants her bills from last March over $200.",
+     "say": "Now Helen wants her bills from last March over two hundred dollars."
+    },
+    {
+     "text": "The rewriter writes a plan: the word bills, two dates and an amount."
+    },
+    {
+     "text": "Code checks the plan, and the search looks only at the bills that match."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Treat every filter from the model as untrusted input."
+   ]
+  },
+  {
+   "title": "Keep what helps",
+   "beats": [
+    {
+     "text": "Keep the full question for each follow-up, because it repairs a real gap."
+    },
+    {
+     "text": "The other steps help a weak search, but they can hurt a strong one."
+    },
+    {
+     "text": "So count the right texts with and without them, before you keep them."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The full question is the default. Measure the other steps first."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "lesson": "w01d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One line of code, one error",
+   "beats": [
+    {
+     "text": "Tom needs one line of code for the file paydates.py, so he asks a chat app.",
+     "say": "Tom needs one line of code for the file paydates, so he asks a chat app."
+    },
+    {
+     "text": "The app sends his question to a model, and the answer looks right."
+    },
+    {
+     "text": "But Python stops, because the file has no function with that name."
+    },
+    {
+     "text": "The file stays on his laptop, so the model wrote the name from memory."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A name can look right and still not exist. The model never saw the file."
+   ]
+  },
+  {
+   "title": "The pieces are tokens",
+   "beats": [
+    {
+     "text": "A model reads and writes text in small pieces, called tokens."
+    },
+    {
+     "text": "Each token has a number, and the model sees only the numbers."
+    },
+    {
+     "text": "So it is bad at counting letters, because it never sees them."
+    }
+   ],
+   "rule": [
+    "tip",
+    "For your plan",
+    "Your bill and your limits count tokens. In English, 100 tokens is about 75 words."
+   ]
+  },
+  {
+   "title": "One token at a time",
+   "beats": [
+    {
+     "text": "The model reads the text so far, just before the name of the function."
+    },
+    {
+     "text": "It gives a chance to every token that it knows."
+    },
+    {
+     "text": "One token is picked, and it goes to the end of the text."
+    },
+    {
+     "text": "Then the loop starts again, until the model picks an end token."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Shorter is faster",
+    "Each token is one more pass through the model. So a short reply is a fast reply."
+   ]
+  },
+  {
+   "title": "Some luck in each pick",
+   "beats": [
+    {
+     "text": "Tom asks the same question two times, and he gets two names."
+    },
+    {
+     "text": "The pick has some luck in it, and the temperature says how much."
+    },
+    {
+     "text": "At temperature 0, the token with the best chance wins, but this name is wrong too.",
+     "say": "At temperature zero, the token with the best chance wins, but this name is wrong too."
+    },
+    {
+     "text": "On a busy server, a test with 1,000 runs at 0 gave 80 different answers.",
+     "say": "On a busy server, a test with one thousand runs at zero gave eighty different answers."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Temperature 0 is not a promise. Never test a model for one exact answer."
+   ]
+  },
+  {
+   "title": "Why the wrong name sounds right",
+   "beats": [
+    {
+     "text": "The model learned from very much public code, and then its memory froze."
+    },
+    {
+     "text": "The file of the team is private, so it is not in this memory."
+    },
+    {
+     "text": "The model looks nothing up, and it writes a name that is common in code."
+    }
+   ],
+   "rule": [
+    "insight",
+    "The name for it",
+    "A hallucination is an answer that sounds sure and is false. The model has no check for it."
+   ]
+  },
+  {
+   "title": "Give it the file",
+   "beats": [
+    {
+     "text": "Tom puts the text of the file into the chat, before his question."
+    },
+    {
+     "text": "The model reads the file and the question together."
+    },
+    {
+     "text": "Now the answer has the right name, roll_forward.",
+     "say": "Now the answer has the right name, roll forward."
+    },
+    {
+     "text": "Tom runs the code and tests it, because an import line can still be wrong."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give the model the file first. Then run the code that it writes."
+   ]
+  },
+  {
+   "title": "When memory is enough",
+   "beats": [
+    {
+     "text": "Many public texts show a loop in Python, so Tom asks for that directly."
+    },
+    {
+     "text": "His own file, a new price or an exact rule goes into the prompt."
+    },
+    {
+     "text": "For a count or a sum, he asks for code, and he runs it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Ask yourself",
+    "Is the answer private, new or exact? Then put that text into the prompt."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Tom puts the file before his question, so the model can read the fact."
+    },
+    {
+     "text": "He runs each new line, because Python finds a made-up name at once."
+    },
+    {
+     "text": "He does not trust an answer because it sounds sure."
+    },
+    {
+     "text": "He tests what the code does, and not one exact text."
+    }
+   ],
+   "rule": [
+    "next",
+    "Your next step",
+    "Find one name in your last chat that you did not check, and give the model its file."
+   ]
+  }
+ ]
+}

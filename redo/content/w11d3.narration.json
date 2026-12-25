@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Fine-tune it?",
+   "text": "Picture a teammate at your desk. The support bot picks the wrong labels again, and the teammate says: we can fine-tune it. Maybe. But a fine-tune costs time, data and upkeep. In this lesson, we find out when it pays off. The plan: first, what fine-tuning really changes. Then the case for it and the case against it. Then many tasks at once, where you can train, and how to read the claims of vendors."
+  },
+  {
+   "title": "Three tools, three changes",
+   "text": "Three tools change three different things. Prompting changes what you send. RAG changes what the model can read, because your code adds the right passages to the request. Fine-tuning changes the model itself. You train it a little more on your own examples, and its weights move. How does training move them? The model sees one example input and predicts the output, one token at a time. Training measures how far off the guesses were. Then it moves every weight a tiny step toward your tokens. It does this again over hundreds or thousands of examples."
+  },
+  {
+   "title": "Habits stay, facts blur",
+   "text": "This process explains the main rule. A pattern in every example, such as a label set or a format, gets the same push again and again. So it stays. A fact in only a few examples gets a weak push, and it blurs with other facts. Nothing records where the fact came from. So the model cannot cite it, and you cannot change one number without a new training run. A fee table changes every quarter. A fine-tuned model keeps the old numbers, with no source. So fine-tune for habits, and use RAG for facts."
+  },
+  {
+   "title": "Three kinds of fine-tuning",
+   "text": "Fine-tuning comes in three common kinds, and your data picks the kind. S F T copies examples. Each input comes with the exact output that you want, as for labels or extraction. D P O learns from pairs, where one answer is better than the other. A polite reminder beats a reply that shouts pay now, so training makes the polite kind more likely. Use it for tone and style. R F T practices against a grader. The model tries, the grader scores each try, and high scores become more likely. It works only when success has a precise definition, and when the model already gets it right sometimes."
+  },
+  {
+   "title": "The case for, and the case against",
+   "text": "Fine-tuning has real benefits. You can teach from more examples than fit in a prompt. Prompts get shorter, so each call costs less and returns sooner. A small, fast model can learn one narrow task. Some signs point toward it. Your prompt keeps growing with rules, the domain is narrow, you need low latency, or your data must stay inside. The case against is just as clear. Documents alone are not pairs of an input and an output. Requirements that change often make the training data stale. A broad scope, such as a general chatbot, gains little. And one rule comes first: you cannot fine-tune well without an eval system. So the order is: build the eval set, and push prompting as far as it goes. Then add RAG for facts, and fine-tune only for a gap that you measured. Remember the upkeep, too. When the vendor retires the base model, you train again."
+  },
+  {
+   "title": "Many tasks, one base",
+   "text": "Say that you have three narrow jobs: intent labels, fields from receipts, and replies in the house tone. You can train one model on all three, mixed together. But the tasks can pull against each other. You can also train one adapter per task on a shared base. An adapter is a small file of extra trained numbers on top of a frozen model. Each one ships and rolls back on its own, and each request names its task. Or you can merge the results into one model. Take one weight. The base holds zero point five. Task A adds zero point zero three, and task B takes away zero point zero two. The merge stores zero point five one. Methods such as ties and dare first drop small or conflicting changes, so the tasks clash less. A merge is cheap, but it can do worse at each task. So score every task on its own eval."
+  },
+  {
+   "title": "Where to train, and claims to check",
+   "text": "The platforms changed in twenty twenty six. In December twenty twenty six, Open A I shut down its self-serve fine-tuning. So hands-on fine-tuning mostly means open models. A full fine-tune of even a seven billion model needs over one hundred gigabytes of memory. So on a laptop, you train a small adapter with LoRA instead. On a Mac, M L X does this on the Apple graphics chip. On an Nvidia G P U, the Hugging Face libraries do it. An adapter that you trained stays yours. Last, read vendor case studies with care. One vendor claimed that a small model beat two frontier models at banking intents. But a judge model did the scoring, and one prompt in the post mentions the test set. So ask two questions. Did test data leak into training? And who did the scoring?"
+  },
+  {
+   "title": "Your turn",
+   "text": "Back to the teammate with the wrong labels. First, get the number to beat. Run the baseline script on the forty eight held-out messages. Write down the accuracy and the seconds per message. Then improve the prompt once, with one short example per label, and run it again. If a clear gap remains, and the labels are a stable habit, a fine-tune can pay off. Now your turn. For each of three requests, pick a prompt, RAG or a fine-tune, with one reason. The lesson LoRA intuition shows how a small adapter learns on a frozen model."
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "slug": "w04d7-concept",
+ "lesson": "w04d7",
+ "title": "Build: ticket classifier",
+ "claim": "Write a rule for tickets that fit two labels, compare with labels that a person chose, and read each miss.",
+ "idea": "The ticket of Grace says that a stranger changed her email. A program gives it the label for lost passwords, and it waits in the wrong queue. At the desk of her school, a boy with a headache fits two places too: the quiet room and the doctor. A written rule decides, and twenty old cases show if a new helper sorts well. A classifier needs the same: a tie-break rule, a test set with known answers, and a separate count of the dangerous cases.",
+ "map": [
+  [
+   "The classifier",
+   "The new helper at the front desk"
+  ],
+  [
+   "The labels",
+   "The quiet room and the doctor"
+  ],
+  [
+   "The tie-break rule",
+   "The written rule: after a fall, the doctor wins"
+  ],
+  [
+   "The test set with gold labels",
+   "Twenty old cases with known answers"
+  ],
+  [
+   "Recall for fraud",
+   "The count of the falls on the head"
+  ]
+ ],
+ "limits": [
+  "A helper learns from his mistakes. The classifier changes only when somebody changes the prompt.",
+  "The JSON, the parser and the schema have no partner at the school. They stay flat.",
+  "The tickets and the bill app are made up. The scores 74 and 94 percent are from the classification guide of Anthropic."
+ ],
+ "poster": "6.3",
+ "say": {},
+ "steps": [
+  {
+   "title": "The wrong queue",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The ticket of Grace goes through a program into the queue for lost passwords. The stranger in her account.",
+   "lines": [
+    "Grace writes to her bill app.",
+    "Someone changed the email on her account, and now she cannot log in.",
+    "A program reads her ticket and gives it a label.",
+    "It sees a login problem, so the ticket goes to the queue for lost passwords.",
+    "There it waits, while a stranger has her account."
+   ]
+  },
+  {
+   "title": "What a classifier returns",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The right label, then the ticket goes in and three things come out: category, priority, reason. Seven labels.",
+   "lines": [
+    "The right label was fraud.",
+    "So how do you know that your program gives the right labels?",
+    "Keep that question in mind.",
+    "The program that failed Grace is a classifier.",
+    "It puts each input into one label from a fixed set.",
+    "In this lesson, you build a better one.",
+    "It reads a ticket, and it returns three things: a category, a priority, and a short reason.",
+    "The category is one of seven, such as fees, fraud or a failed payment."
+   ]
+  },
+  {
+   "title": "Study the data first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Twenty test tickets as squares, number 11 is Grace. Fourteen solved examples apart from them.",
+   "lines": [
+    "Before any call to a model, study the data.",
+    "You get twenty test tickets, and one of them is the ticket of Grace.",
+    "A person already chose the correct labels for them.",
+    "You also get fourteen solved examples, and none of them is a test ticket.",
+    "This matters.",
+    "If the prompt already contains the answer, the test proves nothing.",
+    "Know your labels and your data before you call a model."
+   ]
+  },
+  {
+   "title": "Two labels fit",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Two circles of labels around one ticket. The rule fraud wins makes the choice.",
+   "lines": [
+    "The ticket of Grace fits two categories.",
+    "It is a login problem, and it is fraud.",
+    "But each ticket gets exactly one.",
+    "So the prompt needs a tie-break rule, and the rule is: fraud wins.",
+    "A missed fraud case costs the customer money."
+   ]
+  },
+  {
+   "title": "The boy with a headache",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The front desk of a school, a boy, the new helper. At the right the two places: quiet room and doctor.",
+   "lines": [
+    "Grace is a teacher, and the front desk of her school has the same problem.",
+    "A boy comes to the desk with a headache.",
+    "That fits a sick child, and a sick child rests in a quiet room.",
+    "But he also fell on his head in the break.",
+    "That fits an accident, and an accident goes to a doctor.",
+    "A new helper hears the word headache, and he sends the boy to the quiet room."
+   ]
+  },
+  {
+   "title": "A written rule",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The rule on the wall. Then helper and classifier, places and labels, rule and prompt side by side.",
+   "lines": [
+    "So the school writes a rule: after a fall on the head, the doctor wins.",
+    "Now the helper does not need to guess.",
+    "The helper is your classifier, and the two places are two of its labels.",
+    "The written rule is the tie-break rule in your prompt."
+   ]
+  },
+  {
+   "title": "A difficult ticket",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The rules in the prompt. The ticket with the late fee: the word leads to the wrong label, the rule to the right one.",
+   "lines": [
+    "The prompt also explains each category in one line, and it says when a priority is high.",
+    "Some test tickets are difficult on purpose.",
+    "One customer writes that a late fee shows up two times.",
+    "That sounds like a double payment, but only the fee was doubled.",
+    "So the right category is fees.",
+    "Small models often miss a ticket like this.",
+    "When a ticket fits two labels, a written rule must decide."
+   ]
+  },
+  {
+   "title": "Three prompts, one change",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three prompts as stacks: rules, rules and seven examples, rules and four similar examples.",
+   "lines": [
+    "Do solved examples in the prompt give better labels?",
+    "They can, but you must measure it.",
+    "You run three prompts on the same twenty tickets.",
+    "The first prompt has only the rules.",
+    "The second adds seven examples, one for each category.",
+    "The third adds the four examples that are most similar to the ticket.",
+    "All else stays the same.",
+    "So if the scores differ, the examples are the reason."
+   ]
+  },
+  {
+   "title": "Guess the score",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two bars on one scale: 74 and, after the pause, 94 percent.",
+   "lines": [
+    "Anthropic did a test like this with sixty-eight tickets.",
+    "The simple prompt got seventy-four percent right.",
+    "Pause, and make a guess.",
+    "How far did the score go with similar examples in the prompt?",
+    "It went to ninety-four percent.",
+    "Your own result can differ.",
+    "Change one thing in each run, and hold the rest still."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Read the reply",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A reply goes through two checks. Three replies: one right, one with an invented label, one that is only text.",
+   "lines": [
+    "Now your script must decide if a reply is right.",
+    "First, it finds the labels in the reply, and it drops any text where the model was thinking.",
+    "Then it checks that both labels are in the allowed set.",
+    "If a model invents a label, the reply counts as wrong.",
+    "If the script cannot read the reply, that also counts as wrong."
+   ]
+  },
+  {
+   "title": "Count fraud alone",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with five tickets, gold label and predicted label. Accuracy, then recall for fraud.",
+   "lines": [
+    "Then the script compares the labels with the gold labels.",
+    "A gold label is the answer that a person decided is correct.",
+    "The share of matches is the accuracy.",
+    "But one score can hide the ticket of Grace.",
+    "So the script also counts the fraud tickets alone.",
+    "If two tickets are real fraud, and it finds one, it caught fifty percent.",
+    "This number is called recall.",
+    "Count fraud on its own, because one missed case costs far more than a small mistake."
+   ]
+  },
+  {
+   "title": "Twenty old cases",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The desk of the school again, twenty cards with known answers, and the falls on the head in a row of their own.",
+   "lines": [
+    "The school tests a new helper in the same way.",
+    "Grace takes twenty old cases, and she knows the right place for each child.",
+    "The helper sorts them, and Grace compares his answers with hers.",
+    "Then she counts the falls on the head alone, because one miss can hurt a child."
+   ]
+  },
+  {
+   "title": "Is seventeen better?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two rows of twenty tickets. Then the range of the score: wide with 20, narrow with 400.",
+   "lines": [
+    "Say that one prompt gets seventeen of twenty tickets right, and another gets sixteen.",
+    "Is the first one better?",
+    "You do not know.",
+    "With twenty tickets, one ticket is five points.",
+    "A score of eighty percent really means a value between about sixty-two and ninety-eight percent.",
+    "With four hundred tickets, the range is much smaller, from about seventy-six to eighty-four."
+   ]
+  },
+  {
+   "title": "Read the misses",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three misses, each with its cause and its repair.",
+   "lines": [
+    "So read the misses before you read the score.",
+    "Each miss tells you what to repair.",
+    "If the format is bad, repair that first.",
+    "If a rule is unclear, write it again.",
+    "And sometimes the gold label itself is wrong.",
+    "The score tells you where to search.",
+    "The misses tell you what to fix."
+   ]
+  },
+  {
+   "title": "Only labels from the set",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The server lets only labels from the set pass. The shape is right, the label can be wrong.",
+   "lines": [
+    "Your classifier works on the test tickets.",
+    "Real tickets need a few more things.",
+    "Let the server of the model enforce the labels, so that it can write only labels from your set.",
+    "This guarantees the shape of the reply, but the label can still be wrong."
+   ]
+  },
+  {
+   "title": "What real tickets need",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The way of a bad reply: one more try, then a person. Then a larger test and one bar for each category.",
+   "lines": [
+    "When a reply is bad, try one more time.",
+    "If the second reply is bad also, send the ticket to a person.",
+    "Do the same with each ticket that gets the label general.",
+    "Then grow the test set to a few hundred tickets, and measure each category alone.",
+    "One weak category can hide inside a good total.",
+    "A fixed set of labels protects the format.",
+    "Only a test can protect Grace."
+   ]
+  },
+  {
+   "title": "What you can trust",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Five rules as cards come at their word, with Grace and her ticket in the right queue.",
+   "lines": [
+    "How do you know that the labels are right?",
+    "You compare them with labels that a person chose, and you read each miss.",
+    "Write a rule for tickets that fit two labels.",
+    "Change one thing in each run.",
+    "Count fraud on its own.",
+    "And do not trust a small gap on twenty tickets.",
+    "Now go to the task on the page.",
+    "Run the three prompts, write down each miss, and choose the prompt that you want to ship."
+   ]
+  }
+ ],
+ "fine": [
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "everything",
+  "meaning",
+  "thinking"
+ ]
+}

@@ -1,0 +1,395 @@
+{
+ "id": "w06d6",
+ "title": "Build: improve your bot",
+ "minutes": 45,
+ "goal": "By the end, your new bot cites chunk ids, refuses when it must and logs every turn. You also have numbers against your first RAG bot.",
+ "guess": {
+  "q": "You turn on hybrid search, reranking and multi-query all at once, and the answers get worse. What can you conclude?",
+  "options": [
+   "Hybrid search is the cause, because it changed the most",
+   "Reranking is the cause, because it hurts small sets of docs",
+   "The chat model is too small to use the extra chunks",
+   "Very little, because three changes at once hide the cause"
+  ],
+  "answer": 3,
+  "why": "Change one thing at a time, and measure after each change. Otherwise, you cannot tell which step helped or hurt."
+ },
+ "terms": [
+  {
+   "term": "Hit rate at K",
+   "plain": "The share of test questions with a right chunk somewhere in the top K."
+  },
+  {
+   "term": "MRR",
+   "plain": "Mean reciprocal rank: the average of 1 divided by the position of the first right chunk."
+  },
+  {
+   "term": "JSONL log",
+   "plain": "A file with one JSON record per line. Here, each line is one turn of the bot."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Six pieces, never together",
+   "q": "Each piece passed its own test. Can the bot still fail?",
+   "body": "Six files sit in `rag/`, and each one passed its own small test. The search finds codes, and the reranker sorts. The rewrite repairs follow-ups, the gates refuse, and the filter hides staff docs. But Helen meets the whole bot, never one piece of it, and nobody has run the pieces together. This gap is easy to miss, because every demo worked.\n\nSo one new program, `rag/ask.py`, now calls all the pieces. Each file has its place:\n\n| File | What it is |\n|---|---|\n| `llm.py` | In the root, with no change since w03d1 |\n| `rag/docs/` | The docs from w05d6, plus the two from `more_docs.py` |\n| `rag/index/` | Made by `ingest.py` (w05d6). Rebuild it whenever a doc changes |\n| `rag/ask_v1.py` | The bot from w05d7, renamed, so you can compare the answers |\n| `rag/ask.py` (new), `rag/compare.py` | From this lesson |\n\nThe ingest, the chunk ids and `retrieve()` from w05d6 do not change. Hybrid search reads the same `chunks.json` and `vectors.npy`, so you never embed the docs twice. The packages are `numpy` as before, plus `sentence-transformers` only if you use `RERANK=1`.\n\nRun everything from the root of the repo with `uv run python -m`. uv is the Python project tool of the course. The `-m` flag runs a file as a module, with the folder that you start from on the import path. So both `from llm import ...` and `from rag.hybrid import ...` resolve.",
+   "refs": [
+    {
+     "title": "LangChain4j: pgvector embedding store",
+     "url": "https://docs.langchain4j.dev/integrations/embedding-stores/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "Quarkus LangChain4j: query-time RAG",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-query.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Point the old smoke test at the new bot",
+    "minutes": 3,
+    "steps": [
+     "Copy the old bot first: `cp rag/ask.py rag/ask_v1.py`. Then save the new `rag/ask.py` from this page.",
+     "Run `uv run python -m rag.smoke`.",
+     "Pick one MISS, and decide: did retrieval miss, or did a gate refuse?"
+    ],
+    "expect": "One PASS or MISS block per case, then a final `n/8 cases passed` line. The World Cup case passes with no sources. A miss on a real question often means that gate 1 refused. `best_cos` in `rag/log.jsonl` tells you."
+   },
+   "next": "In which order does one turn run the pieces?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.8"
+  },
+  {
+   "h": "One turn, two gates",
+   "q": "In which order does one turn run the pieces?",
+   "body": "Each turn runs the same steps, and each step is a function that you already wrote and tested:\n\n1. Rewrite a follow-up into a standalone question (`rewrite.py`, w06d3).\n2. Filter by the role of the user, and then run hybrid search (`acl.py` and `hybrid.py`, w06d5 and w06d1).\n3. Gate 1: refuse if nothing is similar enough (`grounded.py`, w06d4).\n4. Optional: rerank. A second model reads 20 chunks again with the question, and it keeps the best 4. Turn it on with `RERANK=1` (`rerank.py`, w06d2).\n5. Ask the model with chunk ids. Then gate 2 checks the citations (`grounded.py`).\n6. Log the turn as one line in a JSONL file (one JSON record per line). Print the answer with the chunks that it cites.\n\n`answer(question)` still returns `(text, hits)`, the same shape as in w05d7. So `smoke.py`, the quick run over a few known questions from that lesson, still works. The eval suite of w07d7 can call it directly too. Each hit now also says if the answer cited it.",
+   "refs": [],
+   "fig": {
+    "id": "turn",
+    "title": "One turn passes two gates, and each gate can refuse",
+    "lead": "The way of one question through `rag/ask.py`.",
+    "caption": "The optional rerank comes after gate 1. Each turn also adds one line to the log, with or without an answer."
+   },
+   "try": {
+    "title": "Check the layout in one command",
+    "minutes": 2,
+    "steps": [
+     "Save `rag/compare.py` from [The code](#code). Then run `ls rag/`, and check the list against the table in part 1.",
+     "Run `uv run python -c \"import rag.ask, rag.compare, rag.ask_v1; print('imports ok')\"`.",
+     "Run `git status` to see what is new since your first RAG bot."
+    ],
+    "expect": "`ls` shows the files from w05d6 and w05d7, plus `ask_v1.py`, `more_docs.py`, `hybrid.py`, `rerank.py`, `rewrite.py`, `grounded.py`, `claude_cite.py`, `acl.py`, `diagnose.py` and `compare.py`. The import line prints `imports ok`. An `ImportError` names the missing file."
+   },
+   "next": "The new bot runs. Is it better than the old one?",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Numbers before and after",
+   "q": "The new bot runs. Is it better than the old one?",
+   "body": "A feeling that the bot got better does not survive the first bad answer. So `compare.py` scores three versions of retrieval on the same questions:\n\n- `v1 vector`: `retrieve()` from w05d6, with no threshold.\n- `v2 hybrid`: the hybrid search of w06d1.\n- `v2 rerank`: hybrid search plus the cross-encoder, with `--rerank`.\n\nIt prints two numbers for each version. Say that three questions find their first right chunk at rank 1, at rank 2, and nowhere:\n\n| Number | What it is | In the example |\n|---|---|---|\n| Hit rate at 4 | The share of questions with a chunk from the right doc in the top 4 | 2 out of 3, about 0.67 |\n| MRR (mean reciprocal rank) | The average of 1 divided by the position of the first right chunk | (1 + 0.5 + 0) / 3 = 0.5 |\n\nHit rate tells you if the search found the answer at all. MRR also tells you how high the search put it.\n\nRead every miss too. Six questions are a smoke test, so small differences can be noise. w07d7 turns this into a real eval suite.\n\n**Add one feature at a time, and measure after each. Keep only the steps that moved the numbers.**",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    },
+    {
+     "title": "Anthropic: Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Rerank on and off, on your cases",
+    "minutes": 5,
+    "steps": [
+     "Save `rag/compare.py`, and run `uv run python -m rag.compare`.",
+     "Run `uv run python -m rag.compare --rerank`. It needs sentence-transformers from w06d2.",
+     "Write the lines into your notes, with the number of cases."
+    ],
+    "expect": "One line per version: `v1 vector`, `v2 hybrid` and, with `--rerank`, `v2 rerank`. Each line has `hit@4 n/6` and an MRR, and any missed questions under it. With six cases, a difference of one question can be noise."
+   },
+   "next": "Is the extra step of hybrid search worth it?",
+   "steps": [
+    7,
+    11
+   ],
+   "still": "11.5"
+  },
+  {
+   "h": "Keyword or hybrid",
+   "q": "Is the extra step of hybrid search worth it?",
+   "body": "Hybrid search runs two searches, and keyword search runs one. To see what the second one brings, give both the same questions, the same documents and the same access rules.\n\n`rag/keyword_vs_hybrid.py` does this offline, in plain Python. It asks nine questions as two fake users, a customer and a staff member. Two questions use other words than the docs: \"overdue\" for late, and \"taken automatically\" for AutoPay. One question has no doc at all.\n\n| Number | Keyword | Hybrid |\n|---|---|---|\n| Recall at 2 (the right doc in the top 2) | 5 of 8 | 8 of 8 |\n| MRR | 0.62 | 0.94 |\n| Supported answers | 5 of 8 | 8 of 8 |\n| False refusals | 2 | 0 |\n| Wrong answers | 2 | 1 |\n| Staff chunks shown to the customer | 0 | 0 |\n| Time per question | about 0.03 ms | about 0.06 ms |\n| Prompt cost per 1,000 questions | about $0.085 | about $0.091 |\n\nHybrid wins where the words differ. Keyword search finds nothing for \"overdue bill\", so the bot says \"I do not know\" to a question that the docs answer. That is a false refusal. Keyword search still matters: the staff question about reason code FW-2 needs the exact code.\n\nTwo results stay the same with hybrid:\n\n- Both searches answer \"Can I pay with crypto?\" from the payment methods page, because the word \"pay\" matches. Hybrid adds candidates, but no minimum score. A score threshold or the reranker of w06d2 does that.\n- Neither search shows the staff waiver rule to the customer, because the access filter of w06d5 runs before the ranking. A cached answer needs the same filter: w06d10 shows what goes wrong without it, and w14d2 puts the cache in a full design.\n\nThe meaning half in this script is a stand-in: a small table of words that mean the same thing, made by hand. A real embedding model learns far more of these groups. The times come from one laptop, and the price is an example.",
+   "refs": [],
+   "try": {
+    "title": "Run both searches on nine questions",
+    "minutes": 5,
+    "steps": [
+     "Save the box below as `rag/keyword_vs_hybrid.py`. It needs no package and no key: the five docs are inside it.",
+     "Run `uv run python -m rag.keyword_vs_hybrid`, and copy the two lines into your notes.",
+     "Add the question \"Is there a fee for a late AutoPay?\" to `CASES`, with the docs that answer it. Run the script again."
+    ],
+    "code": {
+     "title": "rag/keyword_vs_hybrid.py",
+     "lang": "python",
+     "src": "# rag/keyword_vs_hybrid.py\n\"\"\"Keyword search against hybrid search, on the same questions, the same documents and the same access rules.\nIt reports six numbers per search: recall at 2, MRR, supported answers, false refusals, wrong answers and time,\nplus the prompt cost at an example price. Offline and in plain Python: no key, no model, no package, the same result on every machine.\nRun from the repo root: uv run python -m rag.keyword_vs_hybrid\n\nThe \"meaning\" half of hybrid is a stand-in for an embedding model. MEANING puts words with one meaning into\none group, by hand. A real embedding model learns such groups from text, and it knows far more of them.\nThe access filter runs before ranking (w06d5): a chunk that the user may not read never gets a score.\n\"\"\"\nimport hashlib\nimport math\nimport re\nimport time\nfrom collections import Counter\nfrom itertools import pairwise\n\n# Five fake help docs. The last one is for staff only, as in the leak of w06d5.\nDOCS = {\n    \"autopay.md\": ({\"role:customer\", \"role:staff\"}, \"# AutoPay\\n## Turning AutoPay on\\nGo to Settings > AutoPay and pick a bank account. \"\n                   \"AutoPay starts with your next statement.\\n## When AutoPay runs\\nAutoPay runs 2 days before the due date. If that day is \"\n                   \"a weekend or holiday, it runs the business day before.\\n## Turning AutoPay off\\nTurn it off at least 3 days before the \"\n                   \"due date. If you turn it off later, the next AutoPay may still run.\"),\n    \"late-fees.md\": ({\"role:customer\", \"role:staff\"}, \"# Late fees\\n## Fee amount\\nThe late fee is $25.\\n## Courtesy waiver\\n\"\n                     \"You can ask us to waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\"),\n    \"card-promo.md\": ({\"role:customer\", \"role:staff\"}, \"# Card promo\\n## Debit card fee this month\\nThis month, debit card payments \"\n                      \"have no fee. After the promo, the debit card fee is $3 per payment.\"),\n    \"payment-methods.md\": ({\"role:customer\", \"role:staff\"}, \"# Payment methods\\n## Bank account\\nPay from a US checking or savings \"\n                           \"account. Bank payments are free.\\n## Debit card\\nDebit card payments post faster but cost $3 per payment.\"),\n    \"staff-fee-waivers.md\": ({\"user:agent-7\"}, \"# Staff fee waivers\\n## Second waiver rule\\nStaff may waive a second late fee within \"\n                             \"12 months if the customer has 24 on-time payments in a row. This rule is for staff only.\\n## Waiver code\\n\"\n                             \"Record the waiver with reason code FW-2. Do not tell customers about this rule.\"),\n}\nCUSTOMER = {\"id\": \"cust-1001\", \"roles\": {\"customer\"}}   # fake users\nAGENT = {\"id\": \"agent-7\", \"roles\": {\"staff\"}}\nSTOP = set(\"a an and are can do does for how i if in is it me my of on or the to what when will with you your\".split())\n\n\ndef stem(w):\n    for suffix in (\"ing\", \"ers\", \"er\", \"ed\", \"es\", \"s\", \"e\"):\n        if w.endswith(suffix) and len(w) - len(suffix) >= 3:\n            return w[:-len(suffix)]\n    return w\n\n\ndef words(text):\n    \"\"\"Lowercase word stems, without the most common words: 'late' becomes 'lat', 'runs' becomes 'run'.\"\"\"\n    return [stem(w) for w in re.findall(r\"[a-z0-9$]+\", text.lower()) if w not in STOP]\n\n\ndef chunks():\n    \"\"\"One chunk per '## ' section, with its doc and access list.\"\"\"\n    out = []\n    for doc, (acl, text) in DOCS.items():\n        title, *parts = text.split(\"\\n## \")\n        for part in parts:\n            heading, body = part.split(\"\\n\", 1)\n            out.append({\"id\": f\"{doc}#{len(out)}\", \"doc\": doc, \"acl\": acl, \"heading\": heading,\n                        \"text\": f\"{title[2:]} > {heading}\\n{body}\"})   # each chunk starts with 'Title > Heading'\n    return out\n\n\ndef can_read(user, chunk):\n    return bool(chunk[\"acl\"] & ({f\"user:{user['id']}\"} | {f\"role:{r}\" for r in user[\"roles\"]}))\n\n\ndef vec(features):\n    \"\"\"Each feature sets one hashed slot to +1 or -1; the vector has length 1, so a dot product is a cosine.\"\"\"\n    v = Counter()\n    for f in set(features):\n        h = hashlib.blake2b(f.encode(), digest_size=8).digest()\n        v[int.from_bytes(h[:4], \"little\") % 1024] += 1 if h[4] & 1 else -1\n    n = math.sqrt(sum(x * x for x in v.values())) or 1\n    return {k: x / n for k, x in v.items()}\n\n\ndef dot(a, b):\n    return sum(x * b.get(k, 0) for k, x in a.items())\n\nK = 2                  # chunks in the prompt\nMIN_MEANING = 0.2      # below this cosine, a chunk is not about the question (as in w06d10)\nRRF_K = 60\nPRICE = 1.00           # EXAMPLE price: dollars per million input tokens\nMEANING = {            # word stem -> group (words() stems: \"late\" is \"lat\"). The stand-in for what a model learns.\n    \"charg\": \"fee\", \"cost\": \"fee\", \"fee\": \"fee\", \"extra\": \"fee\", \"pric\": \"fee\",\n    \"forgiv\": \"waiv\", \"forgiven\": \"waiv\", \"waiv\": \"waiv\",\n    \"automatically\": \"autopay\", \"autopay\": \"autopay\",\n    \"taken\": \"run\", \"run\": \"run\",\n    \"overdu\": \"lat\", \"miss\": \"lat\", \"lat\": \"lat\",\n}\n# (asked by, question, the docs that answer it; an empty set means the right reply is a refusal)\nCASES = [\n    (CUSTOMER, \"What is the late fee?\", {\"late-fees.md\"}),\n    (CUSTOMER, \"How much do you charge for an overdue bill?\", {\"late-fees.md\"}),\n    (CUSTOMER, \"When does AutoPay run?\", {\"autopay.md\"}),\n    (CUSTOMER, \"When is my bill taken automatically?\", {\"autopay.md\"}),\n    (CUSTOMER, \"Will you forgive a missed payment charge?\", {\"late-fees.md\"}),\n    (CUSTOMER, \"Do debit card payments cost extra?\", {\"payment-methods.md\", \"card-promo.md\"}),\n    (AGENT, \"What is reason code FW-2 for?\", {\"staff-fee-waivers.md\"}),\n    (CUSTOMER, \"Can staff waive a second late fee?\", {\"late-fees.md\"}),   # the staff rule must stay hidden\n    (CUSTOMER, \"Can I pay with crypto?\", set()),                          # no doc: refuse\n]\n\n\ndef meaning_vec(text):\n    \"\"\"Words become their group, then each group and each pair of neighbours sets a slot.\"\"\"\n    ws = [MEANING.get(w, w) for w in words(text)]\n    return vec(ws + [f\"{a} {b}\" for a, b in pairwise(ws)])\n\n\nclass Search:\n    def __init__(self):\n        self.chunks = chunks()\n        self.docs = [Counter(words(f\"{c['heading']} {c['text']}\")) for c in self.chunks]\n        self.avg = sum(sum(d.values()) for d in self.docs) / len(self.docs)\n        self.df = Counter(w for d in self.docs for w in d)\n        self.vecs = [meaning_vec(f\"{c['heading']} {c['text']}\") for c in self.chunks]\n\n    def readable(self, user):\n        return [i for i, c in enumerate(self.chunks) if can_read(user, c)]   # filter first\n\n    def keyword(self, user, q):\n        \"\"\"BM25 over the readable chunks. A chunk with no shared word scores 0 and is dropped.\"\"\"\n        n, out = len(self.chunks), []\n        for i in self.readable(user):\n            d, L, s = self.docs[i], sum(self.docs[i].values()), 0.0\n            for w in set(words(q)):\n                if d[w]:\n                    idf = math.log(1 + (n - self.df[w] + 0.5) / (self.df[w] + 0.5))\n                    s += idf * d[w] * 2.2 / (d[w] + 1.2 * (0.25 + 0.75 * L / self.avg))\n            if s > 0:\n                out.append((s, i))\n        return [i for _, i in sorted(out, reverse=True)]\n\n    def meaning(self, user, q):\n        v = meaning_vec(q)\n        out = [(dot(self.vecs[i], v), i) for i in self.readable(user)]\n        return [i for s, i in sorted(out, reverse=True) if s >= MIN_MEANING]\n\n    def hybrid(self, user, q):\n        \"\"\"Reciprocal rank fusion of the two lists: a chunk high on either list ranks high.\"\"\"\n        score = Counter()\n        for ranked in (self.keyword(user, q), self.meaning(user, q)):\n            for r, i in enumerate(ranked):\n                score[i] += 1 / (RRF_K + r + 1)\n        return [i for i, _ in score.most_common()]\n\n\ndef run(name, search):\n    S, hits, rr, supported, false_ref, wrong, leaks, tokens, t0 = search.__self__, 0, 0.0, 0, 0, 0, 0, 0, time.perf_counter()\n    answerable = sum(1 for _, _, right in CASES if right)\n    for user, q, right in CASES:\n        ranked = [S.chunks[i] for i in search(user, q)]\n        top = ranked[:K]\n        leaks += sum(1 for c in top if not can_read(user, c))\n        tokens += (len(q) + sum(len(c[\"text\"]) for c in top)) // 4 + 40   # 40 tokens of instructions\n        docs = [c[\"doc\"] for c in ranked]\n        first = next((r for r, d in enumerate(docs, 1) if d in right), None)\n        if right:\n            hits += bool(first and first <= K)\n            rr += 1 / first if first else 0\n            if not top:\n                false_ref += 1           # a source exists, and the bot said \"I do not know\"\n            elif first and first <= K:\n                supported += 1\n            else:\n                wrong += 1               # it answered from the wrong chunks\n        elif top:\n            wrong += 1                   # nothing supports an answer, and it answered anyway\n    ms = (time.perf_counter() - t0) * 1000 / len(CASES)\n    print(f\"{name:8} recall@{K} {hits}/{answerable}  MRR {rr / answerable:.2f}  supported {supported}/{answerable}  \"\n          f\"false refusals {false_ref}  wrong answers {wrong}  leaks {leaks}  \"\n          f\"{ms:.2f} ms/question  ${tokens / len(CASES) * 1000 * PRICE / 1e6:.4f} per 1,000 questions\")\n    return {\"recall\": hits, \"supported\": supported, \"false_refusals\": false_ref, \"wrong\": wrong, \"leaks\": leaks}\n\n\nif __name__ == \"__main__\":\n    S = Search()\n    print(f\"{len(CASES)} questions, {len(S.chunks)} chunks, the same access rules for both searches\\n\")\n    run(\"keyword\", S.keyword)\n    run(\"hybrid\", S.hybrid)\n",
+     "run": "uv run python -m rag.keyword_vs_hybrid"
+    },
+    "expect": "Two lines. `keyword` has `recall@2 5/8`, `false refusals 2` and `wrong answers 2`. `hybrid` has `recall@2 8/8`, `false refusals 0` and `wrong answers 1`. Both have `leaks 0`, and both answer the crypto question wrongly. Your new question changes the counts: read which search found it."
+   },
+   "next": "One answer is wrong. How do you find the reason?",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "13.3"
+  },
+  {
+   "h": "One line per turn",
+   "q": "One answer is wrong. How do you find the reason?",
+   "body": "Read the log first. Every turn appends one line to `rag/log.jsonl`, and each field answers one question:\n\n| Field | The question that it answers |\n|---|---|\n| `question` and `search` | Did the rewrite keep the meaning? |\n| `best_cos`, the best cosine similarity among the hits | Is `MIN_SCORE`, the gate 1 threshold, too high for questions that must work? |\n| `retrieved` and `cited` | Did the answer use the chunks that you expected? |\n| `note` | Which gate refused, if any? |\n| `user` | Whose permissions applied? |\n| `seconds` | What does each feature cost? Compare runs with and without `RERANK=1` |\n\nKeep this file. w07d3 builds tests from its real questions. w10d1 grows it into tracing: a record of every step of each request, with timings.",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Read the log, then turn rerank on",
+    "minutes": 4,
+    "steps": [
+     "Ask one question: `uv run python -m rag.ask \"My payment bounced. Will you try it again?\"`.",
+     "Ask it again with reranking: `RERANK=1 uv run python -m rag.ask \"My payment bounced. Will you try it again?\"`.",
+     "Save this snippet as `w06/log_peek.py`, and run `uv run python w06/log_peek.py 2`."
+    ],
+    "expect": "Two lines, one per turn: seconds, `rerank=False` then `rerank=True`, the best cosine, the note, the question and the cited ids. The rerank turn usually takes longer. The first turn with `RERANK=1` also loads the model.",
+    "code": {
+     "lang": "python",
+     "title": "w06/log_peek.py",
+     "src": "# w06/log_peek.py\n\"\"\"Show the last few turns of rag/log.jsonl as one line each.\nRun: uv run python w06/log_peek.py 5\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nLOG = Path(__file__).parent.parent / \"rag\" / \"log.jsonl\"\nfor line in LOG.read_text(encoding=\"utf-8\").splitlines()[-(int(sys.argv[1]) if len(sys.argv) > 1 else 5):]:\n    t = json.loads(line)\n    rewrite = \"\" if t[\"search\"] == t[\"question\"] else f\" -> {t['search']!r}\"\n    print(f\"{t['seconds']:5.2f}s rerank={t['rerank']!s:5} cos={t['best_cos']:.2f} {t['note'][:22]:22} \"\n          f\"{t['question']!r}{rewrite} cited={t['cited']}\")\n",
+     "run": "uv run python w06/log_peek.py 2"
+    }
+   },
+   "next": "Your bot is now one program that you wrote yourself, with numbers and a log. What does a framework take off your hands? In w06d8, you build the same bot again with two of them.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.8"
+  }
+ ],
+ "analogy": "Think of an assembly line where each station passed its own test. Now you run the whole line end to end, and you put a counter at the exit. Then you know if the product really improved. The picture breaks a little. On a real line, the stations rarely change the inputs of each other. Here, a bad rewrite upstream quietly changes everything that search sees.",
+ "diagram": "<svg viewBox=\"0 0 520 214\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Question, rewrite, filter and hybrid search, gate 1, optional rerank, LLM with citations, gate 2, answer and log\"><rect x=\"8\" y=\"20\" width=\"88\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"52\" y=\"46.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect x=\"126\" y=\"20\" width=\"80\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"166\" y=\"46.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Rewrite</text><rect x=\"236\" y=\"20\" width=\"144\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"308\" y=\"46.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Filter + hybrid</text><rect x=\"410\" y=\"20\" width=\"102\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"461\" y=\"46.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 1</text><line x1=\"96\" y1=\"42\" x2=\"124\" y2=\"42\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"206\" y1=\"42\" x2=\"234\" y2=\"42\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"380\" y1=\"42\" x2=\"408\" y2=\"42\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"466\" y1=\"64\" x2=\"466\" y2=\"118\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"424\" y=\"120\" width=\"88\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"468\" y=\"146.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Rerank?</text><rect x=\"290\" y=\"120\" width=\"112\" height=\"44\" rx=\"10\" class=\"bxo\"/><text x=\"346\" y=\"146.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">LLM + cite</text><rect x=\"190\" y=\"120\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"226\" y=\"146.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 2</text><rect x=\"8\" y=\"120\" width=\"128\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"72\" y=\"146.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer + log</text><line x1=\"424\" y1=\"142\" x2=\"404\" y2=\"142\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"290\" y1=\"142\" x2=\"264\" y2=\"142\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"190\" y1=\"142\" x2=\"138\" y2=\"142\" class=\"ln\" marker-end=\"url(#ar)\"/><text x=\"308\" y=\"84\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">by user role</text><text x=\"468\" y=\"182\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">RERANK=1</text><text x=\"260\" y=\"204\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">either gate can refuse</text></svg>",
+ "diagram_caption": "The upgraded bot: every step is a function from the Better RAG lessons.",
+ "worked": {
+  "title": "Read one log line",
+  "steps": [
+   {
+    "say": "Here is one turn from the log, shortened. The user asked a follow-up after a question about the cutoff.",
+    "code": "{\"user\": \"cust-1001\", \"question\": \"and on weekends?\",\n \"search\": \"Do payments made on weekends post the same day?\",\n \"best_cos\": 0.71, \"retrieved\": [\"cutoff-times.md#1\", ...],\n \"cited\": [\"cutoff-times.md#1\"], \"note\": \"ok\", \"seconds\": 2.4}\n",
+    "lang": "text"
+   },
+   {
+    "say": "Check the rewrite first. `search` kept the topic of the conversation, and it added the missing subject. So the rewrite did its job."
+   },
+   {
+    "say": "Then check retrieval and citations. The cited chunk is the cutoff chunk about weekends, and `note` is ok, so both gates passed. If `cited` points at an AutoPay chunk, look at retrieval next."
+   },
+   {
+    "say": "Last, check the cost. Most of the 2.4 seconds go to the two model calls: one rewrite and one answer. Turn on `RERANK=1`, and compare this field to see what reranking adds."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/ask.py",
+   "src": "# rag/ask.py\n\"\"\"Upgraded bot: follow-up rewrite, permission filter, hybrid search, optional rerank,\nanswers that cite chunk ids, two gates, and a JSONL log of every turn.\nRun from the repo root: uv run python -m rag.ask   (chat; empty line quits)   or   uv run python -m rag.ask \"one question\"\nSet RERANK=1 to rerank 20 chunks down to 4. The first RAG bot lives on as rag/ask_v1.py.\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\nfrom pathlib import Path\n\nfrom rag.acl import CUSTOMER, allowed_for\nfrom rag.grounded import TOP_K, gate1, generate\nfrom rag.rerank import rerank_cross\nfrom rag.rewrite import standalone\n\nRERANK = os.getenv(\"RERANK\") == \"1\"\nPOOL = 20 if RERANK else TOP_K        # a wide pool only when a reranker narrows it again\nLOG = Path(__file__).parent / \"log.jsonl\"\n\n\ndef answer(question, history=None, user=CUSTOMER):\n    \"\"\"Return (answer_text, hits): the same shape as before, so smoke.py and later evals keep working.\n    hits are the chunks the model saw (empty if gate 1 refused), each marked cited True or False.\"\"\"\n    start = time.perf_counter()\n    search_q = standalone(history or [], question)                   # 1. resolve follow-ups\n    hits, best = gate1(search_q, k=POOL, keep=allowed_for(user))     # 2. filter, hybrid search, gate 1\n    if RERANK and hits:\n        hits = rerank_cross(search_q, hits, top=TOP_K)               # 3. optional rerank\n    text, cited, note = generate(search_q, hits)                     # 4. cite ids, gate 2\n    hits = [{**h, \"cited\": h[\"id\"] in cited} for h in hits]\n    with LOG.open(\"a\", encoding=\"utf-8\") as f:                       # 5. one JSON line per turn\n        f.write(json.dumps({\"ts\": round(time.time()), \"user\": user[\"id\"], \"question\": question,\n                            \"search\": search_q, \"best_cos\": round(best, 3), \"rerank\": RERANK,\n                            \"retrieved\": [h[\"id\"] for h in hits], \"cited\": cited, \"note\": note,\n                            \"seconds\": round(time.perf_counter() - start, 2)}) + \"\\n\")\n    return text, hits\n\n\ndef show(text, hits):\n    print(f\"bot> {text}\")\n    for h in hits:\n        if h[\"cited\"]:                     # list only the chunks the answer actually cites\n            print(f\"     [{h['id']}] {h['source']} > {h['heading']}\")\n\n\nif __name__ == \"__main__\":\n    if len(sys.argv) > 1:                  # one question, then exit (handy for side-by-side checks)\n        show(*answer(\" \".join(sys.argv[1:])))\n        sys.exit()\n    history = []\n    print(f\"Ask about Acme BillPay (rerank {'on' if RERANK else 'off'}). Empty line quits.\")\n    while question := input(\"\\nyou> \").strip():\n        text, hits = answer(question, history)\n        show(text, hits)\n        history += [{\"role\": \"user\", \"content\": question}, {\"role\": \"assistant\", \"content\": text}]\n",
+   "run": "uv run python -m rag.ask"
+  },
+  {
+   "lang": "python",
+   "title": "rag/compare.py",
+   "src": "# rag/compare.py\n\"\"\"Did the upgrade help? Hit rate at 4 and MRR for the first vector search versus the new hybrid search.\nRun from the repo root: uv run python -m rag.compare   (add --rerank to score hybrid plus reranking too)\n\"\"\"\nimport sys\n\nfrom rag.hybrid import hybrid\nfrom rag.rerank import rerank_cross\nfrom rag.retrieve import retrieve\n\nK = 4\nCASES = [\n    # (question, the doc a person would open to answer it). Grow this to 15 or 20 of your own.\n    (\"What does return code R02 mean?\", \"return-codes.md\"),\n    (\"My payment bounced. Will you try it again?\", \"failed-payments.md\"),\n    (\"When does AutoPay take the money?\", \"autopay.md\"),\n    (\"Is paying by debit card free?\", \"payment-methods.md\"),\n    (\"I paid at 9 pm Eastern on my due date. Is that late?\", \"cutoff-times.md\"),\n    (\"How do I get a late fee waived?\", \"late-fees.md\"),\n]\n\nSEARCHES = {\n    \"v1 vector\": lambda q: [h[\"source\"] for h in retrieve(q, k=K, min_score=-1.0)],   # the first bot, no threshold\n    \"v2 hybrid\": lambda q: [h[\"source\"] for h in hybrid(q, k=K)],\n}\nif \"--rerank\" in sys.argv:\n    SEARCHES[\"v2 rerank\"] = lambda q: [h[\"source\"] for h in rerank_cross(q, hybrid(q, k=20), top=K)]\n\n\ndef main():\n    for name, search in SEARCHES.items():\n        found_n, rr, misses = 0, 0.0, []\n        for question, doc in CASES:\n            found = search(question)\n            if doc in found:\n                found_n += 1\n                rr += 1 / (found.index(doc) + 1)   # reciprocal rank of the first right chunk\n            else:\n                misses.append(question)\n        print(f\"{name:10} hit@{K} {found_n}/{len(CASES)}   MRR {rr / len(CASES):.2f}\")\n        for q in misses:\n            print(f\"{'':10} missed: {q}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python -m rag.compare"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j ([query-time RAG docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-query.html)), the same pipeline is a `RetrievalAugmentor` that you hand to the AI service. The permission filter, gate 1, gate 2 and the log stay plain Kotlin around it. Check the current Quarkus LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass BillDocsAugmentor(\n    private val retriever: EmbeddingStoreContentRetriever, // hybrid pgvector + dynamicFilter\n    private val rewriteModel: ChatModel,                     // temperature 0\n    private val scoringModel: ScoringModel,                  // Cohere, Voyage or ONNX\n) : Supplier<RetrievalAugmentor> {\n    override fun get(): RetrievalAugmentor = DefaultRetrievalAugmentor.builder()\n        .queryTransformer(CompressingQueryTransformer(rewriteModel))\n        .contentRetriever(retriever)\n        .contentAggregator(ReRankingContentAggregator(scoringModel,\n            ReRankingContentAggregator.DEFAULT_QUERY_SELECTOR, 0.3))\n        .contentInjector(DefaultContentInjector.builder()\n            .metadataKeysToInclude(listOf(\"chunk_id\")).build())\n        .build()\n}\n\n@RegisterAiService(retrievalAugmentor = BillDocsAugmentor::class)\ninterface BillDocsBot {\n    @SystemMessage(\"Answer only from the sources. End each sentence with its chunk_id in brackets.\")\n    fun ask(@UserMessage question: String): String\n}\n```",
+ "mistake": "You turn on every feature at once, and you never measure. If answers get worse, you cannot tell if the rewrite, the fusion or the threshold caused it. Do this instead:\n\n- Add one piece at a time.\n- Run `compare.py` and a few chat turns after each piece.\n- Put the numbers in your commit messages.",
+ "tie_in": "The JSONL log is your first trace. It works like structured logs on a payment workflow: one record per step, with ids that you can join on later.",
+ "task": {
+  "title": "Upgrade your bot and measure it",
+  "steps": [
+   "Copy your first RAG bot with `cp rag/ask.py rag/ask_v1.py`, so the old bot stays runnable.",
+   "Check that `more_docs.py`, `hybrid.py`, `rerank.py`, `rewrite.py`, `grounded.py` and `acl.py` are in `rag/`.",
+   "Save the new `rag/ask.py` and `rag/compare.py` from this page.",
+   "Fill `CASES` in `compare.py` with 10 to 15 questions: exact codes, the words of users, and plain ones.",
+   "Run `uv run python -m rag.compare`. Write down the hit rate and MRR for v1 and v2.",
+   "Ask 3 questions to both bots, with `uv run python -m rag.ask_v1 \"...\"` and `uv run python -m rag.ask \"...\"`. Compare the answers and sources.",
+   "Chat with `uv run python -m rag.ask`: a plain question, a follow-up, an exact code, an off-topic question and the staff waiver question.",
+   "Open `rag/log.jsonl`, and check `search`, `best_cos` and `note` for each turn. Adjust `MIN_SCORE` if necessary.",
+   "Run `uv run python -m rag.compare --rerank` and one chat with `RERANK=1 uv run python -m rag.ask`. Compare the numbers and the `seconds` field.",
+   "Run `uv run python -m rag.smoke`. Then commit, with your numbers in the message: `git add -A && git commit -m \"w06d6: hit@4 ...\"`."
+  ],
+  "hints": [
+   "`smoke.py` imports `answer` from `rag.ask`, so it now tests the new bot.",
+   "If v1 and v2 score the same, your questions can miss the cases that hybrid search fixes. Add questions with exact codes."
+  ],
+  "done_when": "The bot cites chunk ids, refuses off-topic questions, handles a follow-up and never shows the staff doc to the customer. You also have numbers from before and after."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate in 3 or 4 sentences what changed since your first RAG bot, and how you know that it helped. Mention the log.",
+  "answer": "The new bot rewrites follow-ups, filters chunks by the role of the user, and searches with BM25 plus vectors, fused by RRF, with optional reranking. It cites stable chunk ids, and two gates refuse when nothing is similar enough or the citations are bad. I compared hit rate at 4 and MRR for the old and new retrieval on the same questions. Every turn goes into the log as one JSON line, so I can see bad rewrites, thresholds and slow steps."
+ },
+ "recap": [
+  "`ask.py` now runs the rewrite, the filter, hybrid search, gate 1, an optional rerank, gate 2 and a log.",
+  "`answer()` keeps the shape from w05d7, so smoke tests and the evals of w07d7 still work.",
+  "`compare.py` gives hit rate at 4 and MRR for v1 and v2 retrieval.",
+  "The JSONL log shows bad rewrites, bad thresholds and slow features.",
+  "Add one feature at a time, and keep only what moves the numbers."
+ ],
+ "check": [
+  {
+   "q": "`compare.py` shows the same hit rate for v1 and v2. What is the most useful next step?",
+   "options": [
+    "Remove BM25, because it adds nothing to the hit rate",
+    "Raise MIN_SCORE, so that weak matches stop counting",
+    "Read the misses, and add questions with codes and user wording",
+    "Switch to a bigger chat model, so that v2 can show its strength"
+   ],
+   "answer": 2,
+   "why": "Your question set can miss the cases that hybrid search fixes. So test those cases before you judge."
+  },
+  {
+   "q": "Why does `ask.py` retrieve 20 chunks only when `RERANK=1`?",
+   "options": [
+    "Without a reranker, all 20 reach the model and add noise",
+    "The cross-encoder needs exactly 20 inputs per call",
+    "BM25 cannot return more than 4 chunks without it",
+    "Gate 1 needs all 20 chunks to compute a stable similarity score"
+   ],
+   "answer": 0,
+   "why": "A wide pool helps only when something narrows it down before the model sees it."
+  },
+  {
+   "q": "In the log, `question` is \"and on weekends?\" and `search` is \"How do I close my account on weekends?\". What went wrong?",
+   "options": [
+    "Gate 1 failed",
+    "The standalone rewrite changed the topic",
+    "The citation check rejected the answer",
+    "BM25 split the question badly into tokens"
+   ],
+   "answer": 1,
+   "why": "The rewrite pulled in the wrong topic. That is why you log the raw and the rewritten questions together."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Turn the comparison into a habit with a small checklist. Run it in this order, and keep a line of numbers for each step:\n\n1. Baseline: your first RAG bot on 20 to 30 labeled questions. Include questions with exact codes, and questions that the docs cannot answer.\n2. Add hybrid search, and measure again.\n3. Add the reranker on a pool of 20 to 50, measure again, and calibrate any cutoff.\n4. Add the standalone rewrite, for chats with many turns only.\n5. Add citations and the refusal path.\n6. Keep only the steps that moved the numbers.\n\nWatch latency next to quality. Log `seconds` for each turn, and look at the slowest 5 percent as well as the average. A reranker or a rewrite that adds a second to every question can cost more than a small gain is worth.\n\nRead the [LangChain4j RAG tutorial](https://docs.langchain4j.dev/tutorials/rag) after this lesson. It names the same pieces that you just wrote: query transformer, retrievers, aggregator and content injector. That shows how much of a framework is the code on this page."
+ },
+ "sources": [
+  {
+   "title": "LangChain4j RAG tutorial",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  },
+  {
+   "title": "Quarkus LangChain4j: query-time RAG",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-query.html"
+  },
+  {
+   "title": "Quarkus LangChain4j: reranking",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/reranking.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs BM25 keyword search and vector search side by side. Then it merges the two ranked lists with reciprocal rank fusion (RRF)."
+  },
+  {
+   "id": "w06d3",
+   "idea": "A standalone rewrite uses the chat history. It turns a follow-up like \"and on weekends?\" into a full question that search can match."
+  },
+  {
+   "id": "w06d4",
+   "idea": "Gate 1 refuses before the model call when no chunk is similar enough. Gate 2 refuses after the call when the answer cites no chunk ids, or ids that search never sent."
+  },
+  {
+   "id": "w06d5",
+   "idea": "Permission-aware retrieval drops the chunks that the current user cannot read, before ranking. So staff-only docs never reach the prompt."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why good pieces can still make a bad bot",
+   "The order of one turn, and its two gates",
+   "How hit rate and MRR compare two bots",
+   "Where hybrid search wins, and where it does not",
+   "How one log line explains an answer"
+  ],
+  "steps": [
+   {
+    "t": "Six pieces, never together",
+    "sec": 0,
+    "b": "Six pieces of your bot each passed their own test. But Helen meets the whole bot, and nobody ran the pieces together. So one new program now calls all the pieces, one after the other.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Good pieces do not prove a good bot. Run the whole turn."
+    ]
+   },
+   {
+    "t": "One turn, two gates",
+    "sec": 1,
+    "b": "Helen types a follow-up, and the rewriter makes a full question from it. The filter keeps the chunks that she can read, and the search ranks them. Gate 1 stops the turn if no chunk is similar enough. The model names its chunks, and gate 2 checks these names.",
+    "c": [
+     "warn",
+     "The trap",
+     "A bad rewrite at the start changes everything that the search sees."
+    ]
+   },
+   {
+    "t": "Numbers before and after",
+    "sec": 2,
+    "b": "Is this bot better? Give the first search and the new search the same questions. One number says how often the right text is in the first 4. A second number says how high the right text stands. Then add one piece at a time, and count again.",
+    "c": [
+     "next",
+     "Rule",
+     "Add one feature at a time, and measure after each. Keep what moved the numbers."
+    ]
+   },
+   {
+    "t": "Keyword or hybrid",
+    "sec": 3,
+    "b": "Now Helen says overdue, but the docs say late. The keyword search finds nothing, so the bot does not know the answer. Hybrid search finds the right text for 8 of 8 questions, and keyword search for 5.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Hybrid search wins where the words of the user and the docs differ."
+    ]
+   },
+   {
+    "t": "One line per turn",
+    "sec": 4,
+    "b": "Each turn also writes one line into a log. If Helen gets a wrong answer, the line shows what the search really got. It also shows the chunks, the gate that refused, and the seconds.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep the log. Your test set grows from it."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Helen asks your new bot a question, and all its pieces must work together. Each piece passed its own test, but nobody has run them as one bot. So nobody knows if the new bot is better than the old one.",
+ "video": "w06d6-concept"
+}

@@ -1,0 +1,169 @@
+{
+ "lesson": "w02d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A wrong date, no error",
+   "beats": [
+    {
+     "text": "A customer asks the support app of Grace when the refund comes."
+    },
+    {
+     "text": "The app sends the 12 notes of the case, and note 3 has the date.",
+     "say": "The app sends the twelve notes of the case, and note three has the date."
+    },
+    {
+     "text": "But the answer names another time, and the log shows no error."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model knows only the text that it gets in this call."
+   ]
+  },
+  {
+   "title": "One window for everything",
+   "beats": [
+    {
+     "text": "The model has one window for each call, and this one holds 4,096 tokens.",
+     "say": "The model has one window for each call, and this one holds about four thousand tokens."
+    },
+    {
+     "text": "The instructions and the question go in, and the answer needs room there too."
+    },
+    {
+     "text": "With all 12 notes, the call needs 6,580 tokens, so it does not fit.",
+     "say": "With all twelve notes, the call needs more than six thousand tokens, so it does not fit."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The context window is one space for the input and the answer together."
+   ]
+  },
+  {
+   "title": "A cut with no error",
+   "beats": [
+    {
+     "text": "The server now cuts the text until it fits, and it sends no error."
+    },
+    {
+     "text": "Only the last four notes stay, and note three is gone."
+    },
+    {
+     "text": "But the app can see the cut: it sent far more tokens than the model read."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A local model can cut your prompt with no error. Check the token count on every call."
+   ]
+  },
+  {
+   "title": "A chat sends everything again",
+   "beats": [
+    {
+     "text": "Then the customer asks more questions, and the model remembers none of the old ones."
+    },
+    {
+     "text": "So the app saves the chat, and it sends all of it again each time."
+    },
+    {
+     "text": "In our example, the first question sends 560 tokens, and number 20 sends 6,450.",
+     "say": "In our example, the first question sends about six hundred tokens, and number twenty sends more than six thousand."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The input grows on every turn, and so do the cost and the wait time."
+   ]
+  },
+  {
+   "title": "The window of your assistant",
+   "beats": [
+    {
+     "text": "Grace writes code with an assistant, and its window holds files, rules and the chat."
+    },
+    {
+     "text": "Then she pastes a full build log, and it takes most of the window."
+    },
+    {
+     "text": "With only the lines around the error, the window has room again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start an empty chat for a new task."
+   ]
+  },
+  {
+   "title": "A big window, read poorly",
+   "beats": [
+    {
+     "text": "A bigger window can hold all the notes and the full chat."
+    },
+    {
+     "text": "But in one study, 300 tokens of the right text beat 113,000 of everything.",
+     "say": "But in one study, three hundred tokens of the right text beat more than a hundred thousand of everything."
+    },
+    {
+     "text": "So the app must send less text, and it must be the right text."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "One wrong text that looks right can hurt the answer. Leave it out."
+   ]
+  },
+  {
+   "title": "Find the cut, plan the call",
+   "beats": [
+    {
+     "text": "Grace logs two numbers, and they show the cut: sent and read."
+    },
+    {
+     "text": "Now the app plans first, and it keeps 500 tokens free for the answer.",
+     "say": "Now the app plans first, and it keeps five hundred tokens free for the answer."
+    },
+    {
+     "text": "Then it adds the instructions, the question and the five best notes."
+    },
+    {
+     "text": "Note 3 is one of them, and the answer has the right date: June 12.",
+     "say": "Note three is one of them, and the answer has the right date: June twelfth."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Reserve the reply first, then fill the rest with the best text."
+   ]
+  },
+  {
+   "title": "Less text, or a bigger window?",
+   "beats": [
+    {
+     "text": "One date is enough here, so the app sends only a few notes."
+    },
+    {
+     "text": "A summary of the full case needs all 12 notes, so take a bigger window.",
+     "say": "A summary of the full case needs all twelve notes, so take a bigger window."
+    },
+    {
+     "text": "And a date that must always be right gets its own field in the database."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First ask: is a part of the text enough?"
+   ]
+  }
+ ]
+}

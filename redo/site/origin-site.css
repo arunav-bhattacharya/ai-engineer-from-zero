@@ -1,0 +1,292 @@
+/* The site on Origin. origin.css (from the origin-design-system skill) is the design system. This file maps the site's own
+   names onto it, so the old components take the Origin look without new markup: tokens first, then the page, then the parts.
+   It loads last. Rules here are copied from origin.css where a part has an Origin twin; there are no new colours. */
+
+/* ================= tokens: the site's names, pointed at Origin ================= */
+html[data-theme] {
+  --paper-2: var(--paper); --card: var(--paper); --stage: var(--paper); --pill: var(--raised); --next-tile: var(--paper);
+  --card-2: var(--sheet); --code-bg: var(--sheet);
+  --line: var(--hair); --line-soft: var(--hair); --line-strong: var(--hair-2); --hair-strong: var(--hair-2);
+  --problem-line: var(--hair); --green-tile-line: var(--hair); --violet-tile-line: var(--hair);
+  --edge: var(--ink-2); --muted-2: var(--muted);
+  /* links and marks: ink text, the accent only as a fill that touches ink (accent-ink where it must be a line or text) */
+  --link: var(--ink); --accent-text: var(--accent-ink); --accent-mark: var(--accent-ink);
+  --green: var(--sheet); --violet: var(--sheet); --orange: var(--sheet); --mint: var(--sheet); --sand: var(--sheet);
+  --green-tile: var(--sheet); --violet-tile: var(--sheet); --green-2: var(--hair-2); --green-3: var(--accent-ink);
+  --ok: var(--good); --good-ink: var(--good); --warn-text: var(--warn); --bad-text: var(--bad); --problem-ink: var(--bad);
+  --problem-tile: var(--bad-wash); --problem-icon: var(--bad-wash); --danger-pill: var(--bad-wash);
+  --co-warn-ink: var(--warn); --co-insight-ink: var(--accent-ink); --co-next-ink: var(--ink); --co-tip-ink: var(--good);
+  --shadow-card: none; --shadow-pop: none; --shadow-tag: none; --shadow-ghost: none; --shadow-chip: none; --co-shadow: none;
+  /* code: the Islands colours of Origin */
+  --ij-fg: var(--c-fg); --ij-kw: var(--c-kw); --ij-str: var(--c-str); --ij-num: var(--c-num); --ij-com: var(--c-com); --ij-doc: var(--c-com);
+  --ij-fn: var(--c-fn); --ij-field: var(--c-const); --ij-meta: var(--c-ann); --ij-esc: var(--c-kw);
+  /* fonts: the three Origin jobs */
+  --text-font: var(--font-text); --diagram-font: var(--font-diagram);
+  /* the old components size themselves by --text-scale (1.1 was their normal size): it follows the Origin text size */
+  --text-scale: calc(1.1 * var(--fs));
+}
+
+/* ================= top bar ================= */
+.top.o-top { height: 56px; padding: 0 var(--s-5); gap: var(--s-2); background: var(--paper); box-shadow: none; justify-content: flex-start; }
+.top.o-top .o-brand { text-decoration: none; }
+.top.o-top .o-brand:hover span { color: var(--ink); }
+.top.o-top .o-top__meta { margin-right: var(--s-2); white-space: nowrap; }
+.top.o-top .o-btn--icon { color: var(--ink); }
+.top.o-top .o-btn--icon:hover { background: var(--sheet); }
+.top.o-top a.o-btn--icon { text-decoration: none; }   /* the book icon on the playlist pages is a link */
+/* Progress: a 2 px ink bar under the top bar with an accent tip (the share of the course done) */
+.top.o-top .cprog-line { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: none; }
+.top.o-top .cprog-line i { display: block; height: 100%; width: calc(100% * var(--cp, 0)); background: var(--ink); box-shadow: 6px 0 0 var(--accent); }
+.o-style { top: 52px; }
+
+/* ================= page: three columns, one reading column ================= */
+.layout { --navw: 248px; --tocw: 216px; gap: 48px; padding: var(--s-7) var(--s-5) var(--s-8); max-width: 1400px; }
+/* A hidden list gives its place to the lesson, also when only one of the two is hidden (owner, 2026-12-24). Both side columns have one
+   width, so the lesson stands in the middle of the window when both are open or both are hidden, and in the middle of the free space when
+   one is open. The playlist pages keep their own columns. */
+html:not([data-page]) .layout { --navw: 232px; --tocw: 232px; }
+html:not([data-page]) .layout.nav-folded { --navw: 38px; }
+html:not([data-page]) .layout.toc-folded { --tocw: 38px; }
+.ido-card { border: 0; box-shadow: none; background: none; }
+.main > *, .group > *, .group__body > * { max-width: var(--measure); }
+.main [id] { scroll-margin-top: 76px; }
+
+/* lesson head: eyebrow crumb, display title, a muted lead, a meta row */
+.crumb { font: 600 calc(12px * var(--fs))/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.head__row { margin-top: var(--s-3); }
+.main h1, h1#title { margin: 0 0 var(--s-4); font: var(--dwt) calc(46px * var(--ds) * var(--fs))/calc(1.04 + var(--dlh)) var(--font-display); letter-spacing: calc(-.028em * var(--dt)); color: var(--ink); text-wrap: balance; }
+.intro { margin: 0; font-size: calc(21px * var(--fs)); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.tags { margin-top: var(--s-4); }
+.tags .ido-tag { font-size: calc(14px * var(--fs)); color: var(--muted); }
+
+/* groups (Lesson, Practice, Recap) and sections */
+.group__head { border-bottom: 0; padding-bottom: 0; }
+.group__title, .ido-eyebrow { font: 600 calc(12px * var(--fs))/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.group__meta { font-size: calc(13px * var(--fs)); }
+.group__body { gap: var(--s-8); margin-top: var(--s-6); }
+.sec h3, .extra h3 { margin: 0 0 var(--s-4); font: var(--dwt) calc(30px * var(--ds) * var(--fs))/calc(1.14 + var(--dlh)) var(--font-display); letter-spacing: calc(-.02em * var(--dt)); color: var(--ink); text-wrap: balance; }
+.prose, .tryit ol, .quiz__opts, .worked { font-size: calc(18px * var(--fs)); line-height: 1.62; color: var(--ink-2); }
+.prose p { margin: 0 0 var(--s-4); }
+.prose strong, .prose b { color: var(--ink); font-weight: calc(var(--tw) + 300); }
+.prose a, .ido-callout a, .term a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.prose a:hover, .ido-callout a:hover, .term a:hover { background: var(--accent-wash); }
+.prose code, .tryit code, .ido-callout code, .quiz code, .ido-stage__cap code, .term code { font: 500 .84em/1 var(--font-mono); font-variant-ligatures: none; padding: 2px 5px; border-radius: var(--r-1); background: var(--sheet); color: var(--ink); }
+mark { background: linear-gradient(transparent 12%, var(--accent-wash) 12%, var(--accent-wash) 92%, transparent 92%); color: var(--ink); padding: 0 2px; }
+
+/* blocks: one skeleton, a tint, no borders (Origin o-block) */
+.ido-callout { margin: var(--s-5) 0; padding: var(--s-5); border-radius: var(--r-3); background: var(--sheet); }
+.ido-callout + .ido-callout { margin-top: var(--s-5); }
+.ido-callout__head { gap: 8px; margin: 0 0 var(--s-2); }
+.ido-callout__icon, .ido-callout__icon svg { width: 14px; height: 14px; }
+.ido-callout__title { font: 600 calc(12px * var(--fs))/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ido-callout__body { padding: 0; }
+.ido-callout p, .ido-callout__body li { font-size: calc(17px * var(--fs)); line-height: 1.55; color: var(--ink-2); }
+/* the key idea: accent wash, the title face at the size of the text */
+.ido-callout--insight { background: var(--accent-wash); }
+.ido-callout--insight .ido-callout__title, .ido-callout--insight .ido-callout__icon { color: var(--accent-ink); }
+.ido-callout--insight p { font: calc(var(--tw) + 100) calc(18px * var(--ds) * var(--fs))/calc(1.46 + var(--dlh) / 2) var(--font-display); letter-spacing: calc(-.01em * var(--dt)); color: var(--ink); }
+/* a common mistake: the error wash */
+.ido-callout--warn { background: var(--bad-wash); }
+.ido-callout--warn .ido-callout__title, .ido-callout--warn .ido-callout__icon { color: var(--bad); }
+
+/* Try it: the sheet tint, numbered steps, then a mint "You should see" inset */
+.tryit { margin: var(--s-5) 0; padding: var(--s-5); border-radius: var(--r-3); background: var(--sheet); }
+.tryit__head { font: 600 calc(12px * var(--fs))/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.tryit__head .ido-tag { font-size: calc(13px * var(--fs)); letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 500; }
+.tryit ol { margin: var(--s-3) 0 0; font-size: calc(17px * var(--fs)); line-height: 1.55; }
+.tryit__expect { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-2); background: var(--good-wash); font-size: calc(16px * var(--fs)); line-height: 1.55; }
+.tryit__expect b { color: var(--good); }
+
+/* code: the IntelliJ Islands look. A frame holds a bar and one island with the code. */
+.code { margin: var(--s-5) 0; padding: 0 6px 6px; border-radius: var(--r-3); background: var(--c-frame); color: var(--c-fg); }
+.code__bar { min-height: 40px; align-items: center; padding: 0 2px 0 10px; font: 500 calc(12.5px * var(--fs))/1.3 var(--font-mono); color: var(--c-dim); }
+.code__bar span { color: var(--c-dim); }
+.code__tab { color: var(--c-fg); font-weight: 600; }
+.code pre { padding: var(--s-3) var(--s-4); border-radius: 10px; background: var(--c-bg); font: 400 calc(14px * var(--fs))/1.65 var(--font-mono); font-variant-ligatures: none; color: var(--c-fg); scrollbar-width: thin; }
+
+/* the end of the lesson and the pager: no rule, space only */
+.main > .endcard { border-top: 0; padding-top: 0; }
+
+/* ================= the stage: a figure sheet ================= */
+.main > .stage, .stage.ido-stage { border: 0; border-radius: var(--r-3); background: var(--sheet); box-shadow: none; }
+.ido-stage__no { font: 600 12px/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ido-stage__name { font: var(--dwt) calc(19px * var(--ds))/calc(1.25 + var(--dlh) / 2) var(--font-display); color: var(--ink); }
+.ido-stage__cap { font-size: calc(17px * var(--fs)); line-height: 1.55; color: var(--ink-2); }
+
+/* ================= rails: course contents and "On this page" ================= */
+.rail .rail__title b, .rail__head > b { font: 600 12px/1.3 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ido-toc ol, .ido-toc ul { border-left: 0; }
+.ido-toc a { border-left: 0; }
+
+@media (max-width: 900px) {
+  .prose, .tryit ol, .quiz__opts, .worked { font-size: calc(17px * var(--fs)); }
+  .main h1, h1#title { font-size: calc(34px * var(--ds) * var(--fs)); }
+  .sec h3, .extra h3 { font-size: calc(25px * var(--ds) * var(--fs)); }
+  .intro { font-size: calc(19px * var(--fs)); }
+  .top.o-top { padding: 0 var(--s-4); }
+  .top.o-top .o-top__meta { display: none; }
+  .ido-callout, .tryit { padding: var(--s-4); }
+}
+
+/* "On this page" and the course list: the current entry is ink and semibold, and its number becomes the Origin dot */
+.ido-toc a, .rail--nav a { box-shadow: none; }
+.ido-toc a.is-now, .ido-toc a[aria-current] { color: var(--ink); font-weight: 600; background: none; box-shadow: none; }
+.ido-toc a.is-now .tn, .rail--nav a[aria-current="page"] .num { color: transparent; background: radial-gradient(circle at 50% 50%, var(--accent) 0 3.6px, var(--ink) 3.7px 5px, transparent 5.2px); }
+.rail--nav a[aria-current="page"] { border-left-color: transparent; color: var(--ink); }
+
+/* segmented switches (speed, tabs): the Origin switch, a sheet track and a raised pressed button */
+.seg { gap: 4px; padding: 3px; border: 0; border-radius: var(--r-2); background: var(--sheet); box-shadow: none; }
+.seg button { height: 28px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: 600 13px/1 var(--font-text); color: var(--muted); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+
+/* small controls (the stage, the players): Origin icon buttons, no frame; pressed is raised with a hairline */
+.ido-ctl { border: 0; background: transparent; box-shadow: none; color: var(--ink); }
+.ido-ctl:hover { background: var(--raised); }
+.ido-ctl[aria-pressed="true"], .ido-ctl--main { background: var(--raised); box-shadow: 0 0 0 1px var(--hair); }
+.ido-btn { border: 0; box-shadow: none; }
+.listen__play { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 1.5px var(--ink); }
+.listen__bar, .ido-stage input[type="range"] { accent-color: var(--ink); }
+
+/* ================= the landing page: no frames, no shadows; tone and space ================= */
+.wk { border: 0; border-radius: var(--r-2); background: var(--sheet); box-shadow: none; }
+.wk-list { border-top: 0; }
+footer { border-top: 0; }
+.chip, .wk-stage { box-shadow: none; border: 1.2px solid var(--d-ink); border-radius: var(--r-1); color: var(--on-tint); font-family: var(--font-text); }
+/* progress: a thin track and an ink fill, the section you are in has an ink ring */
+.pp__bar, .pp__bar--big, .wk-bar { border: 0; background: var(--hair); box-shadow: none; }
+.pp__bar i, .wk-bar i { background: var(--ink); }
+.pp__bar i.is-part, .wk-bar i.is-part { box-shadow: none; }
+.pp__cell { border: 0; background: var(--sheet); box-shadow: none; }
+.pp__seg.is-here .pp__cell { border: 0; box-shadow: 0 0 0 1.5px var(--ink); }
+.li-no { border: 0; background: var(--sheet); }
+.hero h1 i { background: none; padding: 0; color: var(--ink); }
+.ido-btn--pop { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 1.5px var(--ink); border: 0; }
+.ido-btn--ghost { background: transparent; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.top.o-top .nav a { color: var(--ink); text-decoration: none; font: 500 14px/1 var(--font-text); }
+.top.o-top .nav a:hover { text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+.tryit a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+/* a narrow phone: the brand takes two lines, so the icon buttons fit on one line */
+@media (max-width: 420px) { .top.o-top { gap: 2px; padding: 0 var(--s-3); } }
+/* a playlist page has the book icon too: on a phone the icon of the page that is open goes, so the bar fits as on a lesson */
+@media (max-width: 480px) { html[data-page="videos"] #plBtn, html[data-page="diagrams"] #dpBtn { display: none; } }
+@media (max-width: 359px) { .top.o-top .o-btn--icon { min-width: 36px !important; width: 36px; } }
+
+/* the landing page: the five parts of a lesson as one numbered row (two columns on a phone) */
+.how { list-style: none; margin: 0 0 52px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
+.how li { display: grid; gap: 6px; align-content: start; padding: var(--s-4); border-radius: var(--r-2); background: var(--sheet); }
+.how b { font: 600 18px/1.2 var(--font-display); color: var(--ink); }
+.how li > span:last-child { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.how__n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 12px/1 var(--font-text); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.stagecard { background: transparent; box-shadow: none; border: 0; padding: 0; }
+@media (max-width: 760px) { .how { grid-template-columns: 1fr 1fr; } }
+
+/* The site has no "On this page" switch in the top bar: a reader who turned it off before keeps the normal column width. */
+html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
+
+/* Text size: the site's 100% is the skill's 90%, 16.2 px (owner; confirmed 2026-12-14 after one try at 17 px).
+   origin-style.js multiplies every chosen size by the same 0.9 (TEXT_BASE). */
+:root { --fs: .9; }
+
+/* "from zero" in "AI Engineer, from zero" (owner): the words keep the title's own font; the highlight is one quick
+   highlighter swipe behind them: rough edges, a blunt start, a thin end, a slight rise and two dry streaks. It is a mask,
+   so it takes the Style menu's accent. Top bar, landing title and footers. */
+.o-brand i, .hero h1 mark, .afz-zero { position: relative; display: inline-block; white-space: nowrap; background: none; isolation: isolate;
+  font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .08em; }
+.o-brand i::after, .hero h1 mark::after, .afz-zero::after { content: ""; position: absolute; z-index: -1; left: -.1em; right: -.16em; top: .26em; bottom: -.06em; height: auto;
+  background: color-mix(in srgb, var(--accent) 50%, var(--paper)); transform: rotate(-1deg); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' fill='black' d='M4.0 8.8 L11.9 10.2 L19.8 8.8 L27.8 7.6 L35.7 8.9 L43.6 7.1 L51.5 6.9 L59.4 8.7 L67.3 9.5 L75.2 8.4 L83.2 6.7 L91.1 7.7 L99.0 6.5 L106.9 5.9 L114.8 7.1 L122.8 7.2 L130.7 7.0 L138.6 6.7 L146.5 8.3 L154.4 7.7 L162.3 5.9 L170.2 5.7 L178.2 9.6 L186.1 9.7 L194.0 10.0 Q201.0 17.7 194.0 29.4 L186.1 28.1 L178.2 28.2 L170.2 28.8 L162.3 29.4 L154.4 31.1 L146.5 32.1 L138.6 30.0 L130.7 31.3 L122.8 31.4 L114.8 32.1 L106.9 31.1 L99.0 30.5 L91.1 30.0 L83.2 30.0 L75.2 32.0 L67.3 33.3 L59.4 30.5 L51.5 33.0 L43.6 31.5 L35.7 33.2 L27.8 32.5 L19.8 32.8 L11.9 32.6 L4.0 33.0 Q0 21.9 4.0 8.8 Z M30.0 15.9 L44.2 15.5 L44.2 16.8 L30.0 17.0 Z M83.3 14.0 L112.9 13.6 L112.9 14.9 L83.3 15.1 Z M140.1 14.0 L162.7 13.6 L162.7 14.9 L140.1 15.1 Z M32.6 26.9 L49.3 26.5 L49.3 27.8 L32.6 28.0 Z M97.0 24.5 L109.4 24.1 L109.4 25.4 L97.0 25.6 Z M137.4 25.0 L148.6 24.6 L148.6 25.9 L137.4 26.1 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' fill='black' d='M4.0 8.8 L11.9 10.2 L19.8 8.8 L27.8 7.6 L35.7 8.9 L43.6 7.1 L51.5 6.9 L59.4 8.7 L67.3 9.5 L75.2 8.4 L83.2 6.7 L91.1 7.7 L99.0 6.5 L106.9 5.9 L114.8 7.1 L122.8 7.2 L130.7 7.0 L138.6 6.7 L146.5 8.3 L154.4 7.7 L162.3 5.9 L170.2 5.7 L178.2 9.6 L186.1 9.7 L194.0 10.0 Q201.0 17.7 194.0 29.4 L186.1 28.1 L178.2 28.2 L170.2 28.8 L162.3 29.4 L154.4 31.1 L146.5 32.1 L138.6 30.0 L130.7 31.3 L122.8 31.4 L114.8 32.1 L106.9 31.1 L99.0 30.5 L91.1 30.0 L83.2 30.0 L75.2 32.0 L67.3 33.3 L59.4 30.5 L51.5 33.0 L43.6 31.5 L35.7 33.2 L27.8 32.5 L19.8 32.8 L11.9 32.6 L4.0 33.0 Q0 21.9 4.0 8.8 Z M30.0 15.9 L44.2 15.5 L44.2 16.8 L30.0 17.0 Z M83.3 14.0 L112.9 13.6 L112.9 14.9 L83.3 15.1 Z M140.1 14.0 L162.7 13.6 L162.7 14.9 L140.1 15.1 Z M32.6 26.9 L49.3 26.5 L49.3 27.8 L32.6 28.0 Z M97.0 24.5 L109.4 24.1 L109.4 25.4 L97.0 25.6 Z M137.4 25.0 L148.6 24.6 L148.6 25.9 L137.4 26.1 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html[data-theme="dark"] .o-brand i::after, html[data-theme="dark"] .hero h1 mark::after, html[data-theme="dark"] .afz-zero::after { background: color-mix(in srgb, var(--accent) 42%, var(--paper)); }
+
+/* The font lists in the Style card (owner): a calm blue of their own, so they stand apart from the other controls. */
+.o-pick { --pick: color-mix(in srgb, #3f6fc4 9%, var(--paper)); --pick-hi: color-mix(in srgb, #3f6fc4 17%, var(--paper)); --pick-ink: #2f5aa8; }
+html[data-theme="dark"] .o-pick { --pick: color-mix(in srgb, #6f9be8 14%, var(--paper)); --pick-hi: color-mix(in srgb, #6f9be8 26%, var(--paper)); --pick-ink: #9dbcf2; }
+.o-pick__btn { background: var(--pick); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pick-ink) 28%, transparent); }
+.o-pick__btn i { color: var(--pick-ink); }
+.o-pick__box { background: var(--pick); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pick-ink) 28%, transparent); }
+.o-pick__box input { border-bottom-color: color-mix(in srgb, var(--pick-ink) 22%, transparent); }
+.o-pick__box input:focus { box-shadow: inset 0 -2px 0 var(--pick-ink); }
+.o-pick__box li:hover, .o-pick__box li.is-active { background: var(--pick-hi); }
+.o-pick__box li[aria-selected="true"]::before { border-color: var(--pick-ink); }
+
+/* Code theme (Style card, owner fix): the site's code blocks are .code and pre.cx, not Origin's .o-code, so data-code needs its own rules.
+   The token map is declared again on each block: --ij-* set on :root resolve once there and would not follow a block's own --c-* values. */
+:is(.code, pre.cx) {
+  --ij-fg: var(--c-fg); --ij-kw: var(--c-kw); --ij-str: var(--c-str); --ij-num: var(--c-num); --ij-com: var(--c-com); --ij-doc: var(--c-com);
+  --ij-fn: var(--c-fn); --ij-field: var(--c-const); --ij-meta: var(--c-ann); --ij-esc: var(--c-kw);
+}
+html[data-code="light"] :is(.code, pre.cx, .cxw) {
+  --c-frame: #E9EAEE; --c-bg: #FFFFFF; --c-fg: #080808; --c-dim: #5A5D6B; --c-line: #F5F8FE;
+  --c-com: #8C8C8C; --c-kw: #0033B3; --c-str: #067D17; --c-num: #1750EB; --c-fn: #00627A; --c-const: #871094; --c-ann: #9E880D;
+  --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+html[data-code="dark"] :is(.code, pre.cx, .cxw) {
+  --c-frame: #26282C; --c-bg: #191A1C; --c-fg: #BCBEC4; --c-dim: #9DA0A8; --c-line: #1F2024;
+  --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60;
+  --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
+
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Playlist lists (diagrams and audio): the section row stays at the top of the list while it scrolls. Origin's --card-2 is
+   a see-through tint, so the row gets the paper under its tint; rows scrolling beneath no longer show through it */
+.ido-pl__week > summary { background: linear-gradient(var(--card-2), var(--card-2)), var(--paper); }
+.ido-pl__week > summary:hover { background: linear-gradient(var(--card), var(--card)), var(--paper); }
+
+/* Copy: one icon button for each code block (lesson.js adds it). In the bar of a block with a bar; in the top right corner of a
+   block with no bar. The bar keeps a fixed place for it, so a long run command wraps beside the button and not under it. */
+.cpy { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--c-dim); cursor: pointer; }
+.cpy:hover { background: var(--c-bg); color: var(--c-fg); }
+.cpy:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 1px; }
+.cpy svg { display: block; }
+.cpy .b { display: none; }
+.cpy.is-done .a { display: none; }
+.cpy.is-done .b { display: block; stroke: var(--c-str); }
+.code__bar { position: relative; padding-right: 40px; }
+.code__bar .cpy { position: absolute; top: 5px; right: 3px; }
+.has-cpy { position: relative; }
+.has-cpy > .cpy { position: absolute; top: 6px; right: 6px; background: var(--c-bg); }
+.has-cpy > .cpy:hover { background: var(--c-frame); }
+.has-cpy > pre, .has-cpy > pre.cx { padding-right: 44px; }
+.cxw { margin: var(--s4) 0; }
+.cxw > pre.cx { margin: 0; }
+/* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
+pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { .cpy { display: none; } }
+/* Scroll bars, on every page: slim, in the hairline colour, with no track, light and dark. The side rails of a lesson
+   hide theirs at rest (lesson.css). scrollbar-width must be auto, or the browser ignores the ::-webkit-scrollbar rules. */
+@supports selector(::-webkit-scrollbar) { * { scrollbar-width: auto !important; } }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--hair-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+html { scrollbar-color: var(--hair-2) transparent; }
+@supports selector(::-webkit-scrollbar) { html { scrollbar-color: auto; } }
+
+/* The tour caption: the sentence that the voice says now has a lighter accent fill (owner's rule): the accent mixed with
+   the paper: 60% accent with ink text in the light theme, 85% accent with dark paper-colour text in the dark theme.
+   The text is dark for every accent (white on the lighter teal, navy or graphite fill is under 4.5:1); the contrast is
+   4.8:1 or more for all nine accents in both themes. The accent on the named object in the drawing stays full. */
+.ido-stage__cap .is-now { --cap-mix: 60%; color: var(--ink); background: var(--accent); background: color-mix(in srgb, var(--accent) var(--cap-mix), var(--paper)); border-radius: 3px; padding: 0 2px; margin: 0 -2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-theme="dark"] .ido-stage__cap .is-now { --cap-mix: 85%; color: var(--paper); }
+
+/* dark rules of the 3D objects, from iso.css of the store: no shadow, a light line round each thing, light arrows */
+[data-theme="dark"] .iso-shadow{ display: none; }
+[data-theme="dark"] .iso-rim{ stroke: #A9B8D4; stroke-opacity: .75; }
+[data-theme="dark"] .ido-person, [data-theme="dark"] .ido-video{ filter: drop-shadow(0 0 .7px #C3CEE4); }
+[data-theme="dark"] .ido-link{ stroke: #A9B8D4; }
+[data-theme="dark"] #ido-arrow path{ fill: #C7D3E8; stroke: #A9B8D4; }
+[data-theme="dark"] .ido-cap text{ fill: #C7D3E8; }
+[data-theme="dark"] .iso-ring{ fill: #27457F; stroke: #6EA2FF; }

@@ -1,0 +1,325 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.366
+Grace built the help bot of Acme BillPay by hand.
+
+00:00:05.066 --> 00:00:07.112
+A teammate wants to move it to a framework.
+
+00:00:07.812 --> 00:00:10.772
+A framework is a library of ready parts that you connect.
+
+00:00:11.472 --> 00:00:15.541
+The teammate promises two things: less code and better answers.
+
+00:00:16.241 --> 00:00:19.807
+If the answers do not get better, Grace changes a good bot for nothing.
+
+00:00:20.507 --> 00:00:23.814
+So she builds the same bot again in two frameworks, and she measures.
+
+00:00:24.514 --> 00:00:27.946
+What do you gain with a framework, and what does it decide without you?
+
+00:00:28.646 --> 00:00:29.936
+Keep that question in mind.
+
+00:00:32.136 --> 00:00:36.564
+Her bot searches the help docs, and then a model answers from the pieces that it finds.
+
+00:00:37.264 --> 00:00:38.090
+This is RAG.
+
+00:00:38.790 --> 00:00:40.708
+Grace wrote five stages for it.
+
+00:00:41.408 --> 00:00:45.817
+The bot loads the docs, cuts them into chunks, and turns each chunk into numbers.
+
+00:00:46.517 --> 00:00:48.193
+Then it searches, and it answers.
+
+00:00:50.393 --> 00:00:54.366
+Two frameworks for this kind of work are LangChain and LlamaIndex.
+
+00:00:55.066 --> 00:00:57.951
+Each of them has a ready part for each stage of her bot.
+
+00:00:58.651 --> 00:01:01.538
+But four choices decide how good the answers are.
+
+00:01:02.238 --> 00:01:03.431
+How large is a chunk?
+
+00:01:04.131 --> 00:01:06.136
+How many chunks does the model read?
+
+00:01:06.836 --> 00:01:08.095
+What does the prompt say?
+
+00:01:08.795 --> 00:01:10.322
+And when does the bot refuse?
+
+00:01:12.522 --> 00:01:16.165
+If Grace does not make these choices, the framework makes them for her.
+
+00:01:16.865 --> 00:01:20.593
+A framework saves code, and the quality still comes from your own choices.
+
+00:01:23.193 --> 00:01:25.410
+Grace knows such a choice from her kitchen.
+
+00:01:26.110 --> 00:01:29.045
+She cooks a vegetable curry, and she cuts everything herself.
+
+00:01:29.745 --> 00:01:34.286
+Then she tries a meal kit: a box with cut vegetables, rice and a bag of sauce.
+
+00:01:34.986 --> 00:01:37.530
+Now she has less work, and dinner is ready sooner.
+
+00:01:38.230 --> 00:01:41.470
+But the curry is not better, because the recipe decides the taste.
+
+00:01:42.170 --> 00:01:46.247
+The box is the framework, and each bag is one ready part.
+
+00:01:48.447 --> 00:01:50.078
+Grace starts with LangChain.
+
+00:01:50.778 --> 00:01:54.038
+It is a set of packages, and her bot needs only four of them.
+
+00:01:54.738 --> 00:01:59.241
+Many pages about LangChain start with an agent, a model that calls tools in a loop.
+
+00:01:59.941 --> 00:02:02.948
+Her bot always searches first, and then it answers.
+
+00:02:03.648 --> 00:02:04.760
+So she needs no agent.
+
+00:02:06.960 --> 00:02:08.442
+One part needs her help.
+
+00:02:09.142 --> 00:02:14.534
+Her embedding model, which turns text into numbers, wants a short prefix before each text.
+
+00:02:15.234 --> 00:02:20.020
+The LangChain part has no setting for it, so she adds the prefix in a few lines of her own.
+
+00:02:20.720 --> 00:02:24.897
+Take only the parts that your bot needs, and check what each part does not do.
+
+00:02:27.097 --> 00:02:28.657
+Next comes LlamaIndex.
+
+00:02:29.357 --> 00:02:31.663
+Grace sets nothing, and the bot works at once.
+
+00:02:32.363 --> 00:02:33.864
+But a default is also a choice.
+
+00:02:34.564 --> 00:02:36.132
+The framework picks it when you do not.
+
+00:02:36.832 --> 00:02:39.842
+By default, LlamaIndex cuts large chunks.
+
+00:02:40.542 --> 00:02:44.385
+Her nine help files are short, so each file stays in one piece.
+
+00:02:45.085 --> 00:02:47.732
+Then the model reads only two of these pieces for each question.
+
+00:02:49.932 --> 00:02:52.105
+Her meal kit also has a default.
+
+00:02:52.805 --> 00:02:55.866
+The box is for two persons, and nobody asked Grace.
+
+00:02:56.566 --> 00:03:00.587
+Tonight four people sit at the table, and the food fills only two plates.
+
+00:03:01.287 --> 00:03:04.748
+The two plates are the two pieces that the model reads by default.
+
+00:03:05.448 --> 00:03:08.833
+So Grace reads the number on the box, and takes food for four.
+
+00:03:11.033 --> 00:03:12.827
+Her own bot cuts at each heading.
+
+00:03:13.527 --> 00:03:17.927
+The same nine files give thirty-four chunks, and the model reads four of them.
+
+00:03:18.627 --> 00:03:20.719
+The text for the model is then half as long.
+
+00:03:21.419 --> 00:03:23.437
+The default works for these short docs.
+
+00:03:24.137 --> 00:03:27.306
+For an answer in three places, two pieces are not enough.
+
+00:03:28.006 --> 00:03:31.546
+So she sets the size of the chunks and their number herself.
+
+00:03:32.246 --> 00:03:34.953
+Find each default, and decide if you want it.
+
+00:03:37.153 --> 00:03:42.378
+Now Grace has four bots: her own code, LangChain, and two versions of LlamaIndex.
+
+00:03:43.078 --> 00:03:46.501
+One version has her settings, and the other one has only defaults.
+
+00:03:47.201 --> 00:03:50.685
+Each one gets the same eighteen questions, and all use the same model.
+
+00:03:51.385 --> 00:03:52.984
+Pause, and make a guess.
+
+00:03:54.084 --> 00:03:55.735
+Which bot gives the best answers?
+
+00:04:00.235 --> 00:04:01.885
+No bot is clearly better.
+
+00:04:02.585 --> 00:04:04.988
+Each one has fifteen to seventeen correct answers.
+
+00:04:05.688 --> 00:04:10.127
+The bot with only defaults has the highest score, but one or two answers prove nothing.
+
+00:04:10.827 --> 00:04:11.968
+The code did change.
+
+00:04:12.668 --> 00:04:15.096
+Her own bot has one hundred and twenty-nine lines.
+
+00:04:15.796 --> 00:04:18.178
+Each framework version with her settings has about seventy.
+
+00:04:20.378 --> 00:04:22.677
+And one difference matters for a payment app.
+
+00:04:23.377 --> 00:04:26.989
+The bot with only defaults never says where its answer comes from.
+
+00:04:27.689 --> 00:04:29.980
+It gave a source for none of the eighteen answers.
+
+00:04:30.680 --> 00:04:31.982
+Less code is certain.
+
+00:04:32.682 --> 00:04:33.867
+Better answers are not.
+
+00:04:36.067 --> 00:04:37.418
+The framework works today.
+
+00:04:38.118 --> 00:04:40.342
+But the next update can break other code.
+
+00:04:41.042 --> 00:04:43.392
+A project holds only one version of each library.
+
+00:04:44.092 --> 00:04:45.100
+This is a real case.
+
+00:04:45.800 --> 00:04:49.194
+One LangChain package needs the Claude library below version two.
+
+00:04:49.894 --> 00:04:51.938
+The code of Grace needs a newer one.
+
+00:04:52.638 --> 00:04:55.052
+No version fits both, so the install stops.
+
+00:04:57.252 --> 00:05:01.482
+So she gives each framework a project of its own, with exact versions.
+
+00:05:02.182 --> 00:05:04.158
+A new model can also break the bot.
+
+00:05:04.858 --> 00:05:09.190
+A local model in our test thinks before it answers, if you do not turn that off.
+
+00:05:09.890 --> 00:05:13.823
+For one question, it thought for two minutes, and then the bot stopped.
+
+00:05:14.523 --> 00:05:17.393
+With no thinking, it answered in one point three seconds.
+
+00:05:18.093 --> 00:05:21.902
+After each change of a model or a version, ask your test questions again.
+
+00:05:24.102 --> 00:05:25.864
+One question is still open.
+
+00:05:26.564 --> 00:05:29.848
+Why does the bot with only defaults never name a source?
+
+00:05:30.548 --> 00:05:34.548
+Grace prints one real prompt, and she finds text that she did not write.
+
+00:05:35.248 --> 00:05:38.612
+A rule of the framework tells the model never to mention the given text.
+
+00:05:40.812 --> 00:05:43.240
+With the meal kit, Grace had the same surprise.
+
+00:05:43.940 --> 00:05:46.973
+The curry was too salty, but she added no salt.
+
+00:05:47.673 --> 00:05:50.987
+She turned the bag of sauce around, and she read the small text.
+
+00:05:51.687 --> 00:05:54.026
+The salt was already in the sauce.
+
+00:05:54.726 --> 00:05:58.545
+That bag is the prompt of the framework: read it before you use it.
+
+00:06:00.745 --> 00:06:03.793
+A framework is worth it when you must read many kinds of sources.
+
+00:06:04.493 --> 00:06:07.506
+It also helps when a team wants one common structure.
+
+00:06:08.206 --> 00:06:12.724
+Plain code is better for a small flow, or when a person must review each prompt.
+
+00:06:13.423 --> 00:06:17.145
+Her bot is small and fixed, so she keeps her plain code.
+
+00:06:17.845 --> 00:06:21.300
+Before you choose a framework, print one real prompt and read it.
+
+00:06:23.500 --> 00:06:25.094
+A framework gives you less code.
+
+00:06:25.794 --> 00:06:29.445
+It does not give you better answers, and it makes choices that you do not see.
+
+00:06:30.145 --> 00:06:33.461
+So read its defaults, and set the important ones yourself.
+
+00:06:34.161 --> 00:06:37.317
+Give each framework its own project with exact versions.
+
+00:06:38.017 --> 00:06:40.360
+After each change, ask your test questions again.
+
+00:06:41.060 --> 00:06:43.128
+And print one real prompt before you ship.
+
+00:06:45.328 --> 00:06:47.378
+Now go to the lab on the page.
+
+00:06:48.078 --> 00:06:52.360
+Ask the three bots of the lab a question that the docs cannot answer.
+
+00:06:53.060 --> 00:06:56.306
+One of them has no rule to refuse, and you add it.

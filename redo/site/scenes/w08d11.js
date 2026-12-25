@@ -1,0 +1,95 @@
+/* w08d11 · Tools from an OpenAPI file: the stage is the map of the page. Six steps, with the names and the order of the six parts
+   (content/w08d11.tour.json). API file -(U)-> Tools -(U)-> Code -(U)-> Model; Kate or a customer -(-V)-> Code. One more place (x)
+   at the tools: the rejected operations, the functions, the questions and the reviewed list. On a phone, x takes the place of the file. */
+(function () {
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var FORM = {
+    wide: { viewBox: [-266, -206, 492, 360], app: [34, 0], cust: [146, -56], llm: [146, 56], tools: [-70, -52], file: [-190, -112], x: [-190, 8], left: -240, right: 194, dx: -20, ask: [92, -173, 190, 'bl'] },
+    phone: { viewBox: [-180, -222, 360, 400], app: [0, -13], cust: [-124, 49], llm: [124, 49], tools: [124, -75], file: [0, -137], x: [0, -137], left: -162, right: 162, dx: 0, ask: [-106, -25, 104, 'bl'] }
+  };
+  var STEPS = ['One operation, one tool', 'Keep the dangerous ones out', 'Load each function by name', 'The price of more tools', 'Change a text, measure again', 'When the file changes']
+    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
+  var NB = [3, 3, 3, 3, 3, 3];
+  var HOT = [[['ft'], ['ft'], ['ca']], [['ca', 'al'], ['al'], ['tx']], [['al', 'ta', 'tx'], ['ta'], ['tx']], [['ta', 'al'], ['ta', 'al'], ['ta']], [['ta'], ['tx', 'ta', 'al'], ['tx', 'ta', 'al']], [['ft'], ['ft'], ['tx']]];
+  var HI = [['file', 'tools', 'app'], ['cust', 'llm', 'x'], ['llm', '', 'app'], ['llm', 'llm', 'tools'], ['tools', 'x', 'x'], ['file', 'tools', 'x']];
+  var XN = [null, 'Rejected', 'Functions', null, '24 questions', 'Reviewed list'], XG = [null, 'trays', 'shelf', null, 'docs', 'form'], XFROM = [9, 2, 0, 9, 1, 2];
+
+  function scene(s, b, phone) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var F = FORM[phone ? 'phone' : 'wide'], at = function (k) { return b >= k; }, now = function (k) { return b === k; }, hi = {}; hi[HI[s][b]] = true;
+    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, hasX = b >= XFROM[s], hasFile = !(phone && hasX), client = s === 1;
+    var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), tools: g('tool', 'tools') };
+    if (hasFile) O.file = g('docs', 'file'); if (hasX) O.x = g(XG[s], 'x');
+    var N = { app: 'Code of Kate', cust: client ? 'A customer' : 'Kate', llm: 'Model', file: 'API file', x: XN[s], tools: s === 0 ? (b ? '44 tools' : 'Tools') : s === 1 && b < 2 ? '44 tools' : s === 5 && at(1) ? '17 tools' : '16 tools' };
+    var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
+    var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('ta', 'tools', 'app', { heads: 'end' }) + link('ft', 'file', 'tools', { heads: 'end' }) + link('tx', 'tools', 'x', { heads: s === 1 ? 'end' : 'both' });
+    var X = !hasX ? '' : (function () {
+      var o = { x: O.x.x, y: O.x.y, highlight: hi.x, enter: now(XFROM[s]) };
+      return s === 1 ? D.Trays(Object.assign(o, { bins: [{ n: 2 }, { n: 1 }, { n: 3 }, { n: 1 }, { n: 2 }, { n: 1 }] })) : s === 2 ? D.Shelf(o) : s === 4 ? D.Docs(o) : D.Form(o);
+    })();
+    var bad = s === 1 && b < 2;
+    var ents = (hasFile ? D.Docs({ x: O.file.x, y: O.file.y, highlight: hi.file }) : '') + D.Tool({ x: O.tools.x, y: O.tools.y, mat: bad || s === 5 && now(1) ? 'orange' : 'green', highlight: hi.tools, enter: s === 0 && now(1) }) + X +
+      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + D.Model({ x: O.llm.x, y: O.llm.y, mat: bad ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Person(Object.assign({ x: O.cust.x, y: O.cust.y, role: 'customer', face: phone ? 'right' : 'left', highlight: hi.cust },
+        client ? { cut: 'short', hair: '#8C9099', shirt: '#5F6F52', skin: 'light' } : { cut: 'long', hair: '#C2A27E', shirt: '#4C5B7A', skin: 'light', glasses: true }));
+    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    var pk = '', anims = [], go = function (id, kind, o) { var q = 'p' + anims.length; pk += K({ id: q, kind: kind }); anims.push([id, q, Object.assign({ duration: 1000 }, o || {})]); };
+    // a note stands under the name of its object. The note of the file stands over the file, because x can be under it, and on a phone the note of x stands over x
+    var note = function (k, text, tone, from) {
+      var w = (D.measure(text) * 11.5 * .9 / 10.5 + 16) / 2;
+      over += '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: Math.max(F.left + w, Math.min(F.right - w, O[k].x + (k === 'tools' ? F.dx : 0))), y: k === 'file' ? O.file.y - 34 : k === 'x' && phone ? O.x.y - (s === 4 ? 34 : 52) : G.under(O[k]) + 23, text: text, tone: tone }) + '</g>';
+    };
+    var say = function (text, k) { over += S({ x: F.ask[0], y: F.ask[1], text: text, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: now(k) }); };
+    if (s === 0) {
+      note('file', '44 operations', 'violet', 0);
+      if (at(1)) note('tools', 'name, text, inputs', 'mint', 1);
+      if (at(2)) note('app', 'adds the user ID', 'sand', 2);
+      if (now(0)) go('ft', 'msg');
+      if (now(1)) go('ft', 'heavy');
+      if (now(2)) go('ca', 'req');
+    }
+    if (s === 1) {
+      say('I paid twice. Send me the money back.', 0);
+      if (b === 0) note('llm', 'calls refundPayment', 'danger', 0); else if (b === 1) note('llm', '18 of 24: forbidden', 'danger', 1); else note('llm', 'can only read', 'mint', 2);
+      if (at(2)) note('x', '28 operations', 'sand', 2);
+      if (now(0)) { go('ca', 'req'); go('al', 'mine', { back: true, delay: 1000 }); }
+      if (now(1)) go('al', 'poison', { back: true });
+      if (now(2)) go('tx', 'poison');
+    }
+    if (s === 2) {
+      note('llm', 'picks getBill', 'violet', 0);
+      if (b === 1) note('tools', 'name: os:system', 'danger', 1);
+      if (b === 2) note('tools', 'name is on the list', 'mint', 2);
+      note('x', b < 2 ? 'get_bill()' : 'loaded after the check', b < 2 ? 'violet' : 'mint', b < 2 ? 0 : 2);
+      if (now(0)) { go('al', 'mine', { back: true }); go('tx', 'msg', { delay: 1000 }); }
+      if (now(1)) go('ta', 'poison');
+      if (now(2)) go('tx', 'msg');
+    }
+    if (s === 3) {
+      note('llm', b ? '3,110 or 1,318 tokens' : 'reads them all again', b ? 'violet' : 'sand', b ? 1 : 0);
+      if (at(2)) note('tools', '65 of 72, the same', 'mint', 2);
+      if (b < 2) { go('ta', 'heavy'); go('al', 'heavy', { delay: 1000 }); }
+      if (now(2)) go('ta', 'msg');
+    }
+    if (s === 4) {
+      note('tools', 'a longer text', 'violet', 0);
+      if (at(1)) note('llm', '65, then 66 of 72', 'sand', 1);
+      if (at(2)) note('x', 'the same questions', 'mint', 2);
+      if (now(0)) go('ta', 'msg');
+      if (at(1)) { go('tx', 'req', { back: true }); go('ta', 'msg', { delay: 1000 }); go('al', 'msg', { delay: 2000 }); }
+    }
+    if (s === 5) {
+      if (hasFile) note('file', 'one word is new', 'danger', 0);
+      if (at(1)) note('tools', b === 1 ? 'searchPayments' : 'the test fails', b === 1 ? 'danger' : 'mint', b);
+      if (at(2)) note('x', 'only 16 names', 'violet', 2);
+      if (now(0)) go('ft', 'poison');
+      if (now(1)) go('ft', 'poison');
+      if (now(2)) go('tx', 'msg');
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
+      ['Kate has an API file with 44 operations. Her code makes a tool from each one, and it adds the user ID itself.', 'A customer wants money back, and the model calls the refund tool. Then the dangerous operations go to a separate place, and 16 tools stay.', 'The model picks a tool. The code compares the name with a list, and then it loads the function.', 'All tools go to the model with each question. 44 tools need 3,110 tokens, and 16 need 1,318.', 'Kate writes longer texts for the tools, and she asks the same 24 questions again.', 'One changed word in the API file adds a tool. A test compares the tools with the reviewed list, and it fails.'][s] };
+  }
+  window.LESSON_STAGE = { id: 'w08d11', title: 'Tools from an OpenAPI file', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['tool call', '#b79ce6'], ['tools and texts', '#efb041', 1], ['forbidden', '#e5534b', 1]],
+    viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
+})();

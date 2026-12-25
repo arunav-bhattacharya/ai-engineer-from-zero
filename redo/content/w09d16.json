@@ -1,0 +1,536 @@
+{
+ "id": "w09d16",
+ "title": "Fix one branch, keep the rest",
+ "minutes": 60,
+ "goal": "By the end, you can repair one branch of an agent graph, tie each check to one exact version, and merge two parallel changes.",
+ "guess": {
+  "q": "A LangGraph run has 6 nodes. A check rejects one of three parallel branches. You fork from the checkpoint before the branches, with a fix. How many nodes run again?",
+  "options": [
+   "1, because LangGraph reruns only the node that you changed",
+   "3: the failed branch and the two nodes after it",
+   "5: the three branches and the two nodes after them",
+   "6, because a fork starts the run from the first node"
+  ],
+  "answer": 2,
+  "why": "A fork runs each node after its checkpoint again, so the two good branches ran too. On the test Mac, LangGraph 1.3.3 ran 5 nodes. A cache key that reads only the fields of each node cut it to 3."
+ },
+ "terms": [
+  {
+   "term": "Stale node",
+   "plain": "A node whose result can be wrong, because something that it reads changed or failed."
+  },
+  {
+   "term": "Downstream set",
+   "plain": "A node and each node that reads from it, directly or through other nodes."
+  },
+  {
+   "term": "Node key",
+   "plain": "A hash of each thing that can change the output of a node: name, template, model, inputs and parents."
+  },
+  {
+   "term": "Early cutoff",
+   "plain": "A rerun that gives the same output as before, so the nodes after it keep their results."
+  },
+  {
+   "term": "Bound verdict",
+   "plain": "A check result that holds the hashes of the artifact, the inputs and the verifier that it used."
+  },
+  {
+   "term": "Lost update",
+   "plain": "Two writers read the same version, and the second write erases the first one."
+  },
+  {
+   "term": "Merge step",
+   "plain": "One node that applies the drafts of parallel branches and flags each conflict."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One old source",
+   "q": "One of six steps is wrong. Must all six run again?",
+   "body": "A full new run repairs the fault, but it pays again for each good step. Sam asks his bill app: \"Do I pay a late fee when I pay one day late?\" A helper in the app works in six steps, and each step is one call to a model:\n\n| Step | What it does | What it reads |\n|---|---|---|\n| `plan` | It lists the facts to check | The question |\n| `evidence_for` | It looks for a source that says yes | The plan |\n| `evidence_against` | It looks for a source that says no | The plan |\n| `fee_table` | It reads the table of fees | The plan |\n| `draft` | It writes a memo: a short answer with its sources | The three results |\n| `verify` | It checks the memo | The memo |\n\nThe three steps in the middle run in parallel. Then the check finds a fault: the source of `evidence_for` is too old. The memo used this source, so the memo is wrong too. But the plan, the other source and the fee table are good.",
+   "refs": [],
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.9",
+   "next": "Which steps can carry the old source?"
+  },
+  {
+   "h": "Follow the arrows",
+   "q": "Which steps can carry the old source?",
+   "body": "Steps with arrows between them are a graph, and each arrow means: this step reads that result. Start at the failed step, or node, and follow the arrows. Each node on the way is stale: its result is too old to use. Run the stale nodes again, and keep the results of all the others.\n\nYour code finds the stale nodes with a walk over the graph:\n\n1. Make a list of the children of each node.\n2. Start at the failed node.\n3. Visit each child, then each child of a child. Add each new node to the set.\n\n`downstream()` in `w09/graph_repair.py` does this walk. In \"Check a plan before it runs\", the references of a plan gave you the order of the steps. The same edges now tell you what a bad result can reach. The fake model of the lab gives exact counts on any computer:\n\n```text\nA  first run: 6 calls, 250 tokens\n   check: evidence_for has an old source. Stale by graph walk: evidence_for, draft, verify\n   repair: 3 calls (evidence_for, draft, verify), 120 tokens\n   full rerun: 6 calls, 253 tokens   (0.0 s for part A)\n```\n\nAn incremental build works the same way: it builds again the changed file and the files that use it.\n\nThe walk is only as good as the edges. A node that reads a file or a global value with no edge hides a dependency, and the walk misses it. So show each thing that a node reads as an edge.",
+   "refs": [
+    {
+     "title": "Execution lineage for agent workflows (arXiv 2605.06365)",
+     "url": "https://arxiv.org/html/2605.06365",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.9",
+   "try": {
+    "title": "Find the stale set",
+    "minutes": 4,
+    "steps": [
+     "Make `w09/graph_repair.py` from the Code section.",
+     "Run `uv run python w09/graph_repair.py`.",
+     "Find the line with `Stale by graph walk`, and the calls of the repair."
+    ],
+    "expect": "The fake model gives the same lines on each computer. The first run makes 6 calls, the stale set is `evidence_for, draft, verify`, and the repair makes 3 calls."
+   },
+   "fig": {
+    "id": "dirty",
+    "title": "The old source makes 3 of 6 nodes stale, and the other 3 keep their results",
+    "lead": "The research graph of the lab. Each arrow is one read.",
+    "caption": "The walk starts at the failed node and follows the arrows. Plan, evidence against and the fee table never read the old source."
+   },
+   "next": "How does the code know which old results it can keep?"
+  },
+  {
+   "h": "A key for each step",
+   "q": "How does the code know which old results it can keep?",
+   "body": "Give each node a key: a hash of each thing that can change its output. Keep each result in a cache under its key. Before a node runs, the code makes its key. If the key is in the cache, the old result is good, and the node does not run.\n\nA key in the lab holds the node name, the prompt template, the model name and the question. It also holds the key and the output hash of each parent:\n\n- A new template or a new model gives a different answer. A key without them returns an old answer for a new setup.\n- The parent outputs carry a change down the graph. The fix gives `evidence_for` a new output. So the key of `draft` changes, then the key of `verify`. The other three nodes keep their keys.\n\nA rerun can give the same text as before. Then the keys of the children stay, and the walk stops there. Build tools call this early cutoff.\n\nWe ran the lab three times on the test Mac with `qwen3.5:4b` on Ollama 0.40.22, at temperature 0. The fix was a new instruction: use a source from this year only. This is run 3:\n\n```text\nA  first run: 6 calls, 1053 tokens\n   check: evidence_for has an old source. Stale by graph walk: evidence_for, draft, verify\n   repair: 3 calls (evidence_for, draft, verify), 634 tokens\n   full rerun: 6 calls, 1066 tokens   (64.2 s for part A)\n```\n\nOver the three runs, the first run used 1,053 to 1,097 tokens. The repair used 622 to 634 tokens, and the full rerun 1,053 to 1,094. The video shows 610 tokens for the repair.\n\nA local model is not a pure function. At temperature 0 with a fixed seed, run 1 gave a different memo from runs 2 and 3. So a key must hold the model name, and a cached result is a choice to reuse an answer. It is no proof that a rerun gives the same text.\n\n[Bazel](https://bazel.build/remote/caching) keys each build action on its inputs, its command line and its environment. [Salsa](https://salsa-rs.github.io/salsa/overview.html) skips a function when the values that it reads did not change.",
+   "refs": [
+    {
+     "title": "Remote caching (Bazel docs)",
+     "url": "https://bazel.build/remote/caching",
+     "kind": "docs"
+    },
+    {
+     "title": "Salsa overview",
+     "url": "https://salsa-rs.github.io/salsa/overview.html",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.9",
+   "try": {
+    "title": "Repair on the local model",
+    "minutes": 5,
+    "steps": [
+     "Open the Ollama app.",
+     "Run `uv run python w09/graph_repair.py --ollama`.",
+     "Compare the tokens of the repair line with the full rerun line."
+    ],
+    "expect": "The repair makes 3 calls and the full rerun 6. Our three runs used 622 to 634 tokens for the repair and 1,053 to 1,094 for the full rerun. A run took 76 to 131 seconds, with other jobs on the test Mac. Your tokens and times can be different."
+   },
+   "fig": {
+    "id": "key",
+    "title": "Change one field of the key, and the node runs again",
+    "lead": "The key of the node `draft` in `w09/graph_repair.py`.",
+    "caption": "The accent is the parent outputs: they carry a fix down the graph. The key is the first 12 characters of a SHA-256 hash."
+   },
+   "next": "Three calls, not six. Do you always save this much?"
+  },
+  {
+   "h": "What you really save",
+   "q": "Three calls, not six. Do you always save this much?",
+   "body": "How much you save depends on your framework and on the place of the fault. In our lab, the repair saved half of the calls, but only about 40% of the tokens. The draft and the verify prompts are the longest, and both are stale.\n\nLook at your framework first. Most frameworks give you a replay from a checkpoint or a cache by key. None that we read gives a stale set in one call. LangGraph saves a checkpoint after each step. [Its time-travel guide](https://docs.langchain.com/oss/python/langgraph/use-time-travel) gives three calls:\n\n1. `graph.get_state_history(config)` lists the checkpoints, the newest first.\n2. `graph.update_state(checkpoint.config, values, as_node=\"plan\")` makes a fork with your fix.\n3. `graph.invoke(None, new_config)` runs the fork.\n\nThe guide says that each node after the checkpoint runs again, with its model calls. We built the same six nodes in LangGraph 1.3.3 on the test Mac, with nodes that count their runs and call no model. Then we forked from the checkpoint after `plan`, with a new instruction for `ev_for`:\n\n```text\nno cache                          fork reran 5: ev_for, ev_against, fees, draft, verify\nCachePolicy() with its default key   fork reran 5: ev_for, ev_against, fees, draft, verify\nCachePolicy(key_func=read fields)    fork reran 3: ev_for, draft, verify\n```\n\nThe default cache did not help, because a LangGraph node gets the full state, and the default key comes from this input. The fix changed one field of the state, so the key of each sibling changed too. A `key_func` that reads only the fields that a node uses gives the node key of the part before.\n\nOther tools that you can meet:\n\n| Tool | What it gives |\n|---|---|\n| Dagster | `code_version` on an asset; an asset whose parent data version changed shows \"Unsynced\" |\n| Prefect | cache policies such as `INPUTS + TASK_SOURCE`; a hit puts the task in the state `Cached` |\n| Temporal | a reset runs the workflow again, with the recorded results of the activities before the reset point |\n| Bazel, Salsa | a cache by key, and a skip when the inputs did not change |\n\n[Dagster](https://dagster.io/docs/guides/build/assets/asset-versioning-and-caching) marks only the direct child of a changed asset as unsynced. The status does not go down the full graph by itself.\n\nThen look at the place of the fault. If the check rejects `plan`, the walk marks all six nodes, so you save nothing. The test `test_the_downstream_set_comes_from_a_graph_walk` checks both cases. Estimate the savings before you build a stale set: divide the tokens of the nodes outside the set by the tokens of all nodes.\n\nOne small study measured this on a real task ([arXiv 2605.06365](https://arxiv.org/html/2605.06365)). It compared replay by node key with two agent loops that write the full memo again:\n\n| Update | Input tokens, replay | Input tokens, loops | Seconds, replay | Seconds, loops |\n|---|---|---|---|---|\n| Unrelated branch | 382 | 11,655 and 11,694 | 7.9 | 33.5 and 55.0 |\n| Middle of the graph | 8,461 | 11,404 and 11,464 | 73.6 | 38.7 and 31.1 |\n\nThe side branch needed about 30 times fewer tokens, and the final memo did not change at all. The middle edit needed only about 1.35 times fewer, with 2 model calls in place of 1. The study has 2 tasks in one domain, 3 runs for each case and one model family. Its replay ran the nodes one at a time, so it was slower when two nodes had to run again. Your numbers depend on your graph.\n\nA runner with a cache is also more code to keep. For a graph of three nodes that you rarely fix, a full rerun is fine.",
+   "refs": [
+    {
+     "title": "Use time travel (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/use-time-travel",
+     "kind": "docs"
+    },
+    {
+     "title": "CachePolicy (LangGraph reference)",
+     "url": "https://reference.langchain.com/python/langgraph/types/CachePolicy",
+     "kind": "docs"
+    },
+    {
+     "title": "Asset versioning and caching (Dagster docs)",
+     "url": "https://dagster.io/docs/guides/build/assets/asset-versioning-and-caching",
+     "kind": "docs"
+    },
+    {
+     "title": "Caching (Prefect docs)",
+     "url": "https://www.prefect.io/docs/v3/concepts/caching",
+     "kind": "docs"
+    },
+    {
+     "title": "Event history (Temporal docs)",
+     "url": "https://docs.temporal.io/workflow-execution/event",
+     "kind": "docs"
+    },
+    {
+     "title": "Execution lineage for agent workflows (arXiv 2605.06365)",
+     "url": "https://arxiv.org/html/2605.06365",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.9",
+   "try": {
+    "title": "Fail the root on purpose",
+    "minutes": 3,
+    "steps": [
+     "Run `cd w09 && uv run python -c \"import graph_repair as g; print(g.downstream(g.GRAPH, 'plan'))\"`.",
+     "Run it again with `'fee_table'` in place of `'plan'`.",
+     "Count the nodes in each list."
+    ],
+    "expect": "The root gives all six nodes, so a repair saves nothing. `fee_table` gives `['fee_table', 'draft', 'verify']`."
+   },
+   "fig": {
+    "id": "savings",
+    "title": "Replay saved about 30 times on a side branch, and 1.35 times on a middle edit",
+    "lead": "Input tokens for one update, replay by node key against an agent loop.",
+    "caption": "Not measured by us. Source: arXiv 2605.06365, 3 runs for each case, one model family. The loop bars are the lower of its two loops."
+   },
+   "next": "The memo is repaired and checked. Can the app send it?"
+  },
+  {
+   "h": "A pass for one memo",
+   "q": "The memo is repaired and checked. Can the app send it?",
+   "body": "A pass counts only for the exact memo that the check read. Say that the check passes the memo, and then a branch adds one line: \"TODO: add the fee.\" Your code reads `verdict.ok`, sees `True`, and ships a memo that nobody checked.\n\nSo store each check result with the hash of the memo, the hash of each input, and the version of the verifier. In `w09/graph_repair.py`, `verify()` returns a `Verdict` with four fields: `ok`, `artifact`, `inputs` and `verifier`. `ship()` computes the hashes again at the moment of the ship, and it refuses a pass that does not match:\n\n```text\nB  verify: ok=True, memo 939981dd04ce, 3 inputs, verify-v1\n   edit the memo  naive: shipped  bound: STALE: the memo changed after the check\n   new evidence   naive: shipped  bound: STALE: input evidence_against changed after the check\n   new verifier   naive: shipped  bound: STALE: checked by verify-v1, the rules are now verify-v2\n```\n\nThe naive ship published each of the three changes. The bound ship refused each one, with the reason. Two details matter:\n\n1. Put the verifier version in the verdict. A new rubric or a new check prompt makes each old pass stale.\n2. Compare the hashes at the gate, and not at the time of the check.\n\nYou know this rule from backend work:\n\n- GitHub keeps each commit status on one [commit SHA](https://docs.github.com/en/rest/commits/statuses). A new commit has no status yet.\n- Branch protection can [dismiss stale approvals](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) when new commits come.\n- HTTP `If-Match` with an ETag stops a lost update. A changed resource gives [412 Precondition Failed](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match).\n\nIn \"Human approval steps\", a person approves the digest of one exact action. The verdict applies the same rule to the checks that the agent makes itself.",
+   "refs": [
+    {
+     "title": "Commit statuses (GitHub REST docs)",
+     "url": "https://docs.github.com/en/rest/commits/statuses",
+     "kind": "docs"
+    },
+    {
+     "title": "About protected branches (GitHub docs)",
+     "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+     "kind": "docs"
+    },
+    {
+     "title": "If-Match (MDN)",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.97",
+   "try": {
+    "title": "Catch a stale pass",
+    "minutes": 4,
+    "steps": [
+     "Open `w09/graph_repair.py`, and find `cases` in `part_b()`.",
+     "Add the case `\"new fee table\": (memo, {**inputs, \"fee_table\": \"$5 after 3 days.\"}, VERIFIER)`.",
+     "Run `uv run python w09/graph_repair.py`."
+    ],
+    "expect": "A fourth line: `new fee table  naive: shipped  bound: STALE: input fee_table changed after the check`."
+   },
+   "next": "What if two branches change the memo at the same time?"
+  },
+  {
+   "h": "Two changes, one memo",
+   "q": "What if two branches change the memo at the same time?",
+   "body": "Two branches that both write the full memo lose a change. Branch A makes the intro shorter. Branch B adds a risk. Each one reads the memo, changes its section, and writes the full memo back. B writes last, so its copy has the old intro. The edit of A is gone, and no error says so:\n\n```text\nC  shared write: 1 of 2 edits lost. Drafts and merge: 0 lost, 0 conflicts\n   both branches change intro: ['intro: changed by A and B']\n```\n\nThe fix in the lab has three parts:\n\n1. Each branch returns a `Draft`: its name, the hash of the memo that it read, and only its changed sections.\n2. `merge()` applies the drafts in one step. A draft from an old memo is a conflict, as a 412 is.\n3. Two different changes to one section are a conflict. The merge flags it, and a person or a rule picks one.\n\nThe merged memo is a new artifact, so the old pass is stale, and the memo goes to the verifier again.\n\nLangGraph protects one case. Two parallel writes to one key in the same step raise `InvalidUpdateError` on the test Mac, with LangGraph 1.3.3. With `Annotated[list, operator.add]`, the same two writes gave a list of both. But the [default reducer](https://docs.langchain.com/oss/python/langgraph/graph-api) replaces the old value with the new one. So a node that writes back a full memo that it read earlier still loses an edit.\n\nTeams that run many agents report this kind of failure. In an example from [Cognition](https://cognition.com/blog/dont-build-multi-agents), one subagent built a Mario-style background. Another built a bird that did not match it. [Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) saw vague briefs give duplicate work, so its subagents write to storage and pass short references.",
+   "refs": [
+    {
+     "title": "Graph API: reducers (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+     "kind": "docs"
+    },
+    {
+     "title": "Do not build multi-agents (Cognition)",
+     "url": "https://cognition.com/blog/dont-build-multi-agents",
+     "kind": "read"
+    },
+    {
+     "title": "How we built our multi-agent research system (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    14,
+    16
+   ],
+   "still": "14.9",
+   "try": {
+    "title": "Make two branches clash",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w09/graph_repair.py`, and read the two lines that start with `C`.",
+     "In `part_c()`, change branch B to edit `\"intro\"` in place of `\"risks\"`.",
+     "Run the file again."
+    ],
+    "expect": "First run: 1 of 2 edits lost with the shared write, 0 lost with the merge. Second run: the merge line shows `1 lost, 1 conflicts`. The merge kept the intro of A and flagged the change of B. The shared write still loses 1 edit, with no flag."
+   },
+   "fig": {
+    "id": "merge",
+    "title": "A shared write lost 1 of 2 edits, and drafts with a merge lost none",
+    "lead": "Two branches change two sections of one memo.",
+    "caption": "From the fake run of `w09/graph_repair.py`. A third case, two changes to one section, gives one flagged conflict."
+   },
+   "next": "A repair now runs only the steps that need it. To see if your agent is worth its price, count what a right answer costs. In w10d15, you count the tokens of all runs, also the failed ones."
+  }
+ ],
+ "analogy": "Think of the plans for a second bathroom in Sam's house. The architect draws the floor plan. From it, three people draw the water, the wires and the heating. The city office finds one water pipe that is too thin.\n\n- Each sheet is one step of the graph. Only the water sheet, the full set and the check are done again.\n- The version in the corner of a sheet is the key of the step.\n- The drawers with the finished sheets are the cache.\n- The stamp of the city office names the version that the clerk read. That is the pass with its hashes.\n- The plumber and the electrician do not write into one shared set. Each sends a draft, and the architect merges them.\n\nThe picture fails at one point. A person can forget to write a new version in the corner. A hash comes from the content itself.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One old source, from the check to the repair",
+  "steps": [
+   {
+    "say": "The first run makes one call for each of the six nodes.",
+    "lang": "text",
+    "code": "A  first run: 6 calls, 1053 tokens\n"
+   },
+   {
+    "say": "The check rejects `evidence_for`. The walk over the graph finds what can carry the old source.",
+    "lang": "text",
+    "code": "   check: evidence_for has an old source. Stale by graph walk: evidence_for, draft, verify\n"
+   },
+   {
+    "say": "The repair runs the fixed node. The new output changes the keys of `draft` and `verify`, so they run too. The other three are cache hits.",
+    "lang": "text",
+    "code": "   repair: 3 calls (evidence_for, draft, verify), 634 tokens\n"
+   },
+   {
+    "say": "A full rerun costs all six calls again. This is run 3 of `qwen3.5:4b` on the test Mac.",
+    "lang": "text",
+    "code": "   full rerun: 6 calls, 1066 tokens   (64.2 s for part A)\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w09/graph_repair.py",
+   "src": "# w09/graph_repair.py: fix one branch of an agent graph, and keep the rest. (a fake model by default; Ollama is free)\n#   A  mark the failed node and its downstream nodes stale, and rerun only those nodes\n#   B  a verdict holds the hashes of what it checked, so ship() refuses a stale pass\n#   C  two branches edit one memo: a shared write loses an edit, drafts with a merge step do not\n# Run: uv run python w09/graph_repair.py            the fake model: exact counts, no Ollama needed\n#      uv run python w09/graph_repair.py --ollama   qwen3.5:4b on Ollama (MODEL=qwen3.5:9b to change it)\nimport argparse\nimport hashlib\nimport json\nimport os\nimport time\nimport urllib.request\nfrom collections import deque\nfrom dataclasses import dataclass\n\nMODEL = os.getenv(\"MODEL\", \"qwen3.5:4b\")\nOLLAMA = os.getenv(\"OLLAMA_URL\", \"http://localhost:11434\")\nSTATS = {\"calls\": 0, \"tokens\": 0, \"real\": False}\nQUESTION = \"Does the bill-pay helper charge a late fee when a payment is one day late?\"\nGRAPH = {  # node: (prompt template, parents). Written in topological order: each parent comes before its children.\n    \"plan\": (\"List two facts to check for this question: {question}\", []),\n    \"evidence_for\": (\"Give one source that says yes, from any year. Facts: {plan}\", [\"plan\"]),\n    \"evidence_against\": (\"Give one source that says no. Facts: {plan}\", [\"plan\"]),\n    \"fee_table\": (\"Give the late fee and the grace period in one line. Facts: {plan}\", [\"plan\"]),\n    \"draft\": (\"Write a memo of 3 sentences. For: {evidence_for} Against: {evidence_against} Fees: {fee_table}\",\n              [\"evidence_for\", \"evidence_against\", \"fee_table\"]),\n    \"verify\": (\"Check the memo against its sources. Answer PASS or FAIL, and one reason. Memo: {draft}\", [\"draft\"]),\n}\nFIX = \"Give one source that says yes, from this year only. Facts: {plan}\"   # the check found an old source\n\ndef sha(obj):\n    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()[:12]\n\ndef llm(prompt):\n    \"\"\"One model call. It counts the calls and the tokens. The fake reply changes when the prompt changes.\"\"\"\n    STATS[\"calls\"] += 1\n    if not STATS[\"real\"]:\n        reply = f\"{prompt.split('.')[0]} [{sha(prompt)[:6]}]\"\n        STATS[\"tokens\"] += len(prompt.split()) + len(reply.split())\n        return reply\n    body = {\"model\": MODEL, \"prompt\": prompt, \"stream\": False, \"think\": False,\n            \"options\": {\"temperature\": 0, \"seed\": 7, \"num_predict\": 80}}\n    req = urllib.request.Request(f\"{OLLAMA}/api/generate\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=300) as r:\n        reply = json.load(r)\n    STATS[\"tokens\"] += reply.get(\"prompt_eval_count\", 0) + reply.get(\"eval_count\", 0)\n    return reply[\"response\"].strip()\n\ndef run(graph, cache, question=QUESTION):\n    \"\"\"Run each node whose key is not in the cache. Key = hash of name, template, model, question, parent keys\n    and parent outputs. So a changed parent gives a new key, and an unchanged branch is a cache hit.\"\"\"\n    out, keys, ran = {}, {}, []\n    for name, (template, parents) in graph.items():\n        keys[name] = sha([name, template, MODEL, question, [(p, keys[p], sha(out[p])) for p in parents]])\n        if keys[name] not in cache:\n            cache[keys[name]] = llm(template.format(question=question, **{p: out[p] for p in parents}))\n            ran.append(name)\n        out[name] = cache[keys[name]]\n    return out, keys, ran\n\ndef downstream(graph, start):\n    \"\"\"The node and each node that reads from it, directly or through other nodes (a breadth-first walk).\"\"\"\n    children = {n: [c for c, (_, ps) in graph.items() if n in ps] for n in graph}\n    seen, todo = {start}, deque([start])\n    while todo:\n        for child in children[todo.popleft()]:\n            if child not in seen:\n                seen.add(child)\n                todo.append(child)\n    return [n for n in graph if n in seen]\n\ndef repair(graph, cache, keys, failed, template=None):\n    \"\"\"The check failed one node. Drop its result, change its template if a fix is given, and run the graph again.\"\"\"\n    cache.pop(keys[failed], None)\n    if template:\n        graph = {**graph, failed: (template, graph[failed][1])}\n    return run(graph, cache)\n\nVERIFIER = \"verify-v1\"            # change it when the rules of the check change: each old pass becomes stale\n\nclass Stale(Exception):\n    \"\"\"A pass that does not belong to this memo, these inputs or this verifier.\"\"\"\n\n@dataclass(frozen=True)\nclass Verdict:\n    ok: bool\n    artifact: str                 # the hash of the memo that the check read\n    inputs: dict                  # the hash of each input that the check read\n    verifier: str\n\ndef verify(memo, inputs):\n    \"\"\"A check in code, a stand-in for the verify node. The verdict holds the hashes of what it read.\"\"\"\n    ok = bool(memo.strip()) and \"TODO\" not in memo\n    return Verdict(ok, sha(memo), {k: sha(v) for k, v in inputs.items()}, VERIFIER)\n\ndef ship(memo, inputs, v, verifier=VERIFIER):\n    \"\"\"Ship only a pass for this exact memo, these exact inputs and this verifier (like If-Match and a 412).\"\"\"\n    if not v.ok:\n        raise Stale(\"FAIL: the check did not pass\")\n    if sha(memo) != v.artifact:\n        raise Stale(\"STALE: the memo changed after the check\")\n    changed = [k for k in v.inputs if sha(inputs.get(k)) != v.inputs[k]]\n    if changed:\n        raise Stale(f\"STALE: input {changed[0]} changed after the check\")\n    if verifier != v.verifier:\n        raise Stale(f\"STALE: checked by {v.verifier}, the rules are now {verifier}\")\n    return f\"shipped {v.artifact}\"\n\n@dataclass(frozen=True)\nclass Draft:\n    branch: str\n    base: str                     # the hash of the memo that the branch read\n    changes: dict\n\ndef edit(doc, branch, key, ask):\n    return Draft(branch, sha(doc), {key: llm(f\"{ask}. Text: {doc[key]}\")})\n\ndef merge(doc, drafts):\n    \"\"\"Apply each draft. A draft from an old memo, or a second change to the same section, is a conflict.\"\"\"\n    merged, owner, conflicts = dict(doc), {}, []\n    for d in drafts:\n        if d.base != sha(doc):\n            conflicts.append(f\"{d.branch}: read an old memo\")\n            continue\n        for key, text in d.changes.items():\n            if key in owner and merged[key] != text:\n                conflicts.append(f\"{key}: changed by {owner[key]} and {d.branch}\")\n                continue\n            merged[key], owner[key] = text, d.branch\n    return merged, conflicts\n\ndef part_a():\n    cache, t = {}, time.monotonic()\n    out, keys, ran = run(GRAPH, cache)\n    print(f\"A  first run: {len(ran)} calls, {STATS['tokens']} tokens\")\n    print(f\"   check: evidence_for has an old source. Stale by graph walk: {', '.join(downstream(GRAPH, 'evidence_for'))}\")\n    before = dict(STATS)\n    out, keys, ran = repair(GRAPH, cache, keys, \"evidence_for\", FIX)\n    print(f\"   repair: {len(ran)} calls ({', '.join(ran)}), {STATS['tokens'] - before['tokens']} tokens\")\n    before = dict(STATS)\n    run({**GRAPH, \"evidence_for\": (FIX, [\"plan\"])}, {})\n    print(f\"   full rerun: {STATS['calls'] - before['calls']} calls, {STATS['tokens'] - before['tokens']} tokens\"\n          f\"   ({time.monotonic() - t:.1f} s for part A)\")\n    return out\n\ndef part_b(out):\n    inputs = {k: out[k] for k in (\"evidence_for\", \"evidence_against\", \"fee_table\")}\n    memo, v = out[\"draft\"], verify(out[\"draft\"], inputs)\n    cases = {\"edit the memo\": (memo + \" TODO: add the fee.\", inputs, VERIFIER),\n             \"new evidence\": (memo, {**inputs, \"evidence_against\": \"A new source.\"}, VERIFIER),\n             \"new verifier\": (memo, inputs, \"verify-v2\")}\n    print(f\"B  verify: ok={v.ok}, memo {v.artifact}, {len(v.inputs)} inputs, {v.verifier}\")\n    for name, (m, i, ver) in cases.items():\n        try:\n            result = ship(m, i, v, ver)\n        except Stale as e:\n            result = str(e)\n        print(f\"   {name:14} naive: {'shipped' if v.ok else 'refused':8} bound: {result}\")\n\ndef part_c(out):\n    doc = {\"intro\": out[\"draft\"], \"body\": out[\"fee_table\"], \"risks\": \"None known.\"}\n    a, b = edit(doc, \"A\", \"intro\", \"Make it one short sentence\"), edit(doc, \"B\", \"risks\", \"Add one risk\")\n    shared = dict(doc)\n    for d in (a, b):              # each branch writes back the full memo that it read: the last writer wins\n        shared = {**doc, **d.changes}\n    lost = sum(shared[k] != v for d in (a, b) for k, v in d.changes.items())\n    merged, conflicts = merge(doc, [a, b])\n    print(f\"C  shared write: {lost} of 2 edits lost. Drafts and merge: \"\n          f\"{sum(merged[k] != v for d in (a, b) for k, v in d.changes.items())} lost, {len(conflicts)} conflicts\")\n    _, conflicts = merge(doc, [a, edit(doc, \"B\", \"intro\", \"Add the fee to it\")])\n    print(f\"   both branches change intro: {conflicts}\")\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--ollama\", action=\"store_true\", help=f\"use {MODEL} on Ollama\")\n    STATS[\"real\"] = p.parse_args().ollama\n    start = time.monotonic()\n    out = part_a()\n    part_b(out)\n    part_c(out)\n    print(f\"total: {STATS['calls']} calls, {STATS['tokens']} tokens, {time.monotonic() - start:.1f} s, \"\n          f\"model {MODEL if STATS['real'] else 'fake'}\")\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_graph_repair.py",
+   "src": "# tests/test_graph_repair.py\n\"\"\"Graph repair (w09/graph_repair.py): a failed branch reruns with its downstream nodes only, a pass is bound to the\nexact memo, inputs and verifier, and drafts with a merge step lose no edit. The fake model, no network.\"\"\"\nimport pathlib\nimport sys\n\nimport pytest\n\nsys.path.insert(0, str(pathlib.Path(__file__).parents[1] / \"w09\"))\nimport graph_repair as g\n\n\n@pytest.fixture(autouse=True)\ndef fake_model():\n    g.STATS.update(calls=0, tokens=0, real=False)\n\n\ndef test_the_downstream_set_comes_from_a_graph_walk():\n    assert g.downstream(g.GRAPH, \"evidence_for\") == [\"evidence_for\", \"draft\", \"verify\"]\n    assert g.downstream(g.GRAPH, \"plan\") == list(g.GRAPH)\n    assert g.downstream(g.GRAPH, \"verify\") == [\"verify\"]\n\n\ndef test_a_repair_reruns_only_the_stale_nodes():\n    cache = {}\n    _, keys, ran = g.run(g.GRAPH, cache)\n    assert ran == list(g.GRAPH) and g.STATS[\"calls\"] == 6\n    _, new_keys, ran = g.repair(g.GRAPH, cache, keys, \"evidence_for\", g.FIX)\n    assert ran == g.downstream(g.GRAPH, \"evidence_for\") and g.STATS[\"calls\"] == 9\n    assert {n for n in keys if keys[n] == new_keys[n]} == {\"plan\", \"evidence_against\", \"fee_table\"}\n\n\ndef test_a_second_run_with_no_change_makes_no_call():\n    cache = {}\n    g.run(g.GRAPH, cache)\n    _, _, ran = g.run(g.GRAPH, cache)\n    assert ran == [] and g.STATS[\"calls\"] == 6\n\n\ndef test_the_same_output_after_a_rerun_stops_the_walk():\n    \"\"\"Early cutoff: the failed node runs again, gives the same text, so its children keep their keys.\"\"\"\n    cache = {}\n    _, keys, _ = g.run(g.GRAPH, cache)\n    _, _, ran = g.repair(g.GRAPH, cache, keys, \"evidence_for\")       # no fix: the fake model gives the same reply\n    assert ran == [\"evidence_for\"]\n\n\ndef test_a_changed_model_name_changes_every_key(monkeypatch):\n    _, keys, _ = g.run(g.GRAPH, {})\n    monkeypatch.setattr(g, \"MODEL\", \"another-model\")\n    _, other, _ = g.run(g.GRAPH, {})\n    assert all(keys[n] != other[n] for n in keys)\n\n\nINPUTS = {\"evidence_for\": \"Source A.\", \"evidence_against\": \"Source B.\"}\n\n\ndef test_a_fresh_pass_ships():\n    v = g.verify(\"The memo.\", INPUTS)\n    assert g.ship(\"The memo.\", INPUTS, v).startswith(\"shipped\")\n\n\n@pytest.mark.parametrize(\"memo, inputs, verifier, words\", [\n    (\"The memo. TODO\", INPUTS, g.VERIFIER, \"memo changed\"),\n    (\"The memo.\", {**INPUTS, \"evidence_for\": \"Source C.\"}, g.VERIFIER, \"input evidence_for changed\"),\n    (\"The memo.\", INPUTS, \"verify-v2\", \"rules are now verify-v2\"),\n])\ndef test_a_stale_pass_does_not_ship(memo, inputs, verifier, words):\n    v = g.verify(\"The memo.\", INPUTS)\n    with pytest.raises(g.Stale, match=words):\n        g.ship(memo, inputs, v, verifier)\n\n\ndef test_a_failed_check_does_not_ship():\n    v = g.verify(\"TODO\", INPUTS)\n    with pytest.raises(g.Stale, match=\"FAIL\"):\n        g.ship(\"TODO\", INPUTS, v)\n\n\nDOC = {\"intro\": \"Old intro.\", \"risks\": \"None known.\"}\n\n\ndef test_drafts_on_different_sections_merge_with_no_loss():\n    a = g.Draft(\"A\", g.sha(DOC), {\"intro\": \"New intro.\"})\n    b = g.Draft(\"B\", g.sha(DOC), {\"risks\": \"One risk.\"})\n    merged, conflicts = g.merge(DOC, [a, b])\n    assert merged == {\"intro\": \"New intro.\", \"risks\": \"One risk.\"} and conflicts == []\n\n\ndef test_two_changes_to_one_section_are_a_conflict():\n    a = g.Draft(\"A\", g.sha(DOC), {\"intro\": \"Short.\"})\n    b = g.Draft(\"B\", g.sha(DOC), {\"intro\": \"Long.\"})\n    merged, conflicts = g.merge(DOC, [a, b])\n    assert merged[\"intro\"] == \"Short.\" and conflicts == [\"intro: changed by A and B\"]\n\n\ndef test_a_draft_from_an_old_memo_is_a_conflict():\n    old = g.Draft(\"A\", g.sha({\"intro\": \"Older.\"}), {\"intro\": \"New.\"})\n    merged, conflicts = g.merge(DOC, [old])\n    assert merged == DOC and conflicts == [\"A: read an old memo\"]\n\n\ndef test_the_script_runs_end_to_end(capsys):\n    out = g.part_a()\n    g.part_b(out)\n    g.part_c(out)\n    text = capsys.readouterr().out\n    assert \"repair: 3 calls (evidence_for, draft, verify)\" in text\n    assert \"full rerun: 6 calls\" in text\n    assert text.count(\"naive: shipped\") == 3 and text.count(\"bound: STALE\") == 3\n    assert \"shared write: 1 of 2 edits lost. Drafts and merge: 0 lost, 0 conflicts\" in text\n"
+  }
+ ],
+ "kotlin": "On the JVM, the same three ideas use tools that you know. A Gradle task with declared inputs and outputs is skipped when the hashes of its inputs did not change: that is the node key.\n\nA bound verdict is a small data class, and the gate compares hashes:\n\n```kotlin\ndata class Verdict(val ok: Boolean, val artifact: String, val inputs: Map<String, String>, val verifier: String)\n\nfun ship(memo: String, inputs: Map<String, String>, v: Verdict, verifier: String) {\n    check(v.ok) { \"FAIL: the check did not pass\" }\n    check(sha(memo) == v.artifact) { \"STALE: the memo changed after the check\" }\n    check(v.inputs.all { (k, h) -> sha(inputs[k].orEmpty()) == h }) { \"STALE: an input changed\" }\n    check(verifier == v.verifier) { \"STALE: new verifier\" }\n}\n```\n\nFor the merge, a JPA `@Version` column gives the same protection as the base hash: a stale write fails with an optimistic lock error. We did not run this code.",
+ "mistake": "The usual mistake: a team keeps a boolean `passed` next to the memo, and fixes a failure with a full rerun.\n\n- The boolean stays true after an edit. Keep the hashes in the verdict, and compare them at the ship.\n- The full rerun pays for each good node again. Mark the downstream set, and keep the rest.\n- Two branches write the full memo. Give each one a draft, and merge in one step.",
+ "tie_in": "You already rely on these rules each day. A CI check belongs to one commit SHA, and a PR approval goes stale after a push. An ETag stops a lost update, and Gradle skips a task with unchanged inputs. An agent graph needs the same rules for its nodes and its own checks.",
+ "task": {
+  "title": "Repair a graph with a fourth branch",
+  "steps": [
+   "Add a node `penalty_law` to `GRAPH` in `w09/graph_repair.py`. It reads `plan`, and `draft` reads it.",
+   "Run the file. Write down the calls of the first run, the repair and the full rerun.",
+   "Change the template of `fee_table` and run a repair from it. Write down the calls.",
+   "Add one test in `tests/test_graph_repair.py` that checks the new stale set of `fee_table`.",
+   "Run `uv run pytest tests/test_graph_repair.py -q`. Then commit: `git add -A && git commit -m \"w09d16\"`."
+  ],
+  "hints": [
+   "The first run now makes 7 calls. A repair from one branch still makes 3.",
+   "`repair(GRAPH, cache, keys, \"fee_table\", new_template)` takes the new template as its last argument."
+  ],
+  "done_when": "The repair from one branch makes 3 calls in a graph of 7 nodes, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you fix one failed branch of an agent graph.",
+  "answer": "I mark the failed node and each node that reads from it as stale, with a walk over the graph, and I keep the other results. Each node has a key from its template, its model and its parent outputs, so only nodes with a new key run again. Each check result holds the hashes of what it read, so an edit after the check makes the pass stale. Parallel branches send drafts with a base hash, and one merge step flags conflicts."
+ },
+ "recap": [
+  "Mark the failed node and its downstream set as stale, and keep the results of the other nodes.",
+  "A node key from the template, the model and the parent outputs reruns only the nodes that changed.",
+  "A LangGraph fork reruns each node after its checkpoint, unless a cache key reads only the fields of each node.",
+  "The savings depend on where the fix falls: much for a side branch, nothing for the root.",
+  "A pass holds the hashes of the artifact, the inputs and the verifier, and the ship compares them.",
+  "Parallel branches send drafts with a base hash, and one merge step flags each conflict."
+ ],
+ "check": [
+  {
+   "q": "Your verifier passed memo version 7. A branch then edits one sentence, and the memo is now version 8. What does a ship with a bound verdict do?",
+   "options": [
+    "It ships, because the verdict says ok and one sentence is a small change",
+    "It refuses, because the memo hash is not the hash in the verdict",
+    "It ships, and it starts the verifier again in the background for version 8",
+    "It refuses, because a new memo version also means a new verifier version"
+   ],
+   "answer": 1,
+   "why": "The verdict holds the hash of version 7. The ship computes the hash of version 8, and the two differ, so the pass is stale."
+  },
+  {
+   "q": "In a graph of 6 nodes, the check rejects the first node, `plan`. Each other node reads from it, directly or through other nodes. How many calls does a repair make?",
+   "options": [
+    "6, the same as a full rerun",
+    "1, because only `plan` failed",
+    "3, half of the graph",
+    "0, because the cache holds each result"
+   ],
+   "answer": 0,
+   "why": "The downstream set of the root is the full graph. A failure at the root saves nothing. In the study of this lesson, an edit in the middle saved only a little."
+  },
+  {
+   "q": "Two LangGraph branches each read the memo, change one section, and write the full memo back in later steps. The key has the default reducer. What happens?",
+   "options": [
+    "LangGraph raises InvalidUpdateError for each write",
+    "Both changes are kept, because they touch different sections",
+    "LangGraph merges the two memos section by section",
+    "The last write wins, and the first change is lost"
+   ],
+   "answer": 3,
+   "why": "The default reducer replaces the old value. Only two writes in the same step raise an error. Send drafts with a base hash, and merge them."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Two reads for the next step after this lesson:\n\n- [Execution lineage for agent workflows](https://arxiv.org/html/2605.06365) (arXiv 2605.06365): the node key from the structure, the inputs and the parent keys, with all the measures.\n- [Asset versioning and caching](https://dagster.io/docs/guides/build/assets/asset-versioning-and-caching) (Dagster docs): code versions, data versions and early cutoff in a data platform.\n\nThe lesson \"Build a multi-agent system\" has a graph with parallel agents. Find each node that writes the same state key, and add a reducer or a merge step."
+ },
+ "sources": [
+  {
+   "title": "Execution lineage for agent workflows (arXiv 2605.06365)",
+   "url": "https://arxiv.org/html/2605.06365"
+  },
+  {
+   "title": "LangGraph: use time travel",
+   "url": "https://docs.langchain.com/oss/python/langgraph/use-time-travel"
+  },
+  {
+   "title": "LangGraph: CachePolicy",
+   "url": "https://reference.langchain.com/python/langgraph/types/CachePolicy"
+  },
+  {
+   "title": "LangGraph: graph API (reducers)",
+   "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  },
+  {
+   "title": "Dagster: asset versioning and caching",
+   "url": "https://dagster.io/docs/guides/build/assets/asset-versioning-and-caching"
+  },
+  {
+   "title": "Prefect: caching",
+   "url": "https://www.prefect.io/docs/v3/concepts/caching"
+  },
+  {
+   "title": "Temporal: event history",
+   "url": "https://docs.temporal.io/workflow-execution/event"
+  },
+  {
+   "title": "Bazel: remote caching",
+   "url": "https://bazel.build/remote/caching"
+  },
+  {
+   "title": "Salsa: overview",
+   "url": "https://salsa-rs.github.io/salsa/overview.html"
+  },
+  {
+   "title": "GitHub: commit statuses",
+   "url": "https://docs.github.com/en/rest/commits/statuses"
+  },
+  {
+   "title": "GitHub: about protected branches",
+   "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+  },
+  {
+   "title": "MDN: If-Match",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match"
+  },
+  {
+   "title": "Cognition: do not build multi-agents",
+   "url": "https://cognition.com/blog/dont-build-multi-agents"
+  },
+  {
+   "title": "Anthropic: how we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d9",
+   "idea": "LangGraph saves a checkpoint after each step, and state keys can have a reducer."
+  },
+  {
+   "id": "w09d14",
+   "idea": "The references of a plan make a graph, and the graph gives the order of the steps."
+  },
+  {
+   "id": "w09d9",
+   "idea": "A multi-agent system runs agents in parallel, and they write to one shared state."
+  },
+  {
+   "id": "w09d4",
+   "idea": "A person approves the digest of one exact action, so a changed action needs a new approval."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a full new run is a waste",
+   "How to find the stale steps",
+   "What the key of a step holds",
+   "How much a repair saves",
+   "Why an old pass does not count",
+   "How to merge two changes"
+  ],
+  "steps": [
+   {
+    "t": "One old source",
+    "sec": 0,
+    "b": "Sam asks about a late fee, and a helper answers in six steps. One step uses an old source, so the memo is wrong too. The check finds the fault. Must all six steps run again?",
+    "c": [
+     "warn",
+     "The trap",
+     "A full new run also pays again for the steps that are good."
+    ]
+   },
+   {
+    "t": "Follow the arrows",
+    "sec": 1,
+    "b": "Start at the wrong step, and follow the arrows. They reach the memo and the check, so these results are too old. The other three steps never read the old source, so they can stay.",
+    "c": [
+     "insight",
+     "Key idea",
+     "An arrow means that one step reads the result of another one. A fault moves along the arrows."
+    ]
+   },
+   {
+    "t": "A key for each step",
+    "sec": 2,
+    "b": "Each step gets a key, a short code made from all that it reads. The repair changes the key of the wrong step, then the memo and the check. The other three keys are the same, so the cache gives the old results.",
+    "c": [
+     "insight",
+     "Key idea",
+     "If one letter that a step reads changes, its key changes, and the step runs again."
+    ]
+   },
+   {
+    "t": "What you really save",
+    "sec": 3,
+    "b": "This repair needs three calls, and a full run needs six. But a library can run two good steps again, so five steps run. And if the plan itself is wrong, you save nothing.",
+    "c": [
+     "tip",
+     "Start here",
+     "Find out what your framework runs again after a fix, before you write your own runner."
+    ]
+   },
+   {
+    "t": "A pass for one memo",
+    "sec": 4,
+    "b": "The check passes the memo, and then one more line comes in. A simple pass still says yes, so nobody checks the new line. So the pass keeps the hash of the memo, and the app compares it.",
+    "c": [
+     "next",
+     "Rule",
+     "A pass counts only for the exact text that the check read."
+    ]
+   },
+   {
+    "t": "Two changes, one memo",
+    "sec": 5,
+    "b": "Now two steps change the same memo at the same time. Each one writes the full memo back, so the first change is lost. With two drafts and one merge step, both changes stay.",
+    "c": [
+     "next",
+     "Rule",
+     "Each branch sends only a draft. One merge step writes the memo."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w09d16-concept",
+ "lead": "Sam asks his bill app if he pays a late fee. A helper answers in six steps, and one step used an old source. A full new run repairs it, but it pays again for the good steps."
+}

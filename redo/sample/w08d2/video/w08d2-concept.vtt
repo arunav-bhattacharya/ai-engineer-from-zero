@@ -1,0 +1,340 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.227
+Victor is on a business trip, and he asks his bill app a short question.
+
+00:00:05.927 --> 00:00:07.533
+How much do I owe City Power?
+
+00:00:08.233 --> 00:00:12.312
+The language model in the app calls a tool: code that it can ask for help.
+
+00:00:13.012 --> 00:00:16.024
+The tool sends back only an error: error 400.
+
+00:00:16.724 --> 00:00:21.235
+So the model answers: sorry, but I was unable to retrieve that information for you.
+
+00:00:21.935 --> 00:00:25.259
+We ran this twenty times, and no answer had the amount.
+
+00:00:25.959 --> 00:00:29.246
+The bill is in the database, so what is wrong with this tool?
+
+00:00:31.446 --> 00:00:35.248
+Victor is in a strange city, and he needs a train ticket to the airport.
+
+00:00:35.948 --> 00:00:39.312
+The station has two ticket machines, and a man uses the new one.
+
+00:00:40.012 --> 00:00:41.739
+So Victor goes to the old one.
+
+00:00:42.439 --> 00:00:46.477
+It asks for a zone, a tariff code and the number of this station.
+
+00:00:47.177 --> 00:00:50.407
+Victor does not know these numbers, so he guesses all three.
+
+00:00:51.107 --> 00:00:53.698
+The machine shows: error 12.
+
+00:00:54.398 --> 00:00:57.340
+He knows that something is wrong, but not what to do next.
+
+00:00:59.540 --> 00:01:02.382
+The man leaves, so Victor tries the new machine.
+
+00:01:03.082 --> 00:01:06.838
+One button has the words that he has in his head: to the airport.
+
+00:01:07.538 --> 00:01:09.414
+He presses this button one time.
+
+00:01:10.114 --> 00:01:14.178
+The machine finds the zone and the tariff itself, because this work is inside it.
+
+00:01:14.878 --> 00:01:17.283
+Victor sees only the price: four dollars.
+
+00:01:17.983 --> 00:01:21.451
+Both machines sell the same ticket, but the new one does his full task.
+
+00:01:23.651 --> 00:01:25.293
+An app works in the same way.
+
+00:01:25.993 --> 00:01:29.943
+Victor is the model, because he sees this machine for the first time.
+
+00:01:30.643 --> 00:01:32.036
+The machine is the tool.
+
+00:01:32.736 --> 00:01:37.086
+The text on its button is the description: it tells the model what the tool does.
+
+00:01:37.786 --> 00:01:42.037
+The work inside the machine is your code, and the model never sees it.
+
+00:01:42.737 --> 00:01:45.752
+So write the text for a reader who cannot look inside.
+
+00:01:47.952 --> 00:01:52.127
+We built both kinds of machine as tools, for an app with twenty-four bills.
+
+00:01:52.827 --> 00:01:58.894
+The first app has two raw tools: one lists the numbers of all bills, and one opens a single bill.
+
+00:01:59.594 --> 00:02:03.194
+The model must list, open and compare, and often it stops too early.
+
+00:02:03.894 --> 00:02:06.531
+It gave the right amount in sixteen of thirty runs.
+
+00:02:07.231 --> 00:02:11.002
+The second app has one tool: it finds the unpaid bills of a company.
+
+00:02:11.702 --> 00:02:14.390
+One call is enough, and all thirty answers were right.
+
+00:02:15.090 --> 00:02:17.232
+So build one tool for one full task.
+
+00:02:19.432 --> 00:02:22.783
+How does Victor know which button of the ticket machine is right?
+
+00:02:23.483 --> 00:02:25.820
+Each button has a number and a text.
+
+00:02:26.520 --> 00:02:29.420
+Victor reads the text, and he does not look at the number.
+
+00:02:30.120 --> 00:02:33.817
+What happens if a technician puts the two texts in the wrong places?
+
+00:02:34.517 --> 00:02:37.400
+Victor presses the button that says to the airport.
+
+00:02:38.100 --> 00:02:40.217
+He gets a ticket to the city center.
+
+00:02:40.917 --> 00:02:43.627
+Victor made no mistake, because the text was wrong.
+
+00:02:45.827 --> 00:02:49.553
+A tool also has two signs: its name and its description.
+
+00:02:50.253 --> 00:02:54.521
+We gave a model two tools: one finds bills, and one checks a payment.
+
+00:02:55.221 --> 00:02:59.378
+With clear names and good descriptions, it picked the right tool in all twenty runs.
+
+00:03:00.078 --> 00:03:04.621
+Then the names said nothing, and the good descriptions were still enough: again twenty of twenty.
+
+00:03:05.321 --> 00:03:08.421
+Then we kept the clear names, and we swapped the two descriptions.
+
+00:03:09.121 --> 00:03:11.245
+Now only three of twenty picks were right.
+
+00:03:11.945 --> 00:03:15.415
+So check the description first, because the model trusts it more than the name.
+
+00:03:17.615 --> 00:03:19.118
+What does a good description say?
+
+00:03:19.818 --> 00:03:25.209
+This one starts with the job of the tool: it searches bills by company and status.
+
+00:03:25.909 --> 00:03:29.155
+Then it says when to use the tool: the user names a company.
+
+00:03:29.855 --> 00:03:32.642
+It says what comes back, and it gives a limit.
+
+00:03:33.342 --> 00:03:36.825
+It also says when to take another tool: to pay a bill.
+
+00:03:37.525 --> 00:03:41.096
+Write it as a note for a new colleague who never saw your system.
+
+00:03:43.296 --> 00:03:46.737
+The old ticket machine also asked Victor for the number of this station.
+
+00:03:47.437 --> 00:03:49.414
+Victor cannot know this number.
+
+00:03:50.114 --> 00:03:53.520
+The field must not stay empty, so he types a one.
+
+00:03:54.220 --> 00:03:56.343
+The machine cannot see that this is a guess.
+
+00:03:57.043 --> 00:04:01.235
+The new machine never asks, because it already has the number of its station inside.
+
+00:04:01.935 --> 00:04:05.380
+So a tool asks only for a value that its reader can know.
+
+00:04:07.580 --> 00:04:12.090
+Tools make the same mistake when they ask the model for the ID of the user.
+
+00:04:12.790 --> 00:04:15.459
+The chat of Victor never says this ID.
+
+00:04:16.159 --> 00:04:20.607
+In nineteen of twenty runs, the model invented one, and only one time it asked him.
+
+00:04:21.307 --> 00:04:23.973
+Most often it sent the words: current user.
+
+00:04:24.673 --> 00:04:28.540
+But Victor is signed in, so your code already has his real ID.
+
+00:04:29.240 --> 00:04:33.522
+Take this field out of the tool, and let your code fill in the ID.
+
+00:04:34.222 --> 00:04:36.964
+Then no text in a chat can open the bills of another person.
+
+00:04:39.164 --> 00:04:43.126
+Other values must come from the model, so make a wrong value difficult.
+
+00:04:43.826 --> 00:04:47.401
+The status of a bill has a fixed list: unpaid, paid or any.
+
+00:04:48.101 --> 00:04:50.020
+Such a list is called an enum.
+
+00:04:50.720 --> 00:04:53.643
+But the rules in a tool are only a request to the model.
+
+00:04:54.343 --> 00:04:58.704
+Our tool said at most ten bills, and we asked the model for fifty.
+
+00:04:59.404 --> 00:05:02.049
+In eleven of twenty runs, it still sent fifty.
+
+00:05:02.749 --> 00:05:06.210
+So your code checks each value again before it opens the database.
+
+00:05:08.410 --> 00:05:12.169
+Victor wants to pay at the new machine, and he holds his card to the reader.
+
+00:05:12.869 --> 00:05:14.561
+The machine does not take the card.
+
+00:05:15.261 --> 00:05:18.328
+But it does not show a number, as the old machine did.
+
+00:05:19.028 --> 00:05:22.647
+It says: this card does not work here, please use coins.
+
+00:05:23.347 --> 00:05:27.701
+The first part says what went wrong, and the second part says what to do next.
+
+00:05:28.401 --> 00:05:32.464
+Victor has coins, so he pays, and his ticket comes out.
+
+00:05:34.664 --> 00:05:36.766
+Does a clear error also help a model?
+
+00:05:37.466 --> 00:05:41.035
+It searched for an unpaid gas bill, and the search found nothing.
+
+00:05:41.735 --> 00:05:46.336
+When the tool sent only error 400, no run of twenty tried a new search.
+
+00:05:47.036 --> 00:05:50.493
+Then the error said what to do next: try status any.
+
+00:05:51.193 --> 00:05:53.818
+Now thirteen of twenty runs tried a new search.
+
+00:05:54.518 --> 00:05:56.779
+Victor can also ask the person behind him.
+
+00:05:57.479 --> 00:06:01.151
+The model has only the text of the tool, so write the next step into it.
+
+00:06:03.351 --> 00:06:07.201
+The new machine prints one ticket, and not the full price list.
+
+00:06:07.901 --> 00:06:12.004
+The result of a tool must also be small, because the model reads all of it.
+
+00:06:12.704 --> 00:06:16.338
+First, our tool sent back sixty bills with all their fields.
+
+00:06:17.038 --> 00:06:20.829
+That was more than ten thousand tokens, and a token is a small piece of text.
+
+00:06:21.529 --> 00:06:25.220
+Then our code picked the one right bill and sent only five fields.
+
+00:06:25.920 --> 00:06:29.684
+That was fewer than six hundred tokens, and the answer had the same amount.
+
+00:06:30.384 --> 00:06:34.345
+So let your code search, and send back only what the question needs.
+
+00:06:36.545 --> 00:06:38.583
+How many tools does one app need?
+
+00:06:39.283 --> 00:06:44.458
+The model reads the text of each tool in each call, also when it does not use the tool.
+
+00:06:45.158 --> 00:06:48.525
+With one tool, a short question is four hundred fifty-seven tokens.
+
+00:06:49.225 --> 00:06:52.036
+With ten tools, it is two thousand five hundred ninety.
+
+00:06:52.736 --> 00:06:55.347
+With thirty tools, it is more than seven thousand.
+
+00:06:56.047 --> 00:06:58.910
+A run with eight calls reads this text eight times.
+
+00:06:59.610 --> 00:07:02.804
+So give the model only the tools that its questions can need.
+
+00:07:05.004 --> 00:07:08.783
+One kind of tool needs more care: a tool that moves money.
+
+00:07:09.483 --> 00:07:12.599
+Before the money moves, the app shows Victor the company and the amount.
+
+00:07:13.299 --> 00:07:16.251
+The model asks for the payment, but Victor says yes or no.
+
+00:07:16.951 --> 00:07:19.681
+The model can also send the same call a second time.
+
+00:07:20.381 --> 00:07:22.923
+So your code gives each payment one key.
+
+00:07:23.623 --> 00:07:27.173
+When the same key comes again, no more money moves.
+
+00:07:29.373 --> 00:07:34.080
+With a good tool, the app tells Victor the amount: sixty-two dollars and forty cents.
+
+00:07:34.780 --> 00:07:38.970
+The tool does one full task, and its text says when to use it.
+
+00:07:39.670 --> 00:07:42.352
+It asks only for values that the model can know.
+
+00:07:43.052 --> 00:07:46.712
+It sends back a small result, and each error says what to do next.
+
+00:07:47.412 --> 00:07:50.380
+Now open one tool of your own, and hide the code.
+
+00:07:51.080 --> 00:07:53.997
+Read only the name, the description and the fields.
+
+00:07:54.697 --> 00:07:58.104
+If you cannot use the tool from this text, a model cannot use it.

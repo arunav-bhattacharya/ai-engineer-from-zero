@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.490
+Olivia has a support bot that sorts messages about bills.
+
+00:00:05.190 --> 00:00:09.308
+With each message, the bot sends the same long rules to the model again.
+
+00:00:10.008 --> 00:00:12.371
+She wants a small model that already knows the labels.
+
+00:00:13.071 --> 00:00:15.872
+She can train one on her own Mac, in about two minutes.
+
+00:00:16.572 --> 00:00:18.784
+But a model can learn its examples by heart.
+
+00:00:19.484 --> 00:00:23.311
+Then it looks perfect in training, and it fails on the next new message.
+
+00:00:24.011 --> 00:00:27.647
+So how does Olivia know that her trained model really works?
+
+00:00:28.347 --> 00:00:29.667
+Keep that question in mind.
+
+00:00:31.867 --> 00:00:35.879
+Olivia's bot knows six labels, such as late fee and autopay.
+
+00:00:36.579 --> 00:00:41.891
+The rules for them take about one hundred ten tokens, and a token is a small piece of text.
+
+00:00:42.591 --> 00:00:44.554
+The bot sends them with each call.
+
+00:00:45.254 --> 00:00:48.342
+Her plan is to train the labels into a small open model.
+
+00:00:49.042 --> 00:00:50.995
+Then a prompt of one line can be enough.
+
+00:00:53.195 --> 00:00:56.914
+She trains an adapter, a small file of extra numbers on top of the model.
+
+00:00:57.614 --> 00:01:00.319
+One hundred ninety-two rows are for the training.
+
+00:01:01.019 --> 00:01:03.364
+Forty-eight more rows show when to stop.
+
+00:01:04.064 --> 00:01:08.375
+The last forty-eight rows are the test, and their wording never appears in the training.
+
+00:01:09.075 --> 00:01:13.181
+Keep the test rows out of the training, and score them one time, at the end.
+
+00:01:15.381 --> 00:01:17.825
+Olivia knows this from the mail room of her office.
+
+00:01:18.525 --> 00:01:21.644
+A new clerk learns to put letters into six trays.
+
+00:01:22.344 --> 00:01:25.678
+Olivia gives him a pile of letters that already show the right tray.
+
+00:01:26.378 --> 00:01:29.076
+Then she tests him with letters that he never saw.
+
+00:01:29.776 --> 00:01:33.389
+The clerk is the adapter, and each tray is one label.
+
+00:01:35.589 --> 00:01:38.708
+A laptop can train a model, if the model is small.
+
+00:01:39.408 --> 00:01:41.922
+Olivia's model has about two billion numbers.
+
+00:01:42.622 --> 00:01:45.641
+In a compressed form, it takes less than two gigabytes.
+
+00:01:46.341 --> 00:01:48.711
+During the training, these numbers stay frozen.
+
+00:01:49.411 --> 00:01:52.997
+Only the adapter learns, and it holds less than one percent of the numbers.
+
+00:01:53.697 --> 00:01:55.540
+That is why the run fits on a Mac.
+
+00:01:57.740 --> 00:02:00.582
+On our test Mac, the full run took about two minutes.
+
+00:02:01.282 --> 00:02:02.357
+Your time can be different.
+
+00:02:03.057 --> 00:02:07.932
+A Mac with thirty-two gigabytes is comfortable with models up to about four billion numbers.
+
+00:02:08.632 --> 00:02:12.488
+For models above about fourteen billion, rent a GPU in the cloud.
+
+00:02:13.188 --> 00:02:15.581
+Freeze the model, and train only the small adapter.
+
+00:02:17.781 --> 00:02:21.824
+One small file holds the settings, and three of them are worth a thought.
+
+00:02:22.524 --> 00:02:24.713
+The first one says what counts as a mistake.
+
+00:02:25.413 --> 00:02:28.631
+Olivia grades only the label, and never the customer's question.
+
+00:02:29.331 --> 00:02:31.517
+The second one is the number of steps.
+
+00:02:32.217 --> 00:02:34.376
+One step shows the model four rows.
+
+00:02:35.076 --> 00:02:38.021
+In one hundred steps, it sees each row about two times.
+
+00:02:40.221 --> 00:02:44.015
+The third one is the learning rate, the size of each small change.
+
+00:02:44.715 --> 00:02:49.133
+For an adapter, it is about ten times larger than for the training of a full model.
+
+00:02:49.833 --> 00:02:52.888
+Another setting, the scale, also makes each update larger.
+
+00:02:53.588 --> 00:02:55.866
+So change the learning rate and the scale together.
+
+00:02:58.066 --> 00:03:01.026
+Now the training runs, and Olivia watches two numbers.
+
+00:03:01.726 --> 00:03:05.166
+Each one is a loss, a score for how far off the guesses are.
+
+00:03:05.866 --> 00:03:06.838
+Lower is better.
+
+00:03:07.538 --> 00:03:09.497
+The first loss comes from the training rows.
+
+00:03:10.197 --> 00:03:13.248
+In our run, it fell to zero by step sixty.
+
+00:03:15.448 --> 00:03:17.433
+Pause, and make a guess.
+
+00:03:18.533 --> 00:03:21.182
+Is the model at its best when this number is zero?
+
+00:03:24.182 --> 00:03:26.686
+No, because the second loss tells another story.
+
+00:03:27.386 --> 00:03:30.022
+This loss comes from rows that the training never shows.
+
+00:03:30.722 --> 00:03:33.864
+It was lowest at step twenty-five, and then it went up again.
+
+00:03:34.564 --> 00:03:37.426
+After that step, the adapter learned its rows by heart.
+
+00:03:38.126 --> 00:03:39.927
+This problem has the name overfitting.
+
+00:03:42.127 --> 00:03:45.113
+In the mail room, Olivia saw the same problem.
+
+00:03:45.813 --> 00:03:49.178
+The clerk practised with the same pile again and again.
+
+00:03:49.878 --> 00:03:53.669
+Soon he knew each letter by its stamp, and he made no mistake.
+
+00:03:54.369 --> 00:03:57.514
+Then a new letter came, and he put it into the wrong tray.
+
+00:03:58.214 --> 00:04:01.192
+So she stopped the practice when he was best with new letters.
+
+00:04:01.892 --> 00:04:04.496
+A model that learns by heart is like this clerk.
+
+00:04:06.696 --> 00:04:09.919
+So Olivia keeps the adapter from about step twenty-five.
+
+00:04:10.619 --> 00:04:14.446
+She can train again with fewer steps, or save a copy at each check.
+
+00:04:15.146 --> 00:04:17.818
+Stop where the loss on unseen rows is lowest.
+
+00:04:20.018 --> 00:04:22.136
+A low loss is only a signal.
+
+00:04:22.836 --> 00:04:25.948
+The real score is the number of right labels on the test rows.
+
+00:04:26.648 --> 00:04:28.072
+One trap waits here.
+
+00:04:28.772 --> 00:04:32.122
+In the training, each prompt ended in one exact format.
+
+00:04:32.822 --> 00:04:37.012
+If the test uses another format, the model sees a shape that it does not know.
+
+00:04:37.712 --> 00:04:40.124
+In the lab, you break the format on purpose.
+
+00:04:40.824 --> 00:04:44.219
+The model still knows the labels, but the score falls toward zero.
+
+00:04:46.419 --> 00:04:49.995
+So use the same system line and the same format as in the training.
+
+00:04:50.695 --> 00:04:53.875
+Then compare three scores on the same forty-eight rows.
+
+00:04:54.575 --> 00:04:57.829
+They come from the model alone, the long prompt, and the adapter.
+
+00:04:58.529 --> 00:05:01.473
+The page gives no final score, because your run decides.
+
+00:05:02.173 --> 00:05:03.961
+One row is about two points.
+
+00:05:04.661 --> 00:05:07.532
+So a gap of one or two rows is only noise.
+
+00:05:08.232 --> 00:05:10.905
+Score unseen rows, in the same format as the training.
+
+00:05:13.105 --> 00:05:15.015
+The clerk had one more bad day.
+
+00:05:15.715 --> 00:05:19.396
+In his practice, the address was always on the front of the letter.
+
+00:05:20.096 --> 00:05:22.969
+In the test, the address was on the back.
+
+00:05:23.669 --> 00:05:27.005
+He still knew the six trays, but he did not know where to look.
+
+00:05:27.705 --> 00:05:30.574
+The side with the address is the prompt format.
+
+00:05:32.774 --> 00:05:36.464
+The adapter wins, and Olivia wants to use it in her bot.
+
+00:05:37.164 --> 00:05:39.516
+An adapter alone is only a set of changes.
+
+00:05:40.216 --> 00:05:44.897
+So she fuses it: a tool adds the changes to the model, and saves one normal model.
+
+00:05:47.097 --> 00:05:49.254
+Then she serves this model on her Mac.
+
+00:05:49.954 --> 00:05:52.594
+The bot now sends one line, and it gets a label back.
+
+00:05:53.294 --> 00:05:55.314
+But she does not trust the copy yet.
+
+00:05:56.014 --> 00:05:58.994
+She runs the same test again, against the server.
+
+00:05:59.694 --> 00:06:03.667
+If the score is lower, the server probably uses another prompt format.
+
+00:06:04.367 --> 00:06:07.424
+Use this small server only for your own tests.
+
+00:06:08.124 --> 00:06:10.372
+Its makers do not recommend it for production.
+
+00:06:11.072 --> 00:06:14.250
+Fuse the adapter, then check that the served copy gets the same score.
+
+00:06:16.450 --> 00:06:18.525
+How does Olivia know that her model works?
+
+00:06:19.225 --> 00:06:23.649
+She scores it on messages that it never saw, and she compares it with the long prompt.
+
+00:06:24.349 --> 00:06:25.650
+Remember four rules.
+
+00:06:26.350 --> 00:06:28.067
+Keep the test rows out of the training.
+
+00:06:28.767 --> 00:06:31.344
+Stop when the loss on unseen rows is lowest.
+
+00:06:32.044 --> 00:06:34.009
+Use the same prompt format everywhere.
+
+00:06:34.709 --> 00:06:36.545
+And score the served copy again.
+
+00:06:37.245 --> 00:06:39.025
+Now go to the task on the page.
+
+00:06:39.725 --> 00:06:45.262
+Train the adapter, and write down three scores: the model alone, the long prompt and the adapter.

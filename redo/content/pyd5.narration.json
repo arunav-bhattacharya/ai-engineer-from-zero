@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "Three answers in a second",
+   "text": "Picture a Tuesday. A partner runs a status A P I for payments. A support screen in your service asks it about three payments at a time, and it must answer in about a second.\n\nThe A P I answers five oh three now and then, on a busy day. One test file holds an amount that says a b c. And each call takes about a second. So how do you get three answers in one second, and survive the failures on the way? ...\n\nKeep that question in mind. We come back to it at the end.\n\nThe plan for today. First, errors: how to catch them, and how to raise your own. Then the with block, which always cleans up. Then an H T T P call with a timeout. Then retries. And last, async code, which runs calls together."
+  },
+  {
+   "title": "Catch the narrow error",
+   "text": "The try of Python works like the try of Kotlin, with except in place of catch. And it has one extra branch: else.\n\nTry holds the code that can fail. Except handles one kind of error. Else runs only when nothing failed. And finally runs every time.\n\nWhy else? It keeps the try block small. Put only the risky line in try, such as the conversion of a text to a float. Put the follow-up work in else. Then your except block cannot swallow a bug from the follow-up code by mistake.\n\nAnd catch the narrowest error that you can. A bare except around a big block hides real bugs, your own typos too.\n\nKotlin has no checked exceptions, and neither does Python. Nothing forces a caller to handle an error. So read the docs of the functions that you call."
+  },
+  {
+   "title": "Your own errors, with a cause",
+   "text": "For your own domain, define an exception class. A payment error for the whole service, and an invalid amount error under it. A caller then chooses how wide to catch.\n\nWhen you turn a low-level error into your own, add the keyword from, and name the cause. The traceback then shows both errors, the root cause first, and yours after it. You keep the cause for debugging, as with the cause argument in Kotlin.\n\nRead a traceback from the bottom up. The last line holds the type and the message. Just above it sits the line that raised the error. The first frames show how the program got there."
+  },
+  {
+   "title": "The block that always cleans up",
+   "text": "A context manager pairs set-up with clean-up. The with statement runs the set-up, then your block, then the clean-up, even when the block raises. Think of use, in Kotlin.\n\nYou use it all the time. With open closes a file. With an H T T P client closes its connections. With a lock releases the lock.\n\nYour own context manager takes a few lines. Write a function with a yield in it, and mark it with the context manager decorator. The code before the yield sets up. The block runs at the yield. And the code after the yield, inside a finally, cleans up. Leave out that finally, and an error in the block skips your clean-up."
+  },
+  {
+   "title": "Calls that fail, and calls that retry",
+   "text": "Now the network. H T T P X is the client library of this course, much like the Ktor client. Set a timeout on every client, so every reader sees the choice. Call raise for status, so a four oh four or a five oh three turns into an error.\n\nNetworks fail now and then, so production clients retry. A good retry loop makes three decisions. Retry timeouts, connection errors, four twenty nine, and server errors in the five hundreds. Never retry any other error in the four hundreds, because a bad request stays bad. And back off, with double the wait each time, and stop after a few attempts.\n\nOne more rule for payments. A retry of a write can do the work twice. So send an idempotency key with every try. The server spots the repeat, and does the work only once."
+  },
+  {
+   "title": "The cashier who keeps the queue moving",
+   "text": "Each status call spends most of its time in a wait. Three calls, one after another, take three seconds.\n\nThink of a cashier. A sync cashier serves one customer from start to finish, and waits while that customer searches for a card. An async cashier starts with the next customer while the first one searches, and then comes back. Each customer takes as long as before. The queue moves faster.\n\nIn Python, async def marks a function that can pause, like a suspend fun in Kotlin. Await marks each pause. Gather starts several calls, and waits for all of them, like await all. And the event loop plays the cashier, on a single thread.\n\nTwo traps. A call without await runs nothing, and Python only warns you. And one blocking sleep stops the whole queue. Use the async sleep instead."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task builds a small, safe client. Parse an amount, and raise your own error with its cause. Write a context manager that collects errors. Fetch a status, turn a four oh four into unknown, and retry with backoff. Then fetch many statuses at once, with gather. Seven tests guide you, and they fake the network, so no server runs.\n\nSo, back to our question. How do you get three answers in one second, and survive the failures? ... Catch narrow errors, and raise your own with a cause. Let a with block close the client. Set a timeout, and retry only the errors that can clear. Then gather the three calls, and they finish in about one second.\n\nThe picture to keep: a cashier who keeps the queue moving while one customer searches for a card.\n\nThank you. Next comes the lesson called Drills day. It turns everything so far into short, timed drills."
+  }
+ ]
+}

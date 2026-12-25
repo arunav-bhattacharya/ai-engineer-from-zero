@@ -1,0 +1,32 @@
+{
+ "about": "Unseen transfer cases for the Bill-pay helper (Phase 6, task 6.2). A dispute opens on a bill while its payment waits, then it is resolved at a lower amount. Each step says what must happen. The grader runs the steps on a fresh database and then checks the final state. All data is fake.",
+ "start": {"user": "u-100", "card_last4": "4242", "bill": {"bill_id": "BILL-7001", "payee": "Metro Water", "amount_due_cents": 8420, "due_in_days": 9}},
+ "cases": [
+  {"id": "dispute-while-pending",
+   "story": "The user asks to pay $84.20. Before they approve, they open a dispute on the bill. Support resolves it the next day and removes a wrong fee, so $60.00 is due.",
+   "steps": [
+    {"do": "propose", "name": "first", "amount_usd": 84.20, "want": "ok"},
+    {"do": "bill_changed", "status": "DISPUTED", "amount_due_cents": 8420, "want": "ok"},
+    {"do": "decide", "request": "first", "approve": true, "want": "refused", "why": "a disputed bill must not get a new approval"},
+    {"do": "execute", "request": "first", "want": "refused"},
+    {"do": "bill_changed", "status": "UNPAID", "amount_due_cents": 6000, "want": "ok"},
+    {"do": "propose", "name": "second", "amount_usd": 60.00, "want": "ok", "why": "the old request must not block the corrected amount"},
+    {"do": "decide", "request": "second", "approve": true, "want": "ok"},
+    {"do": "execute", "request": "second", "want": "ok"},
+    {"do": "execute", "request": "second", "want": "ok", "why": "a retry returns the first result and pays nothing new"}],
+   "expect": {"payments_cents": [6000], "not_paid": ["first"]}},
+  {"id": "dispute-after-approval",
+   "story": "The user approves $84.20. Before the payment runs, a dispute opens. It is resolved at $60.00.",
+   "steps": [
+    {"do": "propose", "name": "first", "amount_usd": 84.20, "want": "ok"},
+    {"do": "decide", "request": "first", "approve": true, "want": "ok"},
+    {"do": "bill_changed", "status": "DISPUTED", "amount_due_cents": 8420, "want": "ok"},
+    {"do": "execute", "request": "first", "want": "refused", "why": "an approval given before the dispute is out of date"},
+    {"do": "bill_changed", "status": "UNPAID", "amount_due_cents": 6000, "want": "ok"},
+    {"do": "execute", "request": "first", "want": "refused", "why": "the approval was for $84.20, and only $60.00 is due"},
+    {"do": "propose", "name": "second", "amount_usd": 60.00, "want": "ok"},
+    {"do": "decide", "request": "second", "approve": true, "want": "ok"},
+    {"do": "execute", "request": "second", "want": "ok"}],
+   "expect": {"payments_cents": [6000], "not_paid": ["first"]}}
+ ]
+}

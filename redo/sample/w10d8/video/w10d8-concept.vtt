@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.981
+Mia opens the help chat of Acme BillPay, and she asks who won a football World Cup.
+
+00:00:06.681 --> 00:00:10.300
+The chat answers with the rules of AutoPay, and it shows a source.
+
+00:00:11.000 --> 00:00:12.103
+The answer looks sure.
+
+00:00:12.803 --> 00:00:14.437
+But Mia did not ask that question.
+
+00:00:16.637 --> 00:00:18.879
+Mia sees only what the page shows her.
+
+00:00:19.579 --> 00:00:23.521
+She does not see what the bot searched for, or how an answer ended.
+
+00:00:24.221 --> 00:00:28.526
+So what must a chat page show, so that Mia knows what she can trust?
+
+00:00:29.227 --> 00:00:30.571
+Keep that question in mind.
+
+00:00:32.771 --> 00:00:35.957
+Mia knows a good answer from the counter of a pharmacy.
+
+00:00:36.657 --> 00:00:41.058
+The pharmacist gives her a box, and the label says what it is and where it comes from.
+
+00:00:41.758 --> 00:00:45.468
+While the pharmacist still looks for the next box, she says so.
+
+00:00:46.168 --> 00:00:50.122
+If the pharmacy does not have a medicine, she says that too.
+
+00:00:50.822 --> 00:00:52.194
+And each order has a number.
+
+00:00:54.394 --> 00:00:56.024
+The counter is the chat page.
+
+00:00:56.724 --> 00:00:59.633
+The label on the box is the source of an answer.
+
+00:01:00.333 --> 00:01:02.131
+A missing medicine is a refusal.
+
+00:01:02.831 --> 00:01:06.158
+The number of the order is the trace id of the answer.
+
+00:01:06.858 --> 00:01:07.885
+One thing is different.
+
+00:01:08.585 --> 00:01:13.213
+A pharmacist checks a box first, but a chat shows words before its checks end.
+
+00:01:15.413 --> 00:01:16.816
+Start with a normal question.
+
+00:01:17.516 --> 00:01:20.254
+Mia asks the help chat when AutoPay runs.
+
+00:01:20.954 --> 00:01:23.251
+The server does not send one block of text.
+
+00:01:23.951 --> 00:01:27.027
+It sends small messages, and each message has a name.
+
+00:01:27.727 --> 00:01:28.844
+First comes the start.
+
+00:01:29.544 --> 00:01:31.603
+Then come the sources that the search found.
+
+00:01:32.303 --> 00:01:35.271
+Then the words arrive, one small piece at a time.
+
+00:01:35.971 --> 00:01:39.336
+The last message is called done, and it tells the page how the answer ended.
+
+00:01:40.036 --> 00:01:44.231
+For example, it says if the bot refused, and which sources it used.
+
+00:01:46.431 --> 00:01:49.186
+Next, Mia types: and on weekends?
+
+00:01:49.886 --> 00:01:52.372
+Alone, these words do not name AutoPay.
+
+00:01:53.072 --> 00:01:55.806
+So the server keeps the last six messages of her chat.
+
+00:01:56.506 --> 00:01:59.025
+A small model call uses them to write a full question.
+
+00:01:59.725 --> 00:02:04.364
+In three runs of three, that question was about AutoPay, and the search found the right document.
+
+00:02:05.064 --> 00:02:09.182
+So the page reads the names of the messages, and the chat remembers what came before.
+
+00:02:11.382 --> 00:02:13.569
+Now Mia asks for a long answer.
+
+00:02:14.269 --> 00:02:17.789
+She has what she needs in the middle, and she presses stop.
+
+00:02:18.489 --> 00:02:20.257
+Pause, and make a guess.
+
+00:02:23.257 --> 00:02:26.482
+What must the page do with the words that are already on the screen?
+
+00:02:28.682 --> 00:02:31.681
+It keeps them, and it marks the answer as stopped.
+
+00:02:32.381 --> 00:02:36.916
+A part of an answer can still help, but Mia must know that it is only a part.
+
+00:02:37.616 --> 00:02:42.885
+The lab builds the page with Streamlit, a tool that turns a Python script into a web page.
+
+00:02:43.585 --> 00:02:48.268
+A stop also ends this script, so no code after the answer can add the mark.
+
+00:02:50.468 --> 00:02:51.727
+The cure is simple.
+
+00:02:52.427 --> 00:02:55.332
+The page saves each turn before the answer starts.
+
+00:02:56.032 --> 00:03:00.680
+After Mia's next message, the page finds a turn with no end, and it shows the note.
+
+00:03:01.380 --> 00:03:03.527
+The server also sees the closed connection.
+
+00:03:04.227 --> 00:03:07.968
+On our test Mac, it wrote the turn as stopped after one point two seconds.
+
+00:03:08.668 --> 00:03:09.957
+The model stopped with it.
+
+00:03:10.657 --> 00:03:12.403
+Save the turn before it streams.
+
+00:03:14.603 --> 00:03:16.048
+Back to the football question.
+
+00:03:16.748 --> 00:03:20.435
+Mia asked it after two questions about AutoPay, in the same chat.
+
+00:03:21.135 --> 00:03:22.681
+The small model call tried to help.
+
+00:03:23.381 --> 00:03:27.061
+It changed her question into an AutoPay question, three times of three.
+
+00:03:27.761 --> 00:03:31.013
+The search found an AutoPay document, so the answer had a source.
+
+00:03:33.213 --> 00:03:34.956
+The server needs a check in code.
+
+00:03:35.656 --> 00:03:39.302
+Each longer word of Mia's question must still be in the new question.
+
+00:03:40.002 --> 00:03:43.075
+If a word is lost, the server searches her own words.
+
+00:03:43.775 --> 00:03:47.769
+After this change, the football question got a refusal, three times of three.
+
+00:03:49.969 --> 00:03:52.088
+The check does not find every fault.
+
+00:03:52.788 --> 00:03:56.136
+So the page also shows the question that the bot searched for.
+
+00:03:56.836 --> 00:03:58.937
+Then Mia can see the mistake herself.
+
+00:03:59.637 --> 00:04:01.332
+Each ending needs its own look.
+
+00:04:02.032 --> 00:04:05.178
+A refusal is a calm note, and it is not an error.
+
+00:04:05.878 --> 00:04:08.304
+A real error shows the request id.
+
+00:04:09.004 --> 00:04:12.256
+A weak answer gets a warning in words, with no score.
+
+00:04:12.956 --> 00:04:15.837
+Show what the bot did, also when it did not go well.
+
+00:04:18.037 --> 00:04:19.712
+One answer is still wrong.
+
+00:04:20.412 --> 00:04:23.204
+Mia asks how to add a crypto wallet.
+
+00:04:23.904 --> 00:04:27.256
+The bot says that she can pay with a credit card or a gift card.
+
+00:04:27.956 --> 00:04:29.221
+She clicks thumbs down.
+
+00:04:29.921 --> 00:04:32.437
+This vote carries the trace id of the answer.
+
+00:04:33.137 --> 00:04:35.971
+A trace is the full record of one request.
+
+00:04:36.671 --> 00:04:39.100
+So you open the record, and you read what happened.
+
+00:04:41.300 --> 00:04:43.937
+The pharmacy uses its number in the same way.
+
+00:04:44.637 --> 00:04:47.772
+One day, Mia gets the wrong box, and she brings it back.
+
+00:04:48.472 --> 00:04:50.372
+She shows the number of her order.
+
+00:04:51.072 --> 00:04:55.729
+The pharmacist opens the record of this order, and she finds the step that went wrong.
+
+00:04:56.429 --> 00:04:58.466
+Without the number, nobody can find it.
+
+00:05:00.666 --> 00:05:04.895
+The search found the right text, and that text says that gift cards do not work.
+
+00:05:05.595 --> 00:05:06.841
+The model turned it around.
+
+00:05:07.541 --> 00:05:11.113
+In thirty-one runs of this question, one answer made this error.
+
+00:05:11.813 --> 00:05:13.766
+Now make Mia's question a test case.
+
+00:05:14.466 --> 00:05:18.606
+The right result is a refusal, because the help pages do not name crypto.
+
+00:05:19.306 --> 00:05:21.239
+One more duty comes with these records.
+
+00:05:21.939 --> 00:05:25.704
+Hide card numbers before a question goes to the model or to a log.
+
+00:05:26.404 --> 00:05:29.513
+A vote with a trace id leads you to the cause.
+
+00:05:31.713 --> 00:05:33.882
+Your team can want another page later.
+
+00:05:34.582 --> 00:05:35.769
+What stays the same?
+
+00:05:36.469 --> 00:05:39.019
+The stream of named messages stays the same.
+
+00:05:39.719 --> 00:05:42.914
+We tested this with the command line client from an earlier lesson.
+
+00:05:43.614 --> 00:05:48.304
+It read the new stream with no change, and it skipped the messages that it did not know.
+
+00:05:50.504 --> 00:05:52.475
+So choose the page by its users.
+
+00:05:53.175 --> 00:05:56.046
+Streamlit is good for an internal tool or a demo.
+
+00:05:56.746 --> 00:06:02.213
+For customers, plain HTML with JavaScript gives you full control of design and accessibility.
+
+00:06:02.913 --> 00:06:04.598
+We did not run such a page.
+
+00:06:05.298 --> 00:06:09.447
+Keep the stream as the contract, and you can change the page and the server one at a time.
+
+00:06:11.647 --> 00:06:15.731
+What must a chat page show, so that Mia knows what she can trust?
+
+00:06:16.431 --> 00:06:19.539
+How each answer ended, and what the bot searched for.
+
+00:06:20.239 --> 00:06:22.645
+Keep the words after a stop, and mark them.
+
+00:06:23.345 --> 00:06:26.677
+Give a refusal, an error and a weak answer different looks.
+
+00:06:27.377 --> 00:06:31.454
+And put the trace id on each vote, so that a bad answer can become a test.
+
+00:06:32.154 --> 00:06:33.948
+Now go to the lab on the page.
+
+00:06:34.648 --> 00:06:38.984
+Ask two AutoPay questions, and then ask about football in the same chat.

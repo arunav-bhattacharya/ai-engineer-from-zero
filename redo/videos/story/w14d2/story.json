@@ -1,0 +1,272 @@
+{
+ "slug": "w14d2-concept",
+ "lesson": "w14d2",
+ "title": "System design: RAG chatbot at scale",
+ "claim": "Plan the fifty minutes, say each number as an assumption, and put the permission filter inside the search.",
+ "idea": "Zoe must design a support chatbot for one million conversations a day, in fifty minutes. She plans the time, asks questions, counts, draws the path of a message, goes deep on the search, and then breaks her own design. The permission check works like the clerk in a parcel shop: only the parcels with her name come over the counter.",
+ "map": [
+  [
+   "The index",
+   "The shelves in the back"
+  ],
+  [
+   "The search with its filter",
+   "The clerk"
+  ],
+  [
+   "The texts that the model reads",
+   "What comes over the counter"
+  ],
+  [
+   "The customer id",
+   "The card"
+  ]
+ ],
+ "limits": [
+  "A clerk can read a name wrong. A filter in code compares it exactly. Step 8 says it.",
+  "The traffic, the price and the texts are example numbers of the lesson."
+ ],
+ "poster": "8.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "Fifty minutes, one empty page",
+   "beat": "QUESTION",
+   "shows": "3D",
+   "picture": "The room for interviews. Zoe stands at the table, and the board is empty. The task is on the right.",
+   "lines": [
+    "Zoe sits in a system design round.",
+    "The interviewer wants a support chatbot for a bill-pay product.",
+    "It must handle one million conversations a day.",
+    "Zoe has fifty minutes and an empty page.",
+    "Many candidates start to draw boxes at once.",
+    "Then the clock runs out before they talk about failures or tests.",
+    "So how does she spend these fifty minutes?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "A plan for the time",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A time bar of fifty minutes. Each part comes in at its word, with its minutes.",
+   "lines": [
+    "Zoe plans her time before she draws anything.",
+    "About seven minutes go to questions, and five more to the task.",
+    "She decides what the model does, and what stays plain code.",
+    "For ten minutes, she draws the path of a message.",
+    "Then she spends fifteen minutes on the one part that decides success.",
+    "After that, she tests her design against failures.",
+    "The last five minutes are for a short close."
+   ]
+  },
+  {
+   "title": "The usual faults",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Two time bars: with a plan, and without a plan. Two faults in red.",
+   "lines": [
+    "The plan protects her from the usual faults.",
+    "One fault is to trust the model as a source of truth.",
+    "Another one is to have no plan for evals, the repeatable tests that score the answers.",
+    "Give each part its minutes, or the first part takes them all."
+   ]
+  },
+  {
+   "title": "Questions, then the math",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The questions of Zoe on the left, and the sum for the calls on the right.",
+   "lines": [
+    "Zoe's first question is simple.",
+    "Does the bot only answer, or can it also move money?",
+    "Then she asks about languages, speed, budget and private data.",
+    "Each answer changes the design.",
+    "Now she does the math out loud.",
+    "She assumes four turns in a conversation, and she says that this is an assumption.",
+    "That gives about forty-six model calls each second."
+   ]
+  },
+  {
+   "title": "What it costs",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars for the price of one day, and one cached prompt that needs no search.",
+   "lines": [
+    "Next comes the price.",
+    "With no cache, the sample numbers give sixty thousand dollars a day.",
+    "With a cache, and a small model for most turns, it is about fifteen and a half thousand.",
+    "One more number can change everything.",
+    "If all the help texts are under about five hundred pages, they can fit in one cached prompt.",
+    "Then the bot perhaps needs no search at all.",
+    "Say each number as an assumption, and then do the math out loud."
+   ]
+  },
+  {
+   "title": "Where does the check go?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The path of a question: service, search, model. Three places with a question mark.",
+   "lines": [
+    "A customer asks a question, and the service checks who that customer is.",
+    "Then the bot searches the documents, and the model writes an answer.",
+    "The index holds texts of many customers.",
+    "Pause, and make a guess.",
+    "Where must the bot check what this customer may see?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "The filter goes inside",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Eight texts of two customers. The filter inside the search leaves three good texts, the late filter leaves one.",
+   "lines": [
+    "The check goes inside the search itself.",
+    "The search returns only texts that this customer may read.",
+    "The model never sees the other texts, so it cannot leak them.",
+    "A line in the prompt is not enough, because the model can ignore it.",
+    "A check after the search is also weak.",
+    "In our small example, it left only one useful text out of three."
+   ]
+  },
+  {
+   "title": "The clerk at the counter",
+   "beat": "ANALOGY",
+   "shows": "3D",
+   "picture": "A shop for parcels. The clerk stands between Zoe and the shelves, and brings only her parcels.",
+   "lines": [
+    "Zoe knows this rule from the shop where she collects her parcels.",
+    "The shelves in the back hold the parcels of many people.",
+    "First, she shows her card at the counter.",
+    "Then the clerk goes to the shelves, and takes only the parcels with her name.",
+    "The shelves are the index, and the clerk is the search with its filter.",
+    "What comes over the counter is all that the model can read.",
+    "But a clerk can read a name wrong, and a filter in code compares it exactly."
+   ]
+  },
+  {
+   "title": "The work behind the scenes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Below the path of the message, a changed document goes through a queue and a worker into the index.",
+   "lines": [
+    "Zoe also draws the work that runs offline.",
+    "When a document changes, a worker puts the new version into the index.",
+    "Tests with known answers run on every change.",
+    "Put the permission filter inside the search."
+   ]
+  },
+  {
+   "title": "One part in depth",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two searches, one merged list, fifty results, then five.",
+   "lines": [
+    "The interviewer now asks Zoe to explain one part in depth.",
+    "She picks the search, because it decides the quality of a support bot.",
+    "She cuts the documents at their headings.",
+    "She searches by words and by meaning, and she merges the two lists.",
+    "Then a second model ranks the best fifty results again, and it keeps five."
+   ]
+  },
+  {
+   "title": "A wrong answer, very fast",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The measure for the search, then the cache with two questions that look equal.",
+   "lines": [
+    "Then she names her measure.",
+    "For how many test questions does the right text arrive in the results?",
+    "If it does not arrive, no prompt can save the answer.",
+    "She also warns about one kind of cache.",
+    "It reuses an old answer when a new question seems to mean the same.",
+    "But \"turn on AutoPay\" and \"turn off AutoPay\" look almost equal.",
+    "In our example, the wrong steps came back, very fast.",
+    "Measure the search before you touch the prompt."
+   ]
+  },
+  {
+   "title": "The provider is down",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A ladder of five steps. Each step stands below the step before it.",
+   "lines": [
+    "Then the interviewer turns off the model provider.",
+    "What does the customer get now?",
+    "First, the service tries again a few times, with random waits.",
+    "If the failures go on, it stops its calls to that provider for a while.",
+    "It tries a second provider.",
+    "If that fails, the customer still gets the search results.",
+    "And a customer can always reach a person."
+   ]
+  },
+  {
+   "title": "A cheap check first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "All answers go through a cheap check, and only the flagged ones go to the judge.",
+   "lines": [
+    "Answers can also be wrong.",
+    "A second model can judge each answer, but that costs time and money.",
+    "DoorDash used two steps.",
+    "A cheap check looked at every answer, and the judge saw only the suspicious ones.",
+    "The company reported ninety percent fewer hallucinations, the false statements of a model.",
+    "Plan the failure, and always keep a way to a person."
+   ]
+  },
+  {
+   "title": "Two real systems",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two cards with the choice and the result of each company.",
+   "lines": [
+    "At the end, Zoe connects her choices to real systems.",
+    "Dropbox built a search across the apps of a company.",
+    "It chose keyword search and a second ranking.",
+    "More than ninety-five percent of its queries took under one to two seconds.",
+    "Uber built an assistant for its engineers.",
+    "It measured first, and then it repaired its documents before the prompt."
+   ]
+  },
+  {
+   "title": "Three lines at the end",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three lines with an example for each of them.",
+   "lines": [
+    "Then Zoe closes in three lines.",
+    "She says what she optimized, with a number.",
+    "She names the main risk.",
+    "And she names what she gave up for it.",
+    "A real system shows that your choice can work."
+   ]
+  },
+  {
+   "title": "Fifty minutes, well spent",
+   "beat": "PAYOFF",
+   "shows": "3D",
+   "picture": "The room for interviews again, with the design on the board. The five verbs fill the list, then the task.",
+   "lines": [
+    "How does Zoe spend her fifty minutes?",
+    "She asks, she counts, she draws, she goes deep, and then she breaks her own design.",
+    "Say each number as an assumption.",
+    "Put the permission filter inside the search.",
+    "Measure the search before the prompt.",
+    "And keep a path to a person.",
+    "Now go to the first practice on the page.",
+    "Set the clock, and sketch this chatbot in ten minutes."
+   ]
+  }
+ ],
+ "fine": [
+  "meeting",
+  "meaning",
+  "ranking",
+  "nothing",
+  "thing",
+  "string"
+ ]
+}

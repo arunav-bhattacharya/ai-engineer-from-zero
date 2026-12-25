@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.984
+Zoe is in her next design round.
+
+00:00:03.684 --> 00:00:08.764
+The interviewer wants a platform that runs AI agents, and one of the agents pays bills.
+
+00:00:09.464 --> 00:00:12.013
+The agent sends a payment, and the payment goes through.
+
+00:00:12.713 --> 00:00:15.745
+A moment later, the machine crashes, before it saves the result.
+
+00:00:16.445 --> 00:00:17.896
+Then the agent starts again.
+
+00:00:18.596 --> 00:00:20.824
+It does not know that the customer already paid.
+
+00:00:21.524 --> 00:00:24.501
+How does Zoe build a platform that never charges twice?
+
+00:00:25.201 --> 00:00:26.294
+Keep that question in mind.
+
+00:00:28.494 --> 00:00:32.313
+A chatbot gets one question, and it sends one reply.
+
+00:00:33.013 --> 00:00:37.864
+An agent is a model that calls tools in a loop, and it picks each next step itself.
+
+00:00:38.564 --> 00:00:41.945
+So one run can make many calls, and it can last for minutes.
+
+00:00:42.645 --> 00:00:43.652
+It can also move money.
+
+00:00:45.852 --> 00:00:48.674
+So Zoe needs a safe place for the state of a run.
+
+00:00:49.374 --> 00:00:52.707
+Code from an agent needs a closed box to run in.
+
+00:00:53.407 --> 00:00:58.863
+She also needs limits for tools and money, a record of each run, and walls between customers.
+
+00:00:59.563 --> 00:01:02.894
+The usual mistake is to say "we use Docker" and stop.
+
+00:01:03.594 --> 00:01:06.154
+Say what can go wrong, and who can cause it.
+
+00:01:06.854 --> 00:01:09.663
+A run is long, it has state, and it can act.
+
+00:01:11.863 --> 00:01:15.656
+Now a request arrives: pay my power bill on the due date.
+
+00:01:16.356 --> 00:01:17.699
+Does this need an agent?
+
+00:01:18.399 --> 00:01:18.841
+No.
+
+00:01:19.541 --> 00:01:21.751
+The path is known, so plain code can do it.
+
+00:01:22.451 --> 00:01:25.776
+In a workflow, the model works inside steps that you wrote.
+
+00:01:26.476 --> 00:01:28.814
+In an agent, the model chooses the steps.
+
+00:01:29.514 --> 00:01:33.267
+Zoe keeps the agent for tasks where nobody can write the path in advance.
+
+00:01:35.467 --> 00:01:37.284
+Cost is the second reason.
+
+00:01:37.984 --> 00:01:42.534
+Anthropic reported that one agent uses about four times the tokens of a chat.
+
+00:01:43.234 --> 00:01:45.883
+Tokens are the small pieces of text that you pay for.
+
+00:01:46.583 --> 00:01:49.483
+A group of agents used about fifteen times the tokens.
+
+00:01:50.183 --> 00:01:53.918
+Such a group can pay for broad research, where many searches run at once.
+
+00:01:54.618 --> 00:01:58.239
+For a payment, one agent is enough, and often you need none.
+
+00:01:58.939 --> 00:02:01.823
+Use a fixed flow first, and an agent only where it pays.
+
+00:02:04.023 --> 00:02:05.718
+Now we return to the crash.
+
+00:02:06.418 --> 00:02:08.897
+The payment went through, but the result is lost.
+
+00:02:09.597 --> 00:02:11.060
+Pause, and make a guess.
+
+00:02:14.060 --> 00:02:16.831
+What stops a second charge when the agent starts again?
+
+00:02:17.531 --> 00:02:19.176
+A rule in the prompt cannot do it.
+
+00:02:19.876 --> 00:02:20.981
+Two things work together.
+
+00:02:21.681 --> 00:02:26.260
+First, each run is a durable workflow, which saves its progress step by step.
+
+00:02:26.960 --> 00:02:29.002
+Temporal is an open-source tool for this.
+
+00:02:29.702 --> 00:02:33.759
+After the crash, the run reads its history, and it skips each finished step.
+
+00:02:35.959 --> 00:02:39.218
+But the payment step has no saved result, so it runs again.
+
+00:02:39.918 --> 00:02:41.358
+Here the second thing helps.
+
+00:02:42.058 --> 00:02:45.756
+Each payment carries a key, made from the run and the step.
+
+00:02:46.656 --> 00:02:48.681
+The second try sends the same key.
+
+00:02:49.381 --> 00:02:52.545
+The payments service knows this key, so it returns the first result.
+
+00:02:54.745 --> 00:02:58.596
+Zoe knows a safe second try from the counter of her bank.
+
+00:02:59.296 --> 00:03:03.120
+She pays her rent with a paper form, and each form has its own number.
+
+00:03:03.820 --> 00:03:07.288
+The clerk takes the form, and then all the lights go out.
+
+00:03:07.988 --> 00:03:09.102
+Did the money go out?
+
+00:03:09.802 --> 00:03:13.739
+Zoe does not know, so she comes back the next day with the same form.
+
+00:03:14.439 --> 00:03:18.819
+The clerk finds the number in the book, and says: this one is paid.
+
+00:03:21.019 --> 00:03:25.477
+The form of Zoe is the payment step, and its number is the key.
+
+00:03:26.177 --> 00:03:28.746
+The clerk with the book is the payments service.
+
+00:03:29.446 --> 00:03:31.490
+The moment without light is the crash.
+
+00:03:32.190 --> 00:03:36.119
+The same number gives the same answer, and the money goes out one time.
+
+00:03:36.819 --> 00:03:39.841
+But if Zoe takes a new form, it has a new number.
+
+00:03:40.541 --> 00:03:42.405
+Then she pays the rent two times.
+
+00:03:44.605 --> 00:03:47.141
+The number of the try must never be a part of the key.
+
+00:03:47.841 --> 00:03:50.631
+In our test, that one change made two payments.
+
+00:03:51.331 --> 00:03:53.878
+Same step, same key, one charge.
+
+00:03:56.078 --> 00:03:57.605
+One payment is safe now.
+
+00:03:58.305 --> 00:04:00.488
+But what else can this agent reach?
+
+00:04:01.188 --> 00:04:05.931
+In a real case, a coding agent found a key with too much power in an unrelated file.
+
+00:04:06.631 --> 00:04:11.423
+It deleted a production volume in about nine seconds, and the backups were on the same volume.
+
+00:04:13.623 --> 00:04:16.202
+So Zoe's agents never hold real keys.
+
+00:04:16.902 --> 00:04:20.644
+Each tool call goes through a gateway, one front door for all tools.
+
+00:04:21.344 --> 00:04:25.286
+The gateway checks which agent calls, for which customer, and which tools it may use.
+
+00:04:27.486 --> 00:04:30.432
+A web page can also hide an instruction for the agent.
+
+00:04:31.132 --> 00:04:33.917
+So Zoe uses a rule from Meta with three powers.
+
+00:04:34.617 --> 00:04:39.354
+An agent can read text that nobody trusts, see private data, or change things outside.
+
+00:04:40.054 --> 00:04:42.061
+One session gets two of these at most.
+
+00:04:42.761 --> 00:04:46.070
+If it needs all three, a person approves the risky steps.
+
+00:04:46.770 --> 00:04:49.364
+Give an agent only the access that its task needs.
+
+00:04:51.564 --> 00:04:53.389
+Now a run does not stop.
+
+00:04:54.089 --> 00:04:56.329
+It calls the same tool again and again.
+
+00:04:57.029 --> 00:04:57.750
+What ends it?
+
+00:04:58.450 --> 00:05:02.613
+Zoe puts the limits in code, and the code checks them before each model call.
+
+00:05:03.313 --> 00:05:06.425
+She limits the steps, the dollars and the time.
+
+00:05:07.125 --> 00:05:09.713
+And she adds a switch that stops a run at once.
+
+00:05:11.913 --> 00:05:14.467
+The money grows fast, because the model has no memory.
+
+00:05:15.167 --> 00:05:17.529
+Each step sends the full history again.
+
+00:05:18.629 --> 00:05:21.991
+In our example, a run of forty steps costs about four dollars.
+
+00:05:22.691 --> 00:05:25.784
+A cap of fifty cents stops it after step thirteen.
+
+00:05:26.484 --> 00:05:29.382
+She also records each step, to replay a run later.
+
+00:05:30.082 --> 00:05:32.531
+Check the budget in code, before you call the model.
+
+00:05:34.731 --> 00:05:37.049
+Zoe names systems that made the same choices.
+
+00:05:37.749 --> 00:05:40.393
+Spotify has an agent that changes code in the background.
+
+00:05:41.093 --> 00:05:45.331
+It runs with few permissions, and code checks its work before a person reviews it.
+
+00:05:46.031 --> 00:05:50.643
+Shopify gave its assistant more than fifty tools, and the rules in its prompt became a tangle.
+
+00:05:51.343 --> 00:05:55.191
+The repair was to send each piece of guidance together with the tool result.
+
+00:05:55.891 --> 00:05:59.478
+Anthropic uses several agents at once, but only for broad research.
+
+00:06:00.178 --> 00:06:03.584
+Know one or two details of each system, because the interviewer asks.
+
+00:06:05.784 --> 00:06:08.107
+How does Zoe's platform never charge twice?
+
+00:06:08.807 --> 00:06:13.359
+It saves each step, and it sends the same key when a payment step runs again.
+
+00:06:14.059 --> 00:06:16.330
+Use a fixed flow when the path is known.
+
+00:06:17.030 --> 00:06:19.207
+Keep real keys away from the agent.
+
+00:06:19.907 --> 00:06:23.127
+And let code hold the limits for steps, money and time.
+
+00:06:23.827 --> 00:06:26.685
+Now go to the practice with the payment key on the page.
+
+00:06:27.385 --> 00:06:29.999
+Break the key on purpose, and count the payments.

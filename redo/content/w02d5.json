@@ -1,0 +1,449 @@
+{
+ "id": "w02d5",
+ "title": "Attention (intuition only)",
+ "minutes": 40,
+ "goal": "By the end, you can explain how each token uses the tokens before it, and why this makes long prompts slow and costly.",
+ "guess": {
+  "q": "In `The card was declined because it had expired`, the model must work out what `it` means. How does it do that?",
+  "options": [
+   "It looks `it` up in a table of grammar rules that experts wrote",
+   "It always links `it` to the nearest noun before it",
+   "The tokenizer replaces `it` with `card` before the model runs",
+   "Each token scores earlier tokens and mixes in the best matches"
+  ],
+  "answer": 3,
+  "why": "Attention lets every token compare itself with every earlier token, and mix in information from the ones that match best. Nobody writes rules for it. The model learns the matching during training."
+ },
+ "terms": [
+  {
+   "term": "Attention",
+   "plain": "The step where each token looks at other tokens and mixes in information from the ones that matter to it."
+  },
+  {
+   "term": "Query, key, value",
+   "plain": "Three vectors that each token makes: what it looks for, what it offers, and what it passes on."
+  },
+  {
+   "term": "Causal mask",
+   "plain": "The rule that a token can look only at itself and earlier tokens, never at later ones."
+  },
+  {
+   "term": "Attention head",
+   "plain": "One attention lookup. Models run many side by side, and each one tracks a different kind of link."
+  },
+  {
+   "term": "KV cache",
+   "plain": "The saved keys and values of earlier tokens, so the model does not compute them again for each new token."
+  },
+  {
+   "term": "Transformer",
+   "plain": "The model design that most LLMs use: layers of attention plus a network for each token, stacked many times."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One word, two meanings",
+   "q": "How does a model know what the word \"it\" means?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.9",
+   "body": "At the start, a model does not know what `it` means. Grace writes to the app of her bank: `The card was declined because it had expired`. You know at once that `it` means the card. The app sends the sentence to a model, and the model must find this too.\n\nA model reads tokens, and each token starts as a fixed vector, a list of numbers (w02d4). The list is the same wherever the token appears. Three examples show the problem:\n\n- In `The bus was late because it had a flat tire`, the word `it` means the bus. But `it` starts with the same numbers as in Grace's sentence.\n- In `river bank` and `bank account`, the word `bank` means two different things, but it starts identical in both.\n- In `the payment that the customer scheduled last week failed`, `failed` belongs to `payment`, many words back.\n\nSo each token needs something from the right neighbors. This gap is easy to miss, because chat models handle such sentences well.",
+   "refs": [],
+   "next": "How does a token find the neighbor that matters?"
+  },
+  {
+   "h": "Ask the tokens before",
+   "q": "How does a token find the neighbor that matters?",
+   "steps": [
+    3,
+    5
+   ],
+   "still": "5.9",
+   "body": "A token looks straight at every earlier token, and takes most from the ones that match. This is called attention. Grace does the same at a party. Her washing machine leaks at home, so she greets every guest and talks longest with the plumber. She goes home with a mix of advice.\n\nFor `it`, the best match is `card`. After this step, the numbers of `it` hold a part of the meaning of `card`.\n\nOlder language models read text from left to right through one running memory:\n\n| | Older models | Attention |\n|---|---|---|\n| Far words | They lost track over long spans | Each token looks straight at them |\n| Training | Slow, because each step waited for the one before it | All tokens run at once |\n\nThe 2017 paper [\"Attention Is All You Need\"](https://arxiv.org/abs/1706.03762) built a whole model around this idea, called the Transformer.",
+   "try": {
+    "title": "See where \"it\" looks",
+    "minutes": 3,
+    "steps": [
+     "Save `toy_attention.py` from the Code section as `w02/toy_attention.py`, and run `uv run python w02/toy_attention.py`.",
+     "Read the weight column and the bars next to it."
+    ],
+    "expect": "`card` gets 47.6%, the most of any token, and `it` itself comes second at 20.0%. The update for `it` is `[0.57, 0.18]`: mostly the thing-ness that it borrowed from `card`."
+   },
+   "refs": [
+    {
+     "title": "Attention in transformers, step-by-step (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/attention",
+     "kind": "watch"
+    },
+    {
+     "title": "Attention Is All You Need",
+     "url": "https://arxiv.org/abs/1706.03762",
+     "kind": "read"
+    }
+   ],
+   "next": "What does a token compare to find a match?"
+  },
+  {
+   "h": "Query, key and value",
+   "q": "What does a token compare to find a match?",
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.9",
+   "body": "A token compares its query with the key of each token. Each token makes three smaller vectors from its own vector. The model multiplies the vector by three grids of learned numbers, one grid for each:\n\n| Vector | Its job | Example | At the party |\n|---|---|---|---|\n| Query | What this token looks for | `it`: a thing that I can refer to | Who knows about a leak? |\n| Key | What a token offers to others | `card`: I am a thing | I am a plumber |\n| Value | What a token passes on when another token picks it | The information of `card` | The advice |\n\nThe model learns in its training how to make all three. Nobody writes these rules by hand. The examples are only a mental model, because real queries and keys are numbers with no readable meaning. The tidy [example from 3Blue1Brown](https://www.3blue1brown.com/lessons/attention), a popular math video series, has the same limit. In it, adjectives update their nouns, and the lesson itself says that the example \"is made up\".\n\nYou already write a hard version of this lookup every day: `HashMap.get`. One key matches with weight 1, and every other key gets 0. In attention, every key gets a weight between 0 and 1, and the weights add up to 1. You get back a blend of all the values. The textbook [Dive into Deep Learning](https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html) describes it as a database query that is fuzzy and trainable.",
+   "fig": {
+    "id": "soft",
+    "title": "HashMap.get returns one value, and attention returns a blend of all values",
+    "lead": "The same lookup in two versions.",
+    "caption": "The keys are four tokens of the sentence in `w02/toy_attention.py`. In attention, every key gets a weight between 0 and 1."
+   },
+   "try": {
+    "title": "Follow the shapes",
+    "minutes": 3,
+    "steps": [
+     "Save `attention_numpy.py` from the Code section, and run `uv run python w02/attention_numpy.py`.",
+     "Set `D_HEAD = 2` and run it again."
+    ],
+    "expect": "The first line reads `X (6, 8) -> Q, K, V (6, 4) -> weights (6, 6) -> output (6, 4)`: six tokens, each with its own query, key and value. With `D_HEAD = 2`, Q, K, V and the output become `(6, 2)`. The weights stay `(6, 6)`, one for every pair of tokens."
+   },
+   "refs": [
+    {
+     "title": "Queries, Keys, and Values (Dive into Deep Learning)",
+     "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html",
+     "kind": "read"
+    },
+    {
+     "title": "The Illustrated Transformer (Jay Alammar)",
+     "url": "https://jalammar.github.io/illustrated-transformer/",
+     "kind": "read"
+    }
+   ],
+   "next": "How do the matches change the numbers of a token?"
+  },
+  {
+   "h": "Scores become a mix",
+   "q": "How do the matches change the numbers of a token?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.9",
+   "body": "A small loop turns the matches into a mix, in about ten lines of code. Here it is for the token `it`:\n\n1. Take the query vector of `it`.\n2. Take its dot product with every earlier key, and with its own key: multiply matching numbers and add them (w02d4). A bigger number means a better match.\n3. Divide each score by the square root of the vector size, so the scores stay in a sensible range.\n4. Turn the scores into weights that add up to 1, with the softmax from w02d2.\n5. Mix the value vectors by those weights, and add the mix to the vector of `it`.\n\nIn `toy_attention.py`, a small example with made-up numbers, `it` puts 47.6% of its weight on `card`. This is the most of any token. Its own key comes second, at 20%.\n\n**Scale the scores before softmax. Without it, one token takes all the weight.** A dot product adds one product per number, so vectors with many numbers give huge scores. Then small changes barely move the result, and training struggles. The original Transformer used queries and keys of 64 numbers, so it divided by 8.",
+   "fig": {
+    "id": "weights",
+    "title": "\"it\" puts most of its weight on \"card\"",
+    "lead": "The weights after step 4, for the query of `it`.",
+    "caption": "The output of `w02/toy_attention.py`. The five weights add up to 100%."
+   },
+   "try": {
+    "title": "Check one score by hand",
+    "minutes": 4,
+    "steps": [
+     "Find the query `[3.0, 0.4, 0.0]` and the key of `card`, `[1.0, 0.0, 0.0]`, in `toy_attention.py`.",
+     "Take their dot product, and divide it by the square root of 3. Compare the result with the `score` column.",
+     "Change the key of `was` to `[1.0, 0.0, 0.0]`, the same as `card`, and run the script again."
+    ],
+    "expect": "3.0 divided by 1.73 is 1.73, the score printed for `card`. After the change, `card` and `was` both score 1.73 and get 34.2% each. The update for `it` drops to `[0.41, 0.18]`, because half the top weight now goes to a value with no thing-ness."
+   },
+   "refs": [
+    {
+     "title": "Let us build GPT: from scratch, in code, spelled out (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+     "kind": "watch"
+    },
+    {
+     "title": "Attention in transformers, step-by-step (3Blue1Brown)",
+     "url": "https://www.3blue1brown.com/lessons/attention",
+     "kind": "watch"
+    }
+   ],
+   "next": "What turns this one lookup into a full model?"
+  },
+  {
+   "h": "Mask, heads and layers",
+   "q": "What turns this one lookup into a full model?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.9",
+   "body": "Four additions do it:\n\n- Position. Attention alone sees a bag of tokens with no order, so `card declined payment` and `payment declined card` look the same. Models mix a pattern of numbers into each vector that marks where the token sits. So a new order of the same prompt can change the answer.\n- Causal mask. It stops each token from seeing later ones. While the model writes token 50, token 51 does not exist yet.\n- Heads. One lookup is called a head, and each head learns to look for something else. Models run many heads side by side, and GPT-3 has 96 in each layer.\n- Layers. A layer is attention and then a feed-forward network, a block of learned multiply-and-add steps. The network reworks the vector of each token on its own. Models stack dozens of layers, and every token in every layer runs the same loop.\n\nAfter the last layer, the vector at the final position produces the next-token scores from w02d2. This whole stack is the Transformer, and most LLMs that you use have this design. In GPT-3, about 58 billion parameters sit in attention, roughly a third of the model. Parameters are the learned numbers inside the model.\n\nEmbedding models often have no causal mask. They read a whole text at once and write nothing, so their tokens can look both ways.",
+   "try": {
+    "title": "See the causal mask",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w02/attention_numpy.py` and look at the weights table.",
+     "Set `CAUSAL = False` and run it once more."
+    ],
+    "expect": "With the mask on, every number above the diagonal is `0.00`, and each row adds up to 1. The first row is `1.00`, because `The` can see only itself. With `CAUSAL = False`, the zeros fill in, the way an embedding model reads both ways. The weights are random, so the pattern itself means nothing."
+   },
+   "refs": [
+    {
+     "title": "The Illustrated Transformer (Jay Alammar)",
+     "url": "https://jalammar.github.io/illustrated-transformer/",
+     "kind": "read"
+    }
+   ],
+   "next": "What does all this cost for a long text?"
+  },
+  {
+   "h": "The cost of long text",
+   "q": "What does all this cost for a long text?",
+   "steps": [
+    12,
+    15
+   ],
+   "still": "12.9",
+   "body": "Double the text, and the work of attention roughly quadruples, because every token compares itself with every earlier token:\n\n| Prompt | Comparisons |\n|---|---|\n| 1,000 tokens | About 500,000 |\n| 2,000 tokens | About 2 million |\n\nThis square growth is a big reason why every model has a context limit. You probably never write attention code at work, but you meet its effects every week:\n\n- The KV cache. While it writes, a model keeps the earlier keys and values, so each new token computes only its own. The causal mask makes this safe: a new token never changes the older ones. Each step gets cheaper, but the memory grows with every token.\n- Prompt caching on hosted APIs (w03d6). It builds on the same saved work, and gives a discount when your prompt starts the same way as a recent one.\n- Thin weight. In a long, noisy prompt, the weight spreads over many tokens. So a key rule in the middle can get little of it.\n- Examples and clear labels in a prompt. They help, because they give the right tokens strong keys to match.\n\nDo not use attention weights to explain why a model gave an answer. Many people read them as \"what the model focused on\". But they are learned weighted averages, and most heads are hard to interpret.\n\nNow open the longest prompt in your own code. Take out the text that does not help with the question. Then check where the most important rule sits, and move it out of the middle.",
+   "try": {
+    "title": "Time the square growth",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w02/attention_numpy.py --time`."
+    ],
+    "expect": "Each doubling of tokens takes roughly 3 to 5 times longer. The score table grows 4 times each step: 4, 16, 64 and 256 MB. Your own times differ from anyone else's. The ratio is the point."
+   },
+   "refs": [
+    {
+     "title": "Caching (Hugging Face Transformers docs)",
+     "url": "https://huggingface.co/docs/transformers/cache_explanation",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt caching (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "kind": "docs"
+    }
+   ],
+   "next": "The word `it` now finds the card, and the bank can offer Grace a new one. But which model do you take for such a job? In w02d6, you pick one: hard limits first, then benchmarks, then your own tests."
+  }
+ ],
+ "analogy": "Grace comes to a house party. Each new guest greets everybody who is already there, and hears what they do. Grace comes last, and at home her washing machine leaks. She talks longest with the plumber, and a little with the others. She goes home with a mix of advice. Map it part by part. A guest is a token. Grace's question is the query, and the greeting of a guest is the key. The advice is the value, and the share of time is the weight. The mix that she takes home is her new vector. With twice as many guests, all the greetings together are about four times as many. The picture breaks at one point. A guest can skip a greeting. A token scores every earlier token, also the ones that do not help.",
+ "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The token it scores every earlier token and itself; card gets the largest weight\"><rect class=\"bxt\" x=\"12\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"56\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">card</text><text class=\"ts\" x=\"56\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">47.6%</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"56\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"114\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">was</text><text class=\"ts\" x=\"158\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.6%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"158\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"216\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">declined</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">15.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"318\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"362\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">because</text><text class=\"ts\" x=\"362\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.8%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"362\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"420\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">it</text><text class=\"ts\" x=\"464\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">20.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"464\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"176\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">it (query)</text><text class=\"ts\" x=\"12\" y=\"198\" font-size=\"11\">query vs every key</text><text class=\"ts\" x=\"508\" y=\"198\" font-size=\"11\" text-anchor=\"end\">weights add to 100%</text></svg>",
+ "diagram_caption": "The token 'it' scores every earlier token and itself, then mixes their values by weight. The numbers come from toy_attention.py.",
+ "worked": {
+  "title": "Watch a noun absorb its adjectives",
+  "steps": [
+   {
+    "say": "Take the phrase `a fluffy blue creature` from 3Blue1Brown. Before attention, `creature` knows nothing about fluffy or blue. Give each token a tiny made-up key. Give `creature` a query that roughly asks: does anything describe me?",
+    "code": "query(creature) = [2.0, 0.0]\nkey(a)        = [0.0, 0.5]\nkey(fluffy)   = [1.5, 0.0]\nkey(blue)     = [1.5, 0.0]\nkey(creature) = [0.0, 1.0]",
+    "lang": "text"
+   },
+   {
+    "say": "Score: take the dot product of the query with each key. Only the words that describe match, because only they have a large first number.",
+    "code": "a 0.0   fluffy 3.0   blue 3.0   creature 0.0",
+    "lang": "text"
+   },
+   {
+    "say": "Scale, then normalize. The vectors have 2 numbers, so divide each score by the square root of 2. Softmax then turns the scores into weights. Fluffy and blue get almost 90% of the weight between them.",
+    "code": "scaled:  a 0.00   fluffy 2.12   blue 2.12   creature 0.00\nweights: a 5.4%   fluffy 44.6%  blue 44.6%  creature 5.4%",
+    "lang": "text"
+   },
+   {
+    "say": "Mix the values. Each value carries what its token passes on, here two made-up numbers for texture and color. The weighted blend is about [0.45, 0.45]: some fluffiness and some blueness.",
+    "code": "value(fluffy) = [1.0, 0.0]   value(blue) = [0.0, 1.0]\nvalue(creature) = [0.1, 0.1]   value(a) = [0.0, 0.0]\nblend = 0.446*[1,0] + 0.446*[0,1] + 0.054*[0.1,0.1] = [0.45, 0.45]",
+    "lang": "text"
+   },
+   {
+    "say": "Add the blend to the vector of `creature`. Now the next layer sees a creature that is fluffy and blue. Real models do this with thousands of numbers and many heads at once, and the links that they learn are rarely this tidy."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w02/toy_attention.py",
+   "src": "# w02/toy_attention.py\n# Attention for one token, with tiny made-up vectors.\n# Real models learn these numbers and use far more of them per token.\nimport math\n\n# Keys: what each token offers to others.\nKEYS = {\n    \"card\":     [1.0, 0.0, 0.0],\n    \"was\":      [0.0, 0.1, 1.0],\n    \"declined\": [0.2, 1.0, 0.0],\n    \"because\":  [0.0, 0.2, 0.8],\n    \"it\":       [0.5, 0.0, 0.3],\n}\n# Values: what each token passes on (made up: [thing-ness, action-ness]).\nVALUES = {\n    \"card\": [1.0, 0.0], \"was\": [0.0, 0.2], \"declined\": [0.1, 1.0],\n    \"because\": [0.0, 0.1], \"it\": [0.4, 0.0],\n}\n# Query: what \"it\" is looking for (roughly: a thing it could refer to).\nQUERY_IT = [3.0, 0.4, 0.0]\nSCALE = math.sqrt(len(QUERY_IT))   # real models divide by the square root of the vector size\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\n# 1. Score: dot product of the query with every key, then scale.\nscores = {tok: dot(QUERY_IT, key) / SCALE for tok, key in KEYS.items()}\n# 2. Normalize: softmax turns scores into weights that add up to 1.\nexps = {tok: math.exp(s) for tok, s in scores.items()}\ntotal = sum(exps.values())\nweights = {tok: e / total for tok, e in exps.items()}\n# 3. Mix: weighted sum of the value vectors.\nmixed = [sum(weights[tok] * VALUES[tok][i] for tok in KEYS) for i in range(2)]\n\nprint(\"token      score   weight\")\nfor tok in KEYS:\n    bar = \"#\" * round(weights[tok] * 40)\n    print(f\"{tok:9} {scores[tok]:6.2f}   {weights[tok]:5.1%}  {bar}\")\nprint(\"\\nupdate for 'it':\", [round(x, 2) for x in mixed])\n",
+   "run": "uv run python w02/toy_attention.py"
+  },
+  {
+   "lang": "python",
+   "title": "w02/attention_numpy.py",
+   "src": "# w02/attention_numpy.py\n# Self-attention for a whole sentence at once, in numpy, with a causal mask.\n# The weights here are random, so the pattern means nothing: watch the mechanics.\n# Add --time to measure how the work grows with the number of tokens.\nimport sys\nimport time\n\nimport numpy as np\n\nTOKENS = [\"The\", \"card\", \"was\", \"declined\", \"because\", \"it\"]\nD_MODEL = 8              # numbers in each token vector\nD_HEAD = 4               # numbers in each query, key and value\nCAUSAL = True            # False lets every token look both ways, as many embedding models do\nrng = np.random.default_rng(0)\n\n\ndef attention(Q, K, V, causal=True):\n    scores = Q @ K.T / np.sqrt(K.shape[1])                # every query against every key, scaled\n    if causal:\n        later = np.triu(np.ones(scores.shape, dtype=bool), k=1)\n        scores = np.where(later, -np.inf, scores)         # a token may not see later tokens\n    weights = np.exp(scores - scores.max(axis=1, keepdims=True))\n    weights /= weights.sum(axis=1, keepdims=True)         # softmax: each row adds up to 1\n    return weights @ V, weights\n\n\nX = rng.normal(size=(len(TOKENS), D_MODEL))                     # one made-up vector per token\n# Three weight matrices. A real model learns them; here they are random.\nWq, Wk, Wv = (rng.normal(size=(D_MODEL, D_HEAD)) / np.sqrt(D_MODEL) for _ in range(3))\nout, weights = attention(X @ Wq, X @ Wk, X @ Wv, causal=CAUSAL)\nprint(f\"X {X.shape} -> Q, K, V {(X @ Wq).shape} -> weights {weights.shape} -> output {out.shape}\\n\")\nprint(\"row = token that looks, column = token it looks at\")\nprint(\" \" * 9 + \"\".join(f\"{t:>9}\" for t in TOKENS))\nfor tok, row in zip(TOKENS, weights):\n    print(f\"{tok:>9}\" + \"\".join(f\"{w:9.2f}\" for w in row))\n\nif \"--time\" in sys.argv:\n    print()\n    for n in (1000, 2000, 4000, 8000):\n        Xn = rng.normal(size=(n, 64)).astype(np.float32)\n        start = time.perf_counter()\n        attention(Xn, Xn, Xn)\n        print(f\"{n:5d} tokens: {time.perf_counter() - start:6.3f}s, score table {n * n * 4 / 1e6:5.0f} MB\")\n",
+   "run": "uv run python w02/attention_numpy.py"
+  }
+ ],
+ "kotlin": "There is nothing to install for this on the JVM. The same toy fits in a few lines of plain Kotlin.\n\n```kotlin\nimport kotlin.math.exp\nimport kotlin.math.sqrt\n\nfun dot(a: List<Double>, b: List<Double>) = a.zip(b).sumOf { (x, y) -> x * y }\n\nfun main() {\n    val keys = mapOf(\n        \"card\" to listOf(1.0, 0.0, 0.0), \"was\" to listOf(0.0, 0.1, 1.0),\n        \"declined\" to listOf(0.2, 1.0, 0.0), \"it\" to listOf(0.5, 0.0, 0.3),\n    )\n    val query = listOf(3.0, 0.4, 0.0)\n    val scale = sqrt(query.size.toDouble())\n    val exps = keys.mapValues { (_, k) -> exp(dot(query, k) / scale) }\n    val total = exps.values.sum()\n    exps.forEach { (tok, e) -> println(\"%-9s %.1f%%\".format(tok, 100 * e / total)) }\n}\n```",
+ "mistake": "The usual mistake: you assume that the model uses everything inside the prompt. Attention shares its weight across all tokens. So in a long, noisy prompt, a key rule can get very little weight, and the model acts as if it never saw the rule. Keep prompts focused, and put critical rules near the start or right before the question. Then remove a rule, and test whether the answer changes.",
+ "tie_in": "The KV cache is memoization: compute each prefix once, and reuse it for every later step. It is the same idea as a cache for an expensive Oracle query result, keyed by its inputs. It is also why a provider can charge less for a cached prompt start.",
+ "task": {
+  "title": "Run attention by hand",
+  "steps": [
+   "Run `uv run python w02/toy_attention.py`. Check that `card` gets the largest weight.",
+   "Change the query to `[0.0, 1.0, 0.0]` and run it again. Which token wins now, and why?",
+   "Put the query back, then double every number in it. Do the weights get sharper or flatter? Compare with temperature in w02d2.",
+   "Put the query back again and set `SCALE` to 1.0. What changes, and why do real models scale?",
+   "Add a token `expired` with a key and value of your choice. See how the weights shift.",
+   "On paper, write `The payment that the customer scheduled failed`. Draw an arrow from `failed` to the word that it needs most.",
+   "Explain attention out loud in under a minute, with the HashMap analogy.",
+   "Commit your work: `git add -A && git commit -m \"w02d5\"`."
+  ],
+  "hints": [
+   "A dot product is biggest where the query and the key both have large numbers in the same position.",
+   "When you double the query, every score doubles. Think back to the effect of a small temperature."
+  ],
+  "done_when": "You are done when you can explain query, key and value without notes, and say why long prompts cost more."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, what attention does. Use the HashMap comparison, and say why it makes long prompts expensive.",
+  "answer": "Attention lets each token pull in meaning from the other tokens that matter to it, so `it` can take on the meaning of `card`. Each token makes a query. The model scores it against the key of every earlier token, turns the scores into weights with softmax, and mixes their values. It is like a `HashMap.get` that returns a weighted blend of every value, where a normal map returns one exact match. Every token compares with every earlier token, so twice the prompt means roughly four times the work, and the KV cache of past keys and values grows with every token."
+ },
+ "recap": [
+  "Attention lets each token mix in meaning from the earlier tokens that matter to it.",
+  "Each token makes a query, a key and a value. Scores are query-key dot products.",
+  "The model scales the scores, turns them into weights with softmax, and blends the values.",
+  "A causal mask blocks later tokens. Many heads run side by side, and layers stack.",
+  "Work grows with the square of the prompt length. The KV cache saves work but uses memory.",
+  "Attention weights are not a reliable explanation of why the model answered."
+ ],
+ "check": [
+  {
+   "q": "In attention, what does the dot product between a query and a key measure?",
+   "options": [
+    "How close the two tokens are to each other in the prompt",
+    "How well what one token seeks matches what another offers",
+    "The probability that the key token is the next token in the text",
+    "How often the two tokens appeared together in training"
+   ],
+   "answer": 1,
+   "why": "A high query-key dot product means a good match, so the value of that token gets more weight."
+  },
+  {
+   "q": "Why does a prompt of twice the length make attention work grow by about four times?",
+   "options": [
+    "Each token goes through the model four times as the prompt grows",
+    "The model loads a bigger set of weights for a longer prompt",
+    "The output doubles too, and each output token reads the prompt twice",
+    "The pairs of tokens to compare grow with the square of the length"
+   ],
+   "answer": 3,
+   "why": "Twice the tokens, each with twice as many others to compare, gives about four times the comparisons."
+  },
+  {
+   "q": "A 40-page prompt includes the rule 'never show full card numbers' on page 20, and the model ignores it. What is the best first fix?",
+   "options": [
+    "Move the rule to the start or end, and cut text you do not need",
+    "Add more pages that explain the rule, so that it gets more context",
+    "Raise the temperature, so the model explores the whole prompt",
+    "Write the rule in capitals on page 20, so that it stands out"
+   ],
+   "answer": 0,
+   "why": "In a long, noisy prompt, a buried rule gets little attention. So move it to a strong spot, and shrink the noise."
+  }
+ ],
+ "deeper": {
+  "minutes": 13,
+  "body": "These are the attention questions that come up most in interviews. A strong answer to each fits in a minute.\n\n\"What are Q, K and V?\" Each token makes its three vectors. It multiplies its own vector with three learned weight matrices. Then the lookup runs in order:\n\n1. Scores come from query-key dot products.\n2. Softmax turns the scores into weights.\n3. The output is the weighted sum of the values.\n\nThe [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) from Jay Alammar walks through it with the sentence `The animal didn't cross the street because it was too tired`, where `it` attends to `animal`.\n\n\"Why divide by the square root of the key size?\" Dot products of long vectors get large. Large scores push softmax toward one winner, and that makes training unstable. A division by the square root keeps scores in a range where softmax stays soft. With 64 numbers per head, you divide by 8. You can feel this in the hands-on: set `SCALE` to 1.0, and the weights get sharper, much like a lower temperature.\n\n\"What is multi-head attention?\" Several smaller attention lookups run side by side, each with its own three weight matrices. The model joins their outputs. Each head can track a different kind of link. The original Transformer used 8 heads. Newer models often let several query heads share one set of keys and values, and that shrinks the KV cache.\n\n\"How much memory does the KV cache need?\" Work it out from the shape of the model. For each token, every layer stores one key and one value for each key-value head. Here is the math for an example model shape:\n\n1. Take 32 layers, 8 key-value heads and 128 numbers per head, stored at 2 bytes each.\n2. Per token, that is 2 (key and value) × 32 × 8 × 128 × 2 bytes, or 131,072 bytes.\n3. That is 128 KiB per token.\n4. At 32,000 tokens of context, that is about 4 GiB, on top of the model weights.\n\nThis is why a higher `OLLAMA_CONTEXT_LENGTH` on a laptop can make a model slow, or stop it from loading. The cache grows in a straight line with length, while the attention work for a full prompt grows with the square. The [cache explanation](https://huggingface.co/docs/transformers/cache_explanation) from Hugging Face has the details.\n\n\"What is causal masking?\" Before softmax, the model sets the scores for all later positions to minus infinity. Their weights become exactly 0, so no token can see the future. That matches generation, where nobody has written the future yet.\n\n\"What is teacher forcing?\" Picture a music student who plays one note at a time. Before each note, the teacher plays the right notes so far. In training, the model gets the same help: it reads the true text, never its own guesses. Position 5 predicts token 6 from the real tokens 1 to 5. The causal mask lets every position train in the same pass, so one text of 1,000 tokens gives 999 next-token lessons. In generation, the teacher is gone. The model has only its own past tokens, so one early mistake can carry forward.\n\n\"Encoder or decoder?\" The mask decides. The original Transformer had both:\n\n- An encoder reads the whole input with no mask, so each token sees both sides. BERT and most embedding models work this way.\n- A decoder uses the causal mask and writes one token at a time. GPT, Llama and most chat models work this way.\n- An encoder-decoder, such as T5, reads the input with an encoder and writes the output with a decoder. Cross-attention links the two. Translation models used this shape first.\n\nSo ask one question of any model: can a token see the tokens after it?\n\nFor the visual version, see the [attention chapter](https://www.3blue1brown.com/lessons/attention) from 3Blue1Brown. It shows how `mole` takes on different meanings in \"American shrew mole\", \"one mole of carbon dioxide\" and \"biopsy of the mole\". It also explains why the attention pattern grows with the square of the context length. That growth is a major limit on context size."
+ },
+ "sources": [
+  {
+   "title": "Attention in transformers, chapter 6 (3Blue1Brown)",
+   "url": "https://www.3blue1brown.com/lessons/attention"
+  },
+  {
+   "title": "The Illustrated Transformer (Jay Alammar)",
+   "url": "https://jalammar.github.io/illustrated-transformer/"
+  },
+  {
+   "title": "Queries, keys and values (Dive into Deep Learning, 11.1)",
+   "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html"
+  },
+  {
+   "title": "Caching (Hugging Face Transformers docs)",
+   "url": "https://huggingface.co/docs/transformers/cache_explanation"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d1",
+   "idea": "A token is a small chunk of text with an ID number, and a model reads and writes only tokens."
+  },
+  {
+   "id": "w02d2",
+   "idea": "For each next token, the model gives every token in its vocabulary a score. Softmax turns those scores into probabilities that add up to 1."
+  },
+  {
+   "id": "w02d4",
+   "idea": "A vector is a list of numbers. The dot product of two vectors (multiply matching numbers and add) is large when they point the same way."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why one word needs its neighbors",
+   "How a token looks at the tokens before it",
+   "What query, key and value are",
+   "How scores become a mix",
+   "What the mask, heads and layers add",
+   "Why long prompts cost more"
+  ],
+  "steps": [
+   {
+    "t": "One word, two meanings",
+    "sec": 0,
+    "b": "Grace writes to her bank: the card was declined because it expired. You know at once that the word it means the card. But a model gives this word the same start numbers in every sentence.",
+    "c": [
+     "warn",
+     "The trap",
+     "Chat models handle such sentences so well that the problem stays hidden."
+    ]
+   },
+   {
+    "t": "Ask the tokens before",
+    "sec": 1,
+    "b": "At a party, Grace greets every guest, and talks longest with the one who can help. The word it does the same: it looks at every word before it. It takes most from the word card, and only a little from the others.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Attention lets each token look straight at every earlier token, also at one that is far away."
+    ]
+   },
+   {
+    "t": "Query, key and value",
+    "sec": 2,
+    "b": "The word it brings a question, and this is its query. The word card says what it is, and this is its key. It also has something to give, and this is its value.",
+    "c": [
+     "tip",
+     "Analogy",
+     "The query is the question of Grace. The key is the job of a guest, and the value is the advice."
+    ]
+   },
+   {
+    "t": "Scores become a mix",
+    "sec": 3,
+    "b": "The query meets each key, and card gets the highest score. The scores become shares, and card gets 47.6% of them. The shares mix the values, and now the word it means mostly the card.",
+    "c": [
+     "next",
+     "Rule",
+     "Scale the scores before softmax. Without it, one token takes all the weight."
+    ]
+   },
+   {
+    "t": "Mask, heads and layers",
+    "sec": 4,
+    "b": "A word can look only back, because the later words do not exist yet. One such round is a head, and a model runs many heads side by side. The next layer starts with the new numbers, and does it all again.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Every token in every layer runs the same loop, all at once."
+    ]
+   },
+   {
+    "t": "The cost of long text",
+    "sec": 5,
+    "b": "A text of 1,000 tokens needs about 500,000 comparisons. Twice the text needs about 2 million, four times the work. So the bank sends only the text that helps, and Grace gets a clear answer.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A rule in the middle of a long, noisy prompt can get almost no weight."
+    ]
+   }
+  ]
+ },
+ "lead": "Grace writes to her bank: the card was declined because it expired. A person knows that \"it\" means the card. But a model starts with the same numbers for \"it\" in every sentence.",
+ "form": "one-video",
+ "video": "w02d5-concept"
+}

@@ -1,0 +1,109 @@
+{
+ "lesson": "w10d6",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w10d6.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Two endpoints, one bot",
+   "beats": [
+    {
+     "text": "Mia asks the help chat of her bill app: when does AutoPay run?"
+    },
+    {
+     "text": "The streaming endpoint shows her the first word after 57 ms.",
+     "say": "The streaming endpoint shows her the first word after fifty-seven milliseconds."
+    },
+    {
+     "text": "A billing service needs one full answer, so it waits 2.1 seconds.",
+     "say": "A billing service needs one full answer, so it waits two point one seconds."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Stream for people. Send one JSON object to services."
+   ]
+  },
+  {
+   "title": "One answer, many events",
+   "beats": [
+    {
+     "text": "Her answer is one response, and its first event carries a request id."
+    },
+    {
+     "text": "Then 23 events carry the words, one small piece in each.",
+     "say": "Then twenty-three events carry the words, one small piece in each."
+    },
+    {
+     "text": "A done event says that the answer is complete."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "If the reader leaves, stop the model."
+   ]
+  },
+  {
+   "title": "Failed after the 200",
+   "beats": [
+    {
+     "text": "This time the connection to the model breaks after 8 pieces.",
+     "say": "This time the connection to the model breaks after eight pieces."
+    },
+    {
+     "text": "The access log still says 200, because the status went out first.",
+     "say": "The access log still says two hundred, because the status went out first."
+    },
+    {
+     "text": "So the app sends Mia an error event with the request id."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A 200 on a stream says only that the stream started."
+   ]
+  },
+  {
+   "title": "One layer retries",
+   "beats": [
+    {
+     "text": "Now the model is busy, so the SDK in the app tries 3 times.",
+     "say": "Now the model is busy, so the kit in the app tries three times."
+    },
+    {
+     "text": "Temporal starts the call 5 times, so the model gets 15 calls.",
+     "say": "Temporal starts the call five times, so the model gets fifteen calls."
+    },
+    {
+     "text": "Turn off the retries in the app, and 5 calls are left.",
+     "say": "Turn off the retries in the app, and five calls are left."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Two layers that retry multiply their calls. Give retries to one."
+   ]
+  },
+  {
+   "title": "The same rule on Quarkus",
+   "beats": [
+    {
+     "text": "On Quarkus, the endpoint also returns a stream of items."
+    },
+    {
+     "text": "The model fails, but the error mapper does not run on a stream."
+    },
+    {
+     "text": "So the stream itself sends Mia one last item with the error."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Report the error inside the stream. This step comes from the docs, not from a run."
+   ]
+  }
+ ]
+}

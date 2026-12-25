@@ -1,0 +1,133 @@
+{
+ "lesson": "w04d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w04d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One word breaks the code",
+   "beats": [
+    {
+     "text": "The app of Sam turns each ticket into four short lines for his pager."
+    },
+    {
+     "text": "A teammate adds one word to the live prompt: briefly."
+    },
+    {
+     "text": "Now a reply comes back as one line, and the code that reads four lines fails."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A prompt edited live in production is a hotfix with no rollback."
+   ]
+  },
+  {
+   "title": "One builder for each prompt",
+   "beats": [
+    {
+     "text": "The prompt moves into the repo, where a review sees each change."
+    },
+    {
+     "text": "One function builds it: the fixed rules first, the ticket last."
+    },
+    {
+     "text": "An empty ticket stops here, before any call to the model."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep the fixed text as a plain string, and add the ticket at the end."
+   ]
+  },
+  {
+   "title": "Fill each slot once",
+   "beats": [
+    {
+     "text": "A template is a prompt with slots, and your code fills them for each call."
+    },
+    {
+     "text": "A customer types the name of a slot, and one single pass leaves it as it is."
+    },
+    {
+     "text": "If a slot is still empty, the code stops and names it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A loud failure is better than a prompt with a hole in it."
+   ]
+  },
+  {
+   "title": "A new version, never an edit",
+   "beats": [
+    {
+     "text": "To change the prompt, copy version 3, and change only the copy.",
+     "say": "To change the prompt, copy version three, and change only the copy."
+    },
+    {
+     "text": "Version 3 stays live until version 4 passes its test.",
+     "say": "Version three stays live until version four passes its test."
+    },
+    {
+     "text": "Then one line in the config switches to version 4, or back to version 3.",
+     "say": "Then one line in the config switches to version four, or back to version three."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Never edit a live prompt. Make a new version, test it, then switch in config."
+   ]
+  },
+  {
+   "title": "The golden set decides",
+   "beats": [
+    {
+     "text": "The golden set sends saved tickets through version 4, and checks each summary.",
+     "say": "The golden set sends saved tickets through version four, and checks each summary."
+    },
+    {
+     "text": "Version 4 lost one rule, so a ticket with no amount gets $0.00.",
+     "say": "Version four lost one rule, so a ticket with no amount gets zero dollars."
+    },
+    {
+     "text": "Only 8 of 12 runs pass, so the check blocks the change.",
+     "say": "Only eight of twelve runs pass, so the check blocks the change."
+    },
+    {
+     "text": "The rule comes back, all 12 runs pass, and Sam gets the right summary.",
+     "say": "The rule comes back, all twelve runs pass, and Sam gets the right summary."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Run the golden set on every prompt change and every model change."
+   ]
+  },
+  {
+   "title": "Where prompts live",
+   "beats": [
+    {
+     "text": "Start with the prompts in git, because git keeps each version."
+    },
+    {
+     "text": "Take a registry only when people outside engineering must change prompts."
+    },
+    {
+     "text": "Your app keeps a copy, so it still runs when the registry is down."
+    },
+    {
+     "text": "In both cases, each call logs the version that it used."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A store of one vendor can close. Keep your prompts where you control them."
+   ]
+  }
+ ]
+}

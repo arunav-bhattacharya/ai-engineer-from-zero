@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Sam needs three terabytes",
+   "text": "Sam runs the help bot of a bill app. Now a product manager has a new wish. The bot must search every support ticket of the last ten years.\n\nThat gives about one billion chunks, or short pieces of text. The search index is in memory, and this one needs more than three terabytes. No normal server has that.\n\nSam can store each vector with less detail. But then the search can miss the right ticket. So how small can the index become, before the search gets too bad to use?\n\nKeep that question in mind."
+  },
+  {
+   "title": "A bill of terabytes",
+   "text": "Each chunk has a vector, a list of numbers that holds its meaning. Here, a vector has seven hundred sixty-eight numbers, and each number takes four bytes. For a billion vectors, that is about three terabytes.\n\nA fast index also stores links between vectors that are near each other. The links need two hundred fifty-six gigabytes more.\n\nTo make this smaller, you store each number with fewer bits. This is called quantization. The lesson tries four ways on a test index with twenty thousand vectors. For each way, you measure the recall. That is the share of the true best ten that the search still finds.\n\nEach way saves memory, and each way loses something. So measure the loss."
+  },
+  {
+   "title": "One byte per number",
+   "text": "The first way is gentle. Store each number in one byte, and not in four.\n\nOne byte can hold two hundred fifty-six different values. So you find the smallest and the largest value of each number, and you cut that range into equal steps. Then you store only the step.\n\nThe vectors are now four times smaller. But each value moved a little, and close neighbors can change places. On the test index, the recall is about ninety-two percent. So one true neighbor in twelve is gone.\n\nFind the range on enough vectors. If you use only a few, values outside the range are cut off.\n\nOne byte per number is the first thing to try."
+  },
+  {
+   "title": "One bit, then a second look",
+   "text": "Now the hard way. Keep only one bit for each number. The bit says if the number is above zero. The vector is now thirty-two times smaller.\n\nPause, and make a guess. How many of the true best ten does the search still find?\n\nOn the test index, it finds only forty-two percent. More than half is gone, because one bit cannot tell a large number from a tiny one.\n\nBut Sam can repair most of this with a second look. The search uses the bits to find thirty candidates, and not ten. Then it reads the full vectors of these thirty, and it ranks them again. This step is called a rescore. Now the recall is eighty-eight percent.\n\nUse small codes to find candidates, and full vectors to rank them."
+  },
+  {
+   "title": "The same bytes, spent better",
+   "text": "With one bit per number, a vector takes ninety-six bytes. Can the same ninety-six bytes hold more of the meaning?\n\nYes, with product quantization. It cuts each vector into ninety-six pieces. From your own data, it learns a list of typical pieces for each position. This list is called a codebook. Then it stores each piece as the number of the most similar entry in the list. One number takes one byte.\n\nThe result is as small as before, but it fits your data better. On the test index, the recall is fifty-five percent, and with a rescore it is almost ninety-seven percent. The price is slower math than with one byte per number.\n\nA code that learns from your data keeps more meaning in the same space."
+  },
+  {
+   "title": "Keep fewer numbers",
+   "text": "Do you need all the numbers? Some models put the most useful meaning into the first numbers. A news story does the same, with the main facts in the first line. With such a model, Sam can keep the first two hundred fifty-six numbers, and drop the rest.\n\nAfter the cut, each vector must get the length one again, so that the scores stay comparable.\n\nHe can also combine two ways. If he stores each of these numbers in one byte, the vector is twelve times smaller than the original.\n\nCut a vector only if its model was trained for the cut."
+  },
+  {
+   "title": "Measure again when it grows",
+   "text": "Sam now has a good result on twenty thousand vectors. Then the index grows to fifty thousand, and he changes nothing else. With one bit and a rescore, the recall falls from eighty-eight to fifty-five percent.\n\nWhy? More vectors means more close neighbors, and thirty candidates are not enough. With one hundred candidates, the recall is ninety-nine percent.\n\nFor his billion tickets, the bits need about ninety-six gigabytes, and not three terabytes. The links still need two hundred fifty-six. The full vectors can go to a cheaper disk, because only the rescore reads them.\n\nWith fewer than a few million vectors, do none of this. They fit in memory as they are.\n\nMeasure the recall on your own vectors before you ship, and again when they grow."
+  },
+  {
+   "title": "What to remember",
+   "text": "How small can you make the index? It can be as small as your recall allows, and only a measurement tells you that.\n\nTry one byte per number first. For thirty-two times less, use tiny codes, and always rank the candidates again with the full vectors. When the index grows, take more candidates.\n\nThese numbers come from an artificial test index, so yours will differ. Now go to the task on the page. Shrink the index, let it grow, and bring the recall back."
+  }
+ ]
+}

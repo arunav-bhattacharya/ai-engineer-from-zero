@@ -1,0 +1,549 @@
+{
+ "id": "w14d2",
+ "title": "System design: RAG chatbot at scale",
+ "minutes": 45,
+ "goal": "By the end, you can run a 50-minute design round for a support chatbot, from the first questions and the math to the close.",
+ "guess": {
+  "q": "A support chatbot serves many customers. Where must the check \"may this user see this document?\" happen?",
+  "options": [
+   "In the system prompt: tell the model to ignore the data of other users",
+   "After generation: scan the answer for the data of other users, and block any match",
+   "In the reranker: push private chunks down the list",
+   "Inside the retrieval query, as a filter, before any text reaches the model"
+  ],
+  "answer": 3,
+  "why": "The permission check goes before retrieval. Text that the model never sees cannot leak. A prompt rule or a late scan can fail quietly."
+ },
+ "terms": [
+  {
+   "term": "Back-of-envelope math",
+   "plain": "Quick, rough numbers, such as calls per second, tokens and dollars, that size a design."
+  },
+  {
+   "term": "Request path",
+   "plain": "The steps that one user message takes through your system, from the API to the reply."
+  },
+  {
+   "term": "Semantic cache",
+   "plain": "A cache that reuses an old answer when a new question seems to mean the same thing."
+  },
+  {
+   "term": "Degraded mode",
+   "plain": "A simpler way for the system to keep working when a part fails, such as search results only."
+  },
+  {
+   "term": "Cost per successful answer",
+   "plain": "Total spend divided by the answers that actually helped. It shows if the bot pays for itself."
+  },
+  {
+   "term": "SLO",
+   "plain": "Short for service level objective: a target for how the service behaves, such as \"p95 first token under 1.5 seconds\"."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Fifty minutes on a clock",
+   "body": "Zoe makes a time plan before she draws. Many candidates draw boxes at once. They run out of time before failures and evals, and interviewers look for both.\n\n[IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) (January 2026) lists reported prompts:\n\n- OpenAI: \"Design ChatGPT\" and \"Design an LLM-powered enterprise search system\" (LLM: large language model).\n- Anthropic: \"Design the Claude chat service\".\n\nThe most common kind of prompt is a support chatbot for a card bill-pay product, at 1M conversations a day.\n\n[The framework of PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) (July 2026) splits the 50 minutes:\n\n| Minutes | Do this |\n|---|---|\n| 0 to 7 | Clarify the requirements |\n| 7 to 12 | Frame the AI task, and decide what stays plain code |\n| 12 to 22 | Draw the request path and the offline paths |\n| 22 to 37 | Go deep on the one part that decides success |\n| 37 to 45 | Stress-test the design with provider outages and traffic spikes |\n| 45 to 50 | Close in three short lines |\n\nThe offline paths are two. Ingestion loads the docs into the search index ahead of time. Evals are repeatable tests that score the answers.\n\n[IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) also names these red flags:\n\n- You treat the model as a source of truth. Models state false things with full confidence (hallucination).\n- You have no eval plan.\n- You reach for fine-tuning first. More training on your own examples is slow and costly.\n- You ignore prompt injection: text in a message or a document that tries to override your instructions.",
+   "refs": [
+    {
+     "title": "Generative AI system design interviews (PracHub, 2026)",
+     "url": "https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production",
+     "kind": "read"
+    },
+    {
+     "title": "Generative AI system design interview (IGotAnOffer, 2026)",
+     "url": "https://igotanoffer.com/en/advice/generative-ai-system-design-interview",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Sketch it cold, in 10 minutes",
+    "minutes": 11,
+    "steps": [
+     "Before you read on, run `uv run python w14/timebox.py sketch-rag`. It creates `w14/designs/sketch-rag.md` with one heading per phase.",
+     "Open the notes with `code w14/designs/sketch-rag.md` and write under each heading. The voice of your Mac (the built-in `say` command) names each new phase.",
+     "Keep going when a phase ends, even mid-sentence. Press Ctrl+C to end a phase early.",
+     "Keep this sketch. Later tries in this lesson improve it."
+    ],
+    "expect": "Five phases, from `[1/5] Clarify, 1.5 min` to `[5/5] Close, 2 min`, then `Time. Pens down.` and a table of planned minutes against used minutes. The last line names the next command: `uv run python w14/case_compare.py w14/designs/sketch-rag.md`. To preview the plan in 5 seconds first, add `--speed 120 --quiet`."
+   },
+   "q": "The interviewer says: design a support chatbot. What does Zoe do first?",
+   "next": "Zoe has a time plan. Which questions and which numbers come first?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.8"
+  },
+  {
+   "h": "Questions, then the math",
+   "body": "Ask questions first, because each answer changes the design:\n\n- Does the bot only answer, or can it change things, such as moving a payment?\n- Which channels and which languages?\n- What latency target? For example, p95 first token under 1.5 seconds: 95 of every 100 replies start to appear within 1.5 seconds.\n- What budget per conversation?\n- Which kinds of data are present? Card numbers fall under the PCI security rules (Payment Card Industry), as in w10d4.\n\nThen do the math out loud. The worked example below does all of it with `w14/capacity.py`:\n\n- Traffic gives calls per second.\n- Tokens per call give dollars and rate limits. A rate limit is the cap of the provider on tokens per minute.\n- Chunk counts give vector storage.\n\nNo source gives real traffic or latency targets for a bank-style chatbot. So say: \"I assume four turns per conversation. Tell me if that is off.\" **Say every number as an assumption, then do the math out loud.**\n\nOne number can change the whole design. For a knowledge base under about 200,000 tokens (about 500 pages), [Anthropic suggests](https://www.anthropic.com/engineering/contextual-retrieval) that you skip retrieval. You put the whole text in the prompt and cache it. Say \"we may not need RAG at all\" early, because a part that you skip is a part that cannot fail.\n\nIf the interviewer scales the corpus up, do the storage sums of w05d8 again:\n\n- One billion vectors of 768 numbers in float32 take about 3.07 TB.\n- An HNSW index at M = 32 adds 256 bytes of links per vector. The total is then about 3.3 TB of RAM.\n- Binary codes, or product quantization (PQ) with one byte for each piece of 8 numbers, cut each vector to 96 bytes. That is about 96 GB in all, and now the links cost more than the codes.\n- A plan for about 350 GB of RAM keeps the codes and the links in RAM, and the full vectors on SSD. It rescores a short list with the full vectors.\n- DiskANN moves the graph to the SSD too, and keeps only the PQ codes in RAM (w05d9).",
+   "refs": [
+    {
+     "title": "Introducing Contextual Retrieval (Anthropic, 2024)",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    },
+    {
+     "title": "Rate limits (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the numbers",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w14/capacity.py`. Read the lines for traffic, cost and storage.",
+     "Now size a small internal bot: `uv run python w14/capacity.py --conversations 20000 --turns 6 --chunks 200000 --kb-tokens 150000`.",
+     "Copy the lines that you will say out loud into the Numbers part of your sketch."
+    ],
+    "expect": "The first run prints `46.3/s average, 138.9/s at peak`, `$60,000/day` with no cache, `$15,540/day` with the router and the cache, and `8.3x the limit`. The second run prints `1.4/s average` and `$466/day` mixed. It ends with `under about 200K: try one cached prompt before RAG.`"
+   },
+   "q": "Which questions and which numbers come first?",
+   "next": "The numbers fit. Now which path does one message take, and where does the bot check permissions?",
+   "steps": [
+    4,
+    5
+   ],
+   "still": "5.7"
+  },
+  {
+   "h": "The filter goes inside",
+   "body": "The bot checks permissions inside the search, before the model reads any text. Draw the request path in this order:\n\n1. The API gateway, then sign-in and the permission checks.\n2. A conversation service that loads recent history.\n3. A router (a small model or a classifier) that picks a path for the message.\n4. Retrieval, with the tenant filter and the permission filters inside the query. A tenant is a customer whose data must stay apart.\n5. A reranker. Then the model writes an answer with citations.\n6. Output checks. Then the reply streams to the user.\n\nStep 4 is where many candidates slip. [PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) puts authorization before retrieval. Text that the model never sees cannot leak into an answer. The model can ignore a prompt line such as \"ignore the data of other users\". **Put the permission filter inside the retrieval query.**\n\nThen draw the offline paths below it:\n\n- Ingestion chunks, embeds and indexes the docs. It indexes a changed doc again, and it deletes the chunks of a doc that goes away.\n- The eval path replays labeled questions on every change. A labeled question has a known right answer.\n\nName a real product for each offline part, and say why it fits:\n\n| Product | What it holds | Why it fits |\n|---|---|---|\n| S3 | The original docs | [It can send an event to a queue](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html) when a doc changes |\n| SQS | One job for each changed doc | If the worker crashes, [the job comes back to the queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) |\n| Kafka | One event for each answer, with the chunk ids and the scores | [It does not delete an event after a read](https://kafka.apache.org/intro), so evals, alerts and the cost report share it |\n\nThe worker deletes an SQS job only after the new chunks are in the index. A job can arrive two times, so give each chunk a fixed id, and write over the old one. Use a queue when one worker does each job, and Kafka when many readers need the same events.\n\n[A guide of DataTalks.Club](https://datatalks.club/podwiki/guides/llm-system-design-interview/), drawn from podcast guests, adds two habits. Log the chunk ids and the scores behind every answer. Plan how to roll out and roll back each change to a prompt or to the index.",
+   "refs": [
+    {
+     "title": "Generative AI system design interviews (PracHub, 2026)",
+     "url": "https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production",
+     "kind": "read"
+    },
+    {
+     "title": "LLM system design interview (DataTalks.Club podwiki)",
+     "url": "https://datatalks.club/podwiki/guides/llm-system-design-interview/",
+     "kind": "read"
+    },
+    {
+     "title": "Amazon SQS visibility timeout (AWS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Introduction to Apache Kafka",
+     "url": "https://kafka.apache.org/intro",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "See why the filter goes inside",
+    "minutes": 3,
+    "steps": [
+     "Save the script below as `w14/filter_demo.py` and run it.",
+     "Change `K` to 5 and run it again.",
+     "In your sketch, mark the exact step where the tenant filter runs."
+    ],
+    "expect": "`filter inside retrieval: [0, 4, 6] -> all from acme`. A filter after the top 3 leaves `only 1 of 3 chunks`. With no filter, `the model reads ['acme', 'globex', 'globex']`. With K at 5, the late filter keeps 2 of 5, and the model reads three chunks of the other tenant.",
+    "code": {
+     "lang": "python",
+     "title": "w14/filter_demo.py",
+     "src": "# w14/filter_demo.py: why the permission filter goes inside retrieval, not after it. Fake data.\n# Run: uv run python w14/filter_demo.py\nCHUNKS = [  # (tenant, similarity to \"When does my AutoPay run?\")\n    (\"acme\", 0.91), (\"globex\", 0.90), (\"globex\", 0.88), (\"globex\", 0.86),\n    (\"acme\", 0.80), (\"globex\", 0.79), (\"acme\", 0.75), (\"globex\", 0.70),\n]\nK, USER_TENANT = 3, \"acme\"\n\nranked = sorted(range(len(CHUNKS)), key=lambda i: -CHUNKS[i][1])\ninside = [i for i in ranked if CHUNKS[i][0] == USER_TENANT][:K]      # filter in the query, then top k\ntop_k = ranked[:K]                                                  # top k first...\nafter = [i for i in top_k if CHUNKS[i][0] == USER_TENANT]            # ...then filter\n\nprint(\"filter inside retrieval:\", inside, \"-> all from\", USER_TENANT)\nprint(\"filter after top-k:     \", after, \"-> only\", len(after), \"of\", K, \"chunks left\")\nprint(\"no filter at all:       \", top_k, \"-> the model reads\", [CHUNKS[i][0] for i in top_k])\n",
+     "run": "uv run python w14/filter_demo.py"
+    }
+   },
+   "fig": {
+    "id": "lanes",
+    "title": "Two paths meet at the index, and the filter is inside the search",
+    "lead": "The path of a message, and the paths that run offline.",
+    "caption": "The drawing leaves out the router, the reranker and the output checks. SQS carries one job for each changed doc, and a worker writes the chunks to the index."
+   },
+   "q": "Which path does one message take, and where does the bot check permissions?",
+   "next": "The path is on the page. Which part does Zoe explain in depth?",
+   "steps": [
+    6,
+    9
+   ],
+   "still": "7.7"
+  },
+  {
+   "h": "Go deep on one part",
+   "body": "Zoe picks the part that decides success. For a support bot, that is usually retrieval quality:\n\n- Chunk by headings. [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) calls the fixed chunk of 512 tokens the \"lazy default\".\n- Use hybrid search with rank fusion, then rerank the top 50 down to 5 (w06d2). Hybrid search runs keyword search and vector search together. Rank fusion merges their two ranked lists into one.\n- Measure recall@k before you touch the prompt. Recall@k is the share of questions whose right chunk lands in the top k results. If the right chunk never arrives, no prompt can save the answer.\n\n[The Fin team of Intercom](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin) (September 2025, a vendor blog) gives a number to cite. Their custom reranker raised NDCG@10 by 16.7% and cut the cost of reranking by about 80%. NDCG (normalized discounted cumulative gain) is a ranking score. It rewards the best results near the top, here in the first 10.\n\nThe rest of the design grows in layers. [The platform guide of Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) (2024, background) adds parts in this order:\n\n1. Context, such as retrieval or SQL queries.\n2. Guardrails: fast checks on input and output that can block a bad message or a bad reply.\n3. A router and a gateway. The gateway is one front door for all model calls.\n4. Caches.\n5. Write actions, behind human approval.\n\nObservability goes in from the start. An orchestration framework comes last, if at all. An example is LangChain.\n\nTwo kinds of cache need different care:\n\n| Cache | What it reuses | Risk |\n|---|---|---|\n| Semantic cache | An old answer, for a new question that seems to mean the same | A bad match returns a wrong answer. Huyen calls it the \"least reliable\" kind |\n| Prompt cache | The processed start of the prompt | None of this kind: the model still writes a fresh answer |",
+   "refs": [
+    {
+     "title": "Building a generative AI platform (Chip Huyen, 2024)",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    },
+    {
+     "title": "How we built a world-class reranker for Fin (Intercom, 2025)",
+     "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+     "kind": "read"
+    },
+    {
+     "title": "What applied-AI engineer interviews test in 2026 (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Trip the semantic cache",
+    "minutes": 3,
+    "steps": [
+     "Save the script below as `w14/cache_trap.py` and run it.",
+     "Raise `THRESHOLD` to 0.8 and run it again.",
+     "Write in your sketch where a semantic cache is safe, and where it is not safe."
+    ],
+    "expect": "At 0.6, `How do I turn off AutoPay?` scores `0.71` and gets the steps to turn AutoPay on: a wrong answer, served fast. At 0.8, that question misses and goes to the model. A stricter threshold trades cost for safety.",
+    "code": {
+     "lang": "python",
+     "title": "w14/cache_trap.py",
+     "src": "# w14/cache_trap.py: a semantic cache returns an old answer when a new question only looks similar.\n# Run: uv run python w14/cache_trap.py\nCACHE = {\"How do I turn on AutoPay?\": \"Go to Settings, then AutoPay, then pick a date.\"}\nTHRESHOLD = 0.6     # reuse the cached answer when the questions are at least this similar\n\n\ndef similar(a, b):\n    \"\"\"Word overlap (Jaccard). Real caches compare embeddings, but the risk is the same.\"\"\"\n    x, y = set(a.lower().strip(\"?\").split()), set(b.lower().strip(\"?\").split())\n    return len(x & y) / len(x | y)\n\n\nfor question in [\"How do I turn on AutoPay?\", \"How do I turn off AutoPay?\", \"When does AutoPay run?\"]:\n    best = max(CACHE, key=lambda cached: similar(question, cached))\n    score = similar(question, best)\n    answer = CACHE[best] if score >= THRESHOLD else \"(miss: call the model)\"\n    print(f\"{score:.2f}  {question:<28} -> {answer}\")\n",
+     "run": "uv run python w14/cache_trap.py"
+    }
+   },
+   "q": "Which part does Zoe explain in depth?",
+   "next": "The search is strong now. What happens when the model provider goes down?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.8"
+  },
+  {
+   "h": "When parts fail",
+   "body": "The bot must still help the customer. Name these fallbacks from backend work:\n\n- Timeouts, and a few retries with a random wait (jitter), so that clients do not all retry at once.\n- A circuit breaker per model provider. It stops calls to a failing provider for a while.\n- Failover to a second model or a second provider.\n- A degraded mode: search results only, or cached answers.\n- A human handoff that always works.\n\nThe human path is a requirement. In May 2025, after complaints about generic answers to complex questions, [a large payments company](https://www.customerexperiencedive.com/news/klarna-says-ai-agent-work-853-employees/) turned back to human reps. Its CEO said that customers must always have a way to reach a human. In November 2025, the company still claimed that its AI assistant did the work of 853 agents (reported by CX Dive).\n\nAnswers can fail too, and a check on each answer adds latency. So make the check cheap. [The support bot of DoorDash](https://careersatdoordash.com/?p=12568) (September 2024, background) checked in two tiers:\n\n1. A cheap similarity check compared every answer with the retrieved text.\n2. An LLM judge, a second model call that grades the answer, ran only when the first check flagged an answer.\n\nHallucinations fell 90%, and severe compliance issues fell 99%. Failing answers went to human agents.\n\nThen name your eval plan:\n\n| When | What you measure |\n|---|---|\n| Offline, on a fixed test set before a release | Recall@k on labeled questions |\n| Offline | A faithfulness judge, checked against human labels. Does the answer say only what the sources say? |\n| Online, on live traffic | The handoff rate (chats handed to a person) and the refusal rate |\n| Online | The cost per successful answer |",
+   "refs": [
+    {
+     "title": "Path to high-quality LLM-based Dasher support automation (DoorDash Engineering, 2024)",
+     "url": "https://careersatdoordash.com/?p=12568",
+     "kind": "read"
+    },
+    {
+     "title": "The AI agent of a large payments company and the work of 853 employees (CX Dive, 2025)",
+     "url": "https://www.customerexperiencedive.com/news/klarna-says-ai-agent-work-853-employees/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Price a guardrail in two tiers",
+    "minutes": 4,
+    "steps": [
+     "Save the script below as `w14/guard_cost.py` and run it.",
+     "Set `FLAG_RATE` to 0.30 and run it again.",
+     "Run `uv run python w14/capacity.py --solved 0.4`. Compare the cost per solved conversation with the default.",
+     "Write your close of three lines at the bottom of your sketch."
+    ],
+    "expect": "A judge on every answer adds `600 ms` and `$1,600 a day`. The check in two tiers adds `80 ms` and `$160 a day`, or `200 ms` and `$480` at a flag rate of 30%. The cost per solved conversation goes from `$0.0259` (60% solved) to `$0.0389` (40% solved). You pay for the failed answers too.",
+    "code": {
+     "lang": "python",
+     "title": "w14/guard_cost.py",
+     "src": "# w14/guard_cost.py: a two-tier guardrail, as in DoorDash's support bot. Example numbers, not measured.\n# Run: uv run python w14/guard_cost.py\nCHEAP_MS, JUDGE_MS = 20, 600     # a similarity check, and an LLM judge\nFLAG_RATE = 0.10                 # share of answers the cheap check flags for the judge\nCALLS_PER_DAY = 4_000_000        # from capacity.py\nJUDGE_USD = 0.0004               # one judge call on a small model (example price)\n\nfor name, extra_ms, judged in [(\"judge every answer\", JUDGE_MS, 1.0),\n                               (\"cheap check, judge if flagged\", CHEAP_MS + FLAG_RATE * JUDGE_MS, FLAG_RATE)]:\n    print(f\"{name:<30} +{extra_ms:>4.0f} ms per answer on average   ${CALLS_PER_DAY * judged * JUDGE_USD:>6,.0f} a day\")\n",
+     "run": "uv run python w14/guard_cost.py"
+    }
+   },
+   "q": "What happens when the model provider goes down?",
+   "next": "The design holds. How does Zoe show that it can work in real life?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.7"
+  },
+  {
+   "h": "Cite a real design",
+   "body": "Zoe names a real system for a choice that she made.\n\n| System | Key choice | Result |\n|---|---|---|\n| [Genie of Uber](https://www.uber.com/en-NL/blog/genie-ubers-gen-ai-on-call-copilot/) (October 2024), an on-call assistant in Slack | Only sources that most engineers already had access to. Every answer cited a URL | Over 70,000 questions in 154 channels. Users rated 48.9% of the answers helpful |\n| [The follow-up of Uber](https://www.uber.com/blog/enhanced-agentic-rag/) (2025) | A golden set, a fixed test set of 100+ questions from experts. Tables stayed whole, and BM25 joined the vectors | Acceptable answers rose 27%, and incorrect advice fell 60%, both relative |\n| [Dropbox Dash](https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users) (April 2025), search across the apps of a company | Keyword search, chunking at query time and a reranker, not a pure vector index | Over 95% of queries under 1 to 2 seconds, with access controls on every result |\n| [The customer-service RAG of LinkedIn](https://arxiv.org/abs/2404.17723) (2024 paper), from w05d1 | A knowledge graph of past tickets and the links between them | Retrieval MRR rose 77.6%. The median time to resolve an issue fell 28.6% |\n\nBM25 is a classic keyword-search score. MRR (mean reciprocal rank) is higher when the first right result sits nearer the top. In Genie, four feedback buttons also fed a dashboard.\n\nThe lessons:\n\n- Uber: measure first, then repair ingestion before the prompt.\n- Dropbox: a latency budget can rule out the design that everyone expects. \"No vector database\" can be a strong answer.\n- LinkedIn: when the data has structure, keep it. The deeper section of w06d5 explains graph RAG and its cost.\n\nThen close in three lines:\n\n1. What you optimized for, with a number.\n2. The main risk.\n3. The main trade-off.",
+   "refs": [
+    {
+     "title": "Genie: Uber's gen AI on-call copilot (Uber Engineering, 2024)",
+     "url": "https://www.uber.com/en-NL/blog/genie-ubers-gen-ai-on-call-copilot/",
+     "kind": "read"
+    },
+    {
+     "title": "Enhanced agentic RAG (Uber Engineering, 2025)",
+     "url": "https://www.uber.com/blog/enhanced-agentic-rag/",
+     "kind": "read"
+    },
+    {
+     "title": "Building Dash: how RAG and AI agents help us meet the needs of businesses (Dropbox, 2025)",
+     "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+     "kind": "read"
+    },
+    {
+     "title": "Retrieval-augmented generation with knowledge graphs for customer service question answering (LinkedIn, 2024)",
+     "url": "https://arxiv.org/abs/2404.17723",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Compare your sketch with the cases",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w14/case_compare.py w14/designs/sketch-rag.md`.",
+     "Pick one MISS, and one case that you did not echo. Add a line for each to your sketch.",
+     "Run it again. The script only matches words, so judge each line yourself."
+    ],
+    "expect": "Ten checklist lines, each marked `yes` or `MISS`, and a count such as `4 of 10 items mentioned`. Then the five cases (Uber Genie, Dropbox Dash, LinkedIn, DoorDash, a large payments company), each marked `echoed` or `not yet`, with its lesson in one line."
+   },
+   "q": "How does Zoe show that the design can work in real life?",
+   "next": "A chatbot answers. An agent acts, and it can charge a customer twice. In w14d3, Zoe designs a platform that runs agents.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "16.7"
+  }
+ ],
+ "analogy": "A RAG chatbot at scale works like the path of a card authorization:\n\n- Each hop, from sign-in to the final check, gets a slice of the latency budget.\n- When the model provider times out, you fall back to a cached answer or to search results. Stand-in processing does the same when an issuer is down.\n- Re-indexing runs as a separate batch job, away from the live path.\n\nThe analogy breaks at correctness. Code can check if an authorization is right or wrong. A fluent answer can be quietly wrong. So you need evals, and a payment switch never needed them.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Back-of-envelope math for 1M conversations a day",
+  "steps": [
+   {
+    "say": "Say the traffic assumptions out loud, then turn them into calls per second. 1M conversations a day with 4 turns each make 4M model calls. A day has 86,400 seconds, so that is about 46 calls a second. Assume a peak of 3 times the average, so plan for about 140.",
+    "code": "CONVERSATIONS_PER_DAY = 1_000_000\nTURNS_PER_CONVERSATION = 4\nPEAK_FACTOR = 3\n# -> 4,000,000 model calls a day = 46/s average, 139/s at peak\n",
+    "lang": "python"
+   },
+   {
+    "say": "Estimate the tokens per call part by part. The fixed prefix (system prompt and tool definitions) takes about 2,000. Retrieved chunks take 3,000, and history takes 1,000. That is 6,000 in, plus about 300 out. Each part on its own line shows which part caching can remove. The prefix is the same on every call, so you can cache it. The chunks and the history change every time.",
+    "code": "PREFIX_TOKENS = 2_000     # system prompt + tool definitions\nCHUNK_TOKENS = 3_000      # retrieved chunks\nHISTORY_TOKENS = 1_000    # earlier turns\nOUTPUT_TOKENS = 300\n",
+    "lang": "python"
+   },
+   {
+    "say": "Price one call at example prices. Sonnet 5.5, a mid-size model, costs $2 per million input tokens and $10 per million output tokens. So one call costs 6,000 × $2/M plus 300 × $10/M, which is $0.015, or about $60,000 a day. Say the daily number, because it makes every trade-off real.",
+    "code": "Sonnet, no cache    $0.0150/call   $60,000/day   $1,800,000/30 days\n",
+    "lang": "text"
+   },
+   {
+    "say": "Pull two levers. Cache reads of the prefix cost $0.10 per million, and they bring a call to $0.0112. Then send 70% of turns to Haiku 5.5, the small and cheap tier, at $0.10 in and $0.50 out per million. The blend comes to about $0.0039 a call. That is about $15,500 a day, roughly four times cheaper than the start.",
+    "code": "Sonnet, cached prefix          $0.0112/call   $44,800/day\n70% Haiku, 30% cached Sonnet   $0.0039/call   $15,540/day\n",
+    "lang": "text"
+   },
+   {
+    "say": "Check the rate limit. Input is 24B tokens a day, about 16.7M a minute. The Start tier, the lowest standard tier, allows 2M a minute, so you are about 8 times over. A new account can start even lower, in the Evaluation tier. Cache reads do not count toward that limit, which brings the load down to 11.1M. The Start tier also caps spend at $500 a month. So one account at the Start tier cannot carry this load. Say so.",
+    "code": "Input tokens per minute: 16.67M, which is 8.3x the limit (11.11M counted with the prefix cached)\n-> ask for a higher tier, spread across regions or providers,\n   and put per-tenant budgets in a gateway\n",
+    "lang": "text"
+   },
+   {
+    "say": "Size the vectors. 10M chunks of 1,024 dimensions (numbers per embedding) take about 41 GB as float32, at 4 bytes per number. That is the `vector` type of pgvector, the Postgres extension for embeddings. As `halfvec`, at 2 bytes per number, they take about 20 GB. Both numbers come before the HNSW index, the graph that makes nearest-neighbor search fast. The index needs more space on top. These numbers tell you if one Postgres node is enough, or how large the vector pool of Oracle must be. The vector pool is the memory that Oracle Database sets aside for vectors.",
+    "code": "Vectors stored as vector (float32): 41.0 GB raw, before the HNSW index\nVectors stored as halfvec (float16): 20.6 GB raw, before the HNSW index\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w14/capacity.py",
+   "src": "# w14/capacity.py: back-of-envelope numbers for a support chatbot design round.\n#   uv run python w14/capacity.py\n#   uv run python w14/capacity.py --conversations 20000 --turns 6 --kb-tokens 150000 --solved 0.7\n# Every input is an ASSUMPTION you say out loud. Prices are example prices in dollars per million\n# tokens (input, output), from the Claude pricing page. Check the page before you trust them.\nimport argparse\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--conversations\", type=int, default=1_000_000, help=\"conversations a day\")\nap.add_argument(\"--turns\", type=int, default=4, help=\"model calls per conversation\")\nap.add_argument(\"--peak\", type=float, default=3, help=\"peak traffic over the average\")\nap.add_argument(\"--chunks\", type=int, default=10_000_000, help=\"chunks in the vector index\")\nap.add_argument(\"--kb-tokens\", type=int, default=5_000_000, help=\"size of the whole knowledge base\")\nap.add_argument(\"--solved\", type=float, default=0.6, help=\"share of conversations solved with no human\")\na = ap.parse_args()\n\nPREFIX_TOKENS = 2_000        # system prompt + tool definitions: the same on every call, so cacheable\nCHUNK_TOKENS = 3_000         # retrieved chunks\nHISTORY_TOKENS = 1_000       # earlier turns of this conversation\nOUTPUT_TOKENS = 300\nSMALL_MODEL_SHARE = 0.70     # share of turns the router sends to the small model\nITPM_LIMIT = 2_000_000       # Start-tier input tokens per minute for the 5.5 models\nDIMS = 1_024\nPRICES = {\"sonnet-5.5\": (2.00, 10.00), \"haiku-5.5\": (0.10, 0.50)}\nCACHE_READ = {\"sonnet-5.5\": 0.10}   # cache reads; this sketch ignores the smaller cost of cache writes\n\ncalls_day = a.conversations * a.turns\navg_rps = calls_day / 86_400\nin_tokens = PREFIX_TOKENS + CHUNK_TOKENS + HISTORY_TOKENS\n\n\ndef call_cost(model, cached_prefix=False):\n    \"\"\"Dollars for one model call.\"\"\"\n    p_in, p_out = PRICES[model]\n    fresh = in_tokens - (PREFIX_TOKENS if cached_prefix else 0)\n    dollars = fresh * p_in + OUTPUT_TOKENS * p_out\n    if cached_prefix:\n        dollars += PREFIX_TOKENS * CACHE_READ[model]\n    return dollars / 1_000_000\n\n\nplain = call_cost(\"sonnet-5.5\")\ncached = call_cost(\"sonnet-5.5\", cached_prefix=True)\nmixed = SMALL_MODEL_SHARE * call_cost(\"haiku-5.5\") + (1 - SMALL_MODEL_SHARE) * cached\n\nprint(f\"Traffic: {calls_day:,} model calls a day = {avg_rps:.1f}/s average, {avg_rps * a.peak:.1f}/s at peak\")\nprint(f\"Tokens per call: {in_tokens:,} in, {OUTPUT_TOKENS} out\\n\")\nfor name, c in [(\"Sonnet, no cache\", plain), (\"Sonnet, cached prefix\", cached),\n                (\"70% Haiku, 30% cached Sonnet\", mixed)]:\n    print(f\"{name:<30} ${c:.4f}/call  ${c * calls_day:>9,.0f}/day  ${c * calls_day * 30:>11,.0f}/30 days\")\nprint(f\"Cost per solved conversation ({a.solved:.0%} solved, mixed setup): ${mixed * a.turns / a.solved:.4f}\")\n\nitpm = in_tokens * calls_day / 1_440\nitpm_counted = (in_tokens - PREFIX_TOKENS) * calls_day / 1_440   # cache reads do not count toward ITPM\nprint(f\"\\nInput tokens per minute: {itpm / 1e6:.2f}M, which is {itpm / ITPM_LIMIT:.1f}x the limit \"\n      f\"({itpm_counted / 1e6:.2f}M counted with the prefix cached)\")\n\nfor kind, bytes_per_dim in [(\"vector (float32)\", 4), (\"halfvec (float16)\", 2)]:\n    gb = a.chunks * (bytes_per_dim * DIMS + 8) / 1e9\n    print(f\"Vectors stored as {kind}: {gb:.1f} GB raw, before the HNSW index\")\nif a.kb_tokens < 200_000:\n    print(f\"\\nThe whole knowledge base is {a.kb_tokens:,} tokens, under about 200K: try one cached prompt before RAG.\")\n",
+   "run": "uv run python w14/capacity.py"
+  },
+  {
+   "lang": "python",
+   "title": "w14/timebox.py",
+   "src": "# w14/timebox.py: a talking timer for design sketches and mock rounds. Ctrl+C ends a phase early.\n#   uv run python w14/timebox.py sketch-rag       10 minutes on the chatbot prompt of w14d2\n#   uv run python w14/timebox.py sketch-agent     10 minutes on the agent platform prompt of w14d3\n#   uv run python w14/timebox.py design --prompt \"Design an internal search assistant ...\"   45 minutes\n#   Add --name agent-design to write w14/designs/agent-design.md instead of design.md.\n# Add --speed 60 to preview a plan (one minute passes in one second) and --quiet to mute the voice.\nimport argparse\nimport shutil\nimport subprocess\nimport sys\nimport time\nfrom datetime import date\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nPLANS = {  # name -> (prompt, [(minutes, label, what to do)]). The sketches squeeze the 50-minute plan of w14d2.\n    \"sketch-rag\": (\"Design a support chatbot for a card bill-pay product, at 1M conversations a day.\", [\n        (1.5, \"Clarify\", \"three questions, and the answers you will assume\"),\n        (1.5, \"Numbers\", \"calls per second, tokens per call, dollars per day\"),\n        (3, \"Path\", \"the request path and the offline paths; mark where permissions are checked\"),\n        (2, \"Failures and evals\", \"three fallbacks; two offline and two online metrics\"),\n        (2, \"Close\", \"one deep-dive pick, then: target with a number, main risk, main trade-off\")]),\n    \"sketch-agent\": (\"Design a platform where many teams run agents that can schedule payments.\", [\n        (1.5, \"Clarify\", \"who brings the agents, which tools, which actions move money\"),\n        (1.5, \"Numbers\", \"runs per second, steps per run, dollars per run\"),\n        (3, \"One run\", \"where state lives, the tool gateway, the approval step\"),\n        (2, \"Safety\", \"credentials, the Rule of Two, sandboxing, budgets in code\"),\n        (2, \"Close\", \"traces and evals, then: target, main risk, main trade-off\")]),\n    \"design\": (\"Your prompt (pass it with --prompt).\", [\n        (6, \"Clarify\", \"requirements, and the numbers you will assume\"),\n        (4, \"Frame\", \"the AI task, and what stays plain code\"),\n        (9, \"Path\", \"the request path, plus the ingestion and eval paths\"),\n        (14, \"Deep dive\", \"the one part that decides success\"),\n        (7, \"Stress test\", \"a provider outage and a traffic spike\"),\n        (5, \"Close\", \"target with a number, main risk, main trade-off\")]),\n}\n\n\ndef say(text, quiet=False):\n    \"\"\"Print a line, and speak it with macOS's built-in `say` when it exists.\"\"\"\n    print(text, flush=True)\n    if not quiet and shutil.which(\"say\") and sys.stdout.isatty():\n        subprocess.Popen([\"say\", text])\n\n\ndef run_plan(phases, speed=1.0, quiet=False):\n    \"\"\"Run each (minutes, label, task) phase on the clock. Returns the minutes used per phase.\"\"\"\n    used = []\n    for n, (minutes, label, task) in enumerate(phases, 1):\n        say(f\"\\n[{n}/{len(phases)}] {label}, {minutes:g} min: {task}\", quiet)\n        start, end = time.monotonic(), time.monotonic() + minutes * 60 / speed\n        try:\n            while (left := end - time.monotonic()) > 0:\n                if sys.stdout.isatty():\n                    print(f\"\\r  {int(left * speed) // 60:02d}:{int(left * speed) % 60:02d} left \", end=\"\", flush=True)\n                time.sleep(min(1 / speed, left))\n        except KeyboardInterrupt:\n            print(\"\\n  (phase ended early)\")\n        used.append(round((time.monotonic() - start) * speed / 60, 1))\n    say(\"\\nTime. Pens down.\", quiet)\n    return used\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"plan\", choices=PLANS)\n    ap.add_argument(\"--prompt\", help=\"your own design prompt\")\n    ap.add_argument(\"--speed\", type=float, default=1.0)\n    ap.add_argument(\"--quiet\", action=\"store_true\")\n    ap.add_argument(\"--name\", help=\"notes file name in w14/designs/ (default: the plan name)\")\n    args = ap.parse_args()\n    prompt, phases = PLANS[args.plan]\n    prompt = args.prompt or prompt\n    notes = HERE / \"designs\" / f\"{args.name or args.plan}.md\"\n    if not notes.exists():                       # one heading per phase; write under them as you go\n        notes.parent.mkdir(exist_ok=True)\n        notes.write_text(f\"# {prompt}\\n\\n{date.today()}\\n\\n\" + \"\".join(f\"## {p[1]}\\n\\n\" for p in phases))\n    print(f\"Prompt: {prompt}\\nWrite in {notes.relative_to(HERE.parent)} (open it with: code {notes.relative_to(HERE.parent)})\")\n    used = run_plan(phases, args.speed, args.quiet)\n    for (minutes, label, _), u in zip(phases, used):\n        print(f\"  {label:<20} planned {minutes:>4g} min, used {u:>4g}\")\n    print(f\"Next: uv run python w14/case_compare.py {notes.relative_to(HERE.parent)}\")\n",
+   "run": "uv run python w14/timebox.py sketch-rag"
+  },
+  {
+   "lang": "python",
+   "title": "w14/case_compare.py",
+   "src": "# w14/case_compare.py: compare your design notes with the design checklist and case studies.\n#   uv run python w14/case_compare.py w14/designs/sketch-rag.md\n#   uv run python w14/case_compare.py w14/designs/sketch-agent.md --kind agent\n# It only matches words, so treat every line as a prompt to look, not as a grade.\nimport argparse\nimport json\nimport re\nfrom pathlib import Path\n\nap = argparse.ArgumentParser()\nap.add_argument(\"notes\")\nap.add_argument(\"--kind\", choices=[\"rag\", \"agent\"], help=\"default: guessed from the file name\")\nargs = ap.parse_args()\nkind = args.kind or (\"agent\" if \"agent\" in args.notes else \"rag\")\ndata = json.loads((Path(__file__).parent / \"design_checklist.json\").read_text(encoding=\"utf-8\"))[kind]\ntext = Path(args.notes).read_text(encoding=\"utf-8\").lower()\n\n\ndef found(pattern):\n    return re.search(pattern, text) is not None\n\n\nhits = 0\nprint(f\"Checklist ({kind}):\")\nfor item, pattern in data[\"checklist\"]:\n    hits += found(pattern)\n    print(f\"  {'yes ' if found(pattern) else 'MISS'}  {item}\")\nprint(f\"  {hits} of {len(data['checklist'])} items mentioned\\n\\nCase studies from the lesson:\")\nfor name, pattern, lesson in data[\"cases\"]:\n    print(f\"  {'echoed' if found(pattern) else 'not yet':<8} {name}: {lesson}\")\nprint(\"\\nPick one MISS and one case you did not echo. Add a line for each to your notes.\")\n",
+   "run": "uv run python w14/case_compare.py w14/designs/sketch-rag.md"
+  },
+  {
+   "lang": "json",
+   "title": "w14/design_checklist.json",
+   "src": "{\n \"rag\": {\n  \"checklist\": [\n   [\"numbers: calls per second and dollars\", \"per second|/s\\\\b|qps|\\\\$|dollars|per day\"],\n   [\"permission filter inside retrieval\", \"filter.{0,40}(retriev|query|search)|(retriev|query|search).{0,40}filter|tenant|acl\"],\n   [\"offline ingestion and re-indexing\", \"ingest|re-?index|embed.{0,20}(job|batch|offline)\"],\n   [\"a router or a small model\", \"router|route|small model|haiku|classifier\"],\n   [\"caching, and which kind\", \"cache|caching\"],\n   [\"fallbacks when a part fails\", \"fallback|fail ?over|circuit|degraded|timeout\"],\n   [\"a human handoff\", \"human|handoff|hand off|escalat\"],\n   [\"offline evals\", \"recall@|recall|faithful|golden|labeled|labelled\"],\n   [\"online evals\", \"handoff rate|hand-off rate|escalation rate|refusal rate|per solved|per success|thumbs|feedback\"],\n   [\"a close with risk and trade-off\", \"trade-?off\"]\n  ],\n  \"cases\": [\n   [\"Uber Genie\", \"access|cite|citation|feedback|golden\", \"index only what users may read, cite every answer, build a golden set\"],\n   [\"Dropbox Dash\", \"keyword|bm25|latency budget|no vector\", \"a latency budget can rule out the expected design\"],\n   [\"LinkedIn customer-service RAG\", \"graph|structure|ticket\", \"keep the structure in the data\"],\n   [\"DoorDash support bot\", \"two-tier|cheap check|judge\", \"a cheap check on every answer, the judge only when it flags\"],\n   [\"A large payments company\", \"human|handoff|escalat\", \"a working path to a human\"]\n  ]\n },\n \"agent\": {\n  \"checklist\": [\n   [\"numbers: runs, steps and dollars per run\", \"per second|/s\\\\b|per run|\\\\$|steps\"],\n   [\"durable runs that resume\", \"temporal|durable|workflow|resume|replay|checkpoint\"],\n   [\"idempotency keys on writes\", \"idempot|key\"],\n   [\"a tool gateway with scoped credentials\", \"gateway|scoped|credential|least privilege|allow-?list\"],\n   [\"approval for risky actions\", \"approv|human|signal\"],\n   [\"prompt injection: the Rule of Two\", \"rule of two|trifecta|untrusted|injection\"],\n   [\"a sandbox for code\", \"sandbox|microvm|gvisor|no network|egress\"],\n   [\"budgets checked in code\", \"budget|cap|limit|kill switch\"],\n   [\"loop detection\", \"loop|repeat\"],\n   [\"traces and replay\", \"trace|span|otel|opentelemetry|replay\"],\n   [\"evals per step and pass^k\", \"pass\\\\^|pass\\\\^k|eval\"]\n  ],\n  \"cases\": [\n   [\"Anthropic research system\", \"orchestrat|subagent|parallel|plan\", \"parallel agents for broad research; the plan lives outside the context\"],\n   [\"Spotify Honk\", \"container|verif|judge|small box\", \"a small box, and code checks before a person reviews\"],\n   [\"Shopify Sidekick\", \"just-in-time|jit|tool count|simulat|kappa\", \"tool count is a scaling limit; judges tuned against humans\"],\n   [\"PocketOS incident\", \"scoped|token|least privilege\", \"an over-scoped token let an agent delete production\"],\n   [\"Temporal human-in-the-loop\", \"signal|timeout|expire\", \"the approval waits on a Signal, and silence never approves\"]\n  ]\n }\n}\n",
+   "run": "(read by w14/case_compare.py)"
+  }
+ ],
+ "kotlin": "In a design round, you can name a JVM stack with confidence. Check the current docs for exact names before you rely on them.\n\n- Service: a Quarkus LangChain4j `@RegisterAiService` with a retrieval augmentor.\n- Quick start: [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) uses chunks of 300 tokens and the top 5 by default. Its default store lives in memory, so swap it for production.\n- Vectors: the `PgVectorEmbeddingStore` of LangChain4j ([RAG tutorial](https://docs.langchain4j.dev/tutorials/rag)) builds no index unless you turn one on. In Oracle 26ai, size the vector pool, which [defaults to 0](https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/VECTOR_MEMORY_SIZE.html).\n- Reranking: [the reranking config of Quarkus](https://docs.quarkiverse.io/quarkus-langchain4j/dev/reranking.html).\n\nA \"why the JVM\" line of 20 seconds: \"Our payments, auth and audit already run on the JVM. Quarkus gives me typed AI services and tracing. I prototype evals in Python, where the tools are better.\"",
+ "mistake": "The usual mistake: you draw boxes before numbers and permissions. You draw \"a vector database, then the model\", and you add \"we filter the answer\" at the end. That design leaks data or breaks the budget, and the interviewer sees it. Instead:\n\n- Clarify and do the math first.\n- Put the permission filter inside the retrieval query.\n- Name the eval plan before the deep dive.",
+ "tie_in": "Your payments habits are design answers here:\n\n- A timeout per hop.\n- A circuit breaker per provider.\n- Card numbers kept out of prompts and logs, as in w10d4.",
+ "task": {
+  "title": "Design a different bot in 45 minutes",
+  "steps": [
+   "Take this prompt: an internal search assistant for the operations staff of a made-up bank. There are 5,000 employees and 2 million documents. Each department can see only its own documents.",
+   "Start the clock for 45 minutes: `uv run python w14/timebox.py design --prompt \"Internal search for bank operations staff\"`. It writes your notes file, `w14/designs/design.md`.",
+   "Write five clarifying questions, and the answers that you assume.",
+   "Run `w14/capacity.py` with flags for your assumptions (`--conversations`, `--turns`, `--chunks`, `--kb-tokens`). Note the calls per second, the cost per day and the vector storage.",
+   "Draw the request path, and mark exactly where the department filter runs.",
+   "Pick one deep dive and write half a page on it. Then list three failure modes and the fallback for each one.",
+   "Write the eval plan (two offline metrics and two online metrics) and the close of three lines.",
+   "Run `uv run python w14/case_compare.py w14/designs/design.md` and fix one MISS.",
+   "Record yourself as you give the whole design in 10 minutes (QuickTime Player, File, New Audio Recording). Commit: `git add -A && git commit -m \"w14d2\"`."
+  ],
+  "hints": [
+   "Internal users make far fewer calls than a public bot, so cost is maybe not the hard part. Permissions are the hard part.",
+   "Check if the documents of one department fit under about 200,000 tokens. If they fit, a cached prompt per department can beat a vector index.",
+   "Genie of Uber and Dropbox Dash are close to this prompt. Read how each one handled access before you draw yours."
+  ],
+  "done_when": "You are done when one page holds all of these: your numbers, a request path with the filter marked, a deep dive and fallbacks. It also holds an eval plan and a close of three lines."
+ },
+ "explain_back": {
+  "prompt": "In 3 to 4 sentences, tell a teammate why the permission check goes inside retrieval. Then say what the cost per successful answer shows that the cost per call hides.",
+  "answer": "If the filter runs inside the retrieval query, text that the user cannot see never reaches the model, so it cannot leak into an answer. A prompt rule or a check after generation can fail quietly. The cost per call can look cheap while many answers fail and go to people. The cost per successful answer divides total spend by the answers that actually helped, so it shows if the bot pays for itself."
+ },
+ "recap": [
+  "Use a time plan: clarify, frame, request path, deep dive, stress test, close.",
+  "Say every number as an assumption, then do the math out loud.",
+  "Under about 200K tokens of knowledge, a cached prompt can replace retrieval.",
+  "Permission filters run inside retrieval, before the model sees any text.",
+  "A cached prefix and a small model for most turns cut the cost about four times.",
+  "Name fallbacks, a human handoff and an eval plan before anyone asks."
+ ],
+ "check": [
+  {
+   "q": "A legal FAQ bot answers from 150,000 tokens of policy. The policy changes once a month, and the bot gets 2,000 questions a day. What is a strong first design?",
+   "options": [
+    "A vector database with hybrid search and a reranker, so that each question reads only a few chunks",
+    "Fine-tune a model on the policy text, and retrain it each month when the policy changes",
+    "Put the whole policy in a cached prompt, and measure before you add retrieval",
+    "A multi-agent system that splits the policy by chapter, with one agent for each chapter"
+   ],
+   "answer": 2,
+   "why": "Under about 200K tokens, Anthropic suggests the whole text in a cached prompt. Add retrieval only if measurement shows a need."
+  },
+  {
+   "q": "Your guardrail model adds 600 ms to every answer. What does the design of DoorDash suggest?",
+   "options": [
+    "A cheap similarity check on every answer, and the LLM judge only when it flags",
+    "Remove the guardrails, and rely on clear rules in the system prompt to keep answers safe",
+    "Run the heavy judge after the answer goes out, and correct the bad answers later",
+    "Use a bigger and more accurate guardrail model, to cut the false alarms that slow it"
+   ],
+   "answer": 0,
+   "why": "The check of DoorDash runs the cheap test always and the expensive one only on flagged answers, like fraud scoring that runs rules first."
+  },
+  {
+   "q": "The interviewer suggests a cache of answers to similar questions, to save money. What is the best reply?",
+   "options": [
+    "Agree, because a semantic cache is free speed: similar questions get the same answer, so the risk is low",
+    "Refuse all caching: every cache is unsafe for model answers, and even prompt caching leaks the data of one user to another",
+    "Cache whole conversations by user id, so that each user gets fast answers to the questions they asked before",
+    "Only for generic FAQs, with a strict match threshold, never for account answers; use prompt caching for the shared prefix"
+   ],
+   "answer": 3,
+   "why": "A semantic cache is the least reliable kind, because a bad match returns a wrong answer. Prompt caching is exact, and the model still writes a fresh answer."
+  }
+ ],
+ "deeper": {
+  "minutes": 14,
+  "body": "Interviewers push on these numbers. Here are the sources, so that you can defend each one.\n\nRetrieval settings. A larger top-k raises recall. It also adds tokens and latency, and more chunks that distract the model. [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) lists the metrics to name:\n\n- recall@k: did the right chunk make the top k?\n- precision@k: how much of the top k was useful?\n- MRR or NDCG, when the order inside the top k matters.\n\nLatency targets. The same page uses an end-to-end target of 800 ms as an example. A target that tight forces three moves:\n\n- a small routing model\n- caching where it is safe\n- tool calls that run in parallel\n\nRate limits. [The rate-limit docs of Claude](https://platform.claude.com/docs/en/api/rate-limits) give these Start-tier limits for Sonnet 5.5 and Haiku 5.5:\n\n- 4,000 requests a minute\n- 2M input tokens a minute\n- 400K output tokens a minute\n\nCache reads do not count toward the input limit, which is one more reason to cache the prefix. The Start tier also has a spend cap of $500 a month. [Batch processing](https://platform.claude.com/docs/en/about-claude/pricing) costs 50% less, so put re-embedding and nightly eval runs there.\n\nVector storage. [pgvector](https://github.com/pgvector/pgvector) stores a `vector` row in 4 bytes per dimension plus 8, and a `halfvec` row in 2 bytes per dimension plus 8. Its HNSW index on `vector` stops at 2,000 dimensions (4,000 for `halfvec`). In Oracle 26ai, the HNSW index lives in a [vector pool that defaults to 0](https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/VECTOR_MEMORY_SIZE.html), so someone must size it.\n\nWhen retrieval stays. Context windows of a million tokens tempt people to drop RAG. On [TWIML #769](https://twimlai.com/go/769) (June 2026), a team that builds tools for tax law explains why they kept it. Their answers need correct citations that survive review by experts. So their system mixes several parts:\n\n- retrieval\n- reasoning models\n- review steps by experts\n- plain, deterministic code\n\nLast, be honest about the limits of these numbers. None of the design sources publish real latency or traffic targets beyond that example of 800 ms. Every number in this lesson is an assumption. That is normal, if you say so."
+ },
+ "sources": [
+  {
+   "title": "Generative AI system design interviews (PracHub, 2026)",
+   "url": "https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production"
+  },
+  {
+   "title": "Building a generative AI platform (Chip Huyen, 2024)",
+   "url": "https://huyenchip.com/2024/07/25/genai-platform.html"
+  },
+  {
+   "title": "Path to high-quality LLM-based Dasher support automation (DoorDash Engineering, 2024)",
+   "url": "https://careersatdoordash.com/?p=12568"
+  },
+  {
+   "title": "Pricing (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d4",
+   "idea": "RAG splits your documents into chunks ahead of time and stores an embedding for each chunk in a vector database. At question time, it puts the closest chunks into the prompt."
+  },
+  {
+   "id": "w02d1",
+   "idea": "A token is a small piece of text, about three quarters of an English word. Models read, write and bill text in tokens."
+  },
+  {
+   "id": "w06d2",
+   "idea": "Reranking takes the top results of a fast search and scores each one again with a slower, more careful model. The best chunks move to the top."
+  },
+  {
+   "id": "w10d5",
+   "idea": "Model routing sends easy requests to a cheap model and hard requests to a strong model. Prompt caching reuses the processed start of a prompt at a steep discount."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How to split the 50 minutes",
+   "Which questions and which numbers come first",
+   "Where the permission filter goes, and why",
+   "Which part to explain in depth",
+   "What to do when parts fail",
+   "Which real designs to cite"
+  ],
+  "steps": [
+   {
+    "t": "Fifty minutes on a clock",
+    "sec": 0,
+    "b": "The interviewer wants a support chatbot for one million conversations a day. Many people draw boxes at once, and then the clock runs out. So Zoe plans her minutes first, and she keeps time for failures.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A time plan leaves room for failures and evals."
+    ]
+   },
+   {
+    "t": "Questions, then the math",
+    "sec": 1,
+    "b": "Zoe asks first: does the bot only answer, or can it move money? Then she does the math out loud: about 46 calls each second. With no cache, the model costs $60,000 a day. A cache and a small model for most calls make it about four times cheaper.",
+    "c": [
+     "tip",
+     "Tip",
+     "Say each number as an assumption."
+    ]
+   },
+   {
+    "t": "The filter goes inside",
+    "sec": 2,
+    "b": "Now one message comes in, and the service checks who sent it. The search looks only at texts that this customer may see. So the model never reads a text of another customer. A second path runs offline, and it brings each changed document into the search.",
+    "c": [
+     "warn",
+     "The trap",
+     "A line in the prompt is only a request. Put the filter inside the search."
+    ]
+   },
+   {
+    "t": "Go deep on one part",
+    "sec": 3,
+    "b": "The interviewer asks for one deep part, and Zoe picks the search. If the right text never arrives, no prompt can save the answer. So she searches by words and by meaning, and she ranks the best 50 again.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Measure the search before you touch the prompt."
+    ]
+   },
+   {
+    "t": "When parts fail",
+    "sec": 4,
+    "b": "Then the interviewer turns the model off. The service stops its calls for a while, and it tries a second provider. If that fails too, the customer still gets the search results. And a customer can always reach a person.",
+    "c": [
+     "warn",
+     "Rule",
+     "Always keep a way to a person."
+    ]
+   },
+   {
+    "t": "Cite a real design",
+    "sec": 5,
+    "b": "At the end, Zoe names real systems that made the same choices. Dropbox chose keyword search, and most of its searches took under two seconds. Uber measured first, and then it repaired its documents before the prompt. She closes in three lines: a number, a risk and a trade-off.",
+    "c": [
+     "next",
+     "Rule",
+     "Close with a number, a risk and a trade-off."
+    ]
+   }
+  ]
+ },
+ "lead": "Zoe sits in a system design round. The interviewer wants a support chatbot for 1M conversations a day, and she has 50 minutes. If she draws boxes at once, she has no time left for failures and tests.",
+ "form": "one-video",
+ "video": "w14d2-concept"
+}

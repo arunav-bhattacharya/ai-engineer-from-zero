@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "Mia waits for an answer",
+   "text": "Mia opens the help chat of her bill app, and she types a question. When does AutoPay run?\n\nHer question goes to your server, and your server asks a model. The model needs about two seconds for the full answer. Two seconds feel long to Mia, because her screen stays empty.\n\nSo your server can send the answer piece by piece. But then a new problem comes. What does Mia see when the model stops in the middle?\n\nKeep that question in mind. We come back to it."
+  },
+  {
+   "title": "Two endpoints, one bot",
+   "text": "The server has two endpoints for the same bot, because the bot has two kinds of readers.\n\nMia is the first kind. She is a person, and she reads while the words arrive. For her, the server sends a stream. On our test Mac, the first word came after fifty-seven milliseconds.\n\nA billing service is the second kind. It cannot use half an answer, so it calls the other endpoint. That endpoint waits for the model, and then it sends one complete J S O N object. This took two point one seconds.\n\nBoth endpoints check the question first. If the question is empty or too long, the server refuses it, and the model never runs. Each request also gets an id of its own. You need that id later, when something fails.\n\nSo this is the first rule. Stream for people. Send one complete object to services."
+  },
+  {
+   "title": "One answer, many events",
+   "text": "Now follow the answer on its way to Mia.\n\nThe whole answer is one H T T P response that stays open. Inside it, the server sends small messages, and each message is an event. The first event says start, and it carries the request id. Then twenty-three events carry the words, one small piece in each. The last event says done.\n\nThis format has a name: server-sent events. Fast A P I, the Python web framework of this lesson, supports it directly. It also tells caches and proxies not to hold the words back.\n\nBut Mia can close the page before the end. Then nobody reads the answer, and each new word still costs time or money. So the server must stop the model.\n\nWe measured this. A full answer took almost twenty seconds. When the reader left after twenty events, the model stopped after half a second.\n\nIf the reader leaves, stop the model."
+  },
+  {
+   "title": "Failed after the 200",
+   "text": "Now the question from the start. The connection to the model breaks after eight pieces. Mia reads the first half of a sentence, and then nothing more comes.\n\nPause, and make a guess. Which status code does her browser get?\n\nIt gets two hundred, the code for success. The status goes out first, before the first word. After that, the server cannot change it. Your access log says two hundred too, so the failure hides there.\n\nSo the server must report the failure inside the stream. It sends one more event, with the name error. That event has a short message for Mia, and the request id. The server log has the same id, so you can find the failed request.\n\nNow the browser has a simple test. A good answer ends with done. A failed answer ends with error. If neither comes, the connection broke, and that is also a failure.\n\nA two hundred on a stream says only that the stream started."
+  },
+  {
+   "title": "One layer retries",
+   "text": "Next, the model is busy, and it refuses the call. A second try can help. But which part of your system makes it?\n\nThe client library of the model tries again by itself, three times in all. Around it, many teams run a workflow tool such as Temporal, and that tool also tries again. In our test, the outer loop started the call five times.\n\nFive times three is fifteen. One question from Mia became fifteen calls to a model that was already busy.\n\nSo choose one layer. Turn off the retries in the library, and leave them to the outer tool. Then only five calls are left. Also give the outer tool a limit, because Temporal has none by default.\n\nAnd do not retry every error. A busy model is worth a second try. A request that is too large fails each time."
+  },
+  {
+   "title": "The same rule on Quarkus",
+   "text": "Perhaps your team runs Quarkus, and not Fast A P I. This part comes from the documentation, because we did not run it.\n\nThe design stays the same. The endpoint returns a stream of items. When the model fails, your usual error handler does not run, because a part of the answer is already on its way. So the stream itself must catch the failure. It sends Mia one last item with the error."
+  },
+  {
+   "title": "What to remember",
+   "text": "Mia asked one question, and your server needs four rules to answer it well.\n\nStream for people, and send one complete object to services. Stop the model when the reader leaves. Report a failure inside the stream, because the status is already gone. And let only one layer retry.\n\nNow go to the lab on the page. Cut a stream on purpose, and read what the client gets."
+  }
+ ]
+}

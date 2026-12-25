@@ -1,0 +1,310 @@
+{
+ "slug": "w04d6-concept",
+ "lesson": "w04d6",
+ "title": "Cutting hallucination",
+ "claim": "Give the model sources and a way out, and let code check each quote before anyone reads the answer.",
+ "idea": "The bot of a bill app names a late fee that nobody gave it. A newspaper has the same problem: a reporter with an empty desk can only write what sounds right. So the editor gives him the papers and lets him say what they do not say, and a fact checker looks for each quote. In the app, the model is the reporter and your code is the fact checker.",
+ "map": [
+  [
+   "The model",
+   "The reporter"
+  ],
+  [
+   "The sources in the prompt",
+   "The papers of the bus company"
+  ],
+  [
+   "The rules in the prompt",
+   "The words of the editor"
+  ],
+  [
+   "The check of quotes in code",
+   "The fact checker"
+  ]
+ ],
+ "limits": [
+  "A reporter usually knows when a quote is invented. A model often does not. Step 11 says it.",
+  "The tool for exact values, the fixed list and the three counts have no partner at the newspaper. They are flat.",
+  "The late fee, the policy and the costs of step 6 are the examples of the page."
+ ],
+ "poster": "10.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "A sure answer, made up",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The bill app. The question, the answer, and an empty place where the policy must be.",
+   "lines": [
+    "Helen opens the bot of her bill app, and she asks: what is your late fee?",
+    "The bot answers at once.",
+    "The late fee is twenty-nine dollars.",
+    "The answer sounds sure.",
+    "But nobody gave the bot a fee policy, so the model made up the amount."
+   ]
+  },
+  {
+   "title": "True or made up?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two answers that look the same. Only one has a source.",
+   "lines": [
+    "Helen cannot know this, because a made-up answer sounds the same as a true one.",
+    "So how do you stop a bot that guesses, before Helen reads the guess?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Why a model guesses",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Left: the next word and its chances. Right: a student in an exam.",
+   "lines": [
+    "A model writes the most likely next words.",
+    "It does this also when it does not know the facts.",
+    "Such an answer has a name: a hallucination.",
+    "It is fluent, but no source supports it.",
+    "Why does a model guess?",
+    "Think of an exam where an empty answer gets zero points.",
+    "A student who guesses gets a better score than a student who leaves the answer empty.",
+    "Open AI says that training rewards models in the same way."
+   ]
+  },
+  {
+   "title": "Where to expect it",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three places, and what you can and cannot do.",
+   "lines": [
+    "Expect a made-up answer when your prompt has a gap, as in the case of Helen.",
+    "Expect it also for exact values and rare facts.",
+    "You can reduce this a lot, but you cannot remove it.",
+    "A fluent answer is not a checked answer."
+   ]
+  },
+  {
+   "title": "A bot promised a discount",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The chat of the airline, the real policy, the order of the tribunal.",
+   "lines": [
+    "A made-up answer can cost real money.",
+    "The chatbot of Air Canada talked to a customer after a death in the family.",
+    "It said: book a flight first, and ask for the discount later.",
+    "The real policy did not allow this.",
+    "A tribunal ordered the airline to pay about six hundred fifty Canadian dollars, plus fees."
+   ]
+  },
+  {
+   "title": "A check costs less",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The report with made-up quotes, then the promise to Helen, then two costs on one scale.",
+   "lines": [
+    "Deloitte in Australia gave the government a report with quotes that an AI made up.",
+    "It paid back almost ninety-eight thousand dollars.",
+    "Now think of Helen again.",
+    "If your bot promises her that she pays no late fee, your company may have to keep that promise.",
+    "A check is cheap next to a promise that you must keep."
+   ]
+  },
+  {
+   "title": "A reporter needs papers",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The newsroom. An empty desk, then the editor with the papers and her two rules.",
+   "lines": [
+    "Helen reads the newspaper of her town each morning.",
+    "One day, a reporter must write about the new price of the bus.",
+    "With an empty desk, he can only write what sounds right.",
+    "So the editor gives him the papers of the bus company.",
+    "She says: write only what is in these papers.",
+    "And if the papers do not say it, write that they do not say it."
+   ]
+  },
+  {
+   "title": "Give the model the facts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The prompt fills: the source with its id, the rule. Then the answer with the source.",
+   "lines": [
+    "You can take away the reason to guess.",
+    "This needs two things.",
+    "First, give the model the facts.",
+    "Your code puts the fee policy into the prompt, and each piece of the policy gets an id.",
+    "Then you tell the model to answer only from these sources.",
+    "This is called grounding.",
+    "Now Helen gets the real fee of the example, thirty dollars, and the model names the source."
+   ]
+  },
+  {
+   "title": "Give the model a way out",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The exact words, the question about euros, the code, a person, the log.",
+   "lines": [
+    "Second, give the model a way out.",
+    "Tell it the exact words to use when the sources do not answer the question.",
+    "For example: I do not have that information.",
+    "Helen asks if she can pay in euros, and no source covers that.",
+    "The bot uses the exact words.",
+    "Your code finds them, and it sends Helen to a person.",
+    "Log each of these cases.",
+    "They show you which documents you must write next."
+   ]
+  },
+  {
+   "title": "The fact checker",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same newsroom with a second desk. One quote gets a mark, one stops the text.",
+   "lines": [
+    "A newspaper has one more person: the fact checker.",
+    "The reporter gives her his text, with two quotes from the papers.",
+    "She looks for each quote in the papers, word for word.",
+    "She finds the first quote, so it gets a green mark.",
+    "The second quote is not in the papers, so the text does not go to print.",
+    "The readers never see it."
+   ]
+  },
+  {
+   "title": "Each person in your app",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "Four rows: the person at the left, the part of the app at the right.",
+   "lines": [
+    "Now give each person a place in your app.",
+    "The reporter is the model.",
+    "The papers of the bus company are your sources.",
+    "The words of the editor are the rules in your prompt.",
+    "The fact checker is your code.",
+    "One thing is different: a reporter usually knows when he invents a quote.",
+    "A model often does not know it, so your code must check each time."
+   ]
+  },
+  {
+   "title": "Quotes first, then the answer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The reply with its quotes, the search in the sources, two ways out.",
+   "lines": [
+    "How do you know that the model read the sources?",
+    "Ask it for short, exact quotes first, and for the answer after them.",
+    "Then your code searches for each quote in the sources.",
+    "If each quote is in the sources, Helen sees the answer.",
+    "If one quote is not there, your code blocks the answer.",
+    "Then Helen gets the honest reply: I do not have that information."
+   ]
+  },
+  {
+   "title": "Ask for short quotes",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A real quote and one with other words, and what the check says.",
+   "lines": [
+    "Ask for short quotes.",
+    "A model often changes some words in a long quote, and then the check fails.",
+    "Check every quote in code before anyone sees the answer."
+   ]
+  },
+  {
+   "title": "Temperature zero does not help",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The advice, crossed out, and the same wrong answer three times.",
+   "lines": [
+    "Some old advice says: set the temperature to zero, and the bot does not invent facts.",
+    "Temperature is the setting for how random each word is.",
+    "The advice does not work.",
+    "With zero, the bot repeats the same wrong answer more often."
+   ]
+  },
+  {
+   "title": "Exact values come from a tool",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Helen, the model, the tool, the system, and back.",
+   "lines": [
+    "For exact values, use another way.",
+    "When Helen asks for her amount, a tool reads it from your system.",
+    "A tool is a function that the model asks your code to run.",
+    "The model writes only the sentence around it."
+   ]
+  },
+  {
+   "title": "Two more checks",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Left: a fixed list. Right: the same question three times.",
+   "lines": [
+    "Two more checks help.",
+    "Let your code reject each label that is not on a fixed list.",
+    "And ask the same question several times.",
+    "If the answers disagree, the model is not sure.",
+    "Exact values come from your systems, never from the model."
+   ]
+  },
+  {
+   "title": "A test with three counts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four questions with the right answer, then the three counts.",
+   "lines": [
+    "Build a small test set where you know the right answers.",
+    "Add some questions that no source covers.",
+    "Then count three results.",
+    "The first is correct.",
+    "The second is abstained: the bot said \"I do not know\", but the sources had the answer.",
+    "The third is wrong."
+   ]
+  },
+  {
+   "title": "Two models, one quiz",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two bars with the same scale. The wrong part stays open.",
+   "lines": [
+    "Open AI compared two models on a quiz of facts.",
+    "One said \"I do not know\" on about half of the questions.",
+    "The other almost never did.",
+    "Both had nearly the same share of right answers.",
+    "Pause, and make a guess.",
+    "How much of the quiz did the second model get wrong?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Sure, and mostly wrong",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The wrong parts of the two bars, then the bot that refuses all.",
+   "lines": [
+    "It was wrong on seventy-five percent of the questions.",
+    "The careful model was wrong on twenty-six percent.",
+    "Push the wrong count down, and watch the abstained count also.",
+    "A bot that refuses everything is safe, but nobody can use it."
+   ]
+  },
+  {
+   "title": "Four rules for your bot",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The four rules, row by row, and the task.",
+   "lines": [
+    "To stop a guess before Helen reads it, you need sources, a way out, and a check in code.",
+    "Tell the model to answer only from the sources.",
+    "Give it exact words for \"I do not know\".",
+    "Block each answer with a quote that is not in the sources.",
+    "And take exact values from your systems.",
+    "Now go to the task on the page.",
+    "Remove the way out from the prompt, run the test again, and see if the bot invents an answer."
+   ]
+  }
+ ],
+ "fine": [
+  "training",
+  "grounding"
+ ]
+}

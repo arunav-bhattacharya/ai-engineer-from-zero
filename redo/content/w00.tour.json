@@ -1,0 +1,199 @@
+{
+ "lesson": "w00",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w00.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The product around a model",
+   "beats": [
+    {
+     "text": "Zoe must build a helper that answers questions about bills."
+    },
+    {
+     "text": "A lab trained the model, and she builds the product around it."
+    },
+    {
+     "text": "Queues and logs are familiar work for her, but the model is new."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One model call is in the middle. Each other area does one job for that call."
+   ]
+  },
+  {
+   "title": "One model call",
+   "beats": [
+    {
+     "text": "The helper sends text, and the model writes back one token at a time."
+    },
+    {
+     "text": "The next call starts from zero, so the model forgets Zoe."
+    },
+    {
+     "text": "So the helper sends the whole chat again, and each turn costs more."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Use the cheapest model that passes your tests."
+   ]
+  },
+  {
+   "title": "The prompt",
+   "beats": [
+    {
+     "text": "The prompt is a task note, and it goes with each call."
+    },
+    {
+     "text": "It gives the task, the rules, and what to say when the model is not sure."
+    },
+    {
+     "text": "Zoe keeps each version in a file, and she changes one thing at a time."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start short. Add an instruction only to fix a failure that you saw."
+   ]
+  },
+  {
+   "title": "Find the text first",
+   "beats": [
+    {
+     "text": "The model never read the fee policy, so it can only guess."
+    },
+    {
+     "text": "RAG finds the right page first, and puts it into the prompt."
+    },
+    {
+     "text": "Now the model answers from the page, and it cites the rule."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "When an answer is wrong, look at what the search found before you change the prompt."
+   ]
+  },
+  {
+   "title": "Test the answers",
+   "beats": [
+    {
+     "text": "One good answer proves little, because the next one can be different."
+    },
+    {
+     "text": "Evals ask many real questions, and grade each answer with pass or fail."
+    },
+    {
+     "text": "Zoe runs them after each change, and a new fault shows at once."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read real answers first. Then write the checks."
+   ]
+  },
+  {
+   "title": "One agent",
+   "beats": [
+    {
+     "text": "Did a payment go through? No document knows, so the model asks for a tool."
+    },
+    {
+     "text": "The code of Zoe checks the request and runs the tool."
+    },
+    {
+     "text": "An agent repeats this loop until the task is done, with a step limit."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model never runs your function. Your code does the careful work."
+   ]
+  },
+  {
+   "title": "More than one agent",
+   "beats": [
+    {
+     "text": "An MCP server shares the tools of Zoe with a second app.",
+     "say": "An M C P server shares the tools of Zoe with a second app."
+    },
+    {
+     "text": "A second agent can take a part of the work that stands alone."
+    },
+    {
+     "text": "One such team used about 15 times the tokens of a chat.",
+     "say": "One such team used about fifteen times the tokens of a chat."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Divide a task only when its parts can run alone."
+   ]
+  },
+  {
+   "title": "Real users",
+   "beats": [
+    {
+     "text": "With many calls, a large model costs $700 a day, a small one $35.",
+     "say": "With many calls, a large model costs seven hundred dollars a day, a small one thirty-five."
+    },
+    {
+     "text": "Guardrails check each message in code, before and after the model."
+    },
+    {
+     "text": "A trace records each step, so Zoe can explain a bad answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Never give one agent private data, untrusted text and a way to send data out."
+   ]
+  },
+  {
+   "title": "Change the model last",
+   "beats": [
+    {
+     "text": "Fine-tuning trains the model on her own examples, and it changes the model itself."
+    },
+    {
+     "text": "Zoe tries it last, after the prompt, the search and the tools."
+    },
+    {
+     "text": "Her evals show if the new model is really better."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "For facts, use search. A document changes in minutes, and a tuned model does not."
+   ]
+  },
+  {
+   "title": "The route from here",
+   "beats": [
+    {
+     "text": "Now the map is complete, and one model call is still in the middle."
+    },
+    {
+     "text": "The course builds each area again, with code that runs."
+    },
+    {
+     "text": "At the end, Zoe has a bill helper that she can show."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "Draw this map from memory. Then start the quick tour."
+   ]
+  }
+ ]
+}

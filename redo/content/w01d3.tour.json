@@ -1,0 +1,136 @@
+{
+ "lesson": "w01d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A model on your Mac",
+   "beats": [
+    {
+     "text": "Your script asks about page 1 of a long text, and the sure answer is wrong.",
+     "say": "Your script asks about page one of a long text, and the sure answer is wrong."
+    },
+    {
+     "text": "The script uses the openai client, the same one that talks to OpenAI."
+    },
+    {
+     "text": "Its base URL points at Ollama, a free app on your own Mac.",
+     "say": "Its base U R L points at Ollama, a free app on your own Mac."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Postgres in a local container: the same driver, a different connection string."
+   ]
+  },
+  {
+   "title": "Four checks first",
+   "beats": [
+    {
+     "text": "Before the first call, ask Ollama for its version."
+    },
+    {
+     "text": "Then list the models, because the name in your code must match exactly."
+    },
+    {
+     "text": "Then ask the server for the same list, to see that it answers."
+    },
+    {
+     "text": "After a call, the GPU must run 100% of the model.",
+     "say": "After a call, the G P U must run one hundred percent of the model."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model name in your code must match ollama ls exactly."
+   ]
+  },
+  {
+   "title": "One call, line by line",
+   "beats": [
+    {
+     "text": "Your script sends two messages: the rule and your question."
+    },
+    {
+     "text": "The reply comes back, and your script reads the text from it."
+    },
+    {
+     "text": "The reply also brings two counts: input tokens and output tokens."
+    },
+    {
+     "text": "This model thinks first, so your script asks for a direct answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Watch the token counts on every call. They are your bill and your latency."
+   ]
+  },
+  {
+   "title": "The model forgets",
+   "beats": [
+    {
+     "text": "You ask what a late fee is, and the model answers."
+    },
+    {
+     "text": "Then you send only: make it shorter, and the model has nothing to shorten."
+    },
+    {
+     "text": "Now your script sends the whole chat again, and the short answer works."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The model remembers nothing. Your code keeps the history and sends it every time."
+   ]
+  },
+  {
+   "title": "A cut without an error",
+   "beats": [
+    {
+     "text": "Back to the long text: one fact, BLUE-7, stands at the top.",
+     "say": "Back to the long text: one fact, blue seven, stands at the top."
+    },
+    {
+     "text": "On the llamacpp runner, this window holds only 4,096 tokens.",
+     "say": "On the llama C P P runner, this window holds only four thousand and ninety-six tokens."
+    },
+    {
+     "text": "Ollama drops the start of the text, and no error tells you."
+    },
+    {
+     "text": "The model answers from the rest, and it sounds just as sure."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A cut prompt gives an answer that sounds just as sure."
+   ]
+  },
+  {
+   "title": "Raise the limit, then check",
+   "beats": [
+    {
+     "text": "Open the settings of the Ollama app, and move the slider to 32k.",
+     "say": "Open the settings of the Ollama app, and move the slider to thirty-two thousand tokens."
+    },
+    {
+     "text": "Send the same text again, and now the model reads the whole prompt."
+    },
+    {
+     "text": "The answer is right, BLUE-7, and the count of input tokens proves it.",
+     "say": "The answer is right, blue seven, and the count of input tokens proves it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check the tokens that the model read before you trust an answer about long text."
+   ]
+  }
+ ]
+}

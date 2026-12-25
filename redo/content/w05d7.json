@@ -1,0 +1,471 @@
+{
+ "id": "w05d7",
+ "title": "Build: first RAG bot, part 2",
+ "minutes": 45,
+ "goal": "By the end, you can ask your bot a question, and get a grounded answer with numbered sources, or an honest refusal.",
+ "guess": {
+  "q": "Your bot prints its sources from the `[n]` citations in the reply of the model. What can go wrong?",
+  "options": [
+   "Nothing, because models only cite blocks that appear in the prompt",
+   "Citations make the reply slow, so users wait longer",
+   "The model can cite a block that it never got, such as `[3]`",
+   "The model writes citations in a format that markdown hides"
+  ],
+  "answer": 2,
+  "why": "A model writes citations the way it writes any text, so it can invent one. Print the sources from your own hit list, which holds exactly what went into the prompt."
+ },
+ "terms": [
+  {
+   "term": "Grounded answer",
+   "plain": "An answer built only from the context that you gave the model, with nothing added from memory."
+  },
+  {
+   "term": "Citation",
+   "plain": "A marker like `[1]` that points to the context block that an answer came from."
+  },
+  {
+   "term": "Refusal sentence",
+   "plain": "One fixed sentence that the bot gives when the docs do not hold the answer."
+  },
+  {
+   "term": "Smoke test",
+   "plain": "A quick run over a few known questions, to catch big breaks before deeper tests."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The bot has no words",
+   "q": "The bot finds the right chunk. Why does Nina get no answer?",
+   "next": "What does the model get, so that it does not guess?",
+   "refs": [
+    {
+     "title": "Contextual Retrieval in AI Systems, Anthropic",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Ask your bot its first question",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/ask.py` from the Code section.",
+     "Run `uv run python -m rag.ask \"When does AutoPay run?\"`."
+    ],
+    "expect": "A short answer that cites `[1]`, such as \"AutoPay runs 2 days before the due date [1]\". Then a list of sources that starts with `autopay.md > When AutoPay runs` and its score. The words depend on the model."
+   },
+   "body": "A chunk is not an answer. Nina asks: \"Can I pay with a credit card?\" The search of w05d6 returns the right piece of a help doc. A chat model must read it, and write the answer for her.\n\nIn w05d6, you built the offline half: the index and the search. In this lesson, you add the online half, which runs on every question. Two files join `rag/`:\n\n- `rag/ask.py` holds `build_prompt()` and `answer(question)`, plus a small command line. It turns the retrieved chunks into an answer with numbered sources.\n- `rag/smoke.py` runs eight questions, and checks that the expected doc came back. It catches big breaks.\n\n`answer()` returns a pair: the text of the reply, and the list of hits. A hit is one chunk that `retrieve()` returned, with its score. The Better RAG section improves `answer()`, and the tests in the Evals section call it directly. So keep that shape.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.5"
+  },
+  {
+   "h": "Rules and numbered chunks",
+   "q": "What does the model get, so that it does not guess?",
+   "next": "What does the bot do when the docs have no answer?",
+   "refs": [
+    {
+     "title": "Reduce hallucinations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+     "kind": "docs"
+    },
+    {
+     "title": "Citations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Print the prompt that the model sees",
+    "minutes": 3,
+    "steps": [
+     "Run the line below. It retrieves and builds the prompt, and it does not call the chat model.",
+     "Find the source line, the header line and the question in the output."
+    ],
+    "expect": "`Context:`, then numbered blocks such as `[1] (payment-methods.md > Not accepted)`, each with its header line and its text. At the end: `Question: Can I pay with a credit card?`",
+    "code": {
+     "lang": "bash",
+     "title": "print the prompt",
+     "src": "uv run python -c \"from rag.ask import build_prompt; from rag.retrieve import retrieve; q = 'Can I pay with a credit card?'; print(build_prompt(q, retrieve(q)))\"\n",
+     "run": ""
+    }
+   },
+   "body": "The model gets strict rules, and then the numbered chunks with the question. The rules stay the same for every question, so they are in the system prompt. The user message carries what changes: the context blocks and the question.\n\nEach block starts with its number and its source, such as `[1] (payment-methods.md > Not accepted)`. The chunk text comes next. The question comes last, after `Question:`.\n\nThese are the rules:\n\n- Answer only from the numbered blocks, so that the model does not fill gaps with guesses.\n- Cite the blocks that you used, like `[1]` or `[2][3]`.\n- If the blocks do not answer the question, reply with one exact refusal sentence.\n- Keep the answer under 80 words, because long answers drift away from the sources.\n\nThis is the refusal sentence of your bot: `I don't know based on the Acme BillPay docs.`\n\nThe sentence is always the same. So code and the tests in the Evals section can match it, as you match an error code.\n\n`answer()` also passes `temperature=0`. That setting asks the model to pick its most likely next token every time. `llm.py` sends it only to the local model, and even there, it is a best effort. Hosted models are not fully repeatable, even at temperature 0.",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Two ways to say no",
+   "q": "What does the bot do when the docs have no answer?",
+   "next": "The model writes `[1]` in its answer. Can Nina trust this number?",
+   "refs": [
+    {
+     "title": "Reduce hallucinations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+     "kind": "docs"
+    },
+    {
+     "title": "Embeddings similarity threshold, S Anand",
+     "url": "https://www.s-anand.net/blog/embeddings-similarity-threshold/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find both refusal layers",
+    "minutes": 4,
+    "steps": [
+     "Ask an off-topic question: `uv run python -m rag.ask \"Who won the 1998 World Cup?\"`.",
+     "Ask a near miss: `uv run python -m rag.ask \"Does Acme BillPay accept Bitcoin?\"`.",
+     "Compare the lines under `Sources:` for the two runs."
+    ],
+    "expect": "Both runs reply with the refusal sentence. The World Cup run prints `none above the score threshold`, so code refused, and the model got no call. The Bitcoin run can list a source from `payment-methods.md`, which means that the model refused. If it guesses, the second layer failed. Try it with `LLM_PROVIDER=claude`."
+   },
+   "body": "The bot refuses in two places, and both use the same sentence. So you can count refusals.\n\n- Code refuses when no chunk passes `MIN_SCORE`, the cut that you set in w05d6. The model gets no call, so this refusal is cheap and certain. Example: Nina asks who won the 1998 World Cup.\n- The model refuses when its chunks do not hold the answer. Example: she asks about Bitcoin, and the question matches only the doc about payment methods.\n\nThe first refusal is necessary, because a small model answers a World Cup question from AutoPay chunks, or from memory. The answer looks as if your docs said it.\n\n**Refuse in code when no chunk passes the threshold.**\n\nSmall local models also follow the refusal rule less reliably. If you see guesses, try the same question with `LLM_PROVIDER=claude`.",
+   "fig": {
+    "id": "refuse",
+    "title": "Code refuses before the model call, and the model refuses after it",
+    "lead": "One question through `rag/ask.py`.",
+    "caption": "Both layers use the same refusal sentence. The `Sources:` line shows which layer refused."
+   },
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.5"
+  },
+  {
+   "h": "Sources from your own list",
+   "q": "The model writes `[1]` in its answer. Can Nina trust this number?",
+   "next": "What changes when you use a different chat model?",
+   "refs": [
+    {
+     "title": "Citations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+     "kind": "docs"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check every citation",
+    "minutes": 4,
+    "steps": [
+     "Create `w05/check_cites.py` from the code below, and run `uv run python w05/check_cites.py`.",
+     "In `rag/ask.py`, delete the line `- Cite the blocks you used, like [1] or [2][3].` from `SYSTEM`. Run the check again.",
+     "Put the line back."
+    ],
+    "expect": "One line per question, such as `sent 2 blocks, cited [1], made up: none`. Without the rule, the model usually cites less, or not at all. A number under `made up` is a block that the model never got.",
+    "code": {
+     "lang": "python",
+     "title": "w05/check_cites.py",
+     "src": "# w05/check_cites.py\n\"\"\"Did the model cite a block it was never sent? Compare each [n] in the reply with the hit list.\nRun: uv run python w05/check_cites.py\n\"\"\"\nimport re\n\nfrom rag.ask import answer\n\nQUESTIONS = [\n    \"When does AutoPay run?\",\n    \"Can I pay with a credit card?\",\n    \"How much is the late fee, and can it be waived?\",\n]\n\nfor question in QUESTIONS:\n    text, hits = answer(question)\n    cited = sorted({int(n) for n in re.findall(r\"\\[(\\d+)\\]\", text)})\n    made_up = [n for n in cited if not 1 <= n <= len(hits)]\n    print(f\"{question}\\n  sent {len(hits)} blocks, cited {cited}, made up: {made_up or 'none'}\")\n",
+     "run": "uv run python w05/check_cites.py"
+    }
+   },
+   "body": "A number in the answer is not proof. The model writes citation numbers the way it writes any other words. So it can write `[3]` when you sent only two blocks. Your own list of hits holds exactly what went into the prompt.\n\n**Print the sources from your own hit list, never from the text of the model.**\n\nEach source line shows where the chunk came from, and its score, such as `[1] payment-methods.md > Not accepted (score 0.74)`. Nina can then open the doc, and check the answer.\n\nA citation in the reply that matches no hit is a warning sign. w06d4 checks citations properly.",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "12.6"
+  },
+  {
+   "h": "Change the chat model",
+   "q": "What changes when you use a different chat model?",
+   "next": "How do you know that the whole bot works?",
+   "refs": [
+    {
+     "title": "FAQ, Ollama docs",
+     "url": "https://docs.ollama.com/faq",
+     "kind": "docs"
+    },
+    {
+     "title": "Embeddings, Ollama docs",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Swap the chat model, keep the search",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m rag.ask \"How much is the late fee?\"`, and note the lines under `Sources:`.",
+     "If you have a Claude key, run `LLM_PROVIDER=claude uv run python -m rag.ask \"How much is the late fee?\"`. It is one short call, well under a cent.",
+     "Run `ollama ps` while the local model is still loaded, and read the `CONTEXT` column."
+    ],
+    "expect": "The sources and the scores are the same both times, because `meta.json` pins the embeddings. Only the words of the answer change. `ollama ps` shows the context size: `32768` on the 32 GB test Mac, and `4096` under 24 GiB of GPU memory."
+   },
+   "body": "A different chat model changes only the words of the answer. The sources and the scores stay the same, because the index decides the embedding model:\n\n- `LLM_PROVIDER=claude uv run python -m rag.ask \"...\"` answers with Claude. It still searches with the Ollama embeddings of the index.\n- To move embeddings to OpenAI, rebuild with `EMBED_PROVIDER=openai uv run python -m rag.ingest`. Then tune `MIN_SCORE` again, because the scores shift.\n\nWatch the local context limit when the prompt grows. [The default context of Ollama](https://docs.ollama.com/faq) is about 4,000 tokens on machines with less than 24 GB of GPU memory. For now, the prompt is small:\n\n| Chunks of at most 800 characters | Tokens |\n|---|---|\n| 4 | about 800, plus the rules and the question |\n| 20 | about 4,000 |\n\nRaise `TOP_K` or the chunk size, and the `llamacpp` runner of Ollama can cut the prompt with no warning. So raise the limit first, with the context length slider in the Settings of the Ollama app, as you did in w01d3.",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.6"
+  },
+  {
+   "h": "The smoke test",
+   "q": "How do you know that the whole bot works?",
+   "next": "Nina now gets an answer with its source, or an honest refusal. Seven docs are a small index, and a real help center has many more. In w05d8, you make the vectors smaller, and you measure what that costs.",
+   "refs": [
+    {
+     "title": "Your AI Product Needs Evals, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    },
+    {
+     "title": "Contextual Retrieval in AI Systems, Anthropic",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the smoke test, then break it",
+    "minutes": 4,
+    "steps": [
+     "Save `rag/smoke.py`, and run `uv run python -m rag.smoke`.",
+     "In `rag/retrieve.py`, set `MIN_SCORE = 0.9`, and run the smoke test again.",
+     "Put `MIN_SCORE` back to your tuned value."
+    ],
+    "expect": "A PASS or MISS line per case, and a total such as `7/8 cases passed`. At 0.9, almost every real question becomes a MISS, and only the off-topic case passes. A threshold that is too high looks just like a broken bot."
+   },
+   "body": "Run eight known questions, and look for the expected doc. This is a smoke test, and it checks retrieval only. A PASS means that the expected doc was among the hits. Read the results like this:\n\n| Result | What it means | What to do |\n|---|---|---|\n| MISS on a real question | The right chunk scored too low | Check its scores with `rag.retrieve` |\n| MISS on the off-topic question | `MIN_SCORE` is too low | Raise it |\n| PASS | The search works. The answer can still be wrong, or have no citation | Read every answer too |\n\n[Anthropic ends its own RAG tests with one piece of advice](https://www.anthropic.com/engineering/contextual-retrieval): always run evals on your own use case. Keep these questions. w07d3 turns them into a proper test set.\n\nIn your own code, find each place that shows a source to a user. Check that each source comes from data that you control.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.6"
+  }
+ ],
+ "analogy": "The bot is a new support agent with a binder. Retrieval opens the binder at the right tabs. The prompt sets the rules: answer only from these pages, and name the page. If the answer is not in the binder, say so. The picture stops in one place. A human agent notices when the binder looks out of date. The bot trusts whatever the index holds, so you run ingest again whenever the docs change.",
+ "diagram": "<svg viewBox=\"0 0 520 180\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"ask.py: retrieve, refuse if no hits, otherwise build a prompt, call the model and return a cited answer\"><rect class=\"bx\" x=\"8\" y=\"20\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"106\" y1=\"42\" x2=\"124\" y2=\"42\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"128\" y=\"20\" width=\"112\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"184\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">retrieve()</text><line class=\"ln\" x1=\"242\" y1=\"42\" x2=\"260\" y2=\"42\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"264\" y=\"20\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"316\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">Any hits?</text><line class=\"ln\" x1=\"370\" y1=\"42\" x2=\"388\" y2=\"42\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"380\" y=\"34\" font-size=\"11\" text-anchor=\"middle\">no</text><rect class=\"bx\" x=\"392\" y=\"20\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"452\" y=\"47\" font-size=\"13\" text-anchor=\"middle\">I don't know</text><line class=\"ln\" x1=\"316\" y1=\"66\" x2=\"316\" y2=\"116\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"324\" y=\"96\" font-size=\"11\" text-anchor=\"start\">yes</text><rect class=\"bxt\" x=\"264\" y=\"120\" width=\"128\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"328\" y=\"147\" font-size=\"13\" text-anchor=\"middle\">Build prompt</text><line class=\"ln\" x1=\"262\" y1=\"142\" x2=\"236\" y2=\"142\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"160\" y=\"120\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"196\" y=\"147\" font-size=\"13\" text-anchor=\"middle\">chat()</text><line class=\"ln\" x1=\"158\" y1=\"142\" x2=\"132\" y2=\"142\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"8\" y=\"120\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"68\" y=\"147\" font-size=\"13\" text-anchor=\"middle\">Cited answer</text></svg>",
+ "diagram_caption": "No hits means a refusal with no model call. Otherwise, the top chunks become numbered context.",
+ "worked": {
+  "title": "Trace one question through answer()",
+  "steps": [
+   {
+    "say": "Ask \"Can I pay with a credit card?\" First, `answer()` calls `retrieve()`, which returns up to 4 hits above `MIN_SCORE`. Suppose that the best hit is the \"Not accepted\" section of `payment-methods.md`. Your scores will differ."
+   },
+   {
+    "say": "`build_prompt()` numbers each hit, and shows its source. So the model can cite the hit, and you can trace it.",
+    "code": "Context:\n\n[1] (payment-methods.md > Not accepted)\nPayment methods > Not accepted\nYou cannot pay with another credit card, a gift card, or cash.\n\nQuestion: Can I pay with a credit card?\n",
+    "lang": "text"
+   },
+   {
+    "say": "`chat()` sends that prompt as the user message, with the rules as the system prompt. A good reply is short, and cites `[1]`: you cannot pay with another credit card."
+   },
+   {
+    "say": "The command line prints the sources from the hit list, with their scores. It never reads them from the reply, so a made-up `[3]` cannot get into the list.",
+    "code": "Sources:\n  [1] payment-methods.md > Not accepted  (score 0.74)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now ask about the 1998 World Cup. No chunk passes `MIN_SCORE`, so `answer()` returns the refusal sentence and an empty list. The model gets no call at all."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/ask.py",
+   "src": "# rag/ask.py\n\"\"\"Answer a question from the docs, with numbered sources.\nRun from the repo root: uv run python -m rag.ask \"Can I pay with a credit card?\"\nSwitch the chat model with LLM_PROVIDER=claude (embeddings follow rag/index/meta.json).\nRaising TOP_K or the chunk size on Ollama? Raise its context length first (Ollama app Settings),\nso long prompts are not cut.\n\"\"\"\nimport sys\n\nfrom llm import chat\nfrom rag.retrieve import retrieve\n\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the numbered context blocks. Never use outside knowledge.\n- Cite the blocks you used, like [1] or [2][3].\n- If the context does not answer the question, reply exactly: {REFUSAL}\n- Keep the answer under 80 words.\"\"\"\n\n\ndef build_prompt(question, hits):\n    \"\"\"Number each chunk so the model can cite it.\"\"\"\n    blocks = [f\"[{n}] ({h['source']} > {h['heading']})\\n{h['text']}\" for n, h in enumerate(hits, 1)]\n    return \"Context:\\n\\n\" + \"\\n\\n\".join(blocks) + f\"\\n\\nQuestion: {question}\"\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits). The eval scripts call this function directly.\"\"\"\n    hits = retrieve(question)\n    if not hits:                      # nothing relevant: refuse without calling the model\n        return REFUSAL, []\n    messages = [{\"role\": \"user\", \"content\": build_prompt(question, hits)}]\n    return chat(messages, system=SYSTEM, temperature=0), hits\n\n\nif __name__ == \"__main__\":\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    text, hits = answer(question)\n    print(text)\n    print(\"\\nSources:\")\n    for n, h in enumerate(hits, 1):   # print sources from our hit list, not from the model's text\n        print(f\"  [{n}] {h['source']} > {h['heading']}  (score {h['score']:.2f})\")\n    if not hits:\n        print(\"  none above the score threshold\")\n",
+   "run": "uv run python -m rag.ask \"Can I pay with a credit card?\""
+  },
+  {
+   "lang": "python",
+   "title": "rag/smoke.py",
+   "src": "# rag/smoke.py\n\"\"\"Smoke test: for each question, did retrieval bring back the doc we expect?\nRun from the repo root: uv run python -m rag.smoke\nThe lesson w07d7 grows this into a real eval suite.\n\"\"\"\nfrom rag.ask import answer\n\nCASES = [\n    (\"When does AutoPay run?\", \"autopay.md\"),\n    (\"Can I pay my bill with another credit card?\", \"payment-methods.md\"),\n    (\"I paid at 9 pm Eastern on my due date. Is that late?\", \"cutoff-times.md\"),\n    (\"How much is the late fee?\", \"late-fees.md\"),\n    (\"Can I cancel a payment that says Processing?\", \"scheduled-payments.md\"),\n    (\"My payment bounced. Will you try it again?\", \"failed-payments.md\"),\n    (\"Someone on the phone asked for my PIN. Was that you?\", \"security.md\"),\n    (\"Who won the 1998 football World Cup?\", None),   # off-topic: expect no sources\n]\n\npassed = 0\nfor question, expected in CASES:\n    text, hits = answer(question)\n    sources = sorted({h[\"source\"] for h in hits})\n    ok = (expected in sources) if expected else not sources\n    passed += ok\n    print(f\"{'PASS' if ok else 'MISS'}  {question}\")\n    print(f\"      expected={expected}  got={sources}\")\n    print(f\"      {text[:150]}\\n\")\n\nprint(f\"{passed}/{len(CASES)} cases passed\")\n",
+   "run": "uv run python -m rag.smoke"
+  }
+ ],
+ "kotlin": "LangChain4j wires retrieval into an AI service for you. Give it a content retriever, and every call gets the top chunks in its prompt. In Quarkus, a retrieval augmentor on `@RegisterAiService` does the same job, and Easy RAG makes a default one. You still own the refusal rule and the list of sources. Check the current LangChain4j docs.\n\n```kotlin\ninterface HelpBot {\n    @SystemMessage(\"Answer only from the context. Cite sources. If unsure, say: I don't know based on the Acme BillPay docs.\")\n    fun answer(@UserMessage question: String): String\n}\n\nval retriever = EmbeddingStoreContentRetriever.builder()\n    .embeddingStore(store).embeddingModel(model)\n    .maxResults(4).minScore(0.5)   // tune minScore for your model\n    .build()\n\nval bot = AiServices.builder(HelpBot::class.java)\n    .chatModel(chatModel)\n    .contentRetriever(retriever)\n    .build()\n```",
+ "mistake": "The usual mistake: you let the model answer when retrieval found nothing. A small model answers a World Cup question from AutoPay chunks, or from memory, and the answer looks as if your docs said it. Refuse in code when no hit passes the threshold. For the rest, give the model an exact refusal sentence.",
+ "tie_in": "Treat the refusal sentence like an error code in your payments API: a fixed, documented value that callers and monitors can match. The Evals section counts refusals the way you count declined payments.",
+ "task": {
+  "title": "Finish and smoke-test the bot",
+  "steps": [
+   "Save `ask.py` and `smoke.py` in `rag/`.",
+   "Run `uv run python -m rag.ask \"I paid at 9 pm Eastern on my due date. Is that late?\"`. Check the answer against `rag/docs/cutoff-times.md`.",
+   "Ask \"Can I cancel a payment that says Processing?\" Check that the answer cites a block from `scheduled-payments.md`.",
+   "Ask \"Can I send a check by mail?\" The docs never say, so check that the bot refuses.",
+   "Run `uv run python -m rag.smoke`. If a case fails, find out if `MIN_SCORE` is too high or too low.",
+   "If you have a Claude key, run `LLM_PROVIDER=claude uv run python -m rag.smoke` (eight short calls, a few cents at most). Compare the answers and the refusals.",
+   "Write down two answers that you did not like. The Better RAG section starts from them.",
+   "Commit your work: `git add -A && git commit -m \"w05d7\"`."
+  ],
+  "hints": [
+   "Run `uv run python -m rag.retrieve \"...\"` on a question that fails, to see every top-k score, kept or dropped.",
+   "If the local model invents an answer to the mailed check question, the second refusal layer failed. Retrieval did not fail."
+  ],
+  "done_when": "You are done when `rag.smoke` passes at least 7 of 8 cases, and every answer either cites a real source or refuses."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how `answer()` makes a grounded reply, and name the two places where it can refuse.",
+  "answer": "`answer()` retrieves the top chunks above a score threshold, and numbers them as context blocks in the prompt. The system prompt says: use only those blocks, and cite them. When the blocks do not answer the question, the model must give one exact refusal sentence. If no chunk passes the threshold, code returns the refusal, and the model gets no call. We print the sources from our own hit list, because the model can cite a block that never existed."
+ },
+ "recap": [
+  "System prompt: context only, cite `[n]`, one exact refusal sentence, short answers.",
+  "Code refuses when nothing passes the threshold. The model refuses near misses.",
+  "Print the sources from your hit list, never from the text of the model.",
+  "`answer()` returns `(text, hits)`, ready for the Better RAG and Evals sections.",
+  "`LLM_PROVIDER` switches the chat model, and `meta.json` pins the embeddings. Watch the default context of about 4,000 tokens in Ollama."
+ ],
+ "check": [
+  {
+   "q": "A small machine runs the local model on the `llamacpp` runner. You raise `TOP_K` to 12, and you make the chunks much longer. The answers of the local model start to ignore the question at the end of the prompt. What is the likely cause?",
+   "options": [
+    "The embedding model changed when the chunks got longer",
+    "The refusal sentence is so long that it drowns out the question",
+    "Temperature 0 makes the model repeat the first chunk",
+    "The 4,000-token default context of Ollama cuts the prompt"
+   ],
+   "answer": 3,
+   "why": "Ollama cuts long prompts at the default context size, with no warning. Raise the context length in the Ollama app, or pass `num_ctx`."
+  },
+  {
+   "q": "Why print the sources from the hit list, and not from the citations of the model?",
+   "options": [
+    "The hit list is what the model saw, and citations can be invented",
+    "Parsing citations out of text is slow for long replies",
+    "Models never write citations unless the prompt asks for them each time",
+    "The hit list is shorter, so the output stays readable"
+   ],
+   "answer": 0,
+   "why": "Your own hit list is the truth about what went into the prompt."
+  },
+  {
+   "q": "You run `LLM_PROVIDER=claude uv run python -m rag.ask ...` on an index that Ollama built. Which model embeds the question?",
+   "options": [
+    "Claude, because `LLM_PROVIDER` names it for every step",
+    "`nomic-embed-text`, because `meta.json` says ollama",
+    "`text-embedding-3-small`, because Claude has no embeddings",
+    "None, because it falls back to keyword search"
+   ],
+   "answer": 1,
+   "why": "`retrieve.py` takes the embedding provider from `meta.json`, so only the chat model changes."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "You now have a RAG bot that works. Here is where it will break, and which lesson fixes each part.\n\nExact strings are the first weak spot. Payment error codes such as \"05 Do Not Honor\" are exact strings, and so are the rule numbers of card networks. A meaning vector blurs them, so \"what is R02\" can put the right chunk in fifth place. Keyword search finds them exactly. w06d1 adds hybrid search, which runs both searches and merges the results.\n\nOrder is the second weak spot. Your top 4 come straight from cosine scores. A second, slower scorer, called a reranker, can reorder a larger pool. [The tests of Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) saw failures drop further with it. Research does not all agree. [FinRAG-QA found that reranking hurt](https://arxiv.org/abs/2609.03654) when the first ranking was already strong. w06d2 lets you measure it on your own bot.\n\nGrounding is the third weak spot. Your prompt asks for citations, and nothing checks them yet. A model can cite `[1]` and still add a fact that is not in block 1. w06d4 checks citations against the hits, and w07d6 adds a judge for faithfulness.\n\nThe standard advice to cut hallucination follows the same order:\n\n1. Fix retrieval first, because most wrong answers start with context that is absent or wrong.\n2. Then add an explicit path to refuse, in code and in the prompt.\n3. Then check faithfulness: does each claim appear in the retrieved chunks?\n\nA last design note for interviews. Keep `answer()` free of print calls and side effects, and return plain data. That one choice lets very different callers share the same function:\n\n- an eval suite\n- a web API\n- a Temporal activity\n\nIn the capstone, the web endpoint and the evals both wrap exactly this function."
+ },
+ "sources": [
+  {
+   "title": "Introducing Contextual Retrieval (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+  },
+  {
+   "title": "RAG tutorial (LangChain4j)",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  },
+  {
+   "title": "RAG interview questions (InterviewCoder, May 2026)",
+   "url": "https://www.interviewcoder.co/blog/rag-interview-questions"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d2",
+   "idea": "Temperature sets how random the pick of the next token is. At 0, the model nearly always takes the most likely token."
+  },
+  {
+   "id": "w03d2",
+   "idea": "The system prompt holds fixed rules for the whole conversation. User messages carry each new request."
+  },
+  {
+   "id": "w04d6",
+   "idea": "Grounding gives the model the source text, and tells it to answer only from that text, or to say that it does not know."
+  },
+  {
+   "id": "w05d6",
+   "idea": "`retrieve()` embeds the question, scores every chunk, keeps the top 4, and drops each one below `MIN_SCORE`. It uses the model that `meta.json` pins."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What the bot needs after the search",
+   "How the prompt numbers its chunks",
+   "Where the bot refuses, in code and in the model",
+   "Why the sources come from your own list",
+   "What a different chat model changes",
+   "How to read a PASS and a MISS"
+  ],
+  "steps": [
+   {
+    "t": "The bot has no words",
+    "sec": 0,
+    "b": "Nina asks the help bot: can I pay with a credit card? The search finds the right chunk, but a chunk is not an answer. So a chat model must read the chunk and write the answer.",
+    "c": [
+     "tip",
+     "Tip",
+     "Return the text and the list of chunks together. Later lessons need the two."
+    ]
+   },
+   {
+    "t": "Rules and numbered chunks",
+    "sec": 1,
+    "b": "First, the model gets fixed rules: use only these chunks, and name them. Then it gets the chunks with their numbers, and the question comes last. Now Nina gets an answer, and it names chunk number one.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One exact sentence for a refusal lets your code count refusals."
+    ]
+   },
+   {
+    "t": "Two ways to say no",
+    "sec": 2,
+    "b": "Nina asks who won the World Cup, and no chunk passes the minimum score. So the code refuses, and the model gets no call. Then she asks about Bitcoin, and a chunk about payment methods passes. The model finds no answer in it, so it gives the same refusal.",
+    "c": [
+     "next",
+     "Rule",
+     "Refuse in code when no chunk passes the minimum score."
+    ]
+   },
+   {
+    "t": "Sources from your own list",
+    "sec": 3,
+    "b": "The model can also name chunk three, but the bot sent only two. The bot has its own list of the chunks that it sent. It prints the sources from this list, so Nina can check the right page.",
+    "c": [
+     "next",
+     "Rule",
+     "Print the sources from your own list, never from the text of the model."
+    ]
+   },
+   {
+    "t": "Change the chat model",
+    "sec": 4,
+    "b": "One setting changes the chat model, for example from the local one to Claude. The search stays the same, because the index names its own embedding model. But on a small machine, a long prompt can lose a part, with no warning.",
+    "c": [
+     "warn",
+     "Watch for",
+     "Raise the context limit first. Then send more chunks."
+    ]
+   },
+   {
+    "t": "The smoke test",
+    "sec": 5,
+    "b": "Eight known questions go through the search, and each one has an expected result. A miss on a real question means that its chunk scored too low. A pass checks only the search, so read each answer too.",
+    "c": [
+     "insight",
+     "Key idea",
+     "If the off-topic question misses, the minimum score is too low."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Nina asks the help bot of Acme BillPay: \"Can I pay with a credit card?\" The bot finds the right chunk, and then it stops. It has no words for her.",
+ "video": "w05d7-concept"
+}

@@ -1,0 +1,122 @@
+{
+ "lesson": "w11d8",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d8.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One trip for each token",
+   "beats": [
+    {
+     "text": "Max asks the chat of his bank about his payment."
+    },
+    {
+     "text": "For each token of the reply, the chip reads the full model from its memory."
+    },
+    {
+     "text": "That trip takes the time, so the math units wait."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The memory sets the speed of a reply. The math is ready almost at once."
+   ]
+  },
+  {
+   "title": "Many users, one trip",
+   "beats": [
+    {
+     "text": "Eight users can share the same trip, and this group is called a batch."
+    },
+    {
+     "text": "A fixed batch waits for its longest reply, so many places stay empty."
+    },
+    {
+     "text": "A continuous batch gives a free place to the next user after each token."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Look for",
+    "Continuous batching: users join and leave after every step."
+   ]
+  },
+  {
+   "title": "The wait at noon",
+   "beats": [
+    {
+     "text": "At noon all eight places are taken, so Max waits in the queue."
+    },
+    {
+     "text": "Then the chip reads his question, and only now comes the first word."
+    },
+    {
+     "text": "After that, his words come as fast as in the morning."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The time to the first token is the queue plus the reading of the prompt."
+   ]
+  },
+  {
+   "title": "The knee and the price",
+   "beats": [
+    {
+     "text": "A load test adds more users, step by step."
+    },
+    {
+     "text": "Up to eight users, the chip makes more and more tokens in a second."
+    },
+    {
+     "text": "With 16 users, the tokens stay the same, but the first word takes 3 seconds.",
+     "say": "With sixteen users, the tokens stay the same, but the first word takes three seconds."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A test with one user hides the queue. Count only the replies that come in time."
+   ]
+  },
+  {
+   "title": "Shorter trips, fewer trips",
+   "beats": [
+    {
+     "text": "Weights with four bits need only a quarter of the bytes for each trip."
+    },
+    {
+     "text": "A small model can also guess the next five words."
+    },
+    {
+     "text": "The large model checks all five in one trip, and keeps the good ones."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Read fewer bytes for each step, or take fewer steps."
+   ]
+  },
+  {
+   "title": "When the memory is full",
+   "beats": [
+    {
+     "text": "The chip also keeps notes about each reply, and they grow with each token."
+    },
+    {
+     "text": "With 32 users, these notes need more memory than the weights.",
+     "say": "With thirty-two users, these notes need more memory than the weights."
+    },
+    {
+     "text": "Then a second chip with its own copy takes the next users."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next",
+    "Write down the knee of your server, and plan for fewer users."
+   ]
+  }
+ ]
+}

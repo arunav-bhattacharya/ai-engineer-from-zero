@@ -1,0 +1,696 @@
+/* Lesson page for the course, on top of the Isometric Lesson Diagrams system (ds.css). The page is a still page: space holds
+   the parts apart, so nothing in the reading column has a box, a tray or a shadow. One paper, one ink and one accent per theme
+   (style.js makes the rest); the accent points (a link, an icon, the current place) and never fills an area. Code is the one
+   filled surface. Headings are larger and heavier, never coloured. The diagram stage and the videos are the rich objects. */
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+* { box-sizing: border-box; }
+button { font-family: inherit; }
+body, .ido-root, .top { font-family: var(--text-font, Inter, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+code, kbd, pre, .code { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-ligatures: none; }  /* show <= and == as typed */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* The spacing scale: every gap on the page is one of these */
+:root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 72px; }
+
+/* Header: sticky; hides while you scroll down, comes back on any scroll up or when the pointer nears the top */
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; padding: 0 18px; background: var(--paper); box-shadow: inset 0 -1px 0 var(--hair); transition: transform .28s ease; }
+.top.is-hidden { transform: translateY(-100%); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.brand mark { background: none; padding: 0; color: var(--accent-text); }
+a.brand { color: inherit; text-decoration: none; }
+/* Course progress (shell.html, app.js): --cp on the header is the share of the course lessons marked done, 0 to 1. A 2px line
+   in the accent's mark colour grows along the hairline under the header on every screen; where there is room, "12 of 121" and a
+   short bar sit by the buttons as plain text. Only a transform moves, so nothing else shifts. */
+.top { --cp-fill: var(--accent-mark); --cp-track: var(--line-strong); }
+.cprog-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; pointer-events: none; }
+.cprog-line i, .cprog__bar i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--cp, 0)); background: var(--cp-fill); }
+.cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: transform .5s ease; }
+.cprog { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
+.cprog:hover { color: var(--ink); background: var(--card-2); }
+.cprog:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cprog[hidden], .cprog.is-tight { display: none; }
+.cprog__bar { width: 64px; height: 2px; border-radius: 1px; background: var(--cp-track); overflow: hidden; }
+@media (max-width: 699px) { .cprog { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-ready .cprog-line i, .cp-ready .cprog__bar i { transition: none; } }
+/* The Style menu and the header buttons are in style.css */
+
+/* Three columns; each side rail folds to a slim tab and the lesson takes the width */
+.layout { --navw: 248px; --tocw: 228px; display: grid; grid-template-columns: var(--navw) minmax(0, 1fr) var(--tocw); gap: 28px; padding: 32px 24px 72px; max-width: 1640px; margin: 0 auto; transition: grid-template-columns .25s ease; }
+.layout.nav-folded { --navw: 38px; }
+.layout.toc-folded { --tocw: 38px; }
+/* The rails are lists of words on the paper: no panel, no fill */
+.rail { position: sticky; top: calc(var(--hdr, 54px) + 32px); align-self: start; max-height: calc(100vh - var(--hdr, 54px) - 48px); display: flex; flex-direction: column; transition: top .28s ease, max-height .28s ease; }
+.rail.ido-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.rail__body { min-height: 0; overflow: auto; padding: 0 6px 12px 2px; }
+/* The scroll bar of a rail: slim, and on screen only while the rail scrolls (lesson.js sets .is-scrolling).
+   Its width stays reserved, so no text moves. scrollbar-width would switch the ::-webkit-scrollbar rules off. */
+.rail__body::-webkit-scrollbar { width: 5px; height: 5px; }
+.rail__body::-webkit-scrollbar-track, .rail__body::-webkit-scrollbar-corner { background: transparent; }
+.rail__body::-webkit-scrollbar-thumb { border-radius: 3px; background: transparent; }
+.rail__body.is-scrolling::-webkit-scrollbar-thumb { background: var(--hair-2); }
+@supports not selector(::-webkit-scrollbar) {
+  .rail__body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .rail__body.is-scrolling { scrollbar-color: var(--hair-2) transparent; }
+}
+.rail__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.rail__head b { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rail__btns { display: flex; gap: 2px; flex: none; }
+.ido-fold { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.ido-fold:hover { color: var(--ink); background: var(--card-2); }
+.rail__tab { display: none; width: 100%; padding: 14px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.rail__tab span { writing-mode: vertical-rl; display: inline-block; }
+.rail__more { display: none; font-style: normal; }
+@media (max-width: 980px) { .rail__more { display: inline; } }
+.rail__tab:hover { color: var(--ink); }
+.nav-folded .rail--nav .rail__body, .toc-folded .rail--toc .rail__body { display: none; }
+.nav-folded .rail--nav .rail__tab, .toc-folded .rail--toc .rail__tab { display: block; }
+.rail--toc .rail__tab span { transform: rotate(180deg); }
+/* The course list and "On this page" follow the text size: 13px at Medium (1.1); their group names are 11px small capitals */
+.rail--toc .ido-toc a { font-size: calc(11.82px * var(--text-scale)); }
+.rail--toc .ido-toc .toc-group > a { font-size: calc(10px * var(--text-scale)); }
+/* On this page: a fold (Theory, Practice, Recap and resources, or a part with videos) has its chevron at the end of the row;
+   the link keeps the left edge, the tick and the number. The videos of a part line up with the part's words. */
+.ido-toc li.toc-fold { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.ido-toc li.toc-fold > ol { grid-column: 1 / -1; }
+.ido-toc li.toc-fold.is-shut > ol { display: none; }
+.toc-tog { width: 22px; height: 22px; margin: 1px 0 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.ido-toc .toc-group > .toc-tog { margin-top: 8px; }
+.toc-tog:hover { color: var(--ink); background: var(--card-2); }
+.toc-tog:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.toc-tog svg { display: block; width: 12px; height: 12px; transition: transform .15s ease; }
+.toc-fold.is-shut > .toc-tog svg { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .toc-tog svg { transition: none; } }
+
+/* Course contents on the left: section names in small capitals; lessons as plain numbers and titles. Lessons that are live are
+   ink-2, the ones still to come are muted. The open lesson is ink, with its number in the accent and a 2px accent tick. */
+.rail--nav details { margin: 0 0 2px; }
+.rail--nav summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 8px; padding: 8px 4px 6px 0; font-size: calc(10px * var(--text-scale)); font-weight: 600; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; color: var(--muted); }
+.rail--nav summary::-webkit-details-marker { display: none; }
+.rail--nav summary::before { content: ""; width: 5px; height: 5px; border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor; transform: translateY(-2px) rotate(-45deg); transition: transform .15s; flex: none; margin: 0 2px 0 3px; }
+.rail--nav details[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
+.rail--nav summary small { margin-left: auto; font-weight: 500; font-size: calc(10px * var(--text-scale)); letter-spacing: 0; color: var(--muted); }
+.rail--nav summary:hover, .rail--nav details[open] > summary { color: var(--ink-2); }
+.rail--nav a { display: flex; gap: 10px; align-items: baseline; padding: 5px 6px 5px 10px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; font-size: calc(11.82px * var(--text-scale)); line-height: 1.35; }
+.rail--nav a b { font-weight: 400; }
+/* the lesson number, as on the landing page course map (1 to 121, A1 to A7): a plain numeral, right-aligned */
+.rail--nav a .num { flex: none; display: grid; justify-items: end; align-items: center; min-width: calc(23px * var(--text-scale)); font-size: calc(10.5px * var(--text-scale)); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+.rail--nav a:hover { color: var(--ink); }
+.rail--nav a[aria-current="page"] { color: var(--ink); border-left-color: var(--accent-mark); }
+.rail--nav a[aria-current="page"] b { font-weight: 600; }
+.rail--nav a[aria-current="page"] .num { color: var(--accent-text); font-weight: 600; }
+/* The route mode (route.js): a quiet link to the start state of each block, and the two links under the list */
+.rail--nav a.nav__pre { color: var(--muted); font-size: calc(11.5px * var(--text-scale)); }
+.rail--nav a.nav__pre:hover { color: var(--ink); }
+.rail--nav .nav__switch { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 2px; padding: 0 6px 0 10px; font-size: calc(12px * var(--text-scale)); }
+.rail--nav .nav__switch a { display: inline; padding: 0; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.rail--nav .nav__switch a:hover { color: var(--ink); }
+.rail--nav a[data-old] { color: var(--muted); }
+.rail--nav a[data-old]:hover { color: var(--ink); }
+
+/* Centre column: one measure, centred, shared by the text, the lesson diagram and the videos, so their left and right
+   edges line up in every rail state. With both rails open the measure is 760px at text scale 1 (the column fills the
+   centre on a laptop screen); with one rail or both folded it takes the whole centre. */
+.main { --measure: calc(760px * var(--text-scale)); display: flex; flex-direction: column; min-width: 0; }
+.layout.nav-folded .main, .layout.toc-folded .main { --measure: 100%; }
+.main > *, .group > *, .group__body > * { width: 100%; max-width: var(--measure); margin-inline: auto; transition: max-width .25s ease; }
+@media (prefers-reduced-motion: reduce) { .main > *, .group > *, .group__body > * { transition: none; } }
+.main > .group, .group > .group__body { max-width: none; }
+.main > .ido-card, .main .group .ido-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.head { padding: 0; }
+.crumb { font-size: 12px; color: var(--muted); }
+.head__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Progress: Mark as done (in the head and at the end of the lesson), a text button; done, it takes the accent wash */
+.donebtn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border: 0; border-radius: 16px; background: none; box-shadow: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.donebtn:hover { background: var(--card-2); }
+.donebtn__box { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; color: var(--paper); }
+.donebtn__box svg { display: block; width: 10px; height: 10px; opacity: 0; }
+.donebtn:hover .donebtn__box { border-color: var(--ink-2); }
+.donebtn[aria-pressed="true"] { background: var(--accent-wash); }
+.donebtn[aria-pressed="true"] .donebtn__box { background: var(--accent-mark); border-color: var(--accent-mark); }
+.donebtn[aria-pressed="true"] .donebtn__box svg { opacity: 1; }
+.donebtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.watchbtn { color: var(--ink); }
+.donebtn[hidden], .endcard[hidden], .clr[hidden] { display: none; }
+/* Is this lesson clear? Two icon buttons under the end card; the pressed one has the accent wash, as Mark as done has. */
+.clr { flex: 1 1 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: calc(13.6px * var(--text-scale)); line-height: 1.6; color: var(--ink-2); }
+.clr__q { font-weight: 600; color: var(--ink); }
+.clr__b { display: inline-flex; gap: 4px; }
+.clr .o-btn[aria-pressed="true"] { background: var(--accent-wash); }
+.clr .o-btn[aria-pressed="true"] svg path:last-child { fill: var(--accent-mark); }
+.clr .o-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.clr__a { flex: 1 1 240px; min-width: 0; }
+.clr__a:empty { display: none; }
+.clr__a a { color: var(--ink-2); }
+/* End of the lesson: an opener like the groups', then the line and the button */
+.main > .endcard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: var(--s7); padding: var(--s3) 0 0; border-top: 1px solid var(--hair); }
+.endcard > div { flex: 1 1 320px; min-width: 0; }
+.endcard__h { margin: 0 0 6px; font-size: calc(10.9px * var(--text-scale)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.endcard__p { margin: 0; font-size: calc(13.6px * var(--text-scale)); line-height: 1.6; color: var(--ink-2); }
+.endcard__meta { margin: 8px 0 0; font-size: calc(12.6px * var(--text-scale)); line-height: 1.6; color: var(--muted); }
+.endcard__meta a, .lfoot a { color: var(--ink-2); }
+.main > .lfoot { margin-top: var(--s6); padding-top: var(--s3); border-top: 1px solid var(--line, var(--hair)); text-align: center; font-size: calc(12.5px * var(--text-scale)); color: var(--muted); }
+.rail__title { display: grid; gap: 3px; min-width: 0; }
+.nav__count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* a lesson marked done: a check in the accent takes the place of its number (the number stays for screen readers) */
+.rail--nav a.is-done .num { position: relative; color: transparent; }
+.rail--nav a.is-done .num::after { content: ""; position: absolute; right: 4px; top: 50%; width: 4px; height: 8px; margin-top: -6px; border: solid var(--accent-text); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.head__row { display: block; margin-top: var(--s5); }
+h1 { margin: 0; font-size: calc(30.9px * var(--text-scale)); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; }
+.intro { margin: var(--s3) 0 0; font-size: calc(14.5px * var(--text-scale)); line-height: 1.6; color: var(--ink-2); }
+.intro:empty { display: none; }
+/* the tags (minutes, level, steps) as one muted line with middots */
+.tags { display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--s3); }
+.tags .ido-tag, .tryit__head .ido-tag, .listen .ido-tag { height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: calc(11.8px * var(--text-scale)); font-weight: 500; color: var(--muted); }
+.tags .ido-tag + .ido-tag::before { content: "·"; margin: 0 8px; color: var(--muted); }
+[id] { scroll-margin-top: 76px; }
+
+/* Listen: one compact row in the head */
+.listen { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: var(--s5); }
+.listen__play { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; justify-content: center; padding: 0; flex: none; }  /* .ido-btn spaces its content apart; one centred icon needs center */
+.listen__what { display: grid; gap: 1px; min-width: 150px; }
+.listen__what b { font-size: 12.5px; font-weight: 600; }
+.listen__what small { font-size: 11px; color: var(--muted); }
+.listen__bar { flex: 1 1 160px; min-width: 120px; accent-color: var(--accent-mark); }
+.listen__time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+.listen__done { flex: none; }
+.listen .listen__done { color: var(--accent-text); }
+.listen__done[hidden], .ido-ctl[hidden] { display: none; }
+
+/* The stage keeps the design system; its floor is the paper with a hairline round it */
+.main > .stage { margin-top: var(--s6); border-color: var(--line-strong); }
+.ido-stage__cap { font-size: calc(13px * var(--text-scale)); }
+:root { --text-scale: 1.1; }  /* Medium, before the script reads the saved choice */
+
+/* Lesson body: 17px at Medium, open leading, set left */
+.sec, .extra { --kp-t: 0px; --kp-x: 0px; --kp-b: 0px; padding: 0; }
+.eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: var(--s2); }
+/* Block labels: the part label above a Theory card title (Part 1 of 5) and the head of "The picture to keep": small capitals, muted */
+.main .ido-eyebrow { font-size: calc(10.9px * var(--text-scale)); font-weight: 600; letter-spacing: .1em; color: var(--muted); }
+.main .ido-card > .ido-eyebrow { display: block; margin-bottom: var(--s4); }
+.main .ido-card > .ido-eyebrow + h3 { margin-top: -6px; }
+.sec h3, .extra h3 { margin: 0 0 var(--s4); font-size: calc(20.9px * var(--text-scale)); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+.prose { font-size: calc(15.45px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.prose p { margin: 0 0 var(--s4); }
+.prose > :last-child { margin-bottom: 0; }
+.prose ul, .prose ol { margin: 0 0 var(--s4); padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose li::marker { color: var(--muted); }
+/* A table in the text: tone, no lines. A wide table scrolls in its own box, never the page. */
+.prose .tbl { margin: 0 0 var(--s4); overflow-x: auto; border-radius: 10px; background: var(--stage); }
+.prose .tbl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.45; text-wrap: wrap; }
+.prose th, .prose td { padding: 8px 14px; text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; color: var(--ink); vertical-align: bottom; }
+.prose tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+.prose td.num { white-space: nowrap; }
+.prose strong { font-weight: 600; color: var(--ink); }
+.prose a, .ido-callout a, .term a { color: var(--accent-text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.prose a:hover, .ido-callout a:hover { text-decoration-color: currentColor; }
+.prose code, .tryit code, .ido-callout code, .quiz code, .ido-stage__cap code { font-size: .86em; padding: 1px 4px; border-radius: 4px; background: var(--code-bg); border: 0; color: var(--ink); }
+/* a callout after other content in a card (For JVM engineers under the code) stands 24px clear of it */
+.main .ido-card > :not(.ido-callout) + .ido-callout { margin-top: var(--s5); }
+/* a reference to another lesson: "Lesson N: title", a link like any other */
+.lid { font-weight: 500; text-decoration: underline; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Try it: no box; a muted small-capital label and the title, then the steps */
+.tryit { margin-top: var(--s5); }
+.tryit__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; font-size: calc(12.73px * var(--text-scale)); color: var(--ink); }
+.tryit__head .ido-tag { font-size: calc(10.9px * var(--text-scale)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.tryit ol { margin: var(--s2) 0 var(--s3); padding-left: 1.3em; font-size: calc(14.5px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
+.tryit li + li { margin-top: 4px; }
+.tryit li::marker { color: var(--muted); }
+.tryit__expect { margin-top: var(--s3); font-size: calc(13.6px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
+.tryit__expect b { font-weight: 600; color: var(--ink); }
+/* sources under a part: one muted line of links */
+.refs { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: var(--s4); }
+.refs a { font-size: calc(11.8px * var(--text-scale)); font-weight: 500; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.refs a::before { content: "↗"; display: inline-block; margin-right: 5px; text-decoration: none; }
+.refs a:hover { color: var(--ink); text-decoration-color: currentColor; }
+/* Groups (Theory, Practice, Recap and resources): no tray. Each opens on 72px of space with its name in small capitals, the
+   counts at the right and one hairline; its cards follow 40px apart. */
+.main > .group { display: flex; flex-direction: column; gap: var(--s6); margin-top: var(--s7); }
+.group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 var(--s3); border-bottom: 1px solid var(--hair); }
+.group__title { margin: 0; font-size: calc(10.9px * var(--text-scale)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.group__meta { font-size: calc(11.8px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+/* Recap and resources folds: the head is one row to click (name, counts, then the arrow); the learner's choice is kept (lesson.js) */
+.main > .group--fold { display: block; }
+.group--fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 12px; }
+.group--fold > summary::-webkit-details-marker { display: none; }
+.group--fold > summary:hover .group__title { color: var(--ink); }
+.group--fold > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+.group--fold .group__meta { justify-self: end; }
+.group__chev { width: 16px; height: 12px; display: grid; place-items: center; }
+.group__chev::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.group--fold[open] .group__chev::after { transform: translateY(1px) rotate(-135deg); }
+.group__body { display: flex; flex-direction: column; gap: var(--s6); margin-top: var(--s6); }
+.ido-toc .g-dot { display: none; }
+@media (max-width: 640px) {
+  .main > .group { gap: var(--s5); margin-top: var(--s6); }
+  .group__body { gap: var(--s5); margin-top: var(--s5); }
+  .group__head, .group--fold > summary { flex-wrap: wrap; }
+  .group--fold > summary { grid-template-columns: 1fr auto; }
+  .group--fold .group__title { grid-column: 1; }
+  .group--fold .group__meta { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; }
+  .group__chev { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* Code: the IntelliJ Islands colours, Islands Light in light mode and Islands Dark in dark mode, on the theme's code-bg. Islands Light uses the editor
+   scheme "Light" and Islands Dark its own "Islands Dark" scheme. The colors come from IntelliJ IDEA 2026.1
+   (themes/expUI/expUI_lightScheme.xml, themes/islands/IslandSchemeDark.xml, the Islands theme files, and the Python
+   plugin's PythonDefault.xml and PythonDarcula.xml). Each Pygments class takes the color of the IntelliJ key it stands for. */
+:root, [data-theme="light"] {
+  --ij-bg: #ffffff; --ij-fg: #080808; --ij-border: #e9eaee; --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff;
+  --ij-kw: #0033b3; --ij-str: #067d17; --ij-esc: #0037a6; --ij-num: #1750eb; --ij-com: #8c8c8c; --ij-com-style: italic; --ij-doc: #8c8c8c;
+  --ij-fn: #00627a; --ij-field: #871094; --ij-meta: #9e880d; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+[data-theme="dark"] {
+  --ij-bg: #191a1c; --ij-fg: #bcbec4; --ij-border: #26282c; --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89;
+  --ij-kw: #cf8e6d; --ij-str: #6aab73; --ij-esc: #cf8e6d; --ij-num: #2aacb8; --ij-com: #7a7e85; --ij-com-style: normal; --ij-doc: #5f826b;
+  --ij-fn: #56a8f5; --ij-field: #c77dbb; --ij-meta: #b3ae60; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2;
+  --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+.code { border: 0; border-radius: 8px; background: var(--code-bg); color: var(--ij-fg); overflow: hidden; margin: var(--s4) 0; }
+/* Fenced code inside text (sections, callouts, try boxes): a box that scrolls sideways and never widens its card */
+pre.cx { margin: var(--s4) 0; padding: 12px 16px; overflow-x: auto; max-width: 100%; border: 0; border-radius: 8px; background: var(--code-bg); color: var(--ij-fg); font-size: calc(12px * var(--text-scale)); line-height: 1.6; }
+pre.cx code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
+.code__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 10px 16px 0; font-size: calc(11px * var(--text-scale)); font-weight: 500; }
+.code__tab { padding: 0; border: 0; background: none; color: var(--ink-2); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }  /* the open file */
+.code__bar span { color: var(--muted); font-weight: 500; min-width: 0; overflow-wrap: anywhere; text-align: right; }  /* a long run command wraps on a phone */
+.code pre { margin: 0; padding: 12px 16px 14px; overflow: auto; font-size: calc(12.3px * var(--text-scale)); line-height: 1.6; max-height: 560px; }
+.main .ido-callout p, .main .ido-callout__body li { font-size: calc(14.5px * var(--text-scale)); }
+.main .ido-callout__title { font-size: calc(12.73px * var(--text-scale)); }
+/* the recap points: a check in the accent, then the point in ink-2 */
+.main .ido-check { gap: 12px; font-size: calc(14.5px * var(--text-scale)); line-height: 1.6; color: var(--ink-2); }
+.main .ido-check.is-done { color: var(--ink-2); }
+.main .ido-check.is-done .ido-check__box { margin-top: .3em; border: 0; background: none; color: var(--accent-text); }
+.ido-check > span:last-child { min-width: 0; }
+.main :not(pre) > code { overflow-wrap: anywhere; white-space: pre-wrap; }  /* a long path or key name breaks on a phone instead of widening the page; two spaces in code stay two spaces */
+@media (min-width: 761px) { .main :is(td, th) > code { overflow-wrap: break-word; } }  /* on a wide screen a code column is as wide as its longest name, so no name breaks in the middle */
+:is(.code, .cx) .k, :is(.code, .cx) .kn, :is(.code, .cx) .kd, :is(.code, .cx) .kc, :is(.code, .cx) .kr, :is(.code, .cx) .kp, :is(.code, .cx) .ow { color: var(--ij-kw); }
+:is(.code, .cx) .s, :is(.code, .cx) .s1, :is(.code, .cx) .s2, :is(.code, .cx) .sa, :is(.code, .cx) .sb, :is(.code, .cx) .sc, :is(.code, .cx) .sh, :is(.code, .cx) .sx, :is(.code, .cx) .sr, :is(.code, .cx) .ss, :is(.code, .cx) .dl { color: var(--ij-str); }
+:is(.code, .cx) .se, :is(.code, .cx) .si { color: var(--ij-esc); }
+:is(.code, .cx) .sd { color: var(--ij-doc); font-style: italic; }
+:is(.code, .cx) .c, :is(.code, .cx) .c1, :is(.code, .cx) .cm, :is(.code, .cx) .ch, :is(.code, .cx) .cs, :is(.code, .cx) .cp, :is(.code, .cx) .cpf { color: var(--ij-com); font-style: var(--ij-com-style); }
+:is(.code, .cx) .m, :is(.code, .cx) .mi, :is(.code, .cx) .mf, :is(.code, .cx) .mh, :is(.code, .cx) .mo, :is(.code, .cx) .mb, :is(.code, .cx) .il { color: var(--ij-num); }
+:is(.code, .cx) .nf { color: var(--ij-fn); }
+:is(.code, .cx) .nb, :is(.code, .cx) .ne { color: var(--ij-builtin); }
+:is(.code, .cx) .bp { color: var(--ij-self); }
+:is(.code, .cx) .fm, :is(.code, .cx) .vm { color: var(--ij-magic); }
+:is(.code, .cx) .nd { color: var(--ij-meta); }
+:is(.code, .cx) .nt, :is(.code, .cx) .nv, :is(.code, .cx) .no { color: var(--ij-field); }
+:is(.code, .cx) .no { font-style: italic; }
+:is(.code, .cx) .gi { color: var(--ij-str); }
+:is(.code, .cx) .gd { color: var(--ij-del); }
+/* Pygments marks Kotlin types (String, Int) as type keywords; IntelliJ draws them as plain class names. Java's int and void stay keywords. */
+:is(.code, .cx)[data-lang="java"] .kt { color: var(--ij-kw); }
+.tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
+
+/* Worked example */
+.worked { counter-reset: w; list-style: none; padding: 0; margin: 6px 0 0; }
+.worked > li { position: relative; padding: 0 0 var(--s5) 36px; }
+.worked > li::before { counter-increment: w; content: counter(w); position: absolute; left: 0; top: 0; width: 20px; text-align: center; font-weight: 600; font-size: calc(12.7px * var(--text-scale)); line-height: calc(26px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.worked > li::after { content: ""; position: absolute; left: 10px; top: calc(30px * var(--text-scale)); bottom: 8px; border-left: 1px solid var(--hair); }
+.worked > li:last-child::after { display: none; }
+
+/* Quizzes: radio rows, then the reason */
+.quiz { margin: 0; }
+.quiz__q { font-weight: 600; font-size: calc(14.5px * var(--text-scale)); line-height: 1.55; margin-bottom: var(--s2); }
+.quiz__opts { display: grid; gap: 2px; font-size: calc(14px * var(--text-scale)); line-height: 1.55; }
+.quiz__why { display: none; margin: var(--s2) 0 0 32px; font-size: calc(13.6px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
+.quiz.is-answered .quiz__why { display: block; }
+.quiz.is-answered .ido-choice { cursor: default; }
+.quiz.is-answered .ido-choice:hover { background: none; }
+.quiz + .quiz { margin-top: var(--s5); }
+
+/* Folding sections (Assessment, Go deeper) */
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+details.fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+details.fold > summary small { font-size: calc(11.5px * var(--text-scale)); color: var(--muted); }
+details.fold[open] > summary { margin-bottom: var(--s4); }
+
+/* Card heads in Practice and Recap (Worked example, The code, Your task, Explain it back, Assessment, Recap, Key terms, Go deeper):
+   no band and no tile: a 16px icon in the accent, the name at 14px/600 in ink, a count at the right in muted, then 16px to the
+   body. A fold's head is its summary: the count, then the arrow. Sources inside Go deeper is a sub-head in the same style.
+   build_page.py writes them; search_index.py leaves them out of the search text. */
+.khead { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s4); padding: 0; background: none; border: 0; }
+.khead__icon { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border: 0; background: none; color: var(--accent-text); }
+.khead__icon svg { display: block; width: 16px; height: 16px; }
+.khead__title { margin: 0; font-size: calc(12.73px * var(--text-scale)); line-height: 1.3; font-weight: 600; letter-spacing: 0; color: var(--ink); }
+.khead small, details.fold > summary.khead small { margin-left: auto; font-size: calc(11.8px * var(--text-scale)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.main .ido-card > .khead + h3 { margin-top: 0; }
+details.fold > summary.khead { margin-bottom: 0; }
+details.fold[open] > summary.khead { margin-bottom: var(--s4); }
+details.fold > summary.khead::after { margin-left: 12px; }
+details.fold > summary.khead:hover .khead__title { color: var(--accent-text); }
+.ksub { display: flex; align-items: center; gap: 10px; margin: var(--s5) 0 var(--s2); font-size: calc(12.73px * var(--text-scale)); font-weight: 600; color: var(--ink); }
+.ksub > span:first-child { display: grid; color: var(--accent-text); }
+.ksub svg { display: block; width: 16px; height: 16px; }
+ul.prose { padding-left: 1.3em; margin: 0; }
+
+/* Key terms: a ledger, one term per line: a small number, the term in a compact bold head, then what it means; a hairline
+   under each line and nothing else. On a phone the meaning goes under the term. */
+.terms { display: block; counter-reset: term; margin: 0; border-top: 1px solid var(--hair); }
+.term { display: grid; grid-template-columns: 2.1em minmax(8.5em, 28%) 1fr; align-items: baseline; gap: 4px 16px; padding: var(--s3) 0; border-bottom: 1px solid var(--hair); counter-increment: term; }
+.term::before { content: counter(term, decimal-leading-zero); font: calc(11px * var(--text-scale))/1.3 var(--font-mono, ui-monospace, monospace); font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.term dt { font-size: calc(13.2px * var(--text-scale)); font-weight: 600; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.term dd { margin: 0; font-size: calc(13.6px * var(--text-scale)); line-height: 1.6; color: var(--ink-2); }
+.term dd code { font-size: .86em; padding: 1px 5px; border-radius: 4px; background: var(--code-bg); border: 0; color: var(--ink); }
+@media (max-width: 640px) { .term { grid-template-columns: 2.1em 1fr; padding: 10px 0; } .term dd { grid-column: 2; } }
+.explain textarea { width: 100%; min-height: 96px; font: inherit; font-size: calc(13.6px * var(--text-scale)); line-height: 1.6; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+.explain textarea:focus { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
+.explain details > summary { cursor: pointer; font-weight: 600; font-size: calc(12.73px * var(--text-scale)); margin-top: var(--s3); color: var(--accent-text); }
+
+/* The box of the diagram playlist (/diagrams/): the stage, and the list beside it */
+.theater__box { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); align-items: start; gap: 14px; width: 100%; padding: 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line-strong); }
+.theater__main { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.theater__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.theater__head b { display: block; font-size: 16px; font-weight: var(--w-head, 600); }
+.theater__head small { font-size: 11.5px; color: var(--muted); }
+.theater__what { min-width: 0; }
+.theater__tools { display: flex; align-items: center; gap: 6px; flex: none; }
+.ido-pl__tools .ido-pl__ic { display: grid; place-items: center; width: 26px; padding: 0; }
+.ido-pl__ic svg { display: block; width: 13px; height: 13px; }
+.ido-pl { max-height: calc(100vh - 64px); }
+/* Audio playlist: a side panel with its own player above the course audio list. The track keeps playing when it closes. */
+.stylebtn.is-playing { position: relative; }
+.stylebtn.is-playing::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-mark); border: 1.5px solid var(--paper); animation: apl-pulse 1.6s ease-in-out infinite; }
+@keyframes apl-pulse { 50% { transform: scale(.72); opacity: .65; } }
+.apl { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: #14110e8c; backdrop-filter: blur(2px); }
+.apl[hidden] { display: none; }
+.apl__box { display: flex; flex-direction: column; gap: 12px; width: min(440px, 100%); height: 100%; overflow: auto; padding: 14px; background: var(--paper); border-left: 1px solid var(--line-strong); box-shadow: -18px 0 40px -24px #0009; }
+.apl__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.apl__head b { display: block; font-size: 16px; font-weight: var(--w-head, 600); }
+.apl__head small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.apl__now { display: grid; gap: 9px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--stage); }
+.apl__what { display: grid; gap: 3px; }
+.apl__what b { font-size: 15px; font-weight: var(--w-head, 600); line-height: 1.3; }
+.apl__what small { font-size: 11.5px; color: var(--muted); }
+.apl__ctl { display: flex; align-items: center; gap: 6px; }
+.apl__ctl .seg { margin-left: auto; }
+.apl__bar { width: 100%; margin: 0; }
+.apl__times { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.apl__chfold { border-top: 1px dashed var(--line); padding-top: 6px; }
+.apl__chfold > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: var(--w-head, 600); color: var(--ink); cursor: pointer; }
+.apl__chfold > summary::-webkit-details-marker { display: none; }
+.apl__chfold > summary::before { content: ""; flex: none; align-self: center; width: 6px; height: 6px; border-right: 1.8px solid var(--ink-2); border-bottom: 1.8px solid var(--ink-2); transform: rotate(-45deg); transition: transform .15s; }
+.apl__chfold[open] > summary::before { transform: rotate(45deg); }
+.apl__chfold > summary:hover { background: var(--card); }
+.apl__chfold > summary small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.apl__chapters { display: grid; gap: 2px; padding-top: 4px; }
+.apl__chapters button { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border: 1.2px solid transparent; border-radius: 7px; background: none; font: inherit; font-size: 12px; color: var(--ink-2); text-align: left; cursor: pointer; }
+.apl__chapters button small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.apl__chapters button:hover { background: var(--card); }
+.apl__chapters button.is-now { background: var(--accent-wash); border-color: transparent; color: var(--ink); }
+.apl .ido-pl { flex: 1 1 auto; min-height: 280px; max-height: none; }
+@media (prefers-reduced-motion: reduce) { .stylebtn.is-playing::after { animation: none; } .is-fs .theater__head { transition: none; } }
+
+/* Narrow screens */
+@media (max-width: 980px) {
+  .layout, .layout.nav-folded { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5) 20px var(--s7); }
+  .rail { position: static; max-height: none; }
+  /* The course list is one row, "Course contents" with a chevron, that opens the list in place; the head inside the
+     list keeps Expand all and Collapse all, and the wide-screen Hide button goes */
+  .rail--nav { border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .rail--nav .rail__tab, .nav-folded .rail--nav .rail__tab { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; text-align: left; }
+  .rail--nav .rail__tab span { writing-mode: horizontal-tb; }
+  .rail--nav .rail__tab::after { content: ""; width: 7px; height: 7px; margin-right: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+  .nav-open .rail--nav .rail__tab::after { transform: translateY(2px) rotate(-135deg); }
+  #layout .rail--nav .rail__body { display: none; }
+  #layout.nav-open .rail--nav .rail__body { display: block; max-height: 60vh; padding-bottom: var(--s3); }
+  .rail--nav [data-fold="nav"], .rail--nav .rail__title b { display: none; }
+  .rail--nav .rail__head { margin-bottom: 6px; }
+  #layout { padding: 12px 20px 56px; row-gap: 28px; }
+  .rail--toc { display: none; }
+  .theater__box { grid-template-columns: minmax(0, 1fr); }
+  .ido-pl { max-height: 42vh; }
+  h1 { font-size: calc(24px * var(--text-scale)); }
+  .ido-stage__top { flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .head__top { flex-wrap: wrap; row-gap: 6px; }
+  .head__top .crumb { flex: 1 1 100%; }
+  .ido-chip { min-width: 0; flex: 1 1 40%; padding: 5px 9px 6px 11px; }
+  .ido-chip__value { white-space: normal; font-size: 12.5px; }
+  .ido-stage__canvas { width: 100%; margin: 2px 0; }
+  .main > .stage { margin-top: var(--s5); }
+}
+
+/* Previous and next lesson. Top: two arrow buttons in the lesson head (the lesson names are in their tooltips), beside Mark as done. End: two plain links under the end
+   of the lesson, a muted small-capital label over the number and the title; the next one's number is in the accent. */
+.lnav { display: inline-flex; gap: 2px; margin-left: auto; border: 0; background: none; box-shadow: none; }
+.lnav__btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 16px; color: var(--ink-2); text-decoration: none; }
+.lnav__btn svg { display: block; width: 16px; height: 16px; flex: none; }
+a.lnav__btn:hover { background: var(--card-2); color: var(--ink); }
+a.lnav__btn:active { background: var(--accent-wash); }
+a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.lnav__btn[aria-disabled="true"] { color: var(--muted); }
+
+.main > .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--s6); }
+.pager__card { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); text-decoration: none; }
+.pager__card--next { text-align: right; justify-items: end; }
+.pager__dir { display: inline-flex; align-items: center; gap: 4px; font-size: calc(10.9px * var(--text-scale)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pager__dir svg { width: 13px; height: 13px; display: block; transition: transform .15s ease; }
+.pager__title { display: flex; align-items: baseline; gap: 10px; font-size: calc(13.6px * var(--text-scale)); font-weight: 600; line-height: 1.4; }
+.pager__card--next .pager__title { flex-direction: row-reverse; }
+.pager__num { flex: none; font-size: inherit; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pager__card--next .pager__num { color: var(--accent-text); }
+.pager__card:hover .pager__title > span:last-child { color: var(--accent-text); }
+.pager__card:hover .pager__dir { color: var(--ink); }
+.pager__card--prev:hover .pager__dir svg { transform: translateX(-3px); }
+.pager__card--next:hover .pager__dir svg { transform: translateX(3px); }
+.pager__card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .pager__dir svg { transition: none; } }
+@media (max-width: 640px) {
+  .lnav__btn { width: 34px; }
+  .main > .pager { grid-template-columns: 1fr; }
+  .pager__gap { display: none; }
+  .pager__card--next { order: -1; text-align: left; justify-items: start; }   /* on a phone the next lesson comes first */
+  .pager__card--next .pager__title { flex-direction: row; }
+}
+
+/* the video's words under it (task 4.8) */
+/* The pages of the lesson videos (/concepts/ and /core/, videospage.py): the player and its playlist are the middle column's content.
+   The right column (On this page) has nothing to list here, so the player takes its width. */
+html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.vp-head):not(.lfoot):not(.cvp) { display: none; }
+.vp-head { margin: 0 0 14px; }
+.vp-head h1 { margin: 0; }
+.vp-head p { margin: 4px 0 0; color: var(--muted); }
+/* the links between the two pages: core videos (/core/) and lesson videos (/concepts/) */
+.vp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vp-switch a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: none; border-radius: 7px; }
+.vp-switch a:hover { color: var(--ink); }
+.vp-switch a[aria-current] { background: var(--raised, var(--paper)); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--hair, var(--line)); }
+@media (max-width: 760px) { .vp-switch { display: flex; width: 100%; } .vp-switch a { flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 14px; white-space: nowrap; } }  /* the links take the full line of a phone */
+html[data-page="videos"] .main > .vp-head, html[data-page="videos"] .main > .cvp { max-width: none; width: 100%; margin-inline: 0; }
+/* The diagram playlist page (/diagrams/, diagramspage.py): app.js moves the lesson stage into the box. */
+html[data-page="diagrams"] .layout { --tocw: 0px; column-gap: 28px; }
+html[data-page="diagrams"] .rail--toc, html[data-page="diagrams"] .main > :not(.dpl):not(.vp-head):not(.lfoot) { display: none; }
+html[data-page="diagrams"] .main > .dpl, html[data-page="diagrams"] .main > .vp-head { max-width: none; width: 100%; margin-inline: 0; }
+/* the box grows with the stage; the list scrolls inside its own height */
+.dpl .theater__box > .ido-pl { height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; max-height: none; position: sticky; top: calc(var(--hdr, 54px) + 14px); }
+.dpl .theater__tools a.ido-ctl { display: inline-grid; place-items: center; }
+.dpl .stage { margin: 0; max-width: none; width: 100%; flex: none; }
+/* The list goes under the stage when the box is too narrow for both: beside a 320 px list the stage would be under
+   560 px, narrower than the lesson page's stage (594 px at its narrowest), and its title and cards would wrap.
+   A container query, so it also follows the course contents being shown or hidden. */
+.dpl { container: dpl / inline-size; }
+@container dpl (max-width: 920px) {
+  .dpl .theater__box { grid-template-columns: minmax(0, 1fr); }
+  .dpl .theater__box > .ido-pl { position: static; height: auto; min-height: 0; max-height: 60vh; }
+}
+@media (max-width: 980px) {
+  html[data-page="videos"] .rail--nav, html[data-page="diagrams"] .rail--nav { order: 2; }
+  .dpl .theater__box > .ido-pl { max-height: 60vh; }
+}
+
+/* Lesson videos (redo/CONCEPT-VIDEOS.md): the block of a lesson after the stage, and the player with its playlist on /concepts/ and
+   /core/. The controls are .yp below. */
+.cvid { margin-top: 28px; }
+.cvid__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cvid__head h2 { margin: 0; }
+.cvid__claim { margin: 8px 0 14px; color: var(--ink); font-size: 1.02rem; line-height: 1.5; max-width: 62ch; }
+.cvid__frame { aspect-ratio: 16 / 9; box-shadow: 0 0 0 1px var(--line); }
+.cvid__frame video { display: block; width: 100%; height: 100%; background: #000; }
+.cvid__len { position: absolute; right: 12px; bottom: 12px; padding: 3px 9px; border-radius: 999px; background: rgb(0 0 0 / .72); color: #fff; font: 600 .82rem/1.3 var(--font-text, Inter, sans-serif); font-variant-numeric: tabular-nums; }
+.cvp { margin: 0 0 26px; }
+.cvp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px 16px; }
+.cvp__grid[hidden], .cvp__box[hidden] { display: none; }
+.cvp__card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cvp__thumb, .cvp__sthumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1.3px solid var(--line); background: var(--card-2); }
+.cvp__thumb img, .cvp__sthumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+.cvp__card:hover .cvp__thumb img { transform: scale(1.03); }
+.cvp__card:hover .cvp__thumb { border-color: var(--ink-2); }
+.cvp__card:focus-visible .cvp__thumb { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cvp__thumb .cvid__len { right: 8px; bottom: 8px; }
+.cvp__meta { display: grid; gap: 3px; min-width: 0; }
+.cvp__meta b { font-weight: 600; line-height: 1.35; }
+.cvp__meta span, .cvp__t span { color: var(--muted); font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cvp__box { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 14px; padding: 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line-strong); align-items: start; }
+/* the box is narrow when the side columns are open on a small screen: then the playlist goes under the player */
+.cvp { container-type: inline-size; }
+@container (max-width: 700px) { .cvp__box { grid-template-columns: 1fr; } .cvp__pl { max-height: 440px; } }
+.cvp__main { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.cvp__back.cvp__back { display: grid; place-items: center; place-content: center; width: 34px; min-width: 0; height: 34px; min-height: 0; padding: 0; gap: 0; flex: none; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); }
+.cvp__back:hover { border-color: var(--ink-2); }
+.cvp__back svg { width: 16px; height: 16px; }
+.cvp__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 12px; }
+.cvp__head .watchbtn { margin-top: 2px; }
+.cvp__now { min-width: 0; margin: 4px 0 0; font-size: 1.35rem; line-height: 1.3; }
+.cvp__claim { margin: 0; color: var(--ink); line-height: 1.5; }
+.cvp__lesson { justify-self: start; color: var(--link); text-underline-offset: 3px; }
+.cvp__pl { max-height: max(420px, min(820px, calc(100vh - var(--hdr, 54px) - 170px))); }
+.cvp__pl .ido-pl__head { padding-block: 7px; }
+.cvp__pl .ido-pl__head small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cvp__list { position: relative; list-style: none; margin: 0; padding: 6px; display: grid; gap: 4px; }
+.cvp__item { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: start; padding: 6px; border-radius: 8px; }
+.cvp__item:hover { background: var(--card, var(--paper)); }
+.cvp__item:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
+.cvp__item.is-now { background: var(--paper); box-shadow: inset 3px 0 0 var(--accent); }
+.cvp__item.is-now .cvp__sthumb { border-color: var(--ink); }
+.cvp__sthumb { border-radius: 6px; }
+.cvp__sthumb .cvid__len { right: 4px; bottom: 4px; padding: 1px 6px; font-size: .72rem; }
+.cvp__t { display: grid; gap: 2px; min-width: 0; }
+.cvp__t b { font-weight: 600; font-size: .92rem; line-height: 1.3; }
+.cvp__t span { font-size: .8rem; }
+.cvp__tools { display: flex; align-items: center; gap: 10px; }
+/* The section block stays at the top while the titles scroll under it, so its background must be solid. --card-2 is a transparent tone in Origin:
+   two layers of it (the panel and the block) on the paper give the same colour as before. */
+.cvp__sec { position: sticky; top: -6px; z-index: 1; margin: 8px -6px 0; padding: 8px 14px 6px; background: linear-gradient(var(--card-2), var(--card-2)), linear-gradient(var(--card-2), var(--card-2)) var(--paper); font-size: .88rem; font-weight: 600; line-height: 1.3; }
+.cvp__sec:first-child { margin-top: -6px; }
+.cvp__sec small { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
+.cvp__new { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent, var(--ink)); font: 600 .72rem/1.5 var(--font-text, inherit); vertical-align: 2px; }
+.cvid__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-top: 10px; } .cvid__foot .watchbtn { order: 2; }
+@media (max-width: 760px) { .cvp__box { grid-template-columns: 1fr; padding: 10px; } .cvp__pl { max-height: 60vh; } .cvp__grid { grid-template-columns: 1fr; } }
+/* the tick of a video: empty, then filled when it is watched; a press changes it */
+.cvp__cell { position: relative; }
+.cvp__card, .cvp__item { width: 100%; }
+.cvp__list .cvp__item { padding-right: 40px; }
+.cvp__tick.cvp__tick { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: transparent; cursor: pointer; }
+.cvp__tick::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--paper); transition: border-color .15s, background .15s; }
+.cvp__tick svg { position: relative; width: 14px; height: 14px; }
+.cvp__list .cvp__tick { right: 4px; top: 50%; margin-top: -16px; } .cvp__grid .cvp__tick { left: 4px; top: 4px; }
+.cvp__tick:hover { color: var(--muted); } .cvp__tick:hover::before { border-color: var(--ink-2); }
+.cvp__tick[aria-pressed="true"] { color: var(--on-accent); } .cvp__tick[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.cvp__tick:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* The controls of every video (Skin in app.js): one design on a Mac and on a phone, over the picture. Ink glass and white, and the
+   accent only for the part that played. Sizes follow the width of the player (cqi), so a small card and a full screen look the same. */
+.yp { --yp: 10 17 32; position: relative; container-type: inline-size; overflow: hidden; border-radius: 12px; background: #0c0c0e; isolation: isolate; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.yp video { display: block; border: 0; border-radius: 0; }
+.yp video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.yp__ui { position: absolute; inset: 0; z-index: 2; cursor: pointer; touch-action: manipulation; color: #fff; font: 500 13px/1 Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.yp__ui::before, .yp__ui::after { content: ""; position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .22s; pointer-events: none; }
+.yp__ui::before { bottom: 0; height: min(150px, 70%); background: linear-gradient(to top, rgb(var(--yp) / .88), rgb(var(--yp) / .74) 34%, rgb(var(--yp) / .3) 68%, rgb(var(--yp) / 0)); }
+.yp__ui::after { top: 0; height: 112px; background: linear-gradient(rgb(var(--yp) / .97), rgb(var(--yp) / .93) 48%, rgb(var(--yp) / 0)); }
+.yp.is-ui:not(.is-new) > .yp__ui::before, .yp.is-ui.is-full:not(.is-new) > .yp__ui::after { opacity: 1; }
+.yp__bot, .yp__top, .yp__mid { position: absolute; z-index: 1; left: 0; right: 0; opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s; }
+.yp__bot { bottom: 0; padding: 0 12px 4px; cursor: default; }
+.yp.is-ui:not(.is-new) .yp__bot, .yp.is-ui.is-full .yp__top, .yp.is-touch.is-ui:not(.is-new, .is-end) .yp__mid { opacity: 1; visibility: visible; transition: opacity .22s; }
+/* a tap while they fade away must not press them */
+.yp:not(.is-ui) .yp__bot, .yp:not(.is-ui) .yp__mid .yp__b { pointer-events: none !important; }
+.yp.is-full:not(.is-ui, .is-new) .yp__ui { cursor: none; }
+/* a button of the player: general button styles of the site must not reach it */
+.yp .yp__b { display: grid; place-items: center; flex: none; min-width: 0; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: #fff; font: inherit; line-height: 1; cursor: pointer; opacity: .92; touch-action: manipulation; transition: opacity .15s, background .15s, transform .15s; }
+.yp .yp__b svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 0 1px rgb(var(--yp) / .5)); }
+.yp .yp__b:disabled { opacity: .3; cursor: default; }
+@media (hover: hover) { .yp .yp__b:not(:disabled):hover { opacity: 1; background: #ffffff24; } }
+.yp .yp__b:focus-visible, .yp__bar:focus-visible, .yp__vol input:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.yp__row { display: flex; align-items: center; gap: 2px; height: 46px; }
+.yp__gap { flex: 1; }
+.yp__time { padding: 0 8px; white-space: nowrap; }
+/* the place in the video */
+.yp__bar { --at: 0; --buf: 0; --tip: 0; position: relative; height: 18px; margin: 0 4px; cursor: pointer; touch-action: none; border-radius: 4px; }
+.yp__line { position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 3px; overflow: hidden; background: #ffffff40; transition: height .12s, bottom .12s; }
+.yp__line i { position: absolute; inset: 0; transform-origin: 0 50%; }
+.yp__buf { background: #ffffff59; transform: scaleX(var(--buf)); }
+.yp__hov { background: #ffffff66; transform: scaleX(var(--tip)); opacity: 0; }
+.yp__cur { background: var(--accent); transform: scaleX(var(--at)); }
+.yp__knob { position: absolute; left: calc(var(--at) * 100%); bottom: 5.5px; width: 14px; height: 14px; margin: 0 0 -7px -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px rgb(var(--yp) / .35); transform: scale(0); transition: transform .12s; }
+.yp__tip { position: absolute; bottom: 24px; left: clamp(24px, calc(var(--tip) * 100%), calc(100% - 24px)); transform: translateX(-50%); padding: 5px 8px; border-radius: 6px; background: rgb(var(--yp) / .9); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.yp__tip:empty { display: none; }
+.yp__bar.is-drag .yp__line { height: 5px; bottom: 3px; } .yp__bar.is-drag .yp__knob { transform: scale(1.15); } .yp__bar.is-drag .yp__tip { opacity: 1; }
+@media (hover: hover) { .yp__bar:hover .yp__line { height: 5px; bottom: 3px; } .yp__bar:hover .yp__knob { transform: scale(1); } .yp__bar:hover .yp__tip, .yp__bar:hover .yp__hov { opacity: 1; } }
+/* the sound: the slider opens beside its button */
+.yp__vol { display: flex; align-items: center; }
+.yp__vol input { --p: 100%; -webkit-appearance: none; appearance: none; width: 0; height: 20px; margin: 0; padding: 0; opacity: 0; background: none; cursor: pointer; transition: width .18s, opacity .18s, margin .18s; }
+.yp__vol:hover input, .yp__vol:focus-within input { width: 64px; margin: 0 6px 0 4px; opacity: 1; }
+.yp__vol input::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
+.yp__vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border: 0; border-radius: 50%; background: #fff; }
+.yp__vol input::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
+.yp__vol input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+/* captions (a line under CC: on) and speed */
+.yp .yp__cc { position: relative; font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+.yp__cc::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 20px; height: 2.5px; margin-left: -10px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .15s; }
+.yp__cc[aria-pressed="true"]::after { transform: none; } .yp .yp__cc[aria-pressed="false"] { opacity: .7; }
+.yp .yp__cast[hidden] { display: none; } .yp .yp__cast[aria-pressed="true"] { color: var(--accent); }
+/* the note while the video plays on a TV: it stays, also when the controls hide */
+.yp__tv { position: absolute; z-index: 1; top: 14px; right: 14px; display: flex; align-items: center; gap: 7px; max-width: 70%; padding: 6px 12px 6px 9px; border-radius: 16px; background: rgb(var(--yp) / .86); font-weight: 600; line-height: 1.3; pointer-events: none; }
+.yp__tv:empty { display: none; } .yp__tv svg { flex: none; width: 19px; height: 19px; color: var(--accent); }
+.yp.is-cast video::-webkit-media-text-track-container { display: none; }
+.yp.fv-on .yp__tv { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
+.yp__sp { position: relative; } .yp .yp__rate { width: auto; min-width: 44px; padding: 0 8px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.yp__menu { position: absolute; right: 50%; bottom: 46px; width: max-content; transform: translateX(50%); display: grid; gap: 1px; padding: 6px; border-radius: 12px; background: rgb(var(--yp) / .94); box-shadow: 0 8px 28px rgb(var(--yp) / .4); }
+.yp__menu[hidden] { display: none; }
+.yp .yp__menu button { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; margin: 0; padding: 0 14px 0 8px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.yp__menu svg { width: 16px; height: 16px; visibility: hidden; color: var(--accent); } .yp__menu [aria-checked="true"] svg { visibility: visible; }
+.yp .yp__menu button:hover, .yp .yp__menu button:focus-visible { background: #ffffff24; outline: 0; }
+/* the big button: before the first play and at the end */
+.yp .yp__big { position: absolute; z-index: 1; left: 50%; top: 50%; width: clamp(56px, 11cqi, 84px); height: clamp(56px, 11cqi, 84px); translate: -50% -50%; background: rgb(var(--yp) / .78); opacity: 0; visibility: hidden; }
+.yp .yp__big svg { width: 50%; height: 50%; filter: none; }
+.yp.is-new .yp__big, .yp.is-end .yp__big { opacity: 1; visibility: visible; }
+@media (hover: hover) { .yp.is-new:hover .yp__big, .yp.is-end .yp__big:hover { background: var(--accent); color: var(--on-accent); transform: scale(1.05); } }
+/* touch: the main buttons in the middle, as large as a finger */
+.yp__mid { top: 50%; display: flex; justify-content: center; align-items: center; gap: clamp(6px, 4cqi, 40px); translate: 0 -50%; pointer-events: none; }
+.yp .yp__mid .yp__b { pointer-events: auto; position: relative; width: 46px; height: 46px; background: rgb(var(--yp) / .5); } .yp .yp__mid .yp__mplay { width: 62px; height: 62px; background: rgb(var(--yp) / .68); } .yp .yp__mplay svg { width: 34px; height: 34px; }
+.yp__b i { position: absolute; inset: 2px 0 0; display: grid; place-items: center; font: 700 7.5px/1 Inter, -apple-system, sans-serif; }
+.yp .yp__mid [data-y="back"] svg, .yp .yp__mid [data-y="fwd"] svg { width: 28px; height: 28px; }
+.yp.is-touch .yp__row [data-y="play"], .yp.is-touch .yp__row [data-y="prev"], .yp.is-touch .yp__row [data-y="next"], .yp.is-touch .yp__vol { display: none; }
+.yp.is-touch .yp__bot { padding: 0 8px 2px; } .yp.is-touch .yp__bot { display: flex; flex-direction: column-reverse; }
+.yp.is-touch .yp__bar { height: 26px; margin: -8px 8px 0; } .yp.is-touch .yp__line { bottom: 11px; } .yp.is-touch .yp__knob { bottom: 12.5px; transform: scale(1); } .yp.is-touch .yp__tip { bottom: 34px; }
+.yp.is-touch .yp__bot .yp__b { width: 44px; height: 44px; }
+.yp.is-ui.is-touch:not(.is-new) > .yp__ui { background: rgb(var(--yp) / .22); }
+/* what a click or a key did, and the wait for data */
+.yp__flash { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgb(var(--yp) / .7); opacity: 0; pointer-events: none; } .yp__flash.is-l { left: 18%; } .yp__flash.is-r { left: 82%; }
+.yp__flash svg { width: 32px; height: 32px; } .yp__flash i { position: absolute; font: 700 8.5px/1 Inter, sans-serif; margin-top: 2px; }
+.yp__flash.is-on { animation: ypflash .55s ease-out; } .yp.is-touch .yp__flash:not(.is-l, .is-r) { display: none; }
+@keyframes ypflash { from { opacity: 1; transform: scale(.8); } to { opacity: 0; transform: scale(1.35); } }
+.yp__wait { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid #ffffff4d; border-top-color: #fff; opacity: 0; pointer-events: none; }
+.yp.is-wait:not(.is-new) .yp__wait { animation: ypwait .8s linear infinite, ypin .2s .4s forwards; } .yp.is-wait .yp__mplay { visibility: hidden; }
+@keyframes ypwait { to { rotate: 360deg; } } @keyframes ypin { to { opacity: 1; } }
+/* the captions, drawn by the page for every video: they move up for the controls */
+.vid__cap { pointer-events: none; } .vid__cap:empty { display: none; }
+.yp .vid__cap:not(:empty) { position: absolute; display: block; text-align: center; text-wrap: balance; z-index: 3; left: 5%; right: 5%; bottom: clamp(8px, 2.6cqi, 40px); transition: bottom .22s; }
+.yp.is-ui:not(.is-new) .vid__cap { bottom: 74px; } .yp.is-touch.is-ui:not(.is-new) .vid__cap { bottom: 62px; }
+.yp .vid__cap span { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .22em .6em; border-radius: 5px; background: rgb(var(--yp) / .82); color: #fff; font: 500 clamp(12.5px, 2.05cqi, 30px)/1.62 Inter, -apple-system, system-ui, sans-serif; }
+.yp:has(.yp__menu:not([hidden])) .vid__cap { visibility: hidden; }
+/* full screen: the frame fills the screen, with the name of the video at the top left */
+.yp__top { top: 0; padding: 18px 24px; pointer-events: none; } .yp .yp__top b { display: block; color: #fff; font: 600 clamp(16px, 1.5cqi, 24px)/1.3 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -.01em; text-shadow: 0 1px 3px rgb(var(--yp) / .5); }
+.yp.yp.is-full { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; border: 0; border-radius: 0; background: #000; }
+.yp.yp.is-full video { width: 100%; height: 100%; aspect-ratio: auto; background: #000; object-fit: contain; }
+.yp.is-full:not(.is-touch) .yp__bot { padding: 0 20px 10px; } .yp.is-full:not(.is-touch) .yp__row { height: 52px; font-size: 14px; } .yp.is-full:not(.is-touch) .yp__row .yp__b { width: 46px; height: 46px; } .yp.is-full:not(.is-touch) .yp__row .yp__b svg { width: 27px; height: 27px; } .yp.is-full:not(.is-touch) .yp__row .yp__rate { width: auto; }
+.yp.is-full:not(.is-touch).is-ui .vid__cap { bottom: 92px; }
+/* the tip with the time needs the place of the caption */
+.yp.is-ui:has(.yp__bar.is-drag) .vid__cap.vid__cap { bottom: 104px; } @media (hover: hover) { .yp.is-ui:has(.yp__bar:hover) .vid__cap.vid__cap { bottom: 104px; } .yp.is-full.is-ui:has(.yp__bar:hover) .vid__cap.vid__cap { bottom: 124px; } }
+/* a small card: fewer pixels for each part */
+@container (max-width: 480px) { .yp.is-touch.is-ui:not(.is-new) .vid__cap { visibility: hidden; } }
+@container (max-width: 520px) { .yp:not(.is-touch) .yp__row { height: 40px; } .yp__row .yp__b { width: 34px; height: 34px; } .yp__row .yp__b svg { width: 21px; height: 21px; } .yp__vol:hover input { width: 44px; } }
+/* a very narrow phone: the row must hold the time, captions, speed, TV and full screen */
+@container (max-width: 330px) { .yp__row { gap: 0; } .yp__vol { display: none; } .yp__time { padding: 0 4px; font-size: 12px; } .yp:not(.is-touch) .yp__row .yp__b { width: 32px; } .yp.is-touch .yp__row .yp__b { width: 40px; } .yp.yp .yp__row .yp__rate { width: auto; min-width: 36px; padding: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .yp__flash.is-on { animation: none; } .yp .yp__b { transition: none; } }
+/* The view over the whole window (fvOpen in app.js): full screen on an iPhone, and where a browser gives none */
+html.fv-lock, html.fv-lock body { background: #000 !important; overflow: hidden !important; }
+html.fv-lock body { visibility: hidden; }
+/* a browser tab: the invisible page behind may scroll, so a swipe makes the bar of the browser small */
+html.fv-bars, html.fv-bars body { overflow: visible !important; overscroll-behavior: none; } html.fv-bars body { min-height: 250vh; } .fv-bars .fv-free { overscroll-behavior: auto !important; }
+.yp .yp__top i { display: block; margin-top: 6px; color: #ffffffd9; font: 500 14px/1.35 Inter, -apple-system, system-ui, sans-serif; } .yp .yp__top i:empty { display: none; }
+.fv-free { transform: none !important; filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; perspective: none !important; contain: none !important; container-type: normal !important; will-change: auto !important; animation: none !important; }
+.yp.yp.fv-on { visibility: visible; position: fixed; z-index: 2147483000; inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; margin: 0; }
+.yp.fv-on .yp__top { padding: max(18px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 18px max(24px, env(safe-area-inset-left)); }
+.yp.yp.fv-on .yp__bot { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+@media (orientation: landscape) { .yp.yp.fv-on.is-touch.is-ui .vid__cap.vid__cap { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+/* an upright phone in full screen: the caption directly under the picture */
+@media (orientation: portrait) { .yp.is-touch.is-full .vid__cap.vid__cap { top: calc(50% + 28.125vw + 16px); bottom: auto; visibility: visible; } }

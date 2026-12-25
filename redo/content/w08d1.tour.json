@@ -1,0 +1,120 @@
+{
+ "lesson": "w08d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "An amount from nowhere",
+   "beats": [
+    {
+     "text": "Alice asks her bill app how much one bill is."
+    },
+    {
+     "text": "The model answers with an amount, but it invented this amount."
+    },
+    {
+     "text": "The real bill is in the database, and the model never saw it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "An invented amount looks as normal as a real one."
+   ]
+  },
+  {
+   "title": "The model only asks",
+   "beats": [
+    {
+     "text": "So the app tells the model about a tool that can look up a bill."
+    },
+    {
+     "text": "The model writes a request for this tool, with the ID of the bill."
+    },
+    {
+     "text": "Then it stops, because it ran nothing and does not know the amount."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model only writes a request. Your code runs the tool."
+   ]
+  },
+  {
+   "title": "Your code does the work",
+   "beats": [
+    {
+     "text": "Your code reads the request and checks it: may Alice see this bill?"
+    },
+    {
+     "text": "Only then does it read the database, and it finds the real amount."
+    },
+    {
+     "text": "The result goes back to the model, and Alice gets the right answer."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Remember",
+    "The model keeps nothing between two calls. Send the full conversation again."
+   ]
+  },
+  {
+   "title": "One result for each call",
+   "beats": [
+    {
+     "text": "Next, Alice asks about two bills, and the model writes two requests."
+    },
+    {
+     "text": "If the results get lost, the model can invent both amounts."
+    },
+    {
+     "text": "So your code sends one result for each request, also when a tool fails."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "An error is also a result. Say what happened and what to do next."
+   ]
+  },
+  {
+   "title": "A right form, a wrong bill",
+   "beats": [
+    {
+     "text": "Alice asks about her water bill, and she gives no ID."
+    },
+    {
+     "text": "The model guesses an ID, and the request has the right form."
+    },
+    {
+     "text": "But it is the bill for power, and only your code can find this mistake."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Strict mode checks the shape. Your code checks the meaning."
+   ]
+  },
+  {
+   "title": "Three formats, one round trip",
+   "beats": [
+    {
+     "text": "Claude, OpenAI and Ollama all make this same round trip."
+    },
+    {
+     "text": "OpenAI sends the arguments as a text, so your code must parse them first."
+    },
+    {
+     "text": "Ollama gives a call no ID, so your code sends the name of the tool."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Learn the steps one time. Then look up the names for each provider."
+   ]
+  }
+ ]
+}

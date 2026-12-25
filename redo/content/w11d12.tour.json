@@ -1,0 +1,114 @@
+{
+ "lesson": "w11d12",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d12.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Speech at the two ends",
+   "beats": [
+    {
+     "text": "Nora calls from a loud street to pay her bill."
+    },
+    {
+     "text": "Speech to text writes her words down."
+    },
+    {
+     "text": "The model reads the text, and it picks a tool."
+    },
+    {
+     "text": "Your code reads the amount and the bill, and only your code can pay."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The tools and the checks see only text."
+   ]
+  },
+  {
+   "title": "The wait before the voice",
+   "beats": [
+    {
+     "text": "Nora stops, and the agent waits for 0.8 seconds of silence.",
+     "say": "Nora stops, and the agent waits for zero point eight seconds of silence."
+    },
+    {
+     "text": "Then it writes her words down, and the model starts to answer."
+    },
+    {
+     "text": "The agent speaks the first sentence, while the model writes the next one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The caller waits for the first sentence, and not for the last one."
+   ]
+  },
+  {
+   "title": "A clean sentence, a wrong amount",
+   "beats": [
+    {
+     "text": "Nora says: eighty thirty-three."
+    },
+    {
+     "text": "The sentence looks perfect, but the text says 8,033 dollars.",
+     "say": "The sentence looks perfect, but the text says eight thousand and thirty-three dollars."
+    },
+    {
+     "text": "Her bill has a smaller amount, so the code asks again."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A value that looks good can be 100 times too large."
+   ]
+  },
+  {
+   "title": "Read it back, wait for a yes",
+   "beats": [
+    {
+     "text": "Sam says forty ninety-seven, and the text says $14.97.",
+     "say": "Sam says forty ninety-seven, and the text says fourteen ninety-seven."
+    },
+    {
+     "text": "The bill of Sam is higher, so the records do not show the error."
+    },
+    {
+     "text": "The agent reads the amount back, and Sam says no."
+    },
+    {
+     "text": "Sam gives the amount again, and the code pays only after a clear yes."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A new value needs a new yes."
+   ]
+  },
+  {
+   "title": "When the caller interrupts",
+   "beats": [
+    {
+     "text": "The agent reads the bill of Nora back, and she says: no, wait!"
+    },
+    {
+     "text": "After 200 milliseconds of her voice, the agent stops.",
+     "say": "After two hundred milliseconds of her voice, the agent stops."
+    },
+    {
+     "text": "She heard the amount, but not the bill number, so an early yes does not pay."
+    },
+    {
+     "text": "The agent reads all the values again, and now her yes counts."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A yes belongs to the values that the caller heard."
+   ]
+  }
+ ]
+}

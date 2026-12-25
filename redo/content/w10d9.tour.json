@@ -1,0 +1,131 @@
+{
+ "lesson": "w10d9",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w10d9.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Three loops",
+   "beats": [
+    {
+     "text": "Sam raises one number in the bot, to cut answers that are off topic."
+    },
+    {
+     "text": "Every unit test passes, but those tests fake the model."
+    },
+    {
+     "text": "So the pipeline has three loops: each pull request, each merge, and each night."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Cheap checks often. Paid checks rarely."
+   ]
+  },
+  {
+   "title": "Cheap checks first",
+   "beats": [
+    {
+     "text": "Fast tests run on every pull request, with a fake model, so they cost nothing."
+    },
+    {
+     "text": "Sam changed a search setting, so the path filter starts the smoke eval too.",
+     "say": "Sam changed a search setting, so the path filter starts the smoke eval too."
+    },
+    {
+     "text": "If only the read me changes, the filter skips the eval, and the merge stays open."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Filter the job, never the workflow. A skipped workflow never reports, so it blocks the merge."
+   ]
+  },
+  {
+   "title": "Compare with main",
+   "beats": [
+    {
+     "text": "The smoke eval has ten cases, and the change of Sam passes seven."
+    },
+    {
+     "text": "The saved results of main show nine, so the change lost two cases."
+    },
+    {
+     "text": "One lost case can be chance, but two are too many, so the gate blocks it."
+    },
+    {
+     "text": "Sam reads the two cases, and puts the old number back."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Compare like with like: the same cases, the same model, the same number of tries."
+   ]
+  },
+  {
+   "title": "Cost limits and keys",
+   "beats": [
+    {
+     "text": "Each pull request uses a small local model, so its evals are free."
+    },
+    {
+     "text": "The paid judge runs only at night, and its key has a monthly limit."
+    },
+    {
+     "text": "The pull request of a stranger gets no key at all."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The Default Workspace has no spend limit."
+   ]
+  },
+  {
+   "title": "Prove it, then switch",
+   "beats": [
+    {
+     "text": "After the merge, the pipeline starts the new version, and no user sees it."
+    },
+    {
+     "text": "A smoke test asks it real questions, at an address of its own."
+    },
+    {
+     "text": "The answers are right, so all users move to the new version."
+    },
+    {
+     "text": "If the live check fails, the users go back to the old version at once."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Prove the new version before users see it."
+   ]
+  },
+  {
+   "title": "Pin, then roll out slowly",
+   "beats": [
+    {
+     "text": "Sam pins the packages, the image and the model, to ship what the pipeline tested."
+    },
+    {
+     "text": "A new model first answers a copy of real questions, and users never see those answers."
+    },
+    {
+     "text": "Then it gets a small share of the users, for example 10%.",
+     "say": "Then it gets a small share of the users, for example ten percent."
+    },
+    {
+     "text": "If the votes, the errors and the cost stay good, it gets all users."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Ship what you tested. Then give a new model to a few users first."
+   ]
+  }
+ ]
+}

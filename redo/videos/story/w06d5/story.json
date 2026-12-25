@@ -1,0 +1,333 @@
+{
+ "slug": "w06d5-concept",
+ "lesson": "w06d5",
+ "title": "Where RAG breaks",
+ "claim": "Look at the text that the search brought to the model before you change the instructions. Then repair the place that failed.",
+ "idea": "Leo, a developer of a support bot, gets an issue: the bot gives an old cutoff time. A stricter rule does not help. The kitchen comes one time, near the start: a sour soup needs fresh cream, not a new recipe. After that, the story is only the work of Leo: he reads the text in the prompt, finds the old page, writes a test and repairs the index. Then three more issues, each with its own place.",
+ "map": [
+  [
+   "The index",
+   "The cold store"
+  ],
+  [
+   "The search",
+   "The kitchen helper"
+  ],
+  [
+   "The prompt",
+   "The counter of the cook"
+  ],
+  [
+   "The model",
+   "The cook"
+  ],
+  [
+   "The instructions",
+   "The recipe on the wall"
+  ]
+ ],
+ "limits": [
+  "A cook can smell that cream is old, but a model does not see that a page is old. Step 16 says it.",
+  "The kitchen is only in steps 3 to 6. All other steps show software.",
+  "The issues and the app are examples. The outputs are real: the search and the test of the course lab, and ten tries for each text with a small model on a laptop (qwen3.5:4b)."
+ ],
+ "poster": "11.7",
+ "fine": [
+  "morning",
+  "evening",
+  "thing",
+  "nothing",
+  "something",
+  "string",
+  "meaning",
+  "during",
+  "ranking"
+ ],
+ "say": {
+  "RAG": "rag",
+  "R01": "R zero one"
+ },
+ "view": {
+  "analogy": [
+   3,
+   5
+  ],
+  "back": [
+   6,
+   16
+  ],
+  "job": [
+   7,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   1,
+   7,
+   10
+  ],
+  "hard": {
+   "why a stricter rule does not help": [
+    2,
+    7
+   ],
+   "why two pages give two answers": [
+    8,
+    9
+   ],
+   "why half of an answer is missing": [
+    12,
+    12
+   ],
+   "why a row needs its header": [
+    13,
+    13
+   ],
+   "why the filter comes before the ranking": [
+    14,
+    14
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The bot says eight",
+   "picture": "Leo, the issue on GitHub, the chat of the customer, and the new help page with 6 pm.",
+   "lines": [
+    "Leo is a developer, and his team builds a support bot for an app that pays bills.",
+    "A new issue comes in on GitHub: the bot gives the wrong cutoff time.",
+    "A payment before the cutoff time counts for today, and a later one counts for tomorrow.",
+    "A customer asked for this time, and the bot said: before eight in the evening.",
+    "So the customer paid at seven, but the payment was late.",
+    "The company moved the limit to six, and a new help page says so.",
+    "Why does the bot still say eight?"
+   ]
+  },
+  {
+   "title": "A stricter rule does not help",
+   "picture": "The editor with the instructions, and one new line in them. Then ten answers with 8 pm.",
+   "lines": [
+    "Leo wants a fast repair, so he opens the code of the bot.",
+    "A model writes the answers, and the instructions tell it how to answer.",
+    "Leo adds one line to them: always give the correct and current time.",
+    "On our computer, we tried the same line with a small model, ten times.",
+    "All ten answers still said eight.",
+    "The model cannot follow this rule, because it does not know that the time is wrong."
+   ]
+  },
+  {
+   "title": "The soup tastes sour",
+   "picture": "The kitchen of the hotel with the cook. A plate with soup comes back. Leo tastes it and looks at the recipe on the wall.",
+   "lines": [
+    "Leo knows such a fault from his old job, in the kitchen of a hotel.",
+    "A guest sends back a cream soup, because it tastes sour.",
+    "Leo tastes it, and the guest is right.",
+    "First he wants to change the recipe on the wall.",
+    "That is fast, because he only writes one new line.",
+    "But the same recipe gave a good soup for a full year."
+   ]
+  },
+  {
+   "title": "First, look at the counter",
+   "beat": "SHOW",
+   "shows": "Kitchen",
+   "picture": "The counter of the cook, large, with vegetables, salt and a box of cream. The label of the cream: a date of last week.",
+   "lines": [
+    "So Leo does not touch the recipe, and he looks at the counter of the cook.",
+    "Everything for this soup still stands there: the vegetables, the salt and the cream.",
+    "He reads the label on the cream, and its last day was a week ago.",
+    "The cook had ten pots on the stove, so he did not smell the cream.",
+    "He did his work well, but he used old cream.",
+    "No new recipe can make this cream fresh."
+   ]
+  },
+  {
+   "title": "Back to the cold store",
+   "beat": "SHOW",
+   "shows": "Kitchen",
+   "picture": "The cold store with its shelves, and the helper with a box. Two boxes of cream side by side, one old and one new. The old one goes away.",
+   "lines": [
+    "But how did the old cream come to the counter?",
+    "The cook cannot leave the stove, so a helper brings him the food.",
+    "Leo goes with the helper to the cold store.",
+    "Two boxes of cream stand there, side by side.",
+    "The new one came this morning, but nobody took the old one away.",
+    "The helper took the box in front, and that was the old one.",
+    "So the fault is in the cold store, and Leo throws the old cream away."
+   ]
+  },
+  {
+   "title": "The same places in RAG",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Four places in one row: cold store, helper, counter, cook. Under each one, its part in the software. The recipe comes last.",
+   "lines": [
+    "The support bot works like this kitchen, and this way to work is called RAG.",
+    "It means: first search for the right text, then let a model write the answer.",
+    "The cold store is the index: all the help pages, cut into small pieces.",
+    "The helper is the search, and it brings the pieces that fit the question.",
+    "The counter is the prompt, all the text that the model gets.",
+    "The cook is the model, and it makes the answer from this text.",
+    "The recipe on the wall is the instructions.",
+    "A fault can start at each of these places."
+   ]
+  },
+  {
+   "title": "Look at the text in the prompt",
+   "picture": "The terminal with the real search. Its first four lines come from one page. Under it: that page, with 8 pm.",
+   "lines": [
+    "Now Leo does the same with his bot, and he starts with the text in the prompt.",
+    "In his terminal, he runs the search with the question of the customer.",
+    "The search prints the best pieces, and the bot takes the first four.",
+    "All four came from one page, with the name cutoff times.",
+    "Leo opens this page, and one line says: before eight.",
+    "The new page with six is not among the four.",
+    "So the model did its work well, but with an old text."
+   ]
+  },
+  {
+   "title": "Both pages are in the index",
+   "picture": "The terminal with the list of pages that have the word cutoff, and the two pages side by side.",
+   "lines": [
+    "How did the old text come into the prompt?",
+    "Leo asks for each help page that has the word cutoff, and he gets two files.",
+    "The team wrote the new page, but nobody deleted the old one.",
+    "So the pieces of both pages are in the index.",
+    "The customer typed the word cutoff, and the old page has exactly this word.",
+    "The search looks for the same words and for a similar meaning, so the old page came first.",
+    "But the search does not know which page is still true."
+   ]
+  },
+  {
+   "title": "Two pages, two answers",
+   "picture": "Another question, and now both pages are in the prompt. Ten boxes: 4 times 6 pm, 5 times both, 1 time 8 pm.",
+   "lines": [
+    "Even with both pages in the prompt, the answer is not safe.",
+    "We asked in other words: how late can I pay today, so that it posts the same day?",
+    "A payment posts when it counts as paid.",
+    "Now the model saw six and eight, one below the other.",
+    "Four of ten answers said six, and one said eight.",
+    "The other five gave both times.",
+    "So with two pages for one fact, nobody knows which answer the customer gets."
+   ]
+  },
+  {
+   "title": "First, a test that fails",
+   "picture": "The editor with the test of Leo, and the terminal with its real result: failed.",
+   "lines": [
+    "Before the repair, Leo writes a test, so that this fault cannot come back.",
+    "A test is a small program that checks one thing, and then it says: passed or failed.",
+    "This test asks the question of the customer and looks at the best four pieces.",
+    "The new page must be there, and the old page must not be there.",
+    "Leo runs the test, and it fails, because all four pieces are from the old page.",
+    "That is good news: now a program can see the fault."
+   ]
+  },
+  {
+   "title": "Repair the place that failed",
+   "picture": "The terminal: delete the old page, build the index, run the test: passed. Then ten answers with 6 pm, and the pull request.",
+   "lines": [
+    "The fault is in the index, so Leo repairs the index.",
+    "He deletes the old page. Then one command cuts all pages into pieces again, for a new index.",
+    "He runs the test one more time, and now it passes.",
+    "We asked the model the same question ten times, and all ten answers said six.",
+    "The model and the instructions did not change.",
+    "Leo opens a pull request, a page on GitHub that shows his change to the team.",
+    "A teammate says yes, and the issue is closed.",
+    "Keep one page for each fact, and when it changes, delete the old one."
+   ]
+  },
+  {
+   "title": "A question with two facts",
+   "picture": "The issue. The list of places with a line after place 4: one fact at place 2, the other at place 5. Then two questions, each with place 1.",
+   "lines": [
+    "The next issue has another fault: the bot gives only half of an answer.",
+    "AutoPay is a switch in the app: the app then pays each bill by itself.",
+    "My payment came back with the code R01, writes the customer. Will AutoPay run next month?",
+    "The model needs two pieces: what the code means, and what a returned payment does to AutoPay.",
+    "Leo runs the search: one piece is at place two, but the other one is at place five.",
+    "The bot takes only four, so one half of the answer is missing.",
+    "So Leo changes the code: it splits the question into two, and it searches for each half.",
+    "Now the first piece of each search is the right one."
+   ]
+  },
+  {
+   "title": "A row without its header",
+   "picture": "The issue. A small table: the row leaves its header. Ten answers to the lonely row, then ten answers with the header.",
+   "lines": [
+    "The third issue is about money: the bot says that a payment with a debit card is free.",
+    "The help page has a table with this row: debit card, three, same day.",
+    "The header above it tells what each word means: three is a fee in dollars.",
+    "But the code cut the page into pieces, and the header is in another piece.",
+    "We gave the model only the row and asked for the fee.",
+    "Only four of ten answers said three dollars, and four said that it is free.",
+    "With the header above the row, all ten were right.",
+    "So repeat the header in each piece of a table."
+   ]
+  },
+  {
+   "title": "A staff page for a customer",
+   "picture": "The question and the best four pieces, two of them from the staff page. A list of readers in the editor. Then two orders: filter and rank, or rank and filter.",
+   "lines": [
+    "The last issue is the worst: the bot showed a page of the staff to a customer.",
+    "The customer asked: can you cancel a second late fee for me this year?",
+    "Two of the best four pieces came from a page that only the staff may read.",
+    "An instruction cannot protect this page: the model can repeat all the text that it gets.",
+    "So Leo writes a list: who may read each page? A page that is not in the list stays closed.",
+    "Now the code filters first: it takes out each piece that a customer may not read.",
+    "Then the search ranks the others: it puts the best one first, and it keeps four.",
+    "With the filter at the end, two of the four pieces go away, and the model gets only two.",
+    "With the filter first, the model gets four, and none of them is from the staff page."
+   ]
+  },
+  {
+   "title": "Three questions for a wrong answer",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "A path of three questions, one after the other. At the right of each one, the part to repair.",
+   "lines": [
+    "So a wrong answer needs three questions, always in this order.",
+    "Is the right text in the prompt?",
+    "If yes, the search did its work, so repair the instructions or change the model.",
+    "If not, look into the index: is the right text there?",
+    "If yes, the search missed it, so repair the search.",
+    "If not, the page is missing, or it was cut badly, so repair the pages.",
+    "And if an old page is there too, delete the old page."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, four things not to do, each with its reason.",
+   "lines": [
+    "Keep a few rules in mind, and the next wrong answer is easier.",
+    "Read the text in the prompt first, because the fault is often there.",
+    "Keep one page for each fact, because two pages give two answers.",
+    "Date each page: a cook can smell old cream, but a model cannot see that a page is old.",
+    "Put each wrong answer into your tests, so that it cannot come back.",
+    "Do not start with the instructions, because they cannot repair an old text.",
+    "Do not trust pieces that you never read: a row with no header helps nobody.",
+    "Do not protect a page with an instruction, because a user can talk the model out of it.",
+    "And do not let the bot guess: with no page for a question, it must say so."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The way of the text from the index to the answer, with the four faults of Leo at their places. Under it: three lines for the viewer.",
+   "lines": [
+    "Look at the whole way one more time.",
+    "The index holds the pages, and the search brings the best four pieces into the prompt.",
+    "The model reads them and writes the answer.",
+    "Leo had four issues: an old page, a double question, a bad cut and a missing filter.",
+    "Not one of these faults was in the model.",
+    "Now take the last wrong answer of your own bot.",
+    "Print the text that the search brought, and read each line.",
+    "Then ask the three questions, and repair the place that failed."
+   ]
+  }
+ ]
+}

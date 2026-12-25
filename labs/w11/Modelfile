@@ -1,0 +1,7 @@
+# w11/Modelfile: register the fused fine-tune with Ollama.
+# Run from the repo root: ollama create intent-bot -f w11/Modelfile
+# Ollama 0.40 imports a safetensors folder like this one directly. It no longer accepts ADAPTER lines,
+# which is why w11d5 fuses the adapter into the model first.
+FROM ../models/intent-bot
+SYSTEM Label this bill-pay message.
+PARAMETER temperature 0

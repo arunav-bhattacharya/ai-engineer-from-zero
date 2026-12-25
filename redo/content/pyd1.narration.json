@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "Rules with no braces",
+   "text": "Picture your first morning on a Python codebase. A teammate asks you to review a small change to the late fee code of a bill payment service. You open the file. You see no braces, no val, no types and no main function. The tests pass all the same. So where does Python keep its rules? ...\n\nKeep that question in mind for this whole lesson. We come back to it at the end.\n\nThe plan for today. First, blocks and names. Then, functions with defaults and keyword arguments. Then, strings and money. Then, the values that count as false, and the trap inside them. And last, loops, and a scratchpad that you keep open all day."
+  },
+  {
+   "title": "A rental car abroad",
+   "text": "Python after Kotlin feels like a rental car in another country. The pedals, the wheel and the rules of the road are the same. Only a few controls sit in odd places. After an hour, you no longer see them.\n\nThe biggest swap is the block. Python has no braces. A colon starts a block, and the lines indented under it belong to it. The block ends when the indent goes back. So the indent is part of the code. Use four spaces, and let your editor do it.\n\nThen the names. Python has no val and no var. You write total equals one hundred and twenty, and the name points at that value. Later, the same name can point at text. Types live on values, and names have none.\n\nPerhaps you think, so Python accepts anything. ... It does not. Add the text one to the number one, and Python raises a type error. Raise is the Python word for throw. A name can point at any type, and a value never changes type behind your back.\n\nNumbers hold small surprises too. One slash always gives a float, so seven, slash, two is three point five. Two slashes give whole number division. And with negative numbers, they round down. So minus seven, two slashes, two, is minus four. Kotlin says minus three."
+  },
+  {
+   "title": "Names for numbers",
+   "text": "Now the late fee function itself. It takes a balance and the days late. It also has two settings with defaults: a rate, and a cap.\n\nYou call it the way you call Kotlin code. Pass both values by position, and the fee for four hundred dollars, three days late, is six dollars. Change the rate by name, and the fee is twenty. Pass every argument by name, in any order, and a balance of two thousand hits the cap of twenty-five.\n\nPython calls these keyword arguments. But notice a danger. The rate and the cap are both plain numbers. A caller who passes three numbers in a row sets the rate, when they meant the cap. Nothing complains, and the fee is wrong.\n\nSo Python has a small guard: a bare star in the list of parameters. Every parameter after the star must come by name. Kotlin has no such rule. The model clients in this course use it, so you meet it often."
+  },
+  {
+   "title": "Strings and money",
+   "text": "The fee is a number. The customer reads a sentence. Python builds that sentence with an f-string. You put an f before the quotes, and any expression inside curly braces. After a colon, you add a format, such as commas and two decimals.\n\nOne warning for a payments engineer. A Python float is the same binary double as a Kotlin double. So point one plus point two is a little more than point three. For real money, use Decimal, the cousin of Big Decimal in Kotlin. And build it from text. A Decimal built from a float copies the error of the float."
+  },
+  {
+   "title": "The zero that vanished",
+   "text": "Now a bill comes in with no fee. The fee is zero. The code says fee or twenty-five, and the customer gets a fee of twenty-five. Nobody typed that number for this bill. So where did it come from? ...\n\nIn a Python condition, every value counts as true or false. None counts as false. So does zero. So does every empty thing: empty text, an empty list, an empty dict. So the line if bills, on its own, means the list is not empty. It reads well.\n\nAnd the word or does not give true or false. It gives back one of its two values. If the left value counts as true, you get it. If it does not, you get the right one. So fee or twenty-five acts like the Elvis operator, with one big difference. It also replaces a real zero.\n\nThe fix asks the real question. Is the fee None? None is the Python null, and you check it with the word is. Twenty-five if the fee is None, and otherwise the fee itself. Now the zero stays."
+  },
+  {
+   "title": "Loops and a scratchpad",
+   "text": "Last, loops. The Python for walks over a collection, as in Kotlin. When you need numbers, you use range. A range from one to four gives one, two and three. It leaves out the stop value, as until does in Kotlin. Translate a Kotlin range with two dots by eye, and you lose a round.\n\nSo keep a scratchpad open: the R E P L, the interactive prompt of Python. Start it from the course repo, type one line, and see the result at once. Three helpers answer most questions there: type, dir and help.\n\nNow put it all together. A small Kotlin function builds a status line for a bill. It takes a nullable amount, a default, the Elvis operator and a when. In Python, you drop the types, keep the default, and switch the names to snake case. The Elvis operator becomes a conditional expression with is not None. The when becomes a few if lines with early returns. Then you test it in the R E P L, and you test the None case above all."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is six small functions, with tests that fail first. Type each body by hand, and run the tests after each one. The last one is the late fee, with a rate and a cap that callers must pass by name. Then close the file, and type the late fee again from memory in the R E P L. Look for the moment when the colon and the indent no longer feel strange.\n\nSo, back to our question. Where does Python keep its rules, in a file with no braces? ... In a few small swaps. The indent marks the block. The value carries the type, and Python checks it when the line runs. And a condition treats zero and empty things as false.\n\nThe pictures to keep. A rental car abroad: the same road, and a few controls in odd places. A bare star: names for numbers of the same type. And the zero that vanished: when zero is a real value, check is None.\n\nThank you. Next comes the lesson called Data every day. It loads a file of bills, and works with lists, dicts and records."
+  }
+ ]
+}

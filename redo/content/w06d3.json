@@ -1,0 +1,485 @@
+{
+ "id": "w06d3",
+ "title": "Query rewriting",
+ "minutes": 40,
+ "goal": "By the end, you can turn follow-ups into standalone questions, search with extra phrasings or a fake answer, and turn dates and amounts into filters.",
+ "guess": {
+  "q": "Your bot uses a strong embedding model. You add multi-query expansion, which searches 4 phrasings of every question. What does research suggest?",
+  "options": [
+   "It always helps, because more phrasings find more chunks",
+   "It never matters, because RRF cancels the extra phrasings out",
+   "It only helps on questions that contain exact codes",
+   "It can hurt, because expansion mostly helps weak retrievers"
+  ],
+  "answer": 3,
+  "why": "A 2024 study of 24 retrievers found that the gains from expansion shrink as the retriever gets stronger, and they often turn negative. Measure it on your own data."
+ },
+ "terms": [
+  {
+   "term": "Query rewriting",
+   "plain": "An LLM turns the question of the user into a better search query."
+  },
+  {
+   "term": "Standalone question",
+   "plain": "A follow-up, rewritten with its missing context, so that it makes sense alone."
+  },
+  {
+   "term": "Query expansion",
+   "plain": "A search with extra phrasings, or with extra words added to the question."
+  },
+  {
+   "term": "Multi-query",
+   "plain": "A kind of expansion. You search several rephrasings, and you fuse the result lists."
+  },
+  {
+   "term": "HyDE",
+   "plain": "Hypothetical document embeddings. You search with the vector of a made-up answer."
+  },
+  {
+   "term": "Self-query",
+   "plain": "The model splits a request into search words and filters, such as a date range or an amount."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Three words for a search",
+   "q": "The first answer was right. Why is the second one wrong?",
+   "body": "The first question of Helen was: how late can I pay, so that the payment still counts today? The help bot found the text about cutoff times, and it answered well: before 8 pm Eastern, on a business day. Then she typed \"And on weekends?\"\n\nThe bot sends only these three words to its search. The search does not see the chat, so it finds random text about weekends, and the bot gives a confident wrong answer.\n\nThis trap is easy to miss, because each piece works. The search from w06d1 and the reranker from w06d2 got a bad question. A search can only match the text that it receives.\n\nReal users type short questions in their own words, and they lean on what was said before:\n\n| The user types | The problem for the search |\n|---|---|\n| \"And on weekends?\" | It has no subject, so there is nothing to match |\n| \"It bounced\" | It means \"returned\", and no doc says \"bounced\" |\n| \"Fees?\" | It is one word against chunks of twenty words or more |\n| \"autopy\" or \"pmt\" | Typos and short forms miss the keywords |\n\nYou cannot train users to write better questions. But you can repair the question in code before you search.",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Search with a follow-up as typed",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m rag.hybrid \"How much is it?\"`.",
+     "Run the same question with its subject: `uv run python -m rag.hybrid \"How much does a debit card payment cost?\"`.",
+     "Compare the two top 5 lists."
+    ],
+    "expect": "The first keyword list is empty (`keyword: []`), because \"how much is it\" shares no useful word with any chunk. So the top 5 come from vectors alone, and they wander. The second question puts `payment-methods.md#1` (Debit card) at or near the top."
+   },
+   "next": "Who can give these three words their subject back?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.9"
+  },
+  {
+   "h": "Write the full question",
+   "q": "Who can give these three words their subject back?",
+   "body": "A model can give the subject back, because it can read the chat. So put a new step between the chat and the search. There, an LLM (large language model) turns the question of the user into a better search query. This is called query rewriting.\n\nThe cheapest rewrite is the standalone question, and chat bots need it most. It carries the missing context, so it makes sense with no history.\n\n`standalone()` in `rag/rewrite.py` works like this:\n\n1. If there is no history, it returns the question unchanged, and it skips the model call.\n2. Otherwise, it sends the last 6 messages and the new question.\n3. It asks for one rewritten question, and nothing else.\n\nSo \"And on weekends?\" becomes something like \"Do payments made on weekends post the same day?\". In LangChain4j, a Java library for LLM apps, [`CompressingQueryTransformer`](https://docs.langchain4j.dev/tutorials/rag) does the same job. It also skips the call when there is no chat memory.\n\nA rewrite can also go wrong. If the history covers two topics, the model can pick the wrong one. After a chat about AutoPay and cutoff times, \"And on weekends?\" can become a question about either topic. Four habits help:\n\n- Log the raw question and the rewritten question side by side, so a wrong topic is easy to see.\n- Use the rewrite for search only. The chat keeps the words of the user, and the answer follows their intent.\n- Keep the history short, and test the rewrite with real follow-ups from your logs.\n- If a question is truly ambiguous, ask the user.\n\n**Rewrite every follow-up into a standalone question before you search. Log both versions.**",
+   "refs": [
+    {
+     "title": "LangChain4j RAG tutorial",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    },
+    {
+     "title": "Spring AI: retrieval augmented generation",
+     "url": "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch a rewrite follow the history",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m rag.rewrite`, and read the `rewrite` line.",
+     "In `DEMO_HISTORY`, change the first question to \"When does AutoPay run?\" and the answer to \"Two days before the due date.\"",
+     "Run it again. Check if \"and on weekends?\" turned into an AutoPay question.",
+     "Put the original history back."
+    ],
+    "expect": "Lines `raw` and `rewrite`, then `plain`, `multi` and `hyde`, each with 4 chunk ids. With the cutoff history, the rewrite asks about weekend posting, and `plain` starts with cutoff-times chunks. With the AutoPay history, the rewrite mentions AutoPay, and the ids change with it. The wording depends on the model."
+   },
+   "next": "The question is full now. What if the docs use other words?",
+   "steps": [
+    3,
+    7
+   ],
+   "still": "6.6"
+  },
+  {
+   "h": "Other words, more tries",
+   "q": "The question is full now. What if the docs use other words?",
+   "body": "A full question can still miss the words that the docs use. A user writes \"My payment bounced\", but the docs say \"returned\". Multi-query repairs this in three steps:\n\n1. It asks the LLM for a few rephrasings.\n2. It searches each one.\n3. It fuses all the lists with RRF, from [the hybrid search lesson](#w06d1).\n\nThis family of tricks is called query expansion. In practice:\n\n- \"It bounced\" can become \"bank returned my payment\" and \"returned payment fee\".\n- Each phrasing runs both searches, so 4 phrasings give 8 ranked lists.\n- RRF rewards chunks that are in many lists, so one odd phrasing cannot take over.\n- Keep the original question in the set, in case every rewrite drifts.\n- Remove the numbers from the reply. Small models add \"1.\" even when you tell them not to.\n\nThe price is one LLM call, which is slow, and a few cheap searches. Pay it when your logs show that users and docs use different words. A help center written by lawyers and read by customers is the classic case.\n\n[`ExpandingQueryTransformer`](https://raw.githubusercontent.com/langchain4j/langchain4j/main/langchain4j-core/src/main/java/dev/langchain4j/rag/query/transformer/ExpandingQueryTransformer.java) in LangChain4j makes 3 variants by default. [Spring AI](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), the AI library for the Spring framework, has a `MultiQueryExpander`. It keeps the original query by default.",
+   "refs": [
+    {
+     "title": "LangChain4j source: ExpandingQueryTransformer",
+     "url": "https://raw.githubusercontent.com/langchain4j/langchain4j/main/langchain4j-core/src/main/java/dev/langchain4j/rag/query/transformer/ExpandingQueryTransformer.java",
+     "kind": "docs"
+    },
+    {
+     "title": "Spring AI: retrieval augmented generation",
+     "url": "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Print the phrasings",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -c \"from rag.rewrite import multi_query; print(multi_query('My payment bounced. Will you try it again?'))\"`.",
+     "Check that your question comes first, and that no line starts with a number.",
+     "Run it again, and see if the list repeats."
+    ],
+    "expect": "A Python list of 4 strings: your question, then 3 rephrasings, ideally with the word \"returned\" from the docs. The code strips numbers like \"1.\". At temperature 0, the list usually repeats, but not always."
+   },
+   "next": "What if the question has only one word?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.9"
+  },
+  {
+   "h": "Search with a fake answer",
+   "q": "What if the question has only one word?",
+   "body": "One word, such as \"Fees?\", looks very different from a paragraph in a help doc. So let the LLM write a made-up answer, and search with that answer. This is called HyDE (hypothetical document embeddings).\n\nFor \"Fees?\", the LLM can write: \"A returned payment fee of $15 applies when your bank sends a payment back. Debit card payments cost $3.\" The numbers can be wrong, but the words look like your fee doc. So the vector of the fake answer lands near the real chunk.\n\n[The 2022 HyDE paper](https://arxiv.org/abs/2212.10496) tested this with an embedding model trained without labeled data. That means no pairs of a question and the right passage, marked by people. HyDE beat that model on its own, and it came close to models trained on labeled pairs. The paper also says that the fake text \"may contain false details\". The embedding keeps the general meaning and loses most of the false specifics.\n\nThree rules keep HyDE safe:\n\n- Use the fake answer for vector search only. In `search()`, BM25 still uses the real question, so made-up words cannot pollute keyword search.\n- Never show the fake answer to the user.\n- Never put it in the final prompt as a source.\n\nHyDE helps most when the questions are short and the docs are long and formal.",
+   "refs": [
+    {
+     "title": "Gao et al.: HyDE (arXiv 2212.10496)",
+     "url": "https://arxiv.org/abs/2212.10496",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "hyde",
+    "title": "The fake answer goes only to vector search, and BM25 gets the real question",
+    "lead": "One short question on the two paths of `search()`.",
+    "caption": "The paths of `search()` in `rag/`. The fake answer is never shown to the user and never goes into the final prompt."
+   },
+   "try": {
+    "title": "Read a fake answer",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -c \"from rag.rewrite import hyde; print(hyde('fees?'))\"`.",
+     "Mark every fact in it that the docs never state.",
+     "Run `uv run python -m rag.rewrite \"fees?\"`, and check if the `hyde` line still finds fee chunks."
+    ],
+    "expect": "A short help-doc paragraph full of fees, some of them invented. The `hyde` line still lists real chunks such as `late-fees.md#1`, because only the vector side uses the fake text."
+   },
+   "next": "Can a search understand a date or an amount?",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "Filters in the question",
+   "q": "Can a search understand a date or an amount?",
+   "body": "Embeddings are weak at dates and amounts. \"Bills from last March over $200\" holds both, so vector search can return a March bill from the wrong year.\n\nSelf-query repairs this. The model turns the request into search words and metadata filters, and code applies the filters before the ranking. Metadata is the extra fields stored with each chunk or row, such as a date or an amount.\n\nFor this request, `w06/self_query.py` asks for a plan like this:\n\n- `query`: \"bills\"\n- `date_from` and `date_to`: 2026-03-01 and 2026-03-31\n- `min_amount`: 200\n\nFour rules keep it safe:\n\n1. Give the model the date of today. \"Last March\" means nothing without it.\n2. Use a fixed schema. Pydantic with `extra=\"forbid\"` rejects any key that you did not plan for.\n3. Check the values in code. A payee must come from your own list. A plan that fails to parse means no filters. It never means no search.\n4. Never let the model choose whose data it reads. That check stays in code, as a permission filter. You build it in w06d5.\n\nTreat every filter as untrusted input. In June 2026, [an advisory](https://github.com/advisories/GHSA-2mfg-cc43-9pcj) showed that the pgvector and MariaDB stores of LangChain4j built filter SQL without enough escaping. With a crafted filter key, an attacker can inject SQL.\n\nFrameworks have the same idea. LangChain keeps a [`SelfQueryRetriever`](https://reference.langchain.com/python/langchain-classic/retrievers/self_query/base/SelfQueryRetriever) in `langchain-classic`, and LlamaIndex calls it [auto-retrieval](https://developers.llamaindex.ai/python/examples/vector_stores/chroma_auto_retriever). [`LanguageModelSqlFilterBuilder`](https://docs.langchain4j.dev/apidocs/dev/langchain4j/store/embedding/filter/builder/sql/LanguageModelSqlFilterBuilder.html) in LangChain4j asks the model for a SQL `WHERE` clause, and it parses that clause into a filter. If the parse fails, it applies no filter.\n\nWhen you need an exact total, and not a few matching documents, use SQL instead. w06d9 covers that.",
+   "refs": [
+    {
+     "title": "LlamaIndex: auto-retrieval from a vector database",
+     "url": "https://developers.llamaindex.ai/python/examples/vector_stores/chroma_auto_retriever",
+     "kind": "docs"
+    },
+    {
+     "title": "LangChain4j: LanguageModelSqlFilterBuilder",
+     "url": "https://docs.langchain4j.dev/apidocs/dev/langchain4j/store/embedding/filter/builder/sql/LanguageModelSqlFilterBuilder.html",
+     "kind": "docs"
+    },
+    {
+     "title": "GitHub advisory GHSA-2mfg-cc43-9pcj: SQL injection via metadata filters",
+     "url": "https://github.com/advisories/GHSA-2mfg-cc43-9pcj",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Turn a request into filters",
+    "minutes": 5,
+    "steps": [
+     "Save `w06/self_query.py` from this page, and run `uv run python w06/self_query.py 'bills from last March over $200'`. The single quotes stop zsh from reading `$200` as a variable.",
+     "Compare the `vector only` line with the `filter first` line. Look for `bill-04`, the March bill from 2025.",
+     "Change `TODAY` to `date(2027, 4, 10)`, and run it again. Then change it back.",
+     "Run `uv run python w06/self_query.py 'Metro Water bills under $100'`, and check the `payee` in the plan."
+    ],
+    "expect": "A `plan:` line with a query, a date range in March 2026 and `min_amount` 200. The exact JSON depends on the model. `filter first` lists only `bill-01` and `bill-03`, and `vector only` can include `bill-04`. With the 2027 date, the dates of the plan move. So the same words pick another month, and the list can come back empty."
+   },
+   "next": "Do you need all these steps?",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "Keep what helps",
+   "q": "Do you need all these steps?",
+   "body": "Only one step is always useful. A follow-up with no subject cannot match anything, so the standalone rewrite repairs a real gap. Make it the default for any chat bot.\n\nMulti-query and HyDE are experiments. Here the evidence disagrees:\n\n| Source | What it found |\n|---|---|\n| [The HyDE paper](https://arxiv.org/abs/2212.10496) (2022) | Large gains, but with a weak embedding model that had no labels |\n| [Weller and others](https://arxiv.org/abs/2309.08541) (2024), 11 methods on 24 retrievers (search models) | The gains and the strength of the retriever were \"strongly negatively correlated\". Expansion helped weak retrievers, and it hurt strong ones |\n| [Abe and others](https://arxiv.org/abs/2505.12694) (2025) | Expansion can \"significantly degrade\" search when the LLM does not know the topic, or when the question is ambiguous |\n\nWe found no study that measures HyDE on the strongest embedding models of today.\n\nYour small local embedding model can well count as a weak retriever. But the LLM does not know your fake bill-pay product, so its guesses can be wrong. Measure before and after, on the same questions.\n\nUse temperature 0 for each rewrite. Temperature sets how random the words of the model are, and at 0, the same question gives nearly the same rewrite every time. [The Spring AI docs](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html) warn that default temperatures are \"typically too high\" for this step.\n\n**Keep the standalone rewrite always. Measure multi-query and HyDE before you keep them.**",
+   "refs": [
+    {
+     "title": "Weller et al.: when query and document expansions fail (arXiv 2309.08541)",
+     "url": "https://arxiv.org/abs/2309.08541",
+     "kind": "read"
+    },
+    {
+     "title": "Abe et al.: LLM query expansion on unfamiliar and ambiguous queries (arXiv 2505.12694)",
+     "url": "https://arxiv.org/abs/2505.12694",
+     "kind": "read"
+    },
+    {
+     "title": "Gao et al.: HyDE (arXiv 2212.10496)",
+     "url": "https://arxiv.org/abs/2212.10496",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Measure the rewrites on your bot",
+    "minutes": 5,
+    "steps": [
+     "Save this snippet as `w06/rewrite_check.py`, and run `uv run python w06/rewrite_check.py`.",
+     "Compare `raw` with `plain`. That gap is what the standalone rewrite buys.",
+     "Compare `plain` with `multi` and `hyde`, and note the extra seconds.",
+     "Write down which modes you turn on."
+    ],
+    "expect": "Four lines, `raw`, `plain`, `multi` and `hyde`, each with a hit@4 out of 4 and the seconds that it took. `raw` misses at least one follow-up. Whether `multi` or `hyde` beats `plain` depends on your models, which is why you measure.",
+    "code": {
+     "lang": "python",
+     "title": "w06/rewrite_check.py",
+     "src": "# w06/rewrite_check.py\n\"\"\"Does rewriting help YOUR bot? Hit@4 for each mode on the same 4 questions, plus the time it costs.\nRun: uv run python w06/rewrite_check.py\n\"\"\"\nimport time\n\nfrom rag.rewrite import search, standalone\n\nDEBIT = [{\"role\": \"user\", \"content\": \"Do debit card payments post faster?\"},\n         {\"role\": \"assistant\", \"content\": \"Yes, but each one costs a fee.\"}]\nCUTOFF = [{\"role\": \"user\", \"content\": \"What time do I have to pay by for same-day posting?\"},\n          {\"role\": \"assistant\", \"content\": \"Before 8 pm Eastern on a business day.\"}]\nCASES = [(DEBIT, \"How much is it?\", \"payment-methods.md\"), (CUTOFF, \"and on weekends?\", \"cutoff-times.md\"),\n         ([], \"autopy off?\", \"autopay.md\"), ([], \"My payment bounced. Will you try it again?\", \"failed-payments.md\")]\n\nfor mode in (\"raw\", \"plain\", \"multi\", \"hyde\"):     # raw: no rewrite at all; the others rewrite follow-ups first\n    start, hits = time.perf_counter(), 0\n    for history, question, doc in CASES:\n        text = question if mode == \"raw\" else standalone(history, question)\n        ids = search(text, \"plain\" if mode == \"raw\" else mode)\n        hits += any(cid.startswith(doc + \"#\") for cid in ids)\n    print(f\"{mode:6} hit@4 {hits}/{len(CASES)}   {time.perf_counter() - start:.1f}s\")\n",
+     "run": "uv run python w06/rewrite_check.py"
+    }
+   },
+   "next": "Helen's search now gets a clear question, and it returns good chunks. But the model can still add facts of its own. In w06d4, you make it answer only from those chunks, and name them.",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "12.9"
+  }
+ ],
+ "analogy": "Helen has a balcony now, and she wants to grow tomatoes on it. In the library, she asks for a book about tomatoes, and then she says: \"And for a balcony?\" The librarian does not type these words. She types \"tomatoes in pots\", because she heard the first question. The second question is the follow-up, the librarian is the rewrite step, and the catalog is the search. For brown spots on the tomatoes, she tries \"plant diseases\": that is multi-query. The picture breaks at one point. A librarian asks when she is not sure, but a model often picks one meaning and does not say so.",
+ "diagram": "<svg viewBox=\"0 0 520 256\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A follow-up becomes a standalone question, then goes to search as is, as several phrasings, or as a fake answer\"><rect x=\"130\" y=\"20\" width=\"96\" height=\"40\" rx=\"10\" class=\"bx\"/><text x=\"178\" y=\"44.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Follow-up</text><rect x=\"286\" y=\"20\" width=\"104\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"338\" y=\"44.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Standalone</text><text x=\"256\" y=\"14\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">uses history</text><line x1=\"226\" y1=\"40\" x2=\"284\" y2=\"40\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"40\" y=\"110\" width=\"120\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"100\" y=\"134.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Multi-query</text><rect x=\"200\" y=\"110\" width=\"120\" height=\"40\" rx=\"10\" class=\"bx\"/><text x=\"260\" y=\"134.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Plain</text><rect x=\"360\" y=\"110\" width=\"120\" height=\"40\" rx=\"10\" class=\"bxg\"/><text x=\"420\" y=\"134.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">HyDE</text><line x1=\"338\" y1=\"60\" x2=\"102\" y2=\"108\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"338\" y1=\"60\" x2=\"262\" y2=\"108\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"338\" y1=\"60\" x2=\"418\" y2=\"108\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"40\" y=\"200\" width=\"440\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"224.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Hybrid search + RRF</text><line x1=\"100\" y1=\"150\" x2=\"100\" y2=\"198\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"260\" y1=\"150\" x2=\"260\" y2=\"198\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"420\" y1=\"150\" x2=\"420\" y2=\"198\" class=\"ln\" marker-end=\"url(#ar)\"/><text x=\"108\" y=\"180\" class=\"ts\" font-size=\"11\" text-anchor=\"start\">4 phrasings</text><text x=\"268\" y=\"180\" class=\"ts\" font-size=\"11\" text-anchor=\"start\">1 query</text><text x=\"428\" y=\"180\" class=\"ts\" font-size=\"11\" text-anchor=\"start\">fake answer</text></svg>",
+ "diagram_caption": "Fix the follow-up first. Then pick how to search.",
+ "worked": {
+  "title": "Multi-query for \"My payment bounced. Will you try it again?\"",
+  "steps": [
+   {
+    "say": "Start with why plain search struggles. BM25 sees four words. No doc contains \"bounced\". \"Payment\" is in half of the chunks, so its weight is low. Here are real IDF weights from the course docs.",
+    "code": "tokens: ['payment', 'bounced', 'try', 'again']\nIDF payment  0.69   (common)\nIDF returned 2.30   (the docs' own word)\nIDF bounced  none   (in no doc)\n",
+    "lang": "text"
+   },
+   {
+    "say": "Ask the model for 3 search queries in the words of the help docs. A small model can reply like the example below. Yours will differ. Notice the numbering and the bullet that it added anyway.",
+    "code": "1. bank returned my payment\n- returned payment fee\n\nretry a returned payment\n",
+    "lang": "text"
+   },
+   {
+    "say": "Clean the reply:\n\n- The regex strips \"1.\" and \"- \".\n- The code drops empty lines.\n- The original question goes first.\n\nNow you have 4 queries.",
+    "code": "['My payment bounced. Will you try it again?',\n 'bank returned my payment',\n 'returned payment fee',\n 'retry a returned payment']\n",
+    "lang": "python"
+   },
+   {
+    "say": "Search each query twice, once with BM25 and once with vectors. That gives 8 ranked lists. Now \"returned\" is in 3 of the 4 queries, so the keyword lists find the failed-payments chunks."
+   },
+   {
+    "say": "Fuse all 8 lists with RRF. A chunk that ranks well in many lists wins. One odd phrasing adds at most 2 of the 8 lists, so it cannot take over. The price was one extra LLM call before search started."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/rewrite.py",
+   "src": "# rag/rewrite.py\n\"\"\"Fix the query before you search: standalone rewrite, multi-query, HyDE.\nRun from the repo root: uv run python -m rag.rewrite   (follow-up demo)   or   uv run python -m rag.rewrite \"fees?\"\n\"\"\"\nimport re\nimport sys\n\nfrom llm import chat\nfrom rag.hybrid import CHUNKS, hybrid, keyword_ranks, rrf, vector_ranks, vector_scores\n\nHISTORY_TURNS = 6     # recent messages the rewrite may see\nVARIANTS = 3          # extra phrasings for multi-query\n\n\ndef ask_model(prompt):\n    \"\"\"Rewriting is a short, easy task. Temperature 0 keeps rewrites repeatable on the local model.\"\"\"\n    return chat([{\"role\": \"user\", \"content\": prompt}], temperature=0).strip()\n\n\ndef standalone(history, question):\n    \"\"\"'And on weekends?' becomes a full question. No history means no model call.\"\"\"\n    if not history:\n        return question\n    convo = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in history[-HISTORY_TURNS:])\n    return ask_model(\"Rewrite the last question so it makes sense on its own, using the conversation. \"\n                     \"Keep its meaning. Reply with the question only.\\n\\n\"\n                     f\"Conversation:\\n{convo}\\n\\nLast question: {question}\")\n\n\ndef multi_query(question, n=VARIANTS):\n    \"\"\"The original question plus up to n rephrasings in help-doc words.\"\"\"\n    reply = ask_model(f\"Write {n} different search queries for this question, using words a help doc might use. \"\n                      f\"One per line, no numbering, no extra text.\\n\\nQuestion: {question}\")\n    lines = [re.sub(r\"^\\s*(\\d+[.)]|[-*])\\s*\", \"\", line).strip() for line in reply.splitlines()]\n    return [question] + [line for line in lines if line][:n]   # the original stays as a safety net\n\n\ndef hyde(question):\n    \"\"\"A made-up help-doc paragraph that answers the question. Used for vector search only, never shown.\"\"\"\n    return ask_model(\"Write a short paragraph from a bill-payment help doc that answers this question. \"\n                     f\"Guess the details if you must.\\n\\nQuestion: {question}\")\n\n\ndef search(question, mode=\"plain\", k=4):\n    \"\"\"Return the top k chunk ids for one of three modes: plain, multi or hyde.\"\"\"\n    if mode == \"multi\":\n        lists = []\n        for q in multi_query(question):\n            lists += [keyword_ranks(q), vector_ranks(vector_scores(q))]   # two lists per phrasing\n        return [CHUNKS[i][\"id\"] for i, _ in rrf(lists)[:k]]\n    if mode == \"hyde\":\n        return [h[\"id\"] for h in hybrid(question, k=k, vector_text=hyde(question))]   # BM25 keeps the real words\n    return [h[\"id\"] for h in hybrid(question, k=k)]\n\n\nDEMO_HISTORY = [\n    {\"role\": \"user\", \"content\": \"What time do I have to pay by for same-day posting?\"},\n    {\"role\": \"assistant\", \"content\": \"Before 8 pm Eastern on a business day.\"},\n]\n\nif __name__ == \"__main__\":\n    question = \" \".join(sys.argv[1:]) or \"and on weekends?\"\n    history = [] if len(sys.argv) > 1 else DEMO_HISTORY\n    print(\"raw     \", search(question))\n    q = standalone(history, question)\n    print(\"rewrite \", repr(q))\n    for mode in (\"plain\", \"multi\", \"hyde\"):\n        print(f\"{mode:8}\", search(q, mode))\n",
+   "run": "uv run python -m rag.rewrite"
+  },
+  {
+   "lang": "python",
+   "title": "w06/self_query.py",
+   "src": "# w06/self_query.py\n\"\"\"Self-query: the model turns a request into a search query plus metadata filters.\nCode checks the filters, applies them BEFORE ranking, then ranks what is left by meaning.\nRun: uv run python w06/self_query.py \"bills from last March over $200\"\n\"\"\"\nimport re\nimport sys\nfrom datetime import date\n\nimport numpy as np\nfrom pydantic import BaseModel, ConfigDict, ValidationError\n\nfrom llm import chat, embed\n\nTODAY = date(2026, 12, 11)   # fixed so the demo repeats; real code uses date.today()\nPAYEES = [\"City Power\", \"Metro Water\", \"Northside Gas\", \"FastNet Mobile\"]\nBILLS = [  # FAKE bill statements: text to search, plus metadata to filter on\n    {\"id\": \"bill-01\", \"payee\": \"City Power\", \"date\": \"2026-03-04\", \"amount\": 212.40, \"text\": \"Electricity bill, heating season.\"},\n    {\"id\": \"bill-02\", \"payee\": \"Metro Water\", \"date\": \"2026-03-18\", \"amount\": 64.10, \"text\": \"Water and sewer bill.\"},\n    {\"id\": \"bill-03\", \"payee\": \"FastNet Mobile\", \"date\": \"2026-03-22\", \"amount\": 240.00, \"text\": \"Phone bill with a new handset.\"},\n    {\"id\": \"bill-04\", \"payee\": \"City Power\", \"date\": \"2025-03-05\", \"amount\": 230.75, \"text\": \"Electricity bill, heating season.\"},\n    {\"id\": \"bill-05\", \"payee\": \"Northside Gas\", \"date\": \"2026-04-02\", \"amount\": 205.30, \"text\": \"Gas bill, cold April.\"},\n    {\"id\": \"bill-06\", \"payee\": \"Northside Gas\", \"date\": \"2026-02-27\", \"amount\": 198.00, \"text\": \"Gas bill, late winter.\"},\n]\nPROMPT = \"\"\"Today is {today}. Turn the request into one JSON object with exactly these keys:\n\"query\": the words to search for, without dates, amounts or payee names\n\"date_from\", \"date_to\": dates as YYYY-MM-DD, or null\n\"min_amount\", \"max_amount\": US dollars as numbers, or null\n\"payee\": one of {payees}, or null\nReply with the JSON only.\n\nRequest: {request}\"\"\"\n\n\nclass Plan(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")   # an unknown key is an error, never a new filter\n    query: str\n    date_from: date | None = None\n    date_to: date | None = None\n    min_amount: float | None = None\n    max_amount: float | None = None\n    payee: str | None = None\n\n\ndef plan_for(request):\n    \"\"\"Ask the model for a plan. A broken plan means no filters, so search still runs.\"\"\"\n    reply = chat([{\"role\": \"user\", \"content\": PROMPT.format(today=TODAY, payees=PAYEES, request=request)}], temperature=0)\n    try:\n        plan = Plan.model_validate_json(re.search(r\"\\{.*\\}\", reply, re.S).group(0))\n    except (AttributeError, ValidationError) as err:\n        return Plan(query=request), f\"fallback, no filters ({type(err).__name__})\"\n    if plan.payee not in PAYEES:\n        plan.payee = None                          # check the values too, not only the shape\n    return plan, \"ok\"\n\n\ndef keep(plan, bill):\n    \"\"\"The filter. Same job as keep() in hybrid(), or a WHERE clause in pgvector.\"\"\"\n    d = date.fromisoformat(bill[\"date\"])\n    return ((plan.date_from is None or d >= plan.date_from) and (plan.date_to is None or d <= plan.date_to)\n            and (plan.min_amount is None or bill[\"amount\"] >= plan.min_amount)\n            and (plan.max_amount is None or bill[\"amount\"] <= plan.max_amount)\n            and (plan.payee is None or bill[\"payee\"] == plan.payee))\n\n\ndef rank(query, rows, k=3):\n    \"\"\"Rank rows by meaning with the local embedding model (nomic needs its task prefixes).\"\"\"\n    if not rows:\n        return []\n    docs = np.array(embed([f\"search_document: {b['payee']}. {b['text']}\" for b in rows], provider=\"ollama\"))\n    q = np.array(embed([f\"search_query: {query}\"], provider=\"ollama\")[0])\n    sims = docs @ q / (np.linalg.norm(docs, axis=1) * np.linalg.norm(q))\n    return [rows[i] for i in np.argsort(-sims)[:k]]\n\n\nif __name__ == \"__main__\":\n    request = \" \".join(sys.argv[1:]) or \"bills from last March over $200\"\n    plan, note = plan_for(request)\n    print(\"plan:\", plan.model_dump_json(exclude_none=True), f\"({note})\")\n    print(\"vector only: \", [b[\"id\"] for b in rank(request, BILLS)])\n    print(\"filter first:\", [b[\"id\"] for b in rank(plan.query, [b for b in BILLS if keep(plan, b)])])\n",
+   "run": "uv run python w06/self_query.py 'bills from last March over $200'"
+  }
+ ],
+ "kotlin": "[LangChain4j](https://docs.langchain4j.dev/tutorials/rag) has these rewrites as `QueryTransformer`s:\n\n- `CompressingQueryTransformer` uses a chat model and the chat memory to make a standalone query. It returns the query unchanged when the memory is empty.\n- `ExpandingQueryTransformer` writes 3 variants by default, and the default aggregator fuses their results with RRF.\n- For HyDE, write a small custom `QueryTransformer` whose output feeds only the embedding retriever.\n\nSpring AI offers `CompressionQueryTransformer`, `RewriteQueryTransformer`, `TranslationQueryTransformer` and `MultiQueryExpander`. Give their chat client a temperature of 0. Check the current docs for the exact names.\n\n```kotlin\nval augmentor = DefaultRetrievalAugmentor.builder()\n    .queryTransformer(CompressingQueryTransformer(rewriteModel))  // temperature 0 model\n    .contentRetriever(retriever)\n    .build()\n```\n\nFor self-query on the JVM, an AI service can return a Kotlin data class with the plan. Then you build a LangChain4j `Filter` from it, such as `metadataKey(\"amount\").isGreaterThanOrEqualTo(200)`. LangChain4j also has an experimental `LanguageModelSqlFilterBuilder` that does both steps. In both cases, keep the permission filter of the user in your own code.",
+ "mistake": "You send the raw follow-up to the search. \"And on weekends?\" has no subject, so the bot finds random weekend text, and it gives a confident wrong answer. Rewrite follow-ups into standalone questions first. Log both versions, so you can catch rewrites that change the meaning.",
+ "tie_in": "Each rewrite is another network call that can time out. In a Temporal workflow, it is its own activity, with a short timeout and a fallback to the raw question. So a slow rewrite never fails the whole answer.",
+ "task": {
+  "title": "Repair three bad questions",
+  "steps": [
+   "Save `rag/rewrite.py` next to `rag/hybrid.py`.",
+   "Run `uv run python -m rag.rewrite`. Compare the results for the raw follow-up with the rewritten ones.",
+   "Edit `DEMO_HISTORY` with a conversation of your own. End it with a follow-up like \"what about debit cards?\". Run it again.",
+   "Pick a one-word question such as \"fees?\", and run `uv run python -m rag.rewrite \"fees?\"`.",
+   "Print what `hyde()` returns for it once, and read the made-up details.",
+   "For each question, note which mode found the right chunk in its top 4.",
+   "Run `w06/self_query.py` with a request of your own that has a payee, a month and an amount. Check every field of the plan.",
+   "Write down which rewrites you turn on by default, and why."
+  ],
+  "hints": [
+   "A question on the command line clears the history, so the standalone step returns it unchanged.",
+   "The fake answer can name a fee that the docs never mention. That is normal. Check if search still found the right chunk."
+  ],
+  "done_when": "You saw one query that fails as typed and works after a rewrite, and you wrote down a default."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences which query rewrites our bot uses by default, and why the others are optional. Mention the evidence.",
+  "answer": "We always turn follow-ups into standalone questions, because a question like \"and on weekends?\" has nothing for search to match. Multi-query and HyDE are optional experiments. Research shows that expansion helps weak retrievers and can hurt strong ones, and it can go wrong when the LLM does not know the topic. So we turn them on only if our numbers before and after improve, and we keep rewrites at temperature 0."
+ },
+ "recap": [
+  "Bad queries break good search: follow-ups, the slang of users, one-word questions.",
+  "A standalone rewrite adds the missing context from the chat history. Use it in every chat bot.",
+  "Multi-query searches several phrasings and fuses the lists. HyDE searches with a fake answer that it never shows.",
+  "Self-query turns dates, amounts and names into filters. Check them in code, and filter before the ranking.",
+  "The evidence is mixed: expansion helps weak retrievers, and it can hurt strong ones.",
+  "Rewrite at temperature 0, measure, and keep only what helps."
+ ],
+ "check": [
+  {
+   "q": "A user asks \"When does AutoPay run?\" and then \"what if it is a holiday?\". Why does the second search fail without a rewrite?",
+   "options": [
+    "Holidays are not in the vocabulary of the embedding model",
+    "The follow-up never names AutoPay, so search has no subject",
+    "BM25 ignores questions that are shorter than five words",
+    "The app sends the whole chat history to search, which confuses it"
+   ],
+   "answer": 1,
+   "why": "Search sees only the text that it gets, and the follow-up has no subject."
+  },
+  {
+   "q": "In your HyDE search, which text does BM25 receive?",
+   "options": [
+    "The real question of the user",
+    "The fake answer",
+    "Both, joined together",
+    "Nothing, because HyDE replaces BM25"
+   ],
+   "answer": 0,
+   "why": "The fake answer can contain made-up words, so keyword search keeps the real question."
+  },
+  {
+   "q": "Your bill-pay bot answers questions about a fake product that the LLM never saw. Why can HyDE work worse here than in the HyDE paper?",
+   "options": [
+    "HyDE only works on English questions and documents",
+    "HyDE needs a reranker first, or the guessed answer adds nothing",
+    "The guess of the LLM can use words and facts unlike your docs",
+    "Fake answers are too short to give a useful embedding"
+   ],
+   "answer": 2,
+   "why": "Expansion gets worse when the LLM does not know the topic, so its guesses can land far from the real chunks."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Two more rewrites show up in interviews and in real systems.\n\nQuery decomposition splits one question into sub-questions. \"If my payment comes back R01, is there a fee, and does AutoPay stop?\" really asks three things:\n\n- What does R01 mean?\n- Is there a fee for a returned payment?\n- What happens to AutoPay after a return?\n\nThen the pipeline has three steps:\n\n1. Retrieve for each sub-question.\n2. Merge the chunks.\n3. Answer once.\n\n[The FRAMES benchmark from Google](https://arxiv.org/abs/2409.12941) (2024) tested multi-hop questions that need several sources. Accuracy rose from 0.40 with no retrieval to 0.66 with a multi-step retrieval pipeline. w06d5 returns to multi-hop questions, and an agent takes this idea further (w08d8).\n\nRouting is a rewrite of a different kind. The words stay the same, and an LLM picks where to search. [LangChain4j](https://docs.langchain4j.dev/tutorials/rag) has a `LanguageModelQueryRouter`, which lets an LLM choose among retrievers. It also has a `DecisionModelQueryRouter`, where \"if none is relevant, no retrieval happens\". For your bot, routing can send a greeting straight to the model, and a question about payment status to a database tool. The tool part comes in w08d1.\n\nA cost habit ties these together. Every rewrite is one LLM call before search even starts. On a local 4B model, the delay is easy to notice, so count it:\n\n- Standalone rewrite: one short call, only when there is history.\n- Multi-query: one call, and one embedding call and one BM25 pass per phrasing.\n- HyDE: one longer call, because it writes a paragraph.\n- Decomposition: one call, and a full retrieval per sub-question.\n\nIf a rewrite call fails or times out, search with the raw question. A slower or worse answer beats no answer.\n\nOne more angle for interviews: prompt injection can enter at the rewrite. The text of a user goes into a rewrite prompt, and the rewrite then drives search. Three rules help:\n\n- Keep the rewrite prompt narrow.\n- Ask for the query only.\n- Never execute anything that it returns."
+ },
+ "sources": [
+  {
+   "title": "Gao et al., Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)",
+   "url": "https://arxiv.org/abs/2212.10496"
+  },
+  {
+   "title": "Weller et al., When do Generative Query and Document Expansions Fail?",
+   "url": "https://arxiv.org/abs/2309.08541"
+  },
+  {
+   "title": "Abe et al. (2025), arXiv 2505.12694: LLM query expansion and its failures",
+   "url": "https://arxiv.org/abs/2505.12694"
+  },
+  {
+   "title": "LangChain4j RAG tutorial",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers. Texts with a similar meaning get numbers that sit close together."
+  },
+  {
+   "id": "w03d2",
+   "idea": "The model remembers nothing between calls. So a chat app sends the earlier messages, the history, with every new question."
+  },
+  {
+   "id": "w03d4",
+   "idea": "Pydantic is a Python library. It turns a class into a JSON schema, and it rejects data that does not match it."
+  },
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs BM25 next to vector search. Then RRF merges the ranked lists: each list gives a chunk 1 / (60 + rank), and you add the shares."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a follow-up breaks a search",
+   "How a standalone rewrite repairs it",
+   "How multi-query fuses several phrasings",
+   "Why a fake answer can find the real chunk",
+   "How to pull filters out of a question",
+   "Which steps to keep, and which to measure"
+  ],
+  "steps": [
+   {
+    "t": "Three words for a search",
+    "sec": 0,
+    "b": "Helen asks how late she can pay today, and the bot answers well. Then she types only three words: and on weekends? The search gets no subject, so the next answer is wrong.",
+    "c": [
+     "warn",
+     "The trap",
+     "A search can only match the text that it receives."
+    ]
+   },
+   {
+    "t": "Write the full question",
+    "sec": 1,
+    "b": "Now a new step, the rewriter, reads the chat before the search. It writes a full question: do payments on weekends post the same day? The search finds the right text, and Helen gets her answer.",
+    "c": [
+     "next",
+     "Rule",
+     "Rewrite every follow-up into a full question. Log both versions."
+    ]
+   },
+   {
+    "t": "Other words, more tries",
+    "sec": 2,
+    "b": "Later Helen writes that her payment bounced, but the help texts say returned. So the rewriter adds three other versions of her question. The search tries all four, and a text on many lists goes to the top.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Users and docs use different words. More versions bring them together."
+    ]
+   },
+   {
+    "t": "Search with a fake answer",
+    "sec": 3,
+    "b": "Next, Helen types one word: fees? The rewriter makes up a short help text, and its numbers can be wrong. But its words are close to the real text, so the search finds that one.",
+    "c": [
+     "warn",
+     "The trap",
+     "Never show the fake answer, and never use it as a source."
+    ]
+   },
+   {
+    "t": "Filters in the question",
+    "sec": 4,
+    "b": "Now Helen wants her bills from last March over $200. The rewriter writes a plan: the word bills, two dates and an amount. Code checks the plan, and the search looks only at the bills that match.",
+    "c": [
+     "warn",
+     "Rule",
+     "Treat every filter from the model as untrusted input."
+    ]
+   },
+   {
+    "t": "Keep what helps",
+    "sec": 5,
+    "b": "Keep the full question for each follow-up, because it repairs a real gap. The other steps help a weak search, but they can hurt a strong one. So count the right texts with and without them, before you keep them.",
+    "c": [
+     "next",
+     "Rule",
+     "The full question is the default. Measure the other steps first."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Helen asks the help bot how late she can pay today, and the answer is right. Then she types \"And on weekends?\", and the bot gives a confident wrong answer. If she trusts it, her payment can be late.",
+ "video": "w06d3-concept"
+}

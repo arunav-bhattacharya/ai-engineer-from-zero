@@ -1,0 +1,281 @@
+{
+ "slug": "w10d6-concept",
+ "lesson": "w10d6",
+ "title": "Serving behind an API",
+ "claim": "Stream for people, and report each failure inside the stream, because the status code is already gone.",
+ "idea": "Mia asks the chat of her bill app, and she waits two seconds for the full answer. So the server sends the words one after the other. But the model can stop in the middle, and the status code already said success. A radio report of a match shows the same: the station cannot take back what you heard, so it comes back and tells you what broke.",
+ "map": [
+  [
+   "An answer in pieces, the stream",
+   "The radio report"
+  ],
+  [
+   "One complete JSON object",
+   "The report in the newspaper"
+  ],
+  [
+   "The connection to the model",
+   "The line to the stadium"
+  ],
+  [
+   "The error event",
+   "The reporter who comes back"
+  ]
+ ],
+ "limits": [
+  "A listener notices when the radio is quiet. A program does not notice it, so each stream must end with done or with error. Step 13 says it.",
+  "The times are from one test Mac. The part about Quarkus is from its documentation, and it was not run."
+ ],
+ "poster": "12.4",
+ "say": {
+  "JSON": "J S O N"
+ },
+ "steps": [
+  {
+   "title": "Two seconds of nothing",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Mia and the chat on her phone. The question goes to the server and to the model. A clock bar runs, and the chat stays empty.",
+   "lines": [
+    "Mia opens the help chat of her bill app, and she types a question.",
+    "When does AutoPay run?",
+    "Her question goes to your server, and your server asks a model.",
+    "The model needs about two seconds for the full answer.",
+    "Two seconds feel long to Mia, because her screen stays empty."
+   ]
+  },
+  {
+   "title": "Piece by piece",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The same chat. Words arrive one after the other. Then they stop in the middle of a sentence.",
+   "lines": [
+    "So your server can send the answer piece by piece.",
+    "But then a new problem comes.",
+    "What does Mia see when the model stops in the middle?",
+    "Keep that question in mind.",
+    "We come back to it."
+   ]
+  },
+  {
+   "title": "The radio and the newspaper",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Mia in her living room with a radio. The reporter tells each moment. The newspaper brings the whole report the next morning.",
+   "lines": [
+    "Mia knows both ways from a football match.",
+    "The radio tells her each moment when it happens.",
+    "The newspaper brings the whole report, but only the next morning.",
+    "An answer in pieces is the radio, and a full answer is the newspaper."
+   ]
+  },
+  {
+   "title": "A stream for Mia",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One bot with two doors. The first door sends a stream to Mia, and the first word comes at 57 ms.",
+   "lines": [
+    "The server has two endpoints for the same bot, because the bot has two kinds of readers.",
+    "Mia is the first kind.",
+    "She is a person, and she reads while the words arrive.",
+    "For her, the server sends a stream.",
+    "On our test Mac, the first word came after fifty-seven milliseconds."
+   ]
+  },
+  {
+   "title": "One object for a service",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The second door waits, and then it sends one JSON object. Two bars on one time line: 57 ms and 2.1 s.",
+   "lines": [
+    "A billing service is the second kind.",
+    "It cannot use half an answer, so it calls the other endpoint.",
+    "That endpoint waits for the model, and then it sends one complete JSON object.",
+    "This took two point one seconds."
+   ]
+  },
+  {
+   "title": "Check the question first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A gate before the model: an empty question gets a 422. Each request gets an id. Then the first rule.",
+   "lines": [
+    "Both endpoints check the question first.",
+    "If the question is empty or too long, the server refuses it, and the model never runs.",
+    "Each request also gets an id of its own.",
+    "You need that id later, when something fails.",
+    "So this is the first rule.",
+    "Stream for people.",
+    "Send one complete object to services."
+   ]
+  },
+  {
+   "title": "One response, many events",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One long open response. Small messages come into it: start, 23 pieces, done.",
+   "lines": [
+    "Now follow the answer on its way to Mia.",
+    "The whole answer is one HTTP response that stays open.",
+    "Inside it, the server sends small messages, and each message is an event.",
+    "The first event says start, and it carries the request id.",
+    "Then twenty-three events carry the words, one small piece in each.",
+    "The last event says done."
+   ]
+  },
+  {
+   "title": "Mia closes the page",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The headers of the response. Then the page of Mia closes, and the model still writes.",
+   "lines": [
+    "This format has a name: server-sent events.",
+    "Fast API, the Python web framework of this lesson, supports it directly.",
+    "It also tells caches and proxies not to hold the words back.",
+    "But Mia can close the page before the end.",
+    "Then nobody reads the answer, and each new word still costs time or money.",
+    "So the server must stop the model."
+   ]
+  },
+  {
+   "title": "Stop the model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars: the full answer, and the answer that stopped when the reader left.",
+   "lines": [
+    "We measured this.",
+    "A full answer took almost twenty seconds.",
+    "When the reader left after twenty events, the model stopped after half a second.",
+    "If the reader leaves, stop the model."
+   ]
+  },
+  {
+   "title": "Which status code?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The line to the model breaks after eight pieces. Three codes to choose from.",
+   "lines": [
+    "Now the question from the start.",
+    "The connection to the model breaks after eight pieces.",
+    "Mia reads the first half of a sentence, and then nothing more comes.",
+    "Pause, and make a guess.",
+    "Which status code does her browser get?"
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "The status is already gone",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The order of the stream: the status first, then the words, then the break. The error event with its id, and the same id in the server log.",
+   "lines": [
+    "It gets two hundred, the code for success.",
+    "The status goes out first, before the first word.",
+    "After that, the server cannot change it.",
+    "Your access log says two hundred too, so the failure hides there.",
+    "So the server must report the failure inside the stream.",
+    "It sends one more event, with the name error.",
+    "That event has a short message for Mia, and the request id.",
+    "The server log has the same id, so you can find the failed request."
+   ]
+  },
+  {
+   "title": "The radio goes quiet",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The living room again. The radio is quiet. Then the reporter comes back and tells why.",
+   "lines": [
+    "On the radio, the same thing happened to Mia.",
+    "In the middle of the match, the sound stopped.",
+    "A station cannot take back the words that Mia heard.",
+    "So the reporter came back, and told her that the line to the stadium broke.",
+    "That message is the error event."
+   ]
+  },
+  {
+   "title": "Done, error, or nothing",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three streams with three ends: done, error, nothing. Only the first one is good.",
+   "lines": [
+    "Now the browser has a simple test.",
+    "A good answer ends with done.",
+    "A failed answer ends with error.",
+    "If neither comes, the connection broke, and that is also a failure.",
+    "A two hundred on a stream says only that the stream started."
+   ]
+  },
+  {
+   "title": "Two layers try again",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Three boxes inside each other: the workflow tool, the client library, the busy model. Each layer has its own number of tries.",
+   "lines": [
+    "Next, the model is busy, and it refuses the call.",
+    "A second try can help.",
+    "But which part of your system makes it?",
+    "The client library of the model tries again by itself, three times in all.",
+    "Around it, many teams run a workflow tool such as Temporal, and that tool also tries again.",
+    "In our test, the outer loop started the call five times."
+   ]
+  },
+  {
+   "title": "Five times three",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A grid of fifteen calls. Then the library makes one try only, and five calls stay.",
+   "lines": [
+    "Five times three is fifteen.",
+    "One question from Mia became fifteen calls to a model that was already busy.",
+    "So choose one layer.",
+    "Turn off the retries in the library, and leave them to the outer tool.",
+    "Then only five calls are left.",
+    "Also give the outer tool a limit, because Temporal has none by default."
+   ]
+  },
+  {
+   "title": "Not every error",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two errors and two answers: busy, so try again. Too large, so do not.",
+   "lines": [
+    "And do not retry every error.",
+    "A busy model is worth a second try.",
+    "A request that is too large fails each time."
+   ]
+  },
+  {
+   "title": "The same on Quarkus",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A stream of items from a Quarkus endpoint. The error handler at the side stays silent. The last item carries the error.",
+   "lines": [
+    "Perhaps your team does not use Fast API, but Quarkus.",
+    "This part comes from the documentation, because we did not run it.",
+    "The design stays the same.",
+    "The endpoint returns a stream of items.",
+    "When the model fails, your usual error handler does not run.",
+    "A part of the answer is already on its way.",
+    "So the stream itself must catch the failure.",
+    "It sends Mia one last item with the error."
+   ]
+  },
+  {
+   "title": "Four rules for one answer",
+   "beat": "TAKEAWAY",
+   "shows": "Flat",
+   "picture": "Mia and the four rules as a list. Then the lab.",
+   "lines": [
+    "Mia asked one question, and your server needs four rules to answer it well.",
+    "Stream for people, and send one complete object to services.",
+    "Stop the model when the reader leaves.",
+    "Report a failure inside the stream, because the status is already gone.",
+    "And let only one layer retry.",
+    "Now go to the lab on the page.",
+    "Cut a stream on purpose, and read what the client gets."
+   ]
+  }
+ ]
+}

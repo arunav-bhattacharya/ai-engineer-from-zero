@@ -1,0 +1,167 @@
+{
+ "lesson": "w02d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A text becomes tokens",
+   "beats": [
+    {
+     "text": "Alice must say what one million clicks cost, and the price is for tokens."
+    },
+    {
+     "text": "A tokenizer cuts each ticket into pieces, and each piece gets a number."
+    },
+    {
+     "text": "The word refund is one token, and the rare word chargeback is two."
+    },
+    {
+     "text": "The model reads only the numbers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A model reads and writes token IDs, never letters or words."
+   ]
+  },
+  {
+   "title": "Letters are for code",
+   "beats": [
+    {
+     "text": "Alice asks how many letters e are in the word idempotency."
+    },
+    {
+     "text": "The model gets three numbers and no letters, so it says three, and the right answer is two."
+    },
+    {
+     "text": "Code sees each letter, so let code count, and let code mask each card number."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "An LLM token protects nothing. Mask card numbers before each model call."
+   ]
+  },
+  {
+   "title": "How the pieces are made",
+   "beats": [
+    {
+     "text": "The tokenizer learned its pieces from a very large pile of old texts."
+    },
+    {
+     "text": "It joins the two neighbors that come together most often, again and again."
+    },
+    {
+     "text": "So a common word becomes one piece, and a rare word stays in many."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The list is fixed before the model trains. You cannot add your product name to it."
+   ]
+  },
+  {
+   "title": "One sentence, three languages",
+   "beats": [
+    {
+     "text": "Now one sentence goes in, in three languages: your bill is due on Friday."
+    },
+    {
+     "text": "On an older tokenizer, English needs 7 tokens, and Bengali needs 35.",
+     "say": "On an older tokenizer, English needs seven tokens, and Bengali needs thirty-five."
+    },
+    {
+     "text": "Most of the old texts were English, so other languages got only small pieces."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The same meaning can cost several times more in another language."
+   ]
+  },
+  {
+   "title": "Count three real tickets",
+   "beats": [
+    {
+     "text": "Alice takes one real ticket in each language, and she sends them to her own model."
+    },
+    {
+     "text": "The reply also has the usage: 152 tokens went in for the English ticket, and 42 came out.",
+     "say": "The reply also has the usage: one hundred and fifty-two tokens went in for the English ticket, and forty-two came out."
+    },
+    {
+     "text": "The Bengali ticket has fewer words, but it needs 254 tokens.",
+     "say": "The Bengali ticket has fewer words, but it needs two hundred and fifty-four tokens."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Compare token counts only when they come from the same tool."
+   ]
+  },
+  {
+   "title": "From tokens to dollars",
+   "beats": [
+    {
+     "text": "An average ticket sends 219 tokens in, and gets 52 tokens out.",
+     "say": "An average ticket sends two hundred and nineteen tokens in, and gets fifty-two tokens out."
+    },
+    {
+     "text": "At our example prices, one million clicks cost $479.",
+     "say": "At our example prices, one million clicks cost four hundred and seventy-nine dollars."
+    },
+    {
+     "text": "Her first guess came from the words, and it was only $100.",
+     "say": "Her first guess came from the words, and it was only one hundred dollars."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The tokens out are one fifth of the count, but more than half of the cost."
+   ]
+  },
+  {
+   "title": "Which count is good enough?",
+   "beats": [
+    {
+     "text": "For a rough idea in English, Alice divides the characters by four."
+    },
+    {
+     "text": "To fit a limit, her code counts with a tokenizer library, with no call."
+    },
+    {
+     "text": "For a budget, she reads the usage in a real reply of her model."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The more money it is, the more real your count must be."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Later, the team changes to a new model with the same price."
+    },
+    {
+     "text": "But its tokenizer makes more tokens from the same ticket, so the bill goes up."
+    },
+    {
+     "text": "Alice sees it at once, because the app writes the usage of each reply into a log."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Do this",
+    "Count again after each change of the model, in each language."
+   ]
+  }
+ ]
+}

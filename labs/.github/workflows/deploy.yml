@@ -1,0 +1,119 @@
+# .github/workflows/deploy.yml: build once, push to GHCR and Artifact Registry, deploy to Cloud Run with
+# no traffic, smoke test that revision, then move traffic, and roll back if the live check fails.
+# ci.yml calls it after tests and evals pass on main. Run it by hand with a revision name to roll back.
+name: deploy
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      rollback_to:
+        description: "Revision that should get all traffic, such as billpay-bot-00012-abc"
+        required: true
+
+env:
+  SERVICE: billpay-bot
+  REGION: us-central1
+  GAR_IMAGE: us-central1-docker.pkg.dev/${{ vars.GCP_PROJECT }}/bots/billpay-bot
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production            # add required reviewers here if a person must approve each deploy
+    permissions:
+      contents: read
+      packages: write                  # push to ghcr.io with GITHUB_TOKEN
+      id-token: write                  # OIDC token for Workload Identity Federation: no Google key stored
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.15"             # the uv that wrote uv.lock, so uv sync --locked agrees
+      - run: uv sync --locked
+      - name: Build the index with the embedding model the service will use
+        env:
+          EMBED_PROVIDER: openai
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: uv run python rag/ingest.py
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+          token_format: access_token
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v4
+        with:
+          registry: us-central1-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+      - name: GHCR image names must be lowercase
+        run: echo "GHCR_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: w10/Dockerfile
+          platforms: linux/amd64       # Cloud Run runs linux/amd64 images only
+          push: true
+          tags: |
+            ${{ env.GHCR_IMAGE }}:${{ github.sha }}
+            ${{ env.GAR_IMAGE }}:${{ github.sha }}
+      - name: Remember the revision that serves traffic now
+        id: before
+        run: |
+          REV=$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json \
+                | jq -r '.status.traffic | max_by(.percent) | .revisionName')
+          echo "revision=$REV" >> "$GITHUB_OUTPUT"
+      - name: Deploy a new revision that gets no traffic yet
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.GAR_IMAGE }}:${{ github.sha }}
+          no_traffic: true
+          tag: candidate               # the new revision gets its own URL: https://candidate---...
+          flags: --port=8000
+          env_vars: LLM_PROVIDER=claude
+          secrets: |-
+            ANTHROPIC_API_KEY=anthropic-api-key:latest
+            OPENAI_API_KEY=openai-api-key:latest
+      - name: Smoke test the new revision on its own URL
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: uv run python w10/smoke.py "$URL"
+      - name: Move all traffic to the new revision
+        id: shift
+        run: gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-latest
+      - name: Smoke test the live URL
+        run: uv run python w10/smoke.py "$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
+      - name: Roll back if the live check failed
+        if: failure() && steps.shift.outcome == 'success'
+        env:
+          PREVIOUS: ${{ steps.before.outputs.revision }}
+        run: gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$PREVIOUS=100"
+
+  rollback:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Send all traffic to the chosen revision
+        env:
+          REVISION: ${{ inputs.rollback_to }}
+        run: gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$REVISION=100"

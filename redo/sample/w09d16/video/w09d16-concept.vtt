@@ -1,0 +1,265 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.809
+Sam asks his bill app: do I pay a late fee when I pay one day late?
+
+00:00:06.509 --> 00:00:09.362
+A helper in the app must first look up some facts.
+
+00:00:10.062 --> 00:00:14.030
+It works in six steps, and each step is one call to a model.
+
+00:00:14.730 --> 00:00:18.685
+The result is a memo: a short text with the answer and its sources.
+
+00:00:20.885 --> 00:00:24.355
+The first step makes a plan: which facts do we need?
+
+00:00:25.055 --> 00:00:29.084
+Then three steps run at the same time, because they do not need each other.
+
+00:00:29.784 --> 00:00:34.387
+One looks for a source that says yes, and one for a source that says no.
+
+00:00:35.087 --> 00:00:37.194
+The third one reads the table of fees.
+
+00:00:37.894 --> 00:00:41.000
+The next step reads all three results and writes the memo.
+
+00:00:41.700 --> 00:00:43.287
+The last step checks the memo.
+
+00:00:45.487 --> 00:00:48.749
+The check finds a fault: the source that says yes is too old.
+
+00:00:49.449 --> 00:00:52.804
+So the memo is wrong too, because it used this source.
+
+00:00:53.504 --> 00:00:56.555
+The simple repair is to run all six steps again.
+
+00:00:57.255 --> 00:01:00.780
+But then you pay again for each step, also for the good ones.
+
+00:01:01.480 --> 00:01:04.353
+Which steps must run again, and which results can stay?
+
+00:01:06.553 --> 00:01:09.725
+Sam knows the answer from the plans for his second bathroom.
+
+00:01:10.425 --> 00:01:13.182
+An architect draws the floor plan of the house.
+
+00:01:13.882 --> 00:01:18.157
+From this plan, three people draw the water pipes, the wires and the heating.
+
+00:01:18.857 --> 00:01:22.264
+They work at the same time, because each one knows only one trade.
+
+00:01:22.964 --> 00:01:26.199
+Then the architect puts the four sheets together into one set.
+
+00:01:26.899 --> 00:01:30.955
+The city must allow the work, so a clerk at the city office reads the set.
+
+00:01:33.155 --> 00:01:36.960
+The clerk finds one fault: a water pipe is too thin.
+
+00:01:37.660 --> 00:01:40.036
+So the plumber draws a new water sheet.
+
+00:01:40.736 --> 00:01:44.637
+The set has this sheet in it, so the architect makes a new set.
+
+00:01:45.337 --> 00:01:47.267
+And the clerk must read the new set.
+
+00:01:47.967 --> 00:01:51.160
+The floor plan, the wires and the heating stay in the drawer.
+
+00:01:51.860 --> 00:01:53.552
+Sam does not pay for them again.
+
+00:01:55.752 --> 00:01:58.511
+How does the architect know which sheets are new?
+
+00:01:59.211 --> 00:02:01.350
+Each sheet has a version in its corner.
+
+00:02:02.050 --> 00:02:06.684
+The new water sheet has version two, and the wire sheet still has version one.
+
+00:02:07.384 --> 00:02:10.382
+The set has a list with the version of each sheet.
+
+00:02:11.082 --> 00:02:13.844
+So one new sheet gives the set a new version too.
+
+00:02:16.044 --> 00:02:18.168
+In the app, each step is one sheet.
+
+00:02:18.868 --> 00:02:21.392
+The memo is the set, and the check is the clerk.
+
+00:02:22.092 --> 00:02:27.877
+Steps with arrows between them are a graph, and each arrow means: this step reads that result.
+
+00:02:28.577 --> 00:02:30.923
+Start at the wrong step and follow the arrows.
+
+00:02:31.623 --> 00:02:36.888
+Each step on the way can carry the fault, so its result is stale: too old to use.
+
+00:02:37.588 --> 00:02:41.021
+The arrows reach the memo and the check, but not the other three.
+
+00:02:43.221 --> 00:02:46.692
+The version of a step is a key, and code makes it.
+
+00:02:47.392 --> 00:02:52.270
+It takes the name of the step, its instruction, the model and the results that the step reads.
+
+00:02:52.970 --> 00:02:57.777
+From this text, it makes a hash: a short code that changes when one letter changes.
+
+00:02:58.477 --> 00:03:03.562
+The app keeps each result in a store under its key, and this store is a cache.
+
+00:03:04.262 --> 00:03:07.872
+Before a step runs, code makes the key and looks into the cache.
+
+00:03:08.572 --> 00:03:12.663
+If the key is there, the old result is good, and the model has no work.
+
+00:03:14.863 --> 00:03:17.610
+This is a real run with a small model on our computer.
+
+00:03:18.310 --> 00:03:22.701
+The wrong step gets a new instruction: use a source from this year only.
+
+00:03:23.401 --> 00:03:26.433
+A new instruction gives a new key, so this step runs.
+
+00:03:27.133 --> 00:03:31.214
+Its result is new, so the memo gets a new key, and then the check.
+
+00:03:31.914 --> 00:03:35.029
+The other three keys are the same, so these steps do not run.
+
+00:03:35.729 --> 00:03:39.043
+The repair needs three calls and about six hundred tokens.
+
+00:03:39.743 --> 00:03:43.873
+A full new run needs six calls and more than one thousand tokens.
+
+00:03:46.073 --> 00:03:50.116
+Many teams use a library for such a graph, for example LangGraph.
+
+00:03:50.816 --> 00:03:55.546
+It saves the state after each step, and you can go back to a saved point with your repair.
+
+00:03:56.246 --> 00:03:59.998
+We went back to the point after the plan, and five steps ran again.
+
+00:04:00.698 --> 00:04:04.868
+Each step after that point runs again, also the two good branches.
+
+00:04:05.568 --> 00:04:09.152
+Its cache did not help, because it makes the key from the full state.
+
+00:04:09.852 --> 00:04:14.416
+Then we made the key only from the fields that a step reads, and three steps ran.
+
+00:04:16.616 --> 00:04:19.153
+How much you save depends on the place of the fault.
+
+00:04:19.853 --> 00:04:22.673
+A small study compared a repair with a full new text.
+
+00:04:23.373 --> 00:04:28.383
+After a change in a side branch, the repair needed about thirty times fewer tokens.
+
+00:04:29.083 --> 00:04:32.938
+After a change in the middle, it needed only about a quarter fewer.
+
+00:04:33.638 --> 00:04:38.011
+And if the plan itself is wrong, all six steps are stale, and you save nothing.
+
+00:04:40.211 --> 00:04:43.150
+Now the clerk finds no fault and puts a stamp on the set.
+
+00:04:43.850 --> 00:04:47.153
+The stamp names the version that the clerk read: version two.
+
+00:04:47.853 --> 00:04:51.445
+Then Sam wants a wider door, so the architect makes version three.
+
+00:04:52.145 --> 00:04:54.358
+Does the old stamp count for version three?
+
+00:04:55.058 --> 00:04:58.044
+No, because nobody at the city read this version.
+
+00:04:58.744 --> 00:05:01.538
+The builder compares the two numbers and does not start.
+
+00:05:03.738 --> 00:05:07.940
+In the app, the check passes the memo, and then a step adds one more line.
+
+00:05:08.640 --> 00:05:12.944
+A simple note still says passed, so the app sends a memo that nobody checked.
+
+00:05:13.644 --> 00:05:19.040
+So each pass keeps a hash of the memo, a hash of each source and the version of the check.
+
+00:05:19.740 --> 00:05:23.868
+Before the app sends the memo, code makes the hashes again and compares them.
+
+00:05:24.568 --> 00:05:29.696
+In our run, the simple pass let the change through, and the pass with hashes stopped it.
+
+00:05:31.896 --> 00:05:35.244
+One more fault can happen when two people change the same set.
+
+00:05:35.944 --> 00:05:39.443
+Each one takes a copy, changes it and puts the full copy back.
+
+00:05:40.143 --> 00:05:43.746
+The second copy replaces the first one, so the first change is lost.
+
+00:05:44.446 --> 00:05:49.151
+So each one sends only a draft, and the architect puts both changes into the set.
+
+00:05:49.851 --> 00:05:52.237
+In the app, one merge step does this work.
+
+00:05:52.937 --> 00:05:57.438
+In our run, full copies lost one of two changes, and the merge lost none.
+
+00:05:59.638 --> 00:06:01.181
+One thing is different in the app.
+
+00:06:01.881 --> 00:06:07.162
+A person can forget the new version in the corner, but a hash comes from the text itself.
+
+00:06:07.862 --> 00:06:12.856
+A fault can still hide: a step reads a file, and the graph has no arrow for it.
+
+00:06:13.556 --> 00:06:16.394
+Then no key changes, and the old result stays.
+
+00:06:17.094 --> 00:06:20.190
+So show each thing that a step reads as an arrow.
+
+00:06:22.590 --> 00:06:27.817
+Draw the steps of one of your agents, with an arrow for each result that a step reads.
+
+00:06:28.517 --> 00:06:33.601
+Mark one step as wrong, follow the arrows, and count the steps that you can keep.
+
+00:06:34.301 --> 00:06:36.674
+Give each step a key from all that it reads.
+
+00:06:37.374 --> 00:06:42.192
+And keep the hashes with each pass, so that an old pass never counts for a new text.

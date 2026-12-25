@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Grace waits in the wrong queue",
+   "text": "Grace writes to her bill app. Someone changed the email on her account, and now she cannot log in.\n\nA program reads her ticket and gives it a label. It sees a login problem, so the ticket goes to the queue for lost passwords. There it waits, while a stranger has her account.\n\nThe right label was fraud. So how do you know that your program gives the right labels?\n\nKeep that question in mind."
+  },
+  {
+   "title": "One ticket, two labels",
+   "text": "The program that failed Grace is a classifier. It puts each input into one label from a fixed set.\n\nIn this lesson, you build a better one. It reads a ticket, and it returns three things: a category, a priority, and a short reason. The category is one of seven, such as fees, fraud or a failed payment.\n\nBefore any call to a model, study the data. You get twenty test tickets, and one of them is the ticket of Grace. A person already chose the correct labels for them. You also get fourteen solved examples, and none of them is a test ticket. This matters. If the prompt already contains the answer, the test proves nothing.\n\nKnow your labels and your data before you call a model."
+  },
+  {
+   "title": "Rules decide the label",
+   "text": "The ticket of Grace fits two categories. It is a login problem, and it is fraud. But each ticket gets exactly one.\n\nSo the prompt needs a tie-break rule, and the rule is: fraud wins. A missed fraud case costs the customer money.\n\nThe prompt also explains each category in one line, and it says when a priority is high.\n\nSome test tickets are difficult on purpose. One customer writes that a late fee shows up two times. That sounds like a double payment, but only the fee was doubled. So the right category is fees. Small models often miss a ticket like this.\n\nWhen a ticket fits two labels, a written rule must decide."
+  },
+  {
+   "title": "Three prompts, one change",
+   "text": "Do solved examples in the prompt give better labels? They can, but you must measure it.\n\nYou run three prompts on the same twenty tickets. The first prompt has only the rules. The second adds seven examples, one for each category. The third adds the four examples that are most similar to the ticket. All else stays the same. So if the scores differ, the examples are the reason.\n\nAnthropic did a test like this with sixty-eight tickets. The simple prompt got seventy-four percent right.\n\nPause, and make a guess. How far did the score go with similar examples in the prompt?\n\nIt went to ninety-four percent. Your own result can differ.\n\nChange one thing in each run, and hold the rest still."
+  },
+  {
+   "title": "Score every reply",
+   "text": "Now your script must decide if a reply is right.\n\nFirst, it finds the labels in the reply, and it drops any text where the model was thinking. Then it checks that both labels are in the allowed set. If a model invents a label, the reply counts as wrong. If the script cannot read the reply, that also counts as wrong.\n\nThen the script compares the labels with the gold labels. A gold label is the answer that a person decided is correct. The share of matches is the accuracy.\n\nBut one score can hide the ticket of Grace. So the script also counts the fraud tickets alone. If two tickets are real fraud, and it finds one, it caught fifty percent. This number is called recall.\n\nCount fraud on its own, because one missed case costs far more than a small mistake."
+  },
+  {
+   "title": "Read the misses first",
+   "text": "Say that one prompt gets seventeen of twenty tickets right, and another gets sixteen. Is the first one better?\n\nYou do not know. With twenty tickets, one ticket is five points. A score of eighty percent really means a value between about sixty-two and ninety-eight percent. With four hundred tickets, the range is much smaller, from about seventy-six to eighty-four.\n\nSo read the misses before you read the score. Each miss tells you what to repair. If the format is bad, repair that first. If a rule is unclear, write it again. And sometimes the gold label itself is wrong.\n\nThe score tells you where to search. The misses tell you what to fix."
+  },
+  {
+   "title": "From test to service",
+   "text": "Your classifier works on the test tickets. Real tickets need a few more things.\n\nLet the server of the model enforce the labels, so that it can write only labels from your set. This guarantees the shape of the reply, but the label can still be wrong.\n\nWhen a reply is bad, try one more time. If the second reply is bad also, send the ticket to a person. Do the same with each ticket that gets the label general.\n\nThen grow the test set to a few hundred tickets, and measure each category alone. One weak category can hide inside a good total.\n\nA fixed set of labels protects the format. Only a test can protect Grace."
+  },
+  {
+   "title": "What to remember",
+   "text": "How do you know that the labels are right? You compare them with labels that a person chose, and you read each miss.\n\nWrite a rule for tickets that fit two labels. Change one thing in each run. Count fraud on its own. And do not trust a small gap on twenty tickets.\n\nNow go to the task on the page. Run the three prompts, write down each miss, and choose the prompt that you want to ship."
+  }
+ ]
+}

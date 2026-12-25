@@ -1,0 +1,265 @@
+{
+ "slug": "w13d1-concept",
+ "lesson": "w13d1",
+ "title": "Tracing",
+ "claim": "Record each turn as a tree of timed steps, keep the private words out, and read it from the top to the first step that looks wrong.",
+ "idea": "One log line for a whole turn says that it failed, but not where. It is like a parcel that is only 'not delivered'. When each station scans the label and writes a line, the trip shows the station with the mistake. A trace does this for a turn: one span for each step, with its time, its numbers and its parent.",
+ "map": [
+  [
+   "One log line for the turn",
+   "The website says: not delivered"
+  ],
+  [
+   "The trace",
+   "The tracking page of the parcel"
+  ],
+  [
+   "A span",
+   "One station with its scan"
+  ],
+  [
+   "Numbers, and no private text",
+   "The scanner reads the label, and the box stays closed"
+  ],
+  [
+   "The answer step refused, with the rule in its text",
+   "The driver had the right address, and brought the parcel back"
+  ]
+ ],
+ "limits": [
+  "A parcel has a row of stations. A trace is a tree, because a step can have steps inside it.",
+  "Nobody samples a parcel, but a large system can keep only some traces. The lesson does not need this.",
+  "All times, ids and names of the spans come from the page. The two log times of the parcel are examples."
+ ],
+ "poster": "3.5",
+ "say": {},
+ "steps": [
+  {
+   "title": "Zoe has only one line",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Ana asks the helper. The refusal comes. At the right, the log of Zoe with its one line.",
+   "lines": [
+    "Ana asks the bill-pay helper a question: can she schedule a payment for next year?",
+    "The helper answers that it does not know.",
+    "Zoe built this helper, and she wants to repair it.",
+    "But her log has only one line for the whole turn.",
+    "It says: policy question, one second, no answer."
+   ]
+  },
+  {
+   "title": "Three steps ran",
+   "beat": "PROBLEM",
+   "shows": "Flat",
+   "picture": "The turn opens: router, search, answer step, in a row. Each one gets a question mark.",
+   "lines": [
+    "Three steps ran in that turn.",
+    "The router, a small model call, picked the path.",
+    "The search looked in the documents of the company.",
+    "The answer step, the last model call, wrote the reply.",
+    "Each of these steps can be the one that failed.",
+    "The one line does not tell Zoe which step to repair."
+   ]
+  },
+  {
+   "title": "A parcel does not arrive",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The shop, the parcel hall and the van. Zoe waits for a lamp. The tracking page first has one line, then one line for each station.",
+   "lines": [
+    "Zoe knows this problem from a parcel.",
+    "She orders a lamp, and it does not arrive.",
+    "If the website says only: not delivered, she learns nothing.",
+    "But each station scans the parcel, and it writes a line with the time.",
+    "The shop sent it, the parcel hall passed it on, and the van had it.",
+    "Now she can see where the trip went wrong."
+   ]
+  },
+  {
+   "title": "The trace is the full record",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The names: the trace is the tracking page, a span is one station. Then the real tree with invoke_agent, chat and retrieval.",
+   "lines": [
+    "The same record of one turn has the name trace.",
+    "Each step in it is a span: a small record with a start and an end.",
+    "The whole turn is a span too, and it stands at the top.",
+    "Under it come the router, the search and the answer step.",
+    "So a trace is a tree, and one look shows all steps."
+   ]
+  },
+  {
+   "title": "Where does the time go?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The seven spans of one pay request as bars on one time scale, with the real times.",
+   "lines": [
+    "The tree also shows the time.",
+    "On our test Mac, one pay request took about nine seconds.",
+    "Its three calls of the agent model took almost all of that.",
+    "The two tools together needed less than four thousandths of a second.",
+    "So a faster tool saves nothing here."
+   ]
+  },
+  {
+   "title": "A span opens, works and closes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Real Python code at the left, and at the right the record that fills in three moments.",
+   "lines": [
+    "In the code, a span is a small block around one step.",
+    "The block opens: the span gets an id, and the clock starts.",
+    "Your code runs inside, and it adds facts, such as the route.",
+    "The block closes: the span notes its time, and writes one line into a file."
+   ]
+  },
+  {
+   "title": "Each span finds its parent",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The holder with the current span. The root goes in, the child reads it as its parent and takes its place, then the old one comes back.",
+   "lines": [
+    "But how does a span know which turn it belongs to?",
+    "One variable holds the span that you are in now.",
+    "The router span opens, reads this variable, and finds its parent there.",
+    "Then it puts itself into the variable.",
+    "When it closes, the parent comes back.",
+    "So you pass no ids through your functions by hand."
+   ]
+  },
+  {
+   "title": "An error stays in the tree",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The demo tree with real times. The answer child fails with a TimeoutError, and still has its line. The root line comes last.",
+   "lines": [
+    "What if a step fails?",
+    "Our small demo has three steps, and the last one stops with a timeout.",
+    "Its span still closes, and it keeps the kind of the error.",
+    "The error goes on to your code as before.",
+    "The top span closes last, so its line is the last one in the file."
+   ]
+  },
+  {
+   "title": "Numbers in, words out",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two columns: what a span keeps by default, and what stays out.",
+   "lines": [
+    "What does a span keep?",
+    "It keeps the model, the count of tokens, the time, and the reason for the stop.",
+    "Tokens are the pieces of text that a model reads and writes.",
+    "It leaves out the question of Ana and the reply.",
+    "These words can hold private data, and many people can read a log."
+   ]
+  },
+  {
+   "title": "The label, not the box",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The parcel hall. The gate reads the label of the closed parcel. The box stays closed.",
+   "lines": [
+    "The parcel hall does the same with the parcel.",
+    "The scanner reads the label: the number, the place and the time.",
+    "Nobody opens the box and writes down what is inside.",
+    "The label is enough to find the station that made the mistake."
+   ]
+  },
+  {
+   "title": "Turn the text on with care",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The switch for the text, then the mask that hides a card number. The id is not masked.",
+   "lines": [
+    "Sometimes Zoe needs the words, for a test with fake data.",
+    "Then she turns the text on for this one run.",
+    "Even then, a mask hides card numbers, email addresses and phone numbers.",
+    "But the mask never touches the ids.",
+    "A masked id breaks the link, and the span falls out of its tree."
+   ]
+  },
+  {
+   "title": "Find the turns with a problem",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The file with many trees. The viewer with the option problems keeps only the turn of Ana.",
+   "lines": [
+    "After a day, the file holds many trees.",
+    "A small viewer reads the file, and prints each turn as a tree.",
+    "With one option, it shows only the turns where a step refused or failed.",
+    "The helper also returns the trace id with each reply.",
+    "So a complaint with this id leads to the right tree."
+   ]
+  },
+  {
+   "title": "A web viewer counts each span",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The units of one turn on a hosted plan: one for the trace and one for each span. Five, six and eight units.",
+   "lines": [
+    "You can also use a viewer on the web.",
+    "One hosted plan is free up to fifty thousand units in a month.",
+    "The trace is one unit, and each span is one more.",
+    "So one pay request with seven spans uses eight units.",
+    "Count first, and then choose."
+   ]
+  },
+  {
+   "title": "Read from the top",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The real tree of Ana. The router and the search get their tick. The answer step waits with a question mark.",
+   "lines": [
+    "Now Zoe opens the tree of Ana, and she reads it from the top.",
+    "The router said policy, and that is right.",
+    "The search kept four pieces of text, and the first one holds the rule.",
+    "It says that you can schedule a payment up to sixty days ahead.",
+    "Which step do you repair now?",
+    "Pause, and make a guess."
+   ],
+   "more": {
+    "6": 2.3
+   }
+  },
+  {
+   "title": "The answer step had the rule",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The answer span with model refused. Below it, the second question with ninety days, which gets the right no.",
+   "lines": [
+    "The answer step is the one.",
+    "The rule was in its text, and it still refused.",
+    "In our test, it did this in every run.",
+    "Then Zoe asks about a payment ninety days ahead, and the helper correctly says no.",
+    "So the model can use the rule, but it does not turn next year into days."
+   ]
+  },
+  {
+   "title": "The driver had the address",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The van in the street with the parcel, the front door. The parcel hall stays as it is.",
+   "lines": [
+    "It is the same with the lamp.",
+    "The hall read the right address, and the driver had the parcel with that address.",
+    "Still he brought it back.",
+    "A new scanner in the parcel hall does not help here.",
+    "Zoe talks to the driver, and in the helper she repairs the answer step."
+   ]
+  },
+  {
+   "title": "Stop at the first wrong step",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The four rules with small pictures, then the first command of the lab.",
+   "lines": [
+    "Record each turn as a tree, with one span for each step.",
+    "Keep the numbers, and leave the private words out.",
+    "Read from the top, and stop at the first step that looks wrong.",
+    "A later step often fails only because of an earlier one.",
+    "In the lab, you add these spans to your own helper.",
+    "Then you find the slowest step of one pay request."
+   ]
+  }
+ ]
+}

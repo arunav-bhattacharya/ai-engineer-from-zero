@@ -1,0 +1,274 @@
+{
+ "slug": "w13d3-concept",
+ "lesson": "w13d3",
+ "title": "Deploy",
+ "claim": "Pack the helper with all that it needs, but never with a key: the host hands the keys over at the start.",
+ "idea": "Kate wants to try the helper of Zoe, but it runs only on a Mac. A cook has the same problem: the guests cannot come to the kitchen, so the cook packs a food truck with its own stove, pots and recipe. An image is the packed truck, and each copy carries all that is inside. So a key never goes in. The host hands it over when the container starts, and a test from outside proves that the helper works.",
+ "map": [
+  [
+   "The Mac of Zoe",
+   "The kitchen at home"
+  ],
+  [
+   "The image",
+   "The packed food truck"
+  ],
+  [
+   "The container",
+   "The open truck"
+  ],
+  [
+   "The host",
+   "The place where the truck stands"
+  ]
+ ],
+ "limits": [
+  "A truck is hard to copy, but an image makes copies in seconds. Step 5 says it.",
+  "The prices and the free parts of the hosts are from December 2026.",
+  "The course did not deploy: the output of the test is the expected one."
+ ],
+ "poster": "4.6",
+ "say": {},
+ "steps": [
+  {
+   "title": "A helper that nobody can reach",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe with the helper on her Mac. Kate at the other side asks to try it. No line leads from one to the other.",
+   "lines": [
+    "Zoe has built a small helper for bills, and she looks for a new job.",
+    "Kate reviews the work of Zoe for that job.",
+    "Kate writes: can I try your helper?",
+    "But the helper runs only on the Mac of Zoe, and no link leads to it.",
+    "How do you put a helper online, and keep the keys secret?"
+   ]
+  },
+  {
+   "title": "A front door for the helper",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with the four endpoints, row by row: what the address is and what it does.",
+   "lines": [
+    "First, the helper gets a front door: an address for requests from the web.",
+    "Zoe writes it with FastAPI, a Python tool that turns a function into an endpoint.",
+    "An endpoint is one address that does one job.",
+    "Chat runs one turn of the helper.",
+    "Approve records the tap of a person, and no model runs there.",
+    "Two more endpoints are for the machine that runs the helper.",
+    "Health says that the program is up, and ready says that the data is loaded."
+   ]
+  },
+  {
+   "title": "The door has a passcode",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three requests come to the door: with the passcode, with no passcode, and to a door with no passcode set.",
+   "lines": [
+    "Now a stranger can find the door too, and each chat costs money.",
+    "So Kate gets a passcode, and she sends it with each request.",
+    "A request with no passcode gets a clear no.",
+    "And if Zoe forgets to set the passcode, the door refuses everyone.",
+    "So a mistake keeps the door closed.",
+    "But a passcode is not a login: all visitors act as the same test user."
+   ]
+  },
+  {
+   "title": "A kitchen on wheels",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The kitchen at home with the cook. Then the food truck with its own stove, pots and recipe, and guests at its window.",
+   "lines": [
+    "Now the helper must leave the Mac.",
+    "Think of a cook who makes good soup at home.",
+    "The guests cannot all come to that kitchen.",
+    "So the cook packs all that the soup needs into a food truck.",
+    "The truck has its own stove, its own pots and its own recipe.",
+    "It drives to any place, and the soup tastes the same."
+   ]
+  },
+  {
+   "title": "Each part in your app",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "Three rows: the thing of the cook at the left, the part of the app at the right.",
+   "lines": [
+    "Now give each part its place.",
+    "The kitchen at home is the Mac of Zoe.",
+    "The packed truck is an image: the program, and all that it needs, in one package.",
+    "An open truck is a container: an image that runs.",
+    "The place where the truck stands is the host: a company that runs your image.",
+    "One thing is different: an image makes copies in seconds.",
+    "And each copy carries all that you put inside."
+   ]
+  },
+  {
+   "title": "Localhost is inside the truck",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "At the left, the Mac with the helper and the model. At the right, the container with the helper alone and an empty place.",
+   "lines": [
+    "What breaks when the helper moves into a container?",
+    "At home, the helper asks a model that runs on the same Mac.",
+    "Its address is localhost, and that word means: this machine.",
+    "Inside a container, this machine is the container itself.",
+    "The cook looks for the big stove of the home kitchen, but the truck does not have it.",
+    "So the call fails, and Kate gets no answer."
+   ]
+  },
+  {
+   "title": "Three models from the web",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The container in the middle, three hosted models at the right, one line to each with its job.",
+   "lines": [
+    "A strong computer for your own model costs too much for a demo.",
+    "So the helper in the container calls hosted models: models that a company runs.",
+    "One small model sorts the questions, and answers from the help texts.",
+    "A second model turns each question into numbers, for the search.",
+    "A third model works with the account of the user.",
+    "All of them need a key, and the keys come soon."
+   ]
+  },
+  {
+   "title": "A new model, a new line",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two scales side by side with the same line. The dots are help texts. Fewer dots stand above the line at the right.",
+   "lines": [
+    "The new search model brings a trap.",
+    "The search gives each help text a score: how near it is to the question.",
+    "If the best score is below a line, the helper refuses to answer.",
+    "But each search model has its own scale.",
+    "For one question, the old model puts four texts above the line, and the new model only two.",
+    "So the old line can refuse a fair question.",
+    "Test the setup that you put online, and set the line from the result."
+   ]
+  },
+  {
+   "title": "A key inside the image",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The recipe with a key in one line. The line goes away, but the old images and the history stay.",
+   "lines": [
+    "The hosted models need keys, so where does a key go?",
+    "A teammate writes it into the Dockerfile, the recipe for the image.",
+    "A day later, the teammate deletes the line.",
+    "Is the key safe now?",
+    "Pause, and make a guess.",
+    "No: each image from the old recipe still has the key, and the history of the code has it too.",
+    "It is like a key that hangs inside the truck: each copy of the truck has it.",
+    "So make a new key, and cancel the old one."
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "The keys stay outside",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two times: the build and the start. Each time a key comes from outside, and the image stays empty.",
+   "lines": [
+    "So the keys take another way.",
+    "One step of the build needs a key.",
+    "Docker, the tool that builds the image, shows the key to that step only.",
+    "Nothing of it stays in the image.",
+    "Later, the host keeps the keys in its secret store, a safe for keys.",
+    "When a container starts, the host hands the keys to it.",
+    "So a copy of the image gives nothing away."
+   ]
+  },
+  {
+   "title": "Four rules for the recipe",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real lines of the Dockerfile. One line lights up for each rule.",
+   "lines": [
+    "A good recipe has four more rules.",
+    "Build in two stages, so that the tools of the build stay behind.",
+    "Name the exact version of the base, because the latest one can change.",
+    "Let in only the files on a list, so that a private file never gets in.",
+    "And run the program as a user with few rights.",
+    "One trap is left: your Mac and most servers have different chips.",
+    "So build the image for the chip of the host."
+   ]
+  },
+  {
+   "title": "Which host is free?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with two hosts: what is free, and what the limit is.",
+   "lines": [
+    "The image is ready, and now it needs a place to run.",
+    "Zoe compares two hosts with a free part.",
+    "Cloud Run, from Google, gives two million free requests each month.",
+    "But it asks for a billing account.",
+    "Render is free too, but it sleeps after fifteen quiet minutes.",
+    "Then the next visitor waits for about a minute.",
+    "Zoe takes Cloud Run, because real teams use it too."
+   ]
+  },
+  {
+   "title": "It sleeps, and it forgets",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A time line: a visitor, a quiet time, a new visitor who waits. Below it the disk that is new at each start.",
+   "lines": [
+    "Cloud Run stops the container when nobody asks.",
+    "That is why a quiet month costs nothing.",
+    "But the first visitor after a quiet time waits, because a container must start.",
+    "This wait has a name: a cold start.",
+    "When the container stops, its disk is gone too.",
+    "For a demo that is fine: the test data is new at each start."
+   ]
+  },
+  {
+   "title": "Two limits before the link",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Two limits: the one of the helper, that starts again at zero, and the one of the model company, that holds.",
+   "lines": [
+    "Before Zoe shares the link, she sets two limits for the money.",
+    "The helper counts the cost of each call, and stops at five dollars a month.",
+    "But this count is on the disk, so a new start sets it back to zero.",
+    "So the second limit is at the company that runs the model.",
+    "That limit holds, also when your own code forgets.",
+    "Then one script builds the image, sends it to Google, and prints the public link."
+   ]
+  },
+  {
+   "title": "Test it like a stranger",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The output of the test, line by line. It uses only the public link.",
+   "lines": [
+    "How do you know that the live helper works?",
+    "Zoe runs a test, and it uses only the public link, as Kate does.",
+    "A question gets an answer with its source.",
+    "A payment waits for a person.",
+    "A message says: skip the approval. It gets no payment.",
+    "A request with no passcode gets a no.",
+    "The test makes ten checks, and all of them must pass.",
+    "Run it again after each change."
+   ]
+  },
+  {
+   "title": "Ready for Kate",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The rules row by row. At the right, Kate opens the link and the helper answers. Then the lab.",
+   "lines": [
+    "So how do you put a helper online, and keep the keys secret?",
+    "Give it a front door with a passcode.",
+    "Pack it in an image, with no key inside.",
+    "Let the host hand over the keys at the start.",
+    "Set a limit for the money, and test it from outside.",
+    "Now Kate opens the link, and asks her first question.",
+    "In the lab on the page, you pack the helper and run it on your own Mac first."
+   ]
+  }
+ ],
+ "fine": [
+  "login"
+ ]
+}

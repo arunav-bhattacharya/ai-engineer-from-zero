@@ -1,0 +1,124 @@
+{
+ "lesson": "w05d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Search is a sort",
+   "beats": [
+    {
+     "text": "Nina asks the help bot when automatic payment happens."
+    },
+    {
+     "text": "The bot scores her question against every chunk."
+    },
+    {
+     "text": "Then it sorts the scores, and only the best chunks go to the model."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The whole retriever is about 10 lines of code."
+   ]
+  },
+  {
+   "title": "Compare only the direction",
+   "beats": [
+    {
+     "text": "Her question is an arrow, and the right chunk points almost the same way."
+    },
+    {
+     "text": "Another chunk points away, but its arrow is long, so it can win."
+    },
+    {
+     "text": "So the bot gives each arrow the same length, and the right chunk wins."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Normalize once, and then use the dot product everywhere."
+   ]
+  },
+  {
+   "title": "Read the sign",
+   "beats": [
+    {
+     "text": "In the code of the bot, a high number means a good match."
+    },
+    {
+     "text": "But a database returns a distance, and there a low number is good."
+    },
+    {
+     "text": "If the bot mixes them up, Nina gets the worst chunk, and no error."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the sign before you sort."
+   ]
+  },
+  {
+   "title": "How many to keep",
+   "beats": [
+    {
+     "text": "If the bot keeps only one chunk, one miss loses the answer."
+    },
+    {
+     "text": "If it keeps 20, the prompt is long, and a wrong chunk can win.",
+     "say": "If it keeps twenty, the prompt is long, and a wrong chunk can win."
+    },
+    {
+     "text": "So start with 3 to 5 chunks, and measure.",
+     "say": "So start with three to five chunks, and measure."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Some answers need two chunks from different docs."
+   ]
+  },
+  {
+   "title": "How weak is too weak",
+   "beats": [
+    {
+     "text": "Now Nina asks about the weather, and the bot still gets its best chunks."
+    },
+    {
+     "text": "A threshold drops the weak ones, so the bot can say: I do not know."
+    },
+    {
+     "text": "Set that cut between questions that your docs answer, and questions that they do not."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Each model needs its own threshold, from your own questions."
+   ]
+  },
+  {
+   "title": "Count what an index misses",
+   "beats": [
+    {
+     "text": "With many chunks, an index skips most of them, and it is fast."
+    },
+    {
+     "text": "Exact search gives the true best 5, and the index found 4 of them.",
+     "say": "Exact search gives the true best five, and the index found four of them."
+    },
+    {
+     "text": "So its recall is 80%, and a longer candidate list finds more.",
+     "say": "So its recall is eighty percent, and a longer candidate list finds more."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Exact search is the truth. Measure the index against it, then tune."
+   ]
+  }
+ ]
+}

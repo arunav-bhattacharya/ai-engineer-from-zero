@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Can a small model beat the prompt?",
+   "text": "Picture your bill-pay assistant. Every call sends about one hundred ten tokens of label rules, only to sort one short message into one of six labels. In the lesson When fine-tuning is worth it, you measured that prompt and wrote down its score. A teammate now asks a fair question. Can a small model learn the labels well enough to drop the long prompt? Today we answer with real numbers, on your own Mac. We train a Lora adapter, score it honestly against the prompted baseline, and then serve it like any other model."
+  },
+  {
+   "title": "Chats with a label",
+   "text": "Start with the data. The course repo ships a small set: one hundred ninety two rows to train, forty eight rows to validate, and forty eight rows to test. Every row is one short chat. A system line says: label this bill-pay message. Then comes the message of the user, such as: turn off autopay for gas. The reply of the assistant is the label, here autopay. The validation and test rows use wording that training never shows. Training checks the validation rows as it goes, so you know when to stop. The test rows stay locked away until the very end, and you score them once. A model that sees the test rows during training can simply memorize them. Then its score tells you nothing."
+  },
+  {
+   "title": "Training on your Mac",
+   "text": "The trainer is M L X L M, a library that trains on the Apple GPU. The base model is a two billion parameter Qwen model, stored in four bit. It takes about one point seven gigabytes. Lora on a four bit base has its own name: Q Lora. On a thirty two gigabyte Mac, models of one to four billion parameters are comfortable. Models of seven to nine billion need a four bit base, a batch of one and fewer layers. Above about fourteen billion, use a cloud GPU. One command starts the run, and a settings file holds the choices. Early in the run, the log prints the share of trainable parameters. Expect a little under one percent, about sixteen point eight million numbers. You calculated that number yourself in the Lora intuition lesson."
+  },
+  {
+   "title": "Two losses to watch",
+   "text": "During the run, watch two numbers. Both are a loss, a score for the distance between the guesses of the model and the right tokens. Lower is better. The train loss covers the rows that the model learns from, so it falls and falls. The validation loss comes every twenty five steps, on rows that the model never trains on. At first, both fall together. Then comes the moment to watch. The train loss still falls, and the validation loss turns and climbs. The model now memorizes the practice rows and gets worse on new wording. This problem is called overfitting. Picture a new clerk in a mail room who memorizes the practice pile of letters. The clerk sorts that pile perfectly, and then fails on letters from new senders."
+  },
+  {
+   "title": "The settings, and why",
+   "text": "The settings file follows the Lora intuition lesson. The rank is sixteen, with a scale of two, so alpha is thirty two. Lora goes on every layer. The learning rate is two times ten to the minus four, about ten times the rate of a full fine-tune. Dropout hides five percent of the inputs of the adapter at each step, so the adapter memorizes less. One more setting matters a lot. Mask prompt puts the loss on the label only. Training grades the model on its answer, never on a copy of the question. The run takes one hundred steps at a batch of four. The model sees four hundred rows, about two passes over the data. And look at the system line. One short sentence replaces about one hundred ten tokens of rules, because the labels now live in the weights."
+  },
+  {
+   "title": "Score it honestly",
+   "text": "Training ends, and the scoring script labels each test row. This step holds the bug that catches most people. Qwen can think: it writes hidden reasoning inside think tags before its answer. The library turns thinking on by default. So a plain call to the chat template ends the prompt with an open think tag. But every training row had an empty, closed think block right before its label. The model sees a shape that it never trained on. It closes the tag, writes something else, and the score falls toward zero. The model still knows every label. Only the prompt format changed. The fix is one flag that turns thinking off, so the eval prompt matches training. Then compare three numbers on the same forty eight rows: the base alone, the prompted baseline and the adapter. One row is about two points of accuracy. So treat a gap of one or two rows as noise."
+  },
+  {
+   "title": "Fuse it, serve it, score it again",
+   "text": "On its own, an adapter needs the training library to run. To serve the model like any other, fuse it. The fuse step adds the patch into the base weights and saves a normal model folder, about four gigabytes in sixteen bit. Then serve the folder in one of two ways. The M L X server gives an API in the OpenAI format, on your own machine. Or import the folder into Ollama. From version zero point four zero, Ollama no longer accepts adapter lines, which gives one more reason to fuse first. Now comes the step that people skip. Score the served copy on the same test rows. Its score must match the adapter. If the Ollama copy scores lower, its prompt format differs from training. Serve with the M L X server instead, and write down the gap."
+  },
+  {
+   "title": "Your turn",
+   "text": "Look at the data first, and count the rows. Run fifty training steps. The train loss falls, and after step twenty five, the validation loss rises. Then train the full run. Score the base alone and the adapter, and put both numbers next to your prompted baseline. Change one setting, such as the learning rate, and train again into a new folder. Fuse the winner, serve it, and check that the served copy scores the same. Then train a second adapter on the clean set from the lesson Dataset engineering for fine-tuning, and score both adapters on the same frozen rows. In the lesson Images and audio as input, the model reads more than text."
+  }
+ ]
+}

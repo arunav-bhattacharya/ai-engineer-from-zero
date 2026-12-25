@@ -1,0 +1,283 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.078
+Nina wants to rent a flat, and the contract has more than forty pages.
+
+00:00:05.778 --> 00:00:08.583
+She gives it to a chat app and asks: can I keep a dog?
+
+00:00:09.283 --> 00:00:12.964
+The app answers: the contract does not say anything about dogs.
+
+00:00:13.664 --> 00:00:17.781
+But page two has this rule: the tenant must not keep dogs.
+
+00:00:18.481 --> 00:00:22.605
+The model in the app can take thirty-two thousand tokens: small pieces of text.
+
+00:00:23.305 --> 00:00:25.949
+The contract has only twenty-eight thousand, so it fits.
+
+00:00:26.649 --> 00:00:29.022
+Why does the model not find the rule on page two?
+
+00:00:31.222 --> 00:00:33.576
+A model works in layers, one after the other.
+
+00:00:34.276 --> 00:00:38.676
+In a layer, each token looks back at all tokens before it, and this is called attention.
+
+00:00:39.376 --> 00:00:41.145
+Take a short text with twelve tokens.
+
+00:00:41.845 --> 00:00:47.013
+The first token reads only itself, the second reads two, and the last one reads all twelve.
+
+00:00:47.713 --> 00:00:49.848
+Together, that is seventy-eight reads.
+
+00:00:50.548 --> 00:00:52.965
+A text with twenty-four tokens needs three hundred.
+
+00:00:53.665 --> 00:00:56.083
+So twice the text is almost four times the work.
+
+00:00:58.283 --> 00:01:00.736
+Nina once saw the same problem in a hospital.
+
+00:01:01.436 --> 00:01:04.260
+She had a broken leg, and she stayed there for some days.
+
+00:01:04.960 --> 00:01:08.883
+The first page of her file is about the leg, and each shift adds one more page.
+
+00:01:09.583 --> 00:01:12.625
+Say that each nurse reads the full file when the shift starts.
+
+00:01:13.325 --> 00:01:16.965
+The first nurse reads one page, and the twelfth nurse reads twelve.
+
+00:01:17.665 --> 00:01:21.706
+Twelve nurses read seventy-eight pages, the same number as before.
+
+00:01:22.406 --> 00:01:26.170
+If Nina stays twice as long, the nurses read three hundred pages.
+
+00:01:28.370 --> 00:01:31.876
+A nurse has many patients, and only a few minutes when the shift starts.
+
+00:01:32.576 --> 00:01:36.356
+So a clipboard hangs at the bed, with the last four pages of the file.
+
+00:01:37.056 --> 00:01:40.556
+When a new page comes, the oldest of the four leaves the clipboard.
+
+00:01:41.256 --> 00:01:46.239
+Now each nurse reads four pages at most, and twelve nurses together read forty-two.
+
+00:01:46.939 --> 00:01:51.063
+For most things this is enough: the last night, the pain, the next medicine.
+
+00:01:51.763 --> 00:01:55.016
+And if Nina stays longer, a nurse still reads only four pages.
+
+00:01:57.216 --> 00:01:59.134
+One morning, Nina can go home.
+
+00:01:59.834 --> 00:02:04.279
+The last four pages look good: little pain, and she walks well on crutches.
+
+00:02:04.979 --> 00:02:08.394
+So the nurse prepares everything, and a taxi comes at two o'clock.
+
+00:02:09.094 --> 00:02:13.681
+But page two says: Nina lives on the third floor, and the house has no lift.
+
+00:02:14.381 --> 00:02:16.733
+She cannot climb three floors on crutches yet.
+
+00:02:17.433 --> 00:02:21.299
+This page left the clipboard long ago, so the nurse does not see it at the bed.
+
+00:02:23.499 --> 00:02:26.009
+The ward doctor has the full file on the desk.
+
+00:02:26.709 --> 00:02:30.807
+The doctor decides when a patient goes home, and reads all pages before that.
+
+00:02:31.507 --> 00:02:34.862
+On page two, the doctor finds the third floor without a lift.
+
+00:02:35.562 --> 00:02:39.666
+So Nina first learns to climb stairs on crutches, and she goes home one day later.
+
+00:02:40.366 --> 00:02:44.975
+Not every nurse needs the full file, but one person must read all pages.
+
+00:02:47.175 --> 00:02:49.343
+A model can share the work in the same way.
+
+00:02:50.043 --> 00:02:51.825
+A page of the file is a token.
+
+00:02:52.525 --> 00:02:57.084
+The nurses are a window layer: each token reads only the last few tokens.
+
+00:02:57.784 --> 00:03:01.729
+The clipboard is the memory of this layer, with a fixed number of places.
+
+00:03:02.429 --> 00:03:06.742
+The ward doctor is a global layer: each token reads all tokens before it.
+
+00:03:07.442 --> 00:03:11.615
+The full file is the memory of this layer, and it grows with each new token.
+
+00:03:12.315 --> 00:03:15.609
+This memory of a layer is called the KV cache.
+
+00:03:17.809 --> 00:03:21.887
+Look again at the text with twelve tokens, now with a window of four.
+
+00:03:22.587 --> 00:03:25.296
+Each token reads itself and the three tokens before it.
+
+00:03:25.996 --> 00:03:28.645
+That is forty-two reads, not seventy-eight.
+
+00:03:29.345 --> 00:03:34.083
+Now put the rule about dogs into token three, and the question of Nina into the last token.
+
+00:03:34.783 --> 00:03:37.499
+The last token reads only tokens nine to twelve.
+
+00:03:38.199 --> 00:03:41.659
+The rule stands outside this window, so the last token does not see it directly.
+
+00:03:43.859 --> 00:03:47.866
+A small program draws these pictures, and one line of its code makes the difference.
+
+00:03:48.566 --> 00:03:52.857
+The first rule says: a token reads only itself and the tokens before it.
+
+00:03:53.557 --> 00:03:57.397
+The second rule adds the window, so each token reads only the last few.
+
+00:03:58.097 --> 00:04:01.793
+We ran the program, and without the window it counted seventy-eight reads.
+
+00:04:02.493 --> 00:04:06.074
+The last token has twelve marks, one for each token that it reads.
+
+00:04:06.774 --> 00:04:10.624
+With the window it counted forty-two, and the last token has only four marks.
+
+00:04:12.824 --> 00:04:15.487
+How much does a window save with a real text?
+
+00:04:16.187 --> 00:04:20.315
+Take a text with one hundred thirty-one thousand tokens, as long as a thick book.
+
+00:04:21.015 --> 00:04:24.679
+In one layer, full attention needs eight point six billion reads.
+
+00:04:25.379 --> 00:04:28.310
+A window of four thousand tokens needs only half a billion.
+
+00:04:29.010 --> 00:04:30.986
+That is sixteen times less work.
+
+00:04:31.686 --> 00:04:35.793
+And for a text of twice this length, the window needs only about twice the work.
+
+00:04:37.993 --> 00:04:40.401
+Here the picture of the nurses has a limit.
+
+00:04:41.101 --> 00:04:45.301
+A layer gives its result to the next layer, and this result is a kind of summary.
+
+00:04:46.001 --> 00:04:50.414
+So the second layer can look back a little further, and the third layer further again.
+
+00:04:51.114 --> 00:04:56.220
+The model Mistral 7B has thirty-two layers, each with a window of four thousand tokens.
+
+00:04:56.920 --> 00:05:01.271
+In theory, a trace of page two can travel through all these layers to the end.
+
+00:05:01.971 --> 00:05:06.027
+But it arrives as a summary of a summary, and small details get lost.
+
+00:05:08.227 --> 00:05:11.406
+A window has one more problem, and the hospital has nothing like it.
+
+00:05:12.106 --> 00:05:16.686
+A model gives a lot of attention to the first tokens of a text, even if they mean nothing.
+
+00:05:17.386 --> 00:05:19.376
+Researchers call them attention sinks.
+
+00:05:20.076 --> 00:05:24.155
+When the window drops these tokens, the answers of the model become very bad.
+
+00:05:24.855 --> 00:05:30.158
+So each token also reads the first two, and our small picture now has fifty-seven reads.
+
+00:05:30.858 --> 00:05:34.115
+This keeps the model stable, also in a very long chat.
+
+00:05:34.815 --> 00:05:39.531
+But the rule about dogs is in token three, so the last token still does not see it.
+
+00:05:41.731 --> 00:05:44.076
+So many new models use both kinds of layers.
+
+00:05:44.776 --> 00:05:48.293
+Gemma three from Google, in its small version, has thirty-four layers.
+
+00:05:48.993 --> 00:05:52.534
+Twenty-nine of them are window layers, and five are global layers.
+
+00:05:53.234 --> 00:05:57.265
+For the text of a thick book, all layers together need two point six gigabytes of memory.
+
+00:05:57.965 --> 00:06:01.736
+If every layer reads everything, the same model needs seventeen gigabytes.
+
+00:06:02.436 --> 00:06:06.762
+Mistral 7B has only window layers, and half a gigabyte is enough for any length.
+
+00:06:07.462 --> 00:06:09.342
+But then no layer keeps page two.
+
+00:06:11.542 --> 00:06:16.027
+Does a model find page two? Test it with one fact in three places.
+
+00:06:16.727 --> 00:06:20.654
+We trained two very small models to find one number in a short text.
+
+00:06:21.354 --> 00:06:25.849
+The first one has only window layers, and it found the number only near the end.
+
+00:06:26.549 --> 00:06:31.268
+The second one has one global layer, and it found the number in all three places.
+
+00:06:31.968 --> 00:06:37.041
+Then a larger model on our computer read the contract of Nina, with the rule in three places.
+
+00:06:37.741 --> 00:06:40.693
+Eight of its layers read everything, and it found the rule each time.
+
+00:06:42.893 --> 00:06:47.851
+The number on a model card says how much text goes in, not what the model finds.
+
+00:06:48.551 --> 00:06:52.048
+So open the config file of your model, and count the global layers.
+
+00:06:52.748 --> 00:06:57.823
+Then take your longest text, and put one fact at the start, in the middle and at the end.
+
+00:06:58.523 --> 00:07:01.856
+Ask for this fact each time, and compare the answers.
+
+00:07:02.556 --> 00:07:07.406
+A window makes a long text cheap, but one part of the model must still read page two.

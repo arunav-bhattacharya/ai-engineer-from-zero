@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.977
+Kate paid a bill twice, and she writes to the company Pay River: please send one back.
+
+00:00:06.677 --> 00:00:09.773
+A ticket bot reads her message and gives it the wrong label.
+
+00:00:10.473 --> 00:00:13.481
+So her ticket goes to the wrong place, and she waits.
+
+00:00:15.681 --> 00:00:16.656
+She is not alone.
+
+00:00:17.356 --> 00:00:20.918
+The bot puts one refund ticket in five under the wrong label.
+
+00:00:21.618 --> 00:00:25.310
+A teammate has an idea: train a model on our old tickets.
+
+00:00:26.010 --> 00:00:28.951
+That is the slowest fix, and the most expensive one.
+
+00:00:29.651 --> 00:00:32.817
+So what do you fix first, and when is training the right answer?
+
+00:00:33.517 --> 00:00:34.957
+Keep that question in mind.
+
+00:00:37.157 --> 00:00:40.146
+Kate knows this problem from her own small company.
+
+00:00:40.846 --> 00:00:46.836
+A new colleague puts the letters into three trays, and one bill in five goes into the wrong tray.
+
+00:00:47.536 --> 00:00:52.864
+So first she tells him one clear rule: a letter with an amount to pay goes into the blue tray.
+
+00:00:53.564 --> 00:00:57.801
+For the prices, she gives him the list, and he looks there before he answers a customer.
+
+00:00:58.501 --> 00:01:03.928
+A course of some weeks is slow and expensive, so she pays for it only if he still makes mistakes.
+
+00:01:06.128 --> 00:01:09.452
+You have three tools, and each one changes something different.
+
+00:01:10.152 --> 00:01:12.301
+The prompt changes what you send to the model.
+
+00:01:13.001 --> 00:01:17.711
+RAG changes what the model can read, because your code finds the right text and adds it.
+
+00:01:18.411 --> 00:01:22.888
+Fine-tuning changes the model itself, because you train it a little more on your own examples.
+
+00:01:25.088 --> 00:01:27.322
+Each tool has its place in the company of Kate.
+
+00:01:28.022 --> 00:01:30.078
+The prompt is the rule that she tells him.
+
+00:01:30.778 --> 00:01:34.906
+RAG is the price list, because he reads the right line before he answers.
+
+00:01:35.606 --> 00:01:38.958
+Fine-tuning is the course, because it changes the colleague himself.
+
+00:01:39.658 --> 00:01:42.896
+The rule costs one minute, and the course costs weeks.
+
+00:01:45.096 --> 00:01:47.782
+Before you use any of them, write an eval.
+
+00:01:48.482 --> 00:01:53.295
+An eval is a set of test tickets with the right labels, and it gives each fix a score.
+
+00:01:53.995 --> 00:01:56.563
+Without it, you cannot know if a change helped.
+
+00:01:57.263 --> 00:01:58.899
+Then start with the prompt.
+
+00:01:59.599 --> 00:02:03.084
+Give a clear rule for each label, with a reason and an example.
+
+00:02:03.784 --> 00:02:07.750
+This takes minutes, and it often repairs a wrong label with no training.
+
+00:02:09.950 --> 00:02:11.976
+Fine-tuning also has a hidden cost.
+
+00:02:12.676 --> 00:02:15.405
+When the vendor replaces the model, you must train again.
+
+00:02:16.105 --> 00:02:18.447
+So fix the problem in the cheapest place first.
+
+00:02:20.647 --> 00:02:24.842
+Now the late fee at Pay River changes, from thirty-five dollars to twenty-five.
+
+00:02:25.542 --> 00:02:27.299
+Pause, and make a guess.
+
+00:02:30.299 --> 00:02:33.168
+Is training a good way to teach the bot the new fee?
+
+00:02:33.868 --> 00:02:34.352
+No.
+
+00:02:35.052 --> 00:02:37.996
+The fee is a fact, and facts change.
+
+00:02:38.696 --> 00:02:42.342
+With RAG, you edit one document, and the next answer has the new fee.
+
+00:02:43.042 --> 00:02:47.455
+After training, the old fee can still come out of the model, and each change needs a new run.
+
+00:02:49.655 --> 00:02:52.955
+The prices of Kate change too, each spring.
+
+00:02:53.655 --> 00:02:56.584
+She does not send her colleague to a new course for that.
+
+00:02:57.284 --> 00:03:01.323
+She puts a new price list on his desk, and he reads the new price there.
+
+00:03:02.023 --> 00:03:06.427
+If he learned the old price by heart, he can still say it to a customer.
+
+00:03:08.627 --> 00:03:10.145
+The label of Kate is different.
+
+00:03:10.845 --> 00:03:14.093
+It is a habit, a pattern that the bot needs in every reply.
+
+00:03:14.793 --> 00:03:18.240
+A fixed set of labels, a format and a tone are habits.
+
+00:03:18.940 --> 00:03:20.304
+Training can teach a habit.
+
+00:03:21.004 --> 00:03:22.732
+But the prompt comes first here too.
+
+00:03:23.432 --> 00:03:27.035
+Train only when the eval still shows a gap after a better prompt.
+
+00:03:27.735 --> 00:03:29.619
+RAG changes what the model knows.
+
+00:03:30.319 --> 00:03:32.360
+Fine-tuning changes how it behaves.
+
+00:03:34.560 --> 00:03:38.736
+To train a model yourself, you need its weights, the numbers that it learned.
+
+00:03:39.436 --> 00:03:43.032
+An open model gives you those weights as a file on your own disk.
+
+00:03:43.732 --> 00:03:49.230
+A closed model runs only on the servers of its vendor, and your code reaches it over the network.
+
+00:03:51.430 --> 00:03:54.623
+Many people say open source for each model that they can download.
+
+00:03:55.323 --> 00:03:57.332
+The official definition asks for more.
+
+00:03:58.032 --> 00:04:02.297
+The release must also share the code, and enough detail about the training data.
+
+00:04:02.997 --> 00:04:04.936
+So this course says open weights.
+
+00:04:07.136 --> 00:04:10.372
+A download is also not always free to use in a product.
+
+00:04:11.072 --> 00:04:15.744
+Some licenses let you change the model and sell your product, if you keep the notices.
+
+00:04:16.444 --> 00:04:17.482
+Others add limits.
+
+00:04:18.182 --> 00:04:22.514
+One well-known model needs a separate license above seven hundred million users a month.
+
+00:04:23.214 --> 00:04:26.063
+So read the license before you build a product on a model.
+
+00:04:28.263 --> 00:04:30.634
+Now you can use both kinds of model for the tickets.
+
+00:04:31.334 --> 00:04:32.146
+Which one fits?
+
+00:04:32.846 --> 00:04:33.962
+Start with quality.
+
+00:04:34.662 --> 00:04:37.794
+One research group compared the best models of each kind.
+
+00:04:38.494 --> 00:04:41.622
+On average, the open ones were about four months behind.
+
+00:04:42.322 --> 00:04:46.372
+For a small and clear job, such as labels on tickets, that often does not matter.
+
+00:04:47.072 --> 00:04:48.505
+Your own eval decides.
+
+00:04:50.705 --> 00:04:52.412
+Then ask where the data goes.
+
+00:04:53.112 --> 00:04:57.242
+With an open model on your machine, the message of Kate never leaves it.
+
+00:04:57.942 --> 00:05:00.213
+A closed model reads the message at the vendor.
+
+00:05:00.913 --> 00:05:03.066
+Next, ask how the cost grows.
+
+00:05:03.766 --> 00:05:07.778
+Your own hardware costs money at the start, and then each token is cheap.
+
+00:05:08.478 --> 00:05:10.396
+A vendor bills you for each token.
+
+00:05:11.096 --> 00:05:14.324
+The vendor can also retire its model, but you keep your own file.
+
+00:05:16.524 --> 00:05:17.776
+Many teams use both.
+
+00:05:18.476 --> 00:05:23.712
+They use a closed model where quality matters most, and an open one where data must stay inside.
+
+00:05:25.912 --> 00:05:29.517
+The open model has one more price, and that is memory.
+
+00:05:30.217 --> 00:05:33.467
+The weights must fit, and so must the working data of the model.
+
+00:05:34.167 --> 00:05:36.606
+The first rule is a small multiplication.
+
+00:05:37.306 --> 00:05:39.333
+Take a model with eight billion weights.
+
+00:05:40.033 --> 00:05:43.343
+At two bytes for each weight, it needs sixteen gigabytes.
+
+00:05:44.043 --> 00:05:46.761
+At four bits, which is half a byte, it needs only four.
+
+00:05:47.461 --> 00:05:52.081
+The smaller form loses some quality, so run your eval on the form that you plan to ship.
+
+00:05:54.281 --> 00:05:56.016
+The working data comes on top.
+
+00:05:56.716 --> 00:06:01.585
+The model keeps notes about each token that it read, and these notes grow with the text.
+
+00:06:02.285 --> 00:06:07.249
+For an example model of this size, a very long text adds about seventeen gigabytes.
+
+00:06:07.949 --> 00:06:09.533
+That is more than the model itself.
+
+00:06:10.233 --> 00:06:14.279
+A Mac with thirty-two gigabytes gives about twenty-seven of them to the graphics processor.
+
+00:06:14.979 --> 00:06:16.750
+So count the weights and the text together.
+
+00:06:17.450 --> 00:06:18.356
+Both must fit.
+
+00:06:20.556 --> 00:06:24.714
+For the ticket of Kate, fix the prompt first, and let an eval give the score.
+
+00:06:25.414 --> 00:06:29.358
+Training comes last, and only for a habit that the prompt did not repair.
+
+00:06:30.058 --> 00:06:33.502
+Put facts in a document, and let RAG find them.
+
+00:06:34.202 --> 00:06:37.385
+Read the license before you use an open model in a product.
+
+00:06:38.085 --> 00:06:40.899
+And count the memory for the weights and for the text.
+
+00:06:41.599 --> 00:06:42.750
+Now go to the page.
+
+00:06:43.450 --> 00:06:48.453
+Write three refund tickets, add one clear rule to the prompt, and compare the labels again.

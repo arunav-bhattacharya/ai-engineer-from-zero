@@ -1,0 +1,116 @@
+{
+ "lesson": "w14d10",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w14d10.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One helper, two languages",
+   "beats": [
+    {
+     "text": "The interviewer asks if the helper can run in Kotlin, like the other services."
+    },
+    {
+     "text": "Zoe writes it again, and only the training of models stays in Python."
+    },
+    {
+     "text": "Now she has two versions, but nothing shows that they do the same."
+    },
+    {
+     "text": "She needs a test that gives both the same inputs."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Two codebases side by side prove nothing."
+   ]
+  },
+  {
+   "title": "One set of files",
+   "beats": [
+    {
+     "text": "Both versions read the same tasks and the same recorded replies."
+    },
+    {
+     "text": "Kotlin reads these files in place, because a copy changes over time."
+    },
+    {
+     "text": "The replies come from a file, so no model has to run."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read the test files in place, and copy none."
+   ]
+  },
+  {
+   "title": "Postgres does both jobs",
+   "beats": [
+    {
+     "text": "The Kotlin helper keeps all its data in one database, called Postgres."
+    },
+    {
+     "text": "A search finds the four policy texts that are closest to the question."
+    },
+    {
+     "text": "The payments are in the same database."
+    },
+    {
+     "text": "A lock on the bill makes two payment requests wait for each other."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One database does the search and holds the money."
+   ]
+  },
+  {
+   "title": "The approval waits",
+   "beats": [
+    {
+     "text": "Each payment request starts a workflow, and the workflow waits for a person."
+    },
+    {
+     "text": "If the person approves, it pays once."
+    },
+    {
+     "text": "If nobody answers in 15 minutes, the request expires.",
+     "say": "If nobody answers in fifteen minutes, the request expires."
+    },
+    {
+     "text": "Each step also leaves a record that a test can read."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Silence never approves."
+   ]
+  },
+  {
+   "title": "Compare what they did",
+   "beats": [
+    {
+     "text": "The interviewer asks how Zoe knows that both do the same."
+    },
+    {
+     "text": "A script runs all 23 tasks on both versions, each in a clean folder.",
+     "say": "A script runs all twenty-three tasks on both versions, each in a clean folder."
+    },
+    {
+     "text": "It compares the sources, the decisions, the database rows and the checks."
+    },
+    {
+     "text": "The words may differ, but all 23 results are the same.",
+     "say": "The words may differ, but all twenty-three results are the same."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Compare what the helper did. Its words may differ."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+{
+ "slug": "w03d5-concept",
+ "lesson": "w03d5",
+ "title": "Errors, retries, rate limits",
+ "claim": "Try again only when the error can pass, and send the same number with each try.",
+ "idea": "The bill app of Victor gets no reply from the payment service, and a second payment can cost him two times. On the telephone he knows the same errors: a busy line passes, a wrong number does not, and after a dropped line he says his name, so that the pizza shop finds his first order. An app does the same with a status and with one key for each payment.",
+ "map": [
+  [
+   "A busy server (529) or a rate limit (429)",
+   "The busy line"
+  ],
+  [
+   "A wrong request (400, 404)",
+   "The wrong number"
+  ],
+  [
+   "The header retry-after",
+   "The shop says: call back in ten minutes"
+  ],
+  [
+   "A timeout after the work started",
+   "The line that drops after the order"
+  ],
+  [
+   "The idempotency key",
+   "His name, the same in both calls"
+  ],
+  [
+   "Two layers that both try again",
+   "Victor and his friend, who both call"
+  ]
+ ],
+ "limits": [
+  "A person in the shop can guess that two calls are one order. A server cannot. Step 12 says it.",
+  "The spend limit has no partner in the pizza story, because it does not pass in minutes. Step 5 shows it flat.",
+  "The bill, its number and the list of the shop are examples. The counts, waits and answers come from runs on our computer with a fake server; the bucket is a simulation."
+ ],
+ "poster": "10.4",
+ "say": {
+  "529": "five twenty-nine",
+  "429": "four twenty-nine",
+  "400": "four hundred",
+  "404": "four oh four"
+ },
+ "fine": [
+  "could",
+  "morning",
+  "evening",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "during",
+  "missing"
+ ],
+ "steps": [
+  {
+   "title": "A payment with no reply",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Victor with his phone and the bill app at the left, the payment service at the right. The payment goes out, no reply comes back. Two ways, both bad: pay two times, or not at all.",
+   "lines": [
+    "Victor pays his power bill in an app: sixty-two dollars and forty cents.",
+    "The app calls a payment service: it sends the payment and waits for a reply.",
+    "No reply comes.",
+    "If the app tries again, Victor can pay two times.",
+    "If it stops, perhaps the bill stays unpaid.",
+    "What is the right thing to do when a call fails?"
+   ]
+  },
+  {
+   "title": "The line is busy",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The home of Victor at the left, the pizza shop at the right. The line between them is busy, then free. The order comes onto the list of the shop.",
+   "lines": [
+    "Victor knows failed calls from his telephone.",
+    "On Friday evening he wants a pizza, and he calls the shop.",
+    "The line is busy, because the shop talks to another customer.",
+    "He waits some minutes, and he calls the same number again.",
+    "Now the line is free, and the shop takes his order.",
+    "Victor changed nothing: this error passed with time."
+   ]
+  },
+  {
+   "title": "The wrong number",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Victor at home, a hair salon at the right. The flyer from near: the number of the shop and the number that he typed, with two digits in the wrong order.",
+   "lines": [
+    "On another evening, a hair salon answers.",
+    "Victor typed two digits of the number in the wrong order.",
+    "He can call this number ten times, and each time the salon answers.",
+    "Time does not help here.",
+    "He must look at the flyer again and correct the number.",
+    "Then the next call gets to the pizza shop."
+   ]
+  },
+  {
+   "title": "Ask who must act",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A table that fills with the voice: the status, what it says, who must act. The busy line and the wrong number stand beside their rows.",
+   "lines": [
+    "An app gets the same two kinds of errors.",
+    "Each reply has a status: a number of three digits that says what happened.",
+    "Status 529 means that the servers of Claude are too busy.",
+    "That is the busy line: the app waits and tries again.",
+    "Status 400 means a wrong request, and 404 often means a wrong model name.",
+    "That is the wrong number: you must correct the request first.",
+    "So ask one question about each error: who must act?"
+   ]
+  },
+  {
+   "title": "One status, two errors",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two replies side by side, both with the status 429. The left one has a wait of 2 seconds, the right one has the code of the spend limit. Only the details differ.",
+   "lines": [
+    "One status needs a closer look: 429, too many requests.",
+    "Usually this error passes after some seconds, and the app tries again.",
+    "But Claude sends the same 429 when your account is at its spend limit for the month.",
+    "A second try does not help now, because a person must act.",
+    "The status is the same, so your code must read the details of the error.",
+    "They say it: enforced spend limit reached."
+   ]
+  },
+  {
+   "title": "When to call again",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "The pizza shop speaks: call back in ten minutes. Then a line of time with the calls of Victor: the breaks between them grow. Then the calls of many people, first all at one moment, then spread.",
+   "lines": [
+    "When is the right moment for the second call?",
+    "Sometimes the shop says it: we have too many orders, so call back in ten minutes.",
+    "Then Victor waits ten minutes, and he does not guess.",
+    "Sometimes he hears only the busy tone.",
+    "Then he waits a little, and after each busy tone he waits longer.",
+    "But if all hungry people call at the same moment, the line is busy again.",
+    "So each person needs a different moment."
+   ]
+  },
+  {
+   "title": "How long the app waits",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "At the left a reply with the header retry-after: 2 and three waits of 2.0 seconds. At the right three bars for the longest wait, 1, 2 and 4 seconds, and the real random wait in each.",
+   "lines": [
+    "A server can also say the time, in a header: a small extra line in the reply.",
+    "This one is called retry after, and it says two seconds.",
+    "In our test, the app waited two seconds before each new try.",
+    "Without this header, the longest wait doubles: one second, two seconds, four seconds.",
+    "The app picks a random time up to that limit, so a thousand apps do not come back together.",
+    "The code libraries of Claude and OpenAI already do this, and they try two more times."
+   ]
+  },
+  {
+   "title": "A burst empties the bucket",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A bucket with five permits; a burst takes them all out, and one comes back each second. Two rows of 30 squares: 6 of 30 in a burst, 30 of 30 at a steady speed.",
+   "lines": [
+    "Often a 429 comes because the app sends too much in one moment.",
+    "The limit works like a bucket of permits, and each request takes one out.",
+    "In our example, the bucket holds five permits, and one new permit comes each second.",
+    "In a simulation, thirty requests came in two seconds, and only six got through.",
+    "Then thirty requests came in one minute, and all thirty got through.",
+    "So send a large job at a steady speed."
+   ]
+  },
+  {
+   "title": "The line drops",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "Victor at home, the shop at the right. His order comes onto the list. The line breaks. He orders again, and the list has two orders. Two pizzas.",
+   "lines": [
+    "One error is harder: the call starts well, and it ends too early.",
+    "Victor says his order, and the shop writes it on the list.",
+    "Then the line drops, before the shop says yes.",
+    "The shop has the order, but Victor does not know that.",
+    "He calls again and orders the pizza one more time.",
+    "Now the list has two orders, and two pizzas come."
+   ]
+  },
+  {
+   "title": "He gives his name again",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "The same two places. Victor says that he ordered a minute ago, and he says his name. The row with his name lights up on the list. One pizza.",
+   "lines": [
+    "Victor has a better way.",
+    "He calls again and says: I ordered a minute ago, and my name is Victor.",
+    "The shop looks for his name on the list.",
+    "The order is there, so nobody writes a second one.",
+    "If the name is not on the list, the shop writes the order now.",
+    "In both cases, Victor gets exactly one pizza."
+   ]
+  },
+  {
+   "title": "One number for one payment",
+   "beat": "NAME",
+   "shows": "Software",
+   "picture": "The app and the payment service. The payment goes out with its number, the service saves it with the result, the reply gets lost. The same number goes out again, and the saved result comes back.",
+   "lines": [
+    "The payment of Victor has the same problem: the app does not know if the money moved.",
+    "So the app gives the payment a number before the first try: the bill and the day.",
+    "The service moves the money, and it saves this number with the result.",
+    "The reply gets lost, so the app sends the payment again with the same number.",
+    "The service finds the number, moves no money, and sends the saved result.",
+    "This number is called an idempotency key.",
+    "Idempotent means: two times has the same effect as one time."
+   ]
+  },
+  {
+   "title": "Three ways to try again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three rows from a real run: no key, a new key in each try, the same key. Beside each row its payments: 2, 2 and 1.",
+   "lines": [
+    "We built a small payment service, and its first reply always came too late.",
+    "Without a key, the second try made a second payment.",
+    "With a new key in each try, two payments again.",
+    "With the same key in both tries, only one payment.",
+    "A person in the shop can guess that two calls are one order.",
+    "A server does not guess, so make the key one time and keep it."
+   ]
+  },
+  {
+   "title": "What is safe to repeat",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "At the left the model with two answers in different words. At the right the payment with its key. Two boxes, one after the other.",
+   "lines": [
+    "A call to a language model is different, because it only writes text.",
+    "If you repeat it, no money moves, and no pizza comes.",
+    "But the second answer has other words, so save the answer that you accept.",
+    "A payment changes something outside your code, and that is called a side effect.",
+    "So keep them apart: the model call is one step, and the payment is the next step.",
+    "Then a second try of the model never pays a bill."
+   ]
+  },
+  {
+   "title": "Two people call again",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "Victor and his friend at home, each with a phone. Two calls go to the shop. The list gets a second order, with another name.",
+   "lines": [
+    "One question is still open: who tries again?",
+    "On Saturday, a friend eats with Victor, and the line drops after the order.",
+    "Both of them take a phone, and they do not tell each other.",
+    "Victor gives his name, and the shop finds the order.",
+    "The friend gives another name, so the shop writes a second order.",
+    "Two pizzas come, because two people did the same job."
+   ]
+  },
+  {
+   "title": "Tries multiply",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Three frames, one around the other: the library, your own loop, the workflow engine. Beside them the requests grow: 3, 9, 27. Then one layer: 3.",
+   "lines": [
+    "In an app, these people are layers of code.",
+    "The library of the model sends a request up to three times.",
+    "Your own loop around it also tries three times, and that makes nine requests.",
+    "A workflow engine runs the steps of a long job: with its three tries, the total is twenty-seven.",
+    "We counted them at a busy test server: twenty-seven requests for one question.",
+    "With only the library, it was three requests.",
+    "So let one layer try again, and turn it off in the others."
+   ]
+  },
+  {
+   "title": "When no try works",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four rows from a real run. Each square is one request: busy for a short time, busy for a long time, no valid access, spend limit.",
+   "lines": [
+    "Some errors do not pass in time, so your code needs a limit.",
+    "In our script, the limit is four tries.",
+    "When the server was busy for a short time, the third try got the reply.",
+    "When it stayed busy, the script stopped after four tries and asked a second model on our computer.",
+    "With no valid access, or at the spend limit, it stopped after one request.",
+    "If you have no second model, show the user a clear message."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with four things to do. At the right Victor with his phone: the bill is paid one time.",
+   "lines": [
+    "When a call fails, ask first who must act.",
+    "If time helps, wait and try again, in one layer and with a limit.",
+    "If the request is wrong, correct it, and at a spend limit, tell a person.",
+    "Give each payment one key, and send the same key in each try.",
+    "Then Victor pays his bill one time, also when a reply gets lost.",
+    "Now search your own code for except Exception, and sort the errors there."
+   ]
+  }
+ ]
+}

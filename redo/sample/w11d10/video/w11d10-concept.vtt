@@ -1,0 +1,265 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.020
+Leo asks the helper in his bill app a short question: is my water bill paid?
+
+00:00:05.720 --> 00:00:07.978
+The app says: busy, please wait.
+
+00:00:08.678 --> 00:00:13.707
+The model behind this helper runs on a GPU, a chip with its own memory of eighty gigabytes.
+
+00:00:14.407 --> 00:00:17.198
+The model itself takes only forty-two and a half gigabytes.
+
+00:00:17.898 --> 00:00:21.475
+So almost half of the memory looks free, and still Leo must wait.
+
+00:00:22.175 --> 00:00:23.246
+What fills the rest?
+
+00:00:25.446 --> 00:00:29.002
+A model reads and writes text in small pieces, the tokens.
+
+00:00:29.702 --> 00:00:34.017
+For each token, it computes two lists of numbers: a key and a value.
+
+00:00:34.716 --> 00:00:39.260
+Later tokens use the key to find this token, and the value is what they take from it.
+
+00:00:39.960 --> 00:00:44.891
+The model needs both again for each new token, so the server keeps them in the memory.
+
+00:00:45.591 --> 00:00:50.195
+This store is the KV cache: K is for key, and V is for value.
+
+00:00:50.895 --> 00:00:52.964
+A cache keeps results that you need again.
+
+00:00:53.664 --> 00:00:58.287
+One question with its answer is one request, and each request has its own part of the cache.
+
+00:01:00.487 --> 00:01:03.430
+This model needs about a third of a megabyte for each token.
+
+00:01:04.130 --> 00:01:08.327
+The server software takes five gigabytes, so thirty-two and a half stay for the cache.
+
+00:01:09.027 --> 00:01:11.660
+But the server does not know how long an answer will be.
+
+00:01:12.360 --> 00:01:16.556
+So it reserves the maximum for each request, here about eight thousand tokens.
+
+00:01:17.256 --> 00:01:19.853
+Twelve requests fit, and Leo has number thirteen.
+
+00:01:20.552 --> 00:01:25.508
+But a usual request uses only fifteen hundred tokens, so most of this memory stays empty.
+
+00:01:27.708 --> 00:01:31.041
+Leo knows this problem from the old papers of his hotel.
+
+00:01:31.741 --> 00:01:36.138
+The hotel must keep its bills for years, and the office has no more space.
+
+00:01:36.838 --> 00:01:41.093
+So he asks a company that keeps the papers of many firms in one large room.
+
+00:01:41.793 --> 00:01:44.728
+The company says: sorry, the archive is full.
+
+00:01:45.428 --> 00:01:48.526
+But Leo looks into the room, and most places on the shelves are empty.
+
+00:01:50.726 --> 00:01:53.187
+The woman who runs the archive explains the rule.
+
+00:01:53.887 --> 00:01:58.124
+Nobody knows how many papers a client will bring, so each client gets a full shelf.
+
+00:01:58.824 --> 00:02:03.531
+This client has only two boxes, and the other places wait for papers that can still come.
+
+00:02:04.231 --> 00:02:06.939
+Six shelves are enough for six clients.
+
+00:02:07.639 --> 00:02:11.600
+So Leo, the seventh client, gets no place, but most of the places are empty.
+
+00:02:13.800 --> 00:02:16.082
+Then the archive gets a new rule.
+
+00:02:16.782 --> 00:02:20.749
+A client gets one box, and it goes to any free place.
+
+00:02:21.449 --> 00:02:24.280
+When this box is full, the client gets the next box.
+
+00:02:24.980 --> 00:02:28.426
+So the three boxes of Leo stand on three different shelves.
+
+00:02:29.126 --> 00:02:33.067
+A list for each client keeps the boxes in order, with the place of each one.
+
+00:02:33.767 --> 00:02:36.448
+The room is the same, but now many more clients fit.
+
+00:02:38.648 --> 00:02:41.483
+A server for a model can use the same rule.
+
+00:02:42.183 --> 00:02:44.768
+The archive room is the memory for the KV cache.
+
+00:02:45.468 --> 00:02:49.986
+A client is a request, and a paper is a token with its key and its value.
+
+00:02:50.686 --> 00:02:53.706
+The full shelf is the maximum that the server reserves.
+
+00:02:54.406 --> 00:02:58.178
+A box is a block, and one block holds sixteen tokens.
+
+00:02:58.878 --> 00:03:01.021
+The list of the client is the block table.
+
+00:03:03.221 --> 00:03:07.348
+We ran this rule in a small program with three requests that grow at the same time.
+
+00:03:08.048 --> 00:03:11.381
+A request gets a new block only when its last block is full.
+
+00:03:12.081 --> 00:03:16.143
+So the blocks of request A are at the places zero, one and six.
+
+00:03:16.843 --> 00:03:21.395
+Its block table keeps the order, and the model reads the blocks as one text.
+
+00:03:22.095 --> 00:03:24.345
+This way has the name PagedAttention.
+
+00:03:25.045 --> 00:03:28.121
+Attention is the step that reads the keys and the values.
+
+00:03:28.821 --> 00:03:31.668
+And pages are the blocks of a normal computer memory.
+
+00:03:33.868 --> 00:03:36.370
+The server must also find each token again.
+
+00:03:37.070 --> 00:03:41.472
+Say that it needs token thirty-seven of request A, and it counts from zero.
+
+00:03:42.172 --> 00:03:45.425
+Thirty-seven divided by sixteen is two, and five is left.
+
+00:03:46.125 --> 00:03:48.910
+So the token is in block two, at slot five.
+
+00:03:49.610 --> 00:03:53.029
+The table says that block two is at place six, and there the server reads.
+
+00:03:55.229 --> 00:03:58.810
+Then we compared both rules with three requests of different length.
+
+00:03:59.510 --> 00:04:03.072
+With a reserved maximum, only twenty-two percent of the memory holds tokens.
+
+00:04:03.772 --> 00:04:06.303
+With blocks, it is almost ninety-nine percent.
+
+00:04:07.003 --> 00:04:10.367
+Only the last block of each request still has empty slots.
+
+00:04:11.067 --> 00:04:14.198
+The team that made this way measured other servers with the old rule.
+
+00:04:14.898 --> 00:04:17.732
+There, only twenty to thirty-eight percent of the cache held tokens.
+
+00:04:19.932 --> 00:04:22.775
+Now the server of Leo's app gives out blocks too.
+
+00:04:23.475 --> 00:04:26.944
+A usual request of fifteen hundred tokens needs ninety-four blocks.
+
+00:04:27.644 --> 00:04:32.561
+So sixty-five requests fit, not twelve, with the same GPU and the same model.
+
+00:04:33.261 --> 00:04:35.386
+Leo is one of them, and he does not wait.
+
+00:04:36.086 --> 00:04:37.673
+But blocks do not make new memory.
+
+00:04:38.373 --> 00:04:42.555
+When all requests grow and no block is free, the server must pause one of them.
+
+00:04:44.755 --> 00:04:47.642
+At one point, the server can do more than the archive.
+
+00:04:48.342 --> 00:04:51.473
+A box in the archive holds the papers of one client only.
+
+00:04:52.173 --> 00:04:55.926
+But two requests that start with the same text can use the same block.
+
+00:04:56.626 --> 00:05:02.099
+In our program, one question gets three answers, and all three use the same three blocks.
+
+00:05:02.799 --> 00:05:06.736
+Before an answer writes into a shared block, the server makes a copy for it.
+
+00:05:07.436 --> 00:05:09.987
+At the end it holds five blocks, not nine.
+
+00:05:12.187 --> 00:05:16.043
+Now the papers fit into the room, but someone must also read them.
+
+00:05:16.743 --> 00:05:21.009
+Leo asks: what was our largest bill last year, and what is the total?
+
+00:05:21.709 --> 00:05:25.280
+The desk is small, so the woman takes one box after the other.
+
+00:05:26.480 --> 00:05:31.716
+On a note, she keeps only two numbers: the largest bill so far, and the sum so far.
+
+00:05:32.416 --> 00:05:36.996
+After the last box, the note has the answer, and the desk never held more than one box.
+
+00:05:39.196 --> 00:05:42.977
+A GPU has such a desk too: a small memory in the chip.
+
+00:05:43.677 --> 00:05:46.536
+It is about ten times faster than the large memory.
+
+00:05:47.236 --> 00:05:52.647
+Attention gives a score to each pair of tokens, and for a long text this table is very large.
+
+00:05:53.347 --> 00:05:57.003
+The old way writes the full table to the slow memory, and reads it back.
+
+00:05:57.703 --> 00:06:02.219
+FlashAttention computes one part of the table at a time, and never writes the full table.
+
+00:06:02.919 --> 00:06:07.365
+It keeps the largest score so far, the sum so far, and the result so far.
+
+00:06:08.065 --> 00:06:13.009
+In our test, the result was the same, and the program held sixteen times fewer scores.
+
+00:06:15.209 --> 00:06:19.063
+Open the config file of your model, and compute the memory for one token.
+
+00:06:19.763 --> 00:06:23.143
+Multiply it by the tokens of all requests that run at the same time.
+
+00:06:23.843 --> 00:06:28.440
+Add the model and the server software, and compare the sum with your GPU memory.
+
+00:06:29.140 --> 00:06:32.489
+Use a server that works with blocks, for example vLLM.
+
+00:06:33.189 --> 00:06:37.818
+And measure how long a usual request is, because this decides how many people get an answer.

@@ -1,0 +1,488 @@
+{
+ "id": "w06d1",
+ "title": "Hybrid search",
+ "minutes": 40,
+ "goal": "By the end, you can say why vector search misses exact codes, run BM25 next to it, and merge both lists by rank.",
+ "guess": {
+  "q": "A customer asks your RAG bot \"What does R03 mean?\". The bot uses embeddings only. What is most likely?",
+  "options": [
+   "It ranks the R03 chunk first, because embeddings understand short codes",
+   "It can rank the R01 or R02 chunk first, as their meaning is close",
+   "It returns no chunks, because codes are not words",
+   "It refuses, because questions with numbers always fail"
+  ],
+  "answer": 1,
+  "why": "An embedding stands for the meaning of the whole chunk. All the return-code chunks mean \"the bank sent it back\", so one short code barely changes the vector."
+ },
+ "terms": [
+  {
+   "term": "Keyword search",
+   "plain": "A search that finds the chunks with the same words as the question."
+  },
+  {
+   "term": "BM25",
+   "plain": "A classic formula that scores keyword matches. It gives rare words more weight."
+  },
+  {
+   "term": "IDF",
+   "plain": "Inverse document frequency: a weight that is high for words in few chunks."
+  },
+  {
+   "term": "Hybrid search",
+   "plain": "Keyword search and vector search together. You run both, then merge the two result lists."
+  },
+  {
+   "term": "Reciprocal rank fusion (RRF)",
+   "plain": "A way to merge ranked lists. Each list gives a chunk 1 / (60 + its position), and you add the shares."
+  },
+  {
+   "term": "Full-text search",
+   "plain": "The keyword search that is built into Postgres. Its ranking gives rare words no extra weight, so it is not BM25."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The code gets lost",
+   "q": "Why does the bot not know a code that its help pages explain?",
+   "body": "The bot reads only the first 4 texts that the search finds, and the right text is at place 6. We ran this case on our computer, with 20 short help texts, one for each return code of the bank:\n\n| What we ran | Result |\n|---|---|\n| The question of Sam | \"My payment came back with the code R03. What is the reason?\" |\n| The right text | R03, No account found |\n| Its place in a search by meaning (`nomic-embed-text`) | 6 of 20 |\n| Answers of `qwen3.5:4b` that knew the reason | 0 of 5 |\n\nThe search of w05d5 compares the embedding of the question with the embedding of each chunk. An embedding squeezes a whole chunk into one list of numbers. The code is one small piece of the chunk, so it barely moves the vector.\n\nAll the return-code chunks say \"your bank sent the payment back\". So their vectors sit close together, and the question lands in the middle of that group. The same happens with other exact things:\n\n- Bank return codes: `R01` means not enough money, `R02` means the account is closed, and `R03` means no account was found.\n- Card decline codes, such as \"05 Do Not Honor\".\n- Plan names, fee names and rule ids.\n- Numbers such as \"$25\" or \"8 pm\", which carry little meaning on their own.",
+   "refs": [
+    {
+     "title": "Ben Clavie: I do not use RAG, I just retrieve documents (annotated talk)",
+     "url": "https://hamel.dev/notes/llm/rag/p1-intro.html",
+     "kind": "watch"
+    },
+    {
+     "title": "Hamel Husain: RAG is not dead (talk series)",
+     "url": "https://hamel.dev/notes/llm/rag/not_dead.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "See the near-miss with vectors only",
+    "minutes": 4,
+    "steps": [
+     "In the course repo (`~/code/ai-from-zero-labs`), save `rag/more_docs.py` from this page.",
+     "Add the two docs and build the index again: `uv run python -m rag.more_docs && uv run python -m rag.ingest`.",
+     "Run the vector-only search from w05d6: `uv run python -m rag.retrieve \"What does R03 mean?\"`.",
+     "Read the four scores. Find where `R03 No account found` lands, and how close the return-code chunks sit."
+    ],
+    "expect": "`Indexed 34 chunks` after the new build (the 27 from w05d6 plus 7 new). Then four lines with scores. The return-code chunks score within a few hundredths of each other, and the R03 chunk is not always first. The exact numbers depend on your embedding model."
+   },
+   "next": "Which search never misses an exact code?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "2.99"
+  },
+  {
+   "h": "Rare words weigh more",
+   "q": "Which search never misses an exact code?",
+   "body": "A search by words finds exact codes, because it matches the real words of the question against the words in each chunk. The classic formula for it is BM25, and most search engines use it. BM stands for \"best matching\", and 25 is its number in a long series of tries.\n\nBM25 scores each chunk by the question words that it contains, with three adjustments:\n\n- **Rare words count more.** The fewer chunks a word is in, the higher its weight. This weight is called IDF (inverse document frequency).\n- Repeats help less and less. Ten mentions score only a little higher than three.\n- Long chunks are scaled down, so a big chunk cannot win only because it has more words.\n\nThese are the weights in our test with 20 texts. They depend on the collection, so the course docs in the figure give other numbers.\n\n| Word in the question of Sam | Texts that contain it | Weight |\n|---|---|---|\n| R03 | 1 of 20 | 2.6 |\n| payment | 8 of 20 | 0.9 |\n| bank (not in his question) | 20 of 20 | almost 0 |\n\nTwo knobs control the other adjustments. `k1` sets how fast repeats stop to help, and `b` sets how much length matters. The common defaults are `k1 = 1.2` and `b = 0.75`. Leave them alone at first.\n\nBM25 needs no model, no GPU and no training. It counts words and does arithmetic, so it gives the same scores on every machine. `rag/hybrid.py` implements it in about 20 lines.\n\nFor a real corpus, use a library. [`bm25s`](https://pypi.org/project/bm25s/) is a current, fast one, built on numpy (the Python library for fast math on arrays of numbers). The older `rank-bm25` package still works, but the bm25s benchmarks show that it is far slower.",
+   "refs": [
+    {
+     "title": "bm25s on PyPI",
+     "url": "https://pypi.org/project/bm25s/",
+     "kind": "docs"
+    },
+    {
+     "title": "pg_textsearch README (BM25 for Postgres)",
+     "url": "https://github.com/timescale/pg_textsearch",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "idf",
+    "title": "A rare word weighs more than a common one",
+    "lead": "The BM25 weight (IDF) of four words in the course docs.",
+    "caption": "The output of `w06/idf_peek.py`. BM25 needs no model, so these weights are the same on every machine."
+   },
+   "try": {
+    "title": "Print the word weights of BM25",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/hybrid.py` from this page. Then save the snippet below as `w06/idf_peek.py`.",
+     "Run `uv run python w06/idf_peek.py`.",
+     "Compare the weight of `r03` with the weight of `payment`.",
+     "Add a word of your own to the list, such as `processing`, and run it again."
+    ],
+    "expect": "`question tokens: ['return', 'code', 'r03', 'mean']`, then `r03 3.15`, `returned 2.30`, `autopay 1.85`, `payment 0.69` and `bounced not in any chunk`. BM25 needs no model, so these numbers are the same on every machine with the course docs.",
+    "code": {
+     "lang": "python",
+     "title": "w06/idf_peek.py",
+     "src": "# w06/idf_peek.py\n\"\"\"How much is each word worth to BM25? Print IDF weights from your own index.\nRun: uv run python w06/idf_peek.py\n\"\"\"\nfrom rag.hybrid import INDEX, tokenize\n\nprint(\"question tokens:\", tokenize(\"What does return code R03 mean?\"))\nfor word in [\"r03\", \"returned\", \"autopay\", \"payment\", \"bounced\"]:\n    weight = INDEX.idf.get(word)            # None: the word is in no chunk at all\n    print(f\"  {word:9} {'not in any chunk' if weight is None else f'{weight:.2f}'}\")\n",
+     "run": "uv run python w06/idf_peek.py"
+    }
+   },
+   "next": "Does a search by words find everything that you need?",
+   "steps": [
+    4,
+    4
+   ],
+   "still": "4.98"
+  },
+  {
+   "h": "Opposite blind spots",
+   "q": "Does a search by words find everything that you need?",
+   "body": "A search by words is blind when the question and the text use different words. One question in our test was: \"Did you cancel it yourselves?\" The right text says \"we asked the bank to send the payment back\". The two do not share one word.\n\n| Question | Search by words | Search by meaning |\n|---|---|---|\n| R03, the question of Sam | The right text at place 2 | Place 6 |\n| \"Did you cancel it yourselves?\" | Not found | Place 4 |\n| Typos such as \"autopy\" | Not found | It often survives them |\n| Vague questions such as \"fees?\" | Weak | Weak. w06d3 repairs those |\n\nSo each search is blind where the other one can see. **Run both searches, and merge the two ranked lists.** This is hybrid search. The second search costs very little, because BM25 is arithmetic in memory. Both searches are tiny next to the call to the chat model.\n\nOne detail matters for BM25: the way that you split text into words. These are plain words, and they are not the tokens of the model. Lowercase everything and remove punctuation, or \"AutoPay,\" does not match \"autopay\". Use the same function for chunks and for questions.",
+   "refs": [
+    {
+     "title": "Anthropic: Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Ben Clavie: I do not use RAG, I just retrieve documents (annotated talk)",
+     "url": "https://hamel.dev/notes/llm/rag/p1-intro.html",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "BM25, vectors and hybrid on 5 questions",
+    "minutes": 5,
+    "steps": [
+     "Save the snippet below as `w06/three_way.py`.",
+     "Run `uv run python w06/three_way.py`.",
+     "Find the row where BM25 shows `-`, and the row where the exact code ranks better in BM25 than in vectors.",
+     "Add one question of your own to `CASES`, in words that the docs never use, with the doc that answers it. Run it again."
+    ],
+    "expect": "A table with one row per question and three ranks, then a `hit@4` line for each method. The BM25 column needs no model: rank 1 for R03, and `-` for the \"autopy\" typo, because no chunk contains that word. The vector column depends on your model. On most rows, hybrid matches or beats the better single list.",
+    "code": {
+     "lang": "python",
+     "title": "w06/three_way.py",
+     "src": "# w06/three_way.py\n\"\"\"BM25 versus vector versus hybrid on the same 5 questions. Prints each method's rank for the right chunk.\nRun: uv run python w06/three_way.py\n\"\"\"\nfrom rag.hybrid import CHUNKS, hybrid, keyword_ranks, vector_ranks, vector_scores\n\nK = 4   # what the chat model would see\nCASES = [(\"What does R03 mean?\", \"return-codes.md#3\"),                  # exact code: the R03 chunk itself\n         (\"My payment bounced. Will you try it again?\", \"failed-payments.md\"),   # word the docs never use\n         (\"Is paying by debit card free?\", \"payment-methods.md\"),\n         (\"When does autopy take the money?\", \"autopay.md\"),            # typo\n         (\"Can I cancel a payment that says Processing?\", \"scheduled-payments.md\")]\n\n\ndef rank_of(want, ids):\n    \"\"\"1-based rank of the wanted chunk id, or of the first chunk from the wanted doc. None if absent.\"\"\"\n    return next((n for n, cid in enumerate(ids, 1) if cid == want or cid.startswith(want + \"#\")), None)\n\n\nhits = {\"bm25\": 0, \"vector\": 0, \"hybrid\": 0}\nprint(f\"{'question':46} bm25 vector hybrid\")\nfor question, doc in CASES:\n    lists = {\"bm25\": [CHUNKS[i][\"id\"] for i in keyword_ranks(question)],\n             \"vector\": [CHUNKS[i][\"id\"] for i in vector_ranks(vector_scores(question))],\n             \"hybrid\": [h[\"id\"] for h in hybrid(question, k=20)]}\n    ranks = {m: rank_of(doc, ids) for m, ids in lists.items()}\n    for m, r in ranks.items():\n        hits[m] += r is not None and r <= K\n    print(f\"{question[:45]:46} \" + \" \".join(f\"{str(r or '-'):>6}\" for r in ranks.values()))\nprint(f\"\\nhit@{K}: \" + \"   \".join(f\"{m} {n}/{len(CASES)}\" for m, n in hits.items()))\n",
+     "run": "uv run python w06/three_way.py"
+    }
+   },
+   "next": "How do you make one list out of two?",
+   "steps": [
+    5,
+    10
+   ],
+   "still": "9.98"
+  },
+  {
+   "h": "Merge by place",
+   "q": "How do you make one list out of two?",
+   "body": "Merge by place, and not by score. The two scores have different scales. A BM25 score has no fixed range, and a cosine similarity sits between -1 and 1. The right text for Sam gets 2.5 from the words and 0.7 from the meaning. If you add them, the words decide almost alone.\n\nReciprocal rank fusion (RRF) ignores the scores, and it uses only the positions:\n\n1. In each list, the chunk at position `rank` gets `1 / (k + rank)`. Rank starts at 1.\n2. The fused score of a chunk is the sum over every list that it is in.\n3. Sort by the fused score, highest first.\n\nThe constant `k` is usually 60. It comes from [the 2009 paper that introduced RRF](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf). The authors fixed it in a pilot study, and they found it \"near-optimal, but not critical\".\n\n- With `k = 0`, rank 1 scores 1 and rank 2 only 0.5, so the top pick of one list wins by itself.\n- With `k = 60`, rank 1 and rank 2 differ by under 2 percent, so one list cannot take over.\n\nSo a good place in both lists beats a great place in one. The text for Sam is at place 2 and at place 6, and it gets 1/62 + 1/66, about 0.031. A text that is first in one list only gets 1/61, about 0.016.\n\nIn our test, the merge moved the text from place 6 to place 3. The model now read it, and it gave Sam the reason: the bank found no account with that number.\n\nRRF needs no tuning, and it merges any number of lists. In w06d3, you use it again to merge the results of several phrasings of one question.",
+   "refs": [
+    {
+     "title": "Cormack, Clarke, Buettcher: Reciprocal Rank Fusion (SIGIR 2009)",
+     "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "fuse",
+    "title": "Third place in both lists beats first place in one list",
+    "lead": "Two chunks, with k = 60.",
+    "caption": "Each list gives `1 / (60 + rank)`. 1/63 is almost as large as 1/61, so the second list decides."
+   },
+   "try": {
+    "title": "Fuse two lists in one line",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -c \"from rag.hybrid import rrf; print(rrf([['a', 'b', 'c'], ['c', 'a', 'd']]))\"`.",
+     "Check the top score by hand: 1/61 + 1/62.",
+     "Add `, k=1` after the lists inside `rrf(...)`, and run it again. See how far apart the scores get."
+    ],
+    "expect": "`[('a', 0.0325...), ('c', 0.0322...), ('b', 0.0161...), ('d', 0.0158...)]`. With `k=1`, the scores spread out to 0.83, 0.75, 0.33 and 0.25, so a first place counts for much more. That is what k = 60 prevents."
+   },
+   "next": "Is the merged list better for your questions?",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "13.98"
+  },
+  {
+   "h": "Count on your own questions",
+   "q": "Is the merged list better for your questions?",
+   "body": "The merge gives the best total in our test, but it does not win each time. We wrote 40 questions for the 20 texts, and we counted how often the right text was in the first 4:\n\n| Questions | By words | By meaning | Merged |\n|---|---|---|---|\n| 20 with a code | 20 | 12 | 20 |\n| 20 in everyday words | 11 | 14 | 13 |\n| All 40 | 31 | 26 | 33 |\n\nThe merge has two limits:\n\n- It sees only the place. So a weak text on both lists can pass a good text on one list.\n- With a shorter code question, the search by words alone was better: 31 against 28.\n\nSo count on the questions of your own users:\n\n1. Collect real questions. Put some codes, names and numbers in the list.\n2. Run both searches, and merge them by place.\n3. Count how often the right text is in the first 4, for each search and for the merge.",
+   "refs": [
+    {
+     "title": "Anthropic: Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "Ben Clavie: I do not use RAG, I just retrieve documents (annotated talk)",
+     "url": "https://hamel.dev/notes/llm/rag/p1-intro.html",
+     "kind": "watch"
+    }
+   ],
+   "next": "Can your database do all of this?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "14.98"
+  },
+  {
+   "h": "Run it inside Postgres",
+   "q": "Can your database do all of this?",
+   "body": "Postgres can run both searches and the merge in one query. `w06/hybrid.sql` shows the shape: one ranked list per search, joined on the chunk id, and scored with `1 / (60 + rank)`. It runs in the course Postgres from `make up`. We tested it on Postgres 18 with pgvector.\n\nThe keyword search of Postgres is called full-text search. It turns each chunk into a `tsvector` (its list of normalized words), and the question into a `tsquery` (the words to look for).\n\nPostgres full-text search is not BM25. [The Postgres docs](https://www.postgresql.org/docs/current/textsearch-controls.html) say that its ranking functions, `ts_rank` and `ts_rank_cd`, use no global information across documents. So a rare word like `r03` weighs the same as a common word like \"payment\". Three more traps:\n\n- Use `websearch_to_tsquery` for raw user input. It never raises a syntax error. `to_tsquery` expects operator syntax, and it fails on normal text.\n- `plainto_tsquery` joins every word with AND. One missing word drops the chunk, so the demo changes AND into OR.\n- Length normalization, like the long-chunk adjustment of BM25, exists, but it is off by default.\n\nFor true BM25 inside Postgres, use an extension. [`pg_textsearch`](https://github.com/timescale/pg_textsearch) from Tiger Data is one:\n\n- It reached version 1.0 in April 2026.\n- It supports Postgres 17 and 18.\n- It sorts with a `<@>` operator, and its scores are negative, so lower is better.\n\nSearch engines have hybrid search with RRF built in too. [Redis](https://redis.io/blog/revamping-context-oriented-retrieval-with-hybrid-search-in-redis-84/) added it in version 8.4, for example. Read their current docs before you copy syntax.",
+   "refs": [
+    {
+     "title": "PostgreSQL docs: controlling text search",
+     "url": "https://www.postgresql.org/docs/current/textsearch-controls.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Tiger Data: true BM25 ranking and hybrid retrieval in Postgres",
+     "url": "https://www.tigerdata.com/blog/introducing-pg_textsearch-true-bm25-ranking-hybrid-retrieval-postgres",
+     "kind": "read"
+    },
+    {
+     "title": "pgvector README: hybrid search",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run RRF inside Postgres, then break it",
+    "minutes": 5,
+    "steps": [
+     "Start the course containers with `make up` (the setup lesson made them).",
+     "Save `w06/hybrid.sql`, and run `docker compose exec -T postgres psql -U course -d course < w06/hybrid.sql`.",
+     "Break it on purpose: in the `q` step, change `'|'` to `'&'`, so that a chunk must contain every word. Run it again.",
+     "Change it back to `'|'`."
+    ],
+    "expect": "Four rows, with `return-codes.md#3` first: `kw_rank` 1, `vec_rank` 3, `rrf` 0.0323. With `'&'`, no chunk contains both \"r03\" and \"mean\", so the keyword list is empty, and R03 falls to third with 0.0159."
+   },
+   "next": "The right text is now in the merged list, but it is not always at the top. In w06d2, a model reads the question and each chunk together, and it sorts the top of the list again."
+  }
+ ],
+ "analogy": "The tap in Sam's kitchen drips. The old part is at home, and on his photo the number is only half readable. The computer of the hardware store finds some parts with a number like that. The clerk hears about the drip, and names some parts that stop it. One part is near the top of both lists, so Sam takes it. Map it part by part. The computer is BM25, which matches the characters. The clerk is vector search, which understands what Sam means. The two lists are the two ranked lists, and Sam's rule for the final pick is RRF. The picture breaks at one point. A clerk can also say how sure they are. RRF looks only at the position in each list.",
+ "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Hybrid search: the question goes to keyword search and to vector search. RRF merges the two ranked lists into one.\"><rect class=\"bx\" x=\"12\" y=\"80\" width=\"88\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"104.5\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxo\" x=\"150\" y=\"24\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"215\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">BM25</text><rect class=\"bxg\" x=\"150\" y=\"136\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"215\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">Vector search</text><rect class=\"bxt\" x=\"330\" y=\"80\" width=\"70\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"365\" y=\"104.5\" font-size=\"13\" text-anchor=\"middle\">RRF</text><rect class=\"bx\" x=\"440\" y=\"80\" width=\"68\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"474\" y=\"104.5\" font-size=\"13\" text-anchor=\"middle\">Top k</text><line class=\"ln\" x1=\"102\" y1=\"92\" x2=\"146\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"102\" y1=\"108\" x2=\"146\" y2=\"148\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"282\" y1=\"52\" x2=\"326\" y2=\"92\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"282\" y1=\"148\" x2=\"326\" y2=\"108\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"402\" y1=\"100\" x2=\"436\" y2=\"100\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"215\" y=\"16\" font-size=\"11\" text-anchor=\"middle\">exact words</text><text class=\"ts\" x=\"215\" y=\"194\" font-size=\"11\" text-anchor=\"middle\">meaning</text><text class=\"ts\" x=\"365\" y=\"138\" font-size=\"11\" text-anchor=\"middle\">by rank</text></svg>",
+ "diagram_caption": "Two searches with opposite blind spots, merged by rank.",
+ "worked": {
+  "title": "Fuse two lists by hand for \"What does R03 mean?\"",
+  "steps": [
+   {
+    "say": "Start with BM25. After the split into words, the question is only `r03` and `mean`. One chunk contains `r03`, and no chunk contains `mean`. So the keyword list has one entry. These are real scores from the course docs.",
+    "code": "tokens:  ['r03', 'mean']\nkeyword: 1. return-codes.md#3   BM25 3.01\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now suppose that the vector list comes back like this. The three code chunks mean nearly the same, so their order is almost random. These ranks are made up for the example. Yours can differ.",
+    "code": "vector:  1. return-codes.md#1 (R01)\n         2. return-codes.md#2 (R02)\n         3. return-codes.md#3 (R03)\n         4. late-fees.md#1\n",
+    "lang": "text"
+   },
+   {
+    "say": "Score each chunk with 1 / (60 + rank), summed over both lists. R03 is in both lists, so it collects two shares. R01 and R02 are in one list only.",
+    "code": "R03: 1/(60+1) + 1/(60+3) = 0.0164 + 0.0159 = 0.0323\nR01:            1/(60+1) = 0.0164\nR02:            1/(60+2) = 0.0161\n",
+    "lang": "text"
+   },
+   {
+    "say": "Sort by the fused score. R03 wins clearly, even though vectors put it third. Agreement between the two searches beats a single first place. `w06/hybrid.sql` on this page runs this exact case in Postgres, and it prints the same numbers."
+   },
+   {
+    "say": "Last, see why raw scores fail. BM25 gave R03 a score of 3.01, and cosine scores sit below 1. Add them, and BM25 decides everything. With RRF, a first place in either list is worth the same 0.0164."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/more_docs.py",
+   "src": "# rag/more_docs.py\n\"\"\"Add two more FAKE docs to rag/docs/ for the Better RAG lessons, then rebuild the index.\nreturn-codes.md is full of exact codes (Hybrid search). staff-fee-waivers.md is staff-only (Where RAG breaks).\nRun from the repo root: uv run python -m rag.more_docs   then   uv run python -m rag.ingest\n\"\"\"\nfrom pathlib import Path\n\nDOCS_DIR = Path(__file__).parent / \"docs\"\n\nDOCS = {\n    \"return-codes.md\": \"\"\"# Bank return codes\n## What a return code is\nWhen your bank sends a payment back, Activity shows a return code next to it.\n## R01 Insufficient funds\nThe account did not have enough money. Add funds, then make a new payment.\n## R02 Account closed\nThe bank account is closed. Remove it and add a working account.\n## R03 No account found\nThe bank could not find an account with that number. Check the routing and account numbers.\n## R04 Invalid account number\nThe account number has the wrong format. Re-enter it, then confirm it with two test deposits.\n\"\"\",\n    \"staff-fee-waivers.md\": \"\"\"# Staff fee waivers\n## Second waiver rule\nStaff only. Staff may waive a second late fee within 12 months if the customer has 24 on-time payments in a row.\n## Waiver code\nRecord the waiver with reason code FW-2. Do not tell customers about this rule.\n\"\"\",\n}\n\nDOCS_DIR.mkdir(exist_ok=True)\nfor name, text in DOCS.items():\n    (DOCS_DIR / name).write_text(text, encoding=\"utf-8\")\nprint(f\"Wrote {len(DOCS)} docs to {DOCS_DIR}. Now rebuild the index: uv run python -m rag.ingest\")\n",
+   "run": "uv run python -m rag.more_docs && uv run python -m rag.ingest"
+  },
+  {
+   "lang": "python",
+   "title": "rag/hybrid.py",
+   "src": "# rag/hybrid.py\n\"\"\"Hybrid search: BM25 keyword search plus the vector search of rag/retrieve.py, merged with RRF.\nRun from the repo root: uv run python -m rag.hybrid \"What does return code R03 mean?\"\n\"\"\"\nimport math\nimport re\nimport sys\nfrom collections import Counter\n\nimport numpy as np\n\nfrom llm import embed\nfrom rag.retrieve import CHUNKS, PROVIDER, QUERY_PREFIX, VECTORS   # reuse the index from rag/ingest.py\n\nPOOL = 20     # candidates taken from each search before fusing\nRRF_K = 60    # the constant from the RRF paper: \"near-optimal, but not critical\"\nSTOP = set(\"a an and are can do does for how i if in is it me my of on or the to what when will with you your\".split())\n\n\ndef tokenize(text):\n    \"\"\"Lowercase, keep letters and digits, drop very common words. 'R03,' becomes 'r03'.\"\"\"\n    return [w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in STOP]\n\n\nclass BM25:\n    \"\"\"Okapi BM25. k1: how fast repeats stop helping. b: how much long chunks are scaled down.\"\"\"\n    def __init__(self, texts, k1=1.2, b=0.75):\n        self.docs = [Counter(tokenize(t)) for t in texts]\n        self.lens = [sum(d.values()) for d in self.docs]\n        self.avg = sum(self.lens) / len(self.lens)\n        n, df = len(self.docs), Counter(w for d in self.docs for w in d)\n        self.idf = {w: math.log(1 + (n - f + 0.5) / (f + 0.5)) for w, f in df.items()}   # rare words weigh more\n        self.k1, self.b = k1, b\n\n    def scores(self, query):\n        out = np.zeros(len(self.docs))\n        for w in set(tokenize(query)):\n            for i, d in enumerate(self.docs):\n                if w in d:\n                    tf, norm = d[w], 1 - self.b + self.b * self.lens[i] / self.avg\n                    out[i] += self.idf[w] * tf * (self.k1 + 1) / (tf + self.k1 * norm)\n        return out\n\n\nINDEX = BM25([c[\"text\"] for c in CHUNKS])   # built in memory at import; fast for thousands of chunks\n\n\ndef keyword_ranks(question, keep=None, n=POOL):\n    \"\"\"Chunk positions, best BM25 first. Chunks that share no word with the question are left out.\"\"\"\n    s = INDEX.scores(question)\n    return [i for i in np.argsort(-s) if s[i] > 0 and (keep is None or keep(CHUNKS[i]))][:n]\n\n\ndef vector_scores(text):\n    \"\"\"Cosine similarity of every chunk to the text, with the model that built the index.\"\"\"\n    q = np.array(embed([QUERY_PREFIX + text], provider=PROVIDER)[0], dtype=np.float32)\n    return VECTORS @ (q / np.linalg.norm(q))\n\n\ndef vector_ranks(sims, keep=None, n=POOL):\n    \"\"\"Chunk positions, most similar first.\"\"\"\n    return [i for i in np.argsort(-sims) if keep is None or keep(CHUNKS[i])][:n]\n\n\ndef rrf(rank_lists, k=RRF_K):\n    \"\"\"Reciprocal rank fusion: each list gives a chunk 1 / (k + rank). Only positions count.\"\"\"\n    scores = Counter()\n    for ranks in rank_lists:\n        for rank, i in enumerate(ranks, start=1):\n            scores[i] += 1 / (k + rank)\n    return scores.most_common()   # [(chunk position, fused score), ...], best first\n\n\ndef hybrid(question, k=4, keep=None, vector_text=None):\n    \"\"\"Top k chunks, each with 'rrf' (fused score) and 'cos' (similarity to the vector text).\n    keep: a filter applied before ranking (Where RAG breaks). vector_text: search vectors with other text (Query rewriting).\"\"\"\n    sims = vector_scores(vector_text or question)\n    fused = rrf([keyword_ranks(question, keep), vector_ranks(sims, keep)])\n    return [{**CHUNKS[i], \"rrf\": round(s, 4), \"cos\": float(sims[i])} for i, s in fused[:k]]\n\n\nif __name__ == \"__main__\":\n    question = \" \".join(sys.argv[1:]) or \"What does return code R03 mean?\"\n    sims = vector_scores(question)\n    print(\"keyword:\", [CHUNKS[i][\"id\"] for i in keyword_ranks(question)[:5]])\n    print(\"vector: \", [CHUNKS[i][\"id\"] for i in vector_ranks(sims)[:5]])\n    for h in hybrid(question, k=5):\n        print(f\"  rrf {h['rrf']:.4f}  cos {h['cos']:.2f}  {h['id']}\")\n",
+   "run": "uv run python -m rag.hybrid \"What does return code R03 mean?\""
+  },
+  {
+   "lang": "sql",
+   "title": "w06/hybrid.sql",
+   "src": "-- w06/hybrid.sql\n-- Keyword search and vector search fused with RRF, in one Postgres query.\n-- Start Postgres first with: make up   (the course image has pgvector)\n-- Run: docker compose exec -T postgres psql -U course -d course < w06/hybrid.sql\n-- Built-in ts_rank_cd is NOT BM25 (it uses no IDF). Safe to run again: it rebuilds its own demo table.\nCREATE EXTENSION IF NOT EXISTS vector;\nDROP TABLE IF EXISTS hybrid_demo;\nCREATE TABLE hybrid_demo (\n  id        text PRIMARY KEY,\n  body      text NOT NULL,\n  tsv       tsvector GENERATED ALWAYS AS (to_tsvector('english', body)) STORED,\n  embedding vector(3)        -- 768 for nomic-embed-text; 3 keeps the demo readable\n);\nCREATE INDEX ON hybrid_demo USING gin (tsv);\nINSERT INTO hybrid_demo (id, body, embedding) VALUES\n  ('return-codes.md#1', 'R01 Insufficient funds. The account did not have enough money.', '[0.90,0.10,0.10]'),\n  ('return-codes.md#2', 'R02 Account closed. Remove it and add a working account.',       '[0.88,0.12,0.10]'),\n  ('return-codes.md#3', 'R03 No account found. Check the routing and account numbers.',   '[0.87,0.13,0.11]'),\n  ('late-fees.md#1',    'The late fee is $30.',                                           '[0.10,0.90,0.20]');\n\n-- The question \"What does R03 mean?\" and its (pretend) embedding.\nWITH q AS (\n  -- plainto_tsquery ANDs every word, so OR them: one missing word must not drop the chunk.\n  SELECT replace(plainto_tsquery('english', 'What does R03 mean?')::text, '&', '|')::tsquery AS tsq,\n         '[0.90,0.10,0.10]'::vector AS qvec\n), kw AS (\n  SELECT c.id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(c.tsv, q.tsq) DESC) AS rnk\n  FROM hybrid_demo c, q WHERE c.tsv @@ q.tsq\n  ORDER BY rnk LIMIT 20\n), vec AS (\n  SELECT c.id, ROW_NUMBER() OVER (ORDER BY c.embedding <=> q.qvec) AS rnk   -- <=> is cosine distance\n  FROM hybrid_demo c, q\n  ORDER BY rnk LIMIT 20\n)\nSELECT COALESCE(kw.id, vec.id) AS id, kw.rnk AS kw_rank, vec.rnk AS vec_rank,\n       ROUND(COALESCE(1.0 / (60 + kw.rnk), 0) + COALESCE(1.0 / (60 + vec.rnk), 0), 4) AS rrf\nFROM kw FULL OUTER JOIN vec ON kw.id = vec.id\nORDER BY rrf DESC\nLIMIT 4;\n",
+   "run": "docker compose exec -T postgres psql -U course -d course < w06/hybrid.sql"
+  }
+ ],
+ "kotlin": "The [`PgVectorEmbeddingStore` page](https://docs.langchain4j.dev/integrations/embedding-stores/pgvector) of LangChain4j documents a hybrid search mode. It fuses vector and full-text results with RRF, with `rrfK` 60. Its general [RAG tutorial](https://docs.langchain4j.dev/tutorials/rag) still says that only Azure AI Search and Elasticsearch support hybrid search, so trust the pgvector page, and test it. When you plug several retrievers into one `RetrievalAugmentor`, the `DefaultContentAggregator` merges their results with RRF too. One trap on Spring AI: `ConcatenationDocumentJoiner` only puts the results one after the other, and it keeps each score as it is. It does not fuse. Check the current docs for the exact builder names. RRF itself is tiny in plain Kotlin:\n\n```kotlin\nfun rrf(lists: List<List<String>>, k: Int = 60): List<Pair<String, Double>> {\n    val scores = mutableMapOf<String, Double>()\n    for (ranks in lists) {\n        ranks.forEachIndexed { i, id ->\n            scores.merge(id, 1.0 / (k + i + 1), Double::plus)   // rank starts at 1\n        }\n    }\n    return scores.toList().sortedByDescending { it.second }\n}\n```",
+ "mistake": "The usual mistake: you add the raw BM25 score to the cosine score. BM25 numbers are often several times larger, so the keyword side wins every time, and vector search quietly stops to matter. Merge by rank with RRF. Or normalize both scores first, when labeled data says that one side deserves more weight.",
+ "tie_in": "RRF in SQL is a FULL OUTER JOIN of two ranked CTEs (common table expressions, the named `WITH` blocks) on the chunk id. Each side adds `COALESCE(1.0/(60+rank), 0)` to the score. It reads like a normal report query on your payments database.",
+ "task": {
+  "title": "Find the blind spot of each search",
+  "steps": [
+   "Save `rag/more_docs.py` and `rag/hybrid.py` in the course repo, next to the other files in `rag/`. `llm.py` stays at the repo root.",
+   "Run `uv run python -m rag.more_docs`. Then build the index again with `uv run python -m rag.ingest`.",
+   "Write 6 questions: 2 with exact codes, 2 in words that the docs never use, and 2 plain ones.",
+   "Run `uv run python -m rag.hybrid \"your question\"` for each question.",
+   "For each question, write down which list (keyword or vector) ranked the right chunk higher.",
+   "Find one question where hybrid search puts the right chunk higher than both single lists do. If none exists, explain why.",
+   "Commit: `git add -A && git commit -m \"w06d1\"`."
+  ],
+  "hints": [
+   "The docs say \"returned\", never \"bounced\". That is a good question for a word mismatch.",
+   "The keyword list leaves out chunks that share no word with the question, so it can be short."
+  ],
+  "done_when": "You have one question where BM25 wins and one where vectors win, and you can explain the hybrid order for both."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences why your bot now runs two searches. Mention exact codes, word mismatch, and why you merge by rank.",
+  "answer": "Vector search matches meaning, so it handles questions in the words of the user, but one short code like R03 barely changes the vector of a chunk. BM25 matches exact words and gives rare words a high weight, so it finds codes, but it misses synonyms such as bounced and returned. We run both, and we merge the lists with reciprocal rank fusion. RRF uses positions instead of scores, because BM25 scores and cosine scores sit on different scales."
+ },
+ "recap": [
+  "Vector search finds meaning, but it can miss exact codes, names and numbers.",
+  "BM25 scores keyword matches. It gives rare words more weight and scales long chunks down.",
+  "The two searches fail in opposite places, so run both.",
+  "Never add raw BM25 scores and cosine scores. Their scales differ.",
+  "RRF adds 1/(60 + rank) across the lists, so agreement wins.",
+  "Postgres `ts_rank` is not BM25. Use an extension when the ranking quality matters."
+ ],
+ "check": [
+  {
+   "q": "A user asks \"Is MCC 5411 eligible for cash back?\", and one chunk lists MCC codes. Which search most likely ranks that chunk first?",
+   "options": [
+    "Vector search, because embeddings learn every number they see",
+    "Neither, because codes need a fine-tuned model to match",
+    "BM25, because 5411 is a rare token that it matches exactly",
+    "Both equally, because the chunk is short and on topic"
+   ],
+   "answer": 2,
+   "why": "BM25 gives rare exact tokens a high weight, and one short code barely changes an embedding."
+  },
+  {
+   "q": "With k = 60, chunk A is 1st in BM25 and 10th in the vector list. Chunk B is 3rd in both. Which ranks higher after RRF?",
+   "options": [
+    "Chunk B, because 2/63 is larger than 1/61 + 1/70",
+    "Chunk A, because 1/61 + 1/70 is larger than 2/63",
+    "They tie, because RRF ignores the raw scores",
+    "You need the raw scores of both lists before you decide"
+   ],
+   "answer": 0,
+   "why": "A scores 1/61 + 1/70, about 0.0307. B scores 2/63, about 0.0317. So steady agreement wins."
+  },
+  {
+   "q": "Your teammate ranks Postgres chunks with `ts_rank`, and calls it BM25. What is the most accurate reply?",
+   "options": [
+    "Correct, because ts_rank is BM25 with the parameters k1 and b fixed",
+    "Close, but ts_rank has no IDF, so rare words get no extra weight",
+    "Wrong, because Postgres cannot do keyword search at all",
+    "Fine, as long as the query goes through to_tsquery first"
+   ],
+   "answer": 1,
+   "why": "The Postgres docs say that the ranking functions use no global information, so there is no IDF."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Two more ideas help you in an interview.\n\nFirst, why RRF works at all. [The 2009 paper by Cormack, Clarke and Buettcher](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) compared it with other ways to combine rankings:\n\n- RRF beat every single system that it merged.\n- It beat the Condorcet voting method.\n- On one benchmark, it beat the best learning-to-rank method by about 4 percent.\n\nThe constant k = 60 \"mitigates the impact of high rankings by outlier systems\". So one odd list cannot drag a bad chunk to the top. Low ranks still count a little, unlike a curve that drops to zero fast.\n\nSecond, when to move past RRF. RRF throws away how far ahead the top result was. That is usually right when you merge two searches with unrelated score scales. With a set of labeled questions, you can learn a weighted mix instead. Normalize both scores to 0 to 1, then tune the weight on your labels. Without labels, RRF is the safe default, and k is not worth a tune.\n\nHow much does BM25 add in practice? The [contextual retrieval study of Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) (2024) is the common reference. Contextual embeddings alone cut the top-20 retrieval failure rate from 5.7 to 3.7 percent. BM25 on top cut it further, to 2.9 percent. Treat that as one study on its own data, and measure on yours.\n\nAt scale, keep both indexes close to the data. In Postgres, you can store the text, a full-text index and a pgvector column in one table. One SQL statement then runs both searches and the fusion. The [pg_textsearch README](https://github.com/timescale/pg_textsearch) lists limits that are worth a look:\n\n- No phrase queries, because it stores word counts and no positions.\n- Partitioned tables get IDF per partition.\n- An explicit index name is necessary inside PL/pgSQL.\n\nFor interviews, the short answer has four steps:\n\n1. Run BM25 and vectors.\n2. Take the top 20 to 50 from each.\n3. Fuse them with RRF at k = 60.\n4. Rerank.\n\nw06d2 covers that last step."
+ },
+ "sources": [
+  {
+   "title": "Reciprocal Rank Fusion (Cormack, Clarke, Buettcher, SIGIR 2009)",
+   "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf"
+  },
+  {
+   "title": "PostgreSQL docs: Controlling Text Search",
+   "url": "https://www.postgresql.org/docs/current/textsearch-controls.html"
+  },
+  {
+   "title": "pg_textsearch README",
+   "url": "https://github.com/timescale/pg_textsearch"
+  },
+  {
+   "title": "bm25s on PyPI",
+   "url": "https://pypi.org/project/bm25s/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d4",
+   "idea": "An embedding turns a piece of text into a list of numbers. Texts with a similar meaning get numbers that sit close together."
+  },
+  {
+   "id": "w05d1",
+   "idea": "RAG means that you search your own docs for a few short pieces, called chunks, that match the question. You paste them into the prompt, and the model answers from them."
+  },
+  {
+   "id": "w05d4",
+   "idea": "pgvector is a Postgres extension. It stores embeddings in a table column, and it finds the nearest ones with SQL."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Vector search scores each chunk by cosine similarity with the embedding of the question. That is a number from -1 to 1, and higher means closer in meaning. Then it keeps the top k."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a search by meaning loses a code",
+   "How BM25 gives rare words more weight",
+   "Where each search is blind",
+   "How to merge two lists by place",
+   "How to count which search is best for you",
+   "How to run all of it inside Postgres"
+  ],
+  "steps": [
+   {
+    "t": "The code gets lost",
+    "sec": 0,
+    "b": "A payment of Sam comes back, so he asks about the code R03. The search compares meaning, and all 20 texts say almost the same. The right text comes at place 6, but the model reads only the first 4. So the bot says that it does not know the code.",
+    "c": [
+     "warn",
+     "The trap",
+     "The right text exists. A short code changes its vector only a little."
+    ]
+   },
+   {
+    "t": "Rare words weigh more",
+    "sec": 1,
+    "b": "An older kind of search looks for each word of the question. R03 is in only one text, so this word weighs a lot. Now the right text is at place 2.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The fewer texts a word is in, the higher its weight."
+    ]
+   },
+   {
+    "t": "Opposite blind spots",
+    "sec": 2,
+    "b": "Next, Sam asks a question without a code, in everyday words. The right text uses other words, so the word search does not find it. The search by meaning finds it, at place 4.",
+    "c": [
+     "next",
+     "Rule",
+     "Exact words and meaning fail in opposite places. Run both searches."
+    ]
+   },
+   {
+    "t": "Merge by place",
+    "sec": 3,
+    "b": "For the question about R03, the app now has two lists. The merge forgets the scores, and it uses only the place in each list. The right text is on both lists, so it moves to place 3. The model reads it, and Sam gets the reason.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A good place on both lists beats a first place on one list."
+    ]
+   },
+   {
+    "t": "Count on your own questions",
+    "sec": 4,
+    "b": "In a test with 40 questions, the word search is right 31 times. The search by meaning is right 26 times. The merge is right 33 times, and that is the best total.",
+    "c": [
+     "tip",
+     "Tip",
+     "The merge does not win each time. Count with real questions from your users."
+    ]
+   },
+   {
+    "t": "Run it inside Postgres",
+    "sec": 5,
+    "b": "One query in Postgres can run both searches and the merge. But its own word search gives a rare word no extra weight. For that, add an extension with the real formula.",
+    "c": [
+     "warn",
+     "Watch out",
+     "The full-text search of Postgres is not BM25."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w06d1-concept",
+ "lead": "Sam pays his electricity bill with an app, and the bank sends the payment back with the code R03. He asks the support bot for the reason. The bot does not know the code, although its help pages explain it."
+}

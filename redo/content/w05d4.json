@@ -1,0 +1,533 @@
+{
+ "id": "w05d4",
+ "title": "Vector databases (pgvector, Oracle)",
+ "minutes": 45,
+ "goal": "By the end, you can store and search vectors in Postgres and in Oracle, prove that an index is used, and measure what it misses.",
+ "guess": {
+  "q": "A table in pgvector 0.8 has an HNSW index. You run a top-10 search with `WHERE product = 'autopay'`, and 10% of rows match. How many rows can come back?",
+  "options": [
+   "Always exactly 10",
+   "Often only about 4",
+   "None, because filters are not allowed with vector indexes",
+   "Every matching row in the table"
+  ],
+  "answer": 1,
+  "why": "pgvector applies the WHERE filter after the approximate scan. The scan keeps 40 candidates by default, and if 10% match, the README says that you get about 4 rows on average. Since version 1.0, an HNSW search keeps going by default until it has enough rows."
+ },
+ "terms": [
+  {
+   "term": "Vector database",
+   "plain": "A store that keeps vectors next to their text, and finds the nearest ones quickly."
+  },
+  {
+   "term": "Exact search",
+   "plain": "A search that compares the question with every stored vector. It is slow at scale, and it never misses."
+  },
+  {
+   "term": "ANN index",
+   "plain": "An approximate nearest neighbor index. It skips most vectors to go fast, and it can miss a few true matches."
+  },
+  {
+   "term": "HNSW",
+   "plain": "A popular ANN index. It links each vector to near neighbors in a graph with layers, and it walks that graph."
+  },
+  {
+   "term": "IVF",
+   "plain": "An ANN index that sorts vectors into groups. A search looks only in the groups nearest the question."
+  },
+  {
+   "term": "Vector pool",
+   "plain": "The memory area in Oracle where HNSW indexes live. Its size starts at zero."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Compare with all of them",
+   "q": "How can a program compare your words with a million offers at once?",
+   "body": "The program does not compare your words with all the offers. Exact search does. Peter types \"light wooden ladder for old apple trees\", and the market has a vector of each offer ready (w05d3). Exact search compares his vector with every stored vector, and keeps the best ten. It never misses.\n\nFor a small set, a numpy matrix is enough for this:\n\n1. Stack the vector of every text as one row.\n2. Multiply the matrix by the vector of the question. You get one score per row: the dot product, which equals the cosine for vectors of length 1.\n3. Take the highest score. With three texts, you can get [0.82, 0.31, 0.47], so text 1 wins.\n\n[Max Woolf searched](https://minimaxir.com/2025/02/embeddings-parquet/) 32,254 vectors of 768 numbers this way, in about 1 millisecond on a laptop (February 2025). His point: you do not need a vector database if your data is not too large.\n\nAt a million rows of 768 numbers, each question needs 768 million multiplications, and many people search at the same moment. A database also gives you what a plain array does not:\n\n- Backups, together with the rest of your data.\n- Filters in the same query: only this region, or only docs that this user can see.\n- Updates to the chunks of one doc, while many app instances keep reading.\n- Indexes that keep search fast at millions of rows.\n\nInside a company, the best vector store is often the database that you already run. Dedicated engines such as [Qdrant](https://qdrant.tech/blog/qdrant-1.19.x/) and managed services such as [Pinecone](https://docs.pinecone.io/guides/get-started/overview) also exist, and Go deeper says when a team picks one. Your bot in this section uses numpy. A move to Postgres or Oracle later changes one file, `rag/retrieve.py`.",
+   "refs": [
+    {
+     "title": "The Best Way to Use Text Embeddings Portably is With Parquet and Polars, Max Woolf",
+     "url": "https://minimaxir.com/2025/02/embeddings-parquet/",
+     "kind": "read"
+    },
+    {
+     "title": "The Rise and Fall of the Vector DB Category, Latent Space",
+     "url": "https://latent.space/p/the-rise-and-fall-of-the-vector-db/",
+     "kind": "listen"
+    },
+    {
+     "title": "Multitenancy, Qdrant docs",
+     "url": "https://qdrant.tech/documentation/guides/multiple-partitions/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Time a brute-force search",
+    "minutes": 3,
+    "steps": [
+     "Create `w05/numpy_speed.py` from the code below.",
+     "Run `uv run python w05/numpy_speed.py`.",
+     "Set `ROWS = 320_000`, and run it again. Does the time grow about ten times?"
+    ],
+    "expect": "A few milliseconds or less per search (our Linux test machine took about 4 ms), and `True`. Ten times the rows takes about ten times as long. The matrix grows from 98 MB to about 1 GB, which still fits easily in 32 GB.",
+    "code": {
+     "lang": "python",
+     "title": "w05/numpy_speed.py",
+     "src": "# w05/numpy_speed.py\n\"\"\"Exact (brute-force) search over 32,000 random 768-number vectors, timed. No database.\nRun: uv run python w05/numpy_speed.py\n\"\"\"\nimport time\n\nimport numpy as np\n\nROWS, DIMS, RUNS = 32_000, 768, 100\nrng = np.random.default_rng(0)\nmatrix = rng.standard_normal((ROWS, DIMS), dtype=np.float32)\nmatrix /= np.linalg.norm(matrix, axis=1, keepdims=True)   # unit length, so dot product = cosine\nq = matrix[123]                                            # use row 123 as the question\n\nstart = time.perf_counter()\nfor _ in range(RUNS):\n    scores = matrix @ q                                    # one score per row\n    top5 = np.argpartition(-scores, 5)[:5]                 # the 5 best rows, unsorted\nms = (time.perf_counter() - start) * 1000 / RUNS\nprint(f\"{ROWS:,} x {DIMS} matrix ({matrix.nbytes / 1e6:.0f} MB): {ms:.2f} ms per search\")\nprint(\"row 123 is in the top 5:\", 123 in top5)\n",
+     "run": "uv run python w05/numpy_speed.py"
+    }
+   },
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.9",
+   "next": "Where do the vectors live, together with the text and the price?"
+  },
+  {
+   "h": "Vectors in a normal table",
+   "q": "Where do the vectors live, together with the text and the price?",
+   "body": "In Postgres, a vector is one more column of a normal table. [pgvector is a Postgres extension](https://github.com/pgvector/pgvector) that adds a `vector(n)` column type, with its own distance operators and indexes. So each offer or chunk is a row, and joins and WHERE clauses work as usual. With `make up`, you get Postgres 18 with pgvector, from the image `pgvector/pgvector:pg18` (w00s).\n\nThe operators return distances, and a smaller distance means closer:\n\n| Operator | Distance |\n|---|---|\n| `<=>` | Cosine distance: 1 minus the cosine similarity |\n| `<->` | Euclidean (L2) distance: the straight-line gap |\n| `<#>` | Negative inner product: the dot product with its sign flipped |\n| `<+>` | L1 distance: the sum of the gaps in each number |\n\nThe sign is flipped because Postgres runs index scans only in ascending order. So the closest row must be the smallest.\n\nA `vector` column stores up to 16,000 dimensions, but an index covers only up to 2,000. The `halfvec` type uses half the space, and indexes up to 4,000.\n\nAlso check the version:\n\n- [Version 1.0.0 came out in December 2026](https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md), and it changed two defaults that this lesson uses. It needs Postgres 15 or newer. A new pull of the course image gives 1.0.0, and an image from before that is older.\n- [0.8.7](https://www.postgresql.org/message-id/179116294741.1252.17308312335154774817%40wrigleys.postgresql.org), the release before it, fixes a memory bug in IVFFlat index builds (CVE-2026-103484). With that bug, a database user can run their own code on the server. So run 0.8.7 or newer anywhere that you build IVFFlat indexes.\n- Earlier releases fixed HNSW vacuum bugs: 0.8.3 fixed possible index corruption, and 0.8.4 fixed more errors.",
+   "refs": [
+    {
+     "title": "pgvector on GitHub",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "PGvector, Spring AI docs",
+     "url": "https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector 0.8.7 released, PostgreSQL announce list",
+     "url": "https://www.postgresql.org/message-id/179116294741.1252.17308312335154774817%40wrigleys.postgresql.org",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Create a vector table and search it",
+    "minutes": 4,
+    "steps": [
+     "Start Postgres with `make up`.",
+     "Save `w05/pgvector_toy.sql` from the Code section, and run `docker compose exec -T postgres psql -U course -d course < w05/pgvector_toy.sql`.",
+     "Read the first result table. Which source is closest, and what are its distance and similarity?"
+    ],
+    "expect": "`1.0.0` or `0.8.7` for the version, which depends on when you pulled the image. Then `autopay.md` with distance `0.031` and similarity `0.969`, and `late-fees.md` with `0.550` and `0.450`. Distance plus similarity is always 1."
+   },
+   "next": "How does an index skip most of a million rows?"
+  },
+  {
+   "h": "Follow the neighbors",
+   "q": "How does an index skip most of a million rows?",
+   "body": "An index goes from neighbor to neighbor, and it compares only a few rows. Peter does the same for the old apple press of his grandfather. He asks a dealer, and each person names somebody who is nearer to his press. After four calls, he has a good man.\n\nHNSW (Hierarchical Navigable Small World) is an index of this kind. It links each vector to a few of its nearest neighbors, in layers:\n\n1. The search starts at the top layer. It holds few vectors, with long links.\n2. It goes to whichever neighbor is closer to the question, again and again.\n3. When no step helps, it drops a layer. The bottom layer holds all the vectors, with short links.\n4. When no neighbor is closer there, it stops.\n\nThis is an approximate nearest neighbor (ANN) index. It is fast, because it visits only the rows that are likely to be close.\n\npgvector has a second kind, IVFFlat (IVF stands for inverted file). It sorts vectors into groups, called `lists`, around center points. A query finds the nearest centers, then searches only those groups.\n\n| | HNSW | IVFFlat |\n|---|---|---|\n| When to build | Also on an empty table | After you load data, because it picks the centers from the rows that exist |\n| Build setting | | `lists`: the row count divided by 1,000 (up to a million rows) |\n| Query setting | `hnsw.ef_search`: how many candidates the search keeps on its walk, 40 by default | `ivfflat.probes`: the number of groups searched. A good start is the square root of `lists` |\n\nVersion 1.0 sets the probes to that square root by default, and older versions search only 1 group.",
+   "refs": [
+    {
+     "title": "pgvector on GitHub",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector changelog",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "layers",
+    "title": "The search goes down from a layer with few vectors to the layer with all of them",
+    "lead": "A sketch of an HNSW search. Solid arrows are steps, dashed arrows drop a layer.",
+    "caption": "A sketch of the walk in this part, not measured data. `hnsw.ef_search` sets how many candidates the walk keeps, 40 by default."
+   },
+   "steps": [
+    3,
+    8
+   ],
+   "still": "7.9",
+   "next": "What does this search miss?"
+  },
+  {
+   "h": "Fast, but it can miss",
+   "q": "What does this search miss?",
+   "body": "The search can miss the best row, and no error comes. It stops when no neighbor is closer, but a closer row can be in another place. Peter later meets a man who built such presses for thirty years, and nobody in the chain knew him.\n\nA higher `hnsw.ef_search` finds more true matches, and it is slower. To see what you miss, measure recall: the share of the true top results that the index also returned. We tried it with 10,000 random lists of numbers:\n\n| Candidates | Share of the true best ten that the index found |\n|---|---|\n| 40 | Between 64 and 88% |\n| 200 | Almost all of them |\n\nRandom lists are harder than real text, so real numbers are usually better.\n\nA filter can cost you more rows. Peter wants only offers from his region, and that is one offer in ten. Postgres applies the WHERE clause after the index scan, so most of the 40 candidates drop out. If 10% of rows match, you get about 4 rows on average, even with `LIMIT 10`.\n\nThis trap hurts pgvector before version 1.0, and each IVFFlat index. `filter_demo.sql` shows it with a filter on the AutoPay product. On pgvector 0.8.7 it returned 2 to 8 rows, while the exact search returned 10. On 1.0.0, it returned 10. **Check the row count of every filtered vector search.**\n\nThe README gives four fixes:\n\n- Iterative scans (0.8.0 and later): `SET hnsw.iterative_scan = strict_order` or `relaxed_order`. In 1.0, they are on by default for HNSW. The scan keeps going until enough rows pass, up to `hnsw.max_scan_tuples` (20,000 by default).\n- A partial index for a few common filter values, such as `WHERE (product = 'autopay')`.\n- Partitions when there are many filter values, such as one partition per tenant (one customer company in a shared system).\n- A plain B-tree index on the filter column, when the filter matches few rows. Postgres can then search those rows exactly.",
+   "refs": [
+    {
+     "title": "pgvector on GitHub",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector changelog",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "filter",
+    "title": "The filter runs after the scan, so 40 candidates become about 4 rows",
+    "lead": "A search for 10 rows, with a filter that 10% of the rows match.",
+    "caption": "Green squares are AutoPay rows. 40 is the default of `hnsw.ef_search`. On pgvector 0.8.7, 2 to 8 rows came back."
+   },
+   "try": {
+    "title": "Watch a filter shrink your results",
+    "minutes": 4,
+    "steps": [
+     "Save `w05/filter_demo.sql`, and run `docker compose exec -T postgres psql -U course -d course < w05/filter_demo.sql`.",
+     "Write down the three counts: with the index, exact, and iterative.",
+     "On pgvector 1.0.0, add the line `SET hnsw.iterative_scan = off;` above the first `SELECT` of the file, and run it again."
+    ],
+    "expect": "On 1.0.0, all three counts are 10 at first. With the scan off, or on 0.8.7, `rows_back_with_index` is small: we saw 0 to 8. `rows_back_exact` stays 10. `rows_back_iterative` is 10 too, because the scan keeps going until enough rows pass the filter."
+   },
+   "steps": [
+    9,
+    12
+   ],
+   "still": "12.98",
+   "next": "How do you know that a query uses the index?"
+  },
+  {
+   "h": "Prove that it is used",
+   "q": "How do you know that a query uses the index?",
+   "body": "Read the plan with `EXPLAIN`. An index helps only if the planner can use it. The planner is the part of Postgres that picks how to run a query, and the README of pgvector sets the rule:\n\n**Order by the matching distance operator, ascending, with a LIMIT.**\n\nThe operator must match the operator class of the index, the distance that it was built for. For `<=>`, that is `vector_cosine_ops`.\n\nThe SQL for this lesson shows what happens on a cosine index:\n\n| Query | Plan |\n|---|---|\n| `ORDER BY embedding <=> q LIMIT 2` | Index scan |\n| `ORDER BY embedding <-> q LIMIT 2` | Table scan and a sort, because the distance is another one |\n| `ORDER BY 1 - (embedding <=> q) DESC LIMIT 2` | Table scan and a sort, because the index can only give back rows by rising distance |\n\nThe last two give no error, and they get slow as the table grows.\n\nThen compare the index with exact search on your own data:\n\n1. Take twenty real questions of your users.\n2. Run each query exactly, with `SET LOCAL enable_indexscan = off` inside a transaction. Keep the best ten rows.\n3. Run it with the index, and count how many of the ten are there.\n4. If too many are not there, raise `hnsw.ef_search`, and measure the time.\n\nWith some thousand rows, leave the index out. Exact search is fast there, and it misses nothing.",
+   "refs": [
+    {
+     "title": "pgvector on GitHub",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector changelog",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Prove the index is used",
+    "minutes": 5,
+    "steps": [
+     "In the output of `w05/pgvector_toy.sql`, read the three `EXPLAIN` plans.",
+     "Open a SQL prompt with `make psql`, and paste the statements below.",
+     "Compare the two plans, then quit with `\\q`."
+    ],
+    "expect": "The first plan in the file shows `Index Scan using toy_chunks_hnsw`. The other two show a `Sort` over a `Seq Scan`. Postgres marks it as disabled, or gives it a huge cost, because you switched table scans off. Your own query uses the index too, and `EXPLAIN ANALYZE` adds the real time in milliseconds.",
+    "code": {
+     "lang": "sql",
+     "title": "your own EXPLAIN (paste into make psql)",
+     "src": "SET enable_seqscan = off;\nEXPLAIN SELECT source FROM toy_chunks ORDER BY embedding <=> '[0.0, 0.1, 1.0]' LIMIT 1;\nEXPLAIN ANALYZE SELECT source FROM toy_chunks ORDER BY embedding <=> '[0.0, 0.1, 1.0]' LIMIT 1;\n",
+     "run": "make psql"
+    }
+   },
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.98",
+   "next": "What changes if your team runs Oracle?"
+  },
+  {
+   "h": "The same search in Oracle",
+   "q": "What changes if your team runs Oracle?",
+   "body": "[Oracle AI Database 26ai keeps vectors inside Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/create-tables-using-vector-data-type.html), next to your relational data. For a team that already runs Oracle, that means one database to back up and secure. On your Mac, `make oracle` runs the Free edition in a container, natively on Apple Silicon (setup lesson).\n\nThe column type is `VECTOR(dimensions, format)`, for example `VECTOR(768, FLOAT32)`. `FLOAT32` stores each number in 4 bytes. Smaller formats such as `INT8` (1 byte per number) and `BINARY` (1 bit) also exist. If you set a dimension count, a vector of a different length raises an error. So a mix-up of embedding models fails at insert time.\n\n[`VECTOR_DISTANCE(a, b, metric)`](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html) returns a distance, and smaller is closer:\n\n- COSINE is the default metric. `DOT` returns the negative dot product, like the `<#>` of pgvector.\n- Oracle also accepts shorthands in the pgvector style, such as `<=>` for cosine distance.\n- If either input is NULL, the result is NULL.\n\nOne statement can filter on product or effective date, and rank by `VECTOR_DISTANCE`. Without an index, that search is exact. A `VECTOR` column has limits:\n\n- It cannot be any kind of key, and it cannot have a B-tree index.\n- The raw column cannot appear in `ORDER BY`, `GROUP BY`, join conditions or comparisons. `ORDER BY` its `VECTOR_DISTANCE` is fine.\n\nOracle has two vector index types. HNSW is a neighbor graph in memory. IVF uses neighbor partitions on disk. HNSW comes with [traps](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/hierarchical-navigable-small-world-index-syntax-and-parameters.html) that give no error:\n\n- HNSW indexes live in the vector pool, sized by `VECTOR_MEMORY_SIZE`. It is 0 by default, so a DBA (database administrator) must size it first. `DBMS_VECTOR.INDEX_VECTOR_MEMORY_ADVISOR` suggests a size.\n- If the metric of the query differs from the metric of the index, Oracle skips the index and runs an exact search.\n- `FETCH APPROX FIRST 5 ROWS ONLY WITH TARGET ACCURACY 90` asks for approximate results. It can return fewer than 5 rows.\n- Accuracy means overlap with the exact answer. A top-5 search that gets 4 right is 80% accurate.\n- Parallel DML (inserts, updates and deletes split across several workers) on a table with an HNSW index runs one at a time.\n\nTo confirm that the query uses the index, look for `VECTOR INDEX HNSW SCAN` in the plan. The default target accuracy is unclear. [The Oracle blog](https://blogs.oracle.com/database/using-hnsw-vector-indexes-in-ai-vector-search) shows 90 for the memory advisor, while [the Spring AI docs](https://docs.spring.io/spring-ai/reference/api/vectordbs/oracle.html) say that the index default is 95. So set it yourself.",
+   "refs": [
+    {
+     "title": "Create tables using the VECTOR data type, Oracle docs",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/create-tables-using-vector-data-type.html",
+     "kind": "docs"
+    },
+    {
+     "title": "VECTOR_DISTANCE, Oracle SQL reference",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Working with vectors, Oracle JDBC docs",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/jjdbc/working-with-vectors.html",
+     "kind": "docs"
+    },
+    {
+     "title": "HNSW index syntax and parameters, Oracle docs",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/hierarchical-navigable-small-world-index-syntax-and-parameters.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Using HNSW vector indexes in AI Vector Search, Oracle blog",
+     "url": "https://blogs.oracle.com/database/using-hnsw-vector-indexes-in-ai-vector-search",
+     "kind": "read"
+    },
+    {
+     "title": "VECTOR_MEMORY_SIZE, Oracle reference",
+     "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/VECTOR_MEMORY_SIZE.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Run the search and the indexes in Oracle",
+    "minutes": 11,
+    "steps": [
+     "Start Oracle with `make oracle`. The first start takes a minute or two.",
+     "Save `w05/oracle_vectors.sql`, and run `docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_vectors.sql`.",
+     "Compare the two distances with your pgvector run.",
+     "Read the error from the last insert.",
+     "Save `w05/oracle_index.sql`, and run `docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_index.sql`.",
+     "Read the error from the HNSW index.",
+     "In the plan, look for table names that end in `IVF_FLAT_CENTROIDS`.",
+     "Use the sizing rule of Oracle, 1.3 x vectors x dimensions x 4 bytes, for 1 million vectors of 768 numbers."
+    ],
+    "expect": "`autopay.md` at `0.031` and `late-fees.md` at `0.550`, the same as pgvector, so the COSINE distance of Oracle is 1 minus the similarity. The 4-number insert fails with ORA-51803: the dimension count must match the column definition. The file follows the Oracle docs, so small layout differences are possible. The HNSW index fails with ORA-51962, the vector memory area is out of space, because the pool is 0. The IVF index builds, and the plan reads its centroid tables. If the plan shows only a full scan, the optimizer chose exact search for this small table. The rule gives about 4 GB, twice the 2 GB of memory that Oracle Free can use."
+   },
+   "next": "Each query now returns a number with each row. In one system a small number is good, and in another a large one is. In w05d5, you read these scores, and you learn when a row is good enough."
+  }
+ ],
+ "analogy": "Think of a search for the nearest pharmacy in a large city. Exact search measures the distance to each pharmacy, so it never misses. IVF first picks the districts that are nearest to you, and measures only the pharmacies there. With one probe, you look in one district. You can miss a pharmacy across the street, because it belongs to the next district. HNSW moves the way you drive: first the highway, then a main road, then the side streets, always nearer to you. The picture breaks in one place. A map has two directions, and an embedding has hundreds. So an ANN index can stop at a near one, and never see the nearest.",
+ "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"pgvector applies a WHERE filter after the approximate scan, so fewer rows come back; iterative scans keep scanning\"><text class=\"ts\" x=\"260\" y=\"16\" font-size=\"11\" text-anchor=\"middle\">ask for 10 rows; 10% of rows match</text><rect class=\"bx\" x=\"8\" y=\"28\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"48\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Query</text><line class=\"ln\" x1=\"90\" y1=\"50\" x2=\"104\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"108\" y=\"28\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"160\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">HNSW scan</text><line class=\"ln\" x1=\"214\" y1=\"50\" x2=\"228\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"232\" y=\"28\" width=\"128\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"296\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">40 candidates</text><line class=\"ln\" x1=\"362\" y1=\"50\" x2=\"376\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"380\" y=\"28\" width=\"128\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"444\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">WHERE filter</text><line class=\"ln\" x1=\"444\" y1=\"74\" x2=\"444\" y2=\"120\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"380\" y=\"124\" width=\"128\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"444\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">about 4 rows</text><line class=\"lnd\" x1=\"378\" y1=\"146\" x2=\"240\" y2=\"146\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"308\" y=\"138\" font-size=\"11\" text-anchor=\"middle\">0.8.0+ fix</text><rect class=\"bxp\" x=\"100\" y=\"124\" width=\"136\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"168\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">Iterative scan</text><line class=\"lnd\" x1=\"160\" y1=\"122\" x2=\"160\" y2=\"76\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"444\" y=\"190\" font-size=\"11\" text-anchor=\"middle\">fewer than you asked</text><text class=\"ts\" x=\"168\" y=\"190\" font-size=\"11\" text-anchor=\"middle\">scan more until enough</text></svg>",
+ "diagram_caption": "pgvector filters after the approximate scan, so a filtered top 10 can return about 4 rows. Iterative scans keep going.",
+ "worked": {
+  "title": "Move a pgvector search to Oracle 26ai",
+  "steps": [
+   {
+    "say": "Create the table. The `VECTOR(768, FLOAT32)` type fixes the length, so a vector from the wrong model fails at insert, and never gets into search. The relational columns sit right beside it.",
+    "code": "CREATE TABLE help_chunks (\n  id        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  source    VARCHAR2(200) NOT NULL,\n  product   VARCHAR2(50)  NOT NULL,\n  content   CLOB NOT NULL,\n  embedding VECTOR(768, FLOAT32) NOT NULL\n);\n",
+    "lang": "sql"
+   },
+   {
+    "say": "Write the exact search first. It is the source of truth, and it is fast enough for a few thousand rows. The filter and the vector search share one statement, the same way that pgvector users write it.",
+    "code": "SELECT source, VECTOR_DISTANCE(embedding, :qv, COSINE) AS dist\nFROM help_chunks\nWHERE product = 'autopay'\nORDER BY VECTOR_DISTANCE(embedding, :qv, COSINE)\nFETCH FIRST 5 ROWS ONLY;\n",
+    "lang": "sql"
+   },
+   {
+    "say": "Before any HNSW index, size the vector pool. `VECTOR_MEMORY_SIZE` starts at 0, so the index has no place to live. Ask the advisor for a size, and have your DBA set it."
+   },
+   {
+    "say": "Create the HNSW index with the same metric that the queries use. With a mismatch, Oracle skips the index and does not tell you.",
+    "code": "CREATE VECTOR INDEX help_chunks_hnsw ON help_chunks (embedding)\n  ORGANIZATION INMEMORY NEIGHBOR GRAPH\n  DISTANCE COSINE\n  WITH TARGET ACCURACY 90;\n",
+    "lang": "sql"
+   },
+   {
+    "say": "Switch the query to approximate, and check the plan for `VECTOR INDEX HNSW SCAN`. A filtered approximate query can return fewer than 5 rows, so your code must handle a short list.",
+    "code": "SELECT source\nFROM help_chunks\nWHERE product = 'autopay'\nORDER BY VECTOR_DISTANCE(embedding, :qv, COSINE)\nFETCH APPROX FIRST 5 ROWS ONLY WITH TARGET ACCURACY 90;\n",
+    "lang": "sql"
+   },
+   {
+    "say": "Compare the two answers on a few real questions. If the approximate top 5 shares 4 rows with the exact top 5, that is 80% accuracy. Decide if that is good enough before you go live."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "sql",
+   "title": "w05/pgvector_toy.sql",
+   "src": "-- w05/pgvector_toy.sql\n-- pgvector with 3-number vectors, so you can read every number.\n-- Start Postgres first with: make up\n-- Run: docker compose exec -T postgres psql -U course -d course < w05/pgvector_toy.sql\nCREATE EXTENSION IF NOT EXISTS vector;\nSELECT extversion FROM pg_extension WHERE extname = 'vector';   -- 0.8.7 or newer for real work\n\nDROP TABLE IF EXISTS toy_chunks;\nCREATE TABLE toy_chunks (\n  id        bigserial PRIMARY KEY,\n  source    text NOT NULL,\n  content   text NOT NULL,\n  embedding vector(3) NOT NULL\n);\n\nINSERT INTO toy_chunks (source, content, embedding) VALUES\n  ('autopay.md',   'AutoPay runs 2 days before the due date.', '[0.9, 0.1, 0.0]'),\n  ('late-fees.md', 'The late fee is $30.',                     '[0.1, 0.9, 0.1]'),\n  ('security.md',  'We never ask for your PIN.',               '[0.0, 0.2, 0.9]');\n\n-- HNSW index for cosine distance. The operator class must match the <=> operator.\nCREATE INDEX toy_chunks_hnsw ON toy_chunks USING hnsw (embedding vector_cosine_ops);\n\n-- 1. Nearest 2 chunks to a query vector. <=> is a DISTANCE: smaller = closer.\nSELECT source,\n       round((embedding <=> '[0.8, 0.3, 0.0]')::numeric, 3)       AS cosine_distance,\n       round((1 - (embedding <=> '[0.8, 0.3, 0.0]'))::numeric, 3) AS cosine_similarity\nFROM toy_chunks\nORDER BY embedding <=> '[0.8, 0.3, 0.0]'\nLIMIT 2;\n\n-- 2. Is the index used? Three rows are too few for the planner to bother,\n--    so forbid table scans for this session, then read each plan.\nSET enable_seqscan = off;\n-- Uses the index: ORDER BY the distance operator, ascending, with a LIMIT.\nEXPLAIN SELECT source FROM toy_chunks ORDER BY embedding <=> '[0.8, 0.3, 0.0]' LIMIT 2;\n-- No index: <-> is L2 distance, and the index was built for cosine.\nEXPLAIN SELECT source FROM toy_chunks ORDER BY embedding <-> '[0.8, 0.3, 0.0]' LIMIT 2;\n-- No index: ordering by a similarity expression, highest first.\nEXPLAIN SELECT source FROM toy_chunks ORDER BY 1 - (embedding <=> '[0.8, 0.3, 0.0]') DESC LIMIT 2;\nRESET enable_seqscan;\n",
+   "run": "docker compose exec -T postgres psql -U course -d course < w05/pgvector_toy.sql"
+  },
+  {
+   "lang": "sql",
+   "title": "w05/filter_demo.sql",
+   "src": "-- w05/filter_demo.sql\n-- See pgvector filter AFTER the approximate scan, then fix it. Random fake vectors only.\n-- Needs the course Postgres (make up). Step 3 needs pgvector 0.8.0 or newer; the course image has 0.8.7.\n-- Run: docker compose exec -T postgres psql -U course -d course < w05/filter_demo.sql\nCREATE EXTENSION IF NOT EXISTS vector;\nDROP TABLE IF EXISTS demo_chunks;\nCREATE TABLE demo_chunks (\n  id        bigserial PRIMARY KEY,\n  product   text NOT NULL,\n  embedding vector(16) NOT NULL\n);\n\n-- 10,000 random rows. About 10% are tagged 'autopay'.\nINSERT INTO demo_chunks (product, embedding)\nSELECT CASE WHEN random() < 0.1 THEN 'autopay' ELSE 'other' END,\n       (SELECT array_agg(random())::vector(16) FROM generate_series(1, 16) WHERE g > 0)\nFROM generate_series(1, 10000) AS g;\n\nCREATE INDEX demo_chunks_hnsw ON demo_chunks USING hnsw (embedding vector_cosine_ops);\nANALYZE demo_chunks;\n\n-- 1. Approximate search with a filter. You asked for 10 rows.\nSELECT count(*) AS rows_back_with_index\nFROM (SELECT id FROM demo_chunks\n      WHERE product = 'autopay'\n      ORDER BY embedding <=> (SELECT embedding FROM demo_chunks WHERE id = 1)   -- row 1 is the query\n      LIMIT 10) AS hits;\n\n-- 2. The same query as an exact search (index off), the source of truth.\nBEGIN;\nSET LOCAL enable_indexscan = off;\nSELECT count(*) AS rows_back_exact\nFROM (SELECT id FROM demo_chunks\n      WHERE product = 'autopay'\n      ORDER BY embedding <=> (SELECT embedding FROM demo_chunks WHERE id = 1)   -- row 1 is the query\n      LIMIT 10) AS hits;\nCOMMIT;\n\n-- 3. pgvector 0.8.0+: keep scanning the index until enough rows pass the filter.\nSET hnsw.iterative_scan = strict_order;\nSELECT count(*) AS rows_back_iterative\nFROM (SELECT id FROM demo_chunks\n      WHERE product = 'autopay'\n      ORDER BY embedding <=> (SELECT embedding FROM demo_chunks WHERE id = 1)   -- row 1 is the query\n      LIMIT 10) AS hits;\nRESET hnsw.iterative_scan;\n",
+   "run": "docker compose exec -T postgres psql -U course -d course < w05/filter_demo.sql"
+  },
+  {
+   "lang": "python",
+   "title": "w05/pg_store.py",
+   "src": "# w05/pg_store.py\n\"\"\"Store real embeddings in Postgres with pgvector, then search them.\nNeeds: make up (Postgres) and Ollama with nomic-embed-text. psycopg and pgvector are in the starter project.\nRun: uv run python w05/pg_store.py\n\"\"\"\nimport os\n\nimport numpy as np\nimport psycopg\nfrom pgvector.psycopg import register_vector\n\nfrom llm import embed\n\nDSN = os.getenv(\"DATABASE_URL\", \"postgresql://course:course@localhost:5432/course\")\nDIMS = 768   # nomic-embed-text. Use 1536 for text-embedding-3-small.\nNOTES = [\n    \"AutoPay runs 2 days before the due date.\",\n    \"Debit card payments cost $3 each.\",\n    \"Payments made after 8 pm Eastern post the next business day.\",\n]\nQUESTION = \"When will my automatic payment happen?\"\n\nwith psycopg.connect(DSN, autocommit=True) as conn:\n    conn.execute(\"CREATE EXTENSION IF NOT EXISTS vector\")\n    register_vector(conn)                      # lets psycopg send numpy arrays as vectors\n    conn.execute(f\"\"\"CREATE TABLE IF NOT EXISTS notes (\n        id        bigserial PRIMARY KEY,\n        content   text NOT NULL,\n        embedding vector({DIMS}) NOT NULL)\"\"\")\n    conn.execute(\"CREATE INDEX IF NOT EXISTS notes_hnsw ON notes USING hnsw (embedding vector_cosine_ops)\")\n    conn.execute(\"TRUNCATE notes\")\n\n    vectors = embed([\"search_document: \" + n for n in NOTES], provider=\"ollama\")\n    for note, vec in zip(NOTES, vectors):\n        conn.execute(\"INSERT INTO notes (content, embedding) VALUES (%s, %s)\", (note, np.array(vec)))\n\n    q = np.array(embed([\"search_query: \" + QUESTION], provider=\"ollama\")[0])\n    rows = conn.execute(\n        \"\"\"SELECT content, 1 - (embedding <=> %(q)s) AS similarity\n           FROM notes ORDER BY embedding <=> %(q)s LIMIT 2\"\"\",\n        {\"q\": q},\n    ).fetchall()\n\nprint(f\"Question: {QUESTION}\")\nfor content, similarity in rows:\n    print(f\"  {similarity:.3f}  {content}\")\n",
+   "run": "uv run python w05/pg_store.py"
+  },
+  {
+   "lang": "sql",
+   "title": "w05/oracle_vectors.sql",
+   "src": "-- w05/oracle_vectors.sql\n-- Oracle AI Vector Search (Oracle AI Database 26ai Free): the same toy search as pgvector_toy.sql.\n-- Start Oracle first with: make oracle   (the first start takes a minute or two)\n-- Run: docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_vectors.sql\n-- Written from the Oracle 26ai docs; check the AI Vector Search User's Guide for your release.\nSET LINESIZE 120\nSET PAGESIZE 50\nCOLUMN source FORMAT A16\n\nDROP TABLE IF EXISTS toy_chunks;\n\n-- 1. A VECTOR column: exactly 3 numbers stored as FLOAT32. A real table uses VECTOR(768, FLOAT32).\nCREATE TABLE toy_chunks (\n  id        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  source    VARCHAR2(200)  NOT NULL,\n  product   VARCHAR2(50)   NOT NULL,\n  content   VARCHAR2(4000) NOT NULL,\n  embedding VECTOR(3, FLOAT32) NOT NULL\n);\n\nINSERT INTO toy_chunks (source, product, content, embedding)\n  VALUES ('autopay.md', 'autopay', 'AutoPay runs 2 days before the due date.', '[0.9, 0.1, 0.0]');\nINSERT INTO toy_chunks (source, product, content, embedding)\n  VALUES ('late-fees.md', 'fees', 'The late fee is $30.', '[0.1, 0.9, 0.1]');\nINSERT INTO toy_chunks (source, product, content, embedding)\n  VALUES ('security.md', 'security', 'We never ask for your PIN.', '[0.0, 0.2, 0.9]');\nCOMMIT;\n\n-- 2. Exact search plus a normal relational filter, in one statement.\n--    VECTOR_DISTANCE returns a DISTANCE (smaller = closer). COSINE is also the default metric.\nSELECT source,\n       TO_CHAR(VECTOR_DISTANCE(embedding, TO_VECTOR('[0.8, 0.3, 0.0]'), COSINE), 'FM0.000') AS cosine_distance\nFROM toy_chunks\nWHERE product IN ('autopay', 'fees')\nORDER BY VECTOR_DISTANCE(embedding, TO_VECTOR('[0.8, 0.3, 0.0]'), COSINE)\nFETCH FIRST 2 ROWS ONLY;\n\n-- 3. Break it on purpose: a vector from \"another model\" has 4 numbers, not 3.\n--    Expect ORA-51803: the dimension count must match the column definition.\nINSERT INTO toy_chunks (source, product, content, embedding)\n  VALUES ('wrong-model.md', 'fees', 'Embedded by a different model.', '[0.1, 0.2, 0.3, 0.4]');\nROLLBACK;\n",
+   "run": "docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_vectors.sql"
+  },
+  {
+   "lang": "sql",
+   "title": "w05/oracle_index.sql",
+   "src": "-- w05/oracle_index.sql\n-- Oracle vector indexes on 2,000 random fake vectors, and the vector pool trap.\n-- Needs: make oracle. Run: docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_index.sql\n-- Written from the Oracle 26ai docs; plans vary by release.\nSET LINESIZE 150\nSET PAGESIZE 100\n\nDROP TABLE IF EXISTS toy_many;\nCREATE TABLE toy_many (\n  id        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  embedding VECTOR(3, FLOAT32) NOT NULL\n);\nINSERT INTO toy_many (embedding)\nSELECT TO_VECTOR('[' || TO_CHAR(DBMS_RANDOM.VALUE, 'FM0.0000') || ','\n                     || TO_CHAR(DBMS_RANDOM.VALUE, 'FM0.0000') || ','\n                     || TO_CHAR(DBMS_RANDOM.VALUE, 'FM0.0000') || ']')\nFROM dual CONNECT BY LEVEL <= 2000;\nCOMMIT;\n\n-- 1. HNSW lives in the vector pool. VECTOR_MEMORY_SIZE is 0 by default,\n--    so on a fresh database expect ORA-51962 (the vector memory area is out of space).\nCREATE VECTOR INDEX toy_many_hnsw ON toy_many (embedding)\n  ORGANIZATION INMEMORY NEIGHBOR GRAPH\n  DISTANCE COSINE\n  WITH TARGET ACCURACY 90;\n\n-- 2. IVF keeps its partitions on disk, so it builds without the vector pool.\nCREATE VECTOR INDEX toy_many_ivf ON toy_many (embedding)\n  ORGANIZATION NEIGHBOR PARTITIONS\n  DISTANCE COSINE\n  WITH TARGET ACCURACY 90;\n\n-- 3. An approximate query with the SAME metric as the index. Read its plan:\n--    IVF use shows up as tables named VECTOR$...$IVF_FLAT_CENTROIDS (HNSW use as VECTOR INDEX HNSW SCAN).\nEXPLAIN PLAN FOR\nSELECT id FROM toy_many\nORDER BY VECTOR_DISTANCE(embedding, TO_VECTOR('[0.8, 0.3, 0.0]'), COSINE)\nFETCH APPROX FIRST 5 ROWS ONLY WITH TARGET ACCURACY 90;\nSELECT plan_table_output FROM TABLE(DBMS_XPLAN.DISPLAY(format => 'BASIC'));\n",
+   "run": "docker compose exec -T oracle sqlplus -s course/course@FREEPDB1 < w05/oracle_index.sql"
+  }
+ ],
+ "kotlin": "On the JVM, LangChain4j has a store for each database. Their defaults differ, so read them before you trust them:\n\n- `PgVectorEmbeddingStore` builds no index unless you set `useIndex(true)`. Then it builds IVFFlat, which needs `indexListSize`. It uses cosine, and it also offers a `HYBRID` search mode.\n- `OracleEmbeddingStore` needs a pooled `DataSource`. Its docs show IVF and JSON metadata indexes, and no HNSW builder, so create HNSW yourself in SQL.\n- The `PgVectorStore` of Spring AI uses HNSW and cosine by default, but `initialize-schema` is now false. Its Oracle store builds no index by default.\n\nWith plain JDBC on Oracle, bind a `FloatArray` with `OracleType.VECTOR_FLOAT32`. The `setObject` call with two arguments does not work for vectors. If you move to a dedicated engine later, Spring AI ships stores for Qdrant, Milvus and Pinecone, and LangChain4j covers Qdrant and Milvus too. Check the current Oracle JDBC and LangChain4j docs.\n\n```kotlin\nval sql = \"\"\"\n    SELECT source FROM help_chunks\n    WHERE product = ?\n    ORDER BY VECTOR_DISTANCE(embedding, ?, COSINE)\n    FETCH FIRST 5 ROWS ONLY\n\"\"\".trimIndent()\ndataSource.connection.use { conn ->\n    conn.prepareStatement(sql).use { ps ->\n        ps.setString(1, \"autopay\")\n        ps.setObject(2, queryVector, OracleType.VECTOR_FLOAT32)   // queryVector: FloatArray\n        ps.executeQuery().use { rs -> while (rs.next()) println(rs.getString(\"source\")) }\n    }\n}\n```",
+ "mistake": "The usual mistake: you think that an index is used because you created one. In pgvector, the query must order by the matching distance operator, ascending, with a LIMIT. In Oracle, the query metric must match the index metric, and HNSW needs a vector pool first. Read the plan before and after, and compare the results with an exact search.",
+ "tie_in": "An ANN index behaves like a read replica or a cache. It is fast and usually right, and you measure its drift (recall) against the source of truth, which is exact search. Oracle also lets one statement combine a filter in the payments style, such as product and effective date, with `VECTOR_DISTANCE`.",
+ "task": {
+  "title": "Search vectors in Postgres, then map it to Oracle",
+  "steps": [
+   "Start Postgres with `make up`, then run `w05/pgvector_toy.sql` with the `docker compose exec` line from its header. Check that the version is 0.8.7 or newer.",
+   "Change the query vector to `[0.0, 0.1, 1.0]`. Predict the top row, then run it.",
+   "Find the three `EXPLAIN` outputs. Say which one uses the index, and why the other two do not.",
+   "Run `w05/filter_demo.sql` with the iterative scan off, as in the try box. Note how many rows the indexed query returns, against the exact and iterative ones.",
+   "Start the Ollama app, then run `uv run python w05/pg_store.py`.",
+   "Start Oracle with `make oracle`, run `w05/oracle_vectors.sql`, and match each statement to its pgvector twin.",
+   "Run `w05/oracle_index.sql`, and explain why one index failed and the other built.",
+   "Commit your work: `git add -A && git commit -m \"w05d4\"`."
+  ],
+  "hints": [
+   "The index serves only the operator class that it was built with, and only in ascending order.",
+   "The numbers of the demo change between runs, because its vectors are random. Look at whether they reach 10.",
+   "If Oracle does not start, see the Oracle note in the setup lesson. You can still read the Oracle SQL, and do the rest with Postgres."
+  ],
+  "done_when": "`pg_store.py` prints the AutoPay note first, and Oracle returns the same two toy distances as pgvector. You can also explain why the filtered query returned fewer than 10 rows with the iterative scan off."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how vector search works in Postgres and in Oracle. Name one trap in each, and mention distances and the index.",
+  "answer": "In pgvector, you store a `vector(n)` column and order by a distance operator such as `<=>`, where smaller means closer. An HNSW index makes that fast, and approximate. The trap is that a WHERE filter runs after the approximate scan, so a filtered top 10 can return only a few rows. Iterative scans fix it, and version 1.0 turns them on for HNSW. In Oracle 26ai, you use a `VECTOR(n, FLOAT32)` column and `ORDER BY VECTOR_DISTANCE`, and `FETCH APPROX` uses an HNSW index. The traps there are a vector pool that starts at zero, and a metric mismatch that quietly turns off the index."
+ },
+ "recap": [
+  "A numpy array searches tens of thousands of vectors exactly in about a millisecond.",
+  "pgvector: `vector(n)`, distance operators, HNSW or IVFFlat. Run 0.8.7 or newer.",
+  "The index is used only for `ORDER BY` a matching distance operator, ascending, with a `LIMIT`.",
+  "pgvector filters after the approximate scan. Use iterative scans (on by default for HNSW since 1.0), partial indexes or partitions.",
+  "Oracle 26ai: `VECTOR(768, FLOAT32)`, `VECTOR_DISTANCE`, `FETCH APPROX`, and HNSW in a vector pool that starts at 0.",
+  "In Oracle, a query metric that differs from the index metric means an exact search."
+ ],
+ "check": [
+  {
+   "q": "Your pgvector index uses `vector_cosine_ops`, but your query orders by `<->`. What happens?",
+   "options": [
+    "Postgres converts the query to cosine and uses the index",
+    "The query fails with an operator error at plan time",
+    "Postgres cannot use the index, and scans every row",
+    "Rows come back in random order from the index"
+   ],
+   "answer": 2,
+   "why": "An index serves only the operator that its operator class was built for, so the planner falls back to a scan and a sort."
+  },
+  {
+   "q": "An Oracle HNSW index was built with `DISTANCE COSINE`. A query uses `VECTOR_DISTANCE(embedding, :qv, EUCLIDEAN)` with `FETCH APPROX`. What happens?",
+   "options": [
+    "Oracle skips the index, and runs an exact search",
+    "Oracle converts the index to Euclidean during the query",
+    "The query raises an error about the metric",
+    "The query uses the index with cosine scores"
+   ],
+   "answer": 0,
+   "why": "When the query metric conflicts with the index metric, Oracle does not use the index."
+  },
+  {
+   "q": "On a fresh 26ai dev database, `CREATE VECTOR INDEX ... ORGANIZATION INMEMORY NEIGHBOR GRAPH` does not work. What is the likely cause?",
+   "options": [
+    "The table has a primary key, which HNSW cannot use",
+    "COSINE is not a valid metric for an HNSW index",
+    "The vectors are FLOAT32, and HNSW needs FLOAT64",
+    "`VECTOR_MEMORY_SIZE` is still at its default of 0"
+   ],
+   "answer": 3,
+   "why": "HNSW indexes live in the vector pool, and its size is 0 by default until someone sets it."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "Two interview questions come up often, and now you can give good answers to both.\n\n\"pgvector or a dedicated vector database?\" For a Postgres or Oracle shop with up to about 10 million vectors, keep the vectors next to the data. You keep transactions and joins, and there is one backup story. Move to a dedicated store when you hit one of these:\n\n- billions of vectors\n- heavy filtering across many tenants, where one shared index hurts the recall of every tenant\n- index rebuilds that take too long for your release cycle\n\nThe dedicated options fall into two groups:\n\n- Engines that you run yourself. [Qdrant 1.19](https://qdrant.tech/blog/qdrant-1.19.x/) (August 2026) added 4-bit vector storage and memory tiers. [Milvus 3.0](https://github.com/milvus-io/milvus/releases) came out in July 2026.\n- Managed services. [Pinecone](https://docs.pinecone.io/guides/get-started/overview) gives each tenant a namespace, and offers hybrid search and reranking. [Qdrant Cloud](https://qdrant.tech/documentation/cloud/) runs Qdrant for you on AWS, GCP or Azure. [Amazon S3 Vectors](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-vectors-generally-available/) holds up to 2 billion vectors per index at low cost, and frequent queries take about 100 milliseconds.\n\nFiltering across many tenants is where engines differ most. [The Qdrant guide](https://qdrant.tech/documentation/guides/multiple-partitions/) keeps all tenants in one collection with a tenant index, and moves big tenants to their own shards.\n\nName the workload before you name a product. w05d9 maps each workload to a store, and does the memory math behind each choice.\n\nA dedicated store adds a second system, so count the cost before you switch:\n\n- Every insert, update and delete must reach both stores, like a dual write.\n- Access rules and retention rules must be copied over and kept in step.\n- It needs its own backups, monitoring and security review.\n- A managed service removes the servers, and it does not remove this sync work.\n\n\"HNSW or IVF?\" Give the trade-off, then decide:\n\n- HNSW has a better balance of speed and recall, and it can start on an empty table. It builds slower, and it uses more memory. In Oracle, that memory is the vector pool.\n- IVF builds faster, and it uses less memory. It needs data before you build it, and you must tune probes. Before pgvector 1.0, the default is 1, which is too low.\n\nScale changes the numbers, so do the storage math out loud. One million chunks at 768 dimensions is about 3.1 GB as a pgvector `vector`, or about 1.5 GB as `halfvec`. The 1 millisecond of Woolf for 32,000 vectors grows about in step with size, to about 33 milliseconds for a million by brute force. That is still fine for an internal bot, so exact search is a sound first step.\n\npgvector has two more tricks for size:\n\n- Binary quantization stores each number as one bit. You take the top 20 by Hamming distance, then rerank those with `<=>` on the full vectors.\n- An expression index on a `halfvec` cast keeps full vectors in the table, and a copy of half the size in the index.\n\nOracle has its own options:\n\n- `QUANTIZATION SCALAR COMPRESSION RATIO` shrinks an HNSW index.\n- An `OFFLOAD_URL` clause can push index builds to a GPU.\n- After a restart, HNSW indexes reload from checkpoints.\n- Size the vector pool with the advisor, and watch `V$VECTOR_MEMORY_POOL` as data grows.\n\nOne honest gap. The Oracle store of LangChain4j documents IVF indexes only, and Spring AI documents its Oracle store against 23ai. If you build on 26ai from the JVM, expect to write some index SQL yourself."
+ },
+ "sources": [
+  {
+   "title": "pgvector README (GitHub)",
+   "url": "https://github.com/pgvector/pgvector"
+  },
+  {
+   "title": "VECTOR_DISTANCE (Oracle SQL reference, 26ai)",
+   "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html"
+  },
+  {
+   "title": "Approximate similarity search using vector indexes (Oracle 26ai)",
+   "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html"
+  },
+  {
+   "title": "VECTOR_MEMORY_SIZE (Oracle reference, 26ai)",
+   "url": "https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/VECTOR_MEMORY_SIZE.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d3",
+   "idea": "An embedding model turns each chunk into a vector of fixed length, such as 768 numbers. On vectors of length 1, the dot product equals cosine similarity."
+  },
+  {
+   "id": "w02d4",
+   "idea": "Cosine similarity scores how closely two vectors point the same way, where 1 means the same direction."
+  },
+  {
+   "id": "w05d1",
+   "idea": "In RAG, the retriever finds the few chunks closest to the question, and puts them in the prompt."
+  },
+  {
+   "id": "w00s",
+   "idea": "The course runs its databases in containers, packaged programs that run in isolation. `make up` starts Postgres, and Oracle starts only when you ask for it."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "When exact search is enough",
+   "How pgvector stores and ranks vectors",
+   "How an index follows neighbors",
+   "What an index misses, and how a filter makes it worse",
+   "How to prove that the index is used",
+   "What is different in Oracle"
+  ],
+  "steps": [
+   {
+    "t": "Compare with all of them",
+    "sec": 0,
+    "b": "Peter looks for a used ladder in a market with a million offers. Exact search compares his question with every offer, and it never misses. But that is 768 million multiplications for each question.",
+    "c": [
+     "insight",
+     "Key idea",
+     "With some thousand texts, exact search is fast enough, and it misses nothing."
+    ]
+   },
+   {
+    "t": "Vectors in a normal table",
+    "sec": 1,
+    "b": "Postgres keeps each offer as one row, with its text and its vector. A query sorts the rows by distance, and a smaller distance means a closer meaning. The same query can also keep only the region of Peter.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start with the database that you already run."
+    ]
+   },
+   {
+    "t": "Follow the neighbors",
+    "sec": 2,
+    "b": "An index links each offer to a few offers that are similar to it. The search starts at one offer, and goes to the neighbor that is closer. When no neighbor is closer, it stops, after only a few comparisons.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The index is fast, because it skips most of the rows."
+    ]
+   },
+   {
+    "t": "Fast, but it can miss",
+    "sec": 3,
+    "b": "The best ladder is in another place, and no error comes. With more candidates, the search finds it, but it takes more time. Then a filter keeps one region, and only about 4 of 40 candidates are left.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Check the row count of every filtered vector search."
+    ]
+   },
+   {
+    "t": "Prove that it is used",
+    "sec": 4,
+    "b": "An index helps Peter only if the query really uses it. With another distance than the index, Postgres reads every row. So read the query plan, and compare the rows with exact search.",
+    "c": [
+     "next",
+     "Rule",
+     "Order by the matching distance operator, ascending, with a LIMIT."
+    ]
+   },
+   {
+    "t": "The same search in Oracle",
+    "sec": 5,
+    "b": "The market can also run on Oracle, with the same kind of query. But its fast index lives in a memory pool, and that pool starts at zero. With another distance than the index, Oracle also reads every row, with no error.",
+    "c": [
+     "warn",
+     "The trap",
+     "Size the vector pool first, and look for the index in the plan."
+    ]
+   }
+  ]
+ },
+ "video": "w05d4-concept",
+ "lead": "Peter needs a used ladder for his apple trees. An online market finds good offers in a million at once, because it does not compare them all. So it can miss the best one, and no error comes.",
+ "form": "one-video"
+}

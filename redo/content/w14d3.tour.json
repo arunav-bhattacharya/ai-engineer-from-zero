@@ -1,0 +1,138 @@
+{
+ "lesson": "w14d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w14d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A run is not a request",
+   "beats": [
+    {
+     "text": "The interviewer asks Zoe for a platform that runs AI agents.",
+     "say": "The interviewer asks Zoe for a platform that runs A I agents."
+    },
+    {
+     "text": "One run makes many calls, and it can last for minutes."
+    },
+    {
+     "text": "It can also move money, so a small fault can cost a lot."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One agent run makes many calls. Plan for a crash in the middle."
+   ]
+  },
+  {
+   "title": "Workflow first",
+   "beats": [
+    {
+     "text": "Zoe does not send every request to an agent."
+    },
+    {
+     "text": "A request to pay the power bill has a fixed path, so plain code does it."
+    },
+    {
+     "text": "An agent uses about four times the tokens of a chat."
+    },
+    {
+     "text": "So only the hard requests go to the agent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with a fixed flow. Add an agent only where it pays."
+   ]
+  },
+  {
+   "title": "Crash, but charge once",
+   "beats": [
+    {
+     "text": "An agent pays a bill, and then it crashes before it saves the result."
+    },
+    {
+     "text": "After the restart, it reads its history and skips each finished step."
+    },
+    {
+     "text": "The open step runs again, and it sends the same key as before."
+    },
+    {
+     "text": "The payment service knows this key, so the customer pays only once."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Never put the attempt number in the key."
+   ]
+  },
+  {
+   "title": "Tools behind a gateway",
+   "beats": [
+    {
+     "text": "The agent never holds a real key to the payments."
+    },
+    {
+     "text": "Each call goes through one gateway, and code checks it there."
+    },
+    {
+     "text": "A web page can hide a trick for the agent."
+    },
+    {
+     "text": "So a person approves each payment before the money moves."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Untrusted input and the power to pay need a person who approves."
+   ]
+  },
+  {
+   "title": "Caps live in code",
+   "beats": [
+    {
+     "text": "Each step sends the full history again, so forty steps cost about four dollars."
+    },
+    {
+     "text": "Zoe puts a cap in code, before each call to the model."
+    },
+    {
+     "text": "With a cap of 50 cents, this run stops after step 13.",
+     "say": "With a cap of fifty cents, this run stops after step thirteen."
+    },
+    {
+     "text": "And each step goes into a trace, so she can replay the run."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model cannot stop the bill. Code can."
+   ]
+  },
+  {
+   "title": "Cite a real system",
+   "beats": [
+    {
+     "text": "At the end, Zoe names three real systems."
+    },
+    {
+     "text": "Spotify keeps its agent in a small box, and code checks the work."
+    },
+    {
+     "text": "Shopify gave its agent more than 50 tools, and its rules became a tangle.",
+     "say": "Shopify gave its agent more than fifty tools, and its rules became a tangle."
+    },
+    {
+     "text": "Anthropic uses many agents at once, but only for broad research."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Name a real system for each choice that you made."
+   ]
+  }
+ ]
+}

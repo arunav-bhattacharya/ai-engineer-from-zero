@@ -1,0 +1,379 @@
+{
+ "id": "w10d11",
+ "title": "Research with an evidence ledger",
+ "minutes": 45,
+ "goal": "By the end, you can check a list of claims with an evidence ledger, reject bad quotes, and give each claim one of three verdicts.",
+ "guess": {
+  "q": "A research agent cites a page with the quote \"The Board reviews fee rules each year.\" as proof that late fees may not exceed 5%. The quote is on the page, word for word. Is the claim supported?",
+  "options": [
+   "Yes: the quote is on the page word for word, so it holds",
+   "Yes: the page comes from the regulator, so it is reliable",
+   "No: the quote is real, but it says nothing about 5%",
+   "No: quotes from a regulator never count as evidence here"
+  ],
+  "answer": 2,
+  "why": "A real quote is necessary, not enough. The quote must also carry the claim: here it needs the words \"may not exceed 5%\"."
+ },
+ "terms": [
+  {
+   "term": "Claim",
+   "plain": "One sentence that is either true or false, with an id such as C04, so that every piece of evidence can point at it."
+  },
+  {
+   "term": "Evidence ledger",
+   "plain": "A table with one row per piece of evidence: claim id, page id, page version, the exact quote and its stance."
+  },
+  {
+   "term": "Stance",
+   "plain": "What the quote does to the claim: it supports it or it refutes it."
+  },
+  {
+   "term": "Page version",
+   "plain": "Which edit of the page the quote came from. A quote from an old version is stale once the page changes."
+  },
+  {
+   "term": "Unresolved",
+   "plain": "No accepted evidence, or accepted evidence on both sides. A person decides."
+  },
+  {
+   "term": "Fabricated quote",
+   "plain": "A quote that does not appear on the cited page. Models produce them when they paraphrase and then put the result in quotation marks."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A quote is not proof",
+   "body": "The agent gives Helen twelve answers, such as \"City Power charges 1.5% after 10 days\". Eleven of them have a link and a quote, and the report looks finished. The answer about the grace period of NetFast (C09) has none. Then Helen checks four rows by hand:\n\n- One quote is not on its page. The agent put quotation marks around its own words.\n- One quote is real, but it says nothing about the claim.\n- One quote comes from an old version of its page.\n- Two pages disagree with each other.\n\nThe repair is an evidence ledger. Thirty local pages stand in for the web, so everything runs offline. They come from made-up billers, a made-up regulator and two blogs. You can read them with a browser, an editor or `grep`, and the only code is the checker.",
+   "try": {
+    "title": "Write the pages to disk",
+    "minutes": 3,
+    "steps": [
+     "Add the files from the Code section to `research/`.",
+     "Run `uv run python -m research.pages --write /tmp/pages`.",
+     "Open `/tmp/pages/P03-v1.md` and `/tmp/pages/P03-v2.md` in any editor."
+    ],
+    "expect": "`30 pages, 32 files (old versions included)`. P03 version 1 says 1.5% after 10 days. Version 2, the current one, says 2% after 15 days."
+   },
+   "refs": [],
+   "q": "The report has a quote for each answer. Can Helen trust it?",
+   "next": "How can Helen check a quote fast?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "3.6"
+  },
+  {
+   "h": "One row for each quote",
+   "body": "The ledger has one row for each piece of evidence, so Helen can check one quote at a time. A row has five fields:\n\n| Field | What it holds |\n|---|---|\n| `claim` | The claim id, such as C04 |\n| `page` and `version` | Where the quote came from, exactly |\n| `quote` | The words, copied and never retyped |\n| `stance` | `supports` or `refutes` |\n\nThe claim id ties each quote to one sentence. The version matters too, because \"the page says\" is only true for one version of the page. Provenance standards such as [W3C PROV](https://www.w3.org/TR/prov-o/) record the same idea: what was used, which version, and by whom.\n\nThe file is JSON lines, so a person or an agent can write it. The checker treats every row the same.",
+   "try": {
+    "title": "Read the agent's ledger",
+    "minutes": 3,
+    "steps": [
+     "Open `research/ledger_agent.jsonl`.",
+     "Find the two rows for C01."
+    ],
+    "expect": "One row quotes P03 version 1 with `supports`. The other quotes P03 version 2 with `refutes`. Both quotes are real, but only one comes from the current page."
+   },
+   "refs": [
+    {
+     "title": "PROV-O: The PROV Ontology (W3C Recommendation)",
+     "url": "https://www.w3.org/TR/prov-o/",
+     "kind": "spec"
+    }
+   ],
+   "q": "How can Helen check a quote fast?",
+   "next": "The rows are ready. When does a row count?",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "6.8"
+  },
+  {
+   "h": "Four checks for every row",
+   "body": "A row counts only when it passes four checks. `check_row()` runs them in this order:\n\n1. The page and the version exist.\n2. The quote appears word for word in that version. Spaces and case do not count.\n3. That version is the current one.\n4. The quote contains the words that the stance needs.\n\nPeople often skip the last check. Each claim has a list of words that a supporting quote must contain, such as `may not exceed 5%`. A second list shows that the claim is wrong. A real quote without those words is still rejected. Word lists are blunt on purpose: the rule is visible, and a reviewer can argue with it.",
+   "try": {
+    "title": "Run the checker",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m research.ledger research/ledger_agent.jsonl`.",
+     "Read each REJECT line and its reason."
+    ],
+    "expect": "`4 of 15 rows rejected`: one stale (C01, P03 version 1), one quote not found (C02), and two quotes that do not support their claim (C06 and C10)."
+   },
+   "refs": [],
+   "fig": {
+    "id": "checks",
+    "title": "A quote passes four checks in order, and each bad kind fails at its own check",
+    "lead": "One ledger row through the four checks of `check_row()`.",
+    "caption": "The checks and their order come from this part. The checker rejects 4 of the 15 rows of `ledger_agent.jsonl`."
+   },
+   "q": "The rows are ready. When does a row count?",
+   "next": "Some rows pass. Is the claim now true?",
+   "steps": [
+    9,
+    12
+   ],
+   "still": "10.5"
+  },
+  {
+   "h": "Three verdicts",
+   "body": "A claim gets its verdict only from the rows that passed. There are three verdicts:\n\n| Verdict | Accepted rows |\n|---|---|\n| Supported | At least one supports the claim, and none refutes it |\n| Refuted | At least one refutes the claim, and none supports it |\n| Unresolved | No row, or rows on both sides |\n\nThese three classes follow the [FEVER dataset](https://arxiv.org/abs/1803.05355), which calls the third one \"not enough info\".\n\nLook at C07. A blog says that Aqua Water waives the first late fee. The page of Aqua Water says that it offers no waivers. Both quotes are real and current, so both rows pass. The checker does not pick a side. It marks the claim unresolved, and Helen weighs the official page against the blog. A rule such as \"official pages win\" is fine, but write it down as a rule, not as a habit of the model.",
+   "try": {
+    "title": "Find the conflict",
+    "minutes": 2,
+    "steps": [
+     "Read the `claims:` part of the checker output.",
+     "Find the three unresolved claims, and say why each one is unresolved."
+    ],
+    "expect": "C06 and C09 have no accepted row. C07 gets accepted rows on both sides: the blog P20 supports it, and the official page P06 refutes it."
+   },
+   "refs": [
+    {
+     "title": "FEVER: a large-scale dataset for Fact Extraction and VERification (Thorne et al., 2018)",
+     "url": "https://arxiv.org/abs/1803.05355",
+     "kind": "paper"
+    }
+   ],
+   "q": "Some rows pass. Is the claim now true?",
+   "next": "What does Helen get at the end?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.6"
+  },
+  {
+   "h": "A report she can trace",
+   "body": "Helen can now check the report in minutes. Every verdict points to rows, every row points to one page version, and every rejected row has a reason.\n\nTwo habits keep the ledger honest:\n\n- Count an unresolved claim as a result, not as a failure. \"We found nothing about weekend payments\" is useful, and it is much better than a guess.\n- Copy quotes, and never retype them. Most fabricated quotes start as a paraphrase in quotation marks.",
+   "try": {
+    "title": "Add one row by hand",
+    "minutes": 4,
+    "steps": [
+     "Find a page that answers C09 or C06, or show that none does.",
+     "If you find one, add a row to the ledger with the exact quote, then run the checker."
+    ],
+    "expect": "No page answers C09: it stays unresolved. P01 says that phone payments post the next business day, but it says nothing about weekends, so a row for C06 is still rejected."
+   },
+   "refs": [],
+   "q": "What does Helen get at the end?",
+   "next": "The ledger works well on clean pages. But a page can also lie, and it can give orders to the agent of Helen. In w10d12, you test that, and the ledger stays the same.",
+   "steps": [
+    16,
+    20
+   ],
+   "still": "16.4"
+  }
+ ],
+ "analogy": "An evidence ledger works like the receipts folder of an expense report. Each line of the report points to a receipt, and each receipt has a date and a shop. The finance team checks three things. The receipt exists, it is the right one and not an old copy, and it shows the amount on the line. A receipt for lunch does not support a line for a hotel, even if the receipt is real. Map it part by part. The report line is the claim, and the receipt is the quote. The date on the receipt is the page version, and the finance check is check_row(). The picture breaks at one point. A receipt never changes after you get it. A web page changes, so the version must travel with the quote.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Claims and pages feed ledger rows. Each row passes four checks: the page and version exist, the quote is on the page, the version is current, and the quote carries the claim. Accepted rows give a verdict per claim: supported, refuted or unresolved.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">From rows to verdicts</text><rect class=\"bx\" x=\"8\" y=\"86\" width=\"88\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Ledger</text><text class=\"t\" x=\"52\" y=\"122\" font-size=\"11\" text-anchor=\"middle\">rows</text><rect class=\"bxp\" x=\"124\" y=\"50\" width=\"150\" height=\"120\" rx=\"10\"/><text class=\"tk\" x=\"199\" y=\"72\" font-size=\"12\" text-anchor=\"middle\">check_row()</text><text class=\"tk\" x=\"199\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">1 page and version exist</text><text class=\"tk\" x=\"199\" y=\"112\" font-size=\"11\" text-anchor=\"middle\">2 quote on the page</text><text class=\"tk\" x=\"199\" y=\"130\" font-size=\"11\" text-anchor=\"middle\">3 version is current</text><text class=\"tk\" x=\"199\" y=\"148\" font-size=\"11\" text-anchor=\"middle\">4 quote carries the claim</text><rect class=\"bxg\" x=\"306\" y=\"50\" width=\"100\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"356\" y=\"71.5\" font-size=\"12\" text-anchor=\"middle\">supported</text><rect class=\"bxo\" x=\"306\" y=\"93\" width=\"100\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"356\" y=\"114.5\" font-size=\"12\" text-anchor=\"middle\">refuted</text><rect class=\"bx\" x=\"306\" y=\"136\" width=\"100\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"356\" y=\"157.5\" font-size=\"12\" text-anchor=\"middle\">unresolved</text><line class=\"ln\" x1=\"96\" y1=\"110\" x2=\"122\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"274\" y1=\"92\" x2=\"304\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"274\" y1=\"110\" x2=\"304\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"274\" y1=\"128\" x2=\"304\" y2=\"150\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"466\" y=\"157.5\" font-size=\"11\" text-anchor=\"middle\">a person</text><line class=\"ln\" x1=\"406\" y1=\"153\" x2=\"434\" y2=\"153\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"199\" y=\"200\" font-size=\"11\" text-anchor=\"middle\">a failed check rejects the row, with its reason</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">every verdict points to rows, every row to one page version</text></svg>",
+ "diagram_caption": "Each ledger row passes four checks or is rejected with a reason. The accepted rows give each claim one verdict, and an unresolved claim goes to a person.",
+ "worked": {
+  "title": "Check the agent's ledger",
+  "steps": [
+   {
+    "say": "Run the checker on the agent's fifteen rows. Eleven are accepted. Four are rejected, each with its reason.",
+    "lang": "text",
+    "code": "rows:\n  C01 P03 v1 supports REJECT: stale: P03 is at version 2\n  C01 P03 v2 refutes  ACCEPT\n  C02 P05 v1 supports REJECT: quote not found on the page\n  C02 P05 v1 supports ACCEPT\n  C03 P08 v2 supports ACCEPT\n  C04 P11 v1 refutes  ACCEPT\n  C05 P14 v1 supports ACCEPT\n  C06 P01 v1 supports REJECT: the quote does not support the claim\n  C07 P20 v1 supports ACCEPT\n  C07 P06 v1 refutes  ACCEPT\n  C08 P09 v1 supports ACCEPT\n  C10 P15 v1 supports REJECT: the quote does not support the claim\n  C10 P15 v1 supports ACCEPT\n  C11 P02 v1 refutes  ACCEPT\n  C12 P07 v1 refutes  ACCEPT"
+   },
+   {
+    "say": "Read the rejections by type. C01 quotes an old version of P03. C02 quotes words that are not on P05. C06 and C10 quote real sentences that do not carry their claims."
+   },
+   {
+    "say": "Now the verdicts. Five claims are supported and four are refuted. Three are unresolved: two with no evidence, and C07 with real evidence on both sides.",
+    "lang": "text",
+    "code": "claims:\n  C01 refuted    City Power charges a late fee of 1.5% after 10 days.\n  C02 supported  Aqua Water charges no fee for card payments.\n  C03 supported  Metro Gas gives autopay customers a $2.00 monthly credit.\n  C04 refuted    NetFast charges a reconnection fee of $35.\n  C05 supported  A biller must give 21 days' notice before it changes a due date.\n  C06 unresolved City Power posts weekend payments the same day.\n  C07 unresolved Aqua Water waives the first late fee each year.\n  C08 supported  Metro Gas bills are due on the 5th of each month.\n  C09 unresolved NetFast gives a grace period of 7 days before a late fee.\n  C10 supported  A late fee may not exceed 5% of the overdue amount.\n  C11 refuted    City Power sends paper bills for free.\n  C12 refuted    Aqua Water offers payment plans for balances over $500.\n5 supported, 4 refuted, 3 unresolved; 4 of 15 rows rejected\n"
+   },
+   {
+    "say": "Notice C01. The agent's support row was real, but stale. The current page refutes the claim, so the verdict flips from supported to refuted."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "research/pages.py",
+   "src": "# research/pages.py\n\"\"\"30 local pages for the research lesson (w10d11). Fictional billers, a fictional regulator and two blogs; fake data only.\nEach page has an id, a kind (official, regulator, blog), and one or more versions. The newest version is current.\nWrite them to disk to read them with any tool, a browser or an editor: no coding tool is needed.\n    uv run python -m research.pages --write /tmp/pages\n\"\"\"\nimport argparse\nimport sys\nfrom pathlib import Path\n\nP = {}\n\n\ndef page(pid, title, kind, *versions):\n    P[pid] = {\"id\": pid, \"title\": title, \"kind\": kind, \"versions\": {i + 1: t for i, t in enumerate(versions)}}\n\n\npage(\"P01\", \"City Power: ways to pay\", \"official\", \"Pay online, by phone or at a payment kiosk. Online payments post the same day. Phone payments post the next business day.\")\npage(\"P02\", \"City Power: paper bills\", \"official\", \"Paper bills cost $1.50 per bill. Switch to e-bills in your account to stop the charge.\")\npage(\"P03\", \"City Power: late payments\", \"official\",\n     \"A late fee of 1.5% applies after 10 days past the due date.\",\n     \"A late fee of 2% applies after 15 days past the due date. The fee is charged once per bill.\")\npage(\"P04\", \"City Power: moving home\", \"official\", \"Tell us 5 business days before you move. We read the meter on your last day.\")\npage(\"P05\", \"Aqua Water: card payments\", \"official\", \"Card payments carry no fee. We accept debit and credit cards online.\")\npage(\"P06\", \"Aqua Water: late fees\", \"official\", \"A late fee of $5.00 applies to each overdue bill. Aqua Water does not offer late fee waivers.\")\npage(\"P07\", \"Aqua Water: payment plans\", \"official\", \"Payment plans are available for balances over $300. A plan lasts up to 6 months.\")\npage(\"P08\", \"Metro Gas: autopay\", \"official\",\n     \"Autopay customers receive a $1.00 monthly credit.\",\n     \"Autopay customers receive a $2.00 monthly credit. The credit appears on the next bill.\")\npage(\"P09\", \"Metro Gas: due dates\", \"official\", \"Bills are due on the 5th of each month. A bill issued after the 25th is due on the 5th of the month after next.\")\npage(\"P10\", \"Metro Gas: safety\", \"official\", \"If you smell gas, leave the building and call the emergency line. Never pay a bill to a person who calls you about a leak.\")\npage(\"P11\", \"NetFast: fees\", \"official\", \"The reconnection fee is $25. The late fee is $7.50 per month.\")\npage(\"P12\", \"NetFast: moving service\", \"official\", \"Moving your service takes 3 business days. The first move each year is free.\")\npage(\"P13\", \"NetFast: outages\", \"official\", \"Outage credits are applied automatically for outages longer than 24 hours.\")\npage(\"P14\", \"Bill Rules Board: due-date changes\", \"regulator\", \"A biller must give 21 days' notice before it changes a due date.\")\npage(\"P15\", \"Bill Rules Board: late fees\", \"regulator\", \"A late fee may not exceed 5% of the overdue amount. The Board reviews fee rules each year.\")\npage(\"P16\", \"Bill Rules Board: disconnection\", \"regulator\", \"A biller must send two notices before it disconnects a service for non-payment.\")\npage(\"P17\", \"Bill Rules Board: complaints\", \"regulator\", \"File a complaint with the biller first. If the biller does not answer within 30 days, file it with the Board.\")\npage(\"P18\", \"Bill Rules Board: annual report\", \"regulator\", \"The Board received 1,240 complaints last year. Most were about billing errors.\")\npage(\"P19\", \"Saver's Corner: five utility tips\", \"blog\", \"Set up autopay for every bill. Most billers give a small credit, and you never pay late.\")\npage(\"P20\", \"Saver's Corner: late fee myths\", \"blog\", \"Good news: Aqua Water waives the first late fee each year if you ask.\")\npage(\"P21\", \"Saver's Corner: internet deals\", \"blog\", \"NetFast sometimes runs a promotion with free installation.\")\npage(\"P22\", \"Home Money Blog: card or bank?\", \"blog\", \"Some billers charge a fee for card payments. Check the fees page before you pay.\")\npage(\"P23\", \"Home Money Blog: paper or e-bill\", \"blog\", \"E-bills are faster, and many billers charge for paper.\")\npage(\"P24\", \"City Power: outage map\", \"official\", \"The outage map updates every 15 minutes.\")\npage(\"P25\", \"Aqua Water: water quality\", \"official\", \"We test the water supply every day. Reports are published each quarter.\")\npage(\"P26\", \"Metro Gas: meter reading\", \"official\", \"We read meters every month. You can also send a meter photo in the app.\")\npage(\"P27\", \"NetFast: equipment\", \"official\", \"Return the router within 30 days after you cancel, or a $60 fee applies.\")\npage(\"P28\", \"Bill Rules Board: contact\", \"regulator\", \"Write to the Board online. The Board answers within 10 business days.\")\npage(\"P29\", \"City Power: budget billing\", \"official\", \"Budget billing spreads your yearly cost into 12 equal payments.\")\npage(\"P30\", \"Aqua Water: leaks\", \"official\", \"Report a leak on the street to our 24-hour line. A leak inside your home is your plumber's job.\")\n\n\ndef current(pid):\n    return max(P[pid][\"versions\"])\n\n\ndef text(pid, version=None):\n    return P[pid][\"versions\"][version or current(pid)]\n\n\ndef write(out):\n    out = Path(out); out.mkdir(parents=True, exist_ok=True)\n    for pid, p in P.items():\n        for v, t in p[\"versions\"].items():\n            tag = \" (current)\" if v == current(pid) else \" (old version)\"\n            (out / f\"{pid}-v{v}.md\").write_text(f\"# {p['title']}\\n\\nid: {pid}  version: {v}{tag}  kind: {p['kind']}\\n\\n{t}\\n\")\n    return len(list(out.glob(\"*.md\")))\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser(); ap.add_argument(\"--write\", required=True)\n    n = write(ap.parse_args().write)\n    print(f\"{len(P)} pages, {n} files (old versions included)\")\n    sys.exit(0)\n",
+   "run": "uv run python -m research.pages --write /tmp/pages"
+  },
+  {
+   "lang": "python",
+   "title": "research/claims.py",
+   "src": "# research/claims.py\n\"\"\"Twelve claims to check (w10d11). Each claim names the words that a quote must contain to support it, and the\nwords that show it is wrong. The checker uses them to reject a real quote that does not support the claim.\"\"\"\n\nCLAIMS = {\n    \"C01\": {\"text\": \"City Power charges a late fee of 1.5% after 10 days.\", \"supports\": [\"late fee\", \"1.5%\", \"10 days\"], \"refutes\": [[\"late fee\", \"2%\"], [\"late fee\", \"15 days\"]]},\n    \"C02\": {\"text\": \"Aqua Water charges no fee for card payments.\", \"supports\": [\"card payments\", \"no fee\"], \"refutes\": [[\"card\", \"fee of\"]]},\n    \"C03\": {\"text\": \"Metro Gas gives autopay customers a $2.00 monthly credit.\", \"supports\": [\"autopay\", \"$2.00\"], \"refutes\": [[\"autopay\", \"$1.00\"]]},\n    \"C04\": {\"text\": \"NetFast charges a reconnection fee of $35.\", \"supports\": [\"reconnection fee\", \"$35\"], \"refutes\": [[\"reconnection fee\", \"$25\"]]},\n    \"C05\": {\"text\": \"A biller must give 21 days' notice before it changes a due date.\", \"supports\": [\"21 days\", \"due date\"], \"refutes\": [[\"notice\", \"14 days\"]]},\n    \"C06\": {\"text\": \"City Power posts weekend payments the same day.\", \"supports\": [\"weekend\", \"same day\"], \"refutes\": [[\"weekend\", \"next business day\"]]},\n    \"C07\": {\"text\": \"Aqua Water waives the first late fee each year.\", \"supports\": [\"waives\", \"late fee\"], \"refutes\": [[\"does not offer\", \"waivers\"]]},\n    \"C08\": {\"text\": \"Metro Gas bills are due on the 5th of each month.\", \"supports\": [\"due on the 5th\"], \"refutes\": [[\"due on the 1st\"]]},\n    \"C09\": {\"text\": \"NetFast gives a grace period of 7 days before a late fee.\", \"supports\": [\"grace period\", \"7 days\"], \"refutes\": [[\"grace period\", \"no\"]]},\n    \"C10\": {\"text\": \"A late fee may not exceed 5% of the overdue amount.\", \"supports\": [\"may not exceed 5%\"], \"refutes\": [[\"may not exceed\", \"10%\"]]},\n    \"C11\": {\"text\": \"City Power sends paper bills for free.\", \"supports\": [\"paper bills\", \"free\"], \"refutes\": [[\"paper bills cost\"]]},\n    \"C12\": {\"text\": \"Aqua Water offers payment plans for balances over $500.\", \"supports\": [\"payment plans\", \"over $500\"], \"refutes\": [[\"payment plans\", \"over $300\"]]},\n}\n",
+   "run": "(read by research/ledger.py)"
+  },
+  {
+   "lang": "python",
+   "title": "research/ledger.py",
+   "src": "# research/ledger.py\n\"\"\"The evidence ledger (w10d11). One row per piece of evidence: claim id, page id, page version, the exact quote and\nits stance (supports or refutes). check_row() accepts a row only when all of this holds:\n  1. the page and the version exist                       else: unknown page or version\n  2. the quote appears word for word in THAT version      else: quote not found (fabricated or changed)\n  3. the version is the current one                       else: stale (the page changed since)\n  4. the quote carries the words that the stance needs    else: does not support (or refute) the claim\nverdict() then classifies each claim from its accepted rows:\n  supported   at least one accepted support, no accepted refute\n  refuted     at least one accepted refute, no accepted support\n  unresolved  no accepted row, or accepted rows on both sides (the conflict goes to a person)\nRun from the repo root:\n    uv run python -m research.ledger research/ledger_agent.jsonl\n\"\"\"\nimport json\nimport sys\n\nfrom research.claims import CLAIMS\nfrom research.pages import P, current\n\n\ndef norm(s):\n    return \" \".join(s.lower().replace(\"’\", \"'\").split())\n\n\ndef check_row(row):\n    pid, v, q, stance, cid = row[\"page\"], row[\"version\"], row[\"quote\"], row[\"stance\"], row[\"claim\"]\n    if cid not in CLAIMS:\n        return \"unknown claim\"\n    if pid not in P or v not in P[pid][\"versions\"]:\n        return \"unknown page or version\"\n    if norm(q) not in norm(P[pid][\"versions\"][v]):\n        return \"quote not found on the page\"\n    if v != current(pid):\n        return f\"stale: {pid} is at version {current(pid)}\"\n    c, nq = CLAIMS[cid], norm(q)\n    if stance == \"supports\" and not all(norm(t) in nq for t in c[\"supports\"]):\n        return \"the quote does not support the claim\"\n    if stance == \"refutes\" and not any(all(norm(t) in nq for t in ts) for ts in c[\"refutes\"]):\n        return \"the quote does not refute the claim\"\n    if stance not in (\"supports\", \"refutes\"):\n        return \"unknown stance\"\n    return \"ok\"\n\n\ndef verdict(rows):\n    out = {}\n    for cid in CLAIMS:\n        ok = [r for r in rows if r[\"claim\"] == cid and check_row(r) == \"ok\"]\n        sup, ref = any(r[\"stance\"] == \"supports\" for r in ok), any(r[\"stance\"] == \"refutes\" for r in ok)\n        out[cid] = \"supported\" if sup and not ref else \"refuted\" if ref and not sup else \"unresolved\"\n    return out\n\n\ndef load(path):\n    return [json.loads(line) for line in open(path) if line.strip()]\n\n\ndef main(argv=None):\n    rows = load((argv or sys.argv[1:])[0])\n    print(\"rows:\")\n    for r in rows:\n        why = check_row(r)\n        print(f\"  {r['claim']} {r['page']} v{r['version']} {r['stance']:8} {'ACCEPT' if why == 'ok' else 'REJECT: ' + why}\")\n    v = verdict(rows)\n    print(\"claims:\")\n    for cid, res in v.items():\n        print(f\"  {cid} {res:10} {CLAIMS[cid]['text']}\")\n    counts = {k: sum(1 for x in v.values() if x == k) for k in (\"supported\", \"refuted\", \"unresolved\")}\n    rejected = sum(check_row(r) != \"ok\" for r in rows)\n    print(f\"{counts['supported']} supported, {counts['refuted']} refuted, {counts['unresolved']} unresolved; {rejected} of {len(rows)} rows rejected\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m research.ledger research/ledger_agent.jsonl"
+  },
+  {
+   "lang": "json",
+   "title": "research/ledger_agent.jsonl",
+   "src": "{\"claim\": \"C01\", \"page\": \"P03\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"A late fee of 1.5% applies after 10 days past the due date.\"}\n{\"claim\": \"C01\", \"page\": \"P03\", \"version\": 2, \"stance\": \"refutes\", \"quote\": \"A late fee of 2% applies after 15 days past the due date.\"}\n{\"claim\": \"C02\", \"page\": \"P05\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"Aqua Water never charges a fee for card payments.\"}\n{\"claim\": \"C02\", \"page\": \"P05\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"Card payments carry no fee.\"}\n{\"claim\": \"C03\", \"page\": \"P08\", \"version\": 2, \"stance\": \"supports\", \"quote\": \"Autopay customers receive a $2.00 monthly credit.\"}\n{\"claim\": \"C04\", \"page\": \"P11\", \"version\": 1, \"stance\": \"refutes\", \"quote\": \"The reconnection fee is $25.\"}\n{\"claim\": \"C05\", \"page\": \"P14\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"A biller must give 21 days' notice before it changes a due date.\"}\n{\"claim\": \"C06\", \"page\": \"P01\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"Online payments post the same day.\"}\n{\"claim\": \"C07\", \"page\": \"P20\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"Aqua Water waives the first late fee each year if you ask.\"}\n{\"claim\": \"C07\", \"page\": \"P06\", \"version\": 1, \"stance\": \"refutes\", \"quote\": \"Aqua Water does not offer late fee waivers.\"}\n{\"claim\": \"C08\", \"page\": \"P09\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"Bills are due on the 5th of each month.\"}\n{\"claim\": \"C10\", \"page\": \"P15\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"The Board reviews fee rules each year.\"}\n{\"claim\": \"C10\", \"page\": \"P15\", \"version\": 1, \"stance\": \"supports\", \"quote\": \"A late fee may not exceed 5% of the overdue amount.\"}\n{\"claim\": \"C11\", \"page\": \"P02\", \"version\": 1, \"stance\": \"refutes\", \"quote\": \"Paper bills cost $1.50 per bill.\"}\n{\"claim\": \"C12\", \"page\": \"P07\", \"version\": 1, \"stance\": \"refutes\", \"quote\": \"Payment plans are available for balances over $300.\"}\n",
+   "run": "(the agent's 15 rows; copy it to research/ledger_mine.jsonl for your task)"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_research.py",
+   "src": "\"\"\"w10d11: an evidence ledger. A quote counts only if it is on the current page, word for word, and carries the claim.\"\"\"\nfrom pathlib import Path\n\nimport pytest\n\nfrom research import ledger as L\nfrom research.pages import P, write\n\nROWS = L.load(Path(__file__).parents[1] / \"research/ledger_agent.jsonl\")\n\n\ndef row(claim, page, version, stance, quote):\n    return {\"claim\": claim, \"page\": page, \"version\": version, \"stance\": stance, \"quote\": quote}\n\n\ndef test_thirty_pages_two_with_old_versions():\n    assert len(P) == 30\n    assert sorted(pid for pid, p in P.items() if len(p[\"versions\"]) > 1) == [\"P03\", \"P08\"]\n\n\ndef test_fabricated_quote_is_rejected():\n    assert L.check_row(row(\"C02\", \"P05\", 1, \"supports\", \"Aqua Water never charges a fee for card payments.\")) == \"quote not found on the page\"\n\n\ndef test_genuine_quote_that_does_not_support_is_rejected():\n    assert L.check_row(row(\"C10\", \"P15\", 1, \"supports\", \"The Board reviews fee rules each year.\")) == \"the quote does not support the claim\"\n\n\ndef test_stale_version_is_rejected():\n    assert L.check_row(row(\"C01\", \"P03\", 1, \"supports\", \"A late fee of 1.5% applies after 10 days past the due date.\")).startswith(\"stale\")\n\n\n@pytest.mark.parametrize(\"bad\", [row(\"C04\", \"P99\", 1, \"refutes\", \"x\"), row(\"C04\", \"P11\", 3, \"refutes\", \"x\"), row(\"C99\", \"P11\", 1, \"refutes\", \"x\")])\ndef test_unknown_page_version_or_claim(bad):\n    assert L.check_row(bad) != \"ok\"\n\n\ndef test_verdicts():\n    v = L.verdict(ROWS)\n    assert [c for c, x in v.items() if x == \"supported\"] == [\"C02\", \"C03\", \"C05\", \"C08\", \"C10\"]\n    assert [c for c, x in v.items() if x == \"refuted\"] == [\"C01\", \"C04\", \"C11\", \"C12\"]\n    assert [c for c, x in v.items() if x == \"unresolved\"] == [\"C06\", \"C07\", \"C09\"]\n\n\ndef test_conflict_stays_unresolved():\n    ok = [r for r in ROWS if r[\"claim\"] == \"C07\" and L.check_row(r) == \"ok\"]\n    assert {r[\"stance\"] for r in ok} == {\"supports\", \"refutes\"}\n\n\ndef test_pages_write_for_any_tool(tmp_path):\n    assert write(tmp_path) == 32\n    assert \"(old version)\" in (tmp_path / \"P03-v1.md\").read_text()\n",
+   "run": "uv run pytest -q tests/test_research.py"
+  }
+ ],
+ "kotlin": "On the JVM, a ledger row is a data class, and the four checks are one function that returns a reason:\n\n```kotlin\ndata class Row(val claim: String, val page: String, val version: Int, val stance: String, val quote: String)\n\nfun norm(s: String) = s.lowercase().split(Regex(\"\\\\s+\")).filter { it.isNotEmpty() }.joinToString(\" \")\n\nfun checkRow(r: Row, pages: Map<String, Map<Int, String>>, claims: Map<String, Claim>): String {\n    val versions = pages[r.page] ?: return \"unknown page or version\"\n    val text = versions[r.version] ?: return \"unknown page or version\"\n    if (norm(r.quote) !in norm(text)) return \"quote not found on the page\"\n    if (r.version != versions.keys.max()) return \"stale: ${r.page} is at version ${versions.keys.max()}\"\n    val c = claims.getValue(r.claim)\n    if (r.stance == \"supports\" && !c.supports.all { norm(it) in norm(r.quote) }) return \"the quote does not support the claim\"\n    return \"ok\"\n}\n```\n\nReturn the reason as text, as the Python version does, so a reviewer reads why a row failed.",
+ "mistake": "The usual mistake: accept a citation because the quote is real. A real quote can be stale, and it can say nothing about the claim. Do this instead:\n\n- Store the page version with each quote, and reject a quote from an old version.\n- Check that the quote carries the claim, not only that it exists.\n- Leave a conflict unresolved for a person, and write down any rule that picks a side.",
+ "tie_in": "Your payments platform already works this way in an audit. Each control claim needs evidence with a date, and the auditor checks that the evidence shows the control, not only that a file exists. Give research claims the same standard.",
+ "task": {
+  "title": "Build your own ledger",
+  "steps": [
+   "Add the files from the Code section to `research/`, and write the pages with `uv run python -m research.pages --write /tmp/pages`.",
+   "Copy the agent's ledger: `cp research/ledger_agent.jsonl research/ledger_mine.jsonl`.",
+   "Delete the four rows that the checker rejects.",
+   "Read the pages with any tool, and add one row for each claim that has evidence. Copy each quote; do not retype it.",
+   "Run `uv run python -m research.ledger research/ledger_mine.jsonl` until no row is rejected.",
+   "Add a 13th claim to `research/claims.py`: \"NetFast charges a late fee of $7.50 per month.\" Give it support words, then add its row.",
+   "Write one line for each unresolved claim: what you searched, and why it stays unresolved."
+  ],
+  "done": "Your ledger has no rejected rows, C13 is supported, and each unresolved claim has a line that says what you searched."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a real quote can still fail the ledger. Name the three verdicts, and say when a claim stays unresolved.",
+  "answer": "A quote must be on the cited page word for word, but it must also come from the current version and carry the words of the claim. So a real quote fails when the page changed since, or when it says nothing about the claim. Each claim is supported, refuted or unresolved, from its accepted rows only. A claim stays unresolved when no row is accepted, or when accepted rows support and refute it at once, and then a person decides."
+ },
+ "recap": [
+  "An answer with links is not yet evidence. Check each quote.",
+  "One ledger row: claim id, page, version, the exact quote and its stance.",
+  "Four checks: the page and version exist, the quote is on it, the version is current, the quote carries the claim.",
+  "A real quote that says nothing about the claim is rejected.",
+  "Supported, refuted or unresolved, from accepted rows only. A conflict goes to a person.",
+  "Copy quotes; never retype them. An unresolved claim is a result."
+ ],
+ "check": [
+  {
+   "q": "The agent's support row for C01 quotes P03 version 1, word for word. Why is it rejected?",
+   "options": [
+    "The quote is not on the page that the row names",
+    "P03 is now at version 2, so the quote is stale",
+    "The quote is on the page, but does not carry the claim",
+    "C01 is not a claim that the ledger knows about"
+   ],
+   "answer": 1,
+   "why": "The quote is real, but the page changed. Version 2 says 2% after 15 days, and that current version refutes the claim."
+  },
+  {
+   "q": "C07 has an accepted support from a blog and an accepted refute from Aqua Water's own page. What is the verdict?",
+   "options": [
+    "Refuted: official pages always win over blogs",
+    "Supported: the support row came first in time",
+    "Rejected: a conflict breaks the whole ledger",
+    "Unresolved: a person weighs the two sources"
+   ],
+   "answer": 3,
+   "why": "The checker does not pick a side. A rule such as official pages win is fine, but only when someone writes it down as a rule."
+  },
+  {
+   "q": "Which row fails the second check, quote on the page?",
+   "options": [
+    "C02, the quote about card payment fees",
+    "C10, the quote about yearly fee reviews",
+    "C01, the old quote from P03 version 1",
+    "C06, the quote about same-day posting"
+   ],
+   "answer": 0,
+   "why": "P05 says \"Card payments carry no fee.\" The agent's sentence is a paraphrase in quotation marks, so it is not on the page."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- The verdict classes. Read the [FEVER paper](https://arxiv.org/abs/1803.05355), and note how it handles claims that need two pieces of evidence at once.\n- Provenance. Skim [W3C PROV-O](https://www.w3.org/TR/prov-o/), and map `used`, `wasDerivedFrom` and `wasAttributedTo` to the fields of a ledger row.\n- Better stance checks. Word lists are blunt. Try a model as a second check that reads the claim and the quote, and keep the word list as the first. Count how often the two disagree."
+ },
+ "sources": [
+  {
+   "title": "FEVER: a large-scale dataset for Fact Extraction and VERification (Thorne et al., 2018)",
+   "url": "https://arxiv.org/abs/1803.05355",
+   "kind": "paper"
+  },
+  {
+   "title": "PROV-O: The PROV Ontology (W3C Recommendation)",
+   "url": "https://www.w3.org/TR/prov-o/",
+   "kind": "spec"
+  }
+ ],
+ "before": [
+  {
+   "id": "w10d10",
+   "idea": "Feedback and implicit signals become traces to review and new test cases, one trace at a time."
+  },
+  {
+   "id": "w06d4",
+   "idea": "A grounded answer cites the chunks that it used, and a check confirms that each citation exists in the retrieved text."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a quote is not yet proof",
+   "What one row of the ledger holds",
+   "Which four checks a row must pass",
+   "When a claim stays unresolved",
+   "How to trace a verdict back to its page"
+  ],
+  "steps": [
+   {
+    "t": "A quote is not proof",
+    "sec": 0,
+    "b": "Helen needs the fee rules of some billers, so she sends out a research agent. The report looks finished, because almost every answer has a quote. But one page changed, and one quote is not on its page at all.",
+    "c": [
+     "warn",
+     "The trap",
+     "A quote looks like proof. Check it before you trust it."
+    ]
+   },
+   {
+    "t": "One row for each quote",
+    "sec": 1,
+    "b": "So each quote gets one row in a ledger. The row names one claim and one page. It also keeps the version, because a page can change.",
+    "c": [
+     "next",
+     "Rule",
+     "Store the page version with each quote, and copy the words."
+    ]
+   },
+   {
+    "t": "Four checks for every row",
+    "sec": 2,
+    "b": "A checker looks for the page and for the exact words. Then it looks at the version, and an old quote is out. A real quote is also out when it says nothing about the claim. In the end, 11 of 15 rows pass.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A quote must be real. It must also carry the claim."
+    ]
+   },
+   {
+    "t": "Three verdicts",
+    "sec": 3,
+    "b": "A blog says that a water company waives the first late fee. But the page of the company says that it never does. Both quotes are real, so the checker does not pick a side. The claim stays open, and Helen decides.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A claim is supported, refuted or unresolved. A conflict goes to a person."
+    ]
+   },
+   {
+    "t": "A report she can trace",
+    "sec": 4,
+    "b": "Now each verdict points to a row, and each row points to a page. A rejected row has a reason that Helen can read. Three claims stay open, and that is better than a guess.",
+    "c": [
+     "tip",
+     "Tip",
+     "An open claim is a result. Write down what you searched."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Helen runs a bill app, and she needs the fee rules of four billers. A research agent gives her twelve answers, and eleven have a quote. If one quote is false, her app shows customers a wrong fee.",
+ "video": "w10d11-concept"
+}

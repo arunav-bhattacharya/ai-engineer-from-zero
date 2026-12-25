@@ -1,0 +1,123 @@
+{
+ "lesson": "w05d7",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d7.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The bot has no words",
+   "beats": [
+    {
+     "text": "Nina asks the help bot: can I pay with a credit card?"
+    },
+    {
+     "text": "The search finds the right chunk, but a chunk is not an answer."
+    },
+    {
+     "text": "So a chat model must read the chunk and write the answer."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Return the text and the list of chunks together. Later lessons need the two."
+   ]
+  },
+  {
+   "title": "Rules and numbered chunks",
+   "beats": [
+    {
+     "text": "First, the model gets fixed rules: use only these chunks, and name them."
+    },
+    {
+     "text": "Then it gets the chunks with their numbers, and the question comes last."
+    },
+    {
+     "text": "Now Nina gets an answer, and it names chunk number one."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One exact sentence for a refusal lets your code count refusals."
+   ]
+  },
+  {
+   "title": "Two ways to say no",
+   "beats": [
+    {
+     "text": "Nina asks who won the World Cup, and no chunk passes the minimum score."
+    },
+    {
+     "text": "So the code refuses, and the model gets no call."
+    },
+    {
+     "text": "Then she asks about Bitcoin, and a chunk about payment methods passes."
+    },
+    {
+     "text": "The model finds no answer in it, so it gives the same refusal."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Refuse in code when no chunk passes the minimum score."
+   ]
+  },
+  {
+   "title": "Sources from your own list",
+   "beats": [
+    {
+     "text": "The model can also name chunk three, but the bot sent only two."
+    },
+    {
+     "text": "The bot has its own list of the chunks that it sent."
+    },
+    {
+     "text": "It prints the sources from this list, so Nina can check the right page."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Print the sources from your own list, never from the text of the model."
+   ]
+  },
+  {
+   "title": "Change the chat model",
+   "beats": [
+    {
+     "text": "One setting changes the chat model, for example from the local one to Claude."
+    },
+    {
+     "text": "The search stays the same, because the index names its own embedding model."
+    },
+    {
+     "text": "But on a small machine, a long prompt can lose a part, with no warning."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "Raise the context limit first. Then send more chunks."
+   ]
+  },
+  {
+   "title": "The smoke test",
+   "beats": [
+    {
+     "text": "Eight known questions go through the search, and each one has an expected result."
+    },
+    {
+     "text": "A miss on a real question means that its chunk scored too low."
+    },
+    {
+     "text": "A pass checks only the search, so read each answer too."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "If the off-topic question misses, the minimum score is too low."
+   ]
+  }
+ ]
+}

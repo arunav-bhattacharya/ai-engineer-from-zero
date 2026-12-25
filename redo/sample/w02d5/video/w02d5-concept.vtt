@@ -1,0 +1,262 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.358
+Grace wants to pay with her card, and the payment fails.
+
+00:00:05.058 --> 00:00:09.877
+She writes to the app of her bank: the card was declined because it had expired.
+
+00:00:10.577 --> 00:00:13.418
+You know at once that the word “it” means the card.
+
+00:00:14.118 --> 00:00:18.072
+The app sends the sentence to a model, and the model must find this too.
+
+00:00:18.772 --> 00:00:21.895
+So how does a model know what such a small word means?
+
+00:00:24.095 --> 00:00:29.831
+A model reads tokens, small pieces of text, and in this example each word is one token.
+
+00:00:30.531 --> 00:00:33.375
+It changes each token into a list of numbers.
+
+00:00:34.075 --> 00:00:37.637
+Look at another sentence: the bus was late because it had a flat tire.
+
+00:00:38.337 --> 00:00:40.085
+Now the word “it” means the bus.
+
+00:00:40.785 --> 00:00:44.237
+But at the start, the token has the same numbers in both sentences.
+
+00:00:44.937 --> 00:00:49.430
+So these numbers cannot say what the word means, and the token needs something from its neighbors.
+
+00:00:51.630 --> 00:00:55.413
+In the evening, Grace goes to a party in the house of a friend.
+
+00:00:56.113 --> 00:00:59.788
+At home, her washing machine leaks, and she does not know what to do.
+
+00:01:00.488 --> 00:01:02.149
+Four guests are there before her.
+
+00:01:02.849 --> 00:01:06.909
+She does what most people do: she goes to each guest and says hello.
+
+00:01:07.609 --> 00:01:12.211
+Each guest says a name and a job: a baker, a plumber, a teacher, a nurse.
+
+00:01:12.911 --> 00:01:16.537
+The plumber knows about leaks, so Grace talks longest with the plumber.
+
+00:01:18.737 --> 00:01:22.122
+The plumber says: the hose is old, so buy a new one.
+
+00:01:22.822 --> 00:01:26.661
+The teacher had such a leak too, and says: first close the water tap.
+
+00:01:27.361 --> 00:01:30.826
+The baker and the nurse tell Grace a little about their day.
+
+00:01:31.526 --> 00:01:36.130
+So Grace hears something from each guest, but most of it comes from the plumber.
+
+00:01:36.830 --> 00:01:40.414
+She came with a question, and she goes home with a mix of answers.
+
+00:01:42.614 --> 00:01:45.443
+The token “it” does the same with the tokens before it.
+
+00:01:46.143 --> 00:01:50.628
+It looks at the tokens card, was, declined and because, one after the other.
+
+00:01:51.328 --> 00:01:55.794
+It takes most from the token that matches best, and here that is card.
+
+00:01:56.494 --> 00:01:57.915
+It takes a little from the others.
+
+00:01:58.615 --> 00:02:01.471
+After this, its numbers have a part of the meaning of card.
+
+00:02:02.171 --> 00:02:07.269
+This step is called attention, because the token listens more to one word than to the others.
+
+00:02:09.469 --> 00:02:13.805
+For this, each token makes three lists of numbers, and each list has its own job.
+
+00:02:14.505 --> 00:02:19.614
+The query is the question that a token brings, as Grace asks: who knows about a leak?
+
+00:02:20.314 --> 00:02:24.123
+The key says what a token is, as a guest says: I am a plumber.
+
+00:02:24.823 --> 00:02:28.972
+The value is what a token gives, as the plumber gives advice.
+
+00:02:29.672 --> 00:02:31.597
+Nobody writes these lists by hand.
+
+00:02:32.297 --> 00:02:34.479
+The model learns in its training how to make them.
+
+00:02:36.679 --> 00:02:38.868
+Look at the numbers of a small example.
+
+00:02:39.568 --> 00:02:44.826
+The program compares the query of “it” with the key of card: the score is one point seven three.
+
+00:02:45.526 --> 00:02:50.523
+It multiplies the numbers in pairs, adds them, and divides the sum to keep it small.
+
+00:02:51.223 --> 00:02:53.970
+With the key of was, the score is almost zero.
+
+00:02:54.670 --> 00:02:58.461
+It does this for each token, and also for the token “it” itself.
+
+00:02:59.161 --> 00:03:02.169
+A high score means that the question and the key match well.
+
+00:03:04.369 --> 00:03:08.676
+Then the program changes the scores into shares, and together they are one hundred percent.
+
+00:03:09.376 --> 00:03:12.297
+Card gets about forty-eight percent, more than all the others.
+
+00:03:12.997 --> 00:03:15.322
+The token “it” keeps twenty percent for itself.
+
+00:03:16.022 --> 00:03:19.813
+Declined gets fifteen, and the two other words get about nine each.
+
+00:03:20.513 --> 00:03:25.297
+Grace has only one evening too, so a long talk with one guest leaves less time for the others.
+
+00:03:27.497 --> 00:03:30.367
+With these shares, the program mixes the values.
+
+00:03:31.067 --> 00:03:36.125
+In this example, a value has two numbers: how much a thing, and how much an action.
+
+00:03:36.825 --> 00:03:40.900
+The value of card is all thing, and the value of declined is mostly action.
+
+00:03:41.600 --> 00:03:45.267
+Card has the largest share, so the mix is mostly thing.
+
+00:03:45.967 --> 00:03:48.410
+The token “it” adds this mix to its own numbers.
+
+00:03:49.110 --> 00:03:53.834
+Now the token knows more than at the start: it means a thing, and most of that comes from card.
+
+00:03:56.034 --> 00:03:58.970
+Grace can greet only the guests who are already there.
+
+00:03:59.670 --> 00:04:02.573
+She cannot talk to a guest who comes one hour later.
+
+00:04:03.273 --> 00:04:07.299
+A token also looks only at the tokens before it and at itself.
+
+00:04:07.999 --> 00:04:12.743
+In this table, each row is a token that looks, and a zero is a token that comes later.
+
+00:04:13.443 --> 00:04:17.570
+The reason is simple: when a model writes, the next words do not exist yet.
+
+00:04:18.270 --> 00:04:22.437
+This rule is called causal mask, because it covers all the later tokens.
+
+00:04:24.637 --> 00:04:26.994
+One such round finds only one kind of match.
+
+00:04:27.694 --> 00:04:32.004
+So a model does many of them side by side, and each one is called a head.
+
+00:04:32.704 --> 00:04:34.615
+Each head learns to look for something else.
+
+00:04:35.315 --> 00:04:39.852
+One older large model, GPT-3, has ninety-six heads in each layer.
+
+00:04:40.552 --> 00:04:43.623
+The next layer starts with the new numbers, and does it all again.
+
+00:04:44.323 --> 00:04:46.464
+Large models have dozens of these layers.
+
+00:04:48.664 --> 00:04:50.350
+Now count all the greetings at a party.
+
+00:04:51.050 --> 00:04:53.575
+With ten guests, that is forty-five greetings.
+
+00:04:54.275 --> 00:04:58.154
+With twenty guests, it is one hundred ninety, about four times as many.
+
+00:04:58.854 --> 00:05:03.373
+With tokens it is the same: one thousand tokens need about five hundred thousand scores.
+
+00:05:04.073 --> 00:05:06.319
+Two thousand tokens need about two million.
+
+00:05:07.019 --> 00:05:10.894
+This is one reason why long texts are slow, and why each model has a limit.
+
+00:05:13.094 --> 00:05:16.739
+When a new guest comes, the other guests do not greet each other again.
+
+00:05:17.839 --> 00:05:21.315
+A model that writes an answer adds one token after the other.
+
+00:05:22.015 --> 00:05:26.906
+The keys and values of the older tokens do not change, because they cannot see the new one.
+
+00:05:27.606 --> 00:05:31.569
+So the program saves them, and only the new token makes its own.
+
+00:05:32.269 --> 00:05:38.542
+This store is the KV cache: K is for key, V is for value, and a cache keeps things for later.
+
+00:05:39.242 --> 00:05:42.699
+It saves much time, but it needs more memory with each new token.
+
+00:05:44.899 --> 00:05:48.789
+At a very large party, Grace has only a short time for each guest.
+
+00:05:49.489 --> 00:05:51.701
+So the talk with the plumber gets short too.
+
+00:05:52.401 --> 00:05:55.768
+In a long text, the shares get small in the same way.
+
+00:05:56.468 --> 00:05:59.650
+Then an important rule in the middle can get very little weight.
+
+00:06:00.350 --> 00:06:05.613
+One thing is different: Grace can skip a guest, but a token scores each token before it.
+
+00:06:06.313 --> 00:06:11.788
+And the shares do not explain why a model gave an answer, because most heads are hard to read.
+
+00:06:13.988 --> 00:06:18.203
+So a guest is a token, and the question of Grace is the query.
+
+00:06:18.903 --> 00:06:24.193
+The job that a guest says is the key, and the advice is the value.
+
+00:06:24.893 --> 00:06:29.458
+In this way, the word “it” finds the card, and the bank can offer Grace a new one.
+
+00:06:30.158 --> 00:06:32.858
+Now open the longest prompt that you use.
+
+00:06:33.558 --> 00:06:36.320
+Take out all the text that does not help with the question.
+
+00:06:37.020 --> 00:06:40.600
+Then look for your most important rule, and do not leave it in the middle.

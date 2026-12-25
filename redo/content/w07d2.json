@@ -1,0 +1,514 @@
+{
+ "id": "w07d2",
+ "title": "Error analysis",
+ "minutes": 45,
+ "goal": "By the end, you can turn a pile of bot outputs into a counted list of failure types, and choose the first one to fix.",
+ "guess": {
+  "q": "You have 40 bot outputs to review for the first time. What do you write first?",
+  "options": [
+   "A free-text note on the first failure in each output",
+   "A 1 to 5 rubric for helpfulness, tone and accuracy",
+   "A judge prompt that scores each output from 1 to 10",
+   "A list of failure categories taken from a good blog post"
+  ],
+  "answer": 0,
+  "why": "When you read first, you find failures that you never expected. A rubric that you write up front narrows what you notice. And your criteria change as you read anyway."
+ },
+ "terms": [
+  {
+   "term": "Error analysis",
+   "plain": "You read outputs and count the kinds of failure before you choose what to measure."
+  },
+  {
+   "term": "Open coding",
+   "plain": "You write a short note in your own words on each trace, with no fixed list of categories."
+  },
+  {
+   "term": "Axial coding",
+   "plain": "You group those notes into named failure types, and then you count each type."
+  },
+  {
+   "term": "Failure taxonomy",
+   "plain": "Your short list of named failure types, each with a one-line definition."
+  },
+  {
+   "term": "Theoretical saturation",
+   "plain": "The point where new traces show no new kinds of failure."
+  },
+  {
+   "term": "Criteria drift",
+   "plain": "Your idea of a good answer changes as you read more outputs."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Read before you repair",
+   "q": "Some answers of a bot are wrong. What do you repair first?",
+   "body": "Read the wrong answers before you choose a score or a larger model. An answer with \"14 days\", when the help text says about one week, can have many causes: the search, the instructions, the help text or the model. Each cause needs another repair, and only one of them is a larger model.\n\nThe easy move is a metric, such as helpfulness from 1 to 5. But this answer can get two points, and you still do not know what to repair. A metric that you pick first measures what is easy to name.\n\nError analysis runs in the other order. You read outputs, and you write down what went wrong. Then you decide what to measure.\n\nA real case from [Hamel's field guide](https://hamel.dev/blog/posts/field-guide/) shows why. Nurture Boss runs an AI assistant for apartment leases. The team wrote notes on dozens of conversations in a simple viewer. Three kinds of problem made up over 60% of all failures:\n\n- conversations that lost the thread\n- failed handoffs to a human\n- date handling and rescheduling\n\nDate handling failed 66% of the time when users gave relative future dates, such as \"next Tuesday\". After targeted fixes and tests, success on it rose from 33% to 95%. No generic \"helpfulness\" score points at dates.\n\nThis is most of the job. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) report that their projects spent 60% to 80% of development time on error analysis and evaluation.",
+   "refs": [
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    },
+    {
+     "title": "Error analysis: the highest ROI technique in AI engineering (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=e2i6JbU2R-s",
+     "kind": "watch"
+    }
+   ],
+   "steps": [
+    1,
+    6
+   ],
+   "still": "2.97",
+   "try": {
+    "title": "Read five outputs before any metric",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/peek.py` from the box below.",
+     "Run `uv run python w07/peek.py`. It prints 5 random outputs from `evals/outputs.jsonl`.",
+     "For each one, say in a few words what went wrong, if anything. Then run it again for five more."
+    ],
+    "expect": "Five short blocks, each with `Q:`, `A:` and `cited:`. Refusals show `cited: none`. You probably spot an odd answer, such as one built on the wrong chunk, before you write any metric.",
+    "code": {
+     "lang": "python",
+     "title": "w07/peek.py",
+     "src": "# w07/peek.py\n# Five random saved outputs, short enough to read in a minute. Run it twice for a different five.\nimport json\nimport random\nfrom pathlib import Path\n\nOUTPUTS = Path(__file__).parent.parent / \"evals\" / \"outputs.jsonl\"\n\nrows = [json.loads(line) for line in OUTPUTS.open(encoding=\"utf-8\") if line.strip()]\nfor row in random.sample(rows, 5):\n    print(f\"Q: {row['question']}   (run {row['run']})\")\n    print(f\"A: {row['answer'][:160]}\")\n    print(f\"   cited: {'; '.join(row['cited']) or 'none'}\\n\")\n",
+     "run": "uv run python w07/peek.py"
+    }
+   },
+   "next": "You read an answer with a fault. What do you write?"
+  },
+  {
+   "h": "One note for each answer",
+   "q": "You read an answer with a fault. What do you write?",
+   "body": "Write one short note for each answer, about the first thing that went wrong. Read it in its trace, the full record of one request: the question, the help text that the search picked, and the answer.\n\nHow does Rosa get the traces? Her bot saves each one in Langfuse, a tool that stores traces and shows them. She filters the table, exports it as CSV, and downloads the file under \"Exports\" in the project settings ([Langfuse docs](https://langfuse.com/docs/api-and-data-platform/features/export-from-ui)). A spreadsheet opens this file. She keeps 30 rows and adds two columns: result and note.\n\nRead each trace from the top, and stop at the first fault. For the 14 days, the question is clear, but the search picked the text about returns. The note says \"wrong help text\". The 14 days came after that fault, so they get no note. These are four of her rows, from a real run of a small example bot:\n\n| Question | The bot, and its help text | Note |\n|---|---|---|\n| How long until my hat gets here? | \"In 14 days\", from the text about returns | Fail: wrong help text |\n| Do you ship to Canada? | \"Yes\", from the text about other countries | Pass |\n| I need it by Saturday, today is Wednesday. | \"Yes\", but the text says 3 to 5 days in the post | Fail: right text, used badly |\n| Do you gift wrap? | \"No\", but no help text names it | Fail: invented, because no help text says \"no\" |\n\nThis step is called open coding: you use your own words, with no fixed list. Four habits keep the notes useful:\n\n- Write what happened, such as \"said AutoPay runs on the due date; the doc says 2 days before\".\n- Mark pass or fail too. Two choices end the argument over a 3 or a 4 on a 1 to 5 scale.\n- Note problems that are not the fault of the model, such as a doc that lacks a fact.\n- Look at the chunks, the texts that the search picked. Many bad answers are really bad retrieval, and the fix lives in search.\n\n**Note only the first failure. The rest often follow from it.**\n\nDo not write a rubric first, a fixed list of what a good answer must have. It narrows what you notice. Your idea of a good answer also changes as you read. Shankar and colleagues named this criteria drift in [a 2024 paper](https://arxiv.org/abs/2404.12272): people find their criteria only when they grade outputs.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Who validates the validators? (Shankar et al., paper)",
+     "url": "https://arxiv.org/abs/2404.12272",
+     "kind": "read"
+    },
+    {
+     "title": "Export from the UI (Langfuse docs)",
+     "url": "https://langfuse.com/docs/api-and-data-platform/features/export-from-ui",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.97",
+   "try": {
+    "title": "Label 10 traces by hand",
+    "minutes": 6,
+    "steps": [
+     "Save `evals/review.py` from The code.",
+     "Run `uv run python evals/review.py`.",
+     "Label the first 10 outputs with `p` or `f`. Press `c` when you need to see the chunks.",
+     "For each fail, type the first thing that went wrong, in your own words.",
+     "After 10 labels, press `q`. Every label is already saved."
+    ],
+    "expect": "The viewer shows `[1 of 30]  Q: ...`, then the answer and the chunks that it cited. After `q`, it prints `Stopped. Labels so far are in .../evals/labels.csv`. That file now has a header and 10 rows. When you run the viewer again later, it continues at output 11."
+   },
+   "next": "You have many notes. Which fault is the largest?"
+  },
+  {
+   "h": "Groups, then a count",
+   "q": "You have many notes. Which fault is the largest?",
+   "body": "Put similar notes in one group, and count each group. Rosa has thirteen notes from thirty answers. The numbers come from a small bot with ten help texts and thirty questions, all written for the test:\n\n| Group | Answers |\n|---|---|\n| The search picked the wrong help text | 5 |\n| The help texts say nothing about it, and the bot invented an answer | 4 |\n| The text was right, but the model used it badly | 3 |\n| Dangerous advice | 1 |\n\nEach group is a failure type, and the set is your failure taxonomy. Researchers call this step axial coding. [The evals FAQ of Hamel and Shreya](https://hamel.dev/blog/posts/evals-faq/) says that the count after it is the step that matters most. Five habits make good groups:\n\n- Aim for about 4 to 8 groups. With 20 groups of one trace each, nothing stands out.\n- Name each group by what went wrong, such as \"wrong chunk retrieved\". A good name hints at the fix.\n- Write a one-line definition for each group, so that a teammate puts a trace in the same group. Example: \"Wrong help text: the right text exists, but the search picked another one.\"\n- Merge groups that need the same fix. Split a group that needs two different fixes.\n- Put each failing trace in one group. Then count, and sort.\n\nThen write one issue for the largest group. Rosa does it from the terminal, with the GitHub CLI:\n\n```bash\ngh issue create \\\n  --title \"Search picks the wrong help text: 5 of 30\" \\\n  --body-file group-1.md\n```\n\nThe file `group-1.md` holds one row for each failed question: the text that came, and the text that the bot needs. Close the issue only when all the rows are correct.\n\n**Now change to the bot of the lab.** You use the same method on your own bill-pay bot, with its 30 answers from w07d1. Notes on that bot can look like this:\n\n| Note | Group |\n|---|---|\n| \"Asked when AutoPay runs, got how to turn it on\" | wrong chunk retrieved |\n| \"9 pm question: gave the cutoff, missed the on-time rule\" | missed a second chunk |\n| \"Said the late fee is $25; the doc says $30\" | changed a fact |\n| \"Gave an interest rate the docs never mention\" | answered out of scope |\n| \"Right answer with no [n] marker\" | no citation |\n| \"Repeated the card number of the customer back\" | leaked sensitive data |\n\nThe 9 pm answer needed two doc sections: the 8 pm cutoff, and the rule that a payment must post by its due date. Search found only one.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Error analysis: the highest ROI technique in AI engineering (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=e2i6JbU2R-s",
+     "kind": "watch"
+    }
+   ],
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.97",
+   "try": {
+    "title": "Group your first 10",
+    "minutes": 7,
+    "steps": [
+     "Run `open evals/labels.csv`. macOS opens it in Numbers, or in Excel if that is your default app for CSV files.",
+     "Sort by the `verdict` column, and read the fail notes one after another. Close the file and do not save it, so that the CSV stays plain.",
+     "Open the labels in VS Code: `code evals/labels.csv`. Give each fail a short group name in the `category` column, such as `wrong chunk retrieved`.",
+     "Save `evals/tally.py`, and run `uv run python evals/tally.py`."
+    ],
+    "expect": "A table with the columns `question`, `run`, `answer`, `cited`, `verdict`, `note` and `category`, one row per label. Then `tally.py` prints a line such as `10 reviewed, 4 failed (40%)`, then one row per group with `n`, `share` and `running`. With only 10 labels the groups are tiny, and that is fine for now. The task does the full set."
+   },
+   "next": "You know the largest group. What do you change now?"
+  },
+  {
+   "h": "Repair, and count again",
+   "q": "You know the largest group. What do you change now?",
+   "body": "Repair the largest group, then count all the answers again. For the hat shop, the largest group is a search problem. Rosa tests the larger model first, and then she repairs the search. The search now brings three help texts in place of one, and each text starts with a question in the words of a buyer:\n\n| Bot | Faults in 30 answers | The five search faults |\n|---|---|---|\n| Small model (`qwen3.5:4b`) | 13 | 5 |\n| Larger model (`qwen3.5:9b`) | 10 | 5 |\n| Small model, better search | 12 | 0 |\n| Larger model, better search | 6 | 0 |\n\nThe larger model alone did not repair the largest group. The better search did, but the total went down only to 12. The small model now fails on the longer input: \"right text, used badly\" goes up from 3 to 8. For that group, a larger model helps.\n\nFor the delivery text, such a first line can be: \"When does my hat arrive?\" The first lines were written after the failed questions were known, and the test used the same thirty questions. So 6 of 30 can look better than the bot is for new questions. Keep 10 questions that you do not read before the repair, and run them last.\n\nNot each badly used text is easy to see. In the bill-pay notes, $25 is the returned-payment fee, so the model mixed up two real numbers from the docs. That is a domain error, a mistake about the business itself, and only someone who knows the product spots it.",
+   "refs": [
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.97",
+   "try": {
+    "title": "Hunt for changed numbers",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/amounts.py` from the box below.",
+     "Run `uv run python w07/amounts.py`. It lists answers that state a number that none of their chunks contain.",
+     "Open one flagged answer next to its chunks. Decide if it is a real domain error."
+    ],
+    "expect": "One line per flagged answer, then a count such as `2 answers state a number their chunks do not contain`. A count of 0 means that the model only quoted numbers from its chunks. A fee from the wrong chunk still slips past this script. That is why you read the chunks yourself.",
+    "code": {
+     "lang": "python",
+     "title": "w07/amounts.py",
+     "src": "# w07/amounts.py\n# Domain errors in numbers: amounts and times in an answer that none of its chunks contain.\nimport json\nimport re\nfrom pathlib import Path\n\nOUTPUTS = Path(__file__).parent.parent / \"evals\" / \"outputs.jsonl\"\nNUMBER = re.compile(r\"\\$?\\d[\\d,]*\")   # $30, 8, 5,000\n\nflagged = 0\nfor row in map(json.loads, OUTPUTS.open(encoding=\"utf-8\")):\n    answer = re.sub(r\"\\[\\d+\\]\", \"\", row[\"answer\"])            # drop citation markers like [1]\n    context = \" \".join(c[\"text\"] for c in row[\"chunks\"])\n    missing = [n for n in NUMBER.findall(answer) if n not in context]\n    if missing:\n        flagged += 1\n        print(f\"{row['question'][:50]:50}  run {row['run']}  not in chunks: {missing}\")\nprint(f\"\\n{flagged} answers state a number their chunks do not contain\")\n",
+     "run": "uv run python w07/amounts.py"
+    }
+   },
+   "next": "A dangerous fault comes only one time. Can it wait?"
+  },
+  {
+   "h": "The rare danger",
+   "q": "A dangerous fault comes only one time. Can it wait?",
+   "body": "Repair a dangerous fault first, also when its count is one. In the answer about loose buttons, the bot gave a tip for the night. The correct answer is: stop, do not use the hat, because a baby can swallow a button.\n\nGive such a question its own check, separate from the score. For example, the answer must have the words \"do not use\". One fail then stops the release, also when 29 of 30 answers pass. A check for words can miss a good answer in other words, so read this answer yourself when the check fails. For the bill-pay bot of the lab, one leaked card number matters more than five clumsy sentences.\n\n**Weigh harm as well as count. A rare leak still gets a check.**",
+   "refs": [],
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.97",
+   "next": "When do you do this, and how many answers do you read?"
+  },
+  {
+   "h": "When to read, and how much",
+   "q": "When do you do this, and how many answers do you read?",
+   "body": "Read answers when no error message shows the cause. These are the usual moments in the work of a developer:\n\n| Moment | How many |\n|---|---|\n| A new issue says \"the bot is wrong\", with no detail | 30, to find the groups |\n| A pull request changes the model, the prompt or the search | 20 to 50, before the merge |\n| The log shows an exception or a timeout | None. Repair the code first |\n\nStart with 30 traces, and read them yourself. [The FAQ](https://hamel.dev/blog/posts/evals-faq/) gives numbers as a place to start:\n\n| Round | How much |\n|---|---|\n| First session | At least 30 traces, before any LLM helps |\n| After every big change | 20 to 50 outputs, about 30 minutes |\n| Full round | About 100 varied traces, until new ones show no new failure types. That point is called theoretical saturation |\n| Next full rounds | After major changes, often every 2 to 4 weeks, on at least 100 fresh traces |\n| Between rounds | 10 to 20 odd traces each week |\n\nAlways keep some random traces in each batch, because they show failures that no filter predicts. Then target more as you learn:\n\n- clusters of similar questions\n- outliers, such as very long answers or slow requests\n- flags from a simple classifier, a small program that labels each trace, such as \"mentions a fee\"\n- negative user feedback\n\nA CSV (comma-separated values) file and a spreadsheet work for the first rounds. For long traces, a small custom viewer helps a lot. Hamel shows one in [this video](https://www.youtube.com/watch?v=aqKUwPKBkB0). A good viewer does three things:\n\n- It shows the conversation first, and it hides long chunks until you ask. This is called progressive disclosure.\n- It uses one-key labels, so you never reach for the mouse.\n- It shows a progress counter, such as \"45 of 100\".\n\n`review.py` does all three in the terminal. `tally.py` counts the groups and adds a running share, from the largest group down. If the top group holds 5 of 13 fails and the next holds 4, it reads 38%, then 69%. So two repairs can reach 69% of the faults.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Why AI evals are the hottest new skill (Lenny's Podcast with Hamel Husain and Shreya Shankar)",
+     "url": "https://www.lennysnewsletter.com/p/why-ai-evals-are-the-hottest-new-skill",
+     "kind": "listen"
+    },
+    {
+     "title": "Build your own eval tools with notebooks (Hamel Husain, video)",
+     "url": "https://www.youtube.com/watch?v=aqKUwPKBkB0",
+     "kind": "watch"
+    }
+   ],
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.97",
+   "try": {
+    "title": "Pick traces like a reviewer",
+    "minutes": 3,
+    "steps": [
+     "Save `w07/pick_traces.py` from the box below.",
+     "Run `uv run python w07/pick_traces.py`.",
+     "Plan your next labels: the longest and the slowest first, then the random ones."
+    ],
+    "expect": "Three lists: `random`, `longest` and `slowest`. Each line shows the seconds, the word count, the run and the question. The same question can be an outlier in several runs. Long answers are often the ones that drift away from the chunks.",
+    "code": {
+     "lang": "python",
+     "title": "w07/pick_traces.py",
+     "src": "# w07/pick_traces.py\n# Pick traces to review: some at random, plus outliers (the longest and the slowest answers).\nimport json\nimport random\nfrom pathlib import Path\n\nOUTPUTS = Path(__file__).parent.parent / \"evals\" / \"outputs.jsonl\"\nrows = [json.loads(line) for line in OUTPUTS.open(encoding=\"utf-8\") if line.strip()]\n\npicks = {\"random\": random.sample(rows, 4),\n         \"longest\": sorted(rows, key=lambda r: len(r[\"answer\"]), reverse=True)[:3],\n         \"slowest\": sorted(rows, key=lambda r: r[\"seconds\"], reverse=True)[:3]}\nfor why, chosen in picks.items():\n    print(why)\n    for r in chosen:\n        print(f\"  {r['seconds']:5.2f}s {len(r['answer'].split()):3} words  run {r['run']}  {r['question'][:55]}\")\n",
+     "run": "uv run python w07/pick_traces.py"
+    }
+   },
+   "next": "Which rules keep this work useful?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which rules keep this work useful?",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.97",
+   "body": "Set up your spreadsheet so that it helps you:\n\n| Do | How |\n|---|---|\n| Mix the rows | Take 15 at random, then the 5 longest, the 5 slowest and 5 with a complaint |\n| Keep the note free | Use a plain text cell, and no drop-down list, in the first round |\n| Make the count easy | Add the group in its own column later, and count with `COUNTIF` or `tally.py` |\n\n| Do not | What to do |\n|---|---|\n| Put two faults in one cell | Write the first one, and go to the next row |\n| Let a model write the first notes | Give it your 30 notes later, and ask for group names |\n| Sort only by count | Add a column \"harm\", and look at it first |\n\nThe person who knows what a right answer looks like owns the labels. On a team, the FAQ suggests one domain expert as the \"benevolent dictator\" who makes the final call. For the bill-pay bot of the lab, that person is you. An LLM (large language model) can suggest groups after you open-code 30 to 50 traces yourself. Check every placement. Some work must never go to a model:\n\n- the first round of open coding\n- the check that the taxonomy makes sense\n- the hand labels that later test an LLM judge (a model that grades answers, w07d5)\n- the search for the root cause of a failure\n\nNow use it on your own bot. Export 30 answers, and stop after the first ten notes. You can often see the first group by then.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    }
+   ],
+   "next": "You now know what fails, and how often. In w07d3, those failures become test cases, so that a repaired fault cannot come back unseen."
+  }
+ ],
+ "analogy": "Thirty hats came back to the hat shop. The first idea of the owner was better wool. But the owner opened each parcel first. Map it part by part:\n\n- A parcel that came back is the trace of one answer.\n- The short note for each hat is open coding.\n- The piles on the table are the failure types, and to make them is axial coding.\n- The number of hats in each pile is the count. The largest pile was \"too small\".\n- The wrong line in the size table is the search that needs a repair. The better wool is the larger model.\n- One loose button on a baby hat is the rare danger.\n\nThe picture breaks at one point. A hat shows its fault at once. In an answer of a bot, you must read the trace from the top to find the first fault.",
+ "diagram": "<svg viewBox=\"0 0 520 150\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Error analysis: read traces, write notes, group them, count the groups, fix the top group.\"><rect class=\"bx\" x=\"12\" y=\"40\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"66.5\" font-size=\"13\" text-anchor=\"middle\">Traces</text><rect class=\"bxt\" x=\"116\" y=\"40\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"156\" y=\"66.5\" font-size=\"13\" text-anchor=\"middle\">Notes</text><rect class=\"bxt\" x=\"220\" y=\"40\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"66.5\" font-size=\"13\" text-anchor=\"middle\">Groups</text><rect class=\"bxg\" x=\"324\" y=\"40\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"364\" y=\"66.5\" font-size=\"13\" text-anchor=\"middle\">Counts</text><rect class=\"bxo\" x=\"428\" y=\"40\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"468\" y=\"66.5\" font-size=\"13\" text-anchor=\"middle\">Fix top</text><line class=\"ln\" x1=\"94\" y1=\"62\" x2=\"114\" y2=\"62\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"198\" y1=\"62\" x2=\"218\" y2=\"62\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"62\" x2=\"322\" y2=\"62\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"406\" y1=\"62\" x2=\"426\" y2=\"62\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"52\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">read 30 to 50</text><text class=\"ts\" x=\"156\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">open coding</text><text class=\"ts\" x=\"260\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">taxonomy</text><text class=\"ts\" x=\"364\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">tally</text><text class=\"ts\" x=\"468\" y=\"106\" font-size=\"11\" text-anchor=\"middle\">biggest first</text></svg>",
+ "diagram_caption": "Read traces, write a note on each, group the notes, count the groups, and fix the biggest group first.",
+ "worked": {
+  "title": "From three notes to a counted list",
+  "steps": [
+   {
+    "say": "Start with one trace. The question was \"autopay day??\", and the bot explained how to turn AutoPay on. The chunk list shows why: search found \"Turning AutoPay on\" first. So the first failure is retrieval, and the wrong answer follows from it.",
+    "code": "Q: autopay day??\nA: Go to Settings > AutoPay and pick a bank account [1].\nChunks: [1] autopay.md > Turning AutoPay on\nverdict: fail   note: asked when it runs; wrong chunk retrieved\n",
+    "lang": "text"
+   },
+   {
+    "say": "The next trace asks about a 9 pm payment. The answer gives the 8 pm cutoff, but it never says that the payment is late. Only one of the two chunks that it needed came back. Write that in plain words, and move on quickly.",
+    "code": "verdict: fail   note: gave cutoff, missed on-time rule; one of two chunks\n",
+    "lang": "text"
+   },
+   {
+    "say": "A third trace asks for the interest rate. The docs never mention one, yet the bot gave a number. This is not a retrieval miss. Weak chunks came back, and the model filled the gap.",
+    "code": "verdict: fail   note: invented a rate; docs are silent\n",
+    "lang": "text"
+   },
+   {
+    "say": "After 40 traces, you have 13 fail notes. You read them together, sort them into five groups and fill in the category column. Then `tally.py` counts them.",
+    "code": "40 reviewed, 13 failed (32%)\n\n  n  share  running  category\n  5    38%      38%  wrong chunk retrieved\n  4    31%      69%  missed a second chunk\n  2    15%      85%  answered out of scope\n  1     8%      92%  no citation\n  1     8%     100%  leaked card number\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read the running column. The top two groups cover 69% of failures, and both are retrieval problems. So the first fix belongs in search, and the prompt can wait. Two options are the hybrid search of w06d1 and a larger `TOP_K` (more chunks per question)."
+   },
+   {
+    "say": "The last group has one trace, but a leaked card number is serious. It becomes a must-pass check in w07d4, whatever its count."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "evals/review.py",
+   "src": "# evals/review.py\n\"\"\"Read each saved output. Mark pass or fail, and note the FIRST thing that went wrong.\nRun from the repo root: uv run python evals/review.py\nKeys: p = pass, f = fail, c = show the chunks the bot saw, q = stop. Run it again to carry on.\n\"\"\"\nimport csv\nimport json\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nOUTPUTS = HERE / \"outputs.jsonl\"\nLABELS = HERE / \"labels.csv\"\nFIELDS = [\"question\", \"run\", \"answer\", \"cited\", \"verdict\", \"note\", \"category\"]\n\nrows = [json.loads(line) for line in OUTPUTS.open(encoding=\"utf-8\") if line.strip()]\ndone = set()\nif LABELS.exists():\n    done = {(r[\"question\"], r[\"run\"]) for r in csv.DictReader(LABELS.open(encoding=\"utf-8\"))}\n\nis_new = not LABELS.exists()\nwith LABELS.open(\"a\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=FIELDS)\n    if is_new:\n        writer.writeheader()\n    for i, row in enumerate(rows, 1):\n        if (row[\"question\"], str(row[\"run\"])) in done:\n            continue\n        print(\"\\n\" + \"=\" * 70 + f\"\\n[{i} of {len(rows)}]  Q: {row['question']}\")\n        print(\"A:\", row[\"answer\"])\n        print(\"Cited:\", \"; \".join(row[\"cited\"]) or \"none\")\n        key = \"\"\n        while key not in (\"p\", \"f\"):\n            key = input(\"[p]ass [f]ail [c]hunks [q]uit: \").strip().lower()\n            if key == \"c\":   # show the long part only when you ask for it\n                for n, c in enumerate(row[\"chunks\"], 1):\n                    print(f\"  [{n}] {c['id']}\\n      {c['text'][:300]}\")\n            if key == \"q\":\n                raise SystemExit(f\"Stopped. Labels so far are in {LABELS}\")\n        note = input(\"First thing that went wrong: \") if key == \"f\" else \"\"\n        writer.writerow({\"question\": row[\"question\"], \"run\": row[\"run\"], \"answer\": row[\"answer\"],\n                         \"cited\": \"; \".join(row[\"cited\"]), \"verdict\": key, \"note\": note,\n                         \"category\": \"\"})   # you fill in category later, when you group the notes\n        f.flush()   # each label is saved at once, even if you stop\n\nprint(f\"\\nAll outputs labeled. Open {LABELS} to group your notes.\")\n",
+   "run": "uv run python evals/review.py"
+  },
+  {
+   "lang": "python",
+   "title": "evals/tally.py",
+   "src": "# evals/tally.py\n\"\"\"Count failures by category, after you fill in the category column of labels.csv.\nRun from the repo root: uv run python evals/tally.py\n\"\"\"\nimport csv\nfrom collections import Counter\nfrom pathlib import Path\n\nLABELS = Path(__file__).parent / \"labels.csv\"\n\nrows = list(csv.DictReader(LABELS.open(encoding=\"utf-8\")))\nfails = [r for r in rows if r[\"verdict\"] == \"f\"]\nprint(f\"{len(rows)} reviewed, {len(fails)} failed ({len(fails) / max(len(rows), 1):.0%})\\n\")\nprint(\"  n  share  running  category\")\n\ncounts = Counter(r[\"category\"].strip() or \"(no category yet)\" for r in fails)\nrunning = 0\nfor category, n in counts.most_common():\n    running += n\n    print(f\"{n:3d}  {n / len(fails):5.0%}  {running / len(fails):7.0%}  {category}\")\n",
+   "run": "uv run python evals/tally.py"
+  }
+ ],
+ "kotlin": "No JVM code is needed today. The work is to read and to label, and a spreadsheet does it well. If you want a Kotlin viewer anyway, it is the same 40 lines of logic:\n\n1. Read `outputs.jsonl` with Jackson.\n2. Print each row, and read a key with `readln()`.\n3. Append one CSV line per label with `File.appendText`.\n\nHosted trace stores offer the same job as annotation queues, and Langfuse has them. Its [migration guide](https://langfuse.com/resources/engineering/migrate-from-openai-evals) shows only the Python and JS/TS SDKs. So check its docs before you plan a JVM integration.",
+ "mistake": "The usual mistake: you ask an LLM to find your failure types before you read anything. You get tidy, generic buckets such as \"hallucination\" or \"unhelpful\", and they hide your real problems. Work in this order:\n\n1. Open-code at least 30 traces yourself.\n2. Let a model suggest groups.\n3. Check every placement.",
+ "tie_in": "This is a postmortem in miniature:\n\n1. Read the logs.\n2. Group the causes.\n3. Fix the biggest one.\n\nHere, the log lines are bot answers.",
+ "task": {
+  "title": "Label and group your own outputs",
+  "steps": [
+   "Save `review.py` and `tally.py` in `evals/`.",
+   "Run `uv run python evals/review.py`, and label every output from w07d1. Press `c` when you need to see the chunks.",
+   "For each fail, write the first thing that went wrong, in plain words.",
+   "Open `evals/labels.csv` in a spreadsheet, and read all the fail notes together.",
+   "Make 4 to 6 groups, and write a one-line definition for each.",
+   "Fill in the `category` column for every fail. Then run `uv run python evals/tally.py`.",
+   "Write down one cheap fix for the top group, such as a doc edit or a retrieval setting.",
+   "Mark any group that is rare but harmful. It needs a check, whatever its count.",
+   "Commit your work: `git add -A && git commit -m \"w07d2\"`."
+  ],
+  "hints": [
+   "If a note needs the word \"and\", you probably wrote two failures. Keep only the first one.",
+   "If every group holds one trace, your names are too narrow. Merge groups that share a fix."
+  ],
+  "done_when": "`tally.py` prints 4 to 6 named failure types with counts, and you know which one to fix first."
+ },
+ "explain_back": {
+  "prompt": "Explain error analysis to a teammate in 3 or 4 sentences. Mention open coding and axial coding, and say why you count.",
+  "answer": "Error analysis means that I read real outputs before I choose what to measure. First, I open-code: one plain note per trace about the first thing that went wrong, with no fixed list. Then I axial-code: I group the notes into a few named failure types, each with a one-line definition. The counts show where most failures come from, so I fix the biggest or the most harmful group first, and I do not guess."
+ },
+ "recap": [
+  "Error analysis means that you read outputs before you choose what to measure.",
+  "Open coding: one short note per trace, about the first thing that went wrong. Export the traces to a spreadsheet, and mark each one as pass or fail.",
+  "Axial coding: group the notes into about 4 to 8 named failure types, then count.",
+  "Write one issue for the biggest group, repair it, and count again. Add a check for rare but harmful ones.",
+  "Do at least 30 traces yourself. A full round is about 100, until no new types appear.",
+  "Do the first notes and the judge labels yourself. A model can suggest groups later, and you check each one."
+ ],
+ "check": [
+  {
+   "q": "A trace shows a wrong late fee, and the retrieved chunks hold no fee chunk at all. What do you write in open coding?",
+   "options": [
+    "Wrong fee amount",
+    "Fee chunk not retrieved",
+    "Both, as two failures of equal weight",
+    "Nothing, because the model is not at fault"
+   ],
+   "answer": 1,
+   "why": "Note the first failure in the chain. The wrong fee follows from the missing chunk."
+  },
+  {
+   "q": "After 60 traces, your last 25 showed no new kind of failure. What does that tell you?",
+   "options": [
+    "You reached saturation for now, so move on to fixes",
+    "Your notes are too vague, so similar failures blur together",
+    "Switch to a 1 to 10 score to find finer failures",
+    "The bot has no failures left, so you can ship it"
+   ],
+   "answer": 0,
+   "why": "When new traces show no new failure types, more traces of the same kind add little."
+  },
+  {
+   "q": "Your tally: 9 fails are \"wrong chunk retrieved\", 2 are \"too long\", and 1 is \"leaked a card number\". Which plan fits best?",
+   "options": [
+    "Fix the long answers first, because that change takes the least work",
+    "Work on the card leak only, because it is the most harmful",
+    "Collect 500 more traces, and change nothing until then",
+    "Fix retrieval first, and add a must-pass card-number check now"
+   ],
+   "answer": 3,
+   "why": "Fix the biggest group first. A rare and harmful failure still gets a check at once."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "When two people label the same traces, you need to know if they agree. Raw agreement can fool you. If most traces are passes, two people who say \"pass\" most of the time agree often by luck alone.\n\nCohen's kappa corrects for that luck. It compares the agreement that you saw with the agreement that you expect by chance:\n\nkappa = (observed agreement - chance agreement) / (1 - chance agreement)\n\nHere is a worked case. Two reviewers label 100 traces and agree on 84 of them. Each marks 80 as pass and 20 as fail. Chance agreement is 0.8 × 0.8 + 0.2 × 0.2, which is 0.68. So kappa is (0.84 - 0.68) / (1 - 0.68), which is 0.5. Agreement of 84% looks high, but kappa shows that much of it is luck.\n\nSources name the ranges differently. [Eugene Yan](https://eugeneyan.com/writing/product-evals/) calls 0.4 to 0.6 \"substantial\" and above 0.7 \"excellent\". Other common scales use other names for the same numbers, so do not lean on the labels. Yan adds a useful fact: human annotators often agree with each other at only about 0.2 to 0.3. So the bar for a judge is human-level agreement. Perfection is not the bar.\n\nWhen people disagree, [the FAQ](https://hamel.dev/blog/posts/evals-faq/) suggests a short process:\n\n1. Measure kappa on a batch that everyone labels.\n2. Hold an alignment session, and talk through each disagreement.\n3. Update the group definitions, and relabel.\n4. If a dispute remains, the domain expert decides.\n\nLong traces need a little more care. In the Tools and agents section, an agent can make many tool calls per request. Focus on the first upstream failure, and keep tool output collapsed until you need it. [Hamel and Shreya](https://hamel.dev/blog/posts/evals-faq/) say that teams with custom viewers \"often\" iterate about 10 times faster. That is their observation, not a measurement.\n\nInterview angle: \"Users complain, but your eval scores look fine. What do you do first?\" A strong answer has three steps:\n\n1. Pull 50 to 100 recent traces, and mix complaint traces with random ones.\n2. Open-code them, then group and count the notes.\n3. Compare that taxonomy with what your evals measure.\n\nUsually the evals measure something generic, and the real failure has no check yet."
+ },
+ "sources": [
+  {
+   "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
+   "url": "https://hamel.dev/blog/posts/evals-faq/"
+  },
+  {
+   "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+   "url": "https://hamel.dev/blog/posts/field-guide/"
+  },
+  {
+   "title": "Who Validates the Validators? (Shankar et al., 2024)",
+   "url": "https://arxiv.org/abs/2404.12272"
+  },
+  {
+   "title": "Product evals in three simple steps (Eugene Yan)",
+   "url": "https://eugeneyan.com/writing/product-evals/"
+  },
+  {
+   "title": "Export from the UI (Langfuse docs)",
+   "url": "https://langfuse.com/docs/api-and-data-platform/features/export-from-ui"
+  }
+ ],
+ "before": [
+  {
+   "id": "w07d1",
+   "idea": "w07d1 saved real bot answers to a file, with several runs per question, each next to the chunks that the bot got."
+  },
+  {
+   "id": "w05d1",
+   "idea": "In a RAG bot, search (retrieval) first finds the few short pieces of your docs (chunks) that best match the question. Then the model answers from them."
+  },
+  {
+   "id": "w05d7",
+   "idea": "The bill-pay bot marks each claim with a citation like [1] that points to one of the chunks that it got."
+  },
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs keyword search and vector search, then merges the two result lists. So exact words, like the name of a fee, are not missed."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why you read before you measure",
+   "What to write in one note",
+   "How to group notes and count them",
+   "Why you count again after a repair",
+   "Why a rare danger gets its own test",
+   "When to read, and how many answers",
+   "Which rules keep the notes useful"
+  ],
+  "steps": [
+   {
+    "t": "Read before you repair",
+    "sec": 0,
+    "b": "Rosa built a help bot, and a buyer asks: how long until my hat gets here? The bot says fourteen days, but the help text says about one week. Rosa wants to pay for a larger model, but she does not know the fault.",
+    "c": [
+     "warn",
+     "The trap",
+     "A score shows that an answer is bad. It does not show what to repair."
+    ]
+   },
+   {
+    "t": "One note for each answer",
+    "sec": 1,
+    "b": "So she exports the records of thirty answers to a spreadsheet. She reads each record from the top: the question, the help text, the answer. She writes only the first fault: wrong help text.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The first fault often causes the others. Repair it, and they go away."
+    ]
+   },
+   {
+    "t": "Groups, then a count",
+    "sec": 2,
+    "b": "Thirteen of the thirty answers have a fault, so she has thirteen notes. Similar notes go into one group, and she counts each group. In the largest group, the search did not find the right help text. So she writes one issue for this group: five of thirty questions.",
+    "c": [
+     "tip",
+     "Tip",
+     "Give each group a name that shows the repair. Four to eight groups are enough."
+    ]
+   },
+   {
+    "t": "Repair, and count again",
+    "sec": 3,
+    "b": "She tests the larger model, but in the largest group all five faults stay. Then she repairs the search, and those five faults are gone. She counts again, and now another group is the largest. With the better search and the larger model, only six faults stay.",
+    "c": [
+     "insight",
+     "Rule",
+     "Repair one group, count again, and then choose the next one."
+    ]
+   },
+   {
+    "t": "The rare danger",
+    "sec": 4,
+    "b": "One fault stands alone: the buttons on a baby hat are loose. The bot gives weak advice, but a baby can swallow a button. So this question becomes a test, and the bot must always pass it.",
+    "c": [
+     "warn",
+     "Rule",
+     "Weigh the harm, not only the count."
+    ]
+   },
+   {
+    "t": "When to read, and how much",
+    "sec": 5,
+    "b": "Rosa reads when the answers are bad and she does not know why. She reads again after each change of the model or the search. She starts with thirty, and often she needs about one hundred.",
+    "c": [
+     "next",
+     "Rule",
+     "If the bot stops with an error, read the log. You do not need this work."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 6,
+    "b": "Rosa reads first, because the model does not know the shop. A model can suggest groups later, and she checks each one. She tests her repair on new questions too, not only on the old ones.",
+    "c": [
+     "next",
+     "Start here",
+     "Take thirty answers of your own bot, and write one note for each."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w07d2-concept",
+ "lead": "Rosa is the developer of the help bot of an online hat shop, and the bot gives wrong answers. She wants to pay for a larger model, but she does not know what goes wrong. The money can go to the wrong repair."
+}

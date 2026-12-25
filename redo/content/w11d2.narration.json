@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Will it fit?",
+   "text": "Picture a teammate with a new laptop and sixteen gigabytes of memory. They want a fourteen billion parameter model on it, with a long context for contracts. Will it fit? Most people check the size of the download and stop there. In this lesson, we check the two parts that really decide it. The plan: first the runners on a Mac. Then the memory for the weights, and the memory for the cache, which hides. Then the settings of Ollama, and last, who else can reach your model."
+  },
+  {
+   "title": "Three runners on a Mac",
+   "text": "In the lesson Open versus closed models, you picked an open model. Now you run it on your own laptop. On a Mac, three programs cover most needs. Ollama is the default in this course: one app, one pull command, and an A P I on your own machine. M L X is the array library from Apple. Its language model package runs models, and it also fine-tunes them. L M Studio is a desktop app with a model browser. All three speak the Open A I A P I. So your model helper needs only a new base U R L to switch between them. A Mac has one more trick. The C P U and the G P U share one pool of memory, so the weights never need a copy. On the thirty two gigabyte test Mac, the G P U gets about twenty five gibibytes. Other Macs differ."
+  },
+  {
+   "title": "Memory for the weights",
+   "text": "Now the first part of the memory. Each weight is a number, and its size depends on its precision. In B F sixteen, each weight takes two bytes. At four bits, it takes about half a byte. So multiply the parameters by the bytes per weight. An eight billion parameter model needs about sixteen gigabytes in B F sixteen. At four bits, it needs about five. A seventy billion parameter model needs about one hundred forty gigabytes, far more than any laptop. A table from the llama C P P project shows a nice surprise. The four bit file of an eight billion model ran at about seventy two tokens per second. The sixteen bit file ran at about twenty nine. To write each new token, the model reads every weight from memory once. Fewer bytes usually mean more speed."
+  },
+  {
+   "title": "Quantization by hand",
+   "text": "How does a weight fit in four bits? Take a block of four weights: zero point one two, minus zero point three one, zero point zero five, and zero point two seven. Four bits give only sixteen levels. So the block stores one scale: the largest size, zero point three one, divided by seven. The scale comes to about zero point zero four four. Each weight then becomes a small whole number: three, minus seven, one and six. To use a weight, multiply back. Three times the scale gives about zero point one three, close to the zero point one two at the start. Think of the quality setting of a photo. The rounding error is lost for good. A large study found four bit weights close to eight bit quality. Still, test the size that you plan to ship on your own cases."
+  },
+  {
+   "title": "The cache that hides",
+   "text": "Now the second part, the one that surprises people. Say that a five gigabyte model runs fine. You raise the context for a long contract, and everything becomes very slow. The weights did not grow. Something else grew. In each layer, every token looks back at the tokens before it. For that, the layer makes a key and a value for each token, and the model saves them. This store is the K V cache. Without it, every new token means work through the whole text again. The price is memory, for every token and every layer. For an example eight billion shape, the cache takes about one hundred thirty one kilobytes per token. At about four thousand tokens, the cache needs half a gigabyte. At about thirty three thousand tokens, it needs about four point three. At about one hundred thirty one thousand, it needs about seventeen. Parallel requests multiply it, because each request gets its own cache."
+  },
+  {
+   "title": "The small default window",
+   "text": "Now the small default of Ollama makes sense. On machines with less than twenty four gigabytes for the G P U, the window holds about four thousand tokens. The small window keeps the cache small. But on the llama C P P runner, Ollama cuts longer text with no error, so the model can ignore half of a long document. So add the cache to the weights before you pick a model or raise the context. When you need more context, raise it on purpose. Use the slider in the settings of the app, an environment variable, or the context option in each request. Some new models need less cache, too. In one small Qwen model, only eight of thirty two layers keep a cache that grows."
+  },
+  {
+   "title": "Tuning, and who can reach it",
+   "text": "A few settings change how a local model behaves. Ollama keeps a model loaded for five minutes after the last request. A cold start then takes seconds, and a warm start takes milliseconds. The status command shows where each model sits. A split between C P U and G P U means that part of the model did not fit. That part runs much slower. Each parallel request gets its own cache. An eight bit cache type halves each cache, with flash attention turned on. One more point: a local server is still a server. By default, Ollama listens only on your own Mac. Set the host setting to every network, and strangers can reach it. A scan by Cisco found one thousand one hundred thirty nine open Ollama servers. For a shared server, add a login check, a firewall and rate limits."
+  },
+  {
+   "title": "Your turn",
+   "text": "Back to the teammate with sixteen gigabytes. A fourteen billion parameter model at four bits needs about eight point six gigabytes of weights. A cache for thirty two thousand tokens adds about six point four. Together, about fifteen gigabytes, and the laptop also runs everything else. So the model does not fit. At about eight thousand tokens, the cache drops to about one point six gigabytes, and the total fits. Now your turn. Put the shape of your own model in the memory script. Predict the memory at two sizes of context, then check your prediction with the status command. Keep your server on the local address. The lesson When fine-tuning is worth it asks when training a model further is worth the work."
+  }
+ ]
+}

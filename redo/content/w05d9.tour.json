@@ -1,0 +1,128 @@
+{
+ "lesson": "w05d9",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d9.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The bill stays the same",
+   "beats": [
+    {
+     "text": "Grace runs the help bot of her school, with 10,000 short texts.",
+     "say": "Grace runs the help bot of her school, with ten thousand short texts."
+    },
+    {
+     "text": "She deletes 3,000 old texts to save space.",
+     "say": "She deletes three thousand old texts to save space."
+    },
+    {
+     "text": "Next month, the bill of the database is the same."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A delete is not a smaller store. Look at the size before and after it."
+   ]
+  },
+  {
+   "title": "A line through the name",
+   "beats": [
+    {
+     "text": "The delete only puts a mark on each row, and the row stays."
+    },
+    {
+     "text": "A change marks the old row, and it adds a new one."
+    },
+    {
+     "text": "Now the store holds 11,000 rows, and 4,000 of them are dead.",
+     "say": "Now the store holds eleven thousand rows, and four thousand of them are dead."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The mark is called a tombstone. Every search must step over the dead rows."
+   ]
+  },
+  {
+   "title": "The copy frees the space",
+   "beats": [
+    {
+     "text": "A background job looks at the share of dead rows."
+    },
+    {
+     "text": "Over 20 percent, it copies the live rows into new segments.",
+     "say": "Over twenty percent, it copies the live rows into new segments."
+    },
+    {
+     "text": "Then it removes the old ones, and the store gets smaller."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A delete frees memory only after this copy. Keep free space for it."
+   ]
+  },
+  {
+   "title": "The log comes first",
+   "beats": [
+    {
+     "text": "Before a change goes into the store, the database writes it in a log."
+    },
+    {
+     "text": "Then the power fails, and the store misses the last 1,500 changes.",
+     "say": "Then the power fails, and the store misses the last fifteen hundred changes."
+    },
+    {
+     "text": "The log still has them, so no row is lost."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A change is safe as soon as it is in the write-ahead log."
+   ]
+  },
+  {
+   "title": "When the RAM is too small",
+   "beats": [
+    {
+     "text": "A search jumps along links, and a large store needs much RAM for them.",
+     "say": "A search jumps along links, and a large store needs much ram for them."
+    },
+    {
+     "text": "With the links on a fast disk, a little RAM is enough.",
+     "say": "With the links on a fast disk, a little ram is enough."
+    },
+    {
+     "text": "Or the database splits the rows over several computers."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Each layout has a price: RAM, recall or disk reads. Measure before you choose."
+   ]
+  },
+  {
+   "title": "Five questions first",
+   "beats": [
+    {
+     "text": "Before she chooses a database, Grace answers five questions."
+    },
+    {
+     "text": "For her 10,000 texts, the Postgres of the school is enough.",
+     "say": "For her ten thousand texts, the Postgres of the school is enough."
+    },
+    {
+     "text": "Now she counts the dead rows, and she starts the copy at night."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Size the store from the workload, and never from a product name."
+   ]
+  }
+ ]
+}

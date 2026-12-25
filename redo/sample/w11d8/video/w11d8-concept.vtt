@@ -1,0 +1,295 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.165
+Max asks the support chat of his bank: why is my payment pending?
+
+00:00:05.865 --> 00:00:07.978
+In the morning, the reply starts at once.
+
+00:00:08.678 --> 00:00:12.931
+At noon he asks the same question, and he waits some seconds for the first word.
+
+00:00:13.631 --> 00:00:16.399
+After that, the words come as fast as in the morning.
+
+00:00:17.099 --> 00:00:20.207
+The model is the same, and the question is the same.
+
+00:00:20.907 --> 00:00:22.583
+So what did Max wait for?
+
+00:00:24.783 --> 00:00:29.150
+The chat runs on a special chip, a GPU, in a data center.
+
+00:00:29.850 --> 00:00:33.146
+The chip has a large memory, and this memory holds the model.
+
+00:00:33.846 --> 00:00:38.112
+The model is sixteen gigabytes of numbers, and these numbers are called weights.
+
+00:00:38.812 --> 00:00:43.501
+The math units use the weights to make the next token: a word or a part of a word.
+
+00:00:44.201 --> 00:00:48.187
+But the math units have only a small store, far too small for all weights.
+
+00:00:48.887 --> 00:00:53.393
+So for each new token, all the weights travel from the memory to the math units again.
+
+00:00:55.993 --> 00:00:59.503
+One trip of all the weights takes about five thousandths of a second.
+
+00:01:00.203 --> 00:01:04.290
+The math for one user is ready in a very small part of this time.
+
+00:01:04.990 --> 00:01:08.656
+So the math units wait for the memory almost all the time.
+
+00:01:09.356 --> 00:01:13.847
+This gives a limit: one user gets at most about two hundred tokens in a second.
+
+00:01:14.547 --> 00:01:18.250
+We measured two models on our own computer, one user at a time.
+
+00:01:18.950 --> 00:01:22.889
+The model with almost double the bytes needed much more time for each token.
+
+00:01:25.090 --> 00:01:28.603
+Max knows a trip like this from the airport, where he takes a shuttle van.
+
+00:01:29.303 --> 00:01:33.955
+The van drives in a circle: the airport, a car park, two hotels, and back.
+
+00:01:34.655 --> 00:01:37.166
+It has eight seats, and nobody can stand.
+
+00:01:37.866 --> 00:01:42.228
+The drive to the next stop takes almost the same time with one passenger or with eight.
+
+00:01:42.928 --> 00:01:47.426
+The company pays the driver and the fuel, also when seven seats are empty.
+
+00:01:48.126 --> 00:01:50.566
+So the company wants a passenger in each seat.
+
+00:01:52.766 --> 00:01:55.848
+The drive to the next stop is one trip of the weights.
+
+00:01:56.548 --> 00:01:59.032
+A passenger is one user with a question.
+
+00:01:59.732 --> 00:02:04.930
+After each drive, the passenger is one stop further, and the user has one more token.
+
+00:02:05.630 --> 00:02:09.048
+So a long reply is a passenger who rides many stops.
+
+00:02:09.748 --> 00:02:12.494
+A seat is a place in the group that shares one trip.
+
+00:02:13.194 --> 00:02:14.600
+This group is called a batch.
+
+00:02:16.800 --> 00:02:19.357
+Now eight users ask at the same time.
+
+00:02:20.057 --> 00:02:24.075
+The weights travel one time, and the math units use them for all eight users.
+
+00:02:24.775 --> 00:02:29.050
+The math takes eight times as long, but it is still a very small part.
+
+00:02:29.750 --> 00:02:33.272
+So eight tokens come out in almost the same time as one token.
+
+00:02:33.972 --> 00:02:36.766
+We tried it with a small model on our own computer.
+
+00:02:37.466 --> 00:02:41.135
+Eight users together got almost three times as many tokens in each second.
+
+00:02:41.835 --> 00:02:46.689
+A small computer has fewer math units, so each user also waited longer for each token.
+
+00:02:48.889 --> 00:02:53.267
+Some vans take only one closed group, for example eight people from one company.
+
+00:02:53.967 --> 00:02:57.094
+Some of them get off early, but nobody else can take their seats.
+
+00:02:57.794 --> 00:03:02.288
+So the van drives to the last hotel with two people and six empty seats.
+
+00:03:02.988 --> 00:03:04.662
+The shuttle van works in another way.
+
+00:03:05.362 --> 00:03:09.266
+At each stop some people get off, and people from the queue take their seats.
+
+00:03:09.966 --> 00:03:12.206
+So almost all seats stay full.
+
+00:03:14.406 --> 00:03:16.434
+A server can work in the same two ways.
+
+00:03:17.134 --> 00:03:21.109
+A static batch is the closed group: it runs until the longest reply ends.
+
+00:03:21.809 --> 00:03:25.697
+In a continuous batch, the next user takes a free place after each token.
+
+00:03:26.397 --> 00:03:29.922
+We ran the same forty replies both ways, with eight places.
+
+00:03:30.622 --> 00:03:34.475
+The static batch needed one thousand five hundred trips, and most places were empty.
+
+00:03:35.175 --> 00:03:38.041
+The continuous batch needed only four hundred ninety trips.
+
+00:03:40.241 --> 00:03:43.751
+A passenger with four suitcases needs a long time at the door.
+
+00:03:44.451 --> 00:03:47.662
+All the others wait, because the van cannot leave.
+
+00:03:48.362 --> 00:03:52.127
+For the chip, the door is the moment when the model reads the full question.
+
+00:03:52.827 --> 00:03:57.291
+This is called prefill, and in a long prefill the other users can wait too.
+
+00:03:57.991 --> 00:04:02.060
+On our computer, the first token of a short question came after a tenth of a second.
+
+00:04:02.760 --> 00:04:07.337
+With a long text before the same question, it came after two and a half seconds.
+
+00:04:08.037 --> 00:04:10.685
+After that, both replies came at the same speed.
+
+00:04:12.885 --> 00:04:16.636
+At noon all eight seats are taken, and Max stands in the queue.
+
+00:04:17.336 --> 00:04:20.065
+He waits until one passenger gets off.
+
+00:04:20.765 --> 00:04:24.752
+Then he takes the free seat, and now he moves as fast as all the others.
+
+00:04:25.452 --> 00:04:30.336
+More people at the stop do not fill more seats, they only make the queue longer.
+
+00:04:31.036 --> 00:04:33.154
+The same thing happened in the chat of his bank.
+
+00:04:33.854 --> 00:04:37.829
+The model was not slow: Max waited for a free place in the batch.
+
+00:04:40.029 --> 00:04:42.686
+So how many users can one chip take?
+
+00:04:43.386 --> 00:04:48.128
+We tested a practice server with eight places, a small program with no model inside.
+
+00:04:48.828 --> 00:04:53.439
+From one to eight users, the tokens per second go up, and the first word comes at once.
+
+00:04:54.139 --> 00:04:57.222
+With sixteen users, the tokens per second stay the same.
+
+00:04:57.922 --> 00:05:00.567
+But now the first word comes after three seconds.
+
+00:05:01.267 --> 00:05:03.536
+The point where the van is full is called the knee.
+
+00:05:05.736 --> 00:05:08.643
+The van costs the same for one hour, full or empty.
+
+00:05:09.343 --> 00:05:12.873
+The chip does too: in our example, it costs three dollars for one hour.
+
+00:05:13.573 --> 00:05:17.392
+With one user, a million tokens cost about six dollars and seventy cents.
+
+00:05:18.092 --> 00:05:21.928
+With thirty-two users, a million tokens cost about thirty-one cents.
+
+00:05:22.628 --> 00:05:27.565
+A late reply helps nobody, so count only the replies in time: this is called goodput.
+
+00:05:28.265 --> 00:05:31.390
+If one reply in ten is late, the price goes up to thirty-five cents.
+
+00:05:33.590 --> 00:05:36.839
+Two more ways help the chip, and the van has nothing like them.
+
+00:05:37.539 --> 00:05:42.551
+The first way is a shorter trip: four bits for each weight are a quarter of sixteen bits.
+
+00:05:43.251 --> 00:05:46.433
+So the chip reads only a quarter of the bytes for each token.
+
+00:05:47.133 --> 00:05:51.475
+The weights also need less memory: four gigabytes, and not sixteen.
+
+00:05:52.175 --> 00:05:53.594
+This is called quantization.
+
+00:05:54.294 --> 00:05:58.768
+The cost: four bits have only sixteen levels, so each weight moves to the nearest level.
+
+00:05:59.468 --> 00:06:03.835
+The answers can get a little worse, so test the small version before your users get it.
+
+00:06:06.035 --> 00:06:11.799
+The second way is fewer trips: a small model guesses the next words, your bill is due Friday.
+
+00:06:12.499 --> 00:06:15.074
+The large model checks all five words in one trip.
+
+00:06:15.774 --> 00:06:19.834
+Four words are right, and in place of Friday it writes its own word, Monday.
+
+00:06:20.534 --> 00:06:24.359
+So one trip gave five tokens, and this is called speculative decoding.
+
+00:06:25.059 --> 00:06:29.539
+The text stays the same as without guesses, because the large model checks each word.
+
+00:06:30.239 --> 00:06:34.048
+The cost is extra math, so it helps most when the chip has few users.
+
+00:06:34.748 --> 00:06:38.852
+And if the small model is slow and often wrong, the chip is faster without guesses.
+
+00:06:41.052 --> 00:06:42.965
+One thing is different from the van.
+
+00:06:43.665 --> 00:06:46.995
+The suitcase of a passenger has the same size at each stop.
+
+00:06:47.695 --> 00:06:52.340
+But the chip keeps notes about each reply, and these notes grow with each token.
+
+00:06:53.040 --> 00:06:56.783
+After four thousand tokens, the notes of one user fill half a gigabyte.
+
+00:06:57.483 --> 00:07:00.845
+With thirty-two users, the notes need more memory than the weights.
+
+00:07:01.545 --> 00:07:04.566
+So the memory can be full before the math units have much work.
+
+00:07:06.766 --> 00:07:11.430
+Test your server with one user, then with two, four, eight and sixteen users.
+
+00:07:12.130 --> 00:07:16.058
+Write down two numbers: the wait for the first word, and the tokens per second.
+
+00:07:16.758 --> 00:07:20.139
+Find the point where the wait goes up and the tokens do not.
+
+00:07:20.839 --> 00:07:23.607
+Your van is full there, so plan for fewer users.

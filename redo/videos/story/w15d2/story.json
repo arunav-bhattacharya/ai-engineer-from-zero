@@ -1,0 +1,245 @@
+{
+ "slug": "w15d2-concept",
+ "lesson": "w15d2",
+ "title": "Put the helper in a harness",
+ "claim": "A harness makes each run end in a clean way, but it does not make the answer right.",
+ "idea": "The helper of Mia goes in a circle in 14 of 36 runs. A harness gives each run limits, a stop for repeats and a saved state, as the rules of a kitchen help a cook. Now every run finishes. But the wrong answers go from 15 to 27, because nobody reads the answers before they leave.",
+ "map": [
+  [
+   "The model",
+   "The cook"
+  ],
+  [
+   "The harness",
+   "The kitchen with its rules"
+  ],
+  [
+   "The limit for a tool",
+   "The timer"
+  ],
+  [
+   "The saved state",
+   "The order slips on the board"
+  ],
+  [
+   "The stop for repeats",
+   "The store that gives out each thing one time"
+  ],
+  [
+   "The missing check",
+   "Nobody tastes the food"
+  ]
+ ],
+ "limits": [
+  "A cook can taste the food. The loop of the helper has no step that does this."
+ ],
+ "poster": "12.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "A helper in a circle",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Mia and 36 runs as small squares: 7 solved, 14 stopped, 15 wrong. Below, the same call three times.",
+   "lines": [
+    "Mia has a helper that works on payment cases for a bank.",
+    "She gave it twelve long cases, three times each.",
+    "It solved only seven of the thirty six runs.",
+    "In fourteen runs, it asked for the same thing again and again, until its calls were used up.",
+    "The other fifteen runs ended with a wrong answer.",
+    "Mia starts with the circle. How can she stop it?"
+   ]
+  },
+  {
+   "title": "The kitchen around the cook",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A restaurant kitchen with a cook. The timer, the order slips on the board and the boxes of the store become navy at their words.",
+   "lines": [
+    "Think of a cook in a restaurant.",
+    "The cook works well only if the kitchen has clear rules.",
+    "A timer rings when a pan stays on the fire too long.",
+    "The order slips hang on a board, so no order is lost.",
+    "And the store gives out each thing only one time for an order."
+   ]
+  },
+  {
+   "title": "The harness",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A frame with the loop in it: the model and its tools. Around it, four limits with their numbers.",
+   "lines": [
+    "For a model, this kitchen is called a harness.",
+    "A harness is all the code around the model and its loop.",
+    "Mia does not change the loop.",
+    "But now each run has four limits.",
+    "It gets twelve model calls, forty thousand tokens, and three minutes.",
+    "And each tool gets five seconds."
+   ]
+  },
+  {
+   "title": "A clear word for a failure",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three things that a tool can do: hang, send no data, find no record. The model reads one text for each.",
+   "lines": [
+    "What does the model read when a tool hangs?",
+    "After five seconds, the harness stops the wait, and the model reads the word failed.",
+    "It reads the same word when a tool says ok, but sends no data.",
+    "No record is a different thing, because this is a real answer.",
+    "It means that the bank does not have this bill.",
+    "But failed means that nobody knows, so the model must not guess."
+   ]
+  },
+  {
+   "title": "The same call again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A list of the calls that gave a result. A new call comes, it is in the list, and it does not run.",
+   "lines": [
+    "Some runs still go in a circle, because the model asks for the same policy text again.",
+    "So the harness keeps a list of each call that gave a result.",
+    "When the same call comes again, the harness does not run it.",
+    "It tells the model to use the earlier result.",
+    "Pause, and make a guess.",
+    "Is this text enough to stop the circle?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Take the tools away",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two repeats, then the tools are gone and the model can only write its report.",
+   "lines": [
+    "It is not enough, because the model can ask a third time.",
+    "So after two repeats, the harness takes the tools away.",
+    "Now the model can only write its report.",
+    "A call that failed can still run again, because a second try can work."
+   ]
+  },
+  {
+   "title": "One real run",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The trace of one run, call by call: six things, one bill, two repeats that do not run, and the last call with no tools.",
+   "lines": [
+    "This is one real run, call by call.",
+    "First, the model asks for six things, and one of the bills does not exist.",
+    "In the second call, it asks for the right bill, so now it has all the data.",
+    "In the third call, it asks for two policy texts again, and the harness runs neither of them.",
+    "The fourth call has no tools, so the model writes the report.",
+    "The run ends in a clean way, but the report is wrong."
+   ]
+  },
+  {
+   "title": "The power fails",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The kitchen is dark. The slips still hang on the board. Then the light comes back, and the cook reads the slips.",
+   "lines": [
+    "Now the power fails in the kitchen, in the middle of the evening.",
+    "Does the cook ask each guest again?",
+    "No, because the slips still hang on the board.",
+    "So the cook reads the slips, and goes on from there."
+   ]
+  },
+  {
+   "title": "Save before each call",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four calls in a line and the file with the saved state. The process ends before the answer of call 3.",
+   "lines": [
+    "A program can also stop in the middle of its work.",
+    "So the harness saves the full state in a file before each model call.",
+    "Mia tests this, and she ends the process before the answer of the third call.",
+    "Then she starts it again.",
+    "The first two calls come from the file, so they do not run a second time.",
+    "Only the open call is lost."
+   ]
+  },
+  {
+   "title": "Write, then swap",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two files. The new one is half written when the crash comes, and the old one is whole. Then the swap.",
+   "lines": [
+    "What if the crash comes in the middle of a save?",
+    "Then the file is only half written, and nobody can read it.",
+    "So the harness writes a new file first, and the old file stays.",
+    "Only when the new file is complete, the harness swaps it in.",
+    "This swap happens fully or not at all, so one whole file is always there."
+   ]
+  },
+  {
+   "title": "Every run finishes",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Again 36 squares. Now no run stops. The stopped count is 0, and the count of the wrong answers is open.",
+   "lines": [
+    "Mia measures the same twelve cases again, three times each.",
+    "Now every run finishes, and the circle is gone.",
+    "The numbers look great.",
+    "But then she looks at the answers.",
+    "Before the harness, fifteen of them were wrong.",
+    "Pause, and make a guess.",
+    "How many are wrong now?"
+   ],
+   "more": {
+    "6": 2.3
+   }
+  },
+  {
+   "title": "Twenty seven wrong answers",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars with 36 runs each. The part of the stopped runs goes away, and the part of the wrong answers grows from 15 to 27.",
+   "lines": [
+    "Now twenty seven answers are wrong.",
+    "The helper solves nine runs, and this is only two more than before.",
+    "The fourteen runs that stopped before now finish.",
+    "But most of them finish with a wrong answer."
+   ]
+  },
+  {
+   "title": "Nobody tastes the soup",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The kitchen again. The plates leave on time, the salt stands beside the soup, and nobody tastes.",
+   "lines": [
+    "The kitchen shows the reason.",
+    "Each plate now leaves the kitchen on time.",
+    "But nobody tastes the food.",
+    "So a fast and tidy kitchen can send out more salty soups."
+   ]
+  },
+  {
+   "title": "A stop is safe",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Left: a stopped run goes to a person. Right: a wrong answer goes to a customer. Below: what the harness gives, and what it cannot see.",
+   "lines": [
+    "When a run stops, a person takes the case.",
+    "When a run finishes with a wrong answer, the customer gets it.",
+    "So a stop is safer than an answer that nobody checked.",
+    "The harness did its job: it gives limits, a clean end, and a saved state.",
+    "But it cannot know if the answer is right, because no part of it reads the answer."
+   ]
+  },
+  {
+   "title": "One thing is missing",
+   "beat": "TAKEAWAY",
+   "shows": "Flat",
+   "picture": "Mia and the list of the harness. The last line, a check, is still open. Then the task.",
+   "lines": [
+    "Put each loop in a harness, with limits, a stop for repeats, and a saved state.",
+    "Then count the solved, the wrong, and the stopped runs again.",
+    "Mia still needs one more thing.",
+    "It is a check that reads each answer before it leaves.",
+    "Now open the page, and end a run in the middle yourself."
+   ]
+  }
+ ]
+}

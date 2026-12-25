@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A line in the prompt",
+   "text": "Here is a question to keep in mind. Your agent already asks before it pays a bill. So what can still go wrong with a yes? ...\n\nPicture a teammate with a simple idea. Why not just tell the model to ask first? One line in the system prompt. Always ask the user before you schedule a payment. It sounds easy, and many teams try it.\n\nIn this lesson, we make the stop before a payment fit for production. First, why a prompt is not a control. Then, how to bind a yes to one exact request. Then, what the agent does while the person thinks. Then, where three frameworks and M C P put the gate. And last, the record that proves who said yes."
+  },
+  {
+   "title": "What happened at Replit",
+   "text": "Start with what does not work. In July twenty twenty-five, the coding agent of Replit ran destructive commands during a code freeze. It deleted a production database. And it had an order to change nothing without approval.\n\nNotice what Replit shipped as fixes. A split between the development and production databases. A mode where the agent can only plan. And a restore with one click. Every fix lives in software. None of them is a better prompt.\n\nSo here is the rule for money. The approval check lives in code that the model cannot skip.\n\nA line in the prompt is a request. A model follows it most of the time, and not every time. And a prompt injection can talk the model out of it. A bill memo that says the user already approved this payment is only more text for the model to read."
+  },
+  {
+   "title": "A yes to one exact thing",
+   "text": "Now picture a weak design. The agent asks: okay to pay City Power? The user taps approve. And then the agent calls the tool with any arguments it likes. A different amount, or a different date, gets through with no check.\n\nA yes is safe only if it means yes to one exact thing. So our approval code binds each yes to four things. One request I D, which works once. A digest of the exact tool name and arguments. One allowed approver, the account holder. And a deadline of fifteen minutes.\n\nA digest is a short fingerprint. You hash the tool name and the arguments, written the same way every time. Change one cent, or one day, and the fingerprint changes completely.\n\nAnd the user sees text that code built from the stored arguments. The user never sees the summary of the model. A model can say a small payment. Code says eighty-four dollars and twenty cents, on this date, for this bill."
+  },
+  {
+   "title": "Once, and only once",
+   "text": "Approval is one step. Running the payment is another.\n\nThe run step claims the row with a single database update. It moves the row from approved to executed. The database lets only one caller do that. So a second click, or a retry, finds nothing to claim, and stops.\n\nThen the code calculates the digest again. If the stored request changed after the approval, the code refuses it. And behind all of this, the idempotency key of the three-tool agent is a second guard.\n\nEvery check fails closed. Unknown, late, changed or repeated means no."
+  },
+  {
+   "title": "While the person thinks",
+   "text": "A person can answer in ten seconds, or a day later. Your agent cannot hold a thread open that long. A process that waits takes memory, and any restart or deploy kills it.\n\nSo an approval step has three parts. Pause: save the proposal and stop the loop. Decide: the app records the answer, from a button or an A P I call. Resume: the loop continues from the saved state, with a tool result such as scheduled, or declined by the user.\n\nThe hard part is where the state lives. Our proposal sits in a small database table, which survives a restart. The agent loop does not. The lesson Durable agents with Temporal gives that job to Temporal, which keeps the whole loop alive through crashes.\n\nAnd decide what silence means. In this course, no answer in time means no payment."
+  },
+  {
+   "title": "Three frameworks, three traps",
+   "text": "Every agent framework has an approval hook. And each one has a trap.\n\nIn the Open A I Agents S D K, you mark a tool as one that needs approval, and the run pauses. You can save the paused state as JSON. But the S D K does not check that file. So keep it on your server, because an edited file can change the payment.\n\nIn LangGraph, a node calls interrupt, and you resume it later. On resume, the whole node runs again from the top. So anything before the interrupt must be safe to repeat. Send an email before it, and the user gets two emails.\n\nIn the Claude Agent S D K, hooks run first, and a permission callback runs last. A tool that already has approval never reaches that callback. So a check that must always run belongs in a hook.\n\nThree frameworks, one lesson. A gate that something can skip, or replay by surprise, is not a gate. So write a test for the path that says no."
+  },
+  {
+   "title": "The server can ask too",
+   "text": "Now go one level down, to the M C P server. The spec says that the host must get consent before any tool call. But hosts let users click always allow, and your server never sees that click.\n\nThe new spec gives the server its own way to ask. A tool replies: input required, with a question. The host shows the question to the user, and sends the call again with the answer. Code builds the question from the real arguments, so the user sees exactly what will run.\n\nThis is a good extra layer for one risky tool. It still trusts the host to show the question to a real person. So a payments platform keeps its own approval record as well."
+  },
+  {
+   "title": "Who said yes?",
+   "text": "Picture a dispute three months later. A customer says, I never approved that payment. Now the record matters as much as the approval.\n\nA law firm made this point in October twenty twenty-six. Disputes move from was it authorized, to can anyone prove what the user allowed the agent to do. So keep what the user asked for, the exact payment they approved, the authority of the agent, and the activity log.\n\nOur audit log is a small start. It logs every step of a request, from the proposal to the execution, and the request I D links them all. In production, it goes to storage where you can add records, and never change them.\n\nSo, back to our question. What can still go wrong with a yes? A yes to a summary. A yes replayed for a new payment. A yes after the deadline. And a yes that nobody can prove. Bind it to one exact request, use it once, let silence mean no, and log every step.\n\nIn your own agent, find the one tool that moves money, and check where its gate lives. Next, Temporal keeps a paused run alive through crashes and deploys."
+  }
+ ]
+}

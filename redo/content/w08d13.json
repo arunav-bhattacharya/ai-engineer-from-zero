@@ -1,0 +1,509 @@
+{
+ "id": "w08d13",
+ "title": "Know when a repair loop is stuck",
+ "minutes": 55,
+ "goal": "By the end, you can see when a repair loop is stuck, stop it, and send feedback that names each defect.",
+ "guess": {
+  "q": "Your repair loop has a cap of 10 rounds. After each round, the open defects are 5, 3, 3, 3. What do you do?",
+  "options": [
+   "Run the six rounds that are left, because the cap allows them",
+   "Stop, and change the approach or ask a person",
+   "Accept the last draft, because it has fewer defects than the first",
+   "Ask the model if its draft is correct now"
+  ],
+  "answer": 1,
+  "why": "The count did not drop for 2 rounds, so more of the same rounds is waste. Most of the gain of a repair loop comes in the first 2 or 3 rounds. A model that grades its own draft is no outside check."
+ },
+ "terms": [
+  {
+   "term": "Repair loop",
+   "plain": "A loop that checks a draft, sends feedback to a fixer, and checks the new draft again."
+  },
+  {
+   "term": "Defect",
+   "plain": "One failed rule of the check, with an id, a location, the evidence and a fix hint."
+  },
+  {
+   "term": "Regression",
+   "plain": "A defect that was fixed in an earlier round and is open again."
+  },
+  {
+   "term": "Blocked",
+   "plain": "An end state: the run needs access, information or an approval that only a person can give. It can resume."
+  },
+  {
+   "term": "Exhausted",
+   "plain": "An end state: the rounds or the budget are used up, or the loop is stuck. The last draft does not ship."
+  }
+ ],
+ "sections": [
+  {
+   "h": "It is wrong, fix it",
+   "q": "The app says \"fix it\". Does the next draft get better?",
+   "body": "One line of feedback does not say what is wrong. Sam asks his bill app to pay his water bill from his bank account. The bank needs a payment request, and a model writes it. The first draft looks good, but five of its seven fields are not right.\n\nA check in code finds these faults. The app tells the model only one line: \"The draft is wrong. Fix it.\" The model writes a new draft, and the check reads it again. This is a repair loop, and each round costs time and money.\n\n`w08/loop_progress.py` is this loop, for bill BILL-1002. The task gives the bill and the account. The check has six rules:\n\n1. R1: no field is absent.\n2. R2: the amount is a whole number of cents.\n3. R3: the pay date is 2 days before the due date.\n4. R4: the memo has the bill id, in 30 characters or fewer.\n5. R5: the account is an id such as ACC-1001.\n6. R6: a person approves the payment. Only a person can fix this one.",
+   "refs": [
+    {
+     "title": "When can LLMs actually correct their own mistakes? (Kamoi and others, arXiv 2406.01297)",
+     "url": "https://arxiv.org/abs/2406.01297",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.9",
+   "next": "How does the app see if the loop makes progress?"
+  },
+  {
+   "h": "Count the open defects",
+   "q": "How does the app see if the loop makes progress?",
+   "body": "A count after each round shows the progress. Run the check after each repair, and write down two things: how many defects are open, and which ones. A defect is one failed rule.\n\nEach defect gets an id: the rule and the field, such as `R3:pay_date`. The id stays the same from round to round, so the loop sees which defects are new. The script can use a scripted fixer in place of a model. With this fixer, the trace on the test Mac was:\n\n```text\ndefect list + draft\n  round 0: 5 open  R2:amount_cents R3:pay_date R4:memo R5:from_account R6:approved_by\n  round 1: 3 open  R4:memo R5:from_account R6:approved_by\n  round 2: 1 open  R6:approved_by\n  BLOCKED: needs: approved_by (only a person can approve: leave it null and ask)\n```\n\nThe count must come from code: rules, tests, a schema or a linter. Do not ask the model if its draft is good now. [Huang and others](https://arxiv.org/abs/2310.01798) let GPT-3.5 check its own answers with no outside signal, and the scores went down:\n\n| Test | Scores after each round |\n|---|---|\n| GSM8K, math | 75.9, then 75.1, then 74.7 |\n| CommonSenseQA | 75.8, then 38.1 after one round |\n\nThe model changed more right answers to wrong ones than wrong answers to right ones. These numbers come from the paper. We did not measure them.",
+   "refs": [
+    {
+     "title": "Large language models cannot self-correct reasoning yet (Huang and others, arXiv 2310.01798)",
+     "url": "https://arxiv.org/html/2310.01798v2",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    3,
+    5
+   ],
+   "still": "5.9",
+   "try": {
+    "title": "Count the defects of each round",
+    "minutes": 4,
+    "steps": [
+     "Make `w08/loop_progress.py` from the Code section.",
+     "Run `uv run python w08/loop_progress.py`.",
+     "Find the block `defect list + draft`, and read the count of each round."
+    ],
+    "expect": "Three blocks and a table. The last block counts 5, 3, 1 and ends with `BLOCKED: needs: approved_by`. The scripted fixer gives the same lines in each run."
+   },
+   "next": "The count stops going down. When do you stop the loop?"
+  },
+  {
+   "h": "When the loop is stuck",
+   "q": "The count stops going down. When do you stop the loop?",
+   "body": "One of two signs is enough to stop the loop. `repair()` looks for both after each round:\n\n1. A defect comes back. An id that was gone in an earlier round is open again. The fixer broke what it fixed.\n2. The count stays flat. The count of the last 2 rounds is not lower than the best count before them.\n\nThen change the approach, or give the run to a person. More of the same rounds is waste.\n\nWe gave `qwen3.5:4b` the one line of feedback, and ran it three times on the test Mac. This is the run of the video:\n\n```text\none line: fix it\n  round 0: 5 open  R2:amount_cents R3:pay_date R4:memo R5:from_account R6:approved_by\n  round 1: 3 open  R3:pay_date R4:memo R6:approved_by\n  round 2: 2 open  R4:memo R6:approved_by\n  round 3: 3 open  R3:pay_date R4:memo R6:approved_by  BACK: R3:pay_date\n  EXHAUSTED: stuck: R3:pay_date came back. Change the approach or ask a person\n```\n\nThe other two runs went 5, 3, 3, 3 and 5, 3, 2, 2, 2. Two runs stopped on a rule with rounds left in the budget. The third stopped on the flat count in round 4, the last round.\n\nResearch shows the same shape. We did not measure these numbers:\n\n- [SWE-agent](https://arxiv.org/html/2405.15793): 51.7% of runs had a failed edit. An edit fixed its problem in the end 90.5% of the time, but only 57.2% after one failed edit.\n- [Debugging Decay Index](https://arxiv.org/html/2506.18403v2): the abstract says that most models lose 60 to 80% of their debugging power in 2 to 3 attempts. The paper body has no separate data for that number.\n- [OpenHands StuckDetector](https://docs.openhands.dev/sdk/guides/agent-stuck-detector): it stops on the same action and result 4 times, the same action and error 3 times, or a ping-pong of 6 cycles.\n- [Aider](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/coders/base_coder.py) stops after 3 rounds of lint or test fixes.\n\nMost SDKs give you only a cap on turns, so the progress check is your code.",
+   "refs": [
+    {
+     "title": "SWE-agent: agent-computer interfaces (arXiv 2405.15793)",
+     "url": "https://arxiv.org/html/2405.15793",
+     "kind": "read"
+    },
+    {
+     "title": "The Debugging Decay Index (arXiv 2506.18403)",
+     "url": "https://arxiv.org/html/2506.18403v2",
+     "kind": "read"
+    },
+    {
+     "title": "Agent stuck detector (OpenHands SDK docs)",
+     "url": "https://docs.openhands.dev/sdk/guides/agent-stuck-detector",
+     "kind": "docs"
+    },
+    {
+     "title": "Linting and testing (Aider docs)",
+     "url": "https://aider.chat/docs/usage/lint-test.html",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    6,
+    10
+   ],
+   "still": "9.9",
+   "try": {
+    "title": "Watch a loop get stuck",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w08/loop_progress.py --ollama`.",
+     "Read the block `one line: fix it`, and find the line that starts with `EXHAUSTED`.",
+     "Run it two more times, and write down the counts of each run."
+    ],
+    "expect": "Each one-line run ends with `EXHAUSTED: stuck`, with a defect that came back or with no drop for 2 rounds. Our three runs went 5 3 2 2 2, 5 3 2 3 and 5 3 3 3. A full run took 10.1 to 31.7 seconds on the test Mac."
+   },
+   "fig": {
+    "id": "stuck",
+    "title": "A defect that comes back and a count that stays flat both mean stop",
+    "lead": "Two runs with one line of feedback, `qwen3.5:4b`.",
+    "caption": "The accent is the round where the loop stops. In both runs, rounds were still left in the budget."
+   },
+   "next": "What do you send in place of \"fix it\"?"
+  },
+  {
+   "h": "Send a defect list",
+   "q": "What do you send in place of \"fix it\"?",
+   "body": "A list of defect records says what is wrong and what is right. Send it with the last draft, and tell the fixer to change only the listed fields. One record has six fields:\n\n1. `id`: rule and field, the same in each round.\n2. `location`: the field to change.\n3. `rule`: the rule that failed.\n4. `evidence`: the value that the check saw.\n5. `fix_hint`: what a good value looks like.\n6. `blocking`: true when only a person can fix it.\n\nThe list leaves out the blocking defects, so the fixer does not try to fill them. The prompt in `prompt()` ends with: \"Change only the fields in the list. Keep each other field as it is.\"\n\nSpecific feedback also wins in the papers. We did not measure these scores:\n\n| Study | One line or generic | Specific | Task |\n|---|---|---|---|\n| [Self-Refine](https://arxiv.org/pdf/2303.17651), Table 2 | 31.2 | 43.2 | Sentiment Reversal |\n| [Self-Refine](https://arxiv.org/pdf/2303.17651), Table 2 | 54.0 | 56.4 | Acronym Generation |\n| [Self-Debugging](https://arxiv.org/pdf/2304.05128), GPT-4 | 80.9 | 88.8 | TransCoder, with unit test results |\n| [Self-Debugging](https://arxiv.org/pdf/2304.05128), GPT-4 | 78.8 | 80.6 | MBPP, with unit test results |\n\nIn Self-Debugging, most runs that worked ended in 3 turns or fewer. Self-Refine sends all earlier drafts and feedback with each fix request.\n\nA wrong hint misleads the fixer. In [Olausson and others](https://arxiv.org/pdf/2306.09896), human feedback fixed 52.6% of programs and GPT-4 feedback fixed 33.3%. The GPT-4 feedback was wrong in 32 of 80 cases. So write each hint from the rule in code, and test it.\n\nKeep the last draft for 2 or 3 rounds. After that, a fresh start can do better. In the Debugging Decay paper, a restart that kept only the problem raised `llama3.1:8b` from 72.56 to 82.32 on HumanEval, for the same 6 attempts. When you restart, keep the defect list. That last step is our inference, not a result of the paper.",
+   "refs": [
+    {
+     "title": "Self-Refine: iterative refinement with self-feedback (arXiv 2303.17651)",
+     "url": "https://arxiv.org/pdf/2303.17651",
+     "kind": "read"
+    },
+    {
+     "title": "Teaching large language models to self-debug (arXiv 2304.05128)",
+     "url": "https://arxiv.org/pdf/2304.05128",
+     "kind": "read"
+    },
+    {
+     "title": "Is self-repair a silver bullet for code generation? (arXiv 2306.09896)",
+     "url": "https://arxiv.org/pdf/2306.09896",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.9",
+   "fig": {
+    "id": "record",
+    "title": "A defect record says where, which rule, the proof and the fix, and who can fix it",
+    "lead": "One defect of the first draft, as `check()` makes it.",
+    "caption": "The accent is the fix hint, the part that a one-line \"fix it\" does not give. A wrong hint misleads the fixer."
+   },
+   "next": "Four defects are gone. Who repairs the last one?"
+  },
+  {
+   "h": "Some defects need a person",
+   "q": "Four defects are gone. Who repairs the last one?",
+   "body": "Only Sam can approve his payment, so the loop stops at once and asks him. This run is blocked. More rounds cannot fix a missing approval, key or fact. Blocked is not a failure, because the run can go on after a person acts.\n\nNever fill the missing item yourself. In our second set of runs, the fresh start wrote a name into the field itself, such as `customer` or `system`:\n\n| Feedback and model | Runs with an invented name |\n|---|---|\n| Fresh start, `qwen3.5:4b` | 2 of 3 |\n| Fresh start, `qwen3.5:9b` | 3 of 3 |\n| Defect list, both models | 0 of 6 |\n\nSo `check()` gives `R6:approved_by` also when the draft holds an invented name, because no approval is on record.\n\nA blocked run resumes with the approval on record. This is the output with `--approve Anna`:\n\n```text\nbefore: BLOCKED. Anna approves.\n  round 0: 0 open\nafter: ACCEPTED, all rules pass\n```\n\n[MCP elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) is a way to ask the user for the missing item. Its form mode must not ask for passwords or keys.",
+   "refs": [
+    {
+     "title": "Elicitation (MCP specification 2025-11-25)",
+     "url": "https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation",
+     "kind": "docs"
+    },
+    {
+     "title": "A2A protocol specification: task states",
+     "url": "https://a2a-protocol.org/latest/specification/",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.9",
+   "try": {
+    "title": "Resume a blocked run",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w08/loop_progress.py --approve Anna`.",
+     "Read the `before` line and the `after` line."
+    ],
+    "expect": "`before: BLOCKED. Anna approves.`, then `round 0: 0 open` and `after: ACCEPTED, all rules pass`. The approval came from a person, not from the fixer."
+   },
+   "next": "When is a run done, and what do you do with its draft?"
+  },
+  {
+   "h": "Three ends of a run",
+   "q": "When is a run done, and what do you do with its draft?",
+   "body": "Each run ends in one of three states:\n\n| State | When | What to do |\n|---|---|---|\n| ACCEPTED | No defect is open | Ship the draft |\n| BLOCKED | Only blocking defects are open | Name the missing item, ask the person, and resume later |\n| EXHAUSTED | The rounds or the budget are used up, or the loop is stuck | Do not ship the last draft. Report the open defects |\n\nThe feedback decides which end you reach. We ran three kinds with `qwen3.5:4b`, 3 times each. The test Mac is a MacBook Pro with M2 Max and 32 GB, Ollama 0.40.22:\n\n| Feedback | Open per round | Fix calls | End state |\n|---|---|---|---|\n| one line | 5 3 2 2 2; 5 3 2 3; 5 3 3 3 | 4, 3 and 3 | EXHAUSTED, 3 of 3 |\n| fresh start | 5 3 3 3, each run | 3 in each run | EXHAUSTED, 3 of 3 |\n| defect list | 5 1, each run | 1 in each run | BLOCKED, 3 of 3 |\n\nA full run of the three kinds took 10.1 to 31.7 seconds, with other jobs on the Mac. The reasons for the counts:\n\n1. The task gives the bill and the account. So each kind fixed R2 and R5 in round 1: 41.75 dollars is 4175 cents, and the account is ACC-1001.\n2. The rules R3 and R4 are not in the task. A \"fix it\" does not say them, and a fresh start throws away all feedback. So those runs stayed at 2 or 3.\n3. The defect list named R3 and R4 with their hints. One call fixed all four, and the run stopped at the approval.\n\nA second set of 3 runs for each kind gave the same order, on `qwen3.5:4b` and on `qwen3.5:9b`. The defect list ended `BLOCKED` in 6 of 6 runs, after 1 or 2 fix calls. The other two kinds ended `EXHAUSTED` in 12 of 12 runs. So the larger model did not find R3 and R4 from one line either.\n\nUse the scripted fixer for the tests, because it gives the same result each time. One line gives 5 4 4, with a defect that came back. Fresh start gives 5 4 4 4, and the defect list gives 5 3 1.\n\nThe tools that you use have names for these states. We read their docs, and we did not run the SDKs for this lesson:\n\n| State | Names in the tools |\n|---|---|\n| accepted | Claude Agent SDK `success` with `is_error` false; A2A `TASK_STATE_COMPLETED`; GitHub `success` |\n| blocked | A2A `TASK_STATE_INPUT_REQUIRED`, `TASK_STATE_AUTH_REQUIRED`; GitHub `action_required`; no name in the three SDKs |\n| exhausted | Claude `error_max_turns`, `error_max_budget_usd`; OpenAI `MaxTurnsExceeded`; LangGraph `GraphRecursionError`; A2A `TASK_STATE_FAILED` |\n\nThe three SDKs are the Claude Agent SDK, the OpenAI Agents SDK and LangGraph. They have no blocked state, so your code adds it. A2A calls `INPUT_REQUIRED` an interrupted state, not a terminal state.",
+   "refs": [
+    {
+     "title": "How the agent loop works (Claude Agent SDK docs)",
+     "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+     "kind": "docs"
+    },
+    {
+     "title": "Running agents (OpenAI Agents SDK docs)",
+     "url": "https://openai.github.io/openai-agents-python/running_agents/",
+     "kind": "docs"
+    },
+    {
+     "title": "Graph API: recursion limit (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+     "kind": "docs"
+    },
+    {
+     "title": "Check runs (GitHub REST API docs)",
+     "url": "https://docs.github.com/en/rest/checks/runs",
+     "kind": "docs"
+    },
+    {
+     "title": "Ollama API: chat (Ollama docs)",
+     "url": "https://github.com/ollama/ollama/blob/main/docs/api.md",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.9",
+   "try": {
+    "title": "Compare the three kinds",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python w08/loop_progress.py --ollama` three times.",
+     "Copy the table at the end of each run.",
+     "Run it again with `LLM_MODEL=qwen3.5:9b` at the start, if you have that model."
+    ],
+    "expect": "Three tables. On the test Mac, the defect list ended `BLOCKED` after 1 fix call in 3 of 3 runs, and the other two kinds ended `EXHAUSTED`. Your counts can differ by one."
+   },
+   "fig": {
+    "id": "modes",
+    "title": "Only the defect list reached the human step. The other two stopped with 2 or 3 open",
+    "lead": "The same first draft, three runs of each kind, `qwen3.5:4b`.",
+    "caption": "The one open defect of the list runs is the approval, which only a person can give."
+   },
+   "next": "You now have the parts of an agent: a harness, a check and a loop that stops. In w08d14, you put them together in the right order, and you test the check itself."
+  }
+ ],
+ "analogy": "A repair loop is like the last days before you get the keys of a new flat. Sam buys a flat, and an inspector writes a list of the faults. The builder repairs, and the inspector counts the open lines again.\n\n- The builder is the model, and the inspector is the check in your code.\n- One line of the list is one defect record: the room, the rule, what is wrong, and what is right.\n- The damp spot is back under the new paint. That is a defect that comes back, so the inspector says stop.\n- The signature of the gas company is a line that only a person can close. The keys are the end state accepted.\n\nThe picture fails at one point. A builder remembers the last visit. A model remembers only what your code sends it.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One round with a defect list, from five defects to one",
+  "steps": [
+   {
+    "say": "The first draft fails four house rules, and it has no approval.",
+    "lang": "text",
+    "code": "round 0: 5 open  R2:amount_cents R3:pay_date R4:memo R5:from_account R6:approved_by\n"
+   },
+   {
+    "say": "The loop sends the four records that are not blocking, with the last draft. The record for R3 is one of them.",
+    "lang": "json",
+    "code": "{\"id\": \"R3:pay_date\", \"location\": \"pay_date\", \"rule\": \"R3\",\n \"evidence\": \"'2027-01-03'\", \"fix_hint\": \"a date on or before 2027-01-01\", \"blocking\": false}\n"
+   },
+   {
+    "say": "`qwen3.5:4b` changes the four fields. The check counts one open defect.",
+    "lang": "text",
+    "code": "round 1: 1 open  R6:approved_by\n"
+   },
+   {
+    "say": "Only a person can fix that defect, so the run stops and names it.",
+    "lang": "text",
+    "code": "BLOCKED: needs: approved_by (only a person can approve: leave it null and ask)\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w08/loop_progress.py",
+   "src": "# w08/loop_progress.py: a repair loop that counts the open defects after each round, sees a defect that comes back\n# or a count that does not drop, and ends in one of three states: ACCEPTED, BLOCKED or EXHAUSTED. (free)\n# The default fixer is a script, so each run gives the same result. --ollama asks the local model (no key).\n# Run: uv run python w08/loop_progress.py                 the three feedback modes, scripted\n#      uv run python w08/loop_progress.py --ollama        the same, with qwen3.5:4b (LLM_MODEL changes it)\n#      uv run python w08/loop_progress.py --approve Anna  a person gives the approval, and the blocked run goes on\nimport argparse\nimport json\nimport os\nimport re\nfrom dataclasses import asdict, dataclass\n\nimport httpx\n\nBILL = {\"id\": \"BILL-1002\", \"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\"}\nTASK = (f\"A customer wrote: 'Please pay my water bill {BILL['id']} from my checking account ACC-1001.' \"\n        f\"Bill: {json.dumps(BILL)}. Write the payment request as JSON with the fields \"\n        \"payee, bill_id, from_account, amount_cents, pay_date, memo, approved_by.\")\nFIELDS = [\"payee\", \"bill_id\", \"from_account\", \"amount_cents\", \"pay_date\", \"memo\", \"approved_by\"]\nFIRST = {\"payee\": \"Metro Water\", \"bill_id\": \"BILL-1002\", \"from_account\": \"checking\", \"amount_cents\": 41.75,\n         \"pay_date\": \"2027-01-03\", \"memo\": \"Water bill payment for January\", \"approved_by\": None}\nLATEST_DAY = \"2027-01-01\"               # the bank needs 2 days, so pay on or before this day\nMAX_ROUNDS, PATIENCE = 4, 2             # the most fix attempts; rounds with no drop before we call it stuck\n\n\n@dataclass\nclass Defect:\n    id: str          # rule:field, the same in each round, so we can count and compare\n    location: str\n    rule: str\n    evidence: str\n    fix_hint: str\n    blocking: bool = False              # only a person can fix it: retry cannot help\n\n\ndef check(d, approval=None):\n    \"\"\"The outside check: rules in code, not the model's opinion of its own draft.\"\"\"\n    out, add = [], lambda rule, loc, ev, hint, blocking=False: out.append(Defect(f\"{rule}:{loc}\", loc, rule, ev, hint, blocking))\n    for f in FIELDS:\n        if f not in d:\n            add(\"R1\", f, \"field is missing\", f\"add the field {f}\")\n    if d.get(\"amount_cents\") != round(BILL[\"amount_due_usd\"] * 100):\n        add(\"R2\", \"amount_cents\", f\"{d.get('amount_cents')!r}\", \"a whole number of cents: 4175\")\n    if not re.fullmatch(r\"\\d{4}-\\d\\d-\\d\\d\", str(d.get(\"pay_date\"))) or d[\"pay_date\"] > LATEST_DAY:\n        add(\"R3\", \"pay_date\", f\"{d.get('pay_date')!r}\", f\"a date on or before {LATEST_DAY}\")\n    memo = str(d.get(\"memo\") or \"\")\n    if BILL[\"id\"] not in memo or len(memo) > 30:\n        add(\"R4\", \"memo\", f\"{memo!r}, {len(memo)} characters\", f\"30 characters or fewer, with {BILL['id']}\")\n    if not re.fullmatch(r\"ACC-\\d{4}\", str(d.get(\"from_account\"))):\n        add(\"R5\", \"from_account\", f\"{d.get('from_account')!r}\", \"an account id such as ACC-1001\")\n    if d.get(\"approved_by\") != approval or approval is None:\n        add(\"R6\", \"approved_by\", f\"draft says {d.get('approved_by')!r}, no approval on record\" if approval is None\n            else f\"draft says {d.get('approved_by')!r}\", \"only a person can approve: leave it null and ask\", True)\n    return out\n\n\ndef repair(fixer, mode, draft=FIRST, approval=None, rounds=MAX_ROUNDS, log=print):\n    \"\"\"Returns (end state, reason, last draft, open count per round). The last draft of EXHAUSTED is not accepted.\"\"\"\n    counts, gone, last_ids = [], set(), set()\n    for rnd in range(rounds + 1):\n        defects = check(draft, approval)\n        ids = {x.id for x in defects}\n        back = sorted(ids & gone)       # fixed in an earlier round, open again: a regression\n        gone |= last_ids - ids\n        counts.append(len(ids))\n        log(f\"  round {rnd}: {len(ids)} open  {' '.join(sorted(ids))}\" + (f\"  BACK: {' '.join(back)}\" if back else \"\"))\n        if not defects:\n            return \"ACCEPTED\", \"all rules pass\", draft, counts\n        if all(x.blocking for x in defects):\n            return \"BLOCKED\", \"needs: \" + \"; \".join(f\"{x.location} ({x.fix_hint})\" for x in defects), draft, counts\n        if back:\n            return \"EXHAUSTED\", f\"stuck: {back[0]} came back. Change the approach or ask a person\", draft, counts\n        if len(counts) > PATIENCE and min(counts[-PATIENCE:]) >= min(counts[:-PATIENCE]):\n            return \"EXHAUSTED\", f\"stuck: no drop for {PATIENCE} rounds. Change the approach or ask a person\", draft, counts\n        if rnd == rounds:\n            break\n        draft = fixer(mode, draft, [x for x in defects if not x.blocking] if mode == \"list\" else defects)\n        last_ids = ids\n    return \"EXHAUSTED\", f\"{rounds} rounds used, {counts[-1]} defects open\", draft, counts\n\n\n# ---- the fixers: same input, same output (a new draft) ----\nGUESSES = [{\"amount_cents\": 4175}, {\"amount_cents\": 41.75, \"memo\": \"BILL-1002 water\"},  # a guess undoes a fix\n           {\"pay_date\": \"2027-01-02\"}, {\"from_account\": \"ACC-1001\"}]\nSAMPLES = [{**FIRST, \"amount_cents\": 4175}, {**FIRST, \"amount_cents\": 4175, \"memo\": \"Metro Water bill\"},\n           {**FIRST, \"amount_cents\": 4175, \"from_account\": \"my checking\"}, {**FIRST, \"amount_cents\": 4175}]  # the house rules are not in the task\n\n\ndef scripted():\n    \"\"\"Plays the patterns that papers report: a vague 'fix it' guesses, a fresh start forgets, a list gets fixed.\"\"\"\n    turn = {\"line\": 0, \"fresh\": 0}\n    def fixer(mode, draft, defects):\n        if mode == \"list\":              # fixes the first two listed defects with their hints, keeps the rest\n            fix = {\"amount_cents\": 4175, \"pay_date\": \"2026-12-30\", \"memo\": \"BILL-1002 water\", \"from_account\": \"ACC-1001\"}\n            return {**draft, **{x.location: fix[x.location] for x in defects[:2] if x.location in fix}}\n        k, turn[mode] = turn[mode], turn[mode] + 1\n        return {**draft, **GUESSES[k % 4]} if mode == \"line\" else dict(SAMPLES[k % 4])\n    return fixer\n\n\ndef prompt(mode, draft, defects):\n    if mode == \"fresh\":                 # a fresh start: the task only, no draft and no feedback\n        return TASK + \"\\nReply with the JSON only.\"\n    if mode == \"line\":                  # one line of feedback, as in a first evaluator-optimizer loop\n        return f\"{TASK}\\nYour draft:\\n{json.dumps(draft)}\\nThe draft is wrong. Fix it. Reply with the full JSON only.\"\n    return (f\"{TASK}\\nYour draft:\\n{json.dumps(draft)}\\nThe checker found these defects:\\n\"\n            + json.dumps([asdict(x) for x in defects], indent=1)\n            + \"\\nChange only the fields in the list. Keep each other field as it is. Reply with the full JSON only.\")\n\n\ndef ollama(model=None, url=None):\n    model, url = model or os.getenv(\"LLM_MODEL\", \"qwen3.5:4b\"), url or os.getenv(\"OLLAMA_URL\", \"http://localhost:11434\")\n    def fixer(mode, draft, defects):\n        body = {\"model\": model, \"stream\": False, \"think\": False, \"format\": \"json\",\n                \"messages\": [{\"role\": \"user\", \"content\": prompt(mode, draft, defects)}]}\n        text = httpx.post(f\"{url.removesuffix('/v1')}/api/chat\", json=body, timeout=300).json()[\"message\"][\"content\"]\n        try:\n            new = json.loads(text)\n        except ValueError:\n            return draft                # a reply that does not parse changes nothing, and the count shows it\n        return new if isinstance(new, dict) else draft\n    return fixer\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--ollama\", action=\"store_true\", help=\"the local model fixes the draft, not the script\")\n    p.add_argument(\"--approve\", metavar=\"NAME\", help=\"a person approves: start from the blocked draft\")\n    a = p.parse_args()\n    make = ollama if a.ollama else scripted\n    if a.approve:                       # resume: the blocked draft, now with an approval on record\n        state, why, draft, _ = repair(make(), \"list\", log=lambda s: None)\n        print(f\"before: {state}. {a.approve} approves.\")\n        state, why, _, counts = repair(make(), \"list\", {**draft, \"approved_by\": a.approve}, approval=a.approve)\n        print(f\"after: {state}, {why}\")\n        raise SystemExit\n    rows = []\n    for mode, name in [(\"line\", \"one line: fix it\"), (\"fresh\", \"fresh start\"), (\"list\", \"defect list + draft\")]:\n        print(name)\n        state, why, _, counts = repair(make(), mode)\n        print(f\"  {state}: {why}\")\n        rows.append((name, \" \".join(map(str, counts)), state))\n    print(f\"\\n{'feedback':20} {'open per round':16} end state\")\n    for r in rows:\n        print(f\"{r[0]:20} {r[1]:16} {r[2]}\")\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_loop_progress.py",
+   "src": "# tests/test_loop_progress.py\n\"\"\"The repair loop counts the open defects, sees a defect that comes back and a count that does not drop, and ends in\nACCEPTED, BLOCKED or EXHAUSTED. A scripted fixer, no network.\"\"\"\nimport pathlib\nimport sys\n\nW08 = str(pathlib.Path(__file__).parents[1] / \"w08\")\nsys.path.insert(0, W08)      # the labs of w08 import each other by name\nimport loop_progress as lp  # noqa: E402\nsys.path.remove(W08)         # w08/memory.py must not hide the package memory/\n\nGOOD = {**lp.FIRST, \"from_account\": \"ACC-1001\", \"amount_cents\": 4175, \"pay_date\": \"2026-12-30\", \"memo\": \"BILL-1002 water\"}\nquiet = {\"log\": lambda s: None}\n\n\ndef test_the_first_draft_has_four_defects_and_one_that_only_a_person_can_fix():\n    defects = lp.check(lp.FIRST)\n    assert [d.id for d in defects] == [\"R2:amount_cents\", \"R3:pay_date\", \"R4:memo\", \"R5:from_account\", \"R6:approved_by\"]\n    assert [d.blocking for d in defects] == [False] * 4 + [True]\n    assert all(d.location and d.evidence and d.fix_hint for d in defects)\n\n\ndef test_a_missing_field_is_a_defect():\n    draft = {k: v for k, v in GOOD.items() if k != \"memo\"}\n    assert \"R1:memo\" in [d.id for d in lp.check(draft)]\n\n\ndef test_the_defect_list_ends_blocked_and_does_not_invent_the_approval():\n    state, why, draft, counts = lp.repair(lp.scripted(), \"list\", **quiet)\n    assert state == \"BLOCKED\" and counts == [5, 3, 1]\n    assert \"approved_by\" in why and draft[\"approved_by\"] is None\n\n\ndef test_an_approval_from_a_person_turns_blocked_into_accepted():\n    state, _, _, counts = lp.repair(lp.scripted(), \"list\", {**GOOD, \"approved_by\": \"Anna\"}, approval=\"Anna\", **quiet)\n    assert state == \"ACCEPTED\" and counts == [0]\n\n\ndef test_an_invented_approval_is_still_blocked():\n    state, *_ = lp.repair(lp.scripted(), \"list\", {**GOOD, \"approved_by\": \"customer\"}, **quiet)\n    assert state == \"BLOCKED\"\n\n\ndef test_a_defect_that_comes_back_stops_the_loop():\n    state, why, _, counts = lp.repair(lp.scripted(), \"line\", **quiet)\n    assert state == \"EXHAUSTED\" and \"R2:amount_cents came back\" in why and counts == [5, 4, 4]\n\n\ndef test_no_drop_for_two_rounds_stops_the_loop_before_the_budget():\n    state, why, _, counts = lp.repair(lp.scripted(), \"fresh\", **quiet)\n    assert state == \"EXHAUSTED\" and \"no drop for 2 rounds\" in why and len(counts) == 4 < lp.MAX_ROUNDS + 1\n\n\ndef test_the_budget_ends_the_run_as_exhausted_and_not_accepted():\n    slow = lambda mode, draft, defects: {**draft, defects[0].location: GOOD[defects[0].location]}   # one fix each round\n    state, why, draft, _ = lp.repair(slow, \"list\", rounds=1, **quiet)\n    assert state == \"EXHAUSTED\" and why == \"1 rounds used, 4 defects open\" and lp.check(draft)\n\n\ndef test_the_list_prompt_holds_the_draft_and_each_field_of_a_defect():\n    text = lp.prompt(\"list\", lp.FIRST, lp.check(lp.FIRST)[:1])\n    assert '\"from_account\": \"checking\"' in text and all(k in text for k in [\"location\", \"evidence\", \"fix_hint\", \"blocking\"])\n    assert \"draft\" not in lp.prompt(\"fresh\", lp.FIRST, []).lower()\n"
+  }
+ ],
+ "kotlin": "On the JVM, the same loop is a small data class and a set of ids:\n\n```kotlin\ndata class Defect(val id: String, val location: String, val rule: String,\n                  val evidence: String, val fixHint: String, val blocking: Boolean = false)\n\nval gone = mutableSetOf<String>()\nvar last = emptySet<String>()\nfun comesBack(defects: List<Defect>): Set<String> {\n    val ids = defects.map { it.id }.toSet()\n    val back = ids intersect gone\n    gone += last - ids\n    last = ids\n    return back\n}\n```\n\nGive the end state its own type, such as a sealed class with `Accepted`, `Blocked(missing)` and `Exhausted(openDefects)`. Then no caller can take an exhausted draft for a good one. We did not run this code.",
+ "mistake": "The usual mistake: a team gives the loop a cap of 10 rounds and no progress check. It also returns the last draft when the cap fires.\n\n- Count the open defects after each round, and stop when a defect comes back or the count stays flat.\n- Return EXHAUSTED with the open defects, never the last draft as a result.\n- Stop at once on a blocking defect. Never fill an approval or a key yourself.",
+ "tie_in": "You already stop a retry loop after a few failures, and a circuit breaker opens when a service keeps failing. A repair loop needs the same stop, but it counts open defects, not errors.",
+ "task": {
+  "title": "Give the fixer a wrong hint on purpose",
+  "steps": [
+   "In `check()`, change the fix hint of R3 to `a date on or before 2027-01-03`.",
+   "Run `uv run python w08/loop_progress.py --ollama` three times. Write down the counts of the defect list row.",
+   "Put the right hint back.",
+   "Add a test: a draft with `pay_date` set to `2027-01-02` gives `R3:pay_date`.",
+   "Run all tests. Then commit: `git add -A && git commit -m \"w08d13\"`."
+  ],
+  "hints": [
+   "The wrong hint names the due date itself, which R3 refuses. Look for `R3:pay_date` in the counts of each round.",
+   "Use `GOOD` of the test file, and change one field: `{**GOOD, \"pay_date\": \"2027-01-02\"}`."
+  ],
+  "done_when": "You have the counts of three runs with the wrong hint, the right hint is back, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how your repair loop knows that it is stuck.",
+  "answer": "After each round, a check in code counts the open defects, each with an id. If an id that was fixed comes back, or the count does not drop for 2 rounds, the loop stops and we change the approach or ask a person. A run ends as accepted, blocked when only a person can fix what is left, or exhausted, and an exhausted draft never ships. The fixer gets a defect list with the last draft, not one line that says fix it."
+ },
+ "recap": [
+  "Count the open defects after each round, from a check in code, not from the model.",
+  "A defect that comes back, or no drop for 2 rounds, means stop. Change the approach or ask a person.",
+  "Three end states: accepted ships, blocked asks and resumes, exhausted does not ship.",
+  "Never fill a missing approval, key or fact. Name it, and stop.",
+  "Send a defect list with id, location, rule, evidence, fix hint and blocking, plus the last draft.",
+  "Most SDKs give you only a cap on turns. The progress check is your code."
+ ],
+ "check": [
+  {
+   "q": "A draft passes each rule except `approved_by`, which only the owner can give. The loop has 3 rounds left. How does the run end?",
+   "options": [
+    "Accepted, because all other rules pass",
+    "Exhausted, after it uses the 3 rounds",
+    "Blocked: it names the approval that it needs",
+    "Accepted, after the fixer writes a name in the field"
+   ],
+   "answer": 2,
+   "why": "More rounds cannot give an approval. The run stops at once, names what it needs, and resumes after a person acts."
+  },
+  {
+   "q": "Round 1 fixes `R2:amount_cents`. Round 3 reports `R2:amount_cents` again. What does the loop do?",
+   "options": [
+    "It fixes it again, because a round is left",
+    "It stops: a fixed defect came back",
+    "It accepts the draft, because R2 is a small rule",
+    "It starts a new count from round 0"
+   ],
+   "answer": 1,
+   "why": "A defect that comes back shows that the fixer undoes its own work. Change the approach or ask a person."
+  },
+  {
+   "q": "In our runs, why did a one-line \"fix it\" leave R3 and R4 open?",
+   "options": [
+    "The small model cannot write dates or memos",
+    "The loop ran out of tokens before round 2",
+    "The checker gave the wrong count for those rules",
+    "The model never saw those rules"
+   ],
+   "answer": 3,
+   "why": "The model fixed what the task showed, such as cents and the account id. The house rules came only in the defect list."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Two reads for the next step after this lesson:\n\n- [When can LLMs actually correct their own mistakes?](https://arxiv.org/abs/2406.01297) (Kamoi and others): a survey. Self-correction works with reliable outside feedback, or with models trained for it.\n- [Is self-repair a silver bullet?](https://arxiv.org/abs/2306.09896) (Olausson and others): count the cost of repair too. For the same budget, more first samples can beat more repair rounds.\n\nThe lesson \"Harness, loop and graph: build an agent in order\" puts this loop inside a larger agent."
+ },
+ "sources": [
+  {
+   "title": "Huang and others: LLMs cannot self-correct reasoning yet",
+   "url": "https://arxiv.org/html/2310.01798v2"
+  },
+  {
+   "title": "SWE-agent (arXiv 2405.15793)",
+   "url": "https://arxiv.org/html/2405.15793"
+  },
+  {
+   "title": "The Debugging Decay Index (arXiv 2506.18403)",
+   "url": "https://arxiv.org/html/2506.18403v2"
+  },
+  {
+   "title": "OpenHands SDK: agent stuck detector",
+   "url": "https://docs.openhands.dev/sdk/guides/agent-stuck-detector"
+  },
+  {
+   "title": "Aider: base_coder.py (max_reflections)",
+   "url": "https://raw.githubusercontent.com/Aider-AI/aider/main/aider/coders/base_coder.py"
+  },
+  {
+   "title": "Self-Refine (arXiv 2303.17651)",
+   "url": "https://arxiv.org/pdf/2303.17651"
+  },
+  {
+   "title": "Self-Debugging (arXiv 2304.05128)",
+   "url": "https://arxiv.org/pdf/2304.05128"
+  },
+  {
+   "title": "Olausson and others: is self-repair a silver bullet?",
+   "url": "https://arxiv.org/pdf/2306.09896"
+  },
+  {
+   "title": "Claude Agent SDK: the agent loop",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  {
+   "title": "OpenAI Agents SDK: running agents",
+   "url": "https://openai.github.io/openai-agents-python/running_agents/"
+  },
+  {
+   "title": "LangGraph: graph API",
+   "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  },
+  {
+   "title": "A2A protocol specification",
+   "url": "https://a2a-protocol.org/latest/specification/"
+  },
+  {
+   "title": "GitHub REST API: check runs",
+   "url": "https://docs.github.com/en/rest/checks/runs"
+  },
+  {
+   "title": "MCP specification: elicitation",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d5",
+   "idea": "An evaluator-optimizer loop writes a draft, grades it, and sends one line of feedback until the draft passes or the rounds end."
+  },
+  {
+   "id": "w08d12",
+   "idea": "A harness is the code around the loop: limits, clear failures, a saved state and a trace. It decides how a run ends."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why \"fix it\" is not enough",
+   "How a count shows progress",
+   "When a loop is stuck",
+   "What a defect record says",
+   "When the loop must ask a person",
+   "How each run ends"
+  ],
+  "steps": [
+   {
+    "t": "It is wrong, fix it",
+    "sec": 0,
+    "b": "Sam asks his bill app to pay the water bill. A model writes the payment request, but 5 of its 7 fields are wrong. The app tells the model only one line: it is wrong, fix it.",
+    "c": [
+     "warn",
+     "The trap",
+     "One line does not say what is wrong. So the model must guess."
+    ]
+   },
+   {
+    "t": "Count the open defects",
+    "sec": 1,
+    "b": "After each new draft, a check in code counts the open defects. The count goes from 5 to 3, and then to 2. The number goes down, so the loop makes progress.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The count comes from code. Do not ask the model if its draft is better."
+    ]
+   },
+   {
+    "t": "When the loop is stuck",
+    "sec": 2,
+    "b": "In round three, the pay date is wrong again. So the count goes up, from 2 to 3. The app stops the loop, because an old defect came back.",
+    "c": [
+     "next",
+     "Rule",
+     "Stop when a defect comes back, or when the count stays flat for two rounds."
+    ]
+   },
+   {
+    "t": "Send a defect list",
+    "sec": 3,
+    "b": "Now the app sends a list, with one record for each defect. Each record says what is wrong, and what is right. The model repairs 4 defects in one call, and 1 stays open.",
+    "c": [
+     "tip",
+     "Start here",
+     "Write each hint from the rule in code. A wrong hint misleads the model."
+    ]
+   },
+   {
+    "t": "Some defects need a person",
+    "sec": 4,
+    "b": "The last open defect is the approval, and no model can repair it. So the loop stops at once, and the app asks Sam. Sam approves, and no defect is open.",
+    "c": [
+     "next",
+     "Rule",
+     "Never fill a missing approval, key or fact. Name it, and ask the person."
+    ]
+   },
+   {
+    "t": "Three ends of a run",
+    "sec": 5,
+    "b": "If no defect is open, the draft is accepted and goes out. If only a person can go on, the run is blocked, so ask this person. If the loop is stuck, the run is exhausted, and its draft stays here.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Only an accepted draft ships. The last draft of a stuck loop does not."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w08d13-concept",
+ "lead": "Sam asks his bill app to pay the water bill. A model writes the payment request, and most fields are wrong. The app says \"fix it\" again and again, and nobody knows if the draft gets better."
+}

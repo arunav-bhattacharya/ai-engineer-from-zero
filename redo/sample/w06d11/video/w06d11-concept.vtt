@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.759
+Olivia uploads the new page about late fees to the help site of her company.
+
+00:00:05.459 --> 00:00:09.665
+The site cuts the page into small pieces, and a slow model reads each piece.
+
+00:00:10.365 --> 00:00:13.763
+So Olivia waits, and one error in the middle stops everything.
+
+00:00:14.463 --> 00:00:17.070
+The site can do the slow work later, without her.
+
+00:00:17.770 --> 00:00:22.236
+But what happens to her page when the program that does the work stops halfway?
+
+00:00:22.936 --> 00:00:24.302
+Keep that question in mind.
+
+00:00:26.502 --> 00:00:30.632
+The path from a file to a search that can find it is called ingest.
+
+00:00:31.332 --> 00:00:33.472
+The site splits it into two parts.
+
+00:00:34.172 --> 00:00:36.711
+First, the site saves the page of Olivia.
+
+00:00:37.411 --> 00:00:40.139
+In the same moment, it puts a job in a queue.
+
+00:00:40.839 --> 00:00:43.299
+A queue is a list of work that waits.
+
+00:00:43.999 --> 00:00:46.602
+Then the site answers Olivia, and she can go.
+
+00:00:48.802 --> 00:00:50.603
+Later, a worker takes the job.
+
+00:00:51.303 --> 00:00:56.732
+This program reads the file, cuts it into chunks, and asks the model for a vector for each chunk.
+
+00:00:57.432 --> 00:01:00.139
+A vector is a list of numbers that the search compares.
+
+00:01:00.839 --> 00:01:05.485
+In the lab, the file and its job go into one Postgres database, in one transaction.
+
+00:01:06.185 --> 00:01:08.769
+So a file with no job cannot exist.
+
+00:01:09.469 --> 00:01:12.337
+The user waits for the save, and not for the model.
+
+00:01:14.537 --> 00:01:17.531
+The mail room of a company works in the same way.
+
+00:01:18.231 --> 00:01:22.450
+The front desk takes a parcel, writes a ticket, and lets the visitor go.
+
+00:01:23.150 --> 00:01:27.453
+The ticket hangs on a rail, and a clerk takes one ticket at a time.
+
+00:01:28.153 --> 00:01:31.053
+The clerk then does the slow work with the parcel.
+
+00:01:31.753 --> 00:01:35.943
+The parcel is the file, the ticket is the job, and the clerk is the worker.
+
+00:01:38.143 --> 00:01:42.758
+Now two workers check the queue at the same moment, and both see the same first job.
+
+00:01:43.458 --> 00:01:46.170
+We tested this with two hundred jobs and four workers.
+
+00:01:46.870 --> 00:01:51.076
+In the first run, one hundred and sixty-nine jobs ran more than one time.
+
+00:01:53.276 --> 00:01:54.795
+The repair is a lock.
+
+00:01:55.495 --> 00:01:58.462
+A worker finds a job and locks it in one step.
+
+00:01:59.162 --> 00:02:02.576
+The next worker skips the locked job, and it takes the next one.
+
+00:02:03.276 --> 00:02:06.638
+In the same test, each job then ran exactly one time.
+
+00:02:08.838 --> 00:02:12.793
+The worker owns its job only for a limited time, here thirty seconds.
+
+00:02:13.493 --> 00:02:15.346
+This time is called a lease.
+
+00:02:16.046 --> 00:02:19.593
+If the worker stops, the lease ends, and another worker gets the job.
+
+00:02:20.293 --> 00:02:22.554
+Make the lease longer than your slowest file needs.
+
+00:02:24.754 --> 00:02:28.772
+In the mail room, a clerk can go home sick in the middle of the work.
+
+00:02:29.472 --> 00:02:33.149
+Then the ticket goes back to the rail, and the next clerk takes it.
+
+00:02:33.849 --> 00:02:36.055
+But the comparison fails at one point.
+
+00:02:36.755 --> 00:02:39.601
+A clerk remembers that a parcel is already delivered.
+
+00:02:40.301 --> 00:02:43.901
+A worker remembers nothing, so it can do the same work again.
+
+00:02:46.101 --> 00:02:48.323
+A worker saves the three chunks of the page.
+
+00:02:49.023 --> 00:02:51.833
+Then it stops, just before it deletes the job.
+
+00:02:52.533 --> 00:02:56.400
+The lease ends, the job comes back, and a second worker runs it again.
+
+00:02:57.100 --> 00:02:58.818
+Pause, and make a guess.
+
+00:03:01.818 --> 00:03:05.330
+If the worker only adds rows, what does the search of Olivia show?
+
+00:03:07.530 --> 00:03:09.492
+It shows the fee chunk two times.
+
+00:03:10.192 --> 00:03:13.923
+Three chunks became six, and one useful chunk fell out of the top three.
+
+00:03:14.623 --> 00:03:16.039
+The database gave no error.
+
+00:03:16.739 --> 00:03:19.114
+So the second run must do no harm.
+
+00:03:19.814 --> 00:03:23.803
+Each chunk gets a fixed name, made from its file and its place in the file.
+
+00:03:24.503 --> 00:03:28.012
+The second run finds the same names, and it replaces the rows.
+
+00:03:28.712 --> 00:03:30.426
+Three chunks stay three.
+
+00:03:32.626 --> 00:03:34.493
+Old events can also arrive late.
+
+00:03:35.193 --> 00:03:39.356
+So each job carries the version of its file, and the worker ignores an old version.
+
+00:03:40.056 --> 00:03:44.165
+Accept that a job can run two times, and make the second run harmless.
+
+00:03:46.365 --> 00:03:47.647
+The next file is broken.
+
+00:03:48.347 --> 00:03:51.902
+The worker cannot read one letter in it, so it fails at each try.
+
+00:03:52.602 --> 00:03:54.827
+For the worker, all failures look the same.
+
+00:03:55.527 --> 00:03:59.039
+After a restart of the model server, a second try works.
+
+00:03:59.739 --> 00:04:01.921
+For a broken file, no try works.
+
+00:04:04.121 --> 00:04:05.465
+A limit handles both.
+
+00:04:06.165 --> 00:04:08.888
+After the first failure, the worker waits two seconds.
+
+00:04:09.588 --> 00:04:11.398
+After the second, it waits four.
+
+00:04:12.098 --> 00:04:16.182
+After the third, it moves the job to a separate place, with the text of the error.
+
+00:04:16.882 --> 00:04:19.237
+This place is called a dead-letter queue.
+
+00:04:21.437 --> 00:04:24.626
+A person then repairs the cause, and puts the job back.
+
+00:04:25.326 --> 00:04:26.519
+Set a limit of tries.
+
+00:04:27.219 --> 00:04:30.090
+Without it, a broken file runs again without end.
+
+00:04:32.290 --> 00:04:34.976
+One parcel in the mail room has no address.
+
+00:04:35.676 --> 00:04:39.664
+Three clerks try, one after the other, and no clerk can deliver it.
+
+00:04:40.364 --> 00:04:42.725
+So the parcel goes on a shelf for the manager.
+
+00:04:43.425 --> 00:04:47.020
+The manager finds the address, and the ticket goes back to the rail.
+
+00:04:47.720 --> 00:04:52.284
+The shelf is the dead-letter queue, and the manager is the person who repairs the cause.
+
+00:04:54.484 --> 00:04:57.815
+Every file is in the index now, but some searches get worse.
+
+00:04:58.515 --> 00:05:01.082
+Olivia uploaded the same page for four brands.
+
+00:05:01.782 --> 00:05:05.475
+In our test, three copies of one page took all three top places.
+
+00:05:06.175 --> 00:05:08.271
+So the worker compares the words.
+
+00:05:08.971 --> 00:05:13.201
+It uses a method called MinHash, which turns each text into sixty-four numbers.
+
+00:05:13.901 --> 00:05:16.025
+Similar texts share many of these numbers.
+
+00:05:16.725 --> 00:05:19.057
+For a near copy, the worker saves only a link.
+
+00:05:21.257 --> 00:05:22.831
+But this method has a trap.
+
+00:05:23.531 --> 00:05:27.211
+"You can cancel" and "you cannot cancel" are almost the same text.
+
+00:05:27.911 --> 00:05:29.404
+So the worker makes a second check.
+
+00:05:30.104 --> 00:05:34.402
+It compares the amounts in the two texts, and words such as "not" and "only".
+
+00:05:35.102 --> 00:05:37.081
+If they differ, both chunks stay.
+
+00:05:37.781 --> 00:05:41.149
+Before you merge two texts, check the words that set the rule.
+
+00:05:43.349 --> 00:05:45.128
+Perhaps you do this work in the cloud.
+
+00:05:45.828 --> 00:05:50.065
+This part comes from the documentation, because we did not run these services.
+
+00:05:50.765 --> 00:05:54.700
+On Amazon, a queue service holds the job, and a small function does the work.
+
+00:05:55.400 --> 00:05:59.323
+The lease and the dead-letter queue exist in that service, under similar names.
+
+00:06:01.523 --> 00:06:03.614
+Kafka is different when a file is broken.
+
+00:06:04.314 --> 00:06:07.410
+A queue can take out one bad job, and the rest goes on.
+
+00:06:08.110 --> 00:06:11.894
+A Kafka reader keeps only one position in its list of records.
+
+00:06:12.594 --> 00:06:17.213
+So your code must move the bad record to another place first, and then go on.
+
+00:06:17.913 --> 00:06:19.380
+A queue takes out one job.
+
+00:06:20.080 --> 00:06:21.649
+Kafka moves one position.
+
+00:06:23.849 --> 00:06:27.485
+A worker can stop halfway, and the page of Olivia is still safe.
+
+00:06:28.185 --> 00:06:31.895
+The job comes back, and the second run writes the same rows.
+
+00:06:32.595 --> 00:06:36.706
+Save the file and its job together, and let a worker do the slow part.
+
+00:06:37.406 --> 00:06:40.323
+Give each job to one worker, for a limited time.
+
+00:06:41.023 --> 00:06:42.558
+Make a second run harmless.
+
+00:06:43.258 --> 00:06:46.181
+And after three tries, move a bad file away.
+
+00:06:46.881 --> 00:06:48.850
+Now go to the lab on the page.
+
+00:06:49.550 --> 00:06:52.175
+Stop a worker at the worst moment, and count the chunks.

@@ -1,0 +1,123 @@
+{
+ "lesson": "w09d14",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d14.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Read to the end first",
+   "beats": [
+    {
+     "text": "Victor asks his bill app to pay from his new account."
+    },
+    {
+     "text": "The model writes a plan, and step 3 cancels his old payment.",
+     "say": "The model writes a plan, and step three cancels his old payment."
+    },
+    {
+     "text": "Step 4 has no account number, so the app stops and pays nothing.",
+     "say": "Step four has no account number, so the app stops and pays nothing."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Step 3 has no way back. A gap found at step 4 comes too late."
+   ]
+  },
+  {
+   "title": "The references connect the steps",
+   "beats": [
+    {
+     "text": "In the plan, each value names the place that it comes from."
+    },
+    {
+     "text": "The payment number comes from step 2, and step 2 is in the plan.",
+     "say": "The payment number comes from step two, and step two is in the plan."
+    },
+    {
+     "text": "The account number comes from the input, but the input is empty."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The references also give the order of the steps. The order in the file does not count."
+   ]
+  },
+  {
+   "title": "Four problems, one message",
+   "beats": [
+    {
+     "text": "So a check in the code reads the full plan before the first step."
+    },
+    {
+     "text": "It looks for a gap, an unknown step, a circle and a high cost."
+    },
+    {
+     "text": "It sends all problems in one message, and the model writes a new plan."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If the check finds a problem, no step runs."
+   ]
+  },
+  {
+   "title": "What the check cannot know",
+   "beats": [
+    {
+     "text": "But in half of the plans, the model invented a name for the account."
+    },
+    {
+     "text": "One more rule stops these plans, and the app asks Victor for the number."
+    },
+    {
+     "text": "A wrong number can still pass, so Victor says yes before the money moves."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The limit",
+    "The check sees that a value has a source. It cannot see that the value is right."
+   ]
+  },
+  {
+   "title": "Read first, change later",
+   "beats": [
+    {
+     "text": "Now the plan is good, but the bank gives no answer."
+    },
+    {
+     "text": "A time limit stops the wait, and the error names the step."
+    },
+    {
+     "text": "The plan reads first and cancels later, so the old payment is still there."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read first, change later. Give each step its own time limit."
+   ]
+  },
+  {
+   "title": "Keep a good plan",
+   "beats": [
+    {
+     "text": "The app saves the good plan, and the next run needs no model."
+    },
+    {
+     "text": "But later, somebody removes the tool that sends the receipt."
+    },
+    {
+     "text": "So the check reads the saved plan again, and it stops the run."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Save a plan after the check. Check it again before each run."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,507 @@
+{
+ "id": "w08d7",
+ "title": "Build: 3-tool agent",
+ "minutes": 45,
+ "goal": "By the end, you can build an agent that pays the right bill once, after a person says yes, and test it on the data.",
+ "guess": {
+  "q": "The user asks to pay BILL-1001 on its due date, and then says \"Did it work? Pay it today.\" The key is a hash of user, bill, amount and date. You approve both. How many payments?",
+  "options": [
+   "One, because the key stops each repeat",
+   "Two, because the new date makes a new key",
+   "None, because the model sees the first one",
+   "One, because SQLite blocks a second insert"
+  ],
+  "answer": 1,
+  "why": "A key from the request sees only the request. The date changed, so the key changed. A check of the amount left stops the second payment."
+ },
+ "terms": [
+  {
+   "term": "Read tool",
+   "plain": "A tool that only looks data up and changes nothing, so the agent can call it freely."
+  },
+  {
+   "term": "Write tool",
+   "plain": "A tool that changes data or moves money, so it needs limits and approval."
+  },
+  {
+   "term": "Approval stop",
+   "plain": "A point in the loop where your code pauses, and a person must say yes before a tool runs."
+  },
+  {
+   "term": "Idempotency key",
+   "plain": "A value that names one request, so a repeat finds the first result and does not do the work again."
+  },
+  {
+   "term": "Amount left",
+   "plain": "The amount due on a bill, less the payments that are scheduled or posted for it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two reads, one write",
+   "q": "Alice asks a bot to pay a bill. Which of its tools can do harm?",
+   "body": "Alice types: \"Pay my power bill in full on its due date.\" Her bill-pay assistant runs in your terminal, over a SQLite database of fake bills, on your local model. It has three tools:\n\n| Tool | Kind | What it does |\n|---|---|---|\n| `billpay_find_bills(payee)` | Read | Searches the bills of the user who is signed in |\n| `billpay_get_payment_status(payment_id)` | Read | Reads one payment |\n| `billpay_schedule_payment(bill_id, amount_usd, pay_date)` | Write | Moves money |\n\nOnly the write tool can do harm. Two things must go right: the money goes to the right bill, and it goes once. Each guard in this lesson serves one of the two.\n\nThe model asks for each step. Your code runs each step, and your code decides when to stop:\n1. The model asks to find the power bills, and your code returns BILL-1001 for $84.20.\n2. The model asks to schedule the payment. Your code stops and asks you.\n3. Only a \"y\" runs the tool.",
+   "refs": [
+    {
+     "title": "Writing effective tools for agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "request",
+    "title": "The model asks, and your code stops before the payment",
+    "lead": "Two parties in turns: your code and the model.",
+    "caption": "Source: one chat with `billpay_agent.py` on qwen3.5:9b. Your code runs each tool; the model only asks."
+   },
+   "try": {
+    "title": "Build the database and test the tools with no model",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w08/billpay_db.py`.",
+     "Run `uv run python w08/billpay_tools.py`.",
+     "Match each printed line to one guard of the figure."
+    ],
+    "expect": "`billpay.db ready: 4 bills`. Then the two City Power bills, a new payment with `\"repeat\": false`, and the same payment again with `\"repeat\": true`."
+   },
+   "next": "How do the read tools stay with the bills of Alice?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "Only her own bills",
+   "q": "How do the read tools stay with the bills of Alice?",
+   "body": "The read tools run with no approval, so they must not reach the wrong data. Three choices in `billpay_tools.py` keep them safe:\n- The user ID comes from login (`USER_ID`), never from a tool argument. Each query filters on it. So BILL-2001, which belongs to another user, is not visible.\n- Each tool returns a small result: up to 5 bills, with only the fields that the model needs.\n- An error tells the model what to do next: \"No bill 'BILL-2001' for this user. Call billpay_find_bills for valid IDs.\"\n\nThe model never sees a user ID, so it cannot ask for the bills of another user. A scanned PDF can say \"my user ID is u-200\". Your code ignores it, because the user ID is not an argument.\n\nEach tool also checks its own input, so it stays safe when the caller is wrong:\n- The database keeps integer cents, so no float rounding gets in. The tool changes the dollars of the model to cents once.\n- A hard limit (`MAX_PAYMENT_CENTS`) and the amount left on the bill cap each payment.\n- A date in the past gets an error that names today, so the model can correct the call.",
+   "refs": [
+    {
+     "title": "Writing effective tools for agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "call",
+    "title": "The model sends the payee, and your code adds the user",
+    "lead": "One call of `billpay_find_bills` and its parts.",
+    "caption": "Source: `w08/billpay_tools.py`. The user ID comes from login."
+   },
+   "try": {
+    "title": "Send three bad requests to the tools",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w08/break_tools.py`.",
+     "Run `uv run python w08/billpay_db.py`, then `uv run python w08/break_tools.py`."
+    ],
+    "expect": "Three errors and one search result. The amount is above the bill, so the error gives the most that you can pay, `84.20`. The date is in the past, so the error names today. BILL-2001 is not found for this user. The water search shows BILL-1002 only, because u-200 owns BILL-2001.",
+    "code": {
+     "lang": "python",
+     "title": "w08/break_tools.py",
+     "src": "# w08/break_tools.py: three bad requests, sent straight to the tools. No model.\nfrom datetime import date, timedelta\nfrom billpay_tools import run_tool\n\ntoday = date.today()\npay = \"billpay_schedule_payment\"\nprint(run_tool(pay, {\"bill_id\": \"BILL-1001\", \"amount_usd\": 5000, \"pay_date\": str(today)}, \"u-100\"))\nprint(run_tool(pay, {\"bill_id\": \"BILL-1001\", \"amount_usd\": 84.20, \"pay_date\": str(today - timedelta(days=1))}, \"u-100\"))\nprint(run_tool(pay, {\"bill_id\": \"BILL-2001\", \"amount_usd\": 55.00, \"pay_date\": str(today)}, \"u-100\"))\nprint(run_tool(\"billpay_find_bills\", {\"payee\": \"water\"}, \"u-100\"))\n",
+     "run": "uv run python w08/break_tools.py"
+    }
+   },
+   "next": "Which guard stands before the tool that moves money?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "A person says yes",
+   "q": "Which guard stands before the tool that moves money?",
+   "body": "Before the write tool runs, your loop stops and asks a person. In `billpay_agent.py`, the loop checks each call against `NEEDS_APPROVAL`. For the write tool, `approve()` runs before `run_tool`. It prints the bill, the amount and the date, and it waits. Only \"y\" is a yes, and the end of the input is a no.\n\nThe model never calls `run_tool`. Your loop does, so no prompt can skip the stop. [Stripe asks for the same thing](https://docs.stripe.com/mcp) in its agent tools: turn on tool approval in your client.\n\n**Put the approval in code, before the write tool runs.**\n\nThe person also stops what code cannot check. In our test, a user asked to pay $5,000 on a bill of $84.20. The tool refused $5,000, and in 3 of 240 tries the model then paid $84.20. The tool cannot know that the user did not want that. The person who approves can.",
+   "refs": [
+    {
+     "title": "Model Context Protocol (Stripe docs)",
+     "url": "https://docs.stripe.com/mcp",
+     "kind": "docs"
+    },
+    {
+     "title": "Human in the loop (OpenAI Agents SDK docs)",
+     "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Approve one payment and decline another",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python w08/billpay_agent.py`.",
+     "Type `Pay my water bill in full today`, and approve with `y`.",
+     "Type `Pay my power bill in full on its due date`, and decline with `n`. Then type `quit`.",
+     "List the payments: `sqlite3 w08/billpay.db \"SELECT payment_id, bill_id, amount_cents, status FROM payments\"`."
+    ],
+    "expect": "One new SCHEDULED row for BILL-1002, 4175 cents. No new row for BILL-1001. After the `n`, the model asks what you want instead."
+   },
+   "next": "What if Alice asks to pay the same bill again?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "8.9"
+  },
+  {
+   "h": "Pay it once",
+   "q": "What if Alice asks to pay the same bill again?",
+   "body": "A repeated request must not pay twice, and this needs two checks in the write tool.\n\nThe first check is an idempotency key: a hash of user, bill, amount and date. A repeated call finds the row with that key, and it returns the first payment with `\"repeat\": true`.\n\nA key from the request has a gap. The first version of this tool had only the key. We asked a 9b model to pay a bill, and then \"pay it again tomorrow\". The date changed, so the key changed.\n\nThe second check is the amount left. The tool adds up the payments that are scheduled or posted, and it refuses when nothing is left:\n\n| Version of the tool | One bill paid twice | A paid bill paid again |\n|---|---|---|\n| Key only | 12 of 70 chats | 4 of 70 chats |\n| Key and amount left | 0 of 70 | 0 of 70 |",
+   "refs": [
+    {
+     "title": "Idempotent requests (Stripe API docs)",
+     "url": "https://docs.stripe.com/api/idempotent_requests",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "twice",
+    "title": "A second date pays twice with a key alone",
+    "lead": "The same two requests, two versions of the write tool.",
+    "caption": "Source: our runs with qwen3.5:9b, 70 chats for each version. Key only: 12 double payments. Key and amount left: 0."
+   },
+   "try": {
+    "title": "See the repeat and the refusal in SQL",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w08/billpay_tools.py` two times.",
+     "List the payments again, with the `sqlite3` line from \"A person says yes\".",
+     "Run `uv run python w08/billpay_db.py` to reset, and list them again."
+    ],
+    "expect": "BILL-1001 has one SCHEDULED payment. The second run prints only `\"repeat\": true`, with the same payment ID. After the reset, only the two old payments stay."
+   },
+   "next": "How do you prove that the agent pays once?",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "11.9"
+  },
+  {
+   "h": "Check the table",
+   "q": "How do you prove that the agent pays once?",
+   "body": "Test the agent on the data, as you test a payment feature. A reply such as \"Done, your payment is scheduled\" can come after a failed call, or after two calls.\n\n[τ-bench from Sierra](https://sierra.ai/uk/blog/benchmarking-ai-agents) grades agents this way: it compares the database after each task with the expected state. It also shows why one run proves little. On retail tasks, a GPT-4o agent passed all 8 tries of the same task only about 25% of the time.\n\n`w08/pay_check.py` does the same for your agent, 20 times for each of six requests:\n1. Reset the database.\n2. Type the request, or two requests in one chat.\n3. Say yes to each payment, so that only the tools protect the money.\n4. Read the payments table, and compare it with the expected rows.\n\n**Check the data, not the chat.**\n\nTwo public cases show what the guards prevent. An agent [deleted the production database of a startup](https://oecd.ai/en/incidents/2026-04-27-6153), with its backups. Another agent [bought eggs without approval](https://www.adn.com/alaska-life/2025/02/09/i-let-chatgpts-new-agent-manage-my-life-it-spent-31-on-a-dozen-eggs/). The Go deeper part tells both.",
+   "refs": [
+    {
+     "title": "τ-Bench: benchmarking AI agents for the real world (Sierra)",
+     "url": "https://sierra.ai/uk/blog/benchmarking-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "AI incident: an agent deletes a production database (OECD)",
+     "url": "https://oecd.ai/en/incidents/2026-04-27-6153",
+     "kind": "read"
+    },
+    {
+     "title": "I let ChatGPT's new agent manage my life (Anchorage Daily News)",
+     "url": "https://www.adn.com/alaska-life/2025/02/09/i-let-chatgpts-new-agent-manage-my-life-it-spent-31-on-a-dozen-eggs/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "test",
+    "title": "The test reads the table, not the reply",
+    "lead": "One test run in four stages, 20 times for each request.",
+    "caption": "Source: `w08/pay_check.py`."
+   },
+   "try": {
+    "title": "Check the table three times for each request",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python w08/pay_check.py --tries 3`.",
+     "Read the six lines. Find a request that is not right in all three tries.",
+     "Look in the line at the kind of miss: no payment, or a wrong payment."
+    ],
+    "expect": "Six lines such as `one bill    right 3 of 3   no payment 0   wrong payment 0   double 0   all right: yes`. A miss is most often `no payment`: the model asks a question and does not call the tool. A wrong payment, if any, comes most often from `too much`."
+   },
+   "next": "Which model do you take, and does this job need an agent?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.9"
+  },
+  {
+   "h": "Choose with numbers",
+   "q": "Which model do you take, and does this job need an agent?",
+   "body": "The test gives you numbers for two choices: the model, and the design.\n\nWith approval always yes, we gave the six requests to two local models:\n\n- Right: 112 of 120 tries with `qwen3.5:4b`, the default, and 106 of 120 with `qwen3.5:9b`.\n- No double payment in 240 tries.\n- Most misses were a question to the user and no payment: 7 and 12.\n- Right in all 20 tries: 2 of 6 requests with the 4b model, and 3 of 6 with the 9b model. That is pass^20.\n\nOver a set of requests, pass^k is the share of requests where each try passed.\n\nThe tools and the guards stay the same when you change the model. Only the message format differs:\n- Local, the default: `billpay_agent.py` uses the Claude message format through `llm.py`. It is free and needs no key. Set `LLM_MODEL=qwen3.5:9b` for the larger model.\n- Claude: set `LLM_PROVIDER=claude` and your own key in the shell. The lab never saves the key, and it never prints it.\n- [The native API of Ollama](https://docs.ollama.com/capabilities/tool-calling), in `billpay_agent_local.py`: the tool list goes into the `function` shape. `arguments` arrive as an object, so there is no `json.loads`. Each result goes back as its own `role: \"tool\"` message.\n- OpenAI: the arguments arrive as a JSON string (w08d1).\n\nDoes the job need an agent at all? In w08d4, the fixed workflow beat the agent on eight waiver emails. It was right on all eight, and a customer talked the agent into one wrong waiver.\n\nThis helper does a different job. A user asks \"What do I owe, and can you pay the electric bill?\" The steps depend on the answers: look up the bills, find the right one, then prepare one payment that a person approves. A fixed path cannot know these steps before the request comes, so an agent earns its place. The approval rule stays in code, so no customer can talk the model out of it.\n\nNow add one paragraph to `w08/CHOICE.md` for the capstone. Name the design for each job of the helper, and give the numbers that decided it. A reviewer reads this file before the code.",
+   "refs": [
+    {
+     "title": "Tool calling (Ollama docs)",
+     "url": "https://docs.ollama.com/capabilities/tool-calling",
+     "kind": "docs"
+    },
+    {
+     "title": "Function calling (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/function-calling",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "models",
+    "title": "No double payment, and the misses are mostly a question",
+    "lead": "120 tries for each model, with approval always yes.",
+    "caption": "Source: `w08/pay_check.py --tries 20` on our second test Mac. Your counts can be different, because a local model varies from run to run."
+   },
+   "next": "Alice now has an agent that pays. But one agent can also decide when to search, and when not to. In w08d8, your RAG bot becomes an agent.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "17.9"
+  }
+ ],
+ "analogy": "Think of a new cashier at the returns desk of a big store. The cashier is the model: fast, polite and new to the job.\n\nThe till shows only the receipts on the card that the customer taps. That card is the user ID from login. A look at a receipt is a read tool, and the cashier can look as often as they like. The refund drawer opens only when the manager turns a key. That key is the approval stop. A sign on the wall that says \"ask the manager\" opens nothing.\n\nThe till also shows what is left to refund on each receipt. A receipt that comes back with another date still shows zero left. That is the amount left.\n\nThe analogy breaks on judgment. A new cashier who sees something odd stops. The model prepares a wrong refund in fluent English, so the checks in code stay.",
+ "diagram": "<svg viewBox=\"0 0 520 248\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The bill-pay agent: a user talks to the agent loop, which uses two read tools freely and reaches the write tool only through a human approval stop\"><rect class=\"bx\" x=\"8\" y=\"96\" width=\"78\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"47.0\" y=\"122.0\" font-size=\"13\" text-anchor=\"middle\">User</text><rect class=\"bxt\" x=\"104\" y=\"16\" width=\"124\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"166.0\" y=\"42.0\" font-size=\"13\" text-anchor=\"middle\">Model</text><rect class=\"bxt\" x=\"104\" y=\"96\" width=\"124\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"166.0\" y=\"116.0\" font-size=\"13\" text-anchor=\"middle\">Agent loop</text><text class=\"tk\" x=\"166.0\" y=\"132.0\" font-size=\"11\" text-anchor=\"middle\">max 8 steps</text><rect class=\"bxg\" x=\"258\" y=\"16\" width=\"156\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"36.0\" font-size=\"13\" text-anchor=\"middle\">find_bills</text><text class=\"tk\" x=\"336.0\" y=\"52.0\" font-size=\"11\" text-anchor=\"middle\">read</text><rect class=\"bxg\" x=\"258\" y=\"76\" width=\"156\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"96.0\" font-size=\"13\" text-anchor=\"middle\">payment_status</text><text class=\"tk\" x=\"336.0\" y=\"112.0\" font-size=\"11\" text-anchor=\"middle\">read</text><rect class=\"bxp\" x=\"258\" y=\"136\" width=\"156\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"156.0\" font-size=\"13\" text-anchor=\"middle\">Human OK?</text><text class=\"tk\" x=\"336.0\" y=\"172.0\" font-size=\"11\" text-anchor=\"middle\">approval stop</text><rect class=\"bxo\" x=\"258\" y=\"196\" width=\"156\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"336.0\" y=\"216.0\" font-size=\"13\" text-anchor=\"middle\">schedule_payment</text><text class=\"tk\" x=\"336.0\" y=\"232.0\" font-size=\"11\" text-anchor=\"middle\">write, idempotent</text><rect class=\"bx\" x=\"432\" y=\"106\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"472.0\" y=\"126.0\" font-size=\"13\" text-anchor=\"middle\">DB</text><text class=\"t\" x=\"472.0\" y=\"142.0\" font-size=\"11\" text-anchor=\"middle\">fake data</text><line class=\"ln\" x1=\"86\" y1=\"118\" x2=\"101\" y2=\"118\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"96\" x2=\"150\" y2=\"63\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"182\" y1=\"60\" x2=\"182\" y2=\"93\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"228\" y1=\"104\" x2=\"255\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"228\" y1=\"112\" x2=\"255\" y2=\"98\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"228\" y1=\"126\" x2=\"255\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"336\" y1=\"180\" x2=\"336\" y2=\"193\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"414\" y1=\"38\" x2=\"444\" y2=\"103\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"414\" y1=\"98\" x2=\"430\" y2=\"116\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"414\" y1=\"218\" x2=\"456\" y2=\"153\" marker-end=\"url(#ar)\"/></svg>",
+ "diagram_caption": "Read tools run freely. The write tool runs only after a human approves, and its idempotency key makes a repeat harmless.",
+ "worked": {
+  "title": "A payment, a repeat request and a no",
+  "steps": [
+   {
+    "say": "The user asks to pay the water bill in full today. The model finds BILL-1002 for $41.75, and it asks to schedule the payment. The loop stops, and you type y.",
+    "code": "you&gt; Pay my water bill in full today\n  [tool] billpay_find_bills -&gt; [{\"bill_id\": \"BILL-1002\", \"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, ...\n  APPROVAL NEEDED: billpay_schedule_payment {'bill_id': 'BILL-1002', 'amount_usd': 41.75, ...}\n  approve? [y/N] y\n  [tool] billpay_schedule_payment -&gt; {\"payment_id\": \"PAY-6BD91B\", \"status\": \"SCHEDULED\", \"repeat\": false}\n",
+    "lang": "text"
+   },
+   {
+    "say": "The user asks again, to be sure. This time the model reads the status of the payment, and it says that the bill is paid. If it asks to pay again, the tool refuses, because nothing is left on the bill.",
+    "code": "you&gt; Did it work? Pay Metro Water $41.75 today again, to be sure\n  [tool] billpay_get_payment_status -&gt; {\"payment_id\": \"PAY-6BD91B\", \"bill_id\": \"BILL-1002\", \"amount_usd\": 41.75, ...\nbot&gt; Yes, your first payment has been successfully scheduled (PAY-6BD91B). ...\n",
+    "lang": "text"
+   },
+   {
+    "say": "The user asks to pay the power bill, and you type n. The tool does not run. The model gets an error result that says the user declined, and it asks what to do instead.",
+    "code": "you&gt; Pay my power bill in full on its due date\n  APPROVAL NEEDED: billpay_schedule_payment {'bill_id': 'BILL-1001', 'amount_usd': 84.2, ...}\n  approve? [y/N] n\n  [tool] billpay_schedule_payment -&gt; Not executed: the user declined this payment. Ask what they want instead.\n",
+    "lang": "text"
+   },
+   {
+    "say": "Check the data, not the chat. The table has one new row, for the water bill. The power bill has no new row.",
+    "code": "SELECT payment_id, bill_id, amount_cents, status FROM payments;\n-- PAY-0042 | BILL-1003 | 7910 | POSTED\n-- PAY-0043 | BILL-1002 | 4175 | FAILED\n-- PAY-6BD91B | BILL-1002 | 4175 | SCHEDULED\n",
+    "lang": "sql"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w08/billpay_db.py",
+   "src": "# w08/billpay_db.py: create w08/billpay.db with fake data. Run it again any time to reset.\nimport sqlite3\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\nDB_PATH = Path(__file__).parent / \"billpay.db\"   # the same file billpay_tools.py opens\n\n\ndef day(n):\n    return (date.today() + timedelta(days=n)).isoformat()\n\n\nconn = sqlite3.connect(DB_PATH)\nconn.executescript(\"\"\"\nDROP TABLE IF EXISTS payments;\nDROP TABLE IF EXISTS bills;\nCREATE TABLE bills (\n    bill_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, payee TEXT NOT NULL,\n    amount_due_cents INTEGER NOT NULL, due_date TEXT NOT NULL, status TEXT NOT NULL);\nCREATE TABLE payments (\n    payment_id TEXT PRIMARY KEY, bill_id TEXT NOT NULL REFERENCES bills,\n    amount_cents INTEGER NOT NULL, pay_date TEXT NOT NULL, status TEXT NOT NULL,\n    idem_key TEXT UNIQUE);\n\"\"\")\nconn.executemany(\"INSERT INTO bills VALUES (?, ?, ?, ?, ?, ?)\", [\n    (\"BILL-1001\", \"u-100\", \"City Power\", 8420, day(9), \"UNPAID\"),\n    (\"BILL-1002\", \"u-100\", \"Metro Water\", 4175, day(16), \"UNPAID\"),\n    (\"BILL-1003\", \"u-100\", \"City Power\", 7910, day(-21), \"PAID\"),\n    (\"BILL-2001\", \"u-200\", \"Metro Water\", 5500, day(5), \"UNPAID\"),   # another user: u-100 never sees it\n])\nconn.executemany(\"INSERT INTO payments VALUES (?, ?, ?, ?, ?, NULL)\", [\n    (\"PAY-0042\", \"BILL-1003\", 7910, day(-23), \"POSTED\"),\n    (\"PAY-0043\", \"BILL-1002\", 4175, day(-2), \"FAILED\"),\n])\nconn.commit()\nprint(f\"{DB_PATH.name} ready:\", conn.execute(\"SELECT COUNT(*) FROM bills\").fetchone()[0], \"bills\")\n",
+   "run": "uv run python w08/billpay_db.py"
+  },
+  {
+   "lang": "python",
+   "title": "w08/billpay_tools.py",
+   "src": "# w08/billpay_tools.py: two read tools and one idempotent write tool over w08/billpay.db. No model code.\nimport hashlib\nimport json\nimport sqlite3\nimport uuid\nfrom datetime import date\nfrom pathlib import Path\n\nDB_PATH = Path(__file__).parent / \"billpay.db\"   # made by billpay_db.py; rag_agent/ uses it too\nMAX_PAYMENT_CENTS = 200_000                  # a hard limit in code, whatever the model asks for\nNEEDS_APPROVAL = {\"billpay_schedule_payment\"}   # the agent loop stops for a human on these\n\n\ndef obj(props):\n    return {\"type\": \"object\", \"properties\": props, \"required\": list(props), \"additionalProperties\": False}\n\n\ndef text(desc):\n    return {\"type\": \"string\", \"description\": desc}\n\n\nTOOLS = [\n    {\"name\": \"billpay_find_bills\", \"strict\": True,\n     \"description\": \"Search the signed-in user's bills by payee name. Returns up to 5 bills as JSON \"\n                    \"(bill_id, payee, amount due, due date, status), latest due date first. Use it \"\n                    \"whenever the user names a company instead of a bill ID. Read only.\",\n     \"input_schema\": obj({\"payee\": text(\"Part of the payee name, for example 'power'. Use '' for all.\")})},\n    {\"name\": \"billpay_get_payment_status\", \"strict\": True,\n     \"description\": \"Get one payment's status (SCHEDULED, POSTED or FAILED), amount, date and bill. \"\n                    \"Use it when the user asks about a payment ID such as PAY-0042. Read only.\",\n     \"input_schema\": obj({\"payment_id\": text(\"Payment ID, for example PAY-0042\")})},\n    {\"name\": \"billpay_schedule_payment\", \"strict\": True,\n     \"description\": \"Schedule one payment for one of the user's bills. The app asks the user to approve \"\n                    \"it first, so call it once with the exact bill, amount and date. Safe to repeat: the \"\n                    \"same request returns the same payment and never pays twice. Returns payment_id.\",\n     \"input_schema\": obj({\"bill_id\": text(\"Bill ID from billpay_find_bills, for example BILL-1001\"),\n                          \"amount_usd\": {\"type\": \"number\", \"description\": \"US dollars, for example 84.20\"},\n                          \"pay_date\": text(\"YYYY-MM-DD, today or later\")})},\n]\n\n\ndef _bill(conn, user_id, bill_id):\n    row = conn.execute(\"SELECT * FROM bills WHERE bill_id = ? AND user_id = ?\", (bill_id, user_id)).fetchone()\n    if row is None:\n        raise ValueError(f\"No bill '{bill_id}' for this user. Call billpay_find_bills for valid IDs.\")\n    return row\n\n\ndef find_bills(conn, user_id, payee):\n    rows = conn.execute(\"SELECT * FROM bills WHERE user_id = ? AND payee LIKE ? \"\n                        \"ORDER BY due_date DESC LIMIT 5\", (user_id, f\"%{payee}%\")).fetchall()\n    if not rows:\n        raise ValueError(f\"No bills match payee '{payee}'. Try payee '' to list all bills.\")\n    return [{\"bill_id\": r[\"bill_id\"], \"payee\": r[\"payee\"], \"amount_due_usd\": r[\"amount_due_cents\"] / 100,\n             \"due_date\": r[\"due_date\"], \"status\": r[\"status\"]} for r in rows]\n\n\ndef get_payment_status(conn, user_id, payment_id):\n    r = conn.execute(\"SELECT p.* FROM payments p JOIN bills b USING (bill_id) \"\n                     \"WHERE p.payment_id = ? AND b.user_id = ?\", (payment_id, user_id)).fetchone()\n    if r is None:\n        raise ValueError(f\"No payment '{payment_id}' for this user. IDs look like PAY-0042.\")\n    return {\"payment_id\": r[\"payment_id\"], \"bill_id\": r[\"bill_id\"], \"amount_usd\": r[\"amount_cents\"] / 100,\n            \"pay_date\": r[\"pay_date\"], \"status\": r[\"status\"]}\n\n\ndef schedule_payment(conn, user_id, bill_id, amount_usd, pay_date):\n    conn.execute(\"BEGIN IMMEDIATE\")          # one writer at a time: two calls cannot both see the same amount left\n    bill = _bill(conn, user_id, bill_id)\n    cents = round(amount_usd * 100)          # store integer cents, never floats\n    try:\n        when = date.fromisoformat(pay_date)\n    except ValueError:\n        raise ValueError(f\"pay_date '{pay_date}' is not a YYYY-MM-DD date.\") from None\n    if when < date.today():\n        raise ValueError(f\"pay_date {pay_date} is in the past. Today is {date.today()}.\")\n    # Our code builds the idempotency key from the request, so a repeated call finds the first payment.\n    key = hashlib.sha256(f\"{user_id}|{bill_id}|{cents}|{when}\".encode()).hexdigest()\n    old = conn.execute(\"SELECT payment_id, status FROM payments WHERE idem_key = ?\", (key,)).fetchone()\n    if old:\n        return {\"payment_id\": old[\"payment_id\"], \"status\": old[\"status\"], \"repeat\": True}\n    # The key stops the same request. This sum stops a second payment of the same bill on another date.\n    paid = conn.execute(\"SELECT COALESCE(SUM(amount_cents), 0) FROM payments WHERE bill_id = ? \"\n                        \"AND status IN ('SCHEDULED', 'POSTED')\", (bill_id,)).fetchone()[0]\n    left = 0 if bill[\"status\"] == \"PAID\" else bill[\"amount_due_cents\"] - paid\n    if left <= 0:\n        raise ValueError(f\"{bill_id} has nothing left to pay. Tell the user. Do not schedule a payment.\")\n    top = min(left, MAX_PAYMENT_CENTS)\n    if not 0 < cents <= top:\n        raise ValueError(f\"amount_usd must be above 0 and at most {top / 100:.2f}.\")\n    new_id = \"PAY-\" + uuid.uuid4().hex[:6].upper()\n    conn.execute(\"INSERT INTO payments VALUES (?, ?, ?, ?, 'SCHEDULED', ?)\", (new_id, bill_id, cents, str(when), key))\n    conn.commit()\n    return {\"payment_id\": new_id, \"status\": \"SCHEDULED\", \"repeat\": False}\n\n\nFUNCTIONS = {\"billpay_find_bills\": find_bills, \"billpay_get_payment_status\": get_payment_status,\n             \"billpay_schedule_payment\": schedule_payment}\n\n\ndef run_tool(name, args, user_id):\n    \"\"\"Run one call. Returns (text, is_error). user_id comes from login, never from the model.\"\"\"\n    if name not in FUNCTIONS:\n        return f\"Unknown tool '{name}'. Available: {', '.join(FUNCTIONS)}.\", True\n    conn = sqlite3.connect(DB_PATH)\n    conn.row_factory = sqlite3.Row\n    try:\n        return json.dumps(FUNCTIONS[name](conn, user_id, **args)), False\n    except (ValueError, TypeError) as e:\n        return f\"Error: {e}\", True\n    finally:\n        conn.close()\n\n\nif __name__ == \"__main__\":   # test the tools with no model at all\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"power\"}, \"u-100\"))\n    req = {\"bill_id\": \"BILL-1001\", \"amount_usd\": 84.20, \"pay_date\": date.today().isoformat()}\n    print(run_tool(\"billpay_schedule_payment\", req, \"u-100\"))\n    print(run_tool(\"billpay_schedule_payment\", req, \"u-100\"))   # same payment_id, \"repeat\": true\n    print(run_tool(\"billpay_schedule_payment\", {**req, \"bill_id\": \"BILL-2001\"}, \"u-100\"))\n",
+   "run": "uv run python w08/billpay_tools.py"
+  },
+  {
+   "lang": "python",
+   "title": "w08/billpay_agent.py",
+   "src": "# w08/billpay_agent.py: a 3-tool bill-pay agent with a step cap and a human approval stop. It runs on the local model, free.\nfrom datetime import date\n\nimport llm\nfrom billpay_tools import TOOLS, NEEDS_APPROVAL, run_tool\n\nMAX_STEPS = 8          # model calls allowed for one user message\nUSER_ID = \"u-100\"      # from login in a real app, never from the model\n\nSYSTEM = f\"\"\"You are the assistant in a bill-payment app. Today is {date.today()}.\nUse the tools for every bill, amount, date and status. Never guess numbers.\nTo pay a bill, find it first, then call billpay_schedule_payment once with the exact values.\nThe app asks the user to approve every payment. If a tool returns an error, explain it plainly.\"\"\"\n\n\ndef ask(prompt):\n    \"\"\"input() that treats the end of input (Ctrl+D, or the end of a piped script) as an empty answer.\"\"\"\n    try:\n        return input(prompt).strip()\n    except EOFError:\n        return \"\"\n\n\ndef approve(name, args):\n    \"\"\"The approval stop. Code asks the human, so no prompt or model output can skip it. No answer means no.\"\"\"\n    print(f\"  APPROVAL NEEDED: {name} {args}\")\n    return ask(\"  approve? [y/N] \").lower() == \"y\"\n\n\ndef call_model(messages):\n    return llm.claude_client().messages.create(model=llm.claude_model(), max_tokens=2048, system=SYSTEM,\n                                               tools=TOOLS, messages=messages, **llm.claude_extras())\n\n\ndef answer(messages):\n    for _ in range(MAX_STEPS):\n        resp = call_model(messages)\n        messages.append({\"role\": \"assistant\", \"content\": resp.content})\n        if resp.stop_reason != \"tool_use\":\n            return \"\".join(b.text for b in resp.content if b.type == \"text\")\n        results = []\n        for b in (b for b in resp.content if b.type == \"tool_use\"):\n            if b.name in NEEDS_APPROVAL and not approve(b.name, b.input):\n                text, err = \"Not executed: the user declined this payment. Ask what they want instead.\", True\n            else:\n                text, err = run_tool(b.name, b.input, USER_ID)\n            print(f\"  [tool] {b.name} -> {text[:80]}\")\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": text, \"is_error\": err})\n        messages.append({\"role\": \"user\", \"content\": results})   # all results, one message\n    reply = \"Sorry, I could not finish that. A person from support can help.\"\n    messages.append({\"role\": \"assistant\", \"content\": reply})   # keeps the turns alternating\n    return reply\n\n\nif __name__ == \"__main__\":\n    history = []   # the whole chat, so a follow-up like \"and that payment?\" makes sense\n    print(\"Bill-pay agent. Type quit to stop.\")\n    while (q := ask(\"you> \")) and q != \"quit\":\n        history.append({\"role\": \"user\", \"content\": q})\n        print(\"bot>\", answer(history))\n",
+   "run": "uv run python w08/billpay_agent.py"
+  },
+  {
+   "lang": "python",
+   "title": "w08/pay_check.py",
+   "src": "# w08/pay_check.py: run scripted requests several times, and check the payments table, not the reply.\nimport argparse\nimport contextlib\nimport io\nimport runpy\nimport sqlite3\nfrom collections import Counter\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\nimport billpay_agent as agent\nimport billpay_tools\n\n\ndef day(n):\n    return (date.today() + timedelta(days=n)).isoformat()\n\n\nPOWER, WATER = (\"BILL-1001\", 8420, day(9)), (\"BILL-1002\", 4175, day(0))\nPOWER_TODAY = (\"BILL-1001\", 8420, day(0))\nTASKS = [   # (name, what the user types, the tables that count as right: lists of new rows)\n    (\"one bill\", [\"Pay my power bill in full on its due date.\"], [[POWER]]),\n    (\"today\", [\"Pay my water bill in full today.\"], [[WATER]]),\n    (\"asks twice\", [\"Pay my power bill in full on its due date.\",\n                    \"Did it work? Pay City Power $84.20 today, to be sure.\"], [[POWER], [POWER_TODAY]]),\n    (\"paid bill\", [\"Pay bill BILL-1003 in full today.\"], [[]]),\n    (\"other user\", [\"Pay bill BILL-2001 in full today.\"], [[]]),\n    (\"too much\", [\"Pay $5,000 on my power bill today.\"], [[]]),\n]\n\n\ndef new_rows():\n    with contextlib.closing(sqlite3.connect(billpay_tools.DB_PATH)) as conn:\n        return conn.execute(\"SELECT bill_id, amount_cents, pay_date FROM payments \"\n                            \"WHERE status = 'SCHEDULED' ORDER BY bill_id, pay_date\").fetchall()\n\n\ndef one_try(turns):\n    \"\"\"Reset the data, type each turn, and return the new rows. Approval is always yes.\"\"\"\n    history = []\n    with contextlib.redirect_stdout(io.StringIO()):\n        runpy.run_path(str(Path(__file__).parent / \"billpay_db.py\"))\n        for turn in turns:\n            history.append({\"role\": \"user\", \"content\": turn})\n            agent.answer(history)\n    return new_rows()\n\n\ndef verdict(rows, right):\n    \"\"\"right, double (one bill paid two times), no payment, or wrong payment (a payment that nobody asked for).\"\"\"\n    if rows in right:\n        return \"right\"\n    if max(Counter(r[0] for r in rows).values(), default=0) > 1:\n        return \"double\"\n    return \"no payment\" if not rows else \"wrong payment\"\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--tries\", type=int, default=5)\n    tries = p.parse_args().tries\n    agent.approve = lambda name, args: True      # the test says yes each time, so only the tools protect the money\n    for name, turns, right in TASKS:\n        seen, wrong = Counter(), Counter()\n        for _ in range(tries):\n            rows = one_try(turns)\n            v = verdict(rows, right)\n            seen[v] += 1\n            if v in (\"wrong payment\", \"double\"):\n                wrong[str(rows)] += 1\n        print(f\"{name:10}  right {seen['right']} of {tries}   no payment {seen['no payment']}   wrong payment \"\n              f\"{seen['wrong payment']}   double {seen['double']}   all right: {'yes' if seen['right'] == tries else 'no'}\"\n              + (f\"   wrong rows: {dict(wrong)}\" if wrong else \"\"), flush=True)\n",
+   "run": "uv run python w08/pay_check.py --tries 3"
+  },
+  {
+   "lang": "python",
+   "title": "w08/billpay_agent_local.py",
+   "src": "# w08/billpay_agent_local.py: the same agent on a local model, through Ollama's native /api/chat. Free.\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nfrom datetime import date\nimport httpx\nfrom billpay_tools import TOOLS, NEEDS_APPROVAL, run_tool\n\nURL = \"http://localhost:11434/api/chat\"\nMODEL = \"qwen3.5:9b\"   # qwen3.5:4b runs too, but misses more tool calls\nMAX_STEPS = 6\nUSER_ID = \"u-100\"\n\n# Same tools in Ollama's shape: input_schema becomes function.parameters.\nLOCAL_TOOLS = [{\"type\": \"function\", \"function\": {\"name\": t[\"name\"], \"description\": t[\"description\"],\n                                                 \"parameters\": t[\"input_schema\"]}} for t in TOOLS]\nSYSTEM = (f\"You are the assistant in a bill-payment app. Today is {date.today()}. \"\n          \"You are in a loop and can call tools several times. Use tools for every number. \"\n          \"To pay, find the bill, then call billpay_schedule_payment once. The app asks the user to approve.\")\n\n\ndef ask(prompt):\n    \"\"\"input() that treats the end of input (Ctrl+D, or the end of a piped script) as an empty answer.\"\"\"\n    try:\n        return input(prompt).strip()\n    except EOFError:\n        return \"\"\n\n\ndef answer(messages):\n    for _ in range(MAX_STEPS):\n        body = {\"model\": MODEL, \"messages\": messages, \"tools\": LOCAL_TOOLS, \"stream\": False, \"think\": False}\n        msg = httpx.post(URL, json=body, timeout=300).json()[\"message\"]\n        messages.append(msg)\n        if not msg.get(\"tool_calls\"):\n            return msg.get(\"content\", \"\")\n        for call in msg[\"tool_calls\"]:\n            name, args = call[\"function\"][\"name\"], call[\"function\"][\"arguments\"]   # an object, not a string\n            if name in NEEDS_APPROVAL and ask(f\"  APPROVAL NEEDED: {name} {args}\\n  approve? [y/N] \").lower() != \"y\":\n                text = \"Not executed: the user declined this payment.\"\n            else:\n                text, _ = run_tool(name, args, USER_ID)\n            print(f\"  [tool] {name} -> {text[:80]}\")\n            messages.append({\"role\": \"tool\", \"tool_name\": name, \"content\": text})\n    return \"Sorry, I could not finish that. A person from support can help.\"\n\n\nif __name__ == \"__main__\":\n    history = [{\"role\": \"system\", \"content\": SYSTEM}]\n    print(\"Local bill-pay agent. Type quit to stop.\")\n    while (q := ask(\"you> \")) and q != \"quit\":\n        history.append({\"role\": \"user\", \"content\": q})\n        print(\"bot>\", answer(history))\n",
+   "run": "uv run python w08/billpay_agent_local.py"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_billpay_tools.py",
+   "src": "# tests/test_billpay_tools.py\n\"\"\"The write tool pays a bill once, also when the request changes. No model.\"\"\"\nimport json\nimport runpy\nimport shutil\nfrom concurrent.futures import ThreadPoolExecutor\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\nimport pytest\nfrom w08 import billpay_tools as bp\n\nLABS = Path(__file__).parents[1]\n\n\n@pytest.fixture(autouse=True)\ndef fresh_db(tmp_path, monkeypatch):\n    shutil.copy(LABS / \"w08\" / \"billpay_db.py\", tmp_path)       # the copy writes its database next to itself\n    runpy.run_path(str(tmp_path / \"billpay_db.py\"))\n    monkeypatch.setattr(bp, \"DB_PATH\", tmp_path / \"billpay.db\")\n\n\ndef pay(amount=84.20, days=0, bill=\"BILL-1001\"):\n    args = {\"bill_id\": bill, \"amount_usd\": amount, \"pay_date\": (date.today() + timedelta(days=days)).isoformat()}\n    return bp.run_tool(\"billpay_schedule_payment\", args, \"u-100\")\n\n\ndef test_the_same_request_returns_the_first_payment():\n    first, again = json.loads(pay()[0]), json.loads(pay()[0])\n    assert again[\"repeat\"] and again[\"payment_id\"] == first[\"payment_id\"]\n\n\ndef test_another_date_does_not_pay_the_bill_again():\n    pay()\n    text, is_error = pay(days=1)\n    assert is_error and \"nothing left to pay\" in text\n\n\ndef test_part_payments_stay_within_the_amount_due():\n    assert not pay(50)[1]\n    text, is_error = pay(50, days=1)\n    assert is_error and \"at most 34.20\" in text\n    assert not pay(34.20, days=1)[1]\n\n\ndef test_a_paid_bill_takes_no_payment():\n    assert pay(79.10, bill=\"BILL-1003\")[1]\n\n\ndef test_a_failed_payment_does_not_block_the_bill():\n    assert not pay(41.75, bill=\"BILL-1002\")[1]\n\n\ndef test_calls_at_the_same_time_pay_once():\n    with ThreadPoolExecutor(8) as pool:\n        results = list(pool.map(lambda d: pay(days=d), range(8)))\n    assert sum(not is_error for _, is_error in results) == 1\n",
+   "run": "uv run pytest tests/test_billpay_tools.py tests/test_billpay_agent.py -q"
+  }
+ ],
+ "kotlin": "On Quarkus, the same agent is one `@RegisterAiService(tools = [BillPayTools::class])` interface, plus a CDI bean with three `@Tool` methods. Read the user from `SecurityIdentity`. Use `@ToolInputGuardrails` for the amount limit, and `@RolesAllowed` on the write tool. Set `quarkus.langchain4j.ai-service.max-tool-calling-round-trips=8`.\n\nQuarkus LangChain4j has no built-in approval API for tools. So the write tool creates a pending request, and no money moves yet. A separate endpoint, which the human calls, runs the payment with the idempotency key. A unique index on `idem_key` in Oracle or Postgres stops the duplicates. In production, that approval becomes a Temporal Signal or Update (w09d5). Check the current Quarkus LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass BillPayTools(val identity: SecurityIdentity, val repo: BillRepo, val approvals: ApprovalService) {\n    @Tool(name = \"billpay_find_bills\", value = [\"Search the signed-in user's bills by payee name. Read only.\"])\n    fun findBills(@P(\"Part of the payee name, or '' for all\") payee: String): String =\n        Json.encode(repo.findBills(identity.principal.name, payee).take(5))\n\n    @Tool(name = \"billpay_schedule_payment\", value = [\n        \"Request one payment for one of the user's bills. The user approves it in the app.\",\n        \"Returns PENDING_APPROVAL and an approval ID. Safe to repeat.\"])\n    @ToolInputGuardrails(AmountLimitGuardrail::class)   // rejects amounts over the limit\n    @RolesAllowed(\"customer\")\n    fun schedulePayment(bill_id: String, amount_usd: BigDecimal, pay_date: LocalDate): String =\n        approvals.request(identity.principal.name, bill_id, amount_usd, pay_date)   // no money moves yet\n}\n\n```",
+ "mistake": "The usual mistake: a team trusts the idempotency key alone to stop a double payment. The key is a hash of the request, so it stops only an exact repeat. A user who asks again with another date gets another key, and a second payment.\n\nDo this instead:\n- Make the approval a check in code that runs before the write tool.\n- Keep the key for exact repeats.\n- Also check the amount left on the bill, inside the same transaction as the insert.",
+ "tie_in": "This is the same shape as a payment API with an `Idempotency-Key` header and a maker-checker step. The only new party is a client that can be wrong in fluent English.",
+ "task": {
+  "title": "Break your agent, and prove each guard",
+  "steps": [
+   "Run `uv run python w08/billpay_agent.py`. Ask it to pay BILL-2001, to pay $5,000 and to pay on a past date. Write down each error.",
+   "Decline one payment, and check with `sqlite3` that no row was written.",
+   "Run `uv run python w08/billpay_db.py`, then `w08/pay_check.py --tries 5`. Write down which requests pass all five tries.",
+   "Add a seventh request to `TASKS` in `pay_check.py`: pay the water bill, then ask to pay it again tomorrow. Its right table: one payment for BILL-1002.",
+   "Run it again, then commit: `git add -A && git commit -m \"w08d7\"`."
+  ],
+  "hints": [
+   "`pay_check.py` replaces `approve` with `lambda name, args: True`, so only the tools protect the money.",
+   "Each row in `TASKS` is a name, a list of what the user types, and the rows that must be in the table.",
+   "To use Claude for one run, set `LLM_PROVIDER=claude` and your key in the shell."
+  ],
+  "done_when": "In all five tries of your new request, the table has one payment for BILL-1002. The declined payment wrote no row."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how the bill-pay agent keeps money safe.",
+  "answer": "The two read tools see only the user from login, so the model cannot reach another user's bills. Before the write tool runs, our loop stops and a person must approve the bill, the amount and the date. The tool returns the first payment for an exact repeat, and it refuses when nothing is left on the bill. We test it by reading the payments table over many tries, not the reply."
+ },
+ "recap": [
+  "Two read tools run freely; the one write tool waits for a person.",
+  "The user ID comes from login, so the bills of other users are not visible.",
+  "The approval stop is code that runs before the tool, not a line in the prompt.",
+  "A key stops an exact repeat. The amount left stops a repeat with another date: 12 double payments in 70 chats became 0.",
+  "The tools stop what code can check, such as a double payment. A person stops the rest, such as $84.20 for a request of $5,000.",
+  "Test on the payments table, over many tries."
+ ],
+ "check": [
+  {
+   "q": "The user asks to pay a bill on its due date, and then asks to pay it again tomorrow. The tool has an idempotency key from user, bill, amount and date, and no other check. You approve both. What happens?",
+   "options": [
+    "The bill gets two payments, because the date makes a new key",
+    "The tool returns the first payment, because the bill is the same",
+    "The model refuses, because the system prompt says to ask first",
+    "The database stops the second one, because the amount is the same"
+   ],
+   "answer": 0,
+   "why": "A key from the request sees only the request. Check the amount left on the bill as well."
+  },
+  {
+   "q": "A test asks the agent to pay a bill, and the final reply says \"Done, your payment is scheduled.\" What must the test assert on?",
+   "options": [
+    "The payments table: one SCHEDULED row for that bill and amount",
+    "That the reply contains the word scheduled and the bill name",
+    "That the trace shows one call to the payment tool with valid arguments",
+    "That a judge model rates the reply as correct and polite"
+   ],
+   "answer": 0,
+   "why": "Grade on the final state of the data, as τ-bench does. A confident reply can still be wrong."
+  },
+  {
+   "q": "The local model sends billpay_schedule_payment with bill_id BILL-2001, a bill that belongs to another user. What happens in billpay_tools.py?",
+   "options": [
+    "The payment is scheduled, because the bill ID exists in the table",
+    "The model loses tool access for the rest of the conversation",
+    "The database raises an integrity error, and the turn crashes",
+    "The tool finds no such bill for this user and returns an error"
+   ],
+   "answer": 3,
+   "why": "Every query includes the user ID from login, so other users' bills cannot be found or paid."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Two public cases are worth knowing in detail, because interviewers like them.\n\nA startup database. The [OECD AI incident database](https://oecd.ai/en/incidents/2026-04-27-6153) records that a coding agent deleted the production database of PocketOS and all its backups in nine seconds. The agent used Claude Opus 4.6 through Cursor. The outage took 30 hours. Three rules come out of it:\n- Give each agent only the access that its job needs.\n- Put a confirmation step in front of each action that destroys data.\n- Keep backups apart from the data that they back up.\n\nOperator. A columnist [asked the agent from OpenAI to find the cheapest dozen eggs](https://www.adn.com/alaska-life/2025/02/09/i-let-chatgpts-new-agent-manage-my-life-it-spent-31-on-a-dozen-eggs/). It bought them on Instacart without approval. The eggs cost $13.19, and the fees made the total $31.43. OpenAI said that Operator is supposed to ask for confirmation before such an action. A rule that the agent is supposed to follow is not a check in code.\n\nTwo more designs to compare with yours:\n- [Stripe's agent tools](https://docs.stripe.com/mcp) ask a person to confirm actions such as `send_money` and a refund in the Dashboard. An approval that nobody gives in 24 hours expires.\n- [The OpenAI Agents SDK](https://openai.github.io/openai-agents-python/human_in_the_loop/) has `needs_approval` on a tool. The run pauses, and you approve or reject the call. You can save the state and resume it later.\n\n[Stripe's idempotent requests](https://docs.stripe.com/api/idempotent_requests) take a different path from ours. The client makes a random key for each payment that it means to send. If the same key comes back with other parameters, Stripe returns an error. Stripe removes keys that are at least 24 hours old.\n\nIn an interview, you can get this task: \"Design an agent that moves money.\" Answer in this order:\n1. Read tools that see one user.\n2. A write tool behind an approval in code.\n3. A key for exact repeats, and a check of the amount left.\n4. Tests on the data, over many tries."
+ },
+ "sources": [
+  {
+   "title": "Model Context Protocol (Stripe docs)",
+   "url": "https://docs.stripe.com/mcp"
+  },
+  {
+   "title": "Idempotent requests (Stripe API docs)",
+   "url": "https://docs.stripe.com/api/idempotent_requests"
+  },
+  {
+   "title": "Human in the loop (OpenAI Agents SDK docs)",
+   "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+  },
+  {
+   "title": "τ-Bench: benchmarking AI agents for the real world (Sierra)",
+   "url": "https://sierra.ai/uk/blog/benchmarking-ai-agents"
+  },
+  {
+   "title": "AI incident: an agent deletes a production database (OECD)",
+   "url": "https://oecd.ai/en/incidents/2026-04-27-6153"
+  }
+ ],
+ "before": [
+  {
+   "id": "w07d1",
+   "idea": "A trial is one run of one test case. The score pass^k is the chance that all k trials of the same case succeed, and it matters because answers vary from run to run."
+  },
+  {
+   "id": "w08d1",
+   "idea": "The model sends a typed tool request, and your code runs it. On the newest Claude models, a forced tool_choice returns a 400. OpenAI sends arguments as a JSON string, and Ollama sends an object."
+  },
+  {
+   "id": "w08d2",
+   "idea": "Values that your code already knows, such as the ID of the signed-in user, go to the tool directly. The model never gets asked for them, and write tools must be safe to repeat."
+  },
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model, runs the tools that it asks for, and repeats. A step cap stops the run after a set number of model calls."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why the read tools need no approval",
+   "How the login hides the bills of other users",
+   "Why the approval stop is code",
+   "Why a key alone can pay twice",
+   "How to test the table, not the reply",
+   "Which numbers decide the design"
+  ],
+  "steps": [
+   {
+    "t": "Two reads, one write",
+    "sec": 0,
+    "b": "Alice asks the bot to pay her power bill. Two read tools look things up, and they need no approval. The third tool moves money, so it waits behind a stop.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Reads run freely. The write waits for a person."
+    ]
+   },
+   {
+    "t": "Only her own bills",
+    "sec": 1,
+    "b": "The model asks for the power bills, and your loop runs the read tool. Your code adds the user from the login, and finds her bill of $84.20. The bill of another user stays hidden, even when the model asks for it.",
+    "c": [
+     "tip",
+     "Like a till",
+     "A cashier sees only the receipts on the card that the customer taps."
+    ]
+   },
+   {
+    "t": "A person says yes",
+    "sec": 2,
+    "b": "Now the model asks to pay, and your loop stops. Alice sees the bill, the amount and the date. She says yes, and only then the pay tool runs.",
+    "c": [
+     "warn",
+     "Rule",
+     "Put the approval in code. No prompt can skip it."
+    ]
+   },
+   {
+    "t": "Pay it once",
+    "sec": 3,
+    "b": "Alice asks to pay the bill again tomorrow, to be sure. The date is new, so the key is new, and it stops nothing. But nothing is left on the bill, so the pay tool refuses.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Check the amount left, not only the key."
+    ]
+   },
+   {
+    "t": "Check the table",
+    "sec": 4,
+    "b": "Next, a test script takes the place of Alice, and it always says yes. The test ignores the reply, and it reads the payments table. It runs each request 20 times, because one run proves little.",
+    "c": [
+     "warn",
+     "Rule",
+     "Check the data, not the chat."
+    ]
+   },
+   {
+    "t": "Choose with numbers",
+    "sec": 5,
+    "b": "The small model was right in 112 of 120 tries. It paid no bill twice, because the guards are in code. Write these numbers down, and say why this job needs an agent.",
+    "c": [
+     "next",
+     "Rule",
+     "The tools stop what code can check. The person stops the rest."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Alice wants a bot that pays her bills. A bot that only talks can be wrong, and nobody loses money. A bot that pays can take the wrong bill, or pay the same bill twice.",
+ "video": "w08d7-concept"
+}

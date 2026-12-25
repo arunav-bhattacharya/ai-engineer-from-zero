@@ -1,0 +1,274 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.319
+Kate paid a bill with the app PayRiver, and the money left her bank account two times.
+
+00:00:06.019 --> 00:00:10.408
+So she asks the support bot: I was charged twice, when do I get my money back?
+
+00:00:11.408 --> 00:00:15.215
+The app sends her question to a model, the part that writes the answer.
+
+00:00:15.915 --> 00:00:20.726
+The answer comes at once: our team is currently investigating your duplicate charge.
+
+00:00:21.726 --> 00:00:25.184
+But the model never spoke to a team, so it made that up.
+
+00:00:25.884 --> 00:00:30.252
+PayRiver has a clear rule for this case, but the model never read it.
+
+00:00:30.952 --> 00:00:33.521
+So how can the model answer from the rules of PayRiver?
+
+00:00:36.121 --> 00:00:42.006
+Kate has a second problem: she moved out of her flat, and the landlord keeps her deposit.
+
+00:00:42.706 --> 00:00:46.820
+The deposit is money that she paid at the start, and the landlord must give it back.
+
+00:00:47.520 --> 00:00:51.691
+So she goes to a lawyer, and she asks: when do I get my money back?
+
+00:00:52.391 --> 00:00:56.031
+The lawyer knows the law very well, but he knows nothing about her case.
+
+00:00:56.731 --> 00:00:59.086
+If he answers now, he can only guess.
+
+00:00:59.786 --> 00:01:04.990
+The model is like this lawyer: it knows a lot, but it never read the papers of PayRiver.
+
+00:01:07.190 --> 00:01:09.852
+The facts of her case are in the papers that Kate brings.
+
+00:01:10.552 --> 00:01:14.574
+She has a contract, letters, photos and receipts: two hundred pages.
+
+00:01:15.274 --> 00:01:19.948
+The lawyer cannot read all of them for each question, because each hour costs Kate money.
+
+00:01:20.648 --> 00:01:24.453
+PayRiver has the same problem: its rules are in many long documents.
+
+00:01:25.153 --> 00:01:29.149
+The app can send all of them with each question, but more text costs more.
+
+00:01:29.849 --> 00:01:32.952
+And a prompt has a size limit, so many documents do not fit.
+
+00:01:35.152 --> 00:01:38.475
+So the lawyer has an assistant, who prepares the papers for him.
+
+00:01:39.175 --> 00:01:44.107
+The assistant divides the pile into single pages, with one topic on each page.
+
+00:01:44.807 --> 00:01:48.581
+Then each page gets a tab: a small label that says what the page is about.
+
+00:01:49.281 --> 00:01:53.128
+This page is about the rent, and this page is about the deposit.
+
+00:01:53.828 --> 00:01:57.492
+All pages go into one folder, and now the tabs stand in a row.
+
+00:01:58.192 --> 00:02:01.780
+This work takes some hours, but the office does it only one time.
+
+00:02:03.980 --> 00:02:06.934
+The code of PayRiver prepares its documents in the same way.
+
+00:02:07.634 --> 00:02:12.350
+It cuts each long document into short passages, with one idea in each passage.
+
+00:02:13.050 --> 00:02:16.537
+Such a passage is called a chunk, and it is like one page in the folder.
+
+00:02:17.237 --> 00:02:21.879
+This chunk has the refund rule: a duplicate payment is refunded within five business days.
+
+00:02:22.579 --> 00:02:26.448
+This example has only five chunks, but a real company can have thousands.
+
+00:02:28.648 --> 00:02:31.872
+A page has a tab with a word, and a chunk also needs a tab.
+
+00:02:32.572 --> 00:02:37.088
+But code compares numbers better than words, so this tab is a list of numbers.
+
+00:02:37.788 --> 00:02:43.152
+A second, small model reads the chunk and writes the list: seven hundred sixty-eight numbers.
+
+00:02:43.852 --> 00:02:47.628
+This list is called an embedding, and it stands for what the text is about.
+
+00:02:48.628 --> 00:02:53.250
+Two texts about one topic get similar numbers, also when their words are different.
+
+00:02:53.950 --> 00:02:58.987
+Each chunk goes into a store together with its numbers, and the store is called a vector database.
+
+00:02:59.687 --> 00:03:02.226
+A vector is only another word for a list of numbers.
+
+00:03:04.426 --> 00:03:08.234
+Now Kate asks her question again: when do I get my money back?
+
+00:03:08.934 --> 00:03:12.978
+The assistant does not read two hundred pages, but looks only at the tabs.
+
+00:03:13.678 --> 00:03:18.341
+No tab says money back, but the tab deposit means the same thing here.
+
+00:03:19.041 --> 00:03:23.913
+So the assistant takes the page about the deposit, and the report of the last day in the flat.
+
+00:03:24.613 --> 00:03:27.525
+Then the assistant lays both pages on the desk of the lawyer.
+
+00:03:29.725 --> 00:03:32.343
+In the app, code does the work of the assistant.
+
+00:03:33.043 --> 00:03:37.029
+First it turns the question into a list of numbers, with the same small model.
+
+00:03:37.729 --> 00:03:42.632
+Then it compares this list with the numbers of each chunk, and each chunk gets a score.
+
+00:03:43.332 --> 00:03:46.751
+The refund rule gets the best score: zero point seven two.
+
+00:03:47.451 --> 00:03:51.177
+The rule never says charged twice, because it says duplicate payment.
+
+00:03:51.877 --> 00:03:54.864
+But the meaning is close, so the numbers are close too.
+
+00:03:55.564 --> 00:03:59.603
+The code keeps only the best two chunks, and it leaves the others in the store.
+
+00:04:01.803 --> 00:04:04.642
+The lawyer reads the question and the two pages together.
+
+00:04:05.342 --> 00:04:09.629
+The contract says: the landlord pays the deposit back within thirty days.
+
+00:04:10.329 --> 00:04:14.188
+And the report of the last day says: no damage in the flat.
+
+00:04:14.888 --> 00:04:18.450
+So the lawyer answers: you get your money back within thirty days.
+
+00:04:19.150 --> 00:04:22.201
+He also shows the page, because Kate needs proof for the landlord.
+
+00:04:22.901 --> 00:04:26.728
+The lawyer is the same person as before, and only the pages on his desk are new.
+
+00:04:28.928 --> 00:04:33.428
+For the model, the desk is the prompt: all the text that the app sends.
+
+00:04:34.128 --> 00:04:39.674
+The code writes three things into it, and the first one is a rule: use only this text.
+
+00:04:40.374 --> 00:04:42.594
+Next come the two chunks from the search.
+
+00:04:43.294 --> 00:04:45.253
+And the last thing is the question of Kate.
+
+00:04:45.953 --> 00:04:50.435
+The model reads all of it, and now the answer is: within five business days.
+
+00:04:51.435 --> 00:04:54.429
+This number is in the first chunk, so Kate can check it.
+
+00:04:56.629 --> 00:05:01.513
+This method has a name: RAG, and it is short for retrieval-augmented generation.
+
+00:05:02.513 --> 00:05:06.219
+Retrieval is the search: it gets the right pages, like the assistant.
+
+00:05:06.919 --> 00:05:11.888
+Augmented means that something is added: the prompt gets the chunks, like the desk gets the pages.
+
+00:05:12.588 --> 00:05:16.629
+Generation is the last part: the model writes the answer, like the lawyer.
+
+00:05:17.329 --> 00:05:20.849
+If PayRiver changes a rule, the code prepares that document again.
+
+00:05:21.549 --> 00:05:24.692
+Then the next answer uses the new rule, and the model stays the same.
+
+00:05:26.892 --> 00:05:29.684
+In real code, the search is only a few lines.
+
+00:05:30.384 --> 00:05:32.791
+This line turns the question into numbers.
+
+00:05:33.491 --> 00:05:38.157
+The next line compares it with each chunk, and cosine is the name of the score.
+
+00:05:38.857 --> 00:05:41.588
+Then the code sorts the scores and keeps the best ones.
+
+00:05:42.288 --> 00:05:45.473
+And here the best chunks become one text, ready for the prompt.
+
+00:05:47.673 --> 00:05:51.697
+A score says that two texts are close, but it does not say that they agree.
+
+00:05:52.397 --> 00:05:56.876
+These two texts say the opposite: the payment was good, and the payment was bad.
+
+00:05:57.576 --> 00:06:00.789
+But their score is very high: zero point eight nine.
+
+00:06:01.789 --> 00:06:05.777
+So the search can bring a wrong chunk and leave the right one in the store.
+
+00:06:06.477 --> 00:06:10.549
+Then the model cannot give the right answer, because it never sees the right text.
+
+00:06:11.249 --> 00:06:14.593
+Most bad answers of RAG start here, in the search.
+
+00:06:16.793 --> 00:06:18.727
+Sometimes no page has the answer.
+
+00:06:19.427 --> 00:06:22.525
+A good lawyer sees this, and he asks Kate for the page.
+
+00:06:23.225 --> 00:06:26.616
+But a model can guess, and the guess sounds sure.
+
+00:06:27.316 --> 00:06:31.840
+Kate asks if she can pay her bill with bitcoin, but no chunk says anything about it.
+
+00:06:32.540 --> 00:06:36.286
+Without a rule in the prompt, a small model said: no, you cannot.
+
+00:06:37.286 --> 00:06:42.688
+So the rule has a second part: if the text has no answer, say that you do not know.
+
+00:06:43.388 --> 00:06:46.412
+With this rule, the same model said that it does not know.
+
+00:06:48.612 --> 00:06:53.484
+First, code cuts the documents into chunks and gives each chunk its numbers.
+
+00:06:54.184 --> 00:06:58.768
+Then, for each question, code finds the closest chunks and puts them in the prompt.
+
+00:06:59.468 --> 00:07:03.878
+The model answers from your documents, and you can show the chunk behind the answer.
+
+00:07:04.578 --> 00:07:08.511
+If all your documents fit in the prompt, send them all, and you need no search.
+
+00:07:09.211 --> 00:07:12.530
+And if an answer is wrong, do not change the prompt first.
+
+00:07:13.230 --> 00:07:16.387
+First print the chunks that the search found, and look for the answer in them.

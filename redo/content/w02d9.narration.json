@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "The code runs, and nothing is learned",
+   "text": "Jack writes the attention part of a language model from scratch, for a talk to his team. The code runs, and every shape looks right. A shape is the size of a table of numbers: how many rows, and how many columns.\n\nThen the training starts. The loss, the number that measures the mistakes, never falls. So the model learns nothing.\n\nHow can every shape be right, and the result still be wrong? Keep that question in mind."
+  },
+  {
+   "title": "A block keeps the shape",
+   "text": "Jack makes the model very small, so that he can follow each number. His text has three tokens, the small pieces of text that a model reads.\n\nFirst, each token becomes a list of eight numbers. So the text is now a table with three rows and eight columns. This table goes into a decoder block, the part that a language model repeats many times. A table of the same size comes out: three rows and eight columns.\n\nThis is the key fact of the design. Because the size stays the same, the output of one block can go directly into the next one. A real model, Llama three with eight billion numbers, has thirty-two such blocks.\n\nAt the end, a last step gives each token one score for each token in its vocabulary.\n\nA block keeps the shape, so you can stack many blocks."
+  },
+  {
+   "title": "Same shape, wrong numbers",
+   "text": "Inside the block, attention lets each token take information from the tokens before it. Several heads do this side by side. A head is one small copy of attention, and each head gets a part of every token.\n\nJack has two heads, so each head must get four of the eight numbers of each token. He cuts the table directly into two pieces. Pause, and make a guess. What does the first head get?\n\nIt gets all of token one, and the first half of token two. The computer reads the numbers in their stored order, and it does not know what a token is. The shape is exactly right, and the numbers are in the wrong place.\n\nThe repair has two steps. First divide each token into its two halves. Then swap two axes of the table, so that each head gets one half of every token.\n\nA right shape does not prove right data. Test the values too."
+  },
+  {
+   "title": "Add, normalize, then widen",
+   "text": "After attention, the block does not replace its input. It adds its result to the input. Think of a document that thirty-two people edit one after the other. Each person adds a few changes, and nobody deletes the text. So the first signal passes through all the blocks, and a deep model can learn.\n\nBefore each half of the block, one more step keeps the numbers in a stable range. This step is a norm.\n\nThe second half is the feed-forward network. It works on each token alone. It makes the list of numbers longer, changes it, and makes it short again.\n\nAttention has the famous name, but this second half is larger. In each block of the Llama model, it holds about one hundred and seventy-six million numbers. Attention holds about forty-two million.\n\nSo each block adds a change, and the input stays."
+  },
+  {
+   "title": "Two softmaxes",
+   "text": "Now the scores must become the next token. A function with the name softmax does this. It changes a row of scores into parts that add up to one. A model uses it in two places, and people often confuse them.\n\nThe first softmax is inside attention. It decides how much each earlier token counts. The second one is at the end of the model. It gives each token of the vocabulary a probability, and the next token comes from there.\n\nTemperature is the setting that makes answers more or less varied. It acts only on the second softmax, and attention stays the same.\n\nThis place has a quiet bug too. If the softmax runs along the wrong side of the table, no error comes. The page has a script with four such shape bugs, and only one of them stops the program.\n\nSo for each softmax, ask what its parts add up over."
+  },
+  {
+   "title": "Order, by rotation",
+   "text": "One thing is still missing. Attention alone does not know the order of the tokens. For its scores, \"dog bites man\" and \"man bites dog\" are the same set.\n\nMost open models add the order with a rotation. The method has the name Rope. It turns the numbers of each token by an angle, and the angle grows with the position of the token. Then attention compares two tokens, and only the difference between their angles counts.\n\nSo take the positions five and three, and then one hundred and five and one hundred and three. Both pairs are two steps apart, so both get the same score.\n\nSome numbers turn fast, and they track near tokens. Others turn slowly, and they track far ones.\n\nWith this rotation, a score depends on the distance between two tokens, and not on their place in the text."
+  },
+  {
+   "title": "What to remember",
+   "text": "Every shape in the code of Jack was right, but each head got the wrong numbers. A direct cut mixed the tokens, and no error came.\n\nA block keeps the shape, so blocks stack. Each block adds its change to the input. Temperature acts only on the last softmax. And a rotation gives attention the distance between tokens.\n\nNow go to the page, and run the script with the four shape bugs. Repair them one at a time, and check the values after each repair."
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "lesson": "w02d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "One word, two meanings",
+   "beats": [
+    {
+     "text": "Grace writes to her bank: the card was declined because it expired."
+    },
+    {
+     "text": "You know at once that the word it means the card."
+    },
+    {
+     "text": "But a model gives this word the same start numbers in every sentence."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Chat models handle such sentences so well that the problem stays hidden."
+   ]
+  },
+  {
+   "title": "Ask the tokens before",
+   "beats": [
+    {
+     "text": "At a party, Grace greets every guest, and talks longest with the one who can help."
+    },
+    {
+     "text": "The word it does the same: it looks at every word before it."
+    },
+    {
+     "text": "It takes most from the word card, and only a little from the others."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Attention lets each token look straight at every earlier token, also at one that is far away."
+   ]
+  },
+  {
+   "title": "Query, key and value",
+   "beats": [
+    {
+     "text": "The word it brings a question, and this is its query."
+    },
+    {
+     "text": "The word card says what it is, and this is its key."
+    },
+    {
+     "text": "It also has something to give, and this is its value."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "The query is the question of Grace. The key is the job of a guest, and the value is the advice."
+   ]
+  },
+  {
+   "title": "Scores become a mix",
+   "beats": [
+    {
+     "text": "The query meets each key, and card gets the highest score."
+    },
+    {
+     "text": "The scores become shares, and card gets 47.6% of them.",
+     "say": "The scores become shares, and card gets almost half of them."
+    },
+    {
+     "text": "The shares mix the values, and now the word it means mostly the card."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Scale the scores before softmax. Without it, one token takes all the weight."
+   ]
+  },
+  {
+   "title": "Mask, heads and layers",
+   "beats": [
+    {
+     "text": "A word can look only back, because the later words do not exist yet."
+    },
+    {
+     "text": "One such round is a head, and a model runs many heads side by side."
+    },
+    {
+     "text": "The next layer starts with the new numbers, and does it all again."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Every token in every layer runs the same loop, all at once."
+   ]
+  },
+  {
+   "title": "The cost of long text",
+   "beats": [
+    {
+     "text": "A text of 1,000 tokens needs about 500,000 comparisons.",
+     "say": "A text of one thousand tokens needs about five hundred thousand comparisons."
+    },
+    {
+     "text": "Twice the text needs about 2 million, four times the work.",
+     "say": "Twice the text needs about two million, four times the work."
+    },
+    {
+     "text": "So the bank sends only the text that helps, and Grace gets a clear answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A rule in the middle of a long, noisy prompt can get almost no weight."
+   ]
+  }
+ ]
+}

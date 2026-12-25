@@ -1,0 +1,289 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.888
+Zoe's helper for bill payments has its test results.
+
+00:00:04.588 --> 00:00:09.193
+Fifteen tasks ran, each one three times, and three tasks still fail.
+
+00:00:09.893 --> 00:00:13.362
+The first one refuses a question about the late fee, one time in three.
+
+00:00:14.062 --> 00:00:17.645
+The second one takes a question about the largest payment down the wrong path.
+
+00:00:18.345 --> 00:00:21.703
+The third one takes a question about Bitcoin down the wrong path too.
+
+00:00:22.403 --> 00:00:23.586
+Which one does she fix first?
+
+00:00:25.786 --> 00:00:29.925
+She gives each failure a price: how often it happens, times what it costs.
+
+00:00:30.625 --> 00:00:34.934
+A wrong answer about a policy can bring a complaint, or a fee that you must pay back.
+
+00:00:35.634 --> 00:00:38.279
+In this example, such an answer costs twenty dollars.
+
+00:00:38.979 --> 00:00:43.975
+The late fee fails one time in three, so it costs about six dollars and sixty-seven cents.
+
+00:00:44.675 --> 00:00:48.214
+The other two fail each time, so they cost the full twenty dollars.
+
+00:00:48.914 --> 00:00:50.122
+These two come first.
+
+00:00:50.822 --> 00:00:54.387
+The prices are examples. Real prices come from support and finance.
+
+00:00:56.587 --> 00:01:00.640
+Now the order is clear. What is the cheapest fix that works?
+
+00:01:01.340 --> 00:01:04.136
+Zoe thinks of a small bakery with a new baker.
+
+00:01:04.836 --> 00:01:08.209
+One day, he puts nuts in a cake for a guest who cannot eat nuts.
+
+00:01:08.909 --> 00:01:13.376
+The recipe card says nothing about nuts, so he does not know the rule.
+
+00:01:14.076 --> 00:01:16.584
+The fix is cheap: write the rule on the card.
+
+00:01:18.784 --> 00:01:20.479
+The next day, he burns the bread.
+
+00:01:21.179 --> 00:01:24.306
+This time, the card has the rule: thirty minutes in the oven.
+
+00:01:25.007 --> 00:01:27.814
+He knows the rule, but sometimes he forgets it.
+
+00:01:28.514 --> 00:01:31.336
+The same rule in larger letters does not help much.
+
+00:01:32.036 --> 00:01:34.615
+A timer helps, because it rings each time.
+
+00:01:36.815 --> 00:01:40.860
+The baker is the model, and the recipe card is the prompt.
+
+00:01:41.560 --> 00:01:45.614
+A rule that is not on the card is a specification gap. You write the rule.
+
+00:01:46.314 --> 00:01:50.410
+A rule that is on the card, and still breaks, is a generalization failure.
+
+00:01:51.110 --> 00:01:53.113
+The timer is a check in the code.
+
+00:01:53.813 --> 00:01:54.888
+One thing is different.
+
+00:01:55.588 --> 00:01:59.599
+A baker learns from yesterday, but the model knows only what its prompt says.
+
+00:02:01.799 --> 00:02:04.821
+Back to the helper, and to the question about Bitcoin.
+
+00:02:05.521 --> 00:02:09.517
+The router sends it to the account path, but it belongs to the policy path.
+
+00:02:10.217 --> 00:02:13.911
+Zoe searches the prompt of the router for a rule, and she finds nothing.
+
+00:02:14.611 --> 00:02:17.859
+So this is a specification gap, and she writes the rule.
+
+00:02:18.559 --> 00:02:22.907
+A question about what is allowed is policy, even when it mentions a payment.
+
+00:02:23.607 --> 00:02:27.711
+She adds a few examples of the same kind, but not the test question itself.
+
+00:02:29.911 --> 00:02:31.902
+The late fee is the other kind.
+
+00:02:32.602 --> 00:02:35.901
+The prompt already says: use only the sources that you were given.
+
+00:02:36.601 --> 00:02:40.969
+But one time in three, the answer names a source that the search never found.
+
+00:02:41.669 --> 00:02:45.135
+A check in the code sees this, and it refuses the answer.
+
+00:02:45.835 --> 00:02:48.211
+This is safe, but the user gets no help.
+
+00:02:50.411 --> 00:02:53.147
+Zoe compares three fixes before she writes any code.
+
+00:02:53.847 --> 00:02:56.676
+A larger model needs a paid call for most messages.
+
+00:02:57.376 --> 00:03:01.646
+A second model as a judge needs a hundred examples with labels, or more.
+
+00:03:02.346 --> 00:03:05.910
+One repair step needs one more local call, and only after a failure.
+
+00:03:06.610 --> 00:03:09.349
+She takes the cheapest fix that can work: the repair step.
+
+00:03:11.549 --> 00:03:12.970
+The repair works like this.
+
+00:03:13.670 --> 00:03:17.046
+The code sends the answer back to the model with one short message.
+
+00:03:17.746 --> 00:03:21.630
+The message names the wrong source, and it lists the right ones.
+
+00:03:22.330 --> 00:03:25.255
+The second answer names a right source, so the user gets it.
+
+00:03:25.955 --> 00:03:29.685
+If the second answer is wrong too, the helper refuses, as before.
+
+00:03:31.885 --> 00:03:33.937
+The fix is in. How do you know that it helped?
+
+00:03:34.637 --> 00:03:38.283
+Before, twelve of the fifteen tasks passed. Now thirteen pass.
+
+00:03:38.983 --> 00:03:42.017
+So the score goes from eighty percent to eighty-seven.
+
+00:03:42.717 --> 00:03:46.325
+Is this one fix? Or is it two fixes and one new fault?
+
+00:03:47.025 --> 00:03:48.317
+Pause, and make a guess.
+
+00:03:52.817 --> 00:03:54.514
+The score alone cannot say it.
+
+00:03:55.214 --> 00:03:57.940
+So Zoe compares the two runs task by task.
+
+00:03:58.640 --> 00:04:01.178
+A task that goes from fail to pass is fixed.
+
+00:04:01.878 --> 00:04:04.442
+A task that goes from pass to fail is broken.
+
+00:04:05.142 --> 00:04:09.902
+Here one task flips: the late fee, from two passes of three to three of three.
+
+00:04:10.602 --> 00:04:14.057
+No other task flips, so the repair helped, and it broke nothing.
+
+00:04:16.257 --> 00:04:17.884
+The baker knows this rule too.
+
+00:04:18.584 --> 00:04:22.723
+One day, he changes the flour and the oven time together, and the bread is better.
+
+00:04:23.423 --> 00:04:25.608
+Which change helped? He cannot say.
+
+00:04:26.308 --> 00:04:30.758
+So he now changes one thing, and he compares the new bread with the old one.
+
+00:04:31.458 --> 00:04:36.534
+Zoe does the same. She makes one change for each run, and she compares it with a baseline.
+
+00:04:38.734 --> 00:04:42.127
+The failure is gone. How do you make sure that it stays gone?
+
+00:04:42.827 --> 00:04:47.188
+Zoe keeps each fixed task in the test suite, which runs at each change of the code.
+
+00:04:47.888 --> 00:04:49.903
+These tasks are the regression set.
+
+00:04:50.603 --> 00:04:54.239
+She also reads real traces, and she makes eight new tasks from them.
+
+00:04:54.939 --> 00:04:57.043
+Now the suite has twenty-three tasks.
+
+00:04:59.243 --> 00:05:02.707
+New tasks often bring the score down. This is their job.
+
+00:05:03.407 --> 00:05:06.238
+One new question is about a payment at nine in the evening.
+
+00:05:06.938 --> 00:05:10.739
+The search finds the right text, but the answer uses another one.
+
+00:05:11.439 --> 00:05:16.073
+The question about the largest payment takes the right path now, and it still fails.
+
+00:05:16.773 --> 00:05:21.086
+Its text is number eight in the search, and only four texts reach the model.
+
+00:05:21.786 --> 00:05:24.737
+So the next fixes belong to the search and to the answer step.
+
+00:05:26.937 --> 00:05:29.617
+One shortcut looks good, but it is wrong.
+
+00:05:30.317 --> 00:05:33.496
+You can put the failed question into the prompt as an example.
+
+00:05:34.196 --> 00:05:39.134
+Then the score jumps, but the test measures nothing, because the model has seen the answer.
+
+00:05:39.834 --> 00:05:42.167
+So use other examples of the same kind.
+
+00:05:42.867 --> 00:05:46.171
+And keep a few tasks that you never look at while you change the prompt.
+
+00:05:46.871 --> 00:05:48.750
+These tasks are the held-out set.
+
+00:05:50.950 --> 00:05:52.932
+The fix is proved. What do you write down?
+
+00:05:53.632 --> 00:05:58.319
+Zoe writes four parts: the symptom, the cause, the fix, and the guard.
+
+00:05:59.019 --> 00:06:01.733
+The guard is the test that stays in the suite.
+
+00:06:02.433 --> 00:06:04.088
+And each score gets its size.
+
+00:06:04.788 --> 00:06:09.426
+It was eighty percent on fifteen tasks, and it is ninety-one percent on twenty-three tasks.
+
+00:06:10.126 --> 00:06:13.739
+The sizes are different, so this is not a clean comparison, and she says so.
+
+00:06:15.939 --> 00:06:18.082
+You can use this loop for each failure.
+
+00:06:18.782 --> 00:06:20.524
+Give it a price before you fix it.
+
+00:06:21.224 --> 00:06:23.809
+If the rule is missing, write the rule.
+
+00:06:24.509 --> 00:06:28.360
+If the rule is there and it still breaks, add a check in the code.
+
+00:06:29.060 --> 00:06:32.707
+Change one thing for each run, and compare task by task.
+
+00:06:33.407 --> 00:06:35.633
+Keep each fixed failure as a test.
+
+00:06:36.333 --> 00:06:39.837
+In the lab, you fix the router, and you compare the two runs.

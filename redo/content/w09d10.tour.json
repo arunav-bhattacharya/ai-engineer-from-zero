@@ -1,0 +1,132 @@
+{
+ "lesson": "w09d10",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d10.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The right words, the wrong bill",
+   "beats": [
+    {
+     "text": "Olivia asks a team of agents to check a failed payment, and to pay that bill again."
+    },
+    {
+     "text": "The coordinator says done, but the payments table shows money for the wrong bill."
+    },
+    {
+     "text": "So score the end state first, and then each place where the team can fail."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Check the end state first. The other measures tell you which agent to fix."
+   ]
+  },
+  {
+   "title": "Twelve test cases",
+   "beats": [
+    {
+     "text": "The question of Olivia becomes one of 12 test cases.",
+     "say": "The question of Olivia becomes one of twelve test cases."
+    },
+    {
+     "text": "The case names the right worker, and the payment ID that the ticket must carry."
+    },
+    {
+     "text": "It also names the bill that must get the money at the end."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with about 20 real questions, and add a case for each real failure."
+   ]
+  },
+  {
+   "title": "Code reads the path",
+   "beats": [
+    {
+     "text": "Each agent writes its steps to a trace, and seven code checks read the run."
+    },
+    {
+     "text": "One check reads the payments table, so the wrong bill cannot hide."
+    },
+    {
+     "text": "A judge reads only the words, and compares them with the notes of the workers."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Check paths and end states in code, and let a judge score only the wording."
+   ]
+  },
+  {
+   "title": "The first bad event",
+   "beats": [
+    {
+     "text": "Three checks fail on the run of Olivia, so read its trace from the start."
+    },
+    {
+     "text": "The coordinator wrote a ticket for billing, and the payment ID is gone."
+    },
+    {
+     "text": "Billing got no ID, so it listed every bill, and paid the next one due."
+    },
+    {
+     "text": "The ticket check failed first, so the coordinator gets the fix."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Fix the agent behind the first check that fails. Later failures often only follow it."
+   ]
+  },
+  {
+   "title": "The usual failures",
+   "beats": [
+    {
+     "text": "A study read over 1,600 traces of agent teams, and it found 14 ways to fail.",
+     "say": "A study read over sixteen hundred traces of agent teams, and it found fourteen ways to fail."
+    },
+    {
+     "text": "The most common one is a repeated step, for example the same ticket twice."
+    },
+    {
+     "text": "A slow worker is another trap: a retry can pay the same bill twice."
+    },
+    {
+     "text": "With an idempotency key on each try, the second payment does nothing."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Pair each prompt fix with a code check."
+   ]
+  },
+  {
+   "title": "A gate on every change",
+   "beats": [
+    {
+     "text": "Now code copies each ID into the ticket, and the failed case stays in the set."
+    },
+    {
+     "text": "On each pull request, a cheap gate checks the first decision of the coordinator."
+    },
+    {
+     "text": "Every night, the full suite runs each case three times, down to the payments table."
+    },
+    {
+     "text": "Under 80%, or after one failed safety case, a gate blocks the change.",
+     "say": "Under eighty percent, or after one failed safety case, a gate blocks the change."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep both layers. The routing gate sees only the first decision."
+   ]
+  }
+ ]
+}

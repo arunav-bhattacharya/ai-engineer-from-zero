@@ -1,0 +1,123 @@
+{
+ "lesson": "w01d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The bot guesses",
+   "beats": [
+    {
+     "text": "Kate was charged twice, and she asks when she gets her money back."
+    },
+    {
+     "text": "The app sends only her question to the model."
+    },
+    {
+     "text": "The model never read the rules of the company, so it makes up an answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "If a fact is not in the prompt, the model guesses, and the guess sounds sure."
+   ]
+  },
+  {
+   "title": "Cut documents into chunks",
+   "beats": [
+    {
+     "text": "The rules stand in many long documents, too many for one prompt."
+    },
+    {
+     "text": "So the app cuts them into chunks, with about one idea in each."
+    },
+    {
+     "text": "The app does this work before anyone asks."
+    }
+   ],
+   "rule": [
+    "tip",
+    "The right size",
+    "A big chunk brings noise. A small chunk can lose the sentence that explains its rule."
+   ]
+  },
+  {
+   "title": "A tab made of numbers",
+   "beats": [
+    {
+     "text": "A second, small model reads each chunk and writes 768 numbers.",
+     "say": "A second, small model reads each chunk and writes seven hundred sixty-eight numbers."
+    },
+    {
+     "text": "Texts about one topic get similar numbers, also when the words are different."
+    },
+    {
+     "text": "Each chunk goes into a store together with its numbers: a vector database."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "The numbers are like the topic tab on a page in the folder of a lawyer."
+   ]
+  },
+  {
+   "title": "Find the closest chunks",
+   "beats": [
+    {
+     "text": "Kate asks again, and the same small model turns her question into numbers."
+    },
+    {
+     "text": "The app compares them with the numbers of each chunk in the store."
+    },
+    {
+     "text": "The refund rule wins with 0.72, although it never says charged twice.",
+     "say": "The refund rule wins with zero point seven two, although it never says charged twice."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Use one embedding model for the chunks and the questions. Vectors from two models do not line up."
+   ]
+  },
+  {
+   "title": "Answer from the chunks",
+   "beats": [
+    {
+     "text": "The app writes a rule, the best two chunks and the question into one prompt."
+    },
+    {
+     "text": "The model reads them, and it answers: within 5 business days.",
+     "say": "The model reads them, and it answers: within five business days."
+    },
+    {
+     "text": "Kate can check the answer, because the number stands in the chunk."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model stays the same. Only what it reads changes."
+   ]
+  },
+  {
+   "title": "When the search fails",
+   "beats": [
+    {
+     "text": "Sometimes the search leaves the right chunk in the store."
+    },
+    {
+     "text": "Then the model cannot answer, and with a good rule it says: I do not know."
+    },
+    {
+     "text": "So print the chunks first, before you change the prompt."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If the right chunk is absent, fix the search. If it is there, fix the prompt."
+   ]
+  }
+ ]
+}

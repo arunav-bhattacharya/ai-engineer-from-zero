@@ -1,0 +1,295 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.457
+A teammate sends Victor a file with six bills.
+
+00:00:04.156 --> 00:00:06.900
+Which ones are still open, and how much is that in total?
+
+00:00:07.600 --> 00:00:11.139
+Python has the same tools as Kotlin, but with small differences.
+
+00:00:11.839 --> 00:00:14.358
+Victor sorts the bills, and he prints the result.
+
+00:00:15.058 --> 00:00:16.165
+The list is gone.
+
+00:00:16.865 --> 00:00:19.011
+Python prints only the word None.
+
+00:00:19.711 --> 00:00:20.858
+What happened to his list?
+
+00:00:21.558 --> 00:00:22.891
+Keep that question in mind.
+
+00:00:25.091 --> 00:00:26.587
+Victor starts with the list.
+
+00:00:27.287 --> 00:00:30.627
+It works like a mutable list in Kotlin, and it counts from zero.
+
+00:00:31.327 --> 00:00:33.902
+Python has one short way to take a piece of it.
+
+00:00:34.602 --> 00:00:36.102
+This is called a slice.
+
+00:00:36.802 --> 00:00:40.219
+You name a start and a stop, and Python leaves out the stop.
+
+00:00:40.919 --> 00:00:46.062
+So a slice from one to three gives two items, item one and item two.
+
+00:00:48.262 --> 00:00:50.069
+A negative number counts from the end.
+
+00:00:50.769 --> 00:00:52.612
+Minus one is the last item.
+
+00:00:53.312 --> 00:00:55.061
+This helps with a card number.
+
+00:00:55.761 --> 00:00:59.207
+A slice from minus four to the end gives the last four digits.
+
+00:00:59.907 --> 00:01:04.146
+Victor puts twelve stars before them, and the card is safe to show.
+
+00:01:04.846 --> 00:01:06.971
+The start is in, and the stop is out.
+
+00:01:09.171 --> 00:01:10.330
+Each bill is a dict.
+
+00:01:11.030 --> 00:01:14.567
+That is the Python name for a map, with keys and values.
+
+00:01:15.267 --> 00:01:17.837
+One bill in Victor's test has no status.
+
+00:01:18.537 --> 00:01:19.906
+What happens when he reads it?
+
+00:01:20.606 --> 00:01:21.292
+He can choose.
+
+00:01:21.992 --> 00:01:26.218
+With square brackets, Python stops with a key error, and it names the missing key.
+
+00:01:26.918 --> 00:01:29.483
+With the method get, Victor gives a default.
+
+00:01:30.183 --> 00:01:33.838
+If the bill has no status, the program continues with the word "due".
+
+00:01:36.038 --> 00:01:38.148
+Kotlin has a small trap for him here.
+
+00:01:38.848 --> 00:01:42.284
+In Kotlin, square brackets on a map give null for a missing key.
+
+00:01:42.984 --> 00:01:45.177
+In Python, they stop the program.
+
+00:01:45.877 --> 00:01:50.324
+If each bill must have the key, use the brackets, and let a fault show itself.
+
+00:01:51.024 --> 00:01:53.213
+If the key is optional, use get.
+
+00:01:53.913 --> 00:01:57.957
+A missing key is a fault or a normal case, and you decide which one.
+
+00:02:00.157 --> 00:02:03.652
+Now the teammate wants the numbers of all bills that are due.
+
+00:02:04.352 --> 00:02:06.229
+Victor thinks of filter and map.
+
+00:02:06.929 --> 00:02:10.022
+Python does both in one expression, a comprehension.
+
+00:02:10.722 --> 00:02:14.073
+It has three parts, and it is easiest to read from the middle.
+
+00:02:14.773 --> 00:02:18.264
+The middle is the loop: for each bill in the list.
+
+00:02:18.964 --> 00:02:22.171
+Then comes the filter: only if the status is due.
+
+00:02:23.371 --> 00:02:27.205
+The front says what goes into the new list, and here it is the number of the bill.
+
+00:02:27.905 --> 00:02:29.585
+Four of the six bills come out.
+
+00:02:31.785 --> 00:02:34.295
+Inside a sum, the same form builds no list.
+
+00:02:34.995 --> 00:02:38.367
+It gives one value after the other, as a sequence does in Kotlin.
+
+00:02:39.067 --> 00:02:42.186
+So one line also gives the total of the open bills.
+
+00:02:42.886 --> 00:02:46.509
+If the line needs two loops and two conditions, write a normal loop.
+
+00:02:47.209 --> 00:02:50.677
+Read the loop first, then the filter, and then the result.
+
+00:02:52.877 --> 00:02:57.623
+Next, the teammate wants a number in front of each bill, from one to six.
+
+00:02:58.323 --> 00:03:00.286
+Victor does not need a counter of his own.
+
+00:03:00.986 --> 00:03:05.201
+The function enumerate gives the number and the bill together, in one pair.
+
+00:03:05.901 --> 00:03:09.320
+He takes the pair apart into two names, in the loop itself.
+
+00:03:11.520 --> 00:03:14.402
+The function zip walks through two lists side by side.
+
+00:03:15.102 --> 00:03:17.102
+It makes pairs from them, as in Kotlin.
+
+00:03:17.802 --> 00:03:21.973
+But if one list is shorter, zip stops at its end, and it says nothing.
+
+00:03:22.673 --> 00:03:25.066
+So a bill can disappear, and nobody sees it.
+
+00:03:25.766 --> 00:03:29.308
+One extra option, called strict, turns this into an error.
+
+00:03:30.008 --> 00:03:33.412
+Let Python count for you, and use strict when two lists must match.
+
+00:03:35.612 --> 00:03:37.127
+Now we find the lost list.
+
+00:03:37.827 --> 00:03:41.959
+The largest bill must come first, so Victor calls the method sort.
+
+00:03:42.659 --> 00:03:44.656
+He stores the result in the same name.
+
+00:03:45.356 --> 00:03:46.865
+Pause, and make a guess.
+
+00:03:49.865 --> 00:03:51.170
+What does this method return?
+
+00:03:51.870 --> 00:03:53.018
+It returns None.
+
+00:03:53.718 --> 00:03:57.691
+The method sorts the list itself, in its place, and it gives nothing back.
+
+00:03:58.391 --> 00:04:00.687
+So the name of the list now points at None.
+
+00:04:01.387 --> 00:04:05.074
+The next line fails, and that error is far from the real fault.
+
+00:04:07.274 --> 00:04:08.677
+Think of a shelf with books.
+
+00:04:09.377 --> 00:04:11.993
+Victor asks Emma to put the books in order.
+
+00:04:12.693 --> 00:04:14.353
+Emma does it on the shelf itself.
+
+00:04:15.053 --> 00:04:18.243
+Now the shelf is in order, but Emma gives nothing to Victor.
+
+00:04:18.943 --> 00:04:22.138
+If Victor writes down what he got, he writes: nothing.
+
+00:04:22.838 --> 00:04:24.562
+That is the method sort.
+
+00:04:26.762 --> 00:04:28.567
+Python has a second way.
+
+00:04:29.267 --> 00:04:33.738
+The function sorted leaves the old list as it was, and it returns a new one.
+
+00:04:34.438 --> 00:04:37.495
+You can tell it which field to compare, such as the amount.
+
+00:04:38.195 --> 00:04:40.369
+You can also ask for the largest first.
+
+00:04:41.069 --> 00:04:45.069
+If a method changes the list in its place, do not store its result.
+
+00:04:47.269 --> 00:04:50.079
+The bills came from a JSON file.
+
+00:04:50.779 --> 00:04:54.201
+Python reads this text, and it gives Victor lists and dicts.
+
+00:04:54.901 --> 00:04:57.315
+For a quick script, that is enough.
+
+00:04:58.015 --> 00:05:00.274
+But now the bills go through more and more code.
+
+00:05:00.974 --> 00:05:04.364
+A dict has no fixed shape, and a wrong key shows itself late.
+
+00:05:05.064 --> 00:05:06.634
+So Victor writes a dataclass.
+
+00:05:07.334 --> 00:05:08.831
+It is the data class of Kotlin.
+
+00:05:09.531 --> 00:05:13.862
+He names the fields, and Python writes the constructor, the print form and the comparison.
+
+00:05:14.562 --> 00:05:18.088
+He can also make the fields read-only, and make a copy with one change.
+
+00:05:20.288 --> 00:05:21.422
+One limit stays.
+
+00:05:22.122 --> 00:05:25.945
+A dataclass has types for its fields, but Python does not check them.
+
+00:05:26.645 --> 00:05:29.673
+The word "oops" goes in as an amount, without any error.
+
+00:05:30.373 --> 00:05:33.952
+A dataclass gives your data a shape, but it does not check the values.
+
+00:05:36.152 --> 00:05:37.675
+What happened to Victor's list?
+
+00:05:38.375 --> 00:05:41.184
+He stored the result of a method that returns None.
+
+00:05:41.884 --> 00:05:44.256
+Use sorted when you want a new list.
+
+00:05:44.956 --> 00:05:46.803
+A slice leaves out its stop.
+
+00:05:47.503 --> 00:05:51.259
+Use brackets for a key that must exist, and get for an optional one.
+
+00:05:51.959 --> 00:05:54.181
+And read a comprehension from its middle.
+
+00:05:54.881 --> 00:05:57.310
+Now go to the page, and load the six bills.
+
+00:05:58.010 --> 00:06:01.314
+Filter them, and then sort them by hand at the Python prompt.

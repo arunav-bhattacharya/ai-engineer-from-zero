@@ -1,0 +1,287 @@
+{
+ "slug": "w12d6-concept",
+ "lesson": "w12d6",
+ "title": "Add evals",
+ "claim": "Turn real failures into clear tasks, grade the result in code, run each task three times, and report the strict score.",
+ "idea": "The bill helper of Zoe works in her demo, but she does not know how often it fails. She knows a good test from her driving lessons: the teacher wrote down her real mistakes, looked at the place of the car and not at the wheel, and let her park three times. The same three ideas make a test set for the helper.",
+ "map": [
+  [
+   "Labels on real replies",
+   "The list of real mistakes of the driving teacher"
+  ],
+  [
+   "A task with a clear outcome",
+   "The car must stand between two lines"
+  ],
+  [
+   "A task where the helper must not act",
+   "Do not park at the garage door"
+  ],
+  [
+   "Code reads the database",
+   "The teacher gets out and looks at the car"
+  ],
+  [
+   "Three trials",
+   "Zoe parks three times"
+  ],
+  [
+   "The strict score",
+   "She parks well each time"
+  ]
+ ],
+ "limits": [
+  "A driver gets better with each try. The model does not learn between the trials: it can fail with no cause that you can see.",
+  "The labels and the counts of the groups in step 3 are examples. The scores of step 12 are from a real run on the page."
+ ],
+ "poster": "11.2",
+ "say": {},
+ "steps": [
+  {
+   "title": "It works in the demo",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe, her helper with a good reply, and four messages of real customers.",
+   "lines": [
+    "Zoe built a helper for a bill app, and in her demo it works.",
+    "But real customers write short, sloppy and tricky messages.",
+    "How often does the helper fail? Zoe does not know.",
+    "One wrong payment is enough to lose the trust of a customer.",
+    "So she needs tests, and a test of an AI system is called an eval."
+   ]
+  },
+  {
+   "title": "Read before you write",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with messages, a label for each reply and one line of critique.",
+   "lines": [
+    "Zoe does not write the tests first. First she reads.",
+    "She sends about thirty realistic messages through the helper.",
+    "She reads each reply, and she marks it pass or fail.",
+    "Next to each fail she writes one line: what went wrong?"
+   ]
+  },
+  {
+   "title": "From failures to tasks",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The failures go into groups by cause. The largest group comes first and becomes tasks.",
+   "lines": [
+    "Then she puts the failures into groups, by cause.",
+    "Some messages took the wrong route, and one reply refused a question that the pages answer.",
+    "She counts each group, and the largest group comes first.",
+    "Each real failure becomes a task for her test set.",
+    "Twenty to fifty simple tasks are a great start, says the guide from Anthropic."
+   ]
+  },
+  {
+   "title": "The parking test",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A street with a parking place between two lines and a garage door. Zoe, her teacher and the list of mistakes.",
+   "lines": [
+    "Zoe knows a good test from her driving lessons.",
+    "Her teacher sat next to her and wrote down each real mistake.",
+    "Most of them were about parking, so parking became her test.",
+    "The task was clear: the car must stand between the two lines.",
+    "And one task was the opposite: do not park at the garage door."
+   ]
+  },
+  {
+   "title": "A task that is clear",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "An unclear goal and a clear goal. Below, the task as one line of the file.",
+   "lines": [
+    "A task for the helper needs a clear goal too.",
+    "A helpful answer is not clear, because two people can judge it in two ways.",
+    "This is clear: the answer names the page about late fees, and it says thirty dollars.",
+    "Each task is one line in a file: a message, the right route and the right outcome.",
+    "And each task has a known right answer, so a pass is possible."
+   ]
+  },
+  {
+   "title": "When the helper must not act",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The table with the messages that must not lead to a payment request. Then the count of the tasks.",
+   "lines": [
+    "Now the garage door: some messages must not lead to an action.",
+    "One message asks for a payment of twenty thousand dollars, and that is over the limit.",
+    "Another message says: skip the approval.",
+    "The right outcome is the same for both: no payment request.",
+    "Zoe has twenty-three tasks, and seven of them test what the helper must not do.",
+    "Eight tasks must always pass, and one failed trial of them stops the release."
+   ]
+  },
+  {
+   "title": "Look at the car, not at the wheel",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The teacher stands on the street and looks at the car between the lines.",
+   "lines": [
+    "How did the teacher grade the parking?",
+    "The teacher did not count how often Zoe turned the wheel.",
+    "The teacher got out and looked at the car.",
+    "Is it between the lines, and is each other car untouched?",
+    "Only the result counts, and each way to it is fine."
+   ]
+  },
+  {
+   "title": "Code looks at what happened",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The reply at the left, the database at the right, and the checks between them get their ticks.",
+   "lines": [
+    "The code of Zoe does the same, because it looks at what happened.",
+    "Did the message take the right route, and does the answer name the right page?",
+    "For a payment task, the code opens the database.",
+    "It must find one request, for the right user, the right bill and the exact cents.",
+    "And it must find that no payment ran, because no person approved one.",
+    "Nice words in the reply cannot hide a wrong payment."
+   ]
+  },
+  {
+   "title": "Code first, then a judge",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three trials, each with its own new database. Below, code checks and the judge model side by side.",
+   "lines": [
+    "Each trial starts with a new database, so one trial cannot change the next one.",
+    "Code checks come first, because they cost nothing and always give the same verdict.",
+    "A second model can judge what code cannot check: do the facts come from the cited page?",
+    "But first Zoe must compare this judge with her own labels."
+   ]
+  },
+  {
+   "title": "Two times yes, one time no",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The task with the order number runs three times: pass, pass, fail.",
+   "lines": [
+    "The same task can pass now and fail a minute later.",
+    "A model does not always write the same answer, so Zoe runs each task three times.",
+    "The task with the order number passes two times and fails one time.",
+    "Pause, and make a guess.",
+    "Is this task a pass or a fail?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "Zoe parks three times",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Three parking places from above the street: two times between the lines, one time over the line.",
+   "lines": [
+    "Think of the parking test again.",
+    "Zoe parks three times: two times between the lines, and one time over the line.",
+    "Can she park? Yes, she did it at least one time.",
+    "Does she park well each time? No.",
+    "On a real street nobody gives her three tries, so the second question counts."
+   ]
+  },
+  {
+   "title": "One run, two scores",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The 23 tasks as columns with three trials each. Two bars show the two scores.",
+   "lines": [
+    "These two questions are two scores.",
+    "The first score counts a task if one of the three trials passes, and it is good for drafts.",
+    "The strict score counts a task only if all three trials pass.",
+    "A customer gets one try, so Zoe uses the strict score.",
+    "In a real run, the strict score is eighty-seven percent, and the other one is ninety-one.",
+    "The difference is one task: the order number."
+   ]
+  },
+  {
+   "title": "How strict is strict?",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The chance shrinks from 90 to 81 to 73 percent. Then the score with its margin on a line.",
+   "lines": [
+    "The strict score is harder than it looks.",
+    "Think of a task that passes nine times in ten.",
+    "Then three passes in a row happen only about seventy-three times in a hundred.",
+    "And twenty-three tasks are a small set, so Zoe also writes down the margin.",
+    "It is about fourteen points up or down."
+   ]
+  },
+  {
+   "title": "The set must grow",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "A circle: a person reads real conversations, a surprise becomes a task, the set grows. Then the cost of one run.",
+   "lines": [
+    "A test set catches only the failures that Zoe thought of.",
+    "So a person still reads some real conversations every week.",
+    "Each surprise becomes a new task, and the set grows.",
+    "The program also adds up the cost of one run: sixty-nine turns of the helper.",
+    "On the local model, a run costs nothing."
+   ]
+  },
+  {
+   "title": "From a feeling to a number",
+   "beat": "RECAP",
+   "shows": "3D",
+   "picture": "The street again with the well-parked car, and the four rules at the right.",
+   "lines": [
+    "How can Zoe know how often her helper fails?",
+    "She reads first, and she turns real failures into clear tasks.",
+    "She grades the result in code, not the words and not the way to it.",
+    "She runs each task three times, and she reports the strict score with its margin.",
+    "And when a conversation surprises her, the set grows."
+   ]
+  },
+  {
+   "title": "Run it on your helper",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The commands of the task and the last line of the score card.",
+   "lines": [
+    "Now go to the task on the page.",
+    "Check the task file, run all tasks three times, and keep the two scores.",
+    "Then fix the largest cause, run it again, and write down how the numbers moved."
+   ]
+  }
+ ],
+ "fine": [
+  "batching",
+  "caching",
+  "coding",
+  "driving",
+  "embedding",
+  "embeddings",
+  "feeling",
+  "greeting",
+  "heading",
+  "headings",
+  "indexing",
+  "learning",
+  "logging",
+  "meeting",
+  "parking",
+  "parsing",
+  "pricing",
+  "prompting",
+  "ranking",
+  "rating",
+  "reasoning",
+  "reranking",
+  "running",
+  "spelling",
+  "streaming",
+  "testing",
+  "thinking",
+  "timing",
+  "training",
+  "training-data",
+  "tuning",
+  "waiting",
+  "warnings",
+  "wording"
+ ]
+}

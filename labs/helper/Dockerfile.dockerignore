@@ -1,0 +1,14 @@
+# helper/Dockerfile.dockerignore: docker build -f helper/Dockerfile reads this file, not a root .dockerignore.
+# Start from nothing, then let in only what the image needs. Keys, data and history can never reach a layer.
+*
+!llm.py
+!rag/
+!helper/
+!w08/billpay_tools.py
+rag/index/
+rag/log.jsonl
+helper/data/
+helper/demo/
+**/__pycache__
+**/*.db
+**/.env*

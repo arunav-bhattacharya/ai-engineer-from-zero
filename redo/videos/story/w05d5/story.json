@@ -1,0 +1,292 @@
+{
+ "slug": "w05d5-concept",
+ "lesson": "w05d5",
+ "title": "Similarity search",
+ "claim": "Score each text, sort in the right direction, keep the best few, and set your own limit.",
+ "idea": "A bot finds a text with a score and a sort. The score compares only the direction, as two walkers who both go north-east. But some tools give a similarity and others a distance. A swimming competition has both kinds of numbers: a low time wins the race, and high points win the diving. It also gives three medals on a slow day, so the national final has a limit. A bot needs such a limit too.",
+ "map": [
+  [
+   "The direction of a vector",
+   "The direction of a walker"
+  ],
+  [
+   "A distance",
+   "The time in the race"
+  ],
+  [
+   "A similarity",
+   "The points in diving"
+  ],
+  [
+   "Top k",
+   "The three medals"
+  ],
+  [
+   "The threshold",
+   "The limit of the national final"
+  ]
+ ],
+ "limits": [
+  "Two walkers have two directions on a map. A vector has hundreds. The video does not say more about it.",
+  "The index and its recall have no partner in the swim hall. They are flat."
+ ],
+ "poster": "7.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "One question, six scores",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Nina and the help bot, the six documents with their scores. The wrong order puts the worst one on top.",
+   "lines": [
+    "Nina asks the help bot of her bill app: when does automatic payment happen?",
+    "The bot has six short documents, and one of them has the answer.",
+    "The bot gives each document a score.",
+    "One number is high, and another number is low.",
+    "If the bot reads these numbers the wrong way, Nina gets the worst document.",
+    "No error comes.",
+    "So how does a bot use scores to find the text that Nina needs?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Search is a sort",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The question becomes a vector, each chunk gets a score, the list is sorted, and the weak ones go out.",
+   "lines": [
+    "The bot compares the question of Nina with every chunk, which is a short piece of a document.",
+    "Then it sorts the scores, and it keeps only the best ones.",
+    "Before that, a model turns the question into a vector, a list of numbers that holds the meaning.",
+    "The chunks already have their vectors, from the same model.",
+    "At the end, the bot also drops each chunk with a weak score."
+   ]
+  },
+  {
+   "title": "Ten lines of Python",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The three lines that do the work, and what a database adds.",
+   "lines": [
+    "All of this is about ten lines of Python.",
+    "A database adds speed and filters, but the idea stays the same.",
+    "Similarity search is a sort."
+   ]
+  },
+  {
+   "title": "Two walkers, one direction",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "Two walkers on a meadow go north-east, two and ten kilometers. Next to them, two vectors with the same angle.",
+   "lines": [
+    "What does a score measure?",
+    "Think of two people who walk north-east.",
+    "One walks two kilometers, and the other walks ten.",
+    "The distance is different, but the direction is the same.",
+    "A vector is like that.",
+    "The meaning is in its direction, and not in its length.",
+    "Cosine similarity compares only the direction.",
+    "One means the same direction, and zero means that the texts are not related."
+   ]
+  },
+  {
+   "title": "The dot product rewards length",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The three vectors of the page. The long one wins, then all get the length one.",
+   "lines": [
+    "A faster score is the dot product.",
+    "It multiplies the matching numbers, and it adds them up.",
+    "But it also rewards length.",
+    "A long vector that points the wrong way can win against the right one.",
+    "The repair is to give each vector the length one.",
+    "This is called normalizing.",
+    "After that, the dot product and the cosine are the same number.",
+    "Normalize once, and then use the dot product everywhere."
+   ]
+  },
+  {
+   "title": "Similarity or distance",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two scales: Python with a similarity, the database with a distance. The same chunk on both.",
+   "lines": [
+    "Is a high number good or bad?",
+    "It depends on the tool.",
+    "Your Python code returns a similarity.",
+    "A high similarity is good.",
+    "But a database usually returns a distance, and a low distance is good.",
+    "Take a chunk with a similarity of zero point nine six.",
+    "Its cosine distance is only zero point zero four."
+   ]
+  },
+  {
+   "title": "Low times win, high points win",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The swim hall. Nina at the table, one list for the race and one for diving. The wrong sort gives gold to the slowest.",
+   "lines": [
+    "A swimming competition has the same two kinds of numbers.",
+    "Nina helps at the table, and she writes the list of the winners.",
+    "In the race, she notes a time, and the lowest number wins.",
+    "In diving, she notes points, and the highest number wins.",
+    "If she sorts the times from high to low, the slowest swimmer gets the gold medal."
+   ]
+  },
+  {
+   "title": "Read the sign before you sort",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The list of the bot in the wrong order, and then the clear name of the column.",
+   "lines": [
+    "Now think of a bot that sorts distances from high to low.",
+    "The worst chunk comes first, and Nina gets it.",
+    "Nothing fails.",
+    "So give each column a clear name, distance or similarity.",
+    "Convert between them in one place only.",
+    "Read the sign before you sort."
+   ]
+  },
+  {
+   "title": "One chunk, or twenty",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two prompts: one chunk that misses, twenty chunks that are too many. An answer that needs two.",
+   "lines": [
+    "The order is right now.",
+    "How many chunks go to the model?",
+    "If you keep only one, one mistake of the search loses the answer.",
+    "If you keep twenty, the prompt is long.",
+    "Each reply costs more, and the model can choose a wrong chunk that sounds right.",
+    "And some answers need two chunks, for example a fee and a time limit."
+   ]
+  },
+  {
+   "title": "Top k: start with three to five",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The name of the number, the defaults of three Java frameworks, and the place to start.",
+   "lines": [
+    "The number that you keep is called top k.",
+    "Common Java frameworks use three, four or five as the default.",
+    "Start with three to five short chunks, and measure with your own questions."
+   ]
+  },
+  {
+   "title": "A question that no document answers",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Nina asks about the weather in Paris. Three weak chunks come back all the same.",
+   "lines": [
+    "Now Nina asks the bot about the weather in Paris.",
+    "No document has the answer.",
+    "Pause, and make a guess.",
+    "How many chunks does the search return?",
+    "It returns the same number as before.",
+    "Top k always gives you the same number, also when none of them is good.",
+    "Then the model can answer from the wrong text."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Three medals, also for slow swimmers",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The swim hall again: three medals on a slow day, and the limit of the national final.",
+   "lines": [
+    "The swimming competition also gives three medals each time.",
+    "The three best swimmers get them, also on a day when all of them are slow.",
+    "But the national final has a limit: a swimmer must be faster than one minute.",
+    "On a slow day, nobody goes to the final.",
+    "And each race has its own limit, because a long race takes more time."
+   ]
+  },
+  {
+   "title": "A threshold for each model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The limit cuts the weak chunks. Then the ranges of two models, and a copied limit that drops everything.",
+   "lines": [
+    "In the bot, a threshold does the job of that limit.",
+    "It is a minimum score, and each weaker chunk is dropped.",
+    "Then the bot can say: I do not know.",
+    "Do not copy the number from a blog.",
+    "Each model has its own range of scores.",
+    "In one test, related words scored about zero point four five with the newer OpenAI models.",
+    "A limit of zero point eight drops almost everything there."
+   ]
+  },
+  {
+   "title": "Find your own limit",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two groups of questions on one scale, and the limit in the gap.",
+   "lines": [
+    "So write questions that your documents answer, and some that they do not.",
+    "Note the best score of each one.",
+    "Set the limit between the two groups, and do it again when you change the model."
+   ]
+  },
+  {
+   "title": "An index can miss some",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Exact search and an index over the same dots: four of the true five.",
+   "lines": [
+    "With a million chunks, a full comparison is slow.",
+    "So a database uses an index, which skips most of the vectors.",
+    "It is fast, but it can miss some of the best chunks.",
+    "Exact search compares everything, so it gives the true result.",
+    "Compare the index with it.",
+    "If the index finds four of the true best five, its recall is eighty percent."
+   ]
+  },
+  {
+   "title": "Search longer, find more",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Bars of the measured recall for two lengths of the candidate list.",
+   "lines": [
+    "You can tell the index to check more candidates.",
+    "Then it finds more, and it gets slower.",
+    "In our tests, the default setting gave a recall between sixty-four and eighty-eight percent.",
+    "With a much longer candidate list, it was ninety-eight percent or more."
+   ]
+  },
+  {
+   "title": "A small bot needs no index",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The six documents of Nina and the exact search, then a large set with an index that is measured.",
+   "lines": [
+    "The small bot of Nina needs no index.",
+    "Exact search is instant there, and it misses nothing.",
+    "Measure the index against exact search, and tune it after that."
+   ]
+  },
+  {
+   "title": "The whole search one more time",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The way from the question to the best chunks with the five rules, then the task.",
+   "lines": [
+    "A bot scores each text against the question, sorts the scores, and keeps only the best ones.",
+    "A minimum score stops the weak ones.",
+    "Normalize each vector.",
+    "Know if your number is a distance or a similarity.",
+    "Keep three to five chunks at the start.",
+    "And set the threshold from your own questions, for each model again.",
+    "Now go to the task on the page.",
+    "Add two questions that the documents answer, and one that they do not, and see if the limit moves."
+   ]
+  }
+ ],
+ "fine": [
+  "swimming",
+  "diving",
+  "matching",
+  "normalizing"
+ ]
+}

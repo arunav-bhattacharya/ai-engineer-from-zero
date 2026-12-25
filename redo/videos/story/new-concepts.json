@@ -1,0 +1,454 @@
+{
+ "status": "Approved by the owner on 2026-12-23. The cast is in cast.js, and the cast and the stories are in stories.json. This file keeps the list of the objects that were missing.",
+ "cast": [
+  {
+   "name": "Helen",
+   "pronoun": "she",
+   "job": "a retired teacher who moves from her old house to a small flat",
+   "world": "her move: the boxes, the balcony, the papers of her new house",
+   "look": {
+    "top": "#7C93A3",
+    "topD": "#637987",
+    "hair": "#C3C6CB",
+    "cut": "bob",
+    "glasses": 1,
+    "wears": "cardigan"
+   },
+   "lessons": [
+    "w03d4",
+    "w05d2",
+    "w06d3"
+   ]
+  },
+  {
+   "name": "Jack",
+   "pronoun": "he",
+   "job": "the leader of a youth group",
+   "world": "the trips of his group: the club house, the tent, the ferry, the T-shirts",
+   "look": {
+    "top": "#A9744F",
+    "topD": "#8C5D3D",
+    "hair": "#D0B17A",
+    "cut": "crop",
+    "wears": "hoodie",
+    "pants": "#4A5568",
+    "pantsD": "#3A4456"
+   },
+   "lessons": [
+    "w04d3",
+    "w07d6",
+    "w11d2"
+   ]
+  },
+  {
+   "name": "Peter",
+   "pronoun": "he",
+   "job": "a farmer with a small apple farm",
+   "world": "his farm: the barn, the old press, the new helper, the market",
+   "look": {
+    "top": "#5F6F52",
+    "topD": "#4B5941",
+    "hair": "#7A4A2C",
+    "beard": 1,
+    "wears": "shirt",
+    "hat": "straw"
+   },
+   "lessons": [
+    "w05d4",
+    "w07d5"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "lid": "w03d4",
+   "title": "Structured output",
+   "claim": "A schema guarantees the shape of a reply, not that it is true, so your code must still check the values.",
+   "person": "Helen",
+   "analogy": "A program reads bills from emails, and it stops, because the model put three marks around the right data. Helen knows this from the water meters of her house: free notes from the neighbours are useless for her list. A card with one box for each digit gives eight cards of the same shape. But one neighbour did not look at his meter, and he wrote four digits by guess.",
+   "map": [
+    [
+     "The model that writes a reply",
+     "A neighbour who sends the number of a meter"
+    ],
+    [
+     "\"Reply in JSON\" in the prompt",
+     "\"Please write me a short note\""
+    ],
+    [
+     "The schema",
+     "The card with boxes"
+    ],
+    [
+     "A field with a type",
+     "A box for one digit"
+    ],
+    [
+     "The value null",
+     "The line: I cannot read my meter"
+    ],
+    [
+     "An invented value in the right shape",
+     "Four digits by guess"
+    ],
+    [
+     "The rules for the values",
+     "The card of last year"
+    ]
+   ],
+   "limits": [
+    "A pen can still write across the boxes. The server does not permit it: it blocks each piece of text that breaks the schema. Step 6 says it.",
+    "The points for the next piece of text, JSON mode and the Python class have no partner in the house. They are shown flat.",
+    "The eight flats are the story. All counts of twenty and of ten come from the runs of the lesson on a small local model (qwen3.5:4b)."
+   ],
+   "objects_missing": [
+    "a staircase with eight flat doors",
+    "a water meter on a wall",
+    "a card with one box for each digit"
+   ]
+  },
+  {
+   "lid": "w04d3",
+   "title": "Reasoning and effort",
+   "claim": "A model that writes steps before its answer is right more often, but you pay for each step, and the steps are not proof.",
+   "person": "Jack",
+   "analogy": "A chat app must say how much Jack still owes, as one number, and it is right one time in a hundred. With written steps, the same model is right sixteen times in twenty. Jack knows this from a trip with his youth group. A father asks when they meet, and Jack says a time at once. It is wrong. With a pencil he starts at the ferry and counts back, line by line, and he finds the right time.",
+   "map": [
+    [
+     "The question",
+     "When do we meet?"
+    ],
+    [
+     "A direct answer",
+     "The time that Jack says at once"
+    ],
+    [
+     "The written steps (chain of thought)",
+     "The lines on the paper"
+    ],
+    [
+     "The thinking tokens that you pay for",
+     "The minutes while the father waits"
+    ],
+    [
+     "Effort",
+     "Paper or no paper"
+    ],
+    [
+     "A wrong hint in the prompt",
+     "A friend who says: half past eight is enough"
+    ]
+   ],
+   "limits": [
+    "The paper of Jack shows what he did. The steps of a model can leave out the thing that moved its answer. Step 13 says it.",
+    "Tokens and the shared limit for thinking and answer have no partner on the trip. They are shown flat.",
+    "The times of the train and the ferry are the story. The counts come from the runs of the lesson on a small local model (qwen3.5:4b). For low and high effort there are only two runs each, and step 10 says it."
+   ],
+   "objects_missing": [
+    "a ferry at a harbour",
+    "a station platform (Train is there)",
+    "a club house"
+   ]
+  },
+  {
+   "lid": "w05d2",
+   "title": "Chunking",
+   "claim": "Cut your pages where a topic ends and give each piece a header, because the search and the model read each piece alone.",
+   "person": "Helen",
+   "analogy": "A help page has a clear answer for Helen, but the bot reads only pieces of the page, and one piece starts in the middle of a sentence. Helen moves to a smaller flat and has the same problem with boxes. Her nephew fills one large box with things from every room, and he can only write: various. A small bag says only: screws. One room for each box and a good label solve both.",
+   "map": [
+    [
+     "The help pages",
+     "The house with all its things"
+    ],
+    [
+     "A chunk",
+     "A moving box"
+    ],
+    [
+     "The list of numbers for a chunk",
+     "The label on the box"
+    ],
+    [
+     "A chunk with many topics",
+     "The large box with the label: various"
+    ],
+    [
+     "A chunk with no subject",
+     "The bag with the label: screws"
+    ],
+    [
+     "A heading in the page",
+     "The end of a room"
+    ],
+    [
+     "The header of a chunk",
+     "Two more words on the label: for the bed"
+    ]
+   ],
+   "limits": [
+    "Helen can open a box and look. A search compares only the numbers of a chunk, and the model gets only the chunks that the search picks. Step 5 says it.",
+    "Overlap has no partner: nobody can put one kettle into two boxes. Step 6 uses this difference.",
+    "The pieces of the dispute page are the real output of the lesson script (30 words, 10 of overlap). The percent numbers come from two studies of 2024, by Chroma and by Anthropic."
+   ],
+   "objects_missing": [
+    "the old house with open rooms",
+    "one large open moving box with a label (MovingBoxes has only closed boxes in a row)",
+    "a kettle",
+    "a small bag with screws"
+   ]
+  },
+  {
+   "lid": "w05d4",
+   "title": "Approximate search",
+   "claim": "An index goes from neighbour to neighbour and compares only a few texts, so it is fast, but it can miss the best one.",
+   "person": "Peter",
+   "analogy": "An online market finds a ladder for Peter in a million offers at once, because it does not compare them all. Peter does the same for the old apple press of his grandfather. He does not phone every workshop in the country. He asks a dealer who knows many people, and each person names somebody who is nearer to his press. After four calls he has a good man. Later he meets a better one at the market: nobody in the chain knew him.",
+   "map": [
+    [
+     "The question",
+     "The old apple press"
+    ],
+    [
+     "A stored text",
+     "A person who repairs machines"
+    ],
+    [
+     "The links of a text to its neighbours",
+     "The people whom this person knows"
+    ],
+    [
+     "The top layer with long links",
+     "The dealer who knows people everywhere"
+    ],
+    [
+     "The bottom layer with short links",
+     "The people who repair presses"
+    ],
+    [
+     "No neighbour is nearer: stop",
+     "\"I do not know anybody better\""
+    ],
+    [
+     "The number of candidates (ef_search)",
+     "A list with more names"
+    ],
+    [
+     "Exact search",
+     "A call to every workshop"
+    ]
+   ],
+   "limits": [
+    "People choose what they say. An index only compares lists of numbers, and it cannot warn you. Step 9 says that no error comes.",
+    "The filter and the database have no partner in the story of the press. They are shown flat.",
+    "The market and its offers are the story. The recall comes from a test of the lesson: 10,000 random lists of 64 numbers, 5 questions, best 10. Real text is usually easier.",
+    "How the database keeps this index up to date (new rows, deletes, clean copies) is in the video Inside a vector database. This one does not repeat it."
+   ],
+   "objects_missing": [
+    "an apple press with a wheel",
+    "the yard of a dealer with old machines",
+    "a tractor"
+   ]
+  },
+  {
+   "lid": "w06d3",
+   "title": "Query rewriting",
+   "claim": "A search sees only the words that you send, so turn a follow-up into a full question before you search.",
+   "person": "Helen",
+   "analogy": "Helen asks the help bot about a payment time, and then she types: and on weekends? The bot sends only these words to its search. In the library, Helen does the same. She asks for a book about tomatoes, and then she says: and for a balcony? The librarian does not type these words. She knows the first question, so she types: tomatoes in pots.",
+   "map": [
+    [
+     "The follow-up of the user",
+     "\"And for a balcony?\""
+    ],
+    [
+     "The chat history",
+     "What Helen said before at the desk"
+    ],
+    [
+     "The rewrite step (a model call)",
+     "The librarian"
+    ],
+    [
+     "The search",
+     "The catalogue on her computer"
+    ],
+    [
+     "The words of the documents",
+     "The words in the catalogue: plant diseases"
+    ],
+    [
+     "Many versions of a question",
+     "Two or three tries in the catalogue"
+    ],
+    [
+     "A filter",
+     "The field for the year"
+    ]
+   ],
+   "limits": [
+    "A librarian asks when she is not sure. A model often picks one meaning and does not ask. Step 7 says it.",
+    "The made-up answer (HyDE) has no partner at the desk. It is shown flat.",
+    "The rewritten questions are examples of the lesson, and another model writes other words. The lesson has no count for these steps, so the video gives none."
+   ],
+   "objects_missing": [
+    "a library desk with a computer (LibraryRoom is there)"
+   ]
+  },
+  {
+   "lid": "w07d5",
+   "title": "LLM as judge",
+   "claim": "A judge model can grade answers that code cannot, but first count its two kinds of mistake against your own labels.",
+   "person": "Peter",
+   "analogy": "A bot adds one invented sentence to a right answer, and nobody can read all its answers. So a second model reads them, but it makes mistakes too. Peter has a new helper who sorts the apples of his farm. First he gives her twelve apples that he already checked. She misses one soft spot, and she throws three good apples out because they are small. Now he knows what to explain.",
+   "map": [
+    [
+     "The answers of the bot",
+     "The apples"
+    ],
+    [
+     "The judge model",
+     "The new helper"
+    ],
+    [
+     "The rule in the prompt",
+     "The rule: no soft spot, no hole"
+    ],
+    [
+     "Your labels",
+     "The notebook of Peter"
+    ],
+    [
+     "The critique",
+     "Her reason: they are small"
+    ],
+    [
+     "A fault that the judge misses",
+     "A soft apple in the good crate"
+    ],
+    [
+     "A good answer that the judge fails",
+     "A good apple in the crate for juice"
+    ],
+    [
+     "An example in the prompt",
+     "The small good apple that Peter shows her"
+    ],
+    [
+     "Two answers, asked in both orders",
+     "Two apples to taste, in both orders"
+    ]
+   ],
+   "limits": [
+    "The helper learns from one talk. A judge makes the same mistake again until you change its prompt.",
+    "The late fee answer in step 1 is a test answer that the lesson wrote, not a reply of a live bot. Step 1 says that it is a test.",
+    "The twelve apples are the story. The 40 answers and all their counts come from the lesson (qwen3.5:4b and qwen3.5:9b). Step 12 is calculated, not measured.",
+    "The names true positive rate and true negative rate are only on the screen, because positive means here that a fault was found."
+   ],
+   "objects_missing": [
+    "a sorting table with two crates",
+    "an apple from near (good, soft spot, small)"
+   ]
+  },
+  {
+   "lid": "w07d6",
+   "title": "Evaluating RAG",
+   "claim": "Score the search and the answer apart, because one total score cannot tell you which of the two to repair.",
+   "person": "Jack",
+   "analogy": "The help bot tells Jack thirty days, but the help page says sixty. Is the search bad, or the model? In his youth group, one person packs the bag for the tent, and another one builds it. The tent falls down, and Jack wants to train the builder. But first he compares the bag with the parts list, and the ropes are not in it.",
+   "map": [
+    [
+     "The question",
+     "The order: the large tent"
+    ],
+    [
+     "The help pages",
+     "The store room"
+    ],
+    [
+     "The search",
+     "The person who packs the bag"
+    ],
+    [
+     "The texts in the prompt",
+     "The bag"
+    ],
+    [
+     "The model",
+     "The person who builds the tent"
+    ],
+    [
+     "The answer",
+     "The tent"
+    ],
+    [
+     "The texts that a question needs, written down before",
+     "The parts list of the tent"
+    ],
+    [
+     "A right answer from memory",
+     "Stones in place of the pegs"
+    ]
+   ],
+   "limits": [
+    "The packer can learn from the parts list. A search never sees the list of right texts: you use it only to check.",
+    "The bag has all the parts of one tent. The place of a text in the list (first or fourth) has no partner in the bag, so the video leaves this score out.",
+    "The question of Jack, its four texts and the wrong answer are the worked example of the lesson, not a count of many runs. The counts for the bag are the story."
+   ],
+   "objects_missing": [
+    "a tent that falls to one side (Tent stands only)",
+    "an open kit bag",
+    "tent parts: poles, cloth, pegs, ropes",
+    "a store room for camp things"
+   ]
+  },
+  {
+   "lid": "w11d2",
+   "title": "Quantization",
+   "claim": "Quantization stores each weight in fewer bits, so a model gets smaller and faster, but a little detail is lost for good.",
+   "person": "Jack",
+   "analogy": "Jack wants a model on his own laptop, but it needs all sixteen gigabytes. The same model also exists in a file of five. Jack knows the trick from the T-shirts of his youth group. He does not send the exact measure of each child to the shop. He sends a size, and the size chart of the shop says what it means. The shirt is a little loose, and nobody can get the exact measure back.",
+   "map": [
+    [
+     "A weight",
+     "The exact measure of one child"
+    ],
+    [
+     "The small whole number in the file",
+     "The size"
+    ],
+    [
+     "The scale",
+     "The size chart"
+    ],
+    [
+     "The rounding error",
+     "A shirt that is a little loose"
+    ],
+    [
+     "One very large weight",
+     "Jack, who is much larger than the children"
+    ],
+    [
+     "One scale for each small group",
+     "One chart for children, one for adults"
+    ],
+    [
+     "A job that needs the detail",
+     "A diving suit"
+    ]
+   ],
+   "limits": [
+    "A weight can be negative, and a child cannot. The sum in steps 6 and 7 is shown flat.",
+    "The speed and the room for the open chat have no partner in the shop. They are shown flat.",
+    "The sizes and the charts are the story. The table with a million numbers is a test of the lesson with random numbers and twenty large ones that we put in, not a real model. The speeds come from the table of llama.cpp, and the quality from a study of Llama 3.1 models."
+   ],
+   "objects_missing": [
+    "a T-shirt (small, large)",
+    "a size chart on a wall",
+    "a tape measure",
+    "a diving suit"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,286 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.440
+Jack writes the attention part of a language model from scratch, for a talk to his team.
+
+00:00:06.140 --> 00:00:09.381
+The code runs, and every shape looks right.
+
+00:00:10.081 --> 00:00:14.074
+A shape is the size of a table of numbers: how many rows, and how many columns.
+
+00:00:16.274 --> 00:00:17.537
+Then the training starts.
+
+00:00:18.237 --> 00:00:21.596
+The loss, the number that measures the mistakes, never falls.
+
+00:00:22.296 --> 00:00:23.593
+So the model learns nothing.
+
+00:00:24.293 --> 00:00:27.507
+How can every shape be right, and the result still be wrong?
+
+00:00:28.207 --> 00:00:29.292
+Keep that question in mind.
+
+00:00:31.492 --> 00:00:35.079
+Jack makes the model very small, so that he can follow each number.
+
+00:00:35.779 --> 00:00:39.734
+His text has three tokens, the small pieces of text that a model reads.
+
+00:00:40.434 --> 00:00:43.036
+First, each token becomes a list of eight numbers.
+
+00:00:43.736 --> 00:00:47.064
+So the text is now a table with three rows and eight columns.
+
+00:00:47.764 --> 00:00:52.086
+This table goes into a decoder block, the part that a language model repeats many times.
+
+00:00:52.786 --> 00:00:57.077
+A table of the same size comes out: three rows and eight columns.
+
+00:00:59.277 --> 00:01:00.743
+This is the key fact of the design.
+
+00:01:01.443 --> 00:01:06.299
+Because the size stays the same, the output of one block can go directly into the next one.
+
+00:01:06.999 --> 00:01:11.539
+A real model, Llama three with eight billion numbers, has thirty-two such blocks.
+
+00:01:12.239 --> 00:01:17.015
+At the end, a last step gives each token one score for each token in its vocabulary.
+
+00:01:17.715 --> 00:01:20.950
+A block keeps the shape, so you can stack many blocks.
+
+00:01:23.150 --> 00:01:27.739
+Inside the block, attention lets each token take information from the tokens before it.
+
+00:01:28.439 --> 00:01:30.546
+Several heads do this side by side.
+
+00:01:31.246 --> 00:01:35.315
+A head is one small copy of attention, and each head gets a part of every token.
+
+00:01:37.515 --> 00:01:42.398
+Jack has two heads, so each head must get four of the eight numbers of each token.
+
+00:01:43.098 --> 00:01:45.744
+He cuts the table directly into two pieces.
+
+00:01:46.444 --> 00:01:47.986
+Pause, and make a guess.
+
+00:01:50.986 --> 00:01:52.418
+What does the first head get?
+
+00:01:53.118 --> 00:01:56.673
+It gets all of token one, and the first half of token two.
+
+00:01:57.373 --> 00:02:02.364
+The computer reads the numbers in their stored order, and it does not know what a token is.
+
+00:02:03.064 --> 00:02:06.641
+The shape is exactly right, and the numbers are in the wrong place.
+
+00:02:08.841 --> 00:02:11.399
+Jack knows this mistake from a trip with his team.
+
+00:02:12.099 --> 00:02:14.616
+Three colleagues fill in two sheets each.
+
+00:02:15.316 --> 00:02:19.439
+The food sheet is for the hotel kitchen, and the room sheet is for the front desk.
+
+00:02:20.138 --> 00:02:23.610
+He puts all six sheets in one stack, person after person.
+
+00:02:24.310 --> 00:02:25.937
+Then he cuts the stack in the middle.
+
+00:02:26.637 --> 00:02:30.642
+The kitchen gets three sheets, and the front desk gets three sheets.
+
+00:02:32.842 --> 00:02:36.780
+Each side has the right number of sheets, so nobody complains.
+
+00:02:37.480 --> 00:02:43.084
+But the kitchen has a room sheet, and the food sheet of the third colleague is at the front desk.
+
+00:02:43.784 --> 00:02:48.448
+In the model, each colleague is a token, and each sheet is one half of its eight numbers.
+
+00:02:49.148 --> 00:02:51.593
+The kitchen and the front desk are the two heads.
+
+00:02:53.793 --> 00:02:59.055
+So Jack takes all the sheets back, and he gives each colleague a row of two sheets.
+
+00:02:59.755 --> 00:03:04.972
+Now he takes the first sheet of each row for the kitchen, and the second one for the front desk.
+
+00:03:05.672 --> 00:03:10.144
+The kitchen has all the food sheets, and the front desk has all the room sheets.
+
+00:03:12.344 --> 00:03:13.835
+The repair has two steps.
+
+00:03:14.535 --> 00:03:17.262
+First divide each token into its two halves.
+
+00:03:17.962 --> 00:03:22.057
+Then swap two axes of the table, so that each head gets one half of every token.
+
+00:03:22.757 --> 00:03:25.240
+A right shape does not prove right data.
+
+00:03:25.940 --> 00:03:27.014
+Test the values too.
+
+00:03:29.214 --> 00:03:32.176
+After attention, the block does not replace its input.
+
+00:03:32.876 --> 00:03:35.165
+It adds its result to the input.
+
+00:03:35.865 --> 00:03:38.773
+Think of a document that thirty-two people edit one after the other.
+
+00:03:39.473 --> 00:03:42.759
+Each person adds a few changes, and nobody deletes the text.
+
+00:03:43.459 --> 00:03:47.267
+So the first signal passes through all the blocks, and a deep model can learn.
+
+00:03:49.467 --> 00:03:54.311
+Before each half of the block, one more step keeps the numbers in a stable range.
+
+00:03:55.011 --> 00:03:56.562
+This step is a norm.
+
+00:03:57.262 --> 00:03:59.410
+The second half is the feed-forward network.
+
+00:04:00.110 --> 00:04:01.645
+It works on each token alone.
+
+00:04:02.345 --> 00:04:05.781
+It makes the list of numbers longer, changes it, and makes it short again.
+
+00:04:07.981 --> 00:04:11.711
+Attention has the famous name, but this second half is larger.
+
+00:04:12.411 --> 00:04:17.189
+In each block of the Llama model, it holds about one hundred and seventy-six million numbers.
+
+00:04:17.889 --> 00:04:20.097
+Attention holds about forty-two million.
+
+00:04:20.797 --> 00:04:23.577
+So each block adds a change, and the input stays.
+
+00:04:25.777 --> 00:04:27.872
+Now the scores must become the next token.
+
+00:04:28.572 --> 00:04:31.168
+A function with the name softmax does this.
+
+00:04:31.868 --> 00:04:34.973
+It changes a row of scores into parts that add up to one.
+
+00:04:35.673 --> 00:04:39.431
+A model uses it in two places, and people often confuse them.
+
+00:04:41.631 --> 00:04:43.910
+The first softmax is inside attention.
+
+00:04:44.610 --> 00:04:47.181
+It decides how much each earlier token counts.
+
+00:04:47.881 --> 00:04:50.025
+The second one is at the end of the model.
+
+00:04:50.725 --> 00:04:55.060
+It gives each token of the vocabulary a probability, and the next token comes from there.
+
+00:04:57.260 --> 00:05:00.419
+Temperature is the setting that makes answers more or less varied.
+
+00:05:01.119 --> 00:05:04.759
+It acts only on the second softmax, and attention stays the same.
+
+00:05:05.459 --> 00:05:07.834
+This place has a quiet bug too.
+
+00:05:08.534 --> 00:05:12.750
+If the softmax runs along the wrong side of the table, no error comes.
+
+00:05:13.450 --> 00:05:17.787
+The page has a script with four such shape bugs, and only one of them stops the program.
+
+00:05:18.487 --> 00:05:21.384
+So for each softmax, ask what its parts add up over.
+
+00:05:23.584 --> 00:05:25.211
+One thing is still missing.
+
+00:05:25.911 --> 00:05:28.440
+Attention alone does not know the order of the tokens.
+
+00:05:29.140 --> 00:05:33.558
+For its scores, "dog bites man" and "man bites dog" are the same set.
+
+00:05:34.258 --> 00:05:36.640
+Most open models add the order with a rotation.
+
+00:05:37.340 --> 00:05:38.918
+The method has the name RoPE.
+
+00:05:39.618 --> 00:05:44.455
+It turns the numbers of each token by an angle and the angle grows with the position of the token.
+
+00:05:45.155 --> 00:05:49.573
+Then attention compares two tokens, and only the difference between their angles counts.
+
+00:05:51.773 --> 00:05:56.232
+So take the positions five and three, and then one hundred and five and one hundred and three.
+
+00:05:56.932 --> 00:06:00.346
+Both pairs are two steps apart, so both get the same score.
+
+00:06:01.046 --> 00:06:03.764
+Some numbers turn fast, and they track near tokens.
+
+00:06:05.364 --> 00:06:08.123
+Others turn slowly, and they track far ones.
+
+00:06:09.023 --> 00:06:13.730
+With this rotation, a score depends on the distance between two tokens, and not on their place.
+
+00:06:15.930 --> 00:06:19.439
+Every shape in the code of Jack was right, but each head got the wrong numbers.
+
+00:06:20.139 --> 00:06:23.091
+A direct cut mixed the tokens, and no error came.
+
+00:06:23.791 --> 00:06:26.995
+A block keeps the shape, so blocks stack.
+
+00:06:27.695 --> 00:06:29.671
+Each block adds its change to the input.
+
+00:06:30.371 --> 00:06:32.568
+Temperature acts only on the last softmax.
+
+00:06:33.268 --> 00:06:36.051
+And a rotation gives attention the distance between tokens.
+
+00:06:36.751 --> 00:06:40.525
+Now go to the page, and run the script with the four shape bugs.
+
+00:06:41.225 --> 00:06:44.853
+Repair them one at a time, and check the values after each repair.

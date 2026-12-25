@@ -1,0 +1,270 @@
+{
+ "slug": "w08d1-concept",
+ "lesson": "w08d1",
+ "title": "Tool calling",
+ "claim": "The model only writes a request. Your code checks it, runs the tool, and sends back one result for each request.",
+ "idea": "The chat assistant of Alice's bill app invents the amount of her bill, because the model cannot see the bills. In a shoe shop, the seller cannot see the stockroom either, so the seller sends a ticket with a style and a size. A colleague checks the ticket, goes to the shelf, and sends back the box.",
+ "map": [
+  [
+   "The user",
+   "Alice, the customer"
+  ],
+  [
+   "The model",
+   "The seller on the shop floor"
+  ],
+  [
+   "Your code",
+   "The colleague in the stockroom"
+  ],
+  [
+   "The database",
+   "The shelves"
+  ],
+  [
+   "The tool call: a name and arguments",
+   "The ticket: a style and a size"
+  ],
+  [
+   "The id of the call",
+   "The number on the ticket"
+  ],
+  [
+   "The tool result",
+   "The box, or a note that comes back"
+  ]
+ ],
+ "limits": [
+  "When a ticket gets no reply, a seller asks again, but a model can invent the answer. Step 12 says it.",
+  "The names of the formats (Claude, OpenAI, Ollama) and strict mode are only in the lesson.",
+  "The bill is example data of the course. All answers and counts come from runs of qwen3.5:4b on our computer; the counts of steps 12 and 13 come from the lesson."
+ ],
+ "poster": "5.4",
+ "say": {
+  "BILL-1001": "bill one thousand one",
+  "BILL-1002": "bill one thousand two"
+ },
+ "fine": [
+  "could",
+  "morning",
+  "evening",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "meaning",
+  "during",
+  "matching",
+  "routing",
+  "ranking",
+  "training",
+  "calling",
+  "missing"
+ ],
+ "steps": [
+  {
+   "title": "An amount from nowhere",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Alice with her phone. The chat: her question and the real invented answer, 54.32 dollars. Then the bill of the company with 84.20 dollars. A row of 20 tries, 12 of them invented.",
+   "lines": [
+    "Alice pays her bills with an app, and she asks its chat assistant about one of them.",
+    "How much is it, and when is it due?",
+    "The assistant says: fifty-four dollars and thirty-two cents, on the fifth of next month.",
+    "But the real bill is eighty-four dollars and twenty cents, on the twenty-eighth of December.",
+    "We asked a small model the same question twenty times.",
+    "Twelve times it invented an amount, and eight times it said that it cannot see the bill."
+   ]
+  },
+  {
+   "title": "What the model can see",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "At the left the question goes into the model. At the right, behind a wall, the database with the bills. The code of the app stands between them: it can read both.",
+   "lines": [
+    "The bill is in the database of the company.",
+    "The model never saw this database.",
+    "It gets only the words of Alice, and it writes text that looks right.",
+    "But the code of the app can read the database.",
+    "So the model needs a way to ask the code."
+   ]
+  },
+  {
+   "title": "A shoe in size 38",
+   "beat": "MAP",
+   "shows": "Shoe shop",
+   "picture": "The shoe shop: a bench, a wall with one shoe of each style, the seller, a door to the stockroom. Alice holds a shoe.",
+   "lines": [
+    "Alice sees the same problem in a shoe shop.",
+    "She likes a shoe on the wall, and she needs it in size thirty-eight.",
+    "The other sizes are in the stockroom, behind a door.",
+    "The seller cannot see the shelves from the shop floor.",
+    "A good seller does not guess, because Alice wants the real shoe."
+   ]
+  },
+  {
+   "title": "The ticket",
+   "beat": "SHOW",
+   "shows": "Shoe shop",
+   "picture": "The seller types on a small device. The ticket from near: number 14, style 207, size 38. It goes to the stockroom.",
+   "lines": [
+    "So the seller writes a ticket and stays with Alice.",
+    "The ticket says what the seller needs: style two hundred seven, size thirty-eight.",
+    "It also has its own number, fourteen.",
+    "A colleague in the stockroom gets the ticket.",
+    "The seller only asks, and the colleague does the work."
+   ]
+  },
+  {
+   "title": "The colleague checks it",
+   "beat": "SHOW",
+   "shows": "Stockroom",
+   "picture": "The stockroom with shelves full of boxes. The colleague reads the ticket, takes one box from the shelf, and the box goes back with the number 14.",
+   "lines": [
+    "The colleague reads each ticket before the walk to the shelf.",
+    "On some tickets the size is missing, and they go back with a note: write the size.",
+    "This ticket is complete, so the colleague takes the box from the shelf.",
+    "The box goes to the shop floor with the number of the ticket.",
+    "Now the seller knows the answer, and Alice gets her shoe."
+   ]
+  },
+  {
+   "title": "The same in the app",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Two columns, the shop at the left and the app at the right: the seller and the model, the ticket and the tool call, the colleague and your code, the shelves and the database, the box and the result.",
+   "lines": [
+    "An app can work in the same way.",
+    "The seller is the model, because it talks to the user.",
+    "The colleague is your code, and the shelves are the database.",
+    "The ticket is a tool call.",
+    "A tool is a function that your code can run, and a call is the request to run it.",
+    "The box is the tool result."
+   ]
+  },
+  {
+   "title": "What the model gets",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The description of one tool as three parts: the name get_bill, what it does, and the field bill_id. It goes to the model with the question of Alice.",
+   "lines": [
+    "The seller must know what a ticket can ask for.",
+    "So your code tells the model about each tool, in three parts.",
+    "The first part is the name: get bill.",
+    "The second part says what the tool does, and when to use it.",
+    "The third part is the field that the model must fill in: the ID of the bill.",
+    "All of this goes to the model together with the question of Alice."
+   ]
+  },
+  {
+   "title": "The model writes a request",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The real output of the model: type tool_use, the id, the name get_bill, the input BILL-1001, and the stop reason tool_use.",
+   "lines": [
+    "This time the model does not write an amount.",
+    "It writes a request: get bill, with the ID from the question.",
+    "The request also has its own id, like the number on the ticket.",
+    "Then the model stops, and it gives the reason: tool use.",
+    "The model ran nothing, and it still does not know the amount."
+   ]
+  },
+  {
+   "title": "Your code does the work",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The request goes through three checks: Is this tool in the list? Is the field right? Is it a bill of Alice? Then the code reads the row in the database.",
+   "lines": [
+    "Now your code reads the request, as the colleague read the ticket.",
+    "Is this tool in the list?",
+    "Is the field filled in correctly?",
+    "Is this a bill of Alice, or a bill of another person?",
+    "Only then does your code read the database.",
+    "It finds one row: eighty-four twenty, on the twenty-eighth of December."
+   ]
+  },
+  {
+   "title": "The answer",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The result goes back with the same id. The messages stand in a row: question, request, result. The chat shows the real new answer. A row of 20 tries, 19 right.",
+   "lines": [
+    "Your code sends this row back to the model, with the same id.",
+    "The model keeps nothing between two calls, so your code sends the question and the request again.",
+    "Now the model can read the amount, and it answers Alice.",
+    "Bill one thousand one is eighty-four dollars and twenty cents.",
+    "We ran this twenty times, and nineteen answers had the right amount and date.",
+    "One run stopped without an answer, and no run invented an amount."
+   ]
+  },
+  {
+   "title": "Two bills, two tickets",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Alice asks about two bills. The model writes two requests with two ids. The two results come back, each one next to the request with the same id.",
+   "lines": [
+    "Next, Alice asks about two bills in one question.",
+    "The model writes two requests in one reply, and each one has its own id.",
+    "Your code runs both, and it sends back two results.",
+    "The id shows which result belongs to which request.",
+    "So each request gets exactly one result."
+   ]
+  },
+  {
+   "title": "When a result is lost",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "The seller waits at the door and asks again. Next to it the model with two requests and no result. A row of 20 runs, 8 of them invented. The real invented answer: 45 and 120 dollars.",
+   "lines": [
+    "What happens if a result does not come back?",
+    "A seller asks the colleague again.",
+    "A model does not always do that.",
+    "We left out both results on purpose, and we ran it twenty times.",
+    "In eight runs, the model invented the amounts.",
+    "One answer said forty-five dollars and one hundred twenty dollars, and nothing in it looked wrong."
+   ]
+  },
+  {
+   "title": "Say what went wrong",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A table with three rows that fill one at a time: the text of the error, the system rule, how many of 20 runs invented an amount: 6, 4, 0.",
+   "lines": [
+    "So send a result also when your code did not run the tool.",
+    "The words of this result are important.",
+    "With only the words wrong arguments, the model invented an amount in six of twenty runs.",
+    "Then the text also said what to do next, and it was four of twenty.",
+    "Then we added one rule for the model: if you have no result, say so.",
+    "With this rule, it invented nothing in twenty runs."
+   ]
+  },
+  {
+   "title": "A right form, a wrong bill",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "Alice asks about her water bill, without an ID. A row of 20 runs: 9 ask for the ID, 11 guess one, and 3 of these are right. A request that looks correct: bill_id BILL-1001, but it is the bill for power.",
+   "lines": [
+    "One problem stays.",
+    "Alice asks: how much is my water bill?",
+    "Her question has no ID.",
+    "In nine of twenty runs, the model asked her for the ID.",
+    "In eleven runs, it guessed one, and only three guesses were the water bill.",
+    "A guessed ID has the right form, so only your code can find the mistake."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with four things to do. At the right the trip: model, request, your code, result, model.",
+   "lines": [
+    "Look at your own app, and find one fact that the model cannot know.",
+    "Write a tool for it: a name, a description and its fields.",
+    "Check each request in your code before you run it.",
+    "Send back one result for each request, also when something fails.",
+    "And tell the model to say so when it has no result."
+   ]
+  }
+ ]
+}

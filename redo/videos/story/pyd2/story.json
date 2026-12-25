@@ -1,0 +1,252 @@
+{
+ "slug": "pyd2-concept",
+ "lesson": "pyd2",
+ "title": "Data every day",
+ "claim": "Python has the data tools of Kotlin, but a method that changes a list in its place returns None, so never store its result.",
+ "idea": "A shelf with books: a helper puts the books in order on the shelf itself, and gives nothing back.",
+ "map": [
+  [
+   "The list",
+   "The shelf with books"
+  ],
+  [
+   "bills.sort()",
+   "A helper who sorts the shelf itself"
+  ],
+  [
+   "None",
+   "Nothing in the hand"
+  ]
+ ],
+ "limits": [
+  "The shelf shows only the method sort. The function sorted makes a new list, and a person cannot copy a shelf in one moment.",
+  "A dataclass gives a shape to the data. It does not check the values."
+ ],
+ "poster": "10.9",
+ "say": {
+  "JSON": "J S O N"
+ },
+ "steps": [
+  {
+   "title": "The lost list",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "A teammate sends Victor a file with six bills. Victor sorts them and prints the result: only the word None.",
+   "lines": [
+    "A teammate sends Victor a file with six bills.",
+    "Which ones are still open, and how much is that in total?",
+    "Python has the same tools as Kotlin, but with small differences.",
+    "Victor sorts the bills, and he prints the result.",
+    "The list is gone.",
+    "Python prints only the word None.",
+    "What happened to his list?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "A piece of a list",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Six bills in a row with the numbers zero to five. A slice from one to three takes two of them.",
+   "lines": [
+    "Victor starts with the list.",
+    "It works like a mutable list in Kotlin, and it counts from zero.",
+    "Python has one short way to take a piece of it.",
+    "This is called a slice.",
+    "You name a start and a stop, and Python leaves out the stop.",
+    "So a slice from one to three gives two items, item one and item two."
+   ]
+  },
+  {
+   "title": "Count from the end",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A card number with sixteen digits. The last four stay, the others become stars.",
+   "lines": [
+    "A negative number counts from the end.",
+    "Minus one is the last item.",
+    "This helps with a card number.",
+    "A slice from minus four to the end gives the last four digits.",
+    "Victor puts twelve stars before them, and the card is safe to show.",
+    "The start is in, and the stop is out."
+   ]
+  },
+  {
+   "title": "A bill with no status",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One bill as a dict: keys at the left, values at the right. The brackets stop with an error, get gives a default.",
+   "lines": [
+    "Each bill is a dict.",
+    "That is the Python name for a map, with keys and values.",
+    "One bill in Victor's test has no status.",
+    "What happens when he reads it?",
+    "He can choose.",
+    "With square brackets, Python stops with a key error, and it names the missing key.",
+    "With the method get, Victor gives a default.",
+    "If the bill has no status, the program continues with the word \"due\"."
+   ]
+  },
+  {
+   "title": "A fault or a normal case",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Kotlin gives null, Python stops. Two cards: a key that must exist, and an optional key.",
+   "lines": [
+    "Kotlin has a small trap for him here.",
+    "In Kotlin, square brackets on a map give null for a missing key.",
+    "In Python, they stop the program.",
+    "If each bill must have the key, use the brackets, and let a fault show itself.",
+    "If the key is optional, use get.",
+    "A missing key is a fault or a normal case, and you decide which one."
+   ]
+  },
+  {
+   "title": "Read from the middle",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The comprehension in three coloured parts. Below, six bills go through the filter and four come out.",
+   "lines": [
+    "Now the teammate wants the numbers of all bills that are due.",
+    "Victor thinks of filter and map.",
+    "Python does both in one expression, a comprehension.",
+    "It has three parts, and it is easiest to read from the middle.",
+    "The middle is the loop: for each bill in the list.",
+    "Then comes the filter: only if the status is due.",
+    "The front says what goes into the new list, and here it is the number of the bill.",
+    "Four of the six bills come out."
+   ]
+  },
+  {
+   "title": "One value after the other",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The five open amounts go one by one into a sum. The total is 1,545.28 dollars.",
+   "lines": [
+    "Inside a sum, the same form builds no list.",
+    "It gives one value after the other, as a sequence does in Kotlin.",
+    "So one line also gives the total of the open bills.",
+    "If the line needs two loops and two conditions, write a normal loop.",
+    "Read the loop first, then the filter, and then the result."
+   ]
+  },
+  {
+   "title": "Python counts for you",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop with enumerate at the left. The numbered list at the right.",
+   "lines": [
+    "Next, the teammate wants a number in front of each bill, from one to six.",
+    "Victor does not need a counter of his own.",
+    "The function enumerate gives the number and the bill together, in one pair.",
+    "He takes the pair apart into two names, in the loop itself."
+   ]
+  },
+  {
+   "title": "Two lists side by side",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Three bill numbers and two amounts. Zip makes two pairs, and the third bill disappears. Strict gives an error.",
+   "lines": [
+    "The function zip walks through two lists side by side.",
+    "It makes pairs from them, as in Kotlin.",
+    "But if one list is shorter, zip stops at its end, and it says nothing.",
+    "So a bill can disappear, and nobody sees it.",
+    "One extra option, called strict, turns this into an error.",
+    "Let Python count for you, and use strict when two lists must match."
+   ]
+  },
+  {
+   "title": "What does sort return",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The line bills = bills.sort(). The name points at the list, then at None.",
+   "lines": [
+    "Now we find the lost list.",
+    "The largest bill must come first, so Victor calls the method sort.",
+    "He stores the result in the same name.",
+    "Pause, and make a guess.",
+    "What does this method return?",
+    "It returns None.",
+    "The method sorts the list itself, in its place, and it gives nothing back.",
+    "So the name of the list now points at None.",
+    "The next line fails, and that error is far from the real fault."
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "Put the shelf in order",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A shelf with books of different heights. Emma puts them in order and goes away with empty hands.",
+   "lines": [
+    "Think of a shelf with books.",
+    "Victor asks Emma to put the books in order.",
+    "Emma does it on the shelf itself.",
+    "Now the shelf is in order, but Emma gives nothing to Victor.",
+    "If Victor writes down what he got, he writes: nothing.",
+    "That is the method sort."
+   ]
+  },
+  {
+   "title": "Two ways to sort",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The function sorted leaves the old list and gives a new one. The code names the amount and asks for the largest first.",
+   "lines": [
+    "Python has a second way.",
+    "The function sorted leaves the old list as it was, and it returns a new one.",
+    "You can tell it which field to compare, such as the amount.",
+    "You can also ask for the largest first.",
+    "If a method changes the list in its place, do not store its result."
+   ]
+  },
+  {
+   "title": "Give the bill a shape",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The JSON text becomes a dict. Then the dataclass with four fields, and what Python writes for it.",
+   "lines": [
+    "The bills came from a JSON file.",
+    "Python reads this text, and it gives Victor lists and dicts.",
+    "For a quick script, that is enough.",
+    "But now the bills go through more and more code.",
+    "A dict has no fixed shape, and a wrong key shows itself late.",
+    "So Victor writes a dataclass.",
+    "It is the data class of Kotlin.",
+    "He names the fields, and Python writes the constructor, the print form and the comparison.",
+    "He can also make the fields read-only, and make a copy with one change."
+   ]
+  },
+  {
+   "title": "One limit stays",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The field amount has the type float. The word oops goes in, and Python says nothing.",
+   "lines": [
+    "One limit stays.",
+    "A dataclass has types for its fields, but Python does not check them.",
+    "The word \"oops\" goes in as an amount, without any error.",
+    "A dataclass gives your data a shape, but it does not check the values."
+   ]
+  },
+  {
+   "title": "The rules to keep",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Four rules on cards with Victor. Then the task on the page.",
+   "lines": [
+    "What happened to Victor's list?",
+    "He stored the result of a method that returns None.",
+    "Use sorted when you want a new list.",
+    "A slice leaves out its stop.",
+    "Use brackets for a key that must exist, and get for an optional one.",
+    "And read a comprehension from its middle.",
+    "Now go to the page, and load the six bills.",
+    "Filter them, and then sort them by hand at the Python prompt."
+   ]
+  }
+ ]
+}

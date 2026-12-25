@@ -1,0 +1,411 @@
+{
+ "id": "w01d4",
+ "title": "RAG in one picture",
+ "minutes": 35,
+ "goal": "By the end, you can draw the two halves of RAG, run a small RAG on your Mac, and say where it breaks first.",
+ "guess": {
+  "q": "You ask a plain chat model about the late-fee rule of your company. The model never saw that rule. What does it most likely do?",
+  "options": [
+   "It states a likely rule with confidence, right or not",
+   "It says that it cannot know the rules of your company",
+   "It searches the web for the documents of your company",
+   "It refuses, because the rule is not in its training data"
+  ],
+  "answer": 0,
+  "why": "The model has no rule in its weights and no rule in its prompt. The next-token loop still writes text that sounds right. RAG puts the real rule into the prompt."
+ },
+ "terms": [
+  {
+   "term": "RAG",
+   "plain": "Retrieval-augmented generation. Your code finds the relevant documents first. Then the model answers from them."
+  },
+  {
+   "term": "Chunk",
+   "plain": "A small piece of a document, a few hundred tokens long. You store and search each chunk on its own."
+  },
+  {
+   "term": "Embedding",
+   "plain": "A list of numbers that stands for what a text is about. Similar texts get similar numbers."
+  },
+  {
+   "term": "Vector database",
+   "plain": "A store that keeps embeddings and quickly finds the ones closest to a given embedding."
+  },
+  {
+   "term": "Top-k",
+   "plain": "The number of closest chunks that you keep and put into the prompt."
+  },
+  {
+   "term": "Cosine similarity",
+   "plain": "A score for how closely two embeddings point in the same direction. A score of 1 means the same direction."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The bot guesses",
+   "q": "PayRiver has a clear rule. Why does the bot not know it?",
+   "body": "Kate uses the bill app PayRiver. She asks its support bot: \"I was charged twice. When do I get my money back?\" The model never saw the rules of PayRiver, so it writes the most likely next tokens. Its knowledge lives in its weights (w01d2). That knowledge is blurry, and it stops at a cutoff date.\n\nA guess can also be a number. Your bot says that the late fee is \"usually $35\", a likely fee on the public web. Your fee schedule says $25.\n\nThe repair is retrieval-augmented generation, or RAG. Before the model answers, your code finds the few passages that matter and puts them in the prompt. One of them says: \"a payment received after 5 pm on the due date gets a 25 dollar late fee\". Now the model answers \"$25\".\n\nFine-tuning, which trains the model on your documents, is slow to update and gives no sources. With RAG, you can do this:\n\n- Update a doc and index it again, and the next answer uses the new rule.\n- Show the passage behind each answer, so that a person can check it.\n\n**If a fact is not in the prompt, the model guesses. Put the fact in the prompt.**",
+   "refs": [
+    {
+     "title": "Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/news/contextual-retrieval",
+     "kind": "read"
+    }
+   ],
+   "next": "How can the bot read many long documents?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.8"
+  },
+  {
+   "h": "Cut documents into chunks",
+   "q": "How can the bot read many long documents?",
+   "body": "The bot reads only the passages that matter. All documents with each question cost more, and a prompt has a size limit. So your code prepares the documents before anyone asks. This work is called indexing:\n\n1. Load the docs, such as markdown files or PDFs.\n2. Split each doc into chunks of a few hundred tokens, about one idea each.\n3. Turn each chunk into a list of numbers.\n4. Store each chunk together with its numbers.\n\nThe size of a chunk matters:\n\n| Size | What goes wrong |\n|---|---|\n| A full 30-page doc | One set of numbers blurs all of its topics |\n| A big chunk | It brings noise and costs tokens |\n| A small chunk | It can lose the sentence that explains its rule |\n\nIf all your docs fit in the prompt, skip the search completely. [Go deeper](#deeper) explains when.",
+   "refs": [],
+   "next": "How can code find a chunk when the customer uses other words?",
+   "steps": [
+    3,
+    5
+   ],
+   "still": "5.95"
+  },
+  {
+   "h": "A tab made of numbers",
+   "q": "How can code find a chunk when the customer uses other words?",
+   "body": "Customers rarely use your words. Kate types \"I was charged twice.\" The doc says \"a duplicate payment is refunded.\" A keyword search for \"charged twice\" finds nothing. So the bot needs a search by meaning.\n\nFor this, each chunk gets an embedding, a topic tab in numbers. Close numbers mean close topics. The model `nomic-embed-text` on Ollama writes 768 decimal numbers for each chunk. A vector database, such as Postgres with the `pgvector` add-on, stores the chunk and its embedding.\n\nEmbeddings capture how people use words. That is close to meaning, but it is not the same. \"Good\" and \"bad\" appear in similar sentences, so their vectors can sit close together. w05d3 covers this.\n\n[The model card of nomic-embed-text](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) asks for a prefix. Chunks start with `search_document: `, and questions start with `search_query: `.",
+   "refs": [
+    {
+     "title": "The Illustrated Word2vec",
+     "url": "https://jalammar.github.io/illustrated-word2vec/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Look inside an embedding",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/embed_peek.py`.",
+     "Read the length of each vector and the three scores.",
+     "Add a text of your own to `TEXTS` and a pair to `PAIRS`. Then run it again."
+    ],
+    "expect": "768 numbers per text. The two fee texts score higher with each other than with the autopay text. The good and bad pair often scores high too, although the meanings are opposite."
+   },
+   "next": "How does the question find the right chunks?",
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.8"
+  },
+  {
+   "h": "Find the closest chunks",
+   "q": "How does the question find the right chunks?",
+   "body": "Kate asks her question again, and now the code searches first:\n\n1. Embed the question with the same model that you used for the chunks.\n2. Compare it with each chunk. The usual score is cosine similarity, which compares the direction of two vectors.\n3. Keep the top few. This number is called top-k, and 3 to 5 is a common start.\n\nTry cosine with two numbers per vector. The question `[0.9, 0.1]` and a refund chunk `[0.8, 0.2]` point almost the same way, so they score about 0.99. A fee chunk at `[0.1, 0.9]` scores about 0.22.\n\nThe refund doc never says \"charged twice\", but it wins with a score of 0.72. The [worked example](#worked) shows all five scores.\n\nNever mix embedding models. Vectors from two models do not line up, so the search returns junk.",
+   "refs": [],
+   "try": {
+    "title": "Run a small RAG",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/rag_mini.py`.",
+     "For each question, read the two chunks that it picks and their scores. Then read the answer."
+    ],
+    "expect": "The pay-by question picks chunks that mention 5 pm, and the answer gives that time. The bitcoin question gets `I don't know`, because no doc mentions bitcoin. Scores are decimals, such as 0.6."
+   },
+   "next": "The right chunk is found. How does it get into the answer?",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "8.95"
+  },
+  {
+   "h": "Answer from the chunks",
+   "q": "The right chunk is found. How does it get into the answer?",
+   "body": "Your code builds one prompt from three things:\n\n1. The rule: answer only from the chunks, or say `I don't know`.\n2. The chunks that the search found.\n3. The question.\n\nWith this prompt, `qwen3.5:9b` answers \"within 5 business days\", and the number is in the chunk. So Kate can check it. The smaller `qwen3.5:4b` says `I don't know` to the same prompt, as the [worked example](#worked) shows.\n\n`w01/rag_mini.py` does all of this in about 70 lines. It prints the score of each chunk that it picks, and the prompt size in tokens. Watch that size. Under 24 GiB of GPU memory, the default context is 4,096 tokens (w01d3). Five long chunks can overflow it, and the `llamacpp` runner cuts the overflow without a warning.",
+   "refs": [
+    {
+     "title": "Patterns for Building LLM-based Systems & Products",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "lanes",
+    "title": "Indexing runs before anyone asks, search runs on each question, and the two meet in the store",
+    "lead": "The two halves of RAG, from parts 2 to 5.",
+    "caption": "Parts 2 and 3 are the first half, and parts 4 and 5 are the second. `w01/rag_mini.py` runs both halves with `nomic-embed-text` on Ollama."
+   },
+   "try": {
+    "title": "Watch the prompt grow",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/rag_mini.py`, and note the prompt tokens for each question.",
+     "Set `TOP_K = 5` and run it again."
+    ],
+    "expect": "Prompt tokens rise with `TOP_K`, by about 20 tokens per extra chunk here. Real chunks of a few hundred tokens fill a 4k context after a few hits."
+   },
+   "next": "The answer is still wrong. What do you check first?",
+   "steps": [
+    9,
+    12
+   ],
+   "still": "10.8"
+  },
+  {
+   "h": "When the search fails",
+   "q": "The answer is still wrong. What do you check first?",
+   "body": "Check the chunks. Say that the refund doc scores third. With a top-k of 2, the code drops it, so the model says `I don't know`, or it guesses. \"Be accurate\" in the prompt does not help, because the answer is absent from the text.\n\nMost bad RAG answers come from bad retrieval:\n\n- The search misses the right chunk, so the model guesses.\n- A chunk loses its context. \"The fee is 25 dollars\" no longer says which fee.\n- Exact codes, such as error code E-4012, match poorly by meaning. Keyword search catches them.\n- The model ignores the chunks and answers from memory.\n- Retrieved text is untrusted input. A document can carry hidden instructions, as w01d7 shows.\n\nSo debug in this order:\n\n1. Print what was retrieved for the question.\n2. If the right chunk is absent, fix the search or the chunking.\n3. If the right chunk is there, fix the prompt.\n\nIn your own RAG code, print the chunks next to the prompt. **Print what was retrieved before you touch the prompt.**\n\n[Anthropic measured the fixes](https://www.anthropic.com/news/contextual-retrieval). A short line of context on each chunk cut retrieval failures by 35%. Keyword search on top brought the cut to 49%. The Better RAG section builds both.",
+   "refs": [
+    {
+     "title": "Lost in the Middle: How Language Models Use Long Contexts",
+     "url": "https://arxiv.org/abs/2307.03172",
+     "kind": "read"
+    },
+    {
+     "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Let the model ignore the docs",
+    "minutes": 4,
+    "steps": [
+     "In `answer()` in `w01/rag_mini.py`, delete the two prompt lines that say ONLY and `I don't know`.",
+     "Run the script and read the bitcoin answer.",
+     "Put the two lines back."
+    ],
+    "expect": "Without the rule, the bitcoin answer often comes from the memory of the model, such as general advice about crypto payments. With the rule back, it says `I don't know`."
+   },
+   "next": "The bot now reads the rule first, and then it answers. But it can only answer. In w01d5, the model asks your code to do things for it.",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "13.8"
+  }
+ ],
+ "analogy": "Kate moved out, and her landlord keeps the deposit. Her lawyer knows the law, but not her case. The case is a thick folder with the contract, letters and receipts. An assistant put a topic tab on each page. For each question, the assistant finds the two pages that fit, and lays them on the lawyer's desk. The lawyer answers from those pages and shows them to Kate. Map it part by part. The lawyer is the model, and the assistant is retrieval. A page is a chunk, and its topic tab is the embedding. The desk is the prompt. The picture breaks at one point. A lawyer asks for a page that is absent. A model can still guess, unless you tell it to say `I don't know`.",
+ "diagram": "<svg viewBox=\"0 0 520 192\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"RAG. Ahead of time: docs are chunked, embedded and stored in a vector database. On every question: search the store, build a prompt with the closest chunks, the LLM answers.\"><text class=\"ts\" x=\"12\" y=\"16\" font-size=\"11\" text-anchor=\"start\">Ahead of time</text><rect class=\"bx\" x=\"12\" y=\"24\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"48\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Docs</text><rect class=\"bx\" x=\"124\" y=\"24\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"164\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Chunks</text><rect class=\"bx\" x=\"244\" y=\"24\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"300\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Embeddings</text><rect class=\"bxt\" x=\"396\" y=\"24\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"452\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Vector DB</text><line class=\"ln\" x1=\"86\" y1=\"44\" x2=\"120\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"206\" y1=\"44\" x2=\"240\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"358\" y1=\"44\" x2=\"392\" y2=\"44\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"12\" y=\"126\" font-size=\"11\" text-anchor=\"start\">On every question</text><rect class=\"bx\" x=\"12\" y=\"136\" width=\"88\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxt\" x=\"128\" y=\"136\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"168\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">Search</text><rect class=\"bxo\" x=\"236\" y=\"136\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"276\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">Prompt</text><rect class=\"bxg\" x=\"344\" y=\"136\" width=\"64\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"376\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bx\" x=\"436\" y=\"136\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"472\" y=\"160.5\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"102\" y1=\"156\" x2=\"124\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"210\" y1=\"156\" x2=\"232\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"318\" y1=\"156\" x2=\"340\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"410\" y1=\"156\" x2=\"432\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"452\" y1=\"66\" x2=\"172\" y2=\"132\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"250\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">closest chunks</text></svg>",
+ "diagram_caption": "The top row runs when a document changes. The bottom row runs on every question.",
+ "worked": {
+  "title": "Follow one question through the pipeline",
+  "steps": [
+   {
+    "say": "The question is \"I was charged twice. When do I get my money back?\" Indexing already ran, so each of the five fake docs has a vector next to it."
+   },
+   {
+    "say": "Embed the question with the same model. You get one more vector, with the same length as each doc vector. Same model, same length, so you can compare the numbers.",
+    "code": "q = embed([\"I was charged twice. When do I get my money back?\"], QUERY_PREFIX)[0]\nlen(q) == len(DOC_VECS[0])   # True",
+    "lang": "python"
+   },
+   {
+    "say": "Score every doc against the question. These are the scores on the test Mac. Notice that the refund doc wins, although it never says \"charged twice\".",
+    "code": "0.72  Refunds: a duplicate payment is refunded ...\n0.61  Autopay: you can turn on autopay ...\n0.59  Late fee: a payment received after 5 pm ...\n0.57  Cutoff: payments made after 5 pm Eastern ...\n0.53  Statements: your monthly statement is ...",
+    "lang": "text"
+   },
+   {
+    "say": "Keep the top 2, and build the prompt below.",
+    "code": "Answer using ONLY the context below. If the context does not contain the answer, say: I don't know.\n\nContext:\n- Refunds: a duplicate payment is refunded to your bank account within 5 business days.\n- Autopay: you can turn on autopay to pay the statement balance on the due date.\n\nQuestion: I was charged twice. When do I get my money back?",
+    "lang": "text"
+   },
+   {
+    "say": "On the test Mac, `qwen3.5:9b` answers \"within 5 business days\", 4 times of 4. Check the answer against the chunk. The number is in the chunk, so the answer is grounded: it came from the text, and not from memory. The smaller `qwen3.5:4b` says `I don't know`, 4 times of 4. The right chunk is there, but this model does not see that \"charged twice\" is a duplicate payment."
+   },
+   {
+    "say": "Now imagine that the refund doc scored third. With a top-k of 2, the code drops it. The model says `I don't know`, or it guesses. That is a retrieval miss, so you fix the search and leave the prompt alone."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w01/rag_mini.py",
+   "src": "# w01/rag_mini.py\n# A small RAG: embed fake docs, find the ones closest to the question,\n# and let the model answer only from them.\nimport math\n\nfrom openai import OpenAI\n\n# Config\nCHAT_MODEL = \"qwen3.5:4b\"\nEMBED_MODEL = \"nomic-embed-text\"  # pulled in the setup lesson (make models)\nDOC_PREFIX, QUERY_PREFIX = \"search_document: \", \"search_query: \"  # nomic-embed-text needs these\nTOP_K = 2\nDOCS = [  # fake policy docs for a fake bill-pay product\n    \"Late fee: a payment received after 5 pm on the due date gets a 25 dollar late fee.\",\n    \"Autopay: you can turn on autopay to pay the statement balance on the due date.\",\n    \"Refunds: a duplicate payment is refunded to your bank account within 5 business days.\",\n    \"Cutoff: payments made after 5 pm Eastern post on the next business day.\",\n    \"Statements: your monthly statement is ready on the first day of each month.\",\n]\nQUESTIONS = [\"What time do I need to pay by?\", \"Can I pay my bill with bitcoin?\"]\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\ndef embed(texts, prefix):\n    resp = client.embeddings.create(model=EMBED_MODEL, input=[prefix + t for t in texts])\n    return [d.embedding for d in resp.data]\n\n\ndef cosine(a, b):\n    # 1.0 means the two vectors point the same way; near 0 means unrelated.\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\n\nDOC_VECS = embed(DOCS, DOC_PREFIX)  # indexing: done once, ahead of time\n\n\ndef retrieve(question, k=TOP_K):\n    q = embed([question], QUERY_PREFIX)[0]\n    scored = [(cosine(q, v), doc) for doc, v in zip(DOCS, DOC_VECS)]\n    return sorted(scored, reverse=True)[:k]\n\n\ndef answer(question):\n    hits = retrieve(question)\n    context = \"\\n\".join(f\"- {doc}\" for _, doc in hits)\n    prompt = (\n        \"Answer using ONLY the context below. \"\n        \"If the context does not contain the answer, say: I don't know.\\n\\n\"\n        f\"Context:\\n{context}\\n\\nQuestion: {question}\"\n    )\n    resp = client.chat.completions.create(\n        model=CHAT_MODEL,\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n        temperature=0,\n        reasoning_effort=\"none\",  # answer directly, without thinking first\n    )\n    return hits, resp.choices[0].message.content, resp.usage.prompt_tokens\n\n\nfor question in QUESTIONS:\n    hits, reply, prompt_tokens = answer(question)\n    print(\"Q:\", question)\n    for score, doc in hits:\n        print(f\"   {score:.3f}  {doc[:60]}\")\n    print(\"A:\", reply)\n    print(f\"   (prompt tokens: {prompt_tokens})\\n\")\n",
+   "run": "uv run python w01/rag_mini.py"
+  },
+  {
+   "lang": "python",
+   "title": "w01/embed_peek.py",
+   "src": "# w01/embed_peek.py\n# Look inside an embedding, then compare a few texts by cosine similarity.\nimport math\n\nfrom openai import OpenAI\n\n# Config\nMODEL = \"nomic-embed-text\"\nPREFIX = \"search_document: \"  # nomic-embed-text expects a task prefix on every text\nTEXTS = [\n    \"a fee for paying after the due date\",\n    \"late payment charge\",\n    \"turn on automatic payments\",\n    \"the payment was good\",\n    \"the payment was bad\",\n]\nPAIRS = [(0, 1), (0, 2), (3, 4)]  # which texts to compare\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nresp = client.embeddings.create(model=MODEL, input=[PREFIX + t for t in TEXTS])\nvecs = [d.embedding for d in resp.data]\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\n\nprint(f\"{len(vecs[0])} numbers per text. The first five: {[round(x, 3) for x in vecs[0][:5]]}\\n\")\nfor i, j in PAIRS:\n    print(f\"{cosine(vecs[i], vecs[j]):.3f}  {TEXTS[i]!r} vs {TEXTS[j]!r}\")\n",
+   "run": "uv run python w01/embed_peek.py"
+  }
+ ],
+ "kotlin": "In Quarkus LangChain4j, RAG uses the same AI service interface that you use for chat. You supply a retrieval augmentor bean that searches an embedding store, such as `PgVectorEmbeddingStore` over Postgres. The framework then adds the chunks that it finds to the prompt. The RAG basics section builds each step by hand first, so that you know what the framework does for you. Check the current LangChain4j docs for the exact class names.",
+ "mistake": "The usual mistake: you tune the prompt when the problem is retrieval. Print the retrieved chunks first. If the right chunk is absent, fix the chunking or the search. No prompt can answer from text that the model never saw.",
+ "tie_in": "Postgres with `pgvector`, or the `VECTOR` type in newer Oracle releases, can keep embeddings next to your normal tables. Then you can mix vector search with plain SQL filters, such as product or region.",
+ "task": {
+  "title": "Stretch the small RAG",
+  "steps": [
+   "Ask a question in words that differ from the doc, such as \"What is the latest time to pay today?\"",
+   "Check if the cutoff doc still wins.",
+   "Add a sixth fake doc about a fee that you make up. Ask a question about it.",
+   "Ask the same question with no context in the prompt. Compare the two answers.",
+   "Set `TOP_K = 1`, and find a question where the answer gets worse.",
+   "Put a made-up error code in one doc. Search for that exact code, and note the rank of that doc.",
+   "Commit: `git add -A && git commit -m \"w01d4\"`."
+  ],
+  "hints": [
+   "To ask without context, call the chat model with only the question. Skip `retrieve()`.",
+   "For the TOP_K step, pick a question that needs two docs at once, such as a late payment that the customer also made twice."
+  ],
+  "done_when": "You saw one grounded answer, one honest `I don't know`, and one case where retrieval picked the wrong chunk."
+ },
+ "explain_back": {
+  "prompt": "Explain RAG to a teammate in 3 or 4 sentences. Name the two halves, and the first thing to check when an answer is wrong.",
+  "answer": "RAG means that you search your own documents first, and then the model answers from what you found. Ahead of time, you split the docs into chunks, turn each chunk into an embedding, and store them. On each question, you embed the question, find the closest chunks, and put the top few into the prompt. You also tell the model to answer only from them. When an answer is wrong, first print what was retrieved, because no prompt can fix a missing chunk."
+ },
+ "recap": [
+  "RAG: search your docs first, then answer from what you found.",
+  "Indexing, ahead of time: load, chunk, embed, store.",
+  "On every question: embed the question, find the closest chunks, build the prompt, answer.",
+  "Embeddings group texts by how people use them. That is close to meaning, and it is still a different thing.",
+  "Most bad answers are retrieval misses. Print what was retrieved first.",
+  "Retrieved text is untrusted input."
+ ],
+ "check": [
+  {
+   "q": "Your fee policy changed this morning. What makes the RAG bot use the new rule?",
+   "options": [
+    "Fine-tune the model on the new policy",
+    "Update the doc and index it again",
+    "Raise the temperature",
+    "Wait for the next model of the provider"
+   ],
+   "answer": 1,
+   "why": "RAG reads your docs at question time. So an update and a new index of the doc are enough."
+  },
+  {
+   "q": "Users search for \"error E-4012\". RAG keeps the wrong doc on top, and one doc contains that exact code. What helps most?",
+   "options": [
+    "Add keyword search next to the embedding search",
+    "Use a bigger embedding model with more dimensions",
+    "Raise top-k, so the right doc gets into the top 20",
+    "Use a bigger chat model to pick the right doc"
+   ],
+   "answer": 0,
+   "why": "Exact codes match poorly by meaning. Keyword search catches exact strings."
+  },
+  {
+   "q": "Your whole policy set is 30 pages (about 20,000 tokens) and rarely changes. You use a hosted model with a large context window. What is the simplest thing to try first?",
+   "options": [
+    "Build a vector database first, as most RAG guides say",
+    "Fine-tune the model on the pages, so it knows them",
+    "Put all the pages in the prompt, with prompt caching",
+    "Split the pages into chunks, and retrieve the top five"
+   ],
+   "answer": 2,
+   "why": "Anthropic says that a knowledge base under about 200,000 tokens can go straight into the prompt. Caching keeps the cost down."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Not every project needs search. Perhaps that sounds odd after a whole lesson about search. [Anthropic's write-up on retrieval](https://www.anthropic.com/news/contextual-retrieval) gives a simple test. If your knowledge base is under about 200,000 tokens (about 500 pages), you can put all of it in the prompt. Prompt caching then keeps the cost of the repeated part low. You skip the search pipeline, and a whole class of retrieval misses goes away.\n\nTwo limits apply. Your model needs a context window that big, and local models on default settings do not have one. Also, long prompts lose quality in their own way, as w02d3 shows.\n\nWhen you do need search, three upgrades matter most. Anthropic measured them in its 2024 \"Contextual Retrieval\" study:\n\n- Add context to each chunk. A chunk such as \"revenue grew 3%\" lost its company and its year. A short line that says where the chunk came from cut retrieval failures by 35%.\n- Add keyword search. A keyword method called BM25 catches exact strings, such as error codes and IDs. Together with the context lines, failures fell by 49%.\n- Add reranking. A second model reads the top candidates again and puts them in a better order. With all three, failures fell by 67%.\n\nThe RAG basics and Better RAG sections build each of these.\n\nA newer pattern exists, mostly for agents. The agent gets search tools and fetches what it needs as it works. Anthropic calls this [just-in-time retrieval](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). Some writers go further. They say that plain files and folders will replace RAG for agents. That view comes from an opinion piece in March 2026. Practice is not settled, so learn classic RAG first.\n\nA note on embeddings for interviews. The classic example is word math: the vector for \"king\", minus \"man\", plus \"woman\", lands near \"queen\". Jay Alammar, whose [illustrated guide](https://jalammar.github.io/illustrated-word2vec/) made this example famous, adds three limits:\n\n- The result is only close to \"queen\". It is not equal to it.\n- The numbers in a vector have no human labels.\n- Opposites can sit close together, because they appear in similar sentences.\n\nIf an interviewer asks what an embedding is, say \"numbers that place texts with a similar use close together\". Then name one of these limits."
+ },
+ "sources": [
+  {
+   "title": "Introducing Contextual Retrieval, Anthropic",
+   "url": "https://www.anthropic.com/news/contextual-retrieval"
+  },
+  {
+   "title": "The Illustrated Word2vec, Jay Alammar",
+   "url": "https://jalammar.github.io/illustrated-word2vec/"
+  },
+  {
+   "title": "Effective context engineering for AI agents, Anthropic",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d2",
+   "idea": "The knowledge of a model lives in its weights. It is blurry and stops at a cutoff date. Text that you put in the prompt is sharp."
+  },
+  {
+   "id": "w01d3",
+   "idea": "Under 24 GiB of GPU memory, Ollama reads only 4,096 tokens per call by default (a token is about 4 characters). On the `llamacpp` runner, it drops the rest without a warning."
+  },
+  {
+   "id": "w01d8",
+   "idea": "The context window is everything that the model sees in one call: the system prompt, the history, the documents and the question."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a bot without your documents guesses",
+   "How code cuts long documents into chunks",
+   "How a list of numbers stands for a topic",
+   "How a question finds the closest chunks",
+   "How the chunks get into the answer",
+   "What to check first when an answer is wrong"
+  ],
+  "steps": [
+   {
+    "t": "The bot guesses",
+    "sec": 0,
+    "b": "Kate was charged twice, and she asks when she gets her money back. The app sends only her question to the model. The model never read the rules of the company, so it makes up an answer.",
+    "c": [
+     "warn",
+     "The trap",
+     "If a fact is not in the prompt, the model guesses, and the guess sounds sure."
+    ]
+   },
+   {
+    "t": "Cut documents into chunks",
+    "sec": 1,
+    "b": "The rules stand in many long documents, too many for one prompt. So the app cuts them into chunks, with about one idea in each. The app does this work before anyone asks.",
+    "c": [
+     "tip",
+     "The right size",
+     "A big chunk brings noise. A small chunk can lose the sentence that explains its rule."
+    ]
+   },
+   {
+    "t": "A tab made of numbers",
+    "sec": 2,
+    "b": "A second, small model reads each chunk and writes 768 numbers. Texts about one topic get similar numbers, also when the words are different. Each chunk goes into a store together with its numbers: a vector database.",
+    "c": [
+     "tip",
+     "Analogy",
+     "The numbers are like the topic tab on a page in the folder of a lawyer."
+    ]
+   },
+   {
+    "t": "Find the closest chunks",
+    "sec": 3,
+    "b": "Kate asks again, and the same small model turns her question into numbers. The app compares them with the numbers of each chunk in the store. The refund rule wins with 0.72, although it never says charged twice.",
+    "c": [
+     "warn",
+     "The trap",
+     "Use one embedding model for the chunks and the questions. Vectors from two models do not line up."
+    ]
+   },
+   {
+    "t": "Answer from the chunks",
+    "sec": 4,
+    "b": "The app writes a rule, the best two chunks and the question into one prompt. The model reads them, and it answers: within 5 business days. Kate can check the answer, because the number stands in the chunk.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model stays the same. Only what it reads changes."
+    ]
+   },
+   {
+    "t": "When the search fails",
+    "sec": 5,
+    "b": "Sometimes the search leaves the right chunk in the store. Then the model cannot answer, and with a good rule it says: I do not know. So print the chunks first, before you change the prompt.",
+    "c": [
+     "next",
+     "Rule",
+     "If the right chunk is absent, fix the search. If it is there, fix the prompt."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w01d4-concept",
+ "lead": "Kate paid a bill one time, but the money left her account two times. The support bot tells her that a team is on it. No team is. The refund rule exists, but the bot never read it."
+}

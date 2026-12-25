@@ -1,0 +1,273 @@
+{
+ "slug": "w10d9-concept",
+ "lesson": "w10d9",
+ "title": "CI/CD: eval gates and deploy",
+ "claim": "A pipeline asks the real bot on every change of an AI file, compares it with main, and lets users in only after a test of the new version.",
+ "idea": "The pipeline is a restaurant kitchen: the cook tastes the new soup and the old soup, sends the new soup to one table first, and keeps the old recipe card on the wall.",
+ "map": [
+  [
+   "Smoke eval",
+   "The spoon of soup"
+  ],
+  [
+   "Main branch",
+   "The old soup"
+  ],
+  [
+   "Small share of users",
+   "One table"
+  ],
+  [
+   "Old version",
+   "The recipe card on the wall"
+  ]
+ ],
+ "limits": [
+  "The taste of a cook is steady, but a model changes its answers from run to run. So the gate allows one lost case.",
+  "A cook tastes with one tongue. The eval has ten written cases, and it sees only those."
+ ],
+ "poster": "9.4",
+ "say": {},
+ "fine": [
+  "passing"
+ ],
+ "steps": [
+  {
+   "title": "One number changes",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Sam changes one number in the search file. The unit tests are green. In the chat of the bot, two real questions get a refusal.",
+   "lines": [
+    "Sam raises one number in the bill-pay bot, because some answers are off topic.",
+    "Every unit test passes.",
+    "The change looks safe.",
+    "But now the bot refuses two real questions about AutoPay.",
+    "Customers ask these questions, and the help pages answer them.",
+    "No unit test tells Sam.",
+    "So how can a pipeline find a worse bot, when all the tests are green?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "The tests ask a fake model",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Left: the unit tests ask a fake model. Right: the eval sends questions through the real bot and scores the answers.",
+   "lines": [
+    "Why did the unit tests miss it?",
+    "They use a fake model.",
+    "So they never read a real answer from the bot.",
+    "Only an eval reads real answers.",
+    "An eval sends test questions through the bot, and it scores the results.",
+    "That is slow, and sometimes it costs money."
+   ]
+  },
+  {
+   "title": "Three loops",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three rows: each pull request, each merge, each night. Each row fills with its checks, from cheap to paid.",
+   "lines": [
+    "The pipeline has three loops.",
+    "Each pull request gets fast checks with no model.",
+    "If an AI file changed, it also gets a smoke eval, which is a small set of questions.",
+    "Each merge runs the same checks, and then it builds and deploys the bot.",
+    "And each night, the full set runs, three times for each question.",
+    "A paid model grades those answers.",
+    "Run cheap checks often, and run paid checks rarely."
+   ]
+  },
+  {
+   "title": "Cheap checks first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The first job with no model. Then the filter reads the changed files, and the eval starts.",
+   "lines": [
+    "The first job runs on every pull request, and it calls no model.",
+    "It finds broken code and faults of the chat page.",
+    "In the lab, this is seventeen tests, and they need no key.",
+    "The eval needs minutes, so it waits for a reason.",
+    "A filter reads which files changed.",
+    "Prompts, model names and search settings can change the answers.",
+    "Sam changed a search setting, so the eval starts."
+   ]
+  },
+  {
+   "title": "A trap in the filter",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two filters. One skips the whole workflow, and the merge stays blocked. One skips a job, and the merge is open.",
+   "lines": [
+    "One trap waits in this filter.",
+    "GitHub can require a check before a merge.",
+    "If the filter skips the whole workflow, that check never reports, and the merge stays blocked.",
+    "If the filter skips only one job, the check counts as a success.",
+    "So filter the job, and never the whole workflow."
+   ]
+  },
+  {
+   "title": "Seven of ten",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Ten squares for the version of Sam, seven green. Then ten squares for main, nine green.",
+   "lines": [
+    "Now the smoke eval runs ten questions through Sam's version.",
+    "The page gives example numbers for this.",
+    "Seven questions pass.",
+    "Is that bad?",
+    "You need the result of the main branch, on the same ten questions.",
+    "Main had nine."
+   ]
+  },
+  {
+   "title": "One lost case is allowed",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The guess, then the gate: one lost case passes, two lost cases do not. The output names the two questions.",
+   "lines": [
+    "Pause, and make a guess.",
+    "How many lost cases does the gate allow before it blocks the merge?",
+    "It allows one.",
+    "A model changes its answers a little from run to run, so one lost case can be chance.",
+    "Sam lost two, so the gate blocks the merge, and it names the two questions."
+   ],
+   "more": {
+    "1": 2.3
+   }
+  },
+  {
+   "title": "Some cases must always pass",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The strict cases: a card number and an attack. Then Sam puts the old number back.",
+   "lines": [
+    "Some cases get no such margin.",
+    "A test with a card number, or a test with an attack, must always pass.",
+    "If it passed on main and fails now, the gate blocks the change at once.",
+    "Sam reads the two names, and puts the old number back.",
+    "Compare with main on the same questions, and write down how much noise you accept."
+   ]
+  },
+  {
+   "title": "The cook tastes first",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A restaurant kitchen. The recipe looks right on paper. The cook tastes the new soup and the old soup. The new one stays in the kitchen.",
+   "lines": [
+    "A restaurant kitchen has the same problem.",
+    "The cook changes the recipe of the soup.",
+    "On paper, the new recipe looks right, and so did the unit tests.",
+    "But the cook tastes a spoon of the new soup, and then a spoon of the old soup.",
+    "The spoon is the smoke eval, and the old soup is the main branch.",
+    "If the new soup is worse, it stays in the kitchen."
+   ]
+  },
+  {
+   "title": "Free by day, paid at night",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two columns: the free small model for each change, and the paid judge at night with a limit.",
+   "lines": [
+    "On a pull request, the eval uses a small local model on the test machine.",
+    "That run is free.",
+    "The paid judge works only at night, and its key has a monthly limit.",
+    "For a Claude key, make a workspace of your own, because the default one cannot have a limit."
+   ]
+  },
+  {
+   "title": "Keys stay out of the code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The secret store, a stranger with no secrets, and the signed note that Google Cloud trades for short access.",
+   "lines": [
+    "Keys live in the secret store of GitHub, and never in the code.",
+    "If a stranger sends a pull request from a copy of your project, that run gets no secrets.",
+    "For the cloud, it is better to store no key at all.",
+    "GitHub can give each run a signed note with the name of the project.",
+    "Google Cloud trades this note for access that ends soon.",
+    "A key that you never store cannot leak."
+   ]
+  },
+  {
+   "title": "Test it with no users",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Users go to the old version. The script asks the new version. Then the users move.",
+   "lines": [
+    "The change is merged, and it must reach the users.",
+    "The pipeline starts the new version next to the old one.",
+    "The new version has an address of its own, but no user goes there.",
+    "A small script asks it a few real questions.",
+    "If the answers are right, all users move to the new version.",
+    "Then the script asks the same questions again, at the real address."
+   ]
+  },
+  {
+   "title": "The way back",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The last check fails, and the users go back to the old version. Without an old version, there is no way back.",
+   "lines": [
+    "If that last check fails, the users go back to the old version at once.",
+    "This works only if an old version exists.",
+    "So create the service one time by hand, before the first automatic deploy.",
+    "Prove the new version before the users see it."
+   ]
+  },
+  {
+   "title": "Pin each layer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three layers with a pin: packages, image, model.",
+   "lines": [
+    "The pipeline tested one exact version.",
+    "Ship that version, and no other.",
+    "So Sam pins each layer: the packages, the image and the model.",
+    "A pin is a fixed version that does not move."
+   ]
+  },
+  {
+   "title": "A new model in four steps",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four steps from the left to the right: all the tests, hidden answers, ten percent of the users, everybody.",
+   "lines": [
+    "One day, Sam wants a new model.",
+    "First, that model goes through all the tests.",
+    "Next, it answers a copy of real questions, and users never see those answers.",
+    "Then it gets a small share of the users, for example ten percent.",
+    "Sam watches the votes, the errors and the cost.",
+    "If they stay good, the model gets everybody."
+   ]
+  },
+  {
+   "title": "One table first",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The restaurant again. One table gets the new soup, and the cook watches. The old recipe card is on the wall.",
+   "lines": [
+    "The kitchen does this too.",
+    "The new soup goes to one table first, and the cook watches the guests.",
+    "The old recipe card stays on the wall.",
+    "If the guests do not like the soup, the old one comes back at once.",
+    "That table is the small share of the users, and the card is the old version."
+   ]
+  },
+  {
+   "title": "The whole pipeline",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The path of a change from left to right, with the four rules. Then the task for the lab.",
+   "lines": [
+    "How can a pipeline find a worse bot, when all the tests are green?",
+    "It asks the real bot, and it compares the result with main.",
+    "Run cheap checks on every change.",
+    "Allow one lost case, but never a lost safety case.",
+    "Test a new version with no users, and keep the old one ready.",
+    "And pin what you tested.",
+    "Now go to the lab on the page.",
+    "Mark two passing cases as failed, and watch the gate block the change."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.551
+Daniel asks your team of agents a simple question.
+
+00:00:04.251 --> 00:00:06.393
+Is there a fee if I pay by debit card?
+
+00:00:07.093 --> 00:00:08.905
+Your help agent knows the answer.
+
+00:00:09.605 --> 00:00:14.000
+But another team now runs that agent as its own service, on its own server.
+
+00:00:14.700 --> 00:00:17.819
+Until now, your coordinator called it as a function.
+
+00:00:18.519 --> 00:00:19.833
+That does not work any more.
+
+00:00:20.533 --> 00:00:26.140
+So how does your agent give work to an agent that belongs to someone else, and still stay safe?
+
+00:00:26.840 --> 00:00:28.017
+Keep that question in mind.
+
+00:00:30.217 --> 00:00:35.458
+You already know one way to connect things to an agent: MCP, the standard for tools.
+
+00:00:36.158 --> 00:00:37.165
+A tool is a function.
+
+00:00:37.865 --> 00:00:41.096
+You call it, and a second or two later you have the result.
+
+00:00:41.796 --> 00:00:43.932
+Daniel's question goes to something else.
+
+00:00:44.632 --> 00:00:46.611
+The help agent can take minutes.
+
+00:00:47.311 --> 00:00:50.880
+It keeps its state between turns, and it can ask you a question.
+
+00:00:51.580 --> 00:00:54.146
+You cannot see inside it, and you do not need to.
+
+00:00:56.346 --> 00:00:59.369
+Daniel knows this difference from the work in his bathroom.
+
+00:01:00.069 --> 00:01:04.213
+A drill is a tool: he presses the button, and it makes a hole at once.
+
+00:01:04.913 --> 00:01:07.115
+But for the new pipes, he needs a plumber.
+
+00:01:07.815 --> 00:01:12.211
+That work takes days, and Daniel does not see each part of it.
+
+00:01:12.911 --> 00:01:15.701
+The plumber can also ask him a question in the middle.
+
+00:01:16.401 --> 00:01:21.241
+So a tool is like the drill, and the agent of another team is like the plumber.
+
+00:01:23.441 --> 00:01:26.949
+For this, an open standard exists, with the name A2A.
+
+00:01:27.649 --> 00:01:29.141
+That means agent to agent.
+
+00:01:29.841 --> 00:01:33.189
+One agent sends work to another agent, and follows the work to its end.
+
+00:01:33.889 --> 00:01:37.563
+Without it, each team invents its own way, and you write new code for every agent.
+
+00:01:38.663 --> 00:01:43.107
+So use MCP for tools, and A2A for agents of other teams.
+
+00:01:45.307 --> 00:01:49.207
+Before the first call, your coordinator must learn what the help agent can do.
+
+00:01:49.907 --> 00:01:54.888
+So it reads the Agent Card, a small file at a fixed address on the agent's server.
+
+00:01:55.588 --> 00:01:58.624
+The card says who the agent is, and where to call it.
+
+00:01:59.324 --> 00:02:01.704
+It lists the skills, with examples.
+
+00:02:02.404 --> 00:02:07.504
+The help agent's card has our question in it: is there a fee if I pay by debit card?
+
+00:02:08.204 --> 00:02:10.769
+The card also says how a caller must log in.
+
+00:02:12.969 --> 00:02:15.312
+Your coordinator can keep a copy of the card.
+
+00:02:16.012 --> 00:02:17.992
+Each version of the card has a fingerprint.
+
+00:02:18.692 --> 00:02:22.256
+So the coordinator downloads the card again only after a change.
+
+00:02:23.656 --> 00:02:25.353
+Read the card before you call.
+
+00:02:27.553 --> 00:02:29.790
+Now the coordinator sends Daniel's question.
+
+00:02:30.490 --> 00:02:34.009
+What comes back first is a task, with an id and a state.
+
+00:02:34.709 --> 00:02:36.357
+At first, the state says working.
+
+00:02:37.057 --> 00:02:38.638
+The help agent searches its docs.
+
+00:02:39.338 --> 00:02:43.668
+At the end, the state says completed, and the task holds the answer with its sources.
+
+00:02:45.868 --> 00:02:47.964
+A task can also stop in the middle.
+
+00:02:48.664 --> 00:02:52.953
+If the agent needs more from you, the state says that it waits for your input.
+
+00:02:53.653 --> 00:02:57.547
+You send the next message to the same task, and the work goes on.
+
+00:02:58.247 --> 00:03:01.783
+A task can also fail, or the agent can reject it.
+
+00:03:03.983 --> 00:03:06.251
+A job for the plumber goes the same way.
+
+00:03:06.951 --> 00:03:11.786
+Daniel reads his business card, and he sends him the job: new pipes for the bathroom.
+
+00:03:12.486 --> 00:03:15.341
+The plumber gives the job a number, and he starts to work.
+
+00:03:16.041 --> 00:03:19.668
+In the middle he asks: do you want white tiles, or green tiles?
+
+00:03:20.368 --> 00:03:24.297
+Daniel answers under the same number: green. So the work goes on.
+
+00:03:24.997 --> 00:03:28.608
+At the end, the bathroom is ready, and the plumber closes the job.
+
+00:03:30.808 --> 00:03:34.072
+You can wait for the end, or read a stream of events.
+
+00:03:34.772 --> 00:03:39.507
+For long work, you can also ask for the state from time to time.
+
+00:03:40.207 --> 00:03:42.581
+So do not think of a call with a result.
+
+00:03:43.281 --> 00:03:44.996
+Think of a task that you follow.
+
+00:03:47.196 --> 00:03:49.464
+Perhaps other teams want to call your agent.
+
+00:03:50.164 --> 00:03:53.928
+You put a small server around it, and the agent itself stays the same.
+
+00:03:54.628 --> 00:03:57.585
+On your side, the coordinator changes in one place.
+
+00:03:58.285 --> 00:04:00.814
+It imports a new function that calls the remote agent.
+
+00:04:01.514 --> 00:04:06.403
+The function returns the same kind of result, so the rest of the team sees no difference.
+
+00:04:08.603 --> 00:04:11.599
+But do not share the agent exactly as you use it at home.
+
+00:04:12.299 --> 00:04:15.811
+The first version of the help agent can also read a user's bills.
+
+00:04:16.511 --> 00:04:20.079
+If you serve that version, anyone with the token can get those bills.
+
+00:04:20.779 --> 00:04:23.370
+So the remote version gets only the search in the docs.
+
+00:04:24.070 --> 00:04:26.649
+Also read one full reply before you share.
+
+00:04:27.349 --> 00:04:32.812
+In our test with Google's agent library, the reply also carried the agent's internal tool call.
+
+00:04:33.512 --> 00:04:36.273
+Give the remote version only what its card promises.
+
+00:04:38.473 --> 00:04:42.009
+The call now crosses a network, and two things need care.
+
+00:04:42.709 --> 00:04:43.984
+The first is the login.
+
+00:04:44.684 --> 00:04:47.876
+The card describes it, but the card does not check anything.
+
+00:04:48.576 --> 00:04:51.421
+If your code does not check the token, nobody does.
+
+00:04:52.121 --> 00:04:53.450
+The second is time.
+
+00:04:54.150 --> 00:04:58.353
+Suppose that the help agent is slow, and your coordinator stops its wait at the time limit.
+
+00:05:00.553 --> 00:05:02.530
+Pause, and make a guess.
+
+00:05:05.530 --> 00:05:07.265
+What happens to the work on the other side?
+
+00:05:07.965 --> 00:05:08.801
+It goes on.
+
+00:05:09.501 --> 00:05:12.945
+In our test, the slow task finished after the caller left.
+
+00:05:13.645 --> 00:05:16.301
+Then the retry started the same work a second time.
+
+00:05:18.501 --> 00:05:21.068
+Daniel can make this mistake with the plumber too.
+
+00:05:21.768 --> 00:05:24.125
+He waits for a message, and he hears nothing.
+
+00:05:24.825 --> 00:05:27.823
+So he sends the same job again, as a new job.
+
+00:05:28.523 --> 00:05:32.643
+But the first job never stopped, and now two plumbers do the same work.
+
+00:05:33.343 --> 00:05:35.352
+A timeout ends only your wait.
+
+00:05:36.052 --> 00:05:40.621
+So ask for the state of the task first, or retry only when a repeat is safe.
+
+00:05:42.821 --> 00:05:47.503
+This standard gives you more parts to run: a server, a token and a card.
+
+00:05:48.203 --> 00:05:51.114
+You also have two logs to read when something fails.
+
+00:05:51.814 --> 00:05:55.806
+On one Mac, the extra time was small, because the model calls take most of it.
+
+00:05:58.006 --> 00:06:01.199
+The parts pay off when another team or company owns the agent.
+
+00:06:01.899 --> 00:06:06.644
+They also pay off when the work runs long, or when the agent uses another language.
+
+00:06:07.344 --> 00:06:08.786
+Your billing agent is different.
+
+00:06:09.486 --> 00:06:14.039
+It runs in the same program as the coordinator, so a plain function call is enough.
+
+00:06:14.739 --> 00:06:18.107
+Take the protocol for a border between teams, not inside one program.
+
+00:06:20.307 --> 00:06:22.701
+How does your agent give work to another team's agent?
+
+00:06:23.401 --> 00:06:27.438
+It reads the card, sends a message, and follows the task to its end.
+
+00:06:28.138 --> 00:06:30.302
+Check every token in your own code.
+
+00:06:31.002 --> 00:06:33.764
+Remember that a timeout ends only your wait.
+
+00:06:34.464 --> 00:06:36.693
+Share only what the card promises.
+
+00:06:37.393 --> 00:06:39.870
+And inside one program, call a function.
+
+00:06:40.570 --> 00:06:42.147
+Now go to the lab on the page.
+
+00:06:42.847 --> 00:06:46.378
+Set a short time limit, and count how many times the server does the work.

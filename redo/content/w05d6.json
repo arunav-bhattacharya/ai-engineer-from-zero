@@ -1,0 +1,441 @@
+{
+ "id": "w05d6",
+ "title": "Build: first RAG bot, part 1",
+ "minutes": 45,
+ "goal": "By the end, you can turn a folder of markdown docs into a saved vector index, and search it from the command line.",
+ "guess": {
+  "q": "You build the index with Ollama embeddings. Later, you set `LLM_PROVIDER=openai` to try a GPT model for chat. Suppose that search embeds questions with the provider that `LLM_PROVIDER` names. What happens?",
+  "options": [
+   "An error or useless results, because two models made the vectors",
+   "Nothing, because a vector is a vector, whatever the model",
+   "Better results, because the hosted embedding model is much stronger",
+   "Ollama converts the old vectors to match the new model"
+  ],
+  "answer": 0,
+  "why": "Here the sizes differ (1,536 against 768), so you get an error. With equal sizes, you get silent nonsense. That is why ingest saves the model in `meta.json`, and search reads it from there."
+ },
+ "terms": [
+  {
+   "term": "Ingest",
+   "plain": "The offline job that turns docs into a saved index that you can search."
+  },
+  {
+   "term": "Index",
+   "plain": "The saved vectors, plus the chunk text and the settings, ready for search."
+  },
+  {
+   "term": "Batch",
+   "plain": "Several texts sent in one embedding request, to cut the number of calls."
+  },
+  {
+   "term": "Chunk id",
+   "plain": "A stable name for one chunk, such as `late-fees.md#2`."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Seven pages to search",
+   "q": "Nina asks about a late fee. What can the bot search?",
+   "next": "How do seven pages become an index?",
+   "refs": [
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    },
+    {
+     "title": "Easy RAG, Quarkus LangChain4j docs",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Write the fake help docs",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/make_docs.py` from the Code section.",
+     "Run `uv run python -m rag.make_docs`, then `ls rag/docs`.",
+     "Check the docs with the tool of w05d2: `uv run python w05/corpus_stats.py rag/docs`."
+    ],
+    "expect": "`Wrote 7 docs to .../rag/docs`, and seven names, from `autopay.md` to `security.md`. The checker reports 7 docs of 63 to 89 words. It finds no duplicates, footers, tables or old versions: a clean set to index."
+   },
+   "body": "A folder of pages is not enough for a search. Nina needs one sentence from one page, and the bot must find it. In w05d5, retrieval was a sort over scored chunks. The bot has no chunks and no scores yet.\n\nIn this lesson, you build two programs. Ingest is the offline job that turns the docs into a saved index. The other program searches that index. In w05d7, you add the prompt and the answer.\n\nThe Better RAG section, the Evals section and the capstone build on these files, so keep the names exactly:\n\n- `rag/make_docs.py` writes 7 short help docs for Acme BillPay, a fake product, into `rag/docs/`.\n- `rag/ingest.py` turns those docs into a saved index in `rag/index/`.\n- `rag/retrieve.py` embeds a question, and returns the top-k chunks with their scores.\n\nSet up like this:\n\n1. Put `rag/` at the repo root, next to the `llm.py` that you built in w03d1.\n2. Run every file from the repo root with `uv run python -m rag.<name>`. The `-m` flag puts the current folder on the import path of Python, so `from llm import embed` finds `llm.py`.\n3. Check that `nomic-embed-text` is present. The setup lesson, w00s, pulled it. numpy is already in the starter project.\n\nIngest is only as good as the folder that it reads. So look at the docs first, and index them after that.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.5"
+  },
+  {
+   "h": "Ingest writes the index",
+   "q": "How do seven pages become an index?",
+   "next": "How does the search know which model made the vectors?",
+   "refs": [
+    {
+     "title": "Embeddings, Ollama docs",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "kind": "docs"
+    },
+    {
+     "title": "nomic-embed-text-v1.5, Hugging Face",
+     "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Build the index and check its shape",
+    "minutes": 4,
+    "steps": [
+     "Save `rag/ingest.py`, and run `uv run python -m rag.ingest`.",
+     "Check the saved matrix with the line below."
+    ],
+    "expect": "`Indexed 27 chunks, 768 dims, model=nomic-embed-text`, then `(27, 768) float32 [1. 1. 1.]`: one row per chunk, and every row has length 1. A value like `0.99999994` is float rounding.",
+    "code": {
+     "lang": "bash",
+     "title": "check the saved vectors",
+     "src": "uv run python -c \"import numpy as np; m = np.load('rag/index/vectors.npy'); print(m.shape, m.dtype, np.linalg.norm(m, axis=1)[:3])\"\n",
+     "run": ""
+    }
+   },
+   "body": "Ingest does the slow work one time, before Nina asks. `ingest.py` does these steps, in this order:\n\n1. Read each `.md` file in `rag/docs/`.\n2. Cut it at every `##` heading, one chunk per section.\n3. Split each section over 800 characters, about 200 tokens, into pieces with 100 characters of overlap.\n4. Start the text of each chunk with a header: \"Doc title > Heading\".\n5. Add the `search_document: ` prefix that `nomic-embed-text` expects.\n6. Embed in batches of 32 texts per request. The 27 chunks go in one request, instead of 27.\n7. Normalize every vector to length 1, so that search is one dot product.\n8. Save the three index files.\n\nThe saved index has these files:\n\n| File | What it holds |\n|---|---|\n| `vectors.npy` | One row per chunk, in the file format of numpy for an array |\n| `chunks.json` | The chunk id, such as `late-fees.md#2` (the file name plus its position), the text, and where it came from |\n| `meta.json` | The settings |\n\nThe rows of `vectors.npy` and the items of `chunks.json` are in the same order, so row 5 belongs to item 5. That is how a score finds its text.",
+   "steps": [
+    5,
+    6
+   ],
+   "still": "6.8"
+  },
+  {
+   "h": "One file names the model",
+   "q": "How does the search know which model made the vectors?",
+   "next": "How does the bot find the right chunk for Nina?",
+   "refs": [
+    {
+     "title": "Embeddings, Ollama docs",
+     "url": "https://docs.ollama.com/capabilities/embeddings",
+     "kind": "docs"
+    },
+    {
+     "title": "The Best Way to Use Text Embeddings Portably is With Parquet and Polars, Max Woolf",
+     "url": "https://minimaxir.com/2025/02/embeddings-parquet/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Break the index on purpose",
+    "minutes": 4,
+    "steps": [
+     "Save `rag/retrieve.py` from the Code section.",
+     "Run the first line below. It cuts the saved vectors to 512 numbers, as if another model built them.",
+     "Run the search on the second line, and read the error.",
+     "Rebuild with `uv run python -m rag.ingest`, and search again."
+    ],
+    "expect": "`ValueError: Question vector has 768 dims, index has 512. Rebuild the index.` A loud stop, instead of quiet nonsense. After the rebuild, the search works again.",
+    "code": {
+     "lang": "bash",
+     "title": "fake a model mix-up",
+     "src": "uv run python -c \"import numpy as np; m = np.load('rag/index/vectors.npy'); np.save('rag/index/vectors.npy', m[:, :512])\"\nuv run python -m rag.retrieve \"late fee\"\n",
+     "run": ""
+    }
+   },
+   "body": "The search reads the name of the model from `meta.json`. Without this file, you can mix up two models, and no error comes. Two models can both return 768 numbers. But each model lays out meaning its own way, so the scores are noise (w05d3). This silent mix-up is the worst bug in a RAG bot.\n\nSo ingest writes down what built the index:\n\n- the embedding provider and the model name\n- the vector size\n- the document prefix and the query prefix\n- the number of chunks\n\n`retrieve.py` reads the provider and the query prefix from this file. It also checks that each question vector has the same size as the index. If the sizes differ, it stops with a clear error that tells you to rebuild.\n\n**Read the model and the prefixes from the index, never from the environment.**",
+   "steps": [
+    7,
+    10
+   ],
+   "still": "9.5"
+  },
+  {
+   "h": "Search on each question",
+   "q": "How does the bot find the right chunk for Nina?",
+   "next": "Is a plain file enough, or do you need a database?",
+   "refs": [
+    {
+     "title": "Embeddings similarity threshold, S Anand",
+     "url": "https://www.s-anand.net/blog/embeddings-similarity-threshold/",
+     "kind": "read"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look at what search returns",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m rag.retrieve \"Can you waive my late fee?\"`.",
+     "Look at the same hits as Python data, with the line below."
+    ],
+    "expect": "Four scored lines marked `keep` or `drop`, with `late-fees.md > Courtesy waiver` near the top. The second line prints how many hits passed `MIN_SCORE`, and the keys of one hit: `['heading', 'id', 'score', 'source', 'text']`. An `IndexError` means that no hit passed `MIN_SCORE`. The task tunes it.",
+    "code": {
+     "lang": "bash",
+     "title": "one hit as data",
+     "src": "uv run python -c \"from rag.retrieve import retrieve; hits = retrieve('Can you waive my late fee?'); print(len(hits), sorted(hits[0]))\"\n",
+     "run": ""
+    }
+   },
+   "body": "The bot gives every chunk a score for the question of Nina, and it keeps the best ones. `retrieve.py` loads the index once, when Python imports it. For each question, it runs the steps from w05d5:\n\n1. Embed the question with the model and the query prefix of the index.\n2. Normalize it.\n3. Score every chunk with `VECTORS @ q`, one dot product per row.\n4. Keep the top 4, then drop each hit below `MIN_SCORE`.\n\nA hit is a chunk that made the cut. Each hit is one plain dict with the id, the source, the heading, the text and the score. The prompt of w05d7 needs nothing more.\n\n`MIN_SCORE` starts at 0.5, which is only a guess for `nomic-embed-text`. Tune it in the task: ask on-topic and off-topic questions, note the best score of each one, and set the cut between the two groups.",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "11.6"
+  },
+  {
+   "h": "A file is enough here",
+   "q": "Is a plain file enough, or do you need a database?",
+   "next": "The bot now finds the page about the waiver, but it has no words for Nina. In w05d7, it reads the chunks and writes the answer, with its source.",
+   "refs": [
+    {
+     "title": "The Best Way to Use Text Embeddings Portably is With Parquet and Polars, Max Woolf",
+     "url": "https://minimaxir.com/2025/02/embeddings-parquet/",
+     "kind": "read"
+    },
+    {
+     "title": "The Rise and Fall of the Vector DB Category, Latent Space",
+     "url": "https://latent.space/p/the-rise-and-fall-of-the-vector-db/",
+     "kind": "listen"
+    }
+   ],
+   "try": {
+    "title": "Time the search and size the index",
+    "minutes": 2,
+    "steps": [
+     "Time one search over every chunk with the first line below.",
+     "Check the size of the saved index with the second line."
+    ],
+    "expect": "A few microseconds per loop (2 usec on our test machine), and about 100K on disk. At this size, a database server has nothing to speed up.",
+    "code": {
+     "lang": "bash",
+     "title": "time and size",
+     "src": "uv run python -m timeit -s \"from rag.retrieve import VECTORS; q = VECTORS[0]\" \"VECTORS @ q\"\ndu -sh rag/index\n",
+     "run": ""
+    }
+   },
+   "body": "A numpy file is enough for seven docs. They make 27 chunks: 27 × 768 numbers × 4 bytes is about 83 KB. A numpy matrix searches them exactly in microseconds, and there is no server to run. [Max Woolf makes the same case](https://minimaxir.com/2025/02/embeddings-parquet/) for small sets of embeddings.\n\nThe `retrieve()` function hides the storage. A move to pgvector or Oracle later changes that one file, and nothing that calls it. The lesson w05d4 showed both databases.\n\nThe index is a snapshot of the docs, and `retrieve.py` never reads the docs themselves. If you change the late fee in a doc, the bot still finds the old text. A rebuild is cheap: delete `rag/index/`, and run ingest again.\n\n**Run ingest again after every doc edit.**",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "14.7"
+  }
+ ],
+ "analogy": "Ingest is the index at the back of a book, written before anyone reads the book: slow, careful work, done once. Retrieval is a reader who looks something up in that index, and turns straight to the right pages. The picture stops in one place. A book index matches exact words, and retrieval matches meaning, so it can also bring back a page that only sounds related.",
+ "diagram": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"ingest.py chunks, embeds and normalizes docs into an index; retrieve.py embeds a question and scores it against the index\"><text class=\"ts\" x=\"8\" y=\"22\" font-size=\"11\" text-anchor=\"start\">ingest.py (once)</text><rect class=\"bx\" x=\"8\" y=\"32\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">docs/*.md</text><line class=\"ln\" x1=\"106\" y1=\"54\" x2=\"118\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"122\" y=\"32\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Chunk</text><line class=\"ln\" x1=\"196\" y1=\"54\" x2=\"208\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"212\" y=\"32\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"248\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Embed</text><line class=\"ln\" x1=\"286\" y1=\"54\" x2=\"298\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"302\" y=\"32\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"354\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Normalize</text><line class=\"ln\" x1=\"408\" y1=\"54\" x2=\"420\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"424\" y=\"32\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"468\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">index/</text><text class=\"ts\" x=\"8\" y=\"122\" font-size=\"11\" text-anchor=\"start\">retrieve.py (per question)</text><rect class=\"bx\" x=\"8\" y=\"132\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"106\" y1=\"154\" x2=\"118\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"122\" y=\"132\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"182\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Embed query</text><line class=\"ln\" x1=\"244\" y1=\"154\" x2=\"256\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"260\" y=\"132\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"320\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Dot product</text><line class=\"ln\" x1=\"382\" y1=\"154\" x2=\"420\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"424\" y=\"132\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"468\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Top k</text><line class=\"lnd\" x1=\"440\" y1=\"78\" x2=\"352\" y2=\"128\" marker-end=\"url(#ar)\"/></svg>",
+ "diagram_caption": "`ingest.py` builds the index once. `retrieve.py` embeds each question, and scores it against the saved vectors.",
+ "worked": {
+  "title": "Trace one doc through ingest",
+  "steps": [
+   {
+    "say": "Start with `late-fees.md`. It has a `# Late fees` title and four `##` sections, all under 800 characters. So it becomes four chunks, with no fixed-size split."
+   },
+   {
+    "say": "Look at the third chunk as `chunks.json` saves it. The header line makes it stand alone, and the id lets you replace the chunks of this doc later.",
+    "code": "{\"id\": \"late-fees.md#2\", \"source\": \"late-fees.md\", \"heading\": \"Courtesy waiver\",\n \"text\": \"Late fees > Courtesy waiver\\nYou can ask us to waive one late fee every 12 months. ...\"}\n",
+    "lang": "json"
+   },
+   {
+    "say": "Before the embed call, ingest adds the document prefix. The prefix goes only into the text sent to the model. The saved text stays clean for the prompt.",
+    "code": "search_document: Late fees > Courtesy waiver\nYou can ask us to waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\n",
+    "lang": "text"
+   },
+   {
+    "say": "The model returns 768 numbers. Ingest divides them by their length, and the result becomes row 14 of `vectors.npy`. Row 14 lines up with item 14 in `chunks.json`, because ingest reads the files in sorted order."
+   },
+   {
+    "say": "At search time, \"Can you waive my late fee?\" gets the `search_query: ` prefix, and retrieve normalizes it. We expect its dot product with row 14 to be among the highest, so this chunk comes back near the top."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/make_docs.py",
+   "src": "# rag/make_docs.py\n\"\"\"Write 7 short help docs for Acme BillPay, a FAKE bill-payment product.\nEvery rule, fee and time below is made up for practice.\nRun from the repo root: uv run python -m rag.make_docs\n\"\"\"\nfrom pathlib import Path\n\nDOCS_DIR = Path(__file__).parent / \"docs\"\n\nDOCS = {\n    \"autopay.md\": \"\"\"# AutoPay\n## Turning AutoPay on\nGo to Settings > AutoPay and pick a bank account. AutoPay starts with your next statement.\n## Amount options\nPay the minimum due, the full statement balance, or a fixed amount from $25 to $5,000.\n## When AutoPay runs\nAutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before.\n## Turning AutoPay off\nTurn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run.\n\"\"\",\n    \"payment-methods.md\": \"\"\"# Payment methods\n## Bank account\nPay from a US checking or savings account. Bank payments are free.\n## Debit card\nDebit card payments post faster but cost $3 per payment.\n## Not accepted\nYou cannot pay with another credit card, a gift card, or cash.\n## Adding a bank account\nWe send two small test deposits. Enter both amounts in the app to confirm the account. This takes 1 to 2 business days.\n\"\"\",\n    \"cutoff-times.md\": \"\"\"# Cutoff times\n## Same-day posting\nPayments made before 8 pm Eastern on a business day post the same day.\n## After the cutoff\nPayments made after 8 pm Eastern, or on weekends and bank holidays, post the next business day.\n## On-time rule\nA payment is on time if it posts by 11:59 pm Eastern on the due date.\n## Available credit\nAfter a bank payment, your available credit can take up to 3 business days to update.\n\"\"\",\n    \"late-fees.md\": \"\"\"# Late fees\n## When a late fee applies\nIf at least the minimum due has not posted by the due date, we charge a late fee.\n## Fee amount\nThe late fee is $30.\n## Courtesy waiver\nYou can ask us to waive one late fee every 12 months. Go to Help > Fees > Request a waiver.\n## Credit reporting\nWe report a payment as late to credit bureaus only when it is 30 or more days past due.\n\"\"\",\n    \"scheduled-payments.md\": \"\"\"# Scheduled payments\n## Scheduling ahead\nYou can schedule a one-time payment up to 60 days ahead.\n## Editing or cancelling\nEdit or cancel a scheduled payment in Activity > Scheduled until 8 pm Eastern the business day before it runs. A payment marked Processing cannot be changed.\n## Limits\nEach payment can be from $1 to $10,000. You can make up to 3 payments a day.\n## Duplicate check\nIf you submit two payments for the same amount on the same day, we ask you to confirm the second one.\n\"\"\",\n    \"failed-payments.md\": \"\"\"# Failed payments\n## Why payments fail\nYour bank can return a payment for low funds, a closed account, or wrong account details.\n## Returned payment fee\nA returned payment costs $25, and the payment amount is added back to your balance.\n## AutoPay after a return\nIf an AutoPay payment is returned, AutoPay is paused. Fix the bank account, then turn AutoPay back on.\n## No automatic retry\nWe do not retry a returned payment. Make a new payment from a working account.\n\"\"\",\n    \"security.md\": \"\"\"# Security\n## Card numbers\nThe app shows only the last 4 digits of your card. Support will never ask for your full card number or PIN.\n## New devices\nSigning in on a new device needs a one-time code sent by text or email.\n## Suspicious payments\nIf you see a payment you did not make, lock your card in Settings > Security and call support.\n\"\"\",\n}\n\nDOCS_DIR.mkdir(exist_ok=True)\nfor name, text in DOCS.items():\n    (DOCS_DIR / name).write_text(text, encoding=\"utf-8\")\nprint(f\"Wrote {len(DOCS)} docs to {DOCS_DIR}\")\n",
+   "run": "uv run python -m rag.make_docs"
+  },
+  {
+   "lang": "python",
+   "title": "rag/ingest.py",
+   "src": "# rag/ingest.py\n\"\"\"Load the markdown docs, chunk them by heading, embed the chunks, save the index.\nRun from the repo root (where llm.py lives): uv run python -m rag.ingest\n\"\"\"\nimport json\nimport os\nfrom pathlib import Path\n\nimport numpy as np\n\nfrom llm import embed\n\nHERE = Path(__file__).parent\nDOCS_DIR = HERE / \"docs\"\nINDEX_DIR = HERE / \"index\"\nEMBED_PROVIDER = os.getenv(\"EMBED_PROVIDER\", \"ollama\")   # \"ollama\" or \"openai\"\nEMBED_MODEL = {\"ollama\": \"nomic-embed-text\", \"openai\": \"text-embedding-3-small\"}[EMBED_PROVIDER]  # what embed() calls\nDOC_PREFIX = \"search_document: \" if EMBED_PROVIDER == \"ollama\" else \"\"   # nomic needs task prefixes\nQUERY_PREFIX = \"search_query: \" if EMBED_PROVIDER == \"ollama\" else \"\"    # saved for retrieve.py\nMAX_CHARS = 800   # split a section only if it is longer than this\nOVERLAP = 100     # characters shared by neighbouring pieces of a long section\nBATCH = 32        # texts per embedding request\n\n\ndef split_long(text):\n    \"\"\"Fixed-size split with overlap. Used only for long sections.\"\"\"\n    if len(text) <= MAX_CHARS:\n        return [text]\n    step = MAX_CHARS - OVERLAP\n    return [text[i:i + MAX_CHARS] for i in range(0, len(text) - OVERLAP, step)]\n\n\ndef chunk_markdown(path):\n    \"\"\"One chunk per '## ' section. Each chunk text starts with 'Doc title > Heading'.\"\"\"\n    title, heading, body, chunks = path.stem, \"Intro\", [], []\n    lines = path.read_text(encoding=\"utf-8\").splitlines() + [\"## END\"]   # fake heading flushes the last section\n    for line in lines:\n        if line.startswith(\"# \"):\n            title = line[2:].strip()\n        elif line.startswith(\"## \"):\n            text = \"\\n\".join(body).strip()\n            if text:\n                for piece in split_long(text):\n                    chunks.append({\"id\": f\"{path.name}#{len(chunks)}\", \"source\": path.name,\n                                   \"heading\": heading, \"text\": f\"{title} > {heading}\\n{piece}\"})\n            heading, body = line[3:].strip(), []\n        else:\n            body.append(line)\n    return chunks\n\n\ndef main():\n    chunks = [c for path in sorted(DOCS_DIR.glob(\"*.md\")) for c in chunk_markdown(path)]\n    texts = [DOC_PREFIX + c[\"text\"] for c in chunks]\n    vectors = []\n    for i in range(0, len(texts), BATCH):\n        vectors += embed(texts[i:i + BATCH], provider=EMBED_PROVIDER)\n\n    matrix = np.array(vectors, dtype=np.float32)\n    matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)   # unit length, so dot product = cosine\n\n    INDEX_DIR.mkdir(exist_ok=True)\n    np.save(INDEX_DIR / \"vectors.npy\", matrix)\n    (INDEX_DIR / \"chunks.json\").write_text(json.dumps(chunks, indent=1), encoding=\"utf-8\")\n    meta = {\"embed_provider\": EMBED_PROVIDER, \"embed_model\": EMBED_MODEL, \"dims\": int(matrix.shape[1]),\n            \"doc_prefix\": DOC_PREFIX, \"query_prefix\": QUERY_PREFIX, \"chunks\": len(chunks)}\n    (INDEX_DIR / \"meta.json\").write_text(json.dumps(meta, indent=1), encoding=\"utf-8\")\n    print(f\"Indexed {len(chunks)} chunks, {matrix.shape[1]} dims, model={EMBED_MODEL}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python -m rag.ingest"
+  },
+  {
+   "lang": "python",
+   "title": "rag/retrieve.py",
+   "src": "# rag/retrieve.py\n\"\"\"Find the chunks closest to a question.\nTry it from the repo root: uv run python -m rag.retrieve \"When does AutoPay run?\"\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\n\nfrom llm import embed\n\nINDEX_DIR = Path(__file__).parent / \"index\"\nTOP_K = 4\nMIN_SCORE = 0.5   # starting guess for nomic-embed-text. Tune it on your own scores (see the task).\n\nif not (INDEX_DIR / \"vectors.npy\").exists():\n    sys.exit(\"No index yet. Run: uv run python -m rag.ingest\")\n\nVECTORS = np.load(INDEX_DIR / \"vectors.npy\")\nCHUNKS = json.loads((INDEX_DIR / \"chunks.json\").read_text(encoding=\"utf-8\"))\nMETA = json.loads((INDEX_DIR / \"meta.json\").read_text(encoding=\"utf-8\"))\nPROVIDER = META[\"embed_provider\"]       # always search with the model that built the index\nQUERY_PREFIX = META[\"query_prefix\"]     # and with the matching query prefix\n\n\ndef retrieve(question, k=TOP_K, min_score=MIN_SCORE):\n    \"\"\"Return up to k chunks, best first. Each is a dict with id, source, heading, text, score.\"\"\"\n    q = np.array(embed([QUERY_PREFIX + question], provider=PROVIDER)[0], dtype=np.float32)\n    if q.shape[0] != VECTORS.shape[1]:   # a different model slipped in: fail loudly, not silently\n        raise ValueError(f\"Question vector has {q.shape[0]} dims, index has {VECTORS.shape[1]}. Rebuild the index.\")\n    q /= np.linalg.norm(q)\n    scores = VECTORS @ q                 # one cosine similarity per chunk (higher = closer)\n    best = np.argsort(-scores)[:k]\n    return [{**CHUNKS[i], \"score\": float(scores[i])} for i in best if scores[i] >= min_score]\n\n\nif __name__ == \"__main__\":\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    print(f\"Question: {question}  (index: {META['embed_model']}, {META['dims']} dims)\")\n    for hit in retrieve(question, min_score=-1.0):   # show every top-k score, even weak ones\n        verdict = \"keep\" if hit[\"score\"] >= MIN_SCORE else \"drop\"\n        print(f\"  {hit['score']:.3f}  {verdict}  {hit['source']} > {hit['heading']}\")\n",
+   "run": "uv run python -m rag.retrieve \"When does AutoPay run?\""
+  }
+ ],
+ "kotlin": "In LangChain4j, one builder runs the whole ingest for you. `InMemoryEmbeddingStore` can save itself to a JSON file, which does the job of `rag/index/`. The recursive splitter cuts by size, and it ignores headings. You also add the nomic prefix yourself. For a database, `PgVectorEmbeddingStore` with `useIndex` left off does exact search, which suits a few thousand chunks. Check the current LangChain4j docs.\n\n```kotlin\nval docs = FileSystemDocumentLoader.loadDocuments(Path.of(\"rag/docs\"))\nval model = OllamaEmbeddingModel.builder()\n    .baseUrl(\"http://localhost:11434\")\n    .modelName(\"nomic-embed-text\")\n    .build()\nval store = InMemoryEmbeddingStore<TextSegment>()\n\nEmbeddingStoreIngestor.builder()\n    .documentSplitter(DocumentSplitters.recursive(800, 100))\n    .embeddingModel(model)\n    .embeddingStore(store)\n    .build()\n    .ingest(docs)\n\nstore.serializeToFile(Path.of(\"rag/index/store.json\"))\n```",
+ "mistake": "The usual mistake: you build the index with one embedding provider, and search with another, for example after a change to an environment variable. At best, you get a size error. At worst, you get silent nonsense. That is why ingest writes `meta.json`, and retrieve takes the model and the prefix from it.",
+ "tie_in": "Ingest is a batch job, like a nightly statement run. It is idempotent, and it runs off the request path, so you can run it again from scratch. In production, you can run it as a Temporal workflow, with the embedding calls in activities that retry on their own.",
+ "task": {
+  "title": "Build and test the index",
+  "steps": [
+   "Create a `rag/` folder at the repo root, and save the three files in it.",
+   "Check that `ollama list` shows `nomic-embed-text`. If it does not, run `make models`.",
+   "Run `uv run python -m rag.make_docs`, and read two of the docs that it wrote.",
+   "Run `uv run python -m rag.ingest`. Check that it reports 27 chunks and 768 dimensions.",
+   "Open `rag/index/chunks.json`, and read five chunks. Each one must make sense alone.",
+   "Open `rag/index/meta.json`, and find the model name and both prefixes.",
+   "Run `uv run python -m rag.retrieve \"When does AutoPay run?\"`, and check that `autopay.md` is near the top.",
+   "Ask three questions for other docs, and one off-topic question, such as \"Who won the 1998 World Cup?\" Note each best score.",
+   "Set `MIN_SCORE` in `rag/retrieve.py` between your off-topic and on-topic best scores.",
+   "Commit your work: `git add -A && git commit -m \"w05d6\"`."
+  ],
+  "hints": [
+   "Far more or fewer than 27 chunks means that the heading split went wrong. Look at how the code handles lines that start with `## `.",
+   "If an on-topic question loses its doc after you set `MIN_SCORE`, the cut is too high. Write down both groups of scores before you choose."
+  ],
+  "done_when": "On-topic questions show their doc as `keep`, and the off-topic question shows only `drop`."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate what `ingest.py` saves, and why `retrieve.py` reads `meta.json`.",
+  "answer": "Ingest cuts each doc at its headings, and starts every chunk with a title and heading line. It embeds the chunks in batches, and saves the normalized vectors next to the chunk texts. It also writes a `meta.json` that records the model and its prefixes. Retrieve reads the model and the query prefix from `meta.json`, so it always embeds questions the same way as the chunks. It also checks the vector size, and stops with an error on a mismatch."
+ },
+ "recap": [
+  "Ingest is offline: load, chunk by heading, add a header and a prefix, embed, normalize, save.",
+  "The index is three files: `vectors.npy`, `chunks.json` and `meta.json`.",
+  "`meta.json` pins the embedding model and the prefixes, and retrieve reads them from there.",
+  "Retrieve: embed the question, take the dot product, keep the top 4, then apply the `MIN_SCORE` cut.",
+  "Numpy plus JSON is enough for a small doc set, and easy to rebuild."
+ ],
+ "check": [
+  {
+   "q": "Why does `ingest.py` save the embedding model and the prefixes in `meta.json`?",
+   "options": [
+    "So the chat model can read them and name its sources correctly",
+    "So numpy loads the vectors faster on the next run",
+    "So search embeds questions the same way that built the index",
+    "Because Ollama reads it to pick the default model"
+   ],
+   "answer": 2,
+   "why": "Questions and chunks must share one model and matching prefixes, and `meta.json` is the record of both."
+  },
+  {
+   "q": "You edit `late-fees.md` to change the fee. What must you run before the bot sees the change?",
+   "options": [
+    "`uv run python -m rag.ingest`",
+    "Nothing, because retrieve reads the docs on every call",
+    "Restart Ollama",
+    "Raise `TOP_K`"
+   ],
+   "answer": 0,
+   "why": "The index is a snapshot of the docs, so you must rebuild it after an edit."
+  },
+  {
+   "q": "You add a 2,000-character section to `autopay.md`. With `MAX_CHARS = 800` and `OVERLAP = 100`, how many chunks does that section become?",
+   "options": [
+    "2",
+    "4",
+    "1",
+    "3"
+   ],
+   "answer": 3,
+   "why": "A piece starts every 700 characters, at 0, 700 and 1,400, so the section becomes three chunks."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Your numpy index is right for this bot. Here is what changes when it moves into a database, so that you know the path.\n\nThe table needs a few more columns than the vector:\n\n- a chunk id as the primary key, such as `late-fees.md#2`\n- the source file and the heading, for citations and to delete the chunks of one doc\n- the name and version of the embedding model, so that mixed vectors are easy to find\n- the vector itself, typed by size: `vector(768)` in pgvector, or `VECTOR(768, FLOAT32)` in Oracle\n\nUpdates happen one document at a time. When `late-fees.md` changes, delete its rows and insert the new ones in one transaction. Readers never see half a document. This is the main thing that a database gives you over a rebuilt file.\n\nA model change is a full migration:\n\n1. Write the new vectors into a new column or table.\n2. Test them.\n3. Switch the reads.\n\nNever compare old vectors with new vectors.\n\nIngestion also maps neatly onto Temporal, which you know well:\n\n- A workflow lists the changed files.\n- One activity per file parses the file and chunks it.\n- A batched embedding activity calls the model, with retries for rate limits.\n- An upsert activity writes rows with a deterministic id as the key.\n\nBuild that id from a hash of the chunk id and the model version. Then a retry or a second run writes the same rows, and no duplicates. The embedding call must sit in an activity. It is a network call that can fail, and it must not run in workflow code.\n\nOn the JVM, Quarkus Easy RAG has a related trick. [Its `reuse-embeddings` setting](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) saves embeddings to a file, so a restart does not embed everything again. It is off by default."
+ },
+ "sources": [
+  {
+   "title": "RAG tutorial: ingestion (LangChain4j)",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  },
+  {
+   "title": "Embeddings (Ollama docs)",
+   "url": "https://docs.ollama.com/capabilities/embeddings"
+  },
+  {
+   "title": "Easy RAG (Quarkus LangChain4j)",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w03d1",
+   "idea": "`llm.py` is the shared helper of the course, at the repo root. Its functions, such as `chat()` and `embed()`, call the models for you."
+  },
+  {
+   "id": "w05d2",
+   "idea": "Chunking cuts docs into short pieces. A header line with the doc title and the heading lets each chunk make sense alone."
+  },
+  {
+   "id": "w05d3",
+   "idea": "`nomic-embed-text` needs `search_document: ` before chunks and `search_query: ` before questions. Every vector is normalized to length 1."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Retrieval is a sort: score every chunk against the question, keep the top k, and drop each one below a minimum score."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What the seven help pages look like",
+   "How ingest builds the index",
+   "Why one file names the model",
+   "How the search keeps the best four chunks",
+   "Why a file is enough here"
+  ],
+  "steps": [
+   {
+    "t": "Seven pages to search",
+    "sec": 0,
+    "b": "Nina asks the help bot: can you waive my late fee? Seven short help pages are in a folder, and one of them has the answer. But the bot has no index yet, so it cannot search the pages.",
+    "c": [
+     "tip",
+     "Tip",
+     "Look at the pages before you index them. The index is only as good as the folder."
+    ]
+   },
+   {
+    "t": "Ingest writes the index",
+    "sec": 1,
+    "b": "A job called ingest cuts the pages at their headings, into 27 chunks. An embedding model turns each chunk into a row of 768 numbers. Ingest saves all the rows one time, before Nina asks.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Rows and texts are in the same order, so a score finds its text."
+    ]
+   },
+   {
+    "t": "One file names the model",
+    "sec": 2,
+    "b": "Next to the rows, ingest saves a small file with the name of the model. If a different model reads the question, no error comes, but the scores are noise. So the search takes the model from this file, and the scores are true.",
+    "c": [
+     "next",
+     "Rule",
+     "Read the model from the index, never from the environment."
+    ]
+   },
+   {
+    "t": "Search on each question",
+    "sec": 3,
+    "b": "Now Nina asks again, and the same model turns her question into numbers. The bot compares them with all 27 rows, and each row gets a score. It keeps the best four, and it drops each one below the minimum score. The chunk about the courtesy waiver is one of them.",
+    "c": [
+     "warn",
+     "Watch for",
+     "The first minimum score is only a guess. Tune it with your own questions."
+    ]
+   },
+   {
+    "t": "A file is enough here",
+    "sec": 4,
+    "b": "All the rows are about 83 KB, and one search takes microseconds. A database has nothing to speed up here, so it can wait. But the index is a copy, and after an edit it still has the old text. So run ingest again after every edit of a page.",
+    "c": [
+     "next",
+     "Rule",
+     "Run ingest again after every edit of a page."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Nina asks the help bot of Acme BillPay: \"Can you waive my late fee?\" One of seven help pages has the answer. But the bot has no index yet, so it cannot search them.",
+ "video": "w05d6-concept"
+}

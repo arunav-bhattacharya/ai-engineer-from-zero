@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "The cases that shaped it",
+   "text": "Keep this question in mind for the whole lesson. You improve a prompt until it scores twenty out of twenty. How much better is it? ...\n\nPicture a teammate on a Friday afternoon, tuning the triage prompt of the helper. A message lands in the wrong queue, so they add a line. Another one fails, so they add another line. By five o'clock, the prompt scores twenty out of twenty on the twenty messages in front of them. Victory. Weekend.\n\nMonday morning, the queues look exactly as messy as before.\n\nWhat happened? The prompt learned the twenty messages, not the job. One of the changes simply pasted exact phrases from the failures into the prompt. And those exact phrases never come back. On new messages, the tuned prompt scores thirteen. The old prompt also scores thirteen.\n\nSo in this lesson, we run prompt experiments that resist this trap. Three separate sets of cases, a cap on rounds and cost, and a person who signs off on the release. Our model is a stand-in: real code that follows the prompt literally. So every result repeats, and every failure has a reason."
+  },
+  {
+   "title": "Three splits, three jobs",
+   "text": "Sixty cases, three sets of twenty. And each set has exactly one job.\n\nThe tuning set is your workbench. Read every failure, change the prompt, run again. As often as you like.\n\nThe selection set picks between finalists. But here you see scores only, never the failing messages. Why so strict? Because the moment you read a failing message, it shapes your next edit. You cannot unread it. So that set quietly becomes a tuning set.\n\nAnd the final set stays sealed. It opens once, when a winner exists and a decision is due. Many rounds of selection tune the prompt too, one small choice at a time. The final set is the one judge that nothing trained.\n\nIn the lab, the seal is code. Open the final set twice in one round, and the run stops with an error. It also prints a hash of the set, so a reviewer can check that nobody swapped the cases."
+  },
+  {
+   "title": "A margin, a round limit, a budget",
+   "text": "Before the first run, we set three limits.\n\nFirst, a margin. A finalist must beat the current prompt by two cases on selection. With twenty cases, one flip is just noise. I do not want a coin toss shipping to production.\n\nSecond, a round limit. Three rounds at most. Each round, we read more failures and make more choices based on selection scores. Do that long enough, and the selection set tunes the prompt as surely as the tuning set does.\n\nThird, a budget. One dollar for the whole experiment, at an illustrative price per case. The check runs before every scoring call. So the experiment refuses to start a call it cannot pay for, instead of discovering the bill afterwards.\n\nOne round costs about thirty cents in the lab. Three prompts on tuning and selection, two on the final set. Cheap here. With a real model and real volumes, the same rule saves real money."
+  },
+  {
+   "title": "No improvement is a result",
+   "text": "Round two tries two ideas. One rewords the winning prompt in a friendlier tone. The other drops the line that says: answer other when unsure.\n\nThe friendly tone ties at nineteen. The other change falls to sixteen. Neither beats the current prompt by the margin.\n\nSo the round records: no improvement. The current prompt stays.\n\nNow, you may feel that the afternoon went to waste. It did not. Write it down as carefully as a win. It tells the team two useful things. Tone does not matter for this task. And the other line earns its place. The next person does not spend an afternoon on the same two ideas.\n\nAnd notice what the round did not do. It did not open the final set. No finalist, no decision. The seal stays closed for a round that needs it."
+  },
+  {
+   "title": "Approval and rollback",
+   "text": "A winner on the sealed set still does not ship itself. Without an approver, the run stops at: awaiting approval. The old prompt stays live. A person reads the scores, the changes and the cost, and puts their name on the release.\n\nAfter the release, we keep watching. A canary check runs the new prompt and the old one on six newer messages. And customers now write things like: please refund my late fee.\n\nAnd now the twist. The new prompt learned refund as a sign of a dispute. So it sends five of the six to the wrong queue. The old prompt gets four right. The drop is bigger than the margin, so the run rolls back to the old prompt.\n\nThe rollback is the safe first move, not the fix. The fix goes through the same path: the canary messages join the tuning set, and a new candidate walks through all three sets.\n\nThe moral of the story: the cases that shaped a prompt cannot judge it. Keep three sets apart, set your limits first, record honest no-improvement results, and always keep a way back."
+  }
+ ]
+}

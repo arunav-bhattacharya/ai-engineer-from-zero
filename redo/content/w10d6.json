@@ -1,0 +1,474 @@
+{
+ "id": "w10d6",
+ "title": "Serving behind an API (FastAPI, Quarkus)",
+ "minutes": 45,
+ "goal": "By the end, you can serve a bot over HTTP, stream its answer, report a failure after the 200, and give retries to one layer.",
+ "guess": {
+  "q": "Your streaming endpoint sent HTTP 200 and the first 8 chunks. Then the model connection drops. What status does the client see?",
+  "options": [
+   "A 502, because the server changes the status when the model fails",
+   "A 500, sent as a new response on the same connection",
+   "Still 200, so the failure must come as an event in the stream",
+   "No status at all, because the client never gets the headers"
+  ],
+  "answer": 2,
+  "why": "The status line goes out with the headers, before the first event. On our test Mac a stream cut after 8 chunks still said 200, and only the error event told the client."
+ },
+ "terms": [
+  {
+   "term": "SSE (Server-Sent Events)",
+   "plain": "A plain HTTP format in which a server sends named text events on one open response."
+  },
+  {
+   "term": "Time to first token",
+   "plain": "How long the user waits before the first word of the reply appears."
+  },
+  {
+   "term": "In-band error",
+   "plain": "An error sent inside the stream as an event, because the status code already went out."
+  },
+  {
+   "term": "Request id",
+   "plain": "A unique id for one request, logged on both sides, so that you can find the request later."
+  },
+  {
+   "term": "Retry owner",
+   "plain": "The one layer that decides whether to retry a failed call, so that retries do not multiply."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Two endpoints, one bot",
+   "q": "Mia waits for her answer. How does she see the first words sooner?",
+   "body": "Send her the answer piece by piece. `w10/app_lesson6.py` does this with FastAPI, a Python web framework. It has two endpoints, and `GET /health` returns the provider and the model:\n\n| Endpoint | What it returns | For whom | Time on our test Mac |\n|---|---|---|---|\n| `POST /ask/stream` | The answer in pieces, as Server-Sent Events (SSE) | A person | First word after 57 ms |\n| `POST /ask` | The whole answer as one JSON object | Other services, tests, and output checks from Guardrails | Full answer after 2.1 s |\n\nWe measured with qwen3.5:4b and a question for a six-step answer. The server sends `reasoning_effort=\"none\"`, so the model does not think first. With thinking on, the first word came after 28 to 45 s.\n\nThe rules of any API apply here too:\n\n1. A Pydantic model checks the input. An empty question, or one over 2,000 characters, gets a 422 before any model call.\n2. Each request gets a 12-character request id. The server logs it and returns it.\n3. The model clients time out after 30 s with no data, also in the middle of a stream.\n\nThe server calls the model clients directly, not through `llm.py`, because a web server needs async calls. With them, one server waits on many replies at the same time. The provider, the model and your key still come from `llm.py`. The default is Ollama, with no key.\n\nThe bot has no docs yet, so it makes up its answers. In four runs it said that AutoPay runs daily, every 15 days, every 30 days, and on the 1st. It gets the help docs in w10d8.",
+   "refs": [
+    {
+     "title": "Server-Sent Events (FastAPI docs)",
+     "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "wait",
+    "title": "The stream shows the first word in 57 ms, and the JSON endpoint waits for the whole answer",
+    "lead": "One question, three times on each endpoint.",
+    "caption": "Medians of three runs on our test Mac, qwen3.5:4b. Your times can be different."
+   },
+   "try": {
+    "title": "Call both endpoints with curl",
+    "minutes": 5,
+    "steps": [
+     "Start the server and leave it on: `uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8000`. Open a second Terminal tab.",
+     "Ask the JSON endpoint: `curl -s localhost:8000/ask -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\"}'`.",
+     "Send an empty question, and print only the status: `curl -s -o /dev/null -w '%{http_code}\\n' localhost:8000/ask -H 'Content-Type: application/json' -d '{\"question\": \"\"}'`."
+    ],
+    "expect": "A JSON object with `answer` and a 12-character `request_id`, then `422`. On our test Mac a warm answer took 0.3 to 2.5 s, and its text changed from run to run. The 422 comes from Pydantic, before any model call."
+   },
+   "next": "What does one streamed answer look like on the wire?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "5.4"
+  },
+  {
+   "h": "One answer, many events",
+   "q": "What does one streamed answer look like on the wire?",
+   "body": "One stream is one HTTP response with the type `text/event-stream`. Each event is a few text lines and a blank line. The answer for Mia had a start event, 23 token events and a done event:\n\n```text\nHTTP/1.1 200 OK\ncontent-type: text/event-stream; charset=utf-8\ncache-control: no-cache\nx-accel-buffering: no\n\nevent: start\ndata: {\"request_id\": \"decaab436154\"}\n\nevent: token\ndata: \"Auto\"\n```\n\n[FastAPI has SSE since version 0.135.0](https://fastapi.tiangolo.com/tutorial/server-sent-events/), and the labs use 0.162.0. Set `response_class=EventSourceResponse` and `yield` one `ServerSentEvent` for each event:\n\n| Field | What it holds |\n|---|---|\n| `event` | A name for the client, such as `token` or `error` |\n| `data` | The content. FastAPI always encodes it as JSON |\n| `raw_data` | Text that goes out unchanged, such as `[DONE]` |\n| `id` and `retry` | For a client that reconnects |\n\nFastAPI also sets two headers. `no-cache` stops caches from storing the stream, and `X-Accel-Buffering: no` tells Nginx not to buffer it. After 15 s with no event, FastAPI sends a `: ping` comment, so a proxy keeps the connection open.\n\nIf Mia closes the page, the server must stop the model, because each token costs time or money. On our test Mac, a full answer took 19.7 s and 861 token events. When the client left after 20 events, Ollama ended that request at 0.47 s.\n\nThe `finally` block in `tokens()` closes the model stream. A copy without it also stopped, because FastAPI cancels the task. Keep the block, so the close does not depend on the framework.",
+   "refs": [],
+   "fig": {
+    "id": "wire",
+    "title": "One stream is a 200, three headers and named events",
+    "lead": "The real response to one question, from the top.",
+    "caption": "From `curl -sN -i` on our test Mac. The 23 token events are one row here."
+   },
+   "try": {
+    "title": "Stream from FastAPI with curl",
+    "minutes": 4,
+    "steps": [
+     "With the server on, run `curl -sN -i localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\"}'`. The `-N` flag prints each event when it arrives.",
+     "Read the headers first, then the events.",
+     "Run the client: `uv run python w10/client.py \"When does AutoPay run?\"; echo \"exit $?\"`."
+    ],
+    "expect": "`HTTP/1.1 200 OK` with `content-type: text/event-stream; charset=utf-8`, `cache-control: no-cache` and `x-accel-buffering: no`. Then `event: start` with the request id, 18 to 40 `event: token` lines, and `event: done` with `data: [DONE]`. The client prints the request id and the answer, then `exit 0`."
+   },
+   "next": "The model stops in the middle of an answer. How does Mia find out?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "7.6"
+  },
+  {
+   "h": "Failed after the 200",
+   "q": "The model stops in the middle of an answer. How does Mia find out?",
+   "body": "When the model stops in the middle, the server must tell Mia inside the stream. The status line goes out with the headers, before the first event. So a later failure cannot become a 5xx, as it does on a JSON endpoint.\n\n`w10/cut_proxy.py` stands between the server and Ollama, and it cuts each answer after 8 chunks. The client got this:\n\n1. `HTTP/1.1 200 OK` and a start event with the request id.\n2. Eight token events: \"AutoPay runs automatically at the end of\".\n3. An error event: \"The answer stopped early. Please retry.\", with the same request id.\n\nThe server log had the same id: `request abe73532db54 failed mid-stream: APIConnectionError('Connection error.')`. The access log still says 200. So the server needs two events:\n\n- `error`, from the `except` branch, with a short message and the request id.\n- `done`, at the end of each good stream.\n\nA stream with neither `done` nor `error` is also a failure, because a dropped connection looks like that. `w10/client.py` reads the stream as a web page does. It prints the error and exits with code 1.\n\nA paid API fails the same way. [The streaming docs of Claude](https://platform.claude.com/docs/en/build-with-claude/streaming) say that an `overloaded_error` can arrive in the event stream. Without a stream, the same error is an HTTP 529.\n\nThe docs also describe a recovery for plain text. Send a new request with the partial text and an instruction to continue. Tool use and thinking blocks cannot be partly recovered, so retry the whole call.",
+   "refs": [
+    {
+     "title": "Streaming messages (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "cut",
+    "title": "The client gets 200 in both failures, and only the error event tells it",
+    "lead": "Two failures of one request, as the client saw them.",
+    "caption": "Left: `OLLAMA_URL` points at a closed port. Right: `cut_proxy.py` cuts the answer after 8 chunks. Both on our test Mac."
+   },
+   "try": {
+    "title": "Cut a stream on purpose",
+    "minutes": 6,
+    "steps": [
+     "Start the proxy: `uv run uvicorn w10.cut_proxy:app --host 127.0.0.1 --port 8002`.",
+     "In a new tab, start a second server behind it: `OLLAMA_URL=http://localhost:8002/v1 uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8001`.",
+     "Stream from it: `curl -sN -i localhost:8001/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\"}'`.",
+     "Read it with the client: `BOT_API=http://localhost:8001 uv run python w10/client.py; echo \"exit $?\"`. Find its request id in the log of the second server."
+    ],
+    "expect": "Still `HTTP/1.1 200 OK`. Then `event: start`, 8 token events, and `event: error` with \"The answer stopped early. Please retry.\" and the same request id. The client prints a part of the answer, `[error] The answer stopped early. Please retry.` and `exit 1`. The log says `failed mid-stream: APIConnectionError('Connection error.')`."
+   },
+   "next": "A failed answer needs a second try. Which layer makes it?",
+   "steps": [
+    10,
+    13
+   ],
+   "still": "11.8"
+  },
+  {
+   "h": "One layer retries",
+   "q": "A failed answer needs a second try. Which layer makes it?",
+   "body": "Give retries to one layer only, because two layers multiply their calls. The SDKs `anthropic` and `openai` both make 2 retries by default. The outer loop in our test stands in for Temporal, which also retries a failed activity.\n\n`w10/retry_count.py` counts the calls of one request. A fake API on your Mac answers each call with 529. With one attempt, the SDK default made 3 calls in 1.2 s, and `max_retries=0` made 1. With 5 outer attempts, the default made 15 calls in 7.0 s, and `max_retries=0` made 5.\n\nThe [default policy of Temporal](https://docs.temporal.io/encyclopedia/retry-policies) has no limit on attempts. So inside an activity, set the SDK to `max_retries=0`, and give Temporal a `maximum_attempts`. The lesson Durable agents with Temporal shows the activity.\n\nNot every error is worth a retry. The Anthropic SDK retries a 408, a 409, a 429 and each 5xx, and it obeys `retry-after`. [The errors page of Claude](https://platform.claude.com/docs/en/api/errors) gives these codes:\n\n| Code | What to do |\n|---|---|\n| 429 `rate_limit_error` | Wait and retry. At the monthly spend cap it has no `retry-after`, and a retry fails again |\n| 529 `overloaded_error` | The API is busy. Retry with backoff |\n| 500 `api_error`, 504 `timeout_error` | Retry a few times. Do not retry a 500 when `x-should-retry` is `false` |\n| 413 `request_too_large` | Do not retry. The request is too big |\n\nLog the `request-id` header of each Claude response next to your own request id. Support asks for it.",
+   "refs": [
+    {
+     "title": "Errors (Claude API docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "kind": "docs"
+    },
+    {
+     "title": "Retry policies (Temporal docs)",
+     "url": "https://docs.temporal.io/encyclopedia/retry-policies",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "retries",
+    "title": "Two retry layers multiply: 5 outer attempts of 3 SDK tries make 15 calls",
+    "lead": "Model calls for one request, when the API stays busy.",
+    "caption": "From `w10/retry_count.py` on our test Mac. A fake API answers each call with 529, so no call leaves the Mac."
+   },
+   "try": {
+    "title": "Count the calls of one request",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w10/retry_count.py`. It starts a fake API on your Mac that always answers 529.",
+     "Read the four lines. Multiply the SDK attempts by the outer attempts, and compare with the third line."
+    ],
+    "expect": "3, 1, 15 and 5 model calls. The SDK makes 1 call and 2 retries for each outer attempt, so 5 outer attempts make 15 calls. On our test Mac the third line took 7.0 s, because the SDK waits about 0.4 s and then 0.8 s between its tries."
+   },
+   "next": "Your team also runs Quarkus. Does the same design work there?",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.2"
+  },
+  {
+   "h": "The same rule on Quarkus",
+   "q": "Your team also runs Quarkus. Does the same design work there?",
+   "body": "The same design works on Quarkus: the error must travel inside the stream. We did not run Quarkus for this lesson, so the names below come from the docs.\n\nThe endpoint is a REST method that returns a Mutiny `Multi`, a stream of items. The [Quarkus REST guide](https://quarkus.io/guides/rest#streaming-support) gives the pieces:\n\n- `@Produces(MediaType.SERVER_SENT_EVENTS)` makes the method an SSE endpoint.\n- `@RestStreamElementType(MediaType.APPLICATION_JSON)` sends each item as JSON.\n- `Multi<OutboundSseEvent>` as the return type gives named events.\n- `RestMulti` lets you set headers and the status code.\n\nA Quarkus LangChain4j AI service can return `Multi<String>`, token by token ([AI services docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)). So the REST method only maps tokens to events.\n\n**Exception mappers do not run on a streamed response**, because a part of it can already be written. So the `ExceptionMapper` that makes your tidy JSON errors stays silent.\n\nRecover inside the `Multi`, as `app_lesson6.py` does inside its generator. `onFailure().recoverWithItem(...)` turns the failure into one last item. The client then gets that item and the completion signal, say the [Mutiny docs](https://smallrye.io/smallrye-mutiny/latest/tutorials/handling-failures/). The Kotlin box below has this line in `AskResource`.",
+   "refs": [
+    {
+     "title": "Streaming support (Quarkus REST guide)",
+     "url": "https://quarkus.io/guides/rest#streaming-support",
+     "kind": "docs"
+    },
+    {
+     "title": "AI services (Quarkus LangChain4j docs)",
+     "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Handling failures (Mutiny docs)",
+     "url": "https://smallrye.io/smallrye-mutiny/latest/tutorials/handling-failures/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "mapper",
+    "title": "On a Quarkus stream only the Multi speaks, so recover inside it",
+    "lead": "The same failure, with and without a recovery item.",
+    "caption": "From the Quarkus REST guide and the Mutiny docs. Not run in this lesson."
+   },
+   "try": {
+    "title": "Stream SSE from Quarkus (not run in this lesson)",
+    "minutes": 6,
+    "steps": [
+     "Start dev mode in the app from the \"Set up your Mac\" lesson: `cd ~/code/hello-kotlin && quarkus dev`.",
+     "Copy `w10/kotlin/TickResource.kt` below to `src/main/kotlin/org/acme/`, and run `curl -N localhost:8080/ticks`.",
+     "Set `FAIL = true`, save, and run the curl again.",
+     "Add `.onFailure().recoverWithItem { e -> \"error: ${e.message}\" }` as the last line of the chain. Save, and run the curl once more."
+    ],
+    "expect": "We did not run this code. From the code and the docs: first `token 0` to `token 4`, then `done`. With `FAIL = true`, the Multi fails after `token 2`, and no exception mapper runs. With the recovery line, the last event is `error: model overloaded`, and then the stream ends.",
+    "code": {
+     "lang": "kotlin",
+     "title": "w10/kotlin/TickResource.kt",
+     "src": "// src/main/kotlin/org/acme/TickResource.kt in ~/code/hello-kotlin (from the \"Set up your Mac\" lesson)\npackage org.acme\n\nimport io.smallrye.mutiny.Multi\nimport jakarta.ws.rs.GET\nimport jakarta.ws.rs.Path\nimport jakarta.ws.rs.Produces\nimport jakarta.ws.rs.core.MediaType\nimport org.jboss.resteasy.reactive.RestStreamElementType\nimport java.time.Duration\n\nconst val FAIL = false      // step 3: set it to true, save, and curl again\n\n@Path(\"/ticks\")\nclass TickResource {\n    @GET\n    @Produces(MediaType.SERVER_SENT_EVENTS)\n    @RestStreamElementType(MediaType.TEXT_PLAIN)\n    fun ticks(): Multi<String> = Multi.createFrom().ticks().every(Duration.ofMillis(300))\n        .select().first(5)\n        .map { n -> if (FAIL && n == 3L) throw IllegalStateException(\"model overloaded\") else \"token $n\" }\n        .onCompletion().continueWith(\"done\")\n}\n",
+     "run": "curl -N localhost:8080/ticks   (with quarkus dev on in ~/code/hello-kotlin)"
+    }
+   },
+   "next": "The review in w10d7 joins all layers of this section in one small file. Then w10d8 puts a chat page with sources on this stream.",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "17.7"
+  }
+ ],
+ "analogy": "Streaming a reply is like a live radio report of a match. You hear each moment when it happens, and you do not wait for the report in the paper.\n\nIf the signal drops, the station cannot take back what you heard. It can only come back on air and say that the signal dropped. That is the error event.\n\nThe analogy breaks in one place. A listener notices silence, and a program does not. So each stream ends with a done event or an error event.",
+ "diagram": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The model streams text to the app, the app streams named events to the client, and an error arrives after the 200 status\">\n<text class=\"ts\" x=\"151\" y=\"40\" font-size=\"11\" text-anchor=\"middle\">text deltas</text>\n<text class=\"ts\" x=\"371\" y=\"40\" font-size=\"11\" text-anchor=\"middle\">SSE events</text>\n<rect class=\"bx\" x=\"8\" y=\"50\" width=\"72\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"44\" y=\"75\" font-size=\"13\" text-anchor=\"middle\">model</text>\n<line class=\"ln\" x1=\"80\" y1=\"70\" x2=\"222\" y2=\"70\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"224\" y=\"50\" width=\"80\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"264\" y=\"75\" font-size=\"13\" text-anchor=\"middle\">app.py</text>\n<line class=\"ln\" x1=\"304\" y1=\"70\" x2=\"438\" y2=\"70\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"440\" y=\"50\" width=\"72\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"476\" y=\"75\" font-size=\"13\" text-anchor=\"middle\">client</text>\n<rect class=\"bxg\" x=\"96\" y=\"116\" width=\"64\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"128\" y=\"137\" font-size=\"13\" text-anchor=\"middle\">start</text>\n<line class=\"ln\" x1=\"160\" y1=\"132\" x2=\"174\" y2=\"132\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"176\" y=\"116\" width=\"64\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"208\" y=\"137\" font-size=\"13\" text-anchor=\"middle\">token</text>\n<line class=\"ln\" x1=\"240\" y1=\"132\" x2=\"254\" y2=\"132\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"256\" y=\"116\" width=\"64\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"288\" y=\"137\" font-size=\"13\" text-anchor=\"middle\">token</text>\n<line class=\"ln\" x1=\"320\" y1=\"132\" x2=\"334\" y2=\"132\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxo\" x=\"336\" y=\"116\" width=\"64\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"368\" y=\"137\" font-size=\"13\" text-anchor=\"middle\">error</text>\n<text class=\"ts\" x=\"128\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">200 sent here</text>\n<text class=\"ts\" x=\"368\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">still 200</text>\n</svg>",
+ "diagram_caption": "The 200 goes out with the first event, so a later failure arrives as an error event inside the same stream.",
+ "worked": {
+  "title": "Follow a stream that fails after 8 chunks",
+  "steps": [
+   {
+    "say": "The server runs behind `cut_proxy.py`. A user asks \"When does AutoPay run?\" through `/ask/stream`. The start event carries the request id, and the 200 goes out with the headers.",
+    "code": "HTTP/1.1 200 OK\ncontent-type: text/event-stream; charset=utf-8\n\nevent: start\ndata: {\"request_id\": \"abe73532db54\"}\n",
+    "lang": "text"
+   },
+   {
+    "say": "Ollama streams the first chunks, and the server sends each one as a token event. The user sees the answer start.",
+    "code": "event: token\ndata: \"Auto\"\n\nevent: token\ndata: \"Pay\"\n\nevent: token\ndata: \" runs\"\n",
+    "lang": "text"
+   },
+   {
+    "say": "After 8 chunks the proxy drops the connection. The OpenAI client raises an error inside the token loop. The status cannot change now, so the `except` branch logs the id and sends an error event.",
+    "code": "proxy log:   ConnectionAbortedError: cut_proxy: cut after 8 chunks\nserver log:  ERROR:    request abe73532db54 failed mid-stream: APIConnectionError('Connection error.')\nto client:   event: error\n             data: {\"message\": \"The answer stopped early. Please retry.\", \"request_id\": \"abe73532db54\"}\n",
+    "lang": "text"
+   },
+   {
+    "say": "A second run goes through the client. It prints the part that arrived, then the error, and it exits with code 1. A script can tell this run from a good one.",
+    "code": "$ BOT_API=http://localhost:8001 uv run python w10/client.py \"When does AutoPay run?\"; echo \"exit $?\"\n[request d1015dca9195]\nAutoPay runs daily, processing payments at\n[error] The answer stopped early. Please retry.\nexit 1\n",
+    "lang": "text"
+   },
+   {
+    "say": "Now choose the retry. A dropped connection is worth one retry from the client. This reply is plain text with no tools, so a retry of the whole question costs little. Keep that retry in one layer only.",
+    "code": "",
+    "lang": ""
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w10/app_lesson6.py",
+   "src": "# w10/app_lesson6.py: the first version of w10/app.py, from w10d6, kept for reference (w10d8 grew w10/app.py).\n# Needs FastAPI 0.135.0 or newer for fastapi.sse (uv add fastapi uvicorn).\n# Run from the repo root: uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8000\nimport logging\nimport os\nimport uuid\nfrom collections.abc import AsyncIterable\n\nimport anthropic\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom openai import AsyncOpenAI\nfrom pydantic import BaseModel, Field\n\nimport llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there\n\nPROVIDER = llm.PROVIDER                             # \"ollama\" (the default, no key) or \"claude\" (your own key); \"lmstudio\" also works\nif PROVIDER not in (\"ollama\", \"lmstudio\", \"claude\"):\n    raise SystemExit(\"app_lesson6.py serves LLM_PROVIDER=ollama, lmstudio or claude.\")\nMODEL = os.getenv(\"LLM_MODEL\") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama\nOLLAMA_URL = llm.local_url()   # OLLAMA_URL with or without /v1, as in the Dockerfile (LMSTUDIO_URL with LLM_PROVIDER=lmstudio)\nSYSTEM = \"You help users of a fake bill-payment app called Acme BillPay. Be brief.\"\nTIMEOUT = 30.0      # seconds; the clients apply it to each read, so a stalled stream fails too\n\nlog = logging.getLogger(\"uvicorn.error\")\nollama = AsyncOpenAI(base_url=OLLAMA_URL, api_key=\"ollama\", timeout=TIMEOUT, max_retries=1)\n# llm.api_key reads ANTHROPIC_API_KEY or asks for it, hidden. No line here prints or saves it.\nclaude = anthropic.AsyncAnthropic(api_key=llm.api_key(\"claude\"), timeout=TIMEOUT,\n                                  max_retries=2) if PROVIDER == \"claude\" else None\napp = FastAPI()\n\n\nclass Ask(BaseModel):\n    question: str = Field(min_length=1, max_length=2000)    # FastAPI answers 422 if this fails\n\n\nasync def tokens(question):\n    \"\"\"Yield the reply piece by piece from the chosen provider.\"\"\"\n    msgs = [{\"role\": \"user\", \"content\": question}]\n    if PROVIDER == \"claude\":\n        async with claude.messages.stream(model=MODEL, max_tokens=512,\n                                          system=SYSTEM, messages=msgs) as stream:\n            async for text in stream.text_stream:\n                yield text\n        return\n    # reasoning_effort=\"none\" turns thinking off. On our test Mac, with it on, the first word came 28 to 45 s late.\n    stream = await ollama.chat.completions.create(\n        model=MODEL, messages=[{\"role\": \"system\", \"content\": SYSTEM}] + msgs, stream=True,\n        reasoning_effort=\"none\")\n    try:\n        async for chunk in stream:\n            if chunk.choices and chunk.choices[0].delta.content:\n                yield chunk.choices[0].delta.content\n    finally:\n        await stream.close()     # we are done or the caller left: stop generating (and paying)\n\n\n@app.get(\"/health\")\nasync def health():\n    return {\"ok\": True, \"provider\": PROVIDER, \"model\": MODEL}\n\n\n@app.post(\"/ask\")\nasync def ask(body: Ask):\n    rid = uuid.uuid4().hex[:12]\n    try:\n        text = \"\".join([t async for t in tokens(body.question)])\n    except Exception as e:\n        log.error(\"request %s failed: %r\", rid, e)\n        raise HTTPException(status_code=502, detail=f\"The model failed. Please retry. (request {rid})\")\n    return {\"answer\": text, \"request_id\": rid}\n\n\n@app.post(\"/ask/stream\", response_class=EventSourceResponse)\nasync def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:\n    rid = uuid.uuid4().hex[:12]\n    yield ServerSentEvent(data={\"request_id\": rid}, event=\"start\")\n    try:\n        async for text in tokens(body.question):\n            yield ServerSentEvent(data=text, event=\"token\")\n    except Exception as e:      # the status was already 200, so the error must travel as an event\n        log.error(\"request %s failed mid-stream: %r\", rid, e)\n        yield ServerSentEvent(data={\"message\": \"The answer stopped early. Please retry.\",\n                                    \"request_id\": rid}, event=\"error\")\n        return\n    yield ServerSentEvent(raw_data=\"[DONE]\", event=\"done\")\n",
+   "run": "uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8000   (LLM_PROVIDER=claude uses your own key)"
+  },
+  {
+   "lang": "python",
+   "title": "w10/client.py",
+   "src": "# w10/client.py: read the bot's SSE stream the way a web page would, including the error event.\n# Run: uv run python w10/client.py \"When does AutoPay run?\"      (BOT_API=http://localhost:8001 for another port)\nimport json\nimport os\nimport sys\n\nimport httpx\n\nURL = os.getenv(\"BOT_API\", \"http://localhost:8000\") + \"/ask/stream\"\n\n\ndef main(question):\n    event = None\n    with httpx.stream(\"POST\", URL, json={\"question\": question}, timeout=60) as r:\n        r.raise_for_status()                    # a 422 or 5xx before the stream starts lands here\n        for line in r.iter_lines():\n            if line.startswith(\"event:\"):\n                event = line.split(\":\", 1)[1].strip()\n            elif line.startswith(\"data:\"):\n                data = line.split(\":\", 1)[1].strip()\n                if event == \"start\":\n                    print(f\"[request {json.loads(data)['request_id']}]\")\n                elif event == \"token\":\n                    print(json.loads(data), end=\"\", flush=True)\n                elif event == \"error\":\n                    print(f\"\\n[error] {json.loads(data)['message']}\")\n                    return 1\n                elif event == \"done\":\n                    print()\n                    return 0\n    print(\"\\n[error] the stream ended without a done event\")     # a dropped connection looks like this\n    return 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(\" \".join(sys.argv[1:]) or \"When does AutoPay run?\"))\n",
+   "run": "uv run python w10/client.py \"When does AutoPay run?\""
+  },
+  {
+   "lang": "python",
+   "title": "w10/cut_proxy.py",
+   "src": "# w10/cut_proxy.py: stand between w10/app_lesson6.py and Ollama, and cut each streamed answer after CUT_AFTER chunks.\n# It gives you a model that fails halfway, after the 200, on your own Mac. No key, no paid call.\n# Run from the repo root, in three tabs:\n#   uv run uvicorn w10.cut_proxy:app --host 127.0.0.1 --port 8002\n#   OLLAMA_URL=http://localhost:8002/v1 uv run uvicorn w10.app_lesson6:app --host 127.0.0.1 --port 8001\n#   BOT_API=http://localhost:8001 uv run python w10/client.py\nimport os\n\nimport httpx\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import StreamingResponse\n\nimport llm\n\nUPSTREAM = os.getenv(\"UPSTREAM\") or llm.local_root()          # Ollama (LM Studio with LLM_PROVIDER=lmstudio)\nCUT_AFTER = int(os.getenv(\"CUT_AFTER\", \"8\"))                    # data chunks that get through\n\napp = FastAPI()\nclient = httpx.AsyncClient(base_url=UPSTREAM, timeout=60)\n\n\nasync def cut(lines, limit):\n    \"\"\"Pass the SSE lines through, and raise after `limit` data lines, as a dropped model connection does.\"\"\"\n    n = 0\n    async for line in lines:\n        if line.startswith(\"data:\"):\n            n += 1\n            if n > limit:\n                raise ConnectionAbortedError(f\"cut_proxy: cut after {limit} chunks\")\n        yield line + \"\\n\"\n\n\n@app.post(\"/v1/chat/completions\")\nasync def chat(request: Request):\n    req = client.build_request(\"POST\", \"/v1/chat/completions\", content=await request.body(),\n                               headers={\"content-type\": \"application/json\"})\n    upstream = await client.send(req, stream=True)\n\n    async def body():\n        try:\n            async for piece in cut(upstream.aiter_lines(), CUT_AFTER):\n                yield piece\n        finally:\n            await upstream.aclose()     # stop the model too\n\n    return StreamingResponse(body(), status_code=upstream.status_code,\n                             media_type=upstream.headers.get(\"content-type\"))\n",
+   "run": "uv run uvicorn w10.cut_proxy:app --host 127.0.0.1 --port 8002"
+  },
+  {
+   "lang": "python",
+   "title": "w10/retry_count.py",
+   "src": "# w10/retry_count.py: count how many model calls one request makes when the model API stays busy (529).\n# A fake API on your Mac answers each call, so no key and no paid call. The outer loop stands in for the\n# activity retries of Temporal (Durable agents with Temporal), which come on top of the SDK's own retries.\n# Run from the repo root: uv run python w10/retry_count.py\nimport json\nimport threading\nimport time\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nimport anthropic\n\nHITS = []\n\n\nclass Busy(BaseHTTPRequestHandler):\n    def do_POST(self):\n        self.rfile.read(int(self.headers.get(\"content-length\", 0)))\n        HITS.append(time.perf_counter())\n        body = json.dumps({\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}}).encode()\n        self.send_response(529)\n        self.send_header(\"content-type\", \"application/json\")\n        self.send_header(\"content-length\", str(len(body)))\n        self.end_headers()\n        self.wfile.write(body)\n\n    def log_message(self, *args):\n        pass\n\n\ndef start(port=0):\n    server = ThreadingHTTPServer((\"127.0.0.1\", port), Busy)\n    threading.Thread(target=server.serve_forever, daemon=True).start()\n    return server\n\n\ndef count(url, max_retries=None, outer_attempts=1):\n    \"\"\"Return the model calls that one request made: SDK attempts times outer attempts.\"\"\"\n    HITS.clear()\n    extra = {} if max_retries is None else {\"max_retries\": max_retries}\n    client = anthropic.Anthropic(base_url=url, api_key=\"fake-key-for-a-fake-api\", **extra)\n    for _ in range(outer_attempts):\n        try:\n            client.messages.create(model=\"any\", max_tokens=8, messages=[{\"role\": \"user\", \"content\": \"hi\"}])\n        except anthropic.APIStatusError:\n            pass\n    return len(HITS)\n\n\nif __name__ == \"__main__\":\n    server = start()\n    url = f\"http://127.0.0.1:{server.server_port}\"\n    for label, retries, outer in [(\"SDK default, no outer retry\", None, 1), (\"SDK max_retries=0\", 0, 1),\n                                  (\"SDK default, 5 outer attempts\", None, 5), (\"max_retries=0, 5 outer attempts\", 0, 5)]:\n        t0 = time.perf_counter()\n        print(f\"{label:34} {count(url, retries, outer):3} model calls  {time.perf_counter() - t0:4.1f} s\")\n    server.shutdown()\n",
+   "run": "uv run python w10/retry_count.py"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_serving.py",
+   "src": "# tests/test_serving.py: the first served bot (w10/app_lesson6.py), the proxy that cuts a stream, and the retry count.\n# Every model call is faked, so the tests need no Ollama, no key and no money.\nimport asyncio\nimport json\n\nimport pytest\nfrom fastapi.testclient import TestClient\n\nfrom w10 import app_lesson6, cut_proxy, retry_count\n\n\n@pytest.fixture\ndef client(monkeypatch):\n    async def fake_tokens(question):\n        for piece in [\"AutoPay \", \"runs \", \"monthly.\"]:\n            yield piece\n    monkeypatch.setattr(app_lesson6, \"tokens\", fake_tokens)\n    return TestClient(app_lesson6.app)\n\n\ndef events(client, question=\"When does AutoPay run?\"):\n    out, event = [], None\n    with client.stream(\"POST\", \"/ask/stream\", json={\"question\": question}) as r:\n        assert r.status_code == 200\n        for line in r.iter_lines():\n            if line.startswith(\"event:\"):\n                event = line.split(\":\", 1)[1].strip()\n            elif line.startswith(\"data:\"):\n                out.append((event, line.split(\":\", 1)[1].strip()))\n    return out\n\n\ndef test_stream_is_start_tokens_done(client):\n    got = events(client)\n    assert [e for e, _ in got] == [\"start\", \"token\", \"token\", \"token\", \"done\"]\n    assert len(json.loads(got[0][1])[\"request_id\"]) == 12\n    assert got[-1] == (\"done\", \"[DONE]\")\n\n\ndef test_failure_after_tokens_is_an_error_event_with_the_same_id(client, monkeypatch):\n    async def broken(question):\n        yield \"AutoPay \"\n        raise ConnectionError(\"model went away\")\n    monkeypatch.setattr(app_lesson6, \"tokens\", broken)\n    got = events(client)\n    assert [e for e, _ in got] == [\"start\", \"token\", \"error\"]\n    assert json.loads(got[-1][1])[\"request_id\"] == json.loads(got[0][1])[\"request_id\"]\n\n\ndef test_json_endpoint_and_its_errors(client, monkeypatch):\n    r = client.post(\"/ask\", json={\"question\": \"When does AutoPay run?\"})\n    assert r.status_code == 200 and r.json()[\"answer\"] == \"AutoPay runs monthly.\"\n    assert client.post(\"/ask\", json={\"question\": \"\"}).status_code == 422\n    assert client.post(\"/ask\", json={\"question\": \"x\" * 2001}).status_code == 422\n\n    async def broken(question):\n        raise ConnectionError(\"no model\")\n        yield\n    monkeypatch.setattr(app_lesson6, \"tokens\", broken)\n    assert client.post(\"/ask\", json={\"question\": \"When does AutoPay run?\"}).status_code == 502\n\n\ndef test_the_local_model_is_the_default():\n    assert app_lesson6.PROVIDER == app_lesson6.llm.local_runtime() and app_lesson6.claude is None   # Ollama, or LM Studio when chosen\n\n\ndef test_cut_passes_n_data_lines_then_raises():\n    async def lines():\n        for i in range(10):\n            yield f\"data: {i}\"\n            yield \"\"\n\n    async def run():\n        got = []\n        with pytest.raises(ConnectionAbortedError):\n            async for piece in cut_proxy.cut(lines(), 3):\n                got.append(piece)\n        return got\n\n    got = asyncio.run(run())\n    assert [p for p in got if p.startswith(\"data:\")] == [\"data: 0\\n\", \"data: 1\\n\", \"data: 2\\n\"]\n\n\ndef test_retries_multiply():\n    server = retry_count.start()\n    url = f\"http://127.0.0.1:{server.server_port}\"\n    try:\n        assert retry_count.count(url, max_retries=0) == 1\n        assert retry_count.count(url, max_retries=0, outer_attempts=5) == 5\n        assert retry_count.count(url, max_retries=1, outer_attempts=2) == 4\n    finally:\n        server.shutdown()\n",
+   "run": "uv run pytest tests/test_serving.py -q"
+  }
+ ],
+ "kotlin": "The streaming endpoint on Quarkus REST, in Kotlin. We did not run this code; the names come from the [Quarkus REST guide](https://quarkus.io/guides/rest#streaming-support), the [AI services docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) and the Mutiny docs. The AI service streams tokens as `Multi<String>`. The resource maps them to JSON items with a type field, and it ends with a `done` item. It recovers inside the stream, because exception mappers do not run on a streamed response. For long agent work, call the model from a Temporal activity with the SDK retries off, so Temporal is the only retry owner.\n\n```kotlin\n@RegisterAiService\ninterface BillPayBot {\n    @SystemMessage(\"You help users of a fake bill-payment app called Acme BillPay. Be brief.\")\n    fun chat(@UserMessage question: String): Multi<String>          // streams token by token\n}\n\ndata class Ask(val question: String)\ndata class Chunk(val type: String, val text: String, val requestId: String)\n\n@Path(\"/ask\")\nclass AskResource(private val bot: BillPayBot) {\n    @POST\n    @Path(\"/stream\")\n    @Produces(MediaType.SERVER_SENT_EVENTS)\n    @RestStreamElementType(MediaType.APPLICATION_JSON)\n    fun stream(body: Ask): Multi<Chunk> {\n        val rid = UUID.randomUUID().toString().take(12)\n        return bot.chat(body.question)\n            .map { Chunk(\"token\", it, rid) }\n            .onCompletion().continueWith(Chunk(\"done\", \"\", rid))\n            .onFailure().recoverWithItem { e ->                          // no exception mapper sees this\n                Log.error(\"request $rid failed mid-stream: ${e.message}\")\n                Chunk(\"error\", \"The answer stopped early. Please retry.\", rid)\n            }\n    }\n}\n```",
+ "mistake": "The usual mistake: a team trusts the status code of a stream. The 200 goes out before the first event. On our test Mac, a stream that the proxy cut after 8 chunks still logged 200.\n\nDo this instead:\n\n- Send each failure as an error event with the request id.\n- End each good stream with a done event.\n- Make each client treat a stream with no done event as a failure.",
+ "tie_in": "Your payment APIs already return request ids and retry with idempotency keys. Two things are new here: the error that travels inside a stream, and one retry owner when Temporal also retries.",
+ "task": {
+  "title": "Serve, cut and check your bot",
+  "steps": [
+   "Start `w10.app_lesson6:app`, call `/ask` with curl, and confirm a 422 for an empty question.",
+   "Run `w10/client.py`, then cut a stream with `w10/cut_proxy.py`. Confirm `exit 1` and the same request id in the log.",
+   "Stop the client with Ctrl+C in the middle of a long answer. Find the short request in the Ollama log.",
+   "Add `check_input` from `w10/guards.py` to both endpoints in a FastAPI dependency (`Depends`). Confirm a 400 for a card number.",
+   "Add a test for the 400 to `tests/test_serving.py`, run the tests, and commit: `git add -A && git commit -m \"Serve the bot\"`."
+  ],
+  "hints": [
+   "On our test Mac, a Homebrew install, the Ollama log is `/opt/homebrew/var/log/ollama.log`. Each request has one `[GIN]` line with its time.",
+   "Inside the streaming function a 400 is too late. On our test Mac that try gave a 200 with no events. A dependency runs before the response starts."
+  ],
+  "done_when": "A cut stream ends with an error event and `exit 1`, a card number gets a 400 before any model call, and the tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how your streaming endpoint reports a failure, and why it cannot return a 500. Name the done event.",
+  "answer": "The 200 goes out with the headers, before the first event, so the status cannot change after that. When the model fails in the middle, the server catches the error inside the stream and sends an error event with the request id. A good stream ends with a done event. The client treats a stream with neither done nor error as a dropped connection."
+ },
+ "recap": [
+  "Offer JSON for services and tests, and SSE for people who want the first words fast.",
+  "Check the input before the response starts: a 422 from Pydantic, a 400 from a dependency.",
+  "FastAPI sends SSE with no-cache and no-buffering headers, and a ping after 15 idle seconds.",
+  "After the 200, a failure travels as an error event. A good stream ends with a done event.",
+  "Close the model stream when the client leaves, so the model stops.",
+  "Give retries to one layer. Five outer attempts of three SDK tries make 15 calls."
+ ],
+ "check": [
+  {
+   "q": "You put a card check that raises `HTTPException(400)` inside your FastAPI streaming generator, before the first `yield`. What did the client get on our test Mac?",
+   "options": [
+    "A clean 400 with the JSON detail, because no event went out",
+    "A 200 with the SSE headers and then no events at all",
+    "A 422, because FastAPI changes each refusal into a validation error",
+    "The normal answer, because SSE routes skip that check"
+   ],
+   "answer": 1,
+   "why": "The response starts before the generator runs, so the 200 is out. The same check in a dependency gave a clean 400."
+  },
+  {
+   "q": "On Quarkus REST, your `ExceptionMapper` turns errors into tidy JSON. A model call fails halfway through a `Multi` stream. What reaches the client?",
+   "options": [
+    "The tidy JSON of the mapper, as the last event of the stream",
+    "A new attempt of the stream from the point where the model stopped",
+    "A 500 status code, sent when the stream breaks in the middle",
+    "Only what your Multi emits, because mappers do not run on streams"
+   ],
+   "answer": 3,
+   "why": "The REST guide says that exception mappers are not invoked on streamed responses, so recover inside the Multi."
+  },
+  {
+   "q": "A Temporal activity calls Claude through the SDK with default settings, with Temporal's default retry policy. The API answers 529 to each call. What is the risk?",
+   "options": [
+    "The retries multiply, and Temporal sets no limit on attempts",
+    "None, because Temporal turns off the retries of the SDK inside an activity",
+    "The workflow fails at the first 529, because activities do not retry by default",
+    "The SDK stops its own retries when Temporal starts a new attempt"
+   ],
+   "answer": 0,
+   "why": "In our count, 5 outer attempts of 3 SDK tries made 15 calls. Set max_retries=0 in the activity and let Temporal own the retries."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Interview question: \"How do you serve an LLM feature behind your API?\" A strong answer has five points:\n\n1. Two endpoints: JSON for services and tests, SSE for people.\n2. Checks before the response starts, and failures after it as error events.\n3. A request id on each call, logged next to the provider's `request-id`.\n4. One retry owner, with backoff, and no retry for a spend-cap 429.\n5. Read timeouts, and a model stream that closes when the client leaves.\n\nThen go deeper on reconnects. SSE has a resume method. Each event can carry an `id`, and a browser that reconnects sends the last id in a `Last-Event-ID` header. [FastAPI's SSE docs](https://fastapi.tiangolo.com/tutorial/server-sent-events/) show a handler that skips the events that the client has. A model cannot write the same words again, so a resume is hard for an LLM reply.\n\nA simple design keeps each finished reply for some minutes under its request id. A client that reconnects gets it in one piece.\n\nNext, load. One streamed reply holds a connection open for seconds; on our test Mac a long answer took 19.7 s. Count the open streams of each instance, and set a limit, so a burst of slow answers does not block your health checks. Behind a proxy, make the idle timeout longer than the longest gap between two events. The 15-second ping helps here.\n\nLast, the container. CI/CD: eval gates and deploy builds an image of the bot and runs it. Inside a container, `localhost` is the container itself, so the server reaches Ollama on your Mac at `host.docker.internal`."
+ },
+ "sources": [
+  {
+   "title": "Server-Sent Events (FastAPI docs)",
+   "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/"
+  },
+  {
+   "title": "Streaming messages (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  },
+  {
+   "title": "Errors (Claude API docs)",
+   "url": "https://platform.claude.com/docs/en/api/errors"
+  },
+  {
+   "title": "Retry policies (Temporal docs)",
+   "url": "https://docs.temporal.io/encyclopedia/retry-policies"
+  },
+  {
+   "title": "Streaming support (Quarkus REST guide)",
+   "url": "https://quarkus.io/guides/rest#streaming-support"
+  },
+  {
+   "title": "AI services (Quarkus LangChain4j docs)",
+   "url": "https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html"
+  },
+  {
+   "title": "Handling failures (Mutiny docs)",
+   "url": "https://smallrye.io/smallrye-mutiny/latest/tutorials/handling-failures/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w03d3",
+   "idea": "Streaming sends the model's reply in small pieces as the model writes it, as server-sent events (SSE) on one open HTTP response."
+  },
+  {
+   "id": "w03d5",
+   "idea": "A 429 means you hit a rate limit. Wait and retry, and wait longer after each failure. The <code>retry-after</code> header says how many seconds to wait."
+  },
+  {
+   "id": "w10d2",
+   "idea": "An output guardrail is a fast check on the model's reply, such as a scan for card numbers, before the user sees it."
+  },
+  {
+   "id": "w09d5",
+   "idea": "In Temporal, each step that touches the outside world, such as a model call, runs as an activity. Temporal retries a failed activity on its own."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a bot has a streaming endpoint and a JSON endpoint",
+   "What the events of one streamed answer are",
+   "How a failure after the 200 reaches the reader",
+   "Why retries in two layers multiply",
+   "Where the error goes on a Quarkus stream"
+  ],
+  "steps": [
+   {
+    "t": "Two endpoints, one bot",
+    "sec": 0,
+    "b": "Mia asks the help chat of her bill app: when does AutoPay run? The streaming endpoint shows her the first word after 57 ms. A billing service needs one full answer, so it waits 2.1 seconds.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Stream for people. Send one JSON object to services."
+    ]
+   },
+   {
+    "t": "One answer, many events",
+    "sec": 1,
+    "b": "Her answer is one response, and its first event carries a request id. Then 23 events carry the words, one small piece in each. A done event says that the answer is complete.",
+    "c": [
+     "tip",
+     "Rule",
+     "If the reader leaves, stop the model."
+    ]
+   },
+   {
+    "t": "Failed after the 200",
+    "sec": 2,
+    "b": "This time the connection to the model breaks after 8 pieces. The access log still says 200, because the status went out first. So the app sends Mia an error event with the request id.",
+    "c": [
+     "warn",
+     "The trap",
+     "A 200 on a stream says only that the stream started."
+    ]
+   },
+   {
+    "t": "One layer retries",
+    "sec": 3,
+    "b": "Now the model is busy, so the SDK in the app tries 3 times. Temporal starts the call 5 times, so the model gets 15 calls. Turn off the retries in the app, and 5 calls are left.",
+    "c": [
+     "warn",
+     "Rule",
+     "Two layers that retry multiply their calls. Give retries to one."
+    ]
+   },
+   {
+    "t": "The same rule on Quarkus",
+    "sec": 4,
+    "b": "On Quarkus, the endpoint also returns a stream of items. The model fails, but the error mapper does not run on a stream. So the stream itself sends Mia one last item with the error.",
+    "c": [
+     "next",
+     "Rule",
+     "Report the error inside the stream. This step comes from the docs, not from a run."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Mia asks the help chat of her bill app: \"When does AutoPay run?\" A few words appear, and then the answer stops. The server log says 200, so it does not show the failure.",
+ "video": "w10d6-concept"
+}

@@ -1,0 +1,63 @@
+# .github/workflows/checks.yml: source checks for the course repo.
+# It validates and tests only. It has no deploy step, no secrets and a read-only token.
+# Each step calls .github/ci/checks.sh, so you can run the same check on your Mac.
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      # Small checkout: no site build, no media, no sample folders. Full history, but blobs on demand.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            labs
+            redo/content
+            redo/pipeline
+            redo/videos
+            worker
+            .github
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.15"             # the uv that wrote uv.lock, so uv sync --locked agrees
+      - name: Source JSON parses
+        run: .github/ci/checks.sh json
+      - name: Lesson order, content files and prerequisites agree
+        run: .github/ci/checks.sh order
+      - name: Changed lessons pass the lesson lint
+        run: .github/ci/checks.sh lessons "$BASE"
+      - name: Quiz items are valid (key-length bias only warns)
+        run: .github/ci/checks.sh quiz
+      - name: Worker JavaScript parses
+        run: .github/ci/checks.sh js
+      - name: Dependency lock agrees with pyproject.toml
+        run: .github/ci/checks.sh lock
+      - name: Install from the lock
+        working-directory: labs
+        run: uv sync --locked
+      - name: Lint (syntax errors and undefined names)
+        run: .github/ci/checks.sh lint
+      - name: Offline tests (no key, no model, no network)
+        run: .github/ci/checks.sh tests
+      - name: Smoke evals with recorded replies
+        run: .github/ci/checks.sh smoke
+      - name: No whitespace errors in the change
+        run: .github/ci/checks.sh whitespace "$BASE"
+      - name: A fresh starter runs its first test with no key
+        run: |
+          out="$(mktemp -d)/starter"
+          labs/starter/export.sh "$out" --git
+          cd "$out" && env -u ANTHROPIC_API_KEY -u OPENAI_API_KEY sh -c 'uv sync --locked && uv run pytest tests -q'

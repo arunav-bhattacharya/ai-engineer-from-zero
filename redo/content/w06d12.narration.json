@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Two notes and one question",
+   "text": "A customer asks a simple question. Which bank settles the payments to Metro Water?\n\nYour notes have the answer. One note says that payments to Metro Water go through RiverPay. Another note says that RiverPay settles at Harbor Bank. Put them together, and you have it.\n\nBut look at the second note again. Does it name Metro Water? ... No. So a search for texts near the question has no reason to bring it.\n\nKeep one question in mind for this lesson. How does a system find a fact that does not look like the question?"
+  },
+  {
+   "title": "What vector search misses",
+   "text": "We tested it with one hundred and six short notes and twenty-four payees. All invented. Vector search gave the five nearest notes for each question.\n\nFor questions with one fact, it was perfect. For questions with two facts, it found both notes for ten of twenty-four.\n\nThen a small local model answered from these notes. Ten answers were right. Two named a wrong bank. And twelve said: not known. This answer is honest, but it does not help the customer.\n\nCan you simply send more notes? In this small world, yes. Twenty notes were enough when the question had a name. But a real company has more than eight networks."
+  },
+  {
+   "title": "Two tables make a graph",
+   "text": "Think of a help desk. It has a box of cards, and a whiteboard. On the whiteboard, a magnet for each name, and a line for each fact between two names.\n\nIn Postgres, the magnets are one table, and the lines are another. A magnet is an entity. A line is a link, and it has a type: paid through, or settles at. No new database.\n\nEach link keeps two more things. Its source note, and the dates when it is true. You will need both.\n\nWho writes the links? For text, a local model can do it. But code checks the reply. The type must be on a short list, and both names must be in the note.\n\nEven then, our model sometimes wrote a wrong name. So code compares each name with the names in your own tables. And if the facts are already in tables, do not ask a model at all. A foreign key is a link too."
+  },
+  {
+   "title": "Find the start, follow the lines",
+   "text": "Now a harder question. Which bank settles the payments to the water company of Northfield? No name. The graph does not know where to start, and it finds nothing. Vector search finds the company, and it misses the bank.\n\nSo let each one do its own job. Vector search takes one card from the box: Metro Water is the water company of Northfield. Now we have a magnet. From there, the query follows two lines. The network, and then the bank.\n\nAlone, each method completed zero of twenty-four. Together, twenty-two.\n\nAnd one more kind of question. Harbor Bank is closed today. Which payees does this stop? Here you do not want the best five. You want all of them. The walk goes against the arrows, and it finds each one."
+  },
+  {
+   "title": "The expensive magnet",
+   "text": "What happens when one magnet has a line to every other magnet? ...\n\nWe made two thousand people with three links each. A walk with three hops follows thirty-five paths. Then we added one shared device, linked to everybody. The same walk follows more than fourteen thousand paths. One more hop, and it reaches everyone. A list with everyone on it says nothing.\n\nSuch a magnet is a hub. The identity graph of Airbnb has seven billion nodes, and most of its queries take four to eight hops. Its team names hubs as a cause of its slowest queries.\n\nSo set two limits. How many hops, and how many links for each step. You lose some links. You decide which ones."
+  },
+  {
+   "title": "Memory that changes its mind",
+   "text": "Metro Water moves to another network. Now your notes disagree. The old one says RiverPay. The new one says TrustWire. Vector search put the old note first, because its words are nearer to the question.\n\nA graph with dates has no such problem. The old link gets an end date. The new link starts on that day. Ask about today, and you get TrustWire. Ask about a payment in October, and you get RiverPay. Both are right.\n\nYou know this from every account history. You do not change the old row. You close it."
+  },
+  {
+   "title": "A graph of your code",
+   "text": "Last idea. What breaks if I change this function? This question has many hops. One function calls it, a second one calls the first, and a test calls the second.\n\nFor code, you need no model. A parser reads the files and writes one link for each call. The tool Graphify does this for coding agents, and it puts a tag on each link. Extracted means: the source says it. Inferred means: the tool worked it out.\n\nOur small version shows why the tag matters. It made almost five hundred guesses. More than two hundred of them were wrong in the same way. They took the append of a plain list for a method of our own class. A path with one guess in it is a guess."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task: ten short texts, at most three types of link, and ten questions. Five with one hop, and five with two. Count the right answers with vector search, and then with the graph. And write one sentence. Build it, or do not.\n\nSo, back to our question. How does a system find a fact that does not look like the question? It follows a link from a fact that does.\n\nKeep the pictures. The box of cards, and the whiteboard with magnets and lines. The magnet with a line to everyone. And the line with two dates.\n\nThis lesson ends here. Thank you."
+  }
+ ]
+}

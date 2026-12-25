@@ -1,0 +1,295 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.692
+Sam raises one number in the bill-pay bot, because some answers are off topic.
+
+00:00:05.392 --> 00:00:06.769
+Every unit test passes.
+
+00:00:07.469 --> 00:00:08.505
+The change looks safe.
+
+00:00:09.205 --> 00:00:12.544
+But now the bot refuses two real questions about AutoPay.
+
+00:00:13.244 --> 00:00:16.254
+Customers ask these questions, and the help pages answer them.
+
+00:00:16.954 --> 00:00:18.474
+No unit test tells Sam.
+
+00:00:19.174 --> 00:00:22.879
+So how can a pipeline find a worse bot, when all the tests are green?
+
+00:00:23.579 --> 00:00:24.695
+Keep that question in mind.
+
+00:00:26.895 --> 00:00:28.652
+Why did the unit tests miss it?
+
+00:00:29.352 --> 00:00:30.548
+They use a fake model.
+
+00:00:31.248 --> 00:00:33.532
+So they never read a real answer from the bot.
+
+00:00:34.233 --> 00:00:36.515
+Only an eval reads real answers.
+
+00:00:37.215 --> 00:00:41.157
+An eval sends test questions through the bot, and it scores the results.
+
+00:00:41.857 --> 00:00:44.253
+That is slow, and sometimes it costs money.
+
+00:00:46.453 --> 00:00:47.972
+The pipeline has three loops.
+
+00:00:48.672 --> 00:00:51.371
+Each pull request gets fast checks with no model.
+
+00:00:52.071 --> 00:00:56.719
+If an AI file changed, it also gets a smoke eval, which is a small set of questions.
+
+00:00:57.419 --> 00:01:00.893
+Each merge runs the same checks, and then it builds and deploys the bot.
+
+00:01:01.593 --> 00:01:05.540
+And each night, the full set runs, three times for each question.
+
+00:01:06.240 --> 00:01:08.093
+A paid model grades those answers.
+
+00:01:08.793 --> 00:01:11.261
+Run cheap checks often, and run paid checks rarely.
+
+00:01:13.461 --> 00:01:17.029
+The first job runs on every pull request, and it calls no model.
+
+00:01:17.729 --> 00:01:20.240
+It finds broken code and faults of the chat page.
+
+00:01:20.940 --> 00:01:24.304
+In the lab, this is seventeen tests, and they need no key.
+
+00:01:25.004 --> 00:01:27.521
+The eval needs minutes, so it waits for a reason.
+
+00:01:28.221 --> 00:01:30.049
+A filter reads which files changed.
+
+00:01:30.749 --> 00:01:33.903
+Prompts, model names and search settings can change the answers.
+
+00:01:34.603 --> 00:01:37.505
+Sam changed a search setting, so the eval starts.
+
+00:01:39.705 --> 00:01:41.324
+One trap waits in this filter.
+
+00:01:42.024 --> 00:01:44.565
+GitHub can require a check before a merge.
+
+00:01:45.265 --> 00:01:49.977
+If the filter skips the whole workflow, that check never reports, and the merge stays blocked.
+
+00:01:50.677 --> 00:01:53.894
+If the filter skips only one job, the check counts as a success.
+
+00:01:54.594 --> 00:01:57.238
+So filter the job, and never the whole workflow.
+
+00:01:59.438 --> 00:02:02.679
+Now the smoke eval runs ten questions through Sam's version.
+
+00:02:03.379 --> 00:02:05.433
+The page gives example numbers for this.
+
+00:02:06.133 --> 00:02:07.308
+Seven questions pass.
+
+00:02:08.008 --> 00:02:08.797
+Is that bad?
+
+00:02:09.497 --> 00:02:12.511
+You need the result of the main branch, on the same ten questions.
+
+00:02:13.211 --> 00:02:13.987
+Main had nine.
+
+00:02:16.187 --> 00:02:17.876
+Pause, and make a guess.
+
+00:02:20.876 --> 00:02:24.525
+How many lost cases does the gate allow before it blocks the merge?
+
+00:02:25.225 --> 00:02:26.237
+It allows one.
+
+00:02:26.937 --> 00:02:31.486
+A model changes its answers a little from run to run, so one lost case can be chance.
+
+00:02:32.186 --> 00:02:36.579
+Sam lost two, so the gate blocks the merge, and it names the two questions.
+
+00:02:38.779 --> 00:02:40.463
+Some cases get no such margin.
+
+00:02:41.163 --> 00:02:45.915
+A test with a card number, or a test with an attack, must always pass.
+
+00:02:46.615 --> 00:02:50.738
+If it passed on main and fails now, the gate blocks the change at once.
+
+00:02:51.438 --> 00:02:54.474
+Sam reads the two names, and puts the old number back.
+
+00:02:55.174 --> 00:02:59.067
+Compare with main on the same questions, and write down how much noise you accept.
+
+00:03:01.267 --> 00:03:03.781
+A restaurant kitchen has the same problem.
+
+00:03:04.481 --> 00:03:06.752
+The cook changes the recipe of the soup.
+
+00:03:07.452 --> 00:03:11.347
+On paper, the new recipe looks right, and so did the unit tests.
+
+00:03:12.047 --> 00:03:16.589
+But the cook tastes a spoon of the new soup, and then a spoon of the old soup.
+
+00:03:17.289 --> 00:03:21.592
+The spoon is the smoke eval, and the old soup is the main branch.
+
+00:03:22.292 --> 00:03:24.791
+If the new soup is worse, it stays in the kitchen.
+
+00:03:26.991 --> 00:03:31.978
+On a pull request, the eval uses a small local model on the test machine.
+
+00:03:32.678 --> 00:03:33.587
+That run is free.
+
+00:03:34.287 --> 00:03:37.989
+The paid judge works only at night, and its key has a monthly limit.
+
+00:03:38.689 --> 00:03:43.486
+For a Claude key, make a workspace of your own, because the default one cannot have a limit.
+
+00:03:45.686 --> 00:03:49.292
+Keys live in the secret store of GitHub, and never in the code.
+
+00:03:49.992 --> 00:03:55.458
+If a stranger sends a pull request from a copy of your project, that run gets no secrets.
+
+00:03:56.158 --> 00:03:59.132
+For the cloud, it is better to store no key at all.
+
+00:03:59.832 --> 00:04:03.611
+GitHub can give each run a signed note with the name of the project.
+
+00:04:04.311 --> 00:04:07.768
+Google Cloud trades this note for access that ends soon.
+
+00:04:08.468 --> 00:04:10.344
+A key that you never store cannot leak.
+
+00:04:12.544 --> 00:04:15.338
+The change is merged, and it must reach the users.
+
+00:04:16.038 --> 00:04:18.810
+The pipeline starts the new version next to the old one.
+
+00:04:19.510 --> 00:04:23.317
+The new version has an address of its own, but no user goes there.
+
+00:04:24.017 --> 00:04:26.544
+A small script asks it a few real questions.
+
+00:04:27.244 --> 00:04:30.474
+If the answers are right, all users move to the new version.
+
+00:04:31.174 --> 00:04:35.215
+Then the script asks the same questions again, at the real address.
+
+00:04:37.415 --> 00:04:41.332
+If that last check fails, the users go back to the old version at once.
+
+00:04:42.032 --> 00:04:44.483
+This works only if an old version exists.
+
+00:04:45.183 --> 00:04:49.246
+So create the service one time by hand, before the first automatic deploy.
+
+00:04:49.946 --> 00:04:52.192
+Prove the new version before the users see it.
+
+00:04:54.392 --> 00:04:56.289
+The pipeline tested one exact version.
+
+00:04:56.989 --> 00:04:58.975
+Ship that version, and no other.
+
+00:04:59.675 --> 00:05:03.492
+So Sam pins each layer: the packages, the image and the model.
+
+00:05:04.192 --> 00:05:06.472
+A pin is a fixed version that does not move.
+
+00:05:08.672 --> 00:05:10.816
+One day, Sam wants a new model.
+
+00:05:11.516 --> 00:05:13.892
+First, that model goes through all the tests.
+
+00:05:14.692 --> 00:05:18.976
+Next, it answers a copy of real questions, and users never see those answers.
+
+00:05:19.676 --> 00:05:22.904
+Then it gets a small share of the users, for example ten percent.
+
+00:05:23.604 --> 00:05:26.280
+Sam watches the votes, the errors and the cost.
+
+00:05:26.980 --> 00:05:29.013
+If they stay good, the model gets everybody.
+
+00:05:31.213 --> 00:05:32.619
+The kitchen does this too.
+
+00:05:33.319 --> 00:05:37.307
+The new soup goes to one table first, and the cook watches the guests.
+
+00:05:38.007 --> 00:05:40.423
+The old recipe card stays on the wall.
+
+00:05:41.123 --> 00:05:45.367
+If the guests do not like the soup, the old one comes back at once.
+
+00:05:46.067 --> 00:05:50.368
+That table is the small share of the users, and the card is the old version.
+
+00:05:52.568 --> 00:05:56.348
+How can a pipeline find a worse bot, when all the tests are green?
+
+00:05:57.048 --> 00:06:00.649
+It asks the real bot, and it compares the result with main.
+
+00:06:01.349 --> 00:06:02.919
+Run cheap checks on every change.
+
+00:06:03.619 --> 00:06:07.505
+Allow one lost case, but never a lost safety case.
+
+00:06:08.205 --> 00:06:11.466
+Test a new version with no users, and keep the old one ready.
+
+00:06:12.166 --> 00:06:13.346
+And pin what you tested.
+
+00:06:14.046 --> 00:06:15.723
+Now go to the lab on the page.
+
+00:06:16.423 --> 00:06:20.304
+Mark two passing cases as failed, and watch the gate block the change.

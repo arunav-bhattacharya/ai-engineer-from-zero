@@ -1,0 +1,268 @@
+{
+ "slug": "w06d3-concept",
+ "lesson": "w06d3",
+ "title": "Query rewriting",
+ "claim": "A search sees only the words that you send, so turn a follow-up into a full question before you search.",
+ "idea": "Helen asks the help bot about a payment time, and then she types: and on weekends? The bot sends only these words to its search. In the library, Helen does the same. She asks for a book about tomatoes, and then she says: and for a balcony? The librarian does not type these words. She knows the first question, so she types: tomatoes in pots.",
+ "map": [
+  [
+   "The follow-up of the user",
+   "\"And for a balcony?\""
+  ],
+  [
+   "The chat history",
+   "What Helen said before at the desk"
+  ],
+  [
+   "The rewrite step (a model call)",
+   "The librarian"
+  ],
+  [
+   "The search",
+   "The catalogue on her computer"
+  ],
+  [
+   "The words of the documents",
+   "The words in the catalogue: plant diseases"
+  ],
+  [
+   "Many versions of a question",
+   "Two or three tries in the catalogue"
+  ],
+  [
+   "A filter",
+   "The field for the year"
+  ]
+ ],
+ "limits": [
+  "A librarian asks when she is not sure. A model often picks one meaning and does not ask. Step 7 says it.",
+  "The made-up answer (HyDE) has no partner at the desk. It is shown flat.",
+  "The rewritten questions are examples of the lesson, and another model writes other words. The lesson has no count for these steps, so the video gives none."
+ ],
+ "sources": {
+  "and on weekends? after same-day posting; before 8 pm Eastern": "sections[0].body, code rag/rewrite.py DEMO_HISTORY",
+  "Do payments made on weekends post the same day?": "sections[1].body (\"something like\")",
+  "How much is it: the keyword list is empty": "sections[0].try.expect",
+  "last 6 messages, no call without a history": "sections[1].body",
+  "bounced is in no text, returned is rare": "worked.steps[0]",
+  "three other versions": "worked.steps[2]",
+  "made-up answer about fees": "sections[3].body",
+  "11 methods, 24 retrievers": "sections[4].body (Weller and others, 2024)",
+  "bills from last March over $200": "sections[5].body",
+  "payments on weekends count on the next business day": "labs/rag/make_docs.py, cutoff-times.md (the help page of the course), not in the lesson text"
+ },
+ "poster": "4.3",
+ "say": {
+  "HyDE": "hide"
+ },
+ "fine": [
+  "rewriting",
+  "meaning",
+  "things",
+  "rewriting"
+ ],
+ "steps": [
+  {
+   "title": "And on weekends?",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Helen with her phone and the chat of the bill app. Her first question and the answer: before 8 pm Eastern on a business day. Then: and on weekends? At the right only these three words go to the search.",
+   "lines": [
+    "Helen wants to pay a bill on the last day.",
+    "She asks the help bot: how late can I pay, so that the payment still counts today?",
+    "The bot answers: before eight in the evening, on a business day.",
+    "Then Helen types three more words: and on weekends?",
+    "For her, this question is clear.",
+    "But the bot sends exactly these three words to its search.",
+    "What can a search find with them?"
+   ]
+  },
+  {
+   "title": "The search has no memory",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "The chat in a frame, and the search outside of it. One line of text goes through a small slot. Then the real test: How much is it? An empty list. And the full question, with the right text near the top.",
+   "lines": [
+    "The search is a separate program.",
+    "It does not see the chat. It gets one line of text, and nothing else.",
+    "We tried this with another follow-up: how much is it? The chat before it was about debit cards.",
+    "The search by words found nothing, because no word in this line is useful.",
+    "The search by meaning brought some texts, but they were about other things.",
+    "With the full question, how much a debit card payment costs, the right text came near the top.",
+    "So the search works well, but it gets a bad question."
+   ]
+  },
+  {
+   "title": "At the library",
+   "beat": "MAP",
+   "shows": "Library",
+   "picture": "A library room with a desk. Helen in front of it, the librarian behind it with her computer. The first question and the first book. Then the second question as a short bubble.",
+   "lines": [
+    "Helen has a balcony now, and she wants to grow tomatoes on it.",
+    "She goes to the library, and she asks: do you have a book about tomatoes?",
+    "The librarian types the word tomatoes, and she shows Helen a shelf.",
+    "Then Helen asks: and for a balcony?",
+    "What does the librarian type now?"
+   ]
+  },
+  {
+   "title": "What the librarian types",
+   "beat": "SHOW",
+   "shows": "Library",
+   "picture": "The screen of the librarian, large. First the wrong line: and for a balcony, with books about balcony floors and chairs. It goes away. Then the right line: tomatoes in pots, with one fitting book.",
+   "lines": [
+    "She does not type: and for a balcony.",
+    "The computer then shows books about balcony floors and garden chairs.",
+    "She types: tomatoes in pots.",
+    "She heard the first question, so she knows what the second one means.",
+    "The computer did not hear it. It sees only the line that she types.",
+    "And Helen does not have to learn how the catalogue works."
+   ]
+  },
+  {
+   "title": "A librarian for the bot",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Above: Helen, the librarian, the catalogue. Below in the same places: the chat, a new step, the search. The new step gets its name.",
+   "lines": [
+    "The help bot needs somebody at this desk too.",
+    "The catalogue is the search, and the short words of Helen are the message in the chat.",
+    "The librarian is a new step between them.",
+    "In this step, a model reads the chat, and it writes a better question for the search.",
+    "This is called query rewriting: a query is a question to a search.",
+    "To rewrite means to write it again."
+   ]
+  },
+  {
+   "title": "The full question",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "The real request to the model: the last messages, the new question, and the order. The new question comes out. It goes to the search, and the chat keeps the words of Helen.",
+   "lines": [
+    "The step sends the last messages and the new question to a model.",
+    "It says: rewrite the last question so that it makes sense on its own.",
+    "The model answers with something like this: do payments on weekends count on the same day?",
+    "This is a standalone question, because it can stand alone, without the chat.",
+    "Only the search gets it. In the chat, Helen still sees her own words.",
+    "If a question is the first one in a chat, the bot skips this step."
+   ]
+  },
+  {
+   "title": "Tomatoes or roses?",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "At the desk: a book about tomatoes, then a book about roses, then: and for a balcony? The librarian asks back. At the right a log with two columns: raw and rewritten. One line has the wrong subject.",
+   "lines": [
+    "This step can also go wrong.",
+    "Say that Helen asked about tomatoes, and then about roses.",
+    "Now she says: and for a balcony? Which of the two does she mean?",
+    "The librarian asks her, but a model often picks one and says nothing.",
+    "So write the old and the new question into your log, side by side.",
+    "There you see a wrong subject at once.",
+    "A short history also helps. We send only the last six messages.",
+    "And if the question is really not clear, let the bot ask the user."
+   ]
+  },
+  {
+   "title": "Other words for the same thing",
+   "beat": "WHY",
+   "shows": "Both",
+   "picture": "At the desk: brown spots, and the catalogue card: plant diseases. Then the user text: my payment bounced. The help texts with the word returned. The word bounced finds no text.",
+   "lines": [
+    "Full questions can still fail, because people use other words.",
+    "Helen says: my tomatoes have brown spots.",
+    "But the book has the title: plant diseases. The librarian knows both.",
+    "In the bill app, a user writes: my payment bounced.",
+    "No help text has the word bounced. They all say: returned.",
+    "So a search by words does not find the right text."
+   ]
+  },
+  {
+   "title": "Three more tries",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "The question and its three other versions come in as four lines. Each line gives its own lists, and the lists go into one. A text that is on many lists goes to the top.",
+   "lines": [
+    "Brown spots finds no book, so the librarian tries other words, one after the other.",
+    "Your bot can do this too: the model writes three other versions of the question.",
+    "One of them is: bank returned my payment. Now the right word is there.",
+    "The question of the user stays in the set, in case the others are wrong.",
+    "Each version goes to the search, and then one merge puts the lists together.",
+    "A text that is on many lists goes to the top.",
+    "This is called multi-query: multi means many."
+   ]
+  },
+  {
+   "title": "Search with a made-up answer",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The question: fees? One word, very small beside a full help text. The model writes a false help text with the real words. It goes to the search only. Two closed ways: to the user, and to the answer.",
+   "lines": [
+    "Some questions have only one word, for example: fees?",
+    "One word looks very different from a help text.",
+    "So a model writes a short help text that answers the question, and it guesses the numbers.",
+    "Then a search by meaning looks for real texts that are similar to this false one.",
+    "The numbers can be wrong, but the words are right, and so it finds the real help text.",
+    "This is called HyDE. The H stands for hypothetical, and that means: only supposed.",
+    "Never show the false text to a user, and never use it as a source."
+   ]
+  },
+  {
+   "title": "The filter in the question",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "At the desk: a book about roses, from last year. The librarian fills in two fields: word and year. At the right: bills from last March over 200 dollars, and its plan with four fields.",
+   "lines": [
+    "Some parts of a question are filters, and not search words.",
+    "Helen asks for a book about roses from last year.",
+    "The librarian types roses, and she sets the field for the year.",
+    "A user of the app asks for bills from last March over two hundred dollars.",
+    "The model makes a plan from it: the word bills, two dates and an amount.",
+    "Give it the date of today, or it cannot know which March you mean.",
+    "Then code checks each value, and code decides whose bills this user can see."
+   ]
+  },
+  {
+   "title": "Does it always help?",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "A table with three rows: full question, more versions, made-up answer. The columns: what it repairs, and when to use it. Then two groups of search models, weak and strong, with an arrow up and an arrow down.",
+   "lines": [
+    "Do you need all these steps?",
+    "The full question for a follow-up is always useful, because without it the subject is gone.",
+    "For more versions and made-up answers, you must measure.",
+    "A study from two thousand twenty-four tried eleven such methods on twenty-four search models.",
+    "They helped the weak ones, but they often made the strong ones worse.",
+    "And each step is one more call to a model, so your user waits longer."
+   ]
+  },
+  {
+   "title": "Helen's question again",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The full way in the same places: chat, new step, search, four texts, answer. The question of Helen goes through. The texts about payment times light up, with the real sentence from the help page.",
+   "lines": [
+    "Now look at the way of the three words of Helen.",
+    "She types: and on weekends?",
+    "The new step reads the chat, and it writes the full question about payments on weekends.",
+    "The search gets this question, and the texts about payment times come to the top.",
+    "One text says: payments on weekends count on the next business day. That is her answer.",
+    "If the answer is wrong, look first at the question that the search got."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A chat log with ten marked lines. Beside each one the first four texts, before and after. At the left the desk of the library.",
+   "lines": [
+    "Take ten follow-up questions from the log of your bot.",
+    "Send each one to your search as it is, and read the first four texts.",
+    "Then write the full question by hand, and search again.",
+    "If the texts are better now, add the new step.",
+    "Keep both versions in the log, so that you can see a wrong one.",
+    "A good search needs a good question first."
+   ]
+  }
+ ]
+}

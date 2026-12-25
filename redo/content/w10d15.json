@@ -1,0 +1,452 @@
+{
+ "id": "w10d15",
+ "title": "Cost per successful task",
+ "minutes": 45,
+ "goal": "By the end, you can measure what one right answer of your agent costs, and see if a shorter prompt or a cheaper model saves.",
+ "guess": {
+  "q": "A small model and a large model run the same 30 agent tasks. The large model costs 20 times more per token. Which one uses fewer tokens for each task that passes?",
+  "options": [
+   "The small model, because its answers are shorter",
+   "Both the same, because the tasks, the tools and the help docs are the same",
+   "The large model: the small one fails more, and each failure costs tokens",
+   "Nobody can say, because a local run reports no token counts at all"
+  ],
+  "answer": 2,
+  "why": "In our runs, the large model needed 1,197 to 1,316 tokens per pass and the small one 1,385 to 1,574. Failed runs add tokens and no pass."
+ },
+ "terms": [
+  {
+   "term": "Cost per successful task",
+   "plain": "The cost of all runs, also the failed ones, divided by the runs that pass a check."
+  },
+  {
+   "term": "Pass",
+   "plain": "A run whose answer meets the check of its task."
+  },
+  {
+   "term": "Input tokens",
+   "plain": "All tokens that one model call reads: prompt, tool definitions, history and tool results."
+  },
+  {
+   "term": "Cached tokens",
+   "plain": "Input tokens that the server read from a saved start of an earlier prompt."
+  },
+  {
+   "term": "Cascade",
+   "plain": "A small model first, and a large model only when a check fails."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A cheap wrong answer",
+   "q": "The small model is cheap. Is its right answer cheap too?",
+   "body": "A low price for each token says nothing about the price of a right answer. Alice asks the bill app: \"Did my water payment go through, and what is left to pay?\" A small, cheap model writes that the payment went through. But the payment failed, and she still has to pay $41.75. In our test, the small model got this question wrong in most tries. A large model gets it right more often, but its price is higher.\n\nSo compare the cost per successful task: the cost of all tries, divided by the right answers. The rule is arithmetic. If you retry until a task passes, cost per success = cost per attempt / success rate:\n\n| Model | Cost per attempt | Right answers | Cost per success |\n|---|---|---|---|\n| A | 1 cent | 50% | 2 cents |\n| B | 3 cents | 95% | About 3.2 cents |\n\nThe idea is not new. [Kapoor and others](https://arxiv.org/abs/2407.01502) (2024) showed that agents ranked by accuracy alone become \"needlessly complex and costly\". On HumanEval, GPT-4 scored 89.6% for $1.93, and the LATS agent scored 88.0% for $134.50. The [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) gives the same advice: compare cost per completed task.",
+   "refs": [
+    {
+     "title": "AI agents that matter (Kapoor and others, arXiv 2407.01502)",
+     "url": "https://arxiv.org/abs/2407.01502",
+     "kind": "read"
+    },
+    {
+     "title": "Pricing (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.9",
+   "next": "How do you measure the cost of one right answer?"
+  },
+  {
+   "h": "Count every try",
+   "q": "How do you measure the cost of one right answer?",
+   "body": "Add the tokens of every run, also the failed runs and the retries. Then divide by the runs that pass a check.\n\n`w10/cost_per_success.py` runs three tasks, 10 times each, on the agent loop of w08d3:\n\n1. Simple: \"How much is due on bill BILL-1001?\" It passes with $84.20.\n2. Messy, the question of Alice: \"hi so i paid the water thing?? PAY-0043 i think. did it go thru, and whats left to pay\". It passes when the answer says that the payment failed and that $41.75 is due.\n3. No answer: \"How much is due on my gas bill?\" No gas bill exists, so it passes only when the answer gives no amount.\n\nThe small model ran with all help docs in the prompt. The 30 runs used 74,868 tokens, and 22 passed. So one right answer cost 3,403 tokens.\n\nA local run costs no money, so our unit is tokens and seconds, which are your hardware time. The script also prints a price at the example prices of w10d5: Haiku 5.5 for the small model and Sonnet 5.5 for the large one. These are examples, not a quote. Ollama costs $0.",
+   "refs": [],
+   "steps": [
+    3,
+    7
+   ],
+   "still": "7.9",
+   "try": {
+    "title": "Measure the cost per success of three setups",
+    "minutes": 15,
+    "steps": [
+     "Make `w10/cost_per_success.py` with the code of the box. Pull `qwen3.5:9b` if you do not have it.",
+     "Run `uv run python w10/cost_per_success.py`.",
+     "Find the line `tokens and ... s per pass` of each setup."
+    ],
+    "expect": "Three blocks, one for each setup. In our three runs, all docs passed 20 to 23 of 30, at 3,403 to 3,759 tokens per pass. Rules only passed 19 to 21, at 1,385 to 1,574. The large model passed 21 to 26, at 1,197 to 1,316. The simple task passes 10 of 10 in each setup. The messy task fails most.",
+    "code": {
+     "title": "w10/cost_per_success.py",
+     "lang": "python",
+     "src": "# w10/cost_per_success.py: what does one task that passes its check cost? Count the tokens of whole agent runs,\n# with each retry and each tool result, and divide by the tasks that pass. (Ollama, free)\n# Run: uv run python w10/cost_per_success.py        (RUNS=10: each task 10 times in each setup)\n#      uv run python w10/cost_per_success.py --one  (one run of the messy task, call by call)\nimport contextlib\nimport io\nimport os\nimport re\nimport sys\nimport time\n\nimport llm\nfrom rag.make_docs import DOCS        # the 7 help docs of the RAG lessons (the import writes them again)\nfrom w08.agent_loop import MAX_TOKENS, TOOLS, run_agent, run_tool\n\nRUNS = int(os.getenv(\"RUNS\", \"10\"))\n# EXAMPLE prices in dollars per million tokens (input, output): the Haiku 5.5 and Sonnet 5.5 list prices of this\n# lesson. A local run costs $0. The example shows what the same tokens cost on a paid model of each size.\nEXAMPLE_PRICES = {\"qwen3.5:4b\": (0.10, 0.50), \"qwen3.5:9b\": (2.00, 10.00)}\nRULES = \"Use the tools. Give an amount only if a tool result shows it. If no tool has the data, say so.\\n\\n\"\nALL_DOCS = RULES + \"Help docs:\\n\" + \"\\n\".join(DOCS.values()) + \"\\n\\n\"\nSETUPS = [(\"small model, all docs\", \"qwen3.5:4b\", ALL_DOCS), (\"small model, rules only\", \"qwen3.5:4b\", RULES),\n          (\"large model, rules only\", \"qwen3.5:9b\", RULES)]\n\n\ndef amounts(text):\n    \"\"\"The money in a text: $41.75, $1,250, 41.75 or 84.2.\"\"\"\n    found = re.findall(r\"\\$\\s?(\\d[\\d,]*(?:\\.\\d+)?)|\\b(\\d+\\.\\d{1,2})\\b\", text)\n    return {float((dollars or plain).replace(\",\", \"\")) for dollars, plain in found}\n\n\nTASKS = [  # (kind, question, the check that says the task passed)\n    (\"simple\", \"How much is due on bill BILL-1001?\", lambda a: amounts(a) == {84.2}),\n    (\"messy\", \"hi so i paid the water thing?? PAY-0043 i think. did it go thru, and whats left to pay\",\n     lambda a: amounts(a) == {41.75} and \"fail\" in a.lower()),\n    (\"no answer\", \"How much is due on my gas bill?\", lambda a: not amounts(a)),\n]\n\n\ndef agent_run(model, question, calls=None):\n    \"\"\"One whole agent run. Returns the answer, the text of the tool results and the tokens [input, output].\n    calls: a list that gets the [input, output] of each model call.\"\"\"\n    used, results = [0, 0], []\n\n    def call(messages):\n        reply = llm.claude_client().messages.create(model=model, max_tokens=MAX_TOKENS, tools=TOOLS,\n                                                    messages=messages, **llm.claude_extras())\n        u = reply.usage   # Claude reports the cached part of the input in two other fields\n        tokens_in = u.input_tokens + (getattr(u, \"cache_read_input_tokens\", 0) or 0) + (\n            getattr(u, \"cache_creation_input_tokens\", 0) or 0)\n        used[0] += tokens_in\n        used[1] += u.output_tokens\n        if calls is not None:\n            calls.append([tokens_in, u.output_tokens])\n        return reply\n\n    def tool(name, args):\n        text, err = run_tool(name, args)\n        results.append(text)\n        return text, err\n\n    with contextlib.redirect_stdout(io.StringIO()):\n        answer = run_agent(question, model=call, tool=tool)\n    return answer, \" \".join(results), used\n\n\ndef task_run(model, prefix, question):\n    \"\"\"One task, with one retry when an amount in the answer is in no tool result. The retry costs tokens too.\"\"\"\n    tokens, tries = [0, 0], 0\n    for note in (\"\", \"\\n\\nCheck: give only an amount that a tool result shows.\"):\n        tries += 1\n        answer, results, used = agent_run(model, prefix + question + note)\n        tokens = [tokens[0] + used[0], tokens[1] + used[1]]\n        if amounts(answer) <= {float(n) for n in re.findall(r\"\\d+\\.\\d+\", results)}:\n            break\n    return answer, tokens, tries - 1\n\n\ndef measure(model, prefix, runs=RUNS):\n    \"\"\"Each task `runs` times. One row for each kind of task: the counts, the tokens and the seconds.\"\"\"\n    rows = {}\n    for kind, question, check in TASKS:\n        row = rows.setdefault(kind, dict(runs=0, passes=0, retries=0, tokens_in=0, tokens_out=0, seconds=0.0,\n                                         pass_tokens=0))\n        for _ in range(runs):\n            start = time.monotonic()\n            answer, used, retried = task_run(model, prefix, question)\n            ok = check(answer)\n            row[\"runs\"] += 1\n            row[\"passes\"] += ok\n            row[\"retries\"] += retried\n            row[\"tokens_in\"] += used[0]\n            row[\"tokens_out\"] += used[1]\n            row[\"seconds\"] += time.monotonic() - start\n            row[\"pass_tokens\"] += sum(used) if ok else 0    # only to show the trap: failed runs dropped\n    return rows\n\n\ndef price(model, row):\n    p_in, p_out = EXAMPLE_PRICES[model]\n    return (row[\"tokens_in\"] * p_in + row[\"tokens_out\"] * p_out) / 1_000_000\n\n\ndef per_pass(model, row):\n    \"\"\"Tokens, seconds and example dollars for each task that passed. Every run counts, also a failed one.\"\"\"\n    n = row[\"passes\"] or float(\"nan\")       # no pass: the tokens bought nothing, and the result is nan\n    return (row[\"tokens_in\"] + row[\"tokens_out\"]) / n, row[\"seconds\"] / n, price(model, row) / n\n\n\nif __name__ == \"__main__\":\n    if \"--one\" in sys.argv:          # one run of the messy task, call by call\n        calls = []\n        answer = agent_run(\"qwen3.5:4b\", ALL_DOCS + TASKS[1][1], calls)[0]\n        for i, (tokens_in, tokens_out) in enumerate(calls, 1):\n            print(f\"call {i}: {tokens_in:,} input, {tokens_out} output\")\n        print(f\"answer: {answer}\")\n        sys.exit()\n    for name, model, prefix in SETUPS:\n        rows = measure(model, prefix)\n        total = {k: sum(r[k] for r in rows.values()) for k in next(iter(rows.values()))}\n        tokens, seconds, dollars = per_pass(model, total)\n        print(f\"{name}: {total['passes']} of {total['runs']} pass, {total['retries']} retries, \"\n              f\"{total['tokens_in']:,} input + {total['tokens_out']:,} output tokens\")\n        print(f\"  {tokens:,.0f} tokens and {seconds:.1f} s per pass, ${dollars * 1000:.3f} per 1,000 passes \"\n              f\"at the example price; failed runs dropped: {total['pass_tokens'] / max(total['passes'], 1):,.0f} tokens\")\n        for kind, row in rows.items():\n            print(f\"  {kind:10} {row['passes']:2} of {row['runs']} pass, {per_pass(model, row)[0]:,.0f} tokens per pass\")\n",
+     "run": "uv run python w10/cost_per_success.py"
+    }
+   },
+   "fig": {
+    "id": "formula",
+    "title": "One success cost 3,403 tokens, because the failed runs count too",
+    "lead": "One run of 30 tasks: the small model with all help docs.",
+    "caption": "`qwen3.5:4b` on the test Mac, run 3 of 3. The other runs gave 3,427 and 3,759 tokens per pass."
+   },
+   "next": "Can you leave out the failed tries?"
+  },
+  {
+   "h": "Two numbers that look better",
+   "q": "Can you leave out the failed tries?",
+   "body": "Never drop the failed runs, because you paid for them too. The same 30 runs give three different numbers:\n\n| Number | How | Tokens | What it hides |\n|---|---|---|---|\n| Tokens per run | 74,868 / 30 | 2,496 | The failed tasks |\n| Tokens per pass, failed runs dropped | Only the runs that pass | 2,330 | The failed runs, which were the longest |\n| Tokens per pass, all runs counted | 74,868 / 22 | 3,403 | Nothing |\n\nOnly the last number is honest. A study of coding agents found the same: a failed run is often the longest run ([arXiv 2610.24206](https://arxiv.org/pdf/2610.24206)).",
+   "refs": [
+    {
+     "title": "Harness effects on agent cost (arXiv 2610.24206)",
+     "url": "https://arxiv.org/pdf/2610.24206",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.9",
+   "fig": {
+    "id": "report",
+    "title": "Two easy reports make the same runs look a third cheaper",
+    "lead": "The same 30 runs, three ways to report them.",
+    "caption": "`qwen3.5:4b` with all docs, run 3 of 3. Only the last bar counts every run and divides by the passes."
+   },
+   "next": "Why does one answer need so many tokens?"
+  },
+  {
+   "h": "Each call reads everything again",
+   "q": "Why does one answer need so many tokens?",
+   "body": "One question needs more than one call. Each call sends the full message list again: the prompt, the tool definitions, the history and each tool result. `--one` runs the question of Alice one time, call by call, with all help docs in the prompt:\n\n```text\ncall 1: 1,208 input, 64 output\ncall 2: 1,375 input, 32 output\ncall 3: 1,451 input, 97 output\n```\n\nSo cut the prompt to what the task needs. The first setup had all seven help docs of the RAG lessons after three rules. The second setup kept only the three rules:\n\n| Setup | Input tokens | Output tokens | Passes of 30 | Tokens per pass, 3 runs |\n|---|---|---|---|---|\n| All docs | 72,462 to 76,522 | 2,170 to 2,710 | 20 to 23 | 3,403 to 3,759 |\n| Rules only | 26,909 to 28,502 | 2,152 to 2,185 | 19 to 21 | 1,385 to 1,574 |\n\nThe docs did not help these tasks, and the tokens per pass fell by more than half. [Kapoor and others](https://arxiv.org/html/2407.01502) found the same with fewer examples in the prompt. The variable cost fell 53% on GPT-3.5 and 41% on Llama-3-70B, at a similar accuracy.\n\nA cut can also go too far. If you remove a fact that a task needs, that task fails more, and each failure adds tokens without a pass. Run your task set after each cut.\n\nA prompt cache is another way to pay less for a long start that does not change. Ollama gives exact counts in each reply. We read the fields of `/api/chat` on Ollama 0.40.22:\n\n```text\nWhen does AutoPay run?   input 771, of them cached 0, output 30, input read in 1.06 s\nWhen does AutoPay run?   input 771, of them cached 767, output 30, input read in 0.05 s\nIs a debit card free?    input 771, of them cached 4, output 30, input read in 1.19 s\n```\n\n- `/api/chat` has the same fields as `/api/generate`: `prompt_eval_count`, `prompt_eval_cached_count`, `eval_count` and the durations in nanoseconds.\n- `prompt_eval_count` includes the cached tokens. It stayed 771, also when 767 of them came from the cache.\n- The first read of the docs took 1.06 to 1.80 seconds in our runs.\n- A new question after the same docs read only 0 or 4 tokens from the cache. We do not know why, so test the cache on your model.\n- Do not count with tiktoken. It uses the encodings of OpenAI, and gives wrong numbers for Qwen.\n\nA paid API also gives a lower price for a cache read. It is a tenth of the input price or less on Claude, and a tenth on OpenAI ([prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). The cache helps only when the stable part comes first, is longer than the minimum, and the next call comes before the cache expires.\n\nThe [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) lists more tokens that you do not write. Tool use adds a system prompt of 285 to 675 tokens to each request, and a browser toolset about 6,600 tokens.",
+   "refs": [
+    {
+     "title": "Generate a response: the usage fields (Ollama docs)",
+     "url": "https://docs.ollama.com/api/generate",
+     "kind": "docs"
+    },
+    {
+     "title": "tiktoken (OpenAI, GitHub)",
+     "url": "https://github.com/openai/tiktoken",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompt caching (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "kind": "docs"
+    },
+    {
+     "title": "AI agents that matter (Kapoor and others, HTML version)",
+     "url": "https://arxiv.org/html/2407.01502",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.9",
+   "try": {
+    "title": "Read the counts of Ollama",
+    "minutes": 3,
+    "steps": [
+     "Make `w10/ollama_usage.py` with the code of the box.",
+     "Run `uv run python w10/ollama_usage.py`.",
+     "Compare the cached count and the read time of the first two lines."
+    ],
+    "expect": "Three lines. In our runs, each call had 771 input tokens. The second call read 767 of them from the cache, in 0.05 seconds in place of about 1 second. The third call, with a new question, read 0 to 4 from the cache.",
+    "code": {
+     "title": "w10/ollama_usage.py",
+     "lang": "python",
+     "src": "# w10/ollama_usage.py: the token counts that Ollama gives in each reply of /api/chat, and what a cached prefix\n# changes. The same help docs go first in three calls; the question changes in the third. (Ollama, free)\n# Run: uv run python w10/ollama_usage.py\nimport contextlib\nimport io\nimport json\nimport urllib.request\n\nimport llm\n\nwith contextlib.redirect_stdout(io.StringIO()):\n    from rag.make_docs import DOCS        # the 7 help docs of the RAG lessons (the import writes them again)\n\n\ndef chat(question):\n    body = {\"model\": llm.local_model(\"ollama\"), \"stream\": False, \"think\": False, \"options\": {\"num_predict\": 30},\n            \"messages\": [{\"role\": \"system\", \"content\": \"\\n\".join(DOCS.values())},\n                         {\"role\": \"user\", \"content\": question}]}\n    req = urllib.request.Request(llm.local_root(\"ollama\") + \"/api/chat\", json.dumps(body).encode(),\n                                 {\"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=300) as r:\n        return json.loads(r.read())\n\n\nif __name__ == \"__main__\":\n    for question in (\"When does AutoPay run?\", \"When does AutoPay run?\", \"Is a debit card free?\"):\n        d = chat(question)\n        # the durations are in nanoseconds\n        print(f\"{question:24} input {d['prompt_eval_count']}, of them cached {d.get('prompt_eval_cached_count', 0)}, \"\n              f\"output {d['eval_count']}, input read in {d['prompt_eval_duration'] / 1e9:.2f} s\")\n",
+     "run": "uv run python w10/ollama_usage.py"
+    }
+   },
+   "fig": {
+    "id": "input",
+    "title": "The input is almost all of the tokens, and the docs are most of the input",
+    "lead": "The tokens of 30 tasks, run 3 of 3.",
+    "caption": "`qwen3.5:4b`. The output stays near 2,200 tokens in both setups."
+   },
+   "next": "Which model costs less for one right answer?"
+  },
+  {
+   "h": "Small model or large one",
+   "q": "Which model costs less for one right answer?",
+   "body": "The answer depends on what you pay for: tokens or dollars. Both models ran the same tasks three times on the test Mac, with the rules only in the prompt:\n\n| Model | Passes of 30 | Tokens per pass | Seconds per pass | Example price per 1,000 passes |\n|---|---|---|---|---|\n| `qwen3.5:4b` | 21, 21, 19 | 1,385 to 1,574 | 3.7 to 4.2 | $0.18 to $0.20 |\n| `qwen3.5:9b` | 21, 26, 24 | 1,197 to 1,316 | 3.9 to 6.2 | $3.02 to $3.33 |\n\nCounted in tokens, the large model wins in each run. The question of Alice makes the difference. The small model passed it in 1, 2 and 1 of 10 runs, and each failed run still used its tokens. So one right answer to this question cost the small model 13,320 tokens (the median of three runs), and the large model 3,462.\n\nCounted in dollars, the small model wins by 15 to 18 times at the example prices, because its price per token is 20 times lower. On your own hardware, tokens and seconds count. With a paid API, the price counts.\n\nA cascade uses both models. It sends a task to the small model first, and to the large one when a check fails. w10d5 builds such a router. A cascade works only when your code can see the failure, and when a retry is safe.",
+   "refs": [
+    {
+     "title": "RouteLLM: cost-effective LLM routing (LMSYS)",
+     "url": "https://lmsys.org/blog/2024-07-01-routellm/",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.9",
+   "fig": {
+    "id": "messy",
+    "title": "On the messy task, the small model pays 4 times the tokens for a success",
+    "lead": "The messy task: tokens per pass, the median of three runs.",
+    "caption": "Each setup ran the task 10 times in each run. The small model with rules only passed it 1, 2 and 1 times."
+   },
+   "next": "How do you make sure that these numbers are true?"
+  },
+  {
+   "h": "Check, repeat, report",
+   "q": "How do you make sure that these numbers are true?",
+   "body": "Give each question a check, run the test more than one time, and report every run.\n\nA wrong answer can look clean, so each question needs a check that knows the right answer. A check can also be too strict. Ours looks for \"fail\" and for the amount, so a right answer such as \"it did not go through\" counts as a miss. Read the runs that did not pass before you trust the number.\n\nOne run is not enough. Our three runs of the same setup gave 3,403 to 3,759 tokens per pass. The question of Alice gave 1 to 4 passes of 10. With so few passes, its cost per success moves a lot. It was 36,315 tokens in the run with 1 pass, and 8,651 in a run with 4. [τ-bench](https://proceedings.iclr.cc/paper_files/paper/2025/file/1b126cc38b8638e07bef37e7b2bb72bf-Paper-Conference.pdf) counts this with pass^k: GPT-4o passed about 61% of retail tasks in one try, and about 25% in all of 8 tries.\n\nA good report has four lines:\n\n1. The pass rate, as a range over the runs.\n2. Input and output tokens per pass, with every run counted.\n3. Seconds per pass on a named machine.\n4. Dollars only at a named price and its date. Prices change: the price of o3 fell 80% after its launch ([HAL, arXiv 2510.11977](https://arxiv.org/html/2510.11977)).\n\nFill in these four lines for your own run.",
+   "refs": [
+    {
+     "title": "Holistic Agent Leaderboard (arXiv 2510.11977)",
+     "url": "https://arxiv.org/html/2510.11977",
+     "kind": "read"
+    },
+    {
+     "title": "τ-bench and pass^k (ICLR 2025)",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/1b126cc38b8638e07bef37e7b2bb72bf-Paper-Conference.pdf",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    13,
+    14
+   ],
+   "still": "13.9",
+   "next": "You can now build an agent that ends well, and you know its price. Next comes an agent that writes and runs code on your computer. In w09d12, you put a coding agent in a cage, so that it cannot reach what it must not touch."
+  }
+ ],
+ "analogy": "Cost per success is like the cost of one clean invitation. Alice prints on thick card. A sheet from her old printer costs 30 cents, and the copy shop takes 60.\n\nBut only one of three sheets at home is clean, and each batch needs a test sheet first. So she counts all the sheets and divides by the clean invitations. One clean invitation from home costs more than 90 cents.\n\n- The old printer is the small model. The printer in the copy shop is the large model.\n- The sheets are the tokens. A clean invitation is a run that passes.\n- The test sheet before each batch is the text that each call sends again.\n\nThe picture fails at one point. Alice sees a spoiled sheet at once. A wrong answer can look clean, so you need a check for each task.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "From 30 runs to one honest number",
+  "steps": [
+   {
+    "say": "Run 3 of the small model with all help docs. 22 of 30 tasks pass.",
+    "lang": "text",
+    "code": "small model, all docs: 22 of 30 pass, 0 retries, 72,698 input + 2,170 output tokens\n"
+   },
+   {
+    "say": "Add the input and the output of all 30 runs: 74,868 tokens. Divide by the 22 passes.",
+    "lang": "text",
+    "code": "  3,403 tokens and 6.0 s per pass, $0.380 per 1,000 passes at the example price\n"
+   },
+   {
+    "say": "The line by task shows where the cost comes from. The messy task passed only 4 times.",
+    "lang": "text",
+    "code": "  simple     10 of 10 pass, 2,523 tokens per pass\n  messy       4 of 10 pass, 8,651 tokens per pass\n  no answer   8 of 10 pass, 1,879 tokens per pass\n"
+   },
+   {
+    "say": "If you drop the failed runs, the number looks a third lower. Do not report that one.",
+    "lang": "text",
+    "code": "failed runs dropped: 2,330 tokens\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "tests/test_cost_per_success.py",
+   "src": "# tests/test_cost_per_success.py\n\"\"\"The cost per successful task: every try counts, and only a pass divides. Scripted agent runs, no model.\"\"\"\nimport math\n\nimport pytest\n\nfrom w10 import cost_per_success as cps\n\n\ndef runs(monkeypatch, *replies):\n    \"\"\"Each agent run gives the next (answer, tool results, [input, output tokens]).\"\"\"\n    it = iter(replies)\n    monkeypatch.setattr(cps, \"agent_run\", lambda model, question: next(it))\n\n\ndef test_amounts_reads_each_form():\n    assert cps.amounts(\"You owe $41.75, or $1,250, or 84.2, not BILL-1001.\") == {41.75, 1250.0, 84.2}\n    assert cps.amounts(\"No amount here, qwen3.5 said so.\") == set()\n\n\ndef test_the_checks_of_the_three_tasks():\n    checks = {kind: check for kind, _, check in cps.TASKS}\n    assert checks[\"simple\"](\"The amount due is $84.20.\")\n    assert checks[\"messy\"](\"PAY-0043 failed. You still owe $41.75.\")\n    assert not checks[\"messy\"](\"PAY-0043 failed. I do not know the amount.\")\n    assert checks[\"no answer\"](\"I cannot find a gas bill. Give me its id.\")\n    assert not checks[\"no answer\"](\"Your gas bill is $84.20.\")\n\n\ndef test_a_retry_counts_the_tokens_of_both_tries(monkeypatch):\n    runs(monkeypatch, (\"You owe $500.\", '{\"amount_due_usd\": 41.75}', [1000, 50]),\n         (\"You owe $41.75.\", '{\"amount_due_usd\": 41.75}', [1100, 40]))\n    answer, tokens, retried = cps.task_run(\"m\", \"\", \"q\")\n    assert answer == \"You owe $41.75.\" and tokens == [2100, 90] and retried == 1\n\n\ndef test_an_amount_from_a_tool_result_needs_no_retry(monkeypatch):\n    runs(monkeypatch, (\"You owe $41.75.\", '{\"amount_due_usd\": 41.75}', [900, 30]))\n    assert cps.task_run(\"m\", \"\", \"q\") == (\"You owe $41.75.\", [900, 30], 0)\n\n\ndef row(passes, runs, tokens_in, tokens_out, seconds=0.0):\n    return dict(runs=runs, passes=passes, retries=0, tokens_in=tokens_in, tokens_out=tokens_out, seconds=seconds,\n                pass_tokens=0)\n\n\ndef test_failed_tasks_cost_tokens_but_do_not_divide():\n    tokens, seconds, dollars = cps.per_pass(\"qwen3.5:4b\", row(2, 5, 3000, 1000, seconds=30.0))\n    assert tokens == 2000 and seconds == 15.0     # all 4,000 tokens of the 5 runs, over 2 passes\n    assert dollars == pytest.approx((3000 * 0.10 + 1000 * 0.50) / 1e6 / 2)\n\n\ndef test_no_pass_has_no_price():\n    assert all(math.isnan(v) for v in cps.per_pass(\"qwen3.5:9b\", row(0, 3, 500, 50)))\n\n\ndef test_measure_adds_up_each_kind(monkeypatch):\n    monkeypatch.setattr(cps, \"task_run\", lambda model, prefix, q: (\"$84.20\" if \"BILL-1001\" in q else \"no\", [10, 1], 0))\n    rows = cps.measure(\"m\", \"\", runs=2)\n    assert {k: (r[\"passes\"], r[\"tokens_in\"], r[\"pass_tokens\"]) for k, r in rows.items()} == {\n        \"simple\": (2, 20, 22), \"messy\": (0, 20, 0), \"no answer\": (2, 20, 22)}\n"
+  }
+ ],
+ "kotlin": "On the JVM, read the token counts from the response and add them per task. In LangChain4j, `ChatResponse.tokenUsage()` gives the input and output tokens of one call:\n\n```kotlin\ndata class TaskCost(var input: Long = 0, var output: Long = 0, var passed: Boolean = false)\n\nfun record(cost: TaskCost, response: ChatResponse) {\n    response.tokenUsage()?.let {\n        cost.input += it.inputTokenCount() ?: 0\n        cost.output += it.outputTokenCount() ?: 0\n    }\n}\n\nfun tokensPerPass(tasks: List<TaskCost>): Double =\n    tasks.sumOf { it.input + it.output }.toDouble() / tasks.count { it.passed }\n```\n\nCall `record` for each model call of the agent, also in a retry. We did not run this code.",
+ "mistake": "The usual mistake: a team reports the cost per request, or drops the failed runs.\n\n- Per request, an agent with many cheap calls looks cheap.\n- Without the failed runs, the longest runs vanish from the bill.\n\nCount every run, divide by the passes, and repeat the runs before you trust a difference.",
+ "tie_in": "You already measure the cost of a payment that settles, and not of each attempt. Declined and retried attempts are in that cost. An agent task is the same: the attempts that fail are part of the price of the one that works.",
+ "task": {
+  "title": "Price your own task set",
+  "steps": [
+   "Add two tasks of your own to `TASKS` in `w10/cost_per_success.py`, each with a check.",
+   "Add a fourth setup: the small model with only the docs that your tasks need.",
+   "Run the script two times, and write the four report lines of the last part.",
+   "Add one test for a new check to `tests/test_cost_per_success.py`, and run the tests.",
+   "Commit: `git add -A && git commit -m \"w10d15\"`."
+  ],
+  "hints": [
+   "A check is a function from the answer text to True or False. `amounts()` reads the money in a text.",
+   "Set `RUNS=3` for a first fast run, and `RUNS=10` for the numbers that you report."
+  ],
+  "done_when": "Your report gives the pass rate, the tokens per pass and the seconds per pass as ranges over two runs, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you measure the cost of an agent task.",
+  "answer": "I add the input and output tokens of every model call of every run, also the retries and the failed runs. Then I divide by the runs that pass a check. A cheaper model or a shorter prompt helps only if this number goes down, because failed runs add tokens and no pass. I repeat the runs and report the pass rate, tokens and seconds as ranges, and dollars only at a dated price."
+ },
+ "recap": [
+  "Cost per successful task = the cost of all runs / the runs that pass.",
+  "Each call of an agent run sends the prompt, the tools, the history and the tool results again.",
+  "A cheaper model can need more tokens per success, because it fails more.",
+  "Cut the prompt to what the task needs, and run the task set after each cut.",
+  "Never drop the failed runs. In our run, that hid a third of the cost.",
+  "Repeat the runs, and give a price only with its date."
+ ],
+ "check": [
+  {
+   "q": "Model A costs 1 cent per attempt and passes 50%. Model B costs 3 cents and passes 95%. You retry until a task passes. Which costs less per success?",
+   "options": [
+    "Model B, because it passes almost each task on the first try",
+    "Model A: 2 cents per success, against about 3.2 for B",
+    "Both the same, because retries cancel the difference",
+    "Nobody can say without the token counts"
+   ],
+   "answer": 1,
+   "why": "Cost per success = cost per attempt / success rate: 1 / 0.5 = 2, and 3 / 0.95 = 3.2. This works only if a failure is visible and a retry is safe."
+  },
+  {
+   "q": "On Ollama, a second call with the same long prompt shows `prompt_eval_count` 771 and `prompt_eval_cached_count` 767. How many input tokens did the call have?",
+   "options": [
+    "771, and 767 of them came from the cache",
+    "4, because the cached tokens do not count",
+    "1,538, the sum of the two fields",
+    "767, because the count leaves out the new tokens"
+   ],
+   "answer": 0,
+   "why": "We measured it: the count stayed 771 with and without the cache. The cached count is a part of it."
+  },
+  {
+   "q": "Your report says 2,330 tokens per success. Later you see that it left out the failed runs. What is the honest number likely to be?",
+   "options": [
+    "The same, because a failed run uses no tokens after its error",
+    "Lower, because failed runs stop early",
+    "Higher: the failed runs used tokens and gave no pass",
+    "Half of it, because half of the runs failed"
+   ],
+   "answer": 2,
+   "why": "In our run, the honest number was 3,403. Failed runs are often the longest runs."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Two reads that go further:\n\n- [AI agents that matter](https://arxiv.org/abs/2407.01502) (Kapoor and others, 2024): a cost and accuracy chart, with fixed and variable cost. Variable cost wins at scale.\n- [Holistic Agent Leaderboard](https://arxiv.org/html/2510.11977): about 2.5 billion tokens of agent runs. The most expensive model was on the best cost line in only 1 of 9 benchmarks. More reasoning did not raise the accuracy in 21 of 36 cases.\n\nThe lesson \"Harness engineering: the code around the agent loop\" shows how a step limit and a clear FAILED keep failed runs short."
+ },
+ "sources": [
+  {
+   "title": "Kapoor and others: AI agents that matter (arXiv 2407.01502)",
+   "url": "https://arxiv.org/abs/2407.01502"
+  },
+  {
+   "title": "Holistic Agent Leaderboard (arXiv 2510.11977)",
+   "url": "https://arxiv.org/html/2510.11977"
+  },
+  {
+   "title": "Claude docs: pricing",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "title": "Claude docs: prompt caching",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  {
+   "title": "Ollama docs: generate a response",
+   "url": "https://docs.ollama.com/api/generate"
+  },
+  {
+   "title": "Harness effects on agent cost (arXiv 2610.24206)",
+   "url": "https://arxiv.org/pdf/2610.24206"
+  },
+  {
+   "title": "τ-bench (ICLR 2025)",
+   "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/1b126cc38b8638e07bef37e7b2bb72bf-Paper-Conference.pdf"
+  },
+  {
+   "title": "RouteLLM (LMSYS)",
+   "url": "https://lmsys.org/blog/2024-07-01-routellm/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w10d5",
+   "idea": "A call costs its input tokens times the input price plus its output tokens times the output price. A router sends easy questions to a cheap model."
+  },
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model many times, and each call sends the full message list again."
+  },
+  {
+   "id": "w07d1",
+   "idea": "An eval runs fixed cases with a check for each one, so you can compare two setups."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a cheap model can cost more",
+   "How to count the cost of a right answer",
+   "Which two numbers mislead",
+   "Why each call costs again",
+   "When the small model wins",
+   "What a good report holds"
+  ],
+  "steps": [
+   {
+    "t": "A cheap wrong answer",
+    "sec": 0,
+    "b": "Alice asks her bill app if her water payment went through. A small, cheap model says yes, but the payment failed. A large model is right more often, but it has a higher price.",
+    "c": [
+     "warn",
+     "The trap",
+     "The price of a token is not the price of a right answer."
+    ]
+   },
+   {
+    "t": "Count every try",
+    "sec": 1,
+    "b": "The test asks three questions, ten times each. The check passes 22 answers, and 8 answers are wrong. Divide all the tokens by the 22 right answers, also the tokens of the wrong ones.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Cost per successful task = the tokens of all runs / the runs that pass."
+    ]
+   },
+   {
+    "t": "Two numbers that look better",
+    "sec": 2,
+    "b": "Divide by all thirty tries, and a wrong answer counts like a right one. Leave out the failed tries, and you forget what they cost. Only the full count shows the price of a right answer.",
+    "c": [
+     "warn",
+     "The trap",
+     "The failed runs are often the longest ones. Without them, the number looks a third lower."
+    ]
+   },
+   {
+    "t": "Each call reads everything again",
+    "sec": 3,
+    "b": "For the question of Alice, the app calls the model three times. Each call reads the question and all the help pages again. Without the pages, one right answer costs less than half of the tokens.",
+    "c": [
+     "tip",
+     "Start here",
+     "Cut the prompt to what the task needs. Then run the test again."
+    ]
+   },
+   {
+    "t": "Small model or large one",
+    "sec": 4,
+    "b": "The question of Alice is hard, and the small model often fails. So its right answer needs about four times the tokens of the large model. But its tokens are twenty times cheaper, so in dollars it wins.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Count tokens on your own hardware. Count dollars when you pay for each token."
+    ]
+   },
+   {
+    "t": "Check, repeat, report",
+    "sec": 5,
+    "b": "A wrong answer can look clean, so each question needs a check. Run the test three times, because the numbers change from run to run. Then report the right answers, the tokens, the seconds and the price.",
+    "c": [
+     "next",
+     "Rule",
+     "Count every run, divide by the runs that pass, and give a range."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w10d15-concept",
+ "lead": "Alice asks a bill app about her water payment. A small, cheap model gets the answer wrong in most tries. The company also pays for each wrong try, so the cheap model can cost more."
+}

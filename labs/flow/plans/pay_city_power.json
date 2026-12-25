@@ -1,0 +1,11 @@
+{
+ "goal": "Ask u-100 to approve a payment for the City Power bill",
+ "inputs": {"user_id": "u-100", "payee": "City Power"},
+ "budget_usd": 0.1,
+ "steps": [
+  {"id": "notify", "worker": "notify.user", "args": {"user_id": "$input.user_id", "request_id": "$propose.request_id"}},
+  {"id": "find", "worker": "billing.find_bill", "args": {"user_id": "$input.user_id", "payee": "$input.payee"}},
+  {"id": "balance", "worker": "accounts.balance", "args": {"user_id": "$input.user_id"}},
+  {"id": "propose", "worker": "payments.propose", "args": {"bill": "$find.bill", "usd": "$balance.usd"}}
+ ]
+}

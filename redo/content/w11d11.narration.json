@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A clause on page two",
+   "text": "Picture the contract helper of your team. It sends a contract of thirty thousand tokens to a model whose card says thirty two thousand tokens of context. The answers about the last pages are good. Then the model misses a clause on page two. The card reads like a promise, so the team trusts it. In the lesson KV cache blocks and FlashAttention by hand, we fixed the memory side of long prompts. The work side is still open. In this lesson, we count the work of attention, and cut it in four ways. For each cut, we find what it forgets."
+  },
+  {
+   "title": "Twice the tokens, four times the work",
+   "text": "In causal attention, each token scores itself and every earlier token. Twelve tokens give seventy eight query key pairs, in the shape of a triangle. When the tokens double, the pairs grow about four times. At one hundred thirty one thousand tokens, one head in one layer scores about eight point six billion pairs. Two costs grow in different ways. The prefill reads the whole prompt at once, so its work grows with the square of the length. Each decode step reads the whole cache, so its cost grows in a straight line. FlashAttention keeps the big score matrix out of main memory. It still computes every pair, so the work stays quadratic. To cut the work, each token must read fewer keys. The name for any pattern with fewer keys is sparse attention."
+  },
+  {
+   "title": "A window, and how far it reaches",
+   "text": "The simplest pattern gives each token a short memory. It reads only the last few tokens. The name for this is a sliding window. With twelve tokens and a window of four, the mask holds forty two pairs instead of seventy eight. Mistral seven B uses a window of four thousand ninety six tokens in all thirty two layers. So does token ten thousand never see token one? Not directly. Layer two reads the outputs of layer one, and each output already carries a window of tokens. After thirty two layers, information can travel about one hundred thirty one thousand tokens, in theory. The word theory matters. Each layer passes on a summary, so detail fades with every hop. A fixed window also fixes the cache. Mistral keeps a rolling buffer of four thousand ninety six slots, and each new token replaces the oldest one."
+  },
+  {
+   "title": "Gaps, global tokens and learned picks",
+   "text": "Research models tried other shapes, to reach further at the same cost. Longformer adds a dilated window, with gaps between the keys. The gaps widen the reach with no extra work. It also gives full attention to a few chosen tokens, such as the question. BigBird mixes a window, a few global tokens and random keys. In the lab, a dilated window with a gap of two reads back to token five instead of token eight. It also reads fewer pairs. These shapes worked best in encoder models. Decode with a cache needs a simple, regular pattern, so chat models used them less. A newer idea lets the model itself pick the earlier tokens for each query. DeepSeek added a learned pattern like this to an experimental model, and reports almost the same quality at a better speed."
+  },
+  {
+   "title": "Window layers and global layers",
+   "text": "Most new open models mix two kinds of layers. Window layers read only recent tokens. Global layers use full attention, and only they keep every token in the cache. Gemma three uses five window layers for each global layer, with a window of one thousand twenty four tokens. The open weight model from OpenAI alternates window layers and full layers. Qwen three point five swaps most layers for linear attention, which keeps a fixed state instead of a cache. Mistral seven B uses a window in every layer. So the config tells you the cost of long context. Count the global layers, because they set how the cache grows. At one hundred twenty eight thousand tokens, Gemma three, four B needs about two point six gigabytes of cache for one request. With all layers global, it needs seventeen gigabytes."
+  },
+  {
+   "title": "Attention sinks",
+   "text": "Windows now look almost free. Then a team runs a window cache on a long chat, and drops the oldest tokens as new ones arrive. The output falls apart. The StreamingLLM paper found the cause. Models give large attention scores to the first few tokens, even when those tokens mean nothing. The paper calls them attention sinks. The softmax must put all of its weight somewhere, and the model learned to park the extra weight on the first tokens. When the window drops them, that weight has no place to go. The fix is small. Keep the keys and values of the first four tokens, plus a recent window. The paper reports stable output up to four million tokens. A sink keeps the model stable. It does not keep old facts. A token that left the window is gone."
+  },
+  {
+   "title": "Test the start of the prompt",
+   "text": "Back to the contract and the clause on page two. The number on the card gives the length that the model accepts. The config tells you what each layer reads. So test long context on your own task. Put a known fact at the start, the middle and the end of a long prompt. Then ask for it each time. A window model can pass at the end and miss at the start. Run the test at the length that you plan to use. When the model misses, look at retrieval. A few good chunks often beat two hundred pages. The lesson called Review then puts these lessons in one path."
+  },
+  {
+   "title": "Your turn",
+   "text": "Now your turn. Draw the masks for full attention, a window, a dilated window and a window with sinks, and count the pairs. Then run the cache calculator on four real configs. Save the Gemma three config, and check the worked example by hand. Find the window of the open weight model from OpenAI, and the share of its layers that are global. Write the cache at one hundred thousand tokens for each model. Last, pick one model for a GPU with twenty four gigabytes, and show the sum."
+  }
+ ]
+}

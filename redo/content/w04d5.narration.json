@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Sam gets no summary",
+   "text": "Sam is on call for a bill app. A model turns each ticket of a customer into four short lines for his pager.\n\nThen a teammate adds one word to the prompt: briefly. Now some replies come back as one line. The code that reads four lines fails, and Sam gets no summary.\n\nIt was only one word, and nobody ran a test. So how do you change a live prompt, and not break the system around it?\n\nKeep that question in mind."
+  },
+  {
+   "title": "One word breaks the code",
+   "text": "A prompt change can change your system as much as a code change.\n\nThe new word changed the format of the reply.\n\nTwo more things make this hard. If you do not know which prompt produced an answer, you cannot debug that answer. And a new model is also a change, even when nobody edited a file.\n\nOpen A I once stored prompts for its customers on its own servers. It closed that service in November twenty twenty-six. It now tells teams to move prompts into their own code, because review and tests are easier there.\n\nA prompt that you edit live is a quick repair with no way back."
+  },
+  {
+   "title": "One builder for each prompt",
+   "text": "So move the prompt of Sam into your repo, the folder where git keeps your code. Give it one function with a clear name. This function is a prompt builder. It takes the ticket, and it returns the finished prompt.\n\nThe builder does three jobs. It puts the fixed rules first, and the ticket last. This order helps the cache, because the start of the prompt stays the same. It stops an empty ticket before any call to the model. And it gives a version number and a hash. A hash is a short code that changes when the text changes.\n\nOne prompt, one builder, in a place where a review sees each change."
+  },
+  {
+   "title": "Fill each slot once",
+   "text": "Some teams keep prompts in template files. A template is fixed text with named slots, and your code fills the slots for each call.\n\nNow think of a customer who types the name of a slot in the ticket. It can be the slot for the account number. If your code fills the template two times, the second pass puts a real account number into that text. So fill all slots in one pass. Then the text of the customer stays as it was.\n\nAfter that, check that no slot is empty. An empty slot sends a strange prompt to the model, and you get no error. Your code must stop and name the missing slot.\n\nA loud failure is better than a prompt with a hole in it."
+  },
+  {
+   "title": "A new version, never an edit",
+   "text": "The app of Sam now runs version three of the prompt, and you want to improve it. Do not touch version three.\n\nCopy it to version four, and change only the copy. Test the copy. Then switch the active version in your config, the settings file of the app. Version three stays in the repo, so the way back is one changed setting.\n\nWith every call, log the version and the hash. The hash catches a person who changed the text and forgot the new number.\n\nKeep the model name with the prompt also, because the same prompt can act differently on another model. And give a new version to a small part of the traffic first.\n\nNever edit a live prompt. Make a new version, test it, and then switch."
+  },
+  {
+   "title": "The golden set decides",
+   "text": "How do you test version four? You use a golden set. This is a small group of saved tickets, with the output that you expect for each one.\n\nTake an example from the page. A teammate writes a shorter version four. One rule is gone: what to do when the ticket does not give a fact. Version three passes twelve of twelve runs.\n\nPause, and make a guess. What does version four do with a ticket that names no amount?\n\nIt writes zero dollars. Only eight of twelve runs pass, and every failure is a ticket with no amount. When the rule comes back, all twelve runs pass.\n\nRun each ticket a few times, because the replies of a model vary. Let code check the format and the exact amount.\n\nRun the golden set on every prompt change, and on every model change."
+  },
+  {
+   "title": "Where prompts live",
+   "text": "Must the prompts stay in the repo? Start there, because git already keeps each version, and it adds no service that can fail.\n\nThe other choice is a prompt registry. This is a service that stores prompts outside your code. Take one when people outside engineering must change prompts without a new release. A registry also needs access control and tests of its own.\n\nIn both cases, the running app logs which version it used. And in both cases, keep secrets and customer data out of the prompt.\n\nRemember also the closed service. A store that one company owns can go away.\n\nKeep your prompts in a place that you control."
+  },
+  {
+   "title": "What to remember",
+   "text": "One word broke the pager of Sam. To change a live prompt safely, you treat it like code.\n\nGive each prompt one builder function in your repo. Never edit the live version. Make a new one, and let the golden set decide. Log the version and the hash with every call.\n\nNow go to the task on the page. Delete one rule from the prompt, run the golden check, and find the case that fails."
+  }
+ ]
+}

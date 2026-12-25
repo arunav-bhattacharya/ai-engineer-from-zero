@@ -1,0 +1,108 @@
+{
+ "lesson": "w11d10",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d10.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A cache for each token",
+   "beats": [
+    {
+     "text": "Leo asks his bill app a short question, and the app says: please wait."
+    },
+    {
+     "text": "The model takes only about half of the memory of the chip."
+    },
+    {
+     "text": "The rest goes to the KV cache, a store with an entry for each token.",
+     "say": "The rest goes to the K V cache, a store with an entry for each token."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Plan the memory for the weights and the KV cache together."
+   ]
+  },
+  {
+   "title": "Reserved, but empty",
+   "beats": [
+    {
+     "text": "The server reserves about 8,000 tokens for each request.",
+     "say": "The server reserves about eight thousand tokens for each request."
+    },
+    {
+     "text": "So 12 requests fill the memory, and Leo has number 13.",
+     "say": "So twelve requests fill the memory, and Leo has number thirteen."
+    },
+    {
+     "text": "But a usual request needs only 1,500 tokens, so most of it stays empty.",
+     "say": "But a usual request needs only fifteen hundred tokens, so most of it stays empty."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Reserved memory blocks other requests, also when it holds nothing."
+   ]
+  },
+  {
+   "title": "One block at a time",
+   "beats": [
+    {
+     "text": "Now a request gets small blocks of 16 tokens, one after the other.",
+     "say": "Now a request gets small blocks of sixteen tokens, one after the other."
+    },
+    {
+     "text": "The blocks stand anywhere in the memory, and a block table keeps the order."
+    },
+    {
+     "text": "With this rule, 65 requests fit, and Leo gets his answer.",
+     "say": "With this rule, sixty-five requests fit, and Leo gets his answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Only the last block of each request has empty places."
+   ]
+  },
+  {
+   "title": "One block for three",
+   "beats": [
+    {
+     "text": "Three answers to one question start with the same text, so they share the same blocks."
+    },
+    {
+     "text": "Before an answer writes into a shared block, the server makes a copy."
+    },
+    {
+     "text": "At the end, the server holds 5 blocks, not 9.",
+     "say": "At the end, the server holds five blocks, not nine."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Copy a shared block only when a request must change it."
+   ]
+  },
+  {
+   "title": "One tile after the other",
+   "beats": [
+    {
+     "text": "To use the cache, the chip gives a score to each pair of tokens."
+    },
+    {
+     "text": "FlashAttention takes one tile at a time into the small, fast memory."
+    },
+    {
+     "text": "It keeps the largest score and the sum so far, and the result is exact."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Blocks and tiles do not make a long request smaller. Set a maximum context."
+   ]
+  }
+ ]
+}

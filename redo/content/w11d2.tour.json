@@ -1,0 +1,129 @@
+{
+ "lesson": "w11d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Too large for the laptop",
+   "beats": [
+    {
+     "text": "Jack has a private list, so the model must run on his own laptop."
+    },
+    {
+     "text": "This model has 8 billion weights, and each one normally takes 2 bytes.",
+     "say": "This model has eight billion weights, and each one normally takes two bytes."
+    },
+    {
+     "text": "That makes 16 gigabytes, the full memory of the laptop, so the model does not fit.",
+     "say": "That makes sixteen gigabytes, the full memory of the laptop, so the model does not fit."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The weights times the bytes per weight give the size of the file."
+   ]
+  },
+  {
+   "title": "Fewer bits for each weight",
+   "beats": [
+    {
+     "text": "For a T-shirt, Jack writes only a size, and the size chart gives the centimeters."
+    },
+    {
+     "text": "The small file does the same: each weight becomes a small whole number, with a shared scale."
+    },
+    {
+     "text": "Multiply back, and a small error stays, because the exact number is lost for good."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "One very large weight makes the steps too large. So each small group gets its own scale."
+   ]
+  },
+  {
+   "title": "Smaller, faster, almost as good",
+   "beats": [
+    {
+     "text": "With 4 bits, the file takes about 5 gigabytes, and now it fits.",
+     "say": "With four bits, the file takes about five gigabytes, and now it fits."
+    },
+    {
+     "text": "The small file is also faster: about 72 tokens in a second, up from 29.",
+     "say": "The small file is also faster: about seventy-two tokens in a second, up from twenty-nine."
+    },
+    {
+     "text": "The loss of quality is small on average, so test the model with your own questions."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Q4 in a file name means about 4 bits for each weight."
+   ]
+  },
+  {
+   "title": "Room for the open chat",
+   "beats": [
+    {
+     "text": "The open chat needs memory too, and this part is called the KV cache.",
+     "say": "The open chat needs memory too, and this part is called the K V cache."
+    },
+    {
+     "text": "With a text of about 33,000 tokens, it takes about 4 gigabytes more.",
+     "say": "With a text of about thirty-three thousand tokens, it takes about four gigabytes more."
+    },
+    {
+     "text": "Together this makes about 9 gigabytes, so some room is left for his other programs.",
+     "say": "Together this makes about nine gigabytes, so some room is left for his other programs."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Add the KV cache to the weights before you raise the context."
+   ]
+  },
+  {
+   "title": "Run it on your Mac",
+   "beats": [
+    {
+     "text": "Jack starts Ollama, and it loads the model into the memory."
+    },
+    {
+     "text": "After 5 minutes without a request, it takes the model out again.",
+     "say": "After five minutes without a request, it takes the model out again."
+    },
+    {
+     "text": "If the model does not fit, one part runs on the slower CPU.",
+     "say": "If the model does not fit, one part runs on the slower C P U chip."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The command ollama ps shows where the model sits. Lower the context first."
+   ]
+  },
+  {
+   "title": "Keep the server private",
+   "beats": [
+    {
+     "text": "Ollama listens only to programs on the same laptop."
+    },
+    {
+     "text": "One changed setting opens it to the network, and then strangers can use the model."
+    },
+    {
+     "text": "Keep the door closed, and the list of Jack stays on his laptop."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "For a shared server, add a login, a firewall and rate limits."
+   ]
+  }
+ ]
+}

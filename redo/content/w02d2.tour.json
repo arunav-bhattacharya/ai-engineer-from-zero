@@ -1,0 +1,128 @@
+{
+ "lesson": "w02d2",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d2.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Same question, another line",
+   "beats": [
+    {
+     "text": "Emma asks her chat app two times for one line about her tomato soup."
+    },
+    {
+     "text": "The model gives each word a chance to come first, and Start gets 37%.",
+     "say": "The model gives each word a chance to come first, and Start gets thirty-seven percent."
+    },
+    {
+     "text": "The app picks one word by chance, so the second line starts with Fresh."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model gives chances, and the app picks one token by chance."
+   ]
+  },
+  {
+   "title": "One token at a time",
+   "beats": [
+    {
+     "text": "After Start, the model reads the text again, and now your gets 91%.",
+     "say": "After Start, the model reads the text again, and now the word your gets ninety-one percent."
+    },
+    {
+     "text": "But after Fresh, the word tomato is in front, with 46%.",
+     "say": "But after Fresh, the word tomato is in front, with forty-six percent."
+    },
+    {
+     "text": "So each pick changes the rest, and 20 tries gave 19 different lines.",
+     "say": "So each pick changes the rest, and twenty tries gave nineteen different lines."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The loop ends at an end token, a stop sequence or the token cap that you set."
+   ]
+  },
+  {
+   "title": "How sure was the model?",
+   "beats": [
+    {
+     "text": "Emma also asks for the capital of Australia, and the app says Sydney."
+    },
+    {
+     "text": "The first piece had only 47%, and the right city, Canberra, had 25%.",
+     "say": "The first piece had only forty-seven percent, and the right city, Canberra, had twenty-five."
+    },
+    {
+     "text": "Code can read these numbers, and send an unsure answer to a person."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "This number is the confidence of the model. It does not measure accuracy."
+   ]
+  },
+  {
+   "title": "Temperature changes the chances",
+   "beats": [
+    {
+     "text": "At a low temperature, Start wins nearly each time: 96 of 100 tries.",
+     "say": "At a low temperature, Start wins nearly each time: ninety-six of one hundred tries."
+    },
+    {
+     "text": "At temperature 1, the chances stay as the model gave them.",
+     "say": "At temperature one, the chances stay as the model gave them."
+    },
+    {
+     "text": "At a high temperature, the other words win more often, and Start wins 18 times.",
+     "say": "At a high temperature, the other words win more often, and Start wins eighteen times."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Change the temperature or top-p, and never the two together."
+   ]
+  },
+  {
+   "title": "Zero is not a promise",
+   "beats": [
+    {
+     "text": "Emma wants the same text two times, so she sets the temperature to zero."
+    },
+    {
+     "text": "But a large server puts her question into one group with the questions of other people."
+    },
+    {
+     "text": "This moves the numbers a little, and of two equal words, the other one wins."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Zero makes the output more stable, never fixed."
+   ]
+  },
+  {
+   "title": "Which models take it",
+   "beats": [
+    {
+     "text": "The model on her own computer takes the temperature from Emma."
+    },
+    {
+     "text": "But the newest Claude models refuse it, and the newest Gemini models ignore it."
+    },
+    {
+     "text": "So Emma saves the line that she likes, and she uses it again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Send a dial only to a model that accepts it. Store each answer that you need two times."
+   ]
+  }
+ ]
+}

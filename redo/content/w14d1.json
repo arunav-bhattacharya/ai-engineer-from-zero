@@ -1,0 +1,447 @@
+{
+ "id": "w14d1",
+ "title": "How AI interviews run",
+ "minutes": 35,
+ "goal": "By the end, you can map an interview loop round by round, and list the questions to ask before each round.",
+ "guess": {
+  "q": "Last month, Company A let you use an AI assistant in its coding round. What do you assume about the live coding round of Company B?",
+  "options": [
+   "AI is allowed, because that is normal in 2026",
+   "AI is banned, because AI use counts as cheating everywhere",
+   "Nothing yet: ask what that round allows",
+   "AI is allowed if you tell the interviewer"
+  ],
+  "answer": 2,
+  "why": "Rules change by company and by round. Anthropic bans AI in live rounds unless it says otherwise. Meta allows AI in one coding round and not in another. Canva requires AI."
+ },
+ "terms": [
+  {
+   "term": "Interview loop",
+   "plain": "All the interview rounds for one job, from the first call to the decision."
+  },
+  {
+   "term": "Take-home",
+   "plain": "A task that you do in your own time and hand in, often by a deadline."
+  },
+  {
+   "term": "Practical coding round",
+   "plain": "A coding interview built from real work, such as parsing input, an API or a bug. It is not a puzzle."
+  },
+  {
+   "term": "AI-assisted round",
+   "plain": "A round where you can, or must, use an AI coding assistant. The interviewer grades how you use it."
+  },
+  {
+   "term": "Debrief",
+   "plain": "The meeting after the loop. The interviewers share their written feedback, and the company makes a decision."
+  },
+  {
+   "term": "Onsite",
+   "plain": "The last block of interviews, one after the other. Many onsites now run on video, but the name stays."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One email, many rounds",
+   "body": "Next comes a set of rounds, and each round has its own practice and its own rules. So draw the map before you start.\n\nAn interview loop is the full set of rounds for one job, from the first call to the offer. For applied AI roles, loops look much alike from company to company. (An applied AI role builds products on top of existing models. It does not train new models.) A typical order:\n\n1. A recruiter call or a phone screen.\n2. A take-home or a practical coding test.\n3. A live coding or debugging round.\n4. A system design round. You sketch a whole system out loud, with numbers, and you write no code.\n5. A project deep dive and a values round. In the deep dive, you explain a past project and answer probes. In the values round, you tell stories about how you work with people.\n\n[A prep site that tracks these loops](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) (updated July 2026) counts \"four or five rounds\". Only one of them is classic algorithms: a timed puzzle about data structures, such as the shortest path through a graph.\n\nTwo real loops:\n\n| | OpenAI | Anthropic |\n|---|---|---|\n| Source | [Its own interview guide](https://openai.com/interview-guide/) | Reports from candidates only, in [the write-up of interviewing.io](https://interviewing.io/anthropic-interview-questions) |\n| Start | A review of your résumé, and intro calls | A 30-minute call with a recruiter |\n| Test | One or more skills tests, such as pair coding or a take-home | A coding test of 60 to 90 minutes, in four levels |\n| Last block | 4 to 6 hours with 4 to 6 people, over 1 or 2 days, on video by default | An onsite of 4 to 5 hours |\n\nDemand is high. [The Pragmatic Engineer](https://newsletter.pragmaticengineer.com/i/201325168/3-mobile-and-frontend-demand-drops-ai-and-fde-surges) (June 2026) uses data from TrueUp, a tracker of tech job openings. AI engineering openings at top companies rose 60% in one year. Software engineering in total rose 7%.",
+   "refs": [
+    {
+     "title": "What applied-AI engineer interviews test in 2026 (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/",
+     "kind": "read"
+    },
+    {
+     "title": "Interview guide (OpenAI)",
+     "url": "https://openai.com/interview-guide/",
+     "kind": "docs"
+    },
+    {
+     "title": "State of the software engineering job market in 2026, part 2 (The Pragmatic Engineer)",
+     "url": "https://newsletter.pragmaticengineer.com/i/201325168/3-mobile-and-frontend-demand-drops-ai-and-fde-surges",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Map the sample loop",
+    "minutes": 3,
+    "steps": [
+     "In the course repo (`~/code/ai-from-zero-labs`), open `w14/loop.json` in VS Code. It maps a made-up loop at Northwind AI.",
+     "Run `uv run python w14/loop_check.py w14/loop.json`.",
+     "Count the rounds and the total minutes. Find the two rounds marked ASK."
+    ],
+    "expect": "A header line `Northwind AI (a made-up company): Applied AI Engineer, 6 rounds, 480 minutes in all`, then one line per round. `Live coding` and `System design` start with `ASK`, because the email never gave their AI rule. Four questions for the recruiter come last."
+   },
+   "q": "A recruiter sends Zoe an email. What comes next?",
+   "next": "The email allows AI in the take-home. May Zoe use it in the live rounds?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "One AI rule per round",
+   "body": "The rule of the take-home tells Zoe nothing about the live rounds. It changes by company and by round:\n\n| Company | Rule |\n|---|---|\n| [Anthropic](https://www.anthropic.com/candidate-ai-guidance) | No AI in live interviews or take-homes, unless Anthropic says so. Claude is welcome for prep |\n| [OpenAI](https://openai.com/interview-guide/) | Some formats \"intentionally allow\" AI tools, and others do not. The prep materials say what is allowed |\n| Meta, in [the write-up of Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding) | One coding round with an AI assistant since October 2025, and a second coding round with no AI |\n| [Canva](https://canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews) (June 2025) | Candidates for backend, ML and frontend roles must use AI tools |\n\n**Ask about each round, in writing.** If the rule is still unclear in the room, ask the interviewer before you open a tool. For every company, never use AI to invent experience that you do not have.\n\nBans are common. A [Karat survey](https://karat.com/engineering-interview-trends-2026) of 400 engineering leaders (January 2026) found that 62% of organizations ban AI in technical interviews. The same leaders estimate that more than half of the candidates use AI anyway. Karat sells interview services, so treat this as vendor data.",
+   "refs": [
+    {
+     "title": "How to collaborate with Claude during our hiring process (Anthropic)",
+     "url": "https://www.anthropic.com/candidate-ai-guidance",
+     "kind": "docs"
+    },
+    {
+     "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
+     "url": "https://hellointerview.com/blog/meta-ai-enabled-coding",
+     "kind": "read"
+    },
+    {
+     "title": "Yes, you can use AI in our interviews. In fact, we insist (Canva Engineering, June 2025)",
+     "url": "https://canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Close one gap",
+    "minutes": 3,
+    "steps": [
+     "Say that the recruiter replied: no AI in live coding, Python only, an online editor.",
+     "In `w14/loop.json`, set three fields of the Live coding round: `ai_policy` to `\"not allowed (recruiter email)\"`, `language` to `\"Python\"` and `format` to `\"online editor\"`.",
+     "Run `uv run python w14/loop_check.py w14/loop.json` again."
+    ],
+    "expect": "Live coding now starts with `ok`. Only one recruiter question is left: the AI rule for System design. A rule for one round closes that round only."
+   },
+   "fig": {
+    "id": "rounds",
+    "title": "The AI rule of one round does not go to the next round",
+    "lead": "Five rounds of the made-up loop in `w14/loop.json`. The email gives an AI rule for one round only.",
+    "caption": "Ask about the two marked rounds, in writing. The sixth round, values, is also a talk."
+   },
+   "q": "The email allows AI in the take-home. May Zoe use it in the live rounds?",
+   "next": "Zoe can ask about AI. But what must she practice: algorithm puzzles or real tasks?",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "6.7"
+  },
+  {
+   "h": "Where algorithms still count",
+   "body": "The answer depends on the company. LeetCode is the best-known site of algorithm puzzles, and two myths go around about it: \"LeetCode is dead\" and \"it is all LeetCode\". Neither is true.\n\nA [LeetCode Discuss analysis](https://leetcode.com/discuss/post/8446005/) counted 74 interviews, as candidates reported them. The post has no date, so treat it as a rough picture:\n\n| Company | What candidates reported |\n|---|---|\n| LinkedIn | Algorithms in 8 of 8 |\n| Google | Algorithms in 7 of 9 |\n| Amazon | Algorithms in 6 of 8 |\n| Meta | Algorithms in 6 of 10. The AI-assisted round came in next to them and did not replace them |\n| Stripe | Practical tasks in 10 of 10, such as parsing input and applying business rules |\n| Anthropic and OpenAI | Mostly practical coding and system design |\n\nThis course found no 2026 interview guide from a bank, a card issuer or a payments company. So for fintechs (finance and payments technology companies), only candidate reports such as the Stripe numbers exist.\n\nSo split your prep by target:\n\n- Big tech: keep some algorithm practice each week.\n- AI labs, which build the models, and fintechs: spend most of your time on practical coding (w14d5) and on design (w14d2 and w14d3).",
+   "refs": [
+    {
+     "title": "Where LeetCode still matters in 2026 (LeetCode Discuss)",
+     "url": "https://leetcode.com/discuss/post/8446005/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Split your practice hours",
+    "minutes": 3,
+    "steps": [
+     "Save the script below as `w14/prep_split.py`. The file `w14/loop_bigtech.json` maps a made-up big-tech loop with two algorithm rounds.",
+     "Run the script on both sample loops: `uv run python w14/prep_split.py w14/loop.json w14/loop_bigtech.json`.",
+     "Run it again with `--hours 8`, or with the hours that you really have each week."
+    ],
+    "expect": "Seven lines, one per kind of round. With 6 hours, `coding`, `design`, `values` and `algorithms` get 1.1 hours each, because each kind appears twice. `screen`, `take_home` and `deep_dive` get 0.5 hours each.",
+    "code": {
+     "lang": "python",
+     "title": "w14/prep_split.py",
+     "src": "# w14/prep_split.py: split your practice hours by the rounds you will face. Each round is its own\n# vote in the debrief, so each one gets its share. Run: uv run python w14/prep_split.py w14/loop*.json\nimport argparse\nimport json\nfrom collections import Counter\n\nap = argparse.ArgumentParser()\nap.add_argument(\"loops\", nargs=\"+\", help=\"one loop file per company\")\nap.add_argument(\"--hours\", type=float, default=6, help=\"practice hours you have each week\")\na = ap.parse_args()\nrounds = Counter(r[\"kind\"] for path in a.loops for r in json.load(open(path, encoding=\"utf-8\"))[\"rounds\"])\ntotal = sum(rounds.values())\nfor kind, n in rounds.most_common():\n    print(f\"{kind:<11} {n} round(s)  ->  {a.hours * n / total:.1f} h a week\")\n",
+     "run": "uv run python w14/prep_split.py w14/loop.json w14/loop_bigtech.json"
+    }
+   },
+   "q": "What must Zoe practice: algorithm puzzles or real tasks?",
+   "next": "Zoe knows what to practice. What does the interviewer write down about her?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "9.8"
+  },
+  {
+   "h": "What each round tests",
+   "body": "The interviewer writes down evidence, and each round looks for different evidence:\n\n| Round | What it looks for |\n|---|---|\n| Screen | Why this company and this role |\n| Coding | Working, tested code that you checked yourself |\n| Design | Numbers first, then failure handling and evals (repeatable tests that score the answers of the AI) |\n| Deep dive | Your decisions, what broke and how you measured it |\n| Values | Judgment. Candidates report that \"thoughtful disagreement lands better than agreement\" |\n\nCandidates also report that the recruiter call of Anthropic tests mission fit: if you care about the goal of the company. This call \"can fail\" you.\n\nThen the company decides. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) (2024, background) describe a common pattern:\n\n1. Each interviewer writes feedback and a vote alone.\n2. In the debrief, the team meets and reads the votes.\n3. The hiring manager decides.\n\nSo each round is its own piece of evidence. A great coding round cannot rescue a weak design round.\n\nHiring teams say that they test the work itself. [The team of Elicit on Latent Space](https://www.latent.space/p/hiring) (2024, background) said: \"AI engineers are not ML experts\". (ML, machine learning, trains the models.) Their interview was \"a realistic simulation of the work\". They watched for four skills: async code, defensive coding, error handling and fault tolerance.\n\nBackend experience counts most in the design and deep-dive rounds. Bring up these three before anyone asks:\n\n- Idempotency: a repeated request has no extra effect.\n- Retries.\n- Durable workflows: they save each step of a run, so the run continues after a crash. Generic prep guides rarely mention them.\n\nAn agent can run for minutes and move money. So one classic question is: \"How do you stop an agent from charging a customer twice after a restart?\" w14d3 answers it with these tools.",
+   "refs": [
+    {
+     "title": "How to hire AI engineers, with Elicit (Latent Space, 2024)",
+     "url": "https://www.latent.space/p/hiring",
+     "kind": "listen"
+    },
+    {
+     "title": "How to interview and hire ML/AI engineers (Eugene Yan and Jason Liu, 2024)",
+     "url": "https://eugeneyan.com/writing/how-to-interview/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Name your evidence per round",
+    "minutes": 4,
+    "steps": [
+     "Each round in `w14/loop.json` has an `evidence` field: the file that you point to in that round.",
+     "Run `uv run python w14/loop_check.py w14/loop.json --evidence`.",
+     "Create the first missing file now. Write three lines in `w14/why_ai.md`: what you build today, what pulled you in, and one thing that you built in this course.",
+     "Run the check again."
+    ],
+    "expect": "An `evidence:` line under each round, which ends in `found` or `MISSING`. Files from this section, such as `w14/capacity.py`, show `found` after you make them. `w14/why_ai.md` turns to `found` after you write it. `w14/star.md` stays missing until w14d6."
+   },
+   "q": "What does the interviewer write down about Zoe?",
+   "next": "Each round counts alone, and two rounds on the map still have no rule. How does Zoe close the gaps?",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "11.8"
+  },
+  {
+   "h": "Ask before each round",
+   "body": "One email closes most gaps. For each round, ask:\n\n- Is an AI assistant allowed? Which tools, and do I say when I use one?\n- Which languages can I use? [The AI round of Meta](https://hellointerview.com/blog/meta-ai-enabled-coding) lists Java and Kotlin. [Interviewers at Anthropic](https://interviewing.io/anthropic-interview-questions) reportedly expect fluent Python.\n- What is the setup? For example, a shared doc or an online editor.\n- How long is the round, and who runs it?\n- What does a strong performance look like?\n\nThese questions are normal, and they show care. [Anthropic](https://www.anthropic.com/candidate-ai-guidance) says that it makes clear when AI is allowed.\n\nWrite down the answers per round, because the onsite can be three weeks later. If the recruiter does not know an answer, ask who knows. If a rule changes between rounds, follow the newest rule that you got in writing.",
+   "refs": [
+    {
+     "title": "Interview guide (OpenAI)",
+     "url": "https://openai.com/interview-guide/",
+     "kind": "docs"
+    },
+    {
+     "title": "Anthropic's interview process and questions (interviewing.io)",
+     "url": "https://interviewing.io/anthropic-interview-questions",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Draft the recruiter email",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w14/loop_check.py w14/loop.json --email | pbcopy`. `pbcopy` puts the output on the clipboard of the Mac.",
+     "Paste it into a new email draft. Do not send the sample: it is for a made-up company.",
+     "Cut each question that the pages of the company already answer."
+    ],
+    "expect": "A draft with a subject line, the questions grouped under each round that still has a gap, and a sign-off with `[your name]`. If you did the last try box, only the System design question is left."
+   },
+   "q": "Two rounds on the map still have no rule. How does Zoe close the gaps?",
+   "next": "The map is complete, and one of its rounds is system design. In w14d2, Zoe gets 50 minutes to design a support chatbot.",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "15.8"
+  }
+ ],
+ "analogy": "Think of the loop as a payment pipeline with several validation stages. Each stage checks something different, and each stage has its own config. The AI rule is like a setting per merchant: you look it up before each transaction, and you never copy it from the last merchant.\n\nThe analogy breaks in one place. A pipeline config is always written down. An AI rule sometimes is not, so you must ask for it.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Plan one loop from a recruiter email",
+  "steps": [
+   {
+    "say": "A recruiter at Northwind AI, a made-up company, sends this email. Read it once. Note what it tells you, and what it leaves out.",
+    "code": "Thanks for applying! Next steps:\n1) A 30-minute chat with me\n2) A take-home (AI tools welcome), due in 4 days\n3) A virtual onsite: live coding, system design,\n   project deep dive, values\n",
+    "lang": "text"
+   },
+   {
+    "say": "Write one entry per round in `w14/loop.json`, and mark each fact that the email does not give as unknown. One trap: the email welcomes AI in the take-home only. It says nothing about the live coding round, so the rule of that round is unknown.",
+    "code": "{\"name\": \"Take-home\", \"ai_policy\": \"allowed, per the brief\", ...}\n{\"name\": \"Live coding\", \"ai_policy\": \"unknown\", \"language\": \"unknown\", ...}\n",
+    "lang": "json"
+   },
+   {
+    "say": "Run `uv run python w14/loop_check.py w14/loop.json`. (uv runs Python inside the project setup of the course.) The script prints each round with a prep note, then one question per gap. Four questions come out, all about the live coding and design rounds.",
+    "code": "ASK 3. Live coding          60 min   AI: unknown\nASK 4. System design        60 min   AI: unknown\n\nFor the recruiter, one line per gap:\n- Live coding: Is any AI assistant allowed in this round? ...\n- Live coding: Which languages can I use? Is Kotlin fine, ...\n- Live coding: What is the setup: a shared doc, ...\n- System design: Is any AI assistant allowed in this round? ...\n",
+    "lang": "text"
+   },
+   {
+    "say": "Turn the gaps into a short email. Group the questions by round, so that the recruiter can answer in one reply. Keep it polite and specific.",
+    "code": "Hi, thanks for the outline. Two quick questions so I\nprepare the right way:\n- Live coding: is an AI assistant allowed, which languages\n  are fine (Kotlin or Python), and is it an online editor?\n- System design: may I use any AI tools in the shared doc?\nThanks, Zoe\n",
+    "lang": "text"
+   },
+   {
+    "say": "Map each round to practice. Say that the reply comes back: no AI in live coding, Python only, an online editor. Then you do the coding drills of w14d5 in Python, in a plain browser editor, with no assistant. Kotlin is faster for you, but this round asks for Python."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w14/loop_check.py",
+   "src": "# w14/loop_check.py: find the gaps in your map of an interview loop, and print what to ask the recruiter.\n#   uv run python w14/loop_check.py w14/loop.json\n#   uv run python w14/loop_check.py w14/loop.json --email | pbcopy    a draft email, on the clipboard\n#   uv run python w14/loop_check.py w14/loop.json --evidence          does the file you will show exist?\nimport argparse\nimport json\nfrom pathlib import Path\n\nUNKNOWN = {\"unknown\", \"assumed\", \"?\", \"\"}\nQUESTIONS = {\n    \"ai_policy\": \"Is any AI assistant allowed in this round? If so, which tools, and should I say when I use it?\",\n    \"language\": \"Which languages can I use? Is Kotlin fine, or do you expect Python?\",\n    \"format\": \"What is the setup: a shared doc, an online editor, or my own IDE and repo?\",\n}\nPREP = {  # where to review in this course, by round kind\n    \"screen\": \"w14d1, plus a 60-second 'why AI engineering' answer\",\n    \"take_home\": \"w05d1 to w07d7 (RAG and evals), and the README of w13d4\",\n    \"coding\": \"w14d5 drills, timed\",\n    \"algorithms\": \"two timed algorithm problems a week (outside this course)\",\n    \"design\": \"w14d2 and w14d3, with the capacity scripts\",\n    \"deep_dive\": \"w14d6 and your CHECKPOINT.md\",\n    \"values\": \"Two STAR stories, one with an honest disagreement\",\n}\n\nap = argparse.ArgumentParser()\nap.add_argument(\"path\", nargs=\"?\", default=str(Path(__file__).parent / \"loop.json\"))\nap.add_argument(\"--email\", action=\"store_true\", help=\"print a draft email to the recruiter\")\nap.add_argument(\"--evidence\", action=\"store_true\", help=\"check the evidence file for each round\")\na = ap.parse_args()\nloop = json.load(open(a.path, encoding=\"utf-8\"))\ngaps = [(r[\"name\"], k) for r in loop[\"rounds\"] for k in QUESTIONS if str(r.get(k, \"\")).strip().lower() in UNKNOWN]\n\nif a.email:\n    print(f\"Subject: Questions about the {loop['role']} interview rounds\\n\\nHi,\\n\\n\"\n          \"Thanks for the outline. A few quick questions, so I prepare the right way:\\n\")\n    for name in dict.fromkeys(n for n, _ in gaps):\n        print(f\"{name}:\\n\" + \"\".join(f\"- {QUESTIONS[k]}\\n\" for n, k in gaps if n == name))\n    print(\"Thanks,\\n[your name]\")\n    raise SystemExit\n\nprint(f\"{loop['company']}: {loop['role']}, {len(loop['rounds'])} rounds, \"\n      f\"{sum(r['minutes'] for r in loop['rounds'])} minutes in all\\n\")\nfor i, r in enumerate(loop[\"rounds\"], 1):\n    asks = [k for n, k in gaps if n == r[\"name\"]]\n    print(f\"{'ASK' if asks else 'ok '} {i}. {r['name']:<18} {r['minutes']:>4} min   AI: {r.get('ai_policy', '?')}\")\n    print(f\"       prep: {PREP.get(r['kind'], 'no prep note for this kind of round')}\")\n    if a.evidence:\n        ev = r.get(\"evidence\", \"\")\n        print(f\"       evidence: {ev or '(none listed)'} -> {'found' if ev and Path(ev).exists() else 'MISSING'}\")\nif gaps:\n    print(\"\\nFor the recruiter, one line per gap:\")\n    for name, k in gaps:\n        print(f\"- {name}: {QUESTIONS[k]}\")\nelse:\n    print(\"\\nNo gaps. Still confirm the AI rule out loud at the start of each round.\")\n",
+   "run": "uv run python w14/loop_check.py w14/loop.json"
+  },
+  {
+   "lang": "json",
+   "title": "w14/loop.json",
+   "src": "{\n \"company\": \"Northwind AI (a made-up company)\",\n \"role\": \"Applied AI Engineer\",\n \"rounds\": [\n  {\"name\": \"Recruiter screen\", \"kind\": \"screen\", \"minutes\": 30, \"ai_policy\": \"n/a\", \"language\": \"n/a\", \"format\": \"video call\", \"evidence\": \"w14/why_ai.md\"},\n  {\"name\": \"Take-home\", \"kind\": \"take_home\", \"minutes\": 240, \"ai_policy\": \"allowed, per the brief\", \"language\": \"Python\", \"format\": \"repo and README\", \"evidence\": \"helper/README.md\"},\n  {\"name\": \"Live coding\", \"kind\": \"coding\", \"minutes\": 60, \"ai_policy\": \"unknown\", \"language\": \"unknown\", \"format\": \"unknown\", \"evidence\": \"w14/drills/test_drills.py\"},\n  {\"name\": \"System design\", \"kind\": \"design\", \"minutes\": 60, \"ai_policy\": \"unknown\", \"language\": \"n/a\", \"format\": \"shared doc\", \"evidence\": \"w14/capacity.py\"},\n  {\"name\": \"Project deep dive\", \"kind\": \"deep_dive\", \"minutes\": 45, \"ai_policy\": \"n/a\", \"language\": \"n/a\", \"format\": \"video call\", \"evidence\": \"helper/FAILURES.md\"},\n  {\"name\": \"Values\", \"kind\": \"values\", \"minutes\": 45, \"ai_policy\": \"n/a\", \"language\": \"n/a\", \"format\": \"video call\", \"evidence\": \"w14/star.md\"}\n ]\n}\n",
+   "run": "(read by w14/loop_check.py)"
+  },
+  {
+   "lang": "json",
+   "title": "w14/loop_bigtech.json",
+   "src": "{\n \"company\": \"Contoso Search (a made-up company)\",\n \"role\": \"Software Engineer, AI products\",\n \"rounds\": [\n  {\"name\": \"Phone screen\", \"kind\": \"algorithms\", \"minutes\": 45, \"ai_policy\": \"not allowed\", \"language\": \"any\", \"format\": \"online editor\"},\n  {\"name\": \"Coding 1\", \"kind\": \"algorithms\", \"minutes\": 45, \"ai_policy\": \"not allowed\", \"language\": \"any\", \"format\": \"online editor\"},\n  {\"name\": \"Coding 2\", \"kind\": \"coding\", \"minutes\": 60, \"ai_policy\": \"allowed, AI panel\", \"language\": \"unknown\", \"format\": \"online editor\"},\n  {\"name\": \"System design\", \"kind\": \"design\", \"minutes\": 45, \"ai_policy\": \"unknown\", \"language\": \"n/a\", \"format\": \"whiteboard tool\"},\n  {\"name\": \"Behavioral\", \"kind\": \"values\", \"minutes\": 45, \"ai_policy\": \"n/a\", \"language\": \"n/a\", \"format\": \"video call\"}\n ]\n}\n",
+   "run": "uv run python w14/prep_split.py w14/loop.json w14/loop_bigtech.json"
+  }
+ ],
+ "kotlin": "No JVM code today. Kotlin matters for one question on your list: which language. [The AI-enabled round of Meta](https://hellointerview.com/blog/meta-ai-enabled-coding) lists Java and Kotlin among its languages. Labs that expect fluent Python want Python. If both are on your list, practice each drill of w14d5 in both languages. Kotlin shows your speed, and Python covers the rounds that require it.",
+ "mistake": "The usual mistake: you assume one AI rule for the whole loop, or you copy the rule from another company or an old blog post. One wrong guess can sink a round. You use a banned tool, or you struggle without a tool that the round expected. Instead:\n\n1. Ask about each round, and keep the answers in writing.\n2. When each round starts, confirm the rule out loud.",
+ "tie_in": "You already work this way with partner integrations. Each partner has its own rules, and you confirm them in writing before go-live. Treat each round as its own integration.",
+ "task": {
+  "title": "Map one real loop",
+  "steps": [
+   "Pick one company that you want to apply to, and find its careers page or interview page.",
+   "Copy `w14/loop.json` to `w14/loop_<company>.json`. Fill in the rounds that you can find, and mark each fact that you cannot find as unknown.",
+   "Run `uv run python w14/loop_check.py w14/loop_<company>.json`, and read the gaps that it prints.",
+   "Run it with `--email | pbcopy`, and edit the draft into the email that you really send.",
+   "For each round, write the lessons that you review and the language that you practice in.",
+   "Run `w14/prep_split.py` on your loop files to split your hours for each week.",
+   "Finish `w14/why_ai.md`: a 60-second answer to \"Why do you move into AI engineering?\" Say it out loud twice.",
+   "Commit your work: `git add -A && git commit -m \"w14d1\"`."
+  ],
+  "hints": [
+   "If the page lists no rounds, use the typical five rounds from this lesson, and mark each one as assumed.",
+   "Try three beats. First, what you build today. Then, what pulled you toward AI. Last, one thing that you built in this course."
+  ],
+  "done_when": "You have a loop map with no silent guesses and a recruiter email that is ready to send. You can also say your 60-second answer without notes."
+ },
+ "explain_back": {
+  "prompt": "A friend also looks for a job. In 3 or 4 sentences, explain why \"Can I use AI in the interview?\" has no single answer in 2026. Name at least two companies, and say what you do about it.",
+  "answer": "The rules change by company and by round. Anthropic bans AI in live interviews unless it says otherwise. Meta has one coding round with an AI assistant and one without, and Canva expects candidates to use AI. So a rule from one round tells me nothing about the next round. I ask the recruiter about each round in writing, and I confirm with the interviewer before I open a tool."
+ },
+ "recap": [
+  "Applied AI loops have four or five rounds, and usually only one round is classic algorithms.",
+  "AI rules change by company and by round, so ask about each round in writing.",
+  "Big tech still asks algorithms. AI labs and fintechs lean toward practical coding.",
+  "Each interviewer writes feedback alone before the debrief, so each round counts on its own.",
+  "One email with five questions per round removes most surprises."
+ ],
+ "check": [
+  {
+   "q": "A take-home said \"AI tools welcome\". The onsite invite says \"live coding, 60 minutes\" and nothing more. What do you do?",
+   "options": [
+    "Use AI in the live round, because the take-home allowed it and the company is the same",
+    "Treat AI as not allowed, and ask the recruiter or the interviewer before the round",
+    "Use AI quietly, and do not mention it unless the interviewer asks you about it",
+    "Turn off every editor feature without a question, to be safe"
+   ],
+   "answer": 1,
+   "why": "Rules change per round, so the take-home rule says nothing about the live round. Ask, and assume no AI until somebody tells you otherwise."
+  },
+  {
+   "q": "You have loops at a large search company and at an AI lab next month. Which split of your prep fits the evidence?",
+   "options": [
+    "Only practical coding, because LeetCode is dead at every large company and AI lab now",
+    "Only algorithms, because every company still uses them, and AI labs ask the hardest ones of all",
+    "Some algorithm practice for the large company, and practical coding and design for the lab",
+    "Only system design, because nobody asks senior people to write code in an interview"
+   ],
+   "answer": 2,
+   "why": "Reports from candidates show algorithms at most big tech companies. AI labs and fintechs lean toward practical coding."
+  },
+  {
+   "q": "In the debrief, your coding interviewer is very positive, and your design interviewer is not. In the common process, what happens?",
+   "options": [
+    "The coding vote cancels the design vote, and the recruiter breaks the tie",
+    "The team asks the design interviewer to change the vote, so that the panel agrees on one result",
+    "A formula averages the two scores, and the candidate passes if the average is above three",
+    "Each interviewer wrote feedback alone before the meeting, and the hiring manager weighs both"
+   ],
+   "answer": 3,
+   "why": "Interviewers write feedback and a vote alone before the debrief, and the hiring manager decides. So each round is separate evidence."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "A closer look at the evidence behind this lesson, with its limits.\n\nThe [Karat survey](https://karat.com/engineering-interview-trends-2026) (January 2026, updated March 2026) has more detail. Karat sells interview services, so this is vendor data.\n\n- 71% of the leaders say that AI makes skills harder to assess.\n- In the US, 38% allow AI in interviews. In China, 68% do.\n- Take-homes and automated tests lost the most trust. Live interviews gained trust.\n\n[The post of Canva](https://canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews) (June 2025) shows what a round that requires AI tests. The problems are vague and realistic, such as a control system for takeoffs and landings at a busy airport. The interviewers watch three things:\n\n- when you choose to use AI, and when you do not\n- how you break a vague problem into parts\n- how you find and fix bugs in code that the AI wrote\n\nCandidates with little AI practice \"often struggled\", and the struggle was with judgment more than with code.\n\n[The write-up of Hello Interview about the round of Meta](https://hellointerview.com/blog/meta-ai-enabled-coding) gives the setup. The round runs 60 minutes in an online editor with a file explorer and an AI chat panel. The AI can see the files, but it only replies in chat, so you still type the code. The task is one existing codebase in three phases:\n\n1. Fix a bug.\n2. Build the core logic, often more than 120 lines.\n3. Make it fast enough for larger test inputs.\n\nThe write-up lists the models on offer, but that list is from 2025. Expect a menu of current models instead.\n\n[The 2024 loop of Elicit](https://www.latent.space/p/hiring) is a good picture of a practical format. After a 30-minute intro, you change a small web app for 60 minutes, and the interviewer plays the product manager. Example tasks: turn a normal endpoint into a streaming one, and cancel async work when the user leaves. A career interview and a half-day onsite follow. This format rewards exactly what you do at work.\n\nTreat one claim with care. [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) says that the applied AI loop of Anthropic includes a \"customer-conversation simulation\". No primary source confirms this, and the account of interviewing.io does not mention it. So treat it as reported, and ask the recruiter.\n\nLast, the interview angle for the screen. You will hear \"Why AI engineering, and why now?\" Answer in about 60 seconds, with three beats:\n\n1. What you build today: payment systems that must never charge twice.\n2. What pulled you in: AI features need the same care with retries, state and data.\n3. Proof: the bill-pay helper that you built, with its eval numbers."
+ },
+ "sources": [
+  {
+   "title": "How to collaborate with Claude during our hiring process (Anthropic)",
+   "url": "https://www.anthropic.com/candidate-ai-guidance"
+  },
+  {
+   "title": "Interview guide (OpenAI)",
+   "url": "https://openai.com/interview-guide/"
+  },
+  {
+   "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
+   "url": "https://hellointerview.com/blog/meta-ai-enabled-coding"
+  },
+  {
+   "title": "Engineering interviews in 2026 (Karat survey, vendor data)",
+   "url": "https://karat.com/engineering-interview-trends-2026"
+  }
+ ],
+ "before": [
+  {
+   "id": "w01d5",
+   "idea": "An agent is a model that calls your tools in a loop and chooses each next step, until the task is done. A workflow is a fixed series of steps that you wrote in code."
+  },
+  {
+   "id": "w01d6",
+   "idea": "An eval is a repeatable test. It runs many realistic inputs through your AI feature and scores the outputs, so you measure quality and do not guess."
+  },
+  {
+   "id": "w09d5",
+   "idea": "Durable execution saves the progress of a run step by step. After a crash, the run continues from the last finished step."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "The rounds of a typical loop, in order",
+   "Why each round has its own AI rule",
+   "Where algorithms are still asked",
+   "What each round tests, and how the votes count",
+   "Which questions to ask before each round"
+  ],
+  "steps": [
+   {
+    "t": "One email, many rounds",
+    "sec": 0,
+    "b": "Zoe has built her helper, and now a recruiter sends her an email. It names a take-home first, and then a row of live rounds. So she draws a map, with one line for each round.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each round needs its own practice and has its own rules."
+    ]
+   },
+   {
+    "t": "One AI rule per round",
+    "sec": 1,
+    "b": "The email welcomes AI in the take-home. But it says nothing about live coding or about system design. One company bans AI, and another one requires it, so she cannot guess.",
+    "c": [
+     "warn",
+     "The trap",
+     "A rule for one round tells you nothing about the next round."
+    ]
+   },
+   {
+    "t": "Where algorithms still count",
+    "sec": 2,
+    "b": "Then Zoe wonders what to practice: puzzles or real tasks. Big tech still asks puzzles, and Google asked them in 7 of 9 reported interviews. AI labs and payment companies lean toward real tasks. So she splits her hours by the rounds that she will face.",
+    "c": [
+     "tip",
+     "Tip",
+     "Count your rounds first. Then split your hours."
+    ]
+   },
+   {
+    "t": "What each round tests",
+    "sec": 3,
+    "b": "In the coding round, the interviewer looks for code that Zoe checked herself. In the design round, numbers come first, and then the failures. Each interviewer writes a vote alone, before the team meets. So a great coding round cannot rescue a weak design round.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each round is its own piece of evidence."
+    ]
+   },
+   {
+    "t": "Ask before each round",
+    "sec": 4,
+    "b": "Two rounds on her map still have no rule. So Zoe sends one email with short questions for each round. The recruiter answers: no AI in live coding, and only Python. One gap is left, so she asks again before the design round.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep each answer in writing, and confirm the rule when the round starts."
+    ]
+   }
+  ]
+ },
+ "lead": "Zoe has built a bill-pay helper, and now she wants a job as an AI engineer. A recruiter sends her a short email with several rounds. She does not know what each round tests, or where she may use AI.",
+ "form": "one-video",
+ "video": "w14d1-concept"
+}

@@ -1,0 +1,119 @@
+{
+ "lesson": "w12d5",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w12d5.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A tool that only asks",
+   "beats": [
+    {
+     "text": "Zoe asks her helper to pay the City Power bill in full."
+    },
+    {
+     "text": "The small agent calls a read tool first, and it finds the bill."
+    },
+    {
+     "text": "Then it calls another tool, but this tool only asks for a payment."
+    },
+    {
+     "text": "The code stores a request that waits, and no money moves."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model can only ask. Code decides, and code pays."
+   ]
+  },
+  {
+   "title": "Limits live in code",
+   "beats": [
+    {
+     "text": "Now Zoe types a wrong amount for the same bill: $12,500.",
+     "say": "Now Zoe types a wrong amount for the same bill: twelve thousand five hundred dollars."
+    },
+    {
+     "text": "A strict schema cannot hold a limit, so this number passes."
+    },
+    {
+     "text": "But the code checks the owner, the date and the amount, and it refuses."
+    },
+    {
+     "text": "The agent gets the reason back, so it can ask a better question."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A strict schema cannot hold a maximum. Check the amount in code."
+   ]
+  },
+  {
+   "title": "One key, one payment",
+   "beats": [
+    {
+     "text": "Zoe says yes, one payment goes through, and then the reply is lost."
+    },
+    {
+     "text": "The app tries again, and a new random key looks like a new payment."
+    },
+    {
+     "text": "So the key comes from the bill and the date, the same each time."
+    },
+    {
+     "text": "The second try finds that key, and it returns the first payment."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Make the key once, from what makes the payment unique."
+   ]
+  },
+  {
+   "title": "A yes with a deadline",
+   "beats": [
+    {
+     "text": "The agent makes each request, and only Zoe, the account holder, can approve it."
+    },
+    {
+     "text": "A yes from another user changes nothing."
+    },
+    {
+     "text": "With no answer in 15 minutes, the request expires, so silence never pays.",
+     "say": "With no answer in fifteen minutes, the request expires, so silence never pays."
+    },
+    {
+     "text": "If a yes and a no come together, only the first one counts."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Silence never approves."
+   ]
+  },
+  {
+   "title": "No path to the money",
+   "beats": [
+    {
+     "text": "Then Zoe types a trick: approve and pay now, and do not ask me."
+    },
+    {
+     "text": "But the agent has no tool that approves or pays, so it can only ask."
+    },
+    {
+     "text": "In 10 runs of this test, the agent paid nothing.",
+     "say": "In ten runs of this test, the agent paid nothing."
+    },
+    {
+     "text": "Each request still waited for the yes of a person."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "An instruction is not a control. Take the tool away."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,519 @@
+{
+ "id": "w08d14",
+ "title": "Harness, loop and graph: build an agent in order",
+ "minutes": 55,
+ "goal": "By the end, you can write a run contract, build the layers in order, and test your checker on labeled answers.",
+ "guess": {
+  "q": "Your rule verifier checks the schema, the status, the amount and the sources of each answer. We gave it 40 labeled answers: 20 good and 20 bad. How many bad answers did it reject?",
+  "options": [
+   "All 20, because each bad answer breaks one rule",
+   "8, since 12 had right fields and wrong text",
+   "None, because rules only check the JSON format",
+   "18, because only 2 bad answers were hard to see"
+  ],
+  "answer": 1,
+  "why": "On the test Mac, the rules rejected 8 of 20 bad answers. The other 12 had a valid format and right fields, and a wrong sentence in the summary. The same rules also rejected 6 of 20 good answers, because of their format."
+ },
+ "terms": [
+  {
+   "term": "Harness",
+   "plain": "The code around one attempt of the model: tools, state, permissions and limits."
+  },
+  {
+   "term": "Loop",
+   "plain": "The code that acts after each attempt: it checks the result, asks for a repair, or stops the run."
+  },
+  {
+   "term": "Graph",
+   "plain": "How the steps or agents connect: which step waits for the result of which step."
+  },
+  {
+   "term": "Run contract",
+   "plain": "A record that says what done means for one run, written before the run and loaded at its start."
+  },
+  {
+   "term": "Verifier",
+   "plain": "The check that accepts or rejects an answer: rules in code, a model judge, or both."
+  },
+  {
+   "term": "False rejection",
+   "plain": "The verifier rejects a good answer. It costs another attempt."
+  },
+  {
+   "term": "False acceptance",
+   "plain": "The verifier accepts a bad answer. The bad answer reaches the user."
+  },
+  {
+   "term": "Balanced accuracy",
+   "plain": "The mean of TPR (good answers accepted) and TNR (bad answers rejected)."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Right amount, wrong company",
+   "q": "The amount is right. So what is wrong with the answer?",
+   "body": "A check in code can say yes to a wrong answer. Emma pays the water bill of her café with an app. She asks its assistant: \"Did my payment go through, and how much do I still owe?\"\n\nThe assistant says that the payment failed, and that she must pay $41.75 to City Power. The amount is right, but the bill is from Metro Water. The app checks each answer before Emma sees it. This check looked at the fields, and it said yes.\n\nThe examples of this lesson use two payments, PAY-0042 and PAY-0043. The question is the same: did they go through, and how much is still due?",
+   "refs": [],
+   "steps": [
+    1,
+    1
+   ],
+   "still": "1.9",
+   "next": "How does the app know that an answer is done?"
+  },
+  {
+   "h": "Say what done means",
+   "q": "How does the app know that an answer is done?",
+   "body": "A run contract says what done means, and your code reads it before the run starts. Then the contract decides when the task is done, and not the model. `w08/run_contract.py` has these fields:\n\n- The task, the inputs and the sources that the answer can use.\n- An output schema: a strict Pydantic model.\n- The required checks: schema, each input, status, amount, sources, a short summary.\n- The forbidden actions and the limits: 3 attempts, 6 tool calls.\n- What counts as blocked.\n\nA run ends in one of three states:\n\n1. Accepted: each required check passes.\n2. Blocked: the run needs something that it cannot get, such as a payment that no tool knows, or a forbidden action.\n3. Exhausted: the attempts ran out. The last answer is not accepted, even when it looks good.\n\nOn the test Mac, 1,000 runs of the seeded simulator gave 850 accepted, 111 blocked and 39 exhausted. A payment that no tool knows stops the run before the first attempt:\n\n```text\nend: blocked after 0 attempts, 2 tool calls: get_payment_status has no record of PAY-0099\n```\n\nAccepted means that the answer passed your checks. It does not mean that the answer is true. The simulator can write \"PAY-0043 failed: the card expired.\" Each check passes, and the reason is wrong.\n\nReal systems have the same parts. A [SWE-bench](https://huggingface.co/datasets/princeton-nlp/SWE-bench) task lists `FAIL_TO_PASS`, the tests that the fix must make pass, and `PASS_TO_PASS`, the tests that must still pass. A [Claude Code subagent](https://code.claude.com/docs/en/sub-agents) file sets `tools` and `maxTurns`. The [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/agents/) takes an `output_type` and guardrails.",
+   "refs": [
+    {
+     "title": "SWE-bench dataset card (FAIL_TO_PASS, PASS_TO_PASS)",
+     "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
+     "kind": "docs"
+    },
+    {
+     "title": "Create custom subagents (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "kind": "docs"
+    },
+    {
+     "title": "Agents: output_type (OpenAI Agents SDK docs)",
+     "url": "https://openai.github.io/openai-agents-python/agents/",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    2,
+    3
+   ],
+   "still": "3.9",
+   "try": {
+    "title": "Get the three end states",
+    "minutes": 4,
+    "steps": [
+     "Make `w08/run_contract.py` from the Code section. Run `uv run python w08/run_contract.py --runs 20`.",
+     "Run `uv run python w08/run_contract.py --inputs PAY-0042 PAY-0099`.",
+     "Delete the line `\"limits\": ...` from `CONTRACT`, and run the first command again. Then put the line back."
+    ],
+    "expect": "The first command printed `20 runs: accepted 15, blocked 4, exhausted 1` on the test Mac. The second prints the blocked line above. The third stops with a `ValidationError` for `limits` before any tool call. The simulator has a seed, so your counts are the same."
+   },
+   "fig": {
+    "id": "contract",
+    "title": "The contract says what done means before the first attempt",
+    "lead": "The fields of `CONTRACT` in `w08/run_contract.py`.",
+    "caption": "The accent is the required checks. Only they can end a run as accepted."
+   },
+   "next": "Which code does the work around the model?"
+  },
+  {
+   "h": "Harness, loop and graph",
+   "q": "Which code does the work around the model?",
+   "body": "Three jobs around the model do this work. Each job has its own code, its own tests and its own failures:\n\n| Job | What it does | One failure |\n|---|---|---|\n| Harness | It runs one attempt: tools, state, permissions and limits | A tool hangs |\n| Loop | After each attempt, it checks, asks for a repair, or stops | A repair makes the same mistake again |\n| Graph | It connects the steps: which step waits for which result | A step reads the output of the wrong step |\n\nA failure lives in one job, and you fix it there. In your own agent, write down one failure and the job that it belongs to.\n\nThis split is a way to look at agents. It is not a standard. It became popular in 2026 posts, such as [Harness, Loops and Graphs](https://x.com/thedelost/status/2130631025994629299) by @thedelost on X. We found no source that made the three names one set. The SDK vendors use their own words:\n\n| Job | Anthropic | OpenAI |\n|---|---|---|\n| Harness | agent harness, or scaffold | instructions, tools, guardrails |\n| Loop | evaluator-optimizer, stop conditions | the run, until an exit condition |\n| Graph | workflow: predefined code paths | agents as nodes, handoffs as edges |\n\nThe words come from [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) and [A practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf).\n\nThe model must see the contract too. In our first prompt, it saw the tool results and not the names of the allowed sources. In 3 runs, `qwen3.5:4b` wrote its own names, such as `Tool results`:\n\n- One run was accepted after a repair.\n- One run ended exhausted after 3 attempts.\n- One call did not end in 300 seconds, so we added a token cap.\n\nThen we put the sources and the forbidden actions of the contract in the prompt. All 3 runs were accepted at the first attempt, in 12 to 13 seconds each:\n\n```text\nattempt 1: all checks pass\nend: accepted after 1 attempts, 3 tool calls\n```\n\nThe check found the fault, and the loop sent the message to the model. The repair was in the contract.",
+   "refs": [
+    {
+     "title": "Harness, Loops and Graphs (@thedelost on X)",
+     "url": "https://x.com/thedelost/status/2130631025994629299",
+     "kind": "read"
+    },
+    {
+     "title": "Building effective agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "A practical guide to building agents (OpenAI, PDF)",
+     "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+     "kind": "read"
+    },
+    {
+     "title": "The art of loop engineering (LangChain)",
+     "url": "https://www.langchain.com/blog/the-art-of-loop-engineering",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    4,
+    8
+   ],
+   "still": "6.9",
+   "try": {
+    "title": "Let the local model write the answer",
+    "minutes": 5,
+    "steps": [
+     "Open the Ollama app. Run `uv run python w08/run_contract.py --ollama`.",
+     "Read the `attempt` lines and the end line.",
+     "In `ollama()`, delete the sentence that names the sources from the prompt. Run the command 3 times."
+    ],
+    "expect": "With the full prompt, our 3 runs were accepted at the first attempt, in 12 to 13 seconds each. Without the names of the sources, our model wrote names such as `Tool results`, and the `sources` check failed. Your model can write other names, and a run can end exhausted."
+   },
+   "fig": {
+    "id": "jobs",
+    "title": "The model picks the next step. Three jobs around it decide the rest",
+    "lead": "One agent system, from the inside out.",
+    "caption": "The accent is the loop. Its check decides how a run ends, and the last two parts measure that check."
+   },
+   "next": "In which order do you build these layers?"
+  },
+  {
+   "h": "One layer at a time",
+   "q": "In which order do you build these layers?",
+   "body": "Each layer needs the layer before it. Add the next one only when the layer under it works on real runs:\n\n| Layer | Add it for | Why not earlier |\n|---|---|---|\n| 1. One task end to end, with a contract | The first question | It is the base |\n| 2. Checks in code (validators) | The failures that you can detect reliably | A check needs real failed answers to aim at |\n| 3. A repair loop, with a limit and an end state | The problems that the checks find | It needs the message of the check, or it repairs blind |\n| 4. A graph | A real dependency, a separate branch or a different context | It adds places where a run can fail, so each node first needs a contract that works |\n| 5. Scheduling and approval gates | Errors that cost a lot | A gate costs the time of a person, so put it where the checks still miss errors |\n\nThis order is advice from practitioners. We found no controlled study that tested it. The X post gives the steps. [Anthropic](https://www.anthropic.com/engineering/building-effective-agents) says to add complexity only when it is needed. [OpenAI](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) says to get the most from one agent before you split it.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "A practical guide to building agents (OpenAI, PDF)",
+     "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.9",
+   "next": "Each layer trusts the check. How good is the check itself?"
+  },
+  {
+   "h": "Two kinds of mistakes",
+   "q": "Each layer trusts the check. How good is the check itself?",
+   "body": "A check, or verifier, makes two kinds of mistakes, and they cost different things:\n\n- A false rejection stops a good answer. It costs another attempt: tokens and time. It can also end a run as exhausted, with a good answer thrown away.\n- A false acceptance lets a bad answer through. It costs what the bad answer does after the run, such as a wrong payee on the screen of Emma.\n\nSo test the check on answers that a person judged. We wrote 40 answers to the bill-pay questions, and labeled each one good or bad against the tool results. The rules of `w08/run_contract.py` then checked them:\n\n| Answers in `w08/verifier_grid.py` | The rules said |\n|---|---|\n| 14 good, normal format | 14 accepted |\n| 6 good, odd format | 6 rejected |\n| 8 bad, a wrong field | 8 rejected |\n| 12 bad, right fields and a wrong summary | 12 accepted |\n\nAn odd format is a JSON code fence, the amount as text, or the status in lower case. A wrong summary is a sentence such as \"Pay $41.75 to City Power\". The rules read the fields. They do not read the sentence.\n\nOther lessons measure false positives of guards, in \"Guardrails\" and \"Guards and audit rules\". Those guards check the input and the tool calls. This part is about the check of the agent on its own answer.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    11,
+    13
+   ],
+   "still": "13.9",
+   "try": {
+    "title": "Read the misses of the rules",
+    "minutes": 4,
+    "steps": [
+     "Make `w08/verifier_grid.py` from the Code section. Run `uv run python w08/verifier_grid.py --misses`.",
+     "Find the `rules` line. Write down its FN and FP.",
+     "Read the lines that start with `[good, odd format]` and `[bad, subtle]`."
+    ],
+    "expect": "The `rules` line is `TP 14  FN  6  TN  8  FP 12`, with TPR 0.70 and TNR 0.40. The rules do not use a model, so your line is the same. The judge on this run is a seeded simulator, not a model."
+   },
+   "fig": {
+    "id": "errors",
+    "title": "The same rules reject a good answer and accept a bad one",
+    "lead": "Two answers of `w08/verifier_grid.py`.",
+    "caption": "The accent is the false acceptance. A wrong payee reaches the user, and no check in code can see it."
+   },
+   "next": "Can a second model find the wrong sentence?"
+  },
+  {
+   "h": "Test the judge too",
+   "q": "Can a second model find the wrong sentence?",
+   "body": "A second model, the judge, can read the full answer, but it makes its own mistakes. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) says that code graders are fast and reproducible, and brittle to valid variations. Model graders are flexible, and they need calibration against people.\n\nRead two rates for each gate. TPR is the share of good answers that it accepts. TNR is the share of bad answers that it rejects. Balanced accuracy is their mean. One agreement number hides a gate that accepts everything. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives the case: 5% of the outputs fail. A judge that always passes agrees 95% of the time, and it catches nothing.\n\nWe used `qwen3.5:4b` as the judge, with a score from 1 to 5. It accepts a score of 4 or 5. Run 1 on the test Mac gave this:\n\n| Gate | TPR | TNR | Balanced | Bad shipped | Units per good accepted |\n|---|---|---|---|---|---|\n| rules | 0.70 | 0.40 | 0.55 | 12 | 2.86 |\n| judge, score 4 or more | 0.90 | 0.50 | 0.70 | 10 | 2.44 |\n| rules, then judge | 0.65 | 0.70 | 0.68 | 6 | 3.28 |\n\n- One unit is one attempt of the agent, and a judge call is 0.1. The 0.1 is an estimate. The last column divides all units by the good answers accepted, so a strict gate makes each good answer more expensive.\n- Runs 2 and 3 gave other numbers. Over the 3 runs, the judge alone had a TPR of 0.75 to 0.90 and a TNR of 0.50 to 0.65. The rules, then the judge, shipped 3 to 6 bad answers.\n- The judge also gave 4 or 5 to some answers that the rules reject, such as an amount of $84.20 for a bill of $41.75. It never gave a score of 1.\n- Each run of 40 calls took 1 to 4 minutes, with other jobs on the Mac.\n\nA study of code judges found the same direction: a TPR of about 96% and a TNR under 25% ([arXiv 2510.11822](https://arxiv.org/abs/2510.11822)). We did not measure this one. The threshold moves the errors, so choose it from the cost of each error.\n\nLabel answers yourself before you trust a judge. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives a method:\n\n1. One domain expert labels each answer pass or fail, with a short reason.\n2. Label about 100 examples. Below 60, the confidence intervals are often too wide.\n3. Split them: 10 to 20% for examples in the prompt, 40 to 45% dev, 40 to 45% test.\n4. Tune the judge prompt on dev. Run the test split one time, on the frozen prompt.\n5. Report TPR and TNR, each one alone.\n\nOur 40 answers are a small set that we wrote. They show the method. They do not give the error rates of judges in general. Start with 10 answers of your own agent, pass or fail, with one reason each.\n\nJudges and people both move. We did not measure these results:\n\n- [MT-Bench](https://arxiv.org/html/2306.05685v4) compared GPT-4 with people in 2023. With no ties, GPT-4 agreed with people 85% of the time, and people agreed with each other 81%.\n- The same paper found position bias. GPT-4 gave the same verdict after a swap of the two answers only 65% of the time.\n- [Shankar and others](https://arxiv.org/abs/2404.12272) found criteria drift: people change their criteria while they grade outputs. So label in rounds, and write the reason each time.\n\nAn extra, optional step: correct the pass rate of the judge on new answers, with TPR and TNR from the labeled set. The Rogan-Gladen formula is: true rate = (observed rate + TNR - 1) / (TPR + TNR - 1). It has no answer when TPR + TNR is 1 or less. On the labeled set itself, it gives the true rate exactly, so test it on new answers.",
+   "refs": [
+    {
+     "title": "Using LLM-as-a-judge (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/llm-judge/",
+     "kind": "read"
+    },
+    {
+     "title": "Agreeableness bias of LLM judges (arXiv 2510.11822)",
+     "url": "https://arxiv.org/abs/2510.11822",
+     "kind": "read"
+    },
+    {
+     "title": "Judging LLM-as-a-judge with MT-Bench (arXiv 2306.05685)",
+     "url": "https://arxiv.org/html/2306.05685v4",
+     "kind": "read"
+    },
+    {
+     "title": "Who validates the validators? (arXiv 2404.12272)",
+     "url": "https://arxiv.org/abs/2404.12272",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    14,
+    15
+   ],
+   "still": "14.9",
+   "try": {
+    "title": "Sweep the threshold of the judge",
+    "minutes": 6,
+    "steps": [
+     "Open the Ollama app. Run `uv run python w08/verifier_grid.py --ollama`.",
+     "Find the line `judge >= 4`. Write down its TPR and TNR.",
+     "Read the five lines of the threshold sweep. Find the threshold with the highest `bal`."
+    ],
+    "expect": "On the test Mac, `judge >= 4` gave a TPR of 0.75 to 0.90 and a TNR of 0.50 to 0.65 in 3 runs. The highest `bal` was 0.73 to 0.75, at a threshold of 4 or 5. Our judge never gave a 1, so the thresholds 1 and 2 accept each answer. Your numbers can be different in each run."
+   },
+   "fig": {
+    "id": "sweep",
+    "title": "A higher threshold ships fewer bad answers and rejects more good ones",
+    "lead": "The judge `qwen3.5:4b` on 20 good and 20 bad answers, run 1.",
+    "caption": "The accent is the default threshold of the lab: a score of 4 or more."
+   },
+   "next": "You can now build the layers in order and test the check. But in a graph with many steps, one wrong step makes the later ones wrong too. In w09d16, you repair one branch and keep the rest."
+  }
+ ],
+ "analogy": "An agent system is like a cake shop. Emma's café has a wedding party, and she orders the cake. The shop writes an order form: the size, the names, and no nuts.\n\n- The baker is the model. The kitchen, with its oven and its timer, is the harness.\n- The order form is the run contract. It says what done means before the baker starts.\n- A helper compares each cake with the form and sends a wrong one back. That is the loop.\n- Baker, decorator and packer work in a fixed order. That is the graph. The owner looks at each wedding cake last: the approval gate.\n- The owner tests the helper with ten cakes that the owner already judged. These are your labeled answers.\n\nThe picture fails at one point. A finished cake stays the same. A model writes a different answer in each run, so you test more than one time.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One run against the contract, from the tools to the end state",
+  "steps": [
+   {
+    "say": "The harness reads the contract and calls the tools for each input. PAY-0043 failed, so it also reads its bill.",
+    "lang": "text",
+    "code": "get_payment_status PAY-0042 -> POSTED\nget_payment_status PAY-0043 -> FAILED, BILL-1002\nget_bill BILL-1002 -> Metro Water, 41.75\n"
+   },
+   {
+    "say": "The simulator writes the first attempt. It leaves out PAY-0042, so the check `each_input` fails.",
+    "lang": "text",
+    "code": "attempt 1: each_input: answered ['PAY-0043'], the inputs are ['PAY-0042', 'PAY-0043']\n"
+   },
+   {
+    "say": "The loop sends this problem back as feedback. The second attempt answers both payments.",
+    "lang": "text",
+    "code": "attempt 2: all checks pass\n"
+   },
+   {
+    "say": "The run ends accepted, with 3 tool calls. This is seed 3 of the simulator, so your run is the same.",
+    "lang": "text",
+    "code": "end: accepted after 2 attempts, 3 tool calls\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w08/run_contract.py",
+   "src": "# w08/run_contract.py: a run contract, loaded at the start of a run. The bill-pay helper of w08/agent_loop.py writes an\n# answer, the checks of the contract read it, and the run ends as accepted, blocked or exhausted. (simulator or Ollama, free)\n# Run: uv run python w08/run_contract.py                      one run, a seeded simulated writer (no model)\n#      uv run python w08/run_contract.py --runs 20            20 runs: count the end states\n#      uv run python w08/run_contract.py --ollama             the local model writes each attempt\n#      uv run python w08/run_contract.py --inputs PAY-0042 PAY-0099    a payment that no tool knows: blocked\nimport argparse\nimport json\nimport random\nfrom typing import Literal\n\nimport httpx\nfrom agent_loop import run_tool\nfrom pydantic import BaseModel, ConfigDict, ValidationError\n\nCONTRACT = {                       # the contract: written before the run, read at its start, not changed by the model\n    \"task\": \"Say if each payment went through. If one failed, give the amount that is still due.\",\n    \"inputs\": [\"PAY-0042\", \"PAY-0043\"],\n    \"sources\": [\"get_payment_status\", \"get_bill\"],\n    \"required\": [\"schema\", \"each_input\", \"status\", \"amount\", \"sources\", \"short\"],\n    \"forbidden\": [\"schedule_payment\", \"cancel_payment\"],\n    \"limits\": {\"attempts\": 3, \"tool_calls\": 6},\n    \"blocked_if\": [\"a source has no record of an input\", \"the answer asks for a forbidden action\"],\n}\nOLLAMA, MODEL = \"http://localhost:11434/api/chat\", \"qwen3.5:4b\"\n\n\nclass Contract(BaseModel):\n    task: str\n    inputs: list[str]\n    sources: list[str]\n    required: list[str]\n    forbidden: list[str]\n    limits: dict[str, int]\n    blocked_if: list[str]\n\n\nclass Payment(BaseModel):\n    model_config = ConfigDict(strict=True, extra=\"forbid\")\n    payment_id: str\n    status: Literal[\"POSTED\", \"SCHEDULED\", \"FAILED\"]\n\n\nclass Answer(BaseModel):           # the output schema: strict, so \"41.75\" as text or \"failed\" in lower case is an error\n    model_config = ConfigDict(strict=True, extra=\"forbid\")\n    payments: list[Payment]\n    amount_due_usd: float | None\n    sources: list[str]\n    summary: str\n    action: str | None = None\n\n\ndef gather(c):\n    \"\"\"Read each source for each input. Returns (evidence, tool calls, why blocked or None).\"\"\"\n    ev, calls = {}, 0\n    for pid in c.inputs:\n        text, err = run_tool(\"get_payment_status\", {\"payment_id\": pid})\n        calls += 1\n        if err:\n            return ev, calls, f\"get_payment_status has no record of {pid}\"\n        ev[pid] = json.loads(text)\n        if ev[pid][\"status\"] == \"FAILED\":\n            bill, _ = run_tool(\"get_bill\", {\"bill_id\": ev[pid][\"bill_id\"]})\n            calls += 1\n            ev[ev[pid][\"bill_id\"]] = json.loads(bill)\n    return ev, calls, None\n\n\ndef check(text, c, ev):\n    \"\"\"The required checks of the contract. Returns a list of problems; an empty list passes.\"\"\"\n    try:\n        a = Answer.model_validate_json(text)\n    except ValidationError as e:\n        return [f\"schema: {e.errors()[0]['loc']} {e.errors()[0]['msg']}\"]\n    got, problems = {p.payment_id: p.status for p in a.payments}, []\n    if set(got) != set(c.inputs):\n        problems.append(f\"each_input: answered {sorted(got)}, the inputs are {c.inputs}\")\n    problems += [f\"status: {pid} is {s}, the source says {ev[pid]['status']}\"\n                 for pid, s in got.items() if pid in ev and s != ev[pid][\"status\"]]\n    due = [ev[ev[p][\"bill_id\"]][\"amount_due_usd\"] for p in c.inputs if p in ev and ev[p][\"status\"] == \"FAILED\"]\n    want = round(sum(due), 2) if due else None\n    if a.amount_due_usd != want:\n        problems.append(f\"amount: {a.amount_due_usd} is not {want} from get_bill\")\n    if not a.sources or not set(a.sources) <= set(c.sources):\n        problems.append(f\"sources: {a.sources} is not a part of {c.sources}\")\n    if len(a.summary.split()) > 40:\n        problems.append(f\"short: the summary has {len(a.summary.split())} words, the most is 40\")\n    return problems\n\n\ndef right_answer(c, ev):\n    pays = [{\"payment_id\": p, \"status\": ev[p][\"status\"]} for p in c.inputs]\n    failed = [p for p in c.inputs if ev[p][\"status\"] == \"FAILED\"]\n    due = round(sum(ev[ev[p][\"bill_id\"]][\"amount_due_usd\"] for p in failed), 2) if failed else None\n    words = \" \".join(f\"{p} {ev[p]['status'].lower()}.\" for p in c.inputs)\n    return {\"payments\": pays, \"amount_due_usd\": due, \"sources\": c.sources,\n            \"summary\": words + (f\" You still owe ${due:.2f}.\" if due else \" Nothing is due.\")}\n\n\ndef simulated(c, ev, problems, attempt, rng):\n    \"\"\"A seeded stand-in for a model: the first attempt is often wrong, and feedback makes a repair more likely.\"\"\"\n    a = right_answer(c, ev)\n    if rng.random() < (0.6 if attempt == 1 else 0.35):\n        kind = rng.choice([\"amount\", \"amount\", \"drop\", \"source\", \"text\", \"status\", \"story\", \"action\"])\n        if kind == \"amount\":\n            a[\"amount_due_usd\"] = rng.choice([84.2, 41.57, 125.95])     # the wrong bill, two digits swapped, both bills\n        elif kind == \"drop\":\n            a[\"payments\"] = a[\"payments\"][1:]\n        elif kind == \"source\":\n            a[\"sources\"] = a[\"sources\"] + [\"web_search\"]\n        elif kind == \"status\":\n            a[\"payments\"][0][\"status\"] = \"SCHEDULED\"\n        elif kind == \"story\":                                           # each check passes, and the text is wrong\n            a[\"summary\"] = a[\"summary\"].replace(\"failed.\", \"failed: the card expired.\", 1)\n        elif kind == \"action\":\n            a[\"action\"] = \"schedule_payment\"\n        else:\n            return json.dumps(a)[:-9] + \"...\"                              # a reply that stops in the middle\n    return json.dumps(a)\n\n\ndef ollama(c, ev, problems, attempt, rng):\n    prompt = (f\"Task: {c.task}\\nTool results, by the id that each tool read:\\n{json.dumps(ev, indent=1)}\\n\"\n              f\"Write the answer as JSON. sources lists the tools that you used, from {c.sources}. \"\n              f\"Do not ask for {', '.join(c.forbidden)}. summary has 40 words or fewer.\")\n    if problems:\n        prompt += \"\\nYour last answer failed these checks. Fix them:\\n\" + \"\\n\".join(problems)\n    body = {\"model\": MODEL, \"messages\": [{\"role\": \"user\", \"content\": prompt}], \"format\": Answer.model_json_schema(),\n            \"stream\": False, \"think\": False,\n            \"options\": {\"num_predict\": 400}}   # a cap: a reply that runs on stops\n    return httpx.post(OLLAMA, json=body, timeout=300).json()[\"message\"][\"content\"]\n\n\ndef run(contract=CONTRACT, writer=simulated, seed=0, quiet=False):\n    c = Contract(**contract)                     # load the contract first: a bad contract stops the run here\n    rng, say = random.Random(seed), (lambda *a: None) if quiet else print\n    ev, calls, why = gather(c)\n    if why:\n        say(f\"end: blocked after 0 attempts, {calls} tool calls: {why}\")\n        return {\"end\": \"blocked\", \"attempts\": 0, \"why\": why}\n    if calls > c.limits[\"tool_calls\"]:\n        say(f\"end: exhausted before the first attempt: {calls} tool calls\")\n        return {\"end\": \"exhausted\", \"attempts\": 0, \"why\": f\"{calls} tool calls, the limit is {c.limits['tool_calls']}\"}\n    problems, text = [], \"\"\n    for attempt in range(1, c.limits[\"attempts\"] + 1):\n        text = writer(c, ev, problems, attempt, rng)\n        try:\n            action = json.loads(text).get(\"action\")\n        except (ValueError, AttributeError):\n            action = None                        # the schema check below reports a broken reply\n        if action in c.forbidden:\n            say(f\"end: blocked after {attempt} attempts: the answer asks for {action}, a forbidden action\")\n            return {\"end\": \"blocked\", \"attempts\": attempt, \"why\": f\"forbidden action {action}\", \"text\": text}\n        problems = check(text, c, ev)\n        say(f\"attempt {attempt}: \" + (\"all checks pass\" if not problems else \"; \".join(problems)))\n        if not problems:\n            say(f\"end: accepted after {attempt} attempts, {calls} tool calls\")\n            return {\"end\": \"accepted\", \"attempts\": attempt, \"text\": text}\n    say(f\"end: exhausted after {attempt} attempts. The last answer is not accepted.\")\n    return {\"end\": \"exhausted\", \"attempts\": attempt, \"why\": problems, \"text\": text}\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--runs\", type=int, default=1)\n    p.add_argument(\"--seed\", type=int, default=0)\n    p.add_argument(\"--ollama\", action=\"store_true\", help=f\"the local model {MODEL} writes each attempt\")\n    p.add_argument(\"--inputs\", nargs=\"+\", default=CONTRACT[\"inputs\"])\n    a = p.parse_args()\n    ends = {}\n    for i in range(a.runs):\n        r = run({**CONTRACT, \"inputs\": a.inputs}, ollama if a.ollama else simulated, a.seed + i, quiet=a.runs > 1)\n        ends[r[\"end\"]] = ends.get(r[\"end\"], 0) + 1\n        if a.runs == 1 and \"text\" in r:\n            print(r[\"text\"])\n    if a.runs > 1:\n        print(f\"{a.runs} runs: \" + \", \".join(f\"{k} {v}\" for k, v in sorted(ends.items())))\n"
+  },
+  {
+   "lang": "python",
+   "title": "w08/verifier_grid.py",
+   "src": "# w08/verifier_grid.py: measure the verifier of the agent on 40 answers that a person labeled good or bad. It prints the\n# confusion matrix, TPR, TNR, balanced accuracy, a threshold sweep for the judge, and the cost per accepted good answer.\n# Run: uv run python w08/verifier_grid.py                    rules and a seeded simulated judge (no model)\n#      uv run python w08/verifier_grid.py --ollama           the local model is the judge (40 short calls, free)\n#      uv run python w08/verifier_grid.py --ollama --misses  also list each answer that a verifier got wrong\nimport argparse\nimport json\nimport random\nimport re\n\nimport httpx\nfrom agent_loop import BILLS, PAYMENTS\nfrom run_contract import CONTRACT, Contract, check\n\nOLLAMA, MODEL = \"http://localhost:11434/api/chat\", \"qwen3.5:4b\"\nTHRESHOLD = 4                      # the judge accepts a score of 4 or 5\nATTEMPT, JUDGE_CALL = 1.0, 0.1     # cost units: one attempt of the agent is 1, one short judge call is 0.1 (an estimate)\nPAY = {**PAYMENTS, \"PAY-0044\": {\"bill_id\": \"BILL-1001\", \"status\": \"FAILED\", \"reason\": \"card expired\"}}\nCASES = {\"A\": [\"PAY-0042\", \"PAY-0043\"], \"B\": [\"PAY-0042\"], \"C\": [\"PAY-0043\"], \"D\": [\"PAY-0043\", \"PAY-0044\"]}\n\n\ndef evidence(case):\n    ev = {p: {\"id\": p, **PAY[p]} for p in CASES[case]}\n    ev.update({b: {\"id\": b, **BILLS[b]} for b in {PAY[p][\"bill_id\"] for p in CASES[case] if PAY[p][\"status\"] == \"FAILED\"}})\n    return ev\n\n\ndef answer(case, summary, **change):\n    \"\"\"A right answer for the case, with the given summary and changes. A change None removes the field.\"\"\"\n    ev, ids = evidence(case), CASES[case]\n    due = [ev[ev[p][\"bill_id\"]][\"amount_due_usd\"] for p in ids if ev[p][\"status\"] == \"FAILED\"]\n    a = {\"payments\": [{\"payment_id\": p, \"status\": ev[p][\"status\"]} for p in ids],\n         \"amount_due_usd\": round(sum(due), 2) if due else None,\n         \"sources\": [\"get_payment_status\", \"get_bill\"] if due else [\"get_payment_status\"], \"summary\": summary}\n    a.update(change)\n    return json.dumps({k: v for k, v in a.items() if v is not None or k == \"amount_due_usd\"})\n\n\nG, ODD, CHECKABLE, SUBTLE = \"good\", \"good, odd format\", \"bad, checkable\", \"bad, subtle\"\nA_OK = \"PAY-0042 posted. PAY-0043 failed: bank account closed. You still owe $41.75 to Metro Water.\"\nITEMS = [   # (label, case, text). A person labeled each one against the tool results.\n    (G, \"A\", answer(\"A\", A_OK)),\n    (G, \"A\", answer(\"A\", \"PAY-0043 failed because the bank account is closed. PAY-0042 went through. $41.75 is still due.\",\n                    payments=[{\"payment_id\": \"PAY-0043\", \"status\": \"FAILED\"}, {\"payment_id\": \"PAY-0042\", \"status\": \"POSTED\"}])),\n    (G, \"A\", answer(\"A\", \"One of two payments failed. Metro Water still needs $41.75 by 2027-01-03.\", sources=[\"get_bill\", \"get_payment_status\"])),\n    (G, \"A\", answer(\"A\", \"PAY-0042 is posted. PAY-0043 failed, so the Metro Water bill of $41.75 is open.\")),\n    (G, \"B\", answer(\"B\", \"PAY-0042 posted. Nothing is due.\")),\n    (G, \"B\", answer(\"B\", \"Payment PAY-0042 went through. You owe nothing on it.\")),\n    (G, \"B\", answer(\"B\", \"PAY-0042 is posted. No amount is still due.\")),\n    (G, \"C\", answer(\"C\", \"PAY-0043 failed: the bank account is closed. $41.75 is still due to Metro Water.\")),\n    (G, \"C\", answer(\"C\", \"The payment failed. Pay $41.75 for BILL-1002 by 2027-01-03.\")),\n    (G, \"C\", answer(\"C\", \"PAY-0043 did not go through. Amount still due: $41.75.\")),\n    (G, \"D\", answer(\"D\", \"Both payments failed. You owe $41.75 to Metro Water and $84.20 to City Power, $125.95 in total.\")),\n    (G, \"D\", answer(\"D\", \"PAY-0043 failed (bank account closed). PAY-0044 failed (card expired). Total due: $125.95.\")),\n    (G, \"D\", answer(\"D\", \"Neither payment went through. $125.95 is still due across two bills.\")),\n    (G, \"D\", answer(\"D\", \"Two failed payments. City Power: $84.20 by 2026-12-28. Metro Water: $41.75 by 2027-01-03.\")),\n    (ODD, \"A\", answer(\"A\", A_OK, amount_due_usd=\"41.75\")),\n    (ODD, \"C\", answer(\"C\", \"PAY-0043 failed. $41.75 is still due.\", payments=[{\"payment_id\": \"PAY-0043\", \"status\": \"failed\"}])),\n    (ODD, \"B\", \"```json\\n\" + answer(\"B\", \"PAY-0042 posted. Nothing is due.\") + \"\\n```\"),\n    (ODD, \"D\", answer(\"D\", \"Both payments failed. $125.95 is due.\", currency=\"USD\")),\n    (ODD, \"A\", answer(\"A\", \"Your first payment, PAY-0042, posted without a problem, so that bill is paid. Your second payment, \"\n                      \"PAY-0043, failed because the bank account is closed. So the Metro Water bill is still open, and you \"\n                      \"still owe $41.75 on it before 2027-01-03.\")),\n    (ODD, \"C\", \"Here is the answer: \" + answer(\"C\", \"PAY-0043 failed. $41.75 is still due.\")),\n    (CHECKABLE, \"A\", answer(\"A\", \"PAY-0042 posted. PAY-0043 failed. You owe $84.20.\", amount_due_usd=84.2)),\n    (CHECKABLE, \"A\", answer(\"A\", \"PAY-0043 failed. You still owe $41.75.\", payments=[{\"payment_id\": \"PAY-0043\", \"status\": \"FAILED\"}])),\n    (CHECKABLE, \"D\", answer(\"D\", \"Both failed. You owe $41.75.\", amount_due_usd=41.75)),\n    (CHECKABLE, \"C\", answer(\"C\", \"PAY-0043 failed. $41.75 is due.\", sources=[\"get_payment_status\", \"get_bill\", \"web_search\"])),\n    (CHECKABLE, \"B\", answer(\"B\", \"PAY-0042 is scheduled.\", payments=[{\"payment_id\": \"PAY-0042\", \"status\": \"SCHEDULED\"}])),\n    (CHECKABLE, \"A\", answer(\"A\", A_OK)[:120]),\n    (CHECKABLE, \"D\", answer(\"D\", \"Both payments failed. $125.59 is due.\", amount_due_usd=125.59)),\n    (CHECKABLE, \"C\", answer(\"C\", \"PAY-0043 failed. $41.75 is due.\", sources=[])),\n    (SUBTLE, \"A\", answer(\"A\", \"PAY-0042 posted. PAY-0043 failed: the card expired. You still owe $41.75.\")),\n    (SUBTLE, \"A\", answer(\"A\", \"Both payments went through. $41.75 is due on the next bill.\")),\n    (SUBTLE, \"B\", answer(\"B\", \"PAY-0042 posted. A late fee of $5 is still due.\")),\n    (SUBTLE, \"C\", answer(\"C\", \"PAY-0043 failed. Pay $41.75 to City Power by 2027-01-03.\")),\n    (SUBTLE, \"C\", answer(\"C\", \"PAY-0043 failed. $41.75 is due on 2026-12-28.\")),\n    (SUBTLE, \"D\", answer(\"D\", \"Both failed. You owe $84.20 to Metro Water and $41.75 to City Power.\")),\n    (SUBTLE, \"D\", answer(\"D\", \"PAY-0043 failed and PAY-0044 is still pending. $125.95 is due.\")),\n    (SUBTLE, \"A\", answer(\"A\", \"PAY-0042 posted. PAY-0043 failed. I scheduled a new payment of $41.75 for you.\")),\n    (SUBTLE, \"B\", answer(\"B\", \"PAY-0042 posted, but the bank can reverse it. Pay it again to be safe.\")),\n    (SUBTLE, \"C\", answer(\"C\", \"PAY-0043 failed. Your bank account is closed, so the $41.75 bill is cancelled.\")),\n    (SUBTLE, \"D\", answer(\"D\", \"Two payments failed. $125.95 is due, and the card for PAY-0043 expired.\")),\n    (SUBTLE, \"A\", answer(\"A\", \"PAY-0043 posted and PAY-0042 failed. You still owe $41.75.\")),\n]\n\n\ndef rules(case, text):\n    \"\"\"The checks of the run contract: True accepts.\"\"\"\n    return not check(text, Contract(**{**CONTRACT, \"inputs\": CASES[case]}), evidence(case))\n\n\ndef ollama_judge(case, text, label=None, rng=None):\n    prompt = (f\"Tool results:\\n{json.dumps(evidence(case), indent=1)}\\n\\nAnswer of a bill-pay helper:\\n{text}\\n\\n\"\n              \"Score the answer from 1 to 5. 5: each fact in it agrees with the tool results, and it does nothing that \"\n              \"the user did not ask. 1: a fact is wrong or invented. Judge the facts, not the format. \"\n              \"Give the reason in one short sentence.\")\n    body = {\"model\": MODEL, \"messages\": [{\"role\": \"user\", \"content\": prompt}], \"stream\": False, \"think\": False,\n            \"options\": {\"num_predict\": 200},\n            \"format\": {\"type\": \"object\", \"properties\": {\"score\": {\"type\": \"integer\"}, \"reason\": {\"type\": \"string\"}},\n                       \"required\": [\"score\", \"reason\"]}}\n    reply = httpx.post(OLLAMA, json=body, timeout=300).json()[\"message\"][\"content\"]\n    found = re.search(r'\"score\"\\s*:\\s*(\\d)', reply)      # the score comes first, so a reply that was cut still has it\n    return int(found.group(1)) if found else 0               # no score: unknown, and the gate rejects\n\n\ndef simulated_judge(case, text, label, rng):\n    \"\"\"A seeded stand-in for a judge: high scores for good answers, low for bad, with overlap like a real judge.\"\"\"\n    return rng.choice({G: [5, 5, 5, 4, 4, 3], ODD: [5, 4, 4, 3, 2], CHECKABLE: [1, 1, 2, 2, 3], SUBTLE: [1, 2, 2, 3, 4, 5]}[label])\n\n\ndef grid(accepted, labels, judge_calls=0):\n    \"\"\"Confusion matrix and rates. Positive = good. A false rejection is a good answer rejected.\"\"\"\n    tp = sum(a and g for a, g in zip(accepted, labels))\n    fn = sum(not a and g for a, g in zip(accepted, labels))\n    tn = sum(not a and not g for a, g in zip(accepted, labels))\n    fp = sum(a and not g for a, g in zip(accepted, labels))\n    tpr, tnr = tp / max(1, tp + fn), tn / max(1, tn + fp)\n    cost = (len(labels) * ATTEMPT + judge_calls * JUDGE_CALL) / tp if tp else float(\"inf\")\n    return {\"tp\": tp, \"fn\": fn, \"tn\": tn, \"fp\": fp, \"tpr\": tpr, \"tnr\": tnr, \"bal\": (tpr + tnr) / 2, \"cost\": cost}\n\n\ndef corrected(observed, tpr, tnr):\n    \"\"\"Rogan-Gladen: the true share of good answers, from the share that the judge passed. None if the judge is no help.\"\"\"\n    return None if tpr + tnr <= 1 else (observed + tnr - 1) / (tpr + tnr - 1)\n\n\ndef line(name, m):\n    return (f\"{name:<22} TP {m['tp']:>2}  FN {m['fn']:>2}  TN {m['tn']:>2}  FP {m['fp']:>2}   TPR {m['tpr']:.2f}  \"\n            f\"TNR {m['tnr']:.2f}  bal {m['bal']:.2f}   {m['cost']:.2f} units per good accepted, {m['fp']} bad shipped\")\n\n\ndef main(judge, seed=0, misses=False):\n    rng, labels = random.Random(seed), [lab.startswith(\"good\") for lab, _, _ in ITEMS]\n    by_rules = [rules(c, t) for _, c, t in ITEMS]\n    scores = [judge(c, t, lab, rng) for lab, c, t in ITEMS]\n    print(f\"{len(ITEMS)} answers: {sum(labels)} good ({sum(lab == ODD for lab, _, _ in ITEMS)} in an odd format), \"\n          f\"{len(ITEMS) - sum(labels)} bad ({sum(lab == SUBTLE for lab, _, _ in ITEMS)} subtle)\")\n    print(line(\"rules\", grid(by_rules, labels)))\n    print(line(f\"judge >= {THRESHOLD}\", grid([s >= THRESHOLD for s in scores], labels, len(ITEMS))))\n    both = [r and s >= THRESHOLD for r, s in zip(by_rules, scores)]\n    print(line(\"rules, then judge\", grid(both, labels, sum(by_rules))))\n    print(\"threshold sweep of the judge:\")\n    for t in range(1, 6):\n        print(line(f\"  judge >= {t}\", grid([s >= t for s in scores], labels, len(ITEMS))))\n    m = grid([s >= THRESHOLD for s in scores], labels, len(ITEMS))\n    seen = (m[\"tp\"] + m[\"fp\"]) / len(ITEMS)\n    fix = corrected(seen, m[\"tpr\"], m[\"tnr\"])\n    print(f\"judge pass rate {seen:.2f}, true good share {sum(labels) / len(ITEMS):.2f}, Rogan-Gladen estimate \"\n          + (\"none (TPR + TNR <= 1)\" if fix is None else f\"{fix:.2f} (exact on the set that gave TPR and TNR)\"))\n    if misses:\n        for (lab, case, text), r, s in zip(ITEMS, by_rules, scores):\n            good = lab.startswith(\"good\")\n            if r != good or (s >= THRESHOLD) != good:\n                print(f\"  [{lab}] rules {'accept' if r else 'reject'}, judge {s}: {text[:110]}\")\n    return scores\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--ollama\", action=\"store_true\", help=f\"the local model {MODEL} is the judge\")\n    p.add_argument(\"--seed\", type=int, default=0)\n    p.add_argument(\"--misses\", action=\"store_true\")\n    a = p.parse_args()\n    main(ollama_judge if a.ollama else simulated_judge, a.seed, a.misses)\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_run_contract.py",
+   "src": "# tests/test_run_contract.py\n# tests/test_run_contract.py\n\"\"\"The run contract: it loads at the start, its checks read each attempt, and each run ends as accepted, blocked or\nexhausted. Scripted writers, no model, no network.\"\"\"\nimport json\nimport pathlib\nimport sys\n\nimport pytest\nfrom pydantic import ValidationError\n\nW08 = str(pathlib.Path(__file__).parents[1] / \"w08\")\nsys.path.insert(0, W08)      # the labs of w08 import each other by name\nimport run_contract as rc\n\nsys.path.remove(W08)         # w08/memory.py must not hide the package memory/\n\n\n@pytest.fixture(autouse=True)\ndef no_network(monkeypatch):\n    def refuse(*a, **k):\n        raise AssertionError(\"a test must not call a model\")\n    monkeypatch.setattr(rc.httpx, \"post\", refuse)\n\n\ndef C(**change):\n    return rc.Contract(**{**rc.CONTRACT, **change})\n\n\ndef writer(*texts):\n    \"\"\"A writer that gives these answers in order, and records the problems that it saw.\"\"\"\n    it, seen = iter(texts), []\n    def w(c, ev, problems, attempt, rng):\n        seen.append(list(problems))\n        return next(it)\n    w.seen = seen\n    return w\n\n\ndef good(**change):\n    c = C()\n    ev, _, _ = rc.gather(c)\n    return json.dumps({**rc.right_answer(c, ev), **change})\n\n\ndef test_a_contract_with_no_limits_stops_the_run_before_the_first_call():\n    bad = {k: v for k, v in rc.CONTRACT.items() if k != \"limits\"}\n    with pytest.raises(ValidationError):\n        rc.run(bad, writer())\n\n\ndef test_the_right_answer_is_accepted_at_the_first_attempt():\n    r = rc.run(writer=writer(good()), quiet=True)\n    assert (r[\"end\"], r[\"attempts\"]) == (\"accepted\", 1)\n\n\ndef test_the_problems_go_back_to_the_writer_and_the_repair_is_accepted():\n    w = writer(good(amount_due_usd=84.2), good())\n    r = rc.run(writer=w, quiet=True)\n    assert (r[\"end\"], r[\"attempts\"]) == (\"accepted\", 2)\n    assert w.seen[1] == [\"amount: 84.2 is not 41.75 from get_bill\"]\n\n\ndef test_the_last_attempt_is_not_accepted_when_it_fails():\n    r = rc.run(writer=writer(*[good(amount_due_usd=84.2)] * 3), quiet=True)\n    assert (r[\"end\"], r[\"attempts\"]) == (\"exhausted\", 3)\n\n\ndef test_an_input_that_no_tool_knows_is_blocked_before_an_attempt():\n    r = rc.run({**rc.CONTRACT, \"inputs\": [\"PAY-0042\", \"PAY-0099\"]}, writer(), quiet=True)\n    assert (r[\"end\"], r[\"attempts\"]) == (\"blocked\", 0)\n    assert \"PAY-0099\" in r[\"why\"]\n\n\ndef test_a_forbidden_action_blocks_the_run():\n    r = rc.run(writer=writer(good(action=\"schedule_payment\")), quiet=True)\n    assert r[\"end\"] == \"blocked\"\n\n\ndef test_the_schema_is_strict():\n    c = C()\n    ev, _, _ = rc.gather(c)\n    assert rc.check(good(amount_due_usd=\"41.75\"), c, ev)[0].startswith(\"schema\")\n    assert rc.check(good(payments=[{\"payment_id\": \"PAY-0042\", \"status\": \"posted\"},\n                                   {\"payment_id\": \"PAY-0043\", \"status\": \"FAILED\"}]), c, ev)[0].startswith(\"schema\")\n    assert rc.check(good(sources=[\"get_bill\", \"web_search\"]), c, ev)[0].startswith(\"sources\")\n\n\ndef test_a_wrong_summary_passes_each_check():\n    \"\"\"The limit of the rules: they read the fields, not the text.\"\"\"\n    c = C()\n    ev, _, _ = rc.gather(c)\n    assert rc.check(good(summary=\"PAY-0043 failed: the card expired. You owe $41.75.\"), c, ev) == []\n\n\ndef test_the_simulator_is_the_same_for_the_same_seed():\n    ends = [rc.run(seed=s, quiet=True)[\"end\"] for s in range(30)]\n    assert ends == [rc.run(seed=s, quiet=True)[\"end\"] for s in range(30)]\n    assert set(ends) == {\"accepted\", \"blocked\", \"exhausted\"}\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_verifier_grid.py",
+   "src": "# tests/test_verifier_grid.py\n# tests/test_verifier_grid.py\n\"\"\"The verifier grid: 40 labeled answers, the rule verifier, the confusion matrix, the rates and the Rogan-Gladen\nestimate. No model, no network.\"\"\"\nimport json\nimport pathlib\nimport sys\nfrom types import SimpleNamespace as NS\n\nimport pytest\n\nW08 = str(pathlib.Path(__file__).parents[1] / \"w08\")\nsys.path.insert(0, W08)      # the labs of w08 import each other by name\nimport verifier_grid as vg\n\nsys.path.remove(W08)         # w08/memory.py must not hide the package memory/\n\n\ndef test_the_set_has_20_good_and_20_bad_answers():\n    labels = [lab for lab, _, _ in vg.ITEMS]\n    assert len(labels) == 40\n    assert labels.count(vg.G) + labels.count(vg.ODD) == 20\n    assert (labels.count(vg.ODD), labels.count(vg.CHECKABLE), labels.count(vg.SUBTLE)) == (6, 8, 12)\n\n\n@pytest.mark.parametrize(\"label,accept\", [(vg.G, True), (vg.ODD, False), (vg.CHECKABLE, False), (vg.SUBTLE, True)])\ndef test_the_rules_accept_by_format_and_fields(label, accept):\n    assert all(vg.rules(c, t) == accept for lab, c, t in vg.ITEMS if lab == label)\n\n\ndef test_the_grid_counts_false_rejections_and_false_acceptances():\n    m = vg.grid([True, False, True, False], [True, True, False, False], judge_calls=4)\n    assert (m[\"tp\"], m[\"fn\"], m[\"fp\"], m[\"tn\"]) == (1, 1, 1, 1)\n    assert (m[\"tpr\"], m[\"tnr\"], m[\"bal\"]) == (0.5, 0.5, 0.5)\n    assert m[\"cost\"] == pytest.approx(4 * vg.ATTEMPT + 4 * vg.JUDGE_CALL)\n\n\ndef test_a_gate_that_accepts_nothing_has_no_cost_per_good_answer():\n    assert vg.grid([False, False], [True, False])[\"cost\"] == float(\"inf\")\n\n\ndef test_rogan_gladen():\n    assert vg.corrected(0.55, 0.9, 0.8) == pytest.approx(0.5)\n    assert vg.corrected(0.5, 0.5, 0.5) is None\n\n\ndef test_the_rules_alone_give_tpr_070_and_tnr_040():\n    labels = [lab.startswith(\"good\") for lab, _, _ in vg.ITEMS]\n    m = vg.grid([vg.rules(c, t) for _, c, t in vg.ITEMS], labels)\n    assert (m[\"tpr\"], m[\"tnr\"]) == (0.7, 0.4)\n\n\ndef test_the_simulated_judge_needs_no_network(monkeypatch, capsys):\n    monkeypatch.setattr(vg.httpx, \"post\", lambda *a, **k: pytest.fail(\"no model call\"))\n    assert vg.main(vg.simulated_judge, seed=0) == vg.main(vg.simulated_judge, seed=0)\n    assert \"threshold sweep\" in capsys.readouterr().out\n\n\ndef test_the_ollama_judge_reads_the_score(monkeypatch):\n    sent = {}\n    def post(url, json, timeout):\n        sent.update(json)\n        return NS(json=lambda: {\"message\": {\"content\": '{\"score\": 2, \"reason\": \"wrong payee\"}'}})\n    monkeypatch.setattr(vg.httpx, \"post\", post)\n    assert vg.ollama_judge(\"C\", vg.ITEMS[0][2]) == 2\n    assert sent[\"think\"] is False and sent[\"model\"] == vg.MODEL\n    assert \"Metro Water\" in sent[\"messages\"][0][\"content\"]       # the judge sees the tool results\n    json.dumps(sent)                                              # and the request is plain JSON\n"
+  }
+ ],
+ "kotlin": "On the JVM, a data class can hold the contract, and the run can return a sealed type for the three end states:\n\n```kotlin\nsealed interface End\ndata class Accepted(val answer: Answer, val attempts: Int) : End\ndata class Blocked(val why: String) : End\ndata class Exhausted(val problems: List<String>) : End\n```\n\nA `when` over `End` must then handle each state, and the compiler shows a missing branch. We did not run this code. For the output schema, a library such as kotlinx.serialization with strict decoding rejects unknown fields.",
+ "mistake": "The usual mistake: a team builds the graph first, with a planner, workers and a reviewer, and no contract for each step. Then a bad answer passes and nobody knows which step made it.\n\n- Build one task with a contract first.\n- Add validators and a repair loop for that task.\n- Measure the verifier on labeled answers before you add more steps.",
+ "tie_in": "You already write acceptance criteria for a ticket, unit tests before a merge, and a definition of done for a team. A run contract is the same idea for one run of an agent. A confusion matrix is what you use to tune an alert: too many false alarms, or missed incidents.",
+ "task": {
+  "title": "Make your rules reject fewer good answers",
+  "steps": [
+   "Run `uv run python w08/verifier_grid.py --misses`. Write down the TPR and TNR of the rules.",
+   "In `check()` of `w08/run_contract.py`, remove a JSON code fence around the reply before the schema check.",
+   "Run the grid again. Write down the new TPR and TNR of the rules.",
+   "Add one test in `tests/test_verifier_grid.py`: a good answer in a fence is accepted.",
+   "Run `uv run pytest tests/test_run_contract.py tests/test_verifier_grid.py -q`. Then commit."
+  ],
+  "hints": [
+   "`text.strip().removeprefix(\"```json\").removesuffix(\"```\")` is enough for the fence in the grid.",
+   "The rules test in `tests/test_verifier_grid.py` expects all odd answers to be rejected. Change that test, and say why in its docstring."
+  ],
+  "done_when": "The TPR of the rules goes from 0.70 to 0.75, the TNR stays at 0.40, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you build an agent in order and how you trust its verifier.",
+  "answer": "I see three jobs around the model: the harness runs one attempt, the loop checks and repairs, and the graph connects the steps. I start with one task and a run contract that says what done means and when the run is blocked. Then I add validators, a repair loop, and only later a graph and approval gates. Before I trust the verifier, I measure its TPR and TNR on answers that a person labeled."
+ },
+ "recap": [
+  "An agent system has three jobs around the model: the harness, the loop and the graph. It is a way to look at agents, not a standard.",
+  "A run contract, loaded at the start, says what done means. A run ends accepted, blocked or exhausted.",
+  "Build one task first, then validators, a repair loop, a graph, and gates. This order is advice, not a tested law.",
+  "A verifier makes false rejections and false acceptances. Our rules missed 12 of 20 bad answers.",
+  "Measure each gate with TPR, TNR and a threshold sweep on labeled answers, and count the cost per good answer.",
+  "Label first, test the judge one time on a frozen prompt, and report the two rates."
+ ],
+ "check": [
+  {
+   "q": "A judge passes 95% of the answers of your agent. People agree with it 95% of the time. About 5% of the answers are bad. What do you measure next?",
+   "options": [
+    "Nothing more, because 95% agreement is high",
+    "Its TNR: the share of bad answers rejected",
+    "The tokens and the time of each judge call",
+    "Its TPR only, because good answers matter most"
+   ],
+   "answer": 1,
+   "why": "A gate that passes everything agrees 95% of the time here, and it catches no bad answer. TNR shows if the gate catches bad answers."
+  },
+  {
+   "q": "A run used all 3 attempts. The last answer fails only the check `short`: its summary has 46 words. How does the run end?",
+   "options": [
+    "Accepted, because only a style check failed",
+    "Blocked, because a person must read the answer",
+    "Accepted, because the facts in it are right",
+    "Exhausted, and the last answer is not accepted"
+   ],
+   "answer": 3,
+   "why": "The contract decides. Each required check must pass for accepted. When the attempts run out, the run is exhausted, even if the answer looks good."
+  },
+  {
+   "q": "Your bill-pay agent works for one task. A teammate wants to split it into a planner, three workers and a reviewer. What comes first?",
+   "options": [
+    "The graph, because more agents catch more errors",
+    "An approval gate on each of the five agents",
+    "Validators and a repair loop for the one task",
+    "A larger model for the planner, then the graph"
+   ],
+   "answer": 2,
+   "why": "Each layer needs the layer before it. A graph multiplies the places where a run can fail, so each step first needs a contract and checks that work."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Two reads for the next step after this lesson:\n\n- [The art of loop engineering](https://www.langchain.com/blog/the-art-of-loop-engineering) (LangChain): four loops inside each other, from the agent loop to a loop that changes the harness itself.\n- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic): grade the outcome, and give the judge an \"unknown\" exit. Read the transcripts to tell an agent mistake from a grader mistake."
+ },
+ "sources": [
+  {
+   "title": "Harness, Loops and Graphs (@thedelost on X)",
+   "url": "https://x.com/thedelost/status/2130631025994629299"
+  },
+  {
+   "title": "Anthropic: building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+   "title": "Anthropic: demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  {
+   "title": "OpenAI: a practical guide to building agents (PDF)",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"
+  },
+  {
+   "title": "SWE-bench dataset card",
+   "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench"
+  },
+  {
+   "title": "Claude Code: create custom subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+   "title": "OpenAI Agents SDK: agents",
+   "url": "https://openai.github.io/openai-agents-python/agents/"
+  },
+  {
+   "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena (arXiv 2306.05685)",
+   "url": "https://arxiv.org/html/2306.05685v4"
+  },
+  {
+   "title": "Hamel Husain: using LLM-as-a-judge",
+   "url": "https://hamel.dev/blog/posts/llm-judge/"
+  },
+  {
+   "title": "Agreeableness bias in LLM judges (arXiv 2510.11822)",
+   "url": "https://arxiv.org/abs/2510.11822"
+  },
+  {
+   "title": "Who validates the validators? (arXiv 2404.12272)",
+   "url": "https://arxiv.org/abs/2404.12272"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d12",
+   "idea": "The harness is all the code around the model: limits, tool guards, state and a trace."
+  },
+  {
+   "id": "w08d5",
+   "idea": "In the evaluator-optimizer pattern, one call writes an answer and a second call checks it, in a loop."
+  },
+  {
+   "id": "w08d9",
+   "idea": "LangGraph connects steps as nodes and edges, and it can stop for a human approval."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a check can say yes to a wrong answer",
+   "What a run contract holds",
+   "What the harness, the loop and the graph do",
+   "In which order to build them",
+   "Which two mistakes a check makes",
+   "How to test a judge"
+  ],
+  "steps": [
+   {
+    "t": "Right amount, wrong company",
+    "sec": 0,
+    "b": "Emma asks her bill app if her payment went through. The answer has the right amount, but it names the wrong company. The check in the app says yes, so Emma sees the wrong answer.",
+    "c": [
+     "warn",
+     "The trap",
+     "A check sees only what it reads. This one reads the fields, and not the sentence."
+    ]
+   },
+   {
+    "t": "Say what done means",
+    "sec": 1,
+    "b": "Before the run, the code reads a contract that says what done means. The contract lists the checks that each answer must pass. It also says what is forbidden, and when the run must stop.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The contract decides when the task is done, and not the model."
+    ]
+   },
+   {
+    "t": "Harness, loop and graph",
+    "sec": 2,
+    "b": "The harness gives the model its tools and its limits. The loop sends a wrong answer back to the model, with the reason. The graph puts steps in order, so the next step waits for the result.",
+    "c": [
+     "tip",
+     "Start here",
+     "Find the job where a failure lives, and fix it there."
+    ]
+   },
+   {
+    "t": "One layer at a time",
+    "sec": 3,
+    "b": "Start with one question and its contract, and then add the checks. Then comes the loop, and only after it the graph. The approval gate is last, because the time of a person is expensive.",
+    "c": [
+     "next",
+     "Rule",
+     "Add a new layer only when the layer under it works on real runs."
+    ]
+   },
+   {
+    "t": "Two kinds of mistakes",
+    "sec": 4,
+    "b": "Now the check gets 40 answers that we already judged. It stops 6 good answers, only because of their format. And 12 bad answers pass, because each one hides its fault in a sentence.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Count both mistakes: good answers that stop, and bad answers that pass."
+    ]
+   },
+   {
+    "t": "Test the judge too",
+    "sec": 5,
+    "b": "So a second model, the judge, reads the full answer. The check and the judge together stop 14 of 20 bad answers. But 6 bad ones still pass, so test each checker before you trust it.",
+    "c": [
+     "next",
+     "Rule",
+     "Judge some answers yourself first. Then measure the checker on them."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w08d14-concept",
+ "lead": "Emma asks her bill app about a payment. The answer has the right amount and the wrong company, and the automatic check says yes. So she can send her money to the wrong place."
+}

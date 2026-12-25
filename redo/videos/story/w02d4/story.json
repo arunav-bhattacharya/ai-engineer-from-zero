@@ -1,0 +1,316 @@
+{
+ "slug": "w02d4-concept",
+ "lesson": "w02d4",
+ "title": "Embeddings",
+ "claim": "An embedding gives each text a place, and texts that people use in similar ways stand near each other. So a search can find a page that uses other words. Near does not always mean the same.",
+ "idea": "Emma is a developer of a card app. Her help search finds nothing, because the customer uses other words than the page. The supermarket comes one time, near the start: a clerk finds a product from its use. After that, the story is only the work of Emma: numbers for each page, a new query, a test, then when to use embeddings, and the dos and don’ts.",
+ "map": [
+  [
+   "A text, such as a help page",
+   "A product"
+  ],
+  [
+   "The embedding, a list of numbers",
+   "The place: aisle, shelf, meter"
+  ],
+  [
+   "The embedding model",
+   "The clerk, who knows where each thing belongs"
+  ]
+ ],
+ "limits": [
+  "The supermarket is in steps 3 and 4, and step 5 looks back at it in one sentence. All other steps show software.",
+  "The card app, the issue and the six help pages are examples. All scores, the query, the script and the test are a real run with nomic-embed-text in Ollama and Postgres 18 with pgvector on a laptop. The flat map holds about half of the difference between the texts.",
+  "The text pairs in step 9 are examples."
+ ],
+ "poster": "8.7",
+ "fine": [
+  "morning",
+  "supermarket",
+  "yeast",
+  "baking",
+  "aisle",
+  "clerk",
+  "embedding",
+  "embeddings",
+  "Training",
+  "training",
+  "meaning"
+ ],
+ "say": {
+  "pgvector": "P G vector"
+ },
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "job": [
+   12,
+   13
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   2,
+   12,
+   13,
+   15
+  ],
+  "hard": {
+   "why a search by words finds nothing": [
+    2,
+    3
+   ],
+   "how a text gets a place": [
+    6,
+    7
+   ],
+   "how a score comes from two lists of numbers": [
+    8,
+    9
+   ],
+   "why a high score is only a hint": [
+    14
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
+ "steps": [
+  {
+   "title": "The page that nobody found",
+   "picture": "A customer types: my card got rejected. A large lens with the word rejected goes past six help pages, also past the right one, payment declined. The app shows no results. Then the name of the topic.",
+   "open": {
+    "problem": "A search that compares words does not find the right page when the customer uses other words.",
+    "topic": "Embeddings",
+    "promise": "You see how a text becomes numbers, how a search finds near texts, and when near is wrong."
+   },
+   "lines": [
+    "In a shop, a customer pays by card, and the card machine says no.",
+    "So the customer opens the help of your card app and types: my card got rejected.",
+    "The search looks for these words on each help page, and it goes past the right one.",
+    "That page says payment declined. It means the same, but it uses other words.",
+    "So the app shows no results, and the customer stands there without help.",
+    "An embedding repairs this: it is a list of numbers that stands for the meaning of a text.",
+    "In this video, text becomes numbers, a search uses them, and you see when it finds a wrong page."
+   ]
+  },
+  {
+   "title": "The issue on GitHub",
+   "picture": "The phone of the customer with zero results, the issue on GitHub, Emma, and the help page that nobody finds.",
+   "lines": [
+    "Emma is a developer, and her team builds such a card app.",
+    "This morning, an issue about this customer waits for her on GitHub.",
+    "Emma types the words of the customer, and she sees zero results too.",
+    "But the app has a help page for this problem, and its title is payment declined.",
+    "Why does the search not find this page?"
+   ]
+  },
+  {
+   "title": "The search compares words",
+   "picture": "The query in the editor, then the words of the customer and the words of the page, side by side.",
+   "lines": [
+    "Emma opens the code of the search.",
+    "It asks the database for pages that have all the important words of the customer.",
+    "The customer wrote card, rejected and shop.",
+    "But the page says payment, declined and store.",
+    "Here, rejected and declined mean the same, but their letters are different.",
+    "Emma can write a list of such words, but each new customer uses other ones.",
+    "She needs a search that compares the meaning."
+   ]
+  },
+  {
+   "title": "Emma asks a clerk",
+   "picture": "A supermarket with two aisles. The phone of Emma with the app: no product found. Emma comes with a basket. The clerk walks with her to the shelf for baking. Right: the shelf from the front, with flour, yeast and baking powder.",
+   "lines": [
+    "In a supermarket, a clerk solves the same problem.",
+    "Emma wants to bake a cake, but she does not know the name of one product.",
+    "In the app of the supermarket she types: powder that makes a cake rise.",
+    "The app finds nothing, because no product has this name.",
+    "So she asks a clerk in the supermarket.",
+    "The clerk understands what she wants to do, and walks with her to a shelf.",
+    "The baking powder stands there, next to the flour and the yeast."
+   ]
+  },
+  {
+   "title": "Each product has a place",
+   "beat": "MAP",
+   "shows": "Supermarket",
+   "picture": "The same supermarket. The shelf for baking lights up, then the shelf with soap. Right: the front of the shelf, and three number boxes: aisle 4, shelf 2, meter 3.",
+   "lines": [
+    "How does the clerk find it without the name?",
+    "Each product has a place, and this place follows from its use.",
+    "Flour, yeast and baking powder are for baking, so they stand near each other.",
+    "Soap has another use, so it stands in another aisle.",
+    "Three numbers give the place of the baking powder: aisle four, shelf two, meter three.",
+    "So the clerk needs only the use, and then the place is clear."
+   ]
+  },
+  {
+   "title": "A place for a text",
+   "picture": "A help page goes into the embedding model on the laptop of Emma, and a list of numbers comes out. Below: three numbers of a shelf next to 768 numbers.",
+   "lines": [
+    "Texts can have places too, and the place of a text is a list of numbers.",
+    "The name of this list is embedding.",
+    "The program that makes the list is an embedding model.",
+    "It reads a text and gives back numbers, and it writes no words.",
+    "Emma takes a small free model, and it runs on her own laptop.",
+    "A shelf needs three numbers, but this model gives seven hundred sixty-eight for each text.",
+    "Think of the supermarket: the text is like the product, and the model is like the clerk."
+   ]
+  },
+  {
+   "title": "The pages get their places",
+   "picture": "Left: the six help pages go one by one through the embedding model. Right: a map. For each page a dot comes, with its title.",
+   "lines": [
+    "First, Emma gives each help page to the embedding model.",
+    "For each page, the model gives back one list of numbers.",
+    "She saves each list, so she does this work only one time.",
+    "Now each page has a place on a map.",
+    "The page about your bill and the page about your statement stand near each other.",
+    "This map is flat, so it shows only a part of the seven hundred sixty-eight numbers."
+   ]
+  },
+  {
+   "title": "The question gets a place",
+   "picture": "The words of Emma go through the same model. A navy dot comes on the map. Lines go to the pages. The nearest is payment declined, 0.65. New card 0.60, password 0.45.",
+   "lines": [
+    "Emma tries the search with the words of the customer.",
+    "The same model reads the question and gives back its numbers.",
+    "So the question has a place on the same map.",
+    "The search looks for the page that is nearest to the question.",
+    "It is the page payment declined.",
+    "Each page gets a score, and a high score means near: this page has zero point six five.",
+    "The page about a new card gets zero point six, and the page about passwords zero point four five.",
+    "The important words are all different, but the right page comes first."
+   ]
+  },
+  {
+   "title": "How near is near?",
+   "picture": "Two axes. A dot at 1, 2 and a dot at 3, 4. Two arrows from zero. The small angle between them. Right: the scale of the cosine from 0 to 1, with 0.98.",
+   "lines": [
+    "How does a program measure this score?",
+    "Take only two numbers for each text, because we can draw them.",
+    "The first text has the numbers one and two, and the second has three and four.",
+    "Draw an arrow from zero to each of them.",
+    "The two arrows point almost the same way, so the angle between them is small.",
+    "A formula with the name cosine changes this angle into a score.",
+    "A score of one means the same direction, and these two arrows get zero point nine eight.",
+    "The same formula works for lists of seven hundred sixty-eight numbers."
+   ]
+  },
+  {
+   "title": "Who decides the places?",
+   "picture": "Left: three pairs of texts. Right: their places. The two texts of a pair move closer, the other texts move away.",
+   "lines": [
+    "Who decides which texts stand near each other?",
+    "The makers of the embedding model collected many pairs of texts.",
+    "The two texts of a pair belong together, such as a question and its answer.",
+    "Then they trained the model: a program changed its numbers again and again.",
+    "Each change moves the two texts of a pair closer, and it pushes other texts away.",
+    "After millions of pairs, texts that people use in similar ways are near each other."
+   ]
+  },
+  {
+   "title": "The whole sentence counts",
+   "picture": "The sentence about the savings account at the left. Two sentences at the right: river bank and bank account. The word bank is marked in both. The scores 0.67 and 0.92 as bars.",
+   "lines": [
+    "The model reads the whole sentence, because one word can mean two things.",
+    "A bank can be the side of a river, or a company that keeps your money.",
+    "Emma compares two sentences with this one: I opened a savings account.",
+    "The sentence about the bank account gets zero point nine two.",
+    "The sentence about the river bank gets zero point six seven, although it has the same word.",
+    "Even this wrong sentence is not near zero, so compare the scores with each other."
+   ]
+  },
+  {
+   "title": "The full job: save the numbers",
+   "picture": "Four questions at the left. At the right: the table in Postgres with the new column, the script in the editor, the run in the terminal.",
+   "lines": [
+    "Now Emma can repair the search, and the job has four questions.",
+    "Question one: where do the numbers of the pages go?",
+    "The help pages are in a table of the database, so Emma adds one column to this table.",
+    "The database is Postgres, and a free extra with the name pgvector can store such lists.",
+    "Question two: how do the numbers get into the column?",
+    "Emma writes a short script that gives each page to the model and saves the list.",
+    "She starts it in her terminal, and all six pages get their numbers."
+   ]
+  },
+  {
+   "title": "The full job: search and test",
+   "picture": "The same four questions. At the right: the old and the new line of the query, the first three rows, the test and the pull request.",
+   "lines": [
+    "Question three: how does the search find the nearest page?",
+    "Emma changes the query. A query is a line of code that asks the database for something.",
+    "The old line compares words, and the new line puts the page with the highest score first.",
+    "The first page is now payment declined, the page that the customer needs.",
+    "Question four: does the new search work, and how does it stay correct?",
+    "Emma writes a test: the words of the customer must find this page.",
+    "The test passes, so she opens a pull request, and a teammate reads her change on GitHub."
+   ]
+  },
+  {
+   "title": "Near is only a hint",
+   "picture": "Two pairs of sentences with their scores: 0.98 for opposite meanings, 0.76 for the same meaning.",
+   "lines": [
+    "Can Emma trust each high score? She scores two pairs of sentences.",
+    "My payment went through, and my payment did not go through: this pair gets zero point nine eight.",
+    "But the two sentences mean the opposite.",
+    "Pay my bill, and settle my card balance: this pair gets only zero point seven six.",
+    "But these two sentences mean the same.",
+    "So a high score tells her that two texts have the same topic.",
+    "It does not promise the same meaning, but for a help search, the same topic is often enough."
+   ]
+  },
+  {
+   "title": "When to use embeddings",
+   "picture": "Three questions from top to bottom, and the best choice for each one at the right.",
+   "lines": [
+    "Not each search needs embeddings, so ask three questions first.",
+    "Do people type an exact code, such as a payment number?",
+    "If yes, a search by words is better, because it finds the exact code.",
+    "Do people describe a thing in their own words?",
+    "If yes, use embeddings, as Emma does for the help pages.",
+    "Do your users do both?",
+    "If yes, use the two searches together, and the lesson Hybrid search shows how."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, four things not to do, each with its reason.",
+   "lines": [
+    "Embeddings give wrong results with no error message, so follow a few rules.",
+    "Use the same model for the pages and for the questions.",
+    "Save the name of the model next to the numbers, so you know which model made them.",
+    "When the text of a page changes, make its numbers again.",
+    "Test the search with real questions, and write down the right page for each one.",
+    "Do not mix the numbers of two models, because each model has its own map.",
+    "Do not copy a lowest score from a blog, because each model gives other scores.",
+    "Do not trust a score for the word not, or for an amount of money.",
+    "And do not send private texts to a model on the internet before your company says yes."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The path of the pages and the path of the question through the same model, the database in the middle, and a table for the project of the viewer.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The embedding model turns each help page into numbers, and the database saves them.",
+    "When a customer asks, the same model turns the question into numbers.",
+    "The database finds the nearest page, and the app shows it.",
+    "So the customer finds the page with other words, and Emma closes the issue.",
+    "Now take one text from your own project, and write two questions that it answers.",
+    "Score both questions with a local model, and see which one is nearer to the text."
+   ]
+  }
+ ]
+}

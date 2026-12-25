@@ -1,0 +1,438 @@
+{
+ "id": "w06d2",
+ "title": "Reranking",
+ "minutes": 40,
+ "goal": "By the end, you can add a second step to a search, choose the model for it, and tell when it does not help.",
+ "guess": {
+  "q": "The right chunk for a question sits at rank 35 of hybrid search. You rerank the top 20 with a strong cross-encoder. What happens?",
+  "options": [
+   "The reranker moves it to rank 1, because it is more accurate",
+   "The reranker pulls it into the top 20 first",
+   "Nothing, because the reranker never sees chunk 35",
+   "It depends on the price of the reranker"
+  ],
+  "answer": 2,
+  "why": "A reranker only reorders the pool that it gets. If the right chunk is not in the pool, no reranker can rescue it."
+ },
+ "terms": [
+  {
+   "term": "Reranking",
+   "plain": "You score a short list of search results again, more carefully, and you put them in a new order."
+  },
+  {
+   "term": "Bi-encoder",
+   "plain": "A model that turns the question and the chunk into vectors separately, and then compares them."
+  },
+  {
+   "term": "Cross-encoder",
+   "plain": "A model that reads the question and one chunk together, and gives one relevance score."
+  },
+  {
+   "term": "Recall and precision",
+   "plain": "Recall: the right chunk is somewhere in the list. Precision: the top of the list is right."
+  },
+  {
+   "term": "Pointwise and listwise",
+   "plain": "Two ways for an LLM to rerank. Pointwise scores each passage alone. Listwise puts them all in order at once."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Found, but not read",
+   "q": "The right help text exists. Why does the bot not use it?",
+   "body": "The bot reads only the first 4 texts that the search finds, and the right text is at place 6. For the model, place 6 is the same as not found.\n\nWe ran this case on the test Mac, with 20 short help texts, one for each return code of the bank:\n\n| What we ran | Result |\n|---|---|\n| The question of Emma | \"I agreed to 40 dollars, but you tried to take 60.\" |\n| The right text | R11, Payment does not match |\n| Place of R11 in hybrid search | 6 of 20 |\n| Right answers of `qwen3.5:4b` with the first 4 texts | 0 of 5 |\n\nThis fault is easy to miss. The search log shows R11 in the results, and only the cut after place 4 hides it.\n\nHybrid search from w06d1 compares data that was ready before the question: chunk vectors and BM25 word counts. A vector sums up a full chunk, so it cannot point at the one sentence that this question needs. That is why the order is rough.\n\nMore texts in the prompt are not a good repair. You pay for each token, and models use text in the middle of a long prompt least (w02d3).",
+   "refs": [
+    {
+     "title": "Redis: top reranking models for RAG accuracy",
+     "url": "https://redis.io/blog/top-reranking-models-rag-accuracy.md",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find Emma's text",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/rerank.py` and `w06/emma_pool.py` from [The code](#code).",
+     "Run `uv run python w06/emma_pool.py`.",
+     "Find R11, and look at the line after place 4."
+    ],
+    "expect": "20 places. R07, R09, R05 and R23 are above the line, and R11 is at place 6. This is the output with `nomic-embed-text`. Another embedding model can give another order."
+   },
+   "next": "Who can read each text with care, when a search has thousands of texts?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.6"
+  },
+  {
+   "h": "Search wide, then read again",
+   "q": "Who can read each text with care, when a search has thousands of texts?",
+   "body": "Nobody reads them all. A fast search takes about 20 chunks from the full collection. Then a slower model reads only those 20 again, and the best 4 go to the chat model. This second step is called reranking.\n\n| Step | Its job | Chunks |\n|---|---|---|\n| Fast search | Recall: get the right chunk into the pool | all to 20 |\n| Reranker | Precision: put the right chunk at the top | 20 to 4 |\n\nSearch teams call this shape retrieve then rerank. Two numbers control it, and in `rag/rerank.py` they are `POOL = 20` and `TOP = 4`. Start with these values, and then measure:\n\n- A pool of 4 with 4 out only changes the order of the same 4 chunks.\n- A larger pool is more likely to hold the answer, but each extra chunk costs time.\n- If `TOP` is too small, a second chunk that the answer needs can drop out.",
+   "refs": [],
+   "fig": {
+    "id": "cut",
+    "title": "The cut at 4 hides place 6, and a pool of 20 keeps it",
+    "lead": "The same list, with two cuts.",
+    "caption": "With a pool, place 6 is good enough for the first step."
+   },
+   "try": {
+    "title": "Add the second step",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w06/emma_pool.py --llm`. The chat model now gives points to the 20 texts.",
+     "Compare the place of R11 in the two lists."
+    ],
+    "expect": "R11 moves from place 6 to place 1. In our run it got 8 points, and 18 of the 20 texts got 0. In the video it gets 9, because there the model reads one text at a time."
+   },
+   "next": "What does the second step see that the fast search cannot see?",
+   "steps": [
+    5,
+    9
+   ],
+   "still": "9.6"
+  },
+  {
+   "h": "Read both together",
+   "q": "What does the second step see that the fast search cannot see?",
+   "body": "It sees the question and the chunk in one input. So \"40\" and \"60\" in the question can meet \"the amount is not the one that you approved\" in the text.\n\n| | Bi-encoder (fast search) | Cross-encoder (reranker) |\n|---|---|---|\n| Reads | The question alone, each chunk alone | The question and one chunk together |\n| Gives | One vector for each text | One score for the pair |\n| Can work before the question | Yes, for all chunks | No, the question is part of the input |\n| Model runs for one question | 1 | 1 for each chunk in the pool |\n\nThe last row is the reason for the pool. [A Redis guide](https://redis.io/blog/top-reranking-models-rag-accuracy.md), which cites the sentence-transformers docs, gives the scale for 10,000 sentences. A cross-encoder needs about 65 hours to score every pair, because there are about 50 million pairs. A bi-encoder embeds the 10,000 sentences in about 5 seconds.\n\nA chat model can also read both together. We gave it 20 questions in everyday words, and we counted how often the right text was in the first 4:\n\n| Order from | In the first 4 | At place 1 | Time for one question |\n|---|---|---|---|\n| Hybrid search alone | 13 of 20 | 9 of 20 | under 0.1 s |\n| Then `qwen3.5:4b`, one text at a time | 19 of 20 | 14 of 20 | about 22 s |\n| Then `qwen3.5:4b`, all texts in one call | 18 of 20 | 13 of 20 | about 6 s |\n\nWith the new first 4, the bot gave Emma the right reason in 5 of 5 answers. We ran this test on the test Mac with texts and questions that we wrote. We did not run a cross-encoder in it.",
+   "refs": [
+    {
+     "title": "Redis: top reranking models for RAG accuracy",
+     "url": "https://redis.io/blog/top-reranking-models-rag-accuracy.md",
+     "kind": "read"
+    },
+    {
+     "title": "Orion Weller: optimizing retrieval with reasoning models (annotated talk)",
+     "url": "https://hamel.dev/notes/llm/rag/p3_reasoning.html",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Score pairs with a cross-encoder",
+    "minutes": 5,
+    "steps": [
+     "Install the library once: `uv add \"sentence-transformers>=6.2\"`. It pulls in PyTorch, so give it some time.",
+     "Save this snippet as `w06/cross_peek.py`, and run `uv run python w06/cross_peek.py`.",
+     "Run `uv run python w06/emma_pool.py --cross`. Write down the place of R11 and the seconds."
+    ],
+    "expect": "`loaded in ... on mps:0` or similar (the Apple GPU), then three scores. The R02 chunk scores far above the others. These scores are raw model outputs, so negative numbers are normal. The first run is slower, because it downloads the model. For step 3 we have no result to compare: your run is the measure.",
+    "code": {
+     "lang": "python",
+     "title": "w06/cross_peek.py",
+     "src": "# w06/cross_peek.py\n\"\"\"Score three (question, chunk) pairs with a cross-encoder, and time it.\nNeeds once: uv add \"sentence-transformers>=6.2\"   Run: uv run python w06/cross_peek.py\n\"\"\"\nimport time\n\nfrom sentence_transformers import CrossEncoder\n\nQUESTION = \"What does R02 mean?\"\nCHUNKS = [\"R02 Account closed. The bank account is closed. Remove it and add a working account.\",\n          \"R03 No account found. Check the routing and account numbers.\",\n          \"The late fee is $30.\"]\n\nstart = time.perf_counter()\nmodel = CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L6-v2\")   # downloads about 90 MB the first time\nprint(f\"loaded in {time.perf_counter() - start:.1f}s on {model.device}\")\nstart = time.perf_counter()\nscores = model.predict([(QUESTION, c) for c in CHUNKS])       # one score per pair, question and chunk read together\nprint(f\"scored {len(CHUNKS)} pairs in {time.perf_counter() - start:.3f}s\")\nfor s, c in sorted(zip(scores, CHUNKS), reverse=True):\n    print(f\"  {s:6.2f}  {c[:50]}\")\n",
+     "run": "uv run python w06/cross_peek.py"
+    }
+   },
+   "next": "The second step found 19 of 20. What does it cost, and which kind do you take?",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "10.5"
+  },
+  {
+   "h": "Choose the second step",
+   "q": "What does it cost, and which kind do you take?",
+   "body": "Start with the chat model that you already have. It needs no install, so you can see today if a second step helps. If it helps but the wait is too long, change to a small cross-encoder.\n\n| Kind | You need | Time | Watch for |\n|---|---|---|---|\n| Chat model, `rerank_llm()` | Nothing new | About 6 s for 20 short texts | A reply that is not JSON |\n| Small cross-encoder, `rerank_cross()` | `sentence-transformers`, 90 MB model | Listed at about 1,800 documents per second | It learned from English web searches |\n| Rented reranker | A key of your own | A network call | Your texts go to another company |\n\nThe course uses `cross-encoder/ms-marco-MiniLM-L6-v2`. MiniLM is a small model with 6 layers. MS MARCO is a large set of real web search questions. On your Mac it runs on the Apple GPU, and PyTorch calls that device `mps`. Qwen3-Reranker and the bge-reranker family are other open models.\n\nIn October 2026, two vendors lead the rented kind:\n\n- Cohere: Rerank 4 (December 2025) and Rerank 5 (October 2026), each in a Pro and a Fast version. [It lists](https://cohere.com/pricing) Rerank 5 Pro at $0.05 and Rerank 5 Fast at $0.02 per million tokens.\n- Voyage AI: `rerank-3` and `rerank-3-lite` (September 2026). [It lists](https://docs.voyageai.com/docs/pricing) them at $0.05 and $0.02 per million tokens.\n\nTheir benchmarks contradict each other. [Voyage says](https://openrouter.ai/voyageai/rerank-3) that `rerank-3` beats Rerank 4 Pro. [Cohere says](https://alphasignal.ai/news/cohere-s-rerank-5-cuts-ai-search-token-use-by-41-while-boosting-accuracy) that Rerank 5 Pro beats `rerank-3`. Both claims are self-reported, so test on your own questions.\n\nThe score of a reranker is not a percent. In the test, the text about a double payment (R24) got 8 of 10 points for the question of Emma, and it is wrong. [The Cohere docs](https://docs.cohere.com/docs/reranking-best-practices) call their scores \"query-dependent\". If you need a cutoff, use their recipe:\n\n1. Pair 30 to 50 typical questions with one borderline chunk each.\n2. Rerank those pairs.\n3. Use the average score as your cutoff.\n\nDo it again each time that you change the model.",
+   "refs": [
+    {
+     "title": "Cohere: reranking best practices",
+     "url": "https://docs.cohere.com/docs/reranking-best-practices",
+     "kind": "docs"
+    },
+    {
+     "title": "Voyage AI: rerankers",
+     "url": "https://docs.voyageai.com/docs/reranker",
+     "kind": "docs"
+    },
+    {
+     "title": "Cohere: rerank overview",
+     "url": "https://docs.cohere.com/docs/rerank-overview",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Break the chat model reranker",
+    "minutes": 4,
+    "steps": [
+     "Save this snippet as `w06/llm_rerank_fallback.py`. It puts in a fake reply with no JSON.",
+     "Run `uv run python w06/llm_rerank_fallback.py`, and compare the two id lists."
+    ],
+    "expect": "Both lists are identical, and the scores are `[0, -1, -2, -3, -4]`. The code went back to the hybrid order, and it did not crash.",
+    "code": {
+     "lang": "python",
+     "title": "w06/llm_rerank_fallback.py",
+     "src": "# w06/llm_rerank_fallback.py\n\"\"\"Break the LLM reranker on purpose: a reply that is not JSON must keep the hybrid order.\nRun: uv run python w06/llm_rerank_fallback.py   (no model call: the reply is faked)\n\"\"\"\nimport rag.rerank as rr\nfrom rag.hybrid import hybrid\n\nquestion = \"Can I get my money back if a payment fails?\"\npool = hybrid(question, k=5)\nrr.chat = lambda *args, **kwargs: \"Sure! Passage p2 looks best to me.\"   # a chatty reply with no JSON\nbest = rr.rerank_llm(question, pool, top=5)\nprint(\"hybrid order:  \", [h[\"id\"] for h in pool])\nprint(\"after rerank:  \", [h[\"id\"] for h in best])\nprint(\"scores used:   \", [h[\"rerank\"] for h in best])\n",
+     "run": "uv run python w06/llm_rerank_fallback.py"
+    }
+   },
+   "next": "Now you have a second step. When can it still not help?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "13.6"
+  },
+  {
+   "h": "Look at the pool first",
+   "q": "When can a second step still not help?",
+   "body": "**A reranker cannot move up a chunk that is not in the pool.** So print the pool before you change the reranker. What you see tells you what to repair:\n\n| The right chunk is | Do this |\n|---|---|\n| Not in the first 20 | Repair the chunks or the search, or make the pool wider |\n| In the pool, but after place 4 | Add a reranker |\n| In the first 4 already | Leave the reranker out |\n\nThe reranker can also fail or be late. **Then keep the hybrid order, and answer.** Never fail the full answer because of the second step.\n\nGood sources do not agree on how much reranking helps:\n\n- It hurt in [FinRAG-QA](https://arxiv.org/abs/2609.03654), a 2026 study on bank reports (w05d1), when the first search was already strong.\n- \"A meaningful share of queries see no benefit at all\", says a [Redis survey](https://redis.io/blog/top-reranking-models-rag-accuracy.md).\n- It cut top-20 failures from 2.9 to 1.9 percent in [the 2024 study from Anthropic](https://www.anthropic.com/engineering/contextual-retrieval).\n\nSo count with it and without it on your own questions. In w06d6, `rag/compare.py` does this for your bot.",
+   "refs": [
+    {
+     "title": "FinRAG-QA (arXiv 2609.03654)",
+     "url": "https://arxiv.org/abs/2609.03654",
+     "kind": "read"
+    },
+    {
+     "title": "Anthropic: Introducing Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Make the pool too small",
+    "minutes": 2,
+    "steps": [
+     "Run `uv run python w06/emma_pool.py --llm --pool 5`.",
+     "Look for R11 in the two lists."
+    ],
+    "expect": "R11 is in neither list. In our run, each of the 5 texts got 0 points, but the bot still gets 4 of them. No error tells you that the answer is not there."
+   },
+   "next": "The bot now answers Emma. But what if she only asks \"and what about the fee?\" That question alone gives a search almost nothing. In w06d3, you repair it.",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "16.4"
+  }
+ ],
+ "analogy": "The job sheet is the question. A CV is a chunk, written before the job. The quick look at 200 CVs is the fast search. The 20 talks are the reranker, and the four jobs are the places in the prompt. The picture breaks at one point: Emma can go back to the pile of CVs, but a reranker cannot.",
+ "diagram": "<svg viewBox=\"0 0 520 156\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Hybrid search returns 20 chunks, a cross-encoder reranks them, the top 4 go to the LLM\"><rect x=\"8\" y=\"50\" width=\"128\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"72\" y=\"76.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Hybrid search</text><rect x=\"228\" y=\"50\" width=\"128\" height=\"44\" rx=\"10\" class=\"bxo\"/><text x=\"292\" y=\"76.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Cross-encoder</text><rect x=\"448\" y=\"50\" width=\"64\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"480\" y=\"76.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LLM</text><text x=\"181\" y=\"42\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">top 20</text><text x=\"401\" y=\"42\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">top 4</text><text x=\"72\" y=\"114\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">fast, every chunk</text><text x=\"292\" y=\"114\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">reads question + chunk</text><text x=\"480\" y=\"114\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">answers</text><line x1=\"136\" y1=\"72\" x2=\"226\" y2=\"72\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"356\" y1=\"72\" x2=\"446\" y2=\"72\" class=\"ln\" marker-end=\"url(#ar)\"/><text x=\"260\" y=\"142\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">cheap first stage, careful second stage</text></svg>",
+ "diagram_caption": "Retrieve 20 cheaply, rerank them carefully, and send 4.",
+ "worked": {
+  "title": "What does a rented second step cost Emma's bill app?",
+  "steps": [
+   {
+    "say": "Say that the bill app gets 1,000 questions. Each question reranks 40 chunks of about 400 tokens, and the question has about 30 tokens. All prices are example prices. Check the pricing pages before you rely on them."
+   },
+   {
+    "say": "[Voyage bills tokens](https://docs.voyageai.com/docs/reranker) like this: the question tokens times the number of chunks, plus all chunk tokens. That is 17,200 tokens per question, so 17.2 million per 1,000 questions.",
+    "code": "per question: 30 x 40 + 40 x 400 = 17,200 tokens\nrerank-3      at $0.05 / 1M: 17.2M x 0.05 = $0.86 per 1,000\nrerank-3-lite at $0.02 / 1M: 17.2M x 0.02 = $0.34 per 1,000\n",
+    "lang": "text"
+   },
+   {
+    "say": "Rerank 4 Pro from Cohere bills per search. One search is one question with up to 100 documents. [A secondary source](https://developer.puter.com/tutorials/cohere-api-pricing/) lists it at $2.50 per 1,000 searches. So 1,000 questions cost about $2.50."
+   },
+   {
+    "say": "Now the chat model as a listwise reranker. [Intercom reports](https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide) about 8,000 input tokens for 40 shorter passages. Use `claude-haiku-5-5` at $0.10 per million input tokens and $0.50 per million output tokens, with about 200 output tokens.",
+    "code": "input:  8,000 x 0.10 / 1,000,000 = $0.0008\noutput:   200 x 0.50 / 1,000,000 = $0.0001\ntotal per question about $0.0009, so about $0.90 per 1,000\n",
+    "lang": "text"
+   },
+   {
+    "say": "Compare. Each kind costs a few dollars or less per 1,000 questions, and that is small next to the cost of the answers. So time decides, not money. To try your own numbers, change `POOL` in `w06/rerank_cost.py` and run it. With a pool of 20, `rerank-3` costs $0.43.",
+    "code": "# w06/rerank_cost.py\n\"\"\"Price a hosted reranker per 1,000 questions. Example prices from the lesson; check the pricing pages.\nRun: uv run python w06/rerank_cost.py\n\"\"\"\nPOOL, CHUNK_TOKENS, QUESTION_TOKENS = 40, 400, 30\nPRICES = {\"rerank-3\": 0.05, \"rerank-3-lite\": 0.02}   # example prices, USD per million tokens\n\ntokens = QUESTION_TOKENS * POOL + POOL * CHUNK_TOKENS   # question repeated per chunk, plus every chunk\nprint(f\"{tokens:,} tokens per question\")\nfor model, price in PRICES.items():\n    print(f\"  {model:14} ${tokens * 1000 * price / 1_000_000:.2f} per 1,000 questions\")\n",
+    "lang": "python"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/rerank.py",
+   "src": "# rag/rerank.py\n\"\"\"Second stage: rerank a wide pool of hybrid hits and keep the best few.\nNeeds once: uv add \"sentence-transformers>=6.2\"   (it pulls in PyTorch; the model downloads on first use)\nRun from the repo root: uv run python -m rag.rerank \"Can I get my money back?\"   (add --llm to use the chat model)\n\"\"\"\nimport json\nimport re\nimport sys\nimport time\n\nfrom llm import chat\nfrom rag.hybrid import hybrid\n\nPOOL = 20     # wide first stage: a reranker can only reorder what it is given\nTOP = 4       # what the chat model will see\nCROSS_MODEL = \"cross-encoder/ms-marco-MiniLM-L6-v2\"   # small; uses the Mac GPU (mps) on its own; English web search data\n_cross = None\n\n\ndef rerank_cross(question, hits, top=TOP):\n    \"\"\"Cross-encoder: reads the question and one chunk together, one score per pair.\"\"\"\n    global _cross\n    if _cross is None:\n        from sentence_transformers import CrossEncoder   # slow import, so load once\n        _cross = CrossEncoder(CROSS_MODEL)\n    scores = _cross.predict([(question, h[\"text\"]) for h in hits])\n    ranked = sorted(zip(hits, scores), key=lambda p: p[1], reverse=True)\n    return [{**h, \"rerank\": float(s)} for h, s in ranked[:top]]\n\n\nPROMPT = \"\"\"Score how well each passage answers the question, from 0 (unrelated) to 10 (answers it fully).\nReply with JSON only, one score per passage id, like {{\"p0\": 7, \"p1\": 0}}.\n\nQuestion: {question}\n\n{passages}\"\"\"\n\n\ndef rerank_llm(question, hits, top=TOP):\n    \"\"\"LLM as reranker: one call scores every passage. A broken reply keeps the hybrid order.\"\"\"\n    passages = \"\\n\\n\".join(f\"p{i}: {h['text']}\" for i, h in enumerate(hits))\n    reply = chat([{\"role\": \"user\", \"content\": PROMPT.format(question=question, passages=passages)}], temperature=0)\n    try:\n        raw = json.loads(re.search(r\"\\{.*\\}\", reply, re.S).group(0))\n        scores = [float(raw[f\"p{i}\"]) for i in range(len(hits))]\n    except (AttributeError, ValueError, KeyError, TypeError):\n        scores = [-i for i in range(len(hits))]   # fallback: first-stage order\n    ranked = sorted(zip(hits, scores), key=lambda p: p[1], reverse=True)\n    return [{**h, \"rerank\": s} for h, s in ranked[:top]]\n\n\nif __name__ == \"__main__\":\n    use_llm = \"--llm\" in sys.argv\n    question = \" \".join(a for a in sys.argv[1:] if a != \"--llm\") or \"Can I get my money back if a payment fails?\"\n    pool = hybrid(question, k=POOL)\n    print(\"hybrid top 4:\", [h[\"id\"] for h in pool[:TOP]])\n    start = time.perf_counter()\n    best = rerank_llm(question, pool) if use_llm else rerank_cross(question, pool)\n    print(f\"reranked {len(pool)} in {time.perf_counter() - start:.2f}s with {'the LLM' if use_llm else 'a cross-encoder'}:\")\n    for h in best:\n        print(f\"  {h['rerank']:7.2f}  {h['id']}\")\n",
+   "run": "uv run python -m rag.rerank \"Can I get my money back if a payment fails?\""
+  },
+  {
+   "lang": "python",
+   "title": "w06/emma_pool.py",
+   "src": "# w06/emma_pool.py\n\"\"\"Emma's question against 20 help texts, one for each return code. At which place is the right text?\nRun: uv run python w06/emma_pool.py                 (the fast search)\n     uv run python w06/emma_pool.py --llm           (add the second step, with the chat model)\n     uv run python w06/emma_pool.py --cross         (add the second step, with the cross-encoder)\n     uv run python w06/emma_pool.py --llm --pool 5  (a pool that is too small)\nThe texts are made up. Emma's question needs R11.\n\"\"\"\nimport argparse\nimport time\n\nimport numpy as np\n\nfrom llm import embed\nfrom rag.hybrid import BM25, PROVIDER, QUERY_PREFIX, rrf\n\nRIGHT = \"R11\"\nQUESTION = \"I agreed to 40 dollars, but you tried to take 60.\"\nTEXTS = \"\"\"R01 Insufficient funds|The account did not have enough money. Add funds, then make a new payment.\nR02 Account closed|The bank account is closed. Remove it and add a working account.\nR03 No account found|The bank could not find an account with that number. Check the routing and account numbers.\nR04 Invalid account number|The account number has the wrong format. Re-enter it, then confirm it with two test deposits.\nR05 Wrong payment type|The payment used a type for companies, but the account belongs to a person. Contact support.\nR06 Returned at our request|We asked the bank to send the payment back. You do not need to do anything.\nR07 Permission taken back|You told the bank that we may no longer take money from this account. Give a new permission.\nR08 Payment stopped|You asked the bank to stop this payment. Make a new payment if you still want to pay.\nR09 Funds not ready|The account has enough money, but a deposit is not ready yet. Wait one day and pay again.\nR10 Payment not approved|The owner of the account says that they did not approve this payment. Contact support.\nR11 Payment does not match|The amount or the date is not the one that you approved. Contact support.\nR12 Branch sold|The account moved to another bank. Ask the bank for the new numbers.\nR13 Invalid routing number|The routing number does not belong to a bank. Check the routing number.\nR14 Payee has died|The person who receives the money for the account owner has died. Contact the bank.\nR15 Owner has died|The owner of the account has died. Contact the bank.\nR16 Account frozen|The bank has locked the account. Contact the bank or use another account.\nR17 Record error|The bank could not read one of the fields. Enter the account again.\nR20 Account does not allow payments|This savings account does not allow payments. Use a checking account.\nR23 Payment refused|The person who gets the money refused it. Ask them why.\nR24 Paid two times|The bank got the same payment two times. Check your payment list.\"\"\".split(\"\\n\")\nHITS = [{\"id\": t[:3], \"text\": \"Bank return codes > \" + t.replace(\"|\", \"\\n\")} for t in TEXTS]\n\n\ndef fast_search(question, k=20):\n    \"\"\"The first step: word search and vector search, merged with RRF, the same as rag/hybrid.py.\"\"\"\n    words = BM25([h[\"text\"] for h in HITS]).scores(question)\n    vecs = np.array(embed([\"search_document: \" + h[\"text\"] for h in HITS], provider=PROVIDER), dtype=np.float32)\n    q = np.array(embed([QUERY_PREFIX + question], provider=PROVIDER)[0], dtype=np.float32)\n    sims = (vecs @ q) / (np.linalg.norm(vecs, axis=1) * np.linalg.norm(q))\n    ranks = [[i for i in np.argsort(-words) if words[i] > 0], list(np.argsort(-sims))]\n    return [HITS[i] for i, _ in rrf(ranks)][:k]\n\n\ndef show(name, hits):\n    print(name)\n    for place, h in enumerate(hits, 1):\n        points = f\"{h['rerank']:6.1f}\" if \"rerank\" in h else \"\"\n        print(f\"{place:3}  {h['id']} {points}{'  <-- the right text' if h['id'] == RIGHT else ''}\")\n        if place == 4:\n            print(\"     ---- the model reads only the 4 texts above this line\")\n    if RIGHT not in [h[\"id\"] for h in hits]:\n        print(f\"     {RIGHT} is not in this list\")\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--llm\", action=\"store_true\")\n    ap.add_argument(\"--cross\", action=\"store_true\")\n    ap.add_argument(\"--pool\", type=int, default=20)\n    a = ap.parse_args()\n    pool = fast_search(QUESTION, k=a.pool)\n    show(f\"Fast search, a pool of {len(pool)}\", pool)\n    if a.llm or a.cross:\n        from rag.rerank import rerank_cross, rerank_llm\n        start = time.perf_counter()\n        best = (rerank_llm if a.llm else rerank_cross)(QUESTION, pool, top=len(pool))\n        show(f\"\\nAfter the second step ({time.perf_counter() - start:.1f} s)\", best)\n",
+   "run": "uv run python w06/emma_pool.py"
+  },
+  {
+   "lang": "python",
+   "title": "w06/pool_peek.py",
+   "src": "# w06/pool_peek.py\n\"\"\"Where does the right chunk sit in a wide pool? Print hybrid's top 20 and mark the expected doc.\nRun: uv run python w06/pool_peek.py \"Can I get my money back if a payment fails?\" failed-payments.md\n\"\"\"\nimport sys\n\nfrom rag.hybrid import hybrid\n\nquestion = sys.argv[1] if len(sys.argv) > 1 else \"Can I get my money back if a payment fails?\"\ndoc = sys.argv[2] if len(sys.argv) > 2 else \"failed-payments.md\"\nfor rank, h in enumerate(hybrid(question, k=20), 1):\n    mark = \"<-- right doc\" if h[\"source\"] == doc else \"\"\n    cut = \"   ---- the model sees only the 4 above this line\" if rank == 4 else \"\"\n    print(f\"{rank:2}  {h['id']:26} {mark}{cut}\")\n",
+   "run": "uv run python w06/pool_peek.py"
+  },
+  {
+   "lang": "python",
+   "title": "w06/pool_sweep.py",
+   "src": "# w06/pool_sweep.py\n\"\"\"Rerank on and off, with three pool sizes: hit@4 and MRR on the same 5 questions.\nNeeds once: uv add \"sentence-transformers>=6.2\"   Run: uv run python w06/pool_sweep.py\n\"\"\"\nfrom rag.hybrid import hybrid\nfrom rag.rerank import rerank_cross\n\nCASES = [(\"What does R02 mean?\", \"return-codes.md#2\"), (\"Can I get my money back if a payment fails?\", \"failed-payments.md\"),\n         (\"When does AutoPay take the money?\", \"autopay.md\"), (\"Is paying by debit card free?\", \"payment-methods.md\"),\n         (\"How do I get a late fee waived?\", \"late-fees.md\")]\n\n\ndef score(search):\n    hit = rr = 0.0\n    for q, want in CASES:\n        ids = [h[\"id\"] for h in search(q)]\n        rank = next((n for n, cid in enumerate(ids, 1) if cid == want or cid.startswith(want + \"#\")), None)\n        hit, rr = hit + (rank is not None), rr + (1 / rank if rank else 0)\n    return f\"hit@4 {hit:.0f}/{len(CASES)}  MRR {rr / len(CASES):.2f}\"\n\n\nprint(\"rerank off          \", score(lambda q: hybrid(q, k=4)))\nfor pool in (4, 10, 20):\n    print(f\"rerank on, pool {pool:2} \", score(lambda q: rerank_cross(q, hybrid(q, k=pool), top=4)))\n",
+   "run": "uv run python w06/pool_sweep.py"
+  }
+ ],
+ "kotlin": "LangChain4j models a reranker as a `ScoringModel`, which scores one query against one text. A `ReRankingContentAggregator` uses it to keep the best results above a `minScore`. [The docs](https://docs.langchain4j.dev/category/scoring-reranking-models) list these integrations:\n\n- an in-process ONNX model\n- Cohere, Jina and Voyage AI\n- Vertex AI Ranking, Xinference and watsonx\n\nIn Quarkus ([reranking docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/reranking.html)), set `quarkus.langchain4j.cohere.scoring-model.model-name`, and inject the `ScoringModel`. One trap: `ReRankingContentAggregator.DEFAULT_QUERY_SELECTOR` works only with a single query. If you also expand queries (w06d3), supply your own `QuerySelector`. Spring AI has no built-in reranker, so write a `DocumentPostProcessor` that calls a rerank API. Check the current docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass RerankingAggregator(private val scoringModel: ScoringModel) {\n    // minScore: calibrate it with borderline pairs, never guess it\n    fun get(): ContentAggregator = ReRankingContentAggregator(\n        scoringModel, ReRankingContentAggregator.DEFAULT_QUERY_SELECTOR, 0.3)\n}\n```",
+ "mistake": "You try the second step on one question, and you decide. In our test of 20 questions, it brought 7 right texts into the first 4, and it pushed 1 out. One question can show you either result. Count at least 10.",
+ "tie_in": "This is the shape of a query plan that you already know. A cheap index scan narrows a million rows to a few hundred. Then the expensive predicate runs only on those rows. You never run the expensive check on the whole table.",
+ "task": {
+  "title": "Give your own bot a second step",
+  "steps": [
+   "Pick 3 questions where w06d1 did not rank the right chunk first.",
+   "Run `uv run python w06/pool_peek.py \"question\" right-doc.md` for each one. Write down the place.",
+   "Run `uv run python -m rag.rerank \"question\"`, and then the same with `--llm`. Write down the new place and the seconds.",
+   "Run `uv run python w06/pool_sweep.py`. It counts 5 questions with 3 pool sizes.",
+   "Write one sentence: which second step you keep, or none, and why."
+  ],
+  "hints": [
+   "Questions in the words of the user, like \"money back\", are where the order tends to change most.",
+   "Run each command two times. The first run of the cross-encoder includes the load of the model.",
+   "The hit rate of pool 4 is always the same as with no reranker, because it orders the same 4 chunks."
+  ],
+  "done_when": "You know, for your docs and your laptop, which order is better and what it costs in seconds."
+ },
+ "explain_back": {
+  "prompt": "Emma's bill app has the right text at place 6. Explain to a teammate in 3 or 4 sentences what you add, why it works, and when it does not.",
+  "answer": "The fast search uses a bi-encoder, which reads the question and each text apart, so its order is rough. I keep its first 20 texts and give them to a reranker, which reads the question and one text together. It puts R11 at the top, and the best 4 go to the chat model. It runs once for each text while the user waits, and it can only order those 20: a text that the search missed stays missed."
+ },
+ "recap": [
+  "For the model, place 6 is the same as not found, because it reads only the first 4.",
+  "Take about 20 chunks fast, read them again with care, and send 4.",
+  "A bi-encoder reads the two texts apart. A cross-encoder reads them together, so it must wait for the question.",
+  "A score puts the texts of one question in order. It is not a percent.",
+  "Print the pool first, and keep the hybrid order if the reranker fails."
+ ],
+ "check": [
+  {
+   "q": "Why can you embed 50,000 chunks ahead of time, but not cross-encode them ahead of time?",
+   "options": [
+    "Cross-encoders cannot score more than 20 chunks at a time",
+    "Cross-encoder scores change each time the model reloads",
+    "Cross-encoder scores are too large to store for 50,000 chunks ahead",
+    "A cross-encoder needs the question in its input, so it must wait"
+   ],
+   "answer": 3,
+   "why": "Chunk vectors depend only on the chunk. A cross-encoder score depends on the question and the chunk together."
+  },
+  {
+   "q": "For Emma's question, R11 gets 9 points and R24 gets 8. What can you safely say?",
+   "options": [
+    "R11 ranks above R24 for this question",
+    "R24 is almost certainly right as well",
+    "R11 is 90 percent likely to be correct",
+    "Every text above 5 points is safe to keep"
+   ],
+   "answer": 0,
+   "why": "The points put the texts of one question in order. R24 is about a double payment, and it is wrong for Emma."
+  },
+  {
+   "q": "Your LLM reranker returns scores for only 3 of 5 passages. What does the code do?",
+   "options": [
+    "Give the two missing passages the top score of 10",
+    "Fall back to the first-stage order for this question",
+    "Drop the two missing passages, and keep the other three",
+    "Raise an error, and stop the chat for this user"
+   ],
+   "answer": 1,
+   "why": "The hybrid order is a safe default. Guessed scores or a crash make the answers worse."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "The Fin write-ups from Intercom ([LLM reranker](https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide), [custom model](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin)) are worth a full read. They show production trade-offs with real numbers. All figures here are the numbers of Intercom itself.\n\nThe story has three acts. They paid for Cohere Rerank 3.5, and they found it costly. They tried an LLM reranker, which made the answers better but at first added about 5 seconds, later about 0.9 seconds. Then they used the LLM as a teacher for a small cross-encoder of their own.\n\nTheir LLM reranker used a few tricks that you can copy:\n\n- Pointwise scores on a 0 to 10 rubric, and only scores of 5 or more come back. That cut latency by about half.\n- Compact JSON keyed by passage id, with no spaces. That cut output tokens by about 28 percent.\n- Round-robin batches. They split 40 candidates into 4 batches of 10, with high and low first-stage scores mixed in each batch. LLMs are sensitive to the order of their input, so this spreads the bias.\n- Tight timeouts with no retries, and a fallback to a simpler reranker if any batch times out.\n\nThat last point is distributed systems math that you already know. Say that each of N parallel calls fails with chance p. Then the chance that at least one fails is 1 - (1 - p)^N. It grows with N, so the fallback is a must.\n\nThey also tested listwise against pointwise. Pointwise scores each passage on its own. Listwise reads all passages in one prompt and gives an order. Listwise gave the same resolution rate, with about 40 percent more latency and about 15 percent more cost.\n\nA [vendor study by ZeroEntropy](https://www.zeroentropy.dev/articles/llm-as-reranker-guide/) (2025) found listwise LLM reranking slightly better than a cross-encoder, \"at 9x the cost and 35x the latency\". It also found that LLM scores \"vary between runs even with temperature=0\".\n\nThen came the custom model. They took 400,000 real queries with 40 candidates each, and the LLM reranker labeled every pair. That gave 16 million labeled pairs. A ModernBERT-large cross-encoder trained on those labels became the production reranker.\n\nIn an A/B test over 1.5 million conversations, the resolution rate rose significantly against Cohere ([the Fin post](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin)). Offline, its NDCG@10 rose from 0.570 to 0.665. NDCG@10 (normalized discounted cumulative gain) is a score from 0 to 1 for the order of the best passages in the top 10. Latency stayed around 150 ms, and the reranking cost fell about 80 percent.\n\nThe pattern has a name: distillation. A big, slow model teaches a small, fast one. [ZeroEntropy](https://www.zeroentropy.dev/articles/llm-as-reranker-guide/) suggests a similar cascade for search:\n\n1. Embeddings pick 200.\n2. A cross-encoder picks 20.\n3. An LLM orders the final 10.\n\nIn an interview, this cascade and the Fin story give a strong answer to \"how do you rerank at scale?\"\n\nOn the JVM side, run each of these calls as a Temporal activity with a short timeout. On a timeout, the workflow keeps the hybrid order."
+ },
+ "sources": [
+  {
+   "title": "Cohere: reranking best practices",
+   "url": "https://docs.cohere.com/docs/reranking-best-practices"
+  },
+  {
+   "title": "Voyage AI reranker docs",
+   "url": "https://docs.voyageai.com/docs/reranker"
+  },
+  {
+   "title": "Fin: using LLMs as a reranker for RAG",
+   "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide"
+  },
+  {
+   "title": "Fin: how we built a world-class reranker",
+   "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin"
+  },
+  {
+   "title": "ZeroEntropy: LLM as reranker guide",
+   "url": "https://www.zeroentropy.dev/articles/llm-as-reranker-guide/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d3",
+   "idea": "Models use facts at the start and the end of a long prompt better than facts in the middle. This pattern is called lost in the middle."
+  },
+  {
+   "id": "w05d2",
+   "idea": "Recall is the share of the needed text that retrieval found. Precision is the share of the retrieved text that you needed."
+  },
+  {
+   "id": "w05d3",
+   "idea": "An embedding model turns each text into a list of numbers ahead of time. So search only compares numbers to find chunks close in meaning."
+  },
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs BM25 keyword search and vector search side by side. Then reciprocal rank fusion (RRF) merges the two ranked lists by rank."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why the right text can be found and still not read",
+   "How a pool of 20 and a second step repair it",
+   "How a cross-encoder differs from a bi-encoder",
+   "How to choose the second step, and what it costs",
+   "When a second step cannot help"
+  ],
+  "steps": [
+   {
+    "t": "Found, but not read",
+    "sec": 0,
+    "b": "Emma asks why her payment came back. The search finds the right text, but at place 6. The chat model reads only the first 4, so its answer is vague.",
+    "c": [
+     "warn",
+     "The trap",
+     "The search log shows the right text. Only the cut after place 4 hides it."
+    ]
+   },
+   {
+    "t": "Search wide, then read again",
+    "sec": 1,
+    "b": "The search now hands over a pool of 20 texts. A second step, the reranker, reads those 20 again. The best 4 go to the chat model, and the right text is first.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The first step gets the right text into the pool. The second step puts it at the top."
+    ]
+   },
+   {
+    "t": "Read both together",
+    "sec": 2,
+    "b": "The fast search turned each text into a vector before Emma asked. The reranker reads her question and one text together. It gives one score for each pair.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Nothing can be ready before the question, because the question is part of the input."
+    ]
+   },
+   {
+    "t": "Choose the second step",
+    "sec": 3,
+    "b": "The second step can be the chat model that you already have. It can be a small model that only gives scores. Or it can be a rented one, outside your app.",
+    "c": [
+     "tip",
+     "Start here",
+     "Try the chat model first. If the wait is too long, change to a small cross-encoder."
+    ]
+   },
+   {
+    "t": "Look at the pool first",
+    "sec": 4,
+    "b": "A pool of 5 leaves place 6 outside. The reranker never sees that text, so it cannot move it up. Look at the pool first, and then repair the search or the second step.",
+    "c": [
+     "next",
+     "Rule",
+     "If the second step fails, keep the order of the search."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Emma's bill app tried to take 60 dollars, but she agreed to 40. The bank sent the payment back. The support bot of the app cannot tell her why, although its help pages have the right text."
+}

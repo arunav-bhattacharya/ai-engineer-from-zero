@@ -1,0 +1,253 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.871
+Kate pays two bills with an app, and she asks its assistant about them.
+
+00:00:05.571 --> 00:00:09.019
+Did both payments go through, and how much does she still owe?
+
+00:00:09.719 --> 00:00:11.495
+The app calls the payment service.
+
+00:00:12.195 --> 00:00:14.769
+The service takes the call, but it never answers.
+
+00:00:15.469 --> 00:00:17.140
+So Kate looks at an empty chat.
+
+00:00:19.340 --> 00:00:20.845
+Does the app have no clock?
+
+00:00:21.545 --> 00:00:25.403
+It has one, and each run must end after sixty seconds.
+
+00:00:26.103 --> 00:00:29.057
+But the code reads this clock only before it calls the model.
+
+00:00:29.757 --> 00:00:33.547
+Now the code waits for the payment service, so it never reaches the clock.
+
+00:00:34.247 --> 00:00:38.208
+In our test, we stopped this run by hand after one hundred twenty seconds.
+
+00:00:40.408 --> 00:00:43.258
+Kate knows the same problem from the office of her lawyer.
+
+00:00:43.958 --> 00:00:47.794
+She sells her flat, but she still owes the bank a part of its price.
+
+00:00:48.494 --> 00:00:50.865
+The lawyer needs the exact amount for the contract.
+
+00:00:51.565 --> 00:00:55.416
+So the lawyer says: ask the bank how much Kate still owes.
+
+00:00:56.116 --> 00:00:59.565
+The secretary makes this call, because the lawyer talks with Kate.
+
+00:01:01.765 --> 00:01:04.030
+But the secretary does more than make a call.
+
+00:01:04.730 --> 00:01:09.343
+First she writes in the file of Kate what is done, and what comes next.
+
+00:01:10.043 --> 00:01:11.651
+Then she calls the bank.
+
+00:01:12.351 --> 00:01:16.534
+And each call gets one line in the call book, because Kate pays for the time.
+
+00:01:18.734 --> 00:01:22.376
+The bank says: one moment, please. Then only music plays.
+
+00:01:23.076 --> 00:01:26.244
+A clock hangs on the wall, but nobody looks at it during a call.
+
+00:01:26.944 --> 00:01:30.476
+The telephone helps more, because its display shows the minutes of this call.
+
+00:01:31.176 --> 00:01:33.588
+After five minutes, the secretary ends the call.
+
+00:01:35.788 --> 00:01:38.099
+Now the lawyer must know what happened.
+
+00:01:38.799 --> 00:01:43.512
+So the secretary writes a red note: no answer from the bank, do not guess.
+
+00:01:44.212 --> 00:01:46.284
+She puts it on the desk of the lawyer.
+
+00:01:46.984 --> 00:01:49.840
+The lawyer tells Kate that nobody knows the amount today.
+
+00:01:50.540 --> 00:01:52.968
+Kate hoped for a number, but this answer is true.
+
+00:01:55.168 --> 00:01:57.934
+An AI app can work like this office.
+
+00:01:58.634 --> 00:02:02.449
+The lawyer is the model, because it says what to ask next.
+
+00:02:03.149 --> 00:02:05.529
+The secretary is the code around the model.
+
+00:02:06.229 --> 00:02:08.804
+The bank is a tool, such as the payment service.
+
+00:02:09.504 --> 00:02:12.201
+The five minutes are the time limit for one tool call.
+
+00:02:12.901 --> 00:02:16.218
+The red note is a result that starts with the word failed.
+
+00:02:16.918 --> 00:02:20.233
+The file is the saved state, and the call book is the trace.
+
+00:02:22.433 --> 00:02:25.315
+The code around the model has a name: the harness.
+
+00:02:26.015 --> 00:02:29.785
+On a farm, a harness is the set of straps on a horse.
+
+00:02:30.485 --> 00:02:33.837
+The horse has the power, but the straps connect it to the cart.
+
+00:02:34.537 --> 00:02:37.633
+And with the straps, the driver can stop the horse.
+
+00:02:38.333 --> 00:02:43.244
+In the same way, the harness connects the model to its tools, and it can stop the run.
+
+00:02:43.944 --> 00:02:46.525
+So an agent is a model plus its harness.
+
+00:02:48.725 --> 00:02:51.141
+This is the part of the harness that ends the wait.
+
+00:02:51.841 --> 00:02:55.400
+It starts the tool next to the main code, in its own thread.
+
+00:02:56.100 --> 00:02:59.433
+The main code waits for the result, but only for five seconds.
+
+00:03:00.133 --> 00:03:03.081
+If no result comes, the harness writes one itself.
+
+00:03:03.781 --> 00:03:07.852
+It says: failed, no answer in five seconds, do not call it again.
+
+00:03:10.052 --> 00:03:13.276
+We ask the question of Kate again, now with this limit.
+
+00:03:13.976 --> 00:03:18.397
+The model asks for both payments, and each call stops after five seconds.
+
+00:03:19.097 --> 00:03:22.434
+The model reads the two errors, and it does not call the service again.
+
+00:03:23.134 --> 00:03:25.761
+It writes that this data is not available now.
+
+00:03:26.461 --> 00:03:30.649
+The last line looks like a normal end, and only the trace shows the two errors.
+
+00:03:32.849 --> 00:03:36.903
+A silent bank is easy to see, but an empty letter is not.
+
+00:03:37.603 --> 00:03:41.668
+The bank writes that all is okay, but the letter shows no amount.
+
+00:03:42.368 --> 00:03:45.982
+A tool can do the same: its status is okay, but the amount is not there.
+
+00:03:46.682 --> 00:03:50.844
+In a large study, models invented an answer in about forty-five percent of such cases.
+
+00:03:51.544 --> 00:03:54.667
+After a clear error, they invented no answer.
+
+00:03:55.367 --> 00:03:59.567
+So the harness looks for data in each result, and it writes failed if it finds none.
+
+00:04:01.767 --> 00:04:05.547
+The next day the secretary is ill, and a colleague takes over.
+
+00:04:06.247 --> 00:04:10.179
+The colleague opens the file of Kate, and goes on at the last line.
+
+00:04:10.879 --> 00:04:14.253
+The harness also saves the state, before each call to the model.
+
+00:04:14.953 --> 00:04:18.683
+In our test, we stopped the program at call two, five times.
+
+00:04:19.383 --> 00:04:22.909
+Each new start went on at call two, so nobody paid for call one again.
+
+00:04:25.109 --> 00:04:27.973
+But a stop in the middle of a step has a price.
+
+00:04:28.673 --> 00:04:32.437
+The last save came before this step, so the full step runs again.
+
+00:04:33.137 --> 00:04:37.131
+A question that runs two times does no harm, but a payment does.
+
+00:04:37.831 --> 00:04:39.760
+So each payment gets its own number.
+
+00:04:40.460 --> 00:04:42.843
+The service pays each number only one time.
+
+00:04:45.043 --> 00:04:47.068
+How do we know that the harness works?
+
+00:04:47.768 --> 00:04:51.051
+A new secretary trains with a colleague, who plays a silent bank.
+
+00:04:51.751 --> 00:04:55.811
+We also break one part on purpose, and we look if the harness reacts.
+
+00:04:56.511 --> 00:05:00.163
+We ran each fault five times, with a small model on our computer.
+
+00:05:00.863 --> 00:05:03.986
+The harness reacted each time that the fault came up.
+
+00:05:04.686 --> 00:05:09.695
+A lawyer writes no amount that nobody gave, but the model did it in two of twenty answers.
+
+00:05:10.395 --> 00:05:13.475
+So your code must also check each amount in the answer.
+
+00:05:15.675 --> 00:05:19.038
+A framework gives you a ready loop, but its limits can surprise you.
+
+00:05:19.738 --> 00:05:23.311
+The OpenAI Agents SDK stops after ten turns.
+
+00:05:24.011 --> 00:05:27.161
+The Claude Agent SDK has no limit until you set one.
+
+00:05:27.861 --> 00:05:30.771
+And LangGraph allows about ten thousand steps in its new versions.
+
+00:05:31.471 --> 00:05:33.314
+So set your own limits in each framework.
+
+00:05:35.514 --> 00:05:37.500
+Give each tool call its own time limit.
+
+00:05:38.200 --> 00:05:41.606
+Turn silence, errors and empty results into a clear failed.
+
+00:05:42.306 --> 00:05:44.505
+Save the state before each call to the model.
+
+00:05:45.205 --> 00:05:48.895
+Then break each part on purpose, and run each fault five times.
+
+00:05:49.595 --> 00:05:53.332
+The model picks the next step, but the harness decides how the run ends.

@@ -1,0 +1,125 @@
+{
+ "lesson": "w08d3",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d3.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A wrong amount",
+   "beats": [
+    {
+     "text": "Max asks his bill app about two payments, and one of them failed."
+    },
+    {
+     "text": "The model says that $500 is still due, but it invented this amount.",
+     "say": "The model says that five hundred dollars are still due, but it invented this amount."
+    },
+    {
+     "text": "The real amount is in the bill, and nobody read the bill."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Only the first result says which bill to read. A fixed plan does not know it."
+   ]
+  },
+  {
+   "title": "The model picks, code repeats",
+   "beats": [
+    {
+     "text": "In a loop, the model first asks your code to check both payments."
+    },
+    {
+     "text": "One payment failed, so now the model asks for the bill of this payment."
+    },
+    {
+     "text": "The bill has the amount, and the loop ends with the right answer."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model picks the next step. Your code owns the loop."
+   ]
+  },
+  {
+   "title": "The list grows",
+   "beats": [
+    {
+     "text": "The first call sends only the question of Max."
+    },
+    {
+     "text": "The model keeps nothing, so the second call sends the full list again."
+    },
+    {
+     "text": "The third call sends even more: 816 tokens, and 2,003 for the run.",
+     "say": "The third call sends even more, and the full run uses about two thousand tokens."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Remember",
+    "The list is the memory of the run. You pay for all of it in each call."
+   ]
+  },
+  {
+   "title": "Four limits in your code",
+   "beats": [
+    {
+     "text": "What if the model asks for tools again and again?"
+    },
+    {
+     "text": "Your code counts the calls, the tokens and the seconds, and it stops the run."
+    },
+    {
+     "text": "And the same lookup does not run a second time."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "The limit max_tokens is for one reply. Write your own limits for the full run."
+   ]
+  },
+  {
+   "title": "A normal end, a wrong answer",
+   "beats": [
+    {
+     "text": "The run of Max ended normally, but the amount was wrong."
+    },
+    {
+     "text": "So your code looks for $500 in the tool results, and it is not there.",
+     "say": "So your code looks for the five hundred dollars in the tool results, and finds nothing."
+    },
+    {
+     "text": "The code asks again, the model reads the bill, and the amount is right."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A normal end says that the model stopped. It does not say that the answer is right."
+   ]
+  },
+  {
+   "title": "Keep the run short",
+   "beats": [
+    {
+     "text": "With 2 lookups in a row, 18 of 20 answers were right.",
+     "say": "With two lookups in a row, eighteen of twenty answers were right."
+    },
+    {
+     "text": "With 13 lookups, only 14 were right, because each step can go wrong.",
+     "say": "With thirteen lookups, only fourteen were right, because each step can go wrong."
+    },
+    {
+     "text": "So let the model ask for both payments in one step."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If the order of the steps is always the same, write it in code."
+   ]
+  }
+ ]
+}

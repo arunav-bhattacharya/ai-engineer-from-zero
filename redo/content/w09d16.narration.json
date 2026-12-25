@@ -1,0 +1,28 @@
+{
+ "chapters": [
+  {
+   "title": "An old source",
+   "text": "It is one hour before print. The front page memo answers one question: does the bill-pay helper charge a late fee when a payment is one day late?\n\nSix jobs make the memo. A plan. Three branches in parallel: the evidence for, the evidence against, and the fee table. Then a draft, and a check.\n\nThe check finds an old source in the evidence for. What must run again? Not everything. Walk the graph from the failed node. The draft read it, and the check read the draft. Those three are stale. The plan, the evidence against and the fee table never saw the old source. They keep their results.\n\nThe walk is only as good as the edges. A node that reads a file with no edge hides a dependency."
+  },
+  {
+   "title": "A key for each node",
+   "text": "How does the runner know what to keep? Each node gets a key. It is a hash of the node name, the prompt template, the model name, the question, and the key and output of each parent.\n\nThe fix gives the evidence for a new output. So the key of the draft changes, and then the key of the check. The other three keys stay the same, and the cache gives their old results.\n\nOn the fake model, the repair made three calls, and a full rerun made six. On the local model, the repair used about six hundred and thirty tokens. The full rerun used about one thousand and sixty. Half of the calls, but only about forty percent fewer tokens, because the draft and the check have the longest prompts.\n\nAnd a local model is not a pure function. At temperature zero, one run gave a different memo. So the key holds the model name."
+  },
+  {
+   "title": "What a fork runs again",
+   "text": "What does your framework do? We built the same six nodes in LangGraph, and forked the run after the plan, with the fix.\n\nFive nodes ran again. The fork runs each node after its checkpoint, so the two good branches ran too.\n\nThen we turned on node caching. Still five. The default key comes from the input of the node, and a LangGraph node gets the full state. The fix changed the state, so each key changed.\n\nA key function that reads only the fields of each node cut it to three. That is the node key from the last chapter.\n\nOther tools give parts of this. Dagster marks an asset unsynced. Prefect has cache policies. Temporal replays recorded results up to a reset point."
+  },
+  {
+   "title": "Where the savings come from",
+   "text": "Does a repair always pay? No. Move the failure to the plan, the root. Every node reads the plan, so every node is stale. The repair costs the same as a full rerun.\n\nOne study measured replay by node key against an agent loop. For an update in an unrelated branch, replay used three hundred and eighty-two input tokens. The loop used about eleven thousand seven hundred. About thirty times fewer. For an edit in the middle of the graph, the saving was only about one point three five times, and replay was slower.\n\nThe study is small: two tasks, three runs each, one model family. So count the tokens outside your stale set before you build a repair."
+  },
+  {
+   "title": "A stale pass",
+   "text": "The new memo passes the check. Then a branch adds one line. Your code reads ok equals true, and it ships a memo that nobody checked.\n\nSo the verdict holds more than true or false. It holds the hash of the memo, the hash of each input, and the version of the verifier. The ship computes the hashes again, at the gate.\n\nIn the lab, three changes came after the check. A new line in the memo. New evidence. A new verifier. The naive ship published all three. The bound ship refused all three, with the reason.\n\nYou know this rule. A commit status belongs to one commit. A new push can dismiss an old approval. An ETag that does not match gives a four hundred and twelve."
+  },
+  {
+   "title": "Two branches, one memo",
+   "text": "Now two branches edit the memo in parallel. One makes the intro shorter. One adds a risk. Each reads the memo, and writes the full memo back.\n\nThe second write wins. One of two edits is gone, and no error says so. That is a lost update.\n\nLangGraph catches one case. Two writes to one key in the same step raise an error, unless the key has a reducer. But a node that writes back a full memo that it read earlier still loses an edit.\n\nSo each branch sends a draft: only its sections, with the hash of the memo that it read. One merge step applies them. A draft from an old memo is a conflict. Two changes to one section are a conflict. In the lab, the merge lost nothing.\n\nThe merged memo is new, so it goes to the check again. In your own graph, which nodes write the same key?"
+  }
+ ]
+}

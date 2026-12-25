@@ -1,0 +1,103 @@
+{
+ "lesson": "w15d4",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w15d4.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "Four parts, one graph",
+   "beats": [
+    {
+     "text": "Mia's repair loop writes the full report again for one wrong fee."
+    },
+    {
+     "text": "So she splits the report into four parts: facts, plan, money and letter."
+    },
+    {
+     "text": "Each part reads only the data that it needs."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "What a part reads makes the graph. The letter reads all the others."
+   ]
+  },
+  {
+   "title": "A key for each part",
+   "beats": [
+    {
+     "text": "The checker finds a wrong fee, and the fee belongs to the money part."
+    },
+    {
+     "text": "Only the money and the letter get a new key, so only they run again."
+    },
+    {
+     "text": "The facts and the plan keep their saved results."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Remember",
+    "The key is a hash of the prompt. The same prompt costs no new call."
+   ]
+  },
+  {
+   "title": "The sums go wrong",
+   "beats": [
+    {
+     "text": "Now the model writes all four parts, and it breaks the sums."
+    },
+    {
+     "text": "It corrects one fee, and then the other fee is wrong."
+    },
+    {
+     "text": "Only 5 of 36 runs are solved. The loop solved 29.",
+     "say": "Only five of thirty-six runs are solved. The loop solved twenty-nine."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A sum by the model hangs on the words of your prompt."
+   ]
+  },
+  {
+   "title": "Give the sums to code",
+   "beats": [
+    {
+     "text": "Mia gives the facts and the money to code."
+    },
+    {
+     "text": "The model keeps the plan and the letter, because they need words."
+    },
+    {
+     "text": "Now 29 of 36 runs are solved, for a fifth of the tokens.",
+     "say": "Now twenty-nine of thirty-six runs are solved, for a fifth of the tokens."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A copy and a sum have one right answer. Code gives it each time."
+   ]
+  },
+  {
+   "title": "What the rerun saves",
+   "beats": [
+    {
+     "text": "In the real runs, the plan was the part that failed."
+    },
+    {
+     "text": "The plan stands at the start, so the parts after it run again anyway."
+    },
+    {
+     "text": "The small prompts and the code saved the tokens, not the partial rerun."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Look at where your runs fail before you build a partial rerun."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,415 @@
+{
+ "id": "w11d10",
+ "title": "KV cache blocks and FlashAttention by hand",
+ "form": "one-video",
+ "lead": "Leo asks his bill app a short question, and the app says: busy, please wait. The model fills only about half of the memory of the GPU. A larger GPU costs money, and it can fill up in the same way.",
+ "minutes": 40,
+ "goal": "By the end, you can plan GPU memory from a model config, and explain how blocks and tiles cut wasted memory and slow memory trips.",
+ "guess": {
+  "q": "The vLLM paper measured older LLM servers that reserve KV memory for the longest possible reply. What share of that KV memory held real token data?",
+  "options": [
+   "20.4% to 38.2%",
+   "About 60% to 70%",
+   "About 80% to 90%",
+   "Nearly all, 96% to 99%"
+  ],
+  "answer": 0,
+  "why": "The paper names three causes: slots reserved for future tokens, chunks sized for the maximum length, and gaps between chunks. With blocks, vLLM limits the waste of each request to its last block."
+ },
+ "terms": [
+  {
+   "term": "Grouped-query attention (GQA)",
+   "plain": "A design where several query heads share one key head and one value head, so the KV cache gets smaller."
+  },
+  {
+   "term": "KV block",
+   "plain": "A fixed-size piece of the KV cache that holds the keys and values of a few tokens, 16 in the vLLM paper."
+  },
+  {
+   "term": "Block table",
+   "plain": "A list for each request that maps its logical blocks to physical blocks in GPU memory."
+  },
+  {
+   "term": "Copy-on-write",
+   "plain": "A rule for shared blocks: the server copies a shared block only when one request must change it."
+  },
+  {
+   "term": "Online softmax",
+   "plain": "A softmax that runs over tiles. It keeps the largest score so far and the sum so far, so the full score matrix never exists."
+  },
+  {
+   "term": "HBM and SRAM",
+   "plain": "The two memories of a GPU: large, slower main memory (HBM), and small, fast memory on the chip (SRAM)."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A cache for each token",
+   "q": "The model fills only half of the GPU. What fills the rest?",
+   "body": "Leo asks the helper in his bill app if his water bill is paid. The app says: busy, please wait. The helper is Llama 3.1 70B. A 4-bit `Q4_K_M` file of the weights is [42.5 GB](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF), and the GPU has 80 GB. The plan showed only the weights, so it looked like enough room.\n\nThe rest of the memory goes to the KV cache. Each token stores one key and one value in every layer, for every KV head. So the bytes per token are:\n\n`2 × layers × KV heads × head size × bytes per number`\n\nRead the numbers from the config file of the model. The head size is `hidden_size` divided by `num_attention_heads`, unless the file lists `head_dim`. In bf16, a number takes 2 bytes.\n\n| Model | Layers | KV heads | Head size | Cache for one token |\n|---|---|---|---|---|\n| Llama 3 8B | 32 | 8 | 4096 / 32 = 128 | 131,072 bytes, or 128 KiB |\n| Llama 3 70B ([config](https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)) | 80 | 8 | 8192 / 64 = 128 | 327,680 bytes, or 320 KiB |\n\nLlama 3 70B has 64 query heads, but only 8 KV heads. This design is grouped-query attention ([GQA](https://arxiv.org/abs/2305.13245)): each group of 8 query heads shares one key head and one value head. With one KV head per query head, the cache is 8 times larger, 2.5 MiB per token.\n\nThe vLLM paper shows that older cost. OPT 13B has no GQA, so it needs 800 KB per token, and one request of 2,048 tokens takes 1.6 GB.\n\nOn the server of Leo's app, the runtime takes 5 GB, so 32.5 GB stay for the cache. At 320 KiB per token, about 99,000 tokens fit, for all requests together.\n\n**Plan GPU memory as the weights plus the KV cache, never the weights alone.**",
+   "refs": [
+    {
+     "title": "Llama 3 70B config.json",
+     "url": "https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json",
+     "kind": "docs"
+    },
+    {
+     "title": "GQA: Training generalized multi-query transformer models",
+     "url": "https://arxiv.org/abs/2305.13245",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Size the cache of three models",
+    "minutes": 3,
+    "steps": [
+     "Save `w11/kv_calc.py` from The code.",
+     "Run `uv run python w11/kv_calc.py`.",
+     "Compare the KiB per token with GQA and with one KV head per query head."
+    ],
+    "expect": "The script names Llama 3.1, which has the same shapes and a 128k context. Llama 3.1 8B needs 128 KiB per token, and 16 GiB for one request at 128k tokens. Llama 3.1 70B needs 320 KiB, 8 times less than the 2,560 KiB without GQA. OPT 13B has no GQA, so both of its numbers are 800 KiB."
+   },
+   "next": "The cache has room for 99,000 tokens. Why do only 12 requests fit?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.95"
+  },
+  {
+   "h": "Reserved, but empty",
+   "q": "The cache has room for 99,000 tokens. Why do only 12 requests fit?",
+   "body": "A server does not know how long a reply will be. So a simple server reserves memory for the maximum length of each request, here 8,192 tokens. Only 12 requests fit, and Leo has number 13.\n\nMost of this memory stays empty. Take a smaller request with 2,048 reserved slots, a prompt of 200 tokens and a reply of 100. It uses 300 slots, about 15%. The other 85% blocks other requests until this one ends.\n\nThe [vLLM paper](https://arxiv.org/abs/2309.06180) names three kinds of waste:\n\n| Waste | What it is |\n|---|---|\n| Reserved slots | Memory for tokens that the reply does not have yet |\n| Internal fragmentation | A reply that stops early leaves the rest of its chunk empty |\n| External fragmentation | Gaps between chunks that are too small for a new request |\n\nIn the systems that the paper measured, only 20.4% to 38.2% of the KV cache memory held real token data. So the batch is smaller, and each request costs more.\n\n**Reserve memory for the tokens you have, and add more when they arrive.**",
+   "refs": [
+    {
+     "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
+     "url": "https://arxiv.org/abs/2309.06180",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Count the reserved memory",
+    "minutes": 3,
+    "steps": [
+     "Save `w11/block_table.py` from The code.",
+     "Run `uv run python w11/block_table.py`.",
+     "Read the `Naive` line under step 1."
+    ],
+    "expect": "Three requests use 1,345 tokens. A naive server reserves 3 × 2,048 = 6,144 slots, so only 22% of the reserved memory holds data."
+   },
+   "next": "How can a server hold only the memory that a request uses?",
+   "steps": [
+    3,
+    5
+   ],
+   "still": "3.95"
+  },
+  {
+   "h": "One block at a time",
+   "q": "How can a server hold only the memory that a request uses?",
+   "body": "A server can give out the cache in small, fixed pieces. Your laptop does the same with its memory: each program gets fixed pages, and a page table maps them. PagedAttention stores the KV cache in KV blocks, with 16 tokens per block in the vLLM paper.\n\nEach request sees its blocks in order: logical block 0, 1, 2. A block table maps each logical block to a physical block anywhere in GPU memory.\n\nThe server takes a new physical block only when the last block is full. So each request wastes at most part of one block. A typical request of 1,500 tokens holds 94 blocks, which is 1,504 slots. Now 65 requests fit instead of 12, and Leo does not wait. The paper reports near-zero waste, and 2 to 4 times the throughput of FasterTransformer and Orca at the same latency.\n\nTo find a token, use integer division:\n\n1. Divide the token position by the block size. The result is the logical block.\n2. The remainder is the slot inside that block.\n3. Look up the logical block in the block table to get the physical block.\n\nFor example, token 37 with a block size of 16 is in logical block 2, slot 5. The physical block depends on the other requests: the video runs three requests, and the figure has two.\n\nBlock size is a trade-off. A larger block lets the kernel work on more tokens in parallel, but it leaves more empty slots in each last block. The [vLLM design docs](https://docs.vllm.ai/en/latest/design/paged_attention.html) describe how the kernel reads the blocks.\n\nBlocks do not make new memory. When all requests grow and no block is free, the server must pause one of them.",
+   "refs": [
+    {
+     "title": "Paged attention (vLLM design docs)",
+     "url": "https://docs.vllm.ai/en/latest/design/paged_attention.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Change the block size",
+    "minutes": 4,
+    "steps": [
+     "Read the `Paged` line and step 2 in the output of `w11/block_table.py`.",
+     "Run `uv run python w11/block_table.py --block 32`.",
+     "Compare the share of used slots at 16 and at 32."
+    ],
+    "expect": "At 16 tokens per block, the three requests use 98.9% of the slots that they hold. At 32, they use 95.5%, because each last block has more empty slots. Token 37 is in logical block 2, slot 5."
+   },
+   "fig": {
+    "id": "table",
+    "title": "The block table maps each block of a request to a place anywhere in memory",
+    "lead": "Two requests that grow in turns. Token 37 of request A is in block 2.",
+    "caption": "The places come from the classes of `w11/block_table.py`, with 16 tokens in each block. Token 37 is in slot 5."
+   },
+   "next": "Three answers start with the same text. Does each one need its own copy?",
+   "steps": [
+    6,
+    11
+   ],
+   "still": "11.95"
+  },
+  {
+   "h": "One block for three",
+   "q": "Three answers start with the same text. Does each one need its own copy?",
+   "body": "Requests that start with the same text can use the same blocks. Three samples of one prompt share the whole prompt, and each request to Leo's app starts with the same system prompt.\n\nThe server keeps a reference count for each physical block. When a second sequence uses the same block, the count goes from 1 to 2. Full blocks never change, so it is safe to share them.\n\nThe last block is still half full, and the next token of each sample goes into it. So vLLM uses copy-on-write:\n\n1. A sample wants to write into a shared block.\n2. The server copies that one block for the sample.\n3. The sample writes into its copy, and the count of the original block drops by 1.\n\nA `CopyOnWriteArrayList` on the JVM works in the same way: all readers share one array, and a write makes a new copy.\n\nThe vLLM paper measured the saved memory: 6.1% to 9.8% with parallel sampling, and 37.6% to 55.2% with beam search.\n\nThe prefix caching of w11d8 uses the same blocks. A new request with a known system prompt points its block table at the cached blocks, and it skips the prefill for those tokens.",
+   "refs": [
+    {
+     "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
+     "url": "https://arxiv.org/abs/2309.06180",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Fork one prompt into three samples",
+    "minutes": 3,
+    "steps": [
+     "Read step 3 in the output of `w11/block_table.py`.",
+     "Find the block that each sample copies."
+    ],
+    "expect": "After the fork, all three samples point at blocks 0, 1 and 2, with a count of 3 each. After one token, two samples copy block 2 into blocks 3 and 4. The last sample keeps block 2, because its count is now 1. The server holds 5 blocks instead of 9."
+   },
+   "next": "The cache now fits. How does the chip read so much of it?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.95"
+  },
+  {
+   "h": "One tile after the other",
+   "q": "The cache now fits. How does the chip read so much of it?",
+   "body": "The chip reads the cache in small tiles, and it never writes the full table of scores. Standard attention computes a score matrix of N × N for N tokens. At 32,768 tokens, one head in one layer needs 2 GiB for the scores in fp16. Attention writes that matrix to the main memory, reads it back for the softmax, and reads it again to multiply by the values.\n\nThese trips are slow. The [FlashAttention paper](https://arxiv.org/abs/2205.14135) gives the numbers for an A100:\n\n| Memory | Size | Speed |\n|---|---|---|\n| High-bandwidth memory (HBM) | 40 to 80 GB | 1.5 to 2.0 TB/s |\n| On-chip SRAM | 192 KB on each of 108 compute units | about 19 TB/s |\n\nFlashAttention loads one tile of keys and values into SRAM, and computes the scores for that tile. For each query row, it then updates three values:\n\n- the largest score so far\n- the sum of the softmax terms so far\n- the output so far\n\nWhen a new tile has a larger score, a rescale fixes the old sums. This method is an online softmax. The result is exact: in the lab, tiled and naive attention differ by less than 1e-15. The small codes of w05d8 give only an estimate.\n\nThe paper reports attention 7.6 times faster on GPT-2, and training 3 times faster. Ollama needs flash attention for a quantized KV cache (w11d2).\n\nBlocks and tiles do not make a long request smaller. One request at 32,768 tokens holds 10 GiB, about a third of the cache. So look at your own serving config: what maximum context does it allow, and what does one such request cost?",
+   "refs": [
+    {
+     "title": "FlashAttention: Fast and memory-efficient exact attention with IO-awareness",
+     "url": "https://arxiv.org/abs/2205.14135",
+     "kind": "read"
+    },
+    {
+     "title": "flash-attention repository",
+     "url": "https://github.com/Dao-AILab/flash-attention",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Compute attention in tiles",
+    "minutes": 4,
+    "steps": [
+     "Save `w11/flash_tiles.py` from The code.",
+     "Run `uv run python w11/flash_tiles.py`.",
+     "Run it again with `--tile 256`."
+    ],
+    "expect": "The largest difference between naive and tiled attention is below 1e-15 with both tile sizes. With tiles of 64 keys, the tiled version holds 0.25 MiB of scores at a time instead of 4 MiB. At 131,072 tokens, the naive score matrix needs 32,768 MiB for one head."
+   },
+   "next": "One long request still fills a third of the cache. In w11d11, you see designs that make long context itself cheaper.",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "14.95"
+  }
+ ],
+ "analogy": "Leo's hotel sends its old papers to a company with a large archive room:\n\n- The company says: the room is full. But most shelves are half empty, because each client has a full shelf for papers that can still come.\n- Now a client gets one box at a time, on any free place. A list for each client keeps the places of the boxes in order.\n- In KV terms, a paper is a token, a box is a block, and the room is GPU memory. The client is a request, and the list is the block table.\n\nThe analogy breaks in one place. A box belongs to one client. Two requests can share a block, when both start with the same prompt.",
+ "diagram": "<svg viewBox=\"0 0 520 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Request A has 3 logical blocks. The block table maps them to physical blocks 1, 3 and 6, between blocks of request B and free blocks.\"><text class=\"ts\" x=\"260\" y=\"20\" font-size=\"11\" text-anchor=\"middle\">Request A: 38 tokens, block size 16</text><rect class=\"bxt\" x=\"40\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"105\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 0</text><text class=\"tk\" x=\"105\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 0 to 15</text><rect class=\"bxt\" x=\"195\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 1</text><text class=\"tk\" x=\"260\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 16 to 31</text><rect class=\"bxt\" x=\"350\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"415\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 2</text><text class=\"tk\" x=\"415\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 32 to 37</text><line class=\"ln\" x1=\"105\" y1=\"74\" x2=\"105\" y2=\"100\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"74\" x2=\"260\" y2=\"100\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"415\" y1=\"74\" x2=\"415\" y2=\"100\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"40\" y=\"104\" width=\"440\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">Block table:  0 → 1     1 → 3     2 → 6</text><line class=\"ln\" x1=\"105\" y1=\"146\" x2=\"115\" y2=\"192\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"146\" x2=\"231\" y2=\"192\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"415\" y1=\"146\" x2=\"405\" y2=\"192\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"31\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"57\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">0</text><text class=\"tk\" x=\"57\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"89\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"115\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">1</text><text class=\"tk\" x=\"115\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bxp\" x=\"147\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"173\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">2</text><text class=\"tk\" x=\"173\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"205\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"231\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">3</text><text class=\"tk\" x=\"231\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bx\" x=\"263\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"t\" x=\"289\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">4</text><text class=\"ts\" x=\"289\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">free</text><rect class=\"bxp\" x=\"321\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"347\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">5</text><text class=\"tk\" x=\"347\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"379\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"405\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">6</text><text class=\"tk\" x=\"405\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bx\" x=\"437\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"t\" x=\"463\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">7</text><text class=\"ts\" x=\"463\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">free</text><text class=\"ts\" x=\"260\" y=\"266\" font-size=\"11\" text-anchor=\"middle\">Physical blocks in GPU memory. Only the last block of a request has empty slots.</text></svg>",
+ "diagram_caption": "A block table maps each logical block of request A to a physical block. The physical blocks can sit anywhere in GPU memory.",
+ "worked": {
+  "title": "Serve Llama 3.1 70B on one 80 GB GPU",
+  "steps": [
+   {
+    "say": "Start with the weights. A `Q4_K_M` file of [Llama 3.1 70B Instruct](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF) is 42.5 GB. Set aside 5 GB for the runtime and activations. This number is an estimate for the plan.",
+    "code": "free = (80 - 42.5 - 5) * 1e9          # GPU, minus weights, minus runtime\nper_token = 2 * 80 * 8 * 128 * 2       # layers, KV heads, head size, bf16\ntokens = free / per_token\nprint(f\"{per_token:,} bytes per token, {tokens:,.0f} tokens fit\")\nprint(f\"naive, 8,192 reserved each: {tokens // 8192:.0f} requests\")\nprint(f\"paged, 94 blocks of 16 each: {tokens // 1504:.0f} requests\")\nprint(f\"one request at 32,768 tokens: {32_768 * per_token / 2**30:.0f} GiB\")\n# 327,680 bytes per token, 99,182 tokens fit\n# naive, 8,192 reserved each: 12 requests\n# paged, 94 blocks of 16 each: 65 requests\n# one request at 32,768 tokens: 10 GiB",
+    "lang": "python"
+   },
+   {
+    "say": "The KV cache gets 32.5 GB. At 320 KiB per token, about 99,000 tokens fit, for all requests together."
+   },
+   {
+    "say": "A naive server reserves 8,192 tokens for each request. Only 12 requests fit at a time, even when most replies are short."
+   },
+   {
+    "say": "Say that a typical request uses 1,500 tokens. With blocks of 16, it holds 94 blocks, or 1,504 slots. Now 65 requests fit, more than 5 times as many."
+   },
+   {
+    "say": "A long request still costs its full size. One request at 32,768 tokens holds 10 GiB, about a third of the cache. So set a maximum context, and watch for preemption when the blocks run out."
+   },
+   {
+    "say": "A `q8_0` KV cache stores about half the bytes per token, so about twice as many tokens fit. Test the quality before you turn it on."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/kv_calc.py",
+   "src": "# w11/kv_calc.py\n\"\"\"KV cache bytes per token, read from a model config.\nRun: uv run python w11/kv_calc.py                        (built-in configs)\n     uv run python w11/kv_calc.py w11/mistral.json       (any Hugging Face config.json)\n\"\"\"\nimport json\nimport sys\n\nCONFIGS = {   # fields copied from each model's config.json on Hugging Face\n    \"Llama 3.1 8B\": {\"num_hidden_layers\": 32, \"num_attention_heads\": 32, \"num_key_value_heads\": 8, \"hidden_size\": 4096},\n    \"Llama 3.1 70B\": {\"num_hidden_layers\": 80, \"num_attention_heads\": 64, \"num_key_value_heads\": 8, \"hidden_size\": 8192},\n    \"OPT 13B\": {\"num_hidden_layers\": 40, \"num_attention_heads\": 40, \"num_key_value_heads\": 40, \"hidden_size\": 5120},\n}\nBYTES = 2                        # bf16 or fp16\nCONTEXTS = [8_192, 32_768, 131_072]\n\n\ndef per_token(c):\n    \"\"\"Bytes of keys and values that one token adds, with GQA and with one KV head per query head.\"\"\"\n    c = c.get(\"text_config\", c)  # some configs nest the language model\n    heads = c[\"num_attention_heads\"]\n    kv_heads = c.get(\"num_key_value_heads\", heads)\n    head_dim = c.get(\"head_dim\") or c[\"hidden_size\"] // heads\n    layers = c[\"num_hidden_layers\"]\n    return 2 * layers * kv_heads * head_dim * BYTES, 2 * layers * heads * head_dim * BYTES\n\n\ndef show(name, c):\n    kv, full = per_token(c)\n    sizes = \"  \".join(f\"{n // 1024}k: {kv * n / 2**30:5.1f} GiB\" for n in CONTEXTS)\n    print(f\"{name:13} {kv / 1024:5.0f} KiB/token   one KV head per query head: {full / 1024:5.0f} KiB ({full // kv}x)\")\n    print(f\"{'':13} one request at {sizes}\")\n\n\nif len(sys.argv) > 1:\n    show(sys.argv[1].split(\"/\")[-1], json.load(open(sys.argv[1])))\nelse:\n    for name, c in CONFIGS.items():\n        show(name, c)\n",
+   "run": "uv run python w11/kv_calc.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/block_table.py",
+   "src": "# w11/block_table.py\n\"\"\"PagedAttention by hand: KV blocks, a block table, reference counts and copy-on-write.\nRun: uv run python w11/block_table.py\n     uv run python w11/block_table.py --block 32\n\"\"\"\nimport sys\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nBLOCK = arg(\"--block\", 16)       # tokens per KV block; vLLM's paper uses 16\nMAX_LEN = 2_048                  # a naive server reserves this many token slots per request\nKV_PER_TOKEN = 128 * 1024        # Llama 3 8B in bf16, from kv_calc.py\n\n\nclass Pool:\n    \"\"\"Physical KV blocks in GPU memory, with a reference count for each block in use.\"\"\"\n\n    def __init__(self, blocks):\n        self.free, self.refs, self.copies = list(range(blocks)), {}, 0\n\n    def take(self):\n        block = self.free.pop(0)\n        self.refs[block] = 1\n        return block\n\n\nclass Request:\n    def __init__(self, pool, tokens=0):\n        self.pool, self.table, self.tokens = pool, [], 0\n        self.append(tokens)\n\n    def append(self, n):\n        for _ in range(n):\n            if self.tokens % BLOCK == 0:                   # the last block is full: take a new one\n                self.table.append(self.pool.take())\n            elif self.pool.refs[self.table[-1]] > 1:       # shared, half-full block: copy before the write\n                self.pool.refs[self.table[-1]] -= 1\n                self.table[-1] = self.pool.take()\n                self.pool.copies += 1\n            self.tokens += 1\n\n    def fork(self):\n        \"\"\"A second sequence that shares every block of this one, for example a second sample.\"\"\"\n        child = Request(self.pool)\n        child.table, child.tokens = list(self.table), self.tokens\n        for block in self.table:\n            self.pool.refs[block] += 1\n        return child\n\n\ndef short(table):\n    return str(table) if len(table) <= 8 else f\"[{', '.join(map(str, table[:6]))}, ... {table[-1]}] ({len(table)} blocks)\"\n\n\nprint(f\"Block size {BLOCK} tokens = {BLOCK * KV_PER_TOKEN / 2**20:.0f} MiB of KV cache for Llama 3 8B.\\n\")\n\nprint(\"1. Three requests\")\npool = Pool(10_000)\nsizes = {\"A\": 300, \"B\": 1_000, \"C\": 45}\nreqs = {name: Request(pool, n) for name, n in sizes.items()}\nfor name, r in reqs.items():\n    print(f\"  {name}: {r.tokens:5,} tokens  block table {short(r.table)}\")\nused = sum(sizes.values())\npaged = sum(len(r.table) for r in reqs.values()) * BLOCK\nnaive = len(sizes) * MAX_LEN\nprint(f\"  Naive: reserve {naive:,} slots, use {used:,} = {used / naive:.0%} of the reserved memory.\")\nprint(f\"  Paged: hold {paged:,} slots, use {used:,} = {used / paged:.1%}. Only each last block has empty slots.\\n\")\n\nprint(\"2. Where is token 37 of request B?\")\nlogical, slot = divmod(37, BLOCK)\nprint(f\"  Logical block {logical}, slot {slot}. The block table maps it to physical block {reqs['B'].table[logical]}.\\n\")\n\nprint(\"3. One prompt, three samples\")\npool = Pool(10_000)\nfirst = Request(pool, 40)                     # 40 prompt tokens: 2 full blocks and 1 half-full block\nsamples = [first, first.fork(), first.fork()]\nprint(f\"  After the fork: tables {[s.table for s in samples]}, refs {pool.refs}\")\nfor s in samples:\n    s.append(1)                               # each sample writes its first new token\nprint(f\"  After 1 token each: tables {[s.table for s in samples]}\")\nprint(f\"  refs {pool.refs}, block copies {pool.copies}\")\nprint(f\"  Blocks in use: {len(pool.refs)}. Without sharing: {3 * len(first.table)}.\")\n",
+   "run": "uv run python w11/block_table.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/flash_tiles.py",
+   "src": "# w11/flash_tiles.py\n\"\"\"FlashAttention's idea in numpy: the same attention, computed one tile of keys at a time.\nRun: uv run python w11/flash_tiles.py\n     uv run python w11/flash_tiles.py --tile 256\n\"\"\"\nimport sys\n\nimport numpy as np\n\n\ndef arg(name, default):\n    \"\"\"Read --name value from the command line, or use the default.\"\"\"\n    return type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default\n\n\nN, D = 1_024, 64                 # tokens and head size\nTILE = arg(\"--tile\", 64)         # keys per tile\nrng = np.random.default_rng(0)\nQ, K, V = (rng.standard_normal((N, D)) for _ in range(3))\n\n\ndef naive(q, k, v):\n    s = q @ k.T / np.sqrt(D)                       # N x N scores: the big matrix\n    p = np.exp(s - s.max(axis=1, keepdims=True))\n    return (p / p.sum(axis=1, keepdims=True)) @ v\n\n\ndef tiled(q, k, v):\n    out = np.zeros_like(q)\n    top = np.full(N, -np.inf)                      # the largest score so far, per row\n    total = np.zeros(N)                            # the softmax sum so far, per row\n    for start in range(0, N, TILE):\n        s = q @ k[start:start + TILE].T / np.sqrt(D)   # N x TILE: one tile of scores\n        new_top = np.maximum(top, s.max(axis=1))\n        fix = np.exp(top - new_top)                # rescale the old sums to the new maximum\n        p = np.exp(s - new_top[:, None])\n        total = total * fix + p.sum(axis=1)\n        out = out * fix[:, None] + p @ v[start:start + TILE]\n        top = new_top\n    return out / total[:, None]\n\n\ndiff = np.abs(naive(Q, K, V) - tiled(Q, K, V)).max()\nprint(f\"{N} tokens, head size {D}, tiles of {TILE} keys\")\nprint(f\"Largest difference, naive vs tiled: {diff:.1e}. Same math, other order.\")\nprint(f\"Scores held at once: naive {N} x {N} = {N * N * 4 / 2**20:.2f} MiB, tiled {N} x {TILE} = {N * TILE * 4 / 2**20:.2f} MiB\\n\")\nprint(\"The naive score matrix for one head in one layer, in fp16:\")\nfor n in (4_096, 32_768, 131_072):\n    print(f\"  {n:7,} tokens: {n * n * 2 / 2**20:9,.0f} MiB\")\n",
+   "run": "uv run python w11/flash_tiles.py"
+  }
+ ],
+ "kotlin": "You do not write GPU kernels on the JVM. A gateway in front of a model server can still use the same math. It can plan capacity, and it can reject a request that can never fit:\n\n```kotlin\ndata class ModelShape(val layers: Int, val heads: Int, val kvHeads: Int, val hidden: Int)\n\nfun kvBytesPerToken(m: ModelShape, bytes: Int = 2): Long =\n    2L * m.layers * m.kvHeads * (m.hidden / m.heads) * bytes\n\n// Slots a request holds with paged blocks: round up to a full block.\nfun heldSlots(tokens: Int, block: Int = 16): Int = (tokens + block - 1) / block * block\n\nfun maxRequests(gpuGb: Double, weightsGb: Double, m: ModelShape, avgTokens: Int): Int {\n    val free = (gpuGb - weightsGb - 5.0) * 1e9\n    return (free / (heldSlots(avgTokens) * kvBytesPerToken(m))).toInt()\n}\n\nval llama70b = ModelShape(layers = 80, heads = 64, kvHeads = 8, hidden = 8192)\n// maxRequests(80.0, 42.5, llama70b, 1500) == 65\n```\n\nRead the shape from the `config.json` of the model with Jackson, so the numbers change when the model changes.",
+ "mistake": "The usual mistake: a team sizes a GPU from the weights alone. The 70B model needs 42.5 GB, so it fits in 80 GB, and the team allows 128k-token contexts. The first long request holds 40 GiB of KV cache, more than the GPU has left. Requests queue or fail. Instead:\n\n1. Compute the KV bytes per token from the config.\n2. Multiply by the longest context that you allow.\n3. Add that to the weights before you pick the GPU, or lower the maximum context.",
+ "tie_in": "Oracle and Postgres store a table in fixed-size blocks, and they do not reserve one big region per table. A table grows one block at a time, and a map records where each block sits. PagedAttention brings the same idea to the KV cache.",
+ "task": {
+  "title": "Plan KV memory for a 70B service",
+  "steps": [
+   "Save `w11/kv_calc.py`, `w11/block_table.py` and `w11/flash_tiles.py` from The code.",
+   "Save a real config: `curl -sL https://huggingface.co/mistralai/Mistral-7B-v0.1/raw/main/config.json -o w11/mistral.json`.",
+   "Run `uv run python w11/kv_calc.py w11/mistral.json`. Check the result by hand with the formula.",
+   "Copy the worked example into `w11/kv_plan.py`. Change the typical request to 3,000 tokens.",
+   "Run `w11/block_table.py` with `--block 8`, `16` and `32`. Record the share of used slots.",
+   "Write `w11/kv_plan.md`: the tokens that fit, the naive and paged request counts, and one sentence on FlashAttention.",
+   "Commit your work: `git add -A && git commit -m \"w11d10\"`."
+  ],
+  "hints": [
+   "Mistral 7B has 32 layers, 8 KV heads and a head size of 4096 / 32 = 128, the same shape as Llama 3 8B.",
+   "At 3,000 tokens, a request holds 188 blocks of 16, which is 3,008 slots."
+  ],
+  "done_when": "Your note gives the KV bytes per token for two models and the request count at 3,000 tokens. It also gives the used share for three block sizes."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a GPU with room for the weights can still serve only a few users.",
+  "answer": "Each token keeps a key and a value in every layer, so a 70B model needs 320 KiB per token in bf16. An old server reserves the maximum context for every request, and most of that memory stays empty. PagedAttention hands out 16-token blocks as the reply grows, so the waste is at most one block per request. With that, more than 5 times as many requests fit in the same memory."
+ },
+ "recap": [
+  "KV bytes per token = 2 × layers × KV heads × head size × bytes. Read the inputs from `config.json`.",
+  "Llama 3 8B needs 128 KiB per token, and Llama 3 70B needs 320 KiB. GQA makes both much smaller.",
+  "Reservation for the maximum length wastes most KV memory. Blocks limit the waste to one block per request.",
+  "A block table maps logical blocks to physical blocks. Shared blocks use reference counts and copy-on-write.",
+  "FlashAttention computes exact attention in tiles, so the N × N score matrix never goes to HBM."
+ ],
+ "check": [
+  {
+   "q": "Llama 3 70B has 80 layers, 8 KV heads and a head size of 128. In bf16, how much KV cache does one token need?",
+   "options": [
+    "128 KiB",
+    "2.5 MiB",
+    "320 KiB",
+    "40 GiB"
+   ],
+   "answer": 2,
+   "why": "The product 2 × 80 × 8 × 128 × 2 gives 327,680 bytes, or 320 KiB. One KV head per query head gives 2.5 MiB."
+  },
+  {
+   "q": "Two samples share the KV blocks of a prompt. Sample 1 writes a token into the last shared block, which is half full. What does vLLM do?",
+   "options": [
+    "It copies that one block for sample 1, and sample 1 writes into the copy",
+    "It copies all blocks of the prompt, so that each sample gets its own full set",
+    "It writes into the shared block, so sample 2 also sees the new token",
+    "It stops sample 2 until sample 1 finishes its reply"
+   ],
+   "answer": 0,
+   "why": "Copy-on-write copies only the block that must change. The full blocks stay shared."
+  },
+  {
+   "q": "What does FlashAttention change?",
+   "options": [
+    "It skips some tokens, so the results are approximate but much faster to compute",
+    "It stores the KV cache in 4 bits, so the full cache fits in fast on-chip memory",
+    "It replaces the softmax with a cheaper linear function, so the score matrix needs much less memory",
+    "It computes the same attention in tiles, so the full score matrix never goes to GPU main memory"
+   ],
+   "answer": 3,
+   "why": "FlashAttention is exact. It changes only the order of the work and the memory traffic, and the math stays the same."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Three topics go past this lesson.\n\nThe first is a smaller cache with a new design. GQA shares key and value heads. Multi-head latent attention (MLA), from [DeepSeek-V2](https://arxiv.org/abs/2405.04434), goes further. It stores one compressed vector per token in each layer. The [DeepSeek-V3 config](https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/main/config.json) gives the sizes:\n\n- `kv_lora_rank` 512, the compressed vector\n- `qk_rope_head_dim` 64, a small extra part for positions\n- 61 layers\n\nSo one token needs (512 + 64) × 61 × 2 bytes, about 68.6 KiB. With full keys and values for all 128 heads, it needs about 4.77 MiB, about 70 times more.\n\nThe second is how prefix caching finds shared blocks. vLLM gives each full block a hash of its tokens and of all tokens before it. A new request with the same start finds the same hashes, and it reuses the blocks. Only full blocks get a hash, so a shared prefix of 1,000 tokens reuses 62 blocks of 16. The last 8 tokens go through prefill again.\n\nThe third is the next FlashAttention versions. FlashAttention-2 splits the work better across the GPU. The [repository](https://github.com/Dao-AILab/flash-attention) also has FlashAttention-3 for Hopper GPUs such as the H100, with an FP8 forward pass. On a Mac, Ollama and llama.cpp have their own flash attention for Metal. The idea stays the same: keep tiles in fast memory.\n\n[Sebastian Raschka's article](https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms) builds a KV cache in PyTorch from scratch. Read it to see the cache inside the model code.\n\nAn interview question: \"Our GPU has room for the weights, but we can serve only 8 users. Why?\" A strong answer goes in this order:\n\n1. Compute the KV bytes per token from the config.\n2. Multiply by the maximum context and the number of parallel requests.\n3. Check if the server reserves the maximum length, or uses blocks.\n4. Suggest blocks, a lower maximum context, prefix caching, or a quantized KV cache.\n5. Measure the batch size and the p95 latency again after each change."
+ },
+ "sources": [
+  {
+   "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
+   "url": "https://arxiv.org/abs/2309.06180"
+  },
+  {
+   "title": "FlashAttention (Dao et al.)",
+   "url": "https://arxiv.org/abs/2205.14135"
+  },
+  {
+   "title": "GQA (Ainslie et al.)",
+   "url": "https://arxiv.org/abs/2305.13245"
+  },
+  {
+   "title": "Llama 3.1 70B Instruct in GGUF (file sizes per quantization)",
+   "url": "https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF"
+  }
+ ],
+ "before": [
+  {
+   "id": "w11d2",
+   "idea": "The KV cache stores a key and a value for every token in every layer, and it grows in a straight line with context."
+  },
+  {
+   "id": "w11d8",
+   "idea": "Decode waits on memory. PagedAttention stores the cache in small blocks, and FlashAttention computes attention in tiles."
+  },
+  {
+   "id": "w02d5",
+   "idea": "Attention compares the query of each token with the keys of earlier tokens, and a softmax turns the scores into weights."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How to read the KV bytes per token from a config",
+   "Why a reserved maximum wastes most of the memory",
+   "How blocks and a block table let more requests fit",
+   "How requests share a block, and when the server copies it",
+   "How FlashAttention gets an exact result in tiles"
+  ],
+  "steps": [
+   {
+    "t": "A cache for each token",
+    "sec": 0,
+    "b": "Leo asks his bill app a short question, and the app says: please wait. The model takes only about half of the memory of the chip. The rest goes to the KV cache, a store with an entry for each token.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Plan the memory for the weights and the KV cache together."
+    ]
+   },
+   {
+    "t": "Reserved, but empty",
+    "sec": 1,
+    "b": "The server reserves about 8,000 tokens for each request. So 12 requests fill the memory, and Leo has number 13. But a usual request needs only 1,500 tokens, so most of it stays empty.",
+    "c": [
+     "warn",
+     "The trap",
+     "Reserved memory blocks other requests, also when it holds nothing."
+    ]
+   },
+   {
+    "t": "One block at a time",
+    "sec": 2,
+    "b": "Now a request gets small blocks of 16 tokens, one after the other. The blocks stand anywhere in the memory, and a block table keeps the order. With this rule, 65 requests fit, and Leo gets his answer.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Only the last block of each request has empty places."
+    ]
+   },
+   {
+    "t": "One block for three",
+    "sec": 3,
+    "b": "Three answers to one question start with the same text, so they share the same blocks. Before an answer writes into a shared block, the server makes a copy. At the end, the server holds 5 blocks, not 9.",
+    "c": [
+     "tip",
+     "Rule",
+     "Copy a shared block only when a request must change it."
+    ]
+   },
+   {
+    "t": "One tile after the other",
+    "sec": 4,
+    "b": "To use the cache, the chip gives a score to each pair of tokens. FlashAttention takes one tile at a time into the small, fast memory. It keeps the largest score and the sum so far, and the result is exact.",
+    "c": [
+     "next",
+     "Rule",
+     "Blocks and tiles do not make a long request smaller. Set a maximum context."
+    ]
+   }
+  ]
+ },
+ "video": "w11d10-concept"
+}

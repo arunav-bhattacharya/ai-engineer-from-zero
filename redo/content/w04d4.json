@@ -1,0 +1,584 @@
+{
+ "id": "w04d4",
+ "title": "Context engineering",
+ "minutes": 45,
+ "goal": "By the end, you can build a context that fits a token budget, with the right parts in the right order, and repair the context of your coding assistant.",
+ "guess": {
+  "q": "A team switches its bot from the top 5 retrieved chunks to all 40, because the model has a one-million-token window. What usually happens to answer quality?",
+  "options": [
+   "It goes up, since the model sees more",
+   "It stays the same, and only cost rises",
+   "It often goes down, and cost rises too",
+   "The API rejects the request"
+  ],
+  "answer": 2,
+  "why": "Recall drops as the context grows, and similar but wrong text distracts the model. Chroma found that focused prompts of about 300 tokens beat full prompts of about 113,000 tokens on every model that it tested."
+ },
+ "terms": [
+  {
+   "term": "Context window",
+   "plain": "Everything the model can see in one call, measured in tokens."
+  },
+  {
+   "term": "Context engineering",
+   "plain": "The choice of what the model sees on each call, and in what order."
+  },
+  {
+   "term": "Attention budget",
+   "plain": "The limited focus of the model. Every token in the context spends a little of it."
+  },
+  {
+   "term": "Context rot",
+   "plain": "Answers that get worse as the context grows, even well inside the limit."
+  },
+  {
+   "term": "Compaction",
+   "plain": "The replacement of old conversation turns with a short summary when the context gets full."
+  },
+  {
+   "term": "Just-in-time retrieval",
+   "plain": "Only pointers stay in the context. A tool loads the data when the task needs it."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One text for each call",
+   "q": "The same model was right last month. Why is it wrong now?",
+   "body": "The app changed the text that it sends to the model. The model is the same as last month, so Grace does not look for a better model. She looks at the text of the wrong call.\n\nFor this call, the model has two sources of facts: what it learned in training, and what you send in this request. If a fact is in neither, the model guesses. Grace looks at the last change in the code. One line is different. Before, the app searched the help manual and sent only the pages that match. Now, to be safe, it sends the full manual with each question. An old fee page is still in it.\n\nContext engineering is the choice of what goes into each request, what stays out, and in what order. [Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) calls it the natural next step after prompt engineering. Its main rule is to find \"the smallest set of high-signal tokens\" that makes the result you want likely. High-signal tokens are the ones that bear on the answer. [The term became popular in June 2025](https://simonwillison.net/2025/Jun/27/context-engineering/), when Tobi Lütke and Andrej Karpathy both used it.\n\nA full context can hold all of these parts. The last column has example numbers of another, larger call, to show the usual shares:\n\n| Part | What it is | Tokens |\n|---|---|---|\n| System prompt | The rules, the same on every call | 600 |\n| Few-shot examples | Fixed or retrieved (w04d2) | not used |\n| Tools | Definitions and results of functions that the model can ask your code to run (w01d5) | not used |\n| Retrieved documents | Three policy sections that match the question. The RAG sections (retrieval-augmented generation) build this search | 1,500 |\n| Chat history | The last four turns, and a summary of older turns | 400 and 200 |\n| The current question | Often the smallest part | about 10 |\n\nThe question is under 1 percent of the call. You choose everything else.",
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents, Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Context engineering, Simon Willison",
+     "url": "https://simonwillison.net/2025/Jun/27/context-engineering/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "See what each part costs",
+    "minutes": 3,
+    "steps": [
+     "Save `w04/context_builder.py` from the Code section.",
+     "Run `uv run python w04/context_builder.py`.",
+     "Read the `tokens per part` line. Which part is the biggest, and how big is the question?"
+    ],
+    "expect": "A line such as `tokens per part: {'rules': 31, 'docs': 76, 'summary': 40, 'recent': 51, 'question': 14}`, then `3/3 docs kept, 4 old turns summarized`, then the answer. Only the summary count depends on your model. The question is the smallest part."
+   },
+   "next": "Why can more text make an answer worse?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "More text, worse answers",
+   "q": "Why can more text make an answer worse?",
+   "body": "A long text can hold two rules that disagree, and it gives each line less attention. We wrote a manual with the old fee ($35) on one page and the new fee ($25) on another page. Then we asked `qwen3.5:4b` on a laptop, ten times for each text:\n\n| Text in the call | Ten answers |\n|---|---|\n| The full manual, with both fee pages | 4 right, 6 with the old fee |\n| The full manual, without the old page | 9 right, 1 with a wrong fee of $75 |\n\nThe old page names its year, but the model does not know the date of today. Nothing in the text says which rule is true now.\n\nThe second row shows the other problem. Windows are huge now, so all of this text fits. But [Anthropic describes an attention budget](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): every new token spends a little of it, and recall gets worse as the context grows. Each token weighs the other tokens to decide which ones matter to it (w02d5). With more tokens, each one gets a thinner slice. The drop is gradual, with no cliff. This is context rot from w02d3.\n\n[Drew Breunig names four ways](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) that a context goes wrong:\n\n| Name | What happens | Example |\n|---|---|---|\n| Poisoning | A made-up fact enters the context | Later turns build on it |\n| Distraction | A very long context pulls the model toward a repeat of past actions | A game-playing agent on Gemini, the model of Google, far past 100,000 tokens |\n| Confusion | Too many tools or documents | A small Llama model of Meta failed with 46 tools and succeeded with 19 |\n| Clash | Two parts disagree | An old and a new fee rule |\n\nThe summary of Breunig is short: \"context is not free.\" It costs money and time on every call. A bug is also harder to find: with 50 chunks (pieces of documents) in the context, you cannot tell which one misled the model.",
+   "refs": [
+    {
+     "title": "Context rot, Chroma",
+     "url": "https://www.trychroma.com/research/context-rot",
+     "kind": "read"
+    },
+    {
+     "title": "How Long Contexts Fail, Drew Breunig",
+     "url": "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html",
+     "kind": "read"
+    },
+    {
+     "title": "Attention in transformers, step-by-step, 3Blue1Brown",
+     "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Bury the right fact",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `w04/distractors.py`. It asks for one fee two times.",
+     "The first call gets only the right doc. The second call gets the right doc among 40 similar ones.",
+     "Run it. Compare the answers and the token counts."
+    ],
+    "expect": "`focused` sends about 24 tokens of docs and answers `$30` each time. `padded` sends about 865, roughly 35 times more. A small model may answer `$35` or `$39` from a near miss. A strong model may still get it right, but every call costs more.",
+    "code": {
+     "title": "w04/distractors.py",
+     "lang": "python",
+     "src": "# w04/distractors.py\n# Same question, two contexts: only the right doc, or the right doc buried among 40 near misses.\nimport random\nfrom llm import chat\n\nrandom.seed(4)  # the same near misses on every run\nRIGHT = \"Brightvale Pay: a late fee of $30 applies if the minimum is not paid by the due date.\"\nNAMES = [\"Brightvale Power\", \"Brightvale Card\", \"Brightvale Pay Business\", \"Brightdale Pay\", \"Brightvale Loans\"]\nNEAR_MISSES = [f\"{random.choice(NAMES)}: a late fee of ${random.choice([25, 35, 39, 40])} applies \"\n               f\"{random.choice([5, 10, 15])} days after the due date.\" for _ in range(40)]\nQUESTION = \"What is the Brightvale Pay late fee? Reply with the amount only.\"\n\nfor name, docs in [(\"focused\", [RIGHT]), (\"padded\", NEAR_MISSES[:20] + [RIGHT] + NEAR_MISSES[20:])]:\n    context = \"\\n\".join(f\"<doc>{d}</doc>\" for d in docs)\n    answers = [chat([{\"role\": \"user\", \"content\": f\"{context}\\n\\n{QUESTION}\"}]).strip() for _ in range(3)]\n    print(f\"{name:8} about {len(context) // 4:4} tokens of docs   answers: {answers}\")\n",
+     "run": "uv run python w04/distractors.py"
+    }
+   },
+   "next": "Which parts does this question need?",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "7.9"
+  },
+  {
+   "h": "Choose, then shorten",
+   "q": "Which parts does this question need?",
+   "body": "This question needs the few pages that match it, and a short form of the chat. Choose the pages first:\n\n1. Search the manual for the pages that match the question. In our test, only three of more than 300 pages went in.\n2. Send the top few retrieved chunks, never the top fifty.\n3. Delete the old fee page in the manual itself. A search can also find an old page, so repair a wrong document at its source.\n4. Cut fields that the model never needs, such as internal IDs and raw HTML.\n\nA small example shows what a search does. The simplest one counts the words that the question and a page title share:\n\n| Page title | Words shared with \"how much is my late fee\" |\n|---|---|\n| Late fee | 2: late, fee |\n| Late fee, old rule | 2: late, fee |\n| Change your password | 0 |\n\nThe search finds the old page too, because the title fits as well as the new one. A search looks for a match, and it does not know which page is true. For that reason, Grace deletes the old page.\n\nThen shorten the chat, because most of a long chat is small talk. Trim it in code, before the call. A trim rule that you can unit test is safer than a model that decides what to forget.\n\n- Keep the last few turns word for word, or as many as fit a token budget.\n- Replace a big tool output with a one-line result once it is used, such as \"status: SETTLED\". [Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) calls this the lightest form of compaction.\n- Replace older turns that still matter with a short summary. This step is called compaction. Tell the summarizer to keep amounts and reference numbers word for word.\n- Never trim the system rules or the current question.\n\nFor example, 27 turns about a late fee can become four short lines: \"Autopay failed on 3 Oct. A $25 late fee posted. Customer asked for a waiver, ref BP-48213. We said billing decides.\" The chat in the video is longer: there, 28 older messages go from 470 tokens to 91.\n\n[Anthropic warns](https://platform.claude.com/docs/en/build-with-claude/context-editing) that compaction is a poor fit when you need precise recall of early details. So keep the full history in your database, and fetch the exact turn from there.",
+   "refs": [
+    {
+     "title": "Context editing, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+     "kind": "docs"
+    },
+    {
+     "title": "Effective context engineering for AI agents, Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Move the trim line",
+    "minutes": 3,
+    "steps": [
+     "In `w04/context_builder.py`, set `KEEP_TURNS = 2` and run it.",
+     "Read the summary count and the token counts.",
+     "Set `KEEP_TURNS = 8` and run it again.",
+     "Put it back to 4."
+    ],
+    "expect": "With 2, the script prints `6 old turns summarized`, and the recent part shrinks. With 8, it prints `0 old turns summarized`, makes no summary call, and the recent part holds all eight turns."
+   },
+   "next": "In what order do the parts go?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "The question goes last",
+   "q": "In what order do the parts go?",
+   "body": "**Put the stable parts first and the question last.** From the top to the bottom:\n\n1. System rules and the output format.\n2. Tool definitions.\n3. Fixed examples.\n4. Reference documents, each in its own tagged block with an id.\n5. A summary of the older conversation.\n6. Recent turns, word for word.\n7. The current question.\n\nThis order helps the model. [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) says that a question after long documents can improve answers by up to 30 percent.\n\nIt also helps your bill. Prompt caching from w03d6 reuses an identical prefix, and one changed token early in the prompt breaks the cache for everything after it. [The OpenAI guide](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md) gives the same rule: keep static content first and dynamic content later.\n\nTwo traps break the order:\n\n- A timestamp or the name of the user stands at the top of the system prompt. Then no call can read the cache.\n- In a conversation with thinking blocks, current Claude models can return a 400 error after an edit to earlier context. Thinking blocks are the hidden reasoning that the model wrote in earlier turns (w04d3). Keep the history append-only, and add new facts later in the conversation.\n\nWe asked the question of the customer again, ten times, with the same small model:\n\n| | Full manual | Chosen pages, question last |\n|---|---|---|\n| Tokens in the call | about 41,000 | 519 |\n| Right answers | 4 of 10 | 10 of 10 |\n\nThe worked example on this page counts another chat, so its total is different: 875 tokens.",
+   "refs": [
+    {
+     "title": "Migrate from prompt objects, OpenAI docs",
+     "url": "https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Prompting best practices, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "order",
+    "title": "Stable parts first, so the cache can read them again",
+    "lead": "One request, from the top to the bottom.",
+    "caption": "A time above the system rules changes the first line. Then the cache has almost nothing to read again.",
+    "why": "the edge of the cache: which of the seven parts it can read again, and which are new in each call"
+   },
+   "try": {
+    "title": "Find the cache breaker",
+    "minutes": 2,
+    "steps": [
+     "Save the snippet as `w04/cache_breaker.py`. It builds the same system prompt for two calls, one second apart.",
+     "The timestamp goes first in one version and last in the other.",
+     "Run it. No model call is needed."
+    ],
+    "expect": "`timestamp first:  21 of 148 characters identical` and `timestamp last : 147 of 148 characters identical`. A cache can reuse only the identical start. A timestamp at the top throws almost all of it away.",
+    "code": {
+     "title": "w04/cache_breaker.py",
+     "lang": "python",
+     "src": "# w04/cache_breaker.py\n# A prompt cache reuses only an identical start. How much of two calls' prompts is identical?\nimport os\nfrom w04.context_builder import RULES\n\n\ndef build(stamp_first, stamp):\n    line = f\"Current time: {stamp}\"\n    return f\"{line}\\n{RULES}\" if stamp_first else f\"{RULES}\\n{line}\"\n\n\nfor stamp_first in (True, False):\n    a, b = build(stamp_first, \"09:00:01\"), build(stamp_first, \"09:00:02\")  # two calls, one second apart\n    shared = len(os.path.commonprefix([a, b]))\n    print(f\"timestamp {'first' if stamp_first else 'last '}: {shared:3} of {len(a)} characters identical\")\n",
+     "run": "uv run python w04/cache_breaker.py"
+    }
+   },
+   "next": "How do you see that a call has too little or too much?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.9"
+  },
+  {
+   "h": "Too little or too much",
+   "q": "How do you see that a call has too little or too much?",
+   "body": "Count the tokens of each part. When an answer is wrong, read the full context first: many bad answers come from the text that you sent.\n\nToo little is a fault too. We removed the new fee page as well, and asked ten times more. Nine answers said that the text does not give the amount. One answer made up a fee: five percent of the bill. A model can ask for a missing page only if you give it a tool, such as a search.\n\n[UiPath built a ticket classifier in 2026](https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153) and cut its input down to the subject and the description. Accuracy fell. So aim for the relevant context. The least context is a different goal.\n\nToo much shows in the log. In the example log of the video, the pages jump from about 300 tokens to 40,000. Set limits, the way you set memory limits on a service:\n\n- Count with a rough rule: one token is about four characters of English. Use the counter of the provider for exact numbers.\n- Give each part its own budget, so a long chat cannot push out the documents. For example, give the pages 1,500 tokens. When the best pages have more, your code leaves out the page with the lowest score.\n- Alert when a call gets close to the limit of the model.\n\n**Give each part a budget, and log what you send.**\n\nThe same fault, a page that never arrives, can also come from your own machine. The window of a local model can be shorter than your text, and then Ollama cuts it. On machines with less than 24 GiB of GPU (graphics processor) memory, the default context of Ollama is only 4,096 tokens. From 24 GiB, it is 32,768 tokens, and the 32 GB test Mac has that value. With a model on the runner `llamacpp`, Ollama cuts longer input silently. On the runner `mlx` of the test Mac, `qwen3.5:4b` read each long prompt in full. Three things help against the cut:\n\n- Raise the context length in the settings of the Ollama app, as in [the setup lesson](#w00s), or pass `num_ctx` to the native Ollama API.\n- Run `ollama ps` to see the context and the runner of the loaded model.\n- Send `\"truncate\": false` to the native API. Then you get an error in place of a cut.",
+   "refs": [
+    {
+     "title": "Token counting, Claude docs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+     "kind": "docs"
+    },
+    {
+     "title": "How to fix your context, Drew Breunig",
+     "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the silent cut",
+    "minutes": 5,
+    "steps": [
+     "Save the snippet as `w04/ctx_cut.py`. It puts an account code in the last line of a long help page.",
+     "Run it. Compare the tokens that each of the two models read.",
+     "Read the last line of the output. It shows the same page with `truncate=False`."
+    ],
+    "expect": "On the test Mac, the chat model read 12526 tokens and answered `ZEBRA-42`. The embedding model read 2048 tokens, its full window, with no error. Two pages with different codes gave the same vector, so the code was cut. With `truncate=False`, Ollama says `the input length exceeds the context length`. If `ollama ps` shows `llamacpp` and 4096 for your chat model, expect about 2,050 tokens there.",
+    "code": {
+     "title": "w04/ctx_cut.py",
+     "lang": "python",
+     "src": "# w04/ctx_cut.py\n# Find the silent cut: one long help page, with an account code in the last line.\n# The chat model reads all of it. The embedding model has a window of 2,048 tokens, so Ollama cuts the page.\n# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.\nimport httpx\n\nURL = \"http://localhost:11434/api\"\nFILLER = \"\\n\".join(f\"Line {i}: autopay runs at 6 a.m. on the chosen date.\" for i in range(600))\n\n\ndef page(code):\n    return f\"{FILLER}\\nThe account code is {code}.\"\n\n\ndef post(path, **body):\n    return httpx.post(f\"{URL}/{path}\", json={\"stream\": False, **body}, timeout=300).json()\n\n\nprint(f\"rough estimate: {len(page('ZEBRA-42')) // 4} tokens\")\n\nr = post(\"chat\", model=\"qwen3.5:4b\", think=False, messages=[\n    {\"role\": \"user\", \"content\": page(\"ZEBRA-42\") + \"\\n\\nWhat is the account code? Reply with the code only.\"}])\nprint(f\"chat model: read {r['prompt_eval_count']} tokens, answer {r['message']['content'].strip()!r}\")\n\na = post(\"embed\", model=\"nomic-embed-text\", input=page(\"ZEBRA-42\"))\nb = post(\"embed\", model=\"nomic-embed-text\", input=page(\"LION-7\"))\nprint(f\"embedding model: read {a['prompt_eval_count']} tokens, no error\")\nprint(f\"two pages with different codes give the same vector: {a['embeddings'] == b['embeddings']}\")\n\nr = post(\"embed\", model=\"nomic-embed-text\", input=page(\"ZEBRA-42\"), truncate=False)\nprint(f\"with truncate=False: {r.get('error', 'no error, the page fits')}\")\n",
+     "run": "uv run python w04/ctx_cut.py"
+    }
+   },
+   "next": "Does your own coding assistant have the same problem?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.9"
+  },
+  {
+   "h": "Your coding assistant",
+   "q": "Does your own coding assistant have the same problem?",
+   "body": "A coding assistant has a context too, and the same faults can hit it. Grace asks Claude Code to add a page to the bill app. The assistant copies an old way to write code, and the project stopped using that way last year.\n\nIts context holds more than her request:\n\n| Part | Example |\n|---|---|\n| Project rules | `CLAUDE.md`: a page calls the API |\n| The chat | \"Add a page: all late fees\" |\n| Files that it opened | `old-guide.md`: a page reads the database |\n| Results of commands | Tests, lists of files |\n\nTwo of these parts disagree. [The documentation of Claude Code](https://code.claude.com/docs/en/memory) says that in such a case \"Claude may pick one arbitrarily\". So Grace repairs the context, in this order:\n\n1. She deletes the old guide in the project, so no new chat can find it.\n2. She keeps `CLAUDE.md` short and up to date. The same page gives a target: under 200 lines. A longer file takes more context, and Claude follows it less well.\n3. She types `/clear`, which starts a new chat with an empty history.\n4. She names the two files that matter, `api.py` and `fees.py`, and asks again.\n\n[The best practices](https://code.claude.com/docs/en/best-practices) give two moments for `/clear`: between two tasks that have nothing in common, and after two failed corrections of the same fault. A chat full of failed tries is also a context with too much in it. The command `/context` shows what is in the context now.",
+   "refs": [
+    {
+     "title": "How Claude remembers your project (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/memory",
+     "kind": "docs"
+    },
+    {
+     "title": "Best practices for Claude Code",
+     "url": "https://code.claude.com/docs/en/best-practices",
+     "kind": "docs"
+    }
+   ],
+   "next": "How much of this work does your program need?",
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.9"
+  },
+  {
+   "h": "When do you need this?",
+   "q": "How much of this work does your program need?",
+   "body": "Not every program needs all of it. Ask three questions, in this order:\n\n1. **Is the text short, and the same for each question?** An example is a program that translates one sentence. A good system prompt is enough.\n2. **Do pages, messages or results change with each question?** A support chat and a question bot for documents are in this group. They need the four steps of Grace.\n3. **Does one task run for an hour, with a text that grows at each step?** A coding agent is in this group. It also needs one of the patterns below.\n\nFor the third case, picture an agent that works through a queue of failed payments for an hour. An agent is a model that calls tools in a loop (w01d5), and its context grows with each step. [Anthropic names three ways](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) to cope:\n\n| Pattern | How it works | It suits |\n|---|---|---|\n| Compaction | Summarize the conversation when it nears the limit, then carry on from the summary | Long chats |\n| Structured notes | The model writes notes outside the window, such as a NOTES.md file, and reads them back later | Work with clear milestones |\n| Sub-agents | Helpers with clean windows. Each one does one job and returns 1,000 to 2,000 tokens | Research that can run in parallel |\n\nA fourth idea is just-in-time retrieval. Keep light pointers in the context, such as file paths or links, and load the data with a tool when the task needs it. Claude Code, the coding agent of Anthropic, works this way when it reads only a part of a file.\n\n[Anthropic says](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) that the most effective agents can use a mix: some data up front, and then more exploration. Its advice is short: \"do the simplest thing that works.\"\n\nFor tools, [Breunig reports](https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html) that a pick of fewer than 30 relevant tools per task gave up to three times better tool selection.",
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents, Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "How we built our multi-agent research system, Anthropic",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "How to fix your context, Drew Breunig",
+     "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Notes outside the window",
+    "minutes": 4,
+    "steps": [
+     "Save the snippet as `w04/notes_demo.py`. It writes the key facts of the chat to `w04/notes.md`.",
+     "Then it asks a question in a new call that sees only the notes.",
+     "Run it, then open `w04/notes.md` in VS Code."
+    ],
+    "expect": "A notes file much shorter than the chat, which is about 129 tokens. The notes keep `BP-5521`, the dates and the $30 fee. The fresh call answers that it is the phone bill, reference BP-5521, with no view of the chat. If the notes lose the reference, the fresh answer is wrong too.",
+    "code": {
+     "title": "w04/notes_demo.py",
+     "lang": "python",
+     "src": "# w04/notes_demo.py\n# Structured notes: save the facts that matter to a file, then answer from a clean window.\nfrom pathlib import Path\nfrom llm import chat\nfrom w04.context_builder import HISTORY\n\nNOTES = Path(__file__).parent / \"notes.md\"\nchat_text = \"\\n\".join(f\"{t['role']}: {t['content']}\" for t in HISTORY)\n\nnotes = chat([{\"role\": \"user\", \"content\": \"Write at most 5 short notes from this support chat. \"\n               \"Keep reference numbers, dates and amounts exactly as written.\\n\\n\" + chat_text}])\nNOTES.write_text(notes)\nprint(f\"notes.md: about {len(notes) // 4} tokens, instead of {len(chat_text) // 4} for the chat\\n{notes}\\n\")\n\n# A new call with a clean window: no chat history, only the notes file.\nfresh = chat([{\"role\": \"user\", \"content\": f\"<notes>\\n{NOTES.read_text()}\\n</notes>\\n\\n\"\n               \"Which bill is this about, and what is its reference number?\"}])\nprint(\"fresh window:\", fresh)\n",
+     "run": "uv run python w04/notes_demo.py"
+    }
+   },
+   "next": "What must you check each time?",
+   "steps": [
+    16,
+    16
+   ],
+   "still": "16.9"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "What must you check each time?",
+   "body": "Most faults in a context come back in the same few forms. These rules find them early.\n\nDo this:\n\n1. Save the exact request of each call: the messages, the model name and the token counts. A wrong answer has its cause in that file more often than in the instructions.\n2. Test the search alone. Ask for the late fee, and look at the list of pages that comes back, before a model reads it.\n3. Write one unit test for the trim function: the system rules and the current question must always survive.\n4. Put one number for each part in the log, such as `pages=310 chat=91`. Then a chart of your log shows which part grew.\n\nDo not do this:\n\n1. Do not send the full manual, only because it fits in the window. Here, that gave 4 right answers of 10.\n2. Do not put the time or the name of the user in the first line. Then the start is new in each call, and the cache cannot help.\n3. Do not read an amount from a summary. Fetch the message with that amount from the database.\n4. Do not leave the model alone with a missing page. Add the instruction \"If the text does not give the answer, say so\", and count how often it says that.\n\nNow try it on your own program. Take one bad answer, and print the full text of that call. Mark each part that this question does not need. Remove one part, and ask ten times again.",
+   "refs": [
+    {
+     "title": "Effective context engineering for AI agents, Anthropic",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "How to fix your context, Drew Breunig",
+     "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html",
+     "kind": "read"
+    }
+   ],
+   "next": "Your calls now carry the right text. But one new word in the instructions can still break the app. In w04d5, you give each prompt a version and a test.",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.9"
+  }
+ ],
+ "analogy": "A teacher has the same problem as Grace, and a folder solves it.\n\nThe teacher is away tomorrow. So the teacher fills a folder for the substitute, who gets five minutes with it before the class starts. A thin folder with the right pages, in a sensible order, gives a good lesson. Another time, the teacher put in everything, to be safe, and the substitute missed the one page that mattered.\n\nThe parts fit like this: the substitute is the model, the folder is the context of one call, and the teacher is your code. The sheet with the class rules comes first, like the instructions. The half page about the last lessons is the summary, and the task for this hour comes last.\n\nThe picture breaks on questions. A substitute can ask a teacher in the next room. A model can fetch a page only if you give it a tool for that.",
+ "diagram": "<svg viewBox=\"0 0 520 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Raw inputs go through select, trim and summarize, and come out as an ordered context\"><text class=\"ts\" x=\"85\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">What you have</text><text class=\"ts\" x=\"430\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">What the model sees</text><rect class=\"bx\" x=\"20\" y=\"36\" width=\"130\" height=\"32\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"57.0\" font-size=\"13\" text-anchor=\"middle\">Docs</text><rect class=\"bx\" x=\"20\" y=\"78\" width=\"130\" height=\"32\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"99.0\" font-size=\"13\" text-anchor=\"middle\">Chat history</text><rect class=\"bx\" x=\"20\" y=\"120\" width=\"130\" height=\"32\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"141.0\" font-size=\"13\" text-anchor=\"middle\">Tool results</text><rect class=\"bx\" x=\"20\" y=\"162\" width=\"130\" height=\"32\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"183.0\" font-size=\"13\" text-anchor=\"middle\">Instructions</text><rect class=\"bx\" x=\"20\" y=\"204\" width=\"130\" height=\"32\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"225.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxg\" x=\"360\" y=\"36\" width=\"140\" height=\"32\" rx=\"10\"/><text class=\"tk\" x=\"430.0\" y=\"57.0\" font-size=\"13\" text-anchor=\"middle\">System rules</text><rect class=\"bxt\" x=\"360\" y=\"78\" width=\"140\" height=\"32\" rx=\"10\"/><text class=\"tk\" x=\"430.0\" y=\"99.0\" font-size=\"13\" text-anchor=\"middle\">Key docs</text><rect class=\"bxp\" x=\"360\" y=\"120\" width=\"140\" height=\"32\" rx=\"10\"/><text class=\"tk\" x=\"430.0\" y=\"141.0\" font-size=\"13\" text-anchor=\"middle\">Summary</text><rect class=\"bxt\" x=\"360\" y=\"162\" width=\"140\" height=\"32\" rx=\"10\"/><text class=\"tk\" x=\"430.0\" y=\"183.0\" font-size=\"13\" text-anchor=\"middle\">Recent turns</text><rect class=\"bxo\" x=\"360\" y=\"204\" width=\"140\" height=\"32\" rx=\"10\"/><text class=\"tk\" x=\"430.0\" y=\"225.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"158\" y1=\"136\" x2=\"182\" y2=\"136\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"190\" y=\"106\" width=\"130\" height=\"60\" rx=\"10\"/><text class=\"tk\" x=\"255\" y=\"131\" font-size=\"13\" text-anchor=\"middle\">Select</text><text class=\"tk\" x=\"255\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">trim, summarize</text><line class=\"ln\" x1=\"328\" y1=\"136\" x2=\"352\" y2=\"136\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"255\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">drop the rest</text><text class=\"ts\" x=\"260\" y=\"270\" font-size=\"11\" text-anchor=\"middle\">stable parts first, question last</text></svg>",
+ "diagram_caption": "You have far more than the model needs to see. Pick what it needs, shrink it, then order it.",
+ "worked": {
+  "title": "Fix a bot that got worse after a small change",
+  "steps": [
+   {
+    "say": "A bill-pay chat bot started to get late-fee answers wrong. It started when someone began to send the whole 60-page policy manual and the full chat history on every call. Start where you always start with a bad answer: read the exact context that the model got.",
+    "code": "rules        180 tokens\ndocs      41,000 tokens   (whole manual)\nhistory    6,200 tokens   (31 turns)\nquestion      25 tokens\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read it from top to bottom. The current fee rule sits deep in the middle of the manual. The manual also still holds the fee table of last year, so two fee rules clash. On a small test server, the local model did even worse. It had a window of 4,096 tokens, and Ollama cut most of the input, with no error."
+   },
+   {
+    "say": "Select. Retrieve the three policy sections that match the question, instead of the whole manual. Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there."
+   },
+   {
+    "say": "Trim and compact. Keep the last four turns word for word. Summarize the older 27 turns into four bullets. Tell the summarizer to keep the amounts and the reference number exactly."
+   },
+   {
+    "say": "Order and measure. Use the order from this lesson, with the question last, and log the counts again. The input is now about 50 times smaller.",
+    "code": "rules        180 tokens\ndocs         420 tokens   (3 sections)\nsummary       90 tokens\nrecent       160 tokens   (4 turns)\nquestion      25 tokens\ntotal        875 tokens\n",
+    "lang": "text"
+   },
+   {
+    "say": "Run the ten fee questions that you saved again, and check which section each answer used. Then add a token alert for each part. The next small change then shows up in your logs before customers notice it."
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "w04/context_builder.py",
+   "lang": "python",
+   "src": "# w04/context_builder.py\n# Build a context that fits a token budget, in a good order:\n# rules, top docs, a summary of older chat, recent turns, then the question last.\nfrom llm import chat\n\nBUDGET = 1500     # max input tokens we allow for this call (example number)\nKEEP_TURNS = 4    # recent messages kept word for word (even, so they start with a user turn)\n\nRULES = (\"You are a support assistant for a bill-payment app. Answer only from the docs. \"\n         \"If the docs do not cover the question, say so.\")\nDOCS = [  # (id, text), most relevant first, as a retriever would return them\n    (\"late-fees\", \"A late fee of $30 applies if the minimum payment is not received by the \"\n                  \"due date. One late fee per year can be waived on request.\"),\n    (\"autopay\", \"Autopay runs at 6 a.m. on the chosen date. If that date is a weekend, \"\n                \"it runs on the next business day.\"),\n    (\"refunds\", \"Duplicate payments are refunded to the original account within 5 business days.\"),\n]\nHISTORY = [\n    {\"role\": \"user\", \"content\": \"Hi, I set up autopay last month for my phone bill, ref BP-5521.\"},\n    {\"role\": \"assistant\", \"content\": \"Thanks. I see autopay set for the 15th of each month.\"},\n    {\"role\": \"user\", \"content\": \"The 15th was a Saturday and nothing ran that day.\"},\n    {\"role\": \"assistant\", \"content\": \"Autopay moves to the next business day when the date is a weekend.\"},\n    {\"role\": \"user\", \"content\": \"It ran on Monday the 17th, but my bill was due on the 16th.\"},\n    {\"role\": \"assistant\", \"content\": \"I understand. That can happen when the due date is a Sunday.\"},\n    {\"role\": \"user\", \"content\": \"Now I have a $30 late fee on my statement.\"},\n    {\"role\": \"assistant\", \"content\": \"I am sorry about that. Let me check the fee rules.\"},\n]\nQUESTION = \"Can you remove the late fee? I have never had one before.\"\n\n\ndef tokens(text):\n    return len(text) // 4  # rough: about 4 characters per token in English\n\n\ndef summarize(turns):\n    chat_text = \"\\n\".join(f\"{t['role']}: {t['content']}\" for t in turns)\n    ask = (\"Summarize this support chat in at most 4 bullets. Keep amounts, dates and \"\n           \"reference numbers exactly as written.\\n\\n\" + chat_text)\n    return chat([{\"role\": \"user\", \"content\": ask}])\n\n\ndef build_context(rules, docs, history, question):\n    recent, older = history[-KEEP_TURNS:], history[:-KEEP_TURNS]\n    summary = summarize(older) if older else \"\"\n    counts = {\"rules\": tokens(rules), \"docs\": 0, \"summary\": tokens(summary),\n              \"recent\": sum(tokens(t[\"content\"]) for t in recent), \"question\": tokens(question)}\n    kept = []\n    for doc_id, text in docs:  # add docs in order until the budget is full\n        if sum(counts.values()) + tokens(text) > BUDGET:\n            break\n        kept.append(f'<doc id=\"{doc_id}\">{text}</doc>')\n        counts[\"docs\"] += tokens(text)\n    system = rules + \"\\n\\n<docs>\\n\" + \"\\n\".join(kept) + \"\\n</docs>\"\n    if summary:\n        system += \"\\n\\n<earlier_chat>\\n\" + summary + \"\\n</earlier_chat>\"\n    print(\"tokens per part:\", counts, \"total:\", sum(counts.values()))\n    print(f\"{len(kept)}/{len(docs)} docs kept, {len(older)} old turns summarized\")\n    return system, recent + [{\"role\": \"user\", \"content\": question}]\n\n\nif __name__ == \"__main__\":\n    system, messages = build_context(RULES, DOCS, HISTORY, QUESTION)\n    print(chat(messages, system=system))\n",
+   "run": "uv run python w04/context_builder.py"
+  }
+ ],
+ "kotlin": "LangChain4j has chat memory classes that do the trim part. `MessageWindowChatMemory.withMaxMessages(10)` keeps the last N messages. `TokenWindowChatMemory` keeps what fits a token budget. You write the summary step yourself, the same way as in the Python code. In Quarkus LangChain4j, you set up memory per AI service. Check the current docs for the class names and config keys.",
+ "mistake": "A common mistake is to send the full chat history and every retrieved chunk on every call, because the window is big. Each call gets slower and costs more, and quality often drops. Give each part a budget, and keep the question last. Log what you send, so that you can read it when an answer goes wrong.",
+ "tie_in": "The context window behaves like the event history of a Temporal workflow. It has a size limit, and a long workflow calls continue-as-new to start fresh with a compact state. Compaction is the same move. A sub-agent is like a child workflow that returns a small result.",
+ "task": {
+  "title": "Build and break a context",
+  "steps": [
+   "Run `uv run python w04/context_builder.py` again, and read the answer.",
+   "Print `system` before the final call. Read the whole context yourself, from top to bottom.",
+   "Check that the summary kept `BP-5521` and the dates exactly as written.",
+   "Lower `BUDGET` step by step until docs start to drop from the end of the list.",
+   "Move `late-fees` to the end of `DOCS`, and lower the budget until it drops. What does the bot say now?",
+   "Put the budget back. Add a fourth doc with an outdated rule: a $25 late fee from a 2024 policy. Does the answer change?",
+   "Write a one-line rule for your docs that prevents that clash.",
+   "Commit your work: `git add -A && git commit -m \"w04d4\"`."
+  ],
+  "hints": [
+   "If the summary changes an amount or drops the reference, make the summary instruction stricter.",
+   "With the late-fees doc gone, a good bot says that the docs do not cover it. A bad bot invents a rule."
+  ],
+  "done_when": "You can explain where each part of the final context came from, and why it sits in that position."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 to 4 sentences how context engineering differs from prompt engineering. Mention context rot and the order you use.",
+  "answer": "Prompt engineering is about the words of the instructions. Context engineering decides everything that the model sees on each call, from the examples to the chat history. Recall drops as the context grows, so the goal is the smallest set of relevant tokens. I put the stable parts first for the cache and the question last, and I trim or summarize the rest in code."
+ },
+ "recap": [
+  "Context engineering decides what the model sees on each call, and in what order.",
+  "Every token spends attention, so aim for the smallest set of relevant tokens.",
+  "A made-up fact or a clash between documents can mislead every later turn.",
+  "Stable parts go first and the question goes last. This order helps both the cache and the quality.",
+  "Trim in code with rules that you can test. Summaries must keep exact facts word for word.",
+  "Measure tokens per part, and raise the context length of Ollama for long inputs.",
+  "Your coding assistant has a context too. Keep its rules short, delete old guides, and start a new chat for a new task."
+ ],
+ "check": [
+  {
+   "q": "Your agent has 60 tools and often picks the wrong one. What is the most likely fix?",
+   "options": [
+    "Raise max_tokens, so it can think about each tool",
+    "Give it only the tools that fit the current task",
+    "Add a line that tells it to choose tools carefully",
+    "Move to a model with a bigger context window"
+   ],
+   "answer": 1,
+   "why": "Too many tools confuse the model, and a smaller, relevant tool set improves selection."
+  },
+  {
+   "q": "You put the date of today and the name of the user at the top of the system prompt, and rebuild it on every call. What do you lose?",
+   "options": [
+    "Cache hits, because the start of the prompt changes each call",
+    "Nothing, because the model needs the date on every call",
+    "Tool calls, because the tool list must come before any user data",
+    "Streaming, because a changed system prompt cannot stream"
+   ],
+   "answer": 0,
+   "why": "A cache hit needs an identical prefix, so facts that change belong later in the context."
+  },
+  {
+   "q": "A long support chat must keep the exact refund amount from turn 3 of 80. Which approach is safest?",
+   "options": [
+    "Summarize the 80 turns into one paragraph after each reply",
+    "Trust the model to remember it, since it is in the history",
+    "Switch to a model with a bigger window, so no turn is ever cut",
+    "Store every turn, and fetch the exact turn when you need it"
+   ],
+   "answer": 3,
+   "why": "Summaries blur exact early details, so fetch them from the record instead."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Your own trim and summary code teaches the idea. In production, the Claude API can do part of it on the server. Feature names change, so check [the context editing docs](https://platform.claude.com/docs/en/build-with-claude/context-editing) before you use them.\n\n- Old tool results: once the input passes a threshold, the server removes old tool results from what the model sees. By default, it keeps the last 3 tool uses. Your client still keeps the full history.\n- Old thinking blocks: the server can clear them in the same way.\n- Server-side compaction: the server summarizes the conversation near the limit. [Anthropic calls it](https://platform.claude.com/docs/en/build-with-claude/context-editing) \"the primary strategy\" for most uses.\n- A memory tool: Claude writes notes to files outside the window. Claude gets a warning before the server clears old context, so it can save what matters first.\n\nTwo cautions apply:\n\n- A clear changes the prompt, so the cache is invalid from that point on.\n- Compaction is a poor fit for exact recall of early details, or for exact state across many variables.\n\n[Anthropic also gives advice](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) on the system prompt itself. It describes a \"Goldilocks zone\" between two failures:\n\n- Too specific: hard-coded, brittle logic that breaks on the first case that you did not foresee.\n- Too vague: no concrete signals, or an assumption that the model shares context that it lacks.\n\nIts advice is to start minimal and test. Then add instructions only for the failures that you observe. It adds that \"minimal does not necessarily mean short.\"\n\nNow the interview question: \"What is context engineering, and how is it different from prompt engineering?\" A strong answer has three parts:\n\n- Prompt engineering is the wording. Context engineering decides everything that the model sees on each turn, from the system prompt to tool results and memory.\n- Recall drops as the context grows, so the goal is the smallest set of high-signal tokens.\n- The techniques are concrete, such as just-in-time retrieval and compaction. A cache-friendly order keeps it cheap.\n\nAdd one real example. [The tool-count result of Breunig](https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html) works well: a small model failed with 46 tools and succeeded with 19. Then add the counterweight from [UiPath](https://engineering.uipath.com/enterprise-case-classification-agent-support-ticket-routing-with-ai-de5c822d8153), where a cut of the input hurt accuracy. That shows that you aim for relevant context. The least context is a different goal."
+ },
+ "sources": [
+  {
+   "title": "Effective context engineering for AI agents, Anthropic",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  {
+   "title": "How to fix your context, Drew Breunig",
+   "url": "https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html"
+  },
+  {
+   "title": "Context rot, Chroma",
+   "url": "https://www.trychroma.com/research/context-rot"
+  },
+  {
+   "title": "Context editing, Claude docs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+  },
+  {
+   "title": "How Claude remembers your project, Claude Code docs",
+   "url": "https://code.claude.com/docs/en/memory"
+  },
+  {
+   "title": "Best practices for Claude Code",
+   "url": "https://code.claude.com/docs/en/best-practices"
+  }
+ ],
+ "before": [
+  {
+   "id": "w02d3",
+   "idea": "The context window is the most tokens that a model can handle in one call. Answers can get worse as the prompt grows, even when it fits. This is context rot."
+  },
+  {
+   "id": "w02d5",
+   "idea": "Attention is the step where each token looks at the other tokens. It mixes in information from the ones that matter to it."
+  },
+  {
+   "id": "w03d6",
+   "idea": "With prompt caching, the provider keeps the processed start of a prompt for a few minutes. A repeat call with the same start costs less."
+  },
+  {
+   "id": "w01d5",
+   "idea": "A tool is a function that you describe to the model, so that it can ask your code to run it. An agent is a model that does this in a loop until a task is done."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "What the model gets in one call",
+   "Why more text can give a worse answer",
+   "How to choose the pages and shorten the chat",
+   "Which order helps the model and the cache",
+   "How to find a call with too little or too much",
+   "How to repair the context of your coding assistant",
+   "How much of this work your program needs",
+   "Which rules to check each time"
+  ],
+  "steps": [
+   {
+    "t": "One text for each call",
+    "sec": 0,
+    "b": "A customer writes a question in the support chat of the bill app. The app puts a new text together, and sends it to the model. The full manual is in that text, and the wrong fee comes back.",
+    "c": [
+     "warn",
+     "The trap",
+     "The model did not change. The text of the call did."
+    ]
+   },
+   {
+    "t": "More text, worse answers",
+    "sec": 1,
+    "b": "The manual has two fee pages, and nothing says which one is true now. In ten tries, six answers give the old fee. And in 41,000 tokens, each line gets only a little attention.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Each token costs money, and it takes attention from the line that matters."
+    ]
+   },
+   {
+    "t": "Choose, then shorten",
+    "sec": 2,
+    "b": "Grace adds a search between the manual and the app. Only three pages leave the manual now, and one of them has the new fee. The database keeps the full chat, and a short summary goes to the model.",
+    "c": [
+     "tip",
+     "Tip",
+     "Tell the summarizer to keep amounts, dates and reference numbers word for word."
+    ]
+   },
+   {
+    "t": "The question goes last",
+    "sec": 3,
+    "b": "The app now builds the text in one fixed order. The instructions are at the top, so the server can use its work again. The part that is new each time, the question, stands at the end. Ten tries later, each answer has the right fee.",
+    "c": [
+     "next",
+     "Rule",
+     "Stable parts first, the question last."
+    ]
+   },
+   {
+    "t": "Too little or too much",
+    "sec": 4,
+    "b": "Without the fee page, the model has no amount to read. So the code of Grace counts the tokens of each part before the call. The numbers go to a log, and an alarm tells her when one part jumps.",
+    "c": [
+     "next",
+     "Rule",
+     "Give each part a budget, and log what you send."
+    ]
+   },
+   {
+    "t": "Your coding assistant",
+    "sec": 5,
+    "b": "Grace also has a context on her own laptop, in Claude Code. It holds her project rules, and an old guide that says something else. She removes the guide, and starts a new chat with two files.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep the project rules short, and delete each old guide."
+    ]
+   },
+   {
+    "t": "When do you need this?",
+    "sec": 6,
+    "b": "A short text that never changes needs only good instructions. When pages and messages change each time, your code must choose them. When a task runs for an hour, a summary replaces the old steps. The model also writes notes to a file, and reads them again later.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Keep in the context only what the next step needs."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
+    "b": "A customer reports a wrong answer, and Grace opens the log of that call. She finds the old page between the instructions and the question. So she repairs the manual first, and leaves the instructions alone.",
+    "c": [
+     "next",
+     "Rule",
+     "Read the full text first. Change the instructions later."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w04d4-concept",
+ "lead": "The support chat of a bill app gave the right late fee last month. Today it gives the fee of last year, with the same model. Only the text that your code sends to the model changed."
+}

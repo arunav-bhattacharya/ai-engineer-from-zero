@@ -1,0 +1,352 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.632
+In a shop, a customer pays by card, and the card machine says no.
+
+00:00:05.332 --> 00:00:10.282
+So the customer opens the help of your card app and types: my card got rejected.
+
+00:00:10.982 --> 00:00:15.227
+The search looks for these words on each help page, and it goes past the right one.
+
+00:00:15.927 --> 00:00:20.425
+That page says payment declined. It means the same, but it uses other words.
+
+00:00:21.125 --> 00:00:25.038
+So the app shows no results, and the customer stands there without help.
+
+00:00:25.738 --> 00:00:30.478
+An embedding repairs this: it is a list of numbers that stands for the meaning of a text.
+
+00:00:31.178 --> 00:00:36.326
+In this video, text becomes numbers, a search uses them, and you see when it finds a wrong page.
+
+00:00:38.526 --> 00:00:41.510
+Emma is a developer, and her team builds such a card app.
+
+00:00:42.210 --> 00:00:45.893
+This morning, an issue about this customer waits for her on GitHub.
+
+00:00:46.593 --> 00:00:50.779
+Emma types the words of the customer, and she sees zero results too.
+
+00:00:51.479 --> 00:00:55.884
+But the app has a help page for this problem, and its title is payment declined.
+
+00:00:56.584 --> 00:00:58.506
+Why does the search not find this page?
+
+00:01:00.706 --> 00:01:02.821
+Emma opens the code of the search.
+
+00:01:03.521 --> 00:01:07.477
+It asks the database for pages that have all the important words of the customer.
+
+00:01:08.177 --> 00:01:10.400
+The customer wrote card, rejected and shop.
+
+00:01:11.100 --> 00:01:13.786
+But the page says payment, declined and store.
+
+00:01:14.486 --> 00:01:18.560
+Here, rejected and declined mean the same, but their letters are different.
+
+00:01:19.260 --> 00:01:22.859
+Emma can write a list of such words, but each new customer uses other ones.
+
+00:01:23.559 --> 00:01:25.256
+She needs a search that compares the meaning.
+
+00:01:27.456 --> 00:01:30.481
+In a supermarket, a clerk solves the same problem.
+
+00:01:31.181 --> 00:01:35.038
+Emma wants to bake a cake, but she does not know the name of one product.
+
+00:01:35.738 --> 00:01:39.601
+In the app of the supermarket she types: powder that makes a cake rise.
+
+00:01:40.301 --> 00:01:44.331
+The app finds nothing, because no product has this name.
+
+00:01:45.031 --> 00:01:47.136
+So she asks a clerk in the supermarket.
+
+00:01:47.836 --> 00:01:51.346
+The clerk understands what she wants to do, and walks with her to a shelf.
+
+00:01:52.046 --> 00:01:55.330
+The baking powder stands there, next to the flour and the yeast.
+
+00:01:57.530 --> 00:01:59.342
+How does the clerk find it without the name?
+
+00:02:00.042 --> 00:02:03.288
+Each product has a place, and this place follows from its use.
+
+00:02:03.988 --> 00:02:08.330
+Flour, yeast and baking powder are for baking, so they stand near each other.
+
+00:02:09.030 --> 00:02:12.019
+Soap has another use, so it stands in another aisle.
+
+00:02:12.719 --> 00:02:17.559
+Three numbers give the place of the baking powder: aisle four, shelf two, meter three.
+
+00:02:18.259 --> 00:02:21.725
+So the clerk needs only the use, and then the place is clear.
+
+00:02:23.925 --> 00:02:28.183
+Texts can have places too, and the place of a text is a list of numbers.
+
+00:02:28.883 --> 00:02:31.089
+The name of this list is embedding.
+
+00:02:31.789 --> 00:02:34.733
+The program that makes the list is an embedding model.
+
+00:02:35.433 --> 00:02:39.227
+It reads a text and gives back numbers, and it writes no words.
+
+00:02:39.927 --> 00:02:43.272
+Emma takes a small free model, and it runs on her own laptop.
+
+00:02:43.972 --> 00:02:48.929
+A shelf needs three numbers, but this model gives seven hundred sixty-eight for each text.
+
+00:02:49.629 --> 00:02:53.778
+Think of the supermarket: the text is like the product, and the model is like the clerk.
+
+00:02:55.978 --> 00:02:59.023
+First, Emma gives each help page to the embedding model.
+
+00:02:59.723 --> 00:03:02.597
+For each page, the model gives back one list of numbers.
+
+00:03:03.297 --> 00:03:07.351
+She saves each list, so she does this work only one time.
+
+00:03:08.051 --> 00:03:10.314
+Now each page has a place on a map.
+
+00:03:11.014 --> 00:03:15.121
+The page about your bill and the page about your statement stand near each other.
+
+00:03:15.821 --> 00:03:20.066
+This map is flat, so it shows only a part of the seven hundred sixty-eight numbers.
+
+00:03:22.266 --> 00:03:24.660
+Emma tries the search with the words of the customer.
+
+00:03:25.360 --> 00:03:28.687
+The same model reads the question and gives back its numbers.
+
+00:03:29.387 --> 00:03:31.950
+So the question has a place on the same map.
+
+00:03:32.650 --> 00:03:35.545
+The search looks for the page that is nearest to the question.
+
+00:03:36.245 --> 00:03:38.480
+It is the page payment declined.
+
+00:03:39.180 --> 00:03:44.688
+Each page gets a score, and a high score means near: this page has zero point six five.
+
+00:03:45.388 --> 00:03:50.549
+The page about a new card gets zero point six, and the page about passwords zero point four five.
+
+00:03:51.249 --> 00:03:54.828
+The important words are all different, but the right page comes first.
+
+00:03:57.028 --> 00:03:59.300
+How does a program measure this score?
+
+00:04:00.000 --> 00:04:03.221
+Take only two numbers for each text, because we can draw them.
+
+00:04:03.921 --> 00:04:08.618
+The first text has the numbers one and two, and the second has three and four.
+
+00:04:09.318 --> 00:04:11.444
+Draw an arrow from zero to each of them.
+
+00:04:12.144 --> 00:04:16.282
+The two arrows point almost the same way, so the angle between them is small.
+
+00:04:16.982 --> 00:04:20.502
+A formula with the name cosine changes this angle into a score.
+
+00:04:21.202 --> 00:04:25.970
+A score of one means the same direction, and these two arrows get zero point nine eight.
+
+00:04:26.670 --> 00:04:29.853
+The same formula works for lists of seven hundred sixty-eight numbers.
+
+00:04:32.053 --> 00:04:34.505
+Who decides which texts stand near each other?
+
+00:04:35.205 --> 00:04:38.532
+The makers of the embedding model collected many pairs of texts.
+
+00:04:39.232 --> 00:04:43.031
+The two texts of a pair belong together, such as a question and its answer.
+
+00:04:43.731 --> 00:04:47.766
+Then they trained the model: a program changed its numbers again and again.
+
+00:04:48.466 --> 00:04:52.982
+Each change moves the two texts of a pair closer, and it pushes other texts away.
+
+00:04:53.682 --> 00:04:57.655
+After millions of pairs, texts that people use in similar ways are near each other.
+
+00:04:59.855 --> 00:05:03.378
+The model reads the whole sentence, because one word can mean two things.
+
+00:05:04.078 --> 00:05:07.856
+A bank can be the side of a river, or a company that keeps your money.
+
+00:05:08.556 --> 00:05:12.507
+Emma compares two sentences with this one: I opened a savings account.
+
+00:05:13.207 --> 00:05:16.853
+The sentence about the bank account gets zero point nine two.
+
+00:05:17.553 --> 00:05:22.499
+The sentence about the river bank gets zero point six seven, although it has the same word.
+
+00:05:23.199 --> 00:05:27.180
+Even this wrong sentence is not near zero, so compare the scores with each other.
+
+00:05:29.380 --> 00:05:32.789
+Now Emma can repair the search, and the job has four questions.
+
+00:05:33.489 --> 00:05:36.425
+Question one: where do the numbers of the pages go?
+
+00:05:37.125 --> 00:05:42.106
+The help pages are in a table of the database, so Emma adds one column to this table.
+
+00:05:42.806 --> 00:05:48.110
+The database is Postgres, and a free extra with the name pgvector can store such lists.
+
+00:05:48.810 --> 00:05:51.446
+Question two: how do the numbers get into the column?
+
+00:05:52.146 --> 00:05:56.306
+Emma writes a short script that gives each page to the model and saves the list.
+
+00:05:57.006 --> 00:06:00.365
+She starts it in her terminal, and all six pages get their numbers.
+
+00:06:02.565 --> 00:06:05.712
+Question three: how does the search find the nearest page?
+
+00:06:06.412 --> 00:06:11.021
+Emma changes the query. A query is a line of code that asks the database for something.
+
+00:06:11.721 --> 00:06:16.081
+The old line compares words, and the new line puts the page with the highest score first.
+
+00:06:16.781 --> 00:06:20.485
+The first page is now payment declined, the page that the customer needs.
+
+00:06:21.185 --> 00:06:24.868
+Question four: does the new search work, and how does it stay correct?
+
+00:06:25.568 --> 00:06:29.368
+Emma writes a test: the words of the customer must find this page.
+
+00:06:30.068 --> 00:06:35.088
+The test passes, so she opens a pull request, and a teammate reads her change on GitHub.
+
+00:06:37.288 --> 00:06:41.084
+Can Emma trust each high score? She scores two pairs of sentences.
+
+00:06:41.784 --> 00:06:46.968
+My payment went through, and my payment did not go through: this pair gets zero point nine eight.
+
+00:06:47.668 --> 00:06:49.604
+But the two sentences mean the opposite.
+
+00:06:50.304 --> 00:06:55.167
+Pay my bill, and settle my card balance: this pair gets only zero point seven six.
+
+00:06:55.867 --> 00:06:57.680
+But these two sentences mean the same.
+
+00:06:58.380 --> 00:07:01.671
+So a high score tells her that two texts have the same topic.
+
+00:07:02.371 --> 00:07:07.169
+It does not promise the same meaning, but for a help search, the same topic is often enough.
+
+00:07:09.369 --> 00:07:12.880
+Not each search needs embeddings, so ask three questions first.
+
+00:07:13.580 --> 00:07:16.321
+Do people type an exact code, such as a payment number?
+
+00:07:17.021 --> 00:07:20.865
+If yes, a search by words is better, because it finds the exact code.
+
+00:07:21.565 --> 00:07:23.884
+Do people describe a thing in their own words?
+
+00:07:24.584 --> 00:07:27.662
+If yes, use embeddings, as Emma does for the help pages.
+
+00:07:28.362 --> 00:07:29.727
+Do your users do both?
+
+00:07:30.427 --> 00:07:34.553
+If yes, use the two searches together, and the lesson Hybrid search shows how.
+
+00:07:36.753 --> 00:07:41.321
+Embeddings give wrong results with no error message, so follow a few rules.
+
+00:07:42.021 --> 00:07:44.939
+Use the same model for the pages and for the questions.
+
+00:07:45.639 --> 00:07:50.112
+Save the name of the model next to the numbers, so you know which model made them.
+
+00:07:50.812 --> 00:07:53.846
+When the text of a page changes, make its numbers again.
+
+00:07:54.546 --> 00:07:58.706
+Test the search with real questions, and write down the right page for each one.
+
+00:07:59.406 --> 00:08:03.793
+Do not mix the numbers of two models, because each model has its own map.
+
+00:08:04.493 --> 00:08:09.277
+Do not copy a lowest score from a blog, because each model gives other scores.
+
+00:08:09.977 --> 00:08:13.506
+Do not trust a score for the word not, or for an amount of money.
+
+00:08:14.206 --> 00:08:18.748
+And do not send private texts to a model on the internet before your company says yes.
+
+00:08:20.948 --> 00:08:22.881
+Look at the whole picture one more time.
+
+00:08:23.581 --> 00:08:28.043
+The embedding model turns each help page into numbers, and the database saves them.
+
+00:08:28.743 --> 00:08:32.253
+When a customer asks, the same model turns the question into numbers.
+
+00:08:32.953 --> 00:08:36.187
+The database finds the nearest page, and the app shows it.
+
+00:08:36.887 --> 00:08:40.948
+So the customer finds the page with other words, and Emma closes the issue.
+
+00:08:41.648 --> 00:08:45.965
+Now take one text from your own project, and write two questions that it answers.
+
+00:08:46.665 --> 00:08:50.617
+Score both questions with a local model, and see which one is nearer to the text.

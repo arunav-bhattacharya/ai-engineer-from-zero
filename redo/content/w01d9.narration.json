@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "One refund ticket in five",
+   "text": "Kate paid a bill twice, and she writes to the company Pay River: please send one back. A ticket bot reads her message and gives it the wrong label. So her ticket goes to the wrong place, and she waits.\n\nShe is not alone. The bot puts one refund ticket in five under the wrong label.\n\nA teammate has an idea: train a model on our old tickets. That is the slowest fix, and the most expensive one. So what do you fix first, and when is training the right answer? Keep that question in mind."
+  },
+  {
+   "title": "A wrong label",
+   "text": "You have three tools, and each one changes something different. The prompt changes what you send to the model. RAG changes what the model can read, because your code finds the right text and adds it to the call. Fine-tuning changes the model itself, because you train it a little more on your own examples.\n\nBefore you use any of them, write an eval. An eval is a set of test tickets with the right labels, and it gives each fix a score. Without it, you cannot know if a change helped.\n\nThen start with the prompt. Give a clear rule for each label, with a reason and an example. This takes minutes, and it often repairs a wrong label with no training.\n\nFine-tuning also has a hidden cost. When the vendor replaces the model, you must train again. So fix the problem in the cheapest place first."
+  },
+  {
+   "title": "Facts and habits",
+   "text": "Now the late fee at Pay River changes, from thirty-five dollars to twenty-five. Pause, and make a guess. Is training a good way to teach the bot the new fee?\n\nNo. The fee is a fact, and facts change. With RAG, you edit one document, and the next answer has the new fee. After training, the old fee can still come out of the model, and each change needs a new training run.\n\nThe label of Kate is different. It is a habit, a pattern that the bot needs in every reply. A fixed set of labels, a format and a tone are habits. Training can teach a habit.\n\nBut the prompt comes first here too. Train only when the eval still shows a gap after a better prompt.\n\nRAG changes what the model knows. Fine-tuning changes how it behaves."
+  },
+  {
+   "title": "Open weights or closed",
+   "text": "To train a model yourself, you need its weights, the numbers that it learned. An open model gives you those weights as a file on your own disk. A closed model runs only on the servers of its vendor, and your code reaches it over the network.\n\nMany people say open source for each model that they can download. The official definition asks for more. The release must also share the code, and enough detail about the training data. So this course says open weights.\n\nA download is also not always free to use in a product. Some licenses let you change the model and sell your product, if you keep the notices. Others add limits. One well-known model needs a separate license above seven hundred million users a month.\n\nSo read the license before you build a product on a model."
+  },
+  {
+   "title": "Data, cost and control",
+   "text": "Now you can use both kinds of model for the tickets. Which one fits?\n\nStart with quality. One research group compared the best models of each kind. On average, the open ones were about four months behind. For a small and clear job, such as labels on tickets, that often does not matter. Your own eval decides.\n\nThen ask where the data goes. With an open model on your machine, the message of Kate never leaves it. A closed model reads the message at the vendor.\n\nNext, ask how the cost grows. Your own hardware costs money at the start, and then each token is cheap. A vendor bills you for each token. The vendor can also retire its model, but you keep your own file.\n\nMany teams use both. They use a closed model where quality matters most, and an open one where data must stay inside."
+  },
+  {
+   "title": "Memory is the price",
+   "text": "The open model has one more price, and that is memory. The weights must fit, and so must the working data of the model.\n\nThe first rule is a small multiplication. Take a model with eight billion weights. At two bytes for each weight, it needs sixteen gigabytes. At four bits, which is half a byte, it needs only four. The smaller form loses some quality, so run your eval on the form that you plan to ship.\n\nThe working data comes on top. The model keeps notes about each token that it read, and these notes grow with the length of the text. For an example model of this size, a very long text adds about seventeen gigabytes. That is more than the model itself.\n\nA Mac with thirty-two gigabytes gives about twenty-seven of them to the graphics processor. So count the weights and the text together. Both must fit."
+  },
+  {
+   "title": "What to remember",
+   "text": "For the ticket of Kate, fix the prompt first, and let an eval give the score. Training comes last, and only for a habit that the prompt did not repair.\n\nPut facts in a document, and let RAG find them. Read the license before you use an open model in a product. And count the memory for the weights and for the text.\n\nNow go to the page. Write three refund tickets, add one clear rule to the prompt, and compare the labels before and after."
+  }
+ ]
+}

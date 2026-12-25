@@ -1,0 +1,457 @@
+{
+ "id": "pyd1",
+ "title": "Reading Python as a Kotlin developer",
+ "minutes": 40,
+ "goal": "By the end, you can write small Python functions with defaults, keyword arguments, f-strings, None checks and loops, and test them in the REPL.",
+ "guess": {
+  "q": "In Python, you write `amount = 0.0` and then `if amount: print(\"paid\")`. What happens?",
+  "options": [
+   "It prints paid, because the variable exists",
+   "Nothing prints, because 0.0 counts as false",
+   "TypeError, because a float is not a bool",
+   "SyntaxError, because if needs parentheses"
+  ],
+  "answer": 1,
+  "why": "Python lets any value stand in a condition. Zero, empty text, empty collections and None all count as false. So here, `if amount:` means \"if amount is not zero\"."
+ },
+ "terms": [
+  {
+   "term": "REPL",
+   "plain": "Read-eval-print loop: the interactive Python prompt (`>>>`). You type one line, Python runs it, and you see the result at once."
+  },
+  {
+   "term": "Block",
+   "plain": "The lines that belong to an `if`, a `for` or a `def`. Python marks them with indentation. It has no braces."
+  },
+  {
+   "term": "Truthy and falsy",
+   "plain": "In a condition, every value counts as true or false. Zero, empty things and None are falsy."
+  },
+  {
+   "term": "Keyword argument",
+   "plain": "An argument that you pass by name, such as `rate=0.05`. The order of keyword arguments does not matter."
+  },
+  {
+   "term": "f-string",
+   "plain": "A string with an `f` in front, such as `f\"{name} owes {amount}\"`. Python fills in the values."
+  },
+  {
+   "term": "None",
+   "plain": "The Python value for \"nothing here\". It is the same idea as `null` in Kotlin."
+  },
+  {
+   "term": "Raise",
+   "plain": "The Python word for throw. `raise ValueError(\"bad amount\")` throws an error, and `\"1\" + 1` raises a `TypeError`."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Blocks without braces",
+   "q": "The file has no braces and no types. Where are its rules?",
+   "body": "Victor writes Kotlin, and a teammate asks him to review a small Python file. The file works out the late fee of a bill. He sees no braces, no `val`, no types and no `main` function, but the tests pass.\n\nPython has rules. They are few, and Python applies them strictly. Victor already knows how to program, so he only has to learn how to read a few things in a new way.\n\nPython runs a file from top to bottom, one line after another. You do not need a class or a `main` function. A file with one `print` line (the Python `println`) is a complete program.\n\nThe largest change is the block. A colon opens a block, and the lines indented under it belong to it. The block ends when the indent goes back. Use 4 spaces, and never mix tabs and spaces. VS Code does this for you. Lines do not end with semicolons.\n\n```python\ndef late_fee(balance, days_late, rate=0.015, cap=25.0):\n    if days_late <= 0:\n        return 0.0                 # inside the if block\n    fee = balance * rate           # after the if block\n    return round(min(fee, cap), 2)\n```\n\n**Indentation is part of the code: the indent decides which lines belong to a block.**\n\n| | Kotlin | Python |\n|---|---|---|\n| Block | `{ }` | A colon and an indent |\n| Comment | `//` | `#` |\n| Function name | `lateFee` | `late_fee` (snake_case) |\n| Constant | `const val MAX_TRIES` | `MAX_TRIES`, only a habit: nothing enforces it |",
+   "refs": [
+    {
+     "title": "Using the Python interpreter (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/interpreter.html",
+     "kind": "docs"
+    }
+   ],
+   "next": "Nobody writes a type. Does Python check types at all?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.9"
+  },
+  {
+   "h": "Types live on values",
+   "q": "Nobody writes a type. Does Python check types at all?",
+   "body": "Python checks types, but only when a line runs. A name has no type, and a value has one.\n\n- Python has no `val` or `var`. You write `total = 120`, and the name now points at that value.\n- Every name acts like a `var`. Later, the same name can point at text.\n- A value never changes its type without an order from you. So `\"1\" + 1` raises a `TypeError`. To raise is the Python word for to throw.\n\nNumbers hold a few surprises for a Kotlin developer:\n\n| You write | Python gives | Kotlin |\n|---|---|---|\n| `7 / 2` | `3.5`: `/` always gives a float, the Python `Double` | `3` |\n| `7 // 2` | `3`: whole-number division | `7 / 2` |\n| `-7 // 2` | `-4`: `//` rounds down | `-7 / 2` is `-3` |\n\nTwo stars mean power: `2 ** 10` is `1024`.",
+   "refs": [
+    {
+     "title": "Facts and myths about Python names and values (Ned Batchelder)",
+     "url": "https://nedbatchelder.com/text/names.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Your first REPL session",
+    "minutes": 4,
+    "steps": [
+     "In Terminal, go to the course repo: `cd ~/code/ai-from-zero-labs`.",
+     "Start the REPL with `uv run python`. You get Python 3.13 from the `.venv` of the project and a `>>>` prompt.",
+     "Type each line below by hand. Do not paste: the typing is the practice.",
+     "Leave the REPL with `exit` or Ctrl+D."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> 7 / 2\n3.5\n>>> 7 // 2\n3\n>>> 2 ** 10\n1024\n>>> total = 120\n>>> total = \"paid\"\n>>> total\n'paid'\n>>> type(total)\n<class 'str'>\n>>> \"1\" + 1\nTraceback (most recent call last):\n  ...\nTypeError: can only concatenate str (not \"int\") to str\n",
+     "run": "uv run python"
+    },
+    "expect": "`3.5`, `3`, `1024`, then `'paid'` and `<class 'str'>`. The last line ends with `TypeError: can only concatenate str (not \"int\") to str`. Python 3.13 also prints the file and line above it, marked `<python-input-...>`."
+   },
+   "next": "Two settings are both numbers. How does Python tell them apart?",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "8.9"
+  },
+  {
+   "h": "Arguments with a name",
+   "q": "Two settings are both numbers. How does Python tell them apart?",
+   "body": "The late fee has two settings: a rate and a cap. Python has defaults and named arguments, as Kotlin has. A named argument is called a keyword argument here, and lab code uses it all the time.\n\nA function starts with `def`, then the name, the parameters and a colon. `return` sends a value back. A function with no `return` gives back `None`, as a Kotlin function returns `Unit`.\n\nWith `def late_fee(balance, days_late, rate=0.015, cap=25.0):`, all of these calls work:\n\n- `late_fee(400.0, 3)` passes both values by position.\n- `late_fee(400.0, 3, rate=0.05)` changes one default by name.\n- `late_fee(days_late=10, balance=2000.0)` uses names, so the order is free.\n\nNow the trap. A caller writes `late_fee(400.0, 3, 25.0)`, and 25 is meant as the cap. But the third place is the rate. Nothing complains, and the fee is wrong.\n\nA bare `*` in the parameter list repairs this. Every parameter after it is keyword-only. With `def f(a, *, rate=0.015)`, callers must write `rate=`, and `f(100, 0.05)` raises a `TypeError`. Kotlin has no such rule. Library APIs work this way, such as the model client that you call later in the course: `client.messages.create(model=..., max_tokens=...)`.\n\nThe first line inside a function can be a string in triple quotes. It is the docstring, the documentation of the function, and `help()` shows it.",
+   "refs": [
+    {
+     "title": "Default argument values (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values",
+     "kind": "docs"
+    },
+    {
+     "title": "Keyword-only arguments (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html#keyword-only-arguments",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Call one function four ways",
+    "minutes": 4,
+    "steps": [
+     "Open `pya/late_fee.py` in VS Code (`code .` from the repo root opens the repo). Read the function and the four calls.",
+     "Run `uv run python pya/late_fee.py`.",
+     "Add a fifth line by hand: `print(late_fee(400.0))`. Run the file again, and read the last line of the error.",
+     "Change that line to `print(late_fee(400.0, 3, cap=5.0))`, and run it once more."
+    ],
+    "expect": "Four lines: `6.0`, `20.0`, `25.0` and `0.0`. With the fifth line, you get `TypeError: late_fee() missing 1 required positional argument: 'days_late'`. With `cap=5.0`, the last line prints `5.0`, because 6.0 is above the cap."
+   },
+   "next": "The fee is a number. How does it become text for a customer?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.9"
+  },
+  {
+   "h": "Text and exact money",
+   "q": "The fee is a number. How does it become text for a customer?",
+   "body": "The function gives `6.0`, and the customer must read \"Asha owes $84.20\". The f-string does this. It is the string template of Python.\n\nPut `f` before the quotes, and write any expression inside `{}`: `f\"{name} owes {amount}\"`. After a colon, you can add a format:\n\n- `f\"{amount:,.2f}\"` gives `1,234.50`: commas and two decimals.\n- `f\"{name:<10}\"` pads to 10 characters, aligned left. `>` aligns right.\n- `f\"{amount=}\"` prints the expression and its value, for a quick debug.\n\nOther facts about strings:\n\n- Single and double quotes mean the same thing. Pick one style, and keep it. Triple quotes give a string over several lines, as in Kotlin.\n- Python has no `Char` type, so `'a'` is a string of length 1.\n- `.strip()` is `trim()`. `.lower()`, `.upper()` and `.title()` change the case.\n- `.split()` breaks text into a list of words. `.replace()` and `.startswith()` work as in Kotlin.\n- `len(text)` gives the length, and it also works on lists and dicts. `\"co\" in text` looks for a substring.\n- A string never changes in place. Write `name = name.upper()` to keep the result.\n\nThe Python `float` is the same binary double as the Kotlin `Double`, so `0.1 + 0.2` is not exactly `0.3`. For real money, use `Decimal`, the cousin of `BigDecimal`:\n\n1. Load it with `from decimal import Decimal`.\n2. Build it from text, such as `Decimal(\"0.10\")`. `Decimal(0.1)` copies the tiny error of the float, and gives `0.1000000000000000055511...`.\n\nThe small examples in this lesson use floats to stay short.",
+   "refs": [
+    {
+     "title": "Formatted string literals (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals",
+     "kind": "docs"
+    },
+    {
+     "title": "decimal: fixed point arithmetic (Python docs)",
+     "url": "https://docs.python.org/3/library/decimal.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Format money in the REPL",
+    "minutes": 4,
+    "steps": [
+     "Start the REPL again with `uv run python` from the repo root.",
+     "Type the lines below by hand.",
+     "Now try one line of your own: print `Asha owes $84.20` from `name = \"Asha\"` and `amount = 84.2`."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> amount = 1234.5\n>>> f\"${amount:,.2f}\"\n'$1,234.50'\n>>> f\"{amount=}\"\n'amount=1234.5'\n>>> biller = \"  power co  \"\n>>> biller.strip().title()\n'Power Co'\n>>> \"co\" in biller\nTrue\n>>> 0.1 + 0.2\n0.30000000000000004\n>>> from decimal import Decimal\n>>> Decimal(\"0.10\") + Decimal(\"0.20\")\nDecimal('0.30')\n",
+     "run": "uv run python"
+    },
+    "expect": "`'$1,234.50'`, `'amount=1234.5'`, `'Power Co'`, `True`, then `0.30000000000000004` for the float sum and `Decimal('0.30')` for the Decimal sum. Your own line is `f\"{name} owes ${amount:.2f}\"`."
+   },
+   "next": "A bill has a fee of zero. Why does the customer pay 25?",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "13.9"
+  },
+  {
+   "h": "When zero looks like nothing",
+   "q": "A bill has a fee of zero. Why does the customer pay 25?",
+   "body": "The code says `fee or 25`. In a condition, Python counts a zero as false, so `or` takes the 25.\n\nA condition accepts any value. These values count as false, and all other values count as true:\n\n- `None` and `False`\n- zero: `0` and `0.0`\n- empty things: `\"\"`, `[]`, `{}` and `set()`\n\nSo `if bills:` means \"if the list is not empty\". That reads well, but `if balance:` also skips a balance of `0.0`.\n\n`None` is the Python null. The language has no `String?`: any name can hold `None`, so you check for it yourself. Type hints bring back some of the safety of Kotlin (pyd3).\n\n| Kotlin | Python |\n|---|---|\n| `x == null` | `x is None` |\n| `a === b`, the same object | `a is b` |\n| `a == b`, the same value | `a == b` |\n| `if (days < 0) \"late\" else \"on time\"` | `\"late\" if days < 0 else \"on time\"` |\n| `fee ?: 25` | `25 if fee is None else fee` |\n\nThe logic operators are words: `and`, `or` and `not`. In Kotlin, `||` gives `true` or `false`. In Python, `a or b` gives back `a` if it counts as true, and else `b`. So `fee or 25` looks like `fee ?: 25`, but it also replaces a fee of `0`.\n\n**When zero is a real value, check `is None`.**",
+   "refs": [
+    {
+     "title": "Built-in types: truth value testing (Python docs)",
+     "url": "https://docs.python.org/3/builtins/stdtypes.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Print the truth table",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python pya/truthy.py`. It prints how ten values behave in a condition.",
+     "Predict each line before you read it. Count how many you got right.",
+     "Open the REPL, and type the short session below by hand."
+    ],
+    "code": {
+     "lang": "text",
+     "title": "Python REPL: type each line by hand",
+     "src": ">>> last_payment = None\n>>> last_payment is None\nTrue\n>>> fee = 0\n>>> fee or 25\n25\n>>> label = \"late\" if fee > 0 else \"on time\"\n>>> label\n'on time'\n>>> bool([]), bool([0])\n(False, True)\n",
+     "run": "uv run python"
+    },
+    "expect": "Ten lines. `0`, `0.0`, `''`, `[]`, `{}`, `None` and `False` print False. `42`, `'0'` and `[0]` print True. In the REPL, you see `True`, `25`, `'on time'` and `(False, True)`. Notice that `fee or 25` replaced a real zero fee with 25. That is the trap."
+   },
+   "next": "A payment gets three tries. How do you write that loop?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.9"
+  },
+  {
+   "h": "Loops and a scratchpad",
+   "q": "A payment gets three tries. How do you write that loop?",
+   "body": "Write `for i in range(1, 4):`. In Kotlin, it is `for (i in 1..3)`. If you copy the 3, you get one round too few, because `range` leaves out its stop value.\n\n- `range(3)` gives 0, 1, 2.\n- `range(1, 4)` gives 1, 2, 3, as `1 until 4` does in Kotlin. `1..4` includes the 4.\n- `range(0, 10, 2)` counts in steps of 2.\n\nThe Python `for` walks over a collection, as `for (x in list)` does. Python has no C-style `for (i = 0; ...)`. `while`, `break` and `continue` work as you expect. Python has no `++`, so write `tries += 1`.\n\nNot sure about a line? Try it in the REPL (read-eval-print loop) before it goes into a file:\n\n1. Open a second Terminal tab in the course repo, and start `uv run python`.\n2. Type the line. After a block such as a loop, press Return twice, because a block needs an empty line at the end.\n3. Leave with `exit` or Ctrl+D.\n\nThree helpers answer most questions:\n\n- `type(x)` tells you what a value is.\n- `dir(x)` lists its methods.\n- `help(str.split)` shows the documentation. Press `q` to leave it.",
+   "refs": [
+    {
+     "title": "More control flow tools (Python tutorial)",
+     "url": "https://docs.python.org/3/tutorial/controlflow.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Loop like a native (Ned Batchelder, talk and text)",
+     "url": "https://nedbatchelder.com/text/iter.html",
+     "kind": "watch"
+    }
+   ],
+   "try": {
+    "title": "Loops and help",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python pya/loops.py`. Match each output line to the code.",
+     "In the file, change `break` to `continue`. Run it again, and see what changes.",
+     "In the REPL, type `for i in range(1, 4):` and press Return. Type `    print(i * 10)` with 4 spaces, and press Return twice.",
+     "Type `help(str.split)`, read the first lines, and press `q`."
+    ],
+    "expect": "`pay 40.00`, `pay 125.50`, `negative amount, stop`, then `try 1` to `try 3`. With `continue`, the stop message still prints, but the loop goes on and also prints `pay 60.00`. The REPL loop prints 10, 20 and 30."
+   },
+   "next": "Victor can now read the file from top to bottom. A real job has many bills in one data file, and pyd2 shows how to work with them.",
+   "steps": [
+    16,
+    19
+   ],
+   "still": "19.9"
+  }
+ ],
+ "analogy": "Reading Python after Kotlin is like driving a rental car in another country. The pedals, the wheel and the rules of the road are the same. Only a few controls sit in odd places. Map it part by part. The wipers on the wrong stalk are indentation in place of braces. The other word on the fuel cap is `None` in place of `null`. The odd switch for the lights is `and` in place of `&&`. After an hour, you stop noticing. The picture breaks at one point. No warning light comes on when you misuse a type, because Python checks types only when the line runs.",
+ "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Kotlin syntax on the left maps to Python syntax on the right\"><text class=\"t\" x=\"120\" y=\"24\" font-size=\"13\" text-anchor=\"middle\">Kotlin</text><text class=\"t\" x=\"400\" y=\"24\" font-size=\"13\" text-anchor=\"middle\">Python</text><rect class=\"bx\" x=\"20\" y=\"38\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"120\" y=\"60\" font-size=\"13\" text-anchor=\"middle\">{ braces }</text><rect class=\"bxt\" x=\"300\" y=\"38\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"60\" font-size=\"13\" text-anchor=\"middle\">colon + indent</text><rect class=\"bx\" x=\"20\" y=\"84\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"120\" y=\"106\" font-size=\"13\" text-anchor=\"middle\">val x: Int = 3</text><rect class=\"bxt\" x=\"300\" y=\"84\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"106\" font-size=\"13\" text-anchor=\"middle\">x = 3</text><rect class=\"bx\" x=\"20\" y=\"130\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"120\" y=\"152\" font-size=\"13\" text-anchor=\"middle\">null, x == null</text><rect class=\"bxt\" x=\"300\" y=\"130\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"152\" font-size=\"13\" text-anchor=\"middle\">None, x is None</text><rect class=\"bx\" x=\"20\" y=\"176\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"120\" y=\"198\" font-size=\"13\" text-anchor=\"middle\">\"$name\"</text><rect class=\"bxt\" x=\"300\" y=\"176\" width=\"200\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"198\" font-size=\"13\" text-anchor=\"middle\">f\"{name}\"</text><line class=\"ln\" x1=\"226\" y1=\"55\" x2=\"294\" y2=\"55\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"226\" y1=\"101\" x2=\"294\" y2=\"101\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"226\" y1=\"147\" x2=\"294\" y2=\"147\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"226\" y1=\"193\" x2=\"294\" y2=\"193\" marker-end=\"url(#ar)\"/></svg>",
+ "diagram_caption": "Four swaps cover most of what looks strange when you first read Python.",
+ "worked": {
+  "title": "Translate a Kotlin function to Python",
+  "steps": [
+   {
+    "say": "Start from a small Kotlin function of a bill-payment service. It uses a nullable amount, a default parameter, the Elvis operator and `when`. You rewrite it line by line.",
+    "code": "fun statusLine(id: String, amount: Double?, paid: Boolean = false): String {\n    val shown = amount?.let { \"%.2f\".format(it) } ?: \"unknown\"\n    return when {\n        paid -> \"$id: paid\"\n        amount == null -> \"$id: amount $shown\"\n        amount > 1000 -> \"$id: large bill, $shown\"\n        else -> \"$id: due, $shown\"\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "say": "Start with the signature. Drop the types (pyd3 adds them back as hints), keep the default, and switch to snake_case. Call the first parameter `bill_id`, because `id` is a built-in function in Python.",
+    "code": "def status_line(bill_id, amount, paid=False):",
+    "lang": "python"
+   },
+   {
+    "say": "Python has no `?.` or `?:`. A conditional expression with `is not None` does the same job. The f-string format `:.2f` replaces `\"%.2f\".format(it)`.",
+    "code": "    shown = f\"{amount:.2f}\" if amount is not None else \"unknown\"",
+    "lang": "python"
+   },
+   {
+    "say": "`when` with conditions becomes a chain of `if` lines. Early returns keep it flat, and each branch is an indented block. Python also has `elif`, and the returns make it unnecessary here.",
+    "code": "    if paid:\n        return f\"{bill_id}: paid\"\n    if amount is None:\n        return f\"{bill_id}: amount {shown}\"\n    if amount > 1000:\n        return f\"{bill_id}: large bill, {shown}\"\n    return f\"{bill_id}: due, {shown}\"",
+    "lang": "python"
+   },
+   {
+    "say": "Check it in the REPL with a few calls, one with a keyword argument. Test the None case above all, because nothing stops a caller from passing None.",
+    "code": ">>> status_line(\"B-105\", 1250.0)\n'B-105: large bill, 1250.00'\n>>> status_line(\"B-109\", None)\n'B-109: amount unknown'\n>>> status_line(\"B-102\", 41.75, paid=True)\n'B-102: paid'",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "pya/basics.py",
+   "src": "# pya/basics.py: the Python you read every day, in one small file (pyd1)\nMAX_TRIES = 3                      # a constant by habit (UPPER_CASE); nothing stops a change\n\nname = \"Asha\"                      # no val or var, and no type: the name points at a value\nbalance = 1234.5\ndue_in_days = 3\nautopay = False\nlast_payment = None                # None is Python's null\n\n\ndef due_message(name, amount, days_left=7):\n    \"\"\"Return a reminder line. days_left has a default value.\"\"\"\n    if days_left < 0:\n        when = f\"{-days_left} days late\"\n    elif days_left == 0:\n        when = \"due today\"\n    else:\n        when = f\"due in {days_left} days\"\n    return f\"{name}, your bill of ${amount:,.2f} is {when}.\"\n\n\nprint(due_message(name, balance, due_in_days))\nprint(due_message(name, balance, days_left=-2))\n\nif not autopay:                    # not, and, or are words, not symbols\n    print(\"Autopay is off\")\n\nif last_payment is None:           # compare with None using `is`\n    print(\"No payment yet\")\n\nfor attempt in range(1, MAX_TRIES + 1):    # 1, 2, 3: the stop value is left out\n    print(f\"attempt {attempt} of {MAX_TRIES}\")\n\ncountdown = 3\nwhile countdown:                   # 0 counts as false, so the loop stops at 0\n    print(countdown)\n    countdown -= 1                 # Python has no ++ or --\n",
+   "run": "uv run python pya/basics.py"
+  },
+  {
+   "lang": "python",
+   "title": "pya/late_fee.py",
+   "src": "# pya/late_fee.py: default values and keyword arguments (pyd1)\ndef late_fee(balance, days_late, rate=0.015, cap=25.0):\n    \"\"\"Return the late fee for a bill, never more than cap.\"\"\"\n    if days_late <= 0:\n        return 0.0\n    fee = balance * rate\n    return round(min(fee, cap), 2)\n\n\nprint(late_fee(400.0, 3))                       # positional arguments\nprint(late_fee(400.0, 3, rate=0.05))            # one keyword argument\nprint(late_fee(days_late=10, balance=2000.0))   # keywords in any order\nprint(late_fee(400.0, 0))\n",
+   "run": "uv run python pya/late_fee.py"
+  }
+ ],
+ "kotlin": "The same ideas, side by side. Each comment holds the Python line.\n\n```kotlin\nval maxTries = 3                       // MAX_TRIES = 3\nvar balance: Double? = null            // balance = None\nif (balance == null) println(\"none\")   // if balance is None: print(\"none\")\nfun fee(b: Double, rate: Double = 0.015) = b * rate\n                                       // def fee(b, rate=0.015): return b * rate\nfee(400.0, rate = 0.05)                // fee(400.0, rate=0.05)\nval label = if (balance != null && balance > 0) \"due\" else \"none\"\n                                       // label = \"due\" if balance and balance > 0 else \"none\"\nprintln(\"Owes ${\"%,.2f\".format(1234.5)}\")  // print(f\"Owes {1234.5:,.2f}\")\nfor (i in 1..3) println(i)              // for i in range(1, 4): print(i)\n```\n\nTwo differences matter most. Kotlin checks types and nulls when it compiles, and Python checks them only when a line runs. And `1..3` in Kotlin includes 3, while `range(1, 4)` leaves out its stop value.",
+ "mistake": "The usual mistake: you use truthiness when zero is a real value. `if fee:` and `fee or 25` both treat a fee of `0` as missing. A bill with no fee then gets the default fee. When 0 is a valid answer, test for `None`:\n\n1. Find each `if x:` and each `x or default` on a number.\n2. Ask whether 0 is a valid value there.\n3. If it is, write `25 if fee is None else fee`.",
+ "tie_in": "Your payment code already avoids floats for money, with `BigDecimal`. The Python habit is the same: `Decimal(\"84.20\")`, built from text. pyd3 uses it with Pydantic.",
+ "task": {
+  "title": "Exercise set 1: six small functions",
+  "steps": [
+   "Open `pya/exercises/ex1.py`. Read the six docstrings. Each says what the function must return.",
+   "Run `uv run pytest pya/exercises/test_ex1.py -q`, and see 7 tests fail. pytest is the JUnit of Python, and pyd4 covers it.",
+   "Type the bodies of `greet` and `money` by hand. Run only their tests with `uv run pytest pya/exercises/test_ex1.py -q -k \"greet or money\"`.",
+   "Write `balance_label`, `countdown` and `first_late`, one at a time. Run the tests after each one.",
+   "Write `late_fee` with keyword-only `rate` and `cap`. Make the keyword-only test pass.",
+   "Close the file. In the REPL, type `late_fee` again from memory. Call it three ways: by position, with `rate=` and with `cap=`.",
+   "Compare your code with `pya/solutions/ex1.py`. `PYA=solutions uv run pytest pya/exercises/test_ex1.py -q` runs the same tests on the model answers.",
+   "Commit: `git add -A && git commit -m \"pyd1\"`."
+  ],
+  "hints": [
+   "`balance_label` takes two lines if you use truthiness for the first check and a conditional expression for the second.",
+   "`countdown` needs a list, a `while n > 0:` loop, `.append(n)` and `n -= 1`."
+  ],
+  "done_when": "All 7 tests pass with your own code, and you can type `late_fee` in the REPL without a look at the file."
+ },
+ "explain_back": {
+  "prompt": "Explain to a Kotlin teammate, in 3 or 4 sentences, the three Python rules that surprise you most. Mention blocks, None and truthiness.",
+  "answer": "Python marks blocks with a colon and indentation, so the indentation is part of the code and more than style. Any name can hold None, the Python null, and I check for it with `is None`, because the language has no nullable types. In a condition, zero, empty text, empty collections and None all count as false, so `if bills:` means that the list is not empty. That rule is handy, but it hides a real zero, so I use `is not None` when zero is a valid value."
+ },
+ "recap": [
+  "A colon plus indentation marks a block: 4 spaces, no braces.",
+  "Names have no declared type. Values do, and Python still refuses `\"1\" + 1`.",
+  "Defaults and keyword arguments work as in Kotlin. A bare `*` makes the later parameters keyword-only.",
+  "f-strings format values, as in `f\"{amount:,.2f}\"`. For money, use `Decimal` built from text.",
+  "Check `x is None`. Zero and empty things are falsy, and that can hide a real zero.",
+  "`for x in items`, `range(start, stop)` without the stop value, and the REPL for quick checks."
+ ],
+ "check": [
+  {
+   "q": "A config value `retries` can be 0, which means \"do not retry\". Which line gives 3 only when nobody set the value?",
+   "options": [
+    "`n = 3 if not retries else retries`",
+    "`n = 3 if retries is None else retries`",
+    "`n = retries if retries else 3`",
+    "`n = retries if retries is not 0 else 3`"
+   ],
+   "answer": 1,
+   "why": "Only the `is None` check keeps a real 0. The other forms treat 0 as missing."
+  },
+  {
+   "q": "`def pay(amount, *, idempotency_key, retries=2)`. Which call works?",
+   "options": [
+    "`pay(50, \"k-1\", retries=3)`",
+    "`pay(amount=50, retries=3)`",
+    "`pay(amount=50, \"k-1\", retries=1)`",
+    "`pay(50, idempotency_key=\"k-1\")`"
+   ],
+   "answer": 3,
+   "why": "After the bare `*`, callers must pass parameters by name. `idempotency_key` has no default, so it is required."
+  },
+  {
+   "q": "What does `list(range(2, 8, 2))` give?",
+   "options": [
+    "`[2, 4, 6]`",
+    "`[2, 4, 6, 8]`",
+    "`[0, 2, 4, 6]`",
+    "`[2, 3, 4, 5, 6, 7]`"
+   ],
+   "answer": 0,
+   "why": "The range starts at 2, steps by 2, and leaves out the stop value 8."
+  }
+ ],
+ "deeper": {
+  "minutes": 12,
+  "body": "Four more things surprise Kotlin developers. You meet each of them in real code.\n\nFirst, names are labels on values. They are not boxes. `b = a` makes two names for the same list, so `b.append(4)` changes what `a` shows too. Kotlin references behave the same way, so this part feels familiar. The surprise comes with defaults. Python creates a default value once, when it reads the `def` line. So `def add(item, items=[])` shares one list between all calls, and the second call returns `['a', 'b']`. The fix is a `None` default and a new list inside the function. [The article of Ned Batchelder on names and values](https://nedbatchelder.com/text/names.html) explains this well.\n\nSecond, Python has a `match` statement (since 3.10). It does what `when` does with patterns in Kotlin, and you see it now and then:\n\n- `match status:` starts it.\n- `case \"paid\":` matches one value.\n- `case \"late\" | \"failed\":` matches either value.\n- `case _:` is the else branch.\n\nIt can also take apart dicts and objects, as [the tutorial](https://docs.python.org/3/tutorial/controlflow.html#match-statements) shows.\n\nThird, integers never overflow. `2 ** 100` works, because Python ints grow as needed. Python has no `Long`.\n\nFourth, `round()` uses banker's rounding for ties: `round(2.5)` is `2`, and `round(0.5)` is `0`. With floats, it gets stranger. `round(2.675, 2)` gives `2.67`, because Python stores 2.675 as a little less than that. That is one more reason to use `Decimal` and its `quantize()` method for money. There, you choose the rounding mode, as with `BigDecimal.setScale`.\n\nFor interviews: someone can ask why people call Python \"dynamically but strongly typed\". The REPL session of this lesson is the answer. A name can point at any type (dynamic), and Python refuses to mix types in silence (strong)."
+ },
+ "sources": [
+  {
+   "title": "More control flow tools (Python tutorial)",
+   "url": "https://docs.python.org/3/tutorial/controlflow.html"
+  },
+  {
+   "title": "Formatted string literals (Python tutorial)",
+   "url": "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals"
+  },
+  {
+   "title": "Built-in types: truth value testing (Python docs)",
+   "url": "https://docs.python.org/3/builtins/stdtypes.html"
+  },
+  {
+   "title": "Facts and myths about Python names and values (Ned Batchelder)",
+   "url": "https://nedbatchelder.com/text/names.html"
+  }
+ ],
+ "before": [],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "How a colon and an indent make a block",
+   "What Python checks, and when",
+   "How a name protects an argument",
+   "How to print money, and why Decimal",
+   "Why a real zero can disappear",
+   "Why range stops one step before"
+  ],
+  "steps": [
+   {
+    "t": "Blocks without braces",
+    "sec": 0,
+    "b": "Victor writes Kotlin, and now he must read a small Python file about late fees. A colon opens a block, and the indent shows which lines belong to it. This bill is 3 days late: Python skips the block, and the fee is $6.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The indent is part of the code. Use 4 spaces for each level."
+    ]
+   },
+   {
+    "t": "Types live on values",
+    "sec": 1,
+    "b": "A name in Python has no type, so it can point at any value. But each value has a type: Python refuses to add the text \"1\" and the number 1. Whole-number division rounds down, so -7 // 2 is -4, and Kotlin gives -3.",
+    "c": [
+     "warn",
+     "The trap",
+     "Python checks a type only when the line runs."
+    ]
+   },
+   {
+    "t": "Arguments with a name",
+    "sec": 2,
+    "b": "The late fee has two settings, a rate and a cap, and both are numbers. A caller sends 25 as the cap, but Python reads it as the rate. With a bare star, each caller must write the name, so nobody mixes them up.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Two numbers of the same type need names."
+    ]
+   },
+   {
+    "t": "Text and exact money",
+    "sec": 3,
+    "b": "The program has a number, but a customer wants to read a sentence. An f-string puts the amount into the text, with a comma and two decimals. A float has a tiny error, so real money needs a Decimal, built from text.",
+    "c": [
+     "warn",
+     "The trap",
+     "Decimal(0.1) copies the error of the float. Build it from text."
+    ]
+   },
+   {
+    "t": "When zero looks like nothing",
+    "sec": 4,
+    "b": "The next bill has a fee of zero, and zero is a real value. But the code says: fee or 25. Zero counts as false, so the customer pays 25. The check for None keeps the zero, because only None means that nothing is there.",
+    "c": [
+     "next",
+     "Rule",
+     "When zero is a real value, check is None."
+    ]
+   },
+   {
+    "t": "Loops and a scratchpad",
+    "sec": 5,
+    "b": "A payment gets three tries, so Victor writes a range from 1 to 3. But range leaves out its stop value, so the loop runs only two times. He tests the line in the REPL: a range from 1 to 4 is right.",
+    "c": [
+     "next",
+     "Rule",
+     "Try one line in the REPL before it goes into a file."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "lead": "Victor writes Kotlin, and he must review a small Python file that works out late fees. It has no braces, no types and no main function. It looks loose, and one wrong guess can charge a customer 25 dollars.",
+ "video": "pyd1-concept"
+}

@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "A Friday file",
+   "text": "Picture a Friday afternoon. A support teammate sends you a file of six fake bills, from four billers. The questions are simple. Which bills are still open? And how much do they add up to?\n\nIn Kotlin, your hands know the answer before your head does. Filter, map, sum of. Done. In Python, the answer is a few lines too. But the tools look familiar, and the familiar look hides small traps. So where do they bite? ...\n\nHold that question. We come back to it at the end.\n\nThe plan for today. First, lists and slices. Then dicts, sets and tuples. Then one line that filters and maps. Then numbers and pairs. Then a sort that eats your list. And last, the file itself, and a record class for each bill."
+  },
+  {
+   "title": "A kitchen drawer",
+   "text": "Think of the data tools of Python as a kitchen drawer. Lists are the everyday spoons. Dicts are jars with labels. Tuples are sealed packets that you cannot refill. Sets are the bowl into which you tip things to drop the duplicates.\n\nStart with the spoons. A list is the mutable list of Kotlin, written with square brackets. Indexes start at zero. And Python adds a gift: negative indexes count from the end. Minus one is the last item. You never write the size minus one again.\n\nA slice takes a piece of a list or a string. You give a start and a stop, and Python leaves out the stop, as range does. Either side can stay empty. So from minus four to the end gives the last four digits of a card. Put twelve stars in front, and you mask the card in one line.\n\nAnd a slice never fails. Ask for ten characters of a three character string, and you get the three. No index error."
+  },
+  {
+   "title": "Jars with labels",
+   "text": "Each bill in the file is a J S O N object, and Python reads it as a dict. A dict maps keys to values, like a mutable map in Kotlin. It keeps the keys in the order you added them.\n\nNow one bill has no status key. In Kotlin, the map gives you null. In Python, square brackets raise a key error. So you pick one of two ways to read a key. Square brackets, when a missing key is a bug. And the get method with a default, when the key is optional.\n\nThe bowl, a set, holds each value once, in no order. Hand it the six billers, and you get four. Never trust the order in which a set prints. Sort it when the order matters.\n\nAnd the sealed packet, a tuple, cannot change. That one fact makes it a good dict key. A dict finds a key by its hash. A key whose contents change gets lost in the jar."
+  },
+  {
+   "title": "One line instead of a chain",
+   "text": "Back to the question of the teammate. Which bills are due? In Kotlin, you filter, then you map. Python folds both into one expression, called a comprehension.\n\nRead it from the middle out. For b in bills is the loop. The if part is the filter. And the part at the front is what each bill becomes, here its id. Square brackets around it make a list. Curly braces make a dict or a set.\n\nNow drop the brackets inside a call to sum. You get a generator. It hands over one value at a time and builds no list, like a sequence in Kotlin. That gives the second answer: the total, in one line.\n\nPerhaps you think, then I write everything this way. ... Keep them short. Two loops and two conditions in one line help nobody. A plain for loop reads better there."
+  },
+  {
+   "title": "Numbers and pairs",
+   "text": "The teammate is on a call with a customer and wants the bills numbered, one to six. The Kotlin habit is a counter next to the loop. Python hands you the number. Enumerate, with a start of one, gives each number with its bill.\n\nZip walks two lists side by side and gives pairs, as in Kotlin. And as in Kotlin, a plain zip stops in silence at the shorter list. One missing amount, and a bill drops out of the report with no error. So pass strict set to true. Then lists of different lengths raise a value error, and the bug shows itself at once."
+  },
+  {
+   "title": "The list that vanished",
+   "text": "Now the teammate asks for the largest bills first. You write bills equals bills dot sort. The next line fails with an odd error about None. Where did the bills go? ...\n\nPython has two ways to sort. Sorted takes a list and returns a new one. The sort method changes the list in place, and returns None. So your line threw the list away, and kept the None.\n\nPython follows a habit here. Methods that change a list in place return None. Append does it too. So never assign their result.\n\nTo sort by a field, pass a key. A lambda is a one line function with no name, like a short Kotlin lambda in braces. Add reverse set to true, and the card bill of twelve hundred and fifty dollars comes first. Min and max take the same key."
+  },
+  {
+   "title": "From a file to records",
+   "text": "So far, the bills sat in the R E P L. Now the script reads the file. The J S O N module turns the text into lists and dicts, and null becomes None.\n\nBut loose dicts get risky once the same shape travels through your code. So give the shape a class. A dataclass is the data class of Python. You list the fields with their types, and Python writes the constructor, the string form and the equals check for you. Two stars inside the call unpack each dict into a bill. Make it frozen, and the fields stay read only, like val.\n\nNow the limit, and it matters. A dataclass does not check its types. A bill with the word oops as its amount goes in without a word. The lesson on types and validation fixes that."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task has seven functions, with tests that fail first. Mask a card. Count the bills by status. Write the total and an index by id, each in one line. Sort with ties that go to the smaller id. Pair two lists, strictly. And load the file into bill objects. Run the tests after each one.\n\nSo, back to our question. Where do the familiar tools bite? ... In three places. A missing key raises an error, so pick brackets or get on purpose. A plain zip drops data in silence. And a sort in place returns None, so the name loses your list.\n\nThe pictures to keep. A kitchen drawer: spoons, jars, sealed packets and a bowl. A comprehension, read from the middle out. And the list that vanished: never assign the result of an in-place method.\n\nThank you. Next comes the lesson called Types and validation. It gives each bill a shape that checks itself."
+  }
+ ]
+}

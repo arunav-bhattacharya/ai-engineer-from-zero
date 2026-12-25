@@ -1,0 +1,325 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.587
+Zoe gives the link of her helper to two testers, Alice and Bob.
+
+00:00:05.287 --> 00:00:08.143
+Both of them type the same passcode to get in.
+
+00:00:08.843 --> 00:00:10.673
+Alice asks the helper to pay a bill.
+
+00:00:11.373 --> 00:00:15.548
+The helper makes a request, and the request waits for a yes.
+
+00:00:16.248 --> 00:00:19.252
+Now Bob sends the yes, and the money of Alice leaves.
+
+00:00:19.952 --> 00:00:21.759
+Why does the helper let him do this?
+
+00:00:23.959 --> 00:00:27.211
+The helper runs on a server, and one shared passcode protects it.
+
+00:00:27.911 --> 00:00:30.555
+The passcode has one job: it keeps strangers out.
+
+00:00:31.255 --> 00:00:34.216
+But after the passcode, each request gets the same user number.
+
+00:00:34.916 --> 00:00:37.662
+So Alice and Bob look like one person to the helper.
+
+00:00:38.362 --> 00:00:40.725
+The helper does check the owner of each request.
+
+00:00:41.425 --> 00:00:44.905
+The check always says yes, because only one owner exists.
+
+00:00:45.605 --> 00:00:48.264
+A passcode that people share is not a login.
+
+00:00:50.464 --> 00:00:52.563
+Think of an office building with one door code.
+
+00:00:53.263 --> 00:00:56.110
+Alice knows the code, and Bob knows it too.
+
+00:00:56.810 --> 00:00:59.326
+The door opens for each person who types it.
+
+00:01:00.026 --> 00:01:02.323
+Inside, nobody asks who they are.
+
+00:01:03.023 --> 00:01:06.283
+So the building gets a front desk, and a badge for each person.
+
+00:01:06.983 --> 00:01:10.552
+Bob shows his badge, and now the desk knows that he is Bob.
+
+00:01:11.252 --> 00:01:14.234
+The helper needs the same: one badge for each person.
+
+00:01:16.434 --> 00:01:19.412
+Each tester now signs in at a separate sign-in service.
+
+00:01:20.112 --> 00:01:22.884
+The service writes a short text that says who signed in.
+
+00:01:23.584 --> 00:01:27.657
+This text is an ID token, and the browser sends it with each request.
+
+00:01:28.357 --> 00:01:31.939
+The token has three parts: a header, a body and a signature.
+
+00:01:32.639 --> 00:01:37.336
+The body says who made the token, for which person, for which app, and until when.
+
+00:01:38.036 --> 00:01:39.678
+Each of these facts is a claim.
+
+00:01:40.378 --> 00:01:42.719
+The signature proves that nobody changed the claims.
+
+00:01:44.919 --> 00:01:49.089
+The first version of the helper opens the body and reads the person in it.
+
+00:01:49.789 --> 00:01:53.504
+An attacker writes a token by hand, with the number of Alice in it.
+
+00:01:54.204 --> 00:01:55.447
+What does the helper do?
+
+00:01:56.547 --> 00:01:58.155
+Pause, and make a guess.
+
+00:02:01.155 --> 00:02:03.814
+It pays, because it never looks at the signature.
+
+00:02:04.514 --> 00:02:08.059
+The body is only text, and anybody can write text.
+
+00:02:08.759 --> 00:02:11.562
+So the helper must check a token before it believes a claim.
+
+00:02:13.762 --> 00:02:16.529
+The front desk has the same problem with a false badge.
+
+00:02:17.228 --> 00:02:20.591
+First, the desk looks at the seal on the badge.
+
+00:02:21.291 --> 00:02:24.602
+Then it looks for the badge office, because it trusts only one.
+
+00:02:25.302 --> 00:02:27.174
+Then it looks for the name of this building.
+
+00:02:27.874 --> 00:02:29.779
+Last, it reads the end date.
+
+00:02:30.479 --> 00:02:33.339
+If one check fails, the visitor stays outside.
+
+00:02:34.038 --> 00:02:37.407
+The badge is the token, and the badge office is the sign-in service.
+
+00:02:39.608 --> 00:02:42.557
+The helper makes five checks, always in the same order.
+
+00:02:43.257 --> 00:02:47.137
+First, the method of the signature: the app chooses it, never the token.
+
+00:02:47.837 --> 00:02:51.525
+Second, the signature, and third, the service that made the token.
+
+00:02:52.225 --> 00:02:55.434
+Fourth, the audience: a token for another app fails.
+
+00:02:56.134 --> 00:02:59.556
+Fifth, the end time, with thirty seconds of grace for clocks that differ.
+
+00:03:00.256 --> 00:03:03.598
+If one check fails, the helper stops, and nothing changes.
+
+00:03:04.298 --> 00:03:07.679
+Zoe sends seven bad tokens, and the helper refuses all seven.
+
+00:03:09.879 --> 00:03:14.429
+A good token names a person, but the helper has its own user numbers.
+
+00:03:15.129 --> 00:03:18.350
+So the helper keeps a small table of the people that it knows.
+
+00:03:19.050 --> 00:03:23.804
+The table takes two claims: the sign-in service, and the number of the person there.
+
+00:03:24.504 --> 00:03:27.361
+For these two, it gives one user of the helper.
+
+00:03:28.061 --> 00:03:32.423
+An email address is a bad key, because a new person can get an old address.
+
+00:03:33.123 --> 00:03:36.912
+A person who is not in the table gets no user, and the helper refuses.
+
+00:03:39.112 --> 00:03:41.850
+The front desk uses a list in the same way.
+
+00:03:42.550 --> 00:03:45.999
+Bob has a good badge, and the desk reads the number on it.
+
+00:03:46.699 --> 00:03:50.882
+It finds this number in its own list, next to the name of Bob.
+
+00:03:51.582 --> 00:03:55.835
+Now Bob says that he is Alice, and he writes her name on a slip of paper.
+
+00:03:56.535 --> 00:03:58.575
+The desk does not read the slip.
+
+00:03:59.275 --> 00:04:02.221
+It believes only the badge and its own list.
+
+00:04:02.921 --> 00:04:07.861
+The list is the table of the helper, and the slip is the text of a request.
+
+00:04:10.061 --> 00:04:12.127
+Bob tries the same trick with the helper.
+
+00:04:12.827 --> 00:04:17.150
+He sends his own good token, but he adds the user number of Alice to the request.
+
+00:04:17.850 --> 00:04:21.329
+The first version reads this number, and the payment goes out.
+
+00:04:22.029 --> 00:04:25.810
+The repaired version never reads a user number from the request.
+
+00:04:26.510 --> 00:04:28.949
+The token and the table say that he is Bob.
+
+00:04:29.649 --> 00:04:33.552
+So the user comes from the token and the table, never from the request.
+
+00:04:35.752 --> 00:04:38.767
+Bob has a good token, and he approves the payment of Alice.
+
+00:04:39.467 --> 00:04:43.238
+A login says who he is, but it does not say what he can do.
+
+00:04:43.938 --> 00:04:47.073
+So the helper has a table with one rule for each action.
+
+00:04:47.773 --> 00:04:50.408
+To approve a payment, you must own the request.
+
+00:04:51.108 --> 00:04:54.844
+Bob does not own it, and the answer is: not your request.
+
+00:04:55.544 --> 00:04:59.431
+He also tries a request that does not exist, and he gets the same answer.
+
+00:05:00.131 --> 00:05:03.227
+So Bob cannot learn which requests exist.
+
+00:05:03.927 --> 00:05:06.027
+An action without a rule is refused too.
+
+00:05:08.227 --> 00:05:11.104
+In the building, each door has its own rule.
+
+00:05:11.804 --> 00:05:15.641
+The badge of Bob opens the lab, but it does not open the vault.
+
+00:05:16.341 --> 00:05:21.260
+Alice has the right to open the vault, but the vault asks for one more thing.
+
+00:05:21.960 --> 00:05:25.827
+The desk saw her badge in the morning, and that is too long ago.
+
+00:05:26.527 --> 00:05:29.110
+So she must show it again at the door of the vault.
+
+00:05:29.810 --> 00:05:33.708
+Each door is a rule of the helper, and the vault is a payment.
+
+00:05:35.908 --> 00:05:38.851
+Alice signed in twenty minutes ago, and she approves her own payment.
+
+00:05:39.551 --> 00:05:43.743
+The helper refuses, because money needs a sign-in from the last five minutes.
+
+00:05:44.443 --> 00:05:46.661
+She can still read her bills with the old sign-in.
+
+00:05:47.361 --> 00:05:50.732
+She signs in again, sends the yes, and the payment goes out.
+
+00:05:51.432 --> 00:05:53.916
+A thief who finds her open laptop cannot pay.
+
+00:05:54.616 --> 00:06:00.395
+Each request now takes the same path: check the token, find the user, check the rule, then act.
+
+00:06:02.595 --> 00:06:05.279
+A request must live longer than the program that made it.
+
+00:06:05.979 --> 00:06:09.425
+On her own computer, Zoe keeps the requests in one file.
+
+00:06:10.125 --> 00:06:13.950
+She stops the helper and starts it again, and the request is still there.
+
+00:06:14.650 --> 00:06:16.960
+Alice sends her yes, and the payment goes out.
+
+00:06:17.660 --> 00:06:20.249
+A second yes for the same request pays nothing.
+
+00:06:20.949 --> 00:06:26.103
+Each refusal goes into a log with the user and the reason, but never with the token.
+
+00:06:28.303 --> 00:06:31.935
+Zoe runs ten test cases against both versions of the helper.
+
+00:06:32.635 --> 00:06:36.891
+The first version holds three of them, and the repaired version holds all ten.
+
+00:06:37.591 --> 00:06:41.932
+She also repeats the old attack tests, because each request takes a new path.
+
+00:06:42.632 --> 00:06:45.117
+But a test on her computer cannot prove everything.
+
+00:06:45.817 --> 00:06:48.932
+On the host, the files of the helper go away when it stops.
+
+00:06:49.632 --> 00:06:52.846
+A real sign-in service also changes its keys from time to time.
+
+00:06:53.546 --> 00:06:57.192
+Zoe writes each open point into a list, with the test that proves it.
+
+00:06:59.392 --> 00:07:03.205
+Now Bob sends his yes again, and the money of Alice stays.
+
+00:07:03.905 --> 00:07:07.590
+A token says who signed in, but only after five checks.
+
+00:07:08.290 --> 00:07:11.715
+The table of the helper gives the user, and a rule gives the permission.
+
+00:07:12.415 --> 00:07:14.296
+Money asks for a fresh sign-in.
+
+00:07:14.996 --> 00:07:19.973
+The comparison has one limit: a badge is a card, but a token is text that a thief can copy.
+
+00:07:20.673 --> 00:07:22.426
+So a token must end soon.
+
+00:07:23.126 --> 00:07:25.964
+Now take the first version and close its seven gaps.
+
+00:07:26.664 --> 00:07:28.882
+Run the check until all ten cases hold.

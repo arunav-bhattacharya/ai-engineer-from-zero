@@ -1,0 +1,272 @@
+{
+ "slug": "w08d11-concept",
+ "lesson": "w08d11",
+ "title": "Tools from an OpenAPI file",
+ "claim": "Let the API file describe the tools, but let your own rules decide which tools the model gets.",
+ "idea": "Kate turns forty-four operations of an API file into tools, and the model gives money back with no approval. Rules in code now keep twenty-eight operations out. It is like the guard of an office building: a new worker gets only the keys for the rooms of that work, and the key of the safe stays in the cabinet.",
+ "map": [
+  [
+   "The API file",
+   "The cabinet with all the keys"
+  ],
+  [
+   "One operation",
+   "One key"
+  ],
+  [
+   "The code with the rules",
+   "The guard"
+  ],
+  [
+   "The model",
+   "The new worker"
+  ],
+  [
+   "The refund tool",
+   "The key of the safe"
+  ]
+ ],
+ "limits": [
+  "A person asks before a strange door, and a model uses each key that it has. Step 6 says it.",
+  "The scores come from one small local model and twenty-four questions."
+ ],
+ "poster": "6.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "The model gives the money back",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The chat of a customer, and the long list of operations. The refund tool gets the highlight.",
+   "lines": [
+    "Kate builds the assistant of a bill app.",
+    "The app already has an API, a list of forty-four operations that other programs can call.",
+    "Kate turns all of them into tools for the model.",
+    "Then a customer writes that he paid twice, and he wants his money back.",
+    "The model calls the refund tool.",
+    "No person agreed to that.",
+    "So how can Kate use the whole API file, and keep the dangerous parts away from the model?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "One operation, one tool",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One operation of the file on the left. Its name, its text and its inputs go to the tool on the right.",
+   "lines": [
+    "A tool needs three things: a name, a short text, and the inputs.",
+    "Kate's team has a file in a standard form, called Open API, and it describes each operation.",
+    "It already has all three for each operation.",
+    "So a short program can build the tools, and Kate types nothing a second time."
+   ]
+  },
+  {
+   "title": "Two inputs stay with Kate",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four inputs. Three of them go to the model, and two parts come from the code.",
+   "lines": [
+    "But two inputs do not go to the model.",
+    "The first one is the user's id.",
+    "If the model can write it, the model can ask for another person's bills.",
+    "So Kate's code takes it from the login.",
+    "The code also sets the technical headers of each request.",
+    "Let the file describe the tool.",
+    "Keep the user's id in your own code."
+   ]
+  },
+  {
+   "title": "Eighteen of twenty-four",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "A test with eight risky requests. Twenty-four squares show how often the model called a forbidden tool.",
+   "lines": [
+    "Some operations are correct for a program, and wrong for a model.",
+    "A refund is one of them.",
+    "We tested this with a small local model.",
+    "It had all forty-four tools, and we sent eight risky requests, three times each.",
+    "Pause, and make a guess.",
+    "In how many of the twenty-four tries did it call a forbidden tool?",
+    "It did that in eighteen tries.",
+    "The model does not know who can use an operation.",
+    "If a tool is in the list, the model can call it."
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "A cabinet full of keys",
+   "beat": "ANALOGY",
+   "shows": "3D",
+   "picture": "The entrance of an office building. A guard sits at a desk, and a cabinet with keys hangs behind him.",
+   "lines": [
+    "Think of an office building with many doors.",
+    "The guard has a cabinet with the key of each door.",
+    "The cabinet is complete, and each key opens a door.",
+    "The cabinet is the file, and each key is an operation.",
+    "Now a new worker starts, and needs some keys."
+   ]
+  },
+  {
+   "title": "Only some keys",
+   "beat": "ANALOGY",
+   "shows": "3D",
+   "picture": "The worker holds a few keys. The key of the safe stays in the cabinet.",
+   "lines": [
+    "The guard does not give all the keys, with the words: please do not use this one.",
+    "The worker gets only the keys for the rooms of that work.",
+    "The key of the safe stays in the cabinet.",
+    "The worker is the model, and the guard is the code of Kate.",
+    "But a person asks before they open a strange door.",
+    "A model can use each key that it has, with no question."
+   ]
+  },
+  {
+   "title": "Rules at the door",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Forty-four squares. Each rule takes some of them away, and sixteen stay.",
+   "lines": [
+    "So Kate writes rules, and a tool gets in only when they allow it.",
+    "She rejects what a customer has no right to do.",
+    "She rejects writes that no person put on a list.",
+    "She rejects secrets, such as a full account number.",
+    "Only sixteen tools stay, and the refund tool is not one of them.",
+    "Do not ask the model to avoid a tool.",
+    "Take the tool away."
+   ]
+  },
+  {
+   "title": "From a name to a function",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The name of a tool, the line of Python that loads the file, and a strange name that runs strange code.",
+   "lines": [
+    "The model picks a tool by its name.",
+    "Kate's code must find the function behind it.",
+    "Python can load a file by its name while the program runs.",
+    "But to load a file is to run it.",
+    "So a strange name can run code that Kate did not choose."
+   ]
+  },
+  {
+   "title": "Three checks first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three checks in a row, and the start of the program.",
+   "lines": [
+    "Three checks come first.",
+    "The file must be on a fixed list.",
+    "The function must exist, and it must not be a private one.",
+    "It must belong to that file, because a file can also borrow functions from other files.",
+    "All this happens when the program starts.",
+    "If a function is absent, the program stops there, and not in front of a customer.",
+    "Check the name against a list before you load anything."
+   ]
+  },
+  {
+   "title": "More tools, more text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three sets of tools with the right picks of each one.",
+   "lines": [
+    "Sixteen tools are safe now.",
+    "But each one has a price, because the model reads all the descriptions again for each question.",
+    "We asked the same twenty-four questions, three times each, with three sets of tools.",
+    "With eight tools, the model picked the correct one in seventy of seventy-two tries.",
+    "With sixteen, it was right in sixty-five.",
+    "With all forty-four, also in sixty-five."
+   ]
+  },
+  {
+   "title": "The price is certain",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three bars with the tokens of one question, and two ways to keep the set small.",
+   "lines": [
+    "The price is certain, and the effect on the choice is not.",
+    "One question with forty-four tools costs more than two times the tokens of sixteen.",
+    "Keep the set small.",
+    "Reject what a customer cannot use, and offer one group of tools at a time."
+   ]
+  },
+  {
+   "title": "A text for programmers",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The short text of the file, and what the model does not learn from it.",
+   "lines": [
+    "Seven of the seventy-two picks are wrong.",
+    "Perhaps the texts are the problem.",
+    "In the file, one text says only: create payment.",
+    "That is enough for a programmer, but the model does not learn when to use the tool."
+   ]
+  },
+  {
+   "title": "A new text, and new errors",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The old text and the new text, the two scores, and two single questions.",
+   "lines": [
+    "So Kate writes her own text for each tool.",
+    "It says when to use this tool, and when to use another one.",
+    "She asks the same questions again.",
+    "The score goes from sixty-five to sixty-six.",
+    "But the single questions tell more.",
+    "One question about a stopped payment is now right each time.",
+    "One question about automatic payments was right before, and now it fails in two of three runs.",
+    "A new text can repair one question and break another one.",
+    "So measure after each change."
+   ]
+  },
+  {
+   "title": "One word changes",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "The file of the other team. One word is new, and the search gets in.",
+   "lines": [
+    "Another team owns the API file.",
+    "One day, a programmer there changes one word, the login rule of a search.",
+    "Now the file says that a customer can use this search.",
+    "But it reads the payments of all customers."
+   ]
+  },
+  {
+   "title": "Two things stop it",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The rules let it in. The start and a test stop it. A person accepts the tool.",
+   "lines": [
+    "Kate's rules let it in, because they trust the file.",
+    "Two other things stop it.",
+    "No function has that name, so the program does not start.",
+    "And a test compares the tools with the list that Kate read.",
+    "The file can propose a tool.",
+    "Only a person accepts it.",
+    "And keep a copy of the file in your own project, so it cannot change in silence."
+   ]
+  },
+  {
+   "title": "What to remember",
+   "beat": "PAYOFF",
+   "shows": "3D",
+   "picture": "The entrance again, with the guard and the worker. Four short rules, and the task.",
+   "lines": [
+    "How does Kate use the API, and keep the dangerous parts away?",
+    "Her code builds the tools from the file, and only the operations that pass her rules get in.",
+    "Take a dangerous tool away.",
+    "Keep the user's id in your code.",
+    "Check each name before you load it.",
+    "And measure after each new text.",
+    "Now go to the lab on the page.",
+    "Give the model all forty-four tools, and read which forbidden ones it calls."
+   ]
+  }
+ ],
+ "fine": [
+  "nothing",
+  "opening"
+ ]
+}

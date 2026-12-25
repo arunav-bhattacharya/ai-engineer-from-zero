@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.244
+Olivia changes the prompt of the help bot at Acme BillPay.
+
+00:00:04.944 --> 00:00:07.907
+She asks it three questions, and the three answers seem fine.
+
+00:00:08.607 --> 00:00:09.811
+So the change goes live.
+
+00:00:10.511 --> 00:00:13.010
+But customers ask hundreds of other questions.
+
+00:00:13.710 --> 00:00:16.734
+If the change broke some of those answers, no number tells her.
+
+00:00:17.434 --> 00:00:21.043
+Why are three good answers not a test, and what takes their place?
+
+00:00:21.743 --> 00:00:23.108
+Keep that question in mind.
+
+00:00:25.308 --> 00:00:29.772
+Three good answers tell Olivia something about three questions, and about no others.
+
+00:00:30.472 --> 00:00:33.322
+This way to test has a name: a vibe check.
+
+00:00:34.022 --> 00:00:37.266
+You try a few questions, and you ship if the answers feel right.
+
+00:00:37.966 --> 00:00:38.950
+It hides a lot.
+
+00:00:39.651 --> 00:00:42.588
+She tried only the questions that were already in her mind.
+
+00:00:43.288 --> 00:00:47.478
+She did not run her old questions again, so she did not see what broke.
+
+00:00:48.178 --> 00:00:51.668
+Good teams make this mistake too, because the bot writes so well.
+
+00:00:52.368 --> 00:00:54.481
+A fluent answer feels like a right answer.
+
+00:00:56.681 --> 00:00:59.662
+Now Olivia asks one question four times.
+
+00:01:00.562 --> 00:01:01.783
+Each run is a trial.
+
+00:01:02.483 --> 00:01:04.845
+Three answers are right, and one is wrong.
+
+00:01:05.545 --> 00:01:09.035
+So the same question can get a right answer now, and a wrong one later.
+
+00:01:09.735 --> 00:01:12.518
+Say that each answer is right seventy-five percent of the time.
+
+00:01:13.218 --> 00:01:14.816
+A customer asks three times.
+
+00:01:17.016 --> 00:01:18.727
+Pause, and make a guess.
+
+00:01:21.627 --> 00:01:23.834
+How likely is it that all three answers are right?
+
+00:01:24.534 --> 00:01:25.983
+Only about forty-two percent.
+
+00:01:26.683 --> 00:01:30.196
+Each answer must be right, so you multiply the rate three times.
+
+00:01:30.896 --> 00:01:34.996
+This number is called pass to the k, where k is the number of trials.
+
+00:01:37.196 --> 00:01:38.930
+Another number asks for less.
+
+00:01:39.630 --> 00:01:42.187
+How likely is at least one right answer in three?
+
+00:01:42.887 --> 00:01:44.843
+That is about ninety-eight percent.
+
+00:01:45.543 --> 00:01:47.300
+This number is called pass at k.
+
+00:01:48.000 --> 00:01:49.675
+Choose the number that fits the risk.
+
+00:01:50.375 --> 00:01:54.481
+An answer about money must be right every time, so use pass to the k.
+
+00:01:56.681 --> 00:01:58.865
+So Olivia needs more than three questions.
+
+00:01:59.565 --> 00:02:03.251
+She writes a test set: fixed questions that run again after each change.
+
+00:02:03.951 --> 00:02:06.559
+A repeatable test like this is called an eval.
+
+00:02:07.259 --> 00:02:09.855
+It scores each answer, and it gives a pass rate.
+
+00:02:12.055 --> 00:02:14.849
+Olivia knows this problem from the money of her choir.
+
+00:02:15.549 --> 00:02:18.697
+One day, the choir gets a new app for the monthly payments.
+
+00:02:19.397 --> 00:02:23.594
+Olivia sends ten dollars from her own account, and the money arrives.
+
+00:02:24.294 --> 00:02:25.667
+So the new app seems fine.
+
+00:02:26.367 --> 00:02:29.510
+But the choir has forty singers, and they use many different banks.
+
+00:02:31.710 --> 00:02:35.643
+At the end of the month, Olivia takes the list with all forty singers.
+
+00:02:36.343 --> 00:02:39.605
+She compares each line of the list with the account of the choir.
+
+00:02:40.305 --> 00:02:42.811
+Thirty-eight payments are there, but two are missing.
+
+00:02:43.511 --> 00:02:46.463
+The two singers use a bank in another country.
+
+00:02:47.163 --> 00:02:50.847
+Her own test payment did not show this problem, but the full list did.
+
+00:02:53.047 --> 00:02:58.144
+The one test payment is like her three questions: it shows only that something works one time.
+
+00:02:58.844 --> 00:03:03.451
+The full list is the test set, and she uses the same list after each change.
+
+00:03:04.151 --> 00:03:07.028
+One line of the list is one question with its score.
+
+00:03:07.728 --> 00:03:12.393
+And the two missing payments are the wrong answers. She must read them to find the reason.
+
+00:03:14.593 --> 00:03:18.151
+If you write tests for normal code, you know most of the pieces.
+
+00:03:18.851 --> 00:03:22.031
+A small check of one answer is like a unit test.
+
+00:03:22.731 --> 00:03:28.210
+A run of the whole bot, with the real search and the real model, is like an integration test.
+
+00:03:28.910 --> 00:03:31.911
+And each old bug stays in the set as a case.
+
+00:03:34.111 --> 00:03:35.157
+One thing is different.
+
+00:03:35.857 --> 00:03:37.814
+Do not compare the full text of an answer.
+
+00:03:38.514 --> 00:03:44.409
+Two days before and two days ahead of are both right, and an exact comparison fails one of them.
+
+00:03:45.109 --> 00:03:47.263
+Check the one fact that matters.
+
+00:03:47.963 --> 00:03:52.487
+Run the same questions after each change, and check facts, not exact words.
+
+00:03:54.687 --> 00:03:56.751
+Olivia now has two scores.
+
+00:03:57.451 --> 00:04:00.395
+One is forty percent, and one is one hundred percent.
+
+00:04:01.095 --> 00:04:02.836
+The low one is not the bad news.
+
+00:04:03.536 --> 00:04:05.390
+The first is a capability eval.
+
+00:04:06.090 --> 00:04:10.334
+It asks what the bot cannot do well yet, such as a question with two parts.
+
+00:04:11.034 --> 00:04:14.307
+It starts low on purpose, and it shows her where to improve.
+
+00:04:16.507 --> 00:04:18.517
+The second is a regression eval.
+
+00:04:19.217 --> 00:04:23.851
+It asks if the bot still does what it did before, such as the correct late fee.
+
+00:04:24.551 --> 00:04:27.923
+It stays near one hundred percent, and any drop is a warning.
+
+00:04:28.623 --> 00:04:31.869
+When the hard cases always pass, they move into the regression set.
+
+00:04:34.069 --> 00:04:36.077
+Public benchmarks are a third thing.
+
+00:04:36.777 --> 00:04:41.255
+They compare models on general tasks, and they do not know your docs or your fees.
+
+00:04:41.955 --> 00:04:44.015
+A low capability score is a plan.
+
+00:04:44.715 --> 00:04:47.143
+A drop in the regression score is the bad news.
+
+00:04:49.343 --> 00:04:51.097
+When does Olivia write all this?
+
+00:04:51.797 --> 00:04:54.461
+Experts disagree, but one order fits both sides.
+
+00:04:55.161 --> 00:04:59.254
+First, write tasks early: real questions, each with the result that you expect.
+
+00:04:59.954 --> 00:05:01.766
+Twenty to fifty are enough to start.
+
+00:05:02.466 --> 00:05:05.541
+Second, write checks early for the rules that the bot promises.
+
+00:05:06.241 --> 00:05:07.369
+It names its source.
+
+00:05:08.069 --> 00:05:09.653
+It refuses when the docs are silent.
+
+00:05:10.353 --> 00:05:11.837
+It never repeats a card number.
+
+00:05:14.037 --> 00:05:16.238
+Third, and much later, comes a judge.
+
+00:05:16.938 --> 00:05:19.144
+A judge is a second model that grades the answers.
+
+00:05:19.844 --> 00:05:23.897
+Olivia adds one only when she knows a real failure that code cannot catch.
+
+00:05:24.597 --> 00:05:27.699
+Write tasks and rule checks early, and write judges late.
+
+00:05:29.899 --> 00:05:33.693
+Both sides agree on the first step, and it needs almost no code.
+
+00:05:34.393 --> 00:05:35.886
+Read what the bot really says.
+
+00:05:36.586 --> 00:05:40.046
+Olivia collects ten questions, and she runs each one three times.
+
+00:05:40.746 --> 00:05:42.752
+All thirty answers go into one file.
+
+00:05:43.452 --> 00:05:48.399
+Some questions are messy, because real users make typing errors and ask two things at once.
+
+00:05:49.099 --> 00:05:51.422
+Some ask for things that the docs do not cover.
+
+00:05:53.622 --> 00:05:56.640
+Then she reads each answer next to the text that the search found.
+
+00:05:57.340 --> 00:06:01.258
+For each one, she writes a short note: fine, or what was wrong.
+
+00:06:01.958 --> 00:06:05.047
+Three runs of one question also show her which answers change.
+
+00:06:05.747 --> 00:06:11.111
+A useful habit is about thirty minutes, with twenty to fifty answers, after every big change.
+
+00:06:11.811 --> 00:06:14.516
+Read real answers before you write any code that scores them.
+
+00:06:16.716 --> 00:06:21.347
+Three good answers are not a test, because they cover three questions, one time each.
+
+00:06:22.047 --> 00:06:26.018
+A fixed set of questions takes their place, and it runs after every change.
+
+00:06:26.718 --> 00:06:29.164
+Run each question more than one time.
+
+00:06:29.864 --> 00:06:32.194
+For money, every trial must be right.
+
+00:06:32.894 --> 00:06:36.732
+Expect a low score on new skills, and no drop on old ones.
+
+00:06:37.432 --> 00:06:39.642
+And read the answers before you score them.
+
+00:06:40.342 --> 00:06:42.099
+Now go to the lab on the page.
+
+00:06:42.799 --> 00:06:45.862
+Collect thirty or more answers from your bot, and write one note for each.

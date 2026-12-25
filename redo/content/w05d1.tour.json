@@ -1,0 +1,163 @@
+{
+ "lesson": "w05d1",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d1.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "The wrong holiday rule",
+   "beats": [
+    {
+     "text": "A customer asks the chat when AutoPay runs, if that day is a holiday."
+    },
+    {
+     "text": "The model never saw the help page, and it says: the next business day."
+    },
+    {
+     "text": "But the page says the business day before, so Leo gets an issue."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A model that does not know the answer can still sound sure."
+   ]
+  },
+  {
+   "title": "Three ways to give facts",
+   "beats": [
+    {
+     "text": "First, you can put all the documents into the prompt."
+    },
+    {
+     "text": "Second, your code can search for the right page, and add only that."
+    },
+    {
+     "text": "Third, you can train the model again with your own examples."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Two ways change the prompt. Only training changes the model."
+   ]
+  },
+  {
+   "title": "Small docs: all in the prompt",
+   "beats": [
+    {
+     "text": "A help center of 60 pages has about 48,000 tokens, so all of it fits.",
+     "say": "A help center of sixty pages has about forty-eight thousand tokens, so all of it fits."
+    },
+    {
+     "text": "But you pay for each token, with each question."
+    },
+    {
+     "text": "The rules for disputes have 10,000 pages, and that is 40 times over the line.",
+     "say": "The rules for disputes have ten thousand pages, and that is forty times over the line."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Under about 200,000 tokens, try the prompt first."
+   ]
+  },
+  {
+   "title": "How RAG finds the page",
+   "beats": [
+    {
+     "text": "A script cuts the help pages into pieces, and gives each piece numbers."
+    },
+    {
+     "text": "It writes the pieces and the numbers to a store, a Postgres database."
+    },
+    {
+     "text": "The question gets numbers too, so the app finds the closest pieces."
+    },
+    {
+     "text": "The model reads only these pieces and the question."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "RAG means: find the right text, add it to the prompt, then answer."
+   ]
+  },
+  {
+   "title": "The same question again",
+   "beats": [
+    {
+     "text": "Leo asks again, and the right piece is at the top."
+    },
+    {
+     "text": "Now the model says: the business day before, and it names the page."
+    },
+    {
+     "text": "Next month the help page changes, so Leo runs the script again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A changed fact needs a new page in the store. The model stays the same."
+   ]
+  },
+  {
+   "title": "Train for style, not facts",
+   "beats": [
+    {
+     "text": "Training moves the model a little with each example, so it learns a habit."
+    },
+    {
+     "text": "A friendly tone in each answer is a good use of it."
+    },
+    {
+     "text": "But a new fee needs a new training run, and a search needs only a new page."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Train for style. Put facts that change in the prompt."
+   ]
+  },
+  {
+   "title": "Which way for you?",
+   "beats": [
+    {
+     "text": "All the text is under the line: put it in the prompt, and stop there."
+    },
+    {
+     "text": "The text is over the line, or it changes each week: use RAG."
+    },
+    {
+     "text": "You only want another style: try a better prompt first, then training."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Ask first how much text you have."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Now the chat says that it does not know, so Leo looks at the pieces."
+    },
+    {
+     "text": "The search found the page about late fees, and no instruction can repair that."
+    },
+    {
+     "text": "Leo runs the script again, and the right page is in the store."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "When an answer is wrong, look first at what the search found."
+   ]
+  }
+ ]
+}

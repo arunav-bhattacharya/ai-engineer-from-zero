@@ -1,0 +1,277 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.431
+Emma pays her bills in an app.
+
+00:00:03.131 --> 00:00:07.134
+One day, she takes a photo of her paper power bill and sends it to the app.
+
+00:00:07.834 --> 00:00:10.481
+The bill says eighty-four dollars and twenty cents.
+
+00:00:11.181 --> 00:00:14.733
+Later, she also calls, because she wants to stop autopay.
+
+00:00:16.933 --> 00:00:20.645
+A model can read the photo, and another model can hear the call.
+
+00:00:21.645 --> 00:00:23.725
+But the first one can write a wrong amount.
+
+00:00:24.425 --> 00:00:27.171
+The second one can put her card number into a log.
+
+00:00:27.871 --> 00:00:32.237
+So how do you use images and calls, and still trust the result?
+
+00:00:32.937 --> 00:00:34.392
+Keep that question in mind.
+
+00:00:36.592 --> 00:00:39.212
+A language model does not see a photo as you do.
+
+00:00:39.912 --> 00:00:43.545
+It reads tokens, small units of input, and you pay for each one.
+
+00:00:44.245 --> 00:00:47.291
+So a part of the model cuts the photo into small squares.
+
+00:00:47.991 --> 00:00:51.922
+It turns each square into a list of numbers, and that list is one token.
+
+00:00:52.622 --> 00:00:57.222
+For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high.
+
+00:00:59.422 --> 00:01:02.083
+A phone photo is much larger than the model needs.
+
+00:01:02.783 --> 00:01:04.629
+So Claude shrinks it first.
+
+00:01:05.329 --> 00:01:09.886
+On the newer Claude models, Emma's photo then costs about four thousand seven hundred tokens.
+
+00:01:10.586 --> 00:01:14.168
+On older models with a lower limit, it costs about sixteen hundred.
+
+00:01:14.868 --> 00:01:17.346
+Other models cut the photo in other sizes.
+
+00:01:18.046 --> 00:01:20.489
+Count the tokens of your own model before you send many photos.
+
+00:01:22.689 --> 00:01:25.185
+Think of a copy shop that prints a large poster.
+
+00:01:25.885 --> 00:01:28.831
+The poster goes on many small sheets, side by side.
+
+00:01:29.531 --> 00:01:33.293
+You pay for each sheet, so a smaller poster costs less.
+
+00:01:33.993 --> 00:01:35.881
+The sheets are the squares of the photo.
+
+00:01:36.581 --> 00:01:38.446
+So a smaller photo costs less too.
+
+00:01:40.646 --> 00:01:44.125
+Now the app sends the photo to the model, together with a question.
+
+00:01:44.825 --> 00:01:46.295
+Both go into one message.
+
+00:01:46.995 --> 00:01:49.687
+The image comes first, and the question comes second.
+
+00:01:50.387 --> 00:01:53.498
+The documentation of Claude says that this order works best.
+
+00:01:54.198 --> 00:01:58.419
+The question names the values that the app needs: the company, the date and the amount.
+
+00:02:00.619 --> 00:02:04.557
+The request is JSON, so the image travels as text characters.
+
+00:02:05.257 --> 00:02:06.537
+That makes it larger.
+
+00:02:07.237 --> 00:02:10.399
+On our test Mac, a file of thirty-five kilobytes became forty-seven.
+
+00:02:11.099 --> 00:02:15.296
+In the lab, the request goes to a model on your own Mac, and the photo stays there.
+
+00:02:15.996 --> 00:02:18.875
+With your own key, the same request goes to Claude.
+
+00:02:19.575 --> 00:02:21.979
+Put the image first, and ask for exact values.
+
+00:02:24.179 --> 00:02:25.733
+A large photo is slow.
+
+00:02:26.433 --> 00:02:30.250
+On our test Mac, the full phone photo failed in four of five tries.
+
+00:02:30.950 --> 00:02:32.823
+The good try took more than a minute.
+
+00:02:33.523 --> 00:02:38.674
+At one thousand pixels, the answer came after two or three seconds, and the amount was right.
+
+00:02:40.874 --> 00:02:42.690
+So a smaller photo is better.
+
+00:02:43.390 --> 00:02:45.085
+But how small can it be?
+
+00:02:45.785 --> 00:02:50.429
+We made the bill only one hundred pixels wide, and we asked for the amount again.
+
+00:02:51.129 --> 00:02:52.920
+Pause, and make a guess.
+
+00:02:55.920 --> 00:02:58.118
+Does the model say that it cannot read the bill?
+
+00:03:00.318 --> 00:03:01.434
+It does not say that.
+
+00:03:02.134 --> 00:03:07.269
+It gave a wrong amount in nine of ten runs, for example eighty-four dollars and twenty-nine cents.
+
+00:03:07.969 --> 00:03:11.142
+The answer had the right form, so a check of the form found nothing.
+
+00:03:11.842 --> 00:03:14.892
+A second model gave the same wrong amount ten times.
+
+00:03:15.592 --> 00:03:17.591
+So two equal answers prove nothing.
+
+00:03:18.291 --> 00:03:22.508
+Compare each value from an image with a trusted record before any money moves.
+
+00:03:24.708 --> 00:03:25.925
+Go back to the copy shop.
+
+00:03:26.625 --> 00:03:28.980
+Now the poster is as small as a stamp.
+
+00:03:29.680 --> 00:03:33.916
+The clerk cannot read the small print, and the clerk tells you so.
+
+00:03:34.616 --> 00:03:36.103
+The model does not tell you.
+
+00:03:36.803 --> 00:03:39.887
+It writes a number that looks right, with no warning.
+
+00:03:42.087 --> 00:03:43.297
+Then Emma calls.
+
+00:03:43.997 --> 00:03:49.667
+A speech model on the Mac writes down her words, and after that, the app works with normal text.
+
+00:03:50.367 --> 00:03:52.637
+The model of the lab has the name Whisper.
+
+00:03:53.337 --> 00:03:57.459
+It needs about one second for a call of ten seconds, when it is already loaded.
+
+00:03:59.659 --> 00:04:02.968
+Emma reads her card number aloud, one digit after the other.
+
+00:04:04.068 --> 00:04:06.122
+Now the app must hide this number.
+
+00:04:06.822 --> 00:04:11.433
+But Whisper hears the first digit, a four, and writes the word "for", as in "for you".
+
+00:04:12.133 --> 00:04:13.511
+So one digit is lost.
+
+00:04:15.711 --> 00:04:19.383
+The old mask looked for sixteen digits, and it found only fifteen.
+
+00:04:20.083 --> 00:04:22.577
+We tested thirty-two transcripts of fake calls.
+
+00:04:23.277 --> 00:04:25.817
+The old mask left card digits in twenty-three of them.
+
+00:04:26.517 --> 00:04:30.170
+The new mask hides each long run of digits, from twelve digits up.
+
+00:04:30.870 --> 00:04:31.632
+It left none.
+
+00:04:32.332 --> 00:04:34.872
+Do not expect a perfect card number in a transcript.
+
+00:04:35.572 --> 00:04:36.354
+Count the digits.
+
+00:04:38.554 --> 00:04:40.114
+Emma wants a spoken answer.
+
+00:04:40.814 --> 00:04:43.540
+So three stages run, one after the other.
+
+00:04:44.240 --> 00:04:46.707
+The first one turns her speech into text.
+
+00:04:47.407 --> 00:04:50.958
+The second one is the language model, and it decides on a reply.
+
+00:04:51.658 --> 00:04:53.218
+The third one turns the reply into sound.
+
+00:04:55.418 --> 00:04:56.859
+Emma waits for all three.
+
+00:04:57.559 --> 00:05:01.816
+On our test Mac, that took about three seconds, with the models already loaded.
+
+00:05:02.516 --> 00:05:07.239
+A vendor of voice software says that a stream through all three can take less than one second.
+
+00:05:09.439 --> 00:05:12.837
+In one test, the bot told the caller that her bill was paid.
+
+00:05:13.537 --> 00:05:16.966
+But the bot had no tool for payments, so nothing was paid.
+
+00:05:17.666 --> 00:05:21.092
+A spoken reply needs the same checks as a written one.
+
+00:05:21.792 --> 00:05:25.652
+And hide the card numbers before a model or a log gets the text.
+
+00:05:27.852 --> 00:05:29.088
+How do you trust the result?
+
+00:05:29.788 --> 00:05:33.250
+You check each value, because a wrong value can look correct.
+
+00:05:33.950 --> 00:05:35.440
+Remember four rules.
+
+00:05:36.140 --> 00:05:38.437
+Shrink a photo, but keep it large enough to read.
+
+00:05:39.137 --> 00:05:41.508
+Compare each amount with a trusted record.
+
+00:05:42.208 --> 00:05:44.867
+Hide each long run of digits in a transcript.
+
+00:05:45.567 --> 00:05:48.043
+And check a spoken reply like a written one.
+
+00:05:48.743 --> 00:05:50.582
+Now go to the task on the page.
+
+00:05:51.282 --> 00:05:56.237
+Shrink the fake bill step by step, and find the smallest size that still gives the right amount.

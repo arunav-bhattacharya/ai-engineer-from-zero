@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "Works on my machine",
+   "text": "Keep this question in mind for the whole lesson. Your project passes every test on your laptop. Will it pass for a reviewer? ...\n\nPicture a reviewer on a Friday afternoon. They copy your repo, they run the first command in your README, and they get: module not found. They close the tab. Next candidate.\n\nThe painful part? Your project works. It just works on your machine, and only there.\n\nYour laptop is a very generous host. It has years of installed packages. And the course folder has an editable install, which puts every file in it on the import path, from anywhere. So a project that forgets a file still passes for you. It fails for everyone else.\n\nSo in this lesson, we pick our portfolio projects, and we check each one the way a reviewer meets it. In a clean folder that sees only what the project lists. Nothing more."
+  },
+  {
+   "title": "Choose your projects",
+   "text": "Three projects come out of this course.\n\nThe helper, your capstone, with protected hosting. Always in.\n\nThe retrieval project: keyword search against hybrid search, with access rules and six numbers. A short second piece that a reviewer can read in ten minutes.\n\nAnd the research agent, with its evidence ledger, under attack. That one stays locked until you finish the two research lessons, because its README quotes their results.\n\nEach project gets an entry in a manifest. The files. The dependencies, with pins. The result commands, and the exact line that each must print. The tests. And the README.\n\nThink of the manifest as a contract. What it lists is the project. Everything else on your laptop does not exist, as far as a reviewer is concerned."
+  },
+  {
+   "title": "A clean folder",
+   "text": "The checker makes a new, empty folder, and copies in only the files from the manifest.\n\nThen it runs Python with the S flag. That flag skips the site setup, so the editable install never loads. The only things on the path are the clean folder and the installed packages. Your other files are simply out of reach.\n\nThe dependency check reads every import, and asks three questions. Standard library? A file of the project? A declared dependency? So far so good.\n\nBut a scan has limits. And the first run of my helper proved it. The scan said: all fine. Then one test failed. Why? The check file loads the starter file by name, at run time, through importlib. No import statement for the scan to see. The manifest forgot that file, and on my laptop, nobody noticed.\n\nOnly the clean run caught it. And a reviewer hits exactly this failure first."
+  },
+  {
+   "title": "Results, docs and secrets",
+   "text": "Three more checks finish the job.\n\nResults. Each result command runs in the clean folder, and it must print its result line. Ten of ten cases hold, for example.\n\nDocs. The README needs four sections: problem, run it, results, and limits. And it must quote each result line, word for word. So if the README says nine out of eight, and the code prints eight out of eight, the check fails. A number in a README is a claim. The clean run is its evidence.\n\nSecrets. The checker looks for key-like values in the code, private key blocks, provider key formats, and env files.\n\nNow, a scan is a safety net, not a guarantee. The real fix comes earlier: keys never go in the code. They come from the environment, at run time. And for a public repo, turn on secret scanning as a second net.\n\nAll three of our projects pass all five checks."
+  },
+  {
+   "title": "A draft that fails",
+   "text": "Finally, a first draft of the retrieval project. It fails on purpose, in all the usual ways.\n\nIt imports a package that it never declares. It imports a helper file that it never includes. It keeps a key right there in the code, and an env file in the folder. And its README skips the run section and the limits.\n\nFive checks fail. Only the copy itself works.\n\nRead the report from the top, and fix in that order. Dependencies first, because nothing else can pass without them. Then results, tests, docs, secrets. Each fix is small. Together, they decide whether a reviewer gets past the first command.\n\nThe moral of the story: your laptop is the one place where your project always works. So never trust it. List what the project needs, run it in a clean folder, make the README quote what the code really prints, and keep the secrets out. Then run the check before every push."
+  }
+ ]
+}

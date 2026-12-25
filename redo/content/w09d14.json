@@ -1,0 +1,452 @@
+{
+ "id": "w09d14",
+ "title": "Check a plan before it runs",
+ "minutes": 40,
+ "goal": "By the end, you can check a plan before it runs, give its steps a safe order, and run a saved plan again.",
+ "guess": {
+  "q": "A planner model writes a four-step plan. The first step sends the user a request id that a later step makes. What does your code do?",
+  "options": [
+   "Run the steps in the written order, and retry the first step until the request id exists",
+   "Run each step after the steps that it reads from, so the request id exists first",
+   "Send the plan back to the model, because a step must not read from a later step",
+   "Run all four steps at the same time, and give the first step the id when it arrives"
+  ],
+  "answer": 1,
+  "why": "A step that reads from a later step is a forward dependency, and the plan is still valid. The checker builds the order from the references."
+ },
+ "terms": [
+  {
+   "term": "Plan",
+   "plain": "A list of steps that a planner, often a model, writes before anything runs. Code can check it as data."
+  },
+  {
+   "term": "Reference",
+   "plain": "An argument that reads a value from somewhere else: `$input.user_id` from the plan inputs, or `$find.bill` from the step called find."
+  },
+  {
+   "term": "Dependency order",
+   "plain": "An order of the steps where each step comes after every step that it reads from. Its formal name is a topological order."
+  },
+  {
+   "term": "Cycle",
+   "plain": "Steps that read from each other in a circle. No order can run them, so the checker rejects the plan."
+  },
+  {
+   "term": "Handover",
+   "plain": "The moment that the runner gives a step its inputs and waits for the worker to answer."
+  },
+  {
+   "term": "Replay",
+   "plain": "A run of a saved plan with no new model call. The checker still checks the plan first."
+  }
+ ],
+ "sections": [
+  {
+   "h": "Read to the end first",
+   "q": "Each step of the plan looks right. Why does the run stop in the middle?",
+   "body": "One value in the plan has no source, and the app finds that too late. Victor writes to his bill app: \"Cancel my old payment to City Power, and pay this bill from my new account.\" The model writes a plan with six steps.\n\nStep 3 cancels the old payment, and it has no way back. Step 4 reads the balance of the new account, but nobody gave the number of this account. So the run stops there. The old payment is gone, and no new payment exists.\n\nWe gave this request to `qwen3.5:4b` 20 times, and a runner with no check ran each plan:\n\n| Result | Runs |\n|---|---|\n| The old payment was cancelled, and nothing was paid | 17 of 20 |\n| The run failed at the cancel step, and nothing was paid | 3 of 20 |\n\nEach step looks good alone, and `check_plan()` from w08d5 checks each step alone. This problem is between the steps, in the data that one step hands to the next.\n\nA problem found at step 4 comes after step 3 changed data. **Check the whole plan before the first step runs.**\n\nThe lab uses a smaller plan with made-up data and no model. Its four steps are find, balance, propose and notify. Only `propose` changes data: it writes a payment request.",
+   "refs": [
+    {
+     "title": "Building effective agents: orchestrator-workers (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the starter on seven cases",
+    "minutes": 4,
+    "steps": [
+     "Create `flow/` with an empty `__init__.py` and the five files from The code.",
+     "Run `uv run python -m flow.selfcheck flow.check_starter`.",
+     "Read the line for the case `unknown step`."
+    ],
+    "expect": "The starter passes 2 of 7 cases. In the case `unknown step`, the workers `billing.find_bill`, `accounts.balance` and `payments.propose` run before the failure. A payment request now exists for a plan that cannot finish."
+   },
+   "next": "A plan is only text. How does code find a gap in it?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "1.9"
+  },
+  {
+   "h": "The references connect the steps",
+   "q": "A plan is only text. How does code find a gap in it?",
+   "body": "A reference tells the code where a value comes from. These are three of the six steps that the model wrote for Victor:\n\n```text\ns3  cancel_payment   payment_id = $s2.payment_id\ns4  get_balance      account_id = $input.NEW_ACCOUNT_ID\ns5  pay_bill         bill_id    = $s1.bill_id\n                     amount_usd = $s1.amount_usd\n                     account_id = $input.NEW_ACCOUNT_ID\n```\n\n- `$s2.payment_id` reads the output `payment_id` of step s2.\n- `$input.NEW_ACCOUNT_ID` reads a value that the app gives to the plan. The app has no such value, so the code sees the gap before any step runs.\n\nEach reference is also an arrow from one step to another, and the arrows make a graph. The figure shows the plan of the lab. In the file, `notify` comes first, and it reads from a later step. That is a forward dependency, and the plan is still good. The checker builds the order from the references:\n\n1. Take the first step whose sources are all done.\n2. Add it to the order.\n3. Repeat until no step is left.\n\nThe formal name is a topological sort, and `check.py` uses Kahn's method for it.\n\nGitHub Actions works like this too. Each job lists the jobs that it needs in `jobs.<job_id>.needs` ([workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds)). A job runs only after those jobs succeed, and the jobs can stand in any order in the file.",
+   "refs": [
+    {
+     "title": "jobs.<job_id>.needs (GitHub Actions docs)",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Watch the starter trust the written order",
+    "minutes": 3,
+    "steps": [
+     "Save the plan from the worked example as `flow/plans/pay_city_power.json`.",
+     "Run `uv run python -m flow.run flow/plans/pay_city_power.json --checker flow.check_starter`.",
+     "Read the line that starts with `STOPPED`."
+    ],
+    "expect": "The starter runs notify first, and notify has no request id yet, so the run stops with no worker run. The plan is fine. Only the order is wrong."
+   },
+   "fig": {
+    "id": "graph",
+    "title": "The references give the order, and the written order does not count",
+    "lead": "The plan from the worked example. Each arrow is one reference.",
+    "caption": "Notify is first in the file and last in the run. Find and balance read only the inputs of the plan."
+   },
+   "next": "The code can follow each reference. What does it reject?",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "6.9"
+  },
+  {
+   "h": "Four problems, one message",
+   "q": "The code can follow each reference. What does it reject?",
+   "body": "The checker in `check.py` rejects four kinds of problem before any worker runs:\n\n| Problem | Example |\n|---|---|\n| Unbound input | A step reads `$input.phone`, and the plan gives no phone. Or it reads `$balance.cents`, and the balance worker returns only `usd`. |\n| Unknown step or worker | A step reads from `approve`, and the plan has no such step. Or it calls a worker that does not exist. |\n| Cycle | Balance reads from notify, notify reads from propose, and propose reads from balance. No order can work. |\n| Excess cost | The plan can cost $0.06, and the budget is $0.05. |\n\nThe check runs before any call, so no measured cost exists yet. It adds the top cost of each call: $0.04 for the billing agent, $0.02 for the message to the user, and $0.00 for plain code.\n\n**Send all problems in one message.** Then the model can correct all of them in one try. We tested this with a plan that had three mistakes, ten times in each way:\n\n| The message to the model | New plans until the check passed |\n|---|---|\n| All problems | 1 in all 10 runs |\n| Only the first problem | 1 in 8 runs, 3 or 4 in the other 2 |\n\nThe message for a cycle names the path: `balance -> notify -> propose -> balance`. A message that says only \"cycle\" leaves the model to guess.",
+   "refs": [],
+   "try": {
+    "title": "Break the plan on purpose",
+    "minutes": 4,
+    "steps": [
+     "Copy `flow/plans/pay_city_power.json` to `flow/plans/bad.json`.",
+     "In `bad.json`, change `$balance.usd` to `$balance.cents`.",
+     "Run `uv run python -m flow.run flow/plans/bad.json --checker flow.check_starter`."
+    ],
+    "expect": "The starter stops at the first step, notify, because it trusts the written order. Your finished checker must report the bad field `cents` before any worker runs."
+   },
+   "next": "The check finds the gap. Who gives the value?",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "8.97"
+  },
+  {
+   "h": "What the check cannot know",
+   "q": "The check finds the gap. Who gives the value?",
+   "body": "Only Victor knows the number of his new account. These are the 20 plans from the first part:\n\n| What the plan has | Plans | The check of the four problems |\n|---|---|---|\n| A gap: a reference with no source | 10 | Rejects the plan |\n| No gap, but an invented name such as `new_account` | 10 | Passes the plan |\n\nAn invented name is a plain value, so the check has no reference to follow. We added one rule: the number of an account always comes from a reference. With this rule, the check stopped all 20 plans before step 1. `check.py` does not have the rule, because it depends on your own tools.\n\nNow the app asks Victor for the number and gives it to the plan as an input. Then the plan runs to its end.\n\nThe check sees that a value has a source, but it cannot see that the value is right. In another test, the app also gave the model the user number of Victor. In 15 of 20 plans, the model used it as the account number, and the check found no problem.\n\nSo show the account and the amount to the user, and ask for a yes before the money moves.",
+   "refs": [],
+   "next": "The plan is good. What if a step gives no answer?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.97"
+  },
+  {
+   "h": "Read first, change later",
+   "q": "The plan is good. What if a step gives no answer?",
+   "body": "A plan can pass every check and still wait without end. The app asks the bank for a balance, and no answer comes. Your logs show nothing, because nothing failed.\n\nA handover is the moment that the runner gives a step its inputs and waits for the worker. Give each handover its own time limit. `run.py` wraps each worker call in `asyncio.wait_for` ([asyncio docs](https://docs.python.org/3/library/asyncio-task.html#asyncio.wait_for)). If the time runs out, it cancels the call and raises `HandoverTimeout`. The error names the stalled step and the steps that did not run.\n\nOne limit for the whole run is not enough, because its error does not name the worker to repair.\n\nA time limit does not bring back a cancelled payment. We ran the plan of Victor with a limit of 0.5 seconds and a bank that did not answer, in two orders:\n\n| Order of the steps | When the balance step stops |\n|---|---|\n| As the model wrote it: cancel, then read the balance | The old payment is gone |\n| Read first: read the balance, then cancel | The old payment is still there |\n\nSo put the steps that only read first. The references do not give this order, because the cancel step reads nothing from the balance step. `check.py` does not have this rule. In the lab, propose reads the balance, so no payment request exists when balance stalls.\n\nGitHub Actions also has a limit for each job, `timeout-minutes`, and the default is 360 minutes ([timeout-minutes](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes)). Six hours is good for a build. For a user in a chat, choose a limit in seconds.",
+   "refs": [
+    {
+     "title": "asyncio.wait_for (Python docs)",
+     "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.wait_for",
+     "kind": "docs"
+    },
+    {
+     "title": "jobs.<job_id>.timeout-minutes (GitHub Actions docs)",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Find the stalled step",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m flow.selfcheck flow.check_starter` again.",
+     "Read the case `stalled handover`."
+    ],
+    "expect": "The case passes. Balance gives no answer in 0.2 seconds, the runner cancels it, and propose does not run. The runner does this part, so it works with the starter too."
+   },
+   "next": "The plan ran to its end. Can you use it again?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.97"
+  },
+  {
+   "h": "Keep a good plan",
+   "q": "The plan ran to its end. Can you use it again?",
+   "body": "A good plan is text, so you can save it and run it again. For the request of Victor, the model wrote 12 different plans in 20 runs. A new plan took about 5.5 seconds. To load and check a saved plan took less than one millisecond.\n\n`plan_once()` in `run.py` asks the planner only when no saved plan exists. It saves a plan only after the plan passes the checker. The next time, it loads the file, and the model gets no call.\n\nA replay is easy to repeat and to debug, and it has no planning cost. A test or a reviewer can read the file, as the case `replay` in `selfcheck.py` does.\n\nCheck a saved plan again each time it runs. A worker can lose an output, or a budget can drop. We removed the tool that sends the receipt, and the check rejected the saved plan. So `run()` always calls the checker first, for a new plan and for a saved one.\n\nIn w09d5, Temporal replays the recorded reply of each activity. Here, you replay only the plan, and you need no server.",
+   "refs": [],
+   "try": {
+    "title": "Replay with no model",
+    "minutes": 3,
+    "steps": [
+     "Finish your task, so that `flow/check.py` passes.",
+     "Run `uv run python -m flow.selfcheck flow.check`, and read the case `replay`."
+    ],
+    "expect": "PASS. The planner in that case raises an error if anything calls it, so a pass proves that the replay made no model call."
+   },
+   "next": "Your code now reads the plan of a model before it runs. A model can also read the work of your team. In w09d15, an event starts a review agent, with no person at the keyboard.",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.97"
+  }
+ ],
+ "analogy": "Victor cooks for six guests, and he has a copy of one page from a cookbook. Line four says: add the sauce from page nine, and he does not have page nine. So he reads the page to its end before he cuts the fish. Map it part by part. The recipe is the plan of the model. The cut in the fish is a step with no way back, and the sauce is a value that no step makes. The three hours until the guests come are the budget. The friend who brings the dessert is a worker who may not answer, so Victor sets a time limit. The picture breaks at two points. A printed recipe almost never goes in a circle, and a plan of a model can. Victor also sees that one kilo of salt is wrong, but the check sees only that a value has a source.",
+ "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A planner writes a plan. The checker reads the references as a graph and rejects a bad plan. A good plan runs in a safe order: find and balance, then propose, then notify.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Check the plan, then run it</text><rect class=\"bx\" x=\"8\" y=\"118\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">Plan</text><rect class=\"bxp\" x=\"140\" y=\"118\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"188\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">Checker</text><line class=\"ln\" x1=\"104\" y1=\"140\" x2=\"138\" y2=\"140\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"188\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">bad plan: rejected</text><rect class=\"bxo\" x=\"276\" y=\"58\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"324\" y=\"82.5\" font-size=\"13\" text-anchor=\"middle\">find</text><rect class=\"bxo\" x=\"276\" y=\"182\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"324\" y=\"206.5\" font-size=\"13\" text-anchor=\"middle\">balance</text><line class=\"ln\" x1=\"236\" y1=\"130\" x2=\"274\" y2=\"82\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"236\" y1=\"150\" x2=\"274\" y2=\"200\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"118\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"462\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">propose</text><line class=\"ln\" x1=\"372\" y1=\"80\" x2=\"430\" y2=\"116\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"372\" y1=\"202\" x2=\"430\" y2=\"164\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"232\" width=\"100\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"462\" y=\"256.5\" font-size=\"13\" text-anchor=\"middle\">notify</text><line class=\"lnd\" x1=\"462\" y1=\"162\" x2=\"462\" y2=\"230\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"324\" y=\"146\" font-size=\"11\" text-anchor=\"middle\">a time limit</text><text class=\"ts\" x=\"324\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">on each handover</text></svg>",
+ "diagram_caption": "The checker reads the references as a graph. It rejects a bad plan before any worker runs, and it sends a good plan to the runner in a safe order.",
+ "worked": {
+  "title": "Seven cases, one table",
+  "steps": [
+   {
+    "say": "The recorded plan, as the planner wrote it. Notify comes first, and it reads from propose. Save it as `flow/plans/pay_city_power.json`.",
+    "code": "{\n \"goal\": \"Ask u-100 to approve a payment for the City Power bill\",\n \"inputs\": {\"user_id\": \"u-100\", \"payee\": \"City Power\"},\n \"budget_usd\": 0.1,\n \"steps\": [\n  {\"id\": \"notify\", \"worker\": \"notify.user\", \"args\": {\"user_id\": \"$input.user_id\", \"request_id\": \"$propose.request_id\"}},\n  {\"id\": \"find\", \"worker\": \"billing.find_bill\", \"args\": {\"user_id\": \"$input.user_id\", \"payee\": \"$input.payee\"}},\n  {\"id\": \"balance\", \"worker\": \"accounts.balance\", \"args\": {\"user_id\": \"$input.user_id\"}},\n  {\"id\": \"propose\", \"worker\": \"payments.propose\", \"args\": {\"bill\": \"$find.bill\", \"usd\": \"$balance.usd\"}}\n ]\n}\n",
+    "lang": "json"
+   },
+   {
+    "say": "The checker reads the references. Find and balance read only inputs, so they have no sources. Propose reads from both. Notify reads from propose.",
+    "code": "find     <- input\nbalance  <- input\npropose  <- find, balance\nnotify   <- propose\n",
+    "lang": "text"
+   },
+   {
+    "say": "Kahn's method takes the first step, in the written order, whose sources are all done. Notify must wait three rounds.",
+    "code": "round 1: notify waits for propose; find is ready     -> find\nround 2: notify waits; balance is ready             -> balance\nround 3: notify waits; propose is ready             -> propose\nround 4: notify is ready                            -> notify\n",
+    "lang": "text"
+   },
+   {
+    "say": "The failure-case table. Each row is one case of `selfcheck.py`, with what the starter does and what the reference does.",
+    "code": "case                starter                                      reference\nforward dependency  FAIL: notify runs first, no request id yet   PASS: find, balance, propose, notify\ncycle               FAIL: find runs, then balance has no input   PASS: rejected, balance -> notify -> propose -> balance\nunknown step        FAIL: propose writes REQ-1, notify fails     PASS: rejected, no step approve\nunbound input       FAIL: propose writes REQ-1, notify fails     PASS: rejected, no input phone\nexcess cost         FAIL: all four run, $0.06 of $0.05           PASS: rejected before any call\nstalled handover    PASS: the runner cancels balance at 0.2 s    PASS: the same\nreplay              PASS: no planner call                        PASS: the same\n",
+    "lang": "text"
+   },
+   {
+    "say": "Read the starter rows. In two cases, the failure comes after `payments.propose` wrote a payment request. In the cost case, nothing fails at all, and the run spends more than its budget."
+   },
+   {
+    "say": "The result. The reference passes 7 of 7, and each rejection comes with no worker call. The last two rows pass for the starter too, because the runner does that work. The checker is your task.",
+    "code": "flow.check: 7 of 7 cases pass\nflow.check_starter: 2 of 7 cases pass\n",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "flow/spec.py",
+   "src": "# flow/spec.py: the plan format. A planner (a model or a person) writes a plan as JSON.\n# Each step names a worker and its arguments. An argument is a plain value or a reference:\n# \"$input.NAME\" reads a plan input, and \"$STEP.FIELD\" reads an output of another step.\n# check.py checks a plan before any step runs. run.py runs a checked plan.\nimport json\nimport pathlib\nfrom dataclasses import dataclass, field\n\n\n@dataclass(frozen=True)\nclass Step:\n    id: str\n    worker: str\n    args: dict = field(default_factory=dict)\n\n    def refs(self):\n        \"\"\"(source, name) for each argument that is a reference. source is \"input\" or a step id.\"\"\"\n        out = []\n        for value in self.args.values():\n            if isinstance(value, str) and value.startswith(\"$\"):\n                source, _, name = value[1:].partition(\".\")\n                out.append((source, name))\n        return out\n\n\n@dataclass(frozen=True)\nclass Plan:\n    goal: str\n    inputs: dict\n    steps: tuple\n    budget_usd: float\n\n\n@dataclass(frozen=True)\nclass Worker:\n    \"\"\"A worker that a step can call. cost_usd is the most that one call can cost (0 for plain code).\"\"\"\n    name: str\n    outputs: frozenset\n    cost_usd: float\n    fn: object                     # an async function that takes the step arguments and returns a dict\n\n\ndef plan_from_dict(d):\n    steps = tuple(Step(s[\"id\"], s[\"worker\"], dict(s.get(\"args\", {}))) for s in d[\"steps\"])\n    return Plan(d[\"goal\"], dict(d.get(\"inputs\", {})), steps, float(d[\"budget_usd\"]))\n\n\ndef plan_to_dict(plan):\n    return {\"goal\": plan.goal, \"inputs\": plan.inputs, \"budget_usd\": plan.budget_usd,\n            \"steps\": [{\"id\": s.id, \"worker\": s.worker, \"args\": s.args} for s in plan.steps]}\n\n\ndef load_plan(path):\n    return plan_from_dict(json.loads(pathlib.Path(path).read_text(encoding=\"utf-8\")))\n\n\ndef save_plan(plan, path):\n    pathlib.Path(path).write_text(json.dumps(plan_to_dict(plan), indent=1) + \"\\n\", encoding=\"utf-8\")\n",
+   "run": "(imported by flow/run.py and flow/check.py). Add an empty flow/__init__.py next to it."
+  },
+  {
+   "lang": "python",
+   "title": "flow/workers.py",
+   "src": "# flow/workers.py: four workers of the bill-pay helper, on made-up data, with no model and no network.\n# Each call goes into `calls`, so a test can see which workers ran before a failure.\n# payments.propose writes a payment request: it is the step that changes data.\nimport asyncio\n\nfrom flow.spec import Worker\n\nBILLS = {(\"u-100\", \"City Power\"): {\"bill_id\": \"BILL-1001\", \"payee\": \"City Power\", \"amount_usd\": 84.20}}\nBALANCES = {\"u-100\": 1250.00}\n\n\ndef registry(stall=None):\n    \"\"\"The workers by name, and the list of calls. stall names a worker that never answers.\"\"\"\n    calls, requests = [], []\n\n    def worker(name, outputs, cost_usd):\n        def wrap(fn):\n            async def call(**args):\n                calls.append(name)\n                if name == stall:\n                    await asyncio.Event().wait()          # a handover that never comes back\n                return fn(**args)\n            return Worker(name, frozenset(outputs), cost_usd, call)\n        return wrap\n\n    @worker(\"billing.find_bill\", {\"bill\"}, 0.04)        # a small agent: one model call at most\n    def find_bill(user_id, payee):\n        return {\"bill\": BILLS[(user_id, payee)]}\n\n    @worker(\"accounts.balance\", {\"usd\"}, 0.0)\n    def balance(user_id):\n        return {\"usd\": BALANCES[user_id]}\n\n    @worker(\"payments.propose\", {\"request_id\"}, 0.0)    # a request that waits for approval, never a payment\n    def propose(bill, usd):\n        if bill[\"amount_usd\"] > usd:\n            raise ValueError(\"the balance is too low for this bill\")\n        requests.append(bill[\"bill_id\"])\n        return {\"request_id\": f\"REQ-{len(requests)}\"}\n\n    @worker(\"notify.user\", {\"sent\"}, 0.02)              # a model writes the message\n    def notify(user_id, request_id):\n        return {\"sent\": f\"{user_id}: approve {request_id} in the app\"}\n\n    workers = {w.name: w for w in (find_bill, balance, propose, notify)}\n    return workers, calls\n",
+   "run": "(imported by flow/run.py and flow/selfcheck.py)"
+  },
+  {
+   "lang": "python",
+   "title": "flow/check_starter.py",
+   "src": "# flow/check_starter.py: STARTER WITH A KNOWN GAP, kept on purpose for the plan-check exercise.\n# It trusts the plan: it returns the steps in the order that the planner wrote them, and it checks nothing.\n# Copy it to flow/check.py and finish check(). Then `uv run python -m flow.selfcheck flow.check` must pass.\n\n\nclass PlanRejected(ValueError):\n    \"\"\"The plan cannot run. problems lists every reason, so the planner can fix all of them at once.\"\"\"\n\n    def __init__(self, problems):\n        super().__init__(\"; \".join(problems))\n        self.problems = list(problems)\n\n\ndef check(plan, workers):\n    \"\"\"Return the steps in an order where each step runs after every step that it reads from.\n    Raise PlanRejected before any worker runs if the plan has one of these problems:\n      1. a step reads from a step that the plan does not have (unknown step), or names an unknown worker\n      2. a step reads an input that the plan does not give, or a field that its source does not return\n      3. steps that read from each other in a circle (cycle)\n      4. steps that together can cost more than plan.budget_usd (excess cost)\n    \"\"\"\n    return list(plan.steps)          # TODO: check the plan, and put each step after the steps it reads from\n",
+   "run": "cp flow/check_starter.py flow/check.py   (then finish check() in flow/check.py)"
+  },
+  {
+   "lang": "python",
+   "title": "flow/run.py",
+   "src": "# flow/run.py: run a plan. It checks the whole plan first, then runs one step at a time.\n# Each handover to a worker has a time limit, so a stalled worker stops the run at that step.\n# A saved plan runs again with no model call: plan_once() asks the planner only when no plan is saved.\n#\n#   uv run python -m flow.run flow/plans/pay_city_power.json\n#   uv run python -m flow.run flow/plans/pay_city_power.json --stall accounts.balance --timeout 0.5\n#   uv run python -m flow.run flow/plans/pay_city_power.json --checker flow.check_starter\nimport argparse\nimport asyncio\nimport importlib\nimport pathlib\nimport sys\nfrom dataclasses import dataclass\n\nfrom flow.spec import load_plan, save_plan\nfrom flow.workers import registry\n\n\nclass HandoverTimeout(RuntimeError):\n    def __init__(self, step, seconds, not_run):\n        super().__init__(f\"step {step} gave no answer in {seconds} s. These steps did not run: \"\n                         + (\", \".join(not_run) or \"none\"))\n        self.step, self.not_run = step, not_run\n\n\nclass StepFailed(RuntimeError):\n    \"\"\"A step could not run. With a good checker, this happens only inside a worker.\"\"\"\n\n\n@dataclass\nclass RunResult:\n    order: list\n    outputs: dict\n\n\ndef resolve(value, plan, outputs, step):\n    if not (isinstance(value, str) and value.startswith(\"$\")):\n        return value\n    source, _, name = value[1:].partition(\".\")\n    held = plan.inputs if source == \"input\" else outputs.get(source)\n    if held is None or name not in held:\n        raise StepFailed(f\"step {step.id} needs {value}, and it has no value yet\")\n    return held[name]\n\n\nasync def run_plan(plan, workers, checker, timeout_s=2.0):\n    steps = checker(plan, workers)                 # every plan problem stops the run here, before any worker\n    outputs = {}\n    for i, step in enumerate(steps):\n        if step.worker not in workers:\n            raise StepFailed(f\"step {step.id} calls {step.worker}, and no such worker exists\")\n        args = {k: resolve(v, plan, outputs, step) for k, v in step.args.items()}\n        try:\n            outputs[step.id] = await asyncio.wait_for(workers[step.worker].fn(**args), timeout_s)\n        except TimeoutError:                       # wait_for cancels the stalled call\n            raise HandoverTimeout(step.id, timeout_s, [s.id for s in steps[i + 1:]]) from None\n    return RunResult([s.id for s in steps], outputs)\n\n\ndef run(plan, workers, checker, timeout_s=2.0):\n    return asyncio.run(run_plan(plan, workers, checker, timeout_s))\n\n\ndef plan_once(question, planner, saved, workers, checker):\n    \"\"\"The plan for a question. A saved plan loads with no model call. Else the planner writes one,\n    and only a plan that passes the checker is saved. A replay still goes through the checker in run().\"\"\"\n    saved = pathlib.Path(saved)\n    if saved.exists():\n        return load_plan(saved)\n    plan = planner(question)\n    checker(plan, workers)\n    save_plan(plan, saved)\n    return plan\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser(description=\"Replay a saved plan with the bill-pay workers. No model call.\")\n    ap.add_argument(\"plan\")\n    ap.add_argument(\"--checker\", default=\"flow.check\", help=\"flow.check (yours) or flow.check_starter\")\n    ap.add_argument(\"--stall\", help=\"a worker that never answers, such as accounts.balance\")\n    ap.add_argument(\"--timeout\", type=float, default=2.0, help=\"seconds for each handover\")\n    a = ap.parse_args(argv)\n    checker = importlib.import_module(a.checker)\n    workers, calls = registry(stall=a.stall)\n    plan = plan_once(None, None, a.plan, workers, checker.check)\n    print(f\"replay {a.plan}: no model call\")\n    print(\"written order:\", \", \".join(s.id for s in plan.steps))\n    try:\n        result = run(plan, workers, checker.check, a.timeout)\n    except checker.PlanRejected as e:\n        print(\"REJECTED before any step ran:\", *e.problems, sep=\"\\n  \")\n        return 1\n    except (HandoverTimeout, StepFailed) as e:\n        print(f\"STOPPED: {e}\\n  workers that ran: {', '.join(calls) or 'none'}\")\n        return 1\n    print(\"run order:    \", \", \".join(result.order))\n    for step_id in result.order:\n        print(f\"  {step_id:<8} {result.outputs[step_id]}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m flow.run flow/plans/pay_city_power.json   (or --stall accounts.balance --timeout 0.5)"
+  },
+  {
+   "lang": "python",
+   "title": "flow/selfcheck.py",
+   "src": "# flow/selfcheck.py: the automated check of the exercise. It runs seven cases against a checker module.\n#\n#   uv run python -m flow.selfcheck flow.check_starter      the starter: fails, and says why\n#   uv run python -m flow.selfcheck flow.check              your checker: every case must pass\n#\n# Each case says what must happen and whether payments.propose (the step that changes data) may run.\nimport importlib\nimport sys\nimport tempfile\n\nfrom flow.run import HandoverTimeout, StepFailed, plan_once, run\nfrom flow.spec import plan_from_dict, save_plan\nfrom flow.workers import registry\n\nGOOD = [\n    {\"id\": \"find\", \"worker\": \"billing.find_bill\", \"args\": {\"user_id\": \"$input.user_id\", \"payee\": \"$input.payee\"}},\n    {\"id\": \"balance\", \"worker\": \"accounts.balance\", \"args\": {\"user_id\": \"$input.user_id\"}},\n    {\"id\": \"propose\", \"worker\": \"payments.propose\", \"args\": {\"bill\": \"$find.bill\", \"usd\": \"$balance.usd\"}},\n    {\"id\": \"notify\", \"worker\": \"notify.user\", \"args\": {\"user_id\": \"$input.user_id\", \"request_id\": \"$propose.request_id\"}},\n]\n\n\ndef plan(steps=GOOD, budget=0.10, inputs=None, change=None):\n    steps = [dict(s, args=dict(s[\"args\"])) for s in steps]\n    if change:\n        change(steps)\n    return plan_from_dict({\"goal\": \"Ask u-100 to approve the City Power bill\", \"budget_usd\": budget,\n                           \"inputs\": inputs or {\"user_id\": \"u-100\", \"payee\": \"City Power\"}, \"steps\": steps})\n\n\ndef cycle(steps):\n    steps[1][\"args\"][\"after\"] = \"$notify.sent\"          # balance now waits for notify, which waits for it\n\n\ndef unknown_step(steps):\n    steps[3][\"args\"][\"request_id\"] = \"$approve.request_id\"\n\n\ndef unbound_input(steps):\n    steps[3][\"args\"][\"phone\"] = \"$input.phone\"            # the plan gives no phone input\n\n\nCASES = [  # name, plan, what must happen\n    (\"forward dependency\", plan(GOOD[3:] + GOOD[:3]), \"runs in the order find, balance, propose, notify\"),\n    (\"cycle\", plan(change=cycle), \"rejected before any step runs\"),\n    (\"unknown step\", plan(change=unknown_step), \"rejected before any step runs\"),\n    (\"unbound input\", plan(change=unbound_input), \"rejected before any step runs\"),\n    (\"excess cost\", plan(budget=0.05), \"rejected before any step runs\"),\n    (\"stalled handover\", plan(), \"stops at balance in 0.2 s, and propose does not run\"),\n    (\"replay\", plan(), \"runs a saved plan with no model call\"),\n]\n\n\ndef attempt(name, p, mod, saved):\n    \"\"\"(passed, what happened) for one case. saved is the file of the plan for the replay case.\"\"\"\n    workers, calls = registry(stall=\"accounts.balance\" if name == \"stalled handover\" else None)\n    if name == \"replay\":\n        def planner(question):\n            raise AssertionError(\"the planner (a model) was called\")\n        try:\n            p = plan_once(\"pay my power bill\", planner, saved, workers, mod.check)\n        except AssertionError as e:\n            return False, str(e)\n    try:\n        result = run(p, workers, mod.check, timeout_s=0.2)\n    except mod.PlanRejected as e:\n        ok = name not in (\"forward dependency\", \"stalled handover\", \"replay\") and not calls\n        return ok, \"rejected: \" + \"; \".join(e.problems)\n    except HandoverTimeout as e:\n        ok = name == \"stalled handover\" and e.step == \"balance\" and \"payments.propose\" not in calls\n        return ok, f\"timeout: {e}\"\n    except StepFailed as e:\n        return False, f\"failed while it ran, after these workers: {', '.join(calls) or 'none'}. {e}\"\n    ok = name in (\"forward dependency\", \"replay\") and result.order == [\"find\", \"balance\", \"propose\", \"notify\"]\n    return ok, \"ran: \" + \", \".join(result.order) + f\" (workers called: {', '.join(calls)})\"\n\n\ndef main(argv=None):\n    args = sys.argv[1:] if argv is None else argv\n    name = args[0] if args else \"flow.check\"\n    mod = importlib.import_module(name)\n    with tempfile.TemporaryDirectory() as d:\n        saved = f\"{d}/saved_plan.json\"\n        save_plan(plan(), saved)                        # the plan that a model wrote on an earlier run\n        passed = 0\n        for case, p, must in CASES:\n            ok, saw = attempt(case, p, mod, saved)\n            passed += ok\n            print(f\"{'PASS' if ok else 'FAIL'}  {case:<18} must: {must}\\n      saw:  {saw}\")\n    print(f\"{name}: {passed} of {len(CASES)} cases pass\")\n    return 0 if passed == len(CASES) else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m flow.selfcheck flow.check_starter   (then: flow.check)"
+  }
+ ],
+ "kotlin": "On the JVM, the same check takes a few lines of Kotlin. Build the edges from the references, then run Kahn's method. If steps are left over, they sit on a cycle:\n\n```kotlin\ndata class Step(val id: String, val worker: String, val reads: List<String>)\n\nfun order(steps: List<Step>): List<Step> {\n    val byId = steps.associateBy { it.id }\n    val unknown = steps.flatMap { s -> s.reads.filter { it !in byId }.map { \"${s.id} reads $it\" } }\n    require(unknown.isEmpty()) { \"unknown step: ${unknown.joinToString()}\" }\n    val done = mutableSetOf<String>()\n    val out = mutableListOf<Step>()\n    val left = steps.toMutableList()\n    while (left.isNotEmpty()) {\n        val next = left.firstOrNull { s -> s.reads.all { it in done } }\n            ?: error(\"cycle among: ${left.joinToString { it.id }}\")\n        out += next; done += next.id; left -= next\n    }\n    return out\n}\n```\n\nFor the handover limit, Kotlin coroutines give you `withTimeout(500) { worker.call(args) }`. It cancels the call and throws `TimeoutCancellationException`. In plain Java, `CompletableFuture.orTimeout(500, TimeUnit.MILLISECONDS)` completes the future with a `TimeoutException`, but it does not stop the work behind the future. If you prefer a library, JGraphT has `CycleDetector` and `TopologicalOrderIterator`.",
+ "mistake": "The usual mistake: a check for each step just before that step runs. It catches the bad step, but only after the earlier steps ran, and some of them changed data. Do this instead:\n\n- Check the whole plan before the first worker runs.\n- Build the run order from the references, and ignore the written order.\n- Put the steps that only read before the steps that change something.\n- Give each handover its own time limit, and name the stalled step in the error.",
+ "tie_in": "Your payments platform already works this way for batch files. It validates a payment batch as a whole before the first instruction goes out. A bad line found after half the batch means a manual cleanup. Treat a plan from a model the same way.",
+ "task": {
+  "title": "Finish the plan checker",
+  "steps": [
+   "Create `flow/` with an empty `__init__.py` and the five files from The code.",
+   "Save the plan from the first step of the worked example as `flow/plans/pay_city_power.json`.",
+   "Run `uv run python -m flow.selfcheck flow.check_starter`, and note which cases fail.",
+   "Copy the starter: `cp flow/check_starter.py flow/check.py`.",
+   "In `check()`, reject an unknown step and an unknown worker.",
+   "Reject an unbound input, and a field that the source worker does not return.",
+   "Find a cycle, and report its path.",
+   "Add up the top cost of the workers, and compare the sum with `budget_usd`.",
+   "Put each step after the steps that it reads from, and return that order.",
+   "Run `uv run python -m flow.selfcheck flow.check` until it prints 7 of 7.",
+   "Run the replay with `--stall accounts.balance --timeout 0.5`, and read the `STOPPED` line.",
+   "Write two lines: which starter case wrote a payment request before it failed, and how your checker stops it.",
+   "Commit your work: `git add -A && git commit -m \"w09d14\"`."
+  ],
+  "hints": [
+   "Collect the problems in a list, and raise `PlanRejected(problems)` once at the end. Then the planner sees every problem at once.",
+   "For the cycle, walk from each step to the steps that it reads from. If you reach a step that is still on your current path, you found a cycle.",
+   "Python has `graphlib.TopologicalSorter` since 3.9, and its `static_order()` raises `CycleError` on a cycle. Try it after your own version."
+  ],
+  "done_when": "You are done when `uv run python -m flow.selfcheck flow.check` prints 7 of 7 and a rejected plan calls no worker. The stalled replay must also name balance."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, explain to a teammate why Victor's bill app checks the whole plan before the first step runs. Say what the references give you, and what the check cannot see.",
+  "answer": "The steps hand data to each other, so a gap at step 4 can show up after step 3 already cancelled the old payment. The references form a graph, so the checker can build a safe order. It can also reject a cycle, an unknown step, an unbound input or excess cost before any worker runs. It sees that a value has a source, but not that the value is right, so the app asks Victor before the money moves. Each handover has a time limit, and the steps that only read come first."
+ },
+ "recap": [
+  "Check the whole plan before step 1. Without a check, 17 of 20 runs cancelled the old payment and paid nothing.",
+  "References such as `$find.bill` make the plan a graph. The run order comes from the graph, so a forward dependency is valid.",
+  "Reject a cycle, an unknown step, an unbound input and excess cost, all in one message.",
+  "The check sees that a value has a source, but not that it is right. Ask the user before the money moves.",
+  "Give each handover its own time limit, and put the steps that only read first.",
+  "Save a plan only after it passes. Replay it with no model call, and check it again each time."
+ ],
+ "check": [
+  {
+   "q": "A plan lists `notify` first, and `notify` reads `$propose.request_id`. Propose comes last in the file. What does a good checker do?",
+   "options": [
+    "Reject the plan, because a step must never read from a step that comes later in the file",
+    "Accept it, and run the steps as written, because the model knows the order that it wants",
+    "Accept it, and run notify after propose, because the references give a valid order",
+    "Send the plan back to the planner, and ask it to sort the steps into the right order"
+   ],
+   "answer": 2,
+   "why": "A forward dependency is valid. The checker builds the order from the references, so notify runs after propose."
+  },
+  {
+   "q": "Your runner puts one 60-second limit around the whole run. The balance worker stalls. What do you lose?",
+   "options": [
+    "The name of the stalled step, because the error says only that the whole run took too long",
+    "Nothing, because the run still stops after 60 seconds, and no step after the stall runs at all",
+    "The payment request, because a timeout deletes every row that the earlier steps wrote before it",
+    "The saved plan, because a run that times out removes its plan file, so the plan cannot replay"
+   ],
+   "answer": 0,
+   "why": "A limit for each handover names the worker that stalled. One limit for the run tells you only that the run was slow."
+  },
+  {
+   "q": "A saved plan replays a week later. Since the save, `accounts.balance` returns `cents` in place of `usd`. What happens?",
+   "options": [
+    "The run fails at propose, after find and balance ran, because a replay always skips the checker",
+    "The planner model writes a new plan, because a replay asks the model again when a worker changes",
+    "The run converts the cents to dollars on its own, because both fields describe the same balance",
+    "The checker rejects the plan before any worker runs, because propose reads `$balance.usd`"
+   ],
+   "answer": 3,
+   "why": "`run()` calls the checker for every plan, saved or new. The balance worker no longer returns `usd`, so the checker reports an unbound input."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Python has a topological sort in its standard library. `graphlib.TopologicalSorter` arrived in Python 3.9, and its `static_order()` raises `CycleError` when the graph has a cycle ([graphlib](https://docs.python.org/3/library/graphlib.html)). Its `get_ready()` and `done()` methods also let you run the ready steps in parallel, for example find and balance at the same time.\n- Durable runs. Put each step of a checked plan in a Temporal activity from w09d5. The start-to-close timeout of the activity then becomes your handover limit, and the plan is the input of the workflow.\n- Plans from a model. The orchestrator-workers pattern in [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) lets a model split a task at run time. A checker like this one is the code check between that model and the workers."
+ },
+ "sources": [
+  {
+   "title": "Building effective agents (Anthropic Engineering)",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+   "title": "Workflow syntax for GitHub Actions (GitHub docs)",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+  },
+  {
+   "title": "graphlib: operate with graph-like structures (Python docs)",
+   "url": "https://docs.python.org/3/library/graphlib.html"
+  },
+  {
+   "title": "Coroutines and tasks: asyncio.wait_for (Python docs)",
+   "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.wait_for"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d4",
+   "idea": "A workflow runs fixed steps in code, and an agent lets the model choose the path. Start with the simplest design that passes your evals."
+  },
+  {
+   "id": "w08d5",
+   "idea": "Plan first, check the plan in code, then run it. `check_plan()` checks each step alone: a real tool, the right arguments and the limits."
+  },
+  {
+   "id": "w08d7",
+   "idea": "The bill-pay agent proposes a payment and waits for approval. The write step is the one that changes data."
+  },
+  {
+   "id": "w09d5",
+   "idea": "Temporal records the result of each activity, so a replay of a run makes no new model call."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a gap in a plan costs a payment",
+   "How a reference shows the source of a value",
+   "Which four problems stop a plan",
+   "What only the user knows",
+   "Why the steps that read come first",
+   "How to keep a plan and run it again"
+  ],
+  "steps": [
+   {
+    "t": "Read to the end first",
+    "sec": 0,
+    "b": "Victor asks his bill app to pay from his new account. The model writes a plan, and step 3 cancels his old payment. Step 4 has no account number, so the app stops and pays nothing.",
+    "c": [
+     "warn",
+     "The trap",
+     "Step 3 has no way back. A gap found at step 4 comes too late."
+    ]
+   },
+   {
+    "t": "The references connect the steps",
+    "sec": 1,
+    "b": "In the plan, each value names the place that it comes from. The payment number comes from step 2, and step 2 is in the plan. The account number comes from the input, but the input is empty.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The references also give the order of the steps. The order in the file does not count."
+    ]
+   },
+   {
+    "t": "Four problems, one message",
+    "sec": 2,
+    "b": "So a check in the code reads the full plan before the first step. It looks for a gap, an unknown step, a circle and a high cost. It sends all problems in one message, and the model writes a new plan.",
+    "c": [
+     "next",
+     "Rule",
+     "If the check finds a problem, no step runs."
+    ]
+   },
+   {
+    "t": "What the check cannot know",
+    "sec": 3,
+    "b": "But in half of the plans, the model invented a name for the account. One more rule stops these plans, and the app asks Victor for the number. A wrong number can still pass, so Victor says yes before the money moves.",
+    "c": [
+     "warn",
+     "The limit",
+     "The check sees that a value has a source. It cannot see that the value is right."
+    ]
+   },
+   {
+    "t": "Read first, change later",
+    "sec": 4,
+    "b": "Now the plan is good, but the bank gives no answer. A time limit stops the wait, and the error names the step. The plan reads first and cancels later, so the old payment is still there.",
+    "c": [
+     "next",
+     "Rule",
+     "Read first, change later. Give each step its own time limit."
+    ]
+   },
+   {
+    "t": "Keep a good plan",
+    "sec": 5,
+    "b": "The app saves the good plan, and the next run needs no model. But later, somebody removes the tool that sends the receipt. So the check reads the saved plan again, and it stops the run.",
+    "c": [
+     "next",
+     "Rule",
+     "Save a plan after the check. Check it again before each run."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w09d14-concept",
+ "lead": "Victor has a new bank account. He asks his bill app to cancel his old payment and to pay from the new account. The app cancels the payment, and then it stops. City Power gets no money."
+}

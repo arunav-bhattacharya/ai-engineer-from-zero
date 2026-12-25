@@ -1,0 +1,90 @@
+# The look
+
+The frames in `assets/frames/` come from the approved video. Compare your stills with them side by side.
+
+| Frame | What it shows |
+|---|---|
+| `0-the-opening.jpg` | The opening scene in the white studio: a person near the viewer, one large object of glass, one clay card that falls, the wrong result, then the name of the topic and the promise |
+| `1-the-problem.jpg` | The problem at work: an iPhone with the chat, the issue on GitHub, the log, the database |
+| `2-the-analogy-one-time.jpg` | The 3D place of the analogy, and the thing that carries the idea large next to it |
+| `3-each-part-one-card.jpg` | The parts of the name, one card for each, and the picture of the thing |
+| `4-when-to-use-it.jpg` | When to use it: a question, yes or no, what to do |
+| `5-the-full-job.jpg` | The full job as questions with answers and ticks, and the real screens of this moment |
+| `6-numbers-that-must-fit.jpg` | Numbers as a picture: the parts, the limit, the sum |
+| `7-dark-screens.jpg` | Claude Code and a black terminal with real text |
+| `8-dos-and-donts.jpg` | Two columns, each line with its reason |
+
+## Flat or 3D
+
+| The step shows | Draw it as |
+|---|---|
+| A chat between a person and an app | An iPhone, full height or the upper half: `k.work.phone` with `.chat`. The same calm blue and white messages as in the opening |
+| An issue, a comment, a pull request | The page of GitHub: `k.work.issue`, `.comment`, `.pr`, `.approved` |
+| Work with a coding assistant | The screen of Claude Code: `k.work.claude` with `.you`, `.did`, `.out`, `.says`, `.ask`; `.cells` is the picture of `/context` |
+| An app, a server, a trace, a database | Flat windows: `k.work.win`, `.card`, `.row`, `.paper` |
+| A terminal, one command | Black: `k.work.term` with `.cmd`, or `.chip` for one line on the page |
+| Code, a config file | Dark editor: `k.work.ide` with `.src` |
+| A real product | Its logo and its name: `k.logo('github', x, y, size)` (`engine/js/logos.js` has 47; the shapes are free, CC0) |
+| The developer | `k.work.who('Nina', x, y, scale)`; a person may stand next to flat windows |
+| The place of the analogy | 3D from the shared store: `k.draw('Clinic' ...)` |
+| Numbers to compare | Flat bars on one scale: `k.bars` |
+| The same questions for some things | A flat table that fills with the voice: `k.table` |
+
+Two to four steps show the analogy. All others show software. Step 1, the opening, has a look of its own: the white studio with real depth (`references/opening.md`).
+
+## The material of flat things
+
+[Owner, December 2026] "All the dialog boxes ... can look a little better. Consider Apple style there as well. Everything can have a richer look while still having a slightly muted color."
+
+`engine/js/skin.js` gives this material to each flat drawing, also to boxes that a scene draws by hand with flat colours. So draw plain: a `rect` with a flat colour from the palette, `class="sheet"` for a card, `class="card"` for a label. Do not write gradients, shadows or corners in a scene.
+
+| Thing | How it looks |
+|---|---|
+| Page | White, with a breath of blue at the lower edge, as in the opening |
+| Card, window, table | White, corner 14 to 20, hairline `#DCE5F2` in place of a grey outline, one very soft lift |
+| Head of a window | A tint that goes from light to a little darker, no line around it |
+| Colour mark of a card | A short round bar inside the card, not a stripe on its edge |
+| Icon | A small coloured tile with a white sign, as in the settings of an iPhone. A product keeps its own logo on a white tile |
+| Tick, cross | White in a filled circle, green or clay |
+| Number of a step or a question | Blue on a pale disc; white on blue when the voice is there |
+| Label | A pill. The one that the voice names has the blue of the chat: `#76A7F0` to `#4680DB` |
+| Selected row, card in focus | Pale blue `#DCE8FC` behind it |
+| Block, bar | A soft gradient of its own colour, corner 10 to 12, no dark outline |
+| Colours | Muted, but not grey: lavender, sand, sky, mint, clay. No lime, no yellow, no bright red |
+
+Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep their own look: `.own` and `.obj` are left alone.
+
+## Values
+
+| Thing | Value |
+|---|---|
+| Frame | 1280 by 720 units, made as 2560 by 1440, 30 frames a second |
+| Room for the drawing | x from 80 to 1200, y down to 646. The strip below stays free for the captions of the player |
+| Background | White, `#FFFFFF` (`page` in `cv.json`). He asked for white: "It looks more professional that way" |
+| Text | Open Runde 24 (`font` in `cv.json`; free, OFL 1.1), ink `#1F2A44`. Titles 32, bold. Nothing under 20 |
+| Code and terminal | JetBrains Mono 20. Terminal: black, green text, the Homebrew profile. Code: IntelliJ Islands Dark |
+| Highlight | Blue `#76A7F0` to `#4680DB` with white text on the label, a soft blue halo under the object |
+| Reply, yes | Green `#5C8A67` |
+| Danger, missing | Brick `#A06353`, text `#8E4636` on `#F4E2DD` |
+| The warm thing of the opening | Clay `#DB836D` to `#C15E4A`, side `#A14B3A`, white text. One in the scene, and only from the moment when it is lost; before that it is blue like the others. Bright red is refused |
+| Glass in the opening | A thick block, turned 28 to 40 degrees, clear and white inside (`#FBFCFF` to `#E9F0FA`), pale side, hairline `#8AA2CC`, a line of light on the floor. The same in all sentences. A strong blue glass was refused |
+| Shadow in the opening | One faint shade on the floor, 15 to 20%. The solid side of a thing shows its depth. "Too much drop shadow" ended the first version |
+| Other things | Muted teal, olive, plum and brick, always the three tones of `PRO.T` |
+| Lines | Cards a hairline, arrows 2.4. A 3D object has a thin line in a darker tone of its own colour, never black |
+| Arrows | An arrow that changes direction is one smooth curve (`M x,y C ...`), with no corner. A reply has its own arrow. No arrow crosses a text or a card |
+| 3D objects | Round corners with one measure, a soft light edge on top, walls and bases with a real thickness, one soft shadow below |
+| Against the background | Each object is clear on white. A white thing has a cool grey-blue side and line |
+| Things that rest | 56% of their colour, so the eye goes to the one thing that is named. They stay solid |
+| Corner, top right | "Step 4 of 16" and one thin blue line that grows |
+
+## Rules for each frame
+
+- One idea in one step. Two highlights at the same time only when the voice names two things.
+- A label has at most four words. A sheet has at most five rows. A code panel has at most eight lines.
+- An object keeps its place from step to step, as long as the story uses it.
+- One object stands for one thing only.
+- A step opens with something on the screen, and at its end both halves are used. No pale empty boxes: a card gets its first content within 6 seconds (`empty` measures it).
+- The last picture of a step tells the whole step to a person who has no sound.
+- The kind of picture changes from step to step: window, terminal, table, map, time line, two columns, 3D place.
+- People are calm and polite: a gentle face, a natural stance, everyday clothes. Give each one an own hair, skin and clothes (`references/build.md`). No wide smiles, no emoji.
+- Do not draw an arm, a hand, a hat or a logo by hand. Take a pose or a logo from the kit.

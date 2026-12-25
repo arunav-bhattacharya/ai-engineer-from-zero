@@ -1,0 +1,112 @@
+{
+ "voices": [
+  "algieba"
+ ],
+ "steps": [
+  {
+   "dur": 21.956,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.218,
+     "text": "Jack writes one block of a model, and it runs, but it learns nothing."
+    },
+    {
+     "t": 5.468,
+     "d": 4.655,
+     "text": "So he follows 3 tokens: a table gives each token a vector of 8 numbers."
+    },
+    {
+     "t": 10.873,
+     "d": 4.187,
+     "text": "The block returns the same shape that it takes, so blocks can stack."
+    },
+    {
+     "t": 15.81,
+     "d": 4.846,
+     "text": "The output head gives 10 scores for each token, one for each token in its vocabulary."
+    }
+   ]
+  },
+  {
+   "dur": 19.998,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 6.121,
+     "text": "Inside the block, attention splits each token into 2 halves, one for each head."
+    },
+    {
+     "t": 7.371,
+     "d": 5.712,
+     "text": "The reshape of Jack gives head 1 both halves of token 1, and nothing crashes."
+    },
+    {
+     "t": 13.834,
+     "d": 4.864,
+     "text": "So reshape first, and then swap the axes: each head gets half of each token."
+    }
+   ]
+  },
+  {
+   "dur": 17.642,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.634,
+     "text": "Then the block adds its result to its input, so the input stays."
+    },
+    {
+     "t": 5.884,
+     "d": 3.473,
+     "text": "Before each half, a norm keeps the numbers in a stable range."
+    },
+    {
+     "t": 10.106,
+     "d": 6.236,
+     "text": "The feed-forward network holds 176 million numbers per layer, and attention only 42 million."
+    }
+   ]
+  },
+  {
+   "dur": 15.435,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.82,
+     "text": "The first softmax sits inside attention, and it weighs the earlier tokens."
+    },
+    {
+     "t": 6.07,
+     "d": 4.013,
+     "text": "The second one stands at the end, and it gives the odds of the next token."
+    },
+    {
+     "t": 10.833,
+     "d": 3.303,
+     "text": "Temperature changes only the second one, and attention stays the same."
+    }
+   ]
+  },
+  {
+   "dur": 18.53,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.289,
+     "text": "One problem is left: attention alone does not see the order of the words."
+    },
+    {
+     "t": 5.539,
+     "d": 4.584,
+     "text": "RoPE turns each query and key by an angle that grows with the position."
+    },
+    {
+     "t": 10.874,
+     "d": 6.357,
+     "text": "So positions 5 and 3 score the same as 105 and 103: only the distance counts."
+    }
+   ]
+  }
+ ]
+}

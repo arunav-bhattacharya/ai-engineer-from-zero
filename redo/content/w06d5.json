@@ -1,0 +1,501 @@
+{
+ "id": "w06d5",
+ "title": "Where RAG breaks",
+ "minutes": 45,
+ "goal": "By the end, you can find the place behind a wrong answer of a RAG bot, repair that place, and protect the repair with a test.",
+ "guess": {
+  "q": "A staff-only runbook sits in the same index as your public help docs. Which control really stops a customer from getting it?",
+  "options": [
+   "A system prompt that says \"never reveal staff documents to users\"",
+   "A stronger chat model that follows its rules better",
+   "A check on each answer that blocks the word \"staff\"",
+   "A filter on the user role inside retrieval, before ranking"
+  ],
+  "answer": 3,
+  "why": "Text that the model never sees cannot leak. A prompt rule is a request, and users can talk the model out of it."
+ },
+ "terms": [
+  {
+   "term": "Failure stage",
+   "plain": "Where a bad answer started: ingest, retrieval or generation."
+  },
+  {
+   "term": "Stale data",
+   "plain": "An old version of a fact that is still in the index, often next to the new one."
+  },
+  {
+   "term": "Multi-hop question",
+   "plain": "A question that needs facts from two or more chunks."
+  },
+  {
+   "term": "Agentic search",
+   "plain": "An AI agent searches step by step with tools, and decides what to look up next."
+  },
+  {
+   "term": "Permission-aware retrieval",
+   "plain": "Search that considers only the chunks that the current user can read."
+  },
+  {
+   "term": "Trace",
+   "plain": "A record of each step behind one answer: the question, the text that the search brought, the prompt and the answer."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The bot gives an old time",
+   "q": "Why does the bot still say 8 pm?",
+   "body": "Do not start with the instructions. In issue 88, this line went into the system prompt, the instructions for the model:\n\n```text\nBe careful: always give the correct and current time.\n```\n\nWe asked `qwen3.5:4b` 10 times. All 10 answers said 8 pm, and the right limit is 6 pm.\n\nA model has only two sources: its training, and the text in the prompt. The bot sends it a help page with \"8 pm\", so 8 pm is the best answer that it can give. The new line does not name the old page.\n\nA better line is not the repair, but it is a good test. Paste the new page into the prompt by hand, and ask again. If the answer is right now, the model and the instructions are fine, and the fault is before them. We did this too: 10 of 10 answers said 6 pm.\n\nWhere you meet such faults in your work:\n\n- in an issue or a support ticket, as here\n- in a thumbs-down under an answer of the bot\n- in a test that fails after a colleague changed a help page",
+   "refs": [],
+   "next": "A stricter rule did not help. Where do you look first?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.98"
+  },
+  {
+   "h": "Look at the prompt first",
+   "q": "A stricter rule did not help. Where do you look first?",
+   "body": "Print what the search finds for the question. This needs no chat model:\n\n```bash\nuv run python -m rag.hybrid \"What is the cutoff time today?\"\n```\n\nThe last lines of the output show the best chunks (real output, with both pages in the index):\n\n```text\n  rrf 0.0325  cos 0.78  cutoff-times.md#1\n  rrf 0.0320  cos 0.73  cutoff-times.md#2\n  rrf 0.0313  cos 0.77  cutoff-times.md#0\n  rrf 0.0305  cos 0.66  cutoff-times.md#3\n  rrf 0.0304  cos 0.57  scheduled-payments.md#0\n```\n\nRead one line from the right to the left:\n\n- `cutoff-times.md#1` is the page, and the number of the chunk in this page.\n- `cos` is the similarity of the vectors: how near the meaning is. `rrf` is the final score. It joins the place in the vector search and the place in the keyword search (w06d1).\n- `TOP_K = 4` in `rag/grounded.py` cuts the list after line 4. The model never sees line 5.\n\nThe page with 6 pm is `payment-cutoffs.md`. Its name is not in the list, so you know the place of the fault before you read one answer.\n\nIn a live bot, you cannot run each question again. Then you open the trace of the answer: a record of each step, with the text that the search brought. w10d1 adds traces to your bot.\n\nA wrong answer starts in one of three stages, and each stage needs a different repair:\n\n- Ingest: the right text was never indexed (saved into the searchable index), or the chunker cut it badly.\n- Retrieval: the text is in the index, but it did not reach the top K. The top K are the K best chunks that go into the prompt.\n- Generation: the text reached the prompt, and the model still used it badly.\n\n`rag/diagnose.py` checks the first two stages for you. For each question, it prints where the expected doc ranks in the keyword, vector and hybrid lists. If the doc is not in the index, it says so. If hybrid search has the doc in the top 4 and the answer is still wrong, look at the prompt and the model.\n\nThis check is cheap. Write down the stage for each bad answer. After ten answers, you see which stage fails most for your docs.\n\n**Find the failing stage before you change anything. Check retrieval before the prompt.**",
+   "refs": [
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the stage finder",
+    "minutes": 3,
+    "steps": [
+     "Save `rag/diagnose.py`, and run `uv run python -m rag.diagnose`.",
+     "Find the case that is marked as a missing doc.",
+     "For the multi-hop case, compare the ranks of its two docs."
+    ],
+    "expect": "Four questions, each with keyword, vector and hybrid ranks per expected doc, and a verdict. `crypto.md` says `not indexed`. In the multi-hop case, BM25 puts `return-codes.md` at rank 4, and the R01 chunk itself is fifth. So one hop can miss the top 4. Vector ranks depend on your model."
+   },
+   "next": "The old text was in the prompt. How did it get there?",
+   "steps": [
+    3,
+    7
+   ],
+   "still": "7.97"
+  },
+  {
+   "h": "Two pages for one fact",
+   "q": "The old text was in the prompt. How did it get there?",
+   "body": "Look for a second page about the same fact:\n\n```bash\ngrep -l \"cutoff\" rag/docs/*.md\n```\n\nIt prints `cutoff-times.md` and `payment-cutoffs.md`. An old text that is still in the index is called stale data.\n\nA small thing decides which page wins here. The keyword search compares whole words, and \"cutoffs\" on the new page is not \"cutoff\". So only the old page gets points for this word. With other words, such as \"How late can I pay today?\", both pages come into the prompt:\n\n| Pages in the index | 10 answers of `qwen3.5:4b` |\n|---|---|\n| The old page and the new page | 4 said 6 pm, 1 said 8 pm, 5 gave both times |\n| Only the new page | 10 said 6 pm |\n\nWrite the test first. It checks the pages of the search, and not the words of the answer:\n\n```python\n# tests/test_cutoff.py\nfrom rag.hybrid import hybrid\n\n\ndef test_cutoff_page():\n    hits = hybrid(\"What is the cutoff time today?\", k=4)\n    pages = [h[\"source\"] for h in hits]\n    assert \"payment-cutoffs.md\" in pages\n    assert \"cutoff-times.md\" not in pages\n```\n\nThen work in this order:\n\n1. Run the test: `uv run python -m pytest -q tests/test_cutoff.py`. It says `1 failed`.\n2. Take the old page out: `mv rag/docs/cutoff-times.md .`. In a real product, you delete it.\n3. Build the index again: `uv run python -m rag.ingest`. The course docs have 34 chunks, the new page adds 2, and the old page takes 4 away. So you see 32.\n4. Run the test again. It says `1 passed`.\n5. Open a pull request with the deleted page and the new test.\n\nTo do the same in your repo, first write the new page, `rag/docs/payment-cutoffs.md`, and build the index:\n\n```markdown\n# Payment cutoffs\n## Same-day payments\nPay before 6 pm Eastern on a business day, and your payment posts the same day.\n## Later payments\nIf you pay after 6 pm Eastern, or on a weekend or bank holiday, your payment posts the next business day.\n```\n\nLater labs use the old page. So at the end, run `mv cutoff-times.md rag/docs/`, and delete the new page and the test.\n\nThe test needs no chat model, so it is fast. If somebody puts the old page back, the test fails again. w07d3 builds a full set of such questions.\n\nKeep the data clean:\n\n- Rebuild or update the index when a doc changes, and delete the chunks of removed docs.\n- Store a version or an effective date on each chunk, and filter on it.\n- Get facts that change by the minute, like a balance, from a live system. w08d1 does this with tools.\n\nIf the index has no page for a question, the bot must refuse. Sometimes it builds an answer from nearby chunks, and gate 1 from w06d4 catches some of these. Log every refusal, because those questions are your list of docs to write.\n\n[EnterpriseRAG-Bench](https://arxiv.org/abs/2605.05253), a 2026 benchmark of messy company knowledge, tests these faults. Its question types include near-duplicate docs, conflicting information, and questions with no answer in the docs.",
+   "refs": [
+    {
+     "title": "EnterpriseRAG-Bench (arXiv 2605.05253)",
+     "url": "https://arxiv.org/abs/2605.05253",
+     "kind": "read"
+    },
+    {
+     "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
+     "url": "https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Put two versions of one page in the index",
+    "minutes": 5,
+    "steps": [
+     "Run `cp rag/docs/cutoff-times.md rag/docs/cutoff-times-new.md`.",
+     "Open the copy with `code rag/docs/cutoff-times-new.md`, and change both \"8 pm\" to \"6 pm\".",
+     "Rebuild with `uv run python -m rag.ingest`.",
+     "Run `uv run python -m rag.hybrid \"What is the cutoff for same-day posting?\"`.",
+     "Clean up: `rm rag/docs/cutoff-times-new.md && uv run python -m rag.ingest`."
+    ],
+    "expect": "`Indexed 38 chunks` after the copy, which is four more. The hybrid list shows the old page `cutoff-times.md#0` and the new one `cutoff-times-new.md#0` side by side, with almost the same scores. So either one can reach the model. After the cleanup, you are back to 34 chunks."
+   },
+   "next": "The pages are right now. Why does half of an answer not arrive?",
+   "steps": [
+    8,
+    11
+   ],
+   "still": "11.97"
+  },
+  {
+   "h": "A question with two facts",
+   "q": "The pages are right now. Why does half of an answer not arrive?",
+   "body": "Some questions need facts from two or more chunks. They are called multi-hop questions. Issue 91 has one: \"My AutoPay came back with R01. Will AutoPay still run next month?\" AutoPay pays each bill by itself, and R01 is the code of a returned payment. The model needs the meaning of R01, and the rule that a returned AutoPay payment pauses AutoPay.\n\nSearch ranks each chunk by its own match with the whole question. So one fact can fall out of the top K. In the course docs, the page with R01 is at place 5 of the hybrid list for this question, and the model gets only 4. Two repairs help:\n\n- Quick: raise K a little. Or get 20 chunks, and let a reranker choose the best 4 (w06d2).\n- Better: decompose. Split the question into sub-questions, retrieve for each one, and answer with all the chunks. \"What does R01 mean?\" and \"What happens to AutoPay after a returned payment?\" each match their own chunk well.\n\nLonger chains need an agent: it looks something up, and then it decides what to look up next. The evidence on agents and classic RAG is mixed:\n\n- Claude Code, the coding assistant from Anthropic, dropped its vector index for agentic search with grep, a plain text search. [Boris Cherny of Anthropic said](https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/) that it \"outperformed everything else by a lot\". He also called the evidence \"just vibes\".\n- [Cursor](https://cursor.com/en-US/blog/semsearch), an AI code editor, measured the opposite on large codebases. Semantic search (with embeddings) raised answer accuracy by 12.5 percent on average. Grep plus semantic search did best.\n- [LlamaIndex found](https://www.llamaindex.ai/blog/did-filesystem-tools-kill-vector-search) that a file-reading agent was more accurate on 5 long PDFs, and slower. With 100 to 1,000 docs, RAG was faster and slightly more correct.\n\nSo agents suit small collections that change fast, and background work. RAG suits large collections and real-time chat. Many systems combine them, with retrieval as one tool that the agent can call.",
+   "refs": [
+    {
+     "title": "Cursor: improving agent with semantic search",
+     "url": "https://cursor.com/en-US/blog/semsearch",
+     "kind": "read"
+    },
+    {
+     "title": "Kuba Rogut: benchmarking semantic code retrieval on Claude Code (AI Engineer Europe 2026)",
+     "url": "https://www.ai.engineer/talks/zKk7sDMGDEQ-benchmarking-semantic-code-retrieval-on-claude",
+     "kind": "watch"
+    },
+    {
+     "title": "LlamaIndex: did filesystem tools kill vector search?",
+     "url": "https://www.llamaindex.ai/blog/did-filesystem-tools-kill-vector-search",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Split a two-hop question by hand",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python -m rag.hybrid \"My AutoPay came back with R01. Will AutoPay still run next month?\"`.",
+     "Run the first half: `uv run python -m rag.hybrid \"What does R01 mean?\"`.",
+     "Run the second half: `uv run python -m rag.hybrid \"What happens to AutoPay after a returned payment?\"`.",
+     "Note where `return-codes.md#1` and `failed-payments.md#2` land in each run."
+    ],
+    "expect": "In the full question, the two chunks that you need compete, and one can fall out of the top 4. Each half puts its own chunk at or near the top. That is decomposition, done by hand."
+   },
+   "next": "What if a piece of a page makes no sense alone?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.98"
+  },
+  {
+   "h": "A row without its header",
+   "q": "What if a piece of a page makes no sense alone?",
+   "body": "Look at one row of the fee table, cut off from its header:\n\n```text\nDebit card | 3 | Same day\n```\n\nIs 3 a fee, a limit or a number of days? You cannot know, and the model cannot either. We asked `qwen3.5:4b` for the fee of a debit card, 10 times each:\n\n| What the model got | Answers with $3 |\n|---|---|\n| Only the row | 4 of 10, and 4 others said that it is free |\n| The header and the row | 10 of 10 |\n\nThree repairs help with a table:\n\n- Keep small tables whole.\n- Repeat the headers in every piece.\n- Turn each row into a sentence, such as \"Payment method: debit card; fee: $3\".\n\nText has the same problem:\n\n- Split mid-thought: \"AutoPay runs 2 days before the due date\" is apart from \"or the business day before\".\n- Lost subject: a chunk that says \"Turn it off 3 days before\" never names AutoPay.\n- Too big: one chunk covers five topics, so its vector matches none of them strongly.\n\nThe chunker from w05d2 avoids most of this: it splits on headings, and it puts \"Title > Heading\" in front of every chunk. Still, read 20 random chunks on their own. If one makes no sense to you, the model struggles with it too.\n\nPDFs mix text, tables and images, and a scanned PDF has no text at all. It needs OCR (optical character recognition), software that reads the letters in an image. Look at what your loader really extracted before you blame the search.",
+   "refs": [
+    {
+     "title": "El Bachyr et al.: PDF parsing and chunking for financial QA (arXiv 2604.12047)",
+     "url": "https://arxiv.org/abs/2604.12047",
+     "kind": "read"
+    },
+    {
+     "title": "Cohere: reranking best practices",
+     "url": "https://docs.cohere.com/docs/reranking-best-practices",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read chunks the way the model does",
+    "minutes": 3,
+    "steps": [
+     "Save this snippet as `w06/chunk_peek.py`, and run `uv run python w06/chunk_peek.py 5`.",
+     "For each chunk, ask: does it make sense if it is the only thing that I see?",
+     "Run it again for a new random sample."
+    ],
+    "expect": "Five chunks, each with its id, word count and text on one line, starting with \"Title > Heading\". The script flags short chunks. That heading prefix keeps a short chunk like R02 readable on its own.",
+    "code": {
+     "lang": "python",
+     "title": "w06/chunk_peek.py",
+     "src": "# w06/chunk_peek.py\n\"\"\"Read chunks the way the model sees them. Flag very short ones, which often make no sense alone.\nRun: uv run python w06/chunk_peek.py 5\n\"\"\"\nimport json\nimport random\nimport sys\nfrom pathlib import Path\n\nCHUNKS = json.loads((Path(__file__).parent.parent / \"rag\" / \"index\" / \"chunks.json\").read_text(encoding=\"utf-8\"))\nfor c in random.sample(CHUNKS, int(sys.argv[1]) if len(sys.argv) > 1 else 5):\n    words = len(c[\"text\"].split())\n    flag = \"  <- short: does it stand alone?\" if words < 15 else \"\"\n    print(f\"{c['id']}  ({words} words){flag}\\n  {c['text'].replace(chr(10), ' / ')}\\n\")\n",
+     "run": "uv run python w06/chunk_peek.py 5"
+    }
+   },
+   "next": "The pieces are good now. Can each user read all of them?",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.98"
+  },
+  {
+   "h": "A staff page for a customer",
+   "q": "The pieces are good now. Can each user read all of them?",
+   "body": "Your index has held a page for the staff since w06d1: `staff-fee-waivers.md`. A customer who asks for a second waiver of a late fee (to waive a fee is to cancel it) gets this page as the best match. Anything in the prompt can come out in the answer.\n\nThis happens to big vendors too. In early 2026, [Microsoft confirmed a bug in Microsoft 365 Copilot Chat](https://www.bleepingcomputer.com/news/microsoft/microsoft-says-bug-causes-copilot-to-summarize-confidential-emails/), first detected in January 2026. A code issue let Copilot pick up emails with confidentiality labels in the Sent Items and Drafts of users, and it summarized them. The data loss prevention policies, the rules that keep labeled data from spreading, did not stop it. Microsoft said that nobody saw information that they were not already authorized to see. By February 2026, the fix reached most customers.\n\nThe bug was in what retrieval picked up. So the repair is permission-aware retrieval, which filters by user before the ranking:\n\n1. Store who can read each chunk at ingest, as metadata or a column.\n2. Pass the user into the retriever, like a tenant id in a repository query.\n3. Filter before the ranking, so restricted chunks never enter either list.\n4. Deny by default. A chunk with no audience is visible to nobody.\n\n`rag/acl.py` has a list of the readers of each page (shortened):\n\n```python\nACCESS = {\n    \"late-fees.md\": {\"customer\", \"staff\"},\n    \"staff-fee-waivers.md\": {\"staff\"},\n}\nhits = hybrid(question, keep=allowed_for(user))\n```\n\nThe `keep` filter runs before the ranking. The order matters. We measured it with the same question:\n\n| Filter | Chunks for the model | Staff chunks |\n|---|---|---|\n| None | 4 | 2 |\n| After the ranking | 2 | 0 |\n| Before the ranking | 4 | 0 |\n\nA late filter hides the staff page too, but it leaves the model with half of the text. The prompt line \"Do not reveal staff docs\" is not a control, because users can talk a model out of it. OWASP, the Open Worldwide Application Security Project, agrees. [Its guidance on vector stores from 2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) asks for permission-aware stores, and strict separation between user groups.\n\n**Filter by user before the ranking, and deny by default.**",
+   "refs": [
+    {
+     "title": "BleepingComputer: bug causes Copilot to summarize confidential emails",
+     "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-says-bug-causes-copilot-to-summarize-confidential-emails/",
+     "kind": "read"
+    },
+    {
+     "title": "OWASP LLM08:2025 Vector and Embedding Weaknesses",
+     "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Leak the staff doc on purpose",
+    "minutes": 5,
+    "steps": [
+     "Save `rag/acl.py`, and run `uv run python -m rag.acl`.",
+     "Break it: in `ACCESS`, change `{\"staff\"}` for `staff-fee-waivers.md` to `EVERYONE`. Run it again.",
+     "Put it back. Then delete the `\"late-fees.md\": EVERYONE,` entry, and run once more.",
+     "Restore that entry too."
+    ],
+    "expect": "First run: `no filter` and `agent-7` include `staff-fee-waivers.md#0`, and `cust-1001` does not. With `EVERYONE`, the list of the customer shows the staff chunk too. With `late-fees.md` missing from `ACCESS`, its chunks vanish for every user: deny by default."
+   },
+   "next": "You know four faults now. How do you find the place of the next one?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.98"
+  },
+  {
+   "h": "Find the place that failed",
+   "q": "You know four faults now. How do you find the place of the next one?",
+   "body": "Go from the thing that you see to the first repair:\n\n| What you see | Where the fault is | First repair |\n|---|---|---|\n| The answer changes from one try to the next | Index: two pages for one fact | Delete the old page |\n| Only half of an answer | Search: one chunk is not in the top K | Split the question, or rerank |\n| A number has the wrong meaning | Index: a row without its header | Repeat the header in each chunk |\n| A user sees a private text | Search: no filter by user | Filter before the ranking |\n| The bot invents a policy | Index: the page is missing | Refuse, and write the page |\n| A wrong answer from a right text | Generation: model or instructions | One clear rule, then a larger model |\n\nStart with the cheapest repair. A deleted page or a repeated header costs a few minutes. An agent, a graph or a new model costs much more, and none of them repairs an old page.\n\n**When this method does not help:** if your bot has no search, there is no index to check. If the full help text fits into the prompt, send all of it, and you have no search to repair.\n\nThese settings keep such faults away:\n\n| Do | Do not |\n|---|---|\n| Save the chunk ids of each answer in `rag/log.jsonl` | Judge an answer when you do not know its chunks |\n| Put a line such as `valid_until: 2026-12-31` on each page, and let `rag/ingest.py` skip a page after this date | Write \"use the newest page\" into the prompt |\n| Run `tests/test_cutoff.py` in CI on each change of `rag/docs` | Test only the words of the answer, because they change |\n| Compare `k=4` with `k=8` before you add a reranker, a second model that sorts the chunks again | Raise `k` until everything fits, because each chunk costs tokens |\n| Give each page a reader in `ACCESS`, or nobody sees it | Trust \"do not show staff pages\" in the prompt |\n\nDo this work with real questions from your logs. [A study of RAG projects from 2024](https://arxiv.org/abs/2401.05856) found that \"validation of a RAG system is only feasible during operation\".",
+   "refs": [
+    {
+     "title": "Barnett et al.: Seven failure points of RAG (arXiv 2401.05856)",
+     "url": "https://arxiv.org/abs/2401.05856",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the place of one wrong answer",
+    "minutes": 4,
+    "steps": [
+     "Take the last wrong answer of your own bot, or ask it a question that it gets wrong.",
+     "Print the ids of the chunks: `uv run python -m rag.hybrid \"your question\"`.",
+     "Open these pages in `rag/docs`, and read each line.",
+     "Ask the three questions, and write down the place: index, search, or model."
+    ],
+    "expect": "One place for the fault, and one repair to try first. If the right text is not among the first 4 chunks, the fault is before the model."
+   },
+   "next": "You can repair a hybrid search, a reranker, a rewriter and the data one by one. Do they make your bot better together? In w06d6, you build them into one bot and measure it against your first one.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.98"
+  }
+ ],
+ "analogy": "Before this job, Leo worked in the kitchen of a hotel. One evening, a guest sends back a cream soup, because it tastes sour. Leo wants to change the recipe. But first he looks at the cook's counter, and old cream stands there. Old and new cream were side by side in the cold store, and the helper took the first one.\n\nThe parts fit like this: the cold store is the index, and a labelled box is a chunk. The helper is retrieval, and the counter is the prompt. The cook is the model, and the recipe is the system prompt. So look at the counter before you change the recipe.\n\nThe picture breaks at one point. A cook can smell that cream is old. A model does not see that a page is old.",
+ "diagram": "<svg viewBox=\"0 0 520 172\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Four stages: docs, chunks, search, answer, each with the ways it fails\"><text x=\"260\" y=\"22\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">check each stage in order</text><rect x=\"8\" y=\"40\" width=\"96\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"56\" y=\"66.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Docs</text><text x=\"56\" y=\"106\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">missing</text><text x=\"56\" y=\"122\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">stale</text><line x1=\"104\" y1=\"62\" x2=\"142\" y2=\"62\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"144\" y=\"40\" width=\"96\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"192\" y=\"66.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Chunks</text><text x=\"192\" y=\"106\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">bad splits</text><text x=\"192\" y=\"122\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">tables</text><line x1=\"240\" y1=\"62\" x2=\"278\" y2=\"62\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"280\" y=\"40\" width=\"96\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"328\" y=\"66.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Search</text><text x=\"328\" y=\"106\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">multi-hop</text><text x=\"328\" y=\"122\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">no access rules</text><line x1=\"376\" y1=\"62\" x2=\"414\" y2=\"62\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"416\" y=\"40\" width=\"96\" height=\"44\" rx=\"10\" class=\"bxo\"/><text x=\"464\" y=\"66.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"464\" y=\"106\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">ignores sources</text><text x=\"464\" y=\"122\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">no citations</text><text x=\"260\" y=\"158\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">diagnose.py shows which stage failed</text></svg>",
+ "diagram_caption": "Each stage has its own failures and its own repairs.",
+ "worked": {
+  "title": "Trace and fix a staff-doc leak",
+  "steps": [
+   {
+    "say": "A customer asks \"Can you waive a second late fee for me this year?\". Run BM25 on the course docs. The staff-only chunk ranks first, because it shares four rare words with the question. These are real scores.",
+    "code": "9.13  staff-fee-waivers.md#0  Second waiver rule\n6.59  late-fees.md#2          Courtesy waiver\n5.78  late-fees.md#1          Fee amount\n",
+    "lang": "text"
+   },
+   {
+    "say": "So the staff rule reaches the prompt. The chunk itself says \"Do not tell customers about this rule\", and the model can repeat it anyway. That sentence is a request to the model. It is not a control."
+   },
+   {
+    "say": "Find the stage. The index holds the doc for everyone, so this is an ingest and retrieval problem, and the prompt is not the cause. It has the same shape as [the Copilot bug](https://www.bleepingcomputer.com/news/microsoft/microsoft-says-bug-causes-copilot-to-summarize-confidential-emails/): retrieval picked up the wrong items."
+   },
+   {
+    "say": "Apply the filter before ranking. `allowed_for(CUSTOMER)` returns a `keep()` function, and `hybrid()` skips any chunk that it rejects while it builds both lists.",
+    "code": "hybrid(question, keep=allowed_for(CUSTOMER))\n# staff-fee-waivers.md chunks never enter the keyword or vector list\n",
+    "lang": "python"
+   },
+   {
+    "say": "Ask why the filter goes before the ranking, and not after it. Say you take the top 4 first, and then remove staff chunks. In our run, 2 of the 4 were staff chunks, so the customer gets only 2. A filter first still fills all 4 slots with chunks that the customer can read."
+   },
+   {
+    "say": "Prove it. Run the question as the customer and as the staff user, and log the retrieved ids for each. The list of the customer must never contain a staff chunk."
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "rag/diagnose.py",
+   "src": "# rag/diagnose.py\n\"\"\"Which stage failed? For each question, show where the expected doc ranks in each search.\nRun from the repo root: uv run python -m rag.diagnose\n\"\"\"\nfrom rag.hybrid import CHUNKS, POOL, hybrid, keyword_ranks, vector_ranks, vector_scores\n\nTOP_K = 4      # what the chat model sees\nCASES = [\n    # (question, docs that should answer it). Replace these with your own.\n    (\"What does return code R02 mean?\", [\"return-codes.md\"]),\n    (\"My payment bounced. Will you try it again?\", [\"failed-payments.md\"]),\n    (\"Can I pay my bill with Bitcoin?\", [\"crypto.md\"]),                     # no such doc\n    (\"My AutoPay came back with R01. Will AutoPay still run next month?\",\n     [\"return-codes.md\", \"failed-payments.md\"]),                             # multi-hop\n]\n\n\ndef first_rank(doc, ids):\n    \"\"\"1-based position of the first chunk from this doc, or None if it is missing.\"\"\"\n    return next((pos for pos, cid in enumerate(ids, 1) if cid.split(\"#\")[0] == doc), None)\n\n\ndef main():\n    indexed = {c[\"source\"] for c in CHUNKS}\n    for question, docs in CASES:\n        sims = vector_scores(question)\n        lists = {\"keyword\": [CHUNKS[i][\"id\"] for i in keyword_ranks(question)],\n                 \"vector\": [CHUNKS[i][\"id\"] for i in vector_ranks(sims)],\n                 \"hybrid\": [h[\"id\"] for h in hybrid(question, k=POOL)]}\n        print(f\"\\n{question}\")\n        for doc in docs:\n            if doc not in indexed:\n                print(f\"  {doc}: not indexed -> missing doc, the bot should refuse\")\n                continue\n            ranks = {name: first_rank(doc, ids) for name, ids in lists.items()}\n            ok = ranks[\"hybrid\"] is not None and ranks[\"hybrid\"] <= TOP_K\n            verdict = \"retrieved (if the answer is wrong, look at generation)\" if ok else \"retrieval miss\"\n            print(f\"  {doc}: \" + \"  \".join(f\"{n}={r}\" for n, r in ranks.items()) + f\"  -> {verdict}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python -m rag.diagnose"
+  },
+  {
+   "lang": "python",
+   "title": "rag/acl.py",
+   "src": "# rag/acl.py\n\"\"\"Filter by user BEFORE ranking, so restricted chunks never reach the prompt.\nRun from the repo root: uv run python -m rag.acl\n\"\"\"\nfrom rag.hybrid import hybrid\n\nEVERYONE = {\"customer\", \"staff\"}\n# Who may read each doc. Real systems store this on every chunk at ingest (a column or metadata).\n# Safe default: a doc that is not listed here is visible to nobody, so a new doc cannot leak by accident.\nACCESS = {\n    \"autopay.md\": EVERYONE, \"payment-methods.md\": EVERYONE, \"cutoff-times.md\": EVERYONE,\n    \"late-fees.md\": EVERYONE, \"scheduled-payments.md\": EVERYONE, \"failed-payments.md\": EVERYONE,\n    \"security.md\": EVERYONE, \"return-codes.md\": EVERYONE,\n    \"staff-fee-waivers.md\": {\"staff\"},\n}\nCUSTOMER = {\"id\": \"cust-1001\", \"roles\": {\"customer\"}}   # fake users for practice\nAGENT = {\"id\": \"agent-7\", \"roles\": {\"staff\"}}\n\n\ndef allowed_for(user):\n    \"\"\"A keep() filter for hybrid(): True only if this user may read the chunk's doc.\"\"\"\n    def keep(chunk):\n        return bool(ACCESS.get(chunk[\"source\"], set()) & user[\"roles\"])\n    return keep\n\n\nif __name__ == \"__main__\":\n    question = \"Can you waive a second late fee for me this year?\"\n    print(\"no filter:\", [h[\"id\"] for h in hybrid(question)])\n    for user in (CUSTOMER, AGENT):\n        print(f\"{user['id']:9}:\", [h[\"id\"] for h in hybrid(question, keep=allowed_for(user))])\n",
+   "run": "uv run python -m rag.acl"
+  }
+ ],
+ "kotlin": "In [LangChain4j](https://docs.langchain4j.dev/tutorials/rag), put the audience in the metadata of each `TextSegment` at ingest, and filter at query time:\n\n- `EmbeddingStoreContentRetriever` accepts a `dynamicFilter` that you build per query.\n- `PgVectorEmbeddingStore` turns that filter into a SQL `WHERE`.\n- The `Query` metadata carries `chatMemoryId()` and invocation parameters, such as a user id.\n\nWatch for two traps. In Spring AI, a filter at the request level takes precedence over the one at the retriever level. So combine your permission filter into every request filter yourself, and test it. And in pgvector, a `WHERE` after an approximate index scan can return fewer than K rows (w05d4). Then small tenants see the refusal. Check the current docs.\n\n```kotlin\nval retriever = EmbeddingStoreContentRetriever.builder()\n    .embeddingStore(store)                     // PgVectorEmbeddingStore\n    .embeddingModel(embeddingModel)\n    .maxResults(4)\n    .dynamicFilter { query ->\n        // rolesFor() is your code: look up the caller's roles, deny by default\n        metadataKey(\"audience\").isIn(rolesFor(query))\n    }\n    .build()\n```",
+ "mistake": "You edit the prompt each time an answer is wrong. If the search never found the right chunk, prompt changes only move the error around. Run `diagnose.py`, or print the retrieved ids, first. Then repair the stage that really failed.",
+ "tie_in": "Access control here follows the rule behind Oracle VPD (Virtual Private Database) and Postgres row-level security. Enforce it in the data layer, and never in the presentation layer. The LLM is a presentation layer, and users can argue with it.",
+ "task": {
+  "title": "Diagnose four failures and close one leak",
+  "steps": [
+   "Save `rag/diagnose.py` and `rag/acl.py`.",
+   "Edit `CASES` in `diagnose.py`: one easy question, one for a doc that you do not have, one multi-hop, and one with an exact code.",
+   "Run `uv run python -m rag.diagnose`, and write down the verdict for each case.",
+   "Make a second version of the page: `cp rag/docs/cutoff-times.md rag/docs/cutoff-times-new.md`. Change 8 pm to 6 pm in the copy, and run `uv run python -m rag.ingest`.",
+   "Ask about the cutoff a few times with `uv run python -m rag.grounded \"What is the cutoff for same-day posting?\"`. See which version wins.",
+   "Run `rm rag/docs/cutoff-times-new.md`, and rebuild.",
+   "Write a staff-only doc of your own, such as a dispute runbook. Add it to `ACCESS` for staff only, and rebuild the index.",
+   "Change the demo question in `acl.py` to target your doc. Check that the list of the customer never shows it."
+  ],
+  "hints": [
+   "If your new doc shows up for nobody, check the file name in `ACCESS`. A doc that is not in the list stays hidden by design.",
+   "For the multi-hop case, check each expected doc on its own. Usually one hop ranks well, and the other does not."
+  ],
+  "done_when": "You can name the failing stage for each case. Your staff-only doc appears for the staff user, and never for the customer."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate in 3 or 4 sentences how you debug a wrong answer, and how you keep staff docs away from customers. Mention the three stages and the Copilot bug.",
+  "answer": "First I find the stage: is the right text in the index, did it reach the top K, and did the model use it? I check retrieval before I touch the prompt, because prompt changes cannot fix a chunk that never arrived. For permissions, I store who can read each chunk, and I filter by user inside retrieval, before ranking, with deny by default. The Copilot bug showed that leaks come from what retrieval picks up, so a rule in the prompt is not enough."
+ },
+ "recap": [
+  "Read the text in the prompt before you change the instructions. Then find the failing stage: ingest, retrieval or generation.",
+  "Two pages for one fact give an old answer, or one that changes. Delete the old page, build the index again, and keep a test for the question.",
+  "Questions with two facts need two searches, wider retrieval or an agent.",
+  "Bad chunks and split tables defeat any search. Read your chunks, and repeat the header of a table.",
+  "If the index has no page for a question, the bot must refuse.",
+  "The evidence on agentic search versus RAG is mixed. Many systems combine them.",
+  "Filter by user before ranking, and deny by default. Never rely on the prompt."
+ ],
+ "check": [
+  {
+   "q": "`diagnose.py` shows the right doc at hybrid rank 15, and the model sees the top 4. What do you try first?",
+   "options": [
+    "Widen the pool and rerank, or rewrite the query",
+    "Make the system prompt stricter about the docs",
+    "Switch to a bigger chat model with a longer context",
+    "Lower the temperature, so the model reads closer"
+   ],
+   "answer": 0,
+   "why": "The failure is in the ranking of retrieval, so changes to the prompt or the model cannot fix it."
+  },
+  {
+   "q": "After a fee change, the bot gives the old fee about half the time. What is the most likely cause?",
+   "options": [
+    "The embedding model still remembers the old fee",
+    "The temperature is too high, so the fee varies",
+    "BM25 cannot match a dollar amount in a chunk",
+    "The index holds both the old and the new chunk"
+   ],
+   "answer": 3,
+   "why": "Two versions of the same fact compete in search, so the one that ranks higher wins that time."
+  },
+  {
+   "q": "You filter staff chunks out after you take the top 4 hybrid results. The top 4 of a customer had 3 staff chunks. What goes wrong?",
+   "options": [
+    "Nothing, because the filter still removes the staff chunks",
+    "The customer gets only 1 chunk, so answers get worse",
+    "The staff chunks leak anyway, because the model saw them",
+    "RRF scores become negative once chunks are removed"
+   ],
+   "answer": 1,
+   "why": "A filter after ranking shrinks the result. So filter before ranking, and fill every slot with allowed chunks."
+  }
+ ],
+ "deeper": {
+  "minutes": 15,
+  "body": "[The 2025 list of LLM risks from OWASP](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) has an entry just for vector stores: \"Vector and Embedding Weaknesses\" (LLM08). It names risks beyond permissions:\n\n- Cross-context leaks in shared vector databases: the chunks of one tenant answer the question of another tenant.\n- Embedding inversion: someone rebuilds text from stored vectors. Vectors of private text are still private data.\n- Data poisoning. [The example from OWASP](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) is a resume with hidden text that tells the screening bot to recommend the candidate. The fix is to detect hidden text at ingest.\n\nIts mitigations match this lesson:\n\n- permission-aware vector stores\n- strict partitions between user groups\n- validated sources and tagged data\n- retrieval logs that nobody can change\n\nSeparate streams are a common design. [Fin Copilot from Intercom](https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide), for example, keeps internal content apart from public help content, in separate retrieval streams.\n\nTwo database details matter at scale. First, the pgvector trap from w05d4. A `WHERE tenant_id = ?` after an approximate index scan can return far fewer than K rows. Iterative scans, partial indexes or one partition per tenant fix it. Second, row-level security in Postgres can enforce the filter in the database itself. Then a bug in the app cannot skip it.\n\nA stale index is a problem of re-indexing, and you know how to make those reliable. One option is a Temporal workflow per changed document:\n\n1. One activity deletes the old chunk ids for that doc version.\n2. Another activity upserts the new ones.\n3. The workflow switches the live version only after every activity succeeds.\n\nRetries are safe, because the ids are stable, so upserts are idempotent.\n\nOne more fix for multi-hop questions is graph RAG, also called knowledge-graph RAG. At index time, an LLM reads every chunk, and it pulls out entities (a fee, a rule, a product) and the links between them. At query time, you find the entities in the question, and you follow their links. The second hop then comes from a link, with no need for a lucky search match.\n\n[The GraphRAG paper from Microsoft](https://arxiv.org/abs/2404.16130) (2024) adds a second idea. It groups closely related entities, and it writes a summary of each group ahead of time. That helps with global questions, such as \"what are the main themes in all our complaints?\" Plain RAG fails there, because no single chunk holds the answer.\n\nThis has a cost:\n\n- The index step runs an LLM over the whole corpus. [The GraphRAG README](https://github.com/microsoft/graphrag) warns that it \"can be an expensive operation\", and says to start small.\n- [The LazyGraphRAG post from Microsoft](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) puts its own index cost at the cost of vector RAG, and at 0.1% of full GraphRAG. By that math, the full GraphRAG index costs about 1,000 times more.\n- The graph goes stale as docs change. [LightRAG](https://arxiv.org/abs/2410.05779) (2024) adds incremental updates for this.\n\nSo try decomposition and agentic search first. Use a graph when questions follow links across many entities, or ask about the whole corpus. The LinkedIn case in w05d1 built its graph from support tickets.\n\nFor interviews, have a short answer ready on agents versus RAG.\n\n\"Agentic search can win on small collections that change fast, and it costs latency and tokens. RAG is faster, and it holds up on large collections. I offer retrieval as a tool, and I measure both.\"\n\nThen cite one piece of evidence on each side. Examples are [the switch of Claude Code to grep](https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/) and [the gain from semantic search at Cursor](https://cursor.com/en-US/blog/semsearch)."
+ },
+ "sources": [
+  {
+   "title": "BleepingComputer: Microsoft says bug causes Copilot to summarize confidential emails",
+   "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-says-bug-causes-copilot-to-summarize-confidential-emails/"
+  },
+  {
+   "title": "OWASP LLM08:2025 Vector and Embedding Weaknesses",
+   "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+  },
+  {
+   "title": "Cursor: improving agent with semantic search",
+   "url": "https://cursor.com/en-US/blog/semsearch"
+  },
+  {
+   "title": "LlamaIndex: did filesystem tools kill vector search?",
+   "url": "https://www.llamaindex.ai/blog/did-filesystem-tools-kill-vector-search"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d1",
+   "idea": "RAG means that you search your own docs for a few short pieces, called chunks, that match the question. You paste them into the prompt, and the model answers from them."
+  },
+  {
+   "id": "w05d2",
+   "idea": "Chunking cuts documents into short pieces for search. A header line such as \"Title > Heading\" at the top of each chunk says where it came from."
+  },
+  {
+   "id": "w06d1",
+   "idea": "Hybrid search runs BM25 keyword search and vector search side by side. Then it merges the two ranked lists into one."
+  },
+  {
+   "id": "w06d4",
+   "idea": "Gate 1 is a check in code. It refuses before the model call when even the best chunk is not similar enough to the question."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a stricter rule does not repair an old text",
+   "How to read what the search brought to the model",
+   "Why two pages for one fact give random answers",
+   "How to answer a question that needs two facts",
+   "Why a chunk must make sense alone",
+   "How to keep staff pages away from customers",
+   "Three questions that find the place of a fault"
+  ],
+  "steps": [
+   {
+    "t": "The bot gives an old time",
+    "sec": 0,
+    "b": "A customer asks the bot for the cutoff time, and it says 8 pm. But the limit is now 6 pm, so Leo, a developer, gets an issue. He writes a stricter rule, and the model still says 8 pm.",
+    "c": [
+     "warn",
+     "The trap",
+     "The instructions are easy to edit, but the fault is often in another place."
+    ]
+   },
+   {
+    "t": "Look at the prompt first",
+    "sec": 1,
+    "b": "So Leo looks at the text that the search brought to the model. All four pieces come from one page, and one of them says 8 pm. The model gets the old page, so it cannot know the new time.",
+    "c": [
+     "next",
+     "Rule",
+     "Read the text in the prompt before you change the instructions."
+    ]
+   },
+   {
+    "t": "Two pages for one fact",
+    "sec": 2,
+    "b": "In the index, the old page lies next to the new page. The search brings one page or the other, and the bot changes its answer. Leo writes a test and deletes the old page, and then the test passes.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Two pages for one fact give two answers. Keep one page."
+    ]
+   },
+   {
+    "t": "A question with two facts",
+    "sec": 3,
+    "b": "The next question needs two facts: what a code means, and if AutoPay goes on. The search brings four pieces, and one of the facts is at place 5. Leo splits the question, and each short search brings its fact first.",
+    "c": [
+     "tip",
+     "Tip",
+     "Split the question, search for each half, and answer with all the pieces."
+    ]
+   },
+   {
+    "t": "A row without its header",
+    "sec": 4,
+    "b": "Then a customer asks for a debit card fee, and the search brings one table row. The row says 3, but its header is in another piece. With the header in each piece, the answer is right each time.",
+    "c": [
+     "warn",
+     "The trap",
+     "A piece of a table without its header is only a list of numbers."
+    ]
+   },
+   {
+    "t": "A staff page for a customer",
+    "sec": 5,
+    "b": "A customer asks about a fee, and the bot shows a page of the staff. The page went from the index into the prompt, and from there to the customer. So the code now removes such pages before the search ranks the others.",
+    "c": [
+     "warn",
+     "Rule",
+     "Filter by user before the ranking. A rule in the prompt is not a control."
+    ]
+   },
+   {
+    "t": "Find the place that failed",
+    "sec": 6,
+    "b": "For the next wrong answer, Leo reads the text in the prompt first. If the right text is there, he repairs the instructions of the model. If the text is not there, he looks for it in the index. And each repair gets a test, so that the fault cannot come back.",
+    "c": [
+     "next",
+     "Rule",
+     "First the prompt, then the index. Change something only after that."
+    ]
+   }
+  ]
+ },
+ "form": "one-video",
+ "video": "w06d5-concept",
+ "lead": "Leo is a developer of a support bot. A new issue says that the bot gives an old cutoff time, so a customer paid too late. Leo writes a stricter rule into the instructions, and the bot still gives the old time."
+}

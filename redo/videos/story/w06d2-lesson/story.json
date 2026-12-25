@@ -1,0 +1,356 @@
+{
+ "slug": "w06d2-lesson",
+ "lesson": "w06d2",
+ "title": "Reranking",
+ "claim": "Search fast first, then read a few texts with care, but the second step sees only what the first step found.",
+ "idea": "The support bot of Emma's bill app does not know why her payment came back, although the right help text exists. The search put it at place six, and the model reads only four texts. Emma knows this problem: for her second café she needs four waiters, and two hundred people send a CV. A quick look keeps twenty, and a talk with each of the twenty makes a new order.",
+ "map": [
+  [
+   "The question",
+   "The job sheet of Emma"
+  ],
+  [
+   "A help text",
+   "A person who wants the job"
+  ],
+  [
+   "The numbers of a text, made before the question",
+   "The CV, written before the person knew this café"
+  ],
+  [
+   "The fast search",
+   "The quick look at two hundred CVs"
+  ],
+  [
+   "The pool of twenty texts",
+   "The twenty people who come to a talk"
+  ],
+  [
+   "The second step (cross-encoder or chat model)",
+   "The talk, with the job sheet and one person together"
+  ],
+  [
+   "The four places in the prompt",
+   "The four jobs"
+  ]
+ ],
+ "limits": [
+  "Prices, seconds and the names bi-encoder and cross-encoder have no partner in the café. They are shown flat.",
+  "Emma can go back to the pile of CVs, but a reranker never sees a text outside its pool. Step 16 says it.",
+  "All numbers come from a test with 20 texts and 20 questions that we wrote (BM25 of the course, nomic-embed-text, qwen3.5:4b as the judge). A cross-encoder was not run for this video."
+ ],
+ "poster": "7.4",
+ "say": {
+  "CV": "C V",
+  "CVs": "C Vs"
+ },
+ "fine": [
+  "could",
+  "morning",
+  "evening",
+  "evenings",
+  "thing",
+  "things",
+  "nothing",
+  "something",
+  "string",
+  "meaning",
+  "during",
+  "matching",
+  "routing",
+  "ranking",
+  "reranking",
+  "training",
+  "reading",
+  "waiting"
+ ],
+ "steps": [
+  {
+   "title": "A vague answer",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Emma with her phone. The bill in the app: agreed 40 dollars, tried 60 dollars, sent back. Then the chat: her text and the real answer of the bot. At the right, the help page with the text that fits.",
+   "lines": [
+    "Emma has a small café, and she pays its electricity bill with an app.",
+    "She agreed to forty dollars, but the app tried to take sixty.",
+    "So the bank sent the payment back.",
+    "Emma tells the support bot what happened.",
+    "The bot says: this error does not match any of your help texts.",
+    "But the help pages have a text for exactly this case.",
+    "We asked a small model five times, and no answer had the right reason."
+   ]
+  },
+  {
+   "title": "Place six",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Twenty small text cards in a row, in the order of the search. A line after place four. The right card stands at place six. The model reads four cards.",
+   "lines": [
+    "The app has twenty short help texts, one for each reason of the bank.",
+    "A search puts them in order, and the model reads only the first four.",
+    "The right text is at place six.",
+    "It says: the amount is not the one that you approved.",
+    "So the search found the text, but the model never saw it.",
+    "For the model, place six is the same as not found."
+   ]
+  },
+  {
+   "title": "Why the order is rough",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "Before the question: each text turns into a row of numbers. Then the question of Emma turns into its own row. The search compares the two rows. The two texts stay apart, with a wall between them.",
+   "lines": [
+    "This search is fast, because most of its work is ready before a question comes.",
+    "One day, a model turned each help text into a list of numbers.",
+    "On that day, nobody knew the question of Emma.",
+    "Now her question also becomes a list of numbers, and the search compares the lists.",
+    "But no part of the search reads the question and a text together.",
+    "So the order is rough, and a good text can land some places too low."
+   ]
+  },
+  {
+   "title": "Why not all twenty?",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "The row of twenty cards from step 2. All twenty go to the model for a moment. Then the row grows into many long pages, and the prompt becomes a tall pile with the right text in the middle, grey. At the end only four empty places stay, with a question mark over them.",
+   "lines": [
+    "The simple repair is to give the model all twenty texts.",
+    "That is possible for twenty short texts, but a real help center has thousands of long ones.",
+    "Each text costs money and time, and a model can miss a fact in the middle of a long prompt.",
+    "So the model must get only a few texts, and they must be the right ones.",
+    "Who can read each text with care, when a search has thousands of texts?"
+   ],
+   "new": true
+  },
+  {
+   "title": "Two hundred CVs",
+   "beat": "MAP",
+   "shows": "Café",
+   "picture": "The new café of Emma with chairs on the tables. A job sheet: 4 waiters. Then a pile of 200 CVs on the counter. A sum: 200 talks of half an hour are 100 hours.",
+   "lines": [
+    "Emma knows a problem like this from her own work.",
+    "She opens a second café, and she needs four waiters.",
+    "Two hundred people send a CV, a page about their work.",
+    "They wrote this page before they knew her café.",
+    "A talk with one person takes half an hour.",
+    "So two hundred talks take one hundred hours, and Emma does not have them."
+   ]
+  },
+  {
+   "title": "The quick look",
+   "beat": "SHOW",
+   "shows": "Café",
+   "picture": "Emma at the counter with the pile. She looks at each CV for ten seconds. Twenty go to a small pile, in order. The CV at place six: kiosk in a train station.",
+   "lines": [
+    "So she looks at each CV for only ten seconds.",
+    "After about half an hour, she has seen all two hundred.",
+    "She keeps the twenty that look best, and she puts them in order.",
+    "First are the people who write that they worked in a café.",
+    "At place six is a man, and his CV says: kiosk in a train station.",
+    "This order is rough, because ten seconds are short."
+   ]
+  },
+  {
+   "title": "The talk",
+   "beat": "SHOW",
+   "shows": "Café",
+   "picture": "Emma and the man at a table. Between them the job sheet: early shift, many guests, coffee. What he tells: 200 guests before 8 o'clock.",
+   "lines": [
+    "Then Emma talks to the twenty people, one at a time.",
+    "The sheet with the exact job is on the table: early shift, many guests, good coffee.",
+    "She asks each person about this job.",
+    "The man from the kiosk served two hundred people each day before eight o'clock.",
+    "His CV did not say that.",
+    "Only the talk brings the job and the person together."
+   ]
+  },
+  {
+   "title": "A new order",
+   "beat": "SHOW",
+   "shows": "Café",
+   "picture": "The list of twenty with points. The man goes from place six to place one. The line after place four. A sum: 20 talks are 10 hours.",
+   "lines": [
+    "After each talk, Emma writes points from zero to ten.",
+    "The man from the kiosk gets nine points, and he moves from place six to place one.",
+    "Some people from the top get only two points, so they move down.",
+    "The best four get the jobs.",
+    "Twenty talks took ten hours, not one hundred."
+   ]
+  },
+  {
+   "title": "The same in search",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Two columns, the café at the left and the search at the right. The job sheet and the question, the CV and the help text, the quick look and the fast search, the talk and the second step, the four jobs and the four texts for the model.",
+   "lines": [
+    "A search for your bot can work in the same two steps.",
+    "The job sheet is the question, and each person is a help text.",
+    "The quick look is the fast search, and it keeps about twenty texts.",
+    "The talk is the second step: a model reads the question and one text together.",
+    "The four jobs are the four texts that the chat model gets.",
+    "The name of the second step is reranking: rank means place, and re means again."
+   ]
+  },
+  {
+   "title": "Two ways to read",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "At the left two small models: one reads the question, one reads the text, and two rows of numbers meet. At the right one model reads both, with lines from 60 dollars to the amount.",
+   "lines": [
+    "The two steps use two kinds of model.",
+    "In the fast step, the model reads the question alone, and each text alone.",
+    "Its name is bi-encoder: bi means two, for the two separate texts.",
+    "In the second step, the model reads the question and one text at the same time.",
+    "So the words forty and sixty can meet the words: the amount is not the one.",
+    "Its name is cross-encoder, because it reads across both texts.",
+    "It gives one number: how well this text answers this question."
+   ]
+  },
+  {
+   "title": "Emma's question again",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The twenty texts with their real points. The right text goes from place six to place one. The chat with the real new answer.",
+   "lines": [
+    "We ran a second step on the question of Emma.",
+    "A chat model can also do this work, so we used a small one on our computer.",
+    "It read each of the twenty texts together with her question, and it gave points.",
+    "The right text got nine points, and it moved from place six to place one.",
+    "Now the bot says: the amount or the date is not the one that you approved.",
+    "All five answers had the right reason."
+   ]
+  },
+  {
+   "title": "Twenty questions",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Twenty small fields in two rows, one for each question. Before: 13 are full. After: 19 are full. One field that was full is empty now.",
+   "lines": [
+    "One question proves little, so we tried twenty.",
+    "We counted how often the right text was in the first four.",
+    "The fast search alone was right thirteen times.",
+    "With the second step, it was right nineteen times.",
+    "But one question got worse: its right text fell from place one to place five.",
+    "The small model gave four other texts more points, so a second step can also be wrong."
+   ]
+  },
+  {
+   "title": "The price is time",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Two bars for the time. Then one card: a small cross-encoder gives one number, and 1,800 texts in one second. (The card of the rented one and its price go away.)",
+   "lines": [
+    "The second step can start only after the question comes, so your user waits for it.",
+    "Our fast search took less than one tenth of a second.",
+    "Our chat model read twenty texts, one at a time, and that took about twenty seconds.",
+    "This is too long for a chat.",
+    "A cross-encoder is much smaller, and it gives only one number.",
+    "The makers of a small one list one thousand eight hundred texts in one second."
+   ]
+  },
+  {
+   "title": "Three kinds of second step",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A table with three rows that fills with the voice: the chat model, a small cross-encoder, a rented one. Columns: what you need, how long it takes, where the texts go. No names and no prices on the screen.",
+   "lines": [
+    "You can choose from three kinds of second step.",
+    "The first kind is the chat model that you already have: nothing new to install, but slow.",
+    "The second kind is a small cross-encoder on your own computer.",
+    "The third kind is a rented one: another company runs it, and it gets your texts.",
+    "Each company says that its own model is the best.",
+    "So try two of them with your own questions, and keep the one that finds more."
+   ],
+   "new": true
+  },
+  {
+   "title": "Points are not percent",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The new order of Emma's question with the real points: R11 has nine, R24 has eight. Card R24 opens: Paid two times. A sign '8 of 10 = 80 %' is crossed out. Then the question of the salary: its right text has two points.",
+   "lines": [
+    "Be careful with the points: they are not a percent.",
+    "For Emma's question, a text about a double payment got eight points, and it is wrong.",
+    "For a question about a late salary, the right text got only two points.",
+    "So points can put the texts of one question in order, but they do not prove an answer.",
+    "Now the second step is chosen, but one thing can still stop it."
+   ],
+   "new": true
+  },
+  {
+   "title": "Not in the pool",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "The list with a line after place five. The right text at place six is outside. The second step sorts the five and cannot take it.",
+   "lines": [
+    "The second step has one hard limit: it reads only the texts that the first step gives it.",
+    "This group of texts is the pool.",
+    "If our pool has only five texts, the right text at place six stays outside.",
+    "Then the best second step cannot help, because it never sees that text.",
+    "Emma can go back to the big pile, but a reranker cannot.",
+    "So make the pool wide, for example twenty texts, and look at it first."
+   ]
+  },
+  {
+   "title": "When to leave it out",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "The two rows of twenty fields from step 'Twenty questions'. The nine fields that had place one before light up. One of them moves down to place five. At the right two small cards: one study with worse results, one study with fewer misses.",
+   "lines": [
+    "A second step does not always help.",
+    "If the right text is already at place one, it can only stay there or fall.",
+    "That happened to one of our twenty questions.",
+    "One study of bank reports got worse results, because its first search was already strong.",
+    "Another study got fewer misses with a second step.",
+    "So nobody can tell you the answer: you must count it with your own questions."
+   ],
+   "new": true
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with four things to do. At the right the full way: question, fast search, pool, second step, four texts, model.",
+   "lines": [
+    "Take ten real questions of your users, and print the first twenty texts for each one.",
+    "If the right text is not there, repair the search first.",
+    "If it is there, but too low, add a second step.",
+    "Then count the right answers with it and without it.",
+    "And if the second step fails or is late, use the order of the first step.",
+    "So your user always gets an answer."
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "part": 1,
+   "title": "Found, but not read",
+   "from": 1,
+   "to": 4
+  },
+  {
+   "part": 2,
+   "title": "Search wide, then read again",
+   "from": 5,
+   "to": 9
+  },
+  {
+   "part": 3,
+   "title": "Read both together",
+   "from": 10,
+   "to": 12
+  },
+  {
+   "part": 4,
+   "title": "Choose the second step",
+   "from": 13,
+   "to": 15
+  },
+  {
+   "part": 5,
+   "title": "Look at the pool first",
+   "from": 16,
+   "to": 18
+  }
+ ]
+}

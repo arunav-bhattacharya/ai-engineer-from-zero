@@ -1,0 +1,533 @@
+{
+ "id": "w14d3",
+ "title": "System design: agent platform",
+ "minutes": 45,
+ "goal": "By the end, you can design an agent platform that schedules payments, and explain how it never charges twice after a restart.",
+ "guess": {
+  "q": "The worker of an agent crashes right after the payments API confirms a charge, before it saves the result. On restart, what stops a second charge?",
+  "options": [
+   "A lower temperature, so that the model does not repeat the call",
+   "An idempotency key from the run and the step, sent with the payment",
+   "A rule in the system prompt that forbids the model to pay a bill twice",
+   "A check in the agent that asks the model if it already paid"
+  ],
+  "answer": 1,
+  "why": "Only the payments service can see a repeat, and only if the retry carries the same key. Prompts and sampling settings are not controls. Also, the current Claude models reject a non-default temperature."
+ },
+ "terms": [
+  {
+   "term": "Agent platform",
+   "plain": "Shared infrastructure that runs many agents for many teams, with shared tools and limits."
+  },
+  {
+   "term": "Durable execution",
+   "plain": "A way to run code that saves its progress step by step, so that it survives crashes and deploys."
+  },
+  {
+   "term": "Tool gateway",
+   "plain": "One front door for all tool calls. It checks who can call which tool, and how often."
+  },
+  {
+   "term": "Spend cap",
+   "plain": "A hard limit on dollars or tokens per run, checked before each model call."
+  },
+  {
+   "term": "Trajectory",
+   "plain": "The full list of steps that an agent took in one run: model calls, tool calls and their results."
+  },
+  {
+   "term": "Sandbox",
+   "plain": "An isolated place to run untrusted code, with strict limits on what it can reach."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A run is not a request",
+   "body": "One agent run makes many calls, can last minutes and can move money. An agent is a model that calls tools in a loop and picks each next step itself.\n\nThe usual prompt is \"Design an infrastructure platform for running AI agents at scale\" ([techinterview.org](https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/), June 2026). Customers bring their own agent code. Variants of the prompt include these:\n\n- a platform for background coding agents, which change code with no person to watch them\n- a support agent at 1M conversations a day\n- a research platform where one run lasts 30 minutes or more\n- safe execution of code that customers upload\n\nThe same guide lists six parts to cover, and four usual mistakes:\n\n| Part | What to say |\n|---|---|\n| Tool calls | Rate limits per agent and per tool, with slow tools on a queue |\n| State | Where it lives, and how a run resumes after a crash |\n| Sandboxing | Needed for any code that the agent runs |\n| Billing | Spend caps that can stop a run halfway |\n| Observability | Replay of any run, plus alerts on loops and budgets |\n| Isolation between tenants (the customer teams that share the platform) | Credentials scoped to each tenant |\n\n- You treat agents as plain model serving: one request, one reply, done in seconds.\n- You say \"we use Docker\" with no threat model, which is a list of what can go wrong and who can cause it.\n- You set no spend limits.\n- You assume that a whole trace, the record of every step in a run, fits in the context window.",
+   "refs": [
+    {
+     "title": "AI agent infrastructure interviews 2026 (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/",
+     "kind": "read"
+    },
+    {
+     "title": "From AGENTS.md to enterprise deployment (Practical AI #373)",
+     "url": "https://practicalai.show/373",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Sketch the platform cold, in 10 minutes",
+    "minutes": 11,
+    "steps": [
+     "Run `uv run python w14/timebox.py sketch-agent`. It creates `w14/designs/sketch-agent.md`.",
+     "Write under each heading when the voice moves you on. Use the six parts above as your guide.",
+     "Keep the sketch. You compare it with the case studies at the end of this lesson."
+    ],
+    "expect": "Five phases, from `[1/5] Clarify` to `[5/5] Close`, then `Time. Pens down.` and a table of planned minutes against used minutes. The last line points to `w14/case_compare.py`."
+   },
+   "q": "What makes a platform for AI agents harder than a chatbot?",
+   "next": "An agent costs more than one call. Must every request go to an agent?",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.9"
+  },
+  {
+   "h": "Workflow first",
+   "body": "Most requests need no agent. \"Pay my power bill on the due date\" maps to a fixed flow, so send it through plain code. Keep the agent for the requests that truly need one.\n\n[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic, December 2024, background) draws the line:\n\n- In a workflow, the model works inside code paths that you wrote.\n- In an agent, the model directs its own steps and its own tool use.\n\nThe advice is to start simple, and to add freedom only where it pays. [The talk of Barry Zhang](https://www.youtube.com/watch?v=D7_ipDqhtwk) calls agents \"models using tools in a loop\". Save them for hard, valuable tasks where nobody can map the path in advance.\n\nCost is the other reason. The [multi-agent research post](https://www.anthropic.com/engineering/multi-agent-research-system) of Anthropic (June 2025) gives these numbers:\n\n| Setup | Tokens |\n|---|---|\n| One agent | About 4 times the tokens of a chat |\n| A multi-agent system: a lead agent gives parts of a task to helper agents | About 15 times |\n\nTheir multi-agent setup beat a single agent by 90.2% on an internal research eval. That trade pays for broad research that runs in parallel. A payment flow is sequential and tightly coupled, so one agent is enough there, and often you need none.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering, 2024)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "How we build effective agents (Barry Zhang, AI Engineer Summit 2025)",
+     "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
+     "kind": "read"
+    },
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering, 2025)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Price the agent multiplier",
+    "minutes": 3,
+    "steps": [
+     "Save the script below as `w14/agent_tokens.py` and run it.",
+     "Set `TO_AGENT` to 0.50, as if the router sends half the traffic to the agent. Run it again."
+    ],
+    "expect": "A fixed flow (one call) costs `$600` a day, a single agent `$2,400` and multi-agent `$9,000`, if every request goes there. The router line shows `$960` a day at 20% agent traffic, and `$1,500` at 50%.",
+    "code": {
+     "lang": "python",
+     "title": "w14/agent_tokens.py",
+     "src": "# w14/agent_tokens.py: why most traffic should take a fixed flow. The 4x and 15x token multipliers\n# come from Anthropic's multi-agent research post. Input tokens only; every number is an assumption.\n# Run: uv run python w14/agent_tokens.py\nCHAT_TOKENS = 3_000                 # tokens for one plain chat call\nPRICE = 2.00 / 1_000_000            # dollars per input token (Sonnet 5.5 example price)\nREQUESTS = 100_000                  # requests a day\nTO_AGENT = 0.20                     # share the router sends to the agent; the rest takes a fixed flow\n\nday = REQUESTS * CHAT_TOKENS * PRICE\nfor name, multiplier in [(\"fixed flow (one call)\", 1), (\"single agent\", 4), (\"multi-agent\", 15)]:\n    print(f\"{name:<22} ${day * multiplier:>7,.0f} a day if every request goes here\")\nmixed = day * ((1 - TO_AGENT) * 1 + TO_AGENT * 4)\nprint(f\"router: {1 - TO_AGENT:.0%} fixed flow, {TO_AGENT:.0%} agent -> ${mixed:,.0f} a day\")\n",
+     "run": "uv run python w14/agent_tokens.py"
+    }
+   },
+   "q": "Must every request go to an agent?",
+   "next": "Some requests do go to the agent. What happens if a run crashes right after a payment?",
+   "steps": [
+    4,
+    5
+   ],
+   "still": "4.9"
+  },
+  {
+   "h": "Crash, but charge once",
+   "body": "The run continues, and the customer pays once, if you make each agent run a durable workflow. Durable execution saves progress step by step, so a run survives crashes and deploys. Temporal is an open-source engine that does this (w09d5):\n\n- Every model call and every tool call is an Activity, with retries and timeouts.\n- Run state lives in the event history of the workflow. Process memory holds none of it.\n- Each payment write carries an idempotency key (w12d5).\n- The approval step waits on a Signal or an Update, with a timeout. A Signal is a message sent into the running workflow. An Update is a Signal that the workflow checks and answers.\n\n**Every payment write carries a key from the Run ID and the Activity ID.**\n\nA sample question from [techinterview.org](https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/) asks how you stop a long-running agent from a double charge after a restart. On restart:\n\n1. The workflow replays its history. It runs its code again and reads the result of each finished step from the record.\n2. Finished steps do not run again.\n3. The step that was in flight retries with the same key, so the payments API returns the first result.\n\nFor risky steps, a person approves. In the [human-in-the-loop recipe](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md) of Temporal, the agent proposes an action and waits for a Signal. The wait has a timeout (5 minutes in the recipe), and silence never ends in an approval. The wait can last hours or days, and it \"consumes no compute resources\".\n\nThe [multi-agent post](https://www.anthropic.com/engineering/multi-agent-research-system) of Anthropic describes the same lessons in production:\n\n- The research system resumes from checkpoints. It does not start over.\n- It uses \"rainbow deployments\": old and new versions run side by side, so an update does not break the runs that are already in flight.",
+   "refs": [
+    {
+     "title": "Human-in-the-loop AI agent (Temporal AI cookbook)",
+     "url": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md",
+     "kind": "docs"
+    },
+    {
+     "title": "Activity definition: idempotency (Temporal docs)",
+     "url": "https://docs.temporal.io/activity-definition",
+     "kind": "docs"
+    },
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering, 2025)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Break the idempotency key",
+    "minutes": 5,
+    "steps": [
+     "If you skipped w09d5, add the SDK once: `uv add temporalio`.",
+     "Save `w14/pay_step.py` from The code, and run `uv run python w14/pay_step.py`. The second run of the step acts out the retry after a crash, with attempt number 2.",
+     "In `schedule_payment`, change the key to `f\"{info.workflow_run_id}:{info.activity_id}:{info.attempt}\"`. Run it again.",
+     "Put the key back the way it was."
+    ],
+    "expect": "First run: both lines show `PAY-0001`, the retry shows `(attempt 2)`, and the last line is `payments stored: 1`. With the attempt number in the key, the retry gets `PAY-0002` and `payments stored: 2`: a double charge. Temporal raises the attempt number on every retry, so a key must never include it."
+   },
+   "fig": {
+    "id": "retry",
+    "title": "The same key gives the same payment",
+    "lead": "The crash and the retry from `w14/pay_step.py`.",
+    "caption": "The worker crashes before it saves the first result. The API finds the key, so it returns the stored payment and does not charge again."
+   },
+   "q": "What happens if a run crashes right after a payment?",
+   "next": "One payment is safe now. But what else can the agent reach with its tools?",
+   "steps": [
+    6,
+    10
+   ],
+   "still": "9.9"
+  },
+  {
+   "h": "Tools behind a gateway",
+   "body": "The agent reaches only what a tool gateway lets through. The gateway is one front door for all tool calls. Agents must never hold raw credentials, because the rule is least privilege: each part gets only the access that it needs. The gateway checks each call against rules like these:\n\n- credentials scoped to one tenant, never shared\n- an allow-list of tools for each agent\n- read tools and write tools kept apart\n- a rate limit for each tool\n\nPut the calls to slow tools on a queue, such as SQS. A group of workers takes the jobs at a speed that the tool can handle. Thus one slow tool does not block the other tools.\n\nOne incident shows why. In April 2026, a coding agent at PocketOS found an API token with too much access in an unrelated file. The agent deleted a production volume in about 9 seconds, and the backups were on the same volume ([The Register](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/)). A token scoped to the task can stop that.\n\nAdd a rule for prompt injection (w10d3): text that the agent reads and that tries to override your instructions. The \"Agents Rule of Two\" of Meta (October 2025, explained by [Simon Willison](https://simonwillison.net/2025/Nov/2/new-prompt-injection-papers/)) says that one session can combine at most two of these three:\n\n1. untrusted input\n2. sensitive data or systems\n3. the power to change state or to talk to the outside world\n\nA bill-pay agent needs the last two. So its input must be trusted, or a person must approve each write. The \"lethal trifecta\" of Willison is the same idea.\n\nMCP (Model Context Protocol) is a standard way to give tools to agents from separate servers. The [MCP specification of 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) is stateless: it has no initialize handshake and no session ID. The release post says that any request \"can now land on any server instance behind a plain round-robin load balancer\". So an MCP server can scale like any stateless service.",
+   "refs": [
+    {
+     "title": "Cursor and Opus agent snuffs out PocketOS (The Register, 2026)",
+     "url": "https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/",
+     "kind": "read"
+    },
+    {
+     "title": "New prompt injection papers: Agents Rule of Two (Simon Willison, 2025)",
+     "url": "https://simonwillison.net/2025/Nov/2/new-prompt-injection-papers/",
+     "kind": "read"
+    },
+    {
+     "title": "Model Context Protocol specification, 2026-07-28",
+     "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Score agents with the Rule of Two",
+    "minutes": 3,
+    "steps": [
+     "Run the checker from w10d3: `uv run python w10/rule_of_two.py`.",
+     "Add two rows to `AGENTS` for your sketch. One is an IT ticket filer. The other is a log analyzer that reads untrusted logs, sees private data and runs code.",
+     "Run it again. Write the fix for every agent that holds all three."
+    ],
+    "expect": "Three agents print first. The bill-pay assistant shows `3 of 3: needs a person to approve risky steps`. Your log analyzer also shows 3 of 3, so it needs approval, or one power must go."
+   },
+   "q": "What can the agent reach with its tools?",
+   "next": "The agent reaches only what it needs. What stops a run that never ends?",
+   "steps": [
+    11,
+    13
+   ],
+   "still": "12.9"
+  },
+  {
+   "h": "Caps live in code",
+   "body": "A cap in code stops the run. **Check budgets in code before every model call:**\n\n- a maximum number of steps\n- a maximum spend per run, in dollars\n- a time limit on the wall clock\n- a kill switch that works even when the model misbehaves\n\nThe model keeps no memory between calls (w08d3). So every step sends the whole history again, and each step costs more than the step before it. In `w14/agent_budget.py`, a 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13. One run can cost cents or tens of dollars.\n\nThree more habits keep a run short:\n\n- Watch for loops. A usual sign is the same tool, called four times with the same arguments ([techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/)).\n- Send tool errors back as structured data, so that the model can recover.\n- Summarize old steps, because 40 tool calls can pass 100,000 tokens of history.\n\nFor observability, emit one span, a timed step in the trace, per model call and per tool call. Use the [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shared names that most monitoring tools read. You need replay of any run, alerts on loops and budgets, and private traces, because traces hold user data.\n\nSend each span to a Kafka topic. The alerts, the billing and the trace store then read the same events, each at its own speed. Keep the full traces and large tool results in S3. The workflow history then holds only the address of the result. This matters, because [Temporal limits one history to 51,200 events or 50 MB](https://docs.temporal.io/workflow-execution/limits).\n\nFor evals, score each step of a run, and its final answer too. On flows that move money, use pass^k: all k tries must pass ([Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Output changes from run to run, so one pass can be luck. w14d7 adds a fintech prompt about testing agents in simulation.",
+   "refs": [
+    {
+     "title": "What the agent system design interview really tests (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476823/agent-system-design-interview/",
+     "kind": "read"
+    },
+    {
+     "title": "Semantic conventions for generative AI (OpenTelemetry)",
+     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+     "kind": "docs"
+    },
+    {
+     "title": "Demystifying evals for AI agents (Anthropic Engineering, 2026)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "Workflow Execution limits (Temporal docs)",
+     "url": "https://docs.temporal.io/workflow-execution/limits",
+     "kind": "docs"
+    },
+    {
+     "title": "Introduction to Apache Kafka",
+     "url": "https://kafka.apache.org/intro",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Find where the cap stops a loop",
+    "minutes": 3,
+    "steps": [
+     "Save `w14/agent_budget.py` from The code, and run `uv run python w14/agent_budget.py`.",
+     "Halve the cap: `uv run python w14/agent_budget.py --cap 0.25`.",
+     "Compare the costs of the 40-step run with and without compaction."
+    ],
+    "expect": "A 40-step run costs `4.22` dollars, or `1.35` with compaction. The $0.50 cap stops it after step 13, at `$0.49`. The $0.25 cap stops it after step 8, at `$0.20`."
+   },
+   "fig": {
+    "id": "stream",
+    "title": "One stream of steps feeds three readers",
+    "lead": "Each step of a run is one event, and each reader takes all the events.",
+    "caption": "The stream reports what happened. The caps still run in code before each model call, because a report comes too late to stop a cost."
+   },
+   "q": "What stops a run that never ends?",
+   "next": "The platform is complete on paper. Which real systems made the same choices?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.9"
+  },
+  {
+   "h": "Cite a real system",
+   "body": "Cite one of these three when you explain a design choice:\n\n| System | How it works | Lesson |\n|---|---|---|\n| [Research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) (June 2025) | A lead agent saves a plan to memory and starts 3 to 5 subagents that search in parallel | Parallel agents pay for broad research, and the plan must live outside the context window |\n| [Honk of Spotify](https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3) (November 2025) | A background coding agent for code migrations. More than 1,500 of its pull requests were merged | Keep the agent in a small box, and check its work with code before a person reviews it |\n| [Sidekick of Shopify](https://shopify.engineering/building-production-ready-agentic-systems) (August 2025) | An assistant for store owners. Past 50 tools, its system prompt grew into a tangle of rules | The tool count limits scale, and the eval system takes as much work as the agent |\n\nKnow one or two details of each, because the interviewer asks for them.\n\nAnthropic\n\n- A separate citation agent ties each claim to a source.\n- Evals began with about 20 real queries, human testers and an LLM judge, a second model call that grades each answer.\n\nSpotify\n\n- The agent runs in a container with limited permissions. The platform around it pushes code and posts to Slack.\n- Build checks and test checks sit behind one MCP tool, and an LLM judge vetoes about a quarter of the sessions.\n\nShopify\n\n- The fix was just-in-time instructions: each tool returns the guidance that it needs, together with its result.\n- Its LLM judges were tuned against human experts. Their agreement rose from 0.02 to 0.61, near the human baseline of 0.69. The measure is Cohen's kappa, where 0 is chance and 1 is full agreement.\n- A simulated merchant tests each new version before release.",
+   "refs": [
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering, 2025)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "Background coding agents: predictable results through strong feedback loops (Spotify, 2025)",
+     "url": "https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3",
+     "kind": "read"
+    },
+    {
+     "title": "Building production-ready agentic systems: lessons from Shopify Sidekick (2025)",
+     "url": "https://shopify.engineering/building-production-ready-agentic-systems",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Compare your sketch with the cases",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w14/case_compare.py w14/designs/sketch-agent.md`.",
+     "Add a line for one MISS, and a line for one case that you did not echo.",
+     "Run it again. Decide for yourself if each match is real."
+    ],
+    "expect": "Eleven checklist lines, from `numbers: runs, steps and dollars per run` to `evals per step and pass^k`, each marked `yes` or `MISS`. Then five cases, such as Spotify Honk and the PocketOS incident, marked `echoed` or `not yet`."
+   },
+   "q": "Which real systems made the same choices?",
+   "next": "Zoe can now draw two systems. The next round has short questions and one minute for each answer. In w14d4, she practices them out loud.",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.9"
+  }
+ ],
+ "analogy": "An agent platform works like a payment orchestration engine:\n\n- Each run is a long saga, like a Temporal workflow. A saga is a long transaction made of steps, each with an undo.\n- Tools are downstream processors behind a gateway, each with its own credentials.\n- The idempotency key stops a retry from a second settlement.\n- The caps on steps and dollars work like velocity limits, the caps on how many payments can go through in a time window.\n\nThe analogy breaks at the path. An orchestration engine follows a graph that you drew. An agent picks its next step at run time. So the caps and the approvals must hold on any path that it picks.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "Answer: how do you stop a double charge after a restart?",
+  "steps": [
+   {
+    "say": "Restate the question, then find the exact window of danger. The payments call succeeds, and the worker crashes before it saves the result. A naive loop then calls the API again on restart.",
+    "code": "t1  model: schedule BILL-1001 for $84.50\nt2  worker calls the payments API    -> charged\nt3  worker crashes before saving     <- the window\nt4  restart runs the step again?     -> charged twice\n",
+    "lang": "text"
+   },
+   {
+    "say": "Make the run durable. In Temporal, the payment call is an Activity. The event history records each finished Activity, so a replay skips it. Only the step that was in flight runs again.",
+    "code": "@workflow.defn\nclass PayAgent:\n    @workflow.run\n    async def run(self, req: PayRequest) -> dict:\n        # model calls are Activities too\n        return await workflow.execute_activity(\n            schedule_payment, req, start_to_close_timeout=timedelta(seconds=30))\n",
+    "lang": "python"
+   },
+   {
+    "say": "Make that one retry harmless. The Activity builds its key from the Run ID and the Activity ID, which stay the same on every retry. The payments API stores the first result under that key. `w14/pay_step.py` acts out the crash and the retry.",
+    "code": "key = f\"{info.workflow_run_id}:{info.activity_id}\"\n\nfirst: {'payment_id': 'PAY-0001', 'bill_id': 'BILL-1001', 'amount_cents': 8450}\nretry: {'payment_id': 'PAY-0001', 'bill_id': 'BILL-1001', 'amount_cents': 8450} (attempt 2)\npayments stored: 1\n",
+    "lang": "python"
+   },
+   {
+    "say": "Keep the human gate durable too. The approval waits on a Signal with a timeout. When the time runs out, the request expires. Silence never approves anything.",
+    "code": "try:\n    await workflow.wait_condition(lambda: self.decision is not None,\n                                  timeout=timedelta(minutes=15))\nexcept asyncio.TimeoutError:\n    return {\"status\": \"EXPIRED\"}\n",
+    "lang": "python"
+   },
+   {
+    "say": "Prove it, then name the metric. In a test, kill the worker right after the payment call, restart it, and assert exactly one payment row. In the eval suite, report pass^k on payment flows. Then one lucky run cannot hide a flaky one.",
+    "code": "",
+    "lang": "text"
+   },
+   {
+    "say": "Say what is left over, because interviewers like honest limits. The payments service must honor keys, and keys expire. For example, the docs of Stripe allow keys to be pruned after 24 hours. So a retry days later also needs a business check, such as one payment per bill and date.",
+    "code": "",
+    "lang": "text"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w14/agent_budget.py",
+   "src": "# w14/agent_budget.py: why agent runs need caps. The whole history is sent again on every step,\n# so the input grows with each tool call. All inputs are ASSUMPTIONS. Prices are example prices\n# in dollars per million tokens (input, output), from the Claude pricing page. Check the page before you trust them.\n#   uv run python w14/agent_budget.py\n#   uv run python w14/agent_budget.py --cap 0.25\nimport argparse\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--cap\", type=float, default=0.50, help=\"hard spend cap per run, in dollars\")\nCAP = ap.parse_args().cap\nBASE_TOKENS = 3_000          # system prompt + tool definitions\nTOKENS_PER_STEP = 2_500      # one tool call plus its result, added to the history\nOUTPUT_PER_STEP = 200\nKEEP_LAST = 5                # with compaction: keep the last 5 steps in full...\nSUMMARY_TOKENS = 1_500       # ...and replace the older ones with a summary of this size\nPRICE_IN, PRICE_OUT = 2.00, 10.00   # a balanced model (Sonnet 5.5 class)\nRUNS_PER_DAY = 1_000_000\n\n\ndef run(steps, compact=False, cap=None):\n    \"\"\"Simulate one run. Returns (steps done, largest context, dollars spent).\"\"\"\n    spent, peak = 0.0, 0\n    for step in range(1, steps + 1):\n        history = step - 1\n        if compact and history > KEEP_LAST:\n            context = BASE_TOKENS + SUMMARY_TOKENS + KEEP_LAST * TOKENS_PER_STEP\n        else:\n            context = BASE_TOKENS + history * TOKENS_PER_STEP\n        cost = (context * PRICE_IN + OUTPUT_PER_STEP * PRICE_OUT) / 1_000_000\n        if cap is not None and spent + cost > cap:\n            return step - 1, peak, spent      # stop before the call that would break the cap\n        spent += cost\n        peak = max(peak, context)\n    return steps, peak, spent\n\n\nprint(f\"{'steps':>5} {'last context':>13} {'$ per run':>10} {'compacted $':>12} {'compacted ctx':>14}\")\nfor steps in (5, 10, 20, 40):\n    _, peak, usd = run(steps)\n    _, c_peak, c_usd = run(steps, compact=True)\n    print(f\"{steps:>5} {peak:>13,} {usd:>10.2f} {c_usd:>12.2f} {c_peak:>14,}\")\n\ndone, _, usd = run(40, cap=CAP)\nprint(f\"\\nA 40-step run with a ${CAP:.2f} cap stops after step {done}, having spent ${usd:.2f}.\")\nprint(f\"{RUNS_PER_DAY:,} runs a day is about {RUNS_PER_DAY / 86_400:.0f} new runs a second; \"\n      f\"every extra $0.10 per run is ${0.10 * RUNS_PER_DAY:,.0f} a day.\")\n",
+   "run": "uv run python w14/agent_budget.py"
+  },
+  {
+   "lang": "python",
+   "title": "w14/pay_step.py",
+   "src": "# w14/pay_step.py: a payment Activity that is safe to retry. Its idempotency key is the workflow\n# Run ID plus the Activity ID, which stay the same on every retry of this step (Temporal's advice).\n# The demo runs the Activity twice in Temporal's test environment to act out a crash and a retry.\n# Needs temporalio (w09d5): uv add temporalio, then: uv run python w14/pay_step.py\nimport asyncio\nimport dataclasses\nfrom dataclasses import dataclass\n\nfrom temporalio import activity\nfrom temporalio.testing import ActivityEnvironment\n\nPAYMENTS = {}   # stand-in for the payments service: idempotency key -> payment record\n\n\n@dataclass\nclass PayRequest:\n    bill_id: str\n    amount_cents: int\n\n\ndef payments_api_charge(key, req):\n    \"\"\"A fake payments API that honors idempotency keys, as real payment APIs do.\"\"\"\n    if key in PAYMENTS:\n        return PAYMENTS[key]              # a repeat: return the first result, charge nothing\n    PAYMENTS[key] = {\"payment_id\": f\"PAY-{len(PAYMENTS) + 1:04d}\", \"bill_id\": req.bill_id,\n                     \"amount_cents\": req.amount_cents}\n    return PAYMENTS[key]\n\n\n@activity.defn\nasync def schedule_payment(req: PayRequest) -> dict:\n    info = activity.info()\n    key = f\"{info.workflow_run_id}:{info.activity_id}\"   # the same on every retry of this step\n    return payments_api_charge(key, req)\n\n\nasync def main():\n    env = ActivityEnvironment()\n    req = PayRequest(\"BILL-1001\", 8_450)\n    first = await env.run(schedule_payment, req)\n    # Pretend the worker crashed before Temporal recorded the result. The retry is attempt 2.\n    env.info = dataclasses.replace(env.info, attempt=2)\n    retry = await env.run(schedule_payment, req)\n    print(\"first:\", first)\n    print(f\"retry: {retry} (attempt {env.info.attempt})\")\n    print(\"payments stored:\", len(PAYMENTS))\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+   "run": "uv add temporalio   # once, if you skipped w09d5\nuv run python w14/pay_step.py"
+  }
+ ],
+ "kotlin": "On the JVM, the same design uses the Temporal Java SDK. Check the current docs for exact names:\n\n- Approvals arrive as Signals or Updates ([message passing docs](https://docs.temporal.io/develop/java/message-passing)).\n- Activities must be idempotent ([Activity docs](https://docs.temporal.io/activity-definition)).\n- Tools sit on CDI beans with `@Tool` ([Quarkus agent and tools](https://docs.quarkiverse.io/quarkus-langchain4j/dev/function-calling.html)).\n- Quarkus LangChain4j emits OTel spans for model calls and tool calls ([observability](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html)).\n- The [Quarkus MCP Server extension](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.html) targets the 2026-07-28 spec.\n\nThe key works the same way:\n\n```kotlin\nclass SchedulePaymentImpl(private val api: PaymentsApi) : SchedulePayment {\n    override fun schedule(req: PayRequest): Payment {\n        val info = Activity.getExecutionContext().info\n        val key = \"${info.runId}:${info.activityId}\"   // the same on every retry\n        return api.charge(req, idempotencyKey = key)\n    }\n}\n\n```",
+ "mistake": "The usual mistake: you name a framework, or you say \"we run it in Docker\", and you stop there. The interviewer hears no threat model, no story for state and no spend limit. Instead:\n\n1. Draw the loop, and say where state lives.\n2. Add a gateway with scoped credentials.\n3. Add caps that code checks.",
+ "tie_in": "This is the payment orchestration that you already run: sagas with idempotency keys and velocity limits. Use those words in the round. Then map each one to its agent version.",
+ "task": {
+  "title": "Design a different platform",
+  "steps": [
+   "Take this prompt: a platform where 200 internal teams run agents that read and file IT support tickets for a made-up company. Some agents run code to analyze logs.",
+   "Start the clock: `uv run python w14/timebox.py design --prompt \"Agent platform for IT tickets\" --name agent-design`. It writes `w14/designs/agent-design.md`. Write five clarifying questions and the answers that you assume.",
+   "Edit the constants at the top of `w14/agent_budget.py` to your steps and tokens. Then find the step where `--cap` stops a looping run.",
+   "Draw the run lifecycle. Show where state lives and which calls are Activities. Mark where a run resumes.",
+   "Design the tool gateway. Give each team its own credentials, and keep read tools apart from write tools. Set a rate limit for each tool.",
+   "Add your agents to `w10/rule_of_two.py` (w10d3), and decide what needs a sandbox.",
+   "Write the budget rules, the alerts and the eval plan. Then run `uv run python w14/case_compare.py w14/designs/agent-design.md`.",
+   "Answer out loud: \"An agent keeps calling the same tool in a loop. How do you stop it?\" Then commit: `git add -A && git commit -m \"w14d3\"`."
+  ],
+  "hints": [
+   "Ticket agents read text that any employee can write. So the ticket text is untrusted input.",
+   "A log analyzer that runs code needs a sandbox with no network by default.",
+   "Spotify Honk is close to this prompt. Read how it keeps the agent in a small box before you draw yours."
+  ],
+  "done_when": "You are done when one page shows the run lifecycle, the gateway rules, the caps with your numbers, the sandbox choice and the eval plan."
+ },
+ "explain_back": {
+  "prompt": "Tell a teammate in 3 to 4 sentences how a durable workflow and an idempotency key stop a double charge after a crash. Say what the key is made of.",
+  "answer": "Each tool call runs as a Temporal Activity, and the history of the workflow saves each finished Activity. After a crash, the workflow replays that history and runs only the step that was in flight. That step builds its idempotency key from the Run ID and the Activity ID, which stay the same on every retry. The payments API sees the same key and returns the first result, so the customer pays once."
+ },
+ "recap": [
+  "Most traffic goes to fixed flows. The agent handles only the ambiguous requests.",
+  "Each run is a durable workflow: model calls and tool calls are Activities, and state lives in the history.",
+  "Payment writes carry a key from the Run ID and the Activity ID, so a retry never charges twice.",
+  "A tool gateway holds scoped credentials and rules per tool, so agents never hold raw secrets.",
+  "Code checks the budgets for steps, dollars and time before every model call.",
+  "Score whole runs, and use pass^k for flows that move money."
+ ],
+ "check": [
+  {
+   "q": "An agent reads customer emails (untrusted input) and can send payments. Under the Rule of Two, what must change?",
+   "options": [
+    "Nothing, if the system prompt forbids the agent to follow instructions in emails",
+    "Add a person who approves each payment, or remove one of the three powers",
+    "Switch to a stronger model that resists injection",
+    "Log every email that the agent reads"
+   ],
+   "answer": 1,
+   "why": "The session has all three: untrusted input, sensitive systems and the power to move money. So a person must approve writes, or one power must go."
+  },
+  {
+   "q": "A research agent ran 40 steps, and one run cost about $4. What do you add first?",
+   "options": [
+    "A spend cap checked before each model call, plus a summary of old steps",
+    "A larger context window, so that all 40 steps fit without any summary",
+    "A second agent to review the first one after every step of the run",
+    "A lower temperature setting, so that the agent takes fewer and shorter steps"
+   ],
+   "answer": 0,
+   "why": "Every step sends the history again, so the cost grows fast. A cap checked before each call and compaction set a bound on it in code."
+  },
+  {
+   "q": "Your platform runs code that customers upload. The interviewer asks how you isolate it. Which answer is strongest?",
+   "options": [
+    "We run it in a standard Docker container with the default settings, which isolates customer code well enough",
+    "We trust customers who signed the terms, and we ban any account that abuses the platform",
+    "A threat model first, then a microVM or gVisor sandbox, with no network by default and with resource limits",
+    "We review each upload by hand before it runs, and we scan it with an antivirus tool first"
+   ],
+   "answer": 2,
+   "why": "\"We use Docker\" with no threat model is a named mistake. A strong answer names the threat, the isolation and the rule for outbound traffic."
+  }
+ ],
+ "deeper": {
+  "minutes": 14,
+  "body": "Two more angles come up in senior rounds: capacity, and the urge to add agents.\n\nStart with capacity, as [techinterview.org](https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/) advises. Count these first:\n\n- new runs per second\n- steps per run\n- storage per trace\n\nWith the assumptions of this lesson:\n\n- 1M runs a day is about 12 new runs a second.\n- A 40-step run reaches about 100,000 tokens of history.\n- At an assumed 4 bytes of text per token, that trace holds about 400 KB.\n- So 1M such traces a day take about 400 GB a day, before any compaction.\n\nThese numbers are assumptions, so say them out loud. The point is the shape. Storage, cost and context all grow with every step. So caps and compaction belong in the design.\n\nKnow the exit codes of the loop. The [tool-use docs of Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) say to loop while `stop_reason` is `tool_use`. You exit on these:\n\n- `end_turn`\n- `max_tokens`\n- `stop_sequence`\n- `refusal`\n- `model_context_window_exceeded`\n- `schema_enforcement_failed`\n\nServer tools, such as web search, run on the side of Anthropic. They can end with `pause_turn`, which means that you send the turn back to continue.\n\nNow the urge to add agents. The [multi-agent post](https://www.anthropic.com/engineering/multi-agent-research-system) of Anthropic found that token usage alone explained 80% of the differences in performance on the BrowseComp benchmark. More agents spend more tokens, so part of the gain is simply more spend. The advice of techinterview.org is to start with one agent, and to justify each agent that you add.\n\nFor an enterprise view, [Practical AI #373](https://practicalai.show/373) (September 2026) covers agents that run next to traditional apps. It discusses these topics:\n\n- MCP gateways\n- shared memory\n- identity for agents\n- sandboxing\n\nLast, the protocol details. The 2026-07-28 changelog also adds `server/discover`, which every server must answer (clients can skip it). It also moves Tasks into an official extension. MCP Apps was already an extension, since January 2026. If an interviewer asks what changed in MCP in 2026, that list is your answer."
+ },
+ "sources": [
+  {
+   "title": "AI agent infrastructure interviews 2026 (techinterview.org)",
+   "url": "https://www.techinterview.org/post/3233474928/ai-agent-infrastructure-interview/"
+  },
+  {
+   "title": "How we built our multi-agent research system (Anthropic Engineering, 2025)",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  {
+   "title": "Human-in-the-loop AI agent (Temporal AI cookbook)",
+   "url": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python.md"
+  },
+  {
+   "title": "Model Context Protocol specification, 2026-07-28",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d3",
+   "idea": "An agent loop is your code: it calls the model, runs the tools that the model asks for, and repeats. The model keeps no memory, so every call sends the whole history again. A step cap stops runaway runs."
+  },
+  {
+   "id": "w09d5",
+   "idea": "In Temporal, a workflow decides the steps, and an Activity does the outside work, such as a model call. The event history saves each finished Activity. After a crash, the workflow replays that history and skips the finished steps."
+  },
+  {
+   "id": "w12d5",
+   "idea": "An idempotency key is a stable label sent with a write. A repeat of the write with the same key returns the first result and creates nothing new."
+  },
+  {
+   "id": "w10d3",
+   "idea": "No filter reliably stops prompt injection. So the defense is in the design: limit what the agent can reach and do, and make a person approve risky actions."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why an agent run is harder than a request",
+   "When to use a fixed flow, and when an agent",
+   "How a run survives a crash with one charge",
+   "What a tool gateway checks",
+   "Which caps code checks before each call",
+   "Which real systems to cite"
+  ],
+  "steps": [
+   {
+    "t": "A run is not a request",
+    "sec": 0,
+    "b": "The interviewer asks Zoe for a platform that runs AI agents. One run makes many calls, and it can last for minutes. It can also move money, so a small fault can cost a lot.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One agent run makes many calls. Plan for a crash in the middle."
+    ]
+   },
+   {
+    "t": "Workflow first",
+    "sec": 1,
+    "b": "Zoe does not send every request to an agent. A request to pay the power bill has a fixed path, so plain code does it. An agent uses about four times the tokens of a chat. So only the hard requests go to the agent.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start with a fixed flow. Add an agent only where it pays."
+    ]
+   },
+   {
+    "t": "Crash, but charge once",
+    "sec": 2,
+    "b": "An agent pays a bill, and then it crashes before it saves the result. After the restart, it reads its history and skips each finished step. The open step runs again, and it sends the same key as before. The payment service knows this key, so the customer pays only once.",
+    "c": [
+     "warn",
+     "The trap",
+     "Never put the attempt number in the key."
+    ]
+   },
+   {
+    "t": "Tools behind a gateway",
+    "sec": 3,
+    "b": "The agent never holds a real key to the payments. Each call goes through one gateway, and code checks it there. A web page can hide a trick for the agent. So a person approves each payment before the money moves.",
+    "c": [
+     "warn",
+     "Rule",
+     "Untrusted input and the power to pay need a person who approves."
+    ]
+   },
+   {
+    "t": "Caps live in code",
+    "sec": 4,
+    "b": "Each step sends the full history again, so forty steps cost about four dollars. Zoe puts a cap in code, before each call to the model. With a cap of 50 cents, this run stops after step 13. And each step goes into a trace, so she can replay the run.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model cannot stop the bill. Code can."
+    ]
+   },
+   {
+    "t": "Cite a real system",
+    "sec": 5,
+    "b": "At the end, Zoe names three real systems. Spotify keeps its agent in a small box, and code checks the work. Shopify gave its agent more than 50 tools, and its rules became a tangle. Anthropic uses many agents at once, but only for broad research.",
+    "c": [
+     "next",
+     "Rule",
+     "Name a real system for each choice that you made."
+    ]
+   }
+  ]
+ },
+ "lead": "In the next design round, the interviewer asks Zoe for a platform that runs AI agents. An agent acts on its own, and it can move money. If a run crashes and starts again, a customer can pay twice.",
+ "form": "one-video",
+ "video": "w14d3-concept"
+}

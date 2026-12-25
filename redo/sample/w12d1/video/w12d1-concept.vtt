@@ -1,0 +1,244 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.528
+Zoe wants a job as an AI engineer.
+
+00:00:04.228 --> 00:00:08.322
+So she plans one last project, and she will show it to a hiring manager.
+
+00:00:09.022 --> 00:00:13.242
+Her first plan has five agents, a cluster of servers, and a voice.
+
+00:00:13.942 --> 00:00:15.910
+On the whiteboard, this plan looks great.
+
+00:00:16.610 --> 00:00:19.489
+But a plan of this size never works from start to end.
+
+00:00:20.189 --> 00:00:21.843
+What can she build in its place?
+
+00:00:24.043 --> 00:00:27.161
+A hiring manager opens the project and gives it a few minutes.
+
+00:00:27.861 --> 00:00:30.142
+In this time, the manager must see numbers.
+
+00:00:30.842 --> 00:00:33.599
+How many test questions does the app answer correctly?
+
+00:00:34.299 --> 00:00:37.178
+What does one answer cost, and how long does it take?
+
+00:00:37.878 --> 00:00:41.332
+The manager must also see what the app does when something goes wrong.
+
+00:00:42.032 --> 00:00:47.105
+This list is advice from people who hire, because no large lab publishes its own rules.
+
+00:00:49.305 --> 00:00:51.452
+One kind of project does not help her.
+
+00:00:52.152 --> 00:00:55.358
+It sends a question to a model, and it shows the answer.
+
+00:00:56.058 --> 00:00:59.540
+Nothing else is around the model, so people call it a thin wrapper.
+
+00:01:00.240 --> 00:01:03.961
+It has no test, no numbers, and no plan for a wrong answer.
+
+00:01:04.661 --> 00:01:08.152
+Zoe needs more than this, but much less than five agents.
+
+00:01:10.352 --> 00:01:14.291
+Zoe knows the problem of a plan that is too big from her own kitchen.
+
+00:01:14.991 --> 00:01:18.325
+One evening she invited friends, and she planned twelve dishes.
+
+00:01:19.025 --> 00:01:21.377
+When her friends came, no dish was ready.
+
+00:01:22.077 --> 00:01:24.429
+The next time, she chose only three dishes.
+
+00:01:25.129 --> 00:01:28.076
+She had time to taste each one, and all three were good.
+
+00:01:30.276 --> 00:01:34.121
+Her project is the dinner, and each job of the app is one dish.
+
+00:01:34.821 --> 00:01:37.338
+Zoe chooses a helper for people who pay bills.
+
+00:01:38.038 --> 00:01:42.205
+First, the helper answers questions from the documents, and it names the source.
+
+00:01:42.905 --> 00:01:45.086
+Second, it looks up the bills of the user.
+
+00:01:45.786 --> 00:01:49.769
+Third, it prepares one payment, and the user must say yes before it runs.
+
+00:01:51.969 --> 00:01:53.647
+Zoe does not start from nothing.
+
+00:01:54.347 --> 00:01:59.639
+The search over the documents, the tests, the bill tools, and the approval step exist already.
+
+00:02:00.339 --> 00:02:02.336
+She built each of them earlier in this course.
+
+00:02:03.036 --> 00:02:05.701
+The new code imports these parts, so she copies nothing.
+
+00:02:07.901 --> 00:02:10.253
+Why are three jobs enough for this project?
+
+00:02:10.953 --> 00:02:14.720
+Each answer of the app needs some steps, and each step can fail.
+
+00:02:15.420 --> 00:02:18.804
+Assume that each step works in ninety five of one hundred cases.
+
+00:02:19.504 --> 00:02:21.163
+Pause, and make a guess.
+
+00:02:24.163 --> 00:02:26.522
+How often do twelve steps in a row all work?
+
+00:02:28.722 --> 00:02:32.143
+With three steps, about eighty six of one hundred answers are good.
+
+00:02:32.843 --> 00:02:35.339
+With twelve steps, only about fifty four are good.
+
+00:02:36.039 --> 00:02:38.982
+This is a rough calculation, and not a measurement.
+
+00:02:39.682 --> 00:02:42.709
+But it shows why a small system is easier to make reliable.
+
+00:02:44.909 --> 00:02:46.468
+So Zoe sets two limits.
+
+00:02:47.168 --> 00:02:49.119
+The helper does three jobs at most.
+
+00:02:49.819 --> 00:02:51.739
+And it has exactly one write action.
+
+00:02:52.439 --> 00:02:56.554
+A write action changes data or moves money, and here it schedules a payment.
+
+00:02:57.254 --> 00:02:59.924
+She cuts all other ideas, and she writes down why.
+
+00:03:02.124 --> 00:03:05.046
+Before Zoe writes any code, she writes two pages.
+
+00:03:05.746 --> 00:03:10.703
+A cut on paper costs one minute, but a cut in a half-built project costs days.
+
+00:03:11.403 --> 00:03:14.665
+The first page is the canvas, and it starts with one question.
+
+00:03:15.365 --> 00:03:17.002
+Does this need AI at all?
+
+00:03:17.702 --> 00:03:21.070
+If a simple rule or a database query does the job, she uses that.
+
+00:03:23.270 --> 00:03:25.145
+The canvas has nine short fields.
+
+00:03:25.845 --> 00:03:28.368
+It names the problem, the users, and the data.
+
+00:03:29.068 --> 00:03:32.608
+Four fields need the most care, because AI work is different there.
+
+00:03:33.308 --> 00:03:36.890
+They are the risks, the person who checks, the cost, and the upkeep.
+
+00:03:37.590 --> 00:03:42.044
+Upkeep is the work after the launch, for example new tests when the model changes.
+
+00:03:44.244 --> 00:03:46.047
+The second page is the scope.
+
+00:03:46.747 --> 00:03:50.368
+It says what the helper does, and it also says what it does not do.
+
+00:03:51.068 --> 00:03:55.638
+In the kitchen, this is the menu, and a list of dishes that Zoe does not cook.
+
+00:03:56.338 --> 00:03:59.446
+Later, the manager can ask why a part is missing.
+
+00:04:00.146 --> 00:04:03.677
+Then Zoe has an answer, because she wrote the reason down.
+
+00:04:05.877 --> 00:04:09.425
+Zoe writes a goal into her scope, and the goal is fast answers.
+
+00:04:10.125 --> 00:04:11.952
+Then a demo takes nine seconds.
+
+00:04:12.652 --> 00:04:13.488
+Did it fail?
+
+00:04:14.188 --> 00:04:16.939
+Nobody can say, because the goal has no number.
+
+00:04:17.639 --> 00:04:20.213
+So she writes a new goal: under four seconds.
+
+00:04:20.913 --> 00:04:23.125
+Now a test can say yes or no.
+
+00:04:25.325 --> 00:04:28.916
+She sets a number for the users, for the product, and for the system.
+
+00:04:29.616 --> 00:04:32.855
+Other numbers must never get worse, and they are called guardrails.
+
+00:04:33.555 --> 00:04:37.816
+For example, a payment without a yes from the user happens zero times.
+
+00:04:38.516 --> 00:04:42.127
+A small script reads the scope, and it finds each goal without a number.
+
+00:04:44.327 --> 00:04:46.411
+Which data can the helper use?
+
+00:04:47.111 --> 00:04:51.342
+Zoe works at a payment company, and the real data is only one query away.
+
+00:04:52.042 --> 00:04:53.363
+She does not touch it.
+
+00:04:54.063 --> 00:04:57.534
+Her bills, her users, and her documents are all invented.
+
+00:04:58.234 --> 00:05:01.964
+Even the card is a test card, and only its last four digits appear.
+
+00:05:02.664 --> 00:05:05.710
+If a full card number is in the scope, the script finds it.
+
+00:05:07.910 --> 00:05:10.297
+Now Zoe has a plan that she can finish.
+
+00:05:10.997 --> 00:05:13.343
+It has three jobs and one write action.
+
+00:05:14.043 --> 00:05:17.974
+It has clear limits, a number for each goal, and only fake data.
+
+00:05:18.674 --> 00:05:21.393
+Now open the page, and choose your own project.
+
+00:05:22.093 --> 00:05:24.300
+Write its scope, and let the script check it.

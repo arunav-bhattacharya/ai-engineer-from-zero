@@ -1,0 +1,132 @@
+{
+ "lesson": "w08d12",
+ "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d12.js). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "title": "A clock that cannot help",
+   "beats": [
+    {
+     "text": "Kate asks her bill app if both payments went through."
+    },
+    {
+     "text": "The app calls the payment service, but no answer comes back."
+    },
+    {
+     "text": "The clock of the run does not help, because the code cannot read it now."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The code reads the run clock only before a model call. A silent tool blocks the code before that."
+   ]
+  },
+  {
+   "title": "The code around the model",
+   "beats": [
+    {
+     "text": "The model only says what to do next."
+    },
+    {
+     "text": "The code around it calls the tool, and this code is the harness."
+    },
+    {
+     "text": "The harness also writes each call into a list, the trace."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model picks the next step. The harness decides how a run ends."
+   ]
+  },
+  {
+   "title": "A limit for each call",
+   "beats": [
+    {
+     "text": "Now the harness waits only 5 seconds for each tool call.",
+     "say": "Now the harness waits only five seconds for each tool call."
+    },
+    {
+     "text": "Then it writes a result itself, and this result says FAILED.",
+     "say": "Then it writes a result itself, and this result says: failed."
+    },
+    {
+     "text": "So the model tells Kate that the data is not available now."
+    },
+    {
+     "text": "It looks like a normal answer, and only the trace shows the errors."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each tool call its own limit. Count the tool errors in the trace."
+   ]
+  },
+  {
+   "title": "An ok with no data",
+   "beats": [
+    {
+     "text": "The bill service says that all is okay, but it sends no amount."
+    },
+    {
+     "text": "In a large study, models often invented an answer in this case."
+    },
+    {
+     "text": "So the harness looks for data, and it writes FAILED when it finds none.",
+     "say": "So the harness looks for data, and it writes failed when it finds none."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "An empty ok looks like success in your code, your trace and your dashboard."
+   ]
+  },
+  {
+   "title": "Save before each call",
+   "beats": [
+    {
+     "text": "Before each call to the model, the harness saves the state."
+    },
+    {
+     "text": "Then the program stops at call 2.",
+     "say": "Then the program stops in the middle, at call two."
+    },
+    {
+     "text": "The new start reads the saved state and goes on at call 2.",
+     "say": "The new start reads the saved state and goes on at call two."
+    },
+    {
+     "text": "A payment can run two times now, so it gets its own number."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The step of the crash runs again. Make each tool safe to run two times."
+   ]
+  },
+  {
+   "title": "Break it on purpose",
+   "beats": [
+    {
+     "text": "Now you make the payment service silent on purpose."
+    },
+    {
+     "text": "You run each fault 5 times, and each guard must react.",
+     "say": "You run each fault five times, and each guard must react."
+    },
+    {
+     "text": "But two answers had an invented amount, so check the answer too."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Break each part on purpose, and run each fault more than one time."
+   ]
+  }
+ ]
+}

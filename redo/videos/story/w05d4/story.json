@@ -1,0 +1,267 @@
+{
+ "slug": "w05d4-concept",
+ "lesson": "w05d4",
+ "title": "Approximate search",
+ "claim": "An index goes from neighbour to neighbour and compares only a few texts, so it is fast, but it can miss the best one.",
+ "idea": "An online market finds a ladder for Peter in a million offers at once, because it does not compare them all. Peter does the same for the old apple press of his grandfather. He does not phone every workshop in the country. He asks a dealer who knows many people, and each person names somebody who is nearer to his press. After four calls he has a good man. Later he meets a better one at the market: nobody in the chain knew him.",
+ "map": [
+  [
+   "The question",
+   "The old apple press"
+  ],
+  [
+   "A stored text",
+   "A person who repairs machines"
+  ],
+  [
+   "The links of a text to its neighbours",
+   "The people whom this person knows"
+  ],
+  [
+   "The top layer with long links",
+   "The dealer who knows people everywhere"
+  ],
+  [
+   "The bottom layer with short links",
+   "The people who repair presses"
+  ],
+  [
+   "No neighbour is nearer: stop",
+   "\"I do not know anybody better\""
+  ],
+  [
+   "The number of candidates (ef_search)",
+   "A list with more names"
+  ],
+  [
+   "Exact search",
+   "A call to every workshop"
+  ]
+ ],
+ "limits": [
+  "People choose what they say. An index only compares lists of numbers, and it cannot warn you. Step 9 says that no error comes.",
+  "The filter and the database have no partner in the story of the press. They are shown flat.",
+  "The market and its offers are the story. The recall comes from a test of the lesson: 10,000 random lists of 64 numbers, 5 questions, best 10. Real text is usually easier.",
+  "How the database keeps this index up to date (new rows, deletes, clean copies) is in the video Inside a vector database. This one does not repeat it."
+ ],
+ "sources": {
+  "32,254 lists of 768 numbers in about 1 ms": "w05d4 sections[0].body (Max Woolf, February 2025)",
+  "768 million multiplications for a million rows": "w05d4 sections[2].body",
+  "40 candidates by default": "w05d4 sections[2].body",
+  "recall 0.24 to 0.58, 0.64 to 0.88, 0.98 to 1.00": "w05d5 sections[5].try.expect",
+  "10,000 random lists, 5 questions": "w05d5 code w05/recall.sql",
+  "about 4 of 10 rows with a filter; 2 to 8 on 0.8.7; 10 on 1.0.0": "w05d4 sections[3].body",
+  "wrong distance: a full scan, no error": "w05d4 sections[2].body"
+ },
+ "poster": "4.4",
+ "say": {
+  "HNSW": "H N S W",
+  "Postgres": "Postgres"
+ },
+ "fine": [
+  "meaning"
+ ],
+ "steps": [
+  {
+   "title": "A million offers",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Peter with his laptop. The page of an online market, and his words in the search line. A counter: 1,000,000 offers. The list of results is there at once.",
+   "lines": [
+    "Peter has a small apple farm, and he needs a used ladder.",
+    "He types into an online market: light wooden ladder for old apple trees.",
+    "The market has a million offers, but the list is there at once.",
+    "How can a program compare his words with a million offers so fast?",
+    "It does not do that.",
+    "It looks at a small part of the offers, and it skips all the others."
+   ]
+  },
+  {
+   "title": "Compare with all",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "The question as a row of numbers. It meets each offer, one after the other, and each one gets points. Then the work for one million offers, and many people with a question at the same moment.",
+   "lines": [
+    "Before the search, a model turns each offer into a list of numbers.",
+    "If two lists have a small distance, the two texts have a similar meaning.",
+    "The simple way is to compare the question with each offer, and to keep the best ten.",
+    "This is called exact search, and it never misses.",
+    "With thirty-two thousand lists, one test needed about a millisecond on a laptop.",
+    "With a million, one question needs more than seven hundred million multiplications.",
+    "And many people search at the same moment, so all this work comes again for each one."
+   ]
+  },
+  {
+   "title": "The old press",
+   "beat": "MAP",
+   "shows": "Farm",
+   "picture": "The yard of the farm with apple trees. In the barn an old apple press, and its wheel does not turn. Beside it a thick phone book with workshops. A long row of small telephones.",
+   "lines": [
+    "Peter has a search of his own.",
+    "In his barn stands the old apple press of his grandfather, and it does not turn any more.",
+    "Somewhere, a person knows exactly this kind of press.",
+    "He can phone every workshop in the country, one after the other.",
+    "Then he is sure to find the best person, but it takes months.",
+    "This is exact search, and nobody does it."
+   ]
+  },
+  {
+   "title": "Who do you know?",
+   "beat": "SHOW",
+   "shows": "Farm",
+   "picture": "A chain from left to right: the yard of a dealer with old farm machines, a woman with tractors, a man with wine presses, a man with apple presses. Each call draws one line. The press is at the right.",
+   "lines": [
+    "Peter does what most people do: he asks somebody who knows many people.",
+    "He phones a dealer who buys old farm machines in the whole country.",
+    "The dealer does not repair anything, but he knows a woman who repairs old tractors.",
+    "She does not repair presses, but she knows a man who repairs presses for wine.",
+    "He names another man, who repairs apple presses of exactly this maker.",
+    "And this man says: I do not know anybody who is better for it.",
+    "After four calls, Peter has his man."
+   ]
+  },
+  {
+   "title": "Why four calls are enough",
+   "beat": "WHY",
+   "shows": "Farm",
+   "picture": "The same chain, now with the small address book of each person: three or four names. At each call the nearest name gets the highlight. The steps get shorter.",
+   "lines": [
+    "Nobody in this chain has a full list.",
+    "Each one knows only a few other people, and most of them do similar work.",
+    "But at each call, Peter asks the same question.",
+    "Do you know anybody who is nearer to my press?",
+    "The first calls make large steps, from all machines to old ones that somebody repairs.",
+    "The later calls make small steps, from presses to this one maker."
+   ]
+  },
+  {
+   "title": "The same in an index",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "At the left the chain of people. At the right dots on a field, each joined to a few near dots. The question is a mark. The walk goes from dot to dot, and each step is nearer.",
+   "lines": [
+    "A search can do the same, but it needs an index: extra data that shows it the way.",
+    "Each offer in the market is like a person, and the question is the press.",
+    "In the index, each offer has links to a few offers that are similar to it.",
+    "The search starts at one offer, and it compares only the neighbours with the question.",
+    "Then it goes to the nearest one, and it looks at the neighbours of that one.",
+    "When no neighbour is nearer, it stops."
+   ]
+  },
+  {
+   "title": "Large steps first",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "Three layers over each other. At the top few dots with long links, at the bottom all dots. The walk makes two long steps, goes down, and ends with short ones. The dealer stands beside the top layer.",
+   "lines": [
+    "Peter did not know anybody who repairs a press, so he started with the dealer.",
+    "The dealer knows people in many kinds of work, so from him you can go anywhere.",
+    "The index has layers for this.",
+    "The top layer has only a few offers, and their links are long.",
+    "The bottom layer has all the offers, and their links are short.",
+    "The search starts at the top, and when no step helps, it goes down one layer."
+   ]
+  },
+  {
+   "title": "The name",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The four letters come in one at a time. Each one gets its word and a small picture: layers, a path, two people with a friend between them.",
+   "lines": [
+    "HNSW is the name of this index, and it has three parts.",
+    "Hierarchical means that it has layers.",
+    "Navigable means that you can find your way in it.",
+    "In a small world, a few friends of friends connect almost everybody, like the four calls of Peter.",
+    "This kind of search is approximate: it comes near the exact answer.",
+    "But why is it not always equal to it?"
+   ]
+  },
+  {
+   "title": "The man nobody knew",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "The market stall of Peter with the press beside it. An old man looks at the press and smiles. The chain from before is pale, and no line goes to him. At the right a dot near the question with no path to it.",
+   "lines": [
+    "In autumn, the press turns again, and Peter shows it at the market.",
+    "An old man stops, and he says: I built these for thirty years.",
+    "He lives in the next village, but nobody in the chain knew him.",
+    "The same thing happens in an index.",
+    "The search stops, because no neighbour is nearer, but a better offer is somewhere else.",
+    "And no error comes. The list looks good, but the best offer is not in it."
+   ]
+  },
+  {
+   "title": "Keep more names",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "The notepad of Peter: first one name, then five. He follows each one. At the right the real setting: hnsw.ef_search = 40. The walk gets wider.",
+   "lines": [
+    "What can Peter do better next time?",
+    "He can write down more than one name, and ask all of them.",
+    "This means more calls, but a smaller risk that he misses the best person.",
+    "The index has one number for this: how many candidates the search keeps on its way.",
+    "In the search add-on for the database Postgres, it is forty if you do not change it.",
+    "A larger number finds more, and it takes more time."
+   ]
+  },
+  {
+   "title": "Count what you miss",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The true ten from the exact search, beside the ten of the index. The same ones get a line. Then three bars with a range: 24 to 58, 64 to 88, 98 to 100 percent.",
+   "lines": [
+    "How do you know what the index misses? You ask the exact search.",
+    "It is slow, but it gives you the true best ten.",
+    "Then count how many of these ten the index also found. This share is called recall.",
+    "We tried it with ten thousand random lists of numbers.",
+    "With forty candidates, the index found between sixty-four and eighty-eight percent.",
+    "With two hundred, it found almost all of them.",
+    "Random lists are harder than real text, so real numbers are usually better."
+   ]
+  },
+  {
+   "title": "The filter that eats results",
+   "beat": "BREAK",
+   "shows": "Software",
+   "picture": "Forty small offers come out of the index. A filter keeps every tenth one. Four are left, and six places of the list stay empty. Then the setting that goes on until ten are there.",
+   "lines": [
+    "One more thing can go wrong: a filter.",
+    "Say that Peter wants to see only offers from his region, and that is one offer in ten.",
+    "In an older version of the Postgres add-on, the index first brings its forty candidates.",
+    "Only then the filter removes the offers from other regions, and about four are left.",
+    "Peter asked for ten, and again no error comes.",
+    "In our test, between two and eight came back.",
+    "The new version continues until it has ten, so check your version, and count the rows."
+   ]
+  },
+  {
+   "title": "Do you need an index?",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "A table with two columns, exact and index. It fills row by row: finds all, speed with thousands, speed with millions, what to check.",
+   "lines": [
+    "So do you need an index at all?",
+    "If Peter has the numbers of only three workshops, he just calls all three.",
+    "With some thousand texts, exact search is fast, and it misses nothing.",
+    "With millions of texts, you need an index.",
+    "Then ask your database if it really uses it.",
+    "If you measure the distance in another way than the index, the database reads every row.",
+    "Then the search gets slow, and nobody tells you."
+   ]
+  },
+  {
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "Two lists of ten side by side, and a counter for the same ones. Below them the dial with 40. At the left Peter with the press, and juice runs into a jug.",
+   "lines": [
+    "Take twenty real questions of your users.",
+    "Run the exact search, and keep the best ten texts for each one.",
+    "Then run the index, and count how many of the ten are there.",
+    "If too many are not there, raise the number of candidates, and measure the time.",
+    "Stop when both numbers are good enough for your users.",
+    "A fast answer is only useful if you know what it can miss."
+   ]
+  }
+ ]
+}

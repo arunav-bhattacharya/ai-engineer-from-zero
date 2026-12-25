@@ -1,0 +1,250 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.038
+Tom asks the chat bot of his bill company: what is the late fee now?
+
+00:00:05.738 --> 00:00:08.901
+The bot says twenty-five dollars, but the new rules say thirty.
+
+00:00:09.601 --> 00:00:13.385
+The company looks into its server log and finds one line for this question.
+
+00:00:14.085 --> 00:00:17.251
+It says: two hundred OK, in under three seconds.
+
+00:00:17.951 --> 00:00:21.612
+OK means only that an answer went out, not that the answer is right.
+
+00:00:22.312 --> 00:00:24.584
+So at which point did this answer go wrong?
+
+00:00:26.784 --> 00:00:29.732
+Tom knows this kind of problem from a lamp.
+
+00:00:30.432 --> 00:00:34.309
+He moved to a new flat last month, and he ordered a lamp in a web shop.
+
+00:00:35.009 --> 00:00:37.432
+The web page of the parcel says: delivered.
+
+00:00:38.132 --> 00:00:40.301
+But no parcel stands at his door.
+
+00:00:41.001 --> 00:00:44.229
+The word delivered does not tell him where his lamp is.
+
+00:00:46.429 --> 00:00:49.194
+So he opens the full list behind this word.
+
+00:00:49.894 --> 00:00:53.946
+Each place on the way scans the label of the parcel and writes one line.
+
+00:00:54.646 --> 00:00:58.420
+A line has a time, a place and the thing that happened there.
+
+00:00:59.120 --> 00:01:00.882
+The first line comes from the shop.
+
+00:01:01.582 --> 00:01:06.334
+The second line comes from a depot, a hall where parcels go from truck to truck.
+
+00:01:07.034 --> 00:01:09.104
+The last two lines come from the driver.
+
+00:01:11.304 --> 00:01:14.778
+Tom reads the lines from the top, in the order of the trip.
+
+00:01:15.478 --> 00:01:18.437
+The first line already says: label for Lakeside.
+
+00:01:19.137 --> 00:01:21.492
+Lakeside is the town where he lived before.
+
+00:01:22.192 --> 00:01:26.224
+So the depot and the driver did nothing wrong, because they followed the label.
+
+00:01:26.924 --> 00:01:30.666
+Tom opens his account in the shop, and it still has the old address.
+
+00:01:31.366 --> 00:01:34.806
+The word delivered stands at the end, but the mistake was at the start.
+
+00:01:37.006 --> 00:01:40.435
+An answer of the bot is also a trip with many stops.
+
+00:01:41.135 --> 00:01:42.808
+One question is the parcel.
+
+00:01:43.508 --> 00:01:46.123
+The full list of its steps is called a trace.
+
+00:01:46.823 --> 00:01:51.416
+One line in this list is called a span: one step with a start and an end.
+
+00:01:52.116 --> 00:01:55.970
+All lines of one question have the same id, like the parcel number.
+
+00:01:56.670 --> 00:01:58.810
+And two hundred OK is the word delivered.
+
+00:02:01.010 --> 00:02:02.887
+This is a real trace from our computer.
+
+00:02:03.587 --> 00:02:07.019
+We put the fee page of last year into the bot on purpose.
+
+00:02:07.719 --> 00:02:11.743
+The first line is the full answer, and its three steps stand under it.
+
+00:02:12.443 --> 00:02:16.643
+Step one is a model call that writes the question again in clear words.
+
+00:02:17.343 --> 00:02:21.030
+Step two is the search, which finds the texts for this question.
+
+00:02:21.730 --> 00:02:25.061
+Step three is a second model call, and it writes the reply.
+
+00:02:25.761 --> 00:02:27.773
+Each of the four lines says OK.
+
+00:02:29.973 --> 00:02:33.578
+Each span also has a time, so you can draw it as a bar.
+
+00:02:34.278 --> 00:02:36.702
+The full answer takes two point eight seconds.
+
+00:02:37.402 --> 00:02:40.452
+The first model call needs most of this time.
+
+00:02:41.152 --> 00:02:44.898
+The search is so short that its bar is only a thin line.
+
+00:02:45.598 --> 00:02:49.390
+So a trace shows a slow step in the same way as a wrong step.
+
+00:02:51.590 --> 00:02:54.440
+To find the mistake, open each step from the top.
+
+00:02:55.140 --> 00:02:58.001
+The first model call wrote: what is the current late fee?
+
+00:02:58.701 --> 00:03:01.194
+This is right, so go down one line.
+
+00:03:01.894 --> 00:03:05.286
+The search found the page of last year, with twenty-five dollars.
+
+00:03:05.986 --> 00:03:07.810
+This is the first wrong line.
+
+00:03:08.510 --> 00:03:11.821
+The second model call read this page and gave its number to Tom.
+
+00:03:12.521 --> 00:03:16.089
+So this model did its job, like the driver with the wrong label.
+
+00:03:18.289 --> 00:03:22.332
+Tom corrects the address in his account, and the next parcel comes to his door.
+
+00:03:23.032 --> 00:03:27.079
+The company takes out the page of last year and puts in the new page.
+
+00:03:27.779 --> 00:03:30.757
+We did this too, and we asked the same question again.
+
+00:03:31.457 --> 00:03:35.352
+Now the search finds the new page, and the bot says thirty dollars.
+
+00:03:36.052 --> 00:03:40.808
+Then put this question into your tests, so the next old page fails a test first.
+
+00:03:43.008 --> 00:03:45.038
+How does your code write such a list?
+
+00:03:45.738 --> 00:03:48.340
+You put a mark on each function that is a step.
+
+00:03:49.040 --> 00:03:51.987
+At the start of the function, the mark opens a span.
+
+00:03:52.687 --> 00:03:56.169
+At the end, it saves the time, the status and the result.
+
+00:03:56.869 --> 00:04:00.902
+A function that runs inside another function gets its line under it.
+
+00:04:01.602 --> 00:04:06.527
+The names of the marks come from an open standard, so many tools can show your trace.
+
+00:04:08.727 --> 00:04:12.203
+A second trace shows an error that no user sees.
+
+00:04:12.903 --> 00:04:17.232
+The user asks when a payment will arrive, but the payment number is wrong.
+
+00:04:17.932 --> 00:04:21.031
+The tool does not find this payment, and it stops with an error.
+
+00:04:21.731 --> 00:04:23.485
+The model answers all the same.
+
+00:04:24.185 --> 00:04:27.497
+In one of five runs, it said that the payment was posted today.
+
+00:04:28.197 --> 00:04:31.669
+This is made up, and only the trace shows the error above it.
+
+00:04:33.869 --> 00:04:35.840
+A trace can also save too much.
+
+00:04:36.540 --> 00:04:38.905
+A user types a card number into the chat.
+
+00:04:39.605 --> 00:04:42.760
+In our test, this number was in two of the three lines.
+
+00:04:43.460 --> 00:04:46.951
+Times, ids and the number of tokens are safe to save.
+
+00:04:47.651 --> 00:04:51.025
+For the text, cover such numbers first, and save it after that.
+
+00:04:53.225 --> 00:04:57.362
+One trace explains one answer, but nobody reads thousands of traces.
+
+00:04:58.062 --> 00:05:02.590
+So count a few things each day, for example the share of good answers and the cost.
+
+00:05:03.290 --> 00:05:06.724
+In this example week, the share of good answers falls on day eight.
+
+00:05:07.424 --> 00:05:09.356
+An alert tells you that something changed.
+
+00:05:10.056 --> 00:05:13.262
+Then open some traces from this day, and read them from the top.
+
+00:05:15.462 --> 00:05:17.216
+One thing is different from the parcel.
+
+00:05:17.916 --> 00:05:21.246
+A parcel goes in one line, from place to place.
+
+00:05:21.946 --> 00:05:26.237
+A question can branch: one step starts two others, and each one can start more.
+
+00:05:26.937 --> 00:05:29.390
+So a trace is a tree, not a line.
+
+00:05:30.090 --> 00:05:32.396
+And it shows only the steps that you marked.
+
+00:05:34.596 --> 00:05:36.871
+Take one wrong answer of your own bot.
+
+00:05:37.571 --> 00:05:40.874
+Write down each step: what went in, and what came out.
+
+00:05:41.574 --> 00:05:44.437
+Read from the top, and stop at the first wrong line.

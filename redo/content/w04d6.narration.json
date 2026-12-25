@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "Helen asks about a fee",
+   "text": "Helen opens the bot of her bill app, and she asks: what is your late fee? The bot answers at once. The late fee is twenty-nine dollars.\n\nThe answer sounds sure. But nobody gave the bot a fee policy, so the model made up the amount.\n\nHelen cannot know this, because a made-up answer sounds the same as a true one. So how do you stop a bot that guesses, before Helen reads the guess?\n\nKeep that question in mind."
+  },
+  {
+   "title": "A sure but made-up answer",
+   "text": "A model writes the most likely next words. It does this also when it does not know the facts. Such an answer has a name: a hallucination. It is fluent, but no source supports it.\n\nWhy does a model guess? Think of an exam where an empty answer gets zero points. A student who guesses gets a better score than a student who leaves the answer empty. Open A I says that training rewards models in the same way.\n\nExpect a made-up answer when your prompt has a gap, as in the case of Helen. Expect it also for exact values and rare facts.\n\nYou can reduce this a lot, but you cannot remove it.\n\nA fluent answer is not a checked answer."
+  },
+  {
+   "title": "The company pays for it",
+   "text": "A made-up answer can cost real money.\n\nThe chatbot of Air Canada talked to a customer after a death in the family. It said: book a flight first, and ask for the discount later. The real policy did not allow this. A tribunal ordered the airline to pay about six hundred fifty Canadian dollars, plus interest and fees.\n\nDeloitte in Australia gave the government a report with quotes that an A I made up. It paid back almost ninety-eight thousand dollars.\n\nNow think of Helen again. If your bot promises her that she pays no late fee, your company may have to keep that promise.\n\nA check is cheap next to a promise that you must keep."
+  },
+  {
+   "title": "Sources, and a way out",
+   "text": "You can take away the reason to guess. This needs two things.\n\nFirst, give the model the facts. Your code puts the fee policy into the prompt, and each piece of the policy gets an id. Then you tell the model to answer only from these sources. This is called grounding. Now Helen gets the real fee of the example, thirty dollars, and the model names the source.\n\nSecond, give the model a way out. Tell it the exact words to use when the sources do not answer the question. For example: I do not have that information.\n\nHelen asks if she can pay in euros, and no source covers that. The bot uses the exact words. Your code finds them, and it sends Helen to a person.\n\nLog each of these cases. They show you which documents you must write next."
+  },
+  {
+   "title": "Check each quote in code",
+   "text": "How do you know that the model read the sources?\n\nAsk it for short, exact quotes first, and for the answer after them. Then your code searches for each quote in the sources.\n\nIf each quote is in the sources, Helen sees the answer. If one quote is not there, your code blocks the answer. Then Helen gets the honest reply: I do not have that information.\n\nAsk for short quotes. A model often changes some words in a long quote, and then the check fails.\n\nCheck every quote in code before anyone sees the answer."
+  },
+  {
+   "title": "Exact values from your systems",
+   "text": "Some old advice says: set the temperature to zero, and the bot does not invent facts. Temperature is the setting for how random each word is. The advice does not work. With zero, the bot repeats the same wrong answer more often.\n\nFor exact values, use another way. When Helen asks for her amount, a tool reads it from your system. A tool is a function that the model asks your code to run. The model writes only the sentence around it.\n\nTwo more checks help. Let your code reject each label that is not on a fixed list. And ask the same question several times. If the answers disagree, the model is not sure.\n\nExact values come from your systems, never from the model."
+  },
+  {
+   "title": "Count the wrong answers",
+   "text": "Build a small test set where you know the right answers. Add some questions that no source covers. Then count three results. The first is correct. The second is abstained: the bot said \"I do not know\", but the sources had the answer. The third is wrong.\n\nOpen A I compared two models on a quiz of facts. One said \"I do not know\" on about half of the questions. The other almost never did. Both had nearly the same share of right answers.\n\nPause, and make a guess. How much of the quiz did the second model get wrong?\n\nIt was wrong on seventy-five percent of the questions. The careful model was wrong on twenty-six percent.\n\nPush the wrong count down, and watch the abstained count also. A bot that refuses everything is safe, but nobody can use it."
+  },
+  {
+   "title": "What to remember",
+   "text": "To stop a guess before Helen reads it, you need sources, a way out, and a check in code.\n\nTell the model to answer only from the sources. Give it exact words for \"I do not know\". Block each answer with a quote that is not in the sources. And take exact values from your systems.\n\nNow go to the task on the page. Remove the way out from the prompt, run the test again, and see if the bot invents an answer."
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "slug": "w13d9-concept",
+ "lesson": "w13d9",
+ "title": "Protect the hosted helper",
+ "claim": "A login says who a person is: check the token, find the user in your own table, and check a rule before each action.",
+ "idea": "Two testers share one passcode, so the helper sees one user, and Bob can pay with the money of Alice. An office building with one door code has the same problem. A front desk, a badge for each person, a list and a rule for each door repair it. The helper gets the same four parts.",
+ "map": [
+  [
+   "The shared passcode",
+   "The door code"
+  ],
+  [
+   "The ID token",
+   "The badge"
+  ],
+  [
+   "The sign-in service",
+   "The badge office"
+  ],
+  [
+   "The table of people",
+   "The list at the front desk"
+  ],
+  [
+   "A user number in the request",
+   "A name on a slip of paper"
+  ],
+  [
+   "A rule for an action",
+   "The rule of a door"
+  ],
+  [
+   "A fresh sign-in for a payment",
+   "The badge again at the vault"
+  ]
+ ],
+ "limits": [
+  "A badge is a card in a pocket. A token is text, and a thief can copy it, so it must end soon.",
+  "A guard can know a face. The helper sees only the token, so the checks must be complete."
+ ],
+ "poster": "12.4",
+ "say": {},
+ "steps": [
+  {
+   "title": "One link, two testers",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two chat windows, Alice and Bob, with the same passcode. Alice asks for a payment, Bob sends the yes, and the money leaves.",
+   "lines": [
+    "Zoe gives the link of her helper to two testers, Alice and Bob.",
+    "Both of them type the same passcode to get in.",
+    "Alice asks the helper to pay a bill.",
+    "The helper makes a request, and the request waits for a yes.",
+    "Now Bob sends the yes, and the money of Alice leaves.",
+    "Why does the helper let him do this?"
+   ]
+  },
+  {
+   "title": "The helper sees one user",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Two people go through one passcode, and one user number comes out. The check of the owner always says yes.",
+   "lines": [
+    "The helper runs on a server, and one shared passcode protects it.",
+    "The passcode has one job: it keeps strangers out.",
+    "But after the passcode, each request gets the same user number.",
+    "So Alice and Bob look like one person to the helper.",
+    "The helper does check the owner of each request.",
+    "The check always says yes, because only one owner exists.",
+    "A passcode that people share is not a login."
+   ]
+  },
+  {
+   "title": "The office with one door code",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The hall of an office building with a keypad at the door. Then a front desk and a badge for each person.",
+   "lines": [
+    "Think of an office building with one door code.",
+    "Alice knows the code, and Bob knows it too.",
+    "The door opens for each person who types it.",
+    "Inside, nobody asks who they are.",
+    "So the building gets a front desk, and a badge for each person.",
+    "Bob shows his badge, and now the desk knows that he is Bob.",
+    "The helper needs the same: one badge for each person."
+   ]
+  },
+  {
+   "title": "A signed note for each person",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The sign-in service writes a token. The token opens into header, body and signature, and the body shows four claims.",
+   "lines": [
+    "Each tester now signs in at a separate sign-in service.",
+    "The service writes a short text that says who signed in.",
+    "This text is an ID token, and the browser sends it with each request.",
+    "The token has three parts: a header, a body and a signature.",
+    "The body says who made the token, for which person, for which app, and until when.",
+    "Each of these facts is a claim.",
+    "The signature proves that nobody changed the claims."
+   ]
+  },
+  {
+   "title": "Anybody can write a token",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A false token written by hand goes to the first version of the helper. It pays.",
+   "lines": [
+    "The first version of the helper opens the body and reads the person in it.",
+    "An attacker writes a token by hand, with the number of Alice in it.",
+    "What does the helper do?",
+    "Pause, and make a guess.",
+    "It pays, because it never looks at the signature.",
+    "The body is only text, and anybody can write text.",
+    "So the helper must check a token before it believes a claim."
+   ],
+   "more": {
+    "3": 0.4,
+    "4": 2.3
+   }
+  },
+  {
+   "title": "The desk checks the badge",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The front desk with a large badge at the side: seal, badge office, building, date. A false badge stays outside.",
+   "lines": [
+    "The front desk has the same problem with a false badge.",
+    "First, the desk looks at the seal on the badge.",
+    "Then it looks for the badge office, because it trusts only one.",
+    "Then it looks for the name of this building.",
+    "Last, it reads the end date.",
+    "If one check fails, the visitor stays outside.",
+    "The badge is the token, and the badge office is the sign-in service."
+   ]
+  },
+  {
+   "title": "Five checks in a fixed order",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table of five checks fills row by row. Seven bad tokens stop at the checks.",
+   "lines": [
+    "The helper makes five checks, always in the same order.",
+    "First, the method of the signature: the app chooses it, never the token.",
+    "Second, the signature, and third, the service that made the token.",
+    "Fourth, the audience: a token for another app fails.",
+    "Fifth, the end time, with thirty seconds of grace for clocks that differ.",
+    "If one check fails, the helper stops, and nothing changes.",
+    "Zoe sends seven bad tokens, and the helper refuses all seven."
+   ]
+  },
+  {
+   "title": "From the token to a user",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two claims go into the table of the helper, and one user number comes out. An unknown person finds no row.",
+   "lines": [
+    "A good token names a person, but the helper has its own user numbers.",
+    "So the helper keeps a small table of the people that it knows.",
+    "The table takes two claims: the sign-in service, and the number of the person there.",
+    "For these two, it gives one user of the helper.",
+    "An email address is a bad key, because a new person can get an old address.",
+    "A person who is not in the table gets no user, and the helper refuses."
+   ]
+  },
+  {
+   "title": "The list at the front desk",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The desk reads the badge number and looks in its own list. The slip of paper with the name of Alice stays unread.",
+   "lines": [
+    "The front desk uses a list in the same way.",
+    "Bob has a good badge, and the desk reads the number on it.",
+    "It finds this number in its own list, next to the name of Bob.",
+    "Now Bob says that he is Alice, and he writes her name on a slip of paper.",
+    "The desk does not read the slip.",
+    "It believes only the badge and its own list.",
+    "The list is the table of the helper, and the slip is the text of a request."
+   ]
+  },
+  {
+   "title": "A false number in the request",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Bob adds the user number of Alice to his request. The first version pays, the repaired version sees Bob.",
+   "lines": [
+    "Bob tries the same trick with the helper.",
+    "He sends his own good token, but he adds the user number of Alice to the request.",
+    "The first version reads this number, and the payment goes out.",
+    "The repaired version never reads a user number from the request.",
+    "The token and the table say that he is Bob.",
+    "So the user comes from the token and the table, never from the request."
+   ]
+  },
+  {
+   "title": "A rule for each action",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The table of rules, one line for each action. Bob gets the same answer for a request of Alice and for one that does not exist.",
+   "lines": [
+    "Bob has a good token, and he approves the payment of Alice.",
+    "A login says who he is, but it does not say what he can do.",
+    "So the helper has a table with one rule for each action.",
+    "To approve a payment, you must own the request.",
+    "Bob does not own it, and the answer is: not your request.",
+    "He also tries a request that does not exist, and he gets the same answer.",
+    "So Bob cannot learn which requests exist.",
+    "An action without a rule is refused too."
+   ]
+  },
+  {
+   "title": "The lab and the vault",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The hall with two doors: a lab and a vault. Bob gets into the lab only. Alice shows her badge again at the vault.",
+   "lines": [
+    "In the building, each door has its own rule.",
+    "The badge of Bob opens the lab, but it does not open the vault.",
+    "Alice has the right to open the vault, but the vault asks for one more thing.",
+    "The desk saw her badge in the morning, and that is too long ago.",
+    "So she must show it again at the door of the vault.",
+    "Each door is a rule of the helper, and the vault is a payment."
+   ]
+  },
+  {
+   "title": "A fresh sign-in for money",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A time line of the sign-in of Alice with a window of five minutes. The path of each request in four steps.",
+   "lines": [
+    "Alice signed in twenty minutes ago, and she approves her own payment.",
+    "The helper refuses, because money needs a sign-in from the last five minutes.",
+    "She can still read her bills with the old sign-in.",
+    "She signs in again, sends the yes, and the payment goes out.",
+    "A thief who finds her open laptop cannot pay.",
+    "Each request now takes the same path: check the token, find the user, check the rule, then act."
+   ]
+  },
+  {
+   "title": "After a restart",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A request waits in a file while the program stops and starts again. One yes pays, the second yes pays nothing.",
+   "lines": [
+    "A request must live longer than the program that made it.",
+    "On her own computer, Zoe keeps the requests in one file.",
+    "She stops the helper and starts it again, and the request is still there.",
+    "Alice sends her yes, and the payment goes out.",
+    "A second yes for the same request pays nothing.",
+    "Each refusal goes into a log with the user and the reason, but never with the token."
+   ]
+  },
+  {
+   "title": "What only the host can prove",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Ten test cases for two versions. Then the list of open points, each with a test.",
+   "lines": [
+    "Zoe runs ten test cases against both versions of the helper.",
+    "The first version holds three of them, and the repaired version holds all ten.",
+    "She also repeats the old attack tests, because each request takes a new path.",
+    "But a test on her computer cannot prove everything.",
+    "On the host, the files of the helper go away when it stops.",
+    "A real sign-in service also changes its keys from time to time.",
+    "Zoe writes each open point into a list, with the test that proves it."
+   ]
+  },
+  {
+   "title": "Who asks, and who can pay",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Bob is refused. Four rules, one limit of the comparison, and the task.",
+   "lines": [
+    "Now Bob sends his yes again, and the money of Alice stays.",
+    "A token says who signed in, but only after five checks.",
+    "The table of the helper gives the user, and a rule gives the permission.",
+    "Money asks for a fresh sign-in.",
+    "The comparison has one limit: a badge is a card, but a token is text that a thief can copy.",
+    "So a token must end soon.",
+    "Now take the first version and close its seven gaps.",
+    "Run the check until all ten cases hold."
+   ]
+  }
+ ]
+}

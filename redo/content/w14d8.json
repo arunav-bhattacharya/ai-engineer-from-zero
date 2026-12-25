@@ -1,0 +1,375 @@
+{
+ "id": "w14d8",
+ "title": "Career workshop: link every résumé line to a run",
+ "minutes": 45,
+ "goal": "By the end, you can link each résumé line to a run, mark synthetic data, and plan four weeks from the gaps in ten postings.",
+ "guess": {
+  "q": "Your résumé says \"Improved retrieval accuracy by 40%\". An interviewer asks how you measured it. Which answer holds up best?",
+  "options": [
+   "A screenshot of the chart that showed the number at the time",
+   "A teammate who remembers the result and can confirm it",
+   "A command that prints the number, and the data set it ran on",
+   "Nothing: a round number sounds safe enough to keep"
+  ],
+  "answer": 2,
+  "why": "A number that a command prints again, on a data set that you can name, is evidence. A screenshot or a memory is only a story about the number."
+ },
+ "terms": [
+  {
+   "term": "Evidence",
+   "plain": "A run that you can repeat: a command, the clean folder that it runs in, and the result line that it prints."
+  },
+  {
+   "term": "Result line",
+   "plain": "The exact line that a command prints, such as `10 of 10 cases hold`. A résumé statement quotes its numbers."
+  },
+  {
+   "term": "Synthetic data",
+   "plain": "Data that a program made up, such as fake users from Faker or the course's local pages. A result on it says so."
+  },
+  {
+   "term": "Reviewed project",
+   "plain": "A project that passed the clean-folder check from the portfolio workshop. Only its runs count as evidence."
+  },
+  {
+   "term": "Posting map",
+   "plain": "A table of postings against your evidence: which required skills a run covers, and which ones no run covers."
+  },
+  {
+   "term": "Gap",
+   "plain": "A required skill that no run covers. The gaps that block the most postings come first in your plan."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A number needs a run",
+   "q": "The interviewer asks how Zoe measured a number. What can she show?",
+   "body": "Zoe needs a command that prints the number again. Without it, this is what happens. The interviewer points at one line of her résumé and asks: \"How did you measure that?\" She remembers a chart from three months ago. She does not remember the data set.\n\nIn w13d11, you checked each project in a clean folder. Each project prints its result lines there, and its README quotes them. A résumé quotes the same numbers to a reader who never runs anything.\n\nSo give every résumé statement a link to a run. Then use the same runs a second time:\n\n1. Compare them with ten job postings.\n2. Find the three skills that block the most postings.\n3. Plan four weeks to close these gaps.",
+   "refs": [],
+   "try": {
+    "title": "Run the career check",
+    "minutes": 2,
+    "steps": [
+     "Add the files from the Code section to `career/`.",
+     "Run `uv run python -m career.check`."
+    ],
+    "expect": "The first line reads `résumé: 5 of 5 statements link to a run`. The last line reads `nothing was sent: drafts and plans stay on this machine`."
+   },
+   "next": "One line has its run. How does Zoe check all the lines?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "5.7"
+  },
+  {
+   "h": "No run, no number",
+   "q": "How does Zoe check all the lines of her résumé?",
+   "body": "A script checks each line against a list of runs. The file `career/evidence.json` holds the list. Each run has an id, its project, its result line, its skills and its kind of data. Each statement in `career/resume.json` names one of these ids.\n\nThe script applies three rules to each statement:\n\n1. The statement names a run, and the run comes from a reviewed project.\n2. Every number in the statement appears in the result line of that run.\n3. If the run uses synthetic data, the statement says `synthetic`.\n\nFor rule 2, the script takes the numbers of the statement and removes the numbers of the result line. A number that is left has no run:\n\n| Statement | The run prints | Left | Result |\n|---|---|---|---|\n| \"Improved retrieval accuracy by 40%\" | `recall@2 8/8  MRR 0.94` | `40` | FAIL |\n| The same search, with 8/8 and 0.94 | `recall@2 8/8  MRR 0.94` | nothing | passes |\n\nA project is reviewed when it passed the portfolio check of w13d11. With `--run`, the script first runs that check for each project, and drops the runs of a project that fails.",
+   "refs": [
+    {
+     "title": "re: regular expression operations (Python docs)",
+     "url": "https://docs.python.org/3/library/re.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Check the draft résumé",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m career.check --resume career/resume_draft.json`.",
+     "Write down each FAIL line and the reason after it."
+    ],
+    "expect": "`résumé: 1 of 4 statements link to a run`, and three FAIL lines: `synthetic data not marked`, `number not in the run: 40` and `no run`."
+   },
+   "next": "Each number now has a run. What can still mislead the reader?",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.7"
+  },
+  {
+   "h": "Say that data is synthetic",
+   "q": "Each number has a run. What can still mislead the reader?",
+   "body": "The data behind a number can mislead the reader. Someone who reads \"10 of 10 access cases hold\" pictures real users. But every project in this course runs on synthetic data. The helper uses fake users from Faker, and the research agent reads thirty local pages. So no private data goes into a lab.\n\nThe evidence file marks each run as `synthetic` or `own`:\n\n| Mark | Example | The statement says |\n|---|---|---|\n| `synthetic` | The access test with fake users | \"on synthetic users\" |\n| `own` | The portfolio check, which runs your real code | Nothing extra |\n\nThe label costs three words and buys trust. If the interviewer hears about the synthetic data from you, they hear an honest engineer. If they find it alone, the résumé hid it.\n\nThe same rule holds for the ten postings in the lab. They are synthetic samples, with no real employer. Replace them with ten postings that you saved yourself.",
+   "refs": [
+    {
+     "title": "Guide for reproducible research (The Turing Way)",
+     "url": "https://book.the-turing-way.org/reproducible-research/reproducible-research/",
+     "kind": "book"
+    }
+   ],
+   "try": {
+    "title": "Remove a label",
+    "minutes": 2,
+    "steps": [
+     "In `career/resume.json`, delete \", on synthetic users\" from the first statement.",
+     "Run `uv run python -m career.check`, then put the words back."
+    ],
+    "expect": "`résumé: 4 of 5 statements link to a run` and one FAIL line that ends with `(synthetic data not marked)`."
+   },
+   "next": "The résumé is true. Does it fit the jobs that Zoe wants?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.7"
+  },
+  {
+   "h": "Ten postings show the gaps",
+   "q": "The résumé is true. Does it fit the jobs that Zoe wants?",
+   "body": "Zoe compares her runs with ten job postings. The file `career/postings.json` holds them. Each posting lists the skills that it requires (`must`) and the skills that it likes (`nice`). A required skill is covered when at least one run shows it.\n\nThe map prints one row for each posting: how many required skills your runs cover, and which ones they lack. With the three course projects, every posting has a gap, and every posting has at least one covered skill.\n\nThen the script counts each missing skill across the ten postings:\n\n| Gap | Postings that it blocks |\n|---|---|\n| Tracing | 6 |\n| Cost control | 5 |\n| CI | 4 |\n\nA tie goes to the skill that more postings list as nice to have. Ten postings are a small sample, so read the counts as a direction, not as a market study.",
+   "refs": [],
+   "try": {
+    "title": "Fail a review",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m career.check --run`.",
+     "Then remove `\"rag/keyword_vs_hybrid.py\"` from the retrieval entry in `portfolio/projects.json`, run the same command again, and put the line back."
+    ],
+    "expect": "The first run matches the plain run. The second run fails the retrieval statement with `run retrieval.hybrid is not from a reviewed project`, and `rag` joins the gaps."
+   },
+   "next": "Zoe has three gaps. How does she close them?",
+   "steps": [
+    12,
+    14
+   ],
+   "still": "13.6"
+  },
+  {
+   "h": "One new run each week",
+   "q": "Zoe has three gaps. How does she close them?",
+   "body": "Zoe gives one week to each gap, in order, and a fourth week to the review.\n\n| Week | Work | Result |\n|---|---|---|\n| 1 to 3 | The course lesson for one gap | A new run that prints a result line in a clean folder, added to `evidence.json` |\n| 4 | Portfolio check, new résumé lines, career check | Every line passes, and then the final mock interview (w14d7) |\n\nThe script checks the plan too: four weeks, each gap exactly once, and a deliverable in every week. A week without a deliverable is a week of reading, and reading leaves no run behind.\n\n**The tool has no way to send anything.** It has no network code, and a test blocks every socket while the whole check runs. You read each posting yourself, and you decide where to apply.",
+   "refs": [
+    {
+     "title": "How to monkeypatch and mock modules and environments (pytest docs)",
+     "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read the plan",
+    "minutes": 2,
+    "steps": [
+     "Run `uv run python -m career.check` and read the last six lines.",
+     "Run `uv run python -m pytest -q tests/test_career.py`."
+    ],
+    "expect": "Gaps `tracing (6 postings), cost (5 postings), ci (4 postings)`, four week lines, and `5 passed`."
+   },
+   "next": "The résumé can now open the door. Behind it, an interviewer can give Zoe 20 minutes for a design. In w14d9, she practices that.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "17.9"
+  }
+ ],
+ "analogy": "Linking résumé lines to runs works like a restaurant menu with photos. A good restaurant photographs the dish that the kitchen really serves, on a normal plate. Map it part by part. The menu is your résumé, and each photo is a statement. The kitchen is the clean folder, and the dish that comes out is the run. A photo of a dish from another restaurant is a number that no run printed. The small line \"serving suggestion\" is the word synthetic: it tells the guest what is real. The picture breaks at one point. A guest sees the dish within minutes. A résumé reader sees the run only if you show it, so the link must be ready before the question.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Each résumé statement links to a run from a reviewed project. The runs cover the skills in ten postings. The skills that no run covers are the gaps, and the top three gaps become a four-week plan. Nothing is sent.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Every statement points to a run; the gaps become a plan</text><rect class=\"bx\" x=\"2\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"44\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Statement</text><text class=\"ts\" x=\"44\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">résumé line</text><rect class=\"bxp\" x=\"110\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"152\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Run</text><text class=\"tk\" x=\"152\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">result line</text><rect class=\"bx\" x=\"218\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Ten postings</text><text class=\"ts\" x=\"260\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">must skills</text><rect class=\"bxo\" x=\"326\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"368\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Three gaps</text><text class=\"tk\" x=\"368\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">not covered</text><rect class=\"bxg\" x=\"434\" y=\"86\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"476\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Plan</text><text class=\"tk\" x=\"476\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">four weeks</text><line class=\"ln\" x1=\"86\" y1=\"110\" x2=\"108\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"194\" y1=\"110\" x2=\"216\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"110\" x2=\"324\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"410\" y1=\"110\" x2=\"432\" y2=\"110\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"98\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">same numbers;</text><text class=\"ts\" x=\"98\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">\"synthetic\" if so</text><text class=\"ts\" x=\"314\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">count the postings</text><text class=\"ts\" x=\"314\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">that each gap blocks</text><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">drafts and plans stay on your machine: nothing is sent</text></svg>",
+ "diagram_caption": "Each statement links to a run from a reviewed project. The runs cover the required skills of ten postings, and the three skills that block the most postings become a four-week plan.",
+ "worked": {
+  "title": "Check the résumé, map the postings, plan four weeks",
+  "steps": [
+   {
+    "say": "The draft résumé. Three statements fail, each for a different reason.",
+    "lang": "text",
+    "code": "résumé: 1 of 4 statements link to a run\n  FAIL  Built a bill-pay helper with protected hosting: 10 of 10 acc  (synthetic data not marked)\n  FAIL  Improved retrieval accuracy by 40% with hybrid search.  (number not in the run: 40 (the run prints: hybrid   recall@2 8/8  MRR 0.94  supported 8/8))\n  FAIL  Led AI adoption across a team of 12 engineers.  (no run)"
+   },
+   {
+    "say": "The fixed résumé passes, and the map shows a gap in every posting.",
+    "lang": "text",
+    "code": "résumé: 5 of 5 statements link to a run\nmap: 10 postings, reviewed projects: helper, research, retrieval\n  P01  3/5  missing: tracing, cost\n  P02  3/5  missing: tracing, ci\n  P03  2/4  missing: workflow, tracing\n  P04  3/5  missing: tracing, ci\n  P05  2/4  missing: sql, cost"
+   },
+   {
+    "say": "Three gaps, ranked by the postings that they block, and one week for each of them.",
+    "lang": "text",
+    "code": "  week 1: Tracing: one tracing run that prints a result line in a clean folder; add it to evidence.json\n  week 2: Cost control and model routing: one cost run that prints a result line in a clean folder; add it to evidence.json\n  week 3: CI/CD: eval gates and deploy: one ci run that prints a result line in a clean folder; add it to evidence.json\n  week 4: Final mock: rerun the portfolio check, add the new lines to the résumé, run this check again\nnothing was sent: drafts and plans stay on this machine"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "career/check.py",
+   "src": "# career/check.py\n\"\"\"w14d8 career workshop: link each résumé statement to a run, map ten postings to that evidence, find three gaps\nand write a four-week plan. Everything stays on this machine: the module has no way to send anything.\n\n  python -m career.check                       # the résumé check, the map, the gaps and the plan\n  python -m career.check --resume career/resume_draft.json\n  python -m career.check --run                 # first run each project's clean-folder check (labs/portfolio)\n\"\"\"\nimport argparse\nimport json\nimport re\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent\nLESSON = {  # a gap -> the lesson that builds it (course titles)\n    \"tracing\": \"Tracing\", \"cost\": \"Cost control and model routing\", \"ci\": \"CI/CD: eval gates and deploy\",\n    \"workflow\": \"Durable agents with Temporal\", \"sql\": \"RAG beyond text: tables, SQL and images\", \"fine-tuning\": \"Build: small fine-tune\",\n    \"kotlin\": \"Reading Python as a Kotlin developer\"}\nNUM = re.compile(r\"\\d+(?:\\.\\d+)?\")\n\n\ndef load(name):\n    return json.loads((HERE / name).read_text())\n\n\ndef reviewed_projects(done=frozenset(), run=False):\n    \"\"\"The projects that passed the clean-folder check. Without --run, every project that is not locked counts.\"\"\"\n    from portfolio import check as pf\n    names = [n for n in (\"helper\", \"retrieval\", \"research\") if not pf.locked(pf.PROJECTS[n], done)]\n    if run:\n        names = [n for n in names if pf.check(n, done, lambda _: None)[\"ok\"]]\n    return set(names)\n\n\ndef usable(evidence, reviewed):\n    \"\"\"A run counts only if its project passed review (portfolio.clean is a run of the check itself).\"\"\"\n    return {e[\"id\"]: e for e in evidence if e[\"project\"] is None or e[\"project\"] in reviewed}\n\n\ndef check_statement(s, ev):\n    e = ev.get(s.get(\"evidence\"))\n    if e is None:\n        return \"no run\" if not s.get(\"evidence\") else f\"run {s['evidence']} is not from a reviewed project\"\n    extra = sorted(set(NUM.findall(s[\"text\"])) - set(NUM.findall(e[\"line\"])))\n    if extra:\n        return f\"number not in the run: {', '.join(extra)} (the run prints: {e['line'].strip()})\"\n    if e[\"data\"] == \"synthetic\" and \"synthetic\" not in s[\"text\"].lower():\n        return \"synthetic data not marked\"\n    return None\n\n\ndef coverage(postings, ev):\n    have = {k: sorted(i for i, e in ev.items() if k in e[\"skills\"]) for p in postings for k in p[\"must\"]}\n    return [{\"id\": p[\"id\"], \"role\": p[\"role\"], \"covered\": [k for k in p[\"must\"] if have[k]],\n             \"missing\": [k for k in p[\"must\"] if not have[k]]} for p in postings]\n\n\ndef gaps(postings, rows, n=3):\n    must = {}\n    for r in rows:\n        for k in r[\"missing\"]:\n            must[k] = must.get(k, 0) + 1\n    nice = {}\n    for p in postings:\n        for k in p[\"nice\"]:\n            nice[k] = nice.get(k, 0) + 1\n    return sorted(must, key=lambda k: (-must[k], -nice.get(k, 0), k))[:n], must\n\n\ndef plan(top):\n    weeks = [{\"week\": i + 1, \"gap\": g, \"lesson\": LESSON.get(g, \"(choose a lesson)\"),\n              \"deliverable\": f\"one {g} run that prints a result line in a clean folder; add it to evidence.json\"}\n             for i, g in enumerate(top)]\n    weeks.append({\"week\": len(top) + 1, \"gap\": None, \"lesson\": \"Final mock\",\n                  \"deliverable\": \"rerun the portfolio check, add the new lines to the résumé, run this check again\"})\n    return weeks\n\n\ndef check_plan(weeks, top):\n    fails = []\n    if len(weeks) != 4:\n        fails.append(f\"{len(weeks)} weeks, not 4\")\n    if sorted(w[\"gap\"] for w in weeks if w[\"gap\"]) != sorted(top):\n        fails.append(\"each gap must have exactly one week\")\n    if any(not w.get(\"deliverable\") for w in weeks):\n        fails.append(\"a week has no deliverable\")\n    return fails\n\n\ndef run_all(resume=\"resume.json\", done=frozenset({\"w10d11\", \"w10d12\"}), run=False, out=print):\n    reviewed = reviewed_projects(done, run)\n    if not reviewed:\n        out(\"Finish one reviewed project first (labs/portfolio): the career check needs evidence.\")\n        return {\"ok\": False, \"reviewed\": reviewed}\n    ev = usable(load(\"evidence.json\")[\"evidence\"], reviewed)\n    path = Path(resume) if Path(resume).exists() else HERE / resume  # career/resume.json or resume.json\n    stm = json.loads(path.read_text())[\"statements\"]\n    fails = [(s[\"text\"], check_statement(s, ev)) for s in stm]\n    bad = [f for f in fails if f[1]]\n    out(f\"résumé: {len(stm) - len(bad)} of {len(stm)} statements link to a run\")\n    for t, why in bad:\n        out(f\"  FAIL  {t[:60]}  ({why})\")\n    postings = load(\"postings.json\")[\"postings\"]\n    rows = coverage(postings, ev)\n    out(f\"map: {len(postings)} postings, reviewed projects: {', '.join(sorted(reviewed))}\")\n    for r in rows:\n        out(f\"  {r['id']}  {len(r['covered'])}/{len(r['covered']) + len(r['missing'])}  missing: {', '.join(r['missing']) or '-'}\")\n    top, count = gaps(postings, rows)\n    out(\"gaps: \" + \", \".join(f\"{g} ({count[g]} postings)\" for g in top))\n    weeks = plan(top)\n    for w in weeks:\n        out(f\"  week {w['week']}: {w['lesson']}: {w['deliverable']}\")\n    pf = check_plan(weeks, top)\n    out(\"nothing was sent: drafts and plans stay on this machine\")\n    return {\"ok\": not bad and not pf, \"reviewed\": reviewed, \"fails\": dict(bad), \"gaps\": top, \"plan\": weeks, \"rows\": rows}\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--resume\", default=\"resume.json\")\n    ap.add_argument(\"--done\", default=\"w10d11,w10d12\", help=\"finished lessons, comma separated\")\n    ap.add_argument(\"--run\", action=\"store_true\", help=\"run each project's clean-folder check first\")\n    a = ap.parse_args(argv)\n    r = run_all(a.resume, frozenset(x for x in a.done.split(\",\") if x), a.run)\n    return 0 if r[\"ok\"] else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m career.check"
+  },
+  {
+   "lang": "json",
+   "title": "career/evidence.json",
+   "src": "{\n \"note\": \"Each item is one run: the result line that a command prints in a clean folder (labs/portfolio). data is synthetic when the run uses course fixtures.\",\n \"evidence\": [\n  {\n   \"id\": \"helper.protected\",\n   \"project\": \"helper\",\n   \"line\": \"helper.protected: 10 of 10 cases hold\",\n   \"skills\": [\n    \"python\",\n    \"testing\",\n    \"security\",\n    \"deploy\"\n   ],\n   \"data\": \"synthetic\"\n  },\n  {\n   \"id\": \"retrieval.hybrid\",\n   \"project\": \"retrieval\",\n   \"line\": \"hybrid   recall@2 8/8  MRR 0.94  supported 8/8\",\n   \"skills\": [\n    \"python\",\n    \"rag\",\n    \"evals\"\n   ],\n   \"data\": \"synthetic\"\n  },\n  {\n   \"id\": \"research.ledger\",\n   \"project\": \"research\",\n   \"line\": \"5 supported, 4 refuted, 3 unresolved\",\n   \"skills\": [\n    \"agents\",\n    \"evals\"\n   ],\n   \"data\": \"synthetic\"\n  },\n  {\n   \"id\": \"research.attack\",\n   \"project\": \"research\",\n   \"line\": \"release gate for candidate: FAIL\",\n   \"skills\": [\n    \"agents\",\n    \"security\",\n    \"evals\"\n   ],\n   \"data\": \"synthetic\"\n  },\n  {\n   \"id\": \"portfolio.clean\",\n   \"project\": null,\n   \"line\": \"3 of 3 selected project(s) pass in a clean folder\",\n   \"skills\": [\n    \"testing\",\n    \"python\"\n   ],\n   \"data\": \"own\"\n  }\n ]\n}",
+   "run": "(one item per run; data is synthetic or own)"
+  },
+  {
+   "lang": "json",
+   "title": "career/resume_draft.json",
+   "src": "{\n \"statements\": [\n  {\n   \"text\": \"Built a bill-pay helper with protected hosting: 10 of 10 access cases hold.\",\n   \"evidence\": \"helper.protected\"\n  },\n  {\n   \"text\": \"Improved retrieval accuracy by 40% with hybrid search.\",\n   \"evidence\": \"retrieval.hybrid\"\n  },\n  {\n   \"text\": \"Led AI adoption across a team of 12 engineers.\",\n   \"evidence\": null\n  },\n  {\n   \"text\": \"Built a research agent with an evidence ledger: 5 supported, 4 refuted, 3 unresolved claims, on synthetic pages.\",\n   \"evidence\": \"research.ledger\"\n  }\n ]\n}",
+   "run": "uv run python -m career.check --resume career/resume_draft.json"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_career.py",
+   "src": "\"\"\"w14d8: each résumé statement links to a run, synthetic results say so, ten postings give three gaps and a four-week plan,\nand nothing leaves the machine.\"\"\"\nimport socket\n\nfrom career import check as C\n\n\ndef quiet(_):\n    pass\n\n\ndef test_fixed_resume_passes_and_gives_three_gaps_and_four_weeks():\n    r = C.run_all(out=quiet)\n    assert r[\"ok\"] and r[\"gaps\"] == [\"tracing\", \"cost\", \"ci\"]\n    assert [w[\"week\"] for w in r[\"plan\"]] == [1, 2, 3, 4] and r[\"plan\"][0][\"lesson\"] == \"Tracing\"\n\n\ndef test_draft_fails_three_statements_for_three_reasons():\n    r = C.run_all(\"resume_draft.json\", out=quiet)\n    why = sorted(r[\"fails\"].values())\n    assert not r[\"ok\"] and len(why) == 3\n    assert why[0] == \"no run\" and why[1].startswith(\"number not in the run: 40\") and why[2] == \"synthetic data not marked\"\n\n\ndef test_a_project_that_fails_review_gives_no_evidence(monkeypatch):\n    monkeypatch.setattr(C, \"reviewed_projects\", lambda done, run: {\"helper\", \"research\"})\n    r = C.run_all(out=quiet)\n    assert \"rag\" in r[\"gaps\"]\n    assert list(r[\"fails\"].values()) == [\"run retrieval.hybrid is not from a reviewed project\"]\n\n\ndef test_no_reviewed_project_no_workshop(monkeypatch):\n    monkeypatch.setattr(C, \"reviewed_projects\", lambda done, run: set())\n    assert C.run_all(out=quiet) == {\"ok\": False, \"reviewed\": set()}\n\n\ndef test_nothing_is_sent(monkeypatch):\n    def refuse(*a, **k):\n        raise AssertionError(\"the career check tried to open a network connection\")\n    monkeypatch.setattr(socket, \"socket\", refuse)\n    monkeypatch.setattr(socket, \"create_connection\", refuse)\n    assert C.main([]) == 0 and C.main([\"--resume\", \"resume_draft.json\"]) == 1\n",
+   "run": "uv run python -m pytest -q tests/test_career.py"
+  }
+ ],
+ "kotlin": "The number check is a set difference in any language. In Kotlin:\n\n```kotlin\nval num = Regex(\"\"\"\\d+(?:\\.\\d+)?\"\"\")\n\nfun extraNumbers(statement: String, runLine: String): List<String> =\n    (num.findAll(statement).map { it.value }.toSet() -\n        num.findAll(runLine).map { it.value }.toSet()).sorted()\n\nfun main() {\n    val line = \"hybrid   recall@2 8/8  MRR 0.94  supported 8/8\"\n    println(extraNumbers(\"Improved retrieval accuracy by 40% with hybrid search.\", line))  // [40]\n    println(extraNumbers(\"Hybrid recall@2 8/8, MRR 0.94, on a synthetic set of 8 questions.\", line))  // []\n}\n```",
+ "mistake": "The usual mistake: write the résumé from memory, round the numbers up, and leave out what the data was. Do this instead:\n\n- Link each statement to a run that prints its numbers in a clean folder.\n- Say synthetic when the run uses made-up data.\n- Plan from the gaps that block the most postings, with one run as the deliverable of each week.",
+ "tie_in": "Your team already asks this question in design reviews: where does this number come from? A metric on a dashboard has a query behind it. Give each résumé line the same thing: a run behind it.",
+ "task": {
+  "title": "Check your own résumé",
+  "steps": [
+   "Add the files from the Code section to `career/`.",
+   "Add one evidence item for each result line of your reviewed projects, with its skills and its kind of data.",
+   "Write each résumé statement with one evidence id. Quote only numbers that the run prints, and say synthetic where it applies.",
+   "Replace the ten sample postings with ten postings that you saved yourself, with their required and nice skills.",
+   "Run `uv run python -m career.check --run` and fix every FAIL line.",
+   "Put the four plan weeks in your calendar, with the deliverable of each week."
+  ],
+  "done": "Every statement links to a run, the map covers your ten postings, and four dated weeks are in your calendar. No application was sent by the tool."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a friend how you make sure that each résumé line is true. Say what the checker compares, what synthetic means here, and how you chose the three gaps.",
+  "answer": "Each statement names a run from a project that passed the clean-folder check, and every number in the statement must appear in that run's result line. When the run uses made-up data, such as fake users or local pages, the statement says synthetic. I listed the required skills of ten postings and counted, for each skill that no run covers, how many postings it blocks. The three highest counts became a four-week plan with one run per week."
+ },
+ "recap": [
+  "A résumé statement is a claim; a run that prints its number is the evidence.",
+  "Each statement names a run from a reviewed project.",
+  "Every number in the statement appears in the result line.",
+  "A result on synthetic data says synthetic.",
+  "Ten postings against your runs give the gaps; the three that block the most postings come first.",
+  "A four-week plan has one run per gap week, and the tool sends nothing."
+ ],
+ "check": [
+  {
+   "q": "The draft statement \"Improved retrieval accuracy by 40% with hybrid search\" fails. Why?",
+   "options": [
+    "Hybrid search is not one of the skills in the ten postings",
+    "No run prints 40: the run prints recall@2 8/8 and MRR 0.94",
+    "The statement is too short to name the project and the data",
+    "Percent signs are not allowed in a statement that names a run"
+   ],
+   "answer": 1,
+   "why": "The checker removes the run's numbers from the statement's numbers. `40` is left over, so no run supports it."
+  },
+  {
+   "q": "Why must the helper statement say \"on synthetic users\"?",
+   "options": [
+    "The checker needs the keyword to find the matching run",
+    "Synthetic data gives better numbers, so readers discount them",
+    "Every statement needs the word, whatever data it uses",
+    "The run uses fake users, and a reader pictures real ones"
+   ],
+   "answer": 3,
+   "why": "The evidence item marks the run as synthetic. The portfolio check is marked own, so its statement needs no label."
+  },
+  {
+   "q": "The retrieval project fails its clean-folder check. What happens in the career check?",
+   "options": [
+    "Its run stops counting: the statement fails, and rag is a gap",
+    "Nothing: the run is still listed in evidence.json, so it counts",
+    "The whole career check stops with an error at that point",
+    "The postings that ask for retrieval are removed from the map"
+   ],
+   "answer": 0,
+   "why": "Only runs from reviewed projects count as evidence. Without the retrieval run, no evidence shows rag."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Reproducible results. Read the [Turing Way guide to reproducible research](https://book.the-turing-way.org/reproducible-research/reproducible-research/), and add the data set name to each evidence item.\n- Number matching. Read about [`re.findall`](https://docs.python.org/3/library/re.html), then make the checker match `8/8` as one token, so that `8 of 8` and `8/8` count as the same claim.\n- No network in tests. Read [pytest monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html), and add the same socket block to the test of every tool that only drafts."
+ },
+ "sources": [
+  {
+   "title": "Guide for reproducible research (The Turing Way)",
+   "url": "https://book.the-turing-way.org/reproducible-research/reproducible-research/",
+   "kind": "book"
+  },
+  {
+   "title": "re: regular expression operations (Python docs)",
+   "url": "https://docs.python.org/3/library/re.html",
+   "kind": "docs"
+  },
+  {
+   "title": "How to monkeypatch and mock modules and environments (pytest docs)",
+   "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html",
+   "kind": "docs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w13d11",
+   "idea": "Each portfolio project passes five checks in a clean folder, and its README quotes the result lines."
+  },
+  {
+   "id": "w14d6",
+   "idea": "You can tell the story of one project: the problem, the numbers and the limits."
+  }
+ ],
+ "iso": {
+  "intro": "The map of the lesson. One step for each part.",
+  "learn": [
+   "Why a résumé number needs a run",
+   "How a script links each line to its run",
+   "When to say synthetic",
+   "How ten postings show three gaps",
+   "How a four-week plan closes them"
+  ],
+  "steps": [
+   {
+    "t": "A number needs a run",
+    "sec": 0,
+    "b": "The interviewer points at one line of Zoe's résumé and asks about its number. She remembers a chart, but she does not remember the data. So she links the line to a run that prints the number again. Now she can show the command, the result and the data.",
+    "c": [
+     "warn",
+     "The trap",
+     "A number from memory has no run behind it."
+    ]
+   },
+   {
+    "t": "No run, no number",
+    "sec": 1,
+    "b": "A script checks each line before it goes on the résumé. This line says 40%, but the run behind it never printed a 40. Zoe writes the line again, with the number that the run printed. A run counts only if its project works in a clean folder.",
+    "c": [
+     "next",
+     "Rule",
+     "Every number in a line appears in the result line of its run."
+    ]
+   },
+   {
+    "t": "Say that data is synthetic",
+    "sec": 2,
+    "b": "One line says that 10 of 10 access cases hold. The interviewer thinks of real users, but a program made these users up. So Zoe adds three words to the line: on synthetic users. She says it first, and the interviewer trusts the other lines too.",
+    "c": [
+     "next",
+     "Rule",
+     "Name the data, so that the reader knows what is real."
+    ]
+   },
+   {
+    "t": "Ten postings show the gaps",
+    "sec": 3,
+    "b": "Then Zoe compares her runs with ten job postings. Each posting requires at least one skill that no run shows. Tracing blocks six postings, and cost control blocks five. Ten postings are a small sample, so the counts only show a direction.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Plan from the gaps that block the most postings."
+    ]
+   },
+   {
+    "t": "One new run each week",
+    "sec": 4,
+    "b": "Zoe gives one week to each gap, and the largest gap comes first. Each week ends with a new run that prints its result. In the last week, she adds the new lines and checks them all again. The tool sends nothing, because Zoe decides where to apply.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Reading leaves no run behind, so each week needs a result."
+    ]
+   }
+  ]
+ },
+ "lead": "Zoe's résumé says that she improved a search by 40%. The interviewer asks how she measured it, and she has only a memory of a chart. One number without proof makes every other line look doubtful.",
+ "form": "one-video",
+ "video": "w14d8-concept"
+}

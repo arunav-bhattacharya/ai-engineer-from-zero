@@ -1,0 +1,331 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.129
+Nora calls the voice agent of her bill app, and she wants to pay.
+
+00:00:04.829 --> 00:00:07.684
+She owes eighty dollars and thirty-three cents.
+
+00:00:08.384 --> 00:00:10.673
+She says it in the short way: eighty thirty-three.
+
+00:00:11.373 --> 00:00:13.220
+The agent writes down a perfect sentence.
+
+00:00:13.920 --> 00:00:17.539
+But the amount in it is eight thousand and thirty-three dollars.
+
+00:00:18.239 --> 00:00:19.891
+That is one hundred times too much.
+
+00:00:22.091 --> 00:00:24.524
+One quick yes from Nora can pay it.
+
+00:00:25.224 --> 00:00:28.059
+So how do you stop a wrong amount that looks right?
+
+00:00:28.759 --> 00:00:30.240
+Keep that question in mind.
+
+00:00:32.440 --> 00:00:35.009
+The kitchen of a restaurant has the same problem.
+
+00:00:35.709 --> 00:00:39.400
+A waiter calls from the garden, and Rosa takes his order by phone.
+
+00:00:40.100 --> 00:00:42.660
+She writes it down: two soups, table nine.
+
+00:00:43.360 --> 00:00:45.242
+Then she reads the note back to him.
+
+00:00:45.942 --> 00:00:47.910
+The cook starts only after his yes.
+
+00:00:50.110 --> 00:00:52.241
+How does a phone call reach the code that pays?
+
+00:00:52.941 --> 00:00:54.153
+It arrives as text.
+
+00:00:54.853 --> 00:00:56.609
+One turn has four stages.
+
+00:00:57.309 --> 00:00:59.753
+Speech to text writes down what Nora says.
+
+00:01:00.453 --> 00:01:03.124
+The model reads the text, and it picks a tool.
+
+00:01:03.824 --> 00:01:06.642
+Your code checks the values, and it runs the tool.
+
+00:01:07.342 --> 00:01:10.033
+Then text to speech reads the reply aloud.
+
+00:01:10.733 --> 00:01:12.739
+So sound is only at the two ends.
+
+00:01:14.939 --> 00:01:16.267
+One rule matters most.
+
+00:01:16.967 --> 00:01:20.710
+The model decides what Nora wants, but it does not decide the numbers.
+
+00:01:21.410 --> 00:01:24.259
+Your code reads the amount and the bill from the text.
+
+00:01:24.959 --> 00:01:28.891
+In one test, the model changed a bill number from three digits to four.
+
+00:01:29.591 --> 00:01:34.130
+We sent ninety-six recorded texts through this loop, and no payment had a wrong value.
+
+00:01:34.830 --> 00:01:38.251
+The tools and the checks see only text, so test them as text.
+
+00:01:40.451 --> 00:01:41.758
+Nora stops speaking.
+
+00:01:42.458 --> 00:01:44.198
+Then she hears nothing for a moment.
+
+00:01:44.898 --> 00:01:45.357
+Why?
+
+00:01:46.057 --> 00:01:47.886
+Four waits come one after another.
+
+00:01:48.586 --> 00:01:51.475
+The agent waits for silence, to know that she is done.
+
+00:01:52.175 --> 00:01:55.365
+In the lab, that is zero point eight seconds.
+
+00:01:56.065 --> 00:01:57.939
+Then it writes her words down.
+
+00:01:58.639 --> 00:01:59.765
+Then the model answers.
+
+00:02:00.465 --> 00:02:01.854
+Then the voice is made.
+
+00:02:04.054 --> 00:02:08.659
+For a long answer, all of this took almost four seconds on our test Mac.
+
+00:02:09.359 --> 00:02:12.836
+Between two persons, the gap is about a fifth of a second.
+
+00:02:13.536 --> 00:02:14.943
+One change helps a lot.
+
+00:02:15.643 --> 00:02:17.241
+Do not wait for the full answer.
+
+00:02:17.941 --> 00:02:21.000
+Speak the first sentence, while the model writes the next one.
+
+00:02:21.700 --> 00:02:24.063
+The wait went down to two point six seconds.
+
+00:02:26.263 --> 00:02:29.793
+You can also make the first pause shorter, but this has a price.
+
+00:02:30.493 --> 00:02:32.985
+A caller who stops to think is cut off.
+
+00:02:33.685 --> 00:02:36.936
+In our test, the agent heard only: I want to pay.
+
+00:02:37.636 --> 00:02:41.334
+The caller waits for the first sentence, and not for the last one.
+
+00:02:43.534 --> 00:02:44.953
+Now the wrong amount.
+
+00:02:45.653 --> 00:02:48.425
+We tested payment requests with synthetic voices.
+
+00:02:49.125 --> 00:02:52.582
+The calls came from a quiet room, a phone line and a loud street.
+
+00:02:53.282 --> 00:02:54.829
+Pause, and make a guess.
+
+00:02:57.829 --> 00:03:01.098
+What breaks the amount: the noise, or the way that the caller says it?
+
+00:03:03.298 --> 00:03:05.110
+It is the way that the caller says it.
+
+00:03:05.810 --> 00:03:10.964
+The long form, with the words dollars and cents, was right each time, also on the loud street.
+
+00:03:11.664 --> 00:03:14.892
+The short form failed in twenty-nine of forty-eight tests.
+
+00:03:15.592 --> 00:03:18.099
+Nothing in the sound says where the cents begin.
+
+00:03:20.299 --> 00:03:21.531
+The bill number is different.
+
+00:03:22.231 --> 00:03:27.351
+Noise breaks it, because each digit is a short word, and no other word helps.
+
+00:03:28.051 --> 00:03:29.394
+Some errors are safe.
+
+00:03:30.094 --> 00:03:34.004
+If a bill number has a letter in it, your code sees that and asks again.
+
+00:03:34.704 --> 00:03:38.263
+The dangerous error is a value that looks good, such as eight thousand dollars.
+
+00:03:38.963 --> 00:03:40.570
+So make the rules strict.
+
+00:03:41.270 --> 00:03:44.054
+A strict form turns many wrong values into a question.
+
+00:03:46.254 --> 00:03:48.125
+Who finds a wrong amount that looks good?
+
+00:03:48.825 --> 00:03:49.864
+First, the records.
+
+00:03:50.564 --> 00:03:54.437
+Nora's bill is only eighty dollars, so eight thousand cannot be right.
+
+00:03:55.137 --> 00:03:57.539
+The code asks her again, and she loses no money.
+
+00:03:58.239 --> 00:04:00.519
+But the records do not find everything.
+
+00:04:01.219 --> 00:04:03.613
+Sam wants to pay forty dollars and ninety-seven cents.
+
+00:04:04.313 --> 00:04:06.275
+The text says fourteen ninety-seven.
+
+00:04:06.975 --> 00:04:09.611
+That is less than the bill, so it looks possible.
+
+00:04:10.311 --> 00:04:11.701
+Only Sam can hear this error.
+
+00:04:13.901 --> 00:04:16.030
+Rosa has the same problem in her kitchen.
+
+00:04:16.730 --> 00:04:20.154
+The waiter says table nine, but she writes down table five.
+
+00:04:20.854 --> 00:04:23.619
+Table five is a real table, so the note looks right.
+
+00:04:24.319 --> 00:04:28.318
+Only the waiter can find this error, so she reads the note back to him.
+
+00:04:29.018 --> 00:04:33.091
+The note is like the text, and the cook is like the code that pays.
+
+00:04:33.791 --> 00:04:36.116
+Rosa can also hear doubt in a voice.
+
+00:04:36.816 --> 00:04:40.923
+Your agent has only the text, so your code needs a clear rule.
+
+00:04:43.123 --> 00:04:46.660
+So the agent reads the values back, and it waits for a yes.
+
+00:04:47.360 --> 00:04:51.343
+Your code writes this sentence, from the same values that it will pay.
+
+00:04:52.043 --> 00:04:55.283
+If the model writes it, it can say one amount and send another.
+
+00:04:55.983 --> 00:04:58.250
+A corrected amount needs a new yes.
+
+00:05:00.450 --> 00:05:03.616
+We compared the rules on one hundred and forty-four recorded requests.
+
+00:05:04.316 --> 00:05:06.710
+With no check, six payments were wrong.
+
+00:05:07.410 --> 00:05:10.823
+With both checks, none were wrong, and more payments were complete.
+
+00:05:11.523 --> 00:05:14.372
+A reply that is not a clear yes is a no.
+
+00:05:16.572 --> 00:05:18.925
+The agent reads Nora's payment back.
+
+00:05:19.625 --> 00:05:22.537
+She says yes in the middle, before she hears the bill number.
+
+00:05:23.237 --> 00:05:24.408
+Does that yes count?
+
+00:05:25.108 --> 00:05:25.955
+It does not.
+
+00:05:26.655 --> 00:05:29.060
+She said yes to something that she did not hear.
+
+00:05:29.760 --> 00:05:32.726
+So the agent reads the values again, and it waits.
+
+00:05:34.926 --> 00:05:37.542
+The agent must also stop when a person speaks.
+
+00:05:38.242 --> 00:05:39.777
+But a cough is also a sound.
+
+00:05:40.477 --> 00:05:44.047
+In the lab, the agent stops after two hundred milliseconds of sound.
+
+00:05:44.747 --> 00:05:47.438
+The cough is shorter, so the agent goes on.
+
+00:05:48.138 --> 00:05:51.075
+The words "no, wait" are longer, so it stops.
+
+00:05:53.275 --> 00:05:55.580
+The model also keeps a history of the call.
+
+00:05:56.280 --> 00:06:00.731
+If Nora heard only one of three phrases, keep only that one in it.
+
+00:06:01.431 --> 00:06:04.197
+If not, the model thinks that she knows the rest.
+
+00:06:04.897 --> 00:06:07.536
+A yes belongs to the values that the caller heard.
+
+00:06:09.736 --> 00:06:12.038
+How do you stop a wrong amount that looks right?
+
+00:06:12.738 --> 00:06:17.456
+Your code checks the records, reads the values back, and waits for a clear yes.
+
+00:06:18.156 --> 00:06:20.775
+Let code read the numbers, and never the model.
+
+00:06:21.475 --> 00:06:23.202
+Speak the first sentence early.
+
+00:06:23.902 --> 00:06:26.843
+Ask again when a value does not fit the strict form.
+
+00:06:27.543 --> 00:06:30.701
+And count a yes only for the words that the caller heard.
+
+00:06:32.901 --> 00:06:35.028
+Now go to the lab on the page.
+
+00:06:35.728 --> 00:06:39.804
+Be the caller with a keyboard, and try to pay without a clear yes.

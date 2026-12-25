@@ -1,0 +1,326 @@
+{
+ "slug": "w04d4-concept",
+ "lesson": "w04d4",
+ "title": "Context engineering",
+ "claim": "The model knows only the text of this call. Choose the few pages that this question needs, shorten the chat, put the question last, and count each part.",
+ "idea": "The folder for a substitute teacher comes one time, in two steps near the start. After that, the story is only the work of Grace, a developer: one wrong answer of the support chat, from the issue to the repair, then the same fault in her coding assistant.",
+ "map": [
+  [
+   "The model",
+   "The substitute teacher"
+  ],
+  [
+   "The context of one call",
+   "The folder on the desk"
+  ],
+  [
+   "The code that builds the context",
+   "The teacher who fills the folder"
+  ],
+  [
+   "The old rule in the manual",
+   "The old timetable"
+  ],
+  [
+   "The question, last",
+   "The task for the first hour, the last sheet"
+  ]
+ ],
+ "limits": [
+  "The folder is in steps 3 and 4, and step 5 looks back at it in one sentence. All other steps show software.",
+  "The ten answers are from a small model on a laptop (qwen3.5:4b), ten tries for each text, with a manual that we wrote for the test. The app, the issue, the code and the log are examples."
+ ],
+ "poster": "11.6",
+ "say": {},
+ "fine": [
+  "morning",
+  "sports",
+  "evening",
+  "thing",
+  "nothing",
+  "something",
+  "string",
+  "building",
+  "meaning",
+  "during",
+  "engineering",
+  "coding"
+ ],
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "job": [
+   9,
+   15
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "where": [
+   2,
+   14,
+   15
+  ],
+  "hard": {
+   "two rules in one text": [
+    6
+   ],
+   "why a long text hides a line": [
+    7
+   ],
+   "what stays of a long chat": [
+    10
+   ],
+   "why the order matters": [
+    11
+   ],
+   "how to see a wrong context": [
+    14
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
+ "steps": [
+  {
+   "title": "The right line under the pile",
+   "picture": "A customer asks for the late fee. Page after page falls on the one right page, and an old page lands on top. The answer is wrong. Then the extra pages go away.",
+   "open": {
+    "problem": "The same model gives a wrong answer when your code sends too much text, or old text.",
+    "topic": "Context engineering",
+    "promise": "You learn to pick the right pages, to shorten a long chat, and to see a mistake early."
+   },
+   "lines": [
+    "A customer asks your support app for the late fee, and gets the right answer: twenty-five dollars.",
+    "An AI model writes the answers, and now your code sends it more text: the whole manual.",
+    "The right page is still there, but an old page is there too, with the fee of last year.",
+    "Now the app says thirty-five dollars. It sounds sure, it is wrong, and your customer is angry.",
+    "The model is still the same. Only the text that your code sends to it changed.",
+    "All this text is the context, and to choose it well is called context engineering.",
+    "In this video, you learn to pick the right pages, shorten a long chat, and find a mistake early."
+   ]
+  },
+  {
+   "title": "The fee of last year",
+   "picture": "Grace, the issue on GitHub, and the support chat with the wrong answer next to the statement of the customer.",
+   "lines": [
+    "Grace is a developer, and her team builds such an app for bills.",
+    "This morning, the same problem waits for her as an issue on GitHub.",
+    "The chat said thirty-five dollars, but the statement of the customer says twenty-five.",
+    "Last month, the same question got the right answer."
+   ]
+  },
+  {
+   "title": "One line of code changed",
+   "picture": "The code that builds the text of a call, with the changed line. At the right, the text itself: four blocks, and then the full manual.",
+   "lines": [
+    "So Grace opens the code that talks to the model.",
+    "The model does not know the rules of her company.",
+    "So for each question, the code builds one long text and sends it to the model: this is a call.",
+    "The text has instructions, some help pages, the chat until now, and the question.",
+    "Last month, a teammate changed one line of this code.",
+    "Before, the code added only the help pages that match the question.",
+    "Now it adds the full manual each time, so that no rule can be missing."
+   ]
+  },
+  {
+   "title": "A folder for a substitute teacher",
+   "picture": "A classroom. The substitute sits at the desk with a thick folder. At the right the two timetables.",
+   "lines": [
+    "A school has the same problem when a teacher is away for one day.",
+    "A substitute comes, and he does not know this class.",
+    "So the teacher leaves a folder on the desk for him.",
+    "In the morning, he has only five minutes to read it.",
+    "But to be safe, the folder has everything in it: all plans of the year, and an old timetable.",
+    "The substitute finds the old timetable first, and he takes the class to the gym at the wrong time."
+   ]
+  },
+  {
+   "title": "A thin folder works better",
+   "picture": "The folder gets five sheets, one after the other. The old timetable goes into the paper bin. At the end: the folder is the text of one call.",
+   "lines": [
+    "The next time, the teacher asks: what does he need for this one day?",
+    "First the class rules, because they are always the same.",
+    "Then the new timetable, three pages of the book, and half a page about last week.",
+    "The task for the first hour comes last.",
+    "The old timetable goes into the paper bin.",
+    "Now the substitute can read all of it in five minutes, and the day goes well.",
+    "The model is like him: it knows only the text that your code sends in this call."
+   ]
+  },
+  {
+   "title": "Two rules for one fee",
+   "picture": "The manual as a field of small pages with two marked ones: $35 and $25. Under it, the ten answers of the real test.",
+   "lines": [
+    "The full manual is like the thick folder: it has two rules for one fee.",
+    "One page has the fee of last year, and another page has the new one.",
+    "We made a manual like this, and we asked a small model ten times.",
+    "Six answers gave the old fee, and only four gave the right one.",
+    "The old page even names its year, but the model does not know the date of today.",
+    "It sees two rules, and nothing says which one is true now."
+   ]
+  },
+  {
+   "title": "More text, less attention",
+   "picture": "A bar of attention with a fixed length. First 5 tokens share it, then 60, and the part of the important one gets thin. Under it, ten real tries with a long manual.",
+   "lines": [
+    "A long text has a second problem, also when each page in it is true.",
+    "The model reads a text as tokens: small pieces, often only a part of a word.",
+    "For each word of its answer, it divides its attention over all the tokens.",
+    "The attention has a fixed total, so with more tokens, each one gets a smaller part.",
+    "So in a long text, the model misses the right line more often.",
+    "We took out the old page, and the full manual still gave one wrong fee in ten tries.",
+    "And you pay for each token, with each question."
+   ]
+  },
+  {
+   "title": "The name of this work",
+   "picture": "At the left, the text of one call, with the name context. At the right, four cards with numbers: choose, shorten, order, count.",
+   "lines": [
+    "So the text of a call needs a plan, and this work has a name: context engineering.",
+    "The context is all the text that the model gets in one call.",
+    "Your code fills it again for each question, and this work has four parts.",
+    "Choose the pages that this question needs.",
+    "Shorten the old part of the chat.",
+    "Put all the parts in a good order.",
+    "And count each part, so that you see when it grows."
+   ]
+  },
+  {
+   "title": "First, choose the pages",
+   "picture": "The manual as a field of 338 small pages. The search marks three of them, and they go into the context. The old page gets a cross.",
+   "lines": [
+    "Now Grace repairs the text for this question, one part at a time.",
+    "First, choose: her code searches the manual for the pages that match the question.",
+    "The manual has more than three hundred pages, and only three of them go into the context.",
+    "Then she deletes the old fee page in the manual itself.",
+    "A search can also find an old page, so you must repair a wrong document at its source."
+   ]
+  },
+  {
+   "title": "Then, shorten the chat",
+   "picture": "The chat as 32 small bubbles. The last 4 stay. The older 28 become a card with four lines. Under it, two bars: 470 and 91 tokens.",
+   "lines": [
+    "Next, the chat: this customer and the app wrote thirty-two messages.",
+    "The last four stay word for word, because the question belongs to them.",
+    "For the older ones, a model writes a short summary.",
+    "The instruction says: keep each date, each amount and each number exactly.",
+    "So four hundred seventy tokens become ninety-one.",
+    "The full chat stays in the database, and the app can look there for a detail."
+   ]
+  },
+  {
+   "title": "The question goes last",
+   "picture": "The blocks go into their order, from top to bottom. At the right, two cards: better answers, lower cost.",
+   "lines": [
+    "Now the order: the instructions go first, because they are the same each time.",
+    "Then the pages, the summary, and the last messages.",
+    "The question goes last, close to the answer.",
+    "Anthropic, the company behind Claude, tested this with long documents.",
+    "With the question at the end, the answers were up to thirty percent better.",
+    "And the server can keep its work on a start that is always the same, so each call costs less."
+   ]
+  },
+  {
+   "title": "The same question again",
+   "picture": "The terminal of the test: before and after, ten boxes each, and the two bars, 41,136 and 519 tokens. At the right the pull request and the closed issue.",
+   "lines": [
+    "Does it work? Grace asks the question ten times, before and after the repair.",
+    "With the full manual, four of ten answers were right.",
+    "With the new context, all ten say twenty-five dollars.",
+    "The old text had about forty-one thousand tokens, and the new one has five hundred nineteen.",
+    "She sends her change to the team as a pull request, a page that shows the new code.",
+    "A teammate says yes, and the issue is closed.",
+    "The model is the same, and only the text around the question changed."
+   ]
+  },
+  {
+   "title": "Too little is a fault too",
+   "picture": "The context without the fee page. Ten boxes: nine say that the text does not have it, one makes up a fee. Then the tool that searches the manual.",
+   "lines": [
+    "But do not take out too much.",
+    "In our test, we removed the new fee page too, and asked ten times more.",
+    "Nine answers said that the text does not give the amount.",
+    "But one answer made up a fee: five percent of the bill.",
+    "The model cannot get a missing page by itself.",
+    "It can look for the page only if you give it a tool, such as a search in the manual."
+   ]
+  },
+  {
+   "title": "Count each part",
+   "picture": "A log as a table: one row for each day, one column for each part. The pages jump over the limit, and a warning comes.",
+   "lines": [
+    "How can you see such a fault before your customers do?",
+    "Count the tokens of each part, and write the numbers to a log file.",
+    "On most days, the pages have about three hundred tokens.",
+    "On the day when someone changes the code, the pages jump to forty thousand.",
+    "Give each part a limit, and let the program warn you when a part is over it.",
+    "A rough count is enough: one token is about four letters of English text."
+   ]
+  },
+  {
+   "title": "Your coding assistant has a context too",
+   "picture": "At the left the terminal with Claude Code, first try and second try. At the right what is in its context: rules file, chat, files, results.",
+   "lines": [
+    "The same fault can hit your own work, when an assistant writes code with you.",
+    "Grace asks Claude Code to add a page to the app, and it copies an old way to write code.",
+    "Why? Its context has her project rules, the chat, the files that it opened, and command results.",
+    "One of these files is an old guide, and it disagrees with her project rules.",
+    "The documentation says: when two instructions disagree, Claude may pick any one of them.",
+    "So she deletes the old guide, and keeps her project rules short and up to date.",
+    "Then she starts a new chat, names the two files that matter, and asks again.",
+    "Now the context has one rule, and the code of the new page follows it."
+   ]
+  },
+  {
+   "title": "When do you need this?",
+   "picture": "Three questions from top to bottom, and the best choice for each one at the right.",
+   "lines": [
+    "How much of this work do you need? Three questions tell you.",
+    "Is the text short, and is it the same for each question?",
+    "If yes, write good instructions, and you need nothing more.",
+    "Do pages, messages or results change with each question?",
+    "If yes, your code must choose, shorten, order and count.",
+    "Does one task run for an hour, with a text that grows at each step?",
+    "If yes, let a summary replace the old steps, and let the model write notes to a file."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, four things not to do, each with its reason.",
+   "lines": [
+    "These rules help you each time you build a context.",
+    "When an answer is wrong, read the full text that the model got, because the fault is often there.",
+    "Repair a wrong page at its source, or it comes back with the next question.",
+    "Put the parts that stay the same first, and the question last.",
+    "Give each part a limit, and write its size to your log.",
+    "Do not send everything to be safe, because more text can hide the right line.",
+    "Do not put the time or a name at the top, because then the start is new in each call.",
+    "Do not trust a summary for an exact amount, because it can lose one: look in the full chat.",
+    "And do not cut the fact that answers the question, because the model can make one up."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The sources at the left, the code of Grace in the middle, the context with its five blocks, the model and the answer. Under it, three things to do today.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "Your code chooses a few pages, and shortens the chat.",
+    "It puts the instructions first and the question last, and it counts each part.",
+    "The model reads only this context, and then it answers.",
+    "Now take one bad answer of your own program.",
+    "Print the full text that the model got, and read it from the first line to the last.",
+    "Take out what this question does not need, and ask again."
+   ]
+  }
+ ]
+}
