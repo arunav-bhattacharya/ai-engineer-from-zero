@@ -3,22 +3,41 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d9.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One message, two jobs",
+   "title": "Why a team",
    "beats": [
     {
-     "text": "In one message, Nina asks for the late fee and wants to pay her power bill."
+     "text": "One customer asks for two things: the late fee, and a payment."
     },
     {
-     "text": "The coordinator sends the fee to the help agent, and the bill to the billing agent."
+     "text": "The help agent reads the docs, and it has no tool that pays."
     },
     {
-     "text": "Only billing can pay, and each payment waits until Nina says yes."
+     "text": "The billing agent can pay, and it never reads the docs."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Split this job by permission. Only billing holds the payment tool."
+    "Split this job by permission."
+   ]
+  },
+  {
+   "title": "One message, two jobs",
+   "beats": [
+    {
+     "text": "The coordinator gives the first ticket to the help agent."
+    },
+    {
+     "text": "The next ticket goes to the billing agent."
+    },
+    {
+     "text": "Billing wants to pay, and the run waits for a yes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "One ticket at a time. Then you can follow each step."
    ]
   },
   {
@@ -28,10 +47,10 @@
      "text": "All agents read one shared state, and each key in it has one owner."
     },
     {
-     "text": "The coordinator writes the ticket and the answer, and each worker adds one note."
+     "text": "The coordinator owns the ticket and the answer, and each worker adds one note."
     },
     {
-     "text": "Billing keeps its own messages private, and the coordinator never reads them."
+     "text": "Billing keeps its own messages private."
     }
    ],
    "rule": [
@@ -44,15 +63,13 @@
    "title": "The ticket steers the worker",
    "beats": [
     {
-     "text": "Our first tickets told billing to get a yes from Nina."
+     "text": "The first tickets told billing to get a yes from the customer."
     },
     {
-     "text": "So billing asked her in text, and only 1 of 5 runs reached the approval.",
-     "say": "So billing asked her in text, and only one of five runs reached the approval."
+     "text": "So billing asked in text, and only 1 of 5 runs reached the approval."
     },
     {
-     "text": "A new line says that the app asks for the yes: now 8 of 10 do.",
-     "say": "A new line says that the app asks for the yes: now eight of ten do."
+     "text": "A new line says that the app asks for the yes: now 8 of 10 do."
     }
    ],
    "rule": [
@@ -65,32 +82,29 @@
    "title": "Limits stop the loops",
    "beats": [
     {
-     "text": "Next, Nina asks to pay a gas bill, but she has no gas bill."
+     "text": "Now the customer asks to pay a gas bill, but no gas bill exists."
     },
     {
      "text": "The coordinator can send this work to billing again and again."
     },
     {
-     "text": "So the code allows only two tickets for one worker, and then it ends the run."
-    },
-    {
-     "text": "But no limit catches a wrong bill, so Nina must read the name before a yes."
+     "text": "The code allows only two tickets for one worker, and then it ends the run."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "LangGraph alone allows more than ten thousand steps. Set your own limits in code."
+    "No limit catches a wrong bill. A person must read the name."
    ]
   },
   {
    "title": "A restart keeps the payment",
    "beats": [
     {
-     "text": "Nina wants to pay her water bill today, and the payment waits for her yes."
+     "text": "A payment of the water bill waits for a yes."
     },
     {
-     "text": "Now the app restarts, but a checkpointer saved each step under a thread id."
+     "text": "Now the app restarts, but a checkpointer saved each step."
     },
     {
      "text": "With the same thread id, the payment waits again, and one yes pays it one time."
@@ -103,7 +117,7 @@
    ]
   },
   {
-   "title": "When one agent is enough",
+   "title": "When to use a team",
    "beats": [
     {
      "text": "For the late fee alone, the help agent needs four model calls."
@@ -112,13 +126,32 @@
      "text": "The team needs two more, because the coordinator routes and answers."
     },
     {
-     "text": "So this split does not save calls: it pays off because only billing can move money."
+     "text": "So the split pays off only when one agent must not hold all the tools."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Find an agent that holds a tool that it never needs. Take that tool away."
+    "No split for one long job. Each ticket can lose something."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Give each agent only the tools of its own job."
+    },
+    {
+     "text": "Let the app ask for each payment, and never an agent."
+    },
+    {
+     "text": "And look into the payments table before you say: done."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Find an agent with a tool that it never needs. Take that tool away."
    ]
   }
  ]

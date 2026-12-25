@@ -4,127 +4,162 @@
  ],
  "steps": [
   {
-   "dur": 16.844,
+   "dur": 14.167,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.595,
-     "text": "In one message, Nina asks for the late fee and wants to pay her power bill."
+     "d": 3.998,
+     "text": "One customer asks for two things: the late fee, and a payment."
     },
     {
-     "t": 5.845,
-     "d": 4.54,
-     "text": "The coordinator sends the fee to the help agent, and the bill to the billing agent."
+     "t": 5.248,
+     "d": 3.86,
+     "text": "The help agent reads the docs, and it has no tool that pays."
     },
     {
-     "t": 11.136,
-     "d": 4.408,
-     "text": "Only billing can pay, and each payment waits until Nina says yes."
+     "t": 9.858,
+     "d": 3.009,
+     "text": "The billing agent can pay, and it never reads the docs."
     }
    ]
   },
   {
-   "dur": 15.465,
+   "dur": 10.758,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.207,
+     "d": 2.35,
+     "text": "The coordinator gives the first ticket to the help agent."
+    },
+    {
+     "t": 3.6,
+     "d": 2.148,
+     "text": "The next ticket goes to the billing agent."
+    },
+    {
+     "t": 6.498,
+     "d": 2.96,
+     "text": "Billing wants to pay, and the run waits for a yes."
+    }
+   ]
+  },
+  {
+   "dur": 13.826,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.909,
      "text": "All agents read one shared state, and each key in it has one owner."
     },
     {
-     "t": 5.457,
-     "d": 4.095,
-     "text": "The coordinator writes the ticket and the answer, and each worker adds one note."
+     "t": 5.159,
+     "d": 4.578,
+     "text": "The coordinator owns the ticket and the answer, and each worker adds one note."
     },
     {
-     "t": 10.303,
-     "d": 3.862,
-     "text": "Billing keeps its own messages private, and the coordinator never reads them."
+     "t": 10.487,
+     "d": 2.04,
+     "text": "Billing keeps its own messages private."
     }
    ]
   },
   {
-   "dur": 15.633,
+   "dur": 15.914,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.062,
-     "text": "Our first tickets told billing to get a yes from Nina."
+     "d": 3.403,
+     "text": "The first tickets told billing to get a yes from the customer."
     },
     {
-     "t": 4.312,
-     "d": 4.529,
-     "text": "So billing asked her in text, and only 1 of 5 runs reached the approval."
+     "t": 4.653,
+     "d": 4.729,
+     "text": "So billing asked in text, and only 1 of 5 runs reached the approval."
     },
     {
-     "t": 9.591,
-     "d": 4.742,
+     "t": 10.131,
+     "d": 4.483,
      "text": "A new line says that the app asks for the yes: now 8 of 10 do."
     }
    ]
   },
   {
-   "dur": 20.387,
+   "dur": 14.612,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.206,
-     "text": "Next, Nina asks to pay a gas bill, but she has no gas bill."
+     "d": 3.982,
+     "text": "Now the customer asks to pay a gas bill, but no gas bill exists."
     },
     {
-     "t": 5.456,
-     "d": 3.038,
+     "t": 5.232,
+     "d": 3.389,
      "text": "The coordinator can send this work to billing again and again."
     },
     {
-     "t": 9.244,
-     "d": 4.505,
-     "text": "So the code allows only two tickets for one worker, and then it ends the run."
-    },
-    {
-     "t": 14.498,
-     "d": 4.588,
-     "text": "But no limit catches a wrong bill, so Nina must read the name before a yes."
+     "t": 9.371,
+     "d": 3.941,
+     "text": "The code allows only two tickets for one worker, and then it ends the run."
     }
    ]
   },
   {
-   "dur": 19.208,
+   "dur": 14.145,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.734,
-     "text": "Nina wants to pay her water bill today, and the payment waits for her yes."
+     "d": 2.622,
+     "text": "A payment of the water bill waits for a yes."
     },
     {
-     "t": 5.984,
-     "d": 5.735,
-     "text": "Now the app restarts, but a checkpointer saved each step under a thread id."
+     "t": 3.872,
+     "d": 3.655,
+     "text": "Now the app restarts, but a checkpointer saved each step."
     },
     {
-     "t": 12.469,
-     "d": 5.439,
+     "t": 8.277,
+     "d": 4.568,
      "text": "With the same thread id, the payment waits again, and one yes pays it one time."
     }
    ]
   },
   {
-   "dur": 15.288,
+   "dur": 15.208,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.585,
+     "d": 3.851,
      "text": "For the late fee alone, the help agent needs four model calls."
     },
     {
-     "t": 4.835,
-     "d": 3.565,
+     "t": 5.101,
+     "d": 3.397,
      "text": "The team needs two more, because the coordinator routes and answers."
     },
     {
-     "t": 9.15,
-     "d": 4.838,
-     "text": "So this split does not save calls: it pays off because only billing can move money."
+     "t": 9.248,
+     "d": 4.66,
+     "text": "So the split pays off only when one agent must not hold all the tools."
+    }
+   ]
+  },
+  {
+   "dur": 12.565,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.693,
+     "text": "Give each agent only the tools of its own job."
+    },
+    {
+     "t": 3.943,
+     "d": 3.442,
+     "text": "Let the app ask for each payment, and never an agent."
+    },
+    {
+     "t": 8.135,
+     "d": 3.13,
+     "text": "And look into the payments table before you say: done."
     }
    ]
   }

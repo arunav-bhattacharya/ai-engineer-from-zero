@@ -42,9 +42,9 @@
  ],
  "sections": [
   {
-   "h": "Read to the end first",
+   "h": "The payment that is gone",
    "q": "Each step of the plan looks right. Why does the run stop in the middle?",
-   "body": "One value in the plan has no source, and the app finds that too late. Victor writes to his bill app: \"Cancel my old payment to City Power, and pay this bill from my new account.\" The model writes a plan with six steps.\n\nStep 3 cancels the old payment, and it has no way back. Step 4 reads the balance of the new account, but nobody gave the number of this account. So the run stops there. The old payment is gone, and no new payment exists.\n\nWe gave this request to `qwen3.5:4b` 20 times, and a runner with no check ran each plan:\n\n| Result | Runs |\n|---|---|\n| The old payment was cancelled, and nothing was paid | 17 of 20 |\n| The run failed at the cancel step, and nothing was paid | 3 of 20 |\n\nEach step looks good alone, and `check_plan()` from w08d5 checks each step alone. This problem is between the steps, in the data that one step hands to the next.\n\nA problem found at step 4 comes after step 3 changed data. **Check the whole plan before the first step runs.**\n\nThe lab uses a smaller plan with made-up data and no model. Its four steps are find, balance, propose and notify. Only `propose` changes data: it writes a payment request.",
+   "body": "One value in the plan has no source, and the app finds that too late. These are 20 runs of the same request, with a runner that has no check:\n\n| Result | Runs |\n|---|---|\n| The old payment was cancelled, and nothing was paid | 17 of 20 |\n| The run failed at the cancel step, and nothing was paid | 3 of 20 |\n\n`check_plan()` from w08d5 checks each step alone, so it finds nothing here. The fault is in the data that one step hands to the next.\n\nThe lab uses a smaller plan with made-up data and no model. Its four steps are find, balance, propose and notify. Only `propose` changes data: it writes a payment request.",
    "refs": [
     {
      "title": "Building effective agents: orchestrator-workers (Anthropic Engineering)",
@@ -52,6 +52,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    1,
+    2
+   ],
+   "still": "1.5",
    "try": {
     "title": "Run the starter on seven cases",
     "minutes": 4,
@@ -62,17 +67,24 @@
     ],
     "expect": "The starter passes 2 of 7 cases. In the case `unknown step`, the workers `billing.find_bill`, `accounts.balance` and `payments.propose` run before the failure. A payment request now exists for a plan that cannot finish."
    },
-   "next": "A plan is only text. How does code find a gap in it?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "1.9"
+   "next": "How can code find a gap before anything runs?"
   },
   {
-   "h": "The references connect the steps",
-   "q": "A plan is only text. How does code find a gap in it?",
-   "body": "A reference tells the code where a value comes from. These are three of the six steps that the model wrote for Victor:\n\n```text\ns3  cancel_payment   payment_id = $s2.payment_id\ns4  get_balance      account_id = $input.NEW_ACCOUNT_ID\ns5  pay_bill         bill_id    = $s1.bill_id\n                     amount_usd = $s1.amount_usd\n                     account_id = $input.NEW_ACCOUNT_ID\n```\n\n- `$s2.payment_id` reads the output `payment_id` of step s2.\n- `$input.NEW_ACCOUNT_ID` reads a value that the app gives to the plan. The app has no such value, so the code sees the gap before any step runs.\n\nEach reference is also an arrow from one step to another, and the arrows make a graph. The figure shows the plan of the lab. In the file, `notify` comes first, and it reads from a later step. That is a forward dependency, and the plan is still good. The checker builds the order from the references:\n\n1. Take the first step whose sources are all done.\n2. Add it to the order.\n3. Repeat until no step is left.\n\nThe formal name is a topological sort, and `check.py` uses Kahn's method for it.\n\nGitHub Actions works like this too. Each job lists the jobs that it needs in `jobs.<job_id>.needs` ([workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds)). A job runs only after those jobs succeed, and the jobs can stand in any order in the file.",
+   "h": "Where does each value come from?",
+   "q": "How can code find a gap before anything runs?",
+   "body": "Follow each reference to its source. These are three of the six steps that the model wrote:\n\n```text\ns3  cancel_payment   payment_id = $s2.payment_id\ns4  get_balance      account_id = $input.NEW_ACCOUNT_ID\ns5  pay_bill         bill_id    = $s1.bill_id\n                     amount_usd = $s1.amount_usd\n                     account_id = $input.NEW_ACCOUNT_ID\n```\n\nA reference has two parts, a source and a name. In `$s2.payment_id`, the source is step `s2`, and the name is the output `payment_id`. The source `input` stands for the values that the app gives to the plan.\n\nIn the lab, `Step.refs()` in `flow/spec.py` finds the references of one step. A value that starts with `$` is a reference, and each other value is plain text. For each reference, ask two questions:\n\n1. Does the source exist? It is `input`, or the id of a step in this plan.\n2. Does the source give this name? For a step, look at the outputs of its worker. The worker `accounts.balance` returns `usd`, so `$balance.cents` is a gap too.",
+   "refs": [],
+   "steps": [
+    3,
+    6
+   ],
+   "still": "6.4",
+   "next": "The model wrote the steps in some order. Is it the right one?"
+  },
+  {
+   "h": "The arrows give the order",
+   "q": "The model wrote the steps in some order. Is it the right one?",
+   "body": "Not always, and that is no problem. Build the order from the references, and use the text only when two steps are both free. The figure shows the plan of the lab: `notify` is first in the file, and it reads from a later step. That is a forward dependency, and the plan is still valid.\n\n`check.py` uses Kahn's method, one way to do a topological sort. Python also has this in its standard library, as `graphlib.TopologicalSorter`. Its `static_order()` raises a `CycleError` for a circle, but it does not know your inputs, your workers or your budget.\n\nGitHub Actions works in the same way. Each job lists the jobs that it needs in `jobs.<job_id>.needs`, and the jobs can stand in any order in the file.",
    "refs": [
     {
      "title": "jobs.<job_id>.needs (GitHub Actions docs)",
@@ -80,6 +92,18 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.5",
+   "fig": {
+    "id": "graph",
+    "title": "The references give the order, and the written order does not count",
+    "lead": "The plan from the worked example. Each arrow is one reference.",
+    "caption": "Notify is first in the file and last in the run. Find and balance read only the inputs of the plan.",
+    "why": "The film sorts the six steps of the bill app. This is the smaller plan of the lab, which the reader runs and repairs."
+   },
    "try": {
     "title": "Watch the starter trust the written order",
     "minutes": 3,
@@ -90,24 +114,18 @@
     ],
     "expect": "The starter runs notify first, and notify has no request id yet, so the run stops with no worker run. The plan is fine. Only the order is wrong."
    },
-   "fig": {
-    "id": "graph",
-    "title": "The references give the order, and the written order does not count",
-    "lead": "The plan from the worked example. Each arrow is one reference.",
-    "caption": "Notify is first in the file and last in the run. Find and balance read only the inputs of the plan."
-   },
-   "next": "The code can follow each reference. What does it reject?",
-   "steps": [
-    6,
-    7
-   ],
-   "still": "6.9"
+   "next": "The code can follow each reference. What does it reject?"
   },
   {
    "h": "Four problems, one message",
    "q": "The code can follow each reference. What does it reject?",
-   "body": "The checker in `check.py` rejects four kinds of problem before any worker runs:\n\n| Problem | Example |\n|---|---|\n| Unbound input | A step reads `$input.phone`, and the plan gives no phone. Or it reads `$balance.cents`, and the balance worker returns only `usd`. |\n| Unknown step or worker | A step reads from `approve`, and the plan has no such step. Or it calls a worker that does not exist. |\n| Cycle | Balance reads from notify, notify reads from propose, and propose reads from balance. No order can work. |\n| Excess cost | The plan can cost $0.06, and the budget is $0.05. |\n\nThe check runs before any call, so no measured cost exists yet. It adds the top cost of each call: $0.04 for the billing agent, $0.02 for the message to the user, and $0.00 for plain code.\n\n**Send all problems in one message.** Then the model can correct all of them in one try. We tested this with a plan that had three mistakes, ten times in each way:\n\n| The message to the model | New plans until the check passed |\n|---|---|\n| All problems | 1 in all 10 runs |\n| Only the first problem | 1 in 8 runs, 3 or 4 in the other 2 |\n\nThe message for a cycle names the path: `balance -> notify -> propose -> balance`. A message that says only \"cycle\" leaves the model to guess.",
+   "body": "The checker in `check.py` rejects four kinds of problem. These are its real messages for the plan of the lab:\n\n| Problem | Message |\n|---|---|\n| Unbound input | `step notify reads $input.phone, and the plan has no input phone` |\n| Unknown step | `step notify reads $approve.request_id, and the plan has no step approve` |\n| Cycle | `balance -> notify -> propose -> balance` |\n| Excess cost | `the steps can cost $0.06, and the budget is $0.05` |\n\nNo measured cost exists before the first call. So each worker has a top cost for one call in `flow/workers.py`: $0.04 for the billing agent, $0.02 for the message to the user, and $0.00 for plain code.\n\nA good message for a model has three parts: the step, the reference, and what is missing. A message that says only \"cycle\" leaves the model to guess. Put all problems into one exception, and send them back in one call:\n\n| The message to the model | New plans until the check passed |\n|---|---|\n| All problems | 1 in all 10 runs |\n| Only the first problem | 1 in 8 runs, 3 or 4 in the other 2 |\n\nStop after three new plans. Then a person must look at the request.",
    "refs": [],
+   "steps": [
+    8,
+    10
+   ],
+   "still": "8.7",
    "try": {
     "title": "Break the plan on purpose",
     "minutes": 4,
@@ -118,29 +136,42 @@
     ],
     "expect": "The starter stops at the first step, notify, because it trusts the written order. Your finished checker must report the bad field `cents` before any worker runs."
    },
-   "next": "The check finds the gap. Who gives the value?",
-   "steps": [
-    8,
-    11
-   ],
-   "still": "8.97"
+   "next": "Which bad plans still pass this check?"
   },
   {
-   "h": "What the check cannot know",
-   "q": "The check finds the gap. Who gives the value?",
-   "body": "Only Victor knows the number of his new account. These are the 20 plans from the first part:\n\n| What the plan has | Plans | The check of the four problems |\n|---|---|---|\n| A gap: a reference with no source | 10 | Rejects the plan |\n| No gap, but an invented name such as `new_account` | 10 | Passes the plan |\n\nAn invented name is a plain value, so the check has no reference to follow. We added one rule: the number of an account always comes from a reference. With this rule, the check stopped all 20 plans before step 1. `check.py` does not have the rule, because it depends on your own tools.\n\nNow the app asks Victor for the number and gives it to the plan as an input. Then the plan runs to its end.\n\nThe check sees that a value has a source, but it cannot see that the value is right. In another test, the app also gave the model the user number of Victor. In 15 of 20 plans, the model used it as the account number, and the check found no problem.\n\nSo show the account and the amount to the user, and ask for a yes before the money moves.",
+   "h": "What the check cannot see",
+   "q": "Which bad plans still pass this check?",
+   "body": "A plan passes when each value has a source, also when the value is wrong. These are the 20 plans from the first part:\n\n| What the plan has | Plans | The check of the four problems |\n|---|---|---|\n| A reference with no source | 10 | Rejects the plan |\n| An invented name such as `new_account` | 10 | Passes the plan |\n\nFor each argument of your own tools, decide where its value may come from:\n\n- **Only a reference:** an account number, a payment number, an email address. Plain text there is a fault.\n- **Plain text is fine:** a search word, a language, the text of a message.\n- **Only a yes of the user:** the amount and the account, just before the money moves (w09d4).\n\nThe rule for plain text needs a list of names and one loop:\n\n```python\nREF_ONLY = {\"account_id\", \"payment_id\"}\n\ndef text_problems(plan):\n    return [f\"step {s.id}: {name} must be a reference, not {value!r}\"\n            for s in plan.steps for name, value in s.args.items()\n            if name in REF_ONLY and not str(value).startswith(\"$\")]\n```\n\nFor a plan with an invented name, it gives `step s4: account_id must be a reference, not 'new_account'`. `check.py` in the lab does not have this rule, because it depends on your tools. Our run with the rule stopped all 20 plans.",
    "refs": [],
-   "next": "The plan is good. What if a step gives no answer?",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.4",
+   "next": "Where does the check stand in your code?"
+  },
+  {
+   "h": "The check in your code",
+   "q": "Where does the check stand in your code?",
+   "body": "Put it inside the function that runs plans, so that nobody can forget it. In `flow/run.py`, `run_plan()` calls the checker first, and then it uses the order that the checker returns:\n\n```python\nsteps = checker(plan, workers)     # raises PlanRejected, or returns a safe order\nfor step in steps:\n    ...                            # only here a worker gets a call\n```\n\nThen handle the exception by its kind:\n\n1. A missing input: ask the user, and add the answer to `plan.inputs`.\n2. An unknown step, an unknown worker, a circle or an invented name: send the message to the model. In the new plan, an invented name becomes a reference, and then you can ask the user.\n3. A cost over the budget: ask for a smaller plan, or ask a person for more money.\n\nYour deploy has the same gap. In GitHub Actions, a job can read `needs.build.outputs.tag`. If no job sets this output, you get [an empty string](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts) and no error. So test the value in a first job, before a later job turns the old version off.",
+   "refs": [
+    {
+     "title": "Contexts: a missing property gives an empty string (GitHub Actions docs)",
+     "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts",
+     "kind": "docs"
+    }
+   ],
    "steps": [
     12,
-    13
+    12
    ],
-   "still": "12.97"
+   "still": "12.4",
+   "next": "The plan is good. What if a step gives no answer?"
   },
   {
    "h": "Read first, change later",
    "q": "The plan is good. What if a step gives no answer?",
-   "body": "A plan can pass every check and still wait without end. The app asks the bank for a balance, and no answer comes. Your logs show nothing, because nothing failed.\n\nA handover is the moment that the runner gives a step its inputs and waits for the worker. Give each handover its own time limit. `run.py` wraps each worker call in `asyncio.wait_for` ([asyncio docs](https://docs.python.org/3/library/asyncio-task.html#asyncio.wait_for)). If the time runs out, it cancels the call and raises `HandoverTimeout`. The error names the stalled step and the steps that did not run.\n\nOne limit for the whole run is not enough, because its error does not name the worker to repair.\n\nA time limit does not bring back a cancelled payment. We ran the plan of Victor with a limit of 0.5 seconds and a bank that did not answer, in two orders:\n\n| Order of the steps | When the balance step stops |\n|---|---|\n| As the model wrote it: cancel, then read the balance | The old payment is gone |\n| Read first: read the balance, then cancel | The old payment is still there |\n\nSo put the steps that only read first. The references do not give this order, because the cancel step reads nothing from the balance step. `check.py` does not have this rule. In the lab, propose reads the balance, so no payment request exists when balance stalls.\n\nGitHub Actions also has a limit for each job, `timeout-minutes`, and the default is 360 minutes ([timeout-minutes](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes)). Six hours is good for a build. For a user in a chat, choose a limit in seconds.",
+   "body": "Give each handover its own time limit. A handover is the moment that the runner gives a step its inputs and waits for the worker. `run.py` wraps each worker call in `asyncio.wait_for`. If the time runs out, it cancels the call and raises `HandoverTimeout`, with the silent step and the steps that did not run.\n\nOne limit for the whole run is not enough, because its error does not name the worker to repair. GitHub Actions has a limit for each job too, `timeout-minutes`, and the default is 360 minutes. For a user in a chat, choose a limit in seconds.\n\nA time limit does not bring back a cancelled payment. We ran the plan of the bill app with a limit of 0.5 seconds and a bank that did not answer:\n\n| Order of the steps | When the balance step stops |\n|---|---|\n| As the model wrote it: cancel, then read the balance | The old payment is gone |\n| Read first: read the balance, then cancel | The old payment is still there |\n\nThe references do not give this order, because the cancel step reads nothing from the balance step. So write your own rule for free steps. `check.py` does not have it:\n\n```python\nCHANGES = {\"cancel_payment\", \"pay_bill\"}\n\ndef next_step(left, done, needs):\n    free = [s for s in left if all(n in done for n in needs[s.id])]\n    return min(free, key=lambda s: s.worker in CHANGES)   # False comes before True\n```\n\nThis rule helps only when a step that reads is silent. If `pay_bill` fails after `cancel_payment`, the customer still has no payment. So add one more need: `cancel_payment` waits for `pay_bill`. In our run, the order was then s1, s2, s4, s5, s3, with the cancel step last.\n\nIf a step that changes data runs out of time, its result is unknown. Do not send it a second time. Ask the other system first, or use an idempotency key (w03d5).",
    "refs": [
     {
      "title": "asyncio.wait_for (Python docs)",
@@ -153,6 +184,11 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.5",
    "try": {
     "title": "Find the stalled step",
     "minutes": 3,
@@ -162,18 +198,24 @@
     ],
     "expect": "The case passes. Balance gives no answer in 0.2 seconds, the runner cancels it, and propose does not run. The runner does this part, so it works with the starter too."
    },
-   "next": "The plan ran to its end. Can you use it again?",
-   "steps": [
-    14,
-    15
-   ],
-   "still": "15.97"
+   "next": "When is this work worth it, and can you use a plan again?"
   },
   {
-   "h": "Keep a good plan",
-   "q": "The plan ran to its end. Can you use it again?",
-   "body": "A good plan is text, so you can save it and run it again. For the request of Victor, the model wrote 12 different plans in 20 runs. A new plan took about 5.5 seconds. To load and check a saved plan took less than one millisecond.\n\n`plan_once()` in `run.py` asks the planner only when no saved plan exists. It saves a plan only after the plan passes the checker. The next time, it loads the file, and the model gets no call.\n\nA replay is easy to repeat and to debug, and it has no planning cost. A test or a reviewer can read the file, as the case `replay` in `selfcheck.py` does.\n\nCheck a saved plan again each time it runs. A worker can lose an output, or a budget can drop. We removed the tool that sends the receipt, and the check rejected the saved plan. So `run()` always calls the checker first, for a new plan and for a saved one.\n\nIn w09d5, Temporal replays the recorded reply of each activity. Here, you replay only the plan, and you need no server.",
-   "refs": [],
+   "h": "When to check, and when to use a plan again",
+   "q": "When is this work worth it, and can you use a plan again?",
+   "body": "Check the full plan when a model or a person writes a new list of steps, and one of them changes something. For a fixed order, plain code is better: you know it, and you can test it.\n\nA good plan is text, so you can save it. For one request, the model wrote 12 different plans in 20 runs. A saved plan is always the same:\n\n| | Time |\n|---|---|\n| A new plan from `qwen3.5:4b` | About 5.5 seconds |\n| Load and check a saved plan | Less than 1 millisecond |\n\n`plan_once()` in `run.py` asks the planner only when no saved plan exists, and it saves a plan only after the check. Follow these rules for a saved plan:\n\n- Check it again before each run. We removed the tool that sends the receipt, and the check rejected the saved plan.\n- In a real app, save the names of the inputs and not their values. The file of the lab has values, but they are made up.\n- Keep the file in Git, so that a reviewer sees each change.\n\nIn w09d5, Temporal replays the recorded reply of each activity. Here, you replay only the plan, and you need no server.",
+   "refs": [
+    {
+     "title": "graphlib: operate with graph-like structures (Python docs)",
+     "url": "https://docs.python.org/3/library/graphlib.html",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    14,
+    17
+   ],
+   "still": "15.5",
    "try": {
     "title": "Replay with no model",
     "minutes": 3,
@@ -183,15 +225,10 @@
     ],
     "expect": "PASS. The planner in that case raises an error if anything calls it, so a pass proves that the replay made no model call."
    },
-   "next": "Your code now reads the plan of a model before it runs. A model can also read the work of your team. In w09d15, an event starts a review agent, with no person at the keyboard.",
-   "steps": [
-    16,
-    17
-   ],
-   "still": "16.97"
+   "next": "Your code now reads the plan of a model before it runs. A model can also read the work of your team. In w09d15, an event starts a review agent, with no person at the keyboard."
   }
  ],
- "analogy": "Victor cooks for six guests, and he has a copy of one page from a cookbook. Line four says: add the sauce from page nine, and he does not have page nine. So he reads the page to its end before he cuts the fish. Map it part by part. The recipe is the plan of the model. The cut in the fish is a step with no way back, and the sauce is a value that no step makes. The three hours until the guests come are the budget. The friend who brings the dessert is a worker who may not answer, so Victor sets a time limit. The picture breaks at two points. A printed recipe almost never goes in a circle, and a plan of a model can. Victor also sees that one kilo of salt is wrong, but the check sees only that a value has a source.",
+ "analogy": "Victor has a fish for six guests and one page of a cookbook. Line three says: cut the fish. Line four says: add the sauce from page nine, and he does not have page nine. So he reads the page to its end before he takes the knife. The recipe is the plan of the model, the cut is a step with no way back, and the sauce is a value that no step makes. The picture breaks at one point: Victor knows food, so he sees that one kilo of salt is wrong. The check sees only that a value has a source.",
  "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A planner writes a plan. The checker reads the references as a graph and rejects a bad plan. A good plan runs in a safe order: find and balance, then propose, then notify.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Check the plan, then run it</text><rect class=\"bx\" x=\"8\" y=\"118\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">Plan</text><rect class=\"bxp\" x=\"140\" y=\"118\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"188\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">Checker</text><line class=\"ln\" x1=\"104\" y1=\"140\" x2=\"138\" y2=\"140\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"188\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">bad plan: rejected</text><rect class=\"bxo\" x=\"276\" y=\"58\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"324\" y=\"82.5\" font-size=\"13\" text-anchor=\"middle\">find</text><rect class=\"bxo\" x=\"276\" y=\"182\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"324\" y=\"206.5\" font-size=\"13\" text-anchor=\"middle\">balance</text><line class=\"ln\" x1=\"236\" y1=\"130\" x2=\"274\" y2=\"82\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"236\" y1=\"150\" x2=\"274\" y2=\"200\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"118\" width=\"100\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"462\" y=\"144.5\" font-size=\"13\" text-anchor=\"middle\">propose</text><line class=\"ln\" x1=\"372\" y1=\"80\" x2=\"430\" y2=\"116\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"372\" y1=\"202\" x2=\"430\" y2=\"164\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"232\" width=\"100\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"462\" y=\"256.5\" font-size=\"13\" text-anchor=\"middle\">notify</text><line class=\"lnd\" x1=\"462\" y1=\"162\" x2=\"462\" y2=\"230\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"324\" y=\"146\" font-size=\"11\" text-anchor=\"middle\">a time limit</text><text class=\"ts\" x=\"324\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">on each handover</text></svg>",
  "diagram_caption": "The checker reads the references as a graph. It rejects a bad plan before any worker runs, and it sends a good plan to the runner in a safe order.",
  "worked": {
@@ -287,8 +324,8 @@
   "done_when": "You are done when `uv run python -m flow.selfcheck flow.check` prints 7 of 7 and a rejected plan calls no worker. The stalled replay must also name balance."
  },
  "explain_back": {
-  "prompt": "In 3 or 4 sentences, explain to a teammate why Victor's bill app checks the whole plan before the first step runs. Say what the references give you, and what the check cannot see.",
-  "answer": "The steps hand data to each other, so a gap at step 4 can show up after step 3 already cancelled the old payment. The references form a graph, so the checker can build a safe order. It can also reject a cycle, an unknown step, an unbound input or excess cost before any worker runs. It sees that a value has a source, but not that the value is right, so the app asks Victor before the money moves. Each handover has a time limit, and the steps that only read come first."
+  "prompt": "In 3 or 4 sentences, explain to a teammate why a bill app must check the whole plan before the first step runs. Say what the references give you, and what the check cannot see.",
+  "answer": "The steps hand data to each other, so a gap at step 4 can show up after step 3 already cancelled the old payment. The references form a graph, so the checker can build a safe order. It can also reject a cycle, an unknown step, an unbound input or excess cost before any worker runs. It sees that a value has a source, but not that the value is right, so the app asks the customer before the money moves. Each handover has a time limit, and the steps that only read come first."
  },
  "recap": [
   "Check the whole plan before step 1. Without a check, 17 of 20 runs cancelled the old payment and paid nothing.",
@@ -353,6 +390,10 @@
   {
    "title": "Coroutines and tasks: asyncio.wait_for (Python docs)",
    "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.wait_for"
+  },
+  {
+   "title": "Contexts: a missing property gives an empty string (GitHub Actions docs)",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts"
   }
  ],
  "before": [
@@ -376,77 +417,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a gap in a plan costs a payment",
-   "How a reference shows the source of a value",
+   "Why a plan with good steps can still fail",
+   "How to find a value with no source",
+   "How the references give the order",
    "Which four problems stop a plan",
-   "What only the user knows",
-   "Why the steps that read come first",
-   "How to keep a plan and run it again"
+   "What a check cannot find",
+   "Where the check stands in the code",
+   "Why the steps that read go first",
+   "When to use a saved plan"
   ],
   "steps": [
    {
-    "t": "Read to the end first",
+    "t": "The payment that is gone",
     "sec": 0,
-    "b": "Victor asks his bill app to pay from his new account. The model writes a plan, and step 3 cancels his old payment. Step 4 has no account number, so the app stops and pays nothing.",
+    "b": "A customer asks the bill app to cancel one payment and to make a new one. The model sends back a plan, and the app runs it at once. The cancel order goes to the bank, and the old payment is gone. The next step has no account number, so no new payment goes out.",
     "c": [
      "warn",
      "The trap",
-     "Step 3 has no way back. A gap found at step 4 comes too late."
+     "The fault is between two steps, so a check of one step does not find it."
     ]
    },
    {
-    "t": "The references connect the steps",
+    "t": "Where does each value come from?",
     "sec": 1,
-    "b": "In the plan, each value names the place that it comes from. The payment number comes from step 2, and step 2 is in the plan. The account number comes from the input, but the input is empty.",
+    "b": "The check takes the plan and looks at each reference. The payment number has a source, an earlier step. The account number points to the input, and the input does not have it.",
     "c": [
      "insight",
      "Key idea",
-     "The references also give the order of the steps. The order in the file does not count."
+     "A reference is a promise. The check looks who keeps it."
+    ]
+   },
+   {
+    "t": "The arrows give the order",
+    "sec": 2,
+    "b": "The receipt stands first in the text, but it waits for the payment. The payment waits for the bill, and the bill waits for nothing. So the bill runs first, then the payment, then the receipt.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The text shows one order. The references show the right one."
     ]
    },
    {
     "t": "Four problems, one message",
-    "sec": 2,
-    "b": "So a check in the code reads the full plan before the first step. It looks for a gap, an unknown step, a circle and a high cost. It sends all problems in one message, and the model writes a new plan.",
+    "sec": 3,
+    "b": "The check finds a gap, a circle and a price that is too high. All three go back to the model in one message. The model sends a new plan, and this one passes.",
     "c": [
-     "next",
-     "Rule",
-     "If the check finds a problem, no step runs."
+     "tip",
+     "Tip",
+     "Name the step and the missing thing in each line of the message."
     ]
    },
    {
-    "t": "What the check cannot know",
-    "sec": 3,
-    "b": "But in half of the plans, the model invented a name for the account. One more rule stops these plans, and the app asks Victor for the number. A wrong number can still pass, so Victor says yes before the money moves.",
+    "t": "What the check cannot see",
+    "sec": 4,
+    "b": "The model writes an invented name where the account number must be. The check sees plain text and lets the plan pass. A new rule says that this place needs a reference, and the plan stops.",
     "c": [
      "warn",
-     "The limit",
-     "The check sees that a value has a source. It cannot see that the value is right."
+     "The trap",
+     "A source is no proof that the value is right."
+    ]
+   },
+   {
+    "t": "The check in your code",
+    "sec": 5,
+    "b": "The plan goes from the model to the check, and to no other place. A gap in the input goes to the customer as a question. The answer fills the gap, and only then the tools get their calls.",
+    "c": [
+     "next",
+     "Rule",
+     "Put the check inside the runner, so that nobody can forget it."
     ]
    },
    {
     "t": "Read first, change later",
-    "sec": 4,
-    "b": "Now the plan is good, but the bank gives no answer. A time limit stops the wait, and the error names the step. The plan reads first and cancels later, so the old payment is still there.",
+    "sec": 6,
+    "b": "The app first asks the bank for the balance. The bank is silent, and the time limit stops the run. The cancel order did not go out, so the old payment is safe.",
     "c": [
      "next",
      "Rule",
-     "Read first, change later. Give each step its own time limit."
+     "A step that only reads can stop at no cost."
     ]
    },
    {
-    "t": "Keep a good plan",
-    "sec": 5,
-    "b": "The app saves the good plan, and the next run needs no model. But later, somebody removes the tool that sends the receipt. So the check reads the saved plan again, and it stops the run.",
+    "t": "When to check, and when to use a plan again",
+    "sec": 7,
+    "b": "A good plan goes into a file. The next customer asks for the same thing, and the app takes the file. The model gets no call. The check reads the plan again, because a tool can be gone.",
     "c": [
      "next",
      "Rule",
-     "Save a plan after the check. Check it again before each run."
+     "Check a saved plan each time."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w09d14-concept",
- "lead": "Victor has a new bank account. He asks his bill app to cancel his old payment and to pay from the new account. The app cancels the payment, and then it stops. City Power gets no money."
+ "lead": "A bill app runs the plan of an AI model at once. Step 3 cancels the old payment of a customer, and step 4 has no account number. Now the customer has no payment at all. Victor, the developer, must stop such a plan before step 1."
 }

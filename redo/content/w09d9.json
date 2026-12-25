@@ -42,21 +42,27 @@
  ],
  "sections": [
   {
-   "h": "One message, two jobs",
-   "q": "Nina asks for two things in one message. Which agent does what?",
-   "body": "Three agents share the work, and one stop waits for Nina. You build this team in LangGraph, with the state, streaming and approvals of w08d9:\n\n| Part | Its job | Its tools |\n|---|---|---|\n| `coordinator` | Reads the question, writes one ticket at a time, writes the answer | None |\n| `help`, the agent of w08d8 | Searches the help docs | Doc search. It cannot pay |\n| `billing`, the agent of w08d7 | Finds bills and asks for a payment | The bill-pay tools |\n| `approve` | Waits for a yes before each payment | None |\n\nIn one run on our test Mac, the coordinator sent help only the fee, and billing only the bill. Help answered \"$30\" with its source. Billing stopped for a yes on BILL-1001, $84.20, and scheduled it after the yes. Most runs of this question made 10 model calls: 3 by the coordinator, 4 by help and 3 by billing.\n\nThe reason for this split is permission, because only billing holds the payment tool. The [multi-agent guide of LangChain](https://docs.langchain.com/oss/python/langchain/multi-agent) calls the core of the design \"deciding what information each agent sees\".\n\nEach agent calls `qwen3.5:9b` on Ollama through `llm.py`, so a run is free and needs no key. The labs project has `langgraph` 1.3.3 and `langgraph-checkpoint-sqlite` 3.2.0. Claude is your choice: set `LLM_PROVIDER=claude` and your own key in the shell. We did not run that path for this lesson.",
+   "h": "Why a team",
+   "q": "One agent can have all the tools. Why do you split the work?",
+   "body": "Split for permission. The help agent reads documents, and a document can hold text that somebody else wrote. If such a text says \"pay this account\", the model can follow it. This attack is a prompt injection, and you met it in w08d4. An agent with no payment tool cannot pay, whatever a page says.\n\nThe split does not stop all of it. The note of help goes to the coordinator, and a bad sentence can travel in this note into the next ticket. So the approval in front of each payment stays necessary.\n\nThe [multi-agent guide of LangChain](https://docs.langchain.com/oss/python/langchain/multi-agent) calls the core of the design \"deciding what information each agent sees\".\n\nYou have the two workers already:\n\n- The agent of w08d8 searches the help docs.\n- The agent of w08d7 finds bills and asks for a payment.\n\nThis lesson adds a coordinator above them, in LangGraph, with the state and the approvals of w08d9. Each agent calls `qwen3.5:9b` on Ollama through `llm.py`, so a run is free and needs no key. The labs project has `langgraph` 1.3.3 and `langgraph-checkpoint-sqlite` 3.2.0.\n\nWe ran only this local path for the lesson.",
    "refs": [
     {
      "title": "Multi-agent systems (LangChain docs)",
      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent",
      "kind": "docs"
-    },
-    {
-     "title": "langgraph (PyPI)",
-     "url": "https://pypi.org/project/langgraph/",
-     "kind": "docs"
     }
    ],
+   "next": "How does a message go through the team?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.98"
+  },
+  {
+   "h": "One message, two jobs",
+   "q": "How does a message go through the team?",
+   "body": "Four nodes make the graph in `mas/graph.py`:\n\n| Node | Its job | Its tools |\n|---|---|---|\n| `coordinator` | Writes one ticket at a time, and then the answer | None |\n| `help` | Searches the help docs | Doc search |\n| `billing` | Finds bills and asks for a payment | The bill-pay tools |\n| `approve` | Waits for a yes before each payment | None |\n\nThe coordinator does not call the workers. It returns a `Command`, one value that picks the next node and writes the state:\n\n```python\nreturn Command(goto=\"billing\", update={\"task\": \"Schedule the power bill, BILL-1001 ...\"})\n```\n\nSo control and a task go to another agent. This is called a handoff. A worker hands back in the same way, with `goto=\"coordinator\"`.\n\nThe ten calls of the film divide like this: 3 by the coordinator, 4 by help (choose the search, search, write, check) and 3 by billing (find the bill, ask for the payment, write the note).",
    "try": {
     "title": "Draw the team",
     "minutes": 3,
@@ -71,17 +77,29 @@
      "src": "uv run python -c \"from mas.graph import build_mas; print(build_mas().get_graph().draw_mermaid())\"\n"
     }
    },
+   "refs": [
+    {
+     "title": "langgraph (PyPI)",
+     "url": "https://pypi.org/project/langgraph/",
+     "kind": "docs"
+    },
+    {
+     "title": "Handoffs (LangChain docs)",
+     "url": "https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs",
+     "kind": "docs"
+    }
+   ],
    "next": "How does each agent know what the others did?",
    "steps": [
-    1,
-    7
+    5,
+    5
    ],
-   "still": "3.7"
+   "still": "5.98"
   },
   {
    "h": "Who writes which key",
    "q": "How does each agent know what the others did?",
-   "body": "Every agent reads one state object, `MasState` in `mas/state.py`. The comment next to each key says who writes it and who reads it:\n\n- The coordinator writes `task`, the ticket, and `answer`. Workers never touch them.\n- Each worker adds one note to `notes`. Then control goes back to the coordinator.\n- `billing_msgs` is the private scratchpad of billing. The coordinator never reads it.\n- `user_id` is not in the state. It comes from `config`, the settings that your code passes with each run, so no agent can change it.\n\n**Give every key of the shared state one owner, and keep each scratchpad private.**\n\nSharing has a cost, because the text of one agent becomes input for the next one. In one run on our test Mac, billing ended its note with a question to the user about which bill to pay. The coordinator then put the same question into its answer.\n\nTwo nodes that run in the same step can write the same key. We tried it with a scratch graph and langgraph 1.3.3:\n\n| The key | Result |\n|---|---|\n| A plain list | `InvalidUpdateError`: \"Can receive only one value per step\" |\n| `Annotated[list, operator.add]` | Both writes are in the list |\n\n`history` in `MasState` uses the second form.",
+   "body": "Open `mas/state.py`. The comment next to each key says who writes it and who reads it:\n\n| Key | Written by | Read by |\n|---|---|---|\n| `task`, the ticket | Coordinator | The worker that it picked |\n| `notes` | Each worker adds one | Coordinator |\n| `billing_msgs` | Billing and approve | Billing and approve, private |\n| `answer` | Coordinator | The user |\n\n`user_id` is not in this list. It comes from `config`, the settings that your code passes with each run.\n\n**Give every key of the shared state one owner, and keep each scratchpad private.**\n\nSharing has a cost, because the text of one agent becomes input for the next one. In one run on our test Mac, billing ended its note with a question to the user about which bill to pay. The coordinator then put the same question into its answer.\n\nTwo nodes that run in the same step can write the same key. We tried it with a scratch graph and langgraph 1.3.3:\n\n| The key | Result |\n|---|---|\n| A plain list | `InvalidUpdateError`: \"Can receive only one value per step\" |\n| `Annotated[list, operator.add]` | Both writes are in the list |\n\n`history` in `MasState` uses the second form.",
    "refs": [
     {
      "title": "Graph API: state, reducers and Command (LangGraph docs)",
@@ -109,23 +127,17 @@
      "src": "# w09/peek_state.py: print one thread's shared state, key by key, from the mas/ checkpoints.\n# Run: uv run python w09/peek_state.py demo-1\nimport sqlite3\nimport sys\nfrom pathlib import Path\n\nfrom langgraph.checkpoint.sqlite import SqliteSaver\n\nfrom mas.graph import build_mas\n\nDB = Path(__file__).resolve().parents[1] / \"mas\" / \"mas_checkpoints.db\"\nmas = build_mas(SqliteSaver(sqlite3.connect(DB, check_same_thread=False)))\nconfig = {\"configurable\": {\"thread_id\": sys.argv[1] if len(sys.argv) > 1 else \"demo-1\"}}\nfor key, value in mas.get_state(config).values.items():\n    print(f\"{key:<13} {str(value)[:90]}\")\n"
     }
    },
-   "fig": {
-    "id": "state",
-    "title": "Each key of the shared state has one owner, and the scratchpad of billing stays private",
-    "lead": "`MasState` in `mas/state.py`, key by key.",
-    "caption": "Source: `mas/state.py`. The owners come from the code of each node, not from LangGraph."
-   },
    "next": "What goes wrong when a ticket asks for too much?",
    "steps": [
-    8,
-    9
+    6,
+    6
    ],
-   "still": "8.7"
+   "still": "6.98"
   },
   {
    "h": "The ticket steers the worker",
    "q": "What goes wrong when a ticket asks for too much?",
-   "body": "A ticket that asks for too much can skip the approval. Our first coordinator wrote tickets such as \"present it to the user for approval\". Billing then asked for a yes in text and did not call the payment tool. Only 1 of 5 runs reached the stop. In one run the answer claimed a scheduled payment, and the payments table was empty.\n\nWe added one line to each prompt: the app asks for the yes, so never ask for one. Then 8 of 10 runs reached the stop. In one of the other 2, the coordinator finished after help and claimed a scheduled payment. No billing ticket went out, and the table was empty.\n\nSo write each ticket for only the job of its worker. The ticket is a handoff: it passes control and a task to another agent. In LangGraph, a node returns `Command(goto=\"billing\", update={...})`, one value that picks the next node and writes the state ([Graph API docs](https://docs.langchain.com/oss/python/langgraph/graph-api)).\n\nThree shapes of a team are common:\n\n| Shape | Who picks the next agent |\n|---|---|\n| Supervisor, as in `mas/` | Each worker reports back to the coordinator, which picks the next step |\n| Handoff | An agent passes control straight to another agent, with a tool that returns a `Command` |\n| Swarm | Many agents hand off to each other, and the system keeps the agent that spoke last |\n\n`mas/` builds the supervisor by hand. The prebuilt package `langgraph-supervisor` is at 0.0.31, and its README says: \"We now recommend using the supervisor pattern directly via tools rather than this library\". The [subagents page](https://docs.langchain.com/oss/python/langchain/multi-agent/subagents) says that it \"is no longer actively maintained\".",
+   "body": "Read the ticket first when a worker does something strange. The worker sees nothing else of the conversation. Compare these two tickets for the same job:\n\n| Ticket | What billing did |\n|---|---|\n| \"Find the power bill and present it to the user for approval\" | Asked for a yes in text. No tool call, no payment |\n| \"Schedule BILL-1001 in full on its due date\" | Called `billpay_schedule_payment`, and the app stopped for the yes |\n\nThe new line stands in both prompts, in `mas/coordinator.py` and in `mas/agents.py`. Even with it, one of ten coordinators finished after help and claimed a payment. No billing ticket went out. So look into the table, and never trust the sentence:\n\n```python\nrows = db.execute(\"SELECT * FROM payments WHERE bill_id = ?\", (bill_id,)).fetchall()\nif not rows:\n    answer = \"Your payment is not scheduled yet. Please try again, or ask a person.\"\n```\n\nThree shapes of a team are common:\n\n| Shape | Who picks the next agent |\n|---|---|\n| Supervisor, as in `mas/` | Each worker reports back to the coordinator, which picks the next step |\n| Direct handoff, with no supervisor | An agent passes control straight to another agent, with a tool that returns a `Command` |\n| Swarm | Many agents hand off to each other, and the system keeps the agent that spoke last |\n\n`mas/` builds the supervisor by hand. The prebuilt package `langgraph-supervisor` is at 0.0.31, and its README says: \"We now recommend using the supervisor pattern directly via tools rather than this library\". The [subagents page](https://docs.langchain.com/oss/python/langchain/multi-agent/subagents) says that it \"is no longer actively maintained\".",
    "refs": [
     {
      "title": "Handoffs (LangChain docs)",
@@ -154,23 +166,17 @@
     ],
     "expect": "Two `coordinator route` lines: one sends `help` a ticket about the fee, and one sends `billing` a ticket about the power bill. The prompt shows `APPROVE billpay_schedule_payment` with BILL-1001 and 84.2. The answer gives the $30 fee and says that the payment did not run. On our test Mac a run took 9 to 47 seconds, while other jobs also used the model server. If no prompt comes, run it again on a new thread."
    },
-   "fig": {
-    "id": "tickets",
-    "title": "A ticket that asks for a yes in text skips the stop, and one prompt line brings it back",
-    "lead": "The two-part question, before and after the prompt line.",
-    "caption": "Source: `mas/team_check.py` on our test Mac, with yes at each stop. A run with no stop makes no payment, whatever the answer says."
-   },
    "next": "What stops agents that send the same work again and again?",
    "steps": [
-    10,
-    11
+    7,
+    8
    ],
-   "still": "11.5"
+   "still": "8.98"
   },
   {
    "h": "Limits stop the loops",
    "q": "What stops agents that send the same work again and again?",
-   "body": "Limits in your code stop them, because the model does not stop itself. LangGraph has a recursion limit, but in langgraph 1.3.3 its default is 10,007 steps. `mas/state.py` holds five limits, and each one catches a different fault:\n\n| Limit | What it counts |\n|---|---|\n| `BILLING_STEPS = 6` | Model calls for one billing ticket |\n| `MAX_VISITS = 2` | Tickets for one worker. It stops ping-pong, where the same work goes back and forth |\n| `MAX_HOPS = 4` | Tickets for one question |\n| `MAX_MODEL_CALLS = 16` | Model calls for one question, across all agents |\n| `RECURSION_LIMIT = 40` | Steps of LangGraph. Past it, LangGraph raises `GraphRecursionError` |\n\nThe total budget was 12. Then we counted the router and the checker of help as model calls, and help alone made 4. A two-part question needed 10 calls, so the budget is now 16.\n\nWe ran \"Pay my gas bill\" 10 times for a user who has no gas bill. In 8 runs billing said so, and the run ended. The visit guard ended 1 run. The hop limit ended a ping-pong between billing and help after 16 calls.\n\nNo limit catches a wrong bill. In 3 of 15 earlier runs, billing asked to pay the City Power bill instead. The person at the stop must read the payee and say no.\n\nThe coordinator can also write a bad reply, one that does not fit the `Route` schema. Some replies ran to the cap of 512 tokens with no end. A bad reply now gets one more try. Without that try, 10 of 40 runs ended with \"Sorry, something went wrong\". With it, 2 of 40 did.",
+   "body": "`mas/state.py` holds five limits, and each one catches a different fault:\n\n| Limit | What it counts |\n|---|---|\n| `BILLING_STEPS = 6` | Model calls for one billing ticket |\n| `MAX_VISITS = 2` | Tickets for one worker. It stops ping-pong, where the same work goes back and forth |\n| `MAX_HOPS = 4` | Tickets for one question |\n| `MAX_MODEL_CALLS = 16` | Model calls for one question, across all agents |\n| `RECURSION_LIMIT = 40` | Steps of LangGraph. Past it, LangGraph raises `GraphRecursionError` |\n\nThe total budget was 12. Then we counted all calls inside the help agent, and it alone made 4. A two-part question needed 10 calls, so the budget is now 16.\n\nIn the ten runs of \"Pay my gas bill\", the visit guard ended 1 run. `MAX_HOPS` ended another one after its fourth ticket: the work went to billing, help, billing and help.\n\nA limit must also end the run in a clean way. `finish()` writes a plain answer with the notes so far, and the trace keeps the reason, such as `repeat`. So you can count how often each limit works.\n\nThe coordinator can also write a bad reply, one that does not fit the `Route` schema. Some replies ran to the cap of 512 tokens with no end. A bad reply now gets one more try. Without that try, 10 of 40 runs ended with \"Sorry, something went wrong\". With it, 2 of 40 did.",
    "refs": [
     {
      "title": "Graph API: Command and the recursion limit (LangGraph docs)",
@@ -193,23 +199,17 @@
     ],
     "expect": "If the coordinator sends billing a second ticket, the last trace line is `coordinator finish {'reason': 'repeat'}`, and the answer starts with `Sorry, I could not finish this. What I found so far:`. If the coordinator finishes after one ticket, the line ends with `'reason': 'done'`. Run it again on a new thread to see the other ending."
    },
-   "fig": {
-    "id": "gas",
-    "title": "Most runs for a bill that does not exist end on their own, and the limits end the rest",
-    "lead": "How 10 runs of \"Pay my gas bill\" ended.",
-    "caption": "Source: `mas/team_check.py`, case `gas`, 10 runs on our test Mac. No run of these 10 reached a stop."
-   },
    "next": "What if the app restarts while a payment waits?",
    "steps": [
-    12,
-    14
+    9,
+    10
    ],
-   "still": "14.5"
+   "still": "10.98"
   },
   {
    "h": "A restart keeps the payment",
    "q": "What if the app restarts while a payment waits?",
-   "body": "The payment still waits, if your code saves the state and uses the same thread id. A checkpointer saves the state after each step, under a thread id. `mas/run.py` uses `SqliteSaver` from `langgraph-checkpoint-sqlite`, which keeps the threads in one local file.\n\n| Storage | What the [persistence docs](https://docs.langchain.com/oss/python/langgraph/persistence) say |\n|---|---|\n| In memory | All checkpoints are lost when the process restarts |\n| SQLite | For development |\n| Postgres | For production |\n\nWe tested a restart with \"Pay my water bill in full today\". At the stop, the check closes the saver and opens a new one. In 10 of 10 tries that reached the stop, the next node after the restart was `approve`. After the yes, each try made one payment of BILL-1002, $41.75. One try paid on the due date, not today, so the person at the stop must also read the date.\n\nKeep the approval in its own node. On a resume, LangGraph runs the paused node again from its first line ([interrupts docs](https://docs.langchain.com/oss/python/langgraph/interrupts)). The approve node holds no model call, so the run made only 2 more calls after the yes: the note of billing and the answer.\n\nWe also drove `mas/run.py` like a person: ask, press Ctrl+C at the prompt, start it again. The stop came after 13 seconds, and the thread then had 4 checkpoints. The new process showed the same payment. After the yes, the answer came in 7 seconds, and the table held one payment.",
+   "body": "Compile the graph with a checkpointer, and pass the same thread id again after a restart:\n\n```python\nmas = build_mas(SqliteSaver(connection))\nconfig = {\"configurable\": {\"thread_id\": \"t-water\", \"user_id\": user_id}}\nmas.invoke(Command(resume=\"yes\"), config)      # the run goes on at the approval\n```\n\n| Storage | What the [persistence docs](https://docs.langchain.com/oss/python/langgraph/persistence) say |\n|---|---|\n| In memory | All checkpoints are lost when the process restarts |\n| SQLite | For development |\n| Postgres | For production |\n\nIn our test, \"Pay my water bill in full today\" made one payment of BILL-1002, $41.75, in each of the 10 tries. One try paid on the due date, and not today, so the person must also read the date.\n\nKeep the approval in its own node. On a resume, LangGraph runs the paused node again from its first line ([interrupts docs](https://docs.langchain.com/oss/python/langgraph/interrupts)). This is the start of the node in `mas/agents.py`, with nothing before the stop:\n\n```python\ndef approve(state, config):\n    p = state[\"pending\"]\n    decision = interrupt({\"tool\": p[\"name\"], \"args\": p[\"args\"]})   # stops here, and starts again here\n    if decision == \"yes\":\n        ...                                                        # pay, with exactly these arguments\n```\n\nWe also drove `mas/run.py` like a person: ask, press Ctrl+C at the prompt, start it again. The stop came after 13 seconds, and the thread then had 4 checkpoints. The new process showed the same payment. After the yes, the answer came in 7 seconds, and the table held one payment.",
    "refs": [
     {
      "title": "Persistence (LangGraph docs)",
@@ -233,23 +233,17 @@
     ],
     "expect": "The second start prints `Thread t-water is waiting for an approval.` and the same `APPROVE` line, with no new question. After `yes`, the answer names BILL-1002 and $41.75, and the trace shows `approve approval {'decision': 'yes'}`. The query shows one row for `t-water`. On our test Mac it held 4 checkpoints at the stop and 7 at the end."
    },
-   "fig": {
-    "id": "resume",
-    "title": "After a restart the run waits at approve, and no model call before the stop runs again",
-    "lead": "One try of the restart case, from the stop to the payment.",
-    "caption": "Source: `mas/team_check.py`, case `restart`, on our test Mac. 10 of 10 tries that reached the stop waited at `approve`."
-   },
    "next": "Does every question need this team?",
    "steps": [
-    15,
-    16
+    11,
+    11
    ],
-   "still": "16.6"
+   "still": "11.98"
   },
   {
-   "h": "When one agent is enough",
+   "h": "When to use a team",
    "q": "Does every question need this team?",
-   "body": "A question about the docs does not. We asked for the late fee in two designs on our test Mac:\n\n| Design | Model calls | Time |\n|---|---|---|\n| The help agent alone, 10 runs | 4 in each run | 2 to 11 seconds |\n| The team, 8 of 10 runs | The same 4, plus 2 by the coordinator: one to route and one to answer | 6 to 11 seconds |\n\nFor one docs question, the 2 extra calls buy nothing. As in w09d3, dependent steps also stay with one agent.\n\nHere the split pays for permission: help can never pay. A split pays off when you need one of these:\n\n- Different permissions for each agent, as here.\n- Different teams that own different agents.\n- Fewer tools for each agent, because one agent with many tools picks the wrong one more often.\n\nTemporal makes the same point about child workflows: \"There is no reason to use Child Workflows only for code organization\" ([Temporal docs](https://docs.temporal.io/child-workflows)).\n\nNow look at your own code. Find one agent that holds a tool that it never needs, and take the tool away.",
+   "body": "Count the calls before you split:\n\n| Design | Model calls | Time |\n|---|---|---|\n| The help agent alone, 10 runs | 4 in each run | 2 to 11 seconds |\n| The team, 8 of 10 runs | The same 4, plus 2 by the coordinator: one to route and one to answer | 6 to 11 seconds |\n\nThese cases need a split, or not:\n\n| Your case | Design |\n|---|---|\n| One part reads emails, another one sends money | Two agents, with other tools |\n| Two teams release their agents on their own | One agent for each team |\n| One agent has forty tools and picks the wrong one | Smaller agents with fewer tools |\n| A report in five steps, each from the last one | One agent, as in w09d3 |\n\n",
    "refs": [
     {
      "title": "Against multi-agent setups (Walden Yan, Cognition blog)",
@@ -272,21 +266,33 @@
     ],
     "expect": "`model_calls` is 6. The help agent alone prints 4 lines of those kinds, so the team spent 2 more calls on the same question. Your counts can be different when the model searches twice."
    },
-   "fig": {
-    "id": "split",
-    "title": "For one docs question, the team adds two coordinator calls to the work of help",
-    "lead": "\"How much is the late fee?\" through two designs.",
-    "caption": "Source: 10 runs of `rag_agent/agent.py` and 10 runs of `mas/team_check.py`, case `fee`, on our test Mac."
-   },
+   "next": "Which rules keep the team safe?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.98"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which rules keep the team safe?",
+   "body": "Do this in your project:\n\n1. Write one test for each worker alone, before you connect them. A fault in a team is harder to find.\n2. Bind the approval to the exact arguments. If the amount changes after the yes, ask again.\n3. Log the ticket, the note and the reason of each stop, with the thread id.\n4. Give a run that ends at a limit a next step: a person, or a clear sentence for the customer.\n\nDo not do this:\n\n- Do not send the full chat to each worker. It costs tokens, and it carries bad orders from one agent to the next.\n- Do not use the in-memory checkpointer in production. A restart deletes each approval that waits.\n- Do not add an agent to repair a bad prompt. Correct the ticket first.\n\nThen look at your own code. Find one agent that holds a tool that it never needs, and take the tool away.",
+   "refs": [
+    {
+     "title": "Persistence (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+     "kind": "docs"
+    }
+   ],
    "next": "Two answers in our tests claimed a payment that did not exist. How do you find such a fault, and the agent that made it? In w09d10, you test and debug this team.",
    "steps": [
-    17,
-    20
+    14,
+    15
    ],
-   "still": "19.7"
+   "still": "15.98"
   }
  ],
- "analogy": "The coordinator works like a dispatcher at a repair company. A customer calls, and the dispatcher writes a work ticket and sends one technician. The technician writes a note on the job sheet, and the dispatcher reads it and decides what comes next. A repair that costs money needs the signature of the customer. A house rule says that no technician gets the same job more than twice. \n\nThe dispatcher is the coordinator, and the job sheet is the shared state. The signature is the approval, and the house rule is `MAX_VISITS`. The picture breaks at one point. A technician remembers the last visit. An agent knows only what the ticket and the state give it, and it reads all of that again on each call.",
+ "analogy": "The coordinator works like a dispatcher at a repair company. When a customer calls, the dispatcher writes a work ticket and sends one technician. The technician writes a note on the job sheet, and the dispatcher reads it and decides what comes next. A repair that costs money needs the signature of the customer. A house rule says that no technician gets the same job more than twice. \n\nThe dispatcher is the coordinator, and the job sheet is the shared state. The signature is the approval, and the house rule is `MAX_VISITS`. The picture breaks at one point. A technician remembers the last visit. An agent knows only what the ticket and the state give it, and it reads all of that again on each call.",
  "diagram": "<svg viewBox=\"0 0 520 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The question goes to the coordinator. It sends tickets to the help agent and the billing agent and reads their notes. Billing pauses for your yes or no before it pays. A checkpointer saves every step per thread. The coordinator writes the answer.\"><rect class=\"bx\" x=\"12\" y=\"24\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"64\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxo\" x=\"176\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"246\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Coordinator</text><rect class=\"bx\" x=\"404\" y=\"24\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"456\" y=\"48.5\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"116\" y1=\"44\" x2=\"174\" y2=\"44\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"316\" y1=\"44\" x2=\"402\" y2=\"44\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"359\" y=\"36\" font-size=\"11\" text-anchor=\"middle\">finish</text><rect class=\"bxt\" x=\"96\" y=\"124\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"160\" y=\"148.5\" font-size=\"13\" text-anchor=\"middle\">Help agent</text><rect class=\"bxt\" x=\"268\" y=\"124\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"338\" y=\"148.5\" font-size=\"13\" text-anchor=\"middle\">Billing agent</text><line class=\"ln\" x1=\"196\" y1=\"64\" x2=\"196\" y2=\"122\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"214\" y1=\"124\" x2=\"214\" y2=\"66\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"286\" y1=\"64\" x2=\"286\" y2=\"122\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"304\" y1=\"124\" x2=\"304\" y2=\"66\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"164\" y=\"98\" font-size=\"11\" text-anchor=\"middle\">ticket</text><text class=\"ts\" x=\"332\" y=\"98\" font-size=\"11\" text-anchor=\"middle\">note</text><rect class=\"bxg\" x=\"268\" y=\"214\" width=\"140\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"338\" y=\"238.5\" font-size=\"13\" text-anchor=\"middle\">Your yes or no</text><line class=\"ln\" x1=\"320\" y1=\"164\" x2=\"320\" y2=\"212\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"356\" y1=\"214\" x2=\"356\" y2=\"166\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"292\" y=\"193\" font-size=\"11\" text-anchor=\"middle\">pause</text><text class=\"ts\" x=\"388\" y=\"193\" font-size=\"11\" text-anchor=\"middle\">resume</text><rect class=\"bxp\" x=\"12\" y=\"214\" width=\"220\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"122\" y=\"238.5\" font-size=\"13\" text-anchor=\"middle\">Checkpoint per thread</text><text class=\"ts\" x=\"122\" y=\"272\" font-size=\"11\" text-anchor=\"middle\">every step saved by thread id</text></svg>",
  "diagram_caption": "The coordinator hands out tickets and reads notes. Only billing can pay, after your yes. The checkpointer saves each step under its thread id.",
  "worked": {
@@ -524,7 +530,7 @@
    }
   ]
  },
- "lead": "Nina asks for two things in one message: how much is the late fee, and pay my power bill. One job needs the help docs, the other moves money. An agent that reads docs must never be able to pay.",
+ "lead": "Your app tells a customer that a payment is scheduled, but the payments table is empty. Here, you build a small team of agents in LangGraph, and your code decides who can pay and when to stop.",
  "form": "one-video",
  "video": "w09d9-concept"
 }

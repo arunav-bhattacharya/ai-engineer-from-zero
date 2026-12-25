@@ -1,322 +1,304 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.927
-Victor has a new bank account, so he writes to his bill app.
+00:00:00.800 --> 00:00:06.489
+A customer writes to your bill app: cancel my old payment, and pay this bill from my new account.
 
-00:00:04.627 --> 00:00:08.943
-Cancel my old payment to City Power, and pay this bill from my new account.
+00:00:07.189 --> 00:00:11.894
+An AI model writes a plan with six steps, and your app starts it at once.
 
-00:00:09.643 --> 00:00:13.483
-The language model in the app writes a plan: a list of six steps.
+00:00:12.594 --> 00:00:16.441
+Step three cancels the old payment, and this step has no way back.
 
-00:00:14.183 --> 00:00:17.933
-The app starts to run the plan, and step three cancels the old payment.
+00:00:17.141 --> 00:00:21.459
+But step four needs the number of the new account, and nobody gave this number.
 
-00:00:18.633 --> 00:00:22.797
-Step four needs the number of the new account, and nobody gave this number.
+00:00:22.159 --> 00:00:26.701
+So the app stops in the middle: the old payment is gone, and the bill is not paid.
 
-00:00:23.497 --> 00:00:28.026
-So the app stops: the old payment is gone, and no new payment exists.
+00:00:27.401 --> 00:00:31.914
+You need a plan check: code that reads the full plan before the first step runs.
 
-00:00:28.726 --> 00:00:31.512
-How can the app find this gap before step one?
+00:00:32.614 --> 00:00:37.725
+In this video, you build this check, you find a safe order, and you see what it cannot find.
 
-00:00:33.712 --> 00:00:36.812
-We gave this request to a small model twenty times.
+00:00:39.925 --> 00:00:43.019
+Victor is a developer, and this app is his work.
 
-00:00:37.512 --> 00:00:40.062
-Each time, the app ran the plan with no check.
+00:00:43.719 --> 00:00:47.474
+He gives the request of the customer to the same small model, twenty times.
 
-00:00:40.762 --> 00:00:44.664
-In seventeen runs, the old payment was cancelled, and no new payment came.
+00:00:48.174 --> 00:00:51.763
+In seventeen runs, the old payment is cancelled, and nothing is paid.
 
-00:00:45.364 --> 00:00:47.795
-The other three plans failed at the cancel step.
+00:00:52.463 --> 00:00:56.530
+In the other three, the cancel step fails, and nothing is paid there too.
 
-00:00:48.495 --> 00:00:53.485
-Each step alone looks right: find the bill, cancel the old payment, look at the balance, pay.
+00:00:57.230 --> 00:01:00.516
+Victor looks at one plan, and each step alone looks right.
 
-00:00:54.185 --> 00:00:58.472
-The gap is between the steps: one step needs a value that no other step makes.
+00:01:01.216 --> 00:01:05.165
+The fault is between the steps: one step needs a value that no other step makes.
 
-00:01:00.672 --> 00:01:03.394
+00:01:07.365 --> 00:01:09.586
 Victor knows this problem from his kitchen.
 
-00:01:04.094 --> 00:01:08.175
-On Saturday he cooks for six guests, and he buys an expensive fish.
+00:01:10.286 --> 00:01:15.094
+He has an expensive fish for six guests, and one page of a cookbook from a friend.
 
-00:01:08.875 --> 00:01:11.667
-A friend gave him a copy of one page from a cookbook.
+00:01:15.794 --> 00:01:20.804
+Line three says: cut the fish. Line four says: add the sauce from page nine.
 
-00:01:12.367 --> 00:01:15.558
-If he starts at the first line, he soon cuts the fish into pieces.
+00:01:21.504 --> 00:01:25.185
+He does not have page nine. And nobody can make a cut fish whole again.
 
-00:01:16.258 --> 00:01:19.257
-Then line four says: add the sauce from page nine.
+00:01:25.885 --> 00:01:29.683
+So Victor reads the page to its end first, and then he takes the knife.
 
-00:01:19.957 --> 00:01:22.997
-He has no page nine, so he has no sauce.
+00:01:31.883 --> 00:01:34.325
+Now put the real parts in their places.
 
-00:01:23.697 --> 00:01:25.720
-And nobody can make this fish whole again.
+00:01:35.025 --> 00:01:37.773
+The recipe is the plan that the model writes.
 
-00:01:27.920 --> 00:01:31.781
-So Victor reads the full page first, and he does not touch the fish.
+00:01:38.473 --> 00:01:43.128
+The cut in the fish is the step that cancels the payment: it has no way back.
 
-00:01:32.481 --> 00:01:35.928
-In line four he finds the sauce from page nine.
-
-00:01:36.628 --> 00:01:39.919
-In line five he reads: leave the fish in the fridge for one night.
-
-00:01:40.619 --> 00:01:42.647
-But his guests come in three hours.
-
-00:01:43.347 --> 00:01:46.499
-He finds both problems, and the fish is still whole.
-
-00:01:47.199 --> 00:01:51.115
-So he takes another recipe: it needs one hour, and he has everything for it.
-
-00:01:53.315 --> 00:01:55.817
-The recipe is the plan of the model.
-
-00:01:56.517 --> 00:02:01.604
-The cut in the fish is the step that cancels the payment, because it has no way back.
-
-00:02:02.304 --> 00:02:05.830
+00:01:43.828 --> 00:01:47.474
 The sauce from page nine is a value that no step makes.
 
-00:02:06.530 --> 00:02:08.650
-The three hours are the limit of the plan.
+00:01:48.174 --> 00:01:52.136
+Victor reads to the end before he cuts, and this is the check in your code.
 
-00:02:09.350 --> 00:02:13.250
-And Victor reads to the end before the first cut: that is the check.
+00:01:52.836 --> 00:01:57.394
+One thing is different: Victor knows food, but your code knows only what the plan says.
 
-00:02:13.950 --> 00:02:17.685
-So your code must read the full plan before the first step runs.
+00:01:59.594 --> 00:02:04.094
+Why can code check a plan? Because the plan is only text, before it runs.
 
-00:02:19.885 --> 00:02:21.834
-What does the code look for in a plan?
+00:02:04.794 --> 00:02:08.804
+The model writes each step with the name of a tool and the values for it.
 
-00:02:22.534 --> 00:02:25.324
-These are three steps from the real plan of the model.
+00:02:09.504 --> 00:02:12.644
+Some values are known, and others come from an earlier step.
 
-00:02:26.024 --> 00:02:30.827
-Step three cancels a payment, and it reads the payment number from step two.
+00:02:13.344 --> 00:02:18.264
+Step three says: take the payment number from step two. This pointer is called a reference.
 
-00:02:31.527 --> 00:02:35.093
-Such a pointer is called a reference, and it starts with a dollar sign.
+00:02:18.964 --> 00:02:24.005
+Step four says: take the new account from the input, the values that the app already has.
 
-00:02:35.793 --> 00:02:40.603
-Step four reads the new account from the input: the values that the app already has.
+00:02:24.705 --> 00:02:29.959
+The app has no such value. So the reference points to an empty place, and your code can see it.
 
-00:02:41.303 --> 00:02:45.475
-The app has no such value, so this reference points to an empty place.
+00:02:32.159 --> 00:02:36.540
+So the check asks one question at each step: where does each value come from?
 
-00:02:46.175 --> 00:02:50.411
-Your code sees this gap in the text of the plan, before any step runs.
+00:02:37.240 --> 00:02:41.623
+Step three reads from step two. Step two is in the plan, so this is good.
 
-00:02:52.611 --> 00:02:55.894
-Each reference is also an arrow from one step to another.
+00:02:42.323 --> 00:02:45.470
+Step five reads the bill from step one, and this is good too.
 
-00:02:56.594 --> 00:02:59.868
-The payment needs the bill, and the receipt needs the payment.
+00:02:46.170 --> 00:02:49.570
+Step four reads the new account, and this value has no source.
 
-00:03:00.568 --> 00:03:03.733
-What happens if the model writes the receipt in the first line?
+00:02:50.270 --> 00:02:54.804
+The check says no, and no step runs. The old payment is still there.
 
-00:03:04.433 --> 00:03:07.830
-The plan is still good, because the arrows show the right order.
+00:02:57.004 --> 00:02:59.804
+The arrows show one more thing: the order.
 
-00:03:08.530 --> 00:03:14.067
-Your code takes the first step that has all its values, and then it looks for the next one.
+00:03:00.504 --> 00:03:03.969
+In one of our tests, the model wrote the receipt in the first place.
 
-00:03:14.767 --> 00:03:18.338
-In our test, the receipt moved from the first place to the last place.
+00:03:04.669 --> 00:03:09.161
+The receipt needs the payment, so it cannot be first. But the plan is still good.
 
-00:03:19.038 --> 00:03:21.357
+00:03:09.861 --> 00:03:14.304
+Your code takes the first step that has all its values, and puts it in the new row.
+
+00:03:15.004 --> 00:03:19.291
+Then it looks again, until no step is left. The receipt comes last.
+
+00:03:19.991 --> 00:03:22.215
 The name of this method is topological sort.
 
-00:03:23.557 --> 00:03:25.731
-Our check looks for four problems in a plan.
+00:03:24.415 --> 00:03:28.171
+The check looks for four problems, and each one stops the plan.
 
-00:03:26.431 --> 00:03:30.529
-One: a step reads a value that nobody gives, as in the plan of Victor.
+00:03:28.871 --> 00:03:33.029
+One: a step reads a value that nobody gives, such as the new account.
 
-00:03:31.229 --> 00:03:35.606
-Two: a step reads from another step, but that step is not in the plan.
+00:03:33.729 --> 00:03:37.802
+Two: a step reads from another step, and this step is not in the plan.
 
-00:03:36.306 --> 00:03:39.332
+00:03:38.502 --> 00:03:40.929
 Three: some steps wait for each other in a circle.
 
-00:03:40.032 --> 00:03:42.920
-Four: the plan can cost more than its limit.
+00:03:41.629 --> 00:03:46.750
+Four: the plan costs too much. Each tool has a top price, so your code can add them first.
 
-00:03:43.620 --> 00:03:46.550
-If the check finds one of these problems, no step runs.
+00:03:47.450 --> 00:03:52.241
+Four cents and two cents are six cents. The limit is five, so no step runs.
 
-00:03:48.750 --> 00:03:52.291
-A circle is easy to miss, because each step looks good alone.
+00:03:54.441 --> 00:03:58.220
+The circle is the hardest one to see, because each step looks good alone.
 
-00:03:52.991 --> 00:03:58.704
-Step one waits for step six, step six waits for step five, and step five waits for step one.
+00:03:58.920 --> 00:04:02.943
+The balance waits for the message, the message waits for the payment request.
 
-00:03:59.404 --> 00:04:02.671
-No step can go first, so this plan never starts.
+00:04:03.643 --> 00:04:07.778
+And the payment request waits for the balance. So no step can be first.
 
-00:04:03.371 --> 00:04:07.385
-A printed recipe almost never has a circle, but a model can write one.
+00:04:08.478 --> 00:04:13.217
+Your code finds it this way: it follows the arrows, and it comes back to a step that it knows.
 
-00:04:08.085 --> 00:04:10.964
-We built this plan for a test, and the check found the circle.
+00:04:13.917 --> 00:04:18.439
+The error names the full way, so everybody can see which arrow to change.
 
-00:04:11.664 --> 00:04:16.004
-Its message names each step on the way, so the model knows which arrows to change.
+00:04:20.639 --> 00:04:26.043
+Who corrects a bad plan? The model gets the message of the check, and writes a new plan.
 
-00:04:18.204 --> 00:04:21.160
-Some plans have no gap, but they cost too much.
+00:04:26.743 --> 00:04:29.587
+Do not stop at the first problem. Collect all of them.
 
-00:04:21.860 --> 00:04:25.653
-The fish needs one night in the fridge, and Victor has only three hours.
+00:04:30.287 --> 00:04:34.154
+We tested two messages for a plan with three mistakes, ten times each.
 
-00:04:26.353 --> 00:04:29.928
-He sees that before he starts, because he adds the times on the page.
+00:04:34.854 --> 00:04:38.987
+The first message had all mistakes, and one new plan was enough each time.
 
-00:04:30.628 --> 00:04:35.204
-Your code does the same with money: each tool has a top price for one call.
+00:04:39.687 --> 00:04:44.578
+The second message had only one mistake, and two of the ten runs needed three or four new plans.
 
-00:04:35.904 --> 00:04:40.438
-In our example, two steps use a model, for four cents and two cents at most.
+00:04:46.778 --> 00:04:51.752
+The check has a limit: it sees that a value has a source, but not that the value is right.
 
-00:04:41.138 --> 00:04:46.227
-Together they can cost six cents, but the limit is five, so the check rejects the plan.
+00:04:52.452 --> 00:04:57.857
+In ten of our twenty plans, the model hid the gap: it wrote a name, such as new account.
 
-00:04:48.427 --> 00:04:49.708
-Who corrects a bad plan?
+00:04:58.557 --> 00:05:02.395
+This is a plain text and no reference, so the check found nothing.
 
-00:04:50.408 --> 00:04:54.298
-The check sends a message to the model, and the model writes a new plan.
+00:05:03.095 --> 00:05:09.101
+Victor adds one rule: the number of an account must be a reference. Now all twenty plans stop.
 
-00:04:54.998 --> 00:04:59.890
-We tested this with a plan that has three mistakes, ten times in each way.
+00:05:09.801 --> 00:05:14.025
+In another test, fifteen of twenty plans used the user number as the account number.
 
-00:05:00.590 --> 00:05:05.127
-When the message had all mistakes, one new plan was enough in all ten runs.
+00:05:14.725 --> 00:05:20.029
+No check can find this. So show the account and the amount to the customer, and ask for a yes.
 
-00:05:05.827 --> 00:05:10.820
-When it had only the first mistake, two of the ten runs needed three or four new plans.
+00:05:22.229 --> 00:05:25.766
+Back to the app. Question one: where does the check go?
 
-00:05:11.520 --> 00:05:15.665
-Victor also reads to the last line, and he does not stop at the first problem.
+00:05:26.466 --> 00:05:30.085
+It goes between the model and the first step, and it gets the full plan.
 
-00:05:17.865 --> 00:05:22.222
-One value in this plan only Victor knows: the number of his new account.
+00:05:30.785 --> 00:05:35.936
+Victor writes one function. It collects all problems, and it raises one error at the end.
 
-00:05:22.922 --> 00:05:25.957
-In ten of our twenty plans, the check found a gap.
+00:05:36.636 --> 00:05:40.846
+With the rule for the account number, each of the twenty plans stops before the first step.
 
-00:05:26.657 --> 00:05:31.965
-The other ten plans hid the gap: the model wrote an invented name in place of the number.
+00:05:41.546 --> 00:05:45.619
+Question two: who gives the missing number? The app asks the customer.
 
-00:05:32.665 --> 00:05:36.665
-So we added one rule: the number of an account must come from a reference.
+00:05:46.319 --> 00:05:50.850
+The answer goes into the input. Now the plan has no gap, and it runs to its end.
 
-00:05:37.365 --> 00:05:40.410
-Now the check stopped all twenty plans before the first step.
+00:05:53.050 --> 00:05:56.061
+Question three: what if a step gives no answer?
 
-00:05:41.110 --> 00:05:45.073
-The app asks Victor for the number, and then the plan runs to its end.
+00:05:56.761 --> 00:06:00.687
+Victor sets a time limit for each step: half a second in his test.
 
-00:05:47.273 --> 00:05:51.725
-The check sees that a value has a source, but not that the value is right.
+00:06:01.387 --> 00:06:06.265
+The bank does not send the balance, and the run stops. But the old payment is already gone.
 
-00:05:52.425 --> 00:05:56.170
-In another test, the app gave the model the user number of Victor.
+00:06:06.965 --> 00:06:12.239
+So he adds a rule: when two steps are free to go, the one that only reads goes first.
 
-00:05:56.870 --> 00:06:01.041
-In fifteen of twenty plans, the model used it as the number of his account.
+00:06:12.939 --> 00:06:18.103
+The bank is silent again, and the run stops again. Now the old payment is still there.
 
-00:06:01.741 --> 00:06:05.093
-The check found no problem there, because this value has a source.
+00:06:18.803 --> 00:06:23.204
+But if the payment itself is silent, look at the bank first. Perhaps it went through.
 
-00:06:05.793 --> 00:06:10.343
-If a recipe says one kilo of salt, Victor sees the mistake, because he knows food.
+00:06:23.904 --> 00:06:28.050
+And the cancel step can wait for the new payment. Then the customer always has one.
 
-00:06:11.043 --> 00:06:15.109
-The code does not know that, so ask the user before the money moves.
+00:06:30.250 --> 00:06:32.361
+Question four: how does this stay repaired?
 
-00:06:17.309 --> 00:06:21.955
-Victor has a good recipe for his six guests, but the dessert comes from a friend.
+00:06:33.061 --> 00:06:37.575
+Victor writes a small bad plan for each problem, and a test for each one.
 
-00:06:22.655 --> 00:06:25.646
-At five he calls this friend, and nobody answers.
+00:06:38.275 --> 00:06:40.688
+Each test must stop before a tool gets a call.
 
-00:06:26.346 --> 00:06:27.436
-How long does he wait?
+00:06:41.388 --> 00:06:45.039
+Then he opens a pull request, a page on GitHub that shows his change.
 
-00:06:28.136 --> 00:06:31.618
-Not until seven, because then the guests sit at the table.
+00:06:45.739 --> 00:06:51.170
+A teammate asks: does the check slow the app down? No, it takes less than a millisecond.
 
-00:06:32.318 --> 00:06:36.250
-Victor sets a limit: he waits until six, and then he buys ice cream.
+00:06:51.870 --> 00:06:55.589
+The change goes live. The next customer gets a question, and then the payment.
 
-00:06:36.950 --> 00:06:39.975
-Now his dinner does not depend on one person who does not answer.
+00:06:57.789 --> 00:07:00.739
+When do you need this check? Ask four questions.
 
-00:06:42.175 --> 00:06:46.656
-A step in a plan can also give no answer, and then the app waits without end.
+00:07:01.439 --> 00:07:05.977
+Can a step delete, pay or send something? Then check the full plan first.
 
-00:06:47.356 --> 00:06:51.951
-So give each step a time limit: in our test it was half a second.
+00:07:06.677 --> 00:07:11.773
+Does your deploy turn off the old version? That is a plan too, so check its values first.
 
-00:06:52.651 --> 00:06:57.284
-The bank did not send the balance, so the run stopped, and the error named step four.
+00:07:12.473 --> 00:07:17.529
+Does the plan only read data? Then a check at each step is enough, because nothing gets lost.
 
-00:06:57.984 --> 00:07:00.665
-But step three already cancelled the old payment.
+00:07:18.229 --> 00:07:22.966
+Is the order always the same? Then write it in code, and do not ask a model for a plan.
 
-00:07:01.365 --> 00:07:06.054
-So we changed the order: first the steps that only read, then the steps that change something.
+00:07:25.166 --> 00:07:27.136
+A few rules keep a plan safe.
 
-00:07:06.754 --> 00:07:10.486
-Again the bank did not answer, but now the old payment was still there.
+00:07:27.836 --> 00:07:32.156
+Check the full plan before the first step, because a later check comes too late.
 
-00:07:12.686 --> 00:07:16.050
-A good plan is only text, so the app can save it.
+00:07:32.856 --> 00:07:37.128
+Put the steps that only read first, because they can stop and nothing is lost.
 
-00:07:16.750 --> 00:07:20.761
-For the same request, our model wrote twelve different plans in twenty runs.
+00:07:37.828 --> 00:07:42.519
+Give each step its own time limit, so that the error names the step that is silent.
 
-00:07:21.461 --> 00:07:25.444
-A saved plan is always the same, and it needs no new call to the model.
+00:07:43.219 --> 00:07:47.906
+Do not trust the order in the text, because only the references show what must wait.
 
-00:07:26.144 --> 00:07:31.206
-A new plan took about five and a half seconds, and the saved plan took less than one millisecond.
+00:07:48.606 --> 00:07:52.603
+Do not let the model invent a number. Ask the person who knows it.
 
-00:07:31.906 --> 00:07:34.368
-But check a saved plan again before each run.
+00:07:53.303 --> 00:07:57.294
+Do not run a saved plan without a new check, because a tool can change.
 
-00:07:35.068 --> 00:07:39.579
-We removed the tool that sends the receipt, and the check rejected the saved plan.
+00:07:59.494 --> 00:08:01.581
+Look at the whole picture one more time.
 
-00:07:40.279 --> 00:07:44.853
-Victor keeps his good recipe too, and next time he looks into his fridge first.
+00:08:02.281 --> 00:08:06.016
+The model writes a plan, and the check reads all of it.
 
-00:07:47.053 --> 00:07:50.699
-Now the app of Victor checks the full plan before step one.
+00:08:06.716 --> 00:08:12.112
+A gap, a circle or a price over the limit goes back to the model or to the customer.
 
-00:07:51.399 --> 00:07:56.372
-Each value has a source, no steps wait in a circle, and the cost is under the limit.
+00:08:12.812 --> 00:08:16.652
+Only a good plan starts, and the steps that only read come first.
 
-00:07:57.072 --> 00:08:01.033
-The steps that only read come first, and each step has a time limit.
+00:08:17.352 --> 00:08:20.264
+Now take a plan of your own, for example a deploy.
 
-00:08:01.733 --> 00:08:05.617
-So the app finds a gap while the old payment is still there.
+00:08:20.964 --> 00:08:23.232
+Mark the first step that has no way back.
 
-00:08:06.317 --> 00:08:10.033
-Take a plan of your own, and mark the first step that has no way back.
-
-00:08:10.733 --> 00:08:14.846
-Then ask at each step after it: where does each value come from?
+00:08:23.932 --> 00:08:27.381
+Then ask at each later step: where does each value come from?
