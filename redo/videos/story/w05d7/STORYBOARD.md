@@ -1,233 +1,211 @@
 # Build: first RAG bot, part 2: storyboard
 
-**Claim:** Give the model numbered chunks and strict rules, and print the sources from your own list.
+**Claim:** A model answers well only from the pages that you give it, so your code sends numbered chunks, refuses when nothing fits, and prints the sources from its own list.
 
-**The idea:** The help bot finds the right page piece for Nina, but it has no words. A new receptionist in a hotel does the same job with a binder: he finds the page, he answers from it, he says that he does not know when the page is not there, and he shows the page to the guest.
+**The idea:** Nina has a search, but the model that writes the answer never gets the page that the search found, so it says yes where the page says no. She joins the two halves with one function, gives the model rules and numbered chunks, lets the code refuse first, and prints the sources from her own list. The comparison comes one time: a new receptionist with a binder.
 
 | Real thing | In the story |
 |---|---|
-| The help pages | The binder of the hotel |
-| The search | He finds the right page |
-| The chat model | He says the answer |
-| The refusal | I do not know |
-| The list of sources | He turns the binder to Nina |
+| The help pages | The binder on the counter |
+| The search | He opens the right page |
+| The model | The new receptionist |
+| The source | The page that he shows |
+| The refusal | He says that he does not know |
 
 ## Where the comparison stops
 
-1. A person sees that a binder is old. The bot trusts what the index holds. The video does not go into this.
-2. The scores and the answers are the examples of the page. The words depend on the model.
+1. The hotel is in step 3, and step 4 gives each part its place. All other steps show software.
+2. A receptionist knows when he guesses. A small model does not: in our run it answered the Bitcoin question.
+3. The company and its help pages are the story. The answers, the scores and the test come from real runs of the lab code on our computer (qwen3.5:4b, nomic-embed-text).
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Nina gets no answer | Flat | 30 s |
-| 2 | The second half of the bot | Flat | 23 s |
-| 3 | A binder at the reception | 3D | 29 s |
-| 4 | The answer and its sources | Flat | 18 s |
-| 5 | First, the rules | Flat | 18 s |
-| 6 | Then the numbered chunks | Flat | 33 s |
-| 7 | Nothing is similar enough | Flat | 30 s |
-| 8 | Similar, but no answer | Flat | 25 s |
-| 9 | Not in the binder | 3D | 22 s |
-| 10 | A number is not proof | Flat | 19 s |
-| 11 | She reads the page herself | 3D | 15 s |
-| 12 | Print your own list | Flat | 27 s |
-| 13 | One setting, another model | Flat | 19 s |
-| 14 | The prompt has a limit | Flat | 28 s |
-| 15 | Eight known questions | Flat | 24 s |
-| 16 | A pass is not proof | Flat | 20 s |
-| 17 | Nina can check it | Both | 32 s |
+| 1 | The page that never arrived |  | 35 s |
+| 2 | The first half works |  | 32 s |
+| 3 | A binder at the reception |  | 32 s |
+| 4 | What each part means |  | 20 s |
+| 5 | One function joins the halves |  | 30 s |
+| 6 | What the prompt says |  | 37 s |
+| 7 | The same question again |  | 26 s |
+| 8 | Nothing similar: the code refuses |  | 28 s |
+| 9 | Similar, but no answer |  | 28 s |
+| 10 | A number is not proof |  | 31 s |
+| 11 | The full job: eight questions |  | 35 s |
+| 12 | How many chunks fit |  | 28 s |
+| 13 | When to build such a bot |  | 31 s |
+| 14 | Dos and don’ts |  | 39 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 6:51.
+Total: about 7:44.
 
-### 1. Nina gets no answer
+### 1. The page that never arrived
 
-**Picture:** Nina and the help bot. The search finds a page piece and stops. A model can write, but it also guesses.
+**Picture:** A customer with a phone. At the right a track from the search to the AI model, with a gap in the middle. The card with the right page slides along the track, falls into the gap and turns to clay. The model answers yes, and that is wrong. Then the name of the topic.
 
-1. Nina asks the help bot of her bill app: can I pay with a credit card?
-2. The bot searches its help pages, and it finds the right piece of text.
-3. Then it stops.
-4. The bot can search, but it cannot write.
-5. A language model can write the answer.
-6. But a model also writes an answer when it does not know the facts.
-7. So how does Nina get an answer that she can check?
-8. Keep that question in mind.
+1. A customer asks your help bot: can I pay with a credit card?
+2. The search of the bot finds the right help page, and this page says no.
+3. But the page never reaches the AI model, which writes the answers.
+4. So the model answers from its memory: yes, with a Visa or a Mastercard.
+5. It sounds sure, it is wrong, and now the customer misses a payment.
+6. The cure is a grounded answer: the model writes only from the pages that you give it.
+7. In this video, you connect the two, let the bot refuse, and show its real sources.
 
-### 2. The second half of the bot
+### 2. The first half works
 
-**Picture:** Two halves: the index and the search exist. The chat model comes in and writes the answer.
+**Picture:** Nina at her terminal: the search, four chunks with their scores. The second half of the bot is empty.
 
-1. In the first part of this build, you made the index and the search.
-2. The search returns chunks, which are short pieces of the help pages.
-3. But a chunk is not an answer.
-4. Now you add the second half.
-5. A chat model reads the chunks, and it writes the answer for Nina.
-6. This half runs again for each question.
+1. Nina is a developer, and she builds such a help bot for a company that pays bills.
+2. The first half is ready: her search gets a question, and it finds pieces of the help pages.
+3. Such a piece is a chunk, and its score says how similar it is to the question.
+4. In the terminal, the best chunk has the rule: you cannot pay with another credit card.
+5. But the model does not see this chunk yet.
+6. We asked the model four times with no chunks, and four times it said yes.
 
 ### 3. A binder at the reception
 
-**Picture:** A hotel lobby. Nina, a new receptionist, a binder. He finds the page and answers in a sentence.
+**Picture:** A hotel reception with a binder on the counter. The receptionist finds the page about dogs and shows it. For the cat, he finds no page.
 
-1. Nina knows this job from a hotel.
-2. At the reception she asks: can I bring my dog?
-3. The receptionist is new, and he does not know the rules of the house.
-4. But a thick binder lies on the counter, with all the rules in it.
-5. He finds the right page, he reads it, and he says: yes, small dogs can stay.
-6. Your bot needs the same two jobs: the search finds the page, and the model writes the answer.
+1. A person has the same job in a hotel, where a guest asks: can I bring my dog?
+2. The receptionist is new, and he does not know the rules of the house.
+3. So he opens the binder at the right page, and he reads it before he answers.
+4. He says yes, small dogs can stay, and he shows the page to the guest.
+5. Then the guest asks about a cat, but no page has a word about cats.
+6. He does not guess, and he says that he does not know.
 
-### 4. The answer and its sources
+### 4. What each part means
 
-**Picture:** The function answer() gives two things: the text and the list of chunks.
+**Picture:** A table with four rows: in the hotel, in the bot.
 
-1. Your main function returns two things together.
-2. One is the text of the answer.
-3. The other is the list of chunks that the search found.
-4. Later lessons and tests need the two, so keep this form.
-5. A good bot returns its answer together with its sources.
+1. The binder is your help pages, and the search opens it at the right place.
+2. The receptionist is the model, and he reads the open page before he writes.
+3. The page that he shows is the source.
+4. And his answer about the cat is the refusal: the bot says that it does not know.
 
-### 5. First, the rules
+### 5. One function joins the halves
 
-**Picture:** The prompt as a sheet. The rules come in one after the other, from the real code.
+**Picture:** The track of the opening with a new piece in the gap: the prompt. Chunks travel from the search to the model, and an answer comes back.
 
-1. What does the model get?
-2. First, it gets rules, and they are the same for every question.
-3. Answer only from these chunks.
-4. Name the number of each chunk that you use.
-5. Keep the answer short, because long answers move away from the sources.
+1. Now Nina writes one function with the name answer, and it joins the search and the model.
+2. First, the function calls the search, and it gets the chunks.
+3. Then it puts the chunks and the question into one prompt, the text for the model.
+4. The model reads this prompt, and it writes the answer.
+5. The function returns two things: the text of the answer, and the list of the chunks.
+6. Keep the two together, because your page and your tests need this list.
 
-### 6. Then the numbered chunks
+### 6. What the prompt says
 
-**Picture:** The real prompt: the number, the page, the text, and the question last. Then the exact refusal sentence.
+**Picture:** The prompt as a tray of glass with three kinds of solid blocks: rules, numbered chunks, question. Next to it the real rule from the code.
 
-1. Then it gets the chunks.
-2. Each one has a number and the name of its page.
-3. The question of Nina comes last.
-4. One more rule is important.
-5. If the chunks do not answer the question, the model must reply with one exact sentence.
-6. It says that the bot does not know.
-7. The words are always the same.
-8. So your code can find a refusal, in the same way that it finds an error code.
-9. Give the model numbered chunks, strict rules, and one exact way to refuse.
+1. The prompt has three parts: the rules, the chunks and the question.
+2. The rules are the same each time: use only these chunks, and name each one that you use.
+3. Each chunk has a number and the name of its page, so the model can point to it.
+4. The question of the customer comes last.
+5. One rule is for the hard case: if the chunks have no answer, it must write one exact sentence.
+6. The sentence says that the bot does not know, and its words are always the same.
+7. So your code can find this sentence, and it can count how often the bot refuses.
 
-### 7. Nothing is similar enough
+### 7. The same question again
 
-**Picture:** The question about the World Cup. All chunks stay below the minimum score. The code refuses; the model is not called.
+**Picture:** The real terminal: the answer with its numbers, and four sources with their scores. The help page next to it.
 
-1. Nina asks the bot who won the World Cup in nineteen ninety-eight.
-2. No help page is about football, so no chunk passes the minimum score.
-3. Pause, and make a guess.
-4. What must your code do now?
-5. It must refuse, and not call the model at all.
-6. A small model can answer from its memory, or from a chunk about payments.
-7. Then it looks as if your help pages said it.
-8. A refusal in code is cheap and certain.
+1. Nina asks the same question again, but now through her new function.
+2. The answer says: no, you cannot pay with another credit card, and it names chunk one.
+3. Under the answer, the bot prints its sources, and each one has a page and a score.
+4. Source one is the page about payment methods, and its score is zero point seven eight.
+5. The customer opens this page, and the same rule stands there.
 
-### 8. Similar, but no answer
+### 8. Nothing similar: the code refuses
 
-**Picture:** The question about Bitcoin. A chunk passes, but the word is not in it. The model refuses.
+**Picture:** The minimum score as a gate on the track. The four chunks for the World Cup question are too low and stay outside. The model gets no call.
 
-1. Then Nina asks if she can pay with Bitcoin.
-2. This is harder.
-3. The page about payment methods is similar to the question, so its chunk passes.
-4. But the chunk does not mention Bitcoin.
-5. Now the model must refuse, with the same exact sentence.
-6. Small models follow this rule less reliably, so test it.
-7. Refuse in code when no chunk passes the minimum score.
+1. Then somebody asks the bot who won the World Cup in nineteen ninety-eight.
+2. No help page is about football, so each chunk gets a low score.
+3. Nina has set a minimum of zero point five, and here no chunk reaches it.
+4. So the list is empty, and the code gives the refusal with no call to the model.
+5. This refusal is fast, it costs nothing, and it works each time.
+6. Let the code refuse when it can.
 
-### 9. Not in the binder
+### 9. Similar, but no answer
 
-**Picture:** The reception again. The museum: no page. The cat: a page about dogs. Two times: I do not know.
+**Picture:** The question about Bitcoin. Three chunks pass the gate, and no one has the word. The real reply of the small model, and what the rule asks for.
 
-1. The hotel has the same two cases.
-2. Nina asks when the museum opens, and the binder has no page about it.
-3. Then she asks if she can bring a cat.
-4. He finds the page about dogs, but this page does not mention a cat.
-5. He does not guess, and he says two times that he does not know.
+1. The next question is harder: do you accept Bitcoin?
+2. The page about payment methods is similar, so its chunks pass the minimum.
+3. But no chunk has the word Bitcoin, so now only the model can refuse.
+4. In our test, the small model did not refuse, and it wrote: no, we do not accept Bitcoin.
+5. This is a guess from other rules, and no page says it.
+6. So test such questions, and read what your model does with them.
 
 ### 10. A number is not proof
 
-**Picture:** The answer with a number. Two chunks were sent, and the model names number three.
+**Picture:** The answer names chunk seven. The list of the code has only four. The number seven falls off the track.
 
-1. The answer for Nina ends with a number, and the number points to a chunk.
-2. Can she trust it?
-3. Not yet.
-4. A model writes a number in the same way that it writes any other word.
-5. So it can name chunk three when you sent only two.
+1. The answer names its chunks by number, so can the customer trust the number?
+2. Not yet, because a model writes a number in the same way as each other word.
+3. For example, it can name chunk seven, but you sent only four.
+4. But your code knows exactly what it sent, because it has the list.
+5. So print the sources from this list, and never from the text of the model.
+6. And if the answer names a number that is not in the list, take it as a warning.
 
-### 11. She reads the page herself
+### 11. The full job: eight questions
 
-**Picture:** The receptionist turns the binder to Nina. She reads the page.
+**Picture:** The table of the smoke test: question, expected page, result. Then the last line of the terminal.
 
-1. At the reception, Nina does not have to trust a number.
-2. The receptionist turns the binder to her, and she reads the page about dogs.
-3. This page comes from the binder of the hotel, and not from his memory.
+1. Does the whole bot work? Nina runs a smoke test, a fast run over a few known questions.
+2. She has eight of them, and for each one she knows the page that must come back.
+3. Seven are real questions of customers, and the last one is about the World Cup.
+4. A miss on a real question means that the right chunk scored too low.
+5. If the question about the World Cup finds a page, the minimum is too low.
+6. In our run, all eight pass.
+7. But a pass checks only the search, so Nina reads each answer too.
 
-### 12. Print your own list
+### 12. How many chunks fit
 
-**Picture:** The list of the bot with page and score. A number that is not in the list is a warning.
+**Picture:** A glass box is the limit of one call. Four chunks lie in it with much room. With twenty chunks it is full, and the first blocks fall out.
 
-1. But your bot knows exactly what it sent.
-2. It has its own list of chunks.
-3. So it prints the sources from that list, with the name of the page and the score.
-4. Nina can then open the page, and check the answer.
-5. If the model names a chunk that is not in your list, take it as a warning sign.
-6. Print the sources from your own list, never from the text of the model.
+1. Why does Nina send only four chunks?
+2. A model reads tokens, small pieces of text, and a server has a limit for one call.
+3. Four chunks need about eight hundred tokens, so they fit on each computer.
+4. Twenty chunks need about four thousand, and this is the full limit of a small server.
+5. Then the server can cut the prompt, and nobody gets a warning.
+6. So raise the limit first, and send more chunks after that.
 
-### 13. One setting, another model
+### 13. When to build such a bot
 
-**Picture:** Two models get the same chunks. The sources stay the same, the words change.
+**Picture:** Three questions with an answer: a text of yours, one value of one customer, a few short pages.
 
-1. One setting changes the chat model, for example from the local model to Claude.
-2. What happens to the search?
-3. Nothing.
-4. The index decides which model reads the question for the search.
-5. So the sources and the scores stay the same, and only the words of the answer change.
+1. When do you build a bot like this? Ask three questions.
+2. Do the answers stand in long texts of yours, such as help pages, contracts or team notes?
+3. Then use a search, and give the model the best chunks.
+4. Is the answer one value of one customer, such as the amount of a bill?
+5. Then ask the database, because no help page has this value.
+6. Do you have only a few short pages?
+7. Then put all of them into the prompt, and you need no search.
 
-### 14. The prompt has a limit
+### 14. Dos and don’ts
 
-**Picture:** Bars on one scale: the limit, four chunks, twenty chunks. The server cuts the prompt.
+**Picture:** Two columns, each line with its reason.
 
-1. But be careful with the length of the prompt.
-2. Tokens are the small pieces of text that a model reads.
-3. On a computer with little graphics memory, the local server accepts only about four thousand.
-4. Four chunks need about eight hundred of them, so they fit.
-5. Twenty chunks need about four thousand.
-6. Then the server can cut the prompt, and you get no warning.
-7. Raise the limit first.
-8. Then send more chunks.
+1. Four things help.
+2. Give each chunk a number and the name of its page, because a person must find it.
+3. Refuse in code first, because this works each time.
+4. Use one exact sentence for each refusal, because then you can count them.
+5. Test a question that is similar but has no answer, because models guess there.
+6. And do not do these three things.
+7. Do not print sources from the text of the model, because it can invent a number.
+8. Do not send many chunks to a small server, because it can cut them.
+9. Do not trust a passed search test alone, because the answer can still be wrong.
 
-### 15. Eight known questions
+### 15. The whole picture, and your turn
 
-**Picture:** The table of the smoke test, a question and its page in each row. Then the two kinds of a miss.
+**Picture:** The full track: question, search, gate, prompt, model, answer with sources. Under it, one task for the project of the viewer.
 
-1. Does the whole bot work?
-2. Start with a smoke test, a quick run over a few known questions.
-3. This one has eight.
-4. For each question, you know which page must come back.
-5. If a real question misses its page, the score of the right chunk was too low.
-6. If the question about the World Cup finds a page, your minimum score is too low.
-
-### 16. A pass is not proof
-
-**Picture:** The search passes, but the answer can be wrong. A person reads each answer.
-
-1. But a pass proves only that the search works.
-2. The answer can still be wrong, or it can have no source.
-3. So read each answer also.
-4. Keep these questions.
-5. They become the start of a real test set later.
-6. A passed search is not yet a correct answer.
-
-### 17. Nina can check it
-
-**Picture:** Nina with her answer and its page. The list of what to do, and the last question.
-
-1. Nina can check her answer, because the bot shows the pages that it used.
-2. Give the model numbered chunks, and tell it to use only those.
-3. Refuse in code when nothing is similar enough, and let the model refuse the difficult cases.
-4. Print the sources from your own list.
-5. And read the answers, not only the test result.
-6. Now go to the task on the page.
-7. Ask your bot if you can send a check by mail.
-8. The pages never say, so the bot must refuse.
+1. Look at the whole path one more time.
+2. The search finds the chunks, and the minimum score stops a question with no good page.
+3. The prompt gives the model rules, numbered chunks and the question.
+4. The customer gets the answer, and the sources come from your own list.
+5. Now open a bot or a search of your own.
+6. Ask it one question that your pages do not answer, and read what it says.
+7. Then find the place where your code prints the sources, and check where they come from.

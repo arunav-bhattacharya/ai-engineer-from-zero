@@ -3,120 +3,158 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d7.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "The bot has no words",
+   "title": "The model never sees the page",
    "beats": [
     {
-     "text": "Nina asks the help bot: can I pay with a credit card?"
+     "text": "A customer sends a question to the help bot of Nina."
     },
     {
-     "text": "The search finds the right chunk, but a chunk is not an answer."
+     "text": "The index gives back the best chunks, and there the way ends."
     },
     {
-     "text": "So a chat model must read the chunk and write the answer."
+     "text": "The chat model stands alone, so it writes from memory."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Return the text and the list of chunks together. Later lessons need the two."
+    "Ask your model once with no chunks. Then you know what it says from memory."
    ]
   },
   {
-   "title": "Rules and numbered chunks",
+   "title": "One function and its prompt",
    "beats": [
     {
-     "text": "First, the model gets fixed rules: use only these chunks, and name them."
+     "text": "The rules of Nina go to the model first."
     },
     {
-     "text": "Then it gets the chunks with their numbers, and the question comes last."
+     "text": "The numbered chunks follow, and the question is the last part."
     },
     {
-     "text": "Now Nina gets an answer, and it names chunk number one."
+     "text": "The model sends back one answer, and it names chunk one."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "One exact sentence for a refusal lets your code count refusals."
+    "Rules that never change stay in the system prompt."
    ]
   },
   {
-   "title": "Two ways to say no",
+   "title": "The answer with its sources",
    "beats": [
     {
-     "text": "Nina asks who won the World Cup, and no chunk passes the minimum score."
+     "text": "The bot sends the answer to the customer."
     },
     {
-     "text": "So the code refuses, and the model gets no call."
+     "text": "It adds its list of sources from its own memory of the call."
     },
     {
-     "text": "Then she asks about Bitcoin, and a chunk about payment methods passes."
-    },
-    {
-     "text": "The model finds no answer in it, so it gives the same refusal."
+     "text": "The customer opens source one, and reads the page."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Refuse in code when no chunk passes the minimum score."
+    "Make each source a link."
+   ]
+  },
+  {
+   "title": "Two places that refuse",
+   "beats": [
+    {
+     "text": "A football question reaches the index, and all scores stay under the minimum."
+    },
+    {
+     "text": "The gate stays closed, so the model gets no call."
+    },
+    {
+     "text": "For Bitcoin, the gate opens, because the payment page is close to it."
+    },
+    {
+     "text": "Now everything depends on the model, and a small one can fail."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The second refusal is a request to the model, not a guarantee."
    ]
   },
   {
    "title": "Sources from your own list",
    "beats": [
     {
-     "text": "The model can also name chunk three, but the bot sent only two."
+     "text": "The model writes chunk seven into its answer."
     },
     {
-     "text": "The bot has its own list of the chunks that it sent."
+     "text": "The bot compares it with its own list, and the list ends at four."
     },
     {
-     "text": "It prints the sources from this list, so Nina can check the right page."
+     "text": "So the customer gets only sources that were really sent."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Print the sources from your own list, never from the text of the model."
+    "Log each made-up number, and count them."
    ]
   },
   {
-   "title": "Change the chat model",
+   "title": "Eight known questions",
    "beats": [
     {
-     "text": "One setting changes the chat model, for example from the local one to Claude."
+     "text": "The test sends eight questions, one after the other."
     },
     {
-     "text": "The search stays the same, because the index names its own embedding model."
+     "text": "For each one, the index must give back the right page."
     },
     {
-     "text": "But on a small machine, a long prompt can lose a part, with no warning."
+     "text": "A person reads the answers of the model, because the test does not."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Run it after each change of the docs or the settings."
+   ]
+  },
+  {
+   "title": "More chunks, another model",
+   "beats": [
+    {
+     "text": "The bot can send the same chunks to another model."
+    },
+    {
+     "text": "The index stays as it is, so the sources do not change."
+    },
+    {
+     "text": "A long prompt is a risk for the local model on a small machine."
     }
    ],
    "rule": [
     "warn",
-    "Watch for",
-    "Raise the context limit first. Then send more chunks."
+    "Watch out",
+    "The command ollama ps shows the limit of the local model."
    ]
   },
   {
-   "title": "The smoke test",
+   "title": "When to build it, dos and don’ts",
    "beats": [
     {
-     "text": "Eight known questions go through the search, and each one has an expected result."
+     "text": "A question about help pages goes to the index."
     },
     {
-     "text": "A miss on a real question means that its chunk scored too low."
+     "text": "A question about the bill of one customer goes to the database."
     },
     {
-     "text": "A pass checks only the search, so read each answer too."
+     "text": "And a few short pages need no index at all."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "If the off-topic question misses, the minimum score is too low."
+    "Send each question to the place that holds its answer."
    ]
   }
  ]
