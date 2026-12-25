@@ -107,9 +107,10 @@
     });
     // The start of a step, before its first sentence: each 3D thing stands where its first move begins. Without this it shows in its last place, goes away and comes again
     function begin(q) {
-      var v = KIT.studio, off = ['glow', 'sway', 'tint'], old = {}, mv = v && v.move, pu = KIT.pulse, fl = KIT.fly, no = function () {}; if (!v || !q.go || !q.go[1]) return;
+      var v = KIT.studio, off = ['glow', 'sway'], old = {}, mv = v && v.move, pu = KIT.pulse, fl = KIT.fly, no = function () {}; if (!v || !q.go || !q.go[1]) return;
       v.move = function (id, m, w) { if (m && w && w[0]) mv(id, false, [[0, w[0][1]]]); }; off.forEach(function (f) { old[f] = v[f]; if (old[f]) v[f] = no; }); if (pu) KIT.pulse = no; if (fl) KIT.fly = function (id, m, w) { if (m && w && w[0]) fl(id, false, [[0].concat(w[0].slice(1))]); };
-      try { q.go[1](true); } finally { v.move = mv; off.forEach(function (f) { if (old[f]) v[f] = old[f]; }); if (pu) KIT.pulse = pu; if (fl) KIT.fly = fl; }
+      var ti = v.tint; v.tint = function (a, b) { mv(b, false, [[0, { x: 0, y: 0, o: 0 }]]); };      // a thing that changes its colour later has its first colour now
+      try { q.go[1](true); } finally { v.move = mv; v.tint = ti; off.forEach(function (f) { if (old[f]) v[f] = old[f]; }); if (pu) KIT.pulse = pu; if (fl) KIT.fly = fl; }
     }
     function set(i, b, moving) {
       [].forEach.call(host.children, function (g, k) { g.classList.toggle('on', k === i); });

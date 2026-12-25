@@ -53,7 +53,7 @@
   S[14] = function () {
     return { s: g.ask3([['Is one answer enough?', 'No data, no action', 'Yes', 'One call to the model', 'Make a text shorter', 2, 3, '@data', '@call', '@example'],
       ['Can you write down all the steps?', 'Before the work starts', 'Yes', 'Workflow: plain code', 'Look up P-1003, then one call', 4, 5, '@before', '@plain', '@cheaper'],
-      ['Does a result decide the next step?', 'The red build', 'Yes', 'Agent', 'A loop, tools and a limit', 7, 8, '@red', '@use', '@agent']], '@three'), dy: 4 };
+      ['Does a result decide the next step?', 'The red build', 'Yes', 'Agent', 'A loop, tools and a limit', 7, 8, '@red', '@use', '@agent']], '@each'), dy: 4 };
   };
 
   // step 15: dos and don'ts
