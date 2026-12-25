@@ -18,7 +18,7 @@
   st.face = face;
   st.tw = function (t, z, w) { var q = t + z + '/' + w; if (!MW[q]) { var h = document.createElement('div'), e = document.createElement('span'); h.className = 'sl'; h.style.cssText = 'position:absolute;left:-9999px;top:0'; e.style.cssText = 'white-space:nowrap;font-size:' + z + 'px;font-weight:' + w; e.textContent = t; h.append(e); document.body.append(h); MW[q] = e.getBoundingClientRect().width; h.remove(); } return MW[q]; };
   st.part = function (s, o, pop) { return k.part('<foreignObject x="0" y="0" width="1280" height="720"><div class="sl">' + (pop ? '<div class="sp a" style="inset:0;--from:' + (pop.from || pop) + ';transform-origin:' + (pop.at ? pop.at[0] + 'px ' + pop.at[1] + 'px' : '50% 50%') + '">' + s + '</div>' : s) + '</div></foreignObject>', KP(Object.assign({}, o, { cls: 'lk keep' }))); };
-  st.scene = function (s, o, id) { return st.part('<div class="a" style="inset:0;perspective:1500px;perspective-origin:50% 42%"><div class="a d3" style="inset:0"' + (id ? ' id="' + id + '"' : '') + '>' + s + '</div></div>', o); };
+  st.scene = function (s, o, id, cam) { return st.part('<div class="a" style="inset:0;perspective:' + (cam ? cam[0] : 1500) + 'px;perspective-origin:' + (cam ? cam[1] : '50% 42%') + '"><div class="a d3" style="inset:0"' + (id ? ' id="' + id + '"' : '') + '>' + s + '</div></div>', o); };
   var css = function (p) { return 'translate3d(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px,' + (p.z || 0) + 'px) rotateX(' + (p.rx || 0) + 'deg) rotateY(' + (p.ry || 0) + 'deg) rotateZ(' + (p.rz || 0) + 'deg) scale(' + (p.s === undefined ? 1 : p.s) + ')'; };
   // the opacity is an animation of its own, and it goes away when the thing is fully there: an opacity animation that stays, also at 1, makes the depth of a thing flat
   var FADE = {};
@@ -53,19 +53,35 @@
     for (i = d; i > 0; i--) s += '<div class="lay" style="background:' + c[3] + ';transform:translateZ(' + -i + 'px)"></div>';
     return s + '<div class="lay" style="background:' + face(c) + '' + ';box-shadow:' + (c === KIND.you ? 'inset 0 0 0 1.3px rgba(150,170,205,.55)' : 'inset 0 1.5px 0 rgba(255,255,255,.38)') + '"></div><div class="a row" style="inset:0;padding:0 ' + (o.pad || 28) + 'px;font-size:' + (o.fs || 26) + 'px;font-weight:' + (o.icon ? 700 : 600) + ';color:' + c[4] + '"><span class="t">' + t + '</span>' + (o.icon ? st.icon(o.icon, (o.fs || 26) * 1.12, c[4]) : '') + '</div></div>';
   };
+  // A solid block with a name on it, for a diagram with depth: the parts of a prompt, the pages of a store, the layers of an app. c: a colour of BLOCK. Its thickness d goes to the back.
+  // Thick things have one colour at the side, so a layer each 4 units is enough. o: d, fs, r, sub (a small second line)
+  var BLOCK = st.BLOCK = {      // front (light, middle, dark), side, ink
+    violet: ['#EFE7FA', '#E4D8F5', '#D8C8EF', '#BBA7DB', '#2A2147'], sand: ['#F8EFDD', '#F0E3C8', '#E8D7B4', '#CDB88E', '#3A2F1A'], sky: ['#DCEAFE', '#C8DCFB', '#B4CDF6', '#8FAFE3', '#1B2C52'],
+    mint: ['#DDF3E7', '#C7E9D6', '#B1DDC5', '#87BFA2', '#17382A'], clay: KIND.hot, blue: KIND.me, white: KIND.you, slate: ['#E9EEF6', '#DCE4F0', '#CDD8E8', '#A9B8CF', '#1F2A44']
+  };
+  st.solid = function (id, t, w, h, c, o) {
+    o = o || {}; c = BLOCK[c] || c; var d = o.d === undefined ? 40 : o.d, q = Math.min(o.r || 12, w / 2.2, h / 2), i, s = box(id, w, h, 'border-radius:' + q + 'px;');
+    for (i = d; i > 0; i -= 4) s += '<div class="lay" style="background:' + c[3] + ';transform:translateZ(' + -i + 'px)"></div>';
+    s += '<div class="lay" style="background:' + c[3] + ';transform:translateZ(-1px)"></div>';
+    return s + '<div class="lay" style="background:' + face(c, 172) + ';box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25)"></div>' + (t === '' || t === undefined ? '' : '<div class="a" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;color:' + c[4] + ';font-size:' + (o.fs || 24) + 'px;font-weight:600;line-height:1.2"><span class="t">' + t + '</span>' + (o.sub ? '<span class="t" style="font-size:20px;font-weight:500;opacity:.78">' + o.sub + '</span>' : '') + '</div>') + '</div>';
+  };
+  // a way into a place: from above, or from the side; at = ms, P = the last pose. A way out over an edge: it tips, falls and lands
+  st.drop = function (P, at, ms, up) { ms = ms || 620; return [[0, Object.assign({}, P, { y: P.y - (up || 150), o: 0 })], [at, Object.assign({}, P, { y: P.y - (up || 150), o: 0 }), st.IN], [at + ms * .78, P, st.OUT], [at + ms * .9, Object.assign({}, P, { y: P.y - 5 }), 'ease-in'], [at + ms, P]]; };
+  st.slide = function (P, at, ms, dx) { ms = ms || 620; dx = dx || 260; return [[0, Object.assign({}, P, { x: P.x + dx, z: (P.z || 0) + 90, o: 0 })], [at, Object.assign({}, P, { x: P.x + dx, z: (P.z || 0) + 90, o: 0 }), st.OUT], [at + ms, P]]; };
+  st.fall = function (P, F, at, ms) { ms = ms || 900; return [[0, P], [at, P, 'ease-in-out'], [at + ms * .28, Object.assign({}, P, { x: P.x + 8, y: P.y - 8, z: (P.z || 0) + 60, rz: (F.rz || 0) * .3 }), st.IN], [at + ms * .8, F, st.OUT], [at + ms * .9, Object.assign({}, F, { y: F.y - 9, rz: (F.rz || 0) * .8 }), st.IN], [at + ms, F]]; };
   // the large object: a thick block of clear glass, open to the viewer. inside = cards, in its own places (its middle is 0, 0). id + 'r' is a blue rim that you can light with st.glow.
   // o.level: 1 = a light in the glass that rises when the space fills: st.level(id, moving, [[ms, 0 to 1, easing], ...])
   var ring = function (w, bg) { return 'padding:' + w + 'px;background:' + bg + ';-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;'; };
   st.glass = function (id, w, h, inside, o) {
-    o = o || {}; var D = o.d || 136, R = o.r || 46, i, q, s = box(id, w, h, ''), a = function (z, x, g) { g = g || 0; return '<div class="a" style="inset:' + g + 'px;border-radius:' + (R - g) + 'px;transform:translateZ(' + z + 'px);' + x + '"></div>'; };
-    s += a(-D, 'background:radial-gradient(120% 70% at 30% 8%,#FFFFFF 0%,rgba(255,255,255,0) 60%),linear-gradient(168deg,#FBFCFF 0%,#F3F7FD 58%,#E9F0FA 100%)');
+    o = o || {}; var D = o.d || 136, R = o.r || 46, E = o.e || 13, G = o.step || Math.max(2, Math.ceil(D / 44)), i, q, s = box(id, w, h, ''), a = function (z, x, g) { g = g || 0; return '<div class="a" style="inset:' + g + 'px;border-radius:' + (R - g) + 'px;transform:translateZ(' + z + 'px);' + x + '"></div>'; };
+    s += a(-D, 'background:radial-gradient(90% 70% at 42% 44%,#FFFFFF 0%,rgba(255,255,255,0) 72%),linear-gradient(176deg,#EAF0FA 0%,#F4F8FD 30%,#F1F5FC 64%,#E6EDF9 100%);border:1.6px solid rgba(130,155,202,.62)');
     if (o.level) s += '<div class="a" style="inset:9px;border-radius:' + (R - 9) + 'px;overflow:hidden;transform:translateZ(' + (12 - D) + 'px)"><div class="a" id="' + id + 'v" style="left:0;top:0;width:100%;height:' + (h + 60) + 'px;background:linear-gradient(180deg,rgba(150,182,232,.24) 0%,rgba(168,196,238,.15) 30%,rgba(146,178,230,.22) 100%);border-top:3px solid rgba(255,255,255,.95);box-shadow:0 -1px 0 rgba(130,162,216,.42),inset 0 22px 26px -18px rgba(255,255,255,.85)"></div></div>';
     // the walls: clear in the middle, blue where the light turns at the edges
-    for (i = D - 2; i > 4; i -= 2) { q = 1 - i / D; s += a(-i, 'border:' + (8 + q * 2).toFixed(1) + 'px solid;border-color:rgba(255,255,255,' + (.06 + q * .06).toFixed(3) + ') rgba(146,172,216,' + (.032 + q * .03).toFixed(3) + ') rgba(134,162,210,' + (.036 + q * .032).toFixed(3) + ') rgba(160,184,224,' + (.026 + q * .024).toFixed(3) + ')'); }
+    for (i = D - 2; i > 4; i -= G) { q = 1 - i / D; s += a(-i, 'border:' + ((8 + q * 2) * E / 13).toFixed(1) + 'px solid;border-color:rgba(150,176,220,' + (.034 + q * .03).toFixed(3) + ') rgba(146,172,216,' + (.032 + q * .03).toFixed(3) + ') rgba(134,162,210,' + (.036 + q * .032).toFixed(3) + ') rgba(160,184,224,' + (.026 + q * .024).toFixed(3) + ')'); }
     s += '<div class="a d3" style="left:' + w / 2 + 'px;top:' + h / 2 + 'px">' + inside + '</div>';
     // the front: a polished edge with two lights on it, and one quiet reflection
-    s += a(0, ring(13, 'linear-gradient(138deg,#FFFFFF 0%,#F5F8FD 20%,#D9E3F3 44%,#EBF1FA 60%,#FFFFFF 78%,#DEE7F5 100%)')) + a(1, 'border:1.5px solid rgba(138,162,204,.62)') + a(1, 'border:1.2px solid rgba(150,174,214,.42)', 13) + a(2, ring(4, 'linear-gradient(142deg,#fff 0%,#fff 16%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 62%,#fff 86%,#fff 100%)'), 5);
-    s += a(3, 'background:linear-gradient(114deg,rgba(255,255,255,.44) 0%,rgba(255,255,255,.14) 17%,rgba(255,255,255,0) 17.6%,rgba(255,255,255,0) 24%,rgba(255,255,255,.17) 24.6%,rgba(255,255,255,.04) 33%,rgba(255,255,255,0) 33.6%)', 13);
+    s += a(0, ring(E, 'linear-gradient(138deg,#F3F7FD 0%,#E6EDF8 22%,#D5E0F2 46%,#E8EFF9 62%,#FFFFFF 80%,#DAE4F4 100%)')) + a(1, 'border:1.8px solid rgba(116,143,194,.82)') + a(1, 'border:1.3px solid rgba(136,161,206,.6)', E) + a(2, ring(E * .3, 'linear-gradient(142deg,#fff 0%,#fff 16%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 62%,#fff 86%,#fff 100%)'), E * .38);
+    s += a(3, 'background:linear-gradient(114deg,rgba(255,255,255,.44) 0%,rgba(255,255,255,.14) 17%,rgba(255,255,255,0) 17.6%,rgba(255,255,255,0) 24%,rgba(255,255,255,.17) 24.6%,rgba(255,255,255,.04) 33%,rgba(255,255,255,0) 33.6%)', E);
     return s + '<div class="a" id="' + id + 'r" style="inset:-3px;border-radius:' + (R + 3) + 'px;transform:translateZ(4px);border:5px solid #4680DB;opacity:0"></div></div>';
   };
   st.level = function (id, moving, keys) { var e = k.el(id + 'v'), h = e.parentElement.offsetHeight + 6; st.move(id + 'v', moving, keys.map(function (q) { return [q[0], { y: h * (1 - q[1]) - 6 }, q[2]]; })); };

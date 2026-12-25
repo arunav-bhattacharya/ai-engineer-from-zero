@@ -7,12 +7,13 @@ The frames in `assets/frames/` come from the approved video. Compare your stills
 | `0-the-opening.jpg` | The opening scene in the white studio: a person near the viewer, one large object of glass, one clay card that falls, the wrong result, then the name of the topic and the promise |
 | `1-the-problem.jpg` | The problem at work: an iPhone with the chat, the issue on GitHub, the log, the database |
 | `2-the-analogy-one-time.jpg` | The 3D place of the analogy, and the thing that carries the idea large next to it |
-| `3-each-part-one-card.jpg` | The parts of the name, one card for each, and the picture of the thing |
+| `3-each-part-one-card.jpg` | The thing as a 3D diagram: a box of glass with its parts as solid blocks, and one card for each word of the name |
 | `4-when-to-use-it.jpg` | When to use it: a question, yes or no, what to do |
 | `5-the-full-job.jpg` | The full job as questions with answers and ticks, and the real screens of this moment |
-| `6-numbers-that-must-fit.jpg` | Numbers as a picture: the parts, the limit, the sum |
+| `6-numbers-that-must-fit.jpg` | A 3D diagram of a limit: the tray is full after note 7, the rest fell out as clay; the table has the same colours |
 | `7-dark-screens.jpg` | Claude Code and a black terminal with real text |
 | `8-dos-and-donts.jpg` | Two columns, each line with its reason |
+| `9-the-whole-picture.jpg` | The end: the same tray of glass between the app and the model, and one thing to do |
 
 ## Flat or 3D
 
@@ -29,8 +30,24 @@ The frames in `assets/frames/` come from the approved video. Compare your stills
 | The place of the analogy | 3D from the shared store: `k.draw('Clinic' ...)` |
 | Numbers to compare | Flat bars on one scale: `k.bars` |
 | The same questions for some things | A flat table that fills with the voice: `k.table` |
+| The central thing of the lesson: a window that fills, a stack of layers, a queue, a pipe, a limit | A 3D diagram of glass and solid blocks: `k.studio.glass`, `.solid`, `.drop`, `.slide`, `.fall` (see below) |
 
 Two to four steps show the analogy. All others show software. Step 1, the opening, has a look of its own: the white studio with real depth (`references/opening.md`).
+
+## 3D diagrams: the central thing of the lesson has a body
+
+[Owner, December 2026] "You can consider using 3D objects diagrams for the Context Window slides ... or wherever you encounter something similar, to give it a more dynamic look, while still maintaining the Apple style and the slightly muted colors." And: "You can follow this 3D diagram strategy for all future videos."
+
+The object of the opening comes back in the steps that explain it. In "Context window" the glass box of the opening is the tray of glass in steps 6, 7, 8, 13 and 17: the parts of a call drop in as solid blocks, what is over its edge turns to clay, tips and falls.
+
+- **When:** the idea is about space, order, size, a flow, a limit, layers, or parts that make a whole: a window that fills, a stack of layers, a queue, a pipe with a filter, a pile of tokens, a scale, a track, shelves of a store, a gate. Three to six steps of a film, each with a motion that explains the sentence.
+- **When not:** real screens (phone, GitHub, terminal, editor), tables, lists of questions, dos and don'ts, words. A flat thing does not get a thickness only to look nice.
+- **One object, one look, in the whole film.** The same material, the same colours for the same parts, the same turn (tray: `rx -15, ry -8`; box: `rx -10, ry -15`). A legend or a table next to it has the same colours.
+- **Colours** (`st.BLOCK`): violet instructions, sand documents and notes, sky and blue the person's text, mint the answer or a good result, white neutral, slate gone and not important, clay lost or wrong. Muted, never grey, no yellow.
+- **Motion:** a part comes in at its word: from above (`st.drop`), from the side (`st.slide`), and leaves over an edge (`st.fall`, with `st.tint` to clay). It lands with a small settle. After it, the picture rests.
+- **The last picture tells the whole step:** what fell lies there, it does not vanish.
+- **Each edge stands clear of the white page.** Glass has a line all around, also at the top ("The borders around the top of the glass seem to fade and merge with the background").
+- A name fits on its block, or the block has a small sign (`st.icon`) and the legend has the name. No text under 20, also after a scale.
 
 ## The material of flat things
 

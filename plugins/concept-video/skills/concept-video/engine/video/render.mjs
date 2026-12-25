@@ -67,7 +67,9 @@ async function withDeck(input, fn) {
   // An object that changes its colour (a CSS filter) or fades gets a layer of its own in Chrome. On a fast Mac the picture
   // was taken before that layer was painted, and the object was missing for 1 to 18 frames. Three cures: each frame waits
   // for its layers, each object keeps its layer all the time, and render() takes each moving frame two times.
-  const ARGS = ["--run-all-compositor-stages-before-draw"];
+  // In 1440p the many layers of a thick 3D object did not fit into the graphics memory that Chrome allows itself: on a busy Mac single frames had
+  // a solid colour in place of the object (25 December 2026). So it gets more memory, and render() waits until two pictures in a row are the same.
+  const ARGS = ["--run-all-compositor-stages-before-draw", "--force-gpu-mem-available-mb=8192", "--disable-checker-imaging", "--disable-low-res-tiling"];
   let browser;
   try {
     browser = await chromium.launch({ args: ARGS });
@@ -168,7 +170,7 @@ async function render({ page, scenes, shot, failed }, { out, fps, voice, caption
     const audio = clips ? join(partDir, "voice.wav") : null;
     if (audio) writeTrack(audio, track, frames / fps); // as long as the video, so neither stream ends early
     enc = encoder(part, { fps, audio });
-    let next = 0, shown = 0, still = 0, last = null;
+    let next = 0, shown = 0, still = 0, last = null, again = 0, unstable = 0;
     for (let f = 0; f < frames; f++) {
       // Each cue runs at its own time between frames, so what it starts is timed from the cue.
       const due = [];
@@ -180,12 +182,18 @@ async function render({ page, scenes, shot, failed }, { out, fps, voice, caption
       failed();
       // The first picture makes Chrome paint what is new, the second one is right. While nothing moves, the last one stays.
       still = due.length || moves ? 0 : still + 1;
-      if (!last || still < 3) { await shot("jpeg", 10); last = await shot(); }
+      if (!last || still < 3) {
+        let a = await shot(), b = await shot(), n = 0;
+        while (!b.equals(a) && n++ < 12) { a = b; b = await shot(); }
+        if (n > 1) again++; if (n > 12) unstable++; last = b;
+      }
       await enc.write(last);
       const pct = Math.floor(((f + 1) / frames) * 10) * 10;
       if (pct > shown) { shown = pct; console.log(`rendered ${pct}%`); }
     }
     await enc.done();
+    if (again) console.log(`${again} frames needed more than two pictures, ${unstable} never came to rest`);
+    if (unstable > 2) throw new Error(`${unstable} frames never came to rest: the pictures cannot be trusted`);
     renameSync(part, out);
   } catch (e) {
     enc?.kill();

@@ -57,6 +57,7 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 **Do**
 - Open with the problem itself, in a scene that a viewer wants to go on watching, and say it in one clear sentence. "The opening problem statement was not very clear. You should onboard the person onto the topic" and "The person viewing the video should get hooked into it" (December 2026). Pale colours, things of one middle size and an empty half of the page made it "dull"; bright red, strong shadows and a strong blue glass were too much.
 - Give each card, table, label and bar the calm Apple material (`references/style.md`, `skin.js`): round corners, a hairline, a soft lift, coloured tiles as icons, soft muted gradients. Flat grey boxes looked poor to him.
+- Give the central thing of the lesson a body: the object of the opening comes back as a 3D diagram of glass and solid blocks in the steps that explain it, and each part moves at its word (`references/style.md`). "You can follow this 3D diagram strategy for all future videos."
 - Show the screens that the viewer knows from his work as they look: a chat on an iPhone, an issue on GitHub, Claude Code in its own style, a black terminal (`references/style.md`).
 - Then show a developer who meets this problem today, with the tools on the screen. "The video lacks how each concept relates to the daily work of a developer" ended the version that was only an analogy.
 - Give the analogy 10 to 15% of the words, one time. It gives a sense of the topic, no more. `text` measures it.
