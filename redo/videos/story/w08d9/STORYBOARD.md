@@ -1,241 +1,245 @@
 # LangGraph hands-on: state, streaming, approvals: storyboard
 
-**Claim:** Save the state after each step, stop before the payment, and pay only in the node after the stop.
+**Claim:** Save the chat after each step, stop before the payment, and pay only in the node after the stop.
 
-**The idea:** Daniel is the developer of an agent that pays bills. A restart loses the request of Rosa while the agent waits for her yes. The comparison comes one time, near the start: a file that goes from desk to desk in a city office, a clerk who copies it, and a boss who signs. After it, the story is only the work of Daniel: one node, the graph, the saved thread, the stop, the trap of two payments, the test, the draft, the limit and the trace.
+**The idea:** Rosa asks an agent to pay a bill, and a restart loses her request. A city office does not lose a file: each desk adds a page, a clerk keeps a copy, and the boss signs before the next desk pays. LangGraph does the same with the state, the checkpointer and the stop.
 
 | Real thing | In the story |
 |---|---|
-| The state | The file |
-| A node | A desk that adds one page |
-| An edge | The way to the next desk |
-| The checkpointer | The clerk who makes the copies |
-| The thread id | The number of the file |
+| The state | The file with a number |
+| A node | A desk that adds a page |
+| The checkpointer | The clerk who copies the file |
+| The thread | The number of the file |
+| The stop for a yes | The file waits for the signature |
 
 ## Where the comparison stops
 
-1. A clerk continues where the work stopped. A graph starts the node again from its first line. Step 10 says it.
-2. The counts of steps 12, 13 and 14 are the runs of the page on one test Mac.
-3. The run with two payments is a small graph with no model, langgraph 1.3.3.
+1. A real clerk continues where the work stopped. The graph starts the node again from its first line. The video says this in a step of its own.
+2. The counts are the runs of the page on one test Mac.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A yes that comes too late |  | 35 s |
-| 2 | The chat is a list |  | 30 s |
-| 3 | A file in the city office |  | 25 s |
-| 4 | The office in your code |  | 29 s |
-| 5 | One node, one change |  | 27 s |
-| 6 | The request goes through the graph |  | 36 s |
-| 7 | A copy after each step |  | 28 s |
-| 8 | Memory or a file |  | 25 s |
-| 9 | Stop for a person |  | 28 s |
-| 10 | The trap: two payments |  | 33 s |
-| 11 | Ask in one node, pay in the next |  | 33 s |
-| 12 | Test the restart |  | 34 s |
-| 13 | Do not show a draft |  | 31 s |
-| 14 | A limit and a trace |  | 39 s |
-| 15 | Do you need a graph? |  | 33 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | Her request is gone | Flat | 25 s |
+| 2 | The chat lives in memory | Flat | 24 s |
+| 3 | The same restart, two versions | Flat | 26 s |
+| 4 | A file in the city office | 3D | 31 s |
+| 5 | State, nodes and edges | Flat | 21 s |
+| 6 | The five nodes for Rosa | Flat | 16 s |
+| 7 | Only the loop moves | Flat | 12 s |
+| 8 | A copy after each step | Flat | 19 s |
+| 9 | Memory, file or database | Flat | 13 s |
+| 10 | Copies stay, and steps choose | Flat | 22 s |
+| 11 | The stop before the payment | Flat | 19 s |
+| 12 | Again from the first line | Flat | 18 s |
+| 13 | A clerk who forgets the night | 3D | 24 s |
+| 14 | Forty tries with a restart | Flat | 20 s |
+| 15 | Drafts that go away | Flat | 23 s |
+| 16 | A run needs a limit | Flat | 19 s |
+| 17 | What the graph hides | Flat | 33 s |
+| 18 | Read the trace | Flat | 15 s |
+| 19 | Rosa pays one time | Flat | 30 s |
 
-Total: about 8:53.
+Total: about 6:49.
 
-### 1. A yes that comes too late
+### 1. Her request is gone
 
-**Picture:** The payment of Rosa is a solid block in a glass box, the memory of the server. The server restarts, the glass goes, and the block falls. Then her yes gets only a hello. At the end the block stands in a new box, a saved thread.
+**Picture:** Rosa and the bill agent. The agent waits for her yes. The server restarts, and the chat is empty.
 
-1. Rosa asks the agent in her bill app: pay my power bill.
-2. An agent is an AI model that can use tools. It finds the bill, and it waits for her yes.
+1. Rosa asks the bill agent to pay her power bill.
+2. The agent stops, and it waits for her yes.
 3. In that moment, the server restarts.
-4. Her request was only in the memory of the server, so it is gone.
-5. Rosa says yes, and the agent only says hello. Her bill stays open.
-6. LangGraph is a library that saves the work of an agent after each step.
-7. In this video, you see how to build such an agent, how it waits, and how it pays one time.
+4. The chat was only in memory.
+5. So her request is gone, and nobody tells her.
+6. How does an agent keep a waiting payment through a restart, and then pay it exactly one time?
+7. Keep that question in mind.
 
-### 2. The chat is a list
+### 2. The chat lives in memory
 
-**Picture:** Daniel, the issue on GitHub, and the loop in the editor with its list.
+**Picture:** The loop with its list in memory. The process ends, the list goes. Three hard things.
 
-1. Daniel is a developer, and this agent is his code.
-2. The issue on GitHub says: a customer said yes after a deploy, and nothing was paid.
-3. He opens the code, and he finds a loop and a list.
-4. The list holds the messages, and the loop calls the model again and again.
-5. Python keeps this list in memory, so it ends when the process ends.
-6. His loop needs two new things: it must save its work, and its wait must survive a restart.
+1. The agent of today is a loop in Python, and the chat is a list in its memory.
+2. When the process ends, the list ends with it.
+3. Three things are hard to add to such a loop.
+4. The chat must survive a restart.
+5. A stop must wait for a person, for minutes or for days.
+6. And the screen must show each step.
 
-### 3. A file in the city office
+### 3. The same restart, two versions
 
-**Picture:** The city office with three desks, the copier and the boss. The file of the permit goes from desk to desk.
+**Picture:** The loop and the graph after the restart: 0 messages against 6 messages and the open question.
 
-1. A city office saves its work too, and it can wait for days.
-2. A person asks for a permit, and the request goes into a file with a number.
-3. The file goes from desk to desk, and each desk adds one page.
-4. After each desk, a clerk makes a copy of the file.
-5. The last desk needs the signature of the boss, so the file stays there until the boss signs.
+1. Lang Graph is a Python library for these three things.
+2. It runs an agent as a graph, which means steps, and rules for the next step.
+3. We stopped both versions while the payment of Rosa waited, and we started them again.
+4. The loop came back with nothing.
+5. The graph came back with the chat, and it still waited for her yes.
+6. A chat in memory goes away with the process.
 
-### 4. The office in your code
+### 4. A file in the city office
 
-**Picture:** Five rows: the thing of the office at the left, the name in LangGraph at the right.
+**Picture:** A city office with three desks and a copier. The file goes from desk to desk, with a copy after each desk.
 
-1. LangGraph has a name for each of these things.
-2. The file is the state: the data that all steps share.
-3. A desk is a node: one step, and you write it as a function.
-4. The way to the next desk is an edge: a rule that picks the next node.
-5. The clerk with the copies is the checkpointer.
-6. The number of the file is the thread id: one thread is one chat.
-7. Nodes and edges together are the graph.
+1. Rosa knows a better way from the city office.
+2. She asks for a permit, and her request goes into a file with a number.
+3. The file goes from desk to desk, and each desk adds a page.
+4. After each desk, a clerk copies the file and keeps the copy.
+5. At the last desk, the boss must sign, so the file waits.
+6. If the office closes for the night, the copy is still there in the morning.
+7. A graph does the same with a chat.
 
-### 5. One node, one change
+### 5. State, nodes and edges
 
-**Picture:** The code of the approve node, and the state as a glass box with three blocks. Only one block changes.
+**Picture:** The state as a sheet that goes along, the nodes as steps, the edges as rules.
 
-1. Start with the smallest part, one node.
-2. It is a normal Python function: the state goes in, and a small change comes out.
-3. Look at the state of the chat with Rosa.
-4. It has the messages, a label for the type of question, and a field with the name approved.
-5. This node returns only one field: approved is true.
-6. LangGraph puts this one field into the state, and the messages stay as they are.
+1. A graph has three parts.
+2. The first is the state, the data that all steps share.
+3. It holds the messages and the yes of Rosa.
+4. The second is the nodes.
+5. A node is one step, and it is a plain function.
+6. The third is the edges, the rules that say which node runs next.
 
-### 6. The request goes through the graph
+### 6. The five nodes for Rosa
 
-**Picture:** Five solid blocks: route, agent, tools, approve, check. A small block, the request, goes from one to the next.
+**Picture:** The graph of the page: route, agent, tools, approve, check.
 
-1. Now follow the request of Rosa. The agent has five nodes.
-2. The first node, route, puts a label on it: this is about her account.
-3. The second node, agent, calls the model, and the model asks for a search of her bills.
-4. The third node, tools, does this search, and the result goes back to the model.
-5. Now the model asks for the payment. This needs a person, so the edge goes to approve.
-6. After her yes, the node tools pays. The last node, check, tests the reply before Rosa gets it.
-7. Daniel keeps his prompts and his tools: only the loop is new.
+1. For Rosa, the first node puts a label on her message.
+2. The agent node calls the model.
+3. The tools node runs what the model asks for.
+4. The approve node waits for a person.
+5. The last node checks the reply.
 
-### 7. A copy after each step
+### 7. Only the loop moves
 
-**Picture:** The glass box of the server at the left, the glass box of the thread at the right with one block for each step. The server goes, the thread stays.
+**Picture:** What stays and what moves. The code of the approve node returns only one key.
 
-1. Where is the request when the server restarts?
-2. After each node, the checkpointer saves a copy of the state. This copy is a checkpoint.
-3. Here are the copies of one thread, after route, agent, tools, and agent again.
-4. Now the server stops, and its memory is empty.
-5. The new server gets the same thread id, and it loads the last copy.
-6. So the chat is back, and the graph knows that approve is the next node.
+1. The prompts, the tools and the checks stay the same.
+2. Only the loop moves into the graph.
+3. A node returns only its change, and an edge picks the next node.
 
-### 8. Memory or a file
+### 8. A copy after each step
 
-**Picture:** The terminal with two real runs: in memory and in a file. Under it three choices.
+**Picture:** The checkpointer keeps a copy after each node, under the name of the thread. Rosa sends only a new message.
 
-1. But the copies help only if they are in a safe place.
-2. Daniel tests two places, and he starts the program again each time.
-3. With the copies in memory, the new program finds zero messages.
-4. With the copies in a file, it finds four, and it asks for the yes again.
-5. A file is good on your own computer.
-6. For real customers, use a database, such as Postgres.
+1. After each step, a part of Lang Graph saves the state.
+2. This part is the checkpointer.
+3. It saves under a name for the conversation, and that conversation is called a thread.
+4. When Rosa writes again, your code sends only her new message.
+5. Lang Graph loads the rest.
 
-### 9. Stop for a person
+### 9. Memory, file or database
 
-**Picture:** The approve node in the editor, the phone of Rosa, and the line that continues the thread.
+**Picture:** The three savers in a table: what stays after a restart, and for whom.
 
-1. How does the graph wait for Rosa?
-2. The approve node calls one function: interrupt.
-3. The graph stops there, its state is saved, and the question goes to the app.
-4. Rosa sees the bill and the amount, and she can answer now or in two days.
-5. When she taps yes, the app sends her answer to the same thread.
-6. Now interrupt gives this yes back to the node, and the graph goes on, also on a new server.
+1. Where does it save?
+2. In memory, for a first try, and then a restart still loses everything.
+3. In a file, for development.
+4. Or in a Postgres database, for real customers.
 
-### 10. The trap: two payments
+### 10. Copies stay, and steps choose
 
-**Picture:** A node with a payment line before the stop. The terminal shows two payments for one bill.
+**Picture:** The pile of old copies. The first node reads only the new message: Yes gets a greeting.
 
-1. This design has a trap, and you must know it.
-2. Think of a node that pays first, and then asks for the yes.
-3. Rosa says yes. Which line of the node runs next?
-4. Not the line after the stop: the whole node starts again from its first line.
-5. The checkpoint keeps the state, but it does not keep the place inside a function.
-6. So the first line pays again, then interrupt gives the yes back, and the node ends.
-7. This is a real run: one bill, one yes, and two payments.
+1. Nothing removes the old copies, so you must delete them yourself.
+2. And a step can read less than the full thread.
+3. The first node reads only the new message.
+4. In one run, a bare "yes" got a greeting, and "yes, pay it" went the right way.
+5. Use memory for a first try, and a database for customers.
 
-### 11. Ask in one node, pay in the next
+### 11. The stop before the payment
 
-**Picture:** Two solid blocks, approve and tools. The yes goes through approve twice, the money block comes out of tools one time.
+**Picture:** The graph stops at approve. The server restarts. The thread waits at the same node. Where does it continue?
 
-1. The repair is small: the stop and the payment go into two nodes.
-2. Approve only reads the bill and asks, so it can run two times and nothing bad happens.
-3. Its result, approved, goes into the state.
-4. The node tools comes after it, and it pays only if approved is true.
-5. The same test again: approve starts two times, and the bill is paid one time.
-6. And if the server stops inside tools? The payment tool first looks if the bill is still open.
-7. The rule is short: change nothing before the stop.
+1. Now the agent wants to pay.
+2. The graph goes to the approve node, and one call stops it there.
+3. The server restarts, and the thread still waits at the same node.
+4. Pause, and make a guess.
+5. Rosa says yes.
+6. Where does the approve node continue?
 
-### 12. Test the restart
+### 12. Again from the first line
 
-**Picture:** The table of the test: twenty tries with yes, twenty with no. Then the chat with a yes that is not the approval.
+**Picture:** The code of the approve node. The marker jumps to the first line. The payment is in another node.
 
-1. Daniel does not trust one good run, so he writes a test.
-2. Each try asks for the payment, stops the program, starts it again, and gives an answer.
-3. Twenty tries say yes, and each one leaves exactly one payment.
-4. Twenty tries say no, and no money moves.
-5. The test reads the payments in the database, not the words of the chat.
-6. In some tries, the model also asked in the chat: do you confirm this payment?
-7. A yes to that question is only text. The money goes only after the stop in the code.
+1. It starts again from its first line.
+2. Lang Graph does not remember the place inside a node.
+3. So if the node pays before the stop, it can pay two times.
+4. The approve node only reads and asks.
+5. The payment comes later, in the tools node.
 
-### 13. Do not show a draft
+### 13. A clerk who forgets the night
 
-**Picture:** The phone with a draft that the check replaces. Then the same phone with the names of the steps.
+**Picture:** The city office again. The clerk starts the file again. The boss signs, and the next desk pays.
 
-1. Rosa must also see that the agent works, because a run can take some seconds.
-2. LangGraph can send each word to the app while the model writes it.
-3. But these words are a draft, and the check node can still replace them.
-4. In our test, it replaced seven of twenty-two drafts.
-5. So Rosa reads an answer, and then it changes in front of her.
-6. Show her the steps first, such as: I look for your bill.
-7. Then show the text that passed the check.
+1. A real clerk knows in the morning what is already done.
+2. But think of a clerk who forgets the night, and starts the file again from the top.
+3. If this clerk pays first and then asks the boss, the money goes out two times.
+4. So this desk only reads the file, and asks for the signature.
+5. The boss signs, and only then the next desk pays.
 
-### 14. A limit and a trace
+### 14. Forty tries with a restart
 
-**Picture:** The default limit against the limit of the lab, and the trace file with one line for each node.
+**Picture:** The table of the page: 20 of 20 with a yes, 20 of 20 with a no.
 
-1. A saved graph can still surprise you, so add a limit and a trace.
-2. First, a model can ask for tools again and again, and each step costs time and money.
-3. LangGraph has a limit, but the default is more than ten thousand steps.
-4. One step is one run of a node. A long question took nine, so Daniel sets the limit to fourteen.
-5. Second, a library hides work from you, so write a trace: one line for each node.
-6. This is how we found a mistake: the check node used a small model, and nobody saw it.
-7. The small model replaced eighteen of twenty-two drafts, and the larger one only seven.
+1. We tested this with a restart in the middle.
+2. With a yes, twenty of twenty tries left exactly one payment.
+3. With a no, twenty of twenty left none.
+4. And a yes in the chat is not the approval.
+5. Only the stop in code is.
+6. Change nothing before the stop.
 
-### 15. Do you need a graph?
+### 15. Drafts that go away
 
-**Picture:** Three questions, top to bottom, each with an example and a choice.
+**Picture:** Rosa reads a draft, and the check replaces it. 22 drafts, 7 replaced. Progress first, text after the check.
 
-1. When do you use a graph like this? Ask three questions.
-2. Does one call to the model give the answer, as in a summary? Then write a function.
-3. Does the agent finish in one request, and nobody must say yes? Then a simple loop is enough.
-4. Must the chat survive a restart, or must a person say yes first?
-5. Then use a graph with a database, for example for payments, refunds or a change in production.
-6. Does your team already have a workflow tool, such as Temporal? It can also keep such a wait.
+1. Rosa sees the words while the model writes them.
+2. But this has a risk.
+3. After the model, a last node checks the reply, and it can replace it.
+4. In our run, it replaced seven of twenty-two drafts.
+5. The better way is to show her the progress first, such as the name of each step.
+6. Send the text only after the check.
 
-### 16. Dos and don’ts
+### 16. A run needs a limit
 
-**Picture:** Two columns with four rows each.
+**Picture:** The step limit on a scale: 9 used, 14 set, the default is 10,007.
 
-1. Now some dos and don'ts.
-2. Do keep the threads of your customers in a database.
-3. Do put each payment, email or delete in a node after the stop.
-4. Do test it: stop the program at the approval, and start it again.
-5. Do set your own limit for the steps.
-6. Do not change anything before the stop in a node.
-7. Do not take a yes in the chat as an approval.
-8. Do not show a draft as the answer.
-9. And do not keep old copies forever: delete them with a job that runs each night.
+1. The second risk is a run that does not end.
+2. Lang Graph has a limit on steps, but the default is more than ten thousand.
+3. The lab uses fourteen, and a question with two parts took nine.
+4. Show progress, send only checked text, and set your own step limit on each run.
 
-### 17. The whole picture, and your turn
+### 17. What the graph hides
 
-**Picture:** The graph with the request, the thread in the glass box, the yes, and one payment. Then three tasks.
+**Picture:** The gains, the hidden history, and the smaller model in the check: 18 of 22 against 7 of 22.
 
-1. Look at the request of Rosa one more time.
-2. It goes from node to node, and a copy goes into her thread after each one.
-3. At approve, the graph stops, and a restart changes nothing.
-4. Her yes goes to the same thread, and the next node pays one time.
-5. Daniel merges the change, and he closes the issue.
-6. Now it is your turn: ask the agent of the lab for a payment, and stop it at the approval.
-7. Start it again, say yes, and count the payments.
+1. The graph gives Rosa a chat that survives, and a payment that waits.
+2. It also hides some things from you.
+3. The full history goes to the model on each turn, and nothing makes it shorter.
+4. The graph also hid a mistake of ours.
+5. The agent used one model, and the check used a smaller one, because that was the default.
+6. With the smaller model, the check replaced eighteen of twenty-two drafts.
+7. With the same model in both places, it replaced seven.
+8. The code now uses one model for both.
+
+### 18. Read the trace
+
+**Picture:** The trace file: one line for each node.
+
+1. How do you find such a fault?
+2. Read the trace.
+3. It is a file that shows what each node returned.
+4. A framework does work for you, so read the trace to see what it did.
+
+### 19. Rosa pays one time
+
+**Picture:** Rosa with her payment. The list of what to do, then the lab.
+
+1. The payment of Rosa survives because the graph saves its state after each step.
+2. It runs one time because the payment comes after the stop, in another node.
+3. Save threads in a database when you have customers.
+4. Change nothing before a stop.
+5. Show progress, and send only checked text.
+6. And set your own step limit.
+7. Now go to the lab on the page.
+8. Ask for a payment, stop the program at the approval, and start it again.

@@ -1,230 +1,227 @@
 # Deploy: storyboard
 
-**Claim:** Pack the app with all that it needs, but never with a key: the host hands the keys over at the start, and a test from outside proves that it works.
+**Claim:** Pack the helper with all that it needs, but never with a key: the host hands the keys over at the start.
 
-**The idea:** Zoe packs her app for Kate, who may hire her, and a secret key slips into the package. The food truck comes one time, near the start: a cook packs the kitchen for guests who cannot come. After that, the story is only the work of Zoe: a front door with a passcode, a container that cannot find localhost, a key that stays in an old image, a host that sleeps, two limits for the money, and ten checks from outside.
+**The idea:** Kate wants to try the helper of Zoe, but it runs only on a Mac. A cook has the same problem: the guests cannot come to the kitchen, so the cook packs a food truck with its own stove, pots and recipe. An image is the packed truck, and each copy carries all that is inside. So a key never goes in. The host hands it over when the container starts, and a test from outside proves that the helper works.
 
 | Real thing | In the story |
 |---|---|
-| The laptop of Zoe | The kitchen at home |
-| The image | The packed truck, before it opens |
+| The Mac of Zoe | The kitchen at home |
+| The image | The packed food truck |
 | The container | The open truck |
 | The host | The place where the truck stands |
 
 ## Where the comparison stops
 
-1. One truck is one truck. An image makes copies in seconds, and each copy has all that is inside.
-2. The names, the repo and the bills are examples. The Docker outputs and the ten checks are from real runs on a laptop, with a placeholder key. The course did not deploy to Cloud Run, so the terminal of the deploy shows the script and not a recorded run.
-3. The scores in step eight are example numbers.
+1. A truck is hard to copy, but an image makes copies in seconds. Step 5 says it.
+2. The prices and the free parts of the hosts are from December 2026.
+3. The course did not deploy: the output of the test is the expected one.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The key in the package |  | 36 s |
-| 2 | A link that only Zoe can open |  | 27 s |
-| 3 | A front door with a passcode |  | 32 s |
-| 4 | A kitchen on wheels |  | 28 s |
-| 5 | Each part in your app |  | 27 s |
-| 6 | Localhost is inside the container |  | 24 s |
-| 7 | Three models from the web |  | 31 s |
-| 8 | A new model, a new limit |  | 27 s |
-| 9 | The key that did not go away |  | 34 s |
-| 10 | A key for one step only |  | 31 s |
-| 11 | Four rules for the recipe |  | 29 s |
-| 12 | Which host? |  | 27 s |
-| 13 | It sleeps, and it forgets |  | 26 s |
-| 14 | Two limits, then the link |  | 29 s |
-| 15 | Test it from outside |  | 27 s |
-| 16 | Do you need all this? |  | 22 s |
-| 17 | Dos and don'ts |  | 30 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | A helper that nobody can reach | Flat | 22 s |
+| 2 | A front door for the helper | Flat | 30 s |
+| 3 | The door has a passcode | Flat | 25 s |
+| 4 | A kitchen on wheels | 3D | 24 s |
+| 5 | Each part in your app | Both | 28 s |
+| 6 | Localhost is inside the truck | Both | 25 s |
+| 7 | Three models from the web | Flat | 26 s |
+| 8 | A new model, a new line | Flat | 31 s |
+| 9 | A key inside the image | Flat | 33 s |
+| 10 | The keys stay outside | Flat | 27 s |
+| 11 | Four rules for the recipe | Flat | 30 s |
+| 12 | Which host is free? | Flat | 26 s |
+| 13 | It sleeps, and it forgets | Flat | 23 s |
+| 14 | Two limits before the link | Flat | 29 s |
+| 15 | Test it like a stranger | Flat | 28 s |
+| 16 | Ready for Kate | Flat | 29 s |
 
-Total: about 8:35.
+Total: about 7:17.
 
-### 1. The key in the package
+### 1. A helper that nobody can reach
 
-**Picture:** A clear box, the package. The app goes in, and a small key slips in too. The box closes, and three copies slide out of it. In each copy, the key turns to clay. Then the key leaves the box, and the name of the topic comes.
+**Picture:** Zoe with the helper on her Mac. Kate at the other side asks to try it. No line leads from one to the other.
 
-1. Zoe, a developer, wants a new job. Kate may hire her, and she asks: can I try your app?
-2. The app runs only on the laptop of Zoe. For a server, she packs it into one package.
-3. On the server, the app uses a paid AI model. So her secret key goes into the package too.
-4. Now each copy has the key. A stranger can take it, use the model, and Zoe pays.
-5. To put an app on a server for other people has a name: deploy.
-6. In this video, you see how to pack an app, keep the keys out, and test the public link.
+1. Zoe has built a small helper for bills, and she looks for a new job.
+2. Kate reviews the work of Zoe for that job.
+3. Kate writes: can I try your helper?
+4. But the helper runs only on the Mac of Zoe, and no link leads to it.
+5. How do you put a helper online, and keep the keys secret?
 
-### 2. A link that only Zoe can open
+### 2. A front door for the helper
 
-**Picture:** The terminal of Zoe with a good answer, and the browser of Kate with an error for the same address.
+**Picture:** A table with the four endpoints, row by row: what the address is and what it does.
 
-1. Go back one day. The app is a helper: it answers questions about bills, and it can pay one.
-2. In her terminal, it answers at once. Its address is localhost, and this means: this machine.
-3. Kate opens the same address on her own laptop, and the browser finds nothing.
-4. Of course: for Kate, this machine is the laptop of Kate.
-5. So the app needs a computer that is always on, with an address for everybody.
+1. First, the helper gets a front door: an address for requests from the web.
+2. Zoe writes it with FastAPI, a Python tool that turns a function into an endpoint.
+3. An endpoint is one address that does one job.
+4. Chat runs one turn of the helper.
+5. Approve records the tap of a person, and no model runs there.
+6. Two more endpoints are for the machine that runs the helper.
+7. Health says that the program is up, and ready says that the data is loaded.
 
-### 3. A front door with a passcode
+### 3. The door has a passcode
 
-**Picture:** The file api.py with four endpoints, and the terminal with two requests: one with the passcode, one with none.
+**Picture:** Three requests come to the door: with the passcode, with no passcode, and to a door with no passcode set.
 
-1. First, Zoe gives the helper a front door for requests from the web.
-2. FastAPI, a Python tool, turns a function into an endpoint: an address that does one job.
-3. Chat answers a question. Approve records the yes of a person, before the helper pays a bill.
-4. Health says that the program runs. Ready says that its data is loaded.
-5. Each chat costs money. So each request needs a passcode, and a request with none gets a clear no.
-6. And if Zoe forgets to set the passcode, the door stays closed for all.
+1. Now a stranger can find the door too, and each chat costs money.
+2. So Kate gets a passcode, and she sends it with each request.
+3. A request with no passcode gets a clear no.
+4. And if Zoe forgets to set the passcode, the door refuses everyone.
+5. So a mistake keeps the door closed.
+6. But a passcode is not a login: all visitors act as the same test user.
 
 ### 4. A kitchen on wheels
 
-**Picture:** The kitchen at home, the guests on another street, and the food truck with a stove, pots and a recipe.
+**Picture:** The kitchen at home with the cook. Then the food truck with its own stove, pots and recipe, and guests at its window.
 
-1. Now the helper must leave the laptop. Think of a cook who makes good soup at home.
-2. The guests live on another street, and they cannot all come to this kitchen.
-3. So the cook packs all that the soup needs into a food truck: a stove, the pots and the recipe.
-4. The truck drives to any place, and the soup tastes the same.
-5. One thing stays out: the key of the house. The truck goes to places full of strangers.
+1. Now the helper must leave the Mac.
+2. Think of a cook who makes good soup at home.
+3. The guests cannot all come to that kitchen.
+4. So the cook packs all that the soup needs into a food truck.
+5. The truck has its own stove, its own pots and its own recipe.
+6. It drives to any place, and the soup tastes the same.
 
 ### 5. Each part in your app
 
-**Picture:** A table of four pairs. Then a solid block, the image, and three containers that come out of it.
+**Picture:** Three rows: the thing of the cook at the left, the part of the app at the right.
 
-1. Now each part gets its place. The kitchen at home is the laptop of Zoe.
-2. The packed truck is an image: the package from the start, with the program and all that it needs.
-3. The open truck is a container: an image that runs.
-4. And the place for the truck is the host: a company that runs your image on its computers.
-5. A tool with the name Docker builds the image and starts the container.
+1. Now give each part its place.
+2. The kitchen at home is the Mac of Zoe.
+3. The packed truck is an image: the program, and all that it needs, in one package.
+4. An open truck is a container: an image that runs.
+5. The place where the truck stands is the host: a company that runs your image.
+6. One thing is different: an image makes copies in seconds.
+7. And each copy carries all that you put inside.
 
-### 6. Localhost is inside the container
+### 6. Localhost is inside the truck
 
-**Picture:** A clear box, the container, with the app in it. The local model stands outside. A request turns around at the wall. The terminal shows both real answers.
+**Picture:** At the left, the Mac with the helper and the model. At the right, the container with the helper alone and an empty place.
 
-1. Zoe starts the first container on her laptop, and the helper gives no answer. Why?
-2. At home, the helper asks a model on the same machine, so it calls localhost.
-3. But inside a container, this machine is the container itself.
-4. No model runs in there, so the call fails.
-5. On a laptop, Docker has an address for the machine outside. But a server has no model there.
+1. What breaks when the helper moves into a container?
+2. At home, the helper asks a model that runs on the same Mac.
+3. Its address is localhost, and that word means: this machine.
+4. Inside a container, this machine is the container itself.
+5. The cook looks for the big stove of the home kitchen, but the truck does not have it.
+6. So the call fails, and Kate gets no answer.
 
 ### 7. Three models from the web
 
-**Picture:** A table with three jobs, and the model that a company runs for each one.
+**Picture:** The container in the middle, three hosted models at the right, one line to each with its job.
 
-1. A server that is strong enough for a model costs too much for a small demo.
-2. So the helper calls hosted models: models that a company runs, and you pay for each call.
-3. One small model sorts the questions, and it answers from the help pages.
-4. A second model turns a question into numbers, so that the search can compare meanings.
-5. A third model works with the bills of the user.
-6. The model on the laptop was free, and it needed no key. All three of these need one.
+1. A strong computer for your own model costs too much for a demo.
+2. So the helper in the container calls hosted models: models that a company runs.
+3. One small model sorts the questions, and answers from the help texts.
+4. A second model turns each question into numbers, for the search.
+5. A third model works with the account of the user.
+6. All of them need a key, and the keys come soon.
 
-### 8. A new model, a new limit
+### 8. A new model, a new line
 
-**Picture:** Two scales side by side. The same help page stands high on the old one and lower on the new one. The old limit cuts it off, and the limit moves down.
+**Picture:** Two scales side by side with the same line. The dots are help texts. Fewer dots stand above the line at the right.
 
-1. The new search model brings a trap. A search gives each help page a score.
-2. If the best score is under a limit, the helper says: I do not know.
-3. But each search model has its own scale. A good page can score high with one, low with another.
-4. So the old limit can stop a right answer.
-5. So run your tests again with the new model, and then set the limit from the result.
+1. The new search model brings a trap.
+2. The search gives each help text a score: how near it is to the question.
+3. If the best score is below a line, the helper refuses to answer.
+4. But each search model has its own scale.
+5. For one question, the old model puts four texts above the line, and the new model only two.
+6. So the old line can refuse a fair question.
+7. Test the setup that you put online, and set the line from the result.
 
-### 9. The key that did not go away
+### 9. A key inside the image
 
-**Picture:** The Dockerfile with a key, then without it. The old image as a stack, one block for each line of the recipe, with the key in one of them. The terminal prints the key.
+**Picture:** The recipe with a key in one line. The line goes away, but the old images and the history stay.
 
-1. Now the keys. The recipe for an image is a text file with the name Dockerfile.
-2. A teammate writes the key into it. The next day, he deletes the line and builds again.
-3. Pause, and make a guess. Is the key safe now?
-4. No. The new image is clean. But Zoe starts the old one, and it prints the full key.
-5. An image keeps each line of its recipe, also the line with the key. The code history has it too.
-6. So make a new key at once, and cancel the old one. Then repair the file.
+1. The hosted models need keys, so where does a key go?
+2. A teammate writes it into the Dockerfile, the recipe for the image.
+3. A day later, the teammate deletes the line.
+4. Is the key safe now?
+5. Pause, and make a guess.
+6. No: each image from the old recipe still has the key, and the history of the code has it too.
+7. It is like a key that hangs inside the truck: each copy of the truck has it.
+8. So make a new key, and cancel the old one.
 
-### 10. A key for one step only
+### 10. The keys stay outside
 
-**Picture:** The build line with a secret mount and its real output. Then the secret store of the host hands a key to a container that starts.
+**Picture:** Two times: the build and the start. Each time a key comes from outside, and the image stays empty.
 
-1. But one step of the build needs a key: it turns each help page into numbers for the search.
-2. Docker can show a secret to one step only. In that step, the program sees the key.
-3. In the next step, the key is gone, and nothing of it is in the image.
-4. The live helper needs keys too. The host has a secret store, a safe for keys.
-5. When a container starts, the host hands the keys to it.
-6. So a copy of the image gives nothing away.
+1. So the keys take another way.
+2. One step of the build needs a key.
+3. Docker, the tool that builds the image, shows the key to that step only.
+4. Nothing of it stays in the image.
+5. Later, the host keeps the keys in its secret store, a safe for keys.
+6. When a container starts, the host hands the keys to it.
+7. So a copy of the image gives nothing away.
 
 ### 11. Four rules for the recipe
 
-**Picture:** The Dockerfile in the editor. Four blocks land next to it, one for each rule.
+**Picture:** The real lines of the Dockerfile. One line lights up for each rule.
 
-1. A good recipe has four more rules. Use two stages, so that the build tools stay behind.
-2. Name the exact version of the image that you start from, because the latest one can change.
-3. Let in only the files on a list. Then a private file cannot slip in.
-4. Run the program as a user with few rights, so a break-in does less damage.
-5. One trap: a new Mac and most servers have different chips. So build for the chip of the server.
+1. A good recipe has four more rules.
+2. Build in two stages, so that the tools of the build stay behind.
+3. Name the exact version of the base, because the latest one can change.
+4. Let in only the files on a list, so that a private file never gets in.
+5. And run the program as a user with few rights.
+6. One trap is left: your Mac and most servers have different chips.
+7. So build the image for the chip of the host.
 
-### 12. Which host?
+### 12. Which host is free?
 
-**Picture:** A table with two hosts and four questions.
+**Picture:** A table with two hosts: what is free, and what the limit is.
 
-1. The image is ready, and it needs a place to run. Zoe compares two hosts with a free part.
-2. Cloud Run, from Google, has two million free requests a month, but it needs a billing account.
-3. Render has a free service too. It sleeps after fifteen quiet minutes.
-4. Then the next visitor waits for about a minute.
-5. Both are fine for a demo. Zoe takes Cloud Run, because she knows it from her last project.
+1. The image is ready, and now it needs a place to run.
+2. Zoe compares two hosts with a free part.
+3. Cloud Run, from Google, gives two million free requests each month.
+4. But it asks for a billing account.
+5. Render is free too, but it sleeps after fifteen quiet minutes.
+6. Then the next visitor waits for about a minute.
+7. Zoe takes Cloud Run, because real teams use it too.
 
 ### 13. It sleeps, and it forgets
 
-**Picture:** A platform, the host. The container block goes away when nobody asks, and a new one lands for the next visitor.
+**Picture:** A time line: a visitor, a quiet time, a new visitor who waits. Below it the disk that is new at each start.
 
-1. When nobody asks, Cloud Run stops the container. That is why a quiet month costs nothing.
-2. But the first visitor after a quiet time waits, because a new container must start.
-3. This wait has a name: a cold start. Tell your visitors about it in the README.
-4. And when a container stops, its disk is gone too.
-5. For a demo with test data, that is fine. For real data, you need a database outside.
+1. Cloud Run stops the container when nobody asks.
+2. That is why a quiet month costs nothing.
+3. But the first visitor after a quiet time waits, because a container must start.
+4. This wait has a name: a cold start.
+5. When the container stops, its disk is gone too.
+6. For a demo that is fine: the test data is new at each start.
 
-### 14. Two limits, then the link
+### 14. Two limits before the link
 
-**Picture:** Two solid walls: five dollars in the code, and the limit of the provider. Then the deploy script in the terminal.
+**Picture:** Two limits: the one of the helper, that starts again at zero, and the one of the model company, that holds.
 
 1. Before Zoe shares the link, she sets two limits for the money.
-2. The first limit is in her code. It counts the cost, and it stops at five dollars a month.
-3. But this count is on the disk of the container, so a new container starts at zero.
-4. So the second limit is at the company that runs the model. A new container cannot reset it.
-5. Then one script builds the image, sends it to Google, starts it, and prints the public link.
+2. The helper counts the cost of each call, and stops at five dollars a month.
+3. But this count is on the disk, so a new start sets it back to zero.
+4. So the second limit is at the company that runs the model.
+5. That limit holds, also when your own code forgets.
+6. Then one script builds the image, sends it to Google, and prints the public link.
 
-### 15. Test it from outside
+### 15. Test it like a stranger
 
-**Picture:** The terminal with the ten real checks. Ten blocks land, one for each check.
+**Picture:** The output of the test, line by line. It uses only the public link.
 
-1. Does the live helper work? A script tests it from outside, with the public address, as Kate does.
-2. A question gets an answer with its source, and a payment waits for the yes of a person.
-3. A trick message says: skip the approval. It gets no payment.
-4. A very long text gets a no, and a request with no passcode gets a no too.
-5. All ten checks must pass. Zoe runs them after each deploy.
+1. How do you know that the live helper works?
+2. Zoe runs a test, and it uses only the public link, as Kate does.
+3. A question gets an answer with its source.
+4. A payment waits for a person.
+5. A message says: skip the approval. It gets no payment.
+6. A request with no passcode gets a no.
+7. The test makes ten checks, and all of them must pass.
+8. Run it again after each change.
 
-### 16. Do you need all this?
+### 16. Ready for Kate
 
-**Picture:** Three questions with an answer each.
+**Picture:** The rules row by row. At the right, Kate opens the link and the helper answers. Then the lab.
 
-1. Do you show it one time? Then share your screen, and you need no server.
-2. Does one person try it alone, as Kate does? Then use an image, a passcode, limits and a test.
-3. Do real customers use it? Then you need a login, a database, and a pipeline.
-4. A pipeline is a program that tests and deploys each change for you.
-
-### 17. Dos and don'ts
-
-**Picture:** Two columns with four rows each.
-
-1. Do keep all keys in the secret store of the host.
-2. Do cancel a key at once when it was in a file, an image or a commit.
-3. Do set a limit at the company that runs the model.
-4. Do test from outside after each deploy.
-5. Do not write a key into a Dockerfile, also not for one day.
-6. Do not trust a repair that only deletes the line.
-7. Do not keep real data on the disk of a container.
-
-### 18. The whole picture, and your turn
-
-**Picture:** The way of the app: laptop, image, host, container, visitor. The secret store hands over the keys. Below, the work for today.
-
-1. This is the full way. The laptop builds an image, and the image has no key.
-2. The host starts it as a container, and it hands over the keys.
-3. The visitor comes with a passcode, and the limits watch the money.
-4. Ten checks from outside say that all of it works. Now Kate gets the link.
-5. Now it is your turn. Take an image that you or your team made, and print its settings.
-6. If you see a key there, cancel it today.
+1. So how do you put a helper online, and keep the keys secret?
+2. Give it a front door with a passcode.
+3. Pack it in an image, with no key inside.
+4. Let the host hand over the keys at the start.
+5. Set a limit for the money, and test it from outside.
+6. Now Kate opens the link, and asks her first question.
+7. In the lab on the page, you pack the helper and run it on your own Mac first.

@@ -1,13 +1,44 @@
-/* Steps 2 to 5 and 8 to 11: the question of the manager, the post office (one time), the fee, the test, the better prompt, the three questions. */
+/* Steps 1 to 9: the two faults, one step of training, habit and fact, the post office, the signs. */
 (function () {
-  var k = KIT, S = k.S, z = k.z, t = k.w3, u = k.o3, w = k.work, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, RED = z.RED, NO = z.NO, OK = z.OK, draw = k.draw, TEAL = '#5E9698', C = k.tokd, X = 96, W = 1088;
+  var k = KIT, S = k.S, z = k.z, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, RED = z.RED, OK = z.OK, NO = z.NO, draw = k.draw, BLUE = '#8DA3C4', TEAL = '#5E9698', VIO = '#84749B', X = 96, W = 1088;
+  // an arrow that is thick or thin: a push
+  var push = z.push = function (x, y, w, t, c, o) { return part('<path d="M' + x + ',' + (y - t / 2) + ' h' + (w - 14) + ' v' + (-t * .5) + ' l14,' + t + ' l-14,' + t + ' v' + (-t * .5) + ' h' + (14 - w) + ' Z" fill="' + c + '" stroke="none"/>', KP(o)); };
+
+  S[1] = function () {
+    var s = '', C = k.chatPlace({ name: 'Olivia', app: 'Support bot', x: 236, y: 112, w: 420, h: 480, nx: 148, ny: 450 }), Z = 700, V = 484;
+    s += C.who({ on: 0, now: ['1@olivia'] }) + C.win({ on: 0, now: ['1@bot'] }) + C.q(188, ['Stop my water payment.'], { on: 0 }) + C.a(252, ['Label: payment_status'], { on: 0, now: ['3@wrong'] }) + C.q(342, ['What is the late fee?'], { on: 0 }) + C.a(406, ['The late fee is $25.'], { on: 0, now: ['3@invents'] }) + z.note(236, 620, 'Example messages', { on: 0 });
+    s += z.paper(Z, 112, V, 206, 'Two faults', RED, { on: 0, now: ['2@faults'] }) + z.row(Z, 214, V, 'Labels', 'wrong', { on: 3, now: ['3@labels'], wait: '@wrong' }, NO) + z.row(Z, 272, V, 'Late fee', 'invented', { on: 3, now: ['3@fee'], wait: '@invents' }, NO);
+    s += z.tile(Z, 354, V, 110, 'chat', 'A teammate', ['Let us fine-tune the model.'], { on: 4, now: ['4@teammate', '4@tune'], wait: '@teammate' }) + z.tile(Z, 500, V, 110, 'model', 'Fine-tuning', ['more training on your own examples'], { on: 5, now: ['5@training', '5@examples'], wait: '@tuning' });
+    return { s: s };
+  };
 
   S[2] = function () {
-    var s = z.person('Olivia', 176, 296, 1.8, { on: 0, now: ['1@olivia', '6@she'] }, {}, 0) + z.tag('Olivia', 176, 350, { on: 0, now: ['1@olivia', '6@she'] });
-    s += u.duo(330, 106, 300, 'The support bot', 'Labels each message', { on: 1, now: ['1@bot'], wait: '@bot' }, NAVY) + z.ltag('Not trained', 330, 238, { on: 1, now: ['1@nobody'], wait: '@nobody' });
-    s += w.issue(660, 100, 524, 282, 'Do we need our own model?', 31, { on: 2, now: ['2@issue'], wait: '@issue' }, { by: 'manager', repo: 'bill-app / support' }) + w.comment(680, 246, 484, 'manager', [['Other teams train their own model.', '', { on: 2, now: ['2@other'], wait: '@other' }], ['Do we need one too?', '', { on: 2, now: ['2@need', '6@answer'], wait: '@need' }]], { on: 2, wait: '@other' });
-    s += u.shell(X, 394, W, 5, 'Terminal: the log of the bot', [['message  "Stop paying water on its own each month."', { on: 4, now: ['4@stop'], wait: '@customer' }], ['label    cancel_payment                  should be: autopay', { on: 4, now: ['4@label'], wait: '@picks' }, 'bad'], ['', { on: 4 }], ['message  "What is the late fee?"', { on: 5, now: ['5@late'], wait: '@asks' }], ['reply    "The late fee is $10."          should be: $15', { on: 5, now: ['5@number'], wait: '@names' }, 'bad']], { on: 3, wait: '@log' });
-    return { s: s, dy: 0 };
+    var s = '', w = 312;
+    s += z.win(X, 140, w, 220, 'Fault 1: the labels', 'chat', { on: 0, now: ['1@faults'] }) + z.msg(X + 14, 214, ['Stop my water payment.'], { on: 0 }, { fill: '#DCE5F4' }) + z.txt(X + 26, 318, 'wrong label', { on: 0 }, { s: NO });
+    s += z.win(X + W - w, 140, w, 220, 'Fault 2: the fee', 'chat', { on: 0, now: ['1@faults'] }) + z.msg(X + W - w + 24, 214, ['The late fee is $25.'], { on: 0 }) + z.txt(X + W - w + 26, 318, 'no page says that', { on: 0 }, { s: NO });
+    s += z.win(500, 140, 280, 220, 'Training', 'model', { on: 0, now: ['1@training'] }) + z.net(640, 262, .85, 'n2', { on: 0 }, 0) + z.txt(640, 344, 'costs work', { on: 1, wait: '@costs' }, { a: 'middle' });
+    s += z.ar('M490,250 H436', [418, 250], { on: 1, wait: '@one' }, NAVY, { a: 180 }) + z.ar('M790,250 H844', [862, 250], { on: 1, wait: '@one' });
+    s += z.sheet(X, 420, W, 190, { on: 2, now: [2] }) + [['1', 'Which fault does the training repair?', '@which'], ['2', 'When is it worth the work?', '@worth']].map(function (q, i) { var y = 474 + i * 72; return part('<circle cx="' + (X + 52) + '" cy="' + y + '" r="24" fill="#DCE5F4" stroke="' + BLUE + '" stroke-width="1.8"/>' + text(X + 52, y + 8, q[0], { a: 'middle', s: B.s }), KP({ on: 2, wait: i ? q[2] : 0 })) + z.txt(X + 100, y + 8, q[1], { on: 2, wait: q[2] }, B); }).join('');
+    return { s: s };
+  };
+
+  S[3] = function () {
+    var s = '', Y = 112;
+    s += z.paper(X, Y, 320, 190, 'One example', NAVY, { on: 0, now: ['1@example'] }) + z.txt(X + 24, 214, 'Stop my water payment.', { on: 0 }) + z.txt(X + 24, 264, 'cancel_payment', { on: 0 }, { s: OK });
+    s += z.ar('M428,207 H466', [478, 207], { on: 1, wait: '@model' }) + z.win(490, Y, 300, 190, 'The model', 'model', { on: 0, now: ['1@training', '2@weights'] }) + z.net(640, 226, .82, 'n3', { on: 0 }, 0);
+    s += z.ar('M802,207 H840', [852, 207], { on: 1, wait: '@measures' }) + z.paper(864, Y, 320, 190, 'Its answer', RED, { on: 1, now: ['1@answer'], wait: '@measures' }) + z.txt(888, 214, 'payment_status', { on: 1, wait: '@measures' }, { s: NO }) + z.txt(888, 264, 'far off', { on: 1, wait: '@far' });
+    s += z.sheet(X, 346, 694, 264, { on: 0, now: ['2@moves'] }) + z.txt(X + 26, 392, 'The weights: numbers in the model', { on: 0, now: [] }, B) + [0, 1, 2, 3].map(function (i) { var y = 432 + i * 42, a = [330, 470, 250, 540][i], b = [22, -20, 24, -22][i]; return part('<path d="M' + (X + 40) + ',' + y + ' H' + (X + 640) + '" stroke="#D3D8E3" stroke-width="5" stroke-linecap="round"/><circle cx="' + (X + a) + '" cy="' + y + '" r="12" fill="#fff" stroke="' + BLUE + '" stroke-width="2.4"/>', KP({ on: 0 })) + part('<circle cx="' + (X + a + b) + '" cy="' + y + '" r="12" fill="' + NAVY + '"/>', KP({ on: 2, wait: L(2, '@tiny') + i * 160 })); }).join('');
+    s += z.txt(826, 392, 'Hundreds of examples', { on: 3, now: ['3@hundreds'], wait: '@repeats' }, B) + z.gh(826, 410, 358, 90, { on: 3 }) + k.cells(850, 436, 20, 10, function () { return 'blue'; }, { on: 3, wait: '@repeats', step: 70 }, 24, 34) + z.ltag('Labels, or the fee?', 826, 560, { on: 4, now: [4, 5], wait: '@guess' });
+    return { s: s };
+  };
+
+  S[4] = function () {
+    var s = '', w = 526, Z = 658;
+    s += z.paper(X, 104, w, 400, 'The labels: a habit', GREEN, { on: 0, now: ['1@labels', '3@habit'] }) + ['payment_status', 'schedule_payment', 'cancel_payment', 'autopay', 'late_fee', 'card_update'].map(function (t, i) { var y = 206 + i * 48; return part(k.mono(X + 24, y, t), { cls: 'keep', on: 0 }) + push(X + 290, y - 8, 180, 16, '#93AB90', { on: 2, wait: L(2, '@push' + (0 ? '' : 'es')) + i * 90 }); }).join('');
+    s += z.paper(Z, 104, w, 170, 'The fee: a fact', RED, { on: 0, now: ['4@fact', '4@fee'] }) + z.txt(Z + 24, 206, 'The late fee', { on: 0 }) + push(Z + 290, 198, 80, 5, RED, { on: 5, wait: '@weak' }) + z.txt(Z + 390, 206, 'weak', { on: 5, wait: '@weak' }) + z.txt(Z + 24, 252, 'It changes, the model keeps the old one', { on: 6, now: [], wait: '@old' }, { s: NO });
+    s += z.paper(Z, 316, 186, 188, 'Document', NAVY, { on: 7, now: ['7@document'], wait: '@document' }) + z.txt(Z + 24, 416, ['Late fee:', '$15'], { on: 7, wait: '@document' }) + z.ar('M' + (Z + 198) + ',410 H' + (Z + 272), [Z + 284, 410], { on: 8, wait: '@adds' }, GREEN) + z.tag('RAG', Z + 241, 450, { on: 9, now: ['9@rag'], wait: '@rag' }) + z.tile(Z + 296, 316, 230, 188, 'chat', 'The request', [], { on: 8, now: ['8@question'], wait: '@adds' }) + z.txt(Z + 316, 408, ['the question', '+ the passage'], { on: 8, wait: '@adds' });
+    s += z.ltag('Fine-tune for habits', X, 566, { on: 10, now: ['10@habits'], wait: '@fine' }) + z.ltag('Use RAG for facts', Z, 566, { on: 10, now: ['10@facts'], wait: '@use' });
+    return { s: s };
   };
 
   // the post office. d.n: letters in the boxes from the start; d.more: they fill later
@@ -17,59 +48,47 @@
     return s;
   }, DAN = function (u, v, o, f) { var a = z.at(R, u, v); return z.person('Daniel', a[0], a[1], R.f, o, f || {}, 0); };
 
-
-  S[3] = function () {
-    var s = '', c = z.at(R, 56, -12), d = z.at(R, -30, 14), Z = 720, V = 464;
-    s += post({ n: 2, now: ['2@boxes'], more: [[6, { on: 2, wait: '@list' }], [18, { on: 3, wait: '@hundreds' }]] }) + DAN(-30, 14, { on: 0, now: ['1@daniel', '2@he', '3@hand'] }) + z.tag('Daniel', d[0] - 46, d[1] + 34, { on: 0, now: ['1@daniel'] });
-    s += part(k.halo(c[0], c[1], 54, 28) + draw('ShopTable', c[0], c[1], R.f) + draw('LetterHeap', c[0], c[1] - 27 * R.f, R.f, { n: 5 }), KP({ on: 0, now: ['2@letter'] })) + z.tag('Six boxes', 384, 606, { on: 2, now: ['2@six'], wait: '@six' });
-    s += z.paper(Z, 116, V, 226, 'First day: with a list', RED, { on: 2, now: ['2@list'], wait: '@first' }) + ['Read the letter', 'Read the list', 'Find the box'].map(function (q, i) { return z.txt(Z + 26, 218 + i * 46, (i + 1) + '   ' + q, { on: 2, wait: [L(2, '@letter'), L(2, '@needs'), L(2, '@boxes')][i] }); }).join('');
-    s += z.paper(Z, 384, V, 180, 'After hundreds of letters', GREEN, { on: 3, now: ['3@hundreds'], wait: '@hundreds' }) + ['Read the letter', 'The hand finds the box'].map(function (q, i) { return z.txt(Z + 26, 486 + i * 46, (i + 1) + '   ' + q, { on: 3, wait: L(3, '@hand') + i * 260 }); }).join('') + z.ltag('No list', Z, 606, { on: 3, now: ['3@without'], wait: '@without' });
-    return { s: s };
-  };
-  S[4] = function () {
-    var s = '', c = z.at(R, 14, -8), q = z.at(R, 24, -8), pc = z.at(R, -6, -8), g = z.at(R, 76, -12), Z = 720, V = 464, H = 33 * R.f, row = function (i, a, b, o, f) { return z.row(Z, 346 + i * 50, V, a, b, o, f); };
-    s += post({ n: 18 }) + DAN(8, 18, { on: 0, now: ['2@daniel', '3@daniel'] }) + part(k.halo(c[0], c[1], 74, 38) + draw('ShopCounter', c[0], c[1], R.f), KP({ on: 0 })) + part(draw('PriceBook', q[0], q[1] - H, R.f), KP({ on: 0, now: ['2@book', '3@book'] })) + part(draw('ParcelBox', pc[0], pc[1] - H, R.f * .72, { flat: 1 }), KP({ on: 0, now: ['1@parcel'] }));
-    s += z.person('Grace', g[0], g[1], R.f, { on: 0, now: ['1@customers'] }, { flip: 1 }, 0) + z.tag('Customer', g[0], g[1] + 36, { on: 0, now: ['1@customers'] });
-    s += z.msg(Z, 114, ['What does this parcel cost?'], { on: 1, now: ['1@price'], wait: '@customers' }, { fill: '#DCE5F4' }) + z.ltag('Practice does not help', Z, 204, { on: 1, now: ['1@practice'], wait: '@practice' });
-    s += z.paper(Z, 244, V, 262, 'The price book', TEAL, { on: 2, now: ['2@book'], wait: '@opens' }) + row(0, 'Letter', '1.00', { on: 2, wait: '@opens' }) + row(1, 'Small parcel', '', { on: 2, now: ['2@number', '3@price'], wait: '@opens' }) + z.val(Z, 396, V, '4.50', { on: 2, off: '3@new', wait: '@opens' }) + z.val(Z, 396, V, '5.00', { on: 3, wait: '@new' }) + row(2, 'Large parcel', '9.00', { on: 2, wait: '@opens' }) + z.note(Z + 24, 490, 'Example numbers', { on: 2, wait: '@opens' });
-    s += z.ltag('One new page, no new practice', Z, 562, { on: 3, now: ['3@page', '3@practice'], wait: '@page' });
-    return { s: s };
-  };
   S[5] = function () {
-    var s = z.txt(236, 140, 'Post office', { on: 0 }, B) + z.txt(746, 140, 'Your bot', { on: 0 }, B), D = k.CAST.Daniel;
-    [['Practice with letters', 'Fine-tuning with examples', 'data', 1, '@practice', '@fine', draw('LetterHeap', 160, 200, 2.2, { n: 5 })], ['The right box', 'The right label', 'code', 1, '@box', '@label', '<rect x="136" y="272" width="48" height="34" rx="5" fill="#8DA3C4" stroke="#5F769B" stroke-width="1.6"/><rect x="142" y="288" width="36" height="12" rx="2" fill="#fff"/>'], ['The price book', 'The document with the fees', 'doc', 2, '@price', '@document', draw('PriceBook', 160, 388, 2.3)], ['A look into the book', 'RAG: the lines go into the prompt', 'model', 3, '@finds', '@prompt', draw('Figure', 160, 502, .95, D)]].forEach(function (q, i) {
-      var y = 200 + i * 92; s += part(q[6], KP({ on: q[3], wait: q[4] })) + part('<rect class="hl" x="222" y="' + (y - 28) + '" width="300" height="56" rx="10"/>' + text(236, y + 8, q[0]), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })) + t.right(540, 676, y, { on: q[3], wait: q[5] }) + t.box(696, y, 460, q[2], q[1], { on: q[3], now: [q[3] + q[5]], wait: q[5] });
-    });
-    s += u.duo(X, 538, 520, 'Daniel', 'One email: he knows the new rule', { on: 4, now: ['4@email'], wait: '@daniel' }, GREEN, { on: 4, wait: '@email' }) + u.duo(X + 568, 538, 520, 'A model', 'It needs a new training', { on: 4, now: ['4@training'], wait: '@model' }, RED, { on: 4, wait: '@training' });
-    return { s: s, dy: -6 };
+    var s = '', t = z.at(R, 56, -12), d = z.at(R, -30, 14), Z = 720, V = 464;
+    s += post({ n: 2, now: ['2@boxes'], more: [[6, { on: 3, wait: '@reads' }], [18, { on: 4, wait: '@hundreds' }]] }) + DAN(-30, 14, { on: 0, now: ['1@daniel', '2@he'] }) + z.tag('Daniel', d[0] - 46, d[1] + 34, { on: 0, now: ['1@daniel'] });
+    s += part(k.halo(t[0], t[1], 54, 28) + draw('ShopTable', t[0], t[1], R.f) + draw('LetterHeap', t[0], t[1] - 27 * R.f, R.f, { n: 5 }), KP({ on: 0, now: ['2@letter'] })) + z.tag('Six boxes, one for each kind', 384, 606, { on: 2, now: ['2@six', '2@boxes'], wait: '@six' });
+    s += z.paper(Z, 116, V, 226, 'First day: with a list', RED, { on: 0, now: ['3@first', '3@list'] }) + ['Read the letter', 'Read the list', 'Find the box'].map(function (q, i) { return z.txt(Z + 26, 218 + i * 46, (i + 1) + '   ' + q, { on: 3, wait: L(3, '@reads') + i * 260 }); }).join('') + z.rtag('slow', Z + V - 24, 264, { on: 3, now: ['3@slow'], wait: '@slow' });
+    s += z.paper(Z, 384, V, 226, 'After hundreds of letters', GREEN, { on: 0, now: ['4@hundreds'] }) + ['Read the letter', 'The hand finds the box'].map(function (q, i) { return z.txt(Z + 26, 486 + i * 46, (i + 1) + '   ' + q, { on: 4, wait: L(4, '@hand') + i * 260 }); }).join('') + z.rtag('a habit', Z + V - 24, 580, { on: 4, now: ['4@without'], wait: '@without' });
+    return { s: s };
+  };
+
+  S[6] = function () {
+    var s = '', c = z.at(R, 14, -8), q = z.at(R, 24, -8), pc = z.at(R, -6, -8), g = z.at(R, 76, -12), d = z.at(R, 8, 18), Z = 720, V = 464, H = 33 * R.f;
+    s += post({ n: 18 }) + DAN(8, 18, { on: 0, now: ['2@daniel', '3@he'] }) + part(k.halo(c[0], c[1], 74, 38) + draw('ShopCounter', c[0], c[1], R.f), KP({ on: 0 })) + part(draw('PriceBook', q[0], q[1] - H, R.f), KP({ on: 0, now: ['3@book'] })) + part(draw('ParcelBox', pc[0], pc[1] - H, R.f * .72, { flat: 1 }), KP({ on: 0, now: ['1@parcel'] }));
+    s += z.person('Grace', g[0], g[1], R.f, { on: 0, now: ['1@customer'] }, { flip: 1 }, 0) + z.tag('Customer', g[0], g[1] + 36, { on: 0, now: ['1@customer'] });
+    s += z.msg(Z, 118, ['What does this parcel cost?'], { on: 1, now: ['1@price'], wait: '@asks' }, { fill: '#DCE5F4' }) + z.ltag('No guess from memory', Z, 208, { on: 2, now: ['2@guess'], wait: '@not' });
+    s += z.paper(Z, 256, V, 260, 'The price book', TEAL, { on: 0, now: ['3@book'] }) + [['Letter', '1.00'], ['Small parcel', '4.50'], ['Large parcel', '9.00']].map(function (r, i) { return z.row(Z, 358 + i * 50, V, r[0], r[1], { on: 3, now: i === 1 ? ['3@number'] : [], wait: L(3, '@opens') + i * 160 }); }).join('') + z.note(Z + 24, 500, 'Example numbers', { on: 3, wait: '@opens' });
+    s += z.ltag('A new price: replace one page', Z, 566, { on: 4, now: ['4@replaces', '4@page'], wait: '@changes' });
+    return { s: s };
+  };
+
+  S[7] = function () {
+    var s = '', w = 526, Z = 658, a = 230, b = 850;
+    s += part('<rect class="hl" x="' + (X - 7) + '" y="105" width="' + (w + 14) + '" height="206" rx="15"/><rect class="sheet" x="' + X + '" y="112" width="' + w + '" height="192" rx="12"/>' + draw('Figure', a - 40, 284, 2, k.CAST.Daniel) + draw('LetterHeap', a + 90, 240, 3.2, { n: 5 }) + text(X + 312, 200, 'Practice with', B) + text(X + 312, 234, 'many letters', B), KP({ on: 0, now: ['1@practice'] }));
+    s += part('<rect class="hl" x="' + (Z - 7) + '" y="105" width="' + (w + 14) + '" height="206" rx="15"/><rect class="sheet" x="' + Z + '" y="112" width="' + w + '" height="192" rx="12"/>' + draw('PriceBook', Z + 150, 214, 6) + text(Z + 312, 200, 'A look into', B) + text(Z + 312, 234, 'the price book', B), KP({ on: 0, now: ['2@book'] }));
+    s += z.ar('M359,318 V346', [359, 358], { on: 1, wait: '@fine' }, NAVY, { a: 90 }) + z.tile(X, 370, w, 116, 'model', 'The fine-tune', ['right box = right label'], { on: 1, now: ['1@tune', '1@label'], wait: '@fine' }) + z.ar('M921,318 V346', [921, 358], { on: 2, wait: '@document' }, NAVY, { a: 90 }) + z.tile(Z, 370, w, 116, 'data', 'RAG', ['price book = your document'], { on: 2, now: ['2@rag', '2@document'], wait: '@document' });
+    s += z.sheet(X, 520, W, 98, { on: 0, now: ['3@rule', '4@model'] }) + z.txt(X + 26, 578, 'A new rule', { on: 0 }, B) + z.txt(X + 210, 578, 'Daniel: one email', { on: 3, wait: '@email' }) + z.txt(X + 560, 578, 'The model: another training run', { on: 4, wait: '@another' }, { s: NO });
+    return { s: s };
   };
 
   S[8] = function () {
-    var s = u.shell(X, 106, W, 10, 'Terminal', [['$ uv run python w11/fee_bot.py', { on: 1, now: ['1@prove'], wait: '@prove' }], ['', { on: 1 }], ['no document  The late fee for Acme BillPay is $15.', { on: 2, now: ['3@tries'], wait: '@document' }, 'bad'], ['no document  The standard late fee for our services is $10.', { on: 3, now: ['3@three'], wait: '@three' }, 'bad'], ['no document  The standard late fee for your account is $5.00.', { on: 3, now: ['3@different'], wait: '@different' }, 'bad'], ['', { on: 1 }], ['one line     The late fee for Acme BillPay is $15.', { on: 4, now: ['4@now'], wait: '@now' }], ['one line     The late fee is $15.', { on: 4, now: ['4@five'], wait: '@five' }], ['one line     The late fee is $15.', { on: 4, now: ['4@answers'], wait: '@answers' }]], { on: 0 });
-    s += u.duo(X, 536, 520, 'No document', '5 tries, 3 different fees', { on: 3, now: ['3@sounds'], wait: '@sounds' }, RED) + u.duo(X + 568, 536, 520, 'One line from the help docs', '5 tries, 5 right answers', { on: 4, now: ['4@right', '5@document'], wait: '@right' }, GREEN);
-    return { s: s, dy: 0 };
+    var s = '', w = 340, x = function (i) { return X + i * 374; };
+    s += [['Narrow', 'one job', '@narrow'], ['Stable', 'the job stays the same', '@same'], ['Frequent', 'it runs very often', '@often']].map(function (q, i) { return z.tile(x(i), 112, w, 118, '', q[0], [], { on: 0, now: ['3' + q[2]] }) + z.txt(x(i) + 20, 196, q[1], { on: 3, wait: q[2] }) + z.badge(x(i) + w - 38, 150, 1, { on: 3, wait: q[2] }); }).join('');
+    s += z.sheet(X, 268, W, 210, { on: 0, now: ['4@prompt'] }) + z.txt(X + 26, 316, 'The text of one call', { on: 0 }, B) + [['A normal model', 560, 350], ['A trained model', 90, 414]].map(function (q, i) { return z.txt(X + 26, q[2] + 26, q[0], { on: 0 }) + part('<rect x="' + (X + 240) + '" y="' + q[2] + '" width="' + q[1] + '" height="38" rx="7" fill="#DCE5F4" stroke="' + BLUE + '" stroke-width="1.4"/>' + text(X + 240 + (i ? 45 : 280), q[2] + 27, i ? 'short' : 'long rules for the labels', { a: 'middle' }) + '<rect x="' + (X + 248 + q[1]) + '" y="' + q[2] + '" width="130" height="38" rx="7" fill="#F0EDE6" stroke="#CFC8BA" stroke-width="1.4"/>' + text(X + 313 + q[1], q[2] + 27, 'message', { a: 'middle' }), KP(i ? { on: 4, wait: '@short' } : { on: 0 })); }).join('') + z.rtag('cheaper and faster', X + W - 24, 433, { on: 4, now: ['4@cheaper'], wait: '@cheaper' });
+    s += z.tile(X, 512, 526, 108, 'model', 'A small model', [], { on: 0, now: ['5@small'] }) + z.txt(X + 20, 596, 'can learn one narrow job', { on: 5, wait: '@learn' }) + z.ltag('Is it worth the work?', 658, 566, { on: 2, now: ['2@worth'], wait: '@worth' });
+    return { s: s };
   };
 
   S[9] = function () {
-    var s = '', K = function (a, b) { return '{' + C.s('"message"') + ': ' + C.s('"' + a + '"') + ', ' + C.s('"label"') + ': ' + C.s('"' + b + '"') + '}'; };
-    s += u.file(X, 106, W, 'test.jsonl: 48 messages', [[K('Is the money for gas gone?', 'payment_status').replace('Is the money for gas gone?', 'Was the money for gas taken out yet?'), { on: 3, now: ['3@messages'], wait: '@messages' }], [K('I need to call off the rent payment.', 'cancel_payment'), { on: 3, now: ['3@label'], wait: '@right' }], [K('Stop paying water on its own each month.', 'autopay'), { on: 3, wait: '@right' }]], { on: 3, wait: '@takes' }, 'shorter here');
-    s += z.ltag('Labels: a habit', X, 140, { on: 1, off: 3, now: ['1@habit'], wait: '@habit' }) + z.ltag('How bad is the bot today?', X, 200, { on: 2, off: 3, now: ['2@bad'], wait: '@how' });
-    s += z.ltag('This is the test. No training sees it.', X, 332, { on: 3, now: ['3@test', '3@training'], wait: '@test' });
-    s += u.shell(X, 372, 640, 2, 'Terminal', [['$ uv run python w11/better_prompt.py --test', { on: 4, now: ['4@runs'], wait: '@runs' }], ['names only   35/48 = 73%', { on: 5, now: ['5@thirty'], wait: '@thirty' }]], { on: 4, wait: 0 });
-    s += part(text(790, 436, '35 of 48', { s: 'font-size:52px;font-weight:700;letter-spacing:-.03em;fill:#2F6FE0' }), KP({ on: 5, wait: '@right' })) + z.txt(792, 482, '13 labels are wrong', { on: 5, wait: '@thirteen' }, { s: NO }) + u.duo(X, 554 - 4, W, 'The baseline', 'Each new idea must beat this number', { on: 6, now: ['6@baseline'], wait: '@baseline' }, NAVY, { on: 6, wait: '@result' });
-    return { s: s, dy: 0 };
-  };
-
-  S[10] = function () {
-    var s = '', X0 = 420, U = 13, bar = function (n, y) { return P3(X0 + n * U / 2, y); }, P3 = function (x, y) { return { x: x, y: y, z: 0, rx: -10, ry: 0 }; }, v = k.studio, B1 = bar(35, 458), B2 = bar(46, 534);
-    s += u.shell(X, 106, W, 2, 'Terminal: the misses of 48 other messages', [['message  "I want gas on a recurring monthly payment."', { on: 2, now: ['2@misses'], wait: '@misses' }], ['label    schedule_payment                 should be: autopay', { on: 2, now: ['2@reason', '3@payment'], wait: '@reason' }, 'bad']], { on: 2, wait: '@reads' }) + z.ltag('The test stays closed', X, 140, { on: 1, off: 2, now: ['1@test'], wait: '@test' });
-    s += u.file(X, 254, W, 'The new prompt', [[('- autopay: wants automatic monthly payments turned on, off or changed'), { on: 4, now: ['4@line'], wait: '@line' }, 'add'], [('- schedule_payment: wants a one-time payment sent on a date'), { on: 4, now: ['4@each'], wait: '@each' }, 'add']], { on: 4, wait: 0 }, '6 lines, 2 here');
-    s += z.txt(X, 466, 'Only the names', { on: 4, wait: '@test' }) + z.txt(X, 542, 'One line for each label', { on: 4, wait: '@forty' }) + t.rect2(X0, 432, 48 * U, 52, { on: 4, wait: '@test' }) + t.rect2(X0, 508, 48 * U, 52, { on: 4, wait: '@forty' }) + z.txt(X0 + 48 * U + 22, 466, '48', { on: 4, wait: '@test' }, { c: 'k' }) + z.txt(X0 + 48 * U + 22, 542, '48', { on: 4, wait: '@forty' }, { c: 'k' });
-    s += v.scene(v.solid('n0a', '35', 35 * U, 52, 'sand', { d: 34, r: 10, fs: 26 }) + v.solid('n0b', '46', 46 * U, 52, 'mint', { d: 34, r: 10, fs: 26 }), { on: 1 }, 'n0cam', [2600, '50% 60%']) + z.ltag('2 messages are left', X0, 596, { on: 5, now: ['5@two'], wait: '@two' });
-    return { s: s, dy: 0, go: u.stage([['n0a', u.up(4, B1)], ['n0b', u.up(4, B2)]], { 4: function () { v.move('n0a', true, v.slide(B1, u.T(4, '@test', 0), 700, -160)); v.move('n0b', true, v.slide(B2, u.T(4, '@forty', 0), 800, -200)); } }, 5) };
-  };
-
-  S[11] = function () {
-    return { s: u.qa([['Does it miss a fact?', 'A fee, a date, a rule', 'Use a document', 'No training', 2, '@fact', 2, '@document'], ['Do the rules change often?', 'Or is the job very broad?', 'Keep the prompt', 'Training keeps the old rules', 3, '@rules', 3, '@keep'], ['Is it one small job?', 'Always the same, and very often', 'A training can pay off', 'If the test still shows a gap', 5, '@small', 6, '@training']]), dy: 6 };
+    var s = '', w = 500, Z = 640, V = 544;
+    s += z.paper(X, 112, w, 430, 'Do not train', RED, { on: 0, now: ['1@wrong'] }) + [['The job is broad', 2, '@broad'], ['The rules change often', 2, '@rules'], ['No exact answers', 3, '@examples'], ['Only pages of documentation', 4, '@pages']].map(function (q, i) { var y = 222 + i * 80; return part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 38) + '" width="' + (w - 24) + '" height="60" rx="8"/>' + text(X + 72, y, q[0]), KP({ on: q[1], now: [q[1] + q[2]], wait: q[2] })) + z.badge(X + 40, y - 8, 0, { on: q[1], wait: q[2] }); }).join('');
+    s += z.paper(Z, 112, V, 430, 'Your data decides the kind', GREEN, { on: 0, now: ['5@data'] }) + [['Exact answers', 'It learns to copy them', 6, '@exact', '@copy'], ['Pairs: better and worse', 'It learns a tone', 7, '@pairs', '@tone'], ['A program that scores', 'It learns from the scores', 8, '@program', '@learns']].map(function (q, i) { var y = 214 + i * 112; return part('<rect class="hl" x="' + (Z + 12) + '" y="' + (y - 34) + '" width="' + (V - 24) + '" height="94" rx="8"/>' + text(Z + 72, y, q[0], B), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })) + k.cells(Z + 40, y - 8, 1, 1, function () { return ['ok', 'blue', 'blue'][i]; }, { on: q[2], wait: q[3] }, 34, 40) + z.txt(Z + 72, y + 38, q[1], { on: q[2], wait: q[4] }); }).join('');
+    s += z.tags(X, 594, [['Narrow', { on: 9, now: ['9@narrow'], wait: '@narrow' }], ['Stable', { on: 9, now: ['9@stable'], wait: '@stable' }], ['Frequent', { on: 9, now: ['9@frequent'], wait: '@frequent' }]]);
+    return { s: s };
   };
 })();

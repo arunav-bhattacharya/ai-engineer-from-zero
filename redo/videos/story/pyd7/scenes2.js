@@ -1,88 +1,86 @@
-/* Steps 9 to 16: the fake client, try again, two outputs, the key, two times, when, dos and don'ts, the whole picture */
+/* Steps 11 to 19: try again, the fake client, the two streams, the key. */
 (function () {
-  var k = KIT, S = k.S, t = k.h, C = t.C, w4 = k.work, v = k.studio, F = k.tokd, L = k.when, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = C.red, PLUM = '#84749B', B = t.B, KP = t.KP, VI = k.CAST.Victor, bold = 'font-weight:650', BAD = { s: 'font-weight:650;fill:#8C3B2B' };
-  // step 9: the client is a plug: a real one in the tool, a fake one in the test
-  S[9] = function () {
-    var s = '', X = 96, W = 530, T = { rx: -10, ry: -10 }, at = function (x, y) { return Object.assign({ x: x, y: y }, T); }, html = v.solid('f9f', 'post_summary', 280, 104, 'blue', { d: 90, fs: 32, r: 16 }) + v.solid('f9r', 'Real client', 200, 84, 'slate', { d: 76, fs: 29, r: 14 }) + v.solid('f9k', 'Fake client', 200, 84, 'violet', { d: 76, fs: 29, r: 14 }) + v.solid('f9s', 'Server', 170, 84, 'slate', { d: 76, fs: 29, r: 14 }) + v.solid('f9a', 'Busy, saved', 170, 84, 'mint', { d: 76, fs: 25, r: 14 }), th = [['f9f', [[3, at(666, 382), 'drop', L(3, '@passes') - 100]]], ['f9r', [[4, at(372, 330), 'slide', L(4, '@real') - 100, 600]]], ['f9s', [[4, at(160, 330), 'slide', L(4, '@client'), 600]]], ['f9k', [[4, at(372, 448), 'slide', L(4, '@fake') - 100, 600]]], ['f9a', [[4, at(160, 448), 'slide', L(4, '@small'), 600]]]];
-    s += w4.ide(X, 108, W, 144, 'the client is made inside', { on: 2, now: ['2@makes'], wait: 0 }) + w4.src(X + 12, 182, W - 24, ' ', F.k('def') + ' post_summary(url, ...):', { on: 2, wait: '@function' }) + w4.src(X + 12, 222, W - 24, ' ', '    client = httpx.Client()', { on: 2, now: ['2@client'], wait: '@makes' }, 'del');
-    s += w4.ide(X + 558, 108, W, 144, 'the client is a parameter', { on: 3, now: ['3@passes'], wait: 0 }) + w4.src(X + 570, 182, W - 24, ' ', F.k('def') + ' post_summary(client, url, ...):', { on: 3, now: ['3@parameter'], wait: '@passes' }, 'add') + w4.src(X + 570, 222, W - 24, ' ', '    client.post(url, ...)', { on: 3, wait: '@parameter' });
-    s += v.scene(html, { on: 0 }, 'f9z', k.cam3) + w4.ar('M496,330 C520,330 506,366 514,370', [524, 372], { on: 4, wait: '@real' }, NAVY, { a: 20 }) + w4.ar('M496,448 C520,448 506,406 514,402', [524, 400], { on: 4, wait: '@fake' }, GREEN, { a: -20 });
-    s += part(label(0, 340, 'The waiting too: sleep=...', null, { left: 850 }), { on: 5, now: ['5@sleep'], wait: '@sleep' }) + w4.term(850, 380, 334, 112, 'Terminal', { on: 6, now: ['6@tests'], wait: '@four' }) + w4.cmd(862, 462, 310, '4 passed', { on: 6, now: ['6@tests'], wait: '@run' });
-    s += part(label(0, 566, 'How to test this with no server?', null, { left: X }), { on: 1, now: ['1@test'], wait: '@test' }) + part(label(0, 566, 'No server is on', null, { left: 850 }), { on: 6, now: ['6@server'], wait: '@server' });
-    return { s: s, go: k.d3(6, th) };
-  };
-  S[10] = function () {
+  var k = KIT, S = k.S, t = k.h, C = t.C, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, part = k.part, KP = t.KP, VI = k.CAST.Victor, BAD = { s: 'font-weight:650;fill:#8C3B2B' };
+
+  S[11] = function () {
     var s = '', X = 96, V = 1088;
-    s += t.paper(X, 104, V, 230, 'The server is busy', C.teal, { on: 0, now: ['1@fake', '2@busy'] }) + t.nd(120, 200, 'summary', { on: 0, now: ['1@client'] }, NAVY, 160);
-    s += t.ar('M292,231 H330', [342, 231], { on: 1, wait: '@play' }) + t.nd(354, 200, '503: busy', { on: 2, now: ['2@busy'], wait: '@busy' }, C.red, 180) + t.ar('M546,231 H668', [680, 231], { on: 2, wait: '@waits' }) + t.txt(610, 214, 'wait', { on: 2, now: ['2@waits'], wait: '@waits' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(610, 266, '0.2 s', { on: 2, wait: '@moment' }, { a: 'middle' }) + t.nd(692, 200, 'try again', { on: 2, now: ['2@tries'], wait: '@tries' }, NAVY, 180) + t.ar('M884,231 H948', [960, 231], { on: 2, wait: '@again' }) + t.nd(972, 200, '201: saved', { on: 2, now: ['2@again'], wait: '@again' }, GREEN, 188);
-    s += t.paper(X, 376, V, 190, 'The request is wrong', C.red, { on: 3, now: ['3@request'], wait: 0 }) + t.nd(120, 470, 'summary', { on: 3 }, NAVY, 160) + t.ar('M292,501 H330', [342, 501], { on: 3, wait: '@request' }) + t.nd(354, 470, '400: wrong', { on: 3, now: ['3@wrong'], wait: '@wrong' }, C.red, 180) + t.ar('M546,501 H668', [680, 501], { on: 3, wait: '@stops' }) + t.nd(692, 470, 'stop', { on: 3, now: ['3@once'], wait: '@stops' }, C.grey, 180) + t.txt(900, 510, 'a second try cannot help', { on: 3, now: ['3@second'], wait: '@second' }, B);
+    s += t.paper(X, 104, V, 230, 'The server is busy', C.teal, { on: 0, now: ['1@server', '2@busy'] }) + t.nd(120, 200, 'summary', { on: 0, now: ['1@summary'] }, NAVY, 160);
+    s += t.ar('M292,231 H330', [342, 231], { on: 1, wait: '@sends' }) + t.nd(354, 200, '503: busy', { on: 2, now: ['2@busy'], wait: '@busy' }, C.red, 180) + t.ar('M546,231 H668', [680, 231], { on: 2, wait: '@waits' }) + t.txt(610, 214, 'wait', { on: 2, now: ['2@waits'], wait: '@waits' }, { a: 'middle', s: 'font-weight:650' }) + t.txt(610, 266, '0.2 s', { on: 2, wait: '@moment' }, { a: 'middle' }) + t.nd(692, 200, 'try again', { on: 2, now: ['2@tries'], wait: '@tries' }, NAVY, 180) + t.ar('M884,231 H948', [960, 231], { on: 2, wait: '@again' }) + t.nd(972, 200, '201: saved', { on: 2, now: ['2@again'], wait: '@again' }, GREEN, 188);
+    s += t.paper(X, 376, V, 190, 'The request is wrong', C.red, { on: 3, now: ['3@request'], wait: 0 }) + t.nd(120, 470, 'summary', { on: 3 }, NAVY, 160) + t.ar('M292,501 H330', [342, 501], { on: 3, wait: '@request' }) + t.nd(354, 470, '400: wrong', { on: 3, now: ['3@wrong'], wait: '@wrong' }, C.red, 180) + t.ar('M546,501 H668', [680, 501], { on: 3, wait: '@fails' }) + t.nd(692, 470, 'stop', { on: 3, now: ['3@once'], wait: '@fails' }, C.grey, 180) + t.txt(900, 510, 'a second try cannot help', { on: 3, now: ['3@second'], wait: '@second' }, B);
     return { s: s };
   };
-  // step 11: one pipe with both texts, and the next program stops; then two pipes
-  S[11] = function () {
-    var s = '', T = { rx: -10, ry: -10 }, at = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, T); }, html = v.solid('o1t', 'billsum', 210, 130, 'blue', { d: 100, fs: 36, r: 18 }) + v.solid('o1a', '', 440, 70, 'slate', { d: 60, r: 30 }) + v.solid('o1b', '', 440, 70, 'slate', { d: 60, r: 30 }) + v.solid('o1n', 'Next program', 240, 96, 'sand', { d: 90, fs: 30, r: 16 }) + v.solid('o1s', 'Your screen', 240, 96, 'white', { d: 90, fs: 30, r: 16 }) + v.solid('o1r', 'Report', 130, 52, 'mint', { d: 40, fs: 26, r: 12 }) + v.solid('o1p', 'Problems', 150, 52, 'clay', { d: 40, fs: 25, r: 12 });
-    var th = [['o1t', [[0, at(216, 230)]]], ['o1a', [[2, at(596, 180), 'slide', 0, 600]]], ['o1n', [[3, at(1010, 180), 'slide', 0, 600]]], ['o1b', [[5, at(596, 300), 'slide', L(5, '@two'), 600]]], ['o1s', [[5, at(1010, 300), 'slide', L(5, '@errors'), 600]]], ['o1r', [[1, at(500, 180, 70), 'drop', L(1, '@report')], [6, at(596, 180, 70), 'go', L(6, '@first'), 700]]], ['o1p', [[1, at(690, 180, 70), 'drop', L(1, '@problems')], [6, at(596, 300, 70), 'go', L(6, '@second') - 200, 800]]]];
-    s += v.scene(html, { on: 0 }, 'o1z', k.cam3) + part(label(596, 112, 'Both in one way'), { on: 2, off: 6, now: ['2@together'], wait: '@both' }) + part(label(596, 112, 'Output: results'), { on: 6, now: ['6@report'], wait: '@first' }) + part(label(596, 364, 'Error output'), { on: 6, now: ['6@problems'], wait: '@second' });
-    s += w4.term(96, 408, 1088, 156, 'Terminal: billsum ... --json | python -m json.tool', { on: 3, now: ['3@json'], wait: '@json' }) + w4.cmd(108, 490, 1064, 'skipped row 9: bad amount', { on: 3, off: '6@second', now: ['3@line'], wait: '@line' }) + w4.cmd(108, 534, 1064, 'Expecting value: line 1 column 1 (char 0)', { on: 4, off: '6@second', now: ['4@error'], wait: '@stops' }) + w4.cmd(108, 490, 1064, '"valid": 8, "invalid": 2, "settled_total": "1777.45", ...', { on: 6, now: ['6@report'], wait: '@second' });
-    s += part(label(0, 606, 'Java: System.out and System.err', null, { left: 96 }), { on: 5, now: ['5@java'], wait: '@java' }) + w4.note(1184, 614, 'Real runs', { on: 3, wait: '@json' }, 'end');
-    return { s: s, go: k.d3(6, th) };
-  };
-  // step 12: the lost answer, and the key that comes from the file
+
   S[12] = function () {
-    var s = '', T = { rx: -10, ry: -10 }, at = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, T); }, html = v.solid('k2t', 'Tool', 180, 110, 'blue', { d: 90, fs: 36, r: 16 }) + v.solid('k2s', 'Server', 200, 130, 'slate', { d: 100, fs: 34, r: 16 }) + v.solid('k2r', 'Report', 150, 58, 'mint', { d: 50, fs: 28, r: 12 }) + v.solid('k2a', 'Saved?', 150, 58, 'clay', { d: 50, fs: 28, r: 12 }) + v.solid('k2k', 'Key', 90, 46, 'violet', { d: 40, fs: 27, r: 11 }) + v.solid('k2f', 'payments.json', 270, 84, 'sand', { d: 70, fs: 31, r: 14 }) + v.solid('k2h', 'Hash', 150, 110, 'sky', { d: 90, fs: 33, r: 16 }) + v.solid('k2o', '8fa4f0...', 210, 84, 'violet', { d: 70, fs: 33, r: 14 });
-    var th = [['k2t', [[0, at(210, 206)]]], ['k2s', [[0, at(1040, 206)]]], ['k2r', [[1, at(820, 170), 'go', L(1, '@sends'), 1100, at(400, 170)]]], ['k2a', [[2, at(640, 262), 'go', L(2, '@perhaps'), 900, at(880, 262)]]], ['k2k', [[3, at(820, 118, 40), 'drop', L(3, '@key')]]], ['k2f', [[4, at(270, 440), 'slide', L(4, '@file') - 500, 600]]], ['k2h', [[4, at(600, 440), 'drop', L(4, '@hash')]]], ['k2o', [[5, at(960, 440), 'slide', L(5, '@short'), 600]]]];
-    s += v.scene(html, { on: 0 }, 'k2z', k.cam3) + part(label(0, 340, 'Did the server save it?', null, { left: 96 }), { on: 2, off: 3, now: ['2@server'], wait: 0 }) + part(label(0, 340, 'Like the number on the letter', null, { left: 96 }), { on: 3, now: ['3@number'], wait: '@number' });
-    s += w4.ar('M424,440 H494', [508, 440], { on: 4, wait: '@hash' }, NAVY) + w4.ar('M696,440 H824', [838, 440], { on: 5, wait: '@short' }, NAVY) + part(label(0, 548, 'Same file, same key', null, { left: 96 }), { on: 5, now: ['5@same'], wait: '@same' }) + part(label(0, 548, 'Like a fingerprint', null, { left: 850 }), { on: 5, now: ['5@fingerprint'], wait: '@fingerprint' });
-    return { s: s, go: k.d3(5, th) };
+    var s = '';
+    s += t.code(96, 104, 520, 'The client is made inside', [['def post_summary(url, ...):', 0], ['    client = httpx.Client()', 0, ['2@create', '2@client']], ['    client.post(url, ...)', 0]], { on: 0, now: ['1@server'] }, 44) + t.srow(96, 362, 520, 'bad', 'Each test needs a real server', { on: 2, now: ['2@inside'], wait: '@not' });
+    s += t.code(664, 104, 520, 'The client is a parameter', [['def post_summary(client, ...):', 3, ['3@parameter'], '@passes'], ['', 3, [], '@passes'], ['    client.post(url, ...)', 3, [], '@passes']], { on: 3, now: ['3@passes'], wait: '@passes' }, 44) + t.srow(664, 362, 520, 'ok', 'You choose the client', { on: 3, now: ['3@parameter'], wait: '@parameter' });
+    s += t.paper(96, 412, 1088, 196, 'In the test', NAVY, { on: 4, now: ['4@test'], wait: 0 }) + t.nd(120, 496, 'The test', { on: 4, now: ['4@test'], wait: 0 }, C.teal, 160) + t.ar('M292,527 H346', [358, 527], { on: 4, wait: '@passes' }) + t.nd(370, 496, 'Fake client', { on: 4, now: ['4@fake'], wait: '@fake' }, C.plum, 190) + t.ar('M572,527 H626', [638, 527], { on: 4, wait: '@answers' }) + t.card(652, 480, 250, ['A small function', 'gives the answer'], { on: 4, now: ['4@function'], wait: '@answers' }, C.olive) + t.card(926, 480, 234, ['Quarkus', 'a mock client'], { on: 5, now: ['5@quarkus', '5@mock'], wait: '@quarkus' }, C.grey);
+    return { s: s };
   };
-  // step 13: the real output of two runs; the server holds one report
+
   S[13] = function () {
-    var s = '', T = { rx: -10, ry: -9 }, G = Object.assign({ x: 890, y: 214 }, T), at = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, T); }, html = v.solid('d3a', 'Report', 180, 68, 'mint', { d: 56, fs: 31, r: 14 }) + v.solid('d3b', 'Report', 180, 68, 'sand', { d: 56, fs: 31, r: 14 }) + v.glass('d3g', 520, 130, '', { d: 90, r: 24, e: 7 }) + v.solid('d3i', 'S-0001', 170, 74, 'mint', { d: 56, fs: 32, r: 14 }), th = [['d3g', [[1, G, 'slide', L(1, '@server') - 300, 700]]], ['d3a', [[1, at(230, 170), 'drop', L(1, '@file')], [2, at(500, 214, 40), 'go', L(2, '@time'), 800], [2, 0, 'cut', L(2, '@saves')]]], ['d3i', [[2, v.on(G, { x: 0, y: 0, z: -12 }), 'drop', L(2, '@saves')]]], ['d3b', [[1, at(230, 262), 'drop', L(1, '@two')], [3, at(500, 236, 40), 'go', L(3, '@time'), 800], [4, at(230, 262), 'go', L(4, '@back'), 900]]]];
-    s += v.scene(html, { on: 0 }, 'd3z', k.cam3) + part(label(0, 312, 'The server', null, { right: 1184 }), { on: 1, now: ['1@server'], wait: '@server' });
-    s += w4.term(96, 344, 1088, 208, 'Terminal: billsum payments.json --post ...', { on: 2, wait: 0 }) + [['posted: S-0001 (duplicate: False)', 2, '@id', ['2@id']], ['posted: S-0001 (duplicate: True)', 3, '@duplicate', ['3@duplicate', '4@first']], ['9 passed', 5, '@nine', ['5@nine']]].map(function (q, i) { return w4.cmd(108, 428 + i * 48, 1064, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
-    s += part(label(0, 596, 'Nothing new is saved', null, { left: 96 }), { on: 4, now: ['4@nothing'], wait: '@nothing' }) + part(label(0, 596, 'One report, the right total', null, { left: 420 }), { on: 5, now: ['5@total'], wait: '@finance' }) + w4.note(1184, 604, 'Real runs', { on: 2, wait: '@id' }, 'end');
-    return { s: s, go: k.d3(5, th) };
+    var s = '';
+    s += t.paper(96, 104, 520, 240, 'In the real tool', C.teal, { on: 0, now: [] }) + t.mono(120, 210, 'sleep = time.sleep', { on: 1, now: ['1@function'], wait: '@function' }) + t.srow(96, 280, 520, C.teal, 'It waits 0.2 s, then 0.4 s', { on: 1, now: ['1@waits'], wait: '@waits' });
+    s += t.paper(664, 104, 520, 240, 'In the test', NAVY, { on: 0, now: ['2@test'] }) + t.mono(688, 210, 'sleep = waits.append', { on: 2, now: ['2@test'], wait: '@test' }) + t.mono(688, 262, 'waits == [0.2, 0.4]', { on: 2, now: ['2@times'], wait: '@times' }) + t.srow(664, 314, 520, 'ok', 'It only writes the times down', { on: 2, now: ['2@wait'], wait: '@not' });
+    s += t.card(96, 410, 330, ['Pass the client in', 'as a parameter'], { on: 3, now: ['3@client'], wait: '@pass' }, NAVY) + t.ar('M438,458 H470', [482, 458], { on: 3, wait: '@tests' }) + t.card(496, 410, 330, ['Your tests', 'never touch the network'], { on: 3, now: ['3@tests'], wait: '@tests' }, GREEN) + t.win(856, 400, 328, 190, 'Terminal', 'code', { on: 3, now: ['3@never'], wait: '@tests' }) + t.mono(880, 516, '4 passed', { on: 3, wait: '@network' });
+    return { s: s };
   };
+
   S[14] = function () {
-    var s = '', X = 146, W = 500, RX = 762, RW = 422, Y = [126, 296, 466];
-    s += [['cal', 'A report each night', '@night', 260], ['bill', 'A file from a partner', '@partner', 640], ['serve', 'A job in a pipeline', '@pipeline', 1020]].map(function (q, i) { return part(k.dev(q[0], q[3], 300, 1.4) + label(q[3], 400, q[1]), { on: 1, off: 2, now: ['1' + q[2]], wait: q[2] }); }).join('') + part(text(640, 190, 'Where a small tool helps', { a: 'middle', s: 'font-size:28px;font-weight:650' }), KP({ on: 0, off: 2 }));
-    [['Do you run it one time?', 'Today, for yourself', 'A quick script', 'Check the result by hand', 3, 4, '@run', '@one', '@quick', '@hand', GREEN],
-      ['Data from other people?', 'A partner, an export', 'Check each row', 'And report the bad ones', 5, 6, '@data', '@people', '@check', '@report', NAVY],
-      ['Does it change something?', 'A report, a payment', 'A key and a fake client', 'Safe to repeat, easy to test', 7, 8, '@change', '@report', '@key', '@test', NAVY]].forEach(function (r, i) {
-      var y = Y[i], f = { on: r[4], now: [r[4]], wait: 0 }, g = { on: r[5], now: [r[5]], wait: r[8] };
-      s += k.num(112, y + 47, i + 1, { on: 2, wait: '@three+' + i * 250 }) + k.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[4], wait: r[7] });
-      s += w4.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: bold }), KP(Object.assign({}, g, { now: [] })));
-      s += k.duo(RX, y, RW, r[2], r[3], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[5], wait: r[9] });
-      if (i < 2) { var z = { on: [5, 7][i], wait: 0 }; s += w4.ar('M' + (X + 60) + ',' + (y + 102) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + 142, 'Then ask', { c: 'k' }), KP(z)); }
-    });
-    return { s: s, dy: 10 };
+    var s = '', X = 96, V = 600;
+    s += t.win(X, 104, V, 360, 'Terminal', 'code', { on: 0, now: ['1@text', '4@screen'] });
+    s += t.mono(X + 24, 206, 'skipped row 9: bad amount', { on: 3, now: ['3@problems', '6@problem'], wait: '@skipped' }, { s: 'fill:#8C3B2B' }) + ['{', '  "valid": 8,', '  "settled_total": "1777.45"', '}'].map(function (q, i) { return t.mono(X + 24, 262 + i * 42, q, { on: 2, now: ['2@report', '5@json'], wait: '@report' }); }).join('');
+    s += t.tag('Problems', 610, 200, { on: 3, now: ['3@problems'], wait: '@problems' }) + t.tag('Report', 620, 320, { on: 2, now: ['2@report'], wait: '@report' });
+    s += t.ar('M708,284 H762', [774, 284], { on: 5, wait: '@another' }) + t.paper(788, 104, 396, 360, 'Another program', C.plum, { on: 5, now: ['5@program'], wait: '@another' }) + t.txt(812, 206, 'It wants only JSON.', { on: 5, wait: '@program' }) + t.srow(788, 280, 396, 'bad', 'First line: skipped ...', { on: 6, now: ['6@first'], wait: '@comes' }) + t.srow(788, 340, 396, 'bad', 'It cannot read the text', { on: 6, now: ['6@read'], wait: '@cannot' }) + t.srow(788, 400, 396, 'bad', 'It stops', { on: 6, now: ['6@stops'], wait: '@stops' });
+    s += t.card(96, 510, 600, ['On the screen', 'both look fine together'], { on: 4, now: ['4@fine'], wait: '@screen' }, GREEN);
+    return { s: s };
   };
+
   S[15] = function () {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
-    [['Do', '#E3EFE3', [
-      ['Give each file one job', 'Rules, sums, network, command', 2, '@file', 2, '@job'], ['Report each bad row', 'With its number', 3, '@report', 3, '@number'],
-      ['Pass the client in', 'Then a test needs no server', 4, '@pass', 4, '@in'], ['Problems to the error output', 'Results stay clean', 5, '@problems', 5, '@output']]],
-    ['Do not', '#F6E9E3', [
-      ['Add up money with float', 'Use Decimal', 6, '@money', 6, '@float'], ['Stop for one bad row', 'Skip it, and say it', 7, '@stop', 7, '@row'],
-      ['Repeat a wrong request', 'It stays wrong', 8, '@try', 8, '@wrong'], ['Make a new key each time', 'Then the server saves it again', 9, '@key', 9, '@try']]]].forEach(function (c, j) {
-      var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
-      c[2].forEach(function (r, i) {
-        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
-      });
-    });
-    return { s: s, dy: 4 };
+    var s = '';
+    s += t.person(VI, 164, 370, 2, { on: 0, now: ['1@victor'] }, { pose: 'stand' }, 'Victor') + t.nd(270, 280, 'billsum', { on: 0, now: ['1@sends', '2@program'] }, NAVY, 170);
+    s += t.ar('M452,298 H480 V202 H674', [686, 202], { on: 2, wait: '@normal' }) + t.ltag('normal output', 470, 160, { on: 2, now: ['2@normal', '3@normal'], wait: '@normal' }) + t.ar('M452,326 H480 V432 H674', [686, 432], { on: 2, wait: '@errors' }, C.red) + t.ltag('error output', 470, 482, { on: 2, now: ['2@errors', '3@error'], wait: '@errors' });
+    s += t.paper(700, 104, 484, 190, 'The next program', GREEN, { on: 3, now: ['3@report'], wait: 0 }) + t.mono(724, 208, '{ "valid": 8, ... }', { on: 3, now: ['3@report'], wait: '@report' }) + t.srow(700, 260, 484, 'ok', 'Only the report', { on: 3, wait: '@goes' }) + t.paper(700, 334, 484, 190, 'The screen', C.red, { on: 3, now: ['3@problems'], wait: '@problems' }) + t.mono(724, 438, 'skipped row 9: bad amount', { on: 3, now: ['3@problems'], wait: '@problems' }) + t.srow(700, 490, 484, C.red, 'Only the problems', { on: 3, wait: '@error' });
+    s += t.note(96, 590, 'Java: System.out and System.err', { on: 4, wait: '@java' }) + t.card(500, 556, 684, ['Results to the normal output, problems to the error output'], { on: 5, now: ['5@results', '5@problems'], wait: '@results' }, NAVY);
+    return { s: s };
   };
-  // step 16: the tool one more time: ten rows, two out, one report
+
   S[16] = function () {
-    var s = '', G = { x: 640, y: 236, rx: -11, ry: -9 }, c = function (x, y, z) { return v.on(G, { x: x, y: y, z: z || 0 }); }, i, html = v.solid('z7f', '', 1060, 18, 'slate', { d: 180, r: 9 }), th = [['z7f', [[0, c(0, 66)]]]];
-    [['Rules', 'mint', -180], ['Sums', 'sky', 30], ['Client', 'violet', 240], ['Server', 'slate', 440]].forEach(function (q, j) { html += v.solid('z7b' + j, q[0], 160, 100, q[1], { d: 110, fs: 32, r: 16 }); th.push(['z7b' + j, [[0, c(q[2], 6)]]]); });
-    for (i = 0; i < 10; i++) { html += v.solid('z7r' + i, '', 36, 36, i > 7 ? 'clay' : 'sand', { d: 32, r: 9 }); var A = c(-500 + (i % 5) * 44, 36 - Math.floor(i / 5) * 42, 20); th.push(['z7r' + i, i > 7 ? [[1, A, 'drop', 200 + i * 80, 460], [2, c(-250 + (i - 8) * 80, 128, 60), 'go', L(2, '@two') + (i - 8) * 200, 900]] : [[1, A, 'drop', 200 + i * 80, 460], [3, 0, 'cut', L(3, '@sums') + i * 40]]]); }
-    html += v.solid('z7o', 'Report', 130, 46, 'mint', { d: 44, fs: 25, r: 12 }); th.push(['z7o', [[3, c(440, -68, 0), 'go', L(3, '@sends') - 200, 1100, c(240, -68, 0)]]]);
-    s += v.scene(html, { on: 0 }, 'z7z', k.cam3) + part(label(0, 420, 'Two rows out, with a message', null, { left: 96 }), { on: 2, now: ['2@message'], wait: '@message' }) + part(label(0, 420, 'One report, one key', null, { right: 1184 }), { on: 3, now: ['3@key'], wait: '@one' });
-    [['The empty project', 'Make it, and run it', 4, '@make', '@run'], ['File after file', 'Go on when tests pass', 5, '@build', '@green'], ['Send it two times', 'Look for: duplicate', 6, '@send', '@duplicate']].forEach(function (q, i) { var x = 96 + i * 372; s += k.duo(x, 488, 344, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, NAVY, 0, { on: q[2], wait: q[4] }); if (i) s += w4.ar('M' + (x - 24) + ',535 H' + (x - 18), [x - 5, 535], { on: q[2], wait: q[3] }); });
-    return { s: s, go: k.d3(6, th) };
+    var s = '', X = 96, V = 1088;
+    s += t.person(VI, 164, 250, 1.5, { on: 0, now: ['1@victor', '5@victor'] }, { pose: 'think' }, 'Victor') + t.nd(300, 170, 'The tool', { on: 0, now: ['2@tool'] }, NAVY, 180) + t.nd(980, 170, 'The server', { on: 0, now: ['4@server'] }, C.plum, 200);
+    s += t.ar('M492,188 H956', [968, 188], { on: 1, wait: '@sends' }) + t.tag('summary', 730, 146, { on: 1, now: ['1@summary'], wait: '@summary' }) + t.line(500, 218, 966, { on: 1, wait: '@breaks' }) + t.no(730, 218, { on: 1, wait: '@breaks' }) + t.txt(730, 262, 'no answer', { on: 1, now: ['1@breaks'], wait: '@breaks' }, { a: 'middle', s: 'font-weight:650;fill:#8C3B2B' });
+    s += t.paper(96, 330, 520, 180, 'Case 1', C.grey, { on: 4, now: [], wait: 0 }) + t.txt(120, 430, 'The summary got lost', { on: 5, now: ['5@know'], wait: 0 }, B) + t.txt(120, 470, 'nothing is saved', { on: 5, wait: '@cannot' }) + t.paper(664, 330, 520, 180, 'Case 2', C.grey, { on: 6, now: [], wait: 0 }) + t.txt(688, 430, 'Only the answer got lost', { on: 6, now: ['6@answer'], wait: '@answer' }, B) + t.txt(688, 470, 'the summary is saved', { on: 6, now: ['6@saved'], wait: '@saved' });
+    s += t.tag('Is the first one saved?', 640, 560, { on: 4, off: 7, now: [4, 5], wait: 0 }) + t.card(330, 546, 620, ['The same key with each request', 'it tells the server: this is the same work'], { on: 7, now: ['7@key', '7@same'], wait: '@key', ng: 1 }, NAVY);
+    return { s: s };
+  };
+
+  S[17] = function () {
+    var s = '', D = { x: 346, y: 430, f: 2.4 }, Z = 1010;
+    s += t.desk(D, { on: 0 }, ['1@treasurer'], { pile: ['#8DA3C4', '#5E9698'] }) + t.tag('Treasurer', 330, 612, { on: 0, now: ['1@treasurer'] });
+    s += t.obj('BankHouse', Z, 420, 1.7, { on: 2, now: ['2@office', '5@office'], wait: '@office' }, {}, 60) + t.tag('Main office', Z, 612, { on: 2, now: ['2@office', '5@office'], wait: '@office' });
+    s += t.env(690, 180, '', { on: 1, off: 4, now: ['1@letter', '3@letter'], wait: '@letter' }) + t.env(690, 180, '17', { on: 4, now: ['4@number', '6@number'], wait: '@number' }) + t.ar('M750,180 H826', [838, 180], { on: 2, wait: '@goes' });
+    s += t.line(610, 270, 830, { on: 2, wait: '@answer' }) + t.no(720, 270, { on: 2, wait: '@answer' }) + t.txt(720, 314, 'no answer', { on: 2, now: ['2@answer', '3@answer'], wait: '@answer' }, { a: 'middle', s: 'font-weight:650;fill:#8C3B2B' });
+    s += t.env(690, 410, '17', { on: 4, now: ['4@same'], wait: '@second' }) + t.ar('M750,410 H796', [808, 410], { on: 4, wait: '@second' }) + t.txt(690, 484, 'the same number', { on: 4, now: ['4@same'], wait: '@same' }, { a: 'middle', s: 'font-weight:650' });
+    s += t.srow(850, 150, 330, 'ok', 'Letter 17: kept', { on: 5, now: ['5@keeps'], wait: '@keeps' }) + t.srow(850, 200, 330, 'bad', 'Again 17: not kept', { on: 5, now: ['5@only'], wait: '@only' }) + t.tag('Number = key', 690, 560, { on: 6, now: ['6@key'], wait: '@key' });
+    return { s: s };
+  };
+
+  S[18] = function () {
+    var s = '';
+    s += t.paper(96, 104, 300, 170, 'payments.json', C.blue, { on: 0, now: ['1@file', '3@file'] }) + t.txt(120, 206, 'all bytes of the file', { on: 0, now: ['1@content'] }) + t.txt(120, 242, '10 payments', { on: 0, now: [] });
+    s += t.ar('M408,189 H466', [478, 189], { on: 2, wait: '@hash' }) + t.nd(490, 158, 'SHA-256', { on: 2, now: ['2@hash'], wait: '@hash' }, C.plum, 180) + t.note(516, 250, 'a hash function', { on: 2, wait: '@function' }) + t.ar('M682,189 H742', [754, 189], { on: 2, wait: '@short' }) + t.paper(768, 104, 416, 170, 'The key', C.teal, { on: 1, now: ['1@key', '3@key', '7@key'], wait: '@key' }) + t.mono(792, 210, '7c1e0b...e94', { on: 2, now: ['2@fingerprint', '3@same'], wait: '@text' }) + t.note(792, 248, 'Example key, shortened', { on: 2, wait: '@text' });
+    s += t.win(96, 320, 640, 210, 'Terminal', 'code', { on: 4, now: ['4@lab'], wait: 0 }) + t.mono(120, 420, 'posted: S-0001 (duplicate: False)', { on: 4, now: ['4@sends'], wait: '@sends' }) + t.mono(120, 474, 'posted: S-0001 (duplicate: True)', { on: 5, now: ['5@duplicate', '6@first'], wait: '@answers' });
+    s += t.paper(776, 320, 408, 210, 'On the server', C.plum, { on: 4, now: ['5@server'], wait: 0 }) + t.srow(776, 424, 408, 'ok', 'S-0001', { on: 4, now: ['6@id'], wait: '@sends' }) + t.srow(776, 480, 408, C.grey, 'Nothing new', { on: 6, now: ['6@nothing'], wait: '@nothing' });
+    s += t.card(330, 566, 620, ['The same key with each try: a repeat does no harm'], { on: 7, now: [7], wait: 0 }, GREEN);
+    return { s: s };
+  };
+
+  S[19] = function () {
+    var s = '', X = 270, V = 914;
+    s += t.person(VI, 164, 360, 2.2, { on: 0, now: ['1@victor'] }, { pose: 'stand' }, 'Victor') + t.paper(X, 104, V, 330, 'A tool that he can trust', NAVY, { on: 3, now: ['1@trust', '3@rules'], wait: 0 });
+    [['One job for each file', 'only one touches the network', 4, '@each', C.blue], ['Report bad rows', 'and count the good ones', 5, '@report', C.red], ['Pass the client in', 'the tests need no server', 6, '@pass', C.plum], ['A key for each request', 'a repeat is safe', 7, '@key', C.teal]].forEach(function (q, i) { var y = 216 + i * 58; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 34) + '" width="' + (V - 24) + '" height="50" rx="9"/><circle cx="' + (X + 44) + '" cy="' + (y - 8) + '" r="19" fill="' + q[4] + '"/>' + k.text(X + 44, y, String(i + 1), { a: 'middle', s: 'font-weight:650;fill:#fff' }) + k.text(X + 80, y, q[0], B) + k.text(X + 420, y, q[1]), KP({ on: q[2], now: [q[2]], wait: q[3] })); });
+    s += t.tag('Small steps, and a test closes each one', 727, 480, { on: 2, now: ['2@steps', '2@test'], wait: '@small' });
+    s += t.card(X, 526, 430, ['Step 1', 'the empty project runs'], { on: 8, now: ['8@one', '9@empty'], wait: '@start' }, GREEN) + t.ar('M712,574 H742', [754, 574], { on: 9, wait: '@build' }) + t.card(766, 526, 418, ['Then', 'build the tool file by file'], { on: 9, now: ['9@build'], wait: '@build' }, C.blue);
+    return { s: s };
   };
 })();

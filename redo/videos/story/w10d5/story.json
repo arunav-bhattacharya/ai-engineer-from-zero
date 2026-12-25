@@ -2,8 +2,8 @@
  "slug": "w10d5-concept",
  "lesson": "w10d5",
  "title": "Cost control and model routing",
- "claim": "Send easy questions to a small model and hard ones to a large model, and test the answers of both.",
- "idea": "Olivia is the developer of an app for choirs. A small model makes the bill twenty times smaller, but a mother gets a wrong answer, and no error comes. The comparison comes one time: the front desk of an animal doctor. Then Olivia writes a rule in code, gives the small model a way up, tests three setups with 24 questions, repairs the rule, and shows cost and answers in one pull request.",
+ "claim": "Send easy questions to a cheap model, hard ones up, and check both.",
+ "idea": "Each question to the assistant of a choir goes to an expensive model, also the question about the start of the rehearsal. Olivia knows a better way from the animal doctor: a man at the front desk asks two questions, and then the assistant cuts the claws or the doctor looks at the leg. An app does the same with a router, a small model and a large model. The assistant calls the doctor when she sees a red paw, but a small model is often wrong and sounds sure. So a test must check the easy answers too.",
  "map": [
   [
    "The router",
@@ -27,277 +27,265 @@
   ],
   [
    "The test with known answers",
-   "The doctor looks at some easy cases again"
+   "The doctor looks at some easy cases too"
+  ],
+  [
+   "A new word in the rule",
+   "The third question on the phone"
   ]
  ],
  "limits": [
-  "The assistant knows when a case is too hard. A small model often does not. Steps 4 and 8 say it.",
-  "The choir and its questions are examples. All replies and counts are real runs on our computer (small: qwen3.5:4b, large: qwen3.5:9b, temperature 0).",
-  "The cost uses the measured tokens and the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026). The dollars for a month are for 10,000 questions a day."
+  "The assistant knows when a case is too hard. A small model often does not. Step 10 says it.",
+  "The cache, the lower price for work that waits and the limit for each day have no partner at the animal doctor. Steps 14 and 15 show them flat.",
+  "The page of the choir and its questions are examples. All replies and counts are real runs on our computer (small: qwen3.5:4b, large: qwen3.5:9b, temperature 0). The cost uses the example list prices of the lesson (Haiku 5.5 and Sonnet 5.5, October 2026) with the measured tokens."
  ],
- "poster": "7.5",
+ "poster": "6.5",
  "say": {},
  "fine": [
-  "routing",
-  "rehearsal",
-  "evening",
-  "anything",
   "thing",
+  "things",
+  "nothing",
+  "something",
   "during",
-  "nothing"
+  "morning",
+  "evening",
+  "string",
+  "concert",
+  "everything",
+  "everybody"
  ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "job": [
-   6,
-   9,
-   10,
-   11
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "where": [
-   12,
-   14
-  ],
-  "hard": {
-   "why the model matters more than the prompt": [
-    2
-   ],
-   "what makes a question hard for a small model": [
-    5
-   ],
-   "why NOT SURE is not enough": [
-    7,
-    8
-   ],
-   "why the bill hides a wrong answer": [
-    9
-   ]
-  }
- },
  "steps": [
   {
-   "title": "The bill falls, and an answer is wrong",
-   "picture": "A high clay column with the bill of the month, 273 dollars. It sinks to a small mint block, 14 dollars. Then a mother with the phone gets the answer: she pays nothing. The page says 9 dollars. Then two models stand side by side, and a sign in front of them sends each question to one of them.",
-   "open": {
-    "problem": "A small model makes the bill twenty times smaller, but some of its answers are wrong. No error comes, so nobody in the team sees it.",
-    "topic": "Model routing",
-    "promise": "You build a small router, test it with known questions, and show the cost and the right answers side by side."
-   },
+   "title": "The same price for each question",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "A singer with a phone and the chat of the choir. At the right the large model. The question and its short answer. Then Olivia, who pays.",
    "lines": [
-    "An app for choirs answers its singers with a large AI model, and the bill is high.",
-    "So the team takes a small one. The bill falls from two hundred seventy-three dollars to fourteen.",
-    "Then a mother asks: my daughter is fourteen, what does she pay for the concert?",
-    "The app says: she pays nothing. But on the page of the choir, her ticket costs nine dollars.",
-    "No error comes, so nobody in the team sees this answer.",
-    "The way out is model routing: easy questions go to the small model, hard ones to the large one.",
-    "In this video, you build and test a router, so you pay less and know which answers are wrong."
+    "The singers of a choir can ask its assistant, day and night.",
+    "One of them asks: when does the rehearsal start?",
+    "The app sends this question to a large language model, and the answer comes back: at seven.",
+    "The choir pays for each answer, and Olivia looks after the money.",
+    "She sees that this short question goes to an expensive model.",
+    "Does each question need this model?"
    ]
   },
   {
-   "title": "What does one answer cost?",
-   "picture": "Olivia, the trace of one question with its tokens, and two price tags. A token of the large model costs 20 times more.",
+   "title": "What one answer costs",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The page of the choir and the question go into the model as tokens. Two models give the same answer. Two bars in scale: 1 and 20.",
    "lines": [
-    "Olivia is a developer in this team, and she starts with the price of one question.",
-    "A model counts text in tokens, small pieces of text, and each token has a price.",
-    "Every request has two parts: the tokens that go in, and the tokens that come out.",
-    "Her log shows an average: three hundred twenty-nine tokens in, and twenty-five out.",
-    "Most of the input is the page with the facts of the choir. It goes in each time.",
-    "And a token of the large model costs twenty times as much as a token of the small one.",
-    "So the choice of the model changes the bill more than a shorter prompt."
+    "A model reads and writes tokens, small pieces of text, and each token has a price.",
+    "For one answer, it reads the page with the facts of the choir, and then the question.",
+    "We gave this question to two models on our computer, a small one and a large one.",
+    "Both models said seven, so both answers are right.",
+    "But on a real price list, a token of a large model costs twenty times as much.",
+    "So for this question, the choir pays too much."
    ]
   },
   {
-   "title": "The front desk of the animal doctor",
-   "picture": "The room with the front desk, Olivia on the phone, the dog, the assistant and the doctor.",
+   "title": "Only the small model?",
+   "beat": "BREAK",
+   "shows": "Software",
+   "picture": "The question of a student. At the left the reply of the small model with two false reasons, at the right the reply of the large one.",
    "lines": [
-    "Olivia knows this problem from the doctor of her dog.",
-    "When she calls, a man at the front desk asks two short questions.",
-    "A dog with long claws goes to the assistant. A dog with a bad leg goes to the doctor.",
-    "Sometimes the assistant sees a red paw. Then she stops, and she calls the doctor.",
-    "And each week, the doctor looks at some easy cases again, to find what nobody saw."
+    "So can Olivia take the small model for all questions?",
+    "A student asks: why must I pay thirteen dollars this month?",
+    "The small model says: twelve dollars for a lost book, and one dollar for a late fee.",
+    "This is wrong, because the student did not lose a book.",
+    "The large model finds the reason: ten dollars for the month, and three for a late payment.",
+    "The small model is too weak for some questions, and the large one is too expensive for the others.",
+    "So somebody must look at each question first."
+   ]
+  },
+  {
+   "title": "Olivia calls about her dog",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Olivia with her dog and her phone. The practice: the front desk, the room of the assistant, the room of the doctor. The dog goes to the assistant.",
+   "lines": [
+    "Olivia knows such a decision from her dog.",
+    "His claws are too long, so she calls the animal doctor.",
+    "A man at the front desk takes the call, and he asks two questions.",
+    "Does the dog walk normally, and does he eat?",
+    "Olivia says yes two times, so the man sends the dog to the assistant.",
+    "She cuts the claws, and the doctor does not have to come.",
+    "One hour of the doctor costs much more than one hour of the assistant."
+   ]
+  },
+  {
+   "title": "Another day, another room",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same places. The dog holds one leg up. The same two questions, one no. The dog goes to the doctor.",
+   "lines": [
+    "Some weeks later, the dog holds one leg up.",
+    "Olivia calls again, and the man asks the same two questions.",
+    "This time the dog does not walk normally.",
+    "So the man sends him directly to the doctor, and not to the assistant first.",
+    "The doctor looks at the leg, and he finds a small thorn.",
+    "The man at the desk is not a doctor, but two simple questions are enough for his decision."
    ]
   },
   {
    "title": "The same desk in the app",
-   "picture": "Five rows: desk and router, assistant and small model, doctor and large model, red paw and escalation, second look and test.",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "The front desk, the assistant and the doctor. Each real part comes beside its person: the router, the small model, the large model.",
    "lines": [
-    "The app gets the same desk, and it is called a router.",
-    "It is a few lines of code between the app and the models.",
-    "The assistant is the small model, and the doctor is the large one.",
-    "When the small model is not sure, the question goes up. This is called escalation.",
-    "The weekly look of the doctor becomes a test with known answers.",
-    "But a small model often does not see its own mistake, so the app needs this test even more."
+    "The app of the choir can also have a front desk.",
+    "The small model does the job of the assistant: it answers the easy questions.",
+    "The large model is the doctor, and it gets only the hard questions.",
+    "The man at the desk becomes a few lines of code between the app and the models.",
+    "This code is called a router, because it picks the route of each question."
    ]
   },
   {
-   "title": "Easy or hard?",
-   "picture": "Two questions as blocks. The first one needs one line of the page. The second one needs two lines and a small sum, and the small model takes the wrong lines.",
+   "title": "A rule that costs nothing",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The real rule in code. Below it two questions go through it: one to the small model, one to the large model.",
    "lines": [
-    "What makes a question hard for a small model?",
-    "The first question is: when does the rehearsal start?",
-    "The answer is in one line of the page, and both models say seven.",
-    "The second question comes from a student: why must I pay thirteen dollars this month?",
-    "The page has no line for this. The model must take two lines, and put them together.",
-    "The large model does it: ten dollars for a student, and three because the payment was late.",
-    "The small model takes a wrong line. It says: twelve dollars are for a lost book."
+    "The router also has simple questions for each message.",
+    "This real rule looks for three words: why, compare and explain.",
+    "It also counts the question marks, because two questions in one message are harder.",
+    "The question about the rehearsal has none of these signs, so it goes to the small model.",
+    "The student asks why, so this question goes to the large model, and the reason is right.",
+    "No model reads the question for this decision, so the rule costs nothing."
    ]
   },
   {
-   "title": "The full job: a rule in code",
-   "picture": "The editor with the function looks_hard. Three questions go through it, two to the small model and one to the large one.",
+   "title": "A red paw",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The room of the assistant, large. She stands at the table with the dog. A red paw. The doctor comes in. Beside it the bill with two lines.",
    "lines": [
-    "Olivia writes a rule that finds such questions.",
-    "It looks for three words: why, compare and explain.",
-    "It also looks for a long text, and for two question marks in one message.",
-    "One sign is enough, and the question goes to the large model.",
-    "The question about the rehearsal has no sign, so the small model answers it.",
-    "The student asks why, and this is a sign.",
-    "No model works for this decision, so the rule itself costs nothing."
+    "Two questions on the phone do not find everything.",
+    "On his next visit, the dog comes only for his claws again, so he goes to the assistant.",
+    "But she sees that one paw is red.",
+    "She does not guess: she stops, and she calls the doctor.",
+    "Now Olivia pays for the assistant and for the doctor.",
+    "This is fine, because it happens only with a few dogs."
    ]
   },
   {
-   "title": "The way up",
-   "picture": "A question goes to the small model. It says NOT SURE, and the question moves up to the large model. Both are on the bill.",
+   "title": "Two words open the way up",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The sentence in the prompt. A question about 7:30 pm. The small model says NOT SURE, the code finds it, the large model answers.",
    "lines": [
-    "A rule does not find every hard question. So the small model gets a way up.",
-    "Its prompt says: if you are not sure, say not sure.",
-    "A singer asks: can I come at seven thirty for the concert?",
-    "The small model says: not sure. The code looks for these two words in each answer.",
-    "Then it sends the question to the large model, and the answer is no: come at six.",
-    "You pay both models for this question, so this must happen only for a few of them."
+    "The small model also needs a way to the large one.",
+    "So its instructions have this sentence: if you are not sure, say not sure.",
+    "A singer asks: I can only come at seven thirty, is that fine for the concert?",
+    "In our run, the small model said: not sure.",
+    "The code finds these two words, and it sends the question to the large model.",
+    "The large model says no, because all singers must come at six.",
+    "This way up is called escalation, and the choir pays for both answers.",
+    "If the large model is not sure either, the question goes to Olivia."
    ]
   },
   {
-   "title": "Wrong, and very sure",
-   "picture": "The question of the mother runs through both checks. The rule has no sign, the answer has no NOT SURE, and the wrong text reaches her phone.",
+   "title": "Wrong, but very sure",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "The question about the daughter, 14 years. The line of the page. The real reply of the small model with its first and its later sentence. The code looks for NOT SURE and finds nothing.",
    "lines": [
-    "Now look at the question of the mother again, with this router.",
-    "It has no why and no compare, so the rule sends it to the small model.",
-    "The small model reads: children under twelve pay nothing. The daughter is fourteen.",
-    "But it begins with: she pays nothing. Some lines later, the same answer says the opposite.",
-    "It never says that it is not sure. So the answer goes out, and the mother reads it.",
-    "The router saves money, but it cannot tell you which answers are wrong."
+    "But this way up has a hole.",
+    "A mother asks: my daughter is fourteen, what does she pay for the concert?",
+    "The page says: a ticket costs nine dollars, and children under twelve pay nothing.",
+    "The small model begins with: she pays nothing.",
+    "Some lines later, the same reply says that she must pay the full price.",
+    "It never says not sure, so the code sends this reply to the mother.",
+    "No error comes, and nobody sees the mistake.",
+    "The assistant sees a red paw, but a small model often does not see its own mistake."
    ]
   },
   {
-   "title": "The full job: 24 known questions",
-   "picture": "The terminal with the real counts of three setups. Three columns in 3D show the cost, and under each one the wrong answers.",
+   "title": "The doctor looks at easy cases",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The room of the assistant with the doctor in it. He looks at a dog that was there only for its claws. Then the front desk gets a third question.",
    "lines": [
-    "So Olivia writes a test: twenty-four questions of singers, each with its right answer.",
-    "She runs them three times: only small, only large, and with the router.",
-    "The small model costs five percent of the large one, but four of its answers are wrong.",
-    "The large model gives no wrong answer. Two times, it says that it is not sure.",
-    "The router costs forty-three percent, and two wrong answers come through.",
-    "The bill shows only the first number. The test shows both."
+    "The doctor knows that the assistant can also miss something.",
+    "So each week, he looks at some of the dogs that only she saw.",
+    "One of them came for his claws, but the doctor finds a sore paw.",
+    "Nobody asked about it on the phone.",
+    "So the man at the desk gets a third question: does the dog lick his paw?",
+    "The doctor checks the easy cases, and the front desk gets better questions."
    ]
   },
   {
-   "title": "A mistake makes the rule better",
-   "picture": "The two missed questions, the two new words in the rule, and the new result.",
+   "title": "Test each way",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "A table that fills with the voice: small only, large only, the router. Right answers, wrong answers, not sure, cost as a bar.",
    "lines": [
-    "Which two questions went wrong? Olivia reads them, one after the other.",
-    "One is about the daughter of fourteen years, and one about a family with three children.",
-    "Both need the age of a child, so the rule gets two more words: child and daughter.",
-    "She runs all questions again. Now no answer is wrong, and the cost is forty-nine percent.",
-    "For the daughter, the large model also says: not sure. Then a person answers the mother.",
-    "But the two words come from this same test. So Olivia also needs new questions each month."
+    "The app needs the same check.",
+    "We wrote twenty-four questions of singers, and we know the right answer to each one.",
+    "The small model alone gives eighteen right answers and four wrong ones.",
+    "The large model gives twenty-two right answers, and two times it says not sure.",
+    "The router gives twenty-one right answers, for less than half the cost of the large model.",
+    "But two wrong answers still come through.",
+    "The bill alone does not show them: only a test does."
    ]
   },
   {
-   "title": "The full job: the pull request",
-   "picture": "The pull request with a table: cost for the month, right answers and wrong answers for three setups. A teammate approves.",
+   "title": "A better rule",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The two questions with a wrong answer. Both are about a child. The rule gets two more words. The test runs again: 0 wrong.",
    "lines": [
-    "Olivia opens a pull request, and she puts a table into it, with the bill for one month.",
-    "Only the large model: two hundred seventy-three dollars, and no wrong answer.",
-    "Only the small one: fourteen dollars, and four wrong answers.",
-    "The new router: one hundred thirty-five dollars, and no wrong answer in this test.",
-    "Her teammate sees the cost and the answers in one place, and approves the change.",
-    "The questions stay in the project. Each new mistake becomes one more question."
+    "Which two questions went to the wrong model?",
+    "One is the question about the daughter of fourteen years.",
+    "The other one is from a family with three children, and only two of them are under twelve.",
+    "Both are about the age of a child, so we gave the rule two more words: child and daughter.",
+    "Then we ran all twenty-four questions again.",
+    "Now no wrong answer comes through, and the cost is about half of the large model.",
+    "New questions bring new mistakes, so add each one to the test."
    ]
   },
   {
-   "title": "Where does the router live?",
-   "picture": "Left: the router in one app. Right: a gateway in front of the models, three apps go through it, and its config file.",
+   "title": "The same question again",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "Many singers ask the same question. The first answer is kept in a store. Then a long prompt with an equal start, and a pile of jobs for the night.",
    "lines": [
-    "The change is approved. But where does such a router run? You have two choices.",
-    "With one app, a function in your own code is enough. Olivia does this.",
-    "With many apps, put a gateway in front of the models, such as LiteLLM.",
-    "A gateway is a small server. All apps send their requests to it, and it calls the models.",
-    "One file lists the models, and one place counts the cost of each app.",
-    "But the test stays your job, because a gateway does not know the right answers."
-   ]
-  },
-  {
-   "title": "Do not pay two times",
-   "picture": "Three blocks: the stored answer, the stored start of the prompt, the work for the night, each with its price.",
-   "lines": [
-    "The right model answers now, but you can still pay again and again for the same work.",
+    "The right model answers now, but the choir can still pay two times for the same work.",
     "Before a concert, many singers ask: when do we come?",
-    "Store the first answer in a cache, and the next singer gets it without a model.",
-    "But never store an answer about one person, such as: what do I owe?",
-    "The page of facts goes in each time. Many providers charge less for a long start that repeats.",
+    "The app can keep the first answer and give it to all the others, without a model.",
+    "This store is called a cache, and it is only for answers that are the same for everybody.",
+    "What do I owe has a different answer for each singer, so it never goes into the cache.",
+    "For each question, the model also reads the same page of facts again.",
+    "If this start is long and always equal, some providers read it for a tenth of the price or less.",
     "And work that can wait until tomorrow often costs half the price."
    ]
   },
   {
    "title": "A limit for each day",
-   "picture": "A glass that fills up during the day. At 80 percent a message goes to Olivia, at 100 percent the way to the large model closes.",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "A bar that fills with the cost of the day. At 80 percent an alert to Olivia, at 100 percent the way to the large model closes. Then the student asks again.",
    "lines": [
-    "One danger stays: a program with a fault can ask all night.",
-    "So the router adds up the cost of the day, and Olivia sets a limit.",
-    "At eighty percent, she gets a message, and she can look for the reason.",
-    "At one hundred percent, the way to the large model closes.",
-    "In our run, the student then asked again. The small model answered, and it was wrong again.",
-    "So the limit protects your money. It does not protect the answers."
+    "One danger is still open: a program with a fault can ask all night.",
+    "So the router adds up the cost of each answer, and the choir sets a limit for the day.",
+    "At eighty percent of the limit, Olivia gets a message, and she can look for the reason.",
+    "At one hundred percent, the router stops all calls to the large model.",
+    "In our run, the student asked again after that, and the small model gave the wrong reason.",
+    "So the limit protects the money, but not the answers."
    ]
   },
   {
-   "title": "When do you need a router?",
-   "picture": "Three questions in a column, each with the answer at the right.",
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with four things to do. At the right the front desk, Olivia and her dog.",
    "lines": [
-    "When is a router worth the work? Ask three questions.",
-    "Is your bill small? Then take one good model, and do something else.",
-    "Does a small model answer all your test questions? Then use only this one.",
-    "Are many questions easy, and a few hard? Then build a router.",
-    "And if a wrong answer can hurt a person, always send this topic to the large model."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four things to do, and three things not to do.",
-   "lines": [
-    "Do measure the tokens before you change anything.",
-    "Do start with a simple rule, and read what it gets wrong.",
-    "Do show the cost and the wrong answers together.",
-    "Do test again when a model or a price changes.",
-    "Do not hope that a small model always says when it is not sure.",
-    "Do not store answers about one person.",
-    "Do not celebrate a smaller bill before you read the answers."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The question, the store, the router and the two models in 3D, and the way up. Under it, the table for the own app.",
-   "lines": [
-    "So this is the whole picture.",
-    "A question first goes to the cache, and then to the router.",
-    "Easy ones go to the small model, hard ones to the large one, and unsure answers go up.",
-    "A limit protects the day, and a test protects the answers.",
-    "Now it is your turn.",
-    "Take twenty real questions of your app, and write down the right answers.",
-    "Send them to a small model and to a large one. Which ones does the small one get wrong?"
+    "Take twenty real questions of your own app, and write down the right answers.",
+    "Send all of them to a small model and to a large one, and compare.",
+    "Then write one simple rule for the hard ones, and give the small model a way up.",
+    "Test again, and count the wrong answers next to the cost.",
+    "The choir pays about half now, and the student knows the right reason.",
+    "And the dog of Olivia walks normally again."
    ]
   }
  ]

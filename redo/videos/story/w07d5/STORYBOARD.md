@@ -1,211 +1,205 @@
 # LLM as judge: storyboard
 
-**Claim:** A second model can grade what code cannot see, but only with one clear rule, and only after you measured its two kinds of mistake on answers that you graded yourself.
+**Claim:** A judge model can grade answers that code cannot, but first count its two kinds of mistake against your own labels.
 
-**The idea:** The help bot adds an invented sentence to a right answer, and the test in code is green. Olivia lets a second model compare each answer with its source, gives it one rule, and then tests this judge on forty answers with a known grade. The comparison comes one time: a farmer who tests a new helper with apples that he already checked.
+**The idea:** A bot adds one invented sentence to a right answer, and nobody can read all its answers. So a second model reads them, but it makes mistakes too. Peter has a new helper who sorts the apples of his farm. First he gives her twelve apples that he already checked. She misses one soft spot, and she throws three good apples out because they are small. Now he knows what to explain.
 
 | Real thing | In the story |
 |---|---|
 | The answers of the bot | The apples |
-| The judge | The new helper |
+| The judge model | The new helper |
+| The rule in the prompt | The rule: no soft spot, no hole |
 | Your labels | The notebook of Peter |
-| A missed fault | A bad apple at the market |
-| A false alarm | A good apple in the wrong crate |
+| The critique | Her reason: they are small |
+| A fault that the judge misses | A soft apple in the good crate |
+| A good answer that the judge fails | A good apple in the crate for juice |
+| An example in the prompt | The small good apple that Peter shows her |
+| Two answers, asked in both orders | Two apples to taste, in both orders |
 
 ## Where the comparison stops
 
-1. The farm is in step 3, and step 4 gives each part its place. All other steps show software.
-2. Peter can teach his helper by talking. A judge learns nothing: you change its prompt, and you measure again.
-3. The company and its help pages are the story. The grades come from real runs on our computer (qwen3.5:4b and qwen3.5:9b, forty labeled answers of the course). The hundred and the thousand answers are calculated examples.
+1. The helper learns from one talk. A judge makes the same mistake again until you change its prompt.
+2. The late fee answer in step 1 is a test answer that the lesson wrote, not a reply of a live bot. Step 1 says that it is a test.
+3. The twelve apples are the story. The 40 answers and all their counts come from the lesson (qwen3.5:4b and qwen3.5:9b). Step 12 is calculated, not measured.
+4. The names true positive rate and true negative rate are only on the screen, because positive means here that a fault was found.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The sentence that nobody wrote |  | 38 s |
-| 2 | What code can check |  | 36 s |
-| 3 | A new helper on the farm |  | 33 s |
-| 4 | What each part means |  | 22 s |
-| 5 | One call with one rule |  | 32 s |
-| 6 | The judge reads the answer |  | 28 s |
-| 7 | Forty answers with a known grade |  | 30 s |
-| 8 | One number hides the problem |  | 31 s |
-| 9 | A clear rule helps |  | 27 s |
-| 10 | Read the reason |  | 38 s |
-| 11 | When faults are rare |  | 28 s |
-| 12 | Two answers and no rule |  | 27 s |
-| 13 | When to use a judge |  | 33 s |
-| 14 | Dos and don’ts |  | 40 s |
-| 15 | The whole picture, and your turn |  | 27 s |
+| 1 | One invented sentence | Software | 32 s |
+| 2 | A second model reads | Software | 34 s |
+| 3 | A new helper | Farm | 28 s |
+| 4 | Twelve known apples | Farm | 27 s |
+| 5 | Two kinds of mistake | Farm | 28 s |
+| 6 | Ask for the reason | Farm | 28 s |
+| 7 | The same for the judge | Both | 28 s |
+| 8 | Forty answers | Flat | 26 s |
+| 9 | A rule and a larger model | Flat | 25 s |
+| 10 | One example helps more | Both | 35 s |
+| 11 | The prompt of the judge | Software | 28 s |
+| 12 | When faults are rare | Both | 29 s |
+| 13 | Which one is better? | Both | 34 s |
+| 14 | Try it | Both | 30 s |
 
-Total: about 7:47.
+Total: about 6:52.
 
-### 1. The sentence that nobody wrote
+### 1. One invented sentence
 
-**Picture:** A customer with a phone. At the right, an answer of two solid blocks: the late fee is $30, and it doubles after 60 days. The answer slides through a gate that looks only for $30, and the gate says pass. Behind the gate, the second block turns to clay. Then the name of the topic: a second gate comes, and the clay block falls out of it.
+**Picture:** The help bot of a bill app, with a mark: test. The question about the late fee, and the answer: The late fee is $30, and it doubles after 60 days. At the right the help text: The late fee is $30. The second half of the answer gets a red line. Peter reads it. Then many answers come in.
 
-1. A customer pays a bill too late, and asks your help bot about the fee.
-2. The bot says: the late fee is thirty dollars, and it doubles after sixty days.
-3. Your test looks for the thirty dollars, finds them, and lets the answer pass.
-4. But no help page says that the fee doubles: the bot invented it.
-5. Now the customer is afraid of a fee that does not exist, and your test is green.
-6. The cure is an LLM judge: a second model that reads each answer and compares it with the source.
-7. In this video, you write one clear rule, you test the judge itself, and you compare two answers.
+1. Peter pays the electricity bill of his farm in an app, and the app gets a new help bot.
+2. He is one of the people who test it.
+3. One test answer says: the late fee is thirty dollars, and it doubles after sixty days.
+4. The help page says only that the fee is thirty dollars.
+5. The second part is invented, and simple code does not see it, because the thirty is right.
+6. Peter sees it at once, but a busy bot gives thousands of answers.
+7. Who can read them all?
 
-### 2. What code can check
+### 2. A second model reads
 
-**Picture:** The editor with the check in code, and the terminal with a green result. Then two lists: what code sees, what needs a reader.
+**Picture:** The question, the answer and the help text go to a second model. A rule lies on top: each fact must be in the help text. Out comes a card: fail, and the reason. A question mark over the judge.
 
-1. Olivia is a developer, and she wrote this test for the help bot of a bill app.
-2. It is one line of code: is the text with the thirty dollars in the answer?
-3. Such a check is fast, it costs nothing, and it gives the same result each time.
-4. So use code for all that has a fixed form: an amount, a date, a link, a length.
-5. But is each fact in the answer also on the help page?
-6. For this question, somebody must read and understand the two texts.
-7. Olivia can do it for ten answers, but the bot writes thousands.
+1. You can give this work to a second model.
+2. It gets the question, the answer, the help text and one clear rule.
+3. The rule is: each fact in the answer must be in the help text.
+4. Then it says pass or fail, and it writes one sentence with the reason.
+5. This is called an LLM judge: a language model that grades the text of another one.
+6. Our judge failed this answer, and it named the part about the sixty days.
+7. But the judge is also a model, and it makes mistakes. Who checks the judge?
 
-### 3. A new helper on the farm
+### 3. A new helper
 
-**Picture:** The sorting table of an apple farm: twelve apples with numbers, two crates, and the notebook of Peter.
+**Picture:** The barn of the farm with a long table and crates of apples. Peter and the new helper. One apple close up: a soft brown spot. Beside it a crate where the spot has moved to the other apples.
 
-1. Peter has the same problem on his farm, because he cannot look at each apple himself.
-2. He has a new helper, and she puts the good apples and the bad ones into two crates.
-3. Before he trusts her, he gives her twelve apples that he already checked.
-4. Six are good, and six are bad, and his notebook says which.
-5. She finds five of the six bad ones, but one bad apple goes to the market.
-6. And she put three good apples to the bad ones, because she thought that they were too small.
+1. Peter has this question on his own farm.
+2. Before he sells his apples, somebody must look at every one.
+3. One apple with a soft spot goes bad, and then it spoils the full crate.
+4. Until now, Peter did this alone. This year he has a new helper.
+5. She puts each apple into the crate for the market or into the crate for juice.
+6. She works with care, but does she see the same faults as Peter?
 
-### 4. What each part means
+### 4. Twelve known apples
 
-**Picture:** A table with four rows: on the farm, in your tests.
+**Picture:** Twelve apples with small number stickers. The notebook of Peter, closed: 6 good, 6 with a fault. The helper puts each apple into one of two crates. Then the notebook opens.
 
-1. The apples are the answers of your bot, and the helper is the judge.
-2. The notebook of Peter is a set of answers that you graded yourself, and each grade is a label.
-3. A bad apple at the market is a fault that the judge does not see.
-4. And a good apple in the wrong crate is a false alarm.
+1. So on the first day, they do a test.
+2. Peter takes twelve apples that he checked himself: six are good, and six have a fault.
+3. He puts a number on each one, and he writes his answers into a notebook.
+4. He tells her that it is a test, but he does not show her the notebook.
+5. She sorts the twelve apples into the two crates.
+6. Then the two compare the crates with the notebook.
 
-### 5. One call with one rule
+### 5. Two kinds of mistake
 
-**Picture:** A tray of glass, the prompt of the judge: rule, source, question, answer as solid blocks. Out comes the verdict: a reason and pass or fail.
+**Picture:** The two crates. One apple in the market crate gets a red mark: soft spot. Three in the juice crate get a grey mark: good. Two counts come in, one under each crate: 5 of 6, and 3 of 6.
 
-1. A judge is one more call to a model, and its prompt, the text that you send, has four parts.
-2. First comes the rule: each fact in the answer must be in the source.
-3. Then come the source, the question of the customer, and the answer of the bot.
-4. Write only one rule, because then you know what a fail means.
-5. The judge sends back a short reason, and then pass or fail.
-6. Do not ask for a grade from one to five, because nobody knows what a three means.
+1. She found five of the six bad apples.
+2. But one apple with a soft spot is in the crate for the market, and it can spoil the others.
+3. And three good apples are in the crate for juice.
+4. They spoil nothing, but Peter gets much less money for them.
+5. The two mistakes are very different, so Peter counts them apart.
+6. If he says only that eight of twelve were right, nobody knows what to do better.
 
-### 6. The judge reads the answer
+### 6. Ask for the reason
 
-**Picture:** The real terminal: the first answer passes, the second one fails, with the reason of the judge.
+**Picture:** The bad apple turns, and its soft spot is below. Then the three good apples, all small. A bubble of the helper: they are too small. The rule of Peter on a card: a soft spot or a hole. One small apple moves to the market crate.
 
-1. Olivia gives the judge two answers to the same question.
-2. The first one says only that the late fee is thirty dollars, and it passes.
-3. The second one is the answer from the start, with the sixty days.
-4. This time, the result is a fail, and the reason names the invented part.
-5. So the judge sees what the check in code cannot see.
-6. But the judge is a model too, so how often is it wrong?
+1. The spot on the bad apple was below, so now she turns each apple one time.
+2. Then Peter asks about the three good ones. She says: they are too small.
+3. But the size is not the rule. The rule is a soft spot or a hole.
+4. Peter thought that this was clear, but he never said it.
+5. So he writes the rule on a card.
+6. And he shows her one small apple that is good, as an example.
 
-### 7. Forty answers with a known grade
+### 7. The same for the judge
 
-**Picture:** Forty tiles in two glass trays: 20 with a fault, 20 good. The judge grades them. 19 faults are found, one escapes. 15 good ones pass, five turn clay.
+**Picture:** Two columns. Apple and answer, helper and judge, notebook and labels, card and prompt, her reason and the critique. The lines come in one by one.
 
-1. To find out, you test the judge as Peter tested his helper.
-2. We took forty answers and graded each one by hand: twenty good, twenty with a fault.
-3. Then a small model on our computer graded the same forty.
-4. It found nineteen of the twenty faults, so only one bad answer went through.
-5. But it let only fifteen of the twenty good answers pass, and five were false alarms.
-6. Count these two numbers apart, because each one tells you about a different mistake.
+1. You can test a judge in the same way.
+2. The apples are the answers of your bot, and the helper is the judge.
+3. The card with the rule is the prompt of the judge: the text that tells it what to do.
+4. The notebook is a set of answers that you graded yourself.
+5. Your grade for one answer is called a label.
+6. And the reason of the helper is the critique: one sentence that says why.
 
-### 8. One number hides the problem
+### 8. Forty answers
 
-**Picture:** A judge that passes everything: 95 good answers, 5 with a fault. Agreement 95%, faults found 0.
+**Picture:** Two rows of twenty squares: 20 answers with a fault, 20 good ones. The small judge marks them: 19 found, 1 missed; 15 passed, 5 failed. On the screen only: TPR 95%, TNR 75%.
 
-1. Why not one number, such as the share of answers where you and the judge agree?
-2. Take a hundred answers, and only five of them have a fault.
-3. Now take a lazy judge that lets each answer pass, and does not read one.
-4. It agrees with you ninety-five times out of a hundred, and this looks very good.
-5. But it found none of the five faults, so it is worth nothing.
-6. The two numbers show this at once: all good answers passed, and no fault found.
+1. We did this with forty answers: twenty were good, and twenty had one fault.
+2. The judge was a small model on our computer, with one clear rule.
+3. It found nineteen of the twenty faults.
+4. But it passed only fifteen of the twenty good answers.
+5. So this judge finds faults well, but it also fails many good answers.
+6. One total number does not show you this, so always write down both.
 
-### 9. A clear rule helps
+### 9. A rule and a larger model
 
-**Picture:** A table of four real runs: small and larger model, each with a vague question and with one clear rule.
+**Picture:** A table with three rows: small model with no rule, small model with a rule, larger model with a rule. Two columns: faults found, good answers passed. 19 and 11, 19 and 15, 20 and 19.
 
-1. How do you make a judge better? We changed two things, and we counted again.
-2. First, we asked with no rule: is this answer good?
-3. Then the small model let only eleven of the twenty good answers pass.
-4. You saw the result with the clear rule: fifteen. So the rule saved four good answers.
-5. After that, we gave the same rule to a larger model.
-6. It found all twenty faults, and nineteen good answers passed.
+1. What makes a judge better? We changed two things.
+2. First, we took the rule away, and we asked only: is this answer good?
+3. Then the small model passed only eleven of the twenty good answers.
+4. So the rule alone saved four good answers.
+5. Then we gave the same rule to a larger model.
+6. It found all twenty faults, and it passed nineteen of the good answers.
 
-### 10. Read the reason
+### 10. One example helps more
 
-**Picture:** One answer that is short but true. The judge fails it, and its reason names another rule. A sentence in the prompt changes nothing, an example does.
+**Picture:** The answer: There is a fee if you pay late. The verdict: fail, it does not specify the amount. A new sentence comes into the prompt, and the verdict stays. Then one example comes in, and it changes to pass. Beside it the small apple.
 
-1. The counts show how often the judge is wrong, and its reasons show why.
-2. A customer asked for the late fee, and the bot said only: you pay a fee if you are late.
-3. Each word of it is on the help page, but the judge failed it, because the amount was missing.
-4. That is a different rule: our rule looks for invented facts, and not for missing ones.
-5. So we wrote into the prompt that a short answer is fine, but the judge failed it again.
-6. Then we added an example: a short answer, with the result pass.
-7. Now it passed, so show the judge what you mean.
+1. The larger judge also failed one good answer for a wrong reason.
+2. The answer said only: you pay a fee if you are late.
+3. Nothing in it is false, but the judge failed it, because the amount was not there.
+4. That is a different rule, like the size of the apples, and only the critique shows it.
+5. We wrote into the prompt: do not fail an answer because it is not complete. Nothing changed.
+6. Then we added one example of a short answer that passes, and now the judge passed it.
+7. So show the judge an example, as Peter did.
 
-### 11. When faults are rare
+### 11. The prompt of the judge
 
-**Picture:** A big glass box with 1,000 answers. Out of it comes a pile of 67 flags: 18 clay, 49 white.
+**Picture:** The real prompt of the lesson, shortened: Criterion, PASS, FAIL, one example for each. Each part lights up at its word. At the end the two fields of the reply: critique, passed.
 
-1. In real use, most answers are good, and this brings a surprise.
-2. Take a thousand answers, and twenty of them have a fault.
-3. Say that your judge finds eighteen of the twenty, which is good.
-4. It is wrong for only five percent of the good answers, but that is forty-nine false alarms.
-5. So a person gets sixty-seven answers to read, and most of them are fine.
-6. If faults are rare, work on the false alarms first.
+1. This is the prompt of our judge.
+2. At the top is one rule, and only one.
+3. Then it says when an answer passes, and when it fails.
+4. Next come some examples: a wrong amount fails, and the same fact in other words passes.
+5. It also says what the judge must ignore: the tone and the length.
+6. The reply has two fields: the critique and the verdict.
+7. For a second rule, write a second judge.
 
-### 12. Two answers and no rule
+### 12. When faults are rare
 
-**Picture:** Two solid cards A and B on two places. The judge picks the first place. Then the cards change places.
+**Picture:** A field with a thousand small dots, twenty are red. The judge lifts 67 dots out: 18 red ones and 49 grey ones. Beside it the juice crate, nearly full of good apples.
 
-1. Sometimes you cannot write a rule: which of two answers is more friendly?
-2. Then show the judge both answers, and ask which one is better.
-3. But a judge can prefer the first place, only because it reads it first.
-4. This is called position bias, so ask two times, and change the order.
-5. If the same answer wins both times, it is really better.
-6. If each place wins one time, call it a tie.
+1. In a good year, almost all the apples are good, and this brings a new problem.
+2. Take a thousand answers, and only twenty have a fault.
+3. Say that your judge finds ninety percent of the faults: that is eighteen.
+4. But it also fails five percent of the good answers, and that is forty-nine.
+5. So a person must read sixty-seven answers, and only eighteen of them have a fault.
+6. Most of this pile is good answers, so repair that kind of mistake first.
 
-### 13. When to use a judge
+### 13. Which one is better?
 
-**Picture:** Three questions with an answer: a fixed form, a rule in words, a decision of a person.
+**Picture:** The market stall. A guest tastes two apples, and the first one wins. Then the plates change places. At the right two answers, A and B, do the same: the first place wins both times, so it is a tie.
 
-1. When do you use a judge? Ask three questions about your rule.
-2. Can code check this rule, such as an amount or a link?
-3. Then write a check in code, because it is fast, and it is always the same.
-4. Does somebody have to read the text, but you can write the rule in one sentence?
-5. Then use a judge, and measure it before you trust it.
-6. Do two people in your team grade the same answer in different ways?
-7. Then talk about the rule first, because no judge can guess it.
+1. Sometimes you have no clear rule. Which of two apples tastes better?
+2. At the market, a hungry guest often likes the first one, just because it comes first.
+3. So Peter lets the guest taste again, and he changes the order.
+4. A judge that compares two answers can have the same habit. It is called position bias.
+5. In tests from two thousand twenty-three, a new order changed half the decisions of one model.
+6. So ask two times, and change the order.
+7. If the same answer wins both times, it wins. If not, it is a tie.
 
-### 14. Dos and don’ts
+### 14. Try it
 
-**Picture:** Two columns, each line with its reason.
+**Picture:** A sheet with forty lines and two columns: you and the judge. The lines where the two disagree light up. At the left the market crate, full of good apples of all sizes.
 
-1. Four things help.
-2. Grade some answers yourself first, because you need them to test the judge.
-3. Give each rule its own judge, because then a fail has one meaning.
-4. Read the reason of each wrong grade, because it shows which rule the judge used.
-5. Measure again after each new model or prompt, because the numbers change.
-6. And do not do these three things.
-7. Do not report one number for the judge, because it can hide a blind one.
-8. Do not let a new judge stop a release, because you do not know its mistakes yet.
-9. Do not test on the examples from the prompt, because the judge already knows the result.
-
-### 15. The whole picture, and your turn
-
-**Picture:** The full track as solid blocks: answer, code check, judge, person. Under it, one task for the project of the viewer.
-
-1. So each answer passes two gates, first the code and then the judge.
-2. The code looks at the form, and the judge looks at the meaning.
-3. And your own labels tell you how much you can trust the judge.
-4. Now take one rule from your own project that code cannot check.
-5. Grade ten real answers by hand, and write down why each one fails.
-6. This list is the first test for your judge.
+1. Take forty answers of your bot, and grade each one yourself: pass or fail.
+2. Write one rule, and let a judge grade the same forty.
+3. Count the faults that it found, and count the good answers that it passed.
+4. Read each critique where you and the judge disagree.
+5. Then change the rule or add an example, and count again.
+6. Do the test again when you change the model, the prompt or the bot.
+7. Check the judge first, and only then believe its numbers.

@@ -1,234 +1,239 @@
 # Agent patterns: storyboard
 
-**Claim:** Split one large prompt into small steps, connect them with the smallest pattern that passes your tests, and check each plan in code.
+**Claim:** Split one big prompt into small calls with the simplest pattern that passes your tests, and check each plan in code before it runs.
 
-**The idea:** A customer asks one small question, and an AI system starts fifty helpers. Nina has the other extreme: one large prompt with four jobs, and a wrong reply that nobody can explain. The bank with one clerk and then four desks comes one time, near the start. After that, the story is only her work: she splits the prompt, counts each step, repairs two of them, and meets one pattern after the other when a new kind of message needs it.
+**The idea:** Nina gets a wrong reply from a bot, and one big prompt did four jobs, so nobody can see which job failed. A bank solves this with four desks: one person sorts, one looks up, one writes, one checks. An app does it with small calls to a model, in five patterns. And a large payment needs a second person who compares the form with the rules: in an app, this is plain code that reads the plan first.
 
 | Real thing | In the story |
 |---|---|
-| The label step (router) | The desk that sorts the letters |
-| The step that finds the payment | The desk that looks at the account |
-| The writer | The desk that writes |
-| The check | The desk that reads the reply |
+| One big prompt | One clerk who does four jobs |
+| Several small calls | Four desks |
+| The lead model | The head of the team |
+| The plan of the model | The payment form |
+| The check in code | The second person with the rules |
 
 ## Where the comparison stops
 
-1. A clerk remembers past mistakes. Each call to a model starts with no memory of the last one.
-2. The messages, payments and names are examples. The replies and the counts are from real runs of qwen3.5:4b on a laptop, with 12 to 20 replies for each number. That is a small test.
-3. The fifty helpers and the fifteen times are from the report of Anthropic about its research system.
+1. Clerks remember past mistakes. Each call to a model starts fresh.
+2. The patterns of Anthropic and the number fifteen come from its two posts of December 2024 and June 2025.
+3. The replies of the bot are short examples. The limits and the messages of the plan checker come from the code of the page.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Fifty helpers for one date |  | 33 s |
-| 2 | A friendly reply, a wrong rule |  | 28 s |
-| 3 | Four jobs in one prompt |  | 26 s |
-| 4 | One clerk, then four desks |  | 33 s |
-| 5 | The same four desks in code |  | 26 s |
-| 6 | Each step gets a score |  | 25 s |
-| 7 | Repair one step alone |  | 32 s |
-| 8 | The label picks the way |  | 27 s |
-| 9 | Three checks at the same time |  | 27 s |
-| 10 | When nobody knows the steps |  | 27 s |
-| 11 | What a lead costs |  | 33 s |
-| 12 | One writes, one judges |  | 33 s |
-| 13 | Read the plan before it runs |  | 33 s |
-| 14 | The plan goes around the limit |  | 21 s |
-| 15 | Code knows only your rules |  | 27 s |
-| 16 | Which pattern do you need? |  | 37 s |
-| 17 | Dos and don'ts |  | 32 s |
-| 18 | The whole picture, and your turn |  | 32 s |
+| 1 | One prompt, four jobs | Flat | 30 s |
+| 2 | One clerk, or four desks | 3D | 32 s |
+| 3 | Five patterns connect small calls | Flat | 43 s |
+| 4 | Routing: one word picks the path | Flat | 24 s |
+| 5 | Three checks at the same time | Flat | 33 s |
+| 6 | A lead model splits the task | Flat | 22 s |
+| 7 | The head of the team | 3D | 18 s |
+| 8 | The most expensive pattern | Flat | 22 s |
+| 9 | One writes, one grades | Flat | 33 s |
+| 10 | Two risks of the loop | Flat | 20 s |
+| 11 | Write the plan before you pay | Flat | 34 s |
+| 12 | The second person at the bank | 3D | 22 s |
+| 13 | Code checks only your rules | Flat | 20 s |
+| 14 | How an agent fails | Flat | 20 s |
+| 15 | Keep three scores | Flat | 24 s |
+| 16 | The simplest pattern that works | Flat | 30 s |
 
-Total: about 8:52.
+Total: about 7:05.
 
-### 1. Fifty helpers for one date
+### 1. One prompt, four jobs
 
-**Picture:** A customer with a phone. Her small question becomes one block on the floor. It starts a helper, then two, then rows of them, until fifty blocks fill the floor and turn to clay. The answer is one date.
+**Picture:** Nina and the bill bot with a wrong reply. Behind it one big prompt with four jobs in it, each one with a question mark.
 
-1. A customer asks your app one small question: when is my water bill due?
-2. An AI model takes the question, and it starts a helper. Then one more, and one more.
-3. Soon, fifty AI helpers look for one date. The customer waits, and you pay for all of them.
-4. This really happened, in an early research system of the company Anthropic.
-5. For this question, one call was enough. The way you connect such calls is an agent pattern.
-6. In this video, you see five patterns, their price, and how to pick the smallest one that works.
+1. Nina asks the bill bot a question.
+2. Why was I charged a late fee this month?
+3. The reply is wrong.
+4. One big prompt did the full job.
+5. It put a label on her question, looked things up, wrote the reply and checked it.
+6. Nobody can see which of these four jobs failed.
+7. So nobody knows what to repair.
+8. How do you split such a job into parts that you can check?
+9. Keep that question in mind.
 
-### 2. A friendly reply, a wrong rule
+### 2. One clerk, or four desks
 
-**Picture:** The issue on GitHub, the chat of the customer in the phone, and the rule of the company.
+**Picture:** The back office of a bank: one clerk with four jobs. Then four desks in a row, and the letter goes from desk to desk.
 
-1. Nina, a developer, has the opposite problem. Her support bot does all its work in one call.
-2. In the morning, she reads an issue. A customer paid the water bill two times, and asked for help.
-3. The bot wrote to him: a refund is your choice. A refund is money that goes back.
-4. That is wrong. In this company, a person of the team decides about each refund.
-5. The reply was friendly and short, so no program stopped it.
+1. Nina also writes a letter to her bank, and a wrong reply comes back.
+2. One clerk opened the letter, looked at the account, wrote the reply and checked it.
+3. Where did the mistake start? The clerk does not know.
+4. So the bank gives the work to four people at four desks.
+5. The first one sorts the letters, and the second one looks at the account.
+6. The third one writes the reply, and the last one checks it.
+7. Now the bank can see at which desk a mistake starts.
 
-### 3. Four jobs in one prompt
+### 3. Five patterns connect small calls
 
-**Picture:** The large prompt in the editor with four numbered jobs. A row of replies, some of them clay.
+**Picture:** A table with five small drawings that fills with the voice. Who fixes the path: your code or a model.
 
-1. Nina opens the prompt, the text that tells the model what to do. It has four jobs.
-2. Sort the message, find the payment, write the reply, and check the reply.
-3. She sends messages about a refund again, twenty times. Eight replies break the rule.
-4. But which job went wrong? Only the last text comes out, so she cannot see it.
-5. And a new line for one job can change the other three jobs too.
+1. The team splits the work into several small calls to a model.
+2. Now each call has one job, and you can see which one fails.
+3. Five common patterns connect such calls.
+4. In a chain, each step works on the output of the step before.
+5. With routing, a first call sends the question to the right place.
+6. With parallel calls, several checks run at the same time.
+7. In the fourth pattern, a lead model splits the task for other models.
+8. In the fifth, one model writes and another one grades.
+9. In the first three, your code fixes the path.
+10. In the fourth, a model picks the parts itself.
+11. Pick the simplest pattern that passes your tests.
 
-### 4. One clerk, then four desks
+### 4. Routing: one word picks the path
 
-**Picture:** A bank office with one clerk and a wrong letter. Then four desks in a line, and a paper that goes from desk to desk.
+**Picture:** The question goes to the router, the word billing comes out, and code picks one of three prompts. Then the wrong way in red.
 
-1. A bank had the same problem with its letters. One clerk did all: open, look up, write and check.
-2. One day, a wrong letter went out. Where did the mistake start? The clerk did not know.
-3. So the bank gave the work to four desks. The first one sorts the letters.
-4. The second desk looks at the account, the third one writes, and the last one checks.
-5. Each desk writes its result on the paper, and gives the paper to the next desk.
-6. Now the bank sees at which desk a mistake starts.
+1. The question of Nina comes in again.
+2. A small first call reads it and returns one word: billing.
+3. Your code then picks the billing prompt.
+4. This is routing.
+5. The danger is a wrong label.
+6. If her question goes to the payments prompt, she gets a confident, wrong answer.
+7. So test the router alone, with questions whose label you know.
 
-### 5. The same four desks in code
+### 5. Three checks at the same time
 
-**Picture:** The large block splits into four solid blocks in a line. A card moves through them and gets a result at each one.
+**Picture:** The draft with three checks beside it. The check on promises stops it. Then three bars on a time line, one after another and at the same time.
 
-1. Nina does the same in her app. The large prompt becomes four small steps.
-2. The first step sorts the message. It returns one word, the label.
-3. The second step finds the payment, the third one writes the reply, and the last one checks it.
-4. Each step works on the result of the step before. This is the first pattern: a chain.
-5. And between two steps, her code can read the result, and stop.
+1. Next, three checks read the draft at the same time.
+2. Is it polite?
+3. Is it clear?
+4. Does it promise money back?
+5. The last check finds a promise, so the draft does not go out.
+6. Pause, and make a guess.
+7. Three checks run at the same time.
+8. What do you save?
+9. You save time, and not money.
+10. The wait is about as long as the slowest check, but you pay for all three.
+11. Parallel calls cut the wait, and not the cost.
 
-### 6. Each step gets a score
+### 6. A lead model splits the task
 
-**Picture:** The log of one message with four results. Then four rows with twelve blocks each: right or wrong.
+**Picture:** The task of Nina, the lead model, two workers and one merged reply.
 
-1. Each step now writes its result into the log, a file with one line for each call.
-2. Nina runs twelve messages, and she counts.
-3. The label is right only five times. The right payment comes ten times.
-4. So now she knows where to work: at the first step, and at the second one.
-5. The other two steps stay as they are, and this is the gain of a chain.
+1. Now Nina asks for more.
+2. She wants to compare a bank payment with a card payment.
+3. Nobody wrote a list of steps for that.
+4. So a lead model picks the parts itself: the cost and the speed.
+5. Two worker models answer, one for each part.
+6. Then the lead merges the two answers into one reply.
 
-### 7. Repair one step alone
+### 7. The head of the team
 
-**Picture:** The prompt of the label step with one example for each label, and its score before and after. Then two scores of the payment step: the old one and a new one that is worse. An empty result stops.
+**Picture:** The office: the head of the team at her desk, two clerks at their desks. The file goes out in two parts and two notes come back.
 
-1. For the label, she adds one example for each word. Then she asks ten new questions.
-2. The old prompt had six or seven right. The new one has all ten.
-3. For the payment, she tries two other prompts. The score falls to seven, and then to four.
-4. So she keeps the old step. Without a score, nobody can see that the new ones are worse.
-5. One more thing: when step two found nothing, the writer invented an amount.
-6. So her code stops at an empty result, and a person gets the message.
+1. A bank does the same with a large and unusual case.
+2. The head of the team reads the file, and she splits the work.
+3. One clerk looks at the cost, and another clerk looks at the time.
+4. Then she writes one answer from their two notes.
 
-### 8. The label picks the way
+### 8. The most expensive pattern
 
-**Picture:** A block with one entrance and three ways out: billing, payments, other. A card slides to its handler.
+**Picture:** Two bars to scale: the tokens of a chat, and fifteen times as many.
 
-1. The label can do more. Other messages come in, for example a question about a late fee.
-2. Nina writes one prompt for bills, and she keeps the chain for payments.
-3. Her code reads the label, and it picks the way. This is the second pattern: routing.
-4. A wrong label is dangerous: the wrong prompt still writes a reply that sounds sure.
-5. So she tests this step alone, and a label that nobody knows goes to a safe reply.
+1. This pattern fits research, because the next search depends on what the first one found.
+2. But it is expensive.
+3. Anthropic reported that its research system used about fifteen times the tokens of a chat.
+4. Tokens are the pieces of text that you pay for.
+5. Use a lead model only when nobody can list the parts in advance.
 
-### 9. Three checks at the same time
+### 9. One writes, one grades
 
-**Picture:** One reply and three checks as solid blocks. In a line, then side by side. The time gets short, the number of calls stays.
+**Picture:** The writer, the count of words in code, the judge. Round one fails because the date is missing, round two passes.
 
-1. Now look at the last step. It asks three questions about each reply.
-2. Is it polite? Is it clear? Does it promise money?
-3. No check needs another one, so all three run at the same time. The third pattern: parallel calls.
-4. Pause, and make a guess. What does Nina save, time or money?
-5. She saves time. The wait is about as long as the slowest check.
-6. But she still pays for three calls.
+1. For her next payment, Nina gets a short message.
+2. One model writes it, and a second call grades it.
+3. The second one is the judge.
+4. First, plain code counts the words.
+5. A draft that is too long fails at once, for free.
+6. Then the judge reads the draft.
+7. Does it state the amount and the date?
+8. Does it promise nothing extra?
+9. The first draft has no date, so the judge says what to repair.
+10. The writer tries again, and the second draft passes.
 
-### 10. When nobody knows the steps
+### 10. Two risks of the loop
 
-**Picture:** The question of a customer, a lead block, and three worker blocks that come at their word.
+**Picture:** Left: writer and judge agree on a wrong draft. Right: three rounds and then a person.
 
-1. One message fits no way of the router: is a bank payment better, or a card?
-2. Nina has no list of steps for this question.
-3. So a lead model reads it, and it writes the list: the cost, the speed and the risk.
-4. Three workers get one part each. A worker is one more call to a model.
-5. At the end, the lead makes one reply from the answers. The fourth pattern: a lead with workers.
+1. This pattern has two risks.
+2. The writer and the judge can agree on something wrong.
+3. So test the judge on drafts that you graded yourself.
+4. And a judge that never says yes keeps the loop alive.
+5. So set a limit.
+6. After three rounds with no pass, a person takes over.
 
-### 11. What a lead costs
+### 11. Write the plan before you pay
 
-**Picture:** Five solid blocks, the calls. Then the floor of the opening with its many blocks, and a gate that lets only four through.
+**Picture:** The plan with two steps as JSON. Four checks in code. The amount of 900 is over the limit of 500. A new plan.
 
-1. Count the calls for this one reply: one for the list, three for the workers, and one at the end.
-2. The lead picks the number of workers, and this is how fifty helpers can start.
-3. Anthropic measured such systems: they used about fifteen times the tokens of a chat.
-4. Tokens are small pieces of text, and you pay for each one.
-5. So let your code set a limit, for example four workers. The lead cannot go over it.
-6. You know this pattern from coding assistants that start other agents for a part of the work.
+1. Now Nina wants to pay nine hundred dollars.
+2. A bad payment costs money, so a model first writes the full plan, with every step.
+3. Nothing runs yet.
+4. Then plain code reads the plan.
+5. Does each tool exist?
+6. Does each step have the right values?
+7. Does a step repeat?
+8. Is the amount under the limit?
+9. The limit is five hundred dollars, so the plan fails.
+10. The error goes back to the model, and it writes a new plan.
+11. After three plans, a person takes the task.
 
-### 12. One writes, one judges
+### 12. The second person at the bank
 
-**Picture:** A writer block and a judge block with the rule between them. The draft goes there and back. A counter with three rounds.
+**Picture:** The office: a clerk with a payment form, a second person with the rules. The form goes back.
 
-1. One of the three checks is hard: does the reply promise money? Many words can say this.
-2. So a second call to a model reads the reply, with the rule next to it. This is the judge.
-3. The judge says pass or fail, with one short reason.
-4. After a fail, the writer gets the reason, and it writes again.
-5. The fifth pattern: a writer with a judge. After three rounds with no pass, a person takes over.
-6. But test the judge too. Nina graded twenty-four replies, six of them bad. The judge found two.
+1. The bank does the same with a large payment.
+2. A clerk writes each step on a form, and no money moves yet.
+3. A second person compares the form with the rules of the bank.
+4. The amount is over the limit, so the form goes back.
+5. The clerk is the model, and the second person is your code.
 
-### 13. Read the plan before it runs
+### 13. Code checks only your rules
 
-**Picture:** The message of the customer, the plan as three solid blocks, and a gate of code with its rules.
+**Picture:** The output of the plan checker for six plans. Two payments with two dates pass. The new rule stops them.
 
-1. Now the bot gets tools: small functions that the model can ask for. One of them pays a bill.
-2. A customer writes: pay nine hundred dollars for me. Here, a mistake costs money.
-3. So the model first writes the full plan, a list of tool calls, and nothing runs.
-4. Then plain code reads the plan. Does each tool exist? Does each step have the right values?
-5. And is the amount allowed? The limit is five hundred dollars, so the answer is no.
-6. The error goes back to the model, and it writes a new plan.
+1. Do not ask the model if its own plan is good.
+2. Code is exact.
+3. But code checks only the rules that you wrote.
+4. In the lab, a double payment with two different dates still passes.
+5. You add the rule that stops it.
+6. Check a plan in code before anything runs.
 
-### 14. The plan goes around the limit
+### 14. How an agent fails
 
-**Picture:** The block with 900 breaks into 500 and 400. Both slide through the gate.
+**Picture:** A grid of runs with some red ones. Five kinds of failure come in one by one.
 
-1. Nina runs this five times. In three runs, no plan passes, so a person takes over.
-2. But one time, the new plan has two payments: five hundred, and then four hundred.
-3. Each one is under the limit, so the code says yes.
-4. And one time, the plan pays only five hundred, and it does not tell the customer.
+1. How often does the agent fail?
+2. One run cannot tell you, so run a set of tasks, several times each.
+3. An agent fails in a few ways that repeat.
+4. The plan is bad, or the tool is wrong.
+5. It sends wrong values, it wastes steps, or it does not stop.
 
-### 15. Code knows only your rules
+### 15. Keep three scores
 
-**Picture:** The check in the editor with two new lines. The two blocks come again, and the gate stays closed.
+**Picture:** A score sheet: end state, rejected plans, cost. Few tools with clear names.
 
-1. The code did its job. It checks each rule that Nina wrote, and it knows no other rule.
-2. So she writes two more. All payments of a plan together must stay under the limit.
-3. And the sum must be the amount that the customer asked for.
-4. Now both bad plans stop before a tool runs, and the terminal shows the reason.
-5. Do not ask the model if its own plan is good. Let code check it.
+1. So keep three scores.
+2. First, the end state: is the payment really there?
+3. Second, the errors: how many plans did your code reject?
+4. Third, the cost: how many steps, tokens and seconds did each task use?
+5. More tools bring more wrong choices, so give the agent few tools, with clear names.
+6. Name each kind of failure, because each one needs its own check.
 
-### 16. Which pattern do you need?
+### 16. The simplest pattern that works
 
-**Picture:** Four questions with their pattern, one row after the other.
+**Picture:** The six rules come one by one, each with its small drawing. Then the lab with the plan checker.
 
-1. Start small. Nina wrote the rule in clear words: our team decides, and the customer does not.
-2. Then even the large prompt kept this rule, in twelve of twelve replies.
-3. So does one call pass your tests? Then stop there.
-4. Can you write the list of steps? Then use a chain, in a support bot or in a nightly report.
-5. Do you get different kinds of messages? Put a router in front of it.
-6. Do some steps not need each other? Then run them at the same time.
-7. Does nobody know the steps before the start? Only then use a lead with workers, and a limit.
-
-### 17. Dos and don'ts
-
-**Picture:** Two columns with four rows each.
-
-1. Do give each step one job, and write its result into the log.
-2. Do test each step alone, with cases whose answer you know.
-3. Do put a limit on workers, rounds and plans.
-4. Do let code check all that code can check. It is free, and it does not guess.
-5. Do not start with the largest pattern. Each new call costs time and money.
-6. Do not trust a judge or a router that you did not test.
-7. Do not let a plan move money before code has read it.
-
-### 18. The whole picture, and your turn
-
-**Picture:** The way of a message through the finished app: router, chain of four blocks, lead with a gate, plan check. Below, the work for today.
-
-1. One call is enough at the start. With more kinds of messages, the app of Nina grows.
-2. A router picks the way, and a payment goes through the chain of small steps.
-3. An open question goes to a lead with four workers at most.
-4. A judge reads the replies, and code reads each plan before money moves.
-5. Now it is your turn. Take one prompt of your own app that does more than one job.
-6. Split it into two steps, write both results into the log, and count which step fails.
+1. Split one big prompt into small calls, and you can see which part fails.
+2. Start with the simplest pattern.
+3. Let your code fix the path when you can list the steps.
+4. Use a lead model only when you cannot.
+5. Put a limit on every loop.
+6. And check a plan in code before it touches money.
+7. Now go to the lab on the page.
+8. Give the plan checker a plan that pays two times, and write the rule that stops it.

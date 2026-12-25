@@ -1,100 +1,100 @@
-/* Steps 10 to 18: the status goes first, the error event, a cut on purpose, three ends, fifteen calls, Quarkus, when, dos and don'ts, the whole picture.
-   The lines, IDs and counts are real runs of the lesson. The Quarkus part comes from the docs. */
+/* Steps 10 to 18: the guess, the status, the quiet radio, three ends, two layers, fifteen calls, two errors, Quarkus, the rules. */
 (function () {
-  var k = KIT, S = k.S, t = k.a6, h = k.a1, w = k.work, L = k.when, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, B = w.B, KP = w.KP, C = k.tokd, D = k.d3, v = k.studio, GD = { s: w.bold + ';fill:#4C7A57' }, BD = { s: w.bold + ';fill:#8E4636' };
-  var H0 = function () { return [[0, { o: 0 }]]; }, A = function (p, m) { return Object.assign({}, p, m); }, HOP = function (p, a, z) { return [[0, p], [a, p, v.IO], [a + 240, A(p, { z: (p.z || 0) + (z || 46), y: p.y - 6 }), v.IO], [a + 620, p]]; }, AT = function (p) { return function () { return [[0, p]]; }; };
-  var tag = function (x, y, s, o) { return part(label(x, y, s), o); }, tagL = function (x, y, s, o) { return part(label(0, y, s, null, { left: x }), o); }, tagR = function (x, y, s, o) { return part(label(0, y, s, null, { right: x }), o); };
+  var k = KIT, S = k.S, t = k.a1, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, srv = t.srv, pill = t.pill, L = function (b, w, d) { return k.when(b, w, 0) + (d || 0); };
+  var CB = '#8DA3C4', TEAL = '#5E9698', OL = '#8E9F66', M = { a: 'middle' }, BIG = { s: 'font-size:34px;font-weight:650' };
 
-  // step 10: the 200 is on its way before the first word; the 500 comes too late
+  // step 10: the break, and three codes
   S[10] = function () {
-    var s = '', tr = {}, T = { rx: -12, ry: -9 }, RL = A({ x: 610, y: 288, z: 0 }, T), IN = function (x) { return v.on(RL, { x: x, y: -46, z: 0 }); }, PC = ['AutoPay', 'runs', 'automatically', 'at the end', 'of'], WD = [118, 78, 162, 128, 60], px = [-228, -118, 14, 171, 277], SV = A({ x: 1094, y: 250, z: 0 }, { rx: -12, ry: -22 }), OUT = IN(400), F = { x: 860, y: 436, z: 120, rx: 26, rz: 8, s: .82 }, LATE = IN(330);
-    s += v.scene(v.shade('j10s', 940, 46, .13) + D.blk('j10r', 900, 20, 100, D.PALE, '', 10) + v.solid('j10a', '200', 112, 70, 'mint', { d: 46, fs: 32, r: 16 }) + PC.map(function (q, i) { return v.solid('j10p' + i, q, WD[i], 58, 'sky', { d: 42, fs: 24, r: 14 }); }).join('') + v.solid('j10e', '500', 112, 70, 'blue', { d: 46, fs: 32, r: 16 }) + v.solid('j10x', '500', 112, 70, 'clay', { d: 46, fs: 32, r: 16 }) + v.solid('j10v', 'Server', 170, 200, 'violet', { d: 80, fs: 28, r: 24 }), { on: 0 }, 'j10', [2600, '48% 36%']);
-    s += w.txt(96, 136, 'Browser of Mia', { on: 0 }, B) + w.txt(96, 168, 'gets it from left to right', { on: 2, wait: '@starts' }, { c: 'k' }) + tag(256, 396, 'Goes out first', { on: 3, now: ['3@before'], wait: '@before' }) + tag(1094, 412, 'Connection lost', { on: 4, now: ['4@breaks'], wait: '@breaks' });
-    s += w.card(96, 520, 520, ['Status code first', 'Then the content'], { on: 2, now: ['2@status', '2@content'], wait: '@status' }) + w.card(664, 520, 520, ['200 on a stream', 'The answer started, no more'], { on: 6, now: ['6@says', '6@started'], wait: '@says' }, RED) + tag(1000, 460, 'Too late', { on: 5, now: ['5@late'], wait: '@late' });
-    tr.j10s = { 0: AT({ x: 640, y: 400, z: -110 }) }; tr.j10r = { 0: AT(RL) }; tr.j10v = { 0: AT(SV) };
-    var go = function (e, a) { return [[0, A(OUT, { o: 0 })], [a, A(OUT, { o: 0 })], [a + 80, OUT, v.IO], [a + 1000, e]]; };
-    tr.j10a = { 0: H0, 3: function () { return go(IN(-374), L(3, '@sends', 0)); }, 6: function () { return HOP(IN(-374), L(6, '@two', 0)); } }; PC.forEach(function (q, i) { tr['j10p' + i] = { 0: H0, 4: function () { return go(IN(px[i]), Math.max(0, L(4, '@pieces', 0) - 300) + i * 300); } }; }); tr.j10e = { 0: H0 }; tr.j10x = { 0: H0 };
-    var low = function () { v.move('j10e', false, H0()); v.move('j10x', false, [[0, F]]); };
-    return { s: s, go: D.play(tr, 6, { 5: function (mv) { if (!mv) return low(); var a = L(5, '@five', 0), b = Math.max(a + 900, L(5, '@late', 0)), q = A(LATE, { s: 1.006 }); v.move('j10e', true, [[0, A(OUT, { o: 0 })], [a, A(OUT, { o: 0 })], [a + 80, OUT, v.IO], [a + 700, LATE], [b + 270, LATE], [b + 271, A(LATE, { s: .001 })], [b + 290, { o: 0 }]]); v.move('j10x', true, [[0, A(q, { o: 0 })], [b, A(q, { o: 0 })], [b + 250, q, v.IO], [b + 480, A(q, { y: q.y - 14, z: 60 }), v.IN], [b + 1000, F, v.OUT], [b + 1120, A(F, { y: F.y - 10 }), v.IN], [b + 1240, F]]); }, 6: low }) };
+    var s = '', y = 250, W = [['AutoPay', 270, 316], ['runs', 382, 316], ['automatically', 270, 364], ['at the', 270, 412], ['end of', 350, 412]];
+    s += t.fig(t.MIA, 140, 420, 1.8, { on: 0, now: ['3@mia'] }, { pose: 'type' }, 'Mia') + t.phone(240, 108, 330, 480, { on: 0, now: ['3@reads'] }, [['me', ['When does', 'AutoPay run?'], 190, { on: 0 }]]) + W.map(function (q) { return pill(q[1], q[2], q[0], '#EEF0F4', { on: 0 }); }).join('') + t.tag('Nothing more', 406, 490, { on: 3, now: ['3@nothing'], wait: '@nothing' });
+    s += srv(752, y, 'Your server', { on: 0 }) + t.net(1050, y - 6, 1, 'n10', { on: 0, now: ['2@model'] }, 'Model') + t.ar('M656,' + y + ' H596', [584, y], { on: 0 }, NAVY, { a: 180 }) + t.ar('M936,' + y + ' H860', [848, y], { on: 0, off: '2@breaks' }, NAVY, { a: 180 }) + part('<path d="M936,' + y + ' H910 M878,' + y + ' H850" stroke="' + RED + '" stroke-width="3" stroke-linecap="round"/>' + k.xmark(894, y), KP({ on: 2, wait: '@breaks' })) + t.tag('After 8 pieces', 846, 148, { on: 2, now: ['2@eight'], wait: '@eight' });
+    s += t.sheet(640, 420, 544, 168, { on: 0, now: ['5@status'] }) + t.txt(664, 464, 'Which status code does the browser get?', { on: 1, wait: '@question' }, B) + [['200', 'success', 0], ['500', 'server error', 160], ['502', 'bad gateway', 340]].map(function (q) { return t.txt(664 + q[2], 516, q[0], { on: 4, wait: L(4, '@guess') + q[2] }, B) + t.txt(664 + q[2], 550, q[1], { on: 4, wait: L(4, '@guess') + q[2] }); }).join('');
+    return { s: s };
   };
 
-  // step 11: the function that sends the events
+  // step 11: the order on the wire, the two logs
   S[11] = function () {
-    var s = '', X = 96, W = 760, K = C.k, F = C.f, Q = C.s, y = function (i) { return 180 + i * 40; }, R = [[K('try') + ':', 1, '@inside', []], ['    ' + K('async for') + ' text ' + K('in') + ' tokens(question):', 2, '@piece', ['2@piece']], ['        ' + K('yield') + ' ServerSentEvent(text, event=' + Q('"token"') + ')', 2, '@event', ['2@token']], [K('except') + ' Exception ' + K('as') + ' e:', 3, '@except', ['3@except']], ['    log.error(' + Q('"request %s failed"') + ', rid)', 4, '@writes', ['4@log']], ['    ' + K('yield') + ' ServerSentEvent(message, event=' + Q('"error"') + ')', 5, '@event', ['5@error']], ['    ' + K('return'), 5, '@error', []], [K('yield') + ' ServerSentEvent(event=' + Q('"done"') + ')', 6, '@good', ['6@done']]];
-    s += w.ide(X, 106, W, 382, 'app.py', { on: 1, now: ['1@inside'], wait: '@tells' }, 'shortened') + R.map(function (q, i) { return w.src(X + 12, y(i), W - 24, i + 1, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
-    s += w.who('Max', 1020, 300, 2.1, { on: 0, now: [1] });
-    s += w.card(890, 392, 294, ['error', 'With the request ID'], { on: 5, now: ['5@error'], wait: '@error' }, RED) + w.card(890, 498, 294, ['done', 'Only at a good end'], { on: 6, now: ['6@only', '6@done'], wait: '@done' }, GREEN);
-    s += w.card(X, 516, W, ['What Mia sees', '“The answer stopped early. Please retry.”'], { on: 5, now: ['5@answer'], wait: '@answer' });
+    var s = '', Y = 212, E = [['200', 116, '#E1ECE2'], ['start', 200, '#EEF0F4'], ['AutoPay', 298, '#DCE5F4'], ['runs', 424, '#DCE5F4'], ['...', 508, '#DCE5F4'], ['end of', 574, '#DCE5F4']];
+    s += t.txt(96, 144, 'What goes out to Mia, from left to right', { on: 0 }, B) + t.sheet(96, Y - 40, 1088, 80, { on: 0, now: [] }, '#F6F8FC');
+    s += E.map(function (q, i) { return pill(q[1], Y, q[0], q[2], { on: i ? 2 : 0, now: i ? [] : ['1@two', '2@status', '3@change'], wait: i ? L(2, '@before') + i * 160 : 0 }); }).join('') + part('<path d="M690,' + (Y - 28) + ' V' + (Y + 28) + '" stroke="' + RED + '" stroke-width="3" stroke-dasharray="7 6"/>', KP({ on: 3, wait: '@after' })) + t.tag('Too late to change', 214, 296, { on: 3, now: ['3@cannot'], wait: '@cannot' });
+    s += pill(716, Y, 'error', '#F4E2DD', { on: 6, now: ['6@error', '7@event'], wait: '@event' }) + t.ar('M756,' + (Y + 32) + ' V276', [756, 288], { on: 7, wait: '@message' }, NAVY, { a: 90 }) + t.sheet(560, 300, 624, 124, { on: 5, wait: 0, now: ['5@inside', '7@message'] }) + t.txt(584, 372, 'A message inside the stream', { on: 5, off: 7, wait: '@inside' }) + t.txt(584, 344, 'The answer stopped early. Please retry.', { on: 7, wait: '@message' }, B) + t.txt(584, 392, 'request id', { on: 7, wait: '@id' }) + part(k.hi(700, 384, 194) + k.mono(714, 392, 'abe73532db54'), { cls: 'code keep', on: 7, now: ['7@id', '8@id'], wait: '@id' });
+    s += t.paper(96, 466, 430, 150, 'Access log', '#8793AC', { on: 0, now: ['4@log'] }) + part(k.mono(120, 572, '/ask/stream  200'), { cls: 'code keep', on: 0, now: ['4@says'] }) + t.tag('No failure here', 418, 496, { on: 4, now: ['4@hides'], wait: '@hides' });
+    s += t.paper(560, 466, 624, 150, 'Server log', RED, { on: 7, wait: '@request', now: ['8@log'] }) + t.txt(584, 572, 'request', { on: 7, wait: '@id' }) + part(k.hi(676, 564, 194) + k.mono(690, 572, 'abe73532db54'), { cls: 'code keep', on: 7, now: ['8@id', '8@find'], wait: '@id' }) + t.txt(888, 572, 'failed mid-stream', { on: 8, wait: '@failed' });
+    s += t.fig(t.MIA, 1110, 598, 1.7, { on: 0, off: 7, now: [] }, {}) + part(k.msg(700, 480, ['AutoPay runs ...', 'end of'], { fill: '#F0EDE6' }).s, KP({ on: 0, off: 7 })) + t.txt(700, 596, 'The answer stops here', { on: 0, off: 7 }, B);
     return { s: s };
   };
 
-  // step 12: a cut on purpose, and the same ID in two places
+  // step 12: the radio is quiet, the reporter comes back
   S[12] = function () {
-    var s = '', X = 96, W = 640;
-    s += [['chat', 'Client', X, 170], ['serve', 'Server', X + 262, 170], ['code', 'cut_proxy.py', X + 524, 236], ['model', 'Model', X + 852, 170]].map(function (q, i) { return part('<rect class="hl" x="' + (q[2] - 6) + '" y="104" width="' + (q[3] + 12) + '" height="72" rx="16"/><rect class="sheet" x="' + q[2] + '" y="110" width="' + q[3] + '" height="60" rx="12"/>' + k.icon(q[0], q[2] + 32, 140) + text(q[2] + 60, 148, q[1], B), KP({ on: i === 2 ? 2 : 0, now: i === 2 ? ['2@program', '2@cuts'] : [], wait: i === 2 ? '@small' : 0 })) + (i ? w.ar('M' + (q[2] - 84) + ',140 H' + (q[2] - 22), [q[2] - 10, 140], { on: i > 1 ? 2 : 0, wait: i > 1 ? '@stands' : 0 }) : ''); }).join('') + tag(738, 206, 'Cuts after 8 pieces', { on: 2, now: ['2@eight'], wait: '@cuts' });
-    s += w.term(X, 236, W, 262, '$ curl -N -i localhost:8001/ask/stream', { on: 3, now: ['3@question'], wait: '@asks' }) + [['HTTP/1.1 200 OK', 4, '@two', ['4@two'], 0], ['event: start', 4, '@start', ['4@start'], 0], ['event: token        8 times', 4, '@eight', ['4@pieces'], 0], ['event: error', 5, '@error', ['5@error'], 1], ['data: "request_id": "abe73532db54"', 5, '@id', ['5@id', '6@same'], 1]].map(function (q, i) { return w.cmd(X + 12, 310 + i * 40, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += w.term(X, 518, 1088, 94, 'Log of the server', { on: 6, now: ['6@log'], wait: '@log' }) + w.cmd(X + 12, 588, 1064, "request abe73532db54 failed mid-stream: APIConnectionError('Connection error.')", { on: 6, now: ['6@id', '6@reason'], wait: '@line' }, 1);
-    s += w.who('Max', 900, 404, 1.7, { on: 0, now: [1, '3@he'] }) + w.card(976, 262, 208, ['Same ID', 'Found'], { on: 6, now: ['6@same'], wait: '@same' }, GREEN);
+    var s = t.home(390, 396, 1.62, { mia: ['1@mia', '3@mia'], radio: ['1@radio', '2@sound'] }), Z = 780, W = 404;
+    var waves = '<g fill="none" stroke="C" stroke-width="3" stroke-linecap="round" transform="translate(' + (t.rad[0] - 48) + ' ' + (t.rad[1] - 24) + ')"><path d="M0,-8 q-9,12 0,24"/><path d="M-13,-15 q-15,19 0,38"/></g>';
+    s += part(waves.replace('C', NAVY), KP({ on: 0, off: '2@stopped' })) + part(k.xmark(t.rad[0] - 62, t.rad[1] - 20), KP({ on: 2, off: '4@came', wait: '@stopped' })) + part(waves.replace('C', RED), KP({ on: 4, wait: '@told' })) + t.tag('Mia', 160, 616, { on: 0, now: ['1@mia', '3@mia'] });
+    s += t.sheet(Z, 112, W, 214, { on: 0, now: ['2@match', '3@words'] }) + t.txt(Z + 24, 152, 'What she heard', { on: 0 }, B) + pill(Z + 24, 194, 'He has the ball ...', '#DCE5F4', { on: 0, now: ['3@words'] }) + pill(Z + 84, 242, 'He runs ...', '#DCE5F4', { on: 0, now: ['3@words'] }) + part('<rect x="' + (Z + 144) + '" y="270" width="120" height="38" rx="9" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="7 6"/>', KP({ on: 2, wait: '@stopped' })) + t.tag('Quiet', Z + 336, 289, { on: 2, now: ['2@stopped'], wait: '@stopped' });
+    s += t.sheet(Z, 356, W, 236, { on: 0, now: ['4@reporter', '5@message'] }) + t.fig(t.REP, Z + 70, 554, 1.7, { on: 4, now: ['4@reporter'], wait: '@reporter' }, {}) + t.pic('MicStand', Z + 122, 566, 1.4, { on: 0 }, {}) + part(k.msg(Z + 172, 384, ['The line to the', 'stadium broke.'], { fill: '#F4E2DD' }).s, KP({ on: 4, wait: '@told' })) + t.tag('The error event', Z + 280, 536, { on: 5, now: ['5@event'], wait: '@error' });
     return { s: s };
   };
 
-  // step 13: three ends of a stream
+  // step 13: three ends
   S[13] = function () {
-    var s = '', X = 96, W = 1088, R = [['done', '#DDEBDD', 2, '@done', 'The answer is complete', '@complete'], ['error', '#F4E2DD', 3, '@error', 'Show it, with a button: “Try again”', '@button'], ['', '', 4, '@no', 'A connection broke: also a failure', '@failure']];
-    s += w.txt(X, 140, 'How does the stream end?', { on: 1, wait: '@end' }, B);
-    s += R.map(function (q, i) { var y = 212 + i * 116, e = { on: q[2], now: [q[2] + q[3]], wait: q[3] }; return h.sheet(X, y - 46, W, 92, { on: 1, now: [q[2] + q[3]], wait: L(1, '@look', 0) + i * 200 }) + [['start', 24], ['AutoPay', 118], ['runs', 250], ['...', 340]].map(function (z) { return h.pill(X + z[1], y, z[0], '#E3E9F3', { on: 1, wait: L(1, '@look', 0) + i * 200 }); }).join('') + (q[0] ? h.pill(X + 412, y, q[0], q[1], e) : part('<rect x="' + (X + 412) + '" y="' + (y - 19) + '" width="100" height="38" rx="9" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="7 6"/>', KP(e))) + (i ? w.no : w.ok)(X + 560, y, { on: q[2], wait: q[5] }) + w.txt(X + 596, y + 8, q[4], { on: q[2], now: [], wait: q[5] }, B); }).join('');
-    s += w.card(X, 532, W, ['Mia sees one of three things', 'A full answer, an error, or “the connection broke”. Never half a sentence alone'], { on: 5, now: ['5@mia', '5@half'], wait: '@mia' }, GREEN);
+    var s = '', R = [['done', '#E1ECE2', 2, '@done', 'A good answer', '@good'], ['error', '#F4E2DD', 3, '@error', 'A failed answer', '@failed'], [null, '', 4, '@neither', 'Also a failure', '@failure']];
+    s += t.txt(96, 146, 'How does the stream end?', { on: 0, now: [] }, B);
+    s += R.map(function (q, i) { var y = 222 + i * 118, e = { on: q[2], now: [q[2] + q[3]], wait: q[3] }; return t.sheet(96, y - 48, 1088, 96, { on: 0, now: [q[2] + q[3]] }) + pill(120, y, '200', '#EEF0F4', { on: 0, now: ['5@two'] }) + pill(204, y, 'start', '#EEF0F4', { on: 0, now: ['5@started'] }) + pill(302, y, 'AutoPay', '#DCE5F4', { on: 0 }) + pill(428, y, 'runs', '#DCE5F4', { on: 0 }) + pill(512, y, '...', '#DCE5F4', { on: 0 }) + (q[0] ? pill(620, y, q[0], q[1], e) : part('<rect x="620" y="' + (y - 19) + '" width="112" height="38" rx="9" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="7 6"/>' + text(676, y + 7, 'nothing', M), KP(e))) + (i ? t.no(830, y, { on: q[2], wait: q[5] }) : t.ok(830, y, { on: q[2], wait: q[5] })) + t.txt(866, y + 8, q[4], { on: q[2], wait: q[5] }, B); }).join('');
+    s += t.tag('200 says only: the stream started', 640, 578, { on: 5, now: ['5@says'], wait: '@says' });
     return { s: s };
   };
 
-  // step 14: five starts, three calls in each
+  // step 14: two layers round one busy model
   S[14] = function () {
-    var s = '', tr = {}, T = { rx: -13, ry: -9 }, X = function (c) { return 330 + c * 128; }, Y = function (r) { return 238 + r * 84; }, at = function (c, r) { return A({ x: X(c), y: Y(r), z: 0 }, T); }, bl = '', c, r;
-    for (c = 0; c < 5; c++) for (r = 0; r < 3; r++) bl += v.solid('l14_' + c + r, 'Call', 104, 58, r ? 'slate' : 'blue', { d: 42, fs: 24, r: 14 });
-    s += v.scene(v.shade('l14s', 760, 46, .13) + bl, { on: 0 }, 'l14', [2600, '46% 38%']);
-    s += w.txt(96, 180, 'Workflow tool', { on: 3, wait: '@workflow' }, B) + [0, 1, 2, 3, 4].map(function (i) { return w.txt(X(i), 180, 'Start ' + (i + 1), { on: i ? 4 : 3, wait: i ? L(4, '@five', 0) + i * 200 : '@starts' }, { a: 'middle' }); }).join('') + w.txt(96, 246, 'Library', { on: 2, wait: '@library' }, B) + w.txt(96, 278, '1 call, 2 retries', { on: 2, wait: '@three' }, { c: 'k' });
-    s += w.net(1090, 268, .95, 'm14', { on: 0, now: ['1@model', '5@model'] }, 'Busy model') + w.card(96, 476, 344, ['5 × 3 = 15 calls', 'For one question'], { on: 4, now: ['4@fifteen', '5@fifteen'], wait: '@fifteen' }, RED) + w.card(468, 476, 344, ['One retries: 5 calls', 'max_retries=0 in the library'], { on: 6, now: ['6@one', '6@five'], wait: '@zero' }, GREEN) + w.card(840, 476, 344, ['Too large?', 'It fails each time'], { on: 7, now: ['7@large'], wait: '@request' }, RED) + w.note(96, 604, 'Real count with a fake model that is always busy', { on: 5, wait: '@counted' });
-    tr.l14s = { 0: H0, 2: AT({ x: 600, y: 462, z: -100 }) };
-    for (c = 0; c < 5; c++) for (r = 0; r < 3; r++) (function (c, r) { var id = 'l14_' + c + r, p = at(c, r); tr[id] = { 0: H0 }; tr[id][c ? 4 : 2] = function () { return v.drop(p, c ? L(4, '@five', 0) + (c - 1) * 240 + r * 90 : L(2, '@three', 0) - 300 + r * 240, 520, 170); }; if (r) tr[id][6] = function () { var a = L(6, '@zero', 0) + c * 80 + r * 60, e = A(p, { y: p.y + 60, z: -160, s: .3 }); return [[0, p], [a, p, v.IN], [a + 520, e], [a + 560, { o: 0 }]]; }; })(c, r);
-    return { s: s, go: D.play(tr, 7) };
+    var s = '';
+    s += t.fig(t.MIA, 150, 340, 1.8, { on: 0, now: [] }, { pose: 'type' }, 'Mia') + t.ar('M204,290 H252', [264, 290], { on: 0 });
+    s += t.sheet(276, 112, 908, 420, { on: 0, now: ['5@tool'] }, '#F6F8FC') + t.txt(300, 152, 'Workflow tool, for example Temporal', { on: 5, wait: '@workflow' }, B) + t.sheet(510, 182, 650, 326, { on: 0, now: ['4@library'] }) + t.txt(534, 224, 'Client library of the model', { on: 4, wait: '@library' }, B) + t.net(1040, 364, 1.05, 'n14', { on: 0, now: ['1@model'] }, 'Model');
+    s += t.tag('Busy: 529', 1040, 232, { on: 1, now: ['1@busy'], wait: '@busy' }) + [0, 1, 2].map(function (i) { var y = 292 + i * 54; return t.txt(546, y + 8, 'Try ' + (i + 1), { on: 4, wait: L(4, '@three') + i * 260 }) + t.ar('M620,' + y + ' H928', [940, y], { on: 4, wait: L(4, '@three') + i * 260 }); }).join('') + t.tag('A second try? Who makes it?', 730, 584, { on: 2, off: 4, now: ['2@second', '3@which'], wait: '@second' }) + t.tag('3 tries', 590, 460, { on: 4, now: ['4@three'], wait: '@three' });
+    s += [0, 1, 2, 3, 4].map(function (i) { var y = 230 + i * 44; return t.txt(300, y + 8, 'Start ' + (i + 1), { on: 6, wait: L(6, '@five') + i * 130 }) + t.ar('M390,' + y + ' H478', [490, y], { on: 6, wait: L(6, '@five') + i * 130 }); }).join('') + t.tag('5 starts', 376, 470, { on: 6, now: ['6@five'], wait: '@five' });
+    s += t.note(276, 584, 'In our test, a loop took the place of the workflow tool, and a small fake model answered.', { on: 6, wait: '@test' });
+    return { s: s };
   };
 
-  // step 15: FastAPI and Quarkus
+  // step 15: fifteen calls, then five
   S[15] = function () {
-    var s = '', X = 96, W = 520, X2 = 664, K = C.k, F = C.f, Q = C.s;
-    s += w.ide(X, 106, W, 214, 'app.py', { on: 0, now: ['1@fastapi'] }, 'FastAPI') + [K('except') + ' Exception:', '    ' + K('yield') + ' ServerSentEvent(', '        message, event=' + Q('"error"') + ')'].map(function (q, i) { return w.src(X + 12, 184 + i * 40, W - 24, i + 1, q, { on: 0, now: i === 1 ? ['5@item'] : [] }); }).join('');
-    s += w.ide(X2, 106, W, 214, 'AskResource.kt', { on: 1, now: ['1@quarkus'], wait: '@quarkus' }, 'Quarkus') + [['bot.answer(question)', '@quarkus', 1, ['3@multi']], ['  .onFailure()', '@catch', 5, ['5@failure']], ['  .recoverWithItem(errorEvent)', '@send', 5, ['5@item']]].map(function (q, i) { return w.src(X2 + 12, 184 + i * 40, W - 24, i + 1, q[0], { on: q[2], now: q[3], wait: q[1] }); }).join('');
-    s += tag(924, 352, 'From the docs, not run by us', { on: 2, now: ['2@documentation'], wait: '@run' }) + w.card(X, 392, 344, ['Multi', 'A stream of items'], { on: 3, now: ['3@multi'], wait: '@stream' }) + w.card(X + 372, 392, 344, ['ExceptionMapper', 'Does not run on a stream'], { on: 4, now: ['4@handler', '4@run'], wait: '@handler' }, RED) + w.card(X + 744, 392, 344, ['The last item', 'It has the error'], { on: 5, now: ['5@last'], wait: '@last' }, GREEN);
-    s += w.card(X, 508, 1088, ['One design, two libraries', 'The error goes out inside the stream'], { on: 5, now: ['5@itself'], wait: '@itself' });
+    var s = '', X = 96, Z = 690, cell = function (x, y, c, o) { return part('<rect x="' + x + '" y="' + y + '" width="62" height="44" rx="8" fill="' + c + '"/>', KP(o)); }, i, j;
+    s += t.sheet(X, 112, 540, 400, { on: 0, now: ['2@fifteen'] }) + t.txt(X + 24, 152, 'Both layers try again', { on: 0 }, B);
+    for (i = 0; i < 5; i++) { s += t.txt(X + 24, 214 + i * 56, 'Start ' + (i + 1), { on: 0 }); for (j = 0; j < 3; j++) s += cell(X + 130 + j * 76, 186 + i * 56, j ? '#E3B5A8' : RED, { on: 0, wait: 0 }); }
+    s += t.txt(X + 384, 300, '5 × 3', { on: 1, wait: 0 }, BIG) + t.txt(X + 384, 346, '= 15 calls', { on: 1, wait: '@fifteen' }, B) + t.note(X + 24, 492, 'One question from Mia. Measured with a fake model', { on: 0 });
+    s += t.sheet(Z, 112, 494, 400, { on: 3, wait: 0, now: ['3@one'] }) + t.txt(Z + 24, 152, 'One layer tries again', { on: 3, wait: '@one' }, B);
+    for (i = 0; i < 5; i++) { s += t.txt(Z + 24, 214 + i * 56, 'Start ' + (i + 1), { on: 3, wait: '@layer' }) + cell(Z + 130, 186 + i * 56, GREEN, { on: 4, wait: L(4, '@leave') + i * 120 }); for (j = 1; j < 3; j++) s += part('<rect x="' + (Z + 131 + j * 76) + '" y="' + (187 + i * 56) + '" width="60" height="42" rx="8" fill="none" stroke="#C3CAD8" stroke-width="1.8" stroke-dasharray="6 5"/>', KP({ on: 4, wait: '@off' })); }
+    s += t.txt(Z + 372, 300, '5 × 1', { on: 5, wait: '@only' }, BIG) + t.txt(Z + 372, 346, '= 5 calls', { on: 5, wait: '@five' }, B);
+    s += part(k.mono(Z, 566, 'max_retries=0'), { cls: 'code keep', on: 4, wait: '@off' }) + t.txt(Z + 196, 566, 'in the library', { on: 4, wait: '@library' }) + part(k.mono(Z, 608, 'maximum_attempts=5'), { cls: 'code keep', on: 6, wait: '@limit' }) + t.txt(Z + 264, 608, 'in Temporal', { on: 6, wait: '@temporal' }) + t.tag('Fifteen calls to a busy model', X + 270, 558, { on: 2, now: ['2@fifteen'], wait: '@fifteen' }) + t.tag('Temporal: no limit by default', X + 270, 614, { on: 6, now: ['6@none'], wait: '@none' });
+    s += t.fig(t.MIA, 937, 400, 2.4, { on: 0, off: 3, now: ['2@mia'] }, {}) + t.tag('Mia: one question', 937, 476, { on: 0, off: 3, now: ['2@question'] });
     return { s: s };
   };
 
-  // step 16: stream or full answer
+  // step 16: two errors, two answers
   S[16] = function () {
-    var s = '', X = 96, W = 1088, X2 = 640, y = function (i) { return 196 + i * 112; }, R = [['A person, a long answer', 'A help chat', 'Stream', 'The first word comes fast', '@person', '@stream', 1], ['A program', 'It needs one value', 'One JSON object', 'Nothing is missing', '@program', '@json', 1], ['A filter reads it first', 'Card numbers in the answer', 'Full answer', 'Then show it to the user', '@filter', '@wait', 1], ['One word', 'Yes or no', 'Full answer', 'A stream is only more code', '@word', '@stream', 1]];
-    s += part('<rect class="sheet" x="' + X + '" y="108" width="' + W + '" height="502" rx="14"/>' + text(X + 28, 142, 'Who gets the answer?', { c: 'k' }) + text(X2 + 50, 142, 'What to send', { c: 'k' }), KP({ on: 0 }));
-    R.forEach(function (q, i) { var Y = y(i), n = i + 2;
-      if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[4] }));
-      s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (Y - 32) + '" width="500" height="96" rx="12"/>' + text(X + 28, Y + 8, q[0], B) + text(X + 28, Y + 42, q[1], { c: 'k' }), KP({ on: n, now: [n + q[4]], wait: q[4] }));
-      s += part('<rect class="hl" x="' + (X2 - 10) + '" y="' + (Y - 32) + '" width="534" height="96" rx="12"/>' + k.tick(X2 + 18, Y) + text(X2 + 50, Y + 8, q[2], B) + text(X2 + 50, Y + 42, q[3], { c: 'k' }), KP({ on: n, now: [n + q[5]], wait: q[5] })); });
+    var s = '', half = function (x, code, name, now, w) { return t.sheet(x, 112, 520, 460, { on: 0, now: [now] }) + t.txt(x + 28, 172, code, { on: 1, wait: w }, BIG) + t.txt(x + 110, 170, name, { on: 1, wait: w }, B); };
+    s += half(96, '529', 'The model is busy', '2@busy', '@error') + half(664, '413', 'The request is too large', '3@large', L(1, '@error') + 250);
+    s += ['Try 1', 'Try 2'].map(function (q, i) { var y = 260 + i * 90; return t.txt(124, y + 8, q, { on: 2, wait: L(2, '@busy') + i * 500 }) + t.ar('M200,' + y + ' H330', [342, y], { on: 2, wait: L(2, '@busy') + i * 500 }) + (i ? t.ok(384, y, { on: 2, wait: '@second' }) + t.txt(412, y + 8, 'an answer', { on: 2, wait: '@second' }) : t.no(384, y, { on: 2, wait: L(2, '@busy') + 300 }) + t.txt(412, y + 8, 'busy', { on: 2, wait: L(2, '@busy') + 300 })); }).join('') + t.tag('Wait, and try again', 356, 500, { on: 2, now: ['2@worth'], wait: '@worth' });
+    s += [0, 1, 2].map(function (i) { var y = 244 + i * 70; return t.txt(692, y + 8, 'Try ' + (i + 1), { on: 3, wait: L(3, '@fails') + i * 250 }) + t.ar('M768,' + y + ' H898', [910, y], { on: 3, wait: L(3, '@fails') + i * 250 }) + t.no(952, y, { on: 3, wait: L(3, '@fails') + 100 + i * 250 }) + t.txt(980, y + 8, 'too large', { on: 3, wait: L(3, '@fails') + 100 + i * 250 }); }).join('') + t.tag('Do not try again', 924, 500, { on: 3, now: ['3@fails'], wait: '@fails' }) + t.note(96, 612, 'Codes of the Claude API', { on: 0 });
     return { s: s };
   };
 
-  // step 17: dos and don'ts
+  // step 17: Quarkus
   S[17] = function () {
-    return { s: k.dos([['End each good stream with done', 'The reader knows it is complete', 1, '@end', '@complete'], ['Request ID: stream and log', 'It connects the two', 2, '@put', '@connects'], ['Break a stream in your tests', 'It will break one day', 3, '@break', '@day']],
-      [['Trust the 200 of a stream', 'It goes out before the first word', 4, '@trust', '@before'], ['Write for a closed page', 'Each word costs', 5, '@let', '@costs'], ['Retry in two layers', 'The calls multiply', 6, '@retry', '@multiply']]) };
+    var s = '', Y = 262, E = [['Auto', 416], ['Pay', 502], ['runs', 578], ['...', 662]];
+    s += srv(178, Y, 'Quarkus', { on: 0, now: ['1@quarkus'] }) + t.fig(t.MIA, 1126, Y + 60, 1.8, { on: 0, now: ['8@mia'] }, { pose: 'type', flip: 1 }, 'Mia') + t.note(96, 612, 'From the documentation. We did not run it', { on: 2, wait: '@documentation' });
+    s += t.sheet(290, Y - 72, 740, 144, { on: 4, wait: 0, now: ['4@stream'] }, '#F6F8FC') + t.txt(314, Y - 94, 'A stream of items (Multi)', { on: 4, wait: '@stream' }, B) + t.ar('M310,' + (Y + 46) + ' H992', [1004, Y + 46], { on: 3, wait: '@design' }) + pill(318, Y - 14, '200', '#EEF0F4', { on: 4, wait: '@returns' }) + E.map(function (q, i) { return pill(q[1], Y - 14, q[0], '#DCE5F4', { on: 4, now: ['6@part'], wait: L(4, '@items') + i * 160 }); }).join('');
+    s += part('<path d="M740,' + (Y - 50) + ' V' + (Y + 24) + '" stroke="' + RED + '" stroke-width="3" stroke-dasharray="7 6"/>', KP({ on: 5, wait: '@fails' }));
+    s += t.sheet(290, 424, 340, 140, { on: 5, wait: '@usual', now: ['5@handler'] }) + t.txt(314, 474, 'Usual error handler', { on: 5, wait: '@error' }, B) + t.txt(314, 516, 'does not run', { on: 5, wait: '@run' }) + t.no(590, 508, { on: 5, wait: '@run' });
+    s += t.ar('M806,414 V' + (Y + 34), [806, Y + 22], { on: 8, wait: '@item' }, NAVY, { a: -90 }) + t.sheet(664, 424, 420, 140, { on: 7, wait: '@itself', now: ['7@catch'] }) + t.txt(688, 474, 'The stream catches the failure', { on: 7, wait: '@catch' }, B) + part(k.mono(688, 516, 'recoverWithItem(...)'), { cls: 'code keep', on: 7, wait: '@catch' }) + pill(766, Y - 14, 'error', '#F4E2DD', { on: 8, now: ['8@item', '8@error'], wait: '@item' });
+    s += t.card(290, 430, 740, ['The same design in two frameworks', 'FastAPI: we ran it', 'Quarkus: only from the documentation'], { on: 0, off: 5, now: ['1@quarkus', '3@design'] }, '#5E9698');
+    return { s: s };
   };
 
-  // step 18: the way of one answer
+  // step 18: the four rules, then the lab
   S[18] = function () {
-    var s = '', tr = {}, T = { rx: -13, ry: 0 }, RP = { x: 640, y: 258, z: 14, rx: -13 }, E = [['Check', 'blue', 130, 190, 2, '@checks', 'or 422'], ['200', 'mint', 104, 344, 2, '@two', 'goes first'], ['start', 'violet', 118, 492, 2, '@start', 'request ID'], ['Pieces', 'sky', 280, 726, 2, '@pieces', 'one event for each'], ['done', 'mint', 112, 960, 3, '@done', 'complete'], ['error', 'clay', 112, 1102, 3, '@error', 'or failed']], P = function (x) { return { x: x, y: 208, z: 6, rx: -13 }; };
-    s += v.scene(D.blk('n18r', 1088, 20, 96, D.PALE, '', 10) + E.map(function (q, i) { return v.solid('n18e' + i, q[0], q[2], 68, q[1], { d: 44, fs: 25, r: 15 }); }).join(''), { on: 0 }, 'n18', [2600, '50% 33%']);
-    E.forEach(function (q) { s += w.txt(q[3], 326, q[6], { on: q[4], wait: q[5] }, { a: 'middle' }); });
-    s += part(k.paper(96, 386, 1088, 214, '', NAVY) + text(124, 428, 'Your turn', B) + '<path class="rule" d="M124,446 H1156"/>', KP({ on: 4, wait: 0 }));
-    [['Open the Network tab of a chat', 4, '@open'], ['Send a question, and look for the events', 4, '@send'], ['Your own bot: what if the model stops now?', 5, '@ask']].forEach(function (q, i) { var Y = 478 + i * 42; s += part('<rect class="hl" x="112" y="' + (Y - 19) + '" width="640" height="38" rx="8"/><circle cx="140" cy="' + Y + '" r="15" fill="' + NAVY + '"/><text x="140" y="' + (Y + 7.4) + '" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#fff">' + (i + 1) + '</text>' + text(170, Y + 8, q[0]), KP({ on: q[1], now: [q[1] + q[2]], wait: q[2] })); });
-    s += w.card(800, 470, 356, ['What does the user see?', 'done, error, or nothing'], { on: 5, now: ['5@see'], wait: '@see' });
-    tr.n18r = { 0: AT(RP) }; E.forEach(function (q, i) { tr['n18e' + i] = { 0: H0 }; tr['n18e' + i][q[4]] = function () { return v.slide(P(q[3]), L(q[4], q[5], 0), 640, 280); }; });
-    return { s: s, go: D.play(tr, 5) };
+    var X = 440, W = 744, s = '', R = [['Stream for people. One object for services.', 2, '@stream', '@send'], ['Stop the model when the reader leaves.', 3, '@stop', '@leaves'], ['Report a failure inside the stream.', 4, '@report', '@status'], ['Let only one layer retry.', 5, '@one', '@retry']];
+    s += part(k.msg(96, 130, ['When does AutoPay run?'], { fill: '#DCE5F4' }).s, KP({ on: 0 })) + t.fig(t.MIA, 230, 480, 2.6, { on: 0, now: ['1@mia'] }, { pose: 'type' }) + t.tag('Mia', 230, 550, { on: 0, now: ['1@mia'] });
+    s += t.paper(X, 112, W, 336, 'Four rules', TEAL, { on: 0, now: ['1@rules'] }) + R.map(function (q, i) { var y = 224 + i * 60; return part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 34) + '" width="' + (W - 24) + '" height="52" rx="8"/><circle cx="' + (X + 46) + '" cy="' + (y - 8) + '" r="16" fill="#EAF1E8" stroke="' + GREEN + '" stroke-width="1.6"/>' + text(X + 46, y, String(i + 1), { a: 'middle', s: t.bold }) + text(X + 80, y, q[0]), KP({ on: q[1], now: [q[1] + q[2], q[1] + q[3]], wait: q[2] })); }).join('');
+    s += t.card(X, 500, W, ['Now: the lab on the page', 'Cut a stream on purpose, and read what the client gets.'], { on: 6, now: ['6@lab', '7@cut'], wait: '@lab' }, NAVY);
+    return { s: s };
   };
 })();

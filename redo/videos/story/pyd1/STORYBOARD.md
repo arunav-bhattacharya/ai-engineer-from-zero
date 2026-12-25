@@ -1,212 +1,244 @@
 # Reading Python as a Kotlin developer: storyboard
 
-**Claim:** Python is mostly what a Kotlin developer knows, but the indent is code, the type belongs to the value, and a real zero counts as false.
+**Claim:** In Python, the indent is code, the type lives on the value, and a real zero counts as false.
 
-**The idea:** A customer pays 25 dollars for a fee of zero, and all tests are green. Python is like a rental car in another country: most of it is the same, a few controls are in other places, and no lamp warns you. Victor reviews one Python file, finds the lines that look right in Kotlin, and repairs them.
+**The idea:** Victor writes Kotlin and reviews a small Python file about late fees. Python is like a rental car in another country: most things are the same, and a few controls sit in odd places. One of them charges a customer 25 dollars for a fee of zero.
 
 | Real thing | In the story |
 |---|---|
-| What you know from Kotlin | The pedals, the wheel and the signs |
-| Block, or, range | The few controls in other places |
-| No compiler before the run | No lamp before the trip |
-| Tests | The lamp that you add yourself |
+| Python | A rental car in another country |
+| What Victor knows from Kotlin | The pedals, the wheel and the road |
+| Indent, None, or, range | The few controls in odd places |
+| An error only when the line runs | No warning light before the trip |
 
 ## Where the comparison stops
 
-1. A car has only one place for each control. In Python, you can often write a line in two ways, and only one of them is safe for a zero.
+1. In a car you see the odd control when you touch it. A wrong line in Python can stay hidden for a long time, so you need tests.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A fee of zero becomes twenty-five |  | 34 s |
-| 2 | A review for Victor |  | 24 s |
-| 3 | A car in another country |  | 18 s |
-| 4 | No warning before the trip |  | 14 s |
-| 5 | Each part has its place |  | 24 s |
-| 6 | The full job: find the blocks |  | 31 s |
-| 7 | The name has no type, the value has one |  | 25 s |
-| 8 | The full job: ask the prompt |  | 28 s |
-| 9 | A number in the wrong place |  | 27 s |
-| 10 | The full job: ask for the name |  | 25 s |
-| 11 | Text and exact money |  | 24 s |
-| 12 | Fee or twenty-five |  | 28 s |
-| 13 | The full job: the comment in the review |  | 26 s |
-| 14 | Three tries, but only two run |  | 26 s |
-| 15 | When do you look twice? |  | 24 s |
-| 16 | Dos and don'ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 27 s |
+| 1 | A loose file | Flat | 25 s |
+| 2 | What is new? | Flat | 9 s |
+| 3 | A car in another country | 3D | 22 s |
+| 4 | The indent is code | Flat | 26 s |
+| 5 | From top to bottom | Flat | 18 s |
+| 6 | A name points at a value | Flat | 27 s |
+| 7 | No warning light | 3D | 23 s |
+| 8 | Two kinds of division | Flat | 24 s |
+| 9 | Twenty-five in the wrong place | Flat | 33 s |
+| 10 | The star asks for a name | Flat | 19 s |
+| 11 | A sentence with a value | Flat | 17 s |
+| 12 | A tiny error | Flat | 16 s |
+| 13 | Decimal from text | Flat | 13 s |
+| 14 | Fee or twenty-five | Flat | 35 s |
+| 15 | Ask for None | Flat | 21 s |
+| 16 | Three tries | Flat | 21 s |
+| 17 | Try it at the prompt | Flat | 19 s |
+| 18 | What Victor reads in a new way | Flat | 23 s |
+| 19 | Your turn | Flat | 8 s |
 
-Total: about 7:14.
+Total: about 6:37.
 
-### 1. A fee of zero becomes twenty-five
+### 1. A loose file
 
-**Picture:** A block with $0 slides into a machine with the name: fee or 25. On the other side, a block with $25 comes out, and it is red. The customer looks at the phone.
+**Picture:** Victor and the file late_fee.py. Under it, a bill with a fee of zero, one line, and a charge of 25 dollars.
 
-1. You pay your bill on time, and the late fee is zero dollars.
-2. But your account shows a late fee of twenty-five dollars.
-3. The program has no error, and all its tests are green.
-4. One short line of Python made this fee, and a Kotlin developer read this line and approved it.
-5. In Kotlin, a line that looks like this one is right.
-6. So this video is about reading Python, with the eyes of a Kotlin developer.
-7. You see what is the same, which few things are different, and how to find such a line.
+1. Victor writes Kotlin.
+2. A teammate asks him to review a small Python file that works out late fees.
+3. The file has no braces, no types and no main function.
+4. To Victor, it looks loose, but the tests pass.
+5. Then he sees a bill with a fee of zero.
+6. The customer must pay nothing.
+7. But one line of the file charges twenty-five dollars.
 
-### 2. A review for Victor
+### 2. What is new?
 
-**Picture:** A pull request with one Python file. Victor looks at it and writes three questions beside it.
+**Picture:** Victor and the six questions of the lesson.
 
-1. Victor writes Kotlin in his daily work.
-2. Today, a colleague asks him to review two small Python files. They compute the late fee of a bill.
-3. He sees no braces, no types, and no main function.
-4. To him, the code looks loose. But Python has rules, and they are strict.
-5. He can program already. So he needs only the few rules that are different.
+1. What must a Kotlin developer read in a new way, so that he finds this line?
+2. Keep that question in mind.
 
 ### 3. A car in another country
 
-**Picture:** A rental car on the left side of the road. The pedals and the wheel are the same, but two controls have changed places.
+**Picture:** A car on a street with Victor. At the right, its wheel with two levers: lights and wipers changed places.
 
 1. Think of a rental car in another country.
-2. The pedals, the wheel and the road signs are like at home.
-3. But some controls are in other places. You want the light, and the wipers start.
-4. You do not learn to drive again. You learn these few controls.
+2. The pedals, the wheel and the road are the same as at home.
+3. Only a few controls sit in odd places.
+4. Victor wants the lights, and the wipers start.
+5. He can drive already, so he learns only these few controls.
+6. Python is such a car for a Kotlin developer.
 
-### 4. No warning before the trip
+### 4. The indent is code
 
-**Picture:** The same car on the road. One control is wrong, but no lamp is on. The driver finds it only when the rain starts.
+**Picture:** The same block in Kotlin with braces and in Python with a colon and an indent.
 
-1. One thing more is different in this car.
-2. At home, a lamp comes on before the trip when something is wrong.
-3. This car has no such lamp. You find a fault only when you use the part.
+1. Victor's first question is simple.
+2. Where does a block start, and where does it end?
+3. In Kotlin, braces show it.
+4. In Python, a colon opens the block, and the lines under it move to the right.
+5. When the lines move back, the block ends.
+6. So the empty space at the start of a line is a part of the code.
+7. Use four spaces for each level.
 
-### 5. Each part has its place
+### 5. From top to bottom
 
-**Picture:** Two columns: the car and Python. Four rows come in one after the other.
+**Picture:** A small file that runs line by line. At the right, what it does not need, and how names look.
 
-1. Python is this car. What Victor knows from Kotlin still works: functions, conditions and loops.
-2. The controls in other places are small things, for example the block, and the word or.
-3. The missing lamp is the compiler. Python checks the types in a line only when this line runs.
-4. So a wrong line can wait for months, until a customer needs it. Tests take the place of the lamp.
+1. The rest of the file is lighter than he expects.
+2. Python runs a file from top to bottom.
+3. You need no class and no main function.
+4. Names use small letters with an underscore between the words.
+5. The indent decides which lines belong together.
 
-### 6. The full job: find the blocks
+### 6. A name points at a value
 
-**Picture:** The file late_fee.py in the editor. The lines under the if stand four spaces to the right.
+**Picture:** The name total points at 120, then at the text paid. Below, a text plus a number stops with an error.
 
-1. Victor opens the first file. His first question is: where does a block end?
-2. In Kotlin, braces show it. In Python, a colon opens a block.
-3. The lines below move four spaces to the right, and all of them belong to the block.
-4. When a line moves back to the left, the block is over.
-5. So the space at the start of a line is code. If it is wrong, the program does something else.
-6. And the file needs no main function: Python runs it from top to bottom.
+1. Victor sees no types, so he thinks that Python does not care about them.
+2. It does.
+3. In Python, a name has no type.
+4. Each name works like a var in Kotlin.
+5. Now it can point at a number, and later at a text.
+6. But each value has a type, and Python checks it when the line runs.
+7. If you add a text and a number, Python stops with an error.
 
-### 7. The name has no type, the value has one
+### 7. No warning light
 
-**Picture:** A flag with the name total stands on a block with the number 120. Then the flag moves to a block with the text paid. Each block keeps its type.
+**Picture:** The car on the street and its dashboard with a dark warning light. At the right, a wrong line that waits for a customer.
 
-1. Next, Victor looks for the types, and he finds none.
-2. In Kotlin, a name has a type, and it keeps this type.
-3. In Python, a name is only a label on a value. The name total can point to a number.
-4. Later, the same name can point to a text, and Python does not complain.
-5. But the value itself has a type, always. A number stays a number.
+1. The rental car has one more difference.
+2. No warning light comes on before the trip.
+3. You see a wrong part only when you use it.
+4. Python works in the same way, because it checks a line only when that line runs.
+5. So a wrong line can stay hidden, until a customer needs it.
+6. For this reason, each file needs tests.
 
-### 8. The full job: ask the prompt
+### 8. Two kinds of division
 
-**Picture:** The Python prompt with four real inputs and answers. The last one is an error.
+**Picture:** A table of three divisions, and a number line that shows how minus three point five goes down to minus four.
 
-1. When Victor is not sure, he does not guess. He opens the Python prompt and types one line.
-2. Seven divided by two gives three point five. In Kotlin, it gives three.
-3. For whole numbers, Python has two slashes, and this always rounds down.
-4. Then he adds a number to a text. Python stops with an error, because the types do not fit.
-5. So Python does check types. But it does this only at the moment when the line runs.
+1. Numbers have one surprise.
+2. In Kotlin, seven divided by two gives three.
+3. In Python, the normal division gives three point five.
+4. For whole numbers, Python has a second operator, with two slashes.
+5. That one always rounds down.
+6. So minus seven by two gives minus four, and Kotlin gives minus three.
+7. The type belongs to the value, and not to the name.
 
-### 9. A number in the wrong place
+### 9. Twenty-five in the wrong place
 
-**Picture:** A tray with four places: balance, days, rate, cap. A block with 25 falls into the third place, and the fee grows from 6 to 25 dollars.
+**Picture:** The function with its four places. A call puts 25 in the third place, the rate.
 
-1. The function takes a balance, the days, a rate and a cap. The cap is the highest fee.
-2. The rate and the cap have a default, so a caller can leave them out.
-3. Now one caller sends a third number, twenty-five, and means the cap.
-4. But the third place is the rate. So the program computes with a rate of twenty-five.
-5. For this bill, the right fee is six dollars. The customer gets twenty-five, and nothing complains.
+1. Now Victor reads the function for the late fee.
+2. It has two settings, a rate and a cap.
+3. The cap is the highest fee that a customer can pay.
+4. Both have a default value, and a caller can name them, as in Kotlin.
+5. But a caller can also leave out the names.
+6. One caller sends the number twenty-five, and means the cap.
+7. The third place in the list is the rate.
+8. So Python reads twenty-five as the rate.
+9. Nobody complains, and the fee is wrong.
 
-### 10. The full job: ask for the name
+### 10. The star asks for a name
 
-**Picture:** The first line of the function with a star between days_late and rate. The wrong call gives an error.
+**Picture:** The list of parameters with a star. A call without the name stops, a call with the name works.
 
-1. In Kotlin, a caller can write names, but nobody must do it. Python has a repair for this.
-2. Victor puts a star into the list of the parameters.
-3. After the star, each caller must write the name of the setting.
-4. Now the call with the number alone stops with an error, before a customer pays.
-5. And the call with the name is easy to read: cap is twenty-five.
+1. Python has a repair that Kotlin does not have.
+2. You put a single star into the list of parameters.
+3. After the star, each caller must write the name.
+4. A call without the name stops with an error.
+5. When two settings look alike, make the caller write the name.
 
-### 11. Text and exact money
+### 11. A sentence with a value
 
-**Picture:** The Python prompt: an f-string makes $1,234.50, two floats give a tiny error, two Decimals are exact.
+**Picture:** An f-string, its parts, and the text that comes out.
 
 1. The fee is a number, but the customer needs a sentence.
-2. Python has string templates, as Kotlin has. You write the letter f before the quotes.
-3. A short format adds the comma and two decimals.
-4. But a float, the normal number with decimals, has a tiny error, like a Double in Kotlin.
-5. So for real money, use the type Decimal, and build it from text.
+2. Python has string templates, as Kotlin has.
+3. You put the letter f before the quotes, and a value goes inside braces.
+4. A short format after the value adds commas, and it keeps two decimals.
 
-### 12. Fee or twenty-five
+### 12. A tiny error
 
-**Picture:** The machine again, open: a gate asks if the value counts as true. 0 and None go the same way, and 25 comes out.
+**Picture:** 0.1 plus 0.2 in the prompt, and a scale that is not level.
 
-1. In the second file, Victor finds the line from the start: fee or twenty-five.
-2. In Kotlin, the Elvis operator looks like this. It replaces only null.
-3. The word or in Python asks another question: does the first value count as true?
-4. If it does, or takes this value. If not, it takes the second one.
-5. And zero counts as false in Python. An empty text does too.
-6. So for a fee of zero, this line gives twenty-five.
+1. Money needs more care.
+2. The normal Python number with decimals is the same as a Double in Kotlin.
+3. Zero point one plus zero point two is not exactly zero point three.
+4. The error is tiny, but money must be exact.
 
-### 13. The full job: the comment in the review
+### 13. Decimal from text
 
-**Picture:** The line in the pull request with a red mark, the comment of Victor, and the green line that takes its place. Below it a new test.
+**Picture:** Two ways to build a Decimal: from a number with the error, from a text without it.
 
-1. Victor writes a comment on this line: a fee of zero is a real value.
-2. Then he gives the repair: twenty-five, only if the fee is None.
-3. None is the Python word for null, and the check for it has the word is.
-4. He also asks for one test with a fee of zero, because all old tests had a real fee.
-5. The colleague changes the line, and the customer pays nothing.
+1. For real money, use the type Decimal, which is like BigDecimal.
+2. Build it from a text, and not from a normal number.
+3. Use Decimal for money, and build it from text.
 
-### 14. Three tries, but only two run
+### 14. Fee or twenty-five
 
-**Picture:** A row of numbers from 1 to 4 with a wall. range(1, 3) stops before the 3.
+**Picture:** The line fee or 25, the list of the values that count as false, and the bill that becomes 25 dollars.
 
-1. One more line in this file is wrong. A payment gets three tries.
-2. The loop goes over a range from one to three, and it looks right.
-3. But a Python range leaves out its last number. So this loop runs only two times.
-4. In Kotlin, one to three with two dots has the last number in it. So this looks right to Victor.
-5. For three tries, the range goes from one to four.
+1. Now we come to the bill with a fee of zero.
+2. The code says: fee or twenty-five.
+3. Pause, and make a guess.
+4. Why does this line charge the customer?
+5. In Python, any value can stand in a condition.
+6. Zero counts as false.
+7. An empty text and an empty list count as false, and so does None, the Python word for null.
+8. The word "or" takes the first value if it counts as true.
+9. If not, it takes the second one.
+10. The fee is zero, so the customer pays twenty-five.
 
-### 15. When do you look twice?
+### 15. Ask for None
 
-**Picture:** A table with four things in a Python file and the question that you ask for each of them.
+**Picture:** A table: a fee of None, 0 and 6 with the old line and with the check for None.
 
-1. You cannot check each word of a file. So when do you look twice?
-2. If you see the word or beside a number, ask: can this number be zero?
-3. If a call has two numbers without names, ask: which one is which?
-4. If you see a range, count the rounds.
-5. And if you see money, ask: is it a Decimal, and was it built from text?
+1. To Victor, the line looks like the Elvis operator in Kotlin.
+2. But that operator replaces only null.
+3. This line also replaces a real zero.
+4. The repair is a direct question: is the fee None?
+5. Only then does the code use the default.
+6. When zero is a real value, check for None.
 
-### 16. Dos and don'ts
+### 16. Three tries
 
-**Picture:** Two columns with three rules each, each with its reason.
+**Picture:** Two ranges as rows of numbers: 1 to 3 gives two tries, 1 to 4 gives three.
 
-1. Try a line at the prompt, because a guess from Kotlin can be wrong.
-2. Give names to your settings, because two numbers look the same.
-3. Write a test for zero and one for None, because no compiler does this check.
-4. Do not use the word or for a default number, because it replaces a real zero.
-5. Do not mix tabs and spaces, because the space is part of the code.
-6. And do not use a float for real money, because small errors add up.
+1. One more trap waits.
+2. A payment gets three tries, so Victor writes a loop over a range from one to three.
+3. It runs only two times.
+4. A Python range leaves out its last number.
+5. Kotlin has the same behavior with the word "until".
+6. So three tries need a range from one to four.
 
-### 17. The whole picture, and your turn
+### 17. Try it at the prompt
 
-**Picture:** Four blocks with the differences: indent, value, or, range. Below them the task.
+**Picture:** Victor and the prompt with the loop and its three lines of output.
 
-1. Most of Python is what you know already. Only a few things are different.
-2. The space makes the block, and the type belongs to the value.
-3. Zero counts as false, and a range leaves out its end.
-4. Now it is your turn. Open the Python prompt on your computer.
-5. Set a fee to zero, and type the line: fee or twenty-five.
-6. Then type the repair, with the check for None, and see the zero stay.
+1. Victor finds this fast, because he does not guess.
+2. Python has a prompt where you type one line, and you get the answer at once.
+3. He tries the loop there before he puts it into the file.
+4. If you are not sure about a line, try it at the prompt.
+
+### 18. What Victor reads in a new way
+
+**Picture:** The six rules of the lesson, one for each question.
+
+1. What must a Kotlin developer read in a new way?
+2. The indent is code.
+3. The type lives on the value.
+4. And zero counts as false, so a real zero can disappear.
+5. Name your settings, and use Decimal for money.
+6. Check for None when zero is a real value.
+7. And remember that a range leaves out its end.
+
+### 19. Your turn
+
+**Picture:** Victor at the prompt with the first lines of the practice.
+
+1. Now go to the first practice on the page.
+2. Open the Python prompt, and type each line by hand.

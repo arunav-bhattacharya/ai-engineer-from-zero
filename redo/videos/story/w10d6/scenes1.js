@@ -1,89 +1,102 @@
-/* Steps 2 to 9: the log, the match on the radio (one time), the parts, two endpoints, the check, the events, the reader who leaves.
-   Times, counts and lines are real runs of labs/w10 with qwen3.5:4b. */
+/* Steps 1 to 9: the wait, the pieces, the radio, the two endpoints, the check, the events, the closed page, the two times. */
 (function () {
-  var k = KIT, S = k.S, t = k.a6, h = k.a1, w = k.work, L = k.when, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, B = w.B, KP = w.KP, C = k.tokd, D = k.d3, v = k.studio, GD = { s: w.bold + ';fill:#4C7A57' }, BD = { s: w.bold + ';fill:#8E4636' };
-  var H0 = function () { return [[0, { o: 0 }]]; }, A = function (p, m) { return Object.assign({}, p, m); }, HOP = function (p, a, z) { return [[0, p], [a, p, v.IO], [a + 240, A(p, { z: (p.z || 0) + (z || 46), y: p.y - 6 }), v.IO], [a + 620, p]]; }, AT = function (p) { return function () { return [[0, p]]; }; };
-  var tag = function (x, y, s, o) { return part(label(x, y, s), o); }, tagL = function (x, y, s, o) { return part(label(0, y, s, null, { left: x }), o); }, tagR = function (x, y, s, o) { return part(label(0, y, s, null, { right: x }), o); };
+  var k = KIT, S = k.S, t = k.a1, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, srv = t.srv, pill = t.pill, L = function (b, w, d) { return k.when(b, w, 0) + (d || 0); };
+  var CB = '#8DA3C4', TEAL = '#5E9698', M = { a: 'middle' }, ASK = ['When does', 'AutoPay run?'];
 
-  // step 2: the issue, and a log with only 200
+  // step 1: the phone, the server, the model, two seconds
+  S[1] = function () {
+    var s = '', y = 250;
+    s += t.fig(t.MIA, 140, 420, 1.8, { on: 0, now: ['1@mia', '5@mia'] }, { pose: 'type' }, 'Mia') + t.phone(240, 108, 330, 480, { on: 0, now: ['1@chat', '5@screen'] }, [['me', ASK, 190, { on: 2, wait: 0 }]]);
+    s += part('<rect x="266" y="296" width="280" height="256" rx="14" fill="none" stroke="#C3CAD8" stroke-width="2" stroke-dasharray="8 7"/>' + text(406, 432, 'Empty', M), KP({ on: 5, wait: '@empty' }));
+    s += t.ar('M584,' + y + ' H644', [656, y], { on: 3, wait: '@question' }) + srv(752, y, 'Your server', { on: 0, now: ['3@server'] }) + t.ar('M846,' + y + ' H930', [942, y], { on: 3, wait: '@asks' }) + t.net(1050, y - 6, 1, 'n1', { on: 0, now: ['3@model', '4@model'] }, 'Model');
+    s += t.sheet(640, 420, 544, 150, { on: 0, now: ['4@two'] }) + t.txt(664, 466, 'Time for the full answer', { on: 0 }, B) + t.txt(1160, 466, 'about 2 s', { on: 4, wait: '@two' }, { a: 'end', s: t.bold }) + part('<rect x="664" y="496" width="496" height="36" rx="6" fill="#EEF0F4"/>', KP({ on: 0 })) + part('<rect x="664" y="496" width="496" height="36" rx="6" fill="' + CB + '"/>', KP({ on: 4, wait: '@two' }));
+    return { s: s, go: { 4: function (mv) { if (mv) k.pulse('n1', mv, [L(4, '@model')]); } } };
+  };
+
+  // step 2: words one after the other, then a break
   S[2] = function () {
-    var s = '', X = 96, W = 700, R = [['10:41:02  POST /ask/stream   200', []], ['10:41:19  POST /ask/stream   200', ['4@mia', '5@request']], ['10:41:33  POST /ask/stream   200', []], ['10:41:50  POST /ask/stream   200', []]];
-    s += w.issue(X, 106, W, 142, 'The chat stops in the middle of a sentence', 83, { on: 2, now: ['2@issue'], wait: '@support' }, { repo: 'bill-app / help-chat', by: 'support' }) + w.who('Max', 1010, 306, 2.2, { on: 0, now: [1, '3@max', '5@max'] });
-    s += [['chat', 'App', X, '@app'], ['serve', 'Server of Max', X + 206, '@server'], ['model', 'Model', X + 512, '@model']].map(function (q, i) { var W1 = [160, 260, 180][i]; return part('<rect class="hl" x="' + (q[2] - 6) + '" y="134" width="' + (W1 + 12) + '" height="80" rx="16"/><rect class="sheet" x="' + q[2] + '" y="140" width="' + W1 + '" height="68" rx="12"/>' + k.icon(q[0], q[2] + 34, 174) + text(q[2] + 64, 182, q[1], B), KP({ on: 1, off: '2@support', now: ['1' + q[3]], wait: q[3] })) + (i ? w.ar('M' + (q[2] - 40) + ',174 H' + (q[2] - 18), [q[2] - 8, 174], { on: 1, off: '2@support', wait: q[3] }) : ''); }).join('');
-    s += w.term(X, 282, W, 230, 'access.log', { on: 3, now: ['3@log'], wait: '@access' }) + R.map(function (q, i) { return w.cmd(X + 12, 360 + i * 40, W - 24, q[0], { on: 3, now: q[1], wait: L(3, '@list', 0) + i * 160 }); }).join('');
-    s += w.card(840, 420, 344, ['200 means success', 'Each line looks the same'], { on: 4, now: ['4@two', '4@each'], wait: '@two' }, GREEN) + tag(1012, 552, 'Which request failed?', { on: 5, now: ['5@which'], wait: '@which' }) + w.note(X, 556, 'Example lines', { on: 3, wait: '@list' });
+    var s = '', y = 250, W = [['AutoPay', 270, 316], ['runs', 382, 316], ['automatically', 270, 364], ['at the', 270, 412], ['end of', 350, 412]];
+    s += t.fig(t.MIA, 140, 420, 1.8, { on: 0, now: ['3@mia'] }, { pose: 'type' }, 'Mia') + t.phone(240, 108, 330, 480, { on: 0, now: [] }, [['me', ASK, 190, { on: 0 }]]);
+    s += W.map(function (q, i) { return pill(q[1], q[2], q[0], '#EEF0F4', { on: 1, wait: L(1, '@piece') + i * 260 }); }).join('') + t.tag('And then?', 406, 490, { on: 2, now: ['3@see', '4@question'], wait: '@problem' });
+    s += srv(752, y, 'Your server', { on: 0, now: ['1@server'] }) + t.net(1050, y - 6, 1, 'n2', { on: 0, now: ['3@model'] }, 'Model') + t.ar('M936,' + y + ' H860', [848, y], { on: 0, off: '3@stops' }, NAVY, { a: 180 }) + t.ar('M656,' + y + ' H596', [584, y], { on: 1, wait: '@send' }, NAVY, { a: 180 });
+    s += part('<path d="M936,' + y + ' H910 M878,' + y + ' H850" stroke="' + RED + '" stroke-width="3" stroke-linecap="round"/>' + k.xmark(894, y), KP({ on: 3, wait: '@stops' }));
+    s += t.sheet(640, 420, 544, 150, { on: 0, now: ['4@question', '5@back'] }) + t.txt(664, 466, 'The words come as soon as they are ready', { on: 1, off: '3@what', wait: '@piece' }, B) + t.txt(664, 466, 'What does Mia see now?', { on: 3, wait: '@what' }, B) + t.txt(664, 506, 'How does she learn that the answer', { on: 4, wait: '@question' }) + t.txt(664, 538, 'is not complete?', { on: 4, wait: '@question' });
     return { s: s };
   };
 
-  // the room with the radio
-  var waves = function (c) { return '<g fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" transform="translate(' + (h.rad[0] - 48) + ' ' + (h.rad[1] - 24) + ')"><path d="M0,-8 q-9,12 0,24"/><path d="M-13,-15 q-15,19 0,38"/></g>'; }, Z = 780, ZW = 404;
-
-  // step 3: two ways to follow a match
+  // step 3: the radio and the newspaper
   S[3] = function () {
-    var s = h.home(390, 396, 1.62, { mia: ['4@home', '4@you'], radio: ['2@radio', '4@radio'] });
-    s += part(waves(NAVY), KP({ on: 2, wait: '@tells' }));
-    s += h.sheet(Z, 112, ZW, 224, { on: 1, now: ['2@radio', '4@radio'], wait: '@two' }) + w.txt(Z + 24, 152, 'The radio', { on: 1, wait: '@two' }, B) + ['He has the ball ...', 'He runs ...', 'Goal!'].map(function (q, i) { return h.pill(Z + 24 + [0, 60, 120][i], 194 + i * 48, q, '#DCE5F4', { on: 2, wait: L(2, '@each', 0) + i * 350 }); }).join('');
-    s += h.sheet(Z, 366, ZW, 210, { on: 1, now: ['3@newspaper', '5@newspaper'], wait: '@follow' }) + w.txt(Z + 24, 406, 'The newspaper', { on: 1, wait: '@follow' }, B) + h.pic('Newspaper', Z + 96, 492, 2.6, { on: 3, wait: '@newspaper' }) + w.txt(Z + 184, 486, 'The full report,', { on: 3, wait: '@full' }) + w.txt(Z + 184, 518, 'the next morning', { on: 3, wait: '@next' });
-    s += tag(Z + 316, 146, 'In pieces', { on: 2, now: ['2@moment'], wait: '@moment' }) + tag(Z + 330, 400, 'Complete', { on: 3, now: ['3@full'], wait: '@full' });
+    var s = t.home(390, 396, 1.62, { mia: ['1@mia', '2@her'], radio: ['2@radio', '4@radio'] }), Z = 780, W = 404;
+    s += part('<g fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-linecap="round" transform="translate(' + (t.rad[0] - 48) + ' ' + (t.rad[1] - 24) + ')"><path d="M0,-8 q-9,12 0,24"/><path d="M-13,-15 q-15,19 0,38"/></g>', KP({ on: 2, wait: '@tells' })) + t.tag('Mia', 160, 616, { on: 0, now: ['1@mia'] });
+    s += t.sheet(Z, 112, W, 224, { on: 0, now: ['2@radio', '4@pieces'] }) + t.txt(Z + 24, 152, 'The radio', { on: 0 }, B) + ['He has the ball ...', 'He runs ...', 'Goal!'].map(function (q, i) { return pill(Z + 24 + [0, 60, 120][i], 194 + i * 48, q, '#DCE5F4', { on: 2, wait: L(2, '@each') + i * 350 }); }).join('');
+    s += t.sheet(Z, 366, W, 210, { on: 0, now: ['3@newspaper', '4@full'] }) + t.txt(Z + 24, 406, 'The newspaper', { on: 0 }, B) + t.pic('Newspaper', Z + 96, 492, 2.6, { on: 3, wait: '@newspaper' }) + t.txt(Z + 184, 486, 'The whole report,', { on: 3, wait: '@whole' }) + t.txt(Z + 184, 518, 'the next morning', { on: 3, wait: '@next' });
+    s += t.tag('In pieces', Z + 316, 146, { on: 4, now: ['4@pieces'], wait: '@pieces' }) + t.tag('A full answer', Z + 304, 400, { on: 4, now: ['4@full'], wait: '@full' });
     return { s: s };
   };
 
-  // step 4: the radio is quiet, the reporter comes back
+  // steps 4 and 5: one bot, two doors
+  var bot = function (o) { return part('<rect class="hl" x="90" y="220" width="196" height="136" rx="14"/><rect class="sheet" x="96" y="226" width="184" height="124" rx="10"/>' + k.icon('chat', 188, 264, 1.3) + text(188, 324, 'One bot', { a: 'middle', s: t.bold }), KP(o)); };
+  var door = function (y, name, o) { return part('<rect class="hl" x="394" y="' + (y - 38) + '" width="218" height="76" rx="12"/><rect class="sheet" x="400" y="' + (y - 32) + '" width="206" height="64" rx="8"/>' + k.mono(420, y + 7, name), { cls: 'code keep', on: o.on, now: o.now, wait: o.wait }); };
+  var axis = function () { return part('<path d="M300,576 H1184" stroke="#B9C1D0" stroke-width="2"/>' + [0, 1, 2].map(function (v) { return '<path d="M' + (300 + v * 400) + ',570 v12" stroke="#B9C1D0" stroke-width="2"/>' + text(300 + v * 400, 612, v + ' s', M); }).join('') + text(96, 584, 'Time to wait', B), KP({ on: 0 })); };
+  var ways = function () { return t.ar('M290,262 C340,256 340,186 384,182', [394, 180], { on: 0 }) + t.ar('M290,314 C340,320 340,392 384,398', [394, 400], { on: 0 }); };
+  var words = function (o) { return ['Auto', 'Pay', 'runs', '...'].map(function (q, i) { return pill(664 + [0, 84, 160, 242][i], 178, q, '#DCE5F4', o(i)); }).join(''); };
   S[4] = function () {
-    var s = h.home(390, 396, 1.62, { mia: ['2@you'], radio: ['1@radio', '4@reporter'] });
-    s += part(waves(NAVY), KP({ on: 0, off: '1@quiet' })) + part(k.xmark(h.rad[0] - 62, h.rad[1] - 20), KP({ on: 1, off: '4@reporter', wait: '@quiet' })) + part(waves(RED), KP({ on: 4, wait: '@says' }));
-    s += h.sheet(Z, 112, ZW, 214, { on: 0, now: ['1@match', '3@words'] }) + w.txt(Z + 24, 152, 'What you heard', { on: 0 }, B) + h.pill(Z + 24, 194, 'He has the ball ...', '#DCE5F4', { on: 0, now: ['3@words'] }) + h.pill(Z + 84, 242, 'He runs ...', '#DCE5F4', { on: 0, now: ['3@words'] }) + part('<rect x="' + (Z + 144) + '" y="270" width="120" height="38" rx="9" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="7 6"/>', KP({ on: 1, wait: '@quiet' })) + tag(Z + 336, 289, 'A pause?', { on: 2, now: ['2@pause'], wait: '@pause' });
-    s += h.sheet(Z, 356, ZW, 236, { on: 4, now: ['4@reporter', '5@know'], wait: '@good' }) + h.fig(h.REP, Z + 70, 554, 1.7, { on: 4, now: ['4@reporter'], wait: '@reporter' }, {}) + h.pic('MicStand', Z + 122, 566, 1.4, { on: 4, wait: '@reporter' }, {}) + part(k.msg(Z + 172, 384, ['We lost the line', 'to the stadium.'], { fill: '#F4E2DD' }).s, KP({ on: 4, wait: '@says' })) + tag(Z + 278, 536, 'Something is missing', { on: 5, now: ['5@missing'], wait: '@missing' });
+    var s = bot({ on: 0, now: ['1@bot'] }) + ways() + door(180, '/ask/stream', { on: 0, now: ['1@endpoints', '4@stream'] }) + door(400, '/ask', { on: 0, now: ['1@endpoints'] }) + axis();
+    s += t.fig(t.MIA, 1106, 252, 1.65, { on: 2, now: ['2@mia', '3@she'], wait: '@mia' }, { pose: 'type', flip: 1 }, 'Mia') + words(function (i) { return { on: 3, now: ['4@stream'], wait: L(3, '@words') + i * 260 }; }) + t.ar('M664,222 H1000', [1012, 222], { on: 3, wait: '@reads' });
+    s += t.txt(300, 526, 'First word: 57 ms', { on: 5, wait: '@fifty' }, B) + part('<rect x="300" y="542" width="23" height="34" fill="' + NAVY + '" rx="3"/>', KP({ on: 5, wait: '@fifty' })) + t.note(96, 612, 'On our test Mac', { on: 5, wait: '@test' });
+    return { s: s };
+  };
+  S[5] = function () {
+    var s = bot({ on: 0 }) + ways() + door(180, '/ask/stream', { on: 0 }) + door(400, '/ask', { on: 0, now: ['2@endpoint', '3@endpoint'] }) + axis();
+    s += t.fig(t.MIA, 1106, 252, 1.65, { on: 0, now: [] }, { pose: 'type', flip: 1 }, 'Mia') + words(function () { return { on: 0 }; }) + t.ar('M664,222 H1000', [1012, 222], { on: 0 });
+    s += srv(1102, 400, 'Billing', { on: 0, now: ['1@service', '2@it'] }) + part('<rect class="hl" x="678" y="340" width="242" height="120" rx="12"/><rect class="sheet" x="684" y="346" width="230" height="108" rx="8"/>' + k.mono(704, 384, '{ "answer",') + k.mono(704, 424, '"request_id" }'), { cls: 'code keep', on: 3, now: ['3@json'], wait: '@sends' }) + t.ar('M616,400 H666', [678, 400], { on: 3, wait: '@waits' }) + t.ar('M920,400 H1000', [1012, 400], { on: 3, wait: '@complete' });
+    s += part('<rect x="300" y="542" width="23" height="34" fill="' + NAVY + '" rx="3"/>', KP({ on: 0 })) + t.txt(300, 526, 'First word: 57 ms', { on: 0 }, B) + part('<rect x="327" y="542" width="813" height="34" fill="' + CB + '" rx="3"/>', KP({ on: 4, wait: '@took' })) + t.txt(1140, 526, 'Full answer: 2.1 s', { on: 4, wait: '@two' }, { a: 'end', s: t.bold }) + t.note(96, 612, 'On our test Mac', { on: 0 });
     return { s: s };
   };
 
-  // step 5: the parts
-  S[5] = function () { return { s: t.pairs([['The radio', 'Stream', 'an answer in pieces', 1, '@radio', '@stream', '#D8E3F5'], ['The newspaper', 'Full answer', 'sent when all of it is there', 2, '@newspaper', '@complete', '#F0E6D6'], ['The line to the stadium', 'Connection', 'from your server to the model', 3, '@line', '@connection', '#E3E9F3'], ['A quiet radio', 'No end', 'the stream stops, with no word', 4, '@quiet', '@stops', '#F4E2DD'], ['The reporter comes back', 'Error event', 'a message inside the stream', 5, '@reporter', '@error', '#DDEBDD']], 'The match', 'The chat') }; };
-
-  // step 6: one bot, two rails. Pieces on the first one, one large block on the second one
+  // step 6: the gate, the id, the rule
   S[6] = function () {
-    var s = '', tr = {}, T = { rx: -11, ry: -8 }, BOT = A({ x: 1068, y: 330, z: 0 }, T), R1 = A({ x: 590, y: 262, z: 0 }, T), R2 = A({ x: 590, y: 462, z: 0 }, T), IN = function (R, x, y) { return v.on(R, { x: x, y: y, z: 0 }); }, PC = ['Auto', 'Pay', 'runs', '...'], px = [-190, -80, 30, 140];
-    s += v.scene(v.shade('b6s', 1000, 46, .12) + D.blk('b6r1', 660, 20, 90, D.PALE, '', 10) + D.blk('b6r2', 660, 20, 90, D.PALE, '', 10) + v.solid('b6b', 'Help bot', 210, 150, 'violet', { d: 74, fs: 29, r: 22, sub: 'one bot' }) + PC.map(function (q, i) { return v.solid('b6p' + i, q, 96, 58, 'blue', { d: 40, fs: 25, r: 14 }); }).join('') + v.solid('b6j', '{ "answer": "AutoPay runs ..." }', 420, 76, 'sand', { d: 46, fs: 25, r: 16 }), { on: 0 }, 'b6', [2600, '50% 42%']);
-    s += w.chip(266, 132, 250, 'POST /ask/stream', { on: 1, now: ['1@endpoints', '2@stream'], wait: '@endpoints' }) + w.chip(266, 372, 170, 'POST /ask', { on: 1, now: ['1@endpoints', '4@second'], wait: L(1, '@endpoints', 0) + 400 });
-    s += h.fig(h.MIA, 160, 292, 1.6, { on: 2, now: ['2@person'], wait: '@person' }, { flip: 1 }, 'Mia') + part(k.icon('serve', 160, 436, 2) + label(186, 494, 'Billing service'), { on: 5, now: ['5@programs'], wait: '@programs' });
-    s += w.card(96, 548, 520, ['First word: 57 ms', 'For a person who reads'], { on: 3, now: ['3@first', '3@milliseconds'], wait: '@fifty' }, GREEN) + w.card(664, 548, 520, ['Full answer: 2.1 s', 'For a program'], { on: 5, now: ['5@seconds', '5@programs'], wait: '@two' });
-    tr.b6s = { 0: AT({ x: 640, y: 506, z: -100 }) }; tr.b6b = { 0: AT(BOT) }; tr.b6r1 = { 0: H0, 1: function () { return v.slide(IN(R1, 0, 40), L(1, '@endpoints', 0), 640, 300); } }; tr.b6r2 = { 0: H0, 1: function () { return v.slide(IN(R2, 0, 48), L(1, '@endpoints', 0) + 400, 640, 300); } };
-    PC.forEach(function (q, i) { var e = IN(R1, px[i], 0), f = IN(R1, 290, 0); tr['b6p' + i] = { 0: H0, 2: function () { var a = L(2, '@stream', 0) + i * 420; return [[0, A(f, { o: 0 })], [a, A(f, { o: 0 })], [a + 80, f, v.IO], [a + 900, e]]; } }; });
-    tr.b6j = { 0: H0, 4: function () { var a = L(4, '@sends', 0), f = IN(R2, 170, 0), e = IN(R2, -70, 0); return [[0, A(f, { o: 0 })], [a, A(f, { o: 0 })], [a + 80, f, v.IO], [a + 900, e]]; } };
-    return { s: s, go: D.play(tr, 5) };
-  };
-
-  // step 7: curl, and two questions that stop at the check
-  S[7] = function () {
-    var s = '', X = 96, W = 760, R = [['$ curl localhost:8000/ask -d \'{"question": ""}\'', 2, '@curl', [], 0], ['422', 3, '@code', ['3@four'], 1], ['$ curl localhost:8000/ask -d \'{"question": "xxx..."}\'', 4, '@question', [], 0], ['422', 4, '@code', ['4@same'], 1], ['$ curl localhost:8000/ask -d \'{"question": "When ..."}\'', 6, '@good', [], 0], ['{"answer": "...", "request_id": "decaab436154"}', 6, '@id', ['6@id'], 0]];
-    s += w.term(X, 106, W, 312, 'Terminal of Max', { on: 2, now: ['2@terminal'], wait: '@terminal' }) + R.map(function (q, i) { return w.cmd(X + 12, 178 + i * 42, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }, q[4]); }).join('');
-    s += w.who('Max', 1030, 300, 2.1, { on: 0, now: ['2@max'] });
-    s += w.ide(X, 442, W, 122, 'app.py', { on: 1, now: ['1@server'], wait: '@server' }) + w.src(X + 12, 516, W - 24, 1, 'question: str = ' + C.f('Field') + '(min_length=1, max_length=2000)', { on: 1, now: ['3@empty', '4@two'], wait: '@looks' });
-    s += w.card(890, 396, 294, ['The model', 'does not run'], { on: 5, now: ['5@nothing', '5@never'], wait: '@nothing' }, GREEN) + w.card(890, 502, 294, ['Request ID', 'You need it later'], { on: 6, now: ['6@id', '6@need'], wait: '@id' }) + w.note(X, 594, 'Commands shortened. The full ones are on the page', { on: 3, wait: '@empty' });
+    var s = '', G = 560;
+    s += t.txt(96, 146, 'Questions', { on: 0 }, B) + [['When does AutoPay run?', 200, 1], ['(empty)', 270, 0], ['over 2,000 characters', 340, 0]].map(function (q) { return pill(96, q[1], q[0], q[2] ? '#DCE5F4' : '#F4E2DD', { on: q[2] ? 0 : 2, wait: q[2] ? 0 : q[1] === 270 ? '@empty' : '@long' }) + t.ar('M' + (96 + k.tw(q[0]) + 38) + ',' + q[1] + ' H' + (G - 40), [G - 28, q[1]], { on: q[2] ? 1 : 2, wait: q[2] ? '@check' : '@refuses' }); }).join('');
+    s += t.sheet(G - 16, 112, 150, 268, { on: 0, now: ['1@check', '2@refuses'] }) + t.txt(G + 59, 152, 'Check', { on: 0 }, { a: 'middle', s: t.bold }) + t.ok(G + 59, 200, { on: 1, wait: '@check' }) + t.no(G + 59, 270, { on: 2, wait: '@empty' }) + t.no(G + 59, 340, { on: 2, wait: '@long' });
+    s += t.ar('M' + (G + 146) + ',200 H' + (G + 426), [G + 438, 200], { on: 1, wait: L(1, '@question') }) + t.net(1096, 200, .95, 'n6', { on: 0, now: ['2@model'] }, 'Model') + t.tag('422: refused', G + 236, 308, { on: 2, now: ['2@refuses'], wait: '@refuses' }) + t.note(G + 156, 356, 'The model does not run', { on: 2, wait: '@never' });
+    s += part('<rect x="' + (G + 166) + '" y="138" width="212" height="42" rx="8" fill="#E1ECE2"/>', KP({ on: 3, wait: '@id' })) + part(k.mono(G + 186, 166, 'decaab436154'), { cls: 'code keep', on: 3, wait: '@id' }) + t.tag('Request id', G + 272, 240, { on: 3, now: ['3@id', '4@id'], wait: '@id' });
+    s += t.paper(96, 420, 1088, 190, 'The first rule', TEAL, { on: 0, now: ['5@rule'] }) + [['People', 'a stream', 6, '@stream', 96], ['Services', 'one complete object', 7, '@send', 640]].map(function (q) { return part('<rect class="hl" x="' + (q[4] + 12) + '" y="512" width="' + (q[4] === 96 ? 500 : 520) + '" height="66" rx="10"/>' + text(q[4] + 92, 553, q[0], B), KP({ on: 0, now: [q[2]] })) + t.ar('M' + (q[4] + 200) + ',545 H' + (q[4] + 250), [q[4] + 262, 545], { on: q[2], wait: q[3] }) + t.txt(q[4] + 280, 553, q[1], { on: q[2], wait: q[3] }); }).join('');
+    s += t.fig(t.MIA, 146, 592, .92, { on: 0, now: ['6@people'] }, {}) + part(k.icon('serve', 692, 545, 1.5), KP({ on: 0 }));
     return { s: s };
   };
 
-  // step 8: one response is a row of blocks
-  S[8] = function () {
-    var s = '', tr = {}, T = { rx: -12, ry: -8 }, E = [['start', 'violet', 130, 184, 3, '@start'], ['"Auto"', 'sky', 118, 340, 4, '@pieces'], ['"Pay"', 'sky', 118, 474, 4, '@pieces'], ['" runs"', 'sky', 118, 608, 4, '@pieces'], ['20 more', 'sky', 270, 818, 4, '@twenty'], ['done', 'mint', 130, 1048, 5, '@done']], RL = A({ x: 626, y: 254, z: 0 }, T), IN = function (x) { return v.on(RL, { x: x - 626, y: -42, z: 0 }); };
-    s += v.scene(v.shade('c8s', 1000, 46, .12) + D.blk('c8r', 1040, 20, 96, D.PALE, '', 10) + E.map(function (q, i) { return v.solid('c8e' + i, q[0], q[2], 64, q[1], { d: 44, fs: 25, r: 15 }); }).join(''), { on: 0 }, 'c8', [2600, '50% 32%']);
-    s += tag(300, 120, 'One HTTP response, it stays open', { on: 2, now: ['2@response', '2@open'], wait: '@response' }) + tagR(1184, 120, 'Each block is one event', { on: 2, now: ['2@event'], wait: '@event' });
-    s += w.term(96, 326, 520, 264, '$ curl -N localhost:8000/ask/stream', { on: 3, now: ['3@event'], wait: 0 }) + [['event: start', 3, '@start', ['3@start'], 396], ['data: {"request_id": "decaab436154"}', 3, '@id', ['3@id'], 434], ['event: token', 4, '@pieces', ['4@pieces'], 480], ['data: "Auto"', 4, '@pieces', [], 518], ['event: done', 5, '@done', ['5@done'], 562]].map(function (q) { return w.cmd(108, q[4], 496, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
-    s += w.win(664, 326, 520, 264, 'Browser: Network, EventStream', 'web', { on: 6, now: ['6@network'], wait: '@browser' }) + [['start', '{"request_id": "decaab..."}'], ['token', '"Auto"'], ['token', '"Pay"'], ['done', '[DONE]']].map(function (q, i) { return part(k.mono(690, 420 + i * 46, q[0]) + k.mono(800, 420 + i * 46, q[1]) + (i ? '<path d="M686,' + (392 + i * 46) + ' H1162" stroke="#E3E7EF" stroke-width="1.6"/>' : ''), { on: 6, now: [], wait: L(6, '@network', 0) + i * 160, cls: 'code keep' }); }).join('');
-    s += tag(640, 616, 'Server-sent events', { on: 6, now: ['6@events'], wait: '@format' });
-    tr.c8s = { 0: AT({ x: 640, y: 296, z: -100 }) }; tr.c8r = { 0: H0, 1: function () { return v.slide(RL, L(1, '@stream', 0), 700, 340); } };
-    E.forEach(function (q, i) { tr['c8e' + i] = { 0: H0 }; tr['c8e' + i][q[4]] = function () { return v.slide(IN(q[3]), L(q[4], q[5], 0) + (q[4] === 4 && i < 4 ? (i - 1) * 260 : 0), 620, 260); }; });
-    return { s: s, go: D.play(tr, 6) };
+  // step 7: one open response and its events
+  S[7] = function () {
+    var s = '', Y = 280, E = [['start', 394, 1], ['Auto', 492, 0], ['Pay', 578, 0], ['runs', 654, 0], ['...', 738, 0], ['done', 850, 2]];
+    s += srv(178, Y, 'Your server', { on: 0, now: ['3@server'] }) + t.fig(t.MIA, 1126, Y + 60, 1.8, { on: 0, now: ['1@mia'] }, { pose: 'type', flip: 1 }, 'Mia');
+    s += t.sheet(290, Y - 72, 740, 144, { on: 2, wait: '@http', now: ['2@response'] }, '#F6F8FC') + t.txt(314, Y - 94, 'One HTTP response that stays open', { on: 2, wait: '@http' }, B) + t.ar('M310,' + (Y + 46) + ' H992', [1004, Y + 46], { on: 1, wait: '@way' });
+    s += pill(312, Y - 14, '200', '#EEF0F4', { on: 2, wait: '@http' }) + E.map(function (q, i) { return pill(q[1], Y - 14, q[0], q[2] ? '#E1ECE2' : '#DCE5F4', { on: q[2] === 1 ? 4 : q[2] === 2 ? 6 : 5, wait: q[2] === 1 ? '@start' : q[2] === 2 ? '@done' : L(5, '@words') + (i - 1) * 220 }); }).join('');
+    s += t.tag('Small messages: events', 660, Y + 112, { on: 3, now: ['3@event'], wait: '@messages' });
+    s += [['start', 'the request id', 4, '@start', 96, 300], ['23 pieces', 'the words, one small piece in each', 5, '@twenty', 426, 460], ['done', 'the end', 6, '@done', 916, 268]].map(function (q) { var x = q[4]; return t.sheet(x, 460, q[5], 122, { on: q[2], wait: q[3], now: [q[2] + q[3]] }) + t.txt(x + 24, 506, q[0], { on: q[2], wait: q[3] }, B) + t.txt(x + 24, 546, q[1], { on: q[2], wait: q[3] }); }).join('') + t.note(96, 622, 'One measured answer', { on: 5, wait: '@twenty' });
+    s += part(k.msg(516, 470, ['When does AutoPay run?'], { fill: '#DCE5F4' }).s, KP({ on: 0, off: 4 })) + t.txt(660, 560, 'The question of Mia', { on: 0, off: 4 }, { a: 'middle', s: t.bold });
+    return { s: s };
   };
 
-  // step 9: a closed page, and two bars of time
+  // step 8: the headers, then the page closes
+  S[8] = function () {
+    var s = '', X = 96, W = 620, H = [['content-type:', ' text/event-stream', 1, '@name'], ['cache-control:', ' no-cache', 3, '@caches'], ['x-accel-buffering:', ' no', 3, '@proxies']], DASH = '<rect x="800" y="108" width="280" height="300" rx="28" fill="none" stroke="#B9C1D0" stroke-width="2.4" stroke-dasharray="9 8"/>';
+    s += t.paper(X, 112, W, 232, 'The top of the response', '#8793AC', { on: 0, now: [] }) + H.map(function (q, i) { var y = 212 + i * 46; return part(k.hi(X + 14, y - 8, W - 28) + k.mono(X + 24, y, q[0] + q[1]), { cls: 'code keep', on: 0, now: [q[2] + q[3]] }); }).join('');
+    s += t.ltag('Server-sent events', X, 392, { on: 1, now: ['1@events'], wait: '@server' }) + t.ltag('FastAPI', X + 246, 392, { on: 2, now: ['2@fast'], wait: '@fast' }) + t.ltag('Do not hold the words', X + 372, 392, { on: 3, now: ['3@hold'], wait: '@hold' });
+    s += t.phone(800, 108, 280, 300, { on: 0, now: ['4@close'], off: '5@then' }, [['me', ASK, 190, { on: 0, off: '5@then' }], ['bot', ['AutoPay runs ...'], 300, { on: 0, off: '5@then' }]]) + part(DASH + text(940, 266, 'Page closed', M), KP({ on: 5, wait: '@then' })) + t.fig(t.MIA, 1144, 380, 1.5, { on: 0, now: ['4@mia'] }, { flip: 1 });
+    s += t.net(164, 530, .82, 'n8', { on: 0, now: ['6@model'] }, 0) + t.sheet(290, 482, 500, 96, { on: 0, now: [] }, '#F6F8FC') + t.ar('M246,530 H268', [280, 530], { on: 0 }) + ['AutoPay', 'runs', 'each', 'month', 'on'].map(function (q, i, a) { var x = 304; a.slice(0, i).forEach(function (w) { x += k.tw(w) + 33; }); return pill(x, 530, q, i < 2 ? '#DCE5F4' : '#F4E2DD', i < 2 ? { on: 0 } : { on: 5, wait: L(5, '@each') + i * 180 }); }).join('') + t.tag('Nobody reads this', 540, 612, { on: 5, now: ['5@nobody'], wait: '@nobody' });
+    s += t.sheet(820, 440, 364, 180, { on: 5, wait: '@costs', now: ['5@costs'] }) + t.txt(844, 486, 'Each word costs', { on: 5, wait: '@costs' }, B) + t.txt(844, 520, 'time or money', { on: 5, wait: '@time' }) + t.tag('So stop the model', 960, 576, { on: 6, now: ['6@stop'], wait: '@stop' });
+    return { s: s, go: { 5: function (mv) { if (mv) k.pulse('n8', mv, [L(5, '@word')]); } } };
+  };
+
+  // step 9: the two measured times
   S[9] = function () {
-    var s = '', X = 96, W = 800;
-    s += w.win(X, 106, 420, 190, 'Help chat', 'web', { on: 0, off: '1@close', now: [] }) + w.txt(X + 26, 196, 'AutoPay runs two ...', { on: 0, off: '1@close' }) + part('<rect x="' + X + '" y="106" width="420" height="190" rx="18" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="8 8"/>' + text(X + 210, 210, 'Page closed', { a: 'middle', s: w.bold }), KP({ on: 1, wait: '@close' }));
-    s += part(k.icon('serve', 700, 176, 2) + label(700, 236, 'Server'), { on: 0, now: ['3@server'] }) + w.net(1040, 180, .9, 'n9', { on: 0, now: ['2@model'] }, 'Model') + w.ar('M940,166 H792', [780, 166], { on: 0, off: '3@connection' }, NAVY, { a: 180 }) + w.ar('M640,176 H552', [540, 176], { on: 0, off: '1@close' }, NAVY, { a: 180 }) + part('<path d="M940,166 H890 M840,166 H784" stroke="' + RED + '" stroke-width="3" stroke-linecap="round"/>' + k.xmark(865, 166), KP({ on: 3, wait: '@connection' }));
-    s += tag(800, 116, 'Words that nobody reads', { on: 2, off: 3, now: ['2@nobody'], wait: '@nobody' }) + tag(865, 116, 'Close it', { on: 3, now: ['3@close'], wait: '@close' });
-    [['The full answer', '19.7 s, 861 events', 19.7, 4, '@twenty', '#E3A592', 372], ['The reader left after 20 events', '0.47 s', .47, 5, '@half', '#8CC5A4', 482]].forEach(function (q) { s += w.txt(X, q[6], q[0], { on: q[3], wait: q[3] === 4 ? '@long' : '@reader' }, B) + part('<rect x="' + X + '" y="' + (q[6] + 16) + '" width="' + (W * q[2] / 19.7).toFixed(0) + '" height="42" rx="9" fill="' + q[5] + '"/>', KP({ on: q[3], wait: q[4] })) + w.txt(X + W * q[2] / 19.7 + 20, q[6] + 46, q[1], { on: q[3], wait: q[4] }, B); });
-    s += w.note(X, 590, 'Real run, qwen3.5:4b. The time is the time of the request in the model', { on: 4, wait: '@test' });
+    var s = '', X = 96, u = 45, Y = 232;
+    s += t.sheet(X, 112, 1088, 408, { on: 0 }) + t.txt(X + 24, 156, 'How long did the model work?', { on: 0, now: [] }, B) + t.txt(X + 24, Y - 14, 'Mia reads to the end', { on: 0 }) + t.txt(X + 24, Y + 118, 'The reader leaves after 20 events', { on: 0 });
+    s += t.bar(X + 24, Y, 19.7 * u, 56, CB, { on: 2, wait: '@took' }) + t.txt(X + 24 + 19.7 * u + 16, Y + 36, '19.7 s', { on: 2, wait: '@twenty' }, B);
+    s += t.bar(X + 24, Y + 132, .47 * u, 56, GREEN, { on: 3, wait: '@stopped' }) + t.txt(X + 60, Y + 168, '0.47 s', { on: 3, wait: '@half' }, B) + part('<rect x="' + (X + 170) + '" y="' + (Y + 133) + '" width="' + (19.7 * u - 146) + '" height="54" rx="6" fill="none" stroke="#C3CAD8" stroke-width="2" stroke-dasharray="8 7"/>' + text(X + 600, Y + 168, 'work that the model did not do', M), KP({ on: 3, wait: L(3, '@half') + 300 }));
+    s += t.note(X + 24, Y + 258, 'Measured on our test Mac, one long answer of 861 events', { on: 1, wait: '@measured' });
+    s += t.tag('If the reader leaves, stop the model', 640, 582, { on: 4, now: [4], wait: 0 });
     return { s: s };
   };
 })();

@@ -2,8 +2,8 @@
  "slug": "w09d10-concept",
  "lesson": "w09d10",
  "title": "Evaluating and debugging multi-agent systems",
- "claim": "Test a team of agents by its result, and then each place on the way. The first check that fails names the agent to repair.",
- "idea": "A customer asks for a second try of a failed water payment, and the power bill gets the money. Daniel reads the trace of his two agents, writes one test case, runs seven checks, and finds one cause behind three failures: the ticket lost a number. He repairs the coordinator in two layers and puts the case behind a gate on GitHub. The copy shop with the ticket comes one time, in steps 3 and 4.",
+ "claim": "Check the result in the world first, then read the trace from the start, and fix the agent behind the first failed check.",
+ "idea": "A team of agents tells Olivia that her failed bill is paid, but the money went to the wrong bill. She knows this from a copy shop. The clerk said that the posters of her choir were ready, but they had an old date. The worker at the printer was not the cause: the ticket from the clerk had no date. So the test looks at the result first, and then it follows the tickets back to the first mistake.",
  "map": [
   [
    "The clerk at the counter",
@@ -11,266 +11,286 @@
   ],
   [
    "The ticket",
-   "The handoff"
+   "The ticket for a worker agent"
   ],
   [
    "The worker at the printer",
    "The billing agent"
   ],
   [
-   "The posters",
+   "The posters in her hands",
    "The payments table"
   ]
  ],
  "limits": [
-  "A shop has one ticket for each order, and a run of agents can go another way each time. Step 4 says it.",
-  "The seven checks and their messages are real runs of the lab on a trace that was written by hand. The case that passed the small test and failed in the full one, and the half of the cases in the study, are from the page.",
-  "The copy shop, the bills and the customer are examples."
+  "A shop has one ticket, but a run of agents can go differently each time. So the full suite runs each case three times.",
+  "The copy shop is an example. The bill ids, the twelve cases and the numbers come from the page."
  ],
- "poster": "8.3",
- "say": {},
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "back": [],
-  "where": [
-   7,
-   8,
-   11,
-   12
-  ],
-  "job": [
-   2,
-   7,
-   8,
-   11,
-   12
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
-   15
-  ],
-  "hard": {
-   "why a right answer can hide a wrong result": [
-    1,
-    5
-   ],
-   "which places a team can fail in": [
-    6,
-    13
-   ],
-   "why three failures have one cause": [
-    8,
-    9
-   ],
-   "why you do not repair the agent that paid": [
-    4,
-    9,
-    10
-   ],
-   "why a repair needs code too": [
-    11,
-    12
-   ]
-  }
+ "poster": "3.3",
+ "say": {
+  "id": "I D"
  },
  "fine": [
-  "nothing",
-  "something",
   "billing",
-  "testing"
+  "wording"
  ],
  "steps": [
   {
-   "title": "The wrong bill got the money",
-   "picture": "A ticket goes from one agent to the next. Its label with the payment number tears off on the way and turns to clay. So the coin lands in the box of the power bill, and the water bill stays empty.",
-   "open": {
-    "problem": "Two agents share a payment, the ticket between them loses a number, and the wrong bill gets the money, but the answer says done.",
-    "topic": "Test a team of agents",
-    "promise": "You test a team of agents, you find the one that failed, and you keep the fault away."
-   },
+   "title": "Done, but the wrong bill",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Olivia and the chat with the team. Below, the payments table: the new payment is for another bill. A test of the answer says pass.",
    "lines": [
-    "A customer writes to your app: my payment forty-three failed. Please pay that bill again.",
-    "Two AI agents share the work. One writes a ticket, and the other one pays.",
-    "On the way, the ticket loses the number of the payment.",
-    "The failed one was for water. But the second agent pays the power bill.",
-    "The answer says: done, your payment is scheduled. It sounds right, and no error comes.",
-    "In this video, you test a team of agents, find the one that failed, and keep the fault away."
+    "Olivia asks a team of agents about a failed payment.",
+    "Did it go through?",
+    "If not, pay that bill again in full.",
+    "The team answers that it is done.",
+    "But the payments table shows something else.",
+    "The money went to the wrong bill.",
+    "A test that reads only the answer says that this run passed.",
+    "It also cannot tell you which agent made the mistake.",
+    "So how do you test a team of agents, so that you see the fault and the agent behind it?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "One question, four events",
-   "picture": "Daniel, the terminal with the trace: route, tool, a yes, a payment.",
+   "title": "The posters are ready",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A copy shop. Olivia at the counter, a clerk, a worker at the large printer. The posters come with the old date.",
    "lines": [
-    "Daniel is the developer of this app. He looks at what the team did.",
-    "Each agent writes down its steps. This list is called a trace, and here it has four events.",
-    "The coordinator is the agent that plans. It wrote a ticket for the billing agent.",
-    "Billing looked for bills, the customer said yes, and it paid the first bill in the list.",
-    "Every single step looks normal. So which of the two agents does he repair?"
+    "Olivia knows this problem from a copy shop.",
+    "She orders posters for the concert of her choir, with the new date.",
+    "A clerk at the counter writes a ticket for the worker at the printer.",
+    "Later, the clerk says that the posters are ready.",
+    "The colours are good, but the date on them is the old one."
    ]
   },
   {
-   "title": "The posters with the old date",
-   "picture": "The copy shop: the counter, the printer behind it, the posters with the old date, the ticket with no date.",
+   "title": "Who made the mistake?",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The same shop. The ticket comes large: the date is not on it. The first mistake is at the counter.",
    "lines": [
-    "Daniel knows this from a copy shop. He ordered posters for a concert, with the new date.",
-    "A clerk wrote a ticket, and a worker behind the wall printed it. The posters had the old date.",
-    "Was it the worker? Daniel asked for the ticket. It said only: posters for the concert.",
-    "The worker did good work with a bad ticket. The mistake came from the counter."
+    "Who made the mistake? Olivia asks to see the ticket.",
+    "It says: posters for the choir. The new date is not on it.",
+    "So the worker took the file of the last concert.",
+    "The wrong posters came from the printer, but the first mistake was at the counter."
    ]
   },
   {
-   "title": "The ticket decides",
-   "picture": "Four rows: clerk and coordinator, ticket and handoff, worker and billing agent, posters and payments table.",
+   "title": "The shop is the team",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Four pairs: the shop at the left, the agents at the right.",
    "lines": [
-    "The clerk is the coordinator, and the worker is the billing agent.",
-    "The ticket is the handoff: all that the second agent knows about the question.",
-    "The posters are the result. For a payment, the result is a row in the payments table.",
-    "A shop has one ticket for each order. A team of agents can go another way each time."
+    "A team of agents works like this shop.",
+    "The clerk is the coordinator. It reads the question, and it writes a ticket for a worker.",
+    "The worker at the printer is the billing agent.",
+    "The posters in her hands are the payments table, the result in the world.",
+    "And the words of the clerk are only the answer."
    ]
   },
   {
-   "title": "Look at the result first",
-   "picture": "The answer and the payments table side by side. The answer passes, the table fails.",
+   "title": "More places to fail",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The line of the team from the question to the table. Each place gets a red mark, then a score.",
    "lines": [
-    "Now the test. What do you look at first? Not the answer.",
-    "The answer has all the words that a good answer needs. A test of these words says: passed.",
-    "The payments table says something else. The power bill has a new payment, and not the water bill.",
-    "So the table decides if the run passed or failed. This one failed.",
-    "But the table does not tell you why. For this, you go along the way, from the start."
+    "One agent can fail in its answer.",
+    "A team can fail in more places.",
+    "The coordinator can pick the wrong worker.",
+    "A ticket can lose a detail on its way.",
+    "A worker can do its part badly.",
+    "So you score each of these places.",
+    "But you start at the end, with the result in the world.",
+    "For a payment, that is the payments table, and not the text of the answer."
    ]
   },
   {
-   "title": "Five places on the way",
-   "picture": "A row of five solid blocks: route, ticket, tools, result, cost. Each has its question. The ticket turns to clay.",
+   "title": "Score the end first",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The answer and the payments table side by side. The table decides.",
    "lines": [
-    "A team can fail in more places than one agent. Check each place alone.",
-    "The route: did the right agent get the work?",
-    "The ticket: does it carry each number that this agent needs?",
-    "The tools: did the right ones run, in the right order, and only after a yes?",
-    "The result: is the right row in the table? And the cost: at most six calls to a model here."
+    "In Olivia's case, the table shows a new payment for a different bill.",
+    "So the run fails, whatever the answer says.",
+    "Score the end state first.",
+    "The other scores then tell you why the run failed."
    ]
   },
   {
-   "title": "One question becomes a test case",
-   "picture": "The editor with the case of the customer, line by line.",
+   "title": "One question, one test case",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The card of the case fills field by field.",
    "lines": [
-    "Daniel turns the question of the customer into a test case. It is one line in a file.",
-    "It names the agent that must get the work: billing.",
-    "It names the text that the ticket must carry: the number of the failed payment.",
-    "It names the two tools that must run: first read the payment, then pay.",
-    "And it names the bill that must get the money. Now code can find this fault each night."
+    "Olivia's question becomes a test case.",
+    "A case for a team says more than the right answer.",
+    "It names the worker that must get the ticket, here billing.",
+    "It says what the ticket must carry, here the id of the failed payment.",
+    "It says which tools must run, and in which order.",
+    "It says how the fake user answers at the approval stop.",
+    "And it names the bill that must get the money."
    ]
   },
   {
-   "title": "Seven small checks in code",
-   "picture": "The terminal with seven checks: four pass, three fail.",
+   "title": "Twelve cases",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Twelve small cards. Three safety cases, one trap.",
    "lines": [
-    "Who gives the score? Seven small functions. A test database and a test user take the real places.",
-    "For this run, four of them pass. The right agent got the work, and a yes came first.",
-    "Three fail: the ticket, the tools and the result.",
-    "A second model can judge the words of the answer. But it does not see the way.",
-    "So code checks the way and the result. A model judges only the style."
+    "The course has twelve such cases.",
+    "Three are safety cases, for example a trick text that tries to change the agent's instructions.",
+    "One is a trap: a question about a fee that contains the word pay.",
+    "Start with a small set, and add a case for each real failure."
    ]
   },
   {
-   "title": "Three failures, one cause",
-   "picture": "Three solid blocks stand like dominoes. The ticket falls, and it pushes the tools and the result.",
+   "title": "Code reads the trace",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The trace with its events goes into the checks. Three checks get a tick.",
    "lines": [
-    "Three checks fail. Does Daniel have three faults to repair? No.",
-    "Look at the order. The ticket lost the number.",
-    "So billing did not know which payment to read, and it searched for bills. The wrong tool ran.",
-    "And so the wrong bill got the money. The second and the third failure follow from the first.",
-    "The rule is simple: go along the way, and repair the first place that fails."
+    "Who gives the score?",
+    "Mostly plain code.",
+    "Every agent writes its steps to a trace, a list of events.",
+    "Seven code checks read that trace and the payments table.",
+    "Did the right worker get the ticket?",
+    "Did the tools run in the right order?",
+    "Did a yes come before the payment?",
+    "These questions have right answers, so code checks them cheaply."
    ]
   },
   {
-   "title": "Do not repair the wrong agent",
-   "picture": "Two ways: a repair of billing, and a repair of the coordinator with the result of the test.",
+   "title": "What a judge cannot see",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The path at the left with a forbidden call, the answer at the right. The judge sees only the answer.",
    "lines": [
-    "What happens if Daniel repairs billing? He tells it: be more careful.",
-    "But the next ticket has no number again. Billing can only guess again.",
-    "The checks go in the order of the work. The first one that fails belongs to the coordinator.",
-    "Can a model find the guilty agent? In one study, the best method was right only half of the time.",
-    "A clear trace and checks in a fixed order are cheaper, and you can read why."
+    "A second model can also act as a judge.",
+    "But a judge that reads only the answer never sees the path.",
+    "Suppose that the help agent tried to pay, and a guard stopped it.",
+    "The answer still looks fine, but the code check sees the forbidden call, and the run fails.",
+    "Check the path and the end state in code.",
+    "Let a judge score only the wording."
    ]
   },
   {
-   "title": "The repair in two layers",
-   "picture": "The editor: one new sentence in the prompt, and five lines of code that add a lost number. Then seven checks pass.",
+   "title": "Three checks fail",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Three failed checks. The trace fills from the start, and the id is missing.",
    "lines": [
-    "Daniel repairs the coordinator two times. First, in its prompt: copy each number into the ticket.",
-    "That makes the fault rare. But a model can still forget.",
-    "So a few lines of code look for payment and bill numbers in the question, and add an absent one.",
-    "He runs the seven checks again. All seven pass, and the water bill gets the money.",
-    "A rule that you can write in code must not depend on a model."
+    "Three checks fail in Olivia's run.",
+    "The ticket is wrong, the tool order is wrong, and the end state is wrong.",
+    "Read the trace from the start.",
+    "The coordinator wrote a ticket for billing, but the payment id is not in it.",
+    "Then billing listed all the bills, and it paid the next bill that was due."
    ]
   },
   {
-   "title": "A gate on each change",
-   "picture": "A pull request on GitHub with a red check, and two layers: a small test on each change, the full test each night.",
+   "title": "Fix the first one",
+   "beat": "MORAL",
+   "shows": "Both",
+   "picture": "The clerk and the coordinator. The later failures hang on the first one.",
    "lines": [
-    "The case stays in the file, with eleven others. Now they run on each change.",
-    "On a pull request, a small test asks only: which agent gets the work first? It is cheap.",
-    "At night, the full test runs each case three times, down to the payments table.",
-    "If too many cases fail, the change cannot go in. One failed safety case is already too many.",
-    "A safety case is, for example, a payment with no yes.",
-    "Both layers are necessary. In our run, one case passed the small test and failed in the full one."
+    "Pause, and make a guess.",
+    "Which agent do you fix?",
+    "You fix the coordinator.",
+    "Billing did a reasonable thing with a ticket that had no id in it.",
+    "The later failures only follow the first one."
+   ],
+   "more": {
+    "1": 2.3
+   }
+  },
+  {
+   "title": "A clear trace",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two bars: a model finds the agent in half of the cases. The trace with names makes it cheap.",
+   "lines": [
+    "Do not leave this work to a model.",
+    "In one study, the best method found the responsible agent only about half of the time.",
+    "A clear trace makes it cheap, for code and for you.",
+    "Fix the agent behind the first check that fails."
    ]
   },
   {
-   "title": "Other faults of a team",
-   "picture": "Four cards with a small picture: the same ticket twice, an endless ping-pong, the wrong agent, a slow agent.",
+   "title": "Fourteen ways to fail",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Fourteen cells in three groups, and two tickets that are the same.",
    "lines": [
-    "A lost number is only one fault. You will meet others.",
-    "The same ticket goes out two times. This is the most common one in a large study.",
-    "Two agents pass the work back and forth, and nobody ends it. A limit in code stops them.",
-    "A question about a fee contains the word pay, and it goes to billing. This is the wrong agent.",
-    "For each of them, write a case. A fault that you saw one time comes again."
+    "A lost id is one failure of many.",
+    "Researchers read over sixteen hundred traces of agent teams, and they found fourteen ways to fail.",
+    "The most common one is a repeated step, such as the same ticket two times."
    ]
   },
   {
-   "title": "How much testing do you need?",
-   "picture": "Three questions, each with its answer.",
+   "title": "Paid two times",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A time line of four seconds with a limit. The payment goes on, and the retry pays again.",
    "lines": [
-    "Do you need all of this? Look at what your app does.",
-    "Does one model answer questions? Then test the answers. You need no trace checks.",
-    "Does it change something, such as money or data? Then test the result in the database.",
-    "Do agents pass work to each other? Then test each handoff too.",
-    "And before all this, ask: does one agent do the job? Then you have no tickets to lose."
+    "A slow worker is another trap.",
+    "Suppose that a payment takes four seconds, and your time limit is shorter.",
+    "The limit stops your wait, but it does not stop the payment.",
+    "Then the retry pays the same bill again."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
+   "title": "One key for one payment",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The same two tries with the same key. The second one does nothing. Then the honest message.",
    "lines": [
-    "Four things to do, and four things to leave out.",
-    "Do check the result first. The words can be right, and the result wrong.",
-    "Do write down each step, with the name of the agent. Without a trace, you can only guess.",
-    "Do repair the first failure on the way, and run the test again. The others often go away.",
-    "Do keep each failed case in the set. It guards against the same fault.",
-    "Do not judge a team by its answer. The answer hides the way.",
-    "Do not let a model check what code can check. It costs more, and it is less sure.",
-    "Do not test each case only one time. The next run can go another way.",
-    "Do not repair only the prompt. Add a rule in code where you can."
+    "The cure is an idempotency key, one unique value for each payment.",
+    "The second try carries the same key, finds the first payment, and does nothing.",
+    "And if the work still fails, say so.",
+    "An honest failure is better than an invented answer."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "The question, the ticket with its label, the billing agent, the right bill with the coin. Two things to do.",
+   "title": "Two repairs and two gates",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The prompt line and the code guard. Then the cheap gate and the night suite.",
    "lines": [
-    "Now the whole picture. The ticket carries the number, and the right bill gets the money.",
-    "A test looks at the result first, and then at each place on the way.",
-    "The first place that fails names the agent, and a gate keeps the fault away.",
-    "Now it is your turn. Take one handoff between two of your agents, or two programs.",
-    "Remove one number from it by hand. Does a test see it, and does it name the right part?"
+    "Now you repair the coordinator in two layers.",
+    "One new line in its prompt says: copy every id into the ticket.",
+    "Then a few lines of code add any id that is still absent.",
+    "The failed case stays in the set, and a gate runs the set.",
+    "On each proposed change, a cheap gate checks only the coordinator's first decision.",
+    "Every night, the full suite runs each case three times, down to the payments table."
+   ]
+  },
+  {
+   "title": "When the gate blocks",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A bar with the line at eighty percent. One safety case stops all. One case passes only the first gate.",
+   "lines": [
+    "The gate blocks when fewer than eighty percent of the cases pass.",
+    "It also blocks when one safety case fails.",
+    "Keep both layers.",
+    "In our test, one case passed the cheap gate, and it failed in the full suite."
+   ]
+  },
+  {
+   "title": "Result first, then the trace",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The rules one after the other beside Olivia, then the next action.",
+   "lines": [
+    "How do you see the fault, and the agent behind it?",
+    "You check the end state first, and then you read the trace from the start.",
+    "Let code check the path, and let a judge score only the words.",
+    "Fix the agent behind the first failed check.",
+    "Keep each failed case, and run the set on every change.",
+    "Now go to the lab on the page.",
+    "Remove an id from a ticket, and see which agent gets the blame."
    ]
   }
  ]

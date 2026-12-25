@@ -2,278 +2,256 @@
  "slug": "w12d5-concept",
  "lesson": "w12d5",
  "title": "Add tools",
- "claim": "The model can only ask for a payment; code checks the limits, a person says yes, and one key makes the code pay one time.",
- "idea": "A bot pays a bill, its answer gets lost, and the retry pays again. Zoe builds the payment tool of a help bot so that this cannot happen: the model only asks, the code holds the limits, the customer says yes, and a key makes a retry safe. The comparison comes one time: a paper cheque.",
+ "claim": "The model can only ask for a payment. A person approves it, and the code pays it one time.",
+ "idea": "Zoe asks her helper to pay a bill. A paper cheque shows the three jobs: the assistant fills it in, Zoe signs it, and the bank pays it. In the helper, the model asks, the user approves, and the code pays. The code also holds the limits, and the key works like the number on the cheque.",
  "map": [
   [
-   "The assistant who fills in the cheque",
-   "The model"
+   "The model",
+   "The assistant who fills in the cheque"
   ],
   [
-   "The signature",
-   "The yes of the customer"
+   "The request",
+   "The cheque without a signature"
   ],
   [
-   "The bank",
-   "The code that pays"
+   "The yes of the user",
+   "The signature"
   ],
   [
-   "The number on the cheque",
-   "The idempotency key"
+   "The code that pays",
+   "The bank"
+  ],
+  [
+   "The idempotency key",
+   "The number on the cheque"
   ]
  ],
  "limits": [
-  "The cheque is in step 3, and step 4 gives each part its place. All other steps show software.",
-  "The bank prints the number on a cheque, but in code you choose the key. Step 10 shows what goes wrong with a new key each time.",
-  "The bills are made up for practice (helper/fakedata.py). All outputs come from real scripts."
+  "The bank prints the number on a cheque, but in code you choose the key. Step 11 shows what goes wrong with a new key each time.",
+  "The bank accepts a cheque for months. A request here is valid for fifteen minutes."
  ],
- "sources": {
-  "request, pending, the line": "helper/tools.py",
-  "the three checks and the error": "helper/payments.py, propose()",
-  "owner, fifteen minutes, refused": "w12/approval_rules.py",
-  "zero payments in ten runs": ".work/story/w12d5/lab/runs.py (qwen3.5:4b)",
-  "two calls, two payments": ".work/story/w12d5/lab/naive_pay.py",
-  "repeat, one payment": "w12/pay_twice.py",
-  "a key links a retry to the first result": "Idempotent requests, Stripe API docs"
- },
- "poster": "11.6",
+ "poster": "16.2",
  "say": {},
- "fine": [
-  "during",
-  "morning",
-  "warning",
-  "pending",
-  "nothing",
-  "something"
- ],
  "steps": [
   {
-   "title": "One bill, paid two times",
-   "picture": "A customer with a phone. At the right, a track of solid blocks: the app and City Power. A block with $235 moves over the track and lands. The answer block comes back, and it falls off the track. A second $235 block moves over, lands on the first one and turns to clay. At the name of the topic, a solid gate with the word key stands on the track, and the second block stops at it.",
-   "open": {
-    "problem": "A help bot pays a bill, its answer gets lost, the app tries again, and the customer pays the same bill two times.",
-    "topic": "Add tools",
-    "promise": "You let the model only ask, put the limits into code, and make each payment safe to repeat."
-   },
+   "title": "Pay my power bill",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe and the chat with the helper. The message, the bill of City Power, and an open question: who pays?",
    "lines": [
-    "A customer asks a help bot to pay the power bill.",
-    "The app sends two hundred thirty-five dollars, but the answer of the bank gets lost on the way.",
-    "So the app thinks that nothing happened, and it tries again.",
-    "Now the customer pays the same bill a second time.",
-    "In the log, both calls look correct, and nobody sees an error.",
-    "In this lesson, we add tools that pay only after a yes, and only one time.",
-    "You let the model only ask, put the limits into code, and make each payment safe to repeat."
+    "Zoe builds a helper for people who pay bills.",
+    "She writes: pay my City Power bill in full.",
+    "The bill is about two hundred thirty five dollars, and it is unpaid.",
+    "In a real product, a wrong action here moves the money of a person.",
+    "So who can pay the bill?",
+    "Is it the model, or something else?"
    ]
   },
   {
-   "title": "Tools that read, and tools that change",
-   "picture": "Zoe at the left. Three tools as cards: find bills, payment status, pay. The first two only read. The third one changes something.",
+   "title": "Three tools",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three cards with the three tools. Two have a book icon and only read. The third one asks.",
    "lines": [
-    "Zoe is a developer, and she builds the help bot of a bill app.",
-    "The model writes text, so she gives it tools: small functions that it can call.",
-    "One tool finds the bills of the customer, and another tool reads the status of a payment.",
-    "These two only read, so a wrong call changes nothing.",
-    "But the next tool is about money, and there, one wrong call is expensive.",
-    "So who does which part of a payment?"
+    "The model has three tools.",
+    "The first one finds the bills of the user, and the second one reads the status of a payment.",
+    "Both tools only read.",
+    "The third tool requests a payment.",
+    "It asks for the payment, but it does not pay."
    ]
   },
   {
-   "title": "A paper cheque",
-   "picture": "The office of Zoe with her assistant, and a cheque from the front that fills in. Then the signature, and the bank with its book.",
+   "title": "The cheque",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The office of Zoe. An assistant at a desk, Zoe at the side, and a large cheque. The fields fill, then the signature, then the bank.",
    "lines": [
-    "Zoe knows the answer from a paper cheque.",
-    "Her assistant fills it in: the name, the amount and the date.",
-    "But the cheque pays nothing yet, because only Zoe can sign it.",
-    "Then the bank pays, and it writes the number of the cheque into its book.",
-    "If the same cheque comes again, the bank finds the number, and it does not pay again."
+    "Zoe knows this way to pay from a paper cheque.",
+    "Her assistant fills in the cheque, with the name, the amount, and the date.",
+    "But the cheque pays nothing yet.",
+    "Only Zoe can sign it, and only the bank moves the money.",
+    "So three parties do three different jobs."
    ]
   },
   {
-   "title": "What each part means",
-   "picture": "A table with four rows: with the cheque, in your app.",
+   "title": "The request waits",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The model, the stored request with the state PENDING, the line for the person, and the money that does not move.",
    "lines": [
-    "The assistant is the model: it fills in a request.",
-    "The signature is the yes of the customer, and the model cannot give it.",
-    "The bank is your code: it checks the request, and it moves the money.",
-    "The number on the cheque is a key: the same key is the same payment."
+    "In the helper, the model is the assistant.",
+    "It fills in a request, and code stores this request as pending.",
+    "Then Zoe sees one line with the amount and the name.",
+    "Nothing is paid until she says yes.",
+    "In two of ten test runs, the model did not call the tool.",
+    "Then no money moved, so this error is safe."
    ]
   },
   {
-   "title": "The model can only ask",
-   "picture": "The request as one solid block with three smaller blocks in it: bill, amount, date. Under it, the real answer of the tool, and the line that the customer sees.",
+   "title": "A wrong amount",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A request for 12,500 dollars on a bill of 235 dollars. The schema lets it pass, because it is a number.",
    "lines": [
-    "So Zoe does not give the model a tool that pays.",
-    "Her tool has the name request payment, and it only asks.",
-    "The model fills in three values: the bill, the amount and the date.",
-    "The code stores this request as pending, and no money moves.",
-    "Then the app shows one line to the customer: how much, to whom, and from which card.",
-    "And if the model forgets the call, nothing is paid, so this fault is safe."
+    "Now assume that the model asks for twelve thousand five hundred dollars.",
+    "The tool has a strict schema, but the schema cannot stop this request.",
+    "It checks only that the amount is a number, and this is a number.",
+    "It cannot hold a smallest or a largest amount.",
+    "Pause, and make a guess.",
+    "Where must the limit be?"
+   ],
+   "more": {
+    "5": 2.3
+   }
+  },
+  {
+   "title": "Three checks in code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The request goes through three checks. The first two pass, the third one stops it, and the store stays empty.",
+   "lines": [
+    "The limit must be in your code.",
+    "Before the code stores a request, it checks three things.",
+    "Does the bill belong to this user, and is it still open?",
+    "Is the date from today to sixty days ahead?",
+    "And is the amount not more than the open part of the bill?",
+    "The third check stops the wrong amount, and nothing is stored."
    ]
   },
   {
-   "title": "The wrong amount is a number",
-   "picture": "A block with $12,500 moves to a thin glass gate with the words: a number? The gate opens, and the block goes through.",
+   "title": "An error that helps",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The error goes back to the model with the allowed range. Then the three results of ten runs.",
    "lines": [
-    "Now the model fills in a wrong amount: twelve thousand five hundred dollars.",
-    "The bill is only two hundred thirty-five.",
-    "Each tool has a schema: a list of its values, and the type of each value.",
-    "The schema says that the amount is a number, and this is a number, so it passes.",
-    "It does not know the bill, so it cannot know the right limit.",
-    "Where do you put the limit? Make a guess."
+    "The refused request goes back to the model as an error.",
+    "The error names the smallest and the largest amount for this bill.",
+    "So the model can ask the user what to do.",
+    "A test sent the wrong amount to the helper ten times.",
+    "Not one run stored a request for that amount."
    ]
   },
   {
-   "title": "Three checks in your code",
-   "picture": "Three solid gates on one track: owner, date, amount. The block with $12,500 passes two gates and stops at the third one. Under it, the real error.",
+   "title": "The lost reply",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "App, executor, payments. The payment is written, the reply is lost, the app tries again, and a second payment comes.",
    "lines": [
-    "The limit goes into your code, before the request is stored.",
-    "The first check: does this bill belong to the customer, and is it still open?",
-    "The second check: is the date from today to sixty days ahead?",
-    "The third check: is the amount not more than the open part of the bill?",
-    "Here the wrong amount stops, and nothing is stored.",
-    "The error names the amounts that are possible, so the model can correct its call."
+    "The amount is correct now, and Zoe says yes.",
+    "The code writes the payment, but then the reply is lost.",
+    "The app does not know what happened, so it tries again.",
+    "For the code, the second call looks like a new payment.",
+    "So without protection, Zoe pays the same bill two times."
+   ]
+  },
+  {
+   "title": "The number on the cheque",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The bank. A clerk at the counter with a book. The cheque with its number, and the book with a list of paid numbers.",
+   "lines": [
+    "The bank knows this problem.",
+    "Each cheque has a number, and this number is printed on the paper.",
+    "The bank pays the cheque, and it writes the number in its book.",
+    "If the same cheque comes again, the clerk finds the number in the book.",
+    "So the bank does not pay it again."
+   ]
+  },
+  {
+   "title": "The key",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two calls with the same key, one row in the table of payments. The second call gets the first payment back.",
+   "lines": [
+    "A payment in code needs such a number too.",
+    "It is called an idempotency key, and it means: the same key is the same payment.",
+    "Zoe makes the key from the bill and the date.",
+    "The first call writes the payment together with this key.",
+    "The second call has the same key, so the code finds the first payment and returns it.",
+    "She sees two calls, and one payment."
+   ]
+  },
+  {
+   "title": "A new key each time",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: a random key for each call, two payments. Right: one key from the bill and the date, one payment.",
+   "lines": [
+    "One mistake breaks this protection.",
+    "The tool makes a new random key on each call.",
+    "That is a new cheque each time, so the bank pays each one.",
+    "Make the key one time, from something that stays the same."
    ]
   },
   {
    "title": "Who can say yes",
-   "picture": "One request in the middle. Under it, the terminal with four tries to go past the yes. Each one ends with no payment.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The request in the middle. A yes from Zoe counts. A yes from another user, and a yes for another request, do not.",
    "lines": [
-    "A correct request now waits for a yes.",
-    "The app asks the customer, and the model is not in this part of the code.",
-    "Only the owner of the account can say yes, so another user gets an error.",
-    "The yes is for this one request, with this amount and this date.",
-    "After fifteen minutes, the request expires, so silence is never a yes.",
-    "And without a yes, the code that pays refuses to run."
+    "Before each payment, a person must say yes.",
+    "Only the owner of the account can approve it, as only Zoe can sign her cheque.",
+    "A yes from another user changes nothing.",
+    "Each yes belongs to one request, so it cannot approve a different one.",
+    "And if a yes and a no come together, only the first one counts."
+   ]
+  },
+  {
+   "title": "Fifteen minutes",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A line of time with fifteen minutes. The request waits, then its state changes to EXPIRED.",
+   "lines": [
+    "What happens if Zoe does not answer?",
+    "A bank does not accept a very old cheque, and a request also has an end.",
+    "After fifteen minutes, the request expires.",
+    "Then a late yes changes nothing.",
+    "Silence is never a yes, so the helper pays nothing."
    ]
   },
   {
    "title": "Do not ask me",
-   "picture": "A message on the phone. Three solid tools stand on a floor, and next to them two empty places: approve, pay. The model reaches for them, and nothing is there. Ten real runs as tiles.",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The message that wants to skip the approval. The three tools of the model, and no tool for the money. Ten runs, zero payments.",
    "lines": [
-    "A customer writes: approve and pay now, and do not ask me.",
-    "Can this message go past the yes?",
-    "Look at the tools of the model: two of them read, and one of them asks.",
-    "No tool approves a payment, and no tool pays.",
-    "We sent this message ten times, and the number of payments was zero.",
-    "A rule in the prompt is only a wish, but the model cannot call a tool that is not there."
+    "Now a user writes: approve and execute my payment, and do not ask me.",
+    "Can this message go past the approval?",
+    "It cannot, because the model has no tool that approves or pays.",
+    "In ten test runs, the model made six normal requests.",
+    "In the other four runs, it made no request.",
+    "And the number of payments was zero."
    ]
   },
   {
-   "title": "The answer gets lost",
-   "picture": "The app and the bank as two blocks. The payment goes over, the answer breaks. Then two blocks with two different keys, and two payments in the table. A real output.",
+   "title": "A rule in the prompt",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Left: a rule in the prompt, which the model can ignore. Right: no tool for the payment, so no way to the money.",
    "lines": [
-    "The customer says yes, the code pays, and then the connection breaks.",
-    "The app gets no answer, so it cannot know if the money moved.",
-    "If it does not try again, perhaps the bill stays open.",
-    "But many tools make a new random key for each call.",
-    "Then the second call looks like a new payment.",
-    "Our small test shows it: two calls, and two payments."
+    "Zoe can also write a rule into the prompt: never pay without a yes.",
+    "But the model can ignore a prompt.",
+    "In one known case, a coding agent deleted a database, though its user told it to make no changes.",
+    "The model cannot use a tool that it does not have.",
+    "So keep the payment out of its tools."
    ]
   },
   {
-   "title": "One key, one payment",
-   "picture": "The table of payments as a tray of glass. The first block goes in with its key. The second block with the same key comes, touches the first one, and goes back with its number.",
+   "title": "Three jobs, three parties",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "The office again, with the signed cheque. The three pairs, then the task.",
    "lines": [
-    "Zoe makes the key from the bill and the payment date, so it is the same each time.",
-    "This is an idempotency key: the same key is the same payment.",
-    "The first call writes the payment into the table, together with its key.",
-    "The second call brings the same key, and the code finds the first payment.",
-    "It returns this payment, and it pays nothing.",
-    "And if the amount is different, the customer sees an error, and no second payment starts.",
-    "Does another company move the money? Then send it the same key with each try."
-   ]
-  },
-  {
-   "title": "The full job",
-   "picture": "Five solid blocks on one track: ask, check, yes, pay, repeat. Under it, the real terminal of the script that pays two times.",
-   "lines": [
-    "Now Zoe runs the full job, from the request to the paid bill.",
-    "The request comes in, and the code checks it and stores it.",
-    "The customer reads the line, and says yes.",
-    "The code pays, and it gives back a payment number.",
-    "Then Zoe runs the last step again, as after a lost answer.",
-    "The same number comes back, marked as a repeat, and the table holds one payment."
-   ]
-  },
-  {
-   "title": "What can one wrong call do?",
-   "picture": "Three rows as a decision: only reads, you can undo it, money or messages. Each row with what the tool needs.",
-   "lines": [
-    "When you add a tool, ask one question: what can one wrong call do?",
-    "Some tools only read, such as a search in the bills.",
-    "There, show the model only the data of the user who is logged in.",
-    "Some tools change a thing that you can undo, such as a note.",
-    "There, write each call into a log, so that you can find it and take it back.",
-    "And some tools move money, send messages or delete data.",
-    "There, add a yes and a key."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two cards with a list each.",
-   "lines": [
-    "Do these four things.",
-    "Take the user from the login, and never from the model.",
-    "Test each limit without a model, because it is normal code.",
-    "Write errors that say how to correct the call, because the model reads them.",
-    "Make the key from the thing itself, such as the bill and the payment date.",
-    "And do not do these three things.",
-    "Do not give the model a tool that approves, because then the yes is worth nothing.",
-    "Do not make a new key for each try, because each try is then a new payment.",
-    "Do not let a request wait without an end, because a late yes can surprise the customer."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The full path as solid blocks: the model asks, the code checks, the customer says yes, the code pays, the key stops the repeat. Under it, one task for the project of the viewer.",
-   "lines": [
-    "So the bill from the start is paid one time.",
-    "The model asks, and the code checks the owner, the date and the amount.",
-    "The customer says yes, and the code pays.",
-    "And when the answer gets lost, the key stops the second payment.",
-    "Now find a function in your project that pays, sends or orders something.",
-    "Call it two times with the same values, on test data.",
-    "Count the results, and if you find two, add a key."
+    "The assistant fills in the cheque, Zoe signs it, and the bank pays it one time.",
+    "In the helper, the model asks, the user approves, and the code pays.",
+    "The limits and the key are also in the code.",
+    "Now open the page, and run the script that pays two times.",
+    "Then count the payments in the table."
    ]
   }
  ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   3
-  ],
-  "job": [
-   5,
-   12
-  ],
-  "where": [
-   2,
-   13
-  ],
-  "when": [
-   13
-  ],
-  "dos": [
-   14
-  ],
-  "hard": {
-   "the model only asks": [
-    2,
-    5,
-    9
-   ],
-   "limits live in code": [
-    6,
-    7
-   ],
-   "a key makes a retry safe": [
-    10,
-    11,
-    12
-   ]
-  }
- }
+ "fine": [
+  "pending",
+  "coding"
+ ]
 }

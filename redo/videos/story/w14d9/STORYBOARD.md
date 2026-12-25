@@ -2,212 +2,229 @@
 
 **Claim:** Give each design the same five parts with numbers, because one empty part fails the full design.
 
-**The idea:** The page is full of boxes, the time is over, and nobody knows how the system is tested or what it costs. A driving test has the same rule: one empty part on the sheet, and the drive is not good enough. So Zoe writes the same five headings each time, and a script shows her the empty ones.
+**The idea:** Zoe draws boxes until the timer ends, and she never says how she tests the system or what it costs. Her driving test went the same way: she drove well, but she never looked in the mirror, and one empty part of the sheet failed her. So each design gets the same five parts, with numbers, and time for the last two.
 
 | Real thing | In the story |
 |---|---|
-| A design in twenty minutes | A drive with an examiner |
+| The design of twenty minutes | The drive of twenty minutes |
 | The five parts | The sheet with five parts |
-| The tests or the cost | The mirror |
+| The tests or the cost that nobody says | The mirror before a turn |
 | The script that gives points | The examiner |
 
 ## Where the comparison stops
 
-1. An examiner sees how you drive. The script sees only words and numbers, so a person must judge the idea.
+1. An examiner sees the drive. The script finds only words, and it cannot judge the idea.
+2. The search, the paper and the talk have no partner in the driving test. They are flat.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A full page with two holes |  | 36 s |
-| 2 | Where do twenty minutes go? |  | 24 s |
-| 3 | A drive with one fault |  | 18 s |
-| 4 | The sheet before the drive |  | 14 s |
-| 5 | Each part has its place |  | 24 s |
-| 6 | The five parts |  | 29 s |
-| 7 | The full job: one design in a file |  | 27 s |
-| 8 | The full job: eight points, and it fails |  | 26 s |
-| 9 | Who does what? |  | 29 s |
-| 10 | Repair a weak design |  | 27 s |
-| 11 | Ten minutes to talk |  | 25 s |
-| 12 | Size before boxes |  | 28 s |
-| 13 | The empty page |  | 24 s |
-| 14 | Checks before the agent |  | 32 s |
-| 15 | When do you use the five parts? |  | 24 s |
-| 16 | Dos and don'ts |  | 29 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | Full page, two holes | Flat | 23 s |
+| 2 | What a reviewer looks for | Flat | 11 s |
+| 3 | Five cases and one talk | Flat | 22 s |
+| 4 | Two cases count from before | Flat | 22 s |
+| 5 | The five parts | Flat | 25 s |
+| 6 | Eight points, and it fails | Flat | 21 s |
+| 7 | The driving test | 3D | 23 s |
+| 8 | The mirror is the cost part | Flat pairs | 26 s |
+| 9 | Who does the work? | Flat | 17 s |
+| 10 | Code review, and a fee bot | Flat | 25 s |
+| 11 | Ten minutes in three parts | Flat | 23 s |
+| 12 | A weak design | Flat | 24 s |
+| 13 | Size before boxes | Flat | 36 s |
+| 14 | Filter first | Flat | 15 s |
+| 15 | Checks before the code | Flat | 32 s |
+| 16 | A small run first | Flat | 15 s |
+| 17 | Four rules for the clock | Flat | 31 s |
 
-Total: about 7:20.
+Total: about 6:30.
 
-### 1. A full page with two holes
+### 1. Full page, two holes
 
-**Picture:** Five places in a row: assumptions, flow, tests, failures, cost. Blocks fall only into the place Flow and make a high tower. The clock ends, and the places Tests and Cost are empty. They turn to clay.
+**Picture:** The drawing of Zoe fills up while the timer runs, and two parts stay open.
 
-1. You are in a job interview, and you have twenty minutes to design an AI system.
-2. You know the subject, so you draw boxes and arrows, one after the other.
-3. The page is full, and the time is over.
-4. Then the interviewer asks: how do you test it, and what does it cost?
-5. You have no answer, and these two parts are the ones that show your judgment.
-6. The better way is a five-part design: the same five parts each time, and none of them empty.
-7. You see the five parts, how a script gives points, and how to talk about your design.
+1. An interviewer gives Zoe a short prompt.
+2. Design an assistant that reviews code.
+3. Then the interviewer starts a timer for twenty minutes.
+4. Zoe knows the subject well.
+5. She draws a box, then an arrow, then more boxes.
+6. The timer ends, and her drawing is full.
+7. But she never said how she tests the system, or what it costs.
 
-### 2. Where do twenty minutes go?
+### 2. What a reviewer looks for
 
-**Picture:** The prompt of the interviewer on a card, and a time line of 20 minutes. The first try uses 18 minutes for boxes.
+**Picture:** The twenty minutes as an empty line, with the tests and the cost under it.
 
-1. Zoe has such an interview next week, so she practices with a clock.
-2. Her prompt is one line: design an assistant that reviews code.
-3. In her first try, she draws for eighteen minutes. Two minutes stay for all the rest.
-4. She needs this skill at work too. Before a team builds something, somebody writes a short design.
-5. And there, somebody also asks about tests and cost.
+1. Those two parts show judgment, and a reviewer looks for them first.
+2. So how does Zoe use her twenty minutes?
+3. Keep that question in mind.
 
-### 3. A drive with one fault
+### 3. Five cases and one talk
 
-**Picture:** The road of a driving test. The examiner has a sheet with five parts. Four are good, and the mirror has zero points.
+**Picture:** Five cards with a timer, one talk, and the time of all together.
+
+1. In twenty minutes, Zoe must choose what to say.
+2. That skill needs its own practice.
+3. So she practices with five small cases, and each one has the same timer.
+4. Then she gives one of them as a talk of ten minutes.
+5. Together, this takes one hundred ten minutes, so she splits the work into two or three sessions.
+
+### 4. Two cases count from before
+
+**Picture:** Two cards from earlier lessons, one with a design and one without a design.
+
+1. Two of the cases come from earlier lessons.
+2. One is about a bad model update, and one is about a bot that writes documentation.
+3. If Zoe wrote a good design there, it counts here, one time.
+4. A finished lesson without a design does not count.
+5. Practice the short design on a clock, because the clock is the hard part.
+
+### 5. The five parts
+
+**Picture:** One page with five parts that fill one after the other.
+
+1. Zoe needs a shape that leaves nothing out.
+2. So each design has the same five parts.
+3. First come the assumptions, with numbers, such as sixty reviews a day.
+4. Then comes the flow, the steps in order.
+5. The third part is the tests.
+6. The fourth part says what breaks, and what happens then.
+7. The last part is the cost of one unit, for example one review.
+
+### 6. Eight points, and it fails
+
+**Picture:** The sheet with two points in four parts and nothing in the last part.
+
+1. A script gives each part up to two points.
+2. A design passes with seven of ten.
+3. Pause, and make a guess.
+4. Zoe has eight points, but her design says nothing about cost.
+5. Does it pass?
+6. It fails.
+7. One empty part fails the full design, even with eight points.
+
+### 7. The driving test
+
+**Picture:** A street with the car of Zoe, and the sheet of the examiner with five parts.
 
 1. Zoe knows this from her driving test.
-2. She drove well, she stopped well, and she parked well.
-3. But she never looked into the mirror before a turn.
-4. The examiner had a sheet with five parts. One part had zero points, and this was enough to fail.
+2. The test took twenty minutes, and the examiner had a sheet with five parts.
+3. She drove well, and she parked well.
+4. But she never looked in the mirror before a turn.
+5. So she failed, with many good points on the sheet.
+6. The next time, she said each look aloud, and she passed.
 
-### 4. The sheet before the drive
+### 8. The mirror is the cost part
 
-**Picture:** The same sheet in the hand of Zoe before the second drive. Five parts, and five ticks at the end.
+**Picture:** The parts of the driving test on the left, the parts of the design on the right.
 
-1. For the second drive, she learned the sheet, and not more tricks with the car.
-2. She did all five parts, also the small ones.
-3. Nothing was perfect, but no part was empty, and she passed.
+1. The drive is the design, and the sheet holds the same five parts.
+2. The mirror is the part that is easy to forget: the tests, or the cost.
+3. Good points in the other parts do not replace it.
+4. The examiner with the sheet is the script.
+5. But the script only finds words, and it cannot judge your idea.
+6. Use the same five parts, in the same order, every time.
 
-### 5. Each part has its place
+### 9. Who does the work?
 
-**Picture:** Two columns: the driving test and the design. Four rows come in one after the other.
+**Picture:** Two halves: the model with the language, and code with the exact work.
 
-1. A design of twenty minutes is this drive.
-2. The sheet is the five parts, and they are the same for each prompt.
-3. The mirror is the part that you forget: for many people, the tests or the cost.
-4. And the examiner is a small script that gives points.
-5. But the script only looks for words and numbers. A person must still judge the idea.
+1. Now Zoe knows the parts.
+2. But what does she say first?
+3. She says which work the model does, and which work normal code does.
+4. The model does the part that needs language.
+5. Code does the part that must be exact.
 
-### 6. The five parts
+### 10. Code review, and a fee bot
 
-**Picture:** Five open places in a row. One after the other, a block falls into each of them, with its example from the code review.
+**Picture:** The steps of the code review in a row, and the fee table with a question that no row answers.
 
-1. Look at the five parts, with the code review as the example.
-2. Assumptions are the numbers that you choose: sixty reviews a day.
-3. The flow is the steps in order, from the new code to the comment.
-4. Tests show that it works: here, twenty old reviews with a known bug inside.
-5. Failures say what breaks, and what happens then. The model has no answer? Then post nothing.
-6. And the cost is a number for one unit: three cents for one review.
+1. In the code review, code runs the tests first.
+2. Then the model writes comments, and a person approves each one.
+3. In another case, a bot answers questions about fees.
+4. There, each fee must match a table.
+5. If no row fits, the bot says so, because a guessed fee is worse than no fee.
+6. Give the language to the model, and give the exact work to code.
 
-### 7. The full job: one design in a file
+### 11. Ten minutes in three parts
 
-**Picture:** The file code-review.md in the editor, with five headings and one line below each of them.
+**Picture:** A line of ten minutes with three parts, and Zoe who speaks.
 
-1. Zoe writes her design as a small text file, as she does it at work.
-2. The five headings come first, before any other word. So no part can be forgotten.
-3. Then she writes one or two lines below each heading.
-4. The number of reviews is a guess, and she says so. A guess is better than no number.
-5. From sixty reviews and three cents, she gets the cost of one day: one dollar and eighty cents.
+1. Next, Zoe gives one design as a talk.
+2. She has ten minutes and three parts.
+3. In the example of the page, the first two minutes go to the problem and its numbers.
+4. Half of the talk goes to the flow, and to the one failure that matters most.
+5. The last three minutes go to the tests, the cost and the next step.
 
-### 8. The full job: eight points, and it fails
+### 12. A weak design
 
-**Picture:** The terminal with two real results: 10/10 pass, and 8/10 FAIL with cost 0.
+**Picture:** The three weak sentences, and the sheet with two of ten points.
 
-1. Now the script gives points, zero to two for each part. A design needs seven points.
-2. One point is for a general sentence. Two points are for what this case needs, like the known bug.
-3. Zoe takes the cost away, and she runs the script again.
-4. Eight of ten points. Pause, and make a guess. Is this design good enough?
-5. It fails, because the script has a second rule: no part may have zero.
+1. To practice, she first repairs a weak design.
+2. It says that a strong model reads the code and writes comments.
+3. If it fails, it tries again.
+4. That sounds fine, but it gets only two of ten points.
+5. It has no assumptions, no tests and no cost.
+6. Say your numbers aloud.
+7. A design without a number sounds like an opinion.
 
-### 9. Who does what?
+### 13. Size before boxes
 
-**Picture:** Two halves: the model with language, code with exact work. Five cards of the code review fall into the right half.
+**Picture:** The calculation from documents to pieces to vectors, and two bars for the memory.
 
-1. In each design with AI, one question comes back: what does the model do, and what does code do?
-2. The model does the part that needs language: it reads the change, and it writes a comment.
-3. Code does the part that must be exact: it runs the tests, and it counts.
-4. And a person approves each comment, before the author sees it.
-5. Code can also stop a guess. Think of a bot for fees: code looks for each fee in a table.
+1. Two extra cases are harder.
+2. The first one asks for one search box over ten million documents.
+3. Each user may find only the documents that they can open.
+4. Zoe does not draw yet.
+5. She calculates.
+6. Each document gives three pieces of text.
+7. Each piece becomes one vector, a list of numbers for its meaning.
+8. That makes thirty million vectors, and they need about ninety-two gigabytes.
+9. With only one bit for each number, they need about three.
+10. But then some detail is lost, so the best results need a second sort with the full vectors.
 
-### 10. Repair a weak design
+### 14. Filter first
 
-**Picture:** On the left the weak design with 2 of 10. On the right three new blocks come in, and the points go up.
+**Picture:** Two orders of the same work: one gives an empty page, and one gives the right page.
 
-1. This is a typical first design. The assistant reads the code and writes comments.
-2. It uses a strong model, so that it is right. And if it fails, it tries again.
-3. That sounds good, but it gets two of ten points.
-4. How many reviews? How do you see that it is right? What does it cost? Nobody knows.
-5. Zoe adds numbers, a test and a cost, and it passes. The idea is still the same.
+1. One weak point is common.
+2. If the code removes the secret documents after the search, the user can get an empty page.
+3. So the database must filter first.
+4. Calculate the size before you draw a box.
 
-### 11. Ten minutes to talk
+### 15. Checks before the code
 
-**Picture:** A time line of ten minutes with three parts: 2, 5 and 3 minutes.
+**Picture:** The paper, the list of checks with a lock, and the agent that can only read it.
 
-1. In the interview, you must also say the design.
-2. Zoe takes ten minutes, in three parts. The first two minutes are for the problem and its numbers.
-3. Five minutes are for the flow, and for the one failure that matters most.
-4. The last three are for the tests, the cost, and the next step.
-5. She says each number out loud. Without a number, a design sounds like an opinion.
+1. In the last case, an agent reads a research paper, and it writes code that repeats one result.
+2. This is hard.
+3. In one study with twenty papers, the best agent got only twenty-one percent on average.
+4. So Zoe plans for a run that fails.
+5. First, a model writes a list of small yes or no checks from the paper.
+6. A researcher approves the list, and from then on, the agent cannot change it.
+7. If the agent chooses its own checks at the end, each run looks like a success.
 
-### 12. Size before boxes
+### 16. A small run first
 
-**Picture:** A search over 10 million documents. The documents become 30 million vectors, and a block with 92 GB. With one bit for each number, the block is 3 GB.
+**Picture:** A small run, a gate, a full run, and two reports that are both results.
 
-1. Some prompts need a calculation first. For example: one search box over ten million documents.
-2. Zoe takes three pieces of text from each document.
-3. Each piece becomes a vector, a list of numbers for its meaning.
-4. That makes thirty million vectors, three kilobytes each. Together, they need ninety-two gigabytes.
-5. With only one bit for each number, it is about three gigabytes, but some detail is lost.
-6. So this one calculation decides the design, and it takes one minute.
+1. Then the agent does a small run.
+2. Only a good result starts the full one.
+3. The report can say "not reproduced".
+4. That is also a result.
+5. Write the checks before the agent writes the code.
 
-### 13. The empty page
+### 17. Four rules for the clock
 
-**Picture:** Ten results come from the search. A filter after the search takes all of them away. Then the filter stands before the search, and ten good results come.
+**Picture:** The line of twenty minutes with all five parts, and the four rules.
 
-1. The same prompt has a second trap. Each user may see only some of the documents.
-2. Many designs search first, and take the forbidden documents out later.
-3. But all ten results can be forbidden. Then the user gets an empty page.
-4. So the database must filter first, and search only in the rest.
-5. You find such a trap when you write the part about failures.
-
-### 14. Checks before the agent
-
-**Picture:** A list with small checks and a lock. An agent writes code beside it. A small run comes first, then the full run.
-
-1. One more prompt: an agent reads a research paper, and it writes code that repeats one result.
-2. In one study with twenty papers, the best agent got twenty-one of one hundred points.
-3. So Zoe plans for a run that fails. First, a list of small checks is made from the paper.
-4. A researcher approves the list, and the agent cannot change it.
-5. If the agent makes its own checks at the end, it can choose easy ones, and each run looks good.
-6. And a small run comes before the expensive one.
-
-### 15. When do you use the five parts?
-
-**Picture:** A table with four cases and how much design each of them needs.
-
-1. When do you use these five parts?
-2. In an interview, always. Say the names of the parts first, and then fill them.
-3. At work, use them before you build something that takes more than some days.
-4. For a small change, five lines in the pull request are enough.
-5. If you must try something new, do a short test first, and write the design after it.
-
-### 16. Dos and don'ts
-
-**Picture:** Two columns with three rules each, each with its reason.
-
-1. Write the five headings first, because an empty heading asks for an answer.
-2. Start with numbers, because the size decides the design.
-3. Keep the last five minutes for failures and cost, because these parts show your judgment.
-4. Do not use all the time for boxes, because they hide what is missing.
-5. Do not say that a strong model makes it right, because that is no test.
-6. And do not write only for the points, because a person will ask you why.
-
-### 17. The whole picture, and your turn
-
-**Picture:** Five places in a row, each one filled. The time line of 20 minutes below them, and the task.
-
-1. The same five parts each time, and no part is empty.
-2. The model does the language, code does the exact work, and you say how you test it.
-3. Now it is your turn. Take something that you want to build, and set a clock to twenty minutes.
-4. Write the five headings, and then one or two lines below each of them.
-5. Is one part empty? Then you know what to think about next.
+1. How does Zoe use her twenty minutes?
+2. She gives time to all five parts, and she does not stop at the drawing.
+3. Remember four rules.
+4. Start with assumptions that have numbers.
+5. Split the work between the model and the code.
+6. Keep the last five minutes for failures and cost.
+7. And leave no part empty.
+8. Now go to the page and take one case.
+9. Set a timer for twenty minutes, write the five parts, and then score your design.

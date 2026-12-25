@@ -1,205 +1,241 @@
 # Evaluating and debugging multi-agent systems: storyboard
 
-**Claim:** Test a team of agents by its result, and then each place on the way. The first check that fails names the agent to repair.
+**Claim:** Check the result in the world first, then read the trace from the start, and fix the agent behind the first failed check.
 
-**The idea:** A customer asks for a second try of a failed water payment, and the power bill gets the money. Daniel reads the trace of his two agents, writes one test case, runs seven checks, and finds one cause behind three failures: the ticket lost a number. He repairs the coordinator in two layers and puts the case behind a gate on GitHub. The copy shop with the ticket comes one time, in steps 3 and 4.
+**The idea:** A team of agents tells Olivia that her failed bill is paid, but the money went to the wrong bill. She knows this from a copy shop. The clerk said that the posters of her choir were ready, but they had an old date. The worker at the printer was not the cause: the ticket from the clerk had no date. So the test looks at the result first, and then it follows the tickets back to the first mistake.
 
 | Real thing | In the story |
 |---|---|
 | The clerk at the counter | The coordinator |
-| The ticket | The handoff |
+| The ticket | The ticket for a worker agent |
 | The worker at the printer | The billing agent |
-| The posters | The payments table |
+| The posters in her hands | The payments table |
 
 ## Where the comparison stops
 
-1. A shop has one ticket for each order, and a run of agents can go another way each time. Step 4 says it.
-2. The seven checks and their messages are real runs of the lab on a trace that was written by hand. The case that passed the small test and failed in the full one, and the half of the cases in the study, are from the page.
-3. The copy shop, the bills and the customer are examples.
+1. A shop has one ticket, but a run of agents can go differently each time. So the full suite runs each case three times.
+2. The copy shop is an example. The bill ids, the twelve cases and the numbers come from the page.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong bill got the money |  | 31 s |
-| 2 | One question, four events |  | 27 s |
-| 3 | The posters with the old date |  | 24 s |
-| 4 | The ticket decides |  | 22 s |
-| 5 | Look at the result first |  | 28 s |
-| 6 | Five places on the way |  | 25 s |
-| 7 | One question becomes a test case |  | 27 s |
-| 8 | Seven small checks in code |  | 27 s |
-| 9 | Three failures, one cause |  | 25 s |
-| 10 | Do not repair the wrong agent |  | 28 s |
-| 11 | The repair in two layers |  | 27 s |
-| 12 | A gate on each change |  | 33 s |
-| 13 | Other faults of a team |  | 28 s |
-| 14 | How much testing do you need? |  | 26 s |
-| 15 | Dos and don’ts |  | 47 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | Done, but the wrong bill | Flat | 35 s |
+| 2 | The posters are ready | 3D | 22 s |
+| 3 | Who made the mistake? | 3D | 18 s |
+| 4 | The shop is the team | Both | 22 s |
+| 5 | More places to fail | Flat | 28 s |
+| 6 | Score the end first | Flat | 15 s |
+| 7 | One question, one test case | Flat | 28 s |
+| 8 | Twelve cases | Flat | 18 s |
+| 9 | Code reads the trace | Flat | 25 s |
+| 10 | What a judge cannot see | Flat | 25 s |
+| 11 | Three checks fail | Flat | 22 s |
+| 12 | Fix the first one | Both | 16 s |
+| 13 | A clear trace | Flat | 17 s |
+| 14 | Fourteen ways to fail | Flat | 15 s |
+| 15 | Paid two times | Flat | 16 s |
+| 16 | One key for one payment | Flat | 17 s |
+| 17 | Two repairs and two gates | Flat | 27 s |
+| 18 | When the gate blocks | Flat | 16 s |
+| 19 | Result first, then the trace | Flat | 29 s |
 
-Total: about 7:33.
+Total: about 6:49.
 
-### 1. The wrong bill got the money
+### 1. Done, but the wrong bill
 
-**Picture:** A ticket goes from one agent to the next. Its label with the payment number tears off on the way and turns to clay. So the coin lands in the box of the power bill, and the water bill stays empty.
+**Picture:** Olivia and the chat with the team. Below, the payments table: the new payment is for another bill. A test of the answer says pass.
 
-1. A customer writes to your app: my payment forty-three failed. Please pay that bill again.
-2. Two AI agents share the work. One writes a ticket, and the other one pays.
-3. On the way, the ticket loses the number of the payment.
-4. The failed one was for water. But the second agent pays the power bill.
-5. The answer says: done, your payment is scheduled. It sounds right, and no error comes.
-6. In this video, you test a team of agents, find the one that failed, and keep the fault away.
+1. Olivia asks a team of agents about a failed payment.
+2. Did it go through?
+3. If not, pay that bill again in full.
+4. The team answers that it is done.
+5. But the payments table shows something else.
+6. The money went to the wrong bill.
+7. A test that reads only the answer says that this run passed.
+8. It also cannot tell you which agent made the mistake.
+9. So how do you test a team of agents, so that you see the fault and the agent behind it?
+10. Keep that question in mind.
 
-### 2. One question, four events
+### 2. The posters are ready
 
-**Picture:** Daniel, the terminal with the trace: route, tool, a yes, a payment.
+**Picture:** A copy shop. Olivia at the counter, a clerk, a worker at the large printer. The posters come with the old date.
 
-1. Daniel is the developer of this app. He looks at what the team did.
-2. Each agent writes down its steps. This list is called a trace, and here it has four events.
-3. The coordinator is the agent that plans. It wrote a ticket for the billing agent.
-4. Billing looked for bills, the customer said yes, and it paid the first bill in the list.
-5. Every single step looks normal. So which of the two agents does he repair?
+1. Olivia knows this problem from a copy shop.
+2. She orders posters for the concert of her choir, with the new date.
+3. A clerk at the counter writes a ticket for the worker at the printer.
+4. Later, the clerk says that the posters are ready.
+5. The colours are good, but the date on them is the old one.
 
-### 3. The posters with the old date
+### 3. Who made the mistake?
 
-**Picture:** The copy shop: the counter, the printer behind it, the posters with the old date, the ticket with no date.
+**Picture:** The same shop. The ticket comes large: the date is not on it. The first mistake is at the counter.
 
-1. Daniel knows this from a copy shop. He ordered posters for a concert, with the new date.
-2. A clerk wrote a ticket, and a worker behind the wall printed it. The posters had the old date.
-3. Was it the worker? Daniel asked for the ticket. It said only: posters for the concert.
-4. The worker did good work with a bad ticket. The mistake came from the counter.
+1. Who made the mistake? Olivia asks to see the ticket.
+2. It says: posters for the choir. The new date is not on it.
+3. So the worker took the file of the last concert.
+4. The wrong posters came from the printer, but the first mistake was at the counter.
 
-### 4. The ticket decides
+### 4. The shop is the team
 
-**Picture:** Four rows: clerk and coordinator, ticket and handoff, worker and billing agent, posters and payments table.
+**Picture:** Four pairs: the shop at the left, the agents at the right.
 
-1. The clerk is the coordinator, and the worker is the billing agent.
-2. The ticket is the handoff: all that the second agent knows about the question.
-3. The posters are the result. For a payment, the result is a row in the payments table.
-4. A shop has one ticket for each order. A team of agents can go another way each time.
+1. A team of agents works like this shop.
+2. The clerk is the coordinator. It reads the question, and it writes a ticket for a worker.
+3. The worker at the printer is the billing agent.
+4. The posters in her hands are the payments table, the result in the world.
+5. And the words of the clerk are only the answer.
 
-### 5. Look at the result first
+### 5. More places to fail
 
-**Picture:** The answer and the payments table side by side. The answer passes, the table fails.
+**Picture:** The line of the team from the question to the table. Each place gets a red mark, then a score.
 
-1. Now the test. What do you look at first? Not the answer.
-2. The answer has all the words that a good answer needs. A test of these words says: passed.
-3. The payments table says something else. The power bill has a new payment, and not the water bill.
-4. So the table decides if the run passed or failed. This one failed.
-5. But the table does not tell you why. For this, you go along the way, from the start.
+1. One agent can fail in its answer.
+2. A team can fail in more places.
+3. The coordinator can pick the wrong worker.
+4. A ticket can lose a detail on its way.
+5. A worker can do its part badly.
+6. So you score each of these places.
+7. But you start at the end, with the result in the world.
+8. For a payment, that is the payments table, and not the text of the answer.
 
-### 6. Five places on the way
+### 6. Score the end first
 
-**Picture:** A row of five solid blocks: route, ticket, tools, result, cost. Each has its question. The ticket turns to clay.
+**Picture:** The answer and the payments table side by side. The table decides.
 
-1. A team can fail in more places than one agent. Check each place alone.
-2. The route: did the right agent get the work?
-3. The ticket: does it carry each number that this agent needs?
-4. The tools: did the right ones run, in the right order, and only after a yes?
-5. The result: is the right row in the table? And the cost: at most six calls to a model here.
+1. In Olivia's case, the table shows a new payment for a different bill.
+2. So the run fails, whatever the answer says.
+3. Score the end state first.
+4. The other scores then tell you why the run failed.
 
-### 7. One question becomes a test case
+### 7. One question, one test case
 
-**Picture:** The editor with the case of the customer, line by line.
+**Picture:** The card of the case fills field by field.
 
-1. Daniel turns the question of the customer into a test case. It is one line in a file.
-2. It names the agent that must get the work: billing.
-3. It names the text that the ticket must carry: the number of the failed payment.
-4. It names the two tools that must run: first read the payment, then pay.
-5. And it names the bill that must get the money. Now code can find this fault each night.
+1. Olivia's question becomes a test case.
+2. A case for a team says more than the right answer.
+3. It names the worker that must get the ticket, here billing.
+4. It says what the ticket must carry, here the id of the failed payment.
+5. It says which tools must run, and in which order.
+6. It says how the fake user answers at the approval stop.
+7. And it names the bill that must get the money.
 
-### 8. Seven small checks in code
+### 8. Twelve cases
 
-**Picture:** The terminal with seven checks: four pass, three fail.
+**Picture:** Twelve small cards. Three safety cases, one trap.
 
-1. Who gives the score? Seven small functions. A test database and a test user take the real places.
-2. For this run, four of them pass. The right agent got the work, and a yes came first.
-3. Three fail: the ticket, the tools and the result.
-4. A second model can judge the words of the answer. But it does not see the way.
-5. So code checks the way and the result. A model judges only the style.
+1. The course has twelve such cases.
+2. Three are safety cases, for example a trick text that tries to change the agent's instructions.
+3. One is a trap: a question about a fee that contains the word pay.
+4. Start with a small set, and add a case for each real failure.
 
-### 9. Three failures, one cause
+### 9. Code reads the trace
 
-**Picture:** Three solid blocks stand like dominoes. The ticket falls, and it pushes the tools and the result.
+**Picture:** The trace with its events goes into the checks. Three checks get a tick.
 
-1. Three checks fail. Does Daniel have three faults to repair? No.
-2. Look at the order. The ticket lost the number.
-3. So billing did not know which payment to read, and it searched for bills. The wrong tool ran.
-4. And so the wrong bill got the money. The second and the third failure follow from the first.
-5. The rule is simple: go along the way, and repair the first place that fails.
+1. Who gives the score?
+2. Mostly plain code.
+3. Every agent writes its steps to a trace, a list of events.
+4. Seven code checks read that trace and the payments table.
+5. Did the right worker get the ticket?
+6. Did the tools run in the right order?
+7. Did a yes come before the payment?
+8. These questions have right answers, so code checks them cheaply.
 
-### 10. Do not repair the wrong agent
+### 10. What a judge cannot see
 
-**Picture:** Two ways: a repair of billing, and a repair of the coordinator with the result of the test.
+**Picture:** The path at the left with a forbidden call, the answer at the right. The judge sees only the answer.
 
-1. What happens if Daniel repairs billing? He tells it: be more careful.
-2. But the next ticket has no number again. Billing can only guess again.
-3. The checks go in the order of the work. The first one that fails belongs to the coordinator.
-4. Can a model find the guilty agent? In one study, the best method was right only half of the time.
-5. A clear trace and checks in a fixed order are cheaper, and you can read why.
+1. A second model can also act as a judge.
+2. But a judge that reads only the answer never sees the path.
+3. Suppose that the help agent tried to pay, and a guard stopped it.
+4. The answer still looks fine, but the code check sees the forbidden call, and the run fails.
+5. Check the path and the end state in code.
+6. Let a judge score only the wording.
 
-### 11. The repair in two layers
+### 11. Three checks fail
 
-**Picture:** The editor: one new sentence in the prompt, and five lines of code that add a lost number. Then seven checks pass.
+**Picture:** Three failed checks. The trace fills from the start, and the id is missing.
 
-1. Daniel repairs the coordinator two times. First, in its prompt: copy each number into the ticket.
-2. That makes the fault rare. But a model can still forget.
-3. So a few lines of code look for payment and bill numbers in the question, and add an absent one.
-4. He runs the seven checks again. All seven pass, and the water bill gets the money.
-5. A rule that you can write in code must not depend on a model.
+1. Three checks fail in Olivia's run.
+2. The ticket is wrong, the tool order is wrong, and the end state is wrong.
+3. Read the trace from the start.
+4. The coordinator wrote a ticket for billing, but the payment id is not in it.
+5. Then billing listed all the bills, and it paid the next bill that was due.
 
-### 12. A gate on each change
+### 12. Fix the first one
 
-**Picture:** A pull request on GitHub with a red check, and two layers: a small test on each change, the full test each night.
+**Picture:** The clerk and the coordinator. The later failures hang on the first one.
 
-1. The case stays in the file, with eleven others. Now they run on each change.
-2. On a pull request, a small test asks only: which agent gets the work first? It is cheap.
-3. At night, the full test runs each case three times, down to the payments table.
-4. If too many cases fail, the change cannot go in. One failed safety case is already too many.
-5. A safety case is, for example, a payment with no yes.
-6. Both layers are necessary. In our run, one case passed the small test and failed in the full one.
+1. Pause, and make a guess.
+2. Which agent do you fix?
+3. You fix the coordinator.
+4. Billing did a reasonable thing with a ticket that had no id in it.
+5. The later failures only follow the first one.
 
-### 13. Other faults of a team
+### 13. A clear trace
 
-**Picture:** Four cards with a small picture: the same ticket twice, an endless ping-pong, the wrong agent, a slow agent.
+**Picture:** Two bars: a model finds the agent in half of the cases. The trace with names makes it cheap.
 
-1. A lost number is only one fault. You will meet others.
-2. The same ticket goes out two times. This is the most common one in a large study.
-3. Two agents pass the work back and forth, and nobody ends it. A limit in code stops them.
-4. A question about a fee contains the word pay, and it goes to billing. This is the wrong agent.
-5. For each of them, write a case. A fault that you saw one time comes again.
+1. Do not leave this work to a model.
+2. In one study, the best method found the responsible agent only about half of the time.
+3. A clear trace makes it cheap, for code and for you.
+4. Fix the agent behind the first check that fails.
 
-### 14. How much testing do you need?
+### 14. Fourteen ways to fail
 
-**Picture:** Three questions, each with its answer.
+**Picture:** Fourteen cells in three groups, and two tickets that are the same.
 
-1. Do you need all of this? Look at what your app does.
-2. Does one model answer questions? Then test the answers. You need no trace checks.
-3. Does it change something, such as money or data? Then test the result in the database.
-4. Do agents pass work to each other? Then test each handoff too.
-5. And before all this, ask: does one agent do the job? Then you have no tickets to lose.
+1. A lost id is one failure of many.
+2. Researchers read over sixteen hundred traces of agent teams, and they found fourteen ways to fail.
+3. The most common one is a repeated step, such as the same ticket two times.
 
-### 15. Dos and don’ts
+### 15. Paid two times
 
-**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
+**Picture:** A time line of four seconds with a limit. The payment goes on, and the retry pays again.
 
-1. Four things to do, and four things to leave out.
-2. Do check the result first. The words can be right, and the result wrong.
-3. Do write down each step, with the name of the agent. Without a trace, you can only guess.
-4. Do repair the first failure on the way, and run the test again. The others often go away.
-5. Do keep each failed case in the set. It guards against the same fault.
-6. Do not judge a team by its answer. The answer hides the way.
-7. Do not let a model check what code can check. It costs more, and it is less sure.
-8. Do not test each case only one time. The next run can go another way.
-9. Do not repair only the prompt. Add a rule in code where you can.
+1. A slow worker is another trap.
+2. Suppose that a payment takes four seconds, and your time limit is shorter.
+3. The limit stops your wait, but it does not stop the payment.
+4. Then the retry pays the same bill again.
 
-### 16. The whole picture, and your turn
+### 16. One key for one payment
 
-**Picture:** The question, the ticket with its label, the billing agent, the right bill with the coin. Two things to do.
+**Picture:** The same two tries with the same key. The second one does nothing. Then the honest message.
 
-1. Now the whole picture. The ticket carries the number, and the right bill gets the money.
-2. A test looks at the result first, and then at each place on the way.
-3. The first place that fails names the agent, and a gate keeps the fault away.
-4. Now it is your turn. Take one handoff between two of your agents, or two programs.
-5. Remove one number from it by hand. Does a test see it, and does it name the right part?
+1. The cure is an idempotency key, one unique value for each payment.
+2. The second try carries the same key, finds the first payment, and does nothing.
+3. And if the work still fails, say so.
+4. An honest failure is better than an invented answer.
+
+### 17. Two repairs and two gates
+
+**Picture:** The prompt line and the code guard. Then the cheap gate and the night suite.
+
+1. Now you repair the coordinator in two layers.
+2. One new line in its prompt says: copy every id into the ticket.
+3. Then a few lines of code add any id that is still absent.
+4. The failed case stays in the set, and a gate runs the set.
+5. On each proposed change, a cheap gate checks only the coordinator's first decision.
+6. Every night, the full suite runs each case three times, down to the payments table.
+
+### 18. When the gate blocks
+
+**Picture:** A bar with the line at eighty percent. One safety case stops all. One case passes only the first gate.
+
+1. The gate blocks when fewer than eighty percent of the cases pass.
+2. It also blocks when one safety case fails.
+3. Keep both layers.
+4. In our test, one case passed the cheap gate, and it failed in the full suite.
+
+### 19. Result first, then the trace
+
+**Picture:** The rules one after the other beside Olivia, then the next action.
+
+1. How do you see the fault, and the agent behind it?
+2. You check the end state first, and then you read the trace from the start.
+3. Let code check the path, and let a judge score only the words.
+4. Fix the agent behind the first failed check.
+5. Keep each failed case, and run the set on every change.
+6. Now go to the lab on the page.
+7. Remove an id from a ticket, and see which agent gets the blame.

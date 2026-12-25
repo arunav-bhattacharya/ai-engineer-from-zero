@@ -1,220 +1,242 @@
 # Why gut feel fails: storyboard
 
-**Claim:** One change can break old answers without an error: run a fixed set of questions after each change, more than one time, and read the answers.
+**Claim:** Three good answers are not a test: run a fixed set of questions after each change, more than one time.
 
-**The idea:** Olivia makes the prompt of a help bot friendly. Everybody likes it, but old answers break, and no error comes. One question asked twenty times shows how weak its answer was before too. A test set with known answers shows the score before the merge.
+**The idea:** Olivia changes the prompt of a help bot, tries three questions, and the answers seem fine. She knows the same mistake from the money of her choir. One test payment through a new app worked, but the list at the end of the month showed two singers whose payments never came. A test set does the job of this list: the same questions after each change, a score for each one, and the failures to read.
 
 | Real thing | In the story |
 |---|---|
 | Three questions by hand | One test payment |
-| The eval | The list with all singers |
-| One line of the test set | One line of the list |
+| The test set | The list with all singers |
+| One scored question | One line of the list |
+| The failures to read | The two payments that are missing |
 
 ## Where the comparison stops
 
-1. A payment is right or wrong, but an answer can be right in many words. Step 11 says it.
-2. The choir and its numbers are examples. The answers and the scores of the bot are real runs of qwen3.5:4b on our computer, with all help pages in the prompt.
+1. A payment has one right value, but an answer can be right in many words. Step 11 says it.
+2. The choir, its list and its numbers are examples. The two numbers of step 4 and 5 follow from a rate of 75 %.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One new line, and old answers break |  | 38 s |
-| 2 | The pull request |  | 33 s |
-| 3 | A vibe check |  | 23 s |
-| 4 | One test payment |  | 20 s |
-| 5 | The list of the month |  | 20 s |
-| 6 | One question, twenty trials |  | 32 s |
-| 7 | The reason, and the repair |  | 29 s |
-| 8 | Is ninety percent enough? |  | 34 s |
-| 9 | The test set is a file |  | 27 s |
-| 10 | The score before the merge |  | 33 s |
-| 11 | Check the fact, then read |  | 29 s |
-| 12 | A low score can be a plan |  | 27 s |
-| 13 | What you write first |  | 25 s |
-| 14 | When you need an eval |  | 34 s |
-| 15 | Dos and don'ts |  | 31 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | Three answers seem fine | Flat | 25 s |
+| 2 | A vibe check | Flat | 32 s |
+| 3 | One question, four trials | Flat | 21 s |
+| 4 | All three must be right | Flat | 18 s |
+| 5 | One right answer in three | Flat | 20 s |
+| 6 | A fixed test set | Flat | 16 s |
+| 7 | One test payment | 3D | 20 s |
+| 8 | The list of the month | 3D | 22 s |
+| 9 | The list becomes a test set | Both | 22 s |
+| 10 | You know these pieces | Flat | 20 s |
+| 11 | Check the fact, not the words | Flat | 20 s |
+| 12 | A low score is a plan | Flat | 22 s |
+| 13 | A drop is a warning | Flat | 18 s |
+| 14 | Which one is bad news? | Flat | 16 s |
+| 15 | Tasks and checks come early | Flat | 25 s |
+| 16 | The judge comes late | Flat | 16 s |
+| 17 | Thirty real answers | Flat | 24 s |
+| 18 | Read and write a note | 3D | 24 s |
+| 19 | Three questions are not a test | Flat | 32 s |
 
-Total: about 7:45.
+Total: about 6:52.
 
-### 1. One new line, and old answers break
+### 1. Three answers seem fine
 
-**Picture:** The help bot is a wall of right answers, each block has a tick. The front stays nice and everybody likes it. Behind it, blocks fall out without a sound and turn to clay, and one of them is 9 pm. Then the name, Eval, and the promise.
+**Picture:** Olivia and the help bot. Three questions with a tick. The change goes live, and many customer questions come in from the right.
 
-1. Your help bot must sound friendlier, so you change one line of its prompt.
-2. Now each answer sounds warm, and the whole team likes it.
-3. But some answers that were right yesterday are wrong today, and no error message comes.
-4. One customer paid at nine in the evening on the last day, and asks: is that late?
-5. The AI model in the bot says no. Wrong: after eight is late, so a fee of thirty dollars follows.
-6. You need an eval: fixed questions with known answers, that you run again after each change.
-7. In this video, you build one, read its score, and find broken answers before your customers do.
+1. Olivia changes the prompt of the help bot at Acme BillPay.
+2. She asks it three questions, and the three answers seem fine.
+3. So the change goes live.
+4. But customers ask hundreds of other questions.
+5. If the change broke some of those answers, no number tells her.
+6. Why are three good answers not a test, and what takes their place?
+7. Keep that question in mind.
 
-### 2. The pull request
+### 2. A vibe check
 
-**Picture:** The pull request with one red and one green line, all tests green, three easy questions with a tick, then the page Cutoff times and the real wrong answer.
+**Picture:** A field of one hundred questions, three of them have a tick. At the right what the vibe check hides.
 
-1. This happened to Olivia, a developer at a company that pays bills for its customers.
-2. Her pull request on GitHub is small: one red line, and one green line.
-3. All tests pass, because they test the code, and not the answers of the model.
-4. She also asks the bot three easy questions, and each answer is right, so she merges.
-5. But look at the help page: a payment after eight in the evening counts for the next business day.
-6. So nine in the evening is late, but the bot only says: it must arrive before midnight.
+1. Three good answers tell Olivia something about three questions, and about no others.
+2. This way to test has a name: a vibe check.
+3. You try a few questions, and you ship if the answers feel right.
+4. It hides a lot.
+5. She tried only the questions that were already in her mind.
+6. She did not run her old questions again, so she did not see what broke.
+7. Good teams make this mistake too, because the bot writes so well.
+8. A fluent answer feels like a right answer.
 
-### 3. A vibe check
+### 3. One question, four trials
 
-**Picture:** The wall of questions again: three ticks, all other blocks are open. At the right what the vibe check hides.
+**Picture:** One question goes to the bot four times. Three ticks and one cross. The rate of 75 %.
 
-1. This way to test has a name: a vibe check.
-2. You try a few questions, and you ship if the answers feel right.
-3. But Olivia tried only the questions that were already in her mind.
-4. She did not run her old questions again, so she cannot see what broke.
-5. And the bot writes so well that a wrong answer also feels right.
+1. Now Olivia asks one question four times.
+2. Each run is a trial.
+3. Three answers are right, and one is wrong.
+4. So the same question can get a right answer now, and a wrong one later.
+5. Say that each answer is right seventy-five percent of the time.
+6. A customer asks three times.
 
-### 4. One test payment
+### 4. All three must be right
 
-**Picture:** Olivia at her desk at home. One payment goes to the bank. Then forty singers with many banks.
+**Picture:** A bar of one hundred customers becomes shorter three times: 75, 56, 42.
 
-1. Olivia knows this mistake from the choir where she sings, because she takes care of its money.
-2. The choir gets a new app for the monthly payments.
-3. She sends ten dollars from her own account, and the money arrives.
-4. So the app seems fine, but the choir has forty singers with many different banks.
+1. Pause, and make a guess.
+2. How likely is it that all three answers are right?
+3. Only about forty-two percent.
+4. Each answer must be right, so you multiply the rate three times.
+5. This number is called pass to the k, where k is the number of trials.
 
-### 5. The list of the month
+### 5. One right answer in three
 
-**Picture:** The list of the singers with ticks and two crosses. Then three pairs: choir and bot.
+**Picture:** A second bar: 98. Two cards with the two numbers. The money answer goes to pass^k.
 
-1. At the end of the month, she compares the list of all forty singers with the bank account.
-2. Two payments are missing, and her own test did not show it.
-3. The one test payment is like her three questions.
-4. The list is the eval: the same lines each month, and each line is right or wrong.
+1. Another number asks for less.
+2. How likely is at least one right answer in three?
+3. That is about ninety-eight percent.
+4. This number is called pass at k.
+5. Choose the number that fits the risk.
+6. An answer about money must be right every time, so use pass to the k.
 
-### 6. One question, twenty trials
+### 6. A fixed test set
 
-**Picture:** Two glass trays with twenty blocks each: friendly prompt 2 right, old prompt 6 right.
+**Picture:** The sheet with the questions goes through the bot. Each line gets a score, and below them the pass rate.
 
-1. Back at the bot, Olivia asks the question of the customer again.
-2. She asks it twenty times, because a model can give a different answer each time.
-3. Each run is called a trial.
-4. With the friendly prompt, only two of twenty answers are right.
-5. Then she tries the old prompt, and only six are right.
-6. So her change made it worse, but the answer was weak before too, and nobody knew it.
-7. With one trial, you can see one of the six good answers, and believe that all is well.
+1. So Olivia needs more than three questions.
+2. She writes a test set: fixed questions that run again after each change.
+3. A repeatable test like this is called an eval.
+4. It scores each answer, and it gives a pass rate.
 
-### 7. The reason, and the repair
+### 7. One test payment
 
-**Picture:** The page cutoff-times.md in the editor with two rules, then one new line. The third tray: 18 of 20.
+**Picture:** Olivia at her desk at home with a phone. One payment goes to the bank. Then the singers come, each with another bank.
 
-1. Why does the model fail here?
-2. The help page has two rules, and the model must connect them.
-3. Rule one: a payment is on time if the bank books it before midnight on the last day.
-4. Rule two: if you pay after eight in the evening, the bank books it one business day later.
-5. Olivia adds one sentence: a payment after eight in the evening on the last day is late.
-6. She runs the twenty trials again, and now eighteen are right.
+1. Olivia knows this problem from the money of her choir.
+2. One day, the choir gets a new app for the monthly payments.
+3. Olivia sends ten dollars from her own account, and the money arrives.
+4. So the new app seems fine.
+5. But the choir has forty singers, and they use many different banks.
 
-### 8. Is ninety percent enough?
+### 8. The list of the month
 
-**Picture:** Three blocks in a row, each 90 %. All three right: 73 %. At least one right: 99.9 %.
+**Picture:** Olivia at the desk. At the right the list of the singers, line by line, with ticks. Two lines have a cross.
 
-1. Eighteen of twenty is ninety percent, and this sounds good.
-2. But say that a customer asks three times.
-3. How likely is it that all three answers are right?
-4. You multiply ninety percent three times, and only about seventy-three percent are left.
-5. This number is called pass to the k, and k is the number of trials, here three.
-6. Another number is pass at k: at least one of three is right, and this is almost sure to happen.
-7. An answer about money must be right each time, so look at pass to the k.
+1. At the end of the month, Olivia takes the list with all forty singers.
+2. She compares each line of the list with the account of the choir.
+3. Thirty-eight payments are there, but two are missing.
+4. The two singers use a bank in another country.
+5. Her own test payment did not show this problem, but the full list did.
 
-### 9. The test set is a file
+### 9. The list becomes a test set
 
-**Picture:** The file testset.jsonl with three real lines. The parts of one line: question, fact, source.
+**Picture:** Four pairs: the choir at the left, the bot at the right.
 
-1. One question is not enough, so Olivia writes a test set.
-2. It is a file with twenty-one questions, and each question has one line.
-3. The line holds the question, and the fact that the answer must contain.
-4. It also names the help page where this fact stands.
-5. Some questions have typing errors, and some ask for things that the pages do not cover.
-6. For these, the right answer is: I do not know.
+1. The one test payment is like her three questions: it shows only that something works one time.
+2. The full list is the test set, and she uses the same list after each change.
+3. One line of the list is one question with its score.
+4. And the two missing payments are the wrong answers. She must read them to find the reason.
 
-### 10. The score before the merge
+### 10. You know these pieces
 
-**Picture:** Two bars: old prompt 60 of 63, friendly prompt 46 of 63. Then the football question with both real answers.
+**Picture:** A table with two columns fills: tests for normal code, and the eval.
 
-1. A script asks each question three times, and it looks for the fact in each answer.
-2. With the old prompt, sixty of sixty-three answers pass.
-3. With the friendly prompt, only forty-six pass.
-4. This is the number that Olivia needed before the merge.
-5. One question asks who won a football cup, and the help pages say nothing about it.
-6. The old prompt says: I do not know, but the friendly one often tells the winner.
-7. So she takes her change back, and she merges only the new sentence for the help page.
+1. If you write tests for normal code, you know most of the pieces.
+2. A small check of one answer is like a unit test.
+3. A run of the whole bot, with the real search and the real model, is like an integration test.
+4. And each old bug stays in the set as a case.
 
-### 11. Check the fact, then read
+### 11. Check the fact, not the words
 
-**Picture:** Two real answers. The check looks for two words: not late. The first answer is right and fails. The second has the number 30, passes, and is wrong.
+**Picture:** Two right answers with different words. The exact comparison fails one, the check of the fact passes both.
 
-1. The script is fast, but it can be wrong too.
-2. One check looks for the words: not late.
-3. The bot says the same in a shorter form, so a right answer fails the check.
-4. A second question: I paid ten days late, so does this go into my credit report?
-5. No, only after thirty days, but one answer says yes. It also contains thirty, so it passes.
-6. So allow more than one way to say a fact, and read the answers yourself.
+1. One thing is different.
+2. Do not compare the full text of an answer.
+3. Two days before and two days ahead of are both right, and an exact comparison fails one of them.
+4. Check the one fact that matters.
+5. Run the same questions after each change, and check facts, not exact words.
 
-### 12. A low score can be a plan
+### 12. A low score is a plan
 
-**Picture:** Two boxes of glass: new skills with some open blocks, old skills full. A hard case that always passes moves over. One block falls out of the old skills.
+**Picture:** Two scores: 40 % and 100 %. The low one gets its name.
 
-1. Not each low score is bad news.
-2. A capability eval asks what the bot cannot do well yet, such as a question with two parts.
-3. It starts low on purpose, and it shows you where to improve.
-4. A regression eval asks if the bot still does what it did before, so it stays near one hundred.
-5. When a hard question always passes, it moves into the regression eval.
-6. There, a lower score is a warning.
+1. Olivia now has two scores.
+2. One is forty percent, and one is one hundred percent.
+3. The low one is not the bad news.
+4. The first is a capability eval.
+5. It asks what the bot cannot do well yet, such as a question with two parts.
+6. It starts low on purpose, and it shows her where to improve.
 
-### 13. What you write first
+### 13. A drop is a warning
 
-**Picture:** A time line: questions and rule checks early, the judge late.
+**Picture:** The line of the high score over some changes. It drops one time.
 
-1. You do not need all of this on the first day.
-2. First, write twenty to fifty real questions with known answers.
-3. Then write checks for the rules that your bot must always obey.
-4. It names its source, and it never repeats a card number.
-5. Much later comes a judge: a second model that grades the answers.
-6. Add one only for a mistake that code cannot find.
+1. The second is a regression eval.
+2. It asks if the bot still does what it did before, such as the correct late fee.
+3. It stays near one hundred percent, and any drop is a warning.
+4. When the hard cases always pass, they move into the regression set.
 
-### 14. When you need an eval
+### 14. Which one is bad news?
 
-**Picture:** Three places. Then three questions from top to bottom.
+**Picture:** The benchmarks as a third card. Then the verdict on the two scores.
 
-1. You need this each time when a model writes text in your product: a help bot, a summary, an email.
-2. Three questions tell you how much to do.
-3. Do you only try an idea on your own computer?
-4. Then a vibe check is fine, because nobody else gets the answers.
-5. Will other people use the answers?
-6. Then run your test set before each change of the prompt, the model or the pages.
-7. Can a wrong answer cost money or do harm?
-8. Then run more trials, and expect the right answer each time.
+1. Public benchmarks are a third thing.
+2. They compare models on general tasks, and they do not know your docs or your fees.
+3. A low capability score is a plan.
+4. A drop in the regression score is the bad news.
 
-### 15. Dos and don'ts
+### 15. Tasks and checks come early
 
-**Picture:** Two columns.
+**Picture:** A time line from the first day. Two boxes: tasks, checks with three rules.
 
-1. Some habits keep your score honest.
-2. Run each question more than one time.
-3. Use the messy questions that real people type.
-4. Add each wrong answer from your customers to the test set.
-5. Read twenty to fifty answers after each large change.
-6. Do not test only the questions that you know by heart.
-7. Do not compare the full text of an answer.
-8. Do not merge when an old question fails.
-9. And do not trust a score if nobody reads the answers.
+1. When does Olivia write all this?
+2. Experts disagree, but one order fits both sides.
+3. First, write tasks early: real questions, each with the result that you expect.
+4. Twenty to fifty are enough to start.
+5. Second, write checks early for the rules that the bot promises.
+6. It names its source.
+7. It refuses when the docs are silent.
+8. It never repeats a card number.
 
-### 16. The whole picture, and your turn
+### 16. The judge comes late
 
-**Picture:** The wall one more time: a change comes, all blocks are checked, one fails and stops the merge. Then three steps.
+**Picture:** The same time line. The judge is the third box, after the real failures.
 
-1. Look at the whole picture one more time.
-2. You change the prompt, and the script asks each question again.
-3. One old question fails, so the change does not go live.
-4. You repair it, the wall is complete, and now you merge.
-5. Your turn: collect ten questions, and run each one three times.
-6. Read all thirty answers next to the text that your bot found.
-7. Then write one note for each answer: fine, or what was wrong.
+1. Third, and much later, comes a judge.
+2. A judge is a second model that grades the answers.
+3. Olivia adds one only when she knows a real failure that code cannot catch.
+4. Write tasks and rule checks early, and write judges late.
+
+### 17. Thirty real answers
+
+**Picture:** Ten questions with three runs each fill the file. Messy questions as examples.
+
+1. Both sides agree on the first step, and it needs almost no code.
+2. Read what the bot really says.
+3. Olivia collects ten questions, and she runs each one three times.
+4. All thirty answers go into one file.
+5. Some questions are messy, because real users make typing errors and ask two things at once.
+6. Some ask for things that the docs do not cover.
+
+### 18. Read and write a note
+
+**Picture:** Olivia reads at her desk. At the right one answer beside its text, with her note.
+
+1. Then she reads each answer next to the text that the search found.
+2. For each one, she writes a short note: fine, or what was wrong.
+3. Three runs of one question also show her which answers change.
+4. A useful habit is about thirty minutes, with twenty to fifty answers, after every big change.
+5. Read real answers before you write any code that scores them.
+
+### 19. Three questions are not a test
+
+**Picture:** The five rules one after the other, then the next action.
+
+1. Three good answers are not a test, because they cover three questions, one time each.
+2. A fixed set of questions takes their place, and it runs after every change.
+3. Run each question more than one time.
+4. For money, every trial must be right.
+5. Expect a low score on new skills, and no drop on old ones.
+6. And read the answers before you score them.
+7. Now go to the lab on the page.
+8. Collect thirty or more answers from your bot, and write one note for each.

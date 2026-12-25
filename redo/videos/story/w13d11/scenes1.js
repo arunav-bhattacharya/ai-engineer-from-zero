@@ -1,75 +1,93 @@
-/* Steps 2 to 9 */
+/* Steps 1 to 9: the command that stops, the big folder, the projects, the manifest, the clean folder, the two kitchens. */
 (function () {
-  var k = KIT, S = k.S, t = k.w, v = k.studio, w = k.work, d = k.d3, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, KATE = t.KATE, B = w.B, KP = w.KP, C = k.tokd, L = k.when, GONE = { x: 0, y: 0, o: 0 }, PX = 812, PW = 372;
-  function code(x, y, ww, T, step, first) { return T.map(function (q, i) { return q[0] ? w.src(x + 12, y + i * (step || 34), ww - 24, i + (first || 1), q[0], { on: q[1], now: q[3] || [], wait: q[2] }) : ''; }).join(''); }
-  var FIVE = [['Packages', 'deps'], ['Results', 'results'], ['Tests', 'tests'], ['README', 'docs'], ['Keys', 'secrets']];
-  var cook = function (u, v, o) { return t.put('Cook', u, v, 0, .95, o, t.COOK); };
-  // step 2: one big folder
-  S[2] = function () {
-    var X = 324, W = 860, f = C.f, s = k.person('Zoe', 190, 280, 1.6, { on: 0, now: ['1@zoe', '4@zoe'] });
-    s += w.paper(X, 110, W, 246, 'One big folder: work', '#C9B07F', { on: 2, now: ['2@folder', '3@folder'], wait: '@folder' }) + [['bill helper', 'check.py', 0], ['search', 'search.py', 1], ['old tests', 'starter.py', 2]].map(function (q) { return w.block(X + 24 + q[2] * 278, 194, 256, 56, q[0], d.GIT[0], d.GIT[1], { on: 2, now: [], wait: '@projects' }) + w.txt(X + 152 + q[2] * 278, 290, q[1], { on: 2, wait: '@projects' }, { a: 'middle', c: 'k' }); }).join('') + w.ar('M1032,310 V330 Q1032,336 1026,336 H482 Q476,336 476,330 V312', [476, 300], { on: 3, wait: '@load' }, NAVY, { a: -90 });
-    s += w.ok(X + 20, 396, { on: 4, wait: '@works' }) + w.txt(X + 48, 404, 'It works, with no warning', { on: 4, wait: '@works' }, B) + d.duo(X, 440, W, 'A package from months ago', 'Installed here, and not on any list', { on: 5, now: ['5@packages', '5@forgot'], wait: '@packages' }, '#C79C8C', { c: 'badt' }, { on: 5, wait: '@forgot' });
-    return { s: s };
+  var k = KIT, S = k.S, t = k.w, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, ZOE = t.ZOE, KATE = t.KATE, PX = 812, PW = 372;
+  // a file: a small page and its name
+  var file = t.file = function (x, y, w, s, o, c) { return k.part(t.hl(x, y, w, 46, 10) + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="46" rx="9" fill="' + (c || '#F3F5FA') + '" stroke="#C3CAD8" stroke-width="1.5"/>' + k.page(x + 24, y + 23, .6) + k.text(x + 44, y + 31, s), t.KP(o)); };
+  var NEW = '#F6E9E4', OWN = '#DCE5F4';
+
+  // step 1
+  S[1] = function () {
+    var s = t.desk(ZOE, 250, 532, 1.6, { on: 0, now: ['1@zoe', '5@zoe', '8@zoe'] }, 'Zoe') + t.desk(KATE, 960, 532, 1.6, { on: 0, now: ['1@kate', '2@kate', '7@kate'] }, 'Kate');
+    s += t.card(446, 486, 300, ['Zoe wants a job', 'Kate reviews her work'], { on: 1, off: '8@fault', now: ['1@job'], wait: '@job' }, '#5E9698');
+    s += t.win(620, 112, 564, 230, "The computer of Kate", 'code', { on: 2, now: ['2@copies', '3@stops'], wait: '@copies' }) + t.mono(646, 212, '-m helper.protected_check', { on: 2, wait: '@runs' }) + t.res(646, 232, 'It stops', 0, { on: 3, now: ['3@stops'], wait: '@stops' }) + t.txt(646, 318, 'One file is not there', { on: 4, now: ['4@file'], wait: '@file' }, { s: t.BADT });
+    s += t.win(96, 112, 484, 230, 'The Mac of Zoe', 'code', { on: 6, now: ['6@mac'], wait: '@her' }) + t.txt(122, 212, 'The same project', { on: 6, wait: '@own' }) + t.res(122, 238, 'All tests pass', 1, { on: 6, now: ['6@pass'], wait: '@tests' });
+    s += t.tag('How can Zoe find it first?', 600, 530, { on: 8, now: ['8@find', 9], wait: '@find' });
+    return { s: s, dy: 6 };
   };
+
+  // step 2: the big folder
+  S[2] = function () {
+    var s = t.paper(96, 112, 700, 480, 'One big folder: many lessons', '#8793AC', { on: 0, now: ['3@folder', '4@every'] });
+    s += [['rag/utils.py', 0], ['research/ledger.py', 0], ['protected_starter.py', 1]].map(function (q, i) { return file([122, 122, 480][i], [182, 238, 182][i], [264, 264, 276][i], q[0], { on: 0, now: ['4@file'].concat(q[1] ? ['5@file'] : []) }, q[1] ? NEW : 0); }).join('');
+    s += t.sheet(122, 330, 648, 236, { on: 0, now: ['2@project', '5@project'] }) + t.bt(146, 372, 'Her project: the helper', { on: 0 }) + file(146, 396, 262, 'helper/identity.py', { on: 0 }, OWN) + file(146, 460, 262, 'helper/payments.py', { on: 0 }, OWN) + file(430, 396, 262, 'helper/protected.py', { on: 0 }, OWN);
+    s += t.v(720, 238, 372, { on: 5, wait: '@finds' }, RED) + t.res(430, 466, 'It takes one more file', 0, { on: 5, now: ['5@another'], wait: '@another' });
+    s += t.person(ZOE, 1000, 400, 2.3, { on: 0, off: '7@packages', now: ['1@zoe', '3@she'] }, {}, 'Zoe') + t.paper(830, 112, 354, 320, 'Installed packages', '#A394B8', { on: 7, now: ['7@packages'], wait: '@packages' }) + ['faker', 'pytest', 'rank_bm25'].map(function (q, i) { return t.row(830, 226 + i * 70, 354, q, i < 2 ? 'on the list' : 'forgotten', { on: 7, now: i > 1 ? ['8@forgot'] : [], wait: L(7, '@packages') + 300 + i * 250 }, i > 1 ? { s: t.BADT } : { s: 'font-weight:400' }); }).join('');
+    s += t.tag('Python gives no warning', 1006, 550, { on: 6, now: ['6@warning'], wait: '@warning' });
+    return { s: s, dy: 6 };
+  };
+
+  // step 3: the wrong question
   S[3] = function () {
-    var s = t.hall('Kitchen') + t.put('Cook', 66, 30, 0, .9, { on: 0, now: [] }, Object.assign({ flip: 1 }, t.HELP)) + cook(-34, 14, { on: 0, now: ['2@studio'] }) + t.put('CookCounter', -30, -14, 0, 1.15, { on: 0 }, { items: 1 }, 0, 30) + t.put('CreamSoup', -8, -26, 35, 1.1, { on: 2, now: ['2@soup'], wait: '@soup' }, {}, 0, 14) + t.put('StudioCamera', 64, -40, 0, 1.05, { on: 0, now: ['1@show'] }, {}, 0, 18);
+    var s = t.person(KATE, 180, 400, 2.2, { on: 0, now: ['1@kate', '5@kate'] }, {}, 'Kate') + t.paper(310, 112, 420, 330, 'What Kate has', '#5E9698', { on: 0, now: ['2@only'] });
+    s += file(336, 192, 368, 'The files of the project', { on: 1, now: ['2@files'], wait: 0 }, OWN) + file(336, 262, 368, 'The packages that it names', { on: 2, now: ['2@packages'], wait: '@packages' }, OWN) + t.dash(336, 334, 368, 76, 'protected_starter.py', { on: 2, wait: '@names' });
+    s += t.person(ZOE, 970, 380, 1.9, { on: 0, off: '3@tests' }, { flip: 1 }, 'Zoe') + t.card(770, 122, 414, ['Zoe tests this', 'works next to all her files'], { on: 3, now: ['3@wrong', '4@works'], wait: '@tests' }, RED) + t.no(1150, 170, { on: 3, wait: '@wrong' }) + t.card(770, 276, 414, ['Kate needs this', 'works alone'], { on: 5, now: ['5@alone'], wait: '@needs' }, GREEN) + t.ok(1150, 324, { on: 5, wait: '@alone' });
+    s += t.card(310, 490, 874, ['The trap', 'Your computer can load files that your project does not list'], { on: 6, now: ['6@load'], wait: '@computer' }, '#C9A66B');
+    return { s: s, dy: 6 };
+  };
+
+  // step 4: the projects
+  S[4] = function () {
+    var s = [['The helper', 'bill payments, protected', 'the capstone', 'always first', 3, '@capstone', '4@helper', '#5E9698'], ['Search', 'keyword against hybrid', 'a small project', 'ten minutes to read', 6, '@search', '6@ten', '#8793AC'], ['Research agent', 'with its evidence', 'after its two lessons', 'the third one', 7, '@research', '7@third', '#A394B8']].map(function (q, i) {
+      var x = 96 + i * 372; return t.paper(x, 112, 344, 236, q[0], q[7], { on: q[4], now: [q[4] + q[5], q[6]], wait: q[5] }) + [q[1], q[2]].map(function (w, j) { return t.txt(x + 26, 214 + j * 42, w, { on: q[4], wait: L(q[4], q[5]) + 400 + j * 300 }); }).join('') + t.bt(x + 26, 314, q[3], { on: q[4], wait: L(q[4], q[5]) + 1100 }); }).join('');
+    s += t.desk(ZOE, 640, 340, 2.3, { on: 0, off: '3@capstone', now: ['1@zoe'] }, 'Zoe') + t.desk(ZOE, 640, 524, 1.5, { on: 3, wait: '@capstone', now: ['5@she'] }, 'Zoe') + t.tag('What does she show?', 270, 500, { on: 1, now: ['1@show'], wait: '@chooses' }) + t.tag('Two or three are enough', 1000, 500, { on: 2, now: ['2@enough'], wait: '@two' });
+    return { s: s, dy: 6 };
+  };
+
+  // step 5: the manifest
+  S[5] = function () {
+    var X = 96, W = 640, s = t.paper(X, 112, W, 480, 'The manifest of the helper', '#5E9698', { on: 0, now: ['1@manifest', '6@list'] });
+    s += [['Files', 'helper/identity.py, ...', 2, '@files'], ['Packages', 'faker==40.43.0', 2, '@packages'], ['Command', '-m helper.protected_check', 3, '@commands'], ['Its line', '10 of 10 cases hold', 3, '@line']].map(function (q, i) { var y = 184 + i * 98; return k.part(t.hl(X + 24, y, W - 48, 82) + '<rect x="' + (X + 24) + '" y="' + y + '" width="' + (W - 48) + '" height="82" rx="10" fill="#F3F5FA" stroke="#D5DBE7" stroke-width="1.4"/>' + k.text(X + 46, y + 50, q[0], t.B) + k.mono(X + 190, y + 50, q[1]), { on: q[2], now: [q[2] + q[3]], wait: i ? q[3] : 0, cls: 'keep' }); }).join('');
+    s += t.person(ZOE, 1050, 330, 2.1, { on: 0, now: [] }, { flip: 1 }, 'Zoe') + t.answer(790, 128, ['Extra work?'], { on: 4, now: ['4@extra'], wait: '@extra' });
+    s += t.box(790, 420, 394, 78, 'code', 'A script reads it', { on: 5, now: ['5@script'], wait: '@script' }) + t.h(748, 780, 459, { on: 5, wait: '@read' }) + t.tag('On the list = in the project', 987, 556, { on: 6, now: ['6@project'], wait: '@names' });
+    return { s: s, dy: 6 };
+  };
+
+  // step 6: the clean folder
+  S[6] = function () {
+    var A = 96, B = 724, W = 460, F = ['helper/identity.py', 'helper/payments.py', 'helper/protected.py'], s = t.paper(A, 112, W, 480, 'The Mac of Zoe', '#8793AC', { on: 0, now: ['4@rest'] });
+    s += F.map(function (q, i) { return file(A + 26, 186 + i * 60, 280, q, { on: 0, now: ['2@files'] }, OWN); }).join('') + t.txt(A + 322, 278, 'on the list', { on: 0 }, t.B) + ['protected_starter.py', 'rag/utils.py', 'research/ledger.py'].map(function (q, i) { return file(A + 26, 396 + i * 60, 280, q, { on: 0, now: ['4@rest'] }); }).join('') + t.txt(A + 322, 488, 'not on it', { on: 0 }, { s: t.BADT });
+    s += t.person(KATE, 954, 420, 2.2, { on: 0, off: '2@makes', now: ['1@kate'] }, { flip: 1 }, 'Kate') + t.paper(B, 112, W, 480, 'A new, empty folder', GREEN, { on: 2, now: ['2@empty'], wait: '@makes' });
+    s += F.map(function (q, i) { return file(B + 26, 186 + i * 60, 280, q, { on: 2, wait: L(2, '@copies') + 200 + i * 350 }, OWN); }).join('') + t.h(568, 712, 269, { on: 2, wait: '@copies' }) + t.box(B + 26, 392, W - 52, 74, 'code', 'The project runs here', { on: 3, now: ['3@runs'], wait: '@runs' });
+    s += t.dash(B + 26, 492, W - 52, 76, 'Python cannot see the rest', { on: 4, now: ['4@see'], wait: '@cannot' }) + t.h(712, 568, 530, { on: 4, wait: '@see' }, RED) + t.no(640, 530, { on: 4, wait: '@rest' });
+    return { s: s, dy: 6 };
+  };
+
+  // step 7: the studio
+  var cook = function (u, v, o) { return t.put('Cook', u, v, 0, .95, o, t.COOK); };
+  S[7] = function () {
+    var s = t.hall('Kitchen') + t.put('Cook', 66, 30, 0, .9, { on: 0, now: ['3@helper'] }, Object.assign({ flip: 1 }, t.HELP)) + cook(-34, 14, { on: 0, now: ['2@studio'] }) + t.put('CookCounter', -30, -14, 0, 1.15, { on: 0 }, { items: 1 }, 0, 30) + t.put('CreamSoup', -8, -26, 35, 1.1, { on: 2, now: ['2@dish'], wait: '@dish' }, {}, 0, 14) + t.put('StudioCamera', 64, -40, 0, 1.05, { on: 0, now: ['1@show'] }, {}, 0, 18);
     var a = t.at(-30, -8, 52), h = t.at(66, 30, 74);
-    s += t.pin(200, 118, 'Salt', a, { on: 2, now: ['2@salt', '3@salt'], wait: '@salt' }) + t.pin(640, 128, 'Warm oven', h, { on: 2, now: ['2@oven'], wait: '@oven' });
-    s += t.paper(PX, 112, PW, 290, 'Recipe card: soup', '#C9A66B', { on: 0, now: ['3@card', '4@card'] }) + t.txt(PX + 24, 212, 'Carrots and cream', { on: 0 }) + t.txt(PX + 24, 256, 'Cook for 30 minutes', { on: 0 }) + t.dash(PX + 24, 296, PW - 48, 80, 'Salt?', { on: 3, now: ['3@nobody'], wait: '@nobody' });
-    s += t.person(KATE, 872, 560, 1.35, { on: 4, now: ['4@viewer'], wait: '@viewer' }, {}) + t.bt(930, 470, 'A viewer at home', { on: 4, wait: '@home' }) + t.res(930, 500, 'The soup is bad', 0, { on: 4, now: ['4@bad'], wait: '@bad' });
+    s += t.pin(200, 118, 'Salt', a, { on: 3, now: ['3@salt', '4@salt'], wait: '@salt' }) + t.pin(640, 128, 'Warm oven', h, { on: 3, now: ['3@oven'], wait: '@oven' });
+    s += t.paper(PX, 112, PW, 290, 'Recipe card: soup', '#C9A66B', { on: 0, now: ['4@card'] }) + t.txt(PX + 24, 212, 'Carrots and cream', { on: 0 }) + t.txt(PX + 24, 256, 'Cook for 30 minutes', { on: 0 }) + t.dash(PX + 24, 296, PW - 48, 80, 'Salt?', { on: 4, now: ['4@nobody'], wait: '@nobody' });
+    s += t.person(KATE, 872, 560, 1.35, { on: 5, now: ['5@viewer'], wait: '@viewer' }, {}) + t.bt(930, 470, 'A viewer at home', { on: 5, wait: '@home' }) + t.res(930, 500, 'The dish fails', 0, { on: 5, now: ['5@fails'], wait: '@fails' });
     return { s: s };
   };
 
   // step 8: the empty kitchen
-  S[4] = function () {
-    var s = t.hall('BareKitchen') + cook(-34, 14, { on: 2, now: ['2@cook', '3@he'], wait: '@cook' }) + t.put('CookCounter', -30, -14, 0, 1.15, { on: 0 }, {}, 0, 30) + t.put('Veg', -56, -12, 35, 1.15, { on: 2, now: ['2@things'], wait: '@only' }, {}, 0, 14) + t.put('CreamSoup', -8, -18, 35, 1.1, { on: 2, now: ['2@soup'], wait: '@soup' }, {}, 0, 14) + t.put('Salt', -30, -8, 35, 1.2, { on: 4, now: ['4@salt'], wait: '@salt' }, {}, 0, 12);
+  S[8] = function () {
+    var s = t.hall('BareKitchen') + cook(-34, 14, { on: 2, now: ['2@cook', '4@he'], wait: '@cook' }) + t.put('CookCounter', -30, -14, 0, 1.15, { on: 0 }, {}, 0, 30) + t.put('Veg', -56, -12, 35, 1.15, { on: 2, now: ['2@things'], wait: '@only' }, {}, 0, 14) + t.put('CreamSoup', -8, -18, 35, 1.1, { on: 3, now: ['3@dish'], wait: '@dish' }, {}, 0, 14) + t.put('Salt', -30, -8, 35, 1.2, { on: 5, now: ['5@salt'], wait: '@salt' }, {}, 0, 12);
     s += t.pin(640, 128, 'Nothing here', t.at(20, 60, 34), { on: 1, now: ['1@empty'], wait: '@empty' });
-    s += t.paper(PX, 112, PW, 290, 'Recipe card: soup', '#C9A66B', { on: 0, now: ['2@card'] }) + t.txt(PX + 24, 212, 'Carrots and cream', { on: 0 }) + t.txt(PX + 24, 256, 'Cook for 30 minutes', { on: 0 }) + t.res(PX + 24, 310, 'Add one spoon of salt', 1, { on: 4, now: ['4@writes'], wait: '@writes' });
-    s += t.res(PX + 24, 440, 'The soup has no salt', 0, { on: 3, now: ['3@salt'], wait: '@no' }) + t.card(PX, 508, PW, ['He finds the fault', 'before a viewer does'], { on: 3, now: ['3@fault'], wait: '@sees' }, GREEN);
+    s += t.paper(PX, 112, PW, 290, 'Recipe card: soup', '#C9A66B', { on: 0, now: ['2@card'] }) + t.txt(PX + 24, 212, 'Carrots and cream', { on: 0 }) + t.txt(PX + 24, 256, 'Cook for 30 minutes', { on: 0 }) + t.res(PX + 24, 310, 'Add one spoon of salt', 1, { on: 5, now: ['5@writes'], wait: '@writes' });
+    s += t.res(PX + 24, 440, 'The dish has no salt', 0, { on: 3, now: ['3@salt'], wait: '@no' }) + t.card(PX, 508, PW, ['He finds the fault', 'before a viewer does'], { on: 4, now: ['4@fault'], wait: '@sees' }, GREEN);
     return { s: s };
   };
 
-  // step 5: the pairs
-  S[5] = function () {
-    return { s: d.table(96, 104, 1088, [132, 560], ['On television', 'In the project'], [
-      [['The studio', 1, '@studio'], ['The computer of Zoe', 1, '@computer']], [['The recipe card', 2, '@card'], ['The manifest: all that it needs', 2, '@list']], [['The empty kitchen', 3, '@kitchen'], ['The clean folder', 3, '@clean']],
-      [['The viewer', 3, '@viewer'], ['Kate', 3, '@kate']], [['No salt: still on the table', 4, '@soup'], ['No file: the program stops', 4, '@file']]], { H: 86, HD: 58 }) };
-  };
-
-  // step 6: which projects
-  S[6] = function () {
-    var s = '', M = [['a', 'Bill helper', 'the largest one', 'sky', 2, '@first', 260, 250], ['b', 'Search', 'a 10-minute read', 'mint', 3, '@small', 640, 270], ['c', 'Research', 'when it is finished', 'slate', 4, '@third', 1010, 290]], H = [150, 120, 90], pos = function (i) { return { x: M[i][6], y: M[i][7], z: 60, rx: -12, ry: 8 - i * 8 }; };
-    s += w.tag('Two or three are enough', 640, 130, { on: 1, now: ['1@enough'], wait: '@two' }) + v.scene(M.map(function (m) { return v.shade('p6s' + m[0], 280, 50, .14); }).join('') + M.map(function (m, i) { return v.solid('p6' + m[0], m[1], 310 - i * 16, H[i] + 20, m[3], { d: 70, fs: 47, r: 24, sub: m[2] }); }).join(''), { on: 0 }, 'p6z', [2600, '50% 38%']);
-    s += [['1', 'Always first', 260, 2, '@first'], ['2', 'Small and quick', 640, 3, '@small'], ['3', 'It can wait', 1010, 4, '@wait']].map(function (q) { return d.num(q[2] - 90, 424, q[0], { on: q[3], now: [q[3] + q[4]], wait: q[4] }) + w.txt(q[2] - 60, 432, q[1], { on: q[3], wait: q[4] }); }).join('') + w.tag('Each one runs alone', 640, 530, { on: 5, now: ['5@alone'], wait: '@alone' });
-    function rest(n) { M.forEach(function (m, i) { v.move('p6s' + m[0], false, [[0, n >= m[4] ? { x: m[6], y: 366, z: -80 } : GONE]]); v.move('p6' + m[0], false, [[0, n >= m[4] ? pos(i) : GONE]]); }); }
-    var go = { 0: function () { rest(0); }, 1: function () { rest(1); }, 5: function () { rest(5); } };
-    M.forEach(function (m, i) { go[m[4]] = function (mv) { rest(m[4]); if (mv) v.move('p6' + m[0], true, v.drop(pos(i), L(m[4], m[5], 0), 660, 150)); }; });
-    return { s: s, go: go };
-  };
-
-  // step 7: the manifest
-  S[7] = function () {
-    var X = 96, W = 700, q = C.s, T = [['{ ' + q('"title"') + ': ' + q('"Search"') + ',', 1, '@manifest'], ['  ' + q('"files"') + ': [' + q('"search.py"') + ', ' + q('"test_search.py"') + '],', 2, '@files', ['2@files']], ['  ' + q('"deps"') + ': [' + q('"pytest&gt;=9.0"') + '],', 2, '@packages', ['2@packages']], ['  ' + q('"results"') + ': [{', 3, '@command', ['3@command']], ['    ' + q('"cmd"') + ': ' + q('"-m search"') + ',', 3, '@command', ['3@command']], ['    ' + q('"expect"') + ': ' + q('"recall@2 8/8"') + ' }],', 3, '@line', ['3@line']], ['  ' + q('"tests"') + ': ' + q('"-m pytest"') + ' }', 4, '@tests', ['4@tests']]];
-    return { s: w.ide(X, 110, W, 360, 'projects.json', { on: 1, wait: '@manifest' }, 'JSON') + code(X, 190, W, T, 38) + w.note(X, 506, 'Shortened from the file of the lesson', { on: 1, wait: '@manifest' })
-      + d.duo(824, 110, 360, 'Files, packages', 'With their versions', { on: 2, now: ['2@files', '2@packages'], wait: '@files' }, '#8DA3C4', { c: 'k' }, { on: 2, wait: '@versions' }) + d.duo(824, 222, 360, 'A result', 'Command, and its line', { on: 3, now: ['3@result'], wait: '@result' }, '#C9B07F', { c: 'k' }, { on: 3, wait: '@line' }) + d.duo(824, 334, 360, 'The tests', 'The same as at home', { on: 4, now: ['4@tests'], wait: '@tests' }, '#7FA487', { c: 'k' }, { on: 4, wait: '@tests' })
-      + w.tag('Not in the manifest? Not a part of the project', 640, 576, { on: 5, now: ['5@project', '5@other'], wait: '@names' }) };
-  };
-
-  // step 8: the clean folder; the files go in, the rest stays outside
-  S[8] = function () {
-    var s = '', P = { x: 820, y: 262, rx: -12, ry: -8 }, F = [['a', 'helper.py', 'sky', 0], ['b', 'check.py', 'sky', 1], ['c', 'README', 'sky', 2]], from = function (i) { return { x: 236, y: 170 + i * 74, z: 30, rx: -8, ry: 10 }; }, to = function (i) { return v.on(P, { x: -190 + i * 190, y: 6, z: -28 }); }, OUT = { x: 236, y: 400, z: 0, rx: -8, ry: 10 };
-    s += w.txt(236, 120, 'The computer of Zoe', { on: 0 }, { a: 'middle', s: 'font-weight:650' }) + w.txt(820, 120, 'The clean folder', { on: 2, wait: '@folder' }, { a: 'middle', s: 'font-weight:650' });
-    s += v.scene(v.shade('e8f', 560, 70, .14) + v.glass('e8w', 640, 200, '', { d: 92, r: 34, e: 10 }) + F.map(function (f) { return v.solid('e8g' + f[0], f[1], 190, 56, f[2], { d: 32, fs: 28, r: 14 }); }).join('') + F.map(function (f) { return v.solid('e8' + f[0], f[1], 178, 80, f[2], { d: 40, fs: 28, r: 16 }); }).join('') + v.solid('e8o', 'starter.py', 200, 60, 'clay', { d: 34, fs: 28, r: 14, sub: 'not listed' }), { on: 0 }, 'e8z', [2600, '50% 40%']);
-    s += w.tag('python -S: do not look in the big folder', 820, 406, { on: 3, now: ['3@option', '3@look'], wait: '@option' }) + FIVE.map(function (q, i) { return w.block(96 + i * 222, 456, 200, 56, q[0], d.LOC[0], d.LOC[1], { on: 4, now: ['4' + ['@packages', '@results', '@tests', '@readme', '@keys'][i]], wait: ['@packages', '@results', '@tests', '@readme', '@keys'][i] }); }).join('') + w.tag('It stops here, and not for Kate', 640, 570, { on: 5, now: ['5@stops', '5@kate'], wait: '@stops' });
-    function rest(n) { v.move('e8f', false, [[0, n > 1 ? { x: P.x, y: 372, z: -80 } : GONE]]); v.move('e8w', false, [[0, n > 1 ? P : Object.assign({}, P, { s: .001 })]]); F.forEach(function (f, i) { v.move('e8g' + f[0], false, [[0, from(i)]]); v.move('e8' + f[0], false, [[0, n > 1 ? to(i) : GONE]]); }); v.move('e8o', false, [[0, OUT]]); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (mv) { rest(2); if (mv) { var e = L(2, '@new', 0), a = Math.max(e + 900, L(2, '@copies', 0)); v.move('e8w', true, [[0, Object.assign({}, P, { s: .001 })], [e, Object.assign({}, P, { s: .001 }), v.OUT], [e + 620, P]]); F.forEach(function (f, i) { v.move('e8' + f[0], true, [[0, Object.assign({}, from(i), { o: 0 })], [a + i * 260, Object.assign({}, from(i), { z: 60 }), v.IO], [a + 1000 + i * 260, to(i)]]); }); } }, 3: function () { rest(3); }, 4: function () { rest(4); }, 5: function () { rest(5); } } };
-  };
-
-  // step 9: the first run
+  // step 9: the names
   S[9] = function () {
-    var X = 324, W = 860, s = k.person('Zoe', 190, 280, 1.6, { on: 0, now: ['1@zoe', '3@her'] }), c = function (y, l, o, bad) { return w.cmd(X + 12, y, W - 24, l, o, bad); };
-    s += w.term(X, 110, W, 300, 'Terminal', { on: 0 }) + c(184, '$ uv run python -m portfolio.check helper', { on: 1, now: ['1@runs'], wait: '@runs' }) + c(226, '  deps     ok', { on: 2, now: ['2@packages'], wait: '@packages' }) + c(262, '  results  ok', { on: 2, now: ['2@results'], wait: '@results' }) + c(298, '  tests    FAIL', { on: 2, now: ['2@tests', '2@fails'], wait: '@tests' }, 1) + c(334, '           1 failed, 13 passed', { on: 2, now: ['2@thirteen', '2@fails'], wait: '@thirteen' }, 1) + w.note(1184, 440, 'Real run, shortened', { on: 2, wait: '@packages' }, 'end');
-    s += d.duo(X, 460, 418, 'On her computer', '14 of 14 pass', { on: 3, now: ['3@fourteen'], wait: '@computer' }, '#7FA487', { c: 'k' }, { on: 3, wait: '@fourteen' }) + d.duo(X + 442, 460, 418, 'One file is not listed', 'protected_starter.py', { on: 4, now: ['4@file', '5@starter'], wait: '@file' }, '#C79C8C', { c: 'badt' }, { on: 5, wait: '@starter' });
+    var s = t.hall('BareKitchen') + cook(-34, 14, { on: 0 }) + t.put('CookCounter', -30, -14, 0, 1.15, { on: 0 }, {}, 0, 30) + t.put('Veg', -56, -12, 35, 1.15, { on: 0 }, {}, 0, 14) + t.put('CreamSoup', -8, -18, 35, 1.1, { on: 0, now: ['6@dish'] }, {}, 0, 14);
+    s += t.pin(640, 128, 'Clean folder', t.at(20, 60, 34), { on: 3, now: ['3@clean'], wait: '@clean' }) + t.pin(200, 606, 'The project', t.at(-56, -18, 34), { on: 2, now: ['2@manifest'], wait: '@manifest' });
+    s += [['Studio', "Zoe's Mac", 1, '@mac'], ['Recipe card', 'manifest', 2, '@manifest'], ['Empty kitchen', 'clean folder', 3, '@clean'], ['Viewer', 'Kate', 4, '@kate']].map(function (q, j) { var y = 112 + j * 72; return k.part(t.hl(PX, y, PW, 58) + '<rect class="sheet" x="' + PX + '" y="' + y + '" width="' + PW + '" height="58" rx="10"/>' + k.text(PX + 20, y + 37, q[0]), { on: 0, now: [q[2] + q[3]], cls: 'keep' }) + t.txt(PX + PW - 20, y + 37, q[1], { on: q[2], wait: q[3] }, { a: 'end', s: t.bold }); }).join('');
+    s += t.paper(PX, 414, PW, 190, 'One thing is different', '#C9A66B', { on: 5, now: ['5@different'], wait: '@different' }) + t.txt(PX + 24, 514, 'Dish: comes to the table', { on: 6, wait: '@comes' }) + t.txt(PX + 24, 562, 'Program: stops at once', { on: 6, wait: '@stops' }, { s: t.BADT });
     return { s: s };
   };
 })();

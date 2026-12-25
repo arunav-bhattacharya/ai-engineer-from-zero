@@ -1,219 +1,206 @@
 # Harness, loop and graph: storyboard
 
-**Claim:** Write down what done means, add one part around the model at a time, and test your check on answers that a person marked.
+**Claim:** Write what done means, add one layer at a time, and test your checker on answers that a person judged.
 
-**The idea:** The agent of a bill app gives the right amount and the wrong company, and the check says yes. Helen builds the agent again in order: a contract, a harness, a loop, a graph and a gate, and she tests the check itself. The comparison comes one time: a cake shop with an order form.
+**The idea:** The assistant of Emma's bill app gives the right amount and the wrong company, and the automatic check says yes. A cake shop has the same problem with a wedding cake for Emma's café. It starts with an order form, and then it adds one layer at a time: a kitchen, a helper who sends a wrong cake back, a fixed order of people, and the look of the owner. The helper also makes mistakes, so the owner tests the helper on ten cakes that he already judged.
 
 | Real thing | In the story |
 |---|---|
-| The order form | The run contract |
-| The kitchen | The harness |
-| The helper who sends a cake back | The loop |
-| Baker, decorator, packer | The graph |
+| The model | The baker |
+| The run contract | The order form |
+| The harness: tools, limits, permissions | The kitchen: oven, timer, closed box with nuts |
+| The check and the loop | The helper, who compares the cake with the form and sends a wrong one back |
+| The graph | The fixed order: baker, decorator, packer |
+| The approval gate | The look of the owner at each wedding cake |
+| A right field and a wrong sentence | Three ticks on the form, and the words Happy birthday on a wedding cake |
+| The labeled answers | Ten photos of cakes that the owner already judged |
 
 ## Where the comparison stops
 
-1. The cake shop is in step 3, and step 4 gives each part its place. All other steps show software.
-2. A finished cake stays the same, but a model writes a new answer in each run.
-3. The bills and payments are example data. The three names harness, loop and graph are a way to look at agents, not a standard.
+1. A finished cake stays the same, but a model writes a new answer in each run. Step 14 says it.
+2. The words of the vendors, the 1,000 simulated runs, the threshold of the judge and the method for 100 labels are only in the lesson.
+3. The bills and payments are example data of the course. The five numbers of the helper are example numbers. All other numbers are from the lesson and its lab.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right amount, the wrong company |  | 37 s |
-| 2 | Where to start? |  | 27 s |
-| 3 | A cake for a wedding |  | 28 s |
-| 4 | What each part means |  | 22 s |
-| 5 | Write down what done means |  | 23 s |
-| 6 | Three ways to end |  | 24 s |
-| 7 | The harness runs one attempt |  | 33 s |
-| 8 | The loop acts after each attempt |  | 27 s |
-| 9 | What the loop hides |  | 32 s |
-| 10 | The graph puts steps in order |  | 30 s |
-| 11 | One layer at a time |  | 31 s |
-| 12 | Test the check itself |  | 31 s |
-| 13 | Now read the sentence |  | 39 s |
-| 14 | Which part do you need? |  | 25 s |
-| 15 | Dos and don’ts |  | 39 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | The right amount, the wrong company | Software | 25 s |
+| 2 | A cake for a wedding | Cake shop | 27 s |
+| 3 | The run contract | Both | 31 s |
+| 4 | The kitchen is the harness | Both | 27 s |
+| 5 | The loop | Cake shop | 28 s |
+| 6 | The same loop in the app | Software | 25 s |
+| 7 | Why the form comes first | Both | 30 s |
+| 8 | A fixed order: the graph | Both | 33 s |
+| 9 | The last look | Both | 22 s |
+| 10 | One layer at a time | Flat | 28 s |
+| 11 | Happy birthday | Both | 33 s |
+| 12 | Ten photos | Both | 25 s |
+| 13 | Forty answers | Flat | 29 s |
+| 14 | A second checker | Flat | 31 s |
+| 15 | Try it | Both | 22 s |
 
-Total: about 7:55.
+Total: about 6:55.
 
 ### 1. The right amount, the wrong company
 
-**Picture:** A customer with a phone. At the right, a floor: the answer of the agent as a block, a gate with the check, and two boxes at the end: Metro Water and City Power. The gate turns green, and the money block goes to City Power. At the name of the topic, three solid layers come together around the model.
+**Picture:** Emma with her phone and the chat. The answer says City Power. At the right the bill of Metro Water, and the automatic check with its ticks.
 
-1. A customer asks your app: did my payment for the water go through?
-2. The agent answers: it failed, so pay forty-one dollars and seventy-five cents to City Power.
-3. Your check looks at the format, the status, the amount and the sources.
-4. All four are correct, so the check says yes, and the customer sees the answer.
-5. But this water comes from Metro Water, so the money goes to the wrong company.
-6. In this lesson, you build an agent from three parts: a harness, a loop and a graph.
-7. You write down what done means, add one part at a time, and test the check itself.
+1. Emma pays the water bill of her café with an app, and she asks its assistant about it.
+2. Did my payment go through, and how much do I still owe?
+3. The assistant says: it failed, so pay forty-one dollars and seventy-five cents to City Power.
+4. The amount is right, but this bill comes from Metro Water.
+5. The app checks each answer before Emma sees it, and this check said yes.
 
-### 2. Where to start?
+### 2. A cake for a wedding
 
-**Picture:** Helen at the left. Her parts as solid blocks: the model, two tools, the check. Under them, the open question.
+**Picture:** The cake shop: the kitchen, the owner, and later the baker. Emma orders. At the right the order form fills line by line.
 
-1. Helen is a developer, and she finds this answer in the log of her app.
-2. Her agent is a model, together with the code around it.
-3. The code gives the model two tools: one reads a payment, and one reads a bill.
-4. Then a check in code reads the answer, before the customer sees it.
-5. But nobody wrote down what a correct answer is.
-6. So where does Helen start, and which part comes next?
+1. How do you build an app that stops such an answer?
+2. A cake shop has the same problem, because a wrong cake must not leave the shop.
+3. Emma orders a wedding cake there, for a party in her café.
+4. The owner does not start with the oven. He starts with an order form.
+5. Three layers, the names Lucy and Paul, and no nuts.
+6. Now the baker knows when this cake is done.
 
-### 3. A cake for a wedding
+### 3. The run contract
 
-**Picture:** The cake shop with the kitchen, the baker, the helper, the decorator and the packer. At the right, the order form with three lines.
+**Picture:** At the left the baker and the order form with their real names. At the right the real contract in code, line by line.
 
-1. A cake shop has the same problem, because a wrong cake must not leave the shop.
-2. So the owner writes an order form first: three layers, two names, and no nuts.
-3. The baker has a kitchen, with an oven, a timer, and a closed box for the nuts.
-4. A helper compares each cake with the form, and sends a wrong one back.
-5. Then the cake goes to the decorator, and after that to the packer, always in this order.
+1. In the app, the model is the baker, because it makes the answer.
+2. The order form is the run contract, and a run is the work on one question.
+3. Your code reads this contract before the model starts.
+4. The task tells the model what to write about each payment.
+5. Required is the list of checks that each answer must pass.
+6. Forbidden are the steps that the app must not take, such as a new payment.
+7. And the limits stop the run after three attempts.
 
-### 4. What each part means
+### 4. The kitchen is the harness
 
-**Picture:** A table with four rows: in the cake shop, in your app.
+**Picture:** The kitchen with the oven, the timer and a closed box with nuts. At the right the same three things in the app, inside one frame: the harness.
 
-1. The order form is the run contract: it says what done means for one task.
-2. The kitchen is the harness: the tools and the limits around the model.
-3. The helper is the loop: it checks each attempt, and it asks for a repair.
-4. And the fixed order is the graph: a step waits for the result of the step before.
+1. The baker also needs a kitchen, and the owner sets it up.
+2. The oven does the work that no hand can do.
+3. The timer says when to stop.
+4. And for this cake, the nuts stay in a closed box.
+5. The app has a kitchen too: the code around the model.
+6. This code gives the model its tools, sets the limits, and closes what is not allowed.
+7. Its name is the harness.
 
-### 5. Write down what done means
+### 5. The loop
 
-**Picture:** The real contract in the editor. At the right, what each line means.
+**Picture:** First the owner finds two faults: a cake with two layers, and a cake with nuts. Then the helper gets the order form. The cake with two layers goes back to the baker, and comes again with three. A round arrow joins the two.
 
-1. Helen starts with the contract, before she writes any other code.
-2. The task says what the answer must tell the customer.
-3. The required checks say when the answer is done.
-4. Some steps are forbidden, such as a new payment.
-5. The limits stop the work after three attempts.
-6. Her code reads the contract first, so the model cannot change what done means.
+1. At first the owner looks at each cake himself, and he finds two faults: too few layers, and nuts.
+2. So he gives the order form to a helper, who looks for these faults.
+3. This cake has two layers, but the form says three.
+4. The helper sends it back, with a note: one layer is missing.
+5. The baker adds the layer, and the helper looks again.
+6. Bake, compare, send back, and bake again: this is a loop.
 
-### 6. Three ways to end
+### 6. The same loop in the app
 
-**Picture:** One solid block for the run, and three places for its end: accepted, blocked, exhausted. Under each one, a real output line.
+**Picture:** The output of the lab: attempt 1 with its message, attempt 2 with all checks. Under it the same round trip: model, check, message back.
 
-1. With this contract, each run ends in one of three ways.
-2. Accepted means that the answer passed all the checks.
-3. Blocked means that something is missing, such as a payment that no tool knows.
-4. Exhausted means that all three attempts are used, and the last answer still fails a check.
-5. A person looks at the last two, so a rejected answer never goes to the customer.
-
-### 7. The harness runs one attempt
-
-**Picture:** A tray of glass around the model with three tools results that come in. The payment tool stands outside, closed.
-
-1. Now the first part around the model: the harness, the code that runs one attempt.
-2. It calls the tools, and it puts their results into the text for the model.
-3. Here the question is about two payments: the first one went through, and the second one failed.
-4. So the harness also reads the open bill, and this bill names the company: Metro Water.
-5. Now the model has the correct name, but it can still write a wrong one.
-6. And the tool that pays is not in the list, so the model cannot call it.
-
-### 8. The loop acts after each attempt
-
-**Picture:** A ring of three blocks: write, check, send back. Under it, the real output of the run with two attempts.
-
-1. The second part is the loop, and it acts after each attempt.
-2. The first answer names only one of the two payments.
-3. The check is a function in her code, and it compares the answer with the contract.
-4. It finds the fault, and the loop sends its message back to the model.
+1. This is the loop in the app, with a question about two payments.
+2. The first answer names only one of them.
+3. The check compares this answer with the contract, and it finds the fault.
+4. The loop sends the message of the check back to the model.
 5. The second answer names both payments, and all checks pass.
-6. Without a good answer, the loop stops after the third attempt.
+6. Without a good answer, the loop stops after three attempts.
 
-### 9. What the loop hides
+### 7. Why the form comes first
 
-**Picture:** Two rows of ten solid tiles: the prompt without the names of the sources, the prompt with them. A clay tile is a run with wrong sources.
+**Picture:** A baker without a form. Then three real runs without the contract in the prompt, and three real runs with it.
 
-1. A loop can also hide a fault, because it repairs the same thing again and again.
-2. Each answer must name its sources, and the contract permits only two names.
-3. In one version, our prompt did not tell the model these names.
-4. In ten of ten runs, the sources were wrong, and each repair cost one more attempt.
-5. Then we put the names into the prompt, and this fault came in zero of ten runs.
-6. Do you see the same message again and again? Then repair the prompt, and not each answer.
+1. What if the baker never sees the order form? Then the helper sends back cake after cake.
+2. An answer must name its sources, and in our first version the model did not know their names.
+3. So the model invented names, and only one of three runs gave an accepted answer.
+4. Then we put the contract into the prompt, the text that the model reads.
+5. Now all three runs passed at the first attempt.
+6. The loop found the fault, but the repair was in the contract.
 
-### 10. The graph puts steps in order
+### 8. A fixed order: the graph
 
-**Picture:** Three solid blocks with arrows: read the payment, read the bill, write the answer. The results move along the arrows.
+**Picture:** The shop with a baker, a decorator and a packer. At the right three boxes with arrows, and then the steps of the app in the same boxes.
 
-1. The third part is the graph: the steps, and the order between them.
-2. Read the payment, read the bill, and then write the answer.
-3. Each box is a step, and each arrow brings a result to the next step.
-4. A step starts only when it has all the results that it needs.
-5. But each new box is one more place for a fault, so give each box its own small contract.
-6. And many agents need no graph, because one box with a loop is enough.
+1. Soon the shop has many orders, and one person cannot do all the work.
+2. So a decorator writes the words on the cake, and a packer puts it into a box.
+3. The decorator waits for the baker, and the packer waits for the decorator.
+4. Draw each person as a box, and each wait as an arrow: this is a graph.
+5. In the app, each box is one step, and each arrow is a result that the next step needs.
+6. More boxes are also more places for a fault, so the graph comes after the loop.
 
-### 11. One layer at a time
+### 9. The last look
 
-**Picture:** Five solid layers, one on the other: contract, checks, loop, graph, gate. Next to each layer, the reason.
+**Picture:** The owner in front of the wedding cake at the door. At the right the app asks a person before a payment.
 
-1. So in which order do you build all this?
-2. First comes one task with its contract, and then the checks for the faults that you really saw.
-3. The loop is third, because it needs the message of a check.
-4. Then comes the graph, but only if one step must wait for another one.
-5. The last layer is a gate: a person says yes, at the place where a fault is expensive.
-6. This order is advice from people who build agents, and we found no study that tested it.
+1. A birthday cake with a fault is a small loss.
+2. But a wedding has only one day, so the owner looks at each wedding cake himself.
+3. In the app, this is an approval gate: a person says yes before the next step.
+4. The time of a person is expensive, so put a gate only where a fault costs a lot.
 
-### 12. Test the check itself
+### 10. One layer at a time
 
-**Picture:** Two trays of glass with twenty tiles each: good answers, bad answers. The tiles that the check judged wrongly turn to clay.
+**Picture:** Five layers, one on the other like a cake: contract, checks, loop, graph, gate. Each one comes in at its word.
 
-1. But why did the check say yes to the wrong company?
-2. Helen tests it with forty answers that a person marked: twenty good ones and twenty bad ones.
-3. The check accepted fourteen good answers, and it stopped six, only because of their format.
-4. It stopped eight bad answers, but the other twelve passed.
-5. An answer has fields, such as the status and the amount, and it has a sentence for the customer.
-6. The check reads the fields, but in these twelve, the fault is in the sentence.
+1. So the app grows like a cake, one layer on the other.
+2. First comes one question with its contract, and then the checks.
+3. The loop needs the message of a check, so it comes third.
+4. Then comes the graph, and the gate is the last one.
+5. Add a new layer only when the layer under it works with real questions.
+6. This order is advice from people who build agents. We found no study that tested it.
 
-### 13. Now read the sentence
+### 11. Happy birthday
 
-**Picture:** The twelve bad answers with a fault in the sentence as solid tiles. A small check in code stops three. A second model, the judge, reads the rest.
+**Picture:** The large wedding cake with the words Happy birthday. The form with three ticks. Then a good cake with the names in the other order, and a cross.
 
-1. So Helen adds a small check in code, and this one reads the sentence.
-2. Each company, amount and date in it must come from the results of the tools.
-3. It stops three of the twelve, also our City Power answer, and it stops no good one.
-4. For the other faults, she needs a reader that understands text: a judge, a second model.
-5. In three runs, the first check and the judge together stopped fifteen to nineteen of twenty.
-6. So some bad answers still passed, and at most thirteen of the twenty good ones were accepted.
-7. So each check has a price, and you want to know both numbers before you trust it.
+1. But the check of the app said yes to the wrong company. How can this happen?
+2. The helper makes the same mistake with the cake for Emma.
+3. Three layers, the right names, no nuts: each line of the form gets a tick.
+4. But the cake says happy birthday, and the form has no line about these words.
+5. The helper also stops a good cake, only because it says Paul and Lucy, and not Lucy and Paul.
+6. So a checker makes two kinds of mistakes: a bad one passes, and a good one stops.
 
-### 14. Which part do you need?
+### 12. Ten photos
 
-**Picture:** Three rows as a decision: tools, faults that the model can repair, steps that wait.
+**Picture:** Ten photos of cakes in two rows, five good and five bad. The helper puts a tick or a cross on each one. Then two numbers.
 
-1. Not each app needs all three parts, so ask three questions.
-2. Does the model use tools?
-3. Then you need a harness, with a limit for each call.
-4. Does your check find faults that the model can repair?
-5. Then you need a loop, with a fixed number of attempts.
-6. Must one step wait for the result of another one?
-7. Then you need a graph.
+1. So the owner must test the helper, and he uses old cakes for this test.
+2. The shop has photos of its cakes, and he takes ten of them.
+3. He already judged these cakes: five are good, and five are bad.
+4. The helper sees each photo with its form, but not the answer of the owner.
+5. Then the owner counts two numbers: good cakes that pass, and bad cakes that stop.
 
-### 15. Dos and don’ts
+### 13. Forty answers
 
-**Picture:** Two cards with a list each.
+**Picture:** Forty small cards in two groups, twenty good and twenty bad. The rules sort them. A real good answer that stopped, and the real bad one that passed.
 
-1. Do these four things.
-2. Write the contract before the first run, because later you only see what you got.
-3. Test each layer with real questions before you add the next one.
-4. Keep the message of each failed check, because it shows you which part to repair.
-5. Mark some answers by hand, and test your check with them.
-6. And do not do these three things.
-7. Do not start with the graph, because then you cannot find the step with the fault.
-8. Do not let a loop run without an end, because each attempt costs money.
-9. Do not think that accepted means true, because it only means that your checks passed.
+1. We tested the check of our app in the same way, with forty answers.
+2. First we judged each answer by hand: twenty are good, and twenty are bad.
+3. The check passed fourteen good answers, and it stopped six, only because of their format.
+4. It stopped eight bad answers, but twelve bad ones passed.
+5. Each of the twelve has the right fields and a wrong sentence, such as pay City Power.
+6. This check reads the fields, but it does not read the sentence.
 
-### 16. The whole picture, and your turn
+### 14. A second checker
 
-**Picture:** The full path as solid blocks: contract, harness, check and loop, graph. Under it, one task for the project of the viewer.
+**Picture:** Three pairs of bars: the rules, the judge, and both together. Good answers that pass, bad answers that stop.
 
-1. So the wrong company from the start does not pass now, because a check reads the sentence.
-2. The contract says what done means, and the harness runs one attempt.
-3. The loop repairs what the check finds, and the graph puts the steps in order.
-4. Now take ten answers of your own app.
-5. Mark each one good or bad, and write down one reason.
-6. Give the same ten to your check, and count its mistakes of both kinds.
+1. So we added a judge: a model that reads the full answer and gives it a grade.
+2. The judge alone stopped only ten of the twenty bad answers.
+3. The first check and the judge together stopped fourteen, but six bad ones still passed.
+4. And they let only thirteen good answers pass, so each new check has a price.
+5. One thing is different from the cake shop. A finished cake stays the same.
+6. But a model writes something new in each run, so test it more than one time.
+
+### 15. Try it
+
+**Picture:** A list with four things to do. At the right the wedding cake with the right words, and the form with its ticks.
+
+1. Write down what done means before the first run.
+2. Add one layer, and test it with real questions before you add the next one.
+3. Take ten answers of your app, and mark each one good or bad, with a reason.
+4. Give the same ten to your checker, and count both kinds of mistakes.
+5. Trust the checker only after this test.

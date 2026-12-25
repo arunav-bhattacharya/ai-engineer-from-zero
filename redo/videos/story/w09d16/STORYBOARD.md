@@ -1,204 +1,212 @@
-# Graph repair: fix one step, keep the rest: storyboard
+# Fix one branch, keep the rest: storyboard
 
 **Claim:** When one step is wrong, run only that step and the steps that use it, then check again.
 
-**The idea:** A bill app gives an old rule to a customer. Alice, the developer, finds one bad step of six in the trace. The comparison comes one time: the plans of a house, where only one sheet, the set and the check are new. After it, only the work of Alice: the graph, the stale steps, the key of a result, the same rule in a Gradle build, a real run, what LangGraph runs again, a pass with hashes, a merge step, the test and the pull request.
+**The idea:** A helper in the bill app of Sam answers a question in six steps, and one step used an old source. In the plans for Sam's second bathroom, the city finds one thin water pipe. Only the water sheet, the full set and the check are done again, because each sheet has a version in its corner. In the app, code makes this version: a hash of all that a step reads.
 
 | Real thing | In the story |
 |---|---|
-| The result of a step | One sheet of the plans |
-| The memo from three branches | The full set of plans |
+| One step of the graph | One sheet of the plans |
+| The key of a step | The version in the corner |
+| The memo from the three branches | The full set of plans |
 | The check of the memo | The clerk at the city office |
+| The pass with its hashes | The stamp with the version that the clerk read |
+| The merge step | The architect, who makes the set |
 | The cache with good results | The drawer with the finished sheets |
 
 ## Where the comparison stops
 
-1. A person sees that a sheet is new. Code cannot see it, so it needs a key for each result: step 6.
-2. The full new run of LangGraph has no partner in the plans, so step 9 shows it on the graph.
-3. The question and the fee are example data. The runs of the lab, of LangGraph and of Gradle are real.
+1. A person can forget to write a new version, but a hash comes from the text itself. Step 15 says it.
+2. The fork of LangGraph, which runs five steps again, has no place in the plans. Step 10 shows it on the flat graph.
+3. The question is example data of the course. The runs are real runs of the lab and of qwen3.5:4b.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One old fact in the answer |  | 35 s |
-| 2 | Six steps for one answer |  | 29 s |
-| 3 | The steps are a graph |  | 21 s |
-| 4 | One thin pipe |  | 31 s |
-| 5 | Follow the arrows |  | 28 s |
-| 6 | A key for each result |  | 29 s |
-| 7 | Your build does this each day |  | 20 s |
-| 8 | Three calls, not six |  | 34 s |
-| 9 | What your framework runs again |  | 28 s |
-| 10 | The place of the fault |  | 19 s |
-| 11 | A pass for one exact memo |  | 31 s |
-| 12 | Two changes, one memo |  | 27 s |
-| 13 | The test and the pull request |  | 20 s |
-| 14 | When is it worth the work? |  | 24 s |
-| 15 | Dos and don’ts |  | 31 s |
-| 16 | The whole path, and your turn |  | 33 s |
+| 1 | One day late | Software | 20 s |
+| 2 | Six steps | Software | 25 s |
+| 3 | One old source | Software | 22 s |
+| 4 | A second bathroom | Plans | 27 s |
+| 5 | One thin pipe | Plans | 23 s |
+| 6 | The version in the corner | Plans | 21 s |
+| 7 | Follow the arrows | Both | 28 s |
+| 8 | The key of a step | Software | 32 s |
+| 9 | Three calls, not six | Software | 32 s |
+| 10 | Five steps, not three | Software | 31 s |
+| 11 | How much do you save? | Software | 24 s |
+| 12 | An old stamp | City office | 24 s |
+| 13 | A pass for one exact memo | Software | 29 s |
+| 14 | Two changes, one text | Both | 28 s |
+| 15 | The limit | Both | 23 s |
+| 16 | Try it | Software | 22 s |
 
-Total: about 7:19.
+Total: about 6:51.
 
-### 1. One old fact in the answer
+### 1. One day late
 
-**Picture:** A customer gets a wrong answer about a late fee. Six blocks stand in a graph. One block is red, and the red goes on to the memo and the check. Then only three of the six blocks light up again.
+**Picture:** Sam with his phone and the chat of the bill app. At the right an empty memo.
 
-1. A customer asks your bill app: do I pay a late fee when I pay one day late?
-2. The app says: yes, five dollars. But this rule is old, and today three days are free.
-3. The app made this answer in six steps, and only one step used the old page.
-4. You repair this step, and then your code runs all six again. You pay for each one.
-5. Graph repair is the better way: run again only what the fault can reach.
-6. In this video, you find these steps, keep the good ones, and learn when an old check counts.
+1. Sam asks his bill app: do I pay a late fee when I pay one day late?
+2. A helper in the app must first look up some facts.
+3. It works in six steps, and each step is one call to a model.
+4. The result is a memo: a short text with the answer and its sources.
 
-### 2. Six steps for one answer
+### 2. Six steps
 
-**Picture:** The issue on GitHub, and the trace of the run: six model calls. One of them has an old source.
+**Picture:** The graph grows from left to right: plan, three branches, memo, check. Each arrow comes at its word.
 
-1. Alice is the developer of this app, and the wrong answer is now an issue on GitHub.
-2. She opens the trace, the record of this run. It has six steps, each with one call to a model.
-3. The first step makes a plan. Then two steps look for sources, and one reads the table of fees.
-4. The next step writes a memo, a short answer with its sources. The last step checks it.
-5. The fault is in step two: its source is six years old.
+1. The first step makes a plan: which facts do we need?
+2. Then three steps run at the same time, because they do not need each other.
+3. One looks for a source that says yes, and one for a source that says no.
+4. The third one reads the table of fees.
+5. The next step reads all three results and writes the memo.
+6. The last step checks the memo.
 
-### 3. The steps are a graph
+### 3. One old source
 
-**Picture:** The six steps as blocks with arrows between them.
+**Picture:** The check marks the step with the yes source. The memo gets a mark too. Then all six steps light up for a full new run.
 
-1. Alice draws the steps as blocks. An arrow means: this step reads that result.
-2. The three steps in the middle read only the plan, so they run at the same time.
-3. The memo reads all three, and the check reads the memo.
-4. Blocks with arrows are a graph. Each of the three steps in the middle is a branch.
+1. The check finds a fault: the source that says yes is too old.
+2. So the memo is wrong too, because it used this source.
+3. The simple repair is to run all six steps again.
+4. But then you pay again for each step, also for the good ones.
+5. Which steps must run again, and which results can stay?
 
-### 4. One thin pipe
+### 4. A second bathroom
 
-**Picture:** An architect with the plans of a house. One sheet is wrong: the water. Only this sheet and the full set are new.
+**Picture:** The office of an architect. At the right the floor plan, then three sheets: water, wires, heating.
 
-1. Think of the plans for a house. An architect draws the floor of each room.
-2. From this sheet, three people draw the water, the wires and the heating.
-3. The architect puts all sheets into one set, and the city office checks the set.
-4. The clerk finds one fault: a water pipe is too thin.
-5. So the water sheet is new, and the set is new, and the clerk reads it again.
-6. The floor, the wires and the heating stay in the drawer. Nobody draws them again.
+1. Sam knows the answer from the plans for his second bathroom.
+2. An architect draws the floor plan of the house.
+3. From this plan, three people draw the water pipes, the wires and the heating.
+4. They work at the same time, because each one knows only one trade.
+5. Then the architect puts the four sheets together into one set.
+6. The city must allow the work, so a clerk at the city office reads the set.
 
-### 5. Follow the arrows
+### 5. One thin pipe
 
-**Picture:** The same graph. The red spreads from the source to the memo and the check. Three blocks stay as they are.
+**Picture:** The six places of the plans in the same layout as the graph. The clerk marks the thin pipe. Water sheet, set and check turn red, the others go to the drawer.
 
-1. In the app, a sheet is the result of a step, and the drawer is a store for good results.
-2. Now start at the fault, and follow the arrows.
-3. The memo reads the old source, and it can be wrong. The check read this memo, so it is old.
-4. The name for such a result is stale: something that it reads has changed.
-5. The plan, the other source and the fees never read the old page. They can stay.
+1. The clerk finds one fault: a water pipe is too thin.
+2. So the plumber draws a new water sheet.
+3. The set has this sheet in it, so the architect makes a new set.
+4. And the clerk must read the new set.
+5. The floor plan, the wires and the heating stay in the drawer.
+6. Sam does not pay for them again.
 
-### 6. A key for each result
+### 6. The version in the corner
 
-**Picture:** Four small blocks fall into one box, and a short code comes out. One letter changes, and the code changes.
+**Picture:** Three sheets, large, with the version in the corner. Water goes from version 1 to version 2. The set has a list of its sheets with their versions.
 
-1. How does the code know which results are still good? It gives each result a key.
-2. Into the key go the instruction, the name of the model, and all results that the step reads.
-3. From this text, code makes a hash: a short code that changes when one letter changes.
-4. The app keeps each result under its key. Such a store is a cache.
-5. Before a step runs, code makes the key again. The key is there? Then no model call is necessary.
+1. How does the architect know which sheets are new?
+2. Each sheet has a version in its corner.
+3. The new water sheet has version two, and the wire sheet still has version one.
+4. The set has a list with the version of each sheet.
+5. So one new sheet gives the set a new version too.
 
-### 7. Your build does this each day
+### 7. Follow the arrows
 
-**Picture:** The terminal with a real Gradle build. One file changed: two tasks stay, three tasks run.
+**Picture:** Above the plans, small, below the graph of the app in the same layout. A red mark walks along the arrows from the yes source to the memo and to the check.
 
-1. You know this from your build. Alice changes one file, and starts Gradle.
-2. Two tasks did not run. Gradle says: up to date, because their files are the same.
-3. The task for the changed file runs, then the app, and then the check.
-4. It is the same rule: same input, same result, no work.
+1. In the app, each step is one sheet.
+2. The memo is the set, and the check is the clerk.
+3. Steps with arrows between them are a graph, and each arrow means: this step reads that result.
+4. Start at the wrong step and follow the arrows.
+5. Each step on the way can carry the fault, so its result is stale: too old to use.
+6. The arrows reach the memo and the check, but not the other three.
 
-### 8. Three calls, not six
+### 8. The key of a step
 
-**Picture:** The new instruction in the editor, and the real run in the terminal: three calls, and a full run with six.
+**Picture:** Four things go into one box: name, instruction, model, results that it reads. Out comes a short code. It opens a place in the store.
 
-1. Now Alice does this for the answer. Step two gets a new instruction: use a source from this year.
-2. A new instruction gives a new key, so this step runs.
-3. Its result is new, so the memo and the check get new keys too, and they run.
-4. The other three keys are the same, and their results come from the cache.
-5. This is a real run on our computer. The repair needs three calls, and a full run needs six.
-6. It saves about forty percent of the tokens, the small pieces of text that you pay for.
+1. The version of a step is a key, and code makes it.
+2. It takes the name of the step, its instruction, the model and the results that the step reads.
+3. From this text, it makes a hash: a short code that changes when one letter changes.
+4. The app keeps each result in a store under its key, and this store is a cache.
+5. Before a step runs, code makes the key and looks into the cache.
+6. If the key is there, the old result is good, and the model has no work.
 
-### 9. What your framework runs again
+### 9. Three calls, not six
 
-**Picture:** The graph two times: five blocks light up, then three. At the side, the one line that makes the difference.
+**Picture:** A table of the real run: six steps, the key of the first run, the key after the repair. Three keys change. At the right the bars of the tokens.
+
+1. This is a real run with a small model on our computer.
+2. The wrong step gets a new instruction: use a source from this year only.
+3. A new instruction gives a new key, so this step runs.
+4. Its result is new, so the memo gets a new key, and then the check.
+5. The other three keys are the same, so these steps do not run.
+6. The repair needs three calls and about six hundred tokens.
+7. A full new run needs six calls and more than one thousand tokens.
+
+### 10. Five steps, not three
+
+**Picture:** The graph with a saved point after the plan. Five steps light up. Then the key from the full state, and then the key from the fields that a step reads: three steps light up.
 
 1. Many teams use a library for such a graph, for example LangGraph.
-2. It saves the state after each step, so you can go back to the point after the plan.
-3. Alice does this, and counts. Five steps run again, also the two good branches.
-4. The cache of LangGraph does not help yet. Its key holds the full state, and the repair changes it.
-5. So Alice writes a key with only the fields that a step reads. Now three steps run.
+2. It saves the state after each step, and you can go back to a saved point with your repair.
+3. We went back to the point after the plan, and five steps ran again.
+4. Each step after that point runs again, also the two good branches.
+5. Its cache did not help, because it makes the key from the full state.
+6. Then we made the key only from the fields that a step reads, and three steps ran.
 
-### 10. The place of the fault
+### 11. How much do you save?
 
-**Picture:** Three small graphs: a fault at the end, in a branch, and at the start.
+**Picture:** Bars of a small study: a change in a side branch, and a change in the middle. Then the graph with a wrong plan: all six steps are stale.
 
-1. How much do you save? This depends on the place of the fault.
-2. If only the check is wrong, one step runs again.
-3. If one branch is wrong, three of six steps run.
-4. And if the plan is wrong, all six run, because each step reads the plan. Then you save nothing.
+1. How much you save depends on the place of the fault.
+2. A small study compared a repair with a full new text.
+3. After a change in a side branch, the repair needed about thirty times fewer tokens.
+4. After a change in the middle, it needed only about a quarter fewer.
+5. And if the plan itself is wrong, all six steps are stale, and you save nothing.
 
-### 11. A pass for one exact memo
+### 12. An old stamp
 
-**Picture:** The memo gets one more line after the check. A simple yes lets it through. A pass with a hash stops it.
+**Picture:** The city office. The clerk puts a stamp on set version 2. The door gets wider: set version 3. The builder compares the two numbers and does not start.
 
-1. The memo is good now, and the check says: passed. Then somebody adds one more line to the memo.
-2. If the code keeps only a yes, the app still sends the memo, with a line that nobody checked.
-3. On GitHub, you know the better way: a new commit can make an old approval invalid.
-4. So the pass keeps the hash of the memo, the hash of each source, and the version of the check.
-5. Before the app sends the memo, code compares these hashes. So a late change stops here.
+1. Now the clerk finds no fault and puts a stamp on the set.
+2. The stamp names the version that the clerk read: version two.
+3. Then Sam wants a wider door, so the architect makes version three.
+4. Does the old stamp count for version three?
+5. No, because nobody at the city read this version.
+6. The builder compares the two numbers and does not start.
 
-### 12. Two changes, one memo
+### 13. A pass for one exact memo
 
-**Picture:** Two steps write the memo back, and one change is lost. Then two drafts go into one merge step, and both stay.
+**Picture:** The memo with a pass. One line is added. Left the simple pass: sent. Right the pass with hashes: STALE, the real output.
 
-1. One more fault comes from steps that run at the same time.
-2. Say that Alice adds two steps after the memo. One makes the start shorter, and one adds a risk.
-3. Each one writes the full memo back. The last one wins, and the first change is lost.
-4. So each step sends only its own part, and one merge step writes the memo.
-5. If both change the same part, the merge step reports a conflict, as Git does.
+1. In the app, the check passes the memo, and then a step adds one more line.
+2. A simple note still says passed, so the app sends a memo that nobody checked.
+3. So each pass keeps a hash of the memo, a hash of each source and the version of the check.
+4. Before the app sends the memo, code makes the hashes again and compares them.
+5. In our run, the simple pass let the change through, and the pass with hashes stopped it.
 
-### 13. The test and the pull request
+### 14. Two changes, one text
 
-**Picture:** A test in the editor, its result in the terminal, and the pull request.
+**Picture:** Two people with a copy of the same set. The second copy replaces the first, and one change is lost. Then two drafts go to the architect, and both changes are in the set.
 
-1. Alice writes one test for the repair. It breaks one branch, and counts the calls.
-2. The test wants three new calls, and three old keys.
-3. A second test changes the memo after the check, and wants an error.
-4. The tests pass. A teammate reads the pull request, says yes, and the issue is closed.
+1. One more fault can happen when two people change the same set.
+2. Each one takes a copy, changes it and puts the full copy back.
+3. The second copy replaces the first one, so the first change is lost.
+4. So each one sends only a draft, and the architect puts both changes into the set.
+5. In the app, one merge step does this work.
+6. In our run, full copies lost one of two changes, and the merge lost none.
 
-### 14. When is it worth the work?
+### 15. The limit
 
-**Picture:** A list that fills row by row: the graph at the left, the way at the right.
+**Picture:** At the left a sheet with an empty corner. At the right a hash. Below a step that reads a file with no arrow.
 
-1. A graph with many branches and slow steps? Then a cache with keys saves a lot.
-2. Three short steps that you repair two times in a year? Run all of them again.
-3. A step that sends money or an email? Before you run it again, check that it is not done yet.
-4. A chat with one model call has no graph, so it needs none of this.
+1. One thing is different in the app.
+2. A person can forget the new version in the corner, but a hash comes from the text itself.
+3. A fault can still hide: a step reads a file, and the graph has no arrow for it.
+4. Then no key changes, and the old result stays.
+5. So show each thing that a step reads as an arrow.
 
-### 15. Dos and don’ts
+### 16. Try it
 
-**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
+**Picture:** Four rows with a small picture.
 
-1. Do show each thing that a step reads as an arrow.
-2. Do put the model and the instruction into the key.
-3. Do count what your framework runs again.
-4. Do compare the hashes in the last moment, before you send.
-5. Do not keep only a yes as the result of a check.
-6. Do not let two steps write the full memo.
-7. Do not trust the cache for facts that change each day.
-8. And do not build this for a graph that you never repair.
-
-### 16. The whole path, and your turn
-
-**Picture:** The path as blocks: the fault, the arrows, the keys, the new pass. Then a sheet with three tasks.
-
-1. Look at the whole path one more time.
-2. A check finds a fault in one step.
-3. The arrows show each result that is stale, and the keys keep the good ones.
-4. The new memo gets a new check, and the pass counts only for this memo.
-5. Now draw the steps of one of your own agents, with an arrow for each result that a step reads.
-6. Mark one step as wrong, and follow the arrows.
-7. Count the steps that you can keep. These are the calls that you do not pay for again.
+1. Draw the steps of one of your agents, with an arrow for each result that a step reads.
+2. Mark one step as wrong, follow the arrows, and count the steps that you can keep.
+3. Give each step a key from all that it reads.
+4. And keep the hashes with each pass, so that an old pass never counts for a new text.

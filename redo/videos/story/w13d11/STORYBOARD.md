@@ -1,212 +1,220 @@
 # Portfolio workshop: check each project in a clean folder: storyboard
 
-**Claim:** List all that your project needs, and run it in an empty folder before another person does.
+**Claim:** List all that your project needs, and run it in an empty folder before a reviewer does.
 
-**The idea:** You show a project, and it stops on the computer of the reviewer, because one file is not in it. A cooking show has the same problem: the salt is in a drawer, but not on the recipe card. A second, empty kitchen shows the fault. For a project, this kitchen is a clean folder, and the card is a manifest.
+**The idea:** The tests of a project pass on the Mac of Zoe, and they fail for Kate, because one file is not in the project. A cooking show has the same problem: the salt is in the drawer, but not on the recipe card. A second, empty kitchen shows the fault. For a project, this kitchen is a clean folder.
 
 | Real thing | In the story |
 |---|---|
-| The computer of Zoe | The studio |
+| The Mac of Zoe | The studio |
 | The manifest | The recipe card |
 | The clean folder | The empty kitchen |
 | Kate, the reviewer | The viewer at home |
 
 ## Where the comparison stops
 
-1. Soup with no salt still comes to the table. A program without one file stops at once. Step 5 says it.
-2. The README and the keys have no partner in the kitchen. They are flat.
+1. A dish without salt still comes to the table. A program without one file stops at once. The video says so.
+2. The README, the keys and the draft have no partner in the kitchen. They are flat.
+3. The names of the small files in the big folder are examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | It works only for you |  | 40 s |
-| 2 | The big folder of Zoe |  | 26 s |
-| 3 | The kitchen on television |  | 19 s |
-| 4 | The empty kitchen |  | 19 s |
-| 5 | The same for a project |  | 22 s |
-| 6 | Which projects? |  | 21 s |
-| 7 | The manifest |  | 24 s |
-| 8 | The clean folder |  | 27 s |
-| 9 | The first run |  | 22 s |
-| 10 | Why a scan is not enough |  | 28 s |
-| 11 | One line repairs it |  | 20 s |
-| 12 | Is the number still true? |  | 27 s |
-| 13 | Four parts and no key |  | 27 s |
-| 14 | What do you repair first? |  | 25 s |
-| 15 | When do you need this? |  | 25 s |
-| 16 | Dos and don’ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | The first command stops | Flat | 29 s |
+| 2 | Her Mac has more | Flat | 29 s |
+| 3 | The wrong question | Flat | 23 s |
+| 4 | Two or three projects | Flat | 26 s |
+| 5 | The manifest | Flat | 26 s |
+| 6 | A new, empty folder | Flat | 16 s |
+| 7 | The dish always works here | 3D | 20 s |
+| 8 | The empty test kitchen | 3D | 20 s |
+| 9 | Each part of the show | Both | 19 s |
+| 10 | A reading is not enough | Flat | 33 s |
+| 11 | Can Kate trust the numbers? | Flat | 26 s |
+| 12 | Four parts and no keys | Flat | 34 s |
+| 13 | A bad first draft | Flat | 27 s |
+| 14 | Then the small repairs | Flat | 25 s |
+| 15 | What to remember | Flat | 30 s |
 
-Total: about 7:05.
+Total: about 6:22.
 
-### 1. It works only for you
+### 1. The first command stops
 
-**Picture:** Two glass boxes: your computer and the computer of Kate. Two solid files are in the first one, and it runs. Only one file goes to the second box, and the program there turns to clay. Then the name of the topic.
+**Picture:** Two computers. On the one of Zoe all tests pass, on the one of Kate the first command stops.
 
-1. You want a new job, so you send a link to your best program. On your computer, all tests pass.
-2. Kate reads your letter. She likes it, so she copies the program to her computer and starts it.
-3. It stops after one second: one file is not there.
-4. You have this file on your computer, but you did not send it. And you do not know that.
-5. Kate writes one word on her list: broken. And the job goes to another person.
-6. So check each project in a clean folder first: an empty folder with only the files of the project.
-7. You learn why your computer hides such faults, and how one script finds them.
+1. Zoe wants a job, and Kate reviews her projects.
+2. Kate copies the first project, and she runs the first command.
+3. It stops.
+4. One file is not in the project, so nothing works.
+5. Zoe does not understand this.
+6. On her own Mac, all the tests pass.
+7. Kate has other people to review, so she closes the page.
+8. So how can Zoe find such a fault before Kate does?
+9. Keep that question in mind.
 
-### 2. The big folder of Zoe
+### 2. Her Mac has more
 
-**Picture:** The big folder on the computer of Zoe with many small projects, and a line of code that loads a file from another project.
+**Picture:** The big course folder of Zoe with many files. The project takes one file from another place.
 
-1. Zoe is a developer, and she wants to show her bill helper: an AI that proposes payments.
-2. On her computer, she has one big folder with many small projects.
-3. She told Python to look in this folder. So one project can load a file from another one.
-4. It works, and Zoe gets no warning.
-5. The same is true for packages. She installed one months ago, and she forgot to write it down.
+1. Why do the tests pass for Zoe and fail for Kate?
+2. Zoe's Mac has more than her project lists.
+3. She worked on many lessons in one big folder.
+4. Python on her Mac can load every file in that folder, from anywhere.
+5. So her project uses a file from another place, and Python finds it.
+6. She gets no warning.
+7. Installed packages do the same.
+8. Perhaps she added one months ago, and she forgot to list it.
 
-### 3. The kitchen on television
+### 3. The wrong question
 
-**Picture:** The kitchen of a cooking show: salt in a drawer, a warm oven, and a recipe card with no salt.
+**Picture:** Kate has only the project and its packages. The missing file is a gap.
 
-1. Zoe knows this problem from a cooking show on television.
-2. In the studio, the soup is always good. The salt is in a drawer, and the oven is warm.
-3. But nobody wrote the salt on the recipe card.
-4. A viewer cooks at home, with only the card, and the soup is bad.
+1. Kate has none of that.
+2. She has only the files in the project, and the packages that it names.
+3. So the tests on Zoe's Mac answer the wrong question.
+4. They show that the project works next to all her other files.
+5. Kate needs a project that works alone.
+6. Your computer can load files that your project does not list.
 
-### 4. The empty kitchen
+### 4. Two or three projects
 
-**Picture:** A second, empty kitchen. The cook brings only the things on the card, finds the fault, and writes the salt on the card.
+**Picture:** Three project cards that come in one after the other.
 
-1. So the show has a second kitchen, and it is empty.
-2. The cook brings only the things on the card, and he makes the soup one time.
-3. It has no salt. Now he sees the fault before a viewer does.
-4. He writes the salt on the card, and he cooks again.
+1. First, Zoe chooses what to show.
+2. Two or three projects are enough.
+3. The capstone always comes first.
+4. In this course, it is the protected helper for bill payments.
+5. Then she adds one or two smaller ones.
+6. The search project is a good second one, because a reviewer can read it in ten minutes.
+7. The research agent can be the third, after you finish its two lessons.
 
-### 5. The same for a project
+### 5. The manifest
 
-**Picture:** A table with two columns: on television, in the project.
+**Picture:** The list of one project: files, packages, commands and result lines. A script reads it.
 
-1. Now the same for a project. The studio is the computer of Zoe.
-2. The card is a list of all that the project needs. This list is called the manifest.
-3. The empty kitchen is the clean folder, and the viewer is Kate.
-4. One thing is different: soup with no salt still comes to the table. A program with no file stops.
+1. Then each project gets a list, and this list is called the manifest.
+2. It names the files, and the packages with their exact versions.
+3. It also names the commands that show a result, and the line that each command must print.
+4. The list looks like extra work.
+5. But now a script can read it and check the project.
+6. What the list names is the project, and nothing else is.
 
-### 6. Which projects?
+### 6. A new, empty folder
 
-**Picture:** Three solid blocks: the main project first, then a small one, then a third one that can wait.
-
-1. First, Zoe chooses. Two or three projects are enough, because nobody looks at ten.
-2. Her largest project comes first: the bill helper.
-3. The second one is small: a search that Kate can read in ten minutes.
-4. A third one can wait until it is finished.
-5. Each one must run alone, with no file from another project.
-
-### 7. The manifest
-
-**Picture:** The manifest of the search project in the editor: files, packages, results and tests.
-
-1. For each project, Zoe writes a manifest. It is a small file that a script can read.
-2. It names the files and the packages, with their versions.
-3. It names the command that shows a result, and the line that this command must print.
-4. And it names the tests.
-5. What the manifest names is the project. All other files are not a part of it.
-
-### 8. The clean folder
-
-**Picture:** A glass box, the clean folder. Only the files of the manifest go in as solid blocks. The rest of the computer stays outside.
+**Picture:** The files on the list go to a clean folder. The rest of the Mac stays outside.
 
 1. Now the script does what Kate does.
-2. It makes a new, empty folder, and it copies only the files of the manifest.
-3. Then it starts Python with the option S. Now Python does not look in the big folder of Zoe.
-4. Five checks run here: the packages, the results, the tests, the README, and the keys.
-5. If a file is not in the manifest, the program stops here, and not on the computer of Kate.
+2. It makes a new, empty folder, and it copies only the files on the list.
+3. Then it runs the project there.
+4. Python in this folder cannot see the rest of Zoe's work.
 
-### 9. The first run
+### 7. The dish always works here
 
-**Picture:** The terminal with the first run: the packages are fine, one test fails and thirteen pass.
+**Picture:** The studio of a cooking show: cook, helper, camera, salt on the table. The card does not name the salt.
 
-1. Zoe runs the script for her bill helper. She looks at the first three checks.
-2. Packages: fine. Results: fine. Tests: thirteen pass, and one fails.
-3. On her computer, all fourteen passed.
-4. So one file is not in the manifest. Which one?
-5. The error gives its name: the starter file. One test compares the helper with this old version.
+1. Zoe knows this from a cooking show on television.
+2. In the studio, the dish always works.
+3. The salt is in the drawer, and a helper has the oven warm.
+4. But nobody writes the salt on the recipe card.
+5. A viewer at home has only the card, and the dish fails.
 
-### 10. Why a scan is not enough
+### 8. The empty test kitchen
 
-**Picture:** Two lines of code: a normal import that the scan sees, and a load by name that it does not see.
+**Picture:** A bare kitchen with only the things on the card. The dish has no salt, so the cook repairs the card.
 
-1. For the packages, the script does not run the program. It reads the code: this is a scan.
-2. It looks at each import. Is this a file of the project, or a package on the list?
-3. So why did the scan not find the starter file?
-4. The test loads this file by its name, while the program runs. The scan cannot see that.
-5. So use both. The scan is fast, and the clean run finds what the scan does not see.
+1. So the show has a second kitchen, and it is empty.
+2. The cook brings in only the things on the card.
+3. He cooks the dish one time, and it has no salt.
+4. Now he sees the fault before any viewer does.
+5. He writes the salt on the card, and he cooks again.
 
-### 11. One line repairs it
+### 9. Each part of the show
 
-**Picture:** One new line in the manifest, and the second run: all five checks pass.
+**Picture:** The same kitchen. Each part gets its name of the project.
 
-1. The repair is one line in the manifest: the name of the starter file.
-2. Zoe runs the script again. Now all fourteen tests pass, and so do all five checks.
-3. She did not change the program. It was right from the start.
-4. Only the list was not complete, and now Kate gets the full project.
+1. The studio is Zoe's Mac.
+2. The recipe card is the manifest.
+3. The empty kitchen is the clean folder.
+4. And the viewer is Kate.
+5. One thing is different.
+6. A dish without salt still comes to the table, but a program without one file stops at once.
 
-### 12. Is the number still true?
+### 10. A reading is not enough
 
-**Picture:** The README and the terminal with the same result line, compared word for word; an old number turns to clay.
+**Picture:** The scan says ok. The clean run fails one test, because one file loads by its name.
 
-1. Kate also reads the first page of the project, the README. It says: eight of eight answers found.
-2. But perhaps Zoe changed the code last week, and now the number is old.
-3. So the script runs the result command, and the README must have the same line, word for word.
-4. If one digit is different, the check of the README fails.
-5. A number in a README is a claim. The clean run is the proof.
+1. The script also reads the code, and it looks for packages that are not on the list.
+2. Pause, and make a guess.
+3. Is that enough to find every forgotten file?
+4. It is not.
+5. In our first run, the helper passed this reading.
+6. Then one test failed in the clean folder, and thirteen passed.
+7. The code loaded a file by its name, in a way that a simple reading cannot see.
+8. Only the real run found it.
+9. Run the project where the rest of your files cannot help.
 
-### 13. Four parts and no key
+### 11. Can Kate trust the numbers?
 
-**Picture:** The README with its four parts, and a line of code with a key that goes out into the environment.
+**Picture:** The README and the output of the command side by side. A script compares the two lines.
 
-1. The README needs four parts: the problem, how to run it, the results, and the limits.
-2. The script checks that all four are there.
-3. The last check looks for secret keys in the files. On GitHub, a stranger can find and use a key.
-4. The script does not find each key. So never write a key into the code.
-5. Keep it in a setting of your computer, an environment variable. The program reads it at the start.
+1. The project runs.
+2. But Kate also reads the README, the first page of the project.
+3. It has numbers in it.
+4. Can she trust them?
+5. Perhaps Zoe changed the code last week, and the number on the page is old.
+6. So the script runs each result command, and it compares.
+7. The README must have the same line, word for word.
+8. If the numbers differ, the check fails.
 
-### 14. What do you repair first?
+### 12. Four parts and no keys
 
-**Picture:** The report of a bad first draft with five faults, and the order of the repairs.
+**Picture:** The four parts of the README, and the search for keys in the code.
 
-1. Zoe also kept the first draft of her search. Here, all five checks fail.
-2. Where do you start? With the packages and the files.
-3. Without them, the program stops at once, so the results and the tests cannot pass.
-4. Then repair the README, and take the key out of the code.
-5. Was a real key on GitHub? Then delete it where you got it, and make a new one.
+1. The README also needs four parts.
+2. What is the problem?
+3. How do I run it?
+4. What are the results?
+5. And what are the limits?
+6. The last check looks for secret keys in the code.
+7. It does not find every key.
+8. So keep keys out of the code from the start, and let the program read them from its environment.
+9. When the project is public, also turn on the secret scan of GitHub.
+10. A number in a README is a claim, and the clean run is its evidence.
 
-### 15. When do you need this?
+### 13. A bad first draft
 
-**Picture:** Three questions from top to bottom, each with its choice at the right.
+**Picture:** The report of the draft: all five checks fail. The packages and the files are first.
 
-1. When do you need a clean run?
-2. Does another person run your project? Then check it each time before you publish a change.
-3. At work, a build server often does it: a computer that starts each test from an empty folder.
-4. Is it a small script, only for you? Then you do not need it.
-5. And if your program needs a database, use a container: it brings the database with it.
+1. The lab has a first draft that is bad on purpose.
+2. It fails all five checks.
+3. Where do you start?
+4. Start with the packages and the files.
+5. The draft uses one package that it does not name, and one file that it does not have.
+6. The program stops there, so the results and the tests cannot pass.
+7. After this repair, you can see if they have faults of their own.
 
-### 16. Dos and don’ts
+### 14. Then the small repairs
 
-**Picture:** Two columns: four things to do and three things not to do, each with its reason.
+**Picture:** Each FAIL of the report turns into ok, one after the other.
 
-1. Do write one manifest for each project.
-2. Do run it in an empty folder before you publish it.
-3. Do copy the result line into the README, word for word.
-4. Do repair the packages and the files first.
-5. Do not trust a project because the tests pass on your computer.
-6. Do not write a key into the code, also not for one day.
-7. And do not show ten projects. Two good ones are better.
+1. Then add the two parts that the README does not have.
+2. Take the key out of the code, and remove the file with the secret settings.
+3. Each repair is small.
+4. And do not wait for the end.
+5. Run the check each time before you publish a change.
+6. Then Kate always meets a project that works.
+7. Repair the dependencies first, and then the rest.
 
-### 17. The whole picture, and your turn
+### 15. What to remember
 
-**Picture:** The project, the manifest, the clean folder with five checks, and Kate. Then three things to do.
+**Picture:** Four cards, one for each idea, and the lab.
 
-1. Look at the whole picture one more time.
-2. The manifest names the files, the clean folder gets only these, and five checks run there.
-3. Only then does Kate see the project.
-4. Now it is your turn. Run the check of the bill helper, with the command on the page.
-5. Take the starter file out of the manifest, and run it again.
-6. Read which check fails, and put the file back.
+1. How can Zoe find such a fault before Kate does?
+2. She runs the project in a clean folder, with only the files on its list.
+3. Choose two or three projects.
+4. Write one list for each, with the files, the packages and the results.
+5. Let a script compare the README with the real output.
+6. And repair the dependencies first.
+7. Now go to the lab on the page.
+8. Take one file off the list, and watch the clean run find it.

@@ -1,216 +1,202 @@
 # Quantization: storyboard
 
-**Claim:** Fewer bits for each weight make a model small enough for a laptop. Add the open chat to the file, test the answers, and keep the server closed.
+**Claim:** Quantization stores each weight in fewer bits, so a model gets smaller and faster, but a little detail is lost for good.
 
-**The idea:** A doctor needs an assistant for private notes, so the model must run on the laptop, and it does not fit. Jack, the developer, takes the same model with four bits for each weight. He learns what is lost, reads the label, adds the memory of the open chat, starts it with three commands, calls it from his code and checks that the server is closed. The T-shirt sizes come one time, in steps 3 and 4.
+**The idea:** Jack wants a model on his own laptop, but it needs all sixteen gigabytes. The same model also exists in a file of five. Jack knows the trick from the T-shirts of his youth group. He does not send the exact measure of each child to the shop. He sends a size, and the size chart of the shop says what it means. The shirt is a little loose, and nobody can get the exact measure back.
 
 | Real thing | In the story |
 |---|---|
-| The exact measure | The weight |
-| The size | The small whole number |
-| The size chart | The scale |
-| The loose shirt | The rounding error |
+| A weight | The exact measure of one child |
+| The small whole number in the file | The size |
+| The scale | The size chart |
+| The rounding error | A shirt that is a little loose |
+| One very large weight | Jack, who is much larger than the children |
+| One scale for each small group | One chart for children, one for adults |
+| A job that needs the detail | A diving suit |
 
 ## Where the comparison stops
 
-1. A loose shirt is one small error, and a model has billions of them. Step 4 says it.
-2. The doctor and the T-shirts are examples. The model with eight billion weights is an example shape: 32 layers, 8 key-value heads, a head size of 128.
-3. The rounding in step 6 is our own run on 1.54 billion real weights of a 1.7B model. The speech test in step 7 is our own run. The speed is from the table of llama.cpp, the quality from a study of Llama 3.1 models, and the open servers from Cisco.
-4. The label in step 9 is a smaller model, qwen3.5:4b, on our Mac.
+1. A weight can be negative, and a child cannot. The sum in steps 6 and 7 is shown flat.
+2. The speed and the room for the open chat have no partner in the shop. They are shown flat.
+3. The sizes and the charts are the story. The table with a million numbers is a test of the lesson with random numbers and twenty large ones that we put in, not a real model. The speeds come from the table of llama.cpp, and the quality from a study of Llama 3.1 models.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The model that does not fit |  | 33 s |
-| 2 | What one weight costs |  | 29 s |
-| 3 | Sizes for the T-shirts |  | 22 s |
-| 4 | The size and the chart |  | 22 s |
-| 5 | Four weights by hand |  | 27 s |
-| 6 | One large weight spoils it |  | 29 s |
-| 7 | What do you lose? |  | 28 s |
-| 8 | A smaller file is faster too |  | 20 s |
-| 9 | Read the label of a model |  | 34 s |
-| 10 | The chat needs memory too |  | 28 s |
-| 11 | Three commands |  | 29 s |
-| 12 | It does not fit: what now? |  | 27 s |
-| 13 | From your own code |  | 22 s |
-| 14 | Is it really private? |  | 29 s |
-| 15 | Local or cloud? |  | 26 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 25 s |
+| 1 | Too large for the laptop | Software | 33 s |
+| 2 | What one number costs | Flat | 30 s |
+| 3 | T-shirts for the group | Shirt shop | 29 s |
+| 4 | What gets lost | Shirt shop | 26 s |
+| 5 | Sizes for weights | Both | 26 s |
+| 6 | Four weights by hand | Flat | 32 s |
+| 7 | And back again | Flat | 27 s |
+| 8 | One chart for everybody | Shirt shop | 29 s |
+| 9 | Small groups | Flat | 36 s |
+| 10 | Smaller is also faster | Flat | 25 s |
+| 11 | What does it cost? | Both | 32 s |
+| 12 | Read the file name | Software | 26 s |
+| 13 | Does it fit now? | Software | 27 s |
+| 14 | Try it | Both | 28 s |
 
-Total: about 7:55.
+Total: about 6:45.
 
-### 1. The model that does not fit
+### 1. Too large for the laptop
 
-**Picture:** A doctor with private notes. The memory of the laptop is a glass tray with the system already in it. The block of the model falls, does not fit, turns to clay and tips off. Then a small block of the same model drops in.
+**Picture:** Jack with his laptop, and a list with names, phone numbers and allergies. A line around the laptop: the list stays here. A block of 16 comes to the laptop and fills all of its memory. Then a small block of 5 with the same name.
 
-1. A doctor asks for an assistant that reads the notes about the patients.
-2. These notes are private. They must not leave the laptop, so the AI model must run on it.
-3. But the model needs sixteen gigabytes of memory. The laptop has sixteen for everything.
-4. It does not fit. Must the notes go to a cloud service now?
-5. No. The same model also comes in a file of about five gigabytes. How is that possible?
-6. In this video, you calculate the size of a model, load it on your laptop, and keep it private.
+1. Jack has a list of the children in his youth group, with phone numbers and allergies.
+2. He wants to ask a model: who cannot eat nuts? But this list must not leave his laptop.
+3. So the model must run on the laptop itself.
+4. It has eight billion weights: the numbers that it learned in training.
+5. In their normal form, they need sixteen gigabytes.
+6. The laptop has sixteen for everything, so the model does not fit.
+7. But the same model also comes in a file of about five gigabytes. What is gone from it?
 
-### 2. What one weight costs
+### 2. What one number costs
 
-**Picture:** Jack, a card with one weight, the sum of bytes, two bars: 16 GB and 5 GB.
+**Picture:** One weight: 0.0213. Sixteen small fields for its bits. The sum: 8 billion times 2 bytes = 16 GB. The fields go down to eight, then to four, and the sum goes down with them. Then sixteen marks on a line.
 
-1. Jack is a developer, and he builds this assistant. First he looks at the size.
-2. A model is a long list of numbers, the weights. This one has eight billion of them.
-3. In the normal form, each weight has sixteen bits. These are two bytes.
-4. Two bytes for eight billion weights make sixteen gigabytes.
-5. With about four bits for each weight, it is about five gigabytes.
-6. But four bits give only sixteen different values. How can so few values hold a model?
+1. A weight is a number like zero point zero two one three.
+2. A computer stores it in bits, and a bit is a zero or a one.
+3. The normal form has sixteen bits, and that is two bytes for each weight.
+4. Two bytes for eight billion weights are sixteen gigabytes.
+5. With about four bits for each weight, the file is only about five gigabytes.
+6. But four bits give only sixteen different values.
+7. How can sixteen values stand for eight billion different numbers?
 
-### 3. Sizes for the T-shirts
+### 3. T-shirts for the group
 
-**Picture:** A list with an exact measure and a size for each player, and the size chart of the shop.
+**Picture:** Jack with a list of children. First the exact measures with a tape: 67.4, 71.8, 63.1. They go away. Then one small number for each child. At the right the shop with its size chart on the wall.
 
-1. Jack knows an answer from the T-shirts of his team. One player measures 101.4 centimeters.
-2. Nobody sends this number to the shop. Jack writes only a size for each player: a small number.
-3. The shop has a size chart. It says how many centimeters each size has.
-4. The shirt is a little loose, and nobody cares. But the exact measure is lost.
+1. Jack knows an answer to this from the T-shirts of his group.
+2. A tailor measures each child around the chest, for example sixty-seven point four centimeters.
+3. For a T-shirt, nobody does that.
+4. Jack writes only a size for each child, and that is one small number.
+5. The shop has a size chart on the wall.
+6. The chart says how many centimeters each size has.
+7. So a short list and one chart are enough for all the shirts.
 
-### 4. The size and the chart
+### 4. What gets lost
 
-**Picture:** Three rows: measure and weight, size and small number, chart and scale. One line on where the comparison ends.
+**Picture:** A child in a shirt that is a little loose: 67.4 in the child, 69 in the shirt. The exact number fades from the list, only the size stays. Then a diving suit with a question mark.
 
-1. The small file does the same. The measure is the weight, and the size is a small whole number.
-2. The size chart is the scale. It says how large one step is.
-3. This is called quantization: exact numbers become a few fixed steps.
-4. A loose shirt is one small error. A model has billions of them, so you must test the result.
+1. The child has sixty-seven point four around the chest, and the shirt is made for sixty-nine.
+2. It is a little loose, and nobody cares.
+3. But look at the list: it has only the size now.
+4. From the size alone, Jack cannot get the exact measure back. It is lost for good.
+5. For a T-shirt, this is fine.
+6. For a diving suit, it can be a problem, because it must fit exactly.
 
-### 5. Four weights by hand
+### 5. Sizes for weights
 
-**Picture:** A table with four weights: the exact number, the small number, the number that comes back.
+**Picture:** At the left: measure, size, chart, loose shirt. At the right: weight, small whole number, scale, rounding error. A line joins each pair at its word.
 
-1. Do it one time by hand, with four weights. The largest one is 0.31, without the minus sign.
-2. The small numbers go from minus seven to seven. So divide by seven: one step is 0.044.
-3. Now divide each weight by the step, and round it: three, minus seven, one and six.
-4. The file stores these four small numbers and one scale.
-5. To use a weight, the computer multiplies back. Three steps make 0.13, and the weight was 0.12.
+1. The small file of the model does the same with its weights.
+2. The exact measure is the weight.
+3. The size is a small whole number, and the file stores only this one.
+4. The size chart is the scale: it says how large one step is.
+5. The loose shirt is the rounding error: the small difference to the first number.
+6. This is called quantization: exact numbers become a few fixed steps.
 
-### 6. One large weight spoils it
+### 6. Four weights by hand
 
-**Picture:** Many low blocks and one very tall block. With one scale, the low ones sink to zero. With a scale for each group, they stand again.
+**Picture:** Four numbers in a row: 0.12, -0.31, 0.05, 0.27. The largest gets the highlight. 0.31 / 7 = 0.044. Then the four small numbers come in below: 3, -7, 1, 6. The file: four small fields and one scale.
 
-1. One very large weight makes each step large. Then the small weights round to zero.
-2. We tried it with the real weights of a model, more than one billion of them.
-3. With one scale for a full table of weights, eighty percent became zero. Such a model is broken.
-4. With one scale for each sixty-four weights, it was sixteen percent, and the error was small.
-5. So a real file has millions of scales. They need room too, and four bits become a little more.
+1. Now do it by hand, with four weights.
+2. The largest one is zero point three one, if you ignore the minus sign.
+3. We do not use all sixteen values, only the whole numbers from minus seven to seven.
+4. So divide the largest weight by seven, and one step is zero point zero four four.
+5. This step is the scale.
+6. Then divide each weight by the step, and round it to a whole number.
+7. You get three, minus seven, one and six. The file stores these and the scale.
 
-### 7. What do you lose?
+### 7. And back again
 
-**Picture:** Two results of our speech test side by side, then the study with its three bars.
+**Picture:** The way back: 3 × 0.044 = 0.13 beside 0.12. Then all four pairs on one line of numbers: the exact point and the nearest mark, with a small gap between them.
 
-1. What do you lose? We gave twenty recordings to one speech model, in two forms.
-2. With thirty-two bits and with eight bits, it wrote the same text, word for word.
-3. A large study tested language models. Eight bits lost almost nothing, or a few percent.
-4. Four bits came close to eight. So four bits are a good start on a laptop.
-5. But a study is not your job. Test with twenty of your own questions before you use it.
+1. To use a weight, the computer multiplies the small number by the scale.
+2. Three times the step is zero point one three, and the exact weight was zero point one two.
+3. This is close, but it is not equal.
+4. The largest weight comes back exactly, because the scale was made from it.
+5. All the others move to the nearest step.
+6. So small steps give small errors, and large steps give large ones.
 
-### 8. A smaller file is faster too
+### 8. One chart for everybody
 
-**Picture:** Three bars with the tokens per second, and the way from memory to chip.
+**Picture:** Jack stands beside the children, and he is much larger. One chart with seven wide steps must hold all of them. All the children land on the same size. Then the chart splits into two: children, adults.
 
-1. A small file has a second advantage. It is faster.
-2. For each new token, a piece of a word, the chip reads all the weights from the memory.
+1. Now Jack wants a shirt too, and he is much larger than the children.
+2. Say that the shop has one chart with only seven sizes, from the smallest child to Jack.
+3. Then each step is very large, and almost all the children get the same size.
+4. The chart is right for Jack, and bad for all the others.
+5. That is why real shops have one chart for children and one for adults.
+6. Each chart has small steps for its own group.
+
+### 9. Small groups
+
+**Picture:** A field with many small numbers and a few very large ones. One scale: almost the full field turns to zero, 92.6%. Then the field splits into groups of 128, each with its own scale, and the numbers come back.
+
+1. Weights have the same problem, because a few of them are much larger than the rest.
+2. We made a table with a million small numbers, and we put twenty very large ones in it.
+3. With one scale for the full table, ninety-three percent of the small numbers became zero.
+4. Then we used one scale for each group of one hundred twenty-eight numbers.
+5. Now a small number was wrong by only about thirteen percent of its size, on average.
+6. That is why a real file stores many scales.
+7. They need room too, so four bits are really a little more than four.
+
+### 10. Smaller is also faster
+
+**Picture:** Three rows for one 8B model: 16 bits, 8 bits, 4 bits. The bar for the file gets shorter: 15.0, 8.0, 4.6 GiB. The bar for the speed gets longer: 29, 51, 72 tokens per second.
+
+1. A smaller file has a second advantage.
+2. For each new token, a small piece of text, the model reads all its weights from memory.
 3. If the weights have fewer bytes, this takes less time.
-4. In one test, sixteen bits gave twenty-nine tokens per second. About four bits gave seventy-two.
+4. One test used the same model in three forms.
+5. With sixteen bits, it wrote twenty-nine tokens in a second.
+6. With eight bits, it wrote fifty-one, and with about four bits, seventy-two.
 
-### 9. Read the label of a model
+### 11. What does it cost?
 
-**Picture:** The terminal with ollama show, and the sum next to it: 2.3 GB and 4.0 GB.
+**Picture:** A scale of quality with three marks close together: 8-bit with a point, 8-bit whole numbers, 4-bit. Beside it the T-shirt and the diving suit. A list with your own questions.
 
-1. Now the work, with a smaller model. Ollama is a program that runs models on your computer.
-2. The command ollama show gives you the label of a model: the number of weights, and the form.
-3. Here it has 4.5 billion weights, and the four in the form says four bits.
-4. Multiply the billions by the bits, and divide by eight: about 2.3 gigabytes.
-5. But the real file has four gigabytes. Some parts, such as the list of words, stay in sixteen bits.
-6. So calculate for a first idea, and then look at the size of the file.
+1. Is the small model worse? A large study measured it, with the Llama 3.1 models.
+2. One form with eight bits still has a decimal point, and it lost almost nothing.
+3. The form with whole numbers and eight bits lost about one to three percent.
+4. And four bits came close to eight.
+5. So for most jobs, four bits are a good start.
+6. But this is an average, and your job can be the diving suit.
+7. So test the small model with your own questions before you use it.
 
-### 10. The chat needs memory too
+### 12. Read the file name
 
-**Picture:** A glass tray with the memory of the laptop: the system, the weights, and the open chat that grows with the text.
+**Picture:** Two real names from a download page: e4b-it-q4_K_M, 6.6 GB, and e4b-it-bf16, 16 GB. The part with the bits lights up. Then the sum: weights in billions × bits / 8 = gigabytes.
 
-1. The weights are only the first part. An open chat needs memory too.
-2. For each token of the text, the model keeps numbers that it needs again. This is the KV cache.
-3. Take the model with eight billion weights. A chat of four thousand tokens needs half a gigabyte.
-4. Thirty-two thousand tokens take about four. With the weights, this is nine, plus the system.
-5. One hundred thirty thousand tokens take seventeen. This is far more than the model itself.
+1. On a download page, the name of a file tells you all this.
+2. Q4 in a name means about four bits, and Q8 means about eight.
+3. The number sixteen means the normal form.
+4. You can also calculate the size yourself.
+5. Take the weights in billions, multiply by the bits, and divide by eight.
+6. The result is in gigabytes. The real file is a little larger, because it also stores the scales.
 
-### 11. Three commands
+### 13. Does it fit now?
 
-**Picture:** The terminal: pull, run, ps, each with its result.
+**Picture:** The memory of the laptop as one bar of 16. The weights take 5, the open chat takes 4 more, and other programs get their part. Beside it the list of the children, still on the laptop.
 
-1. Jack needs three commands. The first one is pull. It loads the file one time.
-2. The second one is run. It starts the model, and Jack asks his first question.
-3. The third one is ps. It shows the size in the memory: more than the file, because of the chat.
-4. It also says where the model works. One hundred percent GPU, the fast chip, is what you want.
-5. If you see a part on the CPU, the model did not fit, and it becomes slow.
+1. Back to the laptop of Jack, with its sixteen gigabytes.
+2. The small file takes about five of them.
+3. The model also needs memory for the open chat, and this part grows with the text.
+4. In our example, a very long text needs about four more.
+5. Together this is about nine, so some room is left for his other programs.
+6. Now Jack can ask the model about his list, and the list stays on his laptop.
 
-### 12. It does not fit: what now?
+### 14. Try it
 
-**Picture:** A ladder with three steps: a shorter context, a smaller model, fewer bits.
+**Picture:** Two files of one model side by side: 4 bits and 8 bits. Twenty questions, and two columns to fill in. At the left the group in its new shirts.
 
-1. What do you do if it does not fit? Begin with the cheapest change.
-2. First, make the context shorter: the longest text that one chat can hold. Do you need all of it?
-3. Then answer only one request at a time. Each open request has its own cache.
-4. Then take a smaller model with four bits.
-5. Go under four bits only as the last step. In our weights, two bits rounded eight of ten to zero.
-
-### 13. From your own code
-
-**Picture:** The editor with the client: only the address changes. Then the answer in the app.
-
-1. The doctor does not use a terminal. The assistant is a program, and it calls the model.
-2. Ollama speaks the same language as many cloud services. So Jack changes only the address.
-3. The address is localhost, his own computer. No key is necessary.
-4. The rest of his code stays the same. For public data, he can take a large cloud model later.
-
-### 14. Is it really private?
-
-**Picture:** The terminal with lsof: 127.0.0.1. Next to it, the open door: all addresses.
-
-1. Local does not mean private in each case. A model with cloud in its name runs on a server.
-2. Look at the address where your model listens. This number means: only programs on this computer.
-3. If you change the setting Ollama host, the network can reach it. It asks for no password.
-4. In one search, a security team found more than one thousand open Ollama servers on the internet.
-5. And look at your own log files. A note in a log is not private.
-
-### 15. Local or cloud?
-
-**Picture:** Three questions, each with the answer local or cloud.
-
-1. When do you run a model yourself, and when do you call a cloud service?
-2. The data must not leave, or you have no internet: run it locally.
-3. You need the best answers, or a very long text: use a large model in the cloud.
-4. Many people ask at the same time: one laptop is not enough. Use a server for this.
-5. You are not sure? Ask both the same twenty questions, and count.
-
-### 16. Dos and don’ts
-
-**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
-
-1. Four things to do, and four things to leave out.
-2. Do add the open chat to the size of the file. It grows with each token.
-3. Do begin with four bits. It is small, fast, and close to the large form.
-4. Do look at ollama ps after the start. It shows if the model fits.
-5. Do test with your own questions. The average of a study can hide your case.
-6. Do not fill the memory to the last gigabyte. Your other programs need room.
-7. Do not raise the context without a reason. You pay for it in memory.
-8. Do not open the server to the network without a login.
-9. Do not take the largest model that fits. A smaller one can be enough, and it is faster.
-
-### 17. The whole picture, and your turn
-
-**Picture:** The tray with the system, the weights and the chat, and free room. The note stays on the laptop. Two things to do.
-
-1. Now the whole picture. Fewer bits make the file small, and the model fits into the laptop.
-2. The open chat gets its own room, and some memory stays free.
-3. The notes of the doctor stay on this computer, and the assistant answers.
-4. Now it is your turn. Look at one model with ollama show, and calculate its size.
-5. Then start it, look at ollama ps, and explain the difference.
+1. Look at a model on your own computer, and find the bits in its name.
+2. Calculate its size, and compare it with the size of the file.
+3. Then load the same model with eight bits, if it fits.
+4. Give both the same twenty questions from your work, and count the right answers.
+5. If the two counts are almost the same, keep the small one.
+6. Fewer bits are good, as long as your own answers stay right.

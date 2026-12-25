@@ -1,259 +1,310 @@
 {
  "slug": "w09d6-concept",
  "lesson": "w09d6",
- "title": "Agent frameworks",
- "claim": "A framework gives you the parts of an agent on the first day, and it also makes choices that you do not see, so take it for one hard part and look at what it does.",
- "idea": "A customer gets the same question two times. Max finds the cause in the framework, repairs his graph, compares the common libraries, and learns which parts must stay in his own code.",
+ "title": "Frameworks tour (LangGraph, LangChain4j, agent SDKs)",
+ "claim": "Take a framework when it gives you one feature that you need and you can see what it sends, and keep approvals, durability and tests in your own hands.",
+ "idea": "Max wrote his agent by hand, and a teammate asks why he did not use a framework. A framework is like a furnished flat: Max can move in on one day, but somebody else put the wires behind the walls. When a lamp flickers, he does not know where its wire goes. The hidden wires of a framework are the prompts and descriptions that it sends to the model.",
  "map": [
   [
-   "The furniture",
-   "The loop, the pause, the record"
+   "The framework",
+   "A furnished flat"
   ],
   [
-   "The wires in the wall",
-   "The choices that you do not see"
+   "The loop, the memory, the approvals",
+   "The furniture that is there already"
   ],
   [
-   "A house that you built",
-   "Your own loop"
+   "The hidden prompts",
+   "The wires behind the walls"
+  ],
+  [
+   "A strange answer of the agent",
+   "The lamp that flickers"
+  ],
+  [
+   "The log of each request",
+   "A plan of the wires"
   ]
  ],
  "limits": [
-  "The wires of a flat stay the same. A framework can change with each update."
+  "The wires of a flat do nothing after you move in. The hidden text of a framework goes to the model on every call and changes what it does.",
+  "Names and versions of the libraries are from the page. They change fast."
  ],
+ "poster": "4.4",
  "say": {
   "LangChain4j": "LangChain four J"
  },
- "poster": "3.6",
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   4,
-   5
-  ],
-  "where": [
-   2,
-   14
-  ],
-  "job": [
-   2,
-   8
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
-   15
-  ],
-  "hard": {
-   "what a framework is": [
-    3
-   ],
-   "a step starts again": [
-    7
-   ],
-   "a hidden text": [
-    9
-   ],
-   "what stays yours": [
-    13
-   ]
-  }
- },
  "steps": [
   {
-   "title": "One yes, two messages",
-   "picture": "A customer with a phone. A closed box, the framework, sends a card with a question. The yes flies in. Then the same card comes out again and turns to clay. The box turns to glass, and inside you see a wheel that starts again at line one.",
-   "open": {
-    "problem": "The customer gets the same question two times, because the framework does something that nobody in the team knew.",
-    "topic": "Agent frameworks",
-    "promise": "You see what the common frameworks do for you, what they hide, and when your own code is better."
-   },
+   "title": "Why no framework?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Max and his teammate. At the left the three files that Max wrote, at the right one import.",
    "lines": [
-    "Your bill app sends a message to a customer: pay eighty-four twenty to City Power?",
-    "The customer says yes. And then the same message comes again.",
-    "Did the payment work? The customer does not know, and calls your support team.",
-    "This line is in your code only one time. But the agent framework starts the step again.",
-    "A framework gives you an agent in a few lines. It also makes choices that you do not see.",
-    "In this video, you see what the common frameworks do, what they hide, and when you need none."
+    "Max wrote the agent of a bill app by hand.",
+    "He wrote the loop that calls the model and runs the tools.",
+    "He wrote the approval step, and he made the run survive a crash.",
+    "Then a teammate asks why.",
+    "A framework gives all of this in one import.",
+    "Max wants to say that it depends, but that is not an answer.",
+    "So when does a framework earn its place, and when is your own loop better?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "Who sent the second message?",
-   "picture": "The issue on GitHub, Max, and the log: one run, the message, the pause, the yes, the message again.",
+   "title": "A framework packs the parts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The parts of a framework in one box, and next to them the files of Max with their number of lines.",
    "lines": [
-    "Max is the developer of this app, and the second message is now an issue on GitHub.",
-    "He reads his code. The line that sends the message is there one time.",
-    "Then he reads the log of one run. The message goes out, and the agent waits.",
-    "The customer says yes, and the message goes out again.",
-    "No error is in the log, and the money went out only one time.",
-    "His line is right, but something runs it two times. So Max looks at the framework under his code."
+    "An agent framework is a library that packs the parts of an agent for you.",
+    "Most of them offer a tool loop, some memory, and pauses for approval.",
+    "Many also record each model call.",
+    "Max already owns these parts, and they are short.",
+    "His loop is about fifty lines.",
+    "The approval step and the durable run are about a hundred lines each."
    ]
   },
   {
-   "title": "What a framework packs",
-   "picture": "3D: blocks with names fall into a box of glass with the name framework.",
+   "title": "A furnished flat",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Max in a living room with furniture. The furniture and the wires in the wall get their names.",
    "lines": [
-    "An agent is a model in a loop. It asks for a tool, and your code runs it.",
-    "You can write this loop yourself. It is about fifty lines of code.",
-    "A framework is a library that has this loop and more parts around it.",
-    "It keeps the chat, and it can stop and wait for a person.",
-    "It saves the work of a run, and it records each call to the model.",
-    "You get all these parts with one library. But somebody else decided how they work."
+    "Think of Max when he rents a furnished flat.",
+    "He moves in fast, because the table, the chair and the lamp are there already.",
+    "Somebody else chose them, and somebody else put the wires behind the walls.",
+    "A framework is a flat like that.",
+    "The furniture is the loop, the memory and the approvals.",
+    "The wires are the texts that the framework sends to the model."
    ]
   },
   {
-   "title": "The furnished flat",
-   "picture": "3D: a living room with a lamp, a chair and a table. The lamp goes on and off, and a dashed line shows the wire in the wall.",
+   "title": "The lamp flickers",
+   "beat": "BREAK",
+   "shows": "3D",
+   "picture": "The lamp goes on and off. The path of its wire has a question mark. At the right, the same for an agent.",
    "lines": [
-    "Max knows this from his flat. He rents it with all the furniture in it.",
-    "On the first day, he can sit, eat and sleep there. This saves him weeks of work.",
-    "But one evening, the lamp goes on and off.",
-    "Max did not put the wires into the wall, so he does not know where to look.",
-    "If he builds his own house, he knows each wire. But this takes a year."
+    "One evening, the lamp in this flat flickers.",
+    "Max did not put in its wire, so he can only guess where the wire goes.",
+    "An agent can surprise him in the same way.",
+    "It does something strange, and the cause is a text that Max never saw."
    ]
   },
   {
-   "title": "The flat is the framework",
-   "picture": "A table that fills row by row: in the flat, in the code, what to do.",
+   "title": "The text that Max did not write",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The list of tools that the model gets: two from Max, one from the library.",
    "lines": [
-    "A framework is like this flat.",
-    "The furniture is the parts that work on the first day: the loop, the pause, the record.",
-    "The wires in the wall are the choices that you do not see.",
-    "A choice can be a step that runs again, or a text that goes to the model.",
-    "So you do not have to build each house yourself. But look into the walls before you move in."
+    "So what does Max lose with a framework?",
+    "He loses sight of some choices.",
+    "For example, in the Open AI agents library, one agent can pass the conversation to another agent.",
+    "The model sees this as an extra tool.",
+    "Its name and description come from the library, not from Max.",
+    "The model reads that text on every call."
    ]
   },
   {
-   "title": "LangGraph: steps with a pause",
-   "picture": "3D: three blocks in a row, send and wait in one step, then pay. A saver under them keeps a copy after each step.",
+   "title": "Log the exact request",
+   "beat": "CURE",
+   "shows": "Flat",
+   "picture": "The guide with its advice, and the request between framework and model goes into a log.",
    "lines": [
-    "The app of Max uses LangGraph. In LangGraph, you draw an agent as a graph.",
-    "Each box is a step, and each arrow says which step comes next.",
-    "After each step, a part named the checkpointer saves the work of the run.",
-    "That is why it can stop, wait for the customer for three days, and go on.",
-    "Max has two steps. The first one sends the message and waits for the yes. The second one pays."
+    "Anthropic gives the same advice in its guide on agents: start with direct calls to the model.",
+    "It does not say never.",
+    "So before you trust a framework, log the exact request that it sends."
    ]
   },
   {
-   "title": "It starts again from the first line",
-   "picture": "3D: the first step as three blocks, one for each line. A marker goes down to the pause, and after the yes it jumps to the top.",
+   "title": "LangGraph: a graph that pauses",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three nodes with edges, the checkpointer below them with one saved state after each step.",
    "lines": [
-    "Where does the first step go on after the yes?",
-    "You think: at the line where it stopped. But LangGraph starts the step again from its first line.",
-    "The first line sends the message. So it goes out a second time.",
-    "Then the code comes to the pause again. Now the answer is there, so it does not stop.",
-    "This is not a fault of LangGraph. Its documents say it clearly. But you must know it.",
-    "Think of a line that pays money in this place. It also runs two times."
+    "Max tries LangGraph first.",
+    "LangGraph draws an agent as a graph.",
+    "Each node is a step, and each edge says what runs next.",
+    "A part called the checkpointer saves the state after each step.",
+    "Max builds three steps: propose a payment, wait for a yes, and pay.",
+    "At the waiting step, the run stops and its state is saved.",
+    "Later the yes arrives, and the run continues."
    ]
   },
   {
-   "title": "One step for each action",
-   "picture": "The pull request: one step becomes two. Under it the terminal with the count before and after.",
+   "title": "The first line runs twice",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The code of the waiting step and the real output of the lab.",
    "lines": [
-    "Now the repair is easy. Max makes two steps from the first one.",
-    "One step only sends the message, and the next step only waits.",
-    "After the yes, only the step that waits starts again.",
-    "He runs both forms. The old one sends two messages, and the new one sends one.",
-    "The rule is short: before a pause, change nothing in the world.",
-    "If this is not possible, give the action a key. Then your code knows the second one and skips it."
+    "Pause, and make a guess.",
+    "Where does the waiting step continue: at the line where it stopped, or somewhere else?",
+    "It starts again from its first line.",
+    "In the lab, the step prints its first line two times.",
+    "A print does no harm.",
+    "But a write above the pause also happens two times."
+   ],
+   "more": {
+    "1": 2.3,
+    "2": 1.2
+   }
+  },
+  {
+   "title": "Write after the pause",
+   "beat": "CURE",
+   "shows": "Flat",
+   "picture": "Two versions of the step: the write above the pause and the write below it. Then the key and the store.",
+   "lines": [
+    "So put each write after the pause.",
+    "Or give it a key, so that the second write changes nothing.",
+    "And do not keep the saved state in memory only, because a restart loses it."
    ]
   },
   {
-   "title": "A text that you did not write",
-   "picture": "The logged request: the tool that Max wrote, and one more tool with a name and a text that came from the library.",
+   "title": "A light loop for your tools",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop, the tools of Max, the handoff to the refund agent and the guardrail.",
    "lines": [
-    "A second hidden choice is a text for the model.",
-    "In the library of OpenAI, one agent can pass the chat to another agent. This is called a handoff.",
-    "For the model, a handoff is one more tool. The library writes its name and its text.",
-    "Nobody in your team wrote this text, but the model reads it in each call.",
-    "In our test, it was fifty more tokens in each call. And no question went to the wrong agent.",
-    "So this text is fine. But the next version can change it, and only your log shows that."
+    "The big model companies have libraries of their own.",
+    "They look similar, but they do different jobs.",
+    "The one from Open AI is a light loop, and you bring the tools.",
+    "It adds handoffs, where one agent passes the conversation to another agent.",
+    "It also adds guardrails, which are checks on the input or the output.",
+    "One of Max's agents can pass a question about refunds to another agent."
    ]
   },
   {
-   "title": "The library of OpenAI",
-   "picture": "The code of a small agent with the logo, and what comes with it.",
+   "title": "A loop with its own tools",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop of Claude Code with files and commands behind a permission check. Then the choice in two rows.",
    "lines": [
-    "LangGraph is not the only choice. Two companies that make models also have a library for agents.",
-    "The one from OpenAI is a light loop. You write the tools for it.",
-    "It is good when several agents work together, and one passes the chat to another one.",
-    "It also has checks for the input and the output, called guardrails.",
-    "And it records each run, so you can see each call to the model and to a tool."
+    "The one from Anthropic brings its own tools.",
+    "It has the loop and the tools of Claude Code, the coding agent for the terminal.",
+    "So it can read files, change files and run commands.",
+    "Before each tool call, a permission system checks the call.",
+    "So the choice follows the work.",
+    "If your agent has its own business tools, the first one fits.",
+    "If your agent works on files and code, start with the second one."
    ]
   },
   {
-   "title": "The library of Claude",
-   "picture": "The code of a small agent with the logo, and the tools that are already in it.",
+   "title": "A pair for Kotlin",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A Quarkus service with an interface that becomes code, and Temporal below it.",
    "lines": [
-    "The one from Anthropic is the engine of Claude Code, as a library.",
-    "It brings its own tools: it can read files, change files and run commands.",
-    "So it is good for work on files and code.",
-    "For example, an agent can read a failed test and repair the bug.",
-    "Before a tool runs, the rules that you set decide: run it, ask a person, or refuse.",
-    "Read these rules first, because such an agent can also delete a file."
+    "Max's services do not run on Python.",
+    "They run on Quarkus, in Kotlin, and Temporal keeps the long jobs alive.",
+    "For such a team, the least new work is a pair.",
+    "Quarkus LangChain4j makes the model call a normal part of a service.",
+    "You write an interface, and the library writes the code that calls the model.",
+    "Temporal keeps each run alive, as it does today."
    ]
   },
   {
-   "title": "For Java and Kotlin",
-   "picture": "An interface in the editor with two marks, and the list of choices for the Java world.",
+   "title": "Other choices, and their versions",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table of the other libraries, and a warning about the versions.",
    "lines": [
-    "These libraries are for Python and TypeScript. But many services run on Java or Kotlin.",
-    "With LangChain4j, you write an interface. It has a method and the instruction for the model.",
-    "The library writes the code that calls the model. It works in Quarkus and in Spring Boot.",
-    "Koog comes from JetBrains, and it is made for Kotlin.",
-    "These libraries change fast. One part of LangChain4j for agents is still a beta version.",
-    "So write the exact version into your project, and read the changes before an update."
+    "Other choices exist.",
+    "Koog comes from JetBrains, and it is made for Kotlin first.",
+    "Spring AI is the natural pick for a team on Spring Boot.",
+    "Be careful with the versions.",
+    "One LangChain4j module for agents is still experimental, and its docs say so.",
+    "Even the sources disagree on the latest release.",
+    "Pick the tools that your team can already run and debug."
    ]
   },
   {
-   "title": "What stays with you",
-   "picture": "A table: the part, what the framework gives, what you must still do.",
+   "title": "The job comes first",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "A table with the job at the left and the choice at the right. It fills row by row.",
    "lines": [
-    "You saw what the libraries give you. But none of them makes your agent safe.",
-    "Three parts stay with you. The first one is the approval. Your code says when it needs a yes.",
-    "The second one is a crash: what happens when the server stops in the middle?",
-    "A framework can save the steps. But your code must not pay two times.",
-    "The third one is the tests. Only your questions show if the answers are right.",
-    "Keep these three parts in your own code, so you can change the framework later."
+    "Now Max can answer his teammate.",
+    "He starts with the job, and the choice follows.",
+    "To learn, write your own loop, because you see every message.",
+    "For a mostly fixed workflow in Python, take LangGraph.",
+    "For work on files and code, take the Claude library."
    ]
   },
   {
-   "title": "Framework, or your own loop?",
-   "picture": "Three questions, each with yes and what to do.",
+   "title": "What makes Max safe",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The agent of Max: any loop in the middle, and three things below that he keeps.",
    "lines": [
-    "You meet this question at the start of each project with an agent.",
-    "Do you want to learn, or do you have one agent with a few tools? Then write your own loop.",
-    "Do you need one hard part, such as a pause of three days? Then take a framework for this part.",
-    "Does your agent work on files and code? Then take a library that brings these tools.",
-    "Does your team already have a system for long jobs? Then use it, and add the call to the model."
+    "Max's agent moves money, and every step needs a record.",
+    "So his answer is his own loop inside Temporal, or a framework that runs through Temporal.",
+    "But a framework does not make an agent reliable by itself.",
+    "Three things do that, and Max already built them.",
+    "The run survives a crash.",
+    "A person approves each payment, in code.",
+    "And tests check the results.",
+    "Pick any loop for the job.",
+    "Keep the approvals, the durable run and the tests under your own control."
    ]
   },
   {
-   "title": "Dos and don'ts",
-   "picture": "Two columns: do and do not, each line with its reason.",
+   "title": "When it earns its place",
+   "beat": "RECAP",
+   "shows": "3D",
+   "picture": "Max in his flat again, now with a plan of the wires. The list of rules grows at the right.",
    "lines": [
-    "Log the exact request, because it shows the texts that you did not write.",
-    "Test the crash and the pause, because there the hidden choices show up.",
-    "Write down why you took this framework, because the next developer will ask.",
-    "Do not choose by a short demo, because a demo has no pause and no crash.",
-    "Do not send or pay before a pause, because this line can run again.",
-    "Do not use three frameworks in one app, because then nobody knows all the walls."
+    "When does a framework earn its place?",
+    "When it gives you one specific feature that you need, and you can see what it sends to the model.",
+    "Start with your own loop.",
+    "Log the exact request of any framework.",
+    "In LangGraph, put each write after the pause.",
+    "And keep approvals, durability and tests in your own hands."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "A track: the job, one hard part, a small test, the log, the decision. Then one thing to do.",
+   "title": "Count the runs",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The commands of the lab.",
    "lines": [
-    "Look at the way of Max one more time.",
-    "He starts with the job, and he names the one part that is hard.",
-    "He takes a framework only for this part, and he reads the log of one run.",
-    "Now take your own agent, or the small graph from the page.",
-    "Count how many times each line runs when the agent waits and goes on.",
-    "Then you know one wire in the wall, and you can decide."
+    "Now go to the lab on the page.",
+    "Run the small graph, count how many times the waiting step starts, and explain why."
    ]
   }
+ ],
+ "fine": [
+  "batching",
+  "caching",
+  "coding",
+  "embedding",
+  "embeddings",
+  "feeling",
+  "greeting",
+  "heading",
+  "headings",
+  "indexing",
+  "learning",
+  "logging",
+  "meeting",
+  "parsing",
+  "pricing",
+  "prompting",
+  "ranking",
+  "rating",
+  "reasoning",
+  "reranking",
+  "running",
+  "spelling",
+  "streaming",
+  "testing",
+  "thinking",
+  "timing",
+  "training",
+  "training-data",
+  "tuning",
+  "waiting",
+  "warnings",
+  "wording"
  ]
 }

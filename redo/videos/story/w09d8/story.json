@@ -2,283 +2,299 @@
  "slug": "w09d8-concept",
  "lesson": "w09d8",
  "title": "Multi-agent frameworks: CrewAI and AutoGen",
- "claim": "A framework gives a team its order, its shared space and its end. It does not make the answer right, so your code keeps the check and the payment.",
- "idea": "Sam builds a team of two agents for one bill, with two frameworks. He knows two ways to organize people from the summer party of his street: a board with tickets, or a meeting with a leader and a clock. CrewAI is the board, a group chat is the meeting. When an agent does not stop, the limit forces an answer, and this answer can be invented. So the agents only propose, his code checks and pays, and for this job, one agent is enough.",
+ "claim": "A framework gives a team its order and its stop rule. Your code must keep the check and the payment.",
+ "idea": "Nina wants to pay one power bill, and two agents work on it. She knows two ways to organize people from the summer party of her street: a board with tickets, or a table with a leader and a clock. CrewAI is the board, and a group chat is the table. In both, the helpers only write a note, and Nina keeps the cash box.",
  "map": [
   [
-   "A crew with its tasks",
-   "The board with the tickets"
+   "The agents",
+   "The helpers"
   ],
   [
-   "A group chat",
-   "The meeting at a table"
+   "The tasks of a crew",
+   "The tickets on the board"
   ],
   [
    "The rule that picks the next speaker",
-   "The leader"
+   "The leader of the meeting"
   ],
   [
-   "The rule for the end",
+   "The rule that ends the chat",
    "The clock"
   ],
   [
    "The proposal",
-   "The note"
+   "The note with the price"
   ],
   [
    "Your code with the pay tool",
-   "Sam with the cash box"
+   "Nina with the cash box"
   ]
  ],
  "limits": [
-  "People remember the meeting. An agent reads the full chat again at each turn, and you pay for it. Steps 5 and 10 say it.",
-  "The numbers of calls are one test with a small local model. The clerk that never stops is a test with a fake model server."
+  "People remember the meeting. An agent reads the whole chat again at each turn, and you pay for it. Step 9 says it.",
+  "The numbers of calls are one test with a small local model."
  ],
- "poster": "7.5",
+ "poster": "9.4",
  "say": {},
  "steps": [
   {
-   "title": "The limit makes it guess",
-   "picture": "Two agents as solid blocks at the ends of a glass table. The messages of the first agent pile up on the table. A heavy limit falls on the pile, and an answer comes out at the other end: pay the bill NONE. It turns to clay. The name of the topic.",
-   "open": {
-    "problem": "A developer builds a team of two agents with a framework. The first agent never finishes, the limit stops it, and the second one proposes to pay a bill that does not exist. No error comes.",
-    "topic": "Multi-agent frameworks",
-    "promise": "You see what a framework does for you, what it does not do, and when one agent is better."
-   },
+   "title": "A team for one bill",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The bill app of Nina with her message. The clerk and the planner come in at their words.",
    "lines": [
-    "A developer builds a team of two AI agents. It must pay the power bill of a customer.",
-    "The first agent looks for the bill, but it asks the same thing again and again.",
-    "A limit on the number of calls stops it, and now the second agent must answer.",
-    "It has no bill, so it invents one, and it says: pay the bill with the name none.",
-    "No error comes. The team is finished, and its answer looks like each other answer.",
-    "Such a team is easy to build with a multi-agent framework: a library that connects the agents.",
-    "You see what a framework does for you, what it does not do, and when one agent is better."
+    "Nina opens her bill app and writes: pay my power bill in full on its due date.",
+    "You decide to build a team for her.",
+    "One agent, the clerk, finds the bill.",
+    "A second agent, the planner, proposes the payment."
    ]
   },
   {
-   "title": "One bill, two agents",
-   "picture": "Sam with the issue, his agent of today, and the plan for a team: a clerk and a planner.",
+   "title": "Fast to build, real money",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The proposal and the bank account. A wrong proposal moves real money.",
    "lines": [
-    "Sam is the developer of a bill app, and its assistant already pays bills with one agent.",
-    "Now his team wants a new version: build it with several agents, and use a framework.",
-    "So Sam makes a plan. One agent, the clerk, finds the bill.",
-    "A second agent, the planner, reads what the clerk found, and proposes the payment.",
-    "He tries two frameworks, and he compares both with his one agent."
+    "A framework makes such a team fast to build.",
+    "But a wrong proposal can move real money.",
+    "So what does the framework do for you, and when is one agent the better choice?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "What a framework gives you",
-   "picture": "A glass box, the framework, that takes four solid blocks: the agents, the shared space, the order, and the end.",
+   "title": "By hand, or with a framework",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "You carry text from one agent to the other. Then a frame with four parts takes over.",
    "lines": [
-    "Sam can also connect two agents by hand.",
-    "Then he calls the clerk, and he puts its answer into the prompt of the planner.",
-    "A framework brings the parts for this. It holds the agents and their instructions.",
-    "It gives them a shared space, where one agent sees the work of the other.",
-    "It has a rule for who works next, and a rule for the end.",
-    "The model calls are the same. The framework only decides when they happen, and with which text."
+    "You can connect the two agents by hand.",
+    "You call the clerk, and you paste its answer into the planner's prompt.",
+    "You decide who goes next, and you decide when to stop.",
+    "A framework for agent teams gives you these parts ready.",
+    "It holds the agents and their instructions.",
+    "It gives them a shared space.",
+    "It has a rule for who works next, and a rule for the end."
    ]
   },
   {
    "title": "A board, or a table",
-   "picture": "The hall of the street party with a board of tickets, then a meeting at a table with a leader and a clock.",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A room with a board of tickets, then a table with helpers, a leader and a clock.",
    "lines": [
-    "Sam knows two ways to organize people, because he plans the summer party of his street.",
+    "Nina knows two ways to organize people, because she plans the summer party of her street.",
     "The first way is a board on the wall, with one ticket for each helper.",
-    "One helper finishes a ticket, and gives the result to the next one.",
-    "The second way is a meeting at a table, where a leader says who speaks next.",
-    "A clock ends the meeting, even if nobody is finished.",
-    "And in both ways, the helpers only write a note. Sam alone opens the cash box."
+    "One helper finishes a ticket, and gives the result to the next helper.",
+    "The second way is a meeting at a table.",
+    "A leader says who speaks next, and a clock ends the meeting."
    ]
   },
   {
-   "title": "The same parts in the code",
-   "picture": "A table with two columns: at the party, in the code.",
+   "title": "Two styles of teams",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "Left the tickets, right the shared chat. Both end in a proposal, then a person, then your code.",
    "lines": [
-    "Now the same in the code. The board is a crew, the team of the framework CrewAI.",
-    "The meeting is a group chat, for example in the Agent Framework of Microsoft.",
-    "The leader is the rule that picks the next speaker, and the clock is the rule for the end.",
-    "The note is a proposal, and Sam with the cash box is your own code.",
-    "One thing is different: people remember a meeting, but an agent reads the full chat each time."
+    "Two styles are common.",
+    "CrewAI works like a project team with tickets: each agent gets a task.",
+    "A group chat works like a meeting: the agents speak in turns.",
+    "On the page, you build the same helper in both styles.",
+    "In both, the agents only propose.",
+    "A person approves, and then your code pays."
    ]
   },
   {
-   "title": "CrewAI: one task for each agent",
-   "picture": "The code of the crew in the editor: two agents, two tasks, one crew.",
+   "title": "CrewAI: tasks in order",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Role, goal and backstory become the system prompt. Two tasks, and the result goes into the next prompt.",
    "lines": [
-    "Sam starts with CrewAI. He gives each agent a role and a goal.",
-    "Then he writes two tasks. Task one, for the clerk: find the bill.",
-    "Task two, for the planner: propose one payment. Its context is task one.",
-    "So CrewAI puts the result of the clerk into the prompt of the planner.",
-    "At the end, he puts the agents and the tasks into one crew, and he starts it."
+    "In CrewAI, a team is called a crew.",
+    "You give each agent a role, a goal and a short backstory.",
+    "CrewAI turns them into the system prompt, the instructions that the model reads first.",
+    "Task one goes to the clerk: find the power bill.",
+    "Task two goes to the planner: propose one payment.",
+    "The tasks run in order, and CrewAI pastes the clerk's result into the planner's prompt."
    ]
   },
   {
-   "title": "The crew at work",
-   "picture": "The terminal with the real run: a proposal, three model calls, and the question to the person.",
+   "title": "Two decisions about CrewAI",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two switches: memory and usage data.",
    "lines": [
-    "We ran this crew with a small model on our computer.",
-    "The clerk called its tool and found the bill, eighty-four dollars and twenty cents.",
-    "The planner proposed this payment, and the full run needed three model calls.",
-    "Two things in CrewAI need a decision. Its memory makes more model calls to choose what it keeps.",
-    "And it sends usage data to its makers, with no names, until you switch this off."
+    "Two extras need a decision from you.",
+    "The memory feature makes extra model calls to decide what to save.",
+    "And CrewAI sends anonymous usage data to its makers, unless you turn that off.",
+    "In a crew, the list of tasks decides who works next."
    ]
   },
   {
-   "title": "A group chat: two rules",
-   "picture": "The code of the group chat in the editor: who speaks next, and when it ends.",
+   "title": "One chat, two rules",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The shared chat with turns of the clerk and the planner, and the two rules beside it.",
    "lines": [
-    "The second way is a group chat. It has no tasks, only one conversation.",
-    "Each agent reads all of it, and adds one message.",
-    "Sam writes two rules. The first one picks the next speaker: the clerk, then the planner.",
-    "The second one ends the chat: when the planner writes a proposal, or after four turns.",
-    "This rule looks only at the planner. So a wrong word of the clerk cannot end the chat.",
-    "This run needed three model calls too."
+    "A group chat has no list of tasks.",
+    "The clerk and the planner share one conversation.",
+    "Each agent reads all of it, adds one message, and then the next agent speaks.",
+    "Two rules control this chat.",
+    "The first rule picks the next speaker.",
+    "The second rule ends the chat, for example after six messages, or when the proposal is ready."
    ]
   },
   {
-   "title": "Which library for a group chat?",
-   "picture": "Three libraries in three rows: AutoGen, Agent Framework, AG2.",
+   "title": "The table and the chat",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The table again. The helpers, the leader and the clock get the names of the software.",
    "lines": [
-    "You find many examples of group chats with AutoGen, an older library of Microsoft.",
-    "But Microsoft does not build new things for it, and its code is now archived.",
-    "The next one is called Microsoft Agent Framework, and new projects start there.",
-    "A third name is AG two, a copy of AutoGen that volunteers continue.",
-    "So before you copy an example, look at the name of the library, and at its last release."
+    "A group chat works like the table of Nina.",
+    "The helpers at the table are the agents.",
+    "The leader is the rule that picks the next speaker.",
+    "The clock is the rule that ends the chat.",
+    "But the picture is not exact.",
+    "People remember the meeting, and an agent reads the whole chat again each time it speaks.",
+    "You pay for each of these reads."
    ]
   },
   {
-   "title": "Each agent reads everything again",
-   "picture": "The chat as a stack of solid messages that grows. Each turn sends the full stack to the model.",
+   "title": "Which library to take",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "AutoGen in maintenance, its archive in November 2026, and Agent Framework as the successor.",
    "lines": [
-    "A team has a price, and it is the text.",
-    "In turn one, the clerk reads the request.",
-    "In turn two, the planner reads the request and the message of the clerk.",
-    "With each turn, the chat gets longer, and the next agent reads all of it again.",
-    "CrewAI also adds its own words. In an offline test, it sent about twice as much text.",
-    "You pay for each of these words, and you do not see them in your code."
-   ]
-  },
-  {
-   "title": "The limit gives no error",
-   "picture": "The run with the clerk that never stops: four tool calls, the text of the framework, and the proposal with the bill NONE.",
-   "lines": [
-    "In our run, the clerk found the bill. But what if an agent does not stop?",
-    "We tried this with a fake model that calls its tool each time and never answers.",
-    "Each framework has a limit for this, the step cap. We set it to four calls for each agent.",
-    "At the limit, CrewAI gives no error. It tells the agent: give your best final answer now.",
-    "The planner got no bill from the clerk, so it proposed one with the name none.",
-    "So a limit protects your money for model calls. It does not protect the money of the customer."
+    "Many teams know this style from AutoGen, a library from Microsoft.",
+    "But AutoGen gets only maintenance, and Microsoft archived its code in November twenty twenty-six.",
+    "Its successor is Microsoft Agent Framework.",
+    "Start new projects with that one, and use AutoGen only to read older code.",
+    "In a group chat, always write the rule that ends it."
    ]
   },
   {
    "title": "Your code keeps the money",
-   "picture": "Three gates of glass: the check in code, the yes of a person, and the payment. The wrong proposal falls at the first gate.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The proposal goes through the check and the yes of Nina, and only then to the pay tool.",
    "lines": [
-    "So Sam gives the agents only tools that read. No agent can pay.",
-    "The team proposes, and then his own code works.",
-    "First it checks the proposal: is it a bill of this customer, is it open, is the amount right?",
-    "The bill with the name none stops here.",
-    "Then the customer sees the exact payment, and says yes or no.",
-    "Only after a yes, the code pays, with exactly the same values."
+    "Now the planner proposes to pay Nina's power bill.",
+    "Who lets the money move?",
+    "Not the agents, because they have no tool that pays.",
+    "Your code takes over.",
+    "First it checks that the bill belongs to Nina and is unpaid.",
+    "It also checks that the amount is not more than she owes.",
+    "Then Nina sees the exact payment and says yes.",
+    "Only then does your code pay."
+   ]
+  },
+  {
+   "title": "Who opens the cash box",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A helper gives a note to Nina. The cash box stays with her.",
+   "lines": [
+    "At the party, the helpers do not hold the money.",
+    "A helper writes a note: what to buy, and what it costs.",
+    "Nina reads the note, and she compares it with her list.",
+    "Only she opens the cash box."
+   ]
+  },
+  {
+   "title": "A clerk that never stops",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The clerk calls the same tool again and again, up to the cap.",
+   "lines": [
+    "You also set a step cap, a limit on how often an agent can call its tools.",
+    "In one test with a fake model, the clerk called its search tool again and again.",
+    "Pause, and make a guess.",
+    "What does the framework do at the cap: does it stop with an error?"
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "The cap forces an answer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The real message of the cap, the proposal NONE, and the check that blocks it.",
+   "lines": [
+    "It gives no error.",
+    "It makes the agent answer anyway, and that answer can be wrong.",
+    "In our test, the planner then proposed a bill that does not exist.",
+    "The check in the code blocked it before Nina saw it.",
+    "A step cap forces an answer, so check every result after the run."
    ]
   },
   {
    "title": "One job, three builds",
-   "picture": "A table: one agent, the crew, the group chat, with agents, calls and text.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three builds with three model calls each.",
    "lines": [
-    "Now Sam compares the three builds for the same bill.",
-    "His own loop has one agent, and it needs three model calls: find, ask for the payment, and answer.",
-    "The crew needs three calls, and so does the group chat, each with two agents.",
-    "So the team saved no call, and CrewAI also adds its own text to each prompt.",
-    "And when an answer is wrong, he must read two prompts, and also the text of the framework.",
-    "Sam keeps his one agent, and he writes these numbers into the issue."
+    "Did the team do the job better than one agent?",
+    "For this small job, it saved nothing.",
+    "Your own loop, with one agent, needs three model calls when the model behaves.",
+    "It finds the bill, schedules the payment and replies.",
+    "The crew needed three calls in our test.",
+    "The group chat needed three too, and each of them has two agents."
    ]
   },
   {
-   "title": "When a team is worth it",
-   "picture": "Three questions from top to bottom, each with the best choice at the right.",
+   "title": "Pick by what you control",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The text of the crew against the text of the chat, then three choices.",
    "lines": [
-    "When is a team the better choice?",
-    "Does each step need the result of the step before? Then take one agent with tools.",
-    "Can parts of the work run at the same time, and can code check each one? Then take a team.",
-    "For example, thirty statements to read: one agent for each, and code checks each sum.",
-    "Then pick the framework by what you want to control.",
-    "For roles and tasks, take CrewAI. For turns in one chat, take Agent Framework.",
-    "LangGraph is the third way: you draw the steps as a graph, and each agent is one step in it."
+    "But the crew sent a little more than twice as much text as the group chat.",
+    "We measured that offline, with a fake model server.",
+    "Most of the extra text was CrewAI's own wording.",
+    "So pick by what you must control.",
+    "For roles and tasks, take CrewAI.",
+    "For turns in a shared chat, take Agent Framework.",
+    "For steps that you draw as a graph, take LangGraph."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four things to do and three things not to do, each with its reason.",
+   "title": "When one agent is enough",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A chain of steps for one agent, and parallel parts with a check for a team.",
    "lines": [
-    "Do build the job with one agent first, and count its calls.",
-    "Do set a limit for each agent, and one for the full run.",
-    "Do check each result in code, because a limit can force an answer.",
-    "Do let only the last agent end the chat. Then no other word can stop it.",
-    "Do not give an agent a tool that pays, also when the framework can ask a person.",
-    "Do not believe the call counter of a framework before you test it with the log of the model.",
-    "And do not copy an old example before you know if the library still lives."
+    "In a payment, each step needs the step before.",
+    "A second agent reads the same text again, and you pay for each read.",
+    "A wrong answer is also harder to trace.",
+    "So for Nina's bill, one agent with tools is enough.",
+    "Most agents in real use stay small.",
+    "In one study, sixty-eight percent of them ran at most ten steps before a person stepped in.",
+    "A team is worth its price when the work has parallel parts, and a checker can verify each part.",
+    "Without both, take one agent."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "The team in its glass box, the proposal, the check, the person, and the payment. Then three things to do.",
+   "title": "The team proposes, your code pays",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "What the framework gives, what it does not protect, and the task.",
    "lines": [
-    "Look at the whole picture one more time.",
-    "The framework decides who works next, what they share, and when they stop.",
-    "The team only proposes. Your code checks, a person says yes, and your code pays.",
-    "Now take the crew of this lesson, and set its limit to one.",
-    "Read what it proposes, and see if your check stops it.",
-    "Then do the same job with one agent, and count the calls of both."
+    "What does a framework do for you?",
+    "It gives a team its order, its shared space and its stop rule.",
+    "It does not protect Nina's money.",
+    "Let the agents read and propose, and keep the payment in your code.",
+    "Check every result, because a cap forces an answer.",
+    "Use one agent when each step needs the step before.",
+    "Now go to the lab on the page.",
+    "Set a very low step cap, and read what the crew proposes."
    ]
   }
  ],
  "fine": [
   "meeting",
-  "nothing",
-  "spring",
-  "string",
+  "wording",
   "thing",
-  "wording"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   4
-  ],
-  "job": [
-   2,
-   6,
-   8,
-   12,
-   13
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
-   15
-  ],
-  "where": [
-   3,
-   6,
-   8
-  ],
-  "hard": {
-   "what a framework does": [
-    3,
-    5
-   ],
-   "the price of a team": [
-    10,
-    13
-   ],
-   "a limit forces an answer": [
-    11,
-    12
-   ]
-  }
- }
+  "nothing",
+  "string",
+  "spring"
+ ]
 }

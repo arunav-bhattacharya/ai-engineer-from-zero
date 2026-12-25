@@ -1,105 +1,117 @@
-/* Steps 9 to 15: the check digit, its limits, the cut, the vault, what to hide, dos and don'ts, the whole picture */
+/* Steps 10 to 17: two copies together, too much black, the Luhn check and its limits, the cut in the trace, the vault, what others keep, what to do. */
 (function () {
-  var k = KIT, S = k.S, t = k.so, f = k.f10, v = k.studio, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, mix = t.mix, nb = function (s) { return s.replace(/ /g, '\u00a0'); };
-  var EDGE = '#8DA3C4', hop = function (q, a, h) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - (h || 18), z: (q.z || 0) + 36 }), v.IO], [a + 640, q]]; }, mid = { a: 'middle', s: w.bold };
-  var CARD = '4111 1111 1111 1111', SH = '•••• 1111', DARK = ['#6B7893', '#46536E', '#36425C', '#232C42', '#FFFFFF'];
+  var S = KIT.S, k = KIT, t = k.f10, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, RED = t.RED, L = t.L, at = t.at, CARD = t.CARD, MASK = t.MASK;
+  var BAD = { s: 'fill:#8E4636' }, FLAT = { x: 345, y: 350, f: 1.24 };
 
-  // step 9: the Luhn check, digit by digit
-  S[9] = function () {
-    var s = '', N1 = '4111111111111111'.split(''), V1 = [8, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1], html = '', list = [], xs = function (i) { return 254 + i * 58 + Math.floor(i / 4) * 12; }, at = function (i, y) { return { x: xs(i), y: y, z: 0, rx: -14, ry: -3 }; }, D3 = L(3, '@double', 0);
-    s += w.txt(96, 178, 'The card', { on: 0, now: ['1@card'] }, B) + w.txt(96, 298, 'Doubled', { on: 3, wait: '@double' }, B);
-    N1.forEach(function (d, i) {
-      var q = at(i, 170), r = at(i, 290), dbl = i % 2 === 0, dl = (15 - i) * 90; html += v.solid('g9a' + i, d, 50, 66, i === 15 ? 'violet' : 'sand', { d: 38, fs: 29, r: 12 }) + v.solid('g9b' + i, V1[i], 50, 66, dbl ? 'blue' : t.ICE, { d: 38, fs: 29, r: 12 });
-      var m = i === 15 ? { 1: function () { return hop(q, L(1, '@last', 0), 20); }, 3: function () { return hop(q, L(3, '@right', 0), 14); } } : dbl ? { 3: function () { return hop(q, D3 + dl, 12); } } : null;
-      list.push({ id: 'g9a' + i, at: function () { return q; }, m: m }, { id: 'g9b' + i, at: function (n) { return n > 2 && r; }, m: { 3: function () { return v.drop(r, D3 + dl + 120, 460, 90); }, 4: function () { return hop(r, L(4, '@add', 0) + i * 60, 12); } } });
-    });
-    s += v.scene(html, { on: 0 }, 'g9', [2600, '50% 35%']) + part(label(0, 112, 'Check digit', null, { right: 1184 }), { on: 1, now: ['1@last', '2@luhn'], wait: '@last' });
-    s += w.txt(96, 384, 'Blue: every second digit, doubled. Over nine? Subtract nine.', { on: 3, now: ['3@second', '4@subtract'], wait: '@second' });
-    s += [['The card', 'Sum 30', 'It ends in 0: the code hides it', 5, '@card', '@thirty', '@zero', GREEN], ['The order', 'Sum 64', 'It does not end in 0: it stays', 6, '@order', '@sixty', '@stays', NAVY]].map(function (r, i) { var y = 420 + i * 92; return part('<rect class="hl" x="90" y="' + (y - 6) + '" width="1100" height="90" rx="13"/><rect class="sheet" x="96" y="' + y + '" width="1088" height="78" rx="12"/><path d="M112,' + (y + 16) + ' v46" stroke="' + r[7] + '" stroke-width="4" stroke-linecap="round"/>' + text(134, y + 48, r[0], B), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })) + w.txt(330, y + 48, r[1], { on: r[3], now: [r[3] + r[5]], wait: r[5] }, B) + w.txt(560, y + 48, r[2], { on: r[3], now: [], wait: r[6] }); }).join('');
-    return { s: s, go: t.act(6, list) };
-  };
-
-  // step 10: what the check cannot do
+  // step 10: two pages, two systems, and the full number
   S[10] = function () {
-    var s = '', X = 96, W = 1088, YB = 192;
-    s += part(k.paper(X, 104, W, 164, '100,000 random numbers', NAVY) + '<rect x="' + (X + 28) + '" y="' + YB + '" width="1032" height="30" rx="15" fill="#E3EFE3"/>', KP({ on: 0, now: ['1@check'] })) + part('<rect x="' + (X + 28) + '" y="' + YB + '" width="103" height="30" rx="15" fill="#C07F6E"/>', KP({ on: 2, wait: '@one' })) + w.txt(X + 28, 252, '10,056 pass the check', { on: 2, now: ['2@ten'], wait: '@one' }, w.BAD) + w.txt(X + 1060, 252, 'The others stay readable', { on: 3, now: ['3@fewer'], wait: '@fewer' }, { a: 'end', s: w.G.s });
-    s += [['Dots between the digits', '4111.1111.1111.1111', 4, '@dots'], ['In words', 'four one one one …', 4, '@words'], ['A name, an address', 'Zoe, Park Road', 5, '@names']].map(function (r, i) { var y = 290 + i * 72; return part('<rect class="hl" x="90" y="' + (y - 5) + '" width="1100" height="72" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="62" rx="12"/>' + text(X + 28, y + 40, r[0], B) + text(X + 400, y + 40, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })) + w.txt(X + 1060, y + 40, 'not found', { on: r[2], wait: L(r[2], r[3]) + 500 }, { a: 'end', s: w.BAD.s }); }).join('');
-    s += t.duo(X, 520, W, 'Test the mask with texts of your own', 'Count what it misses', { on: 6, now: ['6@test'], wait: '@test' }, GREEN, 0, { on: 6, wait: '@count' });
+    var s = '', N = '4012888888881881', gx = 292, st = 56, W = 276, x = [200, 500, 800], y0 = 420, acc = function (i, a, b, o) { return t.txt(x[i] + 26, 216, 'Account', o, { c: 'k' }) + t.txt(x[i] + 26, 252, a, o) + (b || ''); };
+    s += t.man(t.CARL, 128, 268, 1.7, { on: 0, now: ['2@carl', '3@he'] }, { pose: 'carry' }) + t.txt(128, 312, 'Carl', { on: 0 }, { a: 'middle' });
+    s += t.paper(x[0], 118, W, 164, 'First page', t.TEAL, { on: 2, now: ['2@page'], wait: '@page' }) + acc(0, t.NUM.Carl, t.ink(x[0] + 20, 229, k.tw('3047 1822') + 8, 31, { on: 2, wait: '@covers' }), { on: 2, wait: '@page' });
+    s += t.paper(x[1], 118, W, 164, 'Second page', t.TEAL, { on: 3, now: ['3@page'], wait: '@second' }) + acc(1, t.NUM.Carl, t.ink(x[1] + 32 + k.tw('3047 1822 '), 229, k.tw('6095') + 8, 31, { on: 3, wait: '@covers' }), { on: 3, wait: '@second' });
+    s += t.man(t.LORD, 1140, 268, 1.7, { on: 2, now: ['2@landlord', '4@landlord'], wait: '@landlord' }, { pose: 'stand', flip: 1 }) + t.txt(1134, 312, 'Landlord', { on: 2, wait: '@landlord' }, { a: 'middle' });
+    s += t.paper(x[2], 118, W, 164, 'Together', RED, { on: 4, now: ['4@together'], wait: '@together' }) + acc(2, t.NUM.Carl, '', { on: 4, wait: '@read' });
+    s += part('<path d="M85,346 H1184" stroke="#D5D9E2" stroke-width="1.6"/>', KP({ on: 0 })) + t.txt(85, 384, 'Two systems, one card number', { on: 0 }, B);
+    s += t.txt(85, y0 + 14, 'System one', { on: 0 }) + t.grid(gx, y0 + 6, st, function () { return ['', 'gone']; }, { on: 0 }) + t.grid(gx, y0 + 66, st, function () { return ['', 'gone']; }, { on: 0 }) + t.grid(gx, y0 + 6, st, function (i) { return i < 8 || i > 11 ? [N[i], 'blue'] : 0; }, { on: 5, wait: '@first' }, 40);
+    s += t.txt(85, y0 + 74, 'System two', { on: 0 }) + t.grid(gx, y0 + 66, st, function (i) { return i < 6 || i > 7 && i < 12 ? [N[i], 'blue'] : 0; }, { on: 6, wait: '@first' }, 40);
+    s += t.txt(85, y0 + 134, 'Together', { on: 7, wait: '@together' }, B) + t.grid(gx, y0 + 126, st, function (i) { return [N[i], 'bad']; }, { on: 7, wait: '@together' }, 40);
+    s += t.lab(85, 612, 'Use one form in all places', { on: 8, now: ['8@one'], wait: '@one' }) + part(text(1184, 618, 'Public test number, invented account number', { a: 'end', c: 'k', s: 'font-size:20px' }), KP({ on: 0 }));
     return { s: s };
   };
 
-  // step 11: the blade comes before the mask, then after it
+  // step 11: Carl covers too much, and a simple rule does the same
   S[11] = function () {
-    var s = '', Y1 = 214, Y2 = 446, D1 = '4111111111111111'.split(''), html = '', list = [], xs = function (i) { return 330 + i * 50 + Math.floor(i / 4) * 10; }, at = function (x, y) { return { x: x, y: y, z: 0, rx: -14, ry: -3 }; }, CUT = (xs(13) + xs(14)) / 2, BL = at(CUT, Y1 - 4), cut = L(3, '@cut', 0), UP = mix(BL, { y: Y1 - 84 });
-    html += v.solid('g11t', 'my card', 170, 66, t.ICE, { d: 40, fs: 28, r: 13 });
-    D1.forEach(function (d, i) { var q = at(xs(i), Y1), F = { x: xs(i) + 60, y: Y1 + 86, z: 20, rx: 10, rz: i === 14 ? -10 : 12, s: .001 }; html += v.solid('g11d' + i, d, 44, 66, 'sand', { d: 40, fs: 28, r: 11 }) + (i < 14 ? v.solid('g11x' + i, d, 44, 66, 'clay', { d: 40, fs: 28, r: 11 }) : ''); list.push({ id: 'g11d' + i, at: function (n) { return i < 14 ? n < 5 && q : n < 3 && q; }, m: i < 14 ? { 5: function () { return t.goes(q, L(5, '@stay', 0) + i * 45); } } : { 3: function () { return [[0, q], [cut + 380, q, 'ease-in'], [cut + 700, mix(F, { s: .8, y: F.y - 30 }), 'ease-in'], [cut + 1100, F]]; } } }); if (i < 14) list.push({ id: 'g11x' + i, at: function (n) { return n > 4 && q; }, m: { 5: function () { var a = L(5, '@stay', 0) + i * 45; return t.comes(q, a, [[a + 320, mix(q, { z: 34 }), v.IO], [a + 640, q]]); } } }); });
-    var R2 = at(236, Y2), M2 = at(526, Y2), B2 = at(726, Y2 - 4), T0 = at(210, Y1);
-    html += v.solid('g11k', '', 14, 116, DARK, { d: 90, r: 5 }) + v.solid('g11r', 'my card', 170, 66, t.ICE, { d: 40, fs: 28, r: 13 }) + v.solid('g11m', '[CARD ending 1111', 330, 66, 'mint', { d: 40, fs: 28, r: 13 }) + v.solid('g11l', '', 14, 116, DARK, { d: 90, r: 5 });
-    list.push({ id: 'g11t', at: function () { return T0; } }, { id: 'g11k', at: function (n) { return n > 2 ? BL : n === 2 && UP; }, m: { 2: function () { return v.drop(UP, L(2, '@first', 0), 600, 90); }, 3: function () { return [[0, UP], [cut, UP, 'ease-in'], [cut + 380, BL]]; } } });
-    list.push({ id: 'g11r', at: function (n) { return n > 5 && R2; }, m: { 6: function () { return v.slide(R2, L(6, '@mask', 0), 600, -160); } } }, { id: 'g11m', at: function (n) { return n > 5 && M2; }, m: { 6: function () { return v.drop(M2, L(6, '@mask', 0) + 200, 640, 130); } } }, { id: 'g11l', at: function (n) { return n > 5 && B2; }, m: { 6: function () { return v.drop(B2, L(6, '@last', 0), 460, 130); } } });
-    s += w.txt(96, 128, 'Cut, then mask', { on: 2, now: ['4@after'], wait: '@space' }, B) + part(label(0, 122, 'The trace keeps 300 characters', null, { left: 330 }), { on: 2, now: ['2@three', '2@hundred'], wait: '@three' });
-    s += v.scene(html, { on: 0 }, 'g11', [2600, '50% 45%']) + t.duo(96, 284, 530, 'The mask sees only 14 digits', 'For it, this is no card', { on: 4, now: ['4@fourteen'], wait: '@sees' }, EDGE, 0, { on: 4, wait: '@no' }) + t.duo(654, 284, 530, '14 digits stay in the trace', 'Anyone can read them', { on: 5, now: ['5@stay'], wait: '@stay' }, BAD, 0, { on: 5, wait: '@read' });
-    s += w.txt(96, 380, '', { on: 6 }) + part(label(0, 446, 'Mask, then cut', null, { right: 1184 }), { on: 6, now: ['6@first'], wait: '@first' }) + t.duo(96, 520, 1088, 'Only the last four digits can be left', 'So mask first', { on: 6, now: ['6@four'], wait: '@four' }, GREEN) + w.note(96, 646, 'Real run of w10/tracer.py', { on: 3, wait: '@cut' });
-    s = s.replace(w.txt(96, 380, '', { on: 6 }), '');
-    return { s: s, dy: -8, go: t.act(6, list) };
+    var s = '', X = 85, W = 350, C = { x: 684, w: 500 };
+    s += t.stm(X, 118, W, 'Carl', { on: 0, now: ['2@page'] });
+    s += t.ink(X + W - 100, 239, 80, 31, { on: 2, wait: '@covers' }) + t.pen(X, 118, W, 'Carl', { on: 2, wait: L(2, '@covers') + 300 }, 1);
+    s += t.man(t.CARL, 520, 340, 1.8, { on: 0, now: ['2@carl'] }, { pose: 'stand', flip: 1 }) + t.txt(520, 384, 'Carl', { on: 0 }, { a: 'middle' });
+    s += t.man(t.LORD, 230, 570, 1.8, { on: 3, now: ['3@landlord'], wait: '@landlord' }, { pose: 'carry' }) + t.txt(230, 612, 'Landlord', { on: 3, wait: '@landlord' }, { a: 'middle' }) + part(k.bubble(300, 372, 'Where is the income?', 236), KP({ on: 3, wait: '@cannot' }));
+    s += part('<path d="M618,118 V612" stroke="#D5D9E2" stroke-width="1.6"/>', KP({ on: 0 })) + part(k.win(C.x, 118, C.w, 200, 'Support chat'), KP({ on: 0 })) + t.msg(C, 196, ['Order 1234-5678-9012-3456', 'is late.'], 1, { on: 5, now: ['5@order'], wait: '@asks' });
+    s += part(k.win(C.x, 350, C.w, 170, 'Screen of the worker', 'serve'), KP({ on: 0, now: [] })) + t.msg(C, 422, ['Order [NUMBER]', 'is late.'], 1, { on: 6, now: ['6@hides'], wait: '@hides' });
+    s += t.lab(C.x, 562, 'Which order?', { on: 6, now: ['6@find'], wait: '@cannot' }) + t.note(C.x, 612, 'Real run: a rule that hides each long number', { on: 6, wait: '@hides' });
+    return { s: s };
   };
 
-  // step 12: the vault, the token, and the agent with the key
+  // step 12: the Luhn check on two numbers
   S[12] = function () {
-    var s = '', X = 96, at = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -14, ry: -5 }; }, VA = at(330, 246), NU = v.on(VA, { x: 0, y: 34, z: 92 }), TK = at(800, 180), AG = at(1050, 320), KY = at(836, 320), OP = at(620, 320);
-    s += v.scene(v.shade('g12g', 1080, 80, .1) + v.solid('g12v', '', 400, 216, 'slate', { d: 150, r: 26 }) + v.solid('g12n', CARD, 316, 62, 'sky', { d: 20, fs: 28, r: 14 }) + v.solid('g12x', CARD, 316, 62, 'clay', { d: 20, fs: 28, r: 14 }) + v.solid('g12t', 'tok_8f3a', 210, 74, 'mint', { d: 48, fs: 30, r: 16 }) + v.solid('g12a', 'Agent', 180, 96, t.ICE, { d: 66, fs: 31, r: 18 }) + v.solid('g12k', 'Key', 120, 64, 'clay', { d: 40, fs: 30, r: 14 }), { on: 0 }, 'g12', [2400, '50% 40%']);
-    s += part(label(330, 184, 'Vault: a locked database'), { on: 2, now: ['2@vault'], wait: '@vault' }) + w.ar('M552,196 C610,180 630,180 666,180', [680, 180], { on: 3, wait: '@code' }, GREEN) + part(label(0, 180, 'Token', null, { left: 932 }), { on: 3, now: ['3@token', '4@token'], wait: '@token' }) + w.ar('M764,320 H572', [558, 320], { on: 5, wait: '@tool' }, BAD, { a: 180 });
-    s += t.duo(X, 404, 530, 'The app has only the token', 'Without the vault, it says nothing', { on: 4, now: ['4@safe'], wait: '@safe' }, GREEN, 0, { on: 4, wait: '@nothing' }) + t.duo(X + 558, 404, 530, 'A tool changes it back', 'Now the agent can read the card', { on: 5, now: ['5@tool', '5@back'], wait: '@tool' }, BAD, 0, { on: 5, wait: '@back' });
-    s += t.duo(X, 516, 1088, 'This tool is the key to the vault', 'Do not give it to an agent', { on: 6, now: ['6@key'], wait: '@key' }, NAVY, 0, { on: 6, wait: '@give' });
-    return { s: s, go: t.act(6, [{ id: 'g12g', at: function () { return { x: 640, y: 372, z: -240 }; } }, { id: 'g12v', at: function () { return VA; } }, { id: 'g12n', at: function (n) { return n > 1 && n < 5 && NU; }, m: { 2: function () { return v.drop(NU, L(2, '@number', 0), 640, 130); }, 5: function () { return t.goes(NU, L(5, '@number', 0)); } } }, { id: 'g12x', at: function (n) { return n > 4 && NU; }, m: { 5: function () { var a = L(5, '@number', 0); return t.comes(NU, a, [[a + 400, mix(NU, { z: NU.z + 40 }), v.IO], [a + 800, NU]]); } } }, { id: 'g12t', at: function (n) { return n > 2 && TK; }, m: { 3: function () { return v.slide(TK, L(3, '@code', 0), 700, -220); }, 4: function () { return hop(TK, L(4, '@token', 0), 14); } } }, { id: 'g12a', at: function (n) { return n > 4 && AG; }, m: { 5: function () { return v.slide(AG, L(5, '@agents', 0), 640, 200); } } }, { id: 'g12k', at: function (n) { return n > 4 && KY; }, m: { 5: function () { return v.slide(KY, L(5, '@tool', 0), 640, 160); }, 6: function () { return hop(KY, L(6, '@key', 0), 16); } } }]) };
+    var s = '', gx = 262, st = 52, A = '4111111111111111', O = '1234567890123456', dbl = function (d) { var v = d * 2; return v > 9 ? v - 9 : v; }, y = [158, 222, 436, 500];
+    var line = function (N, o) { return function (i) { return i % 2 ? [N[i], ''] : [String(dbl(+N[i])), 'blue']; }; };
+    s += t.txt(85, y[0] + 8, 'Card of Zoe', { on: 0 }, B) + t.grid(gx, y[0], st, function (i) { return [A[i]]; }, { on: 0 });
+    s += part('<rect x="' + (gx + 15 * st - 6) + '" y="' + (y[0] - 27) + '" width="' + (st) + '" height="54" rx="10" fill="none" stroke="' + NAVY + '" stroke-width="3"/>', KP({ on: 1, wait: '@last' }));
+    s += t.lab(85, 298, 'Luhn check', { on: 2, now: ['2@luhn'], wait: '@luhn' });
+    s += t.txt(85, y[1] + 8, 'Every 2nd x 2', { on: 3, wait: '@double' }) + t.grid(gx + 0, y[1], st, line(A), { on: 3, wait: '@double' }, -70);
+    s += t.card(gx, 274, 360, ['More than nine', '7 x 2 = 14,  14 - 9 = 5'], { on: 4, now: ['4@nine'], wait: '@more' }, t.BLUE);
+    s += t.big(1184, y[1] + 12, '30', { on: 5, wait: '@thirty' }, 'end') + t.txt(1184, y[0] + 8, 'Sum', { on: 4, wait: '@add' }, { a: 'end', c: 'k' });
+    s += t.lab(660, 318, 'Passes: the code hides it', { on: 6, now: ['6@passes'], wait: '@passes' });
+    s += part('<path d="M85,390 H1184" stroke="#D5D9E2" stroke-width="1.6"/>', KP({ on: 0 })) + t.txt(85, y[2] + 8, 'Order', { on: 0 }, B) + t.grid(gx, y[2], st, function (i) { return [O[i]]; }, { on: 0 });
+    s += t.txt(85, y[3] + 8, 'Every 2nd x 2', { on: 7, wait: '@order' }) + t.grid(gx, y[3], st, line(O), { on: 7, wait: '@order' }, -30) + t.big(1184, y[3] + 12, '64', { on: 7, wait: '@sixty' }, 'end');
+    s += t.lab(gx, 572, 'Does not pass: the number stays', { on: 7, now: ['7@change'], wait: '@code' });
+    return { s: s };
   };
 
-  // step 13: three questions from top to bottom, and the best choice at the right
+  // step 13: what passes by chance, and what the code misses
   S[13] = function () {
-    var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [126, 296, 466], P = [
-      ['Can the text have such data?', 'A card, an account, an email', 'Yes', 'Mask it at the entry', 'Before the first copy', 2, 3, '@card', '@mask', '@before', GREEN],
-      ['Is the full number necessary?', 'For a payment, for example', 'Yes', 'One vault, and a token', 'The app gets only the token', 4, 5, '@need', '@vault', '@token', GREEN],
-      ['Does it go to another company?', 'Such as a model provider', 'Yes', 'Ask how long they keep it', 'Or use a local model', 6, 7, '@company', '@ask', '@local', NAVY]];
-    P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
-      s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
-      s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
-      if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['Next', 'Next'][i], { c: 'k' }), KP(z)); }
+    var s = '', X = 85, Y = 566, V = 618;
+    s += t.txt(X, 144, 'Random numbers', { on: 0 }, B) + k.cells(X + 20, 192, 10, 10, function () { return 'off'; }, { on: 0, off: '1@one', wait: 0, step: 0 }, 38, 45) + k.cells(X + 20, 192, 10, 10, function (i) { return i === 6 ? 'blue' : 'off'; }, { on: 1, wait: '@one', step: 0 }, 38, 45);
+    s += t.big(X, 270, '10,056 of 100,000', { on: 1, wait: '@one' }) + t.txt(X, 306, 'pass the check', { on: 1, wait: '@passed' }, { c: 'k' });
+    s += t.card(X, 340, 442, ['Order numbers that the code hides', 'before: all,  now: about 1 in 10'], { on: 2, now: ['2@fewer'], wait: '@order' }) + t.card(X, 460, 442, ['A number that passes', 'is not always a real card'], { on: 3, now: ['3@passes'], wait: '@passes' }, RED);
+    s += t.paper(Y, 118, V, 384, 'After the mask', t.PLUM, { on: 0, now: ['4@misses'] });
+    [[CARD, MASK, 1, 0, 0], ['4111.1111.1111.1111', 'no change', 0, 5, '@dots'], ['four one one one, one ...', 'no change', 0, 5, '@words'], ['Zoe, 12 Mill Lane', 'no change', 0, 6, '@names']].forEach(function (q, i) {
+      var y = 220 + i * 74, o = { on: q[3], wait: q[4] };
+      s += t.txt(Y + 26, y, q[0], o) + t.txt(Y + 312, y, q[1], o, q[2] ? {} : BAD) + t.badge(Y + V - 36, y - 8, q[2], o, 34);
     });
-    return { s: s, dy: 6 };
+    s += t.lab(Y, 556, 'Count what your mask misses', { on: 7, now: ['7@count'], wait: '@test' }) + t.note(X, 612, 'Real runs: pii.py', { on: 0 });
+    return { s: s };
   };
 
-  // step 14: two columns. Each rule has its reason under it
+  // step 14: the cut in the trace
   S[14] = function () {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112, D = [['Do', '#E3EFE3', [
-      ['Search all files for a test card', 'You do not know each copy', 2, '@search', '@know'],
-      ['Mask the answer too', 'A model can repeat it', 3, '@answer', '@repeat'],
-      ['Use one short form everywhere', 'Two halves make a number', 4, '@form', '@halves'],
-      ['Delete the old logs', 'The new mask is too late there', 5, '@delete', '@mask']]],
-      ['Do not', '#F6E9E3', [
-      ['Hide it only on the screen', 'The copies are already there', 7, '@screen', '@copies'],
-      ['Cut a text before the mask', 'It cannot find half a number', 8, '@cut', '@half'],
-      ['Hide each long number', 'People need order numbers', 9, '@long', '@people']]]];
-    D.forEach(function (c, j) {
-      var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
-      c[2].forEach(function (r, i) {
-        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
-      });
+    var s = '', X = 85, W = 1099, m = 13.8, x0 = X + 26, cutx = x0 + 45 * m + 6, Y = [350, 480];
+    s += t.paper(X, 118, W, 166, 'Long message', t.BLUE, { on: 0, now: ['3@message'] }) + part(k.mono(x0, 216, '... Please help me: my card '), KP({ on: 0 }));
+    s += part('<rect x="' + (x0 + 28 * m - 5) + '" y="190" width="' + (19 * m + 10) + '" height="38" rx="6" fill="#F4E2DD"/>' + k.mono(x0 + 28 * m, 216, CARD), KP({ on: 0 })) + part(k.mono(x0 + 48 * m, 216, 'was charged twice. Why?'), KP({ on: 0 }));
+    s += part('<path d="M' + cutx + ',176 V262" stroke="#A06353" stroke-width="3" stroke-dasharray="7 5"/>', KP({ on: 2, wait: '@three' })) + part(text(cutx - 14, 262, 'The trace keeps 300 characters', { a: 'end', c: 'k' }), KP({ on: 2, wait: '@three' }));
+    [['Cut, then mask', '... help me: my card ', '4111 1111 1111 11', 0, 4, '@after', 5, '@fourteen', '14 digits stay'], ['Mask, then cut', '... help me: my card ', '[CARD ending 1111', 1, 6, '@first', 6, '@last', 'last 4 digits']].forEach(function (q, i) {
+      var y = Y[i], o = { on: q[4], wait: q[5] }, w = { on: q[6], wait: i ? '@only' : '@card' };
+      s += part(t.hl(X, y - 34, W, 104) + '<rect class="sheet" x="' + X + '" y="' + (y - 34) + '" width="' + W + '" height="104" rx="10"/><path d="M' + X + ',' + (y - 24) + ' v84" stroke="' + (i ? GREEN : RED) + '" stroke-width="5" stroke-linecap="round"/>' + text(x0, y + 4, (i + 1) + '. ' + q[0], B), KP({ on: 0, now: [q[4] + q[5]] }));
+      s += part(k.mono(x0, y + 44, q[1]), KP(o)) + part('<rect x="' + (x0 + 21 * m - 5) + '" y="' + (y + 18) + '" width="' + (17 * m + 10) + '" height="38" rx="6" fill="' + (i ? '#E6EFE6' : '#F4E2DD') + '"/>' + k.mono(x0 + 21 * m, y + 44, q[2]), KP(o));
+      s += part(text(X + W - 76, y + 44, q[8], { a: 'end' }), KP({ on: q[6], wait: q[7] })) + t.badge(X + W - 40, y + 36, q[3], { on: q[6], wait: q[7] }, 34);
     });
-    return { s: s, dy: 4 };
+    s += t.note(X, 612, 'Real run: tracer.py and pii.py', { on: 0 });
+    return { s: s };
   };
 
-  // step 15: the path of the message, and the task
+  // step 15: the vault, the token and the tool
   S[15] = function () {
-    var s = '', X = 96, TY = 430, at = function (x, y) { return { x: x, y: y, z: 0, rx: -14, ry: -4 }; }, BL = [['m', 'Message', 'sky', 170, 78, 1, '@message', 190, 226], ['k', 'Mask', 'violet', 150, 126, 2, '@mask', 430, 226], ['p', 'Prompt ' + SH, DARK, 270, 54, 3, '@prompt', 720, 146], ['l', 'Log ' + SH, DARK, 270, 54, 3, '@log', 720, 226], ['t', 'Trace ' + SH, DARK, 270, 54, 3, '@trace', 720, 306], ['v', 'Vault', 'slate', 200, 140, 4, '@vault', 1060, 226]];
-    s += v.scene(v.shade('g15g', 1100, 60, .1) + BL.map(function (b) { return v.solid('g15' + b[0], b[1], b[3], b[4], b[2], { d: 46, fs: 26, r: 15 }); }).join(''), { on: 0 }, 'g15', [2600, '50% 30%']);
-    s += w.ar('M286,226 H324', [338, 226], { on: 2, wait: '@mask' }) + [146, 226, 306].map(function (y, i) { return w.ar('M516,226 C544,226 536,' + y + ' 554,' + y, [568, y], { on: 3, wait: ['@prompt', '@log', '@trace'][i] }); }).join('') + part(label(430, 128, 'Only numbers that pass'), { on: 2, now: ['2@pass'], wait: '@pass' }) + part(label(1060, 330, 'No key for an agent'), { on: 4, now: ['4@key', '4@agent'], wait: '@agent' });
-    s += part(k.paper(X, TY, 1088, 200, 'Your turn: find the copies in your own app', NAVY), KP({ on: 5, now: [], wait: 0 }));
-    [['Send a test card number', 'A public one, not a real one', 5, '@send', '@public'], ['Search for it', 'Logs, traces, test data', 6, '@search', '@logs'], ['Clean each file', 'That still has it', 7, '@file', '@clean']].forEach(function (q, i) { var x = X + 26 + [0, 380, 740][i]; s += t.num(x + 16, TY + 102, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, TY + 110, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, TY + 150, q[1], { on: q[2], wait: q[4] }, { c: 'k' }); });
-    return { s: s, dy: 2, go: t.act(7, [{ id: 'g15g', at: function () { return { x: 640, y: 372, z: -220 }; } }].concat(BL.map(function (b) { var q = at(b[7], b[8]), m = {}; m[b[5]] = function () { return v.drop(q, L(b[5], b[6], 0), 620, 110); }; return { id: 'g15' + b[0], at: function (n) { return n >= b[5] && q; }, m: m }; }))) };
+    var s = '', G = { x: 330, y: 392, f: 1.5 }, X = 660, V = 524, p = at(G, -40, -8), d = at(G, 34, 40);
+    s += t.room('ZoeRoom', { on: 0 }, G) + t.thing('LockDrawers', d, 1.6, { on: 0, now: ['4@drawer', '5@key'] }) + t.zoe(p[0], p[1], 1.65, { on: 0, now: ['4@zoe'] }, { pose: 'stand' });
+    s += t.lab(110, 604, 'Original in a locked drawer', { on: 4, now: ['4@original'], wait: '@original' });
+    s += t.paper(X, 118, V, 158, 'Vault', t.TEAL, { on: 0, now: ['2@vault'] }) + t.txt(X + 26, 216, CARD, { on: 0 }) + t.txt(X + 26, 252, 'k7Q2-91xd', { on: 3, wait: '@code' }, { c: 'k' });
+    s += part('<g transform="translate(' + (X + V - 60) + ' 226)"><path d="M-13,-6 v-12 a13,13 0 0 1 26,0 v12" fill="none" stroke="#8793AC" stroke-width="5"/><rect x="-21" y="-8" width="42" height="34" rx="6" fill="#2C4273"/><circle cy="6" r="4.4" fill="#fff"/><path d="M0,8 v8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>', KP({ on: 2, wait: '@lock' }));
+    s += t.card(X, 370, 210, ['App', 'k7Q2-91xd'], { on: 3, now: ['3@app'], wait: '@app' }) + t.lab(X, 506, 'Token', { on: 3, now: ['3@token'], wait: '@token' });
+    s += t.ar('M' + (X + 115) + ',284 V346', [X + 115, 360], { on: 3, wait: '@gets' }, 90);
+    s += t.card(X + 232, 370, 292, ['Agent with a tool', 'detokenize'], { on: 6, now: ['6@tool'], wait: '@agents' }, RED) + t.ar('M' + (X + 350) + ',362 V300', [X + 350, 286], { on: 6, wait: '@changes' }, -90, '#A06353') + t.ar('M' + (X + 440) + ',284 V346', [X + 440, 360], { on: 6, wait: '@number' }, 90, '#A06353');
+    s += t.card(X + 232, 494, 292, ['Reads card data', CARD], { on: 7, now: ['7@read'], wait: '@read' }, RED) + t.note(X, 618, 'Example token', { on: 3, wait: '@token' });
+    return { s: s };
+  };
+
+  // step 16: the landlord, the provider, the local model, the law
+  S[16] = function () {
+    var s = '', G = FLAT, X = 740, V = 444, z = at(G, 28, -30), l = at(G, 84, 8);
+    s += t.room('NewFlat', { on: 0 }, G) + t.zoe(z[0], z[1], 1.4, { on: 0, now: ['1@zoe'] }, { pose: 'carry' }) + t.man(t.LORD, l[0], l[1], 1.4, { on: 0, now: ['1@landlord'] }, { pose: 'stand', flip: 1 });
+    s += t.lab(110, 604, 'How long do you keep my copy?', { on: 1, now: ['1@keeps'], wait: '@long' });
+    s += t.card(X, 118, V, ['Provider of the model', 'How long do you keep a chat?'], { on: 2, now: ['2@provider'], wait: '@provider' }) + t.card(X, 236, V, ['Claude: chats marked by a check', 'up to 2 years'], { on: 3, now: ['3@years'], wait: '@claude' }, t.PLUM);
+    s += t.card(X, 354, V, ['Chat with a card number', 'only the local model gets it'], { on: 4, now: ['4@local', '5@computer'], wait: '@chat' }, GREEN);
+    s += t.card(X, 472, V, ['EU law, Article 50', 'You are chatting with an AI assistant.'], { on: 6, now: ['6@chatbot'], wait: '@law' }) + t.note(X, 610, 'Sources: Claude docs, EU AI Act', { on: 3, wait: '@claude' });
+    return { s: s };
+  };
+
+  // step 17: what to do, and the flat
+  S[17] = function () {
+    var s = '', G = { x: 880, y: 338, f: 1.1 }, X = 85, W = 440, a = at(G, 6, -34), b = at(G, 40, -26), q = at(G, -52, -36);
+    [['Send a test card number', '@send'], ['Search logs, traces, test data', '@search'], ['Send an order number', '@send'], ['Delete the old logs', '@delete']].forEach(function (c, i) { var y = 118 + i * 82; s += part(t.hl(X, y, W, 62) + '<rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="62" rx="10"/><circle cx="' + (X + 36) + '" cy="' + (y + 31) + '" r="18" fill="' + NAVY + '"/>' + text(X + 36, y + 39.4, String(i + 1), { a: 'middle', s: 'fill:#fff;font-weight:650' }) + text(X + 70, y + 39.4, c[0]), KP({ on: i ? i + 1 : 0, now: [(i + 1) + c[1]], wait: c[1] })); });
+    s += t.room('NewFlat', { on: 0 }, G) + t.thing('ParcelBox', q, 1.2, { on: 5, now: [], wait: '@yes' }) + t.zoe(a[0], a[1], 1.25, { on: 5, now: ['5@zoe'], wait: '@zoe' }, { mood: 'happy' }) + t.man(t.CARL, b[0], b[1], 1.25, { on: 5, now: ['5@carl'], wait: '@carl' }, { mood: 'happy', flip: 1 });
+    s += t.pages(X + 6, 466, 4, 108, 'black', { on: 6, now: ['6@copy'], wait: '@four' });
+    s += part(label(640, 608, 'Hide the number before the first copy, because each later copy keeps it'), { on: 7, now: ['7@hide'], wait: '@hide' });
+    return { s: s };
   };
 })();

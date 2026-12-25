@@ -1,273 +1,296 @@
 {
  "slug": "w10d4-concept",
  "lesson": "w10d4",
- "title": "PII and privacy",
- "claim": "A mask on the screen comes too late, because the app already copied the number; hide it one time at the entry, before the prompt, the log and the trace.",
- "idea": "The support screen hides a card number, but one message left eight full copies in the app. Victor finds them, puts one mask at the entry, uses the Luhn check to tell a card from an order number, and closes two ways back: a cut before the mask, and a tool that opens the vault. The comparison comes one time: a pen and a copy machine.",
+ "title": "Hide the number before the copy",
+ "claim": "Hide the number before the first copy, because each later copy keeps it.",
+ "idea": "Zoe types her card number into a support chat. The team hides it on the screen, but the prompt, the log and the trace already have the full number. Her friend Carl makes the same mistake with his bank statement: he makes five copies for five landlords, and then he covers the account number. Zoe covers the number first and then copies. So the app masks the message at its entry, before the first copy.",
  "map": [
   [
    "The card number",
    "The account number on the statement"
   ],
   [
-   "Prompt, log, trace",
+   "The mask at the entry of the app",
+   "The black pen before the copy machine"
+  ],
+  [
+   "The prompt, the log and the trace",
    "The five copies"
   ],
   [
-   "The clean screen",
-   "The page of Carl"
+   "The last four digits",
+   "The end of the number that stays visible"
   ],
   [
-   "The mask at the entry",
-   "The pen of Zoe, before the copies"
+   "A mask that is only on the screen",
+   "Carl, who covers his page after the copies"
+  ],
+  [
+   "A tool that turns a token into the number",
+   "The key of the drawer with the original statement"
   ]
  ],
  "limits": [
-  "The copy shop is in step 3, and step 4 gives each part its place. All other steps show software.",
-  "Zoe sees each copy that she makes. An app makes copies that nobody sees, such as a log line.",
-  "The company is the story. The card number is a public test number. The counts come from real runs on our computer (qwen3.5:4b, w10/pii.py, w10/safe_chat.py)."
+  "Zoe sees each copy that she makes. An app makes copies that nobody sees, such as a log line. Step 2 shows them, and step 17 says to search for them.",
+  "Zoe sees each number on the page and knows what it is. The code knows only the forms that it was written for: steps 11 to 13.",
+  "The card numbers are public test numbers. The account numbers, the names and the messages are examples that we wrote. The counts are real runs of qwen3.5:4b with pii.py and tracer.py of the lesson."
  ],
- "sources": {
-  "8 copies, 10 of 10, 2 of 10": "real runs, page parts 1 and 2",
-  "30 and 64": "w10/pii.py",
-  "1 in 10": "10,056 of 100,000 random numbers, page part 3",
-  "14 digits": "w10/tracer.py with MAX_FIELD 300, page part 5",
-  "a tool that opens the vault": "PCI SSC guidance, as reported by Help Net Security"
- },
- "poster": "5.4",
+ "poster": "5.6",
  "say": {
-  "PII": "P I I"
+  "Luhn": "Loon"
  },
  "fine": [
-  "during",
-  "morning",
-  "warning"
+  "masking",
+  "string",
+  "during"
  ],
  "steps": [
   {
-   "title": "Eight copies of one number",
-   "picture": "A customer with a phone. At the right, a machine: the app. The card number goes in as a solid block, and eight copies come out in a fan. A dark cover drops only on the first one, the screen. The others stay readable and turn to clay. At the name of the topic, the cover comes down before the machine, and all the copies are covered.",
-   "open": {
-    "problem": "The screen hides a card number, but the app already made eight full copies of it, in the prompt, the log and the trace.",
-    "topic": "PII mask",
-    "promise": "You find all the copies, hide the right numbers, and close the ways back."
-   },
+   "title": "Hidden on the screen",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Zoe beside the support chat with her full card number and the answer of the model. At the right the screen of a support worker, with only the last four digits.",
    "lines": [
-    "A customer types a full card number into the chat of your app.",
-    "The support screen hides the number, so your team thinks that it is safe.",
-    "But before that, the app made copies: in the prompt, in the log and in the trace.",
-    "In our test, one message left eight full copies, and no person had planned them.",
-    "Now one lost log file is enough, and a stranger has the card number.",
-    "The cure is a PII mask: it hides personal data, such as this number, before the first copy.",
-    "In this video, you find all the copies, hide the right numbers, and close the ways back."
+    "Zoe pays her bills with an app, and this month it charged her card twice.",
+    "She asks in the support chat, and she types her full card number.",
+    "A model writes the answer, and a support worker can read the chat too.",
+    "On the screen of the worker, the app shows only the last four digits.",
+    "The team says: the number is hidden, so it is safe.",
+    "But where is the full number now?"
    ]
   },
   {
-   "title": "Where the copies come from",
-   "picture": "Victor at the left. The path of one message through the app, with a counter at each place.",
+   "title": "One message, many copies",
+   "beat": "PAIN",
+   "shows": "Software",
+   "picture": "The message at the left. The prompt, the log, the trace and the answer come one after the other, each with the full number. Then the count.",
    "lines": [
-    "Victor is a developer, and he follows one message through this app.",
-    "First, the app puts the message into the prompt, the text for the model, and this is copy one.",
-    "Then it writes a log, a file about each chat, and there he finds the number two times.",
-    "The trace is a record of each step in the app, and it has the number four times.",
-    "And in this chat, the model repeated the number in its answer, so that makes eight.",
-    "The screen is the last place, and only there somebody thought about the number."
+    "We built such an app on our computer, and we followed the message.",
+    "First, the app puts the message into the prompt: the text that goes to the model.",
+    "Next, it writes the message and the answer into a log: a file about each chat.",
+    "It also saves a trace: a record of each step in the app.",
+    "And the model can repeat the number in its answer, as it did here.",
+    "So we counted: one in the prompt, two in the log, four in the trace, and one in the answer.",
+    "The app hid the number only on the screen."
    ]
   },
   {
-   "title": "A pen and a copy machine",
-   "picture": "A copy shop: Carl with his bank statement, five copies, and a black pen.",
+   "title": "Carl copies first",
+   "beat": "PAIN",
+   "shows": "3D",
+   "picture": "The copy shop with Zoe and Carl. At the right the bank statement of Carl and five small copies that go to the landlords. Then the black line on his page only.",
    "lines": [
-    "Carl looks for a flat, and five landlords want to see his bank statement.",
-    "He makes five copies first, and he sends them away.",
-    "Then he takes a black pen, and he covers the account number on his own page.",
-    "His page looks safe, but the five landlords can still read the number.",
-    "His friend Zoe takes the pen first, and then she makes her five copies.",
-    "She used the pen only one time, and all five copies are safe."
+    "At the same time, Zoe and her friend Carl look for a flat together.",
+    "They ask for five flats, and each landlord wants to see that they can pay.",
+    "So Carl prints his bank statement, and he makes five copies in a copy shop.",
+    "He sends them to the five landlords.",
+    "Then Zoe asks him: did you cover your account number?",
+    "Carl takes a black pen, and he covers the number on his page.",
+    "But the five landlords already have the full number."
    ]
   },
   {
-   "title": "What each part means",
-   "picture": "A table with four rows: in the copy shop, in your app.",
+   "title": "The pen came too late",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Three pairs in rows: the message and the statement, the copies of the app and the five copies, the clean screen and the page with the black line. Then the claim.",
    "lines": [
-    "The account number is the card number in the message.",
-    "The five copies are the prompt, the log, the trace and each other place that saves text.",
-    "The page of Carl is the clean screen, and it changes nothing for the copies.",
-    "The pen of Zoe is the mask at the entry, the first code that gets the message."
+    "The app and Carl made the same mistake.",
+    "The message of Zoe is like the bank statement of Carl.",
+    "The prompt, the log and the trace are like his five copies.",
+    "And the clean screen is like his own page with the black line.",
+    "The page looks safe, but the pen did not change the copies.",
+    "So hide the number before the first copy, because each later copy keeps it."
    ]
   },
   {
-   "title": "One mask at the entry",
-   "picture": "A track of solid blocks: message, mask, then prompt, log and trace. Behind the mask, each block shows only the last four digits.",
+   "title": "Zoe covers first",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "The copy shop with Zoe at the copy machine. At the right her statement close up: the pen covers the number, the last four digits stay. Then five clean copies.",
    "lines": [
-    "So Victor puts the mask at the entry of the app, before all other code.",
-    "There, a short text replaces the full number: the word card, and the last four digits.",
-    "Now the app makes its copies, and each copy gets only this short text.",
-    "The support worker still knows the card, because the last four digits are there.",
-    "And the model can still help, because it does not need the full number."
+    "Zoe prints her bank statement too, but she takes the pen first.",
+    "A landlord needs her name and her income, but he does not need the account number.",
+    "So she covers it, and she leaves only the last four digits.",
+    "Zoe has two accounts, and these digits show her which account it is.",
+    "Then she makes five copies, and each copy has the black line.",
+    "She used the pen one time, and all five copies are safe."
+   ]
+  },
+  {
+   "title": "Mask at the entry",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "The message goes through the entry of the app. The mask changes the number. Then the prompt, the log and the trace get the masked text. Below each part its partner in the copy shop.",
+   "lines": [
+    "In the app, the right place is the entry: the first code that gets the message.",
+    "Here, the code replaces the card number with a short text that has the last four digits.",
+    "This is the mask, and it does the work of the black pen.",
+    "After the mask, the app makes its copies, as the copy machine does.",
+    "So the prompt, the log and the trace get only the masked text.",
+    "The model can explain a double charge without the card number."
    ]
   },
   {
    "title": "Four steps in code",
-   "picture": "The editor with the real function, line by line.",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The function safe_chat as short real code. At the right what each step has: the masked message, the prompt, the masked answer, the log line.",
    "lines": [
     "In the code, this is one function with four steps.",
-    "First, it masks the message, before other code can read it.",
-    "Then it sends only the masked text to the model.",
-    "It masks the answer too, because a model can also write a card number.",
-    "At the end, it writes the log, with the masked texts and the number of masked cards.",
-    "If somebody moves the log line to the top, the full number is back in the file."
+    "First, it masks the message of the user, before other code can read it.",
+    "Only the masked text goes to the model.",
+    "The answer gets a mask too, because a model can also write a card number.",
+    "At the end, the function writes the two masked texts into the log.",
+    "If a developer moves the log line to the top, the full number is in the file again."
    ]
   },
   {
-   "title": "Ten messages, two versions",
-   "picture": "Two rows of glass trays: mask on the screen, mask at the entry. Prompt, log, trace and answer, with ten tiles each.",
+   "title": "Count again",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "Two groups of rows with ten squares: the mask only on the screen, and the mask at the entry. At the right the real answer to the masked question.",
    "lines": [
-    "Victor sends the same question ten times to each version of the app.",
-    "In the old version, all ten prompts, all ten logs and all ten traces have the full number.",
-    "In two of the ten answers, the model repeats it.",
-    "In the new version, the number is in none of these places.",
-    "And the answers are still useful, because the question is about a payment, not about digits."
+    "We asked the question of Zoe ten times in each version of the app.",
+    "With the mask only on the screen, all ten prompts, logs and traces had the full number.",
+    "In two of the ten answers, the model repeated it.",
+    "With the mask at the entry, the number was in none of these places.",
+    "And the answer still helps: it tells Zoe to look at her payments in the app.",
+    "The support worker still knows the card, because the last four digits are there."
    ]
   },
   {
-   "title": "Which numbers are cards?",
-   "picture": "A chat with a card number and an order number. Both have sixteen digits. The simple rule hides both, and the support worker cannot find the order.",
+   "title": "Hidden or removed",
+   "beat": "NAME",
+   "shows": "Software",
+   "picture": "Two columns. Left masking: a screen with hidden digits and a database with all digits. Right truncation: a stored copy where the digits are gone. Below sixteen places for digits and what can stay.",
    "lines": [
-    "Now the mask must know which numbers it has to hide.",
-    "A simple rule is: hide each number with sixteen digits.",
-    "But the next customer asks about a late order, and this order number has sixteen digits too.",
-    "The simple rule hides it, and the support worker cannot find the order.",
-    "Such a mistake is a false alarm, and with many of them, somebody turns the mask off."
+    "How many digits can stay?",
+    "An app can hide digits on a screen, and still have the full number in a database.",
+    "The name for this is masking.",
+    "An app can also remove digits from the stored copy, and then nobody can bring them back.",
+    "The name for this is truncation.",
+    "The payment industry has a rule: of sixteen digits, a stored copy keeps twelve at most.",
+    "A model needs less, because the last four digits are enough."
+   ]
+  },
+  {
+   "title": "Two copies, one number",
+   "beat": "PAIN",
+   "shows": "Both",
+   "picture": "Above Carl and two pages of his statement: on one the start is covered, on the other one the end. Below two stored forms of one card number, and the sixteen digits together.",
+   "lines": [
+    "Two safe copies can still make a problem.",
+    "Carl sends a landlord a page, and he covers the start of the number.",
+    "One week later, he sends a second page, and there he covers the end.",
+    "The landlord puts the two pages together, and he can read the full number.",
+    "Two systems can do the same: one keeps the first eight digits and the last four.",
+    "The other one keeps the first six, and the digits from nine to twelve.",
+    "Each copy follows the rule, but together they show all sixteen digits.",
+    "So use one form of the number in all places."
+   ]
+  },
+  {
+   "title": "Too much black",
+   "beat": "PAIN",
+   "shows": "Both",
+   "picture": "Carl with a page where all numbers are black, and the landlord who gives it back. At the right the support chat with an order number, and the screen of the worker without it.",
+   "lines": [
+    "Now the app must know which numbers it has to hide.",
+    "This time Carl is careful, and he covers all the numbers on his page.",
+    "The landlord sends it back, because he cannot see the income.",
+    "An app can make the same mistake.",
+    "Zoe asks about a late order, and the order number has sixteen digits too.",
+    "If the app hides each long number, the support worker cannot find the order."
    ]
   },
   {
    "title": "The last digit is a check",
-   "picture": "The digits of a card as solid blocks. Every second one is doubled, and the sum appears. Under it, the order number.",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "The card number as sixteen digits. Below the doubled digits and the sum of thirty. Then the order number with the sum of sixty-four.",
    "lines": [
-    "A card number has a check inside, because its last digit comes from the other digits.",
-    "The check has the name of the man who invented it: the Luhn check.",
-    "You start at the right, and you double every second digit.",
-    "If a result is more than nine, you subtract nine, and then you add up all the digits.",
-    "For our card, the sum is thirty, and it ends in zero, so the code hides the number.",
-    "For the order, the sum is sixty-four, so the number stays readable."
+    "A card number has a check inside: its last digit comes from the other digits.",
+    "The name is Luhn check, after the man who invented it.",
+    "Start at the right, and double every second digit.",
+    "If a result is more than nine, subtract nine, and then add all the digits.",
+    "For the card of Zoe, the sum is thirty.",
+    "It ends in zero, so the number passes, and the code hides it.",
+    "For the order, the sum is sixty-four, so the code does not change the number."
    ]
   },
   {
    "title": "What the check cannot do",
-   "picture": "One hundred thousand random numbers as a bar: one tenth passes. Then three texts that the code does not change.",
+   "beat": "BREAK",
+   "shows": "Software",
+   "picture": "At the left ten squares, one of them passes. At the right four texts that went through the code, and what came out.",
    "lines": [
-    "The check is not perfect, so Victor tests it.",
-    "He takes one hundred thousand random numbers, and about one in ten passes the check.",
+    "We tested one hundred thousand random numbers, and about one in ten passed the check.",
     "So the code still hides some order numbers, but far fewer than before.",
-    "It also misses some card numbers: one had dots between the digits, and one was in words.",
-    "And it finds no names and no addresses, because they have no check digit.",
-    "So test the mask with texts of your own, and count what it misses."
+    "And a number that passes is not always a real card.",
+    "The code also misses some card numbers.",
+    "We typed one with dots and one in words, and the code did not change them.",
+    "It does not find names and addresses, because they have no check digit.",
+    "So test the mask with your own examples, and count what it misses."
    ]
   },
   {
    "title": "Mask first, then cut",
-   "picture": "A row of digit blocks and a blade: the cut goes through the card number. The mask after the cut sees only fourteen digits and does nothing. Then the other order.",
+   "beat": "BREAK",
+   "shows": "Software",
+   "picture": "A long message with a cut line through the card number. Below two orders of the work: cut and then mask, mask and then cut, each with the real end of the saved text.",
    "lines": [
-    "The number can also come back, and the first way is a cut.",
-    "To save space, the trace keeps only the first three hundred characters of a text.",
-    "In one long message, this cut goes through the card number.",
-    "If the mask comes after the cut, it sees only fourteen digits, and that is no card.",
-    "So these fourteen digits stay in the trace, and anyone can read them.",
-    "If the mask comes first, only the last four digits can be left."
+    "The order of the work is also important in the trace.",
+    "Our trace keeps only the first three hundred characters of a text.",
+    "In this long message, the cut goes through the card number.",
+    "If the mask comes after the cut, it sees only a part of the number.",
+    "It does not find a card there, so fourteen digits stay in the trace.",
+    "If the mask comes first, only the last four digits can stay."
    ]
   },
   {
-   "title": "The key to the vault",
-   "picture": "A solid vault with the full number. A token goes to the app. An agent with a key opens the vault.",
+   "title": "The key to the full number",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "At the left Zoe at home with a drawer. At the right the vault, the app with its token, and the agent with a tool that gives the number back.",
    "lines": [
-    "The second way back is a tool.",
-    "The payment system still needs the full number, so it keeps it in a vault, a locked database.",
-    "The app gets only a random code for it, and this code is a token.",
-    "A token from the vault is safe, because without the vault it says nothing.",
-    "But some agents have a tool that changes the token back into the number.",
-    "This tool is the key to the vault, so do not give it to an agent."
+    "The payment system still needs the full number, so one place must keep it.",
+    "This place is the vault: a database with a lock, and very few programs can open it.",
+    "The app gets only a token: a random code in place of the number.",
+    "Zoe does the same at home: the original statement is in a locked drawer.",
+    "Each person with the key can read it.",
+    "Some agents have a tool that is such a key: it changes the token into the number.",
+    "Then the agent can read card data, so do not give it this tool."
    ]
   },
   {
-   "title": "What do you have to hide?",
-   "picture": "Three questions with an answer.",
+   "title": "What others keep",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "Three rows. A landlord with the copy, the provider of the model with its rules, and the chat with a notice that it is an AI.",
    "lines": [
-    "What do you have to hide in your app? Ask three questions about each text.",
-    "Can the text have a card number, an account number or an email address?",
-    "Then mask it at the entry, before the first copy.",
-    "Does somebody really need the full number?",
-    "Then keep it in one vault, and give the app only a token.",
-    "Does the text go to another company, such as the provider of a model?",
-    "Then ask how long this company keeps your texts, or use a local model for them."
+    "Zoe also asks each landlord how long he keeps her copy.",
+    "Ask the provider of your model the same question.",
+    "The provider of Claude, for example, can keep a chat for two years if a safety check marks it.",
+    "Our app sends a chat with a card number only to a local model.",
+    "So this chat never leaves the computer.",
+    "The law has rules too: in the EU, a chatbot must tell people that it is not a person."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns, each line with its reason.",
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A list with things to do. At the right the new flat with Zoe and Carl, and the copies of the other landlords. Then the claim.",
    "lines": [
-    "Four things help.",
-    "Search all your files for a test card number, because you do not know each copy.",
-    "Mask the answer too, because a model can repeat what it read.",
-    "Use one short form in all places, because two different halves make a full number.",
-    "Delete the old logs, because the new mask does not change them.",
-    "And do not do these three things.",
-    "Do not hide the number only on the screen, because the copies are already there.",
-    "Do not cut a text before the mask, because the mask cannot find half a number.",
-    "Do not hide each long number, because people still need their order numbers."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The full path as solid blocks: message, mask, prompt, log, trace, answer, and the vault apart. Under it, one task for the project of the viewer.",
-   "lines": [
-    "Look at the message one more time.",
-    "The mask stands at the entry, and it hides only the numbers that pass the check.",
-    "The prompt, the log, the trace and the answer get the last four digits.",
-    "The full number is only in the vault, and no agent has the key.",
-    "Now send a public test card number to an app of your own.",
-    "Search for it in the logs, in the traces and in your test data.",
-    "Each file that you find is one more copy to clean."
+    "Send a public test card number to your own app.",
+    "Then search for it in each place that saves text: logs, traces and test data.",
+    "Send an order number too, and check that you can still read it.",
+    "Delete the old logs, because they still have the full numbers.",
+    "In the end, one landlord said yes, and Zoe and Carl got the flat.",
+    "The other four still have a copy from Zoe, but not her account number.",
+    "Hide the number before the first copy, because each later copy keeps it."
    ]
   }
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   3
-  ],
-  "job": [
-   5,
-   12
-  ],
-  "where": [
-   2,
-   13
-  ],
-  "when": [
-   13
-  ],
-  "dos": [
-   14
-  ],
-  "hard": {
-   "the screen comes too late": [
-    1,
-    2,
-    5
-   ],
-   "a card or an order": [
-    8,
-    9,
-    10
-   ],
-   "two ways back": [
-    11,
-    12
-   ]
-  }
- }
+ ]
 }

@@ -3,298 +3,299 @@
  "lesson": "w11d9",
  "title": "Dataset engineering for fine-tuning",
  "claim": "Good training data shows the many ways in which real people write, with labels that people agree on, and no copies.",
- "idea": "Olivia is the developer of a small model that labels messages. It learned from 192 correct examples, but they are copies of only 24 sentences. The comparison comes one time: Jack learns 24 sentences from a phrase book, and the waiter in Rome uses none of them. Then Olivia takes 1,200 real rows through a script, repairs a rule that missed personal data, keeps the test apart, and measures if more rows help.",
+ "idea": "Olivia's training set is correct and balanced, but it holds only twenty-four wordings. Her friend Jack had the same problem in Rome: he knew twenty-four sentences from a small book, and the waiter used none of them. So she takes real messages, hides the personal data, checks the labels, removes the copies, and keeps the test apart.",
  "map": [
+  [
+   "The training set with few wordings",
+   "The small book with twenty-four sentences"
+  ],
   [
    "The small model",
    "Jack"
   ],
   [
-   "The training file with few sentences",
-   "The phrase book"
-  ],
-  [
-   "The copies of one sentence",
-   "The eight rounds"
+   "The copies of one wording",
+   "The eight rounds with each sentence"
   ],
   [
    "A real customer",
    "The waiter in Rome"
+  ],
+  [
+   "The test set",
+   "The test in the closed envelope"
   ]
  ],
  "limits": [
-  "Jack can doubt his book. A model copies a wrong label as firmly as a right one.",
-  "The messages are fake data of the lab. The counts of the steps 8, 10 and 12 are the real output of the lab scripts.",
-  "The scores of the steps 1, 12 and 13 come from the small word-count model of the lab (naive Bayes), not from a fine-tuned language model. The 36 messages with new words are written by hand. The 149 rows of step 13 are from qwen3.5:4b, and a person read them. The count for the old kind is the mean of 20 samples."
+  "Jack can ask what a word means, and he can doubt his book. A model copies a wrong label as firmly as a right one.",
+  "The steps on labels, on the teacher model and on the pipeline have no partner in the story of Jack. They are flat."
  ],
- "poster": "8.6",
- "say": {
-  "MinHash": "Min Hash"
- },
- "fine": [
-  "training",
-  "greeting",
-  "nothing",
-  "thing",
-  "engineering",
-  "learning",
-  "rehearsal"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "job": [
-   8,
-   10,
-   12
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "where": [
-   5,
-   14
-  ],
-  "hard": {
-   "why correct examples are not enough": [
-    2
-   ],
-   "why agreement can be only luck": [
-    7
-   ],
-   "what a near copy is": [
-    9
-   ],
-   "why the split comes last": [
-    11
-   ],
-   "how to read a learning curve": [
-    12
-   ]
-  }
- },
+ "poster": "4.6",
+ "say": {},
  "steps": [
   {
-   "title": "Many rows, few sentences",
-   "picture": "A customer with the phone asks about a fee, and the answer of the small model is about autopay. Then the examples of the model as a wall of blocks: 192 rows. Equal blocks slide into each other, and one thin layer is left: 24 sentences.",
-   "open": {
-    "problem": "A small model learned from 192 correct examples, and it still reads a message of a customer wrong. The examples are copies of only 24 sentences.",
-    "topic": "Dataset engineering",
-    "promise": "You turn real messages into clean training data, and you measure if more rows help."
-   },
+   "title": "Correct, but too few wordings",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Olivia, the set with twenty-four wordings, and the real customers with their own words.",
    "lines": [
-    "A customer writes to a bill app: who added this fee to my water bill?",
-    "A small AI model reads the message, and it says: this is about autopay. That is wrong.",
-    "But the model learned from one hundred ninety-two examples, and each one is correct.",
-    "So look at these examples again, and put equal sentences together.",
-    "Only twenty-four sentences are left. The model saw each one eight times, and nothing else.",
-    "The repair is in the data. This work is called dataset engineering.",
-    "In this video, you turn real messages into good examples, and you measure if more examples help."
+    "Olivia wants to train a small model that labels support messages.",
+    "Her one hundred ninety-two examples are all correct.",
+    "But a script wrote them from fixed patterns.",
+    "They hold only about twenty-four different wordings.",
+    "A real customer writes in many more ways.",
+    "A model that trains on thin or copied data fails on real people.",
+    "So Olivia needs better data.",
+    "Where does it come from, and how does she know that it is good?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "What good examples need",
-   "picture": "Olivia, the training file with two rows, and three blocks: quality, coverage, quantity.",
+   "title": "Quality, coverage, quantity",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "The set at the left with its copies. Three properties come one by one.",
    "lines": [
-    "Olivia is the developer of this model. It gives each message a label, its topic, such as late fee.",
-    "One training example is one line in a file: the message, and its right label.",
-    "A script wrote her first file. It took a few sentences, and it changed only the company name.",
-    "Good examples need three things. Quality: the label is right, and the format is right.",
-    "Coverage: the examples show the many ways in which real people write.",
-    "And quantity: there are enough of them.",
-    "Olivia has quality. She misses coverage."
+    "Olivia's set has six labels, and each label has thirty-two rows.",
+    "The set is balanced, and it has no mistakes.",
+    "Still, each wording comes back eight times, and only the company name changes.",
+    "Good training data has three properties.",
+    "The first is quality: each example is correct and has the right format.",
+    "The second is coverage: the examples show the many ways in which real people write.",
+    "The third is quantity: the set has enough rows for the goal."
    ]
   },
   {
-   "title": "A trip with a small phrase book",
-   "picture": "A café in Rome. Jack with his book, the waiter speaks fast.",
+   "title": "Quality first, then coverage",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A small team with one thousand examples. Then the order of the three checks.",
    "lines": [
-    "Her friend Jack once learned from too few sentences too.",
-    "Before a trip to Rome, he learned twenty-four sentences from a small book.",
-    "He said each one eight times, with the name of another town, and he made no mistake.",
-    "Then he sat in a café. The waiter spoke fast, and used none of these sentences.",
-    "Jack did not need more rounds with the book. He needed to hear many people."
+    "Quality comes first.",
+    "One research team got a strong chat assistant from only one thousand careful examples.",
+    "So Olivia does not miss quality.",
+    "She misses coverage.",
+    "Check quality first, then coverage, and only then the number of rows."
    ]
   },
   {
-   "title": "The book is the training file",
-   "picture": "Four rows: Jack and the model, the book and the file, the eight rounds and the copies, the waiter and the customer.",
+   "title": "Jack goes to Rome",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Jack at his desk with the small book. Then the café, and a waiter who speaks in another way.",
    "lines": [
-    "The model is Jack, and the book is the training file.",
-    "The eight rounds are the copies of each sentence.",
-    "The waiter is the customer, who writes in new words.",
-    "One thing is different. Jack can doubt his book, but a model cannot doubt a wrong label."
+    "Olivia knows this problem from her friend Jack.",
+    "Before a trip to Italy, he learned twenty-four sentences from a small book.",
+    "He said each sentence eight times, and each time he changed only the name of the town.",
+    "He made no mistake.",
+    "Then he sat in a real café in Rome.",
+    "The waiter spoke fast, he joked, and he used none of the sentences of the book."
    ]
   },
   {
-   "title": "Real messages, with real problems",
-   "picture": "The export file with four messages. Each one has another problem: an address, a wrong label, a copy, no text.",
+   "title": "The book is the training set",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "The objects above, the parts of the training below. Each pair comes at its word.",
    "lines": [
-    "So Olivia needs real messages. She gets an export of the support chat, with twelve hundred rows.",
-    "These messages have new words, but nobody wrote them for a model.",
-    "Some have a card number or an email address in them. A model can repeat such a text later.",
-    "Some have a wrong label, because the support team was in a hurry.",
-    "Many are copies: the same sentence with another greeting.",
-    "And some are only a question mark. So each row needs a check before it goes in."
+    "The book of Jack is the training set, and Jack is the small model.",
+    "Each sentence is correct, so the quality is good.",
+    "He repeated it eight times, so the number looks good too.",
+    "The waiter is the real customer, with his own words.",
+    "More rounds with the same book do not help Jack.",
+    "He needs to hear many people, and that is coverage."
    ]
   },
   {
-   "title": "Hide personal data first",
-   "picture": "The editor with the rule for card numbers and addresses. One message before and after.",
+   "title": "Fifty rows, then a curve",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Fifty rows as a start, and then three runs with a quarter, a half and all of the rows, on one test.",
    "lines": [
-    "The first job is the personal data. Code hides it before a row goes into any other file.",
-    "A few rules in code find card numbers, account numbers, phone numbers and email addresses.",
-    "Each one gets a fixed word in its place, such as: card, or: email.",
-    "The sentence stays the same, so the model can still learn from it.",
-    "Use the same words in your live app, so both texts look the same to the model."
-   ]
-  },
-  {
-   "title": "Do two people agree?",
-   "picture": "Two people and twenty messages in 3D. 17 answers are equal, but all of them have the same common label. For the late fee, they never agree.",
-   "lines": [
-    "The second job is the labels. For a first try, Olivia and a colleague label twenty messages alone.",
-    "They agree on seventeen of them. That sounds good.",
-    "But look closer: all seventeen have the same label, the most common one.",
-    "For the late fee, they did not agree one single time.",
-    "A score named kappa takes such luck away. One is perfect, zero is luck. Here it is low.",
-    "A model cannot learn a label that people do not agree on.",
-    "So they write one clear rule for each label, and they try twenty new messages."
-   ]
-  },
-  {
-   "title": "The full job: one pipeline",
-   "picture": "A funnel in 3D: 1,200 rows go in, and each step takes some away. At the end: 526 rows.",
-   "lines": [
-    "Now all rows go through one script, and the order is important.",
-    "First it hides the personal data in all twelve hundred rows.",
-    "Then it removes two hundred sixty-nine exact copies.",
-    "Next it removes rows with no text or no valid label, and rows where the rules missed something.",
-    "Then come three hundred five near copies. This is the largest group.",
-    "Forty-six rows go to a person, because similar messages had different labels.",
-    "Five hundred twenty-six rows are left: four hundred nineteen for the training, the rest for tests."
-   ]
-  },
-  {
-   "title": "What is a near copy?",
-   "picture": "Two messages, cut into runs of three words. The equal runs move together, and a counter shows the share.",
-   "lines": [
-    "How does code find a near copy? The two texts are not equal.",
-    "It cuts each message into runs of three words, one after the other.",
-    "Turn off autopay for gas has three of these runs.",
-    "With a hello in front of it, the message has four, and three of them are the same.",
-    "So the two messages share three of four runs, and that is seventy-five percent.",
-    "Olivia sets the limit at seventy percent, so only one of them stays.",
-    "For thousands of rows, a method named MinHash does the same with a quick estimate."
-   ]
-  },
-  {
-   "title": "The full job: twelve strange rows",
-   "picture": "The terminal with the twelve rows, an address with two exclamation marks, the repaired rule and the new count.",
-   "lines": [
-    "One count of the script looks strange: twelve rows still had personal data in them.",
-    "The script threw them away, so they are safe. But why did the first rule miss them?",
-    "Olivia prints these rows, and she sees it at once.",
-    "In each address, there are two exclamation marks in the place of the dot.",
-    "So she repairs the rule in one line, and she runs the script again.",
-    "Now the count is zero, and the addresses are hidden.",
-    "Read the rows that your script throws away. They show the mistakes of the script."
-   ]
-  },
-  {
-   "title": "Keep the test apart",
-   "picture": "Two boxes of glass: training and test. A message that is close to a test message goes out. All messages of one customer stay on one side.",
-   "lines": [
-    "A test shows how good the model is, so its messages must stay out of the training.",
-    "If the model saw a question before, its good score says nothing.",
-    "The script removes each training row that is close to a message in a test file.",
-    "Then it splits the rest: about eighty percent for the training, and the others for tests.",
-    "All messages of one customer stay on one side, because a person repeats the same words.",
-    "And the copies go away before the split. After it, they are already on both sides."
+    "How many rows does she need?",
+    "For a narrow job, fifty good examples are a start.",
+    "If they change nothing, she fixes the task or the prompt before she adds more.",
+    "After that, she draws a learning curve.",
+    "She trains on a quarter of her rows, then on half, then on all of them.",
+    "Each run takes the same test."
    ]
   },
   {
    "title": "Does more data help?",
-   "picture": "The terminal and a curve. On the own test: 96, 100, 100 percent. On 36 messages with new words: 15 of 36.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The curve with three points. A question, then the reading of the slope.",
    "lines": [
-    "Now Olivia has four hundred nineteen rows for the training. Are they enough? She measures it.",
-    "She trains on a quarter of the rows, then on half, and then on all of them.",
-    "This is called a learning curve. If the score still climbs, more rows of this kind can help.",
-    "Her score is ninety-six percent, then one hundred, and then one hundred again.",
-    "The curve is flat at the top. But the test has the same kind of sentences as the training.",
-    "So she writes thirty-six messages with new words. Here, only fifteen are right.",
-    "So more rows of the same kind do not help. The model needs new words."
+    "The page has an example with made-up scores: seventy-one percent, then eighty, then eighty-six.",
+    "Pause, and make a guess.",
+    "Does more data help here?",
+    "It probably does, because the score still climbs.",
+    "If the curve is flat, more rows of the same kind do not help.",
+    "Then the problem is the coverage, or the labels are wrong.",
+    "Let the curve tell you if you need more rows."
+   ],
+   "more": {
+    "2": 2.3
+   }
+  },
+  {
+   "title": "Two jobs for the logs",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A message with a card number that gets hidden. Then two people with the same messages.",
+   "lines": [
+    "Olivia gets a year of support logs.",
+    "They bring new wordings.",
+    "But two jobs come first.",
+    "The first job is to hide personal data, such as card numbers.",
+    "A model can repeat what it saw in training.",
+    "The second job is the labels.",
+    "Two people label the same fifty to one hundred messages, and they do not talk about them.",
+    "Then Olivia measures how often they agree."
    ]
   },
   {
-   "title": "New words from another model",
-   "picture": "A language model writes 149 messages. A person drops 51 of them. Three columns: 15 of 36 before, 15 with more old rows, 18 with the new words.",
+   "title": "Chance explains the agreement",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Twenty messages in two rows, almost all with the same label. Then the score that takes the chance away.",
    "lines": [
-    "Where do new words come from? Real messages are the best source, but they need time.",
-    "A language model can write more of them, in many styles: angry, short or polite.",
-    "Olivia lets a model write one hundred forty-nine messages, and then she reads each one.",
-    "One says: stop the bill. But its label is: schedule a payment. She drops fifty-one such rows.",
-    "With the other ninety-eight, eighteen of the thirty-six messages are right, not fifteen.",
-    "With ninety-eight more rows of the old kind, the number stays at fifteen.",
-    "New words help a little, but with so few messages it can be luck. Real messages stay the core."
+    "Simple agreement can fool her.",
+    "In the lab, two people agree on eighty-five percent of the messages.",
+    "But almost all messages have the same common label, so chance explains most of that.",
+    "A score with the name kappa takes the chance away.",
+    "Here, kappa is only about zero point two.",
+    "A model cannot learn a label that people do not agree on.",
+    "Fix the definition first."
    ]
   },
   {
-   "title": "Two texts to read first",
-   "picture": "Left the terms of the large model, right the license of the small model. Both need a yes.",
+   "title": "A model writes more rows",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "New messages from the model. One wrong row in the test, one wrong row in the training.",
    "lines": [
-    "A large model can also answer real messages, here with a label. This is called distillation.",
-    "For new messages and for answers, read two texts first. One has the terms of the large model.",
-    "Many providers do not allow you to build a model that competes with them.",
-    "The terms often do not say what this means exactly, so ask the legal team of your company.",
-    "The other one is the license of the small model. It says what you may do with it.",
-    "Both must say yes, before you start."
+    "Some labels have only a few messages.",
+    "A language model can write more of them.",
+    "It can write angry ones, short ones, or ones with many mistakes.",
+    "But a wrong training row is worse than a wrong test case.",
+    "The test case gives one wrong score.",
+    "The training row teaches the mistake to the model."
    ]
   },
   {
-   "title": "When do you have enough?",
-   "picture": "Three questions in a column, each with the answer at the right.",
+   "title": "Check, drop, and mark",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three checks, the near copies, and the rare cases that vanish from round to round.",
    "lines": [
-    "How many examples do you need? Start small, and ask three questions.",
-    "Did fifty good examples change nothing? Then look at the task and the prompt first.",
-    "Does the curve still climb? Then collect more rows of the same kind.",
-    "Is the curve flat, but new messages are wrong? Then you need new words, or better labels.",
-    "And if a prompt already does the job, you need no training at all."
+    "So check each new row with a rule, with a second model, or with a person on a sample.",
+    "Then drop the rows that are almost copies of others.",
+    "One more risk is slow.",
+    "Models write common cases more often than rare ones.",
+    "If you train on such text again and again, the rare cases vanish.",
+    "Keep real messages as the core, and mark each row that a model wrote."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four things to do, and three things not to do.",
+   "title": "The teacher and the student",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Many messages, the large model, the check, and the small model.",
    "lines": [
-    "Do read fifty rows with your own eyes, before you write any code.",
-    "Do hide personal data first.",
-    "Do remove the copies before you split.",
-    "Do test with messages in new words.",
-    "Do not count rows. Count different sentences.",
-    "Do not train on a label that people do not agree on.",
-    "Do not throw rows away without a look at them."
+    "A large model can also be the teacher.",
+    "It answers many real messages, and Olivia keeps only the answers that pass her checks.",
+    "Then the small model trains on them.",
+    "This method is distillation, and it gives a small, cheap model for one job."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "The way of the rows in 3D: export, hide, copies, labels, split, and the training. Under it, the table for the own data.",
+   "title": "Read the terms, twice",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two sheets: the terms of the teacher, and the license of the small model.",
    "lines": [
-    "So this is the whole picture.",
-    "Real messages come in, and the personal data goes out first.",
-    "The copies go away, people check the labels, and the test stays apart.",
-    "The curve tells you if you need more rows, or other rows.",
-    "Now it is your turn.",
-    "Run the lab on the page, and read the twelve rows that the script throws away.",
-    "Then count: how many different sentences does your own data have?"
+    "But first, she reads the terms of the teacher.",
+    "Open AI, Anthropic and Google do not let you use their services to build competing models.",
+    "Does a small internal tool compete with them?",
+    "The terms do not define the word, so ask your legal team.",
+    "She also reads the license of the small model.",
+    "These are two separate checks, and both must pass."
+   ]
+  },
+  {
+   "title": "One pipeline, in order",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The first steps of the pipeline as a list, with the near copies and their number.",
+   "lines": [
+    "Now all the rows go through one pipeline, and the order matters.",
+    "First, Olivia counts what she has.",
+    "Then she hides the personal data, so it never reaches a later file.",
+    "Next, she removes the exact copies, the broken rows and the near copies.",
+    "A near copy differs only a little, such as one extra \"thanks\".",
+    "In the lab, the near copies alone are three hundred five rows."
+   ]
+  },
+  {
+   "title": "Split last, by customer",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The rows near the test leave. Then the split, where each customer stays on one side.",
+   "lines": [
+    "Then she drops each row that is close to a test message.",
+    "With a test message in the training, the score looks too good.",
+    "The split into training and test comes last, and she splits by customer.",
+    "So one customer never lands on both sides.",
+    "The lab ends with four hundred nineteen clean training rows.",
+    "Remove the copies before you split, and never after."
+   ]
+  },
+  {
+   "title": "The test in the envelope",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The language school: Jack at his desk, two papers with the same questions, and then the closed envelope.",
+   "lines": [
+    "Think of Jack in a language school.",
+    "The teacher gives him a practice sheet, and later he writes the test.",
+    "If the same questions are on both papers, Jack gets a very good mark.",
+    "But he only remembers the answers, and the mark says nothing about his Italian.",
+    "So the teacher keeps the test in a closed envelope.",
+    "The test messages of Olivia stay out of the training in the same way."
+   ]
+  },
+  {
+   "title": "Four rules for good data",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The path from the real messages to the clean set, and four rules.",
+   "lines": [
+    "Where does good data come from?",
+    "It comes from real messages, with hidden personal data and labels that people agree on.",
+    "Remember four rules.",
+    "Coverage matters more than a large number of similar rows.",
+    "Let a learning curve decide if you need more.",
+    "Check each row that a model writes.",
+    "And remove copies before the split."
+   ]
+  },
+  {
+   "title": "Run the pipeline",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The commands of the task, and the twelve rows to look at.",
+   "lines": [
+    "Now go to the task on the page.",
+    "Run the pipeline, and find out why it dropped twelve rows that still held personal data."
    ]
   }
+ ],
+ "fine": [
+  "training",
+  "wording",
+  "learning",
+  "typing",
+  "competing"
  ]
 }

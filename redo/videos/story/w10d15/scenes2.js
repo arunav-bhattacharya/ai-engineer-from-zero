@@ -1,90 +1,101 @@
-/* Steps 9 to 16: each call, the pages, the large model, tokens or dollars, the table, when, dos and don'ts, the whole picture */
+/* Steps 8 to 14: two numbers that look better, the calls of one answer, the test sheet, the large model, the two products, the limit, what to do. */
 (function () {
-  var k = KIT, S = k.S, t = k.q1, w4 = k.work, v = k.studio, F = k.tokd, draw = k.draw, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, at = t.at, RED = t.RED, BLUE = t.BLUE, bold = t.bold, L = k.when;
-  // step 9: three calls for one question. Each tray holds the same large block again
+  var S = KIT.S, k = KIT, t = k.q1, draw = k.draw, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, at = t.at, RED = t.RED, BLUE = t.BLUE, bold = t.bold, L = k.when;
+
+  // step 8: three ways to report the same thirty tries
+  S[8] = function () {
+    var s = '', x = 420, z = 560 / 3403, Y = [168, 308, 448], T = [['All tries count', 'as right answers', 2496, 2, '@divide', '@two', '#C6D3E8', '74,868 ÷ 30'], ['Failed tries', 'left out', 2330, 4, '@leave', '@two', '#C6D3E8', '51,260 ÷ 22'], ['The full count', '', 3403, 6, '@full', '@full+300', NAVY, '74,868 ÷ 22']];
+    s += t.line(x, 124, 'Tokens for one right answer', { on: 1, wait: '@numbers' }, bold);
+    T.forEach(function (q, i) {
+      var y = Y[i];
+      s += t.line(85, y + (q[1] ? -6 : 8), q[0], { on: q[3], wait: q[4] }, bold) + (q[1] ? t.line(85, y + 26, q[1], { on: q[3], wait: q[4] }) : '') + t.bar(x, y, q[2] * z, String(q[2]).replace(/(\d)(\d{3})$/, '$1,$2'), { on: q[3], now: [q[3] + q[4]], wait: q[5] }, q[6], 44) + part('<text x="' + (x + 18) + '" y="' + (y + 8) + '" style="fill:' + (i === 2 ? '#fff' : NAVY) + '">' + q[7] + '</text>', KP({ on: q[3], wait: q[5] }));
+    });
+    s += part(label(0, 232, 'A failed answer counts like a right one', null, { left: x }), { on: 3, now: ['3@failed'], wait: '@failed' });
+    s += part(label(0, 372, 'The cards in the bin: forgotten', null, { left: x }), { on: 5, now: ['5@forget'], wait: '@forget' }) + t.pic('PaperBin', 1124, 326, 1.7, { on: 5, now: ['5@bin'], wait: '@cards' }) + t.inv(1078, 356, 54, 'stripe', { on: 5, wait: '@cards' }) + t.inv(1150, 366, 54, 'skew', { on: 5, wait: '@cards+200' });
+    s += part(label(0, 514, 'The price of a right answer', null, { left: x }), { on: 6, now: ['6@price'], wait: '@price' }) + t.note(85, 600, 'The same real test, 30 tries of the small model', { on: 1, wait: '@tries' });
+    return { s: s };
+  };
+
+  // step 9: one question, three calls, and each one reads everything again
   S[9] = function () {
-    var s = '', T = { rx: -10, ry: -8 }, Y = [204, 338, 472], AT = [[3, '@first', '@pages'], [4, '@second', '@everything'], [5, '@third', '@everything']], N = ['1,208', '1,375', '1,451'], html = '', th = [];
-    AT.forEach(function (q, r) { var P = Object.assign({ x: 640, y: Y[r] }, T), j; html += v.glass('c9g' + r, 800, 108, '', { d: 66, r: 22, e: 7 }) + v.solid('c9p' + r, 'Question and all help pages', 480, 66, 'sand', { d: 44, fs: 27, r: 14 }); th.push(['c9g' + r, [[q[0], P, 'slide', L(q[0], q[1]) - 200, 600]]], ['c9p' + r, [[q[0], v.on(P, { x: -138, y: 0, z: -10 }), 'drop', L(q[0], q[2])]]]);
-      for (j = 0; j < r; j++) { html += v.solid('c9d' + r + j, 'Data', 108, 66, 'violet', { d: 44, fs: 27, r: 14 }); th.push(['c9d' + r + j, [[q[0], v.on(P, { x: 176 + j * 122, y: 0, z: -10 }), 'drop', r === 1 ? L(4, '@data') : L(5, '@everything') + 300 + j * 200]]]); }
-      s += w4.txt(96, Y[r] + 8, 'Call ' + (r + 1), { on: q[0], wait: q[1] }, B) + part(text(1184, Y[r] + 10, N[r], { a: 'end', s: 'font-size:28px;font-weight:700' }), KP({ on: q[0], wait: L(q[0], q[2]) + 500 })); });
-    s += w4.txt(1184, 122, 'Tokens that it reads', { on: 3, wait: '@reads' }, { a: 'end', c: 'k' }) + v.scene(html, { on: 0 }, 'c9s', k.cam3) + part(label(0, 126, 'One question, more than one call', null, { left: 96 }), { on: 2, off: 3, now: ['2@once'], wait: '@calls' }) + part(label(0, 582, 'Each page costs you three times', null, { left: 96 }), { on: 6, now: ['6@three'], wait: '@page' }) + w4.note(1184, 590, 'One real try of the messy question', { on: 3, wait: '@reads' }, 'end');
-    return { s: s, go: k.d3(6, th) };
+    var s = '', x = 200, z = .47, Y = [176, 290, 404], A = 1208, D = [0, 167, 243], W = ['@first', '@second', '@third'];
+    s += part(label(0, 124, 'Many tokens: why?', null, { left: 85 }), { on: 1, off: 2, now: ['1@tokens'], wait: '@tokens' }) + t.line(x, 126, 'What the model reads in each call', { on: 3, wait: '@needed' }, bold);
+    s += t.model(1108, 290, .82, 'nn', { on: 2, now: ['2@model', '4@reads', '5@reads', '6@reads'], wait: '@model' }) + part(label(1108, 384, 'Small model'), { on: 2, now: ['2@model'], wait: '@model' });
+    var ray = function (x1, y1, x2, y2) { var a = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(a), d = Math.sin(a); return arrow('M' + x1 + ',' + y1 + ' L' + (x2 - 12 * c) + ',' + (y2 - 12 * d), [x2, y2], NAVY, { a: a * 180 / Math.PI }); };
+    Y.forEach(function (y, i) {
+      var n = i + 4, v = (A + D[i]).toLocaleString('en-US'), w = A * z, e = x + (A + D[i]) * z;
+      s += t.line(85, y + 8, 'Call ' + (i + 1), { on: 3, wait: L(3, '@three') + i * 260 }, bold);
+      s += part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 30) + '" width="' + (w + 12) + '" height="60" rx="8"/><rect x="' + x + '" y="' + (y - 24) + '" width="' + w + '" height="48" rx="5" fill="#C6D3E8"/>' + text(x + 18, y + 8, i ? 'everything again' : 'the question and all the help pages'), KP({ on: n, now: [n + (i ? '@everything' : '@question')], wait: i ? '@everything' : '@question' }));
+      if (i) s += part('<rect class="hl" x="' + (x + w - 3) + '" y="' + (y - 30) + '" width="' + (D[i] * z + 9) + '" height="60" rx="8"/><rect x="' + (x + w + 2) + '" y="' + (y - 24) + '" width="' + (D[i] * z - 2) + '" height="48" rx="5" fill="' + RED + '"/><text x="' + (x + w + 2 + D[i] * z / 2) + '" y="' + (y + 8) + '" text-anchor="middle" style="fill:#fff;' + bold + '">data</text>', KP({ on: n, now: i === 1 ? ['5@data'] : [], wait: i === 1 ? '@data' : '@everything+500' }));
+      s += t.line(e + 16, y + 8, v, { on: n, wait: i === 1 ? '@data#2+300' : i ? '@more' : '@pages' }, bold) + part(ray(e + 88, y, 1034, [262, 290, 318][i]), { on: n, cls: 'draw keep', wait: W[i] });
+    });
+    s += t.note(x, 470, 'One real try of the messy question. Numbers: tokens that the model reads.', { on: 4, wait: '@pages' });
+    s += t.pic('OldPrinter', 150, 580, 1.25, { on: 7, now: ['7@printer'], wait: '@printer' }, { sheet: 'clean' }, 40) + part(label(0, 568, 'A printer prints only the new sheet', null, { left: 232 }), { on: 7, now: ['7@never'], wait: '@never' });
+    return { s: s };
   };
-  // step 10: with and without the pages: nearly the same right answers, less than half of the tokens
+
+  // step 10: the help pages are the test sheet of each call
   S[10] = function () {
-    var s = '', T = { rx: -10, ry: -8 }, Y = [188, 386], N = [22, 21], html = '', th = [], z = 560 / 3403, w = L(3, '@twenty');
-    [0, 1].forEach(function (r) { var P = Object.assign({ x: 680, y: Y[r] }, T), i, b = r ? 2 : 0; html += v.glass('u0g' + r, 690, 88, '', { d: 56, r: 20, e: 7 }); th.push(['u0g' + r, [[b, P].concat(r ? ['slide', L(2, '@runs') - 200, 600] : [])]]);
-      for (i = 0; i < 30; i++) { var I = v.on(P, { x: -319 + i * 22, y: 0, z: -12 }), ok = i < N[r]; html += v.solid('u0x' + r + i, '', 17, 52, ok ? 'mint' : 'clay', { d: 24, r: 6 }); if (r) html += v.solid('u0w' + i, '', 17, 52, 'sky', { d: 24, r: 6 }); th.push(['u0x' + r + i, [r ? [3, I, 'in', w + i * 24 - 40] : [0, I]]]); if (r) th.push(['u0w' + i, [[2, I, 'drop', L(2, '@thirty') + i * 18, 460], [3, 0, 'cut', w + i * 24]]]); } });
-    s += [['With all pages', '22 of 30', 0, 0, 3403, '3,403', '#8793AC'], ['Without pages', '21 of 30', 3, '@twenty', 1385, '1,385', '#5B9B6E']].map(function (q, r) { return w4.txt(96, Y[r] + 8, q[0], { on: r ? 1 : 0, wait: r ? '@takes' : 0 }, B) + part(text(1184, Y[r] + 10, q[1], { a: 'end', s: 'font-size:28px;font-weight:700' }), KP({ on: q[2], wait: q[3] })) + part('<rect x="310" y="' + (Y[r] + 62) + '" width="' + q[4] * z + '" height="40" rx="10" fill="' + q[6] + '"/>' + text(310 + q[4] * z + 18, Y[r] + 91, q[5] + ' tokens', B), KP({ on: r ? 4 : 0, wait: r ? '@half' : 0 })); }).join('');
-    s += v.scene(html, { on: 0 }, 'u0s', k.cam3) + part(label(0, 540, 'Less than half for one right answer', null, { left: 310 }), { on: 4, now: ['4@half'], wait: '@half' }) + part(label(0, 596, 'Test again after each cut', null, { left: 310 }), { on: 5, now: ['5@test'], wait: '@test' }) + w4.note(1184, 604, 'Real runs of qwen3.5:4b', { on: 0 }, 'end');
-    return { s: s, go: k.d3(5, th) };
+    var s = '', X = 560, z = 480 / 3759, bar = function (y, a, b, v, on, w, c, now) { return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 23) + '" width="' + (b * z + 12) + '" height="46" rx="8"/><rect x="' + X + '" y="' + (y - 17) + '" width="' + b * z + '" height="34" rx="5" fill="#DCE5F4"/><rect x="' + X + '" y="' + (y - 17) + '" width="' + a * z + '" height="34" rx="5" fill="' + c + '"/>', KP({ on: on, now: now, wait: w })) + t.line(X, y + 46, v, { on: on, wait: w }, bold); };
+    s += t.pic('OldPrinter', 258, 262, 2.5, { on: 0, now: ['1@alice'] }, { sheet: 'test' }, 84) + part(label(258, 340, 'Test sheet: before each batch'), { on: 1, now: ['1@test'], wait: '@test' });
+    s += [0, 1, 2].map(function (i) { var x = 178 + i * 80, y = 440; return part('<rect class="hl" x="' + (x - 33) + '" y="' + (y - 41) + '" width="66" height="82" rx="8"/><rect x="' + (x - 26) + '" y="' + (y - 34) + '" width="52" height="68" rx="4" fill="#fff" stroke="#B4BFD0" stroke-width="1.5"/><path d="M' + (x - 15) + ',' + (y - 18) + ' h30 m-30,12 h30 m-30,12 h30 m-30,12 h18" stroke="#A9B5CD" stroke-width="3" stroke-linecap="round"/>', KP({ on: 2, now: ['2@help'], wait: L(2, '@help') + i * 180 })); }).join('');
+    s += part(label(258, 510, 'Help pages: in each call'), { on: 2, now: ['2@each'], wait: '@each' }) + part('<path d="M140,484 L376,396" stroke="' + RED + '" stroke-width="5" stroke-linecap="round"/>', { on: 3, cls: 'draw keep', now: [], wait: '@out' });
+    s += t.line(X, 128, 'Right answers of 30 tries', { on: 4, wait: '@number' }, bold) + part('<rect class="hl" x="' + (X - 10) + '" y="146" width="620" height="44" rx="8"/>' + text(X, 176, 'With the help pages') + text(1160, 176, '20 to 23', { a: 'end', s: bold }), KP({ on: 4, wait: '@number' })) + part('<rect class="hl" x="' + (X - 10) + '" y="192" width="620" height="44" rx="8"/>' + text(X, 222, 'Without the help pages') + text(1160, 222, '19 to 21', { a: 'end', s: bold }), KP({ on: 4, now: ['4@same'], wait: '@passed' }));
+    s += t.line(X, 288, 'Tokens for one right answer', { on: 5, wait: '@one' }, bold) + bar(326, 3403, 3759, 'With: 3,403 to 3,759', 5, '@one', BLUE, []) + bar(434, 1385, 1574, 'Without: 1,385 to 1,574', 5, '@less', NAVY, ['5@less']);
+    s += t.note(X, 530, 'Three real tests of each. The light part goes from the', { on: 5, wait: '@less' }) + t.note(X, 556, 'lowest to the highest result.', { on: 5, wait: '@less' }) + part(label(0, 608, 'Test after each cut', null, { left: X }), { on: 6, now: ['6@test'], wait: '@test' });
+    return { s: s };
   };
-  // step 11: the messy question on two models, and the tokens for one right answer
+
+  // step 11: the large model gets the same questions
   S[11] = function () {
-    var s = '', T = { rx: -10, ry: -8 }, Y = [208, 332], N = [1, 6], html = '', th = [], z = 640 / 13320, at = [3, 5], w = [L(3, '@one'), L(5, '@needs')];
-    [0, 1].forEach(function (r) { var P = Object.assign({ x: 690, y: Y[r] }, T), i; html += v.glass('m1g' + r, 540, 96, '', { d: 60, r: 20, e: 7 }); th.push(['m1g' + r, [[3, P, 'slide', L(3, '@messy') - 300 + r * 160, 600]]]);
-      for (i = 0; i < 10; i++) { var I = v.on(P, { x: -230 + i * 51, y: 0, z: -12 }); html += v.solid('m1w' + r + i, '', 42, 56, 'sky', { d: 30, r: 10 }) + v.solid('m1x' + r + i, '', 42, 56, i < N[r] ? 'mint' : 'clay', { d: 30, r: 10 }); th.push(['m1w' + r + i, [[3, I, 'drop', L(3, '@messy') + 100 + i * 40, 480], [at[r], 0, 'cut', w[r] + i * 45]]], ['m1x' + r + i, [[at[r], I, 'in', w[r] + i * 45 - 40]]]); } });
-    s += [['Small model', '1 or 2 of 10', '13,320', 13320, 4, '@thirteen', '#C4604A'], ['Large model', '6 of 10', '3,462', 3462, 5, '@three', NAVY]].map(function (q, r) { var y = 440 + r * 62; return w4.txt(96, Y[r] - 4, q[0], { on: 1, wait: r ? '@large' : 0 }, B) + w4.txt(96, Y[r] + 30, 'Simple: 10 of 10', { on: 2, wait: '@right' }, { c: 'k' }) + part(text(1184, Y[r] + 10, q[1], { a: 'end', s: 'font-size:26px;font-weight:700' }), KP({ on: at[r], wait: r ? '@needs' : '@one' })) + w4.txt(96, y + 30, q[0], { on: q[4], wait: q[5] }) + part('<rect x="290" y="' + y + '" width="' + q[3] * z + '" height="44" rx="10" fill="' + q[6] + '"/>' + text(290 + q[3] * z + 18, y + 31, q[2] + ' tokens', B), KP({ on: q[4], wait: q[5] })); }).join('');
-    s += v.scene(html, { on: 0 }, 'm1s', k.cam3) + part(label(0, 126, 'The messy question', null, { left: 430 }), { on: 3, now: ['3@messy'], wait: '@messy' }) + part(label(0, 594, 'In tokens, the small model loses', null, { left: 96 }), { on: 6, now: ['6@loses'], wait: '@loses' }) + w4.note(1184, 602, 'Real runs, the middle of three tests', { on: 4, wait: '@thirteen' }, 'end');
-    return { s: s, go: k.d3(6, th) };
+    var s = '', Y = [202, 288], M = [['Small model', .4], ['Large model', .58]], z = 640 / 13320, ten = function (x, y, c, on, w, now) { return part('<rect class="hl" x="' + (x - 14) + '" y="' + (y - 26) + '" width="160" height="52" rx="8"/>' + text(x, y + 8, c, B), KP({ on: on, now: now, wait: w })); };
+    M.forEach(function (m, i) { s += t.model(130, Y[i], m[1], '', { on: i ? 1 : 0, now: i ? ['1@large'] : [], wait: i ? '@large' : 0 }) + t.line(196, Y[i] + 8, m[0], { on: i ? 1 : 0, wait: i ? '@large' : 0 }, bold); });
+    s += t.line(470, 146, 'Simple question', { on: 2, wait: '@simple' }) + t.line(760, 146, 'Question of Alice', { on: 3, wait: '@question' }) + part('<path d="M85,160 H1180" stroke="#D9DEE8" stroke-width="1.6"/>', KP({ on: 1, wait: '@questions' }));
+    s += ten(470, Y[0], '10 of 10', 2, '@right', ['2@both']) + ten(470, Y[1], '10 of 10', 2, '@right+250', ['2@both']) + ten(760, Y[0], '1 or 2 of 10', 3, '@one', ['3@one']) + ten(760, Y[1], '6 of 10', 5, '@needs', []);
+    s += t.line(85, 386, 'Tokens for one right answer to the question of Alice', { on: 4, wait: '@price' }, bold);
+    s += t.line(85, 440, 'Small model', { on: 4, wait: '@price' }) + t.bar(260, 432, 13320 * z, '13,320', { on: 4, now: ['4@thirteen'], wait: '@thirteen' }, RED, 40) + t.line(85, 506, 'Large model', { on: 5, wait: '@large' }) + t.bar(260, 498, 3462 * z, '3,462', { on: 5, now: ['5@three'], wait: '@three' }, NAVY, 40);
+    s += part(label(0, 498, 'In tokens, the small model loses', null, { left: 560 }), { on: 6, now: ['6@loses'], wait: '@loses' });
+    s += t.note(85, 574, 'Real tests without the help pages. Tokens: the middle one of three tests.', { on: 4, wait: '@thirteen' }) + t.note(85, 602, '6 of 10: one more test, in which the small model had 2 of 10.', { on: 5, wait: '@needs' });
+    return { s: s };
   };
-  // step 12: 4 times the tokens against 20 times the price, then the customers with a wrong answer
+
+  // step 12: how many are necessary, times the price of one
   S[12] = function () {
-    var s = '', T = { rx: -10, ry: -10 }, html = '', th = [], i, at = function (x, y) { return Object.assign({ x: x, y: y }, T); };
-    for (i = 0; i < 4; i++) { html += v.solid('w2a' + i, '', 58, 58, 'sky', { d: 46, r: 12 }); th.push(['w2a' + i, [[2, at(380 + i * 72, 206), 'drop', L(2, '@four') + i * 110]]]); }
-    for (i = 0; i < 20; i++) { html += v.solid('w2b' + i, '', 58, 58, 'sand', { d: 46, r: 12 }); th.push(['w2b' + i, [[3, at(380 + (i % 10) * 72, 320 + Math.floor(i / 10) * 72), 'drop', L(3, '@twenty') + i * 50, 480]]]); }
-    s += v.scene(html, { on: 0 }, 'w2s', k.cam3) + part(label(0, 126, 'Tokens, or dollars?', null, { left: 96 }), { on: 1, now: ['1@dollars'], wait: '@dollars' });
-    s += [['Small model', '4 times the tokens', 206, 2, '@small', '@four'], ['Large model', '20 times the price', 356, 3, '@token', '@twenty']].map(function (q) { return w4.txt(96, q[2] - 6, q[0], { on: q[3], wait: q[4] }, B) + w4.txt(96, q[2] + 28, q[1], { on: q[3], wait: q[5] }, { c: 'k' }); }).join('');
-    s += k.duo(96, 476, 530, 'In dollars, the small model wins', 'Four is less than twenty', { on: 4, now: ['4@wins', '5@price'], wait: '@less' }, GREEN, 0, { on: 4, wait: '@less' }) + k.duo(654, 476, 530, '8 or 9 of 10 answers are wrong', 'Each one can cost a call to support', { on: 6, now: ['6@wrong'], wait: '@eight' }, RED, 0, { on: 6, wait: '@call' }) + w4.note(96, 612, 'Example prices: Haiku 5.5 for the small one, Sonnet 5.5 for the large one', { on: 3, wait: '@prices' });
-    return { s: s, go: k.d3(6, th) };
+    var s = '', x = 610, u = 24, row = function (y, pic, name, a, b, v, on, w1, w2, w3, c, now) {
+      return t.line(170, y + 8, name, { on: on, wait: w1 }) + part(pic, KP({ on: on, wait: w1 })) + t.line(340, y + 8, a, { on: on, now: [], wait: w1 }) + t.line(496, y + 8, b, { on: w2[0], wait: w2[1] }) + t.bar(x, y, v * u, String(v), { on: w3[0], now: now, wait: w3[1] }, c, 36);
+    }, net = function (y, z) { return '<g transform="translate(124 ' + y + ') scale(' + z + ')">' + k.net('') + '</g>'; };
+    s += part(label(632, 126, 'The company pays in dollars'), { on: 1, off: 2, now: ['1@dollars'], wait: '@dollars' });
+    s += t.line(340, 134, 'Needed', { on: 2, wait: '@needs' }, bold) + t.line(496, 134, 'Price', { on: 2, wait: '@price' }, bold) + t.line(x, 134, 'Needed times price', { on: 3, wait: 0 }, bold);
+    s += row(190, draw('OldPrinter', 124, 204, .9, {}), 'Old printer', '3 cards', '× 1', 3, 2, '@home', [2, '@price'], [3, '@three'], RED, ['3@three', '3@loses']) + row(262, draw('ShopCopier', 118, 286, .74, {}), 'Copy shop', '1 card', '× 2', 2, 2, '@copy', [2, '@two'], [3, '@two'], NAVY, ['3@two']);
+    s += part(label(0, 226, 'The old printer loses', null, { left: 760 }), { on: 3, now: ['3@loses'], wait: '@loses' });
+    s += part('<path d="M85,324 H1180" stroke="#D9DEE8" stroke-width="1.6"/>', KP({ on: 4, wait: 0 }));
+    s += row(384, net(384, .36), 'Small model', '4', '× 1', 4, 4, '@small', [5, '@token'], [6, '@four'], NAVY, ['6@four', '6@wins']) + row(462, net(462, .5), 'Large model', '1', '× 20', 20, 4, '@times', [5, '@twenty'], [6, '@twenty'], RED, ['6@twenty']);
+    s += part(label(0, 384, 'The small model wins', null, { left: 760 }), { on: 6, now: ['6@wins'], wait: '@wins' });
+    s += t.note(85, 548, 'Question of Alice. Example prices for one million input tokens: $0.10 and $2.00.', { on: 5, wait: '@example' }) + t.note(85, 578, 'All three questions, for 1,000 right answers: about $0.19 with the small model, about $3.20 with the large one.', { on: 6, wait: '@wins' });
+    return { s: s };
   };
-  // step 13: the comment with the table, and the router as the decision
+
+  // step 13: a wrong answer looks clean
   S[13] = function () {
-    var s = '', X = 96, W = 640, c = [122, 330, 548], T = { rx: -10, ry: -12 }, html = v.solid('r3r', 'Router', 130, 150, 'violet', { d: 80, fs: 29, r: 16 }) + v.solid('r3a', 'Small', 170, 84, 'sky', { d: 60, fs: 30, r: 16 }) + v.solid('r3b', 'Large', 170, 84, 'blue', { d: 60, fs: 30, r: 16 }), th = [['r3r', [[4, Object.assign({ x: 846, y: 290 }, T), 'drop', L(4, '@router')]]], ['r3a', [[2, Object.assign({ x: 1078, y: 200 }, T), 'drop', L(2, '@small')]]], ['r3b', [[3, Object.assign({ x: 1078, y: 380 }, T), 'drop', L(3, '@large')]]]];
-    s += w4.pr(X, 108, W, 330, 'Cheaper model', 58, { on: 0, now: ['1@pull'] }) + ['Right answers', 'Small', 'Large'].map(function (q, i) { return w4.txt(c[i], 206, q, { on: 1, wait: '@table' }, { c: 'k' }); }).join('') + [['Simple', '10 of 10', '10 of 10', 2, '@simple', '2@simple'], ['Messy', '1 to 2 of 10', '6 of 10', 3, '@messy', '3@messy'], ['Price for 1,000', '$0.18 to $0.20', '$3.02 to $3.33', 5, '@numbers', '5@lowest']].map(function (q, i) { var y = 262 + i * 56; return part(k.hi(X + 12, y - 8, W - 24) + [0, 1, 2].map(function (j) { return text(c[j], y, q[j], j ? {} : B); }).join(''), KP({ on: 1, now: [q[5]], wait: L(1, '@table') + i * 200 })); }).join('');
-    s += v.scene(html, { on: 0 }, 'r3s', k.cam3) + w4.ar('M916,262 C950,262 940,200 966,200', [980, 200], { on: 4, wait: '@sends' }, NAVY) + w4.ar('M916,316 C950,316 940,380 966,380', [980, 380], { on: 4, wait: '@sends' }, NAVY) + part(label(1078, 126, 'Simple questions'), { on: 2, now: ['2@simple'], wait: '@simple' }) + part(label(1078, 456, 'Messy questions'), { on: 3, now: ['3@messy'], wait: '@messy' });
-    s += k.duo(X, 494, 530, 'Not one model or the other', 'A router: each question to the right one', { on: 4, now: ['4@router'], wait: '@model' }, NAVY, 0, { on: 4, wait: '@router' }) + k.duo(654, 494, 530, 'Three tests, not one', 'The lowest and the highest number', { on: 5, now: ['5@three'], wait: '@test' }, GREEN, 0, { on: 5, wait: '@lowest' }) + w4.note(X, 624, 'Real runs without the pages. Dollars for 1,000 right answers of all three questions', { on: 1, wait: '@table' });
-    return { s: s, dy: -4, go: k.d3(5, th) };
+    var s = '', W = 700, X = 480;
+    s += t.pic('Figure', 150, 340, 2, { on: 0, now: ['2@alice'] }, Object.assign({}, k.CAST.Alice, { pose: 'hold' }), 44) + t.inv(330, 230, 200, 'stripe', { on: 2, now: ['2@spoiled'], wait: '@spoiled' }) + part(label(330, 338, 'She sees it at once'), { on: 2, now: ['2@once'], wait: '@once' });
+    s += part('<rect class="hl" x="' + (X - 7) + '" y="105" width="' + (W + 14) + '" height="214" rx="18"/><rect x="' + X + '" y="112" width="' + W + '" height="200" rx="14" fill="#F1EEE8"/>' + ['The payment for PAY-0043 did not go through;', 'it failed because your bank account is closed.', 'However, the bill for BILL-1001 (City Power) is still', 'outstanding with an amount due of $84.20.'].map(function (l, i) { return text(X + 24, 152 + i * 42, l); }).join(''), KP({ on: 3, now: ['3@answer'], wait: '@answer' }));
+    s += t.note(X, 344, 'Real answer of the small model', { on: 3, wait: '@looks' });
+    s += part('<rect x="730" y="207" width="266" height="38" rx="7" fill="none" stroke="' + RED + '" stroke-width="2.4"/>', { on: 3, cls: 'plain', wait: '@another' }) + part('<rect x="889" y="249" width="78" height="38" rx="7" fill="none" stroke="' + RED + '" stroke-width="2.4"/>', { on: 3, cls: 'plain', wait: '@amount' });
+    s += t.paper(X, 376, 330, 122, 'Payment PAY-0043', '#8793AC', { on: 3, now: ['3@belongs'], wait: '@belongs' }) + t.row(X, 472, 330, 'Water bill', '$41.75', { on: 3, wait: '@belongs' });
+    s += part('<rect class="hl" x="836" y="370" width="350" height="134" rx="12"/><rect class="sheet" x="842" y="376" width="338" height="122" rx="10"/>' + text(866, 412, 'The check', B) + k.mono(866, 450, 'amounts(a)') + k.mono(866, 482, '== {41.75}') + '<g transform="translate(1144 437)">' + t.badge(0, 0, 'bad') + '</g>', KP({ on: 4, now: ['4@check'], wait: '@check' }));
+    s += part(label(150, 400, 'Alice'), { on: 0, now: [] }) + part(label(632, 580, 'No check: no count, and no price'), { on: 5, now: ['5@count', '5@price'], wait: '@cannot' });
+    return { s: s };
   };
+
+  // step 14: what to do
   S[14] = function () {
-    var s = '', X = 146, W = 500, RX = 762, RW = 422, Y = [126, 296, 466];
-    s += [['serve', 'A new model', '@model', 260], ['chat', 'A new prompt', '@prompt', 640], ['bill', 'Other documents', '@documents', 1020]].map(function (q, i) { return part(k.dev(q[0], q[3], 300, 1.4) + label(q[3], 400, q[1]), { on: 1, off: 2, now: ['1' + q[2]], wait: q[2] }); }).join('') + part(text(640, 190, 'Before you change one of these', { a: 'middle', s: 'font-size:28px;font-weight:650' }), KP({ on: 0, off: 2 }));
-    [['Can code see the right answer?', 'An amount, a word, a state', 'Write the check first', 'Then test with real questions', 3, 4, '@code', '@right', '@write', '@test', GREEN],
-      ['Do you pay for tokens?', 'An API with a price', 'Compare in dollars', 'With the prices of today', 5, 6, '@pay', '@token', '@compare', '@prices', NAVY],
-      ['Can a wrong answer harm?', 'Money, health, trust', 'Right answers first', 'The price comes second', 7, 8, '@wrong', '@harm', '@right', '@price', NAVY]].forEach(function (r, i) {
-      var y = Y[i], f = { on: r[4], now: [r[4]], wait: 0 }, g = { on: r[5], now: [r[5]], wait: r[8] };
-      s += k.num(112, y + 47, i + 1, { on: 2, wait: '@three+' + i * 250 }) + k.duo(X, y, W, r[0], r[1], f, '#8DA3C4', 0, { on: r[4], wait: r[7] });
-      s += w4.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: bold }), KP(Object.assign({}, g, { now: [] })));
-      s += k.duo(RX, y, RW, r[2], r[3], g, r[10] === NAVY ? NAVY : '#7FA487', {}, { on: r[5], wait: r[9] });
-      if (i < 2) { var z = { on: [5, 7][i], wait: 0 }; s += w4.ar('M' + (X + 60) + ',' + (y + 102) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + 142, 'Then ask', { c: 'k' }), KP(z)); }
-    });
-    return { s: s, dy: 10 };
-  };
-  S[15] = function () {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
-    [['Do', '#E3EFE3', [
-      ['Count each try', 'Also the failed ones', 2, '@count', 2, '@failed'], ['Each kind of question alone', 'Simple, messy, no answer', 3, '@look', 3, '@alone'],
-      ['Test three times', 'The numbers move', 4, '@run', 4, '@three'], ['Read the failed answers', 'A check can be too strict', 5, '@read', 5, '@check']]],
-    ['Do not', '#F6E9E3', [
-      ['Compare only token prices', 'You pay for wrong tries too', 6, '@compare', 6, '@token'], ['Leave out the failed tries', 'They are in the bill', 7, '@leave', 7, '@failed'],
-      ['Trust one single run', 'It can be luck', 8, '@trust', 8, '@run'], ['Cut without a new test', 'A question can need the page', 9, '@cut', 9, '@test']]]].forEach(function (c, j) {
-      var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
-      c[2].forEach(function (r, i) {
-        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
-      });
-    });
-    return { s: s, dy: 4 };
-  };
-  // step 16: the scale of the opening: ten tries of the messy question on the left, the one right answer on the right
-  S[16] = function () {
-    var s = '', G = { x: 640, y: 250, rx: -10, ry: -10 }, c = function (x, y, z) { return v.on(G, { x: x, y: y, z: z || 0 }); }, i, html = v.solid('z6b', '', 700, 18, 'white', { d: 40, r: 9 }) + v.solid('z6t', '', 30, 190, 'slate', { d: 30, r: 10 }) + v.solid('z6f', '', 260, 22, 'slate', { d: 130, r: 11 }) + v.solid('z6l', '', 380, 18, 'slate', { d: 120, r: 9 }) + v.solid('z6r', '', 300, 18, 'slate', { d: 120, r: 9 }) + v.solid('z6o', 'Right', 150, 70, 'mint', { d: 80, fs: 32, r: 14 }), th = [['z6b', [[0, c(0, -70)]]], ['z6t', [[0, c(0, 30, -30)]]], ['z6f', [[0, c(0, 134)]]], ['z6l', [[0, c(-330, 74)]]], ['z6r', [[0, c(330, 74)]]], ['z6o', [[3, c(330, 28), 'drop', L(3, '@right')]]]];
-    [-1, 1].forEach(function (q, j) { html += v.solid('z6h' + j, '', 8, 130, 'slate', { d: 8, r: 4 }); th.push(['z6h' + j, [[0, c(q * 330, 2, -90)]]]); });
-    for (i = 0; i < 6; i++) { html += v.solid('z6c' + i, 'Try', 104, 40, i ? 'clay' : 'sand', { d: 70, fs: 24, r: 11 }); th.push(['z6c' + i, [[2, c(-446 + (i % 3) * 116, 43 - Math.floor(i / 3) * 42), 'drop', L(2, '@all') + i * 160, 560]]]); }
-    s += v.scene(html, { on: 0 }, 'z6s', k.cam3) + part(label(0, 126, 'All tries', null, { left: 96 }), { on: 2, now: ['2@count'], wait: '@all' }) + part(label(0, 126, 'The price of one right answer', null, { right: 1184 }), { on: 3, now: ['3@price'], wait: '@know' }) + part(label(640, 440, 'And the harm of a wrong one'), { on: 4, now: ['4@harm'], wait: '@harm' });
-    [['Three questions', 'And a check for each one', 5, '@take', '@check'], ['Ten times each', 'Add up all the tokens', 6, '@run', '@add'], ['Change one thing', 'And compare', 7, '@change', '@compare']].forEach(function (q, i) { var x = 96 + i * 372; s += k.duo(x, 500, 344, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, NAVY, 0, { on: q[2], wait: q[4] }); if (i) s += w4.ar('M' + (x - 24) + ',547 H' + (x - 18), [x - 5, 547], { on: q[2], wait: q[3] }); });
-    return { s: s, go: k.d3(7, th) };
+    var s = '', T = [['Take three questions', '@take'], ['Write a check for each one', '@write'], ['Ten tries each: add up all tokens', '@run'], ['Divide by the answers that pass', '@divide'], ['Read the failed answers too', '@read'], ['Change one thing, test again', '@change']];
+    T.forEach(function (q, i) { var y = 146 + i * 82; s += part('<rect class="hl" x="85" y="' + (y - 31) + '" width="530" height="62" rx="10"/><circle cx="118" cy="' + y + '" r="17" fill="#E6ECF6"/>' + text(118, y + 8, String(i + 1), { a: 'middle', s: bold }) + text(152, y + 8, q[0]), KP({ on: i + 1, now: [(i + 1) + q[1]], wait: q[1] })); });
+    s += ['simple', 'messy', 'no answer'].map(function (q, i) { var x = 690 + i * 168; return part('<rect class="hl" x="' + (x - 6) + '" y="109" width="166" height="74" rx="12"/><rect class="sheet" x="' + x + '" y="115" width="154" height="62" rx="9"/>' + text(x + 77, 154, q, { a: 'middle' }), KP({ on: 1, now: ['1@' + ['simple', 'messy', 'without'][i]], wait: '@' + ['simple', 'messy', 'without'][i] })); }).join('');
+    s += [0, 1, 2].map(function (i) { return part(t.badge(767 + i * 168, 206, 'ok'), KP({ on: 2, wait: L(2, '@check') + i * 200 })); }).join('');
+    s += t.paper(690, 262, 490, 206, 'Cost per successful task', NAVY, { on: 3, now: ['4@divide'], wait: '@add' }) + part(text(935, 368, 'all tokens, also of failed tries', { a: 'middle' }), KP({ on: 3, now: ['3@tokens'], wait: '@tokens' })) + part('<path d="M740,388 H1130" stroke="#2C4273" stroke-width="2.4"/>', KP({ on: 4, wait: '@divide' })) + part(text(935, 428, 'answers that pass', { a: 'middle' }), KP({ on: 4, now: ['4@answers'], wait: '@answers' }));
+    s += part(label(0, 510, 'Is the check too strict?', null, { left: 690 }), { on: 5, now: ['5@strict'], wait: '@check' }) + part(label(0, 564, 'A shorter text', null, { left: 690 }), { on: 6, now: ['6@text'], wait: '@shorter' }) + part(label(0, 564, 'Another model', null, { left: 884 }), { on: 6, now: ['6@model'], wait: '@another' });
+    return { s: s };
   };
 })();

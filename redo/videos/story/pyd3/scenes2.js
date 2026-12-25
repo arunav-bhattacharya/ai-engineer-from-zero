@@ -1,76 +1,81 @@
-/* Steps 9 to 15: the model with rules, one error with four faults, the list goes back, the repair, which record, the rules, the whole path */
+/* Steps 10 to 17: the source of the data, the receiving desk, the model, the list of faults, the repair, the recap, the lab. */
 (function () {
-  var k = KIT, S = k.S, w = k.z, v = k.studio, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, KP = k.zz.KP, B = k.zz.B, C = k.tokd, steps = k.stepsOf, at = k.flatAt, GONE = k.jn.GONE;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', SAND = '#C9B08F';
+  var k = KIT, S = k.S, z = k.z, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, RED = z.RED, OK = z.OK, NO = z.NO, draw = k.draw, C = z.C, R = z.R, big = z.big, TEAL = '#5E9698', X = 96, W = 1088, Z = 658, H = 526;
 
-  // step 9: the model, its two jobs
-  S[9] = function () {
-    var s = '', X = 96, W = 640, D = function (n, y, st, on, q, now) { return w.src(X + 12, y, W - 24, n, st, { on: on, now: now || [], wait: q }); };
-    s += w.ide(X, 106, W, 300, 'models.py', { on: 0, now: ['1@model'] }) + D(1, 184, C.k('class') + ' ' + C.f('Payment') + '(' + C.f('BaseModel') + '):', 1, '@class', ['1@class']) + D(2, 222, '    amount: ' + C.f('Decimal') + ' = ' + C.f('Field') + '(gt=' + C.n('0') + ',', 1, '@fields', ['2@amount', '3@above']) + D('', 260, '                    decimal_places=' + C.n('2') + ')', 1, '@fields', ['3@two']) + D(3, 298, '    status: ' + C.f('Literal') + '[' + C.s('"settled"') + ', ' + C.s('"pending"') + ',', 1, L(1, '@fields') + 200, ['4@status']) + D('', 336, '                    ' + C.s('"failed"') + ']', 1, L(1, '@fields') + 300, ['4@status']) + D(4, 374, '    biller: ' + C.f('str') + ' = ' + C.f('Field') + '(min_length=' + C.n('1') + ')', 1, L(1, '@fields') + 400, ['4@name']);
-    var q = k.blocks('b9', [['a9', '"100"', 'sky', 862, 176, 190, 84, 2, '@text'], ['n9', '100', 'mint', 1090, 176, 170, 84, 2, '@exact', 0, 'Decimal']], '76% 28%', 5);
-    s += q.s + w.ar('M968,176 H982', [994, 176], { on: 2, wait: '@goes' }) + w.txt(780, 262, 'Job 1: convert', { on: 2, now: ['2@converts'], wait: '@converts' }, B);
-    s += w.paper(772, 284, 412, 250, 'Job 2: the rules', TEAL, { on: 3, now: ['3@rules'], wait: '@rules' }) + [['Above zero', 3, '@above'], ['2 decimals at most', 3, '@two'], ['One of three words', 4, '@one'], ['The name is not empty', 4, '@empty']].map(function (r, i) { var y = 386 + i * 42; return part('<rect class="hl" x="784" y="' + (y - 29) + '" width="388" height="40" rx="9"/>' + k.tick(806, y - 8) + text(832, y, r[0], B), KP({ on: r[1], now: [r[1] + r[2]], wait: r[2] })); }).join('');
-    s += w.duo(X, 430, W, 'The receiving desk of your program', 'A class with fields and rules', { on: 1, now: ['1@desk'], wait: '@desk' }, NAVY, { on: 1, wait: '@class' }) + w.duo(X, 550, 1088, 'Write the rules one time', 'Each payment gets the same check', { on: 5, now: ['5@write'], wait: '@write' }, GREEN, { on: 5, wait: '@check' });
-    return { s: s, dy: 0, go: steps(5, q.go) };
-  };
-
-  // step 10: four faults, one error. Real output of read_errors.py
   S[10] = function () {
-    var s = '', X = 96, W = 470, J = function (n, y, a, b, i) { return w.src(X + 12, y, W - 24, n, C.s('"' + a + '"') + ': ' + b + (i < 3 ? ',' : ''), { on: 1, now: ['1@four'], wait: L(1, '@payment') + i * 160 }); };
-    s += w.ide(X, 106, W, 238, 'payment.json', { on: 1, now: ['1@payment'], wait: 0 }) + J(1, 184, 'payment_id', C.s('"1001"'), 0) + J(2, 224, 'biller', C.s('""'), 1) + J(3, 264, 'amount', C.n('-5'), 2) + J(4, 304, 'status', C.s('"done"'), 3);
-    s += w.duo(590, 112, 594, 'Many programs stop at the first fault', 'Repair it, and then see the next one', { on: 2, now: ['2@first'], wait: '@first' }, SAND, { on: 2, wait: '@next' }) + w.duo(590, 230, 594, 'The model: one error', 'With all four faults', { on: 3, now: ['3@one'], wait: '@one' }, GREEN, { on: 3, wait: '@four' });
-    s += w.term(X, 368, 1088, 236, 'python pya/read_errors.py', { on: 3, now: ['3@error'], wait: 0 }) + [["payment_id  string_pattern_mismatch  should match pattern '^P-\\d{4}$'"], ['biller      string_too_short         should have at least 1 character'], ['amount      greater_than             should be greater than 0'], ["status      literal_error            should be 'settled', 'pending' or 'failed'"]].map(function (r, i) { return w.cmd(X + 12, 446 + i * 42, 1064, r[0], { on: 3, now: ['3@four'], wait: L(3, '@all') + i * 200 }, 1); }).join('');
-    s += w.ltag('field', X, 634, { on: 4, now: ['4@field'], wait: '@field' }) + w.ltag('code', 250, 634, { on: 4, now: ['4@code'], wait: '@code' }) + w.ltag('a sentence for people', 580, 634, { on: 4, now: ['4@sentence'], wait: '@sentence' }) + w.ltag('Broken JSON: the same', 880, 634, { on: 5, now: ['5@broken'], wait: '@broken' });
-    return { s: s, dy: -14 };
+    var s = '', w = 440;
+    s += z.sheet(X, 112, w, 396, { on: 0, now: ['3@outside', '4@data'] }) + z.txt(X + 26, 158, 'From outside', { on: 0, now: ['1@source'] }, B) + [['JSON from the partner', 3, '@outside'], ['settings and files', 3, '@outside'], ['the reply of an AI model', 4, '@reply']].map(function (q, i) { return z.card(X + 26, 190 + i * 74, 300, 52, q[0], C.b, { on: i < 1 ? 0 : q[1], now: i === 2 ? ['4@reply'] : [], wait: i < 1 ? 0 : L(q[1], q[2]) + i * 200 }) + z.ar('M' + (X + 336) + ',' + (216 + i * 74) + ' H' + (X + 398), [X + 410, 216 + i * 74], { on: i < 1 ? 3 : q[1], wait: i < 1 ? '@use' : L(q[1], q[2]) + i * 200 + 200 }); }).join('');
+    s += part('<rect class="hl" x="546" y="105" width="142" height="410" rx="13"/><rect x="553" y="112" width="128" height="396" rx="10" fill="#EAF1E8" stroke="' + GREEN + '" stroke-width="2"/>' + text(617, 300, 'Pydantic', { a: 'middle', s: B.s }) + text(617, 330, 'model', { a: 'middle' }), KP({ on: 3, now: ['3@pydantic', '5@door'], wait: '@pydantic' }));
+    s += z.sheet(744, 112, 440, 396, { on: 0, now: ['2@code'] }) + z.txt(770, 158, 'Inside: your own code', { on: 0 }, B) + z.card(858, 190, 300, 52, 'a value that you build', C.n, { on: 0, now: ['2@values'] }) + z.ar('M1008,252 V276', [1008, 288], { on: 2, wait: '@dataclass' }, NAVY, { a: 90 }) + z.card(858, 300, 300, 52, 'dataclass', C.g, { on: 2, now: ['2@dataclass'], wait: '@dataclass' }) + z.ar('M690,444 H834', [846, 444], { on: 5, wait: '@pass' }, GREEN) + z.card(858, 418, 300, 52, 'a checked object', C.g, { on: 5, now: ['5@checked'], wait: '@checked' });
+    s += z.ltag('Check outside data once, at the door', X, 572, { on: 5, now: ['5@once'], wait: '@once' });
+    return { s: s };
   };
 
-  // step 11: the list goes back to the partner, and to a model
   S[11] = function () {
-    var s = '', q = k.blocks('b11', [['pa', 'Partner', 'sand', 210, 190, 200, 84, 2, '@partner'], ['m1', 'Check', 'blue', 560, 190, 190, 84, 1, '@list'], ['ai', 'AI model', 'violet', 210, 400, 200, 84, 3, '@model'], ['m2', 'Check', 'blue', 560, 400, 190, 84, 4, '@checks']], '30% 42%', 5);
-    s += q.s + w.ar('M322,172 H444', [456, 172], { on: 2, wait: '@partner' }) + k.zz.ar('M456,212 H336', [324, 212], { on: 2, wait: '@sees' }, null, { a: 180 }) + w.txt(388, 158, 'JSON', { on: 2, now: [], wait: '@partner' }, { a: 'middle' }) + w.txt(388, 250, 'the list', { on: 2, now: ['2@faults'], wait: '@sees' }, { a: 'middle', s: B.s });
-    s += w.ar('M322,382 H444', [456, 382], { on: 4, wait: '@reply' }) + k.zz.ar('M456,422 H336', [324, 422], { on: 4, wait: '@list' }, null, { a: 180 }) + w.txt(388, 368, 'a reply', { on: 4, now: ['4@reply'], wait: '@reply' }, { a: 'middle' }) + w.txt(388, 460, 'the list', { on: 4, now: ['4@list'], wait: '@list' }, { a: 'middle', s: B.s });
-    s += w.duo(724, 130, 460, 'The partner sees all faults', 'One repair, and not four', { on: 2, now: ['2@repairs'], wait: '@all' }, SAND, { on: 2, wait: '@one' }) + w.duo(724, 254, 460, 'A reply of a model', 'It is data from outside too', { on: 3, now: ['3@reply'], wait: '@reply' }, PLUM, { on: 3, wait: '@outside' }) + w.duo(724, 378, 460, 'The check fails?', 'The model writes a new reply', { on: 4, now: ['4@fails'], wait: '@fails' }, BLUE, { on: 4, wait: '@new' });
-    s += w.duo(96, 510, 1088, 'You need this in each AI app of this course', 'Pydantic checks what a model writes', { on: 5, now: ['5@need'], wait: '@need' }, GREEN, { on: 5, wait: '@app' });
-    return { s: s, dy: 0, go: steps(5, q.go) };
+    var s = z.hall({ on: 0, now: ['1@warehouse'] }), c = z.at(R, -20, 2), p = z.at(R, -10, 24), g = z.at(R, 76, 14), b = z.at(R, -34, -48), TH = 27 * R.f, x = 700, w = 484;
+    s += z.worker(-14, 28, { on: 0, now: ['2@worker', '3@she'] }) + part(k.halo(c[0], c[1], 70, 36) + draw('ShopTable', c[0], c[1], R.f), KP({ on: 0, now: ['1@desk'] }));
+    s += part(draw('ParcelBox', c[0], c[1] - TH, R.f), KP({ on: 0, off: '2@opens' })) + part(draw('MoveBox', c[0], c[1] - TH, R.f * .62, { open: 1, label: 0, flat: 1, things: ['Plates'] }), KP({ on: 2, off: '4@goes', wait: L(2, '@opens') + 300 }));
+    s += part(k.halo(g[0], g[1], 50, 26) + draw('MoveBox', g[0], g[1], R.f * .62, { label: 0 }), KP({ on: 4, now: ['4@good'], wait: L(4, '@goes') + 350 })) + z.tag('Good', g[0] + 6, g[1] + 34, { on: 4, now: ['4@good'], wait: L(4, '@goes') + 350 });
+    s += part(k.halo(b[0], b[1], 50, 26) + draw('MoveBox', b[0], b[1], R.f * .62, { label: 0 }), KP({ on: 5, now: ['5@bad'], wait: '@back' })) + z.tag('Goes back', b[0], b[1] + 34, { on: 5, now: ['5@back'], wait: '@back' });
+    s += z.paper(x, 112, w, 208, 'The order', TEAL, { on: 0, now: ['3@order'] }) + z.txt(x + 24, 212, 'Plates, 6 pieces', { on: 0 }) + z.txt(x + 24, 262, 'None is broken', { on: 0 }) + [204, 254].map(function (y, i) { return z.badge(x + w - 44, y, 1, { on: 3, wait: L(3, '@compares') + i * 300 }); }).join('');
+    s += z.paper(x, 356, w, 232, 'The list for a bad box', RED, { on: 5, now: ['5@list'], wait: '@bad' }) + ['two broken plates', '4 pieces, and not 6', 'no name of the sender'].map(function (t, i) { return z.txt(x + 60, 454 + i * 46, t, { on: 5, wait: L(5, '@list') + i * 250 }) + z.badge(x + 38, 446 + i * 46, 0, { on: 5, wait: L(5, '@list') + i * 250 }); }).join('');
+    s += z.tag('The receiving desk', 330, 612, { on: 1, now: ['1@receiving'], wait: '@receiving' });
+    return { s: s };
   };
 
-  // step 12: the model at the door, two tests. Real run of test_total.py
   S[12] = function () {
-    var s = '', X = 96, W = 700, R2 = 816, RW = 368, D = function (n, y, st, on, q, now, m) { return w.src(X + 12, y, W - 24, n, st, { on: on, now: now || [], wait: q }, m); };
-    s += w.ide(X, 106, W, 158, 'total.py', { on: 0, now: ['1@model'] }) + D(1, 184, 'payment = ' + C.f('Payment') + '.' + C.f('model_validate_json') + '(text)', 1, '@door', ['1@door'], 'add') + D(2, 226, C.k('return') + ' payment.amount + fee', 2, '@function', ['2@checked']);
-    s += w.duo(R2, 112, RW, 'One place: the door', 'Here the JSON comes in', { on: 1, now: ['1@place'], wait: '@place' }, GREEN, { on: 1, wait: '@comes' }) + w.duo(R2, 230, RW, 'Behind it', 'Only checked payments', { on: 2, now: ['2@behind'], wait: '@behind' }, BLUE, { on: 2, wait: '@checked' });
-    s += w.ide(X, 288, W, 196, 'test_total.py', { on: 3, now: ['3@test'], wait: 0 }) + D(1, 366, C.k('assert') + ' ' + C.f('total') + '(GOOD) == ' + C.f('Decimal') + '(' + C.s('"101.50"') + ')', 3, '@sends', ['3@total']) + D(2, 406, C.k('with') + ' pytest.' + C.f('raises') + '(ValidationError):', 4, '@second', ['4@stops']) + D(3, 446, '    ' + C.f('total') + '(GOOD.' + C.f('replace') + '(' + C.s('\'"100"\'') + ', ' + C.s('\'"oops"\'') + '))', 4, '@oops', ['4@oops']);
-    s += w.term(X, 506, W, 112, 'pytest pya/test_total.py', { on: 5, now: [], wait: 0 }) + w.cmd(X + 12, 586, W - 24, '2 passed in 0.15s', { on: 5, now: ['5@pass'], wait: '@pass' });
-    s += w.pr(R2, 352, RW, 104, 'Check at door', 33, { on: 5, now: ['5@pull'], wait: '@teammate' }) + w.approved(R2 + 22, 432, 'A teammate approved it', { on: 5, now: [], wait: '@says' }) + w.issue(R2, 476, RW, 128, 'Total is 1001.50', 31, { on: 5, now: ['5@closed'], wait: '@issue' }, { repo: 'bills / service', state: 'closed' });
-    return { s: s, dy: 0 };
+    var s = '', a = X + 26, c = 490, d = 822, y = function (i) { return 238 + i * 78; };
+    s += z.sheet(X, 112, W, 396, { on: 0, now: ['2@payment'] }) + part('<path class="rule" d="M' + X + ',184 H' + (X + W) + '"/><rect class="hl" x="' + (c - 16) + '" y="120" width="330" height="380" rx="10"/><rect class="hl" x="' + (d - 16) + '" y="120" width="360" height="380" rx="10"/>', KP({ on: 0 })) + z.txt(a, 158, 'The payment that came', { on: 0 }, B) + z.txt(c, 158, 'Job 1: convert', { on: 3, now: ['4@converts'], wait: '@two' }, B) + z.txt(d, 158, 'Job 2: apply the rules', { on: 3, now: ['7@rules'], wait: L(3, '@two') + 300 }, B);
+    s += [['amount', '"84.20"', 'Decimal 84.20', 5, '@exact', 'above 0, two decimals at most', 8, '@above'], ['paid_on', '"2026-11-03"', 'date 2026-11-03', 6, '@real', 'a date, or None', 0], ['status', '"settled"', 'a text', 0, 0, 'settled, pending or failed', 9, '@one']].map(function (q, i) { return z.txt(a, y(i), q[0], { on: 0 }) + part(k.mono(a + 110, y(i), q[1]), { cls: 'keep', on: 0 }) + (i < 2 ? z.ar('M' + (a + 300) + ',' + (y(i) - 7) + ' H' + (c - 28), [c - 16, y(i) - 7], { on: q[3], wait: q[4] }) + z.txt(c, y(i), q[2], { on: q[3], now: [q[3] + q[4]], wait: q[4] }, { s: OK }) : '') + (q[6] ? z.txt(d, y(i), q[5], { on: q[6], now: [q[6] + q[7]], wait: q[7] }) : ''); }).join('');
+    s += z.ltag('The model is the desk: it opens each payment', X, 572, { on: 2, now: ['1@desk', '2@opens'], wait: '@opens' }) + z.txt(a, 474, 'biller', { on: 0 }) + part(k.mono(a + 110, 474, '"Power Co"'), { cls: 'keep', on: 0 }) + z.txt(d, 474, 'no empty text', { on: 9, wait: L(9, '@words') });
+    return { s: s };
   };
 
-  // step 13: which record
   S[13] = function () {
-    var s = '', X = 146, W = 540, RX = 800, RW = 384;
-    [['From outside', 'JSON, a file, an AI model', 'A Pydantic model', 'It checks each field', 2, '@outside', '@model#2', GREEN], ['Your own code makes it', 'You know the values', 'A dataclass', 'Simple, no check', 3, '@own', '@dataclass', NAVY], ['Some fields of a dict', 'You want help from the editor', 'A typed dict', 'Hints on a plain dict', 4, '@fields', '@typed', '#5E9698'], ['A script with ten lines', 'You run it one time', 'Nothing', 'Keep it simple', 5, '@script', '@none', '#8793AC']].forEach(function (r, i) { var y = 112 + i * 124;
-      s += w.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: i ? 200 + i * 200 : 0 }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7]) + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7]); });
-    return { s: s, dy: 2 };
+    var s = '', w = 300, row = function (y, t1, t2, o1, o2) { return z.card(X, y, w, 64, t1, C.b, o1) + z.card(X + 788, y, w, 64, t2, C.g, o2); };
+    s += z.paper(490, 112, 300, 250, 'The model Payment', GREEN, { on: 0, now: ['1@model'] }) + ['payment_id', 'biller', 'amount', 'status', 'paid_on'].map(function (t, i) { return part(k.mono(514, 206 + i * 32, t), { cls: 'keep', on: 0 }); }).join('');
+    s += row(140, 'JSON text', 'a checked object', { on: 0, now: ['1@read'] }, { on: 0, now: ['5@object'] }) + z.ar('M404,172 H466', [478, 172], { on: 1, wait: '@read' }) + z.ar('M798,172 H860', [872, 172], { on: 1, wait: '@text' });
+    s += row(270, 'JSON text again', 'the same object', { on: 1, now: ['1@write'], wait: '@write' }, { on: 1, wait: '@write' }) + z.ar('M876,302 H814', [802, 302], { on: 1, wait: '@write' }, NAVY, { a: 180 }) + z.ar('M482,302 H420', [408, 302], { on: 1, wait: '@write' }, NAVY, { a: 180 });
+    s += z.sheet(X, 400, H, 130, { on: 0, now: ['2@field', '3@refuse'] }) + z.txt(X + 26, 444, 'A field that it does not know', { on: 0 }, B) + z.txt(X + 26, 496, 'ignored', { on: 2, wait: '@ignores' }) + z.txt(X + 160, 496, 'or refused, if you say so', { on: 3, wait: '@refuse' }, { s: NO });
+    s += z.sheet(Z, 400, H, 130, { on: 0, now: ['4@service', '5@reply'] }) + z.txt(Z + 26, 444, 'Later: the same model for an AI service', { on: 0 }, B) + z.txt(Z + 26, 496, 'the reply comes back as a checked object', { on: 5, wait: '@reply' }, { s: OK });
+    s += z.ltag('Write the rules one time: each payment gets the same check', X, 588, { on: 6, now: ['6@rules'], wait: '@write' });
+    return { s: s };
   };
 
+  // the four faults. t: the time of a line i
+  var F = [['payment_id', '"1001"', 'P- and four digits'], ['biller', '""', 'no empty text'], ['amount', '-5', 'greater than 0'], ['status', '"done"', 'one of three words']];
   S[14] = function () {
-    return { s: w.rules(110, 112, [
-      ['A hint for each function', 'People and tools read it', 1, '@hint', '@function'],
-      ['The checker in each pull request', 'It never forgets', 2, '@checker', '@pull'],
-      ['One check, at the door', 'For all data from outside', 3, '@check', '@door'],
-      ['Money in a Decimal', 'A float is not exact', 4, '@money', '@float']],
-      [['Trust a hint at run time', 'Python does not read it', 5, '@trust', '@run'],
-      ['Check the same data again', 'One time is enough', 6, '@check', '@again'],
-      ['Hide an error of the checker', 'The bug stays', 7, '@hide', '@comment'],
-      ['Go on with a default value', 'Zero is a wrong amount too', 8, '@go', '@fails']]), dy: 4 };
+    var s = '', w = 440, x = 620, v = 564;
+    s += z.paper(X, 112, w, 330, 'A payment', NAVY, { on: 0, now: ['1@payment'] }) + F.map(function (q, i) { var y = 212 + i * 58; return part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 32) + '" width="' + (w - 24) + '" height="46" rx="8"/>' + k.mono(X + 24, y, q[0]), KP({ on: 0 })) + part(k.mono(X + 210, y, q[1]), { cls: 'keep', on: 0 }) + z.badge(X + w - 40, y - 8, 0, { on: 1, wait: L(1, '@breaks') + i * 180 }); }).join('');
+    s += z.ar('M546,277 H596', [608, 277], { on: 3, wait: '@gets' }, RED) + z.paper(x, 112, v, 330, 'ValidationError', RED, { on: 0, now: ['3@error', '3@list'] }) + z.txt(x + 24, 212, 'one error, and then the next one?', { on: 2, off: '3@list', wait: '@expects' }) + F.map(function (q, i) { var y = 212 + i * 58; return part(k.mono(x + 24, y, q[0]), { cls: 'keep', on: 3, wait: L(3, '@four') + 200 + i * 150 }) + z.txt(x + 230, y, q[2], { on: 4, wait: L(4, '@says') + i * 150 }, { s: NO }); }).join('');
+    s += z.sheet(X, 480, W, 116, { on: 0, now: ['5@json'] }) + z.txt(X + 26, 546, 'Text that is not correct JSON', { on: 0 }) + z.ar('M450,539 H596', [608, 539], { on: 5, wait: '@same' }, RED) + z.txt(x + 24, 546, 'the same type of error', { on: 5, wait: '@same' }, { s: NO });
+    return { s: s };
   };
 
-  // step 15: the whole path
   S[15] = function () {
-    var s = '', q = k.blocks('b15', [['z0', 'Your code', 'sky', 200, 170, 210, 84, 1, '@look'], ['z1', 'Type checker', 'violet', 520, 170, 230, 84, 2, '@checker', 0, 'before the run'], ['z2', 'Data', 'sand', 200, 310, 210, 84, 1, '@path', 0, 'from outside'], ['z3', 'Pydantic model', 'blue', 520, 310, 250, 84, 3, '@model', 0, 'during the run'], ['z4', 'Checked values', 'mint', 900, 240, 250, 100, 4, '@checked', 0, 'your code uses them']], '50% 36%', 7);
-    s += q.s + w.ar('M318,170 H376', [388, 170], { on: 2, wait: '@reads' }) + w.ar('M318,310 H366', [378, 310], { on: 3, wait: '@checks' }) + w.ar('M650,170 C710,170 700,226 748,226', [760, 226], { on: 4, wait: '@behind' }) + w.ar('M660,310 C710,310 700,256 748,256', [760, 256], { on: 4, wait: '@behind' });
-    s += w.paper(96, 412, 1088, 200, 'Your turn', NAVY, { on: 5, now: [], wait: 0 });
-    [['Find the place', 'where JSON comes in', 5, '@find'], ['Write a model', 'one rule for each field', 6, '@write'], ['Send the word oops', 'and read the error', 7, '@send']].forEach(function (r, i) { var x = 112 + i * 354; s += w.num(x + 15, 525, i + 1, { on: r[2], wait: r[3] }) + part('<rect class="hl" x="' + (x + 36) + '" y="496" width="306" height="86" rx="9"/>' + text(x + 46, 533, r[0], B) + text(x + 46, 567, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); });
-    return { s: s, dy: 4, go: steps(7, q.go) };
+    var s = '', ls = function (x, y, o) { return z.paper(x, y, 280, 204, 'The list', RED, o) + F.map(function (q, i) { return part(k.mono(x + 24, y + 98 + i * 29, q[0]), { cls: 'keep', on: 0 }); }).join(''); };
+    s += ls(500, 112, { on: 0, now: ['1@list', '2@list', '4@list'] });
+    s += z.tile(X, 130, 280, 140, 'serve', 'The partner', ['repairs all four', 'in one step'], { on: 0, now: ['1@partner'] }) + z.ar('M490,200 H398', [386, 200], { on: 1, wait: '@back' }, NAVY, { a: 180 });
+    s += z.tile(904, 130, 280, 140, 'model', 'An AI model', ['can use the list too'], { on: 0, now: ['2@model'] }) + z.ar('M790,200 H882', [894, 200], { on: 2, wait: '@use' });
+    s += z.sheet(X, 330, W, 210, { on: 0, now: ['3@reply'] }) + z.txt(X + 26, 376, 'Your code and the AI model', { on: 0 }, B) + [['first reply', C.r, 3, '@fails'], ['the check fails', C.n, 3, '@check'], ['messages go back', C.b, 3, '@messages'], ['a new reply', C.g, 3, '@new']].map(function (q, i) { var x = X + 26 + i * 262; return z.card(x, 414, 224, 60, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }) + (i ? z.ar('M' + (x - 30) + ',444 H' + (x - 22), [x - 8, 444], { on: q[2], wait: q[3] }) : ''); }).join('') + z.txt(X + 26, 516, 'The model sees the exact complaint', { on: 3, wait: '@asks' }, { s: OK });
+    s += z.ltag('One clear list saves many rounds', X, 596, { on: 4, now: ['4@one'], wait: '@one' });
+    return { s: s };
+  };
+
+  S[16] = function () {
+    var s = '', w = H;
+    s += z.sheet(X, 112, W, 104, { on: 0, now: ['1@wrong', '2@hints'] }) + part(k.mono(X + 26, 172, 'add_fee(' + k.tok.s('"100"') + ', ' + k.tok.s('"1.5"') + ')'), { cls: 'keep', on: 0 }) + z.txt(X + 400, 172, 'the hints stopped nothing', { on: 2, wait: '@nobody' }) + big(1010, 182, '1001.5', { on: 0 }, RED, 40);
+    s += z.paper(X, 254, w, 242, '1  Your own code', NAVY, { on: 0, now: ['3@checker'] }) + z.card(X + 26, 346, 170, 56, 'your code', C.b, { on: 0 }) + z.ar('M' + (X + 204) + ',374 H' + (X + 236), [X + 248, 374], { on: 3, wait: '@read' }) + z.card(X + 258, 346, 240, 56, 'type checker', C.g, { on: 3, wait: '@checker' }) + z.txt(X + 26, 456, 'before it runs', { on: 3, wait: '@before' }, { s: OK });
+    s += z.paper(Z, 254, w, 242, '2  Data from outside', GREEN, { on: 0, now: ['4@outside'] }) + z.card(Z + 26, 346, 170, 56, 'JSON', C.b, { on: 0 }) + z.ar('M' + (Z + 204) + ',374 H' + (Z + 236), [Z + 248, 374], { on: 4, wait: '@door' }) + z.card(Z + 258, 346, 240, 56, 'model with rules', C.g, { on: 4, wait: '@model' }) + z.txt(Z + 26, 456, 'at the door', { on: 4, wait: '@door' }, { s: OK });
+    s += z.ltag('The total of 1001.5 cannot come back', X, 562, { on: 5, now: ['5@total'], wait: '@total' }) + z.badge(X + 466, 562, 1, { on: 5, wait: '@back' });
+    return { s: s };
+  };
+
+  S[17] = function () {
+    var s = z.atDesk('Victor', 290, 380, 2.5, { on: 0, now: ['1@page'] }) + z.tag('Your turn', 290, 556, { on: 0, now: [] }), x = 540, v = 644;
+    s += z.code(x, 122, v, '1  Run the program with the fault', [['uv run python pya/hints_demo.py', 1, ['1@run'], '@run']], { on: 0 }, 50) + z.txt(x + 24, 296, 'Look closely at the second number', { on: 1, wait: '@fault' }, { s: NO });
+    s += z.code(x, 356, v, '2  Let the type checker find it', [['uv run --with mypy mypy pya/hints_demo.py', 2, ['2@checker'], '@let']], { on: 0 }, 50) + z.txt(x + 24, 530, 'It reports 2 errors in 1 file', { on: 2, wait: '@find' }, { s: OK });
+    return { s: s };
   };
 })();
+KIT.z.late({"2": ["Kotlin"], "5": ["mypy: a type checker", "What it reports"], "7": ["Python"], "9": ["TypedDict", "dataclass", "Pydantic model"]});

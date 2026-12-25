@@ -1,209 +1,224 @@
-# Agent frameworks: storyboard
+# Frameworks tour (LangGraph, LangChain4j, agent SDKs): storyboard
 
-**Claim:** A framework gives you the parts of an agent on the first day, and it also makes choices that you do not see, so take it for one hard part and look at what it does.
+**Claim:** Take a framework when it gives you one feature that you need and you can see what it sends, and keep approvals, durability and tests in your own hands.
 
-**The idea:** A customer gets the same question two times. Max finds the cause in the framework, repairs his graph, compares the common libraries, and learns which parts must stay in his own code.
+**The idea:** Max wrote his agent by hand, and a teammate asks why he did not use a framework. A framework is like a furnished flat: Max can move in on one day, but somebody else put the wires behind the walls. When a lamp flickers, he does not know where its wire goes. The hidden wires of a framework are the prompts and descriptions that it sends to the model.
 
 | Real thing | In the story |
 |---|---|
-| The furniture | The loop, the pause, the record |
-| The wires in the wall | The choices that you do not see |
-| A house that you built | Your own loop |
+| The framework | A furnished flat |
+| The loop, the memory, the approvals | The furniture that is there already |
+| The hidden prompts | The wires behind the walls |
+| A strange answer of the agent | The lamp that flickers |
+| The log of each request | A plan of the wires |
 
 ## Where the comparison stops
 
-1. The wires of a flat stay the same. A framework can change with each update.
+1. The wires of a flat do nothing after you move in. The hidden text of a framework goes to the model on every call and changes what it does.
+2. Names and versions of the libraries are from the page. They change fast.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One yes, two messages |  | 33 s |
-| 2 | Who sent the second message? |  | 32 s |
-| 3 | What a framework packs |  | 31 s |
-| 4 | The furnished flat |  | 26 s |
-| 5 | The flat is the framework |  | 26 s |
-| 6 | LangGraph: steps with a pause |  | 27 s |
-| 7 | It starts again from the first line |  | 32 s |
-| 8 | One step for each action |  | 30 s |
-| 9 | A text that you did not write |  | 34 s |
-| 10 | The library of OpenAI |  | 27 s |
-| 11 | The library of Claude |  | 29 s |
-| 12 | For Java and Kotlin |  | 31 s |
-| 13 | What stays with you |  | 33 s |
-| 14 | Framework, or your own loop? |  | 31 s |
-| 15 | Dos and don'ts |  | 30 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | Why no framework? | Flat | 31 s |
+| 2 | A framework packs the parts | Flat | 24 s |
+| 3 | A furnished flat | 3D | 25 s |
+| 4 | The lamp flickers | 3D | 18 s |
+| 5 | The text that Max did not write | Flat | 23 s |
+| 6 | Log the exact request | Flat | 14 s |
+| 7 | LangGraph: a graph that pauses | Flat | 26 s |
+| 8 | The first line runs twice | Flat | 21 s |
+| 9 | Write after the pause | Flat | 13 s |
+| 10 | A light loop for your tools | Flat | 26 s |
+| 11 | A loop with its own tools | Flat | 28 s |
+| 12 | A pair for Kotlin | Flat | 25 s |
+| 13 | Other choices, and their versions | Flat | 25 s |
+| 14 | The job comes first | Flat | 18 s |
+| 15 | What makes Max safe | Flat | 32 s |
+| 16 | When it earns its place | 3D | 22 s |
+| 17 | Count the runs | Flat | 10 s |
 
-Total: about 7:58.
+Total: about 6:19.
 
-### 1. One yes, two messages
+### 1. Why no framework?
 
-**Picture:** A customer with a phone. A closed box, the framework, sends a card with a question. The yes flies in. Then the same card comes out again and turns to clay. The box turns to glass, and inside you see a wheel that starts again at line one.
+**Picture:** Max and his teammate. At the left the three files that Max wrote, at the right one import.
 
-1. Your bill app sends a message to a customer: pay eighty-four twenty to City Power?
-2. The customer says yes. And then the same message comes again.
-3. Did the payment work? The customer does not know, and calls your support team.
-4. This line is in your code only one time. But the agent framework starts the step again.
-5. A framework gives you an agent in a few lines. It also makes choices that you do not see.
-6. In this video, you see what the common frameworks do, what they hide, and when you need none.
+1. Max wrote the agent of a bill app by hand.
+2. He wrote the loop that calls the model and runs the tools.
+3. He wrote the approval step, and he made the run survive a crash.
+4. Then a teammate asks why.
+5. A framework gives all of this in one import.
+6. Max wants to say that it depends, but that is not an answer.
+7. So when does a framework earn its place, and when is your own loop better?
+8. Keep that question in mind.
 
-### 2. Who sent the second message?
+### 2. A framework packs the parts
 
-**Picture:** The issue on GitHub, Max, and the log: one run, the message, the pause, the yes, the message again.
+**Picture:** The parts of a framework in one box, and next to them the files of Max with their number of lines.
 
-1. Max is the developer of this app, and the second message is now an issue on GitHub.
-2. He reads his code. The line that sends the message is there one time.
-3. Then he reads the log of one run. The message goes out, and the agent waits.
-4. The customer says yes, and the message goes out again.
-5. No error is in the log, and the money went out only one time.
-6. His line is right, but something runs it two times. So Max looks at the framework under his code.
+1. An agent framework is a library that packs the parts of an agent for you.
+2. Most of them offer a tool loop, some memory, and pauses for approval.
+3. Many also record each model call.
+4. Max already owns these parts, and they are short.
+5. His loop is about fifty lines.
+6. The approval step and the durable run are about a hundred lines each.
 
-### 3. What a framework packs
+### 3. A furnished flat
 
-**Picture:** 3D: blocks with names fall into a box of glass with the name framework.
+**Picture:** Max in a living room with furniture. The furniture and the wires in the wall get their names.
 
-1. An agent is a model in a loop. It asks for a tool, and your code runs it.
-2. You can write this loop yourself. It is about fifty lines of code.
-3. A framework is a library that has this loop and more parts around it.
-4. It keeps the chat, and it can stop and wait for a person.
-5. It saves the work of a run, and it records each call to the model.
-6. You get all these parts with one library. But somebody else decided how they work.
+1. Think of Max when he rents a furnished flat.
+2. He moves in fast, because the table, the chair and the lamp are there already.
+3. Somebody else chose them, and somebody else put the wires behind the walls.
+4. A framework is a flat like that.
+5. The furniture is the loop, the memory and the approvals.
+6. The wires are the texts that the framework sends to the model.
 
-### 4. The furnished flat
+### 4. The lamp flickers
 
-**Picture:** 3D: a living room with a lamp, a chair and a table. The lamp goes on and off, and a dashed line shows the wire in the wall.
+**Picture:** The lamp goes on and off. The path of its wire has a question mark. At the right, the same for an agent.
 
-1. Max knows this from his flat. He rents it with all the furniture in it.
-2. On the first day, he can sit, eat and sleep there. This saves him weeks of work.
-3. But one evening, the lamp goes on and off.
-4. Max did not put the wires into the wall, so he does not know where to look.
-5. If he builds his own house, he knows each wire. But this takes a year.
+1. One evening, the lamp in this flat flickers.
+2. Max did not put in its wire, so he can only guess where the wire goes.
+3. An agent can surprise him in the same way.
+4. It does something strange, and the cause is a text that Max never saw.
 
-### 5. The flat is the framework
+### 5. The text that Max did not write
 
-**Picture:** A table that fills row by row: in the flat, in the code, what to do.
+**Picture:** The list of tools that the model gets: two from Max, one from the library.
 
-1. A framework is like this flat.
-2. The furniture is the parts that work on the first day: the loop, the pause, the record.
-3. The wires in the wall are the choices that you do not see.
-4. A choice can be a step that runs again, or a text that goes to the model.
-5. So you do not have to build each house yourself. But look into the walls before you move in.
+1. So what does Max lose with a framework?
+2. He loses sight of some choices.
+3. For example, in the Open AI agents library, one agent can pass the conversation to another agent.
+4. The model sees this as an extra tool.
+5. Its name and description come from the library, not from Max.
+6. The model reads that text on every call.
 
-### 6. LangGraph: steps with a pause
+### 6. Log the exact request
 
-**Picture:** 3D: three blocks in a row, send and wait in one step, then pay. A saver under them keeps a copy after each step.
+**Picture:** The guide with its advice, and the request between framework and model goes into a log.
 
-1. The app of Max uses LangGraph. In LangGraph, you draw an agent as a graph.
-2. Each box is a step, and each arrow says which step comes next.
-3. After each step, a part named the checkpointer saves the work of the run.
-4. That is why it can stop, wait for the customer for three days, and go on.
-5. Max has two steps. The first one sends the message and waits for the yes. The second one pays.
+1. Anthropic gives the same advice in its guide on agents: start with direct calls to the model.
+2. It does not say never.
+3. So before you trust a framework, log the exact request that it sends.
 
-### 7. It starts again from the first line
+### 7. LangGraph: a graph that pauses
 
-**Picture:** 3D: the first step as three blocks, one for each line. A marker goes down to the pause, and after the yes it jumps to the top.
+**Picture:** Three nodes with edges, the checkpointer below them with one saved state after each step.
 
-1. Where does the first step go on after the yes?
-2. You think: at the line where it stopped. But LangGraph starts the step again from its first line.
-3. The first line sends the message. So it goes out a second time.
-4. Then the code comes to the pause again. Now the answer is there, so it does not stop.
-5. This is not a fault of LangGraph. Its documents say it clearly. But you must know it.
-6. Think of a line that pays money in this place. It also runs two times.
+1. Max tries LangGraph first.
+2. LangGraph draws an agent as a graph.
+3. Each node is a step, and each edge says what runs next.
+4. A part called the checkpointer saves the state after each step.
+5. Max builds three steps: propose a payment, wait for a yes, and pay.
+6. At the waiting step, the run stops and its state is saved.
+7. Later the yes arrives, and the run continues.
 
-### 8. One step for each action
+### 8. The first line runs twice
 
-**Picture:** The pull request: one step becomes two. Under it the terminal with the count before and after.
+**Picture:** The code of the waiting step and the real output of the lab.
 
-1. Now the repair is easy. Max makes two steps from the first one.
-2. One step only sends the message, and the next step only waits.
-3. After the yes, only the step that waits starts again.
-4. He runs both forms. The old one sends two messages, and the new one sends one.
-5. The rule is short: before a pause, change nothing in the world.
-6. If this is not possible, give the action a key. Then your code knows the second one and skips it.
+1. Pause, and make a guess.
+2. Where does the waiting step continue: at the line where it stopped, or somewhere else?
+3. It starts again from its first line.
+4. In the lab, the step prints its first line two times.
+5. A print does no harm.
+6. But a write above the pause also happens two times.
 
-### 9. A text that you did not write
+### 9. Write after the pause
 
-**Picture:** The logged request: the tool that Max wrote, and one more tool with a name and a text that came from the library.
+**Picture:** Two versions of the step: the write above the pause and the write below it. Then the key and the store.
 
-1. A second hidden choice is a text for the model.
-2. In the library of OpenAI, one agent can pass the chat to another agent. This is called a handoff.
-3. For the model, a handoff is one more tool. The library writes its name and its text.
-4. Nobody in your team wrote this text, but the model reads it in each call.
-5. In our test, it was fifty more tokens in each call. And no question went to the wrong agent.
-6. So this text is fine. But the next version can change it, and only your log shows that.
+1. So put each write after the pause.
+2. Or give it a key, so that the second write changes nothing.
+3. And do not keep the saved state in memory only, because a restart loses it.
 
-### 10. The library of OpenAI
+### 10. A light loop for your tools
 
-**Picture:** The code of a small agent with the logo, and what comes with it.
+**Picture:** The loop, the tools of Max, the handoff to the refund agent and the guardrail.
 
-1. LangGraph is not the only choice. Two companies that make models also have a library for agents.
-2. The one from OpenAI is a light loop. You write the tools for it.
-3. It is good when several agents work together, and one passes the chat to another one.
-4. It also has checks for the input and the output, called guardrails.
-5. And it records each run, so you can see each call to the model and to a tool.
+1. The big model companies have libraries of their own.
+2. They look similar, but they do different jobs.
+3. The one from Open AI is a light loop, and you bring the tools.
+4. It adds handoffs, where one agent passes the conversation to another agent.
+5. It also adds guardrails, which are checks on the input or the output.
+6. One of Max's agents can pass a question about refunds to another agent.
 
-### 11. The library of Claude
+### 11. A loop with its own tools
 
-**Picture:** The code of a small agent with the logo, and the tools that are already in it.
+**Picture:** The loop of Claude Code with files and commands behind a permission check. Then the choice in two rows.
 
-1. The one from Anthropic is the engine of Claude Code, as a library.
-2. It brings its own tools: it can read files, change files and run commands.
-3. So it is good for work on files and code.
-4. For example, an agent can read a failed test and repair the bug.
-5. Before a tool runs, the rules that you set decide: run it, ask a person, or refuse.
-6. Read these rules first, because such an agent can also delete a file.
+1. The one from Anthropic brings its own tools.
+2. It has the loop and the tools of Claude Code, the coding agent for the terminal.
+3. So it can read files, change files and run commands.
+4. Before each tool call, a permission system checks the call.
+5. So the choice follows the work.
+6. If your agent has its own business tools, the first one fits.
+7. If your agent works on files and code, start with the second one.
 
-### 12. For Java and Kotlin
+### 12. A pair for Kotlin
 
-**Picture:** An interface in the editor with two marks, and the list of choices for the Java world.
+**Picture:** A Quarkus service with an interface that becomes code, and Temporal below it.
 
-1. These libraries are for Python and TypeScript. But many services run on Java or Kotlin.
-2. With LangChain4j, you write an interface. It has a method and the instruction for the model.
-3. The library writes the code that calls the model. It works in Quarkus and in Spring Boot.
-4. Koog comes from JetBrains, and it is made for Kotlin.
-5. These libraries change fast. One part of LangChain4j for agents is still a beta version.
-6. So write the exact version into your project, and read the changes before an update.
+1. Max's services do not run on Python.
+2. They run on Quarkus, in Kotlin, and Temporal keeps the long jobs alive.
+3. For such a team, the least new work is a pair.
+4. Quarkus LangChain4j makes the model call a normal part of a service.
+5. You write an interface, and the library writes the code that calls the model.
+6. Temporal keeps each run alive, as it does today.
 
-### 13. What stays with you
+### 13. Other choices, and their versions
 
-**Picture:** A table: the part, what the framework gives, what you must still do.
+**Picture:** A table of the other libraries, and a warning about the versions.
 
-1. You saw what the libraries give you. But none of them makes your agent safe.
-2. Three parts stay with you. The first one is the approval. Your code says when it needs a yes.
-3. The second one is a crash: what happens when the server stops in the middle?
-4. A framework can save the steps. But your code must not pay two times.
-5. The third one is the tests. Only your questions show if the answers are right.
-6. Keep these three parts in your own code, so you can change the framework later.
+1. Other choices exist.
+2. Koog comes from JetBrains, and it is made for Kotlin first.
+3. Spring AI is the natural pick for a team on Spring Boot.
+4. Be careful with the versions.
+5. One LangChain4j module for agents is still experimental, and its docs say so.
+6. Even the sources disagree on the latest release.
+7. Pick the tools that your team can already run and debug.
 
-### 14. Framework, or your own loop?
+### 14. The job comes first
 
-**Picture:** Three questions, each with yes and what to do.
+**Picture:** A table with the job at the left and the choice at the right. It fills row by row.
 
-1. You meet this question at the start of each project with an agent.
-2. Do you want to learn, or do you have one agent with a few tools? Then write your own loop.
-3. Do you need one hard part, such as a pause of three days? Then take a framework for this part.
-4. Does your agent work on files and code? Then take a library that brings these tools.
-5. Does your team already have a system for long jobs? Then use it, and add the call to the model.
+1. Now Max can answer his teammate.
+2. He starts with the job, and the choice follows.
+3. To learn, write your own loop, because you see every message.
+4. For a mostly fixed workflow in Python, take LangGraph.
+5. For work on files and code, take the Claude library.
 
-### 15. Dos and don'ts
+### 15. What makes Max safe
 
-**Picture:** Two columns: do and do not, each line with its reason.
+**Picture:** The agent of Max: any loop in the middle, and three things below that he keeps.
 
-1. Log the exact request, because it shows the texts that you did not write.
-2. Test the crash and the pause, because there the hidden choices show up.
-3. Write down why you took this framework, because the next developer will ask.
-4. Do not choose by a short demo, because a demo has no pause and no crash.
-5. Do not send or pay before a pause, because this line can run again.
-6. Do not use three frameworks in one app, because then nobody knows all the walls.
+1. Max's agent moves money, and every step needs a record.
+2. So his answer is his own loop inside Temporal, or a framework that runs through Temporal.
+3. But a framework does not make an agent reliable by itself.
+4. Three things do that, and Max already built them.
+5. The run survives a crash.
+6. A person approves each payment, in code.
+7. And tests check the results.
+8. Pick any loop for the job.
+9. Keep the approvals, the durable run and the tests under your own control.
 
-### 16. The whole picture, and your turn
+### 16. When it earns its place
 
-**Picture:** A track: the job, one hard part, a small test, the log, the decision. Then one thing to do.
+**Picture:** Max in his flat again, now with a plan of the wires. The list of rules grows at the right.
 
-1. Look at the way of Max one more time.
-2. He starts with the job, and he names the one part that is hard.
-3. He takes a framework only for this part, and he reads the log of one run.
-4. Now take your own agent, or the small graph from the page.
-5. Count how many times each line runs when the agent waits and goes on.
-6. Then you know one wire in the wall, and you can decide.
+1. When does a framework earn its place?
+2. When it gives you one specific feature that you need, and you can see what it sends to the model.
+3. Start with your own loop.
+4. Log the exact request of any framework.
+5. In LangGraph, put each write after the pause.
+6. And keep approvals, durability and tests in your own hands.
+
+### 17. Count the runs
+
+**Picture:** The commands of the lab.
+
+1. Now go to the lab on the page.
+2. Run the small graph, count how many times the waiting step starts, and explain why.

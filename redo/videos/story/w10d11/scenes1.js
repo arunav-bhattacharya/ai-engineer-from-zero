@@ -1,88 +1,79 @@
-/* Steps 2 to 9: the report, the receipts, the pairs, one row, the four gates, the code, real words without a proof, a list or a model */
+/* Steps 1 to 10: the report, the wrong fee, four faults, the thirty pages, the finance office, the ledger, two versions, copy the words, the four questions, the receipts. */
 (function () {
-  var S = KIT.S, k = KIT, h = k.h, w = k.work, d = k.dn, v = k.studio, KP = w.KP, part = k.part, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, C = k.tokd, RED = '#C07F6E', GREY = '#8DA3C4', NONE = { x: 0, y: 0, o: 0 }, FLAT = [2600, '50% 45%'], B = { s: 'font-weight:650' };
-  k.BR = { s: 'font-weight:650;fill:#8E4636' }; k.GR = { s: 'font-weight:650;fill:#4C7A57' }; var BR = k.BR, GR = k.GR;
-  k.runs3 = function (id, n, bad, x, y, step, w0) {
-    var X = '<path d="M6 6l12 12M18 6L6 18"/>', V = '<path d="M5 12.500l4.600 4.600L19 7.500"/>', mid = function (s, c) { return v.icon(s, 24, c).replace('margin-left:auto', ''); }, at = function (i) { return { x: x + i * step, y: y, z: 0, rx: -16 }; }, i, H = '';
-    for (i = 0; i < n; i++) H += v.solid(id + i, bad.indexOf(i) < 0 ? mid(V, '#2F6B4C') : mid(X, '#fff'), w0 || 46, 46, bad.indexOf(i) < 0 ? 'mint' : 'clay', { d: 26 });
-    return { h: H, rest: function (on) { for (var i = 0; i < n; i++) v.move(id + i, false, [[0, on ? at(i) : NONE]]); }, come: function (a, gap) { for (var i = 0; i < n; i++) v.move(id + i, true, v.drop(at(i), a + i * gap, 480, 90)); } };
+  var k = KIT, S = k.S, h = k.h, o = h.o, C = h.C, B = h.B, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = h.KP;
+  S[1] = function () {
+    var X = 560, W = 624, s = h.person('Helen', 160, 390, 1.45, o(0, '1@helen 2@she'), {}) + h.net(390, 250, .95, '', o(0, '2@agent')) + h.tag('Research agent', 390, 376, o(0, '2@agent')) + h.ar('M216,250 H290', [302, 250], o('2@sends'));
+    s += h.card(96, 500, 400, ['The late fees of 4 billers', 'for her bill app'], o(0, '1@fee'));
+    s += h.ar('M478,250 H532', [544, 250], o('3@comes')) + h.paper(X, 112, W, 420, 'The report: 12 answers', C.teal, o('3@comes', '3@comes 4@report'));
+    [['City Power: 1.5% after 10 days', 1], ['Aqua Water: no fee for cards', 1], ['Metro Gas: $2.00 credit', 1], ['NetFast: 7 days of grace', 0], ['Late fee: at most 5%', 1]].forEach(function (q, i) { var y = 226 + i * 60, d = function (w, a) { return { on: 3, wait: k.when(3, w) + i * a }; }; s += h.txt(X + 26, y, q[0], d('@twelve', 150)); if (q[1]) s += h.pic('<rect x="' + (X + 412) + '" y="' + (y - 27) + '" width="70" height="38" rx="8" fill="#DCE5F4"/>' + text(X + 447, y, 'link', { a: 'middle' }) + '<rect x="' + (X + 494) + '" y="' + (y - 27) + '" width="100" height="38" rx="8" fill="#E1ECE2"/>' + text(X + 544, y, '"quote"', { a: 'middle' }), d('@link', 120)); else s += h.txt(X + 594, y, 'nothing', d('@link', 120), { a: 'end' }); });
+    s += h.tag('It looks finished', X + W / 2, 586, o('4@finished', '.'));
+    return { s: s };
   };
-
-  // step 2: the claims, the two pages, ten runs
   S[2] = function () {
-    var s = '', V = 420, Y = function (i) { return { x: 720 + i * 296, y: 220, z: 0, ry: -20, rx: -5 }; }, F = k.runs3('b2r', 10, [0, 1, 2, 3, 4, 6, 7, 8, 9], 600, 440, 62, 50);
-    s += w.who('Helen', 150, 520, 1.4, { on: 0, now: ['1@helen'] }) + w.paper(96, 112, V, 252, '12 claims, 4 billers', NAVY, { on: 1, now: ['1@claims'], wait: '@twelve' }) + [['City Power: a fee of 1.5%', 1, '@billers'], ['Aqua Water: cards are free', 2, '@card'], ['Metro Gas: due on the 5th', 1, '@billers'], ['...', 1, '@billers']].map(function (q, i) { return w.txt(122, 214 + i * 42, q[0], { on: q[1], now: i === 1 ? ['2@card'] : [], wait: q[2] }); }).join('');
-    s += v.scene(v.shade('b2u', 260, 60, .15) + v.shade('b2v', 260, 60, .15) + v.solid('b2a', 'late fee: 1.5%', 252, 150, 'slate', { d: 60, fs: 29, r: 20, sub: 'version 1' }) + v.solid('b2b', 'late fee: 2%', 252, 150, 'mint', { d: 60, fs: 29, r: 20, sub: 'version 2' }) + F.h, { on: 1, wait: 0 }, 'b2c', FLAT);
-    s += w.txt(858, 346, 'Two versions of the City Power page', { on: 4, wait: '@versions' }, { a: 'middle', s: B.s }) + w.txt(574, 512, '9 of 10 runs took version 1', { on: 5, now: [], wait: '@nine' }, BR) + d.duo(574, 532, 610, 'The quote is real, word for word', 'But it is not true any more', { on: 6, now: ['6@quote'], wait: '@quote' }, RED, { on: 6, wait: '@true' }) + w.note(1184, 390, 'Real runs: qwen3.5:4b, invented pages', { on: 3, wait: '@model' }, 'end');
-    function rest(n) { [0, 1].forEach(function (i) { v.move(i ? 'b2b' : 'b2a', false, [[0, n >= 4 ? Y(i) : NONE]]); v.move(i ? 'b2v' : 'b2u', false, [[0, n >= 4 ? { x: Y(i).x + 4, y: 316, z: -60 } : NONE]]); }); F.rest(n >= 5); }
-    var go = {}; [0, 1, 2, 3, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[4] = function (mv) { rest(4); if (mv) [0, 1].forEach(function (i) { v.move(i ? 'b2b' : 'b2a', true, v.drop(Y(i), Math.max(20, L(4, '@two', 0)) + i * 500, 620, 140)); }); };
-    go[5] = function (mv) { rest(5); if (mv) F.come(Math.max(20, L(5, '@nine', -300)), 130); };
-    return { s: s, go: go };
+    var s = h.person('Helen', 160, 390, 1.45, o(0, '2@helen 3@she 4@helen'), {}), i, x0 = 960;
+    s += h.paper(290, 130, 290, 210, 'One quote', C.sand, o(0, '2@quote')) + h.txt(316, 236, 'City Power', o(0)) + h.b(316, 282, '1.5%', o(0)) + h.badge(540, 274, 0, o('2@false'));
+    s += h.ar('M592,235 H648', [660, 235], o(0)) + h.win(674, 130, 220, 330, 'Bill app', 'chat', o(0, '1@app 2@app')) + h.txt(700, 236, 'Late fee', o(0)) + h.b(700, 276, '1.5%', o(0)) + h.txt(700, 330, 'City Power', o(0)) + h.badge(850, 268, 0, o('2@wrong'));
+    for (i = 0; i < 6; i++) { var f = h.fig({ top: ['#5E9698', '#C48C7D', '#8E9F66', '#84749B', '#8DA3C4', '#C9B08F'][i], topD: '#5B6785', hair: ['#3B2E28', '#6B4A35', '#C2A27E'][i % 3], long: i % 2 }, x0 + (i % 3) * 86, 250 + Math.floor(i / 3) * 170, 1.05, o(0, '1@customers 2@people'), {}); s += f; }
+    s += h.tag('Customers', 1046, 470, o(0, '1@customers 2@people')) + h.card(290, 390, 330, ['30 pages', 'too many to read again'], o('3@read', '.'), h.RED) + h.card(290, 520, 604, ['Which answers can Helen trust?'], o('4@which', '4@which 5@question'));
+    return { s: s };
   };
-
-  // step 3: the clerk and the receipts. Step 4: the pairs
   S[3] = function () {
-    var s = h.office('1@helen 2@she', '3@clerk'), X = 700, o = h.o;
-    s += w.paper(X, 112, 484, 156, 'Helen: costs of the trip', NAVY, { on: 2, now: ['2@report'], wait: '@report' }) + w.txt(X + 26, 212, 'Hotel', { on: 2, now: ['5@hotel'], wait: '@costs' }) + w.txt(X + 458, 212, '$120', { on: 2, wait: '@costs' }, { a: 'end', s: B.s }) + w.txt(X + 26, 248, 'Taxi', { on: 2, wait: '@costs' }) + w.txt(X + 458, 248, '$18', { on: 2, wait: '@costs' }, { a: 'end', s: B.s });
-    s += h.rec(X, 300, 226, 116, 'Hotel', [['3 May', '$120']], { on: 2, off: 5, now: ['2@receipt', '3@receipt'], wait: '@receipt' }) + h.rec(X + 258, 300, 226, 116, 'Taxi', [['3 May', '$18']], { on: 2, off: 5, now: [], wait: L(2, '@receipt') + 300 });
-    s += h.rec(X, 300, 226, 116, 'Lunch', [['3 May', '$14']], { on: 5, now: ['5@lunch'], wait: '@lunch' }) + w.txt(X + 258, 350, 'Real, but it does', { on: 5, wait: '@prove' }, BR) + w.txt(X + 258, 384, 'not prove the hotel', { on: 5, wait: '@prove' }, BR);
-    s += [['Is it real?', '@real'], ['Is it from this trip?', '@trip'], ['Does it show the line?', '@line']].map(function (q, i) { return d.num(X + 16, 486 + i * 48, i + 1, { on: 4, now: ['4' + q[1]], wait: q[1] }) + w.txt(X + 46, 494 + i * 48, q[0], { on: 4, wait: q[1] }, B); }).join('') + w.note(1184, 634, 'Example costs', { on: 2, wait: '@costs' }, 'end');
+    var X = [96, 658], Y = [112, 356], W = 526, s = '', T = ['A quote about card fees', 'A quote about the 5% limit', 'A quote about City Power', 'Two quotes about Aqua Water'], Q0 = [['"Aqua Water never charges', 'a fee for card payments."'], ['"The Board reviews', 'fee rules each year."'], ['"A late fee of 1.5%', 'applies after 10 days."'], ['"waives the first late fee"', '"does not offer waivers"']], R = ['not on the page', 'says nothing about 5%', 'from an old version', 'opposite things'], at = ['2@one', '4@one', '5@one', '6@two'], f = ['3@quotation', '4@nothing', '5@old', '6@opposite'], c = [h.RED, C.plum, C.sand, C.teal];
+    T.forEach(function (t, i) { var x = X[i % 2], y = Y[i >> 1], z = i < 1 ? 0 : i < 2 ? 0 : '1@four'; s += h.paper(x, y, W, 222, t, c[i], o(z, at[i])) + h.txt(x + 26, y + 100, Q0[i][0], o(z)) + h.txt(x + 26, y + 134, Q0[i][1], o(z)) + h.badge(x + 42, y + 180, 0, o(i ? f[i] : '2@not')) + h.b(x + 72, y + 189, R[i], o(i ? f[i] : '2@not')); });
+    s += h.tag('its own words', 512, 292, o('3@own', '.'));
     return { s: s };
   };
   S[4] = function () {
-    var s = '', Y = 112, H = 124, P = [['A line of the report', 'Hotel, $120', 'The claim', 'One sentence to check', 1, 0, '@claim'], ['The receipt', 'From the hotel', 'The quote', 'The exact words from a page', 2, '@receipt', '@quote'], ['The date on the receipt', '3 May', 'The version of the page', 'It says which text it was', 3, '@date', '@version'], ['The clerk', 'Looks at each receipt', 'The checker', 'A small program', 4, '@clerk', '@checker']];
-    P.forEach(function (p, i) { var y = Y + i * H; s += d.duo(96, y, 440, p[0], p[1], { on: i ? p[4] : 0, now: [p[4] + (p[5] || '@line')], wait: p[5] }, '#C79C8C', {}, { c: 'k' }) + w.ar('M552,' + (y + 47) + ' H656', [668, y + 47], { on: p[4], wait: p[6] }) + d.duo(684, y, 500, p[2], p[3], { on: p[4], now: [p[4] + p[6]], wait: p[6] }, NAVY); });
-    return { s: s + w.txt(96, 626, 'A receipt never changes. A web page does.', { on: 5, now: [], wait: '@receipt' }, BR), dy: -4 };
+    var s = h.person('Helen', 150, 390, 1.45, o(0, '2@helen'), {}) + h.win(270, 112, 560, 390, '30 local pages', 'code', o(0, '4@thirty 5@billers')), i;
+    for (i = 0; i < 30; i++) { var x = 322 + (i % 10) * 50.5, y = 214 + Math.floor(i / 10) * 78; s += part(k.page(x, y, .95), KP(o(0))) ; }
+    s += h.txt(296, 436, '4 billers, a regulator, 2 blogs', o('4@pages')) + h.b(296, 476, 'All made up', o('5@made'));
+    s += h.card(872, 112, 312, ['The same check', 'for each quote'], o(0, '2@method 2@same')) + h.card(872, 242, 312, ['It runs offline', 'only your computer'], o('3@offline', '.'), C.teal) + h.card(872, 372, 312, ['You can look', 'for each fault'], o('5@look', '.'), C.sand);
+    s += h.tag('Check it before you trust it', 550, 568, o('7@check', '.'));
+    return { s: s };
   };
-
-  // step 5: one row of the ledger
+  var X = 720, W = 464;
   S[5] = function () {
-    var s = '', X = 96, W = 1088, R = [['{ ' + C.p('"claim"') + ': ' + C.s('"C01"') + ',', '2@claim', 'One sentence', 2, '@one'], ['  ' + C.p('"page"') + ': ' + C.s('"P03"') + ',', '3@page', 'The source', 3, '@page'], ['  ' + C.p('"version"') + ': 2,', '3@version', 'The way back', 3, '@way'], ['  ' + C.p('"quote"') + ': ' + C.s('"A late fee of 2% applies after 15 days past the due date."') + ',', '4@quote', '', 4, '@quote'], ['  ' + C.p('"stance"') + ': ' + C.s('"refutes"') + ' }', '5@refutes', 'Supports, or refutes', 5, '@supports']];
-    s += w.ide(X, 112, W, 270, 'ledger.jsonl, one row', { on: 0, now: ['1@file'] }) + R.map(function (q, i) { return w.src(X + 8, 186 + i * 42, W - 16, i + 1, q[0], { on: 0, now: [q[1]] }); }).join('');
-    s += [0, 1, 2, 4].map(function (i) { var q = R[i]; return part(k.text(X + W - 30, 194 + i * 42, q[2], { a: 'end', s: 'fill:#9FB4DA' }), KP({ on: q[3], wait: q[4] })); }).join('');
-    s += d.duo(96, 416, 520, 'The claim C01', 'City Power: a late fee of 1.5%', { on: 2, now: ['2@claim'], wait: '@claim' }, NAVY) + d.duo(664, 416, 520, 'Copy the quote', 'Do not type it again with other words', { on: 4, now: ['4@copied'], wait: '@copied' }, GREEN, { on: 4, wait: '@type' }) + d.duo(96, 534, 520, 'Supports', 'It shows that the claim is right', { on: 5, now: ['5@supports'], wait: '@supports' }, GREEN) + d.duo(664, 534, 520, 'Refutes', 'It shows that the claim is wrong', { on: 5, now: ['5@refutes'], wait: '@refutes' }, RED, { on: 5, wait: '@wrong' });
+    var s = h.office('1@helen 2@she', '3@clerk 4@clerk');
+    s += h.paper(X, 112, W, 220, 'Expense report', C.teal, o(0, '2@report')) + [['Hotel', '$240'], ['Taxi', '$18'], ['Lunch', '$14']].map(function (q, i) { return h.row(X, 216 + i * 48, W, q[0], q[1], o(0, '4@line')); }).join('') + h.note(X + W - 26, 154, 'Example costs', o(0), 'end');
+    s += [['Hotel', '$240'], ['Taxi', '$18']].map(function (q, i) { return h.rec(X + i * 160, 380, 144, 110, q[0], [[q[1], '']], Object.assign(o('2@receipt', '2@receipt 4@receipt'), { wait: k.when(2, '@receipt') + i * 200 })); }).join('') + h.badge(X + 124, 474, 1, o('4@looked')) + h.badge(X + 284, 474, 1, o('4@looked'));
+    s += h.sheet(X + 320, 380, 144, 110, o('5@no', '.')) + h.txt(X + 392, 444, 'nothing', o('5@no'), { a: 'middle' }) + h.txt(X + 392, 416, 'Lunch', o('5@no'), { a: 'middle' }) + h.badge(X + 444, 474, 0, o('5@count'));
+    s += h.tag('No good receipt: it does not count', X + W / 2, 560, o('5@count', '.'));
     return { s: s };
   };
-
-  // step 6: four gates in a line. A row block goes through, or it falls in front of its gate
-  k.gates4 = function (id, names) { return names.map(function (n, i) { return v.shade(id + 'u' + i, 170, 40, .14) + v.solid(id + 'a' + i, '', 30, 170, 'violet', { d: 46, r: 11 }) + v.solid(id + 'b' + i, '', 30, 170, 'violet', { d: 46, r: 11 }) + v.solid(id + 'c' + i, n, 184, 50, 'violet', { d: 46, fs: 26, r: 14 }); }).join(''); };
-  k.gateSet = function (id, i, x, y, on, z) { z = z || 1; var P = function (dx, dy) { return { x: x + dx * z, y: y + dy * z, z: 0, ry: -28, rx: -4, s: z }; }; [['a', -66, 10], ['b', 66, 10], ['c', 0, -92]].forEach(function (q) { v.move(id + q[0] + i, false, [[0, on ? P(q[1], q[2]) : NONE]]); }); v.move(id + 'u' + i, false, [[0, on ? { x: x, y: y + 106 * z, z: -40, s: z } : NONE]]); };
   S[6] = function () {
-    var s = '', X = [366, 604, 842, 1080], Y = 236, Q = function (x, m) { return Object.assign({ x: x, y: Y + 22, z: 26, ry: -22, rx: -4 }, m); }, W1 = ['@page', '@quote', '@current', '@carry'], N = ['The page exists', 'Word for word', 'Not an old page', 'It proves the claim'], BAD = { 2: ['an invented quote', 1], 3: ['the old quote', 2], 4: ['no proof', 3] };
-    s += v.scene(k.gates4('f6', ['1. Page', '2. Words', '3. Version', '4. Claim']) + v.solid('f6r', 'row', 112, 58, 'mint', { d: 40, fs: 28, r: 15 }) + v.solid('f6s', 'row', 112, 58, 'sand', { d: 40, fs: 28, r: 15 }) + v.solid('f6t', 'row', 112, 58, 'clay', { d: 40, fs: 28, r: 15 }), { on: 0 }, 'f6c', FLAT);
-    X.forEach(function (x, i) { s += w.txt(x, 396, N[i], { on: i + 2, now: [i + 2 + W1[i]], wait: W1[i] }, { a: 'middle', s: B.s }); });
-    s += [['An invented quote', 'It is on no page', 3, '@invented', '@stops'], ['An old quote', 'Real, but the page changed', 4, '@old', '@stops'], ['A quote on another topic', 'Real and new, but no proof', 5, '@prove', '@sentence']].map(function (q, i) { return d.duo(96 + i * 370, 446, 348, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, RED, { on: q[2], wait: q[4] }); }).join('') + w.ltag('A row counts only with all four', 96, 590, { on: 6, now: ['6@four'], wait: '@counts' });
-    function rest(n) { X.forEach(function (x, i) { k.gateSet('f6', i, x, Y, n >= i + 2 || n >= 6); }); v.move('f6r', false, [[0, n >= 6 ? Q(1080) : n < 3 ? Q(150) : NONE]]); v.move('f6s', false, [[0, NONE]]); v.move('f6t', false, [[0, n >= 3 && n < 6 ? Q(X[n - 2] - 96, { y: Y + 74, rz: -10 }) : NONE]]); }
-    var go = { 0: function () { rest(0); }, 1: function () { rest(1); } };
-    [2, 3, 4, 5].forEach(function (n) { go[n] = function (mv) { rest(n); if (!mv) return; var i = n - 2, a = Math.max(20, L(n, W1[i], -500)); [['a', -66, 10, 0], ['b', 66, 10, 100], ['c', 0, -92, 340]].forEach(function (q) { v.move('f6' + q[0] + i, true, v.drop({ x: X[i] + q[1], y: Y + q[2], z: 0, ry: -28, rx: -4 }, a + q[3], 500, 100)); });
-      if (n > 2) { var b = Math.max(a + 1000, L(n, n === 5 ? '@prove' : '@stops', -300)), p = [[0, Q(130, { s: .001 })], [b - 700, Q(130, { s: .001 }), v.OUT], [b - 640, Q(150), v.IO], [b, Q(X[i] - 40), v.OUT], [b + 200, Q(X[i] - 84), v.IN], [b + 460, Q(X[i] - 96, { y: Y + 74, rz: -10 })]]; v.move('f6s', true, p); v.tint('f6s', 'f6t', p, b - 40, 200); } }; });
-    go[6] = function (mv) { rest(6); if (mv) { var a = Math.max(20, L(6, '@row', 0)); v.move('f6r', true, [[0, Q(130, { s: .001 })], [a, Q(130, { s: .001 }), v.OUT], [a + 200, Q(150), v.IO], [a + 1900, Q(1080)]]); } };
-    return { s: s, go: go };
-  };
-
-  // step 7: check_row() of the lab
-  S[7] = function () {
-    var s = '', X = 96, W = 1088, y = function (i) { return 182 + i * 35; }, F = [[C.k('if') + ' pid ' + C.k('not in') + ' P ' + C.k('or') + ' v ' + C.k('not in') + ' P[pid][' + C.s('"versions"') + ']:', '1@page'], ['    ' + C.k('return') + ' ' + C.s('"unknown page or version"'), '1@version'], [C.k('if') + ' norm(q) ' + C.k('not in') + ' norm(P[pid][' + C.s('"versions"') + '][v]):', '2@compares'], ['    ' + C.k('return') + ' ' + C.s('"quote not found on the page"'), '2@text'], [C.k('if') + ' v != current(pid):', '3@newest'], ['    ' + C.k('return') + ' f' + C.s('"stale: {pid} is at version {current(pid)}"'), '3@version 4@stale'], ['...   ' + C.c('# then the words of the claim'), '']];
-    s += w.ide(X, 112, W, 308, 'research/ledger.py, check_row()', { on: 0, now: ['1@code'] }) + F.map(function (q, i) { return w.src(X + 8, y(i), W - 16, i + 1, q[0], { on: 0, now: q[1] ? q[1].split(' ') : [] }); }).join('');
-    s += w.term(X, 448, W, 108, 'python -m research.ledger ledger.jsonl', { on: 4, now: ['4@writes'], wait: '@old' }) + w.cmd(X + 8, 514, W - 16, 'C01 P03 v1 supports REJECT: stale: P03 is at version 2', { on: 4, now: ['4@stale'], wait: '@stale' }, 1) + w.ltag('No model: the same answer each time', X, 600, { on: 5, now: ['5@model', '5@same'], wait: '@model' }) + w.note(1184, 596, 'Shortened. Real output of the lab', { on: 4, wait: '@writes' }, 'end');
+    var s = h.sheet(96, 112, 330, 120, o(0, '4@line')) + h.b(122, 158, 'Hotel', o(0)) + h.b(400, 158, '$240', o(0), 'end') + h.txt(122, 200, 'a line of the report', o(0)) + h.ar('M438,172 H506', [518, 172], o('4@points')) + h.rec(532, 104, 200, 118, 'Hotel', [['Nov 12', '$240']], o('3@receipts', '3@receipts 4@receipt')) + h.tag('a date', 800, 172, o('4@date', '.'));
+    s += h.paper(96, 280, 1088, 270, 'Evidence ledger: one row for each piece of evidence', C.teal, o(0, '1@ledger 2@row'));
+    [['claim', 'C01', 122, '5@claim'], ['page', 'P03', 240, '6@page'], ['version', '2', 350, '6@version'], ['quote', '"A late fee of 2% applies after 15 days"', 480, '7@words'], ['stance', 'refutes', 1030, '8@refute']].forEach(function (q, i) { s += h.b(q[2], 382, q[0], o(0)) + h.txt(q[2], 434, q[1], o(q[3])); });
+    s += h.ar('M150,452 V486', [150, 498], o('5@points'), { a: 90 }) + h.txt(122, 530, 'City Power charges 1.5%', o('5@points')) + h.tag('the exact words', 700, 502, o('7@exact', '.')) + h.tag('supports or refutes', 1046, 502, o('8@support', '.'));
     return { s: s };
   };
-
-  // step 8: the words that a good quote must have
-  S[8] = function () {
-    var s = '', SL = { x: 400, y: 326, z: 0, ry: -16, rx: -5 }, ON = function (p, m) { return v.on(SL, Object.assign({ x: 0, y: 0, z: 30 }, p, m)); }, BD = { x: 640, y: 500, z: 60, ry: -16, rx: -5, rz: -5 };
-    s += w.txt(96, 146, 'The claim: a late fee may not exceed 5%', { on: 1, now: [], wait: '@claim' }, B) + v.scene(v.shade('h8u', 560, 70, .15) + v.solid('h8s', '', 560, 190, 'slate', { d: 60, r: 22 }) + v.solid('h8a', 'The Board reviews fee rules', 440, 66, 'violet', { d: 36, fs: 28, r: 16 }) + v.solid('h8b', 'The Board reviews fee rules', 440, 66, 'clay', { d: 36, fs: 28, r: 16 }) + v.solid('h8c', '... may not exceed 5% ...', 440, 66, 'mint', { d: 36, fs: 28, r: 16 }), { on: 0 }, 'h8z', FLAT);
-    s += w.txt(400, 214, 'What the quote must have', { on: 4, wait: '@words' }, { a: 'middle', s: B.s });
-    s += d.duo(780, 112, 404, 'Is it on the page?', 'Yes, word for word', { on: 2, now: ['2@there'], wait: '@there' }, GREEN, { on: 2, wait: '@word' }) + d.duo(780, 230, 404, 'Does it prove the 5%?', 'No. It is a receipt for lunch', { on: 3, now: ['3@five'], wait: '@five' }, RED, { on: 3, wait: '@receipt' }) + d.duo(780, 348, 404, 'The list for this claim', 'may not exceed 5%', { on: 4, now: ['4@helen'], wait: '@helen' }, NAVY, { on: 4, wait: '@exceed' }) + w.chip(780, 474, 404, 'does not support', { on: 5, now: ['5@rejects'], wait: '@rejects' }) + w.txt(780, 566, 'Everybody can read the list', { on: 6, wait: '@read' }, GR);
-    function rest(n) { v.move('h8s', false, [[0, SL]]); v.move('h8u', false, [[0, { x: 406, y: 450, z: -60 }]]); v.move('h8a', false, [[0, n >= 2 && n < 5 ? ON({ y: 0 }) : NONE]]); v.move('h8b', false, [[0, n === 5 ? Object.assign({}, BD, { x: 420, y: 530 }) : NONE]]); v.move('h8c', false, [[0, n >= 6 ? ON({ y: 0 }) : NONE]]); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (mv) { rest(2); if (mv) v.move('h8a', true, v.drop(ON({ y: 0 }), Math.max(20, L(2, '@quote', 0)), 600, 130)); }, 3: function () { rest(3); }, 4: function () { rest(4); },
-      5: function (mv) { rest(5); if (mv) { var a = Math.max(20, L(5, '@rejects', -100)), p = ON({ y: 0 }), e = Object.assign({}, BD, { x: 420, y: 530 }), wy = [[0, p], [a, p, v.OUT], [a + 260, Object.assign({}, p, { z: (p.z || 0) + 90 }), v.IN], [a + 800, e]]; v.move('h8a', true, wy); v.tint('h8a', 'h8b', wy, a, 240); } },
-      6: function (mv) { rest(6); if (mv) v.move('h8c', true, v.drop(ON({ y: 0 }), Math.max(20, L(6, '@simple', 0)), 600, 130)); } } };
+  S[7] = function () {
+    var s = '';
+    s += h.paper(96, 130, 440, 290, 'City Power, version 1', C.sand, o(0, '3@old')) + h.txt(122, 232, 'Late fee', o(0)) + h.b(510, 232, '1.5%', o('3@percent'), 'end') + h.txt(122, 282, 'After', o(0)) + h.b(510, 282, '10 days', o('3@ten'), 'end') + h.tag('old', 180, 366, o('2@changed', '3@old'));
+    s += h.ar('M548,275 H606', [618, 275], o('2@changed')) + h.paper(632, 130, 552, 290, 'City Power, version 2', C.teal, o('2@changed', '4@new')) + h.txt(658, 232, 'Late fee', o('2@changed')) + h.b(1158, 232, '2%', o('4@two'), 'end') + h.txt(658, 282, 'After', o('2@changed')) + h.b(1158, 282, '15 days', o('4@fifteen'), 'end') + h.tag('true today', 742, 366, o('5@true', '.'));
+    s += h.tag('The words are on both pages', 640, 470, o('5@both', '.'));
+    s += h.card(96, 514, 526, ['A receipt', 'never changes'], o('6@receipt', '.')) + h.card(658, 514, 526, ['A web page', 'changes'], o('6@web', '.'), h.RED);
+    return { s: s };
   };
-
-  // step 9: a list of words, or a model
+  S[8] = function () {
+    var s = h.paper(96, 130, 420, 220, 'The page of Aqua Water', C.teal, o(0, '')) + h.quote(118, 218, 376, ['Card payments', 'carry no fee.'], o(0, '2@words 4@words'), '#DCE5F4');
+    s += h.ar('M528,200 H640', [652, 200], o('2@copy')) + h.tag('copy', 590, 166, o('2@copy', '.')) + h.quote(668, 160, 420, ['"Card payments', 'carry no fee."'], o('2@copy', '2@copy 4@copy'), '#E1ECE2') + h.badge(1140, 200, 1, o('2@words'));
+    s += h.ar('M306,362 V462 H640', [652, 462], o('2@never')) + h.tag('type again', 480, 430, o('2@type', '.')) + h.quote(668, 420, 420, ['"Aqua Water never charges', 'a fee for card payments."'], o('2@type', '3@false'), '#F6E9E4') + h.badge(1140, 462, 0, o('3@false'));
+    s += h.tag('A summary in quotation marks', 878, 550, o('3@summary', '.')) + h.tag('Store the version too', 878, 290, o('4@version', '.')) + h.tag('One habit', 170, 420, o(0, '1@habit'));
+    return { s: s };
+  };
   S[9] = function () {
-    return { s: d.table(96, 112, 1088, [124, 420, 810], ['', 'A list of words', 'A second model'], [[['The same pair, 10 times', 1, '@pairs', B], ['The same answer', 3, '@same', GR], ['4 pairs right each time', 2, '@four', GR]], [['The other pairs', 2, '@three', B], ['The same answer', 3, '@same', GR], ['3 pairs: yes, then no', 2, '@three', BR]], [['A quote with other words', 3, '@other', B], ['A person adds them', 4, '@adds', BR], ['It can know them', 3, '@other', GR]]], { h: 92 }) + d.duo(96, 476, 640, 'Start with the list', 'If a good quote uses other words, add them', { on: 4, now: ['4@list'], wait: '@start' }, GREEN, { on: 4, wait: '@adds' }) + w.note(1184, 612, 'Real test: qwen3.5:4b, seven pairs, ten times each', { on: 1, wait: '@seven' }, 'end') };
+    var X1 = 560, W1 = 624, s = h.card(96, 490, 400, ['The rows of the agent', '15 rows, one after the other'], o(0, '1@row')) + h.paper(96, 112, 400, 330, 'One row of the ledger', C.teal, o(0, '1@row'));
+    [['page', 'P15', '2@page'], ['version', '1', '2@version'], ['stance', 'supports', '5@claim']].forEach(function (q, i) { s += h.row(96, 214 + i * 48, 400, q[0], q[1], o(0, q[2])); }); s += h.quote(118, 338, 356, ['"The Board reviews', 'fee rules each year."'], o(0, '3@words 5@words'));
+    s += h.ar('M508,270 H534', [546, 270], o(0)) + h.paper(X1, 112, W1, 330, 'A small script asks', NAVY, o(0, '1@script'));
+    [['1. Does this page exist?', '2@page', '2@page 2@version'], ['2. Are the words on it, exactly?', '3@words', '3@words 3@exactly'], ['3. Is it the current version?', '4@current', '4@current'], ['4. Do the words carry the claim?', '5@words', '5@words 6@fourth']].forEach(function (q, i) { s += h.row(X1, 220 + i * 58, W1, q[0], '', i ? o(q[1], q[2]) : o('1@four', q[2])); });
+    s += h.card(560, 490, 624, ['The fourth question is about the meaning', 'people often forget it'], o('6@fourth', '.'), h.RED);
+    return { s: s };
+  };
+  S[10] = function () {
+    var s = h.office('', '1@clerk') + h.rec(X, 112, 222, 120, 'Hotel', [['Nov 12', '$240']], o(0, '2@real')) + h.rec(X + 242, 112, 222, 120, 'Hotel', [['last year', '$210']], o(0, '3@last')) + h.badge(X + 196, 138, 1, o('2@real')) + h.badge(X + 438, 138, 0, o('3@not'));
+    s += h.sheet(X, 280, 222, 118, o('4@line', '.')) + h.txt(X + 18, 322, 'The line says', o('4@line')) + h.b(X + 18, 366, 'Hotel, $240', o('4@line')) + h.rec(X + 242, 280, 222, 112, 'Lunch', [['Nov 12', '$14']], o('5@lunch', '.')) + h.badge(X + 438, 306, 0, o('5@not'));
+    [['Is it a real receipt?', '2@is', '2@real'], ['Is it from this trip?', '3@is', '3@trip'], ['Does it show what the line says?', '4@show', '4@show 5@prove']].forEach(function (q, i) { s += h.ltag(q[0], X, 450 + i * 54, o(q[1], q[2])); });
+    return { s: s };
   };
 })();

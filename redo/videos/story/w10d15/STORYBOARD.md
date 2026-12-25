@@ -1,216 +1,194 @@
 # Cost per successful task: storyboard
 
-**Claim:** Count the tokens of all tries, also the failed ones, and divide by the right answers.
+**Claim:** Count the tokens of all runs, also the failed ones, and divide by the runs that pass.
 
-**The idea:** A team wants to change to a model that is twenty times cheaper for each token. Olivia, the reviewer, wants the price of a right answer. Alice had the same question with an old printer: the cheap card was the expensive one. Olivia tests three questions, ten times each, and puts the table into the pull request.
+**The idea:** A small, cheap model gets the question of Alice wrong in most tries. Alice knows this from her old printer: a card at home costs half the price, but most cards are spoiled. So she counts all the cards and divides by the clean ones. An app does the same with tokens and right answers.
 
 | Real thing | In the story |
 |---|---|
-| A try | A card from the printer |
-| An answer that is right | A clean card |
 | The small model | The old printer at home |
-| The large model | The copy shop |
+| The large model | The printer in the copy shop |
+| A token | A sheet of paper |
+| The price of a token | The price of a sheet |
+| A task with a right answer | A clean card |
+| The help pages in each call | The test sheet before each batch |
+| The check of an answer | The look of Alice at each card |
 
 ## Where the comparison stops
 
-1. Alice sees a bad card at once. A wrong answer can look right, so code must check it.
-2. All runs are real, on our computer, with qwen3.5:4b as the small and qwen3.5:9b as the large model. The dollars are examples: the prices of Haiku 5.5 and Sonnet 5.5.
+1. Alice sees a spoiled card at once, but a wrong answer can look clean. Step 13 says it.
+2. A printer never prints the old sheets again, but each call of a model reads everything again. Step 9 says it.
+3. The prices of the cards and of the tokens are examples. The runs are real, on our computer.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The cheap model tries again |  | 34 s |
-| 2 | A change of one line |  | 28 s |
-| 3 | Six cards from the old printer |  | 23 s |
-| 4 | The price of a clean card |  | 22 s |
-| 5 | The same sum for an app |  | 23 s |
-| 6 | Three questions, thirty tries |  | 31 s |
-| 7 | Divide by the right ones |  | 24 s |
-| 8 | Two numbers that mislead |  | 25 s |
-| 9 | Each call reads everything again |  | 25 s |
-| 10 | Take the pages out |  | 22 s |
-| 11 | Now the large model |  | 28 s |
-| 12 | Four times or twenty times |  | 29 s |
-| 13 | The table in the pull request |  | 28 s |
-| 14 | When do you need this number? |  | 28 s |
-| 15 | Dos and don'ts |  | 28 s |
-| 16 | The whole picture, and your turn |  | 30 s |
+| 1 | One right answer | Software | 28 s |
+| 2 | Twenty invitations | Home | 20 s |
+| 3 | Six cards | Home | 18 s |
+| 4 | The price of a clean card | Home | 25 s |
+| 5 | Each part has its place | Both | 29 s |
+| 6 | Thirty tries | Software | 27 s |
+| 7 | Count all, divide by the right ones | Software | 24 s |
+| 8 | Two numbers that look better | Software | 25 s |
+| 9 | Everything again | Software | 30 s |
+| 10 | The test sheet | Both | 27 s |
+| 11 | The large model | Software | 27 s |
+| 12 | Two numbers to compare | Both | 27 s |
+| 13 | A wrong answer looks clean | Both | 20 s |
+| 14 | Try it | Software | 27 s |
 
-Total: about 7:08.
+Total: about 5:54.
 
-### 1. The cheap model tries again
+### 1. One right answer
 
-**Picture:** Olivia next to a large scale. For each try, a coin falls on the left side, and the answer on the right side turns to clay and falls off, so the scale tilts. Then the name, Cost per successful task: three coins on one side, one right answer on the other, and the scale is level. The promise.
+**Picture:** Alice with her phone and the chat of the bill app. At the right the two models with their names.
 
-1. Your app pays an AI model for each answer, so your team finds one that costs twenty times less.
-2. A customer asks: did my water payment go through?
-3. The cheap model says yes, but the payment failed.
-4. The customer asks again, the answer is wrong again, and you pay for each try.
-5. So how much does one right answer really cost?
-6. It is called the cost per successful task: count all tries, and divide by the right ones.
-7. In this video, you measure it, you see two numbers that mislead, and you choose the model.
+1. Alice asks the bill app: did my water payment go through, and what is left to pay?
+2. A small, cheap model writes: yes, your payment went through.
+3. But the payment failed, and she still has to pay about forty-two dollars.
+4. In our test, the small model got this question wrong in most tries.
+5. A large model gets it right more often, but it has a higher price.
+6. So which model costs less for one right answer?
 
-### 2. A change of one line
+### 2. Twenty invitations
 
-**Picture:** The pull request: one line changes the model. The comment of a teammate: 20 times cheaper. Olivia asks for a number.
+**Picture:** Alice at home next to her old printer, and at the right the copy shop. The price of one card under each place.
 
-1. The change is one line in a pull request: the small model takes the place of the large one.
-2. A teammate writes: each token costs twenty times less, so we can merge it today.
-3. A token is a small piece of text, and you pay for each one that the model reads or writes.
-4. Olivia, the developer who reviews it, asks one question: how often is the small one right?
-5. Nobody knows, so she wants a test before the merge.
+1. Alice knows this question from paper.
+2. She plans a party, and she wants to print twenty invitations on thick card.
+3. Her old printer at home needs thirty cents for one card, with the ink.
+4. The copy shop takes sixty cents for one card.
+5. So at home, a card looks like half the price.
 
-### 3. Six cards from the old printer
+### 3. Six cards
 
-**Picture:** A room with an old printer. Six cards come out: two with a stripe, two crooked, two clean.
+**Picture:** The printer, large. Card after card comes out and goes into a row at the right: two with a stripe, two crooked, two clean.
 
-1. Alice had the same question last week, with paper.
-2. She needs invitations for a party, and her old printer at home takes thirty cents for a card.
-3. The copy shop takes sixty cents, so at home a card looks like half the price.
-4. She prints six cards: two have a stripe of ink, and two more are crooked.
+1. She starts at home with a test sheet, to see if the ink comes out.
+2. Then she prints six cards.
+3. Two cards have a stripe of ink.
+4. Two more are crooked, because the card is too thick for this printer.
 5. Only two cards are clean.
 
 ### 4. The price of a clean card
 
 **Picture:** The six cards. Four fly into the bin. The sum appears line by line.
 
-1. The four bad cards go into the bin, but she paid for them too.
+1. The four spoiled cards go into the bin, but she paid for them too.
 2. Six cards for thirty cents each cost one dollar eighty.
 3. She has two clean cards, so one clean card costs ninety cents.
-4. In the copy shop, each card is clean, so a clean card costs sixty cents.
-5. The cheap printer is the expensive one.
+4. And the test sheet comes on top.
+5. In the copy shop, all the cards are clean, so one clean card costs sixty cents.
+6. So Alice takes her party to the copy shop.
 
-### 5. The same sum for an app
+### 5. Each part has its place
 
-**Picture:** A formula out of blocks: the tokens of all tries, divided by the right answers. The line of code that checks an answer.
+**Picture:** Rows: at the left the printer, at the right the model.
 
-1. Olivia does the same sum for the app.
-2. A card is one try, and a clean card is an answer that is right.
-3. So she adds the tokens of all tries, and divides them by the right answers.
-4. For this, code must know if an answer is right.
-5. She writes a small check: the payment failed, and forty-one dollars seventy-five are still due.
+1. An app with a model pays for its answers in the same way.
+2. The old printer is the small model, and the copy shop is the large one.
+3. A sheet of paper is a token: a small piece of text that a model reads or writes.
+4. The price of a sheet is the price of a token.
+5. A clean card is a task with a right answer.
+6. So the number that we need is called the cost per successful task.
 
-### 6. Three questions, thirty tries
+### 6. Thirty tries
 
-**Picture:** Three rows with ten blocks each. Blue tries turn green or red.
+**Picture:** Three question cards, one under the other. At the right of each one the line of code that checks its answer.
 
-1. One question is not enough, so she takes three, and asks each one ten times.
-2. A simple one: how much is due on this bill?
-3. A messy one, in the words of a real customer: did it go through, and what is left to pay?
-4. And one without an answer: this customer has no gas bill, so the model must say so.
-5. The small model gets twenty-two of thirty right.
-6. The simple question is right each time, the messy one four times, and the last one eight times.
+1. To get this number, we ran a real test with the small model.
+2. It got three questions, ten times each.
+3. The first one is simple: how much is due on this bill?
+4. The second one is the messy question of Alice.
+5. The third one asks about a gas bill, but she has no gas bill, so the model must say so.
+6. A few lines of code check each answer, like Alice looks at each card.
 
-### 7. Divide by the right ones
+### 7. Count all, divide by the right ones
 
-**Picture:** The real output of the script in the terminal. Then three bars: all three, simple, messy.
+**Picture:** Thirty small boxes in three rows, with a tick or a cross. Then the division, then three bars.
 
-1. Now the sum: the thirty tries used about seventy-five thousand tokens.
-2. Divide them by twenty-two, and one right answer costs about three thousand four hundred.
-3. For the simple question, it is two thousand five hundred.
-4. For the messy question, it is more than eight thousand, because six of ten tries failed.
-5. So the price of a model is not one number: it depends on the question.
+1. The thirty tries used about seventy-five thousand tokens.
+2. Twenty-two answers passed the check, and eight did not.
+3. Now divide all the tokens by the right answers.
+4. One right answer costs about three thousand four hundred tokens.
+5. For the simple question, it is two thousand five hundred.
+6. For the question of Alice, it is more than eight thousand, because six of ten tries failed.
 
-### 8. Two numbers that mislead
+### 8. Two numbers that look better
 
 **Picture:** Three bars in scale: divided by all tries, failed tries left out, and the full count.
 
 1. From the same tries, you can also make two numbers that look better.
 2. Divide by all thirty tries, and you get two thousand five hundred.
-3. But then a wrong answer counts like a right one.
+3. But then a failed answer counts like a right one.
 4. Or leave out the failed tries, and you get two thousand three hundred.
 5. But then you forget the cards in the bin.
 6. Only the full count shows the price of a right answer.
 
-### 9. Each call reads everything again
+### 9. Everything again
 
-**Picture:** Three glass trays, one for each call. Each one holds the same large block, the help pages, and one block of data more.
+**Picture:** Three bars, one for each call. Each one has the same large part and grows a little.
 
 1. Why does one answer need so many tokens?
-2. For one question, the app calls the model more than once.
-3. The first call reads the question and all the help pages of the company.
-4. Then the app looks up the payment, and the second call reads everything again, with this data.
-5. The third call reads everything one more time.
-6. So each page in the prompt costs you three times.
+2. Because for one question, the app calls the model more than once.
+3. In this try, the question of Alice needed three calls.
+4. The first call reads the question and all the help pages of the company.
+5. Then the app looks up data, and the second call reads everything again, with this data.
+6. The third call reads everything once more.
+7. A printer does not do this, because it never prints the old sheets again.
 
-### 10. Take the pages out
+### 10. The test sheet
 
-**Picture:** Two trays: with the pages 22 right, without them 21. Two bars: 3,403 and 1,385 tokens.
+**Picture:** The printer with its test sheet at the left. At the right the bars with and without the help pages.
 
-1. These three questions do not need the help pages, so Olivia takes them out.
-2. She runs the same thirty tries again.
-3. The small model gets twenty-one right, so nearly nothing is lost.
-4. But one right answer now costs less than half of the tokens.
-5. Test after each cut, because another question can need one of the pages.
+1. Before each batch of cards, Alice prints a test sheet.
+2. The help pages are like this test sheet, because each call pays for them again.
+3. So we took the pages out and ran the test again.
+4. About the same number of answers passed.
+5. But one right answer now costs less than half of the tokens.
+6. If a question needs one of the pages, this cut breaks the answer, so test after each cut.
 
-### 11. Now the large model
+### 11. The large model
 
-**Picture:** Two rows of ten blocks: the messy question on the small and on the large model. Under them two bars: 13,320 and 3,462 tokens.
+**Picture:** Two rows of ten boxes, and two bars in scale.
 
 1. Now the large model gets the same questions, also without the pages.
 2. Both models get the simple question right each time.
-3. The messy question is different: now the small model is right in one or two of ten.
-4. So one right answer costs it about thirteen thousand tokens.
-5. The large model is right in six of ten, and it needs only three thousand five hundred.
+3. But the question of Alice is hard, and the small model is right in one or two of ten tries.
+4. So its price for one right answer is about thirteen thousand tokens.
+5. The large model needs only three thousand five hundred.
 6. Counted in tokens, the small model loses, like the old printer.
 
-### 12. Four times or twenty times
+### 12. Two numbers to compare
 
-**Picture:** A scale out of blocks: four times the tokens on one side, twenty times the price on the other.
+**Picture:** A table with two pairs: the printers and the models. Under each pair the product as two bars.
 
-1. But the company pays in dollars, and not in tokens.
-2. On the messy question, the small model needs four times the tokens.
-3. With our example prices, each token of the large model costs twenty times as much.
-4. Four is less than twenty, so in dollars the small model wins, unlike the old printer.
-5. But this is only the price of the tokens.
-6. The customer gets eight or nine wrong answers of ten, and each one can cost you a call to support.
+1. But the company pays in dollars, not in tokens.
+2. At home, Alice needs three cards for a clean one, and the copy shop takes two times the price.
+3. Three is more than two, so the old printer loses.
+4. The small model needs four times the tokens.
+5. But with our example prices, a token of the large model costs twenty times as much.
+6. Four is less than twenty, so here the small model wins.
 
-### 13. The table in the pull request
+### 13. A wrong answer looks clean
 
-**Picture:** The pull request again, with a table of real numbers and the decision: a router.
+**Picture:** A spoiled card at the left. At the right a real answer of the small model, with a mark on the wrong bill.
 
-1. Olivia puts a small table into the pull request, and now the team can decide.
-2. For simple questions, the small model is right each time, so it can do them.
-3. For messy questions, the large model stays, because a wrong answer costs more than tokens.
-4. So it is not one model or the other: a router looks at each question, and sends it to one.
-5. She runs the whole test three times, and writes down the lowest and the highest number.
+1. One thing is different.
+2. Alice sees a spoiled card at once.
+3. This real answer looks clean, but the amount belongs to another bill.
+4. So each question needs a check that knows the right answer.
+5. Without a check, you cannot count the right answers, and you do not know their price.
 
-### 14. When do you need this number?
+### 14. Try it
 
-**Picture:** Three places. Then three questions from top to bottom.
+**Picture:** Five rows, one for each thing to do.
 
-1. You need this number before you change a model, a prompt, or the documents in it.
-2. Three questions help you to start.
-3. Can code see if an answer is right?
-4. Then write the check first, and test with real questions.
-5. Do you pay for each token?
-6. Then compare in dollars, with the prices of today.
-7. Can a wrong answer harm somebody?
-8. Then the right answers come first, and the price comes second.
-
-### 15. Dos and don'ts
-
-**Picture:** Two columns.
-
-1. Some habits keep this number honest.
-2. Count each try, also the failed ones.
-3. Look at each kind of question alone.
-4. Run the test three times.
-5. Read the failed answers, because a check can be too strict.
-6. Do not compare only the price of a token.
-7. Do not leave out the failed tries.
-8. Do not trust one single run.
-9. And do not cut the prompt without a new test.
-
-### 16. The whole picture, and your turn
-
-**Picture:** The scale of the opening one more time: all tries on the left side, the right answers on the right side. Then three steps.
-
-1. Look at the cheap model one more time.
-2. All tries go into the count, the right ones and the wrong ones.
-3. Divide by the right ones, and you know the price.
-4. Then look at the harm of a wrong answer, and choose the model.
-5. Your turn: take three questions of your own app, and write a check for each one.
-6. Run each question ten times, and add up all the tokens.
-7. Then change one thing, and compare the two numbers.
+1. Take three questions of your own app: a simple one, a messy one, and one without an answer.
+2. Write a small check for each one.
+3. Run each question ten times, and add up the tokens of all the tries.
+4. Then divide by the answers that pass.
+5. Read the failed answers too, because a check can be too strict.
+6. Now change one thing, a shorter text or another model, and run the test again.

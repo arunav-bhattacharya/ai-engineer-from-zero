@@ -1,233 +1,243 @@
 # Writing good tools: storyboard
 
-**Claim:** A model sees only the name, the text and the fields of a tool, so give it one full task, a clear text, few fields, short results and errors with a next step.
+**Claim:** A good tool does one full task, and its errors say what to do next.
 
-**The idea:** Victor gets a tool that no model can use. He writes it again, runs the same twenty questions, and learns the rules for fields, errors, results and money.
+**The idea:** The bill app of Victor calls a tool, gets only error 400, and has no answer for him. In a strange station, the old ticket machine treats him in the same way: it asks for numbers that he cannot know, and it shows error 12. The new machine has one button for his task and says what to do when his card fails. A tool for a model needs the same: one full task, a clear text, only fields that the reader can fill in, and errors with a next step.
 
 | Real thing | In the story |
 |---|---|
-| Victor at the machine | The model that sees the tool for the first time |
-| The button with its text | The name and the description |
-| Zone, tariff, station number | The fields |
-| The work inside the machine | Your code |
+| The model | Victor, who sees this machine for the first time |
+| The tool | The ticket machine |
+| The description of the tool | The text on the button |
+| The code behind the tool | The work inside the machine |
+| The ID of the user | The number of the station, which the machine already has |
+| An error with a next step | The line: please use coins |
+| A small result | One ticket, and not the full price list |
 
 ## Where the comparison stops
 
-1. Victor can ask a person at the station. A model guesses and goes on.
+1. Victor can ask the person behind him. The model has only the text of the tool, and it often guesses. Step 13 says it.
+2. The number of tools and a tool that pays have no partner in the station. Steps 15 and 16 show them flat.
+3. The bill, the machines and the price are examples. The counts, tokens, errors and answers come from runs of a small model on our computer.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The tool that nobody understands |  | 35 s |
-| 2 | Twenty questions, no answer |  | 31 s |
-| 3 | What the model sees |  | 25 s |
-| 4 | Two ticket machines |  | 33 s |
-| 5 | The machine is the tool |  | 27 s |
-| 6 | The new tool |  | 28 s |
-| 7 | The same questions again |  | 25 s |
-| 8 | One tool for one full task |  | 31 s |
-| 9 | The text is stronger than the name |  | 31 s |
-| 10 | Do not ask for what the model cannot know |  | 29 s |
-| 11 | Check each value again |  | 28 s |
-| 12 | An error with a next step |  | 28 s |
-| 13 | Send back only what is needed |  | 32 s |
-| 14 | Each tool costs something |  | 23 s |
-| 15 | A tool that moves money |  | 24 s |
-| 16 | Do you need a new tool? |  | 30 s |
-| 17 | Dos and don'ts |  | 32 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | No amount, only an error | Software | 31 s |
+| 2 | The old machine | 3D | 29 s |
+| 3 | One button for his task | 3D | 25 s |
+| 4 | The machine is the tool | Both | 25 s |
+| 5 | Two raw tools or one tool | Flat | 32 s |
+| 6 | Two texts in the wrong place | Both | 27 s |
+| 7 | The description wins | Flat | 32 s |
+| 8 | Write it for a new colleague | Flat | 26 s |
+| 9 | A number that he cannot know | 3D | 25 s |
+| 10 | Your code knows the user | Flat | 32 s |
+| 11 | Check each value again | Flat | 30 s |
+| 12 | Use coins | 3D | 27 s |
+| 13 | The model tries again | Flat | 29 s |
+| 14 | One ticket, not the price list | Both | 34 s |
+| 15 | Each tool costs text | Flat | 29 s |
+| 16 | A tool that pays | Software | 25 s |
+| 17 | Try it | Both | 32 s |
 
-Total: about 8:39.
+Total: about 8:10.
 
-### 1. The tool that nobody understands
+### 1. No amount, only an error
 
-**Picture:** A customer with a phone, and a thick block that is the tool. Its front has a name and two empty fields. A clay card with error 400 comes out. Then the block turns around: its back has one clear text, and the bill comes out.
+**Picture:** Victor with his phone and the bill app at the left, the model and its tool at the right. The question goes to the tool, error 400 comes back, and the answer has no amount.
 
-1. A customer asks the assistant of your bill app: how much do I owe City Power?
-2. The assistant calls a tool, a function in your code. It sends back only: error four hundred.
-3. So the assistant says: sorry, I cannot find that. But the bill is in the database.
-4. The model is fine. The problem is the tool: its name and its text say nothing.
-5. This is a video about writing good tools. A model understands a good tool at first sight.
-6. In this video, you repair a bad tool, you test it, and you learn what a tool must send back.
+1. Victor is on a business trip, and he asks his bill app a short question.
+2. How much do I owe City Power?
+3. The language model in the app calls a tool: code that it can ask for help.
+4. The tool sends back only an error: error 400.
+5. So the model answers: sorry, but I was unable to retrieve that information for you.
+6. We ran this twenty times, and no answer had the amount.
+7. The bill is in the database, so what is wrong with this tool?
 
-### 2. Twenty questions, no answer
+### 2. The old machine
 
-**Picture:** The issue, Victor, and the log with the calls: each time the model guesses other values.
+**Picture:** The hall of a station with two ticket machines. A man uses the new one, so Victor goes to the old one. At the right the front of the old machine, large: three fields, then error 12.
 
-1. The customer tells the support team, and Victor, the developer, gets an issue on GitHub.
-2. A teammate wrote the tool. Its name is get data, and it wants two values: an ID and a type.
-3. Victor sends twenty questions of customers to the assistant, and he reads the log.
-4. The model guesses the values: City Power and payments, or North Gas and amount.
-5. Each call gets an error. The tool wants the number of a bill, but nobody wrote that down.
-6. No answer has the right amount.
+1. Victor is in a strange city, and he needs a train ticket to the airport.
+2. The station has two ticket machines, and a man uses the new one.
+3. So Victor goes to the old one.
+4. It asks for a zone, a tariff code and the number of this station.
+5. Victor does not know these numbers, so he guesses all three.
+6. The machine shows: error 12.
+7. He knows that something is wrong, but not what to do next.
 
-### 3. What the model sees
+### 3. One button for his task
 
-**Picture:** Two halves: the code that Victor sees, and the three things that the model sees.
+**Picture:** The same hall. The man is gone, and Victor stands at the new machine. At the right its front, large: two buttons, then the price.
 
-1. You see the code of a tool. The model does not see it.
-2. The model gets only three things: the name, a text, and the list of fields.
-3. This text is the description. It says what the tool does and when to use it.
-4. Here, it says only: gets data.
-5. A person can come to your desk and ask. A model does not ask. It guesses and goes on.
+1. The man leaves, so Victor tries the new machine.
+2. One button has the words that he has in his head: to the airport.
+3. He presses this button one time.
+4. The machine finds the zone and the tariff itself, because this work is inside it.
+5. Victor sees only the price: four dollars.
+6. Both machines sell the same ticket, but the new one does his full task.
 
-### 4. Two ticket machines
+### 4. The machine is the tool
 
-**Picture:** 3D: a station hall with an old and a new ticket machine. Victor stands at the old one, and then at the new one.
+**Picture:** The hall at the left, the parts of the app at the right. Each real part comes in beside its object, joined by a line.
 
-1. Victor knows this problem from a train station in a strange city. He wants to go to the airport.
-2. The old machine asks for a zone, a tariff code and the number of the station.
-3. He does not know them, so he guesses. The machine shows: error twelve.
-4. Next to it is a new machine. One button says: to the airport.
-5. He presses it one time, and the machine finds the zone and the tariff itself.
-6. Both machines sell the same ticket. But only one of them speaks the language of the traveler.
+1. An app works in the same way.
+2. Victor is the model, because he sees this machine for the first time.
+3. The machine is the tool.
+4. The text on its button is the description: it tells the model what the tool does.
+5. The work inside the machine is your code, and the model never sees it.
+6. So write the text for a reader who cannot look inside.
 
-### 5. The machine is the tool
+### 5. Two raw tools or one tool
 
-**Picture:** A table that fills row by row: at the station, in the app, what to write.
+**Picture:** Two columns. Left: the two raw tools and the long way. Right: one tool and one call. Below each one 30 squares from a real run.
 
-1. Now give each part its real name.
-2. Victor at the machine is the model, because he sees the tool for the first time.
-3. The button with its text is the name and the description of the tool.
-4. The values that the machine wants are the fields.
-5. And the work inside the machine is your code.
-6. So a good tool has a clear text and few fields, and it does the hard work inside.
+1. We built both kinds of machine as tools, for an app with twenty-four bills.
+2. The first app has two raw tools: one lists the numbers of all bills, and one opens a single bill.
+3. The model must list, open and compare, and often it stops too early.
+4. It gave the right amount in sixteen of thirty runs.
+5. The second app has one tool: it finds the unpaid bills of a company.
+6. One call is enough, and all thirty answers were right.
+7. So build one tool for one full task.
 
-### 6. The new tool
+### 6. Two texts in the wrong place
 
-**Picture:** A pull request with the old tool in red and the new tool in green, line by line.
+**Picture:** Victor at the new machine. At the right its front with two buttons, each with a number and a text. The two texts change places, and the wrong ticket comes out.
 
-1. Victor writes the tool again, and he opens a pull request.
-2. The new name says the task: find unpaid bills.
-3. The text says what it finds, and when to use it: when the user names a company.
-4. It also says what comes back: the company and the amount in dollars.
-5. Two fields become one: the company. Its text has an example, the word power.
-6. And an error now says what to do: try one word of the name.
+1. How does Victor know which button of the ticket machine is right?
+2. Each button has a number and a text.
+3. Victor reads the text, and he does not look at the number.
+4. What happens if a technician puts the two texts in the wrong places?
+5. Victor presses the button that says to the airport.
+6. He gets a ticket to the city center.
+7. Victor made no mistake, because the text was wrong.
 
-### 7. The same questions again
+### 7. The description wins
 
-**Picture:** 3D: two trays of glass with twenty blocks each: the old tool has none, the new tool has all.
+**Picture:** Two tools with name and description, and a table with three rows of a real run. The two descriptions change places in the last row.
 
-1. Now he asks the same twenty questions again, with the same model.
-2. With the old tool, no answer was right.
-3. With the new tool, all twenty are right, and the model calls it only one time for each.
-4. He did not change the model or the prompt. Only the tool is new.
-5. Twenty questions take a few minutes, so he keeps them as a test for the next change.
+1. A tool also has two signs: its name and its description.
+2. We gave a model two tools: one finds bills, and one checks a payment.
+3. With clear names and good descriptions, it picked the right tool in all twenty runs.
+4. Then the names said nothing, and the good descriptions were still enough: again twenty of twenty.
+5. Then we kept the clear names, and we swapped the two descriptions.
+6. Now only three of twenty picks were right.
+7. So check the description first, because the model trusts it more than the name.
 
-### 8. One tool for one full task
+### 8. Write it for a new colleague
 
-**Picture:** Left: list, open, compare with many calls. Right: one call. Two bars with the right answers.
+**Picture:** The real description of the tool, line by line. Beside each line the question that it answers.
 
-1. What must one tool do? An API often has small parts: one lists all bills, and one opens a bill.
-2. You can give both parts to the model. Then the model must list, open and compare.
-3. In a test with thirty questions, it often stopped too early. Sixteen answers were right.
-4. Then we gave it one tool that does the full task, and twenty-nine were right.
-5. So do not copy your API. Write down the question of the customer.
-6. Then build the tool that answers it.
+1. What does a good description say?
+2. This one starts with the job of the tool: it searches bills by company and status.
+3. Then it says when to use the tool: the user names a company.
+4. It says what comes back, and it gives a limit.
+5. It also says when to take another tool: to pay a bill.
+6. Write it as a note for a new colleague who never saw your system.
 
-### 9. The text is stronger than the name
+### 9. A number that he cannot know
 
-**Picture:** 3D: two tools as blocks with a name and a text. The two texts change places, and the picks go wrong.
+**Picture:** Victor at the old machine. At the right its front: the field for the number of the station. Then the new machine, which has the number inside.
 
-1. Which one is more important, the name or the text?
-2. We gave a model two tools with clear names: one finds bills, and one checks a payment.
-3. With good texts, it took the right tool in all twenty runs.
-4. Then we changed the places of the two texts, and we kept the names.
-5. Now it took the right tool only three times. It believed the text, and not the name.
-6. This happens fast in real code, when you copy a tool and forget to change its text.
+1. The old ticket machine also asked Victor for the number of this station.
+2. Victor cannot know this number.
+3. The field must not stay empty, so he types a one.
+4. The machine cannot see that this is a guess.
+5. The new machine never asks, because it already has the number of its station inside.
+6. So a tool asks only for a value that its reader can know.
 
-### 10. Do not ask for what the model cannot know
+### 10. Your code knows the user
 
-**Picture:** 3D: a form with three fields. The model writes a false user ID. Then this field leaves the form, and the code fills it from the login.
+**Picture:** Left: a tool with the field user_id and the invented values of a real run. Right: the field is gone, and the code fills in the ID from the login.
 
-1. Look at the fields next. Some tools want the ID of the user.
-2. The chat does not have this ID. But the model does not leave a field empty.
-3. In nineteen of twenty runs, it made one up. Most often it wrote: current user.
-4. But the user is signed in, so your code knows the real ID. Take this field out of the tool.
-5. This also keeps the data safe. No text in the chat can open the bills of another person.
+1. Tools make the same mistake when they ask the model for the ID of the user.
+2. The chat of Victor never says this ID.
+3. In nineteen of twenty runs, the model invented one, and only one time it asked him.
+4. Most often it sent the words: current user.
+5. But Victor is signed in, so your code already has his real ID.
+6. Take this field out of the tool, and let your code fill in the ID.
+7. Then no text in a chat can open the bills of another person.
 
 ### 11. Check each value again
 
-**Picture:** The schema with its rules, the call with fifty, and the check in the code that sends back an error.
+**Picture:** The fields of the tool with their rules. A call with 50 goes to the check in the code, and the check stops it.
 
-1. Later, the tool of Victor gets two more fields: the status of a bill, and a limit.
-2. The status can only be unpaid, paid or any. Give the model this fixed list.
-3. But for many models, the rules of a tool are only a request.
-4. The limit is ten bills at most, and we asked for fifty.
-5. In eleven of twenty runs, the model still sent fifty.
-6. So your code checks each value before it does anything.
+1. Other values must come from the model, so make a wrong value difficult.
+2. The status of a bill has a fixed list: unpaid, paid or any.
+3. Such a list is called an enum.
+4. But the rules in a tool are only a request to the model.
+5. Our tool said at most ten bills, and we asked the model for fifty.
+6. In eleven of twenty runs, it still sent fifty.
+7. So your code checks each value again before it opens the database.
 
-### 12. An error with a next step
+### 12. Use coins
 
-**Picture:** Two columns with the same search for a gas bill: error 400 and no new try, a clear error and thirteen new tries.
+**Picture:** Victor at the new machine. His card fails, and the large front shows two sentences: what went wrong and what to do next. He pays with coins, and the ticket comes out.
 
-1. A check gives an error, and the model reads this error too.
-2. We let the model search for an unpaid gas bill that does not exist.
-3. When the tool said only error four hundred, the model never tried again, in twenty runs.
-4. Then the error said: no unpaid bill for gas, try the status any.
-5. Now the model tried again in thirteen of twenty runs.
-6. So write two things: what went wrong, and what to do next.
+1. Victor wants to pay at the new machine, and he holds his card to the reader.
+2. The machine does not take the card.
+3. But it does not show a number, as the old machine did.
+4. It says: this card does not work here, please use coins.
+5. The first part says what went wrong, and the second part says what to do next.
+6. Victor has coins, so he pays, and his ticket comes out.
 
-### 13. Send back only what is needed
+### 13. The model tries again
 
-**Picture:** 3D: a tall stack of sixty rows beside one thin card. The tokens count up on both sides.
+**Picture:** Two errors for the same failed search, one above the other. Beside each one 20 squares from a real run. Below: the person behind Victor.
 
-1. A good result is short, because the model reads all of it, and you pay for it.
-2. First, a tool sent back sixty bills with all their fields. It was more than ten thousand tokens.
-3. A token is a small piece of text.
-4. Then the code looked for the company first, and sent one bill: fewer than four hundred tokens.
-5. The long result was also a risk: in some runs, a small model read a wrong amount from it.
-6. So filter in your code, and say how many more results exist.
+1. Does a clear error also help a model?
+2. It searched for an unpaid gas bill, and the search found nothing.
+3. When the tool sent only error 400, no run of twenty tried a new search.
+4. Then the error said what to do next: try status any.
+5. Now thirteen of twenty runs tried a new search.
+6. Victor can also ask the person behind him.
+7. The model has only the text of the tool, so write the next step into it.
 
-### 14. Each tool costs something
+### 14. One ticket, not the price list
 
-**Picture:** A bar for each number of tools: 1, 10, 30. Then the same tools in eight calls.
+**Picture:** The ticket beside the long price list. Then two results: 60 bills with all fields and one bill with five fields, with their tokens on one scale.
 
-1. The model also reads the text of each tool in each call, used or not.
-2. One tool with a short question is fewer than five hundred tokens.
-3. With thirty tools, it is more than seven thousand.
-4. And if the assistant needs eight calls, it reads all of them eight times.
-5. So give an assistant only the tools that its own users need.
+1. The new machine prints one ticket, and not the full price list.
+2. The result of a tool must also be small, because the model reads all of it.
+3. First, our tool sent back sixty bills with all their fields.
+4. That was more than ten thousand tokens, and a token is a small piece of text.
+5. Then our code picked the one right bill and sent only five fields.
+6. That was fewer than six hundred tokens, and the answer had the same amount.
+7. So let your code search, and send back only what the question needs.
 
-### 15. A tool that moves money
+### 15. Each tool costs text
 
-**Picture:** A track: the model asks, the person says yes, the payment has a key. The same call comes a second time, and nothing moves.
+**Picture:** Three bars on one scale: the tokens of one call with 1, 10 and 30 tools. Then eight calls.
 
-1. One kind of tool needs more care: a tool that pays, sends or deletes.
-2. Before it runs, the app shows the company and the amount, and the customer says yes or no.
-3. And a model can send the same call two times.
-4. So your code makes a key for each payment, before it asks the customer.
-5. When the same key comes again, no more money moves.
+1. How many tools does one app need?
+2. The model reads the text of each tool in each call, also when it does not use the tool.
+3. With one tool, a short question is four hundred fifty-seven tokens.
+4. With ten tools, it is two thousand five hundred ninety.
+5. With thirty tools, it is more than seven thousand.
+6. A run with eight calls reads this text eight times.
+7. So give the model only the tools that its questions can need.
 
-### 16. Do you need a new tool?
+### 16. A tool that pays
 
-**Picture:** Three questions, each with yes and what to do.
+**Picture:** The model asks for a payment two times with one key. Before the money moves, the app asks Victor: yes or no.
 
-1. You write tools for a help bot, for an agent, and for a coding assistant in your own team.
-2. Does the model need data or an action that it does not have? Then write a tool.
-3. Do two tools almost always run one after the other? Then make one tool of them.
-4. Does the model take the wrong tool? Then first repair the text, and only then the code.
-5. Does your code always need the same data? Then add it to the prompt, with no tool.
+1. One kind of tool needs more care: a tool that moves money.
+2. Before the money moves, the app shows Victor the company and the amount.
+3. The model asks for the payment, but Victor says yes or no.
+4. The model can also send the same call a second time.
+5. So your code gives each payment one key.
+6. When the same key comes again, no more money moves.
 
-### 17. Dos and don'ts
+### 17. Try it
 
-**Picture:** Two columns: do and do not, each line with its reason.
+**Picture:** The app gives Victor the amount. At the right the list of the rules, and one thing to do.
 
-1. Write the text for a new teammate, because the model also sees the tool for the first time.
-2. Give an example for each field, because a model copies its form.
-3. Say when to take another tool, because two similar tools are easy to mix up.
-4. Do not send back the error of your database, because it can show private data.
-5. Do not ask for the user, because your code knows who is signed in.
-6. Do not stop after one good answer, because only many runs show how often it works.
-
-### 18. The whole picture, and your turn
-
-**Picture:** The full way: question, tool with text, check, short result, answer. Then one thing to do.
-
-1. Look at the full way one more time.
-2. The customer asks. The model reads the texts of the tools and takes the right one.
-3. Your code checks the values, does the work, and sends back a short result.
-4. Now open one tool of your own, and hide its code.
-5. Read only the name, the text and the fields. Do you know when to use it, and what to enter?
-6. If not, write the text again, and run ten real questions before and after.
+1. With a good tool, the app tells Victor the amount: sixty-two dollars and forty cents.
+2. The tool does one full task, and its text says when to use it.
+3. It asks only for values that the model can know.
+4. It sends back a small result, and each error says what to do next.
+5. Now open one tool of your own, and hide the code.
+6. Read only the name, the description and the fields.
+7. If you cannot use the tool from this text, a model cannot use it.

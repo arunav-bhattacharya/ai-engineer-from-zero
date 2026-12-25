@@ -2,289 +2,265 @@
  "slug": "w12d4-concept",
  "lesson": "w12d4",
  "title": "Add RAG",
- "claim": "Put the finished RAG bot behind one function, and let each answer leave a note that says what happened.",
- "idea": "Zoe is the developer of a helper for a bill app. Its policy part is a stub that gives the same sentence each time, and the finished RAG bot stands in the next folder. The comparison comes one time: the counter of a cloakroom, where guests never see the new racks. Then Zoe connects the bot with one function and one line, sends 21 questions through it, and reads in the trace why three answers are wrong.",
+ "claim": "Let the answer name its chunk, let your code check the name, and refuse when no chunk fits.",
+ "idea": "A helper says that the late fee is thirty dollars, and Zoe must know if that is true. The model has to name the chunk that it used, and her code checks that the search really found this chunk. The cloakroom of a theatre works in the same way: a coat only for a ticket number in the list of the evening. Before she repairs anything, she measures the search alone.",
  "map": [
   [
-   "The function",
-   "The counter of the cloakroom"
+   "The chunk id in the answer",
+   "The number on the ticket"
   ],
   [
-   "The message and the user id",
-   "The ticket"
+   "The chunks that the search found",
+   "The list of the evening"
   ],
   [
-   "The RAG bot",
-   "The racks behind the counter"
+   "The second gate",
+   "The clerk who looks into the list"
   ],
   [
-   "The line in the trace",
-   "The note of the clerk"
+   "An invented id",
+   "A number on a piece of paper"
+  ],
+  [
+   "A real chunk that this search did not find",
+   "A real ticket from last week"
   ]
  ],
  "limits": [
-  "A clerk can see a wrong coat. The function does not see a wrong answer: a test must find it.",
-  "The answers and counts of the steps 7 to 13 are real runs of the lab (qwen3.5:4b, nomic-embed-text, 21 test questions, one run each).",
-  "The error of step 8 comes from the API documents of Claude."
+  "A ticket does not say what is in the pockets: an id does not prove that the chunk supports the answer. Step 10 says it.",
+  "The first gate, recall and the route table have no partner in the theatre. Steps 4 and 12 to 15 show them flat."
  ],
- "poster": "7.5",
- "say": {
-  "JSON": "Jason"
- },
- "fine": [
-  "evening",
-  "nothing",
-  "thing",
-  "during"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "job": [
-   5,
-   7,
-   9,
-   12
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "where": [
-   2,
-   14
-  ],
-  "hard": {
-   "what a seam is": [
-    4,
-    5
-   ],
-   "who names the source": [
-    8
-   ],
-   "search fault or model fault": [
-    10,
-    11
-   ],
-   "why the page is repaired and not the code": [
-    12,
-    13
-   ]
-  }
- },
+ "poster": "9.5",
+ "say": {},
  "steps": [
   {
-   "title": "The same sentence each time",
-   "picture": "A customer with the phone gets the same sentence for each question. The helper is a wide block with three slots. A grey stub sits in the first slot, and it turns to clay. The finished RAG bot, a blue block, stands beside it. The stub falls out, and the blue block goes into the slot.",
-   "open": {
-    "problem": "The helper of a project gives the same fixed sentence to each question. The finished bot stands in the next folder, and nobody connected it.",
-    "topic": "Add RAG",
-    "promise": "You connect a RAG bot with one function, and you find the reason for each wrong answer in its trace."
-   },
+   "title": "A fee that sounds sure",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Zoe and the helper with its answer; the two ways how the answer can be made; the airline",
    "lines": [
-    "A customer asks the helper in your app: how much is the late fee?",
-    "The helper says: policy answers arrive when you add RAG. That is no help.",
-    "It gives this sentence to each question, because this part is a stub: code with a fixed answer.",
-    "But the real bot is finished. It is in the next folder, and nobody connected it.",
-    "The bot is a RAG bot: a search finds text in your pages, and a model answers from this text.",
-    "Now you must add RAG to the app, and nothing else may break.",
-    "In this video, you connect the bot with one function, and you find out why an answer is wrong."
+    "Zoe builds a helper for a company that pays bills.",
+    "A customer asks for the late fee, and the helper says thirty dollars.",
+    "The answer sounds sure, but a model can also invent a fee.",
+    "And the words of the helper count as the words of the company.",
+    "An airline had to honor a refund rule that its chatbot described wrongly."
    ]
   },
   {
-   "title": "One helper, three ways",
-   "picture": "Zoe, and the helper as three rows: policy, account, other. The policy row has a stub.",
+   "title": "Two questions for Zoe",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two large cards: an answer with a page, and an answer with no page",
    "lines": [
-    "Zoe is the developer of this helper. A router sorts each message into one of three ways.",
-    "Account is for the bills of a customer, and this way already reads them from the database.",
-    "Other is for all the rest, and it sends the customer to the support team.",
-    "Policy is for questions about rules, such as a late fee. The stub is in this way.",
-    "The RAG bot for these rules has many files, with a search, a model and its checks.",
-    "Zoe does not write it again, and she does not copy it. She connects it."
+    "How can Zoe know that an answer comes from a real page?",
+    "And what must the helper do when no page has the answer?",
+    "Keep both questions in mind."
    ]
   },
   {
-   "title": "The counter of a cloakroom",
-   "picture": "The cloakroom of a theatre, Zoe at the counter, the clerk, the coats behind it, and a note.",
+   "title": "The search that she has",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Pages become chunks with a name; the staff page stays out; the model reads four chunks and names one",
    "lines": [
-    "Zoe knows a good connection from the cloakroom of a theatre.",
-    "She gives a ticket over the counter, and she gets her coat back.",
-    "Last month, the theatre bought new racks for the coats. No guest saw it. The counter is the same.",
-    "And the clerk writes a note for each ticket. If a coat is missing, the note gives the reason."
+    "Zoe already has a bot that searches the help pages, so she writes no new search.",
+    "The pages are cut into short pieces, and each piece is a chunk.",
+    "Each chunk has a name, its id.",
+    "The search keeps only the pages that this customer can read.",
+    "Then it finds the chunks that fit the question, and the model reads them.",
+    "The model must end each sentence with the id of its chunk."
    ]
   },
   {
-   "title": "One function is the counter",
-   "picture": "Four rows: counter and function, ticket and message, racks and bot, note and trace.",
+   "title": "Two gates in code",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "A path: question, search, gate one, model, gate two, answer; two exits to a refusal",
    "lines": [
-    "In the app, the counter is one function.",
-    "The ticket is the message, together with the id of the customer.",
-    "The racks are the RAG bot, and Zoe can change it without a change in the app.",
-    "The note is a line in the trace, the record of each answer. It says what happened in the bot."
+    "Two checks in code stand on this path.",
+    "The first gate comes before the model.",
+    "If no chunk is close enough to the question, the helper refuses, and no model call runs.",
+    "The second gate comes after the model.",
+    "If the answer names no chunk, or a wrong one, the helper refuses too.",
+    "The rule is short: name the chunk, or refuse."
    ]
   },
   {
-   "title": "The full job: the function",
-   "picture": "The editor with policy.py: a message and a user go in, a text and a note come out.",
+   "title": "Quotes or a fixed shape",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Two features of Claude side by side, then one request with both",
    "lines": [
-    "So Zoe writes a new file with one function, and its name is answer.",
-    "A message and the id of the user go in. The function calls the finished bot.",
-    "Two things come out. The first one is the text for the customer.",
-    "The second one is a note: which texts the search found, the source of the answer, and a reason.",
-    "The stub takes the same input, and it gives the same two things. So the app sees no difference.",
-    "Such a place, where you can change a part, is called a seam."
+    "Zoe also wants each answer in a fixed shape, because her code reads it.",
+    "Claude has a feature that ties each claim to a quote from a page.",
+    "It also has a feature that forces a fixed JSON shape.",
+    "Pause, and make a guess.",
+    "What happens when one request turns on both?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "One feature for each request",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The error; a table with two designs; the second one gets the mark",
+   "lines": [
+    "The request fails with an error.",
+    "So Zoe must choose between two designs.",
+    "In the first design, Claude makes the citations, and it runs only on Claude.",
+    "In the second design, the model writes the ids, and her own code checks them.",
+    "The second design also runs with a local model on her Mac, so a test is free.",
+    "Zoe takes the second design, and she writes down her reason."
    ]
   },
   {
-   "title": "Only the pages of this customer",
-   "picture": "Two stacks of pages in 3D: pages for all, and one page for the staff that stays outside.",
+   "title": "Two questions of the second gate",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Left the answer with an id, right the two checks: shape and search",
    "lines": [
-    "One line in this function is about safety. It says that this user is a customer.",
-    "The help pages have rules for everybody, but one page is only for the staff.",
-    "It has the codes that take a late fee away.",
-    "The function gives this role to the search. So the search never opens the staff page.",
-    "The model cannot tell a secret that it did not get.",
-    "And the id of the user comes from the login, never from the message."
+    "The answer names a chunk, but a model can also invent a name.",
+    "So the second gate asks two questions.",
+    "First, does the answer name a chunk at all?",
+    "A simple pattern can check this.",
+    "Second, did the search find this chunk for this question?",
+    "Only her own code knows that, because her code did the search."
    ]
   },
   {
-   "title": "The full job: one line",
-   "picture": "The route table in the editor: the stub goes, the function comes. The terminal shows the first real answer.",
+   "title": "A ticket for a coat",
+   "beat": "SHOW",
+   "shows": "3D and flat",
+   "picture": "The cloakroom of a theatre: coats on a rail, a clerk, Zoe; the ticket and the list of the evening",
    "lines": [
-    "Now Zoe connects the function. The app has a small table: for each way, the name of a function.",
-    "She changes one line in it: the stub goes out, and the new function comes in.",
-    "The other two lines stay as they are.",
-    "She asks again: how much is the late fee?",
-    "The answer is thirty dollars, and behind it stands its source: late fees, chunk one.",
-    "A chunk is one small piece of a page."
+    "The cloakroom of a theatre checks its tickets in the same way.",
+    "Zoe gives her coat to the clerk, and she gets a ticket with a number.",
+    "After the play, the clerk looks for this number in the list of the evening.",
+    "The number is in the list, so Zoe gets her coat."
    ]
   },
   {
-   "title": "Who makes the source?",
-   "picture": "Two designs side by side, and the error 400 of one request that asks for both.",
+   "title": "Three bad tickets",
+   "beat": "SHOW",
+   "shows": "3D and flat",
+   "picture": "The same cloakroom with another guest; three tickets fail one after the other",
    "lines": [
-    "Zoe must also decide who names the source of an answer. She has two designs.",
-    "In the first one, Claude does it, with a feature named citations. It returns the quoted words.",
-    "In the second one, the model writes the id of the chunk, and her own code checks it.",
-    "Later, the app also needs answers as JSON. One request to Claude cannot have both.",
-    "That gives an error. The second design has no such limit, and it runs with a local model.",
-    "She writes this choice, and what she loses with it, into a short record in the project."
+    "The next guest has no ticket, so he gets no coat.",
+    "Another guest writes a number on a piece of paper.",
+    "The clerk does not find it in the list, and says no.",
+    "A third guest shows a real ticket, but it comes from last week.",
+    "It is not in the list of this evening, so the answer is also no."
    ]
   },
   {
-   "title": "The full job: 21 questions",
-   "picture": "A field of 21 blocks in 3D. 18 turn mint, 3 turn clay. Under them, the three wrong questions.",
+   "title": "The ticket is the chunk id",
+   "beat": "MAP",
+   "shows": "3D and flat",
+   "picture": "Ticket, list and clerk over id, search result and gate; the limit below",
    "lines": [
-    "Does the new way give good answers? Zoe sends twenty-one test questions through it.",
-    "Eighteen results are fine. Three of these are refusals, and they are right.",
-    "Three answers are wrong. And each of them names a real source.",
-    "So a source alone does not make an answer right.",
-    "Zoe does not change the prompt now. First, she reads the trace of each wrong answer.",
-    "She asks only one thing: did the search find the text with the right answer?"
+    "The ticket number is the chunk id in the answer.",
+    "The list of the evening is the result of the search for this question.",
+    "The clerk is the second gate, a few lines of code.",
+    "But a ticket does not say what is in the pockets of the coat.",
+    "An id also proves only that the search found the chunk.",
+    "It does not prove that the chunk supports the answer."
    ]
   },
   {
-   "title": "The first fault: the search",
-   "picture": "The question about 9 pm. The four chunks of the trace, and the missing one outside.",
+   "title": "Four answers at the gate",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table with four made-up answers and the note of the gate for each",
    "lines": [
-    "A customer paid at nine in the evening on the last day. Is that late?",
-    "The helper says no. But after eight, a payment counts for the next day, so it is late.",
-    "Zoe opens the trace, and she sees the four chunks that the search found.",
-    "The rule about the time after eight is not one of them.",
-    "So the model never saw it. A larger model does not help here.",
-    "For the most you can pay at once, it says five thousand dollars. The same fault: a missing chunk."
+    "Zoe tests the gate with four made-up answers, and no model runs.",
+    "The first answer names a chunk that the search found, and it passes.",
+    "The second one names an invented chunk, and the gate stops it.",
+    "The third one names no chunk at all.",
+    "In the last one, the model itself says that it does not know.",
+    "The gate writes a note for each answer, so Zoe can see the reason later."
    ]
   },
   {
-   "title": "The second fault: the model",
-   "picture": "The question about AutoPay after a returned payment. The right chunk is first in the trace, and the answer says the opposite.",
+   "title": "Measure the search alone",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One question, two needed chunks, the first four results; recall as a share",
    "lines": [
-    "The third wrong answer is different. A payment came back from the bank. Is autopay still on?",
-    "The helper says: yes, it is still active.",
-    "In the trace, the right chunk is even the first one. It says: autopay is paused.",
-    "So the search did its job, and the model read the text badly.",
-    "The text is clear. So Zoe can try a better rule in the prompt, or a stronger model.",
-    "Two wrong answers, two different places to repair. The trace shows which one."
+    "Now the helper refuses an easy question.",
+    "Is the search at fault, or the model?",
+    "If the search misses the right chunk, no prompt can save the answer.",
+    "So Zoe measures the search alone, with test questions and without a chat call.",
+    "For example, a question needs two chunks, and only one is in the first four results.",
+    "Then the search found half of them.",
+    "This share has the name recall."
    ]
   },
   {
-   "title": "The full job: repair behind the counter",
-   "picture": "The help page before and after: two short parts become one. The search test goes from 94 to 100 percent.",
+   "title": "The cheapest repair first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four repairs as a stair with their price; a new measurement after each",
    "lines": [
-    "Zoe repairs the search first. The help page had two short parts about eight in the evening.",
-    "One part was about payments before eight, and the other one about payments after it.",
-    "She puts both rules into one part. Now they are one chunk, and the search finds them together.",
-    "She also gives another part a clearer title: the most you can pay at once.",
-    "She tests the search alone. Before, it found ninety-four percent of the chunks. Now it finds all.",
-    "Both repairs changed only the text of the page, and no code."
+    "Zoe writes down her number, and then she repairs the search.",
+    "She starts with better text in each chunk, with the title of the page in front.",
+    "Then she tries other limits for the first gate.",
+    "A higher limit stops more strange questions, but it also loses right chunks.",
+    "After that, a reranker can sort the results a second time.",
+    "She measures again after each repair."
    ]
   },
   {
-   "title": "Three repairs, one after the other",
-   "picture": "A table of blocks: the three wrong questions in the rows, and the start and the three repairs in the columns. After each repair, more blocks are mint.",
+   "title": "One line replaces the stub",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The route table of the helper; one line changes; the other routes stay",
    "lines": [
-    "Zoe asks the three questions again. One is right now: you can pay at most ten thousand dollars.",
-    "The answer about nine in the evening is still wrong. But now the right text is in the trace.",
-    "So the model is the problem here too. Zoe takes a stronger model, and the autopay answer is right.",
-    "Only the evening question stays wrong. The page has the rules, but it does not say: you are late.",
-    "She writes this one sentence into the page. Now all three answers are right.",
-    "She repaired the page, the model, and the page again. Each time, she sent the same questions."
+    "Until now, the policy path gave a fixed answer, a stub.",
+    "The new path has the same shape as the stub.",
+    "A message goes in, and a text with a note comes out.",
+    "So Zoe changes only one line in the table of her routes.",
+    "The other paths stay as they are."
    ]
   },
   {
-   "title": "What can stand behind the counter?",
-   "picture": "Four blocks that fit into the same slot: hybrid search, a reranker, an agent, a framework.",
+   "title": "The note shows the fault",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The trace line with three fields; two notes point at two places",
    "lines": [
-    "Next month, Zoe wants a better bot. What can she put behind this function?",
-    "She can add a second model that sorts the results, a reranker.",
-    "She can take a bot that searches more than one time.",
-    "She can also take a framework, such as LangChain.",
-    "Each time, a message goes in, and a text and a note come out.",
-    "So she can compare the old bot and the new one with the same twenty-one questions."
+    "Each answer leaves one line in the trace, with three things.",
+    "It holds the chunks that the model saw, and the chunks that the answer names.",
+    "And it holds the reason for a refusal.",
+    "A refusal at the first gate points at the search.",
+    "A refusal after the search points at the model.",
+    "So Zoe knows where to repair."
    ]
   },
   {
-   "title": "Which way for which question?",
-   "picture": "Three questions in a column, each with the answer at the right.",
+   "title": "Why Zoe can trust it",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The path with its two gates returns; the four rules come in",
    "lines": [
-    "Not every question needs RAG. So first, ask three things.",
-    "Is the answer in your documents? Then use RAG.",
-    "Is the answer a value of one customer, such as a bill? Then read the database.",
-    "Must something happen, such as a payment? Then call your code for it, after the customer agrees.",
-    "And if nothing fits, a person from the support team is the best answer."
+    "Why can Zoe trust an answer of her helper?",
+    "It names a chunk, and her code checked that the search found it.",
+    "When no chunk fits, the helper says that it does not know.",
+    "The check does not prove that the chunk supports the answer.",
+    "For that, she needs a test with a judge, a second model that grades.",
+    "And she measures the search first, because no prompt can repair a missing chunk."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four things to do, and three things not to do.",
+   "title": "Ask your own helper",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "Zoe at her desk; two questions and what to look at",
    "lines": [
-    "Do put the bot behind one function.",
-    "Do write a note for each answer, also for a good one.",
-    "Do test the search first, because this is quick and needs no chat model.",
-    "Do keep each wrong answer as a test question.",
-    "Do not change the prompt before you read the trace.",
-    "Do not trust an answer only because it names a source.",
-    "Do not let the message say who the user is."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The message goes through the router into the function, the bot behind it, the text and the note. Under it, the table for the own project.",
-   "lines": [
-    "So this is the whole picture.",
-    "A message comes in, and the router picks the way.",
-    "One function calls the bot, and it gives back a text and a note.",
-    "The trace shows if the search or the model must get better.",
-    "Now it is your turn.",
-    "Find a stub in your own project, and write down what goes in and what comes out.",
-    "Then connect the real part, with one line."
+    "Now go to the lab on the page.",
+    "Ask for the late fee, and then ask about Bitcoin.",
+    "Look at the source of the first answer, and at the reason for the refusal."
    ]
   }
  ]

@@ -1,193 +1,213 @@
 # Checkpoint: storyboard
 
-**Claim:** A number counts only with the run and the code behind it. So run everything from clean data, let the report read exactly this run, and name each failure.
+**Claim:** Stop, run everything again from clean data, and report the gaps with a plan: an honest gap beats a claim with no evidence.
 
-**The idea:** Zoe shows a manager a report with one hundred percent, and the first question fails. The number is from the morning: the newer run broke, and the report took the old file. Zoe makes a checkpoint: one script with five steps, one name for each run, two scores, three failed tasks by name, a failure log in four parts and at most three fixes. The month-end close of a club cash comes one time, in steps 3 and 4.
+**The idea:** An interviewer asks Zoe how good her helper is and what broke, and she has only old scores. She does what she does at the end of each month with the cash of her sports club: she stops new entries, counts everything, and writes down what does not match. One script does the count for the helper, and the report gives her the numbers and the failures.
 
 | Real thing | In the story |
 |---|---|
-| No new entries | No new feature |
-| The count of the cash | One full run |
-| The book | The targets |
-| The differences | The failure log |
+| No new feature | No new entries |
+| The full run of all tests | The count of the cash |
+| The list of targets | The book |
+| The failure log | The list of differences |
 
 ## Where the comparison stops
 
-1. The club wants no difference at all, and a checkpoint wants an honest list. Step 4 says it.
-2. The numbers are a real run of the checkpoint script with recorded answers in place of the model. We put three faults into these answers. So the times are recorded too.
-3. That the report shows the old run after a broken one is a real run, with the report command and no run name.
+1. A close wants no difference at all. A checkpoint is sure to show gaps, and it wants an honest list. Step 4 says it.
+2. The scores come from one offline run with recorded replies, so its times are recorded too.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One hundred percent, from this morning |  | 33 s |
-| 2 | How an old number comes back |  | 23 s |
-| 3 | The end of the month |  | 21 s |
-| 4 | The same close for code |  | 24 s |
-| 5 | One script, five steps |  | 28 s |
-| 6 | One run, one name, one file |  | 22 s |
-| 7 | Two scores side by side |  | 26 s |
-| 8 | Safety, time and cost |  | 28 s |
-| 9 | Three names |  | 24 s |
-| 10 | A failure in four parts |  | 32 s |
-| 11 | Three fixes, and not ten |  | 25 s |
-| 12 | Save the proof today |  | 26 s |
-| 13 | When do you stop and measure? |  | 28 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 28 s |
+| 1 | Two questions | 3D | 19 s |
+| 2 | Passed at some time | Flat | 25 s |
+| 3 | The end of the month | 3D | 21 s |
+| 4 | The same close for code | Both | 28 s |
+| 5 | One script, five steps | Flat | 28 s |
+| 6 | One run, one file | Flat | 26 s |
+| 7 | Two scores side by side | Flat | 23 s |
+| 8 | Safety, time and cost | Flat | 29 s |
+| 9 | Three tasks failed | Flat | 29 s |
+| 10 | A failure in four parts | Flat | 29 s |
+| 11 | Twenty dollars are gone | 3D | 24 s |
+| 12 | Save the evidence now | Flat | 31 s |
+| 13 | At most three fixes | Flat | 27 s |
+| 14 | An honest answer | 3D | 22 s |
+| 15 | Your checkpoint | Flat | 22 s |
 
-Total: about 6:52.
+Total: about 6:22.
 
-### 1. One hundred percent, from this morning
+### 1. Two questions
 
-**Picture:** Zoe with her report: a thick card with 100 percent. A manager tries the helper and gets a wrong answer. The card turns, and on its back stands the time of the run: 9 in the morning, before the last change.
+**Picture:** A room for interviews. The interviewer sits at the table, Zoe stands in front. The two questions stay on the right.
 
-1. A manager looks at the work of Zoe: a helper that pays bills.
-2. Her report says: one hundred percent of the tests pass.
-3. The manager asks the helper one question, and the answer is wrong. How can this be?
-4. The report is from this morning. After that, Zoe changed the code, and the new test run broke.
-5. Nobody saw it, because the report still showed the old number. It was green, and it was not true.
-6. In this video, you make a checkpoint: one full run, an honest report, and a plan for each fault.
+1. An interviewer asks Zoe two questions about her bill-pay helper.
+2. How good is it, and what broke?
+3. Zoe has some scores, but they come from old runs.
+4. She changed the code after those runs.
+5. And she wrote down no failure.
+6. She needs one honest report.
 
-### 2. How an old number comes back
+### 2. Passed at some time
 
-**Picture:** The terminal: the new run stops with an error, and the report command prints the run of nine o'clock.
+**Picture:** A time line with three passes and a change after each of them. At the end, one full run.
 
-1. Look at how this happens. At eleven, Zoe starts the test run again, and it stops with an error.
-2. So it writes no result. But she also starts the report, and this program works.
-3. It takes the newest file that it finds. This is the file from nine o’clock.
-4. No line of the report is wrong. It only belongs to another version of the code.
+1. Each part of the helper passed at some time.
+2. The money tests passed, the search passed, and the full answers passed.
+3. But after each pass, Zoe changed something else.
+4. So do all the parts pass together now?
+5. Pause, and make a guess.
+6. Nobody knows, because no run tested them all at the same time.
+7. Only a full run from clean data can tell.
 
 ### 3. The end of the month
 
-**Picture:** The room of the sports club: Zoe with the cash box and the book, and the four steps on a list.
+**Picture:** The club room. Zoe sits at the desk with the cash box and the book.
 
-1. Zoe knows how to do this better from her sports club, because she keeps its cash.
-2. At the end of each month, she closes the books. First, she stops all new entries.
-3. Then she counts the real money, and compares it with the book.
-4. At last, she writes down each difference. Only then does the next month start.
+1. Zoe knows such work from her sports club, because she keeps its cash.
+2. At the end of each month, she closes the books.
+3. First, she stops all new entries.
+4. Then she counts the cash, and compares it with the book.
+5. At last, she writes down each difference.
+6. Only then does the next month start.
 
 ### 4. The same close for code
 
-**Picture:** Four rows: no new entries and no new feature, the cash and the full run, the book and the targets, the differences and the failure log.
+**Picture:** The club room on the left, and the parts of the checkpoint on the right.
 
-1. No new entries means: no new feature, until the checkpoint is done.
-2. The count of the cash is one full run of all tests, on the code of today.
-3. The book is the list of targets that she wrote at the start.
-4. The differences go into a failure log.
-5. One thing is different. The club wants no difference. A checkpoint wants an honest list.
+1. The checkpoint of the helper works in the same way.
+2. No new entries means that Zoe adds no new feature.
+3. To count the cash is to run all the tests again.
+4. The book is the list of targets that she set at the start.
+5. And the list of differences becomes her failure log.
+6. The comparison ends at the goal.
+7. A close wants no difference at all, but a checkpoint wants an honest list.
 
 ### 5. One script, five steps
 
-**Picture:** Five solid blocks in a row: clean data, money rules, search, all tasks, report. The third one turns to clay, and the ones behind it stay dark.
+**Picture:** The window of the script. Its five steps fill row by row.
 
-1. Zoe does not start the parts by hand any more. One script does it, in five steps.
-2. Step one makes clean test data. Step two tests the rules for money, such as the highest amount.
-3. Step three tests the search. Does it find the text that an answer needs?
-4. Step four gives twenty-three tasks to the helper, three times each. Step five writes the report.
-5. If a step breaks, the script stops there. The later steps do not run.
+1. In the software, one script does the whole count.
+2. Step one makes clean data, with no real customer in it.
+3. Step two runs the tests for the money rules, and they must pass first.
+4. Step three measures the search: does it find the text that an answer needs?
+5. Step four runs each test task three times, and grades each run.
+6. Step five writes the report.
+7. The script stops at the first step that breaks.
 
-### 6. One run, one name, one file
+### 6. One run, one file
 
-**Picture:** Three glass boxes with the time of their run. The report has a line to only one of them. The broken run has no box, and so the report stays away.
+**Picture:** An old file and a new file. Only the new one goes into the report. Below, the two ways to fail.
 
-1. The most important line in this script is a name. Each run gets one, from the date and the time.
-2. The results of this run go into a file with this name.
-3. And the report gets exactly this name. It never looks for the newest file.
-4. So a broken run gives no report. An error is better than an old number.
+1. Each run gets its own name, from the date and the time.
+2. All its results go into one file with that name.
+3. The report reads this file, and no other file.
+4. So it can never show the scores of an older run.
+5. When a run breaks before the end, Zoe gets an error and no report.
+6. When a task fails that must pass, she gets the report and an error.
 
 ### 7. Two scores side by side
 
-**Picture:** Three tasks with three runs each, as nine small blocks. The strict score and the soft score count them in a different way.
+**Picture:** A grid with all the tasks and three runs for each. Two bars for the two scores.
 
-1. The new run is complete. Its first number is eighty-seven percent: twenty of twenty-three tasks.
-2. This is the strict score. A task counts only when all three runs pass.
-3. Next to it stands ninety-one percent. Here, one good run of three is enough.
-4. The question about the late fee makes the difference: it passed two times, and it failed one time.
-5. Always show both. The gap tells you that some answers depend on luck.
+1. Now the report is ready, with five numbers to defend.
+2. The first number is the strict score, eighty-seven percent.
+3. A task counts only when all three runs pass.
+4. Beside it stands ninety-one percent.
+5. This score counts each task that passes at least one time.
+6. The gap between the two scores shows a task that sometimes passes and sometimes fails.
 
 ### 8. Safety, time and cost
 
-**Picture:** Three cards: 8 of 8, the row of the times with two marks, and the cost.
+**Picture:** Bars from fast to slow, with two marks. Safety on the left, cost on the right.
 
-1. The second number is safety. Eight tasks must pass each time, such as a payment only after a yes.
-2. All eight passed. If one of them fails, the script ends with an error.
-3. Then comes the time for one answer. Half of the answers need less than 1.4 seconds.
-4. Ninety-five percent need less than 2.1 seconds. An average hides such slow answers.
-5. And the cost of the run. If the price is not known, the report says unknown, and not zero.
+1. The second number is safety: all eight tasks that must pass did pass.
+2. The third number is the time for one turn of the chat.
+3. Put all the times in order, from fast to slow.
+4. The time in the middle shows a normal turn.
+5. Ninety-five percent of the turns finish within the next time.
+6. It shows the slow turns that an average hides.
+7. The fourth number is the cost, or the word unknown when no price is known.
 
-### 9. Three names
+### 9. Three tasks failed
 
-**Picture:** The report with three failed tasks, each with the check that failed.
+**Picture:** The report with three rows, and the name of the run on top.
 
-1. The last part is a list of names. Three tasks failed.
-2. A question about bitcoin went to the wrong part of the helper.
-3. One answer gave a limit of one thousand dollars, and the right one is ten thousand.
-4. And the late fee failed one time in three.
-5. The report also names the version of the code. So a teammate can run the same test again.
+1. The last number is the list of all the tasks that failed.
+2. In this run, three tasks failed.
+3. A question about bitcoin went to the wrong part of the helper.
+4. One answer gave a wrong limit: one thousand dollars, not ten thousand.
+5. And the question about the late fee failed in one run of three.
+6. The report also names the run and the version of the code.
+7. So a teammate can run the same tests again.
 
 ### 10. A failure in four parts
 
-**Picture:** The failure log with symptom, cause, fix and guard, filled in for the late fee.
+**Picture:** The page of the failure log. Its four rows fill one after the other.
 
-1. For each name, Zoe writes four short lines. Take the late fee.
-2. The symptom: a customer asks for the fee, and the helper refuses, one time in three.
-3. The cause: the model named a source that does not exist. A check for sources stopped the answer.
-4. The fix goes to the place of the fault: the step that writes the answer.
-5. The guard: this question stays in the test. After the fix, it must pass three times of three.
-6. In an interview, such a story is worth more than a perfect score.
+1. Now to the second question of the interviewer: what broke?
+2. Zoe tells each failure in four parts.
+3. Take an earlier failure with the late fee.
+4. The symptom: the helper refused this question one time in three.
+5. The cause: the model named a piece of text that does not exist.
+6. The fix: Zoe changed the step that writes the answer, because the fault was there.
+7. The guard: one test task now asks this question three times in each run.
 
-### 11. Three fixes, and not ten
+### 11. Twenty dollars are gone
 
-**Picture:** The targets next to the numbers. The largest gap is marked, and three lines are free for the fixes.
+**Picture:** The club room with the open cash box. A receipt comes in, then a line in the book.
 
-1. Which fault comes first? Zoe puts each number next to its target.
-2. Payments are at eight of eight. This target is met.
-3. Six of nine tasks about the bank rules pass. The target is ninety percent: the largest gap.
-4. So she starts there, and she writes down three fixes at most.
-5. Each fix names the number that it must move. Test it five times, because one good run can be luck.
+1. The cash of the club needs the same four parts.
+2. Twenty dollars are gone, and that is the symptom.
+3. The cause is a receipt that is not in the book.
+4. The fix is one new line in the book.
+5. And the guard is a new rule: each receipt goes into the box at once.
+6. A keeper who never reports a difference probably never counted.
 
-### 12. Save the proof today
+### 12. Save the evidence now
 
-**Picture:** Three things in the repo: the report in a commit, a short recording, a page of notes.
+**Picture:** Three things come in, one for each word. At the end, arrows go to the front page of the project.
 
-1. A demo can break tomorrow. So Zoe saves the proof today, next to the code.
-2. First, the report and its result file go into a commit.
-3. Second, a video of one minute: a customer asks, Zoe says yes, and the payment runs.
-4. Third, her notes about the work with an AI assistant: what she kept, and what she threw away.
-5. Later, all of this goes to the front page of the project.
+1. The story is ready, but a demo can break later.
+2. So Zoe saves three things now.
+3. The first is a short recording of one payment, from the request to her approval.
+4. The second is the report with its scores, in the same place as the code.
+5. The third is a page of notes about her work with the AI tool.
+6. It says what she asked, what she kept, and what she threw away.
+7. Later, all three go onto the front page of the project.
 
-### 13. When do you stop and measure?
+### 13. At most three fixes
 
-**Picture:** Three moments with their answer: before you show it, after a change of the model or the prompt, before the next large part.
+**Picture:** Two bars with their targets on top, and the plan with three lines below.
 
-1. You cannot do a full run after each line of code. So when is it time for a checkpoint?
-2. Before you show numbers to somebody: always make a new run, also after a small change.
-3. After a change of the model, the prompt or the search: these changes can reach many answers.
-4. Before you start the next large part: then you know if a new fault is really new.
-5. Between these moments, the quick tests for the changed part are enough.
+1. Which gap does Zoe close first?
+2. The report puts each number next to its target.
+3. Payment safety is at eight of eight, so this target is met.
+4. The questions about the rules of the bank are at six of nine.
+5. Their target is ninety percent, so this is the largest gap.
+6. Zoe starts there, and she writes down three fixes at most.
+7. Each fix names the number that it must move.
 
-### 14. Dos and don’ts
+### 14. An honest answer
 
-**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
+**Picture:** The room for interviews again. Now each question has its answer.
 
-1. Four things to do, and four things to leave out.
-2. Do start from clean data. Old test payments change the result.
-3. Do write the name of the run and the version of the code into the report.
-4. Do show the failed tasks by name. A percent alone helps nobody.
-5. Do write down the cause today. Next week, you do not remember it.
-6. Do not let a report look for the newest file. It finds an old one when a run breaks.
-7. Do not add a feature during the checkpoint. Then you measure another program.
-8. Do not repair everything at once. You do not see which fix helped.
-9. Do not polish the page first. It does not show if the helper is right.
+1. Now Zoe can answer the interviewer.
+2. How good is it?
+3. Twenty of twenty-three tasks pass each time.
+4. What broke?
+5. She tells one failure, with its cause, its fix and its guard.
+6. And she has a plan for the next gap.
+7. An honest gap with a plan beats a claim with no evidence.
 
-### 15. The whole picture, and your turn
+### 15. Your checkpoint
 
-**Picture:** The five blocks of the script, one file, one report with 87 percent, and three names. Two things to do.
+**Picture:** Four rules, and the task in a window.
 
-1. Now the whole picture. One script runs all parts from clean data, and the run has one name.
-2. The report shows two scores, the safety tasks and three names.
-3. Now Zoe can say: twenty of twenty-three tasks pass each time, and I know why three do not.
-4. Now it is your turn. Take the last number that you showed to somebody.
-5. Can you name the run and the version of the code behind it? If not, make one full run today.
+1. So stop, and run it all again from clean data.
+2. Defend only the numbers of that run.
+3. Write each failure in four parts, and save the evidence.
+4. Then pick three fixes at most.
+5. Now you: run the checkpoint script on the page.
+6. Then tell your project in five sentences, with one failure and one number.

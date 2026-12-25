@@ -1,190 +1,225 @@
 # The Kotlin path: the same helper on the JVM: storyboard
 
-**Claim:** Give both versions the same tasks and compare what each one did. The check proves only the cases that are in it, so plant faults and add the cases that a new language breaks.
+**Claim:** Give both versions the same recorded inputs, and compare what they did, not what they said.
 
-**The idea:** An app moves from Python to Kotlin, and the new version sends one cent less. Zoe runs a parity check: the same 23 tasks for both versions, and four things to compare. A planted limit gives five differences. A planted cut of the cents gives none, because no task has such an amount. A new task with 19.99 finds it. The cheese shop comes one time, in steps 3 and 4.
+**The idea:** The team of an interviewer works on the JVM, so Zoe writes her helper again in Kotlin. Two programs side by side prove nothing. One shared set of tasks and recorded replies runs through both versions, and a script compares the sources, the decision, the rows and the checks.
 
 | Real thing | In the story |
 |---|---|
-| The two scales | The two versions |
-| A cheese | A task |
-| The number on the scale | What the helper did |
-| The color of the scale | The wording |
+| The first kitchen and the new kitchen | The Python version and the Kotlin version |
+| The recipe book and the order | The shared tasks and the recorded replies |
+| The plate | What the helper did: sources, decision, rows, checks |
+| What the cook says | The wording of the reply |
 
 ## Where the comparison stops
 
-1. A scale shows one number, and the helper leaves traces in many places. Step 4 says it.
-2. All runs of the parity check are real runs on copies of the lab, with recorded replies. The payments are not real money.
+1. An owner judges by taste, which is an opinion. The script compares exact names and rows.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One cent, and a late fee |  | 32 s |
-| 2 | Side by side is no proof |  | 27 s |
-| 3 | A new scale in the shop |  | 22 s |
-| 4 | Scale, cheese and number |  | 26 s |
-| 5 | One set of tasks for both |  | 27 s |
-| 6 | Compare what it did |  | 26 s |
-| 7 | The first run is green |  | 21 s |
-| 8 | Plant a fault on purpose |  | 22 s |
-| 9 | The one cent goes through |  | 29 s |
-| 10 | The small piece of cheese |  | 31 s |
-| 11 | What breaks in a new language |  | 22 s |
-| 12 | Two cases that no list shows |  | 27 s |
-| 13 | When do you compare two versions? |  | 23 s |
-| 14 | Dos and don’ts |  | 41 s |
-| 15 | The whole picture, and your turn |  | 24 s |
+| 1 | Can it run in Kotlin? | Flat | 18 s |
+| 2 | Exactly like the old one | Flat | 15 s |
+| 3 | What moves, and what stays | Flat | 19 s |
+| 4 | Side by side is no proof | Flat | 26 s |
+| 5 | A second kitchen | Two small kitchens side by side, each with a cook | 11 s |
+| 6 | Compare the plates | Two small kitchens side by side, each with a cook | 23 s |
+| 7 | Two kitchens, two versions | Two small kitchens side by side, each with a cook | 22 s |
+| 8 | The same words from the model | Flat | 26 s |
+| 9 | One set of test files | Flat | 21 s |
+| 10 | First job: the search | Flat | 25 s |
+| 11 | Second job: the money | Flat | 26 s |
+| 12 | A workflow waits for a person | Flat | 24 s |
+| 13 | Silence never approves | Flat | 29 s |
+| 14 | One script compares both | Flat | 21 s |
+| 15 | The planted bug | Flat | 28 s |
+| 16 | Four rules | Flat | 23 s |
+| 17 | Your turn | Flat | 11 s |
 
-Total: about 6:42.
+Total: about 6:08.
 
-### 1. One cent, and a late fee
+### 1. Can it run in Kotlin?
 
-**Picture:** A customer pays 19.99. The old app and the new app stand side by side as two machines. The old one sends 19.99, the new one 19.98. One cent stays on the bill, and a late fee falls on it.
+**Picture:** Zoe and the interviewer; the helper in Python; the platform of the team
 
-1. A customer pays the last part of a bill in your app: nineteen dollars and ninety-nine cents.
-2. Last week, your team moved this app from Python to Kotlin. All tests were green.
-3. But the new version sends one cent less. So the bill stays open.
-4. Nobody sees this cent. Then a late fee comes: thirty dollars.
-5. The old version did not do this. How do you find such a fault before the customer does?
-6. In this video, you put an app into Kotlin, and you test if both versions do the same.
+1. Zoe shows her helper in an interview.
+2. It answers questions about bills, and it prepares payments.
+3. It is written in Python.
+4. The interviewer likes it, but the team works on the JVM, the platform of Java and Kotlin.
+5. Can the helper run there?
 
-### 2. Side by side is no proof
+### 2. Exactly like the old one
 
-**Picture:** Two editors: the same rule in Python and in Kotlin. Then the same input for both, and two results.
+**Picture:** The old and the new version; the same payment; the open question
 
-1. Zoe has a helper for bills. It answers questions and prepares payments. Its language is Python.
-2. Her new team runs all services on the JVM, the platform of Java and Kotlin. So she writes it new.
-3. First she reads the two programs side by side. The code looks different, but that says nothing.
-4. What counts is what each version does with the same input.
-5. Such a test is a parity check. Parity means: both sides are equal.
+1. Zoe can write it again in Kotlin.
+2. But the helper handles money.
+3. The new version must pay and refuse exactly like the old one.
+4. How does she prove that?
+5. Keep that question in mind.
 
-### 3. A new scale in the shop
+### 3. What moves, and what stays
 
-**Picture:** The cheese shop: the old scale and the new scale, a large cheese on both, then a small piece.
+**Picture:** The path of a message through the service; the training of models stays in Python
 
-1. Peter sells cheese, and he buys a new scale. Can he trust it?
-2. He puts the same cheese on the old scale and on the new one. Both show five hundred.
-3. Then he takes a small piece. The old scale shows twenty, and the new one nineteen.
-4. The large cheese did not show this fault. Only the small piece did.
+1. Zoe writes the helper again.
+2. The rules are short.
+3. A guard checks each message, and a router chooses where it goes.
+4. A person approves each payment.
+5. Only the service moves to Kotlin.
+6. The training of models stays in Python, because the service only calls a model.
 
-### 4. Scale, cheese and number
+### 4. Side by side is no proof
 
-**Picture:** Four rows: scales and versions, cheese and task, number and result, look and wording.
+**Picture:** The same rule in two languages; then one test that feeds both versions
 
-1. The two scales are the two versions of the helper.
-2. A cheese is a task. Each version gets the same tasks.
-3. The number on the scale is what the helper did, for example one payment.
-4. The color of the scale is not important. For the helper, this is the choice of words in an answer.
-5. One thing is different. A scale shows one number, and the helper leaves traces in many places.
+1. Now Zoe has two versions.
+2. She can put both programs side by side and compare them line by line.
+3. But that proves nothing, because two languages do the same work in different ways.
+4. So she needs a test.
+5. It gives both versions the same inputs, and it compares what each one did.
+6. Two programs side by side are no proof.
+7. A shared test is a proof.
 
-### 5. One set of tasks for both
+### 5. A second kitchen
 
-**Picture:** A 3D diagram: the shared files in the middle, the Python version at the left, the Kotlin version at the right.
+**Picture:** The kitchen that exists; then the new kitchen; the owner between them
 
-1. Zoe has twenty-three tasks from the Python version, for example: pay my water bill.
-2. She also has recorded replies. These are answers that the AI model gave earlier.
-3. Both versions play these replies back. So both get the same words, with no model and no key.
-4. Do not copy these files into the new project. One day, somebody repairs only one copy.
-5. Then the versions run different tests, and nobody sees it. So both read the same files.
+1. A restaurant opens a second kitchen in another street.
+2. The guests want the same meals from both kitchens.
+3. So how can the owner check the new one?
 
-### 6. Compare what it did
+### 6. Compare the plates
 
-**Picture:** One task, and the four traces of both versions: sources, decision, rows, checks. The wording is outside.
+**Picture:** One recipe book and one order go to both cooks; two plates; what each cook says
 
-1. For each task, a script compares four things.
-2. Which sources does the answer name? What did the helper decide: answer, refuse, or ask a person?
-3. Which rows are in the database after it, for example one payment? And which checks pass?
-4. It does not compare the words. Both versions can refuse the same thing in different words.
-5. If you compare words, the check fails for no reason. Soon nobody looks at it any more.
+1. The owner gives both cooks the same recipe book and the same order.
+2. Each cook works in a different way, and that is fine.
+3. Then the owner puts the two plates side by side.
+4. One cook talks a lot about the soup, and the other one says one word.
+5. The owner does not compare the words.
+6. Only the plates count.
 
-### 7. The first run is green
+### 7. Two kitchens, two versions
 
-**Picture:** The terminal with the real output of the parity check: 23 of 23.
+**Picture:** Kitchens to versions; book and order to test files; plate to the result; the limit
 
-1. Zoe starts the script. It copies each version, with the shared files, into a clean folder.
-2. Then it runs all tasks on both versions, each one with fresh data.
-3. After some minutes, she reads: twenty-three of twenty-three tasks are the same.
-4. Good. But can this check find a fault at all? A test that never fails proves nothing.
+1. The two kitchens are the Python version and the Kotlin version.
+2. The recipe book and the order are the test files.
+3. The plate is what the helper did, for example one payment.
+4. But the owner judges by taste, and taste is an opinion.
+5. Zoe compares exact names and exact rows, so one wrong cent is a failure.
 
-### 8. Plant a fault on purpose
+### 8. The same words from the model
 
-**Picture:** The editor with the changed limit, and the terminal with the five tasks that differ.
+**Picture:** Twenty-three tasks and the recorded replies go to both versions; no model, no key, no network
 
-1. So she plants a fault. The helper answers only if it finds a text that is close to the question.
-2. The limit is zero point one, out of one. In Kotlin, she makes it zero point five.
-3. Now five tasks are different, and the script names each one.
-4. Python answers, and Kotlin refuses. The check works, and she takes the fault out again.
+1. Both versions need the same test.
+2. Zoe has twenty-three tasks from the Python version, and each task says what it checks.
+3. She also has a file with recorded replies.
+4. These are answers that a model gave earlier.
+5. The Kotlin version plays these recorded replies back.
+6. So the test needs no model, no key and no network.
+7. And both versions get exactly the same words from the model.
 
-### 9. The one cent goes through
+### 9. One set of test files
 
-**Picture:** The editor with the cut of the cents, and the terminal: still 23 of 23.
+**Picture:** A copy that drifts; then one folder that both versions read
 
-1. Then she plants a second fault, the one from the start: one line that makes cents out of dollars.
-2. A computer cannot store nineteen point nine nine exactly. Times one hundred, it is a little less.
-3. The right code takes the nearest cent. The wrong code cuts the end off, and one cent is gone.
-4. The script runs again, and it says: twenty-three of twenty-three are the same.
-5. The fault is there, the check is green, and the customer pays the late fee.
+1. Zoe can copy the files into the Kotlin project.
+2. But a copy changes over time.
+3. Somebody corrects a task in one place and forgets the other.
+4. Then the two versions run different tests, and nobody sees it.
+5. So the Kotlin version reads the original files.
+6. Keep one set of test files, and copy none.
 
-### 10. The small piece of cheese
+### 10. First job: the search
 
-**Picture:** The two payment tasks with round amounts, then the new task with 19.99, and the terminal with the difference.
+**Picture:** The policy texts by closeness; four are found; two gates refuse
 
-1. Why? The tasks pay only forty dollars, or a full bill. There, both codes give the same cents.
-2. This is the large cheese of Peter. It cannot show a small fault.
-3. So Zoe adds one task: pay nineteen dollars and ninety-nine cents.
-4. Now one task differs. Python saved one thousand nine hundred ninety-nine cents, Kotlin one less.
-5. Which one is right? The check does not know. Zoe reads the task, and Python is right.
-6. And remember: a parity check proves only the cases that you put into it.
+1. The Kotlin helper needs a place for its data.
+2. One Postgres database does two jobs.
+3. The first job is search.
+4. The database holds the policy texts, and it finds the four that are closest to the question.
+5. If even the best text is not close enough, the helper refuses to answer.
+6. It also refuses an answer that names a source which the search did not find.
 
-### 11. What breaks in a new language
+### 11. Second job: the money
 
-**Picture:** Three cards: money, dates, and a number that was tuned for one side.
+**Picture:** Two requests for one bill; the lock; the second one waits
 
-1. So which cases do you add? Take the places where two languages or two databases are different.
-2. Money: take amounts that are not round, such as one dollar and thirteen cents.
-3. Dates: take the last day of a month, and a customer in another time zone.
-4. And look at tuned numbers. A limit that fits one AI model does not fit another one.
+1. The second job is money.
+2. The payments are in the same database.
+3. Sometimes two requests want to pay the same bill at the same moment.
+4. Then the database locks that one bill, and the second request must wait.
+5. The Python version uses a simpler database, and that one locks all writes at the same time.
+6. One database can do the search and hold the payments, if a lock protects each bill.
 
-### 12. Two cases that no list shows
+### 12. A workflow waits for a person
 
-**Picture:** Left: two taps on one bill, with a lock. Right: a clock of 15 minutes, and nobody answers.
+**Picture:** A payment request starts a workflow; it waits; yes pays, no pays nothing
 
-1. The task list runs one task after the other. So two cases need their own tests.
-2. First, two taps come at the same moment. The database locks the bill, and it is paid only once.
-3. Second, a person must approve a payment, and nobody answers.
-4. After fifteen minutes, the request must end, and no money moves.
-5. Silence is never a yes. The old version has this rule, so the new one needs a test for it.
+1. A person must approve each payment, and that person can be away.
+2. So something must wait for them.
+3. In Kotlin, each payment request starts a workflow in Temporal.
+4. Temporal is a tool that runs a function to its end, also through a crash and a long wait.
+5. If the person approves, the workflow pays one time.
+6. If the person says no, it pays nothing.
 
-### 13. When do you compare two versions?
+### 13. Silence never approves
 
-**Picture:** Three questions and their answers.
+**Picture:** The clock runs to fifteen minutes; the request expires; a second tap; the record
 
-1. This check is not only for a new language. When do you use it?
-2. Do you change the language, the database or a library? Then use it. The app must work as before.
-3. Do you change the AI model? Then the words change. Test the quality, with real answers.
-4. Is it a new feature? Then the old version has no answer for it. Write normal tests.
+1. Pause, and make a guess.
+2. What happens when nobody answers for fifteen minutes?
+3. The request expires, and no money moves.
+4. The person must say yes.
+5. No answer is never a yes.
+6. Each step can also run again safely.
+7. A second tap on the button does not pay a second time.
+8. And each step leaves a record with ids and counts, but never with the text of the message.
+9. Silence never approves.
 
-### 14. Dos and don’ts
+### 14. One script compares both
 
-**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
+**Picture:** Clean folders; twenty-three tasks on both; four things compared
 
-1. Four things to do, and four things to leave out.
-2. Do give both versions the same files. A copy gets old.
-3. Do compare decisions and rows. The customer feels these.
-4. Do plant a fault, and look if the check finds it.
-5. Do add amounts that are not round, dates at the end of a month, and two taps.
-6. Do not compare the words. Two good answers can use different words.
-7. Do not trust green tests of the new version alone. They do not know the old one.
-8. Do not take silence as a yes. No answer moves no money.
-9. Do not move all users at once. Start with a few, and keep the old version ready.
+1. Now the interviewer asks for the proof.
+2. Zoe starts one script.
+3. The script copies each version into its own clean folder, so a missing file shows up at once.
+4. Then it runs all twenty-three tasks on both versions.
+5. It compares four things: the sources, the decision, the rows in the database, and the checks.
 
-### 15. The whole picture, and your turn
+### 15. The planted bug
 
-**Picture:** The 3D diagram: shared tasks, two versions, four traces, one result. Two things to do.
+**Picture:** Two different sentences are fine; twenty-three the same; then five are different
 
-1. Now the whole picture. One set of tasks goes into both versions.
-2. A script compares what each one did, and not what it said.
-3. A planted fault shows that the check works. New cases show what it did not see before.
-4. Now it is your turn. Take a function in your project that works with money.
-5. Give it nineteen point nine nine, and look at the cents.
+1. It does not compare the words.
+2. Both versions can block the same bad message, with a different sentence.
+3. That is correct.
+4. All twenty-three tasks give the same result.
+5. To test the script itself, we planted a bug in the Kotlin version.
+6. We changed the limit for a close text.
+7. Then five tasks were different, and the script named each difference.
+8. Compare what the helper did, and let the words differ.
+
+### 16. Four rules
+
+**Picture:** The answer of Zoe and the four rules
+
+1. How does Zoe prove that both versions are the same?
+2. She gives them the same inputs, and she compares what each one did.
+3. Remember four rules.
+4. Move the service, and keep the training in Python.
+5. Read one set of test files, and copy none.
+6. Never take silence as an approval.
+7. And compare decisions and rows, but not words.
+
+### 17. Your turn
+
+**Picture:** The task: plant the bug, compare, read, remove
+
+1. Now go to the task on the page.
+2. Plant the bug in the Kotlin version, run the comparison, and read which tasks differ.
+3. Then remove the bug.

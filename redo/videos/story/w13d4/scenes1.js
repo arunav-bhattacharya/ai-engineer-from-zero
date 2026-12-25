@@ -1,90 +1,78 @@
-/* Steps 2 to 8: the page on GitHub, five questions, the board at the door (one time), the names, the first screen, a number alone, four things beside it.
-   11 of 12 = 92%, 10 of 12 = 83%, 1 of 23 = 4 points: calculated. */
+/* Steps 1 to 8: one minute for the page, the order of the questions, the numbers. */
 (function () {
-  var k = KIT, S = k.S, t = k.g, h = k.h, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd, KA = k.CAST.Kate, ZO = k.CAST.Zoe;
-  var man = function (who, x, y, z, name, o) { return part(k.halo(x, y, 26 * z, 11 * z) + k.draw('Figure', x, y, z, who) + label(x, y + 34, name), o); };
+  var k = KIT, S = k.S, t = k.h, C = t.C, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, part = k.part, KP = t.KP, KA = k.CAST.Kate, ZO = k.CAST.Zoe;
 
-  // step 2: the page on GitHub as it is
+  S[1] = function () {
+    var s = '', X = 262, V = 400;
+    s += t.person(KA, 160, 400, 2.1, { on: 0, now: ['1@kate', '3@run'] }, { pose: 'phone' }, 'Kate') + t.card(96, 508, 566, ['Kate looks for a person', 'who can build helpers with language models'], { on: 0, now: [1] }, C.blue);
+    s += t.win(X, 104, V, 366, 'The repo of Zoe', 'code', { on: 2, now: ['2@repo'], wait: '@opens' }) + t.clock(160, 168, 40, .02, { on: 2, off: 4, now: ['2@minute'], wait: '@one' });
+    [['README.md', C.navy], ['The code', C.grey], ['The tests', C.grey], ['The live demo', C.grey]].forEach(function (q, i) { s += t.srow(X, 218 + i * 62, V, q[1], q[0], { on: 2, now: i ? (i === 1 ? ['3@run', '3@read'] : []) : ['4@page'], wait: '@opens' }) + (i ? t.txt(X + V - 24, 218 + i * 62, 'closed', { on: 3, wait: '@not' }, { a: 'end', s: 'fill:#6B7690' }) : ''); });
+    s += t.paper(724, 104, 460, 480, 'One page: the README', NAVY, { on: 4, now: ['4@page'], wait: '@reads' }) + t.ar('M672,210 H704', [716, 210], { on: 4, wait: '@reads' }) + t.clock(160, 168, 40, .5, { on: 4, wait: 0 });
+    s += part(k.text(954, 390, '?', { a: 'middle', s: 'font-size:150px;font-weight:700;fill:#8DA3C4' }), KP({ on: 5, now: ['5@what'], wait: '@what' })) + t.tag('What must a stranger find?', 954, 500, { on: 5, now: [5, 6], wait: '@stranger' });
+    return { s: s };
+  };
+
   S[2] = function () {
-    var s = man(ZO, 170, 268, 1.6, 'Zoe', { on: 0, now: ['1@zoe'] }) + man(KA, 170, 540, 1.6, 'Kate', { on: 3, now: ['3@kate', '5@kate'], wait: '@kate' });
-    s += t.paper(300, 106, 420, 480, 'zoe / bill-helper', NAVY, { on: 1, now: ['4@github'], wait: '@helper' });
-    ['helper', 'evals', 'README.md'].forEach(function (q, i) { s += t.row(300, 196 + i * 46, 420, q, '', { on: 1, now: i === 2 ? ['4@readme'] : ['4@files'], wait: '@built' }); });
-    s += part('<rect class="hl" x="314" y="330" width="392" height="240" rx="12"/><rect x="320" y="336" width="380" height="228" rx="10" fill="#fff" stroke="#C9D3E6" stroke-width="1.6"/>' + text(344, 380, 'README', B) + text(344, 428, 'Accuracy: 92%'), KP({ on: 1, now: ['4@directly', '5@this'], wait: '@months' }));
-    s += t.duo(752, 106, 432, 'Answers, and prepares payments', 'It has tests, and it asks first', { on: 2, now: ['2@answers', '2@asks'], wait: '@answers' }, '#7FA487', 0, { on: 2, wait: '@tests' });
-    s += t.duo(752, 222, 432, 'Kate knows nothing of this', 'The first page does not say it', { on: 3, now: ['3@nothing'], wait: '@nothing' }, RED, t.BAD, { on: 3, wait: '@page' });
-    s += t.duo(752, 338, 432, 'Directly under the files', 'GitHub shows the README there', { on: 4, now: ['4@directly'], wait: '@directly' }, '#8DA3C4', 0, { on: 4, wait: '@files' });
-    s += t.duo(752, 454, 432, 'For Kate, this page', 'is the project', { on: 5, now: ['5@project'], wait: '@kate' }, NAVY, 0, { on: 5, wait: '@project' });
-    return { s: s, dy: 0 };
+    var s = '', X = 256, V = 400;
+    s += t.person(ZO, 160, 330, 2.1, { on: 0, now: ['1@zoe'] }, { pose: 'stand' }, 'Zoe') + t.paper(X, 104, V, 366, 'The helper of Zoe', C.olive, { on: 0, now: ['1@helper'] });
+    [['Questions about bills', 1, '@answers'], ['Prepares payments', 1, '@payments'], ['Tests', 2, '@tests'], ['Guards', 2, '@guards'], ['Traces', 2, '@traces']].forEach(function (q, i) { s += t.srow(X, 210 + i * 54, V, 'ok', q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }); });
+    s += t.paper(740, 104, 300, 200, 'The first page', RED(), { on: 3, now: ['3@page'], wait: '@if' }) + t.srow(740, 226, 300, 'bad', 'No word about it', { on: 3, now: ['3@say'], wait: '@not' }) + t.person(KA, 1116, 330, 2.1, { on: 0, now: ['3@kate'] }, { pose: 'phone', flip: 1 }, 'Kate') + t.tag('She does not know it', 960, 440, { on: 3, now: ['3@know'], wait: '@kate' });
+    s += t.paper(96, 510, 1088, 124, 'The test of the page', NAVY, { on: 4, now: ['4@test'], wait: '@test' }) + t.bar(124, 582, 620, 30, C.blue, { on: 5, wait: '@judge' }) + t.txt(764, 605, 'She can judge it in about 60 seconds', { on: 5, wait: '@judge' }, B);
+    return { s: s };
   };
+  function RED() { return C.red; }
 
-  // step 3: five questions and the part of the page for each one
   S[3] = function () {
-    var X = 96, W = 1088, CC = [X + 30, X + 440, X + 760], s = '';
-    s += t.grid(X, 110, W, 54, 84, CC, [['The question of the reader', { on: 1, wait: '@questions' }], ['The part of the page', { on: 1, wait: '@order' }], ['An example', { on: 1, wait: '@order' }]], [
-      [['1. What is it?', { on: 2, now: ['2@what'], wait: '@what' }, B, 370], ['One sentence', { on: 2, now: ['2@sentence'], wait: '@one' }], ['All data is fake', { on: 2, wait: '@fake' }]],
-      [['2. Does it work?', { on: 3, now: ['3@work'], wait: 0 }, B, 370], ['A short film', { on: 3, now: ['3@film'], wait: '@film' }], ['A payment that waits', { on: 3, wait: '@screen' }]],
-      [['3. How good is it?', { on: 4, now: ['4@good'], wait: 0 }, B, 370], ['Results', { on: 4, now: ['4@table'], wait: '@table' }], ['23 tasks, 3 runs each', { on: 4, wait: '@results' }]],
-      [['4. Can I run it?', { on: 5, now: ['5@run'], wait: 0 }, B, 370], ['The commands', { on: 5, now: ['5@commands'], wait: '@commands' }], ['Tested, with a date', { on: 5, wait: '@tested' }]],
-      [['5. Where does it fail?', { on: 6, now: ['6@fail'], wait: '@where' }, B, 370], ['Known limits', { on: 6, now: ['6@limits'], wait: '@list' }], ['One message that breaks it', { on: 6, wait: '@limits' }]]], { on: 0 });
-    return { s: s, dy: 20 };
+    var s = '', X = 730, V = 454;
+    s += t.street({ on: 0 }) + t.eat({ on: 0, now: ['1@restaurants', '3@kitchen'] }) + t.put(t.R, 'DoorBoard', 100, -8, { on: 0, now: ['2@board', '4@board', '6@board'] }) + t.who(t.R, 78, -44, KA, { on: 0, now: ['1@kate', '2@stands'] }, { pose: 'stand', flip: 0 });
+    s += t.tag('Kate', 300, 612, { on: 0, now: ['1@kate'] }) + t.tag('Kitchen: closed to her', 480, 612, { on: 3, now: ['3@kitchen'], wait: '@kitchen' });
+    s += t.paper(X, 104, V, 270, 'The board at the door', C.teal, { on: 4, now: ['2@reads'], wait: 0 });
+    [['What they cook', 'soup and fish', '@cook'], ['How good it is', '92% happy guests', '@good'], ['What they do not have', 'no meat', '@not']].forEach(function (q, i) { s += t.row(X, 216 + i * 58, V, q[0], q[1], { on: 4, now: ['4' + q[2]], wait: q[2] }); });
+    s += t.card(X, 412, V, ['No help on the board?', 'She goes to the next door'], { on: 5, now: ['5@next'], wait: '@help' }, C.red) + t.card(X, 526, V, ['Your README', 'is this board'], { on: 6, now: ['6@board'], wait: '@your' }, NAVY);
+    return { s: s };
   };
 
-  // step 4: the street, one time
   S[4] = function () {
-    var s = h.street({ on: 0 }) + h.eat({ on: 0, now: ['1@restaurant', '2@kitchen'] }) + h.put(h.R, 'DoorBoard', 100, -8, { on: 0, now: ['2@board', '3@board', '4@board'] }) + h.who(h.R, 78, -44, KA, { on: 0, now: ['1@kate', '2@stands', '5@she'] }, { pose: 'stand', flip: 0 });
-    s += part(label(300, 612, 'Kate'), { on: 0, now: ['1@kate'] }) + part(label(480, 612, 'The board'), { on: 2, now: ['2@board'], wait: '@board' });
-    s += t.duo(752, 110, 432, 'Reads the board', 'She does not go into the kitchen', { on: 2, now: ['2@reads'], wait: '@reads' }, '#8DA3C4', 0, { on: 2, wait: '@kitchen' });
-    s += t.duo(752, 226, 432, '“The best food in town”', 'She goes on', { on: 3, now: ['3@best'], wait: '@best' }, RED, t.BAD, { on: 3, wait: '@goes' });
-    s += t.paper(752, 342, 432, 232, 'The next board', '#5E9698', { on: 4, now: [], wait: '@next' });
-    [['Today: soup and fish', '', '@cook'], ['Price', '$14', '@costs'], ['No tables after nine', '', '@no']].forEach(function (q, i) { s += t.row(752, 440 + i * 50, 432, q[0], q[1], { on: 4, now: ['4' + q[2]], wait: q[2] }); });
-    s += part(label(968, 612, 'She goes in: she knows what she gets'), { on: 5, now: ['5@knows'], wait: '@goes' });
-    return { s: s, dy: 0 };
+    var s = '', X = 270, V = 914;
+    s += t.person(KA, 164, 360, 2.2, { on: 0, now: ['1@questions'] }, { pose: 'phone' }, 'Kate') + t.paper(X, 104, V, 500, 'Her questions, and the parts of the page', NAVY, { on: 0, now: ['1@order'] });
+    [['What is it?', 'Title, one sentence, "All data is fake"', 2, 0, '@title'], ['Does it work?', 'A short film of the screen', 3, 0, '@short'], ['How good is it?', 'Results', 4, 0, '@results'], ['Can I run it?', 'How it works, Run it', 5, '@works', '@commands'], ['Where does it fail?', 'Guardrails, Known limitations', 6, 0, '@guards'], ['At the end', 'Design decisions, Next steps', 7, 0, '@design']].forEach(function (q, i) {
+      var y = 218 + i * 66; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 38) + '" width="' + (V - 24) + '" height="58" rx="9"/><circle cx="' + (X + 46) + '" cy="' + (y - 8) + '" r="18" fill="#DCE5F4"/>' + k.text(X + 46, y, String(i + 1), { a: 'middle', s: 'font-weight:650' }) + k.text(X + 82, y, q[0], B), KP({ on: q[2], now: [q[2]], wait: q[3] })) + t.txt(X + 380, y, q[1], { on: q[2], wait: q[4] });
+    });
+    return { s: s };
   };
 
-  // step 5: the parts get their real names
   S[5] = function () {
-    var X = 96, W = 1088, CC = [X + 30, X + 390, X + 740], s = '';
-    s += t.grid(X, 110, W, 54, 92, CC, [['At the door', { on: 0 }], ['On GitHub', { on: 1, wait: '@readme' }], ['Remember', { on: 1, wait: '@code' }]], [
-      [['The board', { on: 1, now: ['1@board'], wait: '@board' }], ['The README', { on: 1, now: ['1@readme'], wait: '@readme' }, B, 330], ['The code is the kitchen', { on: 1, now: ['1@kitchen'], wait: '@code' }]],
-      [['The dishes of the day', { on: 2, now: ['2@dishes'], wait: '@dishes' }], ['One sentence, a short film', { on: 2, now: ['2@sentence'], wait: '@sentence' }, B, 330], ['What it does', { on: 2, wait: '@film' }]],
-      [['The price', { on: 3, now: ['3@price'], wait: '@price' }], ['The number', { on: 3, now: ['3@number'], wait: '@number' }, B, 330], ['You measured it', { on: 3, wait: '@measured' }]],
-      [['No tables after nine', { on: 4, now: ['4@tables'], wait: '@tables' }], ['The known limit', { on: 4, now: ['4@limit'], wait: '@limit' }, B, 330], ['It does not look weaker', { on: 4, now: ['4@weaker'], wait: '@weaker' }]]], { on: 0 });
-    s += part(label(640, 580, '“The best food in town”: no proof'), { on: 5, now: ['5@proof'], wait: '@best' });
-    return { s: s, dy: 6 };
+    var s = '', X = 270, V = 500;
+    s += t.person(KA, 164, 360, 2.2, { on: 0, now: ['1@readers'] }, { pose: 'phone' }, 'Kate') + t.win(X, 104, V, 500, 'The repo of Zoe', 'code', { on: 0, now: ['1@scroll', '2@screen'] });
+    s += part('<path d="M' + (X + 2) + ',476 H' + (X + V - 2) + '" stroke="#C07F6E" stroke-width="2.5" stroke-dasharray="9 7"/>', KP({ on: 2, wait: '@first' })) + t.note(X + 24, 506, 'Below: only for a reader who scrolls', { on: 2, wait: '@first' }) + t.txt(X + 24, 556, 'Results, How it works, Run it ...', { on: 2, wait: '@first' }, { s: 'fill:#6B7690' });
+    s += t.txt(X + 24, 200, 'Bill helper: answers and payments', { on: 3, now: ['3@summary'], wait: '@summary' }, B) + t.srow(X - 12, 246, V + 24, C.plum, 'All data is fake', { on: 3, now: ['3@fake'], wait: '@line' }) + part('<rect class="hl" x="' + (X + 18) + '" y="270" width="272" height="188" rx="14"/><rect x="' + (X + 24) + '" y="276" width="260" height="176" rx="10" fill="#DCE5F4" stroke="#8DA3C4" stroke-width="2"/><circle cx="' + (X + 154) + '" cy="364" r="32" fill="#fff"/><path d="M' + (X + 145) + ',347 L' + (X + 172) + ',364 L' + (X + 145) + ',381 Z" fill="' + NAVY + '"/>', KP({ on: 3, now: ['3@film'], wait: '@film' }));
+    s += t.txt(X + 310, 340, 'Live demo', { on: 4, now: ['4@demo'], wait: '@demo' }, B) + t.txt(X + 310, 374, 'wakes up in', { on: 4, wait: '@say' }) + t.txt(X + 310, 406, 'a minute', { on: 4, wait: '@say' });
+    s += t.card(820, 104, 364, ['The first screen', 'title, fake data, film'], { on: 3, now: ['3@there'], wait: '@summary' }, NAVY) + t.card(820, 262, 364, ['The demo needs a minute', 'say it, or it looks broken'], { on: 4, now: ['4@say', '5@broken'], wait: '@minute' }, C.red) + t.card(820, 420, 364, ['Long text', 'its own page, with a link'], { on: 6, now: ['6@page'], wait: '@long' }, C.teal);
+    return { s: s };
   };
 
-  // step 6: the first screen as a tray, the long text falls out of it
   S[6] = function () {
-    var F = { d: 44, r: 16, fs: 26 }, P = { x: 420, y: 268, rx: -8, ry: 12 }, it = function (key, tx, c, y, b, w, now) { return { k: key, t: tx, w: 540, h: 60, c: c, f: F, x: 0, y: y, z: -12, up: 140, path: [[b, 'drop', L(b, w, 0), 720]].concat(now || []) }; };
-    var d = k.d3({ id: 'k6', P: P, W: 620, H: 366, g: { d: 76 }, title: 'The first screen', cam: [2500, '40% 40%'], items: [
-      it('a', 'Bill helper: one sentence', 'sky', -92, 2, '@name'), it('b', 'All data is fake', 'sand', -20, 3, '@fake'), it('c', '▶ A short film of the screen', 'violet', 52, 3, '@film'), it('d', 'Results', 'mint', 124, 4, '@results')] });
-    var s = d.s;
-    s += t.duo(800, 112, 384, 'A reader in a hurry', 'Does not scroll', { on: 1, now: ['1@hurry'], wait: '@hurry' }, RED, 0, { on: 1, wait: '@scroll' }) + t.duo(800, 228, 384, 'The first screen', 'Write it as the full page', { on: 1, now: ['1@first'], wait: '@first' }, NAVY, 0, { on: 1, wait: '@full' });
-    s += t.duo(800, 390, 384, 'docs/design.md', 'The long text, with a link', { on: 5, now: ['5@long', '5@link'], wait: '@file' }, '#8DA3C4', 0, { on: 5, wait: '@link' });
-    return { s: s, dy: 8, go: d.go };
+    var s = '', X = 270, V = 420;
+    s += t.person(KA, 164, 360, 2.2, { on: 0, now: ['1@kate', '2@she'] }, { pose: 'phone' }, 'Kate') + t.paper(X, 150, V, 330, 'A page', C.grey, { on: 0, now: ['1@page'] }) + t.txt(X + V / 2, 290, 'Accuracy', { on: 1, wait: '@accuracy' }, { a: 'middle', s: 'font-weight:650' }) + part(k.text(X + V / 2, 386, '92%', { a: 'middle', s: 'font-size:88px;font-weight:700;fill:' + NAVY }), KP({ on: 1, now: ['1@ninety', 3], wait: '@ninety' })) + t.tag('Why does she not believe it?', X + V / 2, 530, { on: 2, now: [2, 3], wait: 0 });
+    [['Of how many cases?', 'The page does not say it', 4, '@cases'], ['Measured how?', 'The page does not say it', 5, '@measured'], ['Better than before?', 'The page does not say it', 6, '@better']].forEach(function (q, i) { s += t.card(770, 150 + i * 134, 414, [q[0], q[1]], { on: q[2], now: [q[2] + q[3]], wait: 0 }, C.red); });
+    return { s: s };
   };
 
-  // step 7: twelve blocks
   S[7] = function () {
-    var T = { rx: -11 }, items = [], i, s = '';
-    for (i = 0; i < 12; i++) items.push({ k: 'q' + i, t: i < 11 ? '✓' : '×', w: 72, h: 72, c: i === 11 ? 'clay' : 'mint', f: { d: 40, r: 16, fs: 30 }, at: Object.assign({ x: 156 + i * 88, y: 168, z: 0 }, T), up: 130, path: [[2, 'drop', L(2, '@twelve', 0) + i * 70, 640]].concat(i === 10 ? [[3, 'out', L(3, '@one', 0)]] : []) });
-    items.push({ k: 'w', t: '×', w: 72, h: 72, c: 'clay', f: { d: 40, r: 16, fs: 30 }, at: Object.assign({ x: 156 + 880, y: 168, z: 0 }, T), up: 130, path: [[3, 'drop', L(3, '@one', -350), 640]] });
-    var d = k.d3({ id: 'k7', g: 0, cam: [2500, '50% 30%'], items: items }); s += d.s;
-    s += t.duo(96, 268, 532, 'Accuracy: 92%', '11 of 12 are right', { on: 1, now: ['1@number', '2@eleven'], wait: '@number' }, '#7FA487', 0, { on: 2, wait: '@eleven' }) + t.duo(652, 268, 532, 'One more wrong: 83%', '10 of 12 are right', { on: 3, now: ['3@eighty'], wait: '@one' }, RED, t.BAD, { on: 3, wait: '@eighty' });
-    s += t.duo(96, 400, 1088, 'With twelve questions, the number says very little', 'One answer moves it by more than eight points', { on: 4, now: ['4@little'], wait: '@twelve' }, NAVY, 0, { on: 4, wait: '@little' });
-    s += part(label(640, 544, '92% of what?'), { on: 5, now: ['5@what'], wait: '@ninety' });
-    return { s: s, dy: 14, go: d.go };
+    var s = '', X = 96, V = 500, Y = [230, 312, 394, 476], num = function (i, on, w) { return part('<circle cx="656" cy="' + (Y[i] - 8) + '" r="20" fill="' + NAVY + '"/>' + k.text(656, Y[i], String(i + 1), { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: on, now: [], wait: w })) + t.ar('M632,' + (Y[i] - 8) + ' H604', [596, Y[i] - 8], { on: on, wait: w }, NAVY, { a: 180 }); };
+    s += t.paper(X, 104, V, 420, 'The results on the page of Zoe', C.teal, { on: 0, now: [] });
+    [['Tasks', '23, with 3 trials each', 2, '@cases', 'How many cases, how many times'], ['All 3 trials pass', '96%', 3, '@number', 'What the number means'], ['The first run', '87%', 4, '@baseline', 'A baseline to compare with'], ['Version of the code', 'b27dbfe', 5, '@version', 'The version that the run tested']].forEach(function (q, i) {
+      s += t.row(X, Y[i], V, q[0], q[1], { on: i === 1 ? 0 : q[2], now: [q[2]].concat(i === 1 ? ['1@number', 6] : []), wait: i === 1 ? 0 : q[3] }) + num(i, q[2], 0) + t.txt(696, Y[i], q[4], { on: q[2], wait: q[3] }, B);
+    });
+    s += t.note(X, 554, 'Example of the page: a run with recorded replies', { on: 0 }) + t.txt(696, 134, 'Beside each number', { on: 1, now: [], wait: '@four' }, { s: 'fill:#6B7690' }) + t.tag('Now the number says something', 900, 590, { on: 6, now: ['6@something'], wait: '@number' });
+    return { s: s };
   };
 
-  // step 8: four things beside the number
   S[8] = function () {
-    var X = 96, W = 1088, CC = [X + 30, X + 480], s = '';
-    s += t.grid(X, 110, W, 54, 84, CC, [['Beside the number', { on: 1, wait: '@four' }], ['The page of Zoe', { on: 1, wait: '@four' }]], [
-      [['1. The count', { on: 2, now: ['2@count'], wait: '@count' }, B, 420], ['23 tasks, and each one runs 3 times', { on: 2, now: ['2@tasks', '2@three'], wait: '@twenty' }]],
-      [['2. What counts as good', { on: 3, now: ['3@counts'], wait: '@counts' }, B, 420], ['All 3 runs are right', { on: 3, now: ['3@all'], wait: '@all' }]],
-      [['3. Compared with what', { on: 4, now: ['4@compared'], wait: '@compared' }, B, 420], ['The result of the first version', { on: 4, now: ['4@first'], wait: '@result' }]],
-      [['4. Which code', { on: 5, now: ['5@version'], wait: '@version' }, B, 420], ['The commit that she tested', { on: 5, now: ['5@code'], wait: '@code' }]]], { on: 0 });
-    s += t.duo(X, 522, W, 'One task moves the number by 4 points', 'She writes that on the page too', { on: 6, now: ['6@four'], wait: '@task' }, '#7FA487', 0, { on: 6, wait: '@writes' });
-    return { s: s, dy: 0 };
+    var s = '', X = 730, V = 454;
+    s += t.street({ on: 0 }) + t.eat({ on: 0, now: [] }) + t.put(t.R, 'DoorBoard', 100, -8, { on: 0, now: ['1@board', 2] }) + t.who(t.R, 78, -44, KA, { on: 0, now: [3] }, { pose: 'think' }) + t.tag('Kate', 300, 612, { on: 0, now: [] });
+    s += t.paper(X, 104, V, 226, 'Board: 92% happy guests', C.teal, { on: 2, now: ['2@happy'], wait: 0 }) + t.tag('Of how many?', X + 350, 206, { on: 3, off: 4, now: [3], wait: '@how' }) + t.txt(X + 24, 206, 'Only 12 guests', { on: 4, wait: '@twelve' }, B) + t.cells(X + 24, 226, 12, 11, GREEN, { on: 4, now: [], wait: '@twelve' }, 5, 29) + part('<rect x="' + (X + 24 + 11 * 34) + '" y="226" width="29" height="29" rx="6" fill="#C07F6E"/>', KP({ on: 4, wait: '@bad' })) + t.txt(X + 24, 300, 'One bad soup: 8 points', { on: 4, wait: '@eight' }, { s: 'font-weight:650;fill:#8C3B2B' });
+    s += t.paper(X, 362, V, 176, 'Your test: 23 tasks', NAVY, { on: 5, now: ['5@test', '6@tasks'], wait: '@test' }) + t.cells(X + 24, 440, 23, 22, C.blue, { on: 6, now: [], wait: '@tasks' }, 3.6, 14) + part('<rect x="' + (X + 24 + 22 * 17.6) + '" y="440" width="14" height="14" rx="6" fill="#C07F6E"/>', KP({ on: 6, wait: '@one' })) + t.txt(X + 24, 504, 'One task: about 4 points', { on: 6, wait: '@four' }, B) + t.tag('Say that the test is small', X + V / 2, 580, { on: 7, now: [7], wait: '@say' });
+    return { s: s };
   };
 })();

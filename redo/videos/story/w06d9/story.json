@@ -2,294 +2,291 @@
  "slug": "w06d9-concept",
  "lesson": "w06d9",
  "title": "RAG beyond text: tables, SQL and images",
- "claim": "A search brings a sample, so a total needs a query. Let the model write it, let your code and your database limit it, and test the rows.",
- "idea": "A customer gets a wrong total, because the bot adds four of eleven payments. Daniel, the developer, builds a small tool for the support team: a model writes the query, code checks it, a database user that can only read runs it, and twelve known questions test it. The archive with its street book and the request slip comes one time, in steps 3 and 4. At the end, the same thought for a table on a page and for a picture.",
+ "claim": "A total needs a query on all rows, and code limits that query.",
+ "idea": "Daniel asks the help bot of his bill app how much he paid for water. The search brings four payments, so the bot adds only four. He knows this problem from his family book: four old letters name four houses, but the street book in the city archive lists all fourteen. In the archive he looks into the catalogue, writes a slip, and the archivist reads the slip first and brings copies. In the same way, a model writes a query for the database, and code reads the query before it runs.",
  "map": [
   [
-   "Four letters",
-   "The texts that a search brings"
+   "The rows in the database",
+   "The books on the shelves of the archive"
   ],
   [
-   "The street book",
-   "The database"
+   "The four texts that a search brings",
+   "The four letters at home"
   ],
   [
-   "The request slip",
-   "The query"
+   "The schema",
+   "The catalogue"
   ],
   [
-   "The archivist who reads it first",
-   "The check in the code"
+   "The query",
+   "The request slip"
+  ],
+  [
+   "The check of the query in code",
+   "The archivist, who reads the slip first"
+  ],
+  [
+   "Read-only access",
+   "Copies, never the originals"
+  ],
+  [
+   "An error that goes back",
+   "The slip that comes back: no such number"
   ]
  ],
  "limits": [
-  "Daniel counts the houses himself, but a database adds the rows. Step 4 says it.",
-  "The numbers come from runs with qwen3.5:4b on invented payments: 171, 466 and 518 dollars, three tries, five and seven of twelve, two and ten of ten.",
-  "Step 9 is a real run on Postgres 18. The fake lab uses SQLite, with a read-only file and a list in place of the user."
+  "The database adds the rows by itself, but Daniel counts the houses. Step 7 says it.",
+  "The time limit has no partner in the archive. It stays flat.",
+  "The payments, the prices and the chart are invented. The search, the queries, the errors, the sums, the score and the description of the chart are real runs with qwen3.5:4b and nomic-embed-text on our computer.",
+  "The first wall (the check with sqlglot) comes from the lab of the lesson. The other three walls ran for this video. For the delete query, walls 1 and 3 were off; for the other two queries, only wall 1 was off."
  ],
- "poster": "8.6",
+ "poster": "5.6",
  "say": {
   "SQL": "sequel"
  },
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "back": [],
-  "where": [
-   2,
-   5,
-   9,
-   12,
-   13
-  ],
-  "job": [
-   2,
-   9,
-   10,
-   12
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "why a search gives a wrong total": [
-    1,
-    2
-   ],
-   "what text to SQL is": [
-    5,
-    7
-   ],
-   "why the model needs a description": [
-    6,
-    11
-   ],
-   "why four walls and not a rule in the prompt": [
-    8,
-    9
-   ],
-   "how you find a query that is wrong with no error": [
-    11,
-    12
-   ]
-  }
- },
  "fine": [
-  "meaning",
-  "missing",
-  "evening",
-  "nothing",
-  "reading",
-  "building"
+  "string",
+  "during",
+  "morning"
  ],
  "steps": [
   {
-   "title": "Four of eleven payments",
-   "picture": "A tall glass box with eleven payments as blue blocks. The bot takes only four of them out, and one of the four is from last year and turns to clay. The reply says 171 dollars, the right sum is 466.",
-   "open": {
-    "problem": "The help bot adds four of eleven payments and tells the customer a wrong total, and no error comes.",
-    "topic": "Text to SQL",
-    "promise": "A model writes the query, your code stops a bad one, and a test finds a wrong one."
-   },
+   "title": "Four payments are not a year",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Daniel and the chat window of his bill app. His question and the wrong answer. At the right the real list of eleven water payments with the true sum.",
    "lines": [
-    "A customer asks your bill app: how much did I pay for water this year?",
-    "This year has eleven water payments. The help bot finds only the four closest texts.",
-    "It adds the four amounts, and it says: one hundred and seventy-one dollars.",
-    "The right sum is four hundred and sixty-six. The bot sounds sure, and no error comes.",
-    "A search finds similar texts. A total needs each row: that is a query, a request to the database.",
-    "In this video, you let a model write the query, stop a bad one, and find a wrong one."
+    "Daniel pays his bills in an app, and a help bot answers his questions.",
+    "He asks: how much did I pay for water this year?",
+    "The bot says: one hundred and seventy-one dollars.",
+    "Daniel looks at the list of his payments, and he finds eleven payments for water.",
+    "Together, they are four hundred and sixty-six dollars.",
+    "Why does the bot miss so much money?"
    ]
   },
   {
-   "title": "The same question each week",
-   "picture": "Daniel, a message of the support team, and a query that he writes by hand each week.",
+   "title": "The search brings a sample",
+   "beat": "WHY",
+   "shows": "Software",
+   "picture": "The payments as small cards. The search takes the best four, and the model adds them. One of the four is from the year before.",
    "lines": [
-    "Daniel is the developer of this app. Each week, the support team writes to him.",
-    "How much did this customer pay for water? How many payments failed in July?",
-    "Each time, he writes a small query by hand, and he sends the number back.",
-    "The help bot cannot do it. It searches texts, and it always takes the four closest ones.",
-    "So Daniel wants a small tool: support asks in normal words, and the tool reads the database."
+    "The bot keeps each payment as a short text.",
+    "A search compares these texts with the question, and it takes the four closest ones.",
+    "All four are payments for water, but one of them is from last year.",
+    "The model gets only these four texts, so it adds four amounts.",
+    "A search finds similar texts, and it does not check that each one fits.",
+    "But a total needs each payment that fits, and no other payment."
    ]
   },
   {
-   "title": "Four letters, or the street book",
-   "picture": "A desk with four old letters, then the archive with its street book and the archivist.",
+   "title": "Four letters from grandfather",
+   "beat": "MAP",
+   "shows": "Archive",
+   "picture": "Daniel at home with four letters. Each letter names one house of the old street. Then the shelves of the city archive with the street books.",
    "lines": [
-    "Daniel knows this problem from a family book. How many houses stood in the old street?",
-    "At home he has four letters, and each one names one house. So he counts four.",
-    "But the city archive has a street book with every house. Visitors cannot go to the shelves.",
-    "So Daniel writes a request slip. The archivist reads it first, and then she brings a copy.",
-    "He counts again, and now he finds fourteen houses."
+    "Daniel meets the same problem when he writes a book about his family.",
+    "He wants to know how many houses stood in the street of his grandfather.",
+    "At home he has four letters, and each letter names one house.",
+    "But his grandfather wrote only about the houses of his friends.",
+    "The full list is in the city archive, in an old street book with each house.",
+    "Visitors do not walk to these shelves, so Daniel must ask for the book."
    ]
   },
   {
-   "title": "The slip is the query",
-   "picture": "Four rows: letters and search, street book and database, slip and query, archivist and the check in the code.",
+   "title": "One slip, one book",
+   "beat": "MAP",
+   "shows": "Archive",
+   "picture": "The catalogue on a computer, the request slip, the counter with the archivist, and then the reading table with the copies. Daniel counts fourteen houses.",
    "lines": [
-    "The letters are the texts that a search brings. The street book is the database.",
-    "The slip is the query, and the archivist is the code that reads it first.",
-    "The archive differs in one thing: Daniel counted the houses himself.",
-    "A database counts and adds for you. So the model never has to do the sum."
+    "First, Daniel looks into the catalogue of the archive.",
+    "It tells him which books exist and what each book holds.",
+    "He writes the number of the right book on a request slip.",
+    "The archivist reads the slip and brings copies of the pages.",
+    "Daniel counts each house in his street, and he finds fourteen.",
+    "The letters gave him four of them."
    ]
   },
   {
-   "title": "The model writes, your code runs",
-   "picture": "Three parts in a row: write, check and run, answer. Between them the question, the query, the number.",
+   "title": "Each part has its place",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Rows: at the left the thing from the archive, at the right the part of the software.",
    "lines": [
-    "The tool has three parts. First, the model gets the question, and it writes a query.",
-    "This is called text to SQL. SQL is the language of the database.",
-    "Then normal code takes the query, checks it, and runs it.",
-    "The database sends a number back, and the model writes one sentence with it.",
-    "The model never touches the database. It only writes a text, and your code decides."
+    "The payments of Daniel also have a place with a full list: a database.",
+    "A database holds tables, as the archive holds its books.",
+    "The model writes a request for the database, and this slip is called a query.",
+    "The language of the query is SQL.",
+    "The catalogue is the schema: a description of the tables and their columns.",
+    "And the archivist is a piece of code that reads each query first."
    ]
   },
   {
-   "title": "What the model must see",
-   "picture": "A card with the description of a view: columns, two real values, and one sentence about a row.",
+   "title": "What the model sees",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The description that the model gets: the name of the view, the columns, real values, and one sentence about a row. At the right the original tables, which the model does not see.",
    "lines": [
-    "The model does not know your tables. So the tool sends a description with each question.",
-    "Daniel does not show the real tables. He makes a view: a saved query that looks like a table.",
-    "The view has only the payments of one customer. The code picks this customer, never the model.",
-    "Its names explain themselves: payee, amount in dollars, paid on, status.",
-    "He adds real values, so the model writes City Water, and not a name that it made up.",
-    "And one sentence says what a row means: only posted payments, the finished ones, moved money."
+    "The model does not know this database, so the code gives it a description.",
+    "It describes a view: a table with clear names that shows only the payments of Daniel.",
+    "The six columns have names that explain themselves, such as payee and amount.",
+    "Real values help too, because the water company is called City Water.",
+    "One sentence says what a row means: only posted payments moved money.",
+    "With hundreds of tables, a search first picks the few that fit the question."
    ]
   },
   {
-   "title": "The query, line by line",
-   "picture": "The editor with the query. Each line lights up at its words, and the rows in the glass box answer.",
+   "title": "The model writes the query",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The real query, line by line. At the right the rows go through three conditions, and eleven stay. The result: 466.",
    "lines": [
-    "Now the model writes this query. Read it with me, line by line.",
-    "Take the sum of the amounts, from the view with the payments.",
-    "Keep a row only if it is for water, from this year, and posted.",
-    "Eleven rows fit. Three water payments of last year stay out, and one that failed.",
-    "The sum is four hundred and sixty-six dollars. That is the right answer for support."
+    "Now the model reads the question and the description, and it writes this query.",
+    "It asks for the sum of the amounts.",
+    "Three conditions choose the rows: a water company, a date in this year, and the status posted.",
+    "The database looks at each row, and eleven rows fit.",
+    "Daniel counted the houses himself, but the database also adds the eleven amounts.",
+    "It sends back one number: four hundred and sixty-six.",
+    "With this number, the model writes the answer for Daniel."
+   ]
+  },
+  {
+   "title": "The archivist reads first",
+   "beat": "SHOW",
+   "shows": "Archive",
+   "picture": "The counter with the archivist and the slip. Four rules appear at the right, one after the other.",
+   "lines": [
+    "In the archive, a slip does not open each door.",
+    "The archivist reads it first and looks for a clear request for one book.",
+    "Some files stay closed, for example the papers of people who are still alive.",
+    "Daniel gets copies, and the original book stays on its shelf.",
+    "He can also take only a few books at one time.",
+    "These rules protect the archive, also from a visitor who makes a mistake."
    ]
   },
   {
    "title": "Four walls around a query",
-   "picture": "A query as a block goes through four gates of glass. Three bad queries fall at different gates.",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The query at the left, the database at the right. Four walls come between them, each one at its sentence.",
    "lines": [
-    "But a model can also write a bad query, by mistake or because a text told it to.",
-    "So four walls stand in front of the data. Wall one: code reads the query.",
-    "It lets one read request through, and nothing that changes data.",
-    "Wall two: the connection can only read. Wall three: a list of the views that it can open.",
-    "Wall four: a limit. The query stops after two seconds, and it brings at most fifty rows.",
-    "For a test, Daniel sends bad queries past wall one. The other three walls stop them."
+    "A model also makes mistakes, and a bad text can push it to a bad query.",
+    "So four walls stand between the query and the database.",
+    "At the first wall, code reads the query and accepts only one request that reads data.",
+    "At the second wall, the connection is read-only, so nobody can change a payment.",
+    "The third wall is a list of the views that a query can open.",
+    "The fourth wall is a limit: two seconds and fifty rows."
    ]
   },
   {
-   "title": "A user that can only read",
-   "picture": "The psql terminal: four lines that make the user, then two requests that Postgres refuses.",
+   "title": "Three bad queries",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "Three real bad queries, the walls that were switched off, and the real message of the database for each one.",
    "lines": [
-    "The strongest place for a wall is the database itself.",
-    "Daniel makes a database user for the tool, and he gives it one right: read this view.",
-    "Then he tries it as this user. The view works.",
-    "He asks for the card numbers, and Postgres says: permission denied.",
-    "He tries to delete a payment, and he gets the same words.",
-    "A rule in the prompt is only a request. The model cannot change this one."
+    "Do these walls hold when another wall fails?",
+    "We switched some walls off and sent three bad queries to the database.",
+    "The first query tried to delete payments, and the read-only connection stopped it.",
+    "The second query asked for card numbers, and this table is not on the list.",
+    "The third query was so large that the limit stopped it after two seconds.",
+    "A rule in the prompt is only a request, but the model cannot change these walls."
+   ]
+  },
+  {
+   "title": "The slip comes back",
+   "beat": "BREAK",
+   "shows": "Archive",
+   "picture": "Daniel at the counter. The slip with an old number comes back with a note. He looks into the catalogue and writes the new number.",
+   "lines": [
+    "On another day, Daniel copies a book number from an old list.",
+    "The archivist gives the slip back, because no book has this number.",
+    "Now Daniel knows what is wrong.",
+    "He looks into the catalogue again and writes the right number.",
+    "But what happens with a wrong number that exists?",
+    "Then the archivist brings the wrong book, and nobody warns him."
    ]
   },
   {
    "title": "The error goes back",
-   "picture": "The terminal with the first query, the error, the real names of the columns, and the second query.",
+   "beat": "PROOF",
+   "shows": "Software",
+   "picture": "The loop: the model, the first query, the error of the database, the second query, the result. A counter of tries at the right.",
    "lines": [
-    "Some queries fail, and that is the easy case. The database says what is wrong.",
-    "Here the model used an old name for a column. The error says: no such column.",
-    "The tool sends this error back to the model. Alone, it did not help: three tries failed.",
-    "Then Daniel also sent the real names of the columns, and the second try worked.",
-    "Each try costs a call and some seconds. So the tool stops after three, and it says so."
+    "A query can also come back with an error.",
+    "For a test, we gave the model an old name for one column.",
+    "Its query asked for the amount, and the database said: no such column.",
+    "The code sent this error to the model, together with the real column names.",
+    "The second query used the right name, and the database sent the right sum.",
+    "Each try costs a model call, so the code stops after three tries."
    ]
   },
   {
    "title": "No error, and still wrong",
-   "picture": "Two queries side by side. One forgets the status, and its sum is 518, because one failed payment counts.",
+   "beat": "PAIN",
+   "shows": "Software",
+   "picture": "The short description of a row. The query runs, the result is 518. The two July payments: one failed, one posted.",
    "lines": [
-    "The worst query runs well and gives a wrong number.",
-    "Daniel takes one sentence out of the description: only posted payments moved money.",
-    "Now the sum is five hundred and eighteen dollars. No wall stops it, and no error comes.",
-    "In July, one payment failed, and the customer paid again two days later.",
-    "The query added both. For the model, a failed payment looked like a payment."
+    "The worst query is the one that runs and gives a wrong number.",
+    "For a test, the description said only this about a row: one payment.",
+    "The new query did not look at the status, and its sum was five hundred and eighteen dollars.",
+    "In July, one payment failed, and Daniel paid two days later.",
+    "The query added both payments, but only one of them moved money.",
+    "No wall stopped it, and no error came back."
    ]
   },
   {
-   "title": "Twelve questions with known answers",
-   "picture": "A table of tests: the rows of the model next to the right rows, five and then seven that match.",
+   "title": "Questions with known answers",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "A test set: twelve questions with a correct query each. The two results are compared. The score without and with the sentence about posted payments.",
    "lines": [
-    "How do you find such a fault? With a small test.",
-    "Daniel writes twelve questions, and for each one a query that he checked himself.",
-    "The test runs both queries, and it compares the rows. It does not compare the text.",
-    "Two different queries can both be right. Only the rows must be the same.",
-    "Without the sentence, five of twelve match. With the sentence, seven match.",
-    "This score is called execution accuracy. Seven of twelve is too low for customers.",
-    "So support sees the query next to each number, and Daniel repairs the description."
+    "To find such faults, write a small test.",
+    "Collect some questions, and write a correct query for each one.",
+    "Then run both queries and compare the rows that come back.",
+    "Do not compare the queries, because two different queries can both be right.",
+    "Our test has twelve questions, and with the short description, five results matched.",
+    "With the sentence about posted payments, seven results matched.",
+    "The name of this score is execution accuracy."
    ]
   },
   {
-   "title": "A table on a page",
-   "picture": "One row of a price table alone, then the same row with its header. 2 of 10 and 10 of 10.",
+   "title": "A table in a document",
+   "beat": "CHOICE",
+   "shows": "Software",
+   "picture": "The price page of the water company with its table. The text of the PDF: the row without lines, and ten answers. Then the row with its header, and ten answers.",
    "lines": [
-    "Some numbers are not in a database. The prices stand in a table on a help page.",
-    "A program cuts the page into pieces, and one piece is only this row: three numbers with no names.",
-    "The model got this row and a question about a price. Two of ten answers were right.",
-    "Then it got the row with the header above it. All ten were right.",
+    "Some answers do not stand in a database.",
+    "The price of water stands in a table on a page, so the search must find this page.",
+    "A program takes the text out of the page, and the lines of the table are gone.",
+    "We gave the model only one row and asked for a price, and two of ten answers were right.",
+    "With the header above this row, all ten were right.",
     "So keep a table in one piece, or repeat its header in each piece."
    ]
   },
   {
    "title": "A picture has no text",
-   "picture": "A water bill with a chart. The text of the page is empty. A model describes the chart, and the search finds it.",
+   "beat": "CHOICE",
+   "shows": "Software",
+   "picture": "The chart from the water bill. The text of this page: zero characters. Then the real description of the chart by the local model, and the question that finds it.",
    "lines": [
-    "And a picture? The water bill has a chart of the use in each month.",
-    "Daniel takes the text out of this page, and he gets zero characters.",
-    "So the search cannot find the chart. A model that reads images can describe it.",
-    "It writes: July has the highest use. Daniel saves this sentence next to the picture.",
-    "Now a question about the month finds the sentence, and with it the chart."
+    "The bill of Daniel also has a chart of the water that he used in each month.",
+    "We took the text out of this page, and we got zero characters.",
+    "So the search cannot find the chart.",
+    "But a model that reads images can describe it in words.",
+    "Our model wrote that July has the highest use, with twenty cubic metres.",
+    "Now a question about the month finds this description."
    ]
   },
   {
-   "title": "Search, query, or picture?",
-   "picture": "Three questions, each with its way.",
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Software",
+   "picture": "Three sources with their ways: rows, a table on a page, a picture. Then the claim and three things to do.",
    "lines": [
-    "Which way do you take? Look at the question.",
-    "Is the answer a sentence on a page, such as a rule? Then search the texts.",
-    "Is it a total, a count or a status? Then let the model write a query.",
-    "Is it in a chart or a scan? Then describe the picture first, and search the description.",
-    "And if one report comes back each week, write the query yourself and save it. You need no model."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
-   "lines": [
-    "Four things to do, and four things to leave out.",
-    "Do show the model a view, and not your real tables. A view hides what is private.",
-    "Do give the tool a user of its own that can only read.",
-    "Do send the real column names with an error. Then the model can repair its query.",
-    "Do show the query next to the answer. A person can check it.",
-    "Do not let the model add numbers. The database adds the rows that you ask for.",
-    "Do not trust a query because it runs. A wrong sum gives no error.",
-    "Do not put your safety into the prompt. Put it into code and into the database.",
-    "Do not cut a table row from its header. Numbers with no names say nothing."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The question, the model, the four walls and the glass box with the payments. Then two things to do.",
-   "lines": [
-    "Now the whole picture. The model gets the question and a description, and it writes a query.",
-    "Four walls check it, and the database finds each row that fits.",
-    "The right sum comes back, and a small test tells you how often this works.",
-    "Now it is your turn. Ask an assistant for a total that you can check yourself.",
-    "If the number is wrong, count the rows that it got. Were they all?"
+    "A total needs a query on all rows, and code limits that query.",
+    "A table on a page stays in one piece, and a picture gets a description.",
+    "Now look at an assistant that you know.",
+    "Ask it for a total that you can check yourself.",
+    "If the number is wrong, count how many rows the model got."
    ]
   }
  ]

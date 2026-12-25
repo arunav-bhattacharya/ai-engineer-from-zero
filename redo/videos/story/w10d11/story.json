@@ -2,279 +2,346 @@
  "slug": "w10d11-concept",
  "lesson": "w10d11",
  "title": "Research with an evidence ledger",
- "claim": "A quote counts only if it is on the current page, word for word, and carries the claim. And a missing row is invisible, so let code list the pages that have no row.",
- "idea": "Helen builds a bill app. A research agent brings her twelve fee rules with quotes, and one of them comes from an old page. The expense report of a work trip comes one time, near the start: each line needs its receipt. After that, the story is only the work: one row for each quote, four checks in code, three verdicts, and a search in code for the page that nobody quoted.",
+ "claim": "A quote counts only if it is on the current page, word for word, and carries the claim.",
+ "idea": "Helen needs the fee rules of four billers, and a research agent brings her twelve answers with quotes. She checks them like a clerk in a finance office checks an expense report: each line needs its receipt, and the receipt must be real, from this trip, and for this line.",
  "map": [
   [
-   "One claim",
-   "One line of the expense report"
+   "The claim",
+   "A line of the expense report"
   ],
   [
    "The quote",
    "The receipt"
   ],
   [
-   "The version of the page",
+   "The page version",
    "The date on the receipt"
   ],
   [
-   "The checker",
+   "The four checks",
    "The clerk who looks at each receipt"
+  ],
+  [
+   "A quote that does not carry the claim",
+   "A lunch receipt for a hotel line"
+  ],
+  [
+   "An unresolved claim",
+   "The clerk asks Helen"
   ]
  ],
  "limits": [
-  "A receipt never changes. A web page changes, so the version must travel with the quote.",
-  "The billers, the pages and the regulator are invented. The runs are real: qwen3.5:4b on a laptop, ten runs. A larger model can do better, and it needs the same checks."
+  "A receipt never changes after you get it. A web page changes, so the version must stay with the quote.",
+  "The billers, the regulator and the blogs are made up. The lists of words are simple: a person can still read a quote in another way."
  ],
- "poster": "8.5",
+ "poster": "10.5",
  "say": {},
- "fine": [
-  "during",
-  "thing",
-  "something",
-  "nothing",
-  "following"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   3
-  ],
-  "back": [
-   4
-  ],
-  "where": [
-   2,
-   14
-  ],
-  "job": [
-   5,
-   13
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "why a real quote can be wrong": [
-    2,
-    6
-   ],
-   "how code checks a quote": [
-    7,
-    8
-   ],
-   "why a real quote can prove nothing": [
-    9
-   ],
-   "what a checker cannot see": [
-    12,
-    13
-   ]
-  }
- },
  "steps": [
   {
-   "title": "The fee came from an old page",
-   "picture": "A tower of blocks: the page, the quote on it, the answer of the app on top. A new version of the page pushes the old one out. The quote and the answer lose their floor and fall.",
-   "open": {
-    "problem": "An app shows a wrong fee, because a research agent quoted an old version of a page.",
-    "topic": "The evidence ledger",
-    "promise": "You build one row for each quote, four checks and three verdicts."
-   },
+   "title": "A report that looks finished",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Helen, the research agent and its report: twelve answers, almost all with a link and a quote.",
    "lines": [
-    "Helen builds an app for bills. A customer asks: what does City Power charge for a late payment?",
-    "The app says: one and a half percent. But the bill of the customer says two percent.",
-    "The number came from an AI research agent, a program that reads web pages and writes a report.",
-    "The report had a link and an exact quote. But City Power changed its page, and the quote is old.",
-    "So a quote is not a proof yet. Check each quote before your users see the answer.",
-    "In this video, you build an evidence ledger: a row for each quote, four checks, three verdicts."
+    "Helen runs a bill app, and she needs the fee rules of four billers.",
+    "She sends out a research agent.",
+    "It comes back with twelve answers, and almost every one has a link and a quote.",
+    "The report looks finished."
    ]
   },
   {
-   "title": "A report that looks finished",
-   "picture": "The report with twelve claims, and the two versions of the same page next to each other.",
+   "title": "A wrong fee in the app",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "One false quote goes from the report into the app, and many customers see the wrong fee.",
    "lines": [
-    "Helen gave the agent pages, and twelve claims about four billers, the companies that send bills.",
-    "A claim is one sentence that can be right or wrong, such as: card payments are free.",
-    "We tried this ourselves. We made such pages, and gave the task to a small model, ten times.",
-    "Two versions of the City Power page were in the set, and both had a version number.",
-    "In nine of ten runs, the model quoted the old one.",
-    "The quote was real, word for word. It was only not true any more."
+    "But her app shows these fees to customers.",
+    "If one quote is false, the app tells people a wrong fee, and Helen is responsible for it.",
+    "She cannot read every page again.",
+    "So how can Helen know which answers she can trust?",
+    "Keep that question in mind."
+   ]
+  },
+  {
+   "title": "Four quotes with trouble",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Four quotes as cards. Each one gets its fault.",
+   "lines": [
+    "Helen checks four quotes by hand, and she finds trouble.",
+    "One quote is not on its page at all.",
+    "The agent used its own words, and it put quotation marks around them.",
+    "One quote is real, but it says nothing about the claim.",
+    "One quote comes from an old version of the page.",
+    "And two pages say opposite things."
+   ]
+  },
+  {
+   "title": "Thirty pages for the test",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Thirty small pages in a folder of the computer: billers, a regulator and blogs.",
+   "lines": [
+    "Each of these looked fine in the report.",
+    "So Helen needs a method that checks every quote in the same way.",
+    "The lab gives you one, and it runs offline.",
+    "Thirty local pages stand in for the web.",
+    "The billers and the regulator in them are made up, so you can look for each fault yourself.",
+    "A quote looks like proof.",
+    "Check it before you trust it."
    ]
   },
   {
    "title": "A receipt for each line",
-   "picture": "An office: Helen puts an expense report on the desk of a clerk. Each line gets its receipt.",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A finance office. Helen stands at the desk of a clerk. At the right, her expense report with a receipt for each line.",
    "lines": [
     "Helen knows a good check from her last work trip.",
-    "She wrote a report of her costs, and each line had a receipt.",
-    "The clerk did not call the hotel. The clerk looked at each receipt, one by one.",
-    "Is it real? Is it from this trip? And does it show what the line says?",
-    "A receipt for lunch is real, but it does not prove the cost of a hotel."
+    "She wrote a report about her costs, and she put a receipt behind each line.",
+    "The clerk in the finance office did not call the hotel or the taxi.",
+    "The clerk took one line after the other, and looked at its receipt.",
+    "A line with no good receipt did not count."
    ]
   },
   {
-   "title": "The ledger does the same",
-   "picture": "Four pairs: line and claim, receipt and quote, date and page version, clerk and checker.",
+   "title": "The evidence ledger",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "One line of the expense report with its receipt. Below, one row of the ledger with its fields.",
    "lines": [
-    "You can check research in the same way. The line of the report is the claim.",
-    "The receipt is the quote, the exact words from a page.",
-    "The date on the receipt is the version of the page.",
-    "And the clerk is a small program, the checker.",
-    "One thing is different. A receipt never changes, but a web page does."
+    "The method is called an evidence ledger.",
+    "A ledger is a list with one row for each piece of evidence.",
+    "Think of the receipts for an expense report.",
+    "Each line of the report points to one receipt, and the receipt has a date.",
+    "Here, each row points to one claim.",
+    "It names the page, and the version of that page.",
+    "It holds the exact words.",
+    "And it says if the words support the claim or refute it."
    ]
   },
   {
-   "title": "One row for each quote",
-   "picture": "The ledger file in the editor. One row, and its five fields light up one by one.",
+   "title": "Two versions of one page",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The old page and the new page of City Power side by side.",
    "lines": [
-    "An evidence ledger is a file with one row for each quote.",
-    "The row names the claim, so each quote belongs to one sentence.",
-    "It names the page and its version. This is the way back to the source.",
-    "It holds the quote, copied from the page. Do not type it again with other words.",
-    "And it says if the quote supports the claim, or refutes it. Refute means: show that it is wrong."
+    "Why does Helen need the version?",
+    "City Power changed its page.",
+    "The old version says one and a half percent after ten days.",
+    "The new one says two percent after fifteen days.",
+    "Both quotes are real, but only one is true today.",
+    "A receipt never changes, and a web page does."
    ]
   },
   {
-   "title": "Four checks for each row",
-   "picture": "A row block goes through four gates. A bad row falls out at the gate that stops it.",
+   "title": "Copy, never type again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The page in the middle. One way copies the words, the other way types them again and changes them.",
    "lines": [
-    "The checker is plain code, and it asks four questions about each row.",
-    "One: does this page exist, in this version?",
-    "Two: is the quote on that page, word for word? An invented quote stops here.",
-    "Three: is this the current version? The old quote about City Power stops here.",
-    "Four: does the quote carry the claim? This means: do its words prove the sentence?",
-    "A row counts only if it passes all four."
+    "One habit helps here.",
+    "Copy the words, and never type them again.",
+    "Most false quotes start as a summary in quotation marks.",
+    "Store the version with each quote, and copy the words."
    ]
   },
   {
-   "title": "The checker in code",
-   "picture": "The function check_row() of the lab in the editor, and a real rejection in the terminal.",
+   "title": "Four questions for each row",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "One row at the left, and the four checks one under the other.",
    "lines": [
-    "The code for this is short. The first lines look for the page and the version.",
-    "Then the code compares the text. It ignores only spaces, and large or small letters.",
-    "The next line compares the version with the newest one that you saved.",
-    "For the old quote, it writes: stale. This means that the page changed after the quote.",
-    "No model is in this check. So the same row gets the same answer each time."
+    "A small script reads each row of the ledger, and it asks four questions.",
+    "Does this page exist, in this version?",
+    "Are the words on it, exactly?",
+    "Is this the current version?",
+    "And do the words carry the claim?",
+    "The fourth question is about the meaning, and people often forget it."
    ]
   },
   {
-   "title": "Real words, but no proof",
-   "picture": "Two weighing scales in blocks: the claim with its must-have words, and two quotes from the same page.",
+   "title": "Real, and for another line",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The finance office again. The clerk holds one receipt after the other: an old one, a lunch, a hotel.",
    "lines": [
-    "The fourth check is the one that people forget. The claim: a late fee may not exceed five percent.",
-    "The quote says: the Board, an office, reviews fee rules each year. It is there, word for word.",
-    "But it says no word about five percent. It is a real receipt for lunch.",
-    "So Helen writes the words that a good quote must have: may not exceed five percent.",
-    "If they are not in the quote, the checker rejects the row.",
-    "This is a simple test on purpose. Everybody can read the list and correct it."
+    "The clerk in the finance office asked the same questions.",
+    "Is this a real receipt?",
+    "Is it from this trip, and not from last year?",
+    "And does it show what the line says?",
+    "A receipt for lunch can be real, but it does not prove the cost of a hotel."
    ]
   },
   {
-   "title": "Words or a second model?",
-   "picture": "A table with two ways: a list of words, or a second model as the judge.",
+   "title": "A real quote",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The claim at the left, the page of the regulator with the marked quote at the right.",
    "lines": [
-    "Can a second model do this check? We tried seven pairs of a claim and a quote, ten times each.",
-    "For four pairs, it was always right. For three, it said yes in one run and no in the next.",
-    "A list of words gives the same answer each time. But it does not know a sentence with other words.",
-    "So start with the list. If a good quote uses other words, a person adds them."
+    "Listen to an example.",
+    "The claim says that a late fee cannot be more than five percent.",
+    "The quote says that the board reviews the fee rules each year.",
+    "The page is right, and the quote is on it, word for word."
    ]
   },
   {
-   "title": "What the checker found",
-   "picture": "One hundred and twenty small blocks, the rows of ten runs. Twenty-nine turn clay, in two groups.",
+   "title": "It must carry the claim",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The needed words are missing in the quote, so the row is rejected. Then all fifteen rows with their result.",
    "lines": [
-    "Back to our ten runs: twelve claims, one row for each. This gives one hundred and twenty rows.",
-    "The checker accepted ninety-one of them, and rejected twenty-nine.",
-    "No quote was invented. This model had each page in front of it, and it copied well.",
-    "Nine rows were old. Twenty had a real quote that did not carry the claim.",
-    "So most faults were not lies. They were real words in the wrong place."
-   ]
+    "Pause, and make a guess.",
+    "Does this quote support the claim?",
+    "It does not.",
+    "The quote says nothing about five percent.",
+    "So for each claim, Helen writes down the words that a good quote must contain.",
+    "If they are not in the quote, the script rejects the row.",
+    "In the lab, the agent has fifteen rows.",
+    "Four fail, and eleven pass.",
+    "A quote must be real, and it must also carry the claim."
+   ],
+   "more": {
+    "2": 2.3
+   }
   },
   {
    "title": "Three verdicts",
-   "picture": "Three trays: supported, refuted, unresolved. Rows fall into them, and one tray gets rows from both sides.",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Three cards: supported, refuted, unresolved. Each one shows its rows for and against.",
    "lines": [
-    "Now each claim gets a verdict. Only the rows that passed count.",
-    "Supported: at least one row supports it, and no row refutes it.",
-    "Refuted: at least one row refutes it, and no row supports it.",
-    "In all other cases, the claim is unresolved: no good row, or rows on both sides.",
-    "Unresolved is a result too. It tells Helen what nobody knows yet."
+    "Eleven rows of the ledger pass all four checks.",
+    "Are their claims now true?",
+    "Each claim gets one of three verdicts, and only the good rows count.",
+    "If at least one row supports the claim, and none refutes it, the claim is supported.",
+    "If it is the other way around, the claim is refuted.",
+    "In all other cases, it stays unresolved."
    ]
   },
   {
-   "title": "The row that is missing",
-   "picture": "The blog on one side and the official page on the other. The agent took only the blog. The checker shows a green sign that is wrong.",
+   "title": "Two pages, two answers",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The blog and the page of Aqua Water say opposite things. The script stands between them and gives the case to Helen.",
    "lines": [
-    "The ledger has one blind spot. One claim says that Aqua Water waives the first late fee.",
-    "To waive a fee means: the customer does not pay it. A blog says so.",
-    "But the page of Aqua Water says the opposite, and this page was in the set.",
-    "In ten of ten runs, the model wrote only the row from the blog.",
-    "So the checker said: supported. It checks the rows that are there. It cannot see a missing row."
+    "One claim shows why the third verdict is necessary.",
+    "A blog says that Aqua Water waives the first late fee.",
+    "The page of Aqua Water says that it offers no waivers.",
+    "Both quotes are real, and both pages are current.",
+    "So the script does not pick a side.",
+    "It gives the conflict to Helen."
    ]
   },
   {
-   "title": "Ask about one page at a time",
-   "picture": "Code lists the pages with the same words and no row. Two pages come out: the new City Power page, and the fee page of Aqua Water. The model gets one small question for each page. Two verdicts change.",
+   "title": "A rule that she writes down",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two ways: the rule is written and visible, or the model decides and nobody sees it.",
    "lines": [
-    "We asked the model for a page that says the opposite. It found this page in two of ten runs.",
-    "So let code search. For each claim, it lists the pages with the same words, but with no row.",
-    "It finds two: the new page of City Power, and the fee page of Aqua Water.",
-    "Then the model gets one page and one question: does this page support the claim, or refute it?",
-    "With this small question, it was right about both pages in all ten runs.",
-    "Now the claim about City Power is refuted, and the wrong fee is out.",
-    "Aqua Water has a row on each side. So this claim is unresolved, and Helen decides."
+    "She can decide that official pages win.",
+    "That is a good rule, but she must write it down.",
+    "If not, the model decides for her, and nobody sees it.",
+    "A conflict goes to a person."
    ]
   },
   {
-   "title": "Where you need this",
-   "picture": "Four jobs of a developer: compare libraries, a migration, a help bot, a report for the team.",
+   "title": "A report with a trace",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The twelve claims in three groups. One claim leads to its row, and the row to one version of one page.",
    "lines": [
-    "You meet this in your work. An agent compares two libraries, and it quotes old documentation.",
-    "A help bot shows a source for each answer. The source must carry the answer.",
-    "An agent says that an API has a limit, with a link to a page that changed.",
-    "In each case, save the page as text when the agent reads it. Then you can check the quote later."
+    "Now Helen has a report that she can check in minutes.",
+    "Five claims are supported, four are refuted, and three are unresolved.",
+    "Each verdict points to its rows, and each row points to one version of one page.",
+    "If a row was rejected, the reason stands next to it."
    ]
   },
   {
-   "title": "How much check do you need?",
-   "picture": "Three questions with an answer each.",
+   "title": "The wrong fee stays out",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The claim with the old fee meets the current page, and it does not get into the app.",
    "lines": [
-    "Do you ask only for yourself? Then open the link and read the sentence.",
-    "Do users see the answers? Then keep a ledger, and run the checker before each release.",
-    "Can a wrong answer cost money, or harm a person? Then a person also reads each verdict.",
-    "And load the pages again before a release, because a good quote can become an old one."
+    "One verdict changed on the way.",
+    "The agent said that the fee of City Power is one and a half percent.",
+    "That came from the old page.",
+    "The current page refutes it, so this wrong fee never reaches the app."
    ]
   },
   {
-   "title": "Dos and don'ts",
-   "picture": "Two columns with four rows each.",
+   "title": "An open claim is a result",
+   "beat": "LIMIT",
+   "shows": "Flat",
+   "picture": "The three open claims with their reason and a note about what was searched.",
    "lines": [
-    "Do copy the exact words, and save the version of the page.",
-    "Do run the checks in code, on each row.",
-    "Do list the pages that have no row yet.",
-    "Do show an unresolved claim, and say what you searched.",
-    "Do not trust an answer because it has a link.",
-    "Do not let the model choose a side in silence.",
-    "Do not correct a quote by hand. Copy it again."
+    "And the three open claims?",
+    "They are not a failure.",
+    "For two of them, the ledger has no good evidence, and Helen can say so.",
+    "That is much better than a guess.",
+    "An open claim is a result.",
+    "Write down what you searched."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "The page, the row, the four gates, the verdict, and Helen at the end. Below, the three steps for today.",
+   "title": "What Helen trusts now",
+   "beat": "RECAP",
+   "shows": "3D",
+   "picture": "The finance office with Helen and the clerk. The three questions and the two rules at the right.",
    "lines": [
-    "This is the full way: from a page to a quote, through four checks, to a verdict.",
-    "The old quote of City Power stops at the third check, so the wrong fee stays out of the app.",
-    "Now it is your turn. Take one answer of an AI tool that has a link.",
-    "Open the page. Is the quote there, and is the page current?",
-    "Then ask the last question: do these words prove the answer?"
+    "How can Helen know which answers she can trust?",
+    "She checks each quote, and she counts only the quotes that pass.",
+    "Keep one row for each quote, with the version of the page.",
+    "Ask if the quote is real, if it is current, and if it carries the claim.",
+    "Give a conflict to a person.",
+    "And accept an open claim as a result."
+   ]
+  },
+  {
+   "title": "Run the checker",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The command and the four lines with a reject.",
+   "lines": [
+    "Now go to the lab on the page.",
+    "Run the checker on the agent's ledger, and read why four rows fail."
    ]
   }
+ ],
+ "fine": [
+  "batching",
+  "caching",
+  "coding",
+  "driving",
+  "embedding",
+  "embeddings",
+  "feeling",
+  "greeting",
+  "heading",
+  "headings",
+  "indexing",
+  "learning",
+  "logging",
+  "meeting",
+  "parking",
+  "parsing",
+  "pricing",
+  "prompting",
+  "ranking",
+  "rating",
+  "reasoning",
+  "reranking",
+  "running",
+  "spelling",
+  "streaming",
+  "testing",
+  "thinking",
+  "timing",
+  "training",
+  "training-data",
+  "tuning",
+  "waiting",
+  "warnings",
+  "wording"
  ]
 }

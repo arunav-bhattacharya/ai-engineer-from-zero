@@ -2,308 +2,301 @@
  "slug": "w08d9-concept",
  "lesson": "w08d9",
  "title": "LangGraph hands-on: state, streaming, approvals",
- "claim": "Save the state after each step, stop before the payment, and pay only in the node after the stop.",
- "idea": "Daniel is the developer of an agent that pays bills. A restart loses the request of Rosa while the agent waits for her yes. The comparison comes one time, near the start: a file that goes from desk to desk in a city office, a clerk who copies it, and a boss who signs. After it, the story is only the work of Daniel: one node, the graph, the saved thread, the stop, the trap of two payments, the test, the draft, the limit and the trace.",
+ "claim": "Save the chat after each step, stop before the payment, and pay only in the node after the stop.",
+ "idea": "Rosa asks an agent to pay a bill, and a restart loses her request. A city office does not lose a file: each desk adds a page, a clerk keeps a copy, and the boss signs before the next desk pays. LangGraph does the same with the state, the checkpointer and the stop.",
  "map": [
   [
    "The state",
-   "The file"
+   "The file with a number"
   ],
   [
    "A node",
-   "A desk that adds one page"
-  ],
-  [
-   "An edge",
-   "The way to the next desk"
+   "A desk that adds a page"
   ],
   [
    "The checkpointer",
-   "The clerk who makes the copies"
+   "The clerk who copies the file"
   ],
   [
-   "The thread id",
+   "The thread",
    "The number of the file"
+  ],
+  [
+   "The stop for a yes",
+   "The file waits for the signature"
   ]
  ],
  "limits": [
-  "A clerk continues where the work stopped. A graph starts the node again from its first line. Step 10 says it.",
-  "The counts of steps 12, 13 and 14 are the runs of the page on one test Mac.",
-  "The run with two payments is a small graph with no model, langgraph 1.3.3."
+  "A real clerk continues where the work stopped. The graph starts the node again from its first line. The video says this in a step of its own.",
+  "The counts are the runs of the page on one test Mac."
  ],
- "poster": "11.5",
- "say": {
-  "LangGraph": "Lang Graph"
- },
- "fine": [
-  "waiting",
-  "greeting"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3
-  ],
-  "back": [
-   4
-  ],
-  "job": [
-   6,
-   12
-  ],
-  "where": [
-   2,
-   9,
-   15
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "a node returns only its change": [
-    5
-   ],
-   "a saved copy after each step": [
-    7,
-    8
-   ],
-   "a stop that waits for a person": [
-    9
-   ],
-   "the node starts again from its first line": [
-    10,
-    11
-   ],
-   "a draft is not the answer": [
-    13
-   ]
-  }
- },
+ "poster": "4.5",
+ "say": {},
  "steps": [
   {
-   "title": "A yes that comes too late",
-   "picture": "The payment of Rosa is a solid block in a glass box, the memory of the server. The server restarts, the glass goes, and the block falls. Then her yes gets only a hello. At the end the block stands in a new box, a saved thread.",
+   "title": "Her request is gone",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Rosa and the bill agent. The agent waits for her yes. The server restarts, and the chat is empty.",
    "lines": [
-    "Rosa asks the agent in her bill app: pay my power bill.",
-    "An agent is an AI model that can use tools. It finds the bill, and it waits for her yes.",
+    "Rosa asks the bill agent to pay her power bill.",
+    "The agent stops, and it waits for her yes.",
     "In that moment, the server restarts.",
-    "Her request was only in the memory of the server, so it is gone.",
-    "Rosa says yes, and the agent only says hello. Her bill stays open.",
-    "LangGraph is a library that saves the work of an agent after each step.",
-    "In this video, you see how to build such an agent, how it waits, and how it pays one time."
-   ],
-   "open": {
-    "problem": "An agent waits for the yes of a customer, the server restarts, and the request is gone.",
-    "topic": "LangGraph",
-    "promise": "You see how to build an agent as a graph, how it waits for a yes, and how it pays only one time."
-   }
+    "The chat was only in memory.",
+    "So her request is gone, and nobody tells her.",
+    "How does an agent keep a waiting payment through a restart, and then pay it exactly one time?",
+    "Keep that question in mind."
+   ]
   },
   {
-   "title": "The chat is a list",
-   "picture": "Daniel, the issue on GitHub, and the loop in the editor with its list.",
+   "title": "The chat lives in memory",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop with its list in memory. The process ends, the list goes. Three hard things.",
    "lines": [
-    "Daniel is a developer, and this agent is his code.",
-    "The issue on GitHub says: a customer said yes after a deploy, and nothing was paid.",
-    "He opens the code, and he finds a loop and a list.",
-    "The list holds the messages, and the loop calls the model again and again.",
-    "Python keeps this list in memory, so it ends when the process ends.",
-    "His loop needs two new things: it must save its work, and its wait must survive a restart."
+    "The agent of today is a loop in Python, and the chat is a list in its memory.",
+    "When the process ends, the list ends with it.",
+    "Three things are hard to add to such a loop.",
+    "The chat must survive a restart.",
+    "A stop must wait for a person, for minutes or for days.",
+    "And the screen must show each step."
+   ]
+  },
+  {
+   "title": "The same restart, two versions",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The loop and the graph after the restart: 0 messages against 6 messages and the open question.",
+   "lines": [
+    "Lang Graph is a Python library for these three things.",
+    "It runs an agent as a graph, which means steps, and rules for the next step.",
+    "We stopped both versions while the payment of Rosa waited, and we started them again.",
+    "The loop came back with nothing.",
+    "The graph came back with the chat, and it still waited for her yes.",
+    "A chat in memory goes away with the process."
    ]
   },
   {
    "title": "A file in the city office",
-   "picture": "The city office with three desks, the copier and the boss. The file of the permit goes from desk to desk.",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A city office with three desks and a copier. The file goes from desk to desk, with a copy after each desk.",
    "lines": [
-    "A city office saves its work too, and it can wait for days.",
-    "A person asks for a permit, and the request goes into a file with a number.",
-    "The file goes from desk to desk, and each desk adds one page.",
-    "After each desk, a clerk makes a copy of the file.",
-    "The last desk needs the signature of the boss, so the file stays there until the boss signs."
+    "Rosa knows a better way from the city office.",
+    "She asks for a permit, and her request goes into a file with a number.",
+    "The file goes from desk to desk, and each desk adds a page.",
+    "After each desk, a clerk copies the file and keeps the copy.",
+    "At the last desk, the boss must sign, so the file waits.",
+    "If the office closes for the night, the copy is still there in the morning.",
+    "A graph does the same with a chat."
    ]
   },
   {
-   "title": "The office in your code",
-   "picture": "Five rows: the thing of the office at the left, the name in LangGraph at the right.",
+   "title": "State, nodes and edges",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The state as a sheet that goes along, the nodes as steps, the edges as rules.",
    "lines": [
-    "LangGraph has a name for each of these things.",
-    "The file is the state: the data that all steps share.",
-    "A desk is a node: one step, and you write it as a function.",
-    "The way to the next desk is an edge: a rule that picks the next node.",
-    "The clerk with the copies is the checkpointer.",
-    "The number of the file is the thread id: one thread is one chat.",
-    "Nodes and edges together are the graph."
+    "A graph has three parts.",
+    "The first is the state, the data that all steps share.",
+    "It holds the messages and the yes of Rosa.",
+    "The second is the nodes.",
+    "A node is one step, and it is a plain function.",
+    "The third is the edges, the rules that say which node runs next."
    ]
   },
   {
-   "title": "One node, one change",
-   "picture": "The code of the approve node, and the state as a glass box with three blocks. Only one block changes.",
+   "title": "The five nodes for Rosa",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The graph of the page: route, agent, tools, approve, check.",
    "lines": [
-    "Start with the smallest part, one node.",
-    "It is a normal Python function: the state goes in, and a small change comes out.",
-    "Look at the state of the chat with Rosa.",
-    "It has the messages, a label for the type of question, and a field with the name approved.",
-    "This node returns only one field: approved is true.",
-    "LangGraph puts this one field into the state, and the messages stay as they are."
+    "For Rosa, the first node puts a label on her message.",
+    "The agent node calls the model.",
+    "The tools node runs what the model asks for.",
+    "The approve node waits for a person.",
+    "The last node checks the reply."
    ]
   },
   {
-   "title": "The request goes through the graph",
-   "picture": "Five solid blocks: route, agent, tools, approve, check. A small block, the request, goes from one to the next.",
+   "title": "Only the loop moves",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "What stays and what moves. The code of the approve node returns only one key.",
    "lines": [
-    "Now follow the request of Rosa. The agent has five nodes.",
-    "The first node, route, puts a label on it: this is about her account.",
-    "The second node, agent, calls the model, and the model asks for a search of her bills.",
-    "The third node, tools, does this search, and the result goes back to the model.",
-    "Now the model asks for the payment. This needs a person, so the edge goes to approve.",
-    "After her yes, the node tools pays. The last node, check, tests the reply before Rosa gets it.",
-    "Daniel keeps his prompts and his tools: only the loop is new."
+    "The prompts, the tools and the checks stay the same.",
+    "Only the loop moves into the graph.",
+    "A node returns only its change, and an edge picks the next node."
    ]
   },
   {
    "title": "A copy after each step",
-   "picture": "The glass box of the server at the left, the glass box of the thread at the right with one block for each step. The server goes, the thread stays.",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The checkpointer keeps a copy after each node, under the name of the thread. Rosa sends only a new message.",
    "lines": [
-    "Where is the request when the server restarts?",
-    "After each node, the checkpointer saves a copy of the state. This copy is a checkpoint.",
-    "Here are the copies of one thread, after route, agent, tools, and agent again.",
-    "Now the server stops, and its memory is empty.",
-    "The new server gets the same thread id, and it loads the last copy.",
-    "So the chat is back, and the graph knows that approve is the next node."
+    "After each step, a part of Lang Graph saves the state.",
+    "This part is the checkpointer.",
+    "It saves under a name for the conversation, and that conversation is called a thread.",
+    "When Rosa writes again, your code sends only her new message.",
+    "Lang Graph loads the rest."
    ]
   },
   {
-   "title": "Memory or a file",
-   "picture": "The terminal with two real runs: in memory and in a file. Under it three choices.",
+   "title": "Memory, file or database",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The three savers in a table: what stays after a restart, and for whom.",
    "lines": [
-    "But the copies help only if they are in a safe place.",
-    "Daniel tests two places, and he starts the program again each time.",
-    "With the copies in memory, the new program finds zero messages.",
-    "With the copies in a file, it finds four, and it asks for the yes again.",
-    "A file is good on your own computer.",
-    "For real customers, use a database, such as Postgres."
+    "Where does it save?",
+    "In memory, for a first try, and then a restart still loses everything.",
+    "In a file, for development.",
+    "Or in a Postgres database, for real customers."
    ]
   },
   {
-   "title": "Stop for a person",
-   "picture": "The approve node in the editor, the phone of Rosa, and the line that continues the thread.",
+   "title": "Copies stay, and steps choose",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The pile of old copies. The first node reads only the new message: Yes gets a greeting.",
    "lines": [
-    "How does the graph wait for Rosa?",
-    "The approve node calls one function: interrupt.",
-    "The graph stops there, its state is saved, and the question goes to the app.",
-    "Rosa sees the bill and the amount, and she can answer now or in two days.",
-    "When she taps yes, the app sends her answer to the same thread.",
-    "Now interrupt gives this yes back to the node, and the graph goes on, also on a new server."
+    "Nothing removes the old copies, so you must delete them yourself.",
+    "And a step can read less than the full thread.",
+    "The first node reads only the new message.",
+    "In one run, a bare \"yes\" got a greeting, and \"yes, pay it\" went the right way.",
+    "Use memory for a first try, and a database for customers."
    ]
   },
   {
-   "title": "The trap: two payments",
-   "picture": "A node with a payment line before the stop. The terminal shows two payments for one bill.",
+   "title": "The stop before the payment",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The graph stops at approve. The server restarts. The thread waits at the same node. Where does it continue?",
    "lines": [
-    "This design has a trap, and you must know it.",
-    "Think of a node that pays first, and then asks for the yes.",
-    "Rosa says yes. Which line of the node runs next?",
-    "Not the line after the stop: the whole node starts again from its first line.",
-    "The checkpoint keeps the state, but it does not keep the place inside a function.",
-    "So the first line pays again, then interrupt gives the yes back, and the node ends.",
-    "This is a real run: one bill, one yes, and two payments."
+    "Now the agent wants to pay.",
+    "The graph goes to the approve node, and one call stops it there.",
+    "The server restarts, and the thread still waits at the same node.",
+    "Pause, and make a guess.",
+    "Rosa says yes.",
+    "Where does the approve node continue?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "Again from the first line",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The code of the approve node. The marker jumps to the first line. The payment is in another node.",
+   "lines": [
+    "It starts again from its first line.",
+    "Lang Graph does not remember the place inside a node.",
+    "So if the node pays before the stop, it can pay two times.",
+    "The approve node only reads and asks.",
+    "The payment comes later, in the tools node."
    ]
   },
   {
-   "title": "Ask in one node, pay in the next",
-   "picture": "Two solid blocks, approve and tools. The yes goes through approve twice, the money block comes out of tools one time.",
+   "title": "A clerk who forgets the night",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The city office again. The clerk starts the file again. The boss signs, and the next desk pays.",
    "lines": [
-    "The repair is small: the stop and the payment go into two nodes.",
-    "Approve only reads the bill and asks, so it can run two times and nothing bad happens.",
-    "Its result, approved, goes into the state.",
-    "The node tools comes after it, and it pays only if approved is true.",
-    "The same test again: approve starts two times, and the bill is paid one time.",
-    "And if the server stops inside tools? The payment tool first looks if the bill is still open.",
-    "The rule is short: change nothing before the stop."
+    "A real clerk knows in the morning what is already done.",
+    "But think of a clerk who forgets the night, and starts the file again from the top.",
+    "If this clerk pays first and then asks the boss, the money goes out two times.",
+    "So this desk only reads the file, and asks for the signature.",
+    "The boss signs, and only then the next desk pays."
    ]
   },
   {
-   "title": "Test the restart",
-   "picture": "The table of the test: twenty tries with yes, twenty with no. Then the chat with a yes that is not the approval.",
+   "title": "Forty tries with a restart",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The table of the page: 20 of 20 with a yes, 20 of 20 with a no.",
    "lines": [
-    "Daniel does not trust one good run, so he writes a test.",
-    "Each try asks for the payment, stops the program, starts it again, and gives an answer.",
-    "Twenty tries say yes, and each one leaves exactly one payment.",
-    "Twenty tries say no, and no money moves.",
-    "The test reads the payments in the database, not the words of the chat.",
-    "In some tries, the model also asked in the chat: do you confirm this payment?",
-    "A yes to that question is only text. The money goes only after the stop in the code."
+    "We tested this with a restart in the middle.",
+    "With a yes, twenty of twenty tries left exactly one payment.",
+    "With a no, twenty of twenty left none.",
+    "And a yes in the chat is not the approval.",
+    "Only the stop in code is.",
+    "Change nothing before the stop."
    ]
   },
   {
-   "title": "Do not show a draft",
-   "picture": "The phone with a draft that the check replaces. Then the same phone with the names of the steps.",
+   "title": "Drafts that go away",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Rosa reads a draft, and the check replaces it. 22 drafts, 7 replaced. Progress first, text after the check.",
    "lines": [
-    "Rosa must also see that the agent works, because a run can take some seconds.",
-    "LangGraph can send each word to the app while the model writes it.",
-    "But these words are a draft, and the check node can still replace them.",
-    "In our test, it replaced seven of twenty-two drafts.",
-    "So Rosa reads an answer, and then it changes in front of her.",
-    "Show her the steps first, such as: I look for your bill.",
-    "Then show the text that passed the check."
+    "Rosa sees the words while the model writes them.",
+    "But this has a risk.",
+    "After the model, a last node checks the reply, and it can replace it.",
+    "In our run, it replaced seven of twenty-two drafts.",
+    "The better way is to show her the progress first, such as the name of each step.",
+    "Send the text only after the check."
    ]
   },
   {
-   "title": "A limit and a trace",
-   "picture": "The default limit against the limit of the lab, and the trace file with one line for each node.",
+   "title": "A run needs a limit",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The step limit on a scale: 9 used, 14 set, the default is 10,007.",
    "lines": [
-    "A saved graph can still surprise you, so add a limit and a trace.",
-    "First, a model can ask for tools again and again, and each step costs time and money.",
-    "LangGraph has a limit, but the default is more than ten thousand steps.",
-    "One step is one run of a node. A long question took nine, so Daniel sets the limit to fourteen.",
-    "Second, a library hides work from you, so write a trace: one line for each node.",
-    "This is how we found a mistake: the check node used a small model, and nobody saw it.",
-    "The small model replaced eighteen of twenty-two drafts, and the larger one only seven."
+    "The second risk is a run that does not end.",
+    "Lang Graph has a limit on steps, but the default is more than ten thousand.",
+    "The lab uses fourteen, and a question with two parts took nine.",
+    "Show progress, send only checked text, and set your own step limit on each run."
    ]
   },
   {
-   "title": "Do you need a graph?",
-   "picture": "Three questions, top to bottom, each with an example and a choice.",
+   "title": "What the graph hides",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The gains, the hidden history, and the smaller model in the check: 18 of 22 against 7 of 22.",
    "lines": [
-    "When do you use a graph like this? Ask three questions.",
-    "Does one call to the model give the answer, as in a summary? Then write a function.",
-    "Does the agent finish in one request, and nobody must say yes? Then a simple loop is enough.",
-    "Must the chat survive a restart, or must a person say yes first?",
-    "Then use a graph with a database, for example for payments, refunds or a change in production.",
-    "Does your team already have a workflow tool, such as Temporal? It can also keep such a wait."
+    "The graph gives Rosa a chat that survives, and a payment that waits.",
+    "It also hides some things from you.",
+    "The full history goes to the model on each turn, and nothing makes it shorter.",
+    "The graph also hid a mistake of ours.",
+    "The agent used one model, and the check used a smaller one, because that was the default.",
+    "With the smaller model, the check replaced eighteen of twenty-two drafts.",
+    "With the same model in both places, it replaced seven.",
+    "The code now uses one model for both."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns with four rows each.",
+   "title": "Read the trace",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "The trace file: one line for each node.",
    "lines": [
-    "Now some dos and don'ts.",
-    "Do keep the threads of your customers in a database.",
-    "Do put each payment, email or delete in a node after the stop.",
-    "Do test it: stop the program at the approval, and start it again.",
-    "Do set your own limit for the steps.",
-    "Do not change anything before the stop in a node.",
-    "Do not take a yes in the chat as an approval.",
-    "Do not show a draft as the answer.",
-    "And do not keep old copies forever: delete them with a job that runs each night."
+    "How do you find such a fault?",
+    "Read the trace.",
+    "It is a file that shows what each node returned.",
+    "A framework does work for you, so read the trace to see what it did."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "The graph with the request, the thread in the glass box, the yes, and one payment. Then three tasks.",
+   "title": "Rosa pays one time",
+   "beat": "TAKEAWAY",
+   "shows": "Flat",
+   "picture": "Rosa with her payment. The list of what to do, then the lab.",
    "lines": [
-    "Look at the request of Rosa one more time.",
-    "It goes from node to node, and a copy goes into her thread after each one.",
-    "At approve, the graph stops, and a restart changes nothing.",
-    "Her yes goes to the same thread, and the next node pays one time.",
-    "Daniel merges the change, and he closes the issue.",
-    "Now it is your turn: ask the agent of the lab for a payment, and stop it at the approval.",
-    "Start it again, say yes, and count the payments."
+    "The payment of Rosa survives because the graph saves its state after each step.",
+    "It runs one time because the payment comes after the stop, in another node.",
+    "Save threads in a database when you have customers.",
+    "Change nothing before a stop.",
+    "Show progress, and send only checked text.",
+    "And set your own step limit.",
+    "Now go to the lab on the page.",
+    "Ask for a payment, stop the program at the approval, and start it again."
    ]
   }
+ ],
+ "fine": [
+  "waiting",
+  "greeting"
  ]
 }

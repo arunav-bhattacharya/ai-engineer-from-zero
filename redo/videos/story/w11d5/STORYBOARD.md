@@ -1,219 +1,238 @@
 # Build: small fine-tune: storyboard
 
-**Claim:** A trained model proves itself only on messages that it never saw, in the same form as in its training.
+**Claim:** A trained model proves itself only on messages that it never saw, in the same format as its training.
 
-**The idea:** A small model is perfect on its practice messages, and fails on the first message in other words. A clerk in a mail room makes the same mistake: he knows each practice letter by its stamp. Olivia trains an adapter on her Mac, stops at the lowest validation loss, tests it in the same form, compares three scores, and tests the served copy again.
+**The idea:** Olivia trains a small adapter that knows six labels. Its score on the training rows says little, because a model can learn rows by heart. She compares it to a clerk in a mail room who sorts letters into six trays: she tests him with new letters, she stops the practice in time, and she keeps the address on the same side.
 
 | Real thing | In the story |
 |---|---|
-| The small model | The new clerk |
+| The adapter | The new clerk in the mail room |
 | A label | One of the six trays |
-| The training set | The practice pile |
-| The test set | Letters that the clerk never saw |
-| Overfitting | The clerk who knows only the stamps |
+| The training rows | The practice pile |
+| The test rows | The letters that he never saw |
+| The prompt format | The side of the letter with the address |
 
 ## Where the comparison stops
 
-1. A clerk can tell you why a letter went into a tray. The model gives only the label.
+1. A clerk can say why a letter goes to a tray. The model gives only the label.
+2. The frozen base model has no partner in the mail room.
+3. The losses are from one real run of the lesson. The final scores depend on the run of the viewer.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Perfect in training |  | 42 s |
-| 2 | Long rules in each call |  | 30 s |
-| 3 | A new clerk in the mail room |  | 24 s |
-| 4 | He knows the stamps |  | 18 s |
-| 5 | Each part has its place |  | 26 s |
-| 6 | Three groups of messages |  | 24 s |
-| 7 | What the training changes |  | 27 s |
-| 8 | The full job: one settings file |  | 29 s |
-| 9 | The full job: watch two numbers |  | 26 s |
-| 10 | Stop at step twenty-five |  | 23 s |
-| 11 | The same form in the test |  | 34 s |
-| 12 | Three scores on the same messages |  | 30 s |
-| 13 | The full job: make one model |  | 31 s |
-| 14 | The full job: test the copy |  | 27 s |
-| 15 | When fine-tuning helps |  | 26 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 24 s |
+| 1 | A small model for six labels | Flat | 32 s |
+| 2 | The rules in each call | Flat | 22 s |
+| 3 | Three groups of rows | Flat | 23 s |
+| 4 | A new clerk in the mail room | 3D | 21 s |
+| 5 | Two billion frozen numbers | Flat | 23 s |
+| 6 | What fits on a Mac | Flat | 20 s |
+| 7 | Only the label counts | Flat | 23 s |
+| 8 | The size of each change | Flat | 18 s |
+| 9 | The training loss falls to zero | Flat | 18 s |
+| 10 | The second loss goes up | Flat | 25 s |
+| 11 | He knows each letter by its stamp | 3D | 25 s |
+| 12 | Stop at step twenty-five | Flat | 13 s |
+| 13 | The prompt must end the same way | Flat | 27 s |
+| 14 | Three scores, the same rows | Flat | 27 s |
+| 15 | The address on the back | 3D | 20 s |
+| 16 | Fuse the adapter into the model | Flat | 15 s |
+| 17 | Test the served copy again | Flat | 30 s |
+| 18 | Four rules for a trained model | Flat | 32 s |
 
-Total: about 7:54.
+Total: about 6:52.
 
-### 1. Perfect in training
+### 1. A small model for six labels
 
-**Picture:** A customer with a phone, and a thick board with four holes. Each practice message is a solid piece that fits its hole exactly. A new message with the same meaning is longer: it hits the edge of its hole, turns to clay and falls.
+**Picture:** Olivia at her Mac. The bot sends the long rules with each message. A perfect score in training, a miss on a new message.
 
-1. You train a small AI model to sort the messages of your customers.
-2. The practice messages all go to the right place, and the training error falls to zero.
-3. So you put the model into your app. A customer writes: do not pay my internet bill on its own.
-4. In your practice messages, this wish has other words. So the model picks the wrong label.
-5. The wrong team gets the message, and next month the money leaves the account again.
-6. The model learned its examples by heart.
-7. This happens fast in fine-tuning: you train a ready model again, with your own examples.
-8. In this video, you see how to train on a laptop, when to stop, and how to test the result.
+1. Olivia has a support bot that sorts messages about bills.
+2. With each message, the bot sends the same long rules to the model again.
+3. She wants a small model that already knows the labels.
+4. She can train one on her own Mac, in about two minutes.
+5. But a model can learn its examples by heart.
+6. Then it looks perfect in training, and it fails on the next new message.
+7. So how does Olivia know that her trained model really works?
+8. Keep that question in mind.
 
-### 2. Long rules in each call
+### 2. The rules in each call
 
-**Picture:** Olivia, the prompt of her support bot with the long rules, and the plan: a small model that needs one line.
+**Picture:** One call: the long rules above the short message. Then the plan: a prompt of one line.
 
-1. Olivia is a developer, and her support bot gives each message one of six labels.
-2. For this, the bot sends the rules for the labels to a large model, with each message.
-3. These rules have one hundred and ten tokens, small pieces of text. Each one costs time and money.
-4. Her idea: train the six labels into a small open model. Then one line is enough as a prompt.
-5. But she knows the danger: a perfect training can hide a bad model. So she needs a plan.
+1. Olivia's bot knows six labels, such as late fee and autopay.
+2. The rules for them take about one hundred ten tokens, and a token is a small piece of text.
+3. The bot sends them with each call.
+4. Her plan is to train the labels into a small open model.
+5. Then a prompt of one line can be enough.
 
-### 3. A new clerk in the mail room
+### 3. Three groups of rows
 
-**Picture:** A mail room with six trays, a new clerk and a pile of practice letters. Then letters that the clerk never saw.
+**Picture:** A model with a small adapter on top. The rows in three groups: 192, 48 and 48. The test group gets a lock.
 
-1. Think of a new clerk in a mail room, who must put each letter into one of six trays.
-2. You give him a practice pile. On each letter, you wrote the right tray.
-3. He sorts the pile again and again, and soon he makes no mistake.
-4. Is he ready? You cannot know that from this pile.
-5. So you test him with letters that he never saw.
+1. She trains an adapter, a small file of extra numbers on top of the model.
+2. One hundred ninety-two rows are for the training.
+3. Forty-eight more rows show when to stop.
+4. The last forty-eight rows are the test, and their wording never appears in the training.
+5. Keep the test rows out of the training, and score them one time, at the end.
 
-### 4. He knows the stamps
+### 4. A new clerk in the mail room
 
-**Picture:** The same room. The clerk looks at the stamps. A new letter goes into the wrong tray.
+**Picture:** The mail room with six trays. The practice pile with the right tray on each letter, and a second pile of unseen letters.
 
-1. And the clerk fails, because he did not read the letters.
-2. He learned each one by its stamp, and a new letter has another stamp.
-3. More practice with the same pile makes this worse.
-4. So you stop the practice on the day when he is best with new letters.
+1. Olivia knows this from the mail room of her office.
+2. A new clerk learns to put letters into six trays.
+3. Olivia gives him a pile of letters that already show the right tray.
+4. Then she tests him with letters that he never saw.
+5. The clerk is the adapter, and each tray is one label.
 
-### 5. Each part has its place
+### 5. Two billion frozen numbers
 
-**Picture:** Two columns: the mail room and the training. Five rows come in one after the other.
+**Picture:** The base model in a Mac: 1.7 GB, frozen. The adapter beside it, less than one percent.
 
-1. In the training, the clerk is the small model, and each tray is one label.
-2. The practice pile is the training set: messages with their right label.
-3. The new letters are the test set, and the model never trains on them.
-4. The clerk who knows only the stamps has a name: overfitting.
-5. And the day to stop is a step in the training: the one with the best result on new messages.
+1. A laptop can train a model, if the model is small.
+2. Olivia's model has about two billion numbers.
+3. In a compressed form, it takes less than two gigabytes.
+4. During the training, these numbers stay frozen.
+5. Only the adapter learns, and it holds less than one percent of the numbers.
+6. That is why the run fits on a Mac.
 
-### 6. Three groups of messages
+### 6. What fits on a Mac
 
-**Picture:** Three trays of glass with small blocks: 192 for the training, 48 to find the right moment, 48 for the test.
+**Picture:** A scale of model sizes: up to 4 billion on the Mac, above 14 billion in the cloud.
 
-1. Olivia has two hundred and eighty-eight messages, each with its label.
-2. One hundred and ninety-two are for the training.
-3. Forty-eight are for checks during the training. This validation set tells her when to stop.
-4. The last forty-eight are the test set. She uses it only at the end.
-5. In both small groups, the wording is new: the model never saw these sentences in the training.
+1. On our test Mac, the full run took about two minutes.
+2. Your time can be different.
+3. A Mac with thirty-two gigabytes is comfortable with models up to about four billion numbers.
+4. For models above about fourteen billion, rent a GPU in the cloud.
+5. Freeze the model, and train only the small adapter.
 
-### 7. What the training changes
+### 7. Only the label counts
 
-**Picture:** A large solid block, the frozen model, and a thin plate on top of it, the adapter. Only the plate changes its colour during the training.
+**Picture:** The settings file. One row with the graded part. 100 steps of four rows are about two passes.
 
-1. Can a laptop train a model? Yes, if the model is small, and most of it stays as it is.
-2. Olivia takes a model with two billion numbers. In four-bit form, it needs less than two gigabytes.
-3. During the training, these numbers are frozen.
-4. Only a small add-on learns, the adapter. It has less than one percent of the numbers.
-5. This way to train is called LoRA. On our test Mac, the full run took about two minutes.
+1. One small file holds the settings, and three of them are worth a thought.
+2. The first one says what counts as a mistake.
+3. Olivia grades only the label, and never the customer's question.
+4. The second one is the number of steps.
+5. One step shows the model four rows.
+6. In one hundred steps, it sees each row about two times.
 
-### 8. The full job: one settings file
+### 8. The size of each change
 
-**Picture:** The file intent_lora.yaml in the editor. The lines for the model, the label, the steps and the learning rate light up one after the other.
+**Picture:** Two settings that both make the update larger: the learning rate and the scale.
 
-1. The tool for the training is MLX, a library for the chip of a Mac.
-2. Olivia writes the settings into one file. It names the model and the folder with the messages.
-3. One line says: grade only the label that the model writes. The text of the customer is not graded.
-4. One step shows four messages to the model.
-5. With one hundred steps, the model sees each message about two times.
-6. And the learning rate is the size of each small change.
+1. The third one is the learning rate, the size of each small change.
+2. For an adapter, it is about ten times larger than for the training of a full model.
+3. Another setting, the scale, also makes each update larger.
+4. So change the learning rate and the scale together.
 
-### 9. The full job: watch two numbers
+### 9. The training loss falls to zero
 
-**Picture:** The command in the terminal, and the real table with two columns: the loss on practice messages, the loss on new messages.
+**Picture:** The chart of the run draws its first line, from step 20 to step 100.
 
-1. Then she starts the training with one command, and she watches two numbers.
-2. Each number is a loss, a score for the error of the model. Lower is better.
-3. The training loss comes from the practice messages. In our run, it fell to zero by step sixty.
-4. The validation loss comes from the forty-eight messages with new wording.
-5. It fell too, and it was lowest at step twenty-five. Then it went up again.
+1. Now the training runs, and Olivia watches two numbers.
+2. Each one is a loss, a score for how far off the guesses are.
+3. Lower is better.
+4. The first loss comes from the training rows.
+5. In our run, it fell to zero by step sixty.
 
-### 10. Stop at step twenty-five
+### 10. The second loss goes up
 
-**Picture:** Two rows of solid columns for the steps 25, 50, 75 and 100. The lowest column of the second row turns green, the later ones turn to clay.
+**Picture:** The second line in the same chart: lowest at step 25, then higher. The name: overfitting.
 
-1. Look at both numbers after step twenty-five.
-2. On the practice messages, the model gets better and better.
-3. On new messages, it gets worse. So from here on, it learns the examples by heart.
-4. This is overfitting, and you see it only if you look at both numbers.
-5. Olivia trains again with only twenty-five steps, because the first run saved no copy from there.
+1. Pause, and make a guess.
+2. Is the model at its best when this number is zero?
+3. No, because the second loss tells another story.
+4. This loss comes from rows that the training never shows.
+5. It was lowest at step twenty-five, and then it went up again.
+6. After that step, the adapter learned its rows by heart.
+7. This problem has the name overfitting.
 
-### 11. The same form in the test
+### 11. He knows each letter by its stamp
 
-**Picture:** Two prompts side by side. In both, the message is the same, but the last line is different. The second one ends with an open think tag.
+**Picture:** The clerk and the same pile, no mistake. A new letter goes into the wrong tray.
 
-1. Now the test, and here waits a trap. A model learns the form of a prompt too.
-2. In the training, each prompt ended in one exact form, and then came the label.
-3. This model can also think: before it answers, it writes notes. In MLX, this is on by default.
-4. Then the prompt ends in another form, and the model writes notes in place of a label.
-5. So the score falls toward zero, but the model still knows the labels.
-6. Use the same first line and the same form in the training, in the test and in the app.
+1. In the mail room, Olivia saw the same problem.
+2. The clerk practised with the same pile again and again.
+3. Soon he knew each letter by its stamp, and he made no mistake.
+4. Then a new letter came, and he put it into the wrong tray.
+5. So she stopped the practice when he was best with new letters.
+6. A model that learns by heart is like this clerk.
 
-### 12. Three scores on the same messages
+### 12. Stop at step twenty-five
 
-**Picture:** Three rows for the same 48 messages: the small model alone, the long rules, the adapter. The fields for the scores are empty. One message is about two points.
+**Picture:** Two ways to keep the adapter from step 25, and the rule.
 
-1. One score alone says little. Olivia needs three, on the same forty-eight messages.
-2. First, the small model alone, with no training.
-3. Second, the long rules from before, with no training. This is the score to beat.
-4. Third, the small model with the adapter.
-5. One message is about two points. So a difference of one or two messages can be chance.
-6. We show no scores, because your own run decides.
-7. If the adapter does not win clearly, keep the long rules.
+1. So Olivia keeps the adapter from about step twenty-five.
+2. She can train again with fewer steps, or save a copy at each check.
+3. Stop where the loss on unseen rows is lowest.
 
-### 13. The full job: make one model
+### 13. The prompt must end the same way
 
-**Picture:** The thin plate sinks into the large block. Below it the command, and a request to the server with one line and the answer payment_status.
+**Picture:** The end of a training row and the end of two test prompts. One is the same, one leaves the think tag open.
 
-1. The adapter wins, and now the bot must use it.
-2. An adapter is only a set of changes. So Olivia fuses it: a tool writes the changes into the model.
-3. The result is one normal model in a folder.
-4. It has about four gigabytes now, because each number has sixteen bits again, and not four.
-5. She starts a small server on her Mac, and sends a message: has the water bill been paid yet?
-6. The prompt is one line now. The answer is one label: payment status.
+1. A low loss is only a signal.
+2. The real score is the number of right labels on the test rows.
+3. One trap waits here.
+4. In the training, each prompt ended in one exact format.
+5. If the test uses another format, the model sees a shape that it does not know.
+6. In the lab, you break the format on purpose.
+7. The model still knows the labels, but the score falls toward zero.
 
-### 14. The full job: test the copy
+### 14. Three scores, the same rows
 
-**Picture:** The same test runs two times: on the adapter, and on the server. Two bars with the same length get a tick, a shorter one gets a cross.
+**Picture:** A table with three empty scores for the same 48 rows. One row is about two points.
 
-1. Is she done? Not yet, because the served model is a new copy.
-2. So she runs the same test again, and this time each message goes through the server.
-3. The score must be the same as before, because only the place of the model changed.
-4. If the copy is worse, the server probably uses another form for the prompt.
-5. Then the function that the bot already calls uses the new model. The app stays as it is.
+1. So use the same system line and the same format as in the training.
+2. Then compare three scores on the same forty-eight rows.
+3. They come from the model alone, the long prompt, and the adapter.
+4. The page gives no final score, because your run decides.
+5. One row is about two points.
+6. So a gap of one or two rows is only noise.
+7. Score unseen rows, in the same format as the training.
 
-### 15. When fine-tuning helps
+### 15. The address on the back
 
-**Picture:** A table with four cases and what to do in each of them.
+**Picture:** The clerk with a letter whose address is on the other side. The trays are the same, and he does not know where to look.
 
-1. When do you train a model, and when not?
-2. The same small task runs many thousand times each day: a small trained model can save money.
-3. The answer must always have one fixed form or tone: training can help.
-4. The model needs facts, such as prices or rules: do not train them. Put them into the prompt.
-5. And if you have no test set yet, begin with that, and not with the training.
+1. The clerk had one more bad day.
+2. In his practice, the address was always on the front of the letter.
+3. In the test, the address was on the back.
+4. He still knew the six trays, but he did not know where to look.
+5. The side with the address is the prompt format.
 
-### 16. Dos and don'ts
+### 16. Fuse the adapter into the model
 
-**Picture:** Two columns with three rules each, each with its reason.
+**Picture:** The model and the adapter become one normal model folder.
 
-1. Keep the test messages out of the training, because the model can learn them by heart.
-2. Watch both losses, because only the second one shows when to stop.
-3. Test the served copy again, because its prompt can have another form.
-4. Do not trust a training loss of zero, because it says nothing about new messages.
-5. Do not change two settings at one time, because then you cannot see which one helped.
-6. And do not train before you have the score of a good prompt, because maybe you need no training.
+1. The adapter wins, and Olivia wants to use it in her bot.
+2. An adapter alone is only a set of changes.
+3. So she fuses it: a tool adds the changes to the model, and saves one normal model.
 
-### 17. The whole picture, and your turn
+### 17. Test the served copy again
 
-**Picture:** The way of one small model: messages, training, stop, test, fuse, test again. Below it the task.
+**Picture:** The bot sends one line to the server on the Mac. The same test runs against the server.
 
-1. This is the way of one small model.
-2. Split the messages, train the adapter, and stop at the lowest validation loss.
-3. Then test it with new messages, fuse it, and test the served copy.
-4. Now it is your turn: think of one label that your app gives to texts.
-5. Write ten real messages for it. Then write the same wishes in other words: this is your test.
+1. Then she serves this model on her Mac.
+2. The bot now sends one line, and it gets a label back.
+3. But she does not trust the copy yet.
+4. She runs the same test again, against the server.
+5. If the score is lower, the server probably uses another prompt format.
+6. Use this small server only for your own tests.
+7. Its makers do not recommend it for production.
+8. Fuse the adapter, then check that the served copy gets the same score.
+
+### 18. Four rules for a trained model
+
+**Picture:** Four rules, one after the other, and the three scores of the task.
+
+1. How does Olivia know that her model works?
+2. She scores it on messages that it never saw, and she compares it with the long prompt.
+3. Remember four rules.
+4. Keep the test rows out of the training.
+5. Stop when the loss on unseen rows is lowest.
+6. Use the same prompt format everywhere.
+7. And score the served copy again.
+8. Now go to the task on the page.
+9. Train the adapter, and write down three scores: the model alone, the long prompt and the adapter.

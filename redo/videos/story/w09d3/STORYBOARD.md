@@ -1,218 +1,213 @@
 # Multi-agent setups: storyboard
 
-**Claim:** Split only work whose parts do not depend on each other, give each worker the shared facts, and check each part before anybody uses it.
+**Claim:** Split only work whose parts do not depend on each other, and check each result before anybody builds on it.
 
-**The idea:** Two AI agents build two halves of one feature, and the halves do not fit. At home, Sam sees the same: two painters work at the same time in two bedrooms, but in the bathroom one wrong pipe becomes a wrong wall. So Sam gives chains to one agent, separate files to many workers, writes the shared form into each brief, and checks each result with code.
+**The idea:** Sam asks his AI app what changed in forty contracts, more text than many models can read in one call. At home, a site manager sends two painters to two bedrooms at the same time. In the bathroom, the tiler needs the pipe of the plumber, so one wrong pipe becomes a wrong wall, unless the manager measures first. The app works the same way: a lead agent, workers with a brief, and a checker in code.
 
 | Real thing | In the story |
 |---|---|
 | The lead agent | The site manager |
 | The workers | The crews |
-| The brief | The work order |
-| The checker in code | The tape measure |
+| The brief of a worker | The work order of a crew |
+| The fan-out | The manager sends all crews from one place |
+| Parts without an arrow between them | Two bedrooms |
+| Steps in a chain | The bathroom: pipe, tiles, cabinet |
+| The checker in code | The tape measure, held against the plan |
+| The cost in tokens | The invoice of each crew |
 
 ## Where the comparison stops
 
-1. Crews in one house can talk and see the work of the others. A worker sees only its brief.
-2. The runs with the two functions and the twelve files are real, with qwen3.5:4b on our computer. The numbers of Google and Anthropic come from their own reports.
-3. The days, the centimeters and the prices are examples.
+1. Crews in one house can talk and see the work of the others. A worker sees only its brief. Step 13 says it.
+2. The prices, the days and the centimeters are examples. The run and the checker are real, with qwen3.5:4b on our computer.
+3. The value 17.2 against 4.4 is the error amplification of the Google study, from the record of the runs. It does not say that 17 times more answers are wrong.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two halves that do not meet |  | 40 s |
-| 2 | The two halves |  | 25 s |
-| 3 | Two painters |  | 23 s |
-| 4 | One wrong pipe |  | 28 s |
-| 5 | The names in the app |  | 26 s |
-| 6 | Ten tries with two workers |  | 25 s |
-| 7 | One agent, or one agreement |  | 30 s |
-| 8 | Work without a wall |  | 24 s |
-| 9 | The checker is code |  | 39 s |
-| 10 | When a team helps |  | 27 s |
-| 11 | A mistake moves on |  | 29 s |
-| 12 | A brief in four parts |  | 23 s |
-| 13 | The price of a team |  | 26 s |
-| 14 | When to use a team |  | 35 s |
-| 15 | Dos and don'ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | Forty contracts | Software | 26 s |
+| 2 | Two bedrooms | Rooms | 25 s |
+| 3 | The bathroom | Rooms | 25 s |
+| 4 | One wrong pipe | Rooms | 25 s |
+| 5 | The tape measure | Rooms | 25 s |
+| 6 | The same in the app | Both | 33 s |
+| 7 | One worker for each contract | Software | 26 s |
+| 8 | A small real run | Software | 25 s |
+| 9 | The checker is code | Code | 32 s |
+| 10 | When a team helps | Flat | 26 s |
+| 11 | A mistake in a chain | Flat | 32 s |
+| 12 | Split or not | Flat | 33 s |
+| 13 | A brief in four parts | Both | 30 s |
+| 14 | The invoice | Both | 28 s |
+| 15 | Try it | Both | 20 s |
 
-Total: about 7:47.
+Total: about 6:50.
 
-### 1. Two halves that do not meet
+### 1. Forty contracts
 
-**Picture:** Two agents build one bridge from two sides. Each half gets a tick. The halves come together, and there is a step in the middle: one side has the name dollars, the other the name amount. The app rides on and falls into the gap. Then the name, Multi-agent setup, and the promise.
+**Picture:** Sam with his phone and the chat of his AI app. At the right a pile of forty contracts, a bar of 8,000 tokens for one, and a long bar of 320,000 tokens.
 
-1. You ask your assistant for one new feature in your app, and to be fast, it starts two AI agents.
-2. Each agent is a model that works alone: one builds the left half, and one builds the right half.
-3. Both agents report: done, and each half looks good.
-4. But when you put them together, they do not fit: one half says dollars, and the other says amount.
-5. Your app stops with an error, and you paid for two agents and got no feature.
-6. Such a team is a multi-agent setup: several agents work on one task.
-7. In this video, you see which work you can split, what each agent must know, and how you check it.
+1. Sam looks after office buildings, and his company has forty contracts with suppliers.
+2. He asks his AI app: what changed in these contracts?
+3. Each contract has about eight thousand tokens, the small pieces of text that a model reads.
+4. Together, that makes three hundred twenty thousand tokens.
+5. Many models cannot read so much text in one call.
+6. So the app must split the work, but which work can it split?
 
-### 2. The two halves
+### 2. Two bedrooms
 
-**Picture:** Claude Code starts two agents. Two editors with the real code of the two halves, and the real error under them.
+**Picture:** A site manager with a plan. Two bedrooms, each with a painter. At the right two time lines: one painter needs two days, two painters need one day.
 
-1. Sam is a developer, and this feature is a message for bills that are late.
-2. The first agent writes the function that makes a bill.
-3. The second agent writes the function that makes the message from this bill.
-4. In its bill, the money has the name: dollars.
-5. But this function looks for the name: amount.
-6. So the app stops with an error: no field has the name amount.
-
-### 3. Two painters
-
-**Picture:** Two bedrooms, each with a painter. At the right two time lines: one painter needs two days, two painters need one.
-
-1. Sam knows this from home, because he renovates two bedrooms and a bathroom.
+1. Sam knows this question from home, because he renovates two bedrooms and a bathroom.
 2. A site manager plans the work for him, and she sends the crews.
-3. She sends two painters, one to each bedroom.
-4. They work at the same time, because no painter needs the room of the other.
-5. So both bedrooms are ready after one day, and not after two.
+3. One painter needs one day for each bedroom.
+4. So the manager sends two painters, one to each bedroom.
+5. They work at the same time, because no painter needs the room of the other.
+6. After one day, both bedrooms are ready.
+
+### 3. The bathroom
+
+**Picture:** The bathroom with an open wall. The pipe comes, then the tiles with a hole, then the cabinet. At the right three days, one after the other, joined by arrows.
+
+1. The bathroom needs three crews.
+2. First, the plumber puts a water pipe on the wall.
+3. Then the tiler covers the wall with tiles, with a hole for the pipe.
+4. Last, a cabinet goes on the wall, and its back has a hole for the pipe.
+5. These crews cannot work at the same time, because each one needs the work before it.
+6. So this room takes three days.
 
 ### 4. One wrong pipe
 
-**Picture:** The bathroom. The plan says 80, the pipe is at 100, the hole in the tiles is at 100 too, and the cabinet does not fit.
+**Picture:** The wall from near with a scale in centimeters. The plan says 80, the pipe is at 100. The hole in the tiles is at 100 too. The cabinet has its hole at 80 and does not fit.
 
-1. The bathroom is different, because each crew needs the work before it.
-2. The plan puts the pipe eighty centimeters from the corner, but the plumber puts it at one hundred.
-3. The tiler does not know the plan, so the hole in the tiles is also at one hundred.
-4. Then the cabinet comes, its hole for the pipe is at eighty, and it does not fit.
-5. More crews do not help here, but a tape measure after each crew does.
+1. Now the plumber makes a mistake.
+2. The plan says that the pipe is eighty centimeters from the corner.
+3. The plumber puts it at one hundred.
+4. The tiler does not know the plan, so the hole in the tiles is at one hundred too.
+5. Then the cabinet comes with its hole at eighty, and it does not fit.
+6. One wrong pipe is now also a wrong wall.
 
-### 5. The names in the app
+### 5. The tape measure
 
-**Picture:** A lead block gives three briefs to three workers, each in its own box of glass. Their notes go through a gate to the lead.
+**Picture:** The same wall without tiles. The site manager with a tape measure and the plan: 80 on the plan, 100 on the tape. The pipe moves to 80, and then the tiles come.
 
-1. In an app, the same roles have names.
+1. A good site manager does not wait until the end.
+2. She comes after the plumber and before the tiler.
+3. She holds a tape measure against the wall, and she looks at the plan.
+4. The plan says eighty, but the tape says one hundred.
+5. So the plumber moves the pipe now, and this takes one hour.
+6. Behind the tiles, the same repair costs a new wall.
+
+### 6. The same in the app
+
+**Picture:** The house at the left and the app at the right, row by row: site manager and lead agent, crew and worker, work order and brief, one place with many lines and fan-out, tape measure and checker.
+
+1. An AI app can split its work in the same way.
 2. The site manager is the lead agent: a model that plans the work and gives out the parts.
-3. Each crew is a worker: one more agent, for one part only.
-4. The work order is the brief: the text that the worker gets, and the only thing that it knows.
-5. And the tape measure is the checker: it tests each part before anybody uses it.
+3. Each crew is a worker: one more agent, but for one part only.
+4. The work order of a crew is the brief: the text that the worker gets.
+5. The manager sends all crews from one place, and the lines open like a hand fan.
+6. So this step is called the fan-out.
+7. The tape measure is the checker: it compares each result with the source.
 
-### 6. Ten tries with two workers
+### 7. One worker for each contract
 
-**Picture:** Two boxes of glass with a wall between them. The real key names and units of the two workers. A row of ten tries.
+**Picture:** The lead agent at the left, five of the forty workers with one contract each, the checker, forty short notes, and one answer for Sam.
 
-1. Back to the feature: was this only bad luck?
-2. Sam starts the two workers ten times, and no try works.
-3. In nine tries, the names of the fields are different, and in one, a half is wrong alone.
-4. The reason is the wall between them: a worker sees its own brief, and no choice of the other.
-5. One worker writes dollars, the other one looks for amount, and nobody tells them.
+1. Now the app can answer the question of Sam.
+2. The lead agent gives each contract to its own worker.
+3. One contract is short enough, so the worker can read all of it.
+4. No worker needs the result of another, so all of them can start at the same time.
+5. A checker compares each note with its contract.
+6. Then the lead agent reads forty short notes, and it writes one answer.
 
-### 7. One agent, or one agreement
+### 8. A small real run
 
-**Picture:** Three rows with ten tries: two workers, one agent, two workers with one agreement. Then the line of the agreement.
+**Picture:** Two bills, the real brief of the worker, two real notes with a tick, and the real summary. Three model calls.
 
-1. Sam tries two other ways, ten times each.
-2. First, one agent writes both halves, and eight of the ten tries work.
-3. It sees both halves at the same time, so its names match.
-4. Then two workers again, but both briefs hold the names of the fields, so now the names match.
-5. Only four tries work, because one half alone can still be wrong, so you must check it too.
-6. So decide the names first, write them into each brief, and test each half.
-
-### 8. Work without a wall
-
-**Picture:** Twelve files as blocks, each one goes to its own worker. The old call and the new call.
-
-1. Now Sam gets another job: his app must change to a new payment library.
-2. The old call is in twelve files, and no file needs the result of another file.
-3. This is like the two bedrooms, so a team can do it.
-4. Each worker gets one file and the same brief.
-5. All of them can start at the same time, and this step is called the fan-out.
+1. We ran this with two bills, one for power and one for water.
+2. Each worker gets the same brief: one line with the payee, the amount and anything unusual.
+3. But each worker sees only its own bill.
+4. Both notes come back, and the checker finds both amounts in the bills.
+5. Then one more call writes the summary from the two notes.
+6. So this run makes three model calls.
 
 ### 9. The checker is code
 
-**Picture:** Two trays with thirty-six files from three runs: twelve workers have 26 right, one agent has 34. Between them the real change that a test found.
+**Picture:** The four real lines of the checker. Under them three notes: the right amount passes, one dollar more stops, an amount without the dollar sign stops.
 
-1. But a worker can also make a mistake, so each file goes through a check.
-2. This checker is no model: it is a test that runs the new code and compares the payments.
-3. In three runs, the workers had twenty-six of thirty-six files right.
-4. Some workers changed more than the brief said, such as a function name, and the test found it.
-5. Then one agent got all twelve files in one call, also three times, and thirty-four were right.
-6. These files are small, so one agent can read them all, and it sees that they are alike.
-7. So measure one agent first, because a split that is possible is not always a gain.
+1. This checker is not a model, but a few lines of code.
+2. It takes each dollar amount from the note, and it looks for it in the bill.
+3. The first note has the right amount, so it passes.
+4. The second note says one dollar more, so the code stops it.
+5. In one of our runs, a worker wrote the right amount without the dollar sign.
+6. The code cannot check this amount, so it stops this note too.
+7. The lead agent never builds on a note that did not pass.
 
 ### 10. When a team helps
 
 **Picture:** Bars to scale, one agent is 100. Finance task: a team with a lead reaches 181. Planning task: the teams reach 61 to 30.
 
-1. Is a team better than one agent? Larger tests show both answers.
+1. Is a team of agents better than one agent?
 2. Google Research tested one hundred eighty setups.
 3. One task was about finance, and its parts can run at the same time.
 4. There, a team with a lead agent was eighty-one percent better than one agent.
 5. Another task was a plan, and each step needs the step before.
 6. There, every team was worse than one agent, by thirty-nine to seventy percent.
 
-### 11. A mistake moves on
+### 11. A mistake in a chain
 
-**Picture:** A bill of 48.20 goes as 482.00 into a total and a budget. Under it three bars: 1, 17.2, 4.4.
+**Picture:** A bill of 48.20 dollars, read as 482.00, goes into a total and into a budget. Under it three bars on one scale: one agent 1, a lead that checks 4.4, no checker 17.2.
 
-1. In a chain of agents, one mistake moves on like the wrong pipe.
-2. A bill says forty-eight dollars, but one worker reads four hundred eighty-two.
+1. In a chain of agents, a mistake moves on like the wrong pipe.
+2. A worker reads a bill of forty-eight dollars as four hundred eighty-two dollars.
 3. The lead agent adds it to a total, and another worker plans a budget from this total.
-4. The Google study also measured how strongly mistakes spread, and it sets one agent as one.
-5. A team without a checker reached up to seventeen point two.
-6. With a lead agent that checks, the value was four point four.
+4. Now one wrong number sits in three places.
+5. The same study measured how strongly mistakes spread, and one agent has the value one.
+6. A team without a checker reached seventeen point two.
+7. With a lead agent that checks, the value was four point four.
 
-### 12. A brief in four parts
+### 12. Split or not
 
-**Picture:** The real brief for one file, four lines, each with its name.
+**Picture:** Three tasks with their arrows: forty contracts without arrows, a payment as a chain of four steps, a search for a cause as a chain of questions.
 
-1. A worker knows only its brief, so write it like a ticket for a new teammate.
-2. First the goal: change this file to the new payment library.
-3. Then the facts that all parts share: the new call, and that cents are a whole number.
-4. Then the form of the result: the complete file, and nothing else.
-5. And last the limit: change nothing else.
+1. So before you split a task, ask which part needs the result of another part.
+2. The forty contracts need nothing from each other, like the two bedrooms, so split them.
+3. To pay a bill, an app finds it, checks the amount, sends the money and confirms the payment.
+4. Each step needs the step before, like the bathroom, so one agent does all four.
+5. Why was the heating off last night?
+6. This looks like many searches, but each new question depends on the last answer.
+7. So one agent keeps this task too.
 
-### 13. The price of a team
+### 13. A brief in four parts
 
-**Picture:** Two bars on one scale: one agent, and a team. Then the numbers of Anthropic: 4 times and 15 times.
+**Picture:** Two painters who talk, and two workers with a wall between them. Two notes, one in dollars and one in cents. Then the work order of the painter beside the brief of a worker, part by part.
 
-1. A team also costs more, because each worker reads its brief and writes its result.
-2. With our example prices, one agent reads a long text for about seven cents.
-3. Five workers and a lead agent do this work for about thirteen cents.
-4. Anthropic measured its own research system: a team used about fifteen times the tokens of a chat.
-5. So split only if the result gets better, or if you must have it faster.
+1. One thing is different: two painters can talk, but a worker sees only its brief.
+2. So one worker can write dollars, another one can write cents, and then the sum is wrong.
+3. Write each brief like a good work order, with four parts.
+4. First the goal: list the changes in this contract.
+5. Then the form of the result: three lists, so that code can check them.
+6. Then the source: only the text of this contract.
+7. And last the limit: no advice.
 
-### 14. When to use a team
+### 14. The invoice
 
-**Picture:** Three places. Then three questions from top to bottom.
+**Picture:** Invoices of the crews, each with a line for the trip. Then two bars on one scale: one agent 0.0675 dollars, five workers and a lead 0.1275 dollars.
 
-1. You meet this choice in an assistant for code, in a research tool, and with many documents.
-2. Three questions help you to choose.
-3. Does one part need the result of another part?
-4. Then use one agent for this chain, because each step stays in one memory.
-5. Do the parts share a form, such as the names of the fields?
-6. Then decide this form first, and write it into each brief.
-7. Are the parts really separate, and is the text too much for one call?
-8. Then use a lead agent with workers, and a checker for each result.
+1. Each crew sends an invoice, and each invoice has a line for the trip.
+2. In the app, each worker costs extra tokens for its brief and its note.
+3. With our example prices, one agent reads a long statement for about seven cents.
+4. Five workers and a lead agent do this work for about thirteen cents.
+5. That is nearly two times the price.
+6. So test both ways, and split only if the answer gets better or faster.
 
-### 15. Dos and don'ts
+### 15. Try it
 
-**Picture:** Two columns.
+**Picture:** A list with four things to do. At the right the house: two bedrooms with no arrow between them, and the bathroom with the site manager and her tape measure.
 
-1. Some habits keep a team of agents useful.
-2. Start with one agent, and measure it.
-3. Draw an arrow from each part to the part that needs it.
-4. Give each worker a goal, the shared facts, a form and a limit.
-5. Check each result with code before the next step uses it.
-6. Do not split a chain of steps.
-7. Do not let two workers change the same file.
-8. Do not trust the word: done.
-9. And do not start a team for a small job, because each agent costs tokens.
-
-### 16. The whole picture, and your turn
-
-**Picture:** The bridge one more time: first the agreement as a line for both sides, then the halves meet and the app drives over. Then three steps.
-
-1. Look at the bridge from the start one more time.
-2. First, you decide where the two halves meet, and this goes into both briefs.
-3. Then each agent builds its half, and a check looks at each one.
-4. Now the halves fit, and your app goes over.
-5. Your turn: take one task of your own, and write down its parts.
-6. Draw the arrows between them, and give only the parts without an arrow to different workers.
-7. Then compare the team with one agent: which one is right more often, and what does it cost?
+1. Take one task of your own, and write down its parts.
+2. Draw an arrow from each part to the part that needs its result.
+3. Parts without an arrow between them can go to different workers.
+4. Parts in a chain stay with one agent.
+5. And check each result before anybody builds on it.

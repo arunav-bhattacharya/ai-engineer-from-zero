@@ -43,30 +43,25 @@
   };
   k.h = h;
 })();
+/* New objects (PRO.K): ChargerPlug (a charger with two flat pins and its cable), TravelPlug {c} (a travel plug: slots in front, round pins behind), PlugWall {kind} (a piece of a wall with a socket; kind: 'round' or 'slant') */
+(function () {
+  var k = KIT, h = k.h, P = PRO, K = P.K, box = P.box, onU = P.onU, r = P.r, shadow = P.shadow, part = k.part, draw = k.draw, KP = h.KP;
+  var W = { t: '#FFFFFF', l: '#EDF0F5', r: '#D3DAE6' }, ST = { t: '#D5DAE4', l: '#A9B2C4', r: '#8792A8' };
+  K.ChargerPlug = function (x, y) {
+    return shadow(x, y, -13, 13, -16, 12) + box(x, y, -7, -4, 10, 21, 9, 16, ST, { w: .6 }) + '<path d="M' + (x - 13) + ',' + (y - 1) + ' c-14,8 -22,10 -30,4 c-7,-6 -16,-2 -24,4" fill="none" stroke="#8793AC" stroke-width="3" stroke-linecap="round"/>' + box(x, y, -12, 12, -13, 11, 1, 24, W) + box(x, y, 4, 7, 11, 21, 9, 16, ST, { w: .6 });
+  };
+  K.TravelPlug = function (x, y, o) {
+    var c = P.T[(o || {}).c || 'teal'], C = { t: c.t, l: c.m, r: c.d };
+    return shadow(x, y, -12, 12, -12, 10) + box(x, y, -6, -3, 8, 17, 11, 14, ST, { w: .6 }) + box(x, y, -11, 11, -10, 9, 1, 23, C) + '<g transform="' + onU(x, y, -10, 23) + '">' + r(-7, 7, 3, 8, '#2B3650', { rx: .6 }) + r(4, 7, 3, 8, '#2B3650', { rx: .6 }) + '</g>' + box(x, y, 3, 6, 9, 17, 11, 14, ST, { w: .6 });
+  };
+  K.PlugWall = function (x, y, o) {
+    var slant = (o || {}).kind === 'slant', c = slant ? P.T.plum : P.T.olive, g = r(-15, 17, 30, 30, '#fff', { s: 1, rx: 3 });
+    g += slant ? '<path d="M-7,27 l4,9 M7,27 l-4,9" stroke="#2B3650" stroke-width="2.8" stroke-linecap="round"/>' : '<circle cx="0" cy="32" r="10.6" fill="#EDF0F5" stroke="#C3CAD8" stroke-width="1"/><circle cx="-4.6" cy="32" r="2.2" fill="#2B3650"/><circle cx="4.6" cy="32" r="2.2" fill="#2B3650"/>';
+    return shadow(x, y, -34, 34, 0, 8) + box(x, y, -32, 32, 0, 6, 0, 62, { t: c.t, l: '#F1F2EC', r: c.d }) + '<g transform="' + onU(x, y, 0, 62) + '">' + r(-32, 56, 64, 6, '#fff', { s: 1 }) + g + '</g>';
+  };
+  h.obj = function (name, x, y, z, o, f, rx) { return part(k.halo(x, y + 4 * z, (rx || 30) * z, (rx || 30) * z * .5) + draw(name, x, y, z, f || {}), KP(o)); };
+})();
 // no empty places: each object comes in at its word. Only a large sheet or window with its title is there from the start and fills up (o.late: 1 = not)
 (function () {
   var h = KIT.h; h.slot = function () { return ''; };
-})();
-(function () {
-  var k = KIT, t = {}, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = k.work.RED, KP = k.work.KP, bold = k.work.bold, B = k.work.B;
-  // two columns: a part of the comparison, and the real part. R: [left, right, a small line, sentence, word left, word right, colour]
-  t.pairs = function (R, h1, h2) {
-    var w = k.work, s = '', X = 96, X2 = 560, H = Math.min(100, 500 / R.length), y = function (i) { return 200 + i * H; };
-    s += w.txt(X + 20, 140, h1, { on: 0 }, w.B) + w.txt(X2 + 24, 140, h2, { on: 0 }, w.B);
-    R.forEach(function (q, i) { var Y = y(i);
-      s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (Y - 40) + '" width="332" height="80" rx="16"/><rect class="sheet" x="' + X + '" y="' + (Y - 34) + '" width="320" height="68" rx="12"/>' + text(X + 24, Y + 8, q[0]), w.KP({ on: i ? q[3] : 0, now: [q[3] + q[4]], wait: i ? q[4] : 0 }));
-      s += w.ar('M430,' + Y + ' H532', [544, Y], { on: q[3], wait: q[5] }) + part('<rect class="hl" x="' + (X2 - 6) + '" y="' + (Y - 40) + '" width="636" height="80" rx="16"/><rect x="' + X2 + '" y="' + (Y - 34) + '" width="624" height="68" rx="12" fill="' + q[6] + '"/>' + text(X2 + 24, Y + 8, q[1], w.B) + text(X2 + 240, Y + 8, q[2]), w.KP({ on: q[3], now: [q[3] + q[5]], wait: q[5] })); });
-    return s;
-  };
-  k.o7 = t;
-  // two columns of rules: [head line, reason, beat, word of the head, word of the reason]
-  k.dos = function (yes, no) {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
-    [['Do', '#E3EFE3', yes], ['Do not', '#F6E9E3', no]].forEach(function (c, j) { var x = X[j], n = c[2].length;
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + n * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 1 : 0, wait: 0 }));
-      c[2].forEach(function (r, i) { var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 1 : 0, wait: 0 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + k.work.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); }); });
-    return s;
-  };
 })();

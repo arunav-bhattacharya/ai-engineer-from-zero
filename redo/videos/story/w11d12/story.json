@@ -2,8 +2,8 @@
  "slug": "w11d12-concept",
  "lesson": "w11d12",
  "title": "A voice agent loop",
- "claim": "Let code read the numbers from the text, check them with your records, read them back, and pay only after a clear yes.",
- "idea": "Nora says eighty thirty-three to a voice agent, and the text says 8,033 dollars. Kate, the developer of the agent, tests it with 144 recorded requests, finds out why numbers go wrong, and adds two checks: the records and the read-back. The comparison comes one time, near the start: Rosa takes an order by phone in a loud kitchen, and she reads the note back.",
+ "claim": "Let code read the numbers, read them back to the caller, and pay only after a clear yes.",
+ "idea": "Nora says eighty thirty-three, and the agent hears a perfect sentence with 8,033 dollars. In a loud kitchen, Rosa takes an order by phone, writes it down, reads it back, and waits for a yes. The agent does the same: code checks the records, reads the values back, and pays only after a clear yes.",
  "map": [
   [
    "The text of the call",
@@ -11,11 +11,11 @@
   ],
   [
    "The read-back of the agent",
-   "Rosa reads the note back"
+   "Rosa reads the note to the waiter"
   ],
   [
    "The code that pays",
-   "The cook, who waits for the yes"
+   "The cook, who starts only after the yes"
   ],
   [
    "A wrong amount that looks good",
@@ -23,244 +23,291 @@
   ]
  ],
  "limits": [
-  "Rosa hears doubt in a voice and asks again without a rule. The agent has only text. Step 4 says it.",
-  "The voices of the tests are computer voices. Real callers can give other numbers.",
-  "The times are from one Mac, with a small speech model and qwen3.5:4b."
+  "Rosa hears doubt in a voice and asks again without a rule. The agent has only text, so the code needs a rule. Step 13 says it.",
+  "The waits, the cough and the history have no partner in the kitchen. Their steps are flat.",
+  "The voices of the tests are synthetic. Real callers can give other numbers."
  ],
- "poster": "11.4",
- "fine": [
-  "thing",
-  "nothing",
-  "evening",
-  "morning"
- ],
+ "poster": "3.5",
  "say": {},
- "view": {
-  "analogy": [
-   3
-  ],
-  "back": [
-   4
-  ],
-  "job": [
-   9,
-   13
-  ],
-  "where": [
-   2,
-   5,
-   11
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
-   15
-  ],
-  "open": [
-   1
-  ],
-  "hard": {
-   "where a number can change": [
-    5,
-    6
-   ],
-   "why the short form fails": [
-    7
-   ],
-   "why records are not enough": [
-    9,
-    10
-   ],
-   "which yes counts": [
-    13
-   ]
-  }
- },
  "steps": [
   {
    "title": "One hundred times too much",
-   "picture": "Nora with her phone. Her words go as sound into a large block, the voice agent, and a clean text comes out. Next to it, a small tower for 80 dollars grows to a tower for 8,033 dollars. Then the name of the topic.",
+   "beat": "PAIN",
+   "shows": "Both",
+   "picture": "Nora with a phone in a street. Her bill of $80.33. The agent writes $8033.",
    "lines": [
-    "Nora calls the voice agent of your bill app, because she wants to pay a bill.",
-    "She says: eighty thirty-three. She means eighty dollars and thirty-three cents.",
-    "The agent writes down a clean sentence, and it looks perfect.",
+    "Nora calls the voice agent of her bill app, and she wants to pay.",
+    "She owes eighty dollars and thirty-three cents.",
+    "She says it in the short way: eighty thirty-three.",
+    "The agent writes down a perfect sentence.",
     "But the amount in it is eight thousand and thirty-three dollars.",
-    "That is one hundred times too much, and one quick yes from Nora can pay it.",
-    "This is the risk of a voice agent, an agent that hears a person and speaks the answer.",
-    "In this video, you see how it works, why numbers go wrong, and how to stop a wrong payment."
-   ],
-   "open": {
-    "problem": "A voice agent hears a clean sentence with an amount that is one hundred times too large, and one quick yes can pay it.",
-    "topic": "Voice agent",
-    "promise": "You see how it works, why numbers go wrong, and how to stop a wrong payment."
-   }
-  },
-  {
-   "title": "Forty-eight test calls",
-   "picture": "Kate, the terminal with the test of 48 requests on three lines, and the number of wrong payments.",
-   "lines": [
-    "Kate is the developer of this agent, and she must know how often this happens.",
-    "So she tests it with forty-eight payment requests, spoken by computer voices.",
-    "Each request goes over three lines: a quiet room, a phone line, and a loud street.",
-    "These are one hundred forty-four calls. If the code pays at once, six payments are wrong.",
-    "And no error message tells her, because each text looks fine."
+    "That is one hundred times too much."
    ]
   },
   {
-   "title": "An order in a loud kitchen",
-   "picture": "The kitchen of a restaurant. Rosa takes an order by phone, writes a note, and reads it back. The cook waits for the yes.",
+   "title": "One quick yes",
+   "beat": "QUESTION",
+   "shows": "Both",
+   "picture": "The wrong text, a yes, and the money that goes out. The question of the video.",
    "lines": [
-    "A restaurant has the same problem. A waiter calls from the garden, and the kitchen is loud.",
-    "Rosa writes the order down: two soups, table five.",
-    "Table five is a real table, so the note looks right. But the waiter said table nine.",
-    "So she reads the note back to him. He says: no, table nine. The cook starts only after his yes."
+    "One quick yes from Nora can pay it.",
+    "So how do you stop a wrong amount that looks right?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "The same order for a payment",
-   "picture": "Four pairs: the note, the text; the list of tables, the records; the read-back; the cook, the code that pays. One line for the difference.",
+   "title": "An order by phone",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A kitchen with Rosa at the phone. The waiter calls. The note, the reading back, the yes, the two soups.",
    "lines": [
-    "The note is the text that the agent writes, and the cook is the code that pays.",
-    "Rosa reads the note back, and your agent reads the amount and the bill back.",
-    "One thing is different: Rosa hears doubt in a voice, and she asks again without a rule.",
-    "Your agent has only the text, so your code needs a clear rule."
+    "The kitchen of a restaurant has the same problem.",
+    "A waiter calls from the garden, and Rosa takes his order by phone.",
+    "She writes it down: two soups, table nine.",
+    "Then she reads the note back to him.",
+    "The cook starts only after his yes."
    ]
   },
   {
    "title": "Speech at the two ends",
-   "picture": "Four solid blocks in a row: speech to text, the model, your code, text to speech. Sound at the two ends, text in the middle.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four stages from left to right, each with the real words of one turn.",
    "lines": [
-    "How does the call of Nora reach the code that pays?",
-    "First, a speech model changes the sound into text. This stage is speech to text.",
-    "Then the model reads the text, and it picks a tool.",
+    "How does a phone call reach the code that pays?",
+    "It arrives as text.",
+    "One turn has four stages.",
+    "Speech to text writes down what Nora says.",
+    "The model reads the text, and it picks a tool.",
     "Your code checks the values, and it runs the tool.",
-    "At the end, another model reads the answer aloud. This is text to speech.",
-    "So sound is only at the two ends, and Kate can test the middle with a keyboard."
+    "Then text to speech reads the reply aloud.",
+    "So sound is only at the two ends."
    ]
   },
   {
    "title": "Code reads the numbers",
-   "picture": "Two ways for a number: through the model, where it can change, and from the text into the code.",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The model picks the job. The code reads the values. 911 becomes 9111. The table of 96 texts.",
    "lines": [
-    "Who takes the amount out of the text, the model or your code?",
-    "A model can change a number. In one test, it read bill nine one one and added a fourth digit.",
-    "So the model only says what Nora wants: she wants to pay.",
-    "The code reads the amount and the bill from the text itself.",
-    "It also needs a strict form: a bill has four digits, and nothing else is a bill.",
-    "So a number with three digits becomes a question, and not a payment."
+    "One rule matters most.",
+    "The model decides what Nora wants, but it does not decide the numbers.",
+    "Your code reads the amount and the bill from the text.",
+    "In one test, the model changed a bill number from three digits to four.",
+    "We sent ninety-six recorded texts through this loop, and no payment had a wrong value.",
+    "The tools and the checks see only text, so test them as text."
    ]
   },
   {
-   "title": "Why the amount goes wrong",
-   "picture": "Two forms of the same amount as bars: the long form and the short form.",
+   "title": "Four waits",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A time line with the real seconds of one turn: pause, hear, model, speak.",
    "lines": [
-    "Why did the agent write eight thousand? For the amount, noise is not the reason.",
-    "The long form, with the words dollars and cents, was right in each of ninety-six tests.",
-    "The short form failed in twenty-nine of forty-eight, and seven times it gave a wrong amount.",
-    "Nothing in the sound says where the cents begin, so the speech model must guess."
-   ]
-  },
-  {
-   "title": "Why the bill number goes wrong",
-   "picture": "Three lines as bars: quiet room, phone line, loud street. One safe error and one dangerous error.",
-   "lines": [
-    "The bill number has another problem: noise.",
-    "In a quiet room, forty-six of forty-eight bill numbers were right. On a loud street, only thirty.",
-    "Each digit is a short word, and no other word helps the speech model.",
-    "Some errors are safe: a bill number with a letter in it is easy to see.",
-    "The dangerous error is always a number that looks good, and a strict form does not see it."
-   ]
-  },
-  {
-   "title": "First check: the records",
-   "picture": "A gate with the records. The amount of Nora stops, and the amount of Sam goes through.",
-   "lines": [
-    "What can stop a wrong amount that looks good? First, your own records.",
-    "The open bill of Nora is eighty thirty-three, so eight thousand cannot be right.",
-    "The code does not pay. It asks: how much do you want to pay?",
-    "Another customer, Sam, says: forty ninety-seven. But the text says fourteen ninety-seven.",
-    "This is less than his bill, so the records find no fault."
-   ]
-  },
-  {
-   "title": "Second check: the caller",
-   "picture": "The second gate, the read-back. Sam hears the wrong amount and says no. Then the right one, and a clear yes.",
-   "lines": [
-    "Only Sam knows the right amount, so the agent reads the values back to him.",
-    "You want to pay fourteen dollars and ninety-seven cents. Sam says: no.",
-    "He says the amount again, in the long form, and the agent reads the new value back.",
-    "Now he says: yes, that is right. Only this clear yes starts the payment.",
-    "The code writes this sentence from the values that it will pay, and not the model."
-   ]
-  },
-  {
-   "title": "The full job: measure the rules",
-   "picture": "The terminal with three rules and their results, and the three results as bars.",
-   "lines": [
-    "Do the two checks really help? Kate runs the same calls with three rules.",
-    "Pay at once: ninety-one are right, six are wrong, and the others have no clear number.",
-    "Check the records: in these calls none is wrong, but fifty-three go to a person.",
-    "Check the records and read back: none is wrong, and one hundred twenty-six are right.",
-    "The price is time, because a call now has two or three turns, and not one."
-   ]
-  },
-  {
-   "title": "The wait after her last word",
-   "picture": "Four waits as blocks in a row, then the same answer sentence by sentence.",
-   "lines": [
-    "Now Nora asks for a longer answer, and she hears nothing for almost four seconds. Why?",
+    "Nora stops speaking.",
+    "Then she hears nothing for a moment.",
+    "Why?",
+    "Four waits come one after another.",
     "The agent waits for silence, to know that she is done.",
-    "Then it writes her words down, the model answers, and the voice is made.",
-    "One change helps: speak the first sentence while the model writes the next one.",
-    "In the test of Kate, the wait goes down from about four seconds to two point six."
+    "In the lab, that is zero point eight seconds.",
+    "Then it writes her words down.",
+    "Then the model answers.",
+    "Then the voice is made."
+   ]
+  },
+  {
+   "title": "The first sentence at once",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two time lines for one long answer: 3.95 and 2.62 seconds. The gap between two persons.",
+   "lines": [
+    "For a long answer, all of this took almost four seconds on our test Mac.",
+    "Between two persons, the gap is about a fifth of a second.",
+    "One change helps a lot.",
+    "Do not wait for the full answer.",
+    "Speak the first sentence, while the model writes the next one.",
+    "The wait went down to two point six seconds."
+   ]
+  },
+  {
+   "title": "A pause that is too short",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The sound of a caller who stops to think. After 500 ms the agent cuts the caller off.",
+   "lines": [
+    "You can also make the first pause shorter, but this has a price.",
+    "A caller who stops to think is cut off.",
+    "In our test, the agent heard only: I want to pay.",
+    "The caller waits for the first sentence, and not for the last one."
+   ]
+  },
+  {
+   "title": "Three lines",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "A quiet room, a phone line and a loud street, each with its sound. A pause for a guess.",
+   "lines": [
+    "Now the wrong amount.",
+    "We tested payment requests with synthetic voices.",
+    "The calls came from a quiet room, a phone line and a loud street.",
+    "Pause, and make a guess.",
+    "What breaks the amount: the noise, or the way that the caller says it?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "The short form",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "96 right squares for the long form. 29 wrong squares of 48 for the short form.",
+   "lines": [
+    "It is the way that the caller says it.",
+    "The long form, with the words dollars and cents, was right each time, also on the loud street.",
+    "The short form failed in twenty-nine of forty-eight tests.",
+    "Nothing in the sound says where the cents begin."
+   ]
+  },
+  {
+   "title": "Noise breaks the bill number",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The digits 1861 become 1A61: the code sees it. $8033 looks good: this one is dangerous.",
+   "lines": [
+    "The bill number is different.",
+    "Noise breaks it, because each digit is a short word, and no other word helps.",
+    "Some errors are safe.",
+    "If a bill number has a letter in it, your code sees that and asks again.",
+    "The dangerous error is a value that looks good, such as eight thousand dollars.",
+    "So make the rules strict.",
+    "A strict form turns many wrong values into a question."
+   ]
+  },
+  {
+   "title": "The records find some errors",
+   "beat": "SHOW",
+   "shows": "Both",
+   "picture": "The bill of Nora stops $8033. Sam says $40.97, the text says $14.97, and it passes.",
+   "lines": [
+    "Who finds a wrong amount that looks good?",
+    "First, the records.",
+    "Nora's bill is only eighty dollars, so eight thousand cannot be right.",
+    "The code asks her again, and she loses no money.",
+    "But the records do not find everything.",
+    "Sam wants to pay forty dollars and ninety-seven cents.",
+    "The text says fourteen ninety-seven.",
+    "That is less than the bill, so it looks possible.",
+    "Only Sam can hear this error."
+   ]
+  },
+  {
+   "title": "Table five or table nine",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The kitchen again. The note says table 5. The waiter hears it and says no.",
+   "lines": [
+    "Rosa has the same problem in her kitchen.",
+    "The waiter says table nine, but she writes down table five.",
+    "Table five is a real table, so the note looks right.",
+    "Only the waiter can find this error, so she reads the note back to him.",
+    "The note is like the text, and the cook is like the code that pays.",
+    "Rosa can also hear doubt in a voice.",
+    "Your agent has only the text, so your code needs a clear rule."
+   ]
+  },
+  {
+   "title": "Read it back",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code writes the read-back from the values that it pays. A new value needs a new yes.",
+   "lines": [
+    "So the agent reads the values back, and it waits for a yes.",
+    "Your code writes this sentence, from the same values that it will pay.",
+    "If the model writes it, it can say one amount and send another.",
+    "A corrected amount needs a new yes."
+   ]
+  },
+  {
+   "title": "The rules, measured",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Bars for 144 requests: 91, 6 and 47, then 126, 0 and 18.",
+   "lines": [
+    "We compared the rules on one hundred and forty-four recorded requests.",
+    "With no check, six payments were wrong.",
+    "With both checks, none were wrong, and more payments were complete.",
+    "A reply that is not a clear yes is a no."
    ]
   },
   {
    "title": "A yes that comes too early",
-   "picture": "The read-back in three phrases. Nora says yes after the first one, before the bill number.",
+   "beat": "QUESTION",
+   "shows": "Both",
+   "picture": "Nora and a read-back in three phrases. Her yes comes before the bill number.",
    "lines": [
-    "Next time, Nora does not wait: she says yes in the middle of the sentence, before the bill.",
-    "Does this yes count? No, because she did not hear the bill.",
-    "So the code remembers which parts of the sentence she really heard.",
-    "The agent reads the values again, and then her yes counts.",
-    "It also stops its own voice when she speaks. But a short cough does not stop it."
+    "The agent reads Nora's payment back.",
+    "She says yes in the middle, before she hears the bill number.",
+    "Does that yes count?",
+    "It does not.",
+    "She said yes to something that she did not hear.",
+    "So the agent reads the values again, and it waits."
    ]
   },
   {
-   "title": "When do you build one?",
-   "picture": "Three questions with their answers.",
+   "title": "A cough or a word",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two sounds and a line at 200 ms: a cough of 160 ms, and the words: no, wait.",
    "lines": [
-    "When is a voice agent a good idea? Kate asks three questions.",
-    "Can the caller look at a screen? Then a normal page is safer and faster.",
-    "Must the caller give a long number, such as a card number? Then let them press the keys.",
-    "Are the hands or the eyes busy, or has the caller no screen? Then a voice agent helps.",
-    "Start with questions that change nothing, and add payments later."
+    "The agent must also stop when a person speaks.",
+    "But a cough is also a sound.",
+    "In the lab, the agent stops after two hundred milliseconds of sound.",
+    "The cough is shorter, so the agent goes on.",
+    "The words \"no, wait\" are longer, so it stops."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns, each line with its reason.",
+   "title": "Only what she heard",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The history of the model: one phrase stays, two phrases go out.",
    "lines": [
-    "Follow a few rules when your agent hears numbers.",
-    "Ask for the long form, because the short form hides the cents.",
-    "Give the caller the words for the yes, because a short yes gets lost in noise.",
-    "Give the call to a person after a few tries, because more tries only cost patience.",
-    "Do not let the model write the read-back, because it can say one amount and send another one.",
-    "Do not take silence or a strange word as a yes.",
-    "And do not keep an old yes when a value changes."
+    "The model also keeps a history of the call.",
+    "If Nora heard only one of three phrases, keep only that one in it.",
+    "If not, the model thinks that she knows the rest.",
+    "A yes belongs to the values that the caller heard."
    ]
   },
   {
-   "title": "The whole picture, and your turn",
-   "picture": "Sound, text, records, the read-back and the payment as a chain. Then one thing to do.",
+   "title": "What to keep",
+   "beat": "RECAP",
+   "shows": "Both",
+   "picture": "The kitchen, and five results, one line each.",
    "lines": [
-    "Look at the whole picture one more time.",
-    "Sound becomes text, and the code reads the numbers from it.",
-    "The records stop what cannot be right, and the caller stops the rest.",
-    "Only a clear yes, for values that the caller heard, starts the payment.",
-    "Now be the caller with a keyboard, and try to pay without a clear yes."
+    "How do you stop a wrong amount that looks right?",
+    "Your code checks the records, reads the values back, and waits for a clear yes.",
+    "Let code read the numbers, and never the model.",
+    "Speak the first sentence early.",
+    "Ask again when a value does not fit the strict form.",
+    "And count a yes only for the words that the caller heard."
+   ]
+  },
+  {
+   "title": "Try it now",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The lab: the typed caller, and the last line with the paid bill.",
+   "lines": [
+    "Now go to the lab on the page.",
+    "Be the caller with a keyboard, and try to pay without a clear yes."
    ]
   }
+ ],
+ "fine": [
+  "speaking",
+  "everything",
+  "something",
+  "nothing"
  ]
 }

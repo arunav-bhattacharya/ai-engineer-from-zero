@@ -1,227 +1,218 @@
 # Add RAG: storyboard
 
-**Claim:** Put the finished RAG bot behind one function, and let each answer leave a note that says what happened.
+**Claim:** Let the answer name its chunk, let your code check the name, and refuse when no chunk fits.
 
-**The idea:** Zoe is the developer of a helper for a bill app. Its policy part is a stub that gives the same sentence each time, and the finished RAG bot stands in the next folder. The comparison comes one time: the counter of a cloakroom, where guests never see the new racks. Then Zoe connects the bot with one function and one line, sends 21 questions through it, and reads in the trace why three answers are wrong.
+**The idea:** A helper says that the late fee is thirty dollars, and Zoe must know if that is true. The model has to name the chunk that it used, and her code checks that the search really found this chunk. The cloakroom of a theatre works in the same way: a coat only for a ticket number in the list of the evening. Before she repairs anything, she measures the search alone.
 
 | Real thing | In the story |
 |---|---|
-| The function | The counter of the cloakroom |
-| The message and the user id | The ticket |
-| The RAG bot | The racks behind the counter |
-| The line in the trace | The note of the clerk |
+| The chunk id in the answer | The number on the ticket |
+| The chunks that the search found | The list of the evening |
+| The second gate | The clerk who looks into the list |
+| An invented id | A number on a piece of paper |
+| A real chunk that this search did not find | A real ticket from last week |
 
 ## Where the comparison stops
 
-1. A clerk can see a wrong coat. The function does not see a wrong answer: a test must find it.
-2. The answers and counts of the steps 7 to 13 are real runs of the lab (qwen3.5:4b, nomic-embed-text, 21 test questions, one run each).
-3. The error of step 8 comes from the API documents of Claude.
+1. A ticket does not say what is in the pockets: an id does not prove that the chunk supports the answer. Step 10 says it.
+2. The first gate, recall and the route table have no partner in the theatre. Steps 4 and 12 to 15 show them flat.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same sentence each time |  | 39 s |
-| 2 | One helper, three ways |  | 34 s |
-| 3 | The counter of a cloakroom |  | 22 s |
-| 4 | One function is the counter |  | 21 s |
-| 5 | The full job: the function |  | 33 s |
-| 6 | Only the pages of this customer |  | 29 s |
-| 7 | The full job: one line |  | 28 s |
-| 8 | Who makes the source? |  | 35 s |
-| 9 | The full job: 21 questions |  | 29 s |
-| 10 | The first fault: the search |  | 32 s |
-| 11 | The second fault: the model |  | 30 s |
-| 12 | The full job: repair behind the counter |  | 33 s |
-| 13 | Three repairs, one after the other |  | 36 s |
-| 14 | What can stand behind the counter? |  | 28 s |
-| 15 | Which way for which question? |  | 24 s |
-| 16 | Dos and don’ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 27 s |
+| 1 | A fee that sounds sure | Flat | 23 s |
+| 2 | Two questions for Zoe | Flat | 12 s |
+| 3 | The search that she has | Flat | 27 s |
+| 4 | Two gates in code | Flat | 24 s |
+| 5 | Quotes or a fixed shape | Flat | 20 s |
+| 6 | One feature for each request | Flat | 26 s |
+| 7 | Two questions of the second gate | Flat | 22 s |
+| 8 | A ticket for a coat | 3D and flat | 20 s |
+| 9 | Three bad tickets | 3D and flat | 23 s |
+| 10 | The ticket is the chunk id | 3D and flat | 26 s |
+| 11 | Four answers at the gate | Flat | 27 s |
+| 12 | Measure the search alone | Flat | 27 s |
+| 13 | The cheapest repair first | Flat | 25 s |
+| 14 | One line replaces the stub | Flat | 20 s |
+| 15 | The note shows the fault | Flat | 23 s |
+| 16 | Why Zoe can trust it | Flat | 27 s |
+| 17 | Ask your own helper | Flat | 13 s |
 
-Total: about 8:27.
+Total: about 6:23.
 
-### 1. The same sentence each time
+### 1. A fee that sounds sure
 
-**Picture:** A customer with the phone gets the same sentence for each question. The helper is a wide block with three slots. A grey stub sits in the first slot, and it turns to clay. The finished RAG bot, a blue block, stands beside it. The stub falls out, and the blue block goes into the slot.
+**Picture:** Zoe and the helper with its answer; the two ways how the answer can be made; the airline
 
-1. A customer asks the helper in your app: how much is the late fee?
-2. The helper says: policy answers arrive when you add RAG. That is no help.
-3. It gives this sentence to each question, because this part is a stub: code with a fixed answer.
-4. But the real bot is finished. It is in the next folder, and nobody connected it.
-5. The bot is a RAG bot: a search finds text in your pages, and a model answers from this text.
-6. Now you must add RAG to the app, and nothing else may break.
-7. In this video, you connect the bot with one function, and you find out why an answer is wrong.
+1. Zoe builds a helper for a company that pays bills.
+2. A customer asks for the late fee, and the helper says thirty dollars.
+3. The answer sounds sure, but a model can also invent a fee.
+4. And the words of the helper count as the words of the company.
+5. An airline had to honor a refund rule that its chatbot described wrongly.
 
-### 2. One helper, three ways
+### 2. Two questions for Zoe
 
-**Picture:** Zoe, and the helper as three rows: policy, account, other. The policy row has a stub.
+**Picture:** Two large cards: an answer with a page, and an answer with no page
 
-1. Zoe is the developer of this helper. A router sorts each message into one of three ways.
-2. Account is for the bills of a customer, and this way already reads them from the database.
-3. Other is for all the rest, and it sends the customer to the support team.
-4. Policy is for questions about rules, such as a late fee. The stub is in this way.
-5. The RAG bot for these rules has many files, with a search, a model and its checks.
-6. Zoe does not write it again, and she does not copy it. She connects it.
+1. How can Zoe know that an answer comes from a real page?
+2. And what must the helper do when no page has the answer?
+3. Keep both questions in mind.
 
-### 3. The counter of a cloakroom
+### 3. The search that she has
 
-**Picture:** The cloakroom of a theatre, Zoe at the counter, the clerk, the coats behind it, and a note.
+**Picture:** Pages become chunks with a name; the staff page stays out; the model reads four chunks and names one
 
-1. Zoe knows a good connection from the cloakroom of a theatre.
-2. She gives a ticket over the counter, and she gets her coat back.
-3. Last month, the theatre bought new racks for the coats. No guest saw it. The counter is the same.
-4. And the clerk writes a note for each ticket. If a coat is missing, the note gives the reason.
+1. Zoe already has a bot that searches the help pages, so she writes no new search.
+2. The pages are cut into short pieces, and each piece is a chunk.
+3. Each chunk has a name, its id.
+4. The search keeps only the pages that this customer can read.
+5. Then it finds the chunks that fit the question, and the model reads them.
+6. The model must end each sentence with the id of its chunk.
 
-### 4. One function is the counter
+### 4. Two gates in code
 
-**Picture:** Four rows: counter and function, ticket and message, racks and bot, note and trace.
+**Picture:** A path: question, search, gate one, model, gate two, answer; two exits to a refusal
 
-1. In the app, the counter is one function.
-2. The ticket is the message, together with the id of the customer.
-3. The racks are the RAG bot, and Zoe can change it without a change in the app.
-4. The note is a line in the trace, the record of each answer. It says what happened in the bot.
+1. Two checks in code stand on this path.
+2. The first gate comes before the model.
+3. If no chunk is close enough to the question, the helper refuses, and no model call runs.
+4. The second gate comes after the model.
+5. If the answer names no chunk, or a wrong one, the helper refuses too.
+6. The rule is short: name the chunk, or refuse.
 
-### 5. The full job: the function
+### 5. Quotes or a fixed shape
 
-**Picture:** The editor with policy.py: a message and a user go in, a text and a note come out.
+**Picture:** Two features of Claude side by side, then one request with both
 
-1. So Zoe writes a new file with one function, and its name is answer.
-2. A message and the id of the user go in. The function calls the finished bot.
-3. Two things come out. The first one is the text for the customer.
-4. The second one is a note: which texts the search found, the source of the answer, and a reason.
-5. The stub takes the same input, and it gives the same two things. So the app sees no difference.
-6. Such a place, where you can change a part, is called a seam.
+1. Zoe also wants each answer in a fixed shape, because her code reads it.
+2. Claude has a feature that ties each claim to a quote from a page.
+3. It also has a feature that forces a fixed JSON shape.
+4. Pause, and make a guess.
+5. What happens when one request turns on both?
 
-### 6. Only the pages of this customer
+### 6. One feature for each request
 
-**Picture:** Two stacks of pages in 3D: pages for all, and one page for the staff that stays outside.
+**Picture:** The error; a table with two designs; the second one gets the mark
 
-1. One line in this function is about safety. It says that this user is a customer.
-2. The help pages have rules for everybody, but one page is only for the staff.
-3. It has the codes that take a late fee away.
-4. The function gives this role to the search. So the search never opens the staff page.
-5. The model cannot tell a secret that it did not get.
-6. And the id of the user comes from the login, never from the message.
+1. The request fails with an error.
+2. So Zoe must choose between two designs.
+3. In the first design, Claude makes the citations, and it runs only on Claude.
+4. In the second design, the model writes the ids, and her own code checks them.
+5. The second design also runs with a local model on her Mac, so a test is free.
+6. Zoe takes the second design, and she writes down her reason.
 
-### 7. The full job: one line
+### 7. Two questions of the second gate
 
-**Picture:** The route table in the editor: the stub goes, the function comes. The terminal shows the first real answer.
+**Picture:** Left the answer with an id, right the two checks: shape and search
 
-1. Now Zoe connects the function. The app has a small table: for each way, the name of a function.
-2. She changes one line in it: the stub goes out, and the new function comes in.
-3. The other two lines stay as they are.
-4. She asks again: how much is the late fee?
-5. The answer is thirty dollars, and behind it stands its source: late fees, chunk one.
-6. A chunk is one small piece of a page.
+1. The answer names a chunk, but a model can also invent a name.
+2. So the second gate asks two questions.
+3. First, does the answer name a chunk at all?
+4. A simple pattern can check this.
+5. Second, did the search find this chunk for this question?
+6. Only her own code knows that, because her code did the search.
 
-### 8. Who makes the source?
+### 8. A ticket for a coat
 
-**Picture:** Two designs side by side, and the error 400 of one request that asks for both.
+**Picture:** The cloakroom of a theatre: coats on a rail, a clerk, Zoe; the ticket and the list of the evening
 
-1. Zoe must also decide who names the source of an answer. She has two designs.
-2. In the first one, Claude does it, with a feature named citations. It returns the quoted words.
-3. In the second one, the model writes the id of the chunk, and her own code checks it.
-4. Later, the app also needs answers as JSON. One request to Claude cannot have both.
-5. That gives an error. The second design has no such limit, and it runs with a local model.
-6. She writes this choice, and what she loses with it, into a short record in the project.
+1. The cloakroom of a theatre checks its tickets in the same way.
+2. Zoe gives her coat to the clerk, and she gets a ticket with a number.
+3. After the play, the clerk looks for this number in the list of the evening.
+4. The number is in the list, so Zoe gets her coat.
 
-### 9. The full job: 21 questions
+### 9. Three bad tickets
 
-**Picture:** A field of 21 blocks in 3D. 18 turn mint, 3 turn clay. Under them, the three wrong questions.
+**Picture:** The same cloakroom with another guest; three tickets fail one after the other
 
-1. Does the new way give good answers? Zoe sends twenty-one test questions through it.
-2. Eighteen results are fine. Three of these are refusals, and they are right.
-3. Three answers are wrong. And each of them names a real source.
-4. So a source alone does not make an answer right.
-5. Zoe does not change the prompt now. First, she reads the trace of each wrong answer.
-6. She asks only one thing: did the search find the text with the right answer?
+1. The next guest has no ticket, so he gets no coat.
+2. Another guest writes a number on a piece of paper.
+3. The clerk does not find it in the list, and says no.
+4. A third guest shows a real ticket, but it comes from last week.
+5. It is not in the list of this evening, so the answer is also no.
 
-### 10. The first fault: the search
+### 10. The ticket is the chunk id
 
-**Picture:** The question about 9 pm. The four chunks of the trace, and the missing one outside.
+**Picture:** Ticket, list and clerk over id, search result and gate; the limit below
 
-1. A customer paid at nine in the evening on the last day. Is that late?
-2. The helper says no. But after eight, a payment counts for the next day, so it is late.
-3. Zoe opens the trace, and she sees the four chunks that the search found.
-4. The rule about the time after eight is not one of them.
-5. So the model never saw it. A larger model does not help here.
-6. For the most you can pay at once, it says five thousand dollars. The same fault: a missing chunk.
+1. The ticket number is the chunk id in the answer.
+2. The list of the evening is the result of the search for this question.
+3. The clerk is the second gate, a few lines of code.
+4. But a ticket does not say what is in the pockets of the coat.
+5. An id also proves only that the search found the chunk.
+6. It does not prove that the chunk supports the answer.
 
-### 11. The second fault: the model
+### 11. Four answers at the gate
 
-**Picture:** The question about AutoPay after a returned payment. The right chunk is first in the trace, and the answer says the opposite.
+**Picture:** A table with four made-up answers and the note of the gate for each
 
-1. The third wrong answer is different. A payment came back from the bank. Is autopay still on?
-2. The helper says: yes, it is still active.
-3. In the trace, the right chunk is even the first one. It says: autopay is paused.
-4. So the search did its job, and the model read the text badly.
-5. The text is clear. So Zoe can try a better rule in the prompt, or a stronger model.
-6. Two wrong answers, two different places to repair. The trace shows which one.
+1. Zoe tests the gate with four made-up answers, and no model runs.
+2. The first answer names a chunk that the search found, and it passes.
+3. The second one names an invented chunk, and the gate stops it.
+4. The third one names no chunk at all.
+5. In the last one, the model itself says that it does not know.
+6. The gate writes a note for each answer, so Zoe can see the reason later.
 
-### 12. The full job: repair behind the counter
+### 12. Measure the search alone
 
-**Picture:** The help page before and after: two short parts become one. The search test goes from 94 to 100 percent.
+**Picture:** One question, two needed chunks, the first four results; recall as a share
 
-1. Zoe repairs the search first. The help page had two short parts about eight in the evening.
-2. One part was about payments before eight, and the other one about payments after it.
-3. She puts both rules into one part. Now they are one chunk, and the search finds them together.
-4. She also gives another part a clearer title: the most you can pay at once.
-5. She tests the search alone. Before, it found ninety-four percent of the chunks. Now it finds all.
-6. Both repairs changed only the text of the page, and no code.
+1. Now the helper refuses an easy question.
+2. Is the search at fault, or the model?
+3. If the search misses the right chunk, no prompt can save the answer.
+4. So Zoe measures the search alone, with test questions and without a chat call.
+5. For example, a question needs two chunks, and only one is in the first four results.
+6. Then the search found half of them.
+7. This share has the name recall.
 
-### 13. Three repairs, one after the other
+### 13. The cheapest repair first
 
-**Picture:** A table of blocks: the three wrong questions in the rows, and the start and the three repairs in the columns. After each repair, more blocks are mint.
+**Picture:** Four repairs as a stair with their price; a new measurement after each
 
-1. Zoe asks the three questions again. One is right now: you can pay at most ten thousand dollars.
-2. The answer about nine in the evening is still wrong. But now the right text is in the trace.
-3. So the model is the problem here too. Zoe takes a stronger model, and the autopay answer is right.
-4. Only the evening question stays wrong. The page has the rules, but it does not say: you are late.
-5. She writes this one sentence into the page. Now all three answers are right.
-6. She repaired the page, the model, and the page again. Each time, she sent the same questions.
+1. Zoe writes down her number, and then she repairs the search.
+2. She starts with better text in each chunk, with the title of the page in front.
+3. Then she tries other limits for the first gate.
+4. A higher limit stops more strange questions, but it also loses right chunks.
+5. After that, a reranker can sort the results a second time.
+6. She measures again after each repair.
 
-### 14. What can stand behind the counter?
+### 14. One line replaces the stub
 
-**Picture:** Four blocks that fit into the same slot: hybrid search, a reranker, an agent, a framework.
+**Picture:** The route table of the helper; one line changes; the other routes stay
 
-1. Next month, Zoe wants a better bot. What can she put behind this function?
-2. She can add a second model that sorts the results, a reranker.
-3. She can take a bot that searches more than one time.
-4. She can also take a framework, such as LangChain.
-5. Each time, a message goes in, and a text and a note come out.
-6. So she can compare the old bot and the new one with the same twenty-one questions.
+1. Until now, the policy path gave a fixed answer, a stub.
+2. The new path has the same shape as the stub.
+3. A message goes in, and a text with a note comes out.
+4. So Zoe changes only one line in the table of her routes.
+5. The other paths stay as they are.
 
-### 15. Which way for which question?
+### 15. The note shows the fault
 
-**Picture:** Three questions in a column, each with the answer at the right.
+**Picture:** The trace line with three fields; two notes point at two places
 
-1. Not every question needs RAG. So first, ask three things.
-2. Is the answer in your documents? Then use RAG.
-3. Is the answer a value of one customer, such as a bill? Then read the database.
-4. Must something happen, such as a payment? Then call your code for it, after the customer agrees.
-5. And if nothing fits, a person from the support team is the best answer.
+1. Each answer leaves one line in the trace, with three things.
+2. It holds the chunks that the model saw, and the chunks that the answer names.
+3. And it holds the reason for a refusal.
+4. A refusal at the first gate points at the search.
+5. A refusal after the search points at the model.
+6. So Zoe knows where to repair.
 
-### 16. Dos and don’ts
+### 16. Why Zoe can trust it
 
-**Picture:** Two columns: four things to do, and three things not to do.
+**Picture:** The path with its two gates returns; the four rules come in
 
-1. Do put the bot behind one function.
-2. Do write a note for each answer, also for a good one.
-3. Do test the search first, because this is quick and needs no chat model.
-4. Do keep each wrong answer as a test question.
-5. Do not change the prompt before you read the trace.
-6. Do not trust an answer only because it names a source.
-7. Do not let the message say who the user is.
+1. Why can Zoe trust an answer of her helper?
+2. It names a chunk, and her code checked that the search found it.
+3. When no chunk fits, the helper says that it does not know.
+4. The check does not prove that the chunk supports the answer.
+5. For that, she needs a test with a judge, a second model that grades.
+6. And she measures the search first, because no prompt can repair a missing chunk.
 
-### 17. The whole picture, and your turn
+### 17. Ask your own helper
 
-**Picture:** The message goes through the router into the function, the bot behind it, the text and the note. Under it, the table for the own project.
+**Picture:** Zoe at her desk; two questions and what to look at
 
-1. So this is the whole picture.
-2. A message comes in, and the router picks the way.
-3. One function calls the bot, and it gives back a text and a note.
-4. The trace shows if the search or the model must get better.
-5. Now it is your turn.
-6. Find a stub in your own project, and write down what goes in and what comes out.
-7. Then connect the real part, with one line.
+1. Now go to the lab on the page.
+2. Ask for the late fee, and then ask about Bitcoin.
+3. Look at the source of the first answer, and at the reason for the refusal.

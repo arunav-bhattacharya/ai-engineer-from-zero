@@ -1,76 +1,96 @@
-/* Steps 2 to 8 */
+/* Steps 1 to 9: the sure answer, the page and what it hides, the pharmacy, the named messages, the follow-up, the stop. */
 (function () {
-  var k = KIT, S = k.S, t = k.w, v = k.studio, w = k.work, d = k.d3, part = k.part, text = k.text, NAVY = k.NAVY, B = w.B, KP = w.KP, C = k.tokd, ZOE = k.CAST.Zoe, L = k.when, GONE = { x: 0, y: 0, o: 0 };
-  function code(x, y, ww, T, step) { return T.map(function (q, i) { return q[0] ? w.src(x + 12, y + i * (step || 34), ww - 24, i + 1, q[0], { on: q[1], now: q[3] || [], wait: q[2] }) : ''; }).join(''); }
-  function up(id, p, a) { v.move(id, true, [[0, p], [a, p, v.IO], [a + 420, Object.assign({}, p, { y: p.y - 14, z: (p.z || 0) + 60 }), v.IO], [a + 1100, p]]); }
-  function chat(x, y, W, h, o) { return w.win(x, y, W, h, 'Help chat', 'chat', o); }
+  var k = KIT, S = k.S, t = k.w, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, MIA = t.MIA, tok = k.tok;
+  var FOOT = ['Who won the 1998', 'football World Cup?'], RUNS = ['AutoPay runs the', 'business day before.'];
 
-  // step 2: the server is ready, the page is empty
+  // step 1: football goes in, AutoPay comes out
+  S[1] = function () {
+    var s = t.person(MIA, 170, 470, 1.6, { on: 0, now: ['1@mia', '4@mia'] }, { pose: 'phone' }, 'Mia') + t.win(296, 112, 470, 490, 'Acme BillPay help', 'chat', { on: 0, now: ['1@chat'] });
+    s += t.ask(750, 196, FOOT, { on: 1, wait: '@who' }) + t.answer(312, 320, RUNS, { on: 2, now: ['2@answers', '3@answer'], wait: '@answers' }) + t.src(312, 424, 'autopay.md', { on: 2, now: ['2@source'], wait: '@source' });
+    s += t.box(840, 210, 344, 84, 0, 'She asked: football', { on: 1, now: ['1@football', '4@question'], wait: '@football' }) + t.v(1012, 312, 372, { on: 2, wait: '@autopay' }) + t.box(840, 386, 344, 84, 0, 'The answer: AutoPay', { on: 2, now: ['2@autopay'], wait: '@autopay' }) + t.tag('It looks sure', 1012, 530, { on: 3, now: ['3@sure'], wait: '@sure' }) + t.no(1150, 342, { on: 4, wait: '@not' });
+    return { s: s, dy: 6 };
+  };
+
+  // step 2: what the page hides
   S[2] = function () {
-    var s = '', X = 652, W = 532, row = function (y, a, wd) { return w.block(300, y, 270, 56, a, d.LOC[0], d.LOC[1], { on: 2, now: ['2' + wd], wait: wd }); };
-    s += k.person('Zoe', 170, 250, 1.5, { on: 0, now: ['1@zoe', '4@zoe'] }) + w.txt(300, 142, 'The server: ready', { on: 2, wait: '@server' }, B) + row(160, 'Search the help pages', '@searches') + row(230, 'Ask the model', '@asks') + row(300, 'Send the answer', '@sends');
-    s += chat(X, 110, W, 400, { on: 0, now: ['1@page', '3@page'] }) + t.answer(X + 24, 178, ['The words'], { on: 3, wait: '@words' }) + t.src(X + 24, 250, 'The sources', { on: 3, wait: '@sources' }) + w.txt(X + 24, 338, 'How the answer ended', { on: 3, wait: '@ended' }) + part('<rect class="sheet" x="' + (X + 20) + '" y="444" width="' + (W - 40) + '" height="48" rx="24"/>' + text(X + 44, 476, 'Ask about AutoPay or payments', { c: 'k' }), KP({ on: 1, now: ['5@box'], wait: '@chat' }));
-    s += w.block(96, 440, 200, 60, 'ui/app.py', d.WARM[0], d.WARM[1], { on: 4, now: ['4@file'], wait: '@file' }) + part(k.logo('streamlit', 400, 470, 44) + text(434, 479, 'Streamlit', B), KP({ on: 4, now: ['4@streamlit'], wait: '@streamlit' })) + w.ar('M560,470 H626', [638, 470], { on: 5, wait: '@web' }, NAVY);
-    s += w.tag('A new message: the script starts again from the top', 640, 578, { on: 6, now: ['6@starts'], wait: '@starts' });
+    var s = t.person(MIA, 170, 450, 1.6, { on: 0, now: ['1@mia'] }, {}, 'Mia') + t.win(296, 112, 430, 420, 'Acme BillPay help', 'chat', { on: 0, now: ['1@page'] }) + t.ask(710, 190, FOOT, { on: 0 }) + t.answer(312, 304, RUNS, { on: 0 }) + t.src(312, 404, 'autopay.md', { on: 0 });
+    s += k.part('<path d="M764,112 V532" stroke="#8792A8" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>', { on: 0, cls: 'keep' }) + t.bt(800, 146, 'Behind the page', { on: 1, wait: '@page' }) + t.dash(800, 180, 384, 150, 'What it searched for', { on: 1, now: ['2@searched'], wait: '@shows' }) + t.dash(800, 370, 384, 150, 'How the answer ended', { on: 1, now: ['2@ended'], wait: '@her' });
+    s += t.tag('What must the page show?', 740, 594, { on: 3, now: ['3@show', '4@question'], wait: '@show' });
     return { s: s };
   };
 
-  // step 3: the pharmacy
+  // the pharmacy: the same places in steps 3, 4 and 14
   t.place = function (o) { return t.room(o.room, { gap: 1 }) + t.put('Figure', 6, 40, 0, 1, o.ph, t.PH) + t.counter(o.counter); };
+
+  // step 3
   S[3] = function () {
     var X = 830, W = 354, s = t.place({ room: { on: 0 }, ph: { on: 0, now: ['2@pharmacist', '3@pharmacist', '4@says'] }, counter: { on: 0, now: ['1@counter'] } });
-    s += t.put('MedBox', 14, 2, 41, .95, { on: 2, now: ['2@box'], wait: '@box' }, {}, 0, 14) + t.put('Figure', -12, -34, 0, 1, { on: 0, now: ['1@zoe', '2@her'] }, ZOE);
+    s += t.put('MedBox', 14, 2, 41, .95, { on: 2, now: ['2@box'], wait: '@box' }, {}, 0, 14) + t.put('Figure', -12, -34, 0, 1, { on: 0, now: ['1@mia', '2@her'] }, MIA);
     s += t.paper(X, 112, W, 158, 'The label', '#8DA3C4', { on: 2, now: ['2@label'], wait: '@label' }) + t.txt(X + 24, 212, 'What it is', { on: 2, wait: '@what' }) + t.txt(X + 24, 250, 'Where it comes from', { on: 2, wait: '@where' });
-    s += t.box(X, 292, W, 70, 0, '"I still look for it."', { on: 3, now: ['3@says'], wait: '@says' }) + t.box(X, 384, W, 70, 0, '"We do not have it."', { on: 4, now: ['4@too'], wait: '@not' }) + t.pin(584, 118, 'Empty place', [566, 224], { on: 4, now: ['4@medicine'], wait: '@medicine' }) + t.paper(X, 476, W, 116, 'Order 4821', '#C07F6E', { on: 5, now: ['5@number'], wait: '@order' }) + t.txt(X + 24, 574, 'Leads back to the order', { on: 5, wait: '@back' });
+    s += t.box(X, 292, W, 70, 0, '"I still look for it."', { on: 3, now: ['3@says'], wait: '@says' }) + t.box(X, 384, W, 70, 0, '"We do not have it."', { on: 4, now: ['4@too'], wait: '@not' }) + t.pin(584, 118, 'Empty place', [566, 224], { on: 4, now: ['4@medicine'], wait: '@medicine' }) + t.paper(X, 476, W, 116, 'Order 4821', '#C07F6E', { on: 5, now: ['5@number'], wait: '@order' }) + t.txt(X + 24, 574, 'The number of the order', { on: 5, wait: '@number' });
+    s += t.card(X, 112, W, ['The counter', 'one asks, one answers'], { on: 0, off: '2@label', now: ['1@counter'] }, '#8DA3C4');
     return { s: s };
   };
 
-  // step 4: the pairs
+  // step 4
   S[4] = function () {
-    return { s: d.table(96, 104, 1088, [132, 470], ['At the pharmacy', 'On the page'], [
-      [['The counter', 1, '@counter'], ['The chat page', 1, '@page#2']], [['The label', 1, '@label'], ['The source of an answer', 1, '@source']], [['"I still look for it."', 2, '@looks'], ['The status line', 2, '@status']],
-      [['"We do not have it."', 3, '@medicine'], ['A refusal, and not an error', 3, '@refusal']], [['The order number', 4, '@order'], ['The trace id: the number of one request', 4, '@trace']], [['She checks the box first', 5, '@different'], ['Words come before a check', 5, '@words']]], { H: 78, HD: 56 }) };
-  };
-
-  // step 5: the stream as solid blocks that slide onto the glass tray of the page
-  S[5] = function () {
-    var s = '', P = { x: 640, y: 380, rx: -12, ry: -4 }, W = 158, N = [['a', 'start', 'slate', 4, '@start', 'trace id'], ['b', 'status', 'sand', 4, '@status', 'we search'], ['c', 'sources', 'violet', 4, '@sources', '4 texts'], ['e', 'token', 'sky', 5, '@tokens', '"Auto"'], ['f', 'token', 'sky', 5, '@pieces', '"Pay runs …"'], ['g', 'done', 'mint', 6, '@done', 'source 2']], pos = function (i) { return v.on(P, { x: (i - 2.5) * (W + 10), y: 6, z: -28 }); };
-    s += t.ask(1184, 112, ['When does AutoPay run?'], { on: 1, wait: '@when' }) + w.block(96, 112, 180, 60, 'Server', d.LOC[0], d.LOC[1], { on: 1, now: ['2@server', '2@sends'], wait: '@asks' }) + w.ar('M186,184 V254', [186, 266], { on: 2, wait: '@streams' }, NAVY, { a: 90 }) + w.txt(206, 230, 'many small messages', { on: 2, wait: '@many' }, { c: 'k' }) + w.ltag('The page', 96, 512, { on: 3, now: ['3@page'], wait: '@page' }) + w.tag('Each message has a name', 420, 512, { on: 3, now: ['3@name'], wait: '@name' });
-    s += v.scene(v.shade('s5sh', 960, 80, .14) + v.glass('s5w', 1090, 192, '', { d: 90, r: 34, e: 10 }) + N.map(function (n) { return v.solid('s5' + n[0], n[1], W, 112, n[2], { d: 46, fs: 29, r: 16, sub: n[5] }); }).join(''), { on: 0 }, 's5z', [2600, '50% 52%']);
-    s += w.txt(700, 520, 'How it ended, and which sources', { on: 6, now: [], wait: '@ended' }) + w.tag('First word: after about 0.1 seconds', 640, 580, { on: 7, now: ['7@first'], wait: '@first' }) + w.note(1184, 640, 'Three runs with a small model on our computer', { on: 7, wait: '@test' }, 'end');
-    function rest(n) { v.move('s5sh', false, [[0, { x: 640, y: 492, z: -80 }]]); v.move('s5w', false, [[0, P]]); N.forEach(function (q, i) { v.move('s5' + q[0], false, [[0, n >= q[3] ? pos(i) : GONE]]); }); }
-    var come = function (n) { N.forEach(function (q, i) { if (q[3] === n) v.move('s5' + q[0], true, v.slide(pos(i), L(n, q[4], 0), 760, -420)); }); };
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function () { rest(3); }, 4: function (mv) { rest(4); if (mv) come(4); }, 5: function (mv) { rest(5); if (mv) come(5); }, 6: function (mv) { rest(6); if (mv) come(6); }, 7: function () { rest(7); } } };
-  };
-
-  // step 6: the code of the page (shortened from ui/app.py), and the page
-  S[6] = function () {
-    var s = '', X = 96, W = 600, R = 724, V = 460, q = C.s, f = C.f, T = [['for event, data in ' + f('events') + '(question):', 1, '@looks', ['1@name']], ['    if event == ' + q('"status"') + ':', 2, '@status', ['2@status']], ['        status.' + f('update') + '(label=data[' + q('"text"') + '])', 2, '@line', ['2@line']], ['    elif event == ' + q('"sources"') + ':', 3, '@sources', ['3@sources']], ['        turn[' + q('"sources"') + '] = data', 3, '@wait', ['3@wait']], ['    elif event == ' + q('"token"') + ':', 3, '@token', ['3@token']], ['        yield data', 3, '@bubble', ['3@bubble']], ['    elif event == ' + q('"done"') + ':', 4, '@done', ['4@done']], ['        turn.' + f('update') + '(data)', 4, '@used', ['4@used']]];
-    s += w.ide(X, 110, W, 402, 'ui/app.py', { on: 0 }, 'Python') + code(X, 188, W, T, 36) + w.note(X, 548, 'Shortened from the code of the lesson', { on: 1, wait: '@looks' });
-    s += chat(R, 110, V, 402, { on: 0, now: ['1@page'] }) + t.ask(R + V - 20, 174, ['When does AutoPay run?'], { on: 0 }) + w.txt(R + 24, 262, 'Searching the help docs', { on: 2, wait: '@line' }, { c: 'k' }) + t.answer(R + 20, 284, ['AutoPay runs the business', 'day before. [2]'], { on: 3, now: ['3@bubble'], wait: '@bubble' }) + t.src(R + 20, 380, '[2] When AutoPay runs', { on: 5, now: ['5@source', '6@click'], wait: '@source' }) + w.note(R + 24, 456, 'The exact text of the help page opens', { on: 6, wait: '@opens' });
+    var X = 810, W = 374, s = t.place({ room: { on: 0 }, ph: { on: 0, now: ['6@pharmacist'] }, counter: { on: 0, now: ['1@counter'] } }) + t.put('MedBox', 14, 2, 41, .95, { on: 0, now: ['2@box', '6@box'] }, {}, 0, 14) + t.put('Figure', -12, -34, 0, 1, { on: 0 }, MIA);
+    var c = t.at(34, -10, 18);
+    s += t.pin(660, 612, 'Chat page', [c[0], c[1]], { on: 1, now: ['1@page'], wait: '@page' }) + t.pin(584, 122, 'Refusal', [566, 224], { on: 3, now: ['3@refusal'], wait: '@refusal' });
+    s += [['Counter', 'chat page', 1, '@page'], ['Label', 'source', 2, '@source'], ['Missing medicine', 'refusal', 3, '@refusal'], ['Order number', 'trace id', 4, '@trace']].map(function (q, i) { var y = 112 + i * 74; return k.part(t.hl(X, y, W, 58) + '<rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="58" rx="10"/>' + k.text(X + 20, y + 37, q[0]), { on: 0, now: [q[2] + q[3]], cls: 'keep' }) + t.txt(X + W - 20, y + 37, q[1], { on: q[2], wait: q[3] }, { a: 'end', s: t.bold }); }).join('');
+    s += t.card(X, 424, W, ['Pharmacy', 'The check comes first'], { on: 6, now: ['6@checks'], wait: '@checks' }, GREEN) + t.card(X, 530, W, ['Chat', 'The words come first'], { on: 6, now: ['6@words'], wait: '@chat' }, RED);
     return { s: s };
   };
 
-  // step 7: the short question, the thread, the full question
-  S[7] = function () {
-    var s = '', P = { x: 640, y: 332, rx: -12, ry: -5 }, N = [['a', 'When does AutoPay run?', 'violet', '@last', -290, 420], ['b', 'It runs …', 'mint', '@six', 32, 200], ['c', 'And on weekends?', 'sky', '@six+400', 286, 280]], pos = function (i) { return v.on(P, { x: N[i][4], y: 6, z: -26 }); };
-    s += t.ask(1184, 112, ['And on weekends?'], { on: 1, wait: '@and#2' }) + d.duo(96, 108, 560, 'Search: and on weekends?', 'The wrong help page', { on: 2, now: ['2@search'], wait: '@alone' }, '#C79C8C', { c: 'badt' }, { on: 2, wait: '@wrong' }) + w.ltag('Thread id: the name of this chat', 700, 196, { on: 3, now: ['3@thread'], wait: '@thread' });
-    s += v.scene(v.shade('t7f', 900, 70, .14) + v.glass('t7w', 1010, 150, '', { d: 80, r: 30, e: 9 }) + N.map(function (n) { return v.solid('t7' + n[0], n[1], n[5], 80, n[2], { d: 42, fs: 27, r: 14 }); }).join(''), { on: 3, wait: '@sends' }, 't7z', [2600, '50% 44%']);
-    s += k.brain(190, 486, .62, 'n7', { on: 4, now: ['4@model'], wait: '@model' }, 'Small model call') + w.ar('M262,486 H352', [364, 486], { on: 4, wait: '@writes' }, NAVY) + d.duo(380, 444, 804, 'When does AutoPay run on weekends?', '3 of 3 runs: the right help page', { on: 4, now: ['4@full', '5@question'], wait: '@full' }, '#7FA487', { c: 'okt' }, { on: 5, wait: '@found' });
-    s += w.tag('It helps', 460, 590, { on: 6, now: ['6@helps'], wait: '@helps' }) + w.tag('It also changed the football question', 790, 590, { on: 6, now: ['6@changed'], wait: '@changed' });
-    function rest(n) { v.move('t7f', false, [[0, { x: 640, y: 412, z: -80 }]]); v.move('t7w', false, [[0, P]]); N.forEach(function (q, i) { v.move('t7' + q[0], false, [[0, n > 3 ? pos(i) : GONE]]); }); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function () { rest(3); }, 4: function (mv) { rest(4); if (mv) { N.forEach(function (q, i) { v.move('t7' + q[0], true, v.drop(pos(i), L(4, q[3].split('+')[0], 0) + i * 300, 620, 120)); }); k.pulse('n7', true, [L(4, '@model', 0)]); } }, 5: function () { rest(5); }, 6: function () { rest(6); } } };
+  // step 5: the named messages
+  S[5] = function () {
+    var X = 316, W = 420, s = t.box(96, 300, 170, 92, 'serve', 'Server', { on: 0, now: ['3@server'] }) + t.win(790, 112, 394, 470, 'Acme BillPay help', 'chat', { on: 0 });
+    s += t.ask(1168, 186, ['When does AutoPay run?'], { on: 2, now: ['2@mia'], wait: '@asks' }) + t.h(280, 306, 346, { on: 3, wait: '@send' }) + t.paper(X, 112, W, 470, 'The messages', '#5E9698', { on: 4, now: ['4@messages'], wait: '@small' }) + t.h(742, 780, 346, { on: 4, wait: '@sends' });
+    s += [['start', 'trace_id 8e0f...', 5, '@start'], ['sources', '4 texts', 6, '@sources'], ['token', '30 small pieces', 7, '@piece'], ['done', 'refused, cited', 8, '@done']].map(function (q, i) { var y = 216 + i * 94; return k.part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 34) + '" width="' + (W - 20) + '" height="78" rx="10"/><text class="mono" x="' + (X + 26) + '" y="' + (y + 12) + '" style="font-weight:700">' + q[0] + '</text>' + k.text(X + W - 24, y + 12, q[1], { a: 'end' }), { on: q[2], now: [q[2] + q[3]].concat(i === 3 ? ['9@refused'] : []), cls: 'keep', wait: q[3] }); }).join('');
+    s += t.txt(806, 264, 'Writing from 4 sources', { on: 6, off: '8@done', wait: '@found' }) + ['AutoPay runs', 'the business day', 'before [2].'].map(function (q, i) { return t.txt(806, 312 + i * 34, q, { on: 7, wait: L(7, '@words') + i * 500 }); }).join('') + t.src(806, 406, 'autopay.md', { on: 8, now: ['9@sources'], wait: '@ended' }) + t.txt(806, 496, 'Not refused', { on: 9, wait: '@refused' }, { s: t.OKT });
+    s += t.tag('No large block', 181, 450, { on: 3, now: ['3@block'], off: 5, wait: '@block' });
+    s += t.person(MIA, 520, 420, 2, { on: 0, off: '4@small', now: ['2@mia'] }, { pose: 'phone' }, 'Mia');
+    return { s: s };
   };
 
-  // step 8: each word of the customer looks for its place in the new question
+  // step 6: the follow-up
+  S[6] = function () {
+    var s = t.person(MIA, 160, 330, 1.4, { on: 0, now: ['1@mia'] }, { pose: 'phone' }, 'Mia') + t.answer(250, 236, ['and on weekends?'], { on: 0, now: ['1@types', '2@words'] }, '#DCE5F4') + t.tag('Which topic?', 366, 326, { on: 2, now: ['2@autopay'], wait: '@name' });
+    s += t.paper(96, 430, 420, 170, 'The last 6 messages', '#8793AC', { on: 0, now: ['3@messages', '6@remembers'] }) + t.txt(122, 526, 'When does AutoPay run?', { on: 0 }) + t.txt(122, 570, 'The business day before.', { on: 0 });
+    s += t.h(490, 588, 260, { on: 4, wait: '@call' }) + t.ar('M530,514 H650 V384', [650, 372], { on: 4, wait: '@uses' }, NAVY, { a: -90 }) + t.net(676, 262, .78, 'n6', { on: 0, now: ['4@model'] }, 'Small model') + t.h(764, 806, 260, { on: 4, wait: '@write' });
+    s += t.paper(820, 150, 364, 180, 'The full question', '#5E9698', { on: 4, wait: '@write', now: ['4@question', '5@question'] }) + t.txt(846, 250, 'Does AutoPay run', { on: 4, wait: '@full' }) + t.txt(846, 284, 'on weekends?', { on: 4, wait: '@full' }) + t.note(820, 362, 'The words changed from run to run', { on: 5, wait: '@three' });
+    s += t.v(1002, 384, 436, { on: 5, wait: '@search' }) + t.src(884, 450, 'autopay.md', { on: 5, now: ['5@document'], wait: '@document' }) + t.res(884, 520, 'Right, 3 of 3', 1, { on: 5, now: ['5@right'], wait: '@right' });
+    return { s: s };
+  };
+
+  // step 7: stop
+  var LONG = ['AutoPay pays your bill each month.', 'It runs the business day before', 'the due date. You choose the', 'account that it uses. You can'];
+  var stop = function (x, y, o) { return k.part('<rect class="hl" x="' + (x - 8) + '" y="' + (y - 8) + '" width="64" height="56" rx="14"/><rect x="' + x + '" y="' + y + '" width="48" height="40" rx="10" fill="#2C4273"/><rect x="' + (x + 17) + '" y="' + (y + 13) + '" width="14" height="14" rx="2.5" fill="#fff"/>', t.KP(o)); };
+  S[7] = function () {
+    var s = t.person(MIA, 960, 470, 1.9, { on: 0, now: ['1@mia', '2@she'], off: 3 }, { pose: 'phone', flip: 1 }, 'Mia') + t.win(96, 112, 620, 490, 'Acme BillPay help', 'chat', { on: 0 }) + t.ask(700, 186, ['Tell me all about AutoPay.'], { on: 0, now: ['1@asks'] });
+    s += LONG.map(function (q, i) { return t.txt(120, 290 + i * 42, q, { on: 1, now: ['4@words'], wait: L(1, '@long') + i * 260 }); }).join('') + k.part('<rect x="114" y="538" width="516" height="44" rx="10" fill="#fff" stroke="#C3CAD8" stroke-width="1.6"/>', { on: 0, cls: 'keep' }) + stop(648, 540, { on: 1, now: ['2@presses'], wait: '@long' }) + t.tag('Stop', 636, 490, { on: 2, now: ['2@stop'], wait: '@stop' });
+    s += t.bt(790, 206, 'What must the page do?', { on: 3, wait: '@guess' }) + [['Delete the words', 236], ['Keep the words', 338], ['Show an error', 440]].map(function (q, i) { return t.box(790, q[1], 394, 80, 0, q[0], { on: 3, now: ['4@page'], wait: L(3, '@guess') + 300 + i * 260 }); }).join('');
+    return { s: s, dy: 4 };
+  };
+
+  // step 8: keep and mark; the script ends
   S[8] = function () {
-    var s = '', N = [['a', '1998', 200], ['b', 'football', 230], ['c', 'World', 200]], UP = function (i) { return { x: 330 + i * 270, y: 298, z: 0, rx: -14, ry: -5 }; }, P = { x: 640, y: 452, rx: -12, ry: -4 }, IN = function (i) { return v.on(P, { x: -270 + i * 270, y: 4, z: -26 }); };
-    s += t.ask(1184, 112, ['Who won the 1998 football World Cup?'], { on: 1, wait: '@football' }) + d.duo(96, 108, 560, 'The new question of the model', 'When does AutoPay run if … ?', { on: 2, now: ['2@model', '2@autopay'], wait: '@model' }, '#C9B07F', { c: 'k' }, { on: 2, wait: '@autopay' }) + w.note(96, 226, 'The same in 3 of 3 runs', { on: 2, wait: '@three' });
-    s += w.txt(96, 306, 'The words', { on: 4, wait: '@word' }, B) + v.scene(v.glass('q8w', 860, 130, '', { d: 74, r: 28, e: 9 }) + N.map(function (n) { return v.solid('q8' + n[0], n[1], n[2], 80, 'sky', { d: 42, fs: 28, r: 14 }) + v.solid('q8' + n[0] + 'x', n[1], n[2], 80, 'clay', { d: 42, fs: 28, r: 14 }); }).join(''), { on: 4, wait: 0 }, 'q8z', [2600, '50% 60%']);
-    s += w.ltag('keeps_words()', 1000, 298, { on: 3, now: ['3@check'], wait: '@check' }) + w.txt(1080, 460, 'Search', { on: 5, wait: '@searches' }, B) + w.tag('Not in the new question', 640, 372, { on: 5, off: '5@searches', now: ['5@not'], wait: '@not' });
-    s += t.answer(96, 552, ['I don’t know based on the Acme BillPay docs.'], { on: 6, now: ['6@know'], wait: '@bot' }) + w.tag('3 of 3 runs', 860, 574, { on: 6, now: ['6@nothing'], wait: '@nothing' });
-    function rest(n) { v.move('q8w', false, [[0, P]]); N.forEach(function (q, i) { v.move('q8' + q[0], false, [[0, n === 4 ? UP(i) : n > 4 ? IN(i) : GONE]]); v.move('q8' + q[0] + 'x', false, [[0, GONE]]); }); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function () { rest(3); }, 4: function (mv) { rest(4); if (mv) N.forEach(function (q, i) { v.move('q8' + q[0], true, v.drop(UP(i), L(4, '@word', 0) + i * 320, 620, 120)); }); },
-      5: function (mv) { rest(5); if (!mv) return; var a = L(5, '@football', 0), b = L(5, '@searches', 0); N.forEach(function (q, i) { v.move('q8' + q[0] + 'x', true, [[0, GONE], [a, GONE], [a + 10, UP(i)], [b, UP(i)], [b + 10, GONE]]); v.move('q8' + q[0], true, [[0, UP(i)], [b, UP(i), v.IO], [b + 800 + i * 120, IN(i)]]); }); }, 6: function () { rest(6); } } };
+    var X = 630, W = 554, s = t.win(96, 112, 480, 440, 'Acme BillPay help', 'chat', { on: 0 }) + LONG.map(function (q, i) { return t.txt(116, 208 + i * 38, q, { on: 0 }); }).join('') + k.part(t.hl(112, 372, 448, 54) + '<rect x="112" y="372" width="448" height="54" rx="10" fill="#F6EEE0" stroke="#C9A66B" stroke-width="1.6"/>' + k.text(130, 407, 'Stopped. The answer is incomplete.'), { on: 1, now: ['1@marks', '2@part#2'], cls: 'keep', wait: '@marks' });
+    s += t.res(116, 460, 'Kept', 1, { on: 1, now: ['1@keeps'], wait: '@keeps' }) + t.tag('A part can still help', 380, 484, { on: 2, now: ['2@help'], wait: '@help' });
+    s += t.paper(X, 112, W, 300, 'ui/app.py (shortened)', '#5E9698', { on: 3, now: ['3@script'], wait: '@builds' }) + [['ss.turns.append(turn)', 212], ['st.write_stream(text_only())', 256], ['show_footer(turn)', 356]].map(function (q) { return t.mono(X + 26, q[1], q[0], { on: 3, wait: '@python' }); }).join('');
+    s += k.part('<path d="M' + (X + 26) + ',298 H' + (X + W - 26) + '" stroke="' + RED + '" stroke-width="3" stroke-dasharray="11 8"/>', { on: 4, cls: 'keep', wait: '@stop' }) + t.tag('Stop: the script ends', X + 400, 298, { on: 4, now: ['4@ends'], wait: '@stop' }) + t.no(X + 270, 349, { on: 4, wait: '@code' }) + t.txt(X + 302, 356, 'never runs', { on: 4, wait: '@code' }, { s: t.BADT });
+    s += t.box(X, 450, 230, 90, 'code', 'Python script', { on: 3, now: ['3@python'], wait: '@python' }) + t.h(X + 244, X + 310, 495, { on: 3, wait: '@web' }) + t.box(X + 324, 450, 230, 90, 'chat', 'Web page', { on: 3, now: ['3@web'], wait: '@web' });
+    s += t.person(MIA, 900, 400, 2.3, { on: 0, off: '3@builds', now: ['2@mia'] }, { pose: 'phone', flip: 1 }, 'Mia');
+    return { s: s, dy: 14 };
+  };
+
+  // step 9: save first
+  S[9] = function () {
+    var X = 96, W = 500, s = t.paper(X, 112, W, 330, 'Saved turns of the page', '#8793AC', { on: 0, now: ['2@saves'] });
+    s += [['Turn 1', 'done'], ['Turn 2', 'done']].map(function (q, i) { return t.row(X, 218 + i * 56, W, q[0], q[1], { on: 0 }); }).join('') + t.row(X, 330, W, 'Turn 3', '', { on: 2, now: ['2@turn', '3@turn', '7@turn'], wait: '@turn' }) + t.txt(X + W - 20, 330, 'running', { on: 2, off: '3@note', wait: '@turn' }, { a: 'end', s: t.bold }) + t.txt(X + W - 20, 330, 'stopped', { on: 3, wait: '@note' }, { a: 'end', s: t.BADT }) + t.row(X, 386, W, 'Turn 4', 'her next message', { on: 3, now: ['3@message'], wait: '@next' });
+    s += t.box(X, 474, W, 70, 0, 'Stopped. The answer is incomplete.', { on: 3, now: ['3@note'], wait: '@note' }) + t.tag('Save it, then stream', X + W / 2, 596, { on: 7, now: ['7@save'], wait: '@save' });
+    s += t.box(670, 126, 180, 78, 'chat', 'Page', { on: 0 }) + t.box(1004, 126, 180, 78, 'serve', 'Server', { on: 0, now: ['4@server', '5@wrote'] }) + t.h(866, 988, 165, { on: 0, off: '4@closed' }) + k.part('<path d="M866,165 H904 M950,165 H988" stroke="' + RED + '" stroke-width="2.8" stroke-dasharray="7 6"/>' + k.cross(927, 165, RED), { on: 4, cls: 'keep', wait: '@closed' });
+    s += t.paper(690, 268, 270, 130, 'Trace', '#C07F6E', { on: 5, now: ['5@wrote'], wait: '@mac' }) + t.txt(714, 372, 'stopped, after 1.2 s', { on: 5, wait: '@stopped' }) + t.v(1094, 222, 300, { on: 0 }) + t.net(1094, 386, .8, 'n9', { on: 0, now: ['6@model'] }, 'Model') + t.res(1034, 516, 'Stopped', 0, { on: 6, now: ['6@stopped'], wait: '@stopped' });
+    return { s: s, dy: 6 };
   };
 })();

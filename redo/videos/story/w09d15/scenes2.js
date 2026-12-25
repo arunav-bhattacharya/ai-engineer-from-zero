@@ -1,83 +1,84 @@
-/* Steps 9 to 14: one hunk at a time, the crash, the count of faults and false alarms, when, dos and don'ts, the next change.
-   5 and 19 of 36, 33 / 28 and 19 / 2 of 36, the killed worker with two hunks in work: the measured runs of the lesson (24 changes, three runs each). */
+/* Steps 11 to 18: the hunks, the rest of the file, the crash in two lanes, the score, the recap, the lab. */
 (function () {
-  var k = KIT, S = k.S, t = k.g, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, OL = k.CAST.Olivia;
-  var bar = function (x, y, w, n, max, c, o) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="17" fill="#EEF2F9"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(34, w * n / max) + '" height="34" rx="17" fill="' + c + '"/>', KP(o)); };
+  var k = KIT, S = k.S, z = k.z, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, RED = z.RED, OK = z.OK, NO = z.NO, C = z.C, BLUE = '#8DA3C4', TEAL = '#5E9698', X = 96, W = 1088;
+  var strip = function (x, y, w, c, o) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="11" rx="5.5" fill="' + c + '"/>', KP(o)); };
 
-  // step 9: git, pieces, the model, and code that counts
-  S[9] = function () {
-    var T = { rx: -11 }, F = { d: 50, r: 18, fs: 26 }, at = function (x, y) { return Object.assign({ x: x, y: y || 178, z: 0 }, T); }, s = '';
-    var d = k.d3({ id: 'k9', g: 0, cam: [2500, '50% 32%'], items: [
-      { k: 'a', t: 'git diff', sub: 'The change', w: 230, h: 100, c: 'slate', f: F, at: at(211), up: 130, path: [[1, 'drop', L(1, '@git', 0)]] },
-      { k: 'h0', t: 'Hunk 1', w: 180, h: 52, c: 'sky', f: { d: 30, r: 14, fs: 25 }, at: at(498, 124), up: 110, path: [[1, 'drop', L(1, '@pieces', 0)], [3, 'hop', L(3, '@one', 0)]] },
-      { k: 'h1', t: 'Hunk 2', w: 180, h: 52, c: 'sky', f: { d: 30, r: 14, fs: 25 }, at: at(498, 190), up: 110, path: [[1, 'drop', L(1, '@pieces', 0) + 160]] },
-      { k: 'h2', t: 'Hunk 3', w: 180, h: 52, c: 'sky', f: { d: 30, r: 14, fs: 25 }, at: at(498, 256), up: 110, path: [[1, 'drop', L(1, '@pieces', 0) + 320]] },
-      { k: 'm', t: 'The model', sub: 'Looks for a fault', w: 240, h: 100, c: 'violet', f: F, at: at(764), up: 130, path: [[3, 'drop', L(3, '@model', 0)]] },
-      { k: 'c', t: 'Code', sub: 'Finds the number', w: 230, h: 100, c: 'mint', f: F, at: at(1069), up: 130, path: [[5, 'drop', L(5, '@code', 0)]] }] });
-    s += d.s + t.ar('M336,178 H384', [396, 178], { on: 1, wait: '@pieces' }) + t.ar('M598,124 C622,124 614,166 624,170', [634, 173], { on: 3, wait: '@gets' }, NAVY, { a: 14 }) + t.ar('M892,178 H932', [944, 178], { on: 5, wait: '@code' });
-    s += t.duo(96, 316, 1088, 'Hunk', 'Some changed lines, and a few lines around them', { on: 2, now: ['2@hunk'], wait: '@piece' }, '#8DA3C4', 0, { on: 2, wait: '@changed' });
-    s += t.paper(96, 424, 1088, 176, 'Right line in 36 tries, with qwen3.5:9b', NAVY, { on: 4, now: [], wait: '@asked' });
-    [['The model gives the number', 5, 4, '@number', '@five', '#DDA08F'], ['The model copies the line', 19, 5, '@copy', '@nineteen', '#8CC7A4']].forEach(function (q, i) { var y = 512 + i * 50; s += part('<rect class="hl" x="110" y="' + (y - 5) + '" width="1060" height="44" rx="9"/>' + text(126, y + 25, q[0], B), KP({ on: q[2], now: [q[2] + q[4]], wait: q[3] })) + bar(500, y, 540, q[1], 36, q[5], { on: q[2], wait: q[4] }) + t.txt(1150, y + 25, q[1], { on: q[2], wait: q[4] }, { s: 'font-weight:650', a: 'end' }); });
-    return { s: s, dy: -2, go: d.go };
-  };
-
-  // step 10: the worker is killed. Two hunks are lost, and they wait for the time limit
-  S[10] = function () {
-    var T = { rx: -11 }, F = { d: 46, r: 18, fs: 26 }, at = function (x) { return Object.assign({ x: x, y: 184, z: 0 }, T); }, s = '', bl = function (key, x, tx, sub, c, path, c2) { return { k: key, t: tx, sub: sub, w: 244, h: 104, c: c, c2: c2 || 0, f: F, at: at(x), up: 130, path: path }; };
-    var two = function (key, x, tx) { return [bl(key, x, tx, 'In work', 'sky', [[0], [2, 'hop', L(2, '@killed', 0), 760, 0, 1], [4, 'out', L(4, '@second', -200)]], 'clay'), bl(key + 'r', x, tx, 'Second time', 'mint', [[4, 'drop', L(4, '@second', 100), 720]])]; };
-    var d = k.d3({ id: 'k10', g: 0, cam: [2500, '50% 32%'], items: [bl('g', 218, 'Git', 'Done, kept', 'mint', [[0], [3, 'hop', L(3, '@git', 0)]])].concat(two('a', 499, 'Hunk 1'), two('b', 780, 'Hunk 2'), [bl('c', 1061, 'Hunk 3', 'Not started', 'white', [[0]])]) });
-    s += d.s + part(label(640, 284, 'The worker is killed'), { on: 2, now: ['2@killed'], wait: '@killed' });
-    s += t.duo(96, 326, 532, 'Git did not run again', 'Temporal had its result', { on: 3, now: ['3@not', '3@result'], wait: '@git' }, '#7FA487', t.G, { on: 3, wait: '@temporal' }) + t.duo(652, 326, 532, 'Two hunks ran again', 'Only these were in work', { on: 4, now: ['4@two'], wait: '@two' }, '#8DA3C4', 0, { on: 4, wait: '@work' });
-    s += t.paper(96, 438, 1088, 160, 'Temporal does not see the crash: it waits for the time limit', NAVY, { on: 5, now: ['5@waits'], wait: '@see' });
-    [['Limit: 5 minutes', 5, '@five', '#DDA08F'], ['Limit: 2 minutes', 2, '@now', '#8CC7A4']].forEach(function (q, i) { var y = 514 + i * 42; s += t.txt(126, y + 25, q[0], { on: 6, now: ['6' + q[2]], wait: q[2] }, B) + part('<rect x="400" y="' + (y + 2) + '" width="' + q[1] * 146 + '" height="30" rx="15" fill="' + q[3] + '"/>', KP({ on: 6, wait: q[2] })); });
-    return { s: s, dy: -2, go: d.go };
-  };
-
-  // step 11: the count
   S[11] = function () {
-    var X = 96, s = '', H = function (x, tx, on, wd) { return t.txt(x, 218, tx, { on: on, wait: wd }, t.GREY && { s: 'font-weight:650;fill:#4A5670' }); };
-    s += t.duo(X, 250, 532, 'The small model', 'qwen3.5:4b', { on: 1, off: 2, now: ['1@small'], wait: '@agent' }, '#84749B', 0, { on: 1, off: 2, wait: '@small' }) + t.duo(652, 250, 532, 'The larger model', 'qwen3.5:9b', { on: 1, off: 2, now: ['1@larger'], wait: '@trust' }, '#5E9698', 0, { on: 1, off: 2, wait: '@larger' });
-    s += t.duo(X, 106, 532, '12 changes with a known fault', '3 runs each: 36', { on: 2, now: ['2@fault'], wait: '@twelve' }, RED, 0, { on: 2, wait: '@three' }) + t.duo(652, 106, 532, '12 good changes', '3 runs each: 36', { on: 2, now: ['2@good'], wait: '@good' }, '#7FA487', 0, { on: 2, wait: '@three' });
-    [['The small model', 'qwen3.5:4b', 33, 28, 3, '@small', '@thirty', 4, '@twenty'], ['The larger model', 'qwen3.5:9b', 19, 2, 5, '@larger', '@nineteen', 5, '@two']].forEach(function (q, i) {
-      var y = 222 + i * 166; s += t.paper(X, y, 1088, 152, q[0] + ', ' + q[1], i ? '#5E9698' : '#84749B', { on: q[4], now: [], wait: q[5] });
-      [['Fault found', q[2], '#8CC7A4', q[4], q[6]], ['False alarms', q[3], '#DDA08F', q[7], q[8]]].forEach(function (r, j) { var v = y + 70 + j * 38; s += t.txt(X + 30, v + 24, r[0], { on: r[3], now: [r[3] + r[4]], wait: r[4] }) + part('<rect x="400" y="' + (v + 3) + '" width="560" height="26" rx="13" fill="#EEF2F9"/><rect x="400" y="' + (v + 3) + '" width="' + Math.max(26, 560 * r[1] / 36) + '" height="26" rx="13" fill="' + r[2] + '"/>', KP({ on: r[3], wait: r[4] })) + t.txt(1160, v + 24, r[1] + ' of 36 runs', { on: r[3], now: [r[3] + r[4]], wait: r[4] }, { s: 'font-weight:650', a: 'end' }); });
-    });
-    s += t.duo(X, 552, 1088, 'Olivia takes the larger one', 'With many false alarms, people ignore the reports', { on: 6, now: ['6@olivia'], wait: '@olivia' }, NAVY, 0, { on: 6, wait: '@larger' });
-    return { s: s, dy: -8 };
+    var s = '', Y = 112, H = 396;
+    s += z.paper(X, Y, 330, H, 'git diff', '#8793AC', { on: 0, now: ['1@change', '2@git'] }) + [0, 1, 2].map(function (i) { var y = 200 + i * 98, w = L(2, '@blocks') + i * 200; return part('<rect class="hl" x="' + (X + 16) + '" y="' + (y - 6) + '" width="298" height="90" rx="12"/><rect x="' + (X + 22) + '" y="' + y + '" width="286" height="78" rx="9" fill="#fff" stroke="' + BLUE + '" stroke-width="1.8"/>' + text(X + 38, y + 30, 'hunk ' + (i + 1), B), KP({ on: 2, wait: w, now: i ? ['3@hunk'] : ['3@hunk', '4@one'] })) + strip(X + 38, y + 50, 220 - i * 40, '#C9D3E4', { on: 2, wait: w }) ; }).join('');
+    s += z.ar('M436,239 H484', [496, 239], { on: 4, wait: '@one' }) + z.win(508, Y, 270, H, 'The model', 'model', { on: 0, now: ['4@model', '5@it'] }) + z.net(643, 260, 1, 'n11', { on: 0 }, 0) + z.txt(643, 392, 'reads one hunk', { on: 4, wait: '@hunk' }, { a: 'middle' }) + z.txt(643, 440, 'copies the faulty line', { on: 5, wait: '@copies' }, { a: 'middle', s: B.s });
+    s += z.ar('M788,239 H836', [848, 239], { on: 5, wait: '@line' }) + z.paper(860, Y, 324, 186, 'What it gives back', NAVY, { on: 0, now: ['5@line'] }) + part(k.mono(884, 210, 'for i in range(1,'), { cls: 'keep', on: 5, wait: '@faulty' }) + part(k.mono(884, 240, '    len(bills)):'), { cls: 'keep', on: 5, wait: '@faulty' }) + z.txt(884, 278, 'no line number', { on: 6, wait: '@number' }, { s: NO });
+    s += z.ar('M1022,304 V320', [1022, 330], { on: 7, wait: '@finds' }, NAVY, { a: 90 }) + z.paper(860, 342, 324, 166, 'What code does', GREEN, { on: 0, now: ['7@code'] }) + z.txt(884, 440, 'finds the copied line', { on: 7, wait: '@finds' }) + z.txt(884, 482, 'line 3', { on: 7, wait: '@counts' }, { s: OK });
+    s += z.ltag('A hunk: one block of changed lines', X, 572, { on: 3, now: ['3@hunk'], wait: '@hunk' }) + z.ltag('The model judges, and code counts', 640, 572, { on: 7, now: ['7@counts'], wait: '@counts' });
+    return { s: s };
   };
 
-  // step 12: when
   S[12] = function () {
-    var s = '', A = [['Another company sends it?', 'Such as GitHub or a bank', 'Yes', 'Check its signature', 'Before you use a word', 2, 2, '@company', '@check', '@signature'], ['Longer than the sender waits?', 'Such as a model that reads', 'Yes', 'Only start it, and reply', 'A worker does the rest', 3, 3, '@longer', '@start', '@reply'], ['Can the event come again?', 'Somebody sends it again', 'Yes', 'Make the ID from the work', 'And not from the clock', 4, 4, '@again', '@id', '@clock']]; A.n0 = 2;
-    s += t.duo(400, 250, 480, 'New work, and who knows first?', 'Another system', { on: 0, off: 2, now: ['1@webhook', '1@system'] }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@system' });
-    s += t.ask3(A, 0) + t.duo(146, 498, 1038, 'Only a report each night?', 'Start it by the clock: no public address', { on: 5, now: ['5@night', '5@clock'], wait: '@report' }, '#8E9F66', 0, { on: 5, wait: '@clock' });
-    return { s: s, dy: 6 };
+    var s = '', w = 526, Z = 658;
+    s += z.paper(X, 112, w, 226, 'One long text', RED, { on: 0, now: ['2@text'] }) + part(k.mono(X + 24, 214, 'git diff ' + '[name]'), { cls: 'keep', on: 0 }) + z.txt(X + 24, 262, 'A strange name:', { on: 2, wait: '@strange' }) + z.card(X + 210, 238, 260, 40, 'can start a second one', C.r, { on: 2, wait: '@start' }) + z.badge(X + w - 40, 144, 0, { on: 2, wait: '@never' }) + z.txt(X + 24, 314, 'Never build a command this way', { on: 2, wait: '@never' }, { s: NO });
+    s += z.paper(Z, 112, w, 226, 'A list of parts', GREEN, { on: 0, now: ['1@careful'] }) + ['git', 'diff', 'name'].map(function (t, i) { return z.card(Z + 24 + i * 128, 190, 112, 48, t, C.b, { on: 0 }); }).join('') + z.txt(Z + 24, 290, 'A name stays a name', { on: 1, wait: '@careful' }, { s: OK }) + z.badge(Z + w - 40, 144, 1, { on: 1, wait: '@careful' });
+    s += z.sheet(X, 372, 700, 244, { on: 0, now: ['4@file'] }) + z.txt(X + 26, 416, 'The whole file', { on: 0 }, B) + z.card(X + 26, 440, 420, 56, 'the hunk: the first place', C.b, { on: 0, now: ['4@see'] }) + strip(X + 30, 514, 380, '#D9DFEA', { on: 0 }) + strip(X + 30, 536, 300, '#D9DFEA', { on: 0 }) + z.card(X + 26, 558, 420, 44, 'the second place', C.x, { on: 4, now: ['4@hidden'], wait: '@places' }) + z.txt(X + 470, 474, 'the model sees it', { on: 0 }, { s: OK }) + z.txt(X + 470, 586, 'stays hidden', { on: 4, wait: '@hidden' }, { s: NO });
+    s += z.net(1006, 452, .9, 'n12', { on: 0, now: ['4@model', '5@model'] }, 0) + z.tag('The model judges', 1006, 550, { on: 5, now: ['5@model'], wait: '@judge' }) + z.tag('Code counts', 1006, 600, { on: 5, now: ['5@code'], wait: '@count' });
+    return { s: s };
   };
 
-  // step 13: dos and don'ts
+  // two workers, one after the other, and the results that Temporal keeps. wait: the time without work
+  var lanes = function (wait) {
+    var s = '', o = function (a, b, n) { return wait ? { on: 0, now: n || [] } : { on: a, wait: b, now: n || [] }; }, c = function (x, y, w, t, col, op) { return z.card(x, y, w, 46, t, col, op); };
+    s += z.sheet(X, 112, W, 180, { on: 0, now: [] }) + z.txt(X + 26, 156, 'The first worker', { on: 0 }, B) + c(X + 26, 206, 200, 'read the change', C.g, { on: 0, now: wait ? [] : ['3@git'] }) + c(X + 262, 176, 180, 'hunk 1', C.b, { on: 0, now: wait ? [] : ['4@work'] }) + c(X + 262, 234, 180, 'hunk 2', C.b, { on: 0, now: wait ? [] : ['4@work'] });
+    s += part('<path d="M' + (X + 470) + ',164 V290" stroke="' + RED + '" stroke-width="3" stroke-dasharray="9 7"/>', KP(o(1, '@killed'))) + z.badge(X + 470, 150, 0, o(1, '@killed')) + z.txt(X + 494, 236, 'killed', o(1, '@killed', wait ? ['2@died'] : ['1@killed']), { s: NO });
+    s += z.sheet(X, 324, W, 180, { on: 0, now: wait ? ['1@worker'] : ['2@one'] }) + z.txt(X + 26, 368, 'The new worker', { on: 0 }, B);
+    return s;
+  };
+
   S[13] = function () {
-    return { s: t.dos([
-      ['Check the text as it came', 'Each space counts', 1, '@check', '@because'],
-      ['Reply with an error if it failed', 'The sender can try again', 2, '@reply', '@because'],
-      ['Count the false alarms', 'They cost the trust', 3, '@count', '@because']], [
-      ['Let the agent approve', 'A good one misses faults too', 4, '@approve', '@because'],
-      ['Write the secret into the code', 'Everybody can read it', 5, '@secret', '@because'],
-      ['Let the model count', 'It is often wrong there', 6, '@ask', '@because']]), dy: 30 };
+    var s = lanes(0);
+    s += z.sheet(X + 640, 140, 422, 124, { on: 0, now: ['3@temporal'] }) + z.txt(X + 664, 180, 'Temporal has the result', { on: 0 }, B) + z.badge(X + 680, 224, 1, { on: 3, wait: '@result' }) + z.txt(X + 708, 232, 'read the change', { on: 3, wait: '@result' });
+    s += z.card(X + 26, 418, 200, 46, 'read: not again', C.n, { on: 3, now: ['3@again'], wait: '@not' }) + z.card(X + 640, 388, 190, 46, 'hunk 1 again', C.b, { on: 4, now: ['4@again'], wait: '@two' }) + z.card(X + 640, 446, 190, 46, 'hunk 2 again', C.b, { on: 4, now: ['4@again'], wait: L(4, '@two') + 200 }) + z.card(X + 262, 418, 180, 46, 'hunk 3', C.g, { on: 5, now: ['5@hunk'], wait: '@started' }) + z.txt(X + 464, 449, 'one time', { on: 5, wait: '@one' }, { s: OK });
+    s += z.ltag('We stopped it on purpose', X, 566, { on: 1, now: ['1@purpose'], wait: '@purpose' }) + z.ltag('Only the lost steps run again', X + 380, 566, { on: 4, now: ['4@only'], wait: '@only' });
+    return { s: s };
   };
 
-  // step 14: six tries with the change from the start
   S[14] = function () {
-    var T = { rx: -11 }, F = { d: 40, r: 18, fs: 26 }, X = 96, s = '', items = [];
-    [['Dropped', 3, 's'], ['Line 3', 2, 'm'], ['Nothing', 3, 'r'], ['Line 3', 2, 'm'], ['Line 3', 2, 'm'], ['Line 3', 2, 'm']].forEach(function (q, i) {   // the real order of our runs
-      var n = 'Try ' + (i + 1), A = Object.assign({ x: 180 + i * 184, y: 166, z: 0 }, T);
-      items.push({ k: 'a' + i, t: n, w: 164, h: 84, c: 'white', f: F, at: A, up: 120, path: [[1, 'drop', L(1, '@six', 0) + i * 110, 640], [q[1], 'out', q[2] === 'm' ? L(2, '@four', 0) + i * 120 : q[2] === 's' ? L(3, '@dropped', -100) : L(3, '@nothing', -100)]] });
-      items.push({ k: 'b' + i, t: q[0], sub: n, w: 164, h: 84, c: q[2] === 'm' ? 'mint' : q[2] === 's' ? 'sand' : 'clay', f: F, at: A, up: 120, path: [[q[1], 'drop', q[2] === 'm' ? L(2, '@four', 200) + i * 120 : q[2] === 's' ? L(3, '@dropped', 100) : L(3, '@nothing', 100), 640]] });
-    });
-    var d = k.d3({ id: 'k14', g: 0, cam: [2500, '50% 30%'], items: items }); s += d.s;
-    s += t.term(X, 250, 1088, 118, 'One of the six reports', { on: 2, now: ['2@line'], wait: 0 }) + t.cmd(X + 12, 336, 1064, 'line 3   The loop skips the first bill in the list', { on: 2, now: ['2@skips'], wait: '@line' }, 0);
-    s += t.duo(X, 390, 532, 'Dropped: the copy was not exact', 'Code did not find this line', { on: 3, now: ['3@copy', '3@dropped'], wait: '@copy' }, '#B59A6A', 0, { on: 3, wait: '@code' }) + t.duo(652, 390, 532, 'Nothing', 'One try missed the fault', { on: 3, now: ['3@nothing'], wait: '@nothing' }, RED, 0, { on: 3, wait: '@nothing' });
-    s += t.duo(X, 498, 532, 'One more reader, not the last one', 'Olivia looks, and she decides', { on: 4, now: ['4@reader', '4@olivia'], wait: '@reader' }, NAVY, 0, { on: 4, wait: '@olivia' }) + t.duo(652, 498, 532, 'Your turn: one event, two times', 'Count the reviews', { on: 5, now: ['5@turn', '6@many'], wait: '@turn' }, '#7FA487', 0, { on: 5, wait: '@event' }) + part(label(918, 614, 'One review is right'), { on: 6, now: ['6@one'], wait: '@one' });
-    s += t.note(96, 624, 'Our runs with qwen3.5:9b', { on: 2, wait: '@line' });
-    return { s: s, dy: 0, go: d.go };
+    var s = lanes(1), a = X + 262;
+    s += z.txt(X + 640, 190, 'Temporal does not see it', { on: 2, wait: '@cannot' }, B) + z.txt(X + 640, 236, 'It waits for the time limit', { on: 3, wait: '@waits' });
+    s += part('<rect x="' + a + '" y="398" width="560" height="52" rx="9" fill="#F1F3F7"/>', KP({ on: 0 })) + z.txt(X + 26, 432, 'The two hunks', { on: 0, now: ['1@hunks'] }) + z.card(a, 398, 560, 52, 'nothing happens: 5 minutes', C.r, { on: 4, off: '5@now', now: ['4@five', '4@still'], wait: '@five' }) + z.card(a, 398, 224, 52, '2 minutes', C.g, { on: 5, now: ['5@two'], wait: L(5, '@now') + 300 }) + z.card(X + 850, 398, 212, 52, 'hunks 1 and 2', C.b, { on: 4, off: '5@now', wait: '@review' }) + z.card(a + 240, 398, 212, 52, 'hunks 1 and 2', C.b, { on: 5, wait: L(5, '@now') + 700 }) + z.note(a, 484, 'The wait before the two hunks run again', { on: 3, wait: '@waits' });
+    s += z.tags(X, 566, [['Each hunk: a step of its own', { on: 6, now: ['6@step'], wait: '@hunk' }], ['The limit: a little above the slowest step', { on: 6, now: ['6@limit'], wait: '@limit' }]]);
+    return { s: s };
+  };
+
+  // twelve changes of each kind, and one bar
+  var set = function (y, t, col, o) { var i, g = ''; for (i = 0; i < 12; i++) g += '<rect x="' + (X + 330 + i * 60) + '" y="' + y + '" width="46" height="40" rx="7" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="1.8"/>'; return z.txt(X + 26, y + 28, t, { on: 0 }, B) + part(g, KP(o)); };
+  var row = function (y, t, n, col, on, w) { return z.txt(X + 26, y + 26, t, { on: 0 }) + part('<rect x="' + (X + 330) + '" y="' + y + '" width="540" height="38" rx="7" fill="#F1F3F7"/>', KP({ on: 0 })) + part('<rect x="' + (X + 330) + '" y="' + y + '" width="' + n * 15 + '" height="38" rx="7" fill="' + col + '"/>', KP({ on: on, wait: w })) + z.txt(X + 890, y + 27, n + ' of 36', { on: on, wait: w }, B); };
+
+  S[15] = function () {
+    var s = '';
+    s += z.sheet(X, 112, W, 190, { on: 0, now: ['4@changes'] }) + z.txt(X + 26, 152, 'The test: 24 small changes, 3 runs each', { on: 0 }, B) + set(174, 'With a known fault', C.r, { on: 4, now: ['4@fault'], wait: '@twelve' }) + set(238, 'Good changes', C.g, { on: 4, now: ['4@good'], wait: '@good' });
+    s += z.sheet(X, 336, W, 196, { on: 0, now: ['6@faults'] }) + z.txt(X + 26, 382, 'Faults that the model found', { on: 0 }, B) + row(406, 'The small model', 33, NAVY, 6, '@thirty') + row(468, 'The larger model', 19, BLUE, 7, '@nineteen');
+    s += z.ltag('Can the team trust it?', X, 588, { on: 2, now: ['2@trust'], wait: '@trust' }) + z.ltag('Only a measurement can say that', X + 290, 588, { on: 3, now: ['3@measurement'], wait: '@measurement' }) + z.note(1184, 596, 'qwen3.5:4b and qwen3.5:9b', { on: 5, wait: '@models' }, 'end');
+    return { s: s };
+  };
+
+  S[16] = function () {
+    var s = '', b = function (y0, t, r, n) { return z.sheet(X, y0, W, 184, { on: 0, now: n }) + z.txt(X + 26, y0 + 40, t, { on: 0 }, B) + r; };
+    s += b(112, 'Faults that the model found', row(174, 'The small model', 33, NAVY, 0, 0) + row(236, 'The larger model', 19, BLUE, 0, 0), ['1@better', '5@faults']);
+    s += b(320, 'False alarms: good changes that it reported', row(382, 'The small model', 28, RED, 2, '@twenty') + row(444, 'The larger model', 2, '#C98F80', 4, '@two'), ['2@changes', '4@alarms', '7@alarms']);
+    s += z.txt(1098, 201, 'better?', { on: 1, off: '2@reported', wait: '@seems' }) + z.txt(1098, 409, 'no use', { on: 3, wait: '@nothing' }, { s: NO }) + z.txt(1098, 471, 'quiet', { on: 5, wait: '@quiet' }, { s: OK });
+    s += z.tags(X, 564, [['The report: a comment for a person', { on: 6, now: ['6@comment'], wait: '@comment' }], ['Olivia decides', { on: 6, now: ['6@decides'], wait: '@decides' }], ['Count both numbers', { on: 7, now: ['7@count'], wait: '@count' }]]);
+    return { s: s };
+  };
+
+  S[17] = function () {
+    var s = z.flow(112, 150, [{ t: 'Event', ic: 'serve', sub: ['one commit'], w: 210, g: 58, o: { on: 0, now: ['1@event'] } }, { t: 'The hook', ic: 'code', sub: ['checks, gives an id,', 'replies at once'], w: 250, g: 58, o: { on: 0, now: ['2@hook'] } }, { t: 'The worker', ic: 'model', sub: ['one hunk', 'at a time'], w: 220, g: 58, o: { on: 0, now: ['3@worker'] } }, { t: 'The review', ic: 'chat', sub: ['a person decides'], w: 234, o: { on: 0, now: ['1@review', '6@person'] } }]);
+    s += z.atDesk('Olivia', 1040, 440, 1.8, { on: 0, now: ['6@person'] }) + z.tag('Olivia', 1040, 548, { on: 0, now: ['6@person'] }) + z.paper(X, 304, 760, 308, 'Three rules', NAVY, { on: 0 }) + [['The id comes from the commit.', 4, '@make'], ['Never report success for lost work.', 5, '@never'], ['Count false alarms, and let a person decide.', 6, '@count']].map(function (q, i) { var y = 422 + i * 68; return part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 36) + '" width="' + 736 + '" height="56" rx="8"/>' + text(X + 76, y, q[0]), KP({ on: q[1], now: [q[1]], wait: q[2] })) + z.badge(X + 44, y - 8, 1, { on: q[1], wait: q[2] }); }).join('');
+    return { s: s };
+  };
+
+  S[18] = function () {
+    var s = z.atDesk('Olivia', 290, 380, 2.5, { on: 0, now: ['1@lab'] }) + z.tag('Your turn', 290, 556, { on: 0, now: ['1@lab'] }), Z = 540, V = 644;
+    s += z.code(Z, 112, V, 'Terminal', [['uv run python w09/review_sender.py --twice', 2, ['2@send'], '@send']], { on: 0 }, 46);
+    s += z.win(Z, 290, V, 260, 'The page of Temporal', 'data', { on: 0, now: ['2@reviews'] }) + z.txt(Z + 26, 392, 'Reviews for this commit', { on: 0 }, B) + part('<text x="' + (Z + 26) + '" y="480" style="font-size:52px;font-weight:650;fill:' + NAVY + '">?</text>', KP({ on: 0 })) + z.txt(Z + 90, 474, 'Count them: one is right', { on: 2, wait: '@count' }, { s: OK });
+    return { s: s };
   };
 })();
+KIT.z.late({"3": ["A file with findings"], "8": ["2  What it says"], "10": ["Reply: error", "Reply: success"], "11": ["What it gives back", "What code does"], "17": ["Three rules"]});

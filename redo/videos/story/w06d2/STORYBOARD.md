@@ -2,219 +2,197 @@
 
 **Claim:** Search fast first, then read a few texts with care, but the second step sees only what the first step found.
 
-**The idea:** Sam runs the support bot of a bill app. The right help text is at place six, and the model gets only four. He puts a second step between the search and the prompt, tests it with twenty questions, writes two numbers into the pull request, and keeps the old order as plan B.
+**The idea:** The support bot of Emma's bill app does not know why her payment came back, although the right help text exists. The search put it at place six, and the model reads only four texts. Emma knows this problem: for her second café she needs four waiters, and two hundred people send a CV. A quick look keeps twenty, and a talk with each of the twenty makes a new order.
 
 | Real thing | In the story |
 |---|---|
-| The question | The list for the job |
+| The question | The job sheet of Emma |
 | A help text | A person who wants the job |
+| The numbers of a text, made before the question | The CV, written before the person knew this café |
 | The fast search | The quick look at two hundred CVs |
 | The pool of twenty texts | The twenty people who come to a talk |
-| The second step | The talk, with the list for the job and one person together |
+| The second step (cross-encoder or chat model) | The talk, with the job sheet and one person together |
 | The four places in the prompt | The four jobs |
 
 ## Where the comparison stops
 
-1. Sam can go back to the pile of CVs, but a reranker never sees a text outside its pool. Steps 4 and 10 say it.
-2. Seconds, prices and the names bi-encoder and cross-encoder have no partner in the comparison. Their steps show the real thing.
-3. All results come from a test with 20 texts and 20 questions that we wrote (BM25 of the course, nomic-embed-text, qwen3.5:4b as the judge). A cross-encoder was not run for this video; its speed is the number that its makers list.
+1. Prices, seconds and the names bi-encoder and cross-encoder have no partner in the café. They are shown flat.
+2. Emma can go back to the pile of CVs, but a reranker never sees a text outside its pool. Step 13 says it.
+3. All numbers come from a test with 20 texts and 20 questions that we wrote (BM25 of the course, nomic-embed-text, qwen3.5:4b as the judge). A cross-encoder was not run for this video.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first page sounds right |  | 40 s |
-| 2 | Place six in the log |  | 28 s |
-| 3 | Two hundred CVs |  | 33 s |
-| 4 | Each part gets its place |  | 31 s |
-| 5 | Why the first order is rough |  | 35 s |
-| 6 | Read both together |  | 29 s |
-| 7 | Wide first, then small |  | 27 s |
-| 8 | Does it really help? |  | 39 s |
-| 9 | The price is time |  | 32 s |
-| 10 | Not in the pool |  | 27 s |
-| 11 | The full job: look first |  | 31 s |
-| 12 | The full job: the place in the code |  | 29 s |
-| 13 | The full job: two numbers |  | 30 s |
-| 14 | When do you add it? |  | 25 s |
-| 15 | Dos and don’ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | A vague answer | Software | 29 s |
+| 2 | Place six | Flat | 26 s |
+| 3 | Why the order is rough | Flat | 29 s |
+| 4 | Two hundred CVs | Café | 24 s |
+| 5 | The quick look | Café | 26 s |
+| 6 | The talk | Café | 24 s |
+| 7 | A new order | Café | 21 s |
+| 8 | The same in search | Both | 29 s |
+| 9 | Two ways to read | Flat | 32 s |
+| 10 | Emma's question again | Software | 29 s |
+| 11 | Twenty questions | Flat | 26 s |
+| 12 | The price is time | Flat | 32 s |
+| 13 | Not in the pool | Both | 29 s |
+| 14 | Try it | Both | 26 s |
 
-Total: about 8:21.
+Total: about 6:20.
 
-### 1. The first page sounds right
+### 1. A vague answer
 
-**Picture:** A pile of thick help pages, one behind the other, each with its title. The front page comes forward, and the bot answers from it. It turns to clay: a wrong reason. The page with the real reason is further back. At the name of the topic, each page moves up for a short look, and the right page goes to the front.
+**Picture:** Emma with her phone. The bill in the app: agreed 40 dollars, tried 60 dollars, sent back. Then the chat: her text and the real answer of the bot. At the right, the help page with the text that fits.
 
-1. A customer asks your support bot: I agreed to pay forty dollars, but why did you take sixty?
-2. The bot searches the help pages, and the first page in its list sounds right.
-3. So an AI model tells the customer: you took back your permission to pay. That is wrong.
-4. The page with the real reason is in the same list, but it is further down.
-5. The search finds pages that sound like the question, and it cannot tell which one answers it.
-6. You need reranking: a second step that reads these pages again and finds a better order.
-7. In this video, you add this step, you test it, and you see when it cannot help.
+1. Emma has a small café, and she pays its electricity bill with an app.
+2. She agreed to forty dollars, but the app tried to take sixty.
+3. So the bank sent the payment back.
+4. Emma tells the support bot what happened.
+5. The bot says: this error does not match any of your help texts.
+6. But the help pages have a text for exactly this case.
+7. We asked a small model five times, and no answer had the right reason.
 
-### 2. Place six in the log
+### 2. Place six
 
-**Picture:** Sam, the terminal with the ordered list of twenty texts, and the line of code that cuts the list after four.
+**Picture:** Twenty small text cards in a row, in the order of the search. A line after place four. The right card stands at place six. The model reads four cards.
 
-1. Sam is a developer, and this support bot is his work.
-2. He opens the log of the search, and he sees twenty short help texts in their order.
-3. The text about a wrong amount is at place six.
-4. Then one line in the code cuts the list after four.
-5. Sam could send all twenty texts to the model, but then each answer costs more.
-6. And a model can miss a fact in the middle of a long text.
+1. The app has twenty short help texts, one for each reason of the bank.
+2. A search puts them in order, and the model reads only the first four.
+3. The right text is at place six.
+4. It says: the amount is not the one that you approved.
+5. So the search found the text, but the model never saw it.
+6. For the model, place six is the same as not found.
 
-### 3. Two hundred CVs
+### 3. Why the order is rough
 
-**Picture:** An office with a pile of CVs. Sam looks at each one quickly and keeps twenty. Then he talks to the person at place six, and this person moves to place one.
+**Picture:** Before the question: each text turns into a row of numbers. Then the question of Emma turns into its own row. The search compares the two rows. The two texts stay apart, with a wall between them.
 
-1. Sam knows this problem. Last year, his team wanted four new developers.
-2. Two hundred people sent a CV, a page about their work.
-3. They wrote it before they knew this team.
-4. Nobody has time for two hundred talks, so Sam looked at each CV for ten seconds and kept twenty.
-5. Then he talked to each of the twenty, with the list for the job on the table.
-6. The person at place six knew payments best, but the CV did not say it.
-7. After the talks, this person was at place one.
+1. This search is fast, because most of its work is ready before a question comes.
+2. One day, a model turned each help text into a list of numbers.
+3. On that day, nobody knew the question of Emma.
+4. Now her question also becomes a list of numbers, and the search compares the lists.
+5. But no part of the search reads the question and a text together.
+6. So the order is rough, and a good text can land some places too low.
 
-### 4. Each part gets its place
+### 4. Two hundred CVs
 
-**Picture:** A table: the quick look is the fast search, the talk is the second step, the twenty people are the pool, the four jobs are the places for the model.
+**Picture:** The new café of Emma with chairs on the tables. A job sheet: 4 waiters. Then a pile of 200 CVs on the counter. A sum: 200 talks of half an hour are 100 hours.
 
-1. Now put the real parts in their places.
-2. The quick look is the fast search: it is rough, but it can go through thousands of texts.
-3. The talk is the second step: it takes longer, but it brings the question and one text together.
-4. The twenty people are the pool: the texts that the second step gets.
-5. The four jobs are the four places for the model that writes the answer.
-6. One thing is different: Sam can go back to the pile of CVs, but the second step cannot.
+1. Emma knows a problem like this from her own work.
+2. She opens a second café, and she needs four waiters.
+3. Two hundred people send a CV, a page about their work.
+4. They wrote this page before they knew her café.
+5. A talk with one person takes half an hour.
+6. So two hundred talks take one hundred hours, and Emma does not have them.
 
-### 5. Why the first order is rough
+### 5. The quick look
 
-**Picture:** Two boxes of glass. A help text goes through one of them before the question comes, the question goes through the other one, and two rows of numbers are compared.
+**Picture:** Emma at the counter with the pile. She looks at each CV for ten seconds. Twenty go to a small pile, in order. The CV at place six: kiosk in a train station.
 
-1. Why is the right text only at place six? Look at how the fast search works.
-2. One part counts equal words. The other part compares meaning, with vectors, long lists of numbers.
-3. A model made the vector of each help text long before the question.
-4. Now the question gets its own vector, and the search looks for the nearest ones.
-5. This is fast, because the work on the texts is ready.
-6. But neither part reads the question and the text together, so the order is rough.
-7. A model that reads the two apart has the name bi-encoder. Bi means two.
+1. So she looks at each CV for only ten seconds.
+2. After about half an hour, she has seen all two hundred.
+3. She keeps the twenty that look best, and she puts them in order.
+4. First are the people who write that they worked in a café.
+5. At place six is a man, and his CV says: kiosk in a train station.
+6. This order is rough, because ten seconds are short.
 
-### 6. Read both together
+### 6. The talk
 
-**Picture:** One box of glass. The question and one help text go in together, the numbers forty and sixty meet the words about the amount, and one number comes out.
+**Picture:** Emma and the man at a table. Between them the job sheet: early shift, many guests, coffee. What he tells: 200 guests before 8 o'clock.
 
-1. The second step puts the question and one text into the same model, at the same time.
-2. So it sees that forty and sixty fit the text: the amount is not the one that you approved.
-3. The model gives one number for the two: how well does this text answer this question?
-4. Such a model has the name cross-encoder, because it reads across both texts.
-5. It needs the question, so it cannot do its work before. And it must run one time for each text.
+1. Then Emma talks to the twenty people, one at a time.
+2. The sheet with the exact job is on the table: early shift, many guests, good coffee.
+3. She asks each person about this job.
+4. The man from the kiosk served two hundred people each day before eight o'clock.
+5. His CV did not say that.
+6. Only the talk brings the job and the person together.
 
-### 7. Wide first, then small
+### 7. A new order
 
-**Picture:** A line of twenty blocks. The second step gives each one points, the block at place six moves to the front, and the first four go into a box of glass.
+**Picture:** The list of twenty with points. The man goes from place six to place one. The line after place four. A sum: 20 talks are 10 hours.
 
-1. So you use both. The fast search goes through all texts, and it keeps twenty.
-2. The second step reads these twenty with care, and it gives each one points.
-3. Then the list gets a new order, and the right text moves from place six to place one.
-4. Now the first four go to the model, and the right text is with them.
-5. Rank means place, and re means again. So the name of this step is reranking.
+1. After each talk, Emma writes points from zero to ten.
+2. The man from the kiosk gets nine points, and he moves from place six to place one.
+3. Some people from the top get only two points, so they move down.
+4. The best four get the jobs.
+5. Twenty talks took ten hours, not one hundred.
 
-### 8. Does it really help?
+### 8. The same in search
 
-**Picture:** A table with the results before and after, and twenty small marks for the twenty questions.
+**Picture:** Two columns, the café at the left and the search at the right. The job sheet and the question, the CV and the help text, the quick look and the fast search, the talk and the second step, the four jobs and the four texts for the model.
 
-1. Sam tests it with a small chat model on his computer, because it can also read both together.
-2. The prompt has the question and one help text, and it says: give this text zero to ten points.
-3. He asks the bot five times. No old answer has the right reason, but all five new ones have it.
-4. Then he takes twenty questions, and he counts how often the right text is in the first four.
-5. The fast search alone has it there thirteen times. With the second step, it is nineteen times.
-6. But for one question, the right text falls from place one to place five.
-7. So the second step can also be wrong.
+1. A search for your bot can work in the same two steps.
+2. The job sheet is the question, and each person is a help text.
+3. The quick look is the fast search, and it keeps about twenty texts.
+4. The talk is the second step: a model reads the question and one text together.
+5. The four jobs are the four texts that the chat model gets.
+6. The name of the second step is reranking: rank means place, and re means again.
 
-### 9. The price is time
+### 9. Two ways to read
 
-**Picture:** Bars for the time: the fast search, the chat model one text at a time, the chat model with one call. Then the two other kinds.
+**Picture:** At the left two small models: one reads the question, one reads the text, and two rows of numbers meet. At the right one model reads both, with lines from 60 dollars to the amount.
 
-1. The second step starts only after the question comes, so your user waits for it.
-2. The fast search takes less than a tenth of a second.
-3. The chat model reads twenty texts, one at a time, and this takes about twenty seconds.
-4. With all twenty texts in one call, it takes six seconds, and it is right eighteen times.
-5. A small cross-encoder is much faster: its makers list one thousand eight hundred texts a second.
-6. You can also rent one over the internet, but then your texts go to another company.
+1. The two steps use two kinds of model.
+2. In the fast step, the model reads the question alone, and each text alone.
+3. Its name is bi-encoder: bi means two, for the two separate texts.
+4. In the second step, the model reads the question and one text at the same time.
+5. So the words forty and sixty can meet the words: the amount is not the one.
+6. Its name is cross-encoder, because it reads across both texts.
+7. It gives one number: how well this text answers this question.
 
-### 10. Not in the pool
+### 10. Emma's question again
 
-**Picture:** The line of blocks and a tray of glass with only five places. The right block stays outside. The five blocks change their order, and none of them is right.
+**Picture:** The twenty texts with their real points. The right text goes from place six to place one. The chat with the real new answer.
 
-1. The second step has one hard limit: it reads only what the first step gives it.
-2. Make the pool small, with only five texts. The right text at place six stays outside.
-3. The second step puts the five in a new order, but none of them has the answer.
-4. No error tells you this, and the model still gets four texts.
-5. So look at the pool first. If the right text is not there, repair the search.
+1. We ran a second step on the question of Emma.
+2. A chat model can also do this work, so we used a small one on our computer.
+3. It read each of the twenty texts together with her question, and it gave points.
+4. The right text got nine points, and it moved from place six to place one.
+5. Now the bot says: the amount or the date is not the one that you approved.
+6. All five answers had the right reason.
 
-### 11. The full job: look first
+### 11. Twenty questions
 
-**Picture:** The list of the job with four questions, the terminal with the pool, and the choice of the model.
+**Picture:** Twenty small fields in two rows, one for each question. Before: 13 are full. After: 19 are full. One field that was full is empty now.
 
-1. Back to the work. Sam wants the right text in the first four places.
-2. Question one: is the text in the pool? He prints the first twenty texts for this question.
-3. It is there, at place six. So the search is good enough, but the order is not.
-4. Question two: which model reads the twenty texts?
-5. His customers write messages, and they do not wait at the screen, so six seconds are fine.
-6. Sam takes the chat model that he already has, with all texts in one call.
+1. One question proves little, so we tried twenty.
+2. We counted how often the right text was in the first four.
+3. The fast search alone was right thirteen times.
+4. With the second step, it was right nineteen times.
+5. But one question got worse: its right text fell from place one to place five.
+6. The small model gave four other texts more points, so a second step can also be wrong.
 
-### 12. The full job: the place in the code
+### 12. The price is time
 
-**Picture:** The code of the bot: search, the new line, the prompt. Then the function that falls back to the old order.
+**Picture:** Two bars for the time. Then three kinds of second step: a chat model, a small cross-encoder, a rented one.
 
-1. Question three: where does the new step go? It goes between the search and the prompt.
-2. The search now gives twenty texts, not four.
-3. The new function gets the question and the twenty texts, and it gives back the best four.
-4. Question four: what if the model is late, or its reply is broken?
-5. Then the bot uses the old order of the fast search.
-6. So the second step can make an answer better, but it can never stop an answer.
+1. The second step can start only after the question comes, so your user waits for it.
+2. Our fast search took less than one tenth of a second.
+3. Our chat model read twenty texts, one at a time, and that took about twenty seconds.
+4. This is too long for a chat.
+5. A cross-encoder is much smaller, and it gives only one number.
+6. The makers of a small one list one thousand eight hundred texts in one second.
+7. You can also rent one, and a thousand questions cost about forty cents.
 
-### 13. The full job: two numbers
+### 13. Not in the pool
 
-**Picture:** The pull request with a table: right texts and time, before and after. The question of a teammate and the approval.
+**Picture:** The list with a line after place five. The right text at place six is outside. The second step sorts the five and cannot take it.
 
-1. Now Sam runs the twenty questions two times: without the second step, and with it.
-2. He opens a pull request, a page on GitHub that shows his change, with two numbers.
-3. The first number is the questions with the right text: thirteen before, eighteen with one call.
-4. The second number is the time: six seconds more for each answer.
-5. A teammate asks: is this worth the wait? For messages, Sam says yes.
-6. The change goes live, and the customer gets the right reason.
+1. The second step has one hard limit: it reads only the texts that the first step gives it.
+2. This group of texts is the pool.
+3. If our pool has only five texts, the right text at place six stays outside.
+4. Then the best second step cannot help, because it never sees that text.
+5. Emma can go back to the big pile, but a reranker cannot.
+6. So make the pool wide, for example twenty texts, and look at it first.
 
-### 14. When do you add it?
+### 14. Try it
 
-**Picture:** Four cases with their answers.
+**Picture:** A list with four things to do. At the right the full way: question, fast search, pool, second step, four texts, model.
 
-1. When do you add a second step? Look where the right text is.
-2. Not in the first twenty? Repair the search, because a new order does not help.
-3. In the pool, but too low? This is the case for a reranker.
-4. Already in the first four? Leave the second step out, and save the time.
-5. And if your users wait in a chat, take a small cross-encoder, not a chat model.
-
-### 15. Dos and don’ts
-
-**Picture:** Two columns, each rule with its reason.
-
-1. A few rules make this step safe.
-2. Print the pool first, because the second step cannot find a lost text.
-3. Test with your own questions, because sometimes the new order is worse.
-4. Set a time limit and keep the old order, so that each user gets an answer.
-5. Do not read the points as a percent, because they only put the texts in order.
-6. Do not make the pool very large, because each text takes more time.
-7. Do not send private texts to a rented model before your company says yes.
-
-### 16. The whole picture, and your turn
-
-**Picture:** The line of blocks, the box of the second step, and the box with four places. Below: what to do now.
-
-1. Look at the whole picture one more time.
-2. The fast search takes twenty texts from thousands, and the second step reads them again.
-3. The best four go to the model, and it writes the answer.
-4. Reranking gives you a better order, but only for the texts that the search found.
-5. Now take ten real questions from your log, and print the first twenty texts for each one.
-6. Count how often the right text is there, but not in the first four. A new order can repair these.
+1. Take ten real questions of your users, and print the first twenty texts for each one.
+2. If the right text is not there, repair the search first.
+3. If it is there, but too low, add a second step.
+4. Then count the right answers with it and without it.
+5. And if the second step fails or is late, use the order of the first step.
+6. So your user always gets an answer.

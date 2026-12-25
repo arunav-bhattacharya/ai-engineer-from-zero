@@ -1,82 +1,123 @@
-/* Steps 10 to 16: the place of the fault, the pass for one memo, the merge step, the test and the pull request, when it is worth it, the rules, the whole path */
+/* Steps 9 to 16: the real run, a library, how much it saves, an old stamp, a pass, two changes, the limit, and what to do. */
 (function () {
-  var k = KIT, S = k.S, t = k.p6, w = k.z, v = k.studio, G = k.g6, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = w.RED, B = t.B, KP = t.KP, C = k.tokd;
-  var L = function (b, q, d) { return k.when(b, q, 0) + (d || 0); }, BLUE = '#8DA3C4', TEAL = '#5E9698', PLUM = '#84749B', P = { rx: -11, ry: -8 }, at = function (x, y) { return Object.assign({ x: x, y: y, z: 0 }, P); };
-  function steps(n, f) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (m) { f(i, m); }; })(i); return go; }
+  var S = KIT.S, k = KIT, t = k.p6, draw = k.draw, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, at = t.at, RED = t.RED;
+  var L = function (b, w, d) { return k.when(b, w, 0) + (d || 0); };
+  var bar = function (x, y, w, c, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (h || 26) + '" rx="4" fill="' + c + '"/>'; };
 
-  // step 10: three small graphs, a fault at the end, in a branch, at the start
+  // step 9: the keys of a real run, and the tokens
+  S[9] = function () {
+    var x = 85, w = 700, y = function (i) { return 248 + i * 48; }, K = [['Plan', 'af687076cc87'], ['Source: yes', '2b0631c855a3', 'd3d8cc7712b9', 3, '@runs'], ['Source: no', 'ab508d55a446'], ['Fees', '414593c1398a'], ['Memo', '5a214dfe256d', 'c6aa9bba1129', 4, '@memo'], ['Check', 'bf22785224a6', '0bdd91a4044c', 4, '@check']], s = '';
+    s += t.paper(x, 118, w, 404, 'The key of each step', '#4F7FB5', { on: 1, now: ['1@run'], wait: 200 });
+    s += part(text(268, 206, 'First run') + text(520, 206, 'After the repair'), KP({ on: 1, wait: '@run' }));
+    K.forEach(function (r, i) {
+      s += part(k.hi(x + 12, y(i) - 8, w - 24) + k.mono(268, y(i), r[1]), { cls: 'code', on: 1, now: r[2] ? [r[3] + (r[4] === '@runs' ? '@key' : r[4])] : ['5@three'], wait: L(1, '@model') + i * 110 }) + part(text(x + 24, y(i), r[0], B), KP({ on: 1, wait: L(1, '@model') + i * 110 }));
+      if (r[2]) s += part(k.mono(520, y(i), r[2]), { cls: 'keep', on: r[3], wait: r[4] === '@runs' ? '@key' : r[4] }) + part(t.badge(752, y(i) - 8, 'run'), KP({ on: r[3], wait: r[4] === '@runs' ? '@runs' : L(r[3], r[4]) + 300 }));
+      else s += part(text(520, y(i), 'the same key'), KP({ on: 5, wait: L(5, '@same') + i * 120 })) + part(t.badge(752, y(i) - 8, 'ok'), KP({ on: 5, wait: L(5, '@not') + i * 120 }));
+    });
+    s += part(label(0, 566, 'New instruction: from this year only', null, { left: x }), { on: 2, now: ['2@instruction'], wait: '@instruction' }) + t.note(x, 626, 'Real run of the lab with qwen3.5:4b. The lab sets the fault.', { on: 1, wait: '@computer' });
+    s += part(text(840, 158, 'Repair', B) + t.dots(840, 176, 3, 6) + text(1046, 197, '3 calls'), KP({ on: 6, wait: '@three' })) + part(bar(840, 218, Math.round(610 / 1057 * 330), '#8DA3C4', 34) + text(840, 284, '610 tokens'), KP({ on: 6, wait: '@tokens' }));
+    s += part(text(840, 366, 'Full new run', B) + t.dots(840, 384, 6, 6) + text(1046, 405, '6 calls'), KP({ on: 7, wait: '@six' })) + part(bar(840, 426, 330, '#C9A79C', 34) + text(840, 492, '1,057 tokens'), KP({ on: 7, wait: '@tokens' }));
+    return { s: s };
+  };
+
+  // step 10: a library that goes back to a saved point
   S[10] = function () {
-    var s = '', AT = [266, 640, 1014], NOW = [['check'], ['yes', 'memo', 'check'], G.N], M = AT.map(function (x) { return { x: [x - 142, x - 46, x + 54, x + 142], y: 264, d: 66, w: 52, h: 42, fs: 22, dep: 34, r: 10, no: 1 }; }), CS = ['base', 'run', 'ok'];
-    s += v.scene(M.map(function (A, i) { return G.html('m' + i, A, CS); }).join(''), { on: 0 }, 'm10', [2600, '50% 36%']);
-    s += M.map(function (A) { return G.EDGE.map(function (e) { var a = G.at(e[0], A), b = G.at(e[1], A); return part('<path d="M' + (a.x + 32) + ',' + a.y + ' L' + (b.x - 34) + ',' + b.y + '" stroke="#8793AC" stroke-width="2" stroke-linecap="round"/>', KP({ on: 0 })); }).join(''); }).join('');
-    s += [['The check is wrong', '1 of 6 steps', 2, '@check', '@one', GREEN], ['One branch is wrong', '3 of 6 steps', 3, '@branch', '@three', BLUE], ['The plan is wrong', 'All 6 steps: no saving', 4, '@plan', '@six', RED]].map(function (r, i) { return w.duo(AT[i] - 170, 418, 340, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, r[5], { on: r[2], wait: r[4] }); }).join('');
-    s += w.ltag('Which steps run again?', 96, 134, { on: 1, now: ['1@place'], wait: 0 });
-    return { s: s, dy: 6, go: steps(4, function (n, m) { M.forEach(function (A, i) {
-      var st = {}; G.N.forEach(function (q) { st[q] = n < i + 2 ? 'base' : NOW[i].indexOf(q) >= 0 ? 'run' : 'ok'; }); G.set('m' + i, st, A, CS);
-      if (m && n === i + 2) { var a = L(n, ['@check', '@branch', '@plan'][i], 0), j = 0; G.N.forEach(function (q) { G.turn('m' + i, q, 'base', st[q], A, st[q] === 'run' ? a + 140 * j++ : a + 700); }); } }); }) };
+    var g = { y: 236, d: 84, w: 176, h: 54 }, s = t.graph({ on: 0 }, g), five = ['yes', 'no', 'fee', 'memo', 'check'], cy = 430, cx = [85, 455, 825], w = 355;
+    var card = function (i, a, b, n, o1, o2) { return part('<rect class="hl" x="' + (cx[i] - 6) + '" y="' + (cy - 6) + '" width="' + (w + 12) + '" height="152" rx="13"/><rect class="sheet" x="' + cx[i] + '" y="' + cy + '" width="' + w + '" height="140" rx="10"/>' + text(cx[i] + 22, cy + 38, a, B), KP(o1)) + part(t.dots(cx[i] + 22, cy + 64, n, 6) + text(cx[i] + 22, cy + 122, b), KP(o2)); };
+    s += part(label(0, 132, 'LangGraph', null, { left: 85 }), { on: 1, now: ['1@langgraph'], wait: '@langgraph' });
+    s += part('<circle cx="292" cy="236" r="11" fill="#fff" stroke="' + NAVY + '" stroke-width="2.6"/><circle cx="292" cy="236" r="4.5" fill="' + NAVY + '"/>' + label(0, 330, 'Saved point', [292, 248], { left: 130, from: [262, 310] }), { on: 2, now: ['2@point', '3@point'], cls: 'keep', wait: '@saves' });
+    s += five.map(function (n, i) { return t.mark(n, 'run', { on: 3, off: n === 'no' || n === 'fee' ? '6@three' : 99, wait: L(3, '@five') + i * 130 }, g); }).join('') + ['no', 'fee'].map(function (n) { return t.mark(n, 'ok', { on: 6, wait: L(6, '@three') + 450 }, g); }).join('');
+    s += card(0, 'No cache', '5 steps run again', 5, { on: 3, now: ['3@five'], wait: '@went' }, { on: 3, wait: '@five' });
+    s += part(label(0, 330, 'Two good steps run again too', null, { left: 664 }), { on: 4, now: ['4@good'], off: 5, wait: '@also' });
+    s += card(1, 'Key from the full state', '5 steps run again', 5, { on: 5, now: ['5@cache'], wait: '@cache' }, { on: 5, wait: '@full' });
+    s += card(2, 'Key from what a step reads', '3 steps run again', 3, { on: 6, now: ['6@key'], wait: '@key' }, { on: 6, wait: '@three' });
+    s += t.note(85, 626, 'Our test with LangGraph 1.3.3: the steps count their runs, without a model', { on: 3, wait: '@five' });
+    return { s: s };
   };
 
-  // step 11: a pass with the hash of the memo. The two hashes and the output are real
+  // step 11: the place of the fault decides
   S[11] = function () {
-    var s = '', X = 96;
-    s += v.scene(v.solid('me', 'Memo', 250, 104, 'sky', { d: 60, fs: 30, r: 16, sub: '939981dd04ce' }) + v.solid('mx', 'Memo + 1 line', 250, 104, 'clay', { d: 60, fs: 28, r: 16, sub: '4515bd0b304f' }) + v.solid('ps', 'Pass', 250, 104, 'mint', { d: 60, fs: 30, r: 16, sub: '939981dd04ce' }) + v.solid('ln', '1 line', 104, 44, 'clay', { d: 40, fs: 24, r: 11 }), { on: 0 }, 'p11', [2600, '34% 34%']);
-    s += w.tag('not the same hash', 420, 306, { on: 5, now: ['5@compares'], wait: '@compares' });
-    s += w.paper(730, 106, 454, 244, 'What the pass keeps', TEAL, { on: 4, now: ['4@pass'], wait: 0 }) + [['Hash of the memo', '@memo'], ['Hash of each source', '@source'], ['Version of the check', '@version']].map(function (r, i) { var y = 208 + i * 52; return part('<rect class="hl" x="742" y="' + (y - 32) + '" width="430" height="46" rx="9"/>' + k.tick(766, y - 8) + text(792, y, r[0], B), KP({ on: 4, now: ['4' + r[1]], wait: r[1] })); }).join('');
-    s += w.duo(730, 372, 454, 'GitHub: a new commit', 'An old approval can become invalid', { on: 3, now: ['3@github'], wait: '@github' }, PLUM, { on: 3, wait: '@approval' });
-    s += w.term(X, 372, 610, 156, 'graph_repair.py', { on: 2, now: [], wait: 0 }) + w.cmd(X + 12, 450, 586, 'only a yes:   shipped', { on: 2, now: ['2@sends'], wait: '@sends' }, 1) + w.cmd(X + 12, 494, 586, 'with hashes:  STALE: the memo changed', { on: 5, now: ['5@stops'], wait: '@stops' });
-    return { s: s, dy: 6, go: steps(5, function (n, m) {
-      var M = at(236, 200), Q = at(566, 200), late = n >= 1; v.move('me', false, [[0, late ? G.GONE : M]]); v.move('mx', false, [[0, late ? M : G.GONE]]); v.move('ps', false, [[0, late ? Q : G.GONE]]); v.move('ln', false, [[0, G.GONE]]);
-      if (n === 1 && m) { var a = L(1, '@adds', 0), way = [[0, M], [100, M]]; v.move('me', true, way); v.tint('me', 'mx', way, a + 640, 260); v.move('ps', true, v.drop(Q, L(1, '@passed', 0), 600, 110)); v.move('ln', true, [[0, G.GONE], [a, Object.assign({}, at(236, 60), { s: .001 }), v.OUT], [a + 260, at(236, 90), v.IN], [a + 640, at(236, 168)], [a + 700, G.GONE]]); } }) };
+    var s = '', M = 640, bx = 440, W = function (v) { return Math.max(6, Math.round(v / 11655 * 528)); };
+    var group = function (y, title, st, a, b, on, ta, tb, tw) {
+      return part(t.mini(110, y + 72, 1.35, st), KP({ on: on, wait: 100 })) + part(text(bx, y + 20, title, B), KP({ on: on, wait: 100 }))
+        + part(text(bx, y + 62, 'Repair') + bar(bx + 112, y + 42, W(a), '#8DA3C4') + text(bx + 124 + W(a), y + 62, ta, B), KP({ on: on, wait: tw })) + part(text(bx, y + 104, 'Full text') + bar(bx + 112, y + 84, W(b), '#C9A79C') + text(bx + 124 + W(b), y + 104, tb, B), KP({ on: on, wait: L(on, tw) + 450 }));
+    };
+    s += part(label(0, 134, 'Tokens that the model reads', null, { left: 85 }), { on: 2, now: ['2@compared'], wait: '@study' }) + t.note(1180, 141, 'A small study: 2 tasks, 3 runs for each case', { on: 2, wait: '@study' }, 'end');
+    s += group(176, 'A side branch that the final text does not use', { fee: 'bad', cut: 1 }, 382, 11655, 3, '382', '11,655', '@repair');
+    s += part(label(0, 218, '30 times fewer', null, { right: 1180 }), { on: 3, now: ['3@thirty'], wait: '@thirty' });
+    s += group(330, 'A change in the middle', { no: 'bad', memo: 'bad', check: 'bad' }, 8461, 11404, 4, '8,461', '11,404', '@needed');
+    s += part(label(0, 338, 'A quarter fewer', null, { right: 1180 }), { on: 4, now: ['4@quarter'], wait: '@quarter' });
+    s += part(t.mini(110, 556, 1.35, { plan: 'bad', yes: 'bad', no: 'bad', fee: 'bad', memo: 'bad', check: 'bad' }), KP({ on: 5, wait: '@plan' })) + part(text(bx, 524, 'The plan is wrong', B), KP({ on: 5, wait: '@plan' })) + part(t.dots(bx, 546, 6, 6) + text(bx + 206, 567, 'all six steps run again'), KP({ on: 5, wait: '@six' })) + part(label(0, 560, 'No saving', null, { right: 1180 }), { on: 5, now: ['5@save'], wait: '@save' });
+    return { s: s };
   };
 
-  // step 12: two full copies, then two drafts and one merge step
+  // step 12: the stamp of the city is for one version
   S[12] = function () {
-    var s = '', col = { A: 'sky', B: 'violet' };
-    s += v.scene(v.solid('m12', 'Memo', 200, 92, 'white', { d: 54, fs: 29, r: 15 }) + v.solid('a12', 'Step A', 200, 80, 'sky', { d: 50, fs: 28, r: 14, sub: 'shorter start' }) + v.solid('b12', 'Step B', 200, 80, 'violet', { d: 50, fs: 28, r: 14, sub: 'one risk' }) + v.solid('l12', 'Memo of B', 220, 92, 'clay', { d: 54, fs: 28, r: 15, sub: 'A is lost' }) + v.solid('g12', 'Merge step', 210, 100, 'slate', { d: 60, fs: 28, r: 16 }) + v.solid('n12', 'Memo', 200, 92, 'mint', { d: 54, fs: 29, r: 15, sub: 'both changes' }), { on: 0 }, 'sc12', [2600, '50% 36%']);
-    s += w.ar('M306,246 C350,246 346,176 384,176', [396, 176], { on: 2, wait: '@start' }) + w.ar('M306,270 C350,270 346,340 384,340', [396, 340], { on: 2, wait: '@risk' });
-    s += w.ar('M616,176 C660,176 656,246 698,246', [710, 246], { on: 3, wait: '@writes' }) + w.ar('M616,340 C660,340 656,270 698,270', [710, 270], { on: 3, wait: '@last' }) + w.ar('M936,258 H970', [982, 258], { on: 4, wait: '@merge' });
-    s += w.duo(96, 456, 340, 'Two full copies', 'The first change is lost', { on: 3, now: ['3@full'], wait: '@full' }, RED, { on: 3, wait: '@lost' }) + w.duo(470, 456, 340, 'Two small drafts', 'Both changes stay', { on: 4, now: ['4@part'], wait: '@part' }, GREEN, { on: 4, wait: '@merge' }) + w.duo(844, 456, 340, 'The same part twice?', 'A conflict, as in Git', { on: 5, now: ['5@conflict'], wait: '@same' }, PLUM, { on: 5, wait: '@conflict' });
-    return { s: s, dy: 8, go: steps(5, function (n, m) {
-      var p = { m12: at(200, 258), a12: at(506, 176), b12: at(506, 340), l12: at(824, 258), g12: at(824, 258), n12: at(1090, 258) }, on = { m12: 1, a12: 2, b12: 2, l12: 3, g12: 4, n12: 4 }, w0 = { m12: 0, a12: '@start', b12: '@risk', l12: '@last', g12: '@merge', n12: '@writes' };
-      Object.keys(p).forEach(function (q) { v.move(q, false, [[0, n >= on[q] && !(q === 'l12' && n > 3) ? p[q] : G.GONE]]); if (n === on[q]) v.move(q, m, v.drop(p[q], w0[q] ? L(n, w0[q], 0) : 200, 580, 100)); }); }) };
+    var g = { x: 296, y: 372, f: 1.06 }, z = 1.62, xa = 580, xb = 895, y = 176, s = part(draw('CityOffice', g.x, g.y, g.f), KP({ on: 0 }));
+    s += t.fig('CityCounter', g, 22, -10, { on: 0, now: ['1@clerk', '2@clerk'] }, { who: {} }) + part(label(0, 590, 'Clerk', at(g, 22, -10, 4), { left: 270 }), { on: 0, now: ['1@clerk'] });
+    s += t.big(xa, y, z, { p: 'set', c: 1 }, { on: 1, now: ['1@set', '2@version'], wait: '@set' }) + t.ver(xa, y, z, 'Version 2', { on: 1, wait: '@set' }) + part(text(xa + 80 * z, 136, 'The set that the clerk read', { a: 'middle' }), KP({ on: 1, wait: '@set' }));
+    s += t.stamp(xa + 48 * z, y + 98 * z, 1, { on: 1, now: [], wait: L(1, '@stamp') + 250 }) + part(label(xa + 80 * z, 424, 'Stamp: version 2'), { on: 2, now: ['2@two', '5@this'], wait: '@names' });
+    s += t.big(xb, y, z, { p: 'set', c: 1, wide: 1 }, { on: 3, now: ['3@makes', '4@version'], wait: '@architect' }) + t.ver(xb, y, z, 'Version 3', { on: 3, wait: '@three' }) + part(text(xb + 80 * z, 136, 'The new set', { a: 'middle' }), KP({ on: 3, wait: '@architect' }));
+    s += part('<circle cx="' + (xb + 58 * z) + '" cy="' + (y + 92 * z) + '" r="40" fill="none" stroke="' + NAVY + '" stroke-width="2.6"/>', KP({ on: 3, off: 5, wait: '@makes' })) + part(label(xb + 80 * z, 424, 'Set: version 3'), { on: 4, now: ['4@three'], wait: '@three' });
+    s += part(label(868, 486, 'Not the same version'), { on: 5, now: ['5@nobody'], wait: '@no' });
+    s += part(k.halo(770, 620, 30, 13) + draw('Builder', 770, 620, 1.15, {}), KP({ on: 6, now: ['6@builder'], wait: '@builder' })) + part(label(0, 584, 'Builder: does not start', null, { left: 830 }), { on: 6, now: ['6@start'], wait: '@start' });
+    return { s: s };
   };
 
-  // step 13: the test, its result, the pull request
+  // step 13: a pass with hashes
   S[13] = function () {
-    var s = '', X = 96, W = 700, R2 = 816, RW = 368, D = function (n, y, st, on, now, q) { return w.src(X + 12, y, W - 24, n, st, { on: on, now: now ? [now] : [], wait: q }); };
-    s += w.ide(X, 106, W, 268, 'test_graph_repair.py', { on: 0, now: ['1@test'] }) + D(1, 184, '_, keys, ran = ' + C.f('repair') + '(GRAPH, cache, ' + C.s('"evidence_for"') + ')', 1, '1@breaks', '@breaks') + D(2, 224, C.k('assert') + ' ' + C.f('len') + '(ran) == ' + C.n('3'), 2, '2@calls', '@calls') + D(3, 264, C.k('assert') + ' ' + C.f('len') + '(same_keys) == ' + C.n('3'), 2, '2@keys', '@keys') + D(4, 304, C.k('with') + ' pytest.' + C.f('raises') + '(Stale):', 3, '3@error', '@changes') + D(5, 344, '    ' + C.f('ship') + '(memo + ' + C.s('" TODO"') + ', inputs, verdict)', 3, '3@error', '@changes');
-    s += w.duo(R2, 112, RW, '3 calls, 3 old keys', 'One branch is wrong', { on: 1, now: ['2@three'], wait: '@branch' }, GREEN) + w.duo(R2, 232, RW, 'A late change', 'The pass is stale: an error', { on: 3, now: ['3@memo'], wait: '@memo' }, RED, { on: 3, wait: '@error' });
-    s += w.term(X, 396, W, 122, 'pytest tests/test_graph_repair.py', { on: 4, now: [], wait: 0 }) + w.cmd(X + 12, 478, W - 24, '14 passed in 0.50s', { on: 4, now: ['4@pass'], wait: '@pass' });
-    s += w.pr(R2, 372, RW, 104, 'Fix one step', 59, { on: 4, now: ['4@pull'], wait: '@teammate' }) + w.approved(R2 + 22, 452, 'A teammate approved it', { on: 4, now: [], wait: '@says' }) + w.issue(R2, 496, RW, 128, 'Wrong late fee: $5', 58, { on: 4, now: ['4@closed'], wait: '@issue' }, { repo: 'bill-app / api', state: 'closed' });
-    return { s: s, dy: 0 };
+    var s = '', i, m = '';
+    s += t.paper(85, 118, 330, 296, 'Memo', '#3A4F7E', { on: 1, now: ['1@memo'], wait: 200 });
+    for (i = 0; i < 3; i++) m += 'M111,' + (208 + i * 34) + ' H' + [385, 360, 290][i] + ' ';
+    s += part('<path d="' + m + '" stroke="#C3CDDC" stroke-width="7" stroke-linecap="round"/>', KP({ on: 1, wait: 200 })) + part('<rect class="hl" x="97" y="306" width="306" height="44" rx="8"/>' + text(109, 337, 'TODO: add the fee.', { s: 'fill:' + RED + ';font-weight:650' }), KP({ on: 1, now: ['1@line'], wait: '@adds' })) + part(label(250, 382, 'One more line'), { on: 1, now: ['1@line'], wait: '@line' });
+    s += t.paper(445, 118, 320, 296, 'Simple note', '#C07F6E', { on: 2, now: ['2@note'], wait: '@simple' }) + t.row(445, 214, 320, 'Check', 'passed', { on: 2, now: ['2@passed'], wait: '@passed' }) + part(k.cross(478, 338) + text(504, 346, 'Sent, nobody checked'), KP({ on: 2, wait: '@sends' }));
+    s += t.paper(795, 118, 385, 296, 'Pass with hashes', '#5B8260', { on: 3, now: ['3@pass'], wait: '@pass' });
+    s += part(text(819, 214, 'Memo') + k.mono(990, 214, '939981dd04ce'), KP({ on: 3, wait: '@memo' })) + t.row(795, 262, 385, 'Sources', '3 hashes', { on: 3, now: ['3@source'], wait: '@source' }) + t.row(795, 310, 385, 'Check', 'verify-v1', { on: 3, now: ['3@version'], wait: '@version' });
+    s += part(text(819, 374, 'Memo now', { s: 'fill:' + RED }) + k.mono(990, 374, '4515bd0b304f'), KP({ on: 4, wait: '@again' })) + part('<rect x="978" y="186" width="188" height="42" rx="8" fill="none" stroke="' + RED + '" stroke-width="2.4"/><rect x="978" y="346" width="188" height="42" rx="8" fill="none" stroke="' + RED + '" stroke-width="2.4"/>', KP({ on: 4, wait: '@compares' }));
+    s += t.code(85, 440, 1095, 'Real output of the lab', [['edit the memo   naive: shipped', 5, ['5@simple'], '@simple'], ['bound: STALE: the memo changed after the check', 5, ['5@hashes'], '@hashes']], { on: 5, wait: '@run' }).replace('k-none', '');
+    return { s: s };
   };
 
-  // step 14: which graph needs which way
+  // step 14: two changes to one set
   S[14] = function () {
-    var s = '', X = 146, W = 540, RX = 800, RW = 384;
-    [['Many branches, slow steps', 'You repair them often', 'A cache with keys', 'Only stale steps run', 1, '@many', '@cache', NAVY], ['Three short steps', 'Two repairs in a year', 'Run all of them', 'Less code to keep', 2, '@three', '@run', '#5E9698'], ['Money or an email', 'A step with an effect outside', 'Check first', 'Is it done already?', 3, '@money', '@check', '#C07F6E'], ['One model call', 'A chat answer', 'Nothing', 'There is no graph', 4, '@chat', '@none', '#8793AC']].forEach(function (r, i) { var y = 112 + i * 124;
-      s += w.num(112, y + 47, i + 1, { on: i ? 1 : 0, wait: i ? 200 + i * 200 : 0 }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7]) + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7]); });
-    return { s: s, dy: 2 };
+    var s = '', W = 290, y = 214, xs = [85, 488, 890];
+    var doc = function (i, title, rows, o, c) { return t.card(xs[i], y, W, [title].concat(rows), o, c); }, SET = '#3A4F7E', AC = '#5C83AE', BC = '#B57666';
+    var who = function (role, x, o, f) { return part(k.halo(x, 194, 24, 10) + draw('PlanPerson', x, 194, .98, Object.assign({ role: role }, f)), KP(o)); };
+    s += who('water', 230, { on: 1, now: ['1@people'], wait: '@two' }) + who('wires', 1035, { on: 1, now: ['1@people'], wait: '@two' }, { flip: 1 });
+    // the set in the middle: at first, after the first copy, after the second copy, after the merge
+    s += doc(1, 'The full set', ['Door: 80 cm', 'Window: 60 cm'], { on: 1, off: '2@puts', wait: '@set' }, SET);
+    s += doc(1, 'The full set', ['Door: 90 cm', 'Window: 60 cm'], { on: 2, off: '3@second', wait: L(2, '@puts') + 450 }, SET);
+    s += doc(1, 'The full set', ['Door: 80 cm', 'Window: 90 cm'], { on: 3, off: '4@architect', wait: L(3, '@second') + 450 }, SET);
+    s += doc(1, 'The full set', ['Door: 90 cm', 'Window: 90 cm'], { on: 4, now: ['4@changes'], wait: L(4, '@architect') + 450 }, SET);
+    s += doc(0, 'Full copy', ['Door: 90 cm', 'Window: 60 cm'], { on: 2, off: '4@draft', now: ['2@takes'], wait: '@takes' }, AC) + doc(2, 'Full copy', ['Door: 80 cm', 'Window: 90 cm'], { on: 2, off: '4@draft', now: ['3@second'], wait: '@copy' }, BC);
+    s += doc(0, 'Draft', ['Door: 90 cm'], { on: 4, now: ['4@draft'], wait: L(4, '@draft') + 450 }, AC) + doc(2, 'Draft', ['Window: 90 cm'], { on: 4, now: ['4@draft'], wait: L(4, '@draft') + 450 }, BC);
+    s += part(arrow('M390,262 H462', [476, 262], NAVY), { on: 2, cls: 'draw keep', wait: '@puts' }) + part(arrow('M876,262 H804', [790, 262], NAVY, { a: 180 }), { on: 3, cls: 'draw keep', wait: '@second' });
+    s += part(label(633, 386, 'Door change: lost'), { on: 3, off: '4@architect', now: ['3@lost'], wait: '@lost' }) + part(k.halo(633, 194, 24, 10) + draw('PlanPerson', 633, 194, .98, { role: 'architect' }), KP({ on: 4, now: ['4@architect'], wait: '@architect' })) + part(label(633, 386, 'Both changes'), { on: 4, now: ['4@both'], wait: L(4, '@both') + 300 });
+    s += t.note(1180, 392, 'Example sizes', { on: 1, wait: '@set' }, 'end');
+    s += part(label(0, 442, 'In the app: one merge step', null, { left: 85 }), { on: 5, now: ['5@merge'], wait: '@merge' });
+    s += t.code(85, 478, 1095, 'Real output of the lab', [['C  shared write: 1 of 2 edits lost. Drafts and merge: 0 lost, 0 conflicts', 6, ['6@lost'], '@run']], { on: 6 });
+    return { s: s };
   };
 
+  // step 15: what is different in the app
   S[15] = function () {
-    return { s: w.rules(110, 112, [
-      ['Show each input as an arrow', 'Also a file, also a setting', 1, '@show', '@reads'],
-      ['Model and instruction in the key', 'A change gives a new key', 2, '@model', '@key'],
-      ['Count what runs again', 'Your framework decides it', 3, '@count', '@framework'],
-      ['Compare hashes at the end', 'Just before you send', 4, '@hashes', '@before']],
-      [['Keep only a yes', 'It fits any text', 5, '@yes', '@check'],
-      ['Let two steps write the memo', 'The last one wins', 6, '@two', '@memo'],
-      ['Trust old facts', 'A rate changes each day', 7, '@trust', '@change'],
-      ['Build it for each graph', 'Some never need a repair', 8, '@build', '@never']]), dy: 4 };
+    var z = 1.42, s = '';
+    s += t.big(85, 150, z, { p: 'water', c: 1 }, { on: 1, now: ['2@person'], wait: 0 }) + t.ver(85, 150, z, '?', { on: 2, wait: '@forget' }) + part(label(216, 366, 'A person can forget it'), { on: 2, now: ['2@forget'], wait: '@forget' });
+    s += t.card(400, 150, 330, ['Instruction', 'Give one source ...'], { on: 1, wait: 200 }, '#4F7FB5') + part(arrow('M565,254 V292', [565, 306], NAVY, { a: 90 }), { on: 2, cls: 'draw keep', wait: '@hash' }) + part(k.hi(455, 336, 220) + k.mono(471, 344, '2b0631c855a3'), { cls: 'code', on: 2, now: ['2@text'], wait: '@comes' });
+    s += t.card(800, 150, 170, ['Fees', 'one step'], { on: 3, now: ['3@step'], wait: '@step' }, '#84749B') + t.card(1040, 150, 140, ['Memo', 'next step'], { on: 3, wait: '@step' }, '#3A4F7E') + part(arrow('M978,197 H1016', [1030, 197], NAVY), { on: 3, cls: 'draw keep', wait: '@step' });
+    s += t.card(800, 330, 170, ['File', 'prices.csv'], { on: 3, now: ['3@file'], wait: '@file' }, '#8793AC') + part(label(0, 288, 'No arrow', null, { left: 900 }), { on: 3, off: '5@arrow', now: ['3@arrow'], wait: '@arrow' });
+    s += part(label(0, 470, 'The file changes', null, { left: 800 }), { on: 4, now: ['4@key'], off: 5, wait: 0 }) + part(label(0, 524, 'The key stays, the old result stays', null, { left: 800 }), { on: 4, now: ['4@result'], off: 5, wait: '@result' });
+    s += part(arrow('M885,322 V270', [885, 256], GREEN, { a: -90 }), { on: 5, cls: 'draw keep', wait: L(5, '@arrow') + 200 }) + part(label(0, 470, 'Show it as an arrow', null, { left: 800 }), { on: 5, now: ['5@arrow'], wait: '@arrow' });
+    return { s: s };
   };
 
-  // step 16: the whole path
+  // step 16: four things to do
   S[16] = function () {
-    var s = '', N = [['z0', 'A fault', 'one step', 'clay', 180, 1, '@look'], ['z1', 'The arrows', 'what is stale', 'violet', 416, 3, '@arrows'], ['z2', 'The keys', 'what stays', 'mint', 652, 3, '@keys'], ['z3', 'New memo', '3 calls', 'blue', 888, 4, '@memo'], ['z4', 'New pass', 'this memo only', 'sand', 1110, 4, '@pass']];
-    s += v.scene(N.map(function (n) { return v.solid(n[0], n[1], 172, 100, n[3], { d: 60, fs: 27, r: 16, sub: n[2] }); }).join(''), { on: 0 }, 'sc16', [2600, '50% 34%']) + N.slice(1).map(function (n, i) { return w.ar('M' + (N[i][4] + 110) + ',226 H' + (n[4] - 112), [n[4] - 100, 226], { on: n[5], wait: n[6] }); }).join('');
-    s += w.paper(96, 396, 1088, 200, 'Your turn', NAVY, { on: 5, now: [], wait: 0 });
-    [['Draw your agent', 'an arrow for each input', 5, '@draw'], ['Mark one step', 'and follow the arrows', 6, '@mark'], ['Count what stays', 'these calls are free', 7, '@count']].forEach(function (r, i) { var x = 112 + i * 354; s += w.num(x + 15, 509, i + 1, { on: r[2], wait: r[3] }) + part('<rect class="hl" x="' + (x + 36) + '" y="480" width="306" height="86" rx="9"/>' + text(x + 46, 517, r[0], B) + text(x + 46, 551, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); });
-    return { s: s, dy: 6, go: steps(7, function (n, m) { N.forEach(function (q) { v.move(q[0], false, [[0, n >= q[5] ? at(q[4], 226) : G.GONE]]); if (n === q[5]) v.move(q[0], m, v.drop(at(q[4], 226), L(n, q[6], 60), 600, 110)); }); }) };
+    var s = '', y = function (i) { return 118 + i * 126; }, row = function (i, title, sub, pic, w1, w2) { return part('<rect class="hl" x="79" y="' + (y(i) - 6) + '" width="1107" height="116" rx="14"/><rect class="sheet" x="85" y="' + y(i) + '" width="1095" height="104" rx="12"/>' + pic + text(420, y(i) + 46, title, B) + text(420, y(i) + 80, sub), KP({ on: i + 1, now: [(i + 1) + w1], wait: i ? 0 : 200 })); };
+    s += row(0, 'Draw the steps of one agent', 'an arrow for each result that a step reads', t.mini(140, y(0) + 52, 1.2, {}), '@draw');
+    s += row(1, 'Mark one step as wrong', 'follow the arrows, and count what you can keep', t.mini(140, y(1) + 52, 1.2, { plan: 'ok', no: 'ok', fee: 'ok', yes: 'bad', memo: 'bad', check: 'bad' }), '@mark');
+    s += row(2, 'Give each step a key', 'from all that it reads', '<rect x="116" y="' + (y(2) + 30) + '" width="200" height="44" rx="8" fill="#EEF2F8" stroke="#B4BFD0" stroke-width="1.4"/>' + k.mono(133, y(2) + 60, '2b0631c855a3'), '@key');
+    s += row(3, 'Keep the hashes with each pass', 'an old pass never counts for a new text', draw('CityStamp', 156, y(3) + 52, 1.1, {}) + '<rect x="204" y="' + (y(3) + 30) + '" width="184" height="44" rx="8" fill="#EEF2F8" stroke="#B4BFD0" stroke-width="1.4"/>' + k.mono(213, y(3) + 60, '939981dd04ce'), '@hashes');
+    return { s: s };
   };
 })();

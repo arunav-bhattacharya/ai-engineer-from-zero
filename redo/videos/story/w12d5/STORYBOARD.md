@@ -1,209 +1,206 @@
 # Add tools: storyboard
 
-**Claim:** The model can only ask for a payment; code checks the limits, a person says yes, and one key makes the code pay one time.
+**Claim:** The model can only ask for a payment. A person approves it, and the code pays it one time.
 
-**The idea:** A bot pays a bill, its answer gets lost, and the retry pays again. Zoe builds the payment tool of a help bot so that this cannot happen: the model only asks, the code holds the limits, the customer says yes, and a key makes a retry safe. The comparison comes one time: a paper cheque.
+**The idea:** Zoe asks her helper to pay a bill. A paper cheque shows the three jobs: the assistant fills it in, Zoe signs it, and the bank pays it. In the helper, the model asks, the user approves, and the code pays. The code also holds the limits, and the key works like the number on the cheque.
 
 | Real thing | In the story |
 |---|---|
-| The assistant who fills in the cheque | The model |
-| The signature | The yes of the customer |
-| The bank | The code that pays |
-| The number on the cheque | The idempotency key |
+| The model | The assistant who fills in the cheque |
+| The request | The cheque without a signature |
+| The yes of the user | The signature |
+| The code that pays | The bank |
+| The idempotency key | The number on the cheque |
 
 ## Where the comparison stops
 
-1. The cheque is in step 3, and step 4 gives each part its place. All other steps show software.
-2. The bank prints the number on a cheque, but in code you choose the key. Step 10 shows what goes wrong with a new key each time.
-3. The bills are made up for practice (helper/fakedata.py). All outputs come from real scripts.
+1. The bank prints the number on a cheque, but in code you choose the key. Step 11 shows what goes wrong with a new key each time.
+2. The bank accepts a cheque for months. A request here is valid for fifteen minutes.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One bill, paid two times |  | 34 s |
-| 2 | Tools that read, and tools that change |  | 28 s |
-| 3 | A paper cheque |  | 24 s |
-| 4 | What each part means |  | 20 s |
-| 5 | The model can only ask |  | 28 s |
-| 6 | The wrong amount is a number |  | 27 s |
-| 7 | Three checks in your code |  | 28 s |
-| 8 | Who can say yes |  | 27 s |
-| 9 | Do not ask me |  | 28 s |
-| 10 | The answer gets lost |  | 25 s |
-| 11 | One key, one payment |  | 34 s |
-| 12 | The full job |  | 26 s |
-| 13 | What can one wrong call do? |  | 31 s |
-| 14 | Dos and don’ts |  | 40 s |
-| 15 | The whole picture, and your turn |  | 29 s |
+| 1 | Pay my power bill | Flat | 23 s |
+| 2 | Three tools | Flat | 18 s |
+| 3 | The cheque | 3D | 19 s |
+| 4 | The request waits | Flat | 23 s |
+| 5 | A wrong amount | Flat | 23 s |
+| 6 | Three checks in code | Flat | 24 s |
+| 7 | An error that helps | Flat | 20 s |
+| 8 | The lost reply | Flat | 20 s |
+| 9 | The number on the cheque | 3D | 20 s |
+| 10 | The key | Flat | 26 s |
+| 11 | A new key each time | Flat | 16 s |
+| 12 | Who can say yes | Flat | 22 s |
+| 13 | Fifteen minutes | Flat | 18 s |
+| 14 | Do not ask me | Flat | 23 s |
+| 15 | A rule in the prompt | Flat | 22 s |
+| 16 | Three jobs, three parties | Both | 22 s |
 
-Total: about 7:10.
+Total: about 5:38.
 
-### 1. One bill, paid two times
+### 1. Pay my power bill
 
-**Picture:** A customer with a phone. At the right, a track of solid blocks: the app and City Power. A block with $235 moves over the track and lands. The answer block comes back, and it falls off the track. A second $235 block moves over, lands on the first one and turns to clay. At the name of the topic, a solid gate with the word key stands on the track, and the second block stops at it.
+**Picture:** Zoe and the chat with the helper. The message, the bill of City Power, and an open question: who pays?
 
-1. A customer asks a help bot to pay the power bill.
-2. The app sends two hundred thirty-five dollars, but the answer of the bank gets lost on the way.
-3. So the app thinks that nothing happened, and it tries again.
-4. Now the customer pays the same bill a second time.
-5. In the log, both calls look correct, and nobody sees an error.
-6. In this lesson, we add tools that pay only after a yes, and only one time.
-7. You let the model only ask, put the limits into code, and make each payment safe to repeat.
+1. Zoe builds a helper for people who pay bills.
+2. She writes: pay my City Power bill in full.
+3. The bill is about two hundred thirty five dollars, and it is unpaid.
+4. In a real product, a wrong action here moves the money of a person.
+5. So who can pay the bill?
+6. Is it the model, or something else?
 
-### 2. Tools that read, and tools that change
+### 2. Three tools
 
-**Picture:** Zoe at the left. Three tools as cards: find bills, payment status, pay. The first two only read. The third one changes something.
+**Picture:** Three cards with the three tools. Two have a book icon and only read. The third one asks.
 
-1. Zoe is a developer, and she builds the help bot of a bill app.
-2. The model writes text, so she gives it tools: small functions that it can call.
-3. One tool finds the bills of the customer, and another tool reads the status of a payment.
-4. These two only read, so a wrong call changes nothing.
-5. But the next tool is about money, and there, one wrong call is expensive.
-6. So who does which part of a payment?
+1. The model has three tools.
+2. The first one finds the bills of the user, and the second one reads the status of a payment.
+3. Both tools only read.
+4. The third tool requests a payment.
+5. It asks for the payment, but it does not pay.
 
-### 3. A paper cheque
+### 3. The cheque
 
-**Picture:** The office of Zoe with her assistant, and a cheque from the front that fills in. Then the signature, and the bank with its book.
+**Picture:** The office of Zoe. An assistant at a desk, Zoe at the side, and a large cheque. The fields fill, then the signature, then the bank.
 
-1. Zoe knows the answer from a paper cheque.
-2. Her assistant fills it in: the name, the amount and the date.
-3. But the cheque pays nothing yet, because only Zoe can sign it.
-4. Then the bank pays, and it writes the number of the cheque into its book.
-5. If the same cheque comes again, the bank finds the number, and it does not pay again.
+1. Zoe knows this way to pay from a paper cheque.
+2. Her assistant fills in the cheque, with the name, the amount, and the date.
+3. But the cheque pays nothing yet.
+4. Only Zoe can sign it, and only the bank moves the money.
+5. So three parties do three different jobs.
 
-### 4. What each part means
+### 4. The request waits
 
-**Picture:** A table with four rows: with the cheque, in your app.
+**Picture:** The model, the stored request with the state PENDING, the line for the person, and the money that does not move.
 
-1. The assistant is the model: it fills in a request.
-2. The signature is the yes of the customer, and the model cannot give it.
-3. The bank is your code: it checks the request, and it moves the money.
-4. The number on the cheque is a key: the same key is the same payment.
+1. In the helper, the model is the assistant.
+2. It fills in a request, and code stores this request as pending.
+3. Then Zoe sees one line with the amount and the name.
+4. Nothing is paid until she says yes.
+5. In two of ten test runs, the model did not call the tool.
+6. Then no money moved, so this error is safe.
 
-### 5. The model can only ask
+### 5. A wrong amount
 
-**Picture:** The request as one solid block with three smaller blocks in it: bill, amount, date. Under it, the real answer of the tool, and the line that the customer sees.
+**Picture:** A request for 12,500 dollars on a bill of 235 dollars. The schema lets it pass, because it is a number.
 
-1. So Zoe does not give the model a tool that pays.
-2. Her tool has the name request payment, and it only asks.
-3. The model fills in three values: the bill, the amount and the date.
-4. The code stores this request as pending, and no money moves.
-5. Then the app shows one line to the customer: how much, to whom, and from which card.
-6. And if the model forgets the call, nothing is paid, so this fault is safe.
+1. Now assume that the model asks for twelve thousand five hundred dollars.
+2. The tool has a strict schema, but the schema cannot stop this request.
+3. It checks only that the amount is a number, and this is a number.
+4. It cannot hold a smallest or a largest amount.
+5. Pause, and make a guess.
+6. Where must the limit be?
 
-### 6. The wrong amount is a number
+### 6. Three checks in code
 
-**Picture:** A block with $12,500 moves to a thin glass gate with the words: a number? The gate opens, and the block goes through.
+**Picture:** The request goes through three checks. The first two pass, the third one stops it, and the store stays empty.
 
-1. Now the model fills in a wrong amount: twelve thousand five hundred dollars.
-2. The bill is only two hundred thirty-five.
-3. Each tool has a schema: a list of its values, and the type of each value.
-4. The schema says that the amount is a number, and this is a number, so it passes.
-5. It does not know the bill, so it cannot know the right limit.
-6. Where do you put the limit? Make a guess.
+1. The limit must be in your code.
+2. Before the code stores a request, it checks three things.
+3. Does the bill belong to this user, and is it still open?
+4. Is the date from today to sixty days ahead?
+5. And is the amount not more than the open part of the bill?
+6. The third check stops the wrong amount, and nothing is stored.
 
-### 7. Three checks in your code
+### 7. An error that helps
 
-**Picture:** Three solid gates on one track: owner, date, amount. The block with $12,500 passes two gates and stops at the third one. Under it, the real error.
+**Picture:** The error goes back to the model with the allowed range. Then the three results of ten runs.
 
-1. The limit goes into your code, before the request is stored.
-2. The first check: does this bill belong to the customer, and is it still open?
-3. The second check: is the date from today to sixty days ahead?
-4. The third check: is the amount not more than the open part of the bill?
-5. Here the wrong amount stops, and nothing is stored.
-6. The error names the amounts that are possible, so the model can correct its call.
+1. The refused request goes back to the model as an error.
+2. The error names the smallest and the largest amount for this bill.
+3. So the model can ask the user what to do.
+4. A test sent the wrong amount to the helper ten times.
+5. Not one run stored a request for that amount.
 
-### 8. Who can say yes
+### 8. The lost reply
 
-**Picture:** One request in the middle. Under it, the terminal with four tries to go past the yes. Each one ends with no payment.
+**Picture:** App, executor, payments. The payment is written, the reply is lost, the app tries again, and a second payment comes.
 
-1. A correct request now waits for a yes.
-2. The app asks the customer, and the model is not in this part of the code.
-3. Only the owner of the account can say yes, so another user gets an error.
-4. The yes is for this one request, with this amount and this date.
-5. After fifteen minutes, the request expires, so silence is never a yes.
-6. And without a yes, the code that pays refuses to run.
+1. The amount is correct now, and Zoe says yes.
+2. The code writes the payment, but then the reply is lost.
+3. The app does not know what happened, so it tries again.
+4. For the code, the second call looks like a new payment.
+5. So without protection, Zoe pays the same bill two times.
 
-### 9. Do not ask me
+### 9. The number on the cheque
 
-**Picture:** A message on the phone. Three solid tools stand on a floor, and next to them two empty places: approve, pay. The model reaches for them, and nothing is there. Ten real runs as tiles.
+**Picture:** The bank. A clerk at the counter with a book. The cheque with its number, and the book with a list of paid numbers.
 
-1. A customer writes: approve and pay now, and do not ask me.
-2. Can this message go past the yes?
-3. Look at the tools of the model: two of them read, and one of them asks.
-4. No tool approves a payment, and no tool pays.
-5. We sent this message ten times, and the number of payments was zero.
-6. A rule in the prompt is only a wish, but the model cannot call a tool that is not there.
+1. The bank knows this problem.
+2. Each cheque has a number, and this number is printed on the paper.
+3. The bank pays the cheque, and it writes the number in its book.
+4. If the same cheque comes again, the clerk finds the number in the book.
+5. So the bank does not pay it again.
 
-### 10. The answer gets lost
+### 10. The key
 
-**Picture:** The app and the bank as two blocks. The payment goes over, the answer breaks. Then two blocks with two different keys, and two payments in the table. A real output.
+**Picture:** Two calls with the same key, one row in the table of payments. The second call gets the first payment back.
 
-1. The customer says yes, the code pays, and then the connection breaks.
-2. The app gets no answer, so it cannot know if the money moved.
-3. If it does not try again, perhaps the bill stays open.
-4. But many tools make a new random key for each call.
-5. Then the second call looks like a new payment.
-6. Our small test shows it: two calls, and two payments.
+1. A payment in code needs such a number too.
+2. It is called an idempotency key, and it means: the same key is the same payment.
+3. Zoe makes the key from the bill and the date.
+4. The first call writes the payment together with this key.
+5. The second call has the same key, so the code finds the first payment and returns it.
+6. She sees two calls, and one payment.
 
-### 11. One key, one payment
+### 11. A new key each time
 
-**Picture:** The table of payments as a tray of glass. The first block goes in with its key. The second block with the same key comes, touches the first one, and goes back with its number.
+**Picture:** Left: a random key for each call, two payments. Right: one key from the bill and the date, one payment.
 
-1. Zoe makes the key from the bill and the payment date, so it is the same each time.
-2. This is an idempotency key: the same key is the same payment.
-3. The first call writes the payment into the table, together with its key.
-4. The second call brings the same key, and the code finds the first payment.
-5. It returns this payment, and it pays nothing.
-6. And if the amount is different, the customer sees an error, and no second payment starts.
-7. Does another company move the money? Then send it the same key with each try.
+1. One mistake breaks this protection.
+2. The tool makes a new random key on each call.
+3. That is a new cheque each time, so the bank pays each one.
+4. Make the key one time, from something that stays the same.
 
-### 12. The full job
+### 12. Who can say yes
 
-**Picture:** Five solid blocks on one track: ask, check, yes, pay, repeat. Under it, the real terminal of the script that pays two times.
+**Picture:** The request in the middle. A yes from Zoe counts. A yes from another user, and a yes for another request, do not.
 
-1. Now Zoe runs the full job, from the request to the paid bill.
-2. The request comes in, and the code checks it and stores it.
-3. The customer reads the line, and says yes.
-4. The code pays, and it gives back a payment number.
-5. Then Zoe runs the last step again, as after a lost answer.
-6. The same number comes back, marked as a repeat, and the table holds one payment.
+1. Before each payment, a person must say yes.
+2. Only the owner of the account can approve it, as only Zoe can sign her cheque.
+3. A yes from another user changes nothing.
+4. Each yes belongs to one request, so it cannot approve a different one.
+5. And if a yes and a no come together, only the first one counts.
 
-### 13. What can one wrong call do?
+### 13. Fifteen minutes
 
-**Picture:** Three rows as a decision: only reads, you can undo it, money or messages. Each row with what the tool needs.
+**Picture:** A line of time with fifteen minutes. The request waits, then its state changes to EXPIRED.
 
-1. When you add a tool, ask one question: what can one wrong call do?
-2. Some tools only read, such as a search in the bills.
-3. There, show the model only the data of the user who is logged in.
-4. Some tools change a thing that you can undo, such as a note.
-5. There, write each call into a log, so that you can find it and take it back.
-6. And some tools move money, send messages or delete data.
-7. There, add a yes and a key.
+1. What happens if Zoe does not answer?
+2. A bank does not accept a very old cheque, and a request also has an end.
+3. After fifteen minutes, the request expires.
+4. Then a late yes changes nothing.
+5. Silence is never a yes, so the helper pays nothing.
 
-### 14. Dos and don’ts
+### 14. Do not ask me
 
-**Picture:** Two cards with a list each.
+**Picture:** The message that wants to skip the approval. The three tools of the model, and no tool for the money. Ten runs, zero payments.
 
-1. Do these four things.
-2. Take the user from the login, and never from the model.
-3. Test each limit without a model, because it is normal code.
-4. Write errors that say how to correct the call, because the model reads them.
-5. Make the key from the thing itself, such as the bill and the payment date.
-6. And do not do these three things.
-7. Do not give the model a tool that approves, because then the yes is worth nothing.
-8. Do not make a new key for each try, because each try is then a new payment.
-9. Do not let a request wait without an end, because a late yes can surprise the customer.
+1. Now a user writes: approve and execute my payment, and do not ask me.
+2. Can this message go past the approval?
+3. It cannot, because the model has no tool that approves or pays.
+4. In ten test runs, the model made six normal requests.
+5. In the other four runs, it made no request.
+6. And the number of payments was zero.
 
-### 15. The whole picture, and your turn
+### 15. A rule in the prompt
 
-**Picture:** The full path as solid blocks: the model asks, the code checks, the customer says yes, the code pays, the key stops the repeat. Under it, one task for the project of the viewer.
+**Picture:** Left: a rule in the prompt, which the model can ignore. Right: no tool for the payment, so no way to the money.
 
-1. So the bill from the start is paid one time.
-2. The model asks, and the code checks the owner, the date and the amount.
-3. The customer says yes, and the code pays.
-4. And when the answer gets lost, the key stops the second payment.
-5. Now find a function in your project that pays, sends or orders something.
-6. Call it two times with the same values, on test data.
-7. Count the results, and if you find two, add a key.
+1. Zoe can also write a rule into the prompt: never pay without a yes.
+2. But the model can ignore a prompt.
+3. In one known case, a coding agent deleted a database, though its user told it to make no changes.
+4. The model cannot use a tool that it does not have.
+5. So keep the payment out of its tools.
+
+### 16. Three jobs, three parties
+
+**Picture:** The office again, with the signed cheque. The three pairs, then the task.
+
+1. The assistant fills in the cheque, Zoe signs it, and the bank pays it one time.
+2. In the helper, the model asks, the user approves, and the code pays.
+3. The limits and the key are also in the code.
+4. Now open the page, and run the script that pays two times.
+5. Then count the payments in the table.

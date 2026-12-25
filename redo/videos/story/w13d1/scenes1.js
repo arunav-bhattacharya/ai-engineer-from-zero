@@ -1,74 +1,82 @@
-/* Steps 2 to 8 */
+/* Steps 1 to 8: the one line, the three steps, the parcel, the names, the time, the block, the parent, the error. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, w = k.work, d = k.d3, part = k.part, text = k.text, draw = k.draw, NAVY = k.NAVY, B = w.B, KP = w.KP, C = k.tokd, DAN = k.CAST.Daniel, L = k.when, GONE = { x: 0, y: 0, o: 0 };
-  function code(x, y, ww, T, step) { return T.map(function (q, i) { return q[0] ? w.src(x + 12, y + i * (step || 34), ww - 24, i + 1, q[0], { on: q[1], now: q[3] || [], wait: q[2] }) : ''; }).join(''); }
+  var k = KIT, S = k.S, t = k.t, L = t.L, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, tok = k.tok, ZO = k.CAST.Zoe, BLUE = '#DCE5F4', SAND = '#F0EDE6', P2 = function (h, q) { return k.part(h, t.KP(q)); };
 
-  // step 2: three steps, each with a question mark
+  S[1] = function () {
+    var s = '', X = 250, W = 420;
+    s += t.man(t.ANA, 150, 400, 1.5, '0 1@ana', { pose: 'phone' }, 'Ana') + t.win(X, 108, W, 400, 'Bill-pay helper', 'chat', '0 1@helper');
+    s += t.msg(0, 186, ['Can I schedule a payment', 'for next year?'], '1@schedule', { fill: BLUE, right: X + W - 18 }) + t.msg(X + 18, 300, ['I do not know.'], '2@know') + t.note(X + 18, 474, 'Its real words are longer.', '2@know~');
+    s += t.man(ZO, 1090, 400, 1.5, '0 3@zoe', { flip: 1 }, 'Zoe') + t.ltag('She built it', 760, 300, '3@built');
+    s += t.paper(96, 536, 1088, 92, '', '4@log', NAVY) + t.txt(122, 592, 'Her log', '4@log~', B) + t.box(260, 556, 200, 54, '5@policy', 'fill:' + SAND) + t.txt(360, 592, 'policy', '5@policy~', { a: 'middle' }) + t.box(480, 556, 200, 54, '5@second', 'fill:' + SAND) + t.txt(580, 592, 'about 1 s', '5@second~', { a: 'middle' }) + t.box(700, 556, 200, 54, '5@answer', 'fill:#F4E2DD') + t.txt(800, 592, 'no answer', '5@answer~', { a: 'middle' }) + t.ltag('One line', 940, 582, '4@one');
+    return { s: s };
+  };
+
   S[2] = function () {
-    var s = '', N = [['r', 'Router', 'violet', 'picks the way', 3, '@router'], ['s', 'Search', 'sky', 'finds the text', 4, '@search'], ['a', 'Answer', 'sand', 'writes the reply', 5, '@answer']], pos = function (i) { return { x: 270 + i * 370, y: 420, rx: -12, ry: -5 }; };
-    s += k.person('Daniel', 170, 246, 1.5, { on: 0, now: ['1@daniel', '2@he'] }) + w.issue(324, 110, 860, 132, 'The helper does not know a rule of the help pages', 402, { on: 1, now: ['1@repair'], wait: '@helper' }, { by: 'support', repo: 'billbird / helper' });
-    s += v.scene(v.shade('b2sh', 900, 60, .12) + N.map(function (n) { return v.solid('b2' + n[0], n[1], 300, 132, n[2], { d: 54, fs: 38, r: 20, sub: n[3] }); }).join(''), { on: 0 }, 'b2z', [2600, '50% 58%']) + [0, 1].map(function (i) { return w.ar('M' + (430 + i * 370) + ',420 H' + (468 + i * 370), [480 + i * 370, 420], { on: 4 + i, wait: ['@search', '@answer'][i] }, NAVY); }).join('');
-    s += [0, 1, 2].map(function (i) { return w.tag('Is it this one?', 270 + i * 370, 536, { on: 6, now: ['6@each'], wait: L(6, '@each', i * 220) }); }).join('') + w.tag('A guess can repair the wrong one', 640, 600, { on: 6, now: ['6@guesses'], wait: '@guesses' });
-    function rest(n) { v.move('b2sh', false, [[0, { x: 640, y: 512, z: -80, o: n > 4 ? 1 : 0 }]]); N.forEach(function (q, i) { v.move('b2' + q[0], false, [[0, n >= q[4] ? pos(i) : GONE]]); }); }
-    var come = function (n) { N.forEach(function (q, i) { if (q[4] === n) v.move('b2' + q[0], true, v.drop(pos(i), L(n, q[5], 0), 640, 150)); }); };
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function (mv) { rest(3); if (mv) come(3); }, 4: function (mv) { rest(4); if (mv) come(4); }, 5: function (mv) { rest(5); if (mv) come(5); }, 6: function () { rest(6); } } };
+    var s = '', R = [['Router', 'Picks the path', '2@router', 'model'], ['Search', 'Looks in the documents', '3@search', 'data'], ['Answer step', 'Writes the reply', '4@answer', 'model']];
+    s += t.box(96, 116, 1088, 330, '0 1@turn', 'fill:#F6F8FC') + t.txt(124, 156, 'One turn of the helper', 0, B);
+    s += R.map(function (q, i) { var x = 262 + i * 378; return t.box(x - 142, 200, 284, 200, q[2]) + P2(k.icon(q[3], x, 246, 1.7), q[2] + '~') + t.txt(x, 312, q[0], q[2] + '~', { a: 'middle', s: t.bold }) + t.txt(x, 350, q[1], q[2] + '~', { a: 'middle' }) + (i ? t.a(x - 228, 300, x - 152, 300, q[2] + '~') : '') + P2('<circle cx="' + (x + 142) + '" cy="200" r="20" fill="#F4E2DD" stroke="' + RED + '" stroke-width="2"/>' + k.text(x + 142, 209, '?', { a: 'middle', s: t.bold }), { on: 5, wait: L(5, '@each') + i * 300 }); }).join('');
+    s += t.paper(96, 490, 700, 100, '', 0, NAVY) + t.txt(122, 550, 'policy, about 1 s, no answer', '0 6@line') + t.ltag('One line', 640, 542, '6@one') + t.man(ZO, 1080, 600, 1.2, '0 6@zoe', {}) + t.ltag('Repair what?', 850, 542, '6@repair');
+    return { s: s };
   };
 
-  // step 3: the new bathroom, the bill with one line, the work list
+  // the trip of the parcel: the shop, the hall, the van; below them the tracking page
+  var HALL = { x: 606, y: 322, f: 1.02 };
   S[3] = function () {
-    var R = { x: 330, y: 392, f: 1.62 }, p = PRO.Q(0, 0, -30, -8), s = part(draw('BathRoom', R.x, R.y, R.f) + draw('Tub', R.x, R.y, R.f) + '<ellipse cx="' + (R.x - 26) + '" cy="' + (R.y + 20) + '" rx="74" ry="30" fill="#A9C4E6" fill-opacity=".75"/>', KP({ on: 0 })) + k.solid(draw('Figure', R.x + R.f * p[0], R.y + R.f * p[1], R.f, DAN), { on: 0, now: ['1@daniel'] }, k.halo(R.x + R.f * p[0], R.y + R.f * p[1], 46, 22));
-    s += w.tag('Water on the floor', 330, 606, { on: 1, now: ['1@water'], wait: '@water' }) + w.paper(690, 110, 494, 128, 'The bill', '#C48C7D', { on: 2, now: ['2@bill'], wait: '@bill' }) + w.txt(714, 210, 'One bathroom', { on: 2, wait: '@one' }) + w.txt(1160, 210, '3 days', { on: 2, wait: '@three' }, { a: 'end' });
-    s += w.paper(690, 262, 494, 340, 'The work list', '#5E9698', { on: 3, now: ['3@list', '5@reads'], wait: '@list' }) + [['Walls', '6 hours', 0, 3, '@job'], ['Plumber', '9 hours', 0, 3, '@name'], ['The pipes', '5 hours', 1, 4, '@pipes'], ['The shower', '4 hours', 1, 4, '@shower'], ['Paint', '8 hours', 0, 3, '@time']].map(function (q, i) { var y = 362 + i * 50, x = 714 + q[2] * 40, bad = i === 3; return (bad ? part('<rect x="702" y="' + (y - 32) + '" width="470" height="44" rx="8" fill="#F6E1DA"/>', KP({ on: 5, wait: '@shower' })) : '') + (q[2] ? part('<path d="M' + (x - 24) + ',' + (y - 30) + ' v22 h16" fill="none" stroke="#B4C2DA" stroke-width="2.4"/>', KP({ on: q[3], wait: q[4] })) : '') + w.txt(x, y, q[0], { on: q[3], wait: q[4] }) + w.txt(1160, y, q[1], { on: q[3], wait: q[4] }, { a: 'end', c: 'k' }) + (bad ? w.txt(x + 150, y, 'no seal', { on: 5, wait: '@seal' }, w.BAD) : ''); }).join('');
+    var s = '', C = [['Shop', 'Sent', '09:10', 286, '5@shop'], ['Parcel hall', 'Passed', '14:32', 616, '5@hall'], ['Van', 'Had it', '07:45', 960, '5@van']];
+    s += t.man(ZO, 130, 400, 1.35, '0 1@zoe 6@she', { pose: 'phone' }, 'Zoe');
+    s += t.floor(290, 330, 1.35, 46, 34, 0) + t.obj('PackTable', 290, 330, 1.35, 0) + t.obj('ParcelBox', 290, 290, 1.35, '2@lamp >5@hall') + t.ltag('A lamp', 226, 190, '2@lamp >5');
+    s += P2(k.draw('Warehouse', HALL.x, HALL.y, HALL.f, {}), 0) + t.obj('SortBelt', HALL.x, HALL.y + 14, .82, 0, { n: 0 }) + t.obj('ParcelBox', HALL.x - 6, HALL.y - 8, .95, '5@hall >5@van');
+    s += t.floor(960, 330, 1.25, 66, 34, 0) + t.obj('PostVan', 960, 326, 1.35, 0) + t.obj('ParcelBox', 1064, 352, 1.05, '5@van~');
+    s += t.a(370, 262, 420, 262, '5@passed~') + t.a(800, 262, 850, 262, '5@van~');
+    s += t.paper(96, 466, 1088, 160, 'The page of the parcel (example)', '3@only', NAVY) + t.txt(1158, 508, 'not delivered', '3@delivered', { a: 'end', s: t.bold + ';fill:#8E4636' });
+    s += C.map(function (q, i) { var x = 122 + i * 354; return t.box(x, 538, 328, 70, { on: 4, wait: L(4, '@line') + i * 200, now: [q[4]] }, 'fill:#F6F8FC') + t.txt(x + 18, 582, q[0], { on: 4, wait: L(4, '@line') + i * 200 }, B) + t.txt(x + 310, 582, q[1] + ' ' + q[2], q[4] + '~', { a: 'end' }); }).join('');
     return { s: s };
   };
 
-  // step 4: the pairs
+  // the tree of one turn; q: the times of the root and of its children
   S[4] = function () {
-    return { s: d.table(96, 104, 1088, [132, 500], ['In the bathroom', 'In the helper'], [
-      [['The work list', 1, '@list'], ['The trace: the record of one message', 1, '@trace']], [['One line', 2, '@line'], ['A span: one step, start and end', 2, '@span']], [['A job inside a job', 3, '@job'], ['A child span: all of them are a tree', 3, '@child']],
-      [['A proof for the customer', 4, '@proof'], ['Only for you, with gaps after a crash', 5, '@only']]], { H: 96, HD: 58 }) + w.tag('Never the proof of a payment', 640, 602, { on: 5, now: ['5@never'], wait: '@never' }) };
-  };
-
-  // step 5: the real tree as solid bars: 952.9 ms, 74.0, 10.4, 866.4
-  var bar = function (id, x, y, ww, c, h) { return { id: id, w: ww, c: c, h: h || 54, p: { x: x + ww / 2, y: y, rx: -12, ry: -2 } }; };
-  S[5] = function () {
-    var s = '', X = 150, K = 980 / 953, N = [bar('t5a', X, 176, 980, 'slate'), bar('t5b', X + 40, 290, 76, 'violet'), bar('t5c', X + 40 + 80, 404, 16, 'sky'), bar('t5e', X + 40 + 100, 518, 866 * K - 60, 'sand')], T = [['The full turn', '0.95 s', 2, '@top'], ['Router', '0.074 s', 3, '@router'], ['Search', '0.010 s', 3, '@search'], ['Answer', '0.87 s', 3, '@answer']];
-    s += v.scene(N.map(function (n) { return v.solid(n.id, '', n.w, n.h, n.c, { d: 44, fs: 24, r: Math.min(12, n.w / 3) }); }).join(''), { on: 0 }, 't5z', [2600, '50% 50%']);
-    s += T.map(function (q, i) { var y = N[i].p.y - 46; return w.txt(X + (i ? 40 : 0), y, q[0], { on: q[2], wait: q[3] }, B) + w.txt(X + (i ? 40 : 0) + 170, y, q[1], { on: 4, wait: L(4, '@long', i * 200) }, { c: 'k' }); }).join('') + part('<path d="M' + (X + 8) + ',212 V518 M' + (X + 8) + ',290 h20 M' + (X + 8) + ',404 h20 M' + (X + 8) + ',518 h20" fill="none" stroke="#B4C2DA" stroke-width="3"/>', KP({ on: 3, wait: '@children' }));
-    s += w.tag('The longest step', 640, 596, { on: 5, now: ['5@most'], wait: '@most' }) + w.note(1184, 640, 'Real run with a small local model', { on: 1, wait: '@real' }, 'end');
-    function rest(n) { N.forEach(function (q, i) { v.move(q.id, false, [[0, n >= (i ? 3 : 1) ? q.p : GONE]]); }); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); if (mv) v.move('t5a', true, v.slide(N[0].p, L(1, '@tree', 0), 760, -300)); }, 2: function () { rest(2); }, 3: function (mv) { rest(3); if (mv) [1, 2, 3].forEach(function (i) { v.move(N[i].id, true, v.slide(N[i].p, L(3, T[i][3], 0), 680, -240)); }); }, 4: function () { rest(4); }, 5: function () { rest(5); } } };
-  };
-
-  // step 6: one span in code, and its line
-  S[6] = function () {
-    var s = '', X = 96, W = 1088, f = C.f, q = C.s, kw = C.k || function (x) { return x; }, T = [[kw('with') + ' trace.' + f('span') + '(' + q('"chat qwen3.5:4b"') + ', step=' + q('"router"') + ') ' + kw('as') + ' a:', 1, '@block', ['1@block', '2@start']], ['    reply = ' + f('ask_model') + '(message)', 3, '@code', ['3@code']], ['    a[' + q('"route"') + '] = ' + q('"policy"'), 3, '@facts', ['3@facts', '3@route']]];
-    s += w.ide(X, 110, W, 190, 'intent.py', { on: 0 }, 'Python') + code(X, 188, W, T, 38);
-    s += [['1. Start', 'an id, and the clock', 2, '@start', '#8DA3C4'], ['2. Work', 'your code adds facts', 3, '@works', '#84749B'], ['3. End', 'one line, with the time', 4, '@end', '#7FA487']].map(function (r, i) { return d.duo(X + i * 370, 330, 348, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, r[4], { c: 'k' }, { on: r[2], wait: r[3] }); }).join('');
-    s += w.term(X, 450, W, 162, 'traces.jsonl', { on: 4, wait: '@writes' }) + w.cmd(X + 12, 524, W - 24, '{"name": "chat qwen3.5:4b", "status": "ok", "ms": 74.0, …}', { on: 4, now: ['4@line'], wait: '@line' }) + w.cmd(X + 12, 566, W - 24, '{"name": "chat fake-model", "status": "error", "error.type": "TimeoutError"}', { on: 5, now: ['5@name', '5@error'], wait: '@line' }, 1);
-    s += w.note(X, 640, 'Shortened from the lab', { on: 1, wait: '@block' });
+    var s = '', R = [['Router', 'chat', '4@router', 'model'], ['Search', 'retrieval', '4@search', 'data'], ['Answer step', 'chat', '4@answer', 'model']];
+    s += t.box(420, 120, 440, 100, '0 3@turn 5@tree', 'fill:' + BLUE) + t.txt(640, 160, 'The whole turn', 0, { a: 'middle', s: t.bold }) + t.mono(558, 196, 'invoke_agent', 0);
+    s += P2('<path d="M640,220 V262 M236,262 H1044 M236,262 V300 M640,262 V300 M1044,262 V300" stroke="#8793AC" stroke-width="2.2" fill="none"/>', '4@under~');
+    s += R.map(function (q, i) { var x = 236 + i * 404; return t.box(x - 140, 300, 280, 104, { on: 0, now: ['2@span', q[2]] }) + P2(k.icon(q[3], x - 104, 352, 1.3), 0) + t.txt(x - 68, 344, q[0], 0, B) + t.mono(x - 68, 380, q[1], 0); }).join('');
+    s += t.ltag('Start', 116, 436, '2@start') + t.ltag('End', 290, 436, '2@end') + t.ltag('Span', 390, 266, '2@span') + t.ltag('The top', 884, 170, '3@top');
+    s += t.card(96, 492, 530, ['Trace', 'Like the page of the parcel: the whole trip'], '1@trace 5@trace', NAVY) + t.card(654, 492, 530, ['Span', 'Like one station of the trip'], '2@span', '#5E9698');
     return { s: s };
   };
 
-  // step 7: the variable with one place
-  S[7] = function () {
-    var s = '', P = { x: 900, y: 270, rx: -12, ry: -10 }, IN = v.on(P, { x: 0, y: 6, z: -20 }), OUT = [{ x: 250, y: 210, rx: -12, ry: 8 }, { x: 250, y: 350, rx: -12, ry: 8 }, { x: 250, y: 490, rx: -12, ry: 8 }], N = [['a', 'The turn', 'slate'], ['b', 'Router', 'violet'], ['c', 'Search', 'sky']];
-    s += w.txt(900, 138, 'The span that you are in now', { on: 2, wait: '@variable' }, { a: 'middle', s: 'font-weight:650' }) + v.scene(v.shade('v7f', 300, 60, .14) + v.glass('v7g', 380, 176, '', { d: 92, r: 34, e: 11 }) + N.map(function (n) { return v.solid('v7' + n[0], n[1], 270, 100, n[2], { d: 48, fs: 34, r: 18 }); }).join(''), { on: 0 }, 'v7z', [2600, '50% 45%']);
-    s += part('<path d="M250,270 V288 M250,410 V428" stroke="#B4C2DA" stroke-width="3"/>', KP({ on: 90 })) + w.txt(410, 358, 'parent: the turn', { on: 5, wait: '@back' }, { c: 'k' }) + w.txt(900, 408, 'parent: the turn', { on: 4, wait: '@parent' }, { a: 'middle', c: 'k' }) + w.tag('Who is my parent?', 640, 420, { on: 1, off: 2, now: ['1@parent'], wait: '@parent' });
-    s += w.ide(620, 440, 564, 120, 'trace.py', { on: 3, wait: 0 }, 'Python') + w.src(632, 518, 540, 1, '_current = ' + C.f('ContextVar') + '(' + C.s('"current_span"') + ')', { on: 3, now: ['3@variable'], wait: 0 }) + w.tag('No id goes through your functions', 640, 606, { on: 6, now: ['6@no'], wait: '@no' });
-    function rest(n) { v.move('v7f', false, [[0, { x: 900, y: 372, z: -80 }]]); v.move('v7g', false, [[0, P]]); v.move('v7a', false, [[0, n < 1 ? GONE : n === 3 ? IN : OUT[0]]]); v.move('v7b', false, [[0, n < 4 ? GONE : n === 4 ? IN : OUT[1]]]); v.move('v7c', false, [[0, n < 5 ? GONE : IN]]); }
-    var go = function (id, a, b, t0) { v.move(id, true, [[0, a], [t0, a, v.IO], [t0 + 800, b]]); };
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); }, 3: function (mv) { rest(3); if (mv) go('v7a', OUT[0], IN, L(3, '@goes', 0)); },
-      4: function (mv) { rest(4); if (mv) { var a = L(4, '@takes', -400), b = L(4, '@router', 0); go('v7a', IN, OUT[0], a); v.move('v7b', true, v.drop(OUT[1], b, 620, 110).concat([[Math.max(a + 300, b + 700), OUT[1], v.IO], [Math.max(a + 1100, b + 1500), IN]])); } },
-      5: function (mv) { rest(5); if (mv) { var a = L(5, '@ends', 0), b = L(5, '@back', 0), c = L(5, '@search', 0); go('v7b', IN, OUT[1], a); v.move('v7a', true, [[0, OUT[0]], [b, OUT[0], v.IO], [b + 700, IN], [c + 300, IN, v.IO], [c + 1000, OUT[0]]]); v.move('v7c', true, v.drop(OUT[2], c, 500, 110).concat([[c + 700, OUT[2], v.IO], [c + 1500, IN]])); } }, 6: function () { rest(6); } } };
+  S[5] = function () {
+    var s = '', X = 440, u = 590 / 9087, R = [['Router', 81, '81 ms', '#A9B9D6', '2@request'], ['Agent model, call 1', 716, '716 ms', '#A9C3AE', '3@three'], ['Tool: find bills', .7, '0.7 ms', '#C07F6E', '4@two'], ['Agent model, call 2', 4725, '4,725 ms', '#A9C3AE', '3@three'], ['Tool: request payment', 2.9, '2.9 ms', '#C07F6E', '4@two'], ['Agent model, call 3', 3558, '3,558 ms', '#A9C3AE', '3@three']], x = 0;
+    s += t.txt(96, 148, 'One pay request', 0, B) + t.bar(X, 122, 590, 38, '9.09 s', '0 2@nine', BLUE);
+    s += R.map(function (q, i) { var y = 180 + i * 58, w = Math.max(4, q[1] * u), h = P2('<rect class="hl" x="88" y="' + (y - 8) + '" width="1104" height="54" rx="9"/>', { on: 0, now: [q[4]] }) + t.txt(96, y + 27, q[0], 0) + P2('<rect x="' + (X + x) + '" y="' + y + '" width="' + w + '" height="38" rx="' + Math.min(8, w / 2) + '" fill="' + q[3] + '"/>', { on: 2, wait: L(2, '@request') + i * 140 }) + t.txt(1184, y + 27, q[2], { on: 2, wait: L(2, '@request') + i * 140 }, { a: 'end', s: t.bold }); x += w; return h; }).join('');
+    s += t.ltag('Three calls: almost all of it', 96, 566, '3@almost') + t.ltag('Two tools: less than 4 ms', 440, 566, '4@less') + t.ltag('A faster tool saves nothing', 780, 566, '5@nothing') + t.note(1184, 630, 'One run on our test Mac', '2@mac~', 'end');
+    return { s: s };
   };
 
-  // step 8: what falls into the span, and what stays outside
+  S[6] = function () {
+    var s = '', X = 96, W = 640, Z = 780, V = 404;
+    s += t.code(X, 116, W, 'Python', [[tok.k('with') + ' trace.span(' + tok.s('"chat qwen3.5:4b"') + ',', '0 1@block 2@opens'], ['                step=' + tok.s('"router"') + ') ' + tok.k('as') + ' a:', '0 2@opens'], ['    route = pick_route(message)', '3@code'], ['    a[' + tok.s('"route"') + '] = route', '3@facts'], ['# the end of the block', '4@closes']], 0);
+    s += t.paper(Z, 116, V, 376, 'The span', '2@span', NAVY) + t.row(Z, 222, V, 'trace id', '684a982c', '2@id') + t.row(Z, 276, V, 'clock', 'runs', '2@clock >4@time') + t.row(Z, 276, V, 'clock', '74.0 ms', { on: 4, wait: L(4, '@time') + 300, now: ['4@time'] }) + t.row(Z, 330, V, 'step', 'router', '3@runs') + t.row(Z, 384, V, 'route', 'policy', '3@route') + t.row(Z, 438, V, 'status', 'ok', '4@notes');
+    s += ['1 It opens', '2 It works', '3 It closes'].map(function (q, i) { return t.ltag(q, X + i * 170, 432, ['2@opens', '3@runs', '4@closes'][i]); }).join('');
+    s += t.paper(X, 520, 1088, 92, '', '4@file', '#8793AC') + t.txt(X + 26, 576, 'The file', '4@file~', B) + t.mono(X + 180, 576, '{"name": "chat qwen3.5:4b", "ms": 74.0, "status": "ok", ...}', '4@line~') + t.path('M982,496 V506', [982, 517], '4@writes~', NAVY, { a: 90 });
+    return { s: s };
+  };
+
+  S[7] = function () {
+    var s = '', chip = function (x, y, n, q, c) { return t.box(x - 120, y - 32, 240, 64, q, 'fill:' + c) + t.txt(x, y + 8, n, String(q).split(' ')[0].replace(/~?$/, '~') + (String(q).indexOf('>') > 0 ? ' ' + String(q).split(' ').pop() : ''), { a: 'middle', s: t.bold }); };
+    s += t.box(96, 120, 470, 330, '0 1@turn', 'fill:#F6F8FC') + t.txt(122, 160, 'The turn', 0, B) + t.mono(300, 160, 'id: 249d', '1@belongs~') + t.box(150, 220, 362, 190, '3@router 5@closes') + t.txt(176, 262, 'Router span', '3@router~', B) + t.mono(176, 312, 'id: 7c1e', '3@opens~') + t.mono(176, 358, 'parent: 249d', '3@parent~');
+    s += t.dash(730, 120, 454, 250, '2@variable', NAVY) + t.txt(957, 160, 'The span that you are in now', '2@variable~', { a: 'middle', s: t.bold }) + t.mono(888, 344, 'ContextVar', '2@variable~');
+    s += chip(957, 246, 'The turn: 249d', '2@holds >4@puts', BLUE) + chip(957, 246, 'Router: 7c1e', '4@puts >5@parent', '#EAF1E8') + chip(957, 246, 'The turn: 249d', '5@parent', BLUE);
+    s += t.a(716, 246, 526, 340, '3@reads~') + t.tag('Reads it', 648, 230, '3@reads >4') + t.a(526, 300, 716, 270, '4@puts~ >5', GREEN) + t.tag('Goes in', 648, 230, '4@itself >5') + t.tag('The parent is back', 957, 406, '5@back');
+    s += t.card(96, 500, 700, ['No id goes through your functions by hand', 'Each child finds its parent by itself'], '6@pass 6@hand', NAVY) + t.note(1184, 600, 'Example ids', '1@belongs~', 'end');
+    return { s: s };
+  };
+
   S[8] = function () {
-    var s = '', P = { x: 640, y: 236, rx: -12, ry: -4 }, W = 218, N = [['a', 'Model', 'violet', '@model', 'qwen3.5:9b'], ['b', 'Tokens', 'sky', '@tokens', '759 in, 31 out'], ['c', 'Time', 'sand', '@time', 'in milliseconds'], ['e', 'Stop', 'mint', '@reason', 'why it ended']], pos = function (i) { return v.on(P, { x: (i - 1.5) * (W + 14), y: 6, z: -28 }); }, STAY = { x: 330, y: 470, z: 20, rx: -10, ry: 8 };
-    s += w.txt(130, 118, 'One span', { on: 1, wait: '@span' }, B) + v.scene(v.shade('n8f', 900, 80, .14) + v.glass('n8w', 1010, 176, '', { d: 88, r: 34, e: 10 }) + N.map(function (n) { return v.solid('n8' + n[0], n[1], W, 104, n[2], { d: 46, fs: 30, r: 16, sub: n[4] }); }).join('') + v.solid('n8x', '"Can I schedule …?"', 380, 110, 'clay', { d: 40, fs: 32, r: 18, sub: 'the words of the customer' }), { on: 0 }, 'n8z', [2600, '50% 48%']);
-    s += w.tag('Stays out: private data', 330, 566, { on: 3, now: ['3@not', '3@private'], wait: '@not' }) + d.duo(652, 402, 532, 'HELPER_TRACE_CONTENT=1', 'Text on: only for a test with fake data', { on: 4, now: ['4@test', '4@text'], wait: '@test' }, '#C9B07F', { c: 'k' }, { on: 4, wait: '@text' }) + d.duo(652, 512, 532, 'card [CARD], [EMAIL], [PHONE]', 'The mask works also then', { on: 5, now: ['5@mask'], wait: '@mask' }, '#7FA487', { c: 'k' }, { on: 5, wait: '@mask' });
-    function rest(n) { v.move('n8f', false, [[0, { x: 640, y: 332, z: -80 }]]); v.move('n8w', false, [[0, P]]); N.forEach(function (q, i) { v.move('n8' + q[0], false, [[0, n > 1 ? pos(i) : GONE]]); }); v.move('n8x', false, [[0, n > 2 ? STAY : GONE]]); }
-    return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (mv) { rest(2); if (mv) N.forEach(function (q, i) { v.move('n8' + q[0], true, v.drop(pos(i), L(2, q[3], 0), 640, 140)); }); }, 3: function (mv) { rest(3); if (mv) { var a = L(3, '@question', 0), up = { x: 330, y: 372, z: 90, rx: -10, ry: 8 }; v.move('n8x', true, [[0, Object.assign({}, STAY, { s: .001 })], [a, Object.assign({}, STAY, { s: .001 })], [a + 80, Object.assign({}, STAY, { s: .5 }), v.IO], [a + 600, STAY, v.IO], [a + 1200, up, v.OUT], [a + 1900, STAY]]); v.glow('n8wr', true, a + 1050, 900); } }, 4: function () { rest(4); }, 5: function () { rest(5); } } };
+    var s = '', X = 96, W = 660, R = [['The turn', '178.8 ms', 'ok', '2@demo'], ['   Router', '57.5 ms', 'ok', '2@three'], ['   Tool', '120.3 ms', 'ok', '2@three'], ['   Answer', '0.0 ms', 'error', '2@last']], Z = 800, V = 384, f = ['Router', 'Tool', 'Answer', 'The turn'];
+    s += t.table(X, 116, W, [26, 290, 480], ['Span', 'Time', 'Status'], R.map(function (q, i) { return [[q[0].trim(), q[1], q[2] === 'error' ? '' : q[2]], q[3]]; }), 0, 66);
+    s += t.txt(X + 480, 116 + 50 + 3 * 66 + 42, 'error', '2@stops', { s: t.bold + ';fill:#8E4636' });
+    s += t.ltag('TimeoutError', X + 26, 484, '3@kind') + t.a(X + 230, 484, X + 330, 484, '4@goes~', RED) + t.mod(X + 480, 484, 270, 'Your code', '4@code', 0, 'code') + t.note(X, 560, 'Our demo runs with no model', '2@demo~');
+    s += t.paper(Z, 116, V, 480, 'Lines in the file', '0 5@file', '#8793AC') + f.map(function (q, i) { return t.box(Z + 24, 200 + i * 92, V - 48, 72, i < 3 ? { on: i < 2 ? 2 : 3, wait: i < 2 ? L(2, '@three') + 500 + i * 300 : L(3, '@closes'), now: i === 2 ? ['3@closes'] : [] } : '5@line 5@last', 'fill:' + (i === 3 ? BLUE : i === 2 ? '#F4E2DD' : SAND)) + t.txt(Z + 50, 245 + i * 92, (i + 1) + '  ' + q, i < 3 ? { on: i < 2 ? 2 : 3, wait: i < 2 ? L(2, '@three') + 500 + i * 300 : L(3, '@closes') } : '5@line~', B); }).join('');
+    return { s: s };
   };
 })();

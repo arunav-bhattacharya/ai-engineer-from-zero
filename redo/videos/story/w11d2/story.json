@@ -2,295 +2,266 @@
  "slug": "w11d2-concept",
  "lesson": "w11d2",
  "title": "Quantization",
- "claim": "Fewer bits for each weight make a model small enough for a laptop. Add the open chat to the file, test the answers, and keep the server closed.",
- "idea": "A doctor needs an assistant for private notes, so the model must run on the laptop, and it does not fit. Jack, the developer, takes the same model with four bits for each weight. He learns what is lost, reads the label, adds the memory of the open chat, starts it with three commands, calls it from his code and checks that the server is closed. The T-shirt sizes come one time, in steps 3 and 4.",
+ "claim": "Quantization stores each weight in fewer bits, so a model gets smaller and faster, but a little detail is lost for good.",
+ "idea": "Jack wants a model on his own laptop, but it needs all sixteen gigabytes. The same model also exists in a file of five. Jack knows the trick from the T-shirts of his youth group. He does not send the exact measure of each child to the shop. He sends a size, and the size chart of the shop says what it means. The shirt is a little loose, and nobody can get the exact measure back.",
  "map": [
   [
-   "The exact measure",
-   "The weight"
+   "A weight",
+   "The exact measure of one child"
   ],
   [
-   "The size",
-   "The small whole number"
+   "The small whole number in the file",
+   "The size"
   ],
   [
-   "The size chart",
-   "The scale"
+   "The scale",
+   "The size chart"
   ],
   [
-   "The loose shirt",
-   "The rounding error"
+   "The rounding error",
+   "A shirt that is a little loose"
+  ],
+  [
+   "One very large weight",
+   "Jack, who is much larger than the children"
+  ],
+  [
+   "One scale for each small group",
+   "One chart for children, one for adults"
+  ],
+  [
+   "A job that needs the detail",
+   "A diving suit"
   ]
  ],
  "limits": [
-  "A loose shirt is one small error, and a model has billions of them. Step 4 says it.",
-  "The doctor and the T-shirts are examples. The model with eight billion weights is an example shape: 32 layers, 8 key-value heads, a head size of 128.",
-  "The rounding in step 6 is our own run on 1.54 billion real weights of a 1.7B model. The speech test in step 7 is our own run. The speed is from the table of llama.cpp, the quality from a study of Llama 3.1 models, and the open servers from Cisco.",
-  "The label in step 9 is a smaller model, qwen3.5:4b, on our Mac."
+  "A weight can be negative, and a child cannot. The sum in steps 6 and 7 is shown flat.",
+  "The speed and the room for the open chat have no partner in the shop. They are shown flat.",
+  "The sizes and the charts are the story. The table with a million numbers is a test of the lesson with random numbers and twenty large ones that we put in, not a real model. The speeds come from the table of llama.cpp, and the quality from a study of Llama 3.1 models."
  ],
- "poster": "10.4",
- "say": {
-  "KV": "K V",
-  "ps": "P S",
-  "GPU": "G P U",
-  "CPU": "C P U",
-  "0.31": "zero point three one",
-  "0.044": "zero point zero four four",
-  "0.13": "zero point one three",
-  "0.12": "zero point one two",
-  "4.5": "four point five",
-  "2.3": "two point three",
-  "101.4": "one hundred one point four"
+ "sources": {
+  "8B: about 16 GB in 16-bit, about 5 GB in 4-bit; bytes per weight": "sections[1].body",
+  "0.0213 as an example weight": "sections[1].body",
+  "block 0.12, -0.31, 0.05, 0.27 -> scale 0.044 -> 3, -7, 1, 6": "sections[1].body",
+  "92.6% round to 0; error 12.8% with groups of 128": "deeper.body",
+  "4-bit is really 4.1 to 4.9 bits": "deeper.body",
+  "4.58, 7.95 and 14.96 GiB; 72, 51 and 29 tokens per second": "sections[1].body",
+  "FP8 lossless, INT8 1 to 3%, 4-bit close to 8-bit": "sections[4].body (Kurtic and others)",
+  "KV cache 4.3 GB at 32,768 tokens for the example shape": "sections[2].body",
+  "Gemma 4 e4b: 6.6 GB and 16 GB": "sections[1].body"
  },
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "back": [],
-  "where": [
-   9,
-   11,
-   13,
-   14
-  ],
-  "job": [
-   2,
-   9,
-   11,
-   12,
-   13,
-   14
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "why fewer bits make a model small": [
-    2,
-    4,
-    5
-   ],
-   "why a file has many scales": [
-    5,
-    6
-   ],
-   "what you lose": [
-    7
-   ],
-   "why the memory is more than the file": [
-    9,
-    10,
-    11
-   ],
-   "why local is not always private": [
-    14
-   ]
-  }
+ "poster": "5.3",
+ "say": {
+  "Q4": "Q four",
+  "Q8": "Q eight",
+  "Llama 3.1": "Llama three point one"
  },
  "fine": [
-  "nothing"
+  "training",
+  "diving",
+  "rounding"
  ],
  "steps": [
   {
-   "title": "The model that does not fit",
-   "picture": "A doctor with private notes. The memory of the laptop is a glass tray with the system already in it. The block of the model falls, does not fit, turns to clay and tips off. Then a small block of the same model drops in.",
-   "open": {
-    "problem": "Private notes must stay on the laptop, but the AI model that must read them is too large for its memory.",
-    "topic": "Run a model on your own laptop",
-    "promise": "You calculate the size of a model, load it, and keep it private."
-   },
+   "title": "Too large for the laptop",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Jack with his laptop, and a list with names, phone numbers and allergies. A line around the laptop: the list stays here. A block of 16 comes to the laptop and fills all of its memory. Then a small block of 5 with the same name.",
    "lines": [
-    "A doctor asks for an assistant that reads the notes about the patients.",
-    "These notes are private. They must not leave the laptop, so the AI model must run on it.",
-    "But the model needs sixteen gigabytes of memory. The laptop has sixteen for everything.",
-    "It does not fit. Must the notes go to a cloud service now?",
-    "No. The same model also comes in a file of about five gigabytes. How is that possible?",
-    "In this video, you calculate the size of a model, load it on your laptop, and keep it private."
+    "Jack has a list of the children in his youth group, with phone numbers and allergies.",
+    "He wants to ask a model: who cannot eat nuts? But this list must not leave his laptop.",
+    "So the model must run on the laptop itself.",
+    "It has eight billion weights: the numbers that it learned in training.",
+    "In their normal form, they need sixteen gigabytes.",
+    "The laptop has sixteen for everything, so the model does not fit.",
+    "But the same model also comes in a file of about five gigabytes. What is gone from it?"
    ]
   },
   {
-   "title": "What one weight costs",
-   "picture": "Jack, a card with one weight, the sum of bytes, two bars: 16 GB and 5 GB.",
+   "title": "What one number costs",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "One weight: 0.0213. Sixteen small fields for its bits. The sum: 8 billion times 2 bytes = 16 GB. The fields go down to eight, then to four, and the sum goes down with them. Then sixteen marks on a line.",
    "lines": [
-    "Jack is a developer, and he builds this assistant. First he looks at the size.",
-    "A model is a long list of numbers, the weights. This one has eight billion of them.",
-    "In the normal form, each weight has sixteen bits. These are two bytes.",
-    "Two bytes for eight billion weights make sixteen gigabytes.",
-    "With about four bits for each weight, it is about five gigabytes.",
-    "But four bits give only sixteen different values. How can so few values hold a model?"
+    "A weight is a number like zero point zero two one three.",
+    "A computer stores it in bits, and a bit is a zero or a one.",
+    "The normal form has sixteen bits, and that is two bytes for each weight.",
+    "Two bytes for eight billion weights are sixteen gigabytes.",
+    "With about four bits for each weight, the file is only about five gigabytes.",
+    "But four bits give only sixteen different values.",
+    "How can sixteen values stand for eight billion different numbers?"
    ]
   },
   {
-   "title": "Sizes for the T-shirts",
-   "picture": "A list with an exact measure and a size for each player, and the size chart of the shop.",
+   "title": "T-shirts for the group",
+   "beat": "MAP",
+   "shows": "Shirt shop",
+   "picture": "Jack with a list of children. First the exact measures with a tape: 67.4, 71.8, 63.1. They go away. Then one small number for each child. At the right the shop with its size chart on the wall.",
    "lines": [
-    "Jack knows an answer from the T-shirts of his team. One player measures 101.4 centimeters.",
-    "Nobody sends this number to the shop. Jack writes only a size for each player: a small number.",
-    "The shop has a size chart. It says how many centimeters each size has.",
-    "The shirt is a little loose, and nobody cares. But the exact measure is lost."
+    "Jack knows an answer to this from the T-shirts of his group.",
+    "A tailor measures each child around the chest, for example sixty-seven point four centimeters.",
+    "For a T-shirt, nobody does that.",
+    "Jack writes only a size for each child, and that is one small number.",
+    "The shop has a size chart on the wall.",
+    "The chart says how many centimeters each size has.",
+    "So a short list and one chart are enough for all the shirts."
    ]
   },
   {
-   "title": "The size and the chart",
-   "picture": "Three rows: measure and weight, size and small number, chart and scale. One line on where the comparison ends.",
+   "title": "What gets lost",
+   "beat": "SHOW",
+   "shows": "Shirt shop",
+   "picture": "A child in a shirt that is a little loose: 67.4 in the child, 69 in the shirt. The exact number fades from the list, only the size stays. Then a diving suit with a question mark.",
    "lines": [
-    "The small file does the same. The measure is the weight, and the size is a small whole number.",
-    "The size chart is the scale. It says how large one step is.",
-    "This is called quantization: exact numbers become a few fixed steps.",
-    "A loose shirt is one small error. A model has billions of them, so you must test the result."
+    "The child has sixty-seven point four around the chest, and the shirt is made for sixty-nine.",
+    "It is a little loose, and nobody cares.",
+    "But look at the list: it has only the size now.",
+    "From the size alone, Jack cannot get the exact measure back. It is lost for good.",
+    "For a T-shirt, this is fine.",
+    "For a diving suit, it can be a problem, because it must fit exactly."
+   ]
+  },
+  {
+   "title": "Sizes for weights",
+   "beat": "NAME",
+   "shows": "Both",
+   "picture": "At the left: measure, size, chart, loose shirt. At the right: weight, small whole number, scale, rounding error. A line joins each pair at its word.",
+   "lines": [
+    "The small file of the model does the same with its weights.",
+    "The exact measure is the weight.",
+    "The size is a small whole number, and the file stores only this one.",
+    "The size chart is the scale: it says how large one step is.",
+    "The loose shirt is the rounding error: the small difference to the first number.",
+    "This is called quantization: exact numbers become a few fixed steps."
    ]
   },
   {
    "title": "Four weights by hand",
-   "picture": "A table with four weights: the exact number, the small number, the number that comes back.",
+   "beat": "HOW",
+   "shows": "Flat",
+   "picture": "Four numbers in a row: 0.12, -0.31, 0.05, 0.27. The largest gets the highlight. 0.31 / 7 = 0.044. Then the four small numbers come in below: 3, -7, 1, 6. The file: four small fields and one scale.",
    "lines": [
-    "Do it one time by hand, with four weights. The largest one is 0.31, without the minus sign.",
-    "The small numbers go from minus seven to seven. So divide by seven: one step is 0.044.",
-    "Now divide each weight by the step, and round it: three, minus seven, one and six.",
-    "The file stores these four small numbers and one scale.",
-    "To use a weight, the computer multiplies back. Three steps make 0.13, and the weight was 0.12."
+    "Now do it by hand, with four weights.",
+    "The largest one is zero point three one, if you ignore the minus sign.",
+    "We do not use all sixteen values, only the whole numbers from minus seven to seven.",
+    "So divide the largest weight by seven, and one step is zero point zero four four.",
+    "This step is the scale.",
+    "Then divide each weight by the step, and round it to a whole number.",
+    "You get three, minus seven, one and six. The file stores these and the scale."
    ]
   },
   {
-   "title": "One large weight spoils it",
-   "picture": "Many low blocks and one very tall block. With one scale, the low ones sink to zero. With a scale for each group, they stand again.",
+   "title": "And back again",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The way back: 3 × 0.044 = 0.13 beside 0.12. Then all four pairs on one line of numbers: the exact point and the nearest mark, with a small gap between them.",
    "lines": [
-    "One very large weight makes each step large. Then the small weights round to zero.",
-    "We tried it with the real weights of a model, more than one billion of them.",
-    "With one scale for a full table of weights, eighty percent became zero. Such a model is broken.",
-    "With one scale for each sixty-four weights, it was sixteen percent, and the error was small.",
-    "So a real file has millions of scales. They need room too, and four bits become a little more."
+    "To use a weight, the computer multiplies the small number by the scale.",
+    "Three times the step is zero point one three, and the exact weight was zero point one two.",
+    "This is close, but it is not equal.",
+    "The largest weight comes back exactly, because the scale was made from it.",
+    "All the others move to the nearest step.",
+    "So small steps give small errors, and large steps give large ones."
    ]
   },
   {
-   "title": "What do you lose?",
-   "picture": "Two results of our speech test side by side, then the study with its three bars.",
+   "title": "One chart for everybody",
+   "beat": "BREAK",
+   "shows": "Shirt shop",
+   "picture": "Jack stands beside the children, and he is much larger. One chart with seven wide steps must hold all of them. All the children land on the same size. Then the chart splits into two: children, adults.",
    "lines": [
-    "What do you lose? We gave twenty recordings to one speech model, in two forms.",
-    "With thirty-two bits and with eight bits, it wrote the same text, word for word.",
-    "A large study tested language models. Eight bits lost almost nothing, or a few percent.",
-    "Four bits came close to eight. So four bits are a good start on a laptop.",
-    "But a study is not your job. Test with twenty of your own questions before you use it."
+    "Now Jack wants a shirt too, and he is much larger than the children.",
+    "Say that the shop has one chart with only seven sizes, from the smallest child to Jack.",
+    "Then each step is very large, and almost all the children get the same size.",
+    "The chart is right for Jack, and bad for all the others.",
+    "That is why real shops have one chart for children and one for adults.",
+    "Each chart has small steps for its own group."
    ]
   },
   {
-   "title": "A smaller file is faster too",
-   "picture": "Three bars with the tokens per second, and the way from memory to chip.",
+   "title": "Small groups",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A field with many small numbers and a few very large ones. One scale: almost the full field turns to zero, 92.6%. Then the field splits into groups of 128, each with its own scale, and the numbers come back.",
    "lines": [
-    "A small file has a second advantage. It is faster.",
-    "For each new token, a piece of a word, the chip reads all the weights from the memory.",
+    "Weights have the same problem, because a few of them are much larger than the rest.",
+    "We made a table with a million small numbers, and we put twenty very large ones in it.",
+    "With one scale for the full table, ninety-three percent of the small numbers became zero.",
+    "Then we used one scale for each group of one hundred twenty-eight numbers.",
+    "Now a small number was wrong by only about thirteen percent of its size, on average.",
+    "That is why a real file stores many scales.",
+    "They need room too, so four bits are really a little more than four."
+   ]
+  },
+  {
+   "title": "Smaller is also faster",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three rows for one 8B model: 16 bits, 8 bits, 4 bits. The bar for the file gets shorter: 15.0, 8.0, 4.6 GiB. The bar for the speed gets longer: 29, 51, 72 tokens per second.",
+   "lines": [
+    "A smaller file has a second advantage.",
+    "For each new token, a small piece of text, the model reads all its weights from memory.",
     "If the weights have fewer bytes, this takes less time.",
-    "In one test, sixteen bits gave twenty-nine tokens per second. About four bits gave seventy-two."
+    "One test used the same model in three forms.",
+    "With sixteen bits, it wrote twenty-nine tokens in a second.",
+    "With eight bits, it wrote fifty-one, and with about four bits, seventy-two."
    ]
   },
   {
-   "title": "Read the label of a model",
-   "picture": "The terminal with ollama show, and the sum next to it: 2.3 GB and 4.0 GB.",
+   "title": "What does it cost?",
+   "beat": "LIMIT",
+   "shows": "Both",
+   "picture": "A scale of quality with three marks close together: 8-bit with a point, 8-bit whole numbers, 4-bit. Beside it the T-shirt and the diving suit. A list with your own questions.",
    "lines": [
-    "Now the work, with a smaller model. Ollama is a program that runs models on your computer.",
-    "The command ollama show gives you the label of a model: the number of weights, and the form.",
-    "Here it has 4.5 billion weights, and the four in the form says four bits.",
-    "Multiply the billions by the bits, and divide by eight: about 2.3 gigabytes.",
-    "But the real file has four gigabytes. Some parts, such as the list of words, stay in sixteen bits.",
-    "So calculate for a first idea, and then look at the size of the file."
+    "Is the small model worse? A large study measured it, with the Llama 3.1 models.",
+    "One form with eight bits still has a decimal point, and it lost almost nothing.",
+    "The form with whole numbers and eight bits lost about one to three percent.",
+    "And four bits came close to eight.",
+    "So for most jobs, four bits are a good start.",
+    "But this is an average, and your job can be the diving suit.",
+    "So test the small model with your own questions before you use it."
    ]
   },
   {
-   "title": "The chat needs memory too",
-   "picture": "A glass tray with the memory of the laptop: the system, the weights, and the open chat that grows with the text.",
+   "title": "Read the file name",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "Two real names from a download page: e4b-it-q4_K_M, 6.6 GB, and e4b-it-bf16, 16 GB. The part with the bits lights up. Then the sum: weights in billions × bits / 8 = gigabytes.",
    "lines": [
-    "The weights are only the first part. An open chat needs memory too.",
-    "For each token of the text, the model keeps numbers that it needs again. This is the KV cache.",
-    "Take the model with eight billion weights. A chat of four thousand tokens needs half a gigabyte.",
-    "Thirty-two thousand tokens take about four. With the weights, this is nine, plus the system.",
-    "One hundred thirty thousand tokens take seventeen. This is far more than the model itself."
+    "On a download page, the name of a file tells you all this.",
+    "Q4 in a name means about four bits, and Q8 means about eight.",
+    "The number sixteen means the normal form.",
+    "You can also calculate the size yourself.",
+    "Take the weights in billions, multiply by the bits, and divide by eight.",
+    "The result is in gigabytes. The real file is a little larger, because it also stores the scales."
    ]
   },
   {
-   "title": "Three commands",
-   "picture": "The terminal: pull, run, ps, each with its result.",
+   "title": "Does it fit now?",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The memory of the laptop as one bar of 16. The weights take 5, the open chat takes 4 more, and other programs get their part. Beside it the list of the children, still on the laptop.",
    "lines": [
-    "Jack needs three commands. The first one is pull. It loads the file one time.",
-    "The second one is run. It starts the model, and Jack asks his first question.",
-    "The third one is ps. It shows the size in the memory: more than the file, because of the chat.",
-    "It also says where the model works. One hundred percent GPU, the fast chip, is what you want.",
-    "If you see a part on the CPU, the model did not fit, and it becomes slow."
+    "Back to the laptop of Jack, with its sixteen gigabytes.",
+    "The small file takes about five of them.",
+    "The model also needs memory for the open chat, and this part grows with the text.",
+    "In our example, a very long text needs about four more.",
+    "Together this is about nine, so some room is left for his other programs.",
+    "Now Jack can ask the model about his list, and the list stays on his laptop."
    ]
   },
   {
-   "title": "It does not fit: what now?",
-   "picture": "A ladder with three steps: a shorter context, a smaller model, fewer bits.",
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "Two files of one model side by side: 4 bits and 8 bits. Twenty questions, and two columns to fill in. At the left the group in its new shirts.",
    "lines": [
-    "What do you do if it does not fit? Begin with the cheapest change.",
-    "First, make the context shorter: the longest text that one chat can hold. Do you need all of it?",
-    "Then answer only one request at a time. Each open request has its own cache.",
-    "Then take a smaller model with four bits.",
-    "Go under four bits only as the last step. In our weights, two bits rounded eight of ten to zero."
-   ]
-  },
-  {
-   "title": "From your own code",
-   "picture": "The editor with the client: only the address changes. Then the answer in the app.",
-   "lines": [
-    "The doctor does not use a terminal. The assistant is a program, and it calls the model.",
-    "Ollama speaks the same language as many cloud services. So Jack changes only the address.",
-    "The address is localhost, his own computer. No key is necessary.",
-    "The rest of his code stays the same. For public data, he can take a large cloud model later."
-   ]
-  },
-  {
-   "title": "Is it really private?",
-   "picture": "The terminal with lsof: 127.0.0.1. Next to it, the open door: all addresses.",
-   "lines": [
-    "Local does not mean private in each case. A model with cloud in its name runs on a server.",
-    "Look at the address where your model listens. This number means: only programs on this computer.",
-    "If you change the setting Ollama host, the network can reach it. It asks for no password.",
-    "In one search, a security team found more than one thousand open Ollama servers on the internet.",
-    "And look at your own log files. A note in a log is not private."
-   ]
-  },
-  {
-   "title": "Local or cloud?",
-   "picture": "Three questions, each with the answer local or cloud.",
-   "lines": [
-    "When do you run a model yourself, and when do you call a cloud service?",
-    "The data must not leave, or you have no internet: run it locally.",
-    "You need the best answers, or a very long text: use a large model in the cloud.",
-    "Many people ask at the same time: one laptop is not enough. Use a server for this.",
-    "You are not sure? Ask both the same twenty questions, and count."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
-   "lines": [
-    "Four things to do, and four things to leave out.",
-    "Do add the open chat to the size of the file. It grows with each token.",
-    "Do begin with four bits. It is small, fast, and close to the large form.",
-    "Do look at ollama ps after the start. It shows if the model fits.",
-    "Do test with your own questions. The average of a study can hide your case.",
-    "Do not fill the memory to the last gigabyte. Your other programs need room.",
-    "Do not raise the context without a reason. You pay for it in memory.",
-    "Do not open the server to the network without a login.",
-    "Do not take the largest model that fits. A smaller one can be enough, and it is faster."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The tray with the system, the weights and the chat, and free room. The note stays on the laptop. Two things to do.",
-   "lines": [
-    "Now the whole picture. Fewer bits make the file small, and the model fits into the laptop.",
-    "The open chat gets its own room, and some memory stays free.",
-    "The notes of the doctor stay on this computer, and the assistant answers.",
-    "Now it is your turn. Look at one model with ollama show, and calculate its size.",
-    "Then start it, look at ollama ps, and explain the difference."
+    "Look at a model on your own computer, and find the bits in its name.",
+    "Calculate its size, and compare it with the size of the file.",
+    "Then load the same model with eight bits, if it fits.",
+    "Give both the same twenty questions from your work, and count the right answers.",
+    "If the two counts are almost the same, keep the small one.",
+    "Fewer bits are good, as long as your own answers stay right."
    ]
   }
  ]

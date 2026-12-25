@@ -65,27 +65,3 @@
   h.face = function (x, y, c) { return '<rect x="' + x + '" y="' + y + '" width="86" height="100" rx="8" fill="#EEF1F7" stroke="#C3CAD8" stroke-width="1.5"/><circle cx="' + (x + 43) + '" cy="' + (y + 40) + '" r="18" fill="#D8B79F"/><path d="M' + (x + 25) + ',' + (y + 36) + ' a18,18 0 0 1 36,0 q-18,-10 -36,0 Z" fill="#5A4032"/><path d="M' + (x + 12) + ',' + (y + 99) + ' q0,-34 31,-34 q31,0 31,34 Z" fill="' + c + '"/>'; };
   h.seal = function (x, y, c) { var i, s = '', a; for (i = 0; i < 12; i++) { a = i * Math.PI / 6; s += '<circle cx="' + n(x + 23 * Math.cos(a)) + '" cy="' + n(y + 23 * Math.sin(a)) + '" r="6.5" fill="' + c + '"/>'; } return s + '<circle cx="' + x + '" cy="' + y + '" r="23" fill="' + c + '"/><circle cx="' + x + '" cy="' + y + '" r="16" fill="none" stroke="#fff" stroke-width="2"/><path d="M' + (x - 8) + ',' + y + ' l6,7 l11,-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; };
 })();
-
-(function () {
-  var k = KIT, t = {}, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = k.work.RED, KP = k.work.KP, bold = k.work.bold, B = k.work.B;
-  // two columns: a part of the comparison, and the real part. R: [left, right, a small line, sentence, word left, word right, colour]
-  t.pairs = function (R, h1, h2) {
-    var w = k.work, s = '', X = 96, X2 = 560, H = Math.min(100, 500 / R.length), y = function (i) { return 200 + i * H; };
-    s += w.txt(X + 20, 140, h1, { on: 0 }, w.B) + w.txt(X2 + 24, 140, h2, { on: 0 }, w.B);
-    R.forEach(function (q, i) { var Y = y(i);
-      s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (Y - 40) + '" width="332" height="80" rx="16"/><rect class="sheet" x="' + X + '" y="' + (Y - 34) + '" width="320" height="68" rx="12"/>' + text(X + 24, Y + 8, q[0]), w.KP({ on: i ? q[3] : 0, now: [q[3] + q[4]], wait: i ? q[4] : 0 }));
-      s += w.ar('M430,' + Y + ' H532', [544, Y], { on: q[3], wait: q[5] }) + part('<rect class="hl" x="' + (X2 - 6) + '" y="' + (Y - 40) + '" width="636" height="80" rx="16"/><rect x="' + X2 + '" y="' + (Y - 34) + '" width="624" height="68" rx="12" fill="' + q[6] + '"/>' + text(X2 + 24, Y + 8, q[1], w.B) + text(X2 + 240, Y + 8, q[2]), w.KP({ on: q[3], now: [q[3] + q[5]], wait: q[5] })); });
-    return s;
-  };
-  k.c3 = t;
-  // two columns of rules: [head line, reason, beat, word of the head, word of the reason]
-  k.dos = function (yes, no) {
-    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
-    [['Do', '#E3EFE3', yes], ['Do not', '#F6E9E3', no]].forEach(function (c, j) { var x = X[j], n = c[2].length;
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + n * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 1 : 0, wait: 0 }));
-      c[2].forEach(function (r, i) { var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 1 : 0, wait: 0 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + k.work.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); }); });
-    return s;
-  };
-})();

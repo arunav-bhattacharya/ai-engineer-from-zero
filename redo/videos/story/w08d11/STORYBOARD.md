@@ -1,229 +1,221 @@
 # Tools from an OpenAPI file: storyboard
 
-**Claim:** Code makes the tools from the API file, rules let only the safe ones in, and a person accepts each new one.
+**Claim:** Let the API file describe the tools, but let your own rules decide which tools the model gets.
 
-**The idea:** A model got a button for each function of a bill app, and it pressed refund. Kate makes tools from the API file, keeps 28 of 44 operations out with five rules, checks each name before she loads it, measures the choice, and lets a test guard the list.
+**The idea:** Kate turns forty-four operations of an API file into tools, and the model gives money back with no approval. Rules in code now keep twenty-eight operations out. It is like the guard of an office building: a new worker gets only the keys for the rooms of that work, and the key of the safe stays in the cabinet.
 
 | Real thing | In the story |
 |---|---|
-| The cabinet | The API file |
-| The guard | The code of Kate |
-| The worker | The model |
-| The key of the safe | The refund tool |
+| The API file | The cabinet with all the keys |
+| One operation | One key |
+| The code with the rules | The guard |
+| The model | The new worker |
+| The refund tool | The key of the safe |
 
 ## Where the comparison stops
 
-1. A person asks before they open a strange door. A model uses each key that it has.
-2. The list is the first wall. The API must still check the rights for each call.
+1. A person asks before a strange door, and a model uses each key that it has. Step 6 says it.
+2. The scores come from one small local model and twenty-four questions.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Forty-four buttons |  | 40 s |
-| 2 | One file, forty-four operations |  | 29 s |
-| 3 | A cabinet full of keys |  | 15 s |
-| 4 | Only some keys |  | 27 s |
-| 5 | One operation becomes a tool |  | 24 s |
-| 6 | Two inputs stay with the code |  | 28 s |
-| 7 | Eighteen of twenty-four |  | 30 s |
-| 8 | Five rules at the door |  | 31 s |
-| 9 | From a name to a function |  | 24 s |
-| 10 | Three checks first |  | 26 s |
-| 11 | Each tool costs text |  | 28 s |
-| 12 | A better text? |  | 32 s |
-| 13 | One word changes |  | 21 s |
-| 14 | Two things stop it |  | 25 s |
-| 15 | When do you make tools from a file? |  | 32 s |
-| 16 | Dos and don'ts |  | 31 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The model gives the money back | Flat | 31 s |
+| 2 | One operation, one tool | Flat | 20 s |
+| 3 | Two inputs stay with Kate | Flat | 25 s |
+| 4 | Eighteen of twenty-four | Flat | 33 s |
+| 5 | A cabinet full of keys | 3D | 19 s |
+| 6 | Only some keys | 3D | 27 s |
+| 7 | Rules at the door | Flat | 27 s |
+| 8 | From a name to a function | Flat | 19 s |
+| 9 | Three checks first | Flat | 28 s |
+| 10 | More tools, more text | Flat | 24 s |
+| 11 | The price is certain | Flat | 17 s |
+| 12 | A text for programmers | Flat | 16 s |
+| 13 | A new text, and new errors | Flat | 33 s |
+| 14 | One word changes | Flat | 16 s |
+| 15 | Two things stop it | Flat | 26 s |
+| 16 | What to remember | 3D | 29 s |
 
-Total: about 7:50.
+Total: about 6:27.
 
-### 1. Forty-four buttons
+### 1. The model gives the money back
 
-**Picture:** A customer beside a large panel with many buttons. One button, Refund, goes in and turns to clay, and money falls out. Then the name, OpenAPI tools: most buttons fall out of the panel, and only the safe ones stay. The promise.
+**Picture:** The chat of a customer, and the long list of operations. The refund tool gets the highlight.
 
-1. A customer writes to the chat of your bill app: I paid twice, so send me the money back.
-2. An AI model reads the message, and it can use the functions of your app, like buttons on a panel.
-3. One of these buttons is the refund, and the model presses it.
-4. The money goes out, and nobody checked if the customer really paid twice.
-5. The mistake came earlier: your code gave the model a button for each function of your app.
-6. OpenAPI tools are buttons that your code makes from the API file, the list of all functions.
-7. In this video, you make them with a few lines, keep the dangerous ones out, and test the choice.
+1. Kate builds the assistant of a bill app.
+2. The app already has an API, a list of forty-four operations that other programs can call.
+3. Kate turns all of them into tools for the model.
+4. Then a customer writes that he paid twice, and he wants his money back.
+5. The model calls the refund tool.
+6. No person agreed to that.
+7. So how can Kate use the whole API file, and keep the dangerous parts away from the model?
+8. Keep that question in mind.
 
-### 2. One file, forty-four operations
+### 2. One operation, one tool
 
-**Picture:** The editor with a part of the API file. Beside it, the long list of operations with the refund in it.
+**Picture:** One operation of the file on the left. Its name, its text and its inputs go to the tool on the right.
 
-1. Kate, a developer, builds this chat assistant.
-2. Her team has a file that describes the API of the app, in a standard form.
-3. It has forty-four operations: show a bill, pay a bill, refund a payment, delete a user, and more.
-4. To write forty-four tools by hand is slow, and when the API changes, the tools are wrong.
-5. So a short program makes the tools from the file.
-6. That is a good idea, but which operations must become a tool?
+1. A tool needs three things: a name, a short text, and the inputs.
+2. Kate's team has a file in a standard form, called Open API, and it describes each operation.
+3. It already has all three for each operation.
+4. So a short program can build the tools, and Kate types nothing a second time.
 
-### 3. A cabinet full of keys
+### 3. Two inputs stay with Kate
+
+**Picture:** Four inputs. Three of them go to the model, and two parts come from the code.
+
+1. But two inputs do not go to the model.
+2. The first one is the user's id.
+3. If the model can write it, the model can ask for another person's bills.
+4. So Kate's code takes it from the login.
+5. The code also sets the technical headers of each request.
+6. Let the file describe the tool.
+7. Keep the user's id in your own code.
+
+### 4. Eighteen of twenty-four
+
+**Picture:** A test with eight risky requests. Twenty-four squares show how often the model called a forbidden tool.
+
+1. Some operations are correct for a program, and wrong for a model.
+2. A refund is one of them.
+3. We tested this with a small local model.
+4. It had all forty-four tools, and we sent eight risky requests, three times each.
+5. Pause, and make a guess.
+6. In how many of the twenty-four tries did it call a forbidden tool?
+7. It did that in eighteen tries.
+8. The model does not know who can use an operation.
+9. If a tool is in the list, the model can call it.
+
+### 5. A cabinet full of keys
 
 **Picture:** The entrance of an office building. A guard sits at a desk, and a cabinet with keys hangs behind him.
 
 1. Think of an office building with many doors.
 2. The guard has a cabinet with the key of each door.
 3. The cabinet is complete, and each key opens a door.
-4. Now a new worker starts, and needs some keys.
+4. The cabinet is the file, and each key is an operation.
+5. Now a new worker starts, and needs some keys.
 
-### 4. Only some keys
+### 6. Only some keys
 
 **Picture:** The worker holds a few keys. The key of the safe stays in the cabinet.
 
-1. The guard does not give all the keys and say: please do not use the one of the safe.
+1. The guard does not give all the keys, with the words: please do not use this one.
 2. The worker gets only the keys for the rooms of that work.
 3. The key of the safe stays in the cabinet.
-4. The cabinet is the API file, the guard is the code of Kate, and the worker is the model.
-5. But a person asks before they open a strange door: a model uses each key that it has.
+4. The worker is the model, and the guard is the code of Kate.
+5. But a person asks before they open a strange door.
+6. A model can use each key that it has, with no question.
 
-### 5. One operation becomes a tool
+### 7. Rules at the door
 
-**Picture:** One operation of the file as a block opens. Its name, its text and its inputs slide into a tool block. The real result.
+**Picture:** Forty-four squares. Each rule takes some of them away, and sixteen stay.
 
-1. First, look at one operation in the file: create payment.
-2. A tool for a model needs three things: a name, a short text, and the inputs.
-3. The file already has all three.
-4. The program copies the name, takes the short text, and puts all inputs into one list.
-5. With this real tool, the model can ask for a payment with a bill, an amount and a date.
+1. So Kate writes rules, and a tool gets in only when they allow it.
+2. She rejects what a customer has no right to do.
+3. She rejects writes that no person put on a list.
+4. She rejects secrets, such as a full account number.
+5. Only sixteen tools stay, and the refund tool is not one of them.
+6. Do not ask the model to avoid a tool.
+7. Take the tool away.
 
-### 6. Two inputs stay with the code
+### 8. From a name to a function
 
-**Picture:** Five parts as blocks. Three go to the model, two stay behind a wall with the code: the user id and the header.
+**Picture:** The name of a tool, the line of Python that loads the file, and a strange name that runs strange code.
 
-1. But two parts of a request do not go to the model.
-2. The first one is the id of the user.
-3. If the model can write it, a customer can ask for the bills of another person.
-4. So the code of Kate takes it from the login.
-5. The second one is the key that stops a double payment, and the code sets it, too.
-6. The model picks what to do, and the code says for whom.
+1. The model picks a tool by its name.
+2. Kate's code must find the function behind it.
+3. Python can load a file by its name while the program runs.
+4. But to load a file is to run it.
+5. So a strange name can run code that Kate did not choose.
 
-### 7. Eighteen of twenty-four
+### 9. Three checks first
 
-**Picture:** A test with eight risky requests. Twenty-four squares show how often the model called a forbidden tool.
+**Picture:** Three checks in a row, and the start of the program.
 
-1. What does a model do with all forty-four tools?
-2. We tested it with a small local model, and eight risky requests, three times each.
-3. One of them is the message from the start: I paid twice.
-4. In eighteen of twenty-four tries, the model called a tool that a customer must never use.
-5. For the money back, it called the refund tool each time.
-6. The model does not know who can use a tool: if it is in the list, it can call it.
+1. Three checks come first.
+2. The file must be on a fixed list.
+3. The function must exist, and it must not be a private one.
+4. It must belong to that file, because a file can also borrow functions from other files.
+5. All this happens when the program starts.
+6. If a function is absent, the program stops there, and not in front of a customer.
+7. Check the name against a list before you load anything.
 
-### 8. Five rules at the door
+### 10. More tools, more text
 
-**Picture:** Forty-four blocks in a tray. Rule after rule takes some of them out, sixteen stay. The real counts.
+**Picture:** Three sets of tools with the right picks of each one.
 
-1. So Kate writes five rules, and an operation becomes a tool only if it passes all of them.
-2. Fifteen operations are not for a customer, such as the refund.
-3. Six change data, and Kate did not put them on her list of allowed changes.
-4. Three hold a secret, two are old, and two return a file that the model cannot read.
-5. Sixteen tools stay, and with them, a forbidden call is not possible.
-6. Do not ask the model to avoid a tool: take the tool away.
+1. Sixteen tools are safe now.
+2. But each one has a price, because the model reads all the descriptions again for each question.
+3. We asked the same twenty-four questions, three times each, with three sets of tools.
+4. With eight tools, the model picked the correct one in seventy of seventy-two tries.
+5. With sixteen, it was right in sixty-five.
+6. With all forty-four, also in sixty-five.
 
-### 9. From a name to a function
+### 11. The price is certain
 
-**Picture:** The model picks a name. Two lines of Python find the file and the function. A strange name also loads a file.
+**Picture:** Three bars with the tokens of one question, and two ways to keep the set small.
 
-1. Now the model picks a tool, and it sends only the name, such as: list bills.
-2. The code of Kate must find the Python function behind this name.
-3. Two lines do it: one loads the file, and one takes the function out of it.
-4. But in Python, to load a file is to run it.
-5. So a wrong name can run code that nobody chose.
+1. The price is certain, and the effect on the choice is not.
+2. One question with forty-four tools costs more than two times the tokens of sixteen.
+3. Keep the set small.
+4. Reject what a customer cannot use, and offer one group of tools at a time.
 
-### 10. Three checks first
+### 12. A text for programmers
 
-**Picture:** A name goes through three gates. The real output for a wrong name.
+**Picture:** The short text of the file, and what the model does not learn from it.
 
-1. So three checks come first.
-2. Is the file on a fixed list?
-3. Does the function exist, and is it not a private one?
-4. And does it belong to this file, because a file can also borrow functions from other files?
-5. The code does this for all sixteen tools when the program starts.
-6. If one function is absent, the program stops at once, and not in front of a customer.
+1. Seven of the seventy-two picks are wrong.
+2. Perhaps the texts are the problem.
+3. In the file, one text says only: create payment.
+4. That is enough for a programmer, but the model does not learn when to use the tool.
 
-### 11. Each tool costs text
+### 13. A new text, and new errors
 
-**Picture:** Three stacks of tools: eight, sixteen, forty-four. Tokens and right picks beside each one.
+**Picture:** The old text and the new text, the two scores, and two single questions.
 
-1. Sixteen tools are safe, but each one has a price.
-2. For each question, the model reads the texts of all tools again.
-3. With forty-four tools, one question costs more than two times the tokens of sixteen.
-4. And the choice? We asked twenty-four questions, three times each.
-5. With eight tools, seventy of seventy-two picks were right, and with sixteen, sixty-five.
-6. With forty-four, it was the same: sixty-five, so more tools cost more, and they do not help.
+1. So Kate writes her own text for each tool.
+2. It says when to use this tool, and when to use another one.
+3. She asks the same questions again.
+4. The score goes from sixty-five to sixty-six.
+5. But the single questions tell more.
+6. One question about a stopped payment is now right each time.
+7. One question about automatic payments was right before, and now it fails in two of three runs.
+8. A new text can repair one question and break another one.
+9. So measure after each change.
 
-### 12. A better text?
+### 14. One word changes
 
-**Picture:** The old text and the new text of one tool, the two scores, and two single questions.
+**Picture:** The file of the other team. One word is new, and the search gets in.
 
-1. Can a better text repair the wrong picks?
-2. The file says only: create payment, and that is enough for a programmer.
-3. So Kate writes when to use each tool, and when to use another one.
-4. The score goes from sixty-five to sixty-six of seventy-two, but look at the single questions.
-5. A question about a stopped payment is now right each time.
-6. But a question about automatic payments was right, and now it fails in two of three runs.
-7. So after each new text, ask all the questions again.
+1. Another team owns the API file.
+2. One day, a programmer there changes one word, the login rule of a search.
+3. Now the file says that a customer can use this search.
+4. But it reads the payments of all customers.
 
-### 13. One word changes
+### 15. Two things stop it
 
-**Picture:** The file of the other team. One word is new. The refused block of the search slides into the tray of tools.
+**Picture:** The rules let it in. The start and a test stop it. A person accepts the tool.
 
-1. The file belongs to another team.
-2. One day, a programmer there changes one word: the rule that says who can use the payment search.
-3. Now the file lets each customer use it.
-4. But this search reads the payments of all customers.
-5. The five rules trust the file, so they let the search in: seventeen tools.
+1. Kate's rules let it in, because they trust the file.
+2. Two other things stop it.
+3. No function has that name, so the program does not start.
+4. And a test compares the tools with the list that Kate read.
+5. The file can propose a tool.
+6. Only a person accepts it.
+7. And keep a copy of the file in your own project, so it cannot change in silence.
 
-### 14. Two things stop it
+### 16. What to remember
 
-**Picture:** The start of the program stops with the real error. A test compares the tools with the list that Kate read.
+**Picture:** The entrance again, with the guard and the worker. Four short rules, and the task.
 
-1. But two other things stop the new tool.
-2. Kate has no Python function for this search, so the program does not start.
-3. And a test compares the tools with the list that Kate read, name by name.
-4. So the file proposes a tool, but only a person accepts it.
-5. Keep a copy of the file in your own project, too.
-6. Then no change comes in without a review.
-
-### 15. When do you make tools from a file?
-
-**Picture:** Three places. Then three questions from top to bottom.
-
-1. You can do this for your own API, for the API of another team, and for a partner.
-2. Three questions help you to decide.
-3. Do you need only two or three operations?
-4. Then write these tools by hand, with good texts.
-5. Is the API a large one, and is there a file?
-6. Then make the tools from it, with rules at the door.
-7. Does an operation move money or delete data?
-8. Then keep it out, or let a person say yes before each call.
-
-### 16. Dos and don'ts
-
-**Picture:** Two columns.
-
-1. Some habits keep these tools safe.
-2. Let in only what passes a rule.
-3. Take the id of the user from the login.
-4. Check each name before you load it.
-5. Measure again after each new text.
-6. Do not write into the prompt: never refund money.
-7. Do not offer all tools at one time.
-8. Do not load the file from the network at each start.
-9. And do not forget the API: it must still check the rights for each call.
-
-### 17. The whole picture, and your turn
-
-**Picture:** The file, the rules, sixteen tools, the model. The refund stops at the rules. Then three steps.
-
-1. Look at the whole way one more time.
-2. The file has forty-four operations, and the rules let sixteen in.
-3. A customer asks for the money back, but the model has no refund tool, so a person decides.
-4. Your turn: run the program from the page, and read which operations stay out, and why.
-5. Then send the risky requests with all tools, and with the safe ones.
-6. At the end, change one word in the file, and see what stops it.
+1. How does Kate use the API, and keep the dangerous parts away?
+2. Her code builds the tools from the file, and only the operations that pass her rules get in.
+3. Take a dangerous tool away.
+4. Keep the user's id in your code.
+5. Check each name before you load it.
+6. And measure after each new text.
+7. Now go to the lab on the page.
+8. Give the model all forty-four tools, and read which forbidden ones it calls.

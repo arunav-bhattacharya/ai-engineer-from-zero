@@ -2,71 +2,35 @@
  "slug": "w11d1-concept",
  "lesson": "w11d1",
  "title": "Open vs closed models",
- "claim": "If you hold the weights, you can run the model, but the license, the data rules and a test of your own decide which model you use.",
- "idea": "Kate builds a tool that sums up card disputes. She can call a vendor, or run a free model on a computer of her company. She asks about the data and the license first, tests both models with thirty old cases, and puts the choice behind one setting.",
+ "claim": "Whoever holds the weights can run the model, but the license, the data and your own test cases decide which model you use.",
+ "idea": "Kate builds a tool that sums up card disputes. She can pay a vendor for each call, or run a free model on her laptop. She has the same choice on her way to work: a taxi that she pays for each ride, or a car of her own with a garage and repairs. Who holds the key can drive, and the papers of the car say what is allowed.",
  "map": [
   [
-   "A closed model",
-   "The taxi"
+   "The taxi",
+   "A closed model behind an API"
   ],
   [
-   "A model with open weights",
-   "Her own car"
+   "Her own car",
+   "A model with open weights"
   ],
   [
-   "The file with the weights",
-   "The key"
+   "The key",
+   "The file with the weights"
   ],
   [
-   "The license",
-   "The papers of the car"
+   "The papers of the car",
+   "The license"
+  ],
+  [
+   "The trips that nobody sees",
+   "The data that stays on her laptop"
   ]
  ],
  "limits": [
-  "Two cars bring her to work equally well, but one model can be much weaker than the other one. Step 4 says it.",
-  "The product in the opening is a story. Models with a license for research only are real.",
-  "The thirty cases, their results and the prices are examples. The license text comes from a real run of ollama show with qwen3.5:4b."
+  "Two cars can be equally good, but an open model can be weaker than a closed one on a task. Step 8 and 9 say it.",
+  "The thirty cases, their results and the prices are examples."
  ],
- "poster": "5.4",
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3
-  ],
-  "job": [
-   12,
-   14
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "where": [
-   2,
-   12,
-   13,
-   14
-  ],
-  "hard": {
-   "why the file is enough to run the model": [
-    5
-   ],
-   "why free is not open source": [
-    6
-   ],
-   "why an average does not answer for your task": [
-    8,
-    13
-   ],
-   "when your own computer is cheaper": [
-    10
-   ]
-  }
- },
+ "poster": "4.5",
  "say": {},
  "fine": [
   "training",
@@ -76,208 +40,231 @@
  ],
  "steps": [
   {
-   "title": "The free model that nobody may sell",
-   "picture": "A thick gift box with a ribbon and the word Free. The lid flies off, and a model comes out, with a product on top. A customer wants to buy it. A small paper comes out of the box and grows: not for paid products. The product turns to clay, sinks back, and the lid closes.",
-   "open": {
-    "problem": "A team builds a product on a free AI model. Just before the first sale, somebody reads its license: it is not for paid products.",
-    "topic": "Open vs closed models",
-    "promise": "You compare the two kinds of models, you read a license, and you choose a model with a test of your own."
-   },
+   "title": "Pay, or download",
+   "beat": "QUESTION",
+   "shows": "3D",
+   "picture": "Kate at her desk. At the right the tool with a dispute, then the two ways, then the three rules that can break.",
    "lines": [
-    "Your team finds an AI model on the internet. It is free, and everybody can download it.",
-    "You build a product on it for three months, and the first customer wants to buy it.",
-    "Then somebody reads the license of the model, the text with its rules.",
-    "One line says: not for paid products. So you cannot sell it.",
-    "You can download it for free, but you may not use it in any way you like.",
-    "You need to know open and closed models: who holds the model, and what you may do with it.",
-    "In this video, you compare the two kinds, you read a license, and you choose with your own test."
+    "Kate builds a tool that sums up card disputes for the support agents of her company.",
+    "The tool needs a language model, and she can get one in two ways.",
+    "She can pay a vendor for each call.",
+    "Or she can download a model for free, and run it on her own laptop.",
+    "The free model sounds like the easy choice.",
+    "But a wrong choice can break a rule on customer data, a license, or her budget.",
+    "So how does Kate decide?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "A tool for card disputes",
-   "picture": "Kate, the issue on GitHub with the task, and two ways to get a model: call a vendor, or download a file.",
+   "title": "Two kinds of models",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Above: her text goes to the servers of the vendor and a summary comes back. Below: a file of numbers comes onto her laptop.",
    "lines": [
-    "Kate is a developer, and she does not want such a surprise.",
-    "Her support team needs a tool. It reads the notes of a card dispute and writes a short summary.",
-    "The notes have the names of customers.",
-    "For this, she needs a language model, and she has two ways.",
-    "She can send each text to a company, a vendor, and pay for each call.",
-    "Or she can download a model for free, and run it on a computer of her own."
+    "The first kind is a closed model.",
+    "It stays on the servers of the vendor.",
+    "Kate sends her text to the vendor's API, and a summary comes back.",
+    "Claude is a model of this kind.",
+    "The second kind has open weights.",
+    "The weights are the numbers that a model learned in training.",
+    "Kate downloads them as one file.",
+    "A small open model holds about four billion of these numbers, and it fits on a laptop."
    ]
   },
   {
-   "title": "A taxi or a car of her own",
-   "picture": "A street with a taxi and a blue car. Kate can pay for each ride, or she holds the key and pays for the garage.",
+   "title": "The weights are enough",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Text becomes numbers, and the weights multiply them. Then a window with the network off and a reply.",
    "lines": [
-    "Kate has the same choice on her way to work.",
-    "She can call a taxi. She pays for each ride, and the driver knows where she goes.",
-    "Or she takes a car of her own. She holds the key, and nobody else knows the way.",
-    "But then she pays for the garage and the repairs.",
-    "And the papers of the car say what is allowed. With some cars, she may not take paid passengers."
+    "To answer a question, a program turns the text into numbers and multiplies them by the weights.",
+    "That program is free for everybody.",
+    "So only the weights matter.",
+    "You can test this on your own Mac.",
+    "Turn off the network, and ask your local model a question.",
+    "The reply still arrives.",
+    "Whoever holds the weights can run the model."
    ]
   },
   {
-   "title": "Each part gets its place",
-   "picture": "A table: the taxi is a closed model, her own car is a model with open weights, the key is the file with the weights, the papers are the license.",
+   "title": "A taxi or her own car",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A street. A taxi, Kate, and her own car. At the right the costs of each.",
    "lines": [
-    "Now put the real parts in their places.",
-    "The taxi is a closed model: it stays with the vendor, and Kate pays for each call.",
-    "Her own car is a model with open weights: she downloads it and runs it herself.",
-    "The key is the file with the weights, and the papers of the car are the license.",
-    "One thing is different: both cars bring her to work, but one model can be much weaker."
+    "Kate has the same choice each morning on her way to work.",
+    "She can call a taxi, and she pays for each ride.",
+    "The car belongs to the taxi company, and the company knows where she goes.",
+    "Or she can use a car of her own.",
+    "Then she holds the key, but she also pays for the garage and the repairs."
    ]
   },
   {
-   "title": "What you download",
-   "picture": "Left, the server of the vendor in a glass box: a text goes in, a summary comes out. Right, the laptop: a thick block with 4.5 billion numbers lands in it, the network cable falls away, and the answer still comes.",
+   "title": "Each part has its twin",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Five pairs: the car at the left, the model at the right.",
    "lines": [
-    "What is in this file? The weights: the numbers that the model learned in its training.",
-    "A small open model has about four billion of them, and it fits on a laptop.",
-    "To answer, a program such as Ollama turns your text into numbers, and uses the weights on them.",
-    "So if you have the weights, you can run the model.",
-    "Try it with a local model: turn off the network, and ask a question. The answer still comes.",
-    "With a closed model, only your text and the answer travel. The weights stay with the vendor."
+    "The taxi is the closed model: Kate pays for each call.",
+    "Her own car is the model with open weights.",
+    "The key is the file with the weights: the person who holds it can drive.",
+    "The papers of the car are the license, and they say what is allowed.",
+    "And nobody else sees her trips, as nobody else sees the data on her laptop."
    ]
   },
   {
    "title": "Free is not open source",
-   "picture": "Three thick blocks that open source asks for: weights, code, information about the training data. For most downloads, only the first one is there.",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A free file with a question mark. Then the list of the official definition: only the weights are there.",
    "lines": [
-    "Many people say open source for each model that they can download.",
-    "But the open source rule for AI asks for three things.",
-    "You get the weights, the code, and enough information about the training data to build it again.",
-    "Most free models give you only the weights.",
-    "This is like a program with no source code: you can run it, but you cannot build it.",
-    "So the right name is open weights. And what you may do with them is in the license."
+    "Kate finds a model that she can download for free.",
+    "Pause, and make a guess.",
+    "May she now put it in a product that she sells?",
+    "She does not know yet, because only the license decides that.",
+    "Many people call each free download open source.",
+    "But the official definition asks for more than weights.",
+    "It also asks for the code, and for enough detail about the training data.",
+    "That is why this course says open weights."
    ]
   },
   {
    "title": "Read the license",
-   "picture": "A table with three licenses and what each one asks for. Then the command that shows the license of a local model.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three sheets: Apache, Llama, and the ones with no paid product.",
    "lines": [
-    "The licenses are very different. Kate compares three of them.",
-    "Apache two point zero lets her change the model and sell a product. She must keep the notices.",
-    "The license of Llama four has more rules: the product must show the words, built with Llama.",
-    "And a very big company needs one more license from the maker.",
-    "Other models say: only for research, or not for paid products.",
-    "So read the license before the first line of code, and not before the first sale."
+    "The licenses differ a lot.",
+    "Apache two point zero is a permissive license.",
+    "Kate may change the model and sell a product with it, if she keeps the notices.",
+    "The Llama four license adds rules.",
+    "Her product must show the words \"Built with Llama\".",
+    "A very large company also needs a separate license from Meta.",
+    "And some other models do not allow a paid product at all.",
+    "Read the license of each model before you write the first line of code."
    ]
   },
   {
-   "title": "How good is an open model?",
-   "picture": "Two solid bars on a time line: the best closed model and the best open model, four months behind. Then the average splits into tasks: short summaries equal, long texts and agents weaker.",
+   "title": "Four months behind",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two lines over the time. The open line reaches the same height four months later.",
    "lines": [
-    "How much quality does Kate lose with an open model?",
-    "A research group with the name Epoch AI measured this in May of twenty twenty-six.",
+    "Now Kate asks how much quality she gives up with an open model.",
+    "A research group, Epoch AI, measured the gap in May twenty twenty-six.",
     "On average, the best open models were about four months behind the best closed ones.",
-    "But an average hides weak points, such as very long texts, and agents with many steps.",
-    "For a small and clear task, such as a short summary, the difference is often small.",
-    "Nobody can tell Kate the answer for her own task. Only a test can."
+    "So the best open model scores about where the best closed model scored four months earlier."
    ]
   },
   {
-   "title": "Where do the texts go?",
-   "picture": "Two paths of one note with a name. One path leaves the company and goes to the server of the vendor. The other one ends at a computer inside.",
+   "title": "An average hides things",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two weak spots and one narrow job. The hint of the leaderboard beside her own test cases.",
    "lines": [
-    "The next question is about the data. Follow one note with the name of a customer.",
-    "With a closed model, the note usually leaves the company. Then the rules of the vendor count.",
-    "Many vendors do not train on it, but they can keep it for some weeks.",
-    "With a local model, the note stays on a computer of the company.",
-    "So ask the person who is responsible for data, before you send the first real text."
+    "But an average hides weak spots.",
+    "Open models are weaker on very long texts.",
+    "They are also weaker in agents, where the model must remember what matters over many steps.",
+    "For a narrow job with a clear scope, the gap often does not matter.",
+    "Kate's summaries of disputes can be such a job.",
+    "No leaderboard can tell her that.",
+    "An average is only a hint.",
+    "Your own test cases decide."
    ]
   },
   {
-   "title": "Where the costs meet",
-   "picture": "A chart. The line of the vendor goes up with each message, the line of the rented computer is flat. They meet at about three million messages a month.",
+   "title": "Where does the data go?",
+   "beat": "SHOW",
+   "shows": "3D",
+   "picture": "Kate's room with a line around it. The notes stay inside, or they go to the vendor.",
    "lines": [
-    "The third question is money. With a closed model, the bill grows with each message.",
-    "A rented computer for a model costs the same each month, for one message or for a million.",
-    "Our example: one dollar for a million tokens, or two dollars an hour for the computer.",
-    "Then the two lines meet at about three million messages a month.",
-    "Below this point, the vendor is cheaper.",
-    "Above it, your own server can be cheaper. But somebody must take care of it, also at night."
+    "Quality is one part of the choice.",
+    "Three more questions decide most real cases.",
+    "First, where does the data go?",
+    "With a local model, nothing leaves the machine.",
+    "With a closed model, the vendor processes each prompt under its own terms."
+   ]
+  },
+  {
+   "title": "The two costs meet",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A chart: the bill of the vendor grows, the rented GPU stays flat. They meet at three million messages.",
+   "lines": [
+    "Second, how does the cost grow?",
+    "The bill of a vendor grows with each message.",
+    "A rented GPU costs the same for one message or for millions.",
+    "With the example prices of the page, the two costs meet at about three million messages a month.",
+    "With fewer messages, the vendor is cheaper.",
+    "With more, your own server can win, but somebody must keep that server healthy."
    ]
   },
   {
    "title": "Who can take it away?",
-   "picture": "A calendar with the end of a service. The glass box of the vendor closes and goes away. The block with the weights stays.",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "A time line with the end of a service. The file on her laptop goes on.",
    "lines": [
-    "The last question is about the future. Can somebody take the model away from you?",
-    "A vendor can stop a model or a service, and then you must move.",
-    "OpenAI stopped its service to train your own version of a model in December of twenty twenty-six.",
-    "Weights that you have on your disk stay there, and they do not change.",
-    "But nobody repairs them for you. A better model is a new download and a new test."
+    "Third, who can take the model away?",
+    "Open AI had a service that trained its models on your examples.",
+    "It closed in December twenty twenty-six.",
+    "Teams that built on it must move.",
+    "Nobody can withdraw weights that you hold."
    ]
   },
   {
-   "title": "The full job: rules first",
-   "picture": "The list of the job with four questions, the terminal with the license of the local model, and the rule for the data.",
+   "title": "Thirty cases for two models",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two fields with thirty squares: twenty-eight and twenty-six pass.",
    "lines": [
-    "Back to the tool for disputes. Kate asks the hard questions first: they can stop everything.",
-    "Question one: may the notes leave the company? The rule of this company is: only with a contract.",
-    "Question two: may she use the open model in this tool? She asks the terminal for its license.",
-    "It is Apache two point zero, so the answer is yes.",
-    "Now she knows: a closed model needs a contract first, and the open one can start today."
+    "Now Kate can choose.",
+    "She takes thirty past cases, and she sends the same cases through both models.",
+    "The numbers of this example are made up.",
+    "The closed model passes twenty-eight cases, and the open model passes twenty-six.",
+    "So the closed model wins by two."
    ]
   },
   {
-   "title": "The full job: thirty old cases",
-   "picture": "The terminal with the result of thirty cases for two models, and one case with its checklist.",
+   "title": "The data has the last word",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "The verdict turns to the open model. Then the list for your own task.",
    "lines": [
-    "Question three: is the open model good enough for these summaries?",
-    "Kate takes thirty old cases, with invented names.",
-    "For each one, she writes down what a good summary must have.",
-    "It must have the amount, the date, and the wish of the customer.",
-    "Then she sends the same thirty cases to both models.",
-    "The closed model is right in twenty-eight cases, and the open one in twenty-six.",
-    "The two are close, and with the open one, the data stays inside. Her team says yes to it."
+    "But Kate starts with the open model.",
+    "The dispute notes hold customer names, and no other company may see them without a contract.",
+    "The rule on data has the last word.",
+    "Do the same with your own task.",
+    "Take twenty to fifty real cases.",
+    "Compare the right answers, the seconds and the cost.",
+    "Then add the work that no test shows: the hosting, the night calls and the license review."
    ]
   },
   {
-   "title": "The full job: one setting",
-   "picture": "The code with one setting for the provider, the pull request with four lines, and the approval.",
+   "title": "A switch is one setting",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The code with one setting. The arrow moves from one model to the other.",
    "lines": [
-    "Question four: what if she wants to change the model later?",
-    "Kate does not write the name of a vendor into each file. All calls go through one function.",
-    "One setting says which model answers. A change is one line, and then the thirty cases run again.",
-    "In the pull request, she writes the data rule, the license, the two results, and the cost.",
-    "A teammate says yes. The tool goes live, with the open model on a server of the company."
+    "Also keep your code free of any one vendor.",
+    "Then a later switch is only a change of a setting."
    ]
   },
   {
-   "title": "Which kind, and when?",
-   "picture": "Four cases with their answers.",
+   "title": "Four things to remember",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The answer, the four rules, and the next action beside Kate.",
    "lines": [
-    "Which kind of model do you take? Look at your task.",
-    "You need the best quality, for example for an agent with many steps? Start with a closed model.",
-    "Your texts must stay inside? Take an open model on your own computer.",
-    "You have a small and clear task with millions of messages? Test an open model.",
-    "You do not know yet? Start with the one that you can use today, and keep the change easy."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns, each rule with its reason.",
-   "lines": [
-    "A few rules keep the choice safe.",
-    "Read the license first, because one line can stop your product.",
-    "Test with your own cases, because an average does not know your task.",
-    "Keep the model behind one setting, because better models come often.",
-    "Do not choose only from a public list, because the first place can still fail on your texts.",
-    "Do not say that an open model costs nothing, because the computer and the work cost money.",
-    "Do not send real names to a vendor before somebody says yes."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The gift box again, with the license on top. The model and the product stand, and the paper has a tick. Below: what to do now.",
-   "lines": [
-    "Look at the whole picture one more time.",
-    "A closed model stays with the vendor: you pay for each call, and the text leaves your company.",
-    "Open weights are a file that you hold: the text stays, and you do the work.",
-    "The license, the data, the cost and the future decide first. Then your own test decides.",
-    "Now take a model on your computer, and read its license in the terminal.",
-    "Then write one line: may you sell a product with it?"
+    "How does Kate decide?",
+    "She starts with the rules on her data, and she tests both models on her own cases.",
+    "Remember four things.",
+    "Whoever holds the weights can run the model.",
+    "The license says what is allowed.",
+    "An average gap does not tell you about your task.",
+    "And nobody can withdraw weights that you hold.",
+    "Now go to the task on the page.",
+    "Add seven tickets to the test, with two that are hard to label, and compare two models."
    ]
   }
  ]

@@ -1,204 +1,219 @@
 # Repair only the failed branch: storyboard
 
-**Claim:** Split a long task by what each part reads, save each result under a key, and run only the failed part again. But give each copy and each sum to code first.
+**Claim:** Split a long answer into parts, run only the failed part again, and give each copy and each sum to code.
 
-**The idea:** An app writes eleven fields again because one fee is wrong. Mia splits the report into four parts with keys, so only the failed branch runs again. The number of solved runs falls from 29 to 5, because a small model cannot keep three numbers right. She gives facts and money to code, and the graph solves 29 again for a fifth of the tokens. Then she tests what really saved the money. The restaurant comes one time, in steps 3 and 4.
+**The idea:** Mia's app writes a whole report again for one wrong fee. In a restaurant, only the steak goes back to the kitchen, and the salad stays on the table. So she splits the report into four parts, and each part has a key. But now the model gets the sums wrong, and the graph solves fewer cases. In the restaurant, the till adds up the bill. In the app, code does it.
 
 | Real thing | In the story |
 |---|---|
-| The waiter | The model |
-| The steak that comes back | The part that failed |
-| The salad on the table | The saved result |
-| The till | Code |
+| The plan and the letter: the work of the model | The waiter with the order |
+| The money part in code | The till |
+| The part with the fault | The steak that goes back |
+| The saved result under its key | The salad on the table |
+| A fault in the plan | A wrong order: all of it again |
 
 ## Where the comparison stops
 
-1. A cook sees if a dish is good. The app sees only what its checks look for. Step 4 says it.
-2. All numbers are real runs of the lab with a small local model, 36 runs for each setup. The restaurant is an example.
+1. A cook sees that a dish is the same as before. The graph sees only that the text of the prompt is the same.
+2. The keys, the two versions of the line and the tokens have no partner in the restaurant. They are flat.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One wrong fee, and all of it again |  | 34 s |
-| 2 | What one repair costs |  | 29 s |
-| 3 | One steak goes back |  | 23 s |
-| 4 | Steak, salad and till |  | 24 s |
-| 5 | Four parts, and who reads whom |  | 27 s |
-| 6 | A key for each part |  | 28 s |
-| 7 | Only the failed branch runs |  | 24 s |
-| 8 | Then only five are solved |  | 20 s |
-| 9 | Three numbers at one time |  | 29 s |
-| 10 | A few words, sixteen runs |  | 25 s |
-| 11 | Give the sum to code |  | 29 s |
-| 12 | Twenty-nine again, for a fifth |  | 25 s |
-| 13 | What made it cheap? |  | 35 s |
-| 14 | When do you split a task? |  | 29 s |
-| 15 | Dos and don’ts |  | 46 s |
-| 16 | The whole picture, and your turn |  | 26 s |
+| 1 | One wrong fee | Flat | 27 s |
+| 2 | One steak goes back | 3D | 25 s |
+| 3 | Four parts | Flat | 25 s |
+| 4 | Who reads from whom | Flat | 20 s |
+| 5 | A key for each part | Flat | 27 s |
+| 6 | Only the failed branch | Flat | 27 s |
+| 7 | The salad stays | 3D and flat | 23 s |
+| 8 | Five of thirty-six | Flat | 20 s |
+| 9 | Three numbers at one time | Flat | 27 s |
+| 10 | A few words, sixteen runs | Flat | 23 s |
+| 11 | The till does the sum | 3D | 21 s |
+| 12 | Two parts in code | Flat | 23 s |
+| 13 | Twenty-nine again | Flat | 25 s |
+| 14 | Who made it cheap? | Flat | 23 s |
+| 15 | The place of the fault | Flat | 24 s |
+| 16 | What Mia takes with her | Flat | 26 s |
 
-Total: about 7:35.
+Total: about 6:26.
 
-### 1. One wrong fee, and all of it again
+### 1. One wrong fee
 
-**Picture:** A customer waits for a letter. The report is one thick block with a wrong fee, and it falls apart and is built again, six times. Then the block splits into four parts, and only one of them goes out and comes back.
+**Picture:** Mia and the report with eleven fields. One fee is wrong, and all eleven fields are written again.
 
-1. The bank sent a payment back. The customer asks your app: what must I pay now?
-2. The app writes a report with eleven fields, and one of them is wrong: a fee.
-3. So an AI model writes all eleven fields again, and then again. The customer waits.
-4. For this report, it needs six calls. Most of the fields were right from the start.
-5. Why not repair only the wrong part? This idea is good, and it also has a trap.
-6. In this video, you split such a task, repair only what failed, and take sums away from the model.
+1. Mia has an app that writes a report about a bill payment that came back.
+2. The report has eleven fields, with the fees, the total and a letter.
+3. A checker reads each field, and it finds one wrong fee.
+4. So the model writes the whole report again.
+5. This loop is good: it solves twenty-nine of thirty-six runs.
+6. But it writes everything again, only for one number.
+7. Can it write less?
 
-### 2. What one repair costs
+### 2. One steak goes back
 
-**Picture:** The terminal with the run of the loop: calls and tokens, and the eleven fields in three groups.
+**Picture:** A restaurant: the waiter with Mia at the table, the kitchen, and the till. The steak goes back, and the salad stays.
 
-1. Mia is the developer of this app. She looks at one case.
-2. A checker in code compares the report with the rules of the bank, and it names each fault.
-3. But then the model gets the whole conversation again, and it writes the whole report.
-4. For this case, that is six calls and eight thousand tokens, the pieces of text that you pay for.
-5. In twenty-nine of thirty-six test runs, no fault is left at the end. This is good, but expensive.
+1. Mia knows a better way from a restaurant.
+2. The waiter listens to her, and he writes down her order.
+3. The kitchen makes a steak and a salad.
+4. The till adds up the bill, and nobody does the sum in his head.
+5. Then the steak comes back, because it is not done.
+6. The kitchen makes only the steak again, and the salad stays on the table.
 
-### 3. One steak goes back
+### 3. Four parts
 
-**Picture:** The restaurant: the waiter with the order, the kitchen with a steak and a salad, the till with the bill.
+**Picture:** The data at the left, and four parts that come one by one, with what each one writes.
 
-1. Mia knows a better way from a restaurant. The kitchen makes a steak and a salad for her.
-2. The steak comes back, because it is not done. The kitchen makes only the steak again.
-3. The salad stays on the table. Nobody makes it a second time.
-4. At the end, the till adds up the bill. Nobody asks the waiter to do this sum in his head.
+1. Mia splits the report in the same way.
+2. First, code reads the data: the payment, the bill, the accounts and the rules.
+3. Then the model writes four parts, with one small prompt for each.
+4. The first part copies the facts, and the second one is the plan.
+5. The third part is the money: two fees and a total.
+6. The fourth part is the letter to the customer.
 
-### 4. Steak, salad and till
+### 4. Who reads from whom
 
-**Picture:** Four rows: waiter and model, steak and failed part, salad and saved result, till and code.
+**Picture:** The graph with its arrows, and the list of the checker with one field that belongs to the money.
 
-1. The waiter is the model. It reads a message, and it writes a letter.
-2. The steak is the part that failed.
-3. The salad is a result that you saved on the disk.
-4. The till is code. A sum has one right answer, so nobody must guess it.
-5. One thing is different. A cook sees if a dish is good. An app sees only what its checks test.
+1. Facts and plan need only the data.
+2. The money needs the plan, because a late payment costs more.
+3. The letter reads all three parts.
+4. These arrows make a graph.
+5. The checker gives a list of faults, and each fault names one field.
+6. So code knows which part failed.
 
-### 5. Four parts, and who reads whom
+### 5. A key for each part
 
-**Picture:** The graph in 3D: facts and plan at the left, money in the middle, letter at the right, with their arrows.
+**Picture:** A prompt becomes a key. The key opens the saved result, or the model runs.
 
-1. Mia cuts the report into four parts. Each part has a small prompt, with only the data it needs.
-2. The facts copy the payment and the bill. The plan decides what to do, and on which day.
-3. The money needs the plan, because a late day costs a fee.
-4. The letter to the customer reads all three. These arrows make a graph.
-5. Each field belongs to one part. So a wrong field tells you which part failed.
+1. How does the graph know which part it must write again?
+2. Each part has a key, a short code that a program makes from its full prompt.
+3. The result of the part is saved under this key.
+4. Before each call, the graph looks for the key.
+5. If the key is there, the graph takes the saved result, and the model does not run.
+6. If the prompt changes, the key changes, and the part runs again.
 
-### 6. A key for each part
+### 6. Only the failed branch
 
-**Picture:** The editor with the key: a hash of the prompt. Two shelves: a key that is there, and a new key.
+**Picture:** A table with the four parts and two rounds. In the second round, only the money and the letter run.
 
-1. How does the app know which part it must write again? Each part gets a key.
-2. The key is a short code, made from the full prompt of this part and the name of the model.
-3. The result is saved under this key. Before each call, the app looks for the key.
-4. The key is there? Then it takes the saved result, and no model runs.
-5. The prompt changed? Then the key is new, and the part runs again.
+1. Now look at one case.
+2. In the first round, the model writes all four parts, and two fields are wrong.
+3. Both of them are in the money part.
+4. The graph puts the fault into the prompt of that part.
+5. So the money gets a new key, and it runs again.
+6. The letter reads the money, so it runs again too.
+7. Facts and plan keep their keys, and they cost nothing.
 
-### 7. Only the failed branch runs
+### 7. The salad stays
 
-**Picture:** The same graph: money turns to clay, runs again, and the letter runs after it. Facts and plan stay.
+**Picture:** The objects of the restaurant above, the parts of the graph below. Each pair comes at its word.
 
-1. Now one round of a real case. The model writes all four parts, and the fee is wrong.
-2. The fault belongs to the money. The app puts it into the prompt of this part.
-3. So the money has a new key, and it runs again.
-4. The letter reads the money, so it runs again too.
-5. The facts and the plan keep their keys. They cost nothing.
+1. Back in the restaurant, the salad on the table is the saved result.
+2. The steak is the part with the fault.
+3. But if the waiter wrote down the wrong order, the kitchen makes all of it again.
+4. That is a fault in the plan.
+5. The saved results also help after a crash.
+6. The graph takes them, and it goes on.
 
-### 8. Then only five are solved
+### 8. Five of thirty-six
 
-**Picture:** Two bars: 29 of 36 for the loop, 5 of 36 for the graph.
+**Picture:** Two rows with thirty-six runs each: the loop, and then the graph.
 
-1. A smaller prompt, less work: this must be better. Mia runs her thirty-six tests again.
-2. The loop solved twenty-nine. The graph solves five.
-3. The checker stops each wrong report that its rules can see. But thirty-one customers get nothing.
-4. The model is the same, and the rules are the same. So what is wrong?
+1. Does the graph solve more cases than the loop?
+2. The model is the same, and each prompt is smaller.
+3. Pause, and make a guess.
+4. The loop solves twenty-nine of thirty-six runs.
+5. The graph solves only five.
+6. It sends no wrong report out, but thirty-one runs stop with an open fault.
 
 ### 9. Three numbers at one time
 
-**Picture:** The sum 107.10 + 25 + 30 = 162.10, and what the model wrote.
+**Picture:** A receipt with the right numbers, and beside it the numbers of the model.
 
-1. The money part is the reason. It has three numbers, and all of them must be right.
-2. The payment, a fee for the return, and a fee for the late day make the total.
-3. In one case, the model gets the total right. But the return fee is zero, and not twenty-five.
-4. In the next case, it repairs one fee, and it breaks the other one.
-5. A model writes the most probable text. So one number can be right, and the next one wrong.
+1. The reason is the money part.
+2. Its three numbers must be right at the same time.
+3. The payment is one hundred seven dollars and ten cents.
+4. The two fees are twenty-five and thirty dollars.
+5. So the total is one hundred sixty-two dollars and ten cents.
+6. The model gets the total right, but it writes zero for the first fee.
+7. In other runs, it corrects one fee and breaks the other one.
 
 ### 10. A few words, sixteen runs
 
-**Picture:** Two versions of one line in the prompt, and their results: 21 and 5.
+**Picture:** Two versions of one line of the prompt, each with its bar of solved runs.
 
-1. Is the prompt bad? Mia changes one line: the sentence that names the fault.
-2. One says: now zero, right twenty-five. The other one says: zero is wrong, right twenty-five.
-3. The first version solves five runs. The other one solves twenty-one.
-4. A few words move the result by sixteen runs. You cannot build on this.
-5. If a sum depends on the words of your prompt, the sum is in the wrong place.
+1. Perhaps the prompt is bad.
+2. Mia changes one line, the line that names the fault.
+3. Both versions give the right number.
+4. With the first version, the graph solves twenty-one runs, and with the second one only five.
+5. A few other words move the result by sixteen runs.
+6. A sum must not depend on the words of a prompt.
 
-### 11. Give the sum to code
+### 11. The till does the sum
 
-**Picture:** The editor with the function: two lines for the fee and the total.
+**Picture:** The restaurant again: the waiter with his words, and the till with the bill. The model and the code stand below them.
 
-1. Who can add three numbers? Code can. If the rule in it is right, the sum is right each time.
-2. Mia takes two of the four parts away from the model.
-3. The facts are only a copy. The money is two lines: is the day late, and what is the total?
-4. The plan and the letter stay with the model, because they need language.
-5. This is the split for each AI task. Words go to the model, and rules and sums go to code.
+1. Who can keep three numbers right?
+2. In the restaurant, nobody asks the waiter to add up the bill.
+3. The till does it, and it is right each time.
+4. In the app, the till is code.
+5. The waiter keeps the work with words.
+6. That is the model, with the plan and the letter.
 
-### 12. Twenty-nine again, for a fifth
+### 12. Two parts in code
 
-**Picture:** A table: loop, graph with four model parts, graph with code. Solved runs and tokens.
+**Picture:** The two lines of Python, and the four parts with their new owner.
 
-1. Now the graph solves twenty-nine of thirty-six again, as many as the loop.
-2. But it needs only about one fifth of the tokens.
-3. And now the words of the fault line do not matter: both versions solve twenty-nine.
-4. Seven runs still stop. There the customer must add an account first, and the small plan misses it.
-5. No repair helps there. The plan itself is too hard for this model.
+1. Code copies the facts, because a copy has one right answer.
+2. Code also works out the money, with two short lines.
+3. The return costs twenty-five dollars.
+4. The late fee is thirty, if the pay date is after the due date.
+5. Then the code adds up the total.
+6. The model still reads the message, makes the plan and writes the letter.
 
-### 13. What made it cheap?
+### 13. Twenty-nine again
 
-**Picture:** The graph with the fault at the start, and with the fault at the end: how much runs again.
+**Picture:** The solved runs and the tokens of the loop and of the graph with code, side by side.
 
-1. Was it the repair of only one part? Mia tests this too. She lets all model parts run again.
-2. The result is nearly the same. In the solved runs, both ways use one hundred calls.
-3. The reason is the place of the fault. With sums in code, it was in the plan, at the start.
-4. After a new plan, the money and the letter must run again in any case.
-5. A fault at the end is cheap to repair. A fault at the start costs nearly everything.
-6. So the clever repair saved nearly nothing here. The small prompts and the code did it.
+1. Now the same graph solves twenty-nine of thirty-six runs, as many as the loop.
+2. It uses about one fifth of the tokens, the small pieces of text that a model reads and writes.
+3. And the words of that one line do not matter any more.
+4. Seven runs still stop.
+5. In most of them, the customer must add an account first, and the small model does not see it.
 
-### 14. When do you split a task?
+### 14. Who made it cheap?
 
-**Picture:** Three questions with their answers: one short answer, a report with parts, a run of many minutes.
+**Picture:** Two repairs side by side: only the failed branch, and all the parts. The same number of calls.
 
-1. Must you cut each AI task into parts? No. Each part is more code to look after.
-2. Does the model write one short answer? Then write it again. This is simple and cheap.
-3. Is it a long report, and the parts read different data? Then split it by what they read.
-4. Does a run take many minutes? Then the saved parts on the disk also help after a crash.
-5. And in each case, take the copies and the sums out first. This helps the most.
+1. The graph is cheap now.
+2. But did the repair of only one part make it cheap?
+3. Mia tests it: in each repair, all the parts of the model run again.
+4. It solves the same number of runs.
+5. In the runs that both ways solved, both used exactly one hundred calls.
+6. So the small prompts and the code made it cheap.
 
-### 15. Dos and don’ts
+### 15. The place of the fault
 
-**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
+**Picture:** The graph two times: a fault at the start, and a fault at the end.
 
-1. Four things to do, and four things to leave out.
-2. Do split a task by what each part reads. Then you know what must run again.
-3. Do put the full prompt and the model into the key. Else an old result comes back.
-4. Do give each copy and each sum to code. It costs nearly nothing, and you can test it.
-5. Do look where your runs fail, before you build a repair.
-6. Do not change words in the prompt until a sum is right. The next change breaks it.
-7. Do not send only the fault back. The model also needs its last version.
-8. Do not repair without an end. Stop when the number of faults does not fall.
-9. Do not believe that a clever repair saves money. Measure it with and without.
+1. Why did the repair save nothing?
+2. When a part failed, it was the plan.
+3. The plan is at the start, so the money and the letter must run again anyway.
+4. A fault near the end is different.
+5. If only the letter is wrong, one call repairs it, and not four.
+6. So look where your runs fail, before you build a repair for one part.
 
-### 16. The whole picture, and your turn
+### 16. What Mia takes with her
 
-**Picture:** The graph with code for facts and money, and the model for plan and letter. Two things to do.
+**Picture:** The graph one more time, with four rules and the task.
 
-1. Now the whole picture. Code reads the data, copies the facts and does the sum.
-2. The model makes the plan and writes the letter. The checker names each fault.
-3. Only the failed part runs again, and the parts that read it.
-4. Now it is your turn. Take one prompt in your project that asks for several things.
-5. Which of them is only a copy or a sum? Take it out of the prompt today.
+1. Can the app write less for one wrong fee?
+2. Yes, if you split the report into parts, by what each part reads.
+3. Give each part a key, so that a good result stays.
+4. Give each copy and each sum to code.
+5. And measure where the faults are, before you promise that it saves money.
+6. Now go to the task on the page: change one line of the prompt, and measure again.

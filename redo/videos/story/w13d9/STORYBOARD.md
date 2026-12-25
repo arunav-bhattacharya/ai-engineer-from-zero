@@ -1,216 +1,231 @@
 # Protect the hosted helper: storyboard
 
-**Claim:** Check the token, find the user in your own table, and check a rule before each action.
+**Claim:** A login says who a person is: check the token, find the user in your own table, and check a rule before each action.
 
-**The idea:** Another user says yes, and your money leaves, because the helper knows only one shared passcode. An office with one door code has the same problem, and it needs badges, a list and a rule for each door. Zoe builds the same into her helper, and she runs ten attacks against both versions.
+**The idea:** Two testers share one passcode, so the helper sees one user, and Bob can pay with the money of Alice. An office building with one door code has the same problem. A front desk, a badge for each person, a list and a rule for each door repair it. The helper gets the same four parts.
 
 | Real thing | In the story |
 |---|---|
-| One passcode for all | One code for the door |
-| The token | The badge |
-| The table of users | The list of the house |
-| A rule for each action | The rule of a door |
-| A new sign-in for a payment | The badge again at the money room |
+| The shared passcode | The door code |
+| The ID token | The badge |
+| The sign-in service | The badge office |
+| The table of people | The list at the front desk |
+| A user number in the request | A name on a slip of paper |
+| A rule for an action | The rule of a door |
+| A fresh sign-in for a payment | The badge again at the vault |
 
 ## Where the comparison stops
 
-1. A badge is a card in one pocket. A token is text, and a thief can copy it. So it must end soon.
+1. A badge is a card in a pocket. A token is text, and a thief can copy it, so it must end soon.
+2. A guard can know a face. The helper sees only the token, so the checks must be complete.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong person says yes |  | 37 s |
-| 2 | One passcode, one user |  | 24 s |
-| 3 | One code for the door |  | 13 s |
-| 4 | A badge, a list, a rule |  | 22 s |
-| 5 | Each part has its place |  | 26 s |
-| 6 | What is in a token? |  | 27 s |
-| 7 | Anybody can write a body |  | 25 s |
-| 8 | The full job: check the token |  | 31 s |
-| 9 | The full job: find the user |  | 34 s |
-| 10 | A rule for each action |  | 31 s |
-| 11 | A new sign-in for money |  | 24 s |
-| 12 | The full job: attack both versions |  | 26 s |
-| 13 | The full job: restart, and a second yes |  | 26 s |
-| 14 | What your computer cannot prove |  | 30 s |
-| 15 | How much do you need? |  | 25 s |
-| 16 | Dos and don'ts |  | 31 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | One link, two testers | Flat | 24 s |
+| 2 | The helper sees one user | Flat | 27 s |
+| 3 | The office with one door code | 3D | 27 s |
+| 4 | A signed note for each person | Flat | 29 s |
+| 5 | Anybody can write a token | Flat | 27 s |
+| 6 | The desk checks the badge | 3D | 27 s |
+| 7 | Five checks in a fixed order | Flat | 29 s |
+| 8 | From the token to a user | Flat | 30 s |
+| 9 | The list at the front desk | 3D | 32 s |
+| 10 | A false number in the request | Flat | 26 s |
+| 11 | A rule for each action | Flat | 33 s |
+| 12 | The lab and the vault | 3D | 29 s |
+| 13 | A fresh sign-in for money | Flat | 27 s |
+| 14 | After a restart | Flat | 26 s |
+| 15 | What only the host can prove | Flat | 32 s |
+| 16 | Who asks, and who can pay | Flat | 32 s |
 
-Total: about 7:42.
+Total: about 7:35.
 
-### 1. The wrong person says yes
+### 1. One link, two testers
 
-**Picture:** A request block: Pay $235.07, waits for Alice. A block Yes, from Bob slides in, and the request turns to clay: Paid. Alice looks at the phone.
+**Picture:** Two chat windows, Alice and Bob, with the same passcode. Alice asks for a payment, Bob sends the yes, and the money leaves.
 
-1. Your bill app has an AI helper. It asks for your yes before it pays.
-2. It wants to pay two hundred and thirty-five dollars, and you need time to think about it.
-3. A minute later, the money is gone. You did not say yes.
-4. Another user said it, and the helper took this yes for your payment.
-5. For the helper, both of you are the same person, because all users share one passcode.
-6. The cure is access control: know who asks, and check what this person can do.
-7. You see how to check a sign-in, how to find the user, and which rule comes before each action.
+1. Zoe gives the link of her helper to two testers, Alice and Bob.
+2. Both of them type the same passcode to get in.
+3. Alice asks the helper to pay a bill.
+4. The helper makes a request, and the request waits for a yes.
+5. Now Bob sends the yes, and the money of Alice leaves.
+6. Why does the helper let him do this?
 
-### 2. One passcode, one user
+### 2. The helper sees one user
 
-**Picture:** The server of Zoe with one passcode. Two testers go in, and both get the same user number in the code.
+**Picture:** Two people go through one passcode, and one user number comes out. The check of the owner always says yes.
 
-1. Zoe builds this helper, and it runs on a server.
-2. She gives the link to two testers, Alice and Bob, and both get the same passcode.
-3. The passcode has one job: it keeps strangers out.
-4. But after it, the code gives each request the same user number.
-5. The helper does check the owner of a payment. But it knows only one user, so the check says yes.
+1. The helper runs on a server, and one shared passcode protects it.
+2. The passcode has one job: it keeps strangers out.
+3. But after the passcode, each request gets the same user number.
+4. So Alice and Bob look like one person to the helper.
+5. The helper does check the owner of each request.
+6. The check always says yes, because only one owner exists.
+7. A passcode that people share is not a login.
 
-### 3. One code for the door
+### 3. The office with one door code
 
-**Picture:** The hall of an office. Alice and Bob type the same code, and the door opens for both.
+**Picture:** The hall of an office building with a keypad at the door. Then a front desk and a badge for each person.
 
-1. Think of an office with one code for the door.
-2. Alice has the code, and Bob has it too.
-3. The door opens for both, and inside, nobody knows who is who.
+1. Think of an office building with one door code.
+2. Alice knows the code, and Bob knows it too.
+3. The door opens for each person who types it.
+4. Inside, nobody asks who they are.
+5. So the building gets a front desk, and a badge for each person.
+6. Bob shows his badge, and now the desk knows that he is Bob.
+7. The helper needs the same: one badge for each person.
 
-### 4. A badge, a list, a rule
+### 4. A signed note for each person
 
-**Picture:** The same hall with a front desk. The guard reads the badge of Bob, looks into a list, and one door stays closed.
+**Picture:** The sign-in service writes a token. The token opens into header, body and signature, and the body shows four claims.
 
-1. So the office gets a front desk, and each person gets a badge.
-2. The guard checks the badge first: is it real, is it for this house, and is it still good?
-3. Then the guard looks for its number in a list of the house.
-4. And each door has a rule. Bob can open the lab, but not the room with the money.
+1. Each tester now signs in at a separate sign-in service.
+2. The service writes a short text that says who signed in.
+3. This text is an ID token, and the browser sends it with each request.
+4. The token has three parts: a header, a body and a signature.
+5. The body says who made the token, for which person, for which app, and until when.
+6. Each of these facts is a claim.
+7. The signature proves that nobody changed the claims.
 
-### 5. Each part has its place
+### 5. Anybody can write a token
 
-**Picture:** Two columns: the office and the helper. Four rows come in one after the other.
+**Picture:** A false token written by hand goes to the first version of the helper. It pays.
 
-1. In the helper, the badge is a token: a short text that says who signed in.
-2. The list of the house is a small table with the users of the app.
-3. The rule of a door is a rule for each action.
-4. The room with the money is the payment, and it asks for a new sign-in.
-5. But one thing is different: a token is only text, so a thief can copy it.
+1. The first version of the helper opens the body and reads the person in it.
+2. An attacker writes a token by hand, with the number of Alice in it.
+3. What does the helper do?
+4. Pause, and make a guess.
+5. It pays, because it never looks at the signature.
+6. The body is only text, and anybody can write text.
+7. So the helper must check a token before it believes a claim.
 
-### 6. What is in a token?
+### 6. The desk checks the badge
 
-**Picture:** A token as three blocks in a row: header, body, signature. The body opens and shows five lines.
+**Picture:** The front desk with a large badge at the side: seal, badge office, building, date. A false badge stays outside.
 
-1. Each tester now signs in at a sign-in service. This is a separate program with one job.
-2. The service sends back a token, and the browser adds it to each request.
-3. A token has three parts. The header names the method, and the body has the facts.
-4. Who made it? For which person? For which app? And until when?
-5. The last part is the signature. Only the service can make it, and it fits only this body.
+1. The front desk has the same problem with a false badge.
+2. First, the desk looks at the seal on the badge.
+3. Then it looks for the badge office, because it trusts only one.
+4. Then it looks for the name of this building.
+5. Last, it reads the end date.
+6. If one check fails, the visitor stays outside.
+7. The badge is the token, and the badge office is the sign-in service.
 
-### 7. Anybody can write a body
+### 7. Five checks in a fixed order
 
-**Picture:** An attacker changes the body from Bob to Alice. The signature does not fit any more. One helper looks only at the body and pays, the other one refuses.
+**Picture:** A table of five checks fills row by row. Seven bad tokens stop at the checks.
 
-1. Zoe adds this sign-in. Her first try opens the body, and it reads the name.
-2. But the body is only text, and anybody can write text.
-3. Bob takes his own token, and he writes the number of Alice into the body.
-4. The first try believes it, and it pays.
-5. But the signature does not fit the new body. Code can see this with a key of the service.
+1. The helper makes five checks, always in the same order.
+2. First, the method of the signature: the app chooses it, never the token.
+3. Second, the signature, and third, the service that made the token.
+4. Fourth, the audience: a token for another app fails.
+5. Fifth, the end time, with thirty seconds of grace for clocks that differ.
+6. If one check fails, the helper stops, and nothing changes.
+7. Zoe sends seven bad tokens, and the helper refuses all seven.
 
-### 8. The full job: check the token
+### 8. From the token to a user
 
-**Picture:** The function verify in the editor with five checks. Below it the real test run: 7 passed.
+**Picture:** Two claims go into the table of the helper, and one user number comes out. An unknown person finds no row.
 
-1. So Zoe writes one function. It checks each token before the code reads the name.
-2. First the method of the signature: the app chooses it, and never the token. Then the signature.
-3. Then the service that made the token. Then the app, because a token can be for another app.
-4. At last, the end time, with thirty seconds more for clocks that are not exact.
-5. One check fails, and the request stops. No payment changes.
-6. Then she sends seven bad tokens to the helper, and all seven are refused.
+1. A good token names a person, but the helper has its own user numbers.
+2. So the helper keeps a small table of the people that it knows.
+3. The table takes two claims: the sign-in service, and the number of the person there.
+4. For these two, it gives one user of the helper.
+5. An email address is a bad key, because a new person can get an old address.
+6. A person who is not in the table gets no user, and the helper refuses.
 
-### 9. The full job: find the user
+### 9. The list at the front desk
 
-**Picture:** The table identities with two rows. A request comes in with a false user number, and the code does not read it.
+**Picture:** The desk reads the badge number and looks in its own list. The slip of paper with the name of Alice stays unread.
 
-1. A good token names a person at the sign-in service. The app has its own user numbers.
-2. So Zoe makes a small table. For a service and a person, it gives one user of the app.
-3. She does not use the email address, because the same address can later go to another person.
-4. Now Bob tries another way. With his own good token, he sends the user number of Alice.
-5. The first try reads this number, and it pays again.
-6. The new code never reads a user from the request. It asks only the token and the table.
+1. The front desk uses a list in the same way.
+2. Bob has a good badge, and the desk reads the number on it.
+3. It finds this number in its own list, next to the name of Bob.
+4. Now Bob says that he is Alice, and he writes her name on a slip of paper.
+5. The desk does not read the slip.
+6. It believes only the badge and its own list.
+7. The list is the table of the helper, and the slip is the text of a request.
 
-### 10. A rule for each action
+### 10. A false number in the request
 
-**Picture:** Three gates in a row: token, user, rule. The request of Bob passes two gates and stops at the third one.
+**Picture:** Bob adds the user number of Alice to his request. The first version pays, the repaired version sees Bob.
 
-1. Bob is signed in now, and his token is good. Can he approve the payment of Alice?
-2. The sign-in says only who he is. It does not say what he can do.
-3. So the code has one rule for each action. To approve a payment, the request must be your own.
-4. Bob is stopped, and the answer is: not your request.
-5. He tries a request that does not exist, and he gets the same answer. So he learns nothing.
-6. And an action without a rule is refused, too.
+1. Bob tries the same trick with the helper.
+2. He sends his own good token, but he adds the user number of Alice to the request.
+3. The first version reads this number, and the payment goes out.
+4. The repaired version never reads a user number from the request.
+5. The token and the table say that he is Bob.
+6. So the user comes from the token and the table, never from the request.
 
-### 11. A new sign-in for money
+### 11. A rule for each action
 
-**Picture:** A time line of 20 minutes. Alice can read her bills with the old sign-in, but the payment asks for a new one.
+**Picture:** The table of rules, one line for each action. Bob gets the same answer for a request of Alice and for one that does not exist.
 
-1. One more case. Alice signed in twenty minutes ago, and she left her laptop open.
-2. A stranger sits down and clicks yes for the payment.
-3. The token is good, and the request is her own. But the helper refuses.
-4. A payment needs a sign-in from the last five minutes.
-5. With the old sign-in, the stranger can only see the bills. After a new sign-in, Alice can pay.
+1. Bob has a good token, and he approves the payment of Alice.
+2. A login says who he is, but it does not say what he can do.
+3. So the helper has a table with one rule for each action.
+4. To approve a payment, you must own the request.
+5. Bob does not own it, and the answer is: not your request.
+6. He also tries a request that does not exist, and he gets the same answer.
+7. So Bob cannot learn which requests exist.
+8. An action without a rule is refused too.
 
-### 12. The full job: attack both versions
+### 12. The lab and the vault
 
-**Picture:** The terminal with ten cases: the first version with seven FAIL lines, and then the new version, 10 of 10.
+**Picture:** The hall with two doors: a lab and a vault. Bob gets into the lab only. Alice shows her badge again at the vault.
 
-1. Is the new code really better? Zoe wrote ten attacks as test cases.
-2. She runs them on her first try. Three cases hold, and seven fail.
-3. Each line shows what went wrong, for example a payment without a yes of its owner.
-4. Then she runs the same ten cases on the new code. All ten hold.
-5. And she keeps these cases, because each change of the code can open a gap again.
+1. In the building, each door has its own rule.
+2. The badge of Bob opens the lab, but it does not open the vault.
+3. Alice has the right to open the vault, but the vault asks for one more thing.
+4. The desk saw her badge in the morning, and that is too long ago.
+5. So she must show it again at the door of the vault.
+6. Each door is a rule of the helper, and the vault is a payment.
 
-### 13. The full job: restart, and a second yes
+### 13. A fresh sign-in for money
 
-**Picture:** The real output of the demo: Bob refused, Alice refused, then a restart, one payment, and a second yes that pays nothing.
+**Picture:** A time line of the sign-in of Alice with a window of five minutes. The path of each request in four steps.
 
-1. A payment that waits for a yes must live longer than the program.
-2. So Zoe keeps it in a file. She stops the helper, and starts it again.
-3. The payment of Alice still waits there. She says yes, and it goes out.
-4. Then the same yes comes a second time, and it pays nothing.
-5. The code writes each refusal into a log, with the user and the reason, but never with the token.
+1. Alice signed in twenty minutes ago, and she approves her own payment.
+2. The helper refuses, because money needs a sign-in from the last five minutes.
+3. She can still read her bills with the old sign-in.
+4. She signs in again, sends the yes, and the payment goes out.
+5. A thief who finds her open laptop cannot pay.
+6. Each request now takes the same path: check the token, find the user, check the rule, then act.
 
-### 14. What your computer cannot prove
+### 14. After a restart
 
-**Picture:** A list with two columns: tested on the Mac, and open until the host. Four open points.
+**Picture:** A request waits in a file while the program stops and starts again. One yes pays, the second yes pays nothing.
 
-1. All tests pass on the computer of Zoe. But some things exist only on the real host.
-2. The files of the program can disappear there when it stops.
-3. A real sign-in service changes its keys from time to time.
-4. And two copies of the helper can run at the same moment.
-5. Zoe writes each open point into a list, together with the test that will prove it.
-6. Such a list is a part of the work, and not a sign of bad work.
+1. A request must live longer than the program that made it.
+2. On her own computer, Zoe keeps the requests in one file.
+3. She stops the helper and starts it again, and the request is still there.
+4. Alice sends her yes, and the payment goes out.
+5. A second yes for the same request pays nothing.
+6. Each refusal goes into a log with the user and the reason, but never with the token.
 
-### 15. How much do you need?
+### 15. What only the host can prove
 
-**Picture:** A table with four cases and what is enough for each of them.
+**Picture:** Ten test cases for two versions. Then the list of open points, each with a test.
 
-1. How much of this does your app need?
-2. If you show a demo with false data to some friends, one passcode is enough.
-3. If each user has private data, you need a sign-in, a table of users, and rules.
-4. If an action moves money or deletes something, also ask for a new sign-in.
-5. And do not write a sign-in service yourself. Take a known one, and check its tokens.
+1. Zoe runs ten test cases against both versions of the helper.
+2. The first version holds three of them, and the repaired version holds all ten.
+3. She also repeats the old attack tests, because each request takes a new path.
+4. But a test on her computer cannot prove everything.
+5. On the host, the files of the helper go away when it stops.
+6. A real sign-in service also changes its keys from time to time.
+7. Zoe writes each open point into a list, with the test that proves it.
 
-### 16. Dos and don'ts
+### 16. Who asks, and who can pay
 
-**Picture:** Two columns with three rules each, each with its reason.
+**Picture:** Bob is refused. Four rules, one limit of the comparison, and the task.
 
-1. Check the token before you read it, because anybody can write one.
-2. Check the owner in each action, because a sign-in is not a permission.
-3. Give one answer for “not yours” and “does not exist”, because a difference helps an attacker.
-4. Do not take the user from the request, because the sender can write any number.
-5. Do not write a token into a log, because each reader can use it.
-6. And do not let a new action run without a rule, because nobody thought about it yet.
-
-### 17. The whole picture, and your turn
-
-**Picture:** Three gates: token, user, rule. The request of Alice passes, the one of Bob stops. Below it the task.
-
-1. Now each request goes through three gates before anything happens.
-2. Is the token real? Which user is it? And can this user do this action?
-3. The yes of Bob stops at the last gate, and the money of Alice stays.
-4. Now it is your turn, with one app of your own.
-5. Sign in as one user, and copy the address of a page with private data.
-6. Then sign in as a second user, and open it. If you see the data, a rule is missing.
+1. Now Bob sends his yes again, and the money of Alice stays.
+2. A token says who signed in, but only after five checks.
+3. The table of the helper gives the user, and a rule gives the permission.
+4. Money asks for a fresh sign-in.
+5. The comparison has one limit: a badge is a card, but a token is text that a thief can copy.
+6. So a token must end soon.
+7. Now take the first version and close its seven gaps.
+8. Run the check until all ten cases hold.

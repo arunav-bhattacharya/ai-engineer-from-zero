@@ -1,94 +1,103 @@
-/* Steps 2 to 8: the check in code, the farm, what each part means, the prompt of the judge, its two verdicts, the forty answers, the lazy judge */
+/* Steps 1 to 7 */
 (function () {
-  var k = KIT, S = k.S, t = k.so, v = k.studio, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, mix = t.mix, nb = function (s) { return s.replace(/ /g, '\u00a0'); };
-  var EDGE = '#8DA3C4';
+  var k = KIT, S = k.S, t = k.so, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, KP = k.keep, small = k.small, C = k.CAST;
+  var draw = function (o) { return Object.assign({ cls: 'draw keep' }, o); };
+  var sheet = function (x, y, w, h) { return '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/>'; };
 
-  // step 2: the check in code, its result, and what it cannot see
+  // step 1: one invented sentence
+  S[1] = function () {
+    var s = '', X = 290, W = 420, i, j, a = ['The late fee is $30,', 'and it doubles', 'after 60 days.'], RX = 762;
+    s += k.person('Peter', 164, 440, 1.3, { on: 1, now: ['1@peter', '2@he', '6@peter'], wait: 0 }, { pose: 'phone' });
+    s += part(k.win(X, 108, W, 440, 'Bill app: help bot') + k.input(X + 16, 486, W - 32), KP({ on: 1, wait: '@app' })) + part(label(0, 133, 'Test', null, { right: X + W - 12 }), { on: 2, now: ['2@test'], wait: '@test' });
+    s += part(k.msg(0, 180, 'How much is the late fee?', { right: X + W - 14 }).s, KP({ on: 3, wait: 0 }));
+    var m = k.msg(X + 14, 256, a); s += part(t.hl(X + 6, 248, m.w + 16, m.h + 16) + m.s, KP({ on: 3, now: ['3@says'], wait: '@says' }));
+    s += part('<path d="M' + (X + 32) + ',324 H' + (X + 32 + k.tw(a[1])) + ' M' + (X + 32) + ',354 H' + (X + 32 + k.tw(a[2])) + '" stroke="' + BAD + '" stroke-width="3.4" stroke-linecap="round"/>', KP({ on: 5, wait: '@second' })) + part(t.red(0, 0, 'Invented').replace(/^/, '<g transform="translate(' + (X + 336) + ' 330)">') + '</g>', KP({ on: 5, wait: '@invented' }));
+    s += part(small(X + 16, 580, 'A test answer, not a reply to a customer'), KP({ on: 3, wait: '@test' }));
+    s += part(k.paper(RX, 108, 420, 126, 'Help page', '#93AB90') + t.hl(RX + 14, 178, 392, 42, 6) + text(RX + 26, 207, 'The late fee is $30.'), KP({ on: 4, now: ['4@thirty'], wait: '@help' }));
+    s += part(sheet(RX, 258, 420, 66) + k.icon('code', RX + 40, 291) + text(RX + 70, 299, 'Is $30 in the answer?'), KP({ on: 5, wait: '@code' })) + part(k.tick(RX + 386, 291), KP({ on: 5, wait: '@right' }));
+    for (j = 0; j < 4; j++) for (i = 0; i < 7; i++) { var x = RX + i * 61, y = 352 + j * 48; s += part('<rect x="' + x + '" y="' + y + '" width="52" height="38" rx="10" fill="#F0EDE6" stroke="#D8D2C7" stroke-width="1.2"/><path d="M' + (x + 10) + ',' + (y + 14) + ' h32 M' + (x + 10) + ',' + (y + 24) + ' h' + (12 + (i * 7 + j * 5) % 18) + '" stroke="#A9A296" stroke-width="3.4" stroke-linecap="round"/>', KP({ on: 6, wait: L(6, '@thousands') + (j * 7 + i) * 45 })); }
+    s += part(label(RX + 210, 580, 'Who can read them all?'), { on: 7, now: ['7@read'], wait: '@read' });
+    return { s: s };
+  };
+
+  // step 2: the judge
   S[2] = function () {
-    var s = '', X = 262, W = 922;
-    s += w.who('Olivia', 158, 440, 1.6, { on: 0, now: ['1@olivia', '7@olivia'] });
-    s += w.ide(X, 104, W, 150, 'test_help_bot.py', { on: 0, now: ['1@test', '2@line'] }) + ['reply = ' + C.f('ask') + '(' + C.s('"How much is the late fee?"') + ')', C.k('assert') + ' ' + C.s('"$30"') + ' ' + C.k('in') + ' reply'].map(function (q, i) { return w.src(X + 12, 184 + i * 40, W - 24, i + 1, q, { on: 1 + i, now: i ? ['2@code', '2@thirty'] : [], wait: [L(1, '@wrote'), L(2, '@line')][i] }); }).join('');
-    s += w.term(X, 274, W, 92, 'Terminal', { on: 3, now: ['3@check'], wait: 0 }) + w.cmd(X + 12, 344, W - 24, '1 passed', { on: 3, now: ['3@same'], wait: '@check' });
-    s += part(k.paper(X, 390, 450, 230, 'Code can check the form', GREEN), KP({ on: 4, now: ['4@code'], wait: 0 })) + [['An amount', '@amount'], ['A date', '@date'], ['A link', '@link'], ['A length', '@length']].map(function (q, i) { var x = X + 30 + (i % 2) * 214, y = 486 + (i > 1 ? 62 : 0); return w.ok(x + 12, y, { on: 4, wait: q[1] }) + w.txt(x + 38, y + 8, q[0], { on: 4, now: ['4' + q[1]], wait: q[1] }); }).join('');
-    s += part(k.paper(X + 472, 390, 450, 230, 'Somebody must read', NAVY), KP({ on: 5, now: ['5@fact', '6@read'], wait: 0 })) + w.txt(X + 498, 494, 'Is each fact on the help page?', { on: 5, wait: '@fact' }) + w.txt(X + 498, 538, '10 answers: Olivia reads them', { on: 7, now: ['7@ten'], wait: '@ten' }) + w.txt(X + 498, 582, 'Thousands: nobody can', { on: 7, now: ['7@thousands'], wait: '@thousands' }, w.BAD);
-    return { s: s };
+    var s = '', X = 84, W = 340, JX = 650, JY = 372, box = function (y, h, n, l, c) { return sheet(X, y, W, h) + '<rect x="' + X + '" y="' + (y + 12) + '" width="5" height="' + (h - 24) + '" rx="2.5" fill="' + c + '"/>' + t.hl(X + 8, y + 6, W - 16, h - 12, 8) + small(X + 24, y + 32, n) + l.map(function (q, i) { return text(X + 24, y + 64 + i * 30, q); }).join(''); };
+    s += k.brain(JX, JY, .86, 'n2', { on: 1, now: ['1@model'], wait: 0 }, 0) + part(label(JX, 470, 'Second model'), { on: 1, off: '5@judge', now: ['1@model'], wait: 0 }) + part(label(JX, 470, 'LLM judge'), { on: 5, now: ['5@judge', '7@judge'], wait: '@judge' });
+    s += part(box(220, 84, 'Question', ['How much is the late fee?'], '#8DA3C4'), KP({ on: 2, now: ['2@question'], wait: '@question' })) + part(box(318, 116, 'Answer', ['The late fee is $30, and it', 'doubles after 60 days.'], '#A06353'), KP({ on: 2, now: ['2@answer', '6@answer'], wait: '@answer' })) + part(box(448, 84, 'Help text', ['The late fee is $30.'], '#93AB90'), KP({ on: 2, now: ['2@help'], wait: '@help' }));
+    s += part(arrow('M432,' + JY + ' H540', [552, JY], NAVY), draw({ on: 2, wait: '@help' }));
+    s += part(sheet(JX - 170, 108, 340, 126) + '<path d="M' + (JX - 170) + ',118 a10,10 0 0 1 10,-10 h320 a10,10 0 0 1 10,10 Z" fill="' + NAVY + '"/>' + text(JX - 144, 145, 'The rule', B), KP({ on: 2, wait: '@rule' })) + part(t.hl(JX - 158, 156, 316, 68, 8) + text(JX - 144, 182, 'Each fact in the answer') + text(JX - 144, 212, 'must be in the help text.'), KP({ on: 3, now: ['3@each'], wait: '@each' })) + part(arrow('M' + JX + ',240 V282', [JX, 294], NAVY, { a: 90 }), draw({ on: 2, wait: '@rule' }));
+    s += part(arrow('M750,' + JY + ' H838', [850, JY], GREEN), draw({ on: 4, wait: '@says' })) + part(k.paper(862, 270, 324, 206, 'The verdict', '#8793AC') + text(888, 366, 'Pass or fail', { c: 'k' }), KP({ on: 4, off: '6@failed', wait: '@pass' })) + part(text(888, 410, 'The reason', { c: 'k' }) + '<path d="M888,436 h240" stroke="#D3D8E3" stroke-width="4" stroke-linecap="round"/>', KP({ on: 4, off: '6@failed', wait: '@reason' }));
+    s += part(k.paper(862, 270, 324, 206, 'The verdict', BAD) + t.red(924, 366, 'Fail'), KP({ on: 6, wait: '@failed' })) + part(t.hl(876, 394, 296, 74, 8) + text(888, 422, 'It names the part') + text(888, 454, '“doubles after 60 days”'), KP({ on: 6, now: ['6@named'], wait: '@named' }));
+    s += part('<circle cx="' + (JX + 74) + '" cy="306" r="22" fill="#fff" stroke="' + BAD + '" stroke-width="2.4"/><text x="' + (JX + 74) + '" y="316" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#8E4636">?</text>', KP({ on: 7, wait: '@mistakes' })) + part(label(JX, 570, 'Who checks the judge?'), { on: 7, now: ['7@who'], wait: '@who' });
+    return { s: s, go: { 5: function (mv) { k.pulse('n2', mv, [L(5, '@model', 0)]); }, 2: function (mv) { k.pulse('n2', mv, [L(2, '@rule', 0) + 500]); } } };
   };
 
-  // step 3: the farm, one time
+  // step 3: a new helper
   S[3] = function () {
-    var s = '', M = t.M[0], J = t.J[0], bad = [1, 3, 8, 9, 11], she = ['2@helper', '3@her', '5@she', '6@she'];
-    s += t.barn({ room: { on: 0 }, peter: { on: 0, now: ['1@peter', '3@he', '4@notebook'] }, table: { on: 0 }, helper: { on: 2, now: she, wait: '@helper' }, market: { on: 2, wait: '@crates' }, juice: { on: 2, wait: '@crates' } }, 10) + t.helperName({ on: 2, now: she, wait: '@helper' });
-    s += t.near({ on: 0 }) + t.crates({ on: 0 }) + part(label(M, 573, 'Good apples'), { on: 2, off: 5, now: ['2@good'], wait: '@good' }) + part(label(J, 573, 'Bad apples'), { on: 2, off: 5, now: ['2@bad'], wait: '@bad' });
-    t.order.forEach(function (i) { var q = t.row(i); s += part('<g id="s3a' + i + '">' + t.apple(i, q[0], q[1]) + t.tag(i, q[0], q[1]) + '</g>', KP({ on: 3, wait: L(3, '@twelve') + i * 70 })); });
-    s += part(k.halo(1074, 158, 84, 40) + k.draw('CheckBook', 1074, 164, 1.8), { on: 4, off: '5@five', now: ['4@notebook'], wait: '@notebook' }) + part(label(1074, 230, 'His notebook'), { on: 4, off: '5@five', now: ['4@notebook'], wait: '@notebook' }) + t.book({ on: 5, now: [], wait: '@five' });
-    s += part(bad.map(function (i) { return t.ring(i, NAVY); }).join(''), KP({ on: 5, off: 6, wait: '@bad' })) + part(label(J, 573, '5 of 6 found'), { on: 5, now: ['5@five'], wait: '@bad' }) + part(t.ring(6, BAD), KP({ on: 5, wait: '@market' })) + part(t.red(M, 573, 'One bad apple'), KP({ on: 5, wait: '@market' }));
-    s += part(t.SMALL.map(function (i) { return t.ring(i, BAD); }).join(''), KP({ on: 6, wait: '@three' })) + part(t.red(J, 516, '3 good, but small'), KP({ on: 6, wait: '@three' }));
-    var to = function (i) { var a = t.row(i), b = t.spot(i); return [b[0] - a[0], b[1] - a[1]]; }, all = function (f) { t.A.forEach(function (_, i) { f('s3a' + i, i); }); }, end = function () { all(function (id, i) { k.fly(id, false, [[0, to(i), 1]]); }); };
-    return { s: s, go: { 0: function () { all(function (id) { k.fly(id, false, [[0, [0, 0], 1]]); }); }, 5: function (mv) { all(function (id, i) { var d = to(i), a = 100 + i * 110; k.fly(id, mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 300, [d[0] * .5, Math.min(d[1] * .5, 20) - 24], 1, 'ease-in-out'], [a + 600, d, 1]]); }); }, 6: end } };
-  };
-
-  // step 4: a table that fills row by row
-  S[4] = function () {
-    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 92, C1 = 130, C2 = 640, y = function (i) { return Y + HD + 3 + i * H + H / 2; };
-    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 5 * H + 6) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(C1, Y + 36, 'On the farm', B) + text(C2, Y + 36, 'In your tests', B), KP({ on: 0 }));
-    [['The apples', 'The answers of the bot', 'Thousands of them', 1, '@apples', '@answers', '@bot'], ['The new helper', 'The judge', 'A second model', 1, '@helper', '@judge', '@judge'], ['The notebook of Peter', 'Your labels', 'Grades that you gave yourself', 2, '@notebook', '@answers', '@label'], ['A bad apple at the market', 'A missed fault', 'The customer reads it', 3, '@bad', '@fault', '@see'], ['A good apple in the wrong crate', 'A false alarm', 'Somebody reads it for nothing', 4, '@good', '@false', '@alarm']].forEach(function (r, i) {
-      var py = y(i); if (i) s += part('<path d="M' + (X + 24) + ',' + (py - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
-      s += part('<rect class="hl" x="' + (C1 - 14) + '" y="' + (py - 28) + '" width="390" height="56" rx="8"/>' + text(C1, py + 8, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + w.ar('M540,' + py + ' H604', [616, py], { on: r[3], wait: r[5] });
-      s += part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (py - 40) + '" width="520" height="80" rx="8"/>' + text(C2, py - 6, r[1], B), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(C2, py + 26, r[2], { on: r[3], wait: L(r[3], r[6]) + 500 }, { c: 'k' });
-    });
+    var s = '', i, cx = 1010, cy = 330, ord = [0, 1, 4, 2, 5, 3, 6, 7], cr = function (i) { var q = PRO.crateSpot(i); return [cx + q[0], cy + q[1]]; }, m = t.at(-60, -46), j = t.at(26, -46), P1 = '<rect x="0" y="0" width="0" height="0"/>';
+    s += t.barn({ room: { on: 1, wait: 0 }, peter: { on: 1, now: ['1@peter', '4@peter', '6@peter'], wait: 0 }, table: { on: 2, wait: '@apples' }, helper: { on: 4, now: ['4@helper', '5@she', '6@she'], wait: '@helper' }, market: { on: 5, now: ['5@market'], wait: '@market' }, juice: { on: 5, now: ['5@juice'], wait: '@juice' } }, 12);
+    s += t.helperName({ on: 4, now: ['4@helper', '5@she', '6@she'], wait: '@helper' }) + part(label(m[0] - 40, 520, 'Market', [m[0], m[1] + 14]), { on: 5, now: ['5@market'], wait: '@market' }) + part(label(j[0] - 14, 520, 'Juice', [j[0], j[1] + 14]), { on: 5, now: ['5@juice'], wait: '@juice' });
+    s += t.near({ on: 2, wait: '@look' }) + part(k.halo(676, 372, 84, 34) + k.draw('AppleNear', 676, 372, 1, { r: 62 }), { on: 2, now: ['2@every'], wait: '@look' }) + part(k.draw('AppleNear', 676, 372, 1, { r: 62, k: 'soft', bare: 1 }), KP({ on: 3, wait: '@soft' })) + part(label(676, 430, 'Soft spot'), { on: 3, now: ['3@soft'], wait: '@soft' });
+    s += part(k.draw('CrateNear', cx, cy, 1, {}), KP({ on: 3, wait: '@spoils' }));
+    ord.forEach(function (i, n) { var q = cr(i); s += part(k.draw('AppleNear', q[0], q[1], 1, { r: 25, k: i === 5 ? 'soft' : 'good' }), KP({ on: 3, wait: '@spoils' })) + (i === 5 ? '' : part(k.draw('AppleNear', q[0], q[1], 1, { r: 25, k: 'soft', bare: 1 }), KP({ on: 3, wait: L(3, '@spoils') + 500 + n * 90 }))); });
+    s += part(arrow('M766,340 H828', [840, 340], BAD), draw({ on: 3, wait: '@spoils' })) + part(label(1034, 490, 'The full crate is lost'), { on: 3, now: ['3@crate'], wait: '@crate' });
+    s += part(label(865, 566, 'Does she see the same faults?'), { on: 6, now: ['6@same'], wait: '@same' });
     return { s: s };
   };
 
-  // step 5: the prompt of the judge as a tray of glass, the judge, and its verdict
+  // step 4: twelve apples with a number
+  S[4] = function () {
+    var s = '', NX = 1074;
+    s += t.barn({ peter: { on: 1, now: ['1@they', '2@peter', '3@he', '4@he', '6@two'], wait: 0 }, helper: { on: 1, now: ['1@they', '4@her', '5@she', '6@two'], wait: 0 }, table: { on: 1 }, market: { on: 1, wait: 0 }, juice: { on: 1, wait: 0 } }, 0) + t.helperName({ on: 1, now: ['1@they', '4@her', '5@she', '6@two'], wait: 0 });
+    s += part(label(150, 520, 'A test'), { on: 1, now: ['1@test', '4@test'], wait: '@test' });
+    s += t.near({ on: 2, wait: 0 }) + t.crates({ on: 2, wait: 0 });
+    t.order.forEach(function (i) { var q = t.row(i); s += part('<g id="s4a' + i + '">' + t.apple(i, q[0], q[1]) + '</g>', KP({ on: 2, wait: L(2, '@twelve') + i * 70 })) + part('<g id="s4n' + i + '">' + t.tag(i, q[0], q[1]) + '</g>', KP({ on: 3, wait: L(3, '@number') + i * 70 })); });
+    s += part(label(NX, 150, '6 good'), { on: 2, off: '3@writes', now: ['2@good'], wait: '@good' }) + part(label(NX, 204, '6 with a fault'), { on: 2, off: '3@writes', now: ['2@fault'], wait: '@fault' });
+    s += part(k.halo(NX, 158, 84, 40) + k.draw('CheckBook', NX, 164, 1.8), { on: 3, off: '6@notebook', now: ['3@notebook', '4@notebook'], wait: '@answers' }) + part(label(NX, 230, 'His answers'), { on: 3, off: '4@show', now: ['3@notebook'], wait: '@answers' }) + part(label(NX, 230, 'Hidden from her'), { on: 4, off: '6@notebook', now: ['4@notebook'], wait: '@show' });
+    s += t.book({ on: 6, now: ['6@notebook'], wait: '@notebook' }) + part(k.tick(706, 534) + text(730, 542, 'good') + k.xmark(860, 534) + text(884, 542, 'with a fault'), KP({ on: 6, wait: '@notebook' }));
+    var to = function (i) { var a = t.row(i), b = t.spot(i); return [b[0] - a[0], b[1] - a[1]]; }, all = function (f) { t.A.forEach(function (_, i) { ['s4a', 's4n'].forEach(function (n) { f(n + i, i); }); }); };
+    return { s: s, go: { 0: function () { all(function (id) { k.fly(id, false, [[0, [0, 0], 1]]); }); }, 5: function (mv) { var w = Math.max(700, L(5, '@sorts')); all(function (id, i) { var d = to(i), a = w + i * 150; k.fly(id, mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 350, [d[0] * .5, Math.min(d[1] * .5, 20) - 24], 1, 'ease-in-out'], [a + 700, d, 1]]); }); }, 6: function () { all(function (id, i) { k.fly(id, false, [[0, to(i), 1]]); }); } } };
+  };
+
+  // step 5: two kinds of mistake
   S[5] = function () {
-    var s = '', X = 96, W = 1088, Y = 320, TW = 680, P = { x: 446, y: 210, rx: -14, ry: -5 }, BL = [['r', 'Rule', 'violet', 2, '@rule'], ['s', 'Source', 'sand', 3, '@source'], ['q', 'Question', 'sky', 3, '@question'], ['a', 'Answer', 'blue', 3, '@answer']], pos = {}, J = { x: 900, y: 210, z: -10, rx: -14, ry: -5 }, V = { x: 1090, y: 214, z: 20, rx: -14, ry: -5 };
-    BL.forEach(function (b, i) { pos[b[0]] = v.on(P, { x: -TW / 2 + 98 + i * 161, y: 0, z: -16 }); });
-    s += w.txt(X, 120, 'The prompt of the judge', { on: 0, now: ['1@prompt'] }, B) + v.scene(v.shade('g5g', 1060, 60, .1) + v.glass('g5w', TW, 122, '', { d: 74, r: 24, e: 7 }) + BL.map(function (b) { return v.solid('g5' + b[0], b[1], 146, 92, b[2], { d: 44, fs: 27, r: 14 }); }).join('') + v.solid('g5v', 'Fail', 124, 80, 'clay', { d: 34, fs: 29, r: 16 }) + v.solid('g5j', 'Judge', 160, 128, t.ICE, { d: 74, fs: 30, r: 22 }), { on: 0 }, 'g5', [2600, '50% 25%']);
-    s += w.ide(X, Y, W, 218, 'judge.py: the real text, shortened', { on: 2, now: [], wait: 0 }) + [['Criterion: every fact in the ANSWER is stated in the CONTEXT.', 2, '@rule', ['2@rule', '4@rule']], [C.k('&lt;context&gt;') + ' The late fee is $30.', 3, '@source', ['3@source']], [C.k('&lt;question&gt;') + ' How much is the late fee?', 3, '@question', ['3@question']], [C.k('&lt;answer&gt;') + ' The late fee is $30, and it doubles after 60 days.', 3, '@answer', ['3@answer']]].map(function (q, i) { return w.src(X + 12, Y + 80 + i * 38, W - 24, i + 1, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('') + part(label(0, Y + 80, 'Only one', null, { right: 1160 }), { on: 4, now: ['4@one'], wait: '@one' });
-    s += t.duo(X, 545, 530, 'A reason, then pass or fail', 'One clear decision', { on: 5, now: ['5@reason', '5@pass'], wait: '@reason' }, GREEN, 0, { on: 5, wait: '@pass' }) + t.duo(X + 558, 545, 530, 'No grade from 1 to 5', 'What does a 3 mean?', { on: 6, now: ['6@grade', '6@three'], wait: '@grade' }, BAD, 0, { on: 6, wait: '@nobody' });
-    var hop = function (q, a) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - 20, z: q.z + 40 }), v.IO], [a + 640, q]]; };
-    return { s: s, go: t.act(6, [{ id: 'g5g', at: function () { return { x: 640, y: 296, z: -200 }; } }, { id: 'g5w', at: function () { return P; } }, { id: 'g5j', at: function () { return J; }, m: { 1: function () { return hop(J, L(1, '@model', 0)); }, 5: function () { return hop(J, L(5, '@judge', 0)); } } }, { id: 'g5v', at: function (n) { return n > 4 && V; }, m: { 5: function () { var a = L(5, '@pass', 0), I = mix(J, { y: J.y + 10, z: -30 }); return [[0, mix(I, { o: 0 })], [a, mix(I, { o: 0 })], [a + 60, I, v.OUT], [a + 800, V]]; } } }].concat(BL.map(function (b) { var m = {}; m[b[3]] = function () { return v.drop(pos[b[0]], L(b[3], b[4], 0), 640, 150); }; if (b[0] === 'r') m[4] = function () { return hop(pos.r, L(4, '@rule', 0)); }; return { id: 'g5' + b[0], at: function (n) { return n >= b[3] && pos[b[0]]; }, m: m }; }))) };
+    var s = '', M = t.M[0], J = t.J[0], bad = [1, 3, 8, 9, 11];
+    s += t.barn({ peter: { on: 1, now: ['4@peter', '5@peter', '6@he'], wait: 0 }, helper: { on: 1, now: ['1@she'], wait: 0 }, table: { on: 1 }, market: { on: 1, wait: 0 }, juice: { on: 1, wait: 0 } }, 0, [4, 8]) + t.helperName({ on: 1, now: ['1@she'], wait: 0 });
+    s += t.near({ on: 1, wait: 0 }) + t.crates({ on: 1, wait: 0 }) + t.sorted({ on: 1, wait: 0 }) + t.book({ on: 1, wait: 0 });
+    s += part(bad.map(function (i) { return t.ring(i, NAVY); }).join(''), KP({ on: 1, off: 2, wait: '@five' })) + part(label(J, 573, 'Faults found: 5 of 6'), { on: 1, now: ['1@six', '5@apart'], wait: '@five' });
+    s += part(t.ring(6, BAD), KP({ on: 2, wait: '@one' })) + part(t.red(M, 516, 'Spoils the others'), KP({ on: 2, wait: '@soft' }));
+    s += part(t.SMALL.map(function (i) { return t.ring(i, NAVY); }).join(''), KP({ on: 3, wait: '@three' })) + part(label(J, 516, '3 good apples'), { on: 3, off: '4@money', now: ['3@good'], wait: '@three' }) + part(label(J, 516, 'Good, but less money'), { on: 4, now: ['4@money'], wait: '@money' });
+    s += part(label(M, 573, 'Good passed: 3 of 6'), { on: 5, now: ['5@apart'], wait: '@counts' });
+    s += part(label(0, 582, '8 of 12 right', null, { left: 96 }), { on: 6, now: ['6@eight'], wait: '@eight' }) + part(text(282, 590, 'What to do better?', { c: 'k' }), KP({ on: 6, wait: '@nobody' }));
+    return { s: s };
   };
 
-  // step 6: the two verdicts in the terminal
+  // step 6: the reason
   S[6] = function () {
-    var s = '', X = 262, W = 922, ln = function (y, q, o, bad) { return w.cmd(X + 12, y, W - 24, nb(q), o, bad); };
-    s += w.who('Olivia', 158, 440, 1.6, { on: 0, now: ['1@olivia'] });
-    s += w.term(X, 104, W, 336, 'Terminal: the judge', { on: 0, now: ['1@judge'] }) + ln(174, '$ uv run python evals/judge.py', { on: 1, now: ['1@two'], wait: '@gives' });
-    s += ln(226, 'The late fee is $30 [1].', { on: 2, now: ['2@thirty'], wait: '@first' }) + ln(264, 'PASS   All facts in the answer are supported by the context.', { on: 2, now: ['2@passes'], wait: '@passes' });
-    s += ln(322, 'The late fee is $30, and it doubles after 60 days [1].', { on: 3, now: ['3@sixty'], wait: '@second' }) + ln(360, 'FAIL   … ‘doubles after 60 days,’ …', { on: 4, now: ['4@fail', '4@reason'], wait: '@fail' }, 1) + ln(398, '       … is not present in the context. …', { on: 4, now: ['4@invented'], wait: '@reason' }, 1);
-    s += w.note(X, 470, 'Real run (qwen3.5:4b), the reasons are shortened', { on: 2, wait: '@first' });
-    s += t.duo(X, 498, 446, 'Code: green', 'It finds the $30', { on: 5, now: ['5@code'], wait: '@code' }, EDGE) + t.duo(X + 476, 498, 446, 'The judge: fail', 'It reads both texts', { on: 5, now: ['5@judge'], wait: '@judge' }, GREEN) + w.txt(X, 630, 'How often is the judge wrong?', { on: 6, now: ['6@wrong'], wait: '@often' }, B);
-    return { s: s, dy: 4 };
+    var s = '', a = t.spot(4), b = t.spot(4, 'M', 2), rest = t.sorted({ on: 1, wait: 0 }, [4]);
+    s += t.barn({ peter: { on: 1, now: ['2@peter', '4@peter', '5@he', '6@he'], wait: 0 }, helper: { on: 1, now: ['1@she', '2@she'], wait: 0 }, table: { on: 1 }, market: { on: 1, wait: 0 }, juice: { on: 1, wait: 0 } }, 0, [4, 8]) + part(k.bubble(300, 186, 'They are too small', 326), { on: 2, off: 5, now: ['2@small'], wait: '@says' });
+    s += t.near({ on: 1, wait: 0 }) + t.crates({ on: 1, wait: 0 }) + rest + part(t.ring(6, BAD), KP({ on: 1, wait: 0 }));
+    s += part(k.draw('AppleNear', 616, 214, 1, { r: 40 }), KP({ on: 1, wait: 0 })) + part(arrow('M668,158 C684,136 724,136 742,152', [750, 162], NAVY, { a: 52 }), draw({ on: 1, wait: '@turns' })) + part(k.draw('AppleNear', 800, 214, 1, { r: 40, k: 'soft' }), KP({ on: 1, wait: '@turns' })) + part(label(0, 176, 'The spot was below', null, { left: 868 }), { on: 1, off: 2, now: ['1@below'], wait: '@below' });
+    s += part(t.SMALL.filter(function (i) { return i !== 4; }).map(function (i) { return t.ring(i, NAVY); }).join(''), KP({ on: 2, off: 6, wait: '@three' })) + part(t.ring(4, NAVY), KP({ on: 2, off: '6@shows', wait: '@three' })) + part(label(t.J[0], 526, '3 good apples'), { on: 2, off: 6, now: ['2@good'], wait: '@three' });
+    s += part(label(0, 150, 'Not the size', null, { left: 868 }), { on: 3, off: '5@writes', now: ['3@size'], wait: '@size' }) + part(label(0, 204, 'A soft spot or a hole', null, { left: 868 }), { on: 3, off: '5@writes', now: ['3@soft'], wait: '@soft' });
+    s += part(label(0, 520, 'He never said it', null, { left: 84 }), { on: 4, now: ['4@never'], wait: '@never' });
+    s += part(k.paper(868, 122, 304, 116, 'The rule', NAVY) + t.hl(880, 188, 280, 42, 6) + text(894, 217, 'No soft spot, no hole'), KP({ on: 5, now: ['5@rule'], wait: '@writes' }));
+    s += part('<g id="s6a">' + t.apple(4, a[0], a[1]) + t.tag(4, a[0], a[1]) + '<circle id="s6r" cx="' + a[0] + '" cy="' + (a[1] - 16) + '" r="25" fill="none" stroke="' + GREEN + '" stroke-width="3.4" opacity="0"/></g>', KP({ on: 1, wait: 0 })) + part(label(t.M[0], 526, 'Small, but good'), { on: 6, now: ['6@example'], wait: '@small' });
+    var d = [b[0] - a[0], b[1] - a[1]];
+    return { s: s, go: { 0: function () { k.fly('s6a', false, [[0, [0, 0], 1]]); k.el('s6r').setAttribute('opacity', 0); }, 6: function (mv) { var w = Math.max(300, L(6, '@small')); k.el('s6r').setAttribute('opacity', 1); k.fly('s6a', mv, [[0, [0, 0], 1], [w, [0, 0], 1, 'ease-in-out'], [w + 450, [d[0] / 2, -90], 1, 'ease-in-out'], [w + 900, d, 1]]); } } };
   };
 
-  // step 7: forty answers in two trays of glass. Mint: the judge is right. Clay: the judge is wrong
+  // step 7: farm and judge, line by line
   S[7] = function () {
-    var s = '', TW = 500, P = [{ x: 350, y: 268, rx: -16, ry: -5 }, { x: 930, y: 268, rx: -16, ry: -5 }], html = '', list = [], WR = [[13], [2, 6, 11, 15, 18]], tile = function (id, kind) { return v.solid(id, '', 38, 46, kind, { d: 34, r: 9 }); };
-    s += [['20 with a fault', '@fault'], ['20 good', '@good']].map(function (q, i) { return w.txt([350, 930][i], 156, q[0], { on: 2, now: ['2' + q[1]], wait: q[1] }, { a: 'middle', s: w.bold }); }).join('');
-    P.forEach(function (T, j) {
-      html += v.shade('g7s' + j, 520, 60, .1) + v.glass('g7w' + j, TW, 142, '', { d: 74, r: 24, e: 7 }); list.push({ id: 'g7s' + j, at: function () { return { x: T.x, y: 368, z: -200 }; } }, { id: 'g7w' + j, at: function () { return T; } });
-      for (var i = 0; i < 20; i++) (function (i) {
-        var q = v.on(T, { x: -TW / 2 + 45 + (i % 10) * 45.5, y: i < 10 ? -29 : 29, z: -16 }), id = 'g7' + 'ab'[j] + i, wrong = WR[j].indexOf(i), n1 = 4 + j, a = function () { return L(n1, j ? '@fifteen' : '@nineteen', -200) + (i % 10) * 60 + (i > 9 ? 90 : 0); }, b = function () { return L(n1, j ? '@five' : '@one', -100) + wrong * 180; }, F = { x: T.x + (j ? (wrong - 2) * 76 : 0), y: 424, z: 40, rx: -14, rz: (wrong % 2 ? 7 : -7) }, m = {};
-        html += tile(id, j ? 'sky' : 'sand') + tile(id + 'r', wrong < 0 ? 'mint' : 'clay');
-        m[2] = function () { return v.drop(q, L(2, j ? '@good' : '@fault', 0) + (i % 10) * 40 + (i > 9 ? 160 : 0), 520, 110); }; m[n1] = function () { return t.goes(q, wrong < 0 ? a() : b()); };
-        list.push({ id: id, at: function (n) { return n > 1 && n < n1 && q; }, m: m }); var r = {}; r[n1] = function () { var c = wrong < 0 ? a() : b(); return t.comes(q, c, wrong < 0 ? [[c + 260, mix(q, { z: q.z + 22 }), v.IO], [c + 560, q]] : [[c + 420, mix(q, { z: q.z + 90, y: q.y + 20 }), 'ease-in'], [c + 860, F, v.OUT], [c + 960, mix(F, { y: F.y - 8 }), v.IN], [c + 1060, F]]); };
-        list.push({ id: id + 'r', at: function (n) { return n >= n1 && (wrong < 0 ? q : F); }, m: r });
-      })(i);
-    });
-    s += v.scene(html, { on: 0 }, 'g7', [2600, '50% 30%']);
-    s += t.duo(96, 484, 508, '19 of 20 faults found', 'One bad answer went through', { on: 4, now: ['4@nineteen', '6@two'], wait: '@nineteen' }, GREEN, 0, { on: 4, wait: '@one' }) + t.duo(676, 484, 508, '15 of 20 good answers passed', 'Five false alarms', { on: 5, now: ['5@fifteen', '6@two'], wait: '@fifteen' }, BAD, 0, { on: 5, wait: '@five' });
-    s += w.note(96, 612, 'Real run: qwen3.5:4b with one clear rule', { on: 3, wait: '@small' });
-    return { s: s, go: t.act(6, list) };
-  };
-
-  // step 8: a judge that lets all pass
-  S[8] = function () {
-    var s = '', X = 96, i, bad = [17, 34, 58, 71, 96], cell = function (i, f, e) { return '<rect x="' + (X + 28 + (i % 20) * 31) + '" y="' + (176 + Math.floor(i / 20) * 40) + '" width="25" height="32" rx="6" fill="' + f + '" stroke="' + e + '" stroke-width="1.4"/>'; }, g = '', b = '';
-    for (i = 0; i < 100; i++) if (bad.indexOf(i) < 0) g += cell(i, '#DCEBDD', '#9DBB9F'); else b += cell(i, '#E6B3A4', '#A8604F');
-    s += part(k.paper(X, 104, 676, 286, '100 answers', NAVY), KP({ on: 0, now: [] })) + part(g, KP({ on: 1, now: [], wait: '@share' })) + part(b, KP({ on: 2, wait: '@five' })) + part(label(0, 128, '5 with a fault', null, { right: X + 652 }), { on: 2, now: ['2@fault', '5@faults'], wait: '@five' });
-    s += t.duo(800, 104, 384, 'A lazy judge', 'It reads nothing', { on: 3, now: ['3@lazy'], wait: '@lazy' }, EDGE, 0, { on: 3, wait: '@read' }) + w.term(800, 224, 384, 166, 'Its verdicts', { on: 3, now: ['3@pass'], wait: '@each' }) + ['pass  pass  pass', 'pass  pass  …'].map(function (q, i) { return w.cmd(812, 298 + i * 40, 360, nb(q), { on: 3, wait: L(3, '@pass') + i * 250 }); }).join('');
-    s += [['One number', 'You agree', '95 of 100', 4, '@agrees', '@good', w.G, ['4@agrees', '4@ninety']], ['Two numbers', 'Good answers passed', '95 of 95', 6, '@good', '@good', w.G, ['6@good']], ['', 'Faults found', '0 of 5', 5, '@none', '@none', w.BAD, ['5@none', '6@fault']]].map(function (r, i) { var y = 414 + i * 70; return part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 4) + '" width="1100" height="68" rx="12"/><rect class="sheet" x="' + X + '" y="' + y + '" width="1088" height="60" rx="12"/>' + text(X + 28, y + 38, r[0], { c: 'k' }) + text(X + 300, y + 38, r[1], B), KP({ on: r[3], now: r[7], wait: r[4] })) + w.txt(X + 1060, y + 38, r[2], { on: r[3], wait: r[5] }, { a: 'end', s: r[6].s }); }).join('');
+    var s = '', y = function (i) { return 190 + i * 94; }, X = 96, X2 = 610, row = function (i, on, w, now, pic, a, icon, b) { var yy = y(i); return part(sheet(X, yy - 40, 420, 80) + t.hl(X + 5, yy - 35, 410, 70, 8) + pic + text(X + 120, yy + 8, a), KP({ on: on, wait: w[0], now: now })) + part(arrow('M526,' + yy + ' H588', [600, yy], NAVY), draw({ on: on, wait: w[1] })) + part(sheet(X2, yy - 40, 570, 80) + t.hl(X2 + 5, yy - 35, 560, 70, 8) + icon + text(X2 + 104, yy + 8, b), KP({ on: on, wait: w[1], now: now })); }, I = X2 + 52;
+    s += part(text(X, 128, 'On the farm', B), KP({ on: 1, wait: 0 })) + part(text(X2, 128, 'In your software', B), KP({ on: 1, wait: '@judge' })) + [0, 1, 2, 3, 4].map(function (i) { return part('<rect x="' + X + '" y="' + (y(i) - 40) + '" width="420" height="80" rx="12" fill="#F2F1EC"/>', KP({ on: 1, wait: i * 90 })) + part('<rect x="' + X2 + '" y="' + (y(i) - 40) + '" width="570" height="80" rx="12" fill="#F2F1EC"/>', KP({ on: 1, wait: L(1, '@judge') + i * 90 })); }).join('');
+    s += row(0, 2, ['@apples', '@answers'], ['2@apples'], [0, 1, 2].map(function (i) { return k.draw('AppleNear', X + 32 + i * 28, y(0) + 14, 1, { r: 14, k: ['good', 'soft', 'good'][i] }); }).join(''), 'The apples', '<rect x="' + (I - 32) + '" y="' + (y(0) - 20) + '" width="64" height="40" rx="11" fill="#F0EDE6" stroke="#CFC8BC" stroke-width="1.4"/><path d="M' + (I - 20) + ',' + (y(0) - 5) + ' h40 M' + (I - 20) + ',' + (y(0) + 7) + ' h26" stroke="#A9A296" stroke-width="3.6" stroke-linecap="round"/>', 'The answers of your bot');
+    s += row(1, 2, ['@helper', '@judge'], ['2@helper'], '<clipPath id="c7h"><rect x="' + (X + 10) + '" y="' + (y(1) - 36) + '" width="100" height="72" rx="8"/></clipPath><g clip-path="url(#c7h)">' + k.draw('Figure', X + 60, y(1) + 64, 1.16, t.HELPER) + '</g>', 'The new helper', '<g transform="translate(' + I + ' ' + y(1) + ') scale(.42)">' + k.net('') + '</g>', 'The judge');
+    s += row(2, 3, ['@card', '@prompt'], ['3@card'], '<rect x="' + (X + 26) + '" y="' + (y(2) - 25) + '" width="70" height="50" rx="5" fill="#fff" stroke="#8793AC" stroke-width="1.4"/><path d="M' + (X + 26) + ',' + (y(2) - 15) + ' v-5 a5,5 0 0 1 5,-5 h60 a5,5 0 0 1 5,5 v5 Z" fill="' + NAVY + '"/><path d="M' + (X + 38) + ',' + y(2) + ' h46 M' + (X + 38) + ',' + (y(2) + 12) + ' h30" stroke="#A7B0C2" stroke-width="3.4" stroke-linecap="round"/>', 'The card with the rule', k.icon('code', I, y(2), 1.5), 'The prompt of the judge');
+    s += row(3, 4, ['@notebook', '@answers'], ['4@notebook'], k.draw('CheckBook', X + 62, y(3) + 8, 1.15), 'The notebook of Peter', k.cell(I - 18, y(3), 'ok', 30) + k.cell(I + 18, y(3), 'bad', 30), 'Your own grades');
+    s += part(label(0, y(3), 'One grade = a label', null, { right: X2 + 556 }), { on: 5, now: ['5@label'], wait: '@grade' });
+    s += row(4, 6, ['@reason', '@critique'], ['6@reason'], '<path d="M' + (X + 32) + ',' + (y(4) - 24) + ' h58 a9,9 0 0 1 9,9 v18 a9,9 0 0 1 -9,9 h-32 l-9,13 l-7,-13 h-10 a9,9 0 0 1 -9,-9 v-18 a9,9 0 0 1 9,-9 Z" fill="#fff" stroke="#8793AC" stroke-width="1.4"/><path d="M' + (X + 38) + ',' + (y(4) - 12) + ' h46 M' + (X + 38) + ',' + y(4) + ' h28" stroke="#A7B0C2" stroke-width="3.4" stroke-linecap="round"/>', 'Her reason', k.page(I, y(4), 1), 'The critique: it says why');
     return { s: s };
   };
 })();

@@ -3,8 +3,12 @@
  "lesson": "w07d6",
  "title": "Evaluating RAG",
  "claim": "Score the search and the answer apart, because one total score cannot tell you which of the two to repair.",
- "idea": "The support bot of a bill app says that a customer can pay 5,000 dollars at once, but the help page says 10,000. One developer blames the model, another one the search. A larger model gives the same number. Jack prints the four texts: the right one is missing. The comparison comes one time: a tent falls down because the ropes are not in the bag. Then he scores the search with 18 questions, repairs it, and shows both numbers in the pull request.",
+ "idea": "The help bot tells Jack thirty days, but the help page says sixty. Is the search bad, or the model? In his youth group, one person packs the bag for the tent, and another one builds it. The tent falls down, and Jack wants to train the builder. But first he compares the bag with the parts list, and the ropes are not in it.",
  "map": [
+  [
+   "The question",
+   "The order: the large tent"
+  ],
   [
    "The help pages",
    "The store room"
@@ -28,254 +32,231 @@
   [
    "The texts that a question needs, written down before",
    "The parts list of the tent"
+  ],
+  [
+   "A right answer from memory",
+   "Stones in place of the pegs"
   ]
  ],
  "limits": [
   "The packer can learn from the parts list. A search never sees the list of right texts: you use it only to check.",
-  "All numbers come from real runs of the lab on a laptop: 9 help pages, 34 chunks, nomic-embed-text, 18 questions. The answers come from qwen3.5:4b (three runs, the same answer) and qwen3.5:9b (two runs). In a test set of 18, one question is more than five percent.",
-  "The faithfulness of step 8 is counted by hand. A small judge model made mistakes in this count."
+  "The bag has all the parts of one tent. The place of a text in the list (first or fourth) has no partner in the bag, so the video leaves this score out.",
+  "The question of Jack, its four texts and the wrong answer are the worked example of the lesson, not a count of many runs. The counts for the bag are the story."
  ],
- "poster": "10.6",
+ "sources": {
+  "two-part question, 4 texts, recall 1/2, precision 1/4": "worked.steps[0] and [1]",
+  "10,000 per payment has support, 30 days has none, the doc says 60; faithfulness 1/2": "worked.steps[2]",
+  "after the repair: place 2, 60 days, both 1.0": "worked.steps[4]",
+  "four cases": "sections[3].body",
+  "$25 for a returned payment against $30 for a late one": "sections[2].body",
+  "threshold too high and too low": "sections[4].body"
+ },
+ "poster": "5.4",
  "say": {
   "RAG": "rag"
  },
  "fine": [
   "training",
-  "things",
-  "planning"
+  "things"
  ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "job": [
-   7,
-   11,
-   12
-  ],
-  "when": [
-   14
-  ],
-  "dos": [
-   15
-  ],
-  "where": [
-   2,
-   12
-  ],
-  "hard": {
-   "why a larger model does not help": [
-    2,
-    10
-   ],
-   "recall and precision": [
-    6,
-    7
-   ],
-   "faithful is not correct": [
-    8,
-    9
-   ],
-   "what to repair in which case": [
-    10
-   ],
-   "where to set the limit": [
-    13
-   ]
-  }
- },
  "steps": [
   {
-   "title": "Two opinions, and no proof",
-   "picture": "A customer, and the bot as one closed machine with one lamp. The answer is wrong, and the lamp turns to clay. Two developers blame two different halves. Then the machine opens, and each half gets its own score: the search has one of two, the model two of two. Then the name of the topic.",
-   "open": {
-    "problem": "A bot gives a wrong number. One developer blames the model, another one blames the search, and one score for the whole bot cannot show who is right.",
-    "topic": "RAG evaluation",
-    "promise": "You learn to measure both halves, so you know what to repair first."
-   },
+   "title": "Thirty days or sixty?",
+   "beat": "QUESTION",
+   "shows": "Software",
+   "picture": "Jack with his phone. His question in the chat, with two parts. The answer: up to $10,000, up to 30 days ahead. At the right the help page: 60 days. Then three tools with a question mark: prompt, model, search.",
    "lines": [
-    "A customer asks your support bot: how much can I pay at once?",
-    "The bot says five thousand dollars, but the help page says ten thousand.",
-    "This bot first searches the help pages, and then an AI model writes the answer.",
-    "One developer says: the model is wrong. Another one says: no, the search is wrong.",
-    "They score only the final answer. So nobody can prove who is right, and the customer waits.",
-    "Such a bot is called RAG. RAG evaluation opens it and gives each half its own score.",
-    "Here, the search is the half to repair.",
-    "In this video, you learn to measure both halves, so you know what to repair first."
+    "Jack wants to plan the payments for the summer camp of his youth group.",
+    "He asks a bot: how far ahead can I plan a payment, and how much can I pay at once?",
+    "The bot says: ten thousand dollars, and thirty days ahead.",
+    "The first part is right, but the help page says sixty days.",
+    "So what do you repair in this bot?",
+    "Do you write a new prompt, take a larger model, or change the search?"
    ]
   },
   {
-   "title": "Four texts, and one is missing",
-   "picture": "Jack, the issue on GitHub, the four texts that the search gave to the model. No text is about the limit.",
+   "title": "Two halves",
+   "beat": "WHY",
+   "shows": "Flat",
+   "picture": "The bot opens. At the left the search, at the right the model, and four texts between them. A red mark goes first to one half, then to the other. Above them one total score that shows only: worse.",
    "lines": [
-    "Jack is one of the developers of this bot, and the issue is on his list.",
-    "His team already tried a larger model. It costs more, and it gives the same wrong number.",
-    "The customer had asked two things: how far ahead can I plan a payment, and how much can I pay?",
-    "So Jack prints what the search gave to the model: four short texts from the help pages.",
-    "One text says sixty days, and this part of the answer is right.",
-    "No text is about the most for one payment. The five thousand come from a text about AutoPay."
+    "A bot like this has two halves.",
+    "First, a search picks four short texts from the help pages.",
+    "Then a model reads these four texts, and it writes the answer.",
+    "Each half can fail: the search misses a text, or the model uses a good text badly.",
+    "If you look only at the answer, you know that something is wrong.",
+    "But you do not know where."
    ]
   },
   {
    "title": "The tent falls down",
-   "picture": "Two people of a youth group: one packs a bag in the store room, one builds the tent. The tent falls down.",
+   "beat": "MAP",
+   "shows": "Camp",
+   "picture": "A meadow with a tent that hangs to one side. The person who built it stands beside it. Jack comes with a book: how to build a tent. Behind them the store room.",
    "lines": [
-    "Jack knows such a mistake from his youth group.",
-    "One person packs the bag for the tent, and another person builds the tent.",
-    "The tent falls down, and Jack wants to teach the builder.",
-    "But first he looks into the bag."
+    "Jack knows this from the practice days of his group.",
+    "One person goes to the store room, and packs a bag for the large tent.",
+    "Another person gets the bag, and builds the tent on the meadow.",
+    "Today the tent stands badly, and after some minutes it falls down.",
+    "Jack wants to show the builder how to do it better.",
+    "But first, he looks into the bag."
    ]
   },
   {
    "title": "The bag and the list",
-   "picture": "The open bag next to the parts list. Three parts have a tick, the ropes are missing.",
+   "beat": "SHOW",
+   "shows": "Camp",
+   "picture": "The open bag, and its parts on the grass. The parts list of the tent in the hand of Jack: poles, cloth, pegs, ropes. Three get a green mark. The ropes get a red one.",
    "lines": [
-    "Jack has a list of all parts of the tent, and he compares the bag with it.",
+    "The maker of the tent gives a list of its parts, and Jack has this list.",
+    "The tent needs poles, a cloth, pegs and ropes.",
+    "Jack compares the bag with the list.",
     "The poles, the cloth and the pegs are there, but the ropes are not.",
-    "More practice for the builder does not help, because the mistake was in the store room."
+    "It was the first tent of this builder, so nobody noticed it.",
+    "More practice for the builder does not help. The repair is in the store room."
    ]
   },
   {
-   "title": "The bot has the same two jobs",
-   "picture": "Four rows: the packer and the search, the bag and the prompt, the builder and the model, the parts list and the right texts.",
+   "title": "The same two jobs",
+   "beat": "MAP",
+   "shows": "Both",
+   "picture": "Above: the store room, the packer, the bag, the builder, the tent. Below in the same places: help pages, search, four texts, model, answer. Last, the parts list and the list of right texts.",
    "lines": [
     "The bot has the same two jobs.",
-    "The search is the person who packs, and the four texts are the bag.",
-    "The model is the builder, and the answer is the tent.",
-    "And the parts list? For each test question, a person writes down which texts it needs."
+    "The store room is the help pages, and the search is the person who packs.",
+    "The bag is the prompt: the text that the model gets, with the four texts in it.",
+    "The builder is the model, and the tent is the answer.",
+    "And the parts list? You must write it yourself.",
+    "For each test question, a person writes down which texts it needs."
    ]
   },
   {
-   "title": "A score for the search",
-   "picture": "The four texts that came back, the two texts that the question needs, and the two scores one half and one quarter.",
+   "title": "Two scores for the bag",
+   "beat": "NAME",
+   "shows": "Camp",
+   "picture": "The bag again. A count: 3 of 4 parts of the list. Then a football and an old radio come out. A second count: 3 of 5 things in the bag are useful.",
    "lines": [
-    "Now Jack gives the search its own score.",
-    "The question needs two texts: the one about planning, and the one about limits.",
-    "The search brought four texts, and only one of these two is in them.",
-    "The recall asks: how much of what you need is there? Here it is one of two.",
-    "The precision asks: how much of what came is useful? Here it is one of four.",
-    "A third score looks at the place: a right text in first place is better than one in fourth place."
+    "Now give the bag its own score.",
+    "The tent needs four parts, and three of them are in the bag.",
+    "This share is the recall: how much of what you need is there.",
+    "In the bag are also a football and an old radio, and nobody needs them for a tent.",
+    "So three of five things are useful, and this share is the precision.",
+    "Extra things are not free: they take room, and the builder must look through them."
    ]
   },
   {
-   "title": "The full job: eighteen questions",
-   "picture": "The terminal with the real result, and three bars: hit rate, recall and place.",
+   "title": "Jack's question in numbers",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The four real texts of the example in a list: Limits, Editing or cancelling, Duplicate check, Same-day posting. The first is green. A fifth card outside of the list: Scheduling ahead. Recall 1/2, precision 1/4.",
    "lines": [
-    "One question is only one question, so Jack takes eighteen from his test set.",
-    "For each one, the right texts are written down, so code can compare the names.",
-    "No chat model has to run, so all eighteen searches take less than one second.",
-    "For all questions, at least one right text came back, and the recall is ninety-four percent.",
-    "Two questions miss a text, and the program prints their names.",
-    "One of them is the question of the customer."
+    "The question of Jack needs two texts.",
+    "One is about the limits, and one is about payments in the future.",
+    "The search brought four texts, and only the text about the limits is right.",
+    "So the recall is one of two, and the precision is one of four.",
+    "The text with the sixty days was not there, so the model never saw it.",
+    "This check needs no person and no chat model. Code compares the names of the texts."
    ]
   },
   {
    "title": "A score for the answer",
-   "picture": "The answer is cut into two claims. Each claim has a line to a text. Then the check of the facts: one right, one wrong.",
+   "beat": "HOW",
+   "shows": "Software",
+   "picture": "The answer comes apart into two cards: up to $10,000, and up to 30 days ahead. Each card looks for its place in the four texts. One finds it, one does not. Faithfulness 1/2.",
    "lines": [
     "The second half gets its own score too.",
-    "Cut the answer into claims, and look for each one in the four texts. A model can help here.",
-    "The share of claims with a source is called faithfulness.",
-    "Sixty days ahead: this is in the first text.",
-    "For AutoPay, up to five thousand dollars: this is in a text too."
+    "Cut the answer into its claims, and look for each one in the texts.",
+    "Ten thousand dollars for one payment: this is in the text about the limits.",
+    "Thirty days ahead: this is in none of the four texts.",
+    "So one of two claims has a source.",
+    "This score is called faithfulness: the answer is true to its texts.",
+    "The model did not find the number, so it wrote one that sounds right."
    ]
   },
   {
-   "title": "Faithful, but wrong",
-   "picture": "Two scores next to each other: faithfulness two of two, and the facts one of two.",
+   "title": "Stones in place of pegs",
+   "beat": "BREAK",
+   "shows": "Camp",
+   "picture": "Another day. A bag with no pegs. The tent stands, and large stones hold its cloth. Then wind and rain at night. Beside it a right answer with no text behind it.",
    "lines": [
-    "So this answer is faithful, but the customer did not ask about AutoPay, so it does not help.",
-    "Faithfulness only finds claims that the model made up.",
-    "So Jack also writes down the facts of a right answer: sixty days and ten thousand dollars.",
-    "Code looks for them in the answer, and it finds one of two.",
-    "This check is called correctness, and for clear facts like these, code is enough."
+    "One case is strange: a part is not in the bag, but the tent stands.",
+    "The pegs are missing, and the builder took stones from the meadow.",
+    "Today this works, but in a storm it does not.",
+    "A model can do the same.",
+    "The right text is not there, but the model knows the answer from its training.",
+    "Then the company changes the rule, and the answer is suddenly old.",
+    "So a right answer can hide a bad search."
    ]
   },
   {
    "title": "Four cases",
-   "picture": "A square with four fields: search good or bad, answer good or bad, and what to do in each one.",
+   "beat": "HOW",
+   "shows": "Both",
+   "picture": "A table with two rows and two columns: bag good or bad, tent good or bad. Each field gets a small picture and what to do.",
    "lines": [
-    "Now put the two scores side by side, and you get four cases.",
-    "Search good, answer bad: repair the prompt, or try a stronger model.",
-    "Search bad, answer bad: repair the search first. No model can use a text that it never saw.",
-    "Search bad, answer good: this was luck, or old knowledge of the model. Repair the search too.",
-    "Both are good: keep the question for the next change.",
-    "The question of the customer is in the second case, so a larger model was the wrong repair."
+    "So ask two things: were the right texts there, and was the answer right? This gives four cases.",
+    "A good bag and a bad tent: repair the prompt, or try a stronger model.",
+    "A bad bag and a bad tent: repair the search first.",
+    "A bad bag and a good tent: this was luck, so repair the search too.",
+    "Both are good: keep this question, and ask it again after each change.",
+    "Jack's question had a bad bag and a bad tent, so a new prompt does not help."
    ]
   },
   {
-   "title": "The full job: repair the search",
-   "picture": "The terminal with two repairs and their numbers, and two columns before and after.",
+   "title": "Faithful, but wrong",
+   "beat": "LIMIT",
+   "shows": "Software",
+   "picture": "Two real help texts: late payment $30, returned payment $25. The question asks for the first, the answer gives the second.",
    "lines": [
-    "Jack tries two repairs, and he runs the same eighteen questions after each one.",
-    "First, the search brings six texts in place of four, and the recall goes to ninety-seven percent.",
-    "But two more texts in each question also cost more, and more texts can confuse the model.",
-    "Until now, the search looked at the words and the meaning. Now it uses only the meaning.",
-    "With four texts, the recall is ninety-seven percent again, and a right text is always first.",
-    "So he takes this repair."
+    "One mistake hides from faithfulness.",
+    "The help pages have two fees: thirty dollars for a late payment, twenty-five for a returned one.",
+    "Say that Jack asks about the late payment, and the bot says twenty-five.",
+    "The number is in the texts, so the answer is faithful, but it is the wrong fee.",
+    "Every word has a source, but it answers a different question.",
+    "So also write down the fact that each answer must have, and let code look for it."
    ]
   },
   {
-   "title": "The full job: show both numbers",
-   "picture": "The pull request with the numbers before and after, and the chat with the right answer.",
+   "title": "After the repair",
+   "beat": "SHOW",
+   "shows": "Software",
+   "picture": "The list of texts again. The card Scheduling ahead comes in at place two. The answer changes from 30 to 60. Both scores go to full. The prompt has a small lock.",
    "lines": [
-    "He asks the bot again, with the small model: now it says ten thousand dollars.",
-    "In the pull request, he writes the recall before and after, and the answer before and after.",
-    "He also writes down what is open: one other question still misses a text.",
-    "His teammate approves it, and the larger model is not necessary.",
-    "The question stays in the test set, so this mistake cannot come back in silence."
+    "Back to the question of Jack.",
+    "In our example, somebody repairs the search, and nobody touches the prompt.",
+    "Now the text about payments in the future comes at place two.",
+    "The model reads it, and it says sixty days.",
+    "The recall is two of two, and each claim has a source.",
+    "The question stays in the test, so that this mistake cannot come back in silence."
    ]
   },
   {
-   "title": "When no text fits",
-   "picture": "A line with a limit. Real questions stand above it, a question about football below it.",
+   "title": "A question with no answer",
+   "beat": "BREAK",
+   "shows": "Both",
+   "picture": "The bot with a question about the weather, and four weak texts. Beside it the bag, and it must stay empty. A line for the similarity moves up and down, with two counts beside it.",
    "lines": [
-    "Some questions have no answer in your pages, for example a question about football.",
-    "The right result is then: no text, and the bot says that it does not know.",
-    "But a search always finds something that is a little similar, so you set a lowest score.",
+    "Some questions have no answer in your pages.",
+    "Somebody asks the bot about the weather, and no help text fits. The bag must stay empty.",
+    "But a search always finds something that is a little similar.",
+    "So you set a line: a text that is not similar enough does not go to the model.",
     "If this line is too high, real questions get no text.",
-    "If it is too low, weak texts go to the model, and it can answer from them.",
-    "So try some values, and count the real questions with a text and the strange ones without a text."
+    "If it is too low, weak texts go through, and the model can answer from them.",
+    "So count the real questions that get a right text, and the strange ones that get no text."
    ]
   },
   {
-   "title": "When do you need which score?",
-   "picture": "Three questions in a column, and the answer to each one at the right.",
+   "title": "Try it",
+   "beat": "TAKEAWAY",
+   "shows": "Both",
+   "picture": "A sheet with twenty lines: question, texts that it needs, fact that it needs. Two columns fill, bag and tent. At the left the tent stands, and the ropes are tight.",
    "lines": [
-    "You changed the search or the texts? Run the search score first. It is fast.",
-    "You changed the prompt or the model? Then the search is the same, and you need the answer scores.",
-    "You do not know where a mistake is? Start with the search.",
-    "And if your app has no search, you need only the scores for the answer.",
-    "Libraries such as Ragas bring these scores ready to use, and the idea is the same."
-   ]
-  },
-  {
-   "title": "Dos and don’ts",
-   "picture": "Two columns: four things to do, and three things not to do.",
-   "lines": [
-    "Do write down the right texts for each test question.",
-    "Do look at the search first, because it takes only seconds.",
-    "Do read each question that misses a text.",
-    "Do write both scores into the pull request.",
-    "Do not buy a larger model before you look at the texts.",
-    "Do not trust one total score, because it hides which half failed.",
-    "Do not copy the words of the page into a test question, or the search looks too good."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The question goes through the search and the model, with one score under each half. Under it, the table for the own project.",
-   "lines": [
-    "So this is the whole picture.",
-    "The search gets a score for its texts, and the model gets a score for its answer.",
-    "Only the two together show you which half to repair.",
-    "Now it is your turn.",
-    "Take one wrong answer of a bot, and print the texts that the search gave to the model.",
-    "Was the right text there? If not, you know where to start."
+    "Write down twenty questions that your users ask.",
+    "For each one, write down the texts that it needs, and the fact that the answer must have.",
+    "First run only the search, and count the right texts.",
+    "Then run the full bot, and check the answers.",
+    "Put the two results side by side, and begin with the search.",
+    "Look into the bag before you blame the builder."
    ]
   }
  ]

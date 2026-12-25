@@ -1,232 +1,231 @@
-# Serving behind an API (FastAPI, Quarkus): storyboard
+# Serving behind an API: storyboard
 
-**Claim:** The status code goes out before the first word, so a stream must report its own failure: it ends with done or with error, and one layer makes the retries.
+**Claim:** Stream for people, and report each failure inside the stream, because the status code is already gone.
 
-**The idea:** A customer gets half an answer, and the server log says success. A radio report of a match has the same problem: when the line breaks, a good reporter comes back and says so. Max, the developer, builds two endpoints, sends events, reports a failure inside the stream, breaks a stream on purpose, and gives the retries to one layer.
+**The idea:** Mia asks the chat of her bill app, and she waits two seconds for the full answer. So the server sends the words one after the other. But the model can stop in the middle, and the status code already said success. A radio report of a match shows the same: the station cannot take back what you heard, so it comes back and tells you what broke.
 
 | Real thing | In the story |
 |---|---|
-| A stream | The radio report |
-| One complete answer | The newspaper |
+| An answer in pieces, the stream | The radio report |
+| One complete JSON object | The report in the newspaper |
 | The connection to the model | The line to the stadium |
-| A stream with no end event | A quiet radio |
 | The error event | The reporter who comes back |
 
 ## Where the comparison stops
 
-1. You notice when a radio goes quiet. A program does not: it needs a done event or an error event.
+1. A listener notices when the radio is quiet. A program does not notice it, so each stream must end with done or with error. Step 13 says it.
+2. The times are from one test Mac. The part about Quarkus is from its documentation, and it was not run.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half an answer |  | 41 s |
-| 2 | The log says success |  | 23 s |
-| 3 | The radio and the newspaper |  | 22 s |
-| 4 | The line to the stadium breaks |  | 22 s |
-| 5 | Each part has its place |  | 25 s |
-| 6 | Two endpoints, one bot |  | 25 s |
-| 7 | Check the question first |  | 29 s |
-| 8 | One answer, many events |  | 28 s |
-| 9 | When the reader leaves |  | 24 s |
-| 10 | The status is already gone |  | 29 s |
-| 11 | The full job: tell it in the stream |  | 28 s |
-| 12 | The full job: break it on purpose |  | 28 s |
-| 13 | Done, error, or nothing |  | 26 s |
-| 14 | Three times five |  | 38 s |
-| 15 | The same rule on Quarkus |  | 26 s |
-| 16 | Stream or full answer |  | 25 s |
-| 17 | Dos and don'ts |  | 31 s |
-| 18 | The whole picture, and your turn |  | 27 s |
+| 1 | Two seconds of nothing | Flat | 20 s |
+| 2 | Piece by piece | Flat | 16 s |
+| 3 | The radio and the newspaper | 3D | 16 s |
+| 4 | A stream for Mia | Flat | 20 s |
+| 5 | One object for a service | Flat | 16 s |
+| 6 | Check the question first | Flat | 23 s |
+| 7 | One response, many events | Flat | 23 s |
+| 8 | Mia closes the page | Flat | 23 s |
+| 9 | Stop the model | Flat | 13 s |
+| 10 | Which status code? | Flat | 17 s |
+| 11 | The status is already gone | Flat | 31 s |
+| 12 | The radio goes quiet | 3D | 19 s |
+| 13 | Done, error, or nothing | Flat | 18 s |
+| 14 | Two layers try again | Flat | 25 s |
+| 15 | Five times three | Flat | 22 s |
+| 16 | Not every error | Flat | 10 s |
+| 17 | The same on Quarkus | Flat | 28 s |
+| 18 | Four rules for one answer | Flat | 26 s |
 
-Total: about 8:15.
+Total: about 6:05.
 
-### 1. Half an answer
+### 1. Two seconds of nothing
 
-**Picture:** Mia, a customer with a phone. At the right a thick server tower with a green light. Solid words fly from the tower to a glass page and build a sentence. The fifth word turns to clay on its way and falls. The light stays green.
+**Picture:** Mia and the chat on her phone. The question goes to the server and to the model. A clock bar runs, and the chat stays empty.
 
-1. Mia is a customer. She opens the help chat of your bill app, and asks: when does AutoPay run?
-2. The answer comes word by word: AutoPay runs automatically at the end of.
-3. Then nothing more comes. The AI model lost its connection in the middle of the sentence.
-4. Mia thinks: at the end of the month. This is wrong, and the late payment costs a fee.
-5. And on your side, all looks good. The server says two hundred, the code for success.
-6. This topic is serving: your bot stands behind an address, and apps get their answers from it.
-7. In this video, you see how to send an answer in pieces, how to report a failure, and who retries.
+1. Mia opens the help chat of her bill app, and she types a question.
+2. When does AutoPay run?
+3. Her question goes to your server, and your server asks a model.
+4. The model needs about two seconds for the full answer.
+5. Two seconds feel long to Mia, because her screen stays empty.
 
-### 2. The log says success
+### 2. Piece by piece
 
-**Picture:** Max, the issue of the support team, and the access log with a line for each request: all of them say 200.
+**Picture:** The same chat. Words arrive one after the other. Then they stop in the middle of a sentence.
 
-1. Max is a developer, and he built the server between the app and the model.
-2. Support opens an issue: the help chat stops in the middle of a sentence.
-3. Max looks into the access log, the list of all requests.
-4. The line of Mia says two hundred, and so does each line around it.
-5. Which request failed? Max cannot see it here.
+1. So your server can send the answer piece by piece.
+2. But then a new problem comes.
+3. What does Mia see when the model stops in the middle?
+4. Keep that question in mind.
+5. We come back to it.
 
 ### 3. The radio and the newspaper
 
-**Picture:** The living room of Mia with a radio, a sheet with three short calls of the reporter, and a newspaper.
+**Picture:** Mia in her living room with a radio. The reporter tells each moment. The newspaper brings the whole report the next morning.
 
-1. Think of a football match, and two ways to follow it.
-2. The radio tells you each moment when it happens.
-3. The newspaper brings the full report, but only the next morning.
-4. At home, you want the radio, because you do not like to wait.
-5. But a person who writes a book about the match wants the newspaper.
+1. Mia knows both ways from a football match.
+2. The radio tells her each moment when it happens.
+3. The newspaper brings the whole report, but only the next morning.
+4. An answer in pieces is the radio, and a full answer is the newspaper.
 
-### 4. The line to the stadium breaks
+### 4. A stream for Mia
 
-**Picture:** The same room. The radio goes quiet, then the reporter comes back and says what happened.
+**Picture:** One bot with two doors. The first door sends a stream to Mia, and the first word comes at 57 ms.
 
-1. In the middle of the match, the radio goes quiet.
-2. Did the match stop? Is it a pause? You cannot know.
-3. The station cannot take back the words that you heard.
-4. So a good reporter comes back, and says: we lost the line to the stadium.
-5. Now you know that something is missing, and you can look for it.
+1. The server has two endpoints for the same bot, because the bot has two kinds of readers.
+2. Mia is the first kind.
+3. She is a person, and she reads while the words arrive.
+4. For her, the server sends a stream.
+5. On our test Mac, the first word came after fifty-seven milliseconds.
 
-### 5. Each part has its place
+### 5. One object for a service
 
-**Picture:** Two columns: the match and the chat. Five rows come in one after the other.
+**Picture:** The second door waits, and then it sends one JSON object. Two bars on one time line: 57 ms and 2.1 s.
 
-1. The radio is a stream: the answer comes in pieces, while the model writes it.
-2. The newspaper is one complete answer, sent when all of it is there.
-3. The line to the stadium is the connection from your server to the model.
-4. A quiet radio is a stream that stops with no message.
-5. And the reporter who comes back is an error event, a message inside the stream.
+1. A billing service is the second kind.
+2. It cannot use half an answer, so it calls the other endpoint.
+3. That endpoint waits for the model, and then it sends one complete JSON object.
+4. This took two point one seconds.
 
-### 6. Two endpoints, one bot
+### 6. Check the question first
 
-**Picture:** One bot as a block, two rails. On the upper rail small pieces go to Mia, on the lower rail one large block goes to a billing service.
+**Picture:** A gate before the model: an empty question gets a 422. Each request gets an id. Then the first rule.
 
-1. The server of Max has two endpoints, two addresses for the same bot.
-2. The first one sends a stream, because a person reads while the words come.
-3. In our test, the first word was there after fifty-seven milliseconds.
-4. The second one waits for the full answer, and then sends one JSON object.
-5. That took two point one seconds. It is for programs, because they cannot use half an answer.
+1. Both endpoints check the question first.
+2. If the question is empty or too long, the server refuses it, and the model never runs.
+3. Each request also gets an id of its own.
+4. You need that id later, when something fails.
+5. So this is the first rule.
+6. Stream for people.
+7. Send one complete object to services.
 
-### 7. Check the question first
+### 7. One response, many events
 
-**Picture:** Three questions go to the server in the terminal: a good one, an empty one, a too long one. Two get the code 422, and the model does not run.
+**Picture:** One long open response. Small messages come into it: start, 23 pieces, done.
 
-1. Before the model runs, the server looks at the question.
-2. Max tests this in the terminal with curl, a small program that sends a request.
-3. An empty question gets the code four hundred twenty-two: the input is not valid.
-4. A question with more than two thousand characters gets the same code.
-5. So a bad question costs nothing, because the model never runs.
-6. Each good question gets an ID of its own, the request ID. You need it when something fails.
+1. Now follow the answer on its way to Mia.
+2. The whole answer is one HTTP response that stays open.
+3. Inside it, the server sends small messages, and each message is an event.
+4. The first event says start, and it carries the request id.
+5. Then twenty-three events carry the words, one small piece in each.
+6. The last event says done.
 
-### 8. One answer, many events
+### 8. Mia closes the page
 
-**Picture:** A row of solid blocks: start, the pieces, done. Below it the same events in the terminal and in the browser.
+**Picture:** The headers of the response. Then the page of Mia closes, and the model still writes.
 
-1. How does a stream look on its way to the browser?
-2. It is one HTTP response that stays open, with many small messages in it. Each one is an event.
-3. The first event says start, and it has the request ID.
-4. Then come the pieces of the answer. For this question, it was twenty-three events.
-5. The last event says done.
-6. The format is called server-sent events. In the browser, you see them in the Network tab.
+1. This format has a name: server-sent events.
+2. Fast API, the Python web framework of this lesson, supports it directly.
+3. It also tells caches and proxies not to hold the words back.
+4. But Mia can close the page before the end.
+5. Then nobody reads the answer, and each new word still costs time or money.
+6. So the server must stop the model.
 
-### 9. When the reader leaves
+### 9. Stop the model
 
-**Picture:** A page that closes, and two bars: a full answer with 19.7 seconds, and a stop after 0.47 seconds.
+**Picture:** Two bars: the full answer, and the answer that stopped when the reader left.
 
-1. Mia can close the page before the end.
-2. Then nobody reads the answer, but the model still writes, and each word costs time or money.
-3. So when the reader leaves, the server must close its connection to the model.
-4. In our test, one long answer took almost twenty seconds.
-5. Then a reader left after twenty events. The model stopped, and all of it took half a second.
+1. We measured this.
+2. A full answer took almost twenty seconds.
+3. When the reader left after twenty events, the model stopped after half a second.
+4. If the reader leaves, stop the model.
 
-### 10. The status is already gone
+### 10. Which status code?
 
-**Picture:** A rail from the server to the browser. The block with the status 200 goes first, then the pieces. The connection breaks, and a clay block with 500 comes too late and falls.
+**Picture:** The line to the model breaks after eight pieces. Three codes to choose from.
 
-1. Back to the broken answer. Why did the server say two hundred?
-2. Each HTTP response starts with a status code, and only then comes the content.
-3. In a stream, the server sends the two hundred before the first word.
-4. Then some pieces go out, and the connection to the model breaks.
-5. Now the server wants to say five hundred, the code for a failure. But it is too late.
-6. On a stream, two hundred says only one thing: the answer started.
+1. Now the question from the start.
+2. The connection to the model breaks after eight pieces.
+3. Mia reads the first half of a sentence, and then nothing more comes.
+4. Pause, and make a guess.
+5. Which status code does her browser get?
 
-### 11. The full job: tell it in the stream
+### 11. The status is already gone
 
-**Picture:** The function in the editor: the loop with the pieces, the except branch with the error event, the done event.
+**Picture:** The order of the stream: the status first, then the words, then the break. The error event with its id, and the same id in the server log.
 
-1. So Max tells the failure inside the stream.
-2. His code sends each piece as an event. Its name is token, the usual word for such a piece.
-3. If the model fails, the code jumps into the except branch.
-4. There it writes a line into the log, with the request ID.
-5. Then it sends one more event, with the name error: the answer stopped early, please retry.
-6. And only a good answer gets the event with the name done.
+1. It gets two hundred, the code for success.
+2. The status goes out first, before the first word.
+3. After that, the server cannot change it.
+4. Your access log says two hundred too, so the failure hides there.
+5. So the server must report the failure inside the stream.
+6. It sends one more event, with the name error.
+7. That event has a short message for Mia, and the request id.
+8. The server log has the same id, so you can find the failed request.
 
-### 12. The full job: break it on purpose
+### 12. The radio goes quiet
 
-**Picture:** Three windows: a small program that cuts the connection, the stream in the terminal, the log of the server. The same request ID is in two of them.
+**Picture:** The living room again. The radio is quiet. Then the reporter comes back and tells why.
 
-1. Max does not wait for the next failure. He makes one.
-2. A small program stands between his server and the model. It cuts each answer after eight pieces.
-3. He asks the question of Mia again.
-4. The status is still two hundred, and then come start and eight pieces.
-5. But now the last event says error, and it has the request ID.
-6. The log has a line with the same ID, and with the reason: a connection error.
+1. On the radio, the same thing happened to Mia.
+2. In the middle of the match, the sound stopped.
+3. A station cannot take back the words that Mia heard.
+4. So the reporter came back, and told her that the line to the stadium broke.
+5. That message is the error event.
 
 ### 13. Done, error, or nothing
 
-**Picture:** Three streams as rows: one ends with done, one with error, one with nothing. A tick for the first, a cross for the other two.
+**Picture:** Three streams with three ends: done, error, nothing. Only the first one is good.
 
-1. The page in the browser has a job too: it must look at the end of each stream.
-2. If the stream ends with done, the answer is complete.
-3. If it ends with error, the page says so, and shows a button to try again.
-4. And if it stops with no end event, a connection broke on the way. That is a failure too.
-5. So Mia never takes half a sentence for an answer.
+1. Now the browser has a simple test.
+2. A good answer ends with done.
+3. A failed answer ends with error.
+4. If neither comes, the connection broke, and that is also a failure.
+5. A two hundred on a stream says only that the stream started.
 
-### 14. Three times five
+### 14. Two layers try again
 
-**Picture:** Fifteen blocks grow from one request: five starts of the workflow tool, three tries of the library in each. Then ten of them fall away.
+**Picture:** Three boxes inside each other: the workflow tool, the client library, the busy model. Each layer has its own number of tries.
 
-1. Sometimes the model is only busy, and a second try helps. But who makes it?
-2. The library that calls the model tries again by itself: three calls in all.
-3. Many teams also run the call in a workflow tool, such as Temporal. It starts a failed call again.
-4. With five starts there, and three calls in each, you get fifteen.
-5. We counted this in a test: fifteen calls for one question, to a model that was already busy.
-6. So let only one of the two retry. With zero retries in the library, five calls are left.
-7. And do not repeat each error. A request that is too large fails each time.
+1. Next, the model is busy, and it refuses the call.
+2. A second try can help.
+3. But which part of your system makes it?
+4. The client library of the model tries again by itself, three times in all.
+5. Around it, many teams run a workflow tool such as Temporal, and that tool also tries again.
+6. In our test, the outer loop started the call five times.
 
-### 15. The same rule on Quarkus
+### 15. Five times three
 
-**Picture:** Two columns: FastAPI and Quarkus, with the same three parts. A note says that the Quarkus part comes from the docs.
+**Picture:** A grid of fifteen calls. Then the library makes one try only, and five calls stay.
 
-1. Max works with FastAPI, a library for Python. Perhaps your team has Quarkus, in Java or Kotlin.
-2. We did not run this part. It comes from the documentation.
-3. The endpoint returns a stream of items. Its type is Multi.
-4. Your usual error handler does not run there, because a part of the answer is already out.
-5. So the stream itself must catch the failure, and send one last item with the error.
+1. Five times three is fifteen.
+2. One question from Mia became fifteen calls to a model that was already busy.
+3. So choose one layer.
+4. Turn off the retries in the library, and leave them to the outer tool.
+5. Then only five calls are left.
+6. Also give the outer tool a limit, because Temporal has none by default.
 
-### 16. Stream or full answer
+### 16. Not every error
 
-**Picture:** A table with four kinds of readers and what each of them needs.
+**Picture:** Two errors and two answers: busy, so try again. Too large, so do not.
 
-1. When do you need a stream, and when not?
-2. A person reads a long answer: send a stream.
-3. A program needs a value from the answer: send one JSON object.
-4. A filter looks for card numbers in the answer: it must read all of it, so wait for the end.
-5. And if the answer is one word, such as yes or no, a stream only makes your code longer.
+1. And do not retry every error.
+2. A busy model is worth a second try.
+3. A request that is too large fails each time.
 
-### 17. Dos and don'ts
+### 17. The same on Quarkus
 
-**Picture:** Two columns with three rules each, each with its reason.
+**Picture:** A stream of items from a Quarkus endpoint. The error handler at the side stays silent. The last item carries the error.
 
-1. End each good stream with done, because the reader must know that it is complete.
-2. Put the request ID into the stream and into the log, because it connects the two.
-3. Break a stream on purpose in your tests, because it will break one day.
-4. Do not trust the two hundred of a stream, because it goes out before the first word.
-5. Do not let the model write for a closed page, because each word costs.
-6. And do not retry in two layers, because the calls multiply.
+1. Perhaps your team does not use Fast API, but Quarkus.
+2. This part comes from the documentation, because we did not run it.
+3. The design stays the same.
+4. The endpoint returns a stream of items.
+5. When the model fails, your usual error handler does not run.
+6. A part of the answer is already on its way.
+7. So the stream itself must catch the failure.
+8. It sends Mia one last item with the error.
 
-### 18. The whole picture, and your turn
+### 18. Four rules for one answer
 
-**Picture:** The way of one answer: check, start, pieces, end. Below it the task.
+**Picture:** Mia and the four rules as a list. Then the lab.
 
-1. This is the way of one answer.
-2. The server checks the question, sends the two hundred and the start event, and then the pieces.
-3. At the end comes done or error, and nobody has to guess.
-4. Now it is your turn: open the Network tab of a chat that you use, and send a question.
-5. Look for the events. Then ask of your own bot: what does the user see if the model stops now?
+1. Mia asked one question, and your server needs four rules to answer it well.
+2. Stream for people, and send one complete object to services.
+3. Stop the model when the reader leaves.
+4. Report a failure inside the stream, because the status is already gone.
+5. And let only one layer retry.
+6. Now go to the lab on the page.
+7. Cut a stream on purpose, and read what the client gets.

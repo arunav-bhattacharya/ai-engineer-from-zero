@@ -1,243 +1,235 @@
 # A2A: agents talking to agents (with Google ADK): storyboard
 
-**Claim:** Give work to the agent of another team as a task that you follow: read its card, check each token, and share only what the card promises.
+**Claim:** Give work to another team's agent as a task that you follow: read its card, check each token, and share only what the card promises.
 
-**The idea:** Daniel is the developer of a team of agents in a bill app. The help agent moves to the server of another team, and his import breaks. The comparison comes one time, near the start: a drill gives a result at once, and a plumber takes a job with a number and asks a question. After it, the story is only the work of Daniel: the card, the first message, the states of a task, the new import, his own server, the token and the timeout.
+**The idea:** The help agent now belongs to another team, so the coordinator cannot call it as a function. It is the difference between a drill and a plumber: the drill makes a hole at once, and the plumber takes a job, works for days and can ask a question. A2A is the standard for such jobs: a card, a message, a task with a state. When the caller stops its wait, the job goes on, so an order that is sent again is done two times.
 
 | Real thing | In the story |
 |---|---|
 | A tool over MCP | The drill |
 | The agent of another team | The plumber |
 | The Agent Card | His business card |
-| The task with its id | The job with its number |
+| The task with its id and state | The job with its number |
 | Input required | His question about the tiles |
+| A retry after a timeout | The same job, ordered again |
 
 ## Where the comparison stops
 
-1. A plumber remembers your last job. A remote agent knows only what its task holds. Step 4 says it.
-2. The address of the help agent and the task id are examples of the page.
-3. The double work after a timeout is a real test of the page, with a time limit of half a second.
+1. A plumber remembers his past jobs. A remote agent knows only what its task holds.
+2. The login, the fingerprint of the card and the history of a reply have no partner in the bathroom. They stay flat.
+3. The card, the task id and the states come from the page. The time lines are examples, but the double work is a real test.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The agent that moved away |  | 38 s |
-| 2 | One import, and nothing behind it |  | 31 s |
-| 3 | A drill, or a plumber |  | 29 s |
-| 4 | The plumber in your code |  | 34 s |
-| 5 | Read the Agent Card |  | 37 s |
-| 6 | Send a message, get a task |  | 28 s |
-| 7 | The life of a task |  | 39 s |
-| 8 | Ways to wait |  | 34 s |
-| 9 | One import changes |  | 31 s |
-| 10 | The server around the agent |  | 31 s |
-| 11 | Share only what the card promises |  | 35 s |
-| 12 | The card does not check anything |  | 27 s |
-| 13 | The work goes on |  | 30 s |
-| 14 | Is a repeat safe? |  | 36 s |
-| 15 | Do you need A2A? |  | 33 s |
-| 16 | Dos and don’ts |  | 41 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | Another team owns the agent | Flat | 30 s |
+| 2 | A tool, or an agent | Flat | 27 s |
+| 3 | A drill, or a plumber | 3D | 28 s |
+| 4 | One standard for all agents | Flat | 22 s |
+| 5 | The Agent Card says what it can do | Flat | 28 s |
+| 6 | Download the card only after a change | Flat | 14 s |
+| 7 | A task comes back | Flat | 19 s |
+| 8 | A task can wait for you | Flat | 18 s |
+| 9 | The job of the plumber | 3D | 27 s |
+| 10 | Wait, read events, or ask | Flat | 17 s |
+| 11 | One small server, one new import | Flat | 22 s |
+| 12 | Share only what the card promises | Flat | 30 s |
+| 13 | The login and the time limit | Flat | 23 s |
+| 14 | The work goes on | Flat | 16 s |
+| 15 | Two plumbers for one job | 3D | 25 s |
+| 16 | More parts to run | Flat | 15 s |
+| 17 | When A2A is worth it | Flat | 23 s |
+| 18 | Read the card, follow the task | Flat | 29 s |
 
-Total: about 9:29.
+Total: about 6:53.
 
-### 1. The agent that moved away
+### 1. Another team owns the agent
 
-**Picture:** The question of Kate is a solid block on the way from the app to the help agent. The help agent moves to another server, a gap opens, and the block falls into it. At the end, a bridge with the name A2A closes the gap, and the block goes over it.
+**Picture:** Daniel asks the coordinator about the debit card. The help agent moves out of your program, onto the server of another team. The old function call breaks.
 
-1. Kate asks the chat of her bill app: is there a fee for a debit card?
-2. The app has a help agent for this: a program with an AI model that reads the help pages.
-3. But last night, another team moved this agent to its own server.
-4. The app still calls it like a function of its own, so the question reaches nobody.
-5. Kate only reads: the help service is not available.
-6. A2A means agent to agent: an open standard, so that one agent can give work to another.
-7. In this video, you see how to find such an agent, follow its work, and share your own agent.
+1. Daniel asks your team of agents a simple question.
+2. Is there a fee if I pay by debit card?
+3. Your help agent knows the answer.
+4. But another team now runs that agent as its own service, on its own server.
+5. Until now, your coordinator called it as a function.
+6. That does not work any more.
+7. So how does your agent give work to an agent that belongs to someone else, and still stay safe?
+8. Keep that question in mind.
 
-### 2. One import, and nothing behind it
+### 2. A tool, or an agent
 
-**Picture:** Daniel, the issue on GitHub, and the import in the editor. The other team gives him only an address.
+**Picture:** Two columns that fill with the voice: a tool over MCP, and the agent of another team.
 
-1. Daniel is the developer of the chat in this app.
-2. One agent, the coordinator, reads each question and gives it to the agent that knows it.
-3. This morning, the issue on GitHub says: questions about fees get no answer.
-4. He opens the code: it imports the help agent from a folder that is not there any more.
-5. The other team gives him only a web address.
-6. So he has three questions: what can he ask, how does he log in, and how long does it take?
+1. You already know one way to connect things to an agent: MCP, the standard for tools.
+2. A tool is a function.
+3. You call it, and a second or two later you have the result.
+4. Daniel's question goes to something else.
+5. The help agent can take minutes.
+6. It keeps its state between turns, and it can ask you a question.
+7. You cannot see inside it, and you do not need to.
 
 ### 3. A drill, or a plumber
 
-**Picture:** A bathroom. First the drill makes a hole at once. Then the plumber comes with a card, gives the job a number, and asks about the tiles.
+**Picture:** The bathroom of Daniel. The drill makes a hole at once. Then the plumber comes, who works for days and asks a question.
 
-1. Think of the work in a new bathroom.
-2. A drill is a tool: you press the button, and the hole is there at once.
-3. For the pipes, you call a plumber, and you read his business card first.
-4. He gives your job a number, and the work takes days.
-5. You do not see each part of it, but you can ask for the state of the job.
-6. And in the middle, he asks you: do you want white tiles or green tiles?
+1. Daniel knows this difference from the work in his bathroom.
+2. A drill is a tool: he presses the button, and it makes a hole at once.
+3. But for the new pipes, he needs a plumber.
+4. That work takes days, and Daniel does not see each part of it.
+5. The plumber can also ask him a question in the middle.
+6. So a tool is like the drill, and the agent of another team is like the plumber.
 
-### 4. The plumber in your code
+### 4. One standard for all agents
 
-**Picture:** Five rows: the bathroom at the left, the word of the standard at the right.
+**Picture:** Without the standard: a line of code for each agent. With A2A: one line. MCP goes down to the tools, A2A goes across to other agents.
 
-1. Each part of this has a name in your code.
-2. The drill is a tool, for example over MCP, the standard for tools: a function with a quick result.
-3. The plumber is the agent of another team, and A2A is the standard for a talk with it.
-4. His business card is the Agent Card.
-5. The job with its number is a task with an id.
-6. His question about the tiles is a state of the task: input required.
-7. One thing is different: a plumber remembers your last job, but the agent knows only this task.
+1. For this, an open standard exists, with the name A2A.
+2. That means agent to agent.
+3. One agent sends work to another agent, and follows the work to its end.
+4. Without it, each team invents its own way, and you write new code for every agent.
+5. So use MCP for tools, and A2A for agents of other teams.
 
-### 5. Read the Agent Card
+### 5. The Agent Card says what it can do
 
-**Picture:** The terminal with curl and the card. Three solid blocks come out of it: what it can do, where to call it, how to log in.
+**Picture:** The coordinator reads a small file from the fixed address. The real fields of the card come in one by one.
 
-1. The first step is the card, and it costs one request.
-2. The Agent Card is a small file, and it is always at the same path on the server.
-3. Daniel gets it with curl, a program that calls a web address.
-4. The skills say what the agent can do: it answers questions about the rules of bill payments.
-5. The interface says where to call it, and which version of A2A it speaks.
-6. The security part says how to log in: with a token, a secret text in each request.
-7. The other team gave him this token. Only one question is open: how long does it take?
+1. Before the first call, your coordinator must learn what the help agent can do.
+2. So it reads the Agent Card, a small file at a fixed address on the agent's server.
+3. The card says who the agent is, and where to call it.
+4. It lists the skills, with examples.
+5. The help agent's card has our question in it: is there a fee if I pay by debit card?
+6. The card also says how a caller must log in.
 
-### 6. Send a message, get a task
+### 6. Download the card only after a change
 
-**Picture:** The request in the editor and the reply. The message goes over as a solid block, and a task with an id comes back.
+**Picture:** The copy of the card with its fingerprint, compared with the fingerprint on the server.
 
-1. Now Daniel sends the first message.
-2. A message says who speaks, and it has one or more parts. Here one part is the text of Kate.
-3. The reply is not only a text. It is a task.
-4. The task has an id, and it has a state: completed.
-5. The answer is in an artifact: that is the name for a result of a task.
-6. Here it has two parts: the text for Kate, and the sources as data.
+1. Your coordinator can keep a copy of the card.
+2. Each version of the card has a fingerprint.
+3. So the coordinator downloads the card again only after a change.
+4. Read the card before you call.
 
-### 7. The life of a task
+### 7. A task comes back
 
-**Picture:** The states as solid blocks: submitted, working, completed. A second way goes to input required and back.
+**Picture:** The question goes out. A task with the id t-81 comes back, and its state goes from working to completed.
 
-1. Why a task, and not only a text? Because work can take minutes, or even days.
-2. First the state is submitted: the agent has the work.
-3. Then it is working: the agent looks into its help pages.
-4. At the end, it is completed, and the result is there.
-5. But the agent can also need more from you, for example: which country do you pay from?
-6. Then the state is input required, and the task stops until you answer.
-7. Your answer goes to the same task, with the same id, and the work goes on.
-8. A task can also end as failed, canceled or rejected, so your code must look at the state.
+1. Now the coordinator sends Daniel's question.
+2. What comes back first is a task, with an id and a state.
+3. At first, the state says working.
+4. The help agent searches its docs.
+5. At the end, the state says completed, and the task holds the answer with its sources.
 
-### 8. Ways to wait
+### 8. A task can wait for you
 
-**Picture:** Three rows with time lines: wait, stream, ask again. Then a small note about the call back.
+**Picture:** The states of a task as a path: submitted, working, input required, and the four end states.
 
-1. How does Daniel wait for the end? He has a choice.
-2. For a short task, he sends the message and waits for the reply.
-3. For a task of some minutes, he can read a stream: the agent sends each new state.
-4. For a task of some hours, he closes the connection, and he asks again later with the id.
-5. This request has the name get task.
-6. The other agent can also call back: it sends a request to his server when the task changes.
-7. Questions about fees are short, so he takes the first way.
+1. A task can also stop in the middle.
+2. If the agent needs more from you, the state says that it waits for your input.
+3. You send the next message to the same task, and the work goes on.
+4. A task can also fail, or the agent can reject it.
 
-### 9. One import changes
+### 9. The job of the plumber
 
-**Picture:** The coordinator in the editor: one line goes, one line comes. Then the phone of Kate with the answer and its source.
+**Picture:** The bathroom: the card, the job number, the question about the tiles, the finished bathroom. Each part has its name in A2A.
 
-1. Daniel puts the card, the message and the wait into one function with the old name: ask agent.
-2. It looks at the state of the task, and it returns the text and the sources, as before.
-3. So the coordinator changes in one line only, the import.
-4. The billing agent and the rest of the app see no difference.
-5. Daniel sends only the question: no account number, and no old messages of Kate.
-6. Kate asks again, and now she gets the answer and the help page behind it.
+1. A job for the plumber goes the same way.
+2. Daniel reads his business card, and he sends him the job: new pipes for the bathroom.
+3. The plumber gives the job a number, and he starts to work.
+4. In the middle he asks: do you want white tiles, or green tiles?
+5. Daniel answers under the same number: green. So the work goes on.
+6. At the end, the bathroom is ready, and the plumber closes the job.
 
-### 10. The server around the agent
+### 10. Wait, read events, or ask
 
-**Picture:** A small server around the agent: the request comes in, the agent works, the task goes out.
+**Picture:** Three ways to get the result, as three time lines.
 
-1. Now the other side: what did the other team do? Daniel looks, because soon he must share an agent.
-2. They put a small server around the help agent, and the agent itself stays as it is.
-3. One class takes the request and calls the function of the agent.
-4. One helper reports the states: working, then the artifact, then completed.
-5. With the agent library of Google, one line of code does this.
-6. Its A2A part is still an experiment, so test it well before customers use it.
+1. You can wait for the end, or read a stream of events.
+2. For long work, you can also ask for the state from time to time.
+3. So do not think of a call with a result.
+4. Think of a task that you follow.
 
-### 11. Share only what the card promises
+### 11. One small server, one new import
 
-**Picture:** The agent as a glass box with two tools, the help pages and the bills of the users. The block with the bills goes out.
+**Picture:** The help agent in a server. In the coordinator, one line of code changes.
 
-1. But do not share an agent exactly as you use it inside your app.
-2. The help agent had two tools: one for the help pages, and one for the bills of a user.
-3. With such an agent on a server, each caller with the token can ask for these bills.
-4. So the shared version keeps only the search in the help pages.
+1. Perhaps other teams want to call your agent.
+2. You put a small server around it, and the agent itself stays the same.
+3. On your side, the coordinator changes in one place.
+4. It imports a new function that calls the remote agent.
+5. The function returns the same kind of result, so the rest of the team sees no difference.
+
+### 12. Share only what the card promises
+
+**Picture:** The home version has two tools: docs and bills. The remote version has only the docs. Then the reply with the internal call in its history.
+
+1. But do not share the agent exactly as you use it at home.
+2. The first version of the help agent can also read a user's bills.
+3. If you serve that version, anyone with the token can get those bills.
+4. So the remote version gets only the search in the docs.
 5. Also read one full reply before you share.
-6. In our test, the reply of the Google library had more in it than the answer.
-7. It also showed which tool the agent used, and what this tool gave back.
+6. In our test with Google's agent library, the reply also carried the agent's internal tool call.
+7. Give the remote version only what its card promises.
 
-### 12. The card does not check anything
+### 13. The login and the time limit
 
-**Picture:** A request with a wrong token goes to the server. The card says bearer token, but only the code line with the check closes the way.
+**Picture:** Two calls to the server: one with a right token, one with a wrong token. Then a time line with the limit of the caller.
 
-1. The next point is the login.
-2. The card says that a caller needs a token, but this is only information.
-3. If your code does not look at the token, everybody can call your agent.
-4. So check it in your own code, for each request.
-5. A request with the wrong token gets the number four hundred one, and no work starts.
-6. Give each calling team its own token, so that you can take one away.
+1. The call now crosses a network, and two things need care.
+2. The first is the login.
+3. The card describes it, but the card does not check anything.
+4. If your code does not check the token, nobody does.
+5. The second is time.
+6. Suppose that the help agent is slow, and your coordinator stops its wait at the time limit.
 
-### 13. The work goes on
+### 14. The work goes on
 
-**Picture:** The caller stops its wait, but the block of the first work stays and grows. The retry starts a second block next to it.
+**Picture:** Two time lines, the caller and the server. The caller stops, the task goes on, and the retry starts it again.
 
-1. Back to the open question, the time. It has a trap.
-2. The coordinator waits twenty seconds, and then it stops its wait.
-3. What happens to the work on the other server?
-4. It goes on, because a timeout ends only your wait.
-5. Then the code sends the same message again, and the same work starts a second time.
-6. We tested this with a very short time limit.
-7. The caller had already given up, but the server did the work two times.
+1. Pause, and make a guess.
+2. What happens to the work on the other side?
+3. It goes on.
+4. In our test, the slow task finished after the caller left.
+5. Then the retry started the same work a second time.
 
-### 14. Is a repeat safe?
+### 15. Two plumbers for one job
 
-**Picture:** Two rows: a question can go twice, a payment cannot. The payment asks for the state of the task first.
+**Picture:** Daniel sends the job again, and a second plumber comes into the same bathroom. Then the rule for the software.
 
-1. Two times the same work: is this bad? It depends on the work.
-2. To read a help page two times costs a little money, and nobody gets hurt.
-3. A payment, an order or an email two times is a real problem.
-4. So before you try again, use the task id, and ask for the state of the first task.
-5. Is it still working? Then wait, or cancel it.
-6. But a caller that waits for the end can lose the connection before it gets the id.
-7. So for long work, send the message with return immediately: the id comes first, then the work.
+1. Daniel can make this mistake with the plumber too.
+2. He waits for a message, and he hears nothing.
+3. So he sends the same job again, as a new job.
+4. But the first job never stopped, and now two plumbers do the same work.
+5. A timeout ends only your wait.
+6. So ask for the state of the task first, or retry only when a repeat is safe.
 
-### 15. Do you need A2A?
+### 16. More parts to run
 
-**Picture:** Three questions, top to bottom, each with an example and a choice.
+**Picture:** Four new parts come in: a server, a token, a card, two logs. The bar of the time: almost all of it is the model.
 
-1. Where do you need A2A in your own work? Ask three questions.
-2. Are both agents in the same program? Then call a function, as before.
-3. Do you need one quick action, such as a search? Then use a tool, for example with an MCP server.
-4. Does another team or company own the agent, or does the work take long?
-5. Then use A2A, for example for a partner who checks a bill for two days.
-6. It is not free: you run a server and a token, and you read two logs after an error.
+1. This standard gives you more parts to run: a server, a token and a card.
+2. You also have two logs to read when something fails.
+3. On one Mac, the extra time was small, because the model calls take most of it.
 
-### 16. Dos and don’ts
+### 17. When A2A is worth it
 
-**Picture:** Two columns with four rows each.
+**Picture:** A table: another team, long work, another language take A2A. The billing agent in the same program is a function call.
 
-1. Now some dos and don'ts.
-2. Do read the card first, and stop when the version of the agent is not the one you know.
-3. Do look at the state of the task before you use the answer.
-4. Do send only the text that the other agent needs.
-5. Do send one id for each question, a trace id, and write it into the logs of both servers.
-6. Do not trust a card for the login: check each token in your code.
-7. Do not try again before you know that a repeat is safe.
-8. Do not share an agent with more tools than its card promises.
-9. And do not use A2A inside one program: a function is easier.
+1. The parts pay off when another team or company owns the agent.
+2. They also pay off when the work runs long, or when the agent uses another language.
+3. Your billing agent is different.
+4. It runs in the same program as the coordinator, so a plain function call is enough.
+5. Take the protocol for a border between teams, not inside one program.
 
-### 17. The whole picture, and your turn
+### 18. Read the card, follow the task
 
-**Picture:** The two servers, the bridge, the card, the message and the task. Then three tasks.
+**Picture:** The whole trip in one picture: card, message, task, answer. The four rules below. Then the lab with the short time limit.
 
-1. Look at the question of Kate one more time.
-2. The coordinator reads the card, and it sends a message with the token.
-3. The other server checks the token, and it makes a task with an id.
-4. The task goes from working to completed, and the artifact carries the answer back.
-5. Daniel tries again only for questions, because these are safe to repeat. He closes the issue.
-6. Now it is your turn: start the agent of the lab, and read its card with curl.
-7. Then send one message, set a very short time limit, and count the work in the log of the server.
+1. How does your agent give work to another team's agent?
+2. It reads the card, sends a message, and follows the task to its end.
+3. Check every token in your own code.
+4. Remember that a timeout ends only your wait.
+5. Share only what the card promises.
+6. And inside one program, call a function.
+7. Now go to the lab on the page.
+8. Set a short time limit, and count how many times the server does the work.

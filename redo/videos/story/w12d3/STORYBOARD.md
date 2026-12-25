@@ -1,219 +1,194 @@
 # Build the core: storyboard
 
-**Claim:** Build a thin version of all parts that runs from the first day, and then replace one placeholder at a time.
+**Claim:** Build a thin slice that runs from end to end first, and then replace one placeholder at a time.
 
-**The idea:** Five parts work alone, and nothing runs when they come together. On the first evening in a new flat, a box is the table, but the whole evening works, and then one thing at a time is replaced. Zoe builds her helper in this way: stubs, one full run, a log line, the same false data each time, a router that does nothing when it is not sure, and limits in code.
+**The idea:** Zoe has a plan with five new parts, and she does not know which one comes first. She remembers the first evening in her new flat: a box was the table and a mattress lay on the floor, but the whole evening worked. Then she replaced one thing at a time. Her helper starts in the same way, with placeholders, steady fake data, a router that fails safe, and limits in code.
 
 | Real thing | In the story |
 |---|---|
-| One full run | The whole evening |
-| A stub | The box |
-| The real code | The real table |
+| The whole first evening | One run from end to end |
+| The box and the mattress | The stubs with a fixed answer |
+| The real table and the real bed | The real parts that replace the stubs |
 | The walking skeleton | The flat that works each evening |
-| A run after each change | You see on the same day what does not fit |
 
 ## Where the comparison stops
 
-1. A box is always a box. The router is a model, and it can give another label tomorrow.
+1. A box is always a box, but the router is a model and can pick the wrong path. Step 11 says it.
+2. The unclear reply, the payment of 20,000 dollars and the user names are examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Five good parts, and nothing runs |  | 38 s |
-| 2 | Which part comes first? |  | 27 s |
-| 3 | The first evening in a new flat |  | 18 s |
-| 4 | One thing at a time |  | 19 s |
-| 5 | Each part has its place |  | 26 s |
-| 6 | The full job: four small files |  | 32 s |
-| 7 | One message goes through |  | 21 s |
-| 8 | The full job: the first run |  | 31 s |
-| 9 | Replace one stub |  | 25 s |
-| 10 | A test fails for no reason |  | 23 s |
-| 11 | The full job: the same data each time |  | 27 s |
-| 12 | The router is not sure |  | 29 s |
-| 13 | The full job: ten test messages |  | 28 s |
-| 14 | The form is right, the amount is not |  | 34 s |
-| 15 | When a skeleton helps |  | 26 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | Which part comes first? | Flat | 28 s |
+| 2 | The first evening in a flat | 3D | 27 s |
+| 3 | The helper starts the same way | Both | 26 s |
+| 4 | One message goes through | Flat | 26 s |
+| 5 | The line in the trace file | Flat | 28 s |
+| 6 | A test fails for no reason | Flat | 21 s |
+| 7 | A seed and a pinned version | Flat | 29 s |
+| 8 | Only four digits | Flat | 24 s |
+| 9 | The router is not sure | Flat | 23 s |
+| 10 | Code reads the label | Flat | 25 s |
+| 11 | Test the router too | 3D | 27 s |
+| 12 | A form with twenty thousand dollars | Flat | 26 s |
+| 13 | Shape and rule | Flat | 27 s |
+| 14 | A thin slice first | Flat | 38 s |
 
-Total: about 7:41.
+Total: about 6:15.
 
-### 1. Five good parts, and nothing runs
+### 1. Which part comes first?
 
-**Picture:** A rail of five thick blocks: data, router, answers, payments, log. A message rolls over the first one, hits the higher edge of the second one, turns to clay and falls. The blocks do not fit.
+**Picture:** Zoe and her plan with five parts. A time line: the first full run comes at the end, with five red marks.
 
-1. You build an AI helper for a bill app, and your plan has five parts.
-2. You finish the first part, then the second one, and each part works alone.
-3. After six weeks, you connect them, and you send the first message.
-4. It stops between the first two parts, because the second one expects another form.
-5. Behind it, more faults of this kind wait. And tomorrow you must show the helper.
-6. The better way is a walking skeleton: a thin version of all parts that runs from the first day.
-7. In this video, you see how to build it, how to keep data the same, and what code must do.
+1. Zoe has the plan for her bill helper, and now she must build it.
+2. The plan has five new parts, for example the data, the router and the trace.
+3. She can finish one part, and then start the next one.
+4. But then the first full run comes near the end.
+5. All five parts can fail at once, and she does not know where to look.
+6. So which part comes first?
+7. Keep that question in mind.
 
-### 2. Which part comes first?
+### 2. The first evening in a flat
 
-**Picture:** Zoe at her plan: five parts with a time of some days for each. Two messages of customers, and the router that decides who answers.
+**Picture:** The new flat, first empty. A box, a kettle, a lamp and a mattress come in. Then a real bed and a real table replace them.
 
-1. Zoe is a developer, and she has such a plan: data, router, answers, payments and log.
-2. A customer can write: when does AutoPay run? Another one writes: what do I owe?
-3. The router is one small call to an AI model. It decides which part gets the message.
-4. If Zoe begins with the payments, no message can reach them for weeks.
-5. So she does not finish one part first. She builds a thin piece of each part.
+1. Zoe remembers the first evening in her new flat.
+2. The rooms were empty, but she wanted to eat, to read and to sleep.
+3. A box was the table, a kettle made hot water, and a mattress lay on the floor.
+4. Nothing was nice, but the whole evening worked.
+5. In the next weeks, she replaced one thing at a time: first the bed, then the table.
+6. And each evening, the flat still worked.
 
-### 3. The first evening in a new flat
+### 3. The helper starts the same way
 
-**Picture:** An empty flat. A box is the table, a mattress lies on the floor, a kettle stands on the box. Three needs get a tick.
+**Picture:** Four pairs: the flat at the left, the helper at the right.
 
-1. Think of the first evening in a new flat.
-2. The rooms are empty, but you want to eat, to read and to sleep.
-3. So a box is the table, a lamp stands on the floor, and a mattress is the bed.
-4. Nothing is nice, but the whole evening works.
+1. Zoe builds her helper in the same way.
+2. The evening is one full run: a message goes in, and an answer comes out.
+3. The box is a stub, a placeholder that gives a fixed answer until the real code exists.
+4. The real table that comes later is the real code in place of the stub.
+5. The name of this thin version is a walking skeleton: it is not complete, but it runs.
 
-### 4. One thing at a time
+### 4. One message goes through
 
-**Picture:** The same flat some weeks later. First a real bed comes, then a real table. After each change, the evening still works.
+**Picture:** The line from the message to the router, the stub and the trace file. Each station lights up.
 
-1. In the next weeks, you replace one thing at a time: first the bed, then the table.
-2. Each evening, the flat still works.
-3. And if the new table is too large for the door, you know it on the same day.
-4. You also know the cause, because nothing else changed.
+1. Look at one turn of the skeleton.
+2. Zoe types a question: when does AutoPay run?
+3. The router, one cheap model call, puts a label on it: policy.
+4. The label picks a path, and the stub of this path gives its fixed answer.
+5. Then the code writes one line in a trace file, with the route and the time.
+6. It is a small answer, but the message went through the whole helper.
 
-### 5. Each part has its place
+### 5. The line in the trace file
 
-**Picture:** Two columns: the flat and the helper. Five rows come in one after the other.
+**Picture:** The terminal of the page with three bills. Below, the trace line with the masked card.
 
-1. In the helper, the whole evening is one full run: a message goes in, and an answer comes out.
-2. The box is a stub: a small function that gives one fixed answer.
-3. The real table is the real code, and it comes later to the same place.
-4. The flat that works each evening is the walking skeleton.
-5. And if a new part does not fit, a full run shows it on the same day.
+1. Now Zoe puts a fake card number in a message, and she asks what she owes.
+2. The router says account, and the code reads three unpaid bills from the fake database.
+3. The trace line has the route, the time and the message.
+4. But in place of the card number, it has only a mark.
+5. A log must never hold a full card number.
+6. From now on, she replaces one stub at a time, and the helper still runs.
 
-### 6. The full job: four small files
+### 6. A test fails for no reason
 
-**Picture:** The folder helper in the editor with four files, and the code of one stub.
+**Picture:** The test and the table side by side. The table is built again, and the owner of the bill changes.
 
-1. On the first day, Zoe makes one folder with four small files.
-2. One file builds a small database with false users, bills and payments.
-3. One file is the router. One file writes the log.
-4. And the main file connects them, with three paths.
-5. Policy is for the rules of the app. Account is for the bills of a user. Other is the rest.
-6. The path for policy is only a stub: it always says, policy answers arrive later.
-7. All of this has less than two hundred lines of code.
+1. The helper needs users and bills, and all of them are fake.
+2. One test says which user has the bill with the number one thousand and four.
+3. Zoe builds the database again, and now this bill belongs to another user.
+4. The test fails, but no line of the code changed.
+5. Only the data is different.
 
-### 7. One message goes through
+### 7. A seed and a pinned version
 
-**Picture:** A rail of five thin plates. The message rolls from end to end, and a small answer comes out.
+**Picture:** Two runs with the same seed give the same rows. A new version changes them. The pin holds the version.
 
-1. Now a message can go through the whole helper.
-2. The router reads it, and gives it one label.
-3. The label picks a path, and the stub on this path answers.
-4. Then the code writes one line into the log.
-5. The answer is still small and fixed, but each place where two parts meet is tested.
+1. Zoe uses Faker, a library that makes fake names and numbers.
+2. It picks them at random, and a seed is the start number for that choice.
+3. With the same seed, each run gives the same users and bills.
+4. But a new version of the library can give other names, also with the same seed.
+5. So she also pins the version: the project file holds its exact number.
+6. The seed and the version together keep the data the same on each run.
 
-### 8. The full job: the first run
+### 8. Only four digits
 
-**Picture:** The terminal with the real output, and the log line with route, message, answer and time.
+**Picture:** One file fills the four tables. The card column has four digits, and the full number has a cross.
 
-1. Zoe runs it in the terminal: when does AutoPay run?
-2. The label is policy, and the stub gives its fixed answer.
-3. Then she writes a harder message: a card number, and the question, what do I owe?
-4. The label is account, and the code reads three unpaid bills from the database.
-5. The log has a line for each message. Before the code writes it, a filter takes card numbers out.
-6. So the log has only the word card in this place, and it keeps no secret.
+1. One file makes all the tables that the helper needs, also those for later.
+2. So the next parts add code, and they do not change the tables.
+3. Each user has a card, but the table keeps only its last four digits.
+4. They come from test numbers that a payments company publishes.
+5. A full number that is not in the database can never leak from it.
 
-### 9. Replace one stub
+### 9. The router is not sure
 
-**Picture:** The same rail. One thin plate goes out, and a thick block of the same width comes to its place. The message rolls again.
+**Picture:** The unclear reply between three doors. After the pause, the third path lights up.
 
-1. From now on, Zoe replaces one stub at a time.
-2. The stub for the rules goes out, and real code comes in: it searches the help pages.
-3. Both work in the same way: a message goes in, a text comes out.
-4. So the main file changes in one line.
-5. Then she runs the same messages again.
-6. If something breaks now, it is the new part.
-
-### 10. A test fails for no reason
-
-**Picture:** The bill 1001 with its amount, a rebuilt database, and the same test in red. No line of the code changed.
-
-1. One thing can still destroy this: false data that changes.
-2. The users and bills are random, made by a library with the name Faker.
-3. One test says: the power bill of the first user is two hundred and thirty-five dollars.
-4. Zoe builds the database again, and now this bill has another amount.
-5. The test fails, but no line of the code changed.
-
-### 11. The full job: the same data each time
-
-**Picture:** Two settings: the seed in the code, the exact version in the project file. Below them four real rows, two times the same.
-
-1. So she fixes two things.
-2. The first one is the seed, the start number for the random choice.
-3. With the same seed, Faker makes the same users and the same bills.
-4. The second one is the version of Faker. A new version can give other names for the same seed.
-5. So the project file holds the exact version.
-6. Now each run gives the same rows, on her Mac and on each other computer.
-
-### 12. The router is not sure
-
-**Picture:** A router block with three ways out. A reply with two labels falls on the way with no action.
-
-1. The router needs care too, because it is a model.
+1. The router is a model, and a model can reply in a way that you do not expect.
 2. Zoe asks for one word: policy, account or other.
-3. But a model can answer: this is about policy, or maybe account.
-4. Which path is right? The code cannot know, and a wrong path can start a wrong action.
-5. So the rule is simple: exactly one label, or the message goes to the third path, other.
-6. This path starts no action. It only tells the customer how to reach a person.
+3. But the router replies: this is about policy, or maybe account.
+4. Pause, and make a guess.
+5. Which path runs now?
+6. The third path runs, with the name other, because it takes no action.
 
-### 13. The full job: ten test messages
+### 10. Code reads the label
 
-**Picture:** The code of the check, and ten real messages with their labels. The wrong ones have a cross.
+**Picture:** The real lines of the code. At the right three replies and what the code returns.
 
-1. The rule is one line of code. It looks for the three labels in the reply, and it counts them.
-2. Then Zoe sends ten messages to the router, and she looks at each label.
-3. Eight labels are right. One wrong label is for this message: I moved, my address is new.
-4. Zoe keeps all ten, with the right label for each one. This is the first test of the router.
-5. And she runs it again after each change of the prompt.
+1. Look at the code that reads the reply.
+2. It makes all letters small, because a model does not always follow the case.
+3. Then it looks for each of the three labels in the reply.
+4. If it finds one label, it takes this path.
+5. If it finds two labels, or none, it returns other.
+6. A wrong guess can start a wrong action, but a polite handoff cannot.
 
-### 14. The form is right, the amount is not
+### 11. Test the router too
 
-**Picture:** A form with three fields. The schema gives a tick to each one. Then a check in code stops the amount of $20,000 and the old date.
+**Picture:** Zoe at her desk with ten messages. A counter for the wrong labels. A box from the flat beside the router.
 
-1. One more check belongs to the skeleton, because later this helper prepares payments.
-2. For a payment, the model fills in a form: the bill, the amount and the date.
-3. A strict schema describes this form, and the API enforces it. So the amount must be a number.
-4. But a model can make a mistake: twenty thousand dollars, and a date in the past.
-5. The schema accepts both, because a number is a number, and a date is a date.
-6. Only code knows the rules: ten thousand dollars at most, and no old date. So code must check them.
+1. In the new flat, a box is always a box.
+2. The router is different, because it is a model, and it can still pick the wrong path.
+3. Zoe runs it with temperature zero, the least random setting.
+4. This makes the labels steadier, but it does not make them certain.
+5. So she sends ten messages of her own, and three of them are tricky.
+6. She counts the wrong labels before she builds the next part.
 
-### 15. When a skeleton helps
+### 12. A form with twenty thousand dollars
 
-**Picture:** A table with four cases and what to build first in each of them.
+**Picture:** The form of the model with an amount. The schema checks each field and says yes.
 
-1. When do you begin with a walking skeleton?
-2. Your app has some parts that must work together: begin with the skeleton.
-3. You do not know if the idea can work: first try the hard part alone, in a small test.
-4. The app is one script with one model call: write it directly.
-5. And you add one feature to an app that runs: you have a skeleton already. Put a stub there first.
+1. A model can also fill in a form for the code, for example for a payment.
+2. A strict schema describes this form, and the API enforces it.
+3. Each field must be there, no other field may come, and the amount must be a number.
+4. Now the model asks for a payment of twenty thousand dollars.
+5. Does the strict schema stop it?
+6. No, because twenty thousand is a number like any other.
 
-### 16. Dos and don'ts
+### 13. Shape and rule
 
-**Picture:** Two columns with three rules each, each with its reason.
+**Picture:** Two gates one after the other: the schema checks the shape, the code checks the limit and stops the payment.
 
-1. Run the full helper each day, because a broken joint is cheap on the same day.
-2. Replace one stub at a time, because then you know what broke.
-3. Write the log from the first day, because you need it for the first fault.
-4. Do not let the code guess a label, because a wrong path can start an action.
-5. Do not leave the seed or the version open, because tests then fail for no reason.
-6. And do not trust a schema with your limits, because it knows only the form.
+1. The schema checks only the shape of the reply.
+2. It can say that the amount is a number, but it cannot set a highest amount.
+3. So this rule lives in the code of Zoe.
+4. The code compares the amount with the limit of ten thousand dollars.
+5. Twenty thousand is too much, so the code returns an error, and no money moves.
+6. The schema checks the shape, and the code checks the rules.
 
-### 17. The whole picture, and your turn
+### 14. A thin slice first
 
-**Picture:** The rail with five parts: some are thick, some are still thin, and the message rolls through. Below it the task.
+**Picture:** The five rules beside Zoe, then the next action.
 
-1. This is a walking skeleton: thin, but complete.
-2. The message goes through each part, and each part can grow at its place.
-3. The data stays the same, an unclear label does nothing, and code holds the limits.
-4. Now it is your turn: think of an app that you want to build, and name its parts.
-5. Write one function for each part, with a fixed answer. Then send a message through all of them.
+1. Which part comes first?
+2. None of them, because Zoe first builds a thin slice of all the parts.
+3. It runs from end to end, and it writes a trace line for each turn.
+4. Then she replaces one stub at a time.
+5. The fake data has a seed and a pinned version.
+6. An unclear label goes to the path that takes no action.
+7. And each limit lives in the code.
+8. Now go to the task on the page.
+9. Build the skeleton, and send it five messages, one of them with a fake card number.
+10. Then look for this number in the trace file.

@@ -2,278 +2,292 @@
  "slug": "pyd1-concept",
  "lesson": "pyd1",
  "title": "Reading Python as a Kotlin developer",
- "claim": "Python is mostly what a Kotlin developer knows, but the indent is code, the type belongs to the value, and a real zero counts as false.",
- "idea": "A customer pays 25 dollars for a fee of zero, and all tests are green. Python is like a rental car in another country: most of it is the same, a few controls are in other places, and no lamp warns you. Victor reviews one Python file, finds the lines that look right in Kotlin, and repairs them.",
+ "claim": "In Python, the indent is code, the type lives on the value, and a real zero counts as false.",
+ "idea": "Victor writes Kotlin and reviews a small Python file about late fees. Python is like a rental car in another country: most things are the same, and a few controls sit in odd places. One of them charges a customer 25 dollars for a fee of zero.",
  "map": [
   [
-   "What you know from Kotlin",
-   "The pedals, the wheel and the signs"
+   "Python",
+   "A rental car in another country"
   ],
   [
-   "Block, or, range",
-   "The few controls in other places"
+   "What Victor knows from Kotlin",
+   "The pedals, the wheel and the road"
   ],
   [
-   "No compiler before the run",
-   "No lamp before the trip"
+   "Indent, None, or, range",
+   "The few controls in odd places"
   ],
   [
-   "Tests",
-   "The lamp that you add yourself"
+   "An error only when the line runs",
+   "No warning light before the trip"
   ]
  ],
  "limits": [
-  "A car has only one place for each control. In Python, you can often write a line in two ways, and only one of them is safe for a zero."
+  "In a car you see the odd control when you touch it. A wrong line in Python can stay hidden for a long time, so you need tests."
  ],
- "poster": "1.4",
- "say": {
-  "AutoPay": "auto pay"
- },
- "fine": [
-  "reading",
-  "missing"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "back": [
-   5
-  ],
-  "where": [
-   2,
-   6,
-   8,
-   10,
-   13
-  ],
-  "job": [
-   6,
-   8,
-   10,
-   13
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "a zero counts as false": [
-    12,
-    13
-   ],
-   "a type belongs to the value": [
-    7,
-    8
-   ],
-   "a number in the wrong place": [
-    9,
-    10
-   ],
-   "a range leaves out its end": [
-    14
-   ]
-  }
- },
+ "poster": "15.5",
+ "say": {},
  "steps": [
   {
-   "title": "A fee of zero becomes twenty-five",
-   "picture": "A block with $0 slides into a machine with the name: fee or 25. On the other side, a block with $25 comes out, and it is red. The customer looks at the phone.",
-   "open": {
-    "problem": "A customer pays a late fee of 25 dollars for a fee of zero, because one line of Python looks right to a Kotlin developer.",
-    "topic": "Reading Python",
-    "promise": "You see what is the same, which few things are different, and how to find such a line."
-   },
+   "title": "A loose file",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Victor and the file late_fee.py. Under it, a bill with a fee of zero, one line, and a charge of 25 dollars.",
    "lines": [
-    "You pay your bill on time, and the late fee is zero dollars.",
-    "But your account shows a late fee of twenty-five dollars.",
-    "The program has no error, and all its tests are green.",
-    "One short line of Python made this fee, and a Kotlin developer read this line and approved it.",
-    "In Kotlin, a line that looks like this one is right.",
-    "So this video is about reading Python, with the eyes of a Kotlin developer.",
-    "You see what is the same, which few things are different, and how to find such a line."
+    "Victor writes Kotlin.",
+    "A teammate asks him to review a small Python file that works out late fees.",
+    "The file has no braces, no types and no main function.",
+    "To Victor, it looks loose, but the tests pass.",
+    "Then he sees a bill with a fee of zero.",
+    "The customer must pay nothing.",
+    "But one line of the file charges twenty-five dollars."
    ]
   },
   {
-   "title": "A review for Victor",
-   "picture": "A pull request with one Python file. Victor looks at it and writes three questions beside it.",
+   "title": "What is new?",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Victor and the six questions of the lesson.",
    "lines": [
-    "Victor writes Kotlin in his daily work.",
-    "Today, a colleague asks him to review two small Python files. They compute the late fee of a bill.",
-    "He sees no braces, no types, and no main function.",
-    "To him, the code looks loose. But Python has rules, and they are strict.",
-    "He can program already. So he needs only the few rules that are different."
+    "What must a Kotlin developer read in a new way, so that he finds this line?",
+    "Keep that question in mind."
    ]
   },
   {
    "title": "A car in another country",
-   "picture": "A rental car on the left side of the road. The pedals and the wheel are the same, but two controls have changed places.",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A car on a street with Victor. At the right, its wheel with two levers: lights and wipers changed places.",
    "lines": [
     "Think of a rental car in another country.",
-    "The pedals, the wheel and the road signs are like at home.",
-    "But some controls are in other places. You want the light, and the wipers start.",
-    "You do not learn to drive again. You learn these few controls."
+    "The pedals, the wheel and the road are the same as at home.",
+    "Only a few controls sit in odd places.",
+    "Victor wants the lights, and the wipers start.",
+    "He can drive already, so he learns only these few controls.",
+    "Python is such a car for a Kotlin developer."
    ]
   },
   {
-   "title": "No warning before the trip",
-   "picture": "The same car on the road. One control is wrong, but no lamp is on. The driver finds it only when the rain starts.",
+   "title": "The indent is code",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The same block in Kotlin with braces and in Python with a colon and an indent.",
    "lines": [
-    "One thing more is different in this car.",
-    "At home, a lamp comes on before the trip when something is wrong.",
-    "This car has no such lamp. You find a fault only when you use the part."
+    "Victor's first question is simple.",
+    "Where does a block start, and where does it end?",
+    "In Kotlin, braces show it.",
+    "In Python, a colon opens the block, and the lines under it move to the right.",
+    "When the lines move back, the block ends.",
+    "So the empty space at the start of a line is a part of the code.",
+    "Use four spaces for each level."
    ]
   },
   {
-   "title": "Each part has its place",
-   "picture": "Two columns: the car and Python. Four rows come in one after the other.",
+   "title": "From top to bottom",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A small file that runs line by line. At the right, what it does not need, and how names look.",
    "lines": [
-    "Python is this car. What Victor knows from Kotlin still works: functions, conditions and loops.",
-    "The controls in other places are small things, for example the block, and the word or.",
-    "The missing lamp is the compiler. Python checks the types in a line only when this line runs.",
-    "So a wrong line can wait for months, until a customer needs it. Tests take the place of the lamp."
+    "The rest of the file is lighter than he expects.",
+    "Python runs a file from top to bottom.",
+    "You need no class and no main function.",
+    "Names use small letters with an underscore between the words.",
+    "The indent decides which lines belong together."
    ]
   },
   {
-   "title": "The full job: find the blocks",
-   "picture": "The file late_fee.py in the editor. The lines under the if stand four spaces to the right.",
+   "title": "A name points at a value",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The name total points at 120, then at the text paid. Below, a text plus a number stops with an error.",
    "lines": [
-    "Victor opens the first file. His first question is: where does a block end?",
-    "In Kotlin, braces show it. In Python, a colon opens a block.",
-    "The lines below move four spaces to the right, and all of them belong to the block.",
-    "When a line moves back to the left, the block is over.",
-    "So the space at the start of a line is code. If it is wrong, the program does something else.",
-    "And the file needs no main function: Python runs it from top to bottom."
+    "Victor sees no types, so he thinks that Python does not care about them.",
+    "It does.",
+    "In Python, a name has no type.",
+    "Each name works like a var in Kotlin.",
+    "Now it can point at a number, and later at a text.",
+    "But each value has a type, and Python checks it when the line runs.",
+    "If you add a text and a number, Python stops with an error."
    ]
   },
   {
-   "title": "The name has no type, the value has one",
-   "picture": "A flag with the name total stands on a block with the number 120. Then the flag moves to a block with the text paid. Each block keeps its type.",
+   "title": "No warning light",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The car on the street and its dashboard with a dark warning light. At the right, a wrong line that waits for a customer.",
    "lines": [
-    "Next, Victor looks for the types, and he finds none.",
-    "In Kotlin, a name has a type, and it keeps this type.",
-    "In Python, a name is only a label on a value. The name total can point to a number.",
-    "Later, the same name can point to a text, and Python does not complain.",
-    "But the value itself has a type, always. A number stays a number."
+    "The rental car has one more difference.",
+    "No warning light comes on before the trip.",
+    "You see a wrong part only when you use it.",
+    "Python works in the same way, because it checks a line only when that line runs.",
+    "So a wrong line can stay hidden, until a customer needs it.",
+    "For this reason, each file needs tests."
    ]
   },
   {
-   "title": "The full job: ask the prompt",
-   "picture": "The Python prompt with four real inputs and answers. The last one is an error.",
+   "title": "Two kinds of division",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table of three divisions, and a number line that shows how minus three point five goes down to minus four.",
    "lines": [
-    "When Victor is not sure, he does not guess. He opens the Python prompt and types one line.",
-    "Seven divided by two gives three point five. In Kotlin, it gives three.",
-    "For whole numbers, Python has two slashes, and this always rounds down.",
-    "Then he adds a number to a text. Python stops with an error, because the types do not fit.",
-    "So Python does check types. But it does this only at the moment when the line runs."
+    "Numbers have one surprise.",
+    "In Kotlin, seven divided by two gives three.",
+    "In Python, the normal division gives three point five.",
+    "For whole numbers, Python has a second operator, with two slashes.",
+    "That one always rounds down.",
+    "So minus seven by two gives minus four, and Kotlin gives minus three.",
+    "The type belongs to the value, and not to the name."
    ]
   },
   {
-   "title": "A number in the wrong place",
-   "picture": "A tray with four places: balance, days, rate, cap. A block with 25 falls into the third place, and the fee grows from 6 to 25 dollars.",
+   "title": "Twenty-five in the wrong place",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The function with its four places. A call puts 25 in the third place, the rate.",
    "lines": [
-    "The function takes a balance, the days, a rate and a cap. The cap is the highest fee.",
-    "The rate and the cap have a default, so a caller can leave them out.",
-    "Now one caller sends a third number, twenty-five, and means the cap.",
-    "But the third place is the rate. So the program computes with a rate of twenty-five.",
-    "For this bill, the right fee is six dollars. The customer gets twenty-five, and nothing complains."
+    "Now Victor reads the function for the late fee.",
+    "It has two settings, a rate and a cap.",
+    "The cap is the highest fee that a customer can pay.",
+    "Both have a default value, and a caller can name them, as in Kotlin.",
+    "But a caller can also leave out the names.",
+    "One caller sends the number twenty-five, and means the cap.",
+    "The third place in the list is the rate.",
+    "So Python reads twenty-five as the rate.",
+    "Nobody complains, and the fee is wrong."
    ]
   },
   {
-   "title": "The full job: ask for the name",
-   "picture": "The first line of the function with a star between days_late and rate. The wrong call gives an error.",
+   "title": "The star asks for a name",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The list of parameters with a star. A call without the name stops, a call with the name works.",
    "lines": [
-    "In Kotlin, a caller can write names, but nobody must do it. Python has a repair for this.",
-    "Victor puts a star into the list of the parameters.",
-    "After the star, each caller must write the name of the setting.",
-    "Now the call with the number alone stops with an error, before a customer pays.",
-    "And the call with the name is easy to read: cap is twenty-five."
+    "Python has a repair that Kotlin does not have.",
+    "You put a single star into the list of parameters.",
+    "After the star, each caller must write the name.",
+    "A call without the name stops with an error.",
+    "When two settings look alike, make the caller write the name."
    ]
   },
   {
-   "title": "Text and exact money",
-   "picture": "The Python prompt: an f-string makes $1,234.50, two floats give a tiny error, two Decimals are exact.",
+   "title": "A sentence with a value",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "An f-string, its parts, and the text that comes out.",
    "lines": [
     "The fee is a number, but the customer needs a sentence.",
-    "Python has string templates, as Kotlin has. You write the letter f before the quotes.",
-    "A short format adds the comma and two decimals.",
-    "But a float, the normal number with decimals, has a tiny error, like a Double in Kotlin.",
-    "So for real money, use the type Decimal, and build it from text."
+    "Python has string templates, as Kotlin has.",
+    "You put the letter f before the quotes, and a value goes inside braces.",
+    "A short format after the value adds commas, and it keeps two decimals."
+   ]
+  },
+  {
+   "title": "A tiny error",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "0.1 plus 0.2 in the prompt, and a scale that is not level.",
+   "lines": [
+    "Money needs more care.",
+    "The normal Python number with decimals is the same as a Double in Kotlin.",
+    "Zero point one plus zero point two is not exactly zero point three.",
+    "The error is tiny, but money must be exact."
+   ]
+  },
+  {
+   "title": "Decimal from text",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two ways to build a Decimal: from a number with the error, from a text without it.",
+   "lines": [
+    "For real money, use the type Decimal, which is like BigDecimal.",
+    "Build it from a text, and not from a normal number.",
+    "Use Decimal for money, and build it from text."
    ]
   },
   {
    "title": "Fee or twenty-five",
-   "picture": "The machine again, open: a gate asks if the value counts as true. 0 and None go the same way, and 25 comes out.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The line fee or 25, the list of the values that count as false, and the bill that becomes 25 dollars.",
    "lines": [
-    "In the second file, Victor finds the line from the start: fee or twenty-five.",
-    "In Kotlin, the Elvis operator looks like this. It replaces only null.",
-    "The word or in Python asks another question: does the first value count as true?",
-    "If it does, or takes this value. If not, it takes the second one.",
-    "And zero counts as false in Python. An empty text does too.",
-    "So for a fee of zero, this line gives twenty-five."
+    "Now we come to the bill with a fee of zero.",
+    "The code says: fee or twenty-five.",
+    "Pause, and make a guess.",
+    "Why does this line charge the customer?",
+    "In Python, any value can stand in a condition.",
+    "Zero counts as false.",
+    "An empty text and an empty list count as false, and so does None, the Python word for null.",
+    "The word \"or\" takes the first value if it counts as true.",
+    "If not, it takes the second one.",
+    "The fee is zero, so the customer pays twenty-five."
+   ],
+   "more": {
+    "3": 2.3
+   }
+  },
+  {
+   "title": "Ask for None",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table: a fee of None, 0 and 6 with the old line and with the check for None.",
+   "lines": [
+    "To Victor, the line looks like the Elvis operator in Kotlin.",
+    "But that operator replaces only null.",
+    "This line also replaces a real zero.",
+    "The repair is a direct question: is the fee None?",
+    "Only then does the code use the default.",
+    "When zero is a real value, check for None."
    ]
   },
   {
-   "title": "The full job: the comment in the review",
-   "picture": "The line in the pull request with a red mark, the comment of Victor, and the green line that takes its place. Below it a new test.",
+   "title": "Three tries",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two ranges as rows of numbers: 1 to 3 gives two tries, 1 to 4 gives three.",
    "lines": [
-    "Victor writes a comment on this line: a fee of zero is a real value.",
-    "Then he gives the repair: twenty-five, only if the fee is None.",
-    "None is the Python word for null, and the check for it has the word is.",
-    "He also asks for one test with a fee of zero, because all old tests had a real fee.",
-    "The colleague changes the line, and the customer pays nothing."
+    "One more trap waits.",
+    "A payment gets three tries, so Victor writes a loop over a range from one to three.",
+    "It runs only two times.",
+    "A Python range leaves out its last number.",
+    "Kotlin has the same behavior with the word \"until\".",
+    "So three tries need a range from one to four."
    ]
   },
   {
-   "title": "Three tries, but only two run",
-   "picture": "A row of numbers from 1 to 4 with a wall. range(1, 3) stops before the 3.",
+   "title": "Try it at the prompt",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Victor and the prompt with the loop and its three lines of output.",
    "lines": [
-    "One more line in this file is wrong. A payment gets three tries.",
-    "The loop goes over a range from one to three, and it looks right.",
-    "But a Python range leaves out its last number. So this loop runs only two times.",
-    "In Kotlin, one to three with two dots has the last number in it. So this looks right to Victor.",
-    "For three tries, the range goes from one to four."
+    "Victor finds this fast, because he does not guess.",
+    "Python has a prompt where you type one line, and you get the answer at once.",
+    "He tries the loop there before he puts it into the file.",
+    "If you are not sure about a line, try it at the prompt."
    ]
   },
   {
-   "title": "When do you look twice?",
-   "picture": "A table with four things in a Python file and the question that you ask for each of them.",
+   "title": "What Victor reads in a new way",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The six rules of the lesson, one for each question.",
    "lines": [
-    "You cannot check each word of a file. So when do you look twice?",
-    "If you see the word or beside a number, ask: can this number be zero?",
-    "If a call has two numbers without names, ask: which one is which?",
-    "If you see a range, count the rounds.",
-    "And if you see money, ask: is it a Decimal, and was it built from text?"
+    "What must a Kotlin developer read in a new way?",
+    "The indent is code.",
+    "The type lives on the value.",
+    "And zero counts as false, so a real zero can disappear.",
+    "Name your settings, and use Decimal for money.",
+    "Check for None when zero is a real value.",
+    "And remember that a range leaves out its end."
    ]
   },
   {
-   "title": "Dos and don'ts",
-   "picture": "Two columns with three rules each, each with its reason.",
+   "title": "Your turn",
+   "beat": "NEXT",
+   "shows": "Flat",
+   "picture": "Victor at the prompt with the first lines of the practice.",
    "lines": [
-    "Try a line at the prompt, because a guess from Kotlin can be wrong.",
-    "Give names to your settings, because two numbers look the same.",
-    "Write a test for zero and one for None, because no compiler does this check.",
-    "Do not use the word or for a default number, because it replaces a real zero.",
-    "Do not mix tabs and spaces, because the space is part of the code.",
-    "And do not use a float for real money, because small errors add up."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "Four blocks with the differences: indent, value, or, range. Below them the task.",
-   "lines": [
-    "Most of Python is what you know already. Only a few things are different.",
-    "The space makes the block, and the type belongs to the value.",
-    "Zero counts as false, and a range leaves out its end.",
-    "Now it is your turn. Open the Python prompt on your computer.",
-    "Set a fee to zero, and type the line: fee or twenty-five.",
-    "Then type the repair, with the check for None, and see the zero stay."
+    "Now go to the first practice on the page.",
+    "Open the Python prompt, and type each line by hand."
    ]
   }
  ]

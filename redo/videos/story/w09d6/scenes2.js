@@ -1,98 +1,66 @@
-/* Steps 9 to 16: the text of the library, the libraries of OpenAI and Anthropic, Java and Kotlin, what stays with you, the choice, dos and don'ts, the whole way.
-   The text of the handoff is from the source of openai-agents (handoffs/__init__.py). The counts of step 9: labs/w09/hidden_tool.py, qwen3.5:4b. */
+/* Steps 10 to 17: two libraries, Kotlin, the versions, the choice by the job, the things that Max keeps, the flat again, the lab. */
 (function () {
-  var k = KIT, S = k.S, t = k.g, v = k.studio, w = k.work, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd;
-  var brand = function (name, x, y, tx, o) { return part((name ? k.logo(name, x + 20, y - 9, 40) : '') + text(x + (name ? 54 : 0), y, tx, B), KP(o)); };
-  var lines = function (X, Y, W, a) { return a.map(function (l, i) { return t.src(X + 12, Y + i * 38, W - 24, i + 1, l[0], { on: l[1], now: l[3] || [], wait: l[2] }); }).join(''); };
-
-  // step 9: the full request as a box of glass, with one tool that nobody in the team wrote
-  S[9] = function () {
-    var F = { d: 44, r: 16, fs: 25 }, s = '', d = k.d3({ id: 'k9', P: { x: 392, y: 290, rx: -7, ry: 13 }, W: 592, H: 376, g: { d: 86 }, title: 'The full request to the model', cam: [2400, '32% 40%'], items: [
-      { k: 'i', t: 'Your instruction', w: 500, h: 60, c: 'white', f: F, x: 0, y: -92, z: -12, path: [[0]] },
-      { k: 'q', t: 'The question of the customer', w: 500, h: 60, c: 'white', f: F, x: 0, y: -18, z: -12, path: [[0]] },
-      { k: 't', t: 'Your tool: get_bill', w: 500, h: 60, c: 'sky', f: F, x: 0, y: 56, z: -12, path: [[0], [3, 'hop', L(3, '@tool', 300)]] },
-      { k: 'h', t: 'transfer_to_refunds', w: 500, h: 60, c: 'violet', f: F, x: 0, y: 130, z: -12, dx: -280, path: [[3, 'slide', L(3, '@tool', -300), 760], [4, 'hop', L(4, '@reads', 0)], [6, 'hop', L(6, '@change', 0)]] }] });
-    s += d.s + t.duo(740, 116, 444, 'Handoff', 'One agent passes the chat to another', { on: 2, now: ['2@pass', '2@handoff'], wait: '@pass' }, '#8DA3C4', 0, { on: 2, wait: '@pass+500' }) + t.duo(740, 222, 444, 'The text of the library', '“Handoff to the Refunds agent ...”', { on: 3, now: ['3@text', '4@text'], wait: '@library' }, '#84749B', 0, { on: 3, wait: '@text' });
-    s += t.duo(740, 328, 444, '50 more tokens in each call', 'Wrong handoffs: 0 of 20', { on: 5, now: ['5@fifty', '5@wrong'], wait: '@fifty' }, '#7FA487', t.G, { on: 5, wait: '@wrong' }) + t.duo(96, 500, 1088, 'The next version can change this text', 'Only your log shows it', { on: 6, now: ['6@change', '6@log'], wait: '@next' }, RED, 0, { on: 6, wait: '@log' });
-    s += t.note(1184, 628, 'Our test with qwen3.5:4b, and the text of version 0.30', { on: 5, wait: '@test' }, 'end');
-    return { s: s, dy: 0, go: d.go };
-  };
-
-  // step 10: the library of OpenAI
+  var k = KIT, S = k.S, h = k.h, o = h.o, C = h.C, B = h.B, part = k.part, text = k.text, NAVY = k.NAVY, KP = h.KP, tok = k.tok;
   S[10] = function () {
-    var s = '', X = 96, W = 640;
-    s += part(label(300, 128, '1. OpenAI Agents SDK'), { on: 0, now: ['1@companies', '2@openai'] }) + part(label(850, 128, '2. Claude Agent SDK'), { on: 1, now: ['1@two'], wait: '@two' });
-    s += t.ide(X, 170, W, 300, 'agent.py', { on: 2, now: ['2@loop'], wait: 0 }) + lines(X, 250, W, [[C.k('from') + ' agents ' + C.k('import') + ' Agent, Runner', 2, '@openai'], ['bills = Agent(name=' + C.s('"Bills"') + ',', 2, '@loop'], ['    tools=[get_bill],', 2, '@tools', ['2@tools']], ['    handoffs=[refunds])', 3, '@passes', ['3@passes']], ['Runner.run_sync(bills, question)', 2, '@write']]);
-    s += t.duo(760, 170, 424, 'You bring the tools', 'A light loop around them', { on: 2, now: ['2@tools'], wait: '@tools' }, '#8DA3C4', 0, { on: 2, wait: '@tools+500' }) + t.duo(760, 276, 424, 'Handoff', 'One agent passes the chat on', { on: 3, now: ['3@passes'], wait: '@together' }, '#84749B', 0, { on: 3, wait: '@passes' }) + t.duo(760, 382, 424, 'Guardrails', 'Checks for the input and the output', { on: 4, now: ['4@checks', '4@guardrails'], wait: '@checks' }, '#7FA487', 0, { on: 4, wait: '@input' });
-    s += t.duo(X, 494, 1088, 'A record of each run', 'Each call to the model and to a tool', { on: 5, now: ['5@records'], wait: '@records' }, NAVY, 0, { on: 5, wait: '@each#2' });
-    return { s: s, dy: 6 };
+    var s = h.card(96, 112, 330, ['OpenAI Agents SDK'], o('3@light', '.')), Y = 270;
+    [['OpenAI Agents SDK', 'a light loop', 'for your own tools'], ['Claude Agent SDK', 'a loop with tools', 'for files and code']].forEach(function (q, i) { var x = 96 + i * 568; s += h.win(x, 190, 520, 270, q[0], 'code', o(0, '1@libraries 2@similar', '3@light')) + h.net(x + 110, 350, .8, '', o(0, '', '3@light')) + h.b(x + 216, 336, q[1], o('2@different', '', '3@light')) + h.txt(x + 216, 378, q[2], o('2@different', '', '3@light')); });
+    s += h.tag('Different jobs', 640, 530, o('2@different', '.', '3@light'));
+    s += h.win(490, Y, 300, 120, 'A light loop', 'code', o('3@light', '3@light')) + h.txt(516, Y + 96, 'the bill agent', o('3@light')) + h.ar('M640,462 V414', [640, 402], o('3@tools'), { a: -90 }) + h.card(490, 476, 300, ['Your tools', 'schedule a payment'], o('3@tools', '3@tools'), C.teal);
+    s += h.msg(96, Y + 30, ['A question'], o('5@guardrails', '5@input')) + h.ar('M264,330 H296', [308, 330], o('5@guardrails')) + h.card(322, 300, 116, ['Check'], o('5@guardrails', '5@guardrails 5@checks'), h.RED) + h.ar('M450,330 H466', [478, 330], o('5@guardrails')) + h.tag('Guardrail', 380, 404, o('5@guardrails', '.'));
+    s += h.ar('M802,330 H870', [882, 330], o('4@handoffs')) + h.tag('Handoff', 842, 236, o('4@handoffs', '.')) + h.win(896, Y, 288, 120, 'Another agent', 'chat', o('4@another', '4@another 6@another')) + h.txt(922, Y + 96, 'for refunds', o('4@another')) + h.msg(896, 440, ['Can I get a refund?'], o('6@question', '6@question'));
+    return { s: s };
   };
-
-  // step 11: the library of Claude
   S[11] = function () {
-    var s = '', X = 96, W = 640;
-    s += brand('claude', X, 132, 'Claude Agent SDK', { on: 0, now: ['1@anthropic'] }) + part(label(610, 124, 'The engine of Claude Code'), { on: 1, now: ['1@engine'], wait: '@engine' });
-    s += t.ide(X, 170, W, 262, 'repair.py', { on: 1, now: [], wait: '@library' }) + lines(X, 250, W, [[C.k('async for') + ' message ' + C.k('in') + ' query(', 1, '@library+200'], ['    prompt=' + C.s('"Repair the failed test"') + ',', 4, '@failed', ['4@failed']], ['    options=ClaudeAgentOptions(', 2, '@brings'], ['        allowed_tools=[' + C.s('"Read"') + ', ' + C.s('"Edit"') + '])):', 2, '@read', ['2@read', '2@change']]]);
-    var d = k.d3({ id: 'k11', P: { x: 968, y: 296, rx: -7, ry: -13 }, W: 400, H: 300, g: { d: 80 }, title: 'Its own tools', cam: [2400, '78% 40%'], items: [['r', 'Read files', 'sky', '@read'], ['e', 'Change files', 'violet', '@change'], ['b', 'Run commands', 'blue', '@run']].map(function (q, i) { return { k: q[0], t: q[1], w: 330, h: 60, c: q[2], f: { d: 44, r: 16, fs: 25 }, x: 0, y: -48 + i * 74, z: -12, dx: 260, path: [[2, 'slide', L(2, q[3], 0), 700]].concat(i < 2 ? [[4, 'hop', L(4, i ? '@repair' : '@read', 0)]] : []) }; }) });
-    s += d.s + t.duo(X, 462, 340, 'Good for', 'Work on files and code', { on: 3, now: ['3@good'], wait: '@good' }, '#7FA487', 0, { on: 3, wait: '@files' }) + t.duo(470, 462, 340, 'Your rules decide', 'Run it, ask, or refuse', { on: 5, now: ['5@rules'], wait: '@rules' }, NAVY, 0, { on: 5, wait: '@run' }) + t.duo(844, 462, 340, 'Read the rules first', 'It can also delete a file', { on: 6, now: ['6@delete'], wait: 0 }, RED, 0, { on: 6, wait: '@delete' });
-    s += t.note(1184, 590, 'Shortened', { on: 1, wait: '@library' }, 'end');
-    return { s: s, dy: 6, go: d.go };
+    var s = h.win(96, 130, 300, 150, 'Claude Agent SDK', 'code', o(0, '1@anthropic')) + h.txt(122, 224, 'the loop and the tools', o('2@loop')) + h.txt(122, 258, 'of Claude Code', o('2@claude')), T = [['Read files', '3@read'], ['Change files', '3@change'], ['Run commands', '3@run']];
+    s += h.ar('M408,205 H486', [498, 205], o('4@permission')) + h.card(512, 175, 210, ['Permission?'], o('4@permission', '.'), h.RED) + h.ar('M734,205 H822', [834, 205], o('4@permission'));
+    s += h.paper(848, 112, 336, 230, 'Its own tools', C.teal, o(0, '1@tools 2@tools')) + T.map(function (q, i) { return h.row(848, 216 + i * 50, 336, q[0], '', Object.assign(o('1@tools', q[1]), { wait: k.when(1, '@tools') + i * 200 })); }).join('');
+    s += h.tag('Before each tool call', 617, 288, o('4@before', '.'));
+    s += h.paper(96, 390, 1088, 210, 'The work decides', NAVY, o('5@choice', '5@choice 5@work'));
+    [['Your own business tools', 'OpenAI Agents SDK', '6@own', '6@first'], ['Files and code', 'Claude Agent SDK', '7@files', '7@second']].forEach(function (q, i) { var y = 498 + i * 58; s += h.row(96, y, 1088, q[0], '', o(q[2], '.')) + h.ar('M500,' + (y - 8) + ' H640', [652, y - 8], o(q[3])) + h.b(690, y, q[1], o(q[3])); });
+    return { s: s };
   };
-
-  // step 12: Java and Kotlin
   S[12] = function () {
-    var s = '', X = 96, W = 600, CC = [742, 960];
-    s += part(k.logo('kotlin', 986, 120, 30) + text(1012, 129, 'Java and Kotlin', B), KP({ on: 1, now: ['1@java'], wait: '@java' })) + part(label(0, 124, 'Python and TypeScript', null, { left: X }), { on: 0, now: ['1@python'] });
-    s += t.ide(X, 166, W, 300, 'BillHelper.java', { on: 2, now: ['2@interface'], wait: '@langchain4j' }) + lines(X, 246, W, [[C.f('@RegisterAiService'), 2, '@write', []], [C.k('interface') + ' BillHelper {', 2, '@interface', ['2@interface']], ['  ' + C.f('@SystemMessage') + '(' + C.s('"You help with bills"') + ')', 2, '@instruction', ['2@instruction']], ['  String ask(String question);', 2, '@method', ['2@method']], ['}', 2, '@model']]);
-    s += t.grid(712, 166, 472, 54, 80, CC, [['Library', { on: 3, wait: 0 }], ['Good for', { on: 3, wait: 0 }]], [
-      [['LangChain4j', { on: 3, now: ['3@library'], wait: 0 }, B, 206], ['Quarkus, Spring', { on: 3, now: ['3@quarkus'], wait: '@quarkus' }, 0, 220]],
-      [['Koog', { on: 4, now: ['4@koog'], wait: '@koog' }, B, 206], ['Kotlin first', { on: 4, now: ['4@kotlin'], wait: '@kotlin' }, 0, 220]],
-      [['Spring AI', { on: 4, wait: '@kotlin+500' }, B, 206], ['Spring Boot', { on: 4, wait: '@kotlin+800' }, 0, 220]]], { on: 3, now: [], wait: 0 });
-    s += t.duo(X, 490, 532, 'They change fast', 'The agent part is a beta version', { on: 5, now: ['5@fast', '5@beta'], wait: '@fast' }, RED, 0, { on: 5, wait: '@beta' }) + t.duo(652, 490, 532, 'Write down the exact version', 'Read the changes before an update', { on: 6, now: ['6@version'], wait: '@version' }, '#7FA487', 0, { on: 6, wait: '@changes' });
-    return { s: s, dy: 6 };
+    var I = '&#160;&#160;', s = h.tag('Python', 170, 134, o('1@python', '.')) + h.badge(260, 134, 0, o('1@not'))  + h.win(96, 180, 1088, 270, 'A service of Max: Quarkus, in Kotlin', 'code', o(0, '1@services 2@quarkus'));
+    s += h.code(126, 250, 480, 'You write an interface', [[tok.k('@RegisterAiService'), '5@write'], [tok.k('interface') + ' BillHelper', '5@write', '5@interface']], o('5@write', '5@write'), 38, C.sand) + h.note(126, 432, 'Example interface', o('5@write'));
+    s += h.ar('M618,328 H668', [680, 328], o('5@library')) + h.txt(126, 290, 'Bills, payments, customers', o(0, '', '5@write')) + h.card(694, 281, 260, ['Code that', 'calls the model'], o('5@library', '5@code'), C.teal) + h.ar('M966,328 H1016', [1028, 328], o('5@calls')) + h.net(1090, 328, .6, '', o('4@model', '4@model 5@model')) + h.tag('Quarkus LangChain4j', 824, 416, o('4@quarkus', '.'));
+    s += h.win(96, 490, 1088, 120, 'Temporal', 'code', o('2@kotlin', '2@temporal 6@temporal')) + part([0, 1, 2, 3, 4, 5, 6].map(function (i) { var x = 150 + i * 90; return (i ? '<path d="M' + (x - 74) + ',576 H' + (x - 16) + '" stroke="#8793AC" stroke-width="2.4"/>' : '') + '<circle cx="' + x + '" cy="576" r="13" fill="#EAF1E8" stroke="' + k.GREEN + '" stroke-width="1.8"/>' + k.tick(x, 576); }).join(''), KP(o('2@alive'))) + h.b(1158, 584, 'each run stays alive', o('2@alive'), 'end');
+    s += h.tag('A pair: the least new work', 900, 134, o('3@least', '3@least 3@pair'));
+    return { s: s };
   };
-
-  // step 13: what stays with you
   S[13] = function () {
-    var s = '', X = 96, W = 1088, CC = [X + 30, X + 330, X + 680];
-    s += t.grid(X, 110, W, 54, 92, CC, [['The part', { on: 0 }], ['The framework gives', { on: 1, wait: '@libraries' }], ['Your code must', { on: 2, wait: '@stay' }]], [
-      [['1. The yes', { on: 2, now: ['2@approval'], wait: '@approval' }, B, 280], ['A pause', { on: 2, wait: '@approval+400' }], ['Say which actions need it', { on: 2, now: ['2@when'], wait: '@when' }, 0, 370]],
-      [['2. The crash', { on: 3, now: ['3@crash'], wait: '@crash' }, B, 280], ['A copy after each step', { on: 4, now: ['4@save'], wait: '@save' }], ['Never pay two times', { on: 4, now: ['4@pay'], wait: '@pay' }, 0, 370]],
-      [['3. The tests', { on: 5, now: ['5@tests'], wait: '@tests' }, B, 280], ['A record of each run', { on: 5, wait: '@tests+400' }], ['Ask your own questions', { on: 5, now: ['5@questions'], wait: '@questions' }, 0, 370]]], { on: 0 });
-    s += t.duo(X, 480, W, 'Keep these three parts in your own code', 'Then you can change the framework later', { on: 6, now: ['6@keep', '6@change'], wait: '@keep' }, '#7FA487', 0, { on: 6, wait: '@change' });
-    return { s: s, dy: 12 };
+    var s = h.paper(96, 112, 520, 250, 'Other choices', C.sand, o(0, '1@choices')) + h.row(96, 220, 520, 'Koog, from JetBrains', 'Kotlin first', o('2@koog', '.')) + h.row(96, 290, 520, 'Spring AI', 'Spring Boot', o('3@spring', '.')), X = 664, W = 520;
+    s += h.tag('Check the versions', X + W / 2, 134, o('4@versions', '.'));
+    s += h.paper(X, 180, W, 182, 'langchain4j-agentic', h.RED, o('5@one', '5@module')) + h.b(X + 26, 284, '"experimental and is', o('5@experimental')) + h.b(X + 26, 320, 'subject to change"', o('5@experimental'));
+    s += h.paper(X, 400, W, 182, 'The latest LangChain4j release?', C.plum, o('6@even', '6@disagree')) + h.row(X, 500, W, 'GitHub', '1.23.0', o('6@sources')) + h.row(X, 550, W, 'Some docs pages', 'older versions', o('6@disagree'));
+    s += h.person('Max', 160, 530, 1.25, o(0, '7@pick'), {}) + h.card(270, 440, 346, ['Can your team run it?'], o('7@run', '.'), C.teal) + h.card(270, 522, 346, ['Can your team debug it?'], o('7@debug', '.'), C.teal);
+    return { s: s };
   };
-
-  // step 14: framework or own loop
   S[14] = function () {
-    var s = '', A = [['Do you learn, or is it small?', 'One agent, a few tools', 'Yes', 'Your own loop', 'You see each message', 2, 2, '@few', '@own', '@loop'], ['One hard part?', 'A pause of 3 days', 'Yes', 'A framework for it', 'For example LangGraph', 3, 3, '@pause', '@framework', '@part'], ['Work on files and code?', 'Read, change, run', 'Yes', 'A library with these tools', 'The Claude Agent SDK', 4, 4, '@files', '@library', '@tools']]; A.n0 = 2;
-    s += t.duo(420, 250, 440, 'A new project with an agent', 'Framework, or your own loop?', { on: 0, off: 2, now: ['1@question', '1@project'] }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@agent' });
-    s += t.ask3(A, 0) + t.duo(146, 498, 1038, 'Do you have a system for long jobs already?', 'Use it, and add the call to the model', { on: 5, now: ['5@system'], wait: '@system' }, '#8E9F66', 0, { on: 5, wait: '@add' });
-    return { s: s, dy: 6 };
+    var s = h.person('Max', 170, 330, 1.35, o(0, '1@max'), {}) + h.person(h.MATE, 170, 560, 1.35, o(0, '1@teammate'), {}, 'A teammate'), X = 290, W = 894;
+    s += h.paper(X, 112, W, 420, 'First the job, then the choice', NAVY, o(0, '2@job 2@choice'));
+    [['To learn', 'Your own loop', '3@learn', '3@own'], ['A mostly fixed workflow, in Python', 'LangGraph', '4@fixed', '4@langgraph'], ['Work on files and code', 'Claude Agent SDK', '5@files', '5@claude']].forEach(function (q, i) { var y = 236 + i * 112; s += h.row(X, y, W, q[0], '', o('2@job', q[2])) + h.ar('M' + (X + 470) + ',' + (y - 8) + ' H' + (X + 560), [X + 572, y - 8], o(q[3])) + h.b(X + 610, y, q[1], o(q[3])); });
+    s += h.tag('You see every message', X + 730, 284, o('3@message', '.'));
+    return { s: s };
   };
-
-  // step 15: dos and don'ts
   S[15] = function () {
-    return { s: t.dos([
-      ['Log the exact request', 'You see the texts of others', 1, '@log', '@because'],
-      ['Test the crash and the pause', 'There the choices show up', 2, '@test', '@because'],
-      ['Write down why you took it', 'The next developer will ask', 3, '@write', '@because']], [
-      ['Choose by a short demo', 'It has no pause and no crash', 4, '@demo', '@because'],
-      ['Send or pay before a pause', 'This line can run again', 5, '@pay', '@because'],
-      ['Mix three frameworks', 'Nobody knows all the walls', 6, '@three', '@because']]), dy: 30 };
+    var s = h.person('Max', 150, 270, 1.35, o(0, '1@agent'), {}) + h.card(250, 130, 330, ['The agent moves money'], o(0, '1@money'), h.RED) + h.card(250, 220, 330, ['Each step needs a record'], o('1@record', '.'), h.RED);
+    s += h.win(640, 112, 544, 230, 'Temporal', 'code', o(0, '2@temporal')) + h.card(670, 190, 216, ['Your own loop'], o('2@own', '2@own 8@loop')) + h.txt(908, 228, 'or', o('2@framework')) + h.card(954, 190, 204, ['A framework'], o('2@framework', '2@framework 3@framework 8@loop')) + h.tag('Any loop for the job', 912, 300, o('8@any', '.'));
+    var X = [96, 468, 840], T = [['A durable run', 'survives a crash', '5@run'], ['Approvals', 'a person says yes, in code', '6@person'], ['Tests', 'check the results', '7@tests']];
+    s += h.tag('Three things make it reliable', 640, 400, o('4@three', '.'));
+    T.forEach(function (q, i) { s += h.card(X[i], 450, 344, [q[0], q[1]], o(q[2], '. 9@' + ['durable', 'approvals', 'tests'][i]), C.teal) + h.badge(X[i] + 310, 480, 1, o(q[2])); });
+    s += h.tag('Under your own control', 640, 600, o('9@control', '.'));
+    return { s: s };
   };
-
-  // step 16: the whole way, and one thing to do
   S[16] = function () {
-    var T = { rx: -11 }, at = function (x) { return Object.assign({ x: x, y: 196, z: 0 }, T); }, s = '', TY = 416, X = 96, F = { d: 50, r: 18 };
-    var d = k.d3({ id: 'k16', g: 0, cam: [2500, '50% 34%'], items: [
-      { k: 'p', t: 'The job', sub: 'Pay a bill', w: 212, h: 104, c: 'sky', f: F, at: at(206), path: [[0], [2, 'hop', L(2, '@job', 0)]] },
-      { k: 'q', t: 'One hard part', sub: 'Wait for a yes', w: 212, h: 104, c: 'violet', f: F, at: at(494), up: 120, path: [[2, 'drop', L(2, '@hard', 0), 760]] },
-      { k: 'c', t: 'Framework', sub: 'For this part', w: 212, h: 104, c: 'blue', f: F, at: at(782), up: 120, path: [[3, 'drop', L(3, '@framework', 0), 760]] },
-      { k: 'r', t: 'The log', sub: 'Of one run', w: 212, h: 104, c: 'mint', f: F, at: at(1070), up: 120, path: [[3, 'drop', L(3, '@log', 0), 760]] }] });
-    s += d.s + t.ar('M324,196 H364', [376, 196], { on: 2, wait: '@names' }) + t.ar('M612,196 H652', [664, 196], { on: 3, wait: '@only' }) + t.ar('M900,196 H940', [952, 196], { on: 3, wait: '@reads' }, GREEN);
-    s += t.paper(X, TY - 70, 1088, 224, 'Your turn: one agent with a pause', NAVY, { on: 4, now: [], wait: 0 });
-    [['1. Take a graph', 'Yours, or the small one', 4, '@take', '@small'], ['2. Count the lines', 'How often does each run?', 5, '@count', '@runs'], ['3. Decide', 'You know one wire', 6, '@know', '@decide']].forEach(function (q, i) { var x = 124 + i * 356; s += part('<rect class="hl" x="' + (x - 12) + '" y="' + (TY + 14) + '" width="346" height="96" rx="9"/>' + text(x, TY + 52, q[0], B), KP({ on: q[2], now: [q[2]], wait: q[3] })) + t.txt(x, TY + 90, q[1], { on: q[2], wait: q[4] }, t.GREY); });
-    return { s: s, dy: 14, go: d.go };
+    var a = h.A(70, -30), s = h.flat({ wire: o('2@see', ''), lamp: '1@framework' }) + h.person('Max', a[0], a[1], 1.42, o(0, '1@framework'), {}, 0) + h.tag('Max', 190, 610, o(0, '')) + h.tag('He sees the wires', 366, 610, o('2@see', '.')), X = 690, W = 494;
+    s += h.paper(X, 112, W, 490, 'The rules of Max', NAVY, o(0, ''));
+    [['One feature that you need', '2@feature'], ['You see what it sends', '2@sends'], ['Start with your own loop', '3@own'], ['Log the exact request', '4@log'], ['Each write after the pause', '5@write'], ['Approvals, durability, tests: yours', '6@approvals']].forEach(function (q, i) { s += h.row(X, 222 + i * 68, W, q[0], '', o(q[1], '.')); });
+    return { s: s };
+  };
+  S[17] = function () {
+    var P = tok.d('$') + ' uv run python w09/langgraph_approval.py', s = h.person('Max', 160, 330, 1.4, o(0), {}) + h.code(270, 112, 914, 'The lab', [[P, 0, '2@run'], [P + ' no', 0, '2@run']], o(0, '1@lab'), 50);
+    s += h.paper(270, 340, 560, 200, 'The output', C.teal, o(0, '')) + [1, 2].map(function (n, i) { var y = 444 + i * 52; return part(k.hi(282, y - 8, 536) + k.mono(296, y, 'approve node starts (run ' + n + ')'), Object.assign({}, o('2@count', '2@count 2@times'), { cls: 'code', wait: k.when(2, '@count') + i * 500 })); }).join('');
+    s += h.tag('Why two times?', 1010, 440, o('2@explain', '.'));
+    return { s: s };
   };
 })();

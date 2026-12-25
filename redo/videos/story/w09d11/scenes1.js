@@ -1,108 +1,96 @@
-/* Steps 2 to 9: the issue, the bathroom, the names, the card, the first message, the states, the wait, the new import. */
+/* Steps 1 to 9: the agent of another team, tool or agent, the drill and the plumber, the standard, the card, the task, its states, the job of the plumber. */
 (function () {
-  var k = KIT, S = k.S, t = k.t, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, X = 96, K = C2.k, f = C2.f, q = C2.s;
-  var L = function (b, y, d) { return Math.max(0, k.when(b, y, 0) + (d || 0)); }, PL = '#84749B', TE = '#5E9698', BL = '#8DA3C4', OL = '#8E9F66', RE = '#C07F6E';
+  var k = KIT, S = k.S, t = k.t, L = t.L, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, tok = k.tok, DA = k.CAST.Daniel, BLUE = '#DCE5F4', SAND = '#F0EDE6', P2 = function (h, q) { return k.part(h, t.KP(q)); };
 
-  // step 2: the issue, the import, the address
-  S[2] = function () {
-    var s = '', W = 680, U = W - 24;
-    s += w.who('Daniel', 996, 270, 1.85, { on: 0, now: ['1@daniel'] });
-    s += w.issue(X, 106, W, 200, 'Questions about fees get no answer', 81, { on: 3, now: ['3@issue'], wait: '@issue' }, { by: 'this morning', repo: 'bill-app / chat' });
-    s += w.txt(X + 20, 272, 'Kate: “The help service is not available.”', { on: 3, wait: '@fees' });
-    s += w.block(X, 416, 190, 74, 'Coordinator', '#DCE5F4', '#8DA3C4', { on: 2, off: '4@code', now: ['2@coordinator'], wait: '@agent' }) + w.ar('M296,440 C350,440 350,400 398,400', [410, 400], { on: 2, off: '4@code', wait: '@gives' }) + w.ar('M296,466 C350,466 350,506 398,506', [410, 506], { on: 2, off: '4@code', wait: '@gives' }) + w.block(422, 366, 200, 68, 'Billing agent', '#EEF2FA', '#8DA3C4', { on: 2, off: '4@code', now: [], wait: '@gives' }) + w.block(422, 472, 200, 68, 'Help agent', '#ECE4F6', '#84749B', { on: 2, off: '4@code', now: ['2@knows'], wait: '@gives' });
-    s += w.ide(X, 340, W, 232, 'agents.py', { on: 4, now: ['4@code'], wait: '@code' }, 'Python') + w.src(X + 12, 426, U, 1, K('from') + ' rag_agent.agent ' + K('import') + ' ask_agent', { on: 4, now: ['4@imports'], wait: '@imports' }, 'del') + w.src(X + 12, 468, U, 2, '', { on: 4, wait: '@imports' }) + w.src(X + 12, 510, U, 3, 'text, hits, steps = ' + f('ask_agent') + '(question)', { on: 4, now: [], wait: '@imports' });
-    s += w.ltag('This folder is not there any more', X, 612, { on: 4, now: ['4@folder'], wait: '@folder' });
-    s += w.paper(812, 344, 372, 262, 'From the other team', PL, { on: 5, now: ['5@address'], wait: '@gives' }) + w.txt(838, 446, 'help.example.com', { on: 5, wait: '@address' }, B);
-    [['What can he ask?', '@ask'], ['How does he log in?', '@log'], ['How long does it take?', '@long']].forEach(function (r, i) { s += w.txt(838, 492 + i * 40, r[0], { on: 6, now: ['6' + r[1]], wait: r[1] }); });
+  S[1] = function () {
+    var s = '';
+    s += t.man(DA, 150, 330, 1.3, '0 1@daniel', { pose: 'phone' }, 'Daniel') + t.msg(230, 128, ['Is there a fee if I', 'pay by debit card?'], '2@fee', { fill: BLUE });
+    s += t.box(250, 236, 470, 370, '0 1@team', 'fill:#F6F8FC') + t.txt(274, 274, 'Your program', 0, B) + t.mod(385, 340, 230, 'Coordinator', '1@agents 5@coordinator');
+    s += t.mod(560, 516, 230, 'Help agent', '1@agents+300~ 3@help 5@called >4@service') + t.path('M385,378 V516 H430', [442, 516], '3@knows~ >4@service') + t.ltag('Function call', 268, 440, '5@function') + t.no(462, 440, '6@work~');
+    s += t.dash(448, 484, 230, 64, '4@service+600~');
+    s += t.box(850, 236, 334, 370, '4@team', 'fill:#F6F8FC') + t.txt(874, 274, 'Another team', '4@team~', B) + P2(k.dev('serve', 1017, 350, 1), '4@service~') + t.txt(1017, 420, 'Its own server', '4@server~', { a: 'middle' }) + t.mod(1017, 516, 230, 'Help agent', '4@agent+700 7@agent');
+    s += P2('<path d="M508,340 H842" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6"/>', '7@how~') + t.tag('How?', 785, 300, '7@how 8') + t.tag('Safe?', 785, 382, '7@safe 8');
     return { s: s };
   };
 
-  // step 3: the drill and the plumber
+  S[2] = function () {
+    var s = '', R = [['Time', 'A second or two', '3@second', 'Can take minutes', '5@minutes'], ['Use', 'You call it: a result', '3@result', 'It can ask you a question', '6@question'], ['State', 'None', '3@later', 'It keeps its state', '6@state'], ['Inside', 'A function', '2@function', 'You cannot see it', '7@inside']];
+    s += P2('<rect class="sheet" x="96" y="112" width="1088" height="510" rx="12"/><path class="rule" d="M96,208 H1184 M620,112 V622"/>', 0);
+    s += t.box(216, 128, 380, 64, '1@connect 2@tool', 'fill:#EAF1E8') + P2(k.icon('code', 250, 160, 1.2), '1@connect~') + t.txt(280, 168, 'A tool over MCP', '1@tools~', B);
+    s += t.box(644, 128, 516, 64, '4@something 5@agent', 'fill:' + BLUE) + P2(k.icon('model', 678, 160, 1.2), '4@something~') + t.txt(708, 168, 'The agent of another team', '4@something~', B);
+    s += R.map(function (q, i) { var y = 260 + i * 100; return t.txt(120, y + 8, q[0], q[2] + '~', B) + t.row(216, y + 8, 390, q[1], '', q[2]) + t.row(634, y + 8, 536, q[3], '', q[4]); }).join('');
+    return { s: s };
+  };
+
   var G = { x: 440, y: 392, f: 1.72 };
   S[3] = function () {
-    var s = t.bath(G, 0), d = t.at(G, -52, -10), H = [d[0] + 76, d[1] - 107], Z = 812, V = 372;
+    var s = t.bath(G, 0), d = t.at(G, -52, -10), h = [d[0] + 76, d[1] - 107];
     s += t.bath(G, '4@days~', { room: 0, pipe: 1 });
-    s += t.who(G, -64, -14, t.MAN, '0 2@you', { pose: 'hold' }) + t.tag('You', 200, 610, '2@you');
-    s += t.fly('dr3', draw('Drill', d[0] + 14, d[1] - 70, 1.25), '2@drill >3@plumber') + part('<ellipse cx="' + H[0] + '" cy="' + H[1] + '" rx="5" ry="6" fill="#5B4A40"/>', KP({ on: 2, wait: '@hole' }));
-    s += t.crew(G, 40, 4, '3@plumber 4@he 6@he', { flip: 1 }) + t.tag('Plumber', 560, 610, '3@plumber');
-    s += h.duo(Z, 118, V, 'The drill', 'A hole, at once', { on: 2, now: ['2@tool', '2@hole'], wait: '@drill' }, BL) + h.duo(Z, 262, V, 'The plumber', 'He has a business card', { on: 3, now: ['3@plumber', '3@card'], wait: '@plumber' }, PL, 0, { on: 3, wait: '@card' });
-    s += w.txt(Z + 24, 402, 'Job 17', { on: 4, now: ['4@number'], wait: '@number' }, B) + w.txt(Z + 24, 440, 'Work for days', { on: 4, now: ['4@days'], wait: '@days' }) + w.txt(Z + 24, 478, 'State: at work', { on: 5, now: ['5@state'], wait: '@state' }) + w.txt(Z + 24, 516, 'White tiles, or green?', { on: 6, now: ['6@white'], wait: '@white' });
+    s += t.who(G, -64, -14, DA, '0 1@daniel 2@presses 5@him', { pose: 'hold' }) + t.tag('Daniel', 200, 610, '0 1@daniel');
+    s += t.fly('dr3', k.draw('Drill', d[0] + 14, d[1] - 70, 1.25), '2@drill >3@plumber') + P2('<ellipse cx="' + h[0] + '" cy="' + h[1] + '" rx="5" ry="6" fill="#5B4A40"/>', '2@hole');
+    s += t.crew(G, 40, 4, '3@plumber 4@work 5@plumber', { flip: 1 }) + t.tag('Plumber', 560, 610, '3@plumber');
+    s += t.card(800, 118, 384, ['The drill', 'Press a button: a hole at once'], '2@drill', GREEN) + t.ltag('A tool', 800, 238, '6@tool');
+    s += t.card(800, 306, 384, ['The plumber', 'Works for days'], '3@plumber', NAVY) + t.txt(822, 434, 'You do not see each part', '4@see~') + t.txt(822, 470, 'He can ask you a question', '5@question~') + t.ltag('The agent of another team', 800, 516, '6@agent');
     return { s: s };
   };
 
-  // step 4: the names
   S[4] = function () {
-    var s = w.txt(X + 24, 132, 'In the bathroom', { on: 0 }, B) + w.txt(606, 132, 'In your code', { on: 1, wait: '@code' }, B);
-    [['The drill', 'Tool, over MCP', 'a quick result', 2, '@drill', '@tool', BL], ['The plumber', 'Agent, over A2A', 'of another team', 3, '@plumber', '@agent', PL], ['His business card', 'Agent Card', 'what it can do', 4, '@business', '@agent', OL], ['The job with its number', 'Task', 'it has an id', 5, '@job', '@task', TE], ['His question', 'Input required', 'a state of the task', 6, '@question', '@input', RE]].forEach(function (r, i) {
-      var y = 186 + i * 80, o = { on: r[3], now: [r[3] + r[5]], wait: r[5] };
-      s += w.card(X, y - 30, 380, [r[0]], { on: 0, now: [r[3] + r[4]] }, r[6]) + w.ar('M490,' + y + ' H564', [576, y], { on: r[3], wait: r[5] });
-      s += part('<rect class="hl" x="584" y="' + (y - 36) + '" width="606" height="72" rx="13"/><rect class="sheet" x="590" y="' + (y - 30) + '" width="594" height="60" rx="11"/>' + text(614, y + 8, r[1], B) + text(880, y + 8, r[2], { c: 'k' }), KP(o));
-    });
-    s += w.ltag('He remembers your last job', X, 604, { on: 7, now: ['7@remembers'], wait: '@remembers' }) + w.ltag('It knows only this task', 590, 604, { on: 7, now: ['7@only'], wait: '@agent' });
+    var s = '', X = 640;
+    s += t.mod(250, 190, 250, 'Your agent', '0 3@one') + t.mod(1010, 190, 250, 'Another agent', '0 3@another');
+    s += t.a(384, 178, 872, 178, '3@sends~') + t.a(872, 206, 384, 206, '3@follows~', GREEN) + t.tag('A2A: agent to agent', 628, 126, '1@name 2@agent 5@a2a') + t.tag('Work, to its end', 628, 256, '3@end');
+    s += t.txt(96, 346, 'Without it', 0, B) + ['Agent 1', 'Agent 2', 'Agent 3'].map(function (q, i) { var y = 400 + i * 84, o = { on: 4, wait: L(4, '@every') + i * 220 }; return t.box(96, y - 24, 150, 50, o) + t.txt(171, y + 8, 'Your code', o, { a: 'middle' }) + t.a(254, y, 330, y, o, RED) + t.txt(344, y + 8, q + ', its own way', o); }).join('');
+    s += P2('<path d="M640,320 V620" stroke="#E1DED7" stroke-width="1.6"/>', 0);
+    s += t.txt(690, 346, 'With the standards', 0, B) + t.card(690, 376, 494, ['MCP', 'Your agent and its tools'], '5@mcp', GREEN) + t.card(690, 490, 494, ['A2A', 'Your agent and the agents of other teams'], '5@a2a', NAVY);
     return { s: s };
   };
 
-  // step 5: the card
   S[5] = function () {
-    var s = '', W = 640, U = W - 24, y = function (i) { return 188 + i * 40; };
-    s += w.term(X, 108, W, 384, 'Terminal of Daniel', { on: 0, now: ['3@curl'] });
-    s += w.cmd(X + 12, y(0), U, '$ curl https://help.example.com', { on: 2, wait: '@path' }) + w.cmd(X + 12, y(1), U, '    /.well-known/agent-card.json', { on: 2, now: ['2@path'], wait: '@path' });
-    [['name: billpay-help, version: 1.0.0', 3, '@gets', '3@gets'], ['skills: bill-pay policy questions', 4, '@skills', '4@skills'], ['url: https://help.example.com/a2a', 5, '@interface', '5@call'], ['protocol: A2A 1.0', 5, '@version', '5@version'], ['security: bearer token', 6, '@security', '6@token']].forEach(function (r, i) { s += w.cmd(X + 12, y(i + 2) + 12, U, r[0], { on: r[1], now: [r[3]], wait: r[2] }); });
-    s += w.note(X, 524, 'Short form of the card. The address is an example.', { on: 3, wait: '@gets' });
-    s += w.ltag('Still open: how long does it take?', X, 582, { on: 7, now: ['7@open'], wait: '@open' }) + w.txt(964, 138, 'The Agent Card', { on: 2, wait: '@card' }, { a: 'middle', s: w.bold });
-    var G5 = { x: 964, y: 330, rx: -12, ry: -10 }, on = function (Y) { return k.studio.on(G5, { x: 0, y: Y, z: -14 }); };
-    var D = k.blocks('c5', [{ k: 'g', glass: 1, w: 400, h: 330, d: 70, p: G5, b: 2, at: L(2, '@card'), way: 'side' }, { k: 's', t: 'What it can do', w: 320, h: 78, c: 'violet', fs: 28, d: 40, p: on(-96), b: 4, at: L(4, '@skills'), way: [440, y(3) + 12] }, { k: 'u', t: 'Where to call it', w: 320, h: 78, c: 'sky', fs: 28, d: 40, p: on(0), b: 5, at: L(5, '@interface'), way: [440, y(4) + 12] }, { k: 'l', t: 'How to log in', w: 320, h: 78, c: 'sand', fs: 28, d: 40, p: on(96), b: 6, at: L(6, '@security'), way: [440, y(6) + 12] }], { on: 0 }, [2400, '70% 45%']);
-    return { s: s + D.s, go: D.all(7) };
+    var s = '', X = 440, W = 744, R = [['name', 'billpay-help', '3@who'], ['url', 'https://help.example.com/a2a', '3@where'], ['skills', 'Bill-pay policy questions', '4@skills'], ['examples', 'Is there a fee if I pay by debit card?', '5@question'], ['login', 'A bearer token, a secret text', '6@log']];
+    s += t.mod(228, 200, 264, 'Coordinator', '0 1@coordinator') + t.a(368, 200, 424, 200, '2@reads~') + t.ltag('What can it do?', 96, 270, '1@learn');
+    s += t.paper(X, 110, W, 450, 'Agent Card', '2@card', NAVY) + t.mod(812, 200, 260, 'Help agent', '0 1@help >2@card', BLUE) + t.mono(X + 210, 152, '/.well-known/agent-card.json', '2@address');
+    s += R.map(function (q, i) { var y = 226 + i * 70; return t.row(X, y, W, '', '', q[2]) + t.mono(X + 26, y, tok.s(q[0]), q[2] + '~') + t.txt(X + 180, y, q[1], q[2] + '~', i === 3 ? B : {}); }).join('');
+    s += t.man(DA, 170, 470, 1.15, '0 5@question', { pose: 'phone' }, 'Daniel') + t.a(236, 432, 424, 432, '5@debit~');
+    return { s: s };
   };
 
-  // step 6: a message goes, a task comes back
   S[6] = function () {
-    var s = '', Y = 180, W = 532, R = 652, U = W - 24, st = k.studio, P = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -13, ry: -8 }; };
-    s += w.ar('M330,' + (Y - 18) + ' H930', [942, Y - 18], { on: 1, wait: '@message' }) + w.ar('M942,' + (Y + 34) + ' H342', [330, Y + 34], { on: 3, wait: '@task' }, GREEN, { a: 180 });
-    s += w.ide(X, 300, W, 246, 'The message', { on: 2, now: ['2@message'], wait: 0 }) + w.src(X + 12, 384, U, 1, q('"role"') + ': ' + q('"ROLE_USER"') + ',', { on: 2, now: ['2@speaks'], wait: '@speaks' }) + w.src(X + 12, 426, U, 2, q('"parts"') + ': [', { on: 2, now: ['2@parts'], wait: '@parts' }) + w.src(X + 12, 468, U, 3, '  {' + q('"text"') + ': ' + q('"Fee for a debit card?"') + '}', { on: 2, now: ['2@text'], wait: '@text' }) + w.src(X + 12, 510, U, 4, ']', { on: 2, wait: '@text' });
-    s += w.ide(R, 300, W, 288, 'The task', { on: 3, now: ['3@task'], wait: '@task' });
-    [[q('"id"') + ': ' + q('"t-81"') + ',', 4, '@id', '4@id'], [q('"state"') + ': ' + q('"COMPLETED"') + ',', 4, '@state', '4@state'], [q('"artifacts"') + ': [', 5, '@artifact', '5@artifact'], ['  {' + q('"text"') + ': ' + q('"No, there is no fee …"') + '},', 6, '@text', '6@text'], ['  {' + q('"data"') + ': {' + q('"sources"') + ': …}} ]', 6, '@sources', '6@sources']].forEach(function (r, i) { s += w.src(R + 12, 384 + i * 42, U, i + 1, r[0], { on: r[1], now: [r[3]], wait: r[2] }); });
-    s += w.note(X, 582, 'Short form. The id and the answer are examples.', { on: 3, wait: '@task' });
-    var D = k.blocks('m6', [{ k: 'a', t: 'Coordinator', w: 216, h: 96, c: 'blue', fs: 29, d: 60, p: P(206, Y + 6), b: 0 }, { k: 'h', t: 'Help agent', w: 216, h: 96, c: 'violet', fs: 29, d: 60, p: P(1072, Y + 6), b: 0 }, { k: 'm', t: 'message', w: 150, h: 52, c: 'white', fs: 25, d: 24, p: P(640, Y - 22, 20), b: 99 }, { k: 't', t: 'task t-81', w: 160, h: 52, c: 'mint', fs: 25, d: 24, p: P(500, Y + 38, 20), b: 99 }], { on: 0 }, [2600, '50% 30%']);
-    var M0 = P(330, Y - 22, 20), M1 = P(740, Y - 22, 20), T0 = P(930, Y + 38, 20), T1 = P(500, Y + 38, 20), gone = { x: 0, y: 0, o: 0 }, fix = function (n) { return function () { st.move('m6m', false, [[0, M1]]); st.move('m6t', false, [[0, n > 2 ? T1 : gone]]); }; };
-    var more = { 1: function (mv) { var a = L(1, '@message', -200); st.move('m6m', mv, mv ? [[0, Object.assign({}, M0, { o: 0 })], [a, Object.assign({}, M0, { o: 0 })], [a + 200, M0, st.IO], [a + 1200, M1]] : [[0, M1]]); }, 3: function (mv) { fix(3)(); var a = L(3, '@task', -200); if (mv) st.move('m6t', true, [[0, Object.assign({}, T0, { o: 0 })], [a, Object.assign({}, T0, { o: 0 })], [a + 200, T0, st.IO], [a + 1200, T1]]); } };
-    [2, 4, 5, 6].forEach(function (n) { more[n] = fix(n); });
-    return { s: s + D.s, go: D.all(6, more) };
+    var s = '', c = function (x, q, v) { return t.paper(x, 170, 320, 250, 'Agent Card', q, NAVY) + t.lines(x + 28, 264, [240, 200, 170], String(q).split(' ')[0].replace(/~?$/, '~')); };
+    s += c(96, '0 1@copy') + t.tag('Your copy', 256, 136, '0 1@copy') + c(864, 0) + t.tag('On the server', 1024, 136, 0);
+    s += [[96, 'a1f3'], [864, 'a1f3']].map(function (q, i) { return t.ltag('Fingerprint', q[0] + 28, 382, '2@fingerprint'); }).join('');
+    s += t.txt(290, 390, 'a1f3', '2@fingerprint~', B) + t.txt(1058, 390, 'a1f3', '2@fingerprint~ >3@change', B) + t.txt(1058, 390, '7c0e', { on: 3, wait: L(3, '@change') + 500 }, { s: t.bold + ';fill:#8E4636' });
+    s += t.a(430, 382, 850, 382, '2@version~') + t.a(850, 290, 430, 290, { on: 3, wait: L(3, '@change') + 700 }, GREEN) + t.tag('The same? No download', 640, 340, '2@fingerprint >3@change') + t.tag('New? Download it', 640, 250, { on: 3, wait: L(3, '@change') + 500, now: ['3@change'] }) + t.note(1184, 460, 'Example fingerprints', '2@fingerprint~', 'end');
+    s += t.card(330, 510, 620, ['First read the card', 'Then call the agent'], '4@read', GREEN);
+    return { s: s };
   };
 
-  // step 7: the states of a task
   S[7] = function () {
-    var s = '', Y = 236, Z = 452, P = function (x, y) { return { x: x, y: y, rx: -13, ry: -8 }; };
-    s += w.txt(X, 150, 'A task can take', { on: 1, off: 2, wait: '@task' }, B) + [['minutes', '@minutes', 200], ['days', '@days', 620]].map(function (r, i) { return w.block(X, 186 + i * 96, r[2], 70, r[0], '#DCE5F4', '#8DA3C4', { on: 1, off: 2, now: [], wait: r[1] }); }).join('');
-    s += w.ar('M336,' + Y + ' H498', [510, Y], { on: 3, wait: 0 }) + w.ar('M760,' + Y + ' H934', [946, Y], { on: 4, wait: 0 }, GREEN);
-    s += w.txt(212, 148, 'the agent has the work', { on: 2, wait: '@agent' }, { a: 'middle', c: 'k' }) + w.txt(636, 148, 'it reads its help pages', { on: 3, wait: '@looks' }, { a: 'middle', c: 'k' }) + w.txt(1064, 148, 'the result is there', { on: 4, wait: '@result' }, { a: 'middle', c: 'k' });
-    s += w.ar('M610,294 V384', [610, 396], { on: 5, wait: '@need' }, NAVY, { a: 90 }) + w.ar('M668,396 V306', [668, 294], { on: 7, wait: '@answer' }, GREEN, { a: -90 }) + w.txt(796, 446, 'Which country do you pay from?', { on: 5, now: ['5@country'], wait: '@which' }) + w.txt(796, 486, 'The task stops, with the same id', { on: 6, wait: '@stops' }, { c: 'k' }) + w.txt(700, 360, 'your answer', { on: 7, now: ['7@answer'], wait: '@answer' }, { s: w.bold });
-    s += w.txt(X, 602, 'Other ends:', { on: 8, wait: 0 }, B);
-    var I = [{ k: 'a', t: 'submitted', w: 230, h: 92, c: 'slate', fs: 31, d: 56, p: P(212, Y), b: 2, at: L(2, '@submitted') }, { k: 'w', t: 'working', w: 230, h: 92, c: 'blue', fs: 31, d: 56, p: P(636, Y), b: 3, at: L(3, '@working'), hop: [[7, L(7, '@work')]] }, { k: 'd', t: 'completed', w: 230, h: 92, c: 'mint', fs: 31, d: 56, p: P(1064, Y), b: 4, at: L(4, '@completed') }, { k: 'i', t: 'input required', w: 250, h: 92, c: 'sand', fs: 31, d: 56, p: P(636, Z), b: 6, at: L(6, '@input', -200) }];
-    [['failed', '@failed'], ['canceled', '@canceled'], ['rejected', '@rejected']].forEach(function (r, i) { I.push({ k: 'e' + i, t: r[0], w: 150, h: 54, c: 'clay', fs: 25, d: 34, p: P(326 + i * 178, 592), b: 8, at: L(8, r[1]) }); });
-    s += w.txt(812, 602, 'Look at the state.', { on: 8, now: ['8@look'], wait: '@look' }, { s: w.bold });
-    var D = k.blocks('s7', I, { on: 0 }, [2600, '50% 45%']); return { s: s + D.s, go: D.all(8) };
+    var s = '', X = 420, W = 420;
+    s += t.mod(228, 200, 264, 'Coordinator', '0 1@coordinator') + t.msg(96, 252, ['Is there a fee if I', 'pay by debit card?'], '1@question', { fill: BLUE });
+    s += t.mod(1062, 200, 244, 'Help agent', '0 4@help') + t.path('M228,162 V122 H1062 V150', [1062, 162], '1@sends~', NAVY, { a: 90 });
+    s += t.paper(X, 170, W, 430, 'Task', '0 2@task', NAVY) + t.row(X, 276, W, 'id', 't-81', '2@id') + t.row(X, 340, W, 'state', '', '2@state 3@state 5@state') + t.txt(X + W - 24, 340, 'WORKING', '3@working~ >5@completed', { a: 'end', s: t.bold }) + t.txt(X + W - 24, 340, 'COMPLETED', { on: 5, wait: L(5, '@completed') + 500 }, { a: 'end', s: t.bold + ';fill:#4C7A57' });
+    s += t.a(934, 276, 854, 276, '2@back~', GREEN) + t.man(DA, 170, 500, 1.15, '0 1@question', { pose: 'phone' }, 'Daniel');
+    s += [0, 1, 2].map(function (i) { return t.pg(966 + i * 66, 300, 54, '', { on: 4, wait: L(4, '@docs') + i * 160, now: [] }, i === 1 ? 'hot' : ''); }).join('') + t.tag('Its docs', 1060, 410, '4@docs');
+    s += t.box(X + 20, 386, W - 40, 80, '5@answer', 'fill:#E1ECE2') + t.txt(X + 38, 434, 'Artifact: the answer', '5@answer~', B) + t.box(X + 20, 490, W - 40, 80, '5@sources', 'fill:' + SAND) + t.txt(X + 38, 538, 'Its sources', '5@sources~', B);
+    return { s: s };
   };
 
-  // step 8: ways to wait
   S[8] = function () {
-    var s = '', A = 440, E = 1130, bar = function (y, o, c) { return part('<path d="M' + A + ',' + y + ' H' + E + '" stroke="' + (c || '#DCE5F4') + '" stroke-width="22" stroke-linecap="round"/>', KP(o)); }, dot = function (x, y, o, c) { return part('<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + (c || '#7FA487') + '"/>', KP(o)); };
-    [['Wait for the reply', 'A task of some seconds', 2, '@waits', BL], ['Read a stream', 'A task of some minutes', 3, '@stream', TE], ['Ask again with the id', 'A task of some hours', 4, '@asks', PL]].forEach(function (r, i) { var y = 112 + i * 124; s += h.duo(X, y, 316, r[0], r[1], { on: 1, now: [r[2]], wait: L(1, '@choice') + i * 200 }, r[4]) + bar(y + 47, { on: r[2], wait: 0 }, i === 2 ? '#EEF1F6' : 0) + dot(E, y + 47, { on: r[2], wait: r[3] }); });
-    s += w.txt(A + 6, 128, 'one open request', { on: 2, wait: '@reply' }, { c: 'k' }) + w.txt(A + 6, 252, 'each new state', { on: 3, wait: '@state' }, { c: 'k' });
-    [0, 1, 2, 3].forEach(function (i) { s += dot(A + 60 + i * 150, 283, { on: 3, wait: L(3, '@state') + i * 260 }, '#5E9698') + part('<circle cx="' + (A + 90 + i * 150) + '" cy="407" r="17" fill="#fff" stroke="' + NAVY + '" stroke-width="2.2"/>' + text(A + 90 + i * 150, 415, '?', { a: 'middle', s: w.bold }), KP({ on: 4, wait: L(4, '@asks') + i * 260 })); });
-    s += w.ltag('GetTask', A, 462, { on: 5, now: ['5@get'], wait: '@name' });
-    s += w.card(X, 520, 700, ['The other agent can also call back, to his server'], { on: 6, now: ['6@call'], wait: '@call' }, OL) + w.ltag('His choice: wait for the reply', X, 616, { on: 7, now: ['7@first'], wait: '@takes' });
-    return { s: s, dy: 2 };
+    var s = t.man(DA, 160, 618, 1.15, '0 3@message', { pose: 'phone' }) , st = function (x, y, w, n, q, f) { return t.box(x, y, w, 64, q, 'fill:' + (f || '#fff')) + t.txt(x + w / 2, y + 40, n, String(q).split(' ')[0].replace(/~?$/, '~'), { a: 'middle', s: t.bold }); };
+    s += st(96, 140, 180, 'Submitted', 0) + t.a(284, 172, 330, 172, 0) + st(340, 140, 180, 'Working', '0 3@goes') + t.a(528, 172, 846, 172, 0) + st(860, 140, 324, 'Completed', 0, '#E1ECE2');
+    s += t.a(400, 212, 400, 316, '1@stop~') + st(300, 330, 260, 'Input required', '1@middle 2@waits', BLUE) + t.path('M470,322 V224', [470, 212], '3@goes~', GREEN, { a: -90 });
+    s += t.msg(96, 440, ['I need more from you.'], '2@needs') + t.msg(440, 500, ['Your next message'], '3@message', { fill: BLUE }) + t.ltag('To the same task', 440, 580, '3@same');
+    s += t.path('M690,172 V362 H846', [860, 362], '4@fail~', RED) + st(874, 330, 310, 'Failed', '4@fail', '#F4E2DD') + t.path('M690,362 V472 H846', [860, 472], '4@reject~', RED) + st(874, 440, 310, 'Rejected', '4@reject', '#F4E2DD') + t.note(1184, 548, 'A fourth end state: canceled', '4@agent~', 'end');
+    return { s: s };
   };
 
-  // step 9: the new import
   S[9] = function () {
-    var s = '', W = 760, U = W - 24, PX = 906, PW = 270;
-    s += w.ide(X, 108, W, 248, 'agents.py', { on: 0, now: ['1@function'] }, 'Python') + w.src(X + 12, 194, U, 1, K('from') + ' rag_agent.agent ' + K('import') + ' ask_agent', { on: 0 }, 'del') + w.src(X + 12, 236, U, 2, K('from') + ' mas.remote_help ' + K('import') + ' ask_agent', { on: 3, now: ['3@import'], wait: '@changes' }, 'add') + w.src(X + 12, 278, U, 3, '', { on: 0 }) + w.src(X + 12, 320, U, 4, 'text, hits, steps = ' + f('ask_agent') + '(question)', { on: 0, now: ['2@returns', '4@no'] });
-    [['Card', 1, '@card'], ['Message', 1, '@message'], ['Wait', 1, '@wait'], ['State', 2, '@state'], ['Text, sources', 2, '@text']].forEach(function (r, i) { var x = X + i * 152; s += w.block(x, 400, i === 4 ? 152 : 120, 62, r[0], i === 4 ? '#E3EFE3' : '#DCE5F4', i === 4 ? '#7FA487' : '#8DA3C4', { on: r[1], now: [r[1] + r[2]], wait: r[2] }) + (i ? w.ar('M' + (x - 26) + ',431 H' + (x - 16), [x - 4, 431], { on: r[1], wait: r[2] }) : ''); });
-    s += w.txt(X, 510, 'In mas/remote_help.py', { on: 1, wait: '@function' }, { c: 'k' }) + w.no(X + 14, 566, { on: 5, wait: '@account' }) + w.txt(X + 42, 574, 'No account number', { on: 5, now: ['5@account'], wait: '@account' }) + w.no(X + 344, 566, { on: 5, wait: '@old' }) + w.txt(X + 372, 574, 'No old messages', { on: 5, now: ['5@old'], wait: '@old' });
-    s += w.phone(PX, 108, PW, { on: 0 }, { name: 'Bill app' }) + w.chat(PX, 108, PW, [{ me: 1, t: 'Is there a fee for a debit card?', o: { on: 0 } }, { t: 'The help service is not available.', o: { on: 0 } }, { me: 1, t: 'Is there a fee for a debit card?', o: { on: 6, now: ['6@asks'], wait: '@asks' } }, { t: 'No, there is no fee. Source: payment-methods', o: { on: 6, now: ['6@answer'], wait: '@answer' } }]);
-    s += w.note(X, 626, 'The answer is an example.', { on: 6, wait: '@answer' });
+    var s = t.bath(G, 0), X = 790, W = 394;
+    s += t.bath(G, '3@work~', { room: 0, pipe: 1 }) + t.bath(G, '5@goes~', { room: 0, tiles: 1 }) + t.bath(G, '6@ready~', { room: 0, cabinet: 1, tub: 1 });
+    s += t.who(G, -54, -14, DA, '0 2@daniel 5@daniel', { pose: 'phone' }) + t.crew(G, 24, -8, '3@plumber 4@asks 6@plumber', { flip: 1 }) + t.tag('Daniel', 200, 610, '0 2@daniel') + t.tag('Plumber', 560, 610, '0 1@plumber');
+    s += t.card(X, 108, W, ['Business card', 'Pipes and bathrooms'], '2@card', '#5E9698') + t.rtag('Agent Card', 1172, 138, '2@reads');
+    s += t.paper(X, 232, W, 300, 'Job 81', '3@number', NAVY) + t.row(X, 332, W, 'State', '', '3@starts') + t.txt(X + W - 24, 332, 'he works', '3@starts~ >4@asks', { a: 'end', s: t.bold }) + t.txt(X + W - 24, 332, 'he waits', { on: 4, off: '5@goes', wait: L(4, '@asks') + 500 }, { a: 'end', s: t.bold }) + t.txt(X + W - 24, 332, 'he works', { on: 5, off: '6@closes', wait: L(5, '@goes') + 500 }, { a: 'end', s: t.bold }) + t.txt(X + W - 24, 332, 'closed', { on: 6, wait: L(6, '@closes') + 500 }, { a: 'end', s: t.bold + ';fill:#4C7A57' });
+    s += t.msg(X + 20, 360, ['White tiles, or green?'], '4@tiles') + t.msg(0, 424, ['Green.'], '5@green', { fill: BLUE, right: X + W - 20 }) + t.row(X, 510, W, 'Bathroom', 'ready', '6@ready');
+    s += t.rtag('Task', 1172, 264, '3@job') + t.ltag('Input required', X, 566, '4@asks') + t.ltag('Completed', X + 200, 566, '6@closes');
     return { s: s };
   };
 })();

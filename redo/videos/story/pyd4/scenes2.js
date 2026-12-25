@@ -1,71 +1,81 @@
-/* Steps 9 to 15: an import runs the file, the main guard, the settings, the tests, what to start with, dos and don'ts, the whole path. */
+/* Steps 10 to 17: the import that runs, the main guard, the settings, the safe file, the tests, the red test, the rules, the practice. */
 (function () {
-  var k = KIT, S = k.S, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, X = 96, K = C2.k, f = C2.f, q = C2.s;
-  var L = function (b, y, d) { return Math.max(0, k.when(b, y, 0) + (d || 0)); }, PL = '#84749B', TE = '#5E9698', BL = '#8DA3C4', OL = '#8E9F66', RE = '#C07F6E', P = function (x, y, z) { return { x: x, y: y, z: z || 0, rx: -13, ry: -8 }; };
+  var k = KIT, S = k.S, t = k.w, o = t.o, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, VIC = k.CAST.Victor, tok = k.tok, TEAL = '#5E9698', PLUM = '#84749B';
 
-  // step 9: an import runs the file
-  S[9] = function () {
-    var s = '', W = 620, U = W - 24;
-    s += h.duo(780, 108, 404, 'Kotlin', 'An import gives you a name', { on: 1, now: ['1@import'], wait: '@kotlin' }, TE) + h.duo(780, 222, 404, 'Python', 'The first import runs the file', { on: 2, now: ['2@runs'], wait: '@python' }, PL);
-    s += w.ide(X, 108, W, 232, 'fees.py', { on: 0, now: ['2@file', '3@file'] }, 'Python') + w.src(X + 12, 196, U, 1, K('def') + ' ' + f('late_fee') + '(balance, days_late):', { on: 0, now: ['3@function', '2@top'] }) + w.src(X + 12, 236, U, 2, '    ' + K('return') + ' min(balance * 0.015, 25)', { on: 0 }) + w.src(X + 12, 304, U, 4, f('print') + '(' + q('"quick check:"') + ', late_fee(400, 3))', { on: 0, now: ['4@prints', '5@check', '6@print'] });
-    s += w.ide(X, 374, W, 112, 'use_fees.py', { on: 5, now: ['5@another'], wait: '@another' }, 'Python') + w.src(X + 12, 454, U, 1, K('from') + ' fees ' + K('import') + ' late_fee', { on: 5, now: ['5@imports'], wait: '@imports' });
-    s += w.term(X, 512, W, 110, 'uv run use_fees.py', { on: 5, now: ['5@check'], wait: '@check' }) + w.cmd(X + 12, 582, U, 'quick check: 6.0', { on: 5, now: ['5@runs'], wait: '@check' }) + w.ltag('Nobody asked for it', 780, 548, { on: 5, now: ['5@nobody'], wait: '@nobody' });
-    s += w.paper(780, 374, 404, 112, 'And with this line?', RE, { on: 6, now: ['6@payment'], wait: '@think' }) + w.txt(806, 466, 'pay_all_open_bills()', { on: 6, wait: '@payment' }, { s: w.bold + ';fill:' + BAD });
-    return { s: s };
-  };
+  // the file with the fee function. g: with the guard; now: the marks of the last line
+  var fees = function (x, y, w, h, g, op, last) {
+    return t.win(x, y, w, h, 'fees.py', 'code', op) + t.mono(x + 24, y + 98, tok.k('def') + ' late_fee(balance, days):', o(0)) + t.mono(x + 24, y + 134, '    ...', o(0)) + (g ? k.part('<rect class="hl" x="' + (x + 14) + '" y="' + (y + 156) + '" width="' + (w - 28) + '" height="36" rx="7"/>' + k.mono(x + 24, y + 182, tok.k('if') + ' __name__ == ' + tok.s('"__main__"') + ':'), t.KP(g)) : '') + k.part('<rect class="hl" x="' + (x + 14) + '" y="' + (y + 194) + '" width="' + (w - 28) + '" height="36" rx="7"/>' + k.mono(x + 24, y + 220, (g ? '    ' : '') + 'print(' + tok.s('"quick check:"') + ', late_fee(400, 3))'), t.KP(last)); };
 
-  // step 10: the main guard
+  // step 10: an import runs the file
   S[10] = function () {
-    var s = '', W = 620, U = W - 24;
-    s += w.ide(X, 108, W, 272, 'fees.py', { on: 0, now: ['1@file'] }, 'Python') + w.src(X + 12, 196, U, 1, K('def') + ' ' + f('late_fee') + '(balance, days_late):', { on: 0 }) + w.src(X + 12, 236, U, 2, '    ' + K('return') + ' min(balance * 0.015, 25)', { on: 0 }) + w.src(X + 12, 304, U, 4, K('if') + ' __name__ == ' + q('"__main__"') + ':', { on: 1, now: ['1@line', '1@if', '5@line'], wait: '@line' }, 'add') + w.src(X + 12, 344, U, 5, '    ' + f('print') + '(' + q('"quick check:"') + ', ...)', { on: 0, now: ['3@check', '4@check'] });
-    s += w.paper(780, 108, 404, 272, 'The name of the file', PL, { on: 2, now: ['2@name'], wait: '@name' }) + w.txt(806, 212, 'You start it:', { on: 2, now: ['2@start'], wait: '@start' }) + w.txt(806, 250, '__main__', { on: 2, now: ['2@main'], wait: '@main' }, B) + w.txt(806, 312, 'Another file imports it:', { on: 4, wait: '@imports' }) + w.txt(806, 350, 'fees', { on: 4, now: ['4@imports'], wait: '@imports' }, B);
-    s += w.term(X, 412, 530, 112, 'uv run fees.py', { on: 3, now: ['3@starts'], wait: '@starts' }) + w.cmd(X + 12, 484, 506, 'quick check: 6.0', { on: 3, now: ['3@runs'], wait: '@check' }) + w.term(654, 412, 530, 112, 'uv run use_fees.py', { on: 4, now: ['4@another'], wait: '@another' }) + w.cmd(666, 484, 506, '(quiet)', { on: 4, now: ['4@quiet'], wait: '@quiet' });
-    s += w.ltag('The main guard, like fun main() in Kotlin', X, 576, { on: 5, now: ['5@guard', '5@kotlin'], wait: '@main' });
+    var s = '', X = 96;
+    s += t.paper(X, 112, 524, 130, 'Import in Kotlin', TEAL, o(0, 0, ['2@kotlin'])) + t.txt(122, 216, 'only tells the compiler the names', o(2, '@names')) + t.paper(660, 112, 524, 130, 'Import in Python', RED, o(0, 0, ['3@python'])) + t.txt(686, 216, 'runs the file, from top to bottom', o(3, '@runs'), B);
+    s += fees(X, 276, 590, 250, 0, o(0, 0, ['4@file']), o(4, '@prints', ['4@check', '6@check'])) + t.ar('M702,350 V490', [702, 502], o(3, '@top'), RED, { a: 90 });
+    s += t.win(734, 276, 450, 120, 'use_fees.py', 'code', o(5, '@another', ['5@another'])) + t.mono(758, 370, tok.k('from') + ' fees ' + tok.k('import') + ' late_fee', o(5, '@imports')) + t.paper(734, 416, 450, 110, 'Output', RED, o(6, 0, ['6@check'])) + t.mono(760, 508, 'quick check: 6.0', o(6, '@runs')) + t.no(1140, 500, o(6, '@nobody'));
+    s += t.tag('Nobody asked for it', 958, 566, o(6, '@nobody', ['6@nobody'])) + t.note(X, 562, 'Code of the lab, shortened', o(0));
+    return { s: s, dy: 10 };
+  };
+
+  // step 11: the main guard
+  S[11] = function () {
+    var s = '', X = 96, W = 524, Y = 660;
+    s += fees(X, 112, 700, 250, o(0, 0, ['1@guard', '2@condition', '6@guard']), o(0), o(0, 0, ['6@code'])) + t.tag('The main guard', 1010, 160, o(1, '@guard', ['1@guard', '6@guard'])) + t.txt(1010, 222, '__name__ is the name', o(2, '@name'), { a: 'middle' }) + t.txt(1010, 254, 'of the module', o(2, '@module'), { a: 'middle' }) + t.txt(1010, 316, 'like fun main() in Kotlin', o(5, '@main'), { a: 'middle', s: t.bold });
+    s += t.paper(X, 396, W, 190, 'Victor starts the file', GREEN, o(0, 0, ['3@victor'])) + t.txt(122, 492, 'name:', o(0)) + t.mono(200, 492, '"__main__"', o(3, '@starts')) + t.chip(400, 466, 190, 'true', 'a', o(3, '@true', ['3@true']), { h: 44, mid: 1 }) + t.txt(122, 552, 'the check runs', o(3, '@runs'), B) + t.ok(300, 544, o(3, '@runs'));
+    s += t.paper(Y, 396, W, 190, 'Another file imports it', TEAL, o(0, 0, ['4@another'])) + t.txt(686, 492, 'name:', o(0)) + t.mono(764, 492, '"fees"', o(4, '@imports')) + t.chip(964, 466, 190, 'false', 'off', o(4, '@false', ['4@false']), { h: 44, mid: 1 }) + t.txt(686, 552, 'the check stays quiet', o(4, '@quiet'), B) + t.ok(944, 544, o(4, '@quiet'));
+    return { s: s, dy: 6 };
+  };
+
+  // step 12: settings from outside
+  S[12] = function () {
+    var s = '', X = 96, m = function (x, ti, a, b) { return t.paper(x, 112, 400, 176, ti, TEAL, o(0, 0, ['1@machines', '3@variables'])) + t.txt(x + 26, 212, 'address', o(0)) + t.mono(x + 150, 212, a, o(1, '@address', ['1@address'])) + t.txt(x + 26, 258, 'timeout', o(0)) + t.mono(x + 150, 258, b, o(1, '@timeout', ['1@timeout'])); };
+    s += m(X, 'The Mac of Victor', '127.0.0.1:8765', '5') + m(784, 'The other Mac', '127.0.0.1:9000', '2.5') + t.paper(516, 112, 248, 176, 'The code', NAVY, o(0, 0, ['2@code'])) + t.txt(640, 214, 'no address', o(2, '@not'), { a: 'middle' }) + t.txt(640, 256, 'no timeout', o(2, '@not'), { a: 'middle' });
+    s += t.tag('Environment variables', 640, 326, o(3, '@environment', ['3@environment']));
+    s += t.paper(X, 364, 524, 226, 'Optional: with a default', GREEN, o(4, '@two', ['5@optional'])) + t.mono(122, 462, 'os.getenv(' + tok.s('"PAYMENTS_TIMEOUT"') + ', ' + tok.s('"5"') + ')', o(5, '@default')) + t.txt(122, 526, 'not set: the program takes 5', o(5, '@start'), B) + t.ok(560, 518, o(5, '@start'));
+    s += t.paper(660, 364, 524, 226, 'Required: no default', RED, o(6, '@required', ['6@required'])) + t.mono(686, 462, 'os.environ[' + tok.s('"REGION"') + ']', o(6, L(6, '@required') + 400)) + t.mono(686, 512, "KeyError: 'REGION'", o(7, '@stops', ['7@names'])) + t.no(1140, 504, o(7, '@stops')) + t.txt(686, 562, 'A guess fails later, far away', o(8, '@later'), B);
+    return { s: s, dy: 6 };
+  };
+
+  // step 13: the safe file and the key
+  S[13] = function () {
+    var s = '', X = 96, W = 524, Y = 660;
+    s += t.win(X, 112, W, 260, 'demo.env', 'code', o(0, 0, ['1@file'])) + t.mono(122, 206, 'PAYMENTS_API_URL=...:9000', o(0)) + t.mono(122, 250, 'PAYMENTS_TIMEOUT=2.5', o(0)) + t.mono(122, 294, 'REGION=test', o(0)) + t.tag('Safe to read aloud', X + W / 2, 342, o(1, '@safe', ['1@aloud']));
+    s += t.win(Y, 112, W, 260, 'One terminal session', 'code', o(0, 0, ['3@terminal', '3@session'])) + t.txt(Y + 26, 206, 'other programs do not see it', o(0)) + t.chip(Y + 24, 240, 300, 'the secret key', 'bad', o(2, '@secret', ['2@key', '3@key']), { h: 58 }) + t.tag('Never in the file', Y + W / 2 + 60, 342, o(2, '@not', ['2@file']));
+    s += t.paper(X, 408, 1088, 180, 'A required setting is not there', RED, o(0, 0, ['4@required'])) + t.chip(122, 494, 300, 'the program starts', 'q', o(0), { h: 58, mid: 1 }) + t.ar('M432,523 h40', [484, 523], o(4, '@must')) + t.chip(498, 494, 300, 'it stops at once', 'bad', o(4, '@stop', ['4@stop']), { h: 58, mid: 1 }) + t.txt(830, 531, 'and names the variable', o(4, '@once'));
+    return { s: s, dy: 6 };
+  };
+
+  // step 14: the same tests on both machines
+  S[14] = function () {
+    var s = '', X = 96, m = function (x, ti, i) { return t.paper(x, 396, 524, 196, ti, TEAL, o(0, 0, ['2@both'])) + t.txt(x + 26, 494, 'uv.lock: the same versions', o(2, '@versions')) + t.ok(x + 480, 486, o(2, L(2, '@versions') + i * 200)) + t.txt(x + 26, 550, 'the same tests', o(2, '@tests')) + t.ok(x + 480, 542, o(2, L(2, '@tests') + i * 200)); };
+    s += t.win(X, 112, 640, 250, 'test_billing_fees.py', 'code', o(0, 0, ['3@function'])) + k.part('<rect class="hl" x="112" y="186" width="560" height="36" rx="7"/>' + k.mono(122, 212, tok.k('def') + ' test_fee_is_capped():'), t.KP(o(0, 0, ['3@name', '3@test']))) + k.part('<rect class="hl" x="112" y="230" width="560" height="36" rx="7"/>' + k.mono(122, 256, '    ' + tok.k('assert') + ' late_fee(10_000, 5) == 25.0'), t.KP(o(0, 0, ['4@assert']))) + t.txt(122, 326, 'a plain function, its name starts with test', o(3, '@starts'), B);
+    s += t.paper(772, 112, 412, 250, 'When a test fails', RED, o(5, 0, ['5@fails'])) + t.txt(798, 214, 'the real value', o(5, '@real')) + t.mono(1040, 214, '25.0', o(5, '@real')) + t.txt(798, 266, 'the expected value', o(5, '@expected')) + t.mono(1040, 266, '20.0', o(5, '@expected')) + t.txt(798, 326, 'pytest shows both sides', o(5, L(5, '@expected') + 400), B);
+    s += m(X, 'The Mac of Victor', 0) + m(660, 'The other Mac', 1);
+    return { s: s, dy: 4 };
+  };
+
+  // step 15: one test fails on purpose
+  S[15] = function () {
+    var s = '', X = 96;
+    s += t.paper(X, 112, 1088, 150, 'Six tests for the fee', NAVY, o(0, 0, ['1@tests'])) + t.cells(146, 214, 6, 6, function () { return 'ok'; }, { on: 1, wait: '@six', step: 90 }, 48, 64) + t.cells(210, 214, 1, 1, function () { return 'bad'; }, { on: 2, wait: '@change', step: 0 }, 48, 64) + t.mono(560, 222, '6 passed', o(1, '@check', [], '2@change')) + t.mono(560, 222, '1 failed, 5 passed', o(2, '@change'));
+    s += t.win(X, 296, 640, 290, 'The report', 'code', o(0, 0, ['2@report'])) + t.txt(122, 392, 'Change 25.0 to 20.0, on purpose', o(0, 0, ['2@change']), B) + t.mono(122, 448, 'assert 25.0 == 20.0', o(2, '@read')) + t.mono(122, 496, '25.0 = late_fee(10000.0, 5)', o(2, '@report')) + t.txt(122, 554, 'real value, and expected value', o(2, L(2, '@report') + 400));
+    s += t.paper(772, 296, 412, 290, 'Keep tests fast', GREEN, o(3, 0, ['3@fast'])) + t.chip(796, 378, 364, 'the real service', 'off', o(3, '@fake'), { h: 54, mid: 1, dash: 1 }) + t.ar('M978,440 V462', [978, 474], o(3, '@place'), NAVY, { a: 90 }) + t.chip(796, 484, 364, 'a fake, no network', 'a', o(3, '@fake', ['3@fake']), { h: 54, mid: 1 }) + t.txt(978, 568, 'the same answer each time', o(4, '@answer'), { a: 'middle', s: t.bold }) + t.note(X, 622, 'Real output of the lab', o(1, '@check'));
     return { s: s };
   };
 
-  // step 11: two settings
-  S[11] = function () {
-    var s = '', Y = [272, 408], it = function (key, n, c, x, r, b, at, m) { return Object.assign({ k: key, t: n, w: 230, h: 76, c: c, fs: 27, d: 48, r: 16, p: P(x, Y[r]), b: b, at: at, way: 'drop', up: 60 }, m); };
-    s += w.card(X, 112, 530, ['Not in the code: the address'], { on: 1, now: ['1@address', '1@code'], wait: '@address' }, RE) + w.card(654, 112, 530, ['In an environment variable'], { on: 2, now: ['2@environment', '2@text'], wait: '@environment' }, TE);
-    s += w.txt(446, 262, 'os.getenv("TIMEOUT", "5")', { on: 3, now: ['3@default'], wait: '@timeout' }, B) + w.txt(446, 298, 'optional, with a default', { on: 3, now: ['3@optional'], wait: '@optional' }, { c: 'k' }) + w.txt(446, 398, 'os.environ["REGION"]', { on: 4, now: ['4@region'], wait: '@region' }, B) + w.txt(446, 434, 'required, no default', { on: 4, now: ['4@required'], wait: '@required' }, { c: 'k' });
-    s += w.ar('M346,272 H412', [424, 272], { on: 3, wait: '@timeout' }) + w.ar('M346,408 H412', [424, 408], { on: 4, wait: '@region' }) + w.ar('M800,272 H896', [908, 272], { on: 3, wait: '@five' }) + w.ar('M800,408 H896', [908, 408], { on: 4, wait: '@stops' });
-    s += h.duo(X, 486, 530, 'A clear stop at the start', 'KeyError: &#39;REGION&#39;', { on: 5, now: ['5@better'], wait: '@better' }, TE) + h.duo(654, 486, 530, 'A wrong guess', 'It fails later, far from the cause', { on: 5, now: ['5@guess', '5@later'], wait: '@guess' }, RE) + w.ltag('A secret key: never in a project file', X, 616, { on: 6, now: ['6@key', '6@never'], wait: '@key' });
-    var D = k.blocks('s11', [it('a', 'no TIMEOUT', 'sand', 222, 0, 3, L(3, '@timeout')), it('b', '5 seconds', 'mint', 1040, 0, 3, L(3, '@five')), it('d', 'no REGION', 'sand', 222, 1, 4, L(4, '@region')), it('e', 'Stop', 'clay', 1040, 1, 4, L(4, '@stops'))], { on: 0 }, [2600, '50% 45%']);
-    return { s: s + D.s, dy: -4, go: D.all(6) };
+  // step 16: the rules
+  S[16] = function () {
+    var s = '', X = 96, R = [['uv add', 'uv adds each library', 3, '@add'], ['git', 'the project file and the lock file, never .venv', 4, '@git'], ['main guard', 'around code that starts things', 5, '@guard'], ['settings', 'a missing one stops the program early', 6, '@setting']];
+    s += t.win(X, 112, 330, 210, 'The other Mac', 'code', o(0, 0, ['1@mac'])) + t.mono(122, 206, tok.k('import') + ' httpx', o(0)) + t.no(396, 199, o(0, 0, [], 3)) + t.ok(396, 199, o(3, '@add')) + t.txt(122, 262, 'no library', o(2, '@library'), B) + t.txt(122, 296, 'no file that says so', o(2, '@file')) + t.person(VIC, 190, 520, 1.6, o(0, 0, ['3@let']), {}, 'Victor');
+    s += t.paper(462, 112, 722, 460, 'What to do', GREEN, o(0)) + R.map(function (q, i) { var y = 196 + i * 92; return k.part('<rect class="hl" x="474" y="' + y + '" width="698" height="76" rx="10"/>' + k.tick(506, y + 38) + k.text(534, y + 34, q[0], B) + k.text(534, y + 64, q[1]), t.KP(o(q[2], q[3], [q[2] + q[3]]))); }).join('');
+    return { s: s, dy: 10 };
   };
 
-  // step 12: the tests
-  S[12] = function () {
-    var s = '', W = 700, U = W - 24;
-    s += w.who('Victor', 1000, 240, 1.5, { on: 0, now: ['1@victor'] }) + w.who('Nina', 1130, 240, 1.5, { on: 0, now: ['1@both'] });
-    s += w.ide(X, 108, W, 156, 'test_fees.py', { on: 1, now: ['2@test'], wait: '@tests' }, 'Python') + w.src(X + 12, 194, U, 1, K('def') + ' ' + f('test_fee_is_capped') + '():', { on: 2, now: ['2@function', '2@name'], wait: '@test' }) + w.src(X + 12, 234, U, 2, '    ' + K('assert') + ' late_fee(10000, 5) == 25.0', { on: 3, now: ['3@assert', '3@true'], wait: '@assert' });
-    s += w.term(X, 296, W, 158, 'uv run pytest', { on: 4, now: ['4@report'], wait: 0 }) + w.cmd(X + 12, 372, U, 'assert 25.0 == 20.0', { on: 4, now: ['4@real', '4@expected'], wait: '@report' }, 1) + w.cmd(X + 12, 414, U, '1 failed, 5 passed', { on: 4, wait: '@sides' }, 1) + w.note(826, 344, 'We put a wrong 20.0', { on: 4, wait: '@report' }) + w.note(826, 372, 'into the test on purpose', { on: 4, wait: '@report' });
-    s += w.txt(X, 520, 'Mac of Victor', { on: 5, wait: '@both' }, B) + w.txt(X, 600, 'Mac of Nina', { on: 5, wait: '@both' }, B) + w.txt(850, 520, '6 passed', { on: 5, now: ['5@green'], wait: '@six' }, B) + w.txt(850, 600, '6 passed', { on: 5, now: ['5@green'], wait: '@six' }, B);
-    var I = [0, 1].reduce(function (a, r) { return a.concat([0, 1, 2, 3, 4, 5].map(function (i) { return { k: 't' + r + i + 'x', t: '', w: 66, h: 46, c: 'mint', d: 32, r: 12, p: P(350 + i * 82, 510 + r * 80), b: 5, at: L(5, '@six') + i * 110 + r * 60, way: 'drop', up: 50 }; })); }, []);
-    var D = k.blocks('t12', I, { on: 0 }, [2600, '40% 80%']);
-    return { s: s + D.s, go: D.all(5) };
+  // step 17: the practice
+  S[17] = function () {
+    var s = '', X = 96, C = ['uv init --python 3.13 hello-uv', 'cd hello-uv', 'uv run hello-uv', 'uv add httpx'];
+    s += t.win(X, 112, 640, 330, 'A new project from nothing', 'code', o(0, 0, ['1@project'])) + C.map(function (c, i) { return k.part('<rect class="hl" x="112" y="' + (184 + i * 58) + '" width="604" height="42" rx="8"/>' + k.mono(122, 213 + i * 58, c), t.KP(i < 3 ? o(i ? 1 : 0, i ? L(1, '@start') + i * 400 : 0, i ? [] : ['1@start']) : o(2, '@add', ['2@add']))); }).join('');
+    s += t.person(VIC, 960, 330, 1.9, o(0, 0, ['1@go']), {}, 'Victor') + t.sheet(X, 474, 1088, 110, o(0)) + t.txt(122, 538, 'Then read:', o(0), B) + t.chip(290, 502, 300, 'pyproject.toml', 'a', o(2, '@two', ['2@two']), { h: 54, mid: 1 }) + t.chip(614, 502, 240, 'uv.lock', 'sum', o(2, L(2, '@two') + 250, ['2@files']), { h: 54, mid: 1 }) + t.note(1160, 538, 'Commands of the page', o(0), 'end');
+    return { s: s, dy: 6 };
   };
-
-  S[13] = function () {
-    return { s: h.ask3([['Does another person run it?', 'Or a server', 'Yes', 'uv init', 'A project with two files', 2, 2, '@person', '@make', '@project', 'No'],
-      ['One small file, only for you?', 'A script for one job', 'Yes', '# dependencies = [...]', 'A comment at the top', 3, 3, '@small', '@comment', '@top', 'No'],
-      ['A tool, one time?', 'A formatter', 'Yes', 'uvx ruff format', 'Nothing stays in the project', 4, 4, '@tool', '@use', '@use']], '@three'), dy: 2 };
-  };
-
-  S[14] = function () {
-    return { s: h.dos([['Use uv add', 'For each library', 2, '@add', '@library'], ['Two files, one commit', 'pyproject.toml and uv.lock', 3, '@files', '@commit'], ['Set the Python version', 'uv init --python 3.13', 4, '@set', '@start'], ['Use the main guard', 'For code that starts things', 5, '@put', '@guard']],
-      [['Install by hand', 'No file knows it', 6, '@install', '@hand'], ['Put .venv into git', 'uv builds it again', 7, '@put', '@git'], ['Name a file json.py', 'It hides the real library', 8, '@name', '@library'], ['A default for a must', 'Let the program stop', 9, '@required', '@default']]), dy: 4 };
-  };
-
-  // step 15: from one Mac to the other
-  S[15] = function () {
-    var s = '', Y = 190, XS = [200, 474, 748, 1052], N = ['uv add', 'git', 'uv sync', 'uv run'], C = ['violet', 'sand', 'mint', 'blue'], bt = [2, 3, 3, 4], wd = ['@adds', '@git', '@builds', '@run'];
-    [['M318,', ' H350', 362, 3, '@git'], ['M592,', ' H624', 636, 3, '@nina'], ['M866,', ' H916', 928, 4, '@start']].forEach(function (a) { s += w.ar(a[0] + Y + a[1], [a[2], Y], { on: a[3], wait: a[4] }); });
-    s += [['two files', 2, '@files'], ['the files go in', 3, '@files'], ['the same folder', 3, '@folder'], ['script and tests', 4, '@tests']].map(function (r, i) { return w.txt(XS[i], 288, r[0], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, { a: 'middle' }); }).join('');
-    s += w.paper(X, 372, 1088, 200, 'Your turn', NAVY, { on: 5, now: [], wait: 0 });
-    [['Start a project', 'Add one library', 5, '@start', '@add'], ['Read the two files', 'What is in each one?', 6, '@read', '@files'], ['Delete .venv', 'Then type uv sync', 6, '@delete', '@type']].forEach(function (r, i) { var x = 124 + i * 362; s += h.num(x + 14, 480, i + 1, { on: r[2], wait: r[3] }) + w.txt(x + 44, 488, r[0], { on: r[2], wait: r[3] }, B) + w.txt(x + 44, 528, r[1], { on: r[2], now: i === 2 ? ['7@back'] : [], wait: r[4] }, { c: 'k' }); });
-    var D = k.blocks('w15', XS.map(function (x, i) { return { k: 'b' + i, t: N[i], w: 216, h: 98, c: C[i], fs: 33, d: 60, p: P(x, Y), b: 0, hop: [[bt[i], L(bt[i], wd[i])]] }; }), { on: 0 }, [2600, '50% 35%']);
-    return { s: s + D.s, dy: 2, go: D.all(7) };
-  };
+  t.lazy({"16": ["What to do"], "1": ["The Mac of the teammate"], "2": ["Older Python projects"], "6": ["The other Mac"], "9": ["Kotlin", "Python"], "10": ["Import in Python"], "12": ["The code"], "14": ["The Mac of Victor", "The other Mac"]});
 })();

@@ -1,225 +1,214 @@
 # Ship it with its limits: storyboard
 
-**Claim:** Rules give a number, but only a person who reads the output knows what it is worth: ship both numbers, with the limits.
+**Claim:** The rules give a number, but only a person who reads the letters knows what the number is worth: ship both, with the limits.
 
-**The idea:** Mia wants to ship the new version of her AI helper. Thirty-six of forty runs are green, but three green letters are wrong. The comparison comes one time, near the start: a used car with a list full of ticks and a cold heater. After it, the story is only her work on the pull request: the same cases before and after, cases that she kept back, the letters that she reads, two numbers, a pass with hashes, a note for a person, and the limits.
+**The idea:** Mia's helper solves thirty-six of forty runs by its rules. She knows such a list from the used car that she bought: almost every point had a tick, but on the first drive she found a fault that was not on the list. So she reads the letters, binds the check to one exact state, gives the stopped cases to a person, and writes down what nobody measured.
 
 | Real thing | In the story |
 |---|---|
-| The rules that give the score | The list with ticks |
-| A person who reads the letters | The first drive |
-| The pass with its hashes | The signature with the date |
-| The list of limits | The note with open points |
+| The list with ticks | The rules that give the score |
+| The first drive | The person who reads the letters |
+| The signature of that day | The pass with its hashes |
+| The note with open points | The hand-over and the limits |
 
 ## Where the comparison stops
 
-1. A car stays the same, but the helper writes a new letter each time. Step 4 says it.
-2. The points of the car list are examples. All numbers of the helper are the runs of the page.
-3. An AI model read the letters, and no person from a bank. Step 9 says it.
+1. Mia sees one car, but the helper writes a new letter each time. Step 7 says it.
+2. The points of the car list are examples. The results of the helper are from the page.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Green, and still wrong |  | 37 s |
-| 2 | Can we ship it? |  | 31 s |
-| 3 | The list and the first drive |  | 32 s |
-| 4 | The car in your release |  | 28 s |
-| 5 | The same cases, before and after |  | 30 s |
-| 6 | Keep some cases back |  | 33 s |
-| 7 | Now read the letters |  | 25 s |
-| 8 | Right fields, wrong sentence |  | 34 s |
-| 9 | Report two numbers |  | 25 s |
-| 10 | A pass for one exact report |  | 29 s |
-| 11 | The bill changes after the check |  | 27 s |
-| 12 | The last yes comes from the customer |  | 22 s |
-| 13 | The runs that are not green |  | 30 s |
-| 14 | Write down the limits |  | 27 s |
-| 15 | How much of this do you need? |  | 23 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | Thirty-six of forty | Flat | 21 s |
+| 2 | A list full of ticks | 3D | 21 s |
+| 3 | The first drive | 3D | 22 s |
+| 4 | Four papers for one car | 3D | 25 s |
+| 5 | The same four for the helper | Both | 22 s |
+| 6 | The same cases, before and after | Flat | 30 s |
+| 7 | Now read the letters | Flat | 22 s |
+| 8 | A letter with the right fields | Flat | 21 s |
+| 9 | Two numbers, not one | Flat | 23 s |
+| 10 | A pass for one exact report | Flat | 24 s |
+| 11 | The bill changes after the check | Flat | 22 s |
+| 12 | The gate does not pay | Flat | 23 s |
+| 13 | Four runs that stopped | Flat | 26 s |
+| 14 | One kind of case | Flat | 22 s |
+| 15 | What nobody measured | Flat | 27 s |
+| 16 | Ship it with its limits | Flat | 38 s |
 
-Total: about 8:19.
+Total: about 6:28.
 
-### 1. Green, and still wrong
+### 1. Thirty-six of forty
 
-**Picture:** A wall of forty small solid blocks: thirty-six green, four sand. One green block comes to the front and shows its letter: we propose a dispute. It turns red, and then two more blocks in the wall turn red.
+**Picture:** The score before and after, as two rows of forty cells. Mia beside it.
 
-1. You test your AI helper with forty runs, and thirty-six of them are green.
-2. One green run is this letter to a customer: we propose a dispute.
-3. But nobody asked for a dispute. The bank account is closed, so the app needs a new one.
-4. Your checks compare fields, dates and amounts, so they do not see it.
-5. Two more green runs are wrong too, and no error comes.
-6. This is why you ship an AI helper with its limits: a number, and what this number cannot see.
-7. In this video, you see how to read the runs, lock a check, and write down the limits.
+1. The helper of Mia writes letters for payments that failed.
+2. At the start, it solved eight of forty runs.
+3. Now it solves thirty-six, and the number looks ready for her team.
+4. But the number comes from rules, and rules do not understand a sentence.
+5. Can Mia trust this number?
+6. Keep that question in mind.
 
-### 2. Can we ship it?
+### 2. A list full of ticks
 
-**Picture:** The pull request of Mia with the question of the team, and the path of a letter through the rules.
+**Picture:** The workshop. An inspector goes round a used car with a list, and most points get a tick.
 
-1. Mia is the developer of this helper, and today she wants to ship the new version.
-2. On her pull request, the team asks: is it better than the old one, and can we trust it?
-3. For example, the payment for a power bill came back, because the account is closed.
-4. The helper finds the reason, makes a plan, and writes a letter to the customer.
-5. Rules in code check each letter, and they give the number.
-6. So Mia needs a fair number, and a person who looks behind it.
+1. Mia knows such a number from the used car that she wants to buy.
+2. An inspector goes round the car with a list of forty points.
+3. The brakes, the lights and the tyres get a tick.
+4. At the end, thirty-six points have a tick, and four are open.
+5. That sounds like a good car.
 
-### 3. The list and the first drive
+### 3. The first drive
 
-**Picture:** A used car, an inspector with a list, and the first drive. The heater is not on the list.
+**Picture:** Mia drives the car. The heater blows cold air. The list has no line for the heater.
 
-1. Think of a used car. An inspector has a list with forty points, and thirty-six get a tick.
-2. Then you drive the car for ten minutes. You turn on the heater, and only cold air comes.
-3. You look at the list, and it has no line for the heater.
-4. The list is not wrong, but it sees only what is on it.
-5. So you use the list, and you also drive the car.
-6. At the end, the inspector signs, with the date, and writes a note with the open points.
+1. Then Mia drives the car for ten minutes.
+2. She turns on the heater, and it blows only cold air.
+3. She looks at the list, and it has no line for the heater.
+4. The list is not wrong, but it can see only what is on it.
+5. So Mia trusts the list, and she also drives the car.
 
-### 4. The car in your release
+### 4. Four papers for one car
 
-**Picture:** Four rows: the car at the left, the release of the helper at the right.
+**Picture:** The car with its four papers: the list, the drive, the signature, the note.
 
-1. Your release needs the same things.
-2. The list is your set of rules in code, and it gives the score.
+1. Before she buys the car, four things are on the table.
+2. The first is the list, and the second is what she found on the drive.
+3. The third is the signature of the inspector, with the date.
+4. It is good for the car of that day, and not for the car after an accident.
+5. The last is a note with the open points, and with the parts that nobody looked at.
+
+### 5. The same four for the helper
+
+**Picture:** Four pairs: the car at the left, the helper at the right.
+
+1. The helper needs the same four things.
+2. The list is the set of rules, and it gives the score.
 3. The drive is a person who reads the letters.
-4. The signature with the date is a pass: it is good for the car as it was on that day.
-5. The note with open points is your list of limits.
-6. One thing is different: the car stays the same, but the helper writes a new letter each time.
+4. The signature is a pass for one exact report and one exact state of the data.
+5. And the note is the hand-over to a person, together with the limits.
 
-### 5. The same cases, before and after
+### 6. The same cases, before and after
 
-**Picture:** Two rows of solid blocks for the old and the new helper: solved, wrong letters out, stopped.
+**Picture:** The table of the page: solved, wrong out, stopped, tokens. Row after row.
 
-1. First, the fair number. Mia runs the old helper and the new one on the same twenty cases.
-2. Each case runs two times, because a model does not always give the same answer.
-3. The solved runs go from eight to thirty-six.
-4. Then the wrong letters that go out. By the rules, they go from twenty to zero.
-5. Look at this second number first, because a wrong letter harms a customer.
-6. And one solved case costs less: from forty thousand tokens to less than two thousand.
-
-### 6. Keep some cases back
-
-**Picture:** Twenty case blocks. Twelve go into the box for work, eight go into a closed box.
-
-1. This number can still be too good. Do you see why?
-2. You repair your code until your cases pass, so these cases always look good at the end.
-3. For this reason, Mia kept eight of the twenty cases back. She did not use them for a repair.
-4. Twelve work cases, two runs each: the new helper solves twenty of twenty-four.
-5. Eight cases that she kept back, two runs each: it solves sixteen of sixteen.
-6. So the repairs also help with new cases. But sixteen runs are few, so she does not promise much.
+1. First, Mia needs a fair number.
+2. She runs the old helper and the new one on the same cases.
+3. There are twenty cases, and each one runs two times.
+4. The solved runs go from eight to thirty-six.
+5. The wrong answers that went out go from twenty to zero, by the rules.
+6. And one solved case costs far fewer tokens, because code now does the sums.
+7. Eight of the cases she kept back, and she did not use them for her repairs.
 
 ### 7. Now read the letters
 
-**Picture:** The solved runs as a stack of letters. Mia reads them, and three turn red.
+**Picture:** The rows of letters. After the pause, three of them get a red mark.
 
-1. Now comes the part that many teams leave out: Mia reads the output.
-2. Thirty-two of the green runs end with a letter. In the other four, the payment is unknown.
-3. Make a guess: how many of these letters are wrong?
-4. Three are wrong, and each of them passed all the rules.
-5. This is the heater of the helper: no rule asks for it, so no rule sees it.
+1. A person sees one car, but the helper writes a new letter in each run.
+2. So somebody must read the letters again after each change.
+3. Thirty-two of the solved runs end with a letter.
+4. Pause, and make a guess.
+5. How many of these letters are wrong?
+6. Three are wrong, and each of them passed all the rules.
 
-### 8. Right fields, wrong sentence
+### 8. A letter with the right fields
 
-**Picture:** The report of one case. The fields are green, and one sentence of the letter is red.
+**Picture:** The report of case 16: the fields are right, the sentence is wrong.
 
-1. Look at the report behind the first letter. The action field says: add account. That is right.
-2. The total is right too, and the field for the pay date is empty. That is also right.
-3. But one sentence in the letter says: we propose a dispute.
-4. Can you write a rule for this? Yes: compare the word dispute with the action field.
-5. But another letter calls a good account closed. That is a new kind of fault.
-6. So a rule stops a fault that you know. You read to find the faults that you do not know.
+1. Look at one of the three.
+2. The customer must add an account, and the action field says exactly that.
+3. But the letter says: we propose a dispute.
+4. Nobody asked for a dispute.
+5. The rules compare fields, dates and amounts, so they see no fault.
+6. A person sees it when they read the sentence.
 
-### 9. Report two numbers
+### 9. Two numbers, not one
 
-**Picture:** The comment of Mia on the pull request, with both numbers.
+**Picture:** 36 of 40 by the rules, 33 of 40 after the reading. Below, who read the letters.
 
-1. So Mia writes two numbers on the pull request.
-2. By the rules, it is thirty-six of forty. After the reading, it is thirty-three.
-3. She also writes who read the letters.
-4. For our run, this was an AI model, and no person from a bank. So she writes that too.
-5. If you have thousands of runs, read a part of them, and read again after each change of a rule.
+1. So the honest result has two numbers.
+2. By the rules, it is thirty-six of forty.
+3. After the reading, it is thirty-three.
+4. Mia reports both, and she says who read the letters.
+5. On this page, the reader was an AI model, and no person from a bank.
+6. That is a limit too, so it stands next to the number.
 
 ### 10. A pass for one exact report
 
-**Picture:** A report goes into a solid block for the pass. The pass holds the hash of the report, the hashes of the data and the version of the rules.
+**Picture:** The report and its inputs go through the hash. The pass holds the four entries.
 
-1. Now think of the live app. A good letter is ready. Can it still go out one hour later?
-2. Only if nothing changed after the check, so the code writes a pass.
-3. The pass has a hash of the report: a short code that is different after each change.
-4. It also has one hash for each input, such as the payment, the bill and the accounts.
-5. And it has the version of the rules, because a new rule can give a new answer.
+1. A report passed its check, and now it waits at the exit.
+2. The pass is like the signature: it belongs to one report and one state of the data.
+3. The code makes a hash of the report, a short code that changes with each change.
+4. It does the same for each input, for example the bill.
+5. And it writes down the version of the rules.
 
 ### 11. The bill changes after the check
 
-**Picture:** The due date of the bill moves. Two hashes are compared at the exit, and the pass is stale.
+**Picture:** The due date moves to January 31. The hashes differ, and the gate closes.
 
-1. One minute later, the company gives more time: the bill is now due at the end of January.
-2. So the payment is not late any more. But the letter still has a late fee of thirty dollars.
-3. At the exit, the code makes each hash again and compares it with the pass.
+1. One minute later, the company moves the due date of the bill.
+2. The late fee in the letter is now wrong, but the letter still looks good.
+3. At the exit, the code makes the hashes again and compares them.
 4. The hash of the bill is different.
-5. So the pass is stale, which means too old, and the letter does not go out.
+5. So the pass is stale, which means too old, and nothing leaves.
 
-### 12. The last yes comes from the customer
+### 12. The gate does not pay
 
-**Picture:** The proposal on the phone of the customer, with the status and the button.
+**Picture:** The proposal waits for the customer. The gate checks the change, the person checks the meaning.
 
-1. And if nothing changed? Then the customer gets a proposal, and not a payment.
-2. Its status is: waiting for customer.
+1. If nothing changed, a proposal goes to the customer.
+2. Its status says that it waits for the customer.
 3. No function in this project can move money.
-4. The customer reads the proposal in the app, and says yes or no.
-5. This is important, because a pass does not see the meaning. A wrong sentence can have a good pass.
+4. The customer reads the proposal and approves the payment in the app.
+5. The gate sees only that nothing changed, and it does not see the meaning.
+6. So the last step belongs to a person.
 
-### 13. The runs that are not green
+### 13. Four runs that stopped
 
-**Picture:** The four stopped runs, and the note for the person who takes them.
+**Picture:** The note for case 7, line after line. A person takes it.
 
-1. Go back to the test. The four runs that are not green stopped, and a person takes them.
-2. This person needs a good start, so the code writes a note with the reason.
-3. The note also has the last draft, and a clear name: draft not accepted. So nobody sends it.
-4. All four runs have the same cause: the customer has no other account for the payment.
-5. So Mia sends this kind of case to a person from the start, until the helper can do it.
+1. Four of the forty runs stopped before the end.
+2. A person takes each of these cases, and they need a good start.
+3. So the code writes a note with the reason: two rounds brought nothing.
+4. The note gives the number of open faults, which is two.
+5. It also has the last draft, with the name: draft not accepted.
+6. This name tells the person that they must not send it.
 
-### 14. Write down the limits
+### 14. One kind of case
 
-**Picture:** The limits stand next to the number on the release page.
+**Picture:** The four runs are two cases. Both have no other account. They go to a person from the start.
 
-1. The last part is short, and it helps the team most: what did nobody measure?
-2. All cases are invented, they are in English, and they have one kind of problem.
-3. One author wrote the cases and the rules, so the same wrong idea can be in both.
+1. The four stopped runs are only two cases, two times each.
+2. In both, the customer has no other account that can pay.
+3. The right action is to add an account, but the small model proposes something else.
+4. So Mia sends this kind of case to a person from the start.
+5. She can change that when the helper solves it.
+
+### 15. What nobody measured
+
+**Picture:** The list of limits next to the result. What is sure stands on the other side.
+
+1. Mia also writes down what her number does not say.
+2. All the cases are invented, they are in English, and they have only one kind of problem.
+3. One author wrote the cases and the rules.
 4. And nobody measured the time of the person who takes a stopped case.
-5. Now the team can decide: first a small test with real messages, and not all customers at once.
+5. But the cost is sure: about sixteen hundred tokens for one solved case.
+6. A short list of limits helps the reader more than a better score.
 
-### 15. How much of this do you need?
+### 16. Ship it with its limits
 
-**Picture:** Three questions, top to bottom, each with an example and a choice.
+**Picture:** The five rules beside Mia, then the next action.
 
-1. How much of this do you need at work? Ask three questions.
-2. Does a developer read each answer first, as with code? Then the number of your tests is enough.
-3. Does the answer go to a customer? Then read the output, and write down the limits.
-4. Can the answer move money or change data? Then add a pass, and a yes from a person.
-
-### 16. Dos and don’ts
-
-**Picture:** Two columns with four rows each.
-
-1. Now some dos and don'ts.
-2. Do run the old and the new version on the same cases.
-3. Do keep some cases back until the end.
-4. Do read the output again after each change of a rule.
-5. Do write down what you did not measure.
-6. Do not report only the number of the rules.
-7. Do not repair your code with a case that you kept back. Then it is a work case.
-8. Do not send a result when its data changed after the check.
-9. And do not leave out the runs that stopped.
-
-### 17. The whole picture, and your turn
-
-**Picture:** The path to the release as four blocks, and then three tasks.
-
-1. Look at the whole path to a release.
-2. Run the old and the new version on the same cases, and read the output.
-3. Give a pass to each good report, and let a person say the last yes.
-4. Then ship it with two numbers and a list of limits.
-5. Now it is your turn. Take ten answers of your own AI feature that passed the tests.
-6. Read each one from the first word to the last, and count the wrong ones.
-7. Then write one line about a thing that you did not measure.
+1. Can Mia trust her number?
+2. Only after somebody reads the letters behind it.
+3. She compares the old and the new helper on the same cases.
+4. She reports the number of the rules, and the number after the reading.
+5. A pass belongs to one exact report and one exact state of the data.
+6. A stopped case goes to a person, with a reason.
+7. And the limits stand next to the result.
+8. Now go to the task on the page.
+9. Run the work cases before and after your change.
+10. Then read one letter yourself, and write down one thing that you did not measure.

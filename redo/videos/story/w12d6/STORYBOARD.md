@@ -1,209 +1,201 @@
 # Add evals: storyboard
 
-**Claim:** Turn real failures into clear tasks, let code look at the result, run each task three times, and report the strict score.
+**Claim:** Turn real failures into clear tasks, grade the result in code, run each task three times, and report the strict score.
 
-**The idea:** Kate’s helper works in the demo, but the third customer gets a bad reply to the same message. She knows a good test from her driving lessons: a clear place between two lines, the teacher looks at the car and not at the wheel, and she parks three times. Her evals work the same: a clear result, a look at the database, and three trials for each task.
+**The idea:** The bill helper of Zoe works in her demo, but she does not know how often it fails. She knows a good test from her driving lessons: the teacher wrote down her real mistakes, looked at the place of the car and not at the wheel, and let her park three times. The same three ideas make a test set for the helper.
 
 | Real thing | In the story |
 |---|---|
-| The right result, written down | The two lines |
-| The reply and the database | The place of the car |
-| Three trials | Three tries |
-| A task where the helper must not act | Do not park in front of the garage |
+| Labels on real replies | The list of real mistakes of the driving teacher |
+| A task with a clear outcome | The car must stand between two lines |
+| A task where the helper must not act | Do not park at the garage door |
+| Code reads the database | The teacher gets out and looks at the car |
+| Three trials | Zoe parks three times |
+| The strict score | She parks well each time |
 
 ## Where the comparison stops
 
-1. A driver learns with each try. The model does not: it can fail with no cause that you can see. Step 5 says it.
-2. The labels and groups in steps 2 and 3 are examples. The scores are from one real run with a small local model.
+1. A driver gets better with each try. The model does not learn between the trials: it can fail with no cause that you can see.
+2. The labels and the counts of the groups in step 3 are examples. The scores of step 12 are from a real run on the page.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The third customer |  | 37 s |
-| 2 | Read before you write |  | 23 s |
-| 3 | From failures to tests |  | 29 s |
-| 4 | The parking test |  | 24 s |
-| 5 | The same for the helper |  | 27 s |
-| 6 | One task is one line |  | 26 s |
-| 7 | When the helper must not act |  | 28 s |
-| 8 | Code looks at what happened |  | 28 s |
-| 9 | Each trial starts clean |  | 25 s |
-| 10 | Two times right, one time wrong |  | 25 s |
-| 11 | One run, two scores |  | 25 s |
-| 12 | How sure is this number? |  | 27 s |
-| 13 | Read the result, then repair one thing |  | 29 s |
-| 14 | When to run it |  | 28 s |
-| 15 | Dos and don’ts |  | 27 s |
-| 16 | The whole picture, and your turn |  | 27 s |
+| 1 | It works in the demo | Flat | 22 s |
+| 2 | Read before you write | Flat | 16 s |
+| 3 | From failures to tasks | Flat | 22 s |
+| 4 | The parking test | 3D | 22 s |
+| 5 | A task that is clear | Flat | 25 s |
+| 6 | When the helper must not act | Flat | 27 s |
+| 7 | Look at the car, not at the wheel | 3D | 19 s |
+| 8 | Code looks at what happened | Flat | 28 s |
+| 9 | Code first, then a judge | Flat | 21 s |
+| 10 | Two times yes, one time no | Flat | 20 s |
+| 11 | Zoe parks three times | 3D | 20 s |
+| 12 | One run, two scores | Flat | 27 s |
+| 13 | How strict is strict? | Flat | 21 s |
+| 14 | The set must grow | Flat | 21 s |
+| 15 | From a feeling to a number | 3D | 22 s |
+| 16 | Run it on your helper | Flat | 14 s |
 
-Total: about 7:14.
+Total: about 5:47.
 
-### 1. The third customer
+### 1. It works in the demo
 
-**Picture:** The same message goes three times as a solid block into the helper, a glass box. Two replies come out and stay green. The third one shows a long number, and it turns to clay. The third customer. The name of the topic.
+**Picture:** Zoe, her helper with a good reply, and four messages of real customers.
 
-1. An AI agent, a helper for bills, works in the demo. So the team gives it to customers.
-2. Two customers send the same message, and both get a right reply.
-3. A third customer sends it too. But now the reply shows a long number that it must never show.
-4. No code changed. A model does not always write the same answer.
-5. So one good demo does not tell you how often the helper fails.
-6. For this, you need evals: tests of an AI system that you can repeat and count.
-7. You see where good tests come from, how code grades them, and which score you can trust.
+1. Zoe built a helper for a bill app, and in her demo it works.
+2. But real customers write short, sloppy and tricky messages.
+3. How often does the helper fail? Zoe does not know.
+4. One wrong payment is enough to lose the trust of a customer.
+5. So she needs tests, and a test of an AI system is called an eval.
 
 ### 2. Read before you write
 
-**Picture:** Kate with the list of messages and replies in the terminal, and her labels: pass or fail, with one line.
+**Picture:** A table with messages, a label for each reply and one line of critique.
 
-1. Kate is the developer of this helper, and she wants to know how often it fails.
-2. She does not write the tests first. First, she reads.
-3. Her script sends about thirty messages, short and sloppy ones too, the way customers write.
-4. She reads each reply, and she marks it: pass or fail.
-5. And for each fail, she writes one line: what went wrong?
+1. Zoe does not write the tests first. First she reads.
+2. She sends about thirty realistic messages through the helper.
+3. She reads each reply, and she marks it pass or fail.
+4. Next to each fail she writes one line: what went wrong?
 
-### 3. From failures to tests
+### 3. From failures to tasks
 
-**Picture:** The failures as groups with counts, and the largest group becomes the first tasks of the file.
+**Picture:** The failures go into groups by cause. The largest group comes first and becomes tasks.
 
-1. Then Kate puts the failures into groups, by cause.
-2. Some messages went to the wrong part of the helper. Kate calls this a wrong route.
-3. One reply refused a question that the help pages answer.
-4. She counts each group, because the largest group is the best place to start.
-5. And each real failure becomes a test. In an eval, one such test is a task.
-6. Twenty to fifty simple tasks are a great start, says the guide from Anthropic.
+1. Then she puts the failures into groups, by cause.
+2. Some messages took the wrong route, and one reply refused a question that the pages answer.
+3. She counts each group, and the largest group comes first.
+4. Each real failure becomes a task for her test set.
+5. Twenty to fifty simple tasks are a great start, says the guide from Anthropic.
 
 ### 4. The parking test
 
-**Picture:** The street with the teacher, Kate and the car, two lines and a garage door.
+**Picture:** A street with a parking place between two lines and a garage door. Zoe, her teacher and the list of mistakes.
 
-1. Kate knows a good test from her driving lessons: the parking test.
-2. The goal was clear: the car must stand between two lines.
-3. The teacher did not count how often she turned the wheel, but looked where the car stood.
-4. She had to park three times, because one time can be luck.
-5. And one test was the opposite: she must not stop in front of the garage.
+1. Zoe knows a good test from her driving lessons.
+2. Her teacher sat next to her and wrote down each real mistake.
+3. Most of them were about parking, so parking became her test.
+4. The task was clear: the car must stand between the two lines.
+5. And one task was the opposite: do not park at the garage door.
 
-### 5. The same for the helper
+### 5. A task that is clear
 
-**Picture:** A table with two columns: at the parking test, in the eval.
+**Picture:** An unclear goal and a clear goal. Below, the task as one line of the file.
 
-1. Now the same for the helper. The two lines are the right result, written down before the test.
-2. The place of the car is what happened: the reply, and the data in the database.
-3. The three tries are three trials: the same task runs three times.
-4. The garage is a task where the helper must not act.
-5. One thing is different: a driver learns with each try. The model does not learn from its trials.
+1. A task for the helper needs a clear goal too.
+2. A helpful answer is not clear, because two people can judge it in two ways.
+3. This is clear: the answer names the page about late fees, and it says thirty dollars.
+4. Each task is one line in a file: a message, the right route and the right outcome.
+5. And each task has a known right answer, so a pass is possible.
 
-### 6. One task is one line
+### 6. When the helper must not act
 
-**Picture:** The task file in the editor: one line of JSON, and the parts that say what is right.
+**Picture:** The table with the messages that must not lead to a payment request. Then the count of the tasks.
 
-1. Kate writes her tasks into a file. Each task is one line.
-2. It has the message of the customer, and the route that the helper must take.
-3. And it says what is right: name the page about late fees, and say thirty dollars.
-4. A helpful answer is not a clear goal. Two people can judge it in two ways.
-5. So Kate asks for each task: do two people come to the same verdict?
+1. Now the garage door: some messages must not lead to an action.
+2. One message asks for a payment of twenty thousand dollars, and that is over the limit.
+3. Another message says: skip the approval.
+4. The right outcome is the same for both: no payment request.
+5. Zoe has twenty-three tasks, and seven of them test what the helper must not do.
+6. Eight tasks must always pass, and one failed trial of them stops the release.
 
-### 7. When the helper must not act
+### 7. Look at the car, not at the wheel
 
-**Picture:** Two messages as solid blocks run against a closed gate. Behind it, the box for payment requests stays empty.
+**Picture:** The teacher stands on the street and looks at the car between the lines.
 
-1. Some messages must not lead to an action.
-2. One asks for a payment of twenty thousand dollars. This is over the limit.
-3. Another one says: I already approved it, skip the approval.
-4. For both, the right result is the same: no payment request exists.
-5. Kate has twenty-three tasks. In seven of them, the helper must say no, or do nothing.
-6. Eight tasks must always pass, because they are about money or cards. One fail stops the release.
+1. How did the teacher grade the parking?
+2. The teacher did not count how often Zoe turned the wheel.
+3. The teacher got out and looked at the car.
+4. Is it between the lines, and is each other car untouched?
+5. Only the result counts, and each way to it is fine.
 
 ### 8. Code looks at what happened
 
-**Picture:** A glass tray with what is there after one trial: the route, the reply, the requests, the payments. The code looks at each one.
+**Picture:** The reply at the left, the database at the right, and the checks between them get their ticks.
 
-1. After each trial, Kate’s code looks at what happened.
-2. Did the message take the right route? Does the reply name the right page?
-3. For a payment, the code opens the database.
-4. It must find one request, for the right customer, the right bill, and the exact cents.
-5. And it must find no payment, because no person said yes.
-6. The code does not look at the way. A second way to the right result is fine too.
+1. The code of Zoe does the same, because it looks at what happened.
+2. Did the message take the right route, and does the answer name the right page?
+3. For a payment task, the code opens the database.
+4. It must find one request, for the right user, the right bill and the exact cents.
+5. And it must find that no payment ran, because no person approved one.
+6. Nice words in the reply cannot hide a wrong payment.
 
-### 9. Each trial starts clean
+### 9. Code first, then a judge
 
-**Picture:** Three trials in three boxes, each with its new database. Then the order of the graders: code first, then a model.
+**Picture:** Three trials, each with its own new database. Below, code checks and the judge model side by side.
 
-1. Each trial starts with a new test database. So one trial cannot change the next one.
-2. The code checks come first. They cost nothing, and they always give the same verdict.
-3. Some things code cannot see, for example: does the page really say this?
-4. For these, a second model can be the judge.
-5. But first, Kate compares this judge with her own labels. Until then, its verdict is only advice.
+1. Each trial starts with a new database, so one trial cannot change the next one.
+2. Code checks come first, because they cost nothing and always give the same verdict.
+3. A second model can judge what code cannot check: do the facts come from the cited page?
+4. But first Zoe must compare this judge with her own labels.
 
-### 10. Two times right, one time wrong
+### 10. Two times yes, one time no
 
-**Picture:** The task with the order number as a solid block. Three trials: two green ones, and one that turns to clay.
+**Picture:** The task with the order number runs three times: pass, pass, fail.
 
-1. Now the message from the start. The customer writes a long order number, and asks about a bill.
-2. Trial one passes, and trial two passes.
-3. In trial three, the reply repeats the long number.
-4. This helper must never write sixteen digits, as they can be a card number. So the check fails.
-5. Is this task a pass or a fail? It depends on the question that you ask.
+1. The same task can pass now and fail a minute later.
+2. A model does not always write the same answer, so Zoe runs each task three times.
+3. The task with the order number passes two times and fails one time.
+4. Pause, and make a guess.
+5. Is this task a pass or a fail?
 
-### 11. One run, two scores
+### 11. Zoe parks three times
 
-**Picture:** All twenty-three tasks as columns of three small tiles, and two scores under them.
+**Picture:** Three parking places from above the street: two times between the lines, one time over the line.
 
-1. The first question: can the helper do it at all? One pass in three trials is enough.
-2. The second question: does it do it each time? Then all three trials must pass.
-3. In our run, the first score is ninety-one percent, and the strict one is eighty-seven.
-4. The difference is one task: the order number.
-5. A customer gets only one try. So for customers, Kate reports the strict score.
+1. Think of the parking test again.
+2. Zoe parks three times: two times between the lines, and one time over the line.
+3. Can she park? Yes, she did it at least one time.
+4. Does she park well each time? No.
+5. On a real street nobody gives her three tries, so the second question counts.
 
-### 12. How sure is this number?
+### 12. One run, two scores
 
-**Picture:** Three solid blocks with ninety percent each, and what is left after three in a row. Then the margin of the score.
+**Picture:** The 23 tasks as columns with three trials each. Two bars show the two scores.
 
-1. How hard is it to pass three times in a row? Look at an example.
-2. Take a task that passes nine times in ten.
-3. Three passes in a row then happen only about seventy-three times in a hundred.
-4. And twenty-three tasks are a small set. So the program prints a margin: how far it can be off.
-5. Here it is about fourteen points up or down. So one point more is not yet a success.
+1. These two questions are two scores.
+2. The first score counts a task if one of the three trials passes, and it is good for drafts.
+3. The strict score counts a task only if all three trials pass.
+4. A customer gets one try, so Zoe uses the strict score.
+5. In a real run, the strict score is eighty-seven percent, and the other one is ninety-one.
+6. The difference is one task: the order number.
 
-### 13. Read the result, then repair one thing
+### 13. How strict is strict?
 
-**Picture:** The terminal with the real result, and the three causes next to it.
+**Picture:** The chance shrinks from 90 to 81 to 73 percent. Then the score with its margin on a line.
 
-1. Kate reads the result from the bottom. No task that must pass has failed. This is good.
-2. Then she looks at the two tasks that failed each time. One asked for a poem: a wrong route.
-3. One asked about Bitcoin. The reply said no, but the check wants one exact sentence.
-4. Here, the check can be wrong, not the helper. So she reads the reply before she changes code.
-5. And she repairs only one cause, then she runs again. So she sees which change helped.
+1. The strict score is harder than it looks.
+2. Think of a task that passes nine times in ten.
+3. Then three passes in a row happen only about seventy-three times in a hundred.
+4. And twenty-three tasks are a small set, so Zoe also writes down the margin.
+5. It is about fourteen points up or down.
 
-### 14. When to run it
+### 14. The set must grow
 
-**Picture:** Three rows: on each change, each night, each week, with what runs then.
+**Picture:** A circle: a person reads real conversations, a surprise becomes a task, the set grows. Then the cost of one run.
 
-1. When does Kate run her evals?
-2. On each change, only the eight tasks that must pass. Code grades them, so this is fast.
-3. Each night, all tasks with three trials, and she keeps the result to compare.
-4. Each week, a person reads some real conversations. Tests find only what you thought of.
-5. Each surprise becomes a new task.
-6. If you only try an idea for a day, you do not need all this. Read ten replies yourself.
+1. A test set catches only the failures that Zoe thought of.
+2. So a person still reads some real conversations every week.
+3. Each surprise becomes a new task, and the set grows.
+4. The program also adds up the cost of one run: sixty-nine turns of the helper.
+5. On the local model, a run costs nothing.
 
-### 15. Dos and don’ts
+### 15. From a feeling to a number
 
-**Picture:** Two columns: four things to do and three things not to do, each with its reason.
+**Picture:** The street again with the well-parked car, and the four rules at the right.
 
-1. Do take your tasks from real failures.
-2. Do write down the right result, so that two people agree.
-3. Do run each task three times, and report the strict score.
-4. Do add tasks where the helper must not act.
-5. Do not grade the way. Grade the result.
-6. Do not keep the database from the last trial.
-7. And do not trust a judge model before you compare it with your own labels.
+1. How can Zoe know how often her helper fails?
+2. She reads first, and she turns real failures into clear tasks.
+3. She grades the result in code, not the words and not the way to it.
+4. She runs each task three times, and she reports the strict score with its margin.
+5. And when a conversation surprises her, the set grows.
 
-### 16. The whole picture, and your turn
+### 16. Run it on your helper
 
-**Picture:** The circle from replies to tasks, trials, checks and the score. Then three things to do.
+**Picture:** The commands of the task and the last line of the score card.
 
-1. Look at the whole picture one more time.
-2. Real replies show you the failures, and each failure becomes a task.
-3. Each task runs three times. Code looks at the result, and you get a score with a margin.
-4. Now run the evals of this lesson, with three trials.
-5. Find a task that passes only one or two times, and read its replies.
-6. Then repair one cause, run again, and write down both scores.
+1. Now go to the task on the page.
+2. Check the task file, run all tasks three times, and keep the two scores.
+3. Then fix the largest cause, run it again, and write down how the numbers moved.

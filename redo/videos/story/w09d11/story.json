@@ -2,8 +2,8 @@
  "slug": "w09d11-concept",
  "lesson": "w09d11",
  "title": "A2A: agents talking to agents (with Google ADK)",
- "claim": "Give work to the agent of another team as a task that you follow: read its card, check each token, and share only what the card promises.",
- "idea": "Daniel is the developer of a team of agents in a bill app. The help agent moves to the server of another team, and his import breaks. The comparison comes one time, near the start: a drill gives a result at once, and a plumber takes a job with a number and asks a question. After it, the story is only the work of Daniel: the card, the first message, the states of a task, the new import, his own server, the token and the timeout.",
+ "claim": "Give work to another team's agent as a task that you follow: read its card, check each token, and share only what the card promises.",
+ "idea": "The help agent now belongs to another team, so the coordinator cannot call it as a function. It is the difference between a drill and a plumber: the drill makes a hole at once, and the plumber takes a job, works for days and can ask a question. A2A is the standard for such jobs: a card, a message, a task with a state. When the caller stops its wait, the job goes on, so an order that is sent again is done two times.",
  "map": [
   [
    "A tool over MCP",
@@ -18,298 +18,278 @@
    "His business card"
   ],
   [
-   "The task with its id",
+   "The task with its id and state",
    "The job with its number"
   ],
   [
    "Input required",
    "His question about the tiles"
+  ],
+  [
+   "A retry after a timeout",
+   "The same job, ordered again"
   ]
  ],
  "limits": [
-  "A plumber remembers your last job. A remote agent knows only what its task holds. Step 4 says it.",
-  "The address of the help agent and the task id are examples of the page.",
-  "The double work after a timeout is a real test of the page, with a time limit of half a second."
+  "A plumber remembers his past jobs. A remote agent knows only what its task holds.",
+  "The login, the fingerprint of the card and the history of a reply have no partner in the bathroom. They stay flat.",
+  "The card, the task id and the states come from the page. The time lines are examples, but the double work is a real test."
  ],
- "poster": "7.6",
+ "poster": "9.5",
  "say": {
   "MCP": "M C P",
   "A2A": "A two A"
  },
- "fine": [
-  "working",
-  "setting",
-  "calling",
-  "billing"
- ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3
-  ],
-  "back": [
-   4
-  ],
-  "job": [
-   5,
-   6,
-   9
-  ],
-  "where": [
-   2,
-   10,
-   15
-  ],
-  "when": [
-   15
-  ],
-  "dos": [
-   16
-  ],
-  "hard": {
-   "a card that you can read": [
-    5
-   ],
-   "a task and not only a text": [
-    6,
-    7
-   ],
-   "how to wait": [
-    8
-   ],
-   "a card does not check a token": [
-    12
-   ],
-   "a timeout ends only your wait": [
-    13,
-    14
-   ]
-  }
- },
  "steps": [
   {
-   "title": "The agent that moved away",
-   "picture": "The question of Kate is a solid block on the way from the app to the help agent. The help agent moves to another server, a gap opens, and the block falls into it. At the end, a bridge with the name A2A closes the gap, and the block goes over it.",
+   "title": "Another team owns the agent",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Daniel asks the coordinator about the debit card. The help agent moves out of your program, onto the server of another team. The old function call breaks.",
    "lines": [
-    "Kate asks the chat of her bill app: is there a fee for a debit card?",
-    "The app has a help agent for this: a program with an AI model that reads the help pages.",
-    "But last night, another team moved this agent to its own server.",
-    "The app still calls it like a function of its own, so the question reaches nobody.",
-    "Kate only reads: the help service is not available.",
-    "A2A means agent to agent: an open standard, so that one agent can give work to another.",
-    "In this video, you see how to find such an agent, follow its work, and share your own agent."
-   ],
-   "open": {
-    "problem": "An agent of the app moves to the server of another team, and the question of the customer reaches nobody.",
-    "topic": "A2A",
-    "promise": "You see how to find such an agent, how to follow its work, and how to share your own agent safely."
-   }
+    "Daniel asks your team of agents a simple question.",
+    "Is there a fee if I pay by debit card?",
+    "Your help agent knows the answer.",
+    "But another team now runs that agent as its own service, on its own server.",
+    "Until now, your coordinator called it as a function.",
+    "That does not work any more.",
+    "So how does your agent give work to an agent that belongs to someone else, and still stay safe?",
+    "Keep that question in mind."
+   ]
   },
   {
-   "title": "One import, and nothing behind it",
-   "picture": "Daniel, the issue on GitHub, and the import in the editor. The other team gives him only an address.",
+   "title": "A tool, or an agent",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Two columns that fill with the voice: a tool over MCP, and the agent of another team.",
    "lines": [
-    "Daniel is the developer of the chat in this app.",
-    "One agent, the coordinator, reads each question and gives it to the agent that knows it.",
-    "This morning, the issue on GitHub says: questions about fees get no answer.",
-    "He opens the code: it imports the help agent from a folder that is not there any more.",
-    "The other team gives him only a web address.",
-    "So he has three questions: what can he ask, how does he log in, and how long does it take?"
+    "You already know one way to connect things to an agent: MCP, the standard for tools.",
+    "A tool is a function.",
+    "You call it, and a second or two later you have the result.",
+    "Daniel's question goes to something else.",
+    "The help agent can take minutes.",
+    "It keeps its state between turns, and it can ask you a question.",
+    "You cannot see inside it, and you do not need to."
    ]
   },
   {
    "title": "A drill, or a plumber",
-   "picture": "A bathroom. First the drill makes a hole at once. Then the plumber comes with a card, gives the job a number, and asks about the tiles.",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The bathroom of Daniel. The drill makes a hole at once. Then the plumber comes, who works for days and asks a question.",
    "lines": [
-    "Think of the work in a new bathroom.",
-    "A drill is a tool: you press the button, and the hole is there at once.",
-    "For the pipes, you call a plumber, and you read his business card first.",
-    "He gives your job a number, and the work takes days.",
-    "You do not see each part of it, but you can ask for the state of the job.",
-    "And in the middle, he asks you: do you want white tiles or green tiles?"
+    "Daniel knows this difference from the work in his bathroom.",
+    "A drill is a tool: he presses the button, and it makes a hole at once.",
+    "But for the new pipes, he needs a plumber.",
+    "That work takes days, and Daniel does not see each part of it.",
+    "The plumber can also ask him a question in the middle.",
+    "So a tool is like the drill, and the agent of another team is like the plumber."
    ]
   },
   {
-   "title": "The plumber in your code",
-   "picture": "Five rows: the bathroom at the left, the word of the standard at the right.",
+   "title": "One standard for all agents",
+   "beat": "NAME",
+   "shows": "Flat",
+   "picture": "Without the standard: a line of code for each agent. With A2A: one line. MCP goes down to the tools, A2A goes across to other agents.",
    "lines": [
-    "Each part of this has a name in your code.",
-    "The drill is a tool, for example over MCP, the standard for tools: a function with a quick result.",
-    "The plumber is the agent of another team, and A2A is the standard for a talk with it.",
-    "His business card is the Agent Card.",
-    "The job with its number is a task with an id.",
-    "His question about the tiles is a state of the task: input required.",
-    "One thing is different: a plumber remembers your last job, but the agent knows only this task."
+    "For this, an open standard exists, with the name A2A.",
+    "That means agent to agent.",
+    "One agent sends work to another agent, and follows the work to its end.",
+    "Without it, each team invents its own way, and you write new code for every agent.",
+    "So use MCP for tools, and A2A for agents of other teams."
    ]
   },
   {
-   "title": "Read the Agent Card",
-   "picture": "The terminal with curl and the card. Three solid blocks come out of it: what it can do, where to call it, how to log in.",
+   "title": "The Agent Card says what it can do",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The coordinator reads a small file from the fixed address. The real fields of the card come in one by one.",
    "lines": [
-    "The first step is the card, and it costs one request.",
-    "The Agent Card is a small file, and it is always at the same path on the server.",
-    "Daniel gets it with curl, a program that calls a web address.",
-    "The skills say what the agent can do: it answers questions about the rules of bill payments.",
-    "The interface says where to call it, and which version of A2A it speaks.",
-    "The security part says how to log in: with a token, a secret text in each request.",
-    "The other team gave him this token. Only one question is open: how long does it take?"
+    "Before the first call, your coordinator must learn what the help agent can do.",
+    "So it reads the Agent Card, a small file at a fixed address on the agent's server.",
+    "The card says who the agent is, and where to call it.",
+    "It lists the skills, with examples.",
+    "The help agent's card has our question in it: is there a fee if I pay by debit card?",
+    "The card also says how a caller must log in."
    ]
   },
   {
-   "title": "Send a message, get a task",
-   "picture": "The request in the editor and the reply. The message goes over as a solid block, and a task with an id comes back.",
+   "title": "Download the card only after a change",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The copy of the card with its fingerprint, compared with the fingerprint on the server.",
    "lines": [
-    "Now Daniel sends the first message.",
-    "A message says who speaks, and it has one or more parts. Here one part is the text of Kate.",
-    "The reply is not only a text. It is a task.",
-    "The task has an id, and it has a state: completed.",
-    "The answer is in an artifact: that is the name for a result of a task.",
-    "Here it has two parts: the text for Kate, and the sources as data."
+    "Your coordinator can keep a copy of the card.",
+    "Each version of the card has a fingerprint.",
+    "So the coordinator downloads the card again only after a change.",
+    "Read the card before you call."
    ]
   },
   {
-   "title": "The life of a task",
-   "picture": "The states as solid blocks: submitted, working, completed. A second way goes to input required and back.",
+   "title": "A task comes back",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The question goes out. A task with the id t-81 comes back, and its state goes from working to completed.",
    "lines": [
-    "Why a task, and not only a text? Because work can take minutes, or even days.",
-    "First the state is submitted: the agent has the work.",
-    "Then it is working: the agent looks into its help pages.",
-    "At the end, it is completed, and the result is there.",
-    "But the agent can also need more from you, for example: which country do you pay from?",
-    "Then the state is input required, and the task stops until you answer.",
-    "Your answer goes to the same task, with the same id, and the work goes on.",
-    "A task can also end as failed, canceled or rejected, so your code must look at the state."
+    "Now the coordinator sends Daniel's question.",
+    "What comes back first is a task, with an id and a state.",
+    "At first, the state says working.",
+    "The help agent searches its docs.",
+    "At the end, the state says completed, and the task holds the answer with its sources."
    ]
   },
   {
-   "title": "Ways to wait",
-   "picture": "Three rows with time lines: wait, stream, ask again. Then a small note about the call back.",
+   "title": "A task can wait for you",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The states of a task as a path: submitted, working, input required, and the four end states.",
    "lines": [
-    "How does Daniel wait for the end? He has a choice.",
-    "For a short task, he sends the message and waits for the reply.",
-    "For a task of some minutes, he can read a stream: the agent sends each new state.",
-    "For a task of some hours, he closes the connection, and he asks again later with the id.",
-    "This request has the name get task.",
-    "The other agent can also call back: it sends a request to his server when the task changes.",
-    "Questions about fees are short, so he takes the first way."
+    "A task can also stop in the middle.",
+    "If the agent needs more from you, the state says that it waits for your input.",
+    "You send the next message to the same task, and the work goes on.",
+    "A task can also fail, or the agent can reject it."
    ]
   },
   {
-   "title": "One import changes",
-   "picture": "The coordinator in the editor: one line goes, one line comes. Then the phone of Kate with the answer and its source.",
+   "title": "The job of the plumber",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The bathroom: the card, the job number, the question about the tiles, the finished bathroom. Each part has its name in A2A.",
    "lines": [
-    "Daniel puts the card, the message and the wait into one function with the old name: ask agent.",
-    "It looks at the state of the task, and it returns the text and the sources, as before.",
-    "So the coordinator changes in one line only, the import.",
-    "The billing agent and the rest of the app see no difference.",
-    "Daniel sends only the question: no account number, and no old messages of Kate.",
-    "Kate asks again, and now she gets the answer and the help page behind it."
+    "A job for the plumber goes the same way.",
+    "Daniel reads his business card, and he sends him the job: new pipes for the bathroom.",
+    "The plumber gives the job a number, and he starts to work.",
+    "In the middle he asks: do you want white tiles, or green tiles?",
+    "Daniel answers under the same number: green. So the work goes on.",
+    "At the end, the bathroom is ready, and the plumber closes the job."
    ]
   },
   {
-   "title": "The server around the agent",
-   "picture": "A small server around the agent: the request comes in, the agent works, the task goes out.",
+   "title": "Wait, read events, or ask",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Three ways to get the result, as three time lines.",
    "lines": [
-    "Now the other side: what did the other team do? Daniel looks, because soon he must share an agent.",
-    "They put a small server around the help agent, and the agent itself stays as it is.",
-    "One class takes the request and calls the function of the agent.",
-    "One helper reports the states: working, then the artifact, then completed.",
-    "With the agent library of Google, one line of code does this.",
-    "Its A2A part is still an experiment, so test it well before customers use it."
+    "You can wait for the end, or read a stream of events.",
+    "For long work, you can also ask for the state from time to time.",
+    "So do not think of a call with a result.",
+    "Think of a task that you follow."
+   ]
+  },
+  {
+   "title": "One small server, one new import",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The help agent in a server. In the coordinator, one line of code changes.",
+   "lines": [
+    "Perhaps other teams want to call your agent.",
+    "You put a small server around it, and the agent itself stays the same.",
+    "On your side, the coordinator changes in one place.",
+    "It imports a new function that calls the remote agent.",
+    "The function returns the same kind of result, so the rest of the team sees no difference."
    ]
   },
   {
    "title": "Share only what the card promises",
-   "picture": "The agent as a glass box with two tools, the help pages and the bills of the users. The block with the bills goes out.",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The home version has two tools: docs and bills. The remote version has only the docs. Then the reply with the internal call in its history.",
    "lines": [
-    "But do not share an agent exactly as you use it inside your app.",
-    "The help agent had two tools: one for the help pages, and one for the bills of a user.",
-    "With such an agent on a server, each caller with the token can ask for these bills.",
-    "So the shared version keeps only the search in the help pages.",
+    "But do not share the agent exactly as you use it at home.",
+    "The first version of the help agent can also read a user's bills.",
+    "If you serve that version, anyone with the token can get those bills.",
+    "So the remote version gets only the search in the docs.",
     "Also read one full reply before you share.",
-    "In our test, the reply of the Google library had more in it than the answer.",
-    "It also showed which tool the agent used, and what this tool gave back."
+    "In our test with Google's agent library, the reply also carried the agent's internal tool call.",
+    "Give the remote version only what its card promises."
    ]
   },
   {
-   "title": "The card does not check anything",
-   "picture": "A request with a wrong token goes to the server. The card says bearer token, but only the code line with the check closes the way.",
+   "title": "The login and the time limit",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two calls to the server: one with a right token, one with a wrong token. Then a time line with the limit of the caller.",
    "lines": [
-    "The next point is the login.",
-    "The card says that a caller needs a token, but this is only information.",
-    "If your code does not look at the token, everybody can call your agent.",
-    "So check it in your own code, for each request.",
-    "A request with the wrong token gets the number four hundred one, and no work starts.",
-    "Give each calling team its own token, so that you can take one away."
+    "The call now crosses a network, and two things need care.",
+    "The first is the login.",
+    "The card describes it, but the card does not check anything.",
+    "If your code does not check the token, nobody does.",
+    "The second is time.",
+    "Suppose that the help agent is slow, and your coordinator stops its wait at the time limit."
    ]
   },
   {
    "title": "The work goes on",
-   "picture": "The caller stops its wait, but the block of the first work stays and grows. The retry starts a second block next to it.",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Two time lines, the caller and the server. The caller stops, the task goes on, and the retry starts it again.",
    "lines": [
-    "Back to the open question, the time. It has a trap.",
-    "The coordinator waits twenty seconds, and then it stops its wait.",
-    "What happens to the work on the other server?",
-    "It goes on, because a timeout ends only your wait.",
-    "Then the code sends the same message again, and the same work starts a second time.",
-    "We tested this with a very short time limit.",
-    "The caller had already given up, but the server did the work two times."
+    "Pause, and make a guess.",
+    "What happens to the work on the other side?",
+    "It goes on.",
+    "In our test, the slow task finished after the caller left.",
+    "Then the retry started the same work a second time."
+   ],
+   "more": {
+    "1": 2.3
+   }
+  },
+  {
+   "title": "Two plumbers for one job",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "Daniel sends the job again, and a second plumber comes into the same bathroom. Then the rule for the software.",
+   "lines": [
+    "Daniel can make this mistake with the plumber too.",
+    "He waits for a message, and he hears nothing.",
+    "So he sends the same job again, as a new job.",
+    "But the first job never stopped, and now two plumbers do the same work.",
+    "A timeout ends only your wait.",
+    "So ask for the state of the task first, or retry only when a repeat is safe."
    ]
   },
   {
-   "title": "Is a repeat safe?",
-   "picture": "Two rows: a question can go twice, a payment cannot. The payment asks for the state of the task first.",
+   "title": "More parts to run",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four new parts come in: a server, a token, a card, two logs. The bar of the time: almost all of it is the model.",
    "lines": [
-    "Two times the same work: is this bad? It depends on the work.",
-    "To read a help page two times costs a little money, and nobody gets hurt.",
-    "A payment, an order or an email two times is a real problem.",
-    "So before you try again, use the task id, and ask for the state of the first task.",
-    "Is it still working? Then wait, or cancel it.",
-    "But a caller that waits for the end can lose the connection before it gets the id.",
-    "So for long work, send the message with return immediately: the id comes first, then the work."
+    "This standard gives you more parts to run: a server, a token and a card.",
+    "You also have two logs to read when something fails.",
+    "On one Mac, the extra time was small, because the model calls take most of it."
    ]
   },
   {
-   "title": "Do you need A2A?",
-   "picture": "Three questions, top to bottom, each with an example and a choice.",
+   "title": "When A2A is worth it",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A table: another team, long work, another language take A2A. The billing agent in the same program is a function call.",
    "lines": [
-    "Where do you need A2A in your own work? Ask three questions.",
-    "Are both agents in the same program? Then call a function, as before.",
-    "Do you need one quick action, such as a search? Then use a tool, for example with an MCP server.",
-    "Does another team or company own the agent, or does the work take long?",
-    "Then use A2A, for example for a partner who checks a bill for two days.",
-    "It is not free: you run a server and a token, and you read two logs after an error."
+    "The parts pay off when another team or company owns the agent.",
+    "They also pay off when the work runs long, or when the agent uses another language.",
+    "Your billing agent is different.",
+    "It runs in the same program as the coordinator, so a plain function call is enough.",
+    "Take the protocol for a border between teams, not inside one program."
    ]
   },
   {
-   "title": "Dos and don’ts",
-   "picture": "Two columns with four rows each.",
+   "title": "Read the card, follow the task",
+   "beat": "RECAP",
+   "shows": "Flat",
+   "picture": "The whole trip in one picture: card, message, task, answer. The four rules below. Then the lab with the short time limit.",
    "lines": [
-    "Now some dos and don'ts.",
-    "Do read the card first, and stop when the version of the agent is not the one you know.",
-    "Do look at the state of the task before you use the answer.",
-    "Do send only the text that the other agent needs.",
-    "Do send one id for each question, a trace id, and write it into the logs of both servers.",
-    "Do not trust a card for the login: check each token in your code.",
-    "Do not try again before you know that a repeat is safe.",
-    "Do not share an agent with more tools than its card promises.",
-    "And do not use A2A inside one program: a function is easier."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The two servers, the bridge, the card, the message and the task. Then three tasks.",
-   "lines": [
-    "Look at the question of Kate one more time.",
-    "The coordinator reads the card, and it sends a message with the token.",
-    "The other server checks the token, and it makes a task with an id.",
-    "The task goes from working to completed, and the artifact carries the answer back.",
-    "Daniel tries again only for questions, because these are safe to repeat. He closes the issue.",
-    "Now it is your turn: start the agent of the lab, and read its card with curl.",
-    "Then send one message, set a very short time limit, and count the work in the log of the server."
+    "How does your agent give work to another team's agent?",
+    "It reads the card, sends a message, and follows the task to its end.",
+    "Check every token in your own code.",
+    "Remember that a timeout ends only your wait.",
+    "Share only what the card promises.",
+    "And inside one program, call a function.",
+    "Now go to the lab on the page.",
+    "Set a short time limit, and count how many times the server does the work."
    ]
   }
+ ],
+ "fine": [
+  "working"
  ]
 }

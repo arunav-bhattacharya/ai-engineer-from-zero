@@ -2,8 +2,8 @@
  "slug": "w15d1-concept",
  "lesson": "w15d1",
  "title": "Measure the helper on long cases",
- "claim": "Write what done means before the first run, let code check each report, and count solved, stopped and wrong answers apart.",
- "idea": "A helper sends a customer a friendly letter with a wrong total, and nobody sees it. As in a driving test, Mia writes a list before the first run, and code is the examiner. Then she counts three ends: solved, stopped, and a wrong answer that goes out.",
+ "claim": "Mia writes what done means before the first run, lets code check each report, and counts solved, stopped and wrong answers apart.",
+ "idea": "A driving test: the list is on paper before the test, and a driver who passes a red light is worse than a driver who stops and asks for help.",
  "map": [
   [
    "Run contract",
@@ -23,275 +23,239 @@
   ]
  ],
  "limits": [
-  "An examiner can see things that are not on the list. Code sees only what you wrote."
+  "An examiner can see things that are not on the list. The rules in code see only what Mia wrote.",
+  "The numbers come from twelve invented cases of one kind, on one computer. They are a start to compare with, and not a law."
  ],
- "poster": "1.4",
- "say": {
-  "AutoPay": "auto pay"
- },
+ "poster": "12.6",
+ "say": {},
  "fine": [
-  "missing",
   "driving"
  ],
- "view": {
-  "open": [
-   1
-  ],
-  "analogy": [
-   3,
-   4
-  ],
-  "back": [
-   5
-  ],
-  "where": [
-   2,
-   8,
-   10,
-   12,
-   14
-  ],
-  "job": [
-   8,
-   10,
-   12,
-   14
-  ],
-  "when": [
-   16
-  ],
-  "dos": [
-   17
-  ],
-  "hard": {
-   "why one field spoils all": [
-    6,
-    7
-   ],
-   "blocked is a right end": [
-    9
-   ],
-   "three kinds of end": [
-    11,
-    12
-   ],
-   "the price of a solved case": [
-    13
-   ]
-  }
- },
  "steps": [
   {
-   "title": "A friendly letter with a wrong total",
-   "picture": "A glass box with the name Letter. Three blocks drop into it: Payment $69.25, Return fee $25.00, Late fee $30.00. The late fee is false: it turns to clay, and the total of $124.25 turns too. Nobody sees it.",
-   "open": {
-    "problem": "A helper sends a customer a letter with a wrong total, no error comes, and nobody knows how often this happens.",
-    "topic": "Run contract",
-    "promise": "You see how to write the contract, how to count, and what our helper really did."
-   },
+   "title": "A payment comes back",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "The customer at the left writes a message. The helper of Mia gets it. Mia stands at the right and asks how often the helper is right.",
    "lines": [
-    "The bank sends your payment back, and you ask the AI helper of your bill app what to do now.",
-    "It answers with a friendly letter: please approve one hundred and twenty-four dollars.",
-    "But thirty dollars of this are a late fee, and your bill is not late at all.",
-    "The letter looks right, no error comes, and nobody at the company sees it.",
-    "How often does this happen? The developers do not know.",
-    "They need a run contract, a list that says what done means, and a count of good and bad runs.",
-    "In this video, you see how to write the contract, how to count, and what our helper really did."
+    "Mia builds a helper for a bill service.",
+    "One day, a customer writes that a payment came back from the bank.",
+    "The salary comes on the twelfth of January, so the customer wants to pay on that day.",
+    "The helper must do more than answer one question: it must solve the full case.",
+    "Mia sees one good report.",
+    "But how often does the helper get such a case right?",
+    "Keep that question in mind."
    ]
   },
   {
-   "title": "A long case in the work of Mia",
-   "picture": "A ticket with a message of a customer. Beside it the helper with five tools. Six arrows, one for each read.",
+   "title": "Six reads for one case",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "The message has no code, no amount and no due date. Five tools stand around the helper. Six reads fill the sheet with facts.",
    "lines": [
-    "Mia builds this helper. For her tests, she uses invented customers and bills.",
-    "A customer writes: my payment bounced, and my salary comes on the twelfth of January.",
-    "The message has no amount, no due date, and no reason.",
-    "So the helper must find them with five tools: customer, payment, bill, return code and policy.",
-    "Then it writes a report with eleven fields, and a letter to the customer.",
-    "Mia saw one good report. But one good report is not a measure."
+    "The message has no amount, no due date and no reason.",
+    "So the helper must find them with five tools, and these tools only read.",
+    "It reads the customer, the payment and the bill.",
+    "Then it reads the return code, a short code of the bank for the reason.",
+    "Here, the code means that the account did not have enough money.",
+    "At last, it reads two policy texts: one about returned payments, and one about late fees.",
+    "That makes six reads."
    ]
   },
   {
-   "title": "The list comes before the test",
-   "picture": "A road with a car, a traffic light and an examiner. A list on paper with three lines and what ends the test.",
+   "title": "One report, four parts",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Four sheets in a row: facts, plan, money, letter. An arrow goes from each one to the next. The total is 162.10 dollars.",
+   "lines": [
+    "From these facts, the helper writes one report with four parts.",
+    "The first part has the facts.",
+    "The second part is the plan: a new payment on the twelfth of January.",
+    "The third part is the money: the payment, plus two fees.",
+    "That gives one hundred sixty-two dollars and ten cents.",
+    "The last part is a letter that asks the customer to approve the payment."
+   ]
+  },
+  {
+   "title": "One fault spreads",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The same four parts. A wrong day turns red, then the late fee, the total and the letter turn red too.",
+   "lines": [
+    "Each part needs the part before it.",
+    "Suppose that the helper writes a wrong day.",
+    "That day is before the due date, so the late fee is wrong.",
+    "Then the total is wrong, and the letter tells the customer a wrong total.",
+    "One wrong field makes the full report wrong."
+   ]
+  },
+  {
+   "title": "A list before the test",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "A road with a small car. The examiner stands at the side with a list. At the right, the list is large.",
    "lines": [
     "Think of a driving test.",
-    "Before the test, a list is on paper. It says what the driver must do, and what ends the test.",
+    "Before the test, somebody writes a list on paper.",
+    "It says what the driver must do, and what ends the test.",
     "The examiner checks each line of the list.",
     "The examiner does not ask the driver: was that good?"
    ]
   },
   {
-   "title": "Two bad drivers",
-   "picture": "The same road. One car stands at the side, and its driver asks for help. Another car passes a red light.",
+   "title": "Write the contract first",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "A sheet with the title Run contract fills line by line: done, not allowed, blocked, limits.",
    "lines": [
-    "Now two drivers have a bad day.",
-    "One driver stops the car and asks for help. The test is over, but nobody is hurt.",
-    "The other one passes a red light, and drives on as if all is well.",
-    "Only an examiner with a list sees the difference."
+    "Mia writes such a list before the first run, and it has the name run contract.",
+    "Done means a full report, after the helper read all five tools.",
+    "It is not allowed to say that money moved, because the helper can only propose.",
+    "There are limits too: for example, twelve calls to the model and three minutes.",
+    "Why before the first run?",
+    "If you write the contract after the answers, you write it to fit the answers."
    ]
   },
   {
-   "title": "Each part has its place",
-   "picture": "Two columns: the driving test and the helper. Four rows come in one after the other.",
+   "title": "Blocked can be right",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Another case. The five tools have no record of the payment. The right answer is the word blocked, with what is missing.",
    "lines": [
-    "In the helper, the list is the run contract: what done means, written before the first run.",
-    "The examiner is code that compares each report with the right answer.",
-    "A driver who asks for help is a stopped run: a person takes the case.",
-    "And the red light is a wrong answer that goes out to a customer."
-   ]
-  },
-  {
-   "title": "Six reads for one case",
-   "picture": "Six blocks with facts come from the tools and land in a glass box with the name Report.",
-   "lines": [
-    "Look at one case. The helper must read six times before it can write.",
-    "The customer has one account. The payment was one hundred and seven dollars and ten cents.",
-    "The bill is due on the eighth of January.",
-    "The bank gives a short code for the reason: the account did not have enough money.",
-    "Two policy texts have the fees: one for a returned payment, and one for a late payment.",
-    "With these six facts, the helper can compute the right total."
-   ]
-  },
-  {
-   "title": "One wrong field spreads",
-   "picture": "Four blocks in a row: Facts, Plan, Money, Letter. The day in the plan turns to clay, and then the money and the letter turn too.",
-   "lines": [
-    "The report has four parts: the facts, the plan, the money and the letter.",
-    "Each part needs the part before it.",
-    "The plan has the day of the new payment. After the eighth of January, it costs a late fee.",
-    "The customer wants the twelfth, so the fee applies. But the helper writes the fifth.",
-    "Now the late fee is wrong, so the total is wrong too.",
-    "And the letter tells the customer this wrong total.",
-    "So one wrong field makes the full report wrong."
-   ]
-  },
-  {
-   "title": "The full job: write the contract",
-   "picture": "The file contract.py in the editor with five lines: the task, the tools, what is not allowed, when it is blocked, the limits.",
-   "lines": [
-    "Mia writes the contract into a file, before the first run.",
-    "It names the task, and the five tools that the helper must read.",
-    "It says what is not allowed: the helper must never say that money moved.",
-    "It has limits, for example at most twelve calls to the AI model that does the work.",
-    "The prompt and the check both use this file, so they have the same words.",
-    "And why first? After you see the answers, you write rules that fit them."
-   ]
-  },
-  {
-   "title": "Blocked can be the right end",
-   "picture": "The same tools, but the drawer for the payment is empty. Two reports: one with invented numbers, one with the word blocked.",
-   "lines": [
-    "The contract has one line that many people forget.",
+    "The contract also has a line for blocked.",
     "In one case, no tool has a record of the payment.",
-    "Then a full report is only a guess with nice numbers.",
-    "The right answer is one word, blocked, and the thing that is missing.",
-    "If the contract does not allow this, the model invents something to finish the job."
+    "Then a full report is only a guess.",
+    "The right answer is blocked, and what is missing.",
+    "So blocked is a right end, and not an excuse."
    ]
   },
   {
-   "title": "The full job: code checks the report",
-   "picture": "A table with four fields: the right answer from code and the report of the helper. Two fields are different.",
+   "title": "Code decides",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "Left the report of the helper, right the answer from code. Lines compare each field. The model cannot see the right side.",
    "lines": [
-    "Who decides that a report is right? Not the helper, and not a second look by Mia.",
-    "Mia knows the facts of her test cases, so code can compute the right answer for each one.",
-    "Then it compares field by field. In our first letter, the late fee and the total are wrong.",
-    "Simple rules check the letter: the right total, the right day, and a request to approve.",
-    "The helper never sees the right answer."
+    "Who decides that a report is right?",
+    "Code decides.",
+    "For each case, code computes the right answer from the facts.",
+    "Then it compares each field of the report with that answer.",
+    "It also checks the letter with simple rules.",
+    "The model never sees the right answer."
    ]
   },
   {
    "title": "Three kinds of end",
-   "picture": "Three open boxes: Solved, Stopped, Wrong out. Runs drop into them as blocks. The clay box moves to the front.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "One run splits into three ends: solved, wrong out, stopped. Each one has the person who has the problem.",
    "lines": [
-    "Now each run gets one of three names.",
+    "Each run ends in one of three ways.",
     "Solved means that each field and the letter are right.",
-    "Stopped means that the run says: I did not finish. Then a person takes the case.",
-    "Wrong out means that a wrong answer left as if it was good.",
-    "This is the number to fear, because the customer trusts it and nobody sees it."
+    "Stopped means that the run says: I did not finish.",
+    "Then a person takes the case.",
+    "Wrong out means that a wrong answer leaves as if it is good.",
+    "The customer trusts it, and nobody sees the fault."
    ]
   },
   {
-   "title": "The full job: the first number",
-   "picture": "The terminal with the real line of the measure, and thirty-six squares in three colors.",
+   "title": "The red light",
+   "beat": "MAP",
+   "shows": "3D",
+   "picture": "The road again. One car stands at the side, the driver asks for help. Another car passes a red light.",
    "lines": [
-    "Mia has twelve cases, and she runs each one three times. That makes thirty-six runs.",
-    "Pause, and make a guess. How many are solved?",
-    "Seven are solved. Fourteen stopped. And in fifteen runs, a wrong answer went out.",
-    "Seven of thirty-six is nineteen percent. This single number hides the rest.",
-    "Suppose that a change turns stops into wrong answers.",
-    "The rate stays the same, but the helper is worse."
+    "Go back to the driving test.",
+    "One driver stops the car and asks for help.",
+    "That is a bad day, but nobody is hurt.",
+    "Another driver passes a red light, and drives on as if all is well.",
+    "That driver is the wrong answer that goes out.",
+    "So fear this number most."
+   ]
+  },
+  {
+   "title": "How many are solved",
+   "beat": "QUESTION",
+   "shows": "Flat",
+   "picture": "Twelve cases, three runs each: thirty-six empty squares. The viewer guesses.",
+   "lines": [
+    "Now Mia measures the helper of today.",
+    "She has twelve cases, and she runs each one three times.",
+    "That makes thirty-six runs.",
+    "Pause, and make a guess.",
+    "How many of them are solved?"
+   ],
+   "more": {
+    "4": 2.3
+   }
+  },
+  {
+   "title": "The first number",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "The thirty-six squares take three colours. Three bars: seven solved, fifteen wrong out, fourteen stopped.",
+   "lines": [
+    "Seven are solved.",
+    "Fourteen runs stopped.",
+    "In fifteen runs, a wrong answer went out.",
+    "That is two times as many as the solved ones.",
+    "One success rate hides this, because it puts stopped and wrong into one group.",
+    "A change that turns a stop into a wrong answer makes the helper worse."
    ]
   },
   {
    "title": "The price of a solved case",
-   "picture": "All 36 runs as blocks on one side, the seven solved ones on the other side. The tokens of all runs are divided by seven.",
+   "beat": "SHOW",
+   "shows": "Flat",
+   "picture": "All tokens of the thirty-six runs go into one bar. It is divided by the seven solved runs.",
    "lines": [
-    "Mia also writes down the price in tokens, the small pieces of text that you pay for.",
-    "All runs together used almost three hundred thousand tokens.",
-    "She divides this by the seven solved runs, and not by all thirty-six.",
+    "Mia also writes down the price.",
+    "All runs together used about three hundred thousand tokens.",
+    "She divides them by the seven solved runs, and not by all of them.",
     "So one solved case costs about forty-two thousand tokens.",
-    "The runs that failed cost money too, and this number shows it."
+    "The runs that failed are in this price too."
    ]
   },
   {
-   "title": "The full job: read one run",
-   "picture": "The six calls of a real run in the terminal. Four of them read the same two texts again.",
+   "title": "The helper goes in a circle",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Six rows, one for each call. Rows one and two read new data. Rows three to six read the same two policy texts.",
    "lines": [
-    "Why do so many runs stop? Mia prints one run, call by call.",
-    "In the first call, the helper asks for a bill that does not exist.",
-    "It took this number from the example in the description of the tool.",
-    "That is a cause that Mia can repair.",
-    "In the second call, it reads the right bill, and now it has all the data.",
-    "But then it reads the same two policy texts again and again. A limit of six ends the run.",
-    "No success rate shows this. You see it only when you read a run."
+    "What goes wrong in the other runs?",
+    "Mia looks at one run, call by call.",
+    "The first call asks for a bill that does not exist.",
+    "The helper took that name from the example in the description of the tool.",
+    "After the second call, it has all the data.",
+    "Then it reads the same two policy texts again and again, until the limit ends the run."
    ]
   },
   {
-   "title": "Does a larger model help?",
-   "picture": "Two rows with squares: the small model and the larger one. The larger one never stops, but nine of twelve answers are wrong.",
+   "title": "A larger model alone",
+   "beat": "BREAK",
+   "shows": "Flat",
+   "picture": "Left: the wrong fields as bars. Right: the larger model with twelve squares, three solved and nine wrong out.",
    "lines": [
-    "Mia tries a larger model with the same code, one run for each case.",
-    "It never goes in a circle, and it answers after two or three calls.",
-    "It solves three of twelve, and this is about the same rate.",
-    "But the other nine are all wrong answers that go out.",
-    "So the larger model alone is no cure.",
-    "The code must also stop a circle, and check a report before it goes out."
+    "Other runs end with a report, but some fields are wrong.",
+    "Most often, the pay date or the account is wrong.",
+    "Does a larger model help?",
+    "Mia tried one, with one run for each case.",
+    "It solved three of twelve, and nine wrong answers went out.",
+    "So a larger model alone did not repair the helper."
    ]
   },
   {
-   "title": "When do you need this?",
-   "picture": "A table with three cases and what fits each of them.",
+   "title": "Measure, then change",
+   "beat": "MORAL",
+   "shows": "Flat",
+   "picture": "Four rules on cards with Mia. The three numbers stand below as the start. Then the task.",
    "lines": [
-    "When is a run contract worth the work?",
-    "For one question with one answer, a simple list of test questions is enough.",
-    "If the helper needs many steps, write a contract, and count three ends.",
-    "If a wrong answer costs money or trust, also run each case more than one time.",
-    "And write it before you change the prompt, because then you can compare."
-   ]
-  },
-  {
-   "title": "Dos and don'ts",
-   "picture": "Two columns with three rules each, each with its reason.",
-   "lines": [
-    "Write the contract before the first run, because later you write it to fit the answers.",
-    "Let code compare the fields, because a model likes its own answer.",
-    "Read some runs call by call, because a number does not show the cause.",
-    "Do not put stopped and wrong into one group, because only one of them harms the customer.",
-    "Do not trust one run, because the next one can end in another way.",
-    "And do not leave the failed runs out of the price, because you paid for them."
-   ]
-  },
-  {
-   "title": "The whole picture, and your turn",
-   "picture": "The contract as a plate, the runs in three boxes, and the task below.",
-   "lines": [
-    "The contract says what done means, and what is not allowed.",
-    "Code compares each report, and each run gets one of three names.",
-    "Now Mia can change one thing at a time, and see which number moves.",
-    "Now it is your turn, with one long task of your own app.",
-    "Write down what done means, what is not allowed, and when to stop.",
-    "Then run it ten times, and count solved, stopped and wrong."
+    "So how often is the helper right?",
+    "Seven times in thirty-six runs, and now Mia can measure each change.",
+    "Remember four rules.",
+    "Write the contract before the first run.",
+    "Let code compare the report with the right answer.",
+    "Count three ends, and fear the wrong answer that goes out.",
+    "Divide the price by the solved runs only.",
+    "Now go to the page, and measure the helper on your own computer."
    ]
   }
  ]

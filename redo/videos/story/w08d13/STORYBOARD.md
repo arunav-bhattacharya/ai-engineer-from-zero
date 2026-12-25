@@ -1,208 +1,210 @@
 # Know when a repair loop is stuck: storyboard
 
-**Claim:** Count the open defects after each round, and stop when one comes back or the number stays flat.
+**Claim:** Count the open faults after each round, and stop when one comes back or the count stays flat.
 
-**The idea:** Olivia is the developer of a bill app. A model repairs a payment request, and one field gets wrong again. At her own desk, an assistant repairs a function in the same way. The comparison comes one time, near the start: a builder paints over a wet spot, and an inspector counts the open lines. After it, the story is only her work: a name for each defect, two signs to stop, a list in place of fix it, the same loop inside a bill app, and three ways to end.
+**The idea:** The bill app of Sam tells a model only: it is wrong, fix it. The model repairs one thing and breaks another. In Sam's new flat, an inspector counts the open lines of a list after each repair. The damp spot comes back through the new paint, so the inspector says stop and finds the cause. In the app, code counts the open faults, stops a loop that is stuck, and sends a list in place of one line.
 
 | Real thing | In the story |
 |---|---|
-| The model that repairs | The builder |
+| The model that repairs the draft | The builder |
 | The check in code | The inspector |
-| A defect | One line on the list |
-| A defect that comes back | The wet spot under the paint |
+| The draft of the payment request | The flat |
+| One defect record | One line of the list |
+| The count of open defects | The number at the bottom of the list |
+| A defect that only a person can clear | The signature of the gas company |
+| The end state accepted | The keys for Sam |
 
 ## Where the comparison stops
 
-1. A builder remembers his last visit. A model knows only what you send. Step 4 says it.
-2. The repair of the function is a real run of qwen3.5:4b on our Mac, with five tests. Your counts can be different.
-3. The payment request is the lab of the page, and its counts are real runs too.
+1. A builder remembers the last visit, but a model knows only what your code sends. Step 15 says it.
+2. A new start has no place in the flat, because nobody builds the flat again. Step 14 shows it as flat rows.
+3. The bill is example data of the course. The runs are real runs of qwen3.5:4b on our computer, from the lesson. The approval by Sam is a run of the script of the lab, without a model.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Right, and wrong again |  | 38 s |
-| 2 | The same thing at your desk |  | 32 s |
-| 3 | A wet spot on the wall |  | 25 s |
-| 4 | The flat in your code |  | 26 s |
-| 5 | Give each defect a name |  | 31 s |
-| 6 | Two signs to stop |  | 35 s |
-| 7 | Stop, and find the cause |  | 22 s |
-| 8 | A list in place of fix it |  | 32 s |
-| 9 | The same loop in an app |  | 34 s |
-| 10 | One record for each defect |  | 32 s |
-| 11 | One defect is not for the model |  | 28 s |
-| 12 | Three ways to end |  | 27 s |
-| 13 | How do you repair in a loop? |  | 32 s |
-| 14 | Dos and don’ts |  | 33 s |
-| 15 | The whole picture, and your turn |  | 32 s |
+| 1 | A payment request | Software | 22 s |
+| 2 | It is wrong, fix it | Flat | 24 s |
+| 3 | The new flat | Flat of Sam | 25 s |
+| 4 | One round | Flat of Sam | 19 s |
+| 5 | The number goes down | Flat of Sam | 15 s |
+| 6 | The spot is back | Flat of Sam | 22 s |
+| 7 | A better line | Flat of Sam | 23 s |
+| 8 | The same in the app | Both | 27 s |
+| 9 | The number from the code | Software | 23 s |
+| 10 | Two signs | Code | 25 s |
+| 11 | A defect record | Code | 29 s |
+| 12 | The same draft again | Software | 22 s |
+| 13 | The signature | Both | 28 s |
+| 14 | Three kinds of feedback | Flat | 24 s |
+| 15 | Three ends | Both | 26 s |
+| 16 | Try it | Both | 24 s |
 
-Total: about 7:37.
+Total: about 6:17.
 
-### 1. Right, and wrong again
+### 1. A payment request
 
-**Picture:** The payment request of Sam is a sheet with fields as solid blocks. After each repair, some fields turn green. Then the pay date turns red again. At the end, a counter stands next to the sheet: five, three, two, three.
+**Picture:** Sam with his phone and the chat of the bill app. At the right the payment request: seven fields with their real first values.
 
-1. Sam asks his bill app: please pay my water bill.
-2. An AI model writes the request for the bank, and code checks it: five things are wrong.
-3. The app tells the model: fix it. After one repair, three are wrong. After two repairs, only two.
-4. But after the next repair, the pay date is wrong again, and the number goes up to three.
-5. Sam waits, each repair costs money, and no error comes.
-6. This is a stuck repair loop: it goes on, but it does not get better.
-7. In this video, you see how to find a stuck loop, when to stop it, and what to write then.
+1. Sam asks his bill app: please pay my water bill from my bank account.
+2. The app needs a payment request for the bank, and a model writes it.
+3. This is the first draft of the model.
+4. It looks good, but five of its seven fields are not right.
+5. So the app cannot send it to the bank.
 
-### 2. The same thing at your desk
+### 2. It is wrong, fix it
 
-**Picture:** The file with the function, the five tests, and the message of Olivia to her assistant.
+**Picture:** A loop between three boxes: the model, the draft, the check in code. One line of feedback goes back to the model. A round counter.
 
-1. Olivia is the developer of this app, and she knows such loops from her own desk.
-2. Four of her five tests are red, and an AI assistant repairs the function for late fees.
-3. The tests know the rules of the company, for example: a payment two days late has no fee.
-4. But she writes only: four of five tests failed, fix it.
-5. This names no test and no rule, so the assistant must guess.
-6. After five repairs, four tests are red again. One got green, but another one got red.
+1. A check in code reads the draft and finds the faults.
+2. But the app tells the model only one line: it is wrong, fix it.
+3. The model writes a new draft, and the check reads it again.
+4. This is a repair loop, and each turn of it costs time and money.
+5. How does the app know if the loop makes progress, or if it is stuck?
 
-### 3. A wet spot on the wall
+### 3. The new flat
 
-**Picture:** A new flat. The builder paints over a wet spot, and the spot comes back. The inspector counts the open lines.
+**Picture:** The new flat, open at the front: a door, a bedroom wall with a damp spot, a tile, a socket, a gas pipe. The inspector with a clipboard. At the right the list grows line by line.
 
-1. Think of a new flat with five faults on a list.
-2. A builder repairs, and an inspector counts the open lines after each visit.
-3. First five lines, then three, then two. That is good.
-4. Then the wet spot on the wall is back, under the new paint, so three lines are open again.
-5. So the inspector says stop: more paint does not help, somebody must find the cause.
+1. Sam knows this question from his new flat.
+2. Before he gets the keys, an inspector walks through each room and writes a list.
+3. The door does not close, and the bedroom wall has a damp spot.
+4. A tile is broken, and a socket is loose.
+5. And one signature is missing: the gas company must sign that the pipe is safe.
+6. So the list has five open lines.
 
-### 4. The flat in your code
+### 4. One round
 
-**Picture:** Four rows: the flat at the left, the repair loop at the right.
+**Picture:** The builder repairs the door and the socket. The inspector comes back. Two lines get a tick. The number at the bottom changes from 5 to 3.
 
-1. Your code can have an inspector too.
-2. The builder is the model that repairs.
-3. The inspector is a check in code, such as your tests.
-4. A line on the list is a defect: one rule that fails, such as one red test.
-5. The wet spot is a defect that comes back.
-6. One thing is different: a builder remembers his last visit, but a model knows only what you send.
+1. Now the builder gets the list and repairs the flat.
+2. Then the inspector comes back and checks each room again.
+3. The door closes now, and the socket is firm, so two lines get a tick.
+4. Three lines are open.
+5. One repair and one check are one round.
 
-### 5. Give each defect a name
+### 5. The number goes down
 
-**Picture:** A table with five tests as rows and six rounds as columns. Red and green solid blocks show the real run.
+**Picture:** The builder with a paint roller at the bedroom wall. The spot is under the paint. The line gets a tick. The number changes from 3 to 2.
 
-1. To see a stuck loop, count after each round. One round is one repair and one check.
-2. But the number alone does not show all. Olivia had four red tests after each round.
-3. So give each defect a name that stays the same. For tests, take the name of the test.
-4. Now look at the real run of Olivia, one column for each round.
-5. The test on time was red, then it was green for three rounds.
-6. In round four, it is red again: this defect came back.
+1. In the second round, the builder paints the bedroom wall.
+2. The spot is gone, so this line gets a tick too.
+3. Now two lines are open.
+4. Five, three, two: the number goes down, so the work makes progress.
 
-### 6. Two signs to stop
+### 6. The spot is back
 
-**Picture:** The two signs as two cards, and the few lines of code that find them.
+**Picture:** The damp spot comes through the new paint. The line opens again. The number changes from 2 to 3. The inspector holds up a hand: stop. Then the wall is open and the pipe behind it drips.
 
-1. Two signs tell you that a loop is stuck, and one of them is enough.
-2. Sign one: a defect comes back.
-3. The model breaks what it repaired before, so it goes in a circle.
-4. Sign two: for two rounds, the number does not go down.
-5. Both are a few lines of code. Keep a list of the names that were repaired, and the lowest number.
-6. The loop of Olivia stops after round two: four, four, four, so the number did not go down.
-7. Do not ask the model if the code is better now, because it often says yes.
+1. In the third round, the inspector looks at the wall again.
+2. The damp spot is back, under the new paint.
+3. The number goes up, from two to three.
+4. More paint only hides the spot, so the inspector says stop.
+5. First they must find the cause.
+6. They open the wall, and behind it a water pipe leaks.
 
-### 7. Stop, and find the cause
+### 7. A better line
 
-**Picture:** Olivia reads one red test in the terminal. The missing rule stands in the test, and not in the message.
+**Picture:** Two versions of one line of the list, old and new: old says only damp spot. New says the room, what is wrong with a photo, and what is right. The builder repairs the pipe, and the wall stays dry.
 
-1. The loop stops. What does Olivia do now?
-2. She does what you do with a colleague: she looks at what he knows.
-3. She reads one red test: a payment two days late must cost nothing.
-4. This rule is in the test, but the assistant never saw it.
-5. So the model is not the problem. The message is the problem.
+1. The old line on the list said only: damp spot, repair it.
+2. So the builder had to guess, and paint was the guess.
+3. Now the inspector writes a better line.
+4. It names the room, it has a photo of the leak, and it says what is right: a dry pipe.
+5. The builder repairs the pipe first, and then the wall stays dry.
 
-### 8. A list in place of fix it
+### 8. The same in the app
 
-**Picture:** The new message with one line for each red test, and the real result: the number of red tests goes to zero.
+**Picture:** Two columns, the flat at the left and the app at the right: builder and model, inspector and check in code, flat and draft, one line and one defect, number and count of open defects, signature and approval by a person.
 
-1. She goes back to the first code, and she writes a new message, with one line for each red test.
-2. Each line has the name, what came out, what is right, and the rule.
-3. On time: the fee was ten, it must be zero, no fee on the due date.
-4. Then one more sentence: change only what these tests need, and keep the rest.
-5. With this list, the same model had no red test after two repairs.
-6. Her code can write this list, because the tests know all of it.
+1. The repair loop in the app has the same parts.
+2. The builder is the model, and the inspector is the check in code.
+3. The flat is the draft of the payment request.
+4. One line on the list is one defect, and a defect is a fault that the check found.
+5. The number at the bottom is the count of open defects.
+6. The signature is an approval, and only a person can give it.
 
-### 9. The same loop in an app
+### 9. The number from the code
 
-**Picture:** A payment request with seven fields. The check finds five defects, then three, two and three.
+**Picture:** The real trace with one line of feedback: round 0 with 5 open, round 1 with 3, round 2 with 2, round 3 with 3 and the word BACK. At the right the same number as a falling and rising line.
 
-1. Now back to the app of Sam. No developer looks at this loop, so the app must see it.
-2. The check in code reads the payment request before the bank gets it.
-3. It knows six rules. For example, the amount is in cents, and the pay date is not too late.
-4. This is the real run with only fix it: five defects, then three, then two, then three.
-5. The name pay date was gone, and now it is back, so the code stops the loop.
-6. And the app does not send the last draft to the bank.
+1. This is a real run of the loop with only one line of feedback.
+2. The first draft has five open defects, then three, then two.
+3. In round three, the pay date is wrong again, so the count goes up.
+4. The code sees that this defect was gone before, and it writes back.
+5. So it stops the loop, although one more round was left.
 
-### 10. One record for each defect
+### 10. Two signs
 
-**Picture:** One defect as a record with five fields, next to the payment request.
+**Picture:** The two stop rules as real code: the ids that were gone and are open again, and the count that did not drop for two rounds.
 
-1. For the app, Olivia writes the list as records, so that code can build it.
-2. A record has the name of the defect, and the field where it is.
-3. It has the value that the check saw. The model wanted to pay on the third of January.
-4. And it has the rule, and a hint: pay on the first, because the bank needs two days.
-5. The model did not know this rule, so before, it had to guess.
-6. With the records, one repair was enough: from five defects to one.
+1. How does the code see that the loop is stuck?
+2. Each defect has a fixed name: the rule and the field.
+3. First sign: a name that was gone is open again.
+4. Second sign: the count did not go down for two rounds.
+5. One of these signs is enough to stop.
+6. Do not ask the model if its draft is better, because the count must come from code.
 
-### 11. One defect is not for the model
+### 11. A defect record
 
-**Picture:** The last open field is the approval. The loop stops and asks Sam. His yes closes it.
+**Picture:** The real defect record for the pay date as JSON: id, location, rule, evidence, fix hint, blocking. Next to it the line of the inspector with room, fault, photo and what is right.
 
-1. The last of the five defects is the approval: Sam must say yes to his payment.
-2. No model can repair this, so the loop stops at once and asks him.
-3. In some of our runs, the model wrote a name into this field, such as customer.
-4. So the check accepts only a yes that is on record, and not a text from the model.
-5. The same is true for a missing key, or for a fact that only a person knows.
+1. Now the app sends more than one line.
+2. For each defect, it sends a record, like the better line of the inspector.
+3. The location is the pay date, and the evidence is the value that the check saw.
+4. The hint says what is right: a date on or before January first.
+5. Why this day? The bill is due on January third, and the bank needs two days.
+6. The model did not know this rule, so before it had to guess.
 
-### 12. Three ways to end
+### 12. The same draft again
 
-**Picture:** Three solid blocks: accepted, blocked, exhausted. Each one with what happens to the draft.
+**Picture:** The real trace with the defect list: round 0 with 5 open, round 1 with 1 open, BLOCKED. The draft with four changed fields.
 
-1. So each run ends in one of three ways.
-2. Accepted: no defect is open, and the draft goes out.
-3. Blocked: only a person can go on. Say what is missing, ask, and continue later.
-4. Exhausted: the loop is stuck, or it has no rounds left.
-5. Then the last draft does not go out, because it still has defects.
-6. Many tools can only limit the rounds. You write the other ends in your own code.
+1. We give the model the same first draft, but now with the list of defects.
+2. In one call, it repairs all four defects on the list.
+3. The count goes from five to one.
+4. The last open defect is the approval, and no model can repair it.
+5. So the loop stops at once and says what it needs.
 
-### 13. How do you repair in a loop?
+### 13. The signature
 
-**Picture:** Three questions, top to bottom, each with an example and a choice.
+**Picture:** The flat: the builder does not sign for the gas company, Sam calls. The app: a person approves, and the real lines before and after. A made-up name with a cross.
 
-1. When do you use a repair loop at work? Ask three questions.
-2. Can code check the result, as with tests? If not, build no loop, and let a person look.
-3. Do you know which rule fails? Then send the list, and allow a few rounds.
-4. Is a defect back, or is the number flat? Then stop, and change something.
-5. You can add the missing rule, start again with the list, or ask a person.
-6. This is also good for your own day: after two times fix it, stop and read the error.
+1. In the flat, the builder cannot sign for the gas company.
+2. Sam calls the company, a person tests the pipe, and then the paper has its signature.
+3. In the app, Sam must approve the payment himself.
+4. In some of our runs, the model wrote a name into this field, such as customer.
+5. So the code accepts only an approval that is on record.
+6. Sam approves, no defect is open, and the payment request can go to the bank.
 
-### 14. Dos and don’ts
+### 14. Three kinds of feedback
 
-**Picture:** Two columns with four rows each.
+**Picture:** Three rows with counts as squares: one line, new start, defect list, three runs each, from the lesson.
 
-1. Now some dos and don'ts.
-2. Do count in code, after each round.
-3. Do give each defect a name that stays the same.
-4. Do write the rule into the message, not only the error.
-5. Do test your hints, because a wrong hint sends the model the wrong way.
-6. Do not write only fix it.
-7. Do not ask the model to grade its own repair.
-8. Do not use the last draft of a stuck loop.
-9. And do not let a model fill in an approval or a key.
+1. We tried three kinds of feedback, three runs for each kind.
+2. With one line, each run got stuck with two or three open defects.
+3. Then we gave the model a new start each time, with the task but without feedback.
+4. Each of these runs got stuck at three.
+5. With the list, each run needed one or two repairs, and only the approval was open.
 
-### 15. The whole picture, and your turn
+### 15. Three ends
 
-**Picture:** The loop as four blocks in a circle: draft, check, list, repair, with the three ends. Then three tasks.
+**Picture:** Three doors for a run: accepted with the keys, blocked with the signature, exhausted with a stop sign. Under them the limit: the model knows only what the code sends.
 
-1. Look at the whole loop one more time.
-2. The model writes a draft, and code checks it.
-3. Each defect gets a name, and the list goes back to the model.
-4. A defect comes back, or the number is flat: stop.
-5. Olivia writes the fee rules into the file that her assistant reads first, for the next time.
-6. Now it is your turn: take a small function with a red test, and write only fix it.
-7. Count the red tests after each round, and then send the list.
+1. So each run ends in one of three states.
+2. Accepted: no defect is open, and Sam gets his keys.
+3. Blocked: only a person can go on, so ask this person.
+4. Exhausted: the loop is stuck or has no rounds left, so do not use the last draft.
+5. One thing is different in the app.
+6. A builder remembers the last visit, but a model knows only what your code sends.
+
+### 16. Try it
+
+**Picture:** A list with four things to do. At the right the inspector with the list and the number.
+
+1. Take a loop of your own, and count the open defects after each round.
+2. Give each defect a fixed name, so that you see which one comes back.
+3. Stop when one comes back, or when the count stays flat for two rounds.
+4. Send a list that says what is wrong and what is right.
+5. And ask a person for each point that only a person can give.
