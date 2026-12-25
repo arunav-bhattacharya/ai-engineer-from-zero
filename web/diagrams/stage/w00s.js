@@ -1,7 +1,7 @@
 /* w00s: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w00s · Set up your Mac: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+/* w00s · Set up your Mac: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/w00s.tour.json). A star, with the places of w07d3: the course repo in the middle, and four places around it:
    `tl`, `tr`, `bl`, `br`. Zoe stands at `tr` in each step. Each step is data: objects, links and beats. */
 (function () {
@@ -19,14 +19,14 @@
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var ZR = ['zr', 'tr', 'hub', 'both'], RT = ['rt', 'hub', 'tl', 'both'], RM = ['rm', 'hub', 'bl', 'both'], RP = ['rp', 'hub', 'br', 'both'];
   var STEP = [
-    { t: 'Four parts, one Mac', obj: { hub: REPO, tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
+    { t: 'Four parts, one check', obj: { hub: REPO, tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
       links: [ZR, RT, RM, RP],
-      label: 'Zoe works in her course repo. Around it are the tools, a local model and Postgres in a container. All of it runs on her own Mac, with no API key.',
+      label: 'Zoe works in her course repo. Around it are the tools, a local model and Postgres in a container. All of it runs on her own Mac, with no API key, and one command checks it.',
       beats: [
-        { hi: 'tr', hot: 'zr', go: [['zr', 'req']] },
-        { hi: 'tl hub', hot: 'rt', note: { tl: ['git, uv, editor', 'violet'] }, go: [['rt', 'msg']] },
-        { hi: 'bl br', hot: 'rm rp', note: { bl: ['answers', 'violet'], br: ['stores data', 'violet'] }, go: [['rm', 'msg'], ['rp', 'write']] },
-        { hi: 'tr', hot: 'zr', note: { tr: ['no key needed', 'mint'] }, go: [['zr', 'back', 0, 1]] }] },
+        { hi: 'tr', hot: 'zr', ask: 'Connection error. What is missing?', go: [['zr', 'req']] },
+        { hi: 'tl hub', hot: 'rt rm rp', ask: '', go: [['rt', 'msg'], ['rm', 'msg'], ['rp', 'msg']] },
+        { hi: 'bl br', hot: 'rm rp', note: { bl: ['no key needed', 'violet'] }, go: [['rm', 'msg'], ['rp', 'write']] },
+        { hi: 'hub tr', hot: 'zr rt rm rp', note: { hub: ['make doctor', 'mint'] }, go: [['rt', 'req'], ['rm', 'req'], ['rp', 'req']] }] },
     { t: 'Homebrew, then uv', obj: { hub: ['uv', 'tool', { mat: 'purple' }], tr: ZOE, tl: ['Homebrew', 'tool', { mat: 'orange' }], bl: ['Python 3.13', 'app'], br: ['.venv', 'shelf'] },
       links: [['zu', 'tr', 'hub'], ['hu', 'tl', 'hub'], ['up', 'hub', 'bl'], ['uv', 'hub', 'br']],
       label: 'Homebrew installs uv and the other tools. Then uv gets Python 3.13, and it keeps the libraries of the project in the folder .venv.',
@@ -34,7 +34,7 @@
         { hi: 'tl', hot: 'hu', note: { tl: ['install first', 'mint'] }, go: [['hu', 'msg']] },
         { hi: 'hub bl', hot: 'up', note: { bl: ['uv gets it', 'violet'] }, go: [['up', 'msg']] },
         { hi: 'hub br', hot: 'uv', note: { br: ['the libraries', 'violet'] }, go: [['uv', 'write'], ['uv', 'write', 500]] }] },
-    { t: 'One course repo', obj: { hub: REPO, tr: ZOE, tl: ['uv.lock', 'form', { rows: [r('openai', 'ok'), r('numpy', 'ok'), r('pydantic', 'ok')] }], bl: ['.env', 'docs'], br: ['Commits', 'ledger', { rows: 3 }] },
+    { t: 'One folder for all the code', obj: { hub: REPO, tr: ZOE, tl: ['uv.lock', 'form', { rows: [r('openai', 'ok'), r('numpy', 'ok'), r('pydantic', 'ok')] }], bl: ['.env', 'docs'], br: ['Commits', 'ledger', { rows: 3 }] },
       links: [ZR, ['rl', 'tl', 'hub'], ['re', 'bl', 'hub'], ['rc', 'hub', 'br']],
       label: 'All the code of Zoe is in one repo. The file uv.lock keeps the exact versions of the libraries. The file .env keeps her settings, and git ignores it. Each commit is a version to go back to.',
       beats: [
@@ -56,21 +56,29 @@
         { hi: 'tl br', hot: 'rx rp', note: { hub: ['make up', 'violet'] }, go: [['rx', 'msg'], ['rp', 'msg']] },
         { hi: 'tl br', hot: 'rx rp', note: { tl: ['127.0.0.1 only', 'mint'], br: ['127.0.0.1 only', 'mint'] } },
         { hi: 'hub bl', hot: 'rm', set: { hub: { name: 'App in a container' } }, note: { hub: null, bl: ['host.docker.internal', 'sand'] }, go: [['rm', 'req'], ['rm', 'back', 1000, 1]] }] },
-    { t: 'One command checks all', obj: { hub: ['make doctor', 'form', { rows: [r('tools'), r('model'), r('data')] }], tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
+    { t: 'One command checks all', obj: { hub: ['make doctor', 'form', { rows: [r('tools'), r('app'), r('model')] }], tr: ZOE, tl: TOOLS, bl: ['Ollama app', 'app'], br: LLM },
       links: [ZR, RT, RM, RP],
-      label: 'The command make doctor tests the tools, the model and the database. The model line fails, because the Ollama app is not open. After the fix, all lines pass. A key for a paid API is optional, and it stays in one Terminal window.',
+      label: 'The command make doctor tests the tools, the Ollama app and the model. The first run fails at the closed app. The second run shows a second fault: the model is not there. The third run is clean.',
       beats: [
-        { hi: 'hub', hot: 'rt rm rp', go: [['rt', 'req'], ['rm', 'req'], ['rp', 'req']] },
-        { hi: 'bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('model', 'bad'), r('data', 'ok')] }, bl: { dim: true } }, note: { bl: ['FAIL: app closed', 'danger'] }, go: [['rm', 'poison', 0, 1]] },
-        { hi: 'hub bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('model', 'ok'), r('data', 'ok')] }, bl: { dim: false } }, note: { bl: ['ok', 'mint'] }, go: [['rm', 'back', 0, 1]] },
-        { hi: 'tr', hot: 'zr', note: { tr: ['key: in no file', 'sand'] } }] },
-    { t: 'Linux or Windows', obj: { hub: ['Dev container', 'box', { mat: 'blue' }], tr: ZOE, tl: TOOLS, bl: ['Model on the CPU', 'model'], br: PG },
+        { hi: 'hub', hot: 'rt rm', go: [['rt', 'req'], ['rm', 'req']] },
+        { hi: 'bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('app', 'bad'), r('model')] }, bl: { dim: true }, br: { dim: true } }, note: { bl: ['FAIL: closed', 'danger'] }, go: [['rm', 'poison', 0, 1]] },
+        { hi: 'bl br', hot: 'rp', set: { hub: { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'bad')] }, bl: { dim: false } }, note: { bl: ['ok', 'mint'], br: ['FAIL: not there', 'danger'] }, go: [['rp', 'req']] },
+        { hi: 'hub br', hot: 'rp', set: { hub: { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'ok')] }, br: { dim: false } }, note: { br: ['ok', 'mint'] }, go: [['rp', 'msg'], ['rp', 'back', 1000, 1]] }] },
+    { t: 'Which way is right for you?', obj: { hub: ['Dev container', 'box', { mat: 'blue' }], tr: ZOE, tl: TOOLS, bl: ['CPU model', 'model'], br: ['Paid model', 'model', { mat: 'orange' }] },
       links: [ZR, RT, RM, RP],
-      label: 'Without a Mac, Zoe works in a dev container that holds her tools. The model and Postgres run in two more containers. The model runs on the CPU, so it is slower.',
+      label: 'With an Apple chip, Zoe sets up her Mac. On Linux or Windows, a dev container holds the tools, and its model runs on the CPU, so it is slower. A paid model needs a key.',
       beats: [
-        { hi: 'hub tl', hot: 'zr rt', note: { tl: ['inside it', 'mint'] }, go: [['zr', 'req'], ['rt', 'msg', 1000]] },
-        { hi: 'bl br', hot: 'rm rp', go: [['rm', 'msg'], ['rp', 'msg']] },
-        { hi: 'bl', hot: 'rm', note: { bl: ['2 to 7 s', 'sand'] }, go: [['rm', 'req'], ['rm', 'heavy', 1000, 1]] }] }
+        { hi: 'tr', hot: '', note: { tr: ['Apple chip', 'mint'] } },
+        { hi: 'hub tl', hot: 'zr rt', note: { hub: ['Linux, Windows', 'violet'] }, go: [['zr', 'req'], ['rt', 'msg', 1000]] },
+        { hi: 'bl', hot: 'rm', note: { bl: ['2 to 7 s', 'sand'] }, go: [['rm', 'req'], ['rm', 'heavy', 1000, 1]] },
+        { hi: 'br', hot: 'rp', note: { br: ['needs a key', 'danger'] }, go: [['rp', 'req']] }] },
+    { t: 'Dos and don’ts', obj: { hub: ['make doctor', 'form', { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'ok')] }], tr: ZOE, tl: ['A change', 'tool', { mat: 'orange' }], bl: ['git', 'ledger'], br: ['Key file', 'docs'] },
+      links: [ZR, ['ch', 'tl', 'hub'], ['gz', 'hub', 'bl']],
+      label: 'Zoe runs make doctor after each large change. She commits after each lesson, so she can go back. She does not use pip, and she writes no key into a file.',
+      beats: [
+        { hi: 'hub tl', hot: 'ch zr', note: { tl: ['new macOS', 'sand'] }, go: [['ch', 'msg'], ['zr', 'req']] },
+        { hi: 'bl', hot: 'gz', set: { bl: { rows: 5 } }, note: { bl: ['one each lesson', 'mint'] }, go: [['gz', 'write']] },
+        { hi: 'br', hot: '', note: { br: ['never', 'danger'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -118,6 +126,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w00s"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 18.231, "beats": [{"t": 0.5, "d": 3.699, "text": "Zoe starts the course on her Mac, and she sets up four parts."}, {"t": 4.949, "d": 2.672, "text": "The tools and her repo hold the code that she writes."}, {"t": 8.371, "d": 3.93, "text": "A local model answers, and Postgres stores data in a container."}, {"t": 13.051, "d": 3.88, "text": "She needs no account and no API key."}], "rule": ["insight", "No key needed", "Each lab runs on the local model of your own computer, at no cost."]}, {"dur": 14.949, "beats": [{"t": 0.5, "d": 4.315, "text": "Homebrew comes first, because one command of it installs each other tool."}, {"t": 5.565, "d": 2.784, "text": "Then uv gets Python 3.13 for Zoe."}, {"t": 9.099, "d": 4.55, "text": "It keeps the libraries of the project in .venv."}], "rule": ["next", "Rule", "Let uv own Python. Do not use pip install on your computer."]}, {"dur": 18.495, "beats": [{"t": 0.5, "d": 3.562, "text": "All the code of Zoe goes in one folder, her course repo."}, {"t": 4.812, "d": 3.466, "text": "The lock file keeps the exact version of each library."}, {"t": 9.028, "d": 4.918, "text": "Her settings are in .env, and git ignores that file."}, {"t": 14.695, "d": 2.499, "text": "She commits after each lesson, so she can go back."}], "rule": ["tip", "Tip", "Run each lesson file from the top of the repo."]}, {"dur": 16.832, "beats": [{"t": 0.5, "d": 4.108, "text": "The Ollama app runs the model on her Mac, outside the containers."}, {"t": 5.358, "d": 4.054, "text": "So the model can use the GPU, which a container does not get."}, {"t": 10.162, "d": 5.37, "text": "One text of 53,000 tokens took 100 seconds and 2 GB more memory."}], "rule": ["tip", "Tip", "Run ollama ps to see the memory and the context window of a loaded model."]}, {"dur": 17.003, "beats": [{"t": 0.5, "d": 4.162, "text": "Postgres and Phoenix run in containers, and one command starts the two."}, {"t": 5.412, "d": 4.467, "text": "Each port is open only to her own Mac, at 127.0.0.1."}, {"t": 10.628, "d": 5.075, "text": "An app in a container calls the model at host.docker.internal."}], "rule": ["warn", "The trap", "Inside a container, localhost means that container. It does not mean your Mac."]}, {"dur": 18.735, "beats": [{"t": 0.5, "d": 4.053, "text": "Zoe runs make doctor, and it tests each part."}, {"t": 5.303, "d": 3.368, "text": "One line says FAIL, because the Ollama app is not open."}, {"t": 9.421, "d": 3.405, "text": "She opens the app and runs the check again, and all is well."}, {"t": 13.575, "d": 3.86, "text": "If she wants a paid API, the key stays in one Terminal window."}], "rule": ["next", "Rule", "Fix the first FAIL line, then run the check again. Put no key in a file."]}, {"dur": 14.591, "beats": [{"t": 0.5, "d": 4.364, "text": "Without a Mac, Zoe uses the dev container, and it holds her tools."}, {"t": 5.614, "d": 2.786, "text": "It starts the model and Postgres next to her shell."}, {"t": 9.15, "d": 4.141, "text": "Here the model runs on the CPU, so each answer is slower."}], "rule": ["tip", "Tip", "The first start downloads about 12 GB. Start it, and do other work."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w00s"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 19.11, "beats": [{"t": 0.5, "d": 4.637, "text": "Zoe wants to run her first AI program, but her Mac is not ready."}, {"t": 5.887, "d": 4.621, "text": "She sets up four parts: the tools, a folder, a model and a database."}, {"t": 11.258, "d": 3.693, "text": "All of them run on her own Mac, with no account and no key."}, {"t": 15.701, "d": 2.109, "text": "Then one command checks the four parts."}], "rule": ["insight", "No key needed", "Each lab runs on the local model of your own computer, at no cost."]}, {"dur": 12.78, "beats": [{"t": 0.5, "d": 2.88, "text": "Homebrew comes first, because it installs the other tools."}, {"t": 4.13, "d": 3.36, "text": "Then uv gets Python 3.13 for Zoe."}, {"t": 8.24, "d": 3.24, "text": "It keeps the libraries of the project in a private folder."}], "rule": ["next", "Rule", "Let uv own Python. Do not use pip install on your computer."]}, {"dur": 16.654, "beats": [{"t": 0.5, "d": 3.723, "text": "All the code of Zoe goes in one folder, and git keeps its history."}, {"t": 4.973, "d": 3.036, "text": "The lock file keeps the exact version of each library."}, {"t": 8.759, "d": 3.482, "text": "Her settings are in .env, and git ignores that file."}, {"t": 12.992, "d": 2.363, "text": "She commits after each lesson, so she can go back."}], "rule": ["tip", "Tip", "Run each lesson file from the top of the repo."]}, {"dur": 16.832, "beats": [{"t": 0.5, "d": 4.108, "text": "The Ollama app runs the model on her Mac, outside the containers."}, {"t": 5.358, "d": 4.054, "text": "So the model can use the GPU, which a container does not get."}, {"t": 10.162, "d": 5.37, "text": "One text of 53,000 tokens took 100 seconds and 2 GB more memory."}], "rule": ["tip", "Tip", "Run ollama ps to see the memory and the context window of a loaded model."]}, {"dur": 17.003, "beats": [{"t": 0.5, "d": 4.162, "text": "Postgres and Phoenix run in containers, and one command starts the two."}, {"t": 5.412, "d": 4.467, "text": "Each port is open only to her own Mac, at 127.0.0.1."}, {"t": 10.628, "d": 5.075, "text": "An app in a container calls the model at host.docker.internal."}], "rule": ["warn", "The trap", "Inside a container, localhost means that container. It does not mean your Mac."]}, {"dur": 18.086, "beats": [{"t": 0.5, "d": 4.503, "text": "Zoe runs make doctor, and it tests each part."}, {"t": 5.753, "d": 3.238, "text": "One line says FAIL, because the Ollama app is closed."}, {"t": 9.741, "d": 3.5, "text": "She opens the app, and now a second fault shows: no model."}, {"t": 13.991, "d": 2.795, "text": "She downloads the model, and the third run is clean."}], "rule": ["next", "Rule", "Repair the first FAIL line, then run the check again. One fault can hide the next."]}, {"dur": 17.627, "beats": [{"t": 0.5, "d": 2.507, "text": "With an Apple chip, you set up your Mac like Zoe."}, {"t": 3.757, "d": 3.868, "text": "On Linux or Windows, the dev container holds all the tools."}, {"t": 8.376, "d": 3.409, "text": "Its model runs on the CPU, so each answer is slower."}, {"t": 12.535, "d": 3.793, "text": "A paid model needs a key, and the key stays in one Terminal window."}], "rule": ["tip", "Tip", "The first start of the dev container downloads about 12 GB. Do other work."]}, {"dur": 12.907, "beats": [{"t": 0.5, "d": 3.374, "text": "Zoe runs the check again after each large change of her Mac."}, {"t": 4.624, "d": 2.747, "text": "She commits after each lesson, so she can go back."}, {"t": 8.12, "d": 3.486, "text": "She does not use pip, and she writes no key into a file."}], "rule": ["next", "Your next step", "Start the downloads, install the parts in order, and run make doctor."]}]} };
   window.LESSON_STAGE = keep;
 })();
