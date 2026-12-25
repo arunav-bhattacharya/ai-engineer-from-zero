@@ -1,8 +1,8 @@
 /* w08d14: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w08d14 · Harness, loop and graph: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d14.tour.json). The app is the hub, with four arms: the check, Emma, the model, and one place that changes from step to step.
+/* w08d14 · Harness, loop and graph: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w08d14.tour.json). The app is the hub, with four arms: the check, the customer, the model, and one place that changes from step to step.
    Step 4 is a stack of the five layers. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
@@ -44,7 +44,7 @@
     phone: { viewBox: [-180, -186, 360, 370], left: -172, right: 172, edge: [-180, 180], at: { hub: [0, 0], check: [-126, -63], emma: [126, -63], llm: [126, 63], x: [-126, 63] },
       say: { ask: [66, -146, 170, 'br'], bot: [0, -92, 140, 'none'] }, stack: [-4, 92, 25] }
   };
-  var EMMA = ['Person', 'Emma', { role: 'customer', cut: 'long', hair: '#B08A5A', shirt: '#7F9158', skin: 'light', face: 'left' }];
+  var EMMA = ['Person', 'Customer', { role: 'customer', cut: 'crop', hair: '#C3B8A6', shirt: '#6F8F6B', skin: 'light', face: 'left' }];
   var L = [['eh', 'emma', 'hub'], ['hm', 'hub', 'llm'], ['hc', 'hub', 'check'], ['hx', 'x', 'hub', 'end']];
   var objects = function (hub, open, x, llm) { return { hub: ['App', hub], check: ['Gate', 'Check in code', { state: open ? 'open' : 'closed' }], emma: EMMA, llm: llm || ['Model', 'Model'], x: x }; };
   var contract = ['Form', 'Run contract', { rows: ['task', 'checks', 'never', 'limits'].map(function (t) { return { label: t }; }) }];
@@ -66,7 +66,7 @@
       say: [['ask', 'Did my payment go through?', 'ask', 0], ['bot', 'It failed. Pay $41.75 to City Power.', 'bad', 1]],
       n: [['x', 'from Metro Water', 'mint', 1, null, phone ? '' : 'over'], ['check', 'says yes', 'danger', 2]],
       go: [[0, 'eh', 'req'], [1, 'hm', 'poison', 1], [2, 'hc', 'poison'], [2, 'eh', 'poison', 1, 1100]],
-      label: 'Emma asks if her payment went through. The answer says: pay 41.75 dollars to City Power. The bill is from Metro Water, but the check says yes.' }; },
+      label: 'A customer asks if a payment went through. The answer says: pay 41.75 dollars to City Power. The bill is from Metro Water, but the check says yes.' }; },
     function (b, phone) { return {
       o: objects('Bill app', false, contract), l: L, on: [['hx'], ['hx', 'hc'], ['hx']], hi: ['x', 'check', 'hub'],
       n: [['x', 'what done means', 'violet', 0, null, phone ? '' : 'over'], ['check', 'all must pass', 'mint', 1], ['hub', 'at most 3 attempts', 'sand', 2]],
@@ -83,20 +83,25 @@
       n: [['x', 'judged by us', 'mint', 0], ['check', '6 good ones stop', 'sand', 1, 1], ['check', '12 bad ones pass', 'danger', 2]],
       go: [[0, 'hx', 'msg'], [0, 'hc', 'msg', 0, 1100], [1, 'hc', 'back', 1], [2, 'hc', 'poison', 1]],
       label: 'The check gets 40 answers that a person judged. It stops 6 good ones, and it passes 12 bad ones.' }; },
-    function (b) { return {
-      o: objects('Harness', false, ['Docs', '40 answers', { count: 40 }], ['Model', 'Judge', { mat: 'purple' }]), l: L, on: [['hm'], ['hc', 'hm'], ['hx']], hi: ['llm', 'hub', 'x'],
-      n: [['llm', 'reads the sentence', 'violet', 0], ['check', 'reads the fields', 'violet', 0], ['hub', '14 of 20 stopped', 'mint', 1, 1], ['hub', '6 bad ones pass', 'danger', 2], ['x', 'judged by us', 'mint', 2]],
-      go: [[0, 'hx', 'msg'], [0, 'hm', 'msg', 0, 1100], [1, 'hm', 'back', 1], [1, 'hc', 'back', 1], [2, 'hx', 'poison']],
-      label: 'The check in code and the judge, a second model, read the same 40 answers. Together they stop 14 of 20 bad ones, and 6 still pass.' }; }
+    function (b, phone) { return {
+      o: objects('Harness', b === 2, ['Docs', '12 bad answers', { count: 12 }], ['Model', 'Judge', { mat: 'purple' }]), l: L, on: [['hx', 'hc'], ['hc'], ['hm']], hi: [['check', 'x'], 'check', 'llm'],
+      n: [['check', 'reads the facts', 'violet', 0], ['check', '3 of 12 stopped', 'mint', 1, null, 'second'], ['llm', 'reads the rest', 'violet', 2], ['hub', 'some still pass', 'danger', 2]],
+      go: [[0, 'hx', 'msg'], [0, 'hc', 'msg', 0, 1100], [1, 'hc', 'back', 1], [2, 'hm', 'msg'], [2, 'hm', 'back', 1, 1200]],
+      label: 'A second check in code reads the facts in the sentence, and it stops 3 of the 12 bad answers that passed. The judge, a second model, reads the rest, and some still pass.' }; },
+    function (b, phone) { return {
+      o: objects('Harness', false, ['App', 'Next step', { mat: 'green' }]), l: [L[0], L[1], L[2], ['hx', 'hub', 'x', 'end']], on: [['hm'], ['hc', 'hm'], ['hx']], hi: ['hub', 'check', 'x'],
+      n: [['hub', 'tools: a harness', 'mint', 0, 0], ['check', 'repair: a loop', 'violet', 1, 1], ['x', 'waits: a graph', 'sand', 2, null, phone ? '' : 'over']],
+      go: [[0, 'hm', 'msg'], [1, 'hc', 'poison', 1], [1, 'hm', 'poison', 0, 1100], [2, 'hx', 'back']],
+      label: 'Tools need a harness with limits. A fault that the model can repair needs a loop. Steps that wait for each other need a graph.' }; }
   ];
-  var NB = [3, 3, 3, 3, 3, 3];
-  var STEPS = ['Right amount, wrong company', 'Say what done means', 'Harness, loop and graph', 'One layer at a time', 'Two kinds of mistakes', 'Test the judge too']
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var STEPS = ['Right amount, wrong company', 'Say what done means', 'Harness, loop and graph', 'One layer at a time', 'Two kinds of mistakes', 'Read the sentence too', 'When to use which, dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w08d14', title: 'Harness, loop and graph: build an agent in order', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['right answer', '#9fd28f'], ['contract or answers', '#efb041', 1], ['wrong answer', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: draw };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w08d14"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 14.191, "beats": [{"t": 0.5, "d": 3.034, "text": "Emma asks her bill app if her payment went through."}, {"t": 4.284, "d": 3.338, "text": "The answer has the right amount, but it names the wrong company."}, {"t": 8.372, "d": 4.519, "text": "The check in the app says yes, so Emma sees the wrong answer."}], "rule": ["warn", "The trap", "A check sees only what it reads. This one reads the fields, and not the sentence."]}, {"dur": 14.213, "beats": [{"t": 0.5, "d": 3.753, "text": "Before the run, the code reads a contract that says what done means."}, {"t": 5.003, "d": 3.847, "text": "The contract lists the checks that each answer must pass."}, {"t": 9.601, "d": 3.312, "text": "It also says what is forbidden, and when the run must stop."}], "rule": ["insight", "Key idea", "The contract decides when the task is done, and not the model."]}, {"dur": 13.297, "beats": [{"t": 0.5, "d": 2.888, "text": "The harness gives the model its tools and its limits."}, {"t": 4.138, "d": 3.649, "text": "The loop sends a wrong answer back to the model, with the reason."}, {"t": 8.537, "d": 3.46, "text": "The graph puts steps in order, so the next step waits for the result."}], "rule": ["tip", "Start here", "Find the job where a failure lives, and fix it there."]}, {"dur": 14.823, "beats": [{"t": 0.5, "d": 4.664, "text": "Start with one question and its contract, and then add the checks."}, {"t": 5.914, "d": 3.023, "text": "Then comes the loop, and only after it the graph."}, {"t": 9.687, "d": 3.836, "text": "The approval gate is last, because the time of a person is expensive."}], "rule": ["next", "Rule", "Add a new layer only when the layer under it works on real runs."]}, {"dur": 13.875, "beats": [{"t": 0.5, "d": 3.032, "text": "Now the check gets 40 answers that we already judged."}, {"t": 4.282, "d": 3.346, "text": "It stops 6 good answers, only because of their format."}, {"t": 8.378, "d": 4.197, "text": "And 12 bad answers pass, because each one hides its fault in a sentence."}], "rule": ["insight", "Key idea", "Count both mistakes: good answers that stop, and bad answers that pass."]}, {"dur": 15.816, "beats": [{"t": 0.5, "d": 3.494, "text": "So a second model, the judge, reads the full answer."}, {"t": 4.744, "d": 4.524, "text": "The check and the judge together stop 14 of 20 bad answers."}, {"t": 10.019, "d": 4.497, "text": "But 6 bad ones still pass, so test each checker before you trust it."}], "rule": ["next", "Rule", "Judge some answers yourself first. Then measure the checker on them."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w08d14"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 13.75, "beats": [{"t": 0.5, "d": 3.408, "text": "A customer asks the bill app if a payment went through."}, {"t": 4.658, "d": 3.574, "text": "The reply has the right amount, but it names the wrong company."}, {"t": 8.982, "d": 3.468, "text": "The check in the app says yes, so the customer sees it."}], "rule": ["warn", "The trap", "A check sees only what it reads. This one reads the fields, and not the sentence."]}, {"dur": 11.795, "beats": [{"t": 0.5, "d": 2.65, "text": "Before the run, the code loads a contract."}, {"t": 3.9, "d": 2.668, "text": "The contract lists the checks that must pass."}, {"t": 7.318, "d": 3.177, "text": "It also lists what is forbidden, and when the run must stop."}], "rule": ["insight", "Key idea", "The contract decides when the task is done, and not the model."]}, {"dur": 13.297, "beats": [{"t": 0.5, "d": 2.888, "text": "The harness gives the model its tools and its limits."}, {"t": 4.138, "d": 3.649, "text": "The loop sends a wrong answer back to the model, with the reason."}, {"t": 8.537, "d": 3.46, "text": "The graph puts steps in order, so the next step waits for the result."}], "rule": ["tip", "Start here", "Find the part where a failure lives, and fix it there."]}, {"dur": 14.823, "beats": [{"t": 0.5, "d": 4.664, "text": "Start with one question and its contract, and then add the checks."}, {"t": 5.914, "d": 3.023, "text": "Then comes the loop, and only after it the graph."}, {"t": 9.687, "d": 3.836, "text": "The approval gate is last, because the time of a person is expensive."}], "rule": ["next", "Rule", "Add a new layer only when the layer under it works on real runs."]}, {"dur": 14.2, "beats": [{"t": 0.5, "d": 3.551, "text": "Now the check gets 40 answers that we already judged."}, {"t": 4.801, "d": 3.262, "text": "It stops 6 good answers, only because of their format."}, {"t": 8.813, "d": 4.087, "text": "And 12 bad answers pass, because each one hides its fault in the text."}], "rule": ["insight", "Key idea", "Count both mistakes: good answers that stop, and bad answers that pass."]}, {"dur": 15.419, "beats": [{"t": 0.5, "d": 3.724, "text": "A second check in code compares the facts in the sentence with the tools."}, {"t": 4.974, "d": 4.131, "text": "It finds 3 of the 12 hidden faults, with no model."}, {"t": 9.856, "d": 4.263, "text": "The judge, a second model, reads the rest, and it can be wrong too."}], "rule": ["next", "Rule", "Mark some answers yourself first. Then measure each check on them."]}, {"dur": 10.524, "beats": [{"t": 0.5, "d": 2.302, "text": "Tools need a harness, with a limit for each call."}, {"t": 3.552, "d": 2.571, "text": "A fault that the model can repair needs a loop."}, {"t": 6.873, "d": 2.351, "text": "Steps that wait for each other need a graph."}], "rule": ["tip", "Rule", "Add only the part that repairs a fault that you have."]}]} };
   window.LESSON_STAGE = keep;
 })();
