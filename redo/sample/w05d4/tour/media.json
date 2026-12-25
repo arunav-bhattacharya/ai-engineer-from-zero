@@ -4,122 +4,142 @@
  ],
  "steps": [
   {
-   "dur": 14.635,
+   "dur": 17.653,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.612,
-     "text": "Peter looks for a used ladder in a market with a million offers."
+     "d": 4.986,
+     "text": "A customer sends a question to the market app, and the app sends it to Postgres."
     },
     {
-     "t": 4.862,
-     "d": 3.913,
-     "text": "Exact search compares his question with every offer, and it never misses."
+     "t": 6.236,
+     "d": 5.132,
+     "text": "Postgres compares it with every one of the 300,000 offers on the map."
     },
     {
-     "t": 9.525,
-     "d": 3.811,
-     "text": "But that is 768 million multiplications for each question."
+     "t": 12.117,
+     "d": 4.236,
+     "text": "More offers arrive, and each new one is one more comparison."
     }
    ]
   },
   {
-   "dur": 14.855,
+   "dur": 15.523,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.103,
-     "text": "Postgres keeps each offer as one row, with its text and its vector."
+     "d": 3.973,
+     "text": "One offer is one row: its text, its price and its vector."
     },
     {
-     "t": 5.353,
-     "d": 4.628,
-     "text": "A query sorts the rows by distance, and a smaller distance means a closer meaning."
+     "t": 5.223,
+     "d": 5.0,
+     "text": "The app sends the vector of the question, and the operator measures the distance to each row."
     },
     {
-     "t": 10.731,
-     "d": 2.823,
-     "text": "The same query can also keep only the region of Peter."
+     "t": 10.973,
+     "d": 3.25,
+     "text": "The rows with the smallest distance go back to the app."
     }
    ]
   },
   {
-   "dur": 15.089,
+   "dur": 14.82,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.548,
-     "text": "An index links each offer to a few offers that are similar to it."
+     "d": 3.95,
+     "text": "Peter adds an index, and lines appear between offers that are close."
     },
     {
-     "t": 4.798,
-     "d": 4.043,
-     "text": "The search starts at one offer, and goes to the neighbor that is closer."
+     "t": 5.2,
+     "d": 4.01,
+     "text": "The question enters at one offer, and moves along a line to a closer one."
     },
     {
-     "t": 9.591,
-     "d": 4.198,
-     "text": "When no neighbor is closer, it stops, after only a few comparisons."
+     "t": 9.961,
+     "d": 3.559,
+     "text": "The last offer has no closer neighbor, so its row goes back."
     }
    ]
   },
   {
-   "dur": 14.614,
+   "dur": 14.865,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.792,
-     "text": "The best ladder is in another place, and no error comes."
+     "d": 4.967,
+     "text": "The best ladder is in another corner of the map, and the walk never came near it."
     },
     {
-     "t": 5.042,
-     "d": 3.476,
-     "text": "With more candidates, the search finds it, but it takes more time."
+     "t": 6.217,
+     "d": 4.519,
+     "text": "Peter gives the search a longer list of candidates, so it walks more lines."
     },
     {
-     "t": 9.268,
-     "d": 4.046,
-     "text": "Then a filter keeps one region, and only about 4 of 40 candidates are left."
+     "t": 11.486,
+     "d": 2.079,
+     "text": "Now the walk gets to the best ladder too."
     }
    ]
   },
   {
-   "dur": 14.235,
+   "dur": 15.971,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.202,
-     "text": "An index helps Peter only if the query really uses it."
+     "d": 5.002,
+     "text": "A teammate asks with another distance, and the lines of the index are of no use."
     },
     {
-     "t": 4.452,
-     "d": 4.043,
-     "text": "With another distance than the index, Postgres reads every row."
+     "t": 6.252,
+     "d": 3.307,
+     "text": "The plan shows it: Postgres scans everything and sorts."
     },
     {
-     "t": 9.245,
-     "d": 3.691,
-     "text": "So read the query plan, and compare the rows with exact search."
+     "t": 10.31,
+     "d": 4.361,
+     "text": "With a filter on one region, only about 4 of 40 candidates stay on the map."
     }
    ]
   },
   {
-   "dur": 17.391,
+   "dur": 18.512,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.711,
-     "text": "The market can also run on Oracle, with the same kind of query."
+     "d": 4.187,
+     "text": "Another team has its offers in Oracle, with a vector column of its own type."
     },
     {
-     "t": 4.961,
-     "d": 4.816,
-     "text": "But its fast index lives in a memory pool, and that pool starts at zero."
+     "t": 5.437,
+     "d": 6.705,
+     "text": "Its HNSW index lives in a memory pool, and a new database has a pool of size zero."
     },
     {
-     "t": 10.527,
-     "d": 5.565,
-     "text": "With another distance than the index, Oracle also reads every row, with no error."
+     "t": 12.892,
+     "d": 4.32,
+     "text": "A database administrator gives the pool some memory, and then the index can be built."
+    }
+   ]
+  },
+  {
+   "dur": 13.865,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.974,
+     "text": "A small table needs no lines: Postgres reads all of it at once."
+    },
+    {
+     "t": 5.224,
+     "d": 2.701,
+     "text": "A large table with a slow plan gets the index."
+    },
+    {
+     "t": 8.675,
+     "d": 3.89,
+     "text": "And after each change, Peter runs his twenty questions again."
     }
    ]
   }

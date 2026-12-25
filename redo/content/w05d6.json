@@ -2,7 +2,7 @@
  "id": "w05d6",
  "title": "Build: first RAG bot, part 1",
  "minutes": 45,
- "goal": "By the end, you can turn a folder of markdown docs into a saved vector index, and search it from the command line.",
+ "goal": "By the end, you can turn a folder of help pages into a saved index, search it from the command line, and keep it up to date.",
  "guess": {
   "q": "You build the index with Ollama embeddings. Later, you set `LLM_PROVIDER=openai` to try a GPT model for chat. Suppose that search embeds questions with the provider that `LLM_PROVIDER` names. What happens?",
   "options": [
@@ -34,9 +34,14 @@
  ],
  "sections": [
   {
-   "h": "Seven pages to search",
-   "q": "Nina asks about a late fee. What can the bot search?",
-   "next": "How do seven pages become an index?",
+   "h": "The bot searches a copy",
+   "q": "Why does a help bot need its own copy of your pages?",
+   "body": "A keyword search misses the answer when the customer uses other words. For the question \"Can you waive my late fee?\", the best chunk gets a score of 0.82, and `grep` with the same words finds nothing. For an exact error code or an order number, `grep` is still the better tool.\n\nIn this lesson, you build the copy that makes this possible: the index. You write three files:\n\n| File | Its job |\n|---|---|\n| `rag/make_docs.py` | Writes 7 short help pages of a fake company into `rag/docs/` |\n| `rag/ingest.py` | Turns the pages into an index in `rag/index/` |\n| `rag/retrieve.py` | Returns the best chunks for a question, with their scores |\n\nSet up like this:\n\n1. Put `rag/` at the repo root, next to `llm.py` (w03d1).\n2. Start each file from the repo root with `uv run python -m rag.<name>`. With `-m`, Python also finds `llm.py`.\n3. Run `ollama list`, and look for `nomic-embed-text`. You got it in the setup lesson (w00s).\n\nKeep the file names. The Better RAG section, the Evals section and the capstone build on them.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.97",
    "refs": [
     {
      "title": "RAG, LangChain4j docs",
@@ -59,17 +64,28 @@
     ],
     "expect": "`Wrote 7 docs to .../rag/docs`, and seven names, from `autopay.md` to `security.md`. The checker reports 7 docs of 63 to 89 words. It finds no duplicates, footers, tables or old versions: a clean set to index."
    },
-   "body": "A folder of pages is not enough for a search. Nina needs one sentence from one page, and the bot must find it. In w05d5, retrieval was a sort over scored chunks. The bot has no chunks and no scores yet.\n\nIn this lesson, you build two programs. Ingest is the offline job that turns the docs into a saved index. The other program searches that index. In w05d7, you add the prompt and the answer.\n\nThe Better RAG section, the Evals section and the capstone build on these files, so keep the names exactly:\n\n- `rag/make_docs.py` writes 7 short help docs for Acme BillPay, a fake product, into `rag/docs/`.\n- `rag/ingest.py` turns those docs into a saved index in `rag/index/`.\n- `rag/retrieve.py` embeds a question, and returns the top-k chunks with their scores.\n\nSet up like this:\n\n1. Put `rag/` at the repo root, next to the `llm.py` that you built in w03d1.\n2. Run every file from the repo root with `uv run python -m rag.<name>`. The `-m` flag puts the current folder on the import path of Python, so `from llm import embed` finds `llm.py`.\n3. Check that `nomic-embed-text` is present. The setup lesson, w00s, pulled it. numpy is already in the starter project.\n\nIngest is only as good as the folder that it reads. So look at the docs first, and index them after that.",
-   "steps": [
-    1,
-    4
-   ],
-   "still": "3.5"
+   "next": "What must happen before the first question, and what after it?"
   },
   {
-   "h": "Ingest writes the index",
-   "q": "How do seven pages become an index?",
-   "next": "How does the search know which model made the vectors?",
+   "h": "Two programs, two moments",
+   "q": "What must happen before the first question, and what after it?",
+   "body": "Ingest is a batch job. The search is part of a request. So they have different limits:\n\n| | `ingest.py` | `retrieve.py` |\n|---|---|---|\n| When | One time, and after each edit | At each question |\n| Calls to the model | 1 request with 27 texts | 1 request with 1 text |\n| If it fails | Run it again | The customer waits |\n\nDo not start ingest inside a request. With ten thousand pages, it can take many minutes.\n\n`retrieve.py` loads the three files one time, when Python imports it. So a program that runs all day does not see a new index until you start it again. The commands in this lesson start new each time.",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.97",
+   "next": "What does ingest do with one page?"
+  },
+  {
+   "h": "Ingest: cut, embed, save",
+   "q": "What does ingest do with one page?",
+   "body": "It does five steps for each page:\n\n1. Cut the page at each `##` heading. The function is `chunk_markdown()`.\n2. Cut a section over 800 characters again, into pieces with 100 characters of overlap. The 7 pages have no such section.\n3. Put a header line in front, for example `Late fees > Fee amount`.\n4. Send up to 32 texts in one request. Each text starts with `search_document: `, because `nomic-embed-text` needs this prefix (w05d3).\n5. Make each vector length 1. Then the search is one dot product.\n\nThen it saves three files:\n\n| File | What it holds | Size |\n|---|---|---|\n| `vectors.npy` | One row of 768 numbers for each chunk | 83,072 bytes |\n| `chunks.json` | The id, the source, the heading and the text | 6,247 bytes |\n| `meta.json` | The model, the prefixes, the vector size | 167 bytes |\n\nThe search multiplies two rows, number by number, and adds the results. A small example with two numbers for each text:\n\n| Text | Its numbers | With the question (0.8, 0.6) |\n|---|---|---|\n| Late fees > Courtesy waiver | (0.6, 0.8) | 0.8 × 0.6 + 0.6 × 0.8 = 0.96 |\n| Adding a bank account | (1.0, 0.0) | 0.8 × 1.0 + 0.6 × 0.0 = 0.80 |\n\nThe higher sum is the better match. The real rows have 768 numbers.\n\nA chunk id is the file name and a position, such as `late-fees.md#2`. If you add a section in the middle of a page, the later ids of this page change.",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "8.97",
    "refs": [
     {
      "title": "Embeddings, Ollama docs",
@@ -97,17 +113,55 @@
      "run": ""
     }
    },
-   "body": "Ingest does the slow work one time, before Nina asks. `ingest.py` does these steps, in this order:\n\n1. Read each `.md` file in `rag/docs/`.\n2. Cut it at every `##` heading, one chunk per section.\n3. Split each section over 800 characters, about 200 tokens, into pieces with 100 characters of overlap.\n4. Start the text of each chunk with a header: \"Doc title > Heading\".\n5. Add the `search_document: ` prefix that `nomic-embed-text` expects.\n6. Embed in batches of 32 texts per request. The 27 chunks go in one request, instead of 27.\n7. Normalize every vector to length 1, so that search is one dot product.\n8. Save the three index files.\n\nThe saved index has these files:\n\n| File | What it holds |\n|---|---|\n| `vectors.npy` | One row per chunk, in the file format of numpy for an array |\n| `chunks.json` | The chunk id, such as `late-fees.md#2` (the file name plus its position), the text, and where it came from |\n| `meta.json` | The settings |\n\nThe rows of `vectors.npy` and the items of `chunks.json` are in the same order, so row 5 belongs to item 5. That is how a score finds its text.",
-   "steps": [
-    5,
-    6
-   ],
-   "still": "6.8"
+   "next": "The index is on the disk. How do you find the right chunk?"
   },
   {
-   "h": "One file names the model",
-   "q": "How does the search know which model made the vectors?",
-   "next": "How does the bot find the right chunk for Nina?",
+   "h": "Search, and set a minimum",
+   "q": "The index is on the disk. How do you find the right chunk?",
+   "body": "Embed the question with the prefix `search_query: `, and multiply: `scores = VECTORS @ q`. Then sort, keep the top 4 (`TOP_K`), and drop each one below `MIN_SCORE`. So the list can have four chunks, fewer, or none. Your code must expect an empty list.\n\nThe hard part is `MIN_SCORE`. These are the best scores of eight real questions on the test Mac:\n\n| Question | Best score | Is the answer in the pages? |\n|---|---|---|\n| How much is the late fee? | 0.90 | Yes |\n| When does AutoPay run? | 0.82 | Yes |\n| Can you waive my late fee? | 0.82 | Yes |\n| How do I pay with a card? | 0.75 | Yes |\n| Is my password safe? | 0.59 | Only near it |\n| How do I bake bread? | 0.52 | No |\n| What is the capital of France? | 0.46 | No |\n| Who won the 1998 World Cup? | 0.41 | No |\n\nWith the first guess of 0.5, the bread question passes. With 0.55, it does not. Eight questions are still few: use 20 or more of your own.\n\nThe password question shows the limit of a score. Its best chunk is about suspicious payments, and it does not say if a password is safe. So the prompt in w05d7 must also let the model say \"I do not know\".",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.97",
+   "refs": [
+    {
+     "title": "Embeddings similarity threshold, S Anand",
+     "url": "https://www.s-anand.net/blog/embeddings-similarity-threshold/",
+     "kind": "read"
+    },
+    {
+     "title": "RAG, LangChain4j docs",
+     "url": "https://docs.langchain4j.dev/tutorials/rag",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look at what search returns",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m rag.retrieve \"Can you waive my late fee?\"`.",
+     "Look at the same hits as Python data, with the line below."
+    ],
+    "expect": "Four scored lines marked `keep` or `drop`, with `late-fees.md > Courtesy waiver` near the top. The second line prints how many hits passed `MIN_SCORE`, and the keys of one hit: `['heading', 'id', 'score', 'source', 'text']`. An `IndexError` means that no hit passed `MIN_SCORE`. The task tunes it.",
+    "code": {
+     "lang": "bash",
+     "title": "one hit as data",
+     "src": "uv run python -c \"from rag.retrieve import retrieve; hits = retrieve('Can you waive my late fee?'); print(len(hits), sorted(hits[0]))\"\n",
+     "run": ""
+    }
+   },
+   "next": "What if another model reads the question?"
+  },
+  {
+   "h": "One model for both",
+   "q": "What if another model reads the question?",
+   "body": "Then the scores are wrong, and often you see no error. Two kinds of change can cause it:\n\n| Change | What you see |\n|---|---|\n| A model with another vector size | `ValueError`, from the check in `retrieve()` |\n| A model with the same size | No error, and scores with no meaning |\n| The same model, but no prefix `search_query: ` | No error, and other scores: 0.54 and not 0.59 for the password question |\n\nWith a minimum of 0.55, the missing prefix makes the bot lose its answer.\n\n`retrieve.py` protects you from all three. It reads the provider and the query prefix from `meta.json`, and not from the environment. So a change of `LLM_PROVIDER` for the chat model does not touch the search.\n\nOne gap stays: `meta.json` has the name of the model, and not its version. If you pull a new version of a model, build the index again.",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "Embeddings, Ollama docs",
@@ -137,55 +191,44 @@
      "run": ""
     }
    },
-   "body": "The search reads the name of the model from `meta.json`. Without this file, you can mix up two models, and no error comes. Two models can both return 768 numbers. But each model lays out meaning its own way, so the scores are noise (w05d3). This silent mix-up is the worst bug in a RAG bot.\n\nSo ingest writes down what built the index:\n\n- the embedding provider and the model name\n- the vector size\n- the document prefix and the query prefix\n- the number of chunks\n\n`retrieve.py` reads the provider and the query prefix from this file. It also checks that each question vector has the same size as the index. If the sizes differ, it stops with a clear error that tells you to rebuild.\n\n**Read the model and the prefixes from the index, never from the environment.**",
-   "steps": [
-    7,
-    10
-   ],
-   "still": "9.5"
+   "next": "Your pages change every week. How does the index stay correct?"
   },
   {
-   "h": "Search on each question",
-   "q": "How does the bot find the right chunk for Nina?",
-   "next": "Is a plain file enough, or do you need a database?",
-   "refs": [
-    {
-     "title": "Embeddings similarity threshold, S Anand",
-     "url": "https://www.s-anand.net/blog/embeddings-similarity-threshold/",
-     "kind": "read"
-    },
-    {
-     "title": "RAG, LangChain4j docs",
-     "url": "https://docs.langchain4j.dev/tutorials/rag",
-     "kind": "docs"
-    }
+   "h": "Build again after each change",
+   "q": "Your pages change every week. How does the index stay correct?",
+   "body": "Let a machine do it. This workflow starts ingest when a help page changes on `main`:\n\n```yaml\n# .github/workflows/index.yml\non:\n  push:\n    branches: [main]\n    paths: [\"rag/docs/**\"]\njobs:\n  index:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: astral-sh/setup-uv@v6\n      - run: uv run python -m rag.ingest\n```\n\nThis is a sketch. You must add two things: a server with the embedding model that GitHub can reach, and a step that copies `rag/index/` to your app and starts the app again. If you leave out the restart, the bot keeps the old fee in memory.\n\nA full build is simple, and for 27 chunks it is fast. It also removes the chunks of pages that you deleted. For a large set, build only the changed pages: delete the rows of one `source`, and insert the new ones.",
+   "steps": [
+    13,
+    13
    ],
+   "still": "13.97",
    "try": {
-    "title": "Look at what search returns",
-    "minutes": 3,
+    "title": "Make the index old, then repair it",
+    "minutes": 4,
     "steps": [
-     "Run `uv run python -m rag.retrieve \"Can you waive my late fee?\"`.",
-     "Look at the same hits as Python data, with the line below."
+     "Change `$30` to `$25` in `rag/docs/late-fees.md`.",
+     "Run the first line below, and read the text of the best chunk.",
+     "Run ingest again, and then the first line again."
     ],
-    "expect": "Four scored lines marked `keep` or `drop`, with `late-fees.md > Courtesy waiver` near the top. The second line prints how many hits passed `MIN_SCORE`, and the keys of one hit: `['heading', 'id', 'score', 'source', 'text']`. An `IndexError` means that no hit passed `MIN_SCORE`. The task tunes it.",
+    "expect": "Before the rebuild, the best chunk still has `The late fee is $30.`, with a score of about 0.90. After it, the text has `$25`. To get the old page back, run `rag.make_docs` and ingest again.",
     "code": {
      "lang": "bash",
-     "title": "one hit as data",
-     "src": "uv run python -c \"from rag.retrieve import retrieve; hits = retrieve('Can you waive my late fee?'); print(len(hits), sorted(hits[0]))\"\n",
+     "title": "the text of the best chunk",
+     "src": "uv run python -c \"from rag.retrieve import retrieve; h = retrieve('How much is the late fee?')[0]; print(round(h['score'], 3), h['text'])\"\nuv run python -m rag.ingest\n",
      "run": ""
     }
    },
-   "body": "The bot gives every chunk a score for the question of Nina, and it keeps the best ones. `retrieve.py` loads the index once, when Python imports it. For each question, it runs the steps from w05d5:\n\n1. Embed the question with the model and the query prefix of the index.\n2. Normalize it.\n3. Score every chunk with `VECTORS @ q`, one dot product per row.\n4. Keep the top 4, then drop each hit below `MIN_SCORE`.\n\nA hit is a chunk that made the cut. Each hit is one plain dict with the id, the source, the heading, the text and the score. The prompt of w05d7 needs nothing more.\n\n`MIN_SCORE` starts at 0.5, which is only a guess for `nomic-embed-text`. Tune it in the task: ask on-topic and off-topic questions, note the best score of each one, and set the cut between the two groups.",
-   "steps": [
-    11,
-    12
-   ],
-   "still": "11.6"
+   "next": "Do you need all this for each app?"
   },
   {
-   "h": "A file is enough here",
-   "q": "Is a plain file enough, or do you need a database?",
-   "next": "The bot now finds the page about the waiver, but it has no words for Nina. In w05d7, it reads the chunks and writes the answer, with its source.",
+   "h": "File, database, or no index",
+   "q": "Do you need all this for each app?",
+   "body": "Not always. Count your text first, for example with `wc -w rag/docs/*.md`. The 7 pages have 570 words.\n\n| Your text | Use |\n|---|---|\n| Some pages that fit into one prompt | No index. Send all the text |\n| Up to some thousand chunks, one program | Three files, as here |\n| Many writers, filters for each user, or a million chunks | pgvector or Oracle (w05d4) |\n\n[Max Woolf makes the same case](https://minimaxir.com/2025/02/embeddings-parquet/) for files with small sets.\n\nThe rest of the bot calls only `retrieve(question)`. If you move to a database, you change `ingest.py` and `retrieve.py`. The prompt and the app stay the same.\n\n**The index is a copy: build it with one model, and build it again after each edit.**",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "16.97",
    "refs": [
     {
      "title": "The Best Way to Use Text Embeddings Portably is With Parquet and Polars, Max Woolf",
@@ -199,10 +242,10 @@
     }
    ],
    "try": {
-    "title": "Time the search and size the index",
+    "title": "Time the comparison, and size the index",
     "minutes": 2,
     "steps": [
-     "Time one search over every chunk with the first line below.",
+     "Time the comparison with all 27 rows, with the first line below. The call to the model is not in this number.",
      "Check the size of the saved index with the second line."
     ],
     "expect": "A few microseconds per loop (2 usec on our test machine), and about 100K on disk. At this size, a database server has nothing to speed up.",
@@ -213,15 +256,10 @@
      "run": ""
     }
    },
-   "body": "A numpy file is enough for seven docs. They make 27 chunks: 27 × 768 numbers × 4 bytes is about 83 KB. A numpy matrix searches them exactly in microseconds, and there is no server to run. [Max Woolf makes the same case](https://minimaxir.com/2025/02/embeddings-parquet/) for small sets of embeddings.\n\nThe `retrieve()` function hides the storage. A move to pgvector or Oracle later changes that one file, and nothing that calls it. The lesson w05d4 showed both databases.\n\nThe index is a snapshot of the docs, and `retrieve.py` never reads the docs themselves. If you change the late fee in a doc, the bot still finds the old text. A rebuild is cheap: delete `rag/index/`, and run ingest again.\n\n**Run ingest again after every doc edit.**",
-   "steps": [
-    13,
-    16
-   ],
-   "still": "14.7"
+   "next": "The bot finds the text now, but it has no answer in words. In w05d7, a model reads the chunks and writes the answer, with its source."
   }
  ],
- "analogy": "Ingest is the index at the back of a book, written before anyone reads the book: slow, careful work, done once. Retrieval is a reader who looks something up in that index, and turns straight to the right pages. The picture stops in one place. A book index matches exact words, and retrieval matches meaning, so it can also bring back a page that only sounds related.",
+ "analogy": "Ingest is the person who writes the list at the back of a health book. Daniel has a cough, and the list sends him to the right page:\n\n- The book is your folder of help pages.\n- The list is the index. Somebody made it before he needed it.\n- A new edition moves the pages. So an old list sends him to the wrong page, with no warning.\n\nThe analogy fails in one place. The list matches words, and the index matches meaning. So the search can also bring back a page that only sounds related.",
  "diagram": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"ingest.py chunks, embeds and normalizes docs into an index; retrieve.py embeds a question and scores it against the index\"><text class=\"ts\" x=\"8\" y=\"22\" font-size=\"11\" text-anchor=\"start\">ingest.py (once)</text><rect class=\"bx\" x=\"8\" y=\"32\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">docs/*.md</text><line class=\"ln\" x1=\"106\" y1=\"54\" x2=\"118\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"122\" y=\"32\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Chunk</text><line class=\"ln\" x1=\"196\" y1=\"54\" x2=\"208\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"212\" y=\"32\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"248\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Embed</text><line class=\"ln\" x1=\"286\" y1=\"54\" x2=\"298\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"302\" y=\"32\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"354\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">Normalize</text><line class=\"ln\" x1=\"408\" y1=\"54\" x2=\"420\" y2=\"54\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"424\" y=\"32\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"468\" y=\"59\" font-size=\"13\" text-anchor=\"middle\">index/</text><text class=\"ts\" x=\"8\" y=\"122\" font-size=\"11\" text-anchor=\"start\">retrieve.py (per question)</text><rect class=\"bx\" x=\"8\" y=\"132\" width=\"96\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"106\" y1=\"154\" x2=\"118\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"122\" y=\"132\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"182\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Embed query</text><line class=\"ln\" x1=\"244\" y1=\"154\" x2=\"256\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"260\" y=\"132\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"320\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Dot product</text><line class=\"ln\" x1=\"382\" y1=\"154\" x2=\"420\" y2=\"154\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"424\" y=\"132\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"468\" y=\"159\" font-size=\"13\" text-anchor=\"middle\">Top k</text><line class=\"lnd\" x1=\"440\" y1=\"78\" x2=\"352\" y2=\"128\" marker-end=\"url(#ar)\"/></svg>",
  "diagram_caption": "`ingest.py` builds the index once. `retrieve.py` embeds each question, and scores it against the saved vectors.",
  "worked": {
@@ -244,7 +282,7 @@
     "say": "The model returns 768 numbers. Ingest divides them by their length, and the result becomes row 14 of `vectors.npy`. Row 14 lines up with item 14 in `chunks.json`, because ingest reads the files in sorted order."
    },
    {
-    "say": "At search time, \"Can you waive my late fee?\" gets the `search_query: ` prefix, and retrieve normalizes it. We expect its dot product with row 14 to be among the highest, so this chunk comes back near the top."
+    "say": "At search time, \"Can you waive my late fee?\" gets the `search_query: ` prefix, and retrieve makes its length 1. On the test Mac, the dot product with row 14 is 0.818. It is the highest of the 27, so this chunk comes first."
    }
   ]
  },
@@ -296,11 +334,11 @@
   "answer": "Ingest cuts each doc at its headings, and starts every chunk with a title and heading line. It embeds the chunks in batches, and saves the normalized vectors next to the chunk texts. It also writes a `meta.json` that records the model and its prefixes. Retrieve reads the model and the query prefix from `meta.json`, so it always embeds questions the same way as the chunks. It also checks the vector size, and stops with an error on a mismatch."
  },
  "recap": [
-  "Ingest is offline: load, chunk by heading, add a header and a prefix, embed, normalize, save.",
+  "Ingest runs before the questions: cut at headings, add a header, embed, save.",
   "The index is three files: `vectors.npy`, `chunks.json` and `meta.json`.",
-  "`meta.json` pins the embedding model and the prefixes, and retrieve reads them from there.",
-  "Retrieve: embed the question, take the dot product, keep the top 4, then apply the `MIN_SCORE` cut.",
-  "Numpy plus JSON is enough for a small doc set, and easy to rebuild."
+  "The search reads the model from `meta.json`, so both sides use the same one.",
+  "Set `MIN_SCORE` from your own questions, with and without an answer in the pages.",
+  "The index is a copy. Build it again after each edit."
  ],
  "check": [
   {
@@ -376,66 +414,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "What the seven help pages look like",
-   "How ingest builds the index",
-   "Why one file names the model",
-   "How the search keeps the best four chunks",
-   "Why a file is enough here"
+   "Why the bot can give an old answer",
+   "Which work comes before the questions",
+   "How a page becomes three files",
+   "How to set a minimum score",
+   "Why both sides need the same model",
+   "How the index stays up to date",
+   "When a file is enough"
   ],
   "steps": [
    {
-    "t": "Seven pages to search",
+    "t": "The bot searches a copy",
     "sec": 0,
-    "b": "Nina asks the help bot: can you waive my late fee? Seven short help pages are in a folder, and one of them has the answer. But the bot has no index yet, so it cannot search the pages.",
+    "b": "A customer asks the help bot about the late fee. The bot looks into the index, and not into the help pages. The page has the new fee, but the index has the old one.",
     "c": [
-     "tip",
-     "Tip",
-     "Look at the pages before you index them. The index is only as good as the folder."
+     "warn",
+     "The trap",
+     "The bot sounds sure, also when its copy is old."
     ]
    },
    {
-    "t": "Ingest writes the index",
+    "t": "Two programs, two moments",
     "sec": 1,
-    "b": "A job called ingest cuts the pages at their headings, into 27 chunks. An embedding model turns each chunk into a row of 768 numbers. Ingest saves all the rows one time, before Nina asks.",
+    "b": "Before the first question, ingest reads the pages and fills the index. Later, a customer asks, and the search looks only into the index.",
     "c": [
      "insight",
      "Key idea",
-     "Rows and texts are in the same order, so a score finds its text."
+     "The slow work comes first, so the search is fast."
     ]
    },
    {
-    "t": "One file names the model",
+    "t": "Ingest: cut, embed, save",
     "sec": 2,
-    "b": "Next to the rows, ingest saves a small file with the name of the model. If a different model reads the question, no error comes, but the scores are noise. So the search takes the model from this file, and the scores are true.",
+    "b": "Ingest takes a page and cuts it at its headings. A small model turns each piece into numbers. The numbers, the texts and the settings go to the disk.",
+    "c": [
+     "tip",
+     "Tip",
+     "Read five pieces yourself. Each one must make sense alone."
+    ]
+   },
+   {
+    "t": "Search, and set a minimum",
+    "sec": 3,
+    "b": "The question becomes numbers too, and the search compares them with each row. The best four come back, each with a score. A question about bread gets a low score, so the bot says that it does not know.",
     "c": [
      "next",
      "Rule",
-     "Read the model from the index, never from the environment."
+     "Set the limit with questions of your own."
     ]
    },
    {
-    "t": "Search on each question",
-    "sec": 3,
-    "b": "Now Nina asks again, and the same model turns her question into numbers. The bot compares them with all 27 rows, and each row gets a score. It keeps the best four, and it drops each one below the minimum score. The chunk about the courtesy waiver is one of them.",
+    "t": "One model for both",
+    "sec": 4,
+    "b": "Ingest writes the name of its model next to the numbers. The search reads this name, and it uses the same model. A different model gives scores that mean nothing.",
     "c": [
      "warn",
      "Watch for",
-     "The first minimum score is only a guess. Tune it with your own questions."
+     "Two models can give rows of the same length. Then no error comes."
     ]
    },
    {
-    "t": "A file is enough here",
-    "sec": 4,
-    "b": "All the rows are about 83 KB, and one search takes microseconds. A database has nothing to speed up here, so it can wait. But the index is a copy, and after an edit it still has the old text. So run ingest again after every edit of a page.",
+    "t": "Build again after each change",
+    "sec": 5,
+    "b": "Daniel changes the fee on a help page, and he pushes it to GitHub. GitHub starts ingest, and the index gets the new text. The next customer hears the new fee.",
     "c": [
      "next",
      "Rule",
-     "Run ingest again after every edit of a page."
+     "A machine must build the index again, because people forget it."
+    ]
+   },
+   {
+    "t": "File, database, or no index",
+    "sec": 6,
+    "b": "For a few pages, send all the text with the question. For some hundred pages, three files on the disk are enough. For a million pieces, or many writers, take a database.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start with the files. You can move to a database later."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Nina asks the help bot of Acme BillPay: \"Can you waive my late fee?\" One of seven help pages has the answer. But the bot has no index yet, so it cannot search them.",
+ "lead": "You change the late fee on your help page to $25. A customer asks your help bot, and it says $30. No error comes. The bot searches a copy of your pages, and nobody made this copy again.",
  "video": "w05d6-concept"
 }

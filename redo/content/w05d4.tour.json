@@ -3,119 +3,138 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d4.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Compare with all of them",
+   "title": "The slow search",
    "beats": [
     {
-     "text": "Peter looks for a used ladder in a market with a million offers."
+     "text": "A customer sends a question to the market app, and the app sends it to Postgres."
     },
     {
-     "text": "Exact search compares his question with every offer, and it never misses."
+     "text": "Postgres compares it with every one of the 300,000 offers on the map.",
+     "say": "Postgres compares it with every one of the three hundred thousand offers on the map."
     },
     {
-     "text": "But that is 768 million multiplications for each question.",
-     "say": "But that is seven hundred sixty-eight million multiplications for each question."
+     "text": "More offers arrive, and each new one is one more comparison."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "With some thousand texts, exact search is fast enough, and it misses nothing."
+    "The time of an exact search grows in step with the table."
    ]
   },
   {
-   "title": "Vectors in a normal table",
+   "title": "Close in numbers",
    "beats": [
     {
-     "text": "Postgres keeps each offer as one row, with its text and its vector."
+     "text": "One offer is one row: its text, its price and its vector."
     },
     {
-     "text": "A query sorts the rows by distance, and a smaller distance means a closer meaning."
+     "text": "The app sends the vector of the question, and the operator measures the distance to each row."
     },
     {
-     "text": "The same query can also keep only the region of Peter."
+     "text": "The rows with the smallest distance go back to the app."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Start with the database that you already run."
+    "A smaller distance means a closer meaning."
    ]
   },
   {
-   "title": "Follow the neighbors",
+   "title": "From neighbor to neighbor",
    "beats": [
     {
-     "text": "An index links each offer to a few offers that are similar to it."
+     "text": "Peter adds an index, and lines appear between offers that are close."
     },
     {
-     "text": "The search starts at one offer, and goes to the neighbor that is closer."
+     "text": "The question enters at one offer, and moves along a line to a closer one."
     },
     {
-     "text": "When no neighbor is closer, it stops, after only a few comparisons."
+     "text": "The last offer has no closer neighbor, so its row goes back."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The index is fast, because it skips most of the rows."
+    "The index is fast, because most rows are never read."
    ]
   },
   {
-   "title": "Fast, but it can miss",
+   "title": "Count what it misses",
    "beats": [
     {
-     "text": "The best ladder is in another place, and no error comes."
+     "text": "The best ladder is in another corner of the map, and the walk never came near it."
     },
     {
-     "text": "With more candidates, the search finds it, but it takes more time."
+     "text": "Peter gives the search a longer list of candidates, so it walks more lines."
     },
     {
-     "text": "Then a filter keeps one region, and only about 4 of 40 candidates are left.",
-     "say": "Then a filter keeps one region, and only about four of forty candidates are left."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Watch out",
-    "Check the row count of every filtered vector search."
-   ]
-  },
-  {
-   "title": "Prove that it is used",
-   "beats": [
-    {
-     "text": "An index helps Peter only if the query really uses it."
-    },
-    {
-     "text": "With another distance than the index, Postgres reads every row."
-    },
-    {
-     "text": "So read the query plan, and compare the rows with exact search."
+     "text": "Now the walk gets to the best ladder too."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Order by the matching distance operator, ascending, with a LIMIT."
+    "Compare the index with exact search on real questions."
+   ]
+  },
+  {
+   "title": "Two mistakes with no error",
+   "beats": [
+    {
+     "text": "A teammate asks with another distance, and the lines of the index are of no use."
+    },
+    {
+     "text": "The plan shows it: Postgres scans everything and sorts."
+    },
+    {
+     "text": "With a filter on one region, only about 4 of 40 candidates stay on the map.",
+     "say": "With a filter on one region, only about four of forty candidates stay on the map."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Read the plan, and count the rows that come back."
    ]
   },
   {
    "title": "The same search in Oracle",
    "beats": [
     {
-     "text": "The market can also run on Oracle, with the same kind of query."
+     "text": "Another team has its offers in Oracle, with a vector column of its own type."
     },
     {
-     "text": "But its fast index lives in a memory pool, and that pool starts at zero."
+     "text": "Its HNSW index lives in a memory pool, and a new database has a pool of size zero."
     },
     {
-     "text": "With another distance than the index, Oracle also reads every row, with no error."
+     "text": "A database administrator gives the pool some memory, and then the index can be built."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Size the vector pool first, and look for the index in the plan."
+    "Size the vector pool before you create the index."
+   ]
+  },
+  {
+   "title": "When to use an index",
+   "beats": [
+    {
+     "text": "A small table needs no lines: Postgres reads all of it at once."
+    },
+    {
+     "text": "A large table with a slow plan gets the index."
+    },
+    {
+     "text": "And after each change, Peter runs his twenty questions again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First the plan, then the index, then the count."
    ]
   }
  ]

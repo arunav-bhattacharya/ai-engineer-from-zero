@@ -4,112 +4,137 @@
  ],
  "steps": [
   {
-   "dur": 13.242,
+   "dur": 14.128,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.172,
-     "text": "Nina asks the help bot: can you waive my late fee?"
+     "d": 2.885,
+     "text": "A customer asks the help bot about the late fee."
     },
     {
-     "t": 4.422,
-     "d": 3.686,
-     "text": "Seven short help pages are in a folder, and one of them has the answer."
+     "t": 4.135,
+     "d": 4.254,
+     "text": "The bot looks into the index, and not into the help pages."
     },
     {
-     "t": 8.857,
-     "d": 3.084,
-     "text": "But the bot has no index yet, so it cannot search the pages."
+     "t": 9.139,
+     "d": 3.69,
+     "text": "The page has the new fee, but the index has the old one."
     }
    ]
   },
   {
-   "dur": 18.046,
+   "dur": 10.197,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.651,
-     "text": "A job called ingest cuts the pages at their headings, into 27 chunks."
+     "d": 3.975,
+     "text": "Before the first question, ingest reads the pages and fills the index."
     },
     {
-     "t": 6.901,
-     "d": 4.676,
-     "text": "An embedding model turns each chunk into a row of 768 numbers."
-    },
-    {
-     "t": 12.327,
-     "d": 4.419,
-     "text": "Ingest saves all the rows one time, before Nina asks."
+     "t": 5.225,
+     "d": 3.672,
+     "text": "Later, a customer asks, and the search looks only into the index."
     }
    ]
   },
   {
-   "dur": 16.066,
+   "dur": 11.584,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.967,
-     "text": "Next to the rows, ingest saves a small file with the name of the model."
+     "d": 2.976,
+     "text": "Ingest takes a page and cuts it at its headings."
     },
     {
-     "t": 5.217,
-     "d": 4.806,
-     "text": "If a different model reads the question, no error comes, but the scores are noise."
+     "t": 4.226,
+     "d": 2.675,
+     "text": "A small model turns each piece into numbers."
     },
     {
-     "t": 10.773,
-     "d": 3.993,
-     "text": "So the search takes the model from this file, and the scores are true."
+     "t": 7.651,
+     "d": 2.632,
+     "text": "The numbers, the texts and the settings go to the disk."
     }
    ]
   },
   {
-   "dur": 19.633,
+   "dur": 15.217,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.769,
-     "text": "Now Nina asks again, and the same model turns her question into numbers."
+     "d": 3.984,
+     "text": "The question becomes numbers too, and the search compares them with each row."
     },
     {
-     "t": 6.019,
-     "d": 4.32,
-     "text": "The bot compares them with all 27 rows, and each row gets a score."
+     "t": 5.234,
+     "d": 2.809,
+     "text": "The best four come back, each with a score."
     },
     {
-     "t": 11.089,
-     "d": 3.85,
-     "text": "It keeps the best four, and it drops each one below the minimum score."
-    },
-    {
-     "t": 15.688,
-     "d": 2.645,
-     "text": "The chunk about the courtesy waiver is one of them."
+     "t": 8.793,
+     "d": 5.124,
+     "text": "A question about bread gets a low score, so the bot says that it does not know."
     }
    ]
   },
   {
-   "dur": 19.175,
+   "dur": 12.486,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.658,
-     "text": "All the rows are about 83 KB, and one search takes microseconds."
+     "d": 2.994,
+     "text": "Ingest writes the name of its model next to the numbers."
     },
     {
-     "t": 5.908,
-     "d": 3.263,
-     "text": "A database has nothing to speed up here, so it can wait."
+     "t": 4.244,
+     "d": 3.474,
+     "text": "The search reads this name, and it uses the same model."
     },
     {
-     "t": 9.921,
-     "d": 4.279,
-     "text": "But the index is a copy, and after an edit it still has the old text."
+     "t": 8.469,
+     "d": 2.717,
+     "text": "A different model gives scores that mean nothing."
+    }
+   ]
+  },
+  {
+   "dur": 13.695,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.086,
+     "text": "Daniel changes the fee on a help page, and he pushes it to GitHub."
     },
     {
-     "t": 14.95,
-     "d": 2.925,
-     "text": "So run ingest again after every edit of a page."
+     "t": 5.336,
+     "d": 3.857,
+     "text": "GitHub starts ingest, and the index gets the new text."
+    },
+    {
+     "t": 9.943,
+     "d": 2.452,
+     "text": "The next customer hears the new fee."
+    }
+   ]
+  },
+  {
+   "dur": 13.657,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.139,
+     "text": "For a few pages, send all the text with the question."
+    },
+    {
+     "t": 4.389,
+     "d": 3.857,
+     "text": "For some hundred pages, three files on the disk are enough."
+    },
+    {
+     "t": 8.997,
+     "d": 3.36,
+     "text": "For a million pieces, or many writers, take a database."
     }
    ]
   }

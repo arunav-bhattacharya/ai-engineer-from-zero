@@ -3,108 +3,133 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d6.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Seven pages to search",
+   "title": "The bot searches a copy",
    "beats": [
     {
-     "text": "Nina asks the help bot: can you waive my late fee?"
+     "text": "A customer asks the help bot about the late fee."
     },
     {
-     "text": "Seven short help pages are in a folder, and one of them has the answer."
+     "text": "The bot looks into the index, and not into the help pages."
     },
     {
-     "text": "But the bot has no index yet, so it cannot search the pages."
+     "text": "The page has the new fee, but the index has the old one."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "Look at the pages before you index them. The index is only as good as the folder."
+    "warn",
+    "The trap",
+    "The bot sounds sure, also when its copy is old."
    ]
   },
   {
-   "title": "Ingest writes the index",
+   "title": "Two programs, two moments",
    "beats": [
     {
-     "text": "A job called ingest cuts the pages at their headings, into 27 chunks.",
-     "say": "A job called ingest cuts the pages at their headings, into twenty-seven chunks."
+     "text": "Before the first question, ingest reads the pages and fills the index."
     },
     {
-     "text": "An embedding model turns each chunk into a row of 768 numbers.",
-     "say": "An embedding model turns each chunk into a row of seven hundred sixty-eight numbers."
-    },
-    {
-     "text": "Ingest saves all the rows one time, before Nina asks."
+     "text": "Later, a customer asks, and the search looks only into the index."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Rows and texts are in the same order, so a score finds its text."
+    "The slow work comes first, so the search is fast."
    ]
   },
   {
-   "title": "One file names the model",
+   "title": "Ingest: cut, embed, save",
    "beats": [
     {
-     "text": "Next to the rows, ingest saves a small file with the name of the model."
+     "text": "Ingest takes a page and cuts it at its headings."
     },
     {
-     "text": "If a different model reads the question, no error comes, but the scores are noise."
+     "text": "A small model turns each piece into numbers."
     },
     {
-     "text": "So the search takes the model from this file, and the scores are true."
+     "text": "The numbers, the texts and the settings go to the disk."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Read five pieces yourself. Each one must make sense alone."
+   ]
+  },
+  {
+   "title": "Search, and set a minimum",
+   "beats": [
+    {
+     "text": "The question becomes numbers too, and the search compares them with each row."
+    },
+    {
+     "text": "The best four come back, each with a score."
+    },
+    {
+     "text": "A question about bread gets a low score, so the bot says that it does not know."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Read the model from the index, never from the environment."
+    "Set the limit with questions of your own."
    ]
   },
   {
-   "title": "Search on each question",
+   "title": "One model for both",
    "beats": [
     {
-     "text": "Now Nina asks again, and the same model turns her question into numbers."
+     "text": "Ingest writes the name of its model next to the numbers."
     },
     {
-     "text": "The bot compares them with all 27 rows, and each row gets a score.",
-     "say": "The bot compares them with all twenty-seven rows, and each row gets a score."
+     "text": "The search reads this name, and it uses the same model."
     },
     {
-     "text": "It keeps the best four, and it drops each one below the minimum score."
-    },
-    {
-     "text": "The chunk about the courtesy waiver is one of them."
+     "text": "A different model gives scores that mean nothing."
     }
    ],
    "rule": [
     "warn",
     "Watch for",
-    "The first minimum score is only a guess. Tune it with your own questions."
+    "Two models can give rows of the same length. Then no error comes."
    ]
   },
   {
-   "title": "A file is enough here",
+   "title": "Build again after each change",
    "beats": [
     {
-     "text": "All the rows are about 83 KB, and one search takes microseconds.",
-     "say": "All the rows are about eighty-three kilobytes, and one search takes microseconds."
+     "text": "Daniel changes the fee on a help page, and he pushes it to GitHub."
     },
     {
-     "text": "A database has nothing to speed up here, so it can wait."
+     "text": "GitHub starts ingest, and the index gets the new text."
     },
     {
-     "text": "But the index is a copy, and after an edit it still has the old text."
-    },
-    {
-     "text": "So run ingest again after every edit of a page."
+     "text": "The next customer hears the new fee."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Run ingest again after every edit of a page."
+    "A machine must build the index again, because people forget it."
+   ]
+  },
+  {
+   "title": "File, database, or no index",
+   "beats": [
+    {
+     "text": "For a few pages, send all the text with the question."
+    },
+    {
+     "text": "For some hundred pages, three files on the disk are enough."
+    },
+    {
+     "text": "For a million pieces, or many writers, take a database."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with the files. You can move to a database later."
    ]
   }
  ]

@@ -1,91 +1,111 @@
-/* w05d6 · Build: first RAG bot, part 1: the stage is the map of the page. Five steps, with the names and the order of the five parts
-   (content/w05d6.tour.json). The help bot is the hub with four arms: Nina (up left), the index (up right, meta.json in step 3),
-   the embedding model (down right, a database in step 5) and the seven help pages (down left). */
+/* w05d6 · Build: first RAG bot, part 1: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w05d6.tour.json). A star, with the engine of w00s: the index in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Daniel or a customer stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: a free place for a bubble, [x, y, wrap width, tail]
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-246, -178, 492, 364], app: [0, 0], nina: [-154, -77], idx: [140, -70], emb: [140, 70], docs: [-154, 77], ask: [-88, -150, 200, 'bl'] },
-    phone: { viewBox: [-180, -196, 360, 380], app: [-14, 0], nina: [-126, -56], idx: [112, -63], meta: [126, -70], emb: [126, 70], db: [112, 63], docs: [-126, 56], ask: [-92, -154, 130, 'bl'] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['Seven pages to search', 'Ingest writes the index', 'One file names the model', 'Search on each question', 'A file is enough here']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 4, 4];
-  // links: na = Nina and the bot, ai = the bot and the index, ae = the bot and the model (or the database), da = the pages and the bot
-  var HOT = [[['na'], ['da'], ['ai']], [['da'], ['ae'], ['ai']], [['ai'], ['ae'], ['ai', 'ae']], [['na', 'ae'], ['ai'], [], []], [['ai'], [], [], ['da', 'ai']]];
-  var HI = [[['nina'], ['docs'], ['idx']], [['docs'], ['emb'], ['idx']], [['idx'], ['emb'], ['idx']], [['emb'], ['idx'], ['app'], ['idx']], [['idx'], ['emb'], ['docs'], ['app']]];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var DAN = ['Daniel', 'person', { role: 'customer', cut: 'curly', hair: '#3B2A20', shirt: '#4F8088', skin: 'light' }], CUS = ['Customer', 'person', { role: 'person', cut: 'bob', hair: '#33261F', shirt: '#A0705F', skin: 'dark' }];
+  var IDX = ['Index', 'ledger', { rows: 5 }], PAGES = ['Help pages', 'docs'], EMB = ['Small model', 'model'];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var STEP = [
+    { t: 'The bot searches a copy', obj: { hub: ['Help bot', 'app'], tr: CUS, tl: ['Help page', 'docs'], bl: IDX, br: ['Answer', 'docs'] },
+      links: [['cb', 'tr', 'hub', 'both'], ['bi', 'hub', 'bl', 'both'], ['ba', 'hub', 'br']],
+      label: 'A customer asks the help bot about the late fee. The bot looks into the index and not into the help page. The page has the new fee, and the index has the old one.',
+      beats: [
+        { hi: 'tr hub', hot: 'cb', note: { tr: ['the late fee?', 'violet'] }, go: [['cb', 'req']] },
+        { hi: 'bl', hot: 'bi', go: [['bi', 'req'], ['bi', 'poison', 900, 1]] },
+        { hi: 'tl bl br', hot: 'ba', note: { tl: ['$25', 'mint'], bl: ['$30: old', 'danger'], br: ['$30', 'danger'] }, go: [['ba', 'poison']] }] },
+    { t: 'Two programs, two moments', obj: { hub: IDX, tr: ['Question', 'form', { rows: [r('late fee?')] }], tl: PAGES, bl: ['Ingest', 'tool', { mat: 'purple' }], br: ['Search', 'tool'] },
+      links: [['ii', 'bl', 'hub'], ['pi', 'tl', 'hub'], ['cs', 'tr', 'hub'], ['si', 'br', 'hub', 'both']],
+      label: 'Before the first question, ingest puts the pages into the index. Later, a question comes, and the search looks into the index.',
+      beats: [
+        { hi: 'tl bl hub', hot: 'pi ii', note: { bl: ['before', 'violet'] }, go: [['ii', 'req'], ['pi', 'write', 700], ['pi', 'write', 1200]] },
+        { hi: 'tr br hub', hot: 'cs si', note: { br: ['each question', 'mint'] }, go: [['cs', 'req'], ['si', 'req', 800], ['si', 'back', 1700, 1]] }] },
+    { t: 'Ingest: cut, embed, save', obj: { hub: ['Ingest', 'tool', { mat: 'purple' }], tr: DAN, tl: PAGES, bl: EMB, br: ['Index', 'form', { rows: [r('numbers'), r('texts'), r('settings')] }] },
+      links: [['tp', 'tl', 'hub'], ['hm', 'hub', 'bl', 'both'], ['hi', 'hub', 'br']],
+      label: 'Ingest cuts a page at its headings. A small model turns each piece into numbers. The numbers, the texts and the settings go to the disk.',
+      beats: [
+        { hi: 'tl hub', hot: 'tp', note: { tl: ['27 pieces', 'sand'] }, go: [['tp', 'req'], ['tp', 'req', 400], ['tp', 'req', 800]] },
+        { hi: 'bl', hot: 'hm', note: { bl: ['768 numbers', 'violet'] }, go: [['hm', 'req'], ['hm', 'back', 1000, 1]] },
+        { hi: 'br', hot: 'hi', set: { br: { rows: [r('numbers', 'ok'), r('texts', 'ok'), r('settings', 'ok')] } }, note: { br: ['3 files', 'mint'] }, go: [['hi', 'write'], ['hi', 'write', 400], ['hi', 'write', 800]] }] },
+    { t: 'Search, and set a minimum', obj: { hub: ['Search', 'tool'], tr: CUS, tl: EMB, bl: IDX, br: ['Best four', 'form', { rows: [r('waiver'), r('amount'), r('bread')] }] },
+      links: [['cs', 'tr', 'hub', 'both'], ['sm', 'hub', 'tl', 'both'], ['si', 'hub', 'bl', 'both'], ['sb', 'hub', 'br']],
+      label: 'The question becomes numbers, and the search compares them with each row of the index. The best four come back with a score. A question about bread gets a low score, and the bot says that it does not know.',
+      beats: [
+        { hi: 'tr tl bl', hot: 'cs sm si', go: [['cs', 'req'], ['sm', 'req', 700], ['si', 'req', 1500]] },
+        { hi: 'br', hot: 'si sb', set: { br: { rows: [r('waiver', 'ok'), r('amount', 'ok'), r('bread')] } }, note: { br: ['0.82', 'mint'] }, go: [['si', 'back', 0, 1], ['sb', 'write', 800]] },
+        { hi: 'br tr', hot: 'cs', set: { br: { rows: [r('waiver', 'ok'), r('amount', 'ok'), r('bread', 'bad')] } }, note: { br: ['bread: 0.52', 'danger'], tr: ['not known', 'sand'] }, go: [['cs', 'back', 0, 1]] }] },
+    { t: 'One model for both', obj: { hub: ['Settings', 'form', { rows: [r('model'), r('size')] }], tr: ['Search', 'tool'], tl: ['Ingest', 'tool', { mat: 'purple' }], bl: ['Model A', 'model'], br: ['Model B', 'model', { mat: 'orange' }] },
+      links: [['ih', 'tl', 'hub'], ['hs', 'hub', 'tr'], ['ma', 'bl', 'hub'], ['mb', 'br', 'hub']],
+      label: 'Ingest writes the name of its model into the settings. The search reads this name and uses the same model. A different model gives scores that mean nothing.',
+      beats: [
+        { hi: 'tl hub bl', hot: 'ih ma', set: { hub: { rows: [r('model', 'ok'), r('size', 'ok')] } }, note: { bl: ['made the index', 'mint'] }, go: [['ih', 'write']] },
+        { hi: 'hub tr', hot: 'hs', note: { tr: ['model A too', 'mint'] }, go: [['hs', 'req']] },
+        { hi: 'br', hot: 'mb', note: { br: ['no meaning', 'danger'] }, go: [['mb', 'poison']] }] },
+    { t: 'Build again after each change', obj: { hub: ['GitHub', 'app'], tr: DAN, tl: PAGES, bl: ['Ingest', 'tool', { mat: 'purple' }], br: IDX },
+      links: [['dg', 'tr', 'hub'], ['tp', 'tl', 'hub'], ['gi', 'hub', 'bl', 'both'], ['ib', 'hub', 'br']],
+      label: 'Daniel changes the fee on a page and pushes it to GitHub. GitHub starts ingest, and the index gets the new text. The next customer hears the new fee.',
+      beats: [
+        { hi: 'tr tl hub', hot: 'dg tp', note: { tl: ['$25', 'mint'] }, go: [['dg', 'req'], ['tp', 'req', 800]] },
+        { hi: 'bl br', hot: 'gi ib', note: { bl: ['starts', 'violet'] }, go: [['gi', 'req'], ['gi', 'back', 900, 1], ['ib', 'write', 1700]] },
+        { hi: 'br', hot: 'ib', note: { br: ['new: $25', 'mint'] }, go: [['ib', 'write']] }] },
+    { t: 'File, database, or no index', obj: { hub: ['Help bot', 'app'], tr: DAN, tl: ['One prompt', 'docs'], bl: ['Three files', 'form', { rows: [r('numbers'), r('texts'), r('settings')] }], br: ['Database', 'ledger', { rows: 6 }] },
+      links: [['a', 'tl', 'hub'], ['b', 'bl', 'hub'], ['c', 'br', 'hub']],
+      label: 'For a few pages, all the text goes with the question. For some hundred pages, three files are enough. For a million pieces or many writers, take a database.',
+      beats: [
+        { hi: 'tl', hot: 'a', note: { tl: ['a few pages', 'mint'] }, go: [['a', 'req']] },
+        { hi: 'bl', hot: 'b', set: { bl: { rows: [r('numbers', 'ok'), r('texts', 'ok'), r('settings', 'ok')] } }, note: { bl: ['some hundred', 'mint'] }, go: [['b', 'req']] },
+        { hi: 'br', hot: 'c', note: { br: ['a million', 'violet'] }, go: [['c', 'req']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var meta = s === 2, db = s === 4, none = s === 0 || s === 1 && b < 2, other = meta && now(1), ingest = s === 1 || db && at(3);
-    var g = function (kind, k, r, c) { return G[kind](F[k][0], F[k][1], r, c); };
-    var O = { nina: g('person', 'nina'), app: g('app', 'app'), idx: meta ? g('form', F.meta ? 'meta' : 'idx') : g('table', 'idx', 5, 3), emb: g(db ? 'vdb' : 'embedder', db && F.db ? 'db' : 'emb'), docs: g('docs', 'docs') };
-    var N = { nina: 'Nina', app: ingest ? 'Ingest' : 'Help bot', idx: meta ? 'meta.json' : 'Index', emb: db ? (at(1) ? 'No database yet' : 'Database') : other ? 'Other model' : 'Embedding model', docs: '7 help pages' };
-    var link = function (id, a, z, heads) { return D.Connect(O[a], O[z], { id: id, heads: heads, variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
-    var links = link('na', 'nina', 'app', 'both') + link('ai', 'app', 'idx', s === 1 ? 'end' : 'both') + link('ae', 'app', 'emb', 'both') + link('da', 'docs', 'app', 'end');
-    var X = O.idx, row = function (t, m) { return { label: t, mark: m }; }, hl = s === 3 ? (at(3) ? [1] : at(2) ? [0, 1, 2, 3] : null) : null;
-    var ents = D.Person({ x: O.nina.x, y: O.nina.y, role: 'customer', cut: 'long', hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: 'right', highlight: hi.nina }) +
-      (meta ? D.Form({ x: X.x, y: X.y, mat: 'purple', rows: [row('model', at(2) ? 'ok' : ''), row('size'), row('prefix')], highlight: hi.idx }) :
-        D.Table({ x: X.x, y: X.y, rows: 5, cols: 3, header: false, hl: hl, dim: none, highlight: hi.idx, enter: s === 1 && now(2) })) +
-      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + D.Docs({ x: O.docs.x, y: O.docs.y, count: 7, highlight: hi.docs }) +
-      (db ? D.VectorDB({ x: O.emb.x, y: O.emb.y, dim: true, highlight: hi.emb }) : D.Embedder({ x: O.emb.x, y: O.emb.y, mat: other ? 'orange' : null, highlight: hi.emb }));
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], edge = phone ? 174 : 204;
-    var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    // a note stands under the name of its object, and it ends before the edge of the frame
-    var note = function (k, text, tone, from) {
-      var w = (D.measure(text) * 11.5 * .9 / 10.5 + 16) / 2;
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: Math.max(w - edge, Math.min(edge - w, O[k].x)), y: G.under(O[k]) + 23, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say(F.ask, 'Can you waive my late fee?', 'ask', 0);
-      if (at(1)) over += note('docs', 'one has the answer', 'sand', 1);
-      if (at(2)) over += note('idx', 'no index yet', 'danger', 2);
-      if (now(0)) go('na', 'q', 'req');
-    }
-    if (s === 1) {
-      over += note('docs', '27 chunks', 'violet', 0);
-      if (at(1)) over += note('emb', '768 numbers each', 'violet', 1);
-      if (at(2)) over += note('idx', 'saved one time', 'mint', 2);
-      if (now(0)) for (var i = 0; i < 3; i++) go('da', 'd' + i, 'msg', { delay: i * 450 });
-      if (now(1)) { go('ae', 't', 'msg'); go('ae', 'v', 'mine', { back: true, delay: 1000 }); }
-      if (now(2)) for (var j = 0; j < 3; j++) go('ai', 'w' + j, 'mine', { delay: j * 450 });
-    }
-    if (s === 2) {
-      over += note('idx', 'names the model', 'violet', 0);
-      if (now(1)) over += note('emb', 'no error, only noise', 'danger', 1);
-      if (at(2)) over += note('emb', 'the same one', 'mint', 2);
-      if (now(0)) go('ai', 'w', 'msg');
-      if (now(1)) go('ae', 'x', 'poison', { back: true });
-      if (now(2)) { go('ai', 'r', 'msg', { back: true }); go('ae', 'q', 'req', { delay: 1000 }); }
-    }
-    if (s === 3) {
-      over += say(F.ask, 'Can you waive my late fee?', 'ask', 0);
-      if (now(1)) over += note('idx', '27 scores', 'violet', 1);
-      if (now(2)) over += note('idx', 'the best 4', 'violet', 2);
-      if (at(2)) over += note('app', 'drops low scores', 'sand', 2);
-      if (at(3)) over += note('idx', 'courtesy waiver', 'mint', 3);
-      if (now(0)) { go('na', 'q', 'req'); go('ae', 'q2', 'req', { delay: 1000 }); go('ae', 'v', 'mine', { back: true, delay: 2000 }); }
-      if (now(1)) go('ai', 'v', 'mine');
-      if (now(2)) for (var m = 0; m < 4; m++) go('ai', 'h' + m, 'back', { back: true, delay: m * 300 });
-    }
-    if (s === 4) {
-      if (b < 2) over += note('idx', 'about 83 KB', 'mint', 0);
-      if (at(2)) over += note('docs', 'one page changed', 'violet', 2);
-      if (now(2)) over += note('idx', 'has the old text', 'danger', 2);
-      if (at(3)) over += note('idx', 'new again', 'mint', 3);
-      if (now(0)) { go('ai', 'q', 'req'); go('ai', 'r', 'back', { back: true, delay: 1000 }); }
-      if (now(3)) { go('da', 'd', 'msg'); go('ai', 'w', 'mine', { delay: 1000 }); }
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Nina asks the help bot about a late fee. Seven help pages are in a folder, and the bot has no index yet.', 'Ingest cuts the pages into 27 chunks. The embedding model makes 768 numbers for each one, and ingest saves them as the index.',
-        'The file meta.json names the model of the index. The search takes the model from this file, because the scores of another model are noise.', 'The bot compares the question of Nina with all 27 rows. It keeps the best four, and the courtesy waiver is one of them.',
-        'The index is about 83 KB, so no database is necessary. After an edit of a page, ingest runs again.'][s] };
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w05d6', title: 'Build: first RAG bot, part 1', level: 'Beginner',
-    legend: [['question', '#f3b47f'], ['text', '#efb041', 1], ['numbers', '#b79ce6'], ['best chunks', '#9fd28f'], ['wrong model', '#e5534b', 1]],
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

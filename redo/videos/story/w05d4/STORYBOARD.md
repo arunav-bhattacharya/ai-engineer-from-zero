@@ -1,203 +1,227 @@
-# Approximate search: storyboard
+# Vector databases: storyboard
 
-**Claim:** An index goes from neighbour to neighbour and compares only a few texts, so it is fast, but it can miss the best one.
+**Claim:** An index goes from neighbor to neighbor and skips most rows, so the search is fast. But it can miss the best row with no error, so you count what it misses.
 
-**The idea:** An online market finds a ladder for Peter in a million offers at once, because it does not compare them all. Peter does the same for the old apple press of his grandfather. He does not phone every workshop in the country. He asks a dealer who knows many people, and each person names somebody who is nearer to his press. After four calls he has a good man. Later he meets a better one at the market: nobody in the chain knew him.
+**The idea:** Peter builds a market for used farm tools. The search by meaning reads all rows. He makes an HNSW index, reads the plan, and counts the true results.
 
 | Real thing | In the story |
 |---|---|
-| The question | The old apple press |
-| A stored text | A person who repairs machines |
-| The links of a text to its neighbours | The people whom this person knows |
-| The top layer with long links | The dealer who knows people everywhere |
-| The bottom layer with short links | The people who repair presses |
-| No neighbour is nearer: stop | "I do not know anybody better" |
-| The number of candidates (ef_search) | A list with more names |
-| Exact search | A call to every workshop |
+| Each person knows only a few others | Each offer has links to a few offers that are close to it |
+| The next call goes to a person who is closer to the press | The search goes to the neighbor that is closer to the question |
+| The man that nobody named | The row that the index misses |
 
 ## Where the comparison stops
 
-1. People choose what they say. An index only compares lists of numbers, and it cannot warn you. Step 9 says that no error comes.
-2. The filter and the database have no partner in the story of the press. They are shown flat.
-3. The market and its offers are the story. The recall comes from a test of the lesson: 10,000 random lists of 64 numbers, 5 questions, best 10. Real text is usually easier.
-4. How the database keeps this index up to date (new rows, deletes, clean copies) is in the video Inside a vector database. This one does not repeat it.
+1. A person can say who is better in general. An index knows only distances between numbers.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A million offers | Software | 26 s |
-| 2 | Compare with all | Flat | 34 s |
-| 3 | The old press | Farm | 25 s |
-| 4 | Who do you know? | Farm | 32 s |
-| 5 | Why four calls are enough | Farm | 26 s |
-| 6 | The same in an index | Both | 31 s |
-| 7 | Large steps first | Both | 28 s |
-| 8 | The name | Flat | 25 s |
-| 9 | The man nobody knew | Both | 28 s |
-| 10 | Keep more names | Both | 28 s |
-| 11 | Count what you miss | Flat | 30 s |
-| 12 | The filter that eats results | Software | 32 s |
-| 13 | Do you need an index? | Flat | 29 s |
-| 14 | Try it | Both | 26 s |
+| 1 | The search that reads everything |  | 36 s |
+| 2 | Slow, and nobody made a mistake |  | 27 s |
+| 3 | Close in meaning, close in numbers |  | 38 s |
+| 4 | Somebody who knows the press |  | 31 s |
+| 5 | The man that nobody named |  | 32 s |
+| 6 | From neighbor to neighbor |  | 26 s |
+| 7 | Large steps first, then small ones |  | 32 s |
+| 8 | Why it can miss the best one |  | 26 s |
+| 9 | Look at more candidates |  | 27 s |
+| 10 | The index in the terminal |  | 27 s |
+| 11 | Count what it misses |  | 37 s |
+| 12 | The index that nobody uses |  | 32 s |
+| 13 | The filter that eats results |  | 30 s |
+| 14 | Where you meet this |  | 31 s |
+| 15 | Do you need an index? |  | 22 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 6:41.
+Total: about 8:39.
 
-### 1. A million offers
+### 1. The search that reads everything
 
-**Picture:** Peter with his laptop. The page of an online market, and his words in the search line. A counter: 1,000,000 offers. The list of results is there at once.
+**Picture:** A customer with a phone, and a large board with many small offers. A light goes from offer to offer, and the customer waits. Then a short way of four jumps finds a ladder at once, but the best ladder stays dark and turns to clay.
 
-1. Peter has a small apple farm, and he needs a used ladder.
-2. He types into an online market: light wooden ladder for old apple trees.
-3. The market has a million offers, but the list is there at once.
-4. How can a program compare his words with a million offers so fast?
-5. It does not do that.
-6. It looks at a small part of the offers, and it skips all the others.
+1. A customer asks your market for a light wooden ladder. It has three hundred thousand offers.
+2. For this one question, the database reads all of them, one after the other.
+3. Many people ask at the same moment, so they wait in a line, and each new offer makes it longer.
+4. An index is a short way: it skips most offers. It is fast, but it can miss the best ladder.
+5. This is the work of a vector database: it stores meaning as numbers, and finds what is close.
+6. In this video, you make a slow search fast, you prove it, and you count what it misses.
 
-### 2. Compare with all
+### 2. Slow, and nobody made a mistake
 
-**Picture:** The question as a row of numbers. It meets each offer, one after the other, and each one gets points. Then the work for one million offers, and many people with a question at the same moment.
+**Picture:** Peter, the issue on GitHub, and the terminal with the query plan of Postgres: it reads the full table.
 
-1. Before the search, a model turns each offer into a list of numbers.
-2. If two lists have a small distance, the two texts have a similar meaning.
-3. The simple way is to compare the question with each offer, and to keep the best ten.
-4. This is called exact search, and it never misses.
-5. With thirty-two thousand lists, one test needed about a millisecond on a laptop.
-6. With a million, one question needs more than seven hundred million multiplications.
-7. And many people search at the same moment, so all this work comes again for each one.
+1. Peter is a developer, and he builds this market for used farm tools.
+2. This morning, an issue on GitHub says that the search gets slower each month.
+3. Peter opens the terminal of his database, Postgres, and asks for the plan of the query.
+4. A plan is a list of the steps that the database takes, with the time of each one.
+5. The slow step has the name sequential scan: Postgres reads the full table, row by row.
 
-### 3. The old press
+### 3. Close in meaning, close in numbers
 
-**Picture:** The yard of the farm with apple trees. In the barn an old apple press, and its wheel does not turn. Beside it a thick phone book with workshops. A long row of small telephones.
+**Picture:** A small table: two offers with three numbers each, the numbers of the question, and the distance of each offer. Then the query that sorts by this distance.
 
-1. Peter has a search of his own.
-2. In his barn stands the old apple press of his grandfather, and it does not turn any more.
-3. Somewhere, a person knows exactly this kind of press.
-4. He can phone every workshop in the country, one after the other.
-5. Then he is sure to find the best person, but it takes months.
-6. This is exact search, and nobody does it.
+1. Why does it read each row? Look at two offers and one question.
+2. A model turned each text into a list of numbers, and such a list is a vector.
+3. Real ones have hundreds of numbers. In this small example, each one has three.
+4. The numbers of the question and the wooden ladder are nearly the same, so the distance is small.
+5. The apple press has very different numbers, so its distance is large.
+6. The query sorts the rows by this distance and keeps the best ten.
+7. To sort them all, it must read them all.
+8. This way is exact search. It is slow, and it never misses.
 
-### 4. Who do you know?
+### 4. Somebody who knows the press
 
-**Picture:** A chain from left to right: the yard of a dealer with old farm machines, a woman with tractors, a man with wine presses, a man with apple presses. Each call draws one line. The press is at the right.
+**Picture:** 3D: the barn with the old apple press, and Peter with a phone. A long list of workshops, and his first call.
 
-1. Peter does what most people do: he asks somebody who knows many people.
-2. He phones a dealer who buys old farm machines in the whole country.
-3. The dealer does not repair anything, but he knows a woman who repairs old tractors.
-4. She does not repair presses, but she knows a man who repairs presses for wine.
-5. He names another man, who repairs apple presses of exactly this maker.
-6. And this man says: I do not know anybody who is better for it.
-7. After four calls, Peter has his man.
+1. Peter knows a faster way from his own life.
+2. In the barn of his family stands an old apple press, and it does not turn any more.
+3. He can phone every workshop in the country. This finds the best person, but it takes months.
+4. So he asks one dealer, and the dealer names a woman who repairs old tractors.
+5. She names a man who repairs wine presses, and he names a man for apple presses.
+6. Each person knows only a few others, but each call brings Peter closer.
 
-### 5. Why four calls are enough
+### 5. The man that nobody named
 
-**Picture:** The same chain, now with the small address book of each person: three or four names. At each call the nearest name gets the highlight. The steps get shorter.
+**Picture:** A table that fills row by row: in real life, in the database, what it does. At the end the old man in the next village.
 
-1. Nobody in this chain has a full list.
-2. Each one knows only a few other people, and most of them do similar work.
-3. But at each call, Peter asks the same question.
-4. Do you know anybody who is nearer to my press?
-5. The first calls make large steps, from all machines to old ones that somebody repairs.
-6. The later calls make small steps, from presses to this one maker.
+1. After these four calls, his press turns again.
+2. Later, he meets an old man from the next village, who built such presses for thirty years.
+3. This man knows more than all the others, but nobody in the chain knew him.
+4. A database can search in the same way. Each offer is a person, and the question is the press.
+5. An index is the address book: it stores for each offer a few other offers that are close to it.
+6. And it has the same risk: the best one can stay out.
 
-### 6. The same in an index
+### 6. From neighbor to neighbor
 
-**Picture:** At the left the chain of people. At the right dots on a field, each joined to a few near dots. The question is a mark. The walk goes from dot to dot, and each step is nearer.
+**Picture:** A plate of glass with offers as small blocks and links between them. The search starts at one, goes to a closer one, and stops.
 
-1. A search can do the same, but it needs an index: extra data that shows it the way.
-2. Each offer in the market is like a person, and the question is the press.
-3. In the index, each offer has links to a few offers that are similar to it.
-4. The search starts at one offer, and it compares only the neighbours with the question.
-5. Then it goes to the nearest one, and it looks at the neighbours of that one.
-6. When no neighbour is nearer, it stops.
+1. Now follow one search in the index.
+2. It starts at one offer, a garden chair, and compares only the neighbors of this offer.
+3. The ladder of steel is closer to the question, so the search goes there.
+4. Its neighbors come next, and the wooden ladder is closer again.
+5. No neighbor of the wooden ladder is closer, so the search stops.
+6. It compared only nine offers, and it skipped all the others.
 
-### 7. Large steps first
+### 7. Large steps first, then small ones
 
-**Picture:** Three layers over each other. At the top few dots with long links, at the bottom all dots. The walk makes two long steps, goes down, and ends with short ones. The dealer stands beside the top layer.
+**Picture:** Three plates of glass, one over the other: few offers at the top, all offers at the bottom. The search goes down from plate to plate.
 
-1. Peter did not know anybody who repairs a press, so he started with the dealer.
-2. The dealer knows people in many kinds of work, so from him you can go anywhere.
-3. The index has layers for this.
-4. The top layer has only a few offers, and their links are long.
-5. The bottom layer has all the offers, and their links are short.
-6. The search starts at the top, and when no step helps, it goes down one layer.
+1. With many offers, small steps from neighbor to neighbor take too long.
+2. So the index has layers. The top layer has only a few offers, and its links are long.
+3. There, one step goes from chairs to tools.
+4. Then the search goes down one layer, and the steps get smaller: from tools to ladders.
+5. The bottom layer has all offers, and here the search finds the closest one.
+6. This index has the name HNSW.
+7. In full: hierarchical navigable small world. So it is a net of neighbors, in layers.
 
-### 8. The name
+### 8. Why it can miss the best one
 
-**Picture:** The four letters come in one at a time. Each one gets its word and a small picture: layers, a path, two people with a friend between them.
+**Picture:** The bottom plate again. The search stops at a good ladder. A better one stands at another place, with no link to it, and it turns to clay.
 
-1. HNSW is the name of this index, and it has three parts.
-2. Hierarchical means that it has layers.
-3. Navigable means that you can find your way in it.
-4. In a small world, a few friends of friends connect almost everybody, like the four calls of Peter.
-5. This kind of search is approximate: it comes near the exact answer.
-6. But why is it not always equal to it?
+1. What happens if the best ladder has no link to the place where the search stops?
+2. The search sees only neighbors, and none of them is closer. So it stops, and it is sure.
+3. The best ladder stands at another place, and nobody looked there.
+4. The answer has ten good offers, and it looks complete.
+5. So this search is approximate: it comes near the exact answer, and often it is the same.
 
-### 9. The man nobody knew
+### 9. Look at more candidates
 
-**Picture:** The market stall of Peter with the press beside it. An old man looks at the press and smiles. The chain from before is pale, and no line goes to him. At the right a dot near the question with no path to it.
+**Picture:** A tray of glass with forty candidates, then one hundred. Beside it the number of true results for twenty questions.
 
-1. In autumn, the press turns again, and Peter shows it at the market.
-2. An old man stops, and he says: I built these for thirty years.
-3. He lives in the next village, but nobody in the chain knew him.
-4. The same thing happens in an index.
-5. The search stops, because no neighbour is nearer, but a better offer is somewhere else.
-6. And no error comes. The list looks good, but the best offer is not in it.
+1. The real index does one more thing, and it makes this risk smaller.
+2. It does not follow only one offer. It keeps a list of the best ones so far, the candidates.
+3. In Postgres, this list has forty places, if you do not change it.
+4. With more places, the search looks at more neighbors, so it finds more, and it takes more time.
+5. But how do you know if forty is enough? You must count.
 
-### 10. Keep more names
+### 10. The index in the terminal
 
-**Picture:** The notepad of Peter: first one name, then five. He follows each one. At the right the real setting: hnsw.ef_search = 40. The walk gets wider.
+**Picture:** The terminal: one command makes the index. The same plan again: an index scan. Two bars: the time before and after.
 
-1. What can Peter do better next time?
-2. He can write down more than one name, and ask all of them.
-3. This means more calls, but a smaller risk that he misses the best person.
-4. The index has one number for this: how many candidates the search keeps on its way.
-5. In the search add-on for the database Postgres, it is forty if you do not change it.
-6. A larger number finds more, and it takes more time.
+1. Now Peter repairs the search. He writes one command: create index, with the type HNSW.
+2. Postgres works for one minute, and then the index is ready.
+3. He runs the same query again and reads the plan.
+4. The slow step is gone. The plan now says index scan.
+5. Before, one question took about a tenth of a second. Now it is about fifty times faster.
+6. But fast is only one half of the job.
 
-### 11. Count what you miss
+### 11. Count what it misses
 
-**Picture:** The true ten from the exact search, beside the ten of the index. The same ones get a line. Then three bars with a range: 24 to 58, 64 to 88, 98 to 100 percent.
+**Picture:** A table with twenty questions as tiles: ten true results for each. With forty candidates one question finds nothing. With one hundred all are green.
 
-1. How do you know what the index misses? You ask the exact search.
-2. It is slow, but it gives you the true best ten.
-3. Then count how many of these ten the index also found. This share is called recall.
-4. We tried it with ten thousand random lists of numbers.
-5. With forty candidates, the index found between sixty-four and eighty-eight percent.
-6. With two hundred, it found almost all of them.
-7. Random lists are harder than real text, so real numbers are usually better.
+1. Peter takes twenty questions and runs each one two times.
+2. First with exact search, and this gives him the true best ten. Then with the index.
+3. He counts how many of the true results the index also found. This share has the name recall.
+4. With forty candidates, it found one hundred ninety of two hundred.
+5. That looks good, but all ten misses are in one question. This customer got none of the best ten.
+6. With one hundred candidates, it found all two hundred, and it was still fast.
+7. So Peter sets one hundred with one line of code, and he writes both results into the pull request.
 
-### 12. The filter that eats results
+### 12. The index that nobody uses
 
-**Picture:** Forty small offers come out of the index. A filter keeps every tenth one. Four are left, and six places of the list stay empty. Then the setting that goes on until ten are there.
+**Picture:** Two queries that differ in one sign, and their plans side by side: index scan and sequential scan.
 
-1. One more thing can go wrong: a filter.
-2. Say that Peter wants to see only offers from his region, and that is one offer in ten.
-3. In an older version of the Postgres add-on, the index first brings its forty candidates.
-4. Only then the filter removes the offers from other regions, and about four are left.
-5. Peter asked for ten, and again no error comes.
-6. In our test, between two and eight came back.
-7. The new version continues until it has ten, so check your version, and count the rows.
+1. Two mistakes make no error, so you must know them.
+2. The first one is the distance. Postgres can measure it in different ways.
+3. An index is made for one of these ways only.
+4. Peter made his for the cosine distance. In the query, it has the first sign here.
+5. A teammate writes another query with the second sign, for the straight distance.
+6. Postgres cannot use the index for it, so it reads the full table again, and tells nobody.
+7. So look at the plan after each change of the query.
 
-### 13. Do you need an index?
+### 13. The filter that eats results
 
-**Picture:** A table with two columns, exact and index. It fills row by row: finds all, speed with thousands, speed with millions, what to check.
+**Picture:** A tray with forty candidates. A filter keeps only region three. Only four blocks are left, and six places stay empty.
 
-1. So do you need an index at all?
-2. If Peter has the numbers of only three workshops, he just calls all three.
-3. With some thousand texts, exact search is fast, and it misses nothing.
-4. With millions of texts, you need an index.
-5. Then ask your database if it really uses it.
-6. If you measure the distance in another way than the index, the database reads every row.
-7. Then the search gets slow, and nobody tells you.
+1. The second mistake is a filter.
+2. A customer wants only offers from one region. Only one offer in ten is from there.
+3. The index brings its forty candidates first, and then the filter takes out all other regions.
+4. About four offers are left, but the page has ten places. When we tested it, two to nine came back.
+5. A new version of the add-on goes on with the search until it has ten.
+6. So check your version, and count the rows that come back.
 
-### 14. Try it
+### 14. Where you meet this
 
-**Picture:** Two lists of ten side by side, and a counter for the same ones. Below them the dial with 40. At the left Peter with the press, and juice runs into a jug.
+**Picture:** Four real places: the bot that reads company documents, the search field, the similar products, the coding assistant. Then Postgres, Oracle and a special database.
 
-1. Take twenty real questions of your users.
-2. Run the exact search, and keep the best ten texts for each one.
-3. Then run the index, and count how many of the ten are there.
-4. If too many are not there, raise the number of candidates, and measure the time.
-5. Stop when both numbers are good enough for your users.
-6. A fast answer is only useful if you know what it can miss.
+1. You meet this search in many programs.
+2. A help bot uses it to find the right document, before the model writes an answer.
+3. A shop uses it for similar products, and a team uses it to find old tickets about the same bug.
+4. The vectors often stay in the database that the company already runs.
+5. Postgres needs a free add-on for it, with the name P G vector. Oracle has it built in.
+6. Other databases do only this job. The lesson Inside a vector database looks into one.
+
+### 15. Do you need an index?
+
+**Picture:** Three questions, each with yes or no and what to do.
+
+1. Before you make an index, ask three questions.
+2. Do you have only some thousand texts? Exact search is fast enough, and it misses nothing.
+3. Does a filter leave only a few rows? Make a normal index on this filter, and search them exactly.
+4. Do you have many rows, and is the query slow? Then make the index, and count what it misses.
+
+### 16. Dos and don'ts
+
+**Picture:** Two columns: do and do not, each line with its reason.
+
+1. Read the plan before and after, because no error tells you that the index is not used.
+2. Count the true results with your own questions, because a good number can hide a bad question.
+3. Use the same distance in the index and in the query, or the index does not help.
+4. Do not look only at the time, because a fast wrong answer is still wrong.
+5. Do not trust a short list. Count the rows after each filter.
+6. Do not move to a new database only for this. First try the one that you run.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The board of the opening between the question and the ten results: exact search at the left, the index at the right. Then one thing to do.
+
+1. Look at the full trip one more time.
+2. A model turns the question into numbers, and the database looks for the closest ones.
+3. Exact search reads all rows. The index goes from neighbor to neighbor, and it can miss some.
+4. Now take five real questions of your own project.
+5. Run each one with exact search and with the index.
+6. Write down two numbers: the time, and the share that the index found.
+7. If the share is too low, raise the number of candidates, and measure again.

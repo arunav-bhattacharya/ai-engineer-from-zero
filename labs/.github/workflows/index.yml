@@ -1,0 +1,12 @@
+# .github/workflows/index.yml
+on:
+  push:
+    branches: [main]
+    paths: ["rag/docs/**"]
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run python -m rag.ingest
