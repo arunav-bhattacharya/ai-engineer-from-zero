@@ -218,6 +218,8 @@ def build():
     objs = sorted((E / "js").glob("objects-*.js")); own = [C["_at"] / p for p in C["shared"]] + sorted(F.glob("parts*.js")) + sorted(F.glob("scenes*.js"))      # shared: files of the site, for example the cast
     font, page = os.environ.get("CV_FONT") or S.get("font") or C["font"], os.environ.get("CV_PAGE") or S.get("page") or C["page"]
     own_js = {p.resolve() for p in own}
+    left = [p.name for p in F.glob('*.js') if p.resolve() not in own_js]
+    if left: print(f"  not loaded, only scenes*.js and parts*.js are: {' '.join(left)}", flush=True)
     def look_of(p):      # the font and the page colour are settings of the site (cv.json) or of one video (story.json), or CV_FONT and CV_PAGE for one try
         t = p.read_text().replace("'Nunito'", f"'{font}'").replace('"Nunito"', f'"{font}"')
         if page.upper() != WARM:

@@ -58,6 +58,12 @@ S[3] = function () {
 
 **A 3D diagram in a step with other things** (example: `S[6]` to `S[8]` of `example/opening/diagrams.js`). `v = k.studio`: a scene `v.scene(html, {on, wait}, id, [2600, '40% 30%'])` (a flat camera, its middle over the object), in it `v.glass(id, w, h, '', {d: 74, r: 22, e: 7})` (d depth, e thickness of the edge) and `v.solid(id, name or v.icon('doc', 30, '#4B3A78'), w, h, 'sand', {d: 46, fs: 24})`. The place of a block in the tray: `v.on(P, {x, y, z})`, P = the pose of the tray. Then `v.move(id, moving, v.drop(pose, ms))`, `v.slide(pose, ms)`, `v.fall(from, to, ms)`; for blue to clay two blocks and `v.tint`. `rest(n)` sets every block for the end of sentence n, and each entry of `go` calls it first, also the ones without a motion. Keep it light: 20 to 40 layers for the glass, a layer each 4 units for a solid block, no thing larger than it shows.
 
+Traps of these diagrams, each one seen in a film:
+- A thing in the same plane as the front of a block flickers in single frames. Put it 1.5 units in front, all of it as one plane.
+- Glass that fades hides the blocks in it. Let it come and go by its size (`s: .001`), not by its opacity.
+- When a block moves forward, everything that lies on it moves with it.
+- `t.sway` works only in step 1. A camera that moves all the time makes a film three times slower and tells nothing.
+
 **The material: `skin.js`.** It runs one time over the finished drawing and changes only colours, corners and shadows, never a place or a size. A new helper that draws a real product or an icon of its own puts it in `<g class="own">`, so that the skin leaves it alone. `k.grad(hex)` gives the soft gradient of a colour, `k.tile(name, x, y)` an icon, `k.disc(x, y, colour, path)` a sign in a filled circle.
 
 **The helpers for developer scenes: `k.work`** (`engine/js/work.js`). Each one is a finished part with its own highlight: `var W = k.work; s += W.card(x, y, w, ['line'], { on: 1, wait: '@word', now: [1] })`.
