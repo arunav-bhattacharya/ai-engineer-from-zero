@@ -56,7 +56,7 @@
   var AB = PE.about || {}, USED = PE.used || [], got = {}, rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt((h || '#C99B7C').slice(i, i + 2), 16); }); };
   var auto = function (o) {
     var key = [o.top, o.hair, o.skin].join('|'); if (got[key]) return got[key];
-    var sex = o.long || o.bun || /bob|long|bun|tail/.test(o.cut || '') || /dress|blouse/.test(o.wears || '') ? 'f' : /curly|afro/.test(o.cut || '') && !o.beard ? '' : 'm', h = rgb(o.hair || '#3A2F2B'), old = Math.min.apply(0, h) > 105 && Math.max.apply(0, h) - Math.min.apply(0, h) < 40, sk = rgb(o.skin), taken = Object.keys(got).map(function (k) { return got[k]; }), best = null, low = 99;
+    var sex = o.long || o.bun || /bob|long|bun|tail|pony/.test(o.cut || '') || /dress|blouse/.test(o.wears || '') ? 'f' : /curly|afro/.test(o.cut || '') && !o.beard ? '' : 'm', h = rgb(o.hair || '#3A2F2B'), old = Math.min.apply(0, h) > 105 && Math.max.apply(0, h) - Math.min.apply(0, h) < 40, sk = rgb(o.skin), taken = Object.keys(got).map(function (k) { return got[k]; }), best = null, low = 99;
     Object.keys(AB).forEach(function (n) { var a = AB[n]; if (!L[n] || USED.indexOf(n) > -1) return; var c = rgb(a.skin), v = (sex && a.sex !== sex ? 5 : 0) + ((a.age === 'o') !== old ? 2.5 : 0) + (Math.abs(c[0] - sk[0]) + Math.abs(c[1] - sk[1]) + Math.abs(c[2] - sk[2])) / 60 + (taken.indexOf(n) > -1 ? 4 : 0) + (a.only && o.hat !== a.only ? 9 : 0); if (v < low) { low = v; best = n; } });
     return got[key] = best;
   };
