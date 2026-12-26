@@ -51,7 +51,7 @@
     var x = D.x, y = D.y, w = D.w, h = D.h, g, d = '', M = [];
     if (!win) {
       g = box(x, y, w, h, 46, DARK, 1.5) + box(x + 9, y + 9, w - 18, h - 18, 38, '#FDFDFE', 1.2, INK, .35) + box(x + w / 2 - 42, y + 20, 84, 22, 11, DARK, 0, 0, .3) + '<path d="M' + (x + 10) + ' ' + (y + 106) + 'H' + (x + w - 10) + '" stroke="#C6D1E4" stroke-width="1.4"/><circle cx="' + (x + 44) + '" cy="' + (y + 76) + '" r="17" fill="#DCE7F8" stroke="' + INK + '" stroke-width="1.3"/>' + (c.icon ? c.icon(x + 44, y + 76) : '<path d="M' + (x + 37) + ' ' + (y + 67) + 'h14v18l-3.5-2.6-3.500 2.600-3.500-2.600-3.500 2.600zM' + (x + 41) + ' ' + (y + 73) + 'h6M' + (x + 41) + ' ' + (y + 77) + 'h6" fill="#fff" stroke="' + INK + '" stroke-width="1.2" stroke-linejoin="round"/>') + box(x + 24, y + h - 62, w - 48, 38, 19, '#fff', 1.3, '#AEBBD2');
-      d += H.t(x + 72, y + 63, c.app || 'Support app', 21, { b: 2 }) + H.deco(H.t(x + 30, y + 21, '9:41', 15.500, { b: 1, c: MUT }) + '') + H.deco(H.row(x + 42, y + h - 62, 38, 'Message', 17, { c: '#8290AA' }));
+      d += H.t(x + 72, y + (c.clean ? 61 : 63), c.app || 'Support app', c.clean ? 24.5 : 21, { b: 2 }) + H.deco(H.t(x + 30, y + 21, '9:41', 15.500, { b: 1, c: MUT }) + '') + H.deco(H.row(x + 42, y + h - 62, 38, 'Message', 17, { c: '#8290AA' }));
     } else {
       g = box(x, y, w, h, 20, c.dark ? '#141A24' : '#FDFDFE', 1.6) + '<path d="M' + (x + 1) + ' ' + (y + 50) + 'V' + (y + 21) + 'a20 20 0 0 1 20-20H' + (x + w - 21) + 'a20 20 0 0 1 20 20V' + (y + 50) + 'Z" fill="' + (c.dark ? '#273043' : '#E4ECF9') + '"/>' + ['#DE6F62', '#E3B65B', '#6FAF7E'].map(function (q, i) { return '<circle cx="' + (x + 26 + i * 20) + '" cy="' + (y + 26) + '" r="6" fill="' + q + '"/>'; }).join('') + (c.dark ? '' : '<path d="M' + x + ' ' + (y + 50) + 'H' + (x + w) + '" stroke="' + INK + '" stroke-width="1.3"/>');
       d += H.row(x + 96, y + 8, 36, c.title || 'Editor', c.clean ? 21 : 19, { b: 1, c: c.dark ? '#D9E1F0' : '#17233F' });
@@ -61,11 +61,11 @@
     var cy = inner.y + 4, ZZ = c.size || 24;
     (c.chat || []).forEach(function (m, i) {
       var id = c.id + 'm' + i, ls = m.me || m.it, hgt, s;
-      if (ls) { hgt = Math.round(ls.length * ZZ * 1.26 * 1.04 + 27); if (m.from) { d += '<div class="a" id="' + id + 'f" style="inset:0">' + H.t(inner.x + 2, cy, m.from, c.clean ? 20 : 17, { c: MUT }) + '</div>'; cy += c.clean ? 28 : 25; }
+      if (ls) { hgt = Math.round(ls.length * ZZ * 1.26 * 1.04 + 27); if (m.from) { d += '<div class="a" id="' + id + 'f" style="inset:0">' + H.t(inner.x + 2, cy, m.from, c.clean ? (win ? 20 : 24) : 17, { c: MUT }) + '</div>'; cy += c.clean ? (win ? 28 : 33) : 25; }
         s = '<div class="a" style="' + (m.me ? 'right:' + (1280 - inner.x - inner.w) : 'left:' + inner.x) + 'px;top:' + cy + 'px;padding:13px 17px 14px;border-radius:22px;border-bottom-' + (m.me ? 'right' : 'left') + '-radius:7px;background:' + (m.me ? BLUE : '#E8EDF5') + ';color:' + (m.me ? '#fff' : '#17233F') + ';font-size:calc(var(--hk)*' + ZZ + 'px);line-height:1.26;white-space:nowrap;font-weight:var(--h0)"><span class="t">' + ls.join('<br>') + '</span></div>';
         if (m.think) d += '<div class="a" id="' + id + 'w" style="inset:0"><div class="a" style="left:' + inner.x + 'px;top:' + cy + 'px;width:86px;height:50px;border-radius:22px;border-bottom-left-radius:7px;background:#E8EDF5"></div>' + [0, 1, 2].map(function (j) { return '<div class="a" id="' + id + 'w' + j + '" style="left:' + (inner.x + 20 + j * 18) + 'px;top:' + (cy + 20) + 'px;width:11px;height:11px;border-radius:50%;background:#8FA3C8"></div>'; }).join('') + '</div>';
         M.push({ id: id, m: m, x: m.me ? inner.x + inner.w : inner.x, y: cy + hgt }); m.top = cy; m.h = hgt; cy += hgt + (m.me ? 30 : 16);
-      } else { hgt = 28; s = I.svg((m.bad ? cross : tick)(inner.x + 14, cy + 14, 13)) + H.row(inner.x + 38, cy, 28, m.bad || m.ok, 22.500, { c: m.bad ? CLAY : '#2F7D55', b: 2 }); M.push({ id: id, m: m, x: inner.x, y: cy + 14 }); m.top = cy; m.h = hgt; cy += hgt + 22; }
+      } else { hgt = 28; s = I.svg((m.bad ? cross : tick)(inner.x + 14, cy + 14, 13)) + H.row(inner.x + 38, cy, 28, m.bad || m.ok, c.clean && !win ? 25.500 : 22.500, { c: m.bad ? CLAY : '#2F7D55', b: 2 }); M.push({ id: id, m: m, x: inner.x, y: cy + 14 }); m.top = cy; m.h = hgt; cy += hgt + 22; }
       d += '<div class="a" id="' + id + '" style="inset:0;transform-origin:' + f(M[M.length - 1].x) + 'px ' + f(M[M.length - 1].y) + 'px">' + s + '</div>';
     });
     if (c.body) d += c.body(inner, H);
@@ -75,8 +75,8 @@
     var frame = function (T) { return I.svg(box(B.x, B.y, B.w, B.h, 26, '#FFFFFF', 1.5) + '<path d="M' + (B.x + 1.5) + ' ' + (B.y + 108) + 'V' + (B.y + 26) + 'a25 25 0 0 1 25-24.500H' + (B.x + B.w - 26.500) + 'a25 25 0 0 1 25 24.500V' + (B.y + 108) + 'Z" fill="#E4ECF9"/><path d="M' + (B.x + 1) + ' ' + (B.y + 108) + 'H' + (B.x + B.w - 1) + '" stroke="' + INK + '" stroke-width="1.3"/>') + T.t(B.x + 26, B.y + 17, c.head || 'Behind the scene', c.clean ? 20.5 : 19, { c: BLUE, b: 1 }); };
     var panel = c.panel ? t.part('<div class="a" id="' + c.id + 'pn" style="inset:0;transform-origin:1228px ' + top + 'px"><div class="a hand" id="' + c.id + 'ph" style="inset:0">' + frame(H) + c.panel(B, H) + '</div></div>', { on: 0 }) : '';
     var html = t.part(room + ray(c.id + 'r1', big, { x: D.x + dbig.x, y: D.y + dbig.y, w: D.w, h: D.h }, ds) + ray(c.id + 'r2', small, win ? D : { x: D.x + dend.x, y: D.y + dend.y, w: D.w, h: D.h }, win ? 1 : s2) + hand(tag), O) + t.part('<div class="a hand norm" id="' + c.id + 'dv" style="inset:0;transform-origin:' + D.x + 'px ' + D.y + 'px">' + I.svg(g) + d + '</div>', O) + panel;
-    var EN = R ? { x: -70, o: 0 } : { x: 70, o: 0 }, NO = { o: 0 }, ON = {}, end = R ? { x: 0, y: 28, s: .92 } : { x: -10, y: 28, s: .92 };
-    if (R) end.x = 1218 - 1228 + (1228 - (B.x + B.w)) * .92; if (c.end) end = c.end;
+    var EN = R ? { x: -70, o: 0 } : { x: 70, o: 0 }, NO = { o: 0 }, ON = {}, end = R ? { x: 0, y: 20, s: .94 } : { x: -10, y: 20, s: .94 };
+    if (R) end.x = 1218 - 1228 + (1228 - (B.x + B.w)) * .94; if (c.end) end = c.end;
     var three = c.three, off = c.off;
     var go = function (j, mv) {
       var now = mv && j === three[0], at = now ? Math.max(60, L(three[0], three[1], 0)) : 0, after = j > three[0] || j === three[0], P = function (a, b, ms) { return now ? [[0, a], [at, a, t.IO], [at + (ms || 900), b]] : [[0, after ? b : a]]; };
