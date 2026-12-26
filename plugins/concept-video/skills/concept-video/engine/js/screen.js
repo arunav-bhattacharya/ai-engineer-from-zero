@@ -201,7 +201,7 @@
       } else { hgt = 28; s = I.svg((m.bad ? cross : tick)(inner.x + 14, cy + 14, 13)) + H.row(inner.x + 38, cy, 28, m.bad || m.ok, 22.500, { c: m.bad ? CLAY : '#2F7D55', b: 2 }); M.push({ id: id, m: m, x: inner.x, y: cy + 14 }); m.top = cy; m.h = hgt; cy += hgt + 22; }
       d += '<div class="a" id="' + id + '" style="inset:0;transform-origin:' + f(M[M.length - 1].x) + 'px ' + f(M[M.length - 1].y) + 'px">' + s + '</div>';
     });
-    var own = c.body ? c.body(inner, H) : ''; d += own;
+    var own = c.body ? c.body(inner, H) : ''; if (own && win && c.dark && /^(Terminal|Log)/.test(c.title || '')) own = '<div class="a term" style="inset:0">' + own + '</div>'; d += own;      // term: all words in it get the font of the code (kit.js, commands)
     if (!H.clock) { g += hd[0]; d = hd[1] + d; }      // a phone call has its own head
     if (c.free) { g = ''; d = c.free(D, H); }
     var hand = function (s) { return '<div class="a hand norm" style="inset:0">' + s + '</div>'; }, O = { on: 0, off: c.off[0] + c.off[1] };
@@ -243,7 +243,8 @@
       if (SH !== undefined) return SH; var W = TIMES[k.step - 1] || [], ms = function (b, w, lead) { return Math.max(0, L(b, w, lead || 0)); }, len = function (b) { var l = W[b - 1]; return l && l.length ? l[l.length - 1][1] / k.RATE + 900 : 0; }, abs = function (b, x) { for (var i = 1; i < b; i++) x += len(i); return x; };
       var t3 = three[0] < 1 ? 0 : abs(three[0], ms(three[0], three[1])), tf = abs(off[0], ms(off[0], off[1])), E = [], ids = {}; (own.match(/id="[^"]+"/g) || []).forEach(function (q) { ids[q.slice(4, -1)] = 1; });
       if (c.half || c.free || !c.panel) return SH = three; if (c.keep) return SH = null; if (c.shrink) return SH = c.shrink;
-      M.forEach(function (q) { E.push([q.m.on[0], ms(q.m.on[0], q.m.on[1])]); }); plays.concat(fades).forEach(function (p) { if (ids[p[0]]) p[2].forEach(function (q) { if (q[0] > 0) E.push([q[0], ms(q[0], q[1], q[4])]); }); });
+      M.forEach(function (q) { if (W[q.m.on[0] - 1]) E.push([q.m.on[0], ms(q.m.on[0], q.m.on[1])]); });      // a line can wait for a sentence that never comes
+      plays.concat(fades).forEach(function (p) { if (ids[p[0]]) p[2].forEach(function (q) { if (q[0] > 0) E.push([q[0], ms(q[0], q[1], q[4])]); }); });
       var last = 0, at = null; E.forEach(function (e) { var x = abs(e[0], e[1]); if (x > last && x < tf - 100) { last = x; at = e; } });
       if (!at || last < t3 + 700) return SH = three; if (tf - last < 3000) return SH = null; return SH = [at[0], null, at[1] + 1100];
     };

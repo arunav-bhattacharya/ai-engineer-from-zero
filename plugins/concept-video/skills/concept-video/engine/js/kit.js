@@ -103,11 +103,20 @@
       if (fs.some(function (f) { return !f.length; })) throw new Error('a font did not load (Nunito, JetBrains Mono): the page needs the network one time');
       host.innerHTML = Array.from({ length: n }, function (_, i) { cur = i + 1; var q; try { q = S[i + 1](); } catch (e) { setTimeout(function () { throw e; }); q = { s: '' }; } KIT.S[i + 1] = q; return '<svg viewBox="0 0 1280 720" id="s' + i + '">' + (i ? '' : '<defs>' + P.defs + '</defs>') + '<g transform="translate(0 ' + (q.dy || 0) + ')">' + q.s + '</g>' + (q.bare ? '' : top(i + 1, CV.titles[i])) /* last: a block that falls in passes behind the title */ + '</svg>'; }).join('');
       if (KIT.skin) KIT.skin(host);
-      snug(host); if (KIT.cues) cues(host);
+      commands(host); snug(host); if (KIT.cues) cues(host);
       set(0, 0, false); window.READY = true;
     });
     // Cues: a sign on a thing that already stands in the picture, at the word that explains it. From the file parts-cues.js of a film: KIT.cues = { step: [[sentence, 'word', kind, 'words of the thing' or '#id', stay], ...] }
     // kind: look = a blue frame; bad = a clay frame with a cross (the problem); good = a green frame with a tick (what is right, the cure). stay = 1: it stays as long as the thing; else to the end of the sentence, and 1.6 s at least
+    // a command in the bar of a window or on a label has the font of the terminal too, a little smaller, so that it needs the same width
+    function commands(host) {
+      [].forEach.call(host.querySelectorAll('text,.t,.tt'), function (e) {
+        if (e.closest('defs,.mono') || e.classList.contains('title') || e.parentElement.closest('.t,.tt') || !e.closest('.term') && !/^(\$ \S|uv run \S|python3? (-m |\S+\.py)|curl -|mlx_lm\.|pytest -|git (rm|add|commit|push|mv) )/.test(e.textContent.trim())) return; var f = getComputedStyle(e); if (/JetBrains/.test(f.fontFamily)) return;
+        var z = parseFloat(f.fontSize), wide = function () { return e.getBoundingClientRect().width; }, w0 = wide(), low = Math.min(z, e.tagName === 'text' ? 20 : 19.2), u = Math.max(low, z * .87); e.style.setProperty('font-family', "'JetBrains Mono',monospace", 'important'); e.style.fontWeight = 500; e.style.fontSizeAdjust = 'none'; e.style.fontVariantLigatures = 'none';
+        var put = function (size, gap) { e.style.fontSize = size.toFixed(2) + 'px'; e.style.letterSpacing = gap + 'em'; }; put(u, 0);      // not wider than before: first the letters stand nearer, then they get smaller
+        for (var g = 1; g <= 5 && w0 && wide() > w0 * 1.02; g++) put(u, -g / 100); for (g = 1; g <= 12 && w0 && wide() > w0 * 1.07 && u * (1 - g / 50) > low; g++) put(u * (1 - g / 50), -.05);
+      });
+    }
     function cues(host) {
       var C = { look: '#3F7BD8', bad: '#C4573F', good: '#2F8A5B' }, norm = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }, st = document.head.appendChild(document.createElement('style'));
       st.textContent = '#stage *{transition:none!important}#stage .part .in{transform:none!important}';
@@ -123,7 +132,8 @@
           if (want[0] === '#') { e = svg.querySelector('[id="' + c[3].slice(1) + '"]'); if (!e || !seen(e, b)) throw new Error(who + ': no such thing in this sentence'); }
           else { var best = 1e9, nth = /^(.*)##(\d)$/.exec(want), hit = []; if (nth) want = nth[1]; leaf.forEach(function (t, n) { if (words[n].indexOf(want) > -1 && (nth || words[n].length <= best) && seen(t, b)) { if (words[n].length < best && !nth) hit = []; best = words[n].length; hit.push(t); } }); e = hit[nth ? nth[2] - 1 : 0];      // 'by hand?##2' = the second thing with the same words
             if (!e) throw new Error(who + ': these words are not in the picture in this sentence'); }
-          var w = when(b, '@' + c[1], 120), own = chain(e)[0], L = (TIMES[i] || [])[b - 1], over = c[4] ? +own.dataset.off : b + 1, end = L && L.length ? L[L.length - 1][1] : 0; if (!c[4] && end - w < 1200 && b < last) over = b + 2;
+          var w = when(b, '@' + c[1], 120), own = chain(e)[0]; chain(e).forEach(function (p) { if (+p.dataset.on === b && +p.dataset.wait + 160 > w) w = Math.round(+p.dataset.wait + 160); });      // never before the thing that it marks
+          var L = (TIMES[i] || [])[b - 1], over = c[4] ? +own.dataset.off : b + 1, end = L && L.length ? L[L.length - 1][1] : 0; if (!c[4] && end - w < 1200 && b < last) over = b + 2;
           over = Math.min(over, +own.dataset.off); var offw = over === +own.dataset.off && own.dataset.offwait ? '" data-offwait="' + own.dataset.offwait : '', head = 'data-on="' + b + '" data-off="' + over + offw + '" data-now="' + b + ':' + w + '" data-wait="' + w + '"', block = e.closest('.sl .a[id]');
           // the thing itself lights up too, if it does not already in this sentence
           if (!own.dataset.now.split(' ').some(function (x) { return x && +x.split(':')[0] === b; })) {
