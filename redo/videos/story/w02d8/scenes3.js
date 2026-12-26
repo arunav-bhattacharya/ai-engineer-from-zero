@@ -9,7 +9,7 @@
   // step 8: the texts of the model stand in the glass; the page of June 2026 comes too late, turns to clay and falls
   S[8] = function () {
     var s = '', X = 96, W = 700, H = 78, P = { x: X + W / 2 + 10, y: 206, rx: -15, ry: -8 }, N = ['Books', 'Web pages', 'Code', 'Old docs'], bw = 158, at = function (i) { return v.on(P, { x: -W / 2 + 24 + bw / 2 + i * (bw + 7), y: 1, z: -16 }); };
-    var WAIT = { x: 1060, y: 200, z: 20, rx: -15, ry: -8 }, LAND = { x: 926, y: 250, z: 0, rx: -15, ry: -8, rz: 6, s: .94 }, WX = 96, WW = 620, RX = 748, RW = 436;
+    var WAIT = { x: 1060, y: 200, z: 20, rx: -10, ry: 0 }, LAND = { x: 926, y: 246, z: 0, rx: -10, ry: 0, rz: 0, s: .94 }, WX = 96, WW = 620, RX = 748, RW = 436;
     s += t.txt(X, 126, 'Texts that the model read', { on: 0, now: ['1@texts'] }, B) + v.scene(v.shade('g8s', W, 46, .12) + v.glass('g8w', W + 22, H + 26, '', { d: 74, r: 22, e: 7 }) + N.map(function (q, i) { return v.solid('g8' + i, q, bw, H, 'sand', { fs: 24, d: 46 }); }).join('') + v.solid('g8n', 'NumPy 2.5', 168, H, 'mint', { fs: 24, d: 46 }) + v.solid('g8x', 'NumPy 2.5', 168, H, 'clay', { fs: 24, d: 46 }), { on: 0 }, 'g8cam', CAM);
     s += t.txt(X + W + 34, 126, 'Data cutoff', { on: 1, now: ['1@cutoff'], wait: '@cutoff' }, B) + part('<path d="M' + (X + W + 22) + ',112 V296" stroke="#4680DB" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>', KP({ on: 1, wait: '@cutoff' }));
     s += t.txt(1034, 260, 'Too late', { on: 3, wait: 0 }, t.BAD);
@@ -21,7 +21,7 @@
     var go = { 0: function () { rest(0); },
       1: function (mv) { rest(1); sway('g8cam', mv); v.move('g8n', mv, v.slide(WAIT, L(1, '@newest', 100), 700)); v.glow('g8wr', mv, L(1, '@cutoff', 0), 1700); },
       2: function () { rest(2); },
-      3: function (mv) { rest(3); if (!mv) return; var a = L(3, '@two', 200), hit = Object.assign({}, WAIT, { x: 922 }), way = [[0, WAIT], [a, WAIT, v.IN], [a + 420, hit, v.OUT], [a + 640, Object.assign({}, WAIT, { x: 962, rz: 5 }), v.IN], [a + 1080, LAND, v.OUT], [a + 1180, Object.assign({}, LAND, { y: LAND.y - 8 }), v.IN], [a + 1280, LAND]]; swap('g8n', 'g8x', way, 2); } };
+      3: function (mv) { rest(3); if (!mv) return; var a = L(3, '@two', 200), hit = Object.assign({}, WAIT, { x: 922 }), way = [[0, WAIT], [a, WAIT, v.IN], [a + 420, hit, v.OUT], [a + 640, Object.assign({}, WAIT, { x: 962 }), v.IN], [a + 1080, LAND, v.OUT], [a + 1180, Object.assign({}, LAND, { y: LAND.y - 8 }), v.IN], [a + 1280, LAND]]; swap('g8n', 'g8x', way, 2); } };
     [4, 5, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
     return { s: s, dy: 2, go: go };
   };

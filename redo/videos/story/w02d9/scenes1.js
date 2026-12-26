@@ -31,6 +31,7 @@
     for (i = 0; i < 2; i++) s += t.box(122, 502 + i * 54, 104, 46, 0, ['Dog', 'bites'][i], { on: 6, now: [], wait: '@two' }) + (function (i) { return t.gr(X, 503 + i * 54, 1, 8, Z, function () { return t.C[i]; }, { on: 6, wait: '@two' }); })(i);
     s += w.term(690, 112, 494, 300, 'Python', { on: 0, now: ['5@python'] }) + w.cmd(702, 184, 470, '&gt;&gt;&gt; text = "Dog bites man"', { on: 0 }) + w.cmd(702, 226, 470, '&gt;&gt;&gt; x.shape', { on: 5, now: ['5@shape'], wait: '@python' }) + w.cmd(702, 268, 470, '(3, 8)', { on: 5, now: ['5@three'], wait: '@three' }) + w.cmd(702, 324, 470, '&gt;&gt;&gt; short.shape', { on: 6, wait: '@shape' }) + w.cmd(702, 366, 470, '(2, 8)', { on: 6, now: ['6@two#2'], wait: '@shape+300' });
     s += u.duo(690, 440, 494, 'What a shape says', 'The size: rows and columns', { on: 7, now: ['7@size'], wait: 0 }, '#7FA487') + u.duo(690, 548 - 4, 494, 'What it does not say', 'If the numbers are right', { on: 7, now: ['7@nothing'], wait: '@nothing' }, RED);
+    s += u.duo(690, 440, 494, 'First check: the sizes', 'Is a table too small or too large?', { on: 1, off: 2, now: ['1@sizes'], wait: '@size' }, NAVY);
     return { s: s, dy: 2 };
   };
 
@@ -69,6 +70,7 @@
     var yy = [182, 236, 290], f = [[0, 0, '@one'], [0, 1, '@one'], [1, 0, '@half']];
     s += f.map(function (q, j) { var o = { on: 5, now: ['5' + q[2]], wait: L(5, q[2]) + (j === 1 ? 250 : 0) }; return t.txt(H + 204, yy[j] + 29, 'Token ' + (q[0] + 1), o); }).join('');
     s += [[1, 1], [2, 0], [2, 1]].map(function (q, j) { var o = { on: 6, now: j ? ['6@three'] : [], wait: j * 150 }; return t.txt(H + 204, yy[j] + 299, 'Token ' + (q[0] + 1), o); }).join('');
+    s += part(label(0, 352, 'No token 3', null, { left: H + 204 }), { on: 6, now: ['6@nothing'], wait: '@nothing' });
     s += u.duo(X, 530, 324, 'Shape: right', 'No error comes', { on: 7, now: ['7@right'], wait: '@shape' }, '#7FA487', 0, { on: 7, wait: '@error' }) + u.duo(X + 348, 530, 324, 'Numbers: wrong', 'Token 3 is not in head 1', { on: 7, now: ['7@wrong'], wait: '@numbers' }, RED);
     var row = function (i, cut) { return { x: X + 49 + i * 104 + (cut && i > 2 ? 26 : 0) + (cut ? 0 : 13), y: 408, rx: -12, ry: -4 }; }, GP = function (h) { return { x: H + 98, y: 258 + h * 270, rx: -10, ry: -12 }; }, inT = function (i) { return v3.on(GP(i > 2 ? 1 : 0), { x: 0, y: -54 + (i % 3) * 54, z: -16 }); }, go = {};
     for (var n = 0; n < 8; n++) (function (n) { go[n] = function (mv) {

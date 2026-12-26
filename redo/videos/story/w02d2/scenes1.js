@@ -65,6 +65,7 @@
     s += t.term(96, 108, 440, 116, 'Terminal', { on: 0, now: ['1@ollama'] }) + t.cmd(108, 192, 416, '$ ollama run qwen3.5:4b', { on: 1, wait: '@laptop' });
     s += msg(96, 268, ASK, { on: 2, now: ['2@question'], wait: '@question' }, { fill: '#DCE5F4' }) + t.ar('M250,398 V448', [250, 460], { on: 2, wait: '@model' }, NAVY, { a: 90 }) + part('<g transform="translate(250 534) scale(.8)"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net('m5') + '</g>', KP({ on: 0, now: ['1@model', '2@model'] })) + part(label(250, 626, 'Model'), { on: 0, now: ['1@model', '2@model'] });
     s += t.paper(X, 170, w, 402, 'Tokens that can come first', NAVY, { on: 3, wait: 0, now: ['3@list'] }) + t.ar('M340,534 C470,534 480,370 576,370', [588, 370], { on: 3, wait: '@gives' });
+    s += part(label(0, 534, 'Not the full line at once', null, { left: 356 }), { on: 2, off: 3, now: ['2@not'], wait: '@not' });
     k.TOK.forEach(function (q, i) {
       s += part(k.hi(X + 14, Y(i), w - 28) + text(X + 30, Y(i) + 8.2, q[0]), { on: 3, now: [nw[i]], cls: 'keep', wait: L(3, '@tokens', 0) + i * 140 }) + part('<rect x="' + (X + 160) + '" y="' + (Y(i) - 15) + '" width="330" height="30" rx="5" fill="#EEF0F4"/>', { on: 3, cls: 'keep', wait: L(3, '@chance', 0) + i * 90 });
       s += part('<rect class="bar" x="' + (X + 160) + '" y="' + (Y(i) - 15) + '" width="' + 3.3 * q[1] + '" height="30" rx="5"/>' + text(X + 502, Y(i) + 8.2, q[2]), { on: on[i][0], now: [nw[i]], cls: 'keep', wait: on[i][1] });
@@ -127,6 +128,7 @@
     var row = function (a, p, q, g, v, o, wa, wg, wv, og, ov) { return [[a, { on: o, wait: wa }, B], [p, { on: o, now: [], wait: wa }], [q, { on: o, wait: wa }], [g, { on: og, now: [og + '@gap'], wait: wg }, B], function (y) { return part('<rect x="' + (CC[4]) + '" y="' + (y - 14) + '" width="' + 100 * f * 1.4 + '" height="28" rx="5" fill="#EEF0F4"/>', KP({ on: ov, wait: wv })) + part('<rect class="bar" x="' + CC[4] + '" y="' + (y - 14) + '" width="' + v * f * 1.4 + '" height="28" rx="5"/>' + text(CC[4] + 100 * f * 1.4 + 14, y + 8.2, v + '%', B), KP({ on: ov, now: [ov + '@percent'], wait: wv })); }]; };
     s += t.grid(X, 246, W, 58, H, CC, [['Temperature', { on: 2, wait: 0 }], ['Start', { on: 2, wait: 0 }], ['Fresh', { on: 2, wait: 0 }], ['Gap', { on: 4, wait: '@gap' }], ['Chance of Start', { on: 4, wait: '@chances' }]], [
       row('1: as they are', '4.0', '3.4', '0.6', 65, 3, '@start', '@gap', '@sixty', 4, 4), row('0.2', '20', '17', '3.0', 95, 5, '@zero', '@gap', '@ninety', 6, 6), row('1.5', '2.7', '2.3', '0.4', 60, 7, '@one', '@gap', '@sixty', 7, 7)], { on: 2, wait: 0 });
+    s += part(label(0, 155, 'Fits better: a higher score', null, { left: X + 350 }), { on: 2, off: 5, now: ['2@higher'], wait: '@higher' });
     s += t.note(X, 612, 'Only two tokens. The scores come from the measured chances', { on: 3, wait: '@two' });
     return { s: s, dy: 4 };
   };

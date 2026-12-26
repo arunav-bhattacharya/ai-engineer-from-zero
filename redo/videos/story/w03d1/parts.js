@@ -3,17 +3,19 @@
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, n = P.n, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var RED = '#C07F6E', at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  // ---- a person who sits behind a desk. o.who: the look; o.kind: 'laptop' (a desk with a laptop) or 'exam' (two sheets of paper; o.full: the left one has notes)
+  // ---- a person who sits behind a desk. o.who: the look; o.kind: 'laptop' (a desk with a laptop) or 'exam' (two sheets of paper; o.full: the left one has notes; o.one: only the left one)
   K.WorkDesk = function (x, y, o) {
     o = o || {}; var p = Q(x, y, -4, 15), s = o.who ? '<g transform="translate(' + n(p[0]) + ' ' + n(p[1] + 11) + ')">' + K.Figure(0, 0, Object.assign({ sit: 1, pose: 'type' }, o.who, { flip: 1 })) + '</g>' : '';
     if (o.kind !== 'exam') return s + K.Desk(x, y, {});
     s += K.TeacherDesk(x, y, {});
-    return s + [[-17, 0], [10, 1]].map(function (c, i) {
+    return s + (o.one ? [[-17, 0]] : [[-17, 0], [10, 1]]).map(function (c, i) {
       var f = function (u, v) { var q = Q(x, y, c[0] + u, c[1] + v, 28.4); return n(q[0]) + ',' + n(q[1]); }, l = '', j;
       if (i || o.full) for (j = 0; j < (i ? 1 : 5); j++) l += P.stroke('M' + f(-7, 6 - j * 3) + ' L' + f(i ? 1 : [7, 5, 8, 4, 6][j], 6 - j * 3), i ? '#2C4273' : '#9AA8C0', 1);
       return '<path d="M' + f(-10, -9) + ' L' + f(10, -9) + ' L' + f(10, 9) + ' L' + f(-10, 9) + ' Z" fill="' + (i ? '#fff' : '#F6EFD9') + '" stroke="#8793AC" stroke-width=".8" stroke-linejoin="round"/>' + l;
     }).join('');
   };
+  // the answer sheet of the desk at (x, y) as an own part, so that somebody can take it
+  k.answer = function (x, y, f, id) { var g = { x: x, y: y, f: f }, q = function (u, v) { return at(g, 10 + u, 1 + v, 28.4).map(n).join(','); }; return '<g id="' + id + '"><path d="M' + q(-10, -9) + ' L' + q(10, -9) + ' L' + q(10, 9) + ' L' + q(-10, 9) + ' Z" fill="#fff" stroke="#8793AC" stroke-width="1.2" stroke-linejoin="round"/><path d="M' + q(-7, 6) + ' L' + q(1, 6) + '" stroke="#2C4273" stroke-width="1.6" stroke-linecap="round"/></g>'; };
   var t = {
     B: B, bold: bold, KP: KP, at: at, RED: RED,
     L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },

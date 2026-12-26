@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first word comes too late |  | 45 s |
-| 2 | Three seconds before the first word |  | 38 s |
-| 3 | One word, two meanings |  | 37 s |
-| 4 | Grace asks at a party |  | 35 s |
-| 5 | A token does the same | Flat | 30 s |
-| 6 | A lookup from your own code |  | 37 s |
-| 7 | Query, key and value |  | 31 s |
-| 8 | One score for each token | Flat | 36 s |
-| 9 | Scores become shares | Flat | 25 s |
-| 10 | The shares make the mix | Flat | 32 s |
-| 11 | Only the tokens before it |  | 29 s |
-| 12 | Many rounds side by side | Flat | 28 s |
-| 13 | Twice the text, four times the work |  | 33 s |
-| 14 | Read all, then write one by one |  | 41 s |
-| 15 | Grace sends less text |  | 40 s |
-| 16 | Where you meet attention |  | 38 s |
-| 17 | Dos and don’ts |  | 39 s |
-| 18 | The whole picture |  | 33 s |
+| 1 | The first word comes too late |  | 43 s |
+| 2 | Three seconds before the first word |  | 37 s |
+| 3 | One word, two meanings |  | 36 s |
+| 4 | Grace asks at a party |  | 34 s |
+| 5 | A token does the same | Flat | 29 s |
+| 6 | A lookup from your own code |  | 35 s |
+| 7 | Query, key and value |  | 30 s |
+| 8 | One score for each token | Flat | 35 s |
+| 9 | Scores become shares | Flat | 24 s |
+| 10 | The shares make the mix | Flat | 31 s |
+| 11 | Only the tokens before it |  | 28 s |
+| 12 | Many rounds side by side | Flat | 27 s |
+| 13 | Twice the text, four times the work |  | 32 s |
+| 14 | Read all, then write one by one |  | 39 s |
+| 15 | Grace sends less text |  | 39 s |
+| 16 | Where you meet attention |  | 37 s |
+| 17 | Dos and don’ts |  | 37 s |
+| 18 | The whole picture |  | 32 s |
 
-Total: about 10:24.
+Total: about 10:04.
 
 ### 1. The first word comes too late
 

@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[2, "github", "bad", "Is it broken?", 0]],
+ "3": [[1, "waited", "bad", "Nothing yet", 0], [5, "waited", "bad", "The app waits", 0]],
+ "4": [[4, "once", "good", "A call: one by one", 0], [2, "wait", "bad", "Message: all at the end", 0]],
+ "5": [[4, "missing", "bad", "Something is missing", 1]],
+ "6": [[3, "half", "good", "First words: under 0.5 s", 1], [5, "six", "bad", "Empty screen", 0]],
+ "8": [[5, "finished", "good", "The answer is finished", 1], [5, "cut", "bad", "A limit cut the answer", 1]],
+ "9": [[2, "waits", "bad", "Waits for the full text", 0]],
+ "11": [[1, "three", "bad", "After 3.3 s", 1], [2, "two", "bad", "Block 2: 150 words", 0], [6, "blocks", "bad", "3.3 s: 159 events, 6.1 s", 0], [2, "two", "bad", "Block 1: 150 words", 0]],
+ "12": [[3, "back", "bad", "A stream: it waits", 1], [5, "tenth", "good", "0.1 seconds", 1], [4, "off", "good", "The buffer: off", 0]],
+ "13": [[3, "complete", "bad", "It looks complete", 0], [6, "nothing", "bad", "sees no error", 0]],
+ "14": [[4, "still", "bad", "Status 200, but broken", 1], [6, "never", "bad", "missing", 1]],
+ "15": [[3, "saves", "good", "save(answer)", 0]],
+ "16": [[7, "enough", "bad", "A stream is not enough", 0]],
+ "18": [[3, "proves", "good", "End mark: complete", 0]]};

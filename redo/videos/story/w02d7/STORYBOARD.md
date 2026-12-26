@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three complaints, no error |  | 42 s |
-| 2 | Three tickets and no error |  | 29 s |
-| 3 | One path with five stops |  | 26 s |
-| 4 | Stop one: tokens |  | 25 s |
-| 5 | Stop two: the window |  | 25 s |
-| 6 | Stop three: attention |  | 24 s |
-| 7 | Stops four and five: scores, one pick |  | 30 s |
-| 8 | Which stop has the fault? |  | 32 s |
-| 9 | Ticket one: the cost |  | 32 s |
-| 10 | Ticket two: the lost rule |  | 31 s |
+| 1 | Three complaints, no error |  | 40 s |
+| 2 | Three tickets and no error |  | 28 s |
+| 3 | One path with five stops |  | 25 s |
+| 4 | Stop one: tokens |  | 24 s |
+| 5 | Stop two: the window |  | 24 s |
+| 6 | Stop three: attention |  | 23 s |
+| 7 | Stops four and five: scores, one pick |  | 29 s |
+| 8 | Which stop has the fault? |  | 31 s |
+| 9 | Ticket one: the cost |  | 31 s |
+| 10 | Ticket two: the lost rule |  | 30 s |
 | 11 | Keep the rules, drop old messages |  | 28 s |
-| 12 | Ticket three: two answers |  | 30 s |
-| 13 | Numbers for a first estimate |  | 32 s |
-| 14 | When to use the path, and when not |  | 29 s |
-| 15 | Learn the path from memory |  | 36 s |
-| 16 | Dos and don’ts |  | 41 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 12 | Ticket three: two answers |  | 29 s |
+| 13 | Numbers for a first estimate |  | 31 s |
+| 14 | When to use the path, and when not |  | 28 s |
+| 15 | Learn the path from memory |  | 35 s |
+| 16 | Dos and don’ts |  | 40 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:42.
+Total: about 8:25.
 
 ### 1. Three complaints, no error
 

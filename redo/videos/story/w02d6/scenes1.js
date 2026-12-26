@@ -36,13 +36,14 @@
   };
   S[5] = function () {
     var A = h.A, F = h.F, P = k.APP, s = h.lobby(0), X = 720, W = 464, g = A(6, -40), g2 = A(32, -48);
-    s += h.desk(P[0], o(0, '1@each 3@one', '4@other')) + h.desk(P[2], o('4@other', '.'));
-    s += k.solid(k.draw('Trolley', g2[0], g2[1], F) + k.draw('Figure', g[0], g[1], F, { who: 'Tom', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', cut: 'short', pants: '#4A5568', pantsD: '#3A4456' }), o('2@guest', '2@guest'), k.halo(g[0], g[1], 44, 22));
+    s += h.desk(P[0], o(0, '1@each 3@one', '4@other')) + h.desk(P[2], o('4@other', '.', '4@passed')) + h.desk(P[3], o('4@passed', '. 5@took'));
+    // the guest goes to the door when the first person sends him away, and comes again for the other two
+    s += part('<g id="gu5">' + k.halo(g[0], g[1], 44, 22) + k.draw('Trolley', g2[0], g2[1], F) + k.draw('Figure', g[0], g[1], F, { who: 'cu21' }) + '</g>', KP(o('2@guest', '2@guest')));
     s += h.tag('Front desk', 160, 624, o(0, '1@desk')) + h.tag('A guest at midnight', 380, 624, o('2@midnight', '2@midnight'));
     s += h.paper(X, 112, W, 330, 'The same case for each person', C.teal, o(0, '1@same')) + h.txt(X + 26, 210, 'Midnight. The room is not free.', o('2@room', '.'));
     [[0, '3@sent', 'sends him away', 0], [2, '4@found', 'finds a free room', 1], [3, '4@free', 'finds a free room', 1]].forEach(function (q, i) { var y = 284 + i * 62; s += part(k.ink.portrait(X + 52, y + 10, .6, FACE[q[0]], 1, {}), KP(o(0))) + h.txt(X + 100, y - 8, q[2], o(q[1])) + h.badge(X + W - 44, y - 16, q[3], o(q[1])); });
-    s += h.duo(X, 466, 222, '20 dollars', 'Leo: yes', o('5@less', '5@took'), k.GREEN, B, o('5@took')) + h.duo(X + 242, 466, 222, '40 dollars', 'for one hour', o('5@less'), C.grey) + h.note(X, 596, 'Example pay for one hour. Both passed the test.', o('5@less'));
-    return { s: s };
+    s += h.duo(X, 466, 222, '40 dollars', 'for one hour', o('5@less'), C.grey) + h.duo(X + 242, 466, 222, '20 dollars', 'Leo: yes', o('5@less', '5@took'), k.GREEN, B, o('5@took')) + [2, 3].map(function (f, i) { return part(k.ink.portrait(X + 194 + i * 242, 526, .42, FACE[f], 1, {}), KP(o('5@less'))); }).join('') + h.note(X, 596, 'Example pay for one hour. Both passed the test.', o('5@less'));
+    return { s: s, go: { 3: function (mv) { var t = k.when(3, '@sent', 0), d = [-112, -84]; k.fly('gu5', mv, [[0, [0, 0], 1], [t, [0, 0], 1, 'cubic-bezier(.45,0,.2,1)'], [t + 1000, d, 1], [t + 1300, d, 0]]); }, 4: function (mv) { k.fly('gu5', mv, [[0, [0, 0], 0], [400, [0, 0], 1]]); }, 5: function (mv) { k.fly('gu5', mv, [[0, [0, 0], 1]]); } } };
   };
   S[6] = function () {
     var s = '', R = [['To speak English', 'He does not: he is out', 'A hard limit', 'A model passes it, or it is out', 2, '@english', '@limit', '@out'], ['The school report', 'Very good', 'A public score', 'Good to read, but it does not decide', 3, '@school', '@public', '@good'], ['The guest at midnight', 'The same case for each person', 'A test', 'With your own messages', 4, '@guest', '@test', '@own'], ['The pay', 'For one hour', 'The price', 'For the tokens of each answer', 5, '@pay', '@price', '@price']];
@@ -62,7 +63,7 @@
   };
   S[9] = function () {
     var s = '', q = function (a, b) { return '    (' + T.s('"' + a + '"') + ', ' + T.s('"' + b + '"') + '),'; };
-    s += h.file(96, 112, 1088, 'w02/compare_models.py', [['TICKETS = [', { now: ['1@list'] }], [q('I was charged twice for my card bill.', 'BILLING'), { on: 3, now: ['3@message', '4@billing'], wait: '@writes' }], [q('I cannot sign in. The app says that my password is wrong.', 'LOGIN'), { on: 5, now: ['5@message', '5@login'], wait: '@adds' }], [T.c('    # six more, for example: "Do you have a dark mode?", "OTHER"'), { on: 6, now: ['6@eight'], wait: '@eight' }], [']']], { on: 0, now: [] });
+    s += h.file(96, 112, 1088, 'compare_models.py', [['TICKETS = [', { now: ['1@list'] }], [q('I was charged twice for my card bill.', 'BILLING'), { on: 3, now: ['3@message', '4@billing'], wait: '@writes' }], [q('I cannot sign in. The app says that my password is wrong.', 'LOGIN'), { on: 5, now: ['5@message', '5@login'], wait: '@adds' }], [T.c('    # six more, for example: "Do you have a dark mode?", "OTHER"'), { on: 6, now: ['6@eight'], wait: '@eight' }], [']']], { on: 0, now: [] });
     s += h.txt(96, 432, 'The three groups:', o('2@sort')) + h.ltag('BILLING', 310, 424, o('2@bill', '2@bill 4@billing')) + h.ltag('LOGIN', 440, 424, o('2@login', '2@login 5@login')) + h.ltag('OTHER', 546, 424, o('2@other', '2@other'));
     s += h.duo(96, 490, 320, 'The same 8 messages', 'And the same prompt', o('7@each', '7@messages'), NAVY, {}, o('7@prompt')) + h.ar('M430,524 H502', [514, 512], o('7@model')) + h.ar('M430,550 H502', [514, 562], o('7@model'));
     s = s.replace('M430,524 H502', 'M430,524 L502,513').replace('M430,550 H502', 'M430,550 L502,561');

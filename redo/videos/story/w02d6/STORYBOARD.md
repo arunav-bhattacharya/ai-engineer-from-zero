@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A name from a long list |  | 43 s |
-| 2 | One empty line |  | 25 s |
-| 3 | A feeling is not a test |  | 30 s |
+| 1 | A name from a long list |  | 41 s |
+| 2 | One empty line |  | 24 s |
+| 3 | A feeling is not a test |  | 29 s |
 | 4 | Four people for one job |  | 23 s |
 | 5 | The same case for each person |  | 23 s |
-| 6 | The same way to a model |  | 29 s |
-| 7 | Pass or fail |  | 47 s |
-| 8 | Why not take a public score? |  | 48 s |
-| 9 | The full job: write the test |  | 39 s |
-| 10 | Run it, and read the wrong answers |  | 36 s |
-| 11 | The fault was in the prompt |  | 28 s |
-| 12 | New messages, the same test |  | 35 s |
-| 13 | Write the choice in the code |  | 37 s |
-| 14 | What does a paid model cost? |  | 41 s |
-| 15 | The model thinks, and you pay |  | 40 s |
-| 16 | When do you test again? |  | 31 s |
-| 17 | Dos and don’ts |  | 53 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 6 | The same way to a model |  | 28 s |
+| 7 | Pass or fail |  | 46 s |
+| 8 | Why not take a public score? |  | 46 s |
+| 9 | The full job: write the test |  | 38 s |
+| 10 | Run it, and read the wrong answers |  | 35 s |
+| 11 | The fault was in the prompt |  | 27 s |
+| 12 | New messages, the same test |  | 34 s |
+| 13 | Write the choice in the code |  | 36 s |
+| 14 | What does a paid model cost? |  | 40 s |
+| 15 | The model thinks, and you pay |  | 39 s |
+| 16 | When do you test again? |  | 30 s |
+| 17 | Dos and don’ts |  | 51 s |
+| 18 | The whole picture, and your turn |  | 32 s |
 
-Total: about 10:42.
+Total: about 10:21.
 
 ### 1. A name from a long list
 

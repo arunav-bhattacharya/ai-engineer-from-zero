@@ -23,26 +23,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Six seconds of nothing |  | 41 s |
-| 2 | Six empty seconds |  | 27 s |
-| 3 | The model was busy |  | 30 s |
-| 4 | The list on the phone |  | 26 s |
-| 5 | That is all |  | 19 s |
-| 6 | The same question as a stream |  | 32 s |
-| 7 | One event is two lines |  | 36 s |
-| 8 | From the start to the end mark |  | 28 s |
-| 9 | Daniel changes the server |  | 28 s |
-| 10 | First test: the terminal |  | 29 s |
-| 11 | The browser still waits |  | 33 s |
-| 12 | One line in the proxy |  | 34 s |
-| 13 | The line drops |  | 32 s |
-| 14 | Two hundred, and then a break |  | 34 s |
-| 15 | Ask for the end mark |  | 33 s |
-| 16 | When do you need a stream? |  | 38 s |
-| 17 | Dos and don’ts |  | 45 s |
-| 18 | The whole picture, and your turn |  | 31 s |
+| 1 | Six seconds of nothing |  | 39 s |
+| 2 | Six empty seconds |  | 26 s |
+| 3 | The model was busy |  | 29 s |
+| 4 | The list on the phone |  | 25 s |
+| 5 | That is all |  | 18 s |
+| 6 | The same question as a stream |  | 31 s |
+| 7 | One event is two lines |  | 35 s |
+| 8 | From the start to the end mark |  | 27 s |
+| 9 | Daniel changes the server |  | 27 s |
+| 10 | First test: the terminal |  | 28 s |
+| 11 | The browser still waits |  | 32 s |
+| 12 | One line in the proxy |  | 33 s |
+| 13 | The line drops |  | 31 s |
+| 14 | Two hundred, and then a break |  | 33 s |
+| 15 | Ask for the end mark |  | 32 s |
+| 16 | When do you need a stream? |  | 36 s |
+| 17 | Dos and don’ts |  | 43 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:34.
+Total: about 9:15.
 
 ### 1. Six seconds of nothing
 

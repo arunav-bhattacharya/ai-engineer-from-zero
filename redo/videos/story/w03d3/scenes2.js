@@ -68,7 +68,7 @@
     s += t.note(85, 606, 'Real runs. We broke both streams with a small test program.', { on: 4, wait: '@test' });
     // the pieces come on the line, then the gate falls, and the last two events never come
     var I = []; for (i = 0; i < 9; i++) I.push({ k: i, t: i + 1, w: 54, h: 54, c: 'sky', d: 36, p: { x: 357 + i * 70, y: y }, b: 3, at: L(3, '@first', 0) + i * 190, way: 'side', dx: -90 });
-    I.push({ k: 'g', t: '', w: 16, h: 100, c: 'clay', d: 56, p: { x: XB, y: y }, b: 4, at: L(4, '@after', -300), up: 90, hop: [[5, L(5, '@closed', 0)]] }, { k: 'r', t: 'Reason', w: 86, h: 54, c: 'clay', fs: 20, d: 36, p: { x: 1050, y: y + 6, rz: -6 }, b: 6, at: L(6, '@last', 0), up: 70 }, { k: 'e', t: 'End', w: 74, h: 54, c: 'clay', fs: 20, d: 36, p: { x: 1142, y: y + 8, rz: 5 }, b: 6, at: L(6, '@last', 0) + 240, up: 70 });
+    I.push({ k: 'g', t: '', w: 16, h: 100, c: 'clay', d: 56, p: { x: XB, y: y }, b: 4, at: L(4, '@after', -300), up: 90, hop: [[5, L(5, '@closed', 0)]] }, { k: 'r', t: 'Reason', w: 86, h: 54, c: 'clay', fs: 20, d: 36, p: { x: 1050, y: y + 6 }, b: 6, at: L(6, '@last', 0), up: 70 }, { k: 'e', t: 'End', w: 74, h: 54, c: 'clay', fs: 20, d: 36, p: { x: 1142, y: y + 6 }, b: 6, at: L(6, '@last', 0) + 240, up: 70 });
     var D = k.blocks('l14', I, { on: 0 }, [2600, '55% 25%']);
     return { s: s + D.s, go: D.all(6) };
   };
@@ -102,7 +102,7 @@
     var s = '', cy = 230;
     s += w.net(160, cy - 6, .8, 'm17', { on: 0, now: ['1@model'] }, 'Model') + w.block(340, cy - 35, 180, 70, 'Server', '#DCE5F4', '#8DA3C4', { on: 0, now: ['2@program'] }, 'code') + w.block(640, cy - 35, 200, 70, 'Proxy: nginx', '#EEF2FA', '#8DA3C4', { on: 0, now: ['2@program'] }) + w.block(960, cy - 35, 224, 70, 'Browser', '#fff', NAVY, { on: 0 }, 'browser');
     s += w.ar('M236,' + cy + ' H316', [328, cy], { on: 1, wait: '@stream' }) + w.ar('M530,' + cy + ' H616', [628, cy], { on: 1, wait: '@sends' }) + w.ar('M850,' + cy + ' H936', [948, cy], { on: 1, wait: '@each' });
-    s += w.tag('No program holds the pieces', 590, 330, { on: 2, now: ['2@hold'], wait: '@hold' }) + w.tag('End mark: complete', 1072, 330, { on: 3, now: ['3@mark'], wait: '@mark' });
+    s += w.tag('No program holds the pieces', 590, 330, { on: 2, now: ['2@hold'], wait: '@hold' }) + w.tag('End mark: complete', 1056, 330, { on: 3, now: ['3@mark'], wait: '@mark' });
     s += w.paper(96, 420, 1088, 196, 'Your turn, in your browser', NAVY, { on: 4, wait: 0 });
     [['Open the Network tab', 'of a chat app', 4, '@network'], ['Send a long question', 'Look at the events', 5, '@send'], ['Network off', 'Does the app say it?', 6, '@switch']].forEach(function (q, i) { var x = 124 + i * 362; s += h.num(x + 14, 526, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, 534, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, 572, q[1], { on: q[2], wait: q[3] }, { c: 'k' }); });
     var I = []; [[240, '@pieces'], [538, '@sends'], [858, '@each']].forEach(function (e, a) { [0, 1, 2].forEach(function (j) { I.push({ k: a + '' + j, t: '', w: 23, h: 25, r: 7, c: 'sky', d: 16, p: { x: e[0] + 12 + j * 32, y: cy - 34 }, b: 1, at: L(1, e[1], 0) + (2 - j) * 170, way: 'side', dx: -70, hop: [[2, L(2, '@hold', 0) + a * 330 + (2 - j) * 90], [3, L(3, '@end', 0) + a * 200 + (2 - j) * 60]] }); }); });

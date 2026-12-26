@@ -5,7 +5,7 @@
   S[10] = function () {
     var L = function (b, now, wt) { return { on: b, now: now, wait: wt }; };
     var s = h.shell(96, 112, 1088, 8, 'Terminal: only the counts and the wrong lines', [
-      ['$ uv run python w02/compare_models.py', L(0, ['1@script'])],
+      ['$ uv run python compare_models.py', L(0, ['1@script'])],
       ['##### ollama / qwen3.5:4b', L(1, [], '@compares')],
       [CODE, L(1, ['4@reads', '5@code', '6@login'], '@compares+150'), 1], [LATE, L(1, ['4@reads'], '@compares+300'), 1],
       ['qwen3.5:4b: 6 of 8 right', L(1, ['3@six'], '@compares+450')],
@@ -16,11 +16,11 @@
     return { s: s, dy: 4 };
   };
   S[11] = function () {
-    var s = h.file(96, 112, 1088, 'w02/compare_models.py', [['RULE = (' + T.s('"Classify the ticket as BILLING, LOGIN or OTHER. "'), { now: ['1@reads', '2@names'] }],
+    var s = h.file(96, 112, 1088, 'compare_models.py', [['RULE = (' + T.s('"Classify the ticket as BILLING, LOGIN or OTHER. "'), { now: ['1@reads', '2@names'] }],
       [T.s('        "BILLING is about charges, fees, payments and money. "'), { on: 3, now: ['3@adds'], wait: '@adds' }, 'add'], [T.s('        "LOGIN is about sign-in, passwords, codes and locked accounts. "'), { on: 3, now: ['4@login'], wait: '@adds+200' }, 'add'], [T.s('        "OTHER is all else. "'), { on: 3, wait: '@adds+400' }, 'add'],
       [T.s('        "Reply with one word."') + ')', {}]], { on: 0, now: ['1@prompt'] }, '');
     s += h.tag('What do the words mean?', 300, 424, { on: 2, off: 5, now: ['2@mean'], wait: '@mean' });
-    s += h.shell(96, 400, 700, 3, 'Terminal', [['$ uv run python w02/compare_models.py', { on: 5, now: ['5@runs'], wait: 200 }], ['qwen3.5:4b: 8 of 8 right', { on: 6, now: ['6@small'], wait: '@small' }], ['qwen3.5:9b: 8 of 8 right', { on: 6, now: ['6@larger'], wait: '@larger' }]], { on: 5, wait: 0 });
+    s += h.shell(96, 400, 700, 3, 'Terminal', [['$ uv run python compare_models.py', { on: 5, now: ['5@runs'], wait: 200 }], ['qwen3.5:4b: 8 of 8 right', { on: 6, now: ['6@small'], wait: '@small' }], ['qwen3.5:9b: 8 of 8 right', { on: 6, now: ['6@larger'], wait: '@larger' }]], { on: 5, wait: 0 });
     s += duo(826, 400, 358, 'First the wrong answers', 'Then a larger model', o('7@read', '7@wrong'), NAVY, {}, o('7@larger'));
     return { s: s, dy: 8 };
   };
@@ -29,7 +29,7 @@
     s += h.paper(96, 112, 1088, 196, 'Twelve new messages: the small model', C.teal, o(0, '1@twelve'));
     for (i = 0; i < 12; i++) s += part(k.cell(144 + i * 50, 212, 'off', 40), { on: 0, off: 2, cls: 'keep' }) + part(k.cell(144 + i * 50, 212, bad[i] ? 'bad' : 'ok', 40), KP({ on: 2, wait: k.when(2, '@ten') + i * 50 }));
     s += h.b(760, 220, '10 of 12', o('2@ten', '2@ten')) + h.txt(124, 280, '“I have a new phone, and I get no code.”', o('3@phone', '')) + h.txt(620, 280, '“The app does not accept my fingerprint.”', o('3@fingerprint', ''));
-    s += h.file(96, 330, 620, 'w02/compare_models.py', [[T.s('"LOGIN is about sign-in, passwords,"'), {}], [T.s('" codes, fingerprints, a new phone"'), { now: ['4@words'] }, 'add'], [T.s('" and locked accounts. "'), {}]], { on: 4, now: [], wait: 0 });
+    s += h.file(96, 330, 620, 'compare_models.py', [[T.s('"LOGIN is about sign-in, passwords,"'), {}], [T.s('" codes, fingerprints, a new phone"'), { now: ['4@words'] }, 'add'], [T.s('" and locked accounts. "'), {}]], { on: 4, now: [], wait: 0 });
     s += h.tag('All 20 messages in the test', 406, 566, o('4@twenty', '.'));
     s += h.paper(746, 330, 438, 236, '20 messages, 3 runs', C.grey, o('5@runs', '5@three')) + [['qwen3.5:4b', '19   19   19', '@nineteen'], ['qwen3.5:9b', '20   20   20', '@gets+1500']].map(function (r, j) { return part('<rect class="hl" x="758" y="' + (412 + j * 48) + '" width="414" height="44" rx="8"/>' + r[1].split('   ').map(function (n, z) { return text(990 + z * 74, 442 + j * 48, n, { a: 'middle' }); }).join(''), KP({ on: 6, now: ['6@' + (j ? 'larger' : 'small')], wait: j ? '@larger' : '@small' })) + part(text(772, 442 + j * 48, r[0], B), KP({ on: 5, wait: k.when(5, '@three') + j * 200 })); }).join('') + part(text(772, 546, 'The goal, 7 of 8, is 18 of 20.', { c: 'k' }), KP(o('7@goal', '')));
     s += h.tag('Good enough', 965, 604, o('7@enough', '.'));

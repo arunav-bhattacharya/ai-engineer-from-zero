@@ -24,7 +24,7 @@
     s += h.shell(96, 414, 536, 3, 'Terminal', [['$ ollama show nomic-embed-text', { on: 4, now: ['4@command'], wait: '@command' }], ['  Capabilities', { on: 4, wait: '@lists' }], ['    embedding', { on: 4, now: ['5@numbers'], wait: '@lists' }]], { on: 4, wait: '@command' });
     s += h.duo(664, 414, 520, 'The window of qwen3.5', '262,144 tokens, small pieces of text', o('6@window', '6@most'), NAVY, {}) + h.duo(664, 526, 520, 'One question and its answer', '2,300 tokens: they fit', o('7@message', '7@fit'), GREEN, {}, o('7@fit'));
     // where model i stands after sentence n: 0 = in front of the first gate
-    var place = function (i, n) { var g = n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; return Math.min(g, M[i][2]); }, P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[M[i][2]], Y[i] + 4, 20, { rz: -5 }); }, outAt = [3, 5];
+    var place = function (i, n) { var g = n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; return Math.min(g, M[i][2]); }, P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[M[i][2]], Y[i], 20); }, outAt = [3, 5];
     var things = [['f7s', up(2, { x: 640, y: 398, z: -200 })]]; GX.forEach(function (x, i) { things.push(['f7g' + i, up(2, plain(x, 266, 40, { ry: -24 }))]); });
     M.forEach(function (m, i) { things.push(['f7m' + i, function (n) { return n >= 1 && !(i < 2 && n >= outAt[i]) && P(i, place(i, n)); }]); if (i < 2) things.push(['f7x' + i, up(outAt[i], OUT(i))]); });
     var walk = function (i, g, a) { way('f7m' + i, [[0, P(i, g)], [a, P(i, g + 1), 1000]], 1000); };
@@ -48,7 +48,7 @@
     s += h.tag('Hard limits', GX[0], 402, o('1@way', '2@limits')) + h.tag('Your own test', GX[1], 402, o('1@way+300', '3@test'));
     s += h.tag('Out', 226, 402, o('2@remove', '2@remove')) + h.tag('The pick', 1078, 402, o('4@wins', '4@wins')) + h.tag('settings.py', 640, 152, o('5@settings', '5@settings')) + h.tag('test_model.py', 640, 204, o('5@test', '5@test'));
     s += part(k.paper(96, 432, 1088, 186, '', NAVY) + text(124, 476, 'Your turn: one task of your own', B) + '<path class="rule" d="M124,494 H1156"/>', KP({ on: 6, wait: 0 })) + [['1', 'Write 8 messages, each with its right answer', 6, '@write'], ['2', 'Run two models, and read each wrong answer', 7, '@run']].map(function (r, i) { var q = 530 + i * 50; return h.num(142, q - 8, r[0], { on: r[2], wait: r[3] }) + part('<rect class="hl" x="168" y="' + (q - 30) + '" width="640" height="44" rx="8"/>' + text(180, q, r[1]), KP({ on: r[2], now: [r[2]], wait: r[3] })); }).join('');
-    var P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[0] + 14, Y[i] + 3, 20, { rz: -5 }); }, G = function (i) { return plain(GX[i], 234, 40, { ry: -24 }); };
+    var P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[0] + 14, Y[i], 20); }, G = function (i) { return plain(GX[i], 234, 40, { ry: -24 }); };
     var things = [['f18s', up(0, { x: 640, y: 374, z: -200 })], ['f18g0', up(0, G(0))], ['f18g1', up(0, G(1))], ['f18x0', up(2, OUT(0))], ['f18x1', up(2, OUT(1))], ['f18x3', up(4, P(3, 2))]];
     N.forEach(function (m, i) { things.push(['f18m' + i, function (n) { return i < 2 ? n < 2 && P(i, 0) : (n < 4 || i === 2) && P(i, n >= 3 ? 2 : n >= 2 ? 1 : 0); }]); });
     return { s: s, dy: 2, go: stage(things, {

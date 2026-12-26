@@ -1,304 +1,304 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.791
+00:00:00.800 --> 00:00:05.588
 Your support bot worked well for a long time, but today three complaints come in.
 
-00:00:06.491 --> 00:00:11.703
+00:00:06.288 --> 00:00:11.297
 One question in Hindi costs you four times as much as the same question in English.
 
-00:00:12.403 --> 00:00:17.094
+00:00:11.997 --> 00:00:16.504
 One customer gets the promise of a refund, and your rules do not permit that.
 
-00:00:17.794 --> 00:00:22.863
+00:00:17.204 --> 00:00:22.073
 And one customer asks the same thing two times, and gets two different answers.
 
-00:00:23.563 --> 00:00:27.643
+00:00:22.773 --> 00:00:26.695
 No error comes, so you do not know which part of the bot has the fault.
 
-00:00:28.343 --> 00:00:33.774
+00:00:27.395 --> 00:00:32.618
 This review of the last lessons opens the bot: five stops from the question to the answer.
 
-00:00:34.474 --> 00:00:39.396
+00:00:33.318 --> 00:00:38.049
 At the end, you can name the stop behind a strange answer, measure it, and repair it.
 
-00:00:41.596 --> 00:00:47.308
+00:00:40.249 --> 00:00:45.752
 Helen is a developer, and she looks after such a support bot for a company that pays bills.
 
-00:00:48.008 --> 00:00:51.087
+00:00:46.452 --> 00:00:49.417
 The three complaints are tickets on her board now.
 
-00:00:51.787 --> 00:00:57.032
+00:00:50.117 --> 00:00:55.168
 Ticket one is the cost, ticket two is the lost rule, and ticket three is the two answers.
 
-00:00:57.732 --> 00:01:01.860
+00:00:55.868 --> 00:00:59.851
 The log shows status two hundred for each call, and that means success.
 
-00:01:02.560 --> 00:01:07.543
+00:01:00.551 --> 00:01:05.321
 An error text names the place, but this log has none, so she needs a plan.
 
-00:01:09.743 --> 00:01:14.067
+00:01:07.521 --> 00:01:11.661
 She starts with the path that each request takes, from the prompt to the reply.
 
-00:01:14.767 --> 00:01:20.147
+00:01:12.361 --> 00:01:17.522
 The path has five stops: tokens, window, attention, scores, and one pick.
 
-00:01:20.847 --> 00:01:25.002
+00:01:18.222 --> 00:01:22.200
 The earlier lessons explain each of them, and now you use them together.
 
-00:01:27.202 --> 00:01:29.067
+00:01:24.300 --> 00:01:26.095
 Each stop has its own kind of fault.
 
-00:01:29.767 --> 00:01:34.387
+00:01:26.795 --> 00:01:31.225
 So Helen does not read all of her code: she asks which stop a ticket belongs to.
 
-00:01:36.587 --> 00:01:40.084
+00:01:33.425 --> 00:01:36.781
 Take one sentence of the bot: your bill is due on Friday.
 
-00:01:40.784 --> 00:01:45.533
+00:01:37.481 --> 00:01:42.042
 The model does not read words, so a tokenizer cuts the text into small pieces.
 
-00:01:46.233 --> 00:01:49.579
+00:01:42.742 --> 00:01:45.963
 These pieces are tokens, and here it makes seven.
 
-00:01:50.279 --> 00:01:54.323
+00:01:46.663 --> 00:01:50.549
 A provider counts tokens for the price, and the window counts tokens too.
 
-00:01:55.023 --> 00:01:59.084
+00:01:51.249 --> 00:01:55.148
 So if a tokenizer makes more pieces from a text, this text costs more.
 
-00:02:01.284 --> 00:02:06.364
+00:01:57.348 --> 00:02:02.224
 The tokens go into the window, all the text that the model can see in one call.
 
-00:02:07.064 --> 00:02:09.516
+00:02:02.924 --> 00:02:05.286
 The rules of the bot stand at the start.
 
-00:02:10.216 --> 00:02:13.923
+00:02:05.986 --> 00:02:09.547
 Then comes the chat so far, and then the new question.
 
-00:02:14.623 --> 00:02:16.755
+00:02:10.247 --> 00:02:12.292
 The reply needs room there too.
 
-00:02:17.455 --> 00:02:23.118
+00:02:12.992 --> 00:02:18.429
 The bot of Helen runs on a small server, and its window has only about four thousand tokens.
 
-00:02:25.318 --> 00:02:28.164
+00:02:20.629 --> 00:02:23.359
 Now the model reads the tokens in the window.
 
-00:02:28.864 --> 00:02:31.795
+00:02:24.059 --> 00:02:26.861
 Look at the word due: what is due here?
 
-00:02:32.495 --> 00:02:36.012
+00:02:27.561 --> 00:02:30.943
 Attention lets this token look back at the tokens before it.
 
-00:02:36.712 --> 00:02:41.220
+00:02:31.643 --> 00:02:35.966
 It takes the most from the word bill, so the model knows what is due.
 
-00:02:41.920 --> 00:02:46.861
+00:02:36.666 --> 00:02:41.408
 But attention reads only the window: a rule that is not in it has no effect.
 
-00:02:49.061 --> 00:02:55.547
+00:02:43.608 --> 00:02:49.841
 Now take the start of a reply: your credit card payment is. The bot must write the next word.
 
-00:02:56.247 --> 00:03:00.957
+00:02:50.541 --> 00:02:55.070
 The model gives each possible next token a score, and the scores become chances.
 
-00:03:01.657 --> 00:03:07.287
+00:02:55.770 --> 00:03:01.177
 In our example, the word due gets seventy-one percent, and the word late gets sixteen.
 
-00:03:07.987 --> 00:03:11.229
+00:03:01.877 --> 00:03:04.982
 Then one token is picked, and a small chance can win too.
 
-00:03:11.929 --> 00:03:16.239
+00:03:05.682 --> 00:03:09.818
 The token goes to the end of the text, and the path starts again for the next one.
 
-00:03:18.439 --> 00:03:20.548
+00:03:12.018 --> 00:03:14.044
 Now read the three tickets again.
 
-00:03:21.248 --> 00:03:24.164
+00:03:14.744 --> 00:03:17.552
 Pause, and find the stop for each one.
 
-00:03:27.164 --> 00:03:32.638
+00:03:20.552 --> 00:03:25.797
 The first ticket is about the cost, and the price counts tokens, so it is stop one.
 
-00:03:33.338 --> 00:03:38.327
+00:03:26.497 --> 00:03:31.281
 The second one is about a rule that got lost in a long chat, so it is the window.
 
-00:03:39.027 --> 00:03:44.398
+00:03:31.981 --> 00:03:37.142
 The third one has the same text and two answers, so it is the pick at the end.
 
-00:03:45.098 --> 00:03:50.175
+00:03:37.842 --> 00:03:42.718
 Helen has three places to look now, and she needs one small script for each.
 
-00:03:52.375 --> 00:03:57.033
+00:03:44.918 --> 00:03:49.384
 She counts the tokens of one sentence, first in English and then in Hindi.
 
-00:03:57.733 --> 00:04:03.178
+00:03:50.084 --> 00:03:55.305
 With the old tokenizer of her model, English needs seven tokens, and Hindi needs twenty-nine.
 
-00:04:03.878 --> 00:04:08.975
+00:03:56.005 --> 00:04:00.896
 So the ticket is right: four times as many tokens, and four times the price for the input.
 
-00:04:09.675 --> 00:04:13.246
+00:04:01.596 --> 00:04:05.026
 Then she counts again, with the tokenizer of a newer model.
 
-00:04:13.946 --> 00:04:15.725
+00:04:05.726 --> 00:04:07.434
 Now Hindi needs only nine.
 
-00:04:16.425 --> 00:04:21.516
+00:04:08.234 --> 00:04:13.119
 So she writes the two counts into the ticket, and she tests price and answers of the newer model.
 
-00:04:23.716 --> 00:04:28.675
+00:04:15.319 --> 00:04:20.089
 A model remembers nothing, so the bot sends the whole chat again in each turn.
 
-00:04:29.375 --> 00:04:32.505
+00:04:20.789 --> 00:04:23.809
 The first turn sends five hundred sixty tokens.
 
-00:04:33.205 --> 00:04:37.678
+00:04:24.509 --> 00:04:28.806
 Each turn adds about three hundred more: one question and one answer.
 
-00:04:38.378 --> 00:04:42.109
+00:04:29.506 --> 00:04:33.094
 At turn thirteen, the call is larger than the small window.
 
-00:04:42.809 --> 00:04:47.765
+00:04:33.794 --> 00:04:38.552
 Then the server cuts the start of the text with no error, and the rules stand at the start.
 
-00:04:48.465 --> 00:04:51.569
+00:04:39.252 --> 00:04:42.234
 So the bot did not forget the rule: the model never got it.
 
-00:04:53.769 --> 00:04:57.308
+00:04:44.434 --> 00:04:47.832
 The repair is a small function that runs before each call.
 
-00:04:58.008 --> 00:05:01.283
+00:04:48.532 --> 00:04:51.682
 It always keeps the rules and the newest question.
 
-00:05:01.983 --> 00:05:05.508
+00:04:52.382 --> 00:04:55.768
 While the chat is too long, it removes the oldest message.
 
-00:05:06.508 --> 00:05:10.656
+00:04:56.768 --> 00:05:00.761
 Helen tests it with a chat of thirty turns and almost ten thousand tokens.
 
-00:05:11.356 --> 00:05:16.384
+00:05:01.461 --> 00:05:06.293
 About three thousand are left after it, so the reply has room, and the rules are still there.
 
-00:05:17.084 --> 00:05:19.740
+00:05:06.993 --> 00:05:09.534
 Both tests pass, so she closes the ticket.
 
-00:05:21.940 --> 00:05:25.675
+00:05:11.734 --> 00:05:15.321
 For the last ticket, she looks at the pick, because it works with chances.
 
-00:05:26.375 --> 00:05:30.297
+00:05:16.021 --> 00:05:19.791
 One setting changes these chances, and its name is temperature.
 
-00:05:30.997 --> 00:05:34.759
+00:05:20.491 --> 00:05:24.112
 A low temperature makes the best token win almost each time.
 
-00:05:35.459 --> 00:05:40.116
+00:05:24.812 --> 00:05:29.281
 Helen runs the same request three times at temperature zero, and she gets one answer.
 
-00:05:40.816 --> 00:05:43.146
+00:05:29.981 --> 00:05:32.223
 At a higher temperature, she gets three different ones.
 
-00:05:43.846 --> 00:05:48.864
+00:05:32.923 --> 00:05:37.744
 So the bot gets a low value, but some hosted models do not accept this setting.
 
-00:05:51.064 --> 00:05:54.388
+00:05:39.944 --> 00:05:43.155
 Many tickets start with a number, so keep four of them in your head.
 
-00:05:55.088 --> 00:05:58.161
+00:05:43.855 --> 00:05:46.823
 In English, one token is about four characters.
 
-00:05:58.861 --> 00:06:04.099
+00:05:47.523 --> 00:05:52.570
 A small window holds about four thousand tokens, and a large hosted one about one million.
 
-00:06:04.799 --> 00:06:09.586
+00:05:53.270 --> 00:05:57.872
 A small hosted model costs about ten cents for one million input tokens.
 
-00:06:10.286 --> 00:06:15.243
+00:05:58.572 --> 00:06:03.354
 So a text of four thousand characters has about one thousand tokens, and it fits everywhere.
 
-00:06:15.943 --> 00:06:20.197
+00:06:04.054 --> 00:06:08.148
 This is only an estimate, so count the real tokens before you promise a budget.
 
-00:06:22.397 --> 00:06:26.493
+00:06:10.348 --> 00:06:14.287
 Do you always start with the path? Ask three questions first.
 
-00:06:27.193 --> 00:06:28.549
+00:06:14.987 --> 00:06:16.286
 Does the log show an error?
 
-00:06:29.249 --> 00:06:32.822
+00:06:16.986 --> 00:06:20.418
 Then read the error, because it often names the fault.
 
-00:06:33.522 --> 00:06:36.402
+00:06:21.118 --> 00:06:23.884
 Is a fact of your company wrong or not known?
 
-00:06:37.102 --> 00:06:41.015
+00:06:24.584 --> 00:06:28.346
 Then give the model the right page, because no setting can add a fact.
 
-00:06:41.715 --> 00:06:45.636
+00:06:29.046 --> 00:06:32.815
 Does the call succeed, but the cost or the answer is strange?
 
-00:06:46.336 --> 00:06:48.753
+00:06:33.515 --> 00:06:35.835
 Then use the path, and find the stop.
 
-00:06:50.953 --> 00:06:57.288
+00:06:38.035 --> 00:06:44.121
 The three tickets are closed, but the next one comes with no notes, so learn the path by heart.
 
-00:06:57.988 --> 00:07:02.969
+00:06:44.821 --> 00:06:49.607
 The page of this lesson has a file with seven empty functions, the math of the stops.
 
-00:07:03.669 --> 00:07:08.443
+00:06:50.307 --> 00:06:54.885
 Write each function from memory, and a script on the page tells you which one is wrong.
 
-00:07:09.143 --> 00:07:14.453
+00:06:55.585 --> 00:07:00.681
 Then answer questions about all stops in a mixed order, because tickets come mixed too.
 
-00:07:15.153 --> 00:07:19.905
+00:07:01.381 --> 00:07:05.940
 In one study, students who mixed the questions got sixty-three percent in a later test.
 
-00:07:20.605 --> 00:07:23.860
+00:07:06.640 --> 00:07:09.755
 Students who practiced one kind at a time got only twenty.
 
-00:07:26.060 --> 00:07:28.893
+00:07:11.955 --> 00:07:14.690
 A few rules help with the next ticket.
 
-00:07:29.593 --> 00:07:33.850
+00:07:15.390 --> 00:07:19.481
 Write the token counts into the log, because they show the cost and a cut.
 
-00:07:34.550 --> 00:07:38.549
+00:07:20.181 --> 00:07:24.028
 Name the stop first, because then you know which script to run.
 
-00:07:39.249 --> 00:07:42.851
+00:07:24.728 --> 00:07:28.189
 Test with a long chat, because a short one never fills the window.
 
-00:07:43.551 --> 00:07:48.730
+00:07:28.889 --> 00:07:33.851
 Count with the tokenizer of your model, because each one cuts text in its own way.
 
-00:07:49.430 --> 00:07:53.584
+00:07:34.551 --> 00:07:38.545
 Do not count words for a budget, because the price counts tokens.
 
-00:07:54.284 --> 00:07:58.612
+00:07:39.245 --> 00:07:43.400
 Do not blame the model first, because it can answer only from the window.
 
-00:07:59.312 --> 00:08:04.061
+00:07:44.100 --> 00:07:48.658
 Do not change two things at one time, because then you do not know what helped.
 
-00:08:06.261 --> 00:08:08.006
+00:07:50.858 --> 00:07:52.529
 Look at the whole path one more time.
 
-00:08:08.706 --> 00:08:11.829
+00:07:53.229 --> 00:07:56.226
 Text becomes tokens, and the tokens fill the window.
 
-00:08:12.529 --> 00:08:16.966
+00:07:56.926 --> 00:08:01.184
 Attention joins them, the model scores the next token, and one is picked.
 
-00:08:17.666 --> 00:08:24.501
+00:08:01.884 --> 00:08:08.449
 The cost was stop one, the lost rule was stop two, and the two answers were stop five.
 
-00:08:25.201 --> 00:08:27.996
+00:08:09.149 --> 00:08:11.835
 Now open a strange answer in your own project.
 
-00:08:28.696 --> 00:08:31.499
+00:08:12.535 --> 00:08:15.226
 Name the stop, and count the tokens of that call.
 
-00:08:32.199 --> 00:08:35.149
+00:08:15.926 --> 00:08:18.761
 Then write the first two functions on the page with no notes.

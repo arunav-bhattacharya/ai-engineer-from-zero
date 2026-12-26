@@ -7,7 +7,7 @@
   // step 2: six seconds with an empty screen
   S[2] = function () {
     var s = '', i, PX = 88, PW = 254, X = 370, W = 412, DX = 808;
-    s += w.phone(PX, 106, PW, { on: 0, now: ['1@chat'] }, { name: 'Paint shop' }) + w.chat(PX, 106, PW, [{ t: 'Ask us about paint', o: { on: 0 } }, { me: 1, t: 'How do I paint the baby’s room?', o: { on: 3, now: ['3@how'], wait: '@asks' } }, { t: ['1. Clear the room', '2. Cover the floor', '3. Mask the trim', '4. Repair it', '…'], o: { on: 4, now: ['4@full'], wait: '@full' } }]);
+    s += w.phone(PX, 106, PW, { on: 0, now: ['1@chat'] }, { name: 'Paint shop' }) + w.chat(PX, 106, PW, [{ t: 'Ask us about paint', o: { on: 0 } }, { me: 1, t: 'How do I paint the baby’s room?', o: { on: 3, now: ['3@how'], wait: '@asks' } }, { t: ['1. Clear the space', '2. Protect the floor', '3. Mask the trim', '…'], o: { on: 4, now: ['4@full'], wait: '@full' } }]);
     s += w.who('Daniel', 994, 524, 2.2, { on: 0, now: ['1@daniel', '3@he'] });
     s += w.issue(X, 106, W, 226, 'Chat shows nothing', 23, { on: 2, now: ['2@issue'], wait: '@complaint' }, { by: 'today', repo: 'paint-shop / chat' }) + w.comment(X + 16, 236, W - 32, 'customer', [['“Is it broken?”', '', { on: 2, wait: '@github' }]], { on: 2, wait: '@github' });
     for (i = 0; i < 6; i++) s += t.dash(DX + i * 64, 106, 54, 54, '', { on: 3, wait: '@asks' }) + part('<rect x="' + (DX - 1 + i * 64) + '" y="105" width="56" height="56" rx="10" fill="' + NAVY + '"/><text x="' + (DX + 27 + i * 64) + '" y="141" text-anchor="middle" style="font-weight:650;fill:#fff">' + (i + 1) + '</text>', KP({ on: 3, wait: L(3, '@how') + i * 350 }));

@@ -20,26 +20,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The reply is empty |  | 37 s |
+| 1 | The reply is empty |  | 36 s |
 | 2 | An empty reply |  | 23 s |
-| 3 | One hour, two kinds of paper | 3D | 22 s |
-| 4 | The hour is over | 3D | 26 s |
-| 5 | The model has rough paper too |  | 33 s |
-| 6 | One request | Flat | 33 s |
-| 7 | One reply | Flat | 34 s |
-| 8 | One file knows the differences |  | 38 s |
-| 9 | One call with an SDK | Flat | 32 s |
-| 10 | Read each line | Flat | 35 s |
-| 11 | Sixty tokens of notes |  | 33 s |
-| 12 | Two ways to repair it |  | 37 s |
-| 13 | Read a block by its type | Flat | 27 s |
-| 14 | An old line stops the script |  | 38 s |
-| 15 | A key is your choice | Flat | 34 s |
-| 16 | When to use which way |  | 42 s |
-| 17 | Dos and don’ts |  | 49 s |
+| 3 | One hour, two kinds of paper | 3D | 21 s |
+| 4 | The hour is over | 3D | 25 s |
+| 5 | The model has rough paper too |  | 32 s |
+| 6 | One request | Flat | 32 s |
+| 7 | One reply | Flat | 33 s |
+| 8 | One file knows the differences |  | 37 s |
+| 9 | One call with an SDK | Flat | 31 s |
+| 10 | Read each line | Flat | 34 s |
+| 11 | Sixty tokens of notes |  | 32 s |
+| 12 | Two ways to repair it |  | 36 s |
+| 13 | Read a block by its type | Flat | 26 s |
+| 14 | An old line stops the script |  | 37 s |
+| 15 | A key is your choice | Flat | 33 s |
+| 16 | When to use which way |  | 40 s |
+| 17 | Dos and don’ts |  | 48 s |
 | 18 | The whole picture, and your turn | Flat | 25 s |
 
-Total: about 9:57.
+Total: about 9:38.
 
 ### 1. The reply is empty
 

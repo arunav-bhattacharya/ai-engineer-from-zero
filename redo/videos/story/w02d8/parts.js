@@ -8,6 +8,10 @@
     at: at,
     place: function (o) { return part(draw('Town', CX, CY, F, {}), Object.assign({ cls: 'keep' }, o)); },
     guide: function (o) { var p = at(-46, -24); return k.solid(draw('Guide', p[0], p[1], F * 1.12, GUIDE), o, halo(p[0], p[1], 34, 17)); },
+    // the guide with her hands forward: she takes the map
+    takes: function (o) { var p = at(-46, -24); return k.solid(draw('Figure', p[0], p[1], F * 1.12, Object.assign({}, GUIDE, { pose: 'type' })), o, halo(p[0], p[1], 34, 17)); },
+    // the small folded map, its middle in (x, y)
+    map: function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-20,-11 L-7,-15 L7,-11 L20,-15 V11 L7,15 L-7,11 L-20,15 Z" fill="#E8F0E7" stroke="#46536E" stroke-width="1.5" stroke-linejoin="round"/><path d="M-7,-15 V11 M7,-11 V15" stroke="#8FAE8B" stroke-width="1.2"/><path d="M-17,5 L-7,0 L7,4 L17,-6" fill="none" stroke="#4A74B8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>'; },
     victor: function (o, f) { var p = at(34, -48); return k.solid(draw('Figure', p[0], p[1], F * 1.12, Object.assign({ flip: 1 }, k.CAST.Victor, f)), o, halo(p[0], p[1], 34, 17)); },
     tag: function (s, u, v, left, o) { var p = at(u, v); return part(label(0, 612, s, [p[0], p[1] + 3], { left: left, from: [left + 34, 592] }), o); }
   };

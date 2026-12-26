@@ -6,12 +6,17 @@
 
   var R = { x: 352, y: 396, f: 1.48 }, TEACH = { top: '#B08A72', topD: '#8F6D57', hair: '#8C9099', cut: 'bob', glasses: 1, wears: 'cardigan', pants: '#4A5265', pantsD: '#3B4254' }, SX = 738, SW = 212, AX = 974, OTH = [{ top: '#93AB90', topD: '#748D72', hair: '#8A5A36', cut: 'pony' }, { top: '#D9C7AC', topD: '#B9A582', hair: '#2B2E3B', cut: 'crop' }, { top: '#B98D8A', topD: '#99706D', hair: '#4A3A33', cut: 'bob' }];
   // the exam room, and at the right the two papers from close up with the bar of the hour
-  function room(full, late) {
-    var a = full && late ? t.at(R, 56, -30) : t.at(R, 62, 30), q = t.at(R, 8, -38), s = t.pic('Classroom', R.x, R.y, R.f, { on: 0 }, { hour: 200, min: 0 });
+  function room(full) {
+    var a = full ? t.at(R, 56, -30) : t.at(R, 62, 30), q = t.at(R, 8, -38), s = t.pic('Classroom', R.x, R.y, R.f, { on: 0 }, { hour: 200, min: 0 });
     s += [[-62, 34, OTH[0]], [-4, 34, OTH[1]], [-60, -38, OTH[2]]].map(function (z) { var c = t.at(R, z[0], z[1]); return part(draw('WorkDesk', c[0], c[1], R.f * .8, { kind: 'exam', who: z[2], full: 1 }), { on: 0 }); }).join('');
-    var de = part(k.halo(q[0], q[1], 76, 36) + draw('WorkDesk', q[0], q[1], R.f * .94, { kind: 'exam', who: k.CAST.Max, full: full }), KP({ on: 0, now: full ? ['1@max', '2@he'] : ['1@max'] }));
-    s += part(k.halo(a[0], a[1], 60, 28) + draw('Figure', a[0], a[1], R.f, Object.assign({ flip: 1 }, TEACH)), KP({ on: full ? 0 : 5, now: full ? ['4@teacher', '5@she'] : ['5@teacher'], wait: full ? 0 : '@teacher' }));
+    var de = part(k.halo(q[0], q[1], 76, 36) + draw('WorkDesk', q[0], q[1], R.f * .94, { kind: 'exam', who: k.CAST.Max, full: full, one: full }), KP({ on: 0, now: full ? ['1@max', '2@he'] : ['1@max'] }));
+    s += part('<g id="te' + (full ? 1 : 0) + '">' + k.halo(a[0], a[1], 60, 28) + draw('Figure', a[0], a[1], R.f, Object.assign({ flip: 1 }, full ? {} : { pose: 'type' }, TEACH)) + '</g>', KP({ on: full ? 0 : 5, off: full ? '4@takes' : 99, now: full ? ['4@teacher'] : ['5@teacher'], wait: full ? 0 : '@teacher' }));
+    // step 3: she reads one answer sheet
+    if (!full) { var h = t.at({ x: q[0], y: q[1], f: R.f * .94 }, 10, 1, 28.4); s += part(k.answer(q[0] + a[0] - 23 - h[0], q[1] + a[1] - 62 - h[1], R.f * .94, 'an3'), KP({ on: 5, now: [], wait: '@teacher' })); }
+    // at "takes" she has the answer sheet of Max in her hands
+    if (full) s += part(k.halo(a[0], a[1], 60, 28) + draw('Figure', a[0], a[1], R.f, Object.assign({ flip: 1, pose: 'type' }, TEACH)), KP({ on: 4, now: ['5@she'], wait: '@takes' }));
     s += de;
+    if (full) s += part(k.answer(q[0], q[1], R.f * .94, 'an'), KP({ on: 0, now: [] }));
     return s + t.tag('Max', 190, 604, { on: 0, now: full ? ['1@max'] : ['1@max'] }) + t.tag('Teacher', 470, 604, { on: full ? 0 : 5, now: full ? ['4@teacher'] : ['5@teacher'], wait: full ? 0 : '@teacher' });
   }
   function hour(o) { return t.txt(SX, 510, 'The hour of the exam', o, B) + part('<rect x="' + SX + '" y="526" width="448" height="34" rx="8" fill="#EEF0F4" stroke="#C3CAD8" stroke-width="1.2"/>', KP(o)); }
@@ -28,8 +33,8 @@
   S[3] = function () {
     var s = room(0), i;
     s += hour({ on: 2, wait: '@hour' });
-    s += t.paper(SX, 118, SW, 340, 'Rough paper', PLUM, { on: 2, now: ['3@rough'], wait: '@paper' }) + t.paper(AX, 118, SW, 340, 'Answer sheet', NAVY, { on: 4, now: ['4@answer', '5@answer'], wait: 0 });
-    s += ['First ideas', 'Calculations'].map(function (q, j) { return t.txt(SX + 26, 222 + j * 44, q, { on: 3, wait: j ? '@calculations' : '@ideas' }); }).join('') + t.txt(AX + 26, 222, 'The answer', { on: 4, wait: '@answer#2' });
+    s += t.paper(SX, 118, SW, 340, 'Rough paper', PLUM, { on: 2, now: ['3@rough'], wait: '@paper' }) + t.paper(AX, 118, SW, 340, 'Answer sheet', NAVY, { on: 2, now: ['4@answer', '5@answer'], wait: '@paper+600' });
+    s += ['First ideas', 'Calculations'].map(function (q, j) { return t.txt(SX + 26, 222 + j * 44, q, { on: 3, wait: j ? '@calculations' : '@ideas' }); }).join('') + t.txt(AX + 26, 222, 'The answer', { on: 4, wait: '@answer' });
     s += t.tag('She reads only this one', 1048, 610, { on: 5, now: ['5@only'], wait: '@only' });
     return { s: s };
   };
@@ -41,7 +46,11 @@
     for (i = 0; i < 8; i++) s += part('<rect x="' + (SX + 3 + i * 55.4) + '" y="529" width="' + 54 + '" height="28" rx="' + 4 + '" fill="#A99BBF"/>', KP(i < 2 ? { on: 1, wait: L(1, '@notes') + i * 300 } : i < 6 ? { on: 2, wait: L(2, '@fills') + (i - 2) * 450 } : { on: 3, wait: L(3, '@use') + (i - 6) * 350 }));
     s += t.tag('The notes used all of it', 962, 610, { on: 3, now: ['3@hour'], wait: '@hour' });
     s += t.txt(AX + 26, 240, 'Empty', { on: 4, off: '5@writes', wait: '@empty' }, { c: 'k' }) + part('<rect class="hl" x="' + (AX + 14) + '" y="196" width="184" height="96" rx="10"/><rect x="' + (AX + 20) + '" y="202" width="172" height="84" rx="8" fill="#F4E2DD" stroke="' + RED + '" stroke-width="1.6"/>' + text(AX + 106, 236, 'The time', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }) + text(AX + 106, 268, 'is over', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 5, now: ['5@time', '6@time'], wait: '@writes' }));
-    return { s: s };
+    var a = t.at(R, 56, -30), b = t.at(R, 62, 30), far = [b[0] - a[0], b[1] - a[1]], q = t.at(R, 8, -38), c = t.at({ x: q[0], y: q[1], f: R.f * .94 }, 10, 1, 28.4), d = [a[0] - 23 - c[0], a[1] - 62 - c[1]], g = L(4, '@takes', 0), stay = function (mv) { k.fly('an', mv, [[0, d, 1]]); };
+    return { s: s, go: { // when the hour is over, she goes to the desk of Max
+      0: function (mv) { k.fly('te1', mv, [[0, far, 1]]); }, 1: function (mv) { k.fly('te1', mv, [[0, far, 1]]); }, 2: function (mv) { k.fly('te1', mv, [[0, far, 1]]); },
+      3: function (mv) { var g = L(3, '@hour', 0); k.fly('te1', mv, [[0, far, 1], [g, far, 1, 'cubic-bezier(.45,0,.2,1)'], [g + 1000, [0, 0], 1]]); },
+      4: function (mv) { k.fly('te1', mv, [[0, [0, 0], 1]]); k.fly('an', mv, [[0, [0, 0], 1], [g, [0, 0], 1, 'cubic-bezier(.45,0,.2,1)'], [g + 800, d, 1]]); }, 5: stay, 6: stay } };
   };
 
   // step 5: the pairs
@@ -53,6 +62,7 @@
       s += part(pic, KP({ on: 0 })) + t.block(220, y - 30, 270, 60, q[0], '#fff', '#AEB8CB', { on: 0, now: q[4] });
       s += t.ar('M512,' + y + ' H720', [734, y], { on: q[2], wait: L(q[2], q[3]) }) + t.block(760, y - 30, 390, 60, q[1], q[6], q[5], { on: q[2], wait: q[3], now: [q[2] + q[3]].concat(i === 1 ? ['3@cap'] : []) });
     });
+    s += t.tag('Max did not read it', 955, 612, { on: 5, off: 6, now: ['5@not'], wait: '@not' });
     s += t.tag('Next: one model call from close up', 640, 612, { on: 6, now: ['6@call'], wait: '@looks' });
     return { s: s };
   };

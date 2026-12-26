@@ -25,26 +25,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Same question, another answer |  | 43 s |
-| 2 | Green yesterday, red today |  | 27 s |
-| 3 | A test for the exact words |  | 30 s |
-| 4 | A guest who likes the soup |  | 35 s |
-| 5 | The same in the app |  | 30 s |
-| 6 | Chances for the first word |  | 32 s |
-| 7 | One random pick |  | 33 s |
-| 8 | One word changes the rest |  | 30 s |
-| 9 | The number that Emma can set |  | 29 s |
-| 10 | What the number does |  | 36 s |
-| 11 | Zero gives the best token |  | 33 s |
-| 12 | Two tokens, nearly equal |  | 34 s |
-| 13 | Why do the numbers move? |  | 41 s |
-| 14 | A test that checks the facts |  | 42 s |
-| 15 | Which models take the number? |  | 31 s |
-| 16 | Which way for your job? |  | 34 s |
-| 17 | Dos and don’ts |  | 39 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | Same question, another answer |  | 42 s |
+| 2 | Green yesterday, red today |  | 26 s |
+| 3 | A test for the exact words |  | 29 s |
+| 4 | A guest who likes the soup |  | 34 s |
+| 5 | The same in the app |  | 29 s |
+| 6 | Chances for the first word |  | 31 s |
+| 7 | One random pick |  | 32 s |
+| 8 | One word changes the rest |  | 29 s |
+| 9 | The number that Emma can set |  | 28 s |
+| 10 | What the number does |  | 35 s |
+| 11 | Zero gives the best token |  | 32 s |
+| 12 | Two tokens, nearly equal |  | 33 s |
+| 13 | Why do the numbers move? |  | 40 s |
+| 14 | A test that checks the facts |  | 40 s |
+| 15 | Which models take the number? |  | 30 s |
+| 16 | Which way for your job? |  | 33 s |
+| 17 | Dos and don’ts |  | 38 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 10:08.
+Total: about 9:48.
 
 ### 1. Same question, another answer
 

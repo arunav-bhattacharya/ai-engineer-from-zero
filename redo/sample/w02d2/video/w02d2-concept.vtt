@@ -1,337 +1,337 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.029
+00:00:00.800 --> 00:00:05.826
 Your app asks an AI model for one line about tomato soup, and you like the answer.
 
-00:00:06.729 --> 00:00:11.823
+00:00:06.526 --> 00:00:11.429
 The next day it asks exactly the same question, and a different line comes back.
 
-00:00:12.523 --> 00:00:17.081
+00:00:12.129 --> 00:00:16.513
 You changed nothing, but now your test is red, and nobody can release the app.
 
-00:00:17.781 --> 00:00:23.379
+00:00:17.213 --> 00:00:22.606
 This is normal for a model: it spins a wheel for each word, and likely words get more space.
 
-00:00:24.079 --> 00:00:29.940
+00:00:23.306 --> 00:00:28.954
 This is next-token prediction: a token is a word or a part of it, and chance picks each one.
 
-00:00:30.640 --> 00:00:34.966
+00:00:29.654 --> 00:00:33.812
 One setting, the temperature, says how often an unlikely word can win.
 
-00:00:35.666 --> 00:00:41.249
+00:00:34.512 --> 00:00:39.879
 In this video, you see how the wheel works, what temperature does, and how to test such an app.
 
-00:00:43.448 --> 00:00:48.183
+00:00:42.079 --> 00:00:46.623
 Emma is a developer, and her app writes one line for the menu board of a café.
 
-00:00:48.883 --> 00:00:53.483
+00:00:47.323 --> 00:00:51.742
 The owner types what is in the kitchen, and a language model writes the line.
 
-00:00:54.183 --> 00:00:58.014
+00:00:52.442 --> 00:00:56.126
 Yesterday, all tests of the app were green on GitHub.
 
-00:00:58.714 --> 00:01:02.621
+00:00:56.826 --> 00:01:00.577
 Today one test is red, and Emma did not change the code.
 
-00:01:03.321 --> 00:01:07.502
+00:01:01.277 --> 00:01:05.295
 The model and the question are the same too, so she opens this test.
 
-00:01:09.702 --> 00:01:12.014
+00:01:07.495 --> 00:01:09.727
 Emma opens the test, and it is short.
 
-00:01:12.714 --> 00:01:17.780
+00:01:10.427 --> 00:01:15.302
 It asks for a line about tomato soup, and it compares the answer with a saved line.
 
-00:01:18.480 --> 00:01:22.893
+00:01:16.002 --> 00:01:20.263
 The saved line starts with the word Start, and the new line starts with Fresh.
 
-00:01:23.593 --> 00:01:26.778
+00:01:20.962 --> 00:01:24.038
 She asks the same question twenty times in her terminal.
 
-00:01:27.478 --> 00:01:32.108
+00:01:24.738 --> 00:01:29.195
 She gets nineteen different lines, so this test must fail nearly each time.
 
-00:01:32.808 --> 00:01:36.644
+00:01:29.895 --> 00:01:33.569
 To repair it, Emma must know how a model chooses its words.
 
-00:01:38.844 --> 00:01:45.148
+00:01:35.769 --> 00:01:41.824
 A model chooses a bit like a guest in a café, so look at one guest who comes each day.
 
-00:01:45.848 --> 00:01:50.569
+00:01:42.524 --> 00:01:47.059
 He likes the soup best, but in ten visits he orders it only five times.
 
-00:01:51.269 --> 00:01:55.535
+00:01:47.759 --> 00:01:51.847
 The other times he takes the pasta, the salad or the pie.
 
-00:01:56.235 --> 00:02:02.098
+00:01:52.547 --> 00:01:58.176
 On a work day his break is short, so he takes the soup nine times out of ten.
 
-00:02:02.798 --> 00:02:06.872
+00:01:58.876 --> 00:02:02.790
 On a free day he has time, and he tries the other dishes more often.
 
-00:02:07.572 --> 00:02:10.774
+00:02:03.490 --> 00:02:06.565
 His taste is the same, and only the time is different.
 
-00:02:12.974 --> 00:02:17.710
+00:02:08.765 --> 00:02:13.320
 A model writes in the same way, so give each part its place.
 
-00:02:18.410 --> 00:02:20.151
+00:02:14.020 --> 00:02:15.682
 The guest is the model.
 
-00:02:20.851 --> 00:02:25.991
+00:02:16.382 --> 00:02:21.322
 The dishes are tokens: small pieces of text, and many of them are full words.
 
-00:02:26.691 --> 00:02:29.513
+00:02:22.022 --> 00:02:24.730
 How much he likes a dish is the chance of a token.
 
-00:02:30.213 --> 00:02:33.507
+00:02:25.430 --> 00:02:28.601
 His order is the pick: one token out of many.
 
-00:02:34.207 --> 00:02:37.624
+00:02:29.301 --> 00:02:32.579
 And his free time is a setting with the name temperature.
 
-00:02:38.324 --> 00:02:40.261
+00:02:33.279 --> 00:02:35.147
 From here on, look only at the app.
 
-00:02:42.461 --> 00:02:47.530
+00:02:37.347 --> 00:02:42.216
 Emma runs the model on her laptop with Ollama, a program for open models.
 
-00:02:48.230 --> 00:02:53.197
+00:02:42.916 --> 00:02:47.685
 The app sends the question, but the model does not write a full sentence at once.
 
-00:02:53.897 --> 00:02:57.955
+00:02:48.385 --> 00:02:52.283
 It has a long list of tokens, and it gives each one a chance to come first.
 
-00:02:58.655 --> 00:03:01.358
+00:02:52.983 --> 00:02:55.581
 Here the word Start gets thirty-seven percent.
 
-00:03:02.058 --> 00:03:06.793
+00:02:56.281 --> 00:03:00.834
 Fresh gets twenty, Today gets fourteen, and Warm gets six and a half.
 
-00:03:07.493 --> 00:03:11.257
+00:03:01.534 --> 00:03:05.157
 All the other tokens share the rest, and most of them get almost nothing.
 
-00:03:13.457 --> 00:03:18.058
+00:03:07.357 --> 00:03:11.790
 Now Ollama must pick one of these tokens, and it picks by chance.
 
-00:03:18.758 --> 00:03:24.698
+00:03:12.490 --> 00:03:18.197
 Put the chances side by side in one bar: Start gets a long part, and Warm gets a short part.
 
-00:03:25.398 --> 00:03:30.423
+00:03:18.897 --> 00:03:23.735
 Then Ollama takes a random number, and this number points to one place on the bar.
 
-00:03:31.123 --> 00:03:35.156
+00:03:24.435 --> 00:03:28.315
 Yesterday it pointed to the part of Start, so the first word was Start.
 
-00:03:35.856 --> 00:03:40.037
+00:03:29.015 --> 00:03:33.020
 Today it points to the part of Fresh, so the first word is Fresh.
 
-00:03:40.737 --> 00:03:43.198
+00:03:33.720 --> 00:03:36.079
 This random pick has a name: sampling.
 
-00:03:45.398 --> 00:03:50.352
+00:03:38.279 --> 00:03:43.053
 Then the model reads the text again, with the new word in it, and it gives new chances.
 
-00:03:51.052 --> 00:03:54.149
+00:03:43.753 --> 00:03:46.739
 After Start, the word your gets ninety-one percent.
 
-00:03:54.849 --> 00:03:59.721
+00:03:47.439 --> 00:03:52.136
 After Fresh, the word tomato gets forty-six percent, and roasted gets less than one.
 
-00:04:00.421 --> 00:04:04.071
+00:03:52.836 --> 00:03:56.353
 But a small chance can win too, and today the pick is roasted.
 
-00:04:04.771 --> 00:04:08.555
+00:03:57.053 --> 00:04:00.696
 So the two lines go two different ways, token after token.
 
-00:04:09.255 --> 00:04:12.678
+00:04:01.396 --> 00:04:04.697
 The model writes each answer like this, one token at a time.
 
-00:04:14.878 --> 00:04:20.037
+00:04:06.897 --> 00:04:11.852
 The request to the model can hold one more number, and its name is temperature.
 
-00:04:20.737 --> 00:04:26.450
+00:04:12.552 --> 00:04:18.037
 Emma sets it to zero point two: Start comes ninety-six times in one hundred tries.
 
-00:04:27.150 --> 00:04:32.191
+00:04:18.737 --> 00:04:23.583
 Her test ran at one: the chances stay as the model gave them, and Start comes forty times.
 
-00:04:32.891 --> 00:04:35.982
+00:04:24.283 --> 00:04:27.254
 At one point five, Start comes only eighteen times.
 
-00:04:36.682 --> 00:04:41.121
+00:04:27.954 --> 00:04:32.220
 Then the other tokens win more often, and some of them do not fit a menu at all.
 
-00:04:43.321 --> 00:04:44.756
+00:04:34.420 --> 00:04:35.790
 How can one number do this?
 
-00:04:45.456 --> 00:04:50.394
+00:04:36.490 --> 00:04:41.230
 The chances come from scores: the model gives a higher score to a token that fits better.
 
-00:04:51.094 --> 00:04:56.619
+00:04:41.930 --> 00:04:47.235
 Take only two tokens: Start has the score four, and Fresh has three point four.
 
-00:04:57.319 --> 00:05:02.244
+00:04:47.935 --> 00:04:52.655
 A formula turns this small gap into chances: Start gets sixty-five percent of the two.
 
-00:05:02.944 --> 00:05:07.587
+00:04:53.355 --> 00:04:57.820
 The temperature divides the scores first. By zero point two, they are twenty and seventeen.
 
-00:05:08.287 --> 00:05:12.266
+00:04:58.520 --> 00:05:02.341
 The gap is five times larger, and now Start gets ninety-five percent.
 
-00:05:12.966 --> 00:05:16.917
+00:05:03.041 --> 00:05:06.830
 By one point five, the gap is smaller, and Start gets only sixty percent.
 
-00:05:19.117 --> 00:05:24.379
+00:05:09.030 --> 00:05:14.069
 For her test, Emma wants the same line each time, so she sets the temperature to zero.
 
-00:05:25.079 --> 00:05:30.343
+00:05:14.769 --> 00:05:19.827
 Now Ollama makes no random pick. It always takes the token with the best chance.
 
-00:05:31.043 --> 00:05:35.329
+00:05:20.527 --> 00:05:24.641
 On her laptop, the same line came twenty-four times out of twenty-four.
 
-00:05:36.029 --> 00:05:40.305
+00:05:25.341 --> 00:05:29.448
 But look at the chance of Start: it moved between thirty-four and thirty-seven percent.
 
-00:05:41.005 --> 00:05:44.267
+00:05:30.148 --> 00:05:33.285
 The question was the same each time, and still the numbers moved a little.
 
-00:05:44.967 --> 00:05:49.190
+00:05:33.985 --> 00:05:38.042
 Start is far in front of Fresh, so this small move changes nothing.
 
-00:05:51.390 --> 00:05:56.535
+00:05:40.242 --> 00:05:45.196
 The app also writes a longer text for the menu card, so Emma tests this at zero too.
 
-00:05:57.235 --> 00:06:03.325
+00:05:45.896 --> 00:05:51.763
 In twenty tries, the first thirty-three tokens were always the same: a text about ripe tomatoes.
 
-00:06:04.025 --> 00:06:09.734
+00:05:52.463 --> 00:05:57.951
 For the next place, two tokens were nearly equal: like and and. The small move was enough.
 
-00:06:10.434 --> 00:06:14.302
+00:05:58.651 --> 00:06:02.357
 Thirteen times the first one won, and seven times the second one won.
 
-00:06:15.002 --> 00:06:18.997
+00:06:03.057 --> 00:06:06.923
 After that the texts went different ways, and Emma had five different texts.
 
-00:06:19.697 --> 00:06:22.769
+00:06:07.623 --> 00:06:10.582
 So a test for the exact words can fail at zero too.
 
-00:06:24.969 --> 00:06:30.563
+00:06:12.782 --> 00:06:18.143
 Emma adds zero point one, zero point two and zero point three in Python, in two orders.
 
-00:06:31.263 --> 00:06:35.667
+00:06:18.843 --> 00:06:23.071
 The last digit is different, because a computer cuts long numbers at each step.
 
-00:06:36.367 --> 00:06:40.869
+00:06:23.771 --> 00:06:28.096
 A model needs a very large number of such sums for the score of each token.
 
-00:06:41.569 --> 00:06:46.140
+00:06:28.796 --> 00:06:33.185
 On her laptop, the scores moved most often right after a different question.
 
-00:06:46.840 --> 00:06:50.708
+00:06:33.885 --> 00:06:37.602
 A server of a large company works for many people at the same time.
 
-00:06:51.408 --> 00:06:56.460
+00:06:38.302 --> 00:06:43.155
 It puts their questions into one group, and the size of this group changes the order of the sums.
 
-00:06:57.160 --> 00:07:02.932
+00:06:43.855 --> 00:06:49.398
 One team ran one question one thousand times at zero, and got eighty different answers.
 
-00:07:05.132 --> 00:07:10.139
+00:06:51.598 --> 00:06:56.409
 So Emma does not try to make the model repeat itself. She changes the test.
 
-00:07:10.839 --> 00:07:15.439
+00:06:57.109 --> 00:07:01.517
 It does not compare the words any more, and it checks what a good line must have.
 
-00:07:16.139 --> 00:07:20.846
+00:07:02.217 --> 00:07:06.750
 Is tomato soup in it? Is it one line? Does it have twenty words or fewer?
 
-00:07:21.546 --> 00:07:27.687
+00:07:07.450 --> 00:07:13.352
 She tries twenty new lines: the old test passes none of them, and the new test passes nineteen.
 
-00:07:28.387 --> 00:07:33.428
+00:07:14.052 --> 00:07:18.907
 One line fails, and it is only the word Turkey. This is a real mistake.
 
-00:07:34.128 --> 00:07:38.910
+00:07:19.607 --> 00:07:24.205
 So the app gets the same check, and it asks the model again when a line fails.
 
-00:07:39.610 --> 00:07:44.025
+00:07:24.905 --> 00:07:29.139
 Emma opens a pull request, and now the checks on GitHub are green.
 
-00:07:46.225 --> 00:07:50.295
+00:07:31.339 --> 00:07:35.236
 Later, the team moves the app to a larger model of another company.
 
-00:07:50.995 --> 00:07:55.906
+00:07:35.936 --> 00:07:40.656
 Now each request fails with an error, because it still has a temperature in it.
 
-00:07:56.606 --> 00:07:58.798
+00:07:41.356 --> 00:07:43.464
 A model on your own computer takes it.
 
-00:07:59.498 --> 00:08:05.421
+00:07:44.164 --> 00:07:49.857
 The newest Claude models refuse it with an error, and the newest Gemini models ignore it.
 
-00:08:06.121 --> 00:08:09.078
+00:07:50.557 --> 00:07:53.397
 So send this number only to a model that takes it.
 
-00:08:09.778 --> 00:08:14.096
+00:07:54.097 --> 00:07:58.244
 For the others, write the tone and the length that you want into your question.
 
-00:08:16.296 --> 00:08:21.593
+00:08:00.444 --> 00:08:05.526
 You meet this in a red test, in the request of your app, and in the settings of a model.
 
-00:08:22.293 --> 00:08:24.210
+00:08:06.226 --> 00:08:08.072
 Then ask three questions.
 
-00:08:24.910 --> 00:08:30.220
+00:08:08.772 --> 00:08:13.883
 Must the answer be the same next time? Then save it, and read the saved answer.
 
-00:08:30.920 --> 00:08:37.934
+00:08:14.583 --> 00:08:21.325
 Must it be one word, such as a label for a ticket? Then use zero, or a number near it.
 
-00:08:38.634 --> 00:08:43.577
+00:08:22.025 --> 00:08:26.779
 Do you want ten different lines to choose from? Then use one, and ask ten times.
 
-00:08:44.277 --> 00:08:47.916
+00:08:27.479 --> 00:08:30.975
 And if your model takes no temperature, write what you want into the question.
 
-00:08:50.116 --> 00:08:54.397
+00:08:33.175 --> 00:08:37.287
 Test what the answer must have, because the exact words can change.
 
-00:08:55.097 --> 00:09:00.634
+00:08:37.987 --> 00:08:43.298
 Ask the same question many times in a test, because one good answer shows only one pick.
 
-00:09:01.334 --> 00:09:05.051
+00:08:43.998 --> 00:08:47.567
 Save the line that the owner likes, because the next one can be different.
 
-00:09:05.751 --> 00:09:10.076
+00:08:48.267 --> 00:08:52.419
 Keep the temperature in the settings of each model, because not each model takes it.
 
-00:09:10.776 --> 00:09:15.524
+00:08:53.119 --> 00:08:57.676
 Do not trust zero to repeat an answer, because two tokens can be nearly equal.
 
-00:09:16.224 --> 00:09:21.503
+00:08:58.376 --> 00:09:03.453
 Do not compare long texts word by word, because one other token changes all the rest.
 
-00:09:22.203 --> 00:09:26.513
+00:09:04.153 --> 00:09:08.302
 Do not use a high value for facts, because an unlikely token can win.
 
-00:09:28.713 --> 00:09:30.576
+00:09:10.502 --> 00:09:12.294
 Look at the whole way one time.
 
-00:09:31.276 --> 00:09:35.002
+00:09:12.994 --> 00:09:16.570
 The model reads the text and gives each token a chance.
 
-00:09:35.702 --> 00:09:40.582
+00:09:17.270 --> 00:09:21.959
 The temperature changes these chances, and then one token wins the pick.
 
-00:09:41.282 --> 00:09:45.654
+00:09:22.659 --> 00:09:26.862
 This token goes to the end of the text, and all of it starts again.
 
-00:09:46.354 --> 00:09:50.873
+00:09:27.562 --> 00:09:31.900
 Now open a test of your own that calls a model, and run it ten times.
 
-00:09:51.573 --> 00:09:55.930
+00:09:32.600 --> 00:09:36.785
 If it compares exact words, write down the facts that a good answer must have.

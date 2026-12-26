@@ -28,7 +28,7 @@
       [0, 1].forEach(function (j) { s += part('<rect x="' + cx[j] + '" y="' + (y - 14) + '" width="200" height="28" rx="4" fill="#EEF0F4"/><rect class="bar" x="' + cx[j] + '" y="' + (y - 14) + '" width="' + 2 * r[4][j] + '" height="28" rx="4"/>' + text(cx[j] + 212, y + 8.2, r[1][j]), { on: 4, now: j === i ? [i ? '4@second' : '4@first'] : [], cls: 'keep', wait: L(4, j ? '@seven' : '@thirteen', 0) + i * 150 }); });
     });
     s += part(label(0, 439, 'Nearly equal', null, { left: 1016 }), { on: 3, now: ['3@equal'], wait: '@equal' });
-    R.forEach(function (r, i) { var y = 530 + i * 56; s += part('<rect class="card" x="' + X + '" y="' + (y - 22) + '" width="350" height="44" rx="8"/>' + text(X + 18, y + 8.2, '... ' + r[2]) + text(X + 368, y + 8.2, r[3]), { on: 5, now: ['5@ways'], wait: L(5, '@different', 0) + i * 260 }); });
+    R.forEach(function (r, i) { var y = 530 + i * 56; s += part('<rect class="card" x="' + X + '" y="' + (y - 22) + '" width="350" height="44" rx="8"/>' + text(X + 18, y + 8.2, '... ' + r[2]), { on: 5, now: ['5@ways'], wait: L(5, '@different', 0) + i * 260 }) + part(text(X + 368, y + 8.2, r[3]), KP({ on: 5, wait: L(5, '@different', 0) + i * 260 })); });
     [12, 5, 1, 1, 1].forEach(function (n, i) { s += part(k.page(620 + i * 66, 534, 1.05) + text(620 + i * 66, 596, n, { a: 'middle', c: 'k' }), { on: 5, cls: 'keep', wait: L(5, '@five', 0) + i * 130 }); });
     s += part(label(0, 534, '5 different texts', null, { left: 946 }), { on: 5, now: ['5@five'], wait: '@five' }) + part(label(0, 590, 'An exact test fails', null, { left: 946 }), { on: 6, now: ['6@fail'], wait: '@fail' });
     s += t.note(X, 640, 'Measured with qwen3.5:4b on a laptop', { on: 2, wait: '@twenty' });
@@ -41,6 +41,8 @@
     [['>>> (' + n('0.1') + ' + ' + n('0.2') + ') + ' + n('0.3'), 1, '@zero'], ['0.600000000000000<tspan font-weight="700">1</tspan>', 1, '@three'], ['>>> ' + n('0.1') + ' + (' + n('0.2') + ' + ' + n('0.3') + ')', 1, '@orders'], ['0.6', 2, '@last']].forEach(function (l, i) { s += t.cmd(X + 12, 178 + i * 36, W - 24, l[0], { on: l[1], now: i % 2 ? ['2@last'] : [], wait: l[2] }); });
     s += t.paper(RX, 104, W, 206, 'When did the chance of Start move?', '#8793AC', { on: 4, now: ['4@moved'], wait: 0 });
     [['After a different question', '9 of 12', '@different'], ['After the same question', '3 of 11', '@different+600']].forEach(function (r, i) { s += t.row(RX, 220 + i * 56, W, r[0], r[1], { on: 4, now: i ? [] : ['4@different'], wait: r[2] }); });
+    // sentence 3: a very long chain of such sums
+    s += t.paper(RX, 104, W, 206, 'One score of one token', '#8793AC', { on: 3, off: 4, now: ['3@score'], wait: '@large' }) + t.row(RX, 220, W, '0.1 + 0.2 + 0.3 + 0.1 + 0.2 + …', 'many sums', { on: 3, off: 4, now: ['3@number'], wait: '@sums' }) + t.row(RX, 276, W, 'Each sum cuts a little', 'the cuts add up', { on: 3, off: 4, now: ['3@token'], wait: '@score' });
     // the server and its group of questions
     s += t.win(X, y, 700, 274, 'Server of a large company', 'serve', { on: 5, now: ['5@server'], wait: 0 });
     ['Emma', 'Person 2', 'Person 3', 'Person 4'].forEach(function (q, i) { var yy = y + 86 + i * 46; s += part(label(0, yy, q, null, { left: X + 20, icon: 'chat' }), { on: 5, now: i ? ['5@people'] : [], wait: L(5, '@people', 0) + i * 130 }); });

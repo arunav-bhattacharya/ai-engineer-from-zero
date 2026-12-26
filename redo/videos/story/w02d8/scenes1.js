@@ -34,7 +34,7 @@
   S[4] = function () {
     var s = '', X = 716, W = 468;
     s += w8.place({ on: 0 }) + w8.guide({ on: 0, now: ['1@guide', '2@she', 3] }) + w8.victor({ on: 0, now: ['1@victor', '1@he'] }) + w8.tag('City guide', -46, -24, 110, { on: 1, now: ['1@guide'], wait: '@guide' }) + w8.tag('Victor', 34, -48, 420, { on: 0, now: ['1@victor'] });
-    s += part(k.bubble(546, 180, 'The museum?', 480), { on: 1, off: 2, now: ['1@way'], wait: '@way' }) + part(k.bubble(250, 176, 'Go down Mill Street.', 300), { on: 2, off: 4, now: ['2@go', '3@sure'], wait: '@go' });
+    s += part(k.bubble(444, 286, 'The museum?', 368), { on: 1, off: 2, now: ['1@way'], wait: '@way' }) + part(k.bubble(250, 176, 'Go down Mill Street.', 300), { on: 2, off: 4, now: ['2@go', '3@sure'], wait: '@go' });
     s += t.paper(X, 128, W, 190, 'Her book', '#A08A6A', { on: 2, now: ['2@books', '4@books'], wait: '@books' }) + part(draw('Books', X + 76, 272, 1.7) + text(X + 150, 234, 'To the museum:', { c: 'k' }) + text(X + 150, 274, 'Mill Street', B), KP({ on: 2, wait: '@books' }));
     s += t.txt(X, 382, 'The sign on the street', { on: 3, wait: '@sign' }, B) + k.plate(X, 402, W, 'Bridge Street', { on: 3, now: ['3@sign', '3@bridge'], wait: '@sign' });
     s += t.tag('New name since last year', X + W / 2, 524, { on: 4, now: ['4@changed'], wait: '@changed' }) + t.tag('Her books are older', X + W / 2, 580, { on: 4, now: ['4@older'], wait: '@older' });
@@ -43,14 +43,15 @@
 
   // step 5: the new map, and the pairs
   S[5] = function () {
-    var s = '', X = 716, W = 468;
-    s += w8.place({ on: 0 }) + w8.guide({ on: 0, now: ['2@she'] }) + w8.victor({ on: 0, now: ['1@victor'] }) + w8.tag('City guide', -46, -24, 110, { on: 0, now: [] }) + w8.tag('Victor', 34, -48, 420, { on: 0, now: [] });
+    var s = '', X = 716, W = 468, M = [322, 330], d = [22, 62], rest = function () { k.fly('map5', false, [[0, [0, 0], 1]]); };
+    s += w8.place({ on: 0 }) + w8.guide({ on: 0, off: '1@gives', now: [] }) + w8.takes({ on: 1, now: ['1@her', '2@she'], wait: '@gives' }) + w8.victor({ on: 0, off: '1@map', now: ['1@victor'] }, { pose: 'type' }) + w8.victor({ on: 1, now: ['1@he'], wait: '@map' }) + '<g id="map5">' + part(w8.map(M[0], M[1]), KP({ on: 0, now: [] })) + '</g>' + w8.tag('City guide', -46, -24, 110, { on: 0, now: [] }) + w8.tag('Victor', 34, -48, 420, { on: 0, now: [] });
+    s += part(k.bubble(444, 286, 'The museum?', 368), { on: 1, off: 2, now: ['1@asks'], wait: '@asks' });
     s += part(k.bubble(250, 176, 'Go down Bridge Street.', 300), { on: 2, off: 3, now: ['2@reads'], wait: '@reads' });
-    s += t.paper(X, 112, W, 192, 'New map', '#6E8F6B', { on: 0, now: ['1@map', '2@map'] }) + part('<g fill="none" stroke="#C3CBD9" stroke-width="9" stroke-linecap="round"><path d="M' + (X + 30) + ',196 H' + (X + 430) + '"/><path d="M' + (X + 90) + ',176 V286"/><path d="M' + (X + 350) + ',176 V286"/></g><path d="M' + (X + 30) + ',250 H' + (X + 430) + '" stroke="#8DA3C4" stroke-width="13" stroke-linecap="round"/>', KP({ on: 0 })) + t.block(X + 124, 226, 200, 48, 'Bridge Street', BLUE[0], BLUE[1], { on: 0, now: ['2@name'] });
+    s += t.paper(X, 112, W, 192, 'New map', '#6E8F6B', { on: 1, now: ['1@map', '2@map'], wait: L(1, '@map', 0) + 500 }) + part('<g fill="none" stroke="#C3CBD9" stroke-width="9" stroke-linecap="round"><path d="M' + (X + 30) + ',196 H' + (X + 430) + '"/><path d="M' + (X + 90) + ',176 V286"/><path d="M' + (X + 350) + ',176 V286"/></g><path d="M' + (X + 30) + ',250 H' + (X + 430) + '" stroke="#8DA3C4" stroke-width="13" stroke-linecap="round"/>', KP({ on: 1, wait: L(1, '@map', 0) + 500 })) + t.block(X + 124, 226, 200, 48, 'Bridge Street', BLUE[0], BLUE[1], { on: 1, wait: L(1, '@map', 0) + 700, now: ['2@name'] });
     [['Her books', 'Training', '@books', '@training', '#F3EEE4', '#C4AC85'], ['The new map', 'Your prompt', '@map', '@prompt', '#E8F0E7', '#7FA487']].forEach(function (r, i) { var y = 340 + i * 80;
       s += t.block(X, y, 200, 60, r[0], r[4], r[5], { on: 3, now: ['3' + r[2]], wait: r[2] }) + t.ar('M' + (X + 210) + ',' + (y + 30) + ' H' + (X + 252), [X + 264, y + 30], { on: 3, wait: r[3] }) + t.block(X + 268, y, 200, 60, r[1], BLUE[0], BLUE[1], { on: 3, now: ['3' + r[3]], wait: r[3] }); });
     s += part(k.tick(X + 12, 540) + text(X + 36, 548, 'The guide keeps the new name'), KP({ on: 4, now: [], wait: '@guide' })) + part(k.xmark(X + 12, 590) + text(X + 36, 598, 'A model forgets it after the chat'), KP({ on: 4, wait: '@forgets' }));
-    return { s: s };
+    return { s: s, go: { 0: function () { k.fly('map5', false, [[0, d, 1]]); }, 1: function (mv) { var a = L(1, '@gives', 0); k.fly('map5', mv, [[0, d, 1], [a, d, 1, 'ease-in-out'], [a + 800, [0, 0], 1]]); }, 2: rest, 3: rest, 4: rest } };
   };
 
   // step 6: one guess of the next token
@@ -102,7 +103,7 @@
     [['How do I sort a list in Python?', 'Use sorted(items).'], ['What does status 404 mean?', 'The server did not find the page.']].forEach(function (q, i) { var y = 116 + i * 116; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="108" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="96" rx="10"/>' + k.icon('chat', X + 32, y + 32) + text(X + 62, y + 40, q[0], B), KP({ on: i ? 1 : 0, now: ['1@questions', '2@pairs'], wait: i ? '@example' : 0 })) + part(k.tick(X + 32, y + 68) + text(X + 62, y + 76, q[1]), KP({ on: 1, now: [], wait: L(1, '@good', 0) + i * 200 })); });
     s += t.tag('People write them', X + W / 2, 366, { on: 1, now: ['1@people', '4@people'], wait: '@answer' });
     s += t.ar('M668,196 H830', [842, 196], { on: 2, now: ['2@trains'], wait: '@trains' }) + t.txt(728, 180, 'Train', { on: 2, wait: '@trains' }) + k.model(MX, 196, .92, 'm9', { on: 0, now: ['2@model', '5@model'] });
-    s += t.txt(X, 432, 'After it:', { on: 2, wait: '@learns' }, B) + t.block(212, 398, 372, 56, 'How do I sort a list in Python?', BLUE[0], BLUE[1], { on: 2, now: [], wait: '@learns' }) + t.ar('M594,426 H626', [638, 426], { on: 2, wait: '@helpful' }) + t.block(646, 398, 268, 56, 'Use sorted(items).', OK[0], OK[1], { on: 2, now: ['2@helpful'], wait: '@helpful' }) + t.ar('M924,426 H956', [968, 426], { on: 3, wait: '@stop' }) + t.block(976, 398, 208, 56, 'Stop', RED[0], RED[1], { on: 3, now: ['3@stop'], wait: '@stop' });
+    s += t.txt(X, 432, 'After it:', { on: 2, wait: '@learns' }, B) + t.block(212, 398, 372, 56, 'How do I sort a list in Python?', BLUE[0], BLUE[1], { on: 2, now: [], wait: '@learns' }) + t.ar('M594,426 H626', [638, 426], { on: 2, wait: '@helpful' }) + t.block(646, 398, 268, 56, 'Use sorted(items).', OK[0], OK[1], { on: 2, now: ['2@helpful'], wait: '@helpful' }) + t.ar('M924,426 H956', [968, 426], { on: 3, wait: '@stop' }) + t.block(976, 398, 208, 56, 'Stop', OK[0], OK[1], { on: 3, now: ['3@stop'], wait: '@stop' });
     s += t.tag('Supervised fine-tuning', 940, 366, { on: 4, now: ['4@supervised', 5], wait: '@supervised' });
     s += t.txt(X, 522, 'The name of a model:', { on: 6, wait: 0 }) + t.chip(342, 514, 330, 'Llama-3.1-8B-' + '<tspan fill="#8FE3A0">Instruct</tspan>', { on: 6, now: ['6@instruct'], wait: '@name' });
     s += part('<rect class="sheet" x="' + X + '" y="554" width="1088" height="70" rx="12"/>' + text(X + 26, 597, 'For your app', B), KP({ on: 7, wait: 0 })) + part(k.tick(330, 589) + text(354, 597, 'an instruct model'), KP({ on: 7, now: [], wait: '@take' })) + part(k.xmark(660, 589) + text(684, 597, 'a base model'), KP({ on: 7, wait: '@base' }));

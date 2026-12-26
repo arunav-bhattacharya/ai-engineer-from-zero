@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rows that mix |  | 41 s |
-| 2 | The code runs, and learns nothing |  | 27 s |
-| 3 | A shape |  | 35 s |
-| 4 | One block, two heads |  | 38 s |
-| 5 | One stack of sheets |  | 28 s |
-| 6 | A row for each guest |  | 19 s |
-| 7 | The direct cut |  | 35 s |
-| 8 | Two steps in the code |  | 34 s |
-| 9 | A score for each pair |  | 41 s |
-| 10 | Add, do not replace |  | 29 s |
-| 11 | The larger half |  | 31 s |
-| 12 | From the last block to the next token |  | 28 s |
-| 13 | The order of the tokens |  | 40 s |
-| 14 | The full job: test the values |  | 38 s |
-| 15 | The full job: two more quiet bugs |  | 32 s |
-| 16 | When do you need this? |  | 32 s |
-| 17 | Dos and don’ts |  | 37 s |
-| 18 | The whole picture, and your turn |  | 35 s |
+| 1 | The rows that mix |  | 39 s |
+| 2 | The code runs, and learns nothing |  | 26 s |
+| 3 | A shape |  | 34 s |
+| 4 | One block, two heads |  | 37 s |
+| 5 | One stack of sheets |  | 27 s |
+| 6 | A row for each guest |  | 18 s |
+| 7 | The direct cut |  | 34 s |
+| 8 | Two steps in the code |  | 33 s |
+| 9 | A score for each pair |  | 40 s |
+| 10 | Add, do not replace |  | 28 s |
+| 11 | The larger half |  | 30 s |
+| 12 | From the last block to the next token |  | 27 s |
+| 13 | The order of the tokens |  | 39 s |
+| 14 | The full job: test the values |  | 37 s |
+| 15 | The full job: two more quiet bugs |  | 31 s |
+| 16 | When do you need this? |  | 31 s |
+| 17 | Dos and don’ts |  | 36 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:59.
+Total: about 9:40.
 
 ### 1. The rows that mix
 

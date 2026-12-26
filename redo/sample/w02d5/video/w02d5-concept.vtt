@@ -1,337 +1,337 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.911
+00:00:00.800 --> 00:00:06.672
 A customer asks your support app one short question: my card expired. What can I do now?
 
-00:00:07.611 --> 00:00:13.578
+00:00:07.372 --> 00:00:13.110
 An AI model must answer, but nothing comes. One second. Two seconds. Almost three seconds.
 
-00:00:14.278 --> 00:00:19.300
+00:00:13.810 --> 00:00:18.650
 Then the first word comes. The answer is right, but by now the app looks broken.
 
-00:00:20.000 --> 00:00:25.541
+00:00:19.350 --> 00:00:24.665
 The question was short, but your code also sent nine help pages to the model, just in case.
 
-00:00:26.241 --> 00:00:31.878
+00:00:25.365 --> 00:00:30.794
 To understand a word, the model compares it with every word before it. More text, much more work.
 
-00:00:32.578 --> 00:00:37.015
+00:00:31.494 --> 00:00:35.758
 This is attention: each word looks back, and takes what it needs from the words before it.
 
-00:00:37.715 --> 00:00:42.894
+00:00:36.458 --> 00:00:41.436
 In this video, you see how attention works, why long text is slow, and how to make it fast.
 
-00:00:45.094 --> 00:00:51.935
+00:00:43.636 --> 00:00:50.200
 Grace builds a chat assistant for an app that pays bills. For now, the model runs on her laptop.
 
-00:00:52.635 --> 00:00:58.008
+00:00:50.900 --> 00:00:56.072
 A customer writes: the card was declined because it had expired. What can I do now?
 
-00:00:58.708 --> 00:01:04.257
+00:00:56.772 --> 00:01:02.102
 The answer starts late, so Grace opens the prompt, the full text that her code sends to the model.
 
-00:01:04.957 --> 00:01:09.296
+00:01:02.802 --> 00:01:06.973
 Her code puts all nine help pages into it, and then the question.
 
-00:01:09.996 --> 00:01:15.459
+00:01:07.673 --> 00:01:12.929
 The log shows where the time goes: the model reads this text before it writes one word.
 
-00:01:16.159 --> 00:01:20.500
+00:01:13.629 --> 00:01:17.795
 Why does it take so long? For this, look at what a model does with one small word.
 
-00:01:22.700 --> 00:01:26.750
+00:01:19.995 --> 00:01:23.886
 In the message of the customer, the word “it” means the card.
 
-00:01:27.450 --> 00:01:33.548
+00:01:24.586 --> 00:01:30.447
 A model reads tokens, small pieces of text, and in this example each word is one token.
 
-00:01:34.248 --> 00:01:39.451
+00:01:31.147 --> 00:01:36.153
 It changes each token into a list of numbers, and these numbers stand for its meaning.
 
-00:01:40.151 --> 00:01:44.007
+00:01:36.853 --> 00:01:40.562
 Look at another sentence: the build was slow because it had no cache.
 
-00:01:44.707 --> 00:01:47.201
+00:01:41.262 --> 00:01:43.670
 Now the word “it” means the build.
 
-00:01:47.901 --> 00:01:51.065
+00:01:44.370 --> 00:01:47.401
 But at the start, the token has the same numbers in both sentences.
 
-00:01:51.765 --> 00:01:56.583
+00:01:48.101 --> 00:01:52.725
 So these numbers cannot say what the word means, and the token needs something from its neighbors.
 
-00:01:58.783 --> 00:02:04.593
+00:01:54.925 --> 00:02:00.493
 How does it take something from them? Think of a party. Grace comes, and at home she has a leak.
 
-00:02:05.293 --> 00:02:09.317
+00:02:01.193 --> 00:02:05.056
 Four guests are there before her, and she says hello to each one.
 
-00:02:10.017 --> 00:02:15.189
+00:02:05.756 --> 00:02:10.716
 Each guest says a job: a baker, a plumber, a teacher, a nurse.
 
-00:02:15.889 --> 00:02:20.403
+00:02:11.416 --> 00:02:15.754
 The plumber knows about leaks, so Grace talks longest with the plumber.
 
-00:02:21.103 --> 00:02:25.079
+00:02:16.454 --> 00:02:20.267
 The teacher had such a leak too, so she listens there for some minutes.
 
-00:02:25.779 --> 00:02:31.082
+00:02:20.967 --> 00:02:26.048
 She came with one question, and she goes home with a mix of answers, most of it from the plumber.
 
-00:02:33.282 --> 00:02:36.414
+00:02:28.249 --> 00:02:31.251
 The token “it” does the same with the tokens before it.
 
-00:02:37.114 --> 00:02:42.086
+00:02:31.951 --> 00:02:36.725
 It looks at the tokens card, was, declined and because, one after the other.
 
-00:02:42.786 --> 00:02:47.734
+00:02:37.425 --> 00:02:42.180
 It takes most from the token that matches best, and here that is card.
 
-00:02:48.434 --> 00:02:50.002
+00:02:42.880 --> 00:02:44.390
 It takes a little from the others.
 
-00:02:50.702 --> 00:02:53.856
+00:02:45.090 --> 00:02:48.122
 After this, its numbers have a part of the meaning of card.
 
-00:02:54.556 --> 00:03:00.200
+00:02:48.822 --> 00:02:54.240
 This step is called attention, because the token listens more to one word than to the others.
 
-00:03:02.400 --> 00:03:07.321
+00:02:56.440 --> 00:03:01.163
 How does a token find the one that matches? Start with a lookup from your own code.
 
-00:03:08.021 --> 00:03:13.261
+00:03:01.863 --> 00:03:06.891
 This dictionary in Python holds the fees of the app: a key, and the value behind it.
 
-00:03:13.961 --> 00:03:19.578
+00:03:07.591 --> 00:03:12.983
 Her code asks for the key “late”, and it gets one value: thirty dollars.
 
-00:03:20.278 --> 00:03:25.423
+00:03:13.683 --> 00:03:18.628
 It asks for the key “overdue”, and it gets an error, because no key is exactly the same.
 
-00:03:26.123 --> 00:03:30.727
+00:03:19.328 --> 00:03:23.748
 Attention is a softer lookup. It compares the question with every key.
 
-00:03:31.427 --> 00:03:36.243
+00:03:24.448 --> 00:03:29.068
 Then it takes a share of every value: much from a good match, and little from a bad one.
 
-00:03:38.443 --> 00:03:43.910
+00:03:31.268 --> 00:03:36.516
 For this lookup, each token makes three short lists from its own list of numbers.
 
-00:03:44.610 --> 00:03:50.546
+00:03:37.216 --> 00:03:42.905
 The query is the question of a token. For the word “it”, it is: which thing do I mean?
 
-00:03:51.246 --> 00:03:56.871
+00:03:43.605 --> 00:03:49.011
 The key is what the question is compared with. The key of card says: I am a thing.
 
-00:03:57.571 --> 00:04:00.285
+00:03:49.711 --> 00:03:52.323
 The value is what a token gives to the others.
 
-00:04:00.985 --> 00:04:03.175
+00:03:53.023 --> 00:03:55.126
 Nobody writes these lists by hand.
 
-00:04:03.875 --> 00:04:06.322
+00:03:55.826 --> 00:03:58.174
 The model learns in its training how to make them.
 
-00:04:08.522 --> 00:04:10.844
+00:04:00.374 --> 00:04:02.610
 Look at the numbers of a small example.
 
-00:04:11.544 --> 00:04:17.772
+00:04:03.310 --> 00:04:09.277
 The program compares the query of “it” with the key of card: the score is one point seven three.
 
-00:04:18.472 --> 00:04:23.577
+00:04:09.977 --> 00:04:14.876
 It multiplies the first numbers of both lists, then the second, then the third.
 
-00:04:24.277 --> 00:04:28.702
+00:04:15.576 --> 00:04:19.828
 It adds the results, and divides the sum by a fixed number to keep it small.
 
-00:04:29.402 --> 00:04:32.889
+00:04:20.528 --> 00:04:23.872
 With the key of was, the score is almost zero.
 
-00:04:33.589 --> 00:04:37.607
+00:04:24.572 --> 00:04:28.430
 It does this for each token, and also for the token “it” itself.
 
-00:04:38.307 --> 00:04:41.502
+00:04:29.130 --> 00:04:32.197
 A high score means that the question and the key match well.
 
-00:04:43.702 --> 00:04:49.019
+00:04:34.397 --> 00:04:39.511
 Then the program changes the scores into shares, and together they are one hundred percent.
 
-00:04:49.719 --> 00:04:52.966
+00:04:40.211 --> 00:04:43.347
 Card gets about forty-eight percent, more than all the others.
 
-00:04:53.666 --> 00:04:56.095
+00:04:44.047 --> 00:04:46.394
 The token “it” keeps twenty percent for itself.
 
-00:04:56.795 --> 00:05:00.383
+00:04:47.094 --> 00:04:50.549
 Declined gets fifteen, and the two other words get about nine each.
 
-00:05:01.083 --> 00:05:06.231
+00:04:51.249 --> 00:04:56.200
 The shares are always one hundred percent, so more for one token is less for all the others.
 
-00:05:08.431 --> 00:05:11.348
+00:04:58.400 --> 00:05:01.200
 With these shares, the program mixes the values.
 
-00:05:12.048 --> 00:05:17.896
+00:05:01.900 --> 00:05:07.508
 In this small example, a value has two numbers: how much a thing, and how much an action.
 
-00:05:18.596 --> 00:05:23.476
+00:05:08.208 --> 00:05:12.887
 The value of card is all thing, and the value of declined is mostly action.
 
-00:05:24.176 --> 00:05:27.714
+00:05:13.587 --> 00:05:16.974
 Card has the largest share, so the mix is mostly thing.
 
-00:05:28.414 --> 00:05:31.603
+00:05:17.674 --> 00:05:20.739
 The token “it” adds this mix to its own numbers.
 
-00:05:32.303 --> 00:05:37.572
+00:05:21.439 --> 00:05:26.498
 Now the token knows more than at the start: it means a thing, and most of that comes from card.
 
-00:05:39.772 --> 00:05:45.647
+00:05:28.698 --> 00:05:34.337
 The word “it” took its shares only from itself and the words before it. This is a fixed rule.
 
-00:05:46.347 --> 00:05:50.928
+00:05:35.037 --> 00:05:39.435
 In this table, each row is a token that looks, and the numbers are its shares.
 
-00:05:51.628 --> 00:05:55.599
+00:05:40.135 --> 00:05:43.945
 A zero means: this token comes later, so it gets no share.
 
-00:05:56.299 --> 00:06:01.112
+00:05:44.645 --> 00:05:49.263
 The reason is simple: when a model writes, the next words do not exist yet.
 
-00:06:01.812 --> 00:06:06.026
+00:05:49.963 --> 00:05:54.007
 This rule is called causal mask, because it covers all the later tokens.
 
-00:06:08.226 --> 00:06:11.425
+00:05:56.207 --> 00:05:59.286
 One such round finds only one kind of match.
 
-00:06:12.125 --> 00:06:16.473
+00:05:59.986 --> 00:06:04.157
 So a model does many of them side by side, and each one is called a head.
 
-00:06:17.173 --> 00:06:19.303
+00:06:04.857 --> 00:06:06.902
 Each head learns to look for something else.
 
-00:06:20.003 --> 00:06:24.524
+00:06:07.602 --> 00:06:11.946
 One older large model, GPT-3, has ninety-six heads in each layer.
 
-00:06:25.224 --> 00:06:30.251
+00:06:12.646 --> 00:06:17.480
 All heads together make one layer. The next layer does it all again with the new numbers.
 
-00:06:30.951 --> 00:06:33.268
+00:06:18.180 --> 00:06:20.407
 Large models have dozens of these layers.
 
-00:06:35.468 --> 00:06:40.860
+00:06:22.607 --> 00:06:27.800
 Now count the work. Each token compares itself with each token before it, and with itself.
 
-00:06:41.560 --> 00:06:45.442
+00:06:28.500 --> 00:06:32.244
 Three tokens need six scores: one, then two, then three.
 
-00:06:46.142 --> 00:06:50.184
+00:06:32.944 --> 00:06:36.829
 Six tokens need twenty-one scores, more than three times as many.
 
-00:06:50.884 --> 00:06:55.653
+00:06:37.529 --> 00:06:42.122
 A longer text comes closer to four times. One thousand tokens need about half a million.
 
-00:06:56.353 --> 00:07:00.628
+00:06:42.822 --> 00:06:46.918
 Two thousand tokens need about two million, and this for each head in each layer.
 
-00:07:01.328 --> 00:07:05.261
+00:06:47.618 --> 00:06:51.388
 This is one reason why long texts are slow, and why each model has a limit.
 
-00:07:07.461 --> 00:07:10.911
+00:06:53.588 --> 00:06:56.902
 Then why does only the first word take so long?
 
-00:07:11.611 --> 00:07:17.873
+00:06:57.602 --> 00:07:03.607
 Before the first word, the model reads the full prompt. Each token gets its key and its value.
 
-00:07:18.573 --> 00:07:23.438
+00:07:04.307 --> 00:07:08.988
 A new word does not change these lists, because the old tokens never look at it.
 
-00:07:24.138 --> 00:07:28.195
+00:07:09.688 --> 00:07:13.584
 So the program saves them, and each new word makes only its own.
 
-00:07:28.895 --> 00:07:35.056
+00:07:14.284 --> 00:07:20.199
 This store is the KV cache: K is for key, V is for value, and a cache is a store.
 
-00:07:35.756 --> 00:07:40.466
+00:07:20.899 --> 00:07:25.414
 So the first word waits for the full prompt, and the next words come faster.
 
-00:07:41.166 --> 00:07:45.115
+00:07:26.114 --> 00:07:29.906
 The store needs memory for each token, so a long text also fills the memory.
 
-00:07:47.315 --> 00:07:52.680
+00:07:32.106 --> 00:07:37.277
 Now Grace knows what to change. Most of the nine pages do not help with an expired card.
 
-00:07:53.380 --> 00:07:59.491
+00:07:37.977 --> 00:07:43.856
 For a first test, she selects the two pages that help, by hand. Later, a search can do this.
 
-00:08:00.191 --> 00:08:04.591
+00:07:44.556 --> 00:07:48.796
 One page is about failed payments, and one is about payment methods.
 
-00:08:05.291 --> 00:08:09.312
+00:07:49.496 --> 00:07:53.363
 She puts her most important rule at the end, close to the question.
 
-00:08:10.012 --> 00:08:13.810
+00:07:54.063 --> 00:07:57.713
 Then she measures again, with the same question and the same model.
 
-00:08:14.510 --> 00:08:19.468
+00:07:58.413 --> 00:08:03.180
 Before, the model read for two point eight seconds. Now it reads for one point one seconds.
 
-00:08:20.168 --> 00:08:24.384
+00:08:03.880 --> 00:08:07.952
 With fewer tokens, each token has less to compare, and the customer waits less.
 
-00:08:26.584 --> 00:08:32.053
+00:08:10.152 --> 00:08:15.406
 You do not write attention code at work, but you meet its effects in three places.
 
-00:08:32.753 --> 00:08:38.645
+00:08:16.106 --> 00:08:21.759
 The first is the log: the answer starts late. Look at the number of tokens in the prompt.
 
-00:08:39.345 --> 00:08:44.019
+00:08:22.459 --> 00:08:26.947
 The second is the code that builds a prompt. Does each part help with this question?
 
-00:08:44.719 --> 00:08:50.497
+00:08:27.647 --> 00:08:33.191
 The third is the memory, if the model runs on your own computer. A long text fills the store.
 
-00:08:51.197 --> 00:08:55.531
+00:08:33.891 --> 00:08:38.046
 Is your prompt short, and does the answer start at once? Then change nothing.
 
-00:08:56.231 --> 00:09:01.657
+00:08:38.746 --> 00:08:43.957
 Do you need one hundred pages? Do not send them all. Search first, and send the best parts.
 
-00:09:03.857 --> 00:09:09.845
+00:08:46.157 --> 00:08:51.905
 Three things to do. Before you change a prompt, count its tokens, and measure the first word.
 
-00:09:10.545 --> 00:09:13.248
+00:08:52.605 --> 00:08:55.197
 Send only the text that helps with the question.
 
-00:09:13.948 --> 00:09:19.061
+00:08:55.897 --> 00:09:00.801
 Put the most important rule at the start, or close to the question, and test it.
 
-00:09:19.761 --> 00:09:25.298
+00:09:01.501 --> 00:09:06.822
 And three things not to do. Do not leave a key rule in the middle of a long text.
 
-00:09:25.998 --> 00:09:29.538
+00:09:07.522 --> 00:09:10.915
 It shares the one hundred percent with thousands of other tokens.
 
-00:09:30.238 --> 00:09:34.131
+00:09:11.615 --> 00:09:15.336
 Do not send more pages only because the model has room for them.
 
-00:09:34.831 --> 00:09:39.636
+00:09:16.036 --> 00:09:20.647
 And do not use the shares to explain an answer. Most heads are hard to read.
 
-00:09:41.836 --> 00:09:46.043
+00:09:22.847 --> 00:09:26.896
 Here you see it all in one picture. The prompt becomes tokens.
 
-00:09:46.743 --> 00:09:52.364
+00:09:27.596 --> 00:09:32.996
 Each token takes a share from each token before it, most from the best match.
 
-00:09:53.064 --> 00:09:57.499
+00:09:33.696 --> 00:09:37.960
 So the word “it” finds the card, and the model can answer the customer.
 
-00:09:58.199 --> 00:10:02.927
+00:09:38.660 --> 00:09:43.199
 But each extra page gives each token more to compare, and the first word comes later.
 
-00:10:03.627 --> 00:10:07.525
+00:09:43.899 --> 00:09:47.648
 Now open the longest prompt in your own project, and count its tokens.
 
-00:10:08.225 --> 00:10:12.522
+00:09:48.348 --> 00:09:52.475
 Take out one part that does not help, and measure the time to the first word again.
