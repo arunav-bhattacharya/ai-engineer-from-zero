@@ -971,10 +971,14 @@ html[data-page="diagrams"] .main > .dpl, html[data-page="diagrams"] .main > .vp-
 .yp__lev input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--p), #ffffff4d var(--p)); }
 .yp__lev input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; } .yp__lev input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
 .yp__scl { display: grid; gap: 1px; } .yp.yp .yp__menu--score .yp__scl button { width: 100%; min-height: 34px; } .yp .yp__note[aria-pressed="false"] { opacity: .7; }
+/* the tracks in groups: the name of the style, and its versions in one row below it */
+.yp__menu--score:has(.yp__scg) { width: 300px; } .yp__scg { display: grid; gap: 4px; padding: 7px 2px 3px; } .yp.yp .yp__scg b { padding: 0 6px; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; opacity: .8; } .yp__scg > span { display: flex; flex-wrap: wrap; gap: 4px; }
+.yp.yp .yp__menu--score .yp__scg button { width: auto; min-height: 34px; padding: 0 11px; border: 1px solid #ffffff38; border-radius: 99px; } .yp.yp .yp__menu--score .yp__scg button svg { display: none; }
+.yp.yp .yp__menu--score .yp__scg button[aria-checked="true"] { background: #fff; color: rgb(var(--yp)); }
 /* a small picture (a phone held upright): the loudness and the choices in one wide box, side by side */
 .yp.is-low .yp__score { position: static; } .yp.is-low .yp__menu--score { left: 8px; right: 8px; bottom: calc(100% + 2px); width: auto; padding: 6px 6px; } .yp.is-low .yp__sct { display: none; }
 .yp.is-low .yp__scl { display: flex; flex-wrap: wrap; gap: 4px; } .yp.is-low.yp .yp__menu--score .yp__scl button { width: auto; min-height: 36px; padding: 0 10px; border: 1px solid #ffffff38; } .yp.is-low.yp .yp__menu--score .yp__scl button svg { display: none; }
-.yp.is-low.yp .yp__menu--score .yp__scl button[aria-checked="true"] { background: #fff; color: rgb(var(--yp)); }
+.yp.is-low.yp .yp__menu--score .yp__scl button[aria-checked="true"] { background: #fff; color: rgb(var(--yp)); } .yp.is-low .yp__scg { width: 100%; gap: 2px; padding: 1px 0 3px; }
 /* the big button: before the first play and at the end */
 .yp .yp__big { position: absolute; z-index: 1; left: 50%; top: 50%; width: clamp(56px, 11cqi, 84px); height: clamp(56px, 11cqi, 84px); translate: -50% -50%; background: rgb(var(--yp) / .78); opacity: 0; visibility: hidden; }
 .yp .yp__big svg { width: 50%; height: 50%; filter: none; }
@@ -5666,7 +5670,7 @@ window.LESSON_MEDIA = {"concepts": [{"slug": "w00s-concept", "lid": "w00s", "lti
      On a TV only the film arrives: there it is the film's own score or none. An iPhone does not let a page set the volume of a sound, so there the
      level goes through Web Audio, and the audio session "playback" keeps it on when the silent switch of the phone is on (as the film itself). */
   var SC = { list: [{ id: 'film', name: 'Cinematic', src: '/scores/cinematic.mp3' }], a: null, gain: null, v: null, asked: false };
-  SC.load = function () {
+  SC.load = function () {   // an entry of the list: id, name, src; from and loop for a file made for a loop; group and label for the row in the menu
     if (SC.asked) return; SC.asked = true;
     fetch('/scores/scores.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
       if (!l || !l.length) return; SC.list = l; if (vopt.score !== 'off' && !l.some(function (x) { return x.id === vopt.score; })) vopt.score = 'film';   // a track that is gone
@@ -5873,7 +5877,13 @@ window.LESSON_MEDIA = {"concepts": [{"slug": "w00s-concept", "lid": "w00s", "lti
     K.scoreUI = function () {
       var it = v._cv, off = vopt.score === 'off', now = off ? 'off' : SC.track().id, b = q('.yp__note'); q('.yp__score').hidden = !(it && it.v);
       b.innerHTML = off ? SIC.noteoff : SIC.note; b.setAttribute('aria-pressed', String(!off)); name(b, off ? 'Background score: off' : 'Background score');
-      q('.yp__scl').innerHTML = [{ id: 'off', name: 'Off' }].concat(K.cast ? SC.list.slice(0, 1) : SC.list).map(function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '">' + CK_IC + esc(x.name) + '</button>'; }).join('');
+      // a track with a group (Warm piano) and a label (Composed, AI 1) stands in the row of its group; the others stand alone
+      var l = [{ id: 'off', name: 'Off' }].concat(K.cast ? [{ id: SC.list[0].id, name: SC.list[0].name }] : SC.list), seenG = {}, one = function (x) { return '<button type="button" role="radio" data-sc="' + esc(x.id) + '" aria-checked="' + (x.id === now || K.cast && !off && x.id !== 'off') + '"' + (x.group ? ' aria-label="' + esc(x.group + ', ' + x.label) + '"' : '') + '>' + CK_IC + esc(x.group ? x.label : x.name) + '</button>'; };
+      var h = l.map(function (x) {
+        if (!x.group) return one(x); if (seenG[x.group]) return ''; seenG[x.group] = 1;
+        return '<span class="yp__scg"><b>' + esc(x.group) + '</b><span>' + l.filter(function (y) { return y.group === x.group; }).map(one).join('') + '</span></span>';
+      }).join('');
+      if (K._sch !== h) { K._sch = h; q('.yp__scl').innerHTML = h; }   // not drawn again without a change: the list keeps its place and the focus
       q('.yp__lev').hidden = off || K.cast; lev.value = vopt.level; lev.style.setProperty('--p', vopt.level * 100 + '%'); lev.setAttribute('aria-valuetext', Math.round(vopt.level * 100) + ' percent' + (vopt.level === 0.5 ? ', as in the film' : ''));
     };
     lev.oninput = function () { vopt.level = +lev.value; lev.style.setProperty('--p', vopt.level * 100 + '%'); if (v._sc && SC.v === v) SC.vol(); K.show(); };   // the new loudness is heard at once
@@ -5988,7 +5998,7 @@ window.LESSON_MEDIA = {"concepts": [{"slug": "w00s-concept", "lid": "w00s", "lti
       else if (k === 'mute') K.mute();
       else if (k === 'cc') setCaps(vopt.caps !== 'on');
       else if (k === 'speed') menu.hidden = !menu.hidden;
-      else if (k === 'score') { SC.load(); f.classList.toggle('is-low', f.clientHeight < 290); smenu.style.maxHeight = Math.max(100, f.clientHeight - 66) + 'px'; smenu.hidden = !smenu.hidden; }
+      else if (k === 'score') { SC.load(); f.classList.toggle('is-low', f.clientHeight < 290); smenu.style.maxHeight = Math.max(100, f.clientHeight - 66) + 'px'; smenu.hidden = !smenu.hidden; var ck = !smenu.hidden && smenu.querySelector('.yp__scg [aria-checked="true"]'); if (ck) smenu.scrollTop = ck.closest('.yp__scg').offsetTop - 80; }
       else if (k === 'cast') K.toTV();
       else return K.full();
       K.show();
