@@ -24,26 +24,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The letter in the wrong box |  | 43 s |
-| 2 | An issue for Kate |  | 29 s |
-| 3 | The wrong tray |  | 33 s |
-| 4 | Three tools, three changes | Flat | 21 s |
-| 5 | Each tool in the office |  | 26 s |
-| 6 | First, thirty tickets as a test |  | 37 s |
-| 7 | One clear rule more |  | 34 s |
-| 8 | The late fee changes | Flat | 33 s |
-| 9 | A label is a habit | Flat | 30 s |
-| 10 | Who holds the weights? |  | 31 s |
-| 11 | The page of an open model |  | 37 s |
-| 12 | The same tickets, another model |  | 44 s |
-| 13 | Data, cost and control |  | 35 s |
-| 14 | Count the weights | Flat | 31 s |
-| 15 | The text needs memory too | Flat | 30 s |
-| 16 | Which one, and when? |  | 34 s |
-| 17 | Dos and don'ts |  | 37 s |
-| 18 | The whole picture, and your turn |  | 36 s |
+| 1 | The letter in the wrong box |  | 42 s |
+| 2 | An issue for Kate |  | 28 s |
+| 3 | The wrong tray |  | 32 s |
+| 4 | Three tools, three changes | Flat | 20 s |
+| 5 | Each tool in the office |  | 25 s |
+| 6 | First, thirty tickets as a test |  | 36 s |
+| 7 | One clear rule more |  | 33 s |
+| 8 | The late fee changes | Flat | 32 s |
+| 9 | A label is a habit | Flat | 29 s |
+| 10 | Who holds the weights? |  | 30 s |
+| 11 | The page of an open model |  | 36 s |
+| 12 | The same tickets, another model |  | 42 s |
+| 13 | Data, cost and control |  | 34 s |
+| 14 | Count the weights | Flat | 30 s |
+| 15 | The text needs memory too | Flat | 29 s |
+| 16 | Which one, and when? |  | 33 s |
+| 17 | Dos and don'ts |  | 36 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 10:00.
+Total: about 9:41.
 
 ### 1. The letter in the wrong box
 

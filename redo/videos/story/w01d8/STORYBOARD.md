@@ -23,27 +23,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot that knows nothing |  | 43 s |
-| 2 | The bot does not know us |  | 22 s |
-| 3 | One line in the repository |  | 30 s |
-| 4 | A new colleague, no rules |  | 26 s |
-| 5 | A briefing, one page, a form |  | 33 s |
-| 6 | The same in the app |  | 34 s |
-| 7 | Write the briefing |  | 38 s |
-| 8 | Give each rule its reason |  | 35 s |
-| 9 | Everything that the model sees |  | 33 s |
-| 10 | One fact is missing |  | 33 s |
-| 11 | How large is the question? |  | 31 s |
-| 12 | More text can be worse |  | 32 s |
+| 1 | The bot that knows nothing |  | 42 s |
+| 2 | The bot does not know us |  | 21 s |
+| 3 | One line in the repository |  | 29 s |
+| 4 | A new colleague, no rules |  | 25 s |
+| 5 | A briefing, one page, a form |  | 32 s |
+| 6 | The same in the app |  | 33 s |
+| 7 | Write the briefing |  | 37 s |
+| 8 | Give each rule its reason |  | 34 s |
+| 9 | Everything that the model sees |  | 32 s |
+| 10 | One fact is missing |  | 32 s |
+| 11 | How large is the question? |  | 30 s |
+| 12 | More text can be worse |  | 31 s |
 | 13 | Send only what helps |  | 28 s |
-| 14 | Now your code reads the reply |  | 35 s |
-| 15 | Send a schema with the request |  | 37 s |
-| 16 | A right form, a wrong bill |  | 32 s |
-| 17 | Which part do you need? |  | 36 s |
-| 18 | Dos and don’ts |  | 46 s |
-| 19 | The whole picture, and your turn |  | 33 s |
+| 14 | Now your code reads the reply |  | 34 s |
+| 15 | Send a schema with the request |  | 36 s |
+| 16 | A right form, a wrong bill |  | 31 s |
+| 17 | Which part do you need? |  | 35 s |
+| 18 | Dos and don’ts |  | 44 s |
+| 19 | The whole picture, and your turn |  | 32 s |
 
-Total: about 10:37.
+Total: about 10:16.
 
 ### 1. The bot that knows nothing
 

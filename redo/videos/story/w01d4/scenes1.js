@@ -18,9 +18,10 @@
     s += w4.ide(R, 106, RW, 164, 'bot.py', { on: 2, now: ['2@code'], wait: '@bot' }) + w4.src(R + 12, 186, RW - 24, 1, 'reply = ' + C.f('ask_model') + '(question)', { on: 2, now: ['2@sends'], wait: '@bot' }) + w4.src(R + 12, 230, RW - 24, 2, C.f('show') + '(reply)', { on: 2, now: ['2@shows'], wait: '@bot' });
     s += w4.ar('M368,188 H596', [608, 188], { on: 3, wait: '@question' }) + w4.ar('M700,280 V306', [700, 318], { on: 3, wait: '@question+300' }, NAVY, { a: 90 }) + w4.ar('M600,400 H380', [368, 400], { on: 4, wait: 0 }, GREEN, { a: 180 });
     s += k.brain(700, 408, .8, 'm1', { on: 2, now: ['2@model', '5@model'], wait: '@model' }, 'Model');
+    s += part(k.xmark(288, 344), KP({ on: 5, wait: '@filled' }));
     s += w4.tag('Only the question', 676, 556, { on: 5, now: ['5@only'], wait: '@only' });
     s += w4.ide(D, 310, DW, 246, 'docs/payment-rules.md', { on: 6, now: ['6@file'], wait: '@rule' }) + ['Refunds: a duplicate payment', 'is refunded to your bank', 'account within 5 business', 'days.'].map(function (l, i) { return w4.src(D + 12, 388 + i * 38, DW - 24, 0, l, { on: 6, now: ['6@rule'], wait: '@rule' }); }).join('');
-    s += part(k.xmark(D + 14, 592) + text(D + 38, 600, 'No code opens this file', { c: 'badt' }), KP({ on: 6, now: ['6@opens'], wait: '@no' })) + w4.note(PX + 420, 638, 'Real reply of a small model. PayRiver is made up.', { on: 4, wait: 0 });
+    s += part(k.xmark(D + 14, 592) + text(D + 38, 600, 'No code opens this file', { c: 'badt' }), KP({ on: 6, now: ['6@opens'], wait: '@no' })) + w4.note(PX + 470, 638, 'Real reply of a small model. PayRiver is made up.', { on: 4, wait: 0 });
     return { s: s, go: { 3: function (mv) { k.pulse('m1', mv, [L(3, '@question') + 700]); } } };
   };
 
@@ -114,7 +115,7 @@
     s += num(y1, '0.043, 0.049, …', { on: 4, off: '7@changes', now: ['4@list', '5@lists'], wait: '@list' }) + num(y1, '0.008, 0.006, …', { on: 7, wait: '@changes+400' }) + num(y2, '0.047, 0.072, …', { on: 4, now: ['4@list', '5@lists'], wait: '@list' });
     s += part('<path d="M964,372 h22 v128 h-22" fill="none" stroke="' + NAVY + '" stroke-width="2.4" stroke-linejoin="round"/>', KP({ on: 5, wait: '@compares' })) + part(text(1010, 400, 'Score', { s: bold }) + text(1010, 494, '1 = the highest', { c: 'k' }), KP({ on: 5, wait: '@score' }));
     s += part(text(1010, 452, '0.73', { s: 'font-size:44px;font-weight:700;fill:#4C7A57' }), KP({ on: 6, off: '7@falls', wait: '@zero' })) + part(text(1010, 452, '0.52', { s: 'font-size:44px;font-weight:700;fill:#8E4636' }), KP({ on: 7, wait: '@falls' }));
-    s += part(label(0, 606, 'Same topic, similar numbers', null, { left: X }), { on: 8, now: ['8@topic', '8@similar'], wait: '@topic' }) + part(label(0, 606, 'Embedding = the list of numbers', null, { left: 690 }), { on: 8, now: ['8@embedding'], wait: '@embedding' }) + w4.note(690, 556, 'Real numbers and scores of a small model', { on: 4, wait: '@list' });
+    s += part(label(0, 606, 'Same topic: 0.73, other topic: 0.52', null, { left: X }), { on: 8, now: ['8@topic', '8@similar'], wait: '@topic' }) + part(label(0, 606, 'Embedding = the list of numbers', null, { left: 690 }), { on: 8, now: ['8@embedding'], wait: '@embedding' }) + w4.note(690, 556, 'Real numbers and scores of a small model', { on: 4, wait: '@list' });
     return { s: s, go: { 4: function (mv) { k.pulse('m7', mv, [L(4, '@model'), L(4, '@writes')]); }, 7: function (mv) { k.pulse('m7', mv, [L(7, '@changes')]); } } };
   };
 

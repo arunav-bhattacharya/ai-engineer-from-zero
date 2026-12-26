@@ -25,7 +25,7 @@
     // a panel with code or output; each line is [text, on, now, wait]
     code: function (x, y, w, title, lines, o) { var H = 40, a = t.paper(x, y, w, 76 + lines.length * H, title, '#8793AC', o); return a + lines.map(function (l, i) { var ly = y + 86 + i * H; return part(k.hi(x + 12, ly, w - 24) + k.mono(x + 24, ly + 8, l[0]), { cls: 'code', on: l[1], now: l[2] || [], wait: l[3] || 0 }); }).join(''); },
     cell: function (x, y, w, s, o, c) { return part('<rect class="hl" x="' + (x - 5) + '" y="' + (y - 28) + '" width="' + (w + 10) + '" height="56" rx="11"/><rect x="' + x + '" y="' + (y - 23) + '" width="' + w + '" height="46" rx="8" fill="' + ({ x: '#F6E9E4', v: '#EAF1E8', b: '#E6ECF6' }[c] || '#fff') + '" stroke="' + ({ x: RED, v: k.GREEN, b: '#8DA3C4' }[c] || '#B9C1D0') + '" stroke-width="1.6"/>' + text(x + w / 2, y + 8.4, s, { a: 'middle' }), KP(o)); },
-    save: function (x, y, o) { return part('<rect class="hl" x="' + (x - 25) + '" y="' + (y - 28) + '" width="50" height="56" rx="11"/>' + k.icon('data', x, y, 1.5), KP(o)); },
+    save: function (x, y, o) { return part('<rect class="hl" x="' + (x - 25) + '" y="' + (y - 28) + '" width="50" height="56" rx="11"/>' + k.icon('data', x, y, 1.5).replace(/fill="url\([^"]*\)"/, 'fill="' + k.grad('#4F9A6B') + '"'), KP(o)); },
     notes: function (x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + (c || '#6E86AB') + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0,0 V-22 L16,-26 V-4"/><ellipse cx="-4" cy="1" rx="4.4" ry="3.4" fill="' + (c || '#6E86AB') + '"/><ellipse cx="12" cy="-3" rx="4.4" ry="3.4" fill="' + (c || '#6E86AB') + '"/></g>'; }
   };
   // a sheet with two lines: a name and what it means

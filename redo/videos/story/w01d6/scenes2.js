@@ -26,7 +26,7 @@
     s += w.pr(PX, 396, PW, 182, 'One new line', 57, { on: 1, now: ['1@pull', '3@pull'], wait: '@pull' }) + w.row(PX, 482, PW, '“Always give a short, clear answer.”', '+ 1 line', { on: 1, now: ['1@new'], wait: '@new' }, w.G);
     s += part(text(PX + 24, 544, 'Check: eval') + text(PX + PW - 24, 544, 'runs', { a: 'end', c: 'k' }), KP({ on: 3, off: '7@red', wait: '@runs' })) + part('<rect class="hl hbad" x="' + (PX + 12) + '" y="513" width="' + (PW - 24) + '" height="44" rx="8"/>' + text(PX + 24, 544, 'Check: eval') + k.xmark(PX + PW - 104, 536) + text(PX + PW - 24, 544, 'failed', { a: 'end', c: 'badt' }), KP({ on: 7, now: ['7@red'], wait: '@red' }));
     s += part(label(0, 618, 'Not accepted', null, { left: PX }), { on: 7, now: ['7@accept'], wait: '@not' }) + w.note(PX + PW, 625, 'Real counts: small model, laptop', { on: 5, wait: '@old' }, 'end');
-    s += w.note(311, 632, 'One column: one question, three tries', { on: 4, off: '8@two', wait: '@tries' }, 'middle') + part(label(311, 620, 'Tried by hand: these two'), { on: 8, now: ['8@two'], wait: '@two+350' });
+    s += w.note(311, 632, 'One column: one question, three tries', { on: 4, off: '8@two', wait: '@tries' }, 'middle') + part(label(311, 620, 'Tried by hand: only these two'), { on: 8, now: ['8@two'], wait: '@two+350' });
     // the twenty-four replies as a wall: eight questions side by side, three tries each. The real results of the run
     var v = k.studio, d = k.d3, BD = [5, 13, 15, 21], TWO = [0, 8, 16, 4, 12, 20], UPP = function (q) { return A.at(q, { z: 20 }); }, A = d.grid('w11', 24, 8, 35, 45, BD), P = { x: 308, y: 524, rx: -12, ry: -11 };
     s += v.scene(A.html, { on: 0 }, 'w11s', d.CAM);
@@ -109,7 +109,7 @@
     s += box(944, 116, 240, 'All pass', 'It goes live', 'chat', { on: 4, now: ['4@green'], wait: '@green' }, GREEN) + box(635, 292, 200, 'A reply fails', 'Read the record', 'chat', { on: 4, now: ['4@red'], wait: '@red' }, BAD) + box(345, 292, 230, 'Repair', 'Then run it again', 'code', { on: 4, now: ['4@repair'], wait: '@repair' });
     s += w.ar('M839,172 H930', [942, 172], { on: 4, now: [], wait: '@green' }, GREEN) + w.ar('M735,232 V276', [735, 288], { on: 4, now: [], wait: '@red' }, BAD, { a: 90 }) + w.ar('M631,348 H591', [579, 348], { on: 4, now: [], wait: '@repair' }, NAVY, { a: 180 }) + w.ar('M460,288 V246', [460, 234], { on: 4, now: ['4@again'], wait: '@run' }, NAVY, { a: -90 });
     s += part(label(0, 348, 'One answer can be luck', null, { right: 1184 }), { on: 5, now: ['5@luck'], wait: '@luck' });
-    s += w.who('Tom', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + part(k.paper(246, 440, 938, 196, 'Your turn', NAVY), KP({ on: 6, wait: '@take' }));
+    s += w.who('Tom', 150, 570, 1.25, { on: 0, now: [] }) + part(k.paper(246, 440, 938, 196, 'Your turn', NAVY), KP({ on: 6, wait: '@take' }));
     [['1', 'Pick one feature', 'that you test by hand', 6, '@feature'], ['2', 'Write five questions', 'each with its rule', 7, '@write'], ['3', 'Run them two times', 'before and after', 8, '@run']].forEach(function (q, i) { var x = 284 + i * 300; s += t.num(x, 540, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="512" width="270" height="90" rx="9"/>' + text(x + 28, 548, q[1], B) + text(x + 28, 584, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
     return { s: s, dy: 2 };
   };

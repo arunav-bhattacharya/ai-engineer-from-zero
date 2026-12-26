@@ -24,7 +24,7 @@
   // step 10: each call sends the old blocks again, and one new block
   S[10] = function () {
     var s = '', X = 300, z = .84, H = 58, y = function (i) { return 238 + i * 96; }, V = [495, 171, 115], T = [495, 666, 781], N = ['First call', 'Second call', 'Third call'], W = ['@first', '@second', '@third'], ON = [4, 5, 5], i, j, G = [], blocks = '';
-    s += part(label(0, 146, 'Each call sends the full list again', null, { left: 96 }), { on: 2, now: ['2@full', '2@pay'], wait: '@sends' }) + part(label(0, 146, '1 token = a small piece of text', null, { right: 1184 }), { on: 3, now: ['3@token'], wait: '@token' });
+    s += part(label(0, 146, 'Each call sends the full list again', null, { left: 96 }), { on: 2, now: ['2@full', '2@pay'], wait: '@sends' }) + part(label(0, 146, 'The model keeps nothing', null, { right: 1184 }), { on: 1, off: 3, now: ['1@keeps'], wait: '@keeps' }) + part(label(0, 146, '1 token = a small piece of text', null, { right: 1184 }), { on: 3, now: ['3@token'], wait: '@token' });
     var pose = function (r, c) { var P = { x: X + T[r] * z / 2, y: y(r), rx: -15, ry: -8 }, a = V.slice(0, c).reduce(function (p, q) { return p + q; }, 0); return v.on(P, { x: -T[r] * z / 2 + (a + V[c] / 2) * z, y: 0, z: 0 }); };
     for (i = 0; i < 3; i++) for (j = 0; j <= i; j++) { G.push([i, j]); blocks += v.solid('l' + i + j, j === i ? (i ? '+ ' : '') + V[j] : V[j] + ' again', V[j] * z - 5, H, j === i ? 'blue' : 'sky', { d: 40, fs: j === 1 && i > 1 ? 22 : 24 }); }
     s += v.scene(blocks, { on: 0 }, 'l10c', [2600, '40% 45%']);
@@ -49,7 +49,7 @@
     s += v.scene(x.html('m11') + v.solid('m11l', 'Limit', 116, 48, 'blue', { d: 16, fs: 24 }), { on: 0 }, 'm11c', [2600, '76% 34%']);
     s += w.txt(1132, 140, 'Paid calls', { on: 1, wait: 0 }, { a: 'end', c: 'k' }) + v.part('<div class="a" style="left:1140px;top:110px;width:44px;height:48px;overflow:hidden"><div class="a" id="m11n" style="left:0;top:0;width:44px;text-align:right;font-weight:750;font-size:30px;letter-spacing:-.03em;line-height:48px;color:#111A2E">' + N.map(function (q) { return '<div style="height:48px">' + q + '</div>'; }).join('') + '</div></div>', { on: 1, wait: 0 });
     s += w.ltag('Stop after 6 calls', R, 390, { on: 3, now: ['3@calls'], wait: '@calls' });
-    s += w.term(X, 434, 1088, 150, 'Terminal', { on: 3, now: [], wait: 0 }) + w.cmd(X + 12, 508, 1064, '$ uv run python w08/agent_loop.py --steps 1', { on: 3, now: [], wait: '@most' }) + w.cmd(X + 12, 546, 1064, 'Stopped: no answer after 1 steps.', { on: 3, now: ['3@most'], wait: '@calls' }) + w.note(X, 616, 'A test with a limit of 1 step', { on: 3, wait: '@calls' });
+    s += w.term(X, 434, 1088, 150, 'Terminal', { on: 6, now: [], wait: 0 }) + w.cmd(X + 12, 508, 1064, '$ uv run python agent_loop.py --steps 1', { on: 6, now: [], wait: '@model' }) + w.cmd(X + 12, 546, 1064, 'Stopped: no answer after 1 steps.', { on: 6, now: ['6@cannot'], wait: '@cannot' }) + w.note(X, 616, 'A test with a limit of 1 step', { on: 6, wait: '@cannot' });
     s += w.tag('The model cannot change them', 960, 622, { on: 6, now: ['6@cannot'], wait: '@cannot' });
     var num = function (n) { v.move('m11n', false, [[0, { y: -n * 48 }]]); }, gate = function (on) { v.move('m11l', false, [[0, on ? G : x.GONE]]); }, G = x.pt(P, 90, 30); G.s = .86; G.z += 26;
     var count = function (list) { var q = [[0, { y: -list[0][1] * 48 }]]; list.slice(1).forEach(function (z) { q.push([z[0], { y: q[q.length - 1][1].y }, v.IO], [z[0] + 260, { y: -z[1] * 48 }]); }); v.move('m11n', true, q); };

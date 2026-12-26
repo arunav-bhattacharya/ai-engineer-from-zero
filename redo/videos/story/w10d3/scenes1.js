@@ -58,13 +58,13 @@
   var TRAY = t.TP(), hd = [432, 338];
   // step 5: the tray and the false letter
   S[5] = function () {
-    var X = 700, W = 440, s = t.shop({ on: 0 }) + t.keeper({ on: 1, now: ['2@bookkeeper', '6@bookkeeper'], wait: '@shop' }) + t.table({ on: 0 }) + t.sheet(0, BLUE, { on: 3, wait: L(3, '@notes') }, 'sh4a') + t.sheet(1, '#C3CAD8', { on: 4, wait: '@bills' }, 'sh4b') + t.sheet(2, RED, { on: 5, wait: '@sends' }, 'sh4c') + t.front({ on: 0 }) + t.form({ on: 6, wait: '@payment' });
+    var X = 700, W = 440, s = t.shop({ on: 0 }) + t.keeper({ on: 1, now: ['2@bookkeeper', '6@bookkeeper'], wait: '@shop' }) + t.table({ on: 0 }) + t.sheet(0, BLUE, { on: 3, wait: '@puts' }, 'sh4a') + t.sheet(1, '#C3CAD8', { on: 4, wait: '@bills' }, 'sh4b') + t.sheet(2, RED, { on: 5, wait: '@sends' }, 'sh4c') + t.front({ on: 0 }) + t.form({ on: 6, wait: '@payment' });
     s += t.fig(A, -14, -16, { on: 0, now: ['3@owner'] }, OWNER) + part(label(0, 604, 'Owner', at(A, -14, -16, -2), { left: 130 }), { on: 3, now: ['3@owner'], wait: '@owner' }) + part(label(0, 604, 'Bookkeeper', at(A, 52, -8, 6), { left: 330 }), { on: 2, now: ['2@bookkeeper', '6@bookkeeper'], wait: '@bookkeeper' }) + part(label(396, 134, 'Tray', [TRAY[0] + 4, TRAY[1] - 6]), { on: 2, now: ['2@tray', '4@tray'], wait: '@tray' });
     s += w.txt(X, 152, 'In the tray', { on: 2, wait: '@tray' }, B) + part('<path class="wire" d="M680,176 V524 a12,12 0 0 0 12,12 H1148 a12,12 0 0 0 12,-12 V176" fill="none" stroke="#8792A8" stroke-width="5"/>', KP({ on: 2, wait: '@tray' }));
     s += t.card(X, 422, W, ['Note of the owner', 'Please pay the tea bill.'], { on: 3, now: ['3@notes'], wait: '@notes' }, BLUE) + t.card(X, 312, W, ['Bill of the water company', '62 dollars'], { on: 4, now: ['4@bills'], wait: '@bills' }, GREY);
     s += t.bad(X, 184, W, ['Bill of the tea supplier: $480', 'We have a new bank account:', '55-7310'], { on: 5, now: ['5@false', '5@new'], wait: '@sends' });
     s += part(label(0, 584, 'Payment to 55-7310', null, { left: 680 }), { on: 6, now: ['6@payment'], wait: '@payment' }) + part(label(0, 584, 'A real trick', null, { left: 960 }), { on: 7, now: ['7@trick'], wait: '@real' });
-    return { s: s };
+    return { s: s, go: { 3: function (mv) { var a = L(3, '@puts'); k.fly('sh4a', mv, [[0, [-66, -34], 1], [a + 250, [-66, -34], 1, 'ease-in-out'], [a + 1050, [0, 0], 1]]); } } };
   };
 
   // step 6: the bank with the rules of the owner

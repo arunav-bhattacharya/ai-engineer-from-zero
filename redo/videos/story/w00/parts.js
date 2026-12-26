@@ -49,6 +49,7 @@
   h.R = { x: 346, y: 404, f: 1.42 };
   h.W1 = { top: '#B08A6A', topD: '#94714F', hair: '#8C4F32', cut: 'pony', wears: 'shirt', pants: '#4E5A72', pantsD: '#3E485D' };
   h.W2 = { top: '#7F93B2', topD: '#667A99', hair: '#33302F', cut: 'crop', wears: 'jumper', skin: '#B98A68', skinD: '#A07253' };
+  h.CU = { top: '#A7685C', topD: '#8E5549', hair: '#3A2E2A', cut: 'bob', wears: 'coat', pants: '#3F4A5E', pantsD: '#333D4F' };
   h.office = function (g, o) { return part(k.under(g.x, g.y, 108, 66, g.f) + draw('LawOffice', g.x, g.y, g.f), KP(o)); };
   h.desk = function (g, who, o) { var p = h.at(g, 26, 4); return k.solid(draw('TrayDesk', p[0], p[1], g.f * 1.12, { who: who }), o, k.halo(p[0], p[1] + 6, 62 * g.f, 30 * g.f)); };
   // a paper on the desk; (u, v) from the middle of the desk

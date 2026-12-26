@@ -44,8 +44,8 @@
   S[12] = function () {
     var s = '', X = 660, W = 524;
     // the store of the help pages is a tray of glass: the old page falls out as clay, the new page drops in
-    var v = k.studio, D = k.d3, G = { x: 356, y: 200, z: 0, rx: -15, ry: -8 }, PO = v.on(G, { x: -119, y: 4, z: -8 }), PN = v.on(G, { x: 119, y: 4, z: -8 }), OF = { x: 250, y: 302, z: 40, rx: -15, ry: -4, rz: -4 }, tr = {}, pg = function (id, a, b, c) { return v.solid(id, a, 222, 72, c, { d: 40, fs: 22, sub: b }); };
-    s += w.txt(96, 114, 'Help pages: rag/docs', { on: 0 }, { s: bold }) + v.scene(pg('t12o', 'late-fees-2025.md', '$25', 'sand') + pg('t12x', 'late-fees-2025.md', '$25', 'clay') + pg('t12n', 'late-fees.md', '$30', 'mint') + v.glass('t12g', 506, 108, '', { d: 66, r: 22, e: 7 }), { on: 0 }, 't12', [2600, '28% 26%']);
+    var v = k.studio, D = k.d3, G = { x: 356, y: 200, z: 0, rx: -15, ry: -8 }, PO = v.on(G, { x: -119, y: 4, z: -8 }), PN = v.on(G, { x: 119, y: 4, z: -8 }), OF = { x: 250, y: 302, z: 40, rx: -15, ry: -8 }, tr = {}, pg = function (id, a, b, c) { return v.solid(id, a, 222, 72, c, { d: 40, fs: 22, sub: b }); };
+    s += w.txt(96, 114, 'Help pages: rag/docs', { on: 0 }, { s: bold }) + v.scene(pg('t12o', 'late-fees-2025.md', '$25', 'slate') + pg('t12x', 'late-fees-2025.md', '$25', 'clay') + pg('t12n', 'late-fees.md', '$30', 'mint') + v.glass('t12g', 506, 108, '', { d: 66, r: 22, e: 7 }), { on: 0 }, 't12', [2600, '28% 26%']);
     s += w.txt(478, 210, 'No new page', { on: 2, off: '3@new', now: ['2@nobody'], wait: '@nobody' }, { a: 'middle', c: 'k' });
     tr.t12g = { 0: function () { return [[0, G]]; } }; tr.t12o = { 0: function () { return [[0, { o: 0 }]]; }, 1: function () { return v.drop(PO, L(1, '@finds', 0), 700, 60); } }; tr.t12x = { 0: function () { return [[0, { o: 0 }]]; } };
     tr.t12n = { 0: function () { return [[0, { o: 0 }]]; }, 3: function () { return v.drop(PN, L(3, '@new', 0), 760, 120); } };
@@ -66,6 +66,7 @@
       s += t.row(x, y + 8, w, [[x + 28 + (i ? 42 : 0), q[0], i ? '' : bold], [x + 480, q[1], '', 'end']], { on: q[3], now: q[5], wait: q[4] }, bad, 54) + part('<text x="' + (x + w - 28) + '" y="' + (y + 8) + '" text-anchor="end" style="' + bold + ';fill:' + (bad ? '#A06353' : '#4B7A55') + '">' + q[2] + '</text>', KP({ on: bad ? 4 : q[3], wait: bad ? '@error' : q[4] }));
     });
     s += part(label(0, 462, 'KeyError: no payment P-9999', [x + w - 60, ry[1] + 16], { right: x + w, from: [x + w - 60, 442] }), { on: 4, now: ['4@error', '7@error'], off: '5@model', wait: '@error' });
+    s += lab(85, 462, 'An error that no user sees', { on: 1, off: '4@error', now: ['1@error'], wait: '@error' });
     // the user sees only the chat
     s += k.work.phone(866, 100, 284, { on: 3, now: ['3@user'], wait: 0 }, { h: 356, name: 'Bill company' }) + k.work.chat(866, 100, 284, [{ me: 1, t: ['When will it post?', 'Payment P-9999'], o: { on: 3, now: ['3@asks'], wait: '@asks' } }, { t: ['It was just posted', 'today (12:00 AM).'], o: { on: 6, off: '7@invented', wait: '@said' } }]) + k.work.chat(866, 180, 284, [{ hot: 1, t: ['It was just posted', 'today (12:00 AM).'], o: { on: 7, now: ['7@invented'], wait: '@invented' } }]);
     s += part(text(85, 470, 'Five runs of the same question', B), KP({ on: 6, wait: '@five' }));
@@ -83,6 +84,7 @@
       if (q[3]) s += part('<rect class="hl hbad" x="650" y="' + (ry[i] - 24) + '" width="516" height="48" rx="8"/>' + text(660, ry[i] + 8, 'Was card 4111 1111 1111 1111 charged …'), KP({ on: 3, off: '5@cover', now: ['3@number'], wait: '@two' })) + part('<rect class="hl" x="650" y="' + (ry[i] - 24) + '" width="516" height="48" rx="8"/>' + text(660, ry[i] + 8, 'Was card [card number] charged …'), KP({ on: 5, now: ['5@save'], wait: '@cover+450' }));
       else s += t.line(660, ry[i] + 8, 'P-1001', { on: 3, wait: '@two' });
     });
+    s += lab(650, 524, 'Too much text', { on: 1, off: 3, now: ['1@much'], wait: '@much' });
     s += part(label(1070, 524, '2 of 3 lines'), { on: 3, off: 5, now: ['3@two'], wait: '@two' });
     s += part('<rect x="380" y="' + (y + 20) + '" width="248" height="246" rx="10" fill="none" stroke="' + GREEN + '" stroke-width="2.4"/>', KP({ on: 4, wait: '@times' })) + part(label(504, 524, 'Safe to save'), { on: 4, now: ['4@safe'], wait: '@safe' });
     s += part(label(0, 524, 'First cover, then save', null, { left: 650 }), { on: 5, now: ['5@cover'], wait: '@first' }) + t.note(85, 600, 'Real run of our test. The covered text is an example.', { on: 3, wait: '@test' });
@@ -108,7 +110,7 @@
 
   // step 16: a table that fills row by row
   S[16] = function () {
-    var s = '', X = 96, W = 1088, X2 = 650, Q = [['One answer is wrong', 'Its trace: the first wrong step', 2, '@wrong', '@open', 1], ['One answer is slow', 'Its trace: the longest step', 3, '@slow', '@open', 1], ['A number of the full bot changed', 'Some traces from that day', 4, '@number', '@open', 1], ['A small script with one model call', 'No tool: print the text and read it', 5, '@script', '@no', 0], ['How many answers are good?', 'Your tests, not a trace', 7, '@many', '@tests', 0]];
+    var s = '', X = 96, W = 1088, X2 = 650, Q = [['One answer is wrong', 'Its trace: the first wrong step', 2, '@wrong', '@open', 1], ['One answer is slow', 'Its trace: the longest step', 3, '@slow', '@open', 1], ['A number of the full bot changed', 'Some traces from that day', 4, '@number', '@open', 1], ['A small script with one model call', 'No trace: print the text and read it', 5, '@script', '@no', 0], ['How many answers are good?', 'No trace: run your tests', 7, '@many', '@tests', 0]];
     s += part(k.paper(X, 106, W, 526, '', NAVY) + text(X + 28, 152, 'What you want to explain', { c: 'k' }) + text(X2 + 44, 152, 'What to open', { c: 'k' }), KP({ on: 0 }));
     Q.forEach(function (q, i) {
       var y = 216 + i * 90;

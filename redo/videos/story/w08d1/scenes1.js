@@ -35,20 +35,21 @@
 
   // step 4: the only step with the shoe shop
   S[4] = function () {
-    var s = '', A = t.A, Z = t.Z, F = 1.28, c0 = t.at(Z, -44, -20), c1 = t.at(Z, -14, 24), se = t.at(A, 44, -6), al = t.at(A, -26, -6), slot = PRO.SHOES.slot, q = t.at(Z, slot[0], slot[1], slot[2]), hand = [c1[0] + 26 * F, c1[1] - 46 * F], b0 = [c0[0] - 40, c0[1] - 66], b1 = [c1[0] - 44, c1[1] - 60], gap = [630, 280], end = [se[0] - 20 * F, se[1] - 44 * F], h = [se[0] + 40, se[1] - 60], top = [630, 210];
+    var s = '', A = t.A, Z = t.Z, F = 1.28, c0 = t.at(Z, -44, -20), c1 = t.at(Z, -14, 24), se = t.at(A, 44, -6), al = t.at(A, -26, -6), slot = PRO.SHOES.slot, q = t.at(Z, slot[0], slot[1], slot[2]), hand = [c1[0] + 26 * F, c1[1] - 46 * F], b0 = [c0[0] - 40, c0[1] - 66], b1 = [c1[0] - 44, c1[1] - 60], sell = [se[0] - 20 * F, se[1] - 34 * F], end = [al[0] + 17 * F, al[1] - 34 * F], h = [se[0] + 40, se[1] - 60], top = [630, 210];
     s += part(draw('ShoeShop', A.x, A.y, F), KP({ on: 0 })) + t.man(A, -26, -6, k.CAST.Alice, { on: 1, now: ['1@alice', '2@she', '7@alice'], wait: 0 }) + t.man(A, 44, -6, t.SELLER, { on: 3, now: ['3@seller', '4@seller'], wait: 0 }, { flip: 1 });
     s += part(label(316, 556, 'Shop floor'), { on: 1, now: ['1@shop'], wait: '@shop' }) + part(label(944, 556, 'Stockroom'), { on: 2, now: ['2@stockroom'], wait: '@stockroom' });
     s += part(k.bubble(al[0] - 20, 116, 'Size 38, please', al[0] - 6), KP({ on: 2, wait: '@size' }));
     s += part(draw('ShoeStock', Z.x, Z.y, F, { gone: 1 }), KP({ on: 2, now: ['3@shelves'], wait: '@stockroom' })) + part('<g id="bx3">' + draw('ShoeBox', 0, 0, F, { c: 2 }) + '</g>', KP({ on: 2, wait: '@stockroom' })) + part('<g id="co3">' + k.halo(0, 0, 38, 18) + draw('Figure', 0, 0, F, Object.assign({ flip: 1, pose: 'carry' }, t.MATE)) + '</g>', { on: 6, now: ['6@colleague'], cls: 'keep', wait: 0 });
     s += part(k.cross(630, 470), KP({ on: 3, off: 4, wait: '@cannot' })) + t.mid(630, 516, 'Cannot see it', { on: 3, off: 4, wait: '@see' });
-    s += part('<g id="sl3">' + t.slip() + '</g>', KP({ on: 4, wait: '@ticket' }));
+    s += part('<g id="sl3">' + t.slip(t.txt(0, 19, '14', { on: 5, now: [], wait: '@fourteen' }, { a: 'middle', s: t.bold })) + '</g>', KP({ on: 4, wait: '@ticket' }));
     s += part('<rect class="hl" x="462" y="578" width="336" height="64" rx="13"/><rect class="sheet" x="468" y="584" width="324" height="52" rx="10"/>', KP({ on: 4, now: ['4@ticket'], wait: '@ticket' })) + t.txt(490, 618, 'Style 207, size 38', { on: 4, wait: '@style' }) + t.txt(772, 618, '14', { on: 5, now: [], wait: '@fourteen' }, { a: 'end', s: t.bold });
     s += part(label(630, 210 - 60, 'Number 14'), { on: 5, off: 6, now: ['5@number'], wait: '@number' }) + part(label(630, 500, 'Box and number'), { on: 7, now: ['7@number'], wait: '@box' });
-    var st = function (co, bx, sl) { return function () { k.fly('co3', false, [[0, co, 1]]); k.fly('bx3', false, [[0, bx, 1]]); k.fly('sl3', false, [[0, sl, 1]]); }; }, E = 'ease-in-out';
+    var st = function (co, bx, sl) { return function () { k.fly('co3', false, [[0, co, 1]]); k.morph('bx3', false, [[0, bx, 1, 1]]); k.fly('sl3', false, [[0, sl, 1]]); }; }, E = 'ease-in-out';
     return { s: s, dy: 8, go: { 0: st(c0, q, h), 1: st(c0, q, h), 2: st(c0, q, h), 3: st(c0, q, h), 4: st(c0, q, h),
       5: function (mv) { st(c0, q, h)(); var a = when(5, '@number'); k.fly('sl3', mv, [[0, h, 1, E], [a, h, 1, E], [a + 900, top, 1]]); },
-      6: function (mv) { var a = when(6, '@stockroom'), b = Math.max(a + 1400, when(6, '@takes')); k.fly('sl3', mv, [[0, top, 1], [a, top, 1, E], [a + 1100, b0, 1, E], [b, b0, 1, E], [b + 900, b1, 1]]); k.fly('co3', mv, [[0, c0, 1], [b, c0, 1, E], [b + 900, c1, 1]]); k.fly('bx3', mv, [[0, q, 1], [b + 1000, q, 1, E], [b + 1900, hand, 1]]); },
-      7: function (mv) { var a = when(7, '@back'), b = Math.max(a + 1500, when(7, '@alice') - 300); k.fly('co3', false, [[0, c1, 1]]); k.fly('bx3', mv, [[0, hand, 1], [a, hand, 1, E], [a + 1100, gap, 1, E], [b, gap, 1, E], [b + 1000, end, 1]]); k.fly('sl3', mv, [[0, b1, 1], [a, b1, 1, E], [a + 1100, [gap[0], gap[1] - 48], 1, E], [b, [gap[0], gap[1] - 48], 1, E], [b + 1000, [end[0] + 66, end[1] - 50], 1]]); } } };
+      6: function (mv) { var a = when(6, '@stockroom'), b = Math.max(a + 1400, when(6, '@takes')); k.fly('sl3', mv, [[0, top, 1], [a, top, 1, E], [a + 1100, b0, 1, E], [b, b0, 1, E], [b + 900, b1, 1]]); k.fly('co3', mv, [[0, c0, 1], [b, c0, 1, E], [b + 900, c1, 1]]); k.morph('bx3', mv, [[0, q, 1, 1], [b + 700, q, 1, 1, E], [b + 1600, hand, 2, 1]]); },
+      // the box and the ticket come back to the seller, and then the seller gives the box to Alice
+      7: function (mv) { var a = when(7, '@comes'), b = Math.max(a + 1500, when(7, '@alice')); k.fly('co3', false, [[0, c1, 1]]); k.morph('bx3', mv, [[0, hand, 2, 1], [a, hand, 2, 1, E], [a + 1300, sell, 2, 1, E], [b, sell, 2, 1, E], [b + 800, end, 2, 1]]); k.fly('sl3', mv, [[0, b1, 1], [a, b1, 1, E], [a + 1300, h, 1]]); } } };
   };
 
   // step 5: each part of the shop gets its place in the app
@@ -75,6 +76,7 @@
     s += t.paper(RX, 108, RW, 316, 'Description', NAVY, { on: 3, now: ['3@description', '7@description'], wait: '@description' });
     [['1. Name', 'get_bill', 4, '@name', '@get'], ['2. What it does', 'Look up one bill by its ID', 5, '@second', '@does'], ['3. Input', 'bill_id: a text', 6, '@third', '@id']].forEach(function (r, i) { var yy = 206 + i * 78; s += part('<rect class="hl" x="' + (RX + 14) + '" y="' + (yy - 28) + '" width="' + (RW - 28) + '" height="72" rx="8"/>' + text(RX + 28, yy, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(RX + 28, yy + 32, r[1], { on: r[2], wait: r[4] }); });
     s += t.net(998, 524, .62, 'm5', { on: 3, now: ['3@model', '7@model'], wait: '@model' }, 'Model') + t.ar('M998,434 V454', [998, 466], { on: 7, now: ['7@sends'], wait: '@sends' }, NAVY, { a: 90 });
+    s += t.mid(998, 454, 'It cannot see the code', { on: 3, off: 5, wait: '@never' });
     s += t.ltag('Question', 808, 524, { on: 7, now: ['7@question'], wait: '@question' });
     return { s: s, dy: 6 };
   };
@@ -128,7 +130,7 @@
   // step 10: the real run, twenty runs, and the pull request
   S[10] = function () {
     var s = '', X = 96, W = 744, y = function (i) { return 184 + i * 36; };
-    s += t.term(X, 108, W, 286, 'Terminal', { on: 0, now: ['1@terminal'] }) + t.cmd(X + 12, y(0), W - 24, '$ uv run python w08/tool_claude.py', { on: 1, now: ['1@starts'], wait: '@starts' });
+    s += t.term(X, 108, W, 286, 'Terminal', { on: 0, now: ['1@terminal'] }) + t.cmd(X + 12, y(0), W - 24, '$ uv run python tool_claude.py', { on: 1, now: ['1@starts'], wait: '@starts' });
     [['stop_reason: tool_use', 2, '@tool', ['2@tool']], ["  block: tool_use {'bill_id': 'BILL-1001'}", 2, '@request', ['2@request']], ['stop_reason: end_turn', 3, '@end', ['3@end']], ['answer: Bill BILL-1001 is for $84.20', 3, '@answer', ['3@amount']], ['        and is due on December 28, 2026.', 3, '@answer', ['3@date']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i + 1), W - 24, l[0], { on: l[1], now: l[3], wait: l[2] }); });
     s += t.who('Alice', 1030, 326, 1.5, { on: 1, now: ['1@alice', '4@she'], wait: 0 });
     s += t.win(X, 412, 536, 206, 'The same question, 20 times', 'qwen', { on: 4, now: ['4@twenty'], wait: '@asks' }) + t.runs(X + 24, 492, 'vvvvvvvvvvvvvvvvvvv-', 10, { v: [5, '@nineteen'], '-': [6, '@one'] }) + t.note(X + 24, 600, '19 right, 1 gives no answer, 0 invented', { on: 6, wait: '@answer' });

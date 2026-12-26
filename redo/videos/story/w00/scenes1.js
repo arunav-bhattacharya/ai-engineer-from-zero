@@ -32,6 +32,8 @@
   S[4] = function () {
     var x = 690, w = 490, s = h.office(R, { on: 0, now: [] });
     s += h.desk(R, 0, { on: 0, off: '1@sends' }) + h.desk(R, h.W1, { on: 1, off: '2@another', now: ['1@worker'], wait: '@sends' }) + h.desk(R, h.W2, { on: 2, now: ['2@person', '5@worker'], wait: '@another' });
+    // the work waits in a pile; at 4.5 a customer stands at the desk; at 4.6 the office puts the task note and the binder on the desk
+    s += h.thing('PaperStack', R, 74, 22, 0, { on: 1, wait: '@much', now: ['1@much'] }, {}, 1.3) + h.who(R, 2, -44, h.CU, { on: 5, wait: 0, now: ['5@customer'] }) + h.onDesk('Sheet', R, 8, 0, { on: 6, wait: '@give', now: ['6@give'] }, {}, .5) + h.onDesk('Binder', R, 20, 6, { on: 6, wait: '@all', now: ['6@all'] }, { h: 6 }, .6);
     s += h.ltag('Worker of one day', 270, 606, { on: 1, off: '2@another', now: ['1@worker'], wait: '@worker' }) + h.ltag('Another worker, next day', 240, 606, { on: 2, now: ['2@another'], wait: '@another' });
     s += t.card(x, 118, w, ['Too much work', 'An agency sends a worker each day'], { on: 1, now: ['1@agency'], wait: '@much' }, '#5E9698');
     s += h.paper(x, 240, w, 226, 'The worker of today', '#7F93B2', { on: 3, now: ['3@person'], wait: 0 });

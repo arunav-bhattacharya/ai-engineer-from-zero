@@ -24,24 +24,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | You carry the messages |  | 45 s |
-| 2 | The build is red |  | 32 s |
-| 3 | The doctor is on the phone |  | 29 s |
+| 1 | You carry the messages |  | 43 s |
+| 2 | The build is red |  | 31 s |
+| 3 | The doctor is on the phone |  | 28 s |
 | 4 | The nurse can say no |  | 18 s |
-| 5 | Who asks, and who does the work |  | 39 s |
-| 6 | A tool is a function with a label |  | 39 s |
-| 7 | A tool call is only text |  | 39 s |
-| 8 | Nina gives the job away |  | 32 s |
-| 9 | The result decides the next step |  | 33 s |
-| 10 | Now it has a name |  | 40 s |
-| 11 | The loop in real code |  | 46 s |
-| 12 | A loop needs a limit |  | 43 s |
-| 13 | The code can say no |  | 45 s |
-| 14 | Agent, or plain code? |  | 39 s |
-| 15 | Dos and don’ts |  | 41 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 5 | Who asks, and who does the work |  | 38 s |
+| 6 | A tool is a function with a label |  | 37 s |
+| 7 | A tool call is only text |  | 37 s |
+| 8 | Nina gives the job away |  | 31 s |
+| 9 | The result decides the next step |  | 32 s |
+| 10 | Now it has a name |  | 39 s |
+| 11 | The loop in real code |  | 44 s |
+| 12 | A loop needs a limit |  | 42 s |
+| 13 | The code can say no |  | 44 s |
+| 14 | Agent, or plain code? |  | 38 s |
+| 15 | Dos and don’ts |  | 39 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:51.
+Total: about 9:32.
 
 ### 1. You carry the messages
 

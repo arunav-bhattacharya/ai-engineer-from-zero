@@ -2,10 +2,10 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD;
   var F = 1.32, CX = 410, CY = 434, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
-  var SON = { who: 'Max', top: '#8DA3C4', topD: '#6E86AB', hair: '#6B4A35', pants: '#2C4273', pantsD: '#22345C', shorts: 1 }, MATE = Object.assign({}, SON, { who: undefined, hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' });
+  var SON = { who: 'Jack', top: '#8DA3C4', topD: '#6E86AB', hair: '#6B4A35', pants: '#2C4273', pantsD: '#22345C', shorts: 1 }, MATE = Object.assign({}, SON, { who: undefined, hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' });
   // the eight marks: 1 and 2 near the ring, 8 in the corner
   var M = [[84, -8], [64, 22], [60, -36], [26, -2], [16, -58], [14, 48], [-36, -10], [128, -70]];
-  var ring = at(134 - 14, 0, 118), foot = at(108, -8, 5), stand = function (i) { var m = M[i - 1]; return at(m[0], m[1]); }, feet = function (i) { var p = stand(i); return [p[0], p[1] - 14]; }, hand = function (i) { var p = feet(i); return [p[0] + 14.6 * F, p[1] - 88 * F]; };
+  var ring = at(134 - 14, 0, 118), foot = at(108, -8, 5), stand = function (i) { var m = M[i - 1]; return at(m[0], m[1]); }, feet = function (i) { var p = stand(i); return [p[0], p[1] - 14]; }, hand = function (i) { var p = feet(i); return [p[0] + 20 * F, p[1] - 53 * F]; };      // the ball starts in his hands, in front of his chest
   // the path of one throw from mark i: keys for k.fly. t0 = start; good: through the ring; else it hits the ring and falls beside it
   function shot(i, t0, good, end) {
     var a = hand(i), b = good ? [ring[0], ring[1] - 4] : [ring[0] - 15, ring[1] - 8], o = [], j, N = 8, D = 600, up = 62;
@@ -18,13 +18,16 @@
     room: function (o) { return part(draw('Gym', CX, CY, F), Object.assign({ cls: 'keep' }, o)); },
     hoop: function (o) { var p = at(134, 0); return part('<ellipse class="halo" cx="' + ring[0] + '" cy="' + (ring[1] + 4) + '" rx="46" ry="38"/>' + draw('Hoop', p[0], p[1], F), Object.assign({ cls: 'keep' }, o)); },
     // the son at mark i with a pose; the ball flies on its own (ball)
-    son: function (i, o, pose) { var p = feet(i); return part(halo(p[0], p[1] + 1, 34, 17) + draw('Figure', p[0], p[1], F, Object.assign({ pose: pose || 'hold' }, SON)), o); },
+    son: function (i, o, pose) { var p = feet(i); return part(halo(p[0], p[1] + 1, 34, 17) + draw('Figure', p[0], p[1], F * .94, Object.assign({}, SON, { pose: pose || 'type' })), o); },
+    // the son beside Tom: both look at the phone with the film
+    beside: [at(-78, -46)[0] + 66, at(-78, -46)[1] + 14], watch: function (o) { var p = k.gym.beside; return part(halo(p[0], p[1] + 1, 34, 17) + draw('Figure', p[0], p[1], F * .94, Object.assign({}, SON, { pose: 'stand', flip: 1 })), o); },
+    cWatch: function (o) { var p = k.gym.beside; return part(label(0, 626, 'His son', [p[0], p[1] + 1], { left: 310, from: [350, 606] }), o); },
     ball: function (id, o) { return part('<g id="' + id + '">' + draw('Ball', 0, 0, F) + '</g>', Object.assign({ cls: 'plain keep' }, o)); },
     // throws, one after the other: [[mark, good], ...] that start at the times t
     fly: function (id, mv, list, t, stay) { var K = []; list.forEach(function (q, j) { K = K.concat(shot(q[0], t[j], q[1], stay && j === list.length - 1 ? 'stay' : 0)); }); if (K[0][0] > 0) K.unshift([0, K[0][1], 1]); k.fly(id, mv, K); },
     hold: function (id, i) { k.fly(id, false, [[0, hand(i), 1]]); }, lie: function (id) { k.fly(id, false, [[0, [ring[0] - 4, foot[1]], 1]]); },
     mark: function (i, o) { var p = stand(i); return part('<ellipse class="halo" cx="' + p[0] + '" cy="' + p[1] + '" rx="30" ry="17"/><ellipse class="card" cx="' + p[0] + '" cy="' + p[1] + '" rx="20" ry="12.5"/>' + text(p[0], p[1] + 7, i, { a: 'middle', s: 'font-size:20px;font-weight:650' }), o); },
-    tom: function (o) { var p = at(-78, -46); return part(halo(p[0], p[1], 36, 18) + draw('Figure', p[0], p[1], F, Object.assign({ pose: 'carry', slip: 1 }, k.CAST.Tom)), o); },
+    tom: function (o, pose) { var p = at(-78, -46); return part(halo(p[0], p[1], 36, 18) + draw('Figure', p[0], p[1], F, Object.assign({ pose: 'carry', slip: 1 }, k.CAST.Tom, pose ? { pose: pose } : {})), o); },
     mate: function (o) { var p = at(112, -52); return part(halo(p[0], p[1], 34, 17) + draw('Figure', p[0], p[1], F, Object.assign({ pose: 'phone', flip: 1 }, MATE)), o); },
     cMate: function (o) { var p = at(112, -52); return part(label(0, 626, 'Another player', [p[0], p[1] + 2], { left: 446, from: [510, 606] }), o); },
     cTom: function (o) { var p = at(-78, -46); return part(label(0, 626, 'Tom', [p[0], p[1] + 2], { right: p[0] + 4, from: [p[0] - 22, 606] }), o); },
@@ -60,7 +63,7 @@
     rows.forEach(function (r, i) { var y = LY + 7 + i * RH; s += i ? part('<path d="M' + (LX + 22) + ',' + y + ' H' + (LX + LW - 22) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 })) : '';
       s += part('<rect class="hl" x="' + (LX + 9) + '" y="' + (y + 7) + '" width="' + (LW - 18) + '" height="' + (RH - 14) + '" rx="9"/><circle cx="' + (LX + 34) + '" cy="' + (y + 38) + '" r="17" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(LX + 34, y + 46.4, i + 1, { a: 'middle', s: w.bold }), KP({ on: 0, now: r.now || [] }));
       if (r.q) s += part(text(LX + 62, y + 46, QS[i][0], B) + k.icon(QS[i][2], LX + LW - 28, y + 37), KP({ on: r.q[0], wait: r.q[1] }));
-      if (r.ans) s += part(text(LX + 62, y + 79, QS[i][1], { c: 'k' }) + k.tick(LX + LW - 29, y + 71), KP({ on: r.ans[0], wait: r.ans[1] })); });
+      if (r.ans) s += part(text(LX + 62, y + 79, QS[i][1], { c: 'k' }) + (i < 2 ? k.xmark : k.tick)(LX + LW - 29, y + 71), KP({ on: r.ans[0], wait: r.ans[1] })); });
     return s;
   };
   k.e6 = t;

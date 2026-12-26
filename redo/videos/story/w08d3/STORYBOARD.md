@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An agent that never stops |  | 43 s |
-| 2 | One red test |  | 41 s |
-| 3 | No plan before the start |  | 30 s |
-| 4 | A noise in the car |  | 23 s |
-| 5 | The service desk owns the job |  | 29 s |
-| 6 | The same in the app |  | 32 s |
-| 7 | One turn of the loop |  | 37 s |
-| 8 | The loop in code |  | 35 s |
-| 9 | One real run |  | 41 s |
-| 10 | The list grows |  | 31 s |
-| 11 | Four limits |  | 29 s |
-| 12 | The same loop in the bill app |  | 35 s |
-| 13 | A normal end, a wrong answer |  | 28 s |
-| 14 | Check the amount |  | 38 s |
-| 15 | When to use a loop |  | 32 s |
-| 16 | Dos and don’ts |  | 40 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | An agent that never stops |  | 41 s |
+| 2 | One red test |  | 40 s |
+| 3 | No plan before the start |  | 29 s |
+| 4 | A noise in the car |  | 22 s |
+| 5 | The service desk owns the job |  | 28 s |
+| 6 | The same in the app |  | 31 s |
+| 7 | One turn of the loop |  | 36 s |
+| 8 | The loop in code |  | 34 s |
+| 9 | One real run |  | 40 s |
+| 10 | The list grows |  | 30 s |
+| 11 | Four limits |  | 28 s |
+| 12 | The same loop in the bill app |  | 34 s |
+| 13 | A normal end, a wrong answer |  | 27 s |
+| 14 | Check the amount |  | 37 s |
+| 15 | When to use a loop |  | 31 s |
+| 16 | Dos and don’ts |  | 39 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 9:41.
+Total: about 9:22.
 
 ### 1. An agent that never stops
 

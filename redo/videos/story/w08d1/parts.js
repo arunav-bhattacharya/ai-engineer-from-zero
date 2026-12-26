@@ -46,7 +46,7 @@
     A: { x: 316, y: 340, f: 1.28 }, Z: { x: 944, y: 340, f: 1.28 },
     MATE: { who: 'Nina', top: '#5A6884', topD: '#46536E', hair: '#4A3428', long: 1, skin: '#A97C5F', skinD: '#946A50' }, SELLER: { who: 'Daniel', top: '#5E9698', topD: '#47787B', hair: '#2F2A2A', beard: 1 },
     man: function (G, u, v, c, o, f) { var p = w.at(G, u, v); return k.solid(draw('Figure', p[0], p[1], G.f, Object.assign({}, c, f)), o, k.halo(p[0], p[1], 30 * G.f, 14 * G.f)); },
-    slip: function (n) { return '<rect x="-25" y="-21" width="50" height="42" rx="6" fill="#fff" stroke="' + NAVY + '" stroke-width="1.8"/><path d="M-25,-15 a6,6 0 0 1 6,-6 H19 a6,6 0 0 1 6,6 v1 H-25 Z" fill="' + NAVY + '"/>' + text(0, 12, n || '14', { a: 'middle', s: w.bold }); }
+    slip: function (nr) { return '<rect x="-25" y="-28" width="50" height="56" rx="6" fill="#fff" stroke="' + NAVY + '" stroke-width="1.8"/><path d="M-15,-16 H15 M-15,-7 H6" fill="none" stroke="' + NAVY + '" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>' + (nr || text(0, 19, '14', { a: 'middle', s: w.bold })); }
   });
   k.g = g;
 })();

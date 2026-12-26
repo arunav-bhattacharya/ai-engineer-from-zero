@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A cent that grows |  | 41 s |
-| 2 | Four messages |  | 30 s |
-| 3 | A call with nothing around it |  | 25 s |
-| 4 | A van on the road |  | 31 s |
+| 1 | A cent that grows |  | 39 s |
+| 2 | Four messages |  | 29 s |
+| 3 | A call with nothing around it |  | 24 s |
+| 4 | A van on the road |  | 30 s |
 | 5 | The false note |  | 18 s |
 | 6 | Four parts around the model |  | 25 s |
-| 7 | The bill: what one call costs |  | 45 s |
-| 8 | The bill: two ways to make it smaller |  | 39 s |
-| 9 | The wait: two parts |  | 36 s |
-| 10 | The wrong answer: read the trace |  | 45 s |
-| 11 | The card number: check before the model |  | 33 s |
-| 12 | The hidden order: check after the model |  | 49 s |
-| 13 | The full job: one pull request |  | 32 s |
-| 14 | The full job: does it hold? |  | 38 s |
-| 15 | What does your app need? |  | 39 s |
-| 16 | Dos and don’ts |  | 36 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 7 | The bill: what one call costs |  | 44 s |
+| 8 | The bill: two ways to make it smaller |  | 37 s |
+| 9 | The wait: two parts |  | 35 s |
+| 10 | The wrong answer: read the trace |  | 44 s |
+| 11 | The card number: check before the model |  | 32 s |
+| 12 | The hidden order: check after the model |  | 47 s |
+| 13 | The full job: one pull request |  | 31 s |
+| 14 | The full job: does it hold? |  | 37 s |
+| 15 | What does your app need? |  | 38 s |
+| 16 | Dos and don’ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:56.
+Total: about 9:37.
 
 ### 1. A cent that grows
 

@@ -57,6 +57,8 @@
     s += p.doctor({ on: 2, now: ['2@doctor', '3@doctor', '4@doctor'], wait: '@doctor' }) + p.cDoctor('Doctor', { on: 2, now: ['2@doctor', '3@doctor'], wait: '@doctor+300' }) + p.nina({ on: 2, now: ['2@nina'], wait: 0 }) + part(k.bubble(506, 236, 'Why am I tired?', 450), KP({ on: 2, now: ['2@asks'], wait: '@asks' }));
     s += lab(1, { on: 3, now: ['3@lab', '5@lab'], wait: '@lab' });
     s += p.nurse({ on: 4, now: ['4@nurse'], wait: '@nurse' }) + part(label(nu[0] + 14, nu[1] + 40, 'Nurse'), { on: 4, now: ['4@nurse'], wait: '@nurse' });
+    // 4: the doctor fills in the order form (large, from the desk), then it goes to the nurse
+    s += part('<g id="of4">' + k.paper(-112, -82, 224, 164, 'Order form', NAVY) + '</g>', { on: 4, off: 5, cls: 'plain keep' }) + part('<g id="of4a">' + text(-92, 8, 'For: Nina') + '</g>', { on: 4, off: '4@sends-350', cls: 'plain keep', wait: '@order' }) + part('<g id="of4b">' + text(-92, 50, 'Test: iron') + '</g>', { on: 4, off: '4@sends-350', cls: 'plain keep', wait: '@form' });
     // 4: the form goes out   5: the report comes back
     s += part(arrow(bend(C0, 1), [C1, M[1]], NAVY), { on: 4, off: 8, now: ['4@sends'], cls: 'draw', wait: '@sends' }) + part(text(M[0], M[1] + 36, 'Form and blood', { a: 'middle' }), { on: 4, off: 5, now: ['4@sends'], wait: '@sends' }) + part('<g id="o3">' + k.slip(-16, 0, .95) + p.tube(16, 2, .9) + '</g>', { on: 4, off: 5, cls: 'plain keep' });
     s += part(arrow('M' + C1 + ',' + (M[1] + 44) + ' H' + (C0 + 12), [C0, M[1] + 44], GREEN, { a: 180 }) + text(M[0], M[1] + 80, 'Report', { a: 'middle' }), { on: 5, off: 6, now: ['5@sends'], cls: 'draw', wait: '@sends' }) + part('<g id="r3">' + k.slip(0, 0, .95, GREEN) + '</g>', { on: 5, off: 6, cls: 'plain keep' });
@@ -71,7 +73,7 @@
     [0, 1, 2].forEach(function (j) { s += part(arrow(bend(M[0] + 46, j), [C1, LY[j]], NAVY), { on: 8, now: [8], cls: 'draw', wait: 200 + j * 150 }); });
     s += part('<rect class="halo" x="' + (M[0] - 48) + '" y="' + (M[1] - 58) + '" width="96" height="116" rx="14"/>' + k.slip(M[0], M[1], 2.1), KP({ on: 8, now: ['8@one'], wait: '@one+500' })) + t.tag('One form', M[0], M[1] + 96, { on: 8, now: ['8@one'], wait: '@one+500' });
     return { s: s, dy: 10, go: {
-      4: function (mv) { var a = k.when(4, '@sends'); k.fly('o3', mv, [[0, [660, FY], 0], [a, [660, FY], 0], [a + 200, [660, FY], 1, IO], [a + 1500, [818, FY], 1]]); },
+      4: function (mv) { var a = k.when(4, '@sends'), f = k.when(4, '@fills'), Z = [752, 218], D = p.dk; k.morph('of4', mv, [[0, [D[0], D[1] - 50], .12, 0], [Math.max(1, f - 200), [D[0], D[1] - 50], .12, 0, IO], [f + 500, Z, 1, 1], [a - 100, Z, 1, 1, IO], [a + 350, [660, FY], .15, 0]]); ['of4a', 'of4b'].forEach(function (i) { k.fly(i, false, [[0, Z, 1]]); }); k.fly('o3', mv, [[0, [660, FY], 0], [a, [660, FY], 0], [a + 200, [660, FY], 1, IO], [a + 1500, [818, FY], 1]]); },
       5: function (mv) { var a = k.when(5, '@sends'); k.fly('r3', mv, [[0, [818, FY + 34], 0], [a, [818, FY + 34], 0], [a + 200, [818, FY + 34], 1, IO], [a + 1500, [660, FY + 34], 1]]); },
       7: function () { [0, 1, 2].forEach(function (j) { k.fly('f3' + j, false, [[0, [FX, LY[j]], 1]]); }); },
       8: function (mv) { var a = k.when(8, '@agree', 200); [0, 1, 2].forEach(function (j) { var f = [FX, LY[j]]; k.fly('f3' + j, mv, [[0, f, 1], [a, f, 1, E], [a + 1000, M, 1], [a + 1200, M, 0]]); }); } } };
@@ -127,7 +129,8 @@
     s += t.row(SX, 238, SW, 'Tool: read issue', '', { on: 2, now: ['2@tool', '4@tool'], wait: '@job' }) + go(0, 1, 'List of tools', { on: 3, now: ['3@list'], wait: '@asks' }, 1, '#8793AC');
     s += go(1, 2, 'Read issue 42', { on: 6, now: ['6@sends'], wait: '@sends' });
     s += part(k.paper(IX, 336, IW, 134, 'Context', '#8DA3C4'), KP({ on: 1, now: ['8@context'], wait: '@issue+700' })) + t.txt(IX + 26, 428, 'Fix issue 42', { on: 1, wait: '@issue+900' });
-    // 5: the host asks   6: yes
+    // 4: the request that the model writes   5: the host asks   6: yes
+    s += t.card(IX, 500, IW, ['Request', 'Read issue 42'], { on: 4, off: 5, now: ['4@writes'], wait: '@writes' }, '#8DA3C4');
     s += part(k.ask(IX, 500, IW, 'Read issue 42?'), KP({ on: 5, now: ['5@asks'], wait: '@asks' })) + part('<rect x="' + (IX + IW / 2 + 8) + '" y="558" width="' + (IW / 2 - 24) + '" height="40" rx="8" fill="#fff" stroke="#C3CAD8" stroke-width="1.4"/>' + text(IX + IW * .75 - 4, 586.2, 'Yes', { a: 'middle' }), KP({ on: 5, off: '6@yes', wait: '@asks' }));
     s += part('<rect x="' + (IX + IW / 2 + 8) + '" y="558" width="' + (IW / 2 - 24) + '" height="40" rx="8" fill="' + GREEN + '"/><text x="' + (IX + IW * .75 - 4) + '" y="586.2" text-anchor="middle" style="fill:#fff;font-weight:650">Yes</text>', KP({ on: 6, wait: '@yes' }));
     // 7: the text comes back   8: into the context

@@ -1,11 +1,22 @@
 /* The parts that several steps share: the kitchen with the cook and his list (steps 2 and 3), numbers, cards with two lines, the dos and don'ts, the model, the lines of a terminal. */
 (function () {
-  var k = KIT, P = PRO, t = k.work, part = k.part, draw = k.draw, halo = k.halo, label = k.label, text = k.text, KP = t.KP, B = t.B, NAVY = k.NAVY, R = { x: 372, y: 392, f: 1.42 }, COOK = { cap: 1, top: '#93AB90', topD: '#748D72', hair: '#5B4032', pose: 'hold' };
+  var k = KIT, P = PRO, t = k.work, part = k.part, draw = k.draw, halo = k.halo, label = k.label, text = k.text, KP = t.KP, B = t.B, NAVY = k.NAVY, R = { x: 372, y: 392, f: 1.42 }, COOK = { who: 'Daniel', nr: 4 }, H0;
   k.COL = { BLUE: ['#DCE5F4', '#8DA3C4'], OK: ['#E3EFE3', '#7FA487'], RED: ['#F6E9E3', '#C79C8C'], GREY: ['#F1F3F7', '#AEB8CB'] };
-  k.kitchen = {
+  k.kitchen = H0 = {
     R: R, X: 756, W: 428,
     room: function (gas, o) { return part(k.under(R.x, R.y, 118, 76, R.f) + draw('Kitchen', R.x, R.y, R.f) + draw('GasTap', R.x, R.y, R.f, { on: gas }), KP(o)) + part(draw('WallKnives', R.x, R.y, R.f), KP({ on: 0 })); },
-    cook: function (o) { var q = t.at(R, 6, -14); return part(halo(q[0], q[1], 31 * R.f, 15 * R.f) + draw('Cook', q[0], q[1], R.f, COOK), o); },
+    // the cook with a white cap. id: he walks (k.fly); f.hand: 'list' = the list in his hands, 'spoon' = he tastes. at: his place, one of `spot`
+    spot: { door: [20, -34], knives: [-34, 20], fridge: [58, 14], stove: [8, 14] },
+    cook: function (o, id, spot, f) {
+      var p = H0.spot[spot || 'door'], q = t.at(R, p[0], p[1]), z = R.f, hand = (f || {}).hand;
+      var cap = '<path d="M-6.4,-83 C-12.6,-86 -11,-95 -4.6,-94 C-2,-98.600 6,-98.400 8,-94 C14,-94 14.600,-86 9,-83 L8.600,-79.600 Q1,-77.800 -6,-79.600 Z" fill="#fff" stroke="#46536E" stroke-width="1" stroke-linejoin="round"/><path d="M-6.4,-83 Q1.300,-81 9,-83" fill="none" stroke="#8792A8" stroke-width=".9"/>';
+      var th = hand === 'spoon' ? '<path d="M20,-54 L9.500,-71" stroke="#46536E" stroke-width="2.600" stroke-linecap="round"/><path d="M20,-54 L9.500,-71" stroke="#C9CEDA" stroke-width="1.300" stroke-linecap="round"/><ellipse cx="8.600" cy="-72.400" rx="3.400" ry="2.300" fill="#C48C7D" stroke="#46536E" stroke-width=".9"/>' : '<rect x="10" y="-76" width="19" height="24" rx="1.600" fill="#fff" stroke="#46536E" stroke-width="1"/><path d="M10.500,-71 V-74.400 Q10.500,-75.500 11.600,-75.500 H27.400 Q28.500,-75.500 28.500,-74.400 V-71 Z" fill="#C6D6A4"/><path d="M13,-66.500 h9 M13,-62 h9 M13,-57.500 h9" stroke="#5A6884" stroke-width="1.300" stroke-linecap="round"/>';
+      return part((id ? '<g id="' + id + '">' : '<g>') + halo(q[0], q[1], 31 * z, 15 * z) + draw('Figure', q[0], q[1], z, COOK) + '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + z + ')">' + '<g transform="translate(-1 -13.500) scale(.9)">' + cap + '</g>' + th + '</g></g>', o);
+    },
+    // the way from the place where he is drawn to another one
+    way: function (from, to) { var a = t.at(R, H0.spot[from][0], H0.spot[from][1]), b = t.at(R, H0.spot[to][0], H0.spot[to][1]); return [b[0] - a[0], b[1] - a[1]]; },
+    // the stove is on: blue flames under the pot, and steam
+    fire: function (o) { var q = t.at(R, 32, 60, 33.6), i, s = ''; for (i = -2; i < 3; i++) s += '<path d="M' + (i * 3.4 - 1.5) + ',' + (4.6 - Math.abs(i) * .9) + ' q-.6,-3.600 1.500,-6 q2.100,2.400 1.500,6 Z" fill="#4F86D9" stroke="#2C4273" stroke-width=".5"/>'; for (i = -1; i < 2; i++) s += '<path d="M' + i * 5 + ',-16 q-3,-4 0,-8 q3,-4 0,-8" fill="none" stroke="#7C8BA8" stroke-width="1.700" stroke-linecap="round"/>'; return part('<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + R.f + ')">' + s + '</g>', KP(o)); },
     lead: function (s, x, y, tip, o) { return part(label(x, y, s, tip, { from: [x, y + 20] }), o); },
     // one line of the list: its name, a question, and the sign
     row: function (i, a, b, o) { var y = 206 + i * 82; return (i ? part('<path d="M780,' + (y - 42) + ' H1160" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: o.on, wait: o.wait })) : '') + part('<rect class="hl" x="768" y="' + (y - 36) + '" width="404" height="72" rx="9"/>' + text(788, y - 4, a, B) + text(788, y + 26, b, { c: 'k' }), KP(o)); },

@@ -9,7 +9,7 @@
     var w = k.work, IX = X + 14, IW = W - 28;
     s += w.claude(X, 106, W, 354, { on: 0, now: ['1@claude', '4@claude', '6@claude'] }, { cwd: '~/bill-app' }) + w.ask(IX, 246, IW, { on: 0, off: '2@why' }) + w.you(IX, 242, IW, 'why does this test fail?', { on: 2, wait: '@why' });
     s += w.did(IX, 288, IW, 'Bash', 'uv run pytest', { on: 4, now: ['4@command'], wait: '@runs' }, 1) + w.out(IX, 322, IW, 'FAILED test_tool_calls.py', { on: 4, now: ['5@output'], wait: '@command' }, 1) + w.out(IX, 356, IW, '1 failed, 3 passed', { on: 4, wait: '@command+300' });
-    s += w.did(IX, 398, IW, 'Read', 'w08/bills.py', { on: 6, now: ['6@file'], wait: '@reads' }) + w.out(IX, 432, IW, 'return TOOLS[name](**args), False', { on: 6, wait: '@text' });
+    s += w.did(IX, 398, IW, 'Read', 'bills.py', { on: 6, now: ['6@file'], wait: '@reads' }) + w.out(IX, 432, IW, 'return TOOLS[name](**args), False', { on: 6, wait: '@text' });
     s += t.net(NX, 270, .95, 'm10', { on: 1, now: ['3@model', '5@model'], wait: 0 }, 'Model');
     s += ar(180, 1, '1. Run the tests', { on: 3, now: ['3@request'], wait: '@request' }) + ar(250, 0, '2. The output', { on: 5, now: ['5@output'], wait: '@output' }) + ar(320, 1, '3. Read a file', { on: 5, now: ['5@file'], wait: '@asks' }) + ar(390, 0, '4. The text', { on: 6, now: ['6@text'], wait: '@sends' });
     s += t.duo(96, 500, 532, 'In Claude Code', 'The model asks, Claude Code runs it', { on: 7, now: ['7@model'], wait: '@model' }, NAVY, {}) + t.duo(652, 500, 532, 'In the bill app', 'The model asks, your code runs it', { on: 7, now: ['7@bill'], wait: '@same' }, '#7FA487', {});

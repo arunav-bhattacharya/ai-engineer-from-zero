@@ -15,7 +15,7 @@
     // one row: cells = [[x, text, style or 0, anchor or 0], …]; the light band goes behind the full row
     row: function (x, y, w, cells, o, bad, h) { h = h || 44; return part('<rect class="hl' + (bad ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y - h + 13) + '" width="' + (w - 20) + '" height="' + h + '" rx="8"/>' + cells.map(function (c) { return text(c[0], y, c[1], { s: c[2] || '', a: c[3] || '' }); }).join(''), KP(o)); },
     // the web page of the parcel with its scans. r: the times of the four rows
-    scans: function (x, y, w, gap, o, r) { return t.paper(x, y, w, 80 + 4 * gap, 'Your parcel', '#5E9698', o) + SCANS.map(function (q, i) { return t.row(x, y + 72 + gap * (i + .5) + 9, w, [[x + 26, q[0], 'fill:#5A6884'], [x + 166, q[1]], [x + 268, q[2], bold]], r[i]); }).join(''); },
+    scans: function (x, y, w, gap, o, r) { return t.paper(x, y, w, 80 + 4 * gap, 'Your parcel', '#5E9698', o) + SCANS.map(function (q, i) { return t.row(x, y + 72 + gap * (i + .5) + 9, w, r[i].bare ? [] : [[x + 26, q[0], 'fill:#5A6884'], [x + 166, q[1]], [x + 268, q[2], bold]], r[i]); }).join(''); },
     badge: function (x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + ({ bad: '#F6E9E4', ok: '#EAF1E8' }[c]) + '" stroke="' + ({ bad: RED, ok: GREEN }[c]) + '" stroke-width="1.8"/>' + (c === 'ok' ? k.tick(x, y) : '<path d="M' + (x - 5) + ',' + (y - 5) + ' l10,10 m0,-10 l-10,10" stroke="' + RED + '" stroke-width="2.6" stroke-linecap="round"/>'); },
     mark: function (x, y, c, o) { return part(t.badge(x, y, c), KP(o)); },
     // the elbow of a tree: from the parent line down and to the right

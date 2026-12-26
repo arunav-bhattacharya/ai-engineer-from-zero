@@ -10,12 +10,12 @@
     s += w.win(X, 108, 520, 178, 'Question bot', 'chat', { on: 0, now: ['1@answer'] }) + w.txt(X + 26, 200, 'How much is the late fee?', { on: 0 }, { c: 'k' }) + w.txt(X + 26, 246, '“The late fee is 25 dollars.”', { on: 0, off: '9@next' }) + w.no(X + 484, 238, { on: 0, off: '9@next' }) + w.txt(X + 26, 246, '“The late fee is 30 dollars.”', { on: 9, wait: '@next' }, G) + w.ok(X + 484, 238, { on: 9, wait: '@right' });
     s += w.card(648, 108, 536, ['The rule of this month: 30 dollars', 'Why did the bot say 25?'], { on: 1, now: ['1@why'], wait: '@nobody' }, RED) + w.card(648, 216, 536, ['Support sends a number: r-81f2'], { on: 7, now: ['7@number'], wait: '@number' }, NAVY);
     s += w.term(X, T, W, 196, 'trace.jsonl', { on: 2, now: ['2@line', '6@trace', '7@log'], wait: 0 });
-    s += w.cmd(X + 12, T + 74, W - 24, '$ grep r-81f2 trace.jsonl', { on: 2, now: ['7@log'], wait: '@saves' });
+    s += w.cmd(X + 12, T + 74, W - 24, '$ tail -f trace.jsonl', { on: 2, off: '7@looks', now: [], wait: '@saves' }) + w.cmd(X + 12, T + 74, W - 24, '$ grep r-81f2 trace.jsonl', { on: 7, now: ['7@log'], wait: '@looks' });
     s += w.cmd(X + 12, T + 118, W - 24, 'r-81f2   search   page: fees-old.md                 42 ms', { on: 3, off: 8, now: ['3@search', '5@number'], wait: '@line' }) + w.cmd(X + 12, T + 118, W - 24, 'r-81f2   search   ' + red('page: fees-old.md') + '                 42 ms', { on: 8, now: ['8@search', '8@prices'], wait: 0 }, 1);
     s += w.cmd(X + 12, T + 162, W - 24, 'r-81f2   model    tokens in: 2,140   out: 96      1,830 ms', { on: 4, now: ['4@model', '5@number'], wait: '@line' });
-    s += part(label(0, 560, 'Same request number', null, { left: X }), { on: 5, now: ['5@same'], wait: '@same' }) + part(label(0, 612, 'This record is a trace', null, { left: X }), { on: 6, now: ['6@trace'], wait: 0 });
+    s += part(label(0, 560, 'Same request number', null, { left: X }), { on: 5, off: 10, now: ['5@same'], wait: '@same' }) + part(label(0, 612, 'This record is a trace', null, { left: X }), { on: 6, now: ['6@trace'], wait: 0 });
     var pg = function (x, a, b, o, c) { return u.duo(x, 538, 348, a, b, o, c, { c: 'k' }, o); };
-    s += pg(460, 'fees-old.md', 'Last year: 25 dollars', { on: 8, now: ['8@year'], wait: '@prices' }, '#C07F6E') + pg(836, 'fees-new.md', 'This year: 30 dollars', { on: 9, now: ['9@replaces'], wait: '@replaces' }, '#7FA487') + w.no(782, 566, { on: 9, wait: '@replaces' }) + w.ok(1158, 566, { on: 9, wait: '@right' });
+    s += pg(460, 'fees-old.md', 'Last year: 25 dollars', { on: 8, now: ['8@year'], wait: '@prices' }, '#C07F6E') + pg(836, 'fees-new.md', 'This year: 30 dollars', { on: 9, now: ['9@replaces'], wait: '@replaces' }, '#7FA487') + w.no(782, 566, { on: 9, wait: '@replaces' }) + w.ok(1158, 566, { on: 9, wait: '@right' }) + part(label(0, 560, 'No trace: hours of guesses', null, { left: X }), { on: 10, now: ['10@without'], wait: '@without' });
     return { s: s, dy: 2 };
   };
 

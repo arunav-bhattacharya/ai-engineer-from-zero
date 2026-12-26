@@ -27,6 +27,7 @@
     var s = roles(0), i, y = 520;
     s += t.fig(SAM, 1090, 580, 1.5, { on: 0, off: 7, now: ['1@sam', '2@he'] }, { flip: 1 }, 'Sam') + t.ltag('What do they start with?', 420, 456, { on: 3, off: 5, now: ['3@start'], wait: '@start' }) + t.ltag('What do they ship?', 420, 520, { on: 4, off: 5, now: ['4@ship'], wait: '@ship' });
     s += [['AI Engineer', 190], ['ML Engineer', 366], ['AI Platform Engineer', 590]].map(function (q) { return t.tag(q[0], q[1], 456, { on: 0, off: 3, now: ['1@titles'] }); }).join('');
+    s += t.tag('The titles do not help', 372, 530, { on: 1, off: 3, wait: '@not' });
     // training: a pile of examples, the program, its guesses
     s += t.txt(96, 428, 'Training', { on: 8, now: ['8@training'], wait: '@training' }, B);
     for (i = 0; i < 21; i++) s += part(k.page(112 + (i % 7) * 43, 466 + Math.floor(i / 7) * 52, .78, CB), KP({ on: 7, wait: L(7, '@many') + i * 45 }));
@@ -52,12 +53,15 @@
   // the three places. m: 0 the comparison, 1 the names of the jobs
   function places(m) {
     var s = '', a = 246, b = 640, c = 1000, y = 330, ly = 470, W = { x: 1012, y: 330, f: 1.08 };
-    s += t.fig(SAM, 420, 640, 1.2, { on: 0, now: ['1@sam'] }, {}) + t.fig(t.BOSS, 484, 640, 1.2, { on: 0, now: ['1@manager'] }, { flip: 1 }) + t.ltag('Sam and his manager', 110, 610, { on: 0, now: ['1@manager'] });
-    s += t.fig(t.MAKER, a - 122, y + 46, 1.7, { on: 2, now: ['2@first'], wait: '@first' }, {}) + t.pic('Engine', a + 22, y + 42, 2.2, { on: 1, now: ['1@car', '2@engines'], wait: '@car' }, { stand: 1 }, [90, 44]);
+    // 1: the two people, large, and a finished car; from sentence 2 they are small below the three places
+    s += t.fig(SAM, 290, 500, 2.6, { on: 0, off: 2, now: ['1@sam'] }, {}) + t.fig(t.BOSS, 450, 500, 2.6, { on: 0, off: 2, now: ['1@manager'] }, { flip: 1 }) + t.tag('Sam and his manager', 370, 580, { on: 0, off: 2, now: ['1@manager'] }) + t.pic('Car', 880, 440, 3.3, { on: 1, off: 2, now: ['1@car'], wait: '@car' }, {}, [150, 76]);
+    s += t.fig(SAM, 420, 640, 1.2, { on: 2, now: [] }, {}) + t.fig(t.BOSS, 484, 640, 1.2, { on: 2, now: [] }, { flip: 1 }) + t.ltag('Sam and his manager', 110, 610, { on: 2, now: [] });
+    s += t.fig(t.MAKER, a - 122, y + 46, 1.7, { on: 2, now: ['2@first'], wait: '@first' }, {}) + t.pic('Engine', a + 22, y + 42, 2.2, { on: 2, now: ['2@engines'], wait: '@engines' }, { stand: 1 }, [90, 44]);
     s += t.fig(t.TRIPS, b - 116, y + 46, 1.7, { on: 3, now: ['3@second'], wait: '@second' }, { pose: 'hold' }) + t.pic('TripDesk', b + 14, y + 44, 1.9, { on: 3, now: ['3@trips'], wait: '@trips' }, {}, [92, 46]);
     s += t.pic('Workshop', W.x, W.y, W.f, { on: 4, now: ['4@third'], wait: '@third' }) + t.pic('Car', W.x - 8, W.y + 6, 1.95, { on: 4, now: ['4@car', '5@car'], wait: '@builds' }, {}, [90, 46]) + t.fig(t.BUILD, W.x - 150, W.y + 2, 1.5, { on: 4, now: ['4@third'], wait: '@third' }, {});
     s += t.ar('M' + (a - 20) + ',170 C' + (a + 120) + ',104 820,96 ' + (c - 40) + ',214', [c - 32, 225], { on: 4, wait: '@finished' }, NAVY, { a: 54 }) + t.tag('The engine', 560, 118, { on: 4, now: ['4@engine'], wait: '@engine' });
     [['Builds engines', a, 2, '@engines'], ['Studies trips', b, 3, '@trips'], ['Builds the car', c + 12, 4, '@around']].forEach(function (q) { s += t.tag(q[0], q[1], ly + 18, { on: q[2], wait: q[3] }); });
+    s += t.tag('Takes a long time', a, 546, { on: 2, off: 4, now: ['2@long'], wait: '@takes' });
     return s;
   }
   S[5] = function () { return { s: places() + t.tag('Customers drive it', 1012, 560, { on: 5, now: ['5@customers'], wait: '@customers' }) }; };

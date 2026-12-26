@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Page one never arrives |  | 42 s |
-| 2 | Right on the laptop, wrong on the server |  | 30 s |
-| 3 | Twelve of thirty pages arrive |  | 33 s |
-| 4 | Each letter, another clerk |  | 31 s |
-| 5 | What each part means |  | 31 s |
-| 6 | One call is one web request |  | 36 s |
-| 7 | Check the server first |  | 31 s |
-| 8 | The call in Python |  | 33 s |
-| 9 | The reply brings two numbers |  | 32 s |
-| 10 | The model forgets each call |  | 34 s |
-| 11 | Each call has a limit |  | 38 s |
+| 1 | Page one never arrives |  | 41 s |
+| 2 | Right on the laptop, wrong on the server |  | 29 s |
+| 3 | Twelve of thirty pages arrive |  | 32 s |
+| 4 | Each letter, another clerk |  | 30 s |
+| 5 | What each part means |  | 30 s |
+| 6 | One call is one web request |  | 35 s |
+| 7 | Check the server first |  | 30 s |
+| 8 | The call in Python |  | 32 s |
+| 9 | The reply brings two numbers |  | 31 s |
+| 10 | The model forgets each call |  | 33 s |
+| 11 | Each call has a limit |  | 37 s |
 | 12 | The full job: find the cut |  | 32 s |
-| 13 | The full job: a larger window |  | 32 s |
-| 14 | The full job: a check in the code |  | 39 s |
-| 15 | When to use a local model |  | 32 s |
-| 16 | Dos and don’ts |  | 48 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 13 | The full job: a larger window |  | 31 s |
+| 14 | The full job: a check in the code |  | 38 s |
+| 15 | When to use a local model |  | 31 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:48.
+Total: about 9:30.
 
 ### 1. Page one never arrives
 
@@ -177,7 +177,7 @@ Total: about 9:48.
 5. The reply says it: only about two thousand.
 6. How many tokens does the full text have?
 7. On his laptop, the same text had almost nine thousand.
-8. So the model on the server is the clerk with twelve pages: it never saw page one.
+8. So the model on the server is like that clerk: it got only the end, and never page one.
 
 ### 13. The full job: a larger window
 

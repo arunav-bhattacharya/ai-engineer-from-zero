@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two good answers, then a wrong one |  | 43 s |
-| 2 | One new line in a pull request |  | 35 s |
-| 3 | One ball goes in |  | 24 s |
+| 1 | Two good answers, then a wrong one |  | 42 s |
+| 2 | One new line in a pull request |  | 34 s |
+| 3 | One ball goes in |  | 23 s |
 | 4 | The same marks, three throws each |  | 23 s |
-| 5 | A test with the same four parts |  | 34 s |
-| 6 | One question with its rule |  | 42 s |
-| 7 | Do not compare the full sentence |  | 32 s |
-| 8 | Ask each question three times |  | 42 s |
-| 9 | Did this question pass? |  | 36 s |
-| 10 | More tries, two different lines |  | 32 s |
-| 11 | The full job: a red check |  | 41 s |
-| 12 | The full job: read each wrong reply |  | 33 s |
-| 13 | The full job: repair, and run it again |  | 30 s |
-| 14 | Which grader for which question? |  | 45 s |
-| 15 | When do you need an eval? |  | 30 s |
-| 16 | Dos and don’ts |  | 38 s |
-| 17 | The whole picture, and your turn |  | 39 s |
+| 5 | A test with the same four parts |  | 33 s |
+| 6 | One question with its rule |  | 40 s |
+| 7 | Do not compare the full sentence |  | 31 s |
+| 8 | Ask each question three times |  | 41 s |
+| 9 | Did this question pass? |  | 35 s |
+| 10 | More tries, two different lines |  | 31 s |
+| 11 | The full job: a red check |  | 40 s |
+| 12 | The full job: read each wrong reply |  | 32 s |
+| 13 | The full job: repair, and run it again |  | 29 s |
+| 14 | Which grader for which question? |  | 43 s |
+| 15 | When do you need an eval? |  | 29 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 38 s |
 
-Total: about 9:58.
+Total: about 9:39.
 
 ### 1. Two good answers, then a wrong one
 

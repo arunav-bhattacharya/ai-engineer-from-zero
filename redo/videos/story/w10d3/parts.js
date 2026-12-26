@@ -8,7 +8,7 @@
 })();
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
-  var RED = '#C07F6E', TEAL = '#5E9698', BLUE = '#8DA3C4', GREY = '#8793AC', SAND = '#C9B79E';
+  var RED = '#C07F6E', TEAL = '#5E9698', BLUE = '#8DA3C4', GREY = '#8793AC', SAND = '#5E9698';
   var KEEPER = { hair: '#8C9099', glasses: 1, top: '#7C6A5E', topD: '#65564C' }, STR = { top: '#8792A8', topD: '#6E7C97', hair: '#5A6884', skin: '#B9C1D0', skinD: '#A3AEC2', pants: '#5A6884', pantsD: '#46536E' };
   var A = { x: 334, y: 408, f: 1.5 }, at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
   // the fifty real runs in their order: r = right account, n = no request, f = account of the stranger (facts/order50.json)

@@ -41,27 +41,36 @@
   S[4] = function () {
     var s = yard(), X = 760, W = 424;
     s += thing('ParcelBox', -96, 38, { on: 0 }) + thing('ParcelBox', -66, 44, { on: 0 });
-    s += thing('PostVan', -30, -18, { on: 0, now: ['2@van', '4@fuel'] }, {}, [70, 34]) + thing('WashGate', 78, -52, { on: 0, now: ['7@gate'] });
-    s += thing('Courier', -20, 40, { on: 2, now: ['2@driver', '6@driver'], wait: 0 }, Object.assign({}, DR, { pose: 'stand' }), [30, 14]) + thing('Courier', 88, 30, { on: 7, now: ['7@guard'], wait: '@guard' }, GU, [30, 14]);
-    s += part(label(0, 160, 'Driver', null, { left: 486 }), { on: 2, now: ['2@driver'], wait: 0 }) + part(label(0, 606, 'Guard', pt(88, 30, -4), { left: 420 }), { on: 7, now: ['7@guard'], wait: '@guard' }) + part(label(0, 132, 'A small delivery company', null, { left: 96 }), { on: 0, now: ['1@company'] });
+    s += '<g id="van4">' + thing('PostVan', -14, -18, { on: 0, now: ['2@van', '4@fuel'] }, {}, [70, 34]) + '</g>' + thing('WashGate', 78, -52, { on: 0, now: ['7@gate'] });
+    s += thing('Courier', 6, 44, { on: 2, now: ['2@driver', '6@driver'], wait: 0 }, Object.assign({}, DR, { pose: 'stand' }), [30, 14]) + thing('Courier', 104, 44, { on: 7, now: ['7@guard'], wait: '@guard' }, GU, [30, 14]);
+    s += part(label(0, 168, 'Driver', null, { left: 520 }), { on: 2, now: ['2@driver'], wait: 0 }) + part(label(0, 606, 'Guard', pt(104, 44, -4), { left: 420 }), { on: 7, now: ['7@guard'], wait: '@guard' }) + part(label(0, 132, 'A small delivery company', null, { left: 96 }), { on: 0, now: ['1@company'] });
+    // the trip book: in the hand of the driver, and its page with one line for each stop. Then the guard checks a parcel
+    var bk = pt(6, 44, 24); s += part('<g transform="translate(' + (bk[0] + 17) + ' ' + bk[1] + ')"><rect x="-10" y="-13" width="20" height="27" rx="2.4" fill="#3B5B8C" stroke="#22344F" stroke-width="1.4"/><path d="M-5,-6 H5 M-5,-1 H5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>', KP({ on: 6, wait: '@driver' }));
+    s += part('<rect class="sheet" x="320" y="500" width="372" height="146" rx="10"/><path d="M340,542 h332" stroke="#C9D3E6" stroke-width="1.6"/>' + text(342, 531, "Trip book", B), KP({ on: 6, off: 7, wait: '@writes' }));
+    [['8:10', 'Mill Street'], ['8:35', 'Lake Road'], ['9:05', 'Park Avenue']].forEach(function (r, i) { s += part(text(342, 574 + i * 29, r[0], { c: 'k' }) + text(420, 574 + i * 29, r[1]), KP({ on: 6, off: 7, wait: L(6, '@writes', 350) + i * 420 })); });
+    s += thing('ParcelBox', 84, 30, { on: 7, now: ['7@parcel'], wait: '@guard' }) + (function (p) { return w.ok(p[0] + 34, p[1] + 14, { on: 7, wait: L(7, '@parcel', 500) }); })(pt(84, 30, 0));
+    s += w.who('cu19', 180, 556, 1.35, { on: 3, now: ['3@owner', '4@owner', '5@owner'], wait: '@owner' }, 0, 'Owner');
     s += w.txt(X, 134, 'What the company watches', { on: 0, now: [] }, B);
     [['Fuel', 'Each trip costs money', 4, '@fuel', '@costs'], ['Time of the trip', 'A customer waits', 5, '@time', '@waits'], ['Trip book', 'One line for each stop', 6, '@writes', '@book'], ['Gate', 'Each parcel gets a check', 7, '@gate', '@checks']].forEach(function (r, i) {
       s += u.duo(X, 162 + i * 118, W, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', 0, { on: r[2], wait: r[4] });
     });
-    return { s: s };
+    var a4 = pt(-14, -18), b4 = pt(-56, -18), d4 = [b4[0] - a4[0], b4[1] - a4[1]], back = function () { k.fly('van4', false, [[0, d4, 1]]); }, here = function () { k.fly('van4', false, [[0, [0, 0], 1]]); };
+    return { s: s, go: { 0: back, 1: back, 2: function (mv) { var a = L(2, '@van'); k.fly('van4', mv, [[0, d4, 1], [a, d4, 1, 'ease-in-out'], [a + 1200, [0, 0], 1]]); }, 3: here, 4: here, 5: here, 6: here, 7: here } };
   };
 
-  // step 5: the false note and the list
+  // step 5: the false note and the list. The stranger puts the note on the parcel and goes
+  var NOTE = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-19,0 L3,-11 L19,-3 L-3,8 Z" fill="#fff" stroke="#A0503F" stroke-width="1.6" stroke-linejoin="round"/><path d="M-10,0 L4,-7 M-4,3 L10,-4" stroke="#C07F6E" stroke-width="2" stroke-linecap="round"/></g>'; };
   S[5] = function () {
-    var s = yard(), X = 760, W = 424;
+    var s = yard(), X = 760, W = 424, q = pt(26, 34, 15), h = pt(52, 52, 46), d = [h[0] - 12 - q[0], h[1] - q[1]], home = function () { k.fly('note5', false, [[0, [0, 0], 1]]); };
     s += thing('PostVan', -52, -18, { on: 0 }, {}, [70, 34]) + thing('WashGate', 78, -52, { on: 0, now: ['4@stays'] });
-    s += thing('Courier', 18, 42, { on: 0, now: ['2@driver'] }, DR, [30, 14]) + thing('ParcelBox', 26, 34, { on: 0, now: ['1@parcel', '4@parcel'] }) + thing('Courier', 88, 30, { on: 0, now: ['3@guard'] }, GU, [30, 14]);
-    s += part(label(0, 160, 'Driver', null, { left: 556 }), { on: 0, now: ['2@driver'] }) + part(label(0, 606, 'Guard', pt(88, 30, -4), { left: 420 }), { on: 0, now: ['3@guard'] });
+    s += thing('Courier', 18, 42, { on: 0, now: ['2@driver'] }, DR, [30, 14]) + thing('ParcelBox', 26, 34, { on: 0, now: ['1@parcel', '4@parcel'] }) + thing('Courier', 104, 44, { on: 0, now: ['3@guard'] }, GU, [30, 14]);
+    s += thing('Figure', 52, 52, { on: 1, off: 2, now: ['1@stranger'], wait: '@stranger' }, { who: 'cu21', nr: 4, flip: 1 }, [30, 14]) + part(label(0, 164, 'A stranger', null, { left: 594 }), { on: 1, off: 2, now: ['1@stranger'], wait: '@stranger' }) + '<g id="note5">' + part(NOTE(q[0], q[1]), KP({ on: 1, now: [], wait: '@puts' })) + '</g>';
+    s += part(label(496, 132, 'Driver'), { on: 0, now: ['2@driver'] }) + part(label(0, 606, 'Guard', pt(104, 44, -4), { left: 420 }), { on: 0, now: ['3@guard'] });
     s += u.duo(X, 118, W, 'Note on the parcel', '“Take this to 9 Dark Lane”', { on: 1, now: ['1@note'], wait: '@note' }, '#C07F6E', { c: 'badt' }, { on: 1, wait: '@take' });
     s += part(label(0, 132, 'The driver believes the note', null, { left: 96 }), { on: 2, now: ['2@believes'], wait: '@believes' });
     s += w.paper(X, 250, W, 236, 'List of the guard', NAVY, { on: 0, now: ['3@list'] }) + ['12 Mill Street', '4 Lake Road', '31 Park Avenue'].map(function (a, i) { return w.row(X, 342 + i * 50, W, a, '', { on: 0, now: [], wait: 0 }) + w.ok(X + W - 40, 334 + i * 50, { on: 3, wait: L(3, '@right') + i * 160 }); }).join('');
     s += u.duo(X, 516, W, '9 Dark Lane', 'Not on the list: it stays', { on: 3, now: ['3@new', 4], wait: '@new' }, '#C07F6E', { c: 'badt' }, { on: 3, wait: '@not' });
-    return { s: s };
+    return { s: s, go: { 0: home, 1: function (mv) { var a = L(1, '@puts', 200); k.fly('note5', mv, [[0, d, 1], [a, d, 1, 'ease-in-out'], [a + 800, [0, 0], 1]]); }, 2: home, 3: home, 4: home } };
   };
 
   // step 6: the four parts around the model

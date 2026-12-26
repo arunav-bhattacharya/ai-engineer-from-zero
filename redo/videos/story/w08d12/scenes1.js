@@ -15,7 +15,7 @@
   // step 3: the loop in code, and the time line of the run; one second is 8 units
   S[3] = function () {
     var s = '', X0 = 130, x = function (sec) { return X0 + sec * 8; }, Y = 484, ax = Y + 58;
-    s += t.file(96, 112, 1088, 'w08/agent_loop.py: run_agent', [[C.k('for') + ' step ' + C.k('in') + ' ' + C.f('range') + '(' + C.n('1') + ', steps + ' + C.n('1') + '):', { now: ['2@loop'] }], ['    ' + C.k('if') + ' time.' + C.f('monotonic') + '() - start &gt; seconds:' + C.c('   # the clock: 60 seconds'), { now: ['1@clock', '3@clock', '5@hand'] }], ['        ' + C.k('return') + ' ' + C.s('f"Stopped: the run took more than {seconds} seconds."')], ['    reply = ' + C.f('model') + '(messages)', { now: ['2@call'] }], ['    text, err = ' + C.f('tool') + '(b.name, b.input)', { now: ['2@tool', '4@waits'] }]], { on: 0 }, 'Shorter here');
+    s += t.file(96, 112, 1088, 'agent_loop.py: run_agent', [[C.k('for') + ' step ' + C.k('in') + ' ' + C.f('range') + '(' + C.n('1') + ', steps + ' + C.n('1') + '):', { now: ['2@loop'] }], ['    ' + C.k('if') + ' time.' + C.f('monotonic') + '() - start &gt; seconds:' + C.c('   # the clock: 60 seconds'), { now: ['1@clock', '3@clock', '5@hand'] }], ['        ' + C.k('return') + ' ' + C.s('f"Stopped: the run took more than {seconds} seconds."')], ['    reply = ' + C.f('model') + '(messages)', { now: ['2@call'] }], ['    text, err = ' + C.f('tool') + '(b.name, b.input)', { now: ['2@tool', '4@waits'] }]], { on: 0 }, 'Shorter here');
     s += part('<path d="M' + X0 + ',' + ax + ' H1160" stroke="#8793AC" stroke-width="2"/>' + [0, 20, 40, 60, 80, 100, 120].map(function (q) { return '<path d="M' + x(q) + ',' + (ax - 6) + ' v12" stroke="#8793AC" stroke-width="2"/>' + text(x(q), ax + 34, q ? q + '' : '0 s', { a: 'middle' }); }).join(''), KP({ on: 1, wait: '@run' }));
     s += part('<path d="M' + x(60) + ',420 V' + ax + '" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 7"/>', KP({ on: 1, wait: '@sixty' })) + w.tag('60 seconds: the run must end', x(60), 416, { on: 1, now: ['1@sixty'], wait: '@sixty' });
     s += part('<rect class="hl" x="' + (x(0) - 5) + '" y="' + (Y - 31) + '" width="34" height="62" rx="9"/><rect x="' + x(0) + '" y="' + (Y - 26) + '" width="24" height="52" rx="6" fill="#8DA3C4"/>', KP({ on: 3, now: ['3@model'], wait: '@reads' })) + w.ltag('Model', 96, 416, { on: 3, now: ['3@model'], wait: '@model' });
@@ -39,7 +39,7 @@
   S[5] = function () {
     var ck = at(A, 82, 78, 64), px = 850, py = 470, T = ['0:20', '1:40', '3:10', '5:00'], w3 = L(3, '@display', 0), s;
     s = t.room({ on: 0 }) + t.kate({ on: 0 }) + t.lawyer({ on: 0 }) + t.sec({ on: 0, off: '4@ends', now: ['1@bank', '4@secretary'] }, A, { off: 1 }) + t.sec({ on: 4, wait: '@ends' });
-    s += part(k.dev('bank', X + 56, 160, .9), KP({ on: 1, wait: 0 })) + part(k.msg(X + 128, 134, ['One moment, please.'], {}).s, KP({ on: 1, now: ['1@moment'], wait: '@one' })) + part(t.notes(X + 420, 168) + t.notes(X + 452, 160, '#A394B8'), KP({ on: 1, now: ['1@music'], wait: '@music' }));
+    s += part(k.dev('bank', X + 56, 160, .9), KP({ on: 1, wait: 0 })) + part(k.msg(X + 128, 134, ['One moment, please.'], {}).s, KP({ on: 1, off: '4@ends', now: ['1@moment'], wait: '@one' })) + part(t.notes(X + 420, 168) + t.notes(X + 452, 160, '#A394B8'), KP({ on: 1, off: '4@ends', now: ['1@music'], wait: '@music' }));
     s += part(label(0, 120, 'Nobody looks at it', ck, { left: 440 }), { on: 2, now: ['2@clock', '2@nobody'], wait: '@clock' });
     s += part(k.halo(px, py - 40, 120, 90) + draw('DeskPhone', px, py, 1.35, { on: 1, t: '' }), KP({ on: 1, off: '4@ends', now: ['3@telephone'], wait: 300 })) + part(k.halo(px, py - 40, 120, 90) + draw('DeskPhone', px, py, 1.35, { t: '' }), KP({ on: 4, wait: '@ends' }));
     s += T.map(function (q, i) { return part(text(px + 32, py - 104, q, { a: 'middle', s: 'font-weight:650;font-size:30px' }), KP({ on: i === 3 ? 4 : i ? 3 : 1, off: i === 3 ? undefined : i === 2 ? '4@five' : i === 1 ? '3@minutes' : '3@display', wait: i === 3 ? '@five' : i === 2 ? '@minutes' : i ? w3 : 400 })); }).join('');
@@ -52,6 +52,7 @@
   S[6] = function () {
     var a = at(A, t.SP[0] - 16, t.SP[1] - 2, 34), b = at(A, t.LP[0] + 4, t.LP[1] - 1, 30), s;
     s = t.office({ l: ['1@lawyer', '3@lawyer', '4@lawyer'], s: ['2@secretary'], k: ['5@kate'] });
+    s += part(k.msg(X, 124, ['Lawyer: what did the', 'bank say?'], {}).s, KP({ on: 1, off: 2, now: ['1@know'], wait: '@know' }));
     s += t.card(X, 124, W, ['Red note', 'No answer from the bank.', 'Do not guess.'], { on: 2, now: ['2@note', '2@answer', '2@guess'], wait: '@red' }, RED);
     s += part('<g id="rn6">' + t.red(.9) + '</g>', KP({ on: 2, wait: 0 }));
     s += part(label(0, 300, 'On the desk of the lawyer', null, { left: X }), { on: 3, now: ['3@desk'], wait: '@desk' });

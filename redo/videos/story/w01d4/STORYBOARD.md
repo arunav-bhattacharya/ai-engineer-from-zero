@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot invents an answer |  | 43 s |
-| 2 | The bot invents an answer |  | 34 s |
-| 3 | The lawyer does not know the case |  | 28 s |
+| 1 | The bot invents an answer |  | 42 s |
+| 2 | The bot invents an answer |  | 33 s |
+| 3 | The lawyer does not know the case |  | 27 s |
 | 4 | The assistant prepares the folder |  | 17 s |
-| 5 | The right page on the desk |  | 31 s |
-| 6 | Three words, two programs |  | 39 s |
-| 7 | Cut the documents into chunks |  | 24 s |
-| 8 | Same topic, other words |  | 47 s |
-| 9 | Each chunk gets its numbers |  | 31 s |
-| 10 | Compare the numbers |  | 31 s |
-| 11 | The same steps in real code | Software | 23 s |
-| 12 | The chunks go into the prompt |  | 36 s |
-| 13 | The first run on the laptop |  | 41 s |
-| 14 | A wrong answer, and its repair |  | 44 s |
-| 15 | When to use RAG |  | 46 s |
-| 16 | Dos and don’ts |  | 54 s |
-| 17 | The whole picture, and your turn |  | 39 s |
+| 5 | The right page on the desk |  | 30 s |
+| 6 | Three words, two programs |  | 38 s |
+| 7 | Cut the documents into chunks |  | 23 s |
+| 8 | Same topic, other words |  | 45 s |
+| 9 | Each chunk gets its numbers |  | 30 s |
+| 10 | Compare the numbers |  | 30 s |
+| 11 | The same steps in real code | Software | 22 s |
+| 12 | The chunks go into the prompt |  | 35 s |
+| 13 | The first run on the laptop |  | 40 s |
+| 14 | A wrong answer, and its repair |  | 43 s |
+| 15 | When to use RAG |  | 45 s |
+| 16 | Dos and don’ts |  | 52 s |
+| 17 | The whole picture, and your turn |  | 38 s |
 
-Total: about 10:10.
+Total: about 9:50.
 
 ### 1. The bot invents an answer
 

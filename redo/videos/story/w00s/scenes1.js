@@ -22,19 +22,22 @@
   // step 3: the cook goes through the kitchen with a list
   S[3] = function () {
     var s = '', G = t.at(H.R, -27, 76, 60);
-    s += H.room(0, { on: 0, now: ['2@kitchen'] }) + H.cook({ on: 0, now: ['1@cook', '3@cook'] }) + t.tag('The cook', 372, 602, { on: 0, off: 2, now: ['1@cook'] }) + t.tag('The guests come at six', 372, 602, { on: 2, off: 3, now: ['2@guests'], wait: '@guests' });
+    s += H.room(0, { on: 0, now: ['2@kitchen'] }) + H.cook({ on: 0, now: ['1@cook', '3@cook'] }, 'ck') + t.tag('The cook', 372, 602, { on: 0, off: 2, now: ['1@cook'] }) + t.tag('The guests come at six', 372, 602, { on: 2, off: 3, now: ['2@guests'], wait: '@guests' });
     s += t.tag('Five o’clock: the check', 372, 602, { on: 3, now: ['3@five'], wait: '@five' });
     s += list({ on: 1, now: ['3@list'], wait: 200 });
     s += ROWS.slice(0, 3).map(function (r, i) { return H.row(i, r[0], r[1], { on: 1, now: [['4@knives', '5@cold', '6@stove'][i]], wait: 500 + i * 200 }); }).join('');
     s += sign(0, 1, { on: 4, wait: '@yes' }) + sign(1, 1, { on: 5, wait: '@yes' }) + sign(2, 0, { on: 6, wait: '@no' }) + t.txt(H.X + 32, 602, 'Fault: the stove is cold', { on: 6, wait: '@stays' }, t.BAD);
     s += H.lead('Knives', 520, 130, G, { on: 4, off: 5, now: ['4@knives'], wait: '@knives' });
-    return { s: s, dy: 4 };
+    s += H.lead('Cold room', 560, 130, t.at(H.R, 70, 48, 66), { on: 5, off: 6, now: ['5@cold'], wait: '@cold' }) + H.lead('The stove is cold', 560, 130, [506, 338], { on: 6, now: [], wait: '@stays' });
+    // he walks with his list: to the knives, to the fridge, to the stove
+    var go = function (a, b, w, d) { return function (mv) { var g = w ? L(+w[0], w.slice(1), 0) : 0; k.fly('ck', mv, [[0, H.way('door', a), 1], [g, H.way('door', a), 1, 'ease-in-out'], [g + d, H.way('door', b), 1]]); }; };
+    return { s: s, dy: 4, go: { 3: go('door', 'knives', '3@goes', 1100), 5: go('knives', 'fridge', '', 900), 6: go('fridge', 'stove', '', 800) } };
   };
 
   // step 4: the first fault hides the second one
   S[4] = function () {
     var s = '', G = t.at(H.R, 4, 76, 56), tag = function (q, a, b, w, now) { return t.tag(q, 372, 602, { on: a, off: b, now: now, wait: w }); };
-    s += H.room(0, { on: 0 }) + part(draw('GasTap', H.R.x, H.R.y, H.R.f, { on: 1 }), KP({ on: 3, wait: '@opens' })) + H.cook({ on: 0, now: ['3@cook', '4@he'] });
+    s += H.room(0, { on: 0 }) + part(draw('GasTap', H.R.x, H.R.y, H.R.f, { on: 1 }), KP({ on: 3, wait: '@opens' })) + H.cook({ on: 0, off: '5@taste', now: ['3@cook', '4@he'] }, 0, 'stove') + H.fire({ on: 5, wait: '@on' }) + H.cook({ on: 5, now: ['5@taste'], wait: '@taste' }, 0, 'stove', { hand: 'spoon' });
     s += list({ on: 0, now: ['4@list'] }) + ROWS.map(function (r, i) { return H.row(i, r[0], r[1], { on: i === 3 ? 1 : 0, now: i === 3 ? ['1@soup', '2@soup', '5@soup'] : i === 2 ? ['2@stove', '5@stove'] : [], wait: i === 3 ? '@soup' : 0 }); }).join('');
     s += sign(0, 1, { on: 0 }) + sign(1, 1, { on: 0 }) + sign(2, 0, { on: 0, off: '5@on' }) + sign(2, 1, { on: 5, wait: '@on' }) + part(text(1146, H.y(3) - 4, '?', { a: 'middle', s: t.bold }), KP({ on: 1, off: '5@taste', wait: '@soup' })) + sign(3, 0, { on: 5, wait: '@second' });
     s += part(text(H.X + 32, 540, 'Nobody can test it: no heat', t.BAD), KP({ on: 2, off: 5, wait: '@nobody' })) + part(text(H.X + 32, 540, 'Second fault: no salt', t.BAD), KP({ on: 5, wait: '@second' })) + t.txt(H.X + 32, 590, 'The first fault can hide the next', { on: 6, wait: 0 }, B);
@@ -48,7 +51,7 @@
   // step 6: Homebrew gets the other tools, and one check
   S[6] = function () {
     var s = '', X = 96, W = 610, TX = 990, T = [['Git', 'git', 4, '@git', 132], ['VS Code', 'vscode', 4, '@editor', 222], ['uv', 'uv', 5, '@uv', 312]];
-    s += t.term(X, 112, W, 200, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 14, 180, W - 28, '<tspan fill="#9AA3B2"># Homebrew: the first tool</tspan>', { on: 0, now: [] }) + t.cmd(X + 14, 222, W - 28, '$ brew install git uv', { on: 3, now: ['3@types'], wait: '@types' }) + t.cmd(X + 14, 264, W - 28, '$ brew install --cask visual-studio-code', { on: 3, now: ['3@names'], wait: '@names' });
+    s += t.term(X, 112, W, 200, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 14, 180, W - 28, '<tspan fill="#9AA3B2"># Homebrew: the first tool</tspan>', { on: 0, now: [] }) + t.cmd(X + 14, 222, W - 28, '$ brew install git uv visual-studio-code', { on: 3, now: ['3@types'], wait: '@types' });
     s += t.block(746, 176, 176, 84, 'Homebrew', OK[0], OK[1], { on: 1, now: ['1@homebrew', 2], wait: 200 }, 'homebrew') + t.txt(834, 296, 'installs the rest', { on: 1, wait: '@other' }, { a: 'middle' });
     T.forEach(function (q, i) { var y = q[4] + 30 - i * 14, e = 218; s += t.ar('M930,' + e + ' C956,' + e + ' 950,' + y + ' ' + (TX - 24) + ',' + y, [TX - 12, y], { on: q[2], wait: q[3] }) + t.block(TX, y - 32, 194, 64, q[0], BLUE[0], BLUE[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[1]); });
     s += t.term(X, 352, W, 118, 'One check', { on: 6, now: [], wait: '@checks' }) + t.cmd(X + 14, 428, W - 28, '$ brew --prefix', { on: 6, now: ['6@folder'], wait: '@folder' });
@@ -73,7 +76,7 @@
 
   // step 8: the folder in the editor, and three things in it
   S[8] = function () {
-    var s = '', X = 96, W = 430, RX = 580, RW = 604, F = [['w01/  w02/  w03/', 0], ['hello_model.py', 0], ['doctor.py', 0], ['pyproject.toml', 0], ['uv.lock', ['3@lock', '4@reads']], ['.env', ['5@env', '6@file']]];
+    var s = '', X = 96, W = 430, RX = 580, RW = 604, F = [['cases/  memory/  rag/', 0], ['hello_model.py', 0], ['doctor.py', 0], ['pyproject.toml', 0], ['uv.lock', ['3@lock', '4@reads']], ['.env', ['5@env', '6@file']]];
     s += t.ide(X, 112, W, 368, 'ai-from-zero-labs', { on: 0, now: ['1@folder', '1@code'] }) + F.map(function (f, i) { return t.src(X + 12, 194 + i * 46, W - 24, i + 1, f[0], { on: 0, now: f[1] || [], wait: i * 120 }); }).join('');
     s += t.block(X, 516, 200, 62, 'GitHub', GREY[0], GREY[1], { on: 1, now: ['1@github'], wait: '@github' }, 'github') + t.ar('M' + (X + 208) + ',547 C' + (X + 270) + ',547 ' + (X + 290) + ',547 ' + (X + 290) + ',506', [X + 290, 492], { on: 1, wait: '@github' }, NAVY, { a: -90 }) + t.txt(X + 316, 556, 'The starter', { on: 1, wait: '@starter' });
     // git: the versions
@@ -93,7 +96,7 @@
     s += t.ide(CX, 184, CW, 210, 'hello_model.py', { on: 0, now: ['5@program'] }) + [C.k('from') + ' openai ' + C.k('import') + ' OpenAI', 'MODEL = ' + C.s('"qwen3.5:4b"'), 'URL = ' + C.s('"localhost:11434/v1"')].map(function (q, i) { return t.src(CX + 12, 262 + i * 42, CW - 24, i + 1, q, { on: 0, now: i === 2 ? ['5@address'] : [] }); }).join('');
     s += t.ar('M572,262 H724', [736, 262], { on: 5, off: 7, now: ['5@sends'], wait: '@sends' }) + part(text(654, 246, 'Question', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@question' })) + t.ar('M738,340 H586', [574, 340], { on: 5, off: 7, now: ['5@answers'], wait: '@answers' }, GREEN, { a: 180 }) + part(text(654, 374, 'Answer', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@answers' }));
     s += t.txt(CX, 440, 'No text leaves this computer', { on: 6, off: 7, now: [], wait: 0 }, B);
-    s += part('<path class="wire dash" d="M572,300 H630" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(654, 300) + '<path class="wire dash" d="M678,300 H738" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 7, wait: '@nobody' })) + part(text(OX + OW / 2, 350, 'The app is closed', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 7, wait: '@closed' })) + t.chip(CX, 440, 430, k.red('APIConnectionError'), { on: 7, now: ['7@error'], wait: '@connection' });
+    s += part('<path class="wire dash" d="M572,300 H630" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(654, 300) + '<path class="wire dash" d="M678,300 H738" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 7, wait: '@nobody' })) + part(text(OX + OW / 2, 350, 'The app is closed', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 7, wait: '@closed' })) + part('<rect x="' + CX + '" y="423" width="430" height="34" rx="8" fill="#000"/>', KP({ on: 7, wait: '@connection' })) + t.cmd(CX + 2, 440, 426, k.red('APIConnectionError'), { on: 7, now: [], wait: '@connection' }, 1);
     s += t.term(X, 512, 520, 114, 'Terminal', { on: 2, now: [], wait: '@installs' }) + t.cmd(X + 14, 586, 492, '$ brew install --cask ollama-app', { on: 2, off: 3, now: ['2@homebrew'], wait: '@homebrew' }) + t.cmd(X + 14, 586, 492, '$ ollama pull qwen3.5:4b', { on: 3, now: ['3@command'], wait: '@command' });
     s += part(k.xmark(662, 584) + text(688, 592, 'Zoe forgets this command', t.BAD), KP({ on: 4, now: [], wait: '@forgets' }));
     return { s: s, dy: 4, go: { 5: function (mv) { k.pulse('m8', mv, [L(5, '@answers')]); } } };

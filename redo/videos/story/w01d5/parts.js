@@ -10,14 +10,14 @@
   k.pl = {
     at: at, dat: dat, dad: dad, nu: nu, ni: ni, dk: dk, AY: AY, A0: 616, A1: 846, NURSE: NURSE, DOC: DOC, DAD: DAD, bag: bag, seat: seat,
     room: function (o) { return part(draw('LivingRoom', CX, CY, F), Object.assign({ cls: 'keep' }, o)); },
-    father: function (o) { return part(draw('Armchair', dad[0], dad[1], F, { tone: 'navy', empty: 1 }) + halo(dad[0] - 40, dad[1] + 24, 34, 16) + draw('Figure', dad[0] - 40, dad[1] + 24, F, Object.assign({ mood: 'sad' }, DAD)), o); },
+    father: function (o) { return part(halo(dad[0], dad[1] + 6, 52, 25) + draw('Armchair', dad[0], dad[1], F, { tone: 'navy', who: { who: 'sit2', nr: 2 } }), o); },
     nina: function (o) { return part(halo(ni[0], ni[1], 38, 18) + draw('Figure', ni[0], ni[1], F, k.CAST.Nina), o); },
     // the nurse at the side of the chair. f: the pose; without f she is on the phone
     nurse: function (o, f) { return part(halo(nu[0], nu[1], 40, 19) + draw('Figure', nu[0], nu[1], F, Object.assign({ pose: 'phone' }, NURSE, f)), o); },
     bagOn: function (o) { var b = at(84, -14); return part(bag(b[0], b[1]), o); },
     office: function (o) { return part(draw('Clinic', LX, LY, G), Object.assign({ cls: 'keep' }, o)); },
     doctor: function (o) { return part(halo(dk[0] + 2, dk[1], 74, 36) + seat(dk[0], dk[1], G, DOC), o); },
-    cDad: function (t, o, ic) { return part(label(0, 586, t, [dad[0] - 40, dad[1] + 28], { right: 340, from: [306, 566], icon: ic }), o); },
+    cDad: function (t, o, ic) { return part(label(0, 586, t, [dad[0] - 14, dad[1] + 20], { right: 340, from: [306, 566], icon: ic }), o); },
     cNina: function (t, o) { return part(label(0, 586, t, [ni[0], ni[1] + 2], { right: 176, from: [150, 566] }), o); },
     cNurse: function (t, o, ic) { return part(label(0, 586, t, [nu[0] + 2, nu[1] + 4], { left: 460, from: [nu[0] + 2, 566], icon: ic }), o); },
     cDoc: function (t, o, ic) { return part(label(0, 586, t, [dk[0] + 8, dk[1] + 26], { left: 930, from: [dk[0] + 8, 566], icon: ic }), o); },
@@ -29,6 +29,8 @@
     line: function (i, t, o, bad, x, w) { var y = 112 + 88 + i * 46, X = x || 624; return part(k.hi(X + 8, y, (w || 214) - 16, bad) + text(X + (w ? 28 : 21), y + 8.2, t, bad ? { c: 'badt' } : {}), o); },
     // the pill box from above: seven places, open where the pill is gone
     pills: function (x, y, gone) { var D = ['M', 'T', 'W', 'T', 'F', 'S', 'S'], s = '<rect x="' + (x - 10) + '" y="' + (y - 12) + '" width="' + (7 * 46 + 16) + '" height="96" rx="12" fill="#DCE5F4" stroke="#8793AC" stroke-width="1.4" filter="url(#lift)"/>'; D.forEach(function (d, i) { var g = gone.indexOf(i) >= 0, X = x + i * 46; s += '<rect x="' + X + '" y="' + y + '" width="40" height="72" rx="7" fill="' + (g ? '#fff' : '#F7F8FB') + '" stroke="#AEB8CB" stroke-width="1.3"/>' + text(X + 20, y + 28, d, { a: 'middle' }) + (g ? '<ellipse cx="' + (X + 20) + '" cy="' + (y + 52) + '" rx="12" ry="7" fill="none" stroke="#C3CAD8" stroke-width="1.6" stroke-dasharray="4 4"/>' : '<ellipse cx="' + (X + 20) + '" cy="' + (y + 52) + '" rx="12" ry="7" fill="#C07F6E"/><path d="M' + (X + 20) + ',' + (y + 45) + ' v14" stroke="#fff" stroke-width="1.6"/>'); }); return s; },
+    // the closed box: a lid over the seven places
+    lid: function (x, y) { return '<rect x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (7 * 46 + 6) + '" height="84" rx="9" fill="#C9D6EC" stroke="#8793AC" stroke-width="1.4"/>' + text(x + 158, y + 44, 'Pill box', { a: 'middle' }); },
     // the device for the blood pressure, with its number
     device: function (x, y, a, b) { return '<rect x="' + (x - 74) + '" y="' + (y - 62) + '" width="148" height="124" rx="18" fill="#fff" stroke="#8793AC" stroke-width="1.5" filter="url(#lift)"/><rect x="' + (x - 58) + '" y="' + (y - 48) + '" width="116" height="80" rx="8" fill="#E3EAF6" stroke="#C3CAD8" stroke-width="1.2"/>' + text(x, y - 15, a, { a: 'middle', s: 'font-size:32px;font-weight:650' }) + text(x, y + 20, b, { a: 'middle', s: 'font-size:32px;font-weight:650' }) + '<circle cx="' + x + '" cy="' + (y + 46) + '" r="7" fill="' + NAVY + '"/>'; }
   };

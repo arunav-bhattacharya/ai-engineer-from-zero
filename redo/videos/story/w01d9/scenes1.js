@@ -24,15 +24,26 @@
   };
 
   S[3] = function () {
-    var s = '', X = 756, W = 428, wrong = [['blue', 2, 0], ['sage', 3, 1], ['sand', 1, 0]], right = [['blue', 3, 0], ['sage', 2, 0], ['sand', 1, 0]], d = [6, 0];
+    var s = '', X = 756, W = 428, wrong = [['blue', 2, 0], ['sage', 3, 1], ['sand', 1, 0]], right = [['blue', 3, 1], ['sage', 2, 0], ['sand', 1, 0]], d = [6, 0];
     s += t.room(R, { on: 0 });
-    s += t.thing(R, 'SortDesk', d[0], d[1], 0, { on: 0, now: ['2@colleague'], off: '3@goes' }, { who: COL, trays: wrong }, 52) + t.thing(R, 'SortDesk', d[0], d[1], 0, { on: 3, now: ['4@he'], off: '4@list', wait: '@goes' }, { who: COL, trays: right }, 52) + t.thing(R, 'SortDesk', d[0], d[1], 0, { on: 4, now: ['5@mistakes'], wait: '@list' }, { who: COL, trays: right, list: 1 }, 52);
+    // the letters go from the crate into the trays, one after the other; the bill (red) goes into the wrong one, and later into the blue one
+    var E = 'cubic-bezier(.45,0,.3,1)', desk = function (o, tr, f) { return t.thing(R, 'SortDesk', d[0], d[1], 0, o, Object.assign({ trays: tr }, f), 52); }, em = [['blue', 0], ['sage', 0], ['sand', 0]], mid = [['blue', 2, 0], ['sage', 2, 0], ['sand', 1, 0]], he = { who: COL };
+    var spot = function (i, z) { return t.at(R, d[0] - 36 + i * 29, d[1], z || 31); }, crate = t.at(R, 78, 14, 22), sheet = function (id, q, o, c, z) { return part('<g id="' + id + '">' + draw('Sheet', q[0], q[1], R.f * (z || .42), { c: c || '#9FB0CC', f: c && !z ? '#F4E2DD' : '#fff' }) + '</g>', KP(o)); };
+    s += desk({ on: 0, off: '2@colleague+500' }, em) + desk({ on: 2, now: ['2@colleague'], off: '2@went+1300', wait: '@colleague' }, em, he) + desk({ on: 2, now: ['2@colleague'], off: '3@goes+500', wait: '@went+800' }, wrong, he) + desk({ on: 3, off: '3@goes+1500', wait: '@goes' }, mid, he) + desk({ on: 3, now: ['4@he'], off: '4@list+1500', wait: '@goes+900' }, right, he) + desk({ on: 4, now: ['4@he', '5@mistakes'], wait: '@list+900' }, right, { who: COL, list: 1 });
+    s += t.thing(R, 'LetterTray', 78, 14, 0, { on: 0 }, { c: 'sand', m: 12, z: 1.35 });
+    var to = [0, 1, 2, 0, 1]; to.forEach(function (i, j) { s += sheet('lt' + j, spot(i, 31 + (j > 2 ? 1.5 : 0)), { on: 2, off: '2@went+1100', wait: '@put' }); });
+    s += sheet('ltb', spot(1, 34), { on: 2, off: '2@went+1100', wait: '@bill' }, RED) + sheet('ltc', spot(0, 34), { on: 3, off: '3@goes+1200', wait: '@goes' }, RED) + sheet('ltl', t.at(R, d[0] + 45, -2, 28.4), { on: 4, off: '4@list+1300', wait: '@gave' }, '#5E9698', .36);
     s += t.who(R, -68, -22, KA, { on: 0, now: ['1@kate', '3@she', '5@only'] }) + part(label(264, 606, 'Kate', t.at(R, -68, -22, -2), {}), { on: 0, now: ['1@kate', '3@she', '5@only'] }) + t.tag('New colleague', 610, 606, { on: 2, now: ['2@colleague', '4@he'], wait: '@colleague' });
-    s += t.tag('A bill in the wrong tray', X + 150, 152, { on: 2, now: ['2@wrong'], off: 3, wait: '@wrong' });
+    s += part(label(400, 552, 'A bill in the wrong tray', spot(1, 31)), { on: 2, now: ['2@wrong'], off: 3, wait: '@wrong' });
     s += t.num(X + 6, 142, '1', { on: 3, wait: '@rule' }) + t.card(X + 40, 112, W - 40, ['One clear rule', 'An amount to pay: blue tray'], { on: 3, now: ['3@rule', '3@blue'], wait: '@rule' }, '#8DA3C4');
     s += t.num(X + 6, 278, '2', { on: 4, wait: '@list' }) + t.card(X + 40, 248, W - 40, ['The price list', 'He looks there first'], { on: 4, now: ['4@list', '4@looked'], wait: '@list' }, '#5E9698');
     s += t.num(X + 6, 414, '3', { on: 5, wait: '@course' }, RED) + t.card(X + 40, 384, W - 40, ['A course of some weeks', 'Slow and expensive', 'Only for mistakes that stay'], { on: 5, now: ['5@course', '5@mistakes'], wait: '@course' }, RED);
-    return { s: s };
+    var way = function (id, mv, from, end, u, ms) { var v = [from[0] - end[0], from[1] - end[1]]; k.fly(id, mv, [[0, v, 1], [u, v, 1, E], [u + ms * .5, [v[0] / 2, v[1] / 2 - 46], 1, E], [u + ms, [0, 0], 1]]); };
+    return { s: s, go: {
+      2: function (mv) { to.forEach(function (i, j) { way('lt' + j, mv, crate, spot(i, 31), L(2, '@put') + j * 480, 640); }); way('ltb', mv, crate, spot(1, 34), L(2, '@went'), 700); },
+      3: function (mv) { way('ltc', mv, spot(1, 34), spot(0, 34), L(3, '@goes') + 150, 800); },
+      4: function (mv) { way('ltl', mv, t.at(R, -54, -14, 40), t.at(R, d[0] + 45, -2, 28.4), L(4, '@him'), 1000); }
+    } };
   };
 
   S[4] = function () {
@@ -75,11 +86,11 @@
   // step 6: the test file, the run, two of ten refund tickets are wrong
   S[6] = function () {
     var s = '', X = 96, W = 700, y = function (i) { return 184 + i * 36; }, T = [['"You took 60 dollars two times. …"', '"refund"'], ['"How much is the late fee?"', '"late_fee"'], ['"I forgot my password."', '"login"'], ['"How do I turn on AutoPay?"', '"autopay"']];
-    s += w.ide(X, 106, W, 252, 'w01/ticket_test.py', { on: 0, now: ['2@file'] }, 'the test of Kate') + w.src(X + 12, y(0), W - 24, 1, 'TICKETS = [', { on: 0 });
+    s += w.ide(X, 106, W, 252, 'ticket_test.py', { on: 0, now: ['2@file'] }, 'the test of Kate') + w.src(X + 12, y(0), W - 24, 1, 'TICKETS = [', { on: 0 });
     T.forEach(function (q, i) { s += w.src(X + 12, y(i + 1), W - 24, i + 2, '  (' + C.s(q[0]) + ', ' + C.s(q[1]) + '),', { on: i ? 2 : 1, now: ['2@tickets', '2@label'], wait: i ? L(2, '@tickets', i * 200) : 0 }); });
     s += t.card(826, 106, 358, ['Eval', 'Tickets with the right label', 'One run gives one score'], { on: 1, now: ['1@score', '4@eval'], wait: '@score' }, '#5E9698');
     s += t.ltag('30 tickets', 826, 274, { on: 2, now: ['2@thirty'], wait: '@thirty' }) + t.ltag('Compare the two labels', 826, 330, { on: 3, now: ['3@compares'], wait: '@compares' });
-    s += w.term(X, 376, W, 208, 'Terminal of Kate', { on: 3, now: ['3@program'], wait: '@program' }) + w.cmd(X + 12, 444, W - 24, '$ uv run python w01/ticket_test.py', { on: 3, now: ['5@runs'], wait: '@program' }) + w.cmd(X + 12, 480, W - 24, 'first prompt: 28 of 30 right', { on: 5, now: ['5@twenty'], wait: '@twenty' }) + w.cmd(X + 12, 516, W - 24, 'refund -> late_fee  The late fee was your …', { on: 6, now: ['7@mention'], wait: '@mistakes' }, 1) + w.cmd(X + 12, 552, W - 24, 'refund -> late_fee  I was charged a late …', { on: 6, now: ['7@mention'], wait: '@mistakes+300' }, 1);
+    s += w.term(X, 376, W, 208, 'Terminal of Kate', { on: 3, now: ['3@program'], wait: '@program' }) + w.cmd(X + 12, 444, W - 24, '$ uv run python ticket_test.py', { on: 3, now: ['5@runs'], wait: '@program' }) + w.cmd(X + 12, 480, W - 24, 'first prompt: 28 of 30 right', { on: 5, now: ['5@twenty'], wait: '@twenty' }) + w.cmd(X + 12, 516, W - 24, 'refund -> late_fee  The late fee was your …', { on: 6, now: ['7@mention'], wait: '@mistakes' }, 1) + w.cmd(X + 12, 552, W - 24, 'refund -> late_fee  I was charged a late …', { on: 6, now: ['7@mention'], wait: '@mistakes+300' }, 1);
     s += t.txt(826, 410, '10 refund tickets', { on: 6, wait: '@refund' }, B);
     for (var i = 0; i < 10; i++) { var bad = i > 7, x = 826 + (i % 5) * 73, yy = 430 + Math.floor(i / 5) * 66; s += part('<rect class="sheet" x="' + x + '" y="' + yy + '" width="62" height="54" rx="8"/>' + (bad ? k.xmark(x + 31, yy + 27) : k.tick(x + 31, yy + 27)), KP({ on: 6, wait: L(6, '@ten', i * 70) })); }
     s += t.ltag('1 of 5 is wrong', 826, 596, { on: 6, now: ['6@five'], wait: '@five' }) + t.ltag('The customer wants the money back', X, 612, { on: 7, now: ['7@wants'], wait: '@wants' }) + t.note(796, 620, 'Real run of an open model', { on: 5, wait: '@twenty' }, 'end');
@@ -92,7 +103,7 @@
     s += w.ide(X, 106, W, 290, 'prompt.txt', { on: 0, now: ['1@prompt'] }, 'what the model gets with each ticket') + w.src(X + 12, y(0), W - 24, 1, 'Give the ticket one label: refund, late_fee, login or autopay.', { on: 0, now: ['2@names'] }) + w.src(X + 12, y(1), W - 24, 2, 'Reply with the label only.', { on: 0 });
     s += w.src(X + 12, y(2), W - 24, 3, 'Rule: if the customer wants money back, the label is refund,', { on: 4, now: ['4@rule', '4@money'], wait: '@rule' }, 'add') + w.src(X + 12, y(3), W - 24, 4, 'because another team sends the money.', { on: 4, now: ['4@because'], wait: '@because' }, 'add') + w.src(X + 12, y(4), W - 24, 5, 'Example: ' + C.s('"Take the late fee off and pay me back."') + ' -> refund', { on: 5, now: ['5@refund'], wait: '@refund' }, 'add') + w.src(X + 12, y(5), W - 24, 6, 'Example: ' + C.s('"What is the late fee?"') + ' -> late_fee', { on: 5, now: ['5@question'], wait: '@question' }, 'add');
     s += part(label(640, 300, 'Refund or late fee? The model must guess'), { on: 3, off: 4, now: [3], wait: '@guess' });
-    s += w.term(X, 414, 640, 164, 'Terminal of Kate', { on: 0, now: ['6@runs'] }) + w.cmd(X + 12, 482, 616, 'first prompt: 28 of 30 right', { on: 0 }) + w.cmd(X + 12, 516, 616, '$ uv run python w01/ticket_test.py', { on: 6, now: ['6@runs'], wait: '@runs' }) + w.cmd(X + 12, 550, 616, 'better prompt: 30 of 30 right', { on: 6, now: ['6@right'], wait: '@all' });
+    s += w.term(X, 414, 640, 164, 'Terminal of Kate', { on: 0, now: ['6@runs'] }) + w.cmd(X + 12, 482, 616, 'first prompt: 28 of 30 right', { on: 0 }) + w.cmd(X + 12, 516, 616, '$ uv run python ticket_test.py', { on: 6, now: ['6@runs'], wait: '@runs' }) + w.cmd(X + 12, 550, 616, 'better prompt: 30 of 30 right', { on: 6, now: ['6@right'], wait: '@all' });
     [['First prompt', 28, 0, 0, '#8DA3C4'], ['Better prompt', 30, 6, '@all', '#7FA487']].forEach(function (q, i) { var yy = 462 + i * 62; s += t.txt(770, yy + 8, q[0], { on: q[2], wait: q[3] }) + t.rect(936, yy - 18, q[1] * 5.4, 36, q[4], { on: q[2], wait: q[3] }) + t.txt(936 + q[1] * 5.4 + 12, yy + 8, q[1] + '/30', { on: q[2], wait: q[3] }, i ? t.GOODT : B); });
     s += t.ltag('Minutes, and no training', X, 618, { on: 7, now: ['7@minutes'], wait: '@minutes' }) + t.note(1184, 612, 'Real runs of the same open model', { on: 6, wait: '@all' }, 'end');
     return { s: s };

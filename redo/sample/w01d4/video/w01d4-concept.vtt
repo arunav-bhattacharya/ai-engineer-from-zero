@@ -1,340 +1,340 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.330
+00:00:00.800 --> 00:00:06.109
 A customer writes to your support bot: I was charged twice, when do I get my money back?
 
-00:00:07.030 --> 00:00:13.074
+00:00:06.809 --> 00:00:12.615
 An AI model writes the answer at once: our team works on it, look in the support tab.
 
-00:00:13.774 --> 00:00:17.675
+00:00:13.315 --> 00:00:17.069
 But no team works on it, and your app has no support tab.
 
-00:00:18.375 --> 00:00:21.828
+00:00:17.769 --> 00:00:21.089
 The bot made it all up, and your customer waits for nothing.
 
-00:00:22.528 --> 00:00:27.839
+00:00:21.789 --> 00:00:26.884
 The real refund rule was in your documents the whole time, but the model never read them.
 
-00:00:28.539 --> 00:00:34.187
+00:00:27.584 --> 00:00:33.012
 RAG repairs this: code finds the right page in your documents, and gives it to the model first.
 
-00:00:34.887 --> 00:00:41.253
+00:00:33.712 --> 00:00:39.827
 In this video, you see how code finds a page, how the model uses it, and why a search fails.
 
-00:00:43.453 --> 00:00:49.297
+00:00:42.027 --> 00:00:47.642
 This happened to Kate, a developer: her team builds PayRiver, an app that pays bills.
 
-00:00:49.997 --> 00:00:55.789
+00:00:48.342 --> 00:00:53.902
 Her support bot is new: the code sends each question to the model, and it shows the reply.
 
-00:00:56.489 --> 00:00:59.311
+00:00:54.602 --> 00:00:57.309
 Kate tests it with the question about the double charge.
 
-00:01:00.011 --> 00:01:04.132
+00:00:58.009 --> 00:01:01.968
 The reply is long and friendly, and it sounds like a person who knows the app.
 
-00:01:04.832 --> 00:01:09.535
+00:01:02.668 --> 00:01:07.184
 But the model got only the question, so it filled the rest with likely words.
 
-00:01:10.235 --> 00:01:15.096
+00:01:07.884 --> 00:01:12.548
 The refund rule is in one file of the project, and no code opens that file.
 
-00:01:17.296 --> 00:01:19.956
+00:01:14.748 --> 00:01:17.302
 Kate knows this problem from her own life.
 
-00:01:20.656 --> 00:01:26.380
+00:01:18.002 --> 00:01:23.498
 She moved out of her apartment, and the landlord kept the deposit that she paid at the start.
 
-00:01:27.080 --> 00:01:31.974
+00:01:24.198 --> 00:01:28.899
 So she went to a lawyer, and she asked: when do I get my money back?
 
-00:01:32.674 --> 00:01:37.219
+00:01:29.599 --> 00:01:33.963
 The lawyer knows the law very well, but he knows nothing about her case.
 
-00:01:37.919 --> 00:01:42.608
+00:01:34.663 --> 00:01:39.172
 The facts are in her papers: two hundred pages, too many to read for each question.
 
-00:01:44.808 --> 00:01:49.720
+00:01:41.372 --> 00:01:46.097
 So the lawyer has an assistant, who divides the pile into single pages.
 
-00:01:50.420 --> 00:01:54.699
+00:01:46.797 --> 00:01:50.913
 Each page gets a tab: a small label that says what the page is about.
 
-00:01:55.399 --> 00:01:59.644
+00:01:51.613 --> 00:01:55.694
 All pages go into one folder, and the office does this work only one time.
 
-00:02:01.844 --> 00:02:06.985
+00:01:57.894 --> 00:02:02.831
 The assistant does not read two hundred pages for this question, but looks only at the tabs.
 
-00:02:07.685 --> 00:02:12.844
+00:02:03.531 --> 00:02:08.479
 The tab deposit fits, so the assistant lays this page on the desk of the lawyer.
 
-00:02:13.544 --> 00:02:20.342
+00:02:09.179 --> 00:02:15.705
 The page says: the landlord pays the deposit back within thirty days, and the lawyer tells Kate.
 
-00:02:21.042 --> 00:02:25.271
+00:02:16.405 --> 00:02:20.468
 The model is like this lawyer, and your code does the work of the assistant.
 
-00:02:25.971 --> 00:02:29.973
+00:02:21.168 --> 00:02:25.011
 The desk is like the prompt: all the text that the model gets with the question.
 
-00:02:32.173 --> 00:02:36.374
+00:02:27.211 --> 00:02:31.258
 The bot needs an assistant too: code that finds the right text before the model answers.
 
-00:02:37.474 --> 00:02:43.092
+00:02:32.358 --> 00:02:37.768
 This method has a name: RAG, and it is short for retrieval-augmented generation.
 
-00:02:43.792 --> 00:02:47.761
+00:02:38.468 --> 00:02:42.286
 Retrieval is the search: code finds the right pieces of the documents.
 
-00:02:48.460 --> 00:02:52.169
+00:02:42.986 --> 00:02:46.569
 Augmented means that something is added: these pieces go into the prompt.
 
-00:02:52.869 --> 00:02:56.482
+00:02:47.269 --> 00:02:50.747
 Generation is the last part: the model writes the answer from the prompt.
 
-00:02:57.182 --> 00:02:59.826
+00:02:51.447 --> 00:02:54.006
 Kate writes two short programs in Python for this.
 
-00:03:00.526 --> 00:03:03.470
+00:02:54.706 --> 00:02:57.543
 The first one prepares the documents, before anyone asks.
 
-00:03:04.169 --> 00:03:08.433
+00:02:58.243 --> 00:03:02.340
 The second one runs for each question: it does the search and calls the model.
 
-00:03:10.633 --> 00:03:13.767
+00:03:04.540 --> 00:03:07.555
 The first program reads the file with the rules of PayRiver.
 
-00:03:14.467 --> 00:03:18.634
+00:03:08.255 --> 00:03:12.278
 It cuts the text into short pieces, with about one idea in each piece.
 
-00:03:19.334 --> 00:03:21.020
+00:03:12.978 --> 00:03:14.604
 Such a piece is called a chunk.
 
-00:03:21.720 --> 00:03:27.182
+00:03:15.304 --> 00:03:20.571
 This chunk has the refund rule: a duplicate payment is refunded within five business days.
 
-00:03:27.882 --> 00:03:32.190
+00:03:21.271 --> 00:03:25.421
 This file gives only five chunks, but a real company can have thousands.
 
-00:03:34.390 --> 00:03:39.841
+00:03:27.621 --> 00:03:32.867
 How can code find the right chunk? Kate first searches the file for the words charged twice.
 
-00:03:40.541 --> 00:03:44.396
+00:03:33.567 --> 00:03:37.284
 The terminal shows nothing, because the rule says duplicate payment.
 
-00:03:45.096 --> 00:03:49.934
+00:03:37.984 --> 00:03:42.635
 Code cannot see that both texts are about one topic, but code can compare numbers.
 
-00:03:50.634 --> 00:03:56.360
+00:03:43.335 --> 00:03:48.841
 So Kate gives both texts to a second, small model, and it writes a list of numbers for each one.
 
-00:03:57.060 --> 00:04:02.122
+00:03:49.541 --> 00:03:54.407
 Then code compares the two lists and gives a score, and one is the highest possible score.
 
-00:04:02.822 --> 00:04:06.997
+00:03:55.107 --> 00:03:59.127
 Charged twice and duplicate payment get zero point seven three.
 
-00:04:07.697 --> 00:04:13.245
+00:03:59.827 --> 00:04:05.148
 Now she changes one text to: turn on autopay, and the score falls to zero point five two.
 
-00:04:13.945 --> 00:04:19.540
+00:04:05.848 --> 00:04:11.225
 So texts about one topic get similar numbers, and such a list of numbers is called an embedding.
 
-00:04:21.740 --> 00:04:24.545
+00:04:13.425 --> 00:04:16.118
 The first program does the same with each chunk.
 
-00:04:25.245 --> 00:04:29.161
+00:04:16.818 --> 00:04:20.575
 The small model reads the chunk and writes seven hundred sixty-eight numbers.
 
-00:04:29.861 --> 00:04:33.924
+00:04:21.275 --> 00:04:25.180
 Like the tab on a page, these numbers say what the chunk is about.
 
-00:04:34.624 --> 00:04:37.786
+00:04:25.880 --> 00:04:28.904
 The program saves each chunk together with its numbers.
 
-00:04:38.486 --> 00:04:44.604
+00:04:29.604 --> 00:04:35.484
 Another word for a list of numbers is vector, so a store for them is called a vector database.
 
-00:04:45.304 --> 00:04:50.227
+00:04:36.184 --> 00:04:40.910
 Kate starts with a simple file, and a large app can use a database such as Postgres.
 
-00:04:52.427 --> 00:04:56.450
+00:04:43.110 --> 00:04:46.962
 Now the second program starts, with the question of the customer.
 
-00:04:57.150 --> 00:05:01.529
+00:04:47.662 --> 00:04:51.863
 First it turns the question into a list of numbers, with the same small model.
 
-00:05:02.229 --> 00:05:07.376
+00:04:52.563 --> 00:04:57.495
 Then it compares this list with the numbers of each chunk, and each chunk gets a score.
 
-00:05:08.076 --> 00:05:11.313
+00:04:58.195 --> 00:05:01.304
 The refund rule comes first, with zero point seven two.
 
-00:05:12.013 --> 00:05:15.267
+00:05:02.004 --> 00:05:05.128
 Autopay is only second, with zero point six one.
 
-00:05:15.967 --> 00:05:20.334
+00:05:05.828 --> 00:05:10.021
 The code keeps only the best two chunks, and it leaves the others in the store.
 
-00:05:22.534 --> 00:05:25.405
+00:05:12.221 --> 00:05:14.984
 In real code, the search is only a few lines.
 
-00:05:26.105 --> 00:05:28.869
+00:05:15.684 --> 00:05:18.348
 This line turns the question into numbers.
 
-00:05:29.569 --> 00:05:34.385
+00:05:19.048 --> 00:05:23.676
 The next line compares it with each chunk, and cosine is the name of the score.
 
-00:05:35.085 --> 00:05:38.029
+00:05:24.376 --> 00:05:27.191
 Then the code sorts the scores and keeps the best ones.
 
-00:05:38.729 --> 00:05:42.823
+00:05:27.891 --> 00:05:31.826
 And here the best chunks become one text, ready for the prompt.
 
-00:05:45.023 --> 00:05:50.223
+00:05:34.026 --> 00:05:39.024
 Next, the program writes one prompt from three things, and the first one is a rule.
 
-00:05:50.923 --> 00:05:57.164
+00:05:39.724 --> 00:05:45.725
 The rule says: use only this text, and if it has no answer, say that you do not know.
 
-00:05:57.864 --> 00:06:00.294
+00:05:46.425 --> 00:05:48.764
 Then come the two chunks from the search.
 
-00:06:00.994 --> 00:06:03.655
+00:05:49.464 --> 00:05:52.022
 And the last thing is the question of the customer.
 
-00:06:04.355 --> 00:06:09.659
+00:05:52.722 --> 00:05:57.818
 The model reads all of it, and now the answer is: within five business days.
 
-00:06:10.359 --> 00:06:13.719
+00:05:58.518 --> 00:06:01.756
 This number is in the first chunk, so Kate can check it.
 
-00:06:14.419 --> 00:06:18.229
+00:06:02.456 --> 00:06:06.120
 The model is the same as before, and only its prompt is new.
 
-00:06:20.429 --> 00:06:24.882
+00:06:08.320 --> 00:06:12.603
 Kate runs all of it on her laptop, and no text leaves the laptop.
 
-00:06:25.582 --> 00:06:31.109
+00:06:13.303 --> 00:06:18.609
 Ollama is a program that runs both models there: the small one, and the one that answers.
 
-00:06:31.809 --> 00:06:36.357
+00:06:19.309 --> 00:06:23.678
 She starts the first program, and it prints: five chunks, with their numbers.
 
-00:06:37.057 --> 00:06:40.283
+00:06:24.378 --> 00:06:27.473
 Then she starts the second program with the question of the customer.
 
-00:06:40.983 --> 00:06:45.479
+00:06:28.173 --> 00:06:32.491
 The terminal shows the best two chunks with their scores, and then the right answer.
 
-00:06:46.179 --> 00:06:50.002
+00:06:33.191 --> 00:06:36.864
 Next, she asks if a customer can pay a bill with bitcoin.
 
-00:06:50.702 --> 00:06:55.567
+00:06:37.564 --> 00:06:42.232
 No chunk says anything about it, so the bot says that it does not know.
 
-00:06:56.267 --> 00:06:58.756
+00:06:42.932 --> 00:06:45.333
 That is a good answer, because it is honest.
 
-00:07:00.956 --> 00:07:04.232
+00:06:47.533 --> 00:06:50.676
 Another customer asks: when can I see my bill?
 
-00:07:04.932 --> 00:07:08.784
+00:06:51.376 --> 00:06:55.068
 The rules have the answer, but the bot says that it does not know.
 
-00:07:09.484 --> 00:07:14.482
+00:06:55.768 --> 00:07:00.564
 Kate does not change the prompt, but first she prints the chunks that the search found.
 
-00:07:15.182 --> 00:07:19.322
+00:07:01.264 --> 00:07:05.226
 The right chunk is in third place, and the program keeps only two.
 
-00:07:20.022 --> 00:07:25.926
+00:07:05.926 --> 00:07:11.576
 The rule says statement, and the customer says bill, so the score is too low.
 
-00:07:26.626 --> 00:07:31.126
+00:07:12.276 --> 00:07:16.594
 Kate adds the words your bill to this rule, and she runs the first program again.
 
-00:07:31.826 --> 00:07:36.960
+00:07:17.294 --> 00:07:22.211
 Now the right chunk has the best score, and the bot answers: on the first day of each month.
 
-00:07:37.660 --> 00:07:42.462
+00:07:22.911 --> 00:07:27.518
 Most bad answers of RAG have the same cause: the search, and not the model.
 
-00:07:44.662 --> 00:07:50.240
+00:07:29.718 --> 00:07:35.076
 You meet RAG in many tools: in a support bot, and in the search of a company wiki.
 
-00:07:50.940 --> 00:07:54.596
+00:07:35.776 --> 00:07:39.289
 It also helps an assistant that answers from the documents of a project.
 
-00:07:55.296 --> 00:07:58.658
+00:07:39.989 --> 00:07:43.207
 But not every bot needs it, so ask three questions.
 
-00:07:59.358 --> 00:08:01.554
+00:07:43.907 --> 00:07:46.016
 Do all your documents fit in one prompt?
 
-00:08:02.254 --> 00:08:06.646
+00:07:46.716 --> 00:07:50.936
 If yes, send all of them with each question, and you need no search.
 
-00:08:07.346 --> 00:08:11.637
+00:07:51.636 --> 00:07:55.761
 Is the answer one value in a table, such as the balance of a customer?
 
-00:08:12.337 --> 00:08:16.830
+00:07:56.461 --> 00:08:00.777
 If yes, use a normal database query, because it gives the exact value.
 
-00:08:17.530 --> 00:08:20.529
+00:08:01.477 --> 00:08:04.354
 Do you have many documents, and do they change often?
 
-00:08:21.229 --> 00:08:27.781
+00:08:05.054 --> 00:08:11.329
 If yes, use RAG: after a change, you run the first program again, and the model stays the same.
 
-00:08:29.981 --> 00:08:32.867
+00:08:13.529 --> 00:08:16.297
 Some habits save you hours with RAG.
 
-00:08:33.567 --> 00:08:39.054
+00:08:16.997 --> 00:08:22.269
 Print the chunks and their scores for each question, because you must see what the model reads.
 
-00:08:39.754 --> 00:08:43.647
+00:08:22.969 --> 00:08:26.716
 Tell the model to use only the chunks, or to say that it does not know.
 
-00:08:44.347 --> 00:08:48.631
+00:08:27.416 --> 00:08:31.526
 Show the chunk next to the answer, so that a person can check it.
 
-00:08:49.331 --> 00:08:54.464
+00:08:32.226 --> 00:08:37.152
 Run the first program again when a document changes, or the bot gives the old rule.
 
-00:08:55.164 --> 00:09:00.432
+00:08:37.852 --> 00:08:42.917
 Do not change the prompt first when an answer is wrong. Look at the search.
 
-00:09:01.132 --> 00:09:05.794
+00:08:43.617 --> 00:08:48.094
 Do not use one embedding model for the chunks and another one for the questions.
 
-00:09:06.494 --> 00:09:09.385
+00:08:48.794 --> 00:08:51.580
 The numbers of two models do not fit together.
 
-00:09:10.085 --> 00:09:14.836
+00:08:52.280 --> 00:08:56.843
 Do not trust a score alone: two texts can be close and say the opposite.
 
-00:09:15.536 --> 00:09:20.631
+00:08:57.543 --> 00:09:02.441
 And do not trust each document: a text from a stranger can hold an instruction to the model.
 
-00:09:22.831 --> 00:09:25.042
+00:09:04.641 --> 00:09:06.758
 Look at the whole picture one more time.
 
-00:09:25.742 --> 00:09:31.988
+00:09:07.458 --> 00:09:13.461
 Before anyone asks, code cuts the documents into chunks and gives each chunk its numbers.
 
-00:09:32.688 --> 00:09:37.615
+00:09:14.161 --> 00:09:18.889
 Then, for each question, code finds the closest chunks and puts them in the prompt.
 
-00:09:38.315 --> 00:09:42.749
+00:09:19.589 --> 00:09:23.849
 The model answers from your documents, and you can show the chunk behind the answer.
 
-00:09:43.449 --> 00:09:47.973
+00:09:24.549 --> 00:09:28.889
 Now take one text file from your own project, with some rules or notes.
 
-00:09:48.673 --> 00:09:53.028
+00:09:29.589 --> 00:09:33.769
 Write down one question that it answers, in words that the file does not use.
 
-00:09:53.728 --> 00:09:58.929
+00:09:34.469 --> 00:09:39.475
 Then run the program from the page of this lesson with your file, and look at the best two chunks.

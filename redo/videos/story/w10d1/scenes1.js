@@ -33,9 +33,11 @@
     s += part(k.halo(590, y + 4, 130, 58) + draw('SortBelt', 590, y, 1.18, {}), KP({ on: 2, now: ['2@place', '2@scans', '5@depot'], wait: '@each' })) + part(label(590, 336, 'Depot'), { on: 2, now: ['5@depot'], wait: '@each+200' });
     s += part(arrow('M734,' + y + ' H846', [860, y], NAVY), { on: 2, cls: 'draw keep', wait: '@way+300' });
     s += part(k.halo(980, y, 92, 42) + draw('PostVan', 980, y, 1.4, {}), KP({ on: 2, now: ['2@place', '6@driver'], wait: '@each+300' })) + t.pic('Courier', 1106, y + 44, 1.4, { on: 2, now: ['2@scans', '6@driver'], wait: '@each+300' }, { flip: 1, scan: 1 }) + part(label(1020, 336, 'Van and driver'), { on: 2, now: ['6@driver'], wait: '@each+400' });
-    s += t.scans(x, 376, w, 44, { on: 1, now: ['1@list'], wait: '@list' }, [r(2, '@line', ['3@line', '4@line']), r(5, '@second', ['5@line']), r(6, '@last', ['6@lines']), r(6, '@last+350', ['6@lines'])]);
+    s += t.scans(x, 376, w, 44, { on: 1, now: ['1@list'], wait: '@list' }, [Object.assign(r(2, '@line', ['4@line']), { bare: 1 }), r(5, '@second', ['5@line']), r(6, '@last', ['6@lines']), r(6, '@last+350', ['6@lines'])]);
     // the three kinds of cells, before the first line is there
-    s += [['Time', 26, '@time'], ['Place', 166, '@place'], ['What happened', 268, '@thing']].map(function (q) { return part(text(x + q[1], 479, q[0], { c: 'k' }), KP({ on: 2, off: '2@line', wait: '@each' })); }).join('');
+    s += [['Time', 26, '@time'], ['Place', 166, '@place'], ['What happened', 268, '@thing']].map(function (q) { return part(text(x + q[1], 479, q[0], { c: 'k' }), KP({ on: 1, off: '2@line', wait: '@list+300' })); }).join('');
+    // each kind of cell lights up at its own word
+    s += [['Mon 9:10', 26, 118, '@time', 'fill:#5A6884'], ['Shop', 166, 74, '@place', ''], ['Label for Lakeside', 268, 236, '@thing', bold]].map(function (q) { return part('<rect class="hl" x="' + (x + q[1] - 10) + '" y="448" width="' + q[2] + '" height="44" rx="8"/>' + text(x + q[1], 479, q[0], { s: q[4] }), KP({ on: 2, now: ['3' + q[3]], wait: '@line' })); }).join('');
     s += t.note(1004, 636, 'Example parcel', { on: 2, wait: '@line' });
     return { s: s };
   };
@@ -54,6 +56,8 @@
 
   S[6] = function () {
     var X = 85, W = 430, X2 = 660, W2 = 520, y0 = 206, g = 90, s = t.card(X, 112, W, 520, { on: 1, wait: '@answer' }) + t.card(X2, 112, W2, 520, { on: 1, wait: '@answer' }) + t.line(X + 120, 152, 'The parcel', { on: 1, wait: '@trip' }, bold) + t.line(X2 + 90, 152, 'An answer of the bot', { on: 1, wait: '@answer' }, bold);
+    // sentence 1: the two trips with their stops, before the table fills
+    [[X, ['Shop', 'Depot', 'Van', 'Door'], '@trip'], [X2, ['Question comes in', 'Search', 'Model call', 'Reply goes out'], '@many']].forEach(function (c) { s += c[1].map(function (q, i) { var Y = 226 + i * 92; return part((i ? '<path d="M' + (c[0] + 60) + ',' + (Y - 78) + ' v64" stroke="#A9B5CD" stroke-width="3"/>' : '') + '<circle cx="' + (c[0] + 60) + '" cy="' + Y + '" r="11" fill="' + NAVY + '"/>' + text(c[0] + 92, Y + 8, q), KP({ on: 1, off: 2, wait: c[2] + '+' + i * 220 })); }).join(''); });
     var ic = [draw('ParcelBox', X + 60, y0 + 8, 1.5, { flat: 1 }), k.paper(X + 36, y0 + g - 30, 48, 60, '', '#5E9698') + '<path d="M' + (X + 44) + ',' + (y0 + g - 10) + ' h32 m-32,12 h32 m-32,12 h22" stroke="#A7B0C2" stroke-width="3"/>', '<rect class="sheet" x="' + (X + 32) + '" y="' + (y0 + 2 * g - 14) + '" width="56" height="28" rx="6"/><path d="M' + (X + 42) + ',' + (y0 + 2 * g) + ' h36" stroke="#5E9698" stroke-width="4" stroke-linecap="round"/>', '<path d="' + [0, 6, 10, 18, 22, 30, 34, 42].map(function (d) { return 'M' + (X + 39 + d) + ',' + (y0 + 3 * g - 18) + ' v36'; }).join(' ') + '" stroke="#2C4273" stroke-width="3"/>', t.badge(X + 60, y0 + 4 * g, 'ok')];
     var rows = [['One parcel', 'One question', '', 2, '@parcel', '@question', 'chat'], ['The list of scans', 'Trace', 'all steps of one question', 3, '@list', '@trace', 'code'], ['One scan', 'Span', 'one step, start to end', 4, '@line', '@span', 0], ['Parcel number', 'Trace id', 'the same on each line', 5, '@number', '@id', 0], ['Delivered', '200 OK', 'only: it went out', 6, '@delivered', '@ok', 'serve']];
     rows.forEach(function (q, i) {
