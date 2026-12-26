@@ -1,46 +1,34 @@
-/* Step 1, the opening, in the studio look: a tower of ten slabs on a scale, 84 MB. Three slabs are deleted: they slide out, turn grey, and slide back in. The number stays. Then the corrections put one more slab on top, over the line of the full disk, and the number turns to clay. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: Grace in her office, the window with the changes of her database, and behind the scene the disk, a ring of twelve parts that turns below a small head. Ten parts are full. Three get deleted: they get a cross and stay. A correction gives one more cross and one new part.
+   Then the disk is full, and a new text finds no place. At the title the parts with a cross are free again. */
 (function () {
-  var k = KIT, S = k.S, v = k.studio, t = k.d9, L = k.when;
-  var X = 880, Y0 = 520, ST = 38, N = 10, DELE = [2, 5, 8], OLD = 0, HERE = { x: 190, y: 1000, z: 9.4 }, G = { rx: 3, ry: -30 };
-  var at = function (i, m) { return Object.assign({ x: X, y: Y0 - i * ST, z: 0 }, G, m); }, SC = { x: X, y: 586, z: 6, rx: 3, ry: -30 }, SC0 = Object.assign({}, SC, { ry: -62, z: -120 }), NUM = v.on(SC, { x: 0, y: 0, z: 10 });
+  var k = KIT, S = k.S, t = k.studio, sc, CX = 1053, CY = 330, R1 = 62, R2 = 136, DEL = [2, 5, 8], OLD = 9, J = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], RAD = Math.PI / 180, DEAD = DEL.concat([OLD]);
+  var CH = [['c0', 'The disk', 'Almost full', '#F3F6FB'], ['c1', 'Delete 3,000 texts', 'Done', '#CFE8DF'], ['c2', 'Free space', 'The same as before', '#F6D5CB'], ['c3', 'Correct 1,000 texts', 'Done', '#CFE8DF'], ['c4', 'Used space', 'More than before', '#F6D5CB'], ['c5', 'Save a new text', 'Not possible', '#F6D5CB']];
+  var body = function (b, T) { return T.g('ap', T.svg(T.box(b.x, b.y + 450, b.w, 80, 13, '#CFE8DF', 1.2) + T.tick(b.x + b.w - 28, b.y + 490, 12)) + T.t(b.x + 18, b.y + 462, 'The search app', 21, { c: T.MUT }) + T.t(b.x + 18, b.y + 489, 'Works well', 25, { b: 1 })) + CH.map(function (q, i) { var v = b.y + i * 90, bad = q[3] === '#F6D5CB'; return T.g(q[0], T.svg(T.box(b.x, v, b.w, 80, 13, q[3], 1.2) + (i ? (bad ? T.cross : T.tick)(b.x + b.w - 28, v + 40, 12) : '')) + T.t(b.x + 18, v + 12, q[1], 21, { c: T.MUT }) + T.t(b.x + 18, v + 39, q[2], 25, { b: 1, c: bad ? T.CLAY : '' })); }).join(''); };
+  var panel = function (B, T) {
+    var x = B.x + 24, w = B.w - 48, f = function (r, a) { return (CX + r * Math.sin(a * RAD)).toFixed(1) + ' ' + (CY - r * Math.cos(a * RAD)).toFixed(1); };
+    var part = function (i, c, dash) { var a = i * 30 - 13.2, b = i * 30 + 13.2; return '<path d="M' + f(R1, a) + 'L' + f(R2, a) + 'A' + R2 + ' ' + R2 + ' 0 0 1 ' + f(R2, b) + 'L' + f(R1, b) + 'A' + R1 + ' ' + R1 + ' 0 0 0 ' + f(R1, a) + 'Z" fill="' + c + '" stroke="' + (dash ? '#8FA3C8' : T.INK) + '" stroke-width="' + (dash ? 1.8 : 1.3) + '"' + (dash ? ' stroke-dasharray="6 5"' : '') + ' stroke-linejoin="round"/>'; };
+    var x9 = function (i) { var c = f(101, i * 30).split(' '); return '<path transform="translate(' + c + ') rotate(' + i * 30 + ')" d="M-12 -12L12 12M12 -12L-12 12" stroke="#A03E28" stroke-width="5.5" stroke-linecap="round"/>'; };
+    var leg = function (id, v, ic, s) { return T.g(id, T.svg(ic(x + 17, v + 21)) + T.row(x + 46, v, 42, s, 23)); }, sq = function (c, d) { return function (X, Y) { return '<rect x="' + (X - 15) + '" y="' + (Y - 15) + '" width="30" height="30" rx="7" fill="' + c + '" stroke="' + (d ? '#8FA3C8' : T.INK) + '" stroke-width="1.5"' + (d ? ' stroke-dasharray="5 4"' : '') + '/>'; }; };
+    return T.top('h0', '84', 'MB on the disk') + T.top('h1', '92', 'MB on the disk', T.CLAY) + T.top('h2', '', 'The disk is full', T.CLAY) + T.top('h3', '', 'Space is free again')
+      + T.svg('<circle cx="' + CX + '" cy="' + CY + '" r="' + (R2 + 12) + '" fill="#DCE5F2" stroke="' + T.INK + '" stroke-width="1.5"/>')
+      + T.g('d', T.svg(J.map(function (i) { return part(i, '#fff', 1); }).join('')) + J.map(function (i) { return T.g('p' + i, T.svg(part(i, '#A9C4EE'))); }).join('') + T.g('f', T.svg(part(11, '#F6D5CB'))) + DEAD.map(function (i) { return T.g('x' + i, T.svg(part(i, '#EEF1F6') + x9(i))); }).join(''), CX, CY)
+      + T.svg('<circle cx="' + CX + '" cy="' + CY + '" r="' + (R1 - 10) + '" fill="#fff" stroke="' + T.INK + '" stroke-width="1.5"/>') + T.row(CX - 50, CY - 20, 40, 'Disk', 26, { b: 1, w: 100, al: 'center' })
+      + T.g('hd', T.svg(T.box(CX - 13, 162, 26, 52, 8, T.BLUE, 1.5)))
+      + leg('l0', 486, sq('#A9C4EE'), 'Text in use') + leg('l1', 564, function (X, Y) { return sq('#EEF1F6')(X, Y) + '<path d="M' + (X - 8) + ' ' + (Y - 8) + 'l16 16m0 -16l-16 16" stroke="#A03E28" stroke-width="4" stroke-linecap="round"/>'; }, 'Deleted, but still there') + leg('l2', 526, sq('#fff', 1), 'Free')
+      + T.g('nw', T.svg(T.box(x, 612, w, 44, 11, '#F6D5CB', 1.3) + T.cross(x + 26, 634, 12)) + T.row(x + 48, 612, 44, 'No place for a new text', 22, { b: 1 }));
+  };
+  sc = k.scr({ id: 'd1', pair: 'grace-office', clean: 1, title: 'Help texts: changes', tag: 'Grace, developer', sad: [4, '@full'], three: [0], off: [5, '@vector'], ray: [1, '@disk'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 560, body: body, panel: panel });
+  [0, [1, '@deletes'], [2, '@free'], [3, '@corrects'], [3, '@more'], [4, '@save']].forEach(function (q, i) { if (q) sc.play('c' + i, { in: 1 }, [[q[0], q[1], {}, 320]]); });
+  sc.play('ap', {}, [[4, '@save', { o: 0 }, 160, 200]]);
+  // the disk turns, so that the next part stands below the head; the head goes down to it
+  var at = [[1, '@deletes', 2, 500], [1, '@deletes', 5, -350], [1, '@deletes', 8, -1200], [3, '@corrects', 9, 300], [3, '@needs', 10, 300], [4, '@full', 11, 300]], D = [], HD = [];
+  at.forEach(function (q) { D.push([q[0], q[1], { rz: -30 * q[2] }, 460, q[3]]); HD.push([q[0], q[1], { y: 14 }, 150, q[3] - 480], [q[0], q[1], { y: 0 }, 170, q[3] - 640]); });
+  sc.play('d', { rz: 0 }, D); sc.play('hd', {}, HD);
+  [10, 11].forEach(function (i, n) { sc.fade('p' + i, 0, [[at[4 + n][0], at[4 + n][1], 1, 240, -240]]); });
+  DEL.forEach(function (i, n) { sc.fade('p' + i, 1, [[7, '@space', 0, 40]]); sc.fade('x' + i, 0, [[1, '@deletes', 1, 200, at[n][3] - 560], [7, '@space', 0, 320, -n * 160]]); }); sc.fade('p9', 1, [[7, '@space', 0, 40]]); sc.fade('x9', 0, [[3, '@corrects', 1, 200, -260], [7, '@space', 0, 320, -480]]);
+  sc.play('l1', { in: 1 }, [[2, '@but', {}, 320, 200], [6, '@mark', { x: 8 }, 180], [6, '@mark', { x: 0 }, 200]]); sc.fade('f', 0, [[4, '@full', 1, 240, -240], [7, '@space', 0, 320, -480]]); sc.play('nw', { in: 1 }, [[4, '@save', {}, 320], [7, '@space', { o: 0 }, 160, 200]]);
+  sc.play('h0', {}, [[3, '@more', { o: 0 }, 160, 200]]); sc.play('h1', { o: 0 }, [[3, '@more', { o: 1 }, 250], [4, '@full', { o: 0 }, 160, 0]]); sc.play('h2', { o: 0 }, [[4, '@full', { o: 1 }, 250, -200], [7, '@space', { o: 0 }, 160, 200]]); sc.play('h3', { o: 0 }, [[7, '@space', { o: 1 }, 260]]);
   S[1] = function () {
-    var GR = Object.assign({}, k.CAST.Grace), s = v.light(), i, h = '';
-    s += v.person('c1p', GR, { on: 0, off: 5 }, HERE) + v.person('c1q', Object.assign({}, GR, { mood: 'sad' }), { on: 4, off: 5, wait: '@full' }, HERE) + v.tag(122, 604, 'Grace', '', { on: 1, off: 5, wait: 0 });
-    s += v.part('<div class="a" style="left:690px;top:' + 149 + 'px;width:392px;height:0;border-top:4px dashed #B9593F"></div><div class="a t" style="left:1094px;top:131px;font-size:27px;font-weight:700;color:#A14B3A">Disk full</div>', { on: 1, wait: '@full' });
-    h += v.shade('c1s', 460, 60, .15) + t.scale('c1b', 350, [['c1n0', '84 MB', 'me'], ['c1n1', '92 MB', 'hot']]);
-    for (i = 0; i < N; i++) { h += t.slab('c1a' + i, '1,000 texts', 290, 34, 'sky', { d: 100 }); if (i === OLD || DELE.indexOf(i) >= 0) h += t.slab('c1d' + i, '1,000 texts', 290, 34, '', { gone: 1, d: 100 }); }
-    h += t.slab('c1a10', '1,000 new texts', 290, 34, 'blue', { d: 100 }) + t.slab('c1k10', '1,000 new texts', 290, 34, v.KIND.hot, { d: 100 });
-    s += v.scene(h, { on: 0 }, 'c1c');
-    s += v.log(396, 196, 'DELETE 3000', { on: 2, off: 5, wait: '@says' }) + v.log(396, 268, 'UPDATE 1000', { on: 3, off: 5, wait: '@corrects' }) + v.stamp(398, 348, 'Disk full', { on: 4, off: 5, wait: '@full' }, -4);
-    s += v.name(84, 86, ['Vector', 'database'], ['A store that finds a text', 'by its meaning'], { on: 5, wait: '@vector' }, '@store');
-    s += v.promise(92, 494, [['Why a delete frees nothing', '@why'], ['How to get the space back', '@space'], ['Which database fits', '@choose']], 7);
-    var put = t.put, off = t.off;
-    // gone: the deleted slabs are grey; more: the new slab lies on top (1 blue, 2 clay)
-    function base(gone, more) {
-      put('c1b', SC); put('c1s', { x: X, y: 632, z: -160 }); put('c1n0', more ? off(NUM) : NUM); put('c1n1', more ? NUM : off(NUM));
-      for (var j = 0; j < N; j++) { var g = DELE.indexOf(j) >= 0 && gone || j === OLD && more; put('c1a' + j, g ? off(at(j)) : at(j)); if (j === OLD || DELE.indexOf(j) >= 0) put('c1d' + j, g ? at(j) : off(at(j))); }
-      put('c1a10', more === 1 ? at(10) : off(at(10))); put('c1k10', more === 2 ? at(10) : off(at(10)));
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { base(0, 0); },
-      1: function (mv) {
-        base(0, 0); v.move('c1b', mv, [[0, SC0, v.OUT], [900, SC]]); v.move('c1n0', mv, [[0, off(NUM)], [900, off(NUM)], [1100, NUM]]);
-        for (var j = 0; j < N; j++) v.move('c1a' + j, mv, v.drop(at(j), 60 + j * 95, 480, 120));
-        var a = Math.max(1500, L(1, '@deletes', 0)); DELE.forEach(function (j, n) { var b = a + n * 240, out = at(j, { x: X + 190, z: 150, ry: -16 }); if (!mv) return; v.move('c1a' + j, true, [[0, at(j, { y: at(j).y - 120, o: 0 })], [60 + j * 95, at(j, { y: at(j).y - 120, o: 0 }), v.IN], [500 + j * 95, at(j)], [Math.max(b, 520 + j * 95), at(j), v.IO], [Math.max(b, 520 + j * 95) + 620, out]]); });
-        if (mv) { v.sway('c1c', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) {      // they turn grey and go back to their places: nothing got smaller
-        base(1, 0); var a = L(2, '@done', -100), b = L(2, '@free', -300); DELE.forEach(function (j, n) { var out = at(j, { x: X + 190, z: 150, ry: -16 }), way = [[0, out], [a + n * 200, out, v.IO], [a + n * 200 + 900, at(j)]]; if (mv) { v.move('c1a' + j, true, way); v.tint('c1a' + j, 'c1d' + j, way, Math.max(60, a - 200), 400); } });
-        t.up(mv, 'c1n0', NUM, b, 50);
-      },
-      3: function (mv) {      // one grey slab more, and a new one on top
-        base(1, 1); var a = L(3, '@corrects', 100), b = L(3, '@more', -100), way = [[0, at(OLD)], [a + 900, at(OLD)]]; if (mv) { v.move('c1a' + OLD, true, way); v.tint('c1a' + OLD, 'c1d' + OLD, way, Math.max(60, a), 400); }
-        v.move('c1a10', mv, v.drop(at(10), a + 500, 700, 130)); v.move('c1n0', mv, [[0, NUM], [b, NUM], [b + 200, off(NUM)]]); v.move('c1n1', mv, [[0, off(NUM)], [b, off(NUM, { s: .8 }), v.OUT], [b + 240, Object.assign({}, NUM, { s: 1.12, z: NUM.z + 50 }), v.IO], [b + 600, NUM]]);
-      },
-      4: function (mv) { base(1, 2); var a = L(4, '@full', -200), way = [[0, at(10)], [a, at(10), v.IO], [a + 260, at(10, { y: at(10).y - 12, z: 60 }), v.IO], [a + 900, at(10)]]; if (mv) { v.move('c1a10', true, way); v.tint('c1a10', 'c1k10', way, Math.max(60, a), 300); } },
-      5: function () { base(1, 2); },
-      6: function (mv) { base(1, 2); var a = L(6, '@mark', -100); DELE.concat([OLD]).forEach(function (j, n) { t.up(mv, 'c1d' + j, at(j), a + n * 130, 80); }); },
-      7: function (mv) { base(1, 2); t.up(mv, 'c1n1', NUM, L(7, '@space'), 60); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Vector', 'database'], ['A store that finds a text', 'by its meaning'], { on: 5, wait: '@vector+300' }, '@store', 104) + t.promise(92, 462, [['Why a delete frees nothing', '@why'], ['How to get the space back', '@space'], ['Which database fits', '@choose']], 7) };
   };
 })();

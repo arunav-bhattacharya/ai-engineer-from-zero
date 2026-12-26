@@ -19,8 +19,8 @@
     var s = '', X = 96, W = 1088, CC = [X + 28, X + 420, X + 800];
     s += t.grid(X, 104, W, 54, 66, CC, [['The text', { on: 0 }], ['Its vector', { on: 2, wait: '@vector' }], ['Distance to the question', { on: 4, wait: '@distance' }]], [
       [['“Light wooden ladder”', { on: 0, now: ['1@question', '4@question'] }, B, 360], ['[0.8, 0.3, 0.0]', { on: 3, now: ['4@question'], wait: '@three' }, {}, 220], ['the question', { on: 1, now: [], wait: '@question' }, t.GREY, 220]],
-      [['Wooden ladder', { on: 0, now: ['1@offers', '4@ladder'] }, B, 360], ['[0.9, 0.1, 0.0]', { on: 3, now: ['4@numbers'], wait: '@three+250' }, {}, 220], ['0.031', { on: 4, now: ['4@small'], wait: '@small' }, t.G, 150]],
-      [['Apple press', { on: 0, now: ['1@offers', '5@press'] }, B, 360], ['[0.1, 0.9, 0.1]', { on: 3, now: ['5@numbers'], wait: '@three+500' }, {}, 220], ['0.550', { on: 5, now: ['5@large'], wait: '@large' }, t.BAD, 150]]], { on: 0 });
+      [['Wooden ladder', { on: 0, now: ['1@offers', '4@ladder'] }, B, 360], ['[0.9, 0.1, 0.0]', { on: 3, now: ['4@numbers'], wait: '@three+250' }, {}, 220], ['0.031', { on: 4, now: ['4@small'], wait: '@small' }, t.G, 90]],
+      [['Apple press', { on: 0, now: ['1@offers', '5@press'] }, B, 360], ['[0.1, 0.9, 0.1]', { on: 3, now: ['5@numbers'], wait: '@three+500' }, {}, 220], ['0.550', { on: 5, now: ['5@large'], wait: '@large' }, t.BAD, 90]]], { on: 0 });
     s += part('<rect class="bar" x="' + (X + 912) + '" y="247" width="8" height="24" rx="4"/>', KP({ on: 4, wait: '@small' })) + part('<rect class="bar" x="' + (X + 912) + '" y="313" width="138" height="24" rx="4"/>', KP({ on: 5, wait: '@large' }));
     s += t.ide(X, 384, 640, 224, 'search.sql', { on: 6, now: ['6@query'], wait: 0 });
     [[C.k('SELECT') + ' id ' + C.k('FROM') + ' offers', '@query', []], [C.k('ORDER BY') + ' embedding &lt;=&gt; question', '@sorts', ['6@sorts', '7@sort']], [C.k('LIMIT') + ' ' + C.n('10'), '@ten', ['6@ten']]].forEach(function (l, i) { s += t.src(X + 12, 468 + i * 44, 616, i + 1, l[0], { on: 6, now: l[2], wait: l[1] }); });
@@ -41,7 +41,7 @@
 
   // step 5: the parts of the story get their place in the database
   S[5] = function () {
-    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 84, CC = [X + 110, X + 430, X + 700], y = function (i) { return Y + HD + 2 + i * H + H / 2; }, fig = function (i, look, o) { return part(k.draw('Figure', X + 60, y(i) + 32, .82, look), KP(o)); };
+    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 84, CC = [X + 110, X + 430, X + 700], y = function (i) { return Y + HD + 2 + i * H + H / 2; }, fig = function (i, look, o) { return part(k.ink.portrait(X + 60, y(i) + 32, .74, look.who, 1, {}), KP(o)); };
     s += t.grid(X, Y, W, HD, H, CC, [['In his story', { on: 0 }], ['In the database', { on: 4, wait: '@database' }], ['What it does', { on: 4, wait: '@database+200' }]], [
       [['A person', { on: 1, wait: 0, now: ['4@person'] }], ['One offer', { on: 4, now: ['4@offer'], wait: '@offer' }, B, 230], ['Knows only a few others', { on: 5, wait: '@few' }]],
       [['A call', { on: 1, wait: '@calls', now: ['1@calls'] }], ['One step of the search', { on: 4, now: ['4@search'], wait: '@search' }, B, 262], ['Goes to a closer offer', { on: 4, wait: '@question' }]],
@@ -89,7 +89,7 @@
       D[l].forEach(function (q, i) { items.push({ k: 'd' + l + '_' + i, t: '', w: 30, h: 30, c: 'slate', f: { d: 14, r: 9 }, at: v.on(P(l), { x: q[0], y: q[1], z: 18 }), path: [[0]] }); });
     }
     var on = function (l, i, z) { var q = D[l][i]; return v.on(P(l), { x: q[0], y: q[1], z: z || 36 }); }, WAY = [on(0, 0), on(0, 1), on(1, 3), on(1, 6), on(2, 10), on(2, 12)], up = function (p, m) { return Object.assign({}, p, { y: p.y - (m || 34) }); };
-    items.push({ k: 'ball', t: '', w: 42, h: 42, c: 'blue', f: { d: 26, r: 13 }, at: WAY[0], path: [[2, 'drop', L(2, '@top', 0), 700], [3, 'go', L(3, '@step', 0), 900, WAY[1]], [4, 'go', L(4, '@down', 0), 900, WAY[3]], [5, 'go', L(5, '@bottom', 0), 900, WAY[5]]], up: 90 });
+    items.push({ k: 'ball', t: '', w: 42, h: 42, c: 'blue', f: { d: 26, r: 13 }, at: WAY[0], path: [[2, 'drop', L(2, '@top', 0), 700], [3, 'go', L(3, '@step', 0), 900, WAY[1]], [4, 'go', L(4, '@down', 0), 900, WAY[3]], [5, 'go', L(5, '@bottom', 0), 900, WAY[5]]], up: 30 });
     var d = k.d3({ id: 'k7', g: 0, items: items, cam: cam, pre: pre }), s = d.s, R = 760, W = 424;
     var go = {}; for (var n in d.go) (function (n) { go[n] = function (mv) {
       d.go[n](mv); for (var l = 0; l < 3; l++) v.move('k7n' + l, false, [[0, v.on(P(l), { x: 0, y: 0, z: 2 })]]); if (!mv) return;
@@ -113,7 +113,7 @@
   // step 9: the list of candidates as a tray of glass: forty places, then one hundred
   S[9] = function () {
     var items = [], i, X = 96;
-    for (i = 0; i < 100; i++) { var c = i % 20, r = Math.floor(i / 20), first = i < 40; items.push({ k: 'c' + i, t: '', w: 24, h: 36, c: first ? 'sky' : 'violet', f: { d: 12, r: 7 }, x: -318 + c * 33.5, y: -62 + r * 44 + (r > 1 ? 8 : 0), z: -6, up: 90, path: [first ? [i < 10 ? 2 : 3, 'drop', i < 10 ? L(2, '@list', 0) + i * 90 : L(3, '@forty', -300) + (i - 10) * 35, 560] : [4, 'drop', L(4, '@more', 0) + (i - 40) * 28, 520]] }); }
+    for (i = 0; i < 100; i++) { var c = i % 20, r = Math.floor(i / 20), first = i < 40; items.push({ k: 'c' + i, t: '', w: 24, h: 32, c: first ? 'sky' : 'violet', f: { d: 12, r: 7 }, x: -318 + c * 33.5, y: -64 + r * 40 + (r > 1 ? 8 : 0), z: -6, up: 90, path: [first ? [i < 10 ? 2 : 3, 'drop', i < 10 ? L(2, '@list', 0) + i * 90 : L(3, '@forty', -300) + (i - 10) * 35, 560] : [4, 'drop', L(4, '@more', 0) + (i - 40) * 28, 520]] }); }
     var d = k.d3({ id: 'k9', P: { x: 462, y: 262, rx: -12, ry: 8 }, W: 724, H: 292, g: { d: 58 }, title: 'The best offers so far: the candidates', items: items, cam: [2600, '36% 38%'] }), s = d.s, R = 868, W = 316;
     s += t.duo(R, 124, W, '40 places', 'The value of Postgres', { on: 3, now: ['3@forty'], wait: '@forty' }, '#8DA3C4', 0, { on: 3, wait: '@postgres' }) + t.duo(R, 242, W, '100 places', 'If you set more', { on: 4, now: ['4@places'], wait: '@more' }, '#84749B', 0, { on: 4, wait: '@more+300' });
     s += t.duo(X, 448, 532, 'It looks at more neighbors', 'So it finds more of the best offers', { on: 4, now: ['4@finds'], wait: '@neighbors' }, '#7FA487', t.G, { on: 4, wait: '@finds' }) + t.duo(652, 448, 532, 'It compares more', 'So it takes more time', { on: 4, now: ['4@time'], wait: '@takes' }, RED, t.BAD, { on: 4, wait: '@time' });

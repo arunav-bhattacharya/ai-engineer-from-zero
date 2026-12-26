@@ -18,29 +18,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The search that reads everything |  | 36 s |
-| 2 | Slow, and nobody made a mistake |  | 27 s |
-| 3 | Close in meaning, close in numbers |  | 38 s |
-| 4 | Somebody who knows the press |  | 31 s |
-| 5 | The man that nobody named |  | 32 s |
-| 6 | From neighbor to neighbor |  | 26 s |
-| 7 | Large steps first, then small ones |  | 32 s |
-| 8 | Why it can miss the best one |  | 26 s |
-| 9 | Look at more candidates |  | 27 s |
-| 10 | The index in the terminal |  | 27 s |
-| 11 | Count what it misses |  | 37 s |
-| 12 | The index that nobody uses |  | 32 s |
-| 13 | The filter that eats results |  | 30 s |
-| 14 | Where you meet this |  | 31 s |
-| 15 | Do you need an index? |  | 22 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | The search that reads everything |  | 39 s |
+| 2 | Slow, and nobody made a mistake |  | 30 s |
+| 3 | Close in meaning, close in numbers |  | 42 s |
+| 4 | Somebody who knows the press |  | 34 s |
+| 5 | The man that nobody named |  | 35 s |
+| 6 | From neighbor to neighbor |  | 28 s |
+| 7 | Large steps first, then small ones |  | 35 s |
+| 8 | Why it can miss the best one |  | 28 s |
+| 9 | Look at more candidates |  | 29 s |
+| 10 | The index in the terminal |  | 29 s |
+| 11 | Count what it misses |  | 41 s |
+| 12 | The index that nobody uses |  | 35 s |
+| 13 | The filter that eats results |  | 33 s |
+| 14 | Where you meet this |  | 34 s |
+| 15 | Do you need an index? |  | 24 s |
+| 16 | Dos and don'ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:39.
+Total: about 9:24.
 
 ### 1. The search that reads everything
 
-**Picture:** A customer with a phone, and a large board with many small offers. A light goes from offer to offer, and the customer waits. Then a short way of four jumps finds a ladder at once, but the best ladder stays dark and turns to clay.
+**Picture:** A customer in a chair at a window, and a large tray with many small tiles, the offers of a market. A block with a question goes over all tiles, and other questions wait. Then it takes a short way of three jumps and finds a good ladder at once, but the best ladder stays unseen and turns clay. Then the name of the topic, and one more jump finds it too.
 
 1. A customer asks your market for a light wooden ladder. It has three hundred thousand offers.
 2. For this one question, the database reads all of them, one after the other.

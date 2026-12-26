@@ -26,7 +26,7 @@
     var a = tray('k11a', 284, 4, 1, 'Recall with 40 candidates: 190 of 200', '@forty', { on: 4, wait: 0 }), b = tray('k11b', 430, 6, 0, 'Recall with 100 candidates: 200 of 200', '@hundred', { on: 6, wait: 0 });
     s += a.s + b.s + part(label(640, 292, 'Recall = the share of the true results that it found'), { on: 3, off: 4, now: ['3@recall'], wait: '@share' }) + part(label(0, 372, 'One customer gets none of the best ten', [806, 330], { left: 700, cls: 'badt' }), { on: 5, off: 6, now: ['5@none'], wait: '@customer' });
     s += t.ide(X, 512, 620, 104, 'search.sql', { on: 7, now: ['7@code'], wait: 0 }) + t.src(X + 12, 582, 596, 1, C.k('SET') + ' hnsw.ef_search = ' + C.n('100') + ';', { on: 7, now: ['7@hundred'], wait: '@sets' }, 'add');
-    s += w.pr(740, 512, 444, 104, 'Fast search', 215, { on: 7, now: ['7@pull'], wait: '@writes' }) + t.txt(764, 598, '2.6 ms, recall 200 of 200', { on: 7, wait: '@results' }, t.G) + t.note(1184, 642, TEST, { on: 4, wait: '@forty' }, 'end');
+    s += w.pr(740, 512, 444, 104, 'Fast search', 215, { on: 7, now: ['7@pull'], wait: '@writes' }) + t.txt(764, 598, '2.6 ms, recall 200 of 200', { on: 7, wait: '@results' }, t.G) + t.note(1184, 638, TEST, { on: 4, wait: '@forty' }, 'end');
     return { s: s, dy: 0, go: k.both(a.go, b.go) };
   };
 
@@ -69,7 +69,7 @@
 
   // step 15: three questions
   S[15] = function () {
-    var A = [['Only some thousand texts?', 'Notes, the documents of a team', 'Yes', 'Exact search', 'Fast enough, and it misses nothing', 2, 2, '@thousand', '@exact', '@enough'], ['Does a filter leave a few rows?', 'One customer, one region', 'Yes', 'A normal index on the filter', 'Then search these rows exactly', 3, 3, '@few', '@normal', '@exactly'], ['Many rows, and a slow query?', 'The plan says: sequential scan', 'Yes', 'A vector index, such as HNSW', 'And count what it misses', 4, 4, '@slow', '@index', '@count', 1]];
+    var A = [['Only some thousand texts?', 'Notes, the documents of a team', 'Yes', 'Exact search', 'Fast enough, it misses nothing', 2, 2, '@thousand', '@exact', '@enough'], ['Does a filter leave a few rows?', 'One customer, one region', 'Yes', 'A normal index on the filter', 'Then search these rows exactly', 3, 3, '@few', '@normal', '@exactly'], ['Many rows, and a slow query?', 'The plan says: sequential scan', 'Yes', 'A vector index, such as HNSW', 'And count what it misses', 4, 4, '@slow', '@index', '@count', 1]];
     return { s: t.ask3(A, 0), dy: 40 };
   };
 
@@ -87,9 +87,9 @@
   // step 17: the whole picture, and one thing to do
   S[17] = function () {
     var s = '', TY = 416, items = [], r, c, WAY = { '0_1': 1, '3_2': 1, '5_3': 1 }, X = 96;
-    for (r = 0; r < 4; r++) for (c = 0; c < 7; c++) { var way = (c + '_' + r) in WAY, no = Object.keys(WAY).indexOf(c + '_' + r); items.push({ k: 't' + r + c, t: '', w: 42, h: 36, c: 'slate', c2: way ? 'blue' : c === 2 && r === 0 ? 'clay' : 0, f: { d: 18, r: 9 }, x: -156 + c * 52, y: -46 + r * 47, z: -8, path: way ? [[0], [3, 'hop', L(3, '@neighbor', -200) + no * 420, 760, 0, 1]] : c === 2 && r === 0 ? [[0], [3, 'hop', L(3, '@miss', -100), 760, 0, 1]] : [[0]] }); }
+    for (r = 0; r < 4; r++) for (c = 0; c < 7; c++) { var way = (c + '_' + r) in WAY, no = Object.keys(WAY).indexOf(c + '_' + r); items.push({ k: 't' + r + c, t: '', w: 42, h: 32, c: 'slate', c2: way ? 'blue' : c === 2 && r === 0 ? 'clay' : 0, f: { d: 18, r: 9 }, x: -156 + c * 52, y: -46 + r * 42, z: -8, path: way ? [[0], [3, 'hop', L(3, '@neighbor', -200) + no * 420, 760, 0, 1]] : c === 2 && r === 0 ? [[0], [3, 'hop', L(3, '@miss', -100), 760, 0, 1]] : [[0]] }); }
     var d = k.d3({ id: 'k17', P: { x: 640, y: 238, rx: -9, ry: -12 }, W: 408, H: 250, g: { d: 64, r: 24, e: 7 }, title: 'Vector database', items: items, cam: [2400, '50% 34%'] });
-    s += t.duo(X, 132, 262, 'The question', 'Light wooden ladder', { on: 0, now: ['2@question'] }, NAVY) + t.duo(X, 250, 262, 'Its vector', '[0.8, 0.3, …]', { on: 2, now: ['2@numbers'], wait: '@model' }, '#84749B', 0, { on: 2, wait: '@numbers' }) + t.ar('M366,238 H400', [412, 238], { on: 2, wait: '@database' });
+    s += t.duo(X, 132, 262, 'The question', 'Wooden ladder', { on: 0, now: ['2@question'] }, NAVY) + t.duo(X, 250, 262, 'Its vector', '[0.8, 0.3, …]', { on: 2, now: ['2@numbers'], wait: '@model' }, '#84749B', 0, { on: 2, wait: '@numbers' }) + t.ar('M366,238 H400', [412, 238], { on: 2, wait: '@database' });
     s += d.s + t.ar('M868,238 H894', [906, 238], { on: 2, wait: '@closest' }, GREEN) + t.duo(918, 132, 266, 'Exact search', 'Reads all rows', { on: 3, now: ['3@exact'], wait: '@exact' }, '#7FA487', 0, { on: 3, wait: '@reads' }) + t.duo(918, 250, 266, 'The index', 'Fast, can miss', { on: 3, now: ['3@index'], wait: '@index' }, '#8DA3C4', 0, { on: 3, wait: '@miss' });
     s += t.paper(X, TY, 1088, 204, 'Your turn: five real questions', NAVY, { on: 4, now: [], wait: 0 });
     [['1. Run each one two times', 'Exact, then with the index', 5, '@run', '@exact'], ['2. Write two numbers', 'The time, and the share', 6, '@write', '@time'], ['3. Too low?', 'Raise the candidates', 7, '@low', '@raise']].forEach(function (q, i) { var x = 124 + i * 356; s += part('<rect class="hl" x="' + (x - 12) + '" y="' + (TY + 76) + '" width="346" height="96" rx="9"/>' + text(x, TY + 114, q[0], B), KP({ on: q[2], now: [q[2]], wait: q[3] })) + t.txt(x, TY + 152, q[1], { on: q[2], wait: q[4] }, t.GREY); });

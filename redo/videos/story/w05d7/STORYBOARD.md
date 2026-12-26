@@ -22,27 +22,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that never arrived |  | 35 s |
-| 2 | The first half works |  | 32 s |
-| 3 | A binder at the reception |  | 32 s |
-| 4 | What each part means |  | 20 s |
-| 5 | One function joins the halves |  | 30 s |
-| 6 | What the prompt says |  | 37 s |
-| 7 | The same question again |  | 26 s |
-| 8 | Nothing similar: the code refuses |  | 28 s |
-| 9 | Similar, but no answer |  | 28 s |
-| 10 | A number is not proof |  | 31 s |
-| 11 | The full job: eight questions |  | 35 s |
-| 12 | How many chunks fit |  | 28 s |
-| 13 | When to build such a bot |  | 31 s |
-| 14 | Dos and don’ts |  | 39 s |
-| 15 | The whole picture, and your turn |  | 32 s |
+| 1 | The page that never arrived |  | 38 s |
+| 2 | The first half works |  | 35 s |
+| 3 | A binder at the reception |  | 34 s |
+| 4 | What each part means |  | 22 s |
+| 5 | One function joins the halves |  | 32 s |
+| 6 | What the prompt says |  | 40 s |
+| 7 | The same question again |  | 28 s |
+| 8 | Nothing similar: the code refuses |  | 30 s |
+| 9 | Similar, but no answer |  | 31 s |
+| 10 | A number is not proof |  | 34 s |
+| 11 | The full job: eight questions |  | 38 s |
+| 12 | How many chunks fit |  | 30 s |
+| 13 | When to build such a bot |  | 34 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 35 s |
 
-Total: about 7:44.
+Total: about 8:23.
 
 ### 1. The page that never arrived
 
-**Picture:** A customer with a phone. At the right a track from the search to the AI model, with a gap in the middle. The card with the right page slides along the track, falls into the gap and turns to clay. The model answers yes, and that is wrong. Then the name of the topic.
+**Picture:** A customer on a garden bench. At the right a search with a cable, and below it the AI model with an empty socket. The right page goes down the cable, but the plug is not in the socket, and the page falls to the floor in clay. The model answers from its memory: yes, and that is wrong. Then the name of the topic: the plug goes in, the page goes into the model, and the answer is no.
 
 1. A customer asks your help bot: can I pay with a credit card?
 2. The search of the bot finds the right help page, and this page says no.

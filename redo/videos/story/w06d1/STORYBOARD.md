@@ -20,28 +20,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right text stays outside |  | 39 s |
-| 2 | The issue about R03 |  | 25 s |
-| 3 | Half a number |  | 23 s |
-| 4 | One part is on both lists |  | 25 s |
-| 5 | Search by meaning |  | 31 s |
-| 6 | Search for words |  | 31 s |
-| 7 | Where each search is blind |  | 27 s |
-| 8 | Why not add the scores? |  | 25 s |
-| 9 | Merge by place |  | 30 s |
-| 10 | The right text gets in |  | 19 s |
-| 11 | One query in Postgres |  | 29 s |
-| 12 | Forty questions |  | 25 s |
-| 13 | The test and the pull request |  | 25 s |
-| 14 | When you need both searches |  | 24 s |
-| 15 | Dos and don’ts |  | 34 s |
-| 16 | The whole path, and your turn |  | 30 s |
+| 1 | The right text stays outside |  | 43 s |
+| 2 | The issue about R03 |  | 28 s |
+| 3 | Half a number |  | 25 s |
+| 4 | One part is on both lists |  | 27 s |
+| 5 | Search by meaning |  | 33 s |
+| 6 | Search for words |  | 34 s |
+| 7 | Where each search is blind |  | 30 s |
+| 8 | Why not add the scores? |  | 27 s |
+| 9 | Merge by place |  | 33 s |
+| 10 | The right text gets in |  | 20 s |
+| 11 | One query in Postgres |  | 32 s |
+| 12 | Forty questions |  | 27 s |
+| 13 | The test and the pull request |  | 27 s |
+| 14 | When you need both searches |  | 26 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole path, and your turn |  | 32 s |
 
-Total: about 7:21.
+Total: about 7:58.
 
 ### 1. The right text stays outside
 
-**Picture:** A customer asks a support bot about the code R03. Short texts slide along a track to a gate, and only four go through. The gate closes in front of the right text. Then two tracks become one, and the right text gets in.
+**Picture:** A customer in the night asks about the code R03, and the support bot does not know it. A list of six help pages: the right page has place six. A frame falls over the first four, the model reads only these, and the right page turns to clay outside. Then the name, Hybrid search: a second list comes, by words, both lists slide into one, and the right page goes to place three, into the frame.
 
 1. A customer asks your support bot: my payment came back with the code R03. Why?
 2. The bot says: I do not know this code.

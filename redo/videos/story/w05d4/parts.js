@@ -10,11 +10,11 @@
   var t = {
     B: B, badf: 'font-weight:650;fill:#8E4636',
     // the workers of the story; none of them looks like a person of the cast
-    DEALER: { top: '#8A6A52', topD: '#6F533F', hair: '#A39B90', cut: 'short', wears: 'blazer', pants: '#4A4F5C', pantsD: '#3A3F4B', hat: 'cap', hatC: '#5A6884' },
+    DEALER: { who: 'Tom', top: '#8A6A52', topD: '#6F533F', hair: '#A39B90', cut: 'short', wears: 'blazer', pants: '#4A4F5C', pantsD: '#3A3F4B', hat: 'cap', hatC: '#5A6884' },
     WOMAN: { top: '#B9796A', topD: '#9A6053', hair: '#241D1B', cut: 'pony', skin: '#7A4F36', skinD: '#653F2A', wears: 'tee', pants: '#4D6C9A', pantsD: '#3D5780' },
-    WINE: { top: '#84749B', topD: '#6B5C82', hair: '#2B2E3B', cut: 'curly', skin: '#B9835B', skinD: '#9D6C47', wears: 'jumper', pants: '#3F4B66', pantsD: '#323D56' },
+    WINE: { who: 'Victor', top: '#84749B', topD: '#6B5C82', hair: '#2B2E3B', cut: 'curly', skin: '#B9835B', skinD: '#9D6C47', wears: 'jumper', pants: '#3F4B66', pantsD: '#323D56' },
     APPLE: { top: '#D8CDBB', topD: '#BDB09A', hair: '#8A5F3F', cut: 'crop', wears: 'shirt', apron: '#4F7F7A', pants: '#5A5048', pantsD: '#483F38' },
-    OLD: { top: '#8B5E66', topD: '#714A52', hair: '#E3E1DC', cut: 'short', beard: 1, glasses: 1, wears: 'cardigan', pants: '#6A6358', pantsD: '#565046' },
+    OLD: { who: 'Leo', top: '#8B5E66', topD: '#714A52', hair: '#E3E1DC', cut: 'short', beard: 1, glasses: 1, wears: 'cardigan', pants: '#6A6358', pantsD: '#565046' },
     hl: function (x, y, w, h, r) { return '<rect class="hl" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 14) + '"/>'; },
     N: N, E: E,
     // a point of the field f = { x, y, z }

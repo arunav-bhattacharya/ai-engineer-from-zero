@@ -53,13 +53,13 @@
   S[6] = function () {
     var s = '', H = [234, 81, 14], CL = ['blue', 'sky', 'slate'], NM = ['R03', 'payment', 'bank'], base = 506, cx = function (i) { return 748 + i * 176; }, at = function (i) { return { x: cx(i), y: base - H[i] / 2, z: 0, rx: -9, ry: -12 }; }, gone = { x: 900, y: 0, o: 0 };
     s += w.txt(96, 134, 'The question, word by word', { on: 0 }, B) + ['my', 'payment', 'came', 'back', 'R03'].map(function (q, i) { var W = [58, 122, 82, 78, 74], x = 96 + W.slice(0, i).reduce(function (a, b) { return a + b + 10; }, 0); return part('<rect class="hl" x="' + (x - 5) + '" y="151" width="' + (W[i] + 10) + '" height="54" rx="14"/><rect class="sheet" x="' + x + '" y="156" width="' + W[i] + '" height="44" rx="12"/>' + text(x + W[i] / 2, 186, q, { a: 'middle', s: 'font-weight:600' }), KP({ on: 1, now: i === 4 ? ['2@r03'] : i === 1 ? ['3@payment'] : [], wait: L(1, '@word') + i * 160 })); }).join('');
-    s += w.paper(96, 236, 488, 214, 'In how many texts?', '#5E9698', { on: 1, now: [], wait: '@looks' }) + [['R03', '1 of 20', 2, '@one'], ['payment', '8 of 20', 3, '@eight'], ['bank', '20 of 20', 4, '@twenty']].map(function (r, i) { return w.row(96, 336 + i * 44, 488, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }); }).join('');
+    s += w.paper(96, 236, 488, 214, 'In how many texts?', '#5E9698', { on: 2, now: [], wait: '@rare' }) + [['R03', '1 of 20', 2, '@one'], ['payment', '8 of 20', 3, '@eight'], ['bank', '20 of 20', 4, '@twenty']].map(function (r, i) { return w.row(96, 336 + i * 44, 488, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }); }).join('');
     s += v.scene(v.shade('w6f', 620, 60, .16) + NM.map(function (q, i) { return v.solid('w6' + i, i === 2 ? '' : ['2.6', '0.9'][i], 132, H[i], CL[i], { d: 90, fs: 32, r: i === 2 ? 5 : 16 }); }).join(''), { on: 0 }, 'w6s', [2600, '72% 44%']);
     NM.forEach(function (q, i) { s += w.txt(cx(i), 566, q, { on: i + 2, now: [], wait: ['@r03', '@payment', '@bank'][i] }, { a: 'middle', s: 'font-weight:650;font-size:26px' }); });
     s += w.txt(cx(2), 452, 'almost 0', { on: 4, wait: '@nothing' }, { a: 'middle' }) + w.ltag('Weight of a word', 690, 134, { on: 2, now: ['2@weighs'], wait: '@weighs' });
     s += w.duo(96, 476, 488, 'BM25: it only counts', 'No model needed', { on: 5, now: ['5@bm25'], wait: '@name' }) + w.ltag('The right text: place 2', 96, 612, { on: 6, now: ['6@two'], wait: '@place' });
     function rest(n) { v.move('w6f', false, [[0, { x: 926, y: 520, z: -70, o: n > 1 ? 1 : 0 }]]); NM.forEach(function (q, i) { v.move('w6' + i, false, [[0, n >= i + 2 ? at(i) : gone]]); }); }
-    var go = {}; [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (m) { rest(n); if (n > 1 && n < 5) v.move('w6' + (n - 2), m, v.drop(at(n - 2), L(n, ['@weighs', '@payment', '@bank'][n - 2], 100), [560, 640, 760][n - 2], 150)); }; });
+    var go = {}; [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (m) { rest(n); if (n > 1 && n < 5) v.move('w6' + (n - 2), m, v.drop(at(n - 2), L(n, ['@weighs', '@payment', '@bank'][n - 2], 100), [560, 640, 760][n - 2], 50)); }; });
     return { s: s, dy: 2, go: go };
   };
 
@@ -67,6 +67,7 @@
   S[7] = function () {
     var s = '', R = 372, RW = 812;
     s += w.phone(96, 106, 244, { on: 0, now: ['1@customers'] }, { name: 'Support bot' }) + w.chat(96, 106, 244, [{ me: 1, t: 'Did you cancel it yourselves?', o: { on: 2, now: ['2@cancel'], wait: '@did' } }]);
+    s += w.duo(R, 106, RW, 'Many customers write no code', 'Only everyday words', { on: 1, off: 3, now: ['1@write'], wait: '@many' }, '#84749B', { on: 1, off: 3, wait: '@code' });
     s += w.paper(R, 106, RW, 132, 'R06: the right text', '#5E9698', { on: 3, now: ['3@text'], wait: '@right' }) + w.txt(R + 24, 208, '“We asked the bank to send the payment back.”', { on: 3, now: [], wait: '@asked' });
     var col = function (x, title, c, o, rows) { return w.paper(x, 270, 394, 230, title, c, o) + rows; };
     s += col(R, 'Search for words', '#8DA3C4', { on: 4, now: [], wait: 0 }, w.row(R, 370, 394, 'Words in common', '0', { on: 4, now: ['4@common'], wait: '@common' }) + w.row(R, 420, 394, 'The right text', 'not found', { on: 4, now: ['4@not'], wait: '@not' }, WRONG));
@@ -84,9 +85,9 @@
     s += w.duo(846, 118, 338, 'Two different scales', 'Like meters and kilograms', { on: 3, now: ['3@scales'], wait: '@scales' }, '#84749B') + w.duo(846, 236, 338, 'The words decide', 'Almost alone', { on: 4, now: ['4@larger'], wait: '@larger' }, RED);
     s += w.paper(96, 506, 1088, 128, 'The merge uses only the place', NAVY, { on: 5, now: ['5@place'], wait: '@forgets' }) + w.txt(130, 610, 'Search for words: place 2', { on: 5, now: [], wait: '@place' }, B) + w.txt(640, 610, 'Search by meaning: place 6', { on: 5, now: [], wait: L(5, '@place') + 300 }, B);
     function rest(n) { v.move('s8f', false, [[0, { x: 440, y: base + 14, z: -70, o: n > 0 ? 1 : 0 }]]); v.move('s8a', false, [[0, n > 0 ? at(196, 2.5 * U) : gone]]); v.move('s8b', false, [[0, n > 0 ? at(424, .7 * U) : gone]]); v.move('s8c', false, [[0, n > 3 ? at(690, 2.5 * U) : gone]]); var d = at(690, .7 * U); d.y -= 2.5 * U + 2; v.move('s8d', false, [[0, n > 3 ? d : gone]]); return d; }
-    var go = {}; [0, 2, 3, 5].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[1] = function (m) { rest(1); v.move('s8a', m, v.drop(at(196, 2.5 * U), L(1, '@score', 100))); v.move('s8b', m, v.drop(at(424, .7 * U), L(1, '@add', 100))); };
-    go[4] = function (m) { var d = rest(4), a = L(4, '@add', 0); v.move('s8c', m, v.drop(at(690, 2.5 * U), a, 600, 120)); v.move('s8d', m, v.drop(d, a + 520, 560, 90)); };
+    var go = {}; [0, 2, 3, 5].forEach(function (n) { go[n] = function (m) { rest(n); if (n === 2 && m) [['s8a', at(196, 2.5 * U), '@two'], ['s8b', at(424, .7 * U), '@zero']].forEach(function (q) { var a = L(2, q[2], 0); v.move(q[0], true, [[0, q[1]], [a, q[1], v.OUT], [a + 300, Object.assign({}, q[1], { y: q[1].y - 22 }), v.IO], [a + 1100, q[1]]]); }); }; });
+    go[1] = function (m) { rest(1); v.move('s8a', m, v.drop(at(196, 2.5 * U), L(1, '@score', 100), 620, 36)); v.move('s8b', m, v.drop(at(424, .7 * U), L(1, '@add', 100))); };
+    go[4] = function (m) { var d = rest(4), a = L(4, '@add', 0); v.move('s8c', m, v.drop(at(690, 2.5 * U), a, 600, 40)); v.move('s8d', m, v.drop(d, a + 520, 560, 36)); };
     return { s: s, dy: 0, go: go };
   };
 
@@ -101,7 +102,7 @@
     var A = at(676, base - a / 2), Bb = at(676, base - a - 3 - b / 2), Cc = at(960, base - c / 2);
     function rest(n) { v.move('p9f', false, [[0, { x: 826, y: base + 12, z: -70, o: n > 1 ? 1 : 0 }]]); v.move('p9a', false, [[0, n > 1 ? A : gone]]); v.move('p9b', false, [[0, n > 1 ? Bb : gone]]); v.move('p9c', false, [[0, n > 3 ? Cc : gone]]); }
     var go = {}; [0, 1, 3, 5, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[2] = function (m) { rest(2); v.move('p9a', m, v.drop(A, L(2, '@two', 100))); v.move('p9b', m, v.drop(Bb, L(2, '@six', 100), 620, 120)); }; go[4] = function (m) { rest(4); v.move('p9c', m, v.drop(Cc, L(4, '@first', 100))); };
+    go[2] = function (m) { rest(2); v.move('p9a', m, v.drop(A, L(2, '@two', 100), 620, 50)); v.move('p9b', m, v.drop(Bb, L(2, '@six', 100), 620, 40)); }; go[4] = function (m) { rest(4); v.move('p9c', m, v.drop(Cc, L(4, '@first', 100))); };
     return { s: s, dy: 0, go: go };
   };
 })();

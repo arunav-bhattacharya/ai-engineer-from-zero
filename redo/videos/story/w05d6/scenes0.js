@@ -1,50 +1,31 @@
-/* Step 1, the opening, in the studio look: the late fee on the help page changes, and the cabinet with the copy of the bot does not. A drawer opens, the old fee comes out, turns to clay and lands in the reply. */
+/* Step 1, the opening in three parts: a customer at his car, the phone, and behind the scene the help page and the cabinet of the bot. First the phone shows the help page: its late fee changes from 30 to 25 dollars. Then the customer asks the bot. The bot does not read the page: a card comes out of its cabinet, its own copy, and this card still says 30 dollars.
+   At the title the page goes as small pieces into the drawers, and the card gets the new fee too. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, W = 316, H = 384;
-  var CUSTOMER = { pose: 'phone', top: '#A0705F', topD: '#845848', hair: '#33261F', long: 1, skin: '#C6946F', skinD: '#AC7B58', wears: 'jumper', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var A0 = { x: 1040, y: 330, z: -200, ry: -58, rx: -6 }, A = { x: 1010, y: 330, ry: -30, rx: -6 }, P0 = { x: 560, y: 316, z: 40, ry: 20, rx: -4, s: 1.2 }, P1 = { x: 560, y: 316, z: 40, ry: 12, rx: -4, s: 1.2 }, PS = { x: 778, y: 152, z: 0, ry: 12, rx: -4, s: .62 };
-  var thing = function (id, s) { return '<div class="a d3" id="' + id + '" style="left:0;top:0;width:0;height:0">' + s + '</div>'; };
-  var word = function (id, q, z, c, w) { return '<div class="a d3"' + (id ? ' id="' + id + '"' : '') + ' style="left:0;top:0;width:0;height:0"><div class="a t" style="left:' + -w / 2 + 'px;top:' + -z * .6 + 'px;width:' + w + 'px;text-align:center;font-size:' + z + 'px;font-weight:750;letter-spacing:-.03em;color:' + c + ';white-space:nowrap">' + q + '</div></div>'; };
-  var line = function (y, w) { return '<div class="a" style="left:-110px;top:' + y + 'px;width:' + w + 'px;height:9px;border-radius:5px;background:#DDE5F2;transform:translateZ(2px)"></div>'; };
-  // a thin line at the edge: a white front on a white page needs it
-  var rim = function (w, h, r) { return '<div class="a" style="left:' + -w / 2 + 'px;top:' + -h / 2 + 'px;width:' + w + 'px;height:' + h + 'px;border-radius:' + r + 'px;box-shadow:inset 0 0 0 2.5px #B4C4DF;transform:translateZ(1px)"></div>'; };
-  // the help page: a thick white sheet with the fee in large letters
-  var page = function () { return thing('c1g', t.solid('', '', 280, 340, 'white', { d: 24, r: 26 }) + rim(280, 340, 26) + '<div class="a t" style="left:-110px;top:-140px;width:220px;font-size:29px;font-weight:700;color:#1B2438;transform:translateZ(2px)">Late fee</div>' + line(-78, 220) + line(-56, 180) + word('c1o', '$30', 76, '#1F3F7A', 260) + word('c1n', '$25', 76, '#2F6FE0', 260) + line(92, 220) + line(114, 200) + line(136, 130)); };
-  var C = [], i; for (i = 0; i < 9; i++) C.push({ x: -96 + i % 3 * 96, y: -62 + Math.floor(i / 3) * 104, z: 10 });
-  var cabinet = function () { return t.solid('c1w', '', W, H, 'slate', { d: 168, r: 34 }) + word('c1t', 'The bot’s copy', 27, '#1B2438', 300) + C.map(function (q, j) { return t.solid('c1k' + j, '<span style="display:block;width:30px;height:8px;border-radius:4px;background:#7F97C2"></span>', 84, 90, 'sky', { d: j === 4 ? 84 : 10, r: 14, fs: 20 }); }).join(''); };
+  var k = KIT, S = k.S, t = k.studio, NO = { o: 0 }, sc, DR = ['Cards', 'Bills', 'Fees'], PH = 222, DW = 120, DG = 16;
+  // the help page in the phone, before the chat
+  var body = function (b, T) {
+    var x = b.x, y = b.y + 6, w = b.w, H = 320, price = function (id, s, f, c) { return T.g(id, T.svg(T.box(x + 20, y + 132, w - 40, 96, 14, f, 1.3)) + T.row(x + 20, y + 132, 96, s, 58, { b: 2, c: c, w: w - 40, al: 'center' })); };
+    return T.g('hp', T.svg(T.box(x, y, w, H, 16, '#F3F6FB', 1.3)) + T.t(x + 20, y + 20, 'Your help page', 21, { c: T.MUT }) + T.t(x + 20, y + 62, 'Late fee', 36, { b: 2 }) + price('hp0', '$30', '#FFFFFF', '#17233F') + price('hp1', '$25', '#CFE8DF', '#17233F') + T.g('hpn', T.svg(T.tick(x + 34, y + 272, 13)) + T.row(x + 58, y + 252, 40, 'New today', 23, { b: 1, c: '#2F7D55' })));
+  };
+  var panel = function (B, T) {
+    var x = B.x + 30, w = B.w - 60, y = B.y + 126, pw = 188, X2 = x + w - pw, V = y + PH + 20, lay = function (id, s) { return '<div class="a" id="' + T.id(id) + '" style="inset:0">' + s + '</div>'; };
+    var num = function (id, X, s, c) { return lay(id, T.row(X, y + 98, 84, s, 54, { b: 2, c: c, w: pw, al: 'center' })); };
+    return T.top('h1', '', 'Your page and a copy') + T.top('h2', '', 'The copy is old', T.CLAY) + T.top('h3', '', 'The copy is up to date')
+      + T.g('pg', T.svg(T.box(x, y, pw, PH, 14, '#CFE8DF', 1.4)) + T.t(x + 18, y + 14, 'Your page', 21, { c: T.MUT }) + T.t(x + 18, y + 48, 'Late fee', 30, { b: 2 }) + num('pn', x, '$25', '#17233F')) + T.g('nr', T.svg(T.cross(x + 31, y + PH - 32, 12)) + T.row(x + 52, y + PH - 50, 36, 'Not read', 22, { b: 1, c: T.CLAY }))
+      + T.g('cd', lay('c0', T.svg(T.box(X2, y, pw, PH, 14, '#F3F6FB', 1.4))) + lay('c1', T.svg(T.box(X2, y, pw, PH, 14, '#F6D5CB', 1.4))) + lay('c2', T.svg(T.box(X2, y, pw, PH, 14, '#CFE8DF', 1.4))) + T.t(X2 + 18, y + 14, 'The card', 21, { c: T.MUT }) + T.t(X2 + 18, y + 48, 'Late fee', 30, { b: 2 }) + num('n0', X2, '$30', T.CLAY) + num('n1', X2, '$25', '#17233F'))
+      + T.svg(T.box(x, V, w, 242, 16, '#C6D9F6', 1.5)) + T.row(x + 18, V + 12, 44, 'The copy of the bot', 25, { b: 1 })
+      + DR.map(function (q, i) { var X = x + 10 + i * (DW + 6); return T.svg(T.box(X, V + 72, DW, 152, 12, '#F3F6FB', 1.3)) + (i === 2 ? lay('dr', T.svg(T.box(X, V + 72, DW, 152, 12, '#FFFFFF', 3, T.BLUE))) : '') + T.row(X, V + 88, 44, q, 25, { b: 1, w: DW, al: 'center' }) + T.svg(T.box(X + 36, V + 176, DW - 72, 12, 6, T.INK, 0)); }).join('')
+      + DR.map(function (q, i) { var X = x + 10 + i * (DW + 6) + 34; return T.g('s' + i, T.svg(T.box(X, V + 100, 52, 64, 8, '#FFFFFF', 1.3) + [16, 28, 40].map(function (v) { return T.box(X + 10, V + 100 + v, v === 28 ? 22 : 32, 5, 2.5, '#A9BBD8', 0); }).join('')), X + 26, V + 132); }).join('');
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu6-car', clean: 1, tag: 'Customer', app: 'Bill app', sad: [4, '@no'], three: [3, '@the'], off: [5, '@index'], ray: [1, '@this'], body: body, panel: panel,
+    chat: [{ me: ['How much is', 'the late fee?'], on: [2, '@how'] }, { from: 'Help bot', it: ['The late fee', 'is $30.'], think: [2, '@late'], on: [4, '@thirty'] }, { bad: 'Old fee', on: [4, '@no'] }] });
+  sc.play('hp', {}, [[2, '@how', { y: -10, o: 0 }, 260, 420]]); sc.play('hp0', {}, [[1, '@twenty', { y: 18, o: 0 }, 260, 150]]); sc.play('hp1', { y: -18, o: 0 }, [[1, '@twenty', { y: 0, o: 1 }, 320, 0]]); sc.play('hpn', { in: 1 }, [[1, '@five', {}, 300, -200]]);
+  sc.play('h1', {}, [[3, '@old', NO, 200, 100]]); sc.play('h2', NO, [[3, '@old', { o: 1 }, 300, -150], [6, '@keep', NO, 200, 100]]); sc.play('h3', NO, [[6, '@keep', { o: 1 }, 300, -150]]);
+  sc.play('pg', {}, []); sc.play('nr', NO, [[3, '@page', { o: 1 }, 300], [6, '@build', NO, 240]]); sc.fade('pn', 1, []);
+  sc.play('cd', { y: PH + 28 }, [[3, '@own', { y: 0 }, 760, 200]]); sc.fade('dr', 0, [[3, '@looks', 1, 260]]);
+  sc.fade('c0', 1, []); sc.fade('c1', 0, [[3, '@old', 1, 320, -50]]); sc.fade('c2', 0, [[6, '@keep', 1, 360, -100]]); sc.fade('n0', 1, [[6, '@keep', 0, 200, 0]]); sc.fade('n1', 0, [[6, '@keep', 1, 300, -220]]);
+  DR.forEach(function (q, i) { var F = { x: 68 - 34 - i * (DW + 6), y: -250 + 10 }; sc.play('s' + i, Object.assign({ o: 0 }, F), [[5, '@pages', Object.assign({}, F, { o: 1 }), 160, 100 - i * 260], [5, '@cut', { x: 0, y: 0 }, 620, 150 - i * 260], [5, '@program', { x: 0, y: 26, s: .7, o: 0 }, 260, 200 - i * 120]]); });
   S[1] = function () {
-    var s = t.light(), FEE = { fs: 40, h: 74, w: 128, r: 20, d: 11, pad: 20 };
-    s += t.person('c1p', CUSTOMER, { on: 2, off: 5, wait: 0 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 4, off: 5, wait: '@error' }, HERE) + t.tag(96, 604, 'Customer', '', { on: 2, off: 5, wait: '@customer' });
-    s += t.says(296, 40, ['How much is', 'the late fee?'], { on: 2, off: 5, wait: '@much' }, { size: 28, tail: 34 });
-    s += t.sheet(362, 190, 300, 206, 'Help bot', { on: 2, off: 5, wait: '@fee' }) + t.words(394, 256, 32, ['The late fee is'], { on: 4, off: 5, wait: 0 });
-    s += t.scene(t.caustic('c1f', 560, 96) + cabinet() + page() + t.card('c1a', '$30', Object.assign({ kind: 'me' }, FEE)) + t.card('c1h', '$30', Object.assign({ kind: 'hot' }, FEE)), { on: 0 }, 'c1c');
-    s += t.typing('c1d', 396, 296, { on: 2, off: 4, wait: '@late' });
-    s += t.sure(586, 206, { on: 4, off: 5, wait: '@sure' }) + t.stamp(566, 350, 'Old fee', { on: 4, off: 5, wait: '@error' }, -4) + t.log(392, 432, 'bot.log: 0 errors', { on: 4, off: 5, wait: '@error+400' });
-    s += t.name(84, 84, ['The index'], ['Your pages, cut into pieces', 'that a program can search'], { on: 5, wait: '@index' }, '@cut', 116);
-    s += t.promise(92, 424, [['Build it', '@build'], ['Search it', '@search'], ['Keep it up to date', '@keep']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], foot = function (P) { return { x: P.x, y: P.y + 226, z: -300, s: 1.2 }; }, CP = { x: 0, y: 14, z: 3 }, tiny = function (P) { return Object.assign({}, P, { s: .001 }); };
-    var OPEN = 84, IN = t.on(A, Object.assign({}, C[4], { z: 54, y: C[4].y - 30 })), UP = t.on(A, { x: C[4].x, y: C[4].y - 74, z: 96 }), R = { x: 470, y: 340, z: 60, rz: -3 }, F = { x: 860, y: 560, z: 120, ry: -14, rz: -6, s: 1.16 };
-    function cab(P, o, mv, at) { t.move('c1w', false, [[0, P]]); t.move('c1t', false, [[0, t.on(P, { x: 0, y: -148, z: 3 })]]); C.forEach(function (q, j) { t.move('c1k' + j, false, [[0, t.on(P, j === 4 && o ? Object.assign({}, q, { z: OPEN }) : q)]]); }); }
-    // n: 1 = the page has the new fee; o: the drawer is open; h: the place of the old fee
-    function rest(P, G, n, o, h) { cab(P, o); t.move('c1f', false, [[0, foot(P)]]); t.move('c1g', false, [[0, G]]); t.move('c1o', false, [n ? hide : [0, CP]]); t.move('c1n', false, [n ? [0, CP] : hide]); t.move('c1a', false, [hide]); t.move('c1h', false, [h ? [0, h] : hide]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, P0, 0, 0); },
-      1: function (mv) {
-        rest(A, P1, 1, 0); if (!mv) return; var a = Math.max(L(1, '@twenty', 100), 1500);
-        t.move('c1w', true, [[0, A0, t.OUT], [1600, A]]); t.move('c1t', true, [[0, t.on(A0, { x: 0, y: -148, z: 3 }), t.OUT], [1600, t.on(A, { x: 0, y: -148, z: 3 })]]); C.forEach(function (q, j) { t.move('c1k' + j, true, [[0, t.on(A0, q), t.OUT], [1600, t.on(A, q)]]); }); t.move('c1f', true, [[0, foot(A0), t.OUT], [1600, foot(A)]]);
-        t.move('c1g', true, [[0, P0, t.OUT], [1500, P1]]); t.move('c1o', true, [[0, CP], [a, CP, t.IN], [a + 260, tiny(CP)]]); t.move('c1n', true, [[0, tiny(CP)], [a + 240, tiny(CP), t.OUT], [a + 460, Object.assign({}, CP, { s: 1.16 }), t.IO], [a + 760, CP]]);
-        t.sway('c1c', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.6, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); });
-      },
-      2: function (mv) { rest(A, PS, 1, 0); t.move('c1g', mv, [[0, P1, t.IO], [800, PS]]); if (mv) t.dots('c1d', mv, L(2, '@late', 0) * k.RATE, 2600); },
-      3: function (mv) {
-        rest(A, PS, 1, 1, UP); var a = L(3, '@looks', 200), b = Math.max(L(3, '@old', 200), a + 700), q = C[4], up = [[0, tiny(IN)], [b, tiny(IN), t.OUT], [b + 260, IN, t.IO], [b + 760, UP], [b + 900, UP]];
-        t.move('c1k4', mv, [[0, t.on(A, q)], [a, t.on(A, q), t.IO], [a + 620, t.on(A, Object.assign({}, q, { z: OPEN }))]]);
-        // the fee comes out of the drawer in blue, and it turns to clay above it
-        if (mv) { t.move('c1a', true, up.slice(0, 4).concat([[b + 761, tiny(UP)]])); t.move('c1h', true, [[0, tiny(UP)], [b + 759, tiny(UP)], [b + 760, UP], [b + 900, UP]]); }
-      },
-      4: function (mv) { rest(A, PS, 1, 1, R); var a = L(4, '@says', 300); t.move('c1h', mv, [[0, UP], [a, UP, t.IO], [a + 520, { x: 740, y: 262, z: 170, ry: -8, rz: 3 }, t.IO], [a + 1050, R]]); },
-      5: function (mv) { rest(A, PS, 1, 1, F); t.move('c1h', mv, [[0, R, t.IO], [900, F]]); },
-      6: function (mv) { rest(A, PS, 1, 1, F); var a = L(6, '@keep', 0); t.move('c1h', mv, [[0, F], [a, F, t.IO], [a + 320, Object.assign({}, F, { y: F.y - 26, rz: 3 }), t.IO], [a + 800, F]]); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['The index'], ['Your pages, cut into pieces', 'that a program can search'], { on: 5, wait: '@index+600' }, '@cut', 104) + t.promise(92, 400, [['Build it', '@build'], ['Search it', '@search'], ['Keep it up to date', '@keep']], 6) };
   };
 })();

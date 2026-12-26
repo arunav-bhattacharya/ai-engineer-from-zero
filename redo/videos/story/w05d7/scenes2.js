@@ -23,7 +23,7 @@
     s += t.duo(740, 118, 444, 'A model writes a number', 'Like each other word', { on: 2, now: ['2@model'], wait: '@model' }, EDGE, 0, { on: 2, wait: '@same' }) + t.duo(740, 236, 444, 'It can name chunk 7', 'You sent only four', { on: 3, now: ['3@seven'], wait: '@seven' }, BAD, 0, { on: 3, wait: '@sent' }) + t.duo(740, 354, 444, 'Print from your list', 'Never from the answer', { on: 5, now: ['5@print'], wait: '@print' }, GREEN, 0, { on: 5, wait: '@never' });
     s += w.ide(X, 540, W, 88, 'check_cites.py', { on: 6, now: ['6@list'], wait: 0 }) + w.src(X + 12, 604, W - 24, 1, 'made_up = [n ' + C.k('for') + ' n ' + C.k('in') + ' cited ' + C.k('if') + ' ' + C.k('not') + ' ' + C.n('1') + ' &lt;= n &lt;= ' + C.f('len') + '(hits)]', { on: 6, now: ['6@number', '6@warning'], wait: '@number' });
     var dive = function () { var a = L(6, '@number', 0); return [[0, N7], [a, N7, v.IO], [a + 600, top]]; };
-    return { s: s, go: t.act(6, [{ id: 'g10w', at: function (n) { return n > 3 && P; }, m: { 4: function () { return v.drop(P, L(4, '@code', 0), 700, 120); } } }].concat([0, 1, 2, 3].map(function (i) { return { id: 'g10b' + (i + 1), at: function (n) { return n > 3 && at(i); }, m: { 4: function () { return v.drop(at(i), L(4, '@sent', 0) + i * 190, 600, 140); }, 5: function () { var q = at(i), a = L(5, '@sources', 0) + i * 120; return [[0, q], [a, q, v.IO], [a + 240, mix(q, { y: q.y - 16, z: q.z + 34 }), v.IO], [a + 600, q]]; } } }; })).concat([
+    return { s: s, go: t.act(6, [{ id: 'g10w', at: function (n) { return n > 3 && P; }, m: { 4: function () { return v.slide(P, L(4, '@code', 0), 700, -200); } } }].concat([0, 1, 2, 3].map(function (i) { return { id: 'g10b' + (i + 1), at: function (n) { return n > 3 && at(i); }, m: { 4: function () { return v.drop(at(i), L(4, '@sent', 0) + i * 190, 560, 36); }, 5: function () { var q = at(i), a = L(5, '@sources', 0) + i * 120; return [[0, q], [a, q, v.IO], [a + 240, mix(q, { y: q.y - 16, z: q.z + 34 }), v.IO], [a + 600, q]]; } } }; })).concat([
       { id: 'g10n', at: function (n) { return n > 0 && N1; }, m: { 1: function () { return v.drop(N1, L(1, '@number', 0), 600, 90); } } },
       { id: 'g10s', at: function (n) { return n > 2 && n < 6 && N7; }, m: { 3: function () { return v.drop(N7, L(3, '@seven', 0), 600, 90); }, 6: function () { return dive().concat([[L(6, '@number', 0) + 640, mix(top, { o: 0 })]]); } } },
       { id: 'g10x', at: function (n) { return n > 5 && F7; }, m: { 6: function () { var a = L(6, '@number', 0) + 560; return t.comes(top, a, [[a + 700, F7, v.OUT], [a + 830, mix(F7, { y: F7.y - 10 }), v.IN], [a + 960, F7]]); } } }
@@ -32,12 +32,12 @@
 
   // step 11: the eight questions, and the last line of the terminal
   S[11] = function () {
-    var s = '', X = 96, W = 762, Y = 104, H = 46, R = 882, RW = 302, Q8 = [['When does AutoPay run?', 'autopay.md'], ['Can I pay … with another credit card?', 'payment-methods.md'], ['I paid at 9 pm … Is that late?', 'cutoff-times.md'], ['How much is the late fee?', 'late-fees.md'], ['Can I cancel a payment …?', 'scheduled-payments.md'], ['My payment bounced. …', 'failed-payments.md'], ['Someone … asked for my PIN. …', 'security.md'], ['Who won the 1998 football World Cup?', 'No page']];
-    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (54 + 8 * H + 8) + '" rx="12"/><path d="M' + X + ',' + (Y + 50) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(X + 24, Y + 34, 'A known question', B) + text(X + 456, Y + 34, 'Its page', B), KP({ on: 0, now: [] }));
-    s += Q8.map(function (q, i) { var y = Y + 54 + i * H + H / 2; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 20) + '" width="' + (W - 20) + '" height="40" rx="8"/>' + text(X + 24, y + 8, q[0]), KP({ on: 1, now: i === 7 ? ['3@world', '5@world'] : ['3@seven'], wait: L(1, '@test') + i * 140 })) + w.txt(X + 456, y + 8, q[1], { on: 2, wait: L(2, '@page') + i * 90 }, { c: 'k' }) + w.ok(X + W - 26, y, { on: 6, wait: L(6, '@all') + i * 90 }); }).join('');
-    s += t.duo(R, 104, RW, 'A real question misses', 'Its chunk scored too low', { on: 4, now: ['4@miss'], wait: '@miss' }, BAD, 0, { on: 4, wait: '@low' }) + t.duo(R, 222, RW, 'Football finds a page', 'The minimum is too low', { on: 5, now: ['5@cup'], wait: '@cup' }, BAD, 0, { on: 5, wait: '@minimum' });
+    var s = '', X = 96, W = 762, Y = 104, H = 46, R = 882, RW = 302, Q8 = [['When does AutoPay run?', 'autopay.md'], ['Can I pay … with another credit card?', 'payment-methods.md'], ['I paid at 9 pm … Is that late?', 'cutoff-times.md'], ['How much is the late fee?', 'late-fees.md'], ['Can I cancel a payment …?', 'scheduled-payments.md'], ['My payment bounced. …', 'failed-payments.md'], ['Someone … asked for my PIN. …', 'security.md'], ['Who won the 1998 World Cup?', 'No page']];
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (54 + 8 * H + 8) + '" rx="12"/><path d="M' + X + ',' + (Y + 50) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(X + 24, Y + 34, 'A known question', B) + text(X + 438, Y + 34, 'Its page', B), KP({ on: 0, now: [] }));
+    s += Q8.map(function (q, i) { var y = Y + 54 + i * H + H / 2; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 20) + '" width="' + (W - 20) + '" height="40" rx="8"/>' + text(X + 24, y + 8, q[0]), KP({ on: 1, now: i === 7 ? ['3@world', '5@world'] : ['3@seven'], wait: L(1, '@whole') + i * 140 })) + w.txt(X + 438, y + 8, q[1], { on: 2, wait: L(2, '@page') + i * 90 }, { c: 'k' }) + w.ok(X + W - 26, y, { on: 6, wait: L(6, '@all') + i * 90 }); }).join('');
+    s += t.duo(R, 104, RW, 'A real question misses', 'Its score is too low', { on: 4, now: ['4@miss'], wait: '@miss' }, BAD, 0, { on: 4, wait: '@low' }) + t.duo(R, 222, RW, 'Football finds a page', 'The minimum is too low', { on: 5, now: ['5@cup'], wait: '@cup' }, BAD, 0, { on: 5, wait: '@minimum' });
     s += w.term(R, 340, RW, 122, 'Terminal', { on: 6, now: ['6@run'], wait: 0 }) + w.cmd(R + 12, 420, RW - 24, '8/8 cases passed', { on: 6, now: ['6@pass'], wait: '@pass' });
-    s += t.duo(X, 545, 1088, 'A pass checks only the search', 'Read each answer too', { on: 7, now: ['7@pass'], wait: '@pass' }, NAVY, 0, { on: 7, wait: '@reads' });
+    s += t.duo(X, 550, 1088, 'A pass checks only the search', 'Read each answer too', { on: 7, now: ['7@pass'], wait: '@pass' }, NAVY, 0, { on: 7, wait: '@reads' });
     return { s: s, dy: -2 };
   };
 
@@ -56,7 +56,7 @@
     })(i);
     s += v.scene(html, { on: 0 }, 'g12', [2600, '50% 35%']) + part(label(0, 392, 'Cut, and no warning', null, { left: 420 }), { on: 5, now: ['5@cut', '5@warning'], wait: '@cut' });
     s += [['4 chunks', 'About 800 tokens', 'It fits', 3, '@four', '@eight', '@fit', GREEN], ['20 chunks', 'About 4,000 tokens', 'Too close to the limit', 4, '@twenty', '@thousand', '@limit', BAD]].map(function (r, i) { var y = 440 + i * 62; return part('<rect class="hl" x="90" y="' + (y - 4) + '" width="1100" height="64" rx="12"/><rect class="sheet" x="96" y="' + y + '" width="1088" height="56" rx="12"/>' + text(124, y + 36, r[0], B), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })) + w.txt(400, y + 36, r[1], { on: r[3], now: [r[3] + r[5]], wait: r[5] }) + w.txt(1156, y + 36, r[2], { on: r[3], wait: r[6] }, { a: 'end', s: i ? w.BAD.s : w.G.s }); }).join('');
-    s += t.duo(X, 570, 1088, 'Raise the limit of the server first', 'Then send more chunks', { on: 6, now: ['6@raise'], wait: '@raise' }, NAVY, 0, { on: 6, wait: '@send' });
+    s += t.duo(X, 576, 1088, 'Raise the limit of the server first', 'Then send more chunks', { on: 6, now: ['6@raise'], wait: '@raise' }, NAVY, 0, { on: 6, wait: '@send' });
     return { s: s, dy: -26, go: t.act(6, list) };
   };
 
@@ -67,8 +67,8 @@
       ['Is it one value of one customer?', 'The amount of a bill', 'Yes', 'Ask the database', 'No help page has it', 4, 5, '@amount', '@ask', '@page', NAVY],
       ['Only a few short pages?', 'They fit into one prompt', 'Yes', 'Send all of them', 'No search', 6, 7, '@short', '@put', '@search', GREEN]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
@@ -89,10 +89,10 @@
       ['Trust a passed search test alone', 'The answer can be wrong', 9, '@trust', '@wrong']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

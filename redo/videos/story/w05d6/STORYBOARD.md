@@ -22,28 +22,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The old fee in the copy |  | 34 s |
-| 2 | Seven pages, and no search |  | 32 s |
-| 3 | The list at the back of a book |  | 28 s |
-| 4 | The list is the index |  | 26 s |
-| 5 | Two programs, two moments |  | 22 s |
-| 6 | Cut a page into pieces |  | 34 s |
-| 7 | Turn a piece into numbers |  | 25 s |
-| 8 | Three files on the disk |  | 22 s |
-| 9 | One question, 27 scores |  | 25 s |
-| 10 | When no page fits |  | 33 s |
-| 11 | The same model for both |  | 31 s |
-| 12 | Two commands |  | 24 s |
-| 13 | The page changes |  | 24 s |
-| 14 | File, database, or no index? |  | 31 s |
-| 15 | Dos and don’ts |  | 49 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The old fee in the copy |  | 37 s |
+| 2 | Seven pages, and no search |  | 35 s |
+| 3 | The list at the back of a book |  | 30 s |
+| 4 | The list is the index |  | 29 s |
+| 5 | Two programs, two moments |  | 24 s |
+| 6 | Cut a page into pieces |  | 36 s |
+| 7 | Turn a piece into numbers |  | 28 s |
+| 8 | Three files on the disk |  | 24 s |
+| 9 | One question, 27 scores |  | 27 s |
+| 10 | When no page fits |  | 36 s |
+| 11 | The same model for both |  | 34 s |
+| 12 | Two commands |  | 25 s |
+| 13 | The page changes |  | 26 s |
+| 14 | File, database, or no index? |  | 34 s |
+| 15 | Dos and don’ts |  | 53 s |
+| 16 | The whole picture, and your turn |  | 34 s |
 
-Total: about 7:52.
+Total: about 8:33.
 
 ### 1. The old fee in the copy
 
-**Picture:** A customer with a phone. At the right a cabinet with many small drawers, the copy of the bot. On the help page the fee changes, but the drawer opens and shows the old fee in clay. Then the name of the topic.
+**Picture:** A customer at his car, and a low cabinet with three drawers, the copy of the bot. On the cabinet stands the help page, and its late fee changes from 30 to 25 dollars. But the bot opens a drawer, and the card in it still says 30 dollars, in clay. Then the name of the topic, and the card gets the new fee too.
 
 1. This morning, you changed the late fee on your help page from thirty to twenty-five dollars.
 2. Now a customer asks the help bot of your app: how much is the late fee?

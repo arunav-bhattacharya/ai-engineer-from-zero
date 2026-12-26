@@ -1,277 +1,277 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.054
+00:00:00.800 --> 00:00:06.617
 This morning, you changed the late fee on your help page from thirty to twenty-five dollars.
 
-00:00:06.754 --> 00:00:10.923
+00:00:07.317 --> 00:00:11.943
 Now a customer asks the help bot of your app: how much is the late fee?
 
-00:00:11.623 --> 00:00:16.718
+00:00:12.643 --> 00:00:18.289
 The bot does not read your page. It looks into its own copy, and this copy has the old fee.
 
-00:00:17.418 --> 00:00:21.768
+00:00:18.989 --> 00:00:23.803
 So it says thirty dollars. It sounds sure, and no error comes.
 
-00:00:22.468 --> 00:00:27.316
+00:00:24.503 --> 00:00:29.868
 This copy is the index: your pages, cut into pieces that a program can search by meaning.
 
-00:00:28.016 --> 00:00:32.248
+00:00:30.568 --> 00:00:35.247
 In this video, you build such an index, you search it, and you keep it up to date.
 
-00:00:34.448 --> 00:00:38.284
+00:00:37.447 --> 00:00:41.700
 Daniel is a developer, and he builds the help bot for a bill app.
 
-00:00:38.984 --> 00:00:42.017
+00:00:42.400 --> 00:00:45.758
 The bot has seven short help pages in a folder.
 
-00:00:42.717 --> 00:00:47.736
+00:00:46.458 --> 00:00:52.023
 A customer asks: can you waive my late fee? To waive a fee means to cancel it.
 
-00:00:48.436 --> 00:00:52.764
+00:00:52.723 --> 00:00:57.519
 Daniel searches the folder for the words waive my late fee, and nothing comes back.
 
-00:00:53.464 --> 00:00:58.533
+00:00:58.219 --> 00:01:03.849
 But one page has the answer: you can ask us to waive one late fee every twelve months.
 
-00:00:59.233 --> 00:01:03.616
+00:01:04.549 --> 00:01:09.409
 The words are different, and the meaning is the same. So the bot must search by meaning.
 
-00:01:05.816 --> 00:01:10.494
+00:01:11.609 --> 00:01:16.787
 Daniel knows a good search from a thick book at home. One evening, he has a cough.
 
-00:01:11.194 --> 00:01:15.706
+00:01:17.487 --> 00:01:22.498
 He does not read six hundred pages. He opens the list at the back of the book.
 
-00:01:16.406 --> 00:01:19.753
+00:01:23.198 --> 00:01:26.908
 The list says: cough, page two hundred and twelve.
 
-00:01:20.453 --> 00:01:25.337
+00:01:27.608 --> 00:01:33.026
 Somebody made this list before he needed it. So he has the right lines in a moment.
 
-00:01:26.037 --> 00:01:30.889
+00:01:33.726 --> 00:01:39.103
 But once, he used the list of an old edition, and it sent him to a page about burns.
 
-00:01:33.089 --> 00:01:38.010
+00:01:41.303 --> 00:01:46.739
 In the bot, the help pages are the book, and the index is the list at the back.
 
-00:01:38.710 --> 00:01:42.862
+00:01:47.439 --> 00:01:52.038
 The person who made the list is a program. It is called ingest.
 
-00:01:43.562 --> 00:01:47.140
+00:01:52.738 --> 00:01:56.708
 Daniel with his finger on the list is a second program: the search.
 
-00:01:47.840 --> 00:01:51.844
+00:01:57.408 --> 00:02:01.843
 One thing is different. The list matches words, and the bot matches meaning.
 
-00:01:52.544 --> 00:01:56.779
+00:02:02.543 --> 00:02:07.224
 And each change of a page is a new edition, so somebody must make the list again.
 
-00:01:58.979 --> 00:02:02.365
+00:02:09.424 --> 00:02:13.149
 So the work has two parts, at two different moments.
 
-00:02:03.065 --> 00:02:07.758
+00:02:13.849 --> 00:02:19.044
 Ingest runs before the first question. It reads all pages, and it takes some seconds.
 
-00:02:08.458 --> 00:02:10.874
+00:02:19.744 --> 00:02:22.397
 It writes the index into a folder on the disk.
 
-00:02:11.574 --> 00:02:14.444
+00:02:23.097 --> 00:02:26.260
 The search runs for each question, and it must be fast.
 
-00:02:15.144 --> 00:02:18.506
+00:02:26.960 --> 00:02:30.663
 It opens only the index, and never the pages. Remember this for later.
 
-00:02:20.706 --> 00:02:24.634
+00:02:32.863 --> 00:02:37.199
 What does ingest do with a page? Look at the page about late fees.
 
-00:02:25.334 --> 00:02:28.818
+00:02:37.899 --> 00:02:41.750
 It has four headings, and the text under each one is about one thing.
 
-00:02:29.518 --> 00:02:33.084
+00:02:42.450 --> 00:02:46.400
 So ingest cuts it there, and this page gives four pieces.
 
-00:02:33.784 --> 00:02:37.501
+00:02:47.100 --> 00:02:51.201
 Such a piece is called a chunk. The seven pages give twenty-seven chunks.
 
-00:02:38.201 --> 00:02:42.687
+00:02:51.901 --> 00:02:56.862
 One chunk says only: the late fee is thirty dollars. But which page is it from?
 
-00:02:43.387 --> 00:02:48.208
+00:02:57.562 --> 00:03:02.895
 So ingest puts the title of the page and the heading in front: late fees, fee amount.
 
-00:02:48.908 --> 00:02:51.452
+00:03:03.595 --> 00:03:06.418
 Now each chunk makes sense when it stands alone.
 
-00:02:53.652 --> 00:02:56.820
+00:03:08.618 --> 00:03:12.108
 A program cannot compare meaning, but it can compare numbers.
 
-00:02:57.520 --> 00:03:03.319
+00:03:12.808 --> 00:03:19.216
 So a small model turns each chunk into a long row of numbers. This row is called a vector.
 
-00:03:04.019 --> 00:03:07.423
+00:03:19.916 --> 00:03:23.662
 For the words late fee, our model gives seven hundred and sixty-eight numbers.
 
-00:03:08.123 --> 00:03:11.952
+00:03:24.362 --> 00:03:28.582
 Texts with a similar meaning get similar numbers. So the search only compares numbers.
 
-00:03:12.652 --> 00:03:16.604
+00:03:29.282 --> 00:03:33.649
 The lesson Embeddings explains these numbers. For the bot, you only need to save them.
 
-00:03:18.804 --> 00:03:21.527
+00:03:35.849 --> 00:03:38.837
 At the end, ingest saves three files.
 
-00:03:22.227 --> 00:03:25.348
+00:03:39.537 --> 00:03:42.972
 The first file has the vectors, one row for each chunk.
 
-00:03:26.048 --> 00:03:31.080
+00:03:43.672 --> 00:03:49.237
 The second file has the texts, in the same order. So row five belongs to text five.
 
-00:03:31.780 --> 00:03:35.549
+00:03:50.037 --> 00:03:54.188
 The third file has the settings: the name of the model, and the length of a vector.
 
-00:03:36.249 --> 00:03:38.347
+00:03:54.888 --> 00:03:57.196
 These three files together are the index.
 
-00:03:40.547 --> 00:03:43.609
+00:03:59.396 --> 00:04:02.771
 Now the customer asks again: can you waive my late fee?
 
-00:03:44.309 --> 00:03:47.299
+00:04:03.471 --> 00:04:06.760
 The same small model turns the question into a vector.
 
-00:03:47.999 --> 00:03:52.502
+00:04:07.460 --> 00:04:12.440
 The search compares it with all rows. Each chunk gets a score, and higher is better.
 
-00:03:53.202 --> 00:03:57.742
+00:04:13.140 --> 00:04:18.161
 The chunk with the answer is first, with 0.82. Its heading is courtesy waiver.
 
-00:03:58.442 --> 00:04:03.805
+00:04:18.861 --> 00:04:24.811
 The next chunk has only 0.68. The search returns the best four, with their text and their page.
 
-00:04:06.005 --> 00:04:09.914
+00:04:27.011 --> 00:04:31.346
 The search always finds a best chunk, also when no page has the answer.
 
-00:04:10.614 --> 00:04:15.448
+00:04:32.046 --> 00:04:37.399
 Daniel asks: how do I bake bread? The best chunk is about a bank account, with 0.52.
 
-00:04:16.148 --> 00:04:21.400
+00:04:38.099 --> 00:04:43.916
 So the search needs a minimum score. The first guess of Daniel is 0.5, and the bread gets through.
 
-00:04:22.100 --> 00:04:25.871
+00:04:44.616 --> 00:04:48.785
 A real question, is my password safe, gets 0.59.
 
-00:04:26.571 --> 00:04:32.062
+00:04:49.485 --> 00:04:55.544
 So he sets the minimum between the two, at 0.55. Below it, the bot must say: I do not know.
 
-00:04:32.762 --> 00:04:36.835
+00:04:56.244 --> 00:05:00.740
 Two questions are not enough. Ask ten that your pages answer, and ten that they do not.
 
-00:04:39.035 --> 00:04:43.127
+00:05:02.940 --> 00:05:07.445
 One mistake makes the index useless, and it can come with no error.
 
-00:04:43.827 --> 00:04:46.668
+00:05:08.145 --> 00:05:11.262
 Each model has its own way to turn meaning into numbers.
 
-00:04:47.368 --> 00:04:52.751
+00:05:11.962 --> 00:05:17.902
 Suppose that model A made the index, and model B turns the question into numbers.
 
-00:04:53.451 --> 00:04:57.471
+00:05:18.602 --> 00:05:23.020
 If the rows have the same length, the search still gives scores. But they mean nothing.
 
-00:04:58.171 --> 00:05:03.010
+00:05:23.720 --> 00:05:29.045
 So ingest writes the name of its model into the settings file, and the search reads it there.
 
-00:05:03.710 --> 00:05:07.803
+00:05:29.745 --> 00:05:34.258
 If the length is wrong, the search stops with a clear message: build the index again.
 
-00:05:10.003 --> 00:05:14.303
+00:05:36.458 --> 00:05:41.209
 Daniel now has two small Python files, and he runs them in the terminal.
 
-00:05:15.003 --> 00:05:19.361
+00:05:41.909 --> 00:05:46.726
 The first command builds the index: twenty-seven chunks, each with its row of numbers.
 
-00:05:20.061 --> 00:05:22.782
+00:05:47.426 --> 00:05:50.447
 The second command asks the question of the customer.
 
-00:05:23.482 --> 00:05:26.684
+00:05:51.147 --> 00:05:54.688
 Four lines come back, and the courtesy waiver is at the top.
 
-00:05:27.384 --> 00:05:30.875
+00:05:55.388 --> 00:05:59.256
 The bot does not write an answer yet. That is part two of this build.
 
-00:05:33.075 --> 00:05:36.549
+00:06:01.456 --> 00:06:05.306
 Then the company changes the late fee, and Daniel edits the page.
 
-00:05:37.249 --> 00:05:41.831
+00:06:06.006 --> 00:06:11.086
 He asks the bot, and it finds thirty dollars, the old fee, with a high score.
 
-00:05:42.531 --> 00:05:44.943
+00:06:11.786 --> 00:06:14.458
 You know the reason: the search never opens the pages.
 
-00:05:45.643 --> 00:05:49.125
+00:06:15.158 --> 00:06:18.996
 He runs ingest again, and now the bot finds twenty-five dollars.
 
-00:05:49.825 --> 00:05:54.544
+00:06:19.696 --> 00:06:24.918
 But people forget such a command. So GitHub runs it after each change of a help page.
 
-00:05:56.744 --> 00:05:59.930
+00:06:27.118 --> 00:06:30.645
 Do you always need an index? Ask three questions.
 
-00:06:00.630 --> 00:06:04.650
+00:06:31.345 --> 00:06:35.802
 Do all pages together fit into one prompt, and stay short? Then send them all.
 
-00:06:05.350 --> 00:06:09.090
+00:06:36.502 --> 00:06:40.642
 You pay for all that text at each question, but you need no search.
 
-00:06:09.790 --> 00:06:13.904
+00:06:41.342 --> 00:06:45.889
 Do you have some hundred pages, and one program? Then the three files are enough.
 
-00:06:14.604 --> 00:06:19.943
+00:06:46.589 --> 00:06:52.493
 Do many programs write at the same time, or do you have a million chunks? Then use a database.
 
-00:06:20.643 --> 00:06:25.384
+00:06:53.193 --> 00:06:58.440
 Then ingest writes to the database, and the search reads from it. The bot stays the same.
 
-00:06:27.584 --> 00:06:30.575
+00:07:00.640 --> 00:07:03.960
 Four things to do, and four things to leave out.
 
-00:06:31.275 --> 00:06:36.823
+00:07:04.660 --> 00:07:10.813
 Do look at the pages before you index them. An old copy in the folder gives an old answer.
 
-00:06:37.523 --> 00:06:42.742
+00:07:11.513 --> 00:07:17.307
 Do put the title and the heading into each chunk. Then it makes sense alone.
 
-00:06:43.442 --> 00:06:47.358
+00:07:18.007 --> 00:07:22.350
 Do save the name of the model with the index. The search needs the same one.
 
-00:06:48.058 --> 00:06:53.753
+00:07:23.050 --> 00:07:29.359
 Do build the index again after each change. It is a copy, and it does not know about your edit.
 
-00:06:54.453 --> 00:06:58.269
+00:07:30.059 --> 00:07:34.280
 Do not choose the minimum score by feeling. Measure it with your own questions.
 
-00:06:58.969 --> 00:07:03.154
+00:07:34.980 --> 00:07:39.623
 Do not trust a high score alone. The old fee had a high score too.
 
-00:07:03.854 --> 00:07:08.374
+00:07:40.323 --> 00:07:45.330
 Do not start with a database server. For a small folder, it only adds work.
 
-00:07:09.074 --> 00:07:13.239
+00:07:46.030 --> 00:07:50.646
 Do not cut a page in the middle of a sentence. Cut at a heading or a paragraph.
 
-00:07:15.439 --> 00:07:21.278
+00:07:52.846 --> 00:07:59.289
 Now the whole picture. Ingest cuts the pages into chunks, and turns each one into numbers.
 
-00:07:21.978 --> 00:07:25.206
+00:07:59.989 --> 00:08:03.543
 It saves the numbers, the texts and the name of the model.
 
-00:07:25.906 --> 00:07:29.914
+00:08:04.243 --> 00:08:08.661
 For each question, the search uses the same model, and returns the best chunks.
 
-00:07:30.614 --> 00:07:35.360
+00:08:09.361 --> 00:08:14.599
 And after each change of a page, ingest runs again. Then the customer hears the new fee.
 
-00:07:36.060 --> 00:07:40.208
+00:08:15.299 --> 00:08:19.871
 Now it is your turn. Take a folder of your own notes, and build its index.
 
-00:07:40.908 --> 00:07:44.182
+00:08:20.571 --> 00:08:24.183
 Then change one note, and ask for it. Do you get the old text?

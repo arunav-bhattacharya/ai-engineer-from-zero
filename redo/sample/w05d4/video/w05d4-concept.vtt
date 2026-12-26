@@ -1,310 +1,310 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.062
+00:00:00.800 --> 00:00:06.622
 A customer asks your market for a light wooden ladder. It has three hundred thousand offers.
 
-00:00:06.762 --> 00:00:11.026
+00:00:07.322 --> 00:00:12.045
 For this one question, the database reads all of them, one after the other.
 
-00:00:12.126 --> 00:00:17.327
+00:00:12.745 --> 00:00:18.494
 Many people ask at the same moment, so they wait in a line, and each new offer makes it longer.
 
-00:00:18.027 --> 00:00:23.246
+00:00:19.194 --> 00:00:24.975
 An index is a short way: it skips most offers. It is fast, but it can miss the best ladder.
 
-00:00:23.946 --> 00:00:29.122
+00:00:25.675 --> 00:00:31.407
 This is the work of a vector database: it stores meaning as numbers, and finds what is close.
 
-00:00:29.822 --> 00:00:34.604
+00:00:32.107 --> 00:00:37.412
 In this video, you make a slow search fast, you prove it, and you count what it misses.
 
-00:00:36.804 --> 00:00:40.392
+00:00:39.612 --> 00:00:43.598
 Peter is a developer, and he builds this market for used farm tools.
 
-00:00:41.092 --> 00:00:45.418
+00:00:44.298 --> 00:00:49.080
 This morning, an issue on GitHub says that the search gets slower each month.
 
-00:00:46.118 --> 00:00:50.323
+00:00:49.780 --> 00:00:54.432
 Peter opens the terminal of his database, Postgres, and asks for the plan of the query.
 
-00:00:51.023 --> 00:00:55.429
+00:00:55.132 --> 00:01:00.025
 A plan is a list of the steps that the database takes, with the time of each one.
 
-00:00:56.129 --> 00:01:01.333
+00:01:00.725 --> 00:01:06.498
 The slow step has the name sequential scan: Postgres reads the full table, row by row.
 
-00:01:03.532 --> 00:01:07.598
+00:01:08.698 --> 00:01:13.190
 Why does it read each row? Look at two offers and one question.
 
-00:01:08.298 --> 00:01:12.560
+00:01:13.890 --> 00:01:18.585
 A model turned each text into a list of numbers, and such a list is a vector.
 
-00:01:13.260 --> 00:01:17.582
+00:01:19.285 --> 00:01:24.062
 Real ones have hundreds of numbers. In this small example, each one has three.
 
-00:01:18.282 --> 00:01:23.140
+00:01:24.762 --> 00:01:30.129
 The numbers of the question and the wooden ladder are nearly the same, so the distance is small.
 
-00:01:23.840 --> 00:01:27.803
+00:01:30.829 --> 00:01:35.194
 The apple press has very different numbers, so its distance is large.
 
-00:01:28.503 --> 00:01:32.289
+00:01:35.894 --> 00:01:40.063
 The query sorts the rows by this distance and keeps the best ten.
 
-00:01:32.989 --> 00:01:35.016
+00:01:40.763 --> 00:01:42.999
 To sort them all, it must read them all.
 
-00:01:35.716 --> 00:01:39.060
+00:01:43.699 --> 00:01:47.383
 This way is exact search. It is slow, and it never misses.
 
-00:01:41.260 --> 00:01:43.661
+00:01:49.583 --> 00:01:52.245
 Peter knows a faster way from his own life.
 
-00:01:44.361 --> 00:01:48.656
+00:01:52.945 --> 00:01:57.695
 In the barn of his family stands an old apple press, and it does not turn any more.
 
-00:01:49.356 --> 00:01:54.402
+00:01:58.395 --> 00:02:04.003
 He can phone every workshop in the country. This finds the best person, but it takes months.
 
-00:01:55.102 --> 00:01:59.731
+00:02:04.703 --> 00:02:09.839
 So he asks one dealer, and the dealer names a woman who repairs old tractors.
 
-00:02:00.431 --> 00:02:04.855
+00:02:10.539 --> 00:02:15.432
 She names a man who repairs wine presses, and he names a man for apple presses.
 
-00:02:05.555 --> 00:02:09.579
+00:02:16.132 --> 00:02:20.585
 Each person knows only a few others, but each call brings Peter closer.
 
-00:02:11.779 --> 00:02:14.186
+00:02:22.785 --> 00:02:25.452
 After these four calls, his press turns again.
 
-00:02:14.886 --> 00:02:19.874
+00:02:26.152 --> 00:02:31.676
 Later, he meets an old man from the next village, who built such presses for thirty years.
 
-00:02:20.574 --> 00:02:24.125
+00:02:32.376 --> 00:02:36.309
 This man knows more than all the others, but nobody in the chain knew him.
 
-00:02:24.825 --> 00:02:30.706
+00:02:37.009 --> 00:02:43.528
 A database can search in the same way. Each offer is a person, and the question is the press.
 
-00:02:31.406 --> 00:02:37.103
+00:02:44.228 --> 00:02:50.548
 An index is the address book: it stores for each offer a few other offers that are close to it.
 
-00:02:37.803 --> 00:02:40.945
+00:02:51.248 --> 00:02:54.720
 And it has the same risk: the best one can stay out.
 
-00:02:43.145 --> 00:02:45.682
+00:02:56.920 --> 00:02:59.707
 Now follow one search in the index.
 
-00:02:46.382 --> 00:02:50.861
+00:03:00.407 --> 00:03:05.349
 It starts at one offer, a garden chair, and compares only the neighbors of this offer.
 
-00:02:51.561 --> 00:02:55.137
+00:03:06.049 --> 00:03:10.000
 The ladder of steel is closer to the question, so the search goes there.
 
-00:02:55.837 --> 00:02:59.239
+00:03:10.700 --> 00:03:14.444
 Its neighbors come next, and the wooden ladder is closer again.
 
-00:02:59.939 --> 00:03:03.162
+00:03:15.144 --> 00:03:18.697
 No neighbor of the wooden ladder is closer, so the search stops.
 
-00:03:03.862 --> 00:03:06.749
+00:03:19.397 --> 00:03:22.588
 It compared only nine offers, and it skipped all the others.
 
-00:03:08.949 --> 00:03:12.680
+00:03:24.788 --> 00:03:28.910
 With many offers, small steps from neighbor to neighbor take too long.
 
-00:03:13.380 --> 00:03:18.080
+00:03:29.610 --> 00:03:34.809
 So the index has layers. The top layer has only a few offers, and its links are long.
 
-00:03:18.780 --> 00:03:20.962
+00:03:35.509 --> 00:03:37.925
 There, one step goes from chairs to tools.
 
-00:03:21.662 --> 00:03:25.975
+00:03:38.625 --> 00:03:43.421
 Then the search goes down one layer, and the steps get smaller: from tools to ladders.
 
-00:03:26.675 --> 00:03:29.926
+00:03:44.121 --> 00:03:47.711
 The bottom layer has all offers, and here the search finds the closest one.
 
-00:03:30.626 --> 00:03:33.030
+00:03:48.411 --> 00:03:51.067
 This index has the name HNSW.
 
-00:03:33.730 --> 00:03:38.367
+00:03:51.767 --> 00:03:56.894
 In full: hierarchical navigable small world. So it is a net of neighbors, in layers.
 
-00:03:40.567 --> 00:03:44.355
+00:03:59.094 --> 00:04:03.272
 What happens if the best ladder has no link to the place where the search stops?
 
-00:03:45.055 --> 00:03:49.752
+00:04:03.972 --> 00:04:09.155
 The search sees only neighbors, and none of them is closer. So it stops, and it is sure.
 
-00:03:50.452 --> 00:03:54.048
+00:04:09.855 --> 00:04:13.818
 The best ladder stands at another place, and nobody looked there.
 
-00:03:54.748 --> 00:03:58.007
+00:04:14.518 --> 00:04:18.125
 The answer has ten good offers, and it looks complete.
 
-00:03:58.707 --> 00:04:03.741
+00:04:18.825 --> 00:04:24.388
 So this search is approximate: it comes near the exact answer, and often it is the same.
 
-00:04:05.941 --> 00:04:09.842
+00:04:26.588 --> 00:04:30.897
 The real index does one more thing, and it makes this risk smaller.
 
-00:04:10.542 --> 00:04:15.723
+00:04:31.597 --> 00:04:37.323
 It does not follow only one offer. It keeps a list of the best ones so far, the candidates.
 
-00:04:16.423 --> 00:04:20.473
+00:04:38.023 --> 00:04:42.486
 In Postgres, this list has forty places, if you do not change it.
 
-00:04:21.173 --> 00:04:25.893
+00:04:43.186 --> 00:04:48.401
 With more places, the search looks at more neighbors, so it finds more, and it takes more time.
 
-00:04:26.593 --> 00:04:29.959
+00:04:49.101 --> 00:04:52.830
 But how do you know if forty is enough? You must count.
 
-00:04:32.159 --> 00:04:37.464
+00:04:55.030 --> 00:05:00.911
 Now Peter repairs the search. He writes one command: create index, with the type HNSW.
 
-00:04:38.164 --> 00:04:41.389
+00:05:01.611 --> 00:05:05.172
 Postgres works for one minute, and then the index is ready.
 
-00:04:42.089 --> 00:04:44.470
+00:05:05.872 --> 00:05:08.496
 He runs the same query again and reads the plan.
 
-00:04:45.170 --> 00:04:48.460
+00:05:09.196 --> 00:05:12.848
 The slow step is gone. The plan now says index scan.
 
-00:04:49.160 --> 00:04:53.855
+00:05:13.548 --> 00:05:18.739
 Before, one question took about a tenth of a second. Now it is about fifty times faster.
 
-00:04:54.555 --> 00:04:56.297
+00:05:19.439 --> 00:05:21.374
 But fast is only one half of the job.
 
-00:04:58.497 --> 00:05:01.642
+00:05:23.574 --> 00:05:27.042
 Peter takes twenty questions and runs each one two times.
 
-00:05:02.342 --> 00:05:07.620
+00:05:27.742 --> 00:05:33.581
 First with exact search, and this gives him the true best ten. Then with the index.
 
-00:05:08.320 --> 00:05:13.385
+00:05:34.281 --> 00:05:39.888
 He counts how many of the true results the index also found. This share has the name recall.
 
-00:05:14.085 --> 00:05:16.949
+00:05:40.588 --> 00:05:43.746
 With forty candidates, it found one hundred ninety of two hundred.
 
-00:05:17.649 --> 00:05:22.625
+00:05:44.446 --> 00:05:49.944
 That looks good, but all ten misses are in one question. This customer got none of the best ten.
 
-00:05:23.325 --> 00:05:27.035
+00:05:50.644 --> 00:05:54.724
 With one hundred candidates, it found all two hundred, and it was still fast.
 
-00:05:27.735 --> 00:05:32.982
+00:05:55.424 --> 00:06:01.231
 So Peter sets one hundred with one line of code, and he writes both results into the pull request.
 
-00:05:35.182 --> 00:05:37.927
+00:06:03.431 --> 00:06:06.455
 Two mistakes make no error, so you must know them.
 
-00:05:38.627 --> 00:05:42.361
+00:06:07.155 --> 00:06:11.265
 The first one is the distance. Postgres can measure it in different ways.
 
-00:05:43.061 --> 00:05:45.634
+00:06:11.965 --> 00:06:14.786
 An index is made for one of these ways only.
 
-00:05:46.334 --> 00:05:50.528
+00:06:15.486 --> 00:06:20.109
 Peter made his for the cosine distance. In the query, it has the first sign here.
 
-00:05:51.228 --> 00:05:55.934
+00:06:20.809 --> 00:06:25.991
 A teammate writes another query with the second sign, for the straight distance.
 
-00:05:56.634 --> 00:06:01.668
+00:06:26.691 --> 00:06:32.249
 Postgres cannot use the index for it, so it reads the full table again, and tells nobody.
 
-00:06:02.368 --> 00:06:04.917
+00:06:32.949 --> 00:06:35.754
 So look at the plan after each change of the query.
 
-00:06:07.117 --> 00:06:08.558
+00:06:37.954 --> 00:06:39.529
 The second mistake is a filter.
 
-00:06:09.258 --> 00:06:14.750
+00:06:40.229 --> 00:06:46.300
 A customer wants only offers from one region. Only one offer in ten is from there.
 
-00:06:15.450 --> 00:06:20.294
+00:06:47.000 --> 00:06:52.356
 The index brings its forty candidates first, and then the filter takes out all other regions.
 
-00:06:20.994 --> 00:06:26.570
+00:06:53.056 --> 00:06:59.216
 About four offers are left, but the page has ten places. When we tested it, two to nine came back.
 
-00:06:27.270 --> 00:06:31.037
+00:06:59.916 --> 00:07:04.084
 A new version of the add-on goes on with the search until it has ten.
 
-00:06:31.737 --> 00:06:34.401
+00:07:04.784 --> 00:07:07.715
 So check your version, and count the rows that come back.
 
-00:06:36.601 --> 00:06:38.718
+00:07:09.915 --> 00:07:12.237
 You meet this search in many programs.
 
-00:06:39.418 --> 00:06:43.420
+00:07:12.937 --> 00:07:17.348
 A help bot uses it to find the right document, before the model writes an answer.
 
-00:06:44.120 --> 00:06:49.190
+00:07:18.048 --> 00:07:23.644
 A shop uses it for similar products, and a team uses it to find old tickets about the same bug.
 
-00:06:49.891 --> 00:06:53.120
+00:07:24.344 --> 00:07:27.898
 The vectors often stay in the database that the company already runs.
 
-00:06:53.820 --> 00:06:59.183
+00:07:28.598 --> 00:07:34.528
 Postgres needs a free add-on for it, with the name P G vector. Oracle has it built in.
 
-00:06:59.883 --> 00:07:05.071
+00:07:35.228 --> 00:07:40.961
 Other databases do only this job. The lesson Inside a vector database looks into one.
 
-00:07:07.271 --> 00:07:09.644
+00:07:43.161 --> 00:07:45.762
 Before you make an index, ask three questions.
 
-00:07:10.344 --> 00:07:15.569
+00:07:46.462 --> 00:07:52.231
 Do you have only some thousand texts? Exact search is fast enough, and it misses nothing.
 
-00:07:16.269 --> 00:07:21.368
+00:07:52.931 --> 00:07:58.563
 Does a filter leave only a few rows? Make a normal index on this filter, and search them exactly.
 
-00:07:22.068 --> 00:07:26.961
+00:07:59.263 --> 00:08:04.661
 Do you have many rows, and is the query slow? Then make the index, and count what it misses.
 
-00:07:29.161 --> 00:07:33.509
+00:08:06.861 --> 00:08:11.678
 Read the plan before and after, because no error tells you that the index is not used.
 
-00:07:34.209 --> 00:07:39.488
+00:08:12.378 --> 00:08:18.219
 Count the true results with your own questions, because a good number can hide a bad question.
 
-00:07:40.188 --> 00:07:45.292
+00:08:18.919 --> 00:08:24.570
 Use the same distance in the index and in the query, or the index does not help.
 
-00:07:45.992 --> 00:07:50.283
+00:08:25.270 --> 00:08:30.018
 Do not look only at the time, because a fast wrong answer is still wrong.
 
-00:07:50.983 --> 00:07:54.589
+00:08:30.718 --> 00:08:34.705
 Do not trust a short list. Count the rows after each filter.
 
-00:07:55.289 --> 00:07:59.501
+00:08:35.405 --> 00:08:40.070
 Do not move to a new database only for this. First try the one that you run.
 
-00:08:01.701 --> 00:08:03.550
+00:08:42.270 --> 00:08:44.314
 Look at the full trip one more time.
 
-00:08:04.250 --> 00:08:08.665
+00:08:45.014 --> 00:08:49.910
 A model turns the question into numbers, and the database looks for the closest ones.
 
-00:08:09.365 --> 00:08:14.571
+00:08:50.610 --> 00:08:56.379
 Exact search reads all rows. The index goes from neighbor to neighbor, and it can miss some.
 
-00:08:15.271 --> 00:08:17.739
+00:08:57.079 --> 00:08:59.811
 Now take five real questions of your own project.
 
-00:08:18.439 --> 00:08:21.296
+00:09:00.511 --> 00:09:03.684
 Run each one with exact search and with the index.
 
-00:08:21.996 --> 00:08:25.819
+00:09:04.384 --> 00:09:08.604
 Write down two numbers: the time, and the share that the index found.
 
-00:08:26.519 --> 00:08:30.135
+00:09:09.304 --> 00:09:13.300
 If the share is too low, raise the number of candidates, and measure again.

@@ -22,28 +22,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The delete that frees nothing |  | 40 s |
-| 2 | Grace looks at the size |  | 28 s |
-| 3 | The member book |  | 26 s |
-| 4 | Clean pages |  | 20 s |
-| 5 | The same in the database |  | 30 s |
-| 6 | Ten thousand rows |  | 30 s |
-| 7 | When the copy runs |  | 31 s |
-| 8 | The full job: count the dead rows |  | 33 s |
-| 9 | The full job: get the space back |  | 35 s |
-| 10 | A crash in the middle |  | 30 s |
-| 11 | How a search moves |  | 33 s |
-| 12 | How much RAM it needs |  | 34 s |
-| 13 | More than one computer |  | 25 s |
-| 14 | Which database do you need? |  | 27 s |
-| 15 | Dos and don’ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The delete that frees nothing |  | 43 s |
+| 2 | Grace looks at the size |  | 30 s |
+| 3 | The member book |  | 28 s |
+| 4 | Clean pages |  | 22 s |
+| 5 | The same in the database |  | 32 s |
+| 6 | Ten thousand rows |  | 32 s |
+| 7 | When the copy runs |  | 33 s |
+| 8 | The full job: count the dead rows |  | 36 s |
+| 9 | The full job: get the space back |  | 38 s |
+| 10 | A crash in the middle |  | 32 s |
+| 11 | How a search moves |  | 36 s |
+| 12 | How much RAM it needs |  | 37 s |
+| 13 | More than one computer |  | 27 s |
+| 14 | Which database do you need? |  | 29 s |
+| 15 | Dos and don’ts |  | 37 s |
+| 16 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:06.
+Total: about 8:48.
 
 ### 1. The delete that frees nothing
 
-**Picture:** Grace next to a tower of blocks on a scale: ten thousand texts, 84 MB. She deletes three thousand. The blocks lift, get a line, and fall back. The number stays. Then the changes add one more block, and the number turns to clay: 92 MB. Then the name of the topic.
+**Picture:** Grace at her desk, and the disk of the app as a round disk with twelve parts that turns below an arm. Ten parts are full, 84 MB. She deletes three: they get a cross and stay, and the number does not change. A correction gives one more cross and one new part, 92 MB. Then the disk is full, and a new text finds no place. Then the name, Vector database: the parts with a cross become free again.
 
 1. The disk of a search app is almost full, so Grace deletes three thousand old texts.
 2. The database says that it is done. But the disk has no more free space than before.

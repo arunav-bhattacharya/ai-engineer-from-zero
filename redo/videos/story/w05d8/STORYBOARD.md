@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right ticket is gone |  | 40 s |
-| 2 | Seventy-eight megabytes today |  | 34 s |
-| 3 | Small photos of flats |  | 22 s |
-| 4 | The second look |  | 21 s |
-| 5 | The same for an index |  | 30 s |
-| 6 | Why a vector is so large |  | 27 s |
-| 7 | One byte for each number |  | 33 s |
-| 8 | What does it cost? |  | 29 s |
-| 9 | One bit for each number |  | 32 s |
-| 10 | First the bits, then the full vectors |  | 32 s |
-| 11 | The full job: two changes in Postgres |  | 31 s |
-| 12 | The index grows |  | 34 s |
-| 13 | Numbers from a list |  | 32 s |
-| 14 | Fewer numbers |  | 31 s |
-| 15 | When do you shrink an index? |  | 28 s |
-| 16 | Dos and don’ts |  | 36 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 1 | The right ticket is gone |  | 43 s |
+| 2 | Seventy-eight megabytes today |  | 37 s |
+| 3 | Small photos of flats |  | 23 s |
+| 4 | The second look |  | 23 s |
+| 5 | The same for an index |  | 33 s |
+| 6 | Why a vector is so large |  | 29 s |
+| 7 | One byte for each number |  | 36 s |
+| 8 | What does it cost? |  | 31 s |
+| 9 | One bit for each number |  | 34 s |
+| 10 | First the bits, then the full vectors |  | 34 s |
+| 11 | The full job: two changes in Postgres |  | 33 s |
+| 12 | The index grows |  | 37 s |
+| 13 | Numbers from a list |  | 35 s |
+| 14 | Fewer numbers |  | 34 s |
+| 15 | When do you shrink an index? |  | 30 s |
+| 16 | Dos and don’ts |  | 39 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:39.
+Total: about 9:24.
 
 ### 1. The right ticket is gone
 
-**Picture:** Sam, a large blue block and a server of glass. The block does not fit. Pressed small it fits, but one result falls out of the list as clay. Then the name of the topic.
+**Picture:** Sam at his desk, and the search index as a row of five cards with fine bars, one card for a ticket. The case with the name Server, 16 GB, holds less than half of the row of 39 GB. The cards become narrow, with three thick bars, and all fit. But two of them look the same now: the question lands on the wrong one, in clay, and the bot says You paid one time. Then the name, Quantization: the two cards come out again in full detail, and the right one gets a tick.
 
 1. Sam wants his help bot to search all old support tickets: ten million pieces of text.
 2. The search index for them needs thirty-nine gigabytes of memory, but his server has only sixteen.

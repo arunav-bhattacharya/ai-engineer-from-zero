@@ -1,32 +1,34 @@
-/* Step 1, the opening, in the studio look: a customer asks about the code R03. Six texts stand on a track. The gate lets four through and closes in front of the right one. With the merged list, the right text goes over the others to place three.
-   The order of the texts is the real one of the test (20 texts, nomic-embed-text and BM25). */
+/* Step 1, the opening in three parts: a customer in her kitchen at night, the phone with the question about the code R03, and behind the scene the search. A help page explains the code. But the search by meaning gives it place six, and the bot reads only four texts, so the page stays outside.
+   At the title a second search, for words, finds the code, and one list from both brings the page into the first four. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, G = k.lane;
-  var CUSTOMER = { pose: 'phone', top: '#B07A54', topD: '#946241', hair: '#1F1B1A', cut: 'bun', skin: '#8F6750', skinD: '#7C5743', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var P0 = { x: 940, y: 400, z: -240, ry: -50, rx: 7 }, P1 = { x: 934, y: 428, z: -60, ry: -20, rx: 7, s: .92 }, P2 = { x: 924, y: 410, z: -60, ry: -20, rx: 7, s: .96 };
+  var k = KIT, S = k.S, t = k.studio, sc, MEAN = ['R08', 'R23', 'R11', 'R06', 'R05', 'R03'], WORDS = ['R06', 'R03'], ONE = ['R06', 'R08', 'R03', 'R23', 'R05', 'R11'], TW = 60, TP = 66, Y = [166, 334, 502];
+  var panel = function (B, T) {
+    var x = B.x + 30, w = 402, X = function (i) { return x + i * TP + (i > 3 ? 12 : 0); }, tile = function (id, i, y, s, f) { return T.bar(id, X(i), y, TW, 56, s, { fill: f || '#F3F6FB', z: 23, b: 1, mid: 1 }); };
+    var row = function (id, v, name, list, right, f) { return T.g(id, T.row(x, v, 34, name, 23, { b: 1 }) + list.map(function (q, i) { return tile(id + i, i, v + 42, q, q === 'R03' ? right : f); }).join('')); };
+    return T.top('h0', '', 'One help page explains it') + T.top('h1', '4', 'texts for the bot') + T.top('h2', '', 'The right page is outside', T.CLAY) + T.top('h3', '', 'One list from both')
+      + T.g('qs', T.svg(T.box(x, Y[0], w, 136, 13, '#F3F6FB', 1.3)) + T.t(x + 18, Y[0] + 14, 'The question', 22, { c: T.MUT }) + T.t(x + 18, Y[0] + 48, 'What does the code<br>R03 mean?', 27, { b: 1, lh: 1.3 })) + T.g('ln', T.svg('<path d="M' + (x + w / 2) + ' ' + (Y[0] + 136) + 'V' + (Y[2] - 6) + '" stroke="' + T.BLUE + '" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/>'))
+      + T.g('sm', T.row(x + w - 200, Y[0], 34, 'They look alike', 20.5, { c: T.CLAY, w: 200, al: 'right' }))
+      // the help page that explains the code
+      + T.g('pg', T.svg(T.box(x, Y[2], w, 136, 13, '#CFE8DF', 1.3)) + T.t(x + 18, Y[2] + 14, 'Help page R03', 26, { b: 1 }) + T.t(x + 18, Y[2] + 52, 'The bank found no account<br>with this number.', 22, { lh: 1.35 })) + T.g('pr', T.svg(T.box(x, Y[2], w, 136, 13, '#F6D5CB', 1.3) + T.cross(x + 32, Y[2] + 96, 13)) + T.t(x + 18, Y[2] + 14, 'Help page R03', 26, { b: 1 }) + T.row(x + 56, Y[2] + 78, 36, 'Nobody reads it', 23, { b: 1, c: T.CLAY }))
+      // the search by meaning; its place numbers
+      + row('m', Y[0], 'Search by meaning', MEAN, '#F3F6FB') + T.g('mr', T.bar('mq', X(5), Y[0] + 42, TW, 56, '', { fill: '#F6D5CB' }) + T.deco(T.row(X(5), Y[0] + 42, 56, 'R03', 23, { b: 1, w: TW, al: 'center' }))) + T.g('no', [1, 2, 3, 4, 5, 6].map(function (n, i) { return T.row(X(i), Y[0] + 102, 28, n, 21, { w: TW, al: 'center', c: T.MUT }); }).join(''))
+      // the four texts that the bot reads
+      + T.g('bx', T.svg(T.box(x - 8, Y[1] - 6, 4 * TP + 10, 124, 13, '#DCE5F2', 1.4)) + T.row(x + 4, Y[1], 34, 'The bot reads', 23, { b: 1 })) + [0, 1, 2, 3].map(function (i) { return tile('c' + i, i, Y[1] + 42, MEAN[i], '#C6D9F6'); }).join('')
+      + T.g('out', T.t(X(4) + 6, Y[1] + 34, 'Place 6:<br>outside', 23, { b: 1, c: T.CLAY, lh: 1.3 }))
+      + row('w', Y[1], 'Search for words', WORDS, '#CFE8DF') + T.g('wn', T.row(X(2) + 12, Y[1] + 42, 56, 'It finds the exact code', 21, { c: T.MUT }))
+      + T.g('o', T.svg(T.box(x - 8, Y[2] - 6, 4 * TP + 10, 146, 13, '#DCE5F2', 1.4)) + T.row(x + 4, Y[2] + 102, 32, 'The bot reads these four', 21) + T.row(x + 4, Y[2], 34, 'One list', 23, { b: 1 })) + ONE.map(function (q, i) { return tile('o' + i, i, Y[2] + 42, q, q === 'R03' ? '#CFE8DF' : '#F3F6FB'); }).join('');
+  };
+  sc = k.scr({ id: 'h1', pair: 'cu12-night', clean: 1, tag: 'Customer', app: 'Support bot', sad: [2, '@know'], three: [3, '@but'], off: [7, '@hybrid'], panel: panel,
+    chat: [{ me: ['My payment came', 'back with the', 'code R03. Why?'], on: [1, '@payment'] }, { from: 'Support bot', it: ['I do not know', 'this code.'], think: [1, '@why'], on: [2, '@know'] }, { bad: 'No help', on: [2, '@code'] }] });
+  sc.play('pg', { in: 1 }, [[3, '@pages', {}, 340], [5, '@outside', { o: 0 }, 160, 100]]); sc.play('pr', { o: 0 }, [[5, '@outside', { o: 1 }, 260, 0], [7, '@makes', { o: 0 }, 180, 300]]);
+  sc.play('qs', {}, [[4, '@pages', { o: 0 }, 160, 500]]); sc.play('ln', { in: 1 }, [[3, '@explains', {}, 300], [4, '@pages', { o: 0 }, 160, 500]]); sc.play('sm', { in: 1 }, [[6, '@meaning', {}, 300], [7, '@hybrid', { o: 0 }, 180]]);
+  sc.play('m', { in: 1 }, [[4, '@pages', {}, 340, 300]]); sc.play('no', { in: 1 }, [[4, '@search', {}, 300]]); sc.play('mr', { o: 0 }, [[5, '@six', { o: 1 }, 280], [7, '@words', { o: 0 }, 200]]);
+  sc.play('bx', { in: 1 }, [[4, '@search', {}, 320, -200], [7, '@hybrid', { o: 0 }, 180]]); [0, 1, 2, 3].forEach(function (i) { sc.play('c' + i, { y: Y[0] - Y[1], o: 0 }, [[4, '@four', { o: 1 }, 60, 200 - i * 170], [4, '@four', { y: 0 }, 460, 140 - i * 170], [7, '@hybrid', { o: 0 }, 180]]); });
+  sc.play('out', { in: 1 }, [[5, '@six', {}, 300], [7, '@hybrid', { o: 0 }, 180]]);
+  sc.play('w', { in: 1 }, [[7, '@words', {}, 320]]); sc.play('wn', { in: 1 }, [[7, '@words', {}, 300, -500]]); sc.play('o', { in: 1 }, [[7, '@makes', {}, 320, 0]]);
+  ONE.forEach(function (q, i) { var w = WORDS.indexOf(q), m = MEAN.indexOf(q), F = w >= 0 ? { x: (w - i) * TP - (i > 3 ? 12 : 0), y: Y[1] - Y[2] } : { x: (m - i) * TP + (m > 3 ? 12 : 0) - (i > 3 ? 12 : 0), y: Y[0] - Y[2] }; sc.play('o' + i, Object.assign({ o: 0 }, F), [[7, '@makes', { o: 1 }, 60, -200 - i * 130], [7, '@makes', { x: 0, y: 0 }, 560, -260 - i * 130]]); });
+  sc.play('h0', {}, [[4, '@four', { o: 0 }, 160, 200]]); sc.play('h1', { o: 0 }, [[4, '@four', { o: 1 }, 250], [5, '@outside', { o: 0 }, 160, 200]]); sc.play('h2', { o: 0 }, [[5, '@outside', { o: 1 }, 250], [7, '@hybrid', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[7, '@makes', { o: 1 }, 300]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('m1p', CUSTOMER, { on: 0, off: 7 }, HERE) + t.person('m1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 2, off: 7, wait: '@know' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 7, wait: '@customer' });
-    s += t.scene(G.html('m1'), { on: 0 }, 'm1m');
-    s += t.says(296, 40, ['My payment came back', 'with the code R03. Why?'], { on: 1, off: 7, wait: '@payment' }, { size: 28, tail: 34 });
-    s += t.sheet(356, 176, 284, 142, 'Support bot', { on: 2, off: 7, wait: '@says' }) + t.words(387, 232, 31, ['I do not know', 'this code'], { on: 2, off: 7, wait: '@know' }) + t.tag(900, 226, 'R03', 'No account found', { on: 3, off: '4@search', wait: '@explains' });
-    s += t.note(1034, 598, 'The model reads these four', { on: 4, off: 7, wait: '@four' }) + t.tag(628, 594, 'Place 6', '', { on: 5, off: 7, wait: '@six' });
-    s += t.name(84, 86, ['Hybrid', 'search'], ['Search for words and for meaning,', 'then make one list'], { on: 7, wait: '@hybrid' }, '@searches', 116);
-    s += t.promise(92, 478, [['Where each search is blind', '@blind'], ['How to merge two lists', '@merge'], ['How to do it in Postgres', '@database']], 8);
-    var foot = function (P) { return { x: P.x, y: P.y + 132, z: P.z - 100 }; };
-    function rest(P, list, dx, open, bad) { t.move('m1g', false, [[0, P]]); t.move('m1f', false, [[0, foot(P)]]); G.set('m1', list, dx, open); if (bad) { t.move('m1R03', false, [[0, G.gone]]); t.move('m1x', false, [[0, G.at(5)]]); } }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(P0, G.MEAN, -46, 1); },
-      1: function (mv) { rest(P1, G.MEAN, -46, 1); t.move('m1g', mv, [[0, P0, t.OUT], [1600, P1]]); t.move('m1f', mv, [[0, foot(P0), t.OUT], [1600, foot(P1)]]);
-        if (mv) ['m1p', 'm1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { rest(P1, G.MEAN, -46, 1); },
-      3: function (mv) { rest(P1, G.MEAN, -46, 1); var a = L(3, '@pages', 100), p = G.at(5, -46); t.move('m1R03', mv, [[0, p], [a, p, t.OUT], [a + 420, G.at(5, -46, 54), t.IO], [a + 1500, G.at(5, -46, 54), t.IN], [a + 1900, p]]); },
-      4: function (mv) { rest(P1, G.MEAN, 0, 0); if (!mv) return; var a = L(4, '@search', 0), g = L(4, '@four', 0); G.MEAN.forEach(function (q, i) { var p = G.at(i, -46); t.move('m1' + q, true, [[0, p], [a + i * 70, p, t.IO], [a + i * 70 + 800, G.at(i)]]); });
-        t.move('m1gate', true, [[0, G.gate(1)], [g, G.gate(1), t.IN], [g + 420, G.gate(0), t.OUT], [g + 520, Object.assign(G.gate(0), { y: -60 }), t.IN], [g + 620, G.gate(0)]]); },
-      5: function (mv) { rest(P1, G.MEAN, 0, 0, 1); if (!mv) return; var a = L(5, '@six', 150), p = G.at(5), up = G.at(5, 0, 46), hit = { x: -124, y: p.y - 150, z: -44, rz: 6 }, way = [[0, p], [a, p, t.OUT], [a + 380, up, t.IN], [a + 700, hit, t.OUT], [a + 1150, up, t.IN], [a + 1400, p]]; t.move('m1R03', true, way); t.tint('m1R03', 'm1x', way, a + 640, 240); },
-      6: function (mv) { rest(P1, G.MEAN, 0, 0, 1); var a = L(6, '@code', 0), p = G.at(5); t.move('m1x', mv, [[0, p], [a, p, t.OUT], [a + 260, G.at(5, 0, 22), t.IO], [a + 760, p]]); },
-      7: function (mv) { rest(P2, G.BOTH, 0, 0); if (!mv) return; t.move('m1g', true, [[0, P1], [330, P1, t.IO], [1300, P2]]); t.move('m1f', true, [[0, foot(P1)], [330, foot(P1), t.IO], [1300, foot(P2)]]); G.swap('m1', L(7, '@one', 300), 1500); },
-      8: function () { rest(P2, G.BOTH, 0, 0); }
-    } };
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['Hybrid', 'search'], ['Search for words and for meaning,', 'then make one list'], { on: 7, wait: '@hybrid+300' }, '@searches', 104) + t.promise(92, 462, [['Where each search is blind', '@blind'], ['How to merge two lists', '@merge'], ['How to do it in Postgres', '@database']], 8) };
   };
 })();

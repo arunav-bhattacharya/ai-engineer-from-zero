@@ -25,7 +25,7 @@
   // step 12: three weak pages come back, and the threshold stops them
   S[12] = function () {
     var s = '', tr = {}, PG = [['Cutoff', '0.49'], ['AutoPay', '0.48'], ['Lunch', '0.46']], at = function (i) { return { x: 700 + i * 158, y: 262, z: 0, rx: -10, ry: -10 }; }, F = function (i) { return { x: 716 + i * 156, y: 494 + (i % 2) * 12, z: 30, rx: -8, ry: -6, rz: [-7, 5, 9][i] }; }, WL = { x: 584, y: 246, z: 20, rx: -10, ry: -22 };
-    s += w.phone(96, 106, 240, { on: 0, now: ['1@bot'] }, { name: 'Help bot' }) + w.chat(96, 106, 240, [{ me: 1, t: ['What is the weather', 'in Paris?'], o: { on: 1, now: ['1@weather'], wait: '@asks' } }, { t: 'I do not know.', o: { on: 6, now: ['6@know'], wait: '@say' } }]);
+    s += w.phone(96, 106, 240, { on: 0, now: ['1@bot'] }, { name: 'Help bot' }) + w.chat(96, 106, 240, [{ me: 1, t: ['What is the', 'weather in Paris?'], o: { on: 1, now: ['1@weather'], wait: '@asks' } }, { t: 'I do not know.', o: { on: 6, now: ['6@know'], wait: '@say' } }]);
     s += v.scene(v.shade('t12s', 560, 44, .15) + PG.map(function (q, i) { return D.page('t12p' + i, q[0], q[1], D.WHITE, { w: 134, h: 136 }) + D.page('t12x' + i, q[0], q[1], v.BLOCK.slate, { w: 134, h: 136 }); }).join('') + D.blk('t12w', 22, 232, 120, v.BLOCK.blue, '', 11), { on: 0 }, 't12', [2600, '62% 40%']);
     s += w.txt(858, 140, 'No help page has the answer', { on: 2, off: '4@three', now: [], wait: '@answer' }, { a: 'middle', s: t.bold }) + w.txt(858, 140, 'Similarity of the best 3 pages', { on: 4, now: [], wait: '@three' }, { a: 'middle', s: t.bold });
     s += part(label(858, 262, 'How many pages come back?'), { on: 3, off: 4, now: ['3@many'], wait: '@many' });
