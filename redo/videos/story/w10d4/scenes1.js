@@ -21,10 +21,19 @@
     var s = '', R = { x: 330, y: 396, f: 1.5 }, c = f.at(R, -32, 20), z = f.at(R, -30, -42), q = f.at(R, 40, 22), X = 690, HX = X + 20;
     s += f.room('CopyShop', { on: 0 }, R) + f.thing('CopierPages', q, 1.5, { on: 0, off: '6@five', now: [] }, { pages: 'full' }) + f.thing('CopierPages', q, 1.5, { on: 6, now: ['6@safe'], wait: '@five' }, { pages: 'black' });
     s += f.man(f.CARL, c[0], c[1], 1.66, { on: 0, now: ['1@carl', '2@he', '3@he'] }, { pose: 'carry' }) + part(label(c[0], c[1] + 36, 'Carl'), { on: 0, now: ['1@carl'] }) + f.zoe(z[0], z[1], 1.66, { on: 5, now: ['5@zoe', '6@she'], wait: '@friend' }, { pose: 'stand' }) + part(label(z[0] - 6, z[1] - 196, 'Zoe'), { on: 5, now: ['5@zoe'], wait: '@friend' });
-    s += part(k.paper(X, 104, 494, 246, 'Carl: copies first', BAD), KP({ on: 0, now: [] })) + f.pages(HX, 176, 5, 82, 'full', { on: 2, now: ['2@copies', '4@number'], wait: '@five' }, .82) + w.txt(HX, 298, '5 landlords can read it', { on: 4, now: ['4@read'], wait: '@landlords' }, w.BAD) + w.txt(HX, 330, 'His own page is clean, but too late', { on: 3, now: ['3@page'], wait: '@covers' }, { c: 'k' });
-    s += part(k.draw('InkPen', X + 452, 240, 1.2, {}), KP({ on: 3, off: '5@pen', wait: '@pen' }));
-    s += part(k.paper(X, 372, 494, 246, 'Zoe: the pen first', GREEN), KP({ on: 5, now: [], wait: '@zoe' })) + part(k.draw('InkPen', X + 452, 508, 1.2, {}), KP({ on: 5, wait: '@pen' })) + f.pages(HX, 444, 5, 82, 'black', { on: 5, now: ['5@copies'], wait: '@five' }, .82) + w.txt(HX, 566, 'One line, five safe copies', { on: 6, now: ['6@one', '6@safe'], wait: '@one' }, w.G);
-    return { s: s };
+    // his own page stays with him; the five copies come out of the machine and go to the landlords; then the pen covers the number on his own page only
+    var Z = .82, PY = 219, OY = 312, i, EZ = 'cubic-bezier(.4,0,.2,1)', from = function (i) { return [556 + i * 14 - HX - i * 82, 508 - PY]; }, own = function (b, o) { return part(f.hl(HX, OY, 72 * Z, 92 * Z) + f.page(HX, OY, b, Z), KP(o)); }, P0 = [HX + 38, OY + 56], P1 = [X + 416, OY + 70], pen = function (x, y) { return [x - P1[0], y - P1[1]]; };
+    s += part(k.paper(X, 104, 494, 300, 'Carl: copies first', BAD), KP({ on: 0, now: [] }));
+    s += own('full', { on: 1, now: ['1@statement'], wait: '@bank' }) + own('black', { on: 3, now: ['3@account', '4@page'], wait: '@covers+300' }) + w.txt(HX + 78, OY + 34, 'His own page', { on: 1, wait: '@bank' }) + w.txt(HX + 78, OY + 66, 'Safe, but too late', { on: 4, wait: '@but' }, { c: 'k' });
+    for (i = 0; i < 5; i++) s += part('<g id="cp' + i + '">' + f.hl(HX + i * 82, PY, 72 * Z, 92 * Z, 1) + f.page(HX + i * 82, PY, 'full', Z) + '</g>', KP({ on: 2, now: ['4@number'], wait: L(2, '@five', 0) + i * 110 }));
+    s += w.txt(HX, 196, '5 landlords want to see it', { on: 1, off: '2@away', wait: '@landlords' });
+    s += w.txt(HX, 196, 'With 5 landlords', { on: 2, off: '4@landlords', wait: '@away' }) + w.txt(HX, 196, '5 landlords can read it', { on: 4, now: ['4@read'], wait: '@landlords' }, w.BAD);
+    s += part('<g id="pn">' + k.draw('InkPen', P1[0], P1[1], 1.1, {}) + '</g>', KP({ on: 3, off: '5@pen', wait: '@takes' }));
+    s += part(k.paper(X, 418, 494, 214, 'Zoe: the pen first', GREEN), KP({ on: 5, now: [], wait: '@zoe' })) + part(k.draw('InkPen', X + 414, 566, 1.2, {}), KP({ on: 5, wait: '@pen' })) + f.pages(HX, 490, 5, 82, 'black', { on: 5, now: ['5@copies'], wait: '@five' }, Z) + w.txt(HX, 604, 'One line, five safe copies', { on: 6, now: ['6@one', '6@safe'], wait: '@one' }, w.G);
+    return { s: s, go: {
+      2: function (mv) { for (var i = 0; i < 5; i++) { var a = L(2, '@sends', 0) + i * 70; k.fly('cp' + i, mv, [[0, from(i), 1], [a, from(i), 1, EZ], [a + 750, [0, 0], 1]]); } },
+      3: function (mv) { var h = pen(c[0] + 26, c[1] - 84), n = pen(P0[0] - 30, P0[1]), m = pen(P0[0], P0[1]), a = L(3, '@pen', 0), b = L(3, '@covers', 0); k.fly('pn', mv, [[0, h, 1], [a + 300, h, 1, EZ], [b - 50, n, 1], [b + 150, n, 1, EZ], [b + 750, m, 1], [b + 1100, m, 1, EZ], [b + 1700, [0, 0], 1]]); }
+    } };
   };
 
   // step 4: a table that fills row by row
@@ -80,7 +89,7 @@
     s += [['A card', CARD, 1, '@numbers', '@hide'], ['An order', '1234 5678 9012 3456', 3, '@order', '@sixteen']].map(function (q, i) { var x = i ? X2 : X; return part(k.paper(x, 104, W, 150, q[0], i ? NAVY : BAD), KP({ on: i ? 3 : 0, now: i ? ['3@order'] : ['1@numbers'], wait: i ? '@customer' : 0 })) + part('<text x="' + (x + 28) + '" y="214" style="font-size:34px;font-weight:650">' + q[1] + '</text>', KP({ on: q[2], now: [q[2] + q[4]], wait: q[3] })); }).join('');
     s += w.ide(X, 276, 1088, 118, 'The simple rule', { on: 2, now: ['2@rule'], wait: 0 }) + w.src(X + 12, 362, 1064, 1, 're.' + C.f('sub') + '(' + C.s('r"\\d{4} \\d{4} \\d{4} \\d{4}"') + ', ' + C.s('"[HIDDEN]"') + ', text)', { on: 2, now: ['2@sixteen', '4@rule'], wait: '@hide' });
     s += w.term(X, 416, W, 122, 'The card', { on: 2, now: [], wait: '@digits' }) + w.cmd(X + 12, 492, W - 24, 'My card [HIDDEN] …', { on: 2, wait: L(2, '@digits') + 300 }) + w.term(X2, 416, W, 122, 'The order', { on: 4, now: [], wait: 0 }) + w.cmd(X2 + 12, 492, W - 24, 'Where is my order [HIDDEN]?', { on: 4, now: ['4@hides', '4@find'], wait: '@hides' }, 1);
-    s += w.txt(X2, 584, 'Nobody can find this order', { on: 4, wait: '@cannot' }, w.BAD) + w.txt(X, 584, 'A false alarm:', { on: 5, now: ['5@alarm'], wait: '@mistake' }, B) + w.txt(X + 160, 584, 'the mask hides too much', { on: 5, wait: '@alarm' });
+    s += w.txt(X2, 584, 'Nobody can find this order', { on: 4, wait: '@cannot' }, w.BAD) + w.txt(X, 584, 'A false alarm: it hides too much', { on: 5, now: ['5@alarm'], wait: '@mistake' }, w.BAD);
     return { s: s };
   };
 })();

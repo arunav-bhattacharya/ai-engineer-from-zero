@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Eight copies of one number |  | 41 s |
-| 2 | Where the copies come from |  | 37 s |
-| 3 | A pen and a copy machine |  | 31 s |
-| 4 | What each part means |  | 23 s |
-| 5 | One mask at the entry |  | 28 s |
-| 6 | Four steps in code |  | 31 s |
-| 7 | Ten messages, two versions |  | 27 s |
-| 8 | Which numbers are cards? |  | 27 s |
-| 9 | The last digit is a check |  | 34 s |
-| 10 | What the check cannot do |  | 32 s |
-| 11 | Mask first, then cut |  | 32 s |
-| 12 | The key to the vault |  | 33 s |
-| 13 | What do you have to hide? |  | 35 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 35 s |
+| 1 | Eight copies of one number |  | 40 s |
+| 2 | Where the copies come from |  | 35 s |
+| 3 | A pen and a copy machine |  | 30 s |
+| 4 | What each part means |  | 22 s |
+| 5 | One mask at the entry |  | 27 s |
+| 6 | Four steps in code |  | 30 s |
+| 7 | Ten messages, two versions |  | 26 s |
+| 8 | Which numbers are cards? |  | 26 s |
+| 9 | The last digit is a check |  | 33 s |
+| 10 | What the check cannot do |  | 31 s |
+| 11 | Mask first, then cut |  | 31 s |
+| 12 | The key to the vault |  | 32 s |
+| 13 | What do you have to hide? |  | 34 s |
+| 14 | Dos and don’ts |  | 41 s |
+| 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:08.
+Total: about 7:52.
 
 ### 1. Eight copies of one number
 
