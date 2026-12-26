@@ -408,7 +408,7 @@ def render(only=None, captions=False):
         v = seconds(X / f"p{i}.mp4", "v")      # picture and voice get one length, so the joins do not move the sound
         sh("ffmpeg", "-v", "error", "-y", "-i", X / f"p{i}.mp4", "-vn", "-af", f"apad,atrim=0:{v:.4f}", "-ar", "48000", "-ac", "1", X / f"a{i}.wav"); sh("ffmpeg", "-v", "error", "-y", "-i", X / f"p{i}.mp4", "-an", "-c", "copy", X / f"v{i}.mp4")
         print(f"  step {i + 1}: {v:.1f} s in {time.time() - t:.0f} s", flush=True)
-    with lock("render"):
+    with lock("render", int(os.environ.get("CV_RENDERS", 1))):      # films at the same time: 2 on a computer with 48 GB; look for missing objects after it
         t0 = time.time()
         with ThreadPoolExecutor(int(os.environ.get("CV_JOBS", C["jobs"]))) as ex: list(ex.map(part, sorted(todo, key=lambda i: T["scenes"][i]["start"] - T["scenes"][i]["end"])))
     print(f"{len(todo)} steps drawn in {time.time() - t0:.0f} s"); mix(captions)
@@ -442,7 +442,7 @@ def frames():
 
 
 def listen():
-    with lock("listen"): print(sh(C["python"]["hear"], E / "audio/hear.py", "listen", W, film()).strip())      # its own place: a finished film does not wait for the voices of other videos
+    with lock("listen", int(os.environ.get("CV_LISTENS", 1))): print(sh(C["python"]["hear"], E / "audio/hear.py", "listen", W, film()).strip())      # its own place: a finished film does not wait for the voices of other videos
 
 
 def poster(dst=None):
