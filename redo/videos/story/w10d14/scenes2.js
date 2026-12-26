@@ -67,8 +67,8 @@
       ['A meaning?', 'Such as a plan to harm somebody', 'Yes', 'A guard model', 'Measure it', 4, 5, '@meaning', '@model', '@measure', GREEN],
       ['May this user do this?', 'Such as reading a bill', 'Yes', 'A check in the tool', 'No guard can help', 6, 7, '@user', '@tool', '@check', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['Next', 'Next'][i], { c: 'k' }), KP(z)); }

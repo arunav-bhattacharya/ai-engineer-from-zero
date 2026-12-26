@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The guard blocks the wrong one |  | 36 s |
-| 2 | What a guard can do |  | 31 s |
-| 3 | The person at the door |  | 25 s |
-| 4 | What each part means |  | 22 s |
-| 5 | Sixty messages of your own |  | 30 s |
-| 6 | Eleven and twenty-eight |  | 28 s |
-| 7 | Rules for exact patterns |  | 31 s |
-| 8 | One more sentence |  | 34 s |
-| 9 | The attack can talk to the guard |  | 29 s |
-| 10 | The text that nobody checks |  | 26 s |
-| 11 | Zero rows are no proof |  | 29 s |
-| 12 | One result for each place |  | 33 s |
-| 13 | Who else gets the text? |  | 34 s |
-| 14 | A log that shows each change |  | 36 s |
-| 15 | Which check do you need? |  | 27 s |
-| 16 | Dos and don’ts |  | 39 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The guard blocks the wrong one |  | 39 s |
+| 2 | What a guard can do |  | 34 s |
+| 3 | The person at the door |  | 27 s |
+| 4 | What each part means |  | 24 s |
+| 5 | Sixty messages of your own |  | 33 s |
+| 6 | Eleven and twenty-eight |  | 31 s |
+| 7 | Rules for exact patterns |  | 33 s |
+| 8 | One more sentence |  | 37 s |
+| 9 | The attack can talk to the guard |  | 32 s |
+| 10 | The text that nobody checks |  | 28 s |
+| 11 | Zero rows are no proof |  | 32 s |
+| 12 | One result for each place |  | 35 s |
+| 13 | Who else gets the text? |  | 37 s |
+| 14 | A log that shows each change |  | 39 s |
+| 15 | Which check do you need? |  | 29 s |
+| 16 | Dos and don’ts |  | 42 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:38.
+Total: about 9:22.
 
 ### 1. The guard blocks the wrong one
 

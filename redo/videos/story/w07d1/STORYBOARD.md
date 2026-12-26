@@ -19,28 +19,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One new line, and old answers break |  | 38 s |
-| 2 | The pull request |  | 33 s |
-| 3 | A vibe check |  | 23 s |
-| 4 | One test payment |  | 20 s |
-| 5 | The list of the month |  | 20 s |
-| 6 | One question, twenty trials |  | 32 s |
-| 7 | The reason, and the repair |  | 29 s |
-| 8 | Is ninety percent enough? |  | 34 s |
-| 9 | The test set is a file |  | 27 s |
-| 10 | The score before the merge |  | 33 s |
-| 11 | Check the fact, then read |  | 29 s |
-| 12 | A low score can be a plan |  | 27 s |
-| 13 | What you write first |  | 25 s |
-| 14 | When you need an eval |  | 34 s |
-| 15 | Dos and don'ts |  | 31 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | One new line, and old answers break |  | 42 s |
+| 2 | The pull request |  | 36 s |
+| 3 | A vibe check |  | 25 s |
+| 4 | One test payment |  | 22 s |
+| 5 | The list of the month |  | 22 s |
+| 6 | One question, twenty trials |  | 35 s |
+| 7 | The reason, and the repair |  | 32 s |
+| 8 | Is ninety percent enough? |  | 36 s |
+| 9 | The test set is a file |  | 29 s |
+| 10 | The score before the merge |  | 36 s |
+| 11 | Check the fact, then read |  | 32 s |
+| 12 | A low score can be a plan |  | 30 s |
+| 13 | What you write first |  | 27 s |
+| 14 | When you need an eval |  | 37 s |
+| 15 | Dos and don'ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:45.
+Total: about 8:24.
 
 ### 1. One new line, and old answers break
 
-**Picture:** The help bot is a wall of right answers, each block has a tick. The front stays nice and everybody likes it. Behind it, blocks fall out without a sound and turn to clay, and one of them is 9 pm. Then the name, Eval, and the promise.
+**Picture:** Olivia at the white board, and her help bot with one new line in the prompt. Everybody likes it. Behind the scene, some answers that were right yesterday break with no error, and one of them is the payment at 9 pm. Then the eval asks each question again and counts: 3 of 6 right.
 
 1. Your help bot must sound friendlier, so you change one line of its prompt.
 2. Now each answer sounds warm, and the whole team likes it.

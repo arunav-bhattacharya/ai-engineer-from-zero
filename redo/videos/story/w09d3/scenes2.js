@@ -78,10 +78,10 @@
       ['Split a chain of steps', 'One mistake moves on', 6, '@split', 6, '@chain'], ['Give one file to two workers', 'One undoes the other', 7, '@two', 7, '@same'],
       ['Trust the word: done', 'Run the test', 8, '@trust', 8, '@done'], ['Start a team for a small job', 'Each agent costs tokens', 9, '@start', 9, '@costs']]]].forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
       });
     });
@@ -94,7 +94,7 @@
     html += v.solid('nm', 'amount_cents', W * 1.75, H + 6, 'mint', { d: D + 4, fs: 25, r: 9 }) + v.solid('np1', '', 64, 104, 'slate', { d: 70, r: 10 }) + v.solid('np2', '', 64, 104, 'slate', { d: 70, r: 10 }) + v.solid('na', 'App', 84, 58, 'blue', { d: 60, fs: 27, r: 13 });
     th.push(['nm', [[2, c(0, 0, 2), 'drop', L(2, '@meet'), 700], [4, c(0, 0, 2), 'hop', f]]], ['np1', [[0, c(-236, 74)]]], ['np2', [[0, c(236, 74)]]], ['na', [[4, c(354, top), 'go', a4, 1500, c(-354, top)]]]);
     s += v.scene(html, { on: 0 }, 'ns', k.cam3) + part(label(0, 126, 'First: where do they meet?', null, { left: 96 }), { on: 2, now: ['2@decide'], wait: '@decide' }) + part(label(0, 126, 'In both briefs', null, { left: 430 }), { on: 2, now: ['2@briefs'], wait: '@briefs' }) + w4.ok(220, 456, { on: 3, wait: '@check' }) + w4.txt(246, 464, 'Checked', { on: 3, wait: '@check' }) + w4.ok(960, 456, { on: 3, wait: L(3, '@check') + 250 }) + w4.txt(986, 464, 'Checked', { on: 3, wait: L(3, '@check') + 250 });
-    [['Take one task', 'Write down its parts', 5, '@take', '@parts'], ['Draw the arrows', 'Split where no arrow is', 6, '@draw', '@without'], ['Compare with one agent', 'How often right, what price?', 7, '@compare', '@right']].forEach(function (q, i) { var x = 96 + i * 372; s += k.duo(x, 512, 344, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, NAVY, 0, { on: q[2], wait: q[4] }); if (i) s += w4.ar('M' + (x - 24) + ',559 H' + (x - 18), [x - 5, 559], { on: q[2], wait: q[3] }); });
+    [['Take one task', 'Write down its parts', 5, '@take', '@parts'], ['Draw the arrows', 'Split where no arrow is', 6, '@draw', '@without'], ['Compare with one agent', 'How often right? The price?', 7, '@compare', '@right']].forEach(function (q, i) { var x = 96 + i * 372; s += k.duo(x, 512, 344, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, NAVY, 0, { on: q[2], wait: q[4] }); if (i) s += w4.ar('M' + (x - 24) + ',559 H' + (x - 18), [x - 5, 559], { on: q[2], wait: q[3] }); });
     return { s: s, dy: 6, go: k.d3(7, th) };
   };
 })();

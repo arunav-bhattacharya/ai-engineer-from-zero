@@ -1,292 +1,292 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:07.785
+00:00:00.800 --> 00:00:08.147
 You ask your assistant for one new feature in your app, and to be fast, it starts two AI agents.
 
-00:00:08.485 --> 00:00:13.982
+00:00:08.847 --> 00:00:14.631
 Each agent is a model that works alone: one builds the left half, and one builds the right half.
 
-00:00:15.682 --> 00:00:18.387
+00:00:15.331 --> 00:00:18.167
 Both agents report: done, and each half looks good.
 
-00:00:19.087 --> 00:00:24.417
+00:00:18.867 --> 00:00:24.474
 But when you put them together, they do not fit: one half says dollars, and the other says amount.
 
-00:00:25.117 --> 00:00:28.997
+00:00:25.174 --> 00:00:29.259
 Your app stops with an error, and you paid for two agents and got no feature.
 
-00:00:29.697 --> 00:00:34.085
+00:00:29.959 --> 00:00:34.578
 Such a team is a multi-agent setup: several agents work on one task.
 
-00:00:34.785 --> 00:00:40.462
+00:00:35.278 --> 00:00:41.242
 In this video, you see which work you can split, what each agent must know, and how you check it.
 
-00:00:42.662 --> 00:00:46.814
+00:00:43.442 --> 00:00:47.803
 Sam is a developer, and this feature is a message for bills that are late.
 
-00:00:47.514 --> 00:00:50.185
+00:00:48.503 --> 00:00:51.313
 The first agent writes the function that makes a bill.
 
-00:00:50.885 --> 00:00:54.397
+00:00:52.013 --> 00:00:55.713
 The second agent writes the function that makes the message from this bill.
 
-00:00:55.097 --> 00:00:58.352
+00:00:56.413 --> 00:00:59.829
 In its bill, the money has the name: dollars.
 
-00:00:59.052 --> 00:01:01.581
+00:01:00.529 --> 00:01:03.191
 But this function looks for the name: amount.
 
-00:01:02.281 --> 00:01:06.344
+00:01:03.891 --> 00:01:08.170
 So the app stops with an error: no field has the name amount.
 
-00:01:08.544 --> 00:01:12.612
+00:01:10.370 --> 00:01:14.653
 Sam knows this from home, because he renovates two bedrooms and a bathroom.
 
-00:01:13.312 --> 00:01:16.943
+00:01:15.353 --> 00:01:19.179
 A site manager plans the work for him, and she sends the crews.
 
-00:01:17.643 --> 00:01:20.322
+00:01:19.879 --> 00:01:22.698
 She sends two painters, one to each bedroom.
 
-00:01:21.022 --> 00:01:24.739
+00:01:23.398 --> 00:01:27.315
 They work at the same time, because no painter needs the room of the other.
 
-00:01:25.439 --> 00:01:29.428
+00:01:28.015 --> 00:01:32.228
 So both bedrooms are ready after one day, and not after two.
 
-00:01:31.628 --> 00:01:35.547
+00:01:34.428 --> 00:01:38.546
 The bathroom is different, because each crew needs the work before it.
 
-00:01:36.247 --> 00:01:41.959
+00:01:39.246 --> 00:01:45.252
 The plan puts the pipe eighty centimeters from the corner, but the plumber puts it at one hundred.
 
-00:01:42.659 --> 00:01:47.479
+00:01:45.952 --> 00:01:51.027
 The tiler does not know the plan, so the hole in the tiles is also at one hundred.
 
-00:01:48.179 --> 00:01:53.077
+00:01:51.727 --> 00:01:56.868
 Then the cabinet comes, its hole for the pipe is at eighty, and it does not fit.
 
-00:01:53.777 --> 00:01:57.885
+00:01:57.568 --> 00:02:01.888
 More crews do not help here, but a tape measure after each crew does.
 
-00:02:00.085 --> 00:02:02.560
+00:02:04.088 --> 00:02:06.683
 In an app, the same roles have names.
 
-00:02:03.260 --> 00:02:08.655
+00:02:07.383 --> 00:02:13.060
 The site manager is the lead agent: a model that plans the work and gives out the parts.
 
-00:02:09.355 --> 00:02:12.751
+00:02:13.760 --> 00:02:17.340
 Each crew is a worker: one more agent, for one part only.
 
-00:02:13.451 --> 00:02:18.880
+00:02:18.040 --> 00:02:23.753
 The work order is the brief: the text that the worker gets, and the only thing that it knows.
 
-00:02:19.580 --> 00:02:24.287
+00:02:24.453 --> 00:02:29.408
 And the tape measure is the checker: it tests each part before anybody uses it.
 
-00:02:26.487 --> 00:02:29.118
+00:02:31.608 --> 00:02:34.370
 Back to the feature: was this only bad luck?
 
-00:02:29.818 --> 00:02:33.594
+00:02:35.070 --> 00:02:39.032
 Sam starts the two workers ten times, and no try works.
 
-00:02:34.294 --> 00:02:39.720
+00:02:39.732 --> 00:02:45.429
 In nine tries, the names of the fields are different, and in one, a half is wrong alone.
 
-00:02:40.420 --> 00:02:45.584
+00:02:46.129 --> 00:02:51.554
 The reason is the wall between them: a worker sees its own brief, and no choice of the other.
 
-00:02:46.284 --> 00:02:50.475
+00:02:52.254 --> 00:02:56.659
 One worker writes dollars, the other one looks for amount, and nobody tells them.
 
-00:02:52.675 --> 00:02:55.652
+00:02:58.859 --> 00:03:01.985
 Sam tries two other ways, ten times each.
 
-00:02:56.352 --> 00:03:00.326
+00:03:02.685 --> 00:03:06.859
 First, one agent writes both halves, and eight of the ten tries work.
 
-00:03:01.026 --> 00:03:04.591
+00:03:07.559 --> 00:03:11.283
 It sees both halves at the same time, so its names match.
 
-00:03:05.291 --> 00:03:10.677
+00:03:11.983 --> 00:03:17.633
 Then two workers again, but both briefs hold the names of the fields, so now the names match.
 
-00:03:11.377 --> 00:03:16.253
+00:03:18.333 --> 00:03:23.460
 Only four tries work, because one half alone can still be wrong, so you must check it too.
 
-00:03:16.953 --> 00:03:20.873
+00:03:24.160 --> 00:03:28.301
 So decide the names first, write them into each brief, and test each half.
 
-00:03:23.073 --> 00:03:28.072
+00:03:30.501 --> 00:03:35.764
 Now Sam gets another job: his app must change to a new payment library.
 
-00:03:28.772 --> 00:03:33.632
+00:03:36.464 --> 00:03:41.578
 The old call is in twelve files, and no file needs the result of another file.
 
-00:03:34.332 --> 00:03:37.449
+00:03:42.278 --> 00:03:45.561
 This is like the two bedrooms, so a team can do it.
 
-00:03:38.149 --> 00:03:40.742
+00:03:46.261 --> 00:03:48.981
 Each worker gets one file and the same brief.
 
-00:03:41.442 --> 00:03:45.766
+00:03:49.681 --> 00:03:54.229
 All of them can start at the same time, and this step is called the fan-out.
 
-00:03:47.966 --> 00:03:51.833
+00:03:56.429 --> 00:04:00.497
 But a worker can also make a mistake, so each file goes through a check.
 
-00:03:52.533 --> 00:03:57.408
+00:04:01.197 --> 00:04:06.326
 This checker is no model: it is a test that runs the new code and compares the payments.
 
-00:03:58.108 --> 00:04:02.707
+00:04:07.026 --> 00:04:11.873
 In three runs, the workers had twenty-six of thirty-six files right.
 
-00:04:03.407 --> 00:04:08.760
+00:04:12.573 --> 00:04:18.206
 Some workers changed more than the brief said, such as a function name, and the test found it.
 
-00:04:09.460 --> 00:04:15.106
+00:04:18.906 --> 00:04:24.853
 Then one agent got all twelve files in one call, also three times, and thirty-four were right.
 
-00:04:15.806 --> 00:04:20.529
+00:04:25.553 --> 00:04:30.522
 These files are small, so one agent can read them all, and it sees that they are alike.
 
-00:04:21.229 --> 00:04:25.772
+00:04:31.222 --> 00:04:36.004
 So measure one agent first, because a split that is possible is not always a gain.
 
-00:04:27.972 --> 00:04:31.862
+00:04:38.204 --> 00:04:42.290
 Is a team better than one agent? Larger tests show both answers.
 
-00:04:32.562 --> 00:04:35.142
+00:04:42.990 --> 00:04:45.692
 Google Research tested one hundred eighty setups.
 
-00:04:35.842 --> 00:04:39.406
+00:04:46.392 --> 00:04:50.146
 One task was about finance, and its parts can run at the same time.
 
-00:04:40.106 --> 00:04:44.073
+00:04:50.846 --> 00:04:55.009
 There, a team with a lead agent was eighty-one percent better than one agent.
 
-00:04:44.773 --> 00:04:48.372
+00:04:55.709 --> 00:04:59.483
 Another task was a plan, and each step needs the step before.
 
-00:04:49.072 --> 00:04:53.042
+00:05:00.183 --> 00:05:04.350
 There, every team was worse than one agent, by thirty-nine to seventy percent.
 
-00:04:55.242 --> 00:04:58.430
+00:05:06.550 --> 00:05:09.910
 In a chain of agents, one mistake moves on like the wrong pipe.
 
-00:04:59.130 --> 00:05:03.588
+00:05:10.610 --> 00:05:15.309
 A bill says forty-eight dollars, but one worker reads four hundred eighty-two.
 
-00:05:04.288 --> 00:05:08.736
+00:05:16.009 --> 00:05:20.696
 The lead agent adds it to a total, and another worker plans a budget from this total.
 
-00:05:09.436 --> 00:05:15.030
+00:05:21.396 --> 00:05:27.292
 The Google study also measured how strongly mistakes spread, and it sets one agent as one.
 
-00:05:15.730 --> 00:05:18.702
+00:05:27.992 --> 00:05:31.118
 A team without a checker reached up to seventeen point two.
 
-00:05:19.402 --> 00:05:22.783
+00:05:31.818 --> 00:05:35.376
 With a lead agent that checks, the value was four point four.
 
-00:05:24.983 --> 00:05:29.527
+00:05:37.576 --> 00:05:42.362
 A worker knows only its brief, so write it like a ticket for a new teammate.
 
-00:05:30.227 --> 00:05:33.634
+00:05:43.062 --> 00:05:46.642
 First the goal: change this file to the new payment library.
 
-00:05:34.334 --> 00:05:38.889
+00:05:47.342 --> 00:05:52.132
 Then the facts that all parts share: the new call, and that cents are a whole number.
 
-00:05:39.589 --> 00:05:43.468
+00:05:52.832 --> 00:05:56.911
 Then the form of the result: the complete file, and nothing else.
 
-00:05:44.168 --> 00:05:46.504
+00:05:57.611 --> 00:06:00.071
 And last the limit: change nothing else.
 
-00:05:48.704 --> 00:05:53.105
+00:06:02.271 --> 00:06:06.892
 A team also costs more, because each worker reads its brief and writes its result.
 
-00:05:53.805 --> 00:05:58.263
+00:06:07.592 --> 00:06:12.263
 With our example prices, one agent reads a long text for about seven cents.
 
-00:05:58.963 --> 00:06:03.249
+00:06:12.963 --> 00:06:17.453
 Five workers and a lead agent do this work for about thirteen cents.
 
-00:06:03.949 --> 00:06:09.098
+00:06:18.153 --> 00:06:23.561
 Anthropic measured its own research system: a team used about fifteen times the tokens of a chat.
 
-00:06:09.798 --> 00:06:13.559
+00:06:24.261 --> 00:06:28.221
 So split only if the result gets better, or if you must have it faster.
 
-00:06:15.759 --> 00:06:21.134
+00:06:30.421 --> 00:06:36.086
 You meet this choice in an assistant for code, in a research tool, and with many documents.
 
-00:06:21.834 --> 00:06:23.626
+00:06:36.786 --> 00:06:38.679
 Three questions help you to choose.
 
-00:06:24.326 --> 00:06:26.865
+00:06:39.379 --> 00:06:42.044
 Does one part need the result of another part?
 
-00:06:27.565 --> 00:06:32.235
+00:06:42.744 --> 00:06:47.670
 Then use one agent for this chain, because each step stays in one memory.
 
-00:06:32.935 --> 00:06:36.228
+00:06:48.370 --> 00:06:51.834
 Do the parts share a form, such as the names of the fields?
 
-00:06:36.928 --> 00:06:40.391
+00:06:52.534 --> 00:06:56.190
 Then decide this form first, and write it into each brief.
 
-00:06:41.091 --> 00:06:45.189
+00:06:56.890 --> 00:07:01.201
 Are the parts really separate, and is the text too much for one call?
 
-00:06:45.889 --> 00:06:49.431
+00:07:01.901 --> 00:07:05.628
 Then use a lead agent with workers, and a checker for each result.
 
-00:06:51.631 --> 00:06:54.243
+00:07:07.828 --> 00:07:10.589
 Some habits keep a team of agents useful.
 
-00:06:54.943 --> 00:06:57.625
+00:07:11.289 --> 00:07:14.122
 Start with one agent, and measure it.
 
-00:06:58.325 --> 00:07:01.066
+00:07:14.822 --> 00:07:17.705
 Draw an arrow from each part to the part that needs it.
 
-00:07:01.766 --> 00:07:05.342
+00:07:18.405 --> 00:07:22.174
 Give each worker a goal, the shared facts, a form and a limit.
 
-00:07:06.042 --> 00:07:09.405
+00:07:22.874 --> 00:07:26.410
 Check each result with code before the next step uses it.
 
-00:07:10.105 --> 00:07:11.839
+00:07:27.110 --> 00:07:28.929
 Do not split a chain of steps.
 
-00:07:12.539 --> 00:07:15.180
+00:07:29.629 --> 00:07:32.414
 Do not let two workers change the same file.
 
-00:07:15.880 --> 00:07:17.895
+00:07:33.114 --> 00:07:35.247
 Do not trust the word: done.
 
-00:07:18.595 --> 00:07:23.280
+00:07:35.947 --> 00:07:40.880
 And do not start a team for a small job, because each agent costs tokens.
 
-00:07:25.480 --> 00:07:27.549
+00:07:43.080 --> 00:07:45.269
 Look at the bridge from the start one more time.
 
-00:07:28.249 --> 00:07:32.372
+00:07:45.969 --> 00:07:50.311
 First, you decide where the two halves meet, and this goes into both briefs.
 
-00:07:33.072 --> 00:07:36.701
+00:07:51.011 --> 00:07:54.837
 Then each agent builds its half, and a check looks at each one.
 
-00:07:37.401 --> 00:07:40.381
+00:07:55.537 --> 00:07:58.668
 Now the halves fit, and your app goes over.
 
-00:07:41.281 --> 00:07:45.497
+00:07:59.568 --> 00:08:04.004
 Your turn: take one task of your own, and write down its parts.
 
-00:07:46.197 --> 00:07:51.354
+00:08:04.704 --> 00:08:10.135
 Draw the arrows between them, and give only the parts without an arrow to different workers.
 
-00:07:52.054 --> 00:07:57.461
+00:08:10.835 --> 00:08:16.527
 Then compare the team with one agent: which one is right more often, and what does it cost?

@@ -29,7 +29,7 @@
   };
   // step 12: two boxes of glass. A hard question that always passes moves over; a fall on the right is the warning
   S[12] = function () {
-    var s = '', T = { rx: -10, ry: -9 }, GA = Object.assign({ x: 356, y: 330 }, T), GB = Object.assign({ x: 924, y: 330 }, T), at = function (G, i) { return v.on(G, { x: -144 + (i % 3) * 144, y: -52 + Math.floor(i / 3) * 104, z: -16 }); }, th = [['u2a', [[0, GA]]], ['u2b', [[0, GB]]]], html = v.glass('u2a', 468, 236, '', { d: 84, r: 24, e: 7 }) + v.glass('u2b', 468, 236, '', { d: 84, r: 24, e: 7 }), i, sb = function (id, c) { return v.solid(id, '', 122, 84, c, { d: 46, r: 13 }); }, up = L(5, '@passes'), mv5 = L(5, '@moves'), dr = L(6, '@lower');
+    var s = '', T = { rx: -10, ry: -9 }, GA = Object.assign({ x: 356, y: 330 }, T), GB = Object.assign({ x: 924, y: 330 }, T), at = function (G, i) { return v.on(G, { x: -144 + (i % 3) * 144, y: -52 + Math.floor(i / 3) * 104, z: -16 }); }, th = [['u2a', [[2, GA, 'slide', L(2, '@capability') - 400, 700]]], ['u2b', [[4, GB, 'slide', L(4, '@regression') - 400, 700]]]], html = v.glass('u2a', 468, 236, '', { d: 84, r: 24, e: 7 }) + v.glass('u2b', 468, 236, '', { d: 84, r: 24, e: 7 }), i, sb = function (id, c) { return v.solid(id, '', 122, 84, c, { d: 46, r: 13 }); }, up = L(5, '@passes'), mv5 = L(5, '@moves'), dr = L(6, '@lower');
     for (i = 0; i < 6; i++) { html += sb('u2h' + i, i < 2 ? 'mint' : 'white'); th.push(['u2h' + i, i === 0 ? [[2, at(GA, 0), 'drop', L(2, '@capability') + 300], [5, at(GB, 5), 'go', mv5 - 200, 1000]] : [[2, at(GA, i), 'drop', L(2, '@capability') + 300 + i * 110]].concat(i > 1 && i < 4 ? [[3, at(GA, i), 'hop', L(3, '@improve') + i * 90]] : [])]); }
     for (i = 0; i < 5; i++) { html += sb('u2o' + i, 'mint'); th.push(['u2o' + i, [[4, at(GB, i), 'drop', L(4, '@regression') + 300 + i * 110]].concat(i === 1 ? [[6, 0, 'cut', dr]] : [])]); }
     html += sb('u2x', 'clay'); th.push(['u2x', [[6, { x: 1000, y: 462, z: 70, rx: -10, ry: -9, rz: 9, s: .96 }, 'fall', dr, 950, at(GB, 1)]]]);
@@ -71,10 +71,10 @@
       ['Test only what you know', 'These questions pass by design', 6, '@test', 6, '@heart'], ['Compare the full text', 'Check the one fact', 7, '@compare', 7, '@text'],
       ['Merge when an old question fails', 'First find the reason', 8, '@merge', 8, '@fails'], ['Trust a score that nobody reads', 'The check can be wrong', 9, '@trust', 9, '@nobody']]]].forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
       });
     });

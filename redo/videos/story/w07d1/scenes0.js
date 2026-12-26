@@ -1,39 +1,35 @@
-/* Step 1, the opening, in the studio look: the help bot is a wall of right answers, one block for each question. One line of the prompt changes, the front stays nice and everybody likes it. Behind the wall, blocks slip out without a sound, turn to clay and roll to the side. The last one is "9 pm". Then the name, Eval, and the promise. */
+/* Step 1, the opening in three parts: Olivia at the white board, on her screen first the pull request with the one new line, then the chat of a customer with the help bot, and behind the scene six answers that were right yesterday. One new line in the prompt, everybody likes it, and some answers break with no error. At the end the eval counts: 3 of 6 right. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, BW = 92, BH = 80, DX = 96, DY = 84, NC = 5, NR = 5;
-  var A0 = { x: 950, y: 318, z: -260, ry: -56, rx: 4 }, A = { x: 962, y: 318, ry: -28, rx: 4, s: .92 };
-  var HERE = { x: 186, y: 1000, z: 9.4 }, NINE = 17, BAD = [3, 6, 13], hot = BAD.concat([NINE]);
+  var k = KIT, S = k.S, t = k.studio, sc, Q = ['Where is my refund?', 'How do I log in?', 'Can I change my card?', 'When is my bill due?', 'I paid at 9 pm. Late?', 'When are you open?'], BAD = [[1, 3, '@wrong', 100], [3, 3, '@wrong', -800], [4, 5, '@wrong', 0]], H = 70, PITCH = 80;
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 128;
+    return T.top('h1', '', 'Answers of yesterday') + T.top('h2', '', 'Some broke, no error', T.CLAY) + T.top('h3', '', 'Ask each one again') + T.top('h4', '3', 'of 6 answers are right')
+      + Q.map(function (q, i) { var v = y + i * PITCH, bad = BAD.some(function (b) { return b[0] === i; }); return T.g('r' + i, T.bar('b' + i, x, v, w, H, '', { fill: '#CFE8DF', r: 13 }) + (bad ? T.bar('c' + i, x, v, w, H, '', { fill: '#F6D5CB', r: 13 }) : '') + T.row(x + 18, v, H, q, 23) + T.g('t' + i, T.svg(T.tick(x + w - 32, v + H / 2, 15))) + (bad ? T.g('x' + i, T.svg(T.cross(x + w - 32, v + H / 2, 15))) : '')); }).join('');
+  };
+  // two pages in one window: the pull request on GitHub, and from "customer" on the chat with the help bot and the bill
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, g = T.ttl('ta', b, 'Pull request'), c = T.ttl('tb', b, 'Help bot');
+    g += T.gh(b, 'bill-app / help-bot', ['Make the help bot friendly'], '#41', 104) + T.pill('po', x, y + 86, 'Open', 'open') + T.pill('pm', x, y + 86, 'Merged', 'merged')
+      + T.file(x, y + 132, w, 152, 'prompt.txt') + T.diff('d0', x, y + 169, w, ['You are the help bot ...'], 0) + T.diff('d1', x, y + 209, w, ['You are the friendly', 'help bot ...'], 1)
+      + T.g('ts', T.svg(T.tick(x + 14, y + 313, 12)) + T.row(x + 38, y + 297, 32, 'All tests pass', 22, { c: '#2F7D55', b: 2 }))
+      + T.cmt('k1', x, y + 342, w, 'Sam', 'I like it.') + T.cmt('k2', x, y + 422, w, 'Zoe', 'So friendly!') + T.g('ne', T.svg(T.tick(x + 14, y + 519, 12)) + T.row(x + 38, y + 503, 32, 'No error message', 22, { c: '#2F7D55', b: 2 }));
+    c += T.t(x, y, 'Customer', 20.5, { c: T.MUT, w: w, al: 'right' }) + T.bub('q1', b, y + 30, ['I paid at 9 pm on', 'my last day.', 'Is that late?'], 1) + T.g('bn', T.t(x, y + 164, 'Help bot', 20.5, { c: T.MUT })) + T.bub('q2', b, y + 194, ['No, that is', 'not late.'])
+      + T.g('ru', T.svg(T.box(x, y + 306, w, 88, 13, '#F3F6FB', 1.2)) + T.t(x + 18, y + 318, 'Your help page', 20.5, { c: T.MUT }) + T.t(x + 18, y + 348, 'After 8 pm is late', 24, { b: 1 })) + T.sum('fe', x, y + 416, w, 'The bill: late fee', '$30', { bad: 1 });
+    return T.g('pg', g) + T.g('pc', c);
+  };
+  sc = k.scr({ id: 'e1', pair: 'olivia-board', clean: 1, screen: 'window', tag: 'Olivia, developer', title: ' ', sad: [5, '@wrong'], three: [0], off: [6, '@eval'], x: 440, wide: 376, panelWidth: 380, body: body, panel: panel });
+  sc.play('pg', {}, [[4, '@customer', { x: -30, o: 0 }, 260]]); sc.play('pc', { x: 30, o: 0 }, [[4, '@customer', { x: 0, o: 1 }, 320, -240]]);
+  sc.play('d1', { in: 1 }, [[1, '@change', {}, 320]]); sc.play('ts', { in: 1 }, [[1, '@prompt', {}, 300]]); sc.play('po', {}, [[2, '@now', { o: 0 }, 160]]); sc.play('pm', { o: 0 }, [[2, '@now', { o: 1 }, 260, -120]]);
+  sc.play('k1', { in: 1 }, [[2, '@whole', {}, 300]]); sc.play('k2', { in: 1 }, [[2, '@likes', {}, 300]]); sc.play('ne', { in: 1 }, [[3, '@error', {}, 300]]);
+  sc.play('q1', { in: 1 }, [[4, '@paid', {}, 300]]); sc.play('bn', { in: 1 }, [[5, '@model', {}, 300]]); sc.play('q2', { in: 1 }, [[5, '@no', {}, 300]]); sc.play('ru', { in: 1 }, [[5, '@eight', {}, 300]]); sc.play('fe', { in: 1 }, [[5, '@fee', {}, 300]]);
+  [['h1', 0, 0, 3, '@error'], ['h2', 3, '@error', 6, '@fixed'], ['h3', 6, '@fixed', 7, '@score'], ['h4', 7, '@score']].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, (q[1] ? [[q[1], q[2], { o: 1 }, 240, -60]] : []).concat(q[3] ? [[q[3], q[4], { o: 0 }, 160, 120]] : [])); });
+  Q.forEach(function (q, i) {
+    var b = BAD.filter(function (c) { return c[0] === i; })[0], K = [[2, '@warm', { x: 8 }, 200, 200 - i * 90], [2, '@warm', { x: 0 }, 260]];
+    if (i === 4) K.push([4, '@nine', { x: 10 }, 240, 100], [4, '@nine', { x: 0 }, 300]); if (b) K.push([b[1], b[2], { y: 10 }, 220, b[3]], [b[1], b[2], { y: 0 }, 300]);
+    K.push([6, '@questions', { x: 10 }, 220, 100 - i * 330], [6, '@questions', { x: 0 }, 260]); if (b) K.push([7, '@broken', { x: 10 }, 220, 100 - i * 80], [7, '@broken', { x: 0 }, 260]);
+    sc.play('r' + i, {}, K); sc.play('t' + i, {}, b ? [[b[1], b[2], { o: 0 }, 160, b[3]]] : []); if (b) { sc.fade('c' + i, 0, [[b[1], b[2], 1, 320, b[3]]]); sc.play('x' + i, { o: 0 }, [[b[1], b[2], { o: 1 }, 260, b[3] - 140]]); }
+  });
   S[1] = function () {
-    var s = t.light(), all = [], i, tick = '<svg width="40" height="40" viewBox="0 0 30 30" style="display:block"><path d="M7 15.600l5.600 5.600L23.400 10" fill="none" stroke="#17382A" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>', D = { d: 60, r: 14, fs: 27 };
-    for (i = 0; i < NC * NR; i++) all.push(i);
-    var at = function (i, m) { return Object.assign({ x: (i % NC - 2) * DX, y: (Math.floor(i / NC) - 2) * DY, z: 0 }, m); };
-    s += t.person('e1p', k.CAST.Olivia, { on: 0, off: 6 }, HERE) + t.person('e1q', Object.assign({}, k.CAST.Olivia, { mood: 'sad' }), { on: 5, off: 6, wait: '@wrong' }, HERE) + t.tag(100, 604, 'Olivia', 'developer', { on: 0, off: 6 });
-    s += t.scene(t.shade('e1f', 620, 90, .15) + '<div class="a d3" id="e1w" style="left:0;top:0">' + all.map(function (i) { return t.solid('e1b' + i, i === NINE ? '9 pm' : tick, BW, BH, 'mint', D); }).join('') + hot.map(function (i) { return t.solid('e1x' + i, i === NINE ? '9 pm' : '', BW, BH, 'clay', D); }).join('') + '</div>', { on: 0 }, 'e1z');
-    s += t.sheet(372, 60, 330, 158, 'The prompt', { on: 1, off: 4, wait: '@change' }) + t.words(404, 122, 34, ['Sound friendlier.'], { on: 1, off: 4, wait: '@change' });
-    s += t.words(404, 262, 36, ['Everybody likes it'], { on: 2, off: 4, wait: '@likes' }) + t.words(404, 318, 30, ['Errors: 0'], { on: 3, off: 4, wait: '@error' }, '#5B6880');
-    s += t.from(424, 86, 'Customer', ['I paid at 9 pm on my', 'last day. Is that late?'], { on: 4, off: 6, wait: '@paid' });
-    s += t.sheet(400, 224, 330, 146, 'Help bot', { on: 5, off: 6, wait: 0 }) + t.words(432, 288, 40, ['No, not late.'], { on: 5, off: 6, wait: '@no' }) + t.stamp(600, 198, 'Wrong', { on: 5, off: 6, wait: '@wrong' }) + t.words(432, 392, 32, ['Late fee: $30'], { on: 5, off: 6, wait: '@fee' }, '#A14B3A');
-    s += t.name(84, 96, ['Eval'], ['Fixed questions with known answers,', 'again after each change'], { on: 6, wait: '@eval' }, '@fixed', 140);
-    s += t.promise(92, 372, [['Build your first eval', '@build'], ['Read its score', '@score'], ['Find broken answers', '@broken']], 7);
-    var foot = function (P) { return { x: 646 + (P.x - 640) * 1.12, y: P.y + 236 * (P.s || 1), z: -200, s: P.s || 1 }; }, FALL = {}, gone = function (i) { return at(i, { o: 0 }); };
-    [[BAD[0], -570, 10], [BAD[1], -448, -6], [BAD[2], -326, 8], [NINE, -186, -7]].forEach(function (q, j) { FALL[q[0]] = { x: q[1], y: 208, z: j === 3 ? 190 : 20 + j * 10, rx: 8, rz: q[2], s: .96 }; });
-    // n: how many blocks lie on the floor
-    function rest(P, n) { t.move('e1w', false, [[0, P]]); t.move('e1f', false, [[0, foot(P)]]); all.forEach(function (i) { var j = hot.indexOf(i); t.move('e1b' + i, false, [[0, j >= 0 && j < n ? gone(i) : at(i)]]); }); hot.forEach(function (i, j) { t.move('e1x' + i, false, [[0, j < n ? FALL[i] : gone(i)]]); }); }
-    var hide = function (id, a) { k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: a * k.RATE, fill: 'forwards' }); };
-    // a block slips out at the back, goes down behind the wall, and rolls out at the side
-    var slip = function (i, a) { var f = FALL[i], b = at(i, { z: -190 }), d = { x: b.x, y: 208, z: -190, rz: -20 }; t.move('e1b' + i, false, [[0, at(i)]]); hide('e1b' + i, a); t.move('e1x' + i, true, [[0, gone(i)], [a - 20, gone(i)], [a, at(i), t.IO], [a + 420, b, t.IN], [a + 820, d, t.OUT], [a + 900, { x: f.x * .55 + b.x * .45, y: 200, z: -170, rz: -60 }, t.IO], [a + 1500, Object.assign({}, f, { z: Math.min(f.z, 20), rz: f.rz - 14 }), t.OUT], [a + 1760, f]]); };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); },
-      1: function (mv) {
-        rest(A, 0); t.move('e1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('e1f', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]);
-        if (mv) { t.sway('e1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['e1p', 'e1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) { rest(A, 0); if (!mv) return; var a = L(2, '@warm', 0); all.forEach(function (i) { var c = a + (i % NC + Math.floor(i / NC)) * 90; t.move('e1b' + i, true, [[0, at(i)], [c, at(i), t.IO], [c + 240, at(i, { z: 34 }), t.IO], [c + 620, at(i)]]); }); },
-      3: function (mv) { rest(A, 3); if (mv) BAD.forEach(function (i, j) { slip(i, L(3, '@wrong', 0) + j * 650); }); },
-      4: function (mv) { rest(A, 3); var a = L(4, '@nine', 100); if (mv) t.move('e1b' + NINE, true, [[0, at(NINE)], [a, at(NINE), t.IO], [a + 320, at(NINE, { z: 70 }), t.IO], [a + 1000, at(NINE)]]); },
-      5: function (mv) { rest(A, 4); if (mv) slip(NINE, L(5, '@wrong', 0)); },
-      6: function () { rest(A, 4); },
-      7: function (mv) { rest(A, 4); var a = L(7, '@broken', 0); if (mv) hot.forEach(function (i, j) { var f = FALL[i], c = a + j * 130; t.move('e1x' + i, true, [[0, f], [c, f, t.IO], [c + 260, Object.assign({}, f, { y: f.y - 24 }), t.IO], [c + 700, f]]); }); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Eval'], ['Fixed questions with known answers,', 'again after each change'], { on: 6, wait: '@eval+300' }, '@fixed', 104) + t.promise(92, 400, [['Build your first eval', '@build'], ['Read its score', '@score'], ['Find broken answers', '@broken']], 7) };
   };
 })();

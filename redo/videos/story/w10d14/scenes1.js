@@ -17,7 +17,7 @@
   // step 2: text in, label out
   S[2] = function () {
     var s = '', X = 262, xs = [378, 716, 1060], q = function (i) { return { x: xs[i], y: 216, z: 0, rx: -14, ry: -4 }; }, U = { x: 1060, y: 160, z: 0, rx: -14, ry: -4 }, W = { x: 1060, y: 262, z: 0, rx: -14, ry: -4 };
-    s += w.who('Rosa', 158, 440, 1.6, { on: 0, now: ['1@rosa'] });
+    s += w.who('Rosa', 154, 440, 1.45, { on: 0, now: ['1@rosa'] });
     s += v.scene(v.shade('g2g', 900, 60, .1) + v.solid('g2t', 'A text', 210, 100, 'sky', { d: 60, fs: 32, r: 19 }) + v.solid('g2m', 'Guard', 230, 150, 'slate', { d: 70, fs: 36, r: 24 }) + v.solid('g2u', 'Allow', 190, 72, 'mint', { d: 50, fs: 31, r: 16 }) + v.solid('g2w', 'Block', 190, 72, 'clay', { d: 50, fs: 31, r: 16 }), { on: 0 }, 'g2', [2600, '60% 30%']) + w.ar('M496,218 H572', [586, 218], { on: 2, wait: '@text' }) + w.ar('M846,218 H924', [938, 218], { on: 2, wait: '@label' });
     s += t.duo(X, 340, 451, 'A few rules in code', 'They look for words', { on: 3, now: ['3@rules'], wait: '@rules' }, NAVY, 0, { on: 3, wait: '@code' }) + t.duo(X + 471, 340, 451, 'A second model', 'It reads the message', { on: 3, now: ['3@model'], wait: '@model' }, '#84749B', 0, { on: 3, wait: '@reads' });
     s += t.duo(X, 450, 451, 'Who is the user?', 'The guard does not know', { on: 4, now: ['4@user'], wait: '@not' }, BAD, 0, { on: 4, wait: '@user' }) + t.duo(X + 471, 450, 451, 'Which tools can the bot call?', 'The guard does not know', { on: 5, now: ['5@tools'], wait: '@functions' }, BAD, 0, { on: 5, wait: '@tools' }) + w.txt(X, 596, 'How good is it, and what is still my work?', { on: 6, now: ['6@good'], wait: '@good' }, B);

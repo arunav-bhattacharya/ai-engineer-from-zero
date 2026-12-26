@@ -1,41 +1,42 @@
-/* Step 1, the opening, in the studio look: two agents build one bridge from two sides, each one its own half. Each half gets a tick. Then the halves come together, and there is a step in the middle: one side has the name dollars, the other one the name amount. The app rides on, falls into the gap and turns to clay. Then the name, Multi-agent setup, and the promise. */
+/* Step 1, the opening in three parts: Sam at work, the terminal with his coding agent, and behind the scene a bridge that two agents build, each one its own half. Both halves look good alone. When they come together, the right deck is higher,
+   one says dollars, the other one says amount, and the app stops at the edge. Beside the title both decks get the same name and the same height, and the app goes over. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, W = 112, H = 46, D = 130, PH = 150;
-  var A0 = { x: 806, y: 380, z: -300, ry: -44, rx: 12 }, A = { x: 812, y: 366, ry: -20, rx: 12, s: .84 }, C = { x: 880, y: 440, ry: -22, rx: 12, s: .8 }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var LX = [-300, -186, -72], RX = [44, 158, 272], UP = -58, FAR = 60;   // the decks; UP: how much higher the right half is; FAR: the space before the halves come together
+  var k = KIT, S = k.S, t = k.studio, sc, DW = 144, DH = 64, LT = 238, UP = 66, GR = 402, JOIN = 18, AW = 84, AH = 60;
+  // ---- the window: a coding agent in the terminal of Sam. The same rows as in the Claude Code window of the other films, with no brand name, because a small local model wrote this code
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y;
+    return T.t(x, y, 'Coding agent', 22, { b: 2, c: '#fff' }) + T.t(x, y + 27, 'bill-app', 20.5, { c: T.dark.dim })
+      + T.you('w1', x, y + 70, w, ['Build the message for', 'late bills. Be fast.']) + T.did('w2', x, y + 156, 'Starts 2 agents') + T.did('w3', x, y + 192, 'Agent 1: new_bill()') + T.did('w4', x, y + 228, 'Agent 2: late_message()')
+      + T.did('w5', x, y + 264, 'Agent 1: done', { ok: 1 }) + T.did('w6', x, y + 300, 'Agent 2: done', { ok: 1 }) + T.cmd('w7', x, y + 350, '$ python3 app.py') + T.cmd('w8', x, y + 384, "KeyError: 'amount'", { c: T.dark.bad, b: 1 }) + T.card2('w9', x, y + 436, w, 'Paid: 2 agents', 'Got: 0 features', 'bad');
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 122, rx = x + w - DW, half = function (n, X, top, len, word) {
+      var P = X + 34, pw = DW - 68, c = 0, s = '', v; for (v = top + DH; v < len; v += 48) s += T.svg(T.box(P, y + v, pw, Math.min(48, len - v), 3, '#DCE5F2', 1.2));
+      return T.g(n, '<div class="a" style="inset:0;clip-path:inset(0 0 ' + (720 - y - 490) + 'px 0)">' + T.g(n + 'p', s) + '</div>' + T.g(n + 'd', T.bar(n + '0', X, y + top, DW, DH, '', { fill: '#C6D9F6', r: 7 }) + T.bar(n + '1', X, y + top, DW, DH, '', { fill: '#F6D5CB', r: 7 }) + T.bar(n + '2', X, y + top, DW, DH, '', { fill: '#CFE8DF', r: 7 })) + word(X, y + top)); };
+    var tx = function (id, X, v, s) { return T.g(id, T.row(X + 18, v, DH, s, 25, { w: DW - 36, al: 'center', b: 1 })); };
+    var agent = function (id, X, s) { return T.g(id, T.bar(id + 'b', X, y, DW + 4, 88, '', { fill: '#F3F6FB' }) + T.bar(id + 'g', X, y, DW + 4, 88, '', { fill: '#CFE8DF' }) + T.row(X + 18, y + 10, 36, s, 24, { w: DW - 32, al: 'center', b: 1 }) + T.g(id + 'w', T.row(X + 18, y + 45, 32, 'builds', 21.5, { w: DW - 32, al: 'center', c: T.MUT })) + T.g(id + 'k', T.svg(T.tick(X + 42, y + 61, 11)) + T.row(X + 60, y + 45, 32, 'done', 22, { c: '#22684A', b: 1 }))); };
+    var app = function (id, f) { return T.bar(id, x + JOIN, y + LT - AH - 1, AW, AH, '', { fill: f, r: 12 }); };
+    return T.top('h1', '', 'One new feature') + T.top('h2', '', 'Two halves') + T.top('h3', '', 'They do not fit') + T.top('h4', '', 'One shared name')
+      + T.g('plan', T.svg('<rect x="' + x + '" y="' + (y + LT) + '" width="' + w + '" height="' + DH + '" rx="7" fill="#F3F6FB" stroke="#8496B8" stroke-width="1.6" stroke-dasharray="8 7"/>' + [x + 34, rx + 34].map(function (q) { return '<rect x="' + q + '" y="' + (y + LT + DH) + '" width="' + (DW - 68) + '" height="' + (GR - LT - DH + 30) + '" fill="#F3F6FB" stroke="#8496B8" stroke-width="1.6" stroke-dasharray="8 7"/>'; }).join('')) + T.row(x + 18, y + LT, DH, 'The feature', 25, { w: w - 36, al: 'center', c: T.MUT }))
+      + half('l', x, LT, 490, function (X, v) { return tx('lt', X, v, 'dollars'); }) + half('r', rx, LT - UP, 424, function (X, v) { return tx('rt', X, v, 'amount') + tx('ru', X, v, 'dollars'); })
+      + T.svg('<path d="M' + x + ' ' + (y + GR) + 'q' + w / 16 + ' -10 ' + w / 8 + ' 0t' + w / 8 + ' 0 ' + w / 8 + ' 0 ' + w / 8 + ' 0 ' + w / 8 + ' 0 ' + w / 8 + ' 0 ' + w / 8 + ' 0 ' + w / 8 + ' 0V' + (y + 484) + 'a12 12 0 0 1 -12 12H' + (x + 12) + 'a12 12 0 0 1 -12 -12Z" fill="#C6D9F6" stroke="' + T.INK + '" stroke-width="1.3"/>')
+      + agent('a', x, 'Agent 1') + agent('b', rx - 4, 'Agent 2') + T.g('app', app('p0', T.BLUE) + T.g('pr', app('p1', '#B24A31')) + T.g('pg', app('p2', '#2F7D55')) + T.row(x + JOIN, y + LT - AH - 1, AH, 'App', 25, { w: AW, al: 'center', c: '#fff', b: 2 })) + T.g('x', T.svg(T.cross(x + w / 2, y + LT - UP - 34, 21)));
+  };
+  sc = k.scr({ id: 'd1', pair: 'sam-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Sam, developer', sad: [4, '@fit'], three: [0], off: [6, '@multi'], ray: [1, '@assistant'], x: 428, wide: 338, panelWidth: 356, shift: { x: 96 }, fade: 600, body: body, panel: panel });
+  [['w1', 1, '@feature'], ['w2', 1, '@starts'], ['w3', 2, '@left'], ['w4', 2, '@right'], ['w5', 3, '@done'], ['w6', 3, '@half'], ['w7', 4, '@together'], ['w8', 5, '@error'], ['w9', 5, '@paid']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  sc.play('h1', {}, [[2, '@one', { o: 0 }, 180, 180]]); sc.play('h2', { o: 0 }, [[2, '@one', { o: 1 }], [4, '@fit', { o: 0 }, 180, 180]]); sc.play('h3', { o: 0 }, [[4, '@fit', { o: 1 }], [7, '@what', { o: 0 }, 180, 180]]); sc.play('h4', { o: 0 }, [[7, '@what', { o: 1 }]]);
+  sc.play('plan', {}, [[2, '@one', { o: 0 }, 260]]);
+  [['a', 'l', '@two', '@left', '@done', 1], ['b', 'r', '@agents', '@right', '@half', -1]].forEach(function (q) {
+    sc.play(q[0], { y: -14, o: 0 }, [[1, q[2], { y: 0, o: 1 }, 320]]); sc.fade(q[0] + 'g', 0, [[3, q[4], 1]]); sc.play(q[0] + 'w', { o: 0 }, [[2, q[5] > 0 ? '@one' : '@one#2', { o: 1 }], [3, q[4], { o: 0 }, 160, 160]]); sc.play(q[0] + 'k', { o: 0 }, [[3, q[4], { o: 1 }]]);
+    // the pillar comes up out of the water, then the deck comes down onto it
+    sc.play(q[1] + 'p', { y: 190, o: 0 }, [[2, q[3], { o: 1 }, 60, 700], [2, q[3], { y: 0 }, 520, 640]]); sc.play(q[1] + 'd', { y: -90, o: 0 }, [[2, q[3], { y: 0, o: 1 }, 420, 100]]);
+    sc.play(q[1], {}, [[4, '@together', { x: q[5] * JOIN }, 620, 300]].concat(q[5] < 0 ? [[7, '@know', { y: UP }, 700, 200]] : []));
+    sc.fade(q[1] + '1', 0, [[4, q[5] > 0 ? '@dollars' : '@amount', 1], [7, '@know', 0, 300, -300]]); sc.fade(q[1] + '2', 0, [[7, '@know', 1, 300, -400]]);
+  });
+  sc.play('lt', { o: 0 }, [[2, '@left', { o: 1 }, 300, -320]]); sc.play('rt', { o: 0 }, [[2, '@right', { o: 1 }, 300, -320], [7, '@must', { o: 0 }, 160, 160]]); sc.play('ru', { o: 0 }, [[7, '@must', { o: 1 }, 260]]);
+  sc.play('app', { y: -40, o: 0 }, [[4, '@they', { y: 0, o: 1 }, 380], [5, '@stops', { x: DW - AW }, 420, 260], [6, '@multi', { x: 0 }, 500, -200], [7, '@check', { x: DW + 34 }, 700, 150]]);
+  sc.play('pr', { o: 0 }, [[5, '@stops', { o: 1 }, 220, -160], [6, '@multi', { o: 0 }, 220]]); sc.play('pg', { o: 0 }, [[7, '@check', { o: 1 }, 260, -520]]); sc.play('x', { s: .6, o: 0 }, [[4, '@fit', { s: 1, o: 1 }, 260], [7, '@what', { o: 0 }, 200]]);
   S[1] = function () {
-    var s = t.light(), html = '', i;
-    s += t.person('m1p', k.CAST.Sam, { on: 0, off: 6 }, HERE) + t.person('m1q', Object.assign({}, k.CAST.Sam, { mood: 'sad' }), { on: 4, off: 6, wait: '@fit' }, HERE) + t.tag(100, 604, 'Sam', 'developer', { on: 0, off: 6 });
-    for (i = 0; i < 3; i++) html += t.solid('m1l' + i, i === 2 ? 'dollars' : '', W, H, 'sky', { d: D, fs: 27, r: 10 }) + t.solid('m1r' + i, i === 0 ? 'amount' : '', W, H, 'violet', { d: D, fs: 27, r: 10 });
-    html += t.solid('m1pl', '', 74, PH, 'slate', { d: 90, r: 12 }) + t.solid('m1pr', '', 74, PH - UP, 'slate', { d: 90, r: 12 }) + t.solid('m1a', 'Agent 1', 150, 58, 'white', { d: 54, fs: 27, r: 14 }) + t.solid('m1b', 'Agent 2', 150, 58, 'white', { d: 54, fs: 27, r: 14 }) + t.solid('m1c', 'App', 88, 62, 'blue', { d: 70, fs: 28, r: 14 }) + t.solid('m1x', 'App', 88, 62, 'clay', { d: 70, fs: 28, r: 14 });
-    s += t.scene(t.shade('m1f', 860, 110, .14) + '<div class="a d3" id="m1w" style="left:0;top:0">' + html + '</div>', { on: 0 }, 'm1z');
-    s += t.says(326, 40, ['Please build', 'this feature.'], { on: 1, off: 3, wait: '@feature' }, { size: 32, tail: 40 });
-    s += t.sheet(372, 60, 330, 152, 'Two agents', { on: 3, off: 4, wait: 0 }) + t.words(404, 126, 40, ['Done, done'], { on: 3, off: 4, wait: '@done' }) + t.sure(640, 122, { on: 3, off: 4, wait: '@done' });
-    s += t.stamp(420, 96, 'Does not fit', { on: 4, off: 6, wait: '@fit' }) + t.words(400, 190, 32, ['dollars or amount?'], { on: 4, off: 6, wait: '@dollars' });
-    s += t.name(84, 72, ['Multi-agent setup'], ['Several agents', 'work on one task'], { on: 6, wait: '@multi' }, '@several', 92) + t.promise(92, 300, [['Which work can you split?', '@split'], ['What must each agent know?', '@know'], ['How do you check the parts?', '@check']], 7);
-    var foot = function (P) { return { x: P.x - 10, y: P.y + 196 * (P.s || 1), z: -240, s: P.s || 1 }; }, lp = function (i, m) { return Object.assign({ x: LX[i], y: 0, z: 0 }, m); }, rp = function (i, far, m) { return Object.assign({ x: RX[i] + (far ? FAR : 0), y: UP, z: 0 }, m); }, NO = { x: 0, y: 0, o: 0 };
-    var top = -H / 2 - 32, ag = { x: LX[0] - 6, y: -122, z: 0 }, bg = { x: RX[2] + FAR, y: UP - 122, z: 0 }, park = [{ x: LX[1], y: -132, z: 0 }, { x: RX[1] + FAR, y: UP - 122, z: 0 }], FALL = { x: 6, y: 162, z: 90, rz: -14, rx: 10 };
-    // n: 0 only the pillars; 1 both halves stand; 2 they came together; 3 the app lies below
-    function rest(P, n) {
-      t.move('m1w', false, [[0, P]]); t.move('m1f', false, [[0, foot(P)]]); var far = n < 2;
-      for (var i = 0; i < 3; i++) { t.move('m1l' + i, false, [[0, n ? lp(i) : NO]]); t.move('m1r' + i, false, [[0, n ? rp(i, far) : NO]]); }
-      t.move('m1pl', false, [[0, { x: LX[1], y: PH / 2 + H / 2, z: 0 }]]); t.move('m1pr', false, [[0, { x: RX[1] + (far ? FAR : 0), y: UP + (PH - UP) / 2 + H / 2, z: 0 }]]);
-      t.move('m1a', false, [[0, n ? (n > 1 ? NO : park[0]) : ag]]); t.move('m1b', false, [[0, n ? (n > 1 ? NO : park[1]) : bg]]); t.move('m1c', false, [[0, n === 2 ? { x: LX[0], y: top, z: 0 } : NO]]); t.move('m1x', false, [[0, n > 2 ? FALL : NO]]);
-    }
-    var small = function (p) { return Object.assign({}, p, { s: .001 }); };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); t.move('m1a', false, [[0, NO]]); t.move('m1b', false, [[0, NO]]); },
-      1: function (mv) { rest(A, 0); t.move('m1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('m1f', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); if (mv) { [['m1a', ag, L(1, '@two', -100)], ['m1b', bg, L(1, '@agents', -100)]].forEach(function (q) { var p = q[1], a = q[2], u = Object.assign({}, p, { y: p.y - 90 }); t.move(q[0], true, [[0, small(u)], [a, small(u), t.OUT], [a + 160, u, t.IN], [a + 560, p, t.OUT], [a + 660, Object.assign({}, p, { y: p.y - 9 }), t.IN], [a + 770, p]]); }); t.sway('m1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['m1p', 'm1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { rest(A, 1); if (!mv) return; var a = L(2, '@left', -100), b = L(2, '@right', -100);
-        [['m1a', 'm1l', a, function (i) { return lp(i); }, [0, 1, 2], ag, park[0]], ['m1b', 'm1r', b, function (i) { return rp(i, 1); }, [2, 1, 0], bg, park[1]]].forEach(function (q) { var fr = [[0, q[5]], [q[2], q[5], t.IO]]; q[4].forEach(function (i, j) { var p = q[3](i), z = q[2] + j * 520, u = Object.assign({}, p, { y: p.y - 74 }); if (j) fr.push([z - 60, { x: p.x, y: q[5].y, z: 0 }, t.IO]); t.move(q[1] + i, true, [[0, small(u)], [z, small(u), t.OUT], [z + 140, u, t.IN], [z + 420, p, t.OUT], [z + 490, Object.assign({}, p, { y: p.y - 5 }), t.IN], [z + 560, p]]); }); fr.push([q[2] + 2100, q[6]]); t.move(q[0], true, fr); }); },
-      3: function (mv) { rest(A, 1); var a = L(3, '@done', 0); if (mv) ['m1a', 'm1b'].forEach(function (id, j) { var p = park[j]; t.move(id, true, [[0, p], [a + j * 180, p, t.IO], [a + j * 180 + 240, Object.assign({}, p, { y: p.y - 18 }), t.IO], [a + j * 180 + 560, p]]); }); },
-      4: function (mv) { rest(A, 2); if (!mv) return; var a = L(4, '@together', -200), m = 900; [0, 1, 2].forEach(function (i) { t.move('m1r' + i, true, [[0, rp(i, 1)], [a, rp(i, 1), t.IN], [a + m, rp(i, 0), t.OUT], [a + m + 90, rp(i, 0, { x: RX[i] + 7 }), t.IN], [a + m + 180, rp(i, 0)]]); });
-        var y = UP + (PH - UP) / 2 + H / 2; t.move('m1pr', true, [[0, { x: RX[1] + FAR, y: y, z: 0 }], [a, { x: RX[1] + FAR, y: y, z: 0 }, t.IN], [a + m, { x: RX[1], y: y, z: 0 }]]); park.forEach(function (p, j) { t.move(j ? 'm1b' : 'm1a', true, [[0, p], [a, p, t.IO], [a + 300, small(p)]]); });
-        var c = { x: LX[0], y: top, z: 0 }; t.move('m1c', true, [[0, small(c)], [a + m + 300, small(c), t.OUT], [a + m + 620, c]]); },
-      5: function (mv) { rest(A, 3); if (!mv) return; var a = L(5, '@stops', -700), c = { x: LX[0], y: top, z: 0 }, e = { x: LX[2] + 14, y: top, z: 0 }; t.move('m1c', true, [[0, c], [a, c, t.IN], [a + 700, e], [a + 720, small(e)]]);
-        t.move('m1x', true, [[0, small(e)], [a + 700, small(e)], [a + 720, e, t.OUT], [a + 860, Object.assign({}, e, { x: e.x - 16, z: 60 }), t.IO], [a + 1080, Object.assign({}, e, { x: e.x + 4, z: 150, rz: -6 }), t.IN], [a + 1600, FALL, t.OUT], [a + 1700, Object.assign({}, FALL, { y: FALL.y - 10 }), t.IN], [a + 1800, FALL]]); },
-      6: function (mv) { rest(C, 3); t.move('m1w', mv, [[0, A], [330, A, t.IO], [1300, C]]); t.move('m1f', mv, [[0, foot(A)], [330, foot(A), t.IO], [1300, foot(C)]]); },
-      7: function () { rest(C, 3); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Multi-agent', 'setup'], ['Several agents', 'work on one task'], { on: 6, wait: '@multi+500' }, '@several', 104) + t.promise(92, 474, [['Which work you can split', '@split'], ['What each agent must know', '@know'], ['How you check it', '@check']], 7) };
   };
 })();
