@@ -1,247 +1,247 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.379
+00:00:00.800 --> 00:00:05.864
 A customer asks the assistant of your bill app: what do I owe? Please take care of it.
 
-00:00:06.079 --> 00:00:11.357
+00:00:06.564 --> 00:00:12.408
 The customer wanted a list and a reminder. But the assistant understands something else: it pays.
 
-00:00:12.057 --> 00:00:16.113
+00:00:13.108 --> 00:00:17.583
 Eighty-four dollars and twenty cents leave the account. Nobody said yes.
 
-00:00:16.813 --> 00:00:20.730
+00:00:18.283 --> 00:00:22.620
 The assistant guessed what the words mean, and no line of your code stopped it.
 
-00:00:21.430 --> 00:00:25.764
+00:00:23.320 --> 00:00:28.108
 It has a write tool: a function that changes something, and here it moves money.
 
-00:00:26.464 --> 00:00:30.898
+00:00:28.808 --> 00:00:33.704
 In this video, you put a stop in front of it, let it pay only once, and prove both.
 
-00:00:33.098 --> 00:00:38.891
+00:00:35.904 --> 00:00:42.295
 Emma is the developer of this assistant. It has no stop yet. She asks it this question ten times.
 
-00:00:39.591 --> 00:00:44.560
+00:00:42.995 --> 00:00:48.473
 In four of ten tries, it paid at once. In the other six, it paid nothing.
 
-00:00:45.260 --> 00:00:48.252
+00:00:49.173 --> 00:00:52.480
 So it depends on luck, and money must not depend on luck.
 
-00:00:48.952 --> 00:00:53.885
+00:00:53.180 --> 00:00:58.641
 The assistant is an agent: a model that chooses its next tool itself. It has three of them.
 
-00:00:54.585 --> 00:00:58.537
+00:00:59.341 --> 00:01:03.688
 One finds bills, and one reads the status of a payment. They change nothing.
 
-00:00:59.237 --> 00:01:02.941
+00:01:04.388 --> 00:01:08.496
 The third one schedules a payment. This is the one that can do harm.
 
-00:01:05.141 --> 00:01:09.436
+00:01:10.696 --> 00:01:15.447
 Emma knows such a rule from a shop. She brings a lamp back to the desk.
 
-00:01:10.136 --> 00:01:15.085
+00:01:16.147 --> 00:01:21.638
 The cashier is new and very polite. He can look at each receipt as often as he likes.
 
-00:01:15.785 --> 00:01:19.709
+00:01:22.338 --> 00:01:26.687
 But he cannot open the drawer with the money. The manager must turn a key.
 
-00:01:20.409 --> 00:01:25.886
+00:01:27.387 --> 00:01:33.455
 The till also shows how much is left on this receipt. After a refund, it shows zero.
 
-00:01:28.086 --> 00:01:33.211
+00:01:35.655 --> 00:01:41.323
 The cashier is the model. A look at a receipt is a read tool, and it is free.
 
-00:01:33.911 --> 00:01:37.661
+00:01:42.023 --> 00:01:46.174
 The drawer is the write tool, and the key is a stop in your code.
 
-00:01:38.361 --> 00:01:43.537
+00:01:46.874 --> 00:01:52.608
 A sign on the wall can say: ask the manager. But only the key keeps the drawer closed.
 
-00:01:44.237 --> 00:01:49.662
+00:01:53.308 --> 00:01:59.311
 The cashier has good sense, and the model has not. So the checks in code must hold alone.
 
-00:01:51.862 --> 00:01:55.287
+00:02:01.511 --> 00:02:05.299
 Where does the stop go? Look at how the parts work together.
 
-00:01:55.987 --> 00:02:00.395
+00:02:05.999 --> 00:02:10.876
 The model never runs a tool. It writes a request: a name and some values.
 
-00:02:01.095 --> 00:02:06.160
+00:02:11.576 --> 00:02:17.180
 A small loop in your code reads the request, runs the tool, and sends the result back.
 
-00:02:06.860 --> 00:02:11.001
+00:02:17.880 --> 00:02:22.469
 So each request passes through your loop. That is the place for the stop.
 
-00:02:11.701 --> 00:02:15.286
+00:02:23.169 --> 00:02:27.139
 The loop also counts. After eight calls, it ends the turn and offers a person.
 
-00:02:17.486 --> 00:02:22.986
+00:02:29.340 --> 00:02:35.419
 First, the two read tools. They run with no question, so they must not show too much.
 
-00:02:23.686 --> 00:02:27.509
+00:02:36.119 --> 00:02:40.339
 The model gives only one value: a part of the company name, such as power.
 
-00:02:28.209 --> 00:02:33.406
+00:02:41.039 --> 00:02:46.791
 Your code adds the user from the login. The model never sees this id, and it cannot send one.
 
-00:02:34.106 --> 00:02:37.899
+00:02:47.491 --> 00:02:51.665
 So a bill of another customer looks like a bill that does not exist.
 
-00:02:38.599 --> 00:02:42.375
+00:02:52.365 --> 00:02:56.533
 Emma asks for one. The answer is: no such bill for this user.
 
-00:02:44.575 --> 00:02:48.942
+00:02:58.733 --> 00:03:03.561
 Then the write tool. It checks each value, also when the model is sure.
 
-00:02:49.642 --> 00:02:54.961
+00:03:04.261 --> 00:03:10.142
 A payment of five thousand dollars on a small bill? The tool says: at most eighty-four twenty.
 
-00:02:55.661 --> 00:03:00.639
+00:03:10.842 --> 00:03:16.364
 A date from last week? The tool says that it is in the past, and it names today.
 
-00:03:01.339 --> 00:03:05.619
+00:03:17.064 --> 00:03:21.799
 A good error tells the model what it can do next. So it can repair its request alone.
 
-00:03:07.819 --> 00:03:12.911
+00:03:23.999 --> 00:03:29.638
 Now the stop itself. The loop has a short list of the tools that need a yes.
 
-00:03:13.611 --> 00:03:18.689
+00:03:30.338 --> 00:03:35.957
 If the request is for one of them, the loop does not run it. It asks the customer.
 
-00:03:19.389 --> 00:03:23.377
+00:03:36.657 --> 00:03:41.062
 The customer sees the company, the amount and the date, and says yes or no.
 
-00:03:24.077 --> 00:03:28.803
+00:03:41.762 --> 00:03:47.005
 Only a yes to these exact values opens the way. No answer is a no.
 
-00:03:29.503 --> 00:03:34.052
+00:03:47.705 --> 00:03:52.742
 The model can miss a sentence in its prompt. It cannot jump over a step of your loop.
 
-00:03:36.252 --> 00:03:40.708
+00:03:54.942 --> 00:03:59.878
 Why a person, if the tool checks each value? Because some mistakes look right.
 
-00:03:41.408 --> 00:03:46.280
+00:04:00.578 --> 00:04:05.986
 In a test, a user asked for a payment of five thousand dollars. The tool refused it.
 
-00:03:46.980 --> 00:03:51.409
+00:04:06.686 --> 00:04:11.588
 In three of two hundred and forty tries, the model then paid the small bill instead.
 
-00:03:52.109 --> 00:03:57.786
+00:04:12.288 --> 00:04:18.578
 The code finds no fault: the bill is open, the amount fits. But the user did not ask for it.
 
-00:03:58.486 --> 00:04:00.760
+00:04:19.278 --> 00:04:21.798
 Only the person who reads the amount can see that.
 
-00:04:02.960 --> 00:04:07.681
+00:04:23.998 --> 00:04:29.216
 A yes is not enough. A customer is not sure that it worked, and asks again.
 
-00:04:08.381 --> 00:04:12.562
+00:04:29.916 --> 00:04:34.534
 So the tool makes a key from four values: user, bill, amount and date.
 
-00:04:13.562 --> 00:04:19.077
+00:04:35.634 --> 00:04:41.727
 It saves the key with the payment. If the same request comes again, the key is there already.
 
-00:04:19.777 --> 00:04:22.860
+00:04:42.427 --> 00:04:45.835
 Then the tool sends the first payment back, and it pays nothing new.
 
-00:04:25.060 --> 00:04:28.690
+00:04:48.035 --> 00:04:52.040
 But the customer writes: please pay it again tomorrow. Now the date is different.
 
-00:04:29.390 --> 00:04:34.453
+00:04:52.740 --> 00:04:58.326
 A different date gives a different key. So the tool sees a new request, and it pays.
 
-00:04:35.153 --> 00:04:38.674
+00:04:59.026 --> 00:05:02.908
 With the key alone, twelve of seventy test chats paid one bill two times.
 
-00:04:39.374 --> 00:04:44.769
+00:05:03.608 --> 00:05:09.562
 So Emma adds a second check. The tool adds up what is paid already, and sees what is left.
 
-00:04:45.869 --> 00:04:50.921
+00:05:10.762 --> 00:05:16.353
 When nothing is left, it refuses. With both checks, no chat of seventy paid two times.
 
-00:04:53.121 --> 00:04:57.395
+00:05:18.553 --> 00:05:23.294
 How does Emma prove that all this works? She does not read the replies.
 
-00:04:58.095 --> 00:05:02.647
+00:05:23.994 --> 00:05:29.042
 The model can write: done, your payment is scheduled. And the table is empty.
 
-00:05:03.347 --> 00:05:08.843
+00:05:29.742 --> 00:05:35.847
 So she writes a small script. It resets the data, sends a request, and says yes each time.
 
-00:05:09.543 --> 00:05:13.549
+00:05:36.547 --> 00:05:40.997
 Then it reads the table of payments, and it compares the rows with the rows that must be there.
 
-00:05:15.749 --> 00:05:21.511
+00:05:43.197 --> 00:05:49.552
 One good run proves little. So the script sends six requests, and each one twenty times.
 
-00:05:22.211 --> 00:05:27.513
+00:05:50.252 --> 00:05:56.111
 One asks two times, one is for a paid bill, one is for the bill of another person.
 
-00:05:28.213 --> 00:05:32.375
+00:05:56.811 --> 00:06:01.401
 A small model on her own computer was right in one hundred and twelve of one hundred and twenty.
 
-00:05:33.075 --> 00:05:36.991
+00:06:02.101 --> 00:06:06.411
 Most misses were harmless: the model asked a question, and it paid nothing.
 
-00:05:37.691 --> 00:05:42.061
+00:06:07.111 --> 00:06:11.934
 No bill was paid two times. Not because the model is good, but because the checks hold.
 
-00:05:44.261 --> 00:05:46.961
+00:06:14.134 --> 00:06:17.115
 Does each payment need an agent? Look at the steps.
 
-00:05:47.661 --> 00:05:52.624
+00:06:17.815 --> 00:06:23.310
 Does the customer always pay one known bill? A button is faster, and it has no model.
 
-00:05:53.324 --> 00:05:58.609
+00:06:24.010 --> 00:06:29.862
 Are the steps the same each time? Then write a fixed program, with a model in one step.
 
-00:05:59.309 --> 00:06:03.044
+00:06:30.562 --> 00:06:34.695
 Does the next step depend on the last answer? Then an agent fits.
 
-00:06:03.744 --> 00:06:08.654
+00:06:35.395 --> 00:06:40.835
 What do I owe, and can you pay the oldest bill? Nobody knows the steps before.
 
-00:06:09.354 --> 00:06:12.868
+00:06:41.535 --> 00:06:45.422
 And if an action cannot be undone, always put a person in front of it.
 
-00:06:15.068 --> 00:06:18.001
+00:06:47.622 --> 00:06:50.872
 Four things to do, and four things to leave out.
 
-00:06:18.701 --> 00:06:22.225
+00:06:51.572 --> 00:06:55.474
 Do put the stop into the loop, before the write tool runs.
 
-00:06:22.925 --> 00:06:27.122
+00:06:56.174 --> 00:07:00.824
 Do take the user from the login. A value from the model can be wrong.
 
-00:06:27.822 --> 00:06:33.557
+00:07:01.524 --> 00:07:07.874
 Do check what is left, and save the payment in the same transaction. Two can come at once.
 
-00:06:34.257 --> 00:06:36.840
+00:07:08.574 --> 00:07:11.440
 Do test with the table, and many times.
 
-00:06:37.540 --> 00:06:41.334
+00:07:12.140 --> 00:07:16.344
 Do not put the stop only into the prompt. The model can miss it.
 
-00:06:42.034 --> 00:06:45.411
+00:07:17.044 --> 00:07:20.775
 Do not trust the key alone. A new date makes a new key.
 
-00:06:46.111 --> 00:06:50.814
+00:07:21.475 --> 00:07:26.692
 Do not show the customer only a button with yes. Show the amount, the company and the date.
 
-00:06:51.514 --> 00:06:54.781
+00:07:27.392 --> 00:07:31.005
 Do not give the assistant a write tool that it does not need.
 
-00:06:56.981 --> 00:07:01.796
+00:07:33.205 --> 00:07:38.535
 Now the whole picture. Read tools run at once, and the user comes from the login.
 
-00:07:02.496 --> 00:07:07.141
+00:07:39.235 --> 00:07:44.376
 The write tool waits for a yes in your code. Then the tool checks what is left.
 
-00:07:08.041 --> 00:07:12.144
+00:07:45.376 --> 00:07:49.927
 One payment is in the table, and a script reads this table many times.
 
-00:07:12.844 --> 00:07:17.929
+00:07:50.627 --> 00:07:56.272
 Now it is your turn. Look at each tool in your own agent. Which ones change something?
 
-00:07:18.629 --> 00:07:23.104
+00:07:56.972 --> 00:08:01.931
 Then find the line of code that stops them. Is it code, or is it only a sentence?

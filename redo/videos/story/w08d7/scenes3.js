@@ -36,14 +36,14 @@
 
   // step 11: the date changes the key; the bill has room for one payment only
   S[11] = function () {
-    var s = '', G = { x: 330, y: 356, rx: -12, ry: -10 }, P1 = v.on(G, { x: -2, y: 0, z: -14 }), F = { x: 420, y: 530, z: 50, rx: -10, ry: -8, rz: 5, s: .86 }, R = 700, RW = 484;
+    var s = '', G = { x: 330, y: 392, rx: -12, ry: -10 }, P1 = v.on(G, { x: -2, y: 0, z: -14 }), F = { x: 420, y: 536, z: 50, rx: -10, ry: -8, rz: 5, s: .86 }, R = 700, RW = 484;
     s += t.msg(96, 118, ['Please pay it again tomorrow.'], { on: 1, now: ['1@again'], wait: '@please' }) + w.txt(96, 204, 'The bill: $84.20', { on: 0, now: ['4@left'] }, B);
     s += v.scene(v.shade('v9s', 420, 40, .12) + v.glass('v9g', 450, 124, '', { d: 84, r: 28, e: 8 }) + v.solid('v9a', '$84.20', 400, 90, 'mint', { fs: 28, d: 52, sub: '3 January' }) + v.solid('v9b', '$84.20', 400, 90, 'sky', { fs: 28, d: 52, sub: '4 January' }) + v.solid('v9c', '$84.20', 400, 90, 'clay', { fs: 28, d: 52, sub: '4 January' }), { on: 0 }, 'v9cam', CAM);
     s += w.row(R, 140, RW, '... | 8420 | 2027-01-03', 'key 9f2c41', { on: 1, wait: '@date' }) + w.row(R, 190, RW, '... | 8420 | 2027-01-0<tspan style="font-weight:700;fill:#8E4636">4</tspan>', 'key d07a5e', { on: 2, now: ['2@key'], wait: '@different' }, { s: w.BAD.s }) + part(k.small(R + 24, 226, 'Example keys'), KP({ on: 2, wait: '@different' }));
     s += part('<rect class="sheet" x="' + R + '" y="256" width="' + RW + '" height="176" rx="12"/>' + text(R + 26, 298, 'One bill paid two times', B), KP({ on: 3, now: [], wait: 0 })) + [['Only the key', 12, CLAY, 3, '@twelve'], ['Key and what is left', 0, '#7FA487', 5, '@seventy']].map(function (q, i) { var y = 344 + i * 50; return w.txt(R + 26, y, q[0], { on: q[3], wait: 0 }) + part('<rect x="' + (R + 270) + '" y="' + (y - 20) + '" width="' + Math.max(6, q[1] * 7) + '" height="26" rx="' + (q[1] ? 8 : 3) + '" fill="' + q[2] + '"/>' + text(R + 288 + q[1] * 7, y, q[1] + ' of 70', B), KP({ on: q[3], wait: q[4] })); }).join('');
     s += w.ide(R, 456, RW, 164, 'The second check', { on: 4, now: ['4@check'], wait: '@second' }) + w.src(R + 12, 538, RW - 24, 1, 'left = amount_due - paid', { on: 4, now: ['4@adds'], wait: '@adds' }) + w.src(R + 12, 580, RW - 24, 2, kw('if') + ' left &lt;= 0: ' + kw('raise') + ' ...', { on: 4, now: ['5@refuses'], wait: '@left' });
-    s += w.txt(96, 612, 'Nothing is left: no second payment', { on: 5, now: ['5@nothing'], wait: '@nothing' }, w.G) + w.txt(96, 474, 'Paid two times', { on: 2, off: 4, now: ['2@pays'], wait: '@pays' }, w.BAD);
-    var ON = Object.assign({}, P1, { x: P1.x + 26, y: P1.y - 58, z: 90, rz: -3 }), WAIT = { x: 330, y: 176, z: 60, o: 0 };
+    s += w.txt(96, 612, 'Nothing is left: no second payment', { on: 5, now: ['5@nothing'], wait: '@nothing' }, w.G) + w.txt(96, 520, 'Paid two times', { on: 2, off: 4, now: ['2@pays'], wait: '@pays' }, w.BAD);
+    var ON = Object.assign({}, P1, { x: P1.x + 26, y: P1.y - 104, z: 40, rz: -3 }), WAIT = { x: 330, y: 176, z: 60, o: 0 };
     function rest(n) { v.move('v9g', false, [[0, G]]); v.move('v9s', false, [[0, { x: G.x, y: G.y + 84, z: -160 }]]); v.move('v9a', false, [[0, P1]]); v.move('v9b', false, [[0, GONE]]); v.move('v9c', false, [[0, n < 2 ? GONE : n < 5 ? ON : F]]); }
     var go = {}; [0, 1, 3].forEach(function (n) { go[n] = function () { rest(n); }; });
     // the second payment lands on the first one: too much for this bill

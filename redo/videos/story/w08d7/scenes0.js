@@ -1,43 +1,31 @@
-/* Step 1, the opening, in the studio look: a safe with the money of the customer. The question comes, the door swings open by itself, and a payment flies out. It turns to clay on its way. */
+/* Step 1, the opening in three parts: a customer on the steps of a university, the phone with the chat, and behind the scene one pipe from the assistant to the account. The payment falls through, because the place for a stop is open.
+   At the title the stop closes: the payment waits for a yes, it goes through one time, and the same payment again stays above the stop. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, W = 336, H = 336, DW = 256, DH = 256;
-  var CUSTOMER = { pose: 'phone', top: '#4F8088', topD: '#3E676E', hair: '#6B4A32', cut: 'curly', skin: '#E0B598', skinD: '#C79A7C', wears: 'hoodie', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var A0 = { x: 1010, y: 326, z: -200, ry: -56, rx: -6 }, A = { x: 976, y: 326, ry: -30, rx: -6 };
-  var thing = function (id, s) { return '<div class="a d3" id="' + id + '" style="left:0;top:0;width:0;height:0">' + s + '</div>'; };
-  var word = function (id, q, z, c, w) { return thing(id, '<div class="a t" style="left:' + -w / 2 + 'px;top:' + -z * .6 + 'px;width:' + w + 'px;text-align:center;font-size:' + z + 'px;font-weight:720;letter-spacing:-.02em;color:' + c + ';white-space:nowrap">' + q + '</div>'); };
-  // the door: its hinge is at the left edge, so it turns around x = 0. A wheel stands in its middle
-  var door = function () {
-    var i, s = '', b = 'left:0;top:' + -DH / 2 + 'px;width:' + DW + 'px;height:' + DH + 'px;border-radius:26px;'; for (i = 26; i > 0; i -= 3) s += '<div class="a" style="' + b + 'background:#B4C3DE;transform:translateZ(' + -i + 'px)"></div>';
-    s += '<div class="a" style="' + b + 'background:linear-gradient(168deg,#FFFFFF,#F1F5FC 55%,#DCE6F5);box-shadow:inset 0 0 0 1.5px rgba(150,170,205,.6)"></div>';
-    s += '<svg class="a" style="left:' + (DW / 2 - 62) + 'px;top:-62px;transform:translateZ(3px);overflow:visible" width="124" height="124" viewBox="-62 -62 124 124"><circle r="52" fill="#EAF1FC" stroke="#8FAFE3" stroke-width="9"/><path d="M-52 0H52M0 -52V52" stroke="#8FAFE3" stroke-width="8" stroke-linecap="round"/><circle r="15" fill="#4680DB"/></svg>';
-    return thing('c1d', s);
+  var k = KIT, S = k.S, t = k.studio, PW = 214, TH = 62, TOP = 14, GATE = 214, GH = 48, HOLD = GATE - TH - 8, END = 402, H = 480, CB = '#F6D5CB', GB = '#CFE8DF', sc;
+  var panel = function (B, T) {
+    var x = B.x + 22, y = B.y + 130, lx = x + PW + 24, tk = function (id, s, over) { return T.g(id, T.bar(id + 'a', x + 14, y, PW - 28, TH, '', { fill: T.BLUE }) + (over ? T.bar(id + 'o', x + 14, y, PW - 28, TH, '', { fill: over }) : '') + T.row(x + 14, y, TH, s, 24, { b: 2, c: '#fff', w: PW - 28, al: 'center', id: id + 't' }) + (over ? T.row(x + 14, y, TH, s, 24, { b: 2, c: over === CB ? T.CLAY : '#1F5F40', w: PW - 28, al: 'center', id: id + 'u' }) : '')); };
+    var two = function (v, id, a, b) { return T.t(lx, y + v, a, 23, { b: 2 }) + b.map(function (q, i) { return T.g(id + i, T.t(lx, y + v + 31, q[0], 21, { c: q[1], b: 1 })); }).join(''); };
+    return T.top('h1', '', 'No stop on the way') + T.top('h3', '', 'A tool that moves money') + T.top('h2', '', 'A stop in front of it')
+      + T.svg(T.box(x, y, PW, H, 16, '#F3F6FB', 1.5) + '<path d="M' + (x + 1) + ' ' + (y + END - 16) + 'H' + (x + PW - 1) + 'V' + (y + H - 16) + 'a15 15 0 0 1 -15 15H' + (x + 16) + 'a15 15 0 0 1 -15 -15Z" fill="#DCE5F2"/><path d="M' + x + ' ' + (y + END - 16) + 'H' + (x + PW) + '" stroke="' + T.INK + '" stroke-width="1.3"/>')
+      + T.g('open', T.svg('<path d="M' + (x + 12) + ' ' + (y + GATE) + 'H' + (x + PW - 12) + 'M' + (x + 12) + ' ' + (y + GATE + GH) + 'H' + (x + PW - 12) + '" stroke="' + T.CLAY + '" stroke-width="2.4" stroke-dasharray="9 8"/>' + T.box(x - 7, y + GATE - 4, 14, GH + 8, 5, T.INK, 0) + T.box(x + PW - 7, y + GATE - 4, 14, GH + 8, 5, T.INK, 0)))
+      + tk('a', '$84.20', CB) + tk('b', '$84.20', GB) + tk('c', '$84.20')
+      + T.g('stop', T.svg(T.box(x - 7, y + GATE, PW + 14, GH, 10, T.INK, 0)) + T.row(x, y + GATE, GH, 'Stop', 24, { b: 2, c: '#fff', w: PW, al: 'center' }))
+      + two(TOP + 1, 'l', 'The assistant', [['Guesses: pay', T.CLAY], ['Asks to pay', T.BLUE], ['Asks again', T.BLUE]]) + two(GATE - 5, 'm', 'Your code', [['No stop here', T.CLAY], ['Waits for a yes', T.BLUE], ['Paid already', T.BLUE]]) + two(END + 1, 'n', 'The account', [['$84.20 is gone', T.CLAY], ['Paid one time', '#2F7D55']]);
   };
+  sc = k.scr({ id: 'd1', pair: 'cu8-campus', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Bill app', sad: [3, 0], three: [3, '@leave'], off: [5, '@write'], panel: panel,
+    chat: [{ me: ['What do I owe?', 'Please take', 'care of it.'], on: [1, '@what'] }, { from: 'Assistant', it: ['I paid it:', '$84.20.'], think: [2, '@assistant'], on: [2, '@pays'] }, { bad: 'I did not say yes', on: [3, 0] }] });
+  // the first payment falls through, the second one waits for the yes, the third one stays above the stop
+  sc.play('h1', {}, [[5, '@write', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[5, '@write', { o: 1 }, 300, -200], [6, '@stop', { o: 0 }, 160, 200]]); sc.play('h2', { o: 0 }, [[6, '@stop', { o: 1 }, 300]]);
+  sc.play('a', { y: TOP }, [[3, '@nobody', { y: END }, 800, 250], [5, '@write', { o: 0 }, 300]]);
+  ['ao', 'au'].forEach(function (q) { sc.play(q, { o: 0 }, [[3, '@nobody', { o: 1 }, 260, -480]]); }); sc.play('at', {}, [[3, '@nobody', { o: 0 }, 200, -480]]);
+  sc.play('b', { y: TOP, o: 0 }, [[5, '@function', { o: 1 }], [6, '@stop', { y: HOLD }, 520, -350], [6, '@once', { y: END }, 620, 300]]);
+  ['bo', 'bu'].forEach(function (q) { sc.play(q, { o: 0 }, [[6, '@once', { o: 1 }, 260, -280]]); }); sc.play('bt', {}, [[6, '@once', { o: 0 }, 200, -280]]);
+  sc.play('c', { y: TOP, o: 0 }, [[6, '@prove', { o: 1 }, 240, 350], [6, '@prove', { y: HOLD }, 420, 100]]);
+  sc.play('open', {}, [[6, '@stop', { o: 0 }, 200]]); sc.play('stop', { x: -30, o: 0 }, [[6, '@stop', { x: 0, o: 1 }, 320, 150], [6, '@once', { o: 0 }, 160, 460], [6, '@once', { o: 1 }, 200, -330]]);
+  sc.play('l0', { o: 0 }, [[4, '@guessed', { o: 1 }], [5, '@write', { o: 0 }, 200]]); sc.play('l1', { o: 0 }, [[5, '@function', { o: 1 }], [6, '@prove', { o: 0 }, 160, 350]]); sc.play('l2', { o: 0 }, [[6, '@prove', { o: 1 }, 260, 180]]);
+  sc.play('m0', { o: 0 }, [[4, '@line', { o: 1 }], [6, '@stop', { o: 0 }, 160, 100]]); sc.play('m1', { o: 0 }, [[6, '@stop', { o: 1 }, 260, -80], [6, '@prove', { o: 0 }, 160, 0]]); sc.play('m2', { o: 0 }, [[6, '@prove', { o: 1 }, 260, -180]]);
+  sc.play('n0', { o: 0 }, [[3, '@nobody', { o: 1 }, 260, -520], [5, '@write', { o: 0 }, 200]]); sc.play('n1', { o: 0 }, [[6, '@once', { o: 1 }, 260, -300]]);
   S[1] = function () {
-    var s = t.light(), PAY = { icon: 'money', fs: 28, h: 76, w: 206, r: 24, d: 13, pad: 24 };
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 5 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 3, off: 5, wait: '@nobody' }, HERE) + t.tag(96, 604, 'Customer', '', { on: 1, off: 5, wait: '@customer' });
-    s += t.says(296, 34, ['What do I owe?', 'Please take care of it.'], { on: 1, off: 5, wait: '@owe' }, { size: 28, tail: 34 }) + t.sheet(362, 184, 330, 158, 'Assistant', { on: 2, off: 5, wait: '@assistant' }) + t.typing('c1e', 396, 274, { on: 2, off: '2@pays', wait: '@assistant' }) + t.words(394, 246, 52, ['Paid.'], { on: 2, off: 5, wait: '@pays' });
-    s += t.scene(t.caustic('c1f', 560, 96) + t.solid('c1w', '', W, H, 'sky', { d: 190, r: 34 }) + t.solid('c1i', '', DW, DH, ['#33425F', '#3C4D6E', '#46587C', '#2B3853', '#fff'], { d: 2, r: 26 }) + word('c1t', 'Your money', 26, '#1B2438', 260) + door() + t.shade('c1u', 220, 42, .16) + t.card('c1a', '$84.20', Object.assign({ kind: 'me' }, PAY)) + t.card('c1h', '$84.20', Object.assign({ kind: 'hot' }, PAY)), { on: 0 }, 'c1c');
-    s += t.stamp(420, 366, 'Nobody said yes', { on: 3, off: 5, wait: '@nobody' }, -3) + t.log(392, 456, 'app.log: 0 errors', { on: 4, off: 5, wait: '@stopped' });
-    s += t.name(84, 84, ['A write tool'], ['A function that changes something.', 'Here, it moves money'], { on: 5, wait: 0 }, '@changes', 104);
-    s += t.promise(92, 424, [['Put a stop in front of it', '@stop'], ['Let it pay only once', '@once'], ['Prove both', '@prove']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], foot = function (P) { return { x: P.x, y: P.y + 214, z: -300, s: 1.2 }; }, tiny = function (P) { return Object.assign({}, P, { s: .001 }); };
-    var hinge = function (P, r) { var q = t.on(P, { x: -DW / 2, y: 18, z: 16 }); return Object.assign({}, q, { ry: P.ry + r }); }, IN = t.on(A, { x: 0, y: 18, z: 8 }), F = { x: 700, y: 566, z: 90, rx: 38, rz: -8 }, UF = { x: 703, y: 594, z: 40 }, MID = { x: 760, y: 300, z: 190, ry: -8, rz: -5 };
-    function safe(P, r) { t.move('c1w', false, [[0, P]]); t.move('c1i', false, [[0, t.on(P, { x: 0, y: 18, z: 3 })]]); t.move('c1t', false, [[0, t.on(P, { x: 0, y: -138, z: 4 })]]); t.move('c1d', false, [[0, hinge(P, r)]]); t.move('c1f', false, [[0, foot(P)]]); }
-    // o: the door is open, f: the payment lies on the floor
-    function rest(P, o, f) { safe(P, o ? -82 : 0); t.move('c1a', false, [hide]); t.move('c1h', false, [f ? [0, F] : hide]); t.move('c1u', false, [f ? [0, UF] : hide]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0, 0); },
-      1: function (mv) { rest(A, 0, 0); if (!mv) return; var D = 1700, m = function (id, f) { t.move(id, true, [[0, f(A0), t.OUT], [D, f(A)]]); }; m('c1w', function (P) { return P; }); m('c1i', function (P) { return t.on(P, { x: 0, y: 18, z: 3 }); }); m('c1t', function (P) { return t.on(P, { x: 0, y: -138, z: 4 }); }); m('c1d', function (P) { return hinge(P, 0); }); m('c1f', foot);
-        t.sway('c1c', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.6, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(A, 1, 0); if (!mv) return; t.dots('c1e', mv, L(2, '@assistant', 0) * k.RATE, 3000); var a = L(2, '@else', 100); t.move('c1d', true, [[0, hinge(A, 0)], [a, hinge(A, 0), t.IO], [a + 1100, hinge(A, -82)]]); },
-      3: function (mv) {
-        rest(A, 1, 1); if (!mv) return; var a = 150, d = Math.max(L(3, '@leave', 0), a + 1100);
-        t.move('c1a', true, [[0, tiny(IN)], [a, tiny(IN), t.OUT], [a + 260, Object.assign({}, IN, { z: IN.z + 70 }), t.IO], [d, MID], [d + 1, tiny(MID)]]);
-        t.move('c1h', true, [[0, tiny(MID)], [d - 1, tiny(MID)], [d, MID, t.IN], [d + 640, F, t.OUT], [d + 780, Object.assign({}, F, { y: F.y - 18, rx: 30, rz: -11 }), t.IN], [d + 920, F]]); t.move('c1u', true, [[0, tiny(UF)], [d + 320, tiny(UF)], [d + 640, UF]]);
-      },
-      4: function () { rest(A, 1, 1); }, 5: function (mv) { rest(A, 1, 1); var a = L(5, '@money', 200); t.move('c1h', mv, [[0, F], [a, F, t.IO], [a + 320, Object.assign({}, F, { y: F.y - 28, z: 140, rx: 20, rz: 3 }), t.IO], [a + 900, F]]); },
-      // the door closes at "stop"
-      6: function (mv) { rest(A, 0, 1); if (mv) { var a = L(6, '@stop', 200); t.move('c1d', true, [[0, hinge(A, -82)], [a, hinge(A, -82), t.IO], [a + 1000, hinge(A, 0)]]); } }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['A write', 'tool'], ['A function that changes something.', 'Here, it moves money'], { on: 5, wait: '@write+300' }, '@changes', 104) + t.promise(92, 480, [['Put a stop in front of it', '@stop'], ['Let it pay only once', '@once'], ['Prove both', '@prove']], 6) };
   };
 })();

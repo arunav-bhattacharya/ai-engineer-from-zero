@@ -22,29 +22,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill that grew past the plan |  | 45 s |
-| 2 | What does the button cost? |  | 32 s |
-| 3 | A banner for a birthday | Party shop | 21 s |
-| 4 | Eleven pieces | Party shop | 23 s |
-| 5 | The packer sees only numbers | Warehouse | 27 s |
-| 6 | A ticket goes the same way |  | 37 s |
-| 7 | Why the model cannot count letters |  | 31 s |
-| 8 | How a tokenizer learns its pieces |  | 39 s |
-| 9 | Each model has its own list |  | 25 s |
-| 10 | One sentence, three languages | Flat | 28 s |
-| 11 | Count three tickets |  | 29 s |
-| 12 | Ask the model that you use |  | 33 s |
-| 13 | From tokens to dollars |  | 35 s |
-| 14 | The answer in the issue |  | 27 s |
-| 15 | Which count is good enough? |  | 34 s |
-| 16 | Dos and don’ts |  | 41 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The bill that grew past the plan |  | 47 s |
+| 2 | What does the button cost? |  | 33 s |
+| 3 | A banner for a birthday | Party shop | 22 s |
+| 4 | Eleven pieces | Party shop | 24 s |
+| 5 | The packer sees only numbers | Warehouse | 29 s |
+| 6 | A ticket goes the same way |  | 39 s |
+| 7 | Why the model cannot count letters |  | 32 s |
+| 8 | How a tokenizer learns its pieces |  | 41 s |
+| 9 | Each model has its own list |  | 26 s |
+| 10 | One sentence, three languages | Flat | 29 s |
+| 11 | Count three tickets |  | 31 s |
+| 12 | Ask the model that you use |  | 34 s |
+| 13 | From tokens to dollars |  | 36 s |
+| 14 | The answer in the issue |  | 28 s |
+| 15 | Which count is good enough? |  | 35 s |
+| 16 | Dos and don’ts |  | 42 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:56.
+Total: about 9:18.
 
 ### 1. The bill that grew past the plan
 
-**Picture:** A developer, a ticket with a button and a tower of costs. Each click drops a piece on the tower. The pieces are blue up to the line of the plan, and turn to clay over it, until the bill of 479 dollars lands on the top. Then one word breaks into two pieces.
+**Picture:** Alice in her office, and a pay machine with the sign AI model. The words of a ticket go in, and the plan is 100 dollars. The flaps of the display go up to 479 and turn to clay. Then the two words break into five pieces, and three pieces come out. At the end the plan has the same number as the bill.
 
 1. Your app gets a new button, and each click sends a support ticket to an AI model.
 2. The model costs money, so you count words: for one million clicks, you plan one hundred dollars.

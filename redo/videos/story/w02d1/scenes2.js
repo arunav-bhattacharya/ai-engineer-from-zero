@@ -23,9 +23,9 @@
     s += h.ide(IX, 112, w, 248, 'The reply', { on: 3, now: ['3@reply'], wait: '@reply' });
     [[C.p('"content"') + ': ' + C.s('"The customer reports ..."') + ',', 3, '@summary', '3@summary'], [C.p('"usage"') + ': {', 3, '@usage', '3@usage'], ['  ' + C.p('"prompt_tokens"') + ': ' + C.n('152') + ',', 4, '@one', '4@in'], ['  ' + C.p('"completion_tokens"') + ': ' + C.n('42'), 4, '@out', '4@out'], ['}', 3, '@usage']].forEach(function (l, i) { s += h.src(IX + 12, 190 + i * 36, w - 24, i + 1, l[0], { on: l[1], now: l[3] ? [l[3]] : [], wait: l[2] }); });
     s += h.paper(X, 396, 480, 220, 'Why 152, and not 124?', '#8DA3C4', { on: 5, now: ['5@why'], wait: 0 });
-    [['The ticket, in the pieces of her model', '@first'], ['The instruction', '@instruction'], ['The marks of the chat format', '@format']].forEach(function (r, i) { s += part(k.hi(X + 12, 488 + i * 46, 456) + k.icon(['chat', 'code', 'model'][i], X + 38, 488 + i * 46, .8) + text(X + 62, 496 + i * 46, r[0]), KP({ on: 5, now: i ? ['5' + r[1]] : [], wait: r[1] })); });
+    [['The ticket, cut by her model', '@first'], ['The instruction', '@instruction'], ['The marks of the chat format', '@format']].forEach(function (r, i) { s += part(k.hi(X + 12, 488 + i * 46, 456) + k.icon(['chat', 'code', 'model'][i], X + 38, 488 + i * 46, .8) + text(X + 62, 496 + i * 46, r[0]), KP({ on: 5, now: i ? ['5' + r[1]] : [], wait: r[1] })); });
     s += d.table(IX, 396, w, [IX + 26, IX + 246, IX + 412], ['Ticket', 'Tokens in', 'Out'], [[['English', 4, '@one'], ['152', 4, '@one'], ['42', 4, '@forty']], [['Hindi', 6, '@hindi'], ['251', 6, '@hindi'], ['53', 6, '@each']], [['Bengali', 6, '@bengali'], ['254', 6, '@bengali'], ['61', 6, '@each']]], { on: 4, h: 54 });
-    s += part(t.small(1184, 646, 'Real run: qwen3.5:4b on a laptop', 'end'), { on: 4, cls: 'keep', wait: '@one' });
+    s += part(t.small(1184, 643, 'Real run: qwen3.5:4b on a laptop', 'end'), { on: 4, cls: 'keep', wait: '@one' });
     return { s: s, dy: -4, go: { 2: function (mv) { if (mv) k.pulse('m11', mv, [L(2, '@model', 0)]); } } };
   };
 
