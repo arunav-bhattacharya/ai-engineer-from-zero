@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three repairs, and still wrong |  | 38 s |
-| 2 | Many ideas and no reason |  | 22 s |
-| 3 | One noise, one part |  | 23 s |
-| 4 | Each part gets its place |  | 29 s |
-| 5 | The way of the right text |  | 27 s |
-| 6 | Where is the right text? |  | 29 s |
-| 7 | From the stage to the repair |  | 30 s |
-| 8 | When the search is the wrong tool |  | 31 s |
-| 9 | Two studies, two results |  | 27 s |
-| 10 | One number for the search |  | 24 s |
-| 11 | The full job: find the stage |  | 27 s |
-| 12 | The full job: one repair |  | 25 s |
-| 13 | The full job: prove it |  | 36 s |
-| 14 | What do you do first? |  | 25 s |
-| 15 | Dos and don’ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | Three repairs, and still wrong |  | 41 s |
+| 2 | Many ideas and no reason |  | 24 s |
+| 3 | One noise, one part |  | 25 s |
+| 4 | Each part gets its place |  | 31 s |
+| 5 | The way of the right text |  | 30 s |
+| 6 | Where is the right text? |  | 31 s |
+| 7 | From the stage to the repair |  | 33 s |
+| 8 | When the search is the wrong tool |  | 33 s |
+| 9 | Two studies, two results |  | 29 s |
+| 10 | One number for the search |  | 26 s |
+| 11 | The full job: find the stage |  | 30 s |
+| 12 | The full job: one repair |  | 27 s |
+| 13 | The full job: prove it |  | 39 s |
+| 14 | What do you do first? |  | 27 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:34.
+Total: about 8:13.
 
 ### 1. Three repairs, and still wrong
 
-**Picture:** A chain of three boxes of glass: pages, search, AI model. A lamp at the end shows the answer, and it turns to clay. Three new blocks land on the chain, and the lamp stays clay. Then the box in the middle shakes: it was the broken one.
+**Picture:** A customer with a letter from the bank asks what a code means, and the phone gives a wrong answer. Behind the scene, three gears turn together: pages, search, AI model. A larger model, a new prompt and a second search come in, and it is still wrong: the gear in the middle has broken teeth. Then a new gear takes its place, and all turn.
 
 1. A customer asks the support bot of your bill app: what does this bank code mean?
 2. The bot searches your help pages, an AI model writes the answer, and the answer is wrong.

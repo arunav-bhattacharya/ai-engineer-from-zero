@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that does not exist |  | 39 s |
-| 2 | An issue for Victor |  | 26 s |
-| 3 | A list of travel costs |  | 24 s |
-| 4 | A real number, a wrong line |  | 20 s |
-| 5 | Each part has its place |  | 25 s |
-| 6 | A name for each chunk |  | 27 s |
-| 7 | One example in the rules |  | 29 s |
-| 8 | Refuse before the model |  | 33 s |
-| 9 | The full job: check each id |  | 30 s |
-| 10 | The full job: read the log |  | 24 s |
-| 11 | A sentence with no id |  | 27 s |
-| 12 | Ask for the exact words |  | 28 s |
-| 13 | Real words, wrong sentence |  | 25 s |
-| 14 | The customer opens the source |  | 29 s |
-| 15 | When you need it |  | 23 s |
-| 16 | Dos and don'ts |  | 31 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The page that does not exist |  | 42 s |
+| 2 | An issue for Victor |  | 28 s |
+| 3 | A list of travel costs |  | 26 s |
+| 4 | A real number, a wrong line |  | 21 s |
+| 5 | Each part has its place |  | 27 s |
+| 6 | A name for each chunk |  | 29 s |
+| 7 | One example in the rules |  | 31 s |
+| 8 | Refuse before the model |  | 36 s |
+| 9 | The full job: check each id |  | 33 s |
+| 10 | The full job: read the log |  | 26 s |
+| 11 | A sentence with no id |  | 30 s |
+| 12 | Ask for the exact words |  | 31 s |
+| 13 | Real words, wrong sentence |  | 27 s |
+| 14 | The customer opens the source |  | 32 s |
+| 15 | When you need it |  | 25 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:48.
+Total: about 8:28.
 
 ### 1. The page that does not exist
 
-**Picture:** A customer with a phone, and a shelf of solid blocks: the real help pages. The source that the bot names flies along the shelf, finds no place, turns to clay and falls. Then the name of the topic.
+**Picture:** A customer at a bus stop. The source of the bot hangs over a box with the real help pages, and a rope goes from it into the box. The customer pulls it up, and nothing is on it. Then the rope takes the real page and brings it up.
 
 1. A customer asks your help bot: can I get my late fee back?
 2. The bot says no, and it names its source: the help page Refunds and Credits.

@@ -14,12 +14,12 @@
   var t = {
     B: B, bold: bold, at: at, F: F, KP: KP, N: N, ORDER: ORDER, POINTS: POINTS, CODES: CODES, sorted: sorted, TALK: TALK, MAN: MAN, who: who, slot: slot, e0: e0, t0: t0, m0: m0, W: '#8DA3C4', M: '#A394B8', G: '#93AB90',
     room: function (o) { return part(draw('OfficeRoom', CX, CY, F, {}), KP(o)); },
-    // Sam on a chair at the table; pile: how many sheets lie on it; man: he sits on the other side
-    dev: function (o, pose) { return part(halo(e0[0] + 14 * F, e0[1] + 2, 60, 27) + draw('Seated', e0[0], e0[1], F, { who: Object.assign({ pose: pose || 'type' }, k.CAST.Sam) }) + draw('CafeTable', t0[0], t0[1], F), o); },
+    // Sam stands at the table; pile: how many sheets lie on it; man: he stands on the other side
+    dev: function (o, pose) { return part(halo(e0[0] + 14 * F, e0[1] + 2, 60, 27) + draw('Figure', e0[0], e0[1], F, Object.assign({}, k.CAST.Sam)) + draw('CafeTable', t0[0], t0[1], F), o); },
     stand: function (u, v, o, f) { var p = at(u, v); return part(halo(p[0], p[1], 36, 17) + draw('Figure', p[0], p[1], F, Object.assign({}, k.CAST.Sam, f)), o); },
     table: function (o) { return part(draw('CafeTable', t0[0], t0[1], F), KP(o)); },
     pile: function (m, h, o, dx) { return part(draw('CvPile', t0[0] + (dx || 0), t0[1] - 27 * F, F, { n: m, h: h }), KP(o)); },
-    man: function (o) { return part(halo(m0[0] - 4, m0[1] + 2, 46, 22) + draw('Seated', m0[0], m0[1], F, { flip: 1, who: Object.assign({ pose: 'type' }, MAN) }), o); },
+    man: function (o) { return part(halo(m0[0] - 4, m0[1] + 2, 46, 22) + draw('Figure', m0[0], m0[1], F, Object.assign({ flip: 1 }, MAN)), o); },
     tag: function (s, p, x, o, y) { return part(label(0, y || 612, s, p, { left: x, from: [x + 30, (y || 612) - 20] }), o); },
     small: function (x, y, s, a) { return '<text x="' + x + '" y="' + y + '" class="k" style="font-size:20px"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + s + '</text>'; },
     bar: function (x, y, w, c, h) { h = h || 30; return '<rect x="' + x + '" y="' + (y - h / 2) + '" width="' + Math.max(3, w).toFixed(1) + '" height="' + h + '" rx="' + Math.min(5, w / 2) + '" fill="' + c + '"/>'; },

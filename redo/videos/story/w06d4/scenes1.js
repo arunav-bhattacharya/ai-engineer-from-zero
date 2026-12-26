@@ -8,7 +8,8 @@
   // step 2: the issue, and the call with no help page
   S[2] = function () {
     var s = '', X = 96, W = 640;
-    s += w.issue(X, 106, W, 216, 'The bot names a page that we do not have', 61, { on: 0, now: ['2@issue'] }, { repo: 'bill-app / help-bot', by: 'support' }) + w.comment(X + 16, 232, W - 32, 'support', [['Source: “Refunds & Credits”', 'not found', { on: 2, now: ['2@page'], wait: '@page' }, '#8E4636']], { on: 2, wait: '@issue' });
+    s += w.issue(X, 106, W, 216, 'The bot names a page that we do not have', 61, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'bill-app / help-bot', by: 'support' }) + w.comment(X + 16, 232, W - 32, 'support', [['Source: “Refunds & Credits”', 'not found', { on: 2, now: ['2@page'], wait: '@page' }, '#8E4636']], { on: 2, wait: '@issue' });
+    s += w.phone(X, 106, 300, { on: 1, off: 2, wait: 0, now: ['1@bot'] }, { h: 330, name: 'Help bot' }) + w.chat(X, 106, 300, [{ me: 1, t: 'Can I get my late fee back?', o: { on: 1, off: 2, wait: 500 } }, { t: 'Yes. Source: “Refunds & Credits”', o: { on: 1, off: 2, wait: '@help' } }]);
     s += w.win(X, 346, W, 250, 'The call to the model', 'code', { on: 3, now: ['3@call'], wait: '@opens' }) + [['Question', '“Can I get my late fee back?”', 3, '@question', B], ['Help pages', 'none', 4, '@no', BD]].map(function (q, i) { return part('<rect class="hl" x="' + (X + 12) + '" y="' + (424 + i * 72) + '" width="' + (W - 24) + '" height="56" rx="10"/>' + text(X + 32, 460 + i * 72, q[0], { c: 'k' }) + text(X + 200, 460 + i * 72, q[1], q[4]), KP({ on: q[2], now: [q[2] + q[3]], wait: i ? '@call' : q[3] })); }).join('');
     s += w.who('Victor', 976, 330, 2.2, { on: 0, now: [1, '3@victor', '5@he'] }) + w.card(780, 420, 404, ['He needs two things', '1. Real text in the call', '2. A check for a false source'], { on: 5, now: ['5@real', '5@check'], wait: '@needs' });
     s += part(label(976, 580, 'It wrote from its memory'), { on: 4, now: ['4@memory'], wait: '@memory' });
@@ -64,9 +65,9 @@
     var Y = [256, 496], P = function (i) { return { x: X + U * R[i][1] / 2, y: Y[i], z: 0, rx: -14 }; }, Q = function (i) { return { x: X + U / 2, y: Y[i], z: -34, rx: -14 }; };
     s += v.scene(D.blk('e7a', U, 46, 8, D.PALE, '', 11) + D.blk('e7b', U, 46, 8, D.PALE, '', 11) + bar('e7c', R[0][1], 'clay') + bar('e7d', R[1][1], 'mint'), { on: 0 }, 'e7', [2600, '40% 45%']);
     R.forEach(function (q, i) { s += part(text(X + U + 40, Y[i] + 9, q[2], B) + text(X + U + 330, Y[i] + 9, q[3], i ? GD : BD), KP({ on: q[4], wait: q[5] })); });
-    s += tagL(X, 606, 'With an id behind the sentence', { on: 1, now: ['1@id'], wait: '@id' }) + tagR(1184, 606, 'Show the form', { on: 7, now: ['7@show'], wait: '@show' }) + w.note(640, 612, '10 questions, 3 times each', { on: 2, wait: '@ten' });
+    s += tagL(X, 606, 'With an id behind the sentence', { on: 3, now: ['4@id'], wait: 900 }) + tagR(1184, 606, 'Show the form', { on: 7, now: ['7@show'], wait: '@show' }) + w.note(640, 612, '10 questions, 3 times each', { on: 3, wait: '@first' });
     [['e7a', 0, 3], ['e7b', 1, 5]].forEach(function (q) { tr[q[0]] = { 0: H0 }; tr[q[0]][q[2]] = function () { return v.slide(Q(q[1]), L(q[2], q[1] ? '@second' : '@first', 0) + 300, 600, 160); }; });
-    [['e7c', 0, 4, '@twenty'], ['e7d', 1, 6, '@ninety']].forEach(function (q) { tr[q[0]] = { 0: H0 }; tr[q[0]][q[2]] = function () { return v.slide(P(q[1]), L(q[2], q[3], 0), 760, -240); }; });
+    [['e7c', 0, 4, '@twenty'], ['e7d', 1, 6, '@ninety']].forEach(function (q) { tr[q[0]] = { 0: H0 }; tr[q[0]][q[2]] = function () { return v.slide(P(q[1]), L(q[2], q[3], 0), 760, q[1] ? -120 : -50); }; });
     return { s: s, go: D.play(tr, 7) };
   };
 

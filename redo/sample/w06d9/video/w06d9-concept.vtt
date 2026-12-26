@@ -1,283 +1,283 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.775
+00:00:00.800 --> 00:00:05.180
 A customer asks your bill app: how much did I pay for water this year?
 
-00:00:05.475 --> 00:00:09.627
+00:00:05.880 --> 00:00:10.461
 This year has eleven water payments. The help bot finds only the four closest texts.
 
-00:00:10.327 --> 00:00:13.839
+00:00:11.161 --> 00:00:15.030
 It adds the four amounts, and it says: one hundred and seventy-one dollars.
 
-00:00:14.539 --> 00:00:19.547
+00:00:15.730 --> 00:00:21.262
 The right sum is four hundred and sixty-six. The bot sounds sure, and no error comes.
 
-00:00:20.247 --> 00:00:26.395
+00:00:21.962 --> 00:00:28.755
 A search finds similar texts. A total needs each row: that is a query, a request to the database.
 
-00:00:27.095 --> 00:00:31.758
+00:00:29.455 --> 00:00:34.619
 In this video, you let a model write the query, stop a bad one, and find a wrong one.
 
-00:00:33.958 --> 00:00:37.999
+00:00:36.819 --> 00:00:41.286
 Daniel is the developer of this app. Each week, the support team writes to him.
 
-00:00:38.699 --> 00:00:42.437
+00:00:41.986 --> 00:00:46.104
 How much did this customer pay for water? How many payments failed in July?
 
-00:00:43.137 --> 00:00:46.903
+00:00:46.804 --> 00:00:50.964
 Each time, he writes a small query by hand, and he sends the number back.
 
-00:00:47.603 --> 00:00:52.632
+00:00:51.664 --> 00:00:57.221
 The help bot cannot do it. It searches texts, and it always takes the four closest ones.
 
-00:00:53.332 --> 00:00:58.851
+00:00:57.921 --> 00:01:03.995
 So Daniel wants a small tool: support asks in normal words, and the tool reads the database.
 
-00:01:01.051 --> 00:01:05.462
+00:01:06.195 --> 00:01:11.061
 Daniel knows this problem from a family book. How many houses stood in the old street?
 
-00:01:06.162 --> 00:01:10.763
+00:01:11.761 --> 00:01:16.838
 At home he has four letters, and each one names one house. So he counts four.
 
-00:01:11.463 --> 00:01:16.108
+00:01:17.538 --> 00:01:22.653
 But the city archive has a street book with every house. Visitors cannot go to the shelves.
 
-00:01:16.808 --> 00:01:21.415
+00:01:23.353 --> 00:01:28.452
 So Daniel writes a request slip. The archivist reads it first, and then she brings a copy.
 
-00:01:22.115 --> 00:01:25.101
+00:01:29.152 --> 00:01:32.445
 He counts again, and now he finds fourteen houses.
 
-00:01:27.301 --> 00:01:31.328
+00:01:34.645 --> 00:01:39.083
 The letters are the texts that a search brings. The street book is the database.
 
-00:01:32.028 --> 00:01:35.927
+00:01:39.783 --> 00:01:44.091
 The slip is the query, and the archivist is the code that reads it first.
 
-00:01:36.627 --> 00:01:40.739
+00:01:44.791 --> 00:01:49.319
 The archive differs in one thing: Daniel counted the houses himself.
 
-00:01:41.439 --> 00:01:45.577
+00:01:50.019 --> 00:01:54.565
 A database counts and adds for you. So the model never has to do the sum.
 
-00:01:47.777 --> 00:01:52.129
+00:01:56.765 --> 00:02:01.564
 The tool has three parts. First, the model gets the question, and it writes a query.
 
-00:01:52.829 --> 00:01:57.034
+00:02:02.264 --> 00:02:06.911
 This is called text to SQL. SQL is the language of the database.
 
-00:01:57.734 --> 00:02:00.692
+00:02:07.611 --> 00:02:10.857
 Then normal code takes the query, checks it, and runs it.
 
-00:02:01.392 --> 00:02:04.822
+00:02:11.557 --> 00:02:15.350
 The database sends a number back, and the model writes one sentence with it.
 
-00:02:05.522 --> 00:02:10.120
+00:02:16.050 --> 00:02:21.123
 The model never touches the database. It only writes a text, and your code decides.
 
-00:02:12.320 --> 00:02:16.624
+00:02:23.323 --> 00:02:28.085
 The model does not know your tables. So the tool sends a description with each question.
 
-00:02:17.324 --> 00:02:21.788
+00:02:28.785 --> 00:02:33.713
 Daniel does not show the real tables. He makes a view: a saved query that looks like a table.
 
-00:02:22.488 --> 00:02:27.569
+00:02:34.413 --> 00:02:40.029
 The view has only the payments of one customer. The code picks this customer, never the model.
 
-00:02:28.269 --> 00:02:32.171
+00:02:40.729 --> 00:02:45.036
 Its names explain themselves: payee, amount in dollars, paid on, status.
 
-00:02:32.871 --> 00:02:37.476
+00:02:45.736 --> 00:02:50.822
 He adds real values, so the model writes City Water, and not a name that it made up.
 
-00:02:38.176 --> 00:02:43.270
+00:02:51.522 --> 00:02:57.164
 And one sentence says what a row means: only posted payments, the finished ones, moved money.
 
-00:02:45.470 --> 00:02:49.344
+00:02:59.364 --> 00:03:03.636
 Now the model writes this query. Read it with me, line by line.
 
-00:02:50.044 --> 00:02:53.135
+00:03:04.336 --> 00:03:07.744
 Take the sum of the amounts, from the view with the payments.
 
-00:02:53.835 --> 00:02:57.691
+00:03:08.444 --> 00:03:12.689
 Keep a row only if it is for water, from this year, and posted.
 
-00:02:58.391 --> 00:03:03.425
+00:03:13.389 --> 00:03:18.935
 Eleven rows fit. Three water payments of last year stay out, and one that failed.
 
-00:03:04.125 --> 00:03:07.805
+00:03:19.635 --> 00:03:23.707
 The sum is four hundred and sixty-six dollars. That is the right answer for support.
 
-00:03:10.005 --> 00:03:14.727
+00:03:25.907 --> 00:03:31.114
 But a model can also write a bad query, by mistake or because a text told it to.
 
-00:03:15.427 --> 00:03:19.956
+00:03:31.814 --> 00:03:36.811
 So four walls stand in front of the data. Wall one: code reads the query.
 
-00:03:20.656 --> 00:03:23.703
+00:03:37.511 --> 00:03:40.871
 It lets one read request through, and nothing that changes data.
 
-00:03:24.403 --> 00:03:29.149
+00:03:41.571 --> 00:03:46.817
 Wall two: the connection can only read. Wall three: a list of the views that it can open.
 
-00:03:29.849 --> 00:03:35.097
+00:03:47.517 --> 00:03:53.326
 Wall four: a limit. The query stops after two seconds, and it brings at most fifty rows.
 
-00:03:35.797 --> 00:03:40.413
+00:03:54.026 --> 00:03:59.127
 For a test, Daniel sends bad queries past wall one. The other three walls stop them.
 
-00:03:42.713 --> 00:03:45.665
+00:04:01.527 --> 00:04:04.782
 The strongest place for a wall is the database itself.
 
-00:03:46.365 --> 00:03:50.807
+00:04:05.482 --> 00:04:10.394
 Daniel makes a database user for the tool, and he gives it one right: read this view.
 
-00:03:51.507 --> 00:03:54.604
+00:04:11.094 --> 00:04:14.504
 Then he tries it as this user. The view works.
 
-00:03:55.304 --> 00:03:59.221
+00:04:15.204 --> 00:04:19.519
 He asks for the card numbers, and Postgres says: permission denied.
 
-00:03:59.921 --> 00:04:02.742
+00:04:20.219 --> 00:04:23.309
 He tries to delete a payment, and he gets the same words.
 
-00:04:03.442 --> 00:04:07.472
+00:04:24.009 --> 00:04:28.463
 A rule in the prompt is only a request. The model cannot change this one.
 
-00:04:09.672 --> 00:04:14.137
+00:04:30.663 --> 00:04:35.583
 Some queries fail, and that is the easy case. The database says what is wrong.
 
-00:04:14.837 --> 00:04:19.483
+00:04:36.283 --> 00:04:41.421
 Here the model used an old name for a column. The error says: no such column.
 
-00:04:20.183 --> 00:04:25.362
+00:04:42.121 --> 00:04:47.840
 The tool sends this error back to the model. Alone, it did not help: three tries failed.
 
-00:04:26.062 --> 00:04:29.971
+00:04:48.540 --> 00:04:52.855
 Then Daniel also sent the real names of the columns, and the second try worked.
 
-00:04:30.671 --> 00:04:35.418
+00:04:53.555 --> 00:04:58.789
 Each try costs a call and some seconds. So the tool stops after three, and it says so.
 
-00:04:37.618 --> 00:04:40.109
+00:05:00.989 --> 00:05:03.731
 The worst query runs well and gives a wrong number.
 
-00:04:40.809 --> 00:04:44.931
+00:05:04.431 --> 00:05:08.981
 Daniel takes one sentence out of the description: only posted payments moved money.
 
-00:04:45.631 --> 00:04:50.343
+00:05:09.681 --> 00:05:14.873
 Now the sum is five hundred and eighteen dollars. No wall stops it, and no error comes.
 
-00:04:51.043 --> 00:04:54.435
+00:05:15.573 --> 00:05:19.308
 In July, one payment failed, and the customer paid again two days later.
 
-00:04:55.135 --> 00:04:59.393
+00:05:20.008 --> 00:05:24.725
 The query added both. For the model, a failed payment looked like a payment.
 
-00:05:01.593 --> 00:05:04.221
+00:05:26.925 --> 00:05:29.810
 How do you find such a fault? With a small test.
 
-00:05:04.921 --> 00:05:09.058
+00:05:30.510 --> 00:05:35.063
 Daniel writes twelve questions, and for each one a query that he checked himself.
 
-00:05:09.758 --> 00:05:13.473
+00:05:35.763 --> 00:05:39.868
 The test runs both queries, and it compares the rows. It does not compare the text.
 
-00:05:14.173 --> 00:05:17.708
+00:05:40.568 --> 00:05:44.464
 Two different queries can both be right. Only the rows must be the same.
 
-00:05:18.408 --> 00:05:22.465
+00:05:45.164 --> 00:05:49.659
 Without the sentence, five of twelve match. With the sentence, seven match.
 
-00:05:23.165 --> 00:05:27.947
+00:05:50.359 --> 00:05:55.633
 This score is called execution accuracy. Seven of twelve is too low for customers.
 
-00:05:28.647 --> 00:05:32.724
+00:05:56.333 --> 00:06:00.836
 So support sees the query next to each number, and Daniel repairs the description.
 
-00:05:34.924 --> 00:05:39.688
+00:06:03.036 --> 00:06:08.309
 Some numbers are not in a database. The prices stand in a table on a help page.
 
-00:05:40.388 --> 00:05:46.261
+00:06:09.009 --> 00:06:15.509
 A program cuts the page into pieces, and one piece is only this row: three numbers with no names.
 
-00:05:46.961 --> 00:05:52.014
+00:06:16.209 --> 00:06:21.789
 The model got this row and a question about a price. Two of ten answers were right.
 
-00:05:52.714 --> 00:05:56.412
+00:06:22.489 --> 00:06:26.579
 Then it got the row with the header above it. All ten were right.
 
-00:05:57.112 --> 00:06:00.650
+00:06:27.279 --> 00:06:31.189
 So keep a table in one piece, or repeat its header in each piece.
 
-00:06:02.850 --> 00:06:06.898
+00:06:33.389 --> 00:06:37.879
 And a picture? The water bill has a chart of the use in each month.
 
-00:06:07.598 --> 00:06:10.915
+00:06:38.579 --> 00:06:42.252
 Daniel takes the text out of this page, and he gets zero characters.
 
-00:06:11.615 --> 00:06:15.736
+00:06:42.952 --> 00:06:47.507
 So the search cannot find the chart. A model that reads images can describe it.
 
-00:06:16.436 --> 00:06:21.466
+00:06:48.207 --> 00:06:53.785
 It writes: July has the highest use. Daniel saves this sentence next to the picture.
 
-00:06:22.166 --> 00:06:25.928
+00:06:54.485 --> 00:06:58.659
 Now a question about the month finds the sentence, and with it the chart.
 
-00:06:28.128 --> 00:06:29.891
+00:07:00.859 --> 00:07:02.821
 Which way do you take? Look at the question.
 
-00:06:30.591 --> 00:06:35.336
+00:07:03.521 --> 00:07:08.784
 Is the answer a sentence on a page, such as a rule? Then search the texts.
 
-00:06:36.036 --> 00:06:40.951
+00:07:09.484 --> 00:07:14.934
 Is it a total, a count or a status? Then let the model write a query.
 
-00:06:41.651 --> 00:06:46.807
+00:07:15.634 --> 00:07:21.347
 Is it in a chart or a scan? Then describe the picture first, and search the description.
 
-00:06:47.507 --> 00:06:52.641
+00:07:22.047 --> 00:07:27.742
 And if one report comes back each week, write the query yourself and save it. You need no model.
 
-00:06:54.841 --> 00:06:57.712
+00:07:29.942 --> 00:07:33.110
 Four things to do, and four things to leave out.
 
-00:06:58.412 --> 00:07:03.697
+00:07:33.810 --> 00:07:39.666
 Do show the model a view, and not your real tables. A view hides what is private.
 
-00:07:04.397 --> 00:07:07.095
+00:07:40.366 --> 00:07:43.347
 Do give the tool a user of its own that can only read.
 
-00:07:07.795 --> 00:07:13.277
+00:07:44.047 --> 00:07:50.117
 Do send the real column names with an error. Then the model can repair its query.
 
-00:07:13.977 --> 00:07:17.110
+00:07:50.817 --> 00:07:54.291
 Do show the query next to the answer. A person can check it.
 
-00:07:17.810 --> 00:07:22.413
+00:07:54.991 --> 00:08:00.092
 Do not let the model add numbers. The database adds the rows that you ask for.
 
-00:07:23.113 --> 00:07:27.419
+00:08:00.792 --> 00:08:05.562
 Do not trust a query because it runs. A wrong sum gives no error.
 
-00:07:28.119 --> 00:07:32.543
+00:08:06.262 --> 00:08:11.171
 Do not put your safety into the prompt. Put it into code and into the database.
 
-00:07:33.243 --> 00:07:37.111
+00:08:11.871 --> 00:08:16.153
 Do not cut a table row from its header. Numbers with no names say nothing.
 
-00:07:39.311 --> 00:07:44.587
+00:08:18.353 --> 00:08:24.188
 Now the whole picture. The model gets the question and a description, and it writes a query.
 
-00:07:45.287 --> 00:07:48.900
+00:08:24.888 --> 00:08:28.901
 Four walls check it, and the database finds each row that fits.
 
-00:07:49.600 --> 00:07:53.669
+00:08:29.601 --> 00:08:34.103
 The right sum comes back, and a small test tells you how often this works.
 
-00:07:54.369 --> 00:07:58.651
+00:08:34.803 --> 00:08:39.549
 Now it is your turn. Ask an assistant for a total that you can check yourself.
 
-00:07:59.351 --> 00:08:02.998
+00:08:40.249 --> 00:08:44.292
 If the number is wrong, count the rows that it got. Were they all?

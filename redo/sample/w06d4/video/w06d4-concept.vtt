@@ -1,295 +1,295 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.324
+00:00:00.800 --> 00:00:04.707
 A customer asks your help bot: can I get my late fee back?
 
-00:00:05.024 --> 00:00:09.919
+00:00:05.407 --> 00:00:10.839
 The bot says no, and it names its source: the help page Refunds and Credits.
 
-00:00:10.619 --> 00:00:14.560
+00:00:11.540 --> 00:00:15.919
 The customer looks for this page, but your app has no page with that name.
 
-00:00:15.260 --> 00:00:19.850
+00:00:16.619 --> 00:00:21.717
 The AI model made it up. It looks like a proof, and it proves nothing.
 
-00:00:20.550 --> 00:00:25.775
+00:00:22.417 --> 00:00:28.210
 And the answer is wrong too: a customer can ask you to drop one late fee every twelve months.
 
-00:00:26.475 --> 00:00:30.993
+00:00:28.910 --> 00:00:33.914
 What was missing is a citation: a pointer from a sentence to the real text behind it.
 
-00:00:31.693 --> 00:00:36.605
+00:00:34.614 --> 00:00:40.060
 In this video, you see how to get citations, how code checks them, and what they cannot prove.
 
-00:00:38.805 --> 00:00:42.028
+00:00:42.260 --> 00:00:45.827
 Victor is a developer, and his team builds this help bot.
 
-00:00:42.728 --> 00:00:47.856
+00:00:46.527 --> 00:00:52.213
 Support opens an issue: the bot sends customers to a page that does not exist.
 
-00:00:48.556 --> 00:00:52.499
+00:00:52.913 --> 00:00:57.280
 Victor opens the call to the model, and he sees only the question in it.
 
-00:00:53.199 --> 00:00:56.893
+00:00:57.980 --> 00:01:02.070
 The call has no help pages, so the model wrote the answer from its memory.
 
-00:00:57.593 --> 00:01:02.201
+00:01:02.770 --> 00:01:07.875
 He needs two things: real text in the call, and a check that finds a false source.
 
-00:01:04.401 --> 00:01:08.660
+00:01:10.075 --> 00:01:14.789
 Think of a work trip: after it, you write a list with one line for each cost.
 
-00:01:09.360 --> 00:01:14.486
+00:01:15.489 --> 00:01:21.155
 A line alone proves nothing, because everybody can write: hotel, one hundred and forty dollars.
 
-00:01:15.186 --> 00:01:18.105
+00:01:21.855 --> 00:01:25.074
 So you write the number of a receipt behind each line.
 
-00:01:18.805 --> 00:01:22.449
+00:01:25.774 --> 00:01:29.817
 A colleague in the finance team looks for each number in your envelope.
 
-00:01:23.149 --> 00:01:26.143
+00:01:30.517 --> 00:01:33.822
 Number seven is not there, so this line gets no money.
 
-00:01:28.343 --> 00:01:31.760
+00:01:36.022 --> 00:01:39.781
 Number three is in the envelope, but the colleague also reads it.
 
-00:01:32.460 --> 00:01:36.986
+00:01:40.481 --> 00:01:45.487
 The receipt says: a lunch for twelve dollars. The line says: hotel.
 
-00:01:37.686 --> 00:01:41.208
+00:01:46.187 --> 00:01:50.062
 So the number is real, and it still does not prove the line.
 
-00:01:41.908 --> 00:01:45.434
+00:01:50.762 --> 00:01:54.665
 And if you lost a receipt, you write that. It is better than a false number.
 
-00:01:47.634 --> 00:01:51.603
+00:01:56.865 --> 00:02:01.245
 An answer of the bot is such a list, and each sentence is one line.
 
-00:01:52.303 --> 00:01:57.109
+00:02:01.945 --> 00:02:07.245
 The receipts are chunks: short pieces of the help pages. A search finds them for each question.
 
-00:01:57.809 --> 00:02:01.735
+00:02:07.945 --> 00:02:12.278
 The number behind a line is the citation: it points to one chunk.
 
-00:02:02.435 --> 00:02:05.530
+00:02:12.978 --> 00:02:16.392
 If each sentence stands on a chunk, the answer is grounded.
 
-00:02:06.230 --> 00:02:10.266
+00:02:17.092 --> 00:02:21.546
 And the words, I lost the receipt, are the refusal: I do not know.
 
-00:02:12.466 --> 00:02:15.426
+00:02:23.746 --> 00:02:27.029
 First, your code gives each chunk a name, the id.
 
-00:02:16.126 --> 00:02:21.479
+00:02:27.729 --> 00:02:33.648
 The id has the name of the file and the place in it: late fees, number two.
 
-00:02:22.179 --> 00:02:27.019
+00:02:34.348 --> 00:02:39.702
 The same id points to the same text until the page changes, so you can read an old log.
 
-00:02:27.719 --> 00:02:32.519
+00:02:40.402 --> 00:02:45.722
 The rules stand above the chunks: use only these sources, and end each sentence with an id.
 
-00:02:33.219 --> 00:02:36.743
+00:02:46.422 --> 00:02:50.309
 The question comes last, and all this text together is the prompt.
 
-00:02:39.443 --> 00:02:41.910
+00:02:53.109 --> 00:02:55.823
 Does the model really write an id behind each sentence?
 
-00:02:42.610 --> 00:02:45.983
+00:02:56.523 --> 00:03:00.254
 We tested ten questions with a small model, three times each.
 
-00:02:46.683 --> 00:02:49.057
+00:03:00.954 --> 00:03:03.569
 The first rule said only: cite your sources.
 
-00:02:49.757 --> 00:02:53.173
+00:03:04.269 --> 00:03:08.026
 Then only twenty-eight of one hundred and seventeen sentences had an id.
 
-00:02:53.873 --> 00:02:57.824
+00:03:08.726 --> 00:03:13.086
 The second rule showed one example: a sentence with an id at its end.
 
-00:02:58.524 --> 00:03:01.627
+00:03:13.786 --> 00:03:17.217
 Now ninety-six of one hundred and six sentences had one.
 
-00:03:02.327 --> 00:03:05.768
+00:03:17.917 --> 00:03:21.718
 So show the model the form, and do not only ask for it.
 
-00:03:07.968 --> 00:03:09.715
+00:03:23.918 --> 00:03:25.831
 Some questions need no model.
 
-00:03:10.415 --> 00:03:13.116
+00:03:26.531 --> 00:03:29.508
 A customer asks: which train goes to the concert hall?
 
-00:03:13.816 --> 00:03:18.195
+00:03:30.208 --> 00:03:35.054
 A search always brings something, and here it brings four chunks about bills.
 
-00:03:18.895 --> 00:03:24.413
+00:03:35.754 --> 00:03:41.848
 The score says how near a chunk is to the question. The best one has only zero point four five.
 
-00:03:25.113 --> 00:03:30.067
+00:03:42.548 --> 00:03:48.024
 The limit is zero point five, so the code answers: I do not know. The model does not run.
 
-00:03:30.767 --> 00:03:34.204
+00:03:48.724 --> 00:03:52.520
 This check is called gate one. It stops only the clear cases.
 
-00:03:34.904 --> 00:03:38.219
+00:03:53.220 --> 00:03:56.880
 For the others, the rules allow the model to say the same sentence.
 
-00:03:40.419 --> 00:03:44.826
+00:03:59.080 --> 00:04:03.949
 For all other questions the model writes a reply, with ids in square brackets.
 
-00:03:45.526 --> 00:03:49.253
+00:04:04.649 --> 00:04:08.769
 Victor takes out the ids with one regular expression, a pattern for text.
 
-00:03:49.953 --> 00:03:53.572
+00:04:09.469 --> 00:04:13.459
 His code knows the ids that it sent, and it compares both lists.
 
-00:03:54.272 --> 00:03:57.627
+00:04:14.159 --> 00:04:17.852
 A reply with an id that was never sent does not go to the customer.
 
-00:03:58.327 --> 00:04:04.085
+00:04:18.552 --> 00:04:24.906
 A reply with no id at all does not go out either. Only the refusal needs no id.
 
-00:04:04.785 --> 00:04:07.994
+00:04:25.606 --> 00:04:29.162
 This check is called gate two, and it needs no second model.
 
-00:04:10.194 --> 00:04:14.047
+00:04:31.362 --> 00:04:35.627
 Victor writes each stopped reply into the log, with the reason.
 
-00:04:14.747 --> 00:04:19.244
+00:04:36.327 --> 00:04:41.306
 In one test with a hundred replies, eight had an id that was never sent.
 
-00:04:19.944 --> 00:04:22.712
+00:04:42.006 --> 00:04:45.074
 Four of them had a wrong letter in the name of the file.
 
-00:04:23.412 --> 00:04:27.293
+00:04:45.774 --> 00:04:50.073
 The other four copied the example from the rules, so the check is always necessary.
 
-00:04:27.993 --> 00:04:31.333
+00:04:50.773 --> 00:04:54.476
 The customer sees only the refusal, and never the false source.
 
-00:04:33.533 --> 00:04:37.993
+00:04:56.676 --> 00:05:01.614
 But gate two has a hole: one real id is enough for the full reply.
 
-00:04:38.693 --> 00:04:43.441
+00:05:02.314 --> 00:05:07.580
 In another test, forty-six replies passed, and twelve of them had a sentence with no id.
 
-00:04:44.141 --> 00:04:49.357
+00:05:08.280 --> 00:05:14.048
 One reply starts so: no, you cannot pay with Bitcoin. This sentence has no id.
 
-00:04:50.057 --> 00:04:52.372
+00:05:14.748 --> 00:05:17.295
 No help page says anything about Bitcoin.
 
-00:04:53.072 --> 00:04:55.965
+00:05:17.995 --> 00:05:21.204
 So a second function looks for an id in each sentence.
 
-00:04:56.665 --> 00:04:59.875
+00:05:21.904 --> 00:05:25.459
 Then you decide: mark the sentence for the reader, or refuse.
 
-00:05:02.075 --> 00:05:07.385
+00:05:27.659 --> 00:05:33.534
 An id can also be real, and the sentence can still be wrong, as with the hotel and the lunch.
 
-00:05:08.085 --> 00:05:12.911
+00:05:34.234 --> 00:05:39.562
 So ask the model for more: behind each id, the exact words of the source.
 
-00:05:13.611 --> 00:05:15.395
+00:05:40.262 --> 00:05:42.217
 Now the code can check two things.
 
-00:05:16.095 --> 00:05:19.131
+00:05:42.917 --> 00:05:46.258
 Did we send this id, and are these words really in that chunk?
 
-00:05:19.831 --> 00:05:23.631
+00:05:46.958 --> 00:05:51.155
 In a test with fifty replies, forty-six had only right lines.
 
-00:05:24.331 --> 00:05:27.653
+00:05:51.855 --> 00:05:55.547
 The code can drop a wrong line, or ask the model again.
 
-00:05:29.853 --> 00:05:32.709
+00:05:57.747 --> 00:06:00.891
 One fault still passes. Look at this example.
 
-00:05:33.409 --> 00:05:35.741
+00:06:01.591 --> 00:06:04.159
 The sentence says: a debit card is free.
 
-00:05:36.441 --> 00:05:38.812
+00:06:04.859 --> 00:06:07.474
 The quote says: debit card payments post faster.
 
-00:05:39.512 --> 00:05:43.760
+00:06:08.174 --> 00:06:12.864
 The id is real and the words are real, so the code finds no fault.
 
-00:05:44.460 --> 00:05:47.667
+00:06:13.564 --> 00:06:17.105
 But now the sentence and its source stand side by side.
 
-00:05:48.367 --> 00:05:52.067
+00:06:17.805 --> 00:06:21.879
 So a person can compare them, and for many replies, a second model can do it.
 
-00:05:54.267 --> 00:05:56.806
+00:06:24.079 --> 00:06:26.894
 Now Victor makes each id a link in the chat.
 
-00:05:57.506 --> 00:06:00.818
+00:06:27.594 --> 00:06:31.281
 The customer asks again: can I get my late fee back?
 
-00:06:01.518 --> 00:06:05.641
+00:06:31.981 --> 00:06:36.555
 The new answer says: you can ask us to waive one late fee every twelve months.
 
-00:06:06.341 --> 00:06:09.327
+00:06:37.255 --> 00:06:40.565
 To waive a fee means that the company does not take it.
 
-00:06:10.027 --> 00:06:15.019
+00:06:41.265 --> 00:06:46.808
 A tap on the link opens this piece of the help page, and the same words stand there.
 
-00:06:15.719 --> 00:06:20.897
+00:06:47.508 --> 00:06:53.242
 Victor shows only the sources that the answer names, and no source under a refusal.
 
-00:06:23.097 --> 00:06:24.845
+00:06:55.442 --> 00:06:57.388
 When does a bot need citations?
 
-00:06:25.545 --> 00:06:29.090
+00:06:58.088 --> 00:07:02.008
 The answer comes from your documents: give each sentence its id.
 
-00:06:29.790 --> 00:06:33.567
+00:07:02.708 --> 00:07:06.891
 A wrong answer costs money or health: check the exact words too.
 
-00:06:34.267 --> 00:06:39.546
+00:07:07.591 --> 00:07:13.420
 The answer is one value from a database, such as a balance: show the value, with no citation.
 
-00:06:40.246 --> 00:06:43.989
+00:07:14.120 --> 00:07:18.249
 The bot writes a new text, such as a birthday poem: it needs no source.
 
-00:06:46.189 --> 00:06:51.138
+00:07:20.449 --> 00:07:25.915
 Give each chunk an id that stays the same, so an old log is still useful.
 
-00:06:51.838 --> 00:06:55.965
+00:07:26.615 --> 00:07:31.168
 Show one example of the id in the rules, because a wish is not enough.
 
-00:06:56.665 --> 00:07:00.945
+00:07:31.868 --> 00:07:36.598
 Write each stopped reply into the log, because you must see the fault.
 
-00:07:01.645 --> 00:07:05.051
+00:07:37.298 --> 00:07:41.060
 Do not trust the prompt alone, because it can only ask. Code can check.
 
-00:07:05.751 --> 00:07:09.918
+00:07:41.760 --> 00:07:46.363
 Do not take a real id as a proof, because the chunk can say something else.
 
-00:07:10.618 --> 00:07:14.348
+00:07:47.063 --> 00:07:51.164
 And do not show sources under a refusal, because nothing stands on them.
 
-00:07:16.548 --> 00:07:20.026
+00:07:53.364 --> 00:07:57.190
 This is the way of one answer, with one question at each stop.
 
-00:07:20.726 --> 00:07:23.190
+00:07:57.890 --> 00:08:00.608
 Gate one: is a chunk near the question?
 
-00:07:23.890 --> 00:07:25.989
+00:08:01.308 --> 00:08:03.625
 Gate two: did we send this id?
 
-00:07:26.889 --> 00:07:28.965
+00:08:04.625 --> 00:08:06.922
 The quote: are these words in the chunk?
 
-00:07:29.865 --> 00:07:34.339
+00:08:07.822 --> 00:08:12.749
 And a person or a second model: do these words support the sentence?
 
-00:07:35.039 --> 00:07:39.667
+00:08:13.449 --> 00:08:18.551
 Now it is your turn: take one answer of your own bot, and open its source.
 
-00:07:40.367 --> 00:07:42.118
+00:08:19.251 --> 00:08:21.200
 Read both, and ask if they say the same.

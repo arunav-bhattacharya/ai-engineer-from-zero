@@ -1,277 +1,277 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.814
+00:00:00.800 --> 00:00:07.459
 A customer asks the support bot of your bill app: what does this bank code mean?
 
-00:00:07.514 --> 00:00:12.555
+00:00:08.159 --> 00:00:13.730
 The bot searches your help pages, an AI model writes the answer, and the answer is wrong.
 
-00:00:13.255 --> 00:00:16.718
+00:00:14.430 --> 00:00:18.263
 So your team pays for a larger model. The answer is still wrong.
 
-00:00:17.418 --> 00:00:21.568
+00:00:18.963 --> 00:00:23.559
 Then you write a new prompt, and you add a second search step. It is still wrong.
 
-00:00:22.268 --> 00:00:25.001
+00:00:24.259 --> 00:00:27.279
 Three weeks are gone, and nobody knows which part is broken.
 
-00:00:25.701 --> 00:00:30.554
+00:00:27.979 --> 00:00:33.344
 You must repair a RAG bot: a bot that searches your pages, and then answers from them.
 
-00:00:31.254 --> 00:00:35.791
+00:00:34.044 --> 00:00:39.070
 In this video, you find the broken part, you choose one repair, and you prove that it works.
 
-00:00:37.991 --> 00:00:41.049
+00:00:41.570 --> 00:00:44.937
 Kate is a developer, and now this bot is her job.
 
-00:00:41.749 --> 00:00:47.182
+00:00:45.637 --> 00:00:51.634
 The issue on GitHub has many ideas: a larger model, a new prompt, smaller pieces of text.
 
-00:00:47.882 --> 00:00:49.955
+00:00:52.334 --> 00:00:54.617
 Each idea helped some other team.
 
-00:00:50.655 --> 00:00:53.069
+00:00:55.317 --> 00:00:57.981
 But no idea says what is broken in this bot.
 
-00:00:53.769 --> 00:00:57.246
+00:00:58.681 --> 00:01:02.512
 So Kate does not start with a repair. She starts with one wrong answer.
 
-00:00:59.446 --> 00:01:03.433
+00:01:04.712 --> 00:01:09.113
 Kate knows a better way from her car. One day, it made a loud noise.
 
-00:01:04.133 --> 00:01:09.176
+00:01:09.813 --> 00:01:15.396
 The mechanic did not change every part. The first question was: when does the noise come?
 
-00:01:09.876 --> 00:01:11.423
+00:01:16.096 --> 00:01:17.806
 It came only with the brakes.
 
-00:01:12.123 --> 00:01:15.942
+00:01:18.506 --> 00:01:22.724
 So the mechanic looked at the brakes first, and one part there was worn.
 
-00:01:16.642 --> 00:01:19.785
+00:01:23.424 --> 00:01:26.904
 One new part, one short drive, and the noise was gone.
 
-00:01:21.985 --> 00:01:24.036
+00:01:29.105 --> 00:01:31.377
 Now put the real parts in their places.
 
-00:01:24.736 --> 00:01:29.557
+00:01:32.077 --> 00:01:37.408
 The noise is the wrong answer. It tells you that something is broken, but not where.
 
-00:01:30.257 --> 00:01:35.190
+00:01:38.108 --> 00:01:43.573
 The parts of the car are the stages of the bot: the pages, the search and the answer.
 
-00:01:35.890 --> 00:01:38.971
+00:01:44.273 --> 00:01:47.684
 The question of the mechanic is now: where is the right text?
 
-00:01:39.671 --> 00:01:42.375
+00:01:48.384 --> 00:01:51.371
 The short drive is the test after the repair.
 
-00:01:43.075 --> 00:01:48.048
+00:01:52.071 --> 00:01:57.588
 One thing is different: your pages and your model change each month, so you must test again.
 
-00:01:50.248 --> 00:01:53.137
+00:01:59.788 --> 00:02:02.987
 To find the place, follow the right text through the bot.
 
-00:01:53.837 --> 00:01:59.579
+00:02:03.687 --> 00:02:10.039
 It starts in a help page. Your code cuts each page into chunks, short pieces, and saves them.
 
-00:02:00.279 --> 00:02:04.424
+00:02:10.739 --> 00:02:15.328
 Then a question comes, and the search brings the chunks with the most similar meaning.
 
-00:02:05.124 --> 00:02:08.693
+00:02:16.028 --> 00:02:19.960
 The best few go into the prompt, and the model writes an answer from them.
 
-00:02:09.393 --> 00:02:14.825
+00:02:20.660 --> 00:02:26.662
 So the right text must go through three stages. If one stage loses it, the answer is wrong.
 
-00:02:17.025 --> 00:02:21.067
+00:02:28.862 --> 00:02:33.334
 So ask this about each wrong answer: where is the right text?
 
-00:02:21.767 --> 00:02:27.434
+00:02:34.034 --> 00:02:40.303
 Is it in no page, or did your code cut it in two? Then repair the pages or the chunks.
 
-00:02:28.134 --> 00:02:33.020
+00:02:41.003 --> 00:02:46.418
 Is it in a page, but not in the prompt? Then the search lost it. Repair the search.
 
-00:02:33.720 --> 00:02:38.372
+00:02:47.118 --> 00:02:52.251
 Is it in the prompt, and the answer is still wrong? Then repair the prompt or the model.
 
-00:02:39.072 --> 00:02:43.275
+00:02:52.951 --> 00:02:57.615
 So one question gives you one stage, and you can leave the other two alone.
 
-00:02:45.475 --> 00:02:47.645
+00:02:59.815 --> 00:03:02.191
 The stage gives you a short list of repairs.
 
-00:02:48.345 --> 00:02:53.129
+00:03:02.891 --> 00:03:08.177
 The search misses an exact code? Add a search by words next to the search by meaning.
 
-00:02:53.829 --> 00:02:58.399
+00:03:08.877 --> 00:03:13.922
 It finds the right text, but too low? Read the results again, and give them a new order.
 
-00:02:59.099 --> 00:03:03.857
+00:03:14.622 --> 00:03:19.872
 A customer asks only: and on weekends? Then write a full question from the chat first.
 
-00:03:04.557 --> 00:03:09.039
+00:03:20.572 --> 00:03:25.522
 The bot names a source that does not exist? Check each source in code.
 
-00:03:09.739 --> 00:03:12.747
+00:03:26.222 --> 00:03:29.554
 Old and new facts come together? Delete the old chunks.
 
-00:03:14.947 --> 00:03:18.752
+00:03:31.754 --> 00:03:35.964
 Sometimes no stage is broken, because the question needs another tool.
 
-00:03:19.452 --> 00:03:22.399
+00:03:36.664 --> 00:03:39.926
 A customer asks: how many of my bills are late?
 
-00:03:23.099 --> 00:03:26.159
+00:03:40.626 --> 00:03:44.023
 The search brings a few bills, but a count needs all of them.
 
-00:03:26.859 --> 00:03:32.431
+00:03:44.723 --> 00:03:50.888
 So the bot must ask the database, with a query that only reads the bills of this customer.
 
-00:03:33.131 --> 00:03:38.072
+00:03:51.588 --> 00:03:57.065
 Or a customer sees a page that is only for staff. Do not write a rule into the prompt.
 
-00:03:38.772 --> 00:03:42.718
+00:03:57.765 --> 00:04:02.131
 The search must check the rights first, so this page never comes to the model.
 
-00:03:44.918 --> 00:03:47.846
+00:04:04.331 --> 00:04:07.559
 Now you know the stage, but does the repair help?
 
-00:03:48.546 --> 00:03:53.370
+00:04:08.259 --> 00:04:13.580
 Take reranking: a model reads the results a second time, and gives them a better order.
 
-00:03:54.070 --> 00:03:56.137
+00:04:14.380 --> 00:04:16.673
 One study says that it makes the results better.
 
-00:03:56.837 --> 00:04:01.390
+00:04:17.373 --> 00:04:22.397
 Another study says that it makes the results worse, because the first search was already strong.
 
-00:04:02.090 --> 00:04:05.347
+00:04:23.097 --> 00:04:26.697
 Both can be right, because their texts and their questions are different.
 
-00:04:06.047 --> 00:04:09.368
+00:04:27.397 --> 00:04:31.056
 So the honest answer is: measure it with your own questions.
 
-00:04:11.568 --> 00:04:13.477
+00:04:33.256 --> 00:04:35.349
 For this, you need a small test.
 
-00:04:14.177 --> 00:04:16.779
+00:04:36.049 --> 00:04:38.922
 Take twenty to thirty real questions from the log.
 
-00:04:17.479 --> 00:04:20.903
+00:04:39.622 --> 00:04:43.393
 Next to each question, write the name of the page that has the answer.
 
-00:04:21.603 --> 00:04:25.400
+00:04:44.093 --> 00:04:48.276
 Then count: for how many questions is this page in the first four results?
 
-00:04:26.100 --> 00:04:28.185
+00:04:48.976 --> 00:04:51.270
 This number has the name hit rate.
 
-00:04:28.885 --> 00:04:33.237
+00:04:51.970 --> 00:04:56.788
 Change one thing, run the same questions again, and compare the two numbers.
 
-00:04:35.437 --> 00:04:39.438
+00:04:58.988 --> 00:05:03.421
 Back to the bank code. Question one: where is the right text?
 
-00:04:40.138 --> 00:04:45.531
+00:05:04.121 --> 00:05:10.091
 Kate opens the log of this answer: the question, the four chunks from the search, and the reply.
 
-00:04:46.231 --> 00:04:49.439
+00:05:10.791 --> 00:05:14.353
 The bank code of the customer is in none of the four chunks.
 
-00:04:50.139 --> 00:04:54.884
+00:05:15.053 --> 00:05:20.314
 Then she looks for the code in the pages, with a simple text search. One page has it.
 
-00:04:55.584 --> 00:05:00.245
+00:05:21.014 --> 00:05:26.173
 So the text exists, but it never came to the model. The search is the broken stage.
 
-00:05:02.445 --> 00:05:04.704
+00:05:28.373 --> 00:05:30.869
 Question two: which repair fits?
 
-00:05:05.404 --> 00:05:09.342
+00:05:31.569 --> 00:05:35.929
 This search compares only meaning, and a short code has almost no meaning.
 
-00:05:10.042 --> 00:05:14.091
+00:05:36.629 --> 00:05:41.106
 A search by words is good at this, because it looks for exactly the same code.
 
-00:05:14.791 --> 00:05:19.237
+00:05:41.806 --> 00:05:46.729
 Kate adds it, and she puts the two lists together. This is called hybrid search.
 
-00:05:19.937 --> 00:05:24.482
+00:05:47.429 --> 00:05:52.466
 She does not change the prompt or the model. With only one change, she can see what it does.
 
-00:05:26.682 --> 00:05:29.084
+00:05:54.666 --> 00:05:57.322
 Question three: does it help the other questions too?
 
-00:05:29.784 --> 00:05:34.614
+00:05:58.022 --> 00:06:03.349
 Kate runs her thirty questions. The hit rate goes from nineteen of thirty to twenty-six.
 
-00:05:35.314 --> 00:05:40.615
+00:06:04.049 --> 00:06:09.912
 Question four: how does this fault stay away? The question of the customer goes into the test.
 
-00:05:41.315 --> 00:05:45.522
+00:06:10.612 --> 00:06:15.257
 She also asks the bot this question again, and now the answer is right.
 
-00:05:46.222 --> 00:05:49.964
+00:06:15.957 --> 00:06:20.095
 Then she opens a pull request, a page on GitHub that shows her change.
 
-00:05:50.664 --> 00:05:55.903
+00:06:20.795 --> 00:06:26.598
 It names the stage, the one repair and the two numbers, so a teammate can check it fast.
 
-00:05:56.603 --> 00:06:00.424
+00:06:27.298 --> 00:06:31.532
 And the larger model? The team does not need it, so that cost goes away.
 
-00:06:02.624 --> 00:06:04.769
+00:06:33.732 --> 00:06:36.096
 When do you work in this way? Look at your case.
 
-00:06:05.469 --> 00:06:09.839
+00:06:36.796 --> 00:06:41.609
 A user reports a wrong answer? Open its log, and ask where the right text is.
 
-00:06:10.539 --> 00:06:15.849
+00:06:42.309 --> 00:06:48.179
 The bot is new, and nobody uses it? Write twenty questions yourself, and start with them.
 
-00:06:16.549 --> 00:06:20.233
+00:06:48.879 --> 00:06:52.931
 A teammate wants a new technique? Ask which wrong answer it repairs.
 
-00:06:20.933 --> 00:06:25.275
+00:06:53.631 --> 00:06:58.425
 The numbers are good enough? Then stop, because each new part costs time and money.
 
-00:06:27.475 --> 00:06:29.352
+00:07:00.625 --> 00:07:02.709
 A few rules keep your work short.
 
-00:06:30.052 --> 00:06:35.226
+00:07:03.409 --> 00:07:09.139
 Save the question, the chunks and the answer in a log, or you cannot find the stage.
 
-00:06:35.926 --> 00:06:38.464
+00:07:09.839 --> 00:07:12.643
 Change one thing at a time, so that you know what helped.
 
-00:06:39.164 --> 00:06:43.489
+00:07:13.343 --> 00:07:18.131
 Put each repaired question into the test, because the same fault can come back.
 
-00:06:44.189 --> 00:06:48.514
+00:07:18.831 --> 00:07:23.630
 Do not start with a larger model, because it cannot read a text that never came.
 
-00:06:49.214 --> 00:06:53.205
+00:07:24.330 --> 00:07:28.745
 Do not trust one good answer, because the next question can still fail.
 
-00:06:53.905 --> 00:06:57.909
+00:07:29.445 --> 00:07:33.868
 Do not choose a repair only from a study, because your texts are different.
 
-00:07:00.109 --> 00:07:01.962
+00:07:36.068 --> 00:07:38.118
 Look at the whole picture one more time.
 
-00:07:02.662 --> 00:07:08.197
+00:07:38.818 --> 00:07:44.956
 The right text goes from a page, through the search, into the prompt, and then into the answer.
 
-00:07:08.897 --> 00:07:11.826
+00:07:45.656 --> 00:07:48.897
 For a wrong answer, find the stage where the text got lost.
 
-00:07:12.526 --> 00:07:16.193
+00:07:49.597 --> 00:07:53.649
 Choose one repair for this stage, and prove it with the same questions.
 
-00:07:16.893 --> 00:07:20.359
+00:07:54.349 --> 00:07:58.184
 Now take one wrong answer of your own bot, and open its log.
 
-00:07:21.059 --> 00:07:25.872
+00:07:58.884 --> 00:08:04.216
 Ask where the right text is, and write down one word: pages, search or answer.

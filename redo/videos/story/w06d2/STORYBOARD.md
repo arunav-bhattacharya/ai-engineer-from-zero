@@ -23,28 +23,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first page sounds right |  | 40 s |
-| 2 | Place six in the log |  | 28 s |
-| 3 | Two hundred CVs |  | 33 s |
-| 4 | Each part gets its place |  | 31 s |
-| 5 | Why the first order is rough |  | 35 s |
-| 6 | Read both together |  | 29 s |
-| 7 | Wide first, then small |  | 27 s |
-| 8 | Does it really help? |  | 39 s |
-| 9 | The price is time |  | 32 s |
-| 10 | Not in the pool |  | 27 s |
-| 11 | The full job: look first |  | 31 s |
-| 12 | The full job: the place in the code |  | 29 s |
-| 13 | The full job: two numbers |  | 30 s |
-| 14 | When do you add it? |  | 25 s |
-| 15 | Dos and don’ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The first page sounds right |  | 43 s |
+| 2 | Place six in the log |  | 31 s |
+| 3 | Two hundred CVs |  | 36 s |
+| 4 | Each part gets its place |  | 34 s |
+| 5 | Why the first order is rough |  | 38 s |
+| 6 | Read both together |  | 32 s |
+| 7 | Wide first, then small |  | 30 s |
+| 8 | Does it really help? |  | 43 s |
+| 9 | The price is time |  | 35 s |
+| 10 | Not in the pool |  | 30 s |
+| 11 | The full job: look first |  | 34 s |
+| 12 | The full job: the place in the code |  | 32 s |
+| 13 | The full job: two numbers |  | 32 s |
+| 14 | When do you add it? |  | 28 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:21.
+Total: about 9:05.
 
 ### 1. The first page sounds right
 
-**Picture:** A pile of thick help pages, one behind the other, each with its title. The front page comes forward, and the bot answers from it. It turns to clay: a wrong reason. The page with the real reason is further back. At the name of the topic, each page moves up for a short look, and the right page goes to the front.
+**Picture:** A customer on a sofa, and a box with six index cards, the list of the search. The bot takes the front card, and it turns to clay: a wrong reason. The right card is the last one. At the name of the topic each card comes up for a careful look, and the right one goes to the front.
 
 1. A customer asks your support bot: I agreed to pay forty dollars, but why did you take sixty?
 2. The bot searches the help pages, and the first page in its list sounds right.

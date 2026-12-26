@@ -54,7 +54,7 @@
   S[6] = function () {
     var P = { x: 640, y: 300, rx: -12, ry: -13, s: 1.06 }, F = d.chain('c6', P), s = '';
     s += v.scene(F.html(), { on: 0 }, 'q6c', d.CAM);
-    [['Not in a page, or cut', 'Repair pages or chunks', 2, '@no', '@repair'], ['In a page, not the prompt', 'Repair the search', 3, '@page', '@repair'], ['In the prompt, answer wrong', 'Repair prompt or model', 4, '@prompt', '@repair']].forEach(function (q, i) { s += k.e5(85 + i * 373, 492, 352, q[0], q[1], { on: q[2], now: [q[2] + q[3], q[2] + q[4]], wait: q[3] }, [VIO, BAD, NAVY][i]); });
+    [['Not in a page, or cut', 'Repair pages or chunks', 2, '@no', '@repair'], ['In a page, not the prompt', 'Repair the search', 3, '@page', '@repair'], ['In the prompt, still wrong', 'Repair prompt or model', 4, '@prompt', '@repair']].forEach(function (q, i) { s += k.e5(85 + i * 373, 492, 352, q[0], q[1], { on: q[2], now: [q[2] + q[3], q[2] + q[4]], wait: q[3] }, [VIO, BAD, NAVY][i]); });
     s += part(label(640, 134, 'Where is the right text?'), { on: 1, now: ['1@where'], wait: '@where' }) + part(label(640, 622, 'One question, one stage'), { on: 5, now: ['5@one'], wait: '@one' });
     var T = function (i, m) { return F.txt(i, m); };
     return { s: s, dy: 4, go: d.go(5, function (n) { F.rest({ l: 2, bad: n === 3, t: n === 2 ? undefined : n < 2 ? undefined : n === 3 ? 1 : 2, lost: n === 3 }); }, {
@@ -83,7 +83,14 @@
     s += w.card(R, 112, W, ['No stage is broken', 'The question needs another tool'], { on: 1, off: 5, now: ['1@stage', '1@another'], wait: '@stage' }, NAVY);
     s += w.paper(R, 106, W, 246, 'A page only for staff', NAVY, { on: 5, now: ['5@page'], wait: '@customer' }) + w.row(R, 208, W, 'A customer sees it', 'wrong', { on: 5, now: ['5@sees'], wait: '@sees' }, w.BAD) + part(k.xmark(R + 40, 256) + text(R + 66, 264, 'A rule in the prompt'), KP({ on: 5, now: ['5@rule'], wait: '@rule' })) + part(k.tick(R + 40, 308) + text(R + 66, 316, 'The search checks the rights first', B), KP({ on: 6, now: ['6@rights'], wait: '@check' }));
     s += w.card(R, 376, W, ['The page never comes to the model', 'So the bot cannot tell it'], { on: 6, now: ['6@never'], wait: '@never' }, GREEN) + w.note(R, 548, 'Example numbers', { on: 3, wait: '@few' });
-    return { s: s, dy: 6 };
+    // the 37 bills of one customer: the search brings four of them, the database counts all, and nine are late
+    var BI = Array.apply(null, Array(37)).map(function (q, i) { return i; }), FEW = [3, 12, 18, 25], LATE = [1, 6, 12, 15, 20, 22, 27, 31, 36], P8 = function (i, m) { return Object.assign({ x: 682 + (i % 10) * 52, y: 268 + Math.floor(i / 10) * 60, rx: -14 }, m); };
+    s += v.scene(BI.map(function (i) { return v.solid('b8' + i, '', 40, 40, 'sky', { d: 18, r: 9 }); }).join('') + LATE.map(function (i) { return v.solid('c8' + i, '', 40, 40, 'clay', { d: 18, r: 9 }); }).join(''), { on: 2, off: 5, wait: 0 }, 'q8c', d.CAM);
+    return { s: s, dy: 6, go: d.go(6, function (n) { BI.forEach(function (i) { put('b8' + i, n >= 2 && !(n >= 4 && LATE.indexOf(i) > -1), P8(i)); }); LATE.forEach(function (i) { put('c8' + i, n >= 4, P8(i)); }); }, {
+      2: function () { BI.forEach(function (i) { v.move('b8' + i, true, v.drop(P8(i), Math.max(100, L(2, '@how', 0)) + i * 35, 420, 90)); }); },
+      3: function () { var a = L(3, '@few', 0), b = L(3, '@all', 0); BI.forEach(function (i) { var few = FEW.indexOf(i) > -1, q = [[0, P8(i)]]; if (few) q.push([a, P8(i), v.IO], [a + 260, P8(i, { y: P8(i).y - 20, z: 50 }), v.IO], [a + 1000, P8(i, { y: P8(i).y - 20, z: 50 }), v.IO], [a + 1260, P8(i)]); var c = Math.max(b, few ? a + 1300 : 0) + i * 22; q.push([c, P8(i), v.IO], [c + 160, P8(i, { y: P8(i).y - 13 }), v.IO], [c + 380, P8(i)]); v.move('b8' + i, true, q); }); },
+      4: function () { var a = L(4, '@ask', 0) + 500; LATE.forEach(function (i, j) { var c = a + j * 90, A = P8(i); d.swap('b8' + i, 'c8' + i, [[0, A], [c, A, v.IO], [c + 170, P8(i, { y: A.y - 14 }), v.IO], [c + 400, A]], c + 170); }); }
+    }) };
   };
 
   // step 9: two studies
@@ -94,13 +101,20 @@
     s += w.paper(R, 170, W, 200, 'FinRAG-QA, 2026', BAD, { on: 4, now: ['4@another', '4@worse'], wait: '@another' }) + w.row(R, 272, W, 'Bank reports', 'Worse results', { on: 4, now: ['4@worse'], wait: '@worse' }, w.BAD) + w.txt(R + 24, 324, 'The first search was already strong', { on: 4, now: ['4@strong'], wait: '@first' }, { c: 'k' });
     s += part(label(640, 418, 'Other texts, other questions'), { on: 5, now: ['5@texts', '5@questions'], wait: '@both' });
     s += w.card(X, 462, 1099, ['The honest answer', 'Measure it with your own questions'], { on: 6, now: ['6@measure', '6@own'], wait: '@honest' }, NAVY);
-    return { s: s, dy: 6 };
+    // sentence 1: the broken stage, a repair, and a question. Sentence 2: the right text goes from the last place to the first
+    var A9 = [['s', 'Search', 'clay', 330], ['r', 'One repair', 'mint', 640], ['q', 'Better?', 'white', 950]], P9 = function (i) { return { x: A9[i][3], y: 330, rx: -14 }; }, O9 = ['Text 1', 'Text 2', 'Text 3', 'The right text'], T9 = function (p, m) { return Object.assign({ x: 353, y: 220 + p * 76, rx: -14 }, m); };
+    s += w.ar('M446,330 H508', [522, 330], { on: 1, off: 2, wait: '@repair' }) + w.ar('M756,330 H818', [832, 330], { on: 1, off: 2, wait: '@help' });
+    s += v.scene(A9.map(function (q) { return v.solid('a9' + q[0], q[1], 210, 92, q[2], { d: 40, fs: 28, r: 16 }); }).join('') + O9.map(function (q, i) { return v.solid('t9' + i, q, 380, 58, i === 3 ? 'mint' : 'sky', { d: 34, fs: 24, r: 14 }); }).join(''), { on: 0, off: '3@one' }, 'q9c', d.CAM);
+    return { s: s, dy: 6, go: d.go(6, function (n) { A9.forEach(function (q, i) { put('a9' + q[0], n === 1, P9(i)); }); O9.forEach(function (q, i) { put('t9' + i, n >= 2, T9((i + 1) % 4)); }); }, {
+      1: function () { A9.forEach(function (q, i) { v.move('a9' + q[0], true, v.drop(P9(i), [150, L(1, '@repair', -200), L(1, '@help', -200)][i], 560, 130)); }); },
+      2: function () { A9.forEach(function (q, i) { v.move('a9' + q[0], true, [[0, P9(i)], [260, none(P9(i))]]); }); var a = L(2, '@reranking', 0), b = Math.max(a + 1700, L(2, '@better', -200)); O9.forEach(function (q, i) { var A = T9(i), Z = T9((i + 1) % 4), u = T9(i, { y: A.y - 26, o: 0 }), c = a + i * 130; v.move('t9' + i, true, [[0, u], [c, u, v.IN], [c + 420, A, v.IO], [b, A, v.IO], [b + 260, i === 3 ? T9(3, { z: 90, x: 380 }) : A, v.IO], [b + 900, i === 3 ? T9(0, { z: 90, x: 380 }) : Z, v.IO], [b + 1150, Z]]); }); }
+    }) };
   };
 
   // step 10: a small test and one number
   S[10] = function () {
     var s = '', X = 85, W = 700, R = 812, V = 372, Q = [['What does R03 mean?', 'bank-codes.md', 0], ['When does AutoPay run?', 'autopay.md', 1], ['Is a debit card free?', 'fees.md', 1], ['Can I skip a late fee?', 'late-fee.md', 1]];
-    s += w.paper(X, 106, W, 330, 'The test: 20 to 30 real questions', NAVY, { on: 2, now: ['2@take', '2@twenty'], wait: '@take' }) + w.txt(X + 24, 200, 'Question', { on: 2, wait: '@questions' }, { c: 'k' }) + w.txt(X + 330, 200, 'Right page', { on: 3, wait: '@page' }, { c: 'k' }) + w.txt(X + W - 24, 200, 'In the first 4?', { on: 4, wait: '@first' }, { c: 'k', a: 'end' });
+    s += w.paper(X, 106, W, 330, 'The test: 20 to 30 real questions', NAVY, { on: 1, now: ['1@test', '2@twenty'], wait: '@need' }) + w.txt(X + 24, 200, 'Question', { on: 2, wait: '@questions' }, { c: 'k' }) + w.txt(X + 330, 200, 'Right page', { on: 3, wait: '@page' }, { c: 'k' }) + w.txt(X + W - 24, 200, 'In the first 4?', { on: 4, wait: '@first' }, { c: 'k', a: 'end' });
     Q.forEach(function (q, i) { var y = 248 + i * 48; s += w.txt(X + 24, y, q[0], { on: 2, now: [], wait: L(2, '@questions', 0) + i * 160 }) + w.txt(X + 330, y, q[1], { on: 3, now: [], wait: L(3, '@page', 0) + i * 160 }, B) + part((q[2] ? k.tick : k.xmark)(X + W - 60, y - 8), KP({ on: 4, wait: L(4, '@first', 0) + i * 220 })); });
     s += w.card(R, 112, V, ['Hit rate', 'Right page in the first 4'], { on: 5, now: ['5@hit'], wait: '@hit' }, GREEN) + w.txt(R + 6, 262, 'In this small list: 3 of 4', { on: 5, wait: '@hit+600' }, B);
     ['Change one thing', 'Run the same questions', 'Compare two numbers'].forEach(function (q, i) { s += part('<rect class="sheet" x="' + (X + i * 373) + '" y="470" width="352" height="76" rx="12"/><rect class="hl" x="' + (X + i * 373 + 6) + '" y="476" width="340" height="64" rx="9"/><circle cx="' + (X + i * 373 + 36) + '" cy="508" r="15" fill="' + NAVY + '"/><text x="' + (X + i * 373 + 36) + '" y="515.400" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + (i + 1) + '</text>' + text(X + i * 373 + 64, 516, q, B), KP({ on: 6, now: ['6' + ['@change', '@run', '@compare'][i]], wait: ['@change', '@run', '@compare'][i] })); });
