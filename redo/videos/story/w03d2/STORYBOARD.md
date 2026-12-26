@@ -24,27 +24,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot forgets your name |  | 39 s |
-| 2 | The bot forgets my name |  | 23 s |
-| 3 | What the app really sent |  | 25 s |
-| 4 | Another doctor each time |  | 27 s |
-| 5 | The same in the app |  | 28 s |
-| 6 | Each call starts from zero |  | 28 s |
-| 7 | One list in your code |  | 25 s |
-| 8 | Now the second call knows Sam |  | 29 s |
-| 9 | Save each message |  | 27 s |
-| 10 | The list gets longer |  | 29 s |
-| 11 | Who wrote this message? |  | 28 s |
-| 12 | The rules of the app |  | 26 s |
-| 13 | A rule is only a hint |  | 31 s |
-| 14 | Read why it stopped |  | 36 s |
-| 15 | What stays, what changes |  | 27 s |
-| 16 | A test with two turns |  | 32 s |
-| 17 | Does this call need the list? |  | 32 s |
-| 18 | Dos and don’ts |  | 38 s |
-| 19 | The whole picture, and your turn |  | 27 s |
+| 1 | The bot forgets your name |  | 42 s |
+| 2 | The bot forgets my name |  | 25 s |
+| 3 | What the app really sent |  | 27 s |
+| 4 | Another doctor each time |  | 29 s |
+| 5 | The same in the app |  | 31 s |
+| 6 | Each call starts from zero |  | 30 s |
+| 7 | One list in your code |  | 27 s |
+| 8 | Now the second call knows Sam |  | 32 s |
+| 9 | Save each message |  | 30 s |
+| 10 | The list gets longer |  | 32 s |
+| 11 | Who wrote this message? |  | 30 s |
+| 12 | The rules of the app |  | 28 s |
+| 13 | A rule is only a hint |  | 33 s |
+| 14 | Read why it stopped |  | 40 s |
+| 15 | What stays, what changes |  | 30 s |
+| 16 | A test with two turns |  | 34 s |
+| 17 | Does this call need the list? |  | 35 s |
+| 18 | Dos and don’ts |  | 41 s |
+| 19 | The whole picture, and your turn |  | 29 s |
 
-Total: about 9:17.
+Total: about 10:05.
 
 ### 1. The bot forgets your name
 

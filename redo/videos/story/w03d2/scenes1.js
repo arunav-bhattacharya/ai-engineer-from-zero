@@ -27,12 +27,12 @@
 
   // step 4: the clinic, the only step with it
   S[4] = function () {
-    var s = '', X = 700, W = 484, q = at(R, 44, -34);
+    var s = '', X = 700, W = 484, q = at(R, 56, -34);
     s += h.thing('Clinic', R, 0, 0, { on: 0 });
     s += h.desk(R, h.DOC1, { on: 1, off: 3, now: ['1@doctor', '2@doctor'], wait: '@doctor' }) + h.desk(R, h.DOC2, { on: 3, now: ['3@another', '4@she', '5@she'], wait: 0 }) + h.desk(R, null, { on: 0 });
     s += h.file(R, { on: 4, now: ['4@file', '5@read'], wait: '@file' });
-    s += h.fig(R, 44, -34, { on: 0, now: ['1@you'] }, Object.assign({ flip: 1 }, k.CAST.Tom)) + h.tag(q[0], q[1] + 34, 'You', { on: 0, now: ['1@you'] });
-    var v = function (y, who, a, b, on, w, n, wb) { return part('<rect class="hl" x="' + (X - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="126" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="112" rx="10"/>' + draw('Figure', X + 52, y + 100, 1.14, who) + text(X + 108, y + 46, a, B), KP({ on: on, wait: w, now: n })) + part(text(X + 108, y + 82, b), KP({ on: on, wait: wb })); };
+    s += h.fig(R, 56, -34, { on: 0, now: ['1@you'] }, Object.assign({ flip: 1 }, k.CAST.Tom)) + h.tag(q[0], q[1] + 34, 'You', { on: 0, now: ['1@you'] });
+    var v = function (y, who, a, b, on, w, n, wb) { return part('<rect class="hl" x="' + (X - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="126" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="112" rx="10"/>' + draw('Figure', X + 52, y + 101, 1, who) + text(X + 108, y + 46, a, B), KP({ on: on, wait: w, now: n })) + part(text(X + 108, y + 82, b), KP({ on: on, wait: wb })); };
     s += v(118, h.DOC1, 'First visit', 'A doctor looks at your knee', 2, '@first', ['2@visit'], '@knee') + v(252, h.DOC2, 'Second visit', 'She never met you', 3, '@second', ['3@never'], '@never');
     s += t.paper(X, 392, W, 212, 'Your file', '#5E86B0', { on: 4, now: ['4@file'], wait: '@file' }) + t.row(X, 496, W, 'First visit', 'painful knee', { on: 4, now: ['5@read'], wait: '@notes' }) + t.row(X, 552, W, 'Second visit', 'continues from here', { on: 5, now: ['5@continue'], wait: '@continue' });
     return { s: s };

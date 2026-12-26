@@ -34,7 +34,7 @@
     go: function (d, tip, o, c, a, dash) { return part(arrow(d, tip, c || NAVY, { a: a || 0, dash: dash }), Object.assign({}, o, { cls: dash ? 'keep' : 'draw keep' })); },
     model: function (x, y, z, id, o, n) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>', KP(o)) + (n ? part(label(x, y + 74 * z + 26, n), { on: o.on, off: o.off, wait: o.wait, now: o.now }) : ''); },
     // the clinic with its desk; who sits behind it: DOC1, DOC2 or nobody
-    desk: function (g, who, o) { var a = at(g, -30, 21), d = at(g, -36, 4); return who ? part(halo(a[0], a[1] - 14, 34 * g.f, 30 * g.f) + draw('Figure', a[0], a[1] + 9 * g.f, g.f, Object.assign({ sit: 1, pose: 'type', flip: 1 }, who)), KP(o)) : k.solid(draw('LawyerDesk', d[0], d[1], g.f), KP(o)); },
+    desk: function (g, who, o) { var a = at(g, -30, 21), d = at(g, -36, 4); return who ? part(halo(a[0], a[1] - 14, 34 * g.f, 30 * g.f) + draw('Figure', a[0], a[1] + 16 * g.f, g.f, Object.assign({ sit: 1, pose: 'type', flip: 1 }, who)), KP(o)) : k.solid(draw('LawyerDesk', d[0], d[1], g.f), KP(o)); },
     file: function (g, o) { var d = at(g, -46, 2, 29); return k.solid(draw('SchoolFolder', d[0], d[1], g.f * .42), KP(o), '<ellipse class="halo" cx="' + d[0] + '" cy="' + d[1] + '" rx="58" ry="34"/>'); }
   };
   k.w6 = t;
