@@ -85,7 +85,9 @@
 
   // step 15: three questions
   S[15] = function () {
-    return { s: d.ask([
+    // the three questions in short, until each one comes
+    var pre = ['A rough idea', 'A limit', 'A budget'].map(function (q, i) { return h.txt(152, 183 + i * 158, q, { on: 1, off: 2 + i * 2, wait: k.when(1, '@three', 0) + i * 300 }, { c: 'k' }); }).join('');
+    return { s: pre + d.ask([
       ['Is a rough idea enough?', 'And the text is English', 'Yes', 'Characters divided by 4', '541 characters: about 135', 2, 3, '@english', '@divide', '@four', GREEN],
       ['Must your text fit a limit?', 'The model takes only this length', 'Yes', 'Tokenizer library', 'For example tiktoken: fast, no cost', 4, 5, '@length', '@count', '@fast', GREEN],
       ['Do you plan a budget?', 'Or users write other languages', 'Yes', 'The usage of a real reply', 'From the model that you use', 6, 7, '@other', '@send', '@usage', NAVY]], { w: 466, y: 128, h: 158 }) };

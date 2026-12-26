@@ -135,6 +135,7 @@
       var b = [4, 6, 8][i], z = { on: b, now: [], wait: 0 };
       s += t.ar('M' + (X + 60) + ',' + (y + 100) + ' V' + (Y[i + 1] - 18), [X + 60, Y[i + 1] - 6], z, '#8793AC', { a: 90 }) + part(text(X + 80, y + 122, ['Yes', 'No', 'No'][i], { c: 'k' }), KP(z));
     });
+    s += duo(RX, Y[1], RW, 'Does this job need MCP?', 'Not every job does', { on: 1, off: 2, now: ['1@needs'], wait: '@job' }, NAVY);
     s += duo(X, Y[3], W, 'A small script is often enough', 'The assistant can run it', { on: 8, now: ['8@script'], wait: '@small' }, '#7FA487');
     return { s: s, dy: 10 };
   };
@@ -153,11 +154,11 @@
       ['Mix these three things', 'Private data, strangers, a way out', 10, '@mix', '@private']]]];
     C.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[2] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: 1, wait: j * 300 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[2] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 7 : 1, wait: 0 }));
       c[4].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H, bad = i === 1 && !j; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
-        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]].concat(j && i === 3 ? [11] : bad ? [4] : []), wait: r[3] })) + (bad ? t.txt(x + 62, y + 82, 'Again when the server changes', { on: 3, off: '4@bad', wait: '@again' }, { c: 'k' }) : '') + t.txt(x + 62, y + 82, r[1], r[5] ? { on: r[5][0], wait: r[5][1] } : { on: r[2], wait: r[4] }, bad ? { c: 'badt' } : { c: 'k' });
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 7 : 1, wait: 0 }));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]].concat(j && i === 3 ? [11] : bad ? [4] : []), wait: r[3] })) + (bad ? t.txt(x + 62, y + 82, 'Again when the server changes', { on: 3, off: '4@bad', wait: '@again' }, { c: 'k' }) : '') + t.txt(x + 62, y + 82, r[1], r[5] ? { on: r[5][0], wait: r[5][1] } : r[2] === 10 ? { on: 10, off: '11@trick', wait: r[4] } : { on: r[2], wait: r[4] }, bad ? { c: 'badt' } : { c: 'k' }) + (r[2] === 10 ? t.txt(x + 62, y + 82, 'With all three, your data goes out', { on: 11, wait: '@trick' }, { c: 'badt' }) : '');
       });
     });
     return { s: s, dy: 4 };

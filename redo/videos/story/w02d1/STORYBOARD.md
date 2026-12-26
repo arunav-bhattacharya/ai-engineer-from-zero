@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill that grew past the plan |  | 43 s |
-| 2 | What does the button cost? |  | 31 s |
-| 3 | A banner for a birthday | Party shop | 20 s |
-| 4 | Eleven pieces | Party shop | 22 s |
-| 5 | The packer sees only numbers | Warehouse | 26 s |
-| 6 | A ticket goes the same way |  | 36 s |
-| 7 | Why the model cannot count letters |  | 29 s |
-| 8 | How a tokenizer learns its pieces |  | 38 s |
-| 9 | Each model has its own list |  | 24 s |
-| 10 | One sentence, three languages | Flat | 27 s |
-| 11 | Count three tickets |  | 28 s |
-| 12 | Ask the model that you use |  | 32 s |
-| 13 | From tokens to dollars |  | 33 s |
-| 14 | The answer in the issue |  | 26 s |
-| 15 | Which count is good enough? |  | 32 s |
-| 16 | Dos and don’ts |  | 39 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The bill that grew past the plan |  | 45 s |
+| 2 | What does the button cost? |  | 32 s |
+| 3 | A banner for a birthday | Party shop | 21 s |
+| 4 | Eleven pieces | Party shop | 23 s |
+| 5 | The packer sees only numbers | Warehouse | 27 s |
+| 6 | A ticket goes the same way |  | 37 s |
+| 7 | Why the model cannot count letters |  | 31 s |
+| 8 | How a tokenizer learns its pieces |  | 39 s |
+| 9 | Each model has its own list |  | 25 s |
+| 10 | One sentence, three languages | Flat | 28 s |
+| 11 | Count three tickets |  | 29 s |
+| 12 | Ask the model that you use |  | 33 s |
+| 13 | From tokens to dollars |  | 35 s |
+| 14 | The answer in the issue |  | 27 s |
+| 15 | Which count is good enough? |  | 34 s |
+| 16 | Dos and don’ts |  | 41 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:35.
+Total: about 8:56.
 
 ### 1. The bill that grew past the plan
 

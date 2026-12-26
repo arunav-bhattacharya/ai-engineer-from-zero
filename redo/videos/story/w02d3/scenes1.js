@@ -61,7 +61,7 @@
   // step 6: the name, and the size
   S[6] = function () {
     // the window is a box of glass, as in the opening. Its parts drop in as solid blocks; at "limit" its rim lights up
-    var v = k.studio, s = '', X = 96, Y = 128, RX = 700, RW = 484, TY = 402, BY = 512, BW = 700, W = 548, H = 176;
+    var v = k.low, s = '', X = 96, Y = 128, RX = 700, RW = 484, TY = 402, BY = 512, BW = 700, W = 548, H = 176;
     var P = { x: X + W / 2 + 6, y: Y + H / 2 + 4, rx: -13, ry: 0 }, B6 = [['i', 'Instructions', 160, 'violet', -175], ['n', 'Notes', 190, 'sand', 6], ['q', 'Question', 148, 'sky', 181]], at = function (b, more) { return v.on(P, Object.assign({ x: b[4], y: 31, z: -18 }, more)); };
     s += v.scene(v.shade('g6s', 620, 50, .13) + v.glass('g6w', W, H, '', { d: 88, r: 24, e: 9 }) + B6.map(function (b) { return v.solid('g6' + b[0], b[1], b[2], 98, b[3], { fs: 24, d: 56 }); }).join(''), { on: 0 }, 'g6c', [2200, P.x + 'px 30%']);
     s += v.part('<div class="a" id="g6t" style="left:0;top:0;font-size:24px;font-weight:650;white-space:nowrap;color:#1F2A44"><span class="t">Context window</span></div>', { on: 1, wait: '@context' });
@@ -83,7 +83,7 @@
   // step 7: what must fit. The bar and the sum. One scale: 0.155 px for a token
   S[7] = function () {
     // the tray of glass has room for 4,096 tokens. The parts of the call come in as solid blocks; what stands over its edge turns to clay and falls
-    var v = k.studio, s = '', Z = .163, X = 96, H = 98, W = 4096 * Z, TX = 96, TW = 620, TY = 352, R = 52, i, w4 = L(4, '@twelve', 0), w6 = L(6, '@not', 0);
+    var v = k.low, s = '', Z = .163, X = 96, H = 98, W = 4096 * Z, TX = 96, TW = 620, TY = 352, R = 52, i, w4 = L(4, '@twelve', 0), w6 = L(6, '@not', 0);
     var P = { x: X + W / 2 + 12, y: 226, rx: -15, ry: 0 }, at = function (from, tok, more) { return v.on(P, Object.assign({ x: -W / 2 + (from + tok / 2) * Z, y: 1, z: -16 }, more)); };
     var B7 = [['i', v.icon('doc', 30, '#4B3A78').replace('margin-left:auto', ''), 0, 600, 'violet', 20], ['q', '', 600, 80, 'blue', 0]]; for (i = 0; i < 12; i++) B7.push(['n' + (i + 1), i + 1, 680 + i * 450, 450, 'sand', 24]); B7.push(['a', 'Answer', 6080, 500, 'mint', 20]);
     var out = function (b) { return b[2] + b[3] > 4096; }, size = function (b) { return Math.max(8, b[3] * Z - 4); }, FALL = { n8: [768, 356, -8], n9: [844, 366, 6], n10: [918, 354, -5], n11: [992, 366, 7], n12: [1066, 354, -7], a: [1144, 366, 5] };
@@ -91,7 +91,7 @@
     s += w.txt(X, 134, 'The window: 4,096 tokens', { on: 0 }, B);
     s += v.scene(v.glass('g7w', W + 22, H + 26, '', { d: 74, r: 22, e: 7 }) + B7.map(function (b) { return v.solid('g7' + b[0], b[1], size(b), H, b[4], { fs: b[5], d: 46 }) + (out(b) ? v.solid('g7x' + b[0], b[1], size(b), H, 'clay', { fs: b[5], d: 46 }) : ''); }).join(''), { on: 0 }, 'g7c', [2600, P.x + 'px 30%']);
     s += part(text(X + W + 74, 134, 'Outside', { s: 'font-weight:650;fill:' + BAD }), KP({ on: 6, wait: '@not' }));
-    s += part('<rect class="sheet" x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + (5 * R + 20) + '" rx="12"/>', KP({ on: 1, wait: '@counts' }));
+    s += part('<rect class="sheet" x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + (5 * R + 20) + '" rx="12"/>', KP({ on: 2, wait: 0 }));
     [['Instructions', '600', C3.ins, 2, '@instructions', '@six'], ['Question', '80', '#9DB3DC', 3, '@question', '@eighty'], ['12 notes of 450', '5,400', C3.note, 4, '@note', '@five'], ['Room for the answer', '500', C3.ans, 5, '@answer', '@five']].forEach(function (r, i) { var y = TY + 36 + i * R; s += part('<rect class="hl" x="' + (TX + 10) + '" y="' + (y - 23) + '" width="' + (TW - 20) + '" height="46" rx="8"/><rect x="' + (TX + 24) + '" y="' + (y - 11) + '" width="22" height="22" rx="5" fill="' + r[2] + '" stroke="#8793AC" stroke-width="1.1"/>' + text(TX + 62, y + 8, r[0]), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })) + w.txt(TX + TW - 28, y + 8, r[1], { on: r[3], wait: r[5] }, { a: 'end', s: w.bold }); });
     s += part('<path d="M' + (TX + 24) + ',' + (TY + 10 + 4 * R) + ' H' + (TX + TW - 24) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(TX + 24, TY + 46 + 4 * R, 'Together', B), KP({ on: 6, wait: '@together' })) + w.txt(TX + TW - 28, TY + 46 + 4 * R, '6,580', { on: 6, wait: '@six' }, { a: 'end', s: w.bold });
     s += w.card(764, 452, 420, ['It does not fit', 'The call needs 6,580 tokens', 'The window has 4,096'], { on: 6, now: ['6@not'], wait: '@not' }, BAD) + w.note(764, 634, 'Example sizes', { on: 2, wait: '@six' });
@@ -112,7 +112,7 @@
   // step 8: an error, or a cut. One scale: 1,088 px for 6,032 tokens
   S[8] = function () {
     // one long block of text is cut: its middle breaks out as clay. Then the notes of the case: what is cut falls away, and only four stay in the glass
-    var v = k.studio, s = '', X = 96, W = 1088, Z = W / 6032, Y = 288, H = 60, x2 = X + W - 2046 * Z, i, NY = 494, IW = 150, NX = X + IW + 16, NW = 77, w5 = L(5, '@kept', 0), w6 = L(6, '@only', 0);
+    var v = k.low, s = '', X = 96, W = 1088, Z = W / 6032, Y = 288, H = 60, x2 = X + W - 2046 * Z, i, NY = 494, IW = 150, NX = X + IW + 16, NW = 77, w5 = L(5, '@kept', 0), w6 = L(6, '@only', 0);
     s += w.win(X, 108, 532, 118, 'Some services', 'serve', { on: 1, now: ['2@services'], wait: '@happens' }) + w.txt(X + 24, 200, 'Text in: 6,580 tokens', { on: 1, off: '2@error', wait: '@text' }) + w.txt(X + 24, 200, 'Error 400: prompt is too long', { on: 2, wait: '@error' }, badt);
     s += w.win(652, 108, 532, 118, 'Ollama, on the server of Grace', 'ollama', { on: 1, now: ['3@ollama', '4@ollama'], wait: '@server' }) + w.txt(676, 200, 'Text in: 6,580 tokens', { on: 1, off: '4@cut', wait: '@own' }) + w.txt(676, 200, 'It cuts the text. No error', { on: 4, wait: '@cut' }, badt);
     s += w.txt(X, Y - 20, 'Our test: one text of 6,032 tokens', { on: 5, wait: '@test' }, B) + w.txt(X + W, Y - 20, 'Window: 4,096', { on: 5, wait: '@tokens' }, { a: 'end' }) + w.txt(X, Y + H + 40, 'First 5', { on: 5, wait: '@five' });

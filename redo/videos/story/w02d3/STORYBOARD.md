@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The date that fell out |  | 39 s |
-| 2 | A wrong date, and no error |  | 29 s |
-| 3 | What the app sends |  | 32 s |
-| 4 | The cook reads only the board |  | 27 s |
-| 5 | The helper wipes a line |  | 32 s |
-| 6 | The context window |  | 34 s |
-| 7 | What must fit |  | 27 s |
-| 8 | A cut with no error |  | 34 s |
-| 9 | A chat sends everything again |  | 31 s |
-| 10 | Your coding assistant has a window too |  | 36 s |
-| 11 | Is a bigger window the answer? |  | 34 s |
-| 12 | The full job: find the cut |  | 30 s |
-| 13 | The full job: plan the call |  | 36 s |
-| 14 | The full job: test the repair |  | 33 s |
-| 15 | Less text, or a bigger window? |  | 39 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | The date that fell out |  | 41 s |
+| 2 | A wrong date, and no error |  | 30 s |
+| 3 | What the app sends |  | 33 s |
+| 4 | The cook reads only the board |  | 28 s |
+| 5 | The helper wipes a line |  | 33 s |
+| 6 | The context window |  | 35 s |
+| 7 | What must fit |  | 29 s |
+| 8 | A cut with no error |  | 35 s |
+| 9 | A chat sends everything again |  | 32 s |
+| 10 | Your coding assistant has a window too |  | 38 s |
+| 11 | Is a bigger window the answer? |  | 36 s |
+| 12 | The full job: find the cut |  | 31 s |
+| 13 | The full job: plan the call |  | 37 s |
+| 14 | The full job: test the repair |  | 34 s |
+| 15 | Less text, or a bigger window? |  | 40 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:30.
+Total: about 9:54.
 
 ### 1. The date that fell out
 

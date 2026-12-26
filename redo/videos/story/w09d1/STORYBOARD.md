@@ -19,26 +19,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | You are the cable |  | 38 s |
-| 2 | One bug, four windows |  | 28 s |
-| 3 | Three assistants, three systems |  | 25 s |
-| 4 | How a clinic solves this |  | 39 s |
-| 5 | MCP is that one form |  | 36 s |
-| 6 | Host, client and server |  | 45 s |
-| 7 | Where does a server run? |  | 34 s |
-| 8 | Local or remote |  | 36 s |
-| 9 | One request, from start to end |  | 39 s |
-| 10 | What is wrong in the bill app? |  | 22 s |
-| 11 | The full job: find the cause |  | 37 s |
-| 12 | The full job: repair and test |  | 41 s |
-| 13 | The same check, one week later |  | 58 s |
-| 14 | Tool, resource or prompt? |  | 31 s |
-| 15 | Connect a server in one line |  | 33 s |
-| 16 | When to use MCP, and when not |  | 36 s |
-| 17 | Dos and don’ts |  | 59 s |
-| 18 | The whole picture, and your turn |  | 34 s |
+| 1 | You are the cable |  | 40 s |
+| 2 | One bug, four windows |  | 30 s |
+| 3 | Three assistants, three systems |  | 26 s |
+| 4 | How a clinic solves this |  | 41 s |
+| 5 | MCP is that one form |  | 38 s |
+| 6 | Host, client and server |  | 47 s |
+| 7 | Where does a server run? |  | 35 s |
+| 8 | Local or remote |  | 37 s |
+| 9 | One request, from start to end |  | 41 s |
+| 10 | What is wrong in the bill app? |  | 23 s |
+| 11 | The full job: find the cause |  | 39 s |
+| 12 | The full job: repair and test |  | 42 s |
+| 13 | The same check, one week later |  | 61 s |
+| 14 | Tool, resource or prompt? |  | 32 s |
+| 15 | Connect a server in one line |  | 35 s |
+| 16 | When to use MCP, and when not |  | 38 s |
+| 17 | Dos and don’ts |  | 61 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 11:11.
+Total: about 11:39.
 
 ### 1. You are the cable
 

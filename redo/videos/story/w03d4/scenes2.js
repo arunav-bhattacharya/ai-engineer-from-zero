@@ -26,7 +26,7 @@
   S[11] = function () {
     var s = '', X = 96, fx = function (i) { return 744 + (i % 5) * 98; }, fy = function (i) { return 154 + Math.floor(i / 5) * 92; }, box = function (i, f, o, c, z) { return '<rect x="' + (fx(i) - 42) + '" y="' + (fy(i) - 36) + '" width="84" height="72" rx="8" fill="' + f + '" fill-opacity="' + o + '" stroke="' + c + '" stroke-width="' + z + '"/>'; }, ten = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], TY = 408;
     var form = function (i) { return box(i, '#fff', 1, '#AEB8CB', 1.5) + '<g transform="translate(' + fx(i) + ' ' + fy(i) + ')"><path d="M-42,-28 a8,8 0 0 1 8,-8 H34 a8,8 0 0 1 8,8 v1 H-42 Z" fill="' + NAVY + '"/><path d="M-30,-8 h26 M-30,12 h26" stroke="#C9D1DF" stroke-width="6" stroke-linecap="round"/>' + (i < 2 ? '' : '<path d="M8,-8 h20 M8,12 h20" stroke="#8DA3C4" stroke-width="6" stroke-linecap="round"/>') + '</g>'; };
-    s += w.win(X, 110, 300, 158, 'Email', 'chat', { on: 0, now: ['1@message', '2@it'] }) + w.txt(X + 26, 206, 'What is the capital', { on: 1, wait: '@message' }) + w.txt(X + 26, 240, 'of Australia?', { on: 1, wait: '@message' });
+    s += w.win(X, 110, 300, 158, 'Email', 'chat', { on: 0, now: ['1@message', '2@it'] }) + w.txt(X + 26, 206, 'What is the capital', { on: 1, wait: '@questions' }) + w.txt(X + 26, 240, 'of Australia?', { on: 1, wait: '@questions' });
     s += w.ar('M406,190 H446', [458, 190], { on: 2, wait: 0 }) + w.net(548, 184, .8, 'n10', { on: 2, now: ['6@model'], wait: 0 }, 'Model') + w.ar('M636,190 H674', [686, 190], { on: 3, wait: '@ten' }, GREEN) + ten.map(function (i) { return part(form(i), KP({ on: 3, wait: L(3, '@ten') + i * 80 })); }).join('');
     s += part(label(0, 326, 'Shape: 10 of 10', null, { left: 702 }), { on: 3, now: ['3@shape'], wait: '@shape' });
     s += ten.map(function (i) { return part(box(i, i < 2 ? '#5C8A67' : '#A06353', .13, i < 2 ? GREEN : BAD, 2.2), KP({ on: 4, wait: L(4, '@two') + i * 60 })); }).join('') + part(label(0, 326, 'Values: 2 of 10', null, { left: 930 }), { on: 4, now: ['4@two'], wait: '@two' }) + w.txt(X, 334, 'Right here: no amount and no date', { on: 4, wait: '@empty' }, w.G);
@@ -88,8 +88,8 @@
       ['Is the data in a fixed form?', 'For example, a file from a bank', 'Yes', 'Normal code, no model', 'The same result each time', 4, 5, '@file', '@yes', '@code', GREEN],
       ['Must code act on free text?', 'For example, an email', 'Yes', 'Send a schema', 'And check the values with rules', 6, 7, '@email', '@yes', '@check', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['Yes', 'No'][i], { c: 'k' }), KP(z)); }
@@ -111,10 +111,10 @@
       ['Write names into the schema', 'A server can store the schema', 9, '@write', '@store']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

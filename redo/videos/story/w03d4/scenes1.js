@@ -24,6 +24,7 @@
     var s = '', X = 96, W = 590, R = 760, RW = 424, y = function (i) { return 336 + i * 38; }, ln = function (i, h, o, bad) { return w.cmd(X + 12, y(i), W - 24, h, o, bad); };
     s += w.win(X, 108, W, 122, 'Prompt: the text for the model', 'chat', { on: 0, now: ['1@prompt', '2@prompt'] }) + w.txt(X + 26, 202, '“Reply in JSON with keys amount and pay_date”', { on: 1, wait: '@prompt' });
     s += w.term(X, 256, W, 232, 'Log: the reply of the model', { on: 1, now: ['1@log', '1@reply'], wait: '@log' }) + ln(1, '{"amount": 120.5,', { on: 1, now: ['3@name'], wait: '@reply' }) + ln(2, ' "pay_date": "2026-11-20"}', { on: 1, now: ['3@value'], wait: L(1, '@reply') + 200 });
+    s += t.duo(R, 256, RW, 'A name: amount', 'Then its value: 120.5', { on: 3, off: 4, now: ['3@name', '3@value'], wait: '@name' }, '#8DA3C4', 0, { on: 3, off: 4, wait: '@value' });
     s += w.ide(R, 256, RW, 122, 'service.py', { on: 4, now: ['4@code'], wait: '@code' }) + w.src(R + 12, y(0), RW - 24, 7, 'data = json.' + C.f('loads') + '(reply)', { on: 4, now: ['4@reads'], wait: '@reads' }) + w.ar('M694,336 H740', [752, 336], { on: 4, wait: '@reads' });
     s += w.ok(R + 20, 426, { on: 4, wait: '@nothing' }) + w.txt(R + 44, 434, 'JSON, and nothing else', { on: 4, wait: '@nothing' });
     s += ln(0, '<tspan fill="#FF6B5E">```json</tspan>', { on: 5, now: ['5@marks'], wait: '@line' }, 1) + ln(3, '<tspan fill="#FF6B5E">```</tspan>', { on: 5, wait: L(5, '@line') + 200 }, 1);
@@ -77,6 +78,7 @@
   S[7] = function () {
     var s = '', X = 330, P4 = [['42', .66, 1], ['120', .4, 1], ['about', .86, 0], ['{', .24, 0]], y = function (i) { return 274 + i * 74; };
     s += part('<rect class="hl" x="324" y="118" width="190" height="64" rx="11"/>', KP({ on: 1, now: ['3@amount'], wait: 0 })) + w.chip(330, 150, 178, '{"amount":', { on: 0 }) + part(k.slot(522, 150, 110, ''), KP({ on: 2, wait: '@place' })) + w.txt(96, 158, 'The reply', { on: 0 }, B);
+    s += ['{', '"amount"', ':'].map(function (q, i) { return w.block([330, 420, 630][i], 250, [74, 194, 74][i], 72, q, '#EDF1F8', '#8DA3C4', { on: 1, off: 2, wait: L(1, '@pieces') + i * 420 }); }).join('') + w.txt(330, 372, 'Small pieces, one after the other', { on: 1, off: 2, wait: '@one' });
     s += w.txt(96, 282, 'Points for each', { on: 2, wait: '@points' }, B) + w.txt(96, 314, 'possible piece', { on: 2, wait: '@points' }, B) + P4.map(function (p, i) { return part(text(X + 88, y(i) + 8, p[0], { a: 'end', s: "font-family:'JetBrains Mono',monospace;font-weight:500" }) + '<rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="250" height="38" rx="6" fill="#EEF0F4"/><rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="' + 250 * p[1] + '" height="38" rx="6" fill="#A9B5CD"/>', KP({ on: 2, wait: L(2, '@points') + i * 160 })); }).join('');
     s += w.note(96, 346, 'Example', { on: 2, wait: '@points' });
     s += part(label(0, 150, 'Schema: a number comes next', null, { left: 690 }), { on: 4, now: ['4@number'], wait: '@number' });
@@ -102,6 +104,7 @@
   S[8] = function () {
     var s = '', X = 118, z = 38, g = 46, nm = function (x, y, W, t2, bad) { return '<rect class="' + (bad ? 'bad' : 'card') + '" x="' + x + '" y="' + y + '" width="' + W + '" height="44" rx="8"/><text class="mono" x="' + (x + W / 2) + '" y="' + (y + 30) + '" text-anchor="middle"' + (bad ? ' style="fill:#8E4636"' : '') + '>' + t2 + '</text>'; };
     s += w.txt(96, 136, 'JSON mode', { on: 0 }, B) + w.chip(900, 128, 234, '"format": "json"', { on: 1, now: ['1@switch'], wait: '@switch' }) + part(label(0, 128, 'Promise: correct JSON', null, { left: 250 }), { on: 2, now: ['2@correct'], wait: '@correct' });
+    s += t.duo(96, 186, 530, 'A weaker switch on many servers', 'It promises only correct JSON', { on: 1, off: 3, now: ['1@weaker', '2@only'], wait: '@weaker' }, '#8DA3C4', 0, { on: 2, off: 3, wait: '@only' });
     s += k.cells(X, 196, 20, 20, function () { return 'blue'; }, { on: 3, wait: '@twenty', step: 40 }, z, g) + w.txt(96, 402, 'Schema', { on: 3, wait: '@two' }, B) + w.chip(900, 394, 234, '"format": SCHEMA', { on: 3, wait: '@two' }) + k.cells(X, 462, 20, 20, function () { return 'blue'; }, { on: 3, wait: L(3, '@twenty') + 500, step: 40 }, z, g);
     s += w.ok(1046, 196, { on: 4, wait: '@all' }) + w.txt(1068, 204, '20 read', { on: 4, wait: '@all' }, B);
     s += k.cells(X + 16 * g, 196, 4, 4, function () { return 'bad'; }, { on: 5, wait: '@four', step: 120 }, z, g) + part(nm(96, 240, 170, 'pay_date') + text(284, 270, 'in 16 replies'), KP({ on: 5, wait: '@date' })) + part(nm(832, 240, 160, 'payDate', 1) + text(1008, 270, 'in 4 replies'), KP({ on: 5, now: ['5@name'], wait: '@name' }));
