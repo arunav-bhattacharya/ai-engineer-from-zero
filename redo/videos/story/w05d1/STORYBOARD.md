@@ -22,30 +22,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rule that nobody looked up |  | 37 s |
-| 2 | The wrong holiday rule |  | 27 s |
-| 3 | The model never read this page |  | 31 s |
-| 4 | One page, or a thick binder |  | 33 s |
-| 5 | A course for good service |  | 24 s |
-| 6 | Three ways to give facts |  | 34 s |
-| 7 | Is the text small enough? |  | 29 s |
-| 8 | When it does not fit |  | 31 s |
-| 9 | The three words of RAG |  | 22 s |
-| 10 | What runs where |  | 34 s |
-| 11 | A script fills the store |  | 30 s |
-| 12 | A question finds its pieces |  | 30 s |
-| 13 | The same question again |  | 30 s |
-| 14 | A page changes |  | 24 s |
-| 15 | What training is good for |  | 30 s |
-| 16 | Which way for you? |  | 24 s |
-| 17 | Dos and don’ts |  | 47 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 1 | The rule that nobody looked up |  | 39 s |
+| 2 | The wrong holiday rule |  | 28 s |
+| 3 | The model never read this page |  | 32 s |
+| 4 | One page, or a thick binder |  | 35 s |
+| 5 | A course for good service |  | 25 s |
+| 6 | Three ways to give facts |  | 35 s |
+| 7 | Is the text small enough? |  | 30 s |
+| 8 | When it does not fit |  | 32 s |
+| 9 | The three words of RAG |  | 23 s |
+| 10 | What runs where |  | 36 s |
+| 11 | A script fills the store |  | 32 s |
+| 12 | A question finds its pieces |  | 31 s |
+| 13 | The same question again |  | 31 s |
+| 14 | A page changes |  | 25 s |
+| 15 | What training is good for |  | 31 s |
+| 16 | Which way for you? |  | 25 s |
+| 17 | Dos and don’ts |  | 49 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:10.
+Total: about 9:33.
 
 ### 1. The rule that nobody looked up
 
-**Picture:** A customer, three days of a calendar, and the payment that jumps to the wrong side of the holiday. Then the help page comes, and the payment goes to the right day.
+**Picture:** A customer at a bus stop, and three days of a calendar. The payment jumps from the holiday to the day after and is too late. The right place stays empty with a dashed line. Then the help page and the question come together, and the payment jumps to the day before.
 
 1. A customer asks your support app: what if my payment day is a holiday?
 2. An AI model writes the answer: then we pay on the next business day.

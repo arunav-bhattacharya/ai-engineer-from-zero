@@ -69,7 +69,7 @@
     s += part(k.cloud(a[0] + 116, a[1] - 176, 124, 92, a[0] + 12, a[1] - 100) + cup(a[0] + 114, a[1] - 168), KP({ on: 4, off: 6, wait: '@tea' })) + part(k.cross(C.x - 96, 504) + text(C.x - 72, 512, 'Where is the kettle?'), KP({ on: 4, wait: '@kettle' }));
     s += part(k.halo(G.x, G.y, 96, 30) + k.draw('ScrewBag', G.x, G.y, G.z, { label: '' }), { on: 5, now: ['5@bag', '7@small'], cls: 'keep', wait: '@bag' }) + part(k.draw('ScrewBag', G.x, G.y, G.z, { label: 'screws', p: 'tag' }), KP({ on: 5, wait: '@wrote' })) + part(label(G.x, 450, 'Label: screws'), { on: 5, now: ['5@screws'], wait: '@wrote' });
     s += part(k.bubble(a[0] + 40, a[1] - 160, 'For which furniture?', a[0] + 8), { on: 6, now: ['6@which'], wait: '@which' });
-    s += d.duo(684, 540, 242, 'Large box', 'Too many subjects', { on: 7, now: ['7@large'], wait: '@large' }, '#C07F6E', { c: 'badt' }) + d.duo(950, 540, 234, 'Small bag', 'No subject', { on: 7, now: ['7@small'], wait: '@small' }, '#C07F6E', { c: 'badt' });
+    s += d.duo(684, 540, 242, 'Large box', 'Many subjects', { on: 7, now: ['7@large'], wait: '@large' }, '#C07F6E', { c: 'badt' }) + d.duo(950, 540, 234, 'Small bag', 'No subject', { on: 7, now: ['7@small'], wait: '@small' }, '#C07F6E', { c: 'badt' });
     return { s: s };
   };
 

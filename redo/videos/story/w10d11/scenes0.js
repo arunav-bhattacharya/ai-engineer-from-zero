@@ -1,30 +1,28 @@
-/* Step 1, the opening, in the studio look: a tower of solid blocks. The page is the floor, the quote stands on it, and the answer of the app stands on top. A new version of the page pushes the old one out, so the quote and the answer fall. At the end, the tower stands again on the new page. */
+/* Step 1, the opening in three parts: a customer on a path in the park, the phone with the answer of the bill app, and behind the scene where the number came from: the page, the quote, the answer, one below the other.
+   The company changes its page, so the quote has no page any more and turns red with the answer. At the title the quote is checked against the page of today, and all three agree. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, NONE = { x: 0, y: 0, o: 0 }, HERE = { x: 186, y: 1000, z: 9.4 }, RY = -17, RX = -7;
-  var P = function (x, y, z, m) { return Object.assign({ x: x, y: y, z: z || 0, ry: RY, rx: RX }, m); }, CX = 880, PG = P(CX, 480), QT = P(CX, 388, 10), AN = P(CX, 292, 20), LOW = P(CX, 378, 20), OUT = P(CX - 60, 700, -300, { s: .001 }), IN = P(1640, 480), QF = P(716, 566, 110, { rz: -7 }), AF = P(1050, 572, 110, { rz: 8 });
+  var k = KIT, S = k.S, t = k.studio, sc, Y = [168, 346, 518], H = [138, 132, 132];
+  var panel = function (B, T) {
+    var x = B.x + 22, w = B.w - 44, cx = B.x + B.w / 2;
+    // one block: a small line, one large line, a mark at the right side
+    var blk = function (id, i, fill, a, n, o) { o = o || {}; return T.g(id, T.svg(T.box(x, Y[i], w, H[i], 14, fill, 1.4) + (o.mark ? T[o.mark](x + w - 34, Y[i] + 34, 15) : '')) + T.t(x + 22, Y[i] + 16, a, 22, { c: o.c || T.MUT, b: 0 }) + T.t(x + 22, Y[i] + 50, n, 40, { b: 2, c: o.c, lh: 1.15 }) + (o.sub ? T.t(x + 22, Y[i] + 100, o.sub, 21, { c: o.c || T.MUT }) : ''), cx, Y[i] + H[i] / 2); };
+    var link = function (id, i, c, cut) { var a = Y[i] + H[i], b = Y[i + 1], m = (a + b) / 2; return T.g(id, T.svg('<path d="M' + cx + ' ' + a + 'V' + b + '" stroke="' + c + '" stroke-width="5"' + (cut ? ' stroke-dasharray="6 6"' : '') + '/>' + (cut ? T.cross(cx, m, 13) : ''))); };
+    return T.top('h0', '', 'An AI research agent') + T.top('h1', '', 'The page changed', T.CLAY) + T.top('h2', '', 'Check each quote')
+      + link('l0', 0, T.BLUE) + link('l1', 1, T.BLUE) + link('x0', 0, '#A03E28', 1) + link('g0', 0, '#2F7D55')
+      + blk('p0', 0, '#DCE5F2', 'Page of City Power', '1.5%', { sub: 'Late payment' }) + blk('p1', 0, '#C6D9F6', 'Page of City Power, new', '2%', { sub: 'Late payment' })
+      + blk('q0', 1, '#DCE5F2', 'The quote in the report', '“1.5%”') + blk('q1', 1, '#F6D5CB', 'An old quote', '“1.5%”', { c: T.CLAY, mark: 'cross' }) + blk('q2', 1, '#CFE8DF', 'The quote, checked', '“2%”', { mark: 'tick' })
+      + blk('a0', 2, '#DCE5F2', 'The answer of the app', '1.5%') + blk('a1', 2, '#F6D5CB', 'The answer of the app', '1.5%', { c: T.CLAY, mark: 'cross' }) + blk('a2', 2, '#CFE8DF', 'The answer of the app', '2%', { mark: 'tick' });
+  };
+  sc = k.scr({ id: 'c1', pair: 'kate-phone', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@but'], three: [3, '@number'], off: [6, '@evidence'], panel: panel,
+    chat: [{ me: ['What is the fee', 'of City Power for', 'a late payment?'], on: [1, '@customer'] }, { from: 'Bill app', it: ['The fee', 'is 1.5%.'], think: [1, '@late'], on: [2, '@one'] }, { me: ['My bill says 2%.'], on: [2, '@but'] }, { bad: 'Wrong', on: [2, '@two'] }] });
+  sc.play('p0', { in: 1 }, [[3, '@agent', {}, 320], [4, '@changed', { x: -50, o: 0 }, 380]]); sc.play('p1', { x: 60, o: 0 }, [[4, '@changed', { x: 0, o: 1 }, 480, -260]]);
+  sc.play('l0', { o: 0 }, [[3, '@writes', { o: 1 }, 200, 200], [4, '@changed', { o: 0 }, 200, -300]]); sc.play('q0', { in: 1 }, [[3, '@writes', {}, 320], [4, '@quote#2', { o: 0 }, 260]]);
+  sc.play('l1', { o: 0 }, [[3, '@report', { o: 1 }, 200, 100]]); sc.play('a0', { in: 1 }, [[3, '@report', {}, 320], [5, '@answer', { o: 0 }, 260]]);
+  sc.play('x0', { o: 0 }, [[5, '@not', { o: 1 }, 260], [6, '@row', { o: 0 }, 200]]); sc.play('g0', { o: 0 }, [[6, '@row', { o: 1 }, 260, -200]]);
+  sc.play('q1', { o: 0 }, [[4, '@quote#2', { o: 1 }, 260], [6, '@row', { o: 0 }, 160]]); sc.play('q2', { o: 0 }, [[6, '@row', { o: 1 }, 300, -160]]);
+  sc.play('a1', { o: 0 }, [[5, '@answer', { o: 1 }, 260], [6, '@checks', { o: 0 }, 160]]); sc.play('a2', { o: 0 }, [[6, '@checks', { o: 1 }, 300, -160]]);
+  sc.play('h0', {}, [[4, '@changed', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@changed', { o: 1 }, 260, -180], [6, '@evidence', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[6, '@evidence', { o: 1 }, 300, -200]]);
   S[1] = function () {
-    var s = t.light(), KA = Object.assign({}, k.CAST.Kate, { pose: 'phone' });
-    s += t.person('c1p', KA, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, KA, { mood: 'sad' }), { on: 2, off: 6, wait: '@bill' }, HERE) + t.tag(96, 604, 'Kate', 'customer', { on: 1, off: 6, wait: '@customer' });
-    s += t.says(332, 92, ['What does City Power', 'charge for a late payment?'], { on: 1, off: 6, wait: '@asks' }) + t.sheet(344, 232, 214, 140, 'Her bill', { on: 2, off: 6, wait: '@but' }) + t.words(374, 300, 58, ['2%'], { on: 2, off: 6, wait: '@two' });
-    s += t.scene(t.shade('c1u', 470, 90, .16) + t.solid('c1a', 'Page of City Power', 400, 76, 'slate', { d: 150, fs: 30, r: 18 }) + t.solid('c1b', 'The new page', 400, 76, 'mint', { d: 150, fs: 30, r: 18 }) + t.solid('c1s', 'Quote: “1.5%”', 270, 76, 'violet', { d: 96, fs: 29, r: 18 }) + t.solid('c1t', 'Quote: “1.5%”', 270, 76, 'clay', { d: 96, fs: 29, r: 18 }) + t.solid('c1m', 'App: 1.5%', 224, 88, 'blue', { d: 80, fs: 34, r: 20 }) + t.solid('c1n', 'App: 1.5%', 224, 88, 'clay', { d: 80, fs: 34, r: 20 }) + t.solid('c1v', 'Quote: “2%”', 270, 76, 'violet', { d: 96, fs: 29, r: 18 }) + t.solid('c1w', 'App: 2%', 224, 88, 'blue', { d: 80, fs: 34, r: 20 }), { on: 0 }, 'c1c');
-    s += t.note(880, 352, 'Old quote, no proof', { on: 5, off: 6, wait: '@proof' });
-    s += t.name(84, 96, ['The evidence', 'ledger'], ['Each quote gets a row,', 'and each row gets a check'], { on: 6, wait: 0 }, '@ledger', 92) + t.promise(92, 446, [['One row for each quote', '@row'], ['Four checks', '@checks'], ['Three verdicts', '@verdicts']], 6);
-    function rest(n) {
-      var f = n === 4 || n === 5, e = n >= 6, g = { x: CX + 110 }, m = function (p, q) { t.move(p, false, [[0, q]]); };
-      m('c1u', { x: e ? CX + 116 : CX + 6, y: 560, z: -120 }); m('c1a', n < 4 ? PG : NONE); m('c1b', f ? PG : e ? P(CX + 110, 480) : NONE); m('c1s', n === 3 ? QT : NONE); m('c1t', f ? QF : NONE); m('c1m', n === 2 ? LOW : n === 3 ? AN : NONE); m('c1n', f ? AF : NONE); m('c1v', e ? P(CX + 110, 388, 10) : NONE); m('c1w', e ? P(CX + 110, 292, 20) : NONE);
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); }, 1: function (mv) { rest(1); if (!mv) return; t.move('c1a', true, [[0, P(CX, 440, 60, { ry: RY - 14 }), t.OUT], [1400, PG]]); t.sway('c1c', 42000, [[0, {}, 'ease-in-out'], [.5, { ry: -2, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 42000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(2); if (mv) t.move('c1m', true, t.drop(LOW, Math.max(20, L(2, '@app', 0)), 620, 160)); },
-      // the quote slides under the answer
-      3: function (mv) { rest(3); if (!mv) return; var a = Math.max(20, L(3, '@reads', 0)); t.move('c1m', true, [[0, LOW], [a, LOW, t.IO], [a + 500, P(CX, 276, 20), t.IO], [a + 1300, P(CX, 276, 20), t.IN], [a + 1500, AN]]); t.move('c1s', true, [[0, P(1640, 388, 10)], [a + 400, P(1640, 388, 10), t.OUT], [a + 1200, QT]]); },
-      // the new page pushes the old one out
-      4: function (mv) { rest(4); if (!mv) return; var a = Math.max(900, L(4, '@changed', 0)), f = a + 520, x = Math.max(20, Math.min(a - 1000, L(4, '@exact', 0))), w1 = [[0, QT], [x, QT, t.OUT], [x + 260, Object.assign({}, QT, { z: 70 }), t.IO], [x + 800, QT], [f, QT, t.IN], [f + 420, QF, t.OUT], [f + 540, Object.assign({}, QF, { y: QF.y - 12 }), t.IN], [f + 660, QF]], w2 = [[0, AN], [f + 60, AN, t.IN], [f + 560, AF, t.OUT], [f + 700, Object.assign({}, AF, { y: AF.y - 14 }), t.IN], [f + 840, AF]];
-        t.move('c1a', true, [[0, PG], [a, PG, t.IO], [a + 760, P(CX - 420, 500, -260, { s: .4 }), t.IN], [a + 1000, OUT], [a + 1010, OUT]]); t.move('c1b', true, [[0, IN], [a, IN, t.OUT], [a + 900, PG]]);
-        t.move('c1s', true, w1); t.tint('c1s', 'c1t', w1, f, 260); t.move('c1m', true, w2); t.tint('c1m', 'c1n', w2, f + 100, 260); },
-      5: function () { rest(5); },
-      6: function (mv) { rest(6); if (!mv) return; var g = P(CX + 110, 480), z = function (p) { return Object.assign({}, p, { s: .001 }); }; t.move('c1b', true, [[0, PG], [60, PG, t.IO], [900, g]]); t.move('c1t', true, [[0, QF], [20, QF, t.IN], [380, z(QF)], [390, z(QF)]]); t.move('c1n', true, [[0, AF], [20, AF, t.IN], [380, z(AF)], [390, z(AF)]]);
-        t.move('c1v', true, t.drop(P(CX + 110, 388, 10), Math.max(1000, L(6, '@row', -200)), 560, 160)); t.move('c1w', true, t.drop(P(CX + 110, 292, 20), Math.max(1700, L(6, '@checks', 0)), 560, 160)); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['The evidence', 'ledger'], ['Each quote gets a row,', 'and each row gets a check'], { on: 6, wait: '@evidence+300' }, '@ledger', 92) + t.promise(92, 440, [['One row for each quote', '@row'], ['Four checks', '@checks'], ['Three verdicts', '@verdicts']], 6) };
   };
 })();

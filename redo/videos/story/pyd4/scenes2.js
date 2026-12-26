@@ -38,7 +38,7 @@
   // step 12: the tests
   S[12] = function () {
     var s = '', W = 700, U = W - 24;
-    s += w.who('Victor', 1000, 240, 1.5, { on: 0, now: ['1@victor'] }) + w.who('Nina', 1130, 240, 1.5, { on: 0, now: ['1@both'] });
+    s += w.who('Victor', 976, 240, 1.5, { on: 0, now: ['1@victor'] }) + w.who('Nina', 1130, 240, 1.5, { on: 0, now: ['1@both'] });
     s += w.ide(X, 108, W, 156, 'test_fees.py', { on: 1, now: ['2@test'], wait: '@tests' }, 'Python') + w.src(X + 12, 194, U, 1, K('def') + ' ' + f('test_fee_is_capped') + '():', { on: 2, now: ['2@function', '2@name'], wait: '@test' }) + w.src(X + 12, 234, U, 2, '    ' + K('assert') + ' late_fee(10000, 5) == 25.0', { on: 3, now: ['3@assert', '3@true'], wait: '@assert' });
     s += w.term(X, 296, W, 158, 'uv run pytest', { on: 4, now: ['4@report'], wait: 0 }) + w.cmd(X + 12, 372, U, 'assert 25.0 == 20.0', { on: 4, now: ['4@real', '4@expected'], wait: '@report' }, 1) + w.cmd(X + 12, 414, U, '1 failed, 5 passed', { on: 4, wait: '@sides' }, 1) + w.note(826, 344, 'We put a wrong 20.0', { on: 4, wait: '@report' }) + w.note(826, 372, 'into the test on purpose', { on: 4, wait: '@report' });
     s += w.txt(X, 520, 'Mac of Victor', { on: 5, wait: '@both' }, B) + w.txt(X, 600, 'Mac of Nina', { on: 5, wait: '@both' }, B) + w.txt(850, 520, '6 passed', { on: 5, now: ['5@green'], wait: '@six' }, B) + w.txt(850, 600, '6 passed', { on: 5, now: ['5@green'], wait: '@six' }, B);

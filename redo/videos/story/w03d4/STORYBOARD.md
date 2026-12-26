@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that got stuck |  | 42 s |
-| 2 | The service stops |  | 28 s |
-| 3 | Three marks before the data |  | 31 s |
-| 4 | Eight notes from the neighbors |  | 28 s |
-| 5 | A card with boxes |  | 32 s |
-| 6 | A schema is the card for a model |  | 36 s |
-| 7 | How the server holds the shape |  | 29 s |
-| 8 | JSON mode is weaker |  | 26 s |
-| 9 | The class in Python |  | 32 s |
-| 10 | The full job: one email, one row |  | 24 s |
-| 11 | The full job: a message with no bill |  | 36 s |
-| 12 | The full job: rules in the code |  | 33 s |
-| 13 | The full job: test and review |  | 33 s |
-| 14 | When a server ignores the schema |  | 34 s |
-| 15 | When to use a schema, and when not |  | 32 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The payment that got stuck |  | 43 s |
+| 2 | The service stops |  | 29 s |
+| 3 | Three marks before the data |  | 32 s |
+| 4 | Eight notes from the neighbors |  | 29 s |
+| 5 | A card with boxes |  | 33 s |
+| 6 | A schema is the card for a model |  | 38 s |
+| 7 | How the server holds the shape |  | 31 s |
+| 8 | JSON mode is weaker |  | 28 s |
+| 9 | The class in Python |  | 33 s |
+| 10 | The full job: one email, one row |  | 25 s |
+| 11 | The full job: a message with no bill |  | 38 s |
+| 12 | The full job: rules in the code |  | 35 s |
+| 13 | The full job: test and review |  | 35 s |
+| 14 | When a server ignores the schema |  | 36 s |
+| 15 | When to use a schema, and when not |  | 33 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:13.
+Total: about 9:36.
 
 ### 1. The payment that got stuck
 
-**Picture:** A customer, and a thick white block with one slot, the payment system. The first card with the data drops into the slot. The second one hangs on a sentence, hits the slot and gets stuck. The customer pays a late fee. Then the name of the topic.
+**Picture:** A customer, and a belt from the AI model below the gate Your code to the payment system. The first card with the data passes below the gate. The next card carries the sentence Sure, here is your data: it is too high and hits the gate, and the sentence turns to clay. The payment is not sent, and the customer pays a late fee. Then the name, Structured output: the sentence falls off, and the card passes.
 
 1. A customer emails your app: please pay one hundred twenty dollars by Friday.
 2. An AI model reads the email, and it gives your code the amount and the date.

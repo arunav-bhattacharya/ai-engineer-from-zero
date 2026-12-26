@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong answers pile up |  | 41 s |
-| 2 | The issue on GitHub |  | 32 s |
-| 3 | A score does not tell you why |  | 27 s |
-| 4 | Thirty hats come back |  | 27 s |
-| 5 | Piles on the table |  | 30 s |
-| 6 | This is error analysis |  | 33 s |
-| 7 | The record of one answer |  | 35 s |
-| 8 | Read from the top |  | 40 s |
-| 9 | One note for each answer |  | 39 s |
-| 10 | Thirteen notes, four groups |  | 36 s |
-| 11 | One issue for the largest group |  | 30 s |
-| 12 | Larger model or better search? |  | 39 s |
-| 13 | Repair, then count again |  | 34 s |
-| 14 | One dangerous answer |  | 38 s |
-| 15 | When to read, and how much |  | 29 s |
-| 16 | Dos and don’ts |  | 47 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The wrong answers pile up |  | 42 s |
+| 2 | The issue on GitHub |  | 34 s |
+| 3 | A score does not tell you why |  | 28 s |
+| 4 | Thirty hats come back |  | 28 s |
+| 5 | Piles on the table |  | 31 s |
+| 6 | This is error analysis |  | 34 s |
+| 7 | The record of one answer |  | 36 s |
+| 8 | Read from the top |  | 42 s |
+| 9 | One note for each answer |  | 40 s |
+| 10 | Thirteen notes, four groups |  | 37 s |
+| 11 | One issue for the largest group |  | 31 s |
+| 12 | Larger model or better search? |  | 41 s |
+| 13 | Repair, then count again |  | 35 s |
+| 14 | One dangerous answer |  | 40 s |
+| 15 | When to read, and how much |  | 31 s |
+| 16 | Dos and don’ts |  | 49 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:48.
+Total: about 10:13.
 
 ### 1. The wrong answers pile up
 
-**Picture:** A customer asks a help bot, and the bot drops wrong answers on the floor. It gets a larger model on top, and wrong answers still fall. Then the pile sorts itself into three groups with a count.
+**Picture:** A customer at his car, and a long shelf with the help bot at its left end. Wrong answers jump out of the bot and pile up in clay. A larger model takes the place of the small one, and wrong answers still come. Then the name of the topic, and the pile sorts itself into three stacks, each with its name and its count.
 
 1. A customer writes to your shop: when does my hat get here?
 2. Your help bot answers with an AI model, and it says: in fourteen days.

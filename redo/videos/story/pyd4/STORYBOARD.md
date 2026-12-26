@@ -20,23 +20,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | It runs on my Mac |  | 33 s |
-| 2 | Read the last line |  | 29 s |
-| 3 | The flat cake |  | 22 s |
-| 4 | The kitchen in your project |  | 25 s |
-| 5 | One command changes three places |  | 29 s |
-| 6 | What goes into git? |  | 27 s |
-| 7 | Always start with uv run |  | 24 s |
-| 8 | How an import finds a file |  | 31 s |
-| 9 | An import runs the file |  | 31 s |
-| 10 | The main guard |  | 27 s |
-| 11 | Settings stay outside the code |  | 32 s |
-| 12 | The same tests on two Macs |  | 30 s |
-| 13 | What do you start with? |  | 24 s |
-| 14 | Dos and don’ts |  | 30 s |
-| 15 | The whole picture, and your turn |  | 30 s |
+| 1 | It runs on my Mac |  | 36 s |
+| 2 | Read the last line |  | 31 s |
+| 3 | The flat cake |  | 23 s |
+| 4 | The kitchen in your project |  | 27 s |
+| 5 | One command changes three places |  | 31 s |
+| 6 | What goes into git? |  | 29 s |
+| 7 | Always start with uv run |  | 26 s |
+| 8 | How an import finds a file |  | 33 s |
+| 9 | An import runs the file |  | 33 s |
+| 10 | The main guard |  | 29 s |
+| 11 | Settings stay outside the code |  | 35 s |
+| 12 | The same tests on two Macs |  | 33 s |
+| 13 | What do you start with? |  | 26 s |
+| 14 | Dos and don’ts |  | 32 s |
+| 15 | The whole picture, and your turn |  | 33 s |
 
-Total: about 7:03.
+Total: about 7:38.
 
 ### 1. It runs on my Mac
 

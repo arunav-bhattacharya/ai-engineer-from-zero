@@ -21,30 +21,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The warning that fell away |  | 42 s |
-| 2 | One wrong yes at night |  | 36 s |
-| 3 | The bot reads only a piece |  | 29 s |
-| 4 | Why do we cut a page? |  | 39 s |
-| 5 | One large box, one small bag |  | 34 s |
-| 6 | One room, one box, a full label |  | 24 s |
-| 7 | From boxes to chunks |  | 33 s |
-| 8 | Cut by count |  | 30 s |
-| 9 | Read the five chunks |  | 35 s |
-| 10 | Cut at the headings |  | 37 s |
-| 11 | A header on each chunk |  | 38 s |
-| 12 | How large is a good chunk? |  | 44 s |
-| 13 | Clean the pages first |  | 39 s |
-| 14 | The full job: a better cut |  | 29 s |
-| 15 | The full job: ask again |  | 42 s |
-| 16 | When to cut, and how |  | 37 s |
-| 17 | Dos and don’ts |  | 41 s |
-| 18 | The whole picture, and your turn |  | 37 s |
+| 1 | The warning that fell away |  | 44 s |
+| 2 | One wrong yes at night |  | 37 s |
+| 3 | The bot reads only a piece |  | 30 s |
+| 4 | Why do we cut a page? |  | 40 s |
+| 5 | One large box, one small bag |  | 35 s |
+| 6 | One room, one box, a full label |  | 25 s |
+| 7 | From boxes to chunks |  | 34 s |
+| 8 | Cut by count |  | 32 s |
+| 9 | Read the five chunks |  | 36 s |
+| 10 | Cut at the headings |  | 39 s |
+| 11 | A header on each chunk |  | 40 s |
+| 12 | How large is a good chunk? |  | 46 s |
+| 13 | Clean the pages first |  | 41 s |
+| 14 | The full job: a better cut |  | 30 s |
+| 15 | The full job: ask again |  | 44 s |
+| 16 | When to cut, and how |  | 38 s |
+| 17 | Dos and don’ts |  | 43 s |
+| 18 | The whole picture, and your turn |  | 39 s |
 
-Total: about 10:44.
+Total: about 11:12.
 
 ### 1. The warning that fell away
 
-**Picture:** A developer with a phone and a large help page, a thick slab that a blade cuts into three pieces. The blue piece with the warning turns to clay and falls. The question, and the wrong reply right below it. Then the name of the topic.
+**Picture:** Helen in her office, and a help page on a board. A small block Script cuts the page into three pieces. The piece with the warning falls to the floor and turns clay, and only the lower piece goes to the help bot: yes, restart the program. Then the name of the topic, and the two pieces are one again, with a header.
 
 1. At night, all payments stop, and a developer asks the help bot: can I restart the program?
 2. The help page has the answer, but it is long, so a script cuts it into pieces for the search.

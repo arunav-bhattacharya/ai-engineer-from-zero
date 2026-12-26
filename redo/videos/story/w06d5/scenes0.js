@@ -1,57 +1,31 @@
-/* Step 1, the opening: a gripper on a rail is the search. It goes past the new help page, takes the old one, which turns to clay, and lays it down for the model. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: a customer in a supermarket, the phone with the chat, and behind the scene two help pages on a shelf: the new one (6 pm) and the old one (8 pm). A magnifying glass is the search: it goes past the new page and brings the old one to the AI model.
+   At the end the old page is gone from the shelf, and the new one goes to the model. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, PW = 226, PH = 290, D = 34;
-  var A0 = { x: 990, y: 336, z: -180, ry: -58, rx: 3, s: .96 }, A = { x: 936, y: 330, ry: -30, rx: 3, s: .98 };
-  // places on the rail: the gripper at the left end, over the new page, over the old page. HU: high, HD: at the upper edge of a page
-  var XL = -250, XN = -118, XO = 158, HU = -204, HD = -140, PY = 48, F = { x: 566, y: 550, z: 40, rx: 48, rz: -6, s: .66 };
-  var CUSTOMER = { pose: 'phone', top: '#5E9698', topD: '#4C7F81', hair: '#7A4B32', cut: 'bun', skin: '#E2B596', skinD: '#C99A7C', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  function solid(id, w, h, r, d, c, html, at) { var i, s = '<div class="a d3"' + (id ? ' id="' + id + '"' : '') + ' style="left:' + ((at ? at[0] : 0) - w / 2) + 'px;top:' + ((at ? at[1] : 0) - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;border-radius:' + r + 'px">'; for (i = d; i > 0; i -= 2) s += '<div class="lay" style="background:' + c[3] + ';transform:translateZ(' + -i + 'px)"></div>'; return s + '<div class="lay" style="background:' + t.face(c) + ';box-shadow:inset 0 0 0 1.3px ' + (c[0] === '#FFFFFF' ? 'rgba(150,170,205,.55)' : 'rgba(255,255,255,.3)') + '"></div><div class="a" style="inset:0;color:' + c[4] + '">' + html + '</div></div>'; }
-  var WHITE = ['#FFFFFF', '#FDFEFF', '#EEF3FB', '#B4C4DF', '#1B2438'], RAIL = ['#F4F8FE', '#DCE7F8', '#C3D4EE', '#97AED3', '#1B2438'];
-  function page(id, c, name, hour, pale) { var q = '<div class="a t" style="left:26px;top:20px;font-size:31px;font-weight:600;opacity:.86">' + name + '</div><div class="a t" style="left:24px;top:66px;font-size:66px;font-weight:750;letter-spacing:-.04em;white-space:nowrap">' + hour + '</div>' + [170, 150, 164, 96].map(function (w, i) { return '<div class="a" style="left:26px;top:' + (170 + i * 25) + 'px;width:' + w + 'px;height:11px;border-radius:6px;background:' + pale + '"></div>'; }).join(''); return solid(id, PW, PH, 26, D, c, q); }
-  S[1] = function () {
-    var ME = t.KIND.me, s = t.light();
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 4, off: 6, wait: '@late' }, HERE);
-    s += t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene('<div class="a" id="c1z"></div>' + t.shade('c1f', 720, 110, .15) + solid('c1r', 660, 40, 20, 40, RAIL, '') + page('c1n', ME, 'New page', '6 pm', 'rgba(255,255,255,.42)') + page('c1o', WHITE, 'Old page', '8 pm', '#D5E0F1') + t.shade('c1g', 240, 60, .16) + page('c1k', t.KIND.hot, 'Old page', '8 pm', 'rgba(255,255,255,.42)')
-      + '<div class="a d3" id="c1y" style="left:0;top:0;width:0;height:0">' + solid('', 20, 330, 8, 16, RAIL, '', [0, -180]) + solid('', 22, 58, 9, 16, RAIL, '', [-52, 34]) + solid('', 22, 58, 9, 16, RAIL, '', [52, 34]) + solid('', 138, 48, 18, 26, WHITE, '<div class="a t" style="inset:0;text-align:center;line-height:46px;font-size:25px;font-weight:700">Search</div>', [0, 0]) + '</div>', { on: 0 }, 'c1c');
-    s += t.says(326, 44, ['Until when', 'can I pay today?'], { on: 1, off: 6, wait: '@asks' }, { size: 30, tail: 34 });
-    s += t.sheet(376, 202, 300, 186, 'Support bot', { on: 2, off: 6, wait: '@model' }, 1) + t.words(407, 268, 50, ['. . .'], { on: 2, off: 4, wait: '@writes' });
-    s += t.words(407, 282, 50, ['Until 8 pm'], { on: 4, off: 6, wait: '@eight' });
-    s += t.sure(604, 214, { on: 5, off: 6, wait: '@sure' });
-    s += t.stamp(500, 354, 'Too late', { on: 4, off: 6, wait: '@late' }, -4);
-    s += t.log(394, 418, 'bot.log: 0 errors', { on: 5, off: 6, wait: '@error' });
-    s += t.name(84, 76, ['Where', 'RAG breaks'], ['A search finds the text,', 'a model writes the answer'], { on: 6, wait: '@rag' }, '@search', 100);
-    s += t.says(92, 440, ['The model writes: 8 pm'], { on: 6, off: 8, wait: '@writes' }, { size: 28, kind: 'you', tail: 0 });
-    s += t.promise(92, 440, [['Find the place', '@find'], ['Repair it', '@repair'], ['Test it', '@test']], 8);
-    var hide = [0, { x: 0, y: 0, o: 0 }], P = function (Q, x, y, z) { return t.on(Q, { x: x, y: y, z: z || 0 }); }, foot = function (Q) { return { x: 640 + (Q.x - 640) * 1.2, y: 640, z: -300, s: 1.1 }; }, under = { x: F.x + 4, y: F.y + 40, z: 0 };
-    var G = function (Q, x, y, z) { return P(Q, x, y, (z || 0) + 2); }, FX = Object.assign({}, F);
-    // the rail and the pages at rest. old: 1 = the old page stands, 0 = it lies on the floor in clay
-    function rest(Q, gx, old) { t.move('c1r', false, [[0, P(Q, -20, -262, -26)]]); t.move('c1n', false, [[0, P(Q, XN, PY)]]); t.move('c1f', false, [[0, foot(Q)]]); t.move('c1y', false, [[0, G(Q, gx, HU)]]); t.move('c1o', false, [old ? [0, P(Q, XO, PY)] : hide]); t.move('c1k', false, [old ? hide : [0, FX]]); t.move('c1g', false, [old ? hide : [0, under]]); }
-    function lift(mv, a) { t.move('c1k', mv, [[0, FX], [a, FX, t.IO], [a + 320, Object.assign({}, FX, { y: FX.y - 26, z: 130, rx: 32, rz: FX.rz + 3 }), t.IO], [a + 900, FX]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, XL, 1); },
-      1: function (mv) {
-        rest(A, XL, 1); [['c1r', -20, -262, -26], ['c1n', XN, PY, 0], ['c1o', XO, PY, 0], ['c1y', XL, HU, 2]].forEach(function (q) { var K = [[0, P(A0, q[1], q[2], q[3])]]; [.2, .4, .6, .8, 1].forEach(function (f) { var e = 1 - Math.pow(1 - f, 2.4), Q = {}; ['x', 'y', 'z', 'ry', 'rx', 's'].forEach(function (c) { Q[c] = (A0[c] || 0) + ((A[c] || 0) - (A0[c] || 0)) * e; }); K.push([1700 * f, P(Q, q[1], q[2], q[3])]); }); t.move(q[0], mv, K); });
-        t.move('c1f', mv, [[0, Object.assign(foot(A0), { s: .8 }), t.OUT], [1700, foot(A)]]);
-        if (mv) { t.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) { rest(A, XL, 1); var a = L(2, '@search', -200); t.move('c1y', mv, [[0, G(A, XL, HU)], [a, G(A, XL, HU), t.IO], [a + 900, G(A, XO, HU), t.IO], [a + 1900, G(A, XL, HU)]]); },
-      3: function (mv) {
-        rest(A, XO, 0); var n = L(3, '@says', 0), g = L(3, '@goes', 0), b = Math.max(g + 1500, L(3, '@brings', -350)), c = b + 420, e = c + 850, Z = 120;
-        // it stops over the new page, goes past it, takes the old one, and lays it down at the front
-        t.move('c1y', mv, [[0, G(A, XL, HU)], [n - 300, G(A, XL, HU), t.IO], [n + 300, G(A, XN, HU)], [g - 100, G(A, XN, HU), t.IO], [g + 700, G(A, XO, HU), t.IO], [g + 1150, G(A, XO, HD), t.IO], [b - 60, G(A, XO, HD), t.IO], [c, G(A, XO, HU - 6, Z), t.IO], [e, G(A, -210, HU - 6, Z)], [e + 260, G(A, -210, HU - 6, Z), t.IO], [e + 1200, G(A, XO, HU)]]);
-        var O = P(A, XO, PY), way = [[0, O], [b - 60, O, t.IO], [c, P(A, XO, PY - 70, Z), t.IO], [e, P(A, -210, PY - 70, Z), t.IN], [e + 480, { x: 640, y: 470, z: 130, rx: 24, ry: -10, rz: -10, s: .84 }, t.OUT], [e + 800, FX]];
-        if (mv) { t.move('c1o', true, way.slice(0, 3).concat([[c + 1, { x: -3000, y: 0 }]])); t.tint('c1z', 'c1k', way, g + 1150, Math.max(200, c - g - 1180)); t.move('c1g', true, [[0, Object.assign({ o: 0 }, under, { s: .6 })], [e + 200, Object.assign({ o: 0 }, under, { s: .6 }), t.IN], [e + 800, under]]); }
-      },
-      4: function (mv) { rest(A, XO, 0); lift(mv, L(4, '@eight', -100)); },
-      5: function (mv) { rest(A, XO, 0); lift(mv, L(5, '@same', 0)); },
-      6: function (mv) { slide(mv); },
-      7: function (mv) { rest(A, XO, 0); lay(FC); up(mv, L(7, '@wrong', -100)); },
-      8: function () { rest(A, XO, 0); lay(FC); }
-    } };
-    function lay(Q) { t.move('c1k', false, [[0, Q]]); t.move('c1g', false, [[0, Object.assign({}, under, { x: Q.x + 4 })]]); }
-    function up(mv, a) { t.move('c1k', mv, [[0, FC], [a, FC, t.IO], [a + 320, Object.assign({}, FC, { y: FC.y - 26, z: 130, rx: 32, rz: FC.rz + 3 }), t.IO], [a + 900, FC]]); }
-    function slide(mv) { rest(A, XO, 0); t.move('c1k', mv, [[0, FX], [330, FX, t.IO], [1380, FC]]); t.move('c1g', mv, [[0, under], [330, under, t.IO], [1380, Object.assign({}, under, { x: FC.x + 4 })]]); }
+  var k = KIT, S = k.S, t = k.studio, W = 198, H = 186, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, X = [x, x + w - W], sx = x + (w - W) / 2, sy = y + H + 20, my = sy + H + 14;
+    var page = function (px, py, name, hour, fill, c) { return T.svg(T.box(px, py, W, H, 14, fill, 1.3)) + T.row(px, py + 12, 30, name, 22, { w: W, al: 'center', c: c }) + T.row(px, py + 82, 56, hour, 44, { w: W, al: 'center', b: 2, c: c }); };
+    var gap = function (px, py) { return T.svg('<rect x="' + px + '" y="' + py + '" width="' + W + '" height="' + H + '" rx="14" fill="#FBFCFE" stroke="#8496B8" stroke-width="1.6" stroke-dasharray="7 7"/>'); };
+    var cx = X[0] + W / 2, cy = y + 110, r = 58, lens = function (c, z) { return '<path d="M' + (cx + 44) + ' ' + (cy + 44) + 'l38 38" stroke="' + c + '" stroke-width="' + (z + 6) + '" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + z + '"/>'; };
+    return T.top('h1', '2', 'help pages') + T.top('h2', '', 'Paid at 7 pm: too late', T.CLAY) + T.top('h3', '', 'The same for the next one', T.CLAY) + T.top('h4', '', 'The right page', '#2F7D55')
+      + gap(X[1], y) + gap(sx, sy) + T.g('e', T.row(sx, sy, H, 'No page yet', 21, { w: W, al: 'center', c: T.MUT }))
+      + page(X[0], y, 'New page', '6 pm', '#F3F6FB') + T.g('s1', page(X[1], y, 'Old page', '8 pm', '#F3F6FB'))
+      + T.bar('m', x, my, w, 74, 'AI model', { fill: '#C6D9F6', mid: 1, z: 27, b: 1 })
+      + T.g('c1', page(sx, sy, 'Old page', '8 pm', '#F6D5CB', T.CLAY)) + T.g('c0', page(sx, sy, 'New page', '6 pm', '#CFE8DF'))
+      + T.g('g', T.svg(lens('#24345A', 13) + lens(T.BLUE, 10) + T.box(cx - 48, cy + r - 12, 96, 32, 16, T.BLUE, 1.2)) + T.row(cx - 48, cy + r - 12, 32, 'Search', 21, { w: 96, al: 'center', c: '#fff', b: 1 }));
   };
-  var FC = { x: 650, y: 556, z: 40, rx: 48, rz: -6, s: .7 };
+  // the ways, in units of the page: from the new page to the old one, and from the shelf down to the model
+  var R = 452 - 40 - W, M = R / 2, D = H + 20;
+  sc = k.scr({ id: 'h1', pair: 'cu3-market', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Support bot', sad: [4, '@late'], three: [2, '@but'], off: [6, '@rag'], panel: panel,
+    chat: [{ me: ['Until when', 'can I pay today?'], on: [1, '@until'] }, { from: 'Support bot', it: ['You can pay', 'until 8 pm.'], think: [2, '@model'], on: [2, '@answers'] }] });
+  var OFF = { o: 0 }, ON = { o: 1 };
+  sc.play('h1', {}, [[4, '@late', OFF, 200, 200]]); sc.play('h2', OFF, [[4, '@late', ON, 300], [5, '@next', OFF, 200, 200]]); sc.play('h3', OFF, [[5, '@next', ON, 300], [8, '@repair', OFF, 200, 200]]); sc.play('h4', OFF, [[8, '@repair', ON, 300]]);
+  sc.play('g', { x: M, y: D }, [[2, '@looks', { x: 0, y: 0 }, 800, 100], [3, '@goes', { x: R }, 900, 100], [3, '@brings', { x: M, y: D }, 900, 100], [3, '@one', { x: R, y: 0 }, 800, -500], [8, '@repair', { x: 0 }, 700, 600], [8, '@repair', { x: M, y: D }, 800], [8, '@test', { x: 0, y: 0 }, 700, -300]]);
+  sc.play('c1', { x: M, y: -D, o: 0 }, [[3, '@brings', ON, 40, 140], [3, '@brings', { x: 0, y: 0 }, 900, 100], [8, '@place', OFF, 300]]);
+  sc.play('c0', { x: -M, y: -D, o: 0 }, [[8, '@repair', ON, 40, -80], [8, '@repair', { x: 0, y: 0 }, 800]]);
+  sc.play('e', {}, [[3, '@brings', OFF, 200, -500]]); sc.play('s1', {}, [[8, '@place', OFF, 300]]);
+  sc.play('m', {}, [[4, '@bot', { y: -8 }, 200], [4, '@says', { y: 0 }, 260], [7, '@model', { y: -8 }, 200], [7, '@did', { y: 0 }, 260]]);
+  S[1] = function () {
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['Where', 'RAG breaks'], ['A search finds the text,', 'a model writes the answer'], { on: 6, wait: '@rag+300' }, '@search', 104) + t.promise(92, 462, [['Find the place', '@find'], ['Repair it', '@repair'], ['Test it', '@test']], 8) };
+  };
 })();

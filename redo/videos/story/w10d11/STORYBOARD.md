@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The fee came from an old page |  | 38 s |
-| 2 | A report that looks finished |  | 34 s |
-| 3 | A receipt for each line |  | 27 s |
-| 4 | The ledger does the same |  | 23 s |
-| 5 | One row for each quote |  | 27 s |
-| 6 | Four checks for each row |  | 28 s |
-| 7 | The checker in code |  | 28 s |
-| 8 | Real words, but no proof |  | 35 s |
-| 9 | Words or a second model? |  | 27 s |
-| 10 | What the checker found |  | 27 s |
-| 11 | Three verdicts |  | 24 s |
-| 12 | The row that is missing |  | 29 s |
-| 13 | Ask about one page at a time |  | 42 s |
-| 14 | Where you need this |  | 25 s |
-| 15 | How much check do you need? |  | 24 s |
-| 16 | Dos and don'ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The fee came from an old page |  | 40 s |
+| 2 | A report that looks finished |  | 35 s |
+| 3 | A receipt for each line |  | 28 s |
+| 4 | The ledger does the same |  | 24 s |
+| 5 | One row for each quote |  | 29 s |
+| 6 | Four checks for each row |  | 29 s |
+| 7 | The checker in code |  | 29 s |
+| 8 | Real words, but no proof |  | 36 s |
+| 9 | Words or a second model? |  | 28 s |
+| 10 | What the checker found |  | 28 s |
+| 11 | Three verdicts |  | 25 s |
+| 12 | The row that is missing |  | 30 s |
+| 13 | Ask about one page at a time |  | 44 s |
+| 14 | Where you need this |  | 26 s |
+| 15 | How much check do you need? |  | 25 s |
+| 16 | Dos and don'ts |  | 29 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:14.
+Total: about 8:35.
 
 ### 1. The fee came from an old page
 

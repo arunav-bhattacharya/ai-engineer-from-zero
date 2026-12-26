@@ -9,7 +9,7 @@
   P.CREAM = [[16, 40, 30], [42, 40, 30]];
 
   var F = 1.3, CX = 346, CY = 368, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
-  var COOK = { cap: 1, top: '#F1EEE8', topD: '#D5D8DF', hair: '#4A3428', beard: 1 }, HELP = { apron: '#93AB90', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', long: 1 }, WAIT = { apron: '#6E7F9E', top: '#F1EEE8', topD: '#C9CEDA', hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' };
+  var COOK = { who: 'work', nr: 1, cap: 1, top: '#F1EEE8', topD: '#D5D8DF', hair: '#4A3428', beard: 1 }, HELP = { apron: '#93AB90', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', long: 1 }, WAIT = { who: 'work2', nr: 1, apron: '#6E7F9E', top: '#F1EEE8', topD: '#C9CEDA', hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' };
   var fig = function (kind, u, v, f) { var p = at(u, v); return halo(p[0], p[1], 34, 17) + draw(kind, p[0], p[1], F, Object.assign({}, f)); };
   var o6 = {
     B: B, bold: bold, at: at, F: F, CX: CX, CY: CY, COOK: COOK, HELP: HELP, WAIT: WAIT, OLDC: OLDC, NEWC: NEWC,

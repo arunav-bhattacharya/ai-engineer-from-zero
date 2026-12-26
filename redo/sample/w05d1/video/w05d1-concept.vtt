@@ -1,337 +1,337 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.267
+00:00:00.800 --> 00:00:05.506
 A customer asks your support app: what if my payment day is a holiday?
 
-00:00:05.967 --> 00:00:10.313
+00:00:06.206 --> 00:00:10.786
 An AI model writes the answer: then we pay on the next business day.
 
-00:00:11.013 --> 00:00:15.253
+00:00:11.486 --> 00:00:15.954
 It sounds sure, but your company has another rule: the business day before.
 
-00:00:15.953 --> 00:00:19.102
+00:00:16.654 --> 00:00:19.973
 So the payment comes too late, and no error comes.
 
-00:00:19.802 --> 00:00:23.898
+00:00:20.672 --> 00:00:24.989
 The right rule stands on your help page, but the model never read that page.
 
-00:00:24.598 --> 00:00:29.983
+00:00:25.689 --> 00:00:31.356
 The cure is called RAG: your code finds the right page, and sends it with the question.
 
-00:00:30.683 --> 00:00:35.279
+00:00:32.056 --> 00:00:36.888
 In this video, you see when you need RAG, how it finds a page, and when to skip it.
 
-00:00:37.479 --> 00:00:42.415
+00:00:39.088 --> 00:00:44.290
 Leo is a developer, and he takes care of the support chat in a bill app.
 
-00:00:43.115 --> 00:00:46.760
+00:00:44.990 --> 00:00:48.827
 Today the same problem waits for him as an issue on GitHub.
 
-00:00:47.460 --> 00:00:51.704
+00:00:49.527 --> 00:00:54.001
 The customer uses AutoPay, so the app pays the bill without a click.
 
-00:00:52.404 --> 00:00:56.411
+00:00:54.701 --> 00:00:58.927
 Leo opens the help page: AutoPay runs two days before the due date.
 
-00:00:57.111 --> 00:01:01.646
+00:00:59.627 --> 00:01:04.400
 The rule for a holiday is there too, so the page is right, and the chat is wrong.
 
-00:01:03.846 --> 00:01:06.648
+00:01:06.600 --> 00:01:09.547
 A language model writes the answers in this chat.
 
-00:01:07.348 --> 00:01:11.502
+00:01:10.247 --> 00:01:14.616
 It learned from a very large amount of text, and this text ends at one date.
 
-00:01:12.202 --> 00:01:14.879
+00:01:15.316 --> 00:01:18.137
 The help pages of this small app were not in it.
 
-00:01:15.579 --> 00:01:20.154
+00:01:18.837 --> 00:01:23.663
 So the model gives the usual rule of other companies, and it sounds sure.
 
-00:01:20.854 --> 00:01:25.905
+00:01:24.363 --> 00:01:29.675
 We asked a small model ten times, and all ten answers gave the wrong day.
 
-00:01:26.605 --> 00:01:31.985
+00:01:30.375 --> 00:01:36.044
 An instruction such as "be correct" does not help, because the model has no page to look at.
 
-00:01:34.185 --> 00:01:39.106
+00:01:38.244 --> 00:01:43.427
 Now think of a hotel, because it has the same problem with each new receptionist.
 
-00:01:39.806 --> 00:01:43.079
+00:01:44.127 --> 00:01:47.583
 In a small guest house, all the rules are on one page.
 
-00:01:43.779 --> 00:01:47.859
+00:01:48.283 --> 00:01:52.581
 A guest asks a question, and the receptionist reads the full page.
 
-00:01:48.859 --> 00:01:54.612
+00:01:53.581 --> 00:01:59.640
 In a large hotel, the rules fill a thick binder, and nobody can read all of it for one question.
 
-00:01:55.312 --> 00:02:00.307
+00:02:00.340 --> 00:02:05.599
 So the binder has a tab for each topic, and the receptionist opens it at the right page.
 
-00:02:01.007 --> 00:02:04.989
+00:02:06.299 --> 00:02:10.494
 The answer is on this page, and the guest can see the page too.
 
-00:02:07.189 --> 00:02:09.312
+00:02:12.694 --> 00:02:14.933
 The hotel also pays for a service course.
 
-00:02:10.012 --> 00:02:15.547
+00:02:15.633 --> 00:02:21.456
 There, the staff learns how to greet a guest, and how to stay calm when a guest is angry.
 
-00:02:16.247 --> 00:02:19.193
+00:02:22.156 --> 00:02:25.249
 After the course, each guest gets the same friendly service.
 
-00:02:19.893 --> 00:02:23.508
+00:02:25.949 --> 00:02:29.755
 But nobody learns the prices there, because prices change.
 
-00:02:24.208 --> 00:02:28.976
+00:02:30.455 --> 00:02:35.472
 For one new price, nobody goes to a new course: a new page in the binder is enough.
 
-00:02:31.176 --> 00:02:35.368
+00:02:37.672 --> 00:02:42.081
 For a model, you have the same three ways, and each one has a name.
 
-00:02:36.068 --> 00:02:40.864
+00:02:42.781 --> 00:02:47.821
 One page of rules: you put all your documents in the prompt, the text that the model gets.
 
-00:02:41.564 --> 00:02:42.873
+00:02:48.521 --> 00:02:49.902
 This is long context.
 
-00:02:43.573 --> 00:02:48.773
+00:02:50.602 --> 00:02:56.081
 The binder with tabs: for each question, your code puts only the right pages in the prompt.
 
-00:02:49.473 --> 00:02:50.337
+00:02:56.781 --> 00:02:57.690
 This is RAG.
 
-00:02:51.037 --> 00:02:54.308
+00:02:58.390 --> 00:03:01.839
 The course: you train the model again, with your own examples.
 
-00:02:55.008 --> 00:02:56.046
+00:03:02.539 --> 00:03:03.641
 This is fine-tuning.
 
-00:02:56.746 --> 00:03:01.895
+00:03:04.341 --> 00:03:09.757
 One thing is different: the receptionist turns the pages, but in RAG, your code does it.
 
-00:03:04.095 --> 00:03:07.902
+00:03:11.957 --> 00:03:15.967
 Leo starts with the easy way: can all the pages go into the prompt?
 
-00:03:08.602 --> 00:03:12.829
+00:03:16.667 --> 00:03:21.100
 The size decides, and models count text in tokens, small pieces of words.
 
-00:03:13.529 --> 00:03:18.471
+00:03:21.800 --> 00:03:26.996
 The help center is small: sixty pages, and one page has about eight hundred tokens.
 
-00:03:19.171 --> 00:03:21.146
+00:03:27.696 --> 00:03:29.770
 Together, that is about forty-eight thousand tokens.
 
-00:03:21.846 --> 00:03:26.215
+00:03:30.470 --> 00:03:35.065
 Anthropic, the company behind Claude, gives a line: two hundred thousand tokens.
 
-00:03:26.915 --> 00:03:30.206
+00:03:35.765 --> 00:03:39.238
 Under this line, you can put everything in the prompt, and you build no search.
 
-00:03:32.406 --> 00:03:37.564
+00:03:41.438 --> 00:03:46.866
 But the chat must also know the rules for disputes, when a customer says that a charge is wrong.
 
-00:03:38.264 --> 00:03:43.126
+00:03:47.566 --> 00:03:52.701
 These rules have ten thousand pages, and that gives about eight million tokens.
 
-00:03:43.826 --> 00:03:48.508
+00:03:53.401 --> 00:03:58.340
 This is forty times over the line, and most models cannot read so much in one call.
 
-00:03:49.208 --> 00:03:51.904
+00:03:59.040 --> 00:04:01.874
 You also pay for each token, with each question.
 
-00:03:52.604 --> 00:03:54.786
+00:04:02.574 --> 00:04:04.864
 And some of these rules change each week.
 
-00:03:55.486 --> 00:04:00.267
+00:04:05.564 --> 00:04:10.605
 So Leo needs the second way, RAG, and he builds it with the help pages first.
 
-00:04:02.468 --> 00:04:05.342
+00:04:12.805 --> 00:04:15.835
 RAG is short for retrieval augmented generation.
 
-00:04:06.042 --> 00:04:09.614
+00:04:16.535 --> 00:04:20.274
 Retrieval: your code finds the pieces of text that fit the question.
 
-00:04:10.314 --> 00:04:14.761
+00:04:20.974 --> 00:04:25.639
 Augmented: your code adds these pieces to the prompt, together with the question.
 
-00:04:15.461 --> 00:04:18.588
+00:04:26.339 --> 00:04:29.619
 Generation: the model reads the prompt, and it writes the answer.
 
-00:04:19.288 --> 00:04:22.727
+00:04:30.319 --> 00:04:33.933
 The model itself does not change, only the text that it reads.
 
-00:04:24.927 --> 00:04:27.392
+00:04:36.133 --> 00:04:38.722
 Leo draws the parts on one map.
 
-00:04:28.092 --> 00:04:32.156
+00:04:39.422 --> 00:04:43.708
 The help pages are text files, in the Git project of his team.
 
-00:04:32.856 --> 00:04:36.052
+00:04:44.408 --> 00:04:47.765
 A script reads these files, and it writes them to a store.
 
-00:04:36.752 --> 00:04:43.147
+00:04:48.465 --> 00:04:55.178
 The store is a Postgres database, with an addition for search by meaning: its name is pgvector.
 
-00:04:43.847 --> 00:04:48.416
+00:04:55.878 --> 00:05:00.685
 The app gets the question from the customer, and it asks the store for the best pieces.
 
-00:04:49.116 --> 00:04:51.986
+00:05:01.385 --> 00:05:04.404
 Then the app sends the pieces and the question to the model.
 
-00:04:52.686 --> 00:04:56.465
+00:05:05.104 --> 00:05:09.081
 Leo writes the script and the search, and the rest is ready to use.
 
-00:04:58.665 --> 00:05:02.715
+00:05:11.281 --> 00:05:15.546
 First, the script, and it runs one time for each change of the pages.
 
-00:05:03.415 --> 00:05:07.544
+00:05:16.246 --> 00:05:20.593
 It cuts each page into short pieces, one for each title in the text.
 
-00:05:08.244 --> 00:05:12.134
+00:05:21.293 --> 00:05:25.380
 Then an embedding model turns each piece into a list of numbers.
 
-00:05:12.834 --> 00:05:17.645
+00:05:26.080 --> 00:05:31.155
 This is a second, small model, and texts with a similar meaning get similar numbers.
 
-00:05:18.345 --> 00:05:22.503
+00:05:31.855 --> 00:05:36.218
 The script writes the piece, its page and its numbers into one row of the table.
 
-00:05:23.203 --> 00:05:26.209
+00:05:36.918 --> 00:05:40.082
 A first try with three help pages gives seven rows.
 
-00:05:28.409 --> 00:05:31.412
+00:05:42.282 --> 00:05:45.447
 Now the search, and it runs for each question.
 
-00:05:32.112 --> 00:05:35.924
+00:05:46.147 --> 00:05:50.161
 The question goes through the same embedding model, so it gets numbers too.
 
-00:05:36.624 --> 00:05:40.701
+00:05:50.861 --> 00:05:55.153
 The database compares the numbers of the question with the numbers of each piece.
 
-00:05:41.401 --> 00:05:45.562
+00:05:55.853 --> 00:06:00.232
 The closest piece comes first: it is about the day when AutoPay runs.
 
-00:05:46.262 --> 00:05:49.959
+00:06:00.932 --> 00:06:04.824
 The app takes only the best pieces, usually three to five.
 
-00:05:50.659 --> 00:05:55.637
+00:06:05.524 --> 00:06:10.776
 It puts them in the prompt, with one rule: answer from these pages, or say that you do not know.
 
-00:05:57.837 --> 00:06:01.284
+00:06:12.976 --> 00:06:16.585
 Leo asks the question of the customer again, in his terminal.
 
-00:06:01.984 --> 00:06:05.172
+00:06:17.285 --> 00:06:20.629
 The search shows three pieces, and the right one is at the top.
 
-00:06:05.872 --> 00:06:10.420
+00:06:21.329 --> 00:06:26.096
 The model says: two days before the due date, and on a holiday, the business day before.
 
-00:06:11.120 --> 00:06:14.661
+00:06:26.796 --> 00:06:30.521
 It also names its page, so everybody can check the answer.
 
-00:06:15.361 --> 00:06:19.963
+00:06:31.221 --> 00:06:36.057
 We asked the same small model ten times, and all ten answers were right.
 
-00:06:20.663 --> 00:06:25.208
+00:06:36.757 --> 00:06:41.519
 Leo opens a pull request, a teammate says yes, and the issue is closed.
 
-00:06:27.408 --> 00:06:31.371
+00:06:43.719 --> 00:06:47.861
 Next month, the company changes the rule from two days to three days.
 
-00:06:32.071 --> 00:06:36.356
+00:06:48.561 --> 00:06:53.057
 A teammate edits one line in the help page, and Leo runs the script again.
 
-00:06:37.056 --> 00:06:40.425
+00:06:53.757 --> 00:06:57.283
 The script makes new numbers, and the new text is in the store.
 
-00:06:41.125 --> 00:06:44.948
+00:06:57.983 --> 00:07:01.987
 Then we asked again, and ten of ten answers said: three days.
 
-00:06:45.648 --> 00:06:48.696
+00:07:02.687 --> 00:07:05.894
 Nobody trained a model, and nobody changed the code.
 
-00:06:50.896 --> 00:06:52.941
+00:07:08.094 --> 00:07:10.241
 So when do you train a model again?
 
-00:06:53.641 --> 00:06:57.538
+00:07:10.941 --> 00:07:15.045
 Fine-tuning changes the numbers inside the model, a little with each example.
 
-00:06:58.238 --> 00:07:03.074
+00:07:15.745 --> 00:07:20.837
 So it is good for a habit: a friendly tone, or always the same three lines.
 
-00:07:03.774 --> 00:07:08.723
+00:07:21.537 --> 00:07:26.750
 For facts it is weak, because one example about a fact changes almost nothing.
 
-00:07:09.423 --> 00:07:14.476
+00:07:27.450 --> 00:07:32.777
 A study compared both ways, and RAG gave more right answers than training on the same text.
 
-00:07:15.176 --> 00:07:17.877
+00:07:33.477 --> 00:07:36.312
 And a trained model cannot show you the page of its answer.
 
-00:07:20.077 --> 00:07:21.997
+00:07:38.512 --> 00:07:40.531
 Four questions help you to choose.
 
-00:07:22.697 --> 00:07:27.055
+00:07:41.231 --> 00:07:45.817
 Is all your text under the line? Put it in the prompt, and stop there.
 
-00:07:27.755 --> 00:07:32.511
+00:07:46.517 --> 00:07:51.526
 Is your text over the line, or does it change each week? Then use RAG.
 
-00:07:33.211 --> 00:07:36.505
+00:07:52.226 --> 00:07:55.696
 Must each answer show its page? RAG is good for that too.
 
-00:07:37.205 --> 00:07:41.891
+00:07:56.396 --> 00:08:01.327
 Do you only want another style? Try a better prompt first, and training only after that.
 
-00:07:44.091 --> 00:07:46.564
+00:08:03.527 --> 00:08:06.123
 These rules help you when you build it.
 
-00:07:47.264 --> 00:07:51.210
+00:08:06.823 --> 00:08:10.996
 When an answer is wrong, look first at the pieces that the search found.
 
-00:07:51.910 --> 00:07:58.067
+00:08:11.696 --> 00:08:18.174
 We gave our model a wrong page, about late fees, and ten times it said: I do not know.
 
-00:07:58.767 --> 00:08:02.931
+00:08:18.874 --> 00:08:23.259
 So let the model say that, because a sure and wrong answer is worse.
 
-00:08:03.631 --> 00:08:06.503
+00:08:23.959 --> 00:08:26.997
 Show the page with each answer, so people can check it.
 
-00:08:07.203 --> 00:08:10.276
+00:08:27.697 --> 00:08:30.932
 Run the script again when a page changes.
 
-00:08:10.976 --> 00:08:13.070
+00:08:31.632 --> 00:08:33.828
 Do not build a search for a few pages.
 
-00:08:13.770 --> 00:08:16.556
+00:08:34.528 --> 00:08:37.484
 Do not train a model to learn facts that change.
 
-00:08:17.256 --> 00:08:21.812
+00:08:38.184 --> 00:08:42.979
 Do not use two different embedding models, because their numbers do not fit together.
 
-00:08:22.512 --> 00:08:27.266
+00:08:43.679 --> 00:08:48.687
 And do not put a secret page in the store, because the chat can show it to a customer.
 
-00:08:29.466 --> 00:08:31.417
+00:08:50.887 --> 00:08:52.944
 Look at the whole picture one more time.
 
-00:08:32.117 --> 00:08:36.029
+00:08:53.644 --> 00:08:57.771
 The script cuts the pages into pieces, and it writes them to the store.
 
-00:08:36.729 --> 00:08:41.540
+00:08:58.471 --> 00:09:03.557
 For each question, the app finds the best pieces and puts them in the prompt.
 
-00:08:42.240 --> 00:08:46.327
+00:09:04.257 --> 00:09:08.550
 The model reads only that, and it answers with the name of the page.
 
-00:08:47.027 --> 00:08:50.884
+00:09:09.250 --> 00:09:13.309
 Now take the documents of your own project, and count the pages.
 
-00:08:51.584 --> 00:08:55.328
+00:09:14.009 --> 00:09:17.949
 Multiply by eight hundred: is the result under two hundred thousand?
 
-00:08:56.028 --> 00:08:59.495
+00:09:18.649 --> 00:09:22.301
 Then put them all in one prompt, and ask your first question today.

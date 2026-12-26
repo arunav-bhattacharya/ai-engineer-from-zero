@@ -11,7 +11,7 @@
     s += w.issue(X, 106, W, 216, 'Bot is wrong', 14, { on: 2, now: ['2@issue'], wait: '@issue' }, { by: 'this morning', repo: 'hat-shop / help-bot' }) + w.comment(X + 16, 236, W - 32, 'support', [['Some answers are wrong.', '', { on: 2, wait: '@wrong' }]], { on: 2, wait: '@github' });
     s += t.paper(R, 106, RW, 178, 'Help page', '#5E9698', { on: 3, now: ['3@page', '4@right'], wait: '@help' }) + t.row(R, 204, RW, 'To send it', '2 days', { on: 3, wait: '@two' }) + t.row(R, 252, RW, 'In the post', '3 to 5 days', { on: 3, wait: '@three' });
     s += t.ide(X, 352, W, 104, 'settings.yaml', { on: 5, now: ['5@settings'], wait: '@settings' }) + t.src(X + 12, 428, W - 24, 1, C.k('model') + ': qwen3.5:4b', { on: 5, now: ['5@model'], wait: '@model' });
-    s += t.card(R, 352, RW, ['A larger model: qwen3.5:9b', 'Stronger computer, more money'], { on: 6, now: ['6@larger'], wait: '@pays' }, '#84749B') + t.who('Rosa', 560, 568, 1.1, { on: 6, now: ['6@rosa'], wait: '@rosa' }, {}, 0) + t.tag('Does it repair this?', 730, 530, { on: 6, now: ['6@repairs'], wait: '@repairs' });
+    s += t.card(R, 352, RW, ['A larger model: qwen3.5:9b', 'It costs more money'], { on: 6, now: ['6@larger'], wait: '@pays' }, '#84749B') + t.who('Rosa', 560, 568, 1.1, { on: 6, now: ['6@rosa'], wait: '@rosa' }, {}, 0) + t.tag('Does it repair this?', 730, 530, { on: 6, now: ['6@repairs'], wait: '@repairs' });
     return { s: s, dy: 14 };
   };
 

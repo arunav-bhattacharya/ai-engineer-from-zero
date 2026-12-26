@@ -1,4 +1,5 @@
-/* Step 1, the opening, in the studio look: pieces of code make a bridge from Saturday to Monday. The bill rolls onto it, the made-up name turns to clay and breaks, and the bill falls. */
+/* Step 1, the opening in three parts: Tom at his desk, the chat app on his laptop, and behind the scene the code as a way from Saturday to Monday. The pieces come one by one. Three of them are a made-up name: they break, and the payment falls.
+   At the title the right name from the file stands there, and the payment arrives. The first part has the solid pieces that steps 7 to 9 use (k.d3). */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -16,38 +17,47 @@
     Object.keys(T).forEach(function (id) { if (T[id][b]) return t.move(id, mv, T[id][b]()); for (var c = b - 1; c >= 0 && !T[id][c]; c--); var q = c >= 0 ? T[id][c]() : [[0, { o: 0 }]]; t.move(id, false, [[0, q[q.length - 1][1]]]); });
     if (more && more[b]) more[b](mv); }; })(b); return go; };
   var P = function (p, o) { return Object.assign({}, p, o || {}); };
-  var WHO = Object.assign({}, k.CAST.Tom, { pose: 'phone' }), HERE = { x: 176, y: 1000, z: 9.4 }, MONO = "font-family:'JetBrains Mono',monospace;letter-spacing:0;";
   // a block turns to another colour at `a` ms and only then goes its way (rest: keys from a + 250 on). Both keep their solid side, also while they wait
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   // the same pieces for the other steps
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE };
+  // ---- the opening
+  var PC = ['paydates', '.add_', 'working_', 'day'], RH = 56, GAP = 28.8, sc;
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, cw = (w - 16) / 3, card = function (id, v, a, s) { return T.g(id, T.svg(T.box(x, y + v, w, 80, 13, '#F6D5CB', 1.2)) + T.t(x + 16, y + v + 9, a, 20.5, { c: T.MUT }) + T.t(x + 16, y + v + 38, s, 24, { b: 2, c: T.CLAY })); };
+    return T.svg(T.box(x, y, w, 96, 13, '#DCE5F2', 1.2)) + T.t(x + 16, y + 8, 'Bill of a customer', 20.5, { c: T.MUT }) + T.t(x + 16, y + 32, '$84', 24, { b: 2 }) + T.t(x + 16, y + 63, 'Due on Saturday', 20.5)
+      + ['Sat', 'Sun', 'Mon'].map(function (q, i) { return T.bar('d' + i, x + i * (cw + 8), y + 106, cw, 54, q, { mid: 1, b: i === 2 ? 2 : 0, fill: i === 2 ? '#C6D9F6' : '#F3F6FB' }); }).join('')
+      + T.g('w1', T.svg(T.box(x + w - 226, y + 176, 226, 48, 20, T.BLUE, 0)) + T.row(x + w - 226, y + 176, 48, 'Move it to Monday', 24, { c: '#fff', w: 226, al: 'center' }), x + w, y + 224)
+      + T.g('w2', T.svg(T.box(x, y + 238, 212, 48, 20, '#E8EDF5', 0)) + T.row(x, y + 238, 48, 'Here is the code', 24, { w: 212, al: 'center' }), x, y + 286) + T.g('w3', T.svg(T.tick(x + 14, y + 313, 13)) + T.row(x + 38, y + 298, 30, 'Looks perfect', 22.5, { b: 2, c: '#2F7D55' }))
+      + card('w4', 346, 'Your app stops', 'No such function') + card('w5', 436, 'The customer', 'Late fee: $25');
+  };
+  var RY = function (i) { return 60 + GAP + i * (RH + GAP); };      // the place of a piece, below Saturday
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, link = function (v) { return T.svg('<path d="M' + (x + 34) + ' ' + v + 'v' + GAP + '" stroke="' + T.BLUE + '" stroke-width="5"/>'); };
+    return T.top('h1', '', 'The way to Monday') + T.top('h2', '', 'No such name', T.CLAY) + T.top('h3', '', 'A likely guess', T.CLAY) + T.top('h4', '', 'The right name')
+      + T.bar('sat', x, y, w, 60, 'Saturday', { fill: '#C6D9F6', b: 2, z: 24 }) + T.bar('mon', x, y + 428, w, 60, '', { fill: '#C6D9F6' }) + T.bar('mong', x, y + 428, w, 60, '', { fill: '#CFE8DF' }) + T.g('mont', T.row(x + 18, y + 428, 60, 'Monday', 24, { b: 2 }))
+      + PC.map(function (q, i) { var v = y + RY(i); return T.g('l' + i, link(v - GAP)) + T.g('p' + i, T.bar('a' + i, x, v, w, RH, '', { fill: '#DCE5F2' }) + (i ? T.bar('c' + i, x, v, w, RH, '', { fill: '#F6D5CB' }) : '') + T.row(x + 18, v, RH, q, 24, { b: 1 }), x + w / 2, v + RH / 2); }).join('') + T.g('l4', link(y + 428 - GAP))
+      + T.g('gap', T.svg('<path d="' + T.box(x, y + 78, w, 332, 13, '').match(/d="([^"]+)"/)[1] + '" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2" stroke-dasharray="9 8"/>') + T.t(x + 20, y + 206, 'No way yet', 26, { b: 1, w: w - 40, al: 'center' }) + T.t(x + 20, y + 244, 'Tom needs code for it', 21, { c: T.MUT, w: w - 40, al: 'center' }))
+      + [['.roll_', 'This name stands'], ['forward', 'in your file']].map(function (q, i) { var h = (3 * RH + GAP) / 2, v = y + RY(1) + i * (h + GAP); return T.g('ok' + i, link(v - GAP) + T.svg(T.box(x, v, w, h, 13, '#CFE8DF', 1.2)) + T.t(x + 18, v + 16, q[0], 25, { b: 2 }) + T.t(x + 18, v + 52, q[1], 21, { c: T.MUT }) + (i ? link(y + 428 - GAP) : '')); }).join('')
+      + T.g('pay', T.svg(T.box(x + w - 98, y + 9, 84, 42, 12, T.BLUE, 0)) + '<div class="a" id="' + T.id('payc') + '" style="inset:0">' + T.svg(T.box(x + w - 98, y + 9, 84, 42, 12, '#B24A31', 0)) + '</div>' + T.row(x + w - 98, y + 9, 42, '$84', 24, { c: '#fff', b: 2, w: 84, al: 'center' }), x + w - 56, y + 30);
+  };
+  sc = k.scr({ id: 't1', pair: 'tom-office', clean: 1, title: 'Chat app', tag: 'Tom, developer', sad: [3, '@breaks'], three: [0], off: [6, '@llm'], ray: [1, '@payment'], x: 420, wide: 322, panelWidth: 340, shift: { x: 150 }, big: { x: 0 }, body: body, panel: panel });
+  [['w1', 1, '@ask'], ['w2', 2, '@code'], ['w3', 2, '@perfect'], ['w4', 3, '@function'], ['w5', 4, '@customer']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  sc.play('h1', {}, [[3, '@function', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[3, '@function', { o: 1 }, 260, -180], [5, '@guess', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[5, '@guess', { o: 1 }, 260, -180], [6, '@one', { o: 0 }, 180]]); sc.play('h4', { o: 0 }, [[6, '@one', { o: 1 }, 260, -180]]); sc.play('gap', {}, [[2, '@writes', { o: 0 }, 260, 200]]);
+  sc.play('sat', {}, []); sc.play('mon', {}, []);
+  PC.forEach(function (q, i) {
+    var come = [2, '@writes', { y: 0, o: 1 }, 340, -i * 620], low = 428 - (4 - i) * (RH + 5) - RY(i);      // broken: the three lie close together on Monday
+    sc.play('p' + i, { y: -26, o: 0 }, i ? [come, [3, '@breaks', { y: low * .6, r: [0, -5, 4, -3][i] }, 260, -40 * i], [3, '@breaks', { y: low, r: 0 }, 260], [6, '@one', { o: 0 }, 200, 300]] : [come]);
+    sc.play('l' + i, { o: 0 }, [[2, '@writes', { o: 1 }, 200, -i * 620 - 200]].concat(i ? [[3, '@breaks', { o: 0 }, 120]] : []));
+    if (i) sc.fade('c' + i, 0, [[3, '@breaks', 1, 200, 120]]);
+  });
+  sc.play('l4', { o: 0 }, [[2, '@writes', { o: 1 }, 260, -2500], [3, '@breaks', { o: 0 }, 140]]);
+  sc.play('ok0', { in: 1 }, [[6, '@one']]); sc.play('ok1', { in: 1 }, [[6, '@likely', {}, 320, -150]]);
+  // the payment: over the first piece to the second one, then it falls on the broken ones, and at the end it arrives
+  var TOP = 428 - 3 * (RH + 5) - 57;
+  sc.play('pay', {}, [[1, '@payment', { s: 1.12 }, 200], [1, '@payment', { s: 1 }, 260], [3, '@run', { y: RY(0) - 2 }, 420], [3, '@breaks', { y: RY(1) - 2 }, 300, 340], [3, '@breaks', { y: TOP }, 380], [6, '@piece', { y: 428 }, 900, -250]]);
+  sc.fade('payc', 0, [[3, '@breaks', 1, 240, -420], [6, '@piece', 0, 260]]); sc.fade('mong', 0, [[6, '@time', 1, 320, -400]]); sc.play('mont', {}, []);
   S[1] = function () {
-    var B = { x: 800, y: 372, ry: -24, rx: 5 }, B0 = { x: 850, y: 372, z: -140, ry: -48, rx: 5 }, s = t.light(), PC = [['paydates', 148], ['.add_', 100], ['working_', 148], ['day', 72]], G = 468, x = -G / 2, PX = PC.map(function (q) { var c = x + q[1] / 2; x += q[1]; return c; }), TX = G / 2 + 80;
-    var day = function (n, d) { return '<div class="a" style="left:-58px;top:-88px;width:116px;height:104px;border-radius:20px;background:#fff"></div><div class="a" style="left:-58px;top:-88px;width:116px;height:32px;border-radius:20px 20px 0 0;background:linear-gradient(180deg,#76A7F0,#4680DB)"></div>' + txt(0, -20, 46, d, NAVY, 750) + txt(0, 50, 28, n); };
-    var piece = function (id, i, c) { return blk(id, PC[i][1] - 3, 56, 104, c, txt(0, 0, 28, PC[i][0], c[4], 700, MONO), 13); };
-    s += t.person('o2p', WHO, { on: 0, off: 6 }, HERE) + t.person('o2q', Object.assign({}, WHO, { mood: 'sad' }), { on: 3, off: 6, wait: '@breaks+500' }, HERE) + t.tag(100, 604, 'Tom', 'developer', { on: 1, off: 6, wait: '@your' });
-    s += t.scene(grp('o2all', t.caustic('o2f', 860, 110) + blk('o2a', 158, 250, 130, PALE, day('Saturday', '4'), 24) + blk('o2b', 158, 250, 130, PALE, day('Monday', '6'), 24) + PC.map(function (q, i) { return piece('o2p' + i, i, WHITE) + (i ? piece('o2h' + i, i, HOT) : ''); }).join('')
-      + grp('o2c', blk('', 126, 84, 92, ME, txt(0, -23, 22, 'Payment', '#E4EEFF', 600) + txt(0, 15, 32, '$84', '#fff', 750), 20) + [-36, 36].map(function (q) { return disc(q, 50, 17, '#33486F') + disc(q, 50, 7, '#fff'); }).join(''))), { on: 0 }, 'o2cam');
-    s += t.says(330, 48, ['Move the payment', 'to Monday, please.'], { on: 1, off: 3, wait: '@ask' }, { size: 30, tail: 30 });
-    s += t.says(842, 40, ['<span style="font-size:23px;font-weight:600;color:#66728C">Chat app</span>', 'This code does it.'], { on: 2, off: 3, wait: 0 }, { kind: 'you', size: 29, tail: 60 });
-    s += t.sure(1108, 36, { on: 2, off: 3, wait: '@perfect' });
-    s += t.log(344, 96, 'AttributeError: no add_working_day', { on: 3, off: 5, wait: '@function' });
-    s += t.sheet(884, 60, 316, 136, 'Your customer', { on: 4, off: 6, wait: '@never' }) + t.words(916, 124, 36, ['Late fee: $25'], { on: 4, off: 6, wait: '@late' }, '#A14B3A');
-    s += t.words(344, 84, 46, ['A likely guess,', 'not a real name'], { on: 5, off: 6, wait: '@guess' });
-    s += t.name(84, 96, ['LLM'], ['A large language model:', 'it writes text one likely', 'piece at a time'], { on: 6, wait: '@llm' }, '@large') + t.promise(92, 452, [['How it picks each piece', '@picks'], ['Why it makes up names', '@makes'], ['How to stop that', '@stop']], 7);
-    var on = function (x, y, z, more) { return P(t.on(B, { x: x, y: y, z: z || 0 }), more); }, tr = {}, FY = 184, WAY = function (x) { return on(x, -95, 4); }, END = { x: 306, y: 84, s: .72 };
-    tr.o2all = { 0: function () { return [[0, { x: 40, z: -120 }]]; }, 1: function () { return [[0, { x: 40, z: -120 }, t.OUT], [1600, {}]]; }, 6: function () { return [[0, {}], [330, {}, t.IO], [1450, END]]; } };
-    tr.o2f = { 0: function () { return [[0, { x: 810, y: 640, z: -260, s: 1.1 }]]; } };
-    tr.o2a = { 0: function () { return [[0, on(-TX, 97, 12)]]; } }; tr.o2b = { 0: function () { return [[0, on(TX, 97, 12)]]; } };
-    tr.o2c = { 0: function () { return [[0, WAY(-TX)]]; },
-      3: function () { var a = L(3, '@breaks', 0), m = -28; return [[0, WAY(-TX)], [150, WAY(-TX), 'cubic-bezier(.5,0,.75,.8)'], [a, WAY(m), t.IN], [a + 620, on(m + 26, 92, 60, { rz: 24 }), t.OUT], [a + 780, on(m + 30, 72, 60, { rz: 13 }), t.IN], [a + 960, on(m + 32, 98, 60, { rz: 17 })]]; } };
-    var LIE = [null, [-96, FY, 96, -17], [96, FY + 6, 96, 9], [212, FY - 26, 30, -38]];
-    PC.forEach(function (q, i) { tr['o2p' + i] = { 0: function () { return [[0, on(PX[i], -210, 150, { o: 0 })]]; }, 2: function () { var a = L(2, '@writes', 0) + i * 680, f = on(PX[i], -210, 150, { o: 0 }); return [[0, f], [a, f, t.OUT], [a + 130, on(PX[i], -180, 120), t.IN], [a + 520, on(PX[i], 5), t.OUT], [a + 660, on(PX[i], 0)]]; } }; });
-    var fall = function (i) { var a = L(3, '@breaks', 0) + [0, 0, 70, 170][i], d = LIE[i], e = on(d[0], d[1], d[2], { rz: d[3] }); return [[0, on(PX[i], 0)], [a, on(PX[i], 0), t.IN], [a + 560, P(e, { rz: d[3] * 1.6 }), t.OUT], [a + 710, P(e, { y: e.y - 16 }), t.IN], [a + 870, e]]; }, last = function (i) { var q = fall(i); return q[q.length - 1][1]; };
-    var after = function () { [1, 2, 3].forEach(function (i) { t.move('o2p' + i, false, [[0, P(last(i), { o: 0 })]]); t.move('o2h' + i, false, [[0, last(i)]]); }); }, before = function () { [1, 2, 3].forEach(function (i) { t.move('o2h' + i, false, [[0, { o: 0 }]]); }); };
-    return { s: s, bare: 1, go: play(tr, 7, {
-      0: before, 1: function (mv) { before(); if (mv) { t.sway('o2cam', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['o2p', 'o2q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } }, 2: before,
-      3: function (mv) { if (!mv) return after(); [1, 2, 3].forEach(function (i) { var w = fall(i); swap('o2p' + i, 'o2h' + i, on(PX[i], 0), w[1][0] - 260, [[w[1][0], on(PX[i], 0), t.IN]].concat(w.slice(2))); }); },
-      4: after, 5: after, 6: after, 7: after }) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['LLM'], ['A large language model:', 'it writes text one likely', 'piece at a time'], { on: 6, wait: '@llm+300' }, '@large', 104) + t.promise(92, 452, [['How it picks each piece', '@picks'], ['Why it makes up names', '@makes'], ['How to stop that', '@stop']], 7) };
   };
 })();

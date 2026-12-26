@@ -5,7 +5,7 @@
   k.runs3 = function (id, n, bad, x, y, step, w0) {
     var X = '<path d="M6 6l12 12M18 6L6 18"/>', V = '<path d="M5 12.500l4.600 4.600L19 7.500"/>', mid = function (s, c) { return v.icon(s, 24, c).replace('margin-left:auto', ''); }, at = function (i) { return { x: x + i * step, y: y, z: 0, rx: -16 }; }, i, H = '';
     for (i = 0; i < n; i++) H += v.solid(id + i, bad.indexOf(i) < 0 ? mid(V, '#2F6B4C') : mid(X, '#fff'), w0 || 46, 46, bad.indexOf(i) < 0 ? 'mint' : 'clay', { d: 26 });
-    return { h: H, rest: function (on) { for (var i = 0; i < n; i++) v.move(id + i, false, [[0, on ? at(i) : NONE]]); }, come: function (a, gap) { for (var i = 0; i < n; i++) v.move(id + i, true, v.drop(at(i), a + i * gap, 480, 90)); } };
+    return { h: H, rest: function (on) { for (var i = 0; i < n; i++) v.move(id + i, false, [[0, on ? at(i) : NONE]]); }, come: function (a, gap) { for (var i = 0; i < n; i++) v.move(id + i, true, v.drop(at(i), a + i * gap, 380, 14)); } };
   };
 
   // step 2: the claims, the two pages, ten runs
