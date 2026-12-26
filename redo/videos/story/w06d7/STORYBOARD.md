@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three repairs, and still wrong |  | 41 s |
-| 2 | Many ideas and no reason |  | 24 s |
-| 3 | One noise, one part |  | 25 s |
-| 4 | Each part gets its place |  | 31 s |
-| 5 | The way of the right text |  | 30 s |
-| 6 | Where is the right text? |  | 31 s |
-| 7 | From the stage to the repair |  | 33 s |
-| 8 | When the search is the wrong tool |  | 33 s |
-| 9 | Two studies, two results |  | 29 s |
-| 10 | One number for the search |  | 26 s |
-| 11 | The full job: find the stage |  | 30 s |
-| 12 | The full job: one repair |  | 27 s |
-| 13 | The full job: prove it |  | 39 s |
-| 14 | What do you do first? |  | 27 s |
-| 15 | Dos and don’ts |  | 36 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | Three repairs, and still wrong |  | 40 s |
+| 2 | Many ideas and no reason |  | 23 s |
+| 3 | One noise, one part |  | 24 s |
+| 4 | Each part gets its place |  | 30 s |
+| 5 | The way of the right text |  | 29 s |
+| 6 | Where is the right text? |  | 30 s |
+| 7 | From the stage to the repair |  | 32 s |
+| 8 | When the search is the wrong tool |  | 32 s |
+| 9 | Two studies, two results |  | 28 s |
+| 10 | One number for the search |  | 25 s |
+| 11 | The full job: find the stage |  | 29 s |
+| 12 | The full job: one repair |  | 26 s |
+| 13 | The full job: prove it |  | 38 s |
+| 14 | What do you do first? |  | 26 s |
+| 15 | Dos and don’ts |  | 35 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:13.
+Total: about 7:57.
 
 ### 1. Three repairs, and still wrong
 

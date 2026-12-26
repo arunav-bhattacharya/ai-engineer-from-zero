@@ -19,24 +19,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One new line, and old answers break |  | 42 s |
-| 2 | The pull request |  | 36 s |
-| 3 | A vibe check |  | 25 s |
-| 4 | One test payment |  | 22 s |
-| 5 | The list of the month |  | 22 s |
-| 6 | One question, twenty trials |  | 35 s |
-| 7 | The reason, and the repair |  | 32 s |
-| 8 | Is ninety percent enough? |  | 36 s |
-| 9 | The test set is a file |  | 29 s |
-| 10 | The score before the merge |  | 36 s |
-| 11 | Check the fact, then read |  | 32 s |
-| 12 | A low score can be a plan |  | 30 s |
-| 13 | What you write first |  | 27 s |
-| 14 | When you need an eval |  | 37 s |
-| 15 | Dos and don'ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | One new line, and old answers break |  | 40 s |
+| 2 | The pull request |  | 35 s |
+| 3 | A vibe check |  | 24 s |
+| 4 | One test payment |  | 21 s |
+| 5 | The list of the month |  | 21 s |
+| 6 | One question, twenty trials |  | 34 s |
+| 7 | The reason, and the repair |  | 31 s |
+| 8 | Is ninety percent enough? |  | 35 s |
+| 9 | The test set is a file |  | 28 s |
+| 10 | The score before the merge |  | 34 s |
+| 11 | Check the fact, then read |  | 31 s |
+| 12 | A low score can be a plan |  | 29 s |
+| 13 | What you write first |  | 26 s |
+| 14 | When you need an eval |  | 36 s |
+| 15 | Dos and don'ts |  | 33 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:24.
+Total: about 8:08.
 
 ### 1. One new line, and old answers break
 

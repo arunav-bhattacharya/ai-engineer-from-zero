@@ -17,12 +17,18 @@
   // step 3: the car
   S[3] = function () {
     var f = 1.5, X = 420, Y = 398, s = '', Q = PRO.Q, at = function (u, v) { var q = Q(0, 0, u, v); return [X + f * q[0], Y + f * q[1]]; }, c = at(-14, 14), a = at(76, 6), b = at(-66, -44), g = [c[0] + 1.9 * 10, c[1] + 1.9 * 12.4], Z = 860;
-    s += t.pic('Workshop', X, Y, f, { on: 0 }) + t.pic('Car', c[0], c[1], 1.9, { on: 0, now: ['1@car'], off: '4@looked' }, {}, [90, 44]) + t.pic('Car', c[0], c[1], 1.9, { on: 4, now: ['4@brakes'], off: '5@one', wait: '@looked' }, { wheel: 0 }, [90, 44]) + t.pic('Car', c[0], c[1], 1.9, { on: 5, now: ['5@drive'], wait: '@one' }, {}, [90, 44]);
+    s += t.pic('Workshop', X, Y, f, { on: 0 }) + t.pic('Car', c[0], c[1], 1.9, { on: 0, now: ['1@car'], off: '4@looked' }, {}, [90, 44]) + t.pic('Car', c[0], c[1], 1.9, { on: 4, now: ['4@brakes'], off: '5@part', wait: '@looked' }, { wheel: 0 }, [90, 44]) + t.pic('Car', c[0], c[1], 1.9, { on: 5, off: '5@drive', wait: '@part' }, {}, [90, 44]);
     s += part('<g fill="none" stroke="' + t.RED + '" stroke-width="3.4" stroke-linecap="round"><path d="M' + (g[0] + 30) + ',' + (g[1] + 10) + ' q10,8 6,20 M' + (g[0] + 42) + ',' + (g[1] + 2) + ' q18,14 10,36 M' + (g[0] + 54) + ',' + (g[1] - 6) + ' q26,20 14,52"/></g>', KP({ on: 1, off: '4@looked', wait: '@noise' }));
-    s += t.fig(k.CAST.Kate, b[0], b[1], 1.5, { on: 0, now: ['1@kate'] }, {}) + t.fig(t.MAKER, a[0], a[1], 1.5, { on: 2, now: ['2@mechanic', '4@mechanic'], wait: '@mechanic' }, { flip: 0 });
-    s += t.tag('Kate', 176, 570, { on: 0, now: ['1@kate'] }) + t.tag('Mechanic', 300, 610, { on: 2, now: ['2@mechanic', '4@mechanic'], wait: '@mechanic' });
-    s += w.card(Z, 112, 324, ['Change every part?', 'No'], { on: 2, now: ['2@every'], wait: '@change' }, BAD) + w.card(Z, 226, 324, ['“When does the', 'noise come?”'], { on: 2, now: ['2@when'], wait: '@when' }, NAVY) + w.card(Z, 340, 324, ['Only with the brakes', 'One worn part'], { on: 3, now: ['3@brakes', '4@worn'], wait: '@only' }, NAVY) + w.card(Z, 454, 324, ['One new part, one drive', 'The noise is gone'], { on: 5, now: ['5@gone'], wait: '@new' }, GREEN);
-    return { s: s };
+    s += t.fig(k.CAST.Kate, b[0], b[1], 1.5, { on: 0, now: ['1@kate'] }, {}) + t.fig(t.MAKER, a[0], a[1], 1.5, { on: 2, off: '4@looked', now: ['2@mechanic', '4@mechanic'], wait: '@mechanic' }, { flip: 0 }) + t.fig(t.MAKER, 506, 478, 1.5, { on: 4, now: ['4@looked'], wait: '@looked' }, { flip: 1, pose: 'type' });
+    // the brake of the front wheel, large: the worn part, then the new one
+    var lx = 226, ly = 560, lens = function (o2, tx, o) { return part('<circle class="hl" cx="' + lx + '" cy="' + ly + '" r="78"/><circle cx="' + lx + '" cy="' + ly + '" r="70" fill="#fff" stroke="' + (tx === 'New' ? GREEN : t.RED) + '" stroke-width="3"/>' + draw('BrakePad', lx, ly - 8, 1.12, o2) + text(lx, ly + 40, tx, { a: 'middle', s: 'font-weight:650' }), KP(o)); };
+    s += part('<path d="M' + (lx + 56) + ',' + (ly - 42) + ' L' + g[0] + ',' + g[1] + '" fill="none" stroke="#5F7396" stroke-width="1.8"/><circle cx="' + g[0] + '" cy="' + g[1] + '" r="4.4" fill="#5F7396"/>', KP({ on: 4, off: '5@drive', wait: '@brakes' })) + lens({ thin: 1 }, 'Worn', { on: 4, off: '5@part', now: ['4@worn'], wait: '@brakes' }) + lens({}, 'New', { on: 5, now: ['5@part'], wait: '@part' });
+    // the short drive: the car on a road
+    var q0 = Q(0, 0, 1, 0), RX = Z + 162, RY = 226, side = Q(0, 0, 0, 40), pt = function (e, z) { var px = e < 0 ? Z : Z + 324, m = (px - RX - side[0] * z) / q0[0]; return px + ',' + (RY + q0[1] * m + side[1] * z).toFixed(1); };      // the point of the road at the left (-1) or right (1) edge of its card
+    s += part('<clipPath id="rdc"><rect x="' + Z + '" y="112" width="324" height="208" rx="12"/></clipPath><rect class="sheet" x="' + Z + '" y="112" width="324" height="208" rx="12"/><g clip-path="url(#rdc)"><rect x="' + Z + '" y="112" width="324" height="208" fill="#DDE8DA"/><path d="M' + pt(-1, -1.3) + ' L' + pt(1, -1.3) + ' L' + pt(1, 1.3) + ' L' + pt(-1, 1.3) + ' Z" fill="#C9D0DC" stroke="#fff" stroke-width="5"/><path d="M' + pt(-1, 0) + ' L' + pt(1, 0) + '" stroke="#fff" stroke-width="4" stroke-dasharray="22 18"/><g id="cdr">' + draw('Car', RX, RY + 4, 1.35) + '</g></g>', KP({ on: 5, now: [], wait: '@drive' }));
+    s += t.tag('Kate', 132, 474, { on: 0, now: ['1@kate'] }) + t.tag('Mechanic', 400, 618, { on: 2, now: ['2@mechanic', '4@mechanic'], wait: '@mechanic' });
+    s += w.card(Z, 112, 324, ['Change every part?', 'No'], { on: 2, off: '5@drive', now: ['2@every'], wait: '@change' }, BAD) + w.card(Z, 226, 324, ['“When does the', 'noise come?”'], { on: 2, off: '5@drive', now: ['2@when'], wait: '@when' }, NAVY) + w.card(Z, 340, 324, ['Only with the brakes', ' '], { on: 3, off: '4@worn', now: ['3@brakes'], wait: '@only' }, NAVY) + w.card(Z, 340, 324, ['Only with the brakes', 'One worn part'], { on: 4, now: ['4@worn'], wait: '@worn' }, NAVY) + w.card(Z, 454, 324, ['One new part, one drive', 'The noise is gone'], { on: 5, now: ['5@gone'], wait: '@new' }, GREEN);
+    return { s: s, go: { 5: function (mv) { var A = L(5, '@drive', 0) - 200, e = [-190 * q0[0], -190 * q0[1]]; k.fly('cdr', mv, [[0, e, 1], [A, e, 1, 'cubic-bezier(.2,.5,.3,1)'], [A + 1500, [0, 0], 1]]); } } };
   };
 
   // step 4: the parts and their names
@@ -46,7 +52,7 @@
       1: function () { v.move('c5', true, [[0, Object.assign({}, P, { ry: -46, z: -180 }), v.OUT], [1100, P]]); v.move('c5t', true, v.drop(F.txt(0), L(1, '@right', 0), 200)); },
       3: function () { mv(3, [[0, 0], [L(3, '@brings', 0), 1]]); },
       4: function () { var a = L(4, '@prompt', -100); mv(4, [[0, 1], [a, 2]]); F.light(0, 1, Math.max(a + 1000, L(4, '@answer', 0))); },
-      5: function () { [0, 1, 2].forEach(function (i) { var a = L(5, '@three', 0) + i * 220, A = F.box(i); v.move('c5g' + i, true, [[0, A], [a, A, v.IO], [a + 220, F.box(i, { y: A.y - 20 }), v.IO], [a + 520, A]]); }); }
+      5: function () { [0, 1, 2].forEach(function (i) { var a = L(5, '@three', 0) + i * 220, A = F.box(i); v.move('c5g' + i, true, [[0, A], [a, A, v.IO], [a + 220, F.box(i, { y: A.y - 20 }), v.IO], [a + 520, A]]); }); var b = L(5, '@if', 0), c = L(5, '@loses', 0); d.swap('c5t', 'c5tx', F.walk([[0, 2], [b - 300, 1]]).concat([[c, F.txt(1), v.IO], [c + 400, F.txt(1, { rz: 0 })]]), c + 200); F.light(1, 2, L(5, '@answer', 0)); }
     }) };
   };
 
@@ -60,8 +66,8 @@
     return { s: s, dy: 4, go: d.go(5, function (n) { F.rest({ l: 2, bad: n === 3, t: n === 2 ? undefined : n < 2 ? undefined : n === 3 ? 1 : 2, lost: n === 3 }); }, {
       1: function () { v.move('c6', true, [[0, Object.assign({}, P, { ry: -46, z: -180 }), v.OUT], [1100, P]]); },
       2: function () { F.shake('g0', F.box(0), L(2, '@no', 0)); },
-      3: function () { var a = 100, w1 = [[0, T(0, { o: 0 })], [a, T(0, { y: T(0).y - 160, o: 0 })], [a + 60, T(0, { y: T(0).y - 160 }), v.IN], [a + 500, T(0)]], g = Math.max(a + 900, L(3, '@search', -500)), W = w1.concat([[g, T(0), v.IO], [g + 420, T(0, { x: (T(0).x + T(1).x) / 2, y: T(0).y - 14, z: 60 }), v.IO], [g + 900, T(1), v.IO], [g + 1300, T(1, { rz: 8 })]]); d.swap('c6t', 'c6tx', W, g + 950); var A = F.name(1); d.swap('c6n1', 'c6nx', [[0, A], [g + 900, A, v.IO], [g + 1150, F.name(1, { z: 116 }), v.IO], [g + 1500, A]], g + 1150); },
-      4: function () { v.move('c6tx', true, [[0, T(1, { rz: 8 })], [100, T(1, { rz: 8 })], [101, T(1, { s: .001 })]]); v.move('c6t', true, [[0, T(1, { s: .001 })], [100, T(1, { s: .001 })], [101, T(1), v.IO], [600, T(1, { x: (T(1).x + T(2).x) / 2, y: T(1).y - 14, z: 60 }), v.IO], [1100, T(2)]]); F.shake('g2', F.box(2), L(4, '@repair', 0)); F.shake('l2', F.lamp(), L(4, '@wrong', 0)); }
+      3: function () { var a = 100, w1 = [[0, T(0, { o: 0 })], [a, T(0, { y: T(0).y - 160, o: 0 })], [a + 60, T(0, { y: T(0).y - 160 }), v.IN], [a + 500, T(0)]], g = Math.max(a + 900, L(3, '@search', -500)), W = w1.concat([[g, T(0), v.IO], [g + 420, T(0, { x: (T(0).x + T(1).x) / 2, y: T(0).y - 14, z: 60 }), v.IO], [g + 900, T(1), v.IO], [g + 1300, T(1, { rz: 0 })]]); d.swap('c6t', 'c6tx', W, g + 1100); var A = F.name(1); d.swap('c6n1', 'c6nx', [[0, A], [g + 900, A, v.IO], [g + 1150, F.name(1, { z: 116 }), v.IO], [g + 1500, A]], g + 1150); },
+      4: function () { v.move('c6tx', true, [[0, T(1, { rz: 0 })], [100, T(1, { rz: 0 })], [101, T(1, { s: .001 })]]); v.move('c6t', true, [[0, T(1, { s: .001 })], [100, T(1, { s: .001 })], [101, T(1), v.IO], [600, T(1, { x: (T(1).x + T(2).x) / 2, y: T(1).y - 14, z: 60 }), v.IO], [1100, T(2)]]); F.shake('g2', F.box(2), L(4, '@repair', 0)); F.shake('l2', F.lamp(), L(4, '@wrong', 0)); }
     }) };
   };
 

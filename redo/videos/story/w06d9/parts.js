@@ -45,6 +45,10 @@
     room: function (o, f) { return part(k.under(A.x, A.y, 104, 66, A.f) + draw('CityArchive', A.x, A.y, A.f, f), o); },
     clerk: function (o, f) { return t.man(A, 22, 20, t.CLERK, o, Object.assign({ flip: 1, pose: 'type' }, f)); },
     desk: function (o, f) { var p = at(A, 24, -4); return k.solid(draw('ArchiveCounter', p[0], p[1], A.f, f), KP(o)); },
+    // things that move in the archive: the archivist, the slip and the copy. Each stands where it ends, KIT.fly brings it there
+    clerkGo: function (id, o) { var p = at(A, 22, 20); return part('<g id="' + id + '">' + halo(p[0], p[1], 30 * A.f, 14 * A.f) + draw('Figure', p[0], p[1], A.f, Object.assign({}, t.CLERK, { flip: 1, pose: 'type' })) + '</g>', KP(o)); },
+    slipGo: function (id, o) { var p = at(A, -2, -6, 36.8); return part('<g id="' + id + '"><g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + A.f + ')">' + sheet(0, 0, 8, 8, 0, NAVY, 2) + '</g></g>', KP(o)); },
+    copyGo: function (id, o) { var p = at(A, 26, -6, 36.6); return part('<g id="' + id + '"><g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + A.f + ')">' + box(0, 0, -12, 12, -9, 9, 0, 3, { t: '#fff', l: '#E9EDF3', r: '#C7D0DE' }) + sheet(0, 0, 12, 9, 3.2, '#A06353', 3) + '</g></g>', KP(o)); },
     daniel: function (o, f, uv) { uv = uv || [-22, -40]; return t.man(A, uv[0], uv[1], k.CAST.Daniel, o, f); },
     tag: function (g, s, u, v, x, o, z) { var p = at(g, u, v, z); return part(label(0, 616, s, p, { left: x, from: [x + 26, 596] }), o); },
     // the old street from (x, y) down to the right: seven houses behind the road, seven in front of it

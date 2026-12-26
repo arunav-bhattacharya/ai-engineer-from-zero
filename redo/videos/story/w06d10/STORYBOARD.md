@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The old price comes back |  | 44 s |
-| 2 | The page is right, the answer is wrong |  | 30 s |
-| 3 | The answer comes from a store |  | 35 s |
-| 4 | What the store knows |  | 26 s |
-| 5 | The notes at the hotel desk |  | 30 s |
-| 6 | A date on each note |  | 27 s |
-| 7 | The same parts in the bot |  | 31 s |
-| 8 | A version for each text |  | 33 s |
-| 9 | The source goes with the answer |  | 30 s |
+| 1 | The old price comes back |  | 43 s |
+| 2 | The page is right, the answer is wrong |  | 29 s |
+| 3 | The answer comes from a store |  | 34 s |
+| 4 | What the store knows |  | 25 s |
+| 5 | The notes at the hotel desk |  | 29 s |
+| 6 | A date on each note |  | 26 s |
+| 7 | The same parts in the bot |  | 30 s |
+| 8 | A version for each text |  | 32 s |
+| 9 | The source goes with the answer |  | 29 s |
 | 10 | Three checks |  | 28 s |
-| 11 | Why the reader counts |  | 35 s |
-| 12 | Is it the same question? |  | 39 s |
-| 13 | The test: change the page |  | 31 s |
-| 14 | The full job: from issue to release |  | 32 s |
-| 15 | When to store an answer |  | 30 s |
-| 16 | Dos and don’ts |  | 38 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 11 | Why the reader counts |  | 34 s |
+| 12 | Is it the same question? |  | 38 s |
+| 13 | The test: change the page |  | 30 s |
+| 14 | The full job: from issue to release |  | 31 s |
+| 15 | When to store an answer |  | 29 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 9:08.
+Total: about 8:51.
 
 ### 1. The old price comes back
 

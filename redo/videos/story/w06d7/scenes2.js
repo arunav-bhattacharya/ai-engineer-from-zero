@@ -18,6 +18,7 @@
   S[11] = function () {
     var s = list([{ now: ['1@where'], q: [1, '@where'], a: [5, '@never'] }, {}, {}, {}]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); };
     s += w.term(PX, 106, PW, 278, 'Terminal', { on: 2, now: ['2@log'], wait: '@log' }) + l(180, 'question  What does the code R03 mean?', { on: 2, now: ['2@question'], wait: '@question' }) + [['chunk 1   R02 Account closed', 0], ['chunk 2   Return a payment', 1], ['chunk 3   Bank holidays', 2], ['chunk 4   Add a bank account', 3]].map(function (q, i) { return l(214 + i * 32, q[0], { on: 2, now: ['3@none'], wait: L(2, '@chunks', 0) + i * 160 }); }).join('') + l(350, 'answer    Your account is closed.', { on: 2, now: ['2@reply'], wait: '@reply' });
+    s += part(label(0, 424, 'R03 is in none of the four', null, { left: PX }), { on: 3, off: 4, now: ['3@none'], wait: '@none' });
     s += w.term(PX, 398, PW, 130, 'Terminal', { on: 4, now: ['4@looks'], wait: '@looks' }) + l(470, '$ grep -r "R03" pages/', { on: 4, now: ['4@search'], wait: '@looks+400' }) + l(504, 'pages/bank-codes.md: R03 No account found', { on: 4, now: ['4@one'], wait: '@one' });
     s += w.card(PX, 544, PW, ['The text exists, but it did not come', 'Broken stage: the search'], { on: 5, now: ['5@exists', '5@broken'], wait: '@exists' }, BAD) + w.note(LX, 586, 'Example log', { on: 2, wait: '@log' });
     return { s: s, dy: 0 };
@@ -44,7 +45,7 @@
     s += w.term(PX, 106, PW, 156, 'Terminal', { on: 2, now: ['2@runs'], wait: '@runs' }) + w.cmd(PX + 12, 180, PW - 24, 'before   hit rate 19 of 30', { on: 2, now: ['2@nineteen'], wait: '@nineteen' }) + w.cmd(PX + 12, 218, PW - 24, 'after    hit rate 26 of 30', { on: 2, now: ['2@twenty'], wait: '@twenty' });
     s += w.card(PX, 278, 302, ['Question 31', 'What does R03 mean?'], { on: 3, now: ['3@question', '3@test'], wait: '@goes' }, NAVY) + w.card(PX + 316, 278, 302, ['The bot now says', 'No account found'], { on: 4, now: ['4@asks', '4@right'], wait: '@again' }, GREEN);
     s += w.pr(PX, 388, PW, 210, 'Add a search by words', 322, { on: 5, now: ['5@pull'], wait: '@pull' }) + w.row(PX, 478, PW, 'Broken stage', 'search', { on: 6, now: ['6@stage'], wait: '@stage' }) + w.row(PX, 522, PW, 'Hit rate', '19 → 26 of 30', { on: 6, now: ['6@numbers'], wait: '@numbers' }, w.G) + w.approved(PX + 20, 566, 'Max approved these changes', { on: 6, wait: '@check' });
-    s += part(label(0, 590, 'No larger model: less cost', null, { left: LX }), { on: 7, now: ['7@larger', '7@cost'], wait: '@larger' }) + w.note(LX, 634, 'Example numbers', { on: 2, wait: '@nineteen' });
+    s += part(label(0, 590, 'No larger model: less cost', null, { left: LX }), { on: 7, now: ['7@larger', '7@cost'], wait: '@larger' }) + w.note(LX, 638, 'Example numbers', { on: 2, wait: '@nineteen' });
     return { s: s, dy: 0 };
   };
 
@@ -77,12 +78,13 @@
     var s = '', P = { x: 640, y: 258, rx: -12, ry: -13, s: .92 }, F = d.chain('c16', P);
     s += v.scene(F.html(), { on: 0 }, 'q16c', d.CAM);
     s += part(label(0, 170, 'Where did it get lost?', null, { left: 96 }), { on: 3, now: ['3@lost'], wait: '@find' }) + part(label(0, 170, 'One repair', null, { left: 936 }), { on: 4, now: ['4@one'], wait: '@one' }) + part(label(0, 226, 'The same questions', null, { left: 936 }), { on: 4, now: ['4@same'], wait: '@same' });
-    s += w.who('Kate', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
+    s += w.who('Kate', 150, 530, 1.35, { on: 0, now: [] }) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
     [['1', 'Open one log', 'of a wrong answer', 5, '@log'], ['2', 'Find the right text', 'where is it?', 6, '@where'], ['3', 'Write one word', 'pages, search, answer', 6, '@write']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
     return { s: s, dy: 2, go: d.go(6, function (n) { F.rest({ l: n >= 2 ? 1 : 0, t: n >= 2 ? 2 : 0 }); }, {
       1: function () { v.move('c16', true, [[0, Object.assign({}, P, { ry: -46, z: -180 }), v.OUT], [1100, P]]); },
       2: function () { var a = L(2, '@search', 0), b = Math.max(a + 1000, L(2, '@prompt', 0)); v.move('c16t', true, F.walk([[0, 0], [a, 1], [b, 2]])); F.light(0, 1, Math.max(b + 950, L(2, '@answer', 0))); },
-      3: function () { F.shake('g1', F.box(1), L(3, '@stage', 0)); }
+      3: function () { var c = L(3, '@lost', 0); F.light(1, 2, L(3, '@wrong', 0)); F.shake('g1', F.box(1), L(3, '@stage', 0)); d.swap('c16t', 'c16tx', F.walk([[0, 2], [600, 1]]).concat([[c, F.txt(1), v.IO], [c + 400, F.txt(1, { rz: 0 })]]), c + 200); },
+      4: function () { var a = L(4, '@prove', -300); d.swap('c16tx', 'c16t', [[0, F.txt(1, { rz: 0 })], [a, F.txt(1, { rz: 0 }), v.IO], [a + 200, F.txt(1), v.IO], [a + 620, F.txt(1, { x: (F.txt(1).x + F.txt(2).x) / 2, y: F.txt(1).y - 14, z: 60 }), v.IO], [a + 1100, F.txt(2)]], a + 100); F.light(2, 1, a + 1150); }
     }) };
   };
 })();

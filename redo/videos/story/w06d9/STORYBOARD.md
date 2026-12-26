@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Four of eleven payments |  | 37 s |
-| 2 | The same question each week |  | 30 s |
-| 3 | Four letters, or the street book |  | 29 s |
+| 1 | Four of eleven payments |  | 35 s |
+| 2 | The same question each week |  | 29 s |
+| 3 | Four letters, or the street book |  | 28 s |
 | 4 | The slip is the query |  | 22 s |
-| 5 | The model writes, your code runs |  | 27 s |
-| 6 | What the model must see |  | 37 s |
-| 7 | The query, line by line |  | 27 s |
-| 8 | Four walls around a query |  | 36 s |
-| 9 | A user that can only read |  | 30 s |
-| 10 | The error goes back |  | 31 s |
+| 5 | The model writes, your code runs |  | 26 s |
+| 6 | What the model must see |  | 35 s |
+| 7 | The query, line by line |  | 26 s |
+| 8 | Four walls around a query |  | 35 s |
+| 9 | A user that can only read |  | 29 s |
+| 10 | The error goes back |  | 30 s |
 | 11 | No error, and still wrong |  | 26 s |
-| 12 | Twelve questions with known answers |  | 37 s |
-| 13 | A table on a page |  | 31 s |
-| 14 | A picture has no text |  | 28 s |
-| 15 | Search, query, or picture? |  | 30 s |
-| 16 | Dos and don’ts |  | 49 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 12 | Twelve questions with known answers |  | 36 s |
+| 13 | A table on a page |  | 30 s |
+| 14 | A picture has no text |  | 27 s |
+| 15 | Search, query, or picture? |  | 29 s |
+| 16 | Dos and don’ts |  | 48 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:54.
+Total: about 8:37.
 
 ### 1. Four of eleven payments
 

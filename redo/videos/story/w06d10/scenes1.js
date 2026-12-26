@@ -43,7 +43,7 @@
   // step 5: the notes at the desk
   S[5] = function () {
     var s = '', put = function (mv) { var a = L(3, '@puts', 0); k.fly('n4', mv, [[0, [1010, 330], 0], [a, [1010, 330], 0], [a + 150, [1010, 330], 1, IO], [a + 900, [OX, 400], 1, IO], [a + 1200, [OX, 424], 0]]); }, BED2 = '“What does an extra bed cost?”';
-    s += t.lobby({ on: 0 }) + t.desk({ on: 0, now: ['1@hotel', '3@receptionist'] }, { box: { m: 4 } }) + t.guest({ on: 2, now: ['2@guests', '5@guest'], wait: '@guests' }, t.G3) + t.tag(BED2, 10, -34, 96, { on: 2, off: 3, now: ['2@costs'], wait: '@costs' }) + part(label(0, 612, '“Forty dollars.”', t.at(30, 6), { left: 370, from: [396, 592] }), { on: 5, now: ['5@old'], wait: '@old' });
+    s += t.lobby({ on: 0 }) + t.desk({ on: 0, now: ['1@hotel', '3@receptionist'] }, { box: { m: 4 } }) + t.guest({ on: 2, off: 4, now: ['2@guests'], wait: '@guests' }, t.G3) + t.guest({ on: 5, now: ['5@guest'], wait: '@next' }, t.G1) + t.tag(BED2, 10, -34, 96, { on: 2, off: 3, now: ['2@costs'], wait: '@costs' }) + part(label(0, 612, '“Forty dollars.”', t.at(30, 6), { left: 370, from: [396, 592] }), { on: 5, now: ['5@old'], wait: '@old' });
     s += binder({ on: 2, now: ['2@binder', '4@binder'], wait: '@binder' }, { h: 18 }) + pg({ on: 2, wait: '@binder' }) + keep(text(CXX + 24, PY + 8.2, 'Extra bed'), { on: 2, off: '4@changes', wait: '@binder' }) + keep(text(CXX + W - 24, PY + 8.2, '$40', { a: 'end', s: bold }), { on: 2, off: '4@changes', wait: '@binder' }) + part(k.hi(CXX + 10, PY, W - 20) + text(CXX + 24, PY + 8.2, 'Extra bed') + text(CXX + W - 24, PY + 8.2, '$50', { a: 'end', s: bold }), KP({ on: 4, now: ['4@changes'], wait: '@changes' }));
     s += part(k.halo(OX, 470, 84, 40) + k.draw('NoteBox', OX, 468, 4.4, { sh: 0, m: 4 }), { on: 3, now: ['3@box', '4@box'], wait: '@box' }) + t.fly3('n4', 'Note', 2.2, { on: 3, off: 4, wait: 0 }) + nt({ on: 3, wait: '@note' }) + t.hl(CXX, NY, W, 'Extra bed', '$40', { on: 3, now: ['3@note', '5@note'], wait: '@note' });
     s += t.lab(690, 330, 'The new page', { on: 4, now: ['4@page'], wait: '@page' }) + t.lab(690, 572, 'Nobody looks here', { on: 4, off: 5, now: ['4@nobody'], wait: '@nobody' }) + t.lab(690, 572, 'The second copy', { on: 5, now: ['5@second'], wait: '@second' }) + part(label(0, 612, 'Receptionist', t.at(30, 6), { left: 396, from: [416, 592] }), { on: 3, off: 5, now: ['3@receptionist'], wait: '@receptionist' });
@@ -52,13 +52,17 @@
 
   // step 6: the date on the note, the list, the mark
   S[6] = function () {
-    var s = '', NX = 690, NW = 236, LX = 948, LW = 240, LY = function (i) { return 206 + i * 44; };
+    var s = '', NX = 690, NW = 236, LX = 948, LW = 240, BX = NX + 118, LY = function (i) { return 206 + i * 44; };
     s += t.lobby({ on: 0 }) + t.desk({ on: 0, now: ['3@receptionist', '4@she'] }, { box: { m: 4 } }) + part(label(0, 612, 'Receptionist', t.at(30, 6), { left: 396, from: [416, 592] }), { on: 3, now: ['3@receptionist'], wait: '@receptionist' });
-    s += keep(k.paper(NX, 112, NW, 216, 'Note', NOTE) + t.ln(NX, LY(0), NW, 'Extra bed', '$40'), { on: 0 }) + t.hl(NX, LY(1), NW, 'Page', '12', { on: 1, now: ['1@number'], wait: '@number' }) + t.hl(NX, LY(2), NW, 'Date', '1 March', { on: 1, now: ['1@date', '3@dates'], wait: '@date' });
+    s += keep(k.paper(NX, 112, NW, 216, 'Note', NOTE) + t.ln(NX, LY(0), NW, 'Extra bed', '$40'), { on: 0, off: '4@throws' }) + t.hl(NX, LY(1), NW, 'Page', '12', { on: 1, off: '4@throws', now: ['1@number'], wait: '@number' }) + t.hl(NX, LY(2), NW, 'Date', '1 March', { on: 1, off: '4@throws', now: ['1@date', '3@dates'], wait: '@date' });
     s += keep(k.paper(LX, 112, LW, 216, 'List of pages', PAGE) + text(LX + 24, LY(0) + 8.2, 'Page 11') + text(LX + LW - 24, LY(0) + 8.2, '4 Feb', { a: 'end' }) + text(LX + 24, LY(2) + 8.2, 'Page 13') + text(LX + LW - 24, LY(2) + 8.2, '9 Jan', { a: 'end' }), { on: 2, wait: '@list' }) + t.hl(LX, LY(1), LW, 'Page 12', '1 June', { on: 2, now: ['3@dates'], wait: '@dates' });
-    s += t.lab(NX, 384, '1 March or 1 June? The note is old', { on: 4, now: ['4@different'], wait: '@different' }) + part(k.halo(1130, 470, 40, 20) + k.draw('PaperBin', 1130, 470, 1.6, { full: 0 }), { on: 4, now: ['4@throws'], wait: '@throws' });
+    s += t.lab(NX, 384, '1 March or 1 June? The note is old', { on: 4, off: '4@throws', now: [], wait: '@different' });
+    // she throws the old note into the bin, reads the page, and writes a new note
+    s += part(k.draw('PaperBin', BX, 520, 2.4, { full: 0 }), KP({ on: 4, off: '4@throws+1000', wait: '@throws-300' })) + part(k.draw('PaperBin', BX, 520, 2.4, { full: 1 }), KP({ on: 4, off: 5, wait: '@throws+1000' })) + t.fly3('n6', 'Note', 3.2, { on: 4, off: 5, wait: '@throws' });
+    s += part(k.paper(NX, 112, NW, 172, 'Page 12', PAGE), KP({ on: 4, off: '5@note', wait: '@reads' })) + t.hl(NX, LY(0), NW, 'Extra bed', '$50', { on: 4, off: '5@note', now: ['4@reads'], wait: '@reads' });
+    s += keep(k.paper(NX, 112, NW, 262, 'Note', NOTE) + t.ln(NX, LY(0), NW, 'Extra bed', '$50') + t.ln(NX, LY(1), NW, 'Page', '12') + t.ln(NX, LY(2), NW, 'Date', '1 June'), { on: 5, wait: '@note' }) + t.hl(NX, LY(3), NW, 'Mark', 'guest', { on: 5, now: ['5@mark'], wait: '@mark' });
     s += w.tag('Guest', 740, 520, { on: 5, now: ['5@guest'], wait: '@guest' }) + w.txt(800, 528, 'everybody can hear it', { on: 5, wait: '@guest' }) + w.tag('Staff', 740, 576, { on: 5, now: ['5@staff'], wait: '@staff' }) + w.txt(800, 584, 'only for the staff', { on: 5, wait: '@staff' });
-    return { s: s };
+    return { s: s, go: { 4: function (mv) { var a = L(4, '@throws', 0); k.fly('n6', mv, [[0, [BX, 230], 0], [a, [BX, 230], 0], [a + 150, [BX, 230], 1, IO], [a + 900, [BX, 420], 1, IO], [a + 1100, [BX, 446], 0]]); } } };
   };
 
   // step 7: the pairs

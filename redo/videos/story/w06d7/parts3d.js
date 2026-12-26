@@ -34,7 +34,7 @@
     f.lamp = function (m) { return Object.assign({ x: LX, y: FL - 14 - 74 - 30, z: 14 }, m); };
     // l: 0 white, 1 mint, 2 clay; t: the box with the right text; lost: the text is clay; bad: the name of the search is clay
     f.rest = function (o) { o = o || {}; var a = function (id, q, y) { v.move(p + id, false, [[0, y === false ? Object.assign({}, q, { o: 0 }) : q]]); }, i, has = o.t !== undefined; v.move(p, false, [[0, o.P || P]]); a('f', { x: 0, y: FL, z: 66 }); a('k', { x: 0, y: FL - 24, z: -58 }); a('p', { x: LX, y: FL - 14 - 37, z: 0 });
-      for (i = 0; i < 3; i++) { a('g' + i, f.box(i)); a('n' + i, f.name(i), !(o.bad && i === 1)); a('l' + i, f.lamp(), (o.l || 0) === i); } a('nx', f.name(1), !!o.bad); a('t', f.txt(o.t || 0), has && !o.lost); a('tx', f.txt(o.t || 0, { rz: 8 }), has && !!o.lost); };
+      for (i = 0; i < 3; i++) { a('g' + i, f.box(i)); a('n' + i, f.name(i), !(o.bad && i === 1)); a('l' + i, f.lamp(), (o.l || 0) === i); } a('nx', f.name(1), !!o.bad); a('t', f.txt(o.t || 0), has && !o.lost); a('tx', f.txt(o.t || 0, { rz: 0 }), has && !!o.lost); };
     // the lamp changes its colour at the time a, with a small jump
     f.light = function (from, to, a) { d.swap(p + 'l' + from, p + 'l' + to, [[0, f.lamp()], [a, f.lamp(), v.IO], [a + 220, f.lamp({ y: f.lamp().y - 22, s: 1.12 }), v.IO], [a + 560, f.lamp()]], a + 200); };
     // the right text goes from box to box; at: a list of [ms, box]
