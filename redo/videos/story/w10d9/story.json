@@ -2,6 +2,7 @@
  "slug": "w10d9-concept",
  "lesson": "w10d9",
  "title": "CI/CD: eval gates and deploy",
+ "style": 2,
  "claim": "A pipeline asks the real bot on each change of an AI file, compares it with main, lets customers in slowly, and keeps the old version ready.",
  "idea": "Sam changes one number, all tests are green, and a worse bot reaches all customers at once. A cook tastes the new soup and the old soup, gives it to one table first, and keeps the old recipe on the wall. The pipeline does the same: an eval against main, a new version without customers, and a rollback.",
  "map": [
@@ -74,9 +75,9 @@
  "steps": [
   {
    "title": "No gate, and no way back",
-   "picture": "A conveyor belt goes from the laptop to the phones of the customers. The block New version rides on it, nothing stops it, and it turns to clay in front of three phones. The place of the old version is empty. Then the name, Pipeline: gates drop onto the belt. The promise.",
+   "picture": "A conveyor belt goes from the laptop to the phones of the customers. The block New version rides on it, nothing stops it, and it turns to clay in front of three phones. The old version does not run any more. Then the name, Pipeline: gates drop onto the belt. The promise.",
    "open": {
-    "problem": "A change of one number goes to all customers at once. Nothing stops it, and the old version is gone.",
+    "problem": "A change of one number goes to all customers at once. Nothing stops it, and the old version does not run any more.",
     "topic": "Pipeline (CI/CD)",
     "promise": "You build the gates, let a new version in slowly, and keep the way back open."
    },
@@ -85,7 +86,7 @@
     "Ten minutes later, everybody has it, and nothing on the way stopped it.",
     "But now the bot, an AI model with your help pages, answers normal questions with: I do not know.",
     "Messages fill the inbox of your support team, and you want the old version back.",
-    "It is gone, so you repair the bot in a hurry, while the customers wait.",
+    "But it does not run any more, so you must build it again, while the customers wait.",
     "You need a pipeline: a fixed way from your change to your customers, with a gate at each step.",
     "In this video, you build the gates, let a new version in slowly, and keep the way back open."
    ]

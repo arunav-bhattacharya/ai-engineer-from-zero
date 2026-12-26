@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The model that does not fit |  | 34 s |
-| 2 | What one weight costs |  | 31 s |
-| 3 | Sizes for the T-shirts |  | 23 s |
-| 4 | The size and the chart |  | 23 s |
-| 5 | Four weights by hand |  | 29 s |
-| 6 | One large weight spoils it |  | 30 s |
-| 7 | What do you lose? |  | 29 s |
-| 8 | A smaller file is faster too |  | 20 s |
-| 9 | Read the label of a model |  | 35 s |
-| 10 | The chat needs memory too |  | 29 s |
-| 11 | Three commands |  | 31 s |
-| 12 | It does not fit: what now? |  | 28 s |
-| 13 | From your own code |  | 23 s |
-| 14 | Is it really private? |  | 30 s |
-| 15 | Local or cloud? |  | 27 s |
-| 16 | Dos and don’ts |  | 46 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | The model that does not fit |  | 36 s |
+| 2 | What one weight costs |  | 32 s |
+| 3 | Sizes for the T-shirts |  | 24 s |
+| 4 | The size and the chart |  | 24 s |
+| 5 | Four weights by hand |  | 30 s |
+| 6 | One large weight spoils it |  | 32 s |
+| 7 | What do you lose? |  | 30 s |
+| 8 | A smaller file is faster too |  | 21 s |
+| 9 | Read the label of a model |  | 37 s |
+| 10 | The chat needs memory too |  | 30 s |
+| 11 | Three commands |  | 32 s |
+| 12 | It does not fit: what now? |  | 29 s |
+| 13 | From your own code |  | 24 s |
+| 14 | Is it really private? |  | 32 s |
+| 15 | Local or cloud? |  | 29 s |
+| 16 | Dos and don’ts |  | 48 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 8:15.
+Total: about 8:36.
 
 ### 1. The model that does not fit
 

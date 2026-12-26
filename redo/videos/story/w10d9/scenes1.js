@@ -16,7 +16,7 @@
   };
   S[3] = function () {
     var x = 730, w = 454, s = part(k.under(R.x, R.y, 118, 76, R.f) + draw('Kitchen', R.x, R.y, R.f), KP({ on: 0 })), p = h.at(R, -72, -26), t = h.at(R, -14, -32), b = function (u, v) { return h.at(R, u, v, 29); };
-    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.15, { cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', pose: 'type' }), { on: 0, now: ['2@cook', '3@cook'] }, k.halo(p[0], p[1], 34, 15)) + part(draw('KitchenTable', t[0], t[1], R.f), KP({ on: 0 }));
+    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.15, { who: 'work', nr: 1, cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', pose: 'type' }), { on: 0, now: ['2@cook', '3@cook'] }, k.halo(p[0], p[1], 34, 15)) + part(draw('KitchenTable', t[0], t[1], R.f), KP({ on: 0 }));
     s += part(k.halo(b(4, -32)[0], b(4, -32)[1], 22, 10) + draw('CreamSoup', b(4, -32)[0], b(4, -32)[1], R.f), KP({ on: 2, now: ['2@soup', '3@new'], wait: '@soup' })) + part(k.halo(b(-34, -32)[0], b(-34, -32)[1], 22, 10) + draw('CreamSoup', b(-34, -32)[0], b(-34, -32)[1], R.f), KP({ on: 3, now: ['3@old'], wait: L(3, '@spoon#2') }));
     s += h.tag('Cook', 170, 612, { on: 0, now: ['2@cook', '3@cook'] }, h.at(R, -72, -29, 0)) + h.tag('New soup', 500, 612, { on: 2, now: ['2@soup', '3@new', '4@new'], wait: '@soup' }, b(6, -36));
     s += h.paper(x, 112, w, 130, 'New recipe, on paper', '#5E9698', { on: 2, now: ['2@paper'], wait: '@recipe' }) + h.txt(x + 26, 208, 'Looks right', { on: 2, wait: '@looks' }) + h.ok(x + w - 44, 200, { on: 2, wait: '@right' });
@@ -27,7 +27,7 @@
   S[4] = function () {
     var x = 730, w = 454, s = part(k.under(R.x, R.y, 116, 76, R.f) + draw('Cafe', R.x, R.y, R.f, { th: 'olive' }), KP({ on: 0 })), T = [[-48, -8], [36, 2], [-8, -48]], p = h.at(R, 88, 18);
     T.forEach(function (q, i) { var c = h.at(R, q[0], q[1]), a = [c[0] - 40 * R.f, c[1] + 4]; s += part((i === 2 ? k.halo(c[0] - 14, c[1] + 6, 66, 32) : '') + draw('Seated', a[0], a[1], R.f * .92, { who: Object.assign({}, U[i], { pose: 'type' }) }) + draw('CafeTable', c[0], c[1] + 6, R.f, { r: 17 }), KP({ on: 0, now: i === 2 ? ['1@table'] : [] })) + part(draw('CreamSoup', c[0], c[1] + 6 - 28 * R.f, R.f), KP(i === 2 ? { on: 1, now: ['1@soup'], wait: '@soup' } : { on: 0 })); });
-    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.05, { cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', flip: 1 }), { on: 0, now: ['1@cook'] }, k.halo(p[0], p[1], 32, 14)) + h.tag('Cook', 596, 600, { on: 0, now: ['1@cook'] }, h.at(R, 88, 18, -2));
+    s += k.solid(draw('Cook', p[0], p[1], R.f * 1.05, { who: 'work', nr: 1, cap: 1, hair: '#2F2624', skin: '#B07C57', skinD: '#94643F', flip: 1 }), { on: 0, now: ['1@cook'] }, k.halo(p[0], p[1], 32, 14)) + h.tag('Cook', 596, 600, { on: 0, now: ['1@cook'] }, h.at(R, 88, 18, -2));
     s += h.tag('One table: new soup', 300, 612, { on: 1, now: ['1@table'], wait: '@table' }, h.at(R, -8, -56));
     s += h.paper(x, 112, w, 176, 'Old recipe card', '#8E9F66', { on: 2, now: ['2@card'], wait: '@old' }) + part('<circle cx="' + (x + w / 2) + '" cy="118" r="9" fill="' + RED + '"/>', KP({ on: 2, wait: '@stays' })) + h.txt(x + 26, 210, 'Always on the wall', { on: 2, wait: '@wall' }) + h.txt(x + 26, 254, 'Ready at once', { on: 2, wait: '@once' });
     s += h.card(x, 326, w, ['Guests do not like it?', 'The old soup comes back'], { on: 2, now: ['2@old'], wait: '@guests' }, RED);

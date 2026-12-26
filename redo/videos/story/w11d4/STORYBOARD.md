@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The training that does not fit |  | 36 s |
-| 2 | The label job |  | 29 s |
-| 3 | What a full training moves |  | 28 s |
-| 4 | At the optician |  | 29 s |
-| 5 | Glasses for a model |  | 26 s |
-| 6 | A second way through the layer |  | 31 s |
-| 7 | Eight numbers fill sixteen places |  | 30 s |
-| 8 | Start the training |  | 24 s |
-| 9 | Watch the loss, and stop |  | 27 s |
-| 10 | The same test again |  | 32 s |
-| 11 | How large must it be? |  | 33 s |
-| 12 | Now it fits |  | 30 s |
-| 13 | One small file in your app |  | 29 s |
-| 14 | Keep it beside, or build it in |  | 25 s |
-| 15 | Do you need LoRA? |  | 29 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The training that does not fit |  | 38 s |
+| 2 | The label job |  | 30 s |
+| 3 | What a full training moves |  | 30 s |
+| 4 | At the optician |  | 30 s |
+| 5 | Glasses for a model |  | 27 s |
+| 6 | A second way through the layer |  | 32 s |
+| 7 | Eight numbers fill sixteen places |  | 31 s |
+| 8 | Start the training |  | 25 s |
+| 9 | Watch the loss, and stop |  | 28 s |
+| 10 | The same test again |  | 34 s |
+| 11 | How large must it be? |  | 34 s |
+| 12 | Now it fits |  | 32 s |
+| 13 | One small file in your app |  | 30 s |
+| 14 | Keep it beside, or build it in |  | 26 s |
+| 15 | Do you need LoRA? |  | 30 s |
+| 16 | Dos and don'ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:19.
+Total: about 8:40.
 
 ### 1. The training that does not fit
 

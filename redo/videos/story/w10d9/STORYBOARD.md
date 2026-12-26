@@ -20,35 +20,35 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | No gate, and no way back |  | 40 s |
-| 2 | All tests are green |  | 27 s |
-| 3 | The cook tastes first |  | 19 s |
-| 4 | One table first |  | 23 s |
-| 5 | Three gates on the way |  | 25 s |
-| 6 | The cheap gate first |  | 24 s |
-| 7 | A trap in the filter |  | 23 s |
-| 8 | Compare with main |  | 31 s |
-| 9 | The gate decides |  | 26 s |
-| 10 | Some questions must always pass |  | 24 s |
-| 11 | Money and keys |  | 26 s |
-| 12 | Test it with no customers |  | 26 s |
-| 13 | The way back |  | 23 s |
-| 14 | A new model in four steps |  | 26 s |
-| 15 | How much pipeline do you need? |  | 32 s |
-| 16 | Dos and don'ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | No gate, and no way back |  | 45 s |
+| 2 | All tests are green |  | 30 s |
+| 3 | The cook tastes first |  | 21 s |
+| 4 | One table first |  | 25 s |
+| 5 | Three gates on the way |  | 27 s |
+| 6 | The cheap gate first |  | 26 s |
+| 7 | A trap in the filter |  | 25 s |
+| 8 | Compare with main |  | 33 s |
+| 9 | The gate decides |  | 29 s |
+| 10 | Some questions must always pass |  | 26 s |
+| 11 | Money and keys |  | 28 s |
+| 12 | Test it with no customers |  | 28 s |
+| 13 | The way back |  | 25 s |
+| 14 | A new model in four steps |  | 28 s |
+| 15 | How much pipeline do you need? |  | 34 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 7:37.
+Total: about 8:16.
 
 ### 1. No gate, and no way back
 
-**Picture:** A conveyor belt goes from the laptop to the phones of the customers. The block New version rides on it, nothing stops it, and it turns to clay in front of three phones. The place of the old version is empty. Then the name, Pipeline: gates drop onto the belt. The promise.
+**Picture:** A conveyor belt goes from the laptop to the phones of the customers. The block New version rides on it, nothing stops it, and it turns to clay in front of three phones. The old version does not run any more. Then the name, Pipeline: gates drop onto the belt. The promise.
 
 1. You change one number in your help bot, you merge, and the new version rides to your customers.
 2. Ten minutes later, everybody has it, and nothing on the way stopped it.
 3. But now the bot, an AI model with your help pages, answers normal questions with: I do not know.
 4. Messages fill the inbox of your support team, and you want the old version back.
-5. It is gone, so you repair the bot in a hurry, while the customers wait.
+5. But it does not run any more, so you must build it again, while the customers wait.
 6. You need a pipeline: a fixed way from your change to your customers, with a gate at each step.
 7. In this video, you build the gates, let a new version in slowly, and keep the way back open.
 

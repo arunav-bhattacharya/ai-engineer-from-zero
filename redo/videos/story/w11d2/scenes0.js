@@ -1,29 +1,32 @@
-/* Step 1, the opening, in the studio look: a doctor with private notes, and the memory of the laptop as a glass tray. The large block of the model falls on it, does not fit, turns to clay and slides off. Then the small block of the same model drops in, and room is left. */
+/* Step 1, the opening in three parts: a doctor in her practice, the private notes on her laptop, and behind the scene the memory of the laptop. The block of the AI model is higher than the free room and stands out at the top. The same model in a small file falls in, and it fits. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var DOC = { pose: 'phone', top: '#E9EEF6', topD: '#C6D1E3', hair: '#8C9099', cut: 'crop', glasses: 1, skin: '#D9AE8E', skinD: '#C29473', wears: 'cardigan', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var TR = { x: 916, y: 416, rx: -12, ry: -14 }, SY = { x: -168, y: 14, z: -20 }, SM = { x: 28, y: 14, z: -20 };
+  var k = KIT, S = k.S, t = k.studio, NOTE = [['Room 1, 9:10', 'Blood pressure is high'], ['Room 2, 9:40', 'Pain in the left knee'], ['Room 1, 10:20', 'New medicine helps']], G = 21, sc;
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, lock = function (X, Y, c) { return '<path d="M' + (X - 7) + ' ' + Y + 'v-6a7 7 0 0 1 14 0v6" fill="none" stroke="' + c + '" stroke-width="3"/>' + T.box(X - 11, Y - 1, 22, 17, 4, c, 0); };
+    return T.t(x, y - 2, 'Notes of today', 21, { c: T.MUT }) + NOTE.map(function (q, i) { var v = y + 32 + i * 84; return T.svg(T.box(x, v, w, 76, 13, '#E8EFFA', 1.2)) + T.t(x + 16, v + 11, q[0], 20.5, { c: T.MUT }) + T.t(x + 16, v + 38, q[1], 22.5) + T.g('lk' + i, T.svg(lock(x + w - 26, v + 22, T.BLUE))); }).join('')
+      + T.bar('pr', x, y + 290, w, 50, 'Private', { fill: '#C6D9F6', b: 1, mid: 1, z: 23 }) + T.bar('as', x, y + 352, w, 56, 'What changed today?', { fill: T.BLUE, c: '#FFFFFF', z: 23, sw: 0, r: 18 })
+      + T.bar('c1', x, y + 424, w, 96, '', { fill: '#F6D5CB' }) + T.g('c1t', T.t(x + 16, y + 438, 'The model cannot run here', 21, { c: T.CLAY, b: 1 })) + T.g('c2t', T.t(x + 16, y + 474, 'Send them to a cloud?', 21, { c: T.CLAY }))
+      + T.g('ok', T.svg(T.box(x, y + 424, w, 96, 13, '#CFE8DF', 1.2) + T.tick(x + 32, y + 472, 14)) + T.t(x + 60, y + 440, 'The model runs here', 22, { b: 1, c: '#23614A' }) + T.t(x + 60, y + 474, 'The notes stay', 22, { c: '#23614A' }));
+  };
+  var panel = function (B, T) {
+    var x = B.x + 18, w = B.w - 36, y = B.y + 122, top = y + 110, h = 16 * G, sys = 5 * G, bx = x + 14, bw = w - 28, fl = top + h - 10 - sys;      // top: the upper edge of the memory
+    var block = function (id, n, c, a, b, col) { var H = n * G - 14, d = n > 9 ? 34 : 0; return T.g(id, T.svg(T.box(bx, fl - H - 8, bw, H, 13, c, 1.5)) + T.t(bx, fl - H / 2 - 48 + d, a, 24, { w: bw, al: 'center', b: 1, c: col }) + T.t(bx, fl - H / 2 - 16 + d, b, 42, { w: bw, al: 'center', b: 2, c: col, lh: 1.1 }), bx + bw / 2, fl); };
+    return T.top('h1', '16', 'GB of memory') + T.top('h2', '', 'It does not fit', T.CLAY) + T.top('h3', '', 'The same model fits')
+      + T.svg('<path d="M' + x + ' ' + top + 'V' + (top + h - 14) + 'a14 14 0 0 0 14 14H' + (x + w - 14) + 'a14 14 0 0 0 14-14V' + top + '" fill="#EAF0FA" stroke="' + T.INK + '" stroke-width="3"/>' + T.box(bx, fl, bw, sys, 13, '#DCE5F2', 1.3)) + T.row(bx, fl, sys, 'System and apps', 24, { w: bw, al: 'center', b: 1 })
+      + T.g('fr', T.t(bx, top + 90, 'Free room', 24, { w: bw, al: 'center', c: T.MUT })) + T.g('fr2', T.t(bx, top + 48, 'Free room', 24, { w: bw, al: 'center', c: T.MUT }))
+      + T.t(bx, top + h + 6, 'Memory of the laptop', 21.5, { w: bw, al: 'center', c: T.MUT })
+      + block('m1', 16, '#C6D9F6', 'AI model', '16 GB') + block('m2', 16, '#F6D5CB', 'AI model', '16 GB', T.CLAY) + block('m3', 5, '#CFE8DF', 'Same model', '5 GB', '#23614A')
+      + T.g('lim', T.svg('<path d="M' + (x - 8) + ' ' + top + 'H' + (x + w + 8) + '" stroke="#B24A31" stroke-width="4" stroke-dasharray="10 8"/>') + T.t(bx, top - 38, 'The memory ends here', 21, { w: bw, al: 'center', c: T.CLAY, b: 1 }));
+  };
+  sc = k.scr({ id: 'r1', pair: 'cu13-practice', clean: 1, title: 'Patient notes', tag: 'Doctor', sad: [4, '@fit'], three: [0], off: [6, '@video'], ray: [1, '@notes'], x: 408, wide: 322, panelWidth: 336, shift: { x: 160 }, big: { x: 0 }, fade: 560, body: body, panel: panel });
+  sc.play('as', { in: 1 }, [[1, '@assistant', {}]]); [0, 1, 2].forEach(function (i) { sc.play('lk' + i, { o: 0 }, [[2, '@private', { o: 1 }, 240, -i * 160]]); }); sc.play('pr', { in: 1 }, [[2, '@leave', {}]]);
+  sc.play('c1', { in: 1 }, [[4, '@fit', {}], [5, '@five', { o: 0 }, 160]]); sc.play('c1t', { in: 1 }, [[4, '@fit', {}], [5, '@five', { o: 0 }, 160]]); sc.play('c2t', { in: 1 }, [[4, '@cloud', {}], [5, '@five', { o: 0 }, 160]]); sc.play('ok', { o: 0 }, [[5, '@five', { o: 1 }, 280, -160]]);
+  // the large block comes down and stands on the system: it is higher than the memory
+  sc.play('fr', {}, [[3, '@model', { o: 0 }, 160]]); sc.play('m1', { y: -30, o: 0 }, [[3, '@model', { y: 0, o: 1 }, 520], [3, '@everything', { o: 0 }, 220, -200]]); sc.play('m2', { o: 0 }, [[3, '@everything', { o: 1 }, 220], [4, '@fit', { y: -14 }, 240], [4, '@fit', { y: 0 }, 260], [5, '@same', { o: 0 }, 260]]);
+  sc.play('m3', { y: -230, o: 0 }, [[5, '@file', { o: 1 }, 200], [5, '@file', { y: 0 }, 620]]); sc.play('fr2', { o: 0 }, [[5, '@possible', { o: 1 }]]);
+  sc.play('lim', { o: 0 }, [[3, '@everything', { o: 1 }, 260, -300], [5, '@same', { o: 0 }, 200]]);
+  sc.play('h1', {}, [[4, '@fit', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[4, '@fit', { o: 1 }, 260, -160], [5, '@five', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[5, '@five', { o: 1 }, 260, -160]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('d1p', DOC, { on: 0, off: 6 }, HERE) + t.person('d1q', Object.assign({}, DOC, { mood: 'sad' }), { on: 4, off: 5, wait: '@fit' }, HERE) + t.tag(106, 604, 'Doctor', '', { on: 1, off: 6, wait: '@doctor' });
-    s += t.sheet(330, 60, 268, 214, 'Patient notes', { on: 1, off: 6, wait: '@notes' }) + t.words(360, 146, 28, ['Private:', 'stay on', 'this laptop'], { on: 2, off: 6, wait: '@private' });
-    s += t.scene(t.caustic('d1f', 700, 100) + t.shade('d1u', 420, 50, .16) + t.glass('d1g', 540, 230, '', { d: 110, r: 32, e: 9 }) + t.solid('d1s', 'System', 130, 150, 'slate', { d: 60, r: 20, fs: 25 }) + t.solid('d1m', 'AI model', 480, 190, 'blue', { d: 90, r: 28, fs: 38, sub: '16 GB' }) + t.solid('d1n', 'AI model', 480, 190, 'clay', { d: 90, r: 28, fs: 38, sub: '16 GB' }) + t.solid('d1o', 'Same model', 196, 150, 'mint', { d: 60, r: 20, fs: 26, sub: '5 GB' }), { on: 0 }, 'd1z');
-    s += t.note(916, 590, 'The laptop', { on: 2, off: '3@laptop', wait: '@laptop' });
-    s += t.note(916, 590, 'Memory of the laptop: 16 GB', { on: 3, off: 6, wait: '@laptop' }) + t.stamp(890, 446, 'Does not fit', { on: 4, off: 5, wait: '@fit' }, -4);
-    s += t.name(84, 84, ['Your own', 'model'], ['On your laptop,', 'and private'], { on: 6, wait: 0 }, '@calculate', 96);
-    s += t.promise(92, 464, [['Calculate its size', '@calculate'], ['Load it on your laptop', '@load'], ['Keep it private', '@keep']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], tiny = function (P) { return Object.assign({}, P, { s: .001 }); }, UP = { x: 916, y: -240, z: 80, rx: -12, ry: -14 }, HIT = { x: 926, y: 236, z: 90, rx: -12, ry: -14, rz: -2 }, TIP = { x: 946, y: 214, z: 120, rx: -8, ry: -14, rz: 9 }, OUT = { x: 1560, y: 520, z: 160, rx: -8, ry: -14, rz: 38 };
-    // n: 0 the tray with the system, 1 the large block lies on it, 2 the small one is in it
-    function rest(n) { t.move('d1g', false, [[0, TR]]); t.move('d1s', false, [[0, t.on(TR, SY)]]); t.move('d1f', false, [[0, { x: 916, y: 560, z: -300, s: 1.2 }]]); t.move('d1u', false, [[0, { x: 916, y: 566, z: -200 }]]); t.move('d1m', false, [n === 1 ? [0, HIT] : hide]); t.move('d1n', false, [n === 2 ? [0, TIP] : hide]); t.move('d1o', false, [n === 3 ? [0, t.on(TR, SM)] : hide]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(0); if (!mv) return; var a = Object.assign({}, TR, { ry: -56, z: -200 }); t.move('d1g', true, [[0, a, t.OUT], [1400, TR]]); t.move('d1s', true, t.drop(t.on(TR, SY), 1300, 640, 100));
-        t.sway('d1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.4, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['d1p', 'd1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { rest(0); },
-      3: function (mv) { rest(1); if (!mv) return; var a = L(3, '@needs', 200); t.move('d1m', true, [[0, UP], [a, UP, t.IN], [a + 620, HIT, t.OUT], [a + 760, Object.assign({}, HIT, { y: HIT.y - 16, rz: 1 }), t.IN], [a + 900, HIT]]); },
-      4: function (mv) { rest(2); if (!mv) return; var a = L(4, '@fit', 200); t.move('d1m', true, [[0, HIT], [a, HIT], [a + 1, tiny(HIT)]]); t.move('d1n', true, [[0, tiny(HIT)], [a - 1, tiny(HIT)], [a, HIT, t.IO], [a + 520, TIP]]); },
-      5: function (mv) { rest(3); if (!mv) return; var b = L(5, '@same', 200); t.move('d1n', true, [[0, TIP, t.IN], [760, OUT], [800, tiny(OUT)]]); t.move('d1o', true, t.drop(t.on(TR, SM), Math.max(b, 900), 640, 100)); },
-      6: function (mv) { rest(3); t.glow('d1gr', mv, L(6, '@size', 0), 1500); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['A model on', 'your laptop'], ['Private notes need no cloud,', 'if the model fits'], { on: 6, wait: '@video+300' }, '@you', 92) + t.promise(92, 440, [['Calculate the size', '@calculate'], ['Load the model', '@load'], ['Keep it private', '@private']], 6) };
   };
 })();

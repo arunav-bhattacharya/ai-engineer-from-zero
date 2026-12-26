@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The project that does not run |  | 39 s |
-| 2 | A few minutes in your repository |  | 35 s |
-| 3 | Twelve dishes for one evening |  | 20 s |
-| 4 | The dinner in your project |  | 26 s |
-| 5 | Three jobs |  | 31 s |
-| 6 | Use what you have |  | 33 s |
-| 7 | Each step can fail |  | 32 s |
-| 8 | One action that changes something |  | 29 s |
-| 9 | Does it need AI at all? |  | 39 s |
-| 10 | The scope in one file |  | 30 s |
-| 11 | A goal with no number |  | 30 s |
-| 12 | Numbers at three levels |  | 32 s |
-| 13 | Break it on purpose |  | 33 s |
-| 14 | How much scope do you need? |  | 32 s |
-| 15 | Dos and don’ts |  | 41 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The project that does not run |  | 41 s |
+| 2 | A few minutes in your repository |  | 37 s |
+| 3 | Twelve dishes for one evening |  | 21 s |
+| 4 | The dinner in your project |  | 27 s |
+| 5 | Three jobs |  | 32 s |
+| 6 | Use what you have |  | 34 s |
+| 7 | Each step can fail |  | 34 s |
+| 8 | One action that changes something |  | 30 s |
+| 9 | Does it need AI at all? |  | 41 s |
+| 10 | The scope in one file |  | 31 s |
+| 11 | A goal with no number |  | 31 s |
+| 12 | Numbers at three levels |  | 33 s |
+| 13 | Break it on purpose |  | 35 s |
+| 14 | How much scope do you need? |  | 34 s |
+| 15 | Dos and don’ts |  | 42 s |
+| 16 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:35.
+Total: about 8:56.
 
 ### 1. The project that does not run
 

@@ -38,7 +38,7 @@
   S[15] = function () {
     var s = '', X = 146, W = 490, RX = 766, RW = 418, Y = [116, 236, 356], P = [['The data must not leave?', 'Or no internet', 'Local', 'On your laptop', 2, '@data', '@run', '#7FA487'], ['The best answers?', 'Or a very long text', 'Cloud', 'A large model', 3, '@best', '@cloud', '#8DA3C4'], ['Many people at once?', 'One laptop is not enough', 'A server', 'Your own, or in the cloud', 4, '@people', '@server', '#84749B']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@when') + i * 200 }) + k.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: 0 }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
+      s += k.num(112, y + 47, i + 1, { on: 1, wait: 100 + i * 200 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4] + r[5]], wait: 500 + i * 420 }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
     s += w.block(96, 492, 1088, 72, 'Not sure? Ask both the same 20 questions, and count', SAND[0], SAND[1], { on: 5, now: ['5@ask', '5@count'], wait: '@sure' });
     return { s: s, dy: 2 };
   };

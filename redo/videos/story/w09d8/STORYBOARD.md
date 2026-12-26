@@ -22,24 +22,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The limit makes it guess |  | 41 s |
-| 2 | One bill, two agents |  | 25 s |
-| 3 | What a framework gives you |  | 30 s |
-| 4 | A board, or a table |  | 31 s |
-| 5 | The same parts in the code |  | 29 s |
-| 6 | CrewAI: one task for each agent |  | 25 s |
-| 7 | The crew at work |  | 26 s |
-| 8 | A group chat: two rules |  | 29 s |
-| 9 | Which library for a group chat? |  | 26 s |
-| 10 | Each agent reads everything again |  | 29 s |
-| 11 | The limit gives no error |  | 35 s |
-| 12 | Your code keeps the money |  | 27 s |
-| 13 | One job, three builds |  | 32 s |
-| 14 | When a team is worth it |  | 36 s |
-| 15 | Dos and don’ts |  | 37 s |
-| 16 | The whole picture, and your turn |  | 27 s |
+| 1 | The limit makes it guess |  | 44 s |
+| 2 | One bill, two agents |  | 28 s |
+| 3 | What a framework gives you |  | 33 s |
+| 4 | A board, or a table |  | 33 s |
+| 5 | The same parts in the code |  | 31 s |
+| 6 | CrewAI: one task for each agent |  | 27 s |
+| 7 | The crew at work |  | 28 s |
+| 8 | A group chat: two rules |  | 32 s |
+| 9 | Which library for a group chat? |  | 28 s |
+| 10 | Each agent reads everything again |  | 32 s |
+| 11 | The limit gives no error |  | 38 s |
+| 12 | Your code keeps the money |  | 29 s |
+| 13 | One job, three builds |  | 35 s |
+| 14 | When a team is worth it |  | 39 s |
+| 15 | Dos and don’ts |  | 40 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:04.
+Total: about 8:46.
 
 ### 1. The limit makes it guess
 

@@ -6,6 +6,7 @@
   // step 9: a query or a model, and the canvas
   S[9] = function () {
     var s = '';
+    s += w.who('Zoe', 640, 420, 2.4, { on: 0, off: '1@ai', now: ['1@zoe'] });
     s += w.card(X, 116, 470, ['When is my bill due?'], { on: 1, now: ['2@bill'], wait: '@ai' }, BL) + w.ar('M576,146 H644', [656, 146], { on: 2, wait: '@query' }) + w.block(668, 112, 250, 68, 'A query', '#E3EFE3', '#7FA487', { on: 2, now: ['2@query'], wait: '@query' }, 'data') + w.ok(944, 146, { on: 2, wait: '@always' }) + w.txt(972, 154, 'always right', { on: 2, wait: '@always' });
     s += w.card(X, 212, 470, ['Why did my payment fail?'], { on: 1, now: ['3@payment'], wait: L(1, '@ai') + 250 }, PL) + w.ar('M576,242 H644', [656, 242], { on: 3, wait: '@model' }) + w.block(668, 208, 250, 68, 'A model', '#ECE4F6', '#84749B', { on: 3, now: ['3@model'], wait: '@model' }, 'model') + w.txt(944, 250, 'with the rules', { on: 3, wait: '@rules' });
     s += w.paper(X, 316, 1088, 292, 'The canvas: nine fields', NAVY, { on: 4, now: ['4@canvas'], wait: '@page' });
@@ -41,6 +42,7 @@
     [['The result', '30% fewer calls, only a guess', 4, '@result', 132], ['The use', '8 of 10 questions with no person', 3, '@use', 268], ['The system', '9 of 10 tests, under 4 s, under $0.01', 2, '@system', 404]].forEach(function (r) { s += h.duo(R, r[4], V, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, r[2] === 4 ? OL : r[2] === 3 ? BL : PL); });
     s += w.paper(X, 526, 1088, 112, 'Guardrails: never worse', RE, { on: 5, now: ['5@guardrails'], wait: '@guardrails' }) + w.txt(X + 26, 616, 'Payments without a yes: 0', { on: 6, now: ['6@payments'], wait: '@payments' }) + w.txt(640, 616, 'Full card numbers in a reply: 0', { on: 6, wait: '@zero' });
     var D = k.blocks('l12', [{ k: 's', t: 'System', w: 410, h: 100, c: 'violet', fs: 34, d: 90, p: P(316, 460), b: 2, at: L(2, '@system'), way: 'side', dx: -200, hop: [] }, { k: 'u', t: 'Use', w: 330, h: 100, c: 'sky', fs: 34, d: 90, p: P(316, 338), b: 3, at: L(3, '@use'), way: 'drop', up: 100 }, { k: 'r', t: 'Result', w: 250, h: 100, c: 'mint', fs: 34, d: 90, p: P(316, 216), b: 4, at: L(4, '@result'), way: 'drop', up: 80 }], { on: 0 }, [2600, '40% 40%']);
+    s += w.block(191, 290, 250, 84, 'One number', '#F1F3F7', '#8793AC', { on: 1, off: '1@three', now: ['1@number'], wait: '@one' }) + [[410, 460, 2], [330, 338, 3], [250, 216, 4]].map(function (q, i) { return w.block(316 - q[0] / 2, q[1] - 44, q[0], 88, '?', '#F1F3F7', '#C3CAD8', { on: 1, off: q[2], wait: L(1, '@three', 300) + i * 220 }); }).join('');
     s += w.txt(X, 118, 'Three levels', { on: 1, now: [], wait: '@three' }, B);
     return { s: s + D.s, dy: -6, go: D.all(6) };
   };

@@ -1,7 +1,7 @@
-/* Step 1, the opening: the parts of the big plan stand on each other as a tower. One question of the manager comes, the lowest part fails, and the tower falls. Then three blocks stand on one white sheet, the scope. k.blocks draws the 3D diagrams of the later steps. */
+/* Step 1, the opening in three parts: Zoe at night, the window with her app, and behind the scene the four parts of her big plan, one below the other. One part fails, the others wait, and the manager gets no answer.
+   At the title the same four places are one page, the scope: three jobs, and one line with what the project does not do. k.blocks draws the 3D diagrams of the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var HERE = { x: 186, y: 1000, z: 9.4 }, ZOE = Object.assign({}, k.CAST.Zoe);
+  var k = KIT, S = k.S, t = k.studio, L = k.when, H = 112, STEP = 124, sc;
   // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
   // hop: [[sentence, ms], ...], off: [sentence, ms, x, y] = where it goes }. A glass box has glass: 1. all(n, more) gives the entries of `go`
   k.blocks = function (id, items, on, cam) {
@@ -20,32 +20,32 @@
     }
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
+  var PART = [['5 AI agents', '@five'], ['Many servers', '@servers'], ['A voice', '@voice'], ['A web page', '@web']], JOB = [['Answer a question', 'from the help pages'], ['Look up a bill', 'and show the amount'], ['Prepare a payment', 'the user says yes'], ['Not in the project', 'Voice, more agents']];
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, q = y + 112;
+    return T.svg(T.dash(x, y, w, 92, 13)) + T.g('ws', T.svg(PART.map(function (_, i) { return T.dash(x, q + i * 62, w, 52, 11); }).join('')) + PART.map(function (_, i) { return T.g('wn' + i, T.row(x + 18, q + i * 62, 52, 'Week ' + (i + 1), 23, { c: T.MUT })); }).join('')) + T.g('goal', T.svg(T.box(x, y, w, 92, 13, '#E8EFFA', 1.2)) + T.t(x + 18, y + 13, 'My goal', 21, { c: T.MUT }) + T.t(x + 18, y + 42, 'A job as an AI engineer', 23, { b: 2 }))
+      + PART.map(function (_, i) { return T.g('w' + i, T.svg(T.box(x, q + i * 62, w, 52, 11, '#F3F6FB', 1.2) + T.tick(x + w - 28, q + i * 62 + 26, 11)) + T.row(x + 18, q + i * 62, 52, 'Week ' + (i + 1), 23)); }).join('')
+      + T.g('mg', T.t(x + 2, q, 'Manager', 21, { c: T.MUT }) + T.svg(T.box(x + 70, q + 30, w - 70, 92, 20, T.BLUE, 0)) + T.t(x + 90, q + 44, 'When is my<br>bill due?', 25, { c: '#fff', lh: 1.26 }), x + w, q + 122)
+      + T.g('no', T.svg(T.cross(x + 14, q + 162, 13)) + T.row(x + 38, q + 144, 36, 'No answer', 24, { b: 2, c: T.CLAY }))
+      + T.g('zero', T.svg(T.box(x, q + 206, w, 104, 13, '#F6D5CB', 1.2)) + T.t(x + 18, q + 216, '<span style="font-size:calc(var(--hk)*46px);font-weight:var(--h2);color:' + T.CLAY + '">0</span>&nbsp; answers', 24) + T.t(x + 18, q + 272, 'after weeks of work', 22, { c: T.MUT }));
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, card = function (id, i, c, a, b, col, sign) { var v = y + i * STEP; return T.g(id + i, T.svg(T.box(x, v, w, H, 13, c, 1.3) + (sign ? T[sign](x + w - 34, v + H / 2, 15) : '')) + T.t(x + 18, v + 21, a, 26, { b: 2, c: col }) + T.t(x + 18, v + 62, b, 22, { c: T.MUT })); };
+    var line = '<path d="M' + (x + 44) + ' ' + (y + H - 4) + 'V' + (y + 3 * STEP + 4) + '" stroke="' + T.BLUE + '" stroke-width="6"/>';
+    return T.top('h0', '', 'My project') + T.top('h1', '', 'A big plan') + T.top('h2', '', 'One part fails', T.CLAY) + T.top('h3', '', 'The scope: 3 jobs') + T.g('ln', T.svg(line)) + T.svg(PART.map(function (_, i) { return T.dash(x, y + i * STEP, w, H, 13); }).join(''))
+      + PART.map(function (q, i) { return card('p', i, '#C6D9F6', q[0], 'Part ' + (i + 1)) + (i === 1 ? card('f', i, '#F6D5CB', q[0], 'Failed', T.CLAY, 'cross') : card('xw', i, '#F3F6FB', q[0], 'Waits')) + card('j', i, i < 3 ? '#CFE8DF' : '#DCE5F2', JOB[i][0], JOB[i][1], '', i < 3 ? 'tick' : ''); }).join('');
+  };
+  sc = k.scr({ id: 'h1', pair: 'zoe-night', clean: 1, title: 'My AI app', tag: 'Zoe, developer', sad: [4, '@fails'], three: [0], off: [6, '@scope'], ray: [1, '@job'], x: 500, wide: 338, panelWidth: 350, shift: { x: -88 }, big: { x: 0 }, fade: 540, end: { x: -60, y: 0, s: 1 }, body: body, panel: panel });
+  sc.play('h0', {}, [[2, '@big', { o: 0 }, 180, 100]]); sc.play('goal', { in: 1 }, [[1, '@job', {}]]); sc.play('ws', {}, [[3, '@opens', { o: 0 }, 160]]);
+  sc.play('h1', { o: 0 }, [[2, '@big', { o: 1 }, 260, -100], [4, '@fails', { o: 0 }, 180, 100]]); sc.play('h2', { o: 0 }, [[4, '@fails', { o: 1 }, 260, -100], [6, '@page', { o: 0 }, 180, 100]]); sc.play('h3', { o: 0 }, [[6, '@page', { o: 1 }, 260, -100]]);
+  sc.play('ln', { o: 0 }, [[2, '@web', { o: 1 }, 300, -300], [6, '@page', { o: 0 }, 200]]);
+  PART.forEach(function (q, i) {
+    sc.play('p' + i, { in: 1 }, [[2, q[1], {}, 300, 60], i === 1 ? [4, '@fails', { o: 0 }, 160] : [4, '@waits', { o: 0 }, 160, -i * 80]]); sc.play((i === 1 ? 'f' : 'xw') + i, { o: 0 }, [i === 1 ? [4, '@fails', { o: 1 }, 260, -60] : [4, '@waits', { o: 1 }, 260, -60 - i * 80], [6, '@page', { o: 0 }, 180, -i * 60]]);
+    sc.play('j' + i, { in: 1 }, [i < 3 ? [6, '@does', {}, 300, 200 - i * 260] : [6, '@not', {}, 300, -60]]);
+    sc.play('wn' + i, {}, [[2, q[1], { o: 0 }, 100, -120]]); sc.play('w' + i, { in: 1 }, [[2, q[1], {}, 300, -200], [3, '@opens', { o: 0 }, 160, 100 + i * 20]]);
+  });
+  sc.play('mg', { s: .84, o: 0 }, [[3, '@question', { s: 1, o: 1 }, 320, 100]]); sc.play('no', { in: 1 }, [[4, '@no', {}]]); sc.play('zero', { in: 1 }, [[5, '@weeks', {}]]);
   S[1] = function () {
-    var T = { rx: 6, ry: -24 }, X = 960, s = t.light(), hide = { x: 0, y: 0, o: 0 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, T, m); };
-    var N = ['5 agents', 'Servers', 'Voice', 'Web page'], C = ['violet', 'sand', 'sky', 'mint'], ID = ['h1a', 'h1b', 'h1d', 'h1e'], W = 252, H = 72;
-    var UP = N.map(function (_, i) { return P(X, 482 - i * 76); });
-    var DOWN = [{ x: 812, y: 584, z: 0, rx: 16, ry: -20, rz: -3 }, { x: 1078, y: 578, z: 0, rx: 18, ry: -18, rz: 5 }, { x: 826, y: 486, z: 30, rx: 20, ry: -16, rz: -11 }, { x: 1076, y: 478, z: 30, rx: 20, ry: -18, rz: 9 }];
-    var SH = P(958, 356), PR = P(X, 430), ON = function (i) { return t.on(SH, { x: 0, y: -92 + i * 92, z: 26 }); }, J = ['Answer', 'Look up', 'Prepare'];
-    s += t.person('h1p', ZOE, { on: 0, off: 6 }, HERE) + t.person('h1q', Object.assign({}, ZOE, { mood: 'sad' }), { on: 4, off: 6, wait: '@no' }, HERE) + t.tag(100, 604, 'Zoe', 'developer', { on: 1, off: 6, wait: '@zoe' });
-    s += t.scene(t.shade('h1f', 620, 84, .16) + N.map(function (n, i) { return t.solid(ID[i], n, W, H, C[i], { fs: 30, d: 96, r: 16 }); }).join('') + t.solid('h1x', N[0], W, H, 'clay', { fs: 30, d: 96, r: 16 }) + t.solid('h1s', '', 330, 400, 'slate', { d: 22, r: 24 }) + J.map(function (n, i) { return t.solid('h1j' + i, n, 250, 72, ['violet', 'sky', 'mint'][i], { fs: 29, d: 40, r: 16 }); }).join('') + t.solid('h1k', 'My project', 300, 96, 'blue', { fs: 34, d: 110, r: 18 }), { on: 0 }, 'h1c');
-    s += t.words(430, 150, 42, ['The goal: a job', 'as an AI engineer'], { on: 1, off: 2, wait: '@job' });
-    s += t.from(440, 150, 'Manager', ['When is my', 'bill due?'], { on: 3, off: 6, wait: '@question' }) + t.stamp(430, 330, 'No answer', { on: 4, off: 6, wait: '@no' }) + t.words(400, 420, 34, ['Weeks of work'], { on: 5, off: 6, wait: '@weeks' });
-    s += t.name(84, 86, ['Scope'], ['One page: what it does,', 'and what it does not do'], { on: 6, wait: '@scope' }, '@says', 124);
-    s += t.promise(92, 430, [['Cut a plan to three jobs', '@cut'], ['Write a scope', '@write'], ['Check it with a script', '@check']], 7);
-    function rest(up, down, sheet, project) { t.move('h1k', false, [[0, project ? PR : hide]]); t.move('h1f', false, [[0, { x: X, y: 612, z: -240 }]]); ID.forEach(function (id, i) { t.move(id, false, [[0, i < up ? UP[i] : down && i ? DOWN[i] : hide]]); }); t.move('h1x', false, [[0, down ? DOWN[0] : hide]]); t.move('h1s', false, [[0, sheet ? SH : hide]]); J.forEach(function (_, i) { t.move('h1j' + i, false, [[0, sheet ? ON(i) : hide]]); }); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(0, 0, 0, 1); if (mv) { t.move('h1k', true, t.drop(PR, L(1, '@builds', -250), 620, 170)); t.sway('h1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['h1p', 'h1q'].forEach(function (id) { t.sway(id, 30000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { rest(4); if (mv) { var b = L(2, '@big', 100); t.move('h1k', true, [[0, PR], [b, PR, t.IO], [b + 420, Object.assign({}, PR, { s: .001 })]]); } ['@five', '@servers', '@voice', '@web'].forEach(function (q, i) { t.move(ID[i], mv, t.drop(UP[i], L(2, q, -200), 620, 170)); }); },
-      3: function () { rest(4); },
-      4: function (mv) {
-        rest(0, 1); if (!mv) return; var a = L(4, '@fails', -100), w0 = [[0, UP[0]], [a, UP[0], t.IO], [a + 180, Object.assign({}, UP[0], { rz: -2 }), t.IO], [a + 360, Object.assign({}, UP[0], { rz: 2 }), t.IO], [a + 700, DOWN[0]]];
-        t.move(ID[0], true, w0); t.tint(ID[0], 'h1x', w0, a, 240);
-        [1, 2, 3].forEach(function (i) { t.move(ID[i], true, t.fall(UP[i], DOWN[i], a + 420 + i * 130, 900)); });
-      },
-      5: function () { rest(0, 1); },
-      6: function (mv) { rest(0, 0, 1); if (!mv) return; ID.slice(1).forEach(function (id, j) { t.move(id, true, [[0, DOWN[j + 1]], [500, Object.assign({}, DOWN[j + 1], { s: .001 })]]); }); t.move('h1x', true, [[0, DOWN[0]], [500, Object.assign({}, DOWN[0], { s: .001 })]]); var a = Math.max(700, L(6, '@page', -200)); t.move('h1s', true, t.slide(SH, a, 800, 300)); J.forEach(function (_, i) { t.move('h1j' + i, true, t.drop(ON(i), a + 900 + i * 260, 600, 140)); }); },
-      7: function () { rest(0, 0, 1); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Scope'], ['One page: what it does,', 'and what it does not do'], { on: 6, wait: '@scope+300' }, '@page', 124) + t.promise(92, 412, [['Cut a plan to three jobs', '@cut'], ['Write a scope', '@write'], ['Check it with a script', '@check']], 7) };
   };
 })();
