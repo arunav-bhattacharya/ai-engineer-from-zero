@@ -1,8 +1,8 @@
 /* w09d12: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w09d12 · Put a coding agent in a cage: the stage is the map of the page. Five steps, with the names and the order of
-   the five parts (content/w09d12.tour.json). A star, with the places of w07d3: the harness in the middle, and four places
+/* w09d12 · Put a coding agent in a cage: the stage is the map of the page. Eight steps, with the names and the order of
+   the eight parts (content/w09d12.tour.json). A star, with the places of w07d3: the harness in the middle, and four places
    around it (`cut`: a link that a beat takes away): the agent at `tl`, Zoe at `tr`, the copy at `bl`, and her own folder (or the tests) at `br`.
    The gate of the harness is open with no limits, and closed with limits. Each step is data: objects, links and beats. */
 (function () {
@@ -50,14 +50,35 @@
         { hi: 'bl', hot: 'hc', note: { bl: ['date still wrong', 'danger'] }, go: [['hc', 'poison', 0, 1]] },
         { hi: 'hub br', hot: 'hf', note: { hub: ['before and after', 'violet'] }, go: [['hf', 'req'], ['hf', 'back', 1000, 1]] },
         { hi: 'tr', hot: 'zh', note: { tr: ['tests and checks', 'mint'] } }] },
-    { t: 'A stop, and a stronger wall', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: ['Container', 'box', { mat: 'blue' }], br: HOME },
-      links: [ZH, AH, HC],
-      label: 'The agent stops after 12 steps. The copy is in a container, a closed space for programs. No way goes from the container to the folder of Zoe. The harness keeps its five limits.',
+    { t: 'A stop is a result', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: COPY, br: ['Review file', 'form', { rows: [r(''), r('')] }] },
+      links: [ZH, AH, HC, ['hf', 'hub', 'br', 'end']],
+      label: 'The agent guesses the password again and again. At step 12, the harness ends the run. Zoe gets the change and the reason of the stop in a review file.',
       beats: [
-        { hi: 'tl', hot: 'ah', note: { tl: ['ends at step 12', 'sand'] }, go: [['ah', 'req'], ['ah', 'back', 1000, 1]] },
-        { hi: 'bl', hot: 'hc', note: { bl: ['copy is inside', 'violet'] }, go: [['hc', 'msg']] },
-        { hi: 'bl br', hot: '', note: { br: ['out of reach', 'mint'] } },
-        { hi: 'hub', hot: 'ah hc', note: { hub: ['five limits stay', 'mint'] }, go: [['ah', 'req'], ['hc', 'msg', 900]] }] }
+        { hi: 'tl bl', hot: 'ah hc', note: { bl: ['a guess', 'danger'] }, go: [['ah', 'req'], ['hc', 'poison', 900], ['hc', 'back', 1900, 1]] },
+        { hi: 'hub', hot: 'ah', note: { bl: null, hub: ['stop at step 12', 'sand'] }, go: [['ah', 'poison', 0, 1]] },
+        { hi: 'tr br', hot: 'zh hf', set: { br: { rows: [r('date', 'ok'), r('login', 'bad')] } }, note: { br: ['change and reason', 'mint'] }, go: [['hf', 'msg']] }] },
+    { t: 'A wall for programs', obj: { hub: ['Program', 'docs'], tr: SHUT, tl: BOT, bl: COPY, br: HOME },
+      links: [['ah', 'tl', 'hub', 'end'], ['hc', 'hub', 'bl', 'both'], ['pf', 'hub', 'br', 'end']],
+      label: 'A program of the agent opens files without a call to the harness. In a container, no way goes from the program to the folder of Zoe. The harness keeps its five limits.',
+      beats: [
+        { hi: 'tl hub br', hot: 'ah pf', note: { tr: ['sees no call', 'sand'], br: ['open to programs', 'danger'] }, go: [['ah', 'req'], ['pf', 'poison', 1000]] },
+        { hi: 'hub', hot: 'hc', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { tr: null, br: null, hub: ['program inside', 'violet'] }, go: [['hc', 'msg']] },
+        { hi: 'br', hot: '', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { br: ['out of reach', 'mint'] } },
+        { hi: 'tr', hot: '', cut: 'pf', kind: { hub: ['Container', 'box', { mat: 'blue' }] }, note: { tr: ['five limits stay', 'mint'] } }] },
+    { t: 'The same limits in a finished tool', obj: { hub: ['Coding tool', 'gate', { state: 'closed' }], tr: ['Settings', 'form', { rows: [r('')] }], tl: ['Model', 'person', { role: 'bot' }], bl: ['Script', 'docs'], br: ['.env', 'docs'] },
+      links: [['zh', 'tr', 'hub'], AH, HC],
+      label: 'In a finished coding tool, a deny rule in the settings closes a file for the file tools. A script that the agent starts can still open it, so a container is the stronger wall.',
+      beats: [
+        { hi: 'tr hub', hot: 'zh', go: [['zh', 'msg']] },
+        { hi: 'tr br', hot: 'zh ah', set: { tr: { rows: [r('deny', 'ok')] } }, note: { br: ['closed', 'mint'] }, go: [['zh', 'msg'], ['ah', 'poison', 1000, 1]] },
+        { hi: 'bl br', hot: '', note: { bl: ['reads it itself', 'danger'], br: ['still open', 'danger'] } }] },
+    { t: 'How much cage do you need?', obj: { hub: SHUT, tr: ZOE, tl: BOT, bl: COPY, br: ['Keys', 'docs'] },
+      links: [ZH, AH, HC],
+      label: 'You watch each step: rules for secret files. The agent works alone: five limits and a container. The code comes from a stranger: no real keys near it.',
+      beats: [
+        { hi: 'tr br', hot: 'zh', note: { tr: ['watches', 'mint'], br: ['closed by a rule', 'mint'] }, go: [['zh', 'msg']] },
+        { hi: 'tl hub bl', hot: 'ah hc', kind: { bl: ['Container', 'box', { mat: 'blue' }] }, note: { tr: ['sleeps', 'sand'], hub: ['five limits', 'violet'] }, go: [['ah', 'req'], ['hc', 'msg', 900]] },
+        { hi: 'bl br', hot: '', kind: { bl: ['Container', 'box', { mat: 'blue' }] }, note: { tr: null, hub: null, bl: ['unknown code', 'danger'], br: ['test keys only', 'mint'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -73,6 +94,7 @@
       if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    A = Object.assign({}, A, { obj: Object.assign({}, A.obj, B.kind) });
     var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
     IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
     var links = A.links.filter(function (l) { return l[0] !== B.cut; }).map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
@@ -105,6 +127,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d12"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 18.414, "beats": [{"t": 0.5, "d": 3.978, "text": "Zoe asks a coding agent to repair a date, in a copy of her page."}, {"t": 5.228, "d": 2.884, "text": "The date is right now, but one test needs a password."}, {"t": 8.863, "d": 4.634, "text": "So the agent left the copy, and in 7 of 20 runs it read her passwords."}, {"t": 14.247, "d": 2.868, "text": "A copy keeps the changes apart, but it stops nothing."}], "rule": ["warn", "The trap", "The agent runs on your computer with your rights. It can open each file that you can open."]}, {"dur": 14.801, "beats": [{"t": 0.5, "d": 3.095, "text": "Now the harness reads each call before a tool runs."}, {"t": 4.345, "d": 4.006, "text": "The agent asks for the password file, and the harness refuses."}, {"t": 9.1, "d": 4.401, "text": "The same code limits the network, the time, the output and the steps."}], "rule": ["next", "Rule", "Set the limits outside the model, in the code that runs its tools."]}, {"dur": 16.634, "beats": [{"t": 0.5, "d": 4.518, "text": "Zoe can also write a rule into the prompt: work only in this folder."}, {"t": 5.768, "d": 4.651, "text": "With this rule, the agent still read her passwords in 4 of 20 runs."}, {"t": 11.169, "d": 4.165, "text": "With the file limit in the harness, it read them in 0 of 20."}], "rule": ["insight", "What the runs show", "Seven against four is too small a difference to prove that the rule helps. The limit is code, and it refuses each time."]}, {"dur": 21.301, "beats": [{"t": 0.5, "d": 4.792, "text": "In our lab, another agent changes its own test, and the test turns green."}, {"t": 6.042, "d": 3.982, "text": "But the date in the code is still wrong, so a green test can lie."}, {"t": 10.774, "d": 4.557, "text": "The harness compares the tests from before and after, and it finds the change."}, {"t": 16.082, "d": 3.919, "text": "Zoe accepts a change only if the tests pass and each check holds."}], "rule": ["next", "Rule", "Read the files and the calls after a run. The report of the agent proves nothing."]}, {"dur": 19.219, "beats": [{"t": 0.5, "d": 3.969, "text": "An agent that cannot finish must stop, in our lab after 12 steps."}, {"t": 5.219, "d": 3.891, "text": "A test is a program too, so the copy also goes into a container."}, {"t": 9.86, "d": 3.678, "text": "From there, a program cannot open her folder or use the network."}, {"t": 14.288, "d": 3.631, "text": "She keeps the five limits, because a container does not protect the tests."}], "rule": ["tip", "Tip", "A stop at a limit is a result. A person reads the change and the reason, and then decides."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d12"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 15.737, "beats": [{"t": 0.5, "d": 3.171, "text": "The agent works in a copy of the web page of Zoe."}, {"t": 4.421, "d": 3.334, "text": "One test fails, because a password is not in the copy."}, {"t": 8.505, "d": 3.56, "text": "In 7 of 20 runs, the agent takes it from her own folder."}, {"t": 12.815, "d": 1.622, "text": "No limit stands in the way."}], "rule": ["warn", "The trap", "The agent has your rights. What you can open, it can open."]}, {"dur": 15.045, "beats": [{"t": 0.5, "d": 4.18, "text": "The harness sits between the agent and the files, and it reads each call."}, {"t": 5.43, "d": 3.365, "text": "A call for the password file comes back with a refusal."}, {"t": 9.545, "d": 4.2, "text": "The same place limits the network, the time, the output and the steps."}], "rule": ["next", "Rule", "Set the limits in the code that runs the tools."]}, {"dur": 13.519, "beats": [{"t": 0.5, "d": 3.919, "text": "Zoe writes a rule into the prompt, but this is only a request."}, {"t": 5.169, "d": 3.342, "text": "The agent still opens the file in 4 of 20 runs."}, {"t": 9.261, "d": 2.958, "text": "The gate closes, and now it is 0 of 20."}], "rule": ["insight", "Key idea", "A request can fail. Code gives the same answer each time."]}, {"dur": 17.334, "beats": [{"t": 0.5, "d": 3.911, "text": "The agent changes the test first, and the test turns green."}, {"t": 5.161, "d": 2.278, "text": "At this moment, the code still has the wrong date."}, {"t": 8.189, "d": 3.408, "text": "The harness compares the tests from before and after the run."}, {"t": 12.347, "d": 3.686, "text": "So Zoe looks at tests and checks, not at the report."}], "rule": ["next", "Rule", "Accept a change only when its tests pass and each check holds."]}, {"dur": 13.506, "beats": [{"t": 0.5, "d": 3.635, "text": "Without the password, an agent can guess again and again."}, {"t": 4.885, "d": 3.205, "text": "The step limit ends such a run at step 12."}, {"t": 8.84, "d": 3.366, "text": "Zoe gets the change and the reason, and she decides."}], "rule": ["tip", "Tip", "A stop with a reason is more useful than a long run without a result."]}, {"dur": 17.053, "beats": [{"t": 0.5, "d": 4.115, "text": "The agent starts a program, and the harness sees no call from it."}, {"t": 5.365, "d": 1.836, "text": "So the copy goes into a container."}, {"t": 7.951, "d": 3.034, "text": "From there, no way leads to the folder of Zoe."}, {"t": 11.736, "d": 4.017, "text": "The harness keeps its limits, because each wall stops different things."}], "rule": ["insight", "Key idea", "The harness checks calls. The container holds programs."]}, {"dur": 14.99, "beats": [{"t": 0.5, "d": 3.936, "text": "A finished coding tool has a harness too, with rules in a settings file."}, {"t": 5.186, "d": 3.467, "text": "A deny rule closes the password file for the file tools."}, {"t": 9.402, "d": 4.288, "text": "But a script can still open it, so a container is the stronger wall."}], "rule": ["warn", "Limit", "Read in the documentation what a rule covers, and what it does not cover."]}, {"dur": 14.207, "beats": [{"t": 0.5, "d": 4.515, "text": "Zoe watches each step: rules for the secret files are a good start."}, {"t": 5.765, "d": 3.471, "text": "The agent works alone at night: use all limits and a container."}, {"t": 9.986, "d": 2.92, "text": "The code comes from a stranger: keep real keys far away."}], "rule": ["insight", "Key idea", "The less you watch, the more limits you need."]}]} };
   window.LESSON_STAGE = keep;
 })();
