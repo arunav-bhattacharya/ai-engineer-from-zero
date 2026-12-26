@@ -57,7 +57,8 @@
   var auto = function (o) {
     var key = [o.top, o.hair, o.skin].join('|'); if (got[key]) return got[key];
     var sex = o.long || o.bun || /bob|long|bun|tail|pony/.test(o.cut || '') || /dress|blouse/.test(o.wears || '') ? 'f' : /curly|afro/.test(o.cut || '') && !o.beard ? '' : 'm', h = rgb(o.hair || '#3A2F2B'), old = Math.min.apply(0, h) > 105 && Math.max.apply(0, h) - Math.min.apply(0, h) < 40, sk = rgb(o.skin), taken = Object.keys(got).map(function (k) { return got[k]; }), best = null, low = 99;
-    Object.keys(AB).forEach(function (n) { var a = AB[n]; if (!L[n] || USED.indexOf(n) > -1) return; var c = rgb(a.skin), v = (sex && a.sex !== sex ? 5 : 0) + ((a.age === 'o') !== old ? 2.5 : 0) + (Math.abs(c[0] - sk[0]) + Math.abs(c[1] - sk[1]) + Math.abs(c[2] - sk[2])) / 60 + (taken.indexOf(n) > -1 ? 4 : 0) + (a.only && o.hat !== a.only ? 9 : 0); if (v < low) { low = v; best = n; } });
+    // customers (cu1 and on) come only by name, with who: 'cu4'. So a new face in the list never changes the people of a film that was checked
+    Object.keys(AB).forEach(function (n) { var a = AB[n]; if (!L[n] || USED.indexOf(n) > -1 || /^cu\d/.test(n)) return; var c = rgb(a.skin), v = (sex && a.sex !== sex ? 5 : 0) + ((a.age === 'o') !== old ? 2.5 : 0) + (Math.abs(c[0] - sk[0]) + Math.abs(c[1] - sk[1]) + Math.abs(c[2] - sk[2])) / 60 + (taken.indexOf(n) > -1 ? 4 : 0) + (a.only && o.hat !== a.only ? 9 : 0); if (v < low) { low = v; best = n; } });
     return got[key] = best;
   };
   var who = function (o) { var c = KIT.CAST || {}, k; if (o.who) return [o.who, o.nr || 1]; for (k in c) if (same(c[k], o)) return [k]; k = auto(o); if (k) { var r = ['coat', 'apron', 'hat', 'headset', 'steth'].filter(function (q) { return o[q]; }).join(' '); window.PLAYS[KIT.step + '|' + o.top + '|' + k + '|' + r] = 1; return [k]; } return null; };
