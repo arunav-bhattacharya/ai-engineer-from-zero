@@ -81,7 +81,7 @@
     var s = '', X = 640;
     s += part(text(92, 142, 'Summary prompt', t.B), KP({ on: 0 }));
     // the prompt is a tower of blocks, as the app in the opening. One part goes out, the test runs, the part comes back
-    var v = k.studio, TP = { x: 194, y: 322, rx: 5, ry: -24 }, Y3 = function (i) { return -128 + i * 62; }, at = function (i) { return v.on(TP, { x: 0, y: Y3(i), z: 0 }); }, D = { d: 60, fs: 24, r: 14 }, OUT = { x: 246, y: 538, z: 60, rx: 5, ry: -14, rz: 9, s: .94 }, w5 = L(5, '@without'), w6 = Math.max(620, L(6, '@lines')), down = function (i, a) { return [[6, at(i + 1), 'go', w6 + 520 + a, 260], [7, at(i), 'go', 60, 420]]; };
+    var v = k.studio, TP = { x: 194, y: 322, rx: 5, ry: -24 }, Y3 = function (i) { return -128 + i * 62; }, at = function (i) { return v.on(TP, { x: 0, y: Y3(i), z: 0 }); }, D = { d: 60, fs: 24, r: 14 }, OUT = { x: 246, y: 538, z: 60, rx: 5, ry: -14, rz: 0, s: .94 }, w5 = L(5, '@without'), w6 = Math.max(620, L(6, '@lines')), down = function (i, a) { return [[6, at(i + 1), 'go', w6 + 520 + a, 260], [7, at(i), 'go', 60, 420]]; };
     s += v.scene(v.shade('p13s', 330, 60, .14) + ['Example', 'Format', 'Rules', 'Task', 'Role'].map(function (q, i) { var c = ['sand', 'violet', 'violet', 'violet', 'violet'][i]; return v.solid('p13' + (4 - i), q, 196, 57, c, D); }).join('') + v.solid('p13x', 'Format', 196, 57, 'clay', D) + v.solid('p13b', 'Format', 196, 57, 'blue', D), { on: 0 }, 'p13c', k.cam3);
     s += t.paper(350, 118, 236, 252, 'Four lines', '#5E9698', { on: 2, now: ['2@four'], wait: '@four' }) + ['Issue: …', 'Amount: …', 'Reference: …', 'Deadline: …'].map(function (l, i) { return part(text(376, 214 + i * 40, l), KP({ on: 2, wait: ['@problem', '@amount', '@reference', '@last'][i] })); }).join('');
     s += part(text(X, 142, 'Replies with the four lines, of 10', t.B), KP({ on: 3, wait: '@counted' }));
@@ -90,7 +90,7 @@
     });
     s += t.note(X, 556, 'Real runs on our computer: qwen3.5:4b', { on: 4, wait: '@nine' }) + part(label(0, 624, 'A test shows what works', null, { left: 92 }), { on: 1, now: ['1@test'], wait: '@test' }) + part(label(0, 606, 'The format does most of the work', null, { left: X }), { on: 7, now: ['7@work'], wait: '@format' });
     return { s: s, go: k.d3(7, [['p13s', [[0, { x: 214, y: 498, z: -60 }]]], ['p134', [[0, at(4)]]], ['p133', [[0, at(3)], [6, 0, 'cut', w6 + 130]]], ['p13x', [[6, OUT, 'fall', w6 + 60, 900, at(3)], [7, 0, 'cut', 60]]], ['p13b', [[7, at(3), 'go', 80, 620, OUT]]],
-      ['p132', [[0, at(2)]].concat(down(2, 0))], ['p131', [[0, at(1)]].concat(down(1, 40))], ['p130', [[0, at(0)], [5, Object.assign({}, OUT, { rz: -7 }), 'fall', w5, 900], [6, at(0), 'go', 0, 520], [6, at(1), 'go', w6 + 600, 260, at(0)], [7, at(0), 'go', 60, 420]]]]) };
+      ['p132', [[0, at(2)]].concat(down(2, 0))], ['p131', [[0, at(1)]].concat(down(1, 40))], ['p130', [[0, at(0)], [5, Object.assign({}, OUT, { rz: 0 }), 'fall', w5, 900], [6, at(0), 'go', 0, 520], [6, at(1), 'go', w6 + 600, 260, at(0)], [7, at(0), 'go', 60, 420]]]]) };
   };
 
   // step 14: a messy message finds a gap

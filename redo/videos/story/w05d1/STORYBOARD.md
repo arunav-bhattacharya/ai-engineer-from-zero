@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rule that nobody looked up |  | 46 s |
-| 2 | The wrong holiday rule |  | 28 s |
-| 3 | The model never read this page |  | 32 s |
-| 4 | One page, or a thick binder |  | 35 s |
+| 1 | The rule that nobody looked up |  | 45 s |
+| 2 | The wrong holiday rule |  | 27 s |
+| 3 | The model never read this page |  | 31 s |
+| 4 | One page, or a thick binder |  | 34 s |
 | 5 | A course for good service |  | 25 s |
-| 6 | Three ways to give facts |  | 35 s |
-| 7 | Is the text small enough? |  | 30 s |
-| 8 | When it does not fit |  | 32 s |
-| 9 | The three words of RAG |  | 23 s |
-| 10 | What runs where |  | 36 s |
-| 11 | A script fills the store |  | 32 s |
-| 12 | A question finds its pieces |  | 31 s |
-| 13 | The same question again |  | 31 s |
-| 14 | A page changes |  | 25 s |
-| 15 | What training is good for |  | 31 s |
+| 6 | Three ways to give facts |  | 34 s |
+| 7 | Is the text small enough? |  | 29 s |
+| 8 | When it does not fit |  | 31 s |
+| 9 | The three words of RAG |  | 22 s |
+| 10 | What runs where |  | 35 s |
+| 11 | A script fills the store |  | 31 s |
+| 12 | A question finds its pieces |  | 30 s |
+| 13 | The same question again |  | 30 s |
+| 14 | A page changes |  | 24 s |
+| 15 | What training is good for |  | 30 s |
 | 16 | Which way for you? |  | 25 s |
-| 17 | Dos and don’ts |  | 49 s |
-| 18 | The whole picture, and your turn |  | 34 s |
+| 17 | Dos and don’ts |  | 47 s |
+| 18 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:41.
+Total: about 9:22.
 
 ### 1. The rule that nobody looked up
 

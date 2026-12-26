@@ -71,7 +71,7 @@
     s += t.who('Helen', 60, 6, { on: 0, now: ['1@helen'] }, { flip: 1, mood: 'sad' }) + part(label(0, 612, 'Helen', null, { left: 440 }), { on: 1, now: ['1@helen'], wait: 0 });
     s += t.who('NB', 0, -52, { on: 3, now: ['3@neighbor', '4@neighbor'], wait: 0 }, { flip: 1 }) + part(label(0, 612, 'Neighbor', null, { left: 250 }), { on: 3, now: ['3@neighbor', '4@neighbor'], wait: 0 });
     var p = t.pos('large'), c = t.pos('cactus');
-    s += t.mark(p[0] - 44, p[1] + 16, 1, { on: 1, wait: '@fine' });
+    s += t.mark(p[0] - 44, p[1] + 16, 1, { on: 1, wait: '@fine' }) + t.mark(c[0] + 48, c[1] + 4, 0, { on: 2, wait: '@brown' });
     s += t.card(X, 118, 440, ['Large plant: fine'], { on: 1, wait: '@large' }, { c: GREEN }) + t.card(X, 192, 440, ['Cactus: wet roots, brown and soft'], { on: 2, now: ['2@cactus'], wait: '@cactus' }, { c: BAD });
     s += t.card(X, 266, 440, ['Note: not a word about the cactus'], { on: 3, now: ['3@note'], wait: '@note' }, { c: '#C9B08F' });
     [['Neighbor', 'Model', 4, '@neighbor', '@model', 'model'], ['Note', 'Prompt', 5, '@note', '@prompt', 'chat'], ['Cactus', 'Gap', 5, '@cactus', '@gap', 'data']].forEach(function (q, i) {

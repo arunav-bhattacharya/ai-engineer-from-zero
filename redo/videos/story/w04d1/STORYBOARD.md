@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One short line breaks the app |  | 42 s |
-| 2 | One line, the wrong file |  | 33 s |
-| 3 | Ten tries, one good result |  | 43 s |
-| 4 | A note for the neighbor |  | 24 s |
-| 5 | The cactus |  | 28 s |
-| 6 | The next note |  | 31 s |
-| 7 | The four parts of a prompt |  | 33 s |
-| 8 | Ten tries with the full prompt |  | 25 s |
-| 9 | A prompt inside your program |  | 44 s |
-| 10 | A message with an order |  | 50 s |
-| 11 | A rule with its reason |  | 34 s |
-| 12 | Short is not a number |  | 31 s |
-| 13 | Take one part out |  | 39 s |
-| 14 | A messy message |  | 32 s |
-| 15 | Two old tips |  | 35 s |
-| 16 | When to write all the parts |  | 34 s |
-| 17 | Dos and don’ts |  | 50 s |
-| 18 | The whole picture, and your turn |  | 35 s |
+| 1 | One short line breaks the app |  | 41 s |
+| 2 | One line, the wrong file |  | 32 s |
+| 3 | Ten tries, one good result |  | 42 s |
+| 4 | A note for the neighbor |  | 23 s |
+| 5 | The cactus |  | 27 s |
+| 6 | The next note |  | 30 s |
+| 7 | The four parts of a prompt |  | 32 s |
+| 8 | Ten tries with the full prompt |  | 24 s |
+| 9 | A prompt inside your program |  | 42 s |
+| 10 | A message with an order |  | 48 s |
+| 11 | A rule with its reason |  | 33 s |
+| 12 | Short is not a number |  | 30 s |
+| 13 | Take one part out |  | 38 s |
+| 14 | A messy message |  | 31 s |
+| 15 | Two old tips |  | 34 s |
+| 16 | When to write all the parts |  | 33 s |
+| 17 | Dos and don’ts |  | 48 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 10:41.
+Total: about 10:20.
 
 ### 1. One short line breaks the app
 

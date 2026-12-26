@@ -36,7 +36,7 @@
     s += part(k.paper(X, 106, 500, 270, 'Guest house: one page of rules', '#5B7195') + R.map(function (r, i) { return text(X + 28, y(i) + 7, r[0], B) + text(X + 200, y(i) + 7, r[1]); }).join(''), KP({ on: 2, off: 4, wait: '@rules' })) + part('<rect id="r3" x="' + (X + 14) + '" y="' + (y(0) - 23) + '" width="472" height="44" rx="7" fill="' + NAVY + '" fill-opacity=".12"/>', KP({ on: 3, off: 4, wait: '@reads' }));
     s += part('<ellipse class="halo" cx="900" cy="236" rx="142" ry="70"/>' + draw('Binder', 900, 236, 3.2, { h: 20 }), { on: 4, off: '5@opens', now: ['4@binder'], wait: '@large+500' }) + part(draw('Binder', 900, 236, 3.2, { h: 16, open: 1, on: 2, mark: 1 }), KP({ on: 5, wait: '@opens' })) + part(label(0, 350, 'Too much for one question', null, { left: X }), { on: 4, off: '5@opens', now: ['4@nobody'], wait: '@nobody' }) + part(label(0, 350, 'One tab for each topic', null, { left: X }), { on: 5, now: ['5@tab'], wait: '@opens' });
     s += part(k.paper(X, 396, 500, 140, 'The page: departure', '#5B7195'), KP({ on: 5, wait: '@page' })) + w.row(X, 506, 500, 'Check-out', 'until 11:00', { on: 5, now: ['6@answer'], wait: '@page' });
-    s += part(label(0, 612, 'Small: read all of it', null, { left: X }), { on: 3, off: 4, now: ['3@full'], wait: '@full' }) + part(label(0, 584, 'Large: open the right page', null, { left: X }), { on: 5, now: ['5@right'], wait: '@right' }) + part(label(0, 584, 'He sees it too', null, { left: 1019 }), { on: 6, now: ['6@guest'], wait: '@guest' });
+    s += part(label(0, 612, 'Small: read all of it', null, { left: X }), { on: 3, off: 4, now: ['3@full'], wait: '@full' }) + part(label(0, 584, 'Large: the right page', null, { left: X }), { on: 5, now: ['5@right'], wait: '@right' }) + part(label(0, 584, 'He sees it too', null, { left: 1019 }), { on: 6, now: ['6@guest'], wait: '@guest' });
     return { s: s, go: { 3: function (mv) { var p = [[0, [0, 0], 1], [a + 200, [0, 0], 1, IO]], i; for (i = 1; i < 4; i++) p.push([a + 200 + i * 500, [0, 46 * i], 1, IO]); p.push([a + 2200, [0, 46], 1]); k.fly('r3', mv, p); } } };
   };
 
@@ -48,7 +48,8 @@
     s += part(k.paper(X, 106, 500, 200, 'The course teaches', '#6F9A6B'), KP({ on: 2, wait: '@learns' })) + part(row(0, 1, 'how to greet a guest'), KP({ on: 2, wait: '@greet' })) + part(row(1, 1, 'how to stay calm with an angry guest'), KP({ on: 2, wait: '@calm' }));
     s += part(label(0, 350, 'The same friendly service for each guest', null, { left: X }), { on: 3, now: ['3@same'], wait: '@same' }) + part(k.paper(X, 396, 500, 132, 'The course does not teach', '#C07F6E') + k.cross(X + 38, 484) + text(X + 62, 492.2, 'the prices of today'), KP({ on: 4, wait: '@prices' }));
     s += part(label(0, 584, 'A new price: a new page', null, { left: X }), { on: 5, now: ['5@page'], wait: '@page' });
-    return { s: s };
+    s += part(draw('Binder', 1090, 590, 1.5, { h: 12, open: 1, on: 2, mark: 1 }), KP({ on: 5, wait: '@price' })) + part('<g id="np">' + draw('Sheet', 1112, 572, 1.1) + '</g>', KP({ on: 5, wait: '@page' }));
+    return { s: s, go: { 5: function (mv) { var a = L(5, '@page', 0); k.fly('np', mv, [[0, [70, -40], 1], [a, [70, -40], 1, IO], [a + 900, [0, 0], 1]]); } } };
   };
 
   // step 6: three ways, side by side
@@ -76,7 +77,7 @@
     var s = '', X = 96, Z = 1094 / 8000000;
     s += part(pages(X, 116, 1000, 100, 3.4, 9, 1.4), KP({ on: 0 })) + part(label(0, 260, 'Rules for disputes', null, { left: X }), { on: 1, now: ['1@disputes'], wait: '@rules' }) + part(label(0, 260, '“I did not buy this”', null, { left: 340 }), { on: 1, now: ['1@wrong'], wait: '@says' }) + part(t.small(X, 306, 'Example numbers. 1 mark = 10 pages'), KP({ on: 2, wait: '@ten' }));
     s += part(text(640, 158, '10,000 pages'), KP({ on: 2, wait: '@ten' })) + part(text(800, 158, '× 800 tokens'), KP({ on: 2, wait: '@gives' })) + part(text(640, 200, '= 8,000,000 tokens', B), KP({ on: 2, wait: '@eight' }));
-    s += part(t.bar(X, 380, 8000000 * Z, '#C07F6E', 44), KP({ on: 2, wait: '@eight' })) + part('<path d="M' + (X + 200000 * Z) + ',340 V452" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>' + label(0, 446, 'Line: 200,000', null, { left: X + 40 }), { on: 3, now: [], wait: '@forty' }) + part(label(0, 446, '40 times over the line', null, { left: 330 }), { on: 3, now: ['3@forty'], wait: '@forty' }) + part(label(0, 446, 'Too much for one call', null, { left: 620 }), { on: 3, now: ['3@cannot'], wait: '@cannot' });
+    s += part(t.bar(X, 380, 8000000 * Z, '#C07F6E', 44), KP({ on: 2, wait: '@eight' })) + part('<path d="M' + (X + 200000 * Z) + ',340 V452" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>' + label(0, 446, 'Line: 200,000', null, { left: X + 40 }), { on: 3, now: [], wait: '@forty' }) + part(label(0, 446, '40 times over the line', null, { left: 330 }), { on: 3, now: ['3@forty'], wait: '@forty' }) + part(label(0, 446, 'Too much for one call', null, { left: 650 }), { on: 3, now: ['3@cannot'], wait: '@cannot' });
     s += w.no(X + 12, 530, { on: 4, wait: '@pay' }) + w.txt(X + 40, 538.2, 'You pay for each token', { on: 4, wait: '@pay' }) + w.no(X + 12, 582, { on: 5, wait: '@change' }) + w.txt(X + 40, 590.2, 'New rules each week', { on: 5, wait: '@change' });
     s += h.duo(560, 512, 624, 'So Leo needs RAG', 'His code puts only the right pages in the prompt', { on: 6, now: ['6@rag'], wait: '@needs' }, '#7FA487', w.G, { on: 6, wait: '@rag' });
     return { s: s };
