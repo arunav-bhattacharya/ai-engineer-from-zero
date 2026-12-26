@@ -19,29 +19,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A full page with two holes |  | 38 s |
-| 2 | Where do twenty minutes go? |  | 25 s |
-| 3 | A drive with one fault |  | 18 s |
-| 4 | The sheet before the drive |  | 14 s |
-| 5 | Each part has its place |  | 24 s |
-| 6 | The five parts |  | 30 s |
-| 7 | The full job: one design in a file |  | 28 s |
-| 8 | The full job: eight points, and it fails |  | 27 s |
-| 9 | Who does what? |  | 30 s |
-| 10 | Repair a weak design |  | 28 s |
-| 11 | Ten minutes to talk |  | 26 s |
-| 12 | Size before boxes |  | 29 s |
-| 13 | The empty page |  | 25 s |
-| 14 | Checks before the agent |  | 33 s |
-| 15 | When do you use the five parts? |  | 25 s |
-| 16 | Dos and don'ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 27 s |
+| 1 | A full page with two holes |  | 39 s |
+| 2 | Where do twenty minutes go? |  | 26 s |
+| 3 | A drive with one fault |  | 19 s |
+| 4 | The sheet before the drive |  | 15 s |
+| 5 | Each part has its place |  | 25 s |
+| 6 | The five parts |  | 32 s |
+| 7 | The full job: one design in a file |  | 29 s |
+| 8 | The full job: eight points, and it fails |  | 29 s |
+| 9 | Who does what? |  | 31 s |
+| 10 | Repair a weak design |  | 29 s |
+| 11 | Ten minutes to talk |  | 27 s |
+| 12 | Size before boxes |  | 31 s |
+| 13 | The empty page |  | 26 s |
+| 14 | Checks before the agent |  | 35 s |
+| 15 | When do you use the five parts? |  | 26 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:38.
+Total: about 7:58.
 
 ### 1. A full page with two holes
 
-**Picture:** Five places in a row: assumptions, flow, tests, failures, cost. Blocks fall only into the place Flow and make a high tower. The clock ends, and the places Tests and Cost are empty. They turn to clay.
+**Picture:** Zoe in a meeting room, and the video call with a shared whiteboard. Twelve boxes and arrows fill the board while the clock runs down. Behind the scene, the score sheet of the interviewer: only the flow gets its two points, and tests and cost get a zero. At the title, all five parts are full, each with a number.
 
 1. You are in a job interview, and you have twenty minutes to design an AI system.
 2. You know the subject, so you draw boxes and arrows, one after the other.

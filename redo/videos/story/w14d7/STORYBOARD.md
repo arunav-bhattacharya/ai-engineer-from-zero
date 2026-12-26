@@ -21,32 +21,32 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The mail that does not say why |  | 35 s |
-| 2 | Each part alone, on its own day |  | 27 s |
-| 3 | Three dishes, one dinner |  | 23 s |
-| 4 | Dish, dinner, timer and notebook |  | 28 s |
-| 5 | Four rounds, ninety minutes |  | 26 s |
-| 6 | The script keeps the clock |  | 29 s |
-| 7 | A score needs a proof |  | 34 s |
-| 8 | First the score, then the solution |  | 22 s |
-| 9 | An AI asks the hard questions |  | 32 s |
-| 10 | Can you trust its scores? |  | 38 s |
-| 11 | One mock says little |  | 36 s |
-| 12 | The log finds the pattern |  | 28 s |
-| 13 | Your AI app needs a mock too |  | 29 s |
-| 14 | A drill, a mock, or a rest? |  | 25 s |
-| 15 | Dos and don’ts |  | 43 s |
-| 16 | The whole picture, and your turn |  | 25 s |
+| 1 | The mail that does not say why |  | 36 s |
+| 2 | Each part alone, on its own day |  | 29 s |
+| 3 | Three dishes, one dinner |  | 24 s |
+| 4 | Dish, dinner, timer and notebook |  | 29 s |
+| 5 | Four rounds, ninety minutes |  | 27 s |
+| 6 | The script keeps the clock |  | 30 s |
+| 7 | A score needs a proof |  | 35 s |
+| 8 | First the score, then the solution |  | 23 s |
+| 9 | An AI asks the hard questions |  | 33 s |
+| 10 | Can you trust its scores? |  | 39 s |
+| 11 | One mock says little |  | 37 s |
+| 12 | The log finds the pattern |  | 29 s |
+| 13 | Your AI app needs a mock too |  | 30 s |
+| 14 | A drill, a mock, or a rest? |  | 26 s |
+| 15 | Dos and don’ts |  | 45 s |
+| 16 | The whole picture, and your turn |  | 26 s |
 
-Total: about 8:01.
+Total: about 8:20.
 
 ### 1. The mail that does not say why
 
-**Picture:** A person at a laptop. Four round slabs come one after the other: call, design, code, project. The second one turns red when the clock ends. Then a mail comes: no.
+**Picture:** Zoe at her desk at night. Her calendar shows four rounds in a row, and each one gets a tick: it went well. Then a mail comes with a no and no reason. Behind the scene, the company writes its scores, and the design gets one point of four. A lock closes the sheet. At the title, the test interview at home shows the same scores.
 
 1. You trained for this job interview for weeks. At home, each part went well.
 2. Today, all the parts come in a row: a call, a design, some code, and your project.
-3. In the design round, the clock stops you. You said no word about cost or failures.
+3. The day goes fast, and you think that each part went well.
 4. Two days later, a mail comes. It says no, and it does not say why.
 5. So you do not know what to repair. And the next interview is in three weeks.
 6. In this video, you run a final mock, a test interview at home, and you find out what to repair.

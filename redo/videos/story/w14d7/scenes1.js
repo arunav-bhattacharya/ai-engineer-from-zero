@@ -10,7 +10,7 @@
   S[2] = function () {
     var s = '', X = 330, E = [['Monday', 'A system', '@monday', '@system'], ['Tuesday', 'Code', '@tuesday', '@code'], ['Wednesday', 'The project', '@wednesday', '@project']];
     s += w.who('Zoe', 190, 330, 1.8, { on: 0, now: ['1@zoe'] });
-    s += w.paper(X, 112, 854, 206, 'One evening, one skill', '#8DA3C4', { on: 1, now: [], wait: '@wants' }) + E.map(function (q, i) { var x = X + 24 + i * 274; return w.txt(x + 129, 196, q[0], { on: 1, now: [], wait: '@wants' }, { a: 'middle', c: 'k' }) + w.block(x, 216, 258, 78, q[1], BLUE[0], BLUE[1], { on: 2, now: ['2' + q[3]], wait: q[2] }); }).join('');
+    s += w.paper(X, 112, 854, 206, 'One evening, one skill', '#8DA3C4', { on: 1, now: [], wait: '@wants' }) + E.map(function (q, i) { var x = X + 24 + i * 274; return w.txt(x + 129, 205, q[0], { on: 1, now: [], wait: '@wants' }, { a: 'middle', c: 'k' }) + w.block(x, 222, 258, 76, q[1], BLUE[0], BLUE[1], { on: 2, now: ['2' + q[3]], wait: q[2] }); }).join('');
     s += k.duo(X, 346, 415, 'A drill', 'It trains one skill', { on: 3, now: ['3@drill'], wait: '@trains' }, '#8DA3C4') + k.duo(X + 439, 346, 415, 'Not tested', 'The next round, and the clock', { on: 4, now: ['4@round', '4@clock'], wait: '@shows' }, CLAY, 0, { on: 4, wait: '@round' });
     s += w.block(X, 466, 854, 76, 'A mock: all rounds, real times, scores', OK[0], OK[1], { on: 5, now: ['5@mock', '5@full', '5@scores'], wait: '@mock' });
     return { s: s, dy: 2 };
@@ -60,7 +60,7 @@
   S[9] = function () {
     var s = '', X = 96, W = 1088, ln = function (i, q, op) { return w.cmd(X + 14, 196 + i * 42, W - 28, q, op); };
     s += w.term(X, 112, W, 300, 'The AI interviewer', { on: 1, now: ['1@interviewer'], wait: '@hard' }) + ln(0, '$ uv run python w14/interviewer.py design', { on: 1, now: ['1@plays'], wait: '@plays' }) + ln(1, 'Interviewer: Design a support assistant for a card bill-pay product ...', { on: 2, now: ['2@task'], wait: '@task' }) + ln(2, '> Start with a vector DB. For scale, Kubernetes. We monitor latency.', { on: 2, now: ['2@answer'], wait: '@types' }) + ln(3, 'Interviewer: ' + yes('What is the estimated cost per conversation ...'), { on: 3, now: ['3@question', '4@cost'], wait: '@asks' }) + ln(4, '             ' + yes('when scaling to 1M daily conversations?'), { on: 4, now: ['4@million'], wait: 0 });
-    s += k.duo(X, 440, 346, 'It asks what is missing', 'One question at a time', { on: 3, now: ['3@missing'], wait: '@short' }, '#8DA3C4') + k.duo(467, 440, 346, 'At home: yes', 'Local, and it costs nothing', { on: 5, now: ['5@laptop', '5@practice'], wait: '@laptop' }, '#7FA487') + k.duo(838, 440, 346, 'In the interview: ask', 'Only if the company allows it', { on: 6, now: ['6@real', '6@company'], wait: '@real' }, CLAY);
+    s += k.duo(X, 440, 346, 'It asks what is missing', 'One question at a time', { on: 3, now: ['3@missing'], wait: '@short' }, '#8DA3C4') + k.duo(467, 440, 346, 'At home: yes', 'Local, and it costs nothing', { on: 5, now: ['5@laptop', '5@practice'], wait: '@laptop' }, '#7FA487') + k.duo(838, 440, 346, 'In the interview: ask', 'If the company allows it', { on: 6, now: ['6@real', '6@company'], wait: '@real' }, CLAY);
     s += part(k.small(X, 574, 'A real question of a small local model, and a short form of the answer'), KP({ on: 4, wait: 0 }));
     return { s: s, dy: 2 };
   };
