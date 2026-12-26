@@ -54,7 +54,7 @@
   // ---- the people. One function draws nearly every person of the films (PRO.K.Figure). Here it gives back a drawing at the same place and height.
   // A named person is known by the look of KIT.CAST, so no scene changes. A person without a name is played by somebody of the fixed set (owner: about 50 people are enough for all lessons, reuse them): auto() takes the one
   // who fits best and has no other part in this film, always the same one. The look can also name the drawing itself: who: 'bank', nr: 2, or who: 'Leo'.
-  // Who sits with legs and a child have no drawing: the old figure stands there. cv.py DIR people prints who plays whom, and what is missing
+  // Who sits with legs has a drawing from the groups sit and sit2 (see SEATED). A child has none: the old figure stands there. cv.py DIR people prints who plays whom, and what is missing
   var P = PRO, K = P.K, OLD = K.Figure, L = PE.figures, H = 88, POSE = { phone: 2, think: 3, type: 4, carry: 4, hold: 4, work: 4 }, same = function (a, b) { return a && b && a.top === b.top && a.hair === b.hair; }; window.NODRAW = []; window.PLAYS = {};
   var AB = PE.about || {}, USED = PE.used || [], got = {}, rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt((h || '#C99B7C').slice(i, i + 2), 16); }); };
   var auto = function (o) {
@@ -71,7 +71,19 @@
     if (o.sit) { var id = P.newId(); return '<defs><clipPath id="' + id + '"><rect x="-40" y="' + (-7 - H) + '" width="80" height="' + (H - 16) + '"/></clipPath></defs><g transform="translate(' + f(x) + ' ' + f(y) + ') scale(1.06)"><g clip-path="url(#' + id + ')"><g transform="scale(' + m + ' 1)"><image href="' + q.src + '" x="' + f(-q.fx * w) + '" y="' + f(-4.4 - H) + '" width="' + f(w) + '" height="' + H + '"/></g></g></g>'; }
     return '<g transform="translate(' + f(x) + ' ' + f(y) + ') scale(1.06)"><ellipse class="iso-shadow" cx="1" cy="0" rx="13.6" ry="4.6" fill="#1B2B4D" fill-opacity=".2" filter="url(#soft2)"/><g transform="scale(' + m + ' 1)"><image href="' + q.src + '" x="' + f(-q.fx * w) + '" y="' + f(2.6 - H) + '" width="' + f(w) + '" height="' + H + '"/></g></g>';
   };
-  K.Figure = function (x, y, o) { o = o || {}; var p = o.child || o.sit && o.sit !== 1 ? null : who(o); if (!p || !L[p[0]] || !L[p[0]][(p[1] || pose(o)) - 1]) { window.NODRAW.push([KIT.step, (p || ['no name'])[0], o.child ? 'child' : o.sit ? 'sits with legs' : o.pose || 'stand', o.top || '']); return OLD(x, y, o); } return pic(x, y, p[0], p[1] || pose(o), o); };
+  // who sits with legs: eight named people have their own seated drawing (NAMED); for a person without a name one of eight others, by sex, age and skin, each one time in a film; or who: 'sit', nr: 3. The scene draws the chair: the seat lies at y -33, the back of the hip at x -9
+  var SEATED = [['sit', 1, 'f', 0, '#E9BF9E'], ['sit', 2, 'm', 0, '#C08A5E'], ['sit', 3, 'f', 1, '#EBC0A0'], ['sit', 4, 'm', 0, '#E8BE98'], ['sit2', 1, 'f', 0, '#8A583C'], ['sit2', 2, 'm', 1, '#DDAE8C'], ['sit2', 3, 'f', 0, '#EBC3A4'], ['sit2', 4, 'm', 0, '#6B4430']], sat = {};
+  var NAMED = { Mia: ['sit3', 1], Nina: ['sit3', 2], Alice: ['sit3', 3], Rosa: ['sit3', 4], Kate: ['sit4', 1], Sam: ['sit4', 2], Olivia: ['sit4', 3], Zoe: ['sit4', 4] }, SEAT = { sit: .655, sit2: .647, sit3: .68, sit4: .69 };      // SEAT: where the underside of the leg lies, in parts of the height
+  var seated = function (x, y, o) {
+    var key = [o.top, o.hair, o.skin].join('|'), g = /^sit/.test(o.who || '') ? [o.who, o.nr || 1] : sat[key];
+    if (!g) { var c = KIT.CAST || {}, n = null, k; for (k in c) if (same(c[k], o)) n = k; if (n) g = NAMED[n]; if (n && !g) return null;      // eight named people have a seated drawing; the others stand, or sit behind a table (sit: 1)
+      var sex = o.long || o.bun || /bob|long|bun|tail|pony/.test(o.cut || '') || /dress|blouse/.test(o.wears || '') ? 'f' : 'm', h = rgb(o.hair || '#3A2F2B'), old = Math.min.apply(0, h) > 105 && Math.max.apply(0, h) - Math.min.apply(0, h) < 40 ? 1 : 0, sk = rgb(o.skin), low = 99;
+      if (!g) SEATED.forEach(function (q) { var d = rgb(q[4]), v = (q[2] !== sex ? 5 : 0) + (q[3] !== old ? 2.5 : 0) + (Math.abs(d[0] - sk[0]) + Math.abs(d[1] - sk[1]) + Math.abs(d[2] - sk[2])) / 60 + (Object.keys(sat).some(function (t) { return sat[t] === q; }) ? 4 : 0); if (L[q[0]] && v < low) { low = v; g = q; } });
+      if (!g) return null; sat[key] = g; }
+    var q = L[g[0]] && L[g[0]][g[1] - 1], E = SEAT[g[0]] || .66, T = 47.6 / E; if (!q) return null; var w = q.w / q.h * T; if (/^sit2?$/.test(g[0])) window.PLAYS[KIT.step + '|' + (o.top || '') + '|' + g[0] + ' ' + g[1] + '|'] = 1;
+    return '<g transform="translate(' + f(x) + ' ' + f(y) + ')' + (o.flip ? ' scale(-1 1)' : '') + '"><image href="' + q.src + '" x="' + f(-9 - .05 * w) + '" y="' + f(-33 - E * T) + '" width="' + f(w) + '" height="' + T + '"/></g>';
+  };
+  K.Figure = function (x, y, o) { o = o || {}; if (!o.child && o.sit && o.sit !== 1) { var se = seated(x, y, o); if (se) return se; } var p = o.child || o.sit && o.sit !== 1 ? null : who(o); if (!p || !L[p[0]] || !L[p[0]][(p[1] || pose(o)) - 1]) { window.NODRAW.push([KIT.step, (p || ['no name'])[0], o.child ? 'child' : o.sit ? 'sits with legs' : o.pose || 'stand', o.top || '']); return OLD(x, y, o); } return pic(x, y, p[0], p[1] || pose(o), o); };
   // people of the store that are an object of their own
   [['Builder', 'site', 1], ['Inspector', 'site', 2]].forEach(function (q) { if (L[q[1]]) K[q[0]] = function (x, y, o) { return pic(x, y, q[1], q[2], o || {}); }; });
   // next to cards and code: a round portrait, as in the contacts of a phone. The face is three times as large as in a standing person
