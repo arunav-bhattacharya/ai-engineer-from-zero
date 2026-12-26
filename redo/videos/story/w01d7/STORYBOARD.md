@@ -22,29 +22,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A cent that grows |  | 37 s |
-| 2 | Four messages |  | 28 s |
-| 3 | A call with nothing around it |  | 23 s |
-| 4 | A van on the road |  | 29 s |
-| 5 | The false note |  | 17 s |
-| 6 | Four parts around the model |  | 23 s |
-| 7 | The bill: what one call costs |  | 41 s |
-| 8 | The bill: two ways to make it smaller |  | 36 s |
-| 9 | The wait: two parts |  | 33 s |
-| 10 | The wrong answer: read the trace |  | 42 s |
-| 11 | The card number: check before the model |  | 30 s |
-| 12 | The hidden order: check after the model |  | 45 s |
-| 13 | The full job: one pull request |  | 29 s |
-| 14 | The full job: does it hold? |  | 35 s |
-| 15 | What does your app need? |  | 36 s |
-| 16 | Dos and don’ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | A cent that grows |  | 41 s |
+| 2 | Four messages |  | 30 s |
+| 3 | A call with nothing around it |  | 25 s |
+| 4 | A van on the road |  | 31 s |
+| 5 | The false note |  | 18 s |
+| 6 | Four parts around the model |  | 25 s |
+| 7 | The bill: what one call costs |  | 45 s |
+| 8 | The bill: two ways to make it smaller |  | 39 s |
+| 9 | The wait: two parts |  | 36 s |
+| 10 | The wrong answer: read the trace |  | 45 s |
+| 11 | The card number: check before the model |  | 33 s |
+| 12 | The hidden order: check after the model |  | 49 s |
+| 13 | The full job: one pull request |  | 32 s |
+| 14 | The full job: does it hold? |  | 38 s |
+| 15 | What does your app need? |  | 39 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:10.
+Total: about 9:56.
 
 ### 1. A cent that grows
 
-**Picture:** Max with his laptop, a bot, and a paper bill that comes out of it. Questions rush in, and the paper grows into a pile. Then the name of the topic.
+**Picture:** Max in his office, and his question bot, a tall box on the floor. One answer drops one thin coin: less than a cent. The questions of real customers fall into the bot, and the coins grow into a high tower: 700 dollars a day. Late and wrong answers come out, and the place for a record is empty. Then the name of the topic, and three plates fill this place: Cost, Wait, Check.
 
 1. Max puts a bot online that answers the questions of customers. It was good in each demo.
 2. An AI model writes the answers, and one answer costs less than a cent.
