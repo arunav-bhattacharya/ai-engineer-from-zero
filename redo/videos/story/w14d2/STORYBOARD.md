@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill of a stranger |  | 37 s |
-| 2 | Fifty minutes, one empty page |  | 33 s |
-| 3 | The parcel shop |  | 25 s |
-| 4 | What each part means |  | 22 s |
-| 5 | A plan for fifty minutes |  | 28 s |
-| 6 | Questions first |  | 32 s |
-| 7 | Say the numbers out loud |  | 33 s |
-| 8 | What it costs |  | 30 s |
-| 9 | The path of one message |  | 30 s |
-| 10 | The filter goes inside the search |  | 35 s |
-| 11 | Go deep on one part |  | 31 s |
-| 12 | A wrong answer, very fast |  | 34 s |
-| 13 | The provider is down |  | 33 s |
-| 14 | A cheap check first |  | 33 s |
-| 15 | Which design do you need? |  | 28 s |
-| 16 | Dos and don’ts |  | 36 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The bill of a stranger |  | 38 s |
+| 2 | Fifty minutes, one empty page |  | 34 s |
+| 3 | The parcel shop |  | 26 s |
+| 4 | What each part means |  | 23 s |
+| 5 | A plan for fifty minutes |  | 29 s |
+| 6 | Questions first |  | 33 s |
+| 7 | Say the numbers out loud |  | 34 s |
+| 8 | What it costs |  | 32 s |
+| 9 | The path of one message |  | 31 s |
+| 10 | The filter goes inside the search |  | 37 s |
+| 11 | Go deep on one part |  | 32 s |
+| 12 | A wrong answer, very fast |  | 36 s |
+| 13 | The provider is down |  | 34 s |
+| 14 | A cheap check first |  | 34 s |
+| 15 | Which design do you need? |  | 29 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:46.
+Total: about 9:08.
 
 ### 1. The bill of a stranger
 

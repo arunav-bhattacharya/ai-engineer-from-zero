@@ -5,7 +5,7 @@
 
   // step 2: the question on the pull request
   S[2] = function () {
-    var s = w.pr(X, 108, 640, 192, 'New version of the helper', 64, { on: 0, now: ['1@ship'] });
+    var s = w.pr(X, 108, 640, 192, 'New version of the helper', 64, { on: 1, now: ['1@ship'], wait: '@helper' });
     s += w.comment(X + 16, 200, 608, 'team', [['Is it better? Can we trust it?', '', { on: 2, now: ['2@better', '2@trust'], wait: '@asks' }]], { on: 2, wait: '@team' });
     s += w.who(MIA, 1010, 268, 1.8, { on: 0, now: ['1@mia', '6@mia'] }, {}, 'Mia');
     s += w.card(X, 356, 330, ['The payment came back'], { on: 3, now: ['3@payment'], wait: '@payment' }, RE) + w.txt(X + 6, 446, 'City Power, account closed', { on: 3, now: ['3@closed'], wait: '@power' }, { c: 'k' });

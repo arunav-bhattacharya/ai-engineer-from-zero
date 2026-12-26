@@ -8,7 +8,7 @@
 
   S[2] = function () {
     var s = '', X = 330, W = 854, G = [['Facts', 'four fields', 0], ['Plan', 'three fields', 0], ['Money', 'three fields', 1], ['Letter', 'one field', 0]];
-    s += t.person(V.MIA, 190, 330, 1.8, { on: 0, now: ['1@mia', '1@she'] }, {}, 'Mia');
+    s += k.work.who('Mia', 190, 300, 1.8, { on: 0, now: ['1@mia', '1@she'] }, {}, 'Mia');
     s += w.paper(X, 112, W, 190, 'The report of one case', '#8DA3C4', { on: 1, now: ['1@case', '3@report'], wait: '@looks' }) + G.map(function (q, i) { return w.block(X + 24 + i * 205, 190, 191, 88, q[0], BLUE[0], BLUE[1], { on: 1, off: q[2] ? '2@fault' : undefined, now: ['3@whole'], wait: L(1, '@one') + i * 160 }) + (q[2] ? w.block(X + 24 + i * 205, 190, 191, 88, q[0], BAD[0], BAD[1], { on: 2, now: ['2@fault'], wait: '@fault' }) : ''); }).join('');
     s += k.duo(X, 330, 415, 'The checker', 'Rules in code: names each fault', { on: 2, now: ['2@checker'], wait: '@checker' }, '#7FA487', 0, { on: 2, wait: '@rules' }) + k.duo(X + 439, 330, 415, 'The repair', 'The model writes all 11 fields again', { on: 3, now: ['3@model'], wait: '@model' }, CLAY, 0, { on: 3, wait: '@writes' });
     s += w.block(X, 450, 415, 72, '6 calls, 8,000 tokens', SAND[0], SAND[1], { on: 4, now: ['4@six', '4@eight'], wait: '@six' }) + w.block(X + 439, 450, 415, 72, 'Solved: 29 of 36', OK[0], OK[1], { on: 5, now: ['5@twenty'], wait: '@twenty' });
@@ -43,7 +43,7 @@
 
   S[8] = function () {
     var s = '', X = 96, W = 940;
-    s += w.paper(X, 112, 1088, 250, 'Solved runs of 36', '#8DA3C4', { on: 1, now: ['1@tests'], wait: '@runs' }) + bar(X + 26, 206, W, 'The loop', '29', 29 / 36, '#7FA487', { on: 2, now: ['2@loop', '2@twenty'], wait: '@loop' }) + bar(X + 26, 284, W, 'The graph', '5', 5 / 36, CLAY, { on: 2, now: ['2@graph', '2@five'], wait: '@graph' });
+    s += w.paper(X, 112, 1088, 250, 'Solved runs of 36', '#8DA3C4', { on: 1, now: ['1@tests'], wait: '@smaller' }) + bar(X + 26, 206, W, 'The loop', '29', 29 / 36, '#7FA487', { on: 2, now: ['2@loop', '2@twenty'], wait: '@loop' }) + bar(X + 26, 284, W, 'The graph', '5', 5 / 36, CLAY, { on: 2, now: ['2@graph', '2@five'], wait: '@graph' });
     s += k.duo(X, 392, 532, 'Wrong reports that go out: 0', 'The checker stops them', { on: 3, now: ['3@wrong', '3@checker'], wait: '@wrong' }, '#7FA487', 0, { on: 3, wait: '@stops' }) + k.duo(652, 392, 532, 'Runs that stop: 31', 'These customers get nothing', { on: 3, now: ['3@thirty', '3@nothing'], wait: '@thirty' }, CLAY, 0, { on: 3, wait: '@customers' });
     s += w.block(X, 514, 1088, 70, 'The same model, the same rules. What is wrong?', SAND[0], SAND[1], { on: 4, now: ['4@same', '4@wrong'], wait: '@same' });
     return { s: s, dy: 2 };
@@ -60,7 +60,7 @@
 
   S[10] = function () {
     var s = '', X = 96, W = 940;
-    s += w.term(X, 112, 1088, 172, 'The line that names the fault', { on: 1, now: ['1@line', '1@sentence'], wait: '@line' }) + w.cmd(X + 14, 194, 1060, 'A  return_fee_usd now: 0. Right: 25', { on: 2, now: ['2@now'], wait: '@one' }) + w.cmd(X + 14, 242, 1060, 'B  return_fee_usd: 0 ' + yes('is wrong') + '. Right: 25'.replace('3', '3'), { on: 2, now: ['2@wrong'], wait: '@other' });
+    s += w.term(X, 112, 1088, 172, 'The line that names the fault', { on: 1, now: ['1@line', '1@sentence'], wait: '@prompt' }) + w.cmd(X + 14, 194, 1060, 'A  return_fee_usd now: 0. Right: 25', { on: 2, now: ['2@now'], wait: '@one' }) + w.cmd(X + 14, 242, 1060, 'B  return_fee_usd: 0 ' + yes('is wrong') + '. Right: 25'.replace('3', '3'), { on: 2, now: ['2@wrong'], wait: '@other' });
     s += w.txt(X, 326, 'The same meaning, and the same right number', { on: 2, now: [], wait: '@wrong' }, B);
     s += bar(X, 354, W, 'Version A', '5 of 36', 5 / 36, CLAY, { on: 3, now: ['3@first'], wait: '@first' }, 180) + bar(X, 424, W, 'Version B', '21 of 36', 21 / 36, '#CDB88E', { on: 3, now: ['3@other'], wait: '@other' }, 180);
     s += w.block(X, 504, 532, 72, 'A few words: 16 runs', BAD[0], BAD[1], { on: 4, now: ['4@sixteen'], wait: '@sixteen' }) + w.block(652, 504, 532, 72, 'The sum is in the wrong place', SAND[0], SAND[1], { on: 5, now: ['5@sum', '5@place'], wait: '@sum' });
@@ -87,7 +87,7 @@
   S[14] = function () {
     var s = '', X = 146, W = 490, RX = 766, RW = 418, Y = [116, 242, 368], P = [['One short answer?', 'Some lines of text', 'Write it again', 'Simple and cheap', 2, '@short', '@again', '#7FA487'], ['A long report?', 'Its parts read different data', 'Split it', 'By what each part reads', 3, '@report', '@split', '#8DA3C4'], ['A run of many minutes?', 'It can crash', 'Save each part', 'Then it goes on after a crash', 4, '@minutes', '@saved', '#84749B']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: 200 + i * 240 }) + k.duo(X, y, W, r[0], r[1], { on: i ? r[4] : 1, now: [r[4] + r[5]], wait: i ? 0 : '@parts' }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
+      s += k.num(112, y + 47, i + 1, { on: 1, wait: 200 + i * 240 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4] + r[5]], wait: 500 + i * 420 }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
     s += w.block(96, 506, 1088, 72, 'In each case first: copies and sums go to code', OK[0], OK[1], { on: 5, now: ['5@copies', '5@first'], wait: '@copies' });
     return { s: s, dy: 2 };
   };

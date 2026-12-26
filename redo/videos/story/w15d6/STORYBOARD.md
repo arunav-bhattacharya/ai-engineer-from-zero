@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Green, and still wrong |  | 37 s |
-| 2 | Can we ship it? |  | 31 s |
-| 3 | The list and the first drive |  | 32 s |
-| 4 | The car in your release |  | 28 s |
-| 5 | The same cases, before and after |  | 30 s |
-| 6 | Keep some cases back |  | 33 s |
-| 7 | Now read the letters |  | 25 s |
-| 8 | Right fields, wrong sentence |  | 34 s |
-| 9 | Report two numbers |  | 25 s |
-| 10 | A pass for one exact report |  | 29 s |
-| 11 | The bill changes after the check |  | 27 s |
-| 12 | The last yes comes from the customer |  | 22 s |
-| 13 | The runs that are not green |  | 30 s |
-| 14 | Write down the limits |  | 27 s |
-| 15 | How much of this do you need? |  | 23 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | Green, and still wrong |  | 40 s |
+| 2 | Can we ship it? |  | 34 s |
+| 3 | The list and the first drive |  | 34 s |
+| 4 | The car in your release |  | 30 s |
+| 5 | The same cases, before and after |  | 33 s |
+| 6 | Keep some cases back |  | 35 s |
+| 7 | Now read the letters |  | 27 s |
+| 8 | Right fields, wrong sentence |  | 37 s |
+| 9 | Report two numbers |  | 27 s |
+| 10 | A pass for one exact report |  | 31 s |
+| 11 | The bill changes after the check |  | 29 s |
+| 12 | The last yes comes from the customer |  | 24 s |
+| 13 | The runs that are not green |  | 32 s |
+| 14 | Write down the limits |  | 30 s |
+| 15 | How much of this do you need? |  | 25 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:19.
+Total: about 9:02.
 
 ### 1. Green, and still wrong
 
-**Picture:** A wall of forty small solid blocks: thirty-six green, four sand. One green block comes to the front and shows its letter: we propose a dispute. It turns red, and then two more blocks in the wall turn red.
+**Picture:** Mia at her laptop, her terminal with the test run: 36 of 40 solved. She opens one green run and reads its letter: we propose a dispute. Nobody asked for it, and the line turns red. Then a wall of forty runs: the checks read fields, dates and amounts, and no check reads the sentences. Two more green runs turn red.
 
 1. You test your AI helper with forty runs, and thirty-six of them are green.
 2. One green run is this letter to a customer: we propose a dispute.

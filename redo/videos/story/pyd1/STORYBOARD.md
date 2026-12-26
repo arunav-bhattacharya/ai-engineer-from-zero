@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A fee of zero becomes twenty-five |  | 35 s |
-| 2 | A review for Victor |  | 24 s |
+| 1 | A fee of zero becomes twenty-five |  | 37 s |
+| 2 | A review for Victor |  | 25 s |
 | 3 | A car in another country |  | 19 s |
 | 4 | No warning before the trip |  | 15 s |
-| 5 | Each part has its place |  | 25 s |
-| 6 | The full job: find the blocks |  | 33 s |
-| 7 | The name has no type, the value has one |  | 26 s |
-| 8 | The full job: ask the prompt |  | 29 s |
-| 9 | A number in the wrong place |  | 28 s |
-| 10 | The full job: ask for the name |  | 26 s |
-| 11 | Text and exact money |  | 25 s |
-| 12 | Fee or twenty-five |  | 29 s |
-| 13 | The full job: the comment in the review |  | 27 s |
-| 14 | Three tries, but only two run |  | 27 s |
-| 15 | When do you look twice? |  | 25 s |
-| 16 | Dos and don'ts |  | 31 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 5 | Each part has its place |  | 26 s |
+| 6 | The full job: find the blocks |  | 34 s |
+| 7 | The name has no type, the value has one |  | 27 s |
+| 8 | The full job: ask the prompt |  | 30 s |
+| 9 | A number in the wrong place |  | 30 s |
+| 10 | The full job: ask for the name |  | 27 s |
+| 11 | Text and exact money |  | 26 s |
+| 12 | Fee or twenty-five |  | 30 s |
+| 13 | The full job: the comment in the review |  | 28 s |
+| 14 | Three tries, but only two run |  | 28 s |
+| 15 | When do you look twice? |  | 26 s |
+| 16 | Dos and don'ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:32.
+Total: about 7:51.
 
 ### 1. A fee of zero becomes twenty-five
 

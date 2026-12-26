@@ -60,7 +60,7 @@
     s += w.txt(X, 128, 'Ten answers', { on: 1, wait: '@answer' }, B) + v.scene(html, { on: 0 }, 'g14', [2600, '50% 38%']) + w.txt(860, 382, '$1,600 a day', { on: 2, now: ['2@sixteen'], wait: '@sixteen' }, mid) + w.txt(1040, 382, '$160 a day', { on: 5, now: ['5@tenth'], wait: '@tenth' }, mid);
     s += t.duo(X, 282, 588, 'A cheap check looks at each answer', 'Does it use the words of the sources?', { on: 3, now: ['3@cheap'], wait: '@cheap' }, GREEN, 0, { on: 3, wait: '@words' });
     s += t.duo(X, 410, 530, 'A judge reads each answer', 'Slow and expensive', { on: 2, now: ['1@judge', '2@adds'], wait: '@adds' }, BAD, 0, { on: 2, wait: '@dollars' }) + t.duo(X + 558, 410, 530, 'The judge reads 1 of 10', 'Only the strange one', { on: 4, now: ['4@judge'], wait: '@judge' }, GREEN, 0, { on: 4, wait: '@judge' });
-    s += t.duo(X, 520, 1088, 'DoorDash built its support bot in this way', 'A cheap check first, then the judge', { on: 6, now: ['6@company'], wait: '@company' }, EDGE, 0, { on: 6, wait: '@way' }) + w.note(X, 650, 'w14/guard_cost.py: example numbers. The cheap check takes 20 ms', { on: 2, wait: '@six' });
+    s += t.duo(X, 520, 1088, 'DoorDash built its support bot in this way', 'A cheap check first, then the judge', { on: 6, now: ['6@company'], wait: '@company' }, EDGE, 0, { on: 6, wait: '@way' }) + w.note(X, 640, 'w14/guard_cost.py: example numbers. The cheap check takes 20 ms', { on: 2, wait: '@six' });
     return { s: s, dy: -8, go: t.act(6, list) };
   };
 

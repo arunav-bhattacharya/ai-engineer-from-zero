@@ -20,28 +20,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One wrong fee, and all of it again |  | 34 s |
-| 2 | What one repair costs |  | 29 s |
-| 3 | One steak goes back |  | 23 s |
-| 4 | Steak, salad and till |  | 24 s |
-| 5 | Four parts, and who reads whom |  | 27 s |
-| 6 | A key for each part |  | 28 s |
-| 7 | Only the failed branch runs |  | 24 s |
-| 8 | Then only five are solved |  | 20 s |
-| 9 | Three numbers at one time |  | 29 s |
-| 10 | A few words, sixteen runs |  | 25 s |
-| 11 | Give the sum to code |  | 29 s |
-| 12 | Twenty-nine again, for a fifth |  | 25 s |
-| 13 | What made it cheap? |  | 35 s |
-| 14 | When do you split a task? |  | 29 s |
-| 15 | Dos and don’ts |  | 46 s |
-| 16 | The whole picture, and your turn |  | 26 s |
+| 1 | One wrong fee, and all of it again |  | 37 s |
+| 2 | What one repair costs |  | 31 s |
+| 3 | One steak goes back |  | 25 s |
+| 4 | Steak, salad and till |  | 26 s |
+| 5 | Four parts, and who reads whom |  | 30 s |
+| 6 | A key for each part |  | 30 s |
+| 7 | Only the failed branch runs |  | 26 s |
+| 8 | Then only five are solved |  | 22 s |
+| 9 | Three numbers at one time |  | 32 s |
+| 10 | A few words, sixteen runs |  | 28 s |
+| 11 | Give the sum to code |  | 32 s |
+| 12 | Twenty-nine again, for a fifth |  | 27 s |
+| 13 | What made it cheap? |  | 39 s |
+| 14 | When do you split a task? |  | 32 s |
+| 15 | Dos and don’ts |  | 50 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:35.
+Total: about 8:14.
 
 ### 1. One wrong fee, and all of it again
 
-**Picture:** A customer waits for a letter. The report is one thick block with a wrong fee, and it falls apart and is built again, six times. Then the block splits into four parts, and only one of them goes out and comes back.
+**Picture:** A customer on the stairs waits for an answer of the bill app: one moment, please. Behind the scene, the report with eleven fields is written, and a check finds one wrong fee. All eleven fields are written again, and again, and the fee stays wrong. At the end, only this one field goes out and comes back right.
 
 1. The bank sent a payment back. The customer asks your app: what must I pay now?
 2. The app writes a report with eleven fields, and one of them is wrong: a fee.

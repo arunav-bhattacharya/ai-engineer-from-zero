@@ -1,29 +1,31 @@
-/* Step 1, the opening, in the studio look: a report of four slabs, one on the other. The slab with the money is wrong. The full stack is written again, two times. Then only the wrong slab goes out, gets repaired, and comes back. */
+/* Step 1, the opening in three parts: a customer on the stairs, the phone where the app says "one moment" and gives no answer, and behind the scene the report, a list of eleven fields. A check finds one wrong fee. All eleven fields go away and are written again, and again, and the fee stays wrong.
+   At the title only this one field goes out and comes back right, and the list opens into its four parts. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var CUS = { pose: 'phone', top: '#7A8F6A', topD: '#647857', hair: '#B0703C', cut: 'bun', skin: '#E8C0A0', skinD: '#CDA182', wears: 'jumper', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var N = ['Facts', 'Plan', 'Money', 'Letter'], V = { rx: -12, ry: -16 }, X = 900, Y = function (i) { return 196 + i * 92; }, P = function (i, dx, z) { return Object.assign({ x: X + (dx || 0), y: Y(i), z: z || 0 }, V); };
+  var k = KIT, S = k.S, t = k.studio, sc, F = ['Payment', 'Amount', 'Return code', 'Due date', 'Cause', 'Action', 'Pay date', 'Return fee', 'Late fee', 'Total', 'Letter'], G = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3], BAD = 7, H = 41, RH = 37;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 120;
+    return T.top('h0', '11', 'fields in the report') + T.top('h1', '11', 'fields, one is wrong') + T.top('h2', '2', 'calls to the model') + T.top('h3', '6', 'calls for one fee', T.CLAY) + T.top('h4', '1', 'field again, not 11')
+      + F.map(function (q, i) { var v = y + i * H; return T.g('s' + i, T.svg(T.dash(x + 2, v + 2, w - 4, RH - 4, 9)) + T.g('r' + i, T.bar('a' + i, x, v, w, RH, '', { r: 10, fill: '#F3F6FB' }) + (i === BAD ? T.bar('bx', x, v, w, RH, '', { r: 10, fill: '#F6D5CB' }) : '') + T.bar('g' + i, x, v, w, RH, '', { r: 10, fill: '#CFE8DF' }) + T.row(x + 18, v, RH, q, 22)
+        + (i === BAD ? T.g('no', T.row(x + w - 160, v, RH, '$0', 23, { b: 2, c: T.CLAY, w: 142, al: 'right' })) + T.g('yes', T.row(x + w - 160, v, RH, '$25', 23, { b: 2, w: 142, al: 'right' })) : T.g('t' + i, T.svg(T.tick(x + w - 30, v + RH / 2, 11)))))); }).join('')
+      + T.bar('ck', x, y + 11 * H + 8, w, 36, 'The check: this fee is wrong', { r: 10, fill: '#F6D5CB', c: T.CLAY, b: 1 }) + T.g('cx', T.svg(T.cross(x + w - 28, y + 11 * H + 26, 12)));
+  };
+  // below the chat: the dots stay, and then the mark
+  var body = function (b, T) { var y = b.y + 250; return T.g('w', T.svg(T.box(b.x, y, 86, 50, 22, '#E8EDF5', 0)) + [0, 1, 2].map(function (j) { return '<div class="a" id="' + T.id('wo' + j) + '" style="left:' + (b.x + 20 + j * 18) + 'px;top:' + (y + 20) + 'px;width:11px;height:11px;border-radius:50%;background:#8FA3C8"></div>'; }).join('')) + T.g('sn', T.svg(T.cross(b.x + 14, y + 80, 13)) + T.row(b.x + 38, y + 66, 28, 'Still no answer', 22.5, { c: T.CLAY, b: 2 })); };
+  sc = k.scr({ id: 'g1', pair: 'cu4-stairs', clean: 1, tag: 'Customer', app: 'Bill app', sad: [3, '@waits'], three: [2, '@report'], off: [5, '@repair'], small: .8, body: body, panel: panel,
+    chat: [{ me: ['My payment', 'came back. What', 'must I pay now?'], on: [1, '@asks'] }, { from: 'Bill app', it: ['One moment, please.'], think: [1, '@what'], on: [2, '@the'] }] });
+  sc.play('w', { o: 0 }, [[2, '@writes', { o: 1 }, 200]]); sc.play('sn', { o: 0 }, [[3, '@waits', { o: 1 }, 280]]);
+  F.forEach(function (q, i) {
+    var again = [[2, '@eleven', { o: 1 }, 180, -400 - i * 110], [3, '@eleven', { o: 0 }, 160, -i * 40], [3, '@eleven', { o: 1 }, 180, -620 - i * 80], [3, '@again#2', { o: 0 }, 160, -i * 40], [3, '@again#2', { o: 1 }, 180, -620 - i * 80]];
+    sc.play('r' + i, { o: 0 }, i === BAD ? again.concat([[5, '@wrong', { x: -70, o: 0 }, 320, -500], [5, '@idea', { x: 0, o: 1 }, 420, -600]]) : again);
+    sc.play('s' + i, {}, [[6, '@split', { y: G[i] * 9 }, 600]]);
+    if (i === BAD) return;
+    sc.fade('g' + i, 0, [[4, '@right', 1, 260, 300 - i * 50]]); sc.play('t' + i, { o: 0 }, [[4, '@right', { o: 1 }, 260, 300 - i * 50]]);
+  });
+  sc.fade('g' + BAD, 0, [[5, '@idea', 1, 60, -540]]); sc.fade('bx', 0, [[2, '@wrong', 1, 260]]); sc.play('ck', { in: 1 }, [[2, '@wrong', {}, 300], [5, '@why', { o: 0 }, 200]]); sc.play('cx', { in: 1 }, [[2, '@wrong', {}, 300], [5, '@why', { o: 0 }, 200]]); sc.play('no', { o: 0 }, [[2, '@wrong', { o: 1 }, 260], [5, '@idea', { o: 0 }, 60, -420]]); sc.play('yes', { o: 0 }, [[5, '@idea', { o: 1 }, 60, -540]]);
+  sc.play('h0', {}, [[2, '@wrong', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[2, '@wrong', { o: 1 }, 240, -180], [3, '@again#2', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[3, '@again#2', { o: 1 }, 240, -180], [4, '@six', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[4, '@six', { o: 1 }, 240, -180], [5, '@idea', { o: 0 }, 160]]); sc.play('h4', { o: 0 }, [[5, '@idea', { o: 1 }, 240, -180]]);
+  var go = sc.all(6), wait = function (n, w, ms) { var g = go[n]; go[n] = function (mv) { g(mv); if (mv) t.dots(sc.p('wo'), 1, w ? k.when(n, w) : 0, ms); }; };
+  wait(2, '@writes', 4200); wait(3, 0, 5600); wait(4, 0, 4200);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('g1p', CUS, { on: 0, off: 6 }, HERE) + t.person('g1q', Object.assign({}, CUS, { mood: 'sad' }), { on: 3, off: 5, wait: '@waits' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.says(300, 40, ['What must I', 'pay now?'], { on: 1, off: 6, wait: '@must' }, { size: 27, tail: 34 });
-    s += t.scene(t.caustic('g1f', 600, 110) + t.shade('g1s', 380, 50, .16) + N.map(function (n, i) { return t.solid('g1b' + i, n, 400, 78, i === 2 ? 'clay' : 'sky', { d: 90, r: 20, fs: 28 }); }).join('') + t.solid('g1m', 'Money', 400, 78, 'mint', { d: 90, r: 20, fs: 28 }), { on: 0 }, 'g1z');
-    s += t.note(900, 88, 'The report: 11 fields', { on: 2, wait: '@report' }) + t.stamp(800, 566, 'Wrong fee', { on: 2, off: 5, wait: '@fee' }, -4) + [2, 4, 6].map(function (n, i) { return t.log(394, 250 + i * 62, 'call ' + n, { on: i < 2 ? 3 : 4, off: 5, wait: ['@again', '@waits', '@six'][i] }); }).join('');
-    s += t.name(84, 84, ['Repair only', 'what failed'], ['And keep', 'the rest'], { on: 6, wait: 0 }, '@split', 80);
-    s += t.promise(92, 464, [['Split the task', '@split'], ['Repair only what failed', '@repair'], ['Take the sums to code', '@sums']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], tiny = function (Q) { return Object.assign({}, Q, { s: .001 }); };
-    function rest(good) { t.move('g1f', false, [[0, { x: X, y: 580, z: -300, s: 1.2 }]]); t.move('g1s', false, [[0, { x: X, y: 556, z: -160 }]]); N.forEach(function (n, i) { t.move('g1b' + i, false, [i === 2 && good ? hide : [0, P(i)]]); }); t.move('g1m', false, [good ? [0, P(2)] : hide]); }
-    // the full stack goes away and comes back, slab after slab
-    function again(id, i, a, two) { var Q = P(i), U = Object.assign({}, Q, { y: Q.y - 60, z: 60, s: .001 }), z = [[0, Q], [a, Q, t.IN], [a + 420, tiny(Object.assign({}, Q, { y: Q.y + 40 }))], [a + 520 + i * 160, U, t.OUT], [a + 980 + i * 160, Q]]; if (two) z = z.concat([[two, Q, t.IN], [two + 420, tiny(Object.assign({}, Q, { y: Q.y + 40 }))], [two + 520 + i * 160, U, t.OUT], [two + 980 + i * 160, Q]]); t.move(id, true, z); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(0); if (!mv) return; N.forEach(function (n, i) { t.move('g1b' + i, true, t.drop(P(i), 400 + (3 - i) * 260, 640, 120)); });
-        t.sway('g1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.4, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['g1p', 'g1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(0); if (!mv) return; var a = L(2, '@wrong', 0), Q = P(2); t.move('g1b2', true, [[0, Q], [a, Q, t.IO], [a + 300, P(2, 26, 40), t.IO], [a + 800, Q]]); },
-      3: function (mv) { rest(0); if (!mv) return; var a = L(3, '@writes', 100), b = Math.max(L(3, '@waits', 0) - 600, a + 2300); N.forEach(function (n, i) { again('g1b' + i, i, a, b); }); },
-      4: function (mv) { rest(0); if (!mv) return; var a = L(4, '@calls', 100); N.forEach(function (n, i) { again('g1b' + i, i, a); }); },
-      5: function (mv) { rest(1); if (!mv) return; var a = L(5, '@only', 100), Q = P(2), O = P(2, -190, 120); t.move('g1b2', true, [[0, Q], [a, Q, t.IO], [a + 640, O], [a + 760, O], [a + 761, tiny(O)]]); t.move('g1m', true, [[0, tiny(O)], [a + 760, tiny(O)], [a + 761, O, t.IO], [a + 1500, Q]]); },
-      6: function (mv) { rest(1); var Q = P(2), a = L(6, '@repair', 0); t.move('g1m', mv, [[0, Q], [a, Q, t.IO], [a + 320, P(2, 40, 50), t.IO], [a + 860, Q]]); }
-    } };
+    return { bare: 1, go: go, s: t.light() + sc.html + t.name(84, 86, ['Repair only', 'what failed'], ['Split the task,', 'and keep the rest'], { on: 5, wait: '@repair+500' }, '@idea', 104) + t.promise(92, 462, [['Split the task', '@split'], ['Repair only what failed', '@repair'], ['Take sums away from the model', '@sums']], 6) };
   };
 })();

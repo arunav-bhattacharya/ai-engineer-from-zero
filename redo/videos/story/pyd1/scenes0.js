@@ -1,4 +1,5 @@
-/* Step 1, the opening, in the studio look: the late fee is $0, and then it turns to $25. The tests stay green. The line of Python comes, and the line of Kotlin that looks like it. At the end the fee is $0 again. */
+/* Step 1, the opening in three parts: a customer in a cafe, the phone with a late fee that is wrong, and behind the scene two rows with the same value 0: the line of Python makes 25 of it, the line of Kotlin that looks like it keeps the 0.
+   At the title the line of Python gets its repair, and the 0 stays. k.d3 has the solid pieces of the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -20,20 +21,44 @@
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   var gone = function (p, a) { return [[0, p], [a, p], [a + 1, P(p, { s: .001 })], [a + 20, { o: 0 }]]; }, come = function (p, a) { return [[0, P(p, { o: 0 })], [a - 1, P(p, { o: 0 })], [a, P(p, { s: .9 }), t.OUT], [a + 260, p]]; };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE, gone: gone, come: come };
-  var WHO = { pose: 'phone', top: '#B98A5E', topD: '#9C7049', hair: '#2E2B33', cut: 'bob', skin: '#F0C9AE', skinD: '#DBAF92', pants: '#2A3350', pantsD: '#212940' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var sc, H = 196, V = [172, 382];
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, cx = x + 94, cw = 224, ex = x + w - 78, G = '#CFE8DF', R = '#F6D5CB';
+    // a value: a square with a number. a line of code: a box with one or two lines
+    var val = function (id, X, y, s, c, col) { return T.bar(id, X, y + 78, 62, 78, s, { fill: c, c: col, b: 2, z: 34, mid: 1 }); };
+    var band = function (n, name, code) {
+      var y = V[n];
+      return T.g('r' + n, T.svg(T.box(x, y, w, H, 15, '#F3F6FB', 1.3) + '<path d="M' + (x + 78) + ' ' + (y + 117) + 'H' + (ex - 2) + '" stroke="' + T.BLUE + '" stroke-width="5"/>') + T.row(x + 18, y + 14, 40, name, 25, { b: 1 }) + T.row(x + w - 178, y + 14, 40, 'The fee is 0', 21, { c: T.MUT, w: 160, al: 'right' }))
+        + val('a' + n, x + 16, y, '0', '#FFFFFF') + val('z' + n, x + 16, y, '0', '#C6D9F6')
+        + (n ? val('o1', ex, y, '0', G) : val('o0', ex, y, '25', R, T.CLAY) + val('n0', ex, y, '0', G))
+        + T.bar('k' + n, cx, y + 70, cw, 94, '', { fill: '#C6D9F6' }) + (n ? '' : T.bar('kb', cx, y + 70, cw, 94, '', { fill: R }) + T.bar('kg', cx, y + 70, cw, 94, '', { fill: G }))
+        + T.g('c' + n, T.row(cx, y + 70, 94, T.mono(code), 27, { b: 1, w: cw, al: 'center' })) + (n ? '' : T.g('cn', T.t(cx, y + 86, T.mono('25 if fee is None<br>else fee'), 20.5, { b: 1, w: cw, al: 'center', lh: 1.4 })));
+    };
+    return T.top('h0', '', 'All tests are green') + T.top('h1', '', 'One short line') + T.top('h2', '', 'Two lines look alike') + T.top('h3', '', 'Now the zero stays')
+      + band(0, 'Python', 'fee or 25') + band(1, 'Kotlin', 'fee ?: 25')
+      + T.g('ok', T.svg(T.box(x, 594, w, 60, 11, '#CFE8DF', 1.2) + T.tick(x + 30, 624, 13)) + T.row(x + 56, 594, 60, 'Approved in the review', 23))
+      + ['No error', 'All tests are green'].map(function (q, i) { var y = V[i]; return T.g('t' + i, T.svg(T.box(x, y, w, H, 15, '#CFE8DF', 1.3) + T.tick(x + w / 2, y + 70, 32)) + T.row(x + 20, y + 116, 50, q, 30, { b: 1, w: w - 40, al: 'center' })); }).join('');
+  };
+  // the page of the account: the bill, paid on time, and a late fee of 0 that turns to 25
+  var body = function (b, T) {
+    var x = b.x, y = b.y, w = b.w;
+    return T.t(x, y, 'Your account', 30, { b: 2 }) + T.line('b1', x, y + 52, w, 'Power bill', '$80.00') + T.line('b2', x, y + 108, w, 'Due', 'March 17') + T.line('b3', x, y + 164, w, 'Paid', 'On time', { ok: 1 }) + T.sum('f0', x, y + 226, w, 'Late fee', '$0.00') + T.sum('f1', x, y + 226, w, 'Late fee', '$25.00', { bad: 1 }) + T.mark('wr', x, y + 344, 'Wrong');
+  };
+  sc = k.scr({ id: 'a1', pair: 'cu1-cafe', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@twenty'], three: [3, '@program'], off: [6, '@reading'], panel: panel, field: false, ray: [1, '@you'], big: { x: 0 }, body: body });
+  sc.play('b3', { in: 1 }, [[1, '@on', {}, 300]]); sc.play('f0', { in: 1 }, [[1, '@late', {}, 300], [2, '@twenty', { o: 0 }, 140, 100]]); sc.play('f0v', { x: -10, o: 0 }, [[1, '@zero', { x: 0, o: 1 }, 260]]); sc.play('f1', { o: 0 }, [[2, '@twenty', { o: 1 }, 240, -50]]); sc.play('wr', { in: 1 }, [[2, '@dollars', {}, 300]]);
+  sc.play('h0', {}, [[4, '@one', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@one', { o: 1 }, 260, -170], [5, '@kotlin', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@kotlin', { o: 1 }, 260, -170], [7, '@different', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[7, '@different', { o: 1 }, 260, -170]]);
+  sc.play('t0', { in: 1 }, [[3, '@error', {}, 300], [4, '@one', { o: 0 }, 180]]); sc.play('t1', { in: 1 }, [[3, '@tests', {}, 300], [5, '@kotlin', { o: 0 }, 180, 200]]);
+  // the 0 goes through the line of code, and another value comes out
+  [[0, [4, '@python'], [4, '@made'], 'o0'], [1, [5, '@kotlin'], [5, '@looks'], 'o1']].forEach(function (q) {
+    var n = q[0], a = q[1], b = q[2];
+    ['r', 'k', 'c', 'a'].forEach(function (id) { sc.play(id + n, { in: 1 }, [[a[0], a[1], {}, 320, n ? 0 : 700]].concat(id === 'c' && !n ? [[7, '@different', { o: 0 }, 160]] : [])); });
+    sc.play('z' + n, { o: 0 }, [[b[0], b[1], { o: 1 }, 120], [b[0], b[1], { x: 150 }, 460, -120], [b[0], b[1], { o: 0 }, 60]]);
+    sc.play(q[3], { x: -120, o: 0 }, [[b[0], b[1], { o: 1 }, 60, -620], [b[0], b[1], { x: 0 }, 460, -640]].concat(n ? [] : [[7, '@different', { o: 0 }, 200]]));
+  });
+  sc.play('ok', { in: 1 }, [[4, '@approved', {}, 320]]);
+  sc.fade('kb', 0, [[4, '@made', 1, 300, -700], [7, '@different', 0, 200]]); sc.fade('kg', 0, [[7, '@different', 1, 300]]);
+  sc.play('cn', { o: 0 }, [[7, '@different', { o: 1 }, 260, -170]]); sc.play('n0', { o: 0 }, [[7, '@different', { o: 1 }, 300, -400]]);
   S[1] = function () {
-    var B = { x: 830, y: 370, ry: -18, rx: 8 }, s = t.light(), tr = {}, on = function (x, y, z, m) { return P(t.on(B, { x: x, y: y, z: z || 0 }), m); }, H0 = function () { return [[0, { o: 0 }]]; };
-    s += t.person('k3p', WHO, { on: 0, off: 6 }, HERE) + t.person('k3q', Object.assign({}, WHO, { mood: 'sad' }), { on: 2, off: 6, wait: '@twenty' }, HERE) + t.tag(92, 604, 'Customer', '', { on: 1, off: 6, wait: '@pay' });
-    s += t.scene(grp('k3all', t.caustic('k3f', 660, 90) + blk('k3a', 440, 92, 70, t.BLOCK.mint, txt(0, 0, 34, 'Late fee: $0', '#17382A', 700), 20) + blk('k3b', 440, 92, 70, t.KIND.hot, txt(0, 0, 34, 'Late fee: $25', '#fff', 700), 20) + blk('k3c', 440, 92, 70, t.BLOCK.mint, txt(0, 0, 34, 'Late fee: $0', '#17382A', 700), 20)
-      + blk('k3t', 440, 74, 60, t.BLOCK.mint, txt(0, 0, 29, 'All tests: green', '#17382A', 700), 18) + blk('k3y', 440, 84, 66, t.BLOCK.violet, txt(-96, 0, 27, 'Python', '#5B4B80', 650) + txt(76, 0, 32, 'fee or 25', '#2C2440', 750), 19) + blk('k3k', 440, 84, 66, t.BLOCK.sky, txt(-96, 0, 27, 'Kotlin', '#4A6491', 650) + txt(76, 0, 32, 'fee ?: 25', '#17233F', 750), 19)), { on: 0 }, 'k3cam');
-    s += t.name(84, 60, ['Reading', 'Python'], ['With the eyes of', 'a Kotlin developer'], { on: 6, wait: '@reading' }, '@eyes', 112) + t.promise(92, 446, [['What is the same', '@same'], ['Which few things are different', '@different'], ['How to find such a line', '@find']], 7);
-    var F = on(0, -146, 0), TE = on(0, -46, 0), PY = on(0, 52, 0), KO = on(0, 154, 0);
-    tr.k3all = { 0: function () { return [[0, { x: 40, z: -120 }]]; }, 1: function () { return [[0, { x: 40, z: -120 }, t.OUT], [1500, {}]]; }, 6: function () { return [[0, {}], [300, {}, t.IO], [1400, { x: 130, y: 20, s: .92 }]]; } };
-    tr.k3f = { 0: function () { return [[0, { x: 836, y: 610, z: -200, s: 1 }]]; } };
-    tr.k3a = { 0: H0, 1: function () { return t.drop(F, L(1, '@fee', 0) - 500, 700, 260); }, 2: function () { return gone(F, L(2, '@twenty', 0)); } };
-    tr.k3b = { 0: H0, 2: function () { var a = L(2, '@twenty', 0); return [[0, P(F, { o: 0 })], [a - 1, P(F, { o: 0 })], [a, P(F, { rz: -4, z: 50 }), t.OUT], [a + 150, P(F, { rz: 4, z: 40 })], [a + 300, P(F, { rz: -2, z: 20 })], [a + 460, F]]; }, 7: function () { return gone(F, L(7, '@find', 0)); } };
-    tr.k3c = { 0: H0, 7: function () { return come(F, L(7, '@find', 0)); } };
-    tr.k3t = { 0: H0, 3: function () { return t.slide(TE, L(3, '@tests', 0) - 200, 660, 280); } }; tr.k3y = { 0: H0, 4: function () { return t.slide(PY, L(4, '@python', 0) - 200, 660, 280); } }; tr.k3k = { 0: H0, 5: function () { return t.slide(KO, L(5, '@kotlin', 0), 660, 280); } };
-    return { s: s, bare: 1, go: play(tr, 7, { 1: function (mv) { if (!mv) return; t.sway('k3cam', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['k3p', 'k3q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } }) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Reading', 'Python'], ['With the eyes of', 'a Kotlin developer'], { on: 6, wait: '@reading+300' }, '@eyes', 104) + t.promise(92, 462, [['What is the same', '@same'], ['Which few things are different', '@different'], ['How to find such a line', '@find']], 7) };
   };
 })();
