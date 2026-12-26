@@ -1,301 +1,265 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.677
-Victor writes a small Python script that calls a payments service.
+00:00:00.800 --> 00:00:04.307
+Nina gets a small Python script from her teammate, and she starts it.
 
-00:00:05.377 --> 00:00:06.990
-On his Mac, it runs.
+00:00:05.007 --> 00:00:07.925
+It stops at the first line, because a library is missing.
 
-00:00:07.690 --> 00:00:08.948
-He sends it to a teammate.
+00:00:08.625 --> 00:00:11.907
+On the Mac of her teammate Victor, the same script runs.
 
-00:00:09.648 --> 00:00:13.245
-The teammate starts the same script, and it stops at the first import.
+00:00:12.607 --> 00:00:16.382
+The code is the same, so the cause is not in the code.
 
-00:00:13.945 --> 00:00:16.323
-An import is the line that loads a library.
+00:00:17.082 --> 00:00:20.748
+Victor installed one library by hand, and no file says so.
 
-00:00:17.023 --> 00:00:19.162
-Python says that this library does not exist.
+00:00:21.448 --> 00:00:27.343
+A uv project repairs this. One tool, uv, writes down each library that the script needs.
 
-00:00:19.862 --> 00:00:21.996
-The code is the same on both machines.
+00:00:28.043 --> 00:00:32.614
+In this video, you see how to start a project, share it, and test it on two Macs.
 
-00:00:24.196 --> 00:00:27.803
-So what does the other Mac lack, and how does a project carry it along?
+00:00:34.814 --> 00:00:38.028
+Look at the terminal of Nina, and read the last line first.
 
-00:00:28.503 --> 00:00:29.853
-Keep that question in mind.
+00:00:38.728 --> 00:00:44.608
+It says: no module named httpx. This is a library that sends web requests.
 
-00:00:30.553 --> 00:00:33.539
-Victor installed the library by hand, with one command.
+00:00:45.308 --> 00:00:48.276
+The script calls a payments service, so it needs this library.
 
-00:00:34.239 --> 00:00:37.376
-No file recorded that step, so the teammate cannot know.
+00:00:48.976 --> 00:00:53.480
+Some weeks ago, Victor typed one command, pip install, and then he forgot it.
 
-00:00:38.076 --> 00:00:39.837
-On the JVM, this is rare.
+00:00:54.180 --> 00:00:59.101
+In Java and Kotlin this is rare, because Gradle reads all libraries from a build file.
 
-00:00:40.537 --> 00:00:44.857
-Gradle reads a build file, it gets the libraries, and it picks the right Java version.
+00:00:59.801 --> 00:01:02.968
+Python needs such a file too, and a tool that uses it.
 
-00:00:45.557 --> 00:00:48.471
-In older Python projects, several tools share this work.
+00:01:05.168 --> 00:01:08.185
+Victor tells his sister on the phone how he bakes a cake.
 
-00:00:49.171 --> 00:00:50.960
-One forgotten step gives a different set.
+00:01:08.885 --> 00:01:14.251
+She bakes it at home, and it stays flat, because he forgot one thing: the baking powder.
 
-00:00:53.160 --> 00:00:55.078
-Victor knows this from his kitchen.
+00:01:14.951 --> 00:01:20.204
+So he sends her two papers: a shopping list, and the receipt with the exact brands.
 
-00:00:55.778 --> 00:01:00.076
-He bakes a cake, and he tells his sister on the phone how he made it.
+00:01:20.904 --> 00:01:25.092
+She buys the same things for her own cupboard, and the next cake is right.
 
-00:01:00.776 --> 00:01:03.894
-She bakes the same cake at home, and it stays flat.
+00:01:27.292 --> 00:01:29.854
+A Python project has the same three things.
 
-00:01:04.594 --> 00:01:07.490
-Victor forgot the baking powder, which he bought last week.
+00:01:30.554 --> 00:01:34.900
+The shopping list is the project file. It names each library that you need.
 
-00:01:08.190 --> 00:01:10.881
-He used it, but he wrote it on no list.
+00:01:35.600 --> 00:01:39.921
+The receipt is the lock file. It has the exact version of each library.
 
-00:01:13.081 --> 00:01:17.008
-This course uses one tool for all of it, with the name U v.
+00:01:40.621 --> 00:01:44.970
+The cupboard is the virtual environment: a folder with the libraries for this project alone.
 
-00:01:17.708 --> 00:01:21.338
-It creates the project, it adds libraries, and it runs your code.
+00:01:45.670 --> 00:01:50.916
+One thing is different: this folder also has its own Python. A real cupboard has no oven in it.
 
-00:01:22.038 --> 00:01:23.594
-It also prepares the environment.
+00:01:53.116 --> 00:01:59.653
+The tool uv makes all three. First, uv init starts a project, and it notes the Python version.
 
-00:01:24.294 --> 00:01:26.592
-So you never install a library by hand.
+00:02:00.353 --> 00:02:05.371
+Then Victor types: uv add httpx. Three places change.
 
-00:01:27.292 --> 00:01:30.263
-If no file records a library, your project does not have it.
+00:02:06.071 --> 00:02:10.690
+First, the project file gets one line, with the library and the lowest version that is allowed.
 
-00:01:32.463 --> 00:01:34.089
-Victor repairs his project.
-
-00:01:34.789 --> 00:01:37.842
-He adds the library with U v, and three places change.
-
-00:01:38.542 --> 00:01:40.785
-First, the project file gets one line.
-
-00:01:41.485 --> 00:01:44.958
-It says which library the project needs, and the lowest version that is good.
-
-00:01:45.658 --> 00:01:48.236
+00:02:11.390 --> 00:02:13.866
 Second, the lock file gets the exact version.
 
-00:01:48.936 --> 00:01:51.433
-It also gets the versions of all the libraries behind it.
+00:02:14.566 --> 00:02:19.229
+This library needs other libraries too. In our run, the lock file got six more.
 
-00:01:52.133 --> 00:01:54.778
-Third, the library itself goes into a folder.
+00:02:19.929 --> 00:02:22.954
+Third, uv puts all of them into the folder of this project.
 
-00:01:55.478 --> 00:01:58.891
-This folder is the virtual environment, and it belongs to this project alone.
+00:02:25.154 --> 00:02:27.777
+Make a guess: which of the three go into git?
 
-00:02:01.091 --> 00:02:02.897
-Pause, and make a guess.
+00:02:28.477 --> 00:02:33.859
+The two files go in. The folder does not, because uv can build it again at any time.
 
-00:02:05.897 --> 00:02:07.639
-Which of these three go into git?
+00:02:34.559 --> 00:02:38.082
+Nina pulls the change, and she types: uv sync.
 
-00:02:08.339 --> 00:02:10.791
-The two files go in, and the folder never does.
+00:02:38.782 --> 00:02:43.245
+The tool reads the lock file, and it installs exactly the same versions on her Mac.
 
-00:02:11.491 --> 00:02:14.328
-The teammate gets the files and runs one sync command.
+00:02:43.945 --> 00:02:46.513
+She starts the script, and now it runs.
 
-00:02:15.028 --> 00:02:18.485
-U v builds the folder again, with exactly the same versions.
+00:02:47.213 --> 00:02:50.622
+The build server does the same, so all machines have the same libraries.
 
-00:02:19.185 --> 00:02:21.243
-Now the script starts on both machines.
+00:02:52.822 --> 00:02:56.554
+One more habit is important: start each command with uv run.
 
-00:02:21.943 --> 00:02:26.030
-Share the project file and the lock file, and let the tool build the rest.
+00:02:57.254 --> 00:03:00.704
+Then your code gets the Python of the project, with its libraries.
 
-00:02:28.230 --> 00:02:30.532
-Now Victor sends his sister two papers.
+00:03:01.404 --> 00:03:07.020
+A Mac also has a Python of its own. Its command is python three, without uv run.
 
-00:02:31.232 --> 00:02:34.790
-The first is the shopping list, with each thing that the cake needs.
+00:03:07.720 --> 00:03:11.730
+But this one does not know your project, so the same script fails again.
 
-00:02:35.490 --> 00:02:39.206
-The second is the receipt from the shop, with the exact brand and size.
+00:03:12.430 --> 00:03:15.523
+So if an import fails, look at the start of your command first.
 
-00:02:39.906 --> 00:02:42.235
-He does not send his full cupboard by post.
+00:03:17.723 --> 00:03:22.601
+How does an import find these libraries? Python looks through a list of folders.
 
-00:02:42.935 --> 00:02:46.571
-She buys the same things, and she fills her own cupboard.
+00:03:23.301 --> 00:03:27.553
+The folder of your script comes first, and the libraries of the project come later.
 
-00:02:47.271 --> 00:02:50.745
-The list is the project file, and the receipt is the lock file.
+00:03:28.253 --> 00:03:33.843
+This order has a trap. Suppose that you save some notes in a file with the name json.
 
-00:02:51.445 --> 00:02:53.120
-The cupboard is the virtual environment.
+00:03:34.543 --> 00:03:38.388
+Your next import of json finds your notes, and not the real library.
 
-00:02:55.320 --> 00:02:58.004
-But how does an import find the library?
+00:03:39.088 --> 00:03:43.838
+The error is hard to read: the module json has no function with the name loads.
 
-00:02:58.704 --> 00:03:02.454
-Python has a list of folders, and it looks through them in order.
+00:03:44.538 --> 00:03:46.755
+So never give your file the name of a library.
 
-00:03:03.154 --> 00:03:05.213
-It works like a Java class path.
+00:03:48.955 --> 00:03:54.143
+Now a large difference from Kotlin. There, an import only gives you a name.
 
-00:03:05.913 --> 00:03:07.675
-The folder of the script comes first.
+00:03:54.843 --> 00:03:58.728
+In Python, the first import runs the file, from top to bottom.
 
-00:03:08.375 --> 00:03:10.781
-The libraries of the project come after it.
+00:03:59.428 --> 00:04:03.217
+Look at a small example. This file has a function for a late fee.
 
-00:03:11.481 --> 00:03:12.883
-This order has a trap.
+00:04:03.917 --> 00:04:07.690
+At its end, Victor prints a quick check, to see if the function works.
 
-00:03:13.583 --> 00:03:16.402
-Suppose that your own file has the name of a library.
+00:04:08.390 --> 00:04:13.409
+Another file imports the function, and the quick check runs too. Nobody asked for it.
 
-00:03:17.102 --> 00:03:19.637
-Your file comes first, so it hides the real one.
+00:04:14.109 --> 00:04:18.002
+Here it is only a print. But think of a payment in the place of this line.
 
-00:03:21.837 --> 00:03:26.758
-In Python, each file is a module, and a folder of modules is a package.
+00:04:20.202 --> 00:04:25.342
+One line repairs this. Look at the new line in the file: it is an if.
 
-00:03:27.458 --> 00:03:30.521
-Kotlin has a package line at the top of a file.
+00:04:26.042 --> 00:04:30.732
+Python gives each file a name, and the file that you start gets the name main.
 
-00:03:31.221 --> 00:03:34.924
-Python does not have it, because the path of the folder is the name.
+00:04:31.432 --> 00:04:35.597
+Victor starts the file himself: the line is true, and the check runs.
 
-00:03:35.624 --> 00:03:38.593
-Never give your file the name of a library that you use.
+00:04:36.297 --> 00:04:40.320
+Another file imports it: the line is false, and the check stays quiet.
 
-00:03:40.793 --> 00:03:42.913
-Now comes a large difference from Kotlin.
+00:04:41.020 --> 00:04:45.278
+This line is called the main guard. It does the job of the main function in Kotlin.
 
-00:03:43.613 --> 00:03:47.032
-In Kotlin, an import only tells the compiler about names.
+00:04:47.478 --> 00:04:52.799
+On two Macs, the address of the service can be different. So it does not go into the code.
 
-00:03:47.732 --> 00:03:51.886
-In Python, an import runs the file, from top to bottom, the first time.
+00:04:53.499 --> 00:04:58.626
+It goes into an environment variable: a named text that the shell gives to your program.
 
-00:03:52.586 --> 00:03:56.401
-Victor has a file with the fee function, and at its end he prints a quick check.
+00:04:59.326 --> 00:05:04.342
+Some settings are optional. With no timeout, the code takes the default, five seconds.
 
-00:03:57.101 --> 00:03:59.086
-Then another file imports the function.
+00:05:05.042 --> 00:05:09.378
+Some settings are required. With no region, the program stops at once and names it.
 
-00:03:59.786 --> 00:04:02.367
-The quick check runs too, and nobody asked for it.
+00:05:10.078 --> 00:05:14.317
+This is better than a guess, because a wrong guess fails later, far from the cause.
 
-00:04:04.567 --> 00:04:06.362
-Python has a guard for this.
+00:05:15.017 --> 00:05:18.286
+And a secret key never goes into a file of the project.
 
-00:04:07.062 --> 00:04:09.321
-It is a condition on the name of the module.
+00:05:20.486 --> 00:05:25.863
+How does Victor know that the code is right on the other Mac too? Both run the same tests.
 
-00:04:10.021 --> 00:04:14.703
-When Victor starts the file himself, the condition is true, and the check runs.
+00:05:26.563 --> 00:05:31.610
+The tool for this is pytest. A test is a plain function, and its name starts with test.
 
-00:04:15.403 --> 00:04:19.726
-When another file imports it, the condition is false, and the check stays quiet.
+00:05:32.310 --> 00:05:38.059
+The word assert says what must be true, for example: the late fee is never more than twenty-five.
 
-00:04:20.426 --> 00:04:22.951
-The guard takes the place of the main function in Kotlin.
+00:05:38.759 --> 00:05:44.081
+When it is not true, the report shows both sides: the real value and the expected one.
 
-00:04:23.651 --> 00:04:26.115
-Put code that starts things under the main guard.
+00:05:44.781 --> 00:05:49.177
+Now both have the same code, the same versions and the same six green tests.
 
-00:04:28.315 --> 00:04:31.698
-The address of the service and the timeout differ between the two machines.
+00:05:51.377 --> 00:05:54.875
+What do you start with at work? Ask three questions.
 
-00:04:32.398 --> 00:04:34.731
-So these values do not belong in the code.
+00:05:55.575 --> 00:06:00.812
+Does another person or a server run this code? Then make a project with uv init.
 
-00:04:35.431 --> 00:04:39.198
-They live in environment variables, as in many Quarkus services.
+00:06:01.512 --> 00:06:06.831
+Is it one small file, only for you? Then a comment at the top can name the libraries.
 
-00:04:39.898 --> 00:04:41.583
-Victor has two ways to read them.
+00:06:07.531 --> 00:06:12.101
+Do you need a tool only one time, such as a formatter? Then use uvx for it.
 
-00:04:42.283 --> 00:04:46.130
-An optional setting has a default, so the program can start without it.
+00:06:12.801 --> 00:06:14.130
+It leaves nothing in your project.
 
-00:04:46.830 --> 00:04:48.539
-A required setting has no default.
+00:06:16.330 --> 00:06:17.883
+Now some dos and don'ts.
 
-00:04:49.239 --> 00:04:52.694
-Without it, the program stops at once, and it names the variable.
+00:06:18.583 --> 00:06:21.370
+Do add each library with uv add.
 
-00:04:53.394 --> 00:04:57.022
-A program that starts with a guessed value fails later, far from the cause.
+00:06:22.070 --> 00:06:25.094
+Do put both files into git in one commit.
 
-00:04:59.222 --> 00:05:02.130
-A small file can hold settings that are safe to read aloud.
+00:06:25.794 --> 00:06:28.750
+Do set the Python version when you start a project.
 
-00:05:02.830 --> 00:05:05.180
-A secret key does not go into that file.
+00:06:29.450 --> 00:06:32.584
+Do put code that starts things under the main guard.
 
-00:05:05.880 --> 00:05:08.882
-In this course, a key stays in one terminal session.
+00:06:33.284 --> 00:06:35.297
+Do not install a library by hand.
 
-00:05:09.582 --> 00:05:12.888
-Without a required setting, the program must stop at once.
+00:06:35.997 --> 00:06:38.561
+Do not put the folder with the libraries into git.
 
-00:05:15.088 --> 00:05:18.684
-How does Victor know that the code also works on the other Mac?
+00:06:39.261 --> 00:06:41.254
+Do not name your file like a library.
 
-00:05:19.384 --> 00:05:23.760
-Both of them run the same tests, with the same versions from the lock file.
+00:06:41.954 --> 00:06:44.152
+And do not give a required setting a default.
 
-00:05:24.460 --> 00:05:28.854
-A Python test is a plain function, and its name starts with the word test.
+00:06:46.352 --> 00:06:48.101
+Look at the whole path one more time.
 
-00:05:29.554 --> 00:05:32.201
-You write the word assert, and then what must be true.
+00:06:48.801 --> 00:06:52.450
+Victor adds a library, and uv writes it into two files.
 
-00:05:32.901 --> 00:05:37.630
-When it fails, the test tool shows both sides, the real value and the expected one.
+00:06:53.150 --> 00:06:57.668
+The files go into git, and Nina builds the same folder with one command.
 
-00:05:39.830 --> 00:05:42.842
-On the page, six small tests check the fee.
+00:06:58.368 --> 00:07:02.214
+Both start the script with uv run, and both run the same tests.
 
-00:05:43.542 --> 00:05:46.892
-Change one expected value on purpose, and read the report.
+00:07:02.914 --> 00:07:06.952
+Now it is your turn. Start a new project, and add one library.
 
-00:05:47.592 --> 00:05:51.235
-Keep your tests fast, and give them a fake in place of the real service.
+00:07:07.652 --> 00:07:12.552
+Read the two files. Then delete the folder with the libraries, and type uv sync.
 
-00:05:51.935 --> 00:05:55.452
-The same tests with the same versions give the same answer on each machine.
-
-00:05:57.652 --> 00:05:58.870
-What did the other Mac lack?
-
-00:05:59.570 --> 00:06:01.932
-One library, and a file that says so.
-
-00:06:02.632 --> 00:06:04.797
-Let U v add each library.
-
-00:06:05.497 --> 00:06:09.705
-Put the project file and the lock file into git, and never the environment folder.
-
-00:06:10.405 --> 00:06:12.744
-Protect code that starts things with the main guard.
-
-00:06:13.444 --> 00:06:16.054
-And let a missing setting stop the program early.
-
-00:06:18.254 --> 00:06:21.210
-Now go to the page, and start a new project from nothing.
-
-00:06:21.910 --> 00:06:24.601
-Add one library, and read the two files.
+00:07:13.252 --> 00:07:14.885
+In a moment, all of them are back.

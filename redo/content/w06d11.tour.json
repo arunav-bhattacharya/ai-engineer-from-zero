@@ -6,13 +6,13 @@
    "title": "The upload does not wait",
    "beats": [
     {
-     "text": "Olivia uploads a help page, and the site makes her wait for a slow model."
+     "text": "At first, the editor waits until the model has read the page."
     },
     {
-     "text": "So the site now saves the page, puts a job in a queue, and lets her go."
+     "text": "Now the site keeps the file and a job, and says at once: saved."
     },
     {
-     "text": "A worker takes the job later, and fills the search index."
+     "text": "A worker comes later and puts the pieces into the index."
     }
    ],
    "rule": [
@@ -25,15 +25,14 @@
    "title": "One job, one worker",
    "beats": [
     {
-     "text": "Two workers look at the queue at the same moment, and both take job 1.",
-     "say": "Two workers look at the queue at the same moment, and both take job one."
+     "text": "Both workers see job one at the same time."
     },
     {
-     "text": "In our test, 169 of 200 jobs ran more than one time.",
-     "say": "In our test, one hundred and sixty-nine of two hundred jobs ran more than one time."
+     "text": "In our test, 169 of 200 jobs ran again.",
+     "say": "In our test, one hundred sixty-nine of two hundred jobs ran again."
     },
     {
-     "text": "So a worker now locks its job, and the other worker takes the next one."
+     "text": "With a lock on each job, the second worker goes on to job two."
     }
    ],
    "rule": [
@@ -46,13 +45,13 @@
    "title": "The same job comes twice",
    "beats": [
     {
-     "text": "One worker saves three chunks, and it stops before it deletes the job."
+     "text": "Worker one writes three pieces, and stops before the job is gone."
     },
     {
-     "text": "The job comes back, the second worker runs it again, and now the index has six chunks."
+     "text": "Worker two gets the job again, and a plain insert makes six pieces."
     },
     {
-     "text": "With a fixed name for each chunk, the second run replaces them, and three stay three."
+     "text": "With the same names, the new rows take the place of the old ones."
     }
    ],
    "rule": [
@@ -65,13 +64,13 @@
    "title": "Retry, then move it away",
    "beats": [
     {
-     "text": "Then a broken page arrives, and the worker cannot read it."
+     "text": "The worker cannot read a broken page."
     },
     {
-     "text": "The worker waits longer after each try, and other pages go in between."
+     "text": "It waits a bit longer after each try, and other pages go in."
     },
     {
-     "text": "After three tries, the job goes to a place for dead jobs, with its error."
+     "text": "After three tries, the job lies in the box for dead jobs."
     }
    ],
    "rule": [
@@ -84,14 +83,14 @@
    "title": "Near copies in the search",
    "beats": [
     {
-     "text": "Olivia uploads the same page for four brands, and the copies fill the top of the search."
+     "text": "The same page for four brands fills the top of the index."
     },
     {
-     "text": "So the worker finds each near copy, and it saves only a link."
+     "text": "The worker keeps one vector, and links for the near copies."
     },
     {
-     "text": "It also compares the numbers, so a fee of $25 and a fee of $30 both stay.",
-     "say": "It also compares the numbers, so a fee of twenty-five dollars and one of thirty both stay."
+     "text": "A page with $25 is not a copy of a page with $30, so it stays.",
+     "say": "A page with twenty-five dollars is not a copy of a page with thirty dollars, so it stays."
     }
    ],
    "rule": [
@@ -104,20 +103,57 @@
    "title": "The same parts in the cloud",
    "beats": [
     {
-     "text": "In the cloud, the queue can be SQS, and the worker can be Lambda.",
-     "say": "In the cloud, the queue can be S Q S, and the worker can be Lambda."
+     "text": "In the cloud, SQS is the queue, and Lambda is the worker."
     },
     {
-     "text": "A Kafka partition has only one position, so one bad record stops the rest."
+     "text": "In a Kafka partition, all records wait behind a bad one."
     },
     {
-     "text": "Your code moves the bad record away, and then the page of Olivia goes in."
+     "text": "The consumer writes the bad record to another topic, and moves on."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
     "A queue takes out one job. A partition moves one position."
+   ]
+  },
+  {
+   "title": "When a queue helps",
+   "beats": [
+    {
+     "text": "One small file needs no queue, because it is ready at once."
+    },
+    {
+     "text": "Many large files wait in the queue, and the editor can go."
+    },
+    {
+     "text": "The page comes into the search some time later, and the site must say this."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Tell the user when the page is in the search."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "The job has only the name and the version of the file."
+    },
+    {
+     "text": "The worker calls the model first, and writes all pieces in one step at the end."
+    },
+    {
+     "text": "So a search sees the old page or the new page, and never a mix."
+    }
+   ],
+   "rule": [
+    "next",
+    "Start here",
+    "Stop one of your own background jobs in the middle, run it again, and count the rows."
    ]
   }
  ]

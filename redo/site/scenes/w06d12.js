@@ -1,5 +1,5 @@
-/* w06d12 · Graph search and graph memory in Postgres: the stage is the map of the page. Six steps, with the names and the order
-   of the six parts (content/w06d12.tour.json). Daniel -(-V)-> Help bot -(U)-> the notes; Help bot -(-U)-> the board.
+/* w06d12 · Graph search and graph memory in Postgres: the stage is the map of the page. Seven steps, with the names and the order
+   of the seven parts (content/w06d12.tour.json). Daniel -(-V)-> Help bot -(U)-> the notes; Help bot -(-U)-> the board.
    The board is the main thing: first the five notes that the search found, then the graph with one magnet for each name and one
    line for each link. The board, the magnets and the lines come from the old scene of this lesson. */
 (function () {
@@ -15,12 +15,12 @@
     phone: { viewBox: [-180, -206, 360, 400], board: [0, -104], app: [0, 20], cust: [-124, 82], src: [118, 79], bname: [-112, -40], note: [112, -160],
       ask: [-106, 4, 104, 'bl'], bot: [0, 136, 110, 'tl'], wire: [[35, 16.5], [127, -29.5], [82, -52]] }
   };
-  var STEPS = ['Two facts, one search', 'Names and links', 'Find the start, then follow', 'Too many links', 'Facts that change', 'Where the links come from']
+  var STEPS = ['Two facts, one search', 'Names and links', 'Find the start, then follow', 'Too many links', 'Facts that change', 'Where the links come from', 'When a graph is worth it, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['ca'], ['as', 'ab'], ['ca']], [['ab'], ['as', 'ab'], ['as', 'ab']], [['ca'], ['as'], ['ab', 'ca']], [['ab'], ['ab'], ['ab']], [['as'], ['ab'], ['ca', 'ab']], [['as'], ['ab'], ['ab', 'ca']]];
-  var HI = [['cust', 'src', ''], ['', 'src', 'src'], ['cust', 'src', ''], ['', '', ''], ['src', '', 'cust'], ['src', 'app', 'cust']];
-  var SRC = ['106 notes', '106 notes', '106 notes', '106 notes', 'A new note', 'Model'];
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var HOT = [[['ca'], ['as', 'ab'], ['ca']], [['ab'], ['as', 'ab'], ['as', 'ab']], [['ca'], ['as'], ['ab', 'ca']], [['ab'], ['ab'], ['ab']], [['as'], ['ab'], ['ca', 'ab']], [['as'], ['ab'], ['ab', 'ca']], [['as'], ['ab'], ['ab']]];
+  var HI = [['cust', 'src', ''], ['', 'src', 'src'], ['cust', 'src', ''], ['', '', ''], ['src', '', 'cust'], ['src', 'app', 'cust'], ['src', '', 'app']];
+  var SRC = ['106 notes', '106 notes', '106 notes', '106 notes', 'A new note', 'Model', '30 questions'];
 
   function Board(x, y) { return prism(x, y, R + 6, R + 6, 9, WOOD, { sdy: 5, sw: 1.6 }) + '<path d="' + quad(x, y, R, R) + '" fill="#fdfcf9" stroke="' + INK + '" stroke-opacity=".5" stroke-width="1.1"/>'; }
   var HEAD = { payee: '#f3b47f', network: '#a9c5e8', bank: '#cbbae6', person: '#fdfaf5', hub: '#efb041', bad: '#e5534b' };
@@ -113,15 +113,23 @@
       if (now(1)) go('ab', 'msg');
       if (now(2)) go('ca', 'back', { back: true });
     }
+    if (s === 6) {
+      if (at(1)) [[-36, -40], [-36, 0], [-36, 40]].forEach(function (c) { var q = Q(bx, by, c[0], c[1]); base += Card(q[0], q[1], '#dff0de', now(1)); });
+      if (at(2)) { var u = Q(bx, by, 28, -26), v = Q(bx, by, 28, 26); base += Card(u[0], u[1], '#f8dcc0', true) + Card(v[0], v[1], '#f8dcc0', true); lines += Line({ x: u[0], y: u[1] }, { x: v[0], y: v[1] }, 'on', 'uv'); }
+      if (now(0)) { tag(O.src.x, G.under(O.src) + 23, 'from the log', 'violet', 0); go('as', 'msg', { back: true }); }
+      if (at(1)) tag(F.note[0], F.note[1], b < 2 ? 'one text: the search' : phone ? 'two texts: links' : 'two texts: build links', b < 2 ? 'mint' : 'violet', b);
+      if (now(1)) go('ab', 'msg');
+      if (now(2)) { go('ab', 'msg'); go('uv', 'msg', { delay: 1000 }); }
+    }
     pins.sort(function (p, q) { return p.y - q.y; });
     var o = O.src, so = { x: o.x, y: o.y, highlight: hi.src };
     var ents = pins.map(Pin).join('') + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
       (s === 5 ? D.Model(Object.assign(so, { mat: b === 0 ? 'orange' : 'blue' })) : D.Docs(so)) +
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'curly', hair: '#3B2A20', shirt: '#4F8088', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.cust });
-    over += P({ x: F.bname[0], y: F.bname[1], text: s === 0 ? 'Found notes' : 'The graph', tone: 'plain' }) +
+    over += P({ x: F.bname[0], y: F.bname[1], text: s === 0 ? 'Found notes' : s === 6 ? 'The questions' : 'The graph', tone: 'plain' }) +
       P({ x: O.app.x, y: G.under(O.app), text: 'Help bot', tone: hi.app ? 'mint' : 'plain' }) + P({ x: O.cust.x, y: G.under(O.cust), text: 'Daniel', tone: hi.cust ? 'mint' : 'plain' }) + P({ x: o.x, y: G.under(o), text: SRC[s], tone: hi.src ? 'mint' : 'plain' });
     return { floor: base, links: links + lines + '<path d="' + quad(bx, by, R + 6, R + 6) + '" fill="none" stroke="none"/>', ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Daniel asks which bank gets his payment. The search gives the help bot five notes, and the note with the right bank is not one of them.', 'A board holds one place for each name. A line goes from Orchard Water to ClearPath, and a second line from ClearPath to Cedar Bank.', 'The search finds the start, Orchard Water. Then the help bot follows two lines on the board to Cedar Bank.', 'The board shows twelve people with lines between them. One shared device in the middle has a line to each of them.', 'Orchard Water has an old line to ClearPath with an end, and a new line to TrustWire. A question about October still ends at Cedar Bank.', 'A model writes the lines from the notes. The help bot compares each name, and then the path is complete.'][s] };
+      ['Daniel asks which bank gets his payment. The search gives the help bot five notes, and the note with the right bank is not one of them.', 'A board holds one place for each name. A line goes from Orchard Water to ClearPath, and a second line from ClearPath to Cedar Bank.', 'The search finds the start, Orchard Water. Then the help bot follows two lines on the board to Cedar Bank.', 'The board shows twelve people with lines between them. One shared device in the middle has a line to each of them.', 'Orchard Water has an old line to ClearPath with an end, and a new line to TrustWire. A question about October still ends at Cedar Bank.', 'A model writes the lines from the notes. The help bot compares each name, and then the path is complete.', 'Tom sorts thirty real questions. If the answer is in one text, the search is enough. Many questions need two texts, so he builds links for these facts.'][s] };
   }
   window.LESSON_STAGE = { id: 'w06d12', title: 'Graph search and graph memory in Postgres', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['notes', '#efb041', 1], ['too many paths', '#e5534b', 1]],

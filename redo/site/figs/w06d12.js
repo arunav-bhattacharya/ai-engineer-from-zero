@@ -3,13 +3,6 @@
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
-  /* hops · flow. Claim: the second fact does not name the payee. Reason: the search moves forward from the question to the answer, in two steps (question 5). The accent is the network, which joins the two notes. */
-  function hops(phone) {
-    return K.flow(phone, [
-      { t: 'Orchard Water', s: 'in the question', m: 'peach' }, { t: 'ClearPath', s: 'in both notes', m: 'accent' }, { t: 'Cedar Bank', s: 'the answer', m: 'lilac' }
-    ], ['note 1', 'note 2'], 'A path with two steps. Note 1 goes from Orchard Water, the name in the question, to ClearPath. Note 2 goes from ClearPath to Cedar Bank, the answer. Only ClearPath is in both notes. Note 2 does not name Orchard Water.');
-  }
-
   /* link · anatomy. Claim: each link keeps its source and its dates. Reason: one row and its parts (question 2). The accent is the source note. */
   function link(phone) {
     return K.anatomy(phone, [
@@ -19,37 +12,5 @@
     ], 'One row of the links table with its parts. The fact: the source entity Orchard Water, the type PAID_THROUGH, and the target entity ClearPath. The proof: note 50, the text that says it. The time: the first day, and an empty last day, because the link is still true.');
   }
 
-  /* hub · chart. Claim: one hub turns 35 paths into 14,030. Reason: the reader compares three numbers (question 1), in order of size. The accent is the walk with the hub. */
-  function hub(phone) {
-    return K.rows(phone, 'PATHS IN A WALK WITH 3 HOPS', [['one hub', '14,030', 1, true], [phone ? 'one hub, 10 links a step' : 'one hub, at most 10 links for each step', '117', 117 / 14030], ['no hub', '35', 35 / 14030]],
-      'Three bars with the number of paths in a walk with 3 hops. With one hub: 14,030. With one hub and at most 10 links for each step: 117. With no hub: 35.');
-  }
-
-  /* dates · compare. Claim: the old link ends on the day that the new one starts. Reason: the same links before and after one change (question 3). The accent is the new link. */
-  function dates(phone) {
-    function panel(cap, rows, foot, tone) {
-      return { cap: cap, h: 132, draw: function (cx, top, w, kids) {
-        rows.forEach(function (r, i) { kids.push(K.cell(cx, top + 18 + i * 44, 258, 36, r[1], r[0], { r: 7, strong: r[1] === 'accent' })); });
-        kids.push(O.tag(cx, top + 114, foot, { tone: tone }));
-      } };
-    }
-    return K.panels(phone, [
-      panel('BEFORE THE CHANGE', [['ClearPath: no end date', 'lilac']], 'one open link', 'quiet'),
-      panel('AFTER THE CHANGE', [['ClearPath: to 15 November', 'lilac'], ['TrustWire: from 15 November', 'accent']], 'one closed, one open', 'good')
-    ], 'The links from Orchard Water to its network, before and after one change. Before, one link goes to ClearPath and has no end date. After, the link to ClearPath ends on 15 November, and a new link to TrustWire starts on the same day. The old link stays, so a question about October still gets ClearPath.');
-  }
-
-  /* callers · chart, one divided bar. Claim: a change reaches 98 more callers than a text search shows. Reason: the reader compares three numbers that make one total (question 1). The accent is the 98 callers behind the first hop. */
-  function callers(phone) {
-    var s = K.size(phone), BW = phone ? 300 : 560, x0 = s.C - BW / 2, k = BW / 181, kids = [K.caps(s.C, 18, 'CALLERS AT EACH HOP')], x = x0, ends = [];
-    [['hop 1: 83', 83, 'sky'], ['hop 2: 58', 58, 'accent'], ['hop 3: 40', 40, 'accent']].forEach(function (p) {
-      kids.push(K.cell(x + p[1] * k / 2, 54, p[1] * k - 3, 36, p[2], p[0].replace(phone ? 'hop ' : '\u0000', ''), { strong: p[2] === 'accent', r: 5 })); x += p[1] * k; ends.push(x);
-    });
-    [[x0, ends[0], phone ? 'text search' : 'a text search shows 83', false], [ends[0], ends[2], phone ? '98 more' : 'the graph shows 98 more', true]].forEach(function (b) {
-      kids.push(O.el('path', { d: 'M' + (b[0] + 2) + ' 82V90H' + (b[1] - 2) + 'V82', stroke: 'var(--d-ink)', 'stroke-width': O.SW, fill: 'none' }), K.mid((b[0] + b[1]) / 2, 112, b[2], { strong: b[3] }));
-    });
-    return { svg: O.svg(s.W, 128, 'One bar with the 181 callers of llm.chat. Hop 1 has 83 callers, and a text search shows only these. Hop 2 has 58 callers and hop 3 has 40, so the graph shows 98 more.', kids), legend: null };
-  }
-
-  window.LESSON_FIGS = { hops: hops, link: link, hub: hub, dates: dates, callers: callers };
+  window.LESSON_FIGS = { link: link };
 })();

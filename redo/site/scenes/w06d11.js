@@ -1,5 +1,5 @@
-/* w06d11 · Ingest documents with a queue: the stage is the map of the page. Six steps, with the names and the order of the six
-   parts (content/w06d11.tour.json). Olivia -> Help site -> Queue -> Worker -> Search index, and one more place (x) at the queue:
+/* w06d11 · Ingest documents with a queue: the stage is the map of the page. Eight steps, with the names and the order of the eight
+   parts (content/w06d11.tour.json). Editor -> Help site -> Queue -> Worker -> Search index, and one more place (x) at the queue:
    the second worker in steps 2 and 3, the dead jobs in step 4, the other topic of Kafka in step 6. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -8,14 +8,14 @@
     wide: { viewBox: [-276, -208, 510, 360], right: 218, left: -266, cust: [-232, -41], site: [-142, -86], q: [-25, -27], w: [73, 22], x: [73, -76], db: [171, -27], ask: [-184, -156, 150, 'bl'], k: 6 },
     phone: { viewBox: [-204, -238, 378, 416], right: 168, left: -194, cust: [-158, -89], site: [-74, -131], q: [42, -73], w: [126, -31], x: [-84, -10], db: [0, 32], ask: [-112, -192, 150, 'bl'], k: 6 }
   };
-  var STEPS = ['The upload does not wait', 'One job, one worker', 'The same job comes twice', 'Retry, then move it away', 'Near copies in the search', 'The same parts in the cloud']
+  var STEPS = ['The upload does not wait', 'One job, one worker', 'The same job comes twice', 'Retry, then move it away', 'Near copies in the search', 'The same parts in the cloud', 'When a queue helps', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['cs'], ['cs', 'sq'], ['qw', 'wd']], [['qw', 'qx'], ['qw', 'qx'], ['qw', 'qx']], [['qw', 'wd'], ['qx', 'xd'], ['qx', 'xd']], [['sq', 'qw'], ['qw', 'wd'], ['qx']], [['cs', 'sq'], ['qw', 'wd'], ['wd']], [['sq', 'qw', 'wd'], ['sq'], ['qx', 'qw', 'wd']]];
-  var HI = [[['cust'], ['q'], ['w']], [['w', 'x'], ['q'], ['w', 'x']], [['w'], ['x'], ['db']], [['w'], ['w'], ['x']], [['cust'], ['w'], ['w']], [['q', 'w'], ['q'], ['x']]];
+  var NB = [3, 3, 3, 3, 3, 3, 3, 3];
+  var HOT = [[['cs'], ['cs', 'sq'], ['qw', 'wd']], [['qw', 'qx'], ['qw', 'qx'], ['qw', 'qx']], [['qw', 'wd'], ['qx', 'xd'], ['qx', 'xd']], [['sq', 'qw'], ['qw', 'wd'], ['qx']], [['cs', 'sq'], ['qw', 'wd'], ['wd']], [['sq', 'qw', 'wd'], ['sq'], ['qx', 'qw', 'wd']], [['cs'], ['cs', 'sq'], ['qw', 'wd']], [['sq'], ['qw'], ['wd']]];
+  var HI = [[['cust'], ['q'], ['w']], [['w', 'x'], ['q'], ['w', 'x']], [['w'], ['x'], ['db']], [['w'], ['w'], ['x']], [['cust'], ['w'], ['w']], [['q', 'w'], ['q'], ['x']], [['cust'], ['q'], ['db']], [['q'], ['w'], ['db']]];
   var BAD = { mat: { top: '#f3a79f', side: '#dd7268' } }, JOB = { mat: 'yellow' };
   // the jobs in the queue, the first one at the end near the worker
-  var JOBS = [[[], [JOB], []], [[JOB, JOB, JOB], [JOB, JOB, JOB], [JOB, JOB, JOB]], [[JOB], [JOB], []], [[BAD, JOB], [JOB, BAD], []], [[JOB, JOB, JOB], [JOB], []], [[JOB, JOB], [BAD, JOB, JOB], [JOB, JOB]]];
+  var JOBS = [[[], [JOB], []], [[JOB, JOB, JOB], [JOB, JOB, JOB], [JOB, JOB, JOB]], [[JOB], [JOB], []], [[BAD, JOB], [JOB, BAD], []], [[JOB, JOB, JOB], [JOB], []], [[JOB, JOB], [BAD, JOB, JOB], [JOB, JOB]], [[], [JOB, JOB, JOB], [JOB]], [[JOB], [], []]];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -25,7 +25,7 @@
     var second = s === 1 || s === 2, dead = s === 3 || s === 5 && at(1), lost = s === 2 && at(1), slow = s === 0 && b === 0;
     var O = { cust: g('person', 'cust'), site: g('app', 'site'), q: g('conveyor', 'q', F.k, 'U'), w: g('person', 'w'), db: g('vdb', 'db') };
     if (second) O.x = g('person', 'x'); if (dead) O.x = g('trays', 'x');
-    var N = { cust: 'Olivia', site: s === 5 ? 'S3' : 'Help site', q: s < 5 ? 'Queue' : b ? 'Kafka partition' : 'SQS', w: s === 5 ? (b ? 'Consumer' : 'Lambda') : second ? 'Worker 1' : 'Worker', db: 'Search index', x: second ? 'Worker 2' : s === 5 ? 'Other topic' : 'Dead jobs' };
+    var N = { cust: 'Editor', site: s === 5 ? 'S3' : 'Help site', q: s !== 5 ? 'Queue' : b ? 'Kafka partition' : 'SQS', w: s === 5 ? (b ? 'Consumer' : 'Lambda') : second ? 'Worker 1' : 'Worker', db: 'Search index', x: second ? 'Worker 2' : s === 5 ? 'Other topic' : 'Dead jobs' };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'end', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
     var links = link('cs', 'cust', 'site', { heads: 'both', g1: 7, g2: 7 }) + link('sq', 'site', 'q') + link('qw', 'q', 'w') + link('wd', 'w', 'db') + link('qx', 'q', 'x') + (second ? link('xd', 'x', 'db', phone ? { g1: 3, g2: 6 } : null) : '');
     var bot = function (k, ghost) { return D.Person({ x: O[k].x, y: O[k].y, role: 'bot', face: phone === (k === 'w') ? 'left' : 'right', highlight: hi[k], dim: ghost, enter: k === 'x' && s === 1 && now(0) }); };
@@ -85,8 +85,24 @@
       if (now(0)) { go('sq', 'msg'); go('qw', 'msg', { delay: 1000 }); go('wd', 'heavy', { delay: 2000 }); }
       if (now(2)) { go('qx', 'poison'); go('qw', 'msg', { delay: 1000 }); go('wd', 'heavy', { delay: 2000 }); }
     }
+    if (s === 6) {
+      if (now(0)) note('site', 'ready at once', 'mint', 0); else note('q', 'many large files', 'sand', 1);
+      if (now(0)) { go('cs', 'heavy'); go('cs', 'back', { back: true, delay: 1000 }); }
+      if (at(1)) say('When is it ready?', 'ask', 1);
+      if (now(1)) { go('cs', 'heavy'); go('sq', 'msg', { delay: 1000 }); }
+      if (at(2)) note('db', 'some time later', 'mint', 2);
+      if (now(2)) { go('qw', 'msg'); go('wd', 'heavy', { delay: 1000 }); }
+    }
+    if (s === 7) {
+      note('q', 'name and version', 'violet', 0);
+      if (at(1)) note('w', b === 1 ? 'calls the model' : 'writes in one step', b === 1 ? 'sand' : 'mint', b);
+      if (at(2)) note('db', 'never a mix', 'mint', 2);
+      if (now(0)) go('sq', 'msg');
+      if (now(1)) go('qw', 'msg');
+      if (now(2)) go('wd', 'heavy');
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Olivia uploads a page to the help site. The site puts a job in a queue, and a worker fills the search index later.', 'Two workers take jobs from one queue. With a lock, each worker gets its own job.', 'Worker 1 stops after it saved three chunks. Worker 2 runs the same job again, and the index still has three chunks.', 'A worker cannot read a broken page. After three tries, the job goes to a place for dead jobs.', 'Copies of one page fill the search. The worker saves a link for each near copy, and it keeps pages with different numbers.', 'The queue is SQS or a Kafka partition. A bad record in the partition goes to another topic, and the other records go on.'][s] };
+      ['An editor uploads a page to the help site. The site puts a job in a queue, and a worker fills the search index later.', 'Two workers take jobs from one queue. With a lock, each worker gets its own job.', 'Worker 1 stops after it saved three chunks. Worker 2 runs the same job again, and the index still has three chunks.', 'A worker cannot read a broken page. After three tries, the job goes to a place for dead jobs.', 'Copies of one page fill the search. The worker saves a link for each near copy, and it keeps pages with different numbers.', 'The queue is SQS or a Kafka partition. A bad record in the partition goes to another topic, and the other records go on.', 'One small file is ready at once. Many large files wait in the queue, and the page comes into the search some time later.', 'The job has only the name and the version of the file. The worker calls the model first, and then it writes all pieces in one step.'][s] };
   }
   window.LESSON_STAGE = { id: 'w06d11', title: 'Ingest documents with a queue', level: 'Intermediate',
     legend: [['a page or its chunks', '#e8834d', 1], ['a job', '#efb041', 1], ['a broken job', '#e5534b', 1], ['answer', '#9fd28f']],

@@ -1,4 +1,4 @@
-/* w10d11 · Research with an evidence ledger: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w10d11.tour.json).
+/* w10d11 · Research with an evidence ledger: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w10d11.tour.json).
    The same person and places in w10d11 and w10d12: Helen -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
    Each step is data: objects, links and beats. */
 (function () {
@@ -19,11 +19,11 @@
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var STEP = [
     { t: 'A quote is not proof', obj: { who: HELEN, hub: ['Bill app', 'app'], in: ['Report', 'form', { rows: [r('fee'), r('due day'), r('notice'), r('limit')] }], near: ['Research agent', 'person', BOT], far: ['30 pages', 'docs'] },
-      links: [MW, PI, PN, NF], label: 'Helen asks a research agent for the fee rules of some billers. The report has a quote for almost every answer. But one page changed, and one quote is not on its page.',
+      links: [MW, PI, PN, NF], label: 'Helen asks a research agent for the fee rules of some billers. The report has a quote for almost every answer. But one page changed since then, so one fee in the app is wrong.',
       beats: [
         { hi: 'who near', hot: 'mw pn nf', ask: 'Which late fees do they charge?', go: [['mw', 'req'], ['pn', 'req', 1000], ['nf', 'req', 2000]] },
         { hi: 'in', hot: 'pn pi', set: { in: { rows: [r('fee', 'ok'), r('due day', 'ok'), r('notice', 'ok'), r('limit', 'ok')] } }, note: { in: ['12 answers', 'sand'] }, go: [['pn', 'msg', 0, 1], ['pi', 'msg', 1000]] },
-        { hi: 'far in', hot: 'nf pi', set: { in: { rows: [r('fee', 'bad'), r('due day', 'ok'), r('notice', 'ok'), r('limit', 'bad')] } }, note: { far: ['one page changed', 'sand'], in: ['one is made up', 'danger'] }, go: [['nf', 'poison', 0, 1], ['pi', 'poison', 1000]] }] },
+        { hi: 'far in', hot: 'nf pi', set: { in: { rows: [r('fee', 'bad'), r('due day', 'ok'), r('notice', 'ok'), r('limit', 'ok')] } }, note: { far: ['one page changed', 'sand'], in: ['one is old', 'danger'] }, go: [['nf', 'poison', 0, 1], ['pi', 'poison', 1000]] }] },
     { t: 'One row for each quote', obj: { who: HELEN, hub: ['Ledger', 'ledger', { rows: 8 }], in: ['Checker', 'gate', { state: 'open' }], near: ['One row', 'form', { rows: [r('claim'), r('page'), r('version'), r('quote')] }], far: ['A page', 'docs'], low: ['A claim', 'form', { title: 'C04', rows: [r('fee: $35')] }] },
       links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -42]] }, label: 'Each quote gets one row in a ledger. The row holds the claim, the page, the version and the quote.',
       beats: [
@@ -31,12 +31,18 @@
         { hi: 'far low', hot: 'nf nl', set: { near: { rows: [r('claim', 'ok'), r('page', 'ok'), r('version'), r('quote', 'ok')] } }, note: { low: ['claim C04', 'violet'] }, go: [['nf', 'msg'], ['nl', 'mine']] },
         { hi: 'far near', hot: 'nf', set: { near: { rows: [r('claim', 'ok'), r('page', 'ok'), r('version', 'ok'), r('quote', 'ok')] } }, note: { far: ['version 2', 'violet'] }, go: [['nf', 'mine']] }] },
     { t: 'Four checks for every row', obj: { who: HELEN, hub: ['Checker', 'app', { mat: 'green' }], in: ['Accepted', 'ledger', { rows: 8 }], near: ['One row', 'form', { rows: [r('page'), r('words'), r('version'), r('claim')] }], far: ['A page', 'docs'], low: ['Rejected', 'receipt', { lines: 2 }] },
-      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'The checker takes one row after the other. It checks the page, the exact words, the version and the claim. An old quote and an empty quote are rejected. 11 of 15 rows pass.',
+      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'The checker takes one row after the other. It checks the page, the exact words, the version and the claim. An old quote is rejected, and also a quote that does not carry the claim.',
       beats: [
         { hi: 'hub near', hot: 'pn nf', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version'), r('claim')] } }, go: [['nf', 'msg'], ['pn', 'msg', 1000]] },
         { hi: 'far low', hot: 'nf nl', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'bad'), r('claim')] } }, note: { far: ['now version 2', 'violet'], low: ['old quote', 'danger'] }, go: [['nf', 'mine'], ['nl', 'poison', 1000]] },
-        { hi: 'near low', hot: 'nl', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'bad')] } }, note: { low: ['empty quote', 'danger'] }, go: [['nl', 'poison']] },
-        { hi: 'in', hot: 'pi', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'ok')] } }, note: { far: null, low: null, in: ['11 of 15 rows', 'mint'] }, go: [['pi', 'back']] }] },
+        { hi: 'near low', hot: 'nl', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'bad')] } }, note: { low: ['no proof', 'danger'] }, go: [['nl', 'poison']] },
+        { hi: 'in', hot: 'pi', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'ok')] } }, note: { far: null, low: null, in: ['all four are good', 'mint'] }, go: [['pi', 'back']] }] },
+    { t: 'A list of words, or a model?', obj: { who: HELEN, hub: ['Checker', 'app', { mat: 'green' }], in: ['Accepted', 'ledger', { rows: 8 }], near: ['One row', 'form', { rows: [r('claim'), r('quote')] }], far: ['Word list', 'docs'], low: ['Model', 'person', BOT] },
+      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'Two ways to see if a quote carries the claim. A list of words gives the same result each time. A model changed its mind on three of seven pairs.',
+      beats: [
+        { hi: 'far low', hot: 'nf nl', go: [['nf', 'msg'], ['nl', 'mine', 800]] },
+        { hi: 'far', hot: 'nf pn', set: { near: { rows: [r('claim', 'ok'), r('quote', 'ok')] } }, note: { far: ['same each time', 'mint'] }, go: [['nf', 'back'], ['pn', 'msg', 1000]] },
+        { hi: 'low', hot: 'nl', set: { near: { rows: [r('claim', 'ok'), r('quote', 'bad')] } }, note: { low: ['yes, then no', 'danger'] }, go: [['nl', 'back'], ['nl', 'poison', 900]] }] },
     { t: 'Three verdicts', obj: { who: HELEN, hub: ['Checker', 'app', { mat: 'green' }], in: ['Verdicts', 'form', { rows: [r('yes'), r('no'), r('open')] }], near: ['The claim', 'form', { title: 'C07', rows: [r('waived?')] }], far: ['Company page', 'docs'], low: ['Blog', 'photo'] },
       links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'A blog says that a water company waives the first late fee. The page of the company says no. Both quotes are real, so the claim stays open, and Helen decides.',
       beats: [
@@ -44,12 +50,19 @@
         { hi: 'far', hot: 'nf', note: { far: ['refutes it', 'danger'] }, go: [['nf', 'poison']] },
         { hi: 'hub', hot: 'pn', note: { hub: ['picks no side', 'sand'] }, go: [['pn', 'back'], ['pn', 'poison', 600]] },
         { hi: 'who in', hot: 'pi mw', set: { in: { rows: [r('yes'), r('no'), r('open', 'ok')] } }, note: { hub: null, in: ['unresolved', 'violet'] }, go: [['pi', 'mine'], ['mw', 'mine', 1000, 1]] }] },
-    { t: 'A report she can trace', obj: { who: HELEN, hub: ['Ledger', 'ledger', { rows: 8 }], in: ['Verdicts', 'form', { rows: [r('5 yes'), r('4 no'), r('3 open')] }], near: ['One row', 'form', { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'ok')] }], far: ['A page', 'docs'], low: ['Rejected', 'receipt', { lines: 2 }] },
-      links: [MW, ['pi', 'in', 'hub', 'end'], ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'Helen follows a verdict to its row and to its page. A rejected row has a reason. Five claims are supported, four are refuted and three stay open.',
+    { t: 'The row that nobody wrote', from: { far: 2 }, obj: { who: HELEN, hub: ['Checker', 'app', { mat: 'green' }], in: ['Verdicts', 'form', { rows: [r('yes'), r('no'), r('open')] }], near: ['The claim', 'form', { title: 'C07', rows: [r('waived?')] }], far: ['Company page', 'docs'], low: ['Blog', 'photo'] },
+      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'The agent brings only the blog, so the checker says supported. A search in code finds the page of the company, and nobody quoted it. Now both sides are in the ledger.',
       beats: [
-        { hi: 'near far', hot: 'pi pn nf', note: { far: ['version 2', 'violet'] }, go: [['pi', 'req'], ['pn', 'req', 1000], ['nf', 'req', 2000]] },
-        { hi: 'low', hot: 'nl', note: { low: ['old quote', 'sand'] }, go: [['nl', 'msg']] },
-        { hi: 'in who', hot: 'mw', set: { in: { rows: [r('5 yes', 'ok'), r('4 no', 'ok'), r('3 open', 'ok')] } }, note: { in: ['3 stay open', 'mint'] }, go: [['mw', 'back', 0, 1]] }] }
+        { hi: 'low', hot: 'nl', note: { low: ['supports it', 'mint'] }, go: [['nl', 'back']] },
+        { hi: 'hub in', hot: 'pn pi', set: { in: { rows: [r('yes', 'ok'), r('no'), r('open')] } }, note: { in: ['too early', 'danger'] }, go: [['pn', 'back'], ['pi', 'back', 1000]] },
+        { hi: 'far', hot: '', note: { far: ['nobody quoted it', 'sand'] } },
+        { hi: 'far in', hot: 'nf pn pi', set: { in: { rows: [r('yes'), r('no'), r('open', 'ok')] } }, note: { far: ['refutes it', 'danger'], in: ['unresolved', 'violet'] }, go: [['nf', 'poison'], ['pn', 'mine', 900], ['pi', 'mine', 1800]] }] },
+    { t: 'Where you use it', obj: { who: HELEN, hub: ['Ledger', 'ledger', { rows: 8 }], in: ['Release', 'gate', { state: 'open' }], near: ['One row', 'form', { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'ok'), r('claim', 'ok')] }], far: ['A page', 'docs'], low: ['Reason', 'receipt', { lines: 2 }] },
+      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'Before a release, all rows are checked again. One page is at a new version, so its row is old and the release stops. Helen gets the reason.',
+      beats: [
+        { hi: 'hub in', hot: 'pn pi', go: [['pn', 'msg'], ['pi', 'msg', 1000]] },
+        { hi: 'far in', hot: 'nf pi', set: { near: { rows: [r('page', 'ok'), r('words', 'ok'), r('version', 'bad'), r('claim', 'ok')] }, in: { state: 'closed' } }, note: { far: ['a new version', 'violet'], in: ['stop', 'danger'] }, go: [['nf', 'mine'], ['pi', 'poison', 1000]] },
+        { hi: 'low who', hot: 'nl', note: { low: ['old quote', 'sand'] }, go: [['nl', 'msg']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

@@ -1,6 +1,6 @@
-/* w11d12 · A voice agent loop: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w11d12.tour.json).
+/* w11d12 · A voice agent loop: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w11d12.tour.json).
    The engine and the places are those of scenes/w12d5.js: the caller -(-V)-> speech (`hub`) -(U)-> model (`in`); speech -(-U)-> your code (`near`) -(-U)-> records (`far`), and your code -(-V)-> payments (`low`).
-   Nora calls in steps 1, 3 and 5, Sam in step 4. Step 2 is a flat sequence. The amounts are from labs/w11/voice_heard.jsonl. */
+   Nora calls in steps 1, 2, 5 and 6, Sam in step 3. Step 4 is a flat sequence. The amounts are from labs/w11/voice_heard.jsonl. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: bubbles, [x, y, wrap width, tail]
@@ -20,7 +20,7 @@
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'near', 'far', 'both', 'V'], NL = ['nl', 'near', 'low', 'end', 'V'];
   var obj = function (who, o) { return Object.assign({ who: who, hub: ['Speech and text', 'mic', { waves: true }], near: ['Your code', 'app'], far: ['Bill records', 'ledger', { rows: 6 }], low: ['Payments', 'vdb'], in: ['Model', 'model'] }, o || {}); }, LINKS = [MW, PI, PN, NF, NL];
 
-  // Step 2 is about the order of the stages in time: a sequence (flat, no floor)
+  // Step 4 is about the order of the stages in time: a sequence (flat, no floor)
   function waitSeq(b, phone) {
     var Q = { x: phone ? 0 : -20, y: phone ? -194 : -192, w: phone ? 350 : 472, row: phone ? 52 : 43, phaseGap: 26, idp: 'eq', upto: [0, 2, 5][b], hot: [0, 2, 4][b], hiActors: [['nora', 'llm', 'nora'][b]],
       actors: [{ id: 'nora', name: 'Nora', mat: 'orange' }, { id: 'sp', name: 'Speech and text', mat: 'green' }, { id: 'llm', name: 'Model', mat: 'purple' }],
@@ -41,7 +41,6 @@
         { hi: 'hub', hot: 'mw', note: { hub: ['sound to text', 'violet'] }, go: [['mw', 'req']] },
         { hi: 'in', hot: 'pi', note: { in: ['picks a tool', 'sand'] }, go: [['pi', 'msg'], ['pi', 'mine', 1000, 1]] },
         { hi: 'near low', hot: 'pn nf nl', note: { near: ['reads the values', 'mint'] }, go: [['pn', 'msg'], ['nf', 'req', 1000], ['nl', 'back', 2000]] }] },
-    { t: 'The wait before the voice', seq: waitSeq, beats: [{}, {}, {}] },
     { t: 'A clean sentence, a wrong amount', obj: obj(NORA), links: LINKS, label: 'Nora says eighty thirty-three, and the text says 8033 dollars. The record of her bill says 80 dollars and 33 cents. So the code does not pay, and the agent asks again.',
       beats: [
         { hi: 'who', hot: 'mw', ask: 'I want to pay eighty thirty-three.', go: [['mw', 'req']] },
@@ -53,12 +52,19 @@
         { hi: 'far', hot: 'pn nf', note: { far: ['due: $40.97', 'sand'], near: ['less: it passes', 'danger'] }, go: [['pn', 'poison'], ['nf', 'poison', 1000]] },
         { hi: 'who', hot: 'mw pn', ask: 'No.', bot: ['Fourteen dollars and ninety-seven cents?', 'bad'], note: { hub: null }, go: [['pn', 'back', 0, 1], ['mw', 'back', 1000, 1], ['mw', 'req', 2000]] },
         { hi: 'who low', hot: 'mw pn nl', ask: 'Yes, that is right.', bot: ['Forty dollars and ninety-seven cents?', 'good'], note: { hub: ['text: $40.97', 'mint'], near: ['a clear yes', 'mint'], low: ['paid: $40.97', 'mint'] }, go: [['mw', 'req'], ['pn', 'req', 1000], ['nl', 'back', 2000]] }] },
+    { t: 'The wait before the voice', seq: waitSeq, beats: [{}, {}, {}] },
     { t: 'When the caller interrupts', obj: obj(NORA), links: LINKS, label: 'Nora interrupts the read-back. The agent stops after 200 milliseconds of her voice. She heard the amount and not the bill number, so an early yes does not pay. After the full read-back, her yes pays.',
       beats: [
         { hi: 'who hub', hot: 'mw', ask: 'No, wait!', bot: ['You want to pay eighty dollars and ...', 'bad'], go: [['mw', 'back', 0, 1], ['mw', 'req', 800]] },
         { hi: 'hub', hot: 'mw', bot: null, note: { hub: ['200 ms: stop', 'sand'] }, go: [['mw', 'req']] },
         { hi: 'near', hot: 'pn', ask: 'Yes.', note: { near: ['bill not heard', 'danger'], low: ['nothing paid', 'mint'] }, go: [['mw', 'req'], ['pn', 'poison', 1000]] },
-        { hi: 'who low', hot: 'mw pn nl', ask: 'Yes, that is right.', bot: ['..., on bill four, nine, nine, nine?', 'good'], note: { hub: null, near: ['all heard', 'mint'], low: ['paid: $80.33', 'mint'] }, go: [['mw', 'req'], ['pn', 'req', 1000], ['nl', 'back', 2000]] }] }
+        { hi: 'who low', hot: 'mw pn nl', ask: 'Yes, that is right.', bot: ['..., on bill four, nine, nine, nine?', 'good'], note: { hub: null, near: ['all heard', 'mint'], low: ['paid: $80.33', 'mint'] }, go: [['mw', 'req'], ['pn', 'req', 1000], ['nl', 'back', 2000]] }] },
+    { t: 'When to use a voice agent', move: { wide: { hub: [46, 0], who: [158, -56], in: [158, 56], near: [-66, -56], far: [-178, -112], low: [-178, 0], ask: [104, -178, 190, "bl"], bot: [90, -122, 190, "none"] } }, obj: obj(NORA, { in: ['A person', 'person', { role: 'engineer', cut: 'bob', hair: '#7C3F2A', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan' }] }), links: LINKS, label: 'Nora asks for the date of her bill, and the agent answers at once. A payment needs both checks and a clear yes. When she does not agree with the bill, a person takes the call.',
+      beats: [
+        { hi: 'who', hot: 'mw', ask: 'When is my bill due?', go: [['mw', 'req']] },
+        { hi: 'far hub', hot: 'pn nf mw', bot: ['On the tenth.', 'good'], note: { far: ['only a question', 'mint'] }, go: [['nf', 'msg', 0, 1], ['pn', 'back', 1000, 1], ['mw', 'back', 2000, 1]] },
+        { hi: 'near low', hot: 'mw pn nl', ask: 'Pay it, please.', bot: null, note: { far: null, near: ['two checks', 'violet'], low: ['after a clear yes', 'mint'] }, go: [['mw', 'req'], ['pn', 'req', 1000], ['nl', 'back', 2000]] },
+        { hi: 'in', hot: 'mw pi', ask: 'This bill is wrong!', note: { near: null, low: null }, go: [['mw', 'req'], ['pi', 'req', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

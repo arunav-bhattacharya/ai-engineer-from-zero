@@ -1,4 +1,4 @@
-/* pyd3 · Types and validation: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* pyd3 · Types and validation: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/pyd3.tour.json). A payment (in) goes through a check (rule) into the program (app), and a total comes out (out). */
 (function () {
   var APP = 'Fee program';
@@ -30,7 +30,15 @@
     { t: 'One error lists all faults', label: 'A bad payment breaks four rules of the model, and one error lists the four fields. The next payment passes.', beats: [
       { in: ['JSON', 'Receipt', { lines: 3, total: '-5' }], rule: ['Pydantic', 'Form', { rows: all('bad') }], out: ['Errors', 'Form', { rows: [{}, {}, {}, { short: true }] }], hi: ['rule'], hot: ['ir'], notes: { in: ['a bad payment', 'sand'], rule: ['4 errors', 'danger'] }, go: [['ir', 'poison']] },
       { out: ['Errors', 'Form', { rows: all('bad') }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['loc, type, msg', 'violet'] }, go: [['ra', 'poison'], ['ao', 'poison', 1000]] },
-      { in: ['JSON', 'Receipt', { lines: 3, total: '84.20' }], rule: ['Pydantic', 'Form', { rows: all('ok') }], out: ['Errors', 'Form', { rows: [row('none', 'ok')] }], hi: ['you'], hot: ['ya', 'ir', 'ra'], notes: { in: ['a new payment', 'sand'], rule: ['4 fields pass', 'mint'], out: null }, say: ['Now it is right.', 'ask'], go: [['ir', 'msg'], ['ra', 'back', 1000]] }] }
+      { in: ['JSON', 'Receipt', { lines: 3, total: '84.20' }], rule: ['Pydantic', 'Form', { rows: all('ok') }], out: ['Errors', 'Form', { rows: [row('none', 'ok')] }], hi: ['you'], hot: ['ya', 'ir', 'ra'], notes: { in: ['a new payment', 'sand'], rule: ['4 fields pass', 'mint'], out: null }, say: ['Now it is right.', 'ask'], go: [['ir', 'msg'], ['ra', 'back', 1000]] }] },
+    { t: 'Which record to use', label: 'The reply of an AI model goes through a Pydantic model. The total that the program makes itself goes out in a dataclass, with no check.', beats: [
+      { in: ['AI reply', 'Form', { rows: [row('id'), row('amount')] }], rule: ['Pydantic', 'Form', { rows: all('ok') }], hi: ['rule'], hot: ['ir'], notes: { in: ['from outside', 'sand'], rule: ['checks it', 'mint'] }, go: [['ir', 'msg'], ['ra', 'back', 1000]] },
+      { hi: ['app'], hot: ['ra'], notes: { app: ['its own value', 'violet'] } },
+      { out: ['Dataclass', 'Form', { rows: [row('total', 'ok')] }], hi: ['out'], hot: ['ao'], notes: { app: null, out: ['no check', 'mint'] }, go: [['ao', 'back']] }] },
+    { t: 'Dos and don’ts', label: 'A payment has no amount. A default of zero lets it in, and the total is wrong. With no default, the model stops it.', beats: [
+      { in: ['Payment', 'Form', { rows: [row('id', 'ok'), row('amount', 'bad')] }], out: ['Total', 'Receipt', { lines: 2 }], hi: ['in'], hot: ['ia'], notes: { in: ['no amount', 'danger'] }, go: [['ia', 'poison']] },
+      { rule: ['Default: 0', 'Gate', OPEN], out: ['Total', 'Receipt', { lines: 2, total: '1.50' }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['lets it in', 'danger'], out: ['wrong again', 'danger'] }, go: BADLY },
+      { rule: ['No default', 'Gate', SHUT], out: ['Total', 'Receipt', { lines: 2 }], hi: ['rule'], hot: ['ir'], notes: { rule: ['missing: amount', 'mint'], out: null }, go: [['ir', 'poison']] }] }
   ];
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // The five places are the same in the lessons about Python: in -(U)-> rule -(U)-> app -(U)-> out, and Victor -(-V)-> app.

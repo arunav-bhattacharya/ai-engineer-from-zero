@@ -57,3 +57,39 @@
   var P = PRO, K = P.K, n = P.n;
   K.Stones = function (x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')">' + [[-9, -3, 8, 5.6], [8, -4, 7.4, 5.2], [-1, 1.4, 8.6, 6], [2, -7, 6.4, 4.6]].map(function (q, i) { return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="' + ['#9AA3B2', '#AEB6C3', '#8891A3', '#A5ADBB'][i] + '" stroke="#5B6785" stroke-width=".8"/><path d="M' + (q[0] - q[2] * .5) + ',' + (q[1] - q[3] * .4) + ' q' + n(q[2] * .4) + ',' + n(-q[3] * .4) + ' ' + n(q[2] * .9) + ',-.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>'; }).join('') + '</g>'; };
 })();
+
+KIT.zz = KIT.z;
+// version 3: the flat parts of the engine (k.work) with the parts of this video: a sheet with two lines, a number, a list of rules
+(function () {
+  var k = KIT, part = k.part, text = k.text, NAVY = k.NAVY, KP = k.work.KP, B = k.work.B, t = k.z = Object.assign({}, k.work), h = { hl: function (x, y, w, H, r) { return '<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (H + 12) + '" rx="' + (r || 12) + '"/>'; } };
+  t.duo = function (x, y, w, a, b, o, c, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > w) throw new Error('card too narrow: ' + q); });
+    return part(h.hl(x, y, w, 94, 13) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+  t.rules = function (Y, H, dos, donts) {
+    var s = '', W = 532, X = [96, 652], HD = 56;
+    [['Do', '#E3EFE3', dos], ['Do not', '#F6E9E3', donts]].forEach(function (c, j) {
+      var x = X[j], o = { on: j ? 5 : 0, wait: 0 };
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(o));
+      c[2].forEach(function (r, i) {
+        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP(o));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
+      });
+    });
+    return s;
+  };
+})();
+
+
+/* The object of this video: two texts slide together and make one wrong number; a glass gate opens a value and makes a right number of it */
+(function () {
+  var k = KIT, v = k.studio, GONE = { x: 0, y: 0, o: 0, s: .001 };
+  var g = k.jn = {
+    GONE: GONE,
+    html: function (id) { return '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + v.solid(id + 'track', '', 680, 190, 'slate', { d: 22, r: 30 }) + v.solid(id + 'a', '"100"', 210, 96, 'sky', { d: 84, fs: 44, r: 18 }) + v.solid(id + 'b', '"1.5"', 170, 96, 'violet', { d: 84, fs: 44, r: 18 }) + v.solid(id + 'j', '1001.5', 380, 96, 'clay', { d: 84, fs: 56, r: 18 }) + v.solid(id + 'n', '100.00', 210, 96, 'mint', { d: 84, fs: 44, r: 18 }) + v.solid(id + 'x', '"oops"', 210, 96, 'clay', { d: 84, fs: 44, r: 18 }) + v.glass(id + 'gl', 260, 170, '', { d: 150, r: 26, e: 8 }) + '</div>'; },
+    p: { track: { x: 0, y: 0, z: -30 }, a0: { x: -210, y: 0, z: 48 }, b0: { x: 200, y: 0, z: 48 }, a1: { x: -104, y: 0, z: 48 }, b1: { x: 88, y: 0, z: 48 }, j: { x: 0, y: 0, z: 48 }, gl: { x: 0, y: -4, z: 60 }, out: { x: 215, y: 0, z: 48 }, in0: { x: -215, y: 0, z: 48 }, mid: { x: 0, y: 0, z: 48 } },
+    set: function (id, st) { v.move(id + 'track', false, [[0, g.p.track]]); ['a', 'b', 'j', 'n', 'x', 'gl'].forEach(function (c) { v.move(id + c, false, [[0, st[c] ? g.p[st[c]] : GONE]]); }); }
+  };
+})();

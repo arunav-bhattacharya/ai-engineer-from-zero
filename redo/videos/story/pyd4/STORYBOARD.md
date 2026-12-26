@@ -1,226 +1,202 @@
 # Projects and tooling: storyboard
 
-**Claim:** Let one tool record each library in two files, and any machine can build the same environment again.
+**Claim:** Let one tool write each library into two files, and any machine can build the same environment again.
 
-**The idea:** A script runs on the Mac of Victor and stops on the Mac of a teammate, because he installed a library by hand. In his kitchen the same thing happened: his sister baked his cake without the baking powder that he forgot to name. A shopping list and a receipt repair that. A project file and a lock file repair the script.
+**The idea:** A script runs on the Mac of Victor and stops on the Mac of Nina, because he installed a library by hand. The comparison comes one time, near the start: a cake that stays flat, a shopping list and a receipt. After it, the story is only their work: uv add, git, uv sync, uv run, the order of an import, a file that runs when it is imported, settings and tests.
 
 | Real thing | In the story |
 |---|---|
-| The library installed by hand | The baking powder that is on no list |
 | The project file | The shopping list |
-| The lock file | The receipt with the exact brand and size |
-| The virtual environment | The cupboard, filled again in each home |
+| The lock file | The receipt with the exact brands |
+| The virtual environment | The cupboard in each home |
 
 ## Where the comparison stops
 
-1. The virtual environment also holds its own Python. No cupboard holds its own oven.
-2. The search for an import, the main guard, the settings and the tests have no partner in the kitchen. They are flat.
+1. The virtual environment also holds its own Python. No cupboard has its own oven. Step 4 says it.
+2. The versions are from our run in December 2026. A new run can give newer ones.
+3. Import, main guard, settings and tests have no partner in the kitchen, so the film shows only the real code.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same script, two Macs | Flat | 24 s |
-| 2 | One command, and no record | Flat | 30 s |
-| 3 | The flat cake | 3D | 20 s |
-| 4 | One tool, uv | Flat | 20 s |
-| 5 | Three places change | Flat | 29 s |
-| 6 | What goes into git? | Flat | 25 s |
-| 7 | A list and a receipt | 3D and flat | 28 s |
-| 8 | The list of folders | Flat | 27 s |
-| 9 | The path is the name | Flat | 19 s |
-| 10 | An import runs the file | Flat | 24 s |
-| 11 | The main guard | Flat | 24 s |
-| 12 | Settings from outside | Flat | 32 s |
-| 13 | Safe to read aloud | Flat | 16 s |
-| 14 | Same tests, same versions | Flat | 25 s |
-| 15 | One test fails on purpose | Flat | 18 s |
-| 16 | What the other Mac lacked | Flat | 21 s |
-| 17 | Start from nothing | Flat | 9 s |
+| 1 | It runs on my Mac |  | 33 s |
+| 2 | Read the last line |  | 29 s |
+| 3 | The flat cake |  | 22 s |
+| 4 | The kitchen in your project |  | 25 s |
+| 5 | One command changes three places |  | 29 s |
+| 6 | What goes into git? |  | 27 s |
+| 7 | Always start with uv run |  | 24 s |
+| 8 | How an import finds a file |  | 31 s |
+| 9 | An import runs the file |  | 31 s |
+| 10 | The main guard |  | 27 s |
+| 11 | Settings stay outside the code |  | 32 s |
+| 12 | The same tests on two Macs |  | 30 s |
+| 13 | What do you start with? |  | 24 s |
+| 14 | Dos and don’ts |  | 30 s |
+| 15 | The whole picture, and your turn |  | 30 s |
 
-Total: about 6:32.
+Total: about 7:03.
 
-### 1. The same script, two Macs
+### 1. It runs on my Mac
 
-**Picture:** Two terminals: the script runs on the Mac of Victor, and it stops at the first import on the other Mac.
+**Picture:** Two glass boxes, one for each Mac. Both have the script. The left one also has a solid block with the name httpx. In the right box, this place is empty and red.
 
-1. Victor writes a small Python script that calls a payments service.
-2. On his Mac, it runs.
-3. He sends it to a teammate.
-4. The teammate starts the same script, and it stops at the first import.
-5. An import is the line that loads a library.
-6. Python says that this library does not exist.
-7. The code is the same on both machines.
+1. Nina gets a small Python script from her teammate, and she starts it.
+2. It stops at the first line, because a library is missing.
+3. On the Mac of her teammate Victor, the same script runs.
+4. The code is the same, so the cause is not in the code.
+5. Victor installed one library by hand, and no file says so.
+6. A uv project repairs this. One tool, uv, writes down each library that the script needs.
+7. In this video, you see how to start a project, share it, and test it on two Macs.
 
-### 2. One command, and no record
+### 2. Read the last line
 
-**Picture:** The install by hand with no file, and the way of Gradle on the JVM.
+**Picture:** The terminal of Nina with the real error, and the command that Victor typed some weeks ago.
 
-1. So what does the other Mac lack, and how does a project carry it along?
-2. Keep that question in mind.
-3. Victor installed the library by hand, with one command.
-4. No file recorded that step, so the teammate cannot know.
-5. On the JVM, this is rare.
-6. Gradle reads a build file, it gets the libraries, and it picks the right Java version.
-7. In older Python projects, several tools share this work.
-8. One forgotten step gives a different set.
+1. Look at the terminal of Nina, and read the last line first.
+2. It says: no module named httpx. This is a library that sends web requests.
+3. The script calls a payments service, so it needs this library.
+4. Some weeks ago, Victor typed one command, pip install, and then he forgot it.
+5. In Java and Kotlin this is rare, because Gradle reads all libraries from a build file.
+6. Python needs such a file too, and a tool that uses it.
 
 ### 3. The flat cake
 
-**Picture:** The kitchen of Victor and the kitchen of his sister. One cake is high, and one cake is flat.
+**Picture:** Two kitchens. The cake of Victor is high, the cake of his sister is flat. Then a shopping list and a receipt go to her.
 
-1. Victor knows this from his kitchen.
-2. He bakes a cake, and he tells his sister on the phone how he made it.
-3. She bakes the same cake at home, and it stays flat.
-4. Victor forgot the baking powder, which he bought last week.
-5. He used it, but he wrote it on no list.
+1. Victor tells his sister on the phone how he bakes a cake.
+2. She bakes it at home, and it stays flat, because he forgot one thing: the baking powder.
+3. So he sends her two papers: a shopping list, and the receipt with the exact brands.
+4. She buys the same things for her own cupboard, and the next cake is right.
 
-### 4. One tool, uv
+### 4. The kitchen in your project
 
-**Picture:** The jobs of uv in a list, and the rule for a library that no file records.
+**Picture:** Three rows: the kitchen at the left, the project at the right.
 
-1. This course uses one tool for all of it, with the name U v.
-2. It creates the project, it adds libraries, and it runs your code.
-3. It also prepares the environment.
-4. So you never install a library by hand.
-5. If no file records a library, your project does not have it.
+1. A Python project has the same three things.
+2. The shopping list is the project file. It names each library that you need.
+3. The receipt is the lock file. It has the exact version of each library.
+4. The cupboard is the virtual environment: a folder with the libraries for this project alone.
+5. One thing is different: this folder also has its own Python. A real cupboard has no oven in it.
 
-### 5. Three places change
+### 5. One command changes three places
 
-**Picture:** The project file, the lock file and the virtual environment, one after the other.
+**Picture:** The command uv add httpx, and three places that change: pyproject.toml, uv.lock and the folder .venv.
 
-1. Victor repairs his project.
-2. He adds the library with U v, and three places change.
-3. First, the project file gets one line.
-4. It says which library the project needs, and the lowest version that is good.
-5. Second, the lock file gets the exact version.
-6. It also gets the versions of all the libraries behind it.
-7. Third, the library itself goes into a folder.
-8. This folder is the virtual environment, and it belongs to this project alone.
+1. The tool uv makes all three. First, uv init starts a project, and it notes the Python version.
+2. Then Victor types: uv add httpx. Three places change.
+3. First, the project file gets one line, with the library and the lowest version that is allowed.
+4. Second, the lock file gets the exact version.
+5. This library needs other libraries too. In our run, the lock file got six more.
+6. Third, uv puts all of them into the folder of this project.
 
 ### 6. What goes into git?
 
-**Picture:** The three places at the left, git in the middle, and the Mac of the teammate at the right.
+**Picture:** Two file blocks go into git. The folder block stays outside. On the other Mac, uv sync builds the folder again.
 
-1. Pause, and make a guess.
-2. Which of these three go into git?
-3. The two files go in, and the folder never does.
-4. The teammate gets the files and runs one sync command.
-5. U v builds the folder again, with exactly the same versions.
-6. Now the script starts on both machines.
-7. Share the project file and the lock file, and let the tool build the rest.
+1. Make a guess: which of the three go into git?
+2. The two files go in. The folder does not, because uv can build it again at any time.
+3. Nina pulls the change, and she types: uv sync.
+4. The tool reads the lock file, and it installs exactly the same versions on her Mac.
+5. She starts the script, and now it runs.
+6. The build server does the same, so all machines have the same libraries.
 
-### 7. A list and a receipt
+### 7. Always start with uv run
 
-**Picture:** The two papers go from Victor to his sister, and the full cupboard stays at home.
+**Picture:** Two commands in one terminal. With uv run the script works, with the Python of the Mac it fails.
 
-1. Now Victor sends his sister two papers.
-2. The first is the shopping list, with each thing that the cake needs.
-3. The second is the receipt from the shop, with the exact brand and size.
-4. He does not send his full cupboard by post.
-5. She buys the same things, and she fills her own cupboard.
-6. The list is the project file, and the receipt is the lock file.
-7. The cupboard is the virtual environment.
+1. One more habit is important: start each command with uv run.
+2. Then your code gets the Python of the project, with its libraries.
+3. A Mac also has a Python of its own. Its command is python three, without uv run.
+4. But this one does not know your project, so the same script fails again.
+5. So if an import fails, look at the start of your command first.
 
-### 8. The list of folders
+### 8. How an import finds a file
 
-**Picture:** Python looks into the folders in order. A file with the name of a library hides the real one.
+**Picture:** A row of folder blocks in order. The import goes to the script folder first, and then to the libraries. A file with the name json.py hides the real one.
 
-1. But how does an import find the library?
-2. Python has a list of folders, and it looks through them in order.
-3. It works like a Java class path.
-4. The folder of the script comes first.
-5. The libraries of the project come after it.
-6. This order has a trap.
-7. Suppose that your own file has the name of a library.
-8. Your file comes first, so it hides the real one.
+1. How does an import find these libraries? Python looks through a list of folders.
+2. The folder of your script comes first, and the libraries of the project come later.
+3. This order has a trap. Suppose that you save some notes in a file with the name json.
+4. Your next import of json finds your notes, and not the real library.
+5. The error is hard to read: the module json has no function with the name loads.
+6. So never give your file the name of a library.
 
-### 9. The path is the name
+### 9. An import runs the file
 
-**Picture:** The folders and files of the project, and the import line that comes from the path.
+**Picture:** The file fees.py with a function and a print line. Another file imports it, and the print line runs too.
 
-1. In Python, each file is a module, and a folder of modules is a package.
-2. Kotlin has a package line at the top of a file.
-3. Python does not have it, because the path of the folder is the name.
-4. Never give your file the name of a library that you use.
+1. Now a large difference from Kotlin. There, an import only gives you a name.
+2. In Python, the first import runs the file, from top to bottom.
+3. Look at a small example. This file has a function for a late fee.
+4. At its end, Victor prints a quick check, to see if the function works.
+5. Another file imports the function, and the quick check runs too. Nobody asked for it.
+6. Here it is only a print. But think of a payment in the place of this line.
 
-### 10. An import runs the file
+### 10. The main guard
 
-**Picture:** The file with the fee function, and the output of an import that nobody asked for.
+**Picture:** The same file with one more line. Started directly, the check runs. Imported, it stays quiet.
 
-1. Now comes a large difference from Kotlin.
-2. In Kotlin, an import only tells the compiler about names.
-3. In Python, an import runs the file, from top to bottom, the first time.
-4. Victor has a file with the fee function, and at its end he prints a quick check.
-5. Then another file imports the function.
-6. The quick check runs too, and nobody asked for it.
+1. One line repairs this. Look at the new line in the file: it is an if.
+2. Python gives each file a name, and the file that you start gets the name main.
+3. Victor starts the file himself: the line is true, and the check runs.
+4. Another file imports it: the line is false, and the check stays quiet.
+5. This line is called the main guard. It does the job of the main function in Kotlin.
 
-### 11. The main guard
+### 11. Settings stay outside the code
 
-**Picture:** The guard in the code, and the two ways to start the file with their results.
+**Picture:** Two solid gates for two settings. A missing timeout gets a default, a missing region stops the program.
 
-1. Python has a guard for this.
-2. It is a condition on the name of the module.
-3. When Victor starts the file himself, the condition is true, and the check runs.
-4. When another file imports it, the condition is false, and the check stays quiet.
-5. The guard takes the place of the main function in Kotlin.
-6. Put code that starts things under the main guard.
+1. On two Macs, the address of the service can be different. So it does not go into the code.
+2. It goes into an environment variable: a named text that the shell gives to your program.
+3. Some settings are optional. With no timeout, the code takes the default, five seconds.
+4. Some settings are required. With no region, the program stops at once and names it.
+5. This is better than a guess, because a wrong guess fails later, far from the cause.
+6. And a secret key never goes into a file of the project.
 
-### 12. Settings from outside
+### 12. The same tests on two Macs
 
-**Picture:** Two machines with their own values, and the two ways to read a setting.
+**Picture:** The test file, a red report with both values, and the green report on two Macs.
 
-1. The address of the service and the timeout differ between the two machines.
-2. So these values do not belong in the code.
-3. They live in environment variables, as in many Quarkus services.
-4. Victor has two ways to read them.
-5. An optional setting has a default, so the program can start without it.
-6. A required setting has no default.
-7. Without it, the program stops at once, and it names the variable.
-8. A program that starts with a guessed value fails later, far from the cause.
+1. How does Victor know that the code is right on the other Mac too? Both run the same tests.
+2. The tool for this is pytest. A test is a plain function, and its name starts with test.
+3. The word assert says what must be true, for example: the late fee is never more than twenty-five.
+4. When it is not true, the report shows both sides: the real value and the expected one.
+5. Now both have the same code, the same versions and the same six green tests.
 
-### 13. Safe to read aloud
+### 13. What do you start with?
 
-**Picture:** The small settings file, the key in one terminal session, and the program that stops.
+**Picture:** Three questions, top to bottom, each with an example and a choice.
 
-1. A small file can hold settings that are safe to read aloud.
-2. A secret key does not go into that file.
-3. In this course, a key stays in one terminal session.
-4. Without a required setting, the program must stop at once.
+1. What do you start with at work? Ask three questions.
+2. Does another person or a server run this code? Then make a project with uv init.
+3. Is it one small file, only for you? Then a comment at the top can name the libraries.
+4. Do you need a tool only one time, such as a formatter? Then use uvx for it.
+5. It leaves nothing in your project.
 
-### 14. Same tests, same versions
+### 14. Dos and don’ts
 
-**Picture:** One test function in the middle, and its report on both machines.
+**Picture:** Two columns with four rows each.
 
-1. How does Victor know that the code also works on the other Mac?
-2. Both of them run the same tests, with the same versions from the lock file.
-3. A Python test is a plain function, and its name starts with the word test.
-4. You write the word assert, and then what must be true.
-5. When it fails, the test tool shows both sides, the real value and the expected one.
+1. Now some dos and don'ts.
+2. Do add each library with uv add.
+3. Do put both files into git in one commit.
+4. Do set the Python version when you start a project.
+5. Do put code that starts things under the main guard.
+6. Do not install a library by hand.
+7. Do not put the folder with the libraries into git.
+8. Do not name your file like a library.
+9. And do not give a required setting a default.
 
-### 15. One test fails on purpose
+### 15. The whole picture, and your turn
 
-**Picture:** Six tests, one changed value, and the report with both sides.
+**Picture:** The path from one Mac to the other as solid blocks, and then three tasks.
 
-1. On the page, six small tests check the fee.
-2. Change one expected value on purpose, and read the report.
-3. Keep your tests fast, and give them a fake in place of the real service.
-4. The same tests with the same versions give the same answer on each machine.
-
-### 16. What the other Mac lacked
-
-**Picture:** The two Macs again, and the four rules.
-
-1. What did the other Mac lack?
-2. One library, and a file that says so.
-3. Let U v add each library.
-4. Put the project file and the lock file into git, and never the environment folder.
-5. Protect code that starts things with the main guard.
-6. And let a missing setting stop the program early.
-
-### 17. Start from nothing
-
-**Picture:** The commands of the practice in a terminal, and the two files.
-
-1. Now go to the page, and start a new project from nothing.
-2. Add one library, and read the two files.
+1. Look at the whole path one more time.
+2. Victor adds a library, and uv writes it into two files.
+3. The files go into git, and Nina builds the same folder with one command.
+4. Both start the script with uv run, and both run the same tests.
+5. Now it is your turn. Start a new project, and add one library.
+6. Read the two files. Then delete the folder with the libraries, and type uv sync.
+7. In a moment, all of them are back.

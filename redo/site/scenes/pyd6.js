@@ -1,89 +1,107 @@
-/* pyd6 · Drills day: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/pyd6.tour.json). A drill (in) goes past a clock or a test (rule) into the runner (app), and out is the result. */
+/* pyd6 · Drills day: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/pyd6.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
-  var APP = 'Drill runner';
-  var row = function (label, mark) { return { label: label, mark: mark }; };
-  var ALL = [['ir', 'msg'], ['ra', 'msg', 1000], ['ao', 'back', 2000]];
-  var WAIT = { rows: [{}, {}, { short: true }] };
-  var CLOCK = function (v) { return ['Clock', 'Stopwatch', { value: v }]; };
-  var TALE = [
-    { t: 'One drill on the clock', label: 'Victor has a drill with a blank body. The runner starts a clock, he types the answer, and a test says pass.', beats: [
-      { in: ['Drill 7', 'Form', WAIT], out: ['Result', 'Form', WAIT], hi: ['you'], hot: ['ia'], notes: { in: ['a blank body', 'danger'] }, say: ['How does it start?', 'ask'], go: [['ia', 'msg']] },
-      { rule: CLOCK(.3), hi: ['rule'], hot: ['ir'], notes: { rule: ['1 minute', 'violet'] }, say: null, go: [['ir', 'msg']] },
-      { in: ['Drill 7', 'Form', { rows: [row('swap', 'ok')] }], out: ['Result', 'Form', { rows: [row('PASS', 'ok')] }], hi: ['out'], hot: ['ya', 'ao'], notes: { in: ['from memory', 'sand'], out: ['test passed', 'mint'] }, go: [['ya', 'msg'], ['ao', 'back', 1000]] }] },
-    { t: 'Warm-up: ten drills', label: 'Ten drills on the basics go past a clock with one minute for each. All ten pass.', beats: [
-      { in: ['Warm-up', 'Docs', { count: 10 }], out: ['Results', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['text and lists', 'sand'] }, go: [['ia', 'heavy']] },
-      { rule: CLOCK(.3), hi: ['rule'], hot: ['ir'], notes: { rule: ['1 minute each', 'violet'] }, go: [['ir', 'heavy']] },
-      { out: ['Results', 'Form', { rows: [row('d01', 'ok'), row('d02', 'ok'), row('...', 'ok')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['10 passed', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] }] },
-    { t: 'Core: twelve drills', label: 'Twelve drills on data. Victor runs his two slowest drills again, and the second run is usually faster.', beats: [
-      { in: ['Core', 'Docs', { count: 12 }], out: ['Times', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['totals, sorts', 'sand'] }, go: [['ia', 'heavy']] },
-      { in: ['Two drills', 'Docs', { count: 2 }], rule: CLOCK(.6), out: ['Times', 'Form', { rows: [row('run 1', 'bad'), {}] }], hi: ['in'], hot: ['ir', 'ra'], notes: { in: ['the slowest', 'danger'], rule: ['2 minutes each', 'violet'] }, go: [['ir', 'msg'], ['ra', 'msg', 1000]] },
-      { out: ['Times', 'Form', { rows: [row('run 1', 'bad'), row('run 2', 'ok')] }], hi: ['out'], hot: ['ao'], notes: { out: ['faster', 'mint'] }, go: [['ao', 'back']] }] },
-    { t: 'Stretch: eight drills', label: 'Eight larger drills. One fails, Victor reads its test, and then all 30 tests pass.', beats: [
-      { in: ['Stretch', 'Docs', { count: 8 }], out: ['Results', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['models to async', 'sand'] }, go: [['ia', 'heavy']] },
-      { rule: ['The test', 'Lens', {}], out: ['Results', 'Form', { rows: [row('FAIL', 'bad')] }], hi: ['rule'], hot: ['ra', 'ya'], notes: { rule: ['read it first', 'violet'], out: ['one drill fails', 'danger'] }, go: [['ra', 'msg'], ['ya', 'back', 1000, true]] },
-      { out: ['Results', 'Form', { rows: [row('PASS', 'ok')] }], hi: ['out'], hot: ['ya', 'ao'], notes: { out: ['30 passed', 'mint'] }, go: [['ya', 'msg'], ['ao', 'back', 1000]] }] },
-    { t: 'A slow pass', label: 'The log shows a time for each drill. Drill 12 passed in four minutes with a target of two, so it goes on the list for tomorrow.', beats: [
-      { in: ['Log', 'Form', { rows: [row('d11', 'ok'), row('d12', 'ok'), row('d13', 'ok')] }], out: ['Tomorrow', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['the best times', 'sand'] }, go: [['ia', 'msg']] },
-      { in: ['Drill 12', 'Form', { rows: [row('PASS', 'ok')] }], rule: ['Target', 'Stopwatch', { value: 1 }], hi: ['rule'], hot: ['ir'], notes: { in: ['took 4 minutes', 'danger'], rule: ['2 minutes', 'violet'] }, go: [['ir', 'msg']] },
-      { out: ['Tomorrow', 'Form', { rows: [row('d12')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['on the list', 'violet'] }, go: [['ra', 'msg'], ['ao', 'msg', 1000]] }] },
-    { t: 'Repeat after a gap', label: 'Victor repeats the slow drill after one day, after three days and after a week. The recall gets harder, and the memory lasts longer.', beats: [
-      { in: ['Drill 12', 'Form', WAIT], rule: ['Gap', 'Hourglass', {}], out: ['Repeats', 'Form', { rows: [row('1 day', 'ok'), {}, {}] }], hi: ['in'], hot: ['ir', 'ra', 'ao'], notes: { in: ['blank again', 'sand'], rule: ['1 day', 'violet'] }, go: ALL },
-      { out: ['Repeats', 'Form', { rows: [row('1 day', 'ok'), row('3 days', 'ok'), row('week', 'ok')] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['3 days, a week', 'violet'] }, go: ALL },
-      { hi: ['out'], hot: ['ya', 'ao'], notes: { out: ['it lasts', 'mint'] }, say: ['Now I know it.', 'ask'], go: [['ya', 'msg'], ['ao', 'back', 1000]] }] }
-  ];
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // The five places are the same in the lessons about Python: in -(U)-> rule -(U)-> app -(U)-> out, and Victor -(-V)-> app.
-  // ask: the bubble of Victor, [x, y, wrap width, tail]. right: a note ends before this x.
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 360], right: 196, in: [-176, -133], rule: [-64, -77], app: [34, -28], you: [146, -84], out: [146, 28], ask: [92, -184, 190, 'bl'] },
-    phone: { viewBox: [-180, -206, 360, 400], right: 168, in: [0, -137], rule: [124, -75], app: [0, -13], you: [-124, 49], out: [124, 49], ask: [-106, -25, 104, 'bl'] }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var SIZE = { Table: [4, 3] };   // the outline of these objects needs their size
-  var NB = TALE.map(function (t) { return t.beats.length; });
-  var STEPS = TALE.map(function (t, i) { return { t: t.t, short: TALE[i + 1] ? TALE[i + 1].t : '', sec: i }; });
-
-  // The state at a beat: each beat keeps what the beats before it put there. A new thing at a place replaces the old one, and null takes it away.
-  function state(s, b) {
-    var now = { obj: {}, notes: {}, from: {}, app: TALE[s].app || APP };
-    TALE[s].beats.slice(0, b + 1).forEach(function (B, i) {
-      ['in', 'rule', 'out'].forEach(function (k) { if (k in B) { if (i && (!now.obj[k] || !B[k] || now.obj[k][0] !== B[k][0])) now.from[k] = i; now.obj[k] = B[k]; } });
-      Object.keys(B.notes || {}).forEach(function (k) { now.notes[k] = B.notes[k] && { text: B.notes[k][0], tone: B.notes[k][1], from: i }; });
-      if ('say' in B) now.say = B.say && { text: B.say[0], tone: B.say[1], from: i };
-    });
-    return now;
-  }
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34], server: ['server', 'Server', 50] };
+  var VIC = ['Victor', 'person', { role: 'engineer', cut: 'afro', hair: '#2F2A2A', shirt: '#7E4F5F', skin: 'tan' }];
+  var r = function (label, mark) { return { label: label, mark: mark }; }, LIST = function (name, rows) { return [name, 'form', { rows: rows }]; }, FILE = ['drills.py', 'app'];
+  var STEP = [
+    { t: 'One drill on the clock', obj: { hub: FILE, tl: VIC, tr: LIST('Drill', [{}, {}, {}]), bl: ['Clock', 'tool'], br: ['Test', 'tool'] },
+      links: [['vh', 'tl', 'hub'], ['dh', 'tr', 'hub'], ['ch', 'bl', 'hub'], ['ht', 'hub', 'br', 'both']],
+      label: 'Victor takes one drill and reads what it asks for. The clock starts, and he fills the empty body. A press on Return, and the test gives its answer.',
+      beats: [
+        { hi: 'tl tr', hot: 'dh', set: { tr: { rows: [r('name', 'ok'), r('task', 'ok'), r('body')] } }, go: [['dh', 'mine']] },
+        { hi: 'tl bl', hot: 'vh ch', note: { bl: ['1 minute', 'danger'], tl: ['types', 'violet'] }, go: [['ch', 'mine'], ['vh', 'mine', 600]] },
+        { hi: 'br', hot: 'ht', set: { tr: { rows: [r('name', 'ok'), r('task', 'ok'), r('body', 'ok')] } }, note: { br: ['PASS in 0:42', 'mint'] }, go: [['ht', 'req'], ['ht', 'back', 900, 1]] }] },
+    { t: 'Why memory needs work', obj: { hub: VIC, tl: ['Lesson', 'docs'], tr: ['Memory', 'vault'], br: FILE, bl: ['Closed', 'docs'] },
+      links: [['lh', 'tl', 'hub'], ['mh', 'tr', 'hub'], ['hf', 'hub', 'br'], ['ch', 'bl', 'hub']],
+      label: 'A page goes into the eyes, and all looks known. The page is closed, and now the line must come from inside. Each time it comes, the way to it gets shorter.',
+      beats: [
+        { hi: 'tl', hot: 'lh', note: { tl: ['it looks clear', 'sand'] }, go: [['lh', 'mine']] },
+        { hi: 'tr bl', hot: 'mh', note: { bl: ['no help', 'danger'], tr: ['hard work', 'violet'] }, go: [['mh', 'mine']] },
+        { hi: 'tr br', hot: 'mh hf', note: { tr: ['easier', 'mint'], br: ['the line', 'mint'] }, go: [['mh', 'mine'], ['hf', 'back', 700]] }] },
+    { t: 'Ten basics', obj: { hub: VIC, tl: ['Ten drills', 'docs'], tr: LIST('Done', [{}, {}, {}]), bl: ['Clock', 'tool'], br: ['For later', 'docs'] },
+      links: [['dh', 'tl', 'hub'], ['hd', 'hub', 'tr'], ['ch', 'bl', 'hub'], ['hl', 'hub', 'br']],
+      label: 'Ten small tasks lie on the desk, a minute for each: money, blank texts, a loop with a step. Two are slow, and Victor puts them on one side.',
+      beats: [
+        { hi: 'tl bl', hot: 'dh ch', note: { bl: ['1 minute each', 'violet'] }, go: [['dh', 'mine'], ['ch', 'mine', 600]] },
+        { hi: 'tr', hot: 'hd', set: { tr: { rows: [r('money', 'ok'), r('blank', 'ok'), r('range', 'ok')] } }, go: [['hd', 'back'], ['hd', 'back', 400], ['hd', 'back', 800]] },
+        { hi: 'br', hot: 'hl', note: { br: ['two are slow', 'sand'] }, go: [['hl', 'back']] }] },
+    { t: 'Twelve drills with data', obj: { hub: FILE, tl: LIST('Bills', [{}, {}, {}]), tr: LIST('Sorted', [{}, {}, {}]), bl: ['Bad text', 'docs'], br: VIC },
+      links: [['bh', 'tl', 'hub'], ['hs', 'hub', 'tr'], ['xh', 'bl', 'hub'], ['vh', 'br', 'hub']],
+      label: 'The list of bills goes in. It comes out sorted, summed up, or in small groups. A broken text goes in too, and the program stays alive.',
+      beats: [
+        { hi: 'tl', hot: 'bh', set: { tl: { rows: [r('$42'), r('$1,250'), r('$89')] } }, go: [['bh', 'mine']] },
+        { hi: 'tr', hot: 'hs', set: { tr: { rows: [r('$1,250', 'ok'), r('$89', 'ok'), r('$42', 'ok')] } }, go: [['hs', 'back']] },
+        { hi: 'bl hub', hot: 'xh', note: { bl: ['{oops', 'danger'], hub: ['still runs', 'mint'] }, go: [['xh', 'poison']] }] },
+    { t: 'Eight drills that join ideas', obj: { hub: VIC, tl: ['Solution', 'docs'], tr: ['Test', 'tool'], br: FILE, bl: LIST('Results', [{}, {}]) },
+      links: [['sh', 'tl', 'hub'], ['th', 'tr', 'hub'], ['hf', 'hub', 'br'], ['rh', 'bl', 'hub']],
+      label: 'A drill fails, and the hand goes to the solution. Victor turns to the test, and it shows two results side by side. One sign is wrong, and he corrects it alone.',
+      beats: [
+        { hi: 'tl', hot: 'sh', note: { tl: ['not yet', 'danger'], tr: ['FAIL', 'danger'] }, go: [['sh', 'poison']] },
+        { hi: 'tr bl', hot: 'th rh', set: { bl: { rows: [r('1234', 'ok'), r('4000', 'bad')] } }, go: [['th', 'mine'], ['rh', 'mine', 800]] },
+        { hi: 'br', hot: 'hf', note: { br: ['one sign', 'mint'], tr: ['PASS', 'mint'] }, go: [['hf', 'back']] }] },
+    { t: 'Your list, and when to repeat it', obj: { hub: VIC, tl: LIST('Log', [{}, {}, {}]), tr: ['List', 'docs'], bl: ['Calendar', 'docs'], br: FILE },
+      links: [['lh', 'tl', 'hub'], ['hl', 'hub', 'tr'], ['ch', 'bl', 'hub'], ['hf', 'hub', 'br']],
+      label: 'The log says which passes took too long. These few drills wait until tomorrow. Then the body is empty again, and he starts from nothing.',
+      beats: [
+        { hi: 'tl', hot: 'lh', set: { tl: { rows: [r('d04 38 s', 'ok'), r('d12 240 s', 'bad'), r('d16 95 s', 'ok')] } }, go: [['lh', 'mine']] },
+        { hi: 'tr bl', hot: 'hl', note: { tr: ['d12', 'sand'], bl: ['1, 3, 7 days', 'violet'] }, go: [['hl', 'back']] },
+        { hi: 'br', hot: 'hf', note: { br: ['empty again', 'mint'] }, go: [['hf', 'back']] }] },
+    { t: 'From the drill to the ticket', obj: { hub: ['mask.py', 'app'], tl: ['Ticket', 'docs'], bl: VIC, tr: ['Tests', 'tool'], br: ['Log', 'vault'] },
+      links: [['th', 'tl', 'hub'], ['vh', 'bl', 'hub'], ['ht', 'hub', 'tr', 'both'], ['hl', 'hub', 'br']],
+      label: 'A ticket needs a function that Victor knows. The line is there in seconds, and the test is green. He uses the saved time for a strange number, and there he finds a hole.',
+      beats: [
+        { hi: 'tl', hot: 'th', note: { tl: ['hide the card', 'violet'] }, go: [['th', 'mine']] },
+        { hi: 'bl tr', hot: 'vh ht', note: { tr: ['green', 'mint'] }, go: [['vh', 'mine'], ['ht', 'back', 900, 1]] },
+        { hi: 'tr br', hot: 'ht hl', note: { tr: ['123: red', 'danger'], br: ['123 in full', 'danger'] }, go: [['ht', 'poison'], ['hl', 'poison', 700]] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], B = TALE[s].beats[b], now = state(s, b), hi = {}, O = { app: G.app(F.app[0], F.app[1]), you: G.person(F.you[0], F.you[1]) }, N = { app: now.app, you: 'Victor' };
-    (B.hi || []).forEach(function (k) { hi[k] = true; });
-    ['in', 'rule', 'out'].forEach(function (k) {
-      var o = now.obj[k]; if (!o) return;
-      var z = SIZE[o[1]] || [], f = o[2] || {}; O[k] = G[o[1].toLowerCase()](F[k][0], F[k][1], f.rows && o[1] === 'Table' ? f.rows : z[0], f.cols || z[1]); N[k] = o[0];
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
     });
-    var hot = B.hot || [], link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'end', variant: hot.indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
-    var links = (O.rule ? link('ir', 'in', 'rule') + link('ra', 'rule', 'app') : link('ia', 'in', 'app', { prefer: 'U' })) + link('ya', 'you', 'app', { heads: 'both' }) + link('ao', 'app', 'out');
-    var thing = function (k) { var o = now.obj[k]; return o ? D[o[1]](Object.assign({}, o[2], { x: O[k].x, y: O[k].y, highlight: hi[k], enter: now.from[k] === b })) : ''; };
-    var ents = thing('in') + thing('rule') + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
-      D.Person({ x: O.you.x, y: O.you.y, role: 'engineer', cut: 'curly', hair: '#2B2523', shirt: '#7C5468', skin: 'tan', wears: 'jumper', face: phone ? 'right' : 'left', highlight: hi.you }) + thing('out');
-    var under = function (k) { return G.under(O[k]) + (now.obj[k] && now.obj[k][1] === 'Lens' ? 16 : 0); };   // the lens has a handle below its outline
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: under(k), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object; on the phone the notes of `in` stand at its left side, and the notes of `rule` over it
-    Object.keys(now.notes).forEach(function (k) {
-      var t = now.notes[k], o = O[k]; if (!t || !o) return;
-      var w = (D.measure(t.text) * 11.5 * .9 / 10.5 + 16) / 2, x = o.x, y = under(k) + 23;
-      if (phone && k === 'in') { x = o.x - (now.obj.in[1] === 'Container' ? 48 : 40) - w; y = o.y + 6; }
-      if (phone && k === 'rule') y = o.y - (now.obj.rule[1] === 'Gate' && now.obj.rule[2].state === 'open' ? 46 : 34);
-      if (!phone && k === 'rule') x = Math.min(x, -12 - w);
-      over += '<g class="' + (t.from === b ? 'ido-enter' : '') + '">' + P({ x: Math.max(Math.min(x, F.right - w), F.viewBox[0] + 8 + w), y: y, text: t.text, tone: t.tone }) + '</g>';
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
-    if (now.say) over += S({ x: F.ask[0], y: F.ask[1], text: now.say.text, tone: now.say.tone, tail: F.ask[3], max: F.ask[2], hold: phone, enter: now.say.from === b });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + TALE[s].t + '. ' + TALE[s].label };
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'pyd6', title: 'Drills day', level: 'Beginner',
-    legend: [['a drill', '#efb041', 1], ['passed', '#9fd28f'], ['failed', '#e5534b', 1]],
+    legend: [['question', '#f3b47f'], ['good', '#9fd28f'], ['question or data', '#b79ce6'], ['fault or risk', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

@@ -31,8 +31,8 @@
  "sections": [
   {
    "h": "One drill on the clock",
-   "q": "Victor can read Python, but a blank file stops him. What helps?",
-   "body": "Victor has read the first five Python lessons, and each example looks familiar. Then he opens a blank file, and he cannot write the first line without a search. In a lab, he must write the code. An answer that you pull out of memory builds that skill. Its name is retrieval practice.\n\nSo this lesson has no new ideas. You write 30 small functions, and each one has a test.\n\nEach drill is a stub in `pya/drills/drills.py`: a name, the parameters and a docstring, the text in triple quotes. The docstring gives the task and the expected result. The body only says `raise NotImplementedError`, like `TODO()` in Kotlin, and you replace it.\n\n1. Run `uv run python pya/drills/drill.py 7` for one drill. Use `warmup`, `core` or `stretch` for a tier. The runner shows the drill, and starts a clock.\n2. Type the body in VS Code, save, and press Return in Terminal. The runner then runs the test.\n3. Read PASS or FAIL and your time. On FAIL, fix the code, and run that drill again.\n\nThree rules make the practice work:\n\n- Use the REPL to check one line, as you do at work.\n- Write down each drill that took longer than its target. You repeat those drills tomorrow.\n- **Type every drill, and open a solution only after a pass or a real timeout.**\n\n| Tier | Drills | Target for each drill |\n|---|---|---|\n| Warm-up | 1 to 10 | 1 minute |\n| Core | 11 to 22 | 2 minutes |\n| Stretch | 23 to 30 | 3 minutes |\n\nOn the first day, most people miss some targets. That is normal.",
+   "q": "You understand Python code. Why can you not write it?",
+   "body": "Because you practiced only half of it. Each drill makes you write one tiny function from memory, and a test checks it.\n\nAll drills stand in `pya/drills/drills.py`. This is one of them, with nothing in the body yet:\n\n```python\ndef mask(card):\n    \"\"\"d04: mask(\"4000123412341234\") returns \"************1234\".\"\"\"\n    raise NotImplementedError\n```\n\nDo each one in these steps:\n\n1. Run `uv run python pya/drills/drill.py 7` for one drill, or use `warmup`, `core` or `stretch` for a group.\n2. Read the docstring, the text in triple quotes. It has the task and the result.\n3. Type the body in VS Code, save it, and press Return in the terminal.\n4. Read PASS or FAIL, and your time. On FAIL, correct the code and run the same drill again.\n\nKeep a second terminal open with `uv run python`. There you can try one line, such as `\"abc\"[-2:]`, and see the result at once.\n\nIf you are stuck, use the full target time. Then open `pya/solutions/drills.py`, read this one function, close the file, and type it again from memory. The drill counts as a fail for today, and it goes on your list.",
    "refs": [
     {
      "title": "How to invoke pytest (pytest docs)",
@@ -40,6 +40,11 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.6",
    "try": {
     "title": "Your first timed drill",
     "minutes": 3,
@@ -50,17 +55,24 @@
     ],
     "expect": "The runner prints the d01 docstring and `(target: 1 min)`. After Return, you see `d01: PASS in 0:42` (your own time), or FAIL with the test output. The plain pytest run prints `1 passed, 29 deselected`."
    },
-   "next": "Which lines must you type without a search?",
-   "steps": [
-    1,
-    6
-   ],
-   "still": "5.9"
+   "next": "Why does this work better than a second read?"
   },
   {
-   "h": "Warm-up: ten drills",
+   "h": "Why memory needs work",
+   "q": "Why does this work better than a second read?",
+   "body": "You train what you do. If you read, you get better at reading. If you find an answer in your memory, you get better at finding it. The name of this method is retrieval practice.\n\nThese signs show that you only recognize a line and do not know it yet:\n\n| You notice | What it means |\n|---|---|\n| \"Yes, this is clear\", with a closed keyboard | You recognize it |\n| You know the idea, but not the order of the words | One or two repeats are missing |\n| You type it, and you think about the next line | You know it |\n\nAn AI assistant changes nothing here. It writes the line for you, but you must see if the line is right. For this, you must know how the right one looks.",
+   "refs": [],
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.6",
+   "next": "Which lines must you type without a search?"
+  },
+  {
+   "h": "Ten basics",
    "q": "Which lines must you type without a search?",
-   "body": "Start with the basics from pyd1 and pyd2. `BILLS` means the list in `pya/data/bills.json`.\n\n| Drill | You write | Result |\n|---|---|---|\n| d01 | `money(1234.5)` | `\"$1,234.50\"` |\n| d02 | `is_blank` | True for `None`, `\"\"` and `\"   \"`, and False for `\"x\"` |\n| d03 | `evens_below(7)`, with a step in `range` | `[0, 2, 4, 6]` |\n| d04 | `mask(\"4000123412341234\")` | keeps `1234`, and turns the other 12 digits into stars |\n| d05 | `greet(\"Asha\")`, with `greeting=` as a default parameter | `\"Hi, Asha!\"` |\n| d06 | `word_counts(\"Pay now pay\")` | `{\"pay\": 2, \"now\": 1}` |\n| d07 | `swap((1, 2))`, by unpacking | `(2, 1)` |\n| d08 | `numbered([\"rent\", \"power\"])`, with `enumerate` | `[\"1. rent\", \"2. power\"]` |\n| d09 | `big_ids(BILLS, 80)`, as a comprehension | `[\"B-101\", \"B-103\", \"B-105\"]` |\n| d10 | `backoff(3, 0.5)` | `[0.5, 1.0, 2.0]` |",
+   "body": "Start with these ten, one minute for each. `BILLS` means the list in `pya/data/bills.json`.\n\n| Drill | You write | Result |\n|---|---|---|\n| d01 | `money(1234.5)` | `\"$1,234.50\"` |\n| d02 | `is_blank` | True for `None`, `\"\"` and `\"   \"`, and False for `\"x\"` |\n| d03 | `evens_below(7)`, with a step in `range` | `[0, 2, 4, 6]` |\n| d04 | `mask(\"4000123412341234\")` | keeps `1234`, and turns the other 12 digits into stars |\n| d05 | `greet(\"Asha\")`, with `greeting=` as a default parameter | `\"Hi, Asha!\"` |\n| d06 | `word_counts(\"Pay now pay\")` | `{\"pay\": 2, \"now\": 1}` |\n| d07 | `swap((1, 2))`, by unpacking | `(2, 1)` |\n| d08 | `numbered([\"rent\", \"power\"])`, with `enumerate` | `[\"1. rent\", \"2. power\"]` |\n| d09 | `big_ids(BILLS, 80)`, as a comprehension | `[\"B-101\", \"B-103\", \"B-105\"]` |\n| d10 | `backoff(3, 0.5)` | `[0.5, 1.0, 2.0]` |",
    "refs": [
     {
      "title": "More control flow tools (Python tutorial)",
@@ -73,6 +85,11 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.6",
    "try": {
     "title": "Run the warm-up tier",
     "minutes": 12,
@@ -82,17 +99,12 @@
     ],
     "expect": "Ten PASS or FAIL lines, with times. When every warm-up drill works, the last pytest line reads `10 passed, 20 deselected`."
    },
-   "next": "The basics work. Can you also shape data from memory?",
-   "steps": [
-    7,
-    9
-   ],
-   "still": "7.9"
+   "next": "The basics work. Can you also work with data?"
   },
   {
-   "h": "Core: twelve drills",
-   "q": "The basics work. Can you also shape data from memory?",
-   "body": "The core tier takes data apart and puts it together, with code from pyd2 to pyd4.\n\n| Drill | You write | Result |\n|---|---|---|\n| d11 | `totals_by_biller(BILLS)` | `{\"Power Co\": 175.3, \"Water Co\": 41.75, \"Net Co\": 119.98, \"Card Co\": 1250.0}` |\n| d12 | `sort_ids(BILLS)` | ids by amount, largest first, with ties by id: `B-105` first and `B-102` last |\n| d13 | `merge({\"timeout\": 5.0, \"retries\": 3}, {\"timeout\": 2.0})` | `{\"timeout\": 2.0, \"retries\": 3}` |\n| d14 | `to_json({\"b\": 1, \"a\": 2})`, with `json.dumps` and `sort_keys=True` | `'{\"a\": 2, \"b\": 1}'` |\n| d15 | `from_json(\"{oops\")`, which catches `json.JSONDecodeError` | `{}` |\n| d16 | a frozen dataclass `Bill`, and `mark_paid` | a copy with `status=\"paid\"` |\n| d17 | `pair_up([\"a\", \"b\"], [1, 2])` | `{\"a\": 1, \"b\": 2}`, and an error on unequal lengths |\n| d18 | `unique_billers(BILLS)` | the four billers, sorted |\n| d19 | `next_due(BILLS)` | `\"B-101\"`, the earliest bill with the status due |\n| d20 | `env_int({\"RETRIES\": \"4\"}, \"RETRIES\", 3)` | `4`, and the default when the dict has no such key |\n| d21 | `chunks([1, 2, 3, 4, 5], 2)` | `[[1, 2], [3, 4], [5]]` |\n| d22 | `safe_div(1, 0)`, with the hint `-> float | None` | `None` |",
+   "h": "Twelve drills with data",
+   "q": "The basics work. Can you also work with data?",
+   "body": "The next twelve take data apart and put it together, with two minutes for each.\n\n| Drill | You write | Result |\n|---|---|---|\n| d11 | `totals_by_biller(BILLS)` | `{\"Power Co\": 175.3, \"Water Co\": 41.75, \"Net Co\": 119.98, \"Card Co\": 1250.0}` |\n| d12 | `sort_ids(BILLS)` | ids by amount, largest first, with ties by id: `B-105` first and `B-102` last |\n| d13 | `merge({\"timeout\": 5.0, \"retries\": 3}, {\"timeout\": 2.0})` | `{\"timeout\": 2.0, \"retries\": 3}` |\n| d14 | `to_json({\"b\": 1, \"a\": 2})`, with `json.dumps` and `sort_keys=True` | `'{\"a\": 2, \"b\": 1}'` |\n| d15 | `from_json(\"{oops\")`, which catches `json.JSONDecodeError` | `{}` |\n| d16 | a frozen dataclass `Bill`, and `mark_paid` | a copy with `status=\"paid\"` |\n| d17 | `pair_up([\"a\", \"b\"], [1, 2])` | `{\"a\": 1, \"b\": 2}`, and an error on unequal lengths |\n| d18 | `unique_billers(BILLS)` | the four billers, sorted |\n| d19 | `next_due(BILLS)` | `\"B-101\"`, the earliest bill with the status due |\n| d20 | `env_int({\"RETRIES\": \"4\"}, \"RETRIES\", 3)` | `4`, and the default when the dict has no such key |\n| d21 | `chunks([1, 2, 3, 4, 5], 2)` | `[[1, 2], [3, 4], [5]]` |\n| d22 | `safe_div(1, 0)`, with the hint `-> float | None` | `None` |\n\nThe film shows three forms that differ from Kotlin. These drills have three more surprises:\n\n- **d12:** a sort key can be a tuple, so `sorted` can use two rules at once. For example, `key=lambda p: (-p[\"age\"], p[\"name\"])` puts the oldest person first, and sorts people of the same age by name.\n- **d17:** `zip` stops at the shorter list with no error. One option of `zip` makes it an error.\n- **d20:** the values of the environment are always texts, and never numbers.",
    "refs": [
     {
      "title": "Sorting techniques (Python HOWTO)",
@@ -105,6 +117,11 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.6",
    "try": {
     "title": "Run the core tier",
     "minutes": 15,
@@ -114,17 +131,12 @@
     ],
     "expect": "Twelve result lines. The second run of a slow drill is usually faster. That gain is the aim of the practice."
    },
-   "next": "The last eight join several ideas. What do you do when one fails?",
-   "steps": [
-    10,
-    12
-   ],
-   "still": "10.9"
+   "next": "The last eight join ideas. What do you do when one fails?"
   },
   {
-   "h": "Stretch: eight drills",
-   "q": "The last eight join several ideas. What do you do when one fails?",
-   "body": "When a stretch drill fails, read its test before the solution. The test shows the exact call and the expected result. These drills come from pyd3 to pyd5. Add the imports that you need at the top of the file.\n\n| Drill | You write | Result |\n|---|---|---|\n| d23 | `Payment` as a Pydantic model | an id like `P-1001`, a Decimal amount above 0, and three allowed statuses |\n| d24 | `parse_payment(text)` | a `Payment`, or `None` on a `ValidationError` |\n| d25 | `error_types` for `{\"id\": \"P-1001\", \"amount\": -1, \"status\": \"done\"}` | `[\"greater_than\", \"literal_error\"]` |\n| d26 | `class AmountError(ValueError)`, and `to_cents(\"84.20\")` | `8420`. On bad text, it raises `AmountError` with `from e` |\n| d27 | the context manager `log_block(log, \"pay\")` | appends `\"start pay\"` and `\"end pay\"`, even when the block raises |\n| d28 | `get_json(client, path)` | does a GET, raises for 4xx and 5xx, and returns the JSON |\n| d29 | `retry(fn, attempts=3, sleep=...)` | retries `ConnectionError`, with waits of 0.1 and 0.2 seconds |\n| d30 | `double_all([1, 2, 3])`, with an async `double` for each number and `gather` | `[2, 4, 6]` |\n\nDrills 31 to 34 start a program and load code by name. They are optional, and the count of 30 does not change. Run them with `uv run python pya/drills/drill.py extra`. The lessons w08d11 and w09d15 use the two modules, `subprocess` and `importlib`.\n\n- `d31` `run_text([\"git\", \"--version\"])` runs the program, and returns its output text. The arguments are a list, so no shell reads them.\n- `d32` `run_or_none(args, seconds)` returns `None` when the program takes too long.\n- `d33` `load_function(\"json:dumps\")` returns the function `json.dumps`, with `importlib.import_module` and `getattr`.\n- `d34` `load_allowed(\"os:system\", {\"json\"})` raises `ValueError` before the import. An import runs the code of the file, so check the name first.",
+   "h": "Eight drills that join ideas",
+   "q": "The last eight join ideas. What do you do when one fails?",
+   "body": "Read the last lines of the output first. They show the call, your result and the expected one. The next eight have three minutes each, and you add the imports at the top of the file yourself.\n\n| Drill | You write | Result |\n|---|---|---|\n| d23 | `Payment` as a Pydantic model | an id like `P-1001`, a Decimal amount above 0, and three allowed statuses |\n| d24 | `parse_payment(text)` | a `Payment`, or `None` on a `ValidationError` |\n| d25 | `error_types` for `{\"id\": \"P-1001\", \"amount\": -1, \"status\": \"done\"}` | `[\"greater_than\", \"literal_error\"]` |\n| d26 | `class AmountError(ValueError)`, and `to_cents(\"84.20\")` | `8420`. On bad text, it raises `AmountError` with `from e` |\n| d27 | the context manager `log_block(log, \"pay\")` | appends `\"start pay\"` and `\"end pay\"`, even when the block raises |\n| d28 | `get_json(client, path)` | does a GET, raises for 4xx and 5xx, and returns the JSON |\n| d29 | `retry(fn, attempts=3, sleep=...)` | retries `ConnectionError`, with waits of 0.1 and 0.2 seconds |\n| d30 | `double_all([1, 2, 3])`, with an async `double` for each number and `gather` | `[2, 4, 6]` |\n\nTwo tests here use a small trick. In d29, the test gives your function its own `sleep`, so it does not really wait. If you call `time.sleep` yourself, the test fails. In d28, the client talks to a fake server, so no network is necessary.\n\nDrills 31 to 34 are optional. They start other programs and load code by its name, and w08d11 and w09d15 use this. Run them with `uv run python pya/drills/drill.py extra`.",
    "refs": [
     {
      "title": "Models (Pydantic docs)",
@@ -140,18 +152,13 @@
      "title": "asyncio (Python docs)",
      "url": "https://docs.python.org/3/library/asyncio.html",
      "kind": "docs"
-    },
-    {
-     "title": "subprocess (Python docs)",
-     "url": "https://docs.python.org/3/library/subprocess.html",
-     "kind": "docs"
-    },
-    {
-     "title": "importlib (Python docs)",
-     "url": "https://docs.python.org/3/library/importlib.html",
-     "kind": "docs"
     }
    ],
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.6",
    "try": {
     "title": "Run the stretch tier",
     "minutes": 15,
@@ -162,17 +169,12 @@
     ],
     "expect": "Eight result lines. When every drill works, the full run prints `30 passed`. When one fails, pytest shows the failing assert with both sides."
    },
-   "next": "All 30 tests pass. Which drills do you still not know?",
-   "steps": [
-    13,
-    14
-   ],
-   "still": "13.9"
+   "next": "All 30 tests are green. Which drills do you still not know?"
   },
   {
-   "h": "A slow pass",
-   "q": "All 30 tests pass. Which drills do you still not know?",
-   "body": "Look for the drills that passed, but took longer than their target. There, the answer does not come fast yet. `drill.py --log` shows your best time for each drill.\n\nThen test yourself without the tests. You are ready for the labs when you can do each of these from memory:\n\n- Write a function with a default and a keyword-only argument, and call it by name.\n- Format money with `:,.2f`, and say why `Decimal(\"0.10\")` beats `0.1`.\n- Tell a falsy zero from a missing value, with `is None`.\n- Load a JSON file, filter it with a comprehension, and sort it with `key=`.\n- Write a frozen dataclass, and copy it with `replace`.\n- Write a Pydantic model with two rules, and read `loc`, `type` and `msg` from its errors.\n- Start a project with `uv init`, `uv add` and `uv run`, and write a pytest test.\n- Make an httpx call with a timeout, and retry only what can clear.\n- Run three calls at once with `asyncio.gather`.\n\nFor each line that you cannot do quickly, find the matching drills, and put them on the same list.",
+   "h": "Your list, and when to repeat it",
+   "q": "All 30 tests are green. Which drills do you still not know?",
+   "body": "Put each fail and each slow pass on a list, and repeat it after one day, three days and a week. This is called spaced repetition.\n\n`drill.py --log` gives you the best time of each drill:\n\n```text\nd04  best 38 s  (target 60 s)\nd12  best 240 s  (target 120 s)     goes on the list\n```\n\nThe log shows only passes. Write down the fails yourself, as soon as you see one.\n\nThen ask yourself these questions without a computer. Each weak answer points to a drill:\n\n| Can you do this from memory? | Drill |\n|---|---|\n| A function with a default value | d05 |\n| Money as text with `:,.2f` | d01 |\n| Zero or missing, with `is None` | d02 |\n| Load JSON, and survive broken text | d15 |\n| A frozen data class, and a copy with `replace` | d16 |\n| A Pydantic model with two rules | d23 |\n| Try a call again, but only when it can help | d29 |\n| Three calls at once with `asyncio.gather` | d30 |\n\nPlan ten minutes at the start of a day, and not one long evening. Before each repeat, put `raise NotImplementedError` back into the body.",
    "refs": [
     {
      "title": "The Python tutorial",
@@ -180,6 +182,11 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.6",
    "try": {
     "title": "Plan your repeats",
     "minutes": 3,
@@ -190,27 +197,22 @@
     ],
     "expect": "One line for each drill that passed, such as `d07  best 38 s  (target 60 s)`. Each drill with a best time above its target goes on the list for tomorrow."
    },
-   "next": "The list for tomorrow is ready. How often do you repeat a drill?",
-   "steps": [
-    15,
-    16
-   ],
-   "still": "15.9"
+   "next": "Does this help at work?"
   },
   {
-   "h": "Repeat after a gap",
-   "q": "The list for tomorrow is ready. How often do you repeat a drill?",
-   "body": "Repeat it three times, with a longer gap each time. **Repeat each slow drill after one day, after three days, and after a week.**\n\nThis schedule is spaced repetition. Each gap lets you forget a little, so the next recall takes effort. Recall with effort lasts longer.\n\nBefore each repeat, clear the body of the drill, and put `raise NotImplementedError` back. Then type the answer from memory again.",
+   "h": "From the drill to the ticket",
+   "q": "Does this help at work?",
+   "body": "Yes, but a drill gives you only the first half. The line comes fast, so you have time for the cases that no drill had.\n\nThe one line of d04 is `\"*\" * (len(card) - 4) + card[-4:]`, and it has such a case. We added a second test, with a number of three digits. The old test stays green, and the new one fails:\n\n```text\nassert mask(\"123\") == \"***\"\nE   AssertionError: assert '123' == '***'\n1 failed, 1 passed\n```\n\n`len(\"123\") - 4` is -1, and Python makes an empty text of `\"*\" * -1`. Then `\"123\"[-4:]` gives back the full number. No error comes, and the number stands in the log. These two lines close the hole:\n\n```python\nif len(card) <= 4:\n    return \"*\" * len(card)\n```\n\nAsk three questions about each function that you take from a drill:\n\n1. What happens with an empty value?\n2. What happens with a value that is too short, too long, or of another type?\n3. What does the caller see when something is wrong: an error, or a false result?\n\nFor real card data, use the masking of your payment library or of your logging tool, if you have one. Your own function is a good drill, and a second pair of eyes must check it.",
    "refs": [],
-   "next": "You can now type the parts from memory. The next step is to join them into one program. In pyd7, you build a small command-line tool from an empty folder.",
    "steps": [
-    17,
-    19
+    13,
+    17
    ],
-   "still": "17.9"
+   "still": "14.6",
+   "next": "You can now type the parts from memory. The next step is to join them into one program. In pyd7, you build a small command-line tool from an empty folder."
   }
  ],
- "analogy": "Drills are scales for a musician. Nobody plays scales on stage. Still, scales let the fingers find the notes without thought, so the mind stays free for the music. Here, the music is the AI code in the later labs. The scales are comprehensions, dict reads and retry loops. The picture breaks in one place. A musician repeats the same scale for years, and you can drop a drill after three easy runs in a row.",
+ "analogy": "A pianist plays scales each day, from memory. Nobody plays scales in a concert, but her fingers find the notes, and she can think about the music. A scale is a drill, and the concert is the real task at work. The picture breaks at one point: a scale has only her ear, but a drill has a test that says pass or fail.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -339,77 +341,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How the runner times one drill",
-   "What the warm-up tier covers",
-   "What the core tier covers",
-   "What the stretch tier covers",
-   "How the log picks the drills for tomorrow",
-   "Why a repeat after a gap works"
+   "How one drill works",
+   "Why a second read does not help",
+   "Ten basics of Python",
+   "How to work with data from memory",
+   "How to read a failed test",
+   "Which drills to repeat, and when",
+   "How a drill helps with a real ticket"
   ],
   "steps": [
    {
     "t": "One drill on the clock",
     "sec": 0,
-    "b": "Victor can read Python code, but a blank file stops him. The runner shows him one small task, and it starts a clock. He types the answer from memory, and a test says pass or fail.",
+    "b": "Victor takes one drill and reads what it asks for. The clock starts, and he fills the empty body. A press on Return, and the test gives its answer.",
     "c": [
      "next",
      "Rule",
-     "Type every drill. Never paste."
+     "Type it. Never paste it."
     ]
    },
    {
-    "t": "Warm-up: ten drills",
+    "t": "Why memory needs work",
     "sec": 1,
-    "b": "The first tier has ten drills on the basics, such as text and lists. The clock allows one minute for each drill. Ten tests check the ten answers, and each result shows its time.",
-    "c": [
-     "tip",
-     "Target",
-     "One minute for each drill."
-    ]
-   },
-   {
-    "t": "Core: twelve drills",
-    "sec": 2,
-    "b": "The next tier has twelve drills on data: totals, sorts and JSON. Victor picks his two slowest drills, and he runs each one again. The second run is usually faster, and that gain is the aim.",
-    "c": [
-     "tip",
-     "Target",
-     "Two minutes for each drill."
-    ]
-   },
-   {
-    "t": "Stretch: eight drills",
-    "sec": 3,
-    "b": "The last tier has eight drills, from a data model to async calls. One drill fails, so Victor reads its test before the solution. He repairs his code, and now all 30 tests pass.",
-    "c": [
-     "warn",
-     "Rule",
-     "Read the test before the solution."
-    ]
-   },
-   {
-    "t": "A slow pass",
-    "sec": 4,
-    "b": "The log shows the best time of Victor for each drill. Drill 12 passed, but it took 4 minutes, and the target is 2. A slow pass is not enough, so this drill goes on the list for tomorrow.",
+    "b": "A page goes into the eyes, and all looks known. The page is closed, and now the line must come from inside. Each time it comes, the way to it gets shorter.",
     "c": [
      "insight",
      "Key idea",
-     "A slow pass means that the recall is not automatic yet."
+     "To know a line and to recognize it are two things."
     ]
    },
    {
-    "t": "Repeat after a gap",
-    "sec": 5,
-    "b": "After one day, Victor types the slow drill again from memory. He repeats it after three days, and then after a week. Each gap makes the recall harder, and so the memory lasts longer.",
+    "t": "Ten basics",
+    "sec": 2,
+    "b": "Ten small tasks lie on the desk, a minute for each. Money, blank texts, a loop with a step. Two are slow, and Victor puts them on one side.",
     "c": [
      "tip",
-     "Analogy",
-     "Scales for a musician: practice that frees the mind for the music."
+     "Tip",
+     "Slow today is normal."
+    ]
+   },
+   {
+    "t": "Twelve drills with data",
+    "sec": 3,
+    "b": "The list of bills goes in. It comes out sorted, summed up, or in small groups. A broken text goes in too, and the program stays alive.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Most work in an AI app is work with data."
+    ]
+   },
+   {
+    "t": "Eight drills that join ideas",
+    "sec": 4,
+    "b": "A drill fails, and the hand goes to the solution. Victor turns to the test, and it shows two results side by side. One sign is wrong, and he corrects it alone.",
+    "c": [
+     "next",
+     "Rule",
+     "First the test, then the solution."
+    ]
+   },
+   {
+    "t": "Your list, and when to repeat it",
+    "sec": 5,
+    "b": "The log says which passes took too long. These few drills wait until tomorrow. Then the body is empty again, and he starts from nothing.",
+    "c": [
+     "next",
+     "Rule",
+     "One day, three days, one week."
+    ]
+   },
+   {
+    "t": "From the drill to the ticket",
+    "sec": 6,
+    "b": "A ticket needs a function that Victor knows. The line is there in seconds, and the test is green. He uses the saved time for a strange number, and there he finds a hole.",
+    "c": [
+     "warn",
+     "The trap",
+     "A drill has clean data. Your log has not."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Victor understands each example of the first five Python lessons. Then he opens a blank file, and he cannot write the first line without a search. In a lab, he must write the code himself.",
+ "lead": "Victor read five Python lessons, and each example was clear. Then a teammate needs one small function, and he must search for each line. Thirty short drills help him to write Python without a search.",
  "video": "pyd6-concept"
 }

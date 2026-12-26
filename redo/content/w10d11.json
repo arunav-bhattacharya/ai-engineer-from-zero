@@ -2,7 +2,7 @@
  "id": "w10d11",
  "title": "Research with an evidence ledger",
  "minutes": 45,
- "goal": "By the end, you can check a list of claims with an evidence ledger, reject bad quotes, and give each claim one of three verdicts.",
+ "goal": "By the end, you can check each quote of a research agent in code, and find the pages that the agent left out.",
  "guess": {
   "q": "A research agent cites a page with the quote \"The Board reviews fee rules each year.\" as proof that late fees may not exceed 5%. The quote is on the page, word for word. Is the claim supported?",
   "options": [
@@ -43,29 +43,36 @@
  "sections": [
   {
    "h": "A quote is not proof",
-   "body": "The agent gives Helen twelve answers, such as \"City Power charges 1.5% after 10 days\". Eleven of them have a link and a quote, and the report looks finished. The answer about the grace period of NetFast (C09) has none. Then Helen checks four rows by hand:\n\n- One quote is not on its page. The agent put quotation marks around its own words.\n- One quote is real, but it says nothing about the claim.\n- One quote comes from an old version of its page.\n- Two pages disagree with each other.\n\nThe repair is an evidence ledger. Thirty local pages stand in for the web, so everything runs offline. They come from made-up billers, a made-up regulator and two blogs. You can read them with a browser, an editor or `grep`, and the only code is the checker.",
+   "q": "The report has a quote for each answer. Can Helen trust it?",
+   "body": "Take one answer of an agent and look for four kinds of trouble:\n\n| Trouble | Example from the lab |\n|---|---|\n| An invented quote | The page says \"Card payments carry no fee.\", and the agent quotes \"Aqua Water never charges a fee for card payments.\" |\n| An old quote | City Power, 1.5% after 10 days. The page now says 2% after 15 days |\n| A quote about something else | \"Online payments post the same day.\" as proof for weekend payments |\n| A page that nobody quoted | A blog says yes, the company says no, and the report shows only the blog |\n\nYou work with two ledgers in this lesson:\n\n- The ledger of a real model: `qwen3.5:4b` read all pages and wrote 12 rows, ten times. The numbers in the video come from these runs.\n- The ledger of the lab, `ledger_agent.jsonl`. We wrote its 15 rows by hand, so that each trouble is in it. You run this one.\n\nThirty local pages stand in for the web, so the lab works offline. The billers, the regulator and the blogs are invented.",
    "try": {
     "title": "Write the pages to disk",
     "minutes": 3,
     "steps": [
-     "Add the files from the Code section to `research/`.",
+     "Save the files from the Code section: four go into `research/`, and `test_research.py` goes into `tests/`.",
      "Run `uv run python -m research.pages --write /tmp/pages`.",
      "Open `/tmp/pages/P03-v1.md` and `/tmp/pages/P03-v2.md` in any editor."
     ],
     "expect": "`30 pages, 32 files (old versions included)`. P03 version 1 says 1.5% after 10 days. Version 2, the current one, says 2% after 15 days."
    },
-   "refs": [],
-   "q": "The report has a quote for each answer. Can Helen trust it?",
    "next": "How can Helen check a quote fast?",
    "steps": [
     1,
-    5
+    2
    ],
-   "still": "3.6"
+   "still": "2.98"
   },
   {
    "h": "One row for each quote",
-   "body": "The ledger has one row for each piece of evidence, so Helen can check one quote at a time. A row has five fields:\n\n| Field | What it holds |\n|---|---|\n| `claim` | The claim id, such as C04 |\n| `page` and `version` | Where the quote came from, exactly |\n| `quote` | The words, copied and never retyped |\n| `stance` | `supports` or `refutes` |\n\nThe claim id ties each quote to one sentence. The version matters too, because \"the page says\" is only true for one version of the page. Provenance standards such as [W3C PROV](https://www.w3.org/TR/prov-o/) record the same idea: what was used, which version, and by whom.\n\nThe file is JSON lines, so a person or an agent can write it. The checker treats every row the same.",
+   "q": "How can Helen check a quote fast?",
+   "body": "Give each quote its own row, and give each row five fields:\n\n| Field | What it holds |\n|---|---|\n| `claim` | The id of the claim. C01 is the late fee of City Power, and the file `claims.py` has all twelve |\n| `page` and `version` | Where the quote came from, exactly |\n| `quote` | The words, copied and never retyped |\n| `stance` | `supports` or `refutes` |\n\nTwo quotes for one claim are two rows. Provenance standards such as [W3C PROV](https://www.w3.org/TR/prov-o/) record the same idea: what was used, which version, and by whom.\n\nThe file is JSON lines: one JSON object on each line. A person or an agent can write it, and the checker treats every row the same.\n\nDo not trust a model to fill the fields in the right way. In our first run, the model wrote `[P03 version 1]` into the field for the page. Then we gave it the list of page ids in the output schema, the form that the reply must have. The fault was gone.",
+   "refs": [
+    {
+     "title": "PROV-O: The PROV Ontology (W3C Recommendation)",
+     "url": "https://www.w3.org/TR/prov-o/",
+     "kind": "spec"
+    }
+   ],
    "try": {
     "title": "Read the agent's ledger",
     "minutes": 3,
@@ -75,24 +82,17 @@
     ],
     "expect": "One row quotes P03 version 1 with `supports`. The other quotes P03 version 2 with `refutes`. Both quotes are real, but only one comes from the current page."
    },
-   "refs": [
-    {
-     "title": "PROV-O: The PROV Ontology (W3C Recommendation)",
-     "url": "https://www.w3.org/TR/prov-o/",
-     "kind": "spec"
-    }
-   ],
-   "q": "How can Helen check a quote fast?",
    "next": "The rows are ready. When does a row count?",
    "steps": [
-    6,
-    8
+    3,
+    5
    ],
-   "still": "6.8"
+   "still": "5.98"
   },
   {
    "h": "Four checks for every row",
-   "body": "A row counts only when it passes four checks. `check_row()` runs them in this order:\n\n1. The page and the version exist.\n2. The quote appears word for word in that version. Spaces and case do not count.\n3. That version is the current one.\n4. The quote contains the words that the stance needs.\n\nPeople often skip the last check. Each claim has a list of words that a supporting quote must contain, such as `may not exceed 5%`. A second list shows that the claim is wrong. A real quote without those words is still rejected. Word lists are blunt on purpose: the rule is visible, and a reviewer can argue with it.",
+   "q": "The rows are ready. When does a row count?",
+   "body": "Run the checks from cheap to hard, and stop at the first one that fails. `check_row()` returns the reason, so a person can repair the row:\n\n| Check | Reason when it fails |\n|---|---|\n| 1. The page and the version exist | `unknown page or version` |\n| 2. The quote is in that version, word for word | `quote not found on the page` |\n| 3. That version is the current one | `stale: P03 is at version 2` |\n| 4. The quote has the words that the stance needs | `the quote does not support the claim` |\n\nFor check 4, `claims.py` holds two lists for each claim. This is C10:\n\n```python\nCLAIMS[\"C10\"] = {\"text\": \"A late fee may not exceed 5% of the overdue amount.\",\n                 \"supports\": [\"may not exceed 5%\"],\n                 \"refutes\": [[\"may not exceed\", \"10%\"]]}\n```\n\nA supporting quote needs all words of the first list. A refuting quote needs all words of one group in the second list. The rule is visible, so a reviewer can argue with it.\n\n\"Current\" means the newest version that you saved. If City Power changes its page tonight, the checker does not know it until you load the page again.",
    "try": {
     "title": "Run the checker",
     "minutes": 3,
@@ -102,24 +102,35 @@
     ],
     "expect": "`4 of 15 rows rejected`: one stale (C01, P03 version 1), one quote not found (C02), and two quotes that do not support their claim (C06 and C10)."
    },
-   "refs": [],
-   "fig": {
-    "id": "checks",
-    "title": "A quote passes four checks in order, and each bad kind fails at its own check",
-    "lead": "One ledger row through the four checks of `check_row()`.",
-    "caption": "The checks and their order come from this part. The checker rejects 4 of the 15 rows of `ledger_agent.jsonl`."
-   },
-   "q": "The rows are ready. When does a row count?",
+   "next": "A list of words is a simple test. Is a model better?",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "8.98"
+  },
+  {
+   "h": "A list of words, or a model?",
+   "q": "A list of words is a simple test. Is a model better?",
+   "body": "Start with the word list, and measure before you give this check to a model. We asked `qwen3.5:4b`: \"Does the quote alone prove the claim?\" Each pair ran ten times:\n\n| Claim and quote | Right answer | Said yes |\n|---|---|---|\n| Limit of 5%: \"The Board reviews fee rules each year.\" | no | 0 of 10 |\n| Weekend payments: \"Online payments post the same day.\" | no | 0 of 10 |\n| Grace period of 7 days: \"... The late fee is $7.50 per month.\" | no | 0 of 10 |\n| Limit of 5%: \"A late fee may not exceed 5% ...\" | yes | 10 of 10 |\n| Due on the 5th: \"Bills are due on the 5th of each month.\" | yes | 6 of 10 |\n| Cards are free: \"Card payments carry no fee.\" | yes | 3 of 10 |\n| Plans over $500: \"... available for balances over $300.\" | no | 4 of 10 |\n\nThe last three have a reason. Two quotes do not name the company, so a strict reader can say no. And $300 against $500 needs one more thought.\n\nSo if you use a model here, do three things:\n\n- Give it the title of the page with the quote.\n- Run each pair more than one time, and send a mixed result to a person.\n- Test it on pairs with a known answer, like these seven.",
    "next": "Some rows pass. Is the claim now true?",
    "steps": [
     9,
-    12
+    9
    ],
-   "still": "10.5"
+   "still": "9.98"
   },
   {
    "h": "Three verdicts",
-   "body": "A claim gets its verdict only from the rows that passed. There are three verdicts:\n\n| Verdict | Accepted rows |\n|---|---|\n| Supported | At least one supports the claim, and none refutes it |\n| Refuted | At least one refutes the claim, and none supports it |\n| Unresolved | No row, or rows on both sides |\n\nThese three classes follow the [FEVER dataset](https://arxiv.org/abs/1803.05355), which calls the third one \"not enough info\".\n\nLook at C07. A blog says that Aqua Water waives the first late fee. The page of Aqua Water says that it offers no waivers. Both quotes are real and current, so both rows pass. The checker does not pick a side. It marks the claim unresolved, and Helen weighs the official page against the blog. A rule such as \"official pages win\" is fine, but write it down as a rule, not as a habit of the model.",
+   "q": "Some rows pass. Is the claim now true?",
+   "body": "Give a claim its verdict only from the rows that passed. These three classes follow the [FEVER dataset](https://arxiv.org/abs/1803.05355), which calls the third one \"not enough info\":\n\n| Verdict | Accepted rows | In the lab |\n|---|---|---|\n| Supported | At least one for the claim, none against it | 5 claims |\n| Refuted | At least one against the claim, none for it | 4 claims |\n| Unresolved | None at all, or some on both sides | C06, C07 and C09 |\n\nRead the two kinds of unresolved in different ways. For C09, the grace period of NetFast, no page has an answer: write down what you searched. For C07, two pages disagree: a person decides. We put both rows into the lab ledger by hand. The real model brought only one of them, and the next part is about that.\n\nA person can also write a rule, such as \"the page of the company wins over a blog\". Put it into the code, next to the verdict. Then everybody sees why the blog lost.",
+   "refs": [
+    {
+     "title": "FEVER: a large-scale dataset for Fact Extraction and VERification (Thorne et al., 2018)",
+     "url": "https://arxiv.org/abs/1803.05355",
+     "kind": "paper"
+    }
+   ],
    "try": {
     "title": "Find the conflict",
     "minutes": 2,
@@ -129,41 +140,52 @@
     ],
     "expect": "C06 and C09 have no accepted row. C07 gets accepted rows on both sides: the blog P20 supports it, and the official page P06 refutes it."
    },
-   "refs": [
-    {
-     "title": "FEVER: a large-scale dataset for Fact Extraction and VERification (Thorne et al., 2018)",
-     "url": "https://arxiv.org/abs/1803.05355",
-     "kind": "paper"
-    }
-   ],
-   "q": "Some rows pass. Is the claim now true?",
-   "next": "What does Helen get at the end?",
+   "next": "The checker says: supported. What did it not see?",
    "steps": [
-    13,
-    15
+    10,
+    11
    ],
-   "still": "14.6"
+   "still": "11.98"
   },
   {
-   "h": "A report she can trace",
-   "body": "Helen can now check the report in minutes. Every verdict points to rows, every row points to one page version, and every rejected row has a reason.\n\nTwo habits keep the ledger honest:\n\n- Count an unresolved claim as a result, not as a failure. \"We found nothing about weekend payments\" is useful, and it is much better than a guess.\n- Copy quotes, and never retype them. Most fabricated quotes start as a paraphrase in quotation marks.",
+   "h": "The row that nobody wrote",
+   "q": "The checker says: supported. What did it not see?",
+   "body": "Search for the pages that nobody quoted. The checker reads only the rows of the ledger. It gives no warning when a row is not there.\n\nWe tried two ways to find the page of Aqua Water that contradicts the blog:\n\n| Way | Found it |\n|---|---|\n| One prompt with all 30 pages: \"Search for a page that says the opposite\" | 2 of 10 runs |\n| Code lists the pages with the same words, then one question for each page | 10 of 10 runs |\n\nThe question for one page was small: \"Does this page support the claim, refute it, or say nothing about it? Copy the exact sentence that shows it.\"\n\nThe checks stay on, also here. We gave the model a page that says nothing about late fees. It answered \"refutes\" in ten of ten runs, with a quote about card payments. Check 4 rejected all ten.\n\nThis search has a limit too. You write the words for each claim, and the script below has them for three claims. It finds only pages with these words. A page that says \"penalty for late payment\" does not come up.",
    "try": {
-    "title": "Add one row by hand",
-    "minutes": 4,
+    "title": "Hide a page, then find it",
+    "minutes": 5,
     "steps": [
-     "Find a page that answers C09 or C06, or show that none does.",
-     "If you find one, add a row to the ledger with the exact quote, then run the checker."
+     "Save the script below as `research/gaps.py`.",
+     "Take the page of Aqua Water out of the ledger: `grep -v '\"P06\"' research/ledger_agent.jsonl > /tmp/one-side.jsonl`.",
+     "Run the checker: `uv run python -m research.ledger /tmp/one-side.jsonl`. Look at C07.",
+     "Run `uv run python -m research.gaps /tmp/one-side.jsonl`.",
+     "With Ollama and `qwen3.5:4b`, run it again with `--ask` at the end. The model reads the page and writes the row."
     ],
-    "expect": "No page answers C09: it stays unresolved. P01 says that phone payments post the next business day, but it says nothing about weekends, so a row for C06 is still rejected."
+    "expect": "The checker now says `C07 supported`, and this is wrong. The script finds the page: `C07: no good row for P06 v1, Aqua Water: late fees`. With `--ask`, a row follows with `\"stance\": \"refutes\"`, and the checker says `ok`.",
+    "code": {
+     "lang": "python",
+     "title": "research/gaps.py",
+     "src": "# research/gaps.py: which current pages have the same words as a claim, but no good row in the ledger?\n# With --ask, a local model reads each of these pages, one page and one question at a time.\nimport json\nimport sys\nimport urllib.request\n\nfrom research.claims import CLAIMS\nfrom research.ledger import check_row, load\nfrom research.pages import P, current, text\n\nWORDS = {\"C01\": [\"city power\", \"late fee\"], \"C07\": [\"aqua water\", \"late fee\"], \"C10\": [\"bill rules board\", \"late fee\"]}   # add your claims\n\n\ndef gaps(rows):\n    out = []\n    for cid, words in WORDS.items():\n        cited = {r[\"page\"] for r in rows if r[\"claim\"] == cid and check_row(r) == \"ok\"}\n        for pid in P:\n            page = f\"{P[pid]['title']} {text(pid)}\".lower()\n            if pid not in cited and all(w in page for w in words):\n                out.append((cid, pid))\n    return out\n\n\ndef ask(cid, pid):\n    prompt = (f\"Page: {P[pid]['title']}\\n{text(pid)}\\n\\nClaim: {CLAIMS[cid]['text']}\\n\\n\"\n              \"Does this page support the claim, refute it, or say nothing about it? Copy the exact sentence that shows it.\")\n    schema = {\"type\": \"object\", \"required\": [\"stance\", \"quote\"], \"properties\": {\n        \"stance\": {\"type\": \"string\", \"enum\": [\"supports\", \"refutes\", \"nothing\"]}, \"quote\": {\"type\": \"string\"}}}\n    body = {\"model\": \"qwen3.5:4b\", \"think\": False, \"stream\": False, \"format\": schema, \"messages\": [{\"role\": \"user\", \"content\": prompt}]}\n    req = urllib.request.Request(\"http://localhost:11434/api/chat\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"})\n    answer = json.loads(json.load(urllib.request.urlopen(req, timeout=120))[\"message\"][\"content\"])\n    return {\"claim\": cid, \"page\": pid, \"version\": current(pid), **answer}\n\n\nif __name__ == \"__main__\":\n    for cid, pid in gaps(load(sys.argv[1])):\n        print(f\"{cid}: no good row for {pid} v{current(pid)}, {P[pid]['title']}\")\n        if \"--ask\" in sys.argv:\n            row = ask(cid, pid)\n            print(json.dumps(row), \"->\", check_row(row))\n",
+     "run": "uv run python -m research.gaps /tmp/one-side.jsonl"
+    }
    },
-   "refs": [],
-   "q": "What does Helen get at the end?",
-   "next": "The ledger works well on clean pages. But a page can also lie, and it can give orders to the agent of Helen. In w10d12, you test that, and the ledger stays the same.",
+   "next": "Where do you use this in your own work?",
    "steps": [
-    16,
-    20
+    12,
+    13
    ],
-   "still": "16.4"
+   "still": "13.98"
+  },
+  {
+   "h": "Where you use it",
+   "q": "Where do you use this in your own work?",
+   "body": "Use the checks where an answer has a source and somebody acts on it:\n\n| Work | What goes into the row |\n|---|---|\n| A help bot with sources | The answer, the id of the text piece, the date of the index, the sentence |\n| An agent that compares libraries | The claim, the page of the docs, the version of the library |\n| A summary of a contract | The clause, the file and its hash (a short code from its content), the exact text |\n\nDos and don'ts:\n\n- Do: save the text of each page with a date or a hash at the moment of the read.\n- Do: give the page ids to the model as an `enum`, a fixed list of values, in the output schema.\n- Do: add a test to your CI, the checks that run on each commit. It fails when `check_row()` has a reason against a row of your app. The checker of the lab only prints.\n- Do not: accept a quote with \"...\" in the middle. The checker looks for one unbroken text.\n- Do not: count links as a measure of quality. Count the rows that passed.\n- Do not: delete a rejected row. Its reason shows you what the agent does wrong.",
+   "next": "The ledger works well on clean pages. But a page can also give orders to the agent of Helen. You test that in w10d12.",
+   "steps": [
+    14,
+    17
+   ],
+   "still": "17.98"
   }
  ],
  "analogy": "An evidence ledger works like the receipts folder of an expense report. Each line of the report points to a receipt, and each receipt has a date and a shop. The finance team checks three things. The receipt exists, it is the right one and not an old copy, and it shows the amount on the line. A receipt for lunch does not support a line for a hotel, even if the receipt is real. Map it part by part. The report line is the claim, and the receipt is the quote. The date on the receipt is the page version, and the finance check is check_row(). The picture breaks at one point. A receipt never changes after you get it. A web page changes, so the version must travel with the quote.",
@@ -173,7 +195,7 @@
   "title": "Check the agent's ledger",
   "steps": [
    {
-    "say": "Run the checker on the agent's fifteen rows. Eleven are accepted. Four are rejected, each with its reason.",
+    "say": "Run the checker on the fifteen rows of the lab. Eleven are accepted. Four are rejected, each with its reason.",
     "lang": "text",
     "code": "rows:\n  C01 P03 v1 supports REJECT: stale: P03 is at version 2\n  C01 P03 v2 refutes  ACCEPT\n  C02 P05 v1 supports REJECT: quote not found on the page\n  C02 P05 v1 supports ACCEPT\n  C03 P08 v2 supports ACCEPT\n  C04 P11 v1 refutes  ACCEPT\n  C05 P14 v1 supports ACCEPT\n  C06 P01 v1 supports REJECT: the quote does not support the claim\n  C07 P20 v1 supports ACCEPT\n  C07 P06 v1 refutes  ACCEPT\n  C08 P09 v1 supports ACCEPT\n  C10 P15 v1 supports REJECT: the quote does not support the claim\n  C10 P15 v1 supports ACCEPT\n  C11 P02 v1 refutes  ACCEPT\n  C12 P07 v1 refutes  ACCEPT"
    },
@@ -223,15 +245,15 @@
   }
  ],
  "kotlin": "On the JVM, a ledger row is a data class, and the four checks are one function that returns a reason:\n\n```kotlin\ndata class Row(val claim: String, val page: String, val version: Int, val stance: String, val quote: String)\n\nfun norm(s: String) = s.lowercase().split(Regex(\"\\\\s+\")).filter { it.isNotEmpty() }.joinToString(\" \")\n\nfun checkRow(r: Row, pages: Map<String, Map<Int, String>>, claims: Map<String, Claim>): String {\n    val versions = pages[r.page] ?: return \"unknown page or version\"\n    val text = versions[r.version] ?: return \"unknown page or version\"\n    if (norm(r.quote) !in norm(text)) return \"quote not found on the page\"\n    if (r.version != versions.keys.max()) return \"stale: ${r.page} is at version ${versions.keys.max()}\"\n    val c = claims.getValue(r.claim)\n    if (r.stance == \"supports\" && !c.supports.all { norm(it) in norm(r.quote) }) return \"the quote does not support the claim\"\n    return \"ok\"\n}\n```\n\nReturn the reason as text, as the Python version does, so a reviewer reads why a row failed.",
- "mistake": "The usual mistake: accept a citation because the quote is real. A real quote can be stale, and it can say nothing about the claim. Do this instead:\n\n- Store the page version with each quote, and reject a quote from an old version.\n- Check that the quote carries the claim, not only that it exists.\n- Leave a conflict unresolved for a person, and write down any rule that picks a side.",
+ "mistake": "The usual mistake: accept an answer because its quote is real. A real quote can be old, it can say nothing about the claim, and it can hide a page that says the opposite. Do this instead:\n\n- Store the page version with each quote, and reject a quote from an old version.\n- Check that the quote carries the claim, not only that it exists.\n- List the pages with the same words that have no row, and read them.\n- Leave a conflict unresolved for a person, and write down any rule that picks a side.",
  "tie_in": "Your payments platform already works this way in an audit. Each control claim needs evidence with a date, and the auditor checks that the evidence shows the control, not only that a file exists. Give research claims the same standard.",
  "task": {
   "title": "Build your own ledger",
   "steps": [
    "Add the files from the Code section to `research/`, and write the pages with `uv run python -m research.pages --write /tmp/pages`.",
    "Copy the agent's ledger: `cp research/ledger_agent.jsonl research/ledger_mine.jsonl`.",
-   "Delete the four rows that the checker rejects.",
-   "Read the pages with any tool, and add one row for each claim that has evidence. Copy each quote; do not retype it.",
+   "Delete the four rows that the checker rejects. Delete also the good rows for C04, C08 and C12.",
+   "Read the pages with any tool, and write a row for C04, C08 and C12 again. Copy each quote; do not retype it.",
    "Run `uv run python -m research.ledger research/ledger_mine.jsonl` until no row is rejected.",
    "Add a 13th claim to `research/claims.py`: \"NetFast charges a late fee of $7.50 per month.\" Give it support words, then add its row.",
    "Write one line for each unresolved claim: what you searched, and why it stays unresolved."
@@ -243,12 +265,12 @@
   "answer": "A quote must be on the cited page word for word, but it must also come from the current version and carry the words of the claim. So a real quote fails when the page changed since, or when it says nothing about the claim. Each claim is supported, refuted or unresolved, from its accepted rows only. A claim stays unresolved when no row is accepted, or when accepted rows support and refute it at once, and then a person decides."
  },
  "recap": [
-  "An answer with links is not yet evidence. Check each quote.",
-  "One ledger row: claim id, page, version, the exact quote and its stance.",
-  "Four checks: the page and version exist, the quote is on it, the version is current, the quote carries the claim.",
-  "A real quote that says nothing about the claim is rejected.",
-  "Supported, refuted or unresolved, from accepted rows only. A conflict goes to a person.",
-  "Copy quotes; never retype them. An unresolved claim is a result."
+  "An answer with a link is not yet evidence. Check each quote.",
+  "One ledger row: claim, page, version, the exact quote and its stance.",
+  "Four checks: the page exists, the quote is on it, the version is current, the quote carries the claim.",
+  "Three verdicts, from accepted rows only: supported, refuted, unresolved.",
+  "The checker cannot see a missing row. Let code list the pages that nobody quoted.",
+  "A small question about one page beats a large search in one prompt."
  ],
  "check": [
   {
@@ -374,6 +396,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Helen runs a bill app, and she needs the fee rules of four billers. A research agent gives her twelve answers, and eleven have a quote. If one quote is false, her app shows customers a wrong fee.",
+ "lead": "An app shows a late fee of 1.5%, and the bill of the customer says 2%. The number came from a research agent, with a link and an exact quote. The quote was from an old version of the page.",
  "video": "w10d11-concept"
 }

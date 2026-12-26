@@ -4,122 +4,162 @@
  ],
  "steps": [
   {
-   "dur": 14.57,
+   "dur": 14.594,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.113,
-     "text": "Olivia uploads a help page, and the site makes her wait for a slow model."
+     "d": 3.998,
+     "text": "At first, the editor waits until the model has read the page."
     },
     {
-     "t": 5.363,
-     "d": 4.17,
-     "text": "So the site now saves the page, puts a job in a queue, and lets her go."
+     "t": 5.248,
+     "d": 3.988,
+     "text": "Now the site keeps the file and a job, and says at once: saved."
     },
     {
-     "t": 10.283,
-     "d": 2.986,
-     "text": "A worker takes the job later, and fills the search index."
+     "t": 9.986,
+     "d": 3.308,
+     "text": "A worker comes later and puts the pieces into the index."
     }
    ]
   },
   {
-   "dur": 15.501,
+   "dur": 14.162,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.016,
-     "text": "Two workers look at the queue at the same moment, and both take job 1."
+     "d": 3.211,
+     "text": "Both workers see job one at the same time."
     },
     {
-     "t": 5.266,
-     "d": 4.455,
-     "text": "In our test, 169 of 200 jobs ran more than one time."
+     "t": 4.461,
+     "d": 3.681,
+     "text": "In our test, 169 of 200 jobs ran again."
     },
     {
-     "t": 10.471,
-     "d": 3.73,
-     "text": "So a worker now locks its job, and the other worker takes the next one."
+     "t": 8.892,
+     "d": 3.97,
+     "text": "With a lock on each job, the second worker goes on to job two."
     }
    ]
   },
   {
-   "dur": 17.177,
+   "dur": 16.377,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.04,
-     "text": "One worker saves three chunks, and it stops before it deletes the job."
+     "d": 4.288,
+     "text": "Worker one writes three pieces, and stops before the job is gone."
     },
     {
-     "t": 5.29,
-     "d": 5.219,
-     "text": "The job comes back, the second worker runs it again, and now the index has six chunks."
+     "t": 5.538,
+     "d": 4.991,
+     "text": "Worker two gets the job again, and a plain insert makes six pieces."
     },
     {
-     "t": 11.259,
-     "d": 4.618,
-     "text": "With a fixed name for each chunk, the second run replaces them, and three stay three."
+     "t": 11.279,
+     "d": 3.798,
+     "text": "With the same names, the new rows take the place of the old ones."
     }
    ]
   },
   {
-   "dur": 15.419,
+   "dur": 13.354,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.876,
-     "text": "Then a broken page arrives, and the worker cannot read it."
+     "d": 2.737,
+     "text": "The worker cannot read a broken page."
     },
     {
-     "t": 5.126,
-     "d": 4.271,
-     "text": "The worker waits longer after each try, and other pages go in between."
+     "t": 3.987,
+     "d": 3.798,
+     "text": "It waits a bit longer after each try, and other pages go in."
     },
     {
-     "t": 10.147,
-     "d": 3.972,
-     "text": "After three tries, the job goes to a place for dead jobs, with its error."
+     "t": 8.534,
+     "d": 3.52,
+     "text": "After three tries, the job lies in the box for dead jobs."
     }
    ]
   },
   {
-   "dur": 17.396,
+   "dur": 14.707,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.108,
-     "text": "Olivia uploads the same page for four brands, and the copies fill the top of the search."
+     "d": 3.306,
+     "text": "The same page for four brands fills the top of the index."
     },
     {
-     "t": 6.358,
-     "d": 4.038,
-     "text": "So the worker finds each near copy, and it saves only a link."
+     "t": 4.556,
+     "d": 3.167,
+     "text": "The worker keeps one vector, and links for the near copies."
     },
     {
-     "t": 11.146,
-     "d": 4.95,
-     "text": "It also compares the numbers, so a fee of $25 and a fee of $30 both stay."
+     "t": 8.473,
+     "d": 4.934,
+     "text": "A page with $25 is not a copy of a page with $30, so it stays."
     }
    ]
   },
   {
-   "dur": 16.553,
+   "dur": 15.293,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.661,
-     "text": "In the cloud, the queue can be SQS, and the worker can be Lambda."
+     "d": 4.79,
+     "text": "In the cloud, SQS is the queue, and Lambda is the worker."
     },
     {
-     "t": 5.911,
-     "d": 4.645,
-     "text": "A Kafka partition has only one position, so one bad record stops the rest."
+     "t": 6.04,
+     "d": 3.498,
+     "text": "In a Kafka partition, all records wait behind a bad one."
     },
     {
-     "t": 11.306,
-     "d": 3.947,
-     "text": "Your code moves the bad record away, and then the page of Olivia goes in."
+     "t": 10.288,
+     "d": 3.705,
+     "text": "The consumer writes the bad record to another topic, and moves on."
+    }
+   ]
+  },
+  {
+   "dur": 14.535,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.004,
+     "text": "One small file needs no queue, because it is ready at once."
+    },
+    {
+     "t": 5.254,
+     "d": 3.322,
+     "text": "Many large files wait in the queue, and the editor can go."
+    },
+    {
+     "t": 9.326,
+     "d": 3.909,
+     "text": "The page comes into the search some time later, and the site must say this."
+    }
+   ]
+  },
+  {
+   "dur": 15.002,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.499,
+     "text": "The job has only the name and the version of the file."
+    },
+    {
+     "t": 4.749,
+     "d": 4.296,
+     "text": "The worker calls the model first, and writes all pieces in one step at the end."
+    },
+    {
+     "t": 9.795,
+     "d": 3.907,
+     "text": "So a search sees the old page or the new page, and never a mix."
     }
    ]
   }

@@ -3,15 +3,15 @@
  "lesson": "pyd3",
  "title": "Types and validation",
  "claim": "Let a type checker read your own code, and let a model with rules check all data from outside at the door.",
- "idea": "Types in Python are only notes, so a payment that came in as text goes through the code and gives a wrong total. A hint is like the label on a box in a warehouse: useful, but nobody stops a box with a wrong label. A type checker reads the hints before the run, and a Pydantic model is the receiving desk that opens each box from outside.",
+ "idea": "A bill shows a total of 1001.5 for a payment of 100 dollars. Victor, the developer, learns that Python does not read type hints. The comparison comes one time: a warehouse with labels and a receiving desk. After it, only the work of Victor: the type checker in the terminal, in the editor and in the pull request, a value that can be missing, a Pydantic model, one error with four faults, and the way back to the partner or to an AI model.",
  "map": [
   [
-   "The type hint",
+   "A type hint",
    "The label on a box"
   ],
   [
-   "The call that Python lets through",
-   "The door where nobody opens the box"
+   "A value from outside",
+   "The content of the box"
   ],
   [
    "The Pydantic model",
@@ -27,255 +27,242 @@
   ]
  ],
  "limits": [
-  "A receiving desk does not change what is in a box. The model also converts a safe text into a number or a date. Step 12 shows it.",
-  "The type checker and None have no partner in the warehouse. Steps 5 to 8 show them flat."
+  "A receiving desk does not change what is in a box. The model also converts a safe text into a number or a date: step 9 shows it.",
+  "The bill of the customer is an example. The wrong total, the error with four faults and the tests are real runs of the lab."
  ],
- "poster": "11.5",
+ "poster": "8.9",
+ "fine": [
+  "meaning",
+  "morning",
+  "thing",
+  "nothing",
+  "something",
+  "during",
+  "receiving"
+ ],
  "say": {
-  "JSON": "J S O N"
+  "AI": "A I",
+  "JSON": "J S O N",
+  "mypy": "my pie"
+ },
+ "view": {
+  "analogy": [
+   4
+  ],
+  "job": [
+   5,
+   6,
+   12
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "where": [
+   6,
+   11,
+   12
+  ],
+  "hard": {
+   "why Python lets a wrong type in": [
+    2,
+    3
+   ],
+   "a value that can be missing": [
+    7
+   ],
+   "why a checker is not enough": [
+    8
+   ],
+   "what a model does with a value": [
+    9
+   ],
+   "how to read the error": [
+    10,
+    11
+   ]
+  },
+  "open": [
+   1
+  ]
  },
  "steps": [
   {
-   "title": "A total that cannot be right",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The payment, the fee and the wrong total in a report; Victor at his desk; the two questions",
+   "title": "One thousand dollars too much",
+   "picture": "A customer sees a wrong total. Two blocks, one hundred and one point five, slide together and become one red block: one thousand and one point five. Then a glass gate opens the first block, and a green number comes out.",
    "lines": [
-    "A partner sends payments to Victor's service, and his Python code adds a small fee to each one.",
-    "One payment is a hundred dollars, and the fee is one dollar and fifty cents.",
-    "The report shows a total of one thousand and one point five.",
-    "No error came.",
-    "And each function in the code has types, so Victor trusted it.",
-    "How can a wrong value go through code with types?",
-    "And who can stop it?",
-    "Keep these two questions in mind."
-   ]
-  },
-  {
-   "title": "Two texts in place of numbers",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The function with its hints, the call with two texts, and the question",
-   "lines": [
-    "Victor opens the function.",
-    "The amount has the type float, a number with decimals.",
-    "The line looks like Kotlin.",
-    "But the amount came in as a text, and the fee was also a text.",
-    "Pause, and make a guess.",
-    "What does Python do at the call?"
+    "A customer pays one hundred dollars, and the fee is one dollar and fifty cents.",
+    "But the bill says: one thousand and one dollars and fifty cents.",
+    "The code has a type for each value, and still no error came.",
+    "The hundred and the fee were not numbers. They were texts, and Python put them side by side.",
+    "Validation stops this. It opens each value from outside, and checks it before your code uses it.",
+    "In this video, you see what types in Python do, and how to check data at the door."
    ],
-   "more": {
-    "5": 2.3
+   "open": {
+    "problem": "A bill shows one thousand and one dollars and fifty cents for a payment of one hundred dollars. The code has types, and no error came.",
+    "topic": "Validation",
+    "promise": "You see what types in Python do, and how to check data at the door."
    }
   },
   {
-   "title": "A hint is only a note",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The two texts join; the result next to the right sum",
+   "title": "The function looks safe",
+   "picture": "The issue on GitHub, and the function in the editor, with its types.",
    "lines": [
-    "It lets the call through.",
-    "The types in Python are type hints, and a hint is only a note.",
-    "Inside the function, the plus sign meets two texts, and it joins them.",
+    "Victor is the developer of this bill service, and the wrong total is now an issue on GitHub.",
+    "He opens the function. It takes an amount and a fee, and it gives back the sum.",
+    "Each one has the type float, a number with decimals. In Kotlin, a text cannot go in here.",
+    "But a partner sends the payments as JSON, a text format. In it, the amount stands in quotes.",
+    "So a text went into a function that wants a number. Why did Python let it in?"
+   ]
+  },
+  {
+   "title": "A hint is only a note",
+   "picture": "The type stands over the function as a paper note. Two texts pass under it, and stick together.",
+   "lines": [
+    "The types in Python have the name type hints. A hint is a note for people and for tools.",
+    "Python itself does not read them when the code runs.",
+    "So the call goes through. The plus sign meets two texts, and for texts, plus means: join them.",
     "One hundred and one point five, side by side, look like one thousand and one point five.",
-    "Python ignores type hints when the code runs."
+    "This is the bad part: the result looks like a number."
    ]
   },
   {
    "title": "A label on a box",
-   "beat": "MAP",
-   "shows": "A small warehouse with a door, shelves and boxes",
-   "picture": "The door is open; a box with a wrong label goes to the shelf and nobody opens it",
+   "picture": "A warehouse with a receiving desk. A box says plates, but stones are in it.",
    "lines": [
-    "A type hint is like the label on a box in a warehouse.",
-    "The label says plates, so the worker knows how to carry the box.",
-    "But this box contains stones, and its label is wrong.",
-    "Nobody at the door opens it, so the wrong box goes to the shelf.",
-    "The label is useful, but it stops nothing."
-   ]
-  },
-  {
-   "title": "A tool that reads the hints",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The checker reads the call before the run; two errors; the repaired call",
-   "lines": [
-    "So who reads the hints?",
-    "A separate tool does it, before the program starts.",
-    "It is called a type checker.",
-    "It compares each call with the hints, and it reports each call that does not fit.",
-    "Victor runs the checker on his file.",
-    "It finds two errors in one line, because both values are texts.",
-    "He repairs the call, and the total is right."
-   ]
-  },
-  {
-   "title": "The editor checks too",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three tools in a row: Kotlin compiler, type checker, editor; Python does not start the checker",
-   "lines": [
-    "Your editor can do the same check while you type.",
-    "So the checker does a part of the work that the Kotlin compiler does for you.",
-    "But Python does not start it.",
-    "A hint is useful only when a tool reads it."
-   ]
-  },
-  {
-   "title": "A name that can be None",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Kotlin and Python side by side; two billers, one with no name; the error",
-   "lines": [
-    "Next, one biller has no name.",
-    "In Kotlin, Victor writes a question mark after the type.",
-    "In Python, he writes that the value is a text or None.",
-    "The checker then asks for the same care as Kotlin.",
-    "Victor's code writes the name in capital letters.",
-    "If the name is None, the program stops with an error.",
-    "The checker finds this fault without a run."
-   ]
-  },
-  {
-   "title": "Check for None first",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The function with the check; two paths, None and text",
-   "lines": [
-    "The repair is a check at the top of the function.",
-    "If the name is None, the function returns the word \"unknown\".",
-    "After that line, the checker knows that the name is a text.",
-    "This is called narrowing.",
-    "Say in the type that a value can be None, and check for None first."
-   ]
-  },
-  {
-   "title": "One bad row, three records",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One row goes to three records; two let it in, the third one refuses",
-   "lines": [
-    "The checker sees only Victor's own code.",
-    "It cannot see the data that the partner sends tomorrow.",
-    "That data needs a check while the program runs.",
-    "Victor makes a test.",
-    "He takes a row with the word \"oops\" as the amount, and he gives it to three kinds of records.",
-    "The first is a typed dict, a plain dict with hints.",
-    "The row goes in.",
-    "The second is a dataclass, the data class of Python.",
-    "The row goes in again.",
-    "The third is a model from the library Pydantic.",
-    "It checks each field, and it refuses the row at once."
-   ]
-  },
-  {
-   "title": "Where does the data come from?",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "Two groups: your own code and the outside; the door between them",
-   "lines": [
-    "So the source of the data decides.",
-    "For values that your own code builds, a dataclass is enough.",
-    "For data from outside, use a Pydantic model.",
-    "The reply of an AI model is also data from outside.",
-    "Check outside data once, at the door, and then pass the checked object on."
-   ]
-  },
-  {
-   "title": "A receiving desk",
-   "beat": "MAP",
-   "shows": "A small warehouse with a door, shelves and boxes",
-   "picture": "The same warehouse with a desk at the door; each box is opened; a good one goes to the shelf, a bad one goes back with a list",
-   "lines": [
-    "Now the warehouse gets a receiving desk at the door.",
-    "Each box from outside stops there, and the worker opens it.",
-    "She compares the content with the order.",
-    "A good box goes to the shelf.",
+    "Think of a warehouse. A box comes in, and its label says: plates.",
+    "The label helps each worker. But this label is wrong, and stones are in the box.",
+    "If nobody opens the box, the stones go to the shelf.",
+    "So a good warehouse has a receiving desk. A worker opens each box, and compares it with the order.",
     "A bad box goes back, with a list of all its faults."
    ]
   },
   {
-   "title": "The desk for a payment",
-   "beat": "MAP",
-   "shows": "Flat",
-   "picture": "A payment before and after the model: texts become a number and a date; the rules of each field",
+   "title": "A tool that reads the hints",
+   "picture": "The real output of the type checker in the terminal: two errors in one line.",
    "lines": [
-    "Think of the Pydantic model as a receiving desk.",
-    "Each payment stops there, and somebody opens it.",
-    "The desk does two jobs.",
-    "First, it converts what is safe.",
-    "The amount arrives as a text, and it becomes an exact number.",
-    "A date in a text becomes a real date.",
-    "Second, it applies the rules of each field.",
-    "The amount must be above zero, with two decimals at most.",
-    "The status must be one of three words."
+    "In Python, a type hint is the label. Now you need the worker who reads it.",
+    "For your own code, this worker is a type checker, for example mypy.",
+    "It reads your files, and it does not run them. It compares each call with the hints.",
+    "Victor puts the bad call into a small file. The checker finds two errors: each value is a text.",
+    "He writes two numbers in place of the texts, and the checker finds no more issues."
    ]
   },
   {
-   "title": "One model, each payment",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "JSON in, object out, JSON back; the unknown field; the AI reply",
+   "title": "Where the checker runs",
+   "picture": "The editor with a red line under the call, and the checks of a pull request.",
    "lines": [
-    "The same model can read JSON text, and it can write it again.",
-    "By default, it ignores a field that it does not know.",
-    "You can also tell it to refuse such a field.",
-    "Later in the course, you give a model like this to an AI service.",
-    "Then the reply comes back as a checked object.",
-    "Write the rules one time, in the model, and each payment gets the same check."
+    "You do not want to remember this command. So let it run by itself, in two places.",
+    "The first place is your editor. It puts a red line under the wrong call while you type.",
+    "The second place is the pull request. There, a wrong call stops the merge.",
+    "In Kotlin, the compiler does this for you. In Python, you must switch it on."
+   ]
+  },
+  {
+   "title": "A value that can be missing",
+   "picture": "The function that writes a name in capital letters. One name is missing, and the program stops. A check at the top repairs it.",
+   "lines": [
+    "The checker finds one more fault. Another function writes a company name in capital letters.",
+    "But a name can be missing. Kotlin has a question mark for this. In Python, you write: or None.",
+    "None means: no value. It has no capital letters, so the program stops with an error.",
+    "Victor adds a check at the top. If the name is None, the function gives back the word unknown.",
+    "After this line, the checker knows that the name is a text."
+   ]
+  },
+  {
+   "title": "The checker cannot see tomorrow",
+   "picture": "Three gates, and the same bad payment in front of each one. Two gates let it in. The third one stops it.",
+   "lines": [
+    "But the checker reads only code. It cannot see the data that the partner sends tomorrow.",
+    "It needs a check while the program runs. Victor tests three kinds of records with one bad payment.",
+    "Its amount is the word oops. A typed dict, a dict with hints, takes it.",
+    "A dataclass, the data class of Python, takes it too. Nobody reads the hints at this moment.",
+    "The third one is a model of the library Pydantic. It checks each field, and refuses the payment."
+   ]
+  },
+  {
+   "title": "The model does two jobs",
+   "picture": "The model in the editor. At the side, a text goes in and an exact number comes out, and then each rule gets a tick.",
+   "lines": [
+    "So the Pydantic model is the receiving desk of your program. It is a class with fields and rules.",
+    "First, it converts what is safe. The amount comes in as a text, and goes on as an exact number.",
+    "Second, it checks the rules. The amount must be above zero, with two decimals at most.",
+    "The status must be one of three words. And the name of the company must not be empty.",
+    "You write these rules one time, and each payment gets the same check."
    ]
   },
   {
    "title": "Four faults, one error",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The payment with four bad fields, and the list with four messages",
+   "picture": "A bad payment in JSON, and the real output of the program: one error with four lines.",
    "lines": [
-    "Now a payment arrives that breaks four rules.",
-    "Victor expects one error, then a repair, and then the next error.",
-    "He gets one error with a list of all four faults.",
-    "For each fault, it names the field, and it says what is wrong there.",
-    "Text that is not correct JSON gives the same type of error."
+    "Now a payment arrives that breaks four rules at the same time.",
+    "Many programs stop at the first fault. You repair it, and then you see the next one.",
+    "The model gives one error with all four faults.",
+    "For each one, you get the name of the field, a short code, and a sentence for people.",
+    "And if the JSON itself is broken, you get the same kind of error."
    ]
   },
   {
-   "title": "Send the list back",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two loops: the partner, and the AI model that repairs its reply",
+   "title": "The list goes back",
+   "picture": "Two loops with the same list: one to the partner, one to an AI model.",
    "lines": [
-    "Victor sends the list back to the partner, and they can repair everything in one step.",
-    "An AI model can use the same list.",
-    "When its reply fails the check, your code sends the messages back, and it asks for a new reply.",
-    "One clear list of faults saves many rounds of repair."
+    "What do you do with this list? You send it back.",
+    "The partner sees all faults, and repairs them in one step.",
+    "With an AI model, you do the same. Its reply is also data from outside, and it can be wrong.",
+    "Your code checks the reply. If the check fails, the model gets the list, and writes a new reply.",
+    "This is the main reason to learn this library now. You need it in each AI app of this course."
    ]
   },
   {
-   "title": "From a hint to a checked object",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The path: own code and type checker, outside data and model; the total cannot come back",
+   "title": "The repair in the pull request",
+   "picture": "The new code with the model at the door, the test, and the pull request.",
    "lines": [
-    "How did a wrong value go through code with types?",
-    "The types were only hints, and nobody checked them.",
-    "Let a type checker read your own code before it runs.",
-    "Check outside data at the door, with a model that has rules.",
-    "After that, the total of one thousand and one cannot come back."
+    "Victor puts the model at the door, in the one place where the JSON comes in.",
+    "Behind it, each function gets a checked payment, and no longer a text.",
+    "His first test sends one hundred as a text. Now the total is right: one hundred one point five.",
+    "The second test sends the word oops, and the payment stops at the door.",
+    "Both tests pass. A teammate reads the pull request, says yes, and the issue is closed."
    ]
   },
   {
-   "title": "Find the fault yourself",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "Victor at his desk; two commands",
+   "title": "Which record do you use?",
+   "picture": "A list that fills row by row: the source of the data at the left, the record at the right.",
    "lines": [
-    "Now go to the page, and run the small program with the fault.",
-    "Then let the type checker find it."
+    "Where does your data come from? This question decides.",
+    "From outside, such as JSON, a file or an AI model? Use a Pydantic model.",
+    "Your own code makes the values? A dataclass is enough, and it is simple.",
+    "You only read some fields of a dict, and you want help from the editor? Use a typed dict.",
+    "And a script with ten lines needs none of them."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill row by row, four rules in each, each with its reason.",
+   "lines": [
+    "Do write a hint for each function.",
+    "Do run the checker for each pull request.",
+    "Do check outside data one time, at the door.",
+    "Do keep money in an exact decimal, and not in a float.",
+    "Do not trust a hint at run time.",
+    "Do not check the same data again in each function.",
+    "Do not hide an error of the checker with a comment.",
+    "And do not go on with a default value when the check fails."
+   ]
+  },
+  {
+   "title": "The whole path, and your turn",
+   "picture": "The path as blocks: your code and the checker, the data and the model. Then a sheet with three tasks.",
+   "lines": [
+    "Look at the whole path one more time.",
+    "The checker reads your code before the run.",
+    "The model checks the data while the code runs, and it converts what is safe.",
+    "Behind this door, your code gets only checked values.",
+    "Now find the place in your project where JSON comes in.",
+    "Write a model for it, with one rule for each field.",
+    "Then send the word oops as an amount, and read the error."
    ]
   }
- ],
- "fine": [
-  "narrowing",
-  "receiving"
  ]
 }

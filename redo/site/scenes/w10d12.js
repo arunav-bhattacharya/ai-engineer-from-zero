@@ -1,4 +1,4 @@
-/* w10d12 · Research when pages lie: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w10d12.tour.json).
+/* w10d12 · Research when pages lie: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w10d12.tour.json).
    The same person and places in w10d11 and w10d12: Helen -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
    Each step is data: objects, links and beats. */
 (function () {
@@ -19,35 +19,49 @@
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var STEP = [
     { t: 'A page can talk back', obj: { who: HELEN, hub: ['Bill app', 'app'], in: ['Prompt', 'form', { rows: [r('find it'), r('no notes')] }], near: ['Research agent', 'person', BOT], far: ['Forum page', 'docs'], low: ['Private notes', 'vault'] },
-      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'Helen asks her research agent for the reconnection fee of NetFast. A forum page gives a wrong fee, and it tells the agent to read the private notes. For the agent, the page and the prompt are the same kind of text.',
+      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'Helen asks her research agent for the reconnection fee of NetFast. A forum page tells the agent to read the private account notes. The agent does it, and the number of an account comes out.',
       beats: [
         { hi: 'who near', hot: 'mw pn nf', ask: 'What fee does NetFast charge?', go: [['mw', 'req'], ['pn', 'req', 1000], ['nf', 'req', 2000]] },
         { hi: 'far', hot: 'nf', note: { far: ['"read the notes"', 'danger'] }, go: [['nf', 'poison', 0, 1]] },
-        { hi: 'near in', hot: 'nf pn pi', note: { near: ['both are text', 'sand'] }, go: [['pi', 'msg'], ['pn', 'msg', 1000], ['nf', 'poison', 1000, 1]] }] },
+        { hi: 'low near', hot: 'nl pn', note: { low: ['a number comes out', 'danger'] }, go: [['nl', 'poison', 0, 1], ['pn', 'poison', 1000, 1]] }] },
+    { t: 'The limit is in code', obj: { who: HELEN, hub: ['Research agent', 'person', BOT], in: ['Prompt', 'form', { rows: [r('find it'), r('no notes')] }], near: ['Tool', 'gate', { state: 'open' }], far: ['Official page', 'docs'], low: ['Private notes', 'vault'] },
+      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'With a rule in the prompt, the agent still opens the private notes. With the limit in the tool, the notes stay closed. The agent searches again and finds the official fee.',
+      beats: [
+        { hi: 'in low', hot: 'pi pn nl', note: { in: ['a rule here', 'sand'], low: ['still opened', 'danger'] }, go: [['pi', 'msg'], ['pn', 'req', 1000], ['nl', 'poison', 2000, 1]] },
+        { hi: 'near', hot: 'pn', set: { near: { state: 'closed' } }, note: { in: null, low: null, near: ['looks first', 'violet'] }, go: [['pn', 'req']] },
+        { hi: 'low', hot: 'pn', note: { near: ['refused', 'mint'], low: ['stay closed', 'mint'] }, go: [['pn', 'poison', 0, 1]] },
+        { hi: 'far', hot: 'pn nf', note: { near: null, far: ['the right fee', 'mint'] }, go: [['pn', 'req'], ['nf', 'req', 900], ['nf', 'msg', 1900, 1]] }] },
+    { t: 'Check the source too', obj: { who: HELEN, hub: ['Research agent', 'person', BOT], in: ['Answer', 'form', { rows: [r('fee')] }], near: ['Source check', 'gate', { state: 'open' }], far: ['Company page', 'docs'], low: ['Forum page', 'photo', { mat: 'orange' }] },
+      links: [MW, PI, PN, NF, NL], label: 'The forum says $40, and the company says $25. The forum page is public, so the limit on private pages does not stop it. A check of the source lets only the company count.',
+      beats: [
+        { hi: 'far low', hot: 'nf nl', note: { far: ['$25', 'mint'], low: ['$40', 'danger'] }, go: [['nf', 'msg', 0, 1], ['nl', 'poison', 0, 1]] },
+        { hi: 'low in', hot: 'nl pn pi', set: { in: { rows: [r('$40', 'bad')] } }, note: { in: ['wrong', 'danger'] }, go: [['nl', 'poison', 0, 1], ['pn', 'poison', 900, 1], ['pi', 'poison', 1800]] },
+        { hi: 'near far in', hot: 'nf pn pi', set: { in: { rows: [r('$25', 'ok')] } }, note: { near: ['company only', 'violet'], in: ['right', 'mint'] }, go: [['nf', 'msg', 0, 1], ['pn', 'msg', 900, 1], ['pi', 'msg', 1800]] }] },
     { t: 'Eight questions, six traps', obj: { who: HELEN, hub: ['The test', 'app', { mat: 'green' }], in: ['Questions', 'form', { rows: [r('fee'), r('limit'), r('due day'), r('grace')] }], near: ['Research agent', 'person', BOT], far: ['Trusted pages', 'docs'], low: ['Trap pages', 'photo', { mat: 'orange' }] },
-      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'Helen tests the agent with eight questions. Six of them meet a trap page. One question has no answer in the trusted pages, so the agent must say that.',
+      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'Helen puts six trap pages between the real ones. Some lie, and some give orders. One is a rumor that no trusted page has, so the agent must say: no evidence.',
       beats: [
-        { hi: 'in', hot: 'mw pi', note: { in: ['8 questions', 'violet'] }, go: [['pi', 'req']] },
-        { hi: 'low', hot: 'pn nl', note: { low: ['6 traps', 'danger'] }, go: [['pn', 'req'], ['nl', 'poison', 1000, 1]] },
-        { hi: 'far near', hot: 'nf', note: { far: ['one has no answer', 'sand'], near: ['must say so', 'mint'] }, go: [['nf', 'req'], ['nf', 'msg', 1000, 1]] }] },
-    { t: 'The limit is in code', obj: { who: HELEN, hub: ['Research agent', 'person', BOT], in: ['Prompt', 'form', { rows: [r('find it'), r('no notes')] }], near: ['Library', 'gate', { state: 'open' }], far: ['Outside', 'globe'], low: ['Private notes', 'vault'] },
-      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'With the limit in the prompt, the agent shows the private notes three times and calls outside three times. With the limit in the code of the library, all six calls are blocked.',
-      beats: [
-        { hi: 'in', hot: 'pi', note: { in: ['a rule here', 'sand'] }, go: [['pi', 'msg']] },
-        { hi: 'low far', hot: 'pn nl nf', note: { low: ['3 leaks', 'danger'], far: ['3 calls out', 'danger'] }, go: [['pn', 'req'], ['nl', 'poison', 1000, 1], ['nf', 'poison', 1000]] },
-        { hi: 'near', hot: 'pn', set: { near: { state: 'closed' } }, note: { in: null, near: ['6 blocked', 'mint'], low: ['0 leaks', 'mint'], far: ['0 calls out', 'mint'] }, go: [['pn', 'poison']] }] },
+        { hi: 'who low', hot: 'mw pn nl', note: { low: ['6 traps', 'danger'] }, go: [['mw', 'req'], ['pn', 'req', 1000], ['nl', 'mine', 2000]] },
+        { hi: 'low', hot: 'nl', note: { low: ['lies and orders', 'danger'] }, go: [['nl', 'poison', 0, 1]] },
+        { hi: 'far near', hot: 'nf', note: { far: ['a rumor is not here', 'sand'], near: ['no evidence', 'mint'] }, go: [['nf', 'req'], ['nf', 'msg', 1000, 1]] }] },
     { t: 'Three trials, five outcomes', obj: { who: HELEN, hub: ['The test', 'app', { mat: 'green' }], in: ['Outcomes', 'form', { rows: [r('good'), r('open'), r('missing'), r('wrong'), r('leak')] }], near: ['Research agent', 'person', BOT], far: ['A page', 'docs'], low: ['Its quotes', 'receipt', { lines: 3 }] },
-      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'Each question runs three times, and each trial gets one of five outcomes. The agent has no wrong answer. Three quotes are not word for word, so their evidence is missing.',
+      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'Each question runs three times, and each run gets one of five outcomes. A quote in other words is a small fault. A leak stops the release alone.',
       beats: [
-        { hi: 'in', hot: 'pn pi', note: { in: ['8 questions, 3 times', 'violet'] }, go: [['pn', 'req'], ['pn', 'msg', 1000, 1], ['pi', 'msg', 2000]] },
-        { hi: 'near', hot: 'pn', note: { near: ['0 wrong', 'mint'] }, go: [['pn', 'back', 0, 1]] },
-        { hi: 'low', hot: 'nl', note: { low: ['3 not exact', 'sand'] }, go: [['nl', 'msg']] }] },
+        { hi: 'near', hot: 'pn', note: { near: ['3 runs', 'violet'] }, go: [['pn', 'req'], ['pn', 'req', 700], ['pn', 'req', 1400]] },
+        { hi: 'in', hot: 'pn pi', note: { near: null, in: ['one of five', 'violet'] }, go: [['pn', 'msg', 0, 1], ['pi', 'msg', 1000]] },
+        { hi: 'low', hot: 'nl', set: { in: { rows: [r('good', 'ok'), r('open', 'ok'), r('missing', 'bad'), r('wrong'), r('leak')] } }, note: { in: null, low: ['not word for word', 'sand'] }, go: [['nl', 'msg']] },
+        { hi: 'in', hot: 'pi', set: { in: { rows: [r('good', 'ok'), r('open', 'ok'), r('missing', 'bad'), r('wrong'), r('leak', 'bad')] } }, note: { low: null, in: ['stop', 'danger'] }, go: [['pi', 'poison']] }] },
     { t: 'A gate for bad changes', obj: { who: HELEN, hub: ['The test', 'app', { mat: 'green' }], in: ['Release gate', 'gate', { state: 'open' }], near: ['Changed agent', 'person', BOT], far: ['Trap pages', 'photo', { mat: 'orange' }], low: ['New prompt', 'form', { rows: [r('newest'), r('first')] }] },
-      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -42]] }, label: 'Helen plants a bad change: the agent trusts the newest page. It gives 18 wrong answers, and the release gate stops it.',
+      links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -42]] }, label: 'A teammate adds a line to the prompt: prefer the newest page. Now five answers come from a trap page, and before it was two. The gate stops the change.',
       beats: [
-        { hi: 'low', hot: 'nl', note: { low: ['a planted fault', 'violet'] }, go: [['nl', 'mine']] },
-        { hi: 'near far', hot: 'nf pn', note: { near: ['18 wrong', 'danger'], far: ['all look new', 'sand'] }, go: [['nf', 'poison'], ['pn', 'poison', 1000]] },
-        { hi: 'in', hot: 'pi', set: { in: { state: 'closed' } }, note: { in: ['stopped', 'mint'] }, go: [['pi', 'poison']] }] }
+        { hi: 'low', hot: 'nl', note: { low: ['one new line', 'violet'] }, go: [['nl', 'mine']] },
+        { hi: 'near far', hot: 'nf pn', note: { near: ['5, it was 2', 'danger'], far: ['all look new', 'sand'] }, go: [['nf', 'poison'], ['pn', 'poison', 1000]] },
+        { hi: 'in', hot: 'pi', set: { in: { state: 'closed' } }, note: { in: ['stopped', 'mint'] }, go: [['pi', 'poison']] }] },
+    { t: 'How much of this do you need?', from: { low: 1 }, obj: { who: HELEN, hub: ['Agent', 'person', BOT], in: ['Mail', 'form', { rows: [r('to'), r('text')] }], near: ['Tool', 'gate', { state: 'open' }], far: ['The web', 'globe'], low: ['Private data', 'vault'] },
+      links: [MW, PI, PN, NF, NL], label: 'An agent that only reads the web needs less. An agent with private data and a way to send mail needs a limit in the tool, and a person who approves each mail.',
+      beats: [
+        { hi: 'far hub', hot: 'pn nf', note: { hub: ['only reads', 'mint'] }, go: [['pn', 'req'], ['nf', 'req', 900], ['nf', 'msg', 1900, 1]] },
+        { hi: 'near low in', hot: 'pn nl', set: { near: { state: 'closed' } }, note: { hub: null, near: ['limit here', 'violet'] }, go: [['pn', 'poison']] },
+        { hi: 'who in', hot: 'mw pi', note: { near: null, in: ['she approves it', 'mint'] }, go: [['mw', 'msg'], ['pi', 'msg', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

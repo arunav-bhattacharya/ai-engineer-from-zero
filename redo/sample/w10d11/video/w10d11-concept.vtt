@@ -1,322 +1,271 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.954
-Helen runs a bill app, and she needs the fee rules of four billers.
+00:00:00.800 --> 00:00:06.393
+Helen builds an app for bills. A customer asks: what does City Power charge for a late payment?
 
-00:00:05.654 --> 00:00:07.164
-She sends out a research agent.
+00:00:07.093 --> 00:00:12.187
+The app says: one and a half percent. But the bill of the customer says two percent.
 
-00:00:07.864 --> 00:00:12.230
-It comes back with twelve answers, and almost every one has a link and a quote.
+00:00:12.887 --> 00:00:17.829
+The number came from an AI research agent, a program that reads web pages and writes a report.
 
-00:00:12.930 --> 00:00:14.162
-The report looks finished.
+00:00:18.529 --> 00:00:24.310
+The report had a link and an exact quote. But City Power changed its page, and the quote is old.
 
-00:00:16.362 --> 00:00:18.697
-But her app shows these fees to customers.
+00:00:25.010 --> 00:00:29.951
+So a quote is not a proof yet. Check each quote before your users see the answer.
 
-00:00:19.397 --> 00:00:24.712
-If one quote is false, the app tells people a wrong fee, and Helen is responsible for it.
+00:00:30.651 --> 00:00:36.138
+In this video, you build an evidence ledger: a row for each quote, four checks, three verdicts.
 
-00:00:25.412 --> 00:00:27.156
-She cannot read every page again.
+00:00:38.338 --> 00:00:44.060
+Helen gave the agent pages, and twelve claims about four billers, the companies that send bills.
 
-00:00:27.856 --> 00:00:30.527
-So how can Helen know which answers she can trust?
+00:00:44.760 --> 00:00:49.427
+A claim is one sentence that can be right or wrong, such as: card payments are free.
 
-00:00:31.227 --> 00:00:32.434
-Keep that question in mind.
+00:00:50.127 --> 00:00:56.141
+We tried this ourselves. We made such pages, and gave the task to a small model, ten times.
 
-00:00:34.634 --> 00:00:37.645
-Helen checks four quotes by hand, and she finds trouble.
+00:00:56.841 --> 00:01:01.337
+Two versions of the City Power page were in the set, and both had a version number.
 
-00:00:38.345 --> 00:00:40.409
-One quote is not on its page at all.
+00:01:02.037 --> 00:01:04.818
+In nine of ten runs, the model quoted the old one.
 
-00:00:41.109 --> 00:00:44.768
-The agent used its own words, and it put quotation marks around them.
+00:01:05.518 --> 00:01:09.464
+The quote was real, word for word. It was only not true any more.
 
-00:00:45.468 --> 00:00:48.401
-One quote is real, but it says nothing about the claim.
-
-00:00:49.101 --> 00:00:51.929
-One quote comes from an old version of the page.
-
-00:00:52.629 --> 00:00:54.752
-And two pages say opposite things.
-
-00:00:56.952 --> 00:00:59.065
-Each of these looked fine in the report.
-
-00:00:59.765 --> 00:01:03.257
-So Helen needs a method that checks every quote in the same way.
-
-00:01:03.957 --> 00:01:06.559
-The lab gives you one, and it runs offline.
-
-00:01:07.259 --> 00:01:09.703
-Thirty local pages stand in for the web.
-
-00:01:10.403 --> 00:01:15.292
-The billers and the regulator in them are made up, so you can look for each fault yourself.
-
-00:01:15.992 --> 00:01:17.895
-A quote looks like proof.
-
-00:01:18.595 --> 00:01:19.997
-Check it before you trust it.
-
-00:01:22.197 --> 00:01:24.774
+00:01:11.664 --> 00:01:15.252
 Helen knows a good check from her last work trip.
 
-00:01:25.474 --> 00:01:29.782
-She wrote a report about her costs, and she put a receipt behind each line.
+00:01:15.952 --> 00:01:19.850
+She wrote a report of her costs, and each line had a receipt.
 
-00:01:30.482 --> 00:01:34.264
-The clerk in the finance office did not call the hotel or the taxi.
+00:01:20.550 --> 00:01:25.745
+The clerk did not call the hotel. The clerk looked at each receipt, one by one.
 
-00:01:34.964 --> 00:01:38.797
-The clerk took one line after the other, and looked at its receipt.
+00:01:26.445 --> 00:01:30.735
+Is it real? Is it from this trip? And does it show what the line says?
 
-00:01:39.497 --> 00:01:42.194
-A line with no good receipt did not count.
+00:01:31.435 --> 00:01:35.531
+A receipt for lunch is real, but it does not prove the cost of a hotel.
 
-00:01:44.394 --> 00:01:46.611
-The method is called an evidence ledger.
+00:01:37.731 --> 00:01:42.138
+You can check research in the same way. The line of the report is the claim.
 
-00:01:47.311 --> 00:01:50.954
-A ledger is a list with one row for each piece of evidence.
+00:01:42.838 --> 00:01:46.571
+The receipt is the quote, the exact words from a page.
 
-00:01:51.654 --> 00:01:53.857
-Think of the receipts for an expense report.
+00:01:47.271 --> 00:01:50.014
+The date on the receipt is the version of the page.
 
-00:01:54.557 --> 00:01:58.483
-Each line of the report points to one receipt, and the receipt has a date.
+00:01:50.714 --> 00:01:53.462
+And the clerk is a small program, the checker.
 
-00:01:59.183 --> 00:02:01.462
-Here, each row points to one claim.
+00:01:54.162 --> 00:01:58.327
+One thing is different. A receipt never changes, but a web page does.
 
-00:02:02.162 --> 00:02:04.883
-It names the page, and the version of that page.
+00:02:00.527 --> 00:02:04.286
+An evidence ledger is a file with one row for each quote.
 
-00:02:05.583 --> 00:02:06.939
-It holds the exact words.
+00:02:04.986 --> 00:02:08.695
+The row names the claim, so each quote belongs to one sentence.
 
-00:02:07.639 --> 00:02:10.976
-And it says if the words support the claim or refute it.
+00:02:09.395 --> 00:02:13.457
+It names the page and its version. This is the way back to the source.
 
-00:02:13.176 --> 00:02:14.531
-Why does Helen need the version?
+00:02:14.157 --> 00:02:18.519
+It holds the quote, copied from the page. Do not type it again with other words.
 
-00:02:15.231 --> 00:02:16.892
-City Power changed its page.
+00:02:19.219 --> 00:02:25.305
+And it says if the quote supports the claim, or refutes it. Refute means: show that it is wrong.
 
-00:02:17.592 --> 00:02:20.339
-The old version says one and a half percent after ten days.
+00:02:27.505 --> 00:02:31.516
+The checker is plain code, and it asks four questions about each row.
 
-00:02:21.039 --> 00:02:23.454
-The new one says two percent after fifteen days.
+00:02:32.216 --> 00:02:35.016
+One: does this page exist, in this version?
 
-00:02:24.154 --> 00:02:27.436
-Both quotes are real, but only one is true today.
+00:02:35.716 --> 00:02:40.553
+Two: is the quote on that page, word for word? An invented quote stops here.
 
-00:02:28.136 --> 00:02:31.157
-A receipt never changes, and a web page does.
+00:02:41.253 --> 00:02:45.648
+Three: is this the current version? The old quote about City Power stops here.
 
-00:02:33.357 --> 00:02:34.641
-One habit helps here.
+00:02:46.348 --> 00:02:51.286
+Four: does the quote carry the claim? This means: do its words prove the sentence?
 
-00:02:35.341 --> 00:02:37.604
-Copy the words, and never type them again.
+00:02:51.986 --> 00:02:54.553
+A row counts only if it passes all four.
 
-00:02:38.304 --> 00:02:41.045
-Most false quotes start as a summary in quotation marks.
+00:02:56.753 --> 00:03:01.235
+The code for this is short. The first lines look for the page and the version.
 
-00:02:41.745 --> 00:02:44.497
-Store the version with each quote, and copy the words.
+00:03:01.935 --> 00:03:07.692
+Then the code compares the text. It ignores only spaces, and large or small letters.
 
-00:02:46.697 --> 00:02:51.205
-A small script reads each row of the ledger, and it asks four questions.
+00:03:08.392 --> 00:03:11.759
+The next line compares the version with the newest one that you saved.
 
-00:02:51.905 --> 00:02:54.250
-Does this page exist, in this version?
+00:03:12.459 --> 00:03:17.486
+For the old quote, it writes: stale. This means that the page changed after the quote.
 
-00:02:54.950 --> 00:02:57.069
-Are the words on it, exactly?
+00:03:18.186 --> 00:03:22.174
+No model is in this check. So the same row gets the same answer each time.
 
-00:02:57.769 --> 00:02:58.983
-Is this the current version?
+00:03:24.374 --> 00:03:30.870
+The fourth check is the one that people forget. The claim: a late fee may not exceed five percent.
 
-00:02:59.683 --> 00:03:01.234
-And do the words carry the claim?
+00:03:31.570 --> 00:03:37.804
+The quote says: the Board, an office, reviews fee rules each year. It is there, word for word.
 
-00:03:01.934 --> 00:03:04.573
-The fourth question is about the meaning, and people often forget it.
+00:03:38.504 --> 00:03:42.437
+But it says no word about five percent. It is a real receipt for lunch.
 
-00:03:06.773 --> 00:03:09.927
-The clerk in the finance office asked the same questions.
+00:03:43.137 --> 00:03:47.559
+So Helen writes the words that a good quote must have: may not exceed five percent.
 
-00:03:10.627 --> 00:03:12.007
-Is this a real receipt?
+00:03:48.259 --> 00:03:51.414
+If they are not in the quote, the checker rejects the row.
 
-00:03:12.707 --> 00:03:15.659
-Is it from this trip, and not from last year?
+00:03:52.114 --> 00:03:56.080
+This is a simple test on purpose. Everybody can read the list and correct it.
 
-00:03:16.359 --> 00:03:18.299
-And does it show what the line says?
+00:03:58.280 --> 00:04:04.237
+Can a second model do this check? We tried seven pairs of a claim and a quote, ten times each.
 
-00:03:18.999 --> 00:03:23.628
-A receipt for lunch can be real, but it does not prove the cost of a hotel.
+00:04:04.937 --> 00:04:10.973
+For four pairs, it was always right. For three, it said yes in one run and no in the next.
 
-00:03:25.828 --> 00:03:27.084
-Listen to an example.
+00:04:11.673 --> 00:04:17.441
+A list of words gives the same answer each time. But it does not know a sentence with other words.
 
-00:03:27.784 --> 00:03:31.857
-The claim says that a late fee cannot be more than five percent.
+00:04:18.141 --> 00:04:22.973
+So start with the list. If a good quote uses other words, a person adds them.
 
-00:03:32.557 --> 00:03:35.794
-The quote says that the board reviews the fee rules each year.
+00:04:25.173 --> 00:04:30.693
+Back to our ten runs: twelve claims, one row for each. This gives one hundred and twenty rows.
 
-00:03:36.494 --> 00:03:39.777
-The page is right, and the quote is on it, word for word.
+00:04:31.393 --> 00:04:34.624
+The checker accepted ninety-one of them, and rejected twenty-nine.
 
-00:03:41.977 --> 00:03:43.800
-Pause, and make a guess.
+00:04:35.324 --> 00:04:39.994
+No quote was invented. This model had each page in front of it, and it copied well.
 
-00:03:44.500 --> 00:03:46.110
-Does this quote support the claim?
+00:04:40.694 --> 00:04:44.692
+Nine rows were old. Twenty had a real quote that did not carry the claim.
 
-00:03:49.110 --> 00:03:49.946
-It does not.
+00:04:45.392 --> 00:04:49.650
+So most faults were not lies. They were real words in the wrong place.
 
-00:03:50.646 --> 00:03:52.445
-The quote says nothing about five percent.
+00:04:51.850 --> 00:04:55.866
+Now each claim gets a verdict. Only the rows that passed count.
 
-00:03:53.145 --> 00:03:57.328
-So for each claim, Helen writes down the words that a good quote must contain.
+00:04:56.566 --> 00:05:00.290
+Supported: at least one row supports it, and no row refutes it.
 
-00:03:58.028 --> 00:04:01.095
-If they are not in the quote, the script rejects the row.
+00:05:00.990 --> 00:05:04.469
+Refuted: at least one row refutes it, and no row supports it.
 
-00:04:01.795 --> 00:04:04.333
-In the lab, the agent has fifteen rows.
+00:05:05.169 --> 00:05:10.168
+In all other cases, the claim is unresolved: no good row, or rows on both sides.
 
-00:04:05.033 --> 00:04:06.696
-Four fail, and eleven pass.
+00:05:10.868 --> 00:05:14.718
+Unresolved is a result too. It tells Helen what nobody knows yet.
 
-00:04:07.396 --> 00:04:10.515
-A quote must be real, and it must also carry the claim.
+00:05:16.918 --> 00:05:22.620
+The ledger has one blind spot. One claim says that Aqua Water waives the first late fee.
 
-00:04:12.715 --> 00:04:15.396
-Eleven rows of the ledger pass all four checks.
+00:05:23.320 --> 00:05:28.156
+To waive a fee means: the customer does not pay it. A blog says so.
 
-00:04:16.096 --> 00:04:17.481
-Are their claims now true?
+00:05:28.856 --> 00:05:33.011
+But the page of Aqua Water says the opposite, and this page was in the set.
 
-00:04:18.181 --> 00:04:21.848
-Each claim gets one of three verdicts, and only the good rows count.
+00:05:33.711 --> 00:05:37.712
+In ten of ten runs, the model wrote only the row from the blog.
 
-00:04:22.548 --> 00:04:27.494
-If at least one row supports the claim, and none refutes it, the claim is supported.
+00:05:38.412 --> 00:05:43.468
+So the checker said: supported. It checks the rows that are there. It cannot see a missing row.
 
-00:04:28.194 --> 00:04:30.596
-If it is the other way around, the claim is refuted.
+00:05:45.668 --> 00:05:51.304
+We asked the model for a page that says the opposite. It found this page in two of ten runs.
 
-00:04:31.296 --> 00:04:33.483
-In all other cases, it stays unresolved.
+00:05:52.004 --> 00:05:57.706
+So let code search. For each claim, it lists the pages with the same words, but with no row.
 
-00:04:35.683 --> 00:04:38.408
-One claim shows why the third verdict is necessary.
+00:05:58.406 --> 00:06:03.135
+It finds two: the new page of City Power, and the fee page of Aqua Water.
 
-00:04:39.108 --> 00:04:42.613
-A blog says that Aqua Water waives the first late fee.
+00:06:03.835 --> 00:06:09.374
+Then the model gets one page and one question: does this page support the claim, or refute it?
 
-00:04:43.313 --> 00:04:46.434
-The page of Aqua Water says that it offers no waivers.
+00:06:10.074 --> 00:06:14.276
+With this small question, it was right about both pages in all ten runs.
 
-00:04:47.134 --> 00:04:49.734
-Both quotes are real, and both pages are current.
+00:06:14.976 --> 00:06:19.007
+Now the claim about City Power is refuted, and the wrong fee is out.
 
-00:04:50.434 --> 00:04:52.335
-So the script does not pick a side.
+00:06:19.707 --> 00:06:24.623
+Aqua Water has a row on each side. So this claim is unresolved, and Helen decides.
 
-00:04:53.035 --> 00:04:54.545
-It gives the conflict to Helen.
+00:06:26.823 --> 00:06:32.192
+You meet this in your work. An agent compares two libraries, and it quotes old documentation.
 
-00:04:56.745 --> 00:04:59.264
-She can decide that official pages win.
+00:06:32.892 --> 00:06:37.173
+A help bot shows a source for each answer. The source must carry the answer.
 
-00:04:59.964 --> 00:05:02.572
-That is a good rule, but she must write it down.
+00:06:37.873 --> 00:06:42.885
+An agent says that an API has a limit, with a link to a page that changed.
 
-00:05:03.272 --> 00:05:06.301
-If not, the model decides for her, and nobody sees it.
+00:06:43.585 --> 00:06:49.125
+In each case, save the page as text when the agent reads it. Then you can check the quote later.
 
-00:05:07.001 --> 00:05:08.704
-A conflict goes to a person.
+00:06:51.325 --> 00:06:55.255
+Do you ask only for yourself? Then open the link and read the sentence.
 
-00:05:10.904 --> 00:05:13.592
-Now Helen has a report that she can check in minutes.
+00:06:55.955 --> 00:07:01.081
+Do users see the answers? Then keep a ledger, and run the checker before each release.
 
-00:05:14.292 --> 00:05:18.095
-Five claims are supported, four are refuted, and three are unresolved.
+00:07:01.781 --> 00:07:07.037
+Can a wrong answer cost money, or harm a person? Then a person also reads each verdict.
 
-00:05:18.795 --> 00:05:23.387
-Each verdict points to its rows, and each row points to one version of one page.
+00:07:07.737 --> 00:07:12.483
+And load the pages again before a release, because a good quote can become an old one.
 
-00:05:24.087 --> 00:05:27.117
-If a row was rejected, the reason stands next to it.
+00:07:14.683 --> 00:07:18.821
+Do copy the exact words, and save the version of the page.
 
-00:05:29.317 --> 00:05:31.293
-One verdict changed on the way.
+00:07:19.521 --> 00:07:22.474
+Do run the checks in code, on each row.
 
-00:05:31.993 --> 00:05:35.654
-The agent said that the fee of City Power is one and a half percent.
+00:07:23.174 --> 00:07:25.466
+Do list the pages that have no row yet.
 
-00:05:36.354 --> 00:05:38.031
-That came from the old page.
+00:07:26.166 --> 00:07:30.014
+Do show an unresolved claim, and say what you searched.
 
-00:05:38.731 --> 00:05:42.690
-The current page refutes it, so this wrong fee never reaches the app.
+00:07:30.714 --> 00:07:33.095
+Do not trust an answer because it has a link.
 
-00:05:44.890 --> 00:05:46.354
-And the three open claims?
+00:07:33.795 --> 00:07:36.217
+Do not let the model choose a side in silence.
 
-00:05:47.054 --> 00:05:48.267
-They are not a failure.
+00:07:36.917 --> 00:07:39.646
+Do not correct a quote by hand. Copy it again.
 
-00:05:48.967 --> 00:05:53.073
-For two of them, the ledger has no good evidence, and Helen can say so.
+00:07:41.846 --> 00:07:47.297
+This is the full way: from a page to a quote, through four checks, to a verdict.
 
-00:05:53.773 --> 00:05:55.621
-That is much better than a guess.
+00:07:47.997 --> 00:07:53.411
+The old quote of City Power stops at the third check, so the wrong fee stays out of the app.
 
-00:05:56.321 --> 00:05:58.301
-An open claim is a result.
+00:07:54.111 --> 00:07:58.407
+Now it is your turn. Take one answer of an AI tool that has a link.
 
-00:05:59.001 --> 00:06:00.461
-Write down what you searched.
+00:07:59.107 --> 00:08:02.786
+Open the page. Is the quote there, and is the page current?
 
-00:06:02.661 --> 00:06:05.486
-How can Helen know which answers she can trust?
-
-00:06:06.186 --> 00:06:10.215
-She checks each quote, and she counts only the quotes that pass.
-
-00:06:10.915 --> 00:06:14.179
-Keep one row for each quote, with the version of the page.
-
-00:06:14.879 --> 00:06:18.605
-Ask if the quote is real, if it is current, and if it carries the claim.
-
-00:06:19.305 --> 00:06:21.099
-Give a conflict to a person.
-
-00:06:21.799 --> 00:06:23.972
-And accept an open claim as a result.
-
-00:06:26.172 --> 00:06:28.328
-Now go to the lab on the page.
-
-00:06:29.028 --> 00:06:33.158
-Run the checker on the agent's ledger, and read why four rows fail.
+00:08:03.486 --> 00:08:07.199
+Then ask the last question: do these words prove the answer?

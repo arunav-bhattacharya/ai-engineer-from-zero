@@ -1,295 +1,262 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.730
-Daniel paid the water bill of his mother in an app, but the company still waits for the money.
+00:00:00.800 --> 00:00:05.243
+Daniel asks a help bot: which bank gets my payment to Orchard Water?
 
-00:00:05.430 --> 00:00:09.270
-He wants to call the bank that settles this payment: there, the money arrives.
+00:00:05.943 --> 00:00:11.092
+The bot says: Harbor Bank. Daniel calls this bank, but his money is not there.
 
-00:00:09.970 --> 00:00:14.332
-So he asks the help bot: which bank settles the payments to Orchard Water?
+00:00:11.792 --> 00:00:15.957
+The right answer is Cedar Bank, and the bot has all the facts for it.
 
-00:00:15.032 --> 00:00:16.954
-The bot says: Harbor Bank.
+00:00:16.657 --> 00:00:20.502
+But the facts stand in two notes, and the search finds only one of them.
 
-00:00:17.654 --> 00:00:21.291
-Daniel calls Harbor Bank, but Orchard Water has no account there.
+00:00:21.202 --> 00:00:26.256
+This needs a graph search: from the first fact, you follow a link to the next one.
 
-00:00:21.991 --> 00:00:26.115
-The right answer is Cedar Bank, so why does the bot name another one?
+00:00:26.956 --> 00:00:32.494
+In this video, you see how to build a graph in Postgres, follow its links, and when it pays off.
 
-00:00:28.315 --> 00:00:32.099
-The bot searches in one hundred and six short notes, and the answer needs two of them.
+00:00:34.694 --> 00:00:40.124
+Tom is the developer of this bot. He gets an issue, and he opens the log of the search.
 
-00:00:32.799 --> 00:00:36.450
-The first note says: payments to Orchard Water go through ClearPath.
+00:00:40.824 --> 00:00:45.473
+On the first place is a note that helps: payments to Orchard Water go through ClearPath.
 
-00:00:37.150 --> 00:00:40.670
-ClearPath is a payment network: a firm that carries money to the banks.
+00:00:46.173 --> 00:00:50.123
+ClearPath is a payment network, a firm that carries money to the banks.
 
-00:00:41.370 --> 00:00:45.088
-The second note says: ClearPath settles its payments at Cedar Bank.
+00:00:50.823 --> 00:00:55.783
+The note about its bank is only on place eight, and the bot reads five notes.
 
-00:00:45.788 --> 00:00:48.947
-No single note names the water company and its bank together.
+00:00:56.483 --> 00:01:02.646
+The reason is simple: this note does not name Orchard Water, so it is not close to the question.
 
-00:00:51.147 --> 00:00:55.549
-The search compares each note with the question, and it takes the five closest ones.
+00:01:03.346 --> 00:01:07.904
+In the test of Tom, the search found both notes for only ten of twenty-four such questions.
 
-00:00:56.249 --> 00:00:59.545
-The first note is at the top, because it names Orchard Water.
+00:01:10.104 --> 00:01:13.617
+Think of a box with one card for each person of your family.
 
-00:01:00.245 --> 00:01:04.346
-The second note does not name Orchard Water, so it is only on place eight.
+00:01:14.317 --> 00:01:20.017
+Where did the mother of your grandfather live? The card of the grandfather names only her: Anna.
 
-00:01:05.046 --> 00:01:09.577
-But a note about another network is in the list: RiverPay settles at Harbor Bank.
+00:01:20.717 --> 00:01:26.402
+The card of Anna names the village. No card has the full answer, but one names the next one.
 
-00:01:10.277 --> 00:01:14.499
-The model gets only these five notes, and it takes the bank from the wrong one.
+00:01:27.102 --> 00:01:31.505
+So you draw a family tree one time, and after that you only follow the lines.
 
-00:01:15.199 --> 00:01:19.577
-In our test, the search found both notes for only ten of twenty-four such questions.
+00:01:33.705 --> 00:01:35.768
+Your notes can become such a tree.
 
-00:01:21.777 --> 00:01:24.869
-Daniel has the same kind of question for his family book.
+00:01:36.468 --> 00:01:41.539
+A person or a village is an entity: a thing with a name, such as Orchard Water.
 
-00:01:25.569 --> 00:01:28.383
-He wants to know where the mother of his grandfather lived.
+00:01:42.239 --> 00:01:47.539
+A line is a link between two entities, and each link has a type, such as paid through.
 
-00:01:29.083 --> 00:01:32.331
-His family keeps a box with one card for each relative.
+00:01:48.239 --> 00:01:53.866
+One step along a line is a hop. From Orchard Water, the bank is two hops away.
 
-00:01:33.031 --> 00:01:38.126
-The card of his grandfather Karl names no village, but it names his mother: Anna Berg.
+00:01:54.566 --> 00:01:56.815
+All of it together is a knowledge graph.
 
-00:01:38.826 --> 00:01:42.945
-So Daniel looks for the card of Anna, and it says: she lived in Oakfield.
+00:01:57.515 --> 00:02:02.236
+One thing is different: you know which line to follow, but a query follows all of them.
 
-00:01:43.645 --> 00:01:47.396
-No card has the full answer, but the first card names the next one.
+00:02:04.436 --> 00:02:06.171
+You know such a graph from your editor.
 
-00:01:49.596 --> 00:01:54.462
-Daniel does not want to search in the box for each new question, so he draws a family tree.
+00:02:06.871 --> 00:02:09.723
+Before you change a function, you ask: who calls it?
 
-00:01:55.162 --> 00:01:57.843
-Each person and each village gets one place on it.
+00:02:10.423 --> 00:02:13.789
+Each function is an entity, and each call is a link.
 
-00:01:58.543 --> 00:02:02.201
-A line goes from Karl to Anna, and this line means: mother.
+00:02:14.489 --> 00:02:19.983
+In our course code, eighty-three functions call the chat function. A text search finds them too.
 
-00:02:02.901 --> 00:02:06.676
-The next line goes from Anna to Oakfield, and it means: lived in.
+00:02:20.683 --> 00:02:25.368
+But who calls these callers? With two more hops, there are ninety-eight more functions.
 
-00:02:07.376 --> 00:02:11.032
-Now Daniel starts at Karl and follows two lines to the village.
+00:02:26.068 --> 00:02:28.705
+Your change can break them, and no text search shows them.
 
-00:02:13.232 --> 00:02:15.448
-The app can draw such lines for its payments.
+00:02:30.905 --> 00:02:36.058
+Now Tom builds this for the notes of his bot. He needs only two tables in Postgres.
 
-00:02:16.148 --> 00:02:20.948
-Each thing with a name is an entity: Orchard Water, ClearPath and Cedar Bank.
+00:02:36.758 --> 00:02:39.550
+The first table has one row for each name.
 
-00:02:21.648 --> 00:02:26.554
-A line between two entities is a link, and each link has a type, such as paid through.
+00:02:40.250 --> 00:02:44.508
+The second table has the links: from where, which type, and to where.
 
-00:02:27.254 --> 00:02:32.126
-One step along a link is a hop, so the bank is two hops away from the water company.
+00:02:45.208 --> 00:02:49.510
+Each link also has the number of its note, so the bot can show the source.
 
-00:02:32.826 --> 00:02:35.507
-All entities and links together are a knowledge graph.
+00:02:50.210 --> 00:02:53.602
+A link without a note is not possible: the table refuses it.
 
-00:02:37.707 --> 00:02:42.287
-A graph needs no special database, because two tables in Postgres are enough.
+00:02:55.802 --> 00:03:00.724
+How does a program walk along the links? One query can do it, step by step.
 
-00:02:42.987 --> 00:02:46.155
-The first table holds the entities, with one name in each row.
+00:03:01.424 --> 00:03:06.550
+It is a recursive query: it takes its own result and starts again from there.
 
-00:02:46.855 --> 00:02:50.957
-The second table holds the links: from where, which type, and to where.
+00:03:07.250 --> 00:03:11.293
+It starts at Orchard Water, and it takes each link that leaves this place.
 
-00:02:51.657 --> 00:02:53.914
-Each link also keeps the number of its note.
+00:03:11.993 --> 00:03:16.487
+So it comes to ClearPath. Then it does the same again, and it comes to Cedar Bank.
 
-00:02:54.614 --> 00:02:59.122
-So the bot can show the source of each fact, and the table refuses a link with no note.
+00:03:17.187 --> 00:03:19.346
+The limit is two hops, so it stops there.
 
-00:03:01.322 --> 00:03:03.687
-How does a program follow the links of a graph?
+00:03:20.046 --> 00:03:24.828
+The model gets the two notes behind these links, and now it answers: Cedar Bank.
 
-00:03:04.387 --> 00:03:09.898
-One query in the database can do it, and it uses its own result again: a recursive query.
+00:03:27.028 --> 00:03:31.818
+But where does the walk start? Often the question has the name, and code can find it.
 
-00:03:10.598 --> 00:03:12.198
-It starts at Orchard Water.
+00:03:32.518 --> 00:03:36.837
+Daniel can also ask: which bank gets the money for the water company of Lakeview?
 
-00:03:12.898 --> 00:03:16.848
-Then it takes each link that leaves this entity, and it arrives at ClearPath.
-
-00:03:17.548 --> 00:03:20.737
-It does the same from ClearPath, and it arrives at Cedar Bank.
-
-00:03:21.437 --> 00:03:24.259
-The limit is two hops, so the query stops.
-
-00:03:24.959 --> 00:03:28.618
-The model gets the two notes behind these links, and it answers: Cedar Bank.
-
-00:03:30.818 --> 00:03:33.847
-But where does the walk start when the question has no exact name?
-
-00:03:34.547 --> 00:03:39.198
-Daniel can also ask: which bank settles the payments to the water company of Lakeview?
-
-00:03:39.898 --> 00:03:43.399
+00:03:37.537 --> 00:03:41.064
 No entity has this name, so the graph alone finds nothing.
 
-00:03:44.099 --> 00:03:49.516
-Now the search helps, because its closest note says that Orchard Water is this company.
+00:03:41.764 --> 00:03:47.039
+Now the search by meaning helps. Its closest note says: Orchard Water is this company.
 
-00:03:50.216 --> 00:03:52.902
-The search finds the start, and the links give the rest.
+00:03:47.739 --> 00:03:50.709
+So the search finds the start, and the links find the rest.
 
-00:03:53.602 --> 00:03:57.841
-Daniel does the same: he finds the first card in the box, and then he follows the lines.
+00:03:52.909 --> 00:03:56.720
+Is this better? Tom tests the search, the graph, and both together.
 
-00:04:00.041 --> 00:04:03.467
-We tested the search, the graph, and both together on the same notes.
+00:03:57.420 --> 00:04:01.757
+With one hop, the search finds the note each time. The graph adds nothing.
 
-00:04:04.167 --> 00:04:09.682
-For questions with one hop, the search found the note each time, so a graph adds nothing.
+00:04:02.457 --> 00:04:07.297
+With two hops, the search has both notes for ten of twenty-four questions. The graph gets all.
 
-00:04:10.382 --> 00:04:15.466
-For two hops, the search had both notes for ten of twenty-four questions, and the graph for all.
+00:04:07.997 --> 00:04:12.876
+Without a name, each way alone gets zero. Together, they get twenty-two of twenty-four.
 
-00:04:16.166 --> 00:04:19.215
-With no name in the question, each way alone completed none.
+00:04:13.576 --> 00:04:17.178
+So a graph does not replace the search. It helps with one kind of question.
 
-00:04:19.915 --> 00:04:22.675
-Both together completed twenty-two of twenty-four.
+00:04:19.378 --> 00:04:24.395
+A graph has a trap: one name with very many links. This is called a hub.
 
-00:04:23.375 --> 00:04:26.334
-So count your questions with two hops before you build a graph.
+00:04:25.095 --> 00:04:30.820
+In a test with two thousand people, each one had three links. Three hops gave thirty-five paths.
 
-00:04:28.534 --> 00:04:33.612
-Daniel looks for more relatives, so he follows the line from Anna to her village, Oakfield.
+00:04:31.520 --> 00:04:34.763
+Then we added one shared computer with a link to each person.
 
-00:04:34.312 --> 00:04:38.494
-But hundreds of people lived in this village, and a line goes to each of them.
+00:04:35.463 --> 00:04:39.906
+The same walk now had fourteen thousand paths, and it reached all the people.
 
-00:04:39.194 --> 00:04:42.411
-Such a place with very many lines is called a hub.
+00:04:40.806 --> 00:04:42.940
+An answer with everybody in it says nothing.
 
-00:04:43.111 --> 00:04:47.168
-If Daniel follows each line, the whole village is in his family tree.
+00:04:43.640 --> 00:04:46.292
+So limit the hops, and limit the links at each step.
 
-00:04:47.868 --> 00:04:51.767
-But he is a person, and he takes only the people with the name Berg.
+00:04:48.492 --> 00:04:53.468
+Facts change. In November, Orchard Water moves to a new network, TrustWire.
 
-00:04:52.467 --> 00:04:54.890
-A query does not choose, so it follows each line.
+00:04:54.168 --> 00:04:58.479
+Now two notes say different things. In our test, the model took the old one.
 
-00:04:57.090 --> 00:05:01.214
-We made a test graph with two thousand people, and each person had links to three others.
+00:04:59.179 --> 00:05:03.445
+In the graph, Tom does not delete the old link. He gives it an end date.
 
-00:05:01.914 --> 00:05:05.082
-A walk with three hops followed only thirty-five paths.
+00:05:04.145 --> 00:05:06.752
+Then he adds the new link, and it starts on the same day.
 
-00:05:05.782 --> 00:05:10.596
-Then we added one shared device, for example a computer in a library, with a link to each person.
+00:05:07.452 --> 00:05:13.564
+The query checks the day. In December, the walk ends at a new bank, in October at Cedar Bank.
 
-00:05:11.296 --> 00:05:16.344
-The same walk now followed fourteen thousand and thirty paths, and it reached all the people.
+00:05:15.764 --> 00:05:20.170
+Somebody must write the links. There are three ways, and the first one is the best.
 
-00:05:17.044 --> 00:05:21.074
-With at most ten links at each step, it followed one hundred and seventeen paths.
+00:05:20.870 --> 00:05:26.469
+Your tables already have links: each foreign key is one. Code copies them, and they are right.
 
-00:05:21.774 --> 00:05:26.357
-This limit also cuts good links, so choose which ones stay, for example the newest.
+00:05:27.169 --> 00:05:32.756
+For code, a parser writes the links. This is a program that reads code by fixed rules.
 
-00:05:28.557 --> 00:05:33.967
-Facts also change: in an old letter, Daniel reads that Anna moved to the city in 1938.
+00:05:33.456 --> 00:05:36.940
+For notes, a model can write the links, but some names are wrong.
 
-00:05:34.667 --> 00:05:38.416
-He does not remove the line to Oakfield, because it was true for many years.
+00:05:37.640 --> 00:05:42.743
+It wrote payments to Pioneer Water, and not Pioneer Water. For the graph, these are two companies.
 
-00:05:39.116 --> 00:05:41.587
-He writes the end on it: until 1938.
+00:05:43.443 --> 00:05:47.812
+So code compares each name with your tables. After this check, all thirty-two links were right.
 
-00:05:42.287 --> 00:05:45.808
-Then he draws a new line to the city, and it starts in 1938.
+00:05:50.012 --> 00:05:53.119
+Do you need a graph at work? Ask three questions.
 
-00:05:46.508 --> 00:05:51.712
-His grandfather was born in 1931, so at that time Anna still lived in Oakfield.
+00:05:53.819 --> 00:05:58.379
+Is the answer in one text? Then keep your search, and make the search better.
 
-00:05:52.412 --> 00:05:55.012
-With the years, each question gets the line of its own time.
+00:05:59.079 --> 00:06:04.007
+Does the answer need two facts from two texts? Then count such questions in your log.
 
-00:05:57.212 --> 00:06:01.603
-In November, Orchard Water moves from ClearPath to another network, TrustWire.
+00:06:04.707 --> 00:06:07.853
+Are there many? Then build the links for these facts only.
 
-00:06:02.303 --> 00:06:05.672
-Now two notes say different things, and the search brings both.
+00:06:08.553 --> 00:06:13.370
+Do your walks need many hops over billions of links? Only then look at a graph database.
 
-00:06:06.372 --> 00:06:10.074
-In our test, the model took the old note and answered: ClearPath.
+00:06:15.570 --> 00:06:17.576
+Now some dos and don'ts.
 
-00:06:10.774 --> 00:06:15.127
-The graph closes the old link with an end date, and it adds a new link with a start date.
+00:06:18.276 --> 00:06:20.306
+Do keep the source of each link.
 
-00:06:15.827 --> 00:06:19.229
-For a payment in December, the walk now ends at Union Crest Bank.
+00:06:21.006 --> 00:06:24.030
+Do give each link a start date and an end date.
 
-00:06:19.929 --> 00:06:23.087
-For the October payment of Daniel, it still ends at Cedar Bank.
+00:06:24.730 --> 00:06:27.091
+Do compare each name with your own tables.
 
-00:06:25.287 --> 00:06:27.252
-Somebody must write the links of a graph.
+00:06:27.791 --> 00:06:29.539
+Do set a limit for the hops.
 
-00:06:27.952 --> 00:06:32.703
-If the facts are already in tables, your code copies them, and that needs no model.
+00:06:30.239 --> 00:06:33.553
+Do not build the graph first and look for questions later.
 
-00:06:33.403 --> 00:06:37.283
-If the facts are in texts, a model can read each note and write its link.
+00:06:34.253 --> 00:06:36.648
+Do not follow all links of a hub.
 
-00:06:37.983 --> 00:06:42.310
-But in our test, it wrote one name as: Payments to Pioneer Water.
+00:06:37.348 --> 00:06:40.173
+Do not delete an old link. Close it.
 
-00:06:43.010 --> 00:06:46.765
-Then one company is two entities, and the path ends between them.
+00:06:40.873 --> 00:06:43.104
+And do not mix the links of two users.
 
-00:06:47.465 --> 00:06:51.974
-So the code compares each name with your own tables, and then all thirty-two links were right.
+00:06:45.304 --> 00:06:47.305
+Look at the whole way of a question.
 
-00:06:54.174 --> 00:06:59.614
-Code also has links: each function is an entity, and each call to another function is a link.
+00:06:48.005 --> 00:06:51.740
+The search finds the start, and the query follows the links.
 
-00:07:00.314 --> 00:07:05.631
-A parser is a program that reads code by fixed rules, and it writes these links with no model.
+00:06:52.440 --> 00:06:56.766
+The notes behind the links go to the model, and the model answers with a source.
 
-00:07:06.331 --> 00:07:08.906
-Before you change a function, ask who depends on it.
+00:06:57.466 --> 00:07:01.174
+Tom closes the issue, and Daniel gets the right bank.
 
-00:07:09.606 --> 00:07:14.201
-In our lab code, eighty-three functions call the chat function, and a text search can find them.
+00:07:01.874 --> 00:07:05.853
+Now it is your turn. Take thirty real questions from your log.
 
-00:07:14.901 --> 00:07:19.607
-The graph also finds the next two hops: ninety-eight more functions that the change can break.
-
-00:07:21.807 --> 00:07:25.995
-When no single text has the answer, follow the links from fact to fact.
-
-00:07:26.695 --> 00:07:30.065
-But a graph is work, so first look at your questions.
-
-00:07:30.765 --> 00:07:33.118
-Take thirty real questions from your work.
-
-00:07:33.818 --> 00:07:36.429
+00:07:06.553 --> 00:07:09.398
 Count how many need two facts from two texts.
 
-00:07:37.129 --> 00:07:39.301
-If you find only a few, keep the search.
-
-00:07:40.001 --> 00:07:44.199
-If you find many, make the links for these facts, and set a limit for the hops.
+00:07:10.098 --> 00:07:12.640
+With this number, you know if a graph is worth the work.

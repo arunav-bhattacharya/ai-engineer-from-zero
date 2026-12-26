@@ -44,14 +44,8 @@
   {
    "h": "Two facts, one search",
    "q": "Why does the bot name the wrong bank?",
-   "body": "The answer needs two facts, and no note holds both. Daniel asks: \"Which bank settles the payments to Orchard Water?\" Two notes have the answer:\n\n- Payments to Orchard Water go through ClearPath.\n- ClearPath settles its payments at Cedar Bank.\n\nClearPath is a payment network, a firm that carries money to the banks. The second note does not name Orchard Water. So a vector search has no strong reason to find it.\n\nWe tested this with 106 short notes about 24 payees, 8 networks and 5 banks. All are invented. For the question of Daniel, the second note was only at place 8, and the bot reads five notes. Place 2 held a note about another network: RiverPay settles at Harbor Bank. In 5 of 5 answers, `qwen3.5:4b` named Harbor Bank.\n\nThen we ran 24 questions of each kind, with the five nearest notes:\n\n| Kind of question | Got all the notes that it needs |\n|---|---|\n| One fact (\"Which network carries ...\") | 24 of 24 |\n| Two facts (\"Which bank settles ...\") | 10 of 24 |\n\nThe same model answered the 24 questions about banks:\n\n| Notes from | Right | Wrong bank | \"Not known\" |\n|---|---|---|---|\n| Vector search | 10 | 2 | 12 |\n| A graph | 24 | 0 | 0 |\n\nMore notes help in a small world. With 20 notes for each question, all 24 questions with a name got both notes. But the prompt is then four times as long, and a real company has more than 8 networks.",
+   "body": "The note with the right bank came too late in the list. At place 2 stood a note about another network: RiverPay settles at Harbor Bank. \"Settles\" means that the network pays the money out there. In 5 of 5 answers, `qwen3.5:4b` named Harbor Bank.\n\nThe test world is invented: 106 short notes about 24 payees, 8 networks and 5 banks. We ran 24 questions of each kind, with the five nearest notes:\n\n| Kind of question | Got all the notes that it needs |\n|---|---|\n| One fact (\"Which network carries ...\") | 24 of 24 |\n| Two facts (\"Which bank settles ...\") | 10 of 24 |\n\nThe same model answered the 24 questions about banks:\n\n| Notes from | Right | Wrong bank | \"Not known\" |\n|---|---|---|---|\n| Vector search | 10 | 2 | 12 |\n| A graph | 24 | 0 | 0 |\n\nMore notes help in a small world. With 20 notes for each question, all 24 questions with a name got both notes. So try more notes first, because it is only one number to change. But the prompt is then four times as long. A real company also has more than 8 networks, and then 20 notes are not enough.",
    "refs": [],
-   "fig": {
-    "id": "hops",
-    "title": "The second fact does not name the payee",
-    "lead": "The two notes behind the right answer.",
-    "caption": "Vector search finds the first note, because it has the words of the question. ClearPath is the link to the second one."
-   },
    "try": {
     "title": "Compare the notes of two methods",
     "minutes": 6,
@@ -65,20 +59,21 @@
    "next": "How do two facts become one path?",
    "steps": [
     1,
-    3
+    2
    ],
-   "still": "3.9"
+   "still": "2.6"
   },
   {
    "h": "Names and links",
    "q": "How do two facts become one path?",
-   "body": "Two facts become one path when they share a name. Daniel does this for his family. The card of his grandfather Karl names his mother, Anna Berg, and the card of Anna names her village. He draws a line for each fact, and he follows two lines.\n\nThe app can draw the same lines for its payments:\n\n| Word | What it is | Example |\n|---|---|---|\n| Entity | A thing with a name | Orchard Water |\n| Link | A connection between two entities, with a type | `PAID_THROUGH` |\n| Hop | One step along a link | Orchard Water to ClearPath |\n\nThe bank is two hops away from the water company. All entities and links together are a knowledge graph.\n\nYou need no graph database for this. Two tables in Postgres are enough: one for the names, and one for the links. In the lab, `links` has these columns:\n\n- `src`, `rel` and `dst`: from where, what kind, and to where.\n- `note_id`: the source of the link. The table refuses a link with no source.\n- `from_day` and `to_day`: the time in which the link is true.\n\nIn the box below, a model writes these links, and code checks each name.",
+   "body": "The two notes share one name, ClearPath. That name is the place where the paths join. These are the words of a graph:\n\n| Word | What it is | Example |\n|---|---|---|\n| Entity | A thing with a name | Orchard Water |\n| Link | A connection between two entities, with a type | `PAID_THROUGH` |\n| Hop | One step along a link | Orchard Water to ClearPath |\n\nIn the lab, the table `links` has these columns:\n\n- `src`, `rel` and `dst`: from where, what kind, and to where.\n- `note_id`: the source of the link. The table refuses a link with no source.\n- `from_day` and `to_day`: the time in which the link is true.\n\nIn the box below, a model writes these links, and code checks each name.",
    "refs": [],
    "fig": {
     "id": "link",
     "title": "Each link keeps its source and its dates",
     "lead": "One row of the table `links`, with its parts.",
-    "caption": "With the source, an answer can cite the note. With the dates, a question about the past gets the old link."
+    "caption": "With the source, an answer can cite the note. With the dates, a question about the past gets the old link.",
+    "why": "The film shows the table with the source of each link. This figure takes one row apart and adds the two dates."
    },
    "try": {
     "title": "Let the model write the links",
@@ -98,15 +93,15 @@
    },
    "next": "How does a query walk along the links?",
    "steps": [
-    4,
-    7
+    3,
+    6
    ],
-   "still": "6.9"
+   "still": "6.5"
   },
   {
    "h": "Find the start, then follow",
    "q": "How does a query walk along the links?",
-   "body": "A query takes each link that leaves the start, and then it does the same from the new place. This is [a recursive query](https://www.postgresql.org/docs/18/queries-with.html): it uses its own result again. From Orchard Water, it arrives at ClearPath, and then at Cedar Bank.\n\n`WALK` in `rag/graph_store.py` has three guards: a limit of hops, no circles, and only links that are true on the given day.\n\nThe walk needs a start. The lab has two ways to find it:\n\n1. `named_in()` looks for the exact names in the question.\n2. If it finds none, vector search gives the nearest note. The names in that note are the start.\n\nDaniel can ask with no name: \"Which bank settles the payments to the water company of Lakeview?\" The graph alone finds nothing. The nearest note says that Orchard Water is this company, and the links give the rest.\n\n| Questions with all the needed notes | Vector, 5 notes | Graph | Both |\n|---|---|---|---|\n| One hop | 24 of 24 | 24 of 24 | 24 of 24 |\n| Two hops | 10 of 24 | 24 of 24 | 24 of 24 |\n| Two hops, no name | 0 of 24 | 0 of 24 | 22 of 24 |\n| All payees of one bank | 0 of 5 | 5 of 5 | 5 of 5 |\n\nThe last row is another kind of question: \"Harbor Bank is closed today. Which payees does this stop?\" It needs each link that fits, and not the best five. The walk goes against the arrows, and it finds all.\n\nWith one hop, the graph adds nothing.",
+   "body": "With [a recursive query](https://www.postgresql.org/docs/18/queries-with.html) of Postgres. In the lab, it is `WALK` in `rag/graph_store.py`, and it has three guards: a limit of hops, no circles, and only links that are true on the given day.\n\nThis is what the query has after each round:\n\n| Round | New row | Path |\n|---|---|---|\n| Start | Orchard Water | Orchard Water |\n| Hop 1 | ClearPath, note 50 | Orchard Water, ClearPath |\n| Hop 2 | Cedar Bank, note 79 | Orchard Water, ClearPath, Cedar Bank |\n\nEach round reads only the new rows of the round before it. When a round finds no new row, or at the limit, the query stops.\n\nThe walk needs a start. The lab has two ways to find it:\n\n1. `named_in()` looks for the exact names in the question.\n2. If it finds none, vector search gives the nearest note. The names in that note are the start.\n\nThe full test has one more kind of question than the film:\n\n| Questions with all the needed notes | Vector, 5 notes | Graph | Both |\n|---|---|---|---|\n| One hop | 24 of 24 | 24 of 24 | 24 of 24 |\n| Two hops | 10 of 24 | 24 of 24 | 24 of 24 |\n| Two hops, no name | 0 of 24 | 0 of 24 | 22 of 24 |\n| All payees of one bank | 0 of 5 | 5 of 5 | 5 of 5 |\n\nThe last row is another kind of question: \"Harbor Bank is closed today. Which payees does this stop?\" It needs each link that fits, and not the best five. The walk goes against the arrows, and it finds all.",
    "refs": [
     {
      "title": "WITH queries and recursion (PostgreSQL docs)",
@@ -132,15 +127,15 @@
    },
    "next": "What happens when one name has very many links?",
    "steps": [
-    8,
-    10
+    7,
+    9
    ],
-   "still": "9.9"
+   "still": "7.6"
   },
   {
    "h": "Too many links",
    "q": "What happens when one name has very many links?",
-   "body": "An entity with very many links brings almost everybody into the result. Such an entity is a hub. In the family tree of Daniel, it is the village with hundreds of names. In your data, it can be a shared device, a large bank or the country \"US\".\n\nThe lab makes 2,000 people, and each one links to 3 others. Then it adds one shared device that links to all. Without the device, a walk with 3 hops follows 35 paths. With it, 14,030. With 4 hops, it is 65,977. A result with all 2,000 people in it says nothing.\n\nSo limit the hops, and limit the links for each step. With at most 10 links for each step, the 14,030 paths become 117. The price is clear: the walk now misses links. Choose which ones to keep, for example the newest, or do not follow hubs at all.\n\n[Airbnb has this problem](https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/) at a large scale. Its identity graph links users, to find connected accounts:\n\n- It has 7 billion nodes and 11 billion links. About 5 million new links come each day.\n- Most queries have 4 to 8 hops.\n- The team names entities with many links as a cause of its slowest queries.\n\nThe storage changed with the size. Airbnb first had a relational database and a key-value store, and then a hosted graph service. Now it runs JanusGraph with DynamoDB for the storage. An earlier graph, for categories of travel, [used a relational database](https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph).\n\nSo start in Postgres. Move when you measure a reason, such as long paths over billions of links.",
+   "body": "The walk brings almost everybody. In your data, such a hub can be a shared device, a large bank or the country \"US\". In the lab, one more hop makes it much worse:\n\n| The walk | 3 hops | 4 hops |\n|---|---|---|\n| No hub | 35 paths | 107 |\n| One hub | 14,030 | 65,977 |\n| One hub, at most 10 links a step | 117 | 473 |\n\nThe limit counts for each person: from each one, the walk takes at most 10 links. It has a price, because the walk now misses links. Choose which ones to keep, for example the newest, or do not follow hubs at all.\n\n[Airbnb has this problem](https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/) at a large scale. Its identity graph links users, to find connected accounts:\n\n- It has 7 billion nodes and 11 billion links. About 5 million new links come each day.\n- Most queries have 4 to 8 hops.\n- The team names entities with many links as a cause of its slowest queries.\n\nThe storage changed with the size. Airbnb first had a relational database and a key-value store, and then a hosted graph service. Now it runs JanusGraph with DynamoDB for the storage. An earlier graph, for categories of travel, [used a relational database](https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph).\n\nSo start in Postgres. Move when you measure a reason, such as long paths over billions of links.",
    "refs": [
     {
      "title": "Scaling the identity graph with a unified knowledge graph infrastructure (Airbnb)",
@@ -153,12 +148,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "hub",
-    "title": "One hub turns 35 paths into 14,030",
-    "lead": "The paths of a walk with 3 hops, from one person.",
-    "caption": "2,000 people with 3 links each. The hub is one shared device. The bars have one scale, so 35 and 117 are almost too short to see."
-   },
    "try": {
     "title": "Add one hub",
     "minutes": 4,
@@ -177,22 +166,16 @@
    },
    "next": "What does the graph do with an old fact?",
    "steps": [
-    11,
-    12
+    10,
+    10
    ],
-   "still": "12.9"
+   "still": "10.6"
   },
   {
    "h": "Facts that change",
    "q": "What does the graph do with an old fact?",
-   "body": "The graph closes the old link and keeps it. In November, Orchard Water moves from ClearPath to another network, TrustWire. Now two notes say different things.\n\nA vector store has no answer to this. Vector search compares the words, and it does not know that one sentence ends the other. In our test, the search brought both notes, and the model took the old one: ClearPath. The lab below makes the same change for Metro Water. There, the old note comes first, and the new one second.\n\n`replace_link()` does two things in one transaction. It writes an end date on the old link, and it adds the new link with a start date. Then the day of the payment decides:\n\n| Day of the payment | Network | Bank |\n|---|---|---|\n| In October | ClearPath | Cedar Bank |\n| In December | TrustWire | Union Crest Bank |\n\nThree rules for memory hold here too:\n\n- Save a fact only if the user or a trusted system stated it. Text from a document can plant a false link.\n- Keep the links of each user apart, with a user ID in each row and in each query.\n- When a user asks you to delete a note, delete its links too. `note_id` finds them.\n\nYou must still decide which relations can have only one open link. A payee has one network. A user can have three phones. Write that rule for each relation.",
+   "body": "The graph closes the old link and keeps it. `replace_link()` does this in one transaction, so there is never a moment with two open links or with none.\n\nA vector store has no such rule. Vector search compares the words, and it does not know that one sentence ends the other. The lab below makes the same change for Metro Water. There, the old note comes first, and the new one second.\n\nThree rules for memory hold here too:\n\n- Save a fact only if the user or a trusted system stated it. Text from a document can plant a false link.\n- Keep the links of each user apart, with a user ID in each row and in each query.\n- When a user asks you to delete a note, delete its links too. `note_id` finds them.\n\nYou must still decide which relations can have only one open link. A payee has one network. A user can have three phones. Write that rule for each relation.",
    "refs": [],
-   "fig": {
-    "id": "dates",
-    "title": "The old link ends on the day that the new one starts",
-    "lead": "The links of Orchard Water, before and after the change.",
-    "caption": "The same question gets ClearPath for a payment in October, and TrustWire for a payment in December."
-   },
    "try": {
     "title": "Change one fact",
     "minutes": 4,
@@ -209,17 +192,17 @@
      "run": "uv run python w06/fact_change.py"
     }
    },
-   "next": "Who writes the links, and when is a graph worth the work?",
+   "next": "Who writes the links?",
    "steps": [
-    13,
-    14
+    11,
+    11
    ],
-   "still": "14.9"
+   "still": "11.5"
   },
   {
    "h": "Where the links come from",
-   "q": "Who writes the links, and when is a graph worth the work?",
-   "body": "The best links come from tables that you already have. A foreign key is a link, and it is always right. Your code copies it, and that needs no model.\n\n**From text, a model can write the links.** `rag/graph_extract.py` sends each note to the local model, with a closed list of two relations. Code checks that the relation is on the list, and that both names are in the note. In our runs, this check refused nothing, and four to six of the 32 links were still wrong.\n\nOne wrong name was \"Payments to Pioneer Water\". Then one company is two entities, and the path ends between them. So `to_known()` compares each name with the names in your own tables. With it, all 32 links were right. A name that is in no table is refused, and a person looks at it.\n\nOne limit stays. No check proves that the note says what the link says. So keep the source, and test a sample by hand.\n\n**From code, a parser writes the links.** Each function is an entity, and each call is a link. `w06/code_graph.py` reads the lab files with [the `ast` module of Python](https://docs.python.org/3/library/ast.html), at a cost of zero tokens. In our copy of the labs, it read 661 files and made 4,880 links.\n\nWhat breaks if you change `chat()` in `llm.py`? It has 83 direct callers, 58 at the second hop, and 40 at the third. A text search finds only the first hop.\n\n[Graphify](https://github.com/Graphify-Labs/graphify) does this for coding agents. It reads code with a parser, tree-sitter. A model reads only the documents and pictures. It uses no embeddings: the agent follows the links. Each link has a tag:\n\n- `EXTRACTED`: the source says it.\n- `INFERRED`: the tool worked it out.\n\nOur lab has the same two tags. For `box.seal()`, the parser does not know the type of `box`. If only one class has a method `seal`, the lab guesses that class. In our copy, 487 links are such guesses. Of these, 207 are wrong in the same way: they take `list.append` for a method of one of our classes. So show the tag to the agent, and let it check an inferred link in the file.\n\nA graph is work. Take thirty real questions, and count how many need two facts from two texts. If you find only a few, keep the search.",
+   "q": "Who writes the links?",
+   "body": "Three sources can write them. For your tables, one `INSERT ... SELECT` for each foreign key is enough.\n\n**From text, a model can write the links.** `rag/graph_extract.py` sends each note to the local model, with a closed list of two relations. Code checks that the relation is on the list, and that both names are in the note. In our runs, this check refused nothing, and four to six of the 32 links were still wrong.\n\nThe repair is `to_known()`. It looks for a known name inside the name that the model wrote. \"Payments to Pioneer Water\" becomes `Pioneer Water`. A name that is in no table is refused, and a person looks at it.\n\nOne limit stays. No check proves that the note says what the link says. So keep the source, and test a sample by hand.\n\n**From code, a parser writes the links.** `w06/code_graph.py` reads the lab files with [the `ast` module of Python](https://docs.python.org/3/library/ast.html), at a cost of zero tokens. In our copy of the labs, it read 661 files and made 4,880 links.\n\nWhat breaks if you change `chat()` in `llm.py`? It has 83 direct callers, 58 at the second hop, and 40 at the third. A text search finds only the first hop.\n\n[Graphify](https://github.com/Graphify-Labs/graphify) does this for coding agents. It reads code with a parser, tree-sitter. A model reads only the documents and pictures. It uses no embeddings: the agent follows the links. Each link has a tag:\n\n- `EXTRACTED`: the source says it.\n- `INFERRED`: the tool worked it out.\n\nOur lab has the same two tags. For `box.seal()`, the parser does not know the type of `box`. If only one class has a method `seal`, the lab guesses that class. In our copy, 487 links are such guesses. Of these, 207 are wrong in the same way: they take `list.append` for a method of one of our classes. So show the tag to the agent, and let it check an inferred link in the file.",
    "refs": [
     {
      "title": "Graphify (GitHub)",
@@ -232,12 +215,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "callers",
-    "title": "A change reaches 98 more callers than a text search shows",
-    "lead": "Who is hit when you change `llm.chat`.",
-    "caption": "Hop 2 and hop 3 have 58 and 40 callers. Counted in our copy of the labs, so your counts change when you add files."
-   },
    "try": {
     "title": "Find what a change breaks",
     "minutes": 5,
@@ -254,15 +231,33 @@
      "run": "uv run python w06/code_graph.py llm.chat"
     }
    },
-   "next": "The bot of Daniel now names the right bank, because it follows the links. It still cannot act on a payment. In w08d11, you turn the API of the app into tools for an agent.",
+   "next": "How do you know if your questions need a graph?",
    "steps": [
-    15,
-    17
+    12,
+    12
    ],
-   "still": "16.9"
+   "still": "12.6"
+  },
+  {
+   "h": "When a graph is worth it, and dos and don’ts",
+   "q": "How do you know if your questions need a graph?",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "13.5",
+   "refs": [
+    {
+     "title": "WITH queries and recursion (PostgreSQL docs)",
+     "url": "https://www.postgresql.org/docs/18/queries-with.html",
+     "kind": "docs"
+    }
+   ],
+   "next": "The bot now names the right bank, because it follows the links. It still cannot act on a payment. In w08d11, you turn the API of the app into tools for an agent.",
+   "body": "Sort thirty real questions into these kinds, and look at the largest group.\n\n| Kind of question | Example | Use |\n|---|---|---|\n| One fact in one text | What is the late fee? | Search, with better chunks or hybrid search |\n| Facts in your own tables | What did I pay in May? | SQL as a tool |\n| Two facts in two texts | Which bank settles this payment? | A graph for these relations |\n| A complete list | Who is hit when this bank is closed? | A graph, or SQL if the links are in tables |\n\nA graph has a price after the first day too. Plan these three jobs:\n\n1. For each new note, extract the links and compare the names.\n2. For each changed note, close its old links.\n3. For each deleted note, delete its links.\n\nDo this:\n\n1. Start with one or two relations. Add the next one when a real question needs it.\n2. Log the path of each answer. A wrong answer then shows you the wrong link.\n3. Read twenty links by hand after each change of the prompt or the model.\n\nDo not do this:\n\n1. Do not let the model choose the names of the relations. You get `PAYS_VIA`, `PAID_BY` and `USES` for one thing.\n2. Do not take a link as a fact when only a guess made it. Show the tag to the reader.\n3. Do not put the graph before the search for all questions. For one hop, it only costs time."
   }
  ],
- "analogy": "Daniel has a box with one card for each relative. He wants to know where the mother of his grandfather lived.\n\n- The search is Daniel, who finds the first card in the box: his grandfather Karl.\n- That card names Anna Berg, and the card of Anna names the village. Each step to a next card is one hop.\n- The graph is the family tree that he draws, with one place for each name and one line for each fact.\n- The village with hundreds of names is a hub.\n\nThe picture fails at one point. Daniel knows which line to follow next. A query follows all lines, so it needs a limit.",
+ "analogy": "Think of a box with one card for each person of your family. You want to know where the mother of your grandfather lived.\n\n- The search finds the first card in the box: your grandfather Karl.\n- That card names Anna, and the card of Anna names the village. Each step to a next card is one hop.\n- The graph is the family tree, with one place for each name and one line for each fact.\n\nThe picture fails at one point. You know which line to follow next. A query follows all lines, so it needs a limit.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -434,7 +429,8 @@
    "How the search and the links work together",
    "Why one hub is expensive",
    "How a graph keeps an old fact",
-   "Who writes the links"
+   "Who writes the links",
+   "When a graph is worth the work, and when the search is enough"
   ],
   "steps": [
    {
@@ -494,12 +490,22 @@
     "c": [
      "next",
      "Rule",
-     "First count the questions that need two facts. Then decide about a graph."
+     "Compare each name that a model writes with your own tables."
+    ]
+   },
+   {
+    "t": "When a graph is worth it, and dos and don’ts",
+    "sec": 6,
+    "b": "Tom sorts thirty real questions from the log. If the answer stands in one text, the search is enough. Many questions need two texts, so he builds links for these facts.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start with one or two kinds of links."
     ]
    }
   ]
  },
  "video": "w06d12-concept",
- "lead": "Daniel asks the help bot of his bill app which bank gets the payment to a water company. The bot names the wrong bank. One note names the company, another names the bank, and the search finds only the first.",
+ "lead": "Daniel asks a help bot which bank gets his payment to a water company. The bot names the wrong bank. One note names the company, another one names the bank, and the search finds only the first. Tom, the developer, must join the two.",
  "form": "one-video"
 }

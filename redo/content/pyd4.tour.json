@@ -6,10 +6,10 @@
    "title": "It runs on one Mac only",
    "beats": [
     {
-     "text": "Victor sends a script to a teammate, and on his own Mac it runs."
+     "text": "Victor sends a script to Nina, and on his own Mac it runs."
     },
     {
-     "text": "On the Mac of the teammate, the same script stops at its first import."
+     "text": "On the Mac of Nina, the same script stops at its first import."
     },
     {
      "text": "Victor installed the library httpx by hand, and no file recorded it.",
@@ -23,7 +23,7 @@
    ]
   },
   {
-   "title": "Two files and a toolbox",
+   "title": "Two files and a folder",
    "beats": [
     {
      "text": "Now Victor uses uv add, and it writes the library into the project file.",
@@ -33,8 +33,8 @@
      "text": "A second file, the lock file, gets the exact versions, and both files go into git."
     },
     {
-     "text": "The teammate runs uv sync, gets the same versions, and the script starts.",
-     "say": "The teammate runs one sync command, gets the same versions, and the script starts."
+     "text": "Nina runs uv sync, gets the same versions, and the script starts.",
+     "say": "Nina runs one sync command, gets the same versions, and the script starts."
     }
    ],
    "rule": [
@@ -112,14 +112,33 @@
      "say": "Victor runs them with pie test, and all six pass on his Mac."
     },
     {
-     "text": "The teammate has the same lock file, so the same 6 tests pass there.",
-     "say": "The teammate has the same lock file, so the same six tests pass there."
+     "text": "Nina has the same lock file, so the same 6 tests pass there.",
+     "say": "Nina has the same lock file, so the same six tests pass there."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Keep tests fast and offline. Pass a fake client in."
+   ]
+  },
+  {
+   "title": "What to start with, and dos and don’ts",
+   "beats": [
+    {
+     "text": "Does another person run the code? Then Victor starts a uv project."
+    },
+    {
+     "text": "For one small script, a comment at the top of the file names the libraries."
+    },
+    {
+     "text": "A tool for one time runs with uvx, and it leaves no line in the project."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "After each git pull, run uv sync."
    ]
   }
  ]

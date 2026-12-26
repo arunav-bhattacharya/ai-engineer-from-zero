@@ -6,14 +6,15 @@
    "title": "A hint stops nothing",
    "beats": [
     {
-     "text": "A partner sends payments, and the program of Victor adds a fee to each one."
+     "text": "A payment of 100 dollars comes from a partner, but the 100 is a text.",
+     "say": "A payment of one hundred dollars comes from a partner, but the hundred is a text."
     },
     {
-     "text": "The function has type hints, but Python lets a text go in as the amount."
+     "text": "The type hint is an open gate: it says float, and it stops nobody."
     },
     {
-     "text": "Python joins the two texts, so the total is 1001.5.",
-     "say": "Python joins the two texts, so the total is one thousand and one point five."
+     "text": "So the total is 1001.5, and nobody sees an error.",
+     "say": "So the total is one thousand and one point five, and nobody sees an error."
     }
    ],
    "rule": [
@@ -26,15 +27,14 @@
    "title": "A checker before the run",
    "beats": [
     {
-     "text": "A type checker, such as mypy, reads the hints before the program runs.",
-     "say": "A type checker, such as my pie, reads the hints before the program runs."
+     "text": "The call goes to mypy first, and the program does not run yet."
     },
     {
-     "text": "It compares each call with the hints, and here it reports two errors."
+     "text": "The checker marks both values, because they are texts."
     },
     {
-     "text": "Victor repairs the call, and now the total is 101.5.",
-     "say": "Victor repairs the call, and now the total is a hundred and one point five."
+     "text": "With two numbers, the call passes, and the total is 101.5.",
+     "say": "With two numbers, the call passes, and the total is one hundred one point five."
     }
    ],
    "rule": [
@@ -47,14 +47,13 @@
    "title": "A value or None",
    "beats": [
     {
-     "text": "The name of a biller can be a text, or it can be None."
+     "text": "In this payment, the name of the biller can be None."
     },
     {
-     "text": "With None, the call of upper() fails, and the program stops.",
-     "say": "With None, the call for capital letters fails, and the program stops."
+     "text": "The function for capital letters cannot work with None, so the program stops."
     },
     {
-     "text": "So the program checks for None first, and then it writes the word unknown."
+     "text": "A check for None at the start gives the word unknown."
     }
    ],
    "rule": [
@@ -67,13 +66,13 @@
    "title": "Three records, one bad row",
    "beats": [
     {
-     "text": "A new payment arrives, and its amount is the word oops."
+     "text": "The next payment has the word oops as its amount."
     },
     {
-     "text": "A typed dict and a dataclass both take this row, and they say nothing."
+     "text": "A dataclass is an open gate for it, and the program gets a bad amount."
     },
     {
-     "text": "A Pydantic model checks each field, so the bad row stops at the door."
+     "text": "A Pydantic model is a closed gate, so the program stays clean."
     }
    ],
    "rule": [
@@ -86,14 +85,13 @@
    "title": "A model with rules",
    "beats": [
     {
-     "text": "The model is like a receiving desk: it opens each payment that comes in."
+     "text": "The JSON of a payment has only texts in it."
     },
     {
-     "text": "It turns the text \"84.20\" into a real Decimal, and checks each rule.",
-     "say": "It turns the text of the amount into a real number, and checks each rule."
+     "text": "The model makes a real decimal of the amount, and looks at four fields."
     },
     {
-     "text": "Only a checked payment goes into the program, with the right type in each field."
+     "text": "Then the program adds the fee to a number."
     }
    ],
    "rule": [
@@ -106,19 +104,57 @@
    "title": "One error lists all faults",
    "beats": [
     {
-     "text": "Another payment breaks four rules, and the model raises one error for all of them."
+     "text": "A bad payment comes to the model, and four fields are wrong."
     },
     {
-     "text": "The error names each bad field, and it says what is wrong there."
+     "text": "One error has the place, the code and the message of each fault."
     },
     {
-     "text": "Victor sends the list back to the partner, and the next payment is right."
+     "text": "The partner repairs all of them, and the next payment goes in."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Check outside data once, at the boundary, and pass checked objects inward."
+   ]
+  },
+  {
+   "title": "Which record to use",
+   "beats": [
+    {
+     "text": "The reply of an AI model comes from outside, so a Pydantic model checks it."
+    },
+    {
+     "text": "A total that the program makes itself needs no check."
+    },
+    {
+     "text": "It goes out in a simple dataclass."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Ask where the value was born: outside, or in your own code."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "A payment comes in with no amount."
+    },
+    {
+     "text": "A default of zero lets it in, and the total is wrong again."
+    },
+    {
+     "text": "With no default, the model stops it and names the missing field."
+    }
+   ],
+   "rule": [
+    "next",
+    "Start here",
+    "Find the place in your project where JSON comes in, and put a model there."
    ]
   }
  ]

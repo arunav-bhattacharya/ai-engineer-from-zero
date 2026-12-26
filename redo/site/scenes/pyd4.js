@@ -1,19 +1,19 @@
-/* pyd4 · Projects and tooling: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* pyd4 · Projects and tooling: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/pyd4.tour.json). A library or a file (in) goes through a tool (rule) into the script (app), and out is the teammate or the result. */
 (function () {
   var APP = 'Payment script';
   var row = function (label, mark) { return { label: label, mark: mark }; };
   var ALL = [['ir', 'msg'], ['ra', 'msg', 1000], ['ao', 'back', 2000]];
-  var MATE = ['Teammate', 'Person', { role: 'engineer', cut: 'short', beard: true, hair: '#8A4B2E', shirt: '#6F8F6B', skin: 'light', wears: 'shirt', face: 'left' }];
+  var MATE = ['Nina', 'Person', { role: 'engineer', cut: 'long', hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: 'left' }];
   var LIB = ['httpx', 'Container', { label: 'httpx' }], WAIT = { rows: [{}, {}, { short: true }] };
   var OPEN = { state: 'open', arm: '-V' }, SHUT = { state: 'closed', arm: '-V' }, FEES = ['fees.py', 'Docs', {}];
   var folders = function (hit) { return { bins: [0, 1, 2, 3, 4, 5].map(function (i) { return { n: i === 1 ? 3 : i ? 2 : 1, hit: i === hit }; }) }; };
   var TALE = [
-    { t: 'It runs on one Mac only', label: 'The script of Victor uses the library httpx. It runs for Victor, and it fails for a teammate, because no file recorded the library.', beats: [
+    { t: 'It runs on one Mac only', label: 'The script of Victor uses the library httpx. It runs for Victor, and it fails for Nina, because no file recorded the library.', beats: [
       { in: LIB, out: MATE, hi: ['you'], hot: ['ia', 'ya'], say: ['It runs on my Mac.', 'ask'], go: [['ia', 'msg'], ['ya', 'back', 1000, true]] },
       { hi: ['out'], hot: ['ao'], notes: { out: ['import fails', 'danger'] }, go: [['ao', 'poison']] },
       { hi: ['in'], hot: ['ia'], notes: { in: ['no file records it', 'danger'] } }] },
-    { t: 'Two files and a toolbox', label: 'The tool uv writes the library into a project file and a lock file. The teammate gets the same versions, and the script runs.', beats: [
+    { t: 'Two files and a folder', label: 'The tool uv writes the library into a project file and a lock file. Nina gets the same versions, and the script runs.', beats: [
       { in: LIB, rule: ['pyproject.toml', 'Docs', {}], out: MATE, hi: ['rule'], hot: ['ir'], notes: { in: ['uv add', 'violet'] }, go: [['ir', 'msg']] },
       { rule: ['Two files', 'Docs', { count: 2 }], hi: ['rule'], hot: ['ir'], notes: { rule: ['+ uv.lock', 'violet'] }, go: [['ir', 'msg']] },
       { hi: ['out'], hot: ['ra', 'ao'], notes: { in: null, app: ['in git', 'sand'], out: ['uv sync: it runs', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] }] },
@@ -29,10 +29,14 @@
       { in: ['Environment', 'Form', { rows: [row('URL'), row('timeout'), row('region')] }], out: ['Start', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['all text', 'sand'] }, go: [['ia', 'msg']] },
       { rule: ['os.getenv()', 'Gate', OPEN], out: ['Start', 'Form', { rows: [row('5 sec', 'ok')] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { in: ['no timeout', 'sand'], rule: ['default: 5', 'mint'], out: ['it starts', 'mint'] }, go: ALL },
       { rule: ['os.environ[]', 'Gate', SHUT], out: ['Start', 'Form', { rows: [row('KeyError', 'bad')] }], hi: ['rule'], hot: ['ir'], notes: { in: ['no REGION', 'danger'], rule: ['no default', 'violet'], out: ['KeyError', 'danger'] }, go: [['ir', 'poison']] }] },
-    { t: 'Tests on every Mac', label: 'Six tests go through pytest. They pass on the Mac of Victor, and with the same lock file they pass on the Mac of the teammate.', beats: [
+    { t: 'Tests on every Mac', label: 'Six tests go through pytest. They pass on the Mac of Victor, and with the same lock file they pass on the Mac of Nina.', beats: [
       { in: ['Tests', 'Docs', { count: 6 }], out: MATE, hi: ['in'], hot: ['ia'], notes: { in: ['assert ... == 6.0', 'sand'] }, go: [['ia', 'msg']] },
       { rule: ['pytest', 'Lens', {}], hi: ['rule'], hot: ['ir', 'ra', 'ya'], notes: { rule: ['6 passed', 'mint'] }, say: ['All green here.', 'ask'], go: [['ir', 'msg'], ['ra', 'back', 1000], ['ya', 'back', 2000, true]] },
-      { hi: ['out'], hot: ['ao'], notes: { app: ['same uv.lock', 'violet'], out: ['6 passed', 'mint'] }, go: [['ao', 'back']] }] }
+      { hi: ['out'], hot: ['ao'], notes: { app: ['same uv.lock', 'violet'], out: ['6 passed', 'mint'] }, go: [['ao', 'back']] }] },
+    { t: 'What to start with, and dos and don’ts', label: 'When another person runs the code, start a uv project. For one small script, a comment at the top names the libraries. A tool for one time runs with uvx.', beats: [
+      { in: ['Your code', 'Docs', {}], rule: ['uv init', 'Docs', { count: 2 }], out: MATE, hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['a project', 'violet'], out: ['runs it too', 'mint'] }, go: ALL },
+      { rule: ['A comment', 'Form', { rows: [row('httpx')] }], out: ['One script', 'Docs', {}], hi: ['rule'], hot: ['ir'], notes: { rule: ['at the top', 'violet'], out: ['only for you', 'sand'] }, go: [['ir', 'msg']] },
+      { rule: ['uvx', 'Lens', {}], hi: ['rule'], hot: ['ir'], notes: { rule: ['one time', 'mint'], out: null }, go: [['ir', 'msg']] }] }
   ];
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // The five places are the same in the lessons about Python: in -(U)-> rule -(U)-> app -(U)-> out, and Victor -(-V)-> app.
