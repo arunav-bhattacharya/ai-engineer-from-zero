@@ -23,7 +23,7 @@
     s += w.duo(X, 274, 300, 'Attention', 'Each token looks back', { on: 2, now: ['2@attention'], wait: '@back' });
     s += w.txt(440, 134, '12 tokens', { on: 3, now: [], wait: '@twelve' }, B) + part(t.sqg(440, 158, 12, z), KP({ on: 3, wait: '@twelve' })) + w.txt(440, 494, 'One row is one token', { on: 3, now: ['3@first'], wait: '@first' }, { c: 'k' }) + w.tag('78 reads', 590, 540, { on: 4, now: ['4@seventy'], wait: '@seventy' });
     s += w.txt(X2, 134, '24 tokens', { on: 5, now: [], wait: '@twenty' }, B) + part(t.sqg(X2, 158, 24, z2), KP({ on: 5, wait: '@twenty' })) + w.tag('300 reads', 946, 582, { on: 5, now: ['5@three', '5@four'], wait: '@three' });
-    s += w.duo(X, 404, 300, 'Twice the text', 'Almost 4 times the work', { on: 5, now: ['5@twice'], wait: '@twice' }, RED, { on: 5, wait: '@four' });
+    s += w.duo(X, 404, 324, 'Twice the text', 'Almost 4 times the work', { on: 5, now: ['5@twice'], wait: '@twice' }, RED, { on: 5, wait: '@four' });
     return { s: s, dy: 0 };
   };
 

@@ -1,28 +1,23 @@
-/* Step 1, the opening, in the studio look: the model of the bot is a large block with two mistakes on its front, labels and late fee. Hundreds of examples fly into it. One mistake turns green, the other one stays. Then the name of the topic. */
+/* Step 1, the opening in three parts: a customer in a book shop, the phone with an invented fee, and behind the scene the two mistakes of the bot below hundreds of examples. The training repairs the labels, and the fee stays wrong. At the title the fee comes from a document. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, z = k.o3, L = k.when, CLAY = '#C15E4A', HERE = { x: 186, y: 1000, z: 9.4 };
-  var CUSTOMER = { pose: 'phone', top: '#D08A5B', topD: '#B87447', hair: '#2B211E', cut: 'bob', skin: '#D9A483', skinD: '#C18C6B', wears: 'blazer', pants: '#2A3350', pantsD: '#212940' };
-  var M = { x: 960, y: 330, z: -40, ry: -24, rx: 4 }, M0 = Object.assign({}, M, { ry: -50, z: -190, x: 1010 }), FA = t.on(M, { x: 0, y: -14, z: 40 }), FB = t.on(M, { x: 0, y: 92, z: 40 }), N = 14, TH = t.on(M, { x: -112, y: -168, z: 12 });
+  var k = KIT, S = k.S, t = k.studio, NC = 24, NR = 8, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 122, st = w / NC, c1 = y + 186, c2 = y + 346, H = 146, c, r, bg = '', cols = '';
+    for (c = 0; c < NC; c++) { var one = ''; for (r = 0; r < NR; r++) { bg += T.box(x + c * st + 1, y + 38 + r * 16.5, st - 3, 13, 3, '#EEF3FB', .8, '#A9B9D6'); one += T.box(x + c * st + 1, y + 38 + r * 16.5, st - 3, 13, 3, T.BLUE, 0); } cols += '<div class="a" id="' + T.id('k' + c) + '" style="inset:0">' + T.svg(one) + '</div>'; }
+    var card = function (id, v, col, a, b, sign, ink) { return T.g(id, T.svg(T.box(x, v, w, H, 16, col, 1.4) + T[sign](x + w - 48, v + H / 2, 25)) + T.t(x + 22, v + 28, a, 32, { b: 2, c: ink }) + T.t(x + 22, v + 82, b, 24, { c: ink }), x + w / 2, v + H / 2); };
+    return T.top('h1', '2', 'mistakes of the bot') + T.top('h2', '2', 'weeks of training') + T.top('h3', '1', 'mistake is left', T.CLAY) + T.top('h4', '', 'Two jobs, two tools')
+      + T.g('e0', T.t(x + 2, y + 2, 'Examples for the training', 22, { c: T.MUT })) + T.g('e1', T.t(x + 2, y + 2, 'Hundreds of examples', 22, { b: 1 })) + T.svg(bg) + cols
+      + card('a0', c1, '#F6D5CB', 'Labels', 'The bot picks wrong ones', 'cross', T.CLAY) + card('a1', c1, '#CFE8DF', 'Labels', 'Right after the training', 'tick', '#23614A')
+      + card('b0', c2, '#F6D5CB', 'Late fee', 'The bot invents it', 'cross', T.CLAY) + card('b1', c2, '#F6D5CB', 'Late fee', 'Invented again', 'cross', T.CLAY) + card('b2', c2, '#CFE8DF', 'Late fee', 'Read it in a document', 'tick', '#23614A');
+  };
+  sc = k.scr({ id: 'y1', pair: 'cu12-books', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Support bot', sad: [4, '@invents'], three: [2, '@team'], off: [6, '@fine'], panel: panel,
+    chat: [{ me: ['How much is', 'the late fee?'], on: [1, '@support'] }, { it: ['$25'], on: [1, '@mistakes'] }, { bad: 'Invented', on: [1, '@invents'] }, { me: ['How much is it?'], on: [4, '@how'] }, { it: ['$40'], on: [4, '@invents'] }, { bad: 'Invented again', on: [4, '@number'] }] });
+  for (var c = 0; c < NC; c++) sc.fade('k' + c, 0, [[2, '@hundreds', 1, 160, -c * 120]]);
+  sc.play('e0', {}, [[2, '@hundreds', { o: 0 }, 160]]); sc.play('e1', { o: 0 }, [[2, '@hundreds', { o: 1 }, 260, -160]]);
+  sc.play('a0', {}, [[3, '@right', { o: 0 }, 180]]); sc.play('a1', { o: 0 }, [[3, '@right', { o: 1 }, 260, -60]]);
+  sc.play('b0', {}, [[4, '@invents', { o: 0 }, 160, -160]]); sc.play('b1', { o: 0 }, [[4, '@invents', { o: 1 }, 120], [4, '@again', { s: 1.03 }, 200], [4, '@again', { s: 1 }, 260], [7, '@not', { o: 0 }, 180]]); sc.play('b2', { o: 0 }, [[7, '@not', { o: 1 }, 280, -100]]);
+  sc.play('h1', {}, [[2, '@two', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[2, '@two', { o: 1 }, 260, -160], [4, '@invents', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[4, '@invents', { o: 1 }, 260, -160], [7, '@not', { o: 0 }, 160]]); sc.play('h4', { o: 0 }, [[7, '@not', { o: 1 }, 260, -160]]);
   S[1] = function () {
-    var s = t.light(), g, i, off = { x: 0, y: 0, o: 0 }, big = { d: 44, r: 20, fs: 32 };
-    g = t.caustic('i1f', 560, 90) + t.solid('i1m', '', 372, 392, 'violet', { d: 130, r: 34 }) + z.name3('i1t', 'Your AI model', 33)
-      + t.solid('i1a', 'Wrong labels', 278, 82, 'clay', big) + t.solid('i1g', 'Right labels', 278, 82, 'mint', big) + t.solid('i1b', 'Invented fee', 278, 82, 'clay', big);
-    for (i = 0; i < N; i++) g += t.solid('i1e' + i, '', 92, 56, ['sky', 'sand', 'blue'][i % 3], { d: 16, r: 12 });
-    s += t.scene(g, { on: 0 }, 'cam1') + t.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 4, off: 6, wait: '@invents' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: 300 });
-    s += t.words(400, 100, 48, ['200 examples'], { on: 2, off: 4, wait: '@hundreds' }, '#2F6FE0') + t.words(400, 170, 48, ['2 weeks'], { on: 2, off: 4, wait: '@two' }, '#2F6FE0') + t.words(402, 236, 24, ['Example numbers'], { on: 2, off: 4, wait: '@hundreds' }, '#66728C');
-    s += t.says(330, 60, ['How much is', 'the late fee?'], { on: 4, off: 6, wait: '@how' }, { size: 31, tail: 34 }) + t.sheet(372, 212, 300, 154, 'Your bot', { on: 4, off: 6, wait: '@bot' }, 1) + t.words(404, 288, 44, ['$10'], { on: 4, off: 6, wait: '@invents' }, CLAY) + t.stamp(420, 400, 'No such fee', { on: 4, off: 6, wait: '@number' }, -4);
-    s += t.name(84, 96, ['Fine-tuning'], ['You train a ready model a little', 'more, with your own examples'], { on: 6, wait: '@fine' }, '@train', 104) + t.promise(92, 400, [['What it repairs', '@repairs'], ['What it does not repair', '@not'], ['When it is worth the work', '@worth']], 7);
-    var state = [{ i1m: M }, { i1m: M, i1t: TH, i1a: FA, i1b: FB }]; state[2] = state[1]; state[3] = { i1m: M, i1t: TH, i1g: FA, i1b: FB }; state[4] = state[5] = state[6] = state[7] = state[3];
-    var ALL = ['i1m', 'i1t', 'i1a', 'i1g', 'i1b']; for (i = 0; i < N; i++) ALL.push('i1e' + i);
-    function rest(n) { ALL.forEach(function (id) { t.move(id, false, [[0, state[n][id] || off]]); }); t.move('i1f', false, [[0, { x: 980, y: 590, z: -300 }]]); }
-    var T = z.T, drop = function (id, p, a) { t.move(id, true, t.drop(p, a, 640, 170)); };
-    var acts = {
-      1: function () { t.move('i1m', true, [[0, M0, t.OUT], [1500, M]]); drop('i1t', TH, 1500); drop('i1a', FA, T(1, '@wrong', -100)); drop('i1b', FB, T(1, '@invents', -100)); t.sway('cam1', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.6, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.02, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { var a = T(2, '@collects', -200), i; for (i = 0; i < N; i++) (function (i) { var b = a + i * 260, y = 520 - (i * 53) % 140, p = { x: 410, y: y + 10, z: 60, rx: -14, ry: -10, rz: -8 }, q = { x: 610, y: y - 40, z: 130, rx: -14, ry: -14, rz: 6 }, r = { x: 850, y: 330, z: -30, ry: -24, s: .5 }; t.move('i1e' + i, true, [[0, Object.assign({}, p, { s: .001 })], [b, Object.assign({}, p, { s: .001 }), t.OUT], [b + 300, p, t.IO], [b + 900, q, t.IN], [b + 1500, r], [b + 1520, Object.assign({}, r, { s: .001 })]]); })(i); },
-      3: function () { z.swap('i1a', 'i1g', FA, T(3, '@right', -200)); },
-      4: function () { z.lift('i1b', FB, T(4, '@invents', 0)); }, 5: function () { z.lift('i1b', FB, T(5, '@wrong', 0)); }
-    };
-    var go = {}; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { rest(n); if (mv && acts[n]) acts[n](); }; });
-    return { s: s, bare: 1, go: go };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Fine-tuning'], ['Train a ready model a little more,', 'with your own examples'], { on: 6, wait: '@fine+300' }, '@train', 92) + t.promise(92, 400, [['What it repairs', '@what'], ['What it does not repair', '@does'], ['When it is worth the work', '@when']], 7) };
   };
 })();

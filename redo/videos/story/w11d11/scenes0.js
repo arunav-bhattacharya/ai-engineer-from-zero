@@ -1,27 +1,22 @@
-/* Step 1, the opening, in the studio look: a customer asks about a dog, and the app finds no rule. Twelve pages stand in a row, and page two has the rule. A short glass covers only the last four pages. Then a long glass covers all of them. */
+/* Step 1, the opening in three parts: a customer in the market, the phone with a wrong answer, and behind the scene the twelve pages of the contract. Page two has the rule. The model reads only the last row, so page two is lost. At the title a test asks for page two, and the full contract is read. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, G = k.row12, N = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
-  var CUSTOMER = { pose: 'phone', top: '#C07F6E', topD: '#A56A5B', hair: '#3A2A22', cut: 'pony', skin: '#C99470', skinD: '#B07F5D', pants: '#39435C', pantsD: '#2D364C' }, HERE = { x: 176, y: 1000, z: 9.4 };
-  var P0 = { x: 950, y: 400, z: -260, ry: -50, rx: -14 }, P1 = { x: 930, y: 398, z: -70, ry: -22, rx: -13, s: .92 }, P2 = { x: 920, y: 398, z: -70, ry: -22, rx: -13, s: .92 };
+  var k = KIT, S = k.S, t = k.studio, PH = 152, STEP = 165, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, pw = (w - 36) / 4, X = function (i) { return x + (i % 4) * (pw + 12); }, Y = function (i) { return y + Math.floor(i / 4) * STEP; }, lines = function (i, c, n) { var s = '', j; for (j = 0; j < n; j++) s += T.box(X(i) + 13, Y(i) + 52 + j * 18, j % 3 === 2 ? pw - 48 : pw - 26, 7, 3.5, c, 0); return s; };
+    var lay = function (id, i, c) { return '<div class="a" id="' + T.id(id + i) + '" style="inset:0">' + T.svg(T.box(X(i), Y(i), pw, PH, 11, c, 1.3)) + '</div>'; }, frame = function (id, v, h) { return T.g(id, T.svg('<path d="' + T.box(x - 7, v - 7, w + 14, h + 14, 16, '').match(/d="([^"]+)"/)[1] + '" fill="none" stroke="' + T.BLUE + '" stroke-width="5"/>')); }, s = '', i;
+    for (i = 0; i < 12; i++) s += T.g('p' + i, T.svg(T.box(X(i), Y(i), pw, PH, 11, '#F3F6FB', 1.3)) + lay('b', i, '#C6D9F6') + (i === 1 ? lay('r', i, '#F6D5CB') + lay('g', i, '#CFE8DF') : '') + T.row(X(i) + 13, Y(i) + 10, 32, i + 1, 24, { b: 1 }) + T.svg(lines(i, '#A9B9D3', i === 1 ? 2 : 5)) + (i === 1 ? T.row(X(i), Y(i) + 98, 34, 'No dogs', 22, { b: 2, w: pw, al: 'center' }) : ''), X(i) + pw / 2, Y(i) + PH / 2);
+    return T.top('h1', '', 'The rule is on page 2') + T.top('h2', '12', 'pages went in') + T.top('h3', '4', 'pages are read', T.CLAY) + T.top('h4', '', 'A test asks for page 2') + s + frame('f1', y + 2 * STEP, PH) + frame('f2', y, 2 * STEP + PH);
+  };
+  sc = k.scr({ id: 'p1', pair: 'cu3-market', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Contract app', sad: [3, '@but', 0], three: [3, '@page'], off: [6, '@long'], panel: panel,
+    chat: [{ me: ['Can I keep', 'a dog in', 'this flat?'], on: [1, '@can'] }, { from: 'AI model', it: ['The contract', 'does not', 'mention dogs.'], think: [2, '@app'], on: [2, '@contract'] }, { bad: 'Wrong', on: [3, '@but'] }] });
+  sc.play('h1', {}, [[4, '@full', { o: 0 }, 180, 100]]); sc.play('h2', { o: 0 }, [[4, '@full', { o: 1 }, 260, -100], [5, '@last', { o: 0 }, 180, 100]]); sc.play('h3', { o: 0 }, [[5, '@last', { o: 1 }, 260, -100], [7, '@how', { o: 0 }, 180, 100]]); sc.play('h4', { o: 0 }, [[7, '@how', { o: 1 }, 260, -100]]);
+  for (var i = 0; i < 12; i++) {
+    sc.play('p' + i, { in: 1 }, [[3, '@page', {}, 280, -560 - i * 50], [4, '@went', { y: -8 }, 200, 300 - i * 70], [4, '@went', { y: 0 }, 240, 300 - i * 70], [6, '@very', { y: -8 }, 200, -i * 60], [6, '@very', { y: 0 }, 240, -i * 60]].concat(i === 1 ? [[6, '@finds', { x: 7 }, 140], [6, '@finds', { x: -7 }, 160], [6, '@finds', { x: 0 }, 160]] : []));
+    sc.fade('b' + i, 0, i > 7 ? [[5, '@last', 1, 300, -(i - 8) * 110]] : i === 1 ? [] : [[7, '@how', 1, 260, -400 - i * 90]]);
+  }
+  sc.fade('r1', 0, [[3, '@rule', 1, 300]]); sc.fade('g1', 0, [[7, '@how', 1, 300, -1100]]);
+  sc.play('f1', { y: 24, o: 0 }, [[5, '@last', { y: 0, o: 1 }, 420, 100], [7, '@how', { o: 0 }, 200]]); sc.play('f2', { o: 0 }, [[7, '@how', { o: 1 }, 300, -160]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('p1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('p1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 3, off: 6, wait: '@rule' }, HERE) + t.tag(92, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.scene(G.html('p1', N, 1), { on: 0 }, 'p1m');
-    s += t.says(296, 40, ['Can I keep a dog', 'in this flat?'], { on: 1, off: 6, wait: '@dog' }, { size: 28, tail: 34 });
-    s += t.sheet(330, 172, 270, 132, 'Contract app', { on: 2, off: 6, wait: '@says' }) + t.words(361, 256, 30, ['Not mentioned'], { on: 2, off: 6, wait: '@mention' });
-    s += t.tag(700, 236, 'Page 2', 'no dogs', { on: 3, off: 6, wait: '@rule' }) + t.stamp(488, 340, 'No error', { on: 4, off: 6, wait: '@error' }, -5) + t.note(960, 604, 'It reads mostly this part', { on: 5, off: 6, wait: '@last' });
-    s += t.name(84, 86, ['Long', 'context'], ['What goes in,', 'and what the model finds'], { on: 6, wait: '@long' }, '@goes', 116);
-    s += t.promise(92, 478, [['What a long text costs', '@costs'], ['What a model skips', '@skips'], ['How to test yours', '@test']], 7);
-    function rest(P, q) { G.pose('p1', P); G.set('p1', q, 1); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(P0, {}); },
-      1: function (mv) { rest(P1, {}); t.move('p1g', mv, [[0, P0, t.OUT], [1600, P1]]); if (mv) ['p1p', 'p1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { rest(P1, {}); },
-      3: function (mv) { rest(P1, {}); var a = L(3, '@page', 0); t.move('p1t1', mv, [[0, G.t(1)], [a, G.t(1), t.OUT], [a + 420, G.t(1, 74), t.IO], [a + 1700, G.t(1, 74), t.IN], [a + 2050, G.t(1)]]); },
-      4: function (mv) { rest(P1, {}); if (!mv) return; var a = L(4, '@full', 0); for (var i = 0; i < 12; i++) t.move('p1t' + i, true, [[0, G.t(i)], [a + i * 70, G.t(i), t.OUT], [a + i * 70 + 200, G.t(i, 26), t.IO], [a + i * 70 + 460, G.t(i)]]); },
-      5: function (mv) { rest(P1, { w: 1, bad: 1 }); if (!mv) return; var a = L(5, '@read', 0); t.move('p1w', true, t.drop(G.w, a, 680, 190)); var way = [[0, G.t(1)], [100, G.t(1)]]; t.move('p1t1', true, way); t.tint('p1t1', 'p1bad', way, a + 700, 260); },
-      6: function (mv) { rest(P2, { w: 1, a: 1 }); if (!mv) return; var a = L(6, '@very', 0); t.move('p1g', true, [[0, P1], [300, P1, t.IO], [1100, P2]]); var way = [[0, G.t(1)], [100, G.t(1)]]; t.move('p1bad', true, way); t.tint('p1bad', 'p1t1', way, a + 800, 260); t.move('p1a', true, t.drop(G.a, a, 760, 220)); },
-      7: function () { rest(P2, { w: 1, a: 1 }); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Long', 'context'], ['What goes in,', 'and what the model finds'], { on: 6, wait: '@long+300' }, '@goes', 104) + t.promise(92, 462, [['What a long text costs', '@costs'], ['What a model skips', '@skips'], ['How to test yours', '@test']], 7) };
   };
 })();

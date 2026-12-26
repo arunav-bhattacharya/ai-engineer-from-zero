@@ -16,14 +16,15 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var RED = '#C07F6E', BRICK = '#A06353', BLUE = '#8DA3C4', TEAL = '#5E9698', GREY = '#8793AC', at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  var N = k.CAST.Nina, NURSE = { top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1, long: 1 }, DOC = { coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' };
+  var N = k.CAST.Nina, NURSE = { who: 'work', nr: 3, top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1, long: 1 }, DOC = { who: 'cu13', coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' };
   var ln = function (d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; };
   var t = {
     B: B, bold: bold, KP: KP, at: at, RED: RED, BRICK: BRICK, BLUE: BLUE, TEAL: TEAL, GREY: GREY, N: N, NURSE: NURSE, DOC: DOC, ln: ln,
     R: { x: 336, y: 396, f: 1.45 },
     // ---- the hospital
     room: function (o, name) { var g = t.R; return part(draw(name || 'WardRoom', g.x, g.y, g.f), KP(o)); },
-    bed: function (o, f) { var q = at(t.R, -34, 28); return part(halo(q[0], q[1], 100, 52) + draw('WardBed', q[0], q[1], t.R.f, f || {}), KP(o)); },
+    // the patient sits in the bed: the drawing is a standing person, so it goes 15 down, and all below the hip is cut
+    bed: function (o, f) { var q = at(t.R, -34, 28), K = PRO.K, F = K.Figure, s; K.Figure = function (x, y, w) { var id = PRO.newId(); return '<defs><clipPath id="' + id + '"><rect x="-60" y="-160" width="120" height="126"/></clipPath></defs><g clip-path="url(#' + id + ')">' + F(x, y + 15, w) + '</g>'; }; try { s = draw('WardBed', q[0], q[1], t.R.f, f || {}); } finally { K.Figure = F; } return part(halo(q[0], q[1], 100, 52) + s, KP(o)); },
     nurse: function (o, f, u, v) { var q = at(t.R, u === undefined ? 46 : u, v === undefined ? 2 : v); return part(halo(q[0], q[1], 36, 17) + draw('Figure', q[0], q[1], t.R.f, Object.assign({ pose: 'type', flip: 1 }, NURSE, f)), KP(o)); },
     pic: function (name, x, y, z, o, f, hw) { return part((hw === 0 ? '' : halo(x, y, hw || 24 * z, (hw || 24 * z) * .46)) + draw(name, x, y, z, f || {}), KP(o)); },
     // ---- flat

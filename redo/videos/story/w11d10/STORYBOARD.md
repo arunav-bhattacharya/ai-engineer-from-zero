@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Busy, but almost empty |  | 36 s |
-| 2 | Three numbers in the log |  | 24 s |
-| 3 | One full shelf for each client |  | 25 s |
-| 4 | The shelf, the box and the list |  | 25 s |
-| 5 | What one token costs |  | 33 s |
-| 6 | Reserved, and never used |  | 27 s |
-| 7 | One block at a time |  | 27 s |
-| 8 | Find one token again |  | 24 s |
-| 9 | One block for many chats |  | 27 s |
-| 10 | What the start log really says |  | 32 s |
-| 11 | Change one number, and measure |  | 30 s |
-| 12 | When the cache is really full |  | 34 s |
-| 13 | The other half: read it fast |  | 34 s |
-| 14 | Do you need this? |  | 29 s |
-| 15 | Dos and don’ts |  | 44 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | Busy, but almost empty |  | 38 s |
+| 2 | Three numbers in the log |  | 25 s |
+| 3 | One full shelf for each client |  | 26 s |
+| 4 | The shelf, the box and the list |  | 26 s |
+| 5 | What one token costs |  | 34 s |
+| 6 | Reserved, and never used |  | 28 s |
+| 7 | One block at a time |  | 29 s |
+| 8 | Find one token again |  | 25 s |
+| 9 | One block for many chats |  | 28 s |
+| 10 | What the start log really says |  | 34 s |
+| 11 | Change one number, and measure |  | 32 s |
+| 12 | When the cache is really full |  | 35 s |
+| 13 | The other half: read it fast |  | 35 s |
+| 14 | Do you need this? |  | 30 s |
+| 15 | Dos and don’ts |  | 46 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:00.
+Total: about 8:20.
 
 ### 1. Busy, but almost empty
 

@@ -76,7 +76,7 @@
   // step 17: the chip, and a second one beside it
   S[17] = function () {
     var P1 = { x: 548, y: 214, rx: 50, rz: -20, s: .5 }, P2 = { x: 744, y: 322, rx: 50, rz: -20, s: .5 }, P0 = { x: 640, y: 262, rx: 50, rz: -20, s: .6 }, F = d.chip('c17', 4, 2, P1), H = d.chip('h17', 4, 2, P2), A = [0, 1, 2, 3, 4, 5, 6, 7], s = '';
-    s += w.card(85, 122, 316, ['One trip, many users', 'The chip waits for memory'], { on: 2, now: ['2@waits', '2@share'], wait: '@chip' }, NAVY) + w.card(85, 236, 316, ['All places full', 'The next user waits'], { on: 3, now: ['3@full', '3@waits'], wait: '@places' }, BAD);
+    s += w.card(85, 122, 316, ['One trip, many users', 'It waits for memory'], { on: 2, now: ['2@waits', '2@share'], wait: '@chip' }, NAVY) + w.card(85, 236, 316, ['All places full', 'The next user waits'], { on: 3, now: ['3@full', '3@waits'], wait: '@places' }, BAD);
     s += w.card(892, 122, 292, ['A load test', 'It shows the knee'], { on: 4, now: ['4@test'], wait: '@test' }, NAVY) + w.card(892, 236, 292, ['Then choose', 'Servers, places, trips'], { on: 4, now: ['4@choose', '4@servers'], wait: '@choose' }, GREEN);
     s += w.who('Max', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
     [['1', 'Start the server', 'the practice server', 5, '@start'], ['2', 'Send more users', 'one, eight, sixteen', 5, '@send'], ['3', 'Write down the knee', 'where the wait goes up', 6, '@write']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="272" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });

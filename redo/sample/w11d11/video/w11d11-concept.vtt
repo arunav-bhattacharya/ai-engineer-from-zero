@@ -1,256 +1,256 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.960
+00:00:00.800 --> 00:00:05.184
 A customer asks your contract app: can I keep a dog in this flat?
 
-00:00:05.660 --> 00:00:08.732
+00:00:05.884 --> 00:00:09.115
 The app says: the contract does not mention dogs.
 
-00:00:09.432 --> 00:00:11.979
+00:00:09.815 --> 00:00:12.499
 But page two has the rule: no dogs.
 
-00:00:12.679 --> 00:00:16.411
+00:00:13.199 --> 00:00:17.137
 The full contract went into the AI model, and no error came.
 
-00:00:17.111 --> 00:00:21.905
+00:00:17.837 --> 00:00:22.901
 But some models and some servers read mostly the last part, because this is much less work.
 
-00:00:22.605 --> 00:00:28.535
+00:00:23.601 --> 00:00:29.848
 Long context means that a very long text goes in. It does not mean that the model finds each fact.
 
-00:00:29.235 --> 00:00:34.367
+00:00:30.548 --> 00:00:35.954
 In this video, you see what a long text costs, what a model skips, and how to test yours.
 
-00:00:36.567 --> 00:00:41.389
+00:00:38.154 --> 00:00:43.222
 Nina is the developer of this app, and the wrong answer is now an issue on GitHub.
 
-00:00:42.089 --> 00:00:46.411
+00:00:43.922 --> 00:00:48.472
 She counts the contract: thirty thousand tokens. Tokens are small pieces of text.
 
-00:00:47.111 --> 00:00:51.050
+00:00:49.172 --> 00:00:53.310
 The model card says thirty-two thousand, so the contract fits.
 
-00:00:51.750 --> 00:00:54.279
+00:00:54.010 --> 00:00:56.668
 But this number only says how much text goes in.
 
-00:00:54.979 --> 00:00:57.188
+00:00:57.368 --> 00:00:59.696
 So Nina looks at how a model reads a text.
 
-00:00:59.388 --> 00:01:02.297
+00:01:01.896 --> 00:01:04.955
 A model works in layers, one after the other.
 
-00:01:02.997 --> 00:01:07.532
+00:01:05.655 --> 00:01:10.435
 In a layer, each token looks back at all tokens before it. This is called attention.
 
-00:01:08.232 --> 00:01:13.446
+00:01:11.135 --> 00:01:16.625
 In a text with twelve tokens, the first one reads only itself, and the last one reads all twelve.
 
-00:01:14.146 --> 00:01:16.100
+00:01:17.325 --> 00:01:19.380
 Together, that is seventy-eight reads.
 
-00:01:16.800 --> 00:01:21.779
+00:01:20.080 --> 00:01:25.326
 With twenty-four tokens, it is three hundred. So twice the text is almost four times the work.
 
-00:01:23.979 --> 00:01:29.139
+00:01:27.526 --> 00:01:32.934
 Think of a hospital. A patient gets a file, and each shift adds one page.
 
-00:01:29.839 --> 00:01:34.347
+00:01:33.634 --> 00:01:38.365
 If each nurse reads the full file, the work grows like the reads of the tokens.
 
-00:01:35.047 --> 00:01:39.298
+00:01:39.065 --> 00:01:43.513
 So a clipboard hangs at the bed, and it holds only the last four pages.
 
-00:01:39.998 --> 00:01:41.982
+00:01:44.213 --> 00:01:46.289
 For most questions, this is enough.
 
-00:01:42.682 --> 00:01:48.262
+00:01:46.989 --> 00:01:52.851
 But can the patient go home? Page two says: third floor, and no lift. The nurse does not see it.
 
-00:01:50.462 --> 00:01:53.976
+00:01:55.051 --> 00:01:58.757
 The ward doctor reads the full file, and finds page two.
 
-00:01:54.676 --> 00:01:59.891
+00:01:59.457 --> 00:02:04.945
 A model can share its work like this. The nurses are window layers: they read the last tokens.
 
-00:02:00.591 --> 00:02:03.837
+00:02:05.645 --> 00:02:09.062
 The doctor is a global layer, and it reads all tokens.
 
-00:02:04.537 --> 00:02:09.489
+00:02:09.762 --> 00:02:14.975
 The pages that a layer keeps are its memory. The name of this memory is KV cache.
 
-00:02:11.689 --> 00:02:15.114
+00:02:17.175 --> 00:02:20.789
 Look at a window layer with twelve tokens and a window of four.
 
-00:02:15.814 --> 00:02:18.920
+00:02:21.489 --> 00:02:24.759
 Each token reads itself and the three tokens before it.
 
-00:02:19.620 --> 00:02:22.582
+00:02:25.459 --> 00:02:28.571
 That is forty-two reads, and not seventy-eight.
 
-00:02:23.282 --> 00:02:28.395
+00:02:29.271 --> 00:02:34.652
 Now the rule about dogs is in token three, and the question is in the last token.
 
-00:02:29.095 --> 00:02:33.194
+00:02:35.352 --> 00:02:39.667
 The last token reads only nine to twelve, so this layer does not see the rule.
 
-00:02:35.394 --> 00:02:40.290
+00:02:41.867 --> 00:02:47.009
 How much does this save? Take a thick book, with one hundred thirty-one thousand tokens.
 
-00:02:40.990 --> 00:02:44.595
+00:02:47.709 --> 00:02:51.493
 In one layer, full attention needs eight point six billion reads.
 
-00:02:45.295 --> 00:02:48.386
+00:02:52.193 --> 00:02:55.439
 A window of four thousand tokens needs sixteen times less.
 
-00:02:49.086 --> 00:02:52.676
+00:02:56.139 --> 00:02:59.901
 The memory gets smaller too, because a window layer keeps only its last tokens.
 
-00:02:53.376 --> 00:02:57.731
+00:03:00.601 --> 00:03:05.176
 For this text, the small Gemma model needs two point six gigabytes, and not seventeen.
 
-00:02:59.931 --> 00:03:04.580
+00:03:07.376 --> 00:03:12.243
 Can a window model find page two at all? Sometimes, a trace of it arrives.
 
-00:03:05.280 --> 00:03:10.342
+00:03:12.943 --> 00:03:18.256
 Each layer gives its result to the next one, so the next layer reaches a little further back.
 
-00:03:11.042 --> 00:03:14.933
+00:03:18.956 --> 00:03:23.047
 In theory, the many layers together reach the start of a long text.
 
-00:03:15.633 --> 00:03:20.198
+00:03:23.747 --> 00:03:28.552
 But the fact arrives as a summary of a summary, and small details get lost.
 
-00:03:22.398 --> 00:03:27.626
+00:03:30.752 --> 00:03:36.254
 A window has one more problem. Models look very often at the first tokens of a text.
 
-00:03:28.326 --> 00:03:31.317
+00:03:36.954 --> 00:03:40.106
 If a window drops them, the answers get very bad.
 
-00:03:32.017 --> 00:03:35.984
+00:03:40.806 --> 00:03:44.989
 Some servers always keep these first tokens. Their name is attention sinks.
 
-00:03:36.684 --> 00:03:40.536
+00:03:45.689 --> 00:03:49.741
 This keeps a long chat stable, but it does not keep the rule about dogs.
 
-00:03:42.736 --> 00:03:46.836
+00:03:51.941 --> 00:03:56.247
 How does Nina see this for a model? She opens its config file.
 
-00:03:47.536 --> 00:03:51.616
+00:03:56.947 --> 00:04:01.239
 This is the config of the small Gemma model. It has thirty-four layers.
 
-00:03:52.316 --> 00:03:56.730
+00:04:01.939 --> 00:04:06.564
 The window is one thousand twenty-four tokens, and only each sixth layer is global.
 
-00:03:57.430 --> 00:04:00.997
+00:04:07.264 --> 00:04:11.010
 So five layers read all, and twenty-nine read only the window.
 
-00:04:01.697 --> 00:04:06.987
+00:04:11.710 --> 00:04:17.272
 An old Mistral model has no global layer. Its memory stays small, but no layer keeps page two.
 
-00:04:09.187 --> 00:04:14.024
+00:04:19.472 --> 00:04:24.562
 A config shows the design, but only a test shows what the model finds.
 
-00:04:14.724 --> 00:04:20.600
+00:04:25.262 --> 00:04:31.444
 So Nina writes a test with one fact in three places: the start, the middle and the end.
 
-00:04:21.300 --> 00:04:25.911
+00:04:32.144 --> 00:04:36.997
 The text is as long as her real contracts, and the question is always the same.
 
-00:04:26.611 --> 00:04:30.891
+00:04:37.697 --> 00:04:42.211
 For this video, we trained two very small models, and gave them this test.
 
-00:04:31.591 --> 00:04:34.899
+00:04:42.911 --> 00:04:46.399
 The one with only window layers found the fact only at the end.
 
-00:04:35.599 --> 00:04:38.518
+00:04:47.099 --> 00:04:50.169
 The one with a global layer found it in all three places.
 
-00:04:40.718 --> 00:04:45.599
+00:04:52.369 --> 00:04:57.501
 The model is only the first suspect. The second one is the limit of the server.
 
-00:04:46.299 --> 00:04:51.483
+00:04:58.201 --> 00:05:03.658
 With a small graphics memory, the normal setting of Ollama is only four thousand tokens.
 
-00:04:52.183 --> 00:04:56.786
+00:05:04.358 --> 00:05:09.210
 So Nina tests this case: she sends only the last part of the contract.
 
-00:04:57.486 --> 00:05:01.788
+00:05:09.910 --> 00:05:14.444
 The model misses the rule at the start and in the middle. It says: not mentioned.
 
-00:05:02.488 --> 00:05:06.294
+00:05:15.144 --> 00:05:19.149
 This is the wrong answer from the issue. So her server did cut the text.
 
-00:05:06.994 --> 00:05:12.128
+00:05:19.849 --> 00:05:25.259
 Then she sends the full text. The model reads thirty thousand tokens and finds the rule each time.
 
-00:05:14.328 --> 00:05:16.261
+00:05:27.459 --> 00:05:29.471
 So Nina repairs two things.
 
-00:05:16.961 --> 00:05:21.612
+00:05:30.171 --> 00:05:35.048
 The server reports how many tokens it really read. Now the app looks at this number.
 
-00:05:22.312 --> 00:05:26.518
+00:05:35.748 --> 00:05:40.155
 If it is much too small for the text, the app shows an error, and no answer.
 
-00:05:27.218 --> 00:05:30.658
+00:05:40.855 --> 00:05:44.469
 And the test with three places runs before each new version.
 
-00:05:31.358 --> 00:05:35.873
+00:05:45.169 --> 00:05:49.940
 A teammate reads the pull request and says yes, and Nina closes the issue.
 
-00:05:38.073 --> 00:05:43.639
+00:05:52.140 --> 00:05:57.997
 A summary of a contract needs the full text. A comparison of two versions needs it too.
 
-00:05:44.339 --> 00:05:50.161
+00:05:58.697 --> 00:06:04.827
 Do you look for one fact in many pages? Then a search is cheaper, and gives only the right page.
 
-00:05:50.861 --> 00:05:55.385
+00:06:05.527 --> 00:06:10.294
 The same text for many questions? Then put the text first, so the server can keep its work.
 
-00:05:56.085 --> 00:05:58.587
+00:06:10.994 --> 00:06:13.626
 And one short page needs nothing special.
 
-00:06:00.787 --> 00:06:03.623
+00:06:15.826 --> 00:06:18.819
 Do test at the real length of your texts.
 
-00:06:04.323 --> 00:06:08.029
+00:06:19.519 --> 00:06:23.411
 Do put the question after the long text, near the end.
 
-00:06:08.729 --> 00:06:13.070
+00:06:24.111 --> 00:06:28.673
 Do ask for the rule in its own words, so you can check it in the text.
 
-00:06:13.770 --> 00:06:18.105
+00:06:29.373 --> 00:06:33.939
 Do count the memory for all users who ask at the same time.
 
-00:06:18.805 --> 00:06:21.651
+00:06:34.639 --> 00:06:37.642
 Do not trust the number on the model card.
 
-00:06:22.351 --> 00:06:25.029
+00:06:38.342 --> 00:06:41.166
 Do not test only with a fact at the end.
 
-00:06:25.729 --> 00:06:28.235
+00:06:41.866 --> 00:06:44.509
 Do not forget the limit of your own server.
 
-00:06:28.935 --> 00:06:32.034
+00:06:45.209 --> 00:06:48.472
 And do not send the full book for one small question.
 
-00:06:34.234 --> 00:06:36.079
+00:06:50.672 --> 00:06:52.611
 Look at the whole path one more time.
 
-00:06:36.779 --> 00:06:41.287
+00:06:53.311 --> 00:06:58.061
 A long text goes in, and most layers read only its last part.
 
-00:06:41.987 --> 00:06:45.612
+00:06:58.761 --> 00:07:02.580
 A few global layers read all of it, and they need the memory.
 
-00:06:46.312 --> 00:06:49.023
+00:07:03.280 --> 00:07:06.128
 A test shows what the model really finds.
 
-00:06:49.723 --> 00:06:53.837
+00:07:06.828 --> 00:07:11.166
 Now open the config of your own model, and count the global layers.
 
-00:06:54.537 --> 00:06:59.177
+00:07:11.866 --> 00:07:16.747
 Take your longest text, and put one fact at the start, in the middle and at the end.
 
-00:06:59.877 --> 00:07:02.162
+00:07:17.447 --> 00:07:19.851
 Ask for it each time, and compare.

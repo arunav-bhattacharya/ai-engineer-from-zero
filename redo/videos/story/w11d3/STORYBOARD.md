@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two mistakes, one training |  | 39 s |
-| 2 | The question of the manager |  | 32 s |
-| 3 | Practice in a post office |  | 18 s |
-| 4 | A price from the book |  | 18 s |
-| 5 | Practice for the bot, and a book |  | 23 s |
-| 6 | One step of training |  | 29 s |
-| 7 | A habit stays, a fact fades |  | 33 s |
-| 8 | The fee needs one line of text |  | 27 s |
-| 9 | A test before all else |  | 32 s |
-| 10 | A better prompt first |  | 31 s |
-| 11 | When is a training worth it? |  | 29 s |
-| 12 | What you win when it fits |  | 26 s |
-| 13 | Your data picks the method |  | 27 s |
-| 14 | Three jobs, one model |  | 30 s |
-| 15 | Where do you train? |  | 24 s |
-| 16 | A very good number |  | 29 s |
-| 17 | Dos and don’ts |  | 36 s |
-| 18 | The answer for the manager |  | 29 s |
+| 1 | Two mistakes, one training |  | 41 s |
+| 2 | The question of the manager |  | 33 s |
+| 3 | Practice in a post office |  | 19 s |
+| 4 | A price from the book |  | 19 s |
+| 5 | Practice for the bot, and a book |  | 24 s |
+| 6 | One step of training |  | 30 s |
+| 7 | A habit stays, a fact fades |  | 35 s |
+| 8 | The fee needs one line of text |  | 28 s |
+| 9 | A test before all else |  | 34 s |
+| 10 | A better prompt first |  | 32 s |
+| 11 | When is a training worth it? |  | 30 s |
+| 12 | What you win when it fits |  | 27 s |
+| 13 | Your data picks the method |  | 28 s |
+| 14 | Three jobs, one model |  | 31 s |
+| 15 | Where do you train? |  | 25 s |
+| 16 | A very good number |  | 30 s |
+| 17 | Dos and don’ts |  | 37 s |
+| 18 | The answer for the manager |  | 30 s |
 
-Total: about 8:30.
+Total: about 8:52.
 
 ### 1. Two mistakes, one training
 

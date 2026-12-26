@@ -10,9 +10,9 @@
     s += t.duo(290, 120, 420, 'The voice messages', 'New model name: they work again', { on: 1, now: ['1@voice'], wait: '@writes' }, '#7FA487', t.G, { on: 1, wait: '@work' }) + t.duo(740, 120, 444, 'The label job', 'The same vendor, all day long', { on: 2, now: ['2@label'], wait: '@label' }, RED, 0, { on: 2, wait: '@thousands' });
     s += part(label(737, 266, 'Must this job run on a model of our own?'), { on: 3, now: ['3@own'], wait: '@own' });
     var d = k.d3({ id: 'k2', g: 0, cam: [2500, '50% 60%'], items: [
-      { k: 'a', t: 'Good enough?', sub: 'Screen 1: the test run', w: 330, h: 150, c: 'sky', f: F, at: at(266), up: 130, path: [[4, 'drop', L(4, '@good', 200), 760]] },
-      { k: 'b', t: 'Fast enough?', sub: 'Screen 2: the times', w: 330, h: 150, c: 'violet', f: F, at: at(640), up: 130, path: [[5, 'drop', L(5, '@fast', 200), 760]] },
-      { k: 'c', t: 'How long?', sub: 'Screen 3: shutdown list', w: 330, h: 150, c: 'mint', f: F, at: at(1014), up: 130, path: [[6, 'drop', L(6, '@long', 200), 760]] }] });
+      { k: 'a', t: 'Good enough?', sub: 'Screen 1: the test run', w: 330, h: 150, c: 'sky', f: F, at: at(266), up: 30, path: [[4, 'drop', L(4, '@good', 200), 760]] },
+      { k: 'b', t: 'Fast enough?', sub: 'Screen 2: the times', w: 330, h: 150, c: 'violet', f: F, at: at(640), up: 30, path: [[5, 'drop', L(5, '@fast', 200), 760]] },
+      { k: 'c', t: 'How long?', sub: 'Screen 3: shutdown list', w: 330, h: 150, c: 'mint', f: F, at: at(1014), up: 30, path: [[6, 'drop', L(6, '@long', 200), 760]] }] });
     s += d.s; return { s: s, dy: 14, go: d.go };
   };
 
@@ -39,8 +39,9 @@
 
   // step 5: the doctor, one time
   S[5] = function () {
-    var g = { x: 336, y: 356, f: 1.34 }, DOC = { coat: 1, steth: 1, hair: '#7E7A78', cut: 'bob', pants: '#53606F', pantsD: '#434E5B' }, s = z.room('Clinic', g, 104, 66, { on: 0 }) + z.who('Olivia', g, -46, -10, { on: 0, now: ['2@olivia', '3@her'] }) + z.who(DOC, g, 26, -2, { on: 0, now: ['2@doctor', '3@nothing', '4@question'] }, { flip: 1 });
+    var g = { x: 336, y: 356, f: 1.34 }, DOC = { who: 'cu13', coat: 1, steth: 1, hair: '#7E7A78', cut: 'bob', pants: '#53606F', pantsD: '#434E5B' }, s = z.room('Clinic', g, 104, 66, { on: 0 }) + z.who('Olivia', g, -46, -10, { on: 0, now: ['2@olivia', '3@her'] }) + z.who(DOC, g, 26, -2, { on: 0, now: ['2@doctor', '3@nothing', '4@question'] }, { flip: 1 });
     s += part(label(150, 566, 'Olivia'), { on: 0, now: ['2@olivia'] }) + part(label(500, 566, 'Doctor'), { on: 0, now: ['2@doctor'] }) + part(label(330, 566, 'Headache'), { on: 2, now: ['2@headache'], wait: '@headache' });
+    s += t.duo(740, 116, 444, 'The model is slow', 'Many buy a larger computer', { on: 1, off: 2, now: ['1@slow', '1@larger'], wait: '@slow' }, RED, 0, { on: 1, off: 2, wait: '@buy' });
     s += t.duo(740, 116, 444, 'She wants a strong pill', 'But first, she gets nothing', { on: 2, now: ['2@pill', '3@nothing'], wait: '@pill' }, RED, 0, { on: 3, wait: '@nothing' });
     [['1. Blood pressure', 'normal', 3, '@blood'], ['2. The neck', 'normal', 3, '@neck'], ['3. Water today', 'one small coffee', 4, '@water']].forEach(function (q, i) { s += t.row(740, 268 + i * 56, 444, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, i === 2 ? t.BAD : 0); });
     s += t.duo(740, 440, 444, 'A large glass of water', 'The pill stays in the box', { on: 5, now: ['5@water', '5@pill'], wait: '@glass' }, '#7FA487', 0, { on: 5, wait: '@pill' });
