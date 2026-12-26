@@ -1,310 +1,310 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.462
+00:00:00.800 --> 00:00:06.253
 A customer writes to your support app: someone changed my email, and now I cannot log in.
 
-00:00:07.162 --> 00:00:12.777
+00:00:06.953 --> 00:00:12.366
 An AI model reads each ticket and puts it into one box. This one goes into the wrong box.
 
-00:00:13.477 --> 00:00:16.882
+00:00:13.066 --> 00:00:16.358
 There it waits with the forgotten passwords, and nobody hurries.
 
-00:00:17.582 --> 00:00:22.827
+00:00:17.058 --> 00:00:22.103
 But this is fraud: a stranger has the account, and can pay bills with the money of your customer.
 
-00:00:23.527 --> 00:00:28.836
+00:00:22.803 --> 00:00:27.913
 Such a program is a classifier: it gives each text one label from a fixed set.
 
-00:00:29.536 --> 00:00:34.643
+00:00:28.613 --> 00:00:33.536
 In this video, you write rules for the labels, test them, and count the dangerous mistakes.
 
-00:00:36.843 --> 00:00:41.412
+00:00:35.736 --> 00:00:40.131
 This happened to Helen, a developer: her bill app gets many tickets each day.
 
-00:00:42.112 --> 00:00:46.261
+00:00:40.831 --> 00:00:44.809
 Her program sends each ticket to a model, and it gets back a short piece of JSON.
 
-00:00:46.961 --> 00:00:50.922
+00:00:45.509 --> 00:00:49.318
 In it are three values: a category, a priority, and a reason.
 
-00:00:51.622 --> 00:00:56.492
+00:00:50.018 --> 00:00:54.716
 The category is one of seven names, such as fees, fraud or account access.
 
-00:00:57.192 --> 00:01:02.449
+00:00:55.416 --> 00:01:00.455
 For the stolen account, the model chose account access, because the customer cannot log in.
 
-00:01:04.649 --> 00:01:08.201
+00:01:02.655 --> 00:01:06.060
 This is not a stupid mistake, because the ticket fits two categories.
 
-00:01:08.901 --> 00:01:11.838
+00:01:06.760 --> 00:01:09.590
 It is a login problem, and it is fraud.
 
-00:01:12.538 --> 00:01:14.998
+00:01:10.290 --> 00:01:12.654
 But each ticket gets exactly one.
 
-00:01:15.698 --> 00:01:18.876
+00:01:13.354 --> 00:01:16.417
 The prompt of Helen gives only the names of the labels.
 
-00:01:19.576 --> 00:01:21.792
+00:01:17.117 --> 00:01:19.232
 So the model must guess which one wins.
 
-00:01:23.992 --> 00:01:27.351
+00:01:21.432 --> 00:01:24.643
 Helen knows this problem from the front desk of a school.
 
-00:01:28.051 --> 00:01:30.948
+00:01:25.343 --> 00:01:28.130
 A boy comes to the desk with a headache.
 
-00:01:31.648 --> 00:01:36.501
+00:01:28.831 --> 00:01:33.493
 That fits a sick child, and a sick child rests in a quiet room.
 
-00:01:37.201 --> 00:01:39.617
+00:01:34.193 --> 00:01:36.503
 But he also fell on his head in the break.
 
-00:01:40.317 --> 00:01:43.945
+00:01:37.203 --> 00:01:40.674
 That fits an accident, and an accident goes to a doctor.
 
-00:01:44.645 --> 00:01:49.662
+00:01:41.374 --> 00:01:46.190
 A new helper hears the word headache, and he sends the boy to the quiet room.
 
-00:01:51.862 --> 00:01:56.773
+00:01:48.390 --> 00:01:53.107
 So the school writes a rule: after a fall on the head, the doctor wins.
 
-00:01:57.473 --> 00:01:59.763
+00:01:53.807 --> 00:01:56.007
 Now the helper does not need to guess.
 
-00:02:00.463 --> 00:02:05.396
+00:01:56.707 --> 00:02:01.449
 The helper is your classifier, and the two places are two of its labels.
 
-00:02:06.096 --> 00:02:08.638
+00:02:02.149 --> 00:02:04.586
 The written rule is the tie-break rule in your prompt.
 
-00:02:10.838 --> 00:02:13.279
+00:02:06.786 --> 00:02:09.135
 Helen writes rules like this into her prompt.
 
-00:02:13.979 --> 00:02:17.188
+00:02:09.835 --> 00:02:12.917
 First, each category gets one line that explains it.
 
-00:02:17.888 --> 00:02:22.770
+00:02:13.617 --> 00:02:18.312
 Then comes the tie-break rule: if a ticket fits fraud and another category, choose fraud.
 
-00:02:23.470 --> 00:02:27.602
+00:02:19.012 --> 00:02:22.990
 The reason stands next to it: a missed fraud case costs the customer money.
 
-00:02:28.302 --> 00:02:33.115
+00:02:23.690 --> 00:02:28.325
 The rules also say which tickets get a high priority, such as each fraud ticket.
 
-00:02:33.815 --> 00:02:37.127
+00:02:29.025 --> 00:02:32.208
 She sends the same ticket again, and now the label is fraud.
 
-00:02:39.327 --> 00:02:41.464
+00:02:34.408 --> 00:02:36.469
 One good answer is not a test.
 
-00:02:42.164 --> 00:02:46.659
+00:02:37.169 --> 00:02:41.494
 So Helen takes twenty test tickets, and a person chose the right labels for each of them.
 
-00:02:47.359 --> 00:02:50.022
+00:02:42.194 --> 00:02:44.766
 These labels are called gold labels.
 
-00:02:50.722 --> 00:02:55.950
+00:02:45.466 --> 00:02:50.497
 A second list has fourteen solved examples for later prompts, and none of them is a test ticket.
 
-00:02:56.650 --> 00:03:00.541
+00:02:51.197 --> 00:02:54.937
 If the prompt already contains the answer, the test proves nothing.
 
-00:03:02.741 --> 00:03:05.914
+00:02:57.137 --> 00:03:00.178
 Then a script must decide if each reply is right.
 
-00:03:06.614 --> 00:03:11.872
+00:03:00.878 --> 00:03:05.920
 First, it finds the labels in the reply, and it drops the notes that the model made before.
 
-00:03:12.572 --> 00:03:15.937
+00:03:06.620 --> 00:03:09.857
 Then it checks that both labels are in the allowed set.
 
-00:03:16.637 --> 00:03:20.407
+00:03:10.557 --> 00:03:14.180
 If a model invents a label, the reply counts as wrong.
 
-00:03:21.107 --> 00:03:24.914
+00:03:14.880 --> 00:03:18.536
 If the script cannot read the reply, that also counts as wrong.
 
-00:03:27.114 --> 00:03:30.862
+00:03:20.736 --> 00:03:24.334
 Helen runs the script two times, one time with each prompt.
 
-00:03:31.562 --> 00:03:35.590
+00:03:25.034 --> 00:03:28.895
 The old prompt with only the names gets eighteen of twenty categories right.
 
-00:03:36.290 --> 00:03:38.936
+00:03:29.595 --> 00:03:32.138
 This share of right answers is called accuracy.
 
-00:03:39.636 --> 00:03:42.302
+00:03:32.838 --> 00:03:35.397
 The prompt with the rules also gets eighteen of twenty.
 
-00:03:43.002 --> 00:03:46.776
+00:03:36.097 --> 00:03:39.720
 The two scores are the same, so did the rules change nothing?
 
-00:03:48.976 --> 00:03:52.401
+00:03:41.920 --> 00:03:45.208
 Helen looks at the misses, and now she sees the difference.
 
-00:03:53.101 --> 00:03:55.408
+00:03:45.908 --> 00:03:48.124
 The old prompt missed the stolen account.
 
-00:03:56.108 --> 00:04:00.398
+00:03:48.824 --> 00:03:52.945
 The rules missed two harmless tickets, about a bank account and a late fee.
 
-00:04:01.098 --> 00:04:05.202
+00:03:53.645 --> 00:03:57.590
 So she counts the fraud tickets alone, and three of the twenty are fraud.
 
-00:04:05.902 --> 00:04:10.285
+00:03:58.290 --> 00:04:02.508
 The old prompt finds two of the three, and the rules find all three.
 
-00:04:10.985 --> 00:04:15.755
+00:04:03.208 --> 00:04:07.777
 This number is called recall: how many of the real fraud tickets the program finds.
 
-00:04:16.455 --> 00:04:20.045
+00:04:08.477 --> 00:04:11.924
 Count the dangerous label alone, because the accuracy cannot show it.
 
-00:04:22.245 --> 00:04:26.518
+00:04:14.124 --> 00:04:18.240
 The rules still miss two tickets, and each miss tells Helen what to repair.
 
-00:04:27.218 --> 00:04:30.333
+00:04:18.940 --> 00:04:21.950
 One customer writes that a late fee shows up two times.
 
-00:04:31.033 --> 00:04:36.756
+00:04:22.650 --> 00:04:28.168
 The model sees two times, and it chooses duplicate charge, but no payment was taken twice.
 
-00:04:37.456 --> 00:04:40.845
+00:04:28.868 --> 00:04:32.149
 The repair is one more sentence in the rules, or one example.
 
-00:04:41.545 --> 00:04:45.825
+00:04:32.849 --> 00:04:36.980
 Another customer asks for a second bank account, and the model chooses autopay.
 
-00:04:46.525 --> 00:04:50.910
+00:04:37.680 --> 00:04:41.903
 Here, the name general is not clear, so Helen writes a better line for it.
 
-00:04:51.610 --> 00:04:54.289
+00:04:42.603 --> 00:04:45.183
 And sometimes the gold label itself is wrong.
 
-00:04:56.489 --> 00:05:00.009
+00:04:47.383 --> 00:04:50.780
 Can solved examples in the prompt repair the last two misses?
 
-00:05:00.709 --> 00:05:04.701
+00:04:51.480 --> 00:04:55.322
 Helen measures it: she runs three prompts on the same twenty tickets.
 
-00:05:05.401 --> 00:05:07.374
+00:04:56.022 --> 00:04:57.932
 The first prompt has only the rules.
 
-00:05:08.074 --> 00:05:11.942
+00:04:58.632 --> 00:05:02.359
 The second adds seven examples, one for each category.
 
-00:05:12.642 --> 00:05:15.940
+00:05:03.059 --> 00:05:06.229
 The third adds the four examples that are most similar to the ticket.
 
-00:05:16.640 --> 00:05:22.152
+00:05:06.929 --> 00:05:12.226
 With seven examples, nineteen tickets are right, and with the four similar ones also nineteen.
 
-00:05:22.852 --> 00:05:25.996
+00:05:12.926 --> 00:05:15.954
 The late fee is right now, but the second bank account is still wrong.
 
-00:05:28.196 --> 00:05:33.118
+00:05:18.154 --> 00:05:22.882
 Nineteen with examples, and eighteen with only the rules: is one more ticket really better?
 
-00:05:33.818 --> 00:05:36.302
+00:05:23.582 --> 00:05:25.974
 Nobody knows yet, because the test is small.
 
-00:05:37.002 --> 00:05:39.680
+00:05:26.674 --> 00:05:29.251
 With twenty tickets, one ticket is five points.
 
-00:05:40.380 --> 00:05:45.113
+00:05:29.951 --> 00:05:34.511
 A score of eighty percent really means a value between about sixty-two and ninety-eight percent.
 
-00:05:45.813 --> 00:05:50.526
+00:05:35.211 --> 00:05:39.746
 With four hundred tickets, the range is much smaller, from about seventy-six to eighty-four.
 
-00:05:52.726 --> 00:05:56.709
+00:05:41.946 --> 00:05:45.776
 The classifier works on the test tickets, but real tickets need more.
 
-00:05:57.409 --> 00:06:03.039
+00:05:46.476 --> 00:05:51.877
 The server that runs the model can help: it lets the model write only labels from your set.
 
-00:06:03.739 --> 00:06:08.313
+00:05:52.577 --> 00:05:56.961
 This guarantees the shape of the reply, but the label can still be wrong.
 
-00:06:09.013 --> 00:06:14.232
+00:05:57.661 --> 00:06:02.671
 When a reply is bad, try one more time, and then send the ticket to a person.
 
-00:06:14.932 --> 00:06:18.350
+00:06:03.371 --> 00:06:06.657
 Do the same with each ticket that gets the label general.
 
-00:06:19.050 --> 00:06:23.428
+00:06:07.357 --> 00:06:11.561
 And save the tickets that a person corrects, because they make the test set grow.
 
-00:06:25.628 --> 00:06:31.100
+00:06:13.761 --> 00:06:19.021
 You meet this job at work in many places: support tickets, issues on GitHub, and emails.
 
-00:06:31.800 --> 00:06:33.864
+00:06:19.721 --> 00:06:21.719
 Three questions help you to choose the way.
 
-00:06:34.564 --> 00:06:37.364
+00:06:22.419 --> 00:06:25.111
 Can one exact word decide, such as an error code?
 
-00:06:38.064 --> 00:06:42.491
+00:06:25.811 --> 00:06:30.069
 If yes, write normal code, because it is fast and it costs nothing.
 
-00:06:43.191 --> 00:06:48.136
+00:06:30.769 --> 00:06:35.533
 Do you have many thousand texts with labels, and must each answer come in milliseconds?
 
-00:06:48.836 --> 00:06:51.366
+00:06:36.233 --> 00:06:38.682
 If yes, train a small model of your own.
 
-00:06:52.066 --> 00:06:56.709
+00:06:39.382 --> 00:06:43.859
 Must the program understand messy text, with few examples and rules that change?
 
-00:06:57.409 --> 00:07:00.258
+00:06:44.559 --> 00:06:47.310
 If yes, use a model with a prompt, as Helen did.
 
-00:07:02.458 --> 00:07:04.973
+00:06:49.510 --> 00:06:51.922
 Some habits keep a classifier honest.
 
-00:07:05.673 --> 00:07:10.077
+00:06:52.622 --> 00:06:56.845
 Write one line for each label, and a rule for tickets that fit two.
 
-00:07:10.777 --> 00:07:13.539
+00:06:57.545 --> 00:07:00.186
 Test with tickets that are not in the prompt.
 
-00:07:14.239 --> 00:07:16.391
+00:07:00.886 --> 00:07:02.960
 Count the dangerous label alone.
 
-00:07:17.091 --> 00:07:20.830
+00:07:03.660 --> 00:07:07.260
 Give a person the tickets that the program cannot decide.
 
-00:07:21.530 --> 00:07:24.325
+00:07:07.960 --> 00:07:10.641
 Do not accept a label that is not in your set.
 
-00:07:25.025 --> 00:07:28.429
+00:07:11.341 --> 00:07:14.597
 Do not change the prompt and the model in the same run.
 
-00:07:29.129 --> 00:07:31.105
+00:07:15.297 --> 00:07:17.189
 Do not trust a gap of one ticket.
 
-00:07:31.805 --> 00:07:35.202
+00:07:17.889 --> 00:07:21.151
 And do not put private data of customers into a test file.
 
-00:07:37.402 --> 00:07:39.339
+00:07:23.351 --> 00:07:25.210
 Look at the whole picture one more time.
 
-00:07:40.039 --> 00:07:46.499
+00:07:25.910 --> 00:07:32.107
 A ticket comes in, the rules tell the model what each label means, and the ticket gets one label.
 
-00:07:47.199 --> 00:07:53.379
+00:07:32.807 --> 00:07:38.747
 The test set shows how often this is right, and recall shows if a fraud ticket gets lost.
 
-00:07:54.079 --> 00:07:57.302
+00:07:39.447 --> 00:07:42.542
 Now the ticket of the stolen account goes into the right box.
 
-00:07:58.002 --> 00:08:02.108
+00:07:43.242 --> 00:07:47.194
 Your turn: run the three prompts from the page of this lesson.
 
-00:08:02.808 --> 00:08:06.171
+00:07:47.894 --> 00:07:51.122
 Write down each miss, and find the rule that is not clear.
 
-00:08:06.871 --> 00:08:09.730
+00:07:51.822 --> 00:07:54.571
 Then change one rule, and run the test again.

@@ -6,7 +6,7 @@
   // step 2: the issue, and the prompt with no fee in it
   S[2] = function () {
     var s = '', PX = 88, IX = 356, W = 420, DX = 804, DW = 384;
-    s += w.phone(PX, 106, 238, { on: 0, now: ['1@bot'] }, { name: 'Support bot' }) + w.chat(PX, 106, 238, [{ me: 1, t: 'What is your late fee?', o: { on: 1, wait: '@support' } }, { t: 'The late fee is $29.', o: { on: 1, now: ['2@fee'], wait: '@bills' } }]);
+    s += w.phone(PX, 106, 238, { on: 0, now: ['1@bot'] }, { name: 'Support bot' }) + w.chat(PX, 106, 238, [{ me: 1, t: 'What is your late fee?', o: { on: 1, wait: '@support' } }, { t: 'Our late fee is $29.', o: { on: 1, now: ['2@fee'], wait: '@bills' } }]);
     s += w.who('Victor', 996, 470, 2.4, { on: 0, off: '3@opens', now: ['1@victor'] });
     s += w.issue(IX, 106, W, 226, 'Bot names a wrong fee', 64, { on: 2, now: ['2@issue'], wait: '@wrong' }, { by: 'this morning', repo: 'bill-app / support' }) + w.comment(IX + 16, 236, W - 32, 'support', [['We have no fee of', '$29', { on: 2, now: ['2@fee'], wait: '@issue' }, '#8E4636']], { on: 2, wait: '@issue' });
     s += w.ide(IX, 356, W + 412, 190, 'bot.py', { on: 3, now: ['3@prompt'], wait: '@opens' }, 'Python') + w.src(IX + 12, 438, W + 388, 1, 'PROMPT = ' + C2.s('"You are a friendly support bot. "'), { on: 3, now: ['4@friendly'], wait: '@prompt' }) + w.src(IX + 12, 476, W + 388, 2, '         ' + C2.s('"Answer in one sentence."'), { on: 3, now: ['4@answer'], wait: '@prompt' });
@@ -28,24 +28,27 @@
 
   // step 4: a reporter with an empty desk, then with papers
   S[4] = function () {
-    var s = t.news({ on: 0 }), x = 760, W = 424;
-    s += t.thing('StudyDesk', -46, -14, { on: 0, now: ['1@reporter', '2@he'] }, { kind: 'exam', who: t.REP }) + t.thing('Figure', 24, 14, { on: 3, now: ['3@editor'], wait: '@editor' }, Object.assign({ flip: 1, slip: 1 }, t.EDI), 26, 13) + t.thing('PaperPile', -20, -52, { on: 3, now: ['3@papers'], wait: '@papers' }, { n: 6 }, 24, 14);
+    var s = t.news({ on: 0 }), x = 760, W = 424, DK = t.at(t.N, -40, -13, 28), HA = t.at(t.N, 6, -10, 42);
+    s += t.thing('BareDesk', -46, -14, { on: 0, now: ['1@reporter', '2@he', '2@desk'] }, { who: t.REP }) + t.thing('Figure', 16, -10, { on: 3, now: ['3@editor'], wait: '@editor' }, Object.assign({ flip: 1, pose: 'type' }, t.EDI), 26, 13) + k.part('<g id="pile4">' + k.draw('PaperPile', DK[0], DK[1], t.N.f, { n: 5 }) + '</g>', t.KP({ on: 3, now: ['3@papers'], wait: '@editor' }));
     s += t.tag('Reporter', 236, 600, { on: 1, now: ['1@reporter'], wait: '@reporter' }) + t.tag('Editor', 366, 600, { on: 3, now: ['3@editor'], wait: '@editor' }) + t.tag('Papers', 480, 600, { on: 3, now: ['3@papers'], wait: '@papers' });
     s += w.card(x, 132, W, ['The new price of the bus?', 'With an empty desk: a guess'], { on: 1, now: ['2@sounds'], wait: '@price' }, t.RED);
     s += w.paper(x, 284, W, 196, 'Two rules of the editor', t.TEAL, { on: 3, now: ['3@rules'], wait: '@rules' }) + w.txt(x + 26, 386, '1. Write only what is in them.', { on: 4, wait: '@write' }) + w.txt(x + 26, 438, '2. Not in them? Write that.', { on: 5, wait: '@if' });
-    return { s: s };
+    // the editor holds the papers, and gives them: they go from the hands to the empty desk
+    return { s: s, go: { 3: function (mv) { var a = k.when(3, '@papers', -200), f = [HA[0] - DK[0], HA[1] - DK[1]]; k.fly('pile4', mv, [[0, f, 1], [a, f, 1, 'ease-in-out'], [a + 900, [0, 0], 1]]); } } };
   };
 
   // step 5: the fact checker looks for each quote
   S[5] = function () {
-    var s = t.news({ on: 0 }), x = 742, W = 442;
-    s += t.thing('StudyDesk', -46, -14, { on: 0, now: ['2@reporter'] }, { kind: 'exam', who: t.REP }) + t.thing('StudyDesk', 58, -8, { on: 1, now: ['1@checker', '2@she', '3@she'], wait: '@one' }, { kind: 'read', who: t.FAC });
+    var s = t.news({ on: 0 }), x = 742, W = 442, A = t.at(t.N, -44, -14, 28.3), C = t.at(t.N, 44, -8, 28.3), PI = t.at(t.N, 76, -8, 28);
+    s += t.thing('BareDesk', -46, -14, { on: 0, now: ['2@reporter'] }, { who: t.REP }) + t.thing('BareDesk', 58, -8, { on: 1, now: ['1@checker', '2@she', '3@she'], wait: '@one' }, { who: t.FAC }) + k.part(k.draw('PaperPile', PI[0], PI[1], t.N.f * .8, { n: 5 }), t.KP({ on: 1, now: ['2@papers', '3@finds'], wait: '@one' })) + k.part('<g id="text5">' + k.draw('OneText', C[0], C[1], t.N.f) + '</g>', t.KP({ on: 0, now: ['2@text'] }));
     s += t.tag('Reporter', 236, 600, { on: 0, now: ['2@reporter'] }) + t.tag('Fact checker', 480, 600, { on: 1, now: ['1@checker'], wait: '@checker' });
     s += w.paper(x, 112, W, 180, 'The text of the reporter', '#B98D5E', { on: 2, now: ['2@text'], wait: '@text' }) + w.row(x, 206, W, '“A ticket costs 3 dollars.”', '', { on: 2, now: ['2@quotes', '3@quote'], wait: '@quotes' }) + w.row(x, 256, W, '“Children pay nothing.”', '', { on: 2, now: ['2@quotes', '4@quote'], wait: '@quotes' });
     s += w.paper(x, 322, W, 180, 'The papers', t.TEAL, { on: 2, now: ['2@papers'], wait: '@looks' }) + w.row(x, 416, W, 'A ticket costs 3 dollars.', '', { on: 2, now: ['3@finds'], wait: '@papers' }) + w.row(x, 466, W, 'It starts in May.', '', { on: 2, wait: '@papers' });
     s += w.ok(x + W - 34, 198, { on: 3, wait: '@first' }) + w.no(x + W - 34, 248, { on: 4, wait: '@not' });
     s += t.tag('Not printed', x + 74, 546, { on: 4, now: ['4@print'], wait: '@print' }) + w.note(x, 602, 'Example text', { on: 2, wait: '@quotes' });
-    return { s: s };
+    // the text of the reporter goes from his desk to hers
+    function text5(b) { return function (mv) { var f = [A[0] - C[0], A[1] - C[1]], a = b === 2 ? k.when(2, '@gives', 0) : 0; if (b < 2) k.fly('text5', false, [[0, f, 1]]); else if (b > 2) k.fly('text5', false, [[0, [0, 0], 1]]); else k.fly('text5', mv, [[0, f, 1], [a, f, 1, 'ease-in-out'], [a + 900, [0, 0], 1]]); }; }
+    return { s: s, go: { 0: text5(0), 1: text5(1), 2: text5(2), 3: text5(3), 4: text5(4) } };
   };
 
   // step 6: people at the left, the app at the right
@@ -80,6 +83,7 @@
   S[8] = function () {
     var s = '', W = 640, U = W - 24, y = function (i) { return 190 + i * 40; }, R = 976;
     s += w.ide(X, 108, W, 266, 'prompt.txt', { on: 0, now: ['2@prompt'] }) + w.src(X + 12, y(0), U, 1, '&lt;source id=' + C2.s('"late-fees"') + '&gt;', { on: 2, now: ['2@id'], wait: '@rules' }) + w.src(X + 12, y(1), U, 2, 'A late fee of $30 applies after the due date.', { on: 2, now: ['3@thirty'], wait: '@rules' }) + w.src(X + 12, y(2), U, 3, '&lt;/source&gt;', { on: 2, wait: '@rules' }) + w.src(X + 12, y(3), U, 4, 'Answer only from these sources.', { on: 4, now: ['4@rule', '4@only'], wait: '@rule' }, 'add') + w.note(X, 408, 'Short form of the prompt. The fee is an example.', { on: 2, wait: '@rules' });
+    s += w.ltag('No need to guess', X, 470, { on: 1, off: 2, wait: '@away' });
     s += w.ltag('Grounding: a text that you gave', X, 470, { on: 5, now: ['5@grounding'], wait: '@grounding' });
     s += w.card(X, 520, W, ['Many pages?', 'A search finds the right ones first. Lesson: Why RAG'], { on: 7, now: ['7@search'], wait: '@many' });
     s += w.tag('Its source: late-fees', R, 590, { on: 6, now: ['6@source'], wait: '@see' });

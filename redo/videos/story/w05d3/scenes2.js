@@ -42,7 +42,7 @@
     s += w.issue(PX, 106, PW, 126, 'Bot reads wrong pages', 214, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / help-bot', by: 'assigned to Sam' });
     s += w.card(PX, 252, PW, ['Private questions of customers', 'So the model runs on a server of the company'], { on: 3, now: ['3@private', '3@server'], wait: '@private' }, GREEN);
     s += w.ide(PX, 366, PW, 124, 'mini_bench.py', { on: 4, now: ['4@writes', '4@script'], wait: '@writes' }, '6 questions') + w.src(PX + 12, 434, PW - 24, 1, '(' + C.s('"What happens if I pay late?"') + ', ' + C.n('2') + '),', { on: 4, now: ['4@questions'], wait: '@questions' }) + w.src(PX + 12, 470, PW - 24, 2, '(' + C.s('"Is paying by debit card free?"') + ', ' + C.n('1') + '),', { on: 4, now: ['4@chunk'], wait: '@questions+300' });
-    s += w.term(PX, 506, PW, 128, 'Terminal', { on: 4, now: ['4@tests'], wait: '@tests' }) + w.cmd(PX + 12, 574, PW - 24, '$ uv run python w05/mini_bench.py', { on: 4, wait: '@tests+200' }) + w.cmd(PX + 12, 608, PW - 24, 'with prefixes  hit@1 6/6', { on: 5, now: ['5@finds'], wait: '@finds' });
+    s += w.term(PX, 506, PW, 128, 'Terminal', { on: 4, now: ['4@tests'], wait: '@tests' }) + w.cmd(PX + 12, 574, PW - 24, '$ uv run python mini_bench.py', { on: 4, wait: '@tests+200' }) + w.cmd(PX + 12, 608, PW - 24, 'with prefixes  hit@1 6/6', { on: 5, now: ['5@finds'], wait: '@finds' });
     s += part(label(0, 590, 'Better: 20 to 50 questions', null, { left: LX }), { on: 6, now: ['6@twenty'], wait: '@twenty' });
     return { s: s, dy: 2 };
   };
@@ -101,7 +101,7 @@
   S[16] = function () {
     var s = '', G = { x: 596, y: 246, rx: -10, ry: -14 }, IN = function (i, m) { return Object.assign({ x: 226, y: 190 + i * 112, rx: -10, ry: -10 }, m); }, OUT = function (i, m) { return Object.assign({ x: 818, y: 190 + i * 112, rx: -10, ry: -10 }, m); }, MID = v.on(G, { x: 0, y: 0, z: -30 });
     s += w.win(938, 144, 246, 204, 'Database', 'postgres', { on: 1, now: ['2@database'], wait: 300 }) + part('<rect class="hl" x="950" y="212" width="222" height="50" rx="9"/>' + text(964, 246, 'Late fees') + k.tick(1148, 236), KP({ on: 3, now: ['3@best'], wait: '@best' })) + w.txt(964, 294, 'Model name', { on: 2, wait: '@database' }, { c: 'k' }) + w.txt(964, 326, 'Label', { on: 2, wait: '@database+300' }, { c: 'k' });
-    s += part(label(596, 388, 'One embedding model'), { on: 1, now: ['2@embedding', '3@same', '4@one'], wait: 0 });
+    s += part(label(596, 388, 'One embedding model'), { on: 1, now: ['2@embedding', '3@same', '4@one'], wait: 0 }) + part(label(1036, 388, 'Two models: wrong pages'), { on: 4, now: [], wait: '@bot' });
     s += w.who('Sam', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@open' });
     [['1', 'Find the model name', 'on both sides', 5, '@find'], ['2', 'Write it down', 'next to your vectors', 6, '@write'], ['3', 'Add one test', 'that compares both', 6, '@add']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
     var bl = function (i, t, c) { return v.solid('i16' + i, t, 270, 66, c, { d: 34, fs: 24, sub: ['search_document', 'search_query'][i] }) + v.solid('o16' + i, 'Vector', 158, 60, 'sky', { d: 30, fs: 22 }); };

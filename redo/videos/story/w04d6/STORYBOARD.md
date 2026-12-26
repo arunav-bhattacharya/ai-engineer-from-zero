@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An answer with nothing under it |  | 38 s |
-| 2 | A fee that nobody wrote |  | 31 s |
-| 3 | A promise costs money |  | 29 s |
+| 1 | An answer with nothing under it |  | 37 s |
+| 2 | A fee that nobody wrote |  | 30 s |
+| 3 | A promise costs money |  | 28 s |
 | 4 | A reporter needs papers |  | 25 s |
 | 5 | The fact checker |  | 20 s |
-| 6 | Each person in your app |  | 26 s |
-| 7 | Why a model guesses |  | 36 s |
-| 8 | Give the model the facts |  | 36 s |
-| 9 | Give the model a way out |  | 31 s |
-| 10 | Ask for the quote first |  | 35 s |
-| 11 | The check in code |  | 36 s |
-| 12 | Exact values come from a tool |  | 32 s |
-| 13 | Count three results |  | 47 s |
-| 14 | How much check do you need? |  | 37 s |
-| 15 | Dos and don’ts |  | 44 s |
-| 16 | The whole picture, and your turn |  | 36 s |
+| 6 | Each person in your app |  | 25 s |
+| 7 | Why a model guesses |  | 35 s |
+| 8 | Give the model the facts |  | 35 s |
+| 9 | Give the model a way out |  | 30 s |
+| 10 | Ask for the quote first |  | 34 s |
+| 11 | The check in code |  | 35 s |
+| 12 | Exact values come from a tool |  | 31 s |
+| 13 | Count three results |  | 46 s |
+| 14 | How much check do you need? |  | 36 s |
+| 15 | Dos and don’ts |  | 43 s |
+| 16 | The whole picture, and your turn |  | 35 s |
 
-Total: about 9:01.
+Total: about 8:43.
 
 ### 1. An answer with nothing under it
 

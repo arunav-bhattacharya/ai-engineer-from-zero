@@ -19,25 +19,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The ticket in the wrong box |  | 37 s |
-| 2 | The wrong queue |  | 28 s |
-| 3 | Two labels fit |  | 20 s |
+| 1 | The ticket in the wrong box |  | 35 s |
+| 2 | The wrong queue |  | 27 s |
+| 3 | Two labels fit |  | 19 s |
 | 4 | The boy with a headache |  | 28 s |
 | 5 | A written rule |  | 19 s |
-| 6 | The rules in the prompt |  | 29 s |
-| 7 | Tickets with known answers |  | 24 s |
-| 8 | Read the reply |  | 25 s |
+| 6 | The rules in the prompt |  | 28 s |
+| 7 | Tickets with known answers |  | 23 s |
+| 8 | Read the reply |  | 24 s |
 | 9 | Eighteen of twenty |  | 22 s |
-| 10 | Count fraud alone |  | 34 s |
-| 11 | Read the misses |  | 35 s |
-| 12 | Three prompts, one change |  | 32 s |
-| 13 | Is one ticket better? |  | 24 s |
-| 14 | What real tickets need |  | 33 s |
-| 15 | When to use such a classifier |  | 38 s |
-| 16 | Dos and don'ts |  | 36 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 10 | Count fraud alone |  | 33 s |
+| 11 | Read the misses |  | 34 s |
+| 12 | Three prompts, one change |  | 31 s |
+| 13 | Is one ticket better? |  | 23 s |
+| 14 | What real tickets need |  | 32 s |
+| 15 | When to use such a classifier |  | 36 s |
+| 16 | Dos and don'ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:20.
+Total: about 8:04.
 
 ### 1. The ticket in the wrong box
 

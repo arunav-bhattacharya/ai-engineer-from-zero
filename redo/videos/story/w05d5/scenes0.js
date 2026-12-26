@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: a customer on the street, the phone with the chat, and behind the scene six help pages with their numbers. The longest number comes first, so the lunch page is at the top and the right page goes to the last place.
-   Only the first three go to the AI model. At the end the order turns around: the right page is first. k.d3 keeps the blocks of the steps 6 to 17. */
+/* Step 1, the opening in three parts: a customer on the street, the phone with the chat, and behind the scene a winners' stand for six help pages with their numbers. The highest number wins, so the lunch page stands in the middle and the right page gets place 6.
+   Only the three on the stand go to the AI model. At the end the order turns around: the right page is first. k.d3 keeps the blocks of the steps 6 to 17. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -25,24 +25,29 @@
   var LINE = [['Lunch', '0.46'], ['Card', '0.45'], ['Bank', '0.43'], ['Late fee', '0.41'], ['Cutoff', '0.29'], ['AutoPay', '0.26']];
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, page: page, LINE: LINE, PALE: PALE, WHITE: WHITE, SKY: t.BLOCK.sky, MINT: t.BLOCK.mint };
   // ---- the opening. ROWS: the pages as they lie in the store; WRONG and GOOD: their places after the sort
-  var H = 61, sc, ROWS = [['AutoPay', '0.26'], ['Card', '0.45'], ['Cutoff', '0.29'], ['Late fee', '0.41'], ['Lunch', '0.46'], ['Bank', '0.43']], WRONG = [5, 1, 4, 3, 0, 2], GOOD = [0, 4, 1, 2, 5, 3];
+  var sc, ROWS = [['AutoPay', '0.26'], ['Card', '0.45'], ['Cutoff', '0.29'], ['Late fee', '0.41'], ['Lunch', '0.46'], ['Bank', '0.43']], WRONG = [5, 1, 4, 3, 0, 2], GOOD = [0, 4, 1, 2, 5, 3];
+  // the panel has the shape of its topic: a winners' stand. PL: the six places (from the left edge and the upper edge of the field), HOME: where a page lies before the sort
+  var PW = 132, PH = 94, CW = 149, PL = [[1, 92], [0, 136], [2, 172], [0, 418], [1, 418], [2, 418]], HOME = [[0, 150], [1, 150], [2, 150], [0, 278], [1, 278], [2, 278]];
   var panel = function (B, T) {
-    var x = B.x + 20, w = B.w - 40, y = B.y + 128, z = y + 3 * H + 50;
+    var d = T.d, x = B.x + 2, w = B.w - 5, X = function (q) { return x + q * CW + (CW - PW) / 2; }, fl = B.y + 356;
+    var step = function (q, n) { var u = x + q * CW, v = B.y + PL[n][1] + PH; return T.box(u, v + 6, CW, fl - v - 6, 0, d.c.blue, 1.6) + T.box(u - (n ? 0 : 5), v, CW + (n ? 0 : 10), 13, 2, d.c.mid, 1.6); }, num = function (q, v, s, z, c) { return T.t(x + q * CW, v, s, z, { b: 2, c: c, w: CW, al: 'center' }); };
     return T.top('h1', '6', 'help pages') + T.top('h2', '', 'High numbers first') + T.top('h3', '', 'Low numbers first')
-      + T.g('cut', T.svg(T.box(x, y + 3 * H + 5, w, 36, 10, T.BLUE, 0)) + T.row(x + 18, y + 3 * H + 5, 36, 'Only these 3 go to the AI model', 21, { c: '#fff', b: 1 }))
-      + [1, 2, 3, 4, 5, 0].map(function (i) { var q = ROWS[i], v = y + i * H + (i > 2 ? 50 : 0); return T.g('p' + i, T.bar('a' + i, x, v, w, H - 9, '', { fill: '#F3F6FB' }) + (i ? '' : T.bar('ok', x, v, w, H - 9, '', { fill: '#CFE8DF' })) + (i === 0 || i === 4 ? T.bar('no' + i, x, v, w, H - 9, '', { fill: '#F6D5CB' }) : '')
-        + T.row(x + 18, v, H - 9, q[0], 23, { b: i ? 0 : 1 }) + '<div class="a" id="' + T.id('n' + i) + '" style="inset:0">' + T.svg(T.box(x + 138, v + 17, 400 * (q[1] - .02), 18, 5, '#8FB0E3', 0)) + T.row(x + w - 78, v, H - 9, q[1], 22.5, { b: 1, w: 60, al: 'right' }) + '</div>'); }).join('')
-      + T.bar('qu', x, B.y + 562, w, 50, 'Question: automatic payment', { fill: '#C6D9F6', z: 22.5 }) + T.bar('an', x, B.y + 562, w, 50, 'The bot: I do not know.', { fill: '#F6D5CB', z: 22.5 }) + T.bar('go', x, B.y + 562, w, 50, 'The bot has the answer', { fill: '#CFE8DF', z: 22.5 });
+      + T.g('st', T.svg(step(1, 0) + step(0, 1) + step(2, 2) + T.box(x, fl, w, 42, 0, d.c.mid, 1.6)) + num(1, B.y + 236, '1', 46, T.BLUE) + num(0, B.y + 262, '2', 42, T.BLUE) + num(2, B.y + 284, '3', 38, T.BLUE) + ['4', '5', '6'].map(function (q, i) { return num(i, B.y + 517, q, 23, T.MUT); }).join(''))
+      + T.g('cut', T.svg(T.box(x, fl, w, 42, 0, T.BLUE, 1.6)) + T.row(x, fl, 42, 'Only these 3 go to the AI model', 22, { c: '#fff', b: 1, w: w, al: 'center' }))
+      + [1, 2, 3, 4, 5, 0].map(function (i) { var q = ROWS[i], u = X(HOME[i][0]), v = B.y + HOME[i][1], sh = function (id, c) { return '<div class="a" id="' + T.id(id) + '" style="inset:0">' + T.svg(d.sheet(u, v, PW, PH, c, 18)) + '</div>'; };
+        return T.g('p' + i, sh('w' + i, '#fff') + (i ? '' : sh('ok', '#CFE8DF')) + (i === 0 || i === 4 ? sh('no' + i, '#F6D5CB') : '') + T.row(u + 14, v + 8, 30, q[0], 23, { b: 1 })
+          + '<div class="a" id="' + T.id('z' + i) + '" style="inset:0">' + T.svg(d.text(u + 14, v + 48, 100, 3, 13, 3 + i)) + '</div>' + '<div class="a" id="' + T.id('n' + i) + '" style="inset:0">' + T.row(u + 14, v + 40, 32, q[1], 27, { b: 2 }) + T.svg(T.box(u + 14, v + 76, 208 * q[1], 7, 2, '#7FA3DC', 0)) + '</div>', u + PW / 2, v + PH / 2); }).join('')
+      + T.bar('qu', x, B.y + 562, w, 56, 'Question: automatic payment', { fill: '#C6D9F6', z: 23, r: 6 }) + T.bar('an', x, B.y + 562, w, 56, 'The bot: I do not know.', { fill: '#F6D5CB', z: 23, r: 6 }) + T.bar('go', x, B.y + 562, w, 56, 'The bot has the answer', { fill: '#CFE8DF', z: 23, r: 6 });
   };
-  sc = k.scr({ id: 'e1', pair: 'customer-street', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Help bot', sad: [5, '@know'], three: [2, '@searches'], off: [6, '@similarity'], panel: panel,
+  sc = k.scr({ id: 'e1', open: 1, pair: 'customer-street', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Help bot', sad: [5, '@know'], three: [2, '@searches'], off: [6, '@similarity'], cue: { want: ['The AutoPay page', [2, '@answer']], got: ['The lunch page', [4, '@lunch']] }, panel: panel,
     chat: [{ me: ['When does', 'automatic', 'payment happen?'], on: [1, '@automatic'] }, { from: 'Help bot', it: ['I do not know.'], think: [1, '@happen'], on: [5, '@i'] }] });
-  // the shift from the place i to the place p: below the line there are 50 units more
-  var way = function (i, p) { return (p - i) * H + (p > 2 ? 50 : 0) - (i > 2 ? 50 : 0); };
+  // the way of the page i from its first place to the place p of the stand
+  var way = function (i, p) { return { x: (PL[p][0] - HOME[i][0]) * CW, y: PL[p][1] - HOME[i][1] }; };
   ROWS.forEach(function (q, i) {
-    var gap = WRONG[i] > 2 ? 50 : 0;      // the rows stand close together until the line comes between them
-    sc.play('p' + i, { y: i > 2 ? -50 : 0 }, [[3, '@puts', { y: way(i, WRONG[i]) - gap }, 760, -120 - i * 60]].concat(gap ? [[3, '@keeps', { y: way(i, WRONG[i]) }, 360, 160]] : []).concat([[6, '@close', { y: way(i, GOOD[i]) }, 900, -i * 60]]));
-    sc.fade('n' + i, 0, [[3, '@gives', 1, 260, -i * 110]]);
+    sc.play('p' + i, {}, [[3, '@puts', way(i, WRONG[i]), 760, -120 - i * 60], [6, '@close', way(i, GOOD[i]), 900, -i * 60]]);
+    sc.fade('n' + i, 0, [[3, '@gives', 1, 260, -i * 110]]); sc.fade('z' + i, 1, [[3, '@gives', 0, 160, -i * 110]]);
   });
+  sc.play('st', { o: 0 }, [[3, '@puts', { o: 1 }, 400, 100]]);
   sc.fade('ok', 0, [[2, '@answer', 1]]); sc.fade('no0', 0, [[4, '@right', 1], [6, '@close', 0, 300, -300]]); sc.fade('no4', 0, [[4, '@lunch', 1], [6, '@close', 0, 300, -300]]);
   sc.play('cut', { o: 0 }, [[3, '@keeps', { o: 1 }]]); sc.play('qu', {}, [[5, '@says', { o: 0 }, 180, 100]]); sc.play('an', { in: 1 }, [[5, '@says', {}], [6, '@close', { o: 0 }, 200]]); sc.play('go', { in: 1 }, [[6, '@meaning', {}, 320, -500]]);
   sc.play('h1', {}, [[3, '@puts', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[3, '@puts', { o: 1 }, 260, -200], [6, '@close', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[6, '@close', { o: 1 }, 260, -200]]);

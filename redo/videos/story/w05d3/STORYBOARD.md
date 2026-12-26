@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot that reads the wrong page |  | 42 s |
-| 2 | One line in a config file |  | 26 s |
-| 3 | Shelf forty in two libraries |  | 27 s |
-| 4 | Each part gets its place |  | 27 s |
-| 5 | What the model does |  | 31 s |
-| 6 | Two models, two directions |  | 42 s |
-| 7 | A label before each text |  | 37 s |
-| 8 | Run it, or rent it |  | 33 s |
-| 9 | How long is a vector? |  | 33 s |
-| 10 | After a cut, normalize |  | 43 s |
-| 11 | The full job: choose a model |  | 32 s |
-| 12 | The full job: one place for the name |  | 32 s |
-| 13 | The full job: a safe change |  | 30 s |
-| 14 | Which model, and when? |  | 30 s |
-| 15 | Dos and don’ts |  | 37 s |
-| 16 | The whole picture, and your turn |  | 36 s |
+| 1 | The bot that reads the wrong page |  | 40 s |
+| 2 | One line in a config file |  | 25 s |
+| 3 | Shelf forty in two libraries |  | 26 s |
+| 4 | Each part gets its place |  | 26 s |
+| 5 | What the model does |  | 30 s |
+| 6 | Two models, two directions |  | 41 s |
+| 7 | A label before each text |  | 36 s |
+| 8 | Run it, or rent it |  | 32 s |
+| 9 | How long is a vector? |  | 32 s |
+| 10 | After a cut, normalize |  | 41 s |
+| 11 | The full job: choose a model |  | 31 s |
+| 12 | The full job: one place for the name |  | 31 s |
+| 13 | The full job: a safe change |  | 29 s |
+| 14 | Which model, and when? |  | 29 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:58.
+Total: about 8:41.
 
 ### 1. The bot that reads the wrong page
 

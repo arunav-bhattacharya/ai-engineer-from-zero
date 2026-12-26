@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right page came last |  | 42 s |
-| 2 | The lunch page is first |  | 30 s |
-| 3 | Low times win, high points win |  | 23 s |
-| 4 | Three medals, and a limit |  | 20 s |
-| 5 | Each part has its place |  | 30 s |
-| 6 | Where the number comes from |  | 37 s |
-| 7 | A long vector can win |  | 35 s |
-| 8 | Similarity or distance |  | 31 s |
-| 9 | The full job: one wrong word |  | 33 s |
-| 10 | The full job: a test that stays |  | 25 s |
-| 11 | One page, or twenty |  | 31 s |
-| 12 | A question that no page answers |  | 29 s |
-| 13 | Find your own limit |  | 37 s |
-| 14 | An index can miss some |  | 31 s |
-| 15 | When to use it |  | 27 s |
-| 16 | Dos and don'ts |  | 28 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The right page came last |  | 41 s |
+| 2 | The lunch page is first |  | 29 s |
+| 3 | Low times win, high points win |  | 22 s |
+| 4 | Three medals, and a limit |  | 19 s |
+| 5 | Each part has its place |  | 29 s |
+| 6 | Where the number comes from |  | 36 s |
+| 7 | A long vector can win |  | 34 s |
+| 8 | Similarity or distance |  | 30 s |
+| 9 | The full job: one wrong word |  | 32 s |
+| 10 | The full job: a test that stays |  | 24 s |
+| 11 | One page, or twenty |  | 30 s |
+| 12 | A question that no page answers |  | 28 s |
+| 13 | Find your own limit |  | 36 s |
+| 14 | An index can miss some |  | 30 s |
+| 15 | When to use it |  | 26 s |
+| 16 | Dos and don'ts |  | 27 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:40.
+Total: about 8:23.
 
 ### 1. The right page came last
 
