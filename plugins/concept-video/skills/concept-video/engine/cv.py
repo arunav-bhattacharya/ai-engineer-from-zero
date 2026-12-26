@@ -296,7 +296,11 @@ def timing():
     with lock("asr", C.get("asr", 2)): print(sh(C["python"]["hear"], E / "audio/hear.py", "words", W).strip(), flush=True)
     build(); code, out = node(E / "tools.cjs", "fit", W); print(out, flush=True)
     if code: sys.exit(1)
-    if json.loads((W / "pads.json").read_text()): clips()
+    pads = json.loads((W / "pads.json").read_text())
+    if pads: clips()
+    for k, v in pads.items():      # a movement that is much longer than its sentence: the voice would be silent for that time
+        if v > 2: print(f"FAULT sentence {k}: the picture needs {v} s more than the voice. Make that movement shorter, or end it with the sentence", flush=True)
+    if any(v > 2 for v in pads.values()): sys.exit(1)
 
 
 # ---------------------------------------------------------------- the picture

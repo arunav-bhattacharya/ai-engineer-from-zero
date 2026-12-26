@@ -8,6 +8,7 @@
 //   stills  "1.3,2.6" or "all" -> stills/SS-BB.png (step and sentence, both from 1)
 //   poster  the thumbnail of the film: the end of step 1, where the name of the topic stands in large letters -> poster.png, 1920x1080
 //   pdf     one page for each step: its last state in full colour, and its words under it -> storyboard.pdf, for a person who reviews the story before the voice
+if(!process.env.CV_JOB)try{require('os').setPriority(12)}catch(e){}      // a look by hand never slows down a film or a release
 const {chromium}=require('playwright-core'),fs=require('fs'),[,,tool,W,arg]=process.argv,DECK_URL='file://'+W+'/deck.html';let b,bad=0;
 // every movement at its end, and two frames drawn: so a busy computer does not change what the tool sees
 const rest=p=>p.evaluate(()=>{document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});

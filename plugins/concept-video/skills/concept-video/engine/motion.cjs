@@ -1,4 +1,5 @@
 // motion.cjs WORK STEP FPS FROM TO OUT.png [COLUMNS] : frames of one step on the clock of the render, as one sheet, without a film. The times are seconds of the step. cv.py runs it (stage motion).
+if(!process.env.CV_JOB)try{require('os').setPriority(12)}catch(e){}      // a look by hand never slows down a film or a release
 const {chromium}=require('playwright-core'),fs=require('fs'),{execFileSync}=require('child_process'),[,,W,S,F,A,Z,OUT,COLS]=process.argv;
 (async()=>{const T=JSON.parse(fs.readFileSync(fs.existsSync(W+'/draft.json')?W+'/draft.json':W+'/clip/timeline.json')).scenes[S-1],b=await chromium.launch({channel:'chrome'}),dir=fs.mkdtempSync(require('os').tmpdir()+'/motion'),t=[];for(let x=+A;x<=+Z+1e-6;x+=1/F)t.push(x);
 const N=5,part=Math.ceil(t.length/N);await Promise.all(Array.from({length:N},async(_,q)=>{const mine=t.slice(q*part,(q+1)*part);if(!mine.length)return;const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log(String(e).slice(0,200)));await p.addInitScript({path:__dirname+'/video/driver.js'});await p.goto('file://'+W+'/deck.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
