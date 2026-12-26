@@ -276,7 +276,8 @@ def people():
         for p in sorted((d / "places").glob("*.webp")): files[p.stem] = p.as_uri()
     about = {k: v for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])] if (d / "about.json").exists() for k, v in json.loads((d / "about.json").read_text()).items()}
     words = json.dumps(STEPS, ensure_ascii=False); used = [k for k in fig if re.search(rf"\b{k}\b", words)]      # who has a part of its own in this film does not play a second person
-    return json.dumps({"figures": fig, "files": files, "about": about, "used": used})
+    places = {k: {q: v[q] for q in ("side", "hand", "device", "screen") if q in v} for d in [E.parent / "assets/people", *([C["_at"] / C["people"]] if C["people"] else [])] if (d / "places.json").exists() for k, v in json.loads((d / "places.json").read_text()).items()}      # where the phone or the laptop is, for KIT.scr
+    return json.dumps({"figures": fig, "files": files, "about": about, "used": used, "places": places})
 
 
 def build():
