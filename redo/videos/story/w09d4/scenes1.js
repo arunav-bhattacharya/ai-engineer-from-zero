@@ -23,9 +23,11 @@
     var x = 724, W = 460, r = function (q) { return { on: 3, now: ['3' + q], wait: q }; }, s = room({ on: 0, off: 4 }, ['1@class', '2@school']), tb = at(H, 22, -14), on = at(H, 16, -18, 30);
     s += t.card(x, 118, W, ['The class goes to the zoo', 'On Friday'], { on: 1, off: 2, now: ['1@zoo'], wait: '@zoo' }, '#C07F6E');
     s += t.slip(x, 118, W, { on: 2, now: ['2@slip'], wait: '@slip' }, [r('@child'), r('@trip'), r('@day'), r('@price'), { on: 4, now: ['4@signs'], wait: 0 }]) + t.sign(x + 300, 402, { on: 4, wait: '@signs' });
-    s += t.thing('HomeKitchen', H, 0, 0, { on: 4, wait: 0 }) + t.fig('Figure', H, 34, 14, { on: 4, now: ['4@father'], wait: 0 }, Object.assign({ flip: 1 }, t.FATHER)) + part(draw('KitchenTable', tb[0], tb[1], H.f), KP({ on: 4, wait: 0 })) + part(draw('Sheet', on[0], on[1], H.f * .62, {}), KP({ on: 4, wait: 0 }));
+    s += t.thing('HomeKitchen', H, 0, 0, { on: 4, wait: 0 }) + t.fig('Figure', H, 34, 14, { on: 4, now: ['4@father'], wait: 0 }, Object.assign({ flip: 1, pose: 'hold' }, t.FATHER)) + part(draw('KitchenTable', tb[0], tb[1], H.f), KP({ on: 4, wait: 0 })) + part('<g id="slip3">' + draw('Sheet', on[0], on[1], H.f * .62, {}) + '</g>', KP({ on: 4, wait: 0 })) + part('<path class="wire" d="M' + (on[0] - 2) + ',' + (on[1] + 6) + ' c3,-8 7,-8 6,-2 c0,5 5,-4 8,-3 c2,1 0,4 8,1" fill="none" stroke="#2C4273" stroke-width="2.4" stroke-linecap="round"/>', { cls: 'draw keep', on: 4, wait: '@signs' });
     s += w.ltag('Yes to this one trip', x, 470, { on: 4, now: ['4@one'], wait: '@one' }) + part(k.xmark(x + 20, 530) + text(x + 48, 538, 'The next trip'), KP({ on: 4, wait: '@next' }));
-    return { s: s, dy: 10 };
+    // the father holds the slip and reads it; then it lies on the table, and he signs
+    var fa = at(H, 34, 14), hd = [fa[0] - 25 * H.f - on[0], fa[1] - 72 * H.f - on[1]];
+    return { s: s, dy: 10, go: { 4: function (mv) { var u = L(4, '@signs'); k.fly('slip3', mv, [[0, hd, 1], [Math.max(1, u - 700), hd, 1, 'ease-in-out'], [u - 50, [0, 0], 1]]); } } };
   };
   function room(o, now) {
     var s = t.thing('Classroom', R, 0, 0, o, { hour: 255 }) + part(draw('TeacherDesk', at(R, 46, 26)[0], at(R, 46, 26)[1], R.f * .92, { who: t.CLASS }), KP(Object.assign({}, o, { now: now || [] })));
@@ -41,7 +43,10 @@
     s += t.paper(x, 318, W, 170, 'The trip of today', '#84749B', { on: 1, off: 2, wait: '@trip' }) + t.row(x, 408, W, 'Trip', 'Zoo', { on: 1, off: 2, now: ['1@today'], wait: '@trip' }) + t.row(x, 456, W, 'Day', 'Friday', { on: 1, off: 2, now: ['1@today'], wait: '@trip' });
     s += w.duo(x, 112, W, '“My dad said yes.”', 'Only a sentence', { on: 2, off: 4, now: ['2@dad'], wait: '@says' }, RED, { on: 3, off: 4, wait: '@say' }) + w.duo(x, 228, W, 'No signed slip', 'This child stays at school', { on: 3, off: 4, now: ['3@slip'], wait: '@slip' }, '#8793AC', { on: 3, off: 4, wait: '@stays' });
     [['The trip', 'The payment', 4, '@payment'], ['The slip', 'A saved request', 4, '@slip'], ['The teacher at the door', 'A check in code', 5, '@check'], ['“My dad said yes”', 'The note on the bill', 5, '@model']].forEach(function (q, i) { s += w.duo(x, 112 + i * 116, W, q[1], q[0], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, ['#5E9698', '#84749B', GREEN, RED][i]); });
-    return { s: s, dy: 6, go: { 2: function (mv) { k.fly('kid4', mv, [[0, [-90, -30], 0], [250, [-90, -30], 1, 'ease-in-out'], [1300, [0, 0], 1]]); } } };
+    // the child gives the slip, the teacher holds it and compares
+    var sa = at(Y, 24, -26, 30), sb = at(Y, 47, -17, 40);
+    s += part('<g id="slip4">' + draw('Sheet', sb[0], sb[1], Y.f * .6, {}) + '</g>', KP({ on: 1, off: 2, wait: 0 }));
+    return { s: s, dy: 6, go: { 1: function (mv) { var u = L(1, '@teacher'), d = [sa[0] - sb[0], sa[1] - sb[1]]; k.fly('slip4', mv, [[0, d, 1], [u, d, 1, 'ease-in-out'], [u + 900, [0, 0], 1]]); }, 2: function (mv) { k.fly('kid4', mv, [[0, [-90, -30], 0], [250, [-90, -30], 1, 'ease-in-out'], [1300, [0, 0], 1]]); } } };
   };
 
   // step 5: Claude Code stops before a command
@@ -73,7 +78,7 @@
     s += w.txt(96, 160, 'Is it still the same payment?', { on: 1, off: 2, now: ['1@same'], wait: '@same' }, { s: 'font-weight:650;font-size:30px' });
     s += v.scene(D.map(function (d, i) { return v.solid('d7' + i, d[0], 190, 74, d[2], { d: 62, fs: 30, r: 14 }); }).join('') + v.solid('d7y', 'Yes', 104, 58, 'mint', { d: 50, fs: 28, r: 13 }), { on: 0 }, 'd7s', [2600, '40% 60%']);
     D.forEach(function (d, i) { var y = Y0[i], q = ['@fingerprint', '@fingerprint', '@another'][i]; s += w.ar('M340,' + y + ' H398', [410, y], { on: d[3], wait: q }) + part('<rect class="hl" x="418" y="' + (y - 40) + '" width="340" height="80" rx="18"/><rect class="sheet" x="424" y="' + (y - 34) + '" width="328" height="68" rx="13"/>' + k.mono(452, y + 9, d[1].replace(/(.{4})(?=.)/g, '$1 ')), KP({ on: d[3], now: i === 1 ? ['4@different'] : i === 0 ? ['3@fingerprint', '5@one'] : [], wait: q })); });
-    s += w.txt(784, 432, 'completely different', { on: 4, now: ['4@different'], wait: '@different' }, WRONG) + w.txt(784, 550, 'needs a new yes', { on: 5, now: ['5@new'], wait: '@new' }, WRONG) + w.note(424, 622, 'Real digests of the lab, 16 characters', { on: 3, wait: '@fingerprint' });
+    s += w.txt(784, 432, 'completely different', { on: 4, now: ['4@different'], wait: '@different' }, { s: 'font-weight:650' }) + w.txt(784, 550, 'needs a new yes', { on: 5, now: ['5@new'], wait: '@new' }, WRONG) + w.note(424, 622, 'Real digests of the lab, 16 characters', { on: 3, wait: '@fingerprint' });
     function rest(n) { D.forEach(function (d, i) { v.move('d7' + i, false, [[0, (i === 0 ? n > 0 : n >= d[3]) ? pos(i) : gone]]); }); v.move('d7y', false, [[0, n > 4 ? Object.assign({ x: 850, y: Y0[0], z: 0 }, P) : gone]]); }
     var go = {}; [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (m) { rest(n); if (n === 1) v.move('d70', m, v.drop(pos(0), 200, 600, 120)); if (n === 4) v.move('d71', m, v.drop(pos(1), L(4, '@cent', 0), 560, 36)); if (n === 5) { v.move('d7y', m, v.drop(Object.assign({ x: 850, y: Y0[0], z: 0 }, P), L(5, '@yes', 0), 560, 40)); v.move('d72', m, v.drop(pos(2), L(5, '@another', 0) - 300, 560, 36)); } }; });
     return { s: s, dy: 0, go: go };
@@ -94,7 +99,7 @@
   // step 9: the real lines of approvals.py
   S[9] = function () {
     var s = '', X = 96, W = 780, R2 = 900, RW = 284, r = function (y, a, n, q, st) { return w.row(R2, y, RW, a, '', { on: n, now: [n + q], wait: q }, st); };
-    s += w.term(X, 106, W, 400, 'Terminal', { on: 0, now: ['1@run'] }) + [['$ uv run python w09/approvals.py', 1, '@run'], ['u-999 -&gt; refused: only the account holder', 2, '@another', 1], ['         can approve this', 2, '@check', 1], ['u-100 -&gt; refused: the request changed', 3, '@fingerprint', 1], ['         after it was shown', 3, '@check', 1], ['u-100 -&gt; APPROVED', 4, '@yes'], ['execute: PAY-652E06, SCHEDULED', 4, '@runs'], ['execute again -&gt; refused: not approved', 5, '@second', 1], ['         (status EXECUTED)', 5, '@used', 1]].map(function (l, i) { return w.cmd(X + 12, 182 + i * 35, W - 24, l[0], { on: l[1], now: i ? [l[1] + l[2]] : [], wait: l[2] }, l[3]); }).join('');
+    s += w.term(X, 106, W, 400, 'Terminal', { on: 0, now: ['1@run'] }) + [['$ uv run python approvals.py', 1, '@run'], ['u-999 -&gt; refused: only the account holder', 2, '@another', 1], ['         can approve this', 2, '@check', 1], ['u-100 -&gt; refused: the request changed', 3, '@fingerprint', 1], ['         after it was shown', 3, '@check', 1], ['u-100 -&gt; APPROVED', 4, '@yes'], ['execute: PAY-652E06, SCHEDULED', 4, '@runs'], ['execute again -&gt; refused: not approved', 5, '@second', 1], ['         (status EXECUTED)', 5, '@used', 1]].map(function (l, i) { return w.cmd(X + 12, 182 + i * 35, W - 24, l[0], { on: l[1], now: i ? [l[1] + l[2]] : [], wait: l[2] }, l[3]); }).join('');
     s += w.paper(R2, 106, RW, 240, 'Status of the row', '#5E9698', { on: 0, now: [] }) + r(208, 'pending', 1, '@program') + r(258, 'approved', 4, '@yes') + r(308, 'executed', 4, '@runs');
     s += w.duo(R2, 372, RW, 'Paid one time', 'Not two times', { on: 5, now: ['5@nobody'], wait: '@nobody' }, GREEN) + w.note(X, 542, 'Real run, some lines are shorter. The money is not real', { on: 1, wait: '@example' });
     return { s: s, dy: 14 };

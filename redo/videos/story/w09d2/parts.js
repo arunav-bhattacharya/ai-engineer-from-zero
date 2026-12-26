@@ -6,7 +6,7 @@
 
   // ---- the hall of a town hall: a board with the services at the back wall, a door to the offices, a window
   P.K.TownHall = function (x, y, o) {
-    o = o || {}; var r = P.r, n = P.n, U = 124, V = 72, H = 106, rows = o.rows || ['Passport', 'Address', 'Permit'], fs = o.fs || 15.5, b, w = P.view ? P.view(-46, 18, 78, 46, 3) : '';
+    o = o || {}; var r = P.r, n = P.n, U = 124, V = 72, H = 106, rows = o.rows || ['Passport', 'Address', 'Permit'], fs = o.fs || 15.5, b, w = P.door ? P.door(-34, 30, 62, H, '#F6F1E8', { k: 2.4 }) + P.door(-31, 33, 28, H, '#7C93B4', { k: 1.8 }) + P.door(-3, 33, 28, H, '#7C93B4', { k: 1.8 }) + r(-27, 40, 20, 40, '#D3E2F2', { rx: 1 }) + r(1, 40, 20, 40, '#D3E2F2', { rx: 1 }) + '<text x="-3" y="24" text-anchor="middle" class="sign" style="font-size:14px;font-weight:700;fill:#2C4273">Entrance</text>' : '';
     b = r(-112, 10, 104, 78, '#46536E', { rx: 3 }) + r(-109, 13, 98, 72, '#fff', { rx: 2 });
     rows.forEach(function (s, i) { var Y = 13 + i * 24; b += (i ? '<path d="M-109,' + Y + ' h98" stroke="#DDE2EB" stroke-width="1"/>' : '') + '<text x="-103" y="' + n(Y + 13.6) + '" class="sign" style="font-size:' + fs + 'px;font-weight:700;fill:#2C4273">' + s + '</text>' + (fs > 17 ? '' : r(-103, Y + 18.6, 62 + (i % 2) * 14, 2.2, '#B9C6DC', { rx: 1.1 })); });
     if (P.door) b += P.door(74, 30, 36, H, '#F6F1E8', { k: 2.4 }) + P.door(77, 33, 30, H, '#8A6A4F', { k: 1.8 }) + r(82, 40, 20, 22, '#BFD0E4', { rx: 1 }) + '<circle cx="101.6" cy="76" r="1.7" fill="#E3C88F"/>';

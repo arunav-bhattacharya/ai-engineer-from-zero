@@ -16,13 +16,19 @@
 
   // the town hall, one time
   S[3] = function () {
-    var s = '', X = 776, W = 408, g = at(H, -94, -14);
-    s += t.hall(H, { on: 0, now: ['1@town'] }, { counter: ['3@counter'], clerk: ['5@clerk'] }) + t.fig(H, -94, -14, { on: 0, now: ['2@guard'] }, t.GUARD) + t.tag(g[0], g[1] + 34, 'Guard', { on: 2, now: ['2@guard'], wait: '@guard' });
-    s += t.fig(H, -14, -34, { on: 0, off: '3@goes', now: ['1@sam'] }, Object.assign({ flip: 1 }, SAM)) + t.fig(H, 24, -38, { on: 3, wait: '@goes', now: [] }, SAM);
+    var s = '', X = 776, W = 408, g = at(H, -84, -48), s0 = at(H, -46, -20), s1 = at(H, 24, -38), BADGE = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-10" y="-13" width="20" height="26" rx="3" fill="#fff" stroke="#4C7A57" stroke-width="2"/><circle cx="0" cy="-4" r="4" fill="#4C7A57"/><path d="M-6,8 q0,-7 6,-7 q6,0 6,7 Z" fill="#4C7A57"/></g>'; }, office = at(H, 90, 60, 34), cn = at(H, 40, 0, 40), PASSP = '<g><rect x="-13" y="-17" width="26" height="34" rx="3" fill="#2C4273" stroke="#1B2B4F" stroke-width="1.4"/><circle cx="0" cy="-3" r="6" fill="none" stroke="#E3C88F" stroke-width="1.8"/><path d="M-7,9 h14" stroke="#E3C88F" stroke-width="1.8"/></g>', FORM = '<g><rect x="-13" y="-17" width="26" height="34" rx="2" fill="#fff" stroke="#46536E" stroke-width="1.4"/><path d="M-8,-9 h16 M-8,-2 h16 M-8,5 h10" stroke="#8793AC" stroke-width="2"/></g>';
+    s += t.hall(H, { on: 0, now: ['1@town'] }, { counter: ['3@counter'], clerk: ['5@clerk'] }) + t.fig(H, -84, -48, { on: 0, now: ['2@guard'] }, t.GUARD) + t.tag(g[0], g[1] + 34, 'Guard', { on: 2, now: ['2@guard'], wait: '@guard' });
+    s += t.fig(H, -46, -20, { on: 0, off: '3@goes', now: ['1@sam'] }, Object.assign({ flip: 1 }, SAM)) + t.fig(H, 24, -38, { on: 3, wait: '@goes', now: [] }, SAM);
     s += t.ring(H, -115, -5, 15, 99, 72, { on: 3, off: 4, wait: '@board' }) + t.ring(H, 74, 110, 0, 76, 72, { on: 4, off: 5, wait: '@office' });
     s += t.pass(X, 118, W, 'Sam', 'Badge', { on: 2, now: ['2@badge', '5@badge'], wait: '@gives' }, '#6F8F6B') + t.paper(X, 250, W, 206, 'Form', '#8793AC', { on: 4, now: ['4@form'], wait: '@form' }) + t.row(X, 356, W, 'Service', 'Passport', { on: 4, wait: '@form' }) + t.row(X, 412, W, 'Name', 'Somebody', { on: 5, now: ['5@name'], wait: '@name' });
     s += w.ok(X + W - 34, 164, { on: 5, wait: '@badge' }) + w.no(X + 112, 404, { on: 5, wait: '@name' }) + t.pass(X, 490, W, 'New passport', 'It comes back', { on: 4, now: ['4@paper'], wait: '@paper' });
-    return { s: s };
+    // the badge goes from the guard to Sam; the form goes to the office behind the wall, and the passport comes back
+    s += '<g id="bdg3">' + part(BADGE(s0[0] + 8, s0[1] - 78), KP({ on: 2, off: '3@goes', wait: '@gives' })) + '</g>' + part(BADGE(s1[0] + 8, s1[1] - 78), KP({ on: 3, wait: '@goes' }));
+    s += '<g id="frm3">' + part('<g transform="translate(' + cn[0] + ' ' + cn[1] + ')">' + FORM + '</g>', KP({ on: 4, off: '4@does', wait: '@form' })) + '</g><g id="pas3">' + part('<g transform="translate(' + cn[0] + ' ' + cn[1] + ')">' + PASSP + '</g>', KP({ on: 4, wait: '@paper' })) + '</g>';
+    var IO3 = 'ease-in-out', d2 = [g[0] - s0[0], g[1] - s0[1]], dO = [office[0] - cn[0], office[1] - cn[1]], rest = function () { ['bdg3', 'frm3', 'pas3'].forEach(function (q) { k.fly(q, false, [[0, [0, 0], 1]]); }); };
+    return { s: s, go: { 0: rest, 1: rest, 3: rest, 5: rest,
+      2: function (mv) { var a = L(2, '@gives', 0) + 150; rest(); k.fly('bdg3', mv, [[0, d2, 1], [a, d2, 1, IO3], [a + 900, [0, 0], 1]]); },
+      4: function (mv) { var a = L(4, '@office', 0), c = L(4, '@paper', 0) + 100; rest(); k.fly('frm3', mv, [[0, [0, 0], 1], [a, [0, 0], 1, IO3], [a + 900, dO, 1]]); k.fly('pas3', mv, [[0, dO, 1], [c, dO, 1, IO3], [c + 900, [0, 0], 1]]); } } };
   };
 
   S[4] = function () {
@@ -74,7 +80,7 @@
   // step 8: the old class name goes, the new one comes
   S[8] = function () {
     var s = '', X = 984, OLD = P(X, 206), NEW = P(X, 390), c = function (i, q, o, bad) { return w.cmd(108, 178 + i * 38, 656, q, o, bad); }, sr = function (i, q, o, kd) { return w.src(110, 440 + i * 40, 652, i > 1 ? 4 : 1, q, o, kd); };
-    s += w.term(96, 106, 680, 236, 'Terminal', { on: 0 }) + c(0, '$ uv run python w09/billpay_mcp.py', { on: 0, now: [] }) + c(1, red('ModuleNotFoundError: No module named'), { on: 2, now: ['2@module'], wait: '@stops' }, 1) + c(2, red("  'mcp.server.fastmcp'"), { on: 2, now: ['2@module'], wait: '@module' }, 1) + c(3, 'INFO:billpay:billpay server for u-100, …', { on: 5, now: ['5@starts'], wait: '@starts' });
+    s += w.term(96, 106, 680, 236, 'Terminal', { on: 0 }) + c(0, '$ uv run python bills/billpay_mcp.py', { on: 0, now: [] }) + c(1, red('ModuleNotFoundError: No module named'), { on: 2, now: ['2@module'], wait: '@stops' }, 1) + c(2, red("  'mcp.server.fastmcp'"), { on: 2, now: ['2@module'], wait: '@module' }, 1) + c(3, 'INFO:billpay:billpay server for u-100, …', { on: 5, now: ['5@starts'], wait: '@starts' });
     s += w.ide(96, 360, 680, 194, 'billpay_mcp.py', { on: 0, now: ['1@line'] }) + sr(0, '  ' + C.k('from') + ' mcp.server.fastmcp ' + C.k('import') + ' FastMCP', { on: 0, off: '5@changes', now: ['1@line', '2@line'] }) + sr(0, '  ' + C.k('from') + ' mcp.server.fastmcp ' + C.k('import') + ' FastMCP', { on: 5, wait: '@changes', now: [] }, 'del') + sr(1, '  ' + C.k('from') + ' mcp.server ' + C.k('import') + ' MCPServer', { on: 5, now: ['5@import'], wait: '@changes' }, 'add') + sr(2, '  ' + C.p('@mcp.tool()'), { on: 0, now: ['5@decorators'] });
     s += v.scene(v.solid('o8', 'FastMCP', 330, 110, b.PALE, { d: 74, fs: 36, r: 24 }) + v.solid('x8', 'FastMCP', 330, 110, v.KIND.hot, { d: 74, fs: 36, r: 24 }) + v.solid('n8', 'MCPServer', 330, 110, 'blue', { d: 74, fs: 36, r: 24 }), { on: 0 }, 'c8', CAM) + head(X, 126, 'Version 1', { on: 0 }) + head(X, 308, 'Version 2', { on: 3, wait: '@version' });
     s += u.duo(812, 488, 372, 'mcp[cli]&gt;=2.3,&lt;3', 'In the project file', { on: 6, now: ['6@pins'], wait: '@pins' }, '#7FA487') + w.note(96, 596, 'The error of a fresh project with version 2', { on: 2, wait: '@module' });
