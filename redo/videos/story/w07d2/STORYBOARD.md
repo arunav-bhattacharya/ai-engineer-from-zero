@@ -42,14 +42,14 @@ Total: about 10:13.
 
 ### 1. The wrong answers pile up
 
-**Picture:** A customer at his car, and a long shelf with the help bot at its left end. Wrong answers jump out of the bot and pile up in clay. A larger model takes the place of the small one, and wrong answers still come. Then the name of the topic, and the pile sorts itself into three stacks, each with its name and its count.
+**Picture:** A customer at a car, the phone with the chat, and behind the scene the AI model of the help bot. Wrong answers fall out of the model and pile up. A larger model comes as an idea with a broken line: each answer costs more, and a question mark asks if it helps. Then the name of the topic, the idea goes away, and the pile sorts itself into three stacks, each with its name and its count.
 
 1. A customer writes to your shop: when does my hat get here?
 2. Your help bot answers with an AI model, and it says: in fourteen days.
 3. It sounds sure, and it is wrong: a hat arrives in one week at most.
 4. More customers ask, and the wrong answers pile up.
-5. So you pay for a larger model, and you put it in the bot.
-6. But wrong answers still come, each one costs more, and nobody looked at the reason.
+5. Somebody in your team says: take a larger model. But then each answer costs more.
+6. And nobody can say if it helps, because nobody looked at the reason.
 7. Error analysis finds the reason: read the wrong answers, group them, and count.
 8. In this video, you learn to take notes on each answer, group them, and find the first repair.
 

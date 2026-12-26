@@ -56,7 +56,7 @@
     s += t.ide(X, 224, W, 268, 'evals/checks.py', { on: 0, now: ['1@check'] });
     [[C.k('def') + ' ' + C.f('includes_facts') + '(case, out):', 1, '@short', ['2@function']], ['    ' + C.k('for') + ' fact ' + C.k('in') + ' case[' + C.s('"must_include"') + ']:', 3, '@facts', ['3@facts', '4@each']], ['        ' + C.k('if') + ' fact ' + C.k('not in') + ' out[' + C.s('"answer"') + ']:', 4, '@looks', ['4@looks', '5@missing']], ['            ' + C.k('return') + ' False, ' + C.s('f"missing {fact}"'), 5, '@fails', ['5@fails']], ['    ' + C.k('return') + ' True, ' + C.s('"ok"'), 6, '@returns', ['6@returns']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
     s += t.term(X, 508, W, 104, 'Terminal', { on: 5, now: [], wait: '@reason' }) + t.cmd(X + 12, 588, W - 24, 'FAIL  includes_facts   missing: next business day', { on: 5, now: ['5@next', '7@reason', '7@line'], wait: '@next' }, 1);
-    s += t.note(1184, 641, 'Shortened. The full file is on the page', { on: 1, wait: '@short' }, 'end');
+    s += t.note(1184, 637, 'Shortened. The full file is on the page', { on: 1, wait: '@short' }, 'end');
     return { s: s, dy: 0 };
   };
 

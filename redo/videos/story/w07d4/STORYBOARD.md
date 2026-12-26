@@ -18,29 +18,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The answer that sounds right |  | 33 s |
-| 2 | One issue on GitHub |  | 29 s |
-| 3 | Who can grade an answer? |  | 26 s |
-| 4 | The bar in front of the ride |  | 32 s |
-| 5 | The same order for the bot |  | 23 s |
-| 6 | The first check |  | 32 s |
-| 7 | Twenty-one answers at once |  | 25 s |
-| 8 | Which rules can code read? |  | 33 s |
-| 9 | One check for one rule |  | 27 s |
-| 10 | Test the check |  | 27 s |
-| 11 | Three dollars in thirty dollars |  | 32 s |
-| 12 | A right answer that fails |  | 39 s |
-| 13 | The score that likes copies |  | 33 s |
-| 14 | Stop it, or count it |  | 31 s |
-| 15 | Do you need a code check? |  | 29 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The answer that sounds right |  | 36 s |
+| 2 | One issue on GitHub |  | 32 s |
+| 3 | Who can grade an answer? |  | 29 s |
+| 4 | The bar in front of the ride |  | 34 s |
+| 5 | The same order for the bot |  | 25 s |
+| 6 | The first check |  | 34 s |
+| 7 | Twenty-one answers at once |  | 27 s |
+| 8 | Which rules can code read? |  | 36 s |
+| 9 | One check for one rule |  | 30 s |
+| 10 | Test the check |  | 30 s |
+| 11 | Three dollars in thirty dollars |  | 35 s |
+| 12 | A right answer that fails |  | 42 s |
+| 13 | The score that likes copies |  | 35 s |
+| 14 | Stop it, or count it |  | 33 s |
+| 15 | Do you need a code check? |  | 32 s |
+| 16 | Dos and don'ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:31.
+Total: about 9:15.
 
 ### 1. The answer that sounds right
 
-**Picture:** A customer with a phone. Answers of the bot fly through an open frame of thick glass, and the wrong one gets to the customer. Then a gate with one rule comes down, and it holds the next wrong answer.
+**Picture:** A customer on a park bench, the phone with the help bot, and behind the scene a shaft: the answers fall down to the customers, and nobody reads them. The wrong one brings a late fee. At the title, one rule closes the shaft as a bar: the wrong answer stops on it, and right answers come out below.
 
 1. A customer writes to your help bot: I paid at nine in the evening. Is that late?
 2. The bot says: no, your payment is not late.

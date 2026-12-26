@@ -3,26 +3,28 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d2.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One line of code, one error",
+   "title": "The number that nobody gave",
    "beats": [
     {
-     "text": "Tom needs one line of code for the file paydates.py, so he asks a chat app.",
-     "say": "Tom needs one line of code for the file paydates, so he asks a chat app."
+     "text": "Tom needs a $25 late fee after a few free days, so he asks Claude Code.",
+     "say": "Tom needs a late fee of twenty-five dollars after a few free days, so he asks Claude Code."
     },
     {
-     "text": "The app sends his question to a model, and the answer looks right."
+     "text": "Claude Code sends his request to a model, and the model writes GRACE_DAYS = 3.",
+     "say": "Claude Code sends his request to a model, and the model writes three free days."
     },
     {
-     "text": "But Python stops, because the file has no function with that name."
+     "text": "The tests pass, but a page in the company wiki says 7 free days.",
+     "say": "The tests pass, but a page in the company wiki says seven free days."
     },
     {
-     "text": "The file stays on his laptop, so the model wrote the name from memory."
+     "text": "The model never saw this page, so it wrote a number from memory."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A name can look right and still not exist. The model never saw the file."
+    "A wrong number can run and pass the tests. The model never saw the rule."
    ]
   },
   {
@@ -48,7 +50,7 @@
    "title": "One token at a time",
    "beats": [
     {
-     "text": "The model reads the text so far, just before the name of the function."
+     "text": "The text so far stops before the number of free days, and the model reads all of it."
     },
     {
      "text": "It gives a chance to every token that it knows."
@@ -70,14 +72,15 @@
    "title": "Some luck in each pick",
    "beats": [
     {
-     "text": "Tom asks the same question two times, and he gets two names."
+     "text": "Tom sends the same request in a new chat, and now the model writes 5.",
+     "say": "Tom sends the same request in a new chat, and now the model writes five."
     },
     {
      "text": "The pick has some luck in it, and the temperature says how much."
     },
     {
-     "text": "At temperature 0, the token with the best chance wins, but this name is wrong too.",
-     "say": "At temperature zero, the token with the best chance wins, but this name is wrong too."
+     "text": "At temperature 0, the token with the best chance wins, but 3 is wrong too.",
+     "say": "At temperature zero, the token with the best chance wins, but three is wrong too."
     },
     {
      "text": "On a busy server, a test with 1,000 runs at 0 gave 80 different answers.",
@@ -91,16 +94,16 @@
    ]
   },
   {
-   "title": "Why the wrong name sounds right",
+   "title": "Why the wrong number looks right",
    "beats": [
     {
      "text": "The model learned from very much public code, and then its memory froze."
     },
     {
-     "text": "The file of the team is private, so it is not in this memory."
+     "text": "The rule of the company is private, so it is not in this memory."
     },
     {
-     "text": "The model looks nothing up, and it writes a name that is common in code."
+     "text": "The model looks nothing up, and it writes a number that is common in code."
     }
    ],
    "rule": [
@@ -110,26 +113,27 @@
    ]
   },
   {
-   "title": "Give it the file",
+   "title": "Give it the rule",
    "beats": [
     {
-     "text": "Tom puts the text of the file into the chat, before his question."
+     "text": "Tom copies the rule into the project, and he types @late-fees.md in his request.",
+     "say": "Tom copies the rule into a file of the project, and his request names this file."
     },
     {
-     "text": "The model reads the file and the question together."
+     "text": "Now the rule and the request go to the model as one text."
     },
     {
-     "text": "Now the answer has the right name, roll_forward.",
-     "say": "Now the answer has the right name, roll forward."
+     "text": "So 7 gets a chance of 99.9%, and the model writes GRACE_DAYS = 7.",
+     "say": "So seven gets a chance of almost one hundred percent, and the model writes seven."
     },
     {
-     "text": "Tom runs the code and tests it, because an import line can still be wrong."
+     "text": "Tom also runs his own test, because other lines can still be wrong."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Give the model the file first. Then run the code that it writes."
+    "Give the model the rule first. Then run your own test on the code."
    ]
   },
   {
@@ -139,7 +143,7 @@
      "text": "Many public texts show a loop in Python, so Tom asks for that directly."
     },
     {
-     "text": "His own file, a new price or an exact rule goes into the prompt."
+     "text": "A company rule, a new price or his own file goes into the prompt."
     },
     {
      "text": "For a count or a sum, he asks for code, and he runs it."
@@ -155,22 +159,22 @@
    "title": "Dos and don’ts",
    "beats": [
     {
-     "text": "Tom puts the file before his question, so the model can read the fact."
+     "text": "Tom puts the rule before his request, so the model can read the fact."
     },
     {
-     "text": "He runs each new line, because Python finds a made-up name at once."
+     "text": "His request tells the model to ask for each number that is not there."
     },
     {
      "text": "He does not trust an answer because it sounds sure."
     },
     {
-     "text": "He tests what the code does, and not one exact text."
+     "text": "He checks the code with his own test, because the tests of the model can be wrong too."
     }
    ],
    "rule": [
     "next",
     "Your next step",
-    "Find one name in your last chat that you did not check, and give the model its file."
+    "Find one number in your last chat that you did not give, and give the model its rule."
    ]
   }
  ]

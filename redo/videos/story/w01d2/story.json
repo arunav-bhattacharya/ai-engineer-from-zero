@@ -2,9 +2,10 @@
  "slug": "w01d2-concept",
  "lesson": "w01d2",
  "title": "How an LLM writes text",
- "style": 2, "pace": 201.4,
- "claim": "A model writes one small piece at a time, and each piece is a likely one. If a fact is not in the prompt, the model guesses.",
- "idea": "Tom, a developer, asks a chat app for one line of code, and the function in it does not exist. A grandfather who tells a story from memory shows why, one time, in steps 2 and 3. After that, the story is only the work of Tom: the line of code token by token, the file in the prompt, the run and the test.",
+ "style": 2,
+ "pace": 201.4,
+ "claim": "A model writes one small piece at a time, and each piece is a likely one. If a fact is not in the prompt, the model guesses, and a guess can run without an error.",
+ "idea": "Tom, a developer, asks Claude Code for a late fee after \"a few free days\". He does not say how many. The model writes 3, the tests pass, and the code goes live. The rule of the company is 7. A grandfather who tells a story from memory shows why, one time, in steps 3 and 4. After that, the story is only the work of Tom: the line GRACE_DAYS = 3 token by token, the rule in the prompt, his own test.",
  "map": [
   [
    "The model",
@@ -23,28 +24,26 @@
    "The next word"
   ],
   [
-   "A made-up function name",
+   "A made-up number of free days",
    "The name Bruno"
   ],
   [
-   "The file in the prompt",
+   "The rule in the prompt",
    "The book, open on his knees"
   ]
  ],
  "limits": [
-  "The grandfather knows that he made up the name. A model has no such check. Step 10 says it.",
-  "The file paydates.py is an example of a private file. The replies, the chances, the token numbers and the errors are from real runs with the small model qwen3.5:4b and Python on our computer.",
-  "In the picture the model is on a server, as in most chat apps. For the runs, it was on our own computer."
+  "The grandfather knows that he made up the name. A model has no such check. Step 11 says it.",
+  "The chances, the token numbers, the 100 picks, the ten programs and the ten questions back are from real runs with the small model qwen3.5:4b on our computer. The screens of Claude Code are drawings: a larger model can ask back, and then no guess goes live.",
+  "In the picture the model is on a server, as for Claude Code. For the runs, it was on our own computer."
  ],
  "poster": "8.6",
  "say": {
-  "paydates": "pay dates",
   "LLM": "L L M"
  },
  "fine": [
   "evening",
   "training",
-  "working",
   "coding"
  ],
  "view": {
@@ -83,10 +82,10 @@
     9,
     10
    ],
-   "why a wrong name sounds right": [
+   "why a wrong number looks right": [
     11
    ],
-   "why the file in the prompt repairs it": [
+   "why the rule in the prompt repairs it": [
     12,
     13
    ]
@@ -97,33 +96,34 @@
  },
  "steps": [
   {
-   "title": "The bridge that was not there",
-   "picture": "Tom, and two towers with a gap between Saturday and Monday. Pieces of a code line make a bridge. The bill rolls onto it, one piece turns to clay and breaks, and the bill falls.",
+   "title": "The number that nobody gave",
+   "picture": "Tom at his desk, the terminal with Claude Code on his laptop, and behind the scene a line of code and a ladder of days. The model writes a 3, so the fee starts on day 4. The payment of day 5 falls into the red part. At the title the 7 of the rule stands there, and day 5 is free.",
    "open": {
-    "problem": "A chat app writes code that looks right, but a name in it does not exist. The model did not look the name up, it guessed.",
+    "problem": "Claude Code writes code that runs and passes its tests, but one number in it is made up. Nobody gave the number, and the model guessed.",
     "topic": "LLM (large language model)",
-    "promise": "You see how it picks each piece, why it makes up names, and how to stop that."
+    "promise": "You see how it picks each piece, why it makes up facts, and how to stop that."
    },
    "lines": [
-    "A payment falls on Saturday. Your app must move it to Monday, so you ask a chat app for code.",
-    "An AI model writes the code piece by piece, like a bridge to Monday, and it looks perfect.",
-    "You run it, and it breaks: it calls a function that does not exist.",
-    "The payment never arrives, and now your customer has a late fee.",
-    "The model did not look the function up. It made a likely guess.",
+    "Your app needs a late fee, so you ask Claude Code to write it.",
+    "An AI model writes the code piece by piece. All tests pass, and the code goes live.",
+    "Then a customer pays five days late, and your app takes a fee of twenty-five dollars.",
+    "That is wrong: your company gives each customer seven free days.",
+    "You did not say this number, and the model did not ask. It wrote a likely one: three.",
     "Such a model is an LLM, a large language model: it writes text one likely piece at a time.",
-    "In this video, you see how it picks each piece, why it makes up names, and how to stop that."
+    "In this video, you see how it picks each piece, why it makes up facts, and how to stop that."
    ]
   },
   {
-   "title": "Two names, two errors",
-   "picture": "Tom with the bill app and the chat app, the file of the team, and the terminal with the two errors.",
+   "title": "Two chats, two numbers",
+   "picture": "The terminal with Claude Code at the left: the request, the code, the tests. At the right the change goes live, then the issue of the customer and the rule. Then a new chat with a new number.",
    "lines": [
     "Tom is a developer, and his team builds an app that pays bills.",
-    "The team has the code for dates in a file, and its name is paydates.",
-    "Tom does not know the function in it, so he asks a chat app for one line of code.",
-    "The answer is add working day, but Python stops: the file has no function with this name.",
-    "Tom asks again and gets another name, get next working day, but the file does not have it.",
-    "So he wants to know where these names come from."
+    "He asks Claude Code for a late fee of twenty-five dollars, after a few free days.",
+    "It writes the code and the tests, all tests pass, and the change goes live.",
+    "One week later, his team gets an issue: a customer paid after five days, and the app took the fee.",
+    "The code gives three free days, but the rule of the company says seven.",
+    "Tom asks again in a new chat, and now the code says five.",
+    "So he wants to know where these numbers come from."
    ]
   },
   {
@@ -151,51 +151,51 @@
    ]
   },
   {
-   "title": "What is behind the chat app",
-   "picture": "Tom’s laptop with the chat app and the file, and a server with the model. Only the prompt goes over.",
+   "title": "What is behind Claude Code",
+   "picture": "Tom’s laptop with Claude Code and the project, and a server with the model. Only the prompt goes over. The page of the wiki stays outside.",
    "lines": [
-    "A chat app has a part like this grandfather: the model.",
-    "The chat app is on Tom’s laptop, but the model runs on a server, on the internet.",
+    "Claude Code has a part like this grandfather: the model.",
+    "Claude Code runs on Tom’s laptop, but the model runs on a server, on the internet.",
     "LLM is short for large language model: a program that reads text and writes text.",
     "Its memory is called the weights: billions of numbers.",
     "These numbers were set in training, when the model read very many texts.",
-    "The app sends only the text of the chat, and this text is called the prompt.",
-    "The file paydates stays on the laptop, so the model never sees it.",
+    "Claude Code sends Tom’s request and the files that it opened, and this text is called the prompt.",
+    "The rule with the seven days is on a page in the company wiki, so the model never sees it.",
     "It has no book, so it must write from memory."
    ]
   },
   {
    "title": "The pieces are tokens",
-   "picture": "The line of code of the first answer. It breaks into eleven tokens, and each token gets its number.",
+   "picture": "The line of code with the number. It breaks into six tokens, and each token gets its code number.",
    "lines": [
     "A model does not write a whole answer at once. It writes small pieces, called tokens.",
     "A token is often a short word, or a part of a long word or name.",
-    "This line of code has eleven tokens, and the name paydates is two of them.",
-    "Each token has a number, because a model is math, and math needs numbers.",
-    "The model sees only these numbers, so it counts the letters in a word badly."
+    "This line of code has six tokens: three for the name, then the equal sign, a space, and the three.",
+    "Each token has its own code number, because a model is math, and math needs numbers.",
+    "The model sees only these code numbers, so it counts the letters in a word badly."
    ]
   },
   {
    "title": "A chance for every token",
-   "picture": "The answer stops before the name of the function. Four bars show the real chances of the next token.",
+   "picture": "The answer stops before the number. Bars show the real chances of the next token.",
    "lines": [
-    "Now stop the answer in the middle, just before the name of the function.",
-    "The model reads all the text so far: Tom’s question, and the start of the answer.",
+    "Now stop the answer in the middle, just before the number of days.",
+    "The model reads all the text so far: Tom’s request, and the start of the code.",
     "Then it gives a chance to every token that it knows.",
-    "The token next gets fifty-one percent, and move gets nineteen.",
-    "Work gets eight percent, and add gets six.",
-    "All four are a good start for a name, because much code has names like these.",
-    "But the model does not know which name is in the file."
+    "The token three gets seventy-four percent, and five gets twenty-one.",
+    "Seven is the right number, and it gets only three percent.",
+    "All of them look good in this place, because much code has small numbers like these.",
+    "And the model does not know the rule of this company."
    ]
   },
   {
    "title": "Pick one, add it, start again",
    "picture": "The picked token goes to the end of the line, and a round arrow closes the loop. The line grows to its end.",
    "lines": [
-    "Then one token is picked. This time it is add, and the next step shows why.",
+    "Then one token is picked, and this time it is three.",
     "It goes to the end of the text, and the model reads the longer text.",
-    "It gives new chances, and the next pick is working.",
-    "The loop goes on: day, and then the date in brackets, and the line is complete.",
+    "It gives new chances, and now a new line gets ninety-nine percent.",
+    "The loop goes on, and for the fee it writes twenty-five. This is right, because Tom gave it.",
     "It stops at a special end token, or at a length limit that the app sets.",
     "So an answer appears piece by piece, and a long answer takes more time.",
     "This work has a name: next-token prediction."
@@ -203,16 +203,17 @@
   },
   {
    "title": "Some luck in each pick",
-   "picture": "Left: eight tries at the normal setting, eight answers. Right: three tries at temperature zero, one answer, and it is wrong too.",
+   "picture": "Left: one hundred picks of the number, 71 times three and 29 times five. Right: three tries at temperature zero, three times three.",
    "lines": [
-    "But why did Tom get two different names for one question?",
+    "But why did Tom get three in one chat and five in the next?",
     "The app does not always take the token with the best chance.",
     "It picks by luck, and a token with a better chance wins more often.",
-    "We asked a small model eight times, and we got eight different answers.",
+    "We let a small model pick this number one hundred times: mostly it took three, and sometimes five.",
+    "Seven, the right number, never came.",
     "A setting says how much luck is in the pick, and its name is temperature.",
     "At temperature zero, the token with the best chance always wins.",
-    "We asked three times at zero, and each time the answer was next working day.",
-    "But this name is wrong too, because the model still does not know the file."
+    "We asked three times at zero, and each time the answer was three.",
+    "But three is wrong too, because the model still does not know the rule."
    ]
   },
   {
@@ -228,41 +229,44 @@
    ]
   },
   {
-   "title": "Why the wrong name sounds right",
-   "picture": "Left: public texts go into the model in training. Right: the private file with a cross. Under it: what the grandfather and the model know.",
+   "title": "Why the wrong number looks right",
+   "picture": "Left: public texts go into the model in training. Right: the private page of the wiki with a cross. Under it: what warns Tom, and what the grandfather and the model know.",
    "lines": [
-    "Now you can say where the wrong names come from.",
+    "Now you can say where the wrong numbers come from.",
     "In training, the model read very much public text, and code is a part of it.",
-    "So it learned which token usually comes next, and it writes a name like the names in that code.",
-    "But the file of Tom’s team is private, so the model never read it.",
-    "The model does not look the name up, and it gives you no warning.",
+    "So it learned which token usually comes next, and for free days, that is a small number.",
+    "But the rule of Tom’s company is private, so the model never read it.",
+    "The model does not look the number up, and it gives you no warning.",
+    "Python gives no warning either, because the code runs. And the tests have the same wrong three.",
     "An answer that sounds sure and is false has a name: hallucination.",
     "The grandfather knows that he made up the name, but a model has no such check."
    ]
   },
   {
-   "title": "The full job: give it the file",
-   "picture": "Four questions at the left. At the right: the file with the right name, the chat with the file in it, and the new chances.",
+   "title": "The full job: give it the rule",
+   "picture": "Four questions at the left. At the right: the page with the rule, then Claude Code with the file in the request, the new line, and the new chances.",
    "lines": [
-    "The full job has four questions, and the first is: which function is the right one?",
-    "The answer is in the file, so Tom opens it, and he finds the name: roll forward.",
-    "Question two: can the model use this name?",
-    "Tom puts the text of the file into the chat, before his question.",
-    "The model reads the file and the question together, and the same loop starts.",
-    "Now roll gets almost one hundred percent, because the name is in the text.",
-    "And the new line of code has the right name: roll forward."
+    "The full job has four questions, and the first is: what is the right number?",
+    "Tom finds it in the wiki of his company: seven free days, and from day eight, the fee.",
+    "Question two: can the model use this rule?",
+    "Tom saves the page as a file in the project, and he names the file in his request.",
+    "Claude Code opens the file, so the model reads the rule and the request together.",
+    "Now seven gets almost one hundred percent, because the number is in the text.",
+    "And he adds one more sentence: if I did not give you a number, ask me.",
+    "We tried this sentence ten times with the small model, and each time it asked for the number."
    ]
   },
   {
    "title": "The full job: run and check",
-   "picture": "The same four questions. At the right: the terminal with the result, then four real tries, then the test and the pull request.",
+   "picture": "The same four questions. At the right: the test that Tom writes from the rule, red with the old code and green with the new code. Then ten real tries, then the pull request.",
    "lines": [
-    "Question three: does the code run?",
-    "Tom tries it with a due date on a Saturday, and Python prints: Monday.",
+    "Question three: does the code do what the rule says?",
+    "Tom writes one test by hand, from the rule: day seven is free, and day eight costs the fee.",
+    "With the old code, this test fails. With the new code, it passes.",
     "Question four: can Tom trust each answer now?",
-    "We gave the file to the small model four times, and it used the right name each time.",
-    "But two of the four answers had a mistake in the import line, and Python stopped.",
-    "So Tom reads the code, runs a test, and only then sends the change to his team."
+    "We gave the rule to the small model ten times, and it wrote seven each time.",
+    "But four of the ten programs stopped with an error, because their other lines are likely text too.",
+    "So Tom reads the code, runs his test, and only then sends the change to his team."
    ]
   },
   {
@@ -272,7 +276,7 @@
     "Not every question needs a file, so ask three questions first.",
     "Do very many public texts have the answer, such as how to write a loop in Python?",
     "Then ask directly, because the model saw this often in training.",
-    "Is the answer private, new or exact, such as your own file or a price?",
+    "Is the answer private, new or exact, such as a rule of your company or a price?",
     "Then put that text into the prompt.",
     "A coding assistant works inside your project, so it can open the file. Tell it which one.",
     "Do you need a count or a sum? The model is weak at this.",
@@ -286,8 +290,8 @@
     "The model writes likely text, true or not, so a few rules help you.",
     "Put the file or the rule before your question, because then the model can read the fact.",
     "For a library, give it the docs of your version, because names change.",
-    "Run the code, because Python finds a made-up name in a second.",
-    "Ask for a short answer, because each token takes time.",
+    "Tell the model to ask you, because without this sentence it often guesses.",
+    "Write one test by hand, from the rule, because the tests of the model can have the same mistake.",
     "Do not trust an answer because it sounds sure. A wrong answer sounds the same.",
     "Do not only ask again, because you get one more guess.",
     "Do not use temperature zero to get the truth, because it only removes the luck.",
@@ -303,8 +307,8 @@
     "Each token gets a chance, one is picked and added, and the loop starts again.",
     "If the fact is in the prompt, the model can use it.",
     "If the fact is not in the prompt, the model writes likely text, and that can be false.",
-    "Now open your last chat about code, and find one name that you did not check.",
-    "If its file or its docs page is not in the chat, put it there and ask again."
+    "Now open the last code that a model wrote for you, and find one number that you did not give.",
+    "Look up the rule for it, put the rule into the chat, and ask again."
    ]
   }
  ]

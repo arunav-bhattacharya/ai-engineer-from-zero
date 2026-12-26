@@ -1,307 +1,307 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.286
+00:00:00.800 --> 00:00:05.767
 A customer writes to your help bot: I paid at nine in the evening. Is that late?
 
-00:00:05.986 --> 00:00:09.074
+00:00:06.467 --> 00:00:09.888
 The bot says: no, your payment is not late.
 
-00:00:09.774 --> 00:00:15.640
+00:00:10.588 --> 00:00:17.084
 But it is late. After eight, a payment counts for the next day. So the customer pays a late fee.
 
-00:00:16.340 --> 00:00:19.660
+00:00:17.784 --> 00:00:21.465
 The bot writes hundreds of answers, and nobody can read them all.
 
-00:00:20.360 --> 00:00:25.371
+00:00:22.165 --> 00:00:27.719
 This needs a code check: a few lines of plain code that test one rule in an answer.
 
-00:00:26.571 --> 00:00:31.323
+00:00:28.419 --> 00:00:33.682
 In this video, you write a check, you test it, and you learn which faults it cannot see.
 
-00:00:33.523 --> 00:00:38.237
+00:00:35.882 --> 00:00:41.080
 Victor is the developer of this bot, and the wrong answer is now an issue on GitHub.
 
-00:00:38.937 --> 00:00:43.639
+00:00:41.780 --> 00:00:46.961
 He can repair this one answer. But his next change to the bot can break another one.
 
-00:00:44.340 --> 00:00:49.434
+00:00:47.661 --> 00:00:53.291
 He has a list of twenty-one test questions. Each one has the facts that a right answer needs.
 
-00:00:50.134 --> 00:00:52.485
+00:00:53.991 --> 00:00:56.585
 For this question, the fact is: next business day.
 
-00:00:53.185 --> 00:00:57.046
+00:00:57.285 --> 00:01:01.534
 After each change, somebody must compare twenty-one answers with this list.
 
-00:00:57.746 --> 00:00:59.975
+00:01:02.234 --> 00:01:04.715
 Victor does not want to do that by hand.
 
-00:01:02.175 --> 00:01:05.209
+00:01:06.915 --> 00:01:10.266
 Three kinds of graders can read an answer and say pass or fail.
 
-00:01:05.909 --> 00:01:12.006
+00:01:10.966 --> 00:01:17.708
 Code is fast, it costs almost nothing, and its result is always the same. But it reads only words.
 
-00:01:12.706 --> 00:01:17.213
+00:01:18.408 --> 00:01:23.385
 A second model understands more. But it costs money, and its result can change.
 
-00:01:17.913 --> 00:01:20.913
+00:01:24.085 --> 00:01:27.415
 A person understands most, but a person is slow.
 
-00:01:21.613 --> 00:01:26.512
+00:01:28.115 --> 00:01:33.549
 So start with code. When code can decide a rule, you need no model and no person for it.
 
-00:01:28.712 --> 00:01:34.356
+00:01:35.749 --> 00:01:42.007
 First the fast one, then the one who understands: Victor knows this order from a fair.
 
-00:01:35.056 --> 00:01:40.097
+00:01:42.707 --> 00:01:48.291
 In front of a fast ride stands a bar, and each child must be taller than this bar.
 
-00:01:40.797 --> 00:01:44.726
+00:01:48.991 --> 00:01:53.345
 The bar takes one second, and it is the same for each child.
 
-00:01:45.426 --> 00:01:48.586
+00:01:54.045 --> 00:01:57.550
 But the bar does not see that a tall child is afraid.
 
-00:01:49.286 --> 00:01:53.017
+00:01:58.250 --> 00:02:02.387
 A man at the ride sees it. He looks at the face, and he asks.
 
-00:01:53.717 --> 00:01:57.599
+00:02:03.087 --> 00:02:07.386
 So the bar comes first, and the man looks only at the children who pass it.
 
-00:01:59.799 --> 00:02:02.362
+00:02:09.586 --> 00:02:12.435
 Now give each part its real name.
 
-00:02:03.062 --> 00:02:05.190
+00:02:13.135 --> 00:02:15.491
 Each child is one answer of the bot.
 
-00:02:05.890 --> 00:02:08.888
+00:02:16.191 --> 00:02:19.505
 The bar is the code check, and its height is the rule.
 
-00:02:09.588 --> 00:02:13.564
+00:02:20.205 --> 00:02:24.605
 The man is the second model: he sees more, but he needs more time.
 
-00:02:14.264 --> 00:02:19.814
+00:02:25.305 --> 00:02:31.451
 A code check is one small function. It gets an answer, and it returns pass or fail with a reason.
 
-00:02:22.014 --> 00:02:25.048
+00:02:33.651 --> 00:02:37.016
 This is the check for the wrong answer, in a short form.
 
-00:02:25.748 --> 00:02:28.660
+00:02:37.716 --> 00:02:40.948
 The function gets the test case and the answer of the bot.
 
-00:02:29.360 --> 00:02:32.492
+00:02:41.648 --> 00:02:45.114
 The test case has the facts that must be in the answer.
 
-00:02:33.192 --> 00:02:36.189
+00:02:45.814 --> 00:02:49.134
 For each fact, the code looks for the words in the answer.
 
-00:02:36.889 --> 00:02:42.727
+00:02:49.834 --> 00:02:56.301
 If a fact is missing, the check fails, and it returns the reason: missing, next business day.
 
-00:02:43.427 --> 00:02:45.862
+00:02:57.001 --> 00:02:59.709
 If all facts are there, it returns pass.
 
-00:02:46.562 --> 00:02:50.737
+00:03:00.409 --> 00:03:05.034
 This reason is important. Victor reads one line, and he knows what to repair.
 
-00:02:52.937 --> 00:02:57.288
+00:03:07.234 --> 00:03:12.045
 Victor sends all twenty-one questions to the bot. The answers take almost two minutes.
 
-00:02:57.988 --> 00:03:01.250
+00:03:12.745 --> 00:03:16.347
 Then the checks read all of them in two milliseconds.
 
-00:03:01.950 --> 00:03:04.182
+00:03:17.047 --> 00:03:19.524
 Seventeen answers pass, and four fail.
 
-00:03:04.882 --> 00:03:09.737
+00:03:20.224 --> 00:03:25.579
 One is the payment at nine. Another one says that autopay is still on, but it is paused.
 
-00:03:10.437 --> 00:03:12.903
+00:03:26.279 --> 00:03:29.013
 The other two miss the highest amount, and the late fee.
 
-00:03:13.603 --> 00:03:16.384
+00:03:29.713 --> 00:03:32.782
 Victor reads only four answers, and not twenty-one.
 
-00:03:18.584 --> 00:03:23.338
+00:03:34.982 --> 00:03:40.249
 A fact is only one kind of rule. Which other faults can plain code see?
 
-00:03:24.038 --> 00:03:28.283
+00:03:40.949 --> 00:03:45.663
 This bot gets help texts from a search, and it names its source by number.
 
-00:03:28.983 --> 00:03:33.943
+00:03:46.363 --> 00:03:51.860
 One answer names source five, but the search sent only four. Code can count that.
 
-00:03:34.643 --> 00:03:38.130
+00:03:52.560 --> 00:03:56.424
 An answer shows a card number. Code can find a long row of digits.
 
-00:03:38.830 --> 00:03:43.219
+00:03:57.124 --> 00:04:01.988
 An answer must be JSON for the next program. Code can read it and look for each key.
 
-00:03:43.919 --> 00:03:48.892
+00:04:02.688 --> 00:04:08.207
 And if the bot takes an action, check the end result: is the payment really in the database?
 
-00:03:51.092 --> 00:03:55.726
+00:04:10.407 --> 00:04:15.522
 Do not put all rules into one large check with the name: answer is good.
 
-00:03:56.426 --> 00:03:58.621
+00:04:16.222 --> 00:04:18.629
 When it fails, you do not know why.
 
-00:03:59.321 --> 00:04:02.876
+00:04:19.329 --> 00:04:23.253
 Write one small function for each rule, and give it the name of the rule.
 
-00:04:03.576 --> 00:04:06.152
+00:04:23.953 --> 00:04:26.791
 An answer passes only if each check passes.
 
-00:04:06.852 --> 00:04:10.274
+00:04:27.491 --> 00:04:31.259
 And count each check alone, because an average can hide a fault.
 
-00:04:10.974 --> 00:04:15.819
+00:04:31.959 --> 00:04:37.325
 Here, one answer has no source, and four miss a fact. So Victor starts with the facts.
 
-00:04:18.019 --> 00:04:22.983
+00:04:39.525 --> 00:04:45.033
 A check is code, so it can have a fault too. Then it gives a wrong result each time.
 
-00:04:23.683 --> 00:04:27.686
+00:04:45.733 --> 00:04:50.162
 So Victor writes three small tests for each check, in pytest.
 
-00:04:28.386 --> 00:04:33.675
+00:04:50.862 --> 00:04:56.730
 A good answer must pass. A bad answer must fail. And one answer is difficult on purpose.
 
-00:04:34.375 --> 00:04:37.568
+00:04:57.430 --> 00:05:00.964
 The tests need no model, and they run in less than a second.
 
-00:04:38.268 --> 00:04:42.833
+00:05:01.664 --> 00:05:06.716
 Then he breaks the check on purpose, and one test fails. Now he knows that the tests work.
 
-00:04:45.033 --> 00:04:49.759
+00:05:08.916 --> 00:05:14.172
 This case is difficult. A debit card payment costs three dollars, so the check looks for that.
 
-00:04:50.459 --> 00:04:54.563
+00:05:14.872 --> 00:05:19.413
 But the bot says thirty dollars. Does the check pass or fail?
 
-00:04:55.263 --> 00:04:59.737
+00:05:20.113 --> 00:05:25.056
 It passes, because thirty dollars also starts with a dollar sign and a three.
 
-00:05:00.437 --> 00:05:02.295
+00:05:25.756 --> 00:05:27.795
 So the check lets a wrong answer through.
 
-00:05:02.995 --> 00:05:07.123
+00:05:28.495 --> 00:05:33.042
 Victor adds a guard: no other digit can stand directly before or after the number.
 
-00:05:07.823 --> 00:05:09.823
+00:05:33.742 --> 00:05:35.946
 Now the check fails, and that is right.
 
-00:05:10.523 --> 00:05:14.691
+00:05:36.646 --> 00:05:41.263
 For money, he compares amounts and not letters. So the bot can also write the cents.
 
-00:05:16.891 --> 00:05:21.119
+00:05:43.463 --> 00:05:48.141
 The other fault is just as bad: the answer is right, and the check says fail.
 
-00:05:21.819 --> 00:05:27.809
+00:05:48.841 --> 00:05:55.464
 The check looks for the digit two, and the bot writes the word two. So allow both forms.
 
-00:05:28.509 --> 00:05:33.616
+00:05:56.164 --> 00:06:01.816
 It can also go the other way. The bot says: the fee is not thirty dollars. The amount is there.
 
-00:05:34.316 --> 00:05:39.789
+00:06:02.516 --> 00:06:08.566
 But the meaning is the opposite. So the check also looks for a no or a not before the amount.
 
-00:05:40.489 --> 00:05:42.873
+00:06:09.266 --> 00:06:11.909
 This finds the usual cases, and not all of them.
 
-00:05:43.573 --> 00:05:49.035
+00:06:12.609 --> 00:06:18.655
 But some facts have no fixed words. Friday, or the day before the weekend: both can be right.
 
-00:05:49.735 --> 00:05:53.045
+00:06:19.355 --> 00:06:23.008
 Code cannot decide that. Give this rule to a second model.
 
-00:05:55.245 --> 00:06:00.177
+00:06:25.208 --> 00:06:30.661
 Some teams do not write rules. They have one good answer, and they score all others against it.
 
-00:06:00.877 --> 00:06:03.473
+00:06:31.361 --> 00:06:34.214
 A usual score counts the words that both answers share.
 
-00:06:04.173 --> 00:06:07.794
+00:06:34.914 --> 00:06:38.922
 Victor tries it. The good answer says: the late fee is thirty dollars.
 
-00:06:08.494 --> 00:06:13.334
+00:06:39.622 --> 00:06:44.959
 The best score is one. A right answer in new words gets only zero point one two.
 
-00:06:14.034 --> 00:06:19.504
+00:06:45.659 --> 00:06:51.719
 A wrong answer says three hundred dollars, and it gets zero point eight. It copied the rest.
 
-00:06:20.204 --> 00:06:25.044
+00:06:52.419 --> 00:06:57.779
 So use such a score only as a hint, and test each important fact with its own check.
 
-00:06:27.244 --> 00:06:29.588
+00:06:59.979 --> 00:07:02.546
 You can run the same check in two places.
 
-00:06:30.288 --> 00:06:34.608
+00:07:03.246 --> 00:07:08.026
 Before the customer sees the answer, it is a guardrail. It can block the answer.
 
-00:06:35.308 --> 00:06:36.623
+00:07:08.726 --> 00:07:10.156
 A card number needs this.
 
-00:06:37.323 --> 00:06:42.026
+00:07:10.856 --> 00:07:16.052
 But a false alarm hurts a real customer: here, a long order number is blocked too.
 
-00:06:42.726 --> 00:06:47.784
+00:07:16.752 --> 00:07:22.334
 After the answer, or in your tests, it is an evaluator. It blocks nothing, and it counts.
 
-00:06:48.484 --> 00:06:53.295
+00:07:23.034 --> 00:07:28.336
 A missing fact belongs there, because the list of right facts exists only for the test questions.
 
-00:06:53.995 --> 00:06:55.260
+00:07:29.036 --> 00:07:30.431
 Decide this for each check.
 
-00:06:57.460 --> 00:07:02.483
+00:07:32.631 --> 00:07:38.164
 You meet code checks in help bots, in agents, and where a program reads the output of a model.
 
-00:07:03.183 --> 00:07:07.656
+00:07:38.864 --> 00:07:43.806
 Can you write the rule in one sentence, with no word like good or friendly? Then use code.
 
-00:07:08.356 --> 00:07:13.765
+00:07:44.506 --> 00:07:50.473
 Must the answer have a fixed form, such as JSON? Then use code, on each answer.
 
-00:07:14.465 --> 00:07:18.881
+00:07:51.173 --> 00:07:56.051
 Is it about meaning or tone? Then use a second model, and check that model with people.
 
-00:07:19.581 --> 00:07:24.317
+00:07:56.751 --> 00:08:01.999
 Did the fault happen only one time? First add a test question, and then decide.
 
-00:07:26.517 --> 00:07:29.936
+00:08:04.199 --> 00:08:07.988
 Return a reason with each fail, because you read many of them.
 
-00:07:30.636 --> 00:07:35.999
+00:08:08.688 --> 00:08:14.632
 Test each check with a good, a bad and a difficult answer, because a check can be wrong too.
 
-00:07:36.699 --> 00:07:41.359
+00:08:15.332 --> 00:08:20.507
 Run the checks on each pull request, because they are fast and need no model.
 
-00:07:42.059 --> 00:07:46.471
+00:08:21.207 --> 00:08:26.097
 Do not mix the results into one average, because it hides the rule that got worse.
 
-00:07:47.171 --> 00:07:51.377
+00:08:26.797 --> 00:08:31.447
 Do not change the bot when the check is wrong, because then you repair the wrong thing.
 
-00:07:52.077 --> 00:07:55.694
+00:08:32.147 --> 00:08:36.162
 Do not write a rule for meaning, because code reads only words.
 
-00:07:57.894 --> 00:07:59.332
+00:08:38.362 --> 00:08:39.966
 Look at the full way one more time.
 
-00:08:00.032 --> 00:08:05.699
+00:08:40.666 --> 00:08:46.933
 Victor opens a pull request. The bot answers the test questions, and the checks read each answer.
 
-00:08:06.399 --> 00:08:09.385
+00:08:47.633 --> 00:08:50.928
 A new fail stops the pull request and shows the reason.
 
-00:08:10.085 --> 00:08:14.902
+00:08:51.628 --> 00:08:56.943
 Now take one wrong answer of your own bot, and write its rule in one sentence.
 
-00:08:15.602 --> 00:08:18.392
+00:08:57.643 --> 00:09:00.723
 Write a small function for it, and three tests.
 
-00:08:19.092 --> 00:08:23.467
+00:09:01.423 --> 00:09:06.263
 Then run it over all answers that you have. You will probably find the same fault again.

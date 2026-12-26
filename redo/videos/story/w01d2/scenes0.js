@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: Tom at his desk, the chat app on his laptop, and behind the scene the code as a way from Saturday to Monday. The pieces come one by one. Three of them are a made-up name: they break, and the payment falls.
-   At the title the right name from the file stands there, and the payment arrives. The first part has the solid pieces that steps 7 to 9 use (k.d3). */
+/* Step 1, the opening in three parts: Tom at his desk, the terminal with Claude Code on his laptop, and behind the scene one line of code and the days after the due date. The model writes the line piece by piece, and the last piece is a guess: 3.
+   So the fee starts too early, and the payment of day 5 stands in the wrong part. At the title the 7 of the rule takes the place of the 3, and day 5 is free. The first part has the solid pieces that steps 7 to 9 use (k.d3). */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
@@ -22,42 +22,46 @@
   // the same pieces for the other steps
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE };
   // ---- the opening
-  var PC = ['paydates', '.add_', 'working_', 'day'], RH = 56, GAP = 28.8, sc;
+  var MO = function (s) { return '<span style="font-family:\'JetBrains Mono\',monospace;letter-spacing:0">' + s + '</span>'; }, DAYS = 8, RH = 38, STEP = 45, sc;
   var body = function (b, T) {
-    var x = b.x, w = b.w, y = b.y, cw = (w - 16) / 3, card = function (id, v, a, s) { return T.g(id, T.svg(T.box(x, y + v, w, 80, 13, '#F6D5CB', 1.2)) + T.t(x + 16, y + v + 9, a, 20.5, { c: T.MUT }) + T.t(x + 16, y + v + 38, s, 24, { b: 2, c: T.CLAY })); };
-    return T.svg(T.box(x, y, w, 96, 13, '#DCE5F2', 1.2)) + T.t(x + 16, y + 8, 'Bill of a customer', 20.5, { c: T.MUT }) + T.t(x + 16, y + 32, '$84', 24, { b: 2 }) + T.t(x + 16, y + 63, 'Due on Saturday', 20.5)
-      + ['Sat', 'Sun', 'Mon'].map(function (q, i) { return T.bar('d' + i, x + i * (cw + 8), y + 106, cw, 54, q, { mid: 1, b: i === 2 ? 2 : 0, fill: i === 2 ? '#C6D9F6' : '#F3F6FB' }); }).join('')
-      + T.g('w1', T.svg(T.box(x + w - 226, y + 176, 226, 48, 20, T.BLUE, 0)) + T.row(x + w - 226, y + 176, 48, 'Move it to Monday', 24, { c: '#fff', w: 226, al: 'center' }), x + w, y + 224)
-      + T.g('w2', T.svg(T.box(x, y + 238, 212, 48, 20, '#E8EDF5', 0)) + T.row(x, y + 238, 48, 'Here is the code', 24, { w: 212, al: 'center' }), x, y + 286) + T.g('w3', T.svg(T.tick(x + 14, y + 313, 13)) + T.row(x + 38, y + 298, 30, 'Looks perfect', 22.5, { b: 2, c: '#2F7D55' }))
-      + card('w4', 346, 'Your app stops', 'No such function') + card('w5', 436, 'The customer', 'Late fee: $25');
+    var x = b.x, w = b.w, y = b.y, dot = function (v, c) { return T.svg('<circle cx="' + (x + 7) + '" cy="' + v + '" r="5.5" fill="' + (c || '#5DB974') + '"/>'); }, L1 = '#E9E9E7', DIM = '#A9B0BD';
+    var card = function (id, v, a, s, bg, c) { return T.g(id, T.svg(T.box(x, y + v, w, 78, 11, bg, 0)) + T.t(x + 16, y + v + 9, a, 20.5, { c: '#D9E1F0' }) + T.t(x + 16, y + v + 38, s, 24, { b: 2, c: c })); };
+    return T.svg('<g>' + k.real.clawd(x, y + 2, 2.9) + '</g>') + T.t(x + 68, y, 'Claude Code', 22, { b: 2, c: '#fff' }) + T.t(x + 68, y + 27, 'bill-app', 20.5, { c: DIM })
+      + T.g('w1', T.svg(T.box(x, y + 70, w, 70, 9, '#2C3444', 0)) + T.t(x + 14, y + 79, 'Add a $25 late fee, after', 21.5, { c: '#fff' }) + T.t(x + 14, y + 107, 'a few free days', 21.5, { c: '#fff' }))
+      + T.g('w2', dot(y + 172) + T.row(x + 24, y + 156, 32, 'Writes fees.py', 21.5, { c: L1 }))
+      + T.g('w3', dot(y + 208) + T.row(x + 24, y + 192, 32, '3 tests passed', 21.5, { c: L1 }))
+      + T.g('w4', T.svg(T.tick(x + 7, y + 244, 9)) + T.row(x + 24, y + 228, 32, 'The code is live', 21.5, { c: '#8FD6A6', b: 1 }))
+      + card('w5', 284, 'Customer, 5 days late', 'Pays a fee: $25', '#4A2B2B', '#F4B3A3') + card('w6', 376, 'Rule of the company', '7 free days', '#24402F', '#A9E0BC');
   };
-  var RY = function (i) { return 60 + GAP + i * (RH + GAP); };      // the place of a piece, below Saturday
   var panel = function (B, T) {
-    var x = B.x + 16, w = B.w - 32, y = B.y + 124, link = function (v) { return T.svg('<path d="M' + (x + 34) + ' ' + v + 'v' + GAP + '" stroke="' + T.BLUE + '" stroke-width="5"/>'); };
-    return T.top('h1', '', 'The way to Monday') + T.top('h2', '', 'No such name', T.CLAY) + T.top('h3', '', 'A likely guess', T.CLAY) + T.top('h4', '', 'The right name')
-      + T.bar('sat', x, y, w, 60, 'Saturday', { fill: '#C6D9F6', b: 2, z: 24 }) + T.bar('mon', x, y + 428, w, 60, '', { fill: '#C6D9F6' }) + T.bar('mong', x, y + 428, w, 60, '', { fill: '#CFE8DF' }) + T.g('mont', T.row(x + 18, y + 428, 60, 'Monday', 24, { b: 2 }))
-      + PC.map(function (q, i) { var v = y + RY(i); return T.g('l' + i, link(v - GAP)) + T.g('p' + i, T.bar('a' + i, x, v, w, RH, '', { fill: '#DCE5F2' }) + (i ? T.bar('c' + i, x, v, w, RH, '', { fill: '#F6D5CB' }) : '') + T.row(x + 18, v, RH, q, 24, { b: 1 }), x + w / 2, v + RH / 2); }).join('') + T.g('l4', link(y + 428 - GAP))
-      + T.g('gap', T.svg('<path d="' + T.box(x, y + 78, w, 332, 13, '').match(/d="([^"]+)"/)[1] + '" fill="#F3F6FB" stroke="#8EA3C6" stroke-width="2" stroke-dasharray="9 8"/>') + T.t(x + 20, y + 206, 'No way yet', 26, { b: 1, w: w - 40, al: 'center' }) + T.t(x + 20, y + 244, 'Tom needs code for it', 21, { c: T.MUT, w: w - 40, al: 'center' }))
-      + [['.roll_', 'This name stands'], ['forward', 'in your file']].map(function (q, i) { var h = (3 * RH + GAP) / 2, v = y + RY(1) + i * (h + GAP); return T.g('ok' + i, link(v - GAP) + T.svg(T.box(x, v, w, h, 13, '#CFE8DF', 1.2)) + T.t(x + 18, v + 16, q[0], 25, { b: 2 }) + T.t(x + 18, v + 52, q[1], 21, { c: T.MUT }) + (i ? link(y + 428 - GAP) : '')); }).join('')
-      + T.g('pay', T.svg(T.box(x + w - 98, y + 9, 84, 42, 12, T.BLUE, 0)) + '<div class="a" id="' + T.id('payc') + '" style="inset:0">' + T.svg(T.box(x + w - 98, y + 9, 84, 42, 12, '#B24A31', 0)) + '</div>' + T.row(x + w - 98, y + 9, 42, '$84', 24, { c: '#fff', b: 2, w: 84, al: 'center' }), x + w - 56, y + 30);
+    var x = B.x + 16, w = B.w - 32, y = B.y + 122, W = [w - 40 - 66 - 14, 40, 66], X = [x, x + W[0] + 7, x + W[0] + W[1] + 14], ly = y + 116, row = function (i) { return ly + i * STEP; }, s = '';
+    s += T.top('h1', '', 'The days in the code') + T.top('h2', '', 'Fee on day 5', T.CLAY) + T.top('h3', '', '4 wrong days', T.CLAY) + T.top('h4', '', 'A likely guess', T.CLAY) + T.top('h5', '', 'The right number');
+    s += T.svg(T.dash(x, y, w, 60, 11)) + ['GRACE_DAYS', '=', '3'].map(function (q, i) { return T.g('p' + i, T.bar('a' + i, X[i], y, W[i], 60, '', { fill: '#C6D9F6' }) + (i === 2 ? T.bar('c2', X[2], y, W[2], 60, '', { fill: '#F6D5CB' }) + T.bar('g2', X[2], y, W[2], 60, '', { fill: '#CFE8DF' }) : '') + T.g('t' + i, T.row(X[i] + (i ? 0 : 14), y, 60, MO(q), i ? 27 : 23, { b: 2, w: W[i] - (i ? 0 : 28), al: 'center' })) + (i === 2 ? T.g('t7', T.row(X[2], y, 60, MO('7'), 27, { b: 2, w: W[2], al: 'center' })) : ''), X[i] + W[i] / 2, y + 30); }).join('');
+    s += T.t(x + 16, y + 78, 'Days after the due date', 21, { c: T.MUT });
+    for (var i = 0; i < DAYS; i++) { var v = row(i), a = i < 3, b = i > 2 && i < 7;
+      s += T.bar('n' + i, x, v, w, RH, '', { r: 9 }) + (a || b ? T.bar('ok' + i, x, v, w, RH, '', { r: 9, fill: '#CFE8DF' }) : '') + (a ? '' : T.bar('fee' + i, x, v, w, RH, '', { r: 9, fill: '#DCE5F2' })) + (b ? T.bar('bad' + i, x, v, w, RH, '', { r: 9, fill: '#F6D5CB' }) + T.bar('okk' + i, x, v, w, RH, '', { r: 9, fill: '#CFE8DF' }) : '')
+        + T.row(x + 16, v, RH, 'Day ' + (i + 1), 21.5, { b: 1 }) + (a || b ? T.g('fr' + i, T.row(x + w - 96, v, RH, 'Free', 21.5, { w: 80, al: 'right' })) : '') + (a ? '' : T.g('do' + i, T.row(x + w - 96, v, RH, '$25', 21.5, { w: 80, al: 'right', b: 1 }))); }
+    var cy = row(4) + 3;
+    return s + T.g('pay', T.svg(T.box(x + 100, cy, 92, RH - 6, 9, T.BLUE, 0)) + '<div class="a" id="' + T.id('payc') + '" style="inset:0">' + T.svg(T.box(x + 100, cy, 92, RH - 6, 9, '#B24A31', 0)) + '</div>' + T.row(x + 100, cy, RH - 6, 'Paid', 21, { c: '#fff', b: 2, w: 92, al: 'center' }), x + 146, cy + 16);
   };
-  sc = k.scr({ id: 't1', pair: 'tom-office', clean: 1, title: 'Chat app', tag: 'Tom, developer', sad: [3, '@breaks'], three: [0], off: [6, '@llm'], ray: [1, '@payment'], x: 420, wide: 322, panelWidth: 340, shift: { x: 150 }, big: { x: 0 }, body: body, panel: panel });
-  [['w1', 1, '@ask'], ['w2', 2, '@code'], ['w3', 2, '@perfect'], ['w4', 3, '@function'], ['w5', 4, '@customer']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
-  sc.play('h1', {}, [[3, '@function', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[3, '@function', { o: 1 }, 260, -180], [5, '@guess', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[5, '@guess', { o: 1 }, 260, -180], [6, '@one', { o: 0 }, 180]]); sc.play('h4', { o: 0 }, [[6, '@one', { o: 1 }, 260, -180]]); sc.play('gap', {}, [[2, '@writes', { o: 0 }, 260, 200]]);
-  sc.play('sat', {}, []); sc.play('mon', {}, []);
-  PC.forEach(function (q, i) {
-    var come = [2, '@writes', { y: 0, o: 1 }, 340, -i * 620], low = 428 - (4 - i) * (RH + 5) - RY(i);      // broken: the three lie close together on Monday
-    sc.play('p' + i, { y: -26, o: 0 }, i ? [come, [3, '@breaks', { y: low * .6, r: [0, -5, 4, -3][i] }, 260, -40 * i], [3, '@breaks', { y: low, r: 0 }, 260], [6, '@one', { o: 0 }, 200, 300]] : [come]);
-    sc.play('l' + i, { o: 0 }, [[2, '@writes', { o: 1 }, 200, -i * 620 - 200]].concat(i ? [[3, '@breaks', { o: 0 }, 120]] : []));
-    if (i) sc.fade('c' + i, 0, [[3, '@breaks', 1, 200, 120]]);
-  });
-  sc.play('l4', { o: 0 }, [[2, '@writes', { o: 1 }, 260, -2500], [3, '@breaks', { o: 0 }, 140]]);
-  sc.play('ok0', { in: 1 }, [[6, '@one']]); sc.play('ok1', { in: 1 }, [[6, '@likely', {}, 320, -150]]);
-  // the payment: over the first piece to the second one, then it falls on the broken ones, and at the end it arrives
-  var TOP = 428 - 3 * (RH + 5) - 57;
-  sc.play('pay', {}, [[1, '@payment', { s: 1.12 }, 200], [1, '@payment', { s: 1 }, 260], [3, '@run', { y: RY(0) - 2 }, 420], [3, '@breaks', { y: RY(1) - 2 }, 300, 340], [3, '@breaks', { y: TOP }, 380], [6, '@piece', { y: 428 }, 900, -250]]);
-  sc.fade('payc', 0, [[3, '@breaks', 1, 240, -420], [6, '@piece', 0, 260]]); sc.fade('mong', 0, [[6, '@time', 1, 320, -400]]); sc.play('mont', {}, []);
+  sc = k.scr({ id: 't1', pair: 'tom-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Tom, developer', sad: [4, '@wrong'], three: [0], off: [6, '@llm'], ray: [1, '@late'], x: 414, wide: 326, panelWidth: 340, shift: { x: 150 }, big: { x: 0 }, body: body, panel: panel });
+  [['w1', 1, '@ask'], ['w2', 2, '@writes'], ['w3', 2, '@tests'], ['w4', 2, '@live'], ['w5', 3, '@takes'], ['w6', 4, '@seven']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
+  // the head line of the panel
+  [[null, [3, '@takes']], [[3, '@takes'], [4, '@seven']], [[4, '@seven'], [5, '@likely']], [[5, '@likely'], [6, '@one']], [[6, '@one'], null]].forEach(function (q, i) { sc.play('h' + (i + 1), q[0] ? { o: 0 } : {}, (q[0] ? [[q[0][0], q[0][1], { o: 1 }, 260, -180]] : []).concat(q[1] ? [[q[1][0], q[1][1], { o: 0 }, 180]] : [])); });
+  // the three pieces of the line, one after the other; the last one is the guess, and at the title it changes
+  [0, 1, 2].forEach(function (i) { sc.play('p' + i, { y: -30, o: 0 }, [[2, '@writes', { y: 0, o: 1 }, 340, -i * 620 - 200]].concat(i === 2 ? [[5, '@number', { s: 1.14 }, 260], [5, '@likely', { s: 1 }, 300, -400]] : [])); if (i < 2) sc.play('t' + i, {}, []); });
+  sc.play('t2', {}, [[6, '@one', { o: 0 }, 160]]); sc.play('t7', { o: 0 }, [[6, '@one', { o: 1 }, 240, -170]]); sc.fade('c2', 0, [[5, '@number', 1, 300]]); sc.fade('g2', 0, [[6, '@one', 1, 260]]);
+  // the days: with the 3, the fee starts on day 4. The rule says 7, so days 4 to 7 are wrong. At the end they are free
+  for (var i = 0; i < DAYS; i++) (function (i) {
+    var a = i < 3, b = i > 2 && i < 7, go = -200 - i * 70, back = -300 - (i - 3) * 90;
+    if (a) { sc.fade('ok' + i, 0, [[2, '@tests', 1, 260, go]]); sc.play('fr' + i, { o: 0 }, [[2, '@tests', { o: 1 }, 260, go]]); return; }
+    sc.fade('fee' + i, 0, [[2, '@tests', 1, 260, go]]);
+    if (!b) { sc.play('do' + i, { o: 0 }, [[2, '@tests', { o: 1 }, 260, go]]); return; }
+    sc.play('do' + i, { o: 0 }, [[2, '@tests', { o: 1 }, 260, go], [6, '@one', { o: 0 }, 160, back]]); sc.play('fr' + i, { o: 0 }, [[6, '@one', { o: 1 }, 240, back - 170]]);
+    sc.fade('ok' + i, 0, []); sc.fade('bad' + i, 0, [[4, '@seven', 1, 300, -(i - 3) * 90]]); sc.fade('okk' + i, 0, [[6, '@one', 1, 260, back]]);
+  })(i);
+  sc.play('pay', { y: -26, o: 0 }, [[3, '@pays', { y: 0, o: 1 }, 340], [3, '@takes', { s: 1.1 }, 200], [3, '@takes', { s: 1 }, 260]]); sc.fade('payc', 0, [[3, '@takes', 1, 260], [6, '@one', 0, 260, -900]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['LLM'], ['A large language model:', 'it writes text one likely', 'piece at a time'], { on: 6, wait: '@llm+300' }, '@large', 104) + t.promise(92, 452, [['How it picks each piece', '@picks'], ['Why it makes up names', '@makes'], ['How to stop that', '@stop']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['LLM'], ['A large language model:', 'it writes text one likely', 'piece at a time'], { on: 6, wait: '@llm+300' }, '@large', 104) + t.promise(92, 452, [['How it picks each piece', '@picks'], ['Why it makes up facts', '@makes'], ['How to stop that', '@stop']], 7) };
   };
 })();

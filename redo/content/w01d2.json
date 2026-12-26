@@ -2,7 +2,7 @@
  "id": "w01d2",
  "title": "How an LLM writes text",
  "minutes": 35,
- "goal": "By the end, you can explain how a model writes token by token, why two answers differ, and why it can make up a name.",
+ "goal": "By the end, you can explain how a model writes token by token, why two answers differ, and why it can make up a number.",
  "guess": {
   "q": "A team sends the same prompt to a large model 1,000 times, with the temperature at 0 (the least random setting). How many different replies come back?",
   "options": [
@@ -50,9 +50,9 @@
  ],
  "sections": [
   {
-   "h": "One line of code, one error",
-   "q": "Why does the chat app write a function that does not exist?",
-   "body": "Tom got two function names from a chat app, and neither of them exists. This is the first line and its error:\n\n```python\nnew_due = paydates.add_working_day(due)\n# AttributeError: module 'paydates' has no attribute 'add_working_day'\n```\n\nThe second try gave `ImportError: cannot import name 'get_next_working_day'`.\n\nYou meet the same fault in three places of your work:\n\n| Where | What you see |\n|---|---|\n| A chat app, with a question about your code | A function that is not in your file |\n| A coding assistant, when it did not open the file | An `import` that fails |\n| An install command from a model | A package that nobody published |\n\nThe last one is common. [A study of 16 models](https://arxiv.org/abs/2406.10279) made 576,000 code samples. In the code of the open models, 21.7% of the packages did not exist. For the commercial models, it was at least 5.2%.\n\nTo find the cause, look at the two programs behind a chat:\n\n| Program | Where it runs | Its work |\n|---|---|---|\n| Chat app | On your laptop | Keeps the chat, and sends its text as the prompt |\n| LLM (large language model) | On a server, or in Ollama | Continues the text, from its weights |\n\nThe weights are billions of numbers from training. Nothing else goes in: no folder, no file, no database. So `paydates.py` was not in the prompt of Tom.",
+   "h": "The number that nobody gave",
+   "q": "Why does Claude Code write a number that Tom did not give?",
+   "body": "Tom asked for a $25 late fee and \"a few free days first\". He did not say how many days. Claude Code wrote this:\n\n```python\nGRACE_DAYS = 3\nLATE_FEE = 25\n```\n\n`GRACE_DAYS` is the number of free days after the due date. The model made up the 3. It wrote the tests with the same 3, so all tests passed, and the code went live.\n\nThen a customer paid 5 days late, and the app took $25. The rule of the company is 7 free days. In a new chat, the model wrote 5.\n\nYou meet the same fault in three places of your work:\n\n| What the model makes up | What happens |\n|---|---|\n| A value, such as `GRACE_DAYS = 3` | The code runs, and nothing warns you |\n| A name that your file does not have | The program stops with an error |\n| A package that nobody published | The install fails, or you get the package of a stranger |\n\nThe last one is common. [A study of 16 models](https://arxiv.org/abs/2406.10279) made 576,000 code samples. In the code of the open models, 21.7% of the packages did not exist. For the commercial models, it was at least 5.2%.\n\nA made-up name stops the program, so you see it at once. A made-up value runs, so it is the more dangerous fault.\n\nTo find the cause, look at the two programs behind a chat:\n\n| Program | Where it runs | Its work |\n|---|---|---|\n| Claude Code | On your laptop | Sends your request and the files that it opened, as the prompt |\n| LLM (large language model) | On a server, or in Ollama | Continues the text, from its weights |\n\nThe weights are billions of numbers from training. Nothing else goes in: no folder, no wiki, no database. The rule was on the page late-fees of the company wiki. So it was not in the prompt of Tom.\n\nA larger model can ask you for the number, and then no guess goes live. But you cannot be sure that it asks.",
    "refs": [],
    "next": "What are the small pieces that the model writes?",
    "steps": [
@@ -61,26 +61,26 @@
    ],
    "still": "5.97",
    "try": {
-    "title": "Ask about a file that the model cannot see",
+    "title": "Ask about a rule that the model cannot see",
     "minutes": 3,
     "steps": [
      "Run the line of the box.",
-     "Read the name of the function in the answer.",
-     "Run the line two more times, and compare the names."
+     "Read the number after `GRACE_DAYS` in the answer.",
+     "Run the line two more times, and compare the numbers."
     ],
     "code": {
      "lang": "bash",
-     "title": "one question, three times",
+     "title": "one request, three times",
      "run": "",
-     "src": "ollama run qwen3.5:4b --think=false \"Use the Python module paydates of our team to move the due date to the next working day. The due date is in the variable due. Reply with code only: one import and one line.\"\n"
+     "src": "ollama run qwen3.5:4b --think=false 'Add a $25 late fee to the bill app. Customers get a few free days first. Write fees.py with GRACE_DAYS, LATE_FEE and late_fee(due, paid). The inputs are dates. Reply with code only, no comments.'\n"
     },
-    "expect": "Code that looks right, with a name such as `next_working_day` or `add_working_day`. The names can differ from run to run. The model never says that it does not know your file."
+    "expect": "Code that looks right, most often with `GRACE_DAYS = 3`, and sometimes with 5. The number can differ from run to run. The model never says that it does not know your rule."
    }
   },
   {
    "h": "The pieces are tokens",
    "q": "What are the small pieces that the model writes?",
-   "body": "A token is a chunk of text, such as a short word or a part of a long word. The model never sees letters or words, because it is a big math function, and math works on numbers. So a tokenizer splits your text into tokens, and it turns each token into a number, its token ID.\n\nThe model `qwen3.5:4b` splits ` paydates` into ` pay` (2216) and `dates` (6193). Plain text works the same way. This is how the `o200k_base` tokenizer of OpenAI splits \"Your late fee is $25\":\n\n| Token | Its number |\n|---|---|\n| \"Your\" | 9719 |\n| \" late\" | 7844 |\n| \" fee\" | 12711 |\n| \" is\" | 382 |\n| \" $\" | 548 |\n| \"25\" | 1161 |\n\nLook at the second token. The space belongs to the token of the next word.\n\nProviders count your bill and your limits in tokens. These facts help you plan:\n\n- A common word, such as \"payment\", is often one token. A rare word can split into several tokens.\n- [OpenAI's rule of thumb](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English: 1 token is about 4 characters, or 3/4 of a word. So 100 tokens is about 75 words, and 1,500 words is about 2,000 tokens.\n- Other languages often need more tokens for the same meaning, so they cost more.\n- Each model family has its own tokenizer. [Anthropic says](https://platform.claude.com/docs/en/about-claude/glossary) that newer Claude models make about 30% more tokens for the same text than older ones.\n\nTokens also explain some odd failures. Ask a model how many r's are in \"strawberry\". You see ten letters. The model sees a few chunks, so the count is hard for it. When you need an exact count or arithmetic, ask the model to write code that does it.",
+   "body": "A token is a chunk of text, such as a short word or a part of a long word. The model never sees letters or words, because it is a big math function, and math works on numbers. So a tokenizer splits your text into tokens, and it turns each token into a number, its token ID.\n\nThe model `qwen3.5:4b` splits `GRACE_DAYS = 3` into six tokens: `GR` (8362), `ACE` (5401), `_DAYS` (86184), ` =` (283), a space (220) and `3` (18). Plain text works the same way. This is how the `o200k_base` tokenizer of OpenAI splits \"Your late fee is $25\":\n\n| Token | Its number |\n|---|---|\n| \"Your\" | 9719 |\n| \" late\" | 7844 |\n| \" fee\" | 12711 |\n| \" is\" | 382 |\n| \" $\" | 548 |\n| \"25\" | 1161 |\n\nLook at the second token. The space belongs to the token of the next word.\n\nProviders count your bill and your limits in tokens. These facts help you plan:\n\n- A common word, such as \"payment\", is often one token. A rare word can split into several tokens.\n- [OpenAI's rule of thumb](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English: 1 token is about 4 characters, or 3/4 of a word. So 100 tokens is about 75 words, and 1,500 words is about 2,000 tokens.\n- Other languages often need more tokens for the same meaning, so they cost more.\n- Each model family has its own tokenizer. [Anthropic says](https://platform.claude.com/docs/en/about-claude/glossary) that newer Claude models make about 30% more tokens for the same text than older ones.\n\nTokens also explain some odd failures. Ask a model how many r's are in \"strawberry\". You see ten letters. The model sees a few chunks, so the count is hard for it. When you need an exact count or arithmetic, ask the model to write code that does it.",
    "refs": [
     {
      "title": "Let us build the GPT Tokenizer",
@@ -113,7 +113,7 @@
   {
    "h": "One token at a time",
    "q": "How does the model choose the next token?",
-   "body": "It reads all the tokens so far, and it gives a chance to every possible next token. One token is picked and added to the end. Then the model runs again. The name for this is next-token prediction.\n\nSay the answer so far is `new_due = paydates`. We measured the chances of the next token on `qwen3.5:4b`:\n\n| Next token | Chance |\n|---|---|\n| `.next` | 51% |\n| `.move` | 19% |\n| `.work` | 8% |\n| `.add` | 6% |\n| All others | 16% |\n\n1. The model scores every token in its vocabulary, the fixed list of all tokens that its tokenizer can make. The vocabulary of GPT-4, an OpenAI model, has about 100,000 tokens.\n2. The four tokens in the table start a name that much code has. A token such as ` banana` gets a tiny chance.\n3. One token is picked, for example `.add`.\n4. The text is now `new_due = paydates.add`, and the loop runs again. The next picks are `_working` and `_day`.\n5. The loop stops when the model picks a special end token, or when the reply reaches your `max_tokens` limit. You set this cap on the number of tokens in the reply.\n\nSo the word-by-word display is the loop itself. Each new token is one more pass through the model. This is also why a long reply takes longer and costs more.",
+   "body": "It reads all the tokens so far, and it gives a chance to every possible next token. One token is picked and added to the end. Then the model runs again. The name for this is next-token prediction.\n\nSay the answer so far is `GRACE_DAYS = `. We measured the chances of the next token on `qwen3.5:4b`:\n\n| Next token | Chance |\n|---|---|\n| `3` | 74% |\n| `5` | 21% |\n| `7` | 3% |\n| All others | 2% |\n\n1. The model scores every token in its vocabulary, the fixed list of all tokens that its tokenizer can make. The vocabulary of GPT-4, an OpenAI model, has about 100,000 tokens.\n2. The three numbers in the table fit here, because much code has small numbers like these. A token such as ` banana` gets a tiny chance.\n3. One token is picked, for example `3`.\n4. The text is now `GRACE_DAYS = 3`, and the loop runs again. The next pick is a new line, with 99%.\n5. The loop stops when the model picks a special end token, or when the reply reaches your `max_tokens` limit. You set this cap on the number of tokens in the reply.\n\nThe right number is 7, and it gets only 3%, because the rule is not in the prompt. The fee is different. Tom gave $25 in his request, so after `LATE_FEE = ` the `2` of 25 gets 99%.\n\nSo the word-by-word display is the loop itself. Each new token is one more pass through the model. This is also why a long reply takes longer and costs more.",
    "refs": [
     {
      "title": "Large Language Models explained briefly",
@@ -146,7 +146,7 @@
   {
    "h": "Some luck in each pick",
    "q": "Why do two runs of one question differ?",
-   "body": "The model is fixed math: the same tokens get the same scores. The luck comes in the pick. Apps usually pick at random, weighted by the chances, because that makes the text sound more natural. A reply that always takes the top token tends to sound flat and repetitive.\n\nOne early pick steers the rest of the reply, because every later token builds on it. On the test Mac, `qwen3.5:4b` gave 8 different answers in 8 runs. Not one of them ran.\n\nTemperature is the setting that controls how random the pick is:\n\n| Temperature | Effect | Use it for |\n|---|---|---|\n| Low | The top token gets even more likely, so the wording stays steady | Labels and extraction |\n| High | The chances come closer together, so the wording varies more | Brainstorming |\n\nIn Python, the setting is one field of the request: `\"options\": {\"temperature\": 0}` for Ollama. With 0, the test Mac printed this line three times, and it fails too:\n\n```python\nfrom paydates import *; due = next_working_day(due)\n```\n\nHosted APIs (APIs that run on the servers of a provider) differ. Current Claude models reject a temperature setting. For GPT-6 models, OpenAI documents reasoning effort and not temperature. Reasoning means that the model first writes hidden working notes.\n\nSo you expect the same reply every time at 0. On a hosted model, that is not fully repeatable, and Anthropic says so in [its own glossary](https://platform.claude.com/docs/en/about-claude/glossary). In a 2025 test, [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran a large open model (a model that anyone can download) 1,000 times at temperature 0. They got 80 different replies.\n\nServers group the requests of many users into batches, and the batch size shifts the math very slightly. When two tokens are almost tied, that small shift can flip the pick. From there, the reply goes a different way. Go deeper explains how.\n\n**Temperature 0 is not a promise. Never test a model for an exact string.**",
+   "body": "The model is fixed math: the same tokens get the same scores. The luck comes in the pick. Apps usually pick at random, weighted by the chances, because that makes the text sound more natural. A reply that always takes the top token tends to sound flat and repetitive.\n\nOne early pick steers the rest of the reply, because every later token builds on it. On the test Mac, `qwen3.5:4b` picked the number of free days 100 times:\n\n| Number | Picks of 100 |\n|---|---|\n| 3 | 71 |\n| 5 | 29 |\n| 7, the right number | 0 |\n\nWith the setting `top_p` at 0.95, Ollama drops the tokens with very small chances. So 7 never came.\n\nTemperature is the setting that controls how random the pick is:\n\n| Temperature | Effect | Use it for |\n|---|---|---|\n| Low | The top token gets even more likely, so the wording stays steady | Labels and extraction |\n| High | The chances come closer together, so the wording varies more | Brainstorming |\n\nIn Python, the setting is one field of the request: `\"options\": {\"temperature\": 0}` for Ollama. With 0, the test Mac wrote 3 in three runs of three. The answer is steady, and it is still wrong.\n\nHosted APIs (APIs that run on the servers of a provider) differ. Current Claude models reject a temperature setting. For GPT-6 models, OpenAI documents reasoning effort and not temperature. Reasoning means that the model first writes hidden working notes.\n\nSo you expect the same reply every time at 0. On a hosted model, that is not fully repeatable, and Anthropic says so in [its own glossary](https://platform.claude.com/docs/en/about-claude/glossary). In a 2025 test, [Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran a large open model (a model that anyone can download) 1,000 times at temperature 0. They got 80 different replies.\n\nServers group the requests of many users into batches, and the batch size shifts the math very slightly. When two tokens are almost tied, that small shift can flip the pick. From there, the reply goes a different way. Go deeper explains how.\n\n**Temperature 0 is not a promise. Never test a model for an exact string.**",
    "refs": [
     {
      "title": "Defeating Nondeterminism in LLM Inference",
@@ -159,7 +159,7 @@
      "kind": "docs"
     }
    ],
-   "next": "Where does the wrong name come from?",
+   "next": "Where does the wrong number come from?",
    "steps": [
     9,
     10
@@ -178,15 +178,15 @@
    "fig": {
     "id": "temp",
     "title": "A low temperature moves the chance to the top token",
-    "lead": "Accent: `.next`. Green: `.move`. Grey: `.work` and `.add`.",
-    "caption": "The four real chances of part 3, as shares of 100%. At temperature 0.5, `.next` gets 85%. At 2, it gets only 43%, so the other names win more often.",
+    "lead": "Accent: `3`. Green: `5`. Grey: `7` and all others.",
+    "caption": "The chances of part 3. All others count as one token here. At temperature 0.5, `3` gets 92%. At 2, it gets only 53%, so the other numbers win more often.",
     "why": "the real chances at three temperatures; the picture shows temperature zero"
    }
   },
   {
-   "h": "Why the wrong name sounds right",
-   "q": "Where does the wrong name come from?",
-   "body": "No record is behind the name `add_working_day`. Private code is not in the training data, and at answer time the model looks nothing up. Names of this kind are common in public code, so this one got a good chance.\n\nEverything that the model knows sits in its weights: billions of numbers inside the model, set during training. Training has two phases:\n\n| Phase | What happens | Result |\n|---|---|---|\n| Pre-training, long and costly | The model guesses the next token, checks the real one, and moves its weights a tiny bit toward it | A base model, a text predictor |\n| Post-training, shorter | People write example prompts with good answers, and they pick the better of two answers. The model trains on both | An assistant |\n\nPre-training runs over trillions of tokens. Ask a base model \"What is a late fee?\", and it can continue with more questions. On a web page, a list of questions often goes on that way. w02d8 covers the two phases in depth, and w02d9 follows one block of the model, shape by shape.\n\nWhat this means for facts:\n\n- Facts get in as a side effect of good guesses. To guess what follows \"The capital of France is\", it helps to store \"Paris\".\n- The memory is blurry. AI researcher Andrej Karpathy calls it [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). So the model rebuilds likely text, and it does not fetch records.\n- The knowledge cutoff is the date when the training data stops. The model knows nothing about later events.\n- The weights do not change while you chat. A conversation teaches the model nothing.\n\nWhen the facts are not there, the loop still writes likely tokens. A confident answer that is false is a hallucination. The model has no built-in \"I am not sure\" check.",
+   "h": "Why the wrong number looks right",
+   "q": "Where does the wrong number come from?",
+   "body": "No record is behind the number 3. The rule of the company is private, so it is not in the training data. At answer time, the model looks nothing up. Small numbers are common in public code, so 3 got a good chance.\n\nPython gives no warning, because the code runs. The tests give no warning either, because the model wrote them with the same 3.\n\nEverything that the model knows sits in its weights: billions of numbers inside the model, set during training. Training has two phases:\n\n| Phase | What happens | Result |\n|---|---|---|\n| Pre-training, long and costly | The model guesses the next token, checks the real one, and moves its weights a tiny bit toward it | A base model, a text predictor |\n| Post-training, shorter | People write example prompts with good answers, and they pick the better of two answers. The model trains on both | An assistant |\n\nPre-training runs over trillions of tokens. Ask a base model \"What is a late fee?\", and it can continue with more questions. On a web page, a list of questions often goes on that way. w02d8 covers the two phases in depth, and w02d9 follows one block of the model, shape by shape.\n\nWhat this means for facts:\n\n- Facts get in as a side effect of good guesses. To guess what follows \"The capital of France is\", it helps to store \"Paris\".\n- The memory is blurry. AI researcher Andrej Karpathy calls it [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). So the model rebuilds likely text, and it does not fetch records.\n- The knowledge cutoff is the date when the training data stops. The model knows nothing about later events.\n- The weights do not change while you chat. A conversation teaches the model nothing.\n\nWhen the facts are not there, the loop still writes likely tokens. A confident answer that is false is a hallucination. The model has no built-in \"I am not sure\" check.",
    "refs": [
     {
      "title": "[1hr Talk] Intro to Large Language Models",
@@ -199,7 +199,7 @@
      "kind": "watch"
     }
    ],
-   "next": "How does Tom get the right name?",
+   "next": "How does Tom get the right number?",
    "steps": [
     11,
     11
@@ -207,9 +207,9 @@
    "still": "11.97"
   },
   {
-   "h": "Give it the file",
-   "q": "How does Tom get the right name?",
-   "body": "Paste the file into the prompt, and the real name comes back. Do it from the terminal, so that you can do it again:\n\n```bash\nollama run qwen3.5:4b --think=false \"This is our file paydates.py:\n\n$(cat paydates.py)\n\nUse it to move the due date to the next working day.\nThe due date is in the variable due. Reply with code only.\"\n```\n\nKeep the empty lines around the file. We ran four forms of the prompt, 10 times each, on `qwen3.5:4b`:\n\n| Prompt | Right name | Code runs |\n|---|---|---|\n| Only the question | 0 of 10 | 0 of 10 |\n| File, empty line, question | 10 of 10 | 7 of 10 |\n| Question, empty line, file | 10 of 10 | 8 of 10 |\n| File and question on one line | 5 of 10 | 1 of 10 |\n\nTwo things follow:\n\n1. Keep the file and the question apart. In this test, one empty line made the difference.\n2. A right name is not the same as right code. The failed runs had other faults, such as an import that does not exist. So run a test.\n\nThis is the file, with the test:\n\n```python\n# paydates.py\nfrom datetime import timedelta\n\ndef roll_forward(day):\n    \"\"\"Move a due date to the next working day.\"\"\"\n    while day.weekday() > 4:\n        day += timedelta(days=1)\n    return day\n```\n\n```python\n# test_paydates.py: run it with uv run pytest\nimport datetime\nfrom paydates import roll_forward\n\ndef test_saturday_moves_to_monday():\n    assert roll_forward(datetime.date(2026, 7, 4)) == datetime.date(2026, 7, 6)\n```\n\nEach call sees only its context window: the text sent in that one call, plus the reply so far. Text in the context window is sharp, and knowledge in the weights is blurry. Chat apps send the whole conversation again on every call. That is how they seem to remember.\n\nNow the three surprises have a cause:\n\n| What Tom saw | Cause |\n|---|---|\n| The reply arrives piece by piece | Each pass adds one token |\n| Two names for one question | The pick is random |\n| A name that is not in the file | The file was not in the prompt |\n\nThe box below does the same with a rule in place of a file. PayRiver is a made-up company with an app that pays bills.",
+   "h": "Give it the rule",
+   "q": "How does Tom get the right number?",
+   "body": "Put the rule into the prompt, and the right number comes back. First, save the rule as the file `late-fees.md`:\n\n```text\n# Late fees\n- A customer has 7 free days after the due date.\n- From day 8, the late fee is $25.\n```\n\nThen send the file and the request together. Do it from the terminal, so that you can do it again:\n\n```bash\nollama run qwen3.5:4b --think=false \"This is our file late-fees.md:\n\n$(cat late-fees.md)\n\nAdd a \\$25 late fee to the bill app. Customers get a few free days first.\nWrite fees.py with GRACE_DAYS, LATE_FEE and late_fee(due, paid).\nThe inputs are dates. Reply with code only, no comments.\"\n```\n\nThe backslash keeps the `$` sign in your text. We measured the request with and without the file, on `qwen3.5:4b`:\n\n| What we measured | Only the request | File and request |\n|---|---|---|\n| Chance of 7 | 3% | 99.9% |\n| Picks with 7 | 0 of 100 | 30 of 30 |\n\nA right number is not the same as right code. We asked for ten complete programs with the file, and all ten had the 7. But 4 of them stopped with an error. Three read the dates as text, and one had no function with the name `late_fee`.\n\nSo write one test by hand, and take its numbers from the rule. Day 7 is free, and day 8 costs $25:\n\n```python\n# test_rule.py: run it with uv run pytest\nfrom datetime import date, timedelta\nfrom fees import late_fee\n\nDUE = date(2026, 7, 1)\n\ndef fee(days):\n    return late_fee(DUE, DUE + timedelta(days))\n\ndef test_rule():\n    assert fee(days=7) == 0\n    assert fee(days=8) == 25\n```\n\nThis is the code with the made-up 3:\n\n```python\n# fees.py\nGRACE_DAYS = 3\nLATE_FEE = 25\n\ndef late_fee(due, paid):\n    days_late = (paid - due).days\n    if days_late > GRACE_DAYS:\n        return LATE_FEE\n    return 0\n```\n\nYour test finds the fault at once:\n\n```text\n>       assert fee(days=7) == 0\nE       assert 25 == 0\nFAILED test_rule.py::test_rule - assert 25 == 0\n```\n\nChange the 3 to 7, and the test passes.\n\nYou can also make the model ask you. Add this to the end of the request: \"If I did not give you a number, do not guess it. Ask me.\" In our test, 10 of 10 answers then asked for the number of free days. Without the sentence, 6 of 6 answers wrote code at once.\n\nIn Claude Code, do this:\n\n1. Save the rule as `late-fees.md` in the project, and type `@late-fees.md` in your request.\n2. Put the sentence into the file `CLAUDE.md` of the project. Claude Code [loads this file into every session](https://code.claude.com/docs/en/best-practices), so each new chat has the sentence.\n\nEach call sees only its context window: the text sent in that one call, plus the reply so far. Text in the context window is sharp, and knowledge in the weights is blurry. Chat apps send the whole conversation again on every call. That is how they seem to remember.\n\nNow the three surprises have a cause:\n\n| What Tom saw | Cause |\n|---|---|\n| The reply arrives piece by piece | Each pass adds one token |\n| Two numbers for one request | The pick is random |\n| A number that is not in the rule | The rule was not in the prompt |\n\nThe box below gives the model the rule. Then it takes the rule away, and lets the model ask.",
    "refs": [],
    "next": "When do you need to give the model a text, and when not?",
    "steps": [
@@ -219,21 +219,27 @@
    "still": "13.97",
    "try": {
     "title": "Find the edge of its knowledge",
-    "minutes": 3,
+    "minutes": 4,
     "steps": [
-     "Run `ollama run qwen3.5:4b --think=false \"What is the late fee at PayRiver? One sentence.\"` (PayRiver is a made-up bill-pay app.)",
-     "Run it with the rule in the prompt: `ollama run qwen3.5:4b --think=false \"Policy: PayRiver charges a 7 dollar late fee after a 3-day grace period. What is the late fee at PayRiver? One sentence.\"`",
-     "Run the first command once more."
+     "Save the rule of this part as `late-fees.md`. In the same folder, run the `ollama` command of this part, and read the number after `GRACE_DAYS`.",
+     "Run the line of the box. It has no rule, but it has the new sentence. Read what the model asks you.",
+     "Run the line from the box of part 1 once more."
     ],
-    "expect": "The first answer is a guess or a polite refusal. The second answer uses your rule, because the rule sat in the context window. The third answer forgets it again: each run starts fresh, and a chat never changes the weights."
+    "code": {
+     "lang": "bash",
+     "title": "no rule, but one more sentence",
+     "run": "",
+     "src": "ollama run qwen3.5:4b --think=false 'Add a $25 late fee to the bill app. Customers get a few free days first. Write fees.py with GRACE_DAYS, LATE_FEE and late_fee(due, paid). If I did not give you a number, do not guess it. Ask me.'\n"
+    },
+    "expect": "The first answer has `GRACE_DAYS = 7`, because the rule sat in the context window. The second answer asks for the number of free days. The third answer guesses again: each run starts fresh, and a chat never changes the weights."
    }
   },
   {
    "h": "When memory is enough",
    "q": "When do you need to give the model a text, and when not?",
-   "body": "Look at the source of the answer. If it is in very many public texts, ask directly. If it is in one place, give the model that place.\n\n| The question | What to do |\n|---|---|\n| How do I write a loop in Python? | Ask directly |\n| Which function in our file moves a date? | Paste the file |\n| What does this service cost today? | Paste the price page |\n| How does the newest version of this library work? | Paste the docs of that version |\n| How many bills are late in this list? | Ask for a script, and run it |\n\nIn Claude Code, you do not paste. Type `@` and [the path of the file](https://code.claude.com/docs/en/best-practices), as in `@paydates.py`. The assistant then reads the file from your project.\n\nw01d8 looks at everything that goes into one call. w01d4, on RAG (retrieval-augmented generation), finds the right documents and puts them into the prompt.",
+   "body": "Look at the source of the answer. If it is in very many public texts, ask directly. If it is in one place, give the model that place.\n\n| The question | What to do |\n|---|---|\n| How do I write a loop in Python? | Ask directly |\n| How many free days does our company give? | Paste the rule |\n| What does this service cost today? | Paste the price page |\n| How does the newest version of this library work? | Paste the docs of that version |\n| How many bills are late in this list? | Ask for a script, and run it |\n\nIn Claude Code, you do not paste. Type `@` and [the path of the file](https://code.claude.com/docs/en/best-practices), as in `@late-fees.md`. The assistant then reads the file from your project.\n\nw01d8 looks at everything that goes into one call. w01d4, on RAG (retrieval-augmented generation), finds the right documents and puts them into the prompt.",
    "refs": [],
-   "next": "Which habits keep made-up names out of your code?",
+   "next": "Which habits keep made-up numbers out of your code?",
    "steps": [
     14,
     14
@@ -242,10 +248,10 @@
   },
   {
    "h": "Dos and don’ts",
-   "q": "Which habits keep made-up names out of your code?",
-   "body": "Each rule has a command or a setting.\n\nDo this:\n\n1. List the real names of a module: `python -c \"import paydates; print(dir(paydates))\"`.\n2. Print the version of a library with `uv pip show openai`, and write the number into your prompt.\n3. Keep one test for each function that a model wrote.\n4. Set a limit for the length of the answer: `num_predict` in Ollama, `max_tokens` in most other APIs.\n\nDo not do this:\n\n1. Do not install a package that a model named before you open its page on PyPI. The name can be made up.\n2. Do not send the same prompt again after a wrong fact. Change the prompt: add the file.\n3. Do not set the temperature to 0 as a repair for wrong facts. It repairs only the changing words.\n4. Do not compare the full text of an answer in a test. Compare a value, a type or a result.\n\n**The model writes text that fits. You add the facts, and you check the result.**\n\nYour turn: take one line that a model wrote for you this month, and run the command of rule 1 on its module.",
+   "q": "Which habits keep made-up numbers out of your code?",
+   "body": "Each rule has a command or a setting.\n\nDo this:\n\n1. List the numbers in the code: `grep -nE \"= *[0-9]\" fees.py`. For each number, ask who gave it.\n2. Print the version of a library with `uv pip show openai`, and write the number into your prompt.\n3. Write one test by hand, from the rule. The tests of the model can have the same mistake as its code.\n4. Set a limit for the length of the answer: `num_predict` in Ollama, `max_tokens` in most other APIs.\n\nDo not do this:\n\n1. Do not install a package that a model named before you open its page on PyPI. The name can be made up.\n2. Do not send the same prompt again after a wrong fact. Change the prompt: add the rule.\n3. Do not set the temperature to 0 as a repair for wrong facts. It repairs only the changing words.\n4. Do not compare the full text of an answer in a test. Compare a value, a type or a result.\n\n**The model writes text that fits. You add the facts, and you check the result.**\n\nYour turn: take one file that a model wrote for you this month, and run the command of rule 1 on it. Find one number that you did not give, and look up its rule.",
    "refs": [],
-   "next": "Now Tom has the file in his prompt. In w01d3, you send a prompt from your own code, and you find out how much text fits in one call.",
+   "next": "Now Tom has the rule in his prompt. In w01d3, you send a prompt from your own code, and you find out how much text fits in one call.",
    "steps": [
     15,
     16
@@ -253,7 +259,7 @@
    "still": "16.97"
   }
  ],
- "analogy": "A child wants a story about a bear in the evening. Her grandfather has no book, so he tells the story from memory. He says one word at a time, and each word must fit all the words before it.\n\nThen she asks for the name of the bear. He does not know it, so he says a name that sounds right: Bruno. She gives him the book, and he reads the real name: Otto.\n\nThe parts fit like this: the grandfather is the model, and his memory of old stories is the weights. The story so far is the text so far, and each word is a token. The book is the file in the prompt.\n\nThe picture breaks at one point. The grandfather knows that he made up the name. A model has no built-in check for that.",
+ "analogy": "A child wants a story about a bear in the evening. Her grandfather has no book, so he tells the story from memory. He says one word at a time, and each word must fit all the words before it.\n\nThen she asks for the name of the bear. He does not know it, so he says a name that sounds right: Bruno. She gives him the book, and he reads the real name: Otto.\n\nThe parts fit like this: the grandfather is the model, and his memory of old stories is the weights. The story so far is the text so far, and each word is a token. The name Bruno is the made-up number, and the book is the rule in the prompt.\n\nThe picture breaks at one point. The grandfather knows that he made up the name. A model has no built-in check for that.",
  "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The next-token loop: tokens so far go into the LLM, which scores every next token; one is picked and appended, and the loop repeats.\"><rect class=\"bx\" x=\"12\" y=\"16\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"76\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Tokens so far</text><rect class=\"bxg\" x=\"172\" y=\"16\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"212\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bx\" x=\"284\" y=\"16\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"332\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Scores</text><rect class=\"bxo\" x=\"412\" y=\"16\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"460\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\">Pick one</text><line class=\"ln\" x1=\"142\" y1=\"36\" x2=\"168\" y2=\"36\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"254\" y1=\"36\" x2=\"280\" y2=\"36\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"382\" y1=\"36\" x2=\"408\" y2=\"36\" marker-end=\"url(#ar)\"/><path class=\"ln\" d=\"M460 58 V100 H76 V62\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"268\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">append it, go again</text><rect class=\"bx\" x=\"76\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"108\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">The</text><rect class=\"bx\" x=\"152\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"184\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">bill</text><rect class=\"bx\" x=\"228\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">is</text><rect class=\"bx\" x=\"304\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"t\" x=\"336\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">due</text><rect class=\"bxo\" x=\"380\" y=\"132\" width=\"64\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"412\" y=\"153.5\" font-size=\"13\" text-anchor=\"middle\">on</text><text class=\"ts\" x=\"452\" y=\"184\" font-size=\"11\" text-anchor=\"middle\">new token</text></svg>",
  "diagram_caption": "One pass, one token. The new token goes on the end, and the loop runs again.",
  "worked": {
@@ -321,7 +327,7 @@
   "The loop stops at an end token or at your max_tokens limit.",
   "Temperature sets how random the pick is. Temperature 0 is still not fully repeatable on hosted models.",
   "Knowledge lives in frozen weights. It is blurry, and it stops at a cutoff date.",
-  "Hallucination: when the fact is not there, the loop still writes likely text. So put the file in the prompt, and run the code."
+  "Hallucination: when the fact is not there, the loop still writes likely text. So put the rule in the prompt, and run your own test."
  ],
  "check": [
   {
@@ -384,22 +390,22 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a chat app writes a function that does not exist",
+   "Why Claude Code writes a number that nobody gave",
    "What tokens are, and how to count them",
    "How the loop picks one token at a time",
    "What temperature does, and what it cannot promise",
-   "How the file in the prompt repairs the answer",
+   "How the rule in the prompt repairs the answer",
    "When you can ask directly, and when not"
   ],
   "steps": [
    {
-    "t": "One line of code, one error",
+    "t": "The number that nobody gave",
     "sec": 0,
-    "b": "Tom needs one line of code for the file paydates.py, so he asks a chat app. The app sends his question to a model, and the answer looks right. But Python stops, because the file has no function with that name. The file stays on his laptop, so the model wrote the name from memory.",
+    "b": "Tom needs a $25 late fee after a few free days, so he asks Claude Code. Claude Code sends his request to a model, and the model writes GRACE_DAYS = 3. The tests pass, but a page in the company wiki says 7 free days. The model never saw this page, so it wrote a number from memory.",
     "c": [
      "warn",
      "The trap",
-     "A name can look right and still not exist. The model never saw the file."
+     "A wrong number can run and pass the tests. The model never saw the rule."
     ]
    },
    {
@@ -415,7 +421,7 @@
    {
     "t": "One token at a time",
     "sec": 2,
-    "b": "The model reads the text so far, just before the name of the function. It gives a chance to every token that it knows. One token is picked, and it goes to the end of the text. Then the loop starts again, until the model picks an end token.",
+    "b": "The text so far stops before the number of free days, and the model reads all of it. It gives a chance to every token that it knows. One token is picked, and it goes to the end of the text. Then the loop starts again, until the model picks an end token.",
     "c": [
      "tip",
      "Shorter is faster",
@@ -425,7 +431,7 @@
    {
     "t": "Some luck in each pick",
     "sec": 3,
-    "b": "Tom asks the same question two times, and he gets two names. The pick has some luck in it, and the temperature says how much. At temperature 0, the token with the best chance wins, but this name is wrong too. On a busy server, a test with 1,000 runs at 0 gave 80 different answers.",
+    "b": "Tom sends the same request in a new chat, and now the model writes 5. The pick has some luck in it, and the temperature says how much. At temperature 0, the token with the best chance wins, but 3 is wrong too. On a busy server, a test with 1,000 runs at 0 gave 80 different answers.",
     "c": [
      "warn",
      "The trap",
@@ -433,9 +439,9 @@
     ]
    },
    {
-    "t": "Why the wrong name sounds right",
+    "t": "Why the wrong number looks right",
     "sec": 4,
-    "b": "The model learned from very much public code, and then its memory froze. The file of the team is private, so it is not in this memory. The model looks nothing up, and it writes a name that is common in code.",
+    "b": "The model learned from very much public code, and then its memory froze. The rule of the company is private, so it is not in this memory. The model looks nothing up, and it writes a number that is common in code.",
     "c": [
      "insight",
      "The name for it",
@@ -443,19 +449,19 @@
     ]
    },
    {
-    "t": "Give it the file",
+    "t": "Give it the rule",
     "sec": 5,
-    "b": "Tom puts the text of the file into the chat, before his question. The model reads the file and the question together. Now the answer has the right name, roll_forward. Tom runs the code and tests it, because an import line can still be wrong.",
+    "b": "Tom copies the rule into the project, and he types @late-fees.md in his request. Now the rule and the request go to the model as one text. So 7 gets a chance of 99.9%, and the model writes GRACE_DAYS = 7. Tom also runs his own test, because other lines can still be wrong.",
     "c": [
      "next",
      "Rule",
-     "Give the model the file first. Then run the code that it writes."
+     "Give the model the rule first. Then run your own test on the code."
     ]
    },
    {
     "t": "When memory is enough",
     "sec": 6,
-    "b": "Many public texts show a loop in Python, so Tom asks for that directly. His own file, a new price or an exact rule goes into the prompt. For a count or a sum, he asks for code, and he runs it.",
+    "b": "Many public texts show a loop in Python, so Tom asks for that directly. A company rule, a new price or his own file goes into the prompt. For a count or a sum, he asks for code, and he runs it.",
     "c": [
      "tip",
      "Ask yourself",
@@ -465,16 +471,16 @@
    {
     "t": "Dos and don’ts",
     "sec": 7,
-    "b": "Tom puts the file before his question, so the model can read the fact. He runs each new line, because Python finds a made-up name at once. He does not trust an answer because it sounds sure. He tests what the code does, and not one exact text.",
+    "b": "Tom puts the rule before his request, so the model can read the fact. His request tells the model to ask for each number that is not there. He does not trust an answer because it sounds sure. He checks the code with his own test, because the tests of the model can be wrong too.",
     "c": [
      "next",
      "Your next step",
-     "Find one name in your last chat that you did not check, and give the model its file."
+     "Find one number in your last chat that you did not give, and give the model its rule."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w01d2-concept",
- "lead": "Tom asks a chat app for one line of code that moves a payment to Monday. The code looks right, but Python stops: the function does not exist. The model did not look the name up. It guessed."
+ "lead": "Tom asks Claude Code for a $25 late fee after a few free days. The code gives 3 free days, and all tests pass. But the rule of his company is 7. The model did not look the number up. It guessed."
 }

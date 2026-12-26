@@ -1,26 +1,34 @@
 /* w01d2 · How an LLM writes text: the stage is the map of the page. Eight steps, with the names and the order of the eight
-   parts (content/w01d2.tour.json). Tom -(U)-> Chat app -(V)-> Model, and a fourth place at the model: its memory, or in steps
-   3 and 4 the chances of the next token. The file paydates.py stands at Tom. */
+   parts (content/w01d2.tour.json). Tom -(U)-> Claude Code -(V)-> Model, and a fourth place at the model: its memory, or in steps
+   3 and 4 the chances of the next token. The rule stands at Tom: a page of the wiki, and from step 6 the file late-fees.md. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // Claude Code: the laptop at 52% of its size, with a terminal on its screen. pad: its outline
+  var pad = function (x, y) { return { x: x, y: y, a: 44, t: 8 }; };
+  var bar = function (x, y, w, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="3" rx="1.5" fill="' + c + '"/>'; };
+  var TERM = '<g transform="matrix(1 -0.5 0 1 -54.9 -48.05)"><rect x="3.2" y="3.2" width="52.4" height="39.6" rx="2.2" fill="#232A3A"/>' +
+    '<circle cx="9.4" cy="10.4" r="2.7" fill="#D98A6A"/>' + bar(15, 8.9, 22, '#F1E4DC') +
+    '<path d="M7.6,17.4 l3.2,2.9 l-3.2,2.9" fill="none" stroke="#D98A6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' + bar(15, 18.8, 34, '#C9D3E6') +
+    bar(15, 26.2, 26, '#9FD28F') + bar(15, 33.4, 18, '#9FD28F') + '</g>';
+  var laptop = function (o) { return '<g transform="translate(' + o.x + ' ' + o.y + ') scale(.52)">' + D.Device({ x: 0, y: 0, highlight: o.highlight }) + TERM + '</g>'; };
   // at: a free place next to the object that the note or bubble explains, [x, y, wrap width, tail]
   var FORM = {
     wide: { viewBox: [-240, -160, 492, 352], axis: 'U', max: 62,
-      O: { tom: G.person(-177, -30), app: G.app(-59, 29), llm: G.model(59, -30), mem: [163, 22], rule: G.docs(-177, 88) },
+      O: { tom: G.person(-177, -30), app: pad(-59, 29), llm: G.model(59, -30), mem: [163, 22], rule: G.docs(-177, 88) },
       at: { a1: [36, -134, 200, 'none'], a2: [36, -95, 200, 'none'], llm: [59, 52], mem: [170, 149], rule: [-133, 165], odds: [150, 124] },
       tok: { x: 9, y: -126, dx: 60, id: -96 } },
     phone: { viewBox: [-180, -196, 360, 400], axis: 'V', max: 44,
-      O: { tom: G.person(-114, -97), app: G.app(0, -40), llm: G.model(114, 17), mem: [-10, 79], rule: G.docs(-114, 17) },
+      O: { tom: G.person(-114, -97), app: pad(0, -40), llm: G.model(114, 17), mem: [-10, 79], rule: G.docs(-114, 17) },
       at: { a1: [30, -172, 200, 'none'], a2: [30, -139, 200, 'none'], llm: [100, 98], mem: [-6, 190], rule: [-104, 98], odds: [-6, 182] },
       tok: { x: 0, y: -176, dx: 57, id: -150 } }
   };
-  var STEPS = ['One line of code, one error', 'The pieces are tokens', 'One token at a time', 'Some luck in each pick', 'Why the wrong name sounds right', 'Give it the file', 'When memory is enough', 'Dos and don’ts']
+  var STEPS = ['The number that nobody gave', 'The pieces are tokens', 'One token at a time', 'Some luck in each pick', 'Why the wrong number looks right', 'Give it the rule', 'When memory is enough', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [4, 3, 4, 4, 3, 4, 3, 4];
   var HOT = [[['ta'], ['ta', 'al'], [], ['ml']], [['al'], ['al'], []], [['al'], ['lo'], ['al'], ['al', 'lo']], [['ta', 'al'], ['lo'], ['lo'], ['lo']], [['ml'], [], ['al', 'ta']], [['ra'], ['al'], ['al', 'ta'], []], [['ta', 'al', 'ml'], ['ra', 'al'], ['ta', 'al']], [['ra', 'al'], [], ['ta'], []]];
   var HI = [[['tom'], ['llm'], ['rule'], ['mem']], [['llm'], ['llm'], ['llm']], [['llm'], ['mem'], ['mem'], ['llm']], [['tom'], ['mem'], ['mem'], ['llm']], [['mem'], ['rule'], ['llm']], [['rule'], ['llm'], ['llm'], ['tom']], [['tom', 'mem'], ['rule'], ['tom']], [['rule'], ['tom'], ['app'], ['tom']]];
-  var TOKS = ['new', '_due', '=', 'pay', 'dates', '.add'], IDS = ['902', '73140', '283', '2216', '6193', '1316'], BASE = ['new_due', '=', 'pay', 'dates'];
-  var BAD = 'paydates.add_working_day', BAD2 = 'get_next_working_day', GOOD = 'paydates.roll_forward';
+  var TOKS = ['GR', 'ACE', '_DAYS', '=', 'space', '3'], IDS = ['8362', '5401', '86184', '283', '220', '18'], BASE = ['GRACE_DAYS', '=', 'space'];
+  var BAD = 'GRACE_DAYS = 3', BAD2 = 'GRACE_DAYS = 5', GOOD = 'GRACE_DAYS = 7';
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -32,23 +40,23 @@
     if (odds) L.lo = D.Connect(O.llm, G.odds(mx, my, 3, 2, F.axis), { id: 'lo', variant: v('lo') }); else L.ml = D.Connect(mem, O.llm, { id: 'ml', variant: v('ml') });
     if (sends) L.ra = D.Connect(O.rule, O.app, { id: 'ra', variant: v('ra') });
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
-    var bars = low ? [.98, .02, .01] : [.51, .19, .06];
-    var ents = D.Person({ x: O.tom.x, y: O.tom.y, role: 'person', hold: 'phone', hair: '#6B4A35', shirt: '#5E9698', legs: '#3F4B66', skin: 'light', face: 'right', highlight: hi.tom }) +
-      D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + (rule ? D.Docs({ x: O.rule.x, y: O.rule.y, highlight: hi.rule, enter: s === 0 && b === 0 }) : '') +
+    var bars = low ? [.98, .02, .01] : [.74, .21, .03];
+    var ents = D.Person({ x: O.tom.x, y: O.tom.y, role: 'person', hold: 'none', hair: '#6B4A35', shirt: '#5E9698', legs: '#3F4B66', skin: 'light', face: 'right', highlight: hi.tom }) +
+      laptop({ x: O.app.x, y: O.app.y, highlight: hi.app }) + (rule ? D.Docs({ x: O.rule.x, y: O.rule.y, highlight: hi.rule, enter: s === 0 && b === 0 }) : '') +
       D.Model({ x: O.llm.x, y: O.llm.y, mat: guess ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
-      (odds ? D.Odds({ x: mx, y: my, axis: F.axis, gap: 2, max: F.max, mat: 'purple', bars: bars.map(function (p) { return { label: '', p: p, t: '' }; }), pick: s === 2 && b >= 2 ? 2 : low ? 0 : null, highlight: hi.mem }) : D.Shelf({ x: mx, y: my, highlight: hi.mem }));
-    var names = [['tom', O.tom, 'Tom'], ['app', O.app, 'Chat app'], ['llm', O.llm, 'Model'], ['mem', mem, odds ? 'Next token' : 'Its memory']].concat(rule ? [['rule', O.rule, 'paydates.py']] : []);
+      (odds ? D.Odds({ x: mx, y: my, axis: F.axis, gap: 2, max: F.max, mat: 'purple', bars: bars.map(function (p) { return { label: '', p: p, t: '' }; }), pick: s === 2 && b >= 2 || low ? 0 : null, highlight: hi.mem }) : D.Shelf({ x: mx, y: my, highlight: hi.mem }));
+    var names = [['tom', O.tom, 'Tom'], ['app', O.app, 'Claude Code'], ['llm', O.llm, 'Model'], ['mem', mem, odds ? 'Next token' : 'Its memory']].concat(rule ? [['rule', O.rule, sends ? 'late-fees.md' : 'Wiki: late-fees']] : []);
     var over = names.map(function (n) { return P({ x: n[1].x, y: odds && n[0] === 'mem' ? my + 74 : G.under(n[1]), text: n[2], tone: hi[n[0]] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where[0], y: where[1], text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    // a row of tokens in the middle of the frame; the tokens after the first `old` ones are new
-    var row = function (words, y, tone, k, old) { return words.map(function (w, i) { return note([R.x + (i - (words.length - 1) / 2) * R.dx, y], w, i >= old ? 'mint' : tone, i >= old || old == null ? k : -1); }).join(''); };
+    // a row of tokens in the middle of the frame; the tokens after the first `old` ones are new. A long token stands a little to the left, clear of the next one
+    var row = function (words, y, tone, k, old) { return words.map(function (w, i) { return note([R.x + (i - (words.length - 1) / 2) * R.dx - (w.length > 8 ? 10 : 0), y], w, i >= old ? 'mint' : tone, i >= old || old == null ? k : -1); }).join(''); };
     if (s === 0) {
       if (at(1)) over += say(T.a1, BAD, at(2) ? 'bad' : 'bot', 1);
-      if (at(2)) over += note(T.rule, 'no such function', 'danger', 2);
-      if (at(3)) over += note(T.mem, 'never saw the file', 'danger', 3);
+      if (at(2)) over += note(T.rule, 'rule: 7 days', 'mint', 2);
+      if (at(3)) over += note(T.mem, 'never saw the rule', 'danger', 3);
       if (now(0)) go('ta', 'q', 'req');
       if (now(1)) { go('al', 'a', 'back', { back: true }); go('ta', 'a2', 'back', { back: true, delay: 1100 }); }
       if (now(3)) go('ml', 'm', 'msg');
@@ -60,8 +68,8 @@
       if (now(0) || now(1)) go('al', 'n', 'msg');
     }
     if (s === 2) {
-      over += row(BASE.concat(at(2) ? ['.add'] : [], at(3) ? ['_working'] : []), R.y, 'sand', b >= 2 ? b : 0, b >= 2 ? b + 2 : null);
-      if (at(1)) over += note(T.odds, 'next: 51%, move: 19%, add: 6%', 'violet', 1);
+      over += row(BASE.concat(at(2) ? ['3'] : [], at(3) ? ['new line'] : []), R.y, 'sand', b >= 2 ? b : 0, b >= 2 ? b + 1 : null);
+      if (at(1)) over += note(T.odds, '3: 74%, 5: 21%, 7: 3%', 'violet', 1);
       if (at(3)) over += note(T.llm, 'stops at an end token', 'sand', 3);
       if (now(0)) go('al', 't', 'msg');
       if (now(1)) go('lo', 'c', 'msg');
@@ -69,8 +77,8 @@
       if (now(3)) { go('al', 't', 'msg'); go('lo', 'c', 'msg', { delay: 1100 }); }
     }
     if (s === 3) {
-      over += say(T.a1, BAD, 'bad', 0) + say(T.a2, 'paydates.' + BAD2, 'bad', 0);
-      if (at(1)) over += note(T.odds, at(2) ? 'at 0: always next' : 'temperature: how much luck', 'violet', at(2) ? 2 : 1);
+      over += say(T.a1, BAD, 'bad', 0) + say(T.a2, BAD2, 'bad', 0);
+      if (at(1)) over += note(T.odds, at(2) ? 'at 0: always 3' : 'temperature: how much luck', 'violet', at(2) ? 2 : 1);
       if (at(3)) over += note(T.llm, 'server: 80 answers', 'danger', 3);
       if (now(0)) { go('ta', 'q', 'req'); go('al', 'q2', 'req', { delay: 1100 }); }
       if (now(1) || now(2)) go('lo', 'c', 'msg');
@@ -83,10 +91,10 @@
       if (now(2)) { go('al', 'a', 'back', { back: true }); go('ta', 'a2', 'back', { back: true, delay: 1100 }); }
     }
     if (s === 5) {
-      over += note(T.rule, 'has the real name', 'mint', 0);
-      if (at(1)) over += note(T.llm, 'reads file + question', 'sand', 1);
+      over += note(T.rule, 'says 7 free days', 'mint', 0);
+      if (at(1)) over += note(T.llm, 'reads rule + request', 'sand', 1);
       if (at(2)) over += say(T.a1, GOOD, 'good', 2);
-      if (at(3)) over += say(T.a2, 'It runs, and my test passes.', 'ask', 3);
+      if (at(3)) over += say(T.a2, 'My own test passes.', 'ask', 3);
       if (now(0)) go('ra', 'r', 'write');
       if (now(1)) { go('al', 'r2', 'write'); go('al', 'q', 'req', { delay: 500 }); }
       if (now(2)) { go('al', 'a', 'back', { back: true }); go('ta', 'a2', 'back', { back: true, delay: 1100 }); }
@@ -100,16 +108,16 @@
       if (now(2)) { go('ta', 'q', 'req'); go('al', 'q2', 'req', { delay: 1100 }); }
     }
     if (s === 7) {
-      over += note(T.rule, 'the file goes first', 'mint', 0);
-      if (at(1)) over += say(T.a1, at(3) ? 'I run it, and I test what it does.' : 'I run each new line.', 'ask', at(3) ? 3 : 1);
+      over += note(T.rule, 'the rule goes first', 'mint', 0);
+      if (at(1)) over += say(T.a1, at(3) ? 'I run my own test.' : 'No number? Ask me.', 'ask', at(3) ? 3 : 1);
       if (at(2)) over += note(T.llm, 'sounds sure: no proof', 'danger', 2);
       if (now(0)) { go('ra', 'r', 'write'); go('al', 'r2', 'write', { delay: 1100 }); }
       if (now(2)) go('ta', 'a', 'back', { back: true });
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The map of the lesson. ' + STEPS[s].t + '. Tom asks a chat app, and the app sends his question to a model. ' + (odds ? 'Next to the model, bars show the chance of each next token.' : 'Next to the model, a shelf shows its memory from training.') + (sends ? ' The file paydates.py goes into the app, in front of the question.' : rule ? ' The file paydates.py stays on his laptop.' : '') };
+      label: 'The map of the lesson. ' + STEPS[s].t + '. Tom asks Claude Code on his laptop, and Claude Code sends his request to a model. ' + (odds ? 'Next to the model, bars show the chance of each next token.' : 'Next to the model, a shelf shows its memory from training.') + (sends ? ' The file late-fees.md goes into Claude Code, in front of the request.' : rule ? ' The page late-fees with the rule stays in the company wiki.' : '') };
   }
   window.LESSON_STAGE = { id: 'w01d2', title: 'How an LLM writes text', level: 'Beginner',
-    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tokens', '#efb041', 1]],
+    legend: [['request', '#f3b47f'], ['answer', '#9fd28f'], ['tokens', '#efb041', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
