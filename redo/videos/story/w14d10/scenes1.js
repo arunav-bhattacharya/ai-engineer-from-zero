@@ -18,7 +18,10 @@
 
   // step 3: the cheese shop
   S[3] = function () {
-    var Z = 2.9, A = [380, 316], C = [900, 316], pic = function (n, p, op) { return part(k.halo(p[0], p[1] + 34, 170, 74) + k.draw(n, p[0], p[1], Z, {}), KP(op)); }, s = '';
+    var Z = 2.9, A = [380, 316], C = [900, 316];
+    // the old drawing of Peter goes out of the picture of the scale, and the new Peter stands behind the table in his place
+    var bare = function (h) { var i = h.indexOf('<g class="ido-ent ido-person">'), n = 0, m, R = /<g(?: [^>]*[^>\/])?>|<\/g>/g; if (i < 0) return h; R.lastIndex = i; while ((m = R.exec(h))) { n += m[0] === '</g>' ? -1 : 1; if (!n) break; } return h.slice(0, i) + h.slice(m.index + 4); };
+    var pic = function (n, p, op) { return part(k.halo(p[0], p[1] + 34, 170, 74) + (/Old/.test(n) ? k.draw('Figure', p[0] + 21 * Z, p[1] + 7 * Z, .8 * Z, { who: 'Peter' }) : '') + bare(k.draw(n, p[0], p[1], Z, {})), KP(op)); }, s = '';
     s += w.txt(A[0], 486, 'The old scale', { on: 0, now: ['2@old'] }, { a: 'middle', s: w.bold }) + w.txt(C[0], 486, 'The new scale', { on: 1, now: ['1@new'], wait: '@new' }, { a: 'middle', s: w.bold });
     s += pic('CheeseOldA', A, { on: 0, off: '3@small', now: ['1@peter', '2@old'] }) + pic('CheeseNewA', C, { on: 1, off: '3@small', now: ['2@new'], wait: '@new' }) + pic('CheeseOldB', A, { on: 3, now: ['3@twenty'], wait: '@small' }) + pic('CheeseNewB', C, { on: 3, now: ['3@nineteen', '4@piece'], wait: '@small' });
     s += w.block(150, 526, 460, 66, 'Large cheese: 500 and 500', OK[0], OK[1], { on: 2, now: ['2@five', '4@large'], wait: '@five' }) + w.block(670, 526, 460, 66, 'Small piece: 20 and 19', BAD[0], BAD[1], { on: 3, now: ['3@nineteen', '4@small'], wait: '@nineteen' });

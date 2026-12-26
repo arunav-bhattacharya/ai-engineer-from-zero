@@ -1,250 +1,250 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.099
+00:00:00.800 --> 00:00:05.309
 Nora calls the voice agent of your bill app, because she wants to pay a bill.
 
-00:00:05.799 --> 00:00:11.332
+00:00:06.009 --> 00:00:11.818
 She says: eighty thirty-three. She means eighty dollars and thirty-three cents.
 
-00:00:12.032 --> 00:00:15.205
+00:00:12.518 --> 00:00:15.844
 The agent writes down a clean sentence, and it looks perfect.
 
-00:00:15.905 --> 00:00:20.072
+00:00:16.544 --> 00:00:20.905
 But the amount in it is eight thousand and thirty-three dollars.
 
-00:00:20.772 --> 00:00:24.925
+00:00:21.605 --> 00:00:25.968
 That is one hundred times too much, and one quick yes from Nora can pay it.
 
-00:00:25.625 --> 00:00:29.887
+00:00:26.668 --> 00:00:31.135
 This is the risk of a voice agent, an agent that hears a person and speaks the answer.
 
-00:00:30.587 --> 00:00:35.372
+00:00:31.835 --> 00:00:36.870
 In this video, you see how it works, why numbers go wrong, and how to stop a wrong payment.
 
-00:00:37.572 --> 00:00:41.412
+00:00:39.070 --> 00:00:43.115
 Kate is the developer of this agent, and she must know how often this happens.
 
-00:00:42.112 --> 00:00:46.381
+00:00:43.815 --> 00:00:48.306
 So she tests it with forty-eight payment requests, spoken by computer voices.
 
-00:00:47.081 --> 00:00:51.728
+00:00:49.006 --> 00:00:53.894
 Each request goes over three lines: a quiet room, a phone line, and a loud street.
 
-00:00:52.428 --> 00:00:57.059
+00:00:54.594 --> 00:00:59.463
 These are one hundred forty-four calls. If the code pays at once, six payments are wrong.
 
-00:00:57.759 --> 00:01:01.170
+00:01:00.163 --> 00:01:03.760
 And no error message tells her, because each text looks fine.
 
-00:01:03.370 --> 00:01:08.381
+00:01:05.960 --> 00:01:11.241
 A restaurant has the same problem. A waiter calls from the garden, and the kitchen is loud.
 
-00:01:09.081 --> 00:01:12.070
+00:01:11.941 --> 00:01:15.067
 Rosa writes the order down: two soups, table five.
 
-00:01:12.770 --> 00:01:17.655
+00:01:15.767 --> 00:01:20.912
 Table five is a real table, so the note looks right. But the waiter said table nine.
 
-00:01:18.355 --> 00:01:24.225
+00:01:21.612 --> 00:01:27.771
 So she reads the note back to him. He says: no, table nine. The cook starts only after his yes.
 
-00:01:26.425 --> 00:01:31.720
+00:01:29.971 --> 00:01:35.549
 The note is the text that the agent writes, and the cook is the code that pays.
 
-00:01:32.420 --> 00:01:36.959
+00:01:36.249 --> 00:01:41.022
 Rosa reads the note back, and your agent reads the amount and the bill back.
 
-00:01:37.659 --> 00:01:42.503
+00:01:41.722 --> 00:01:46.816
 One thing is different: Rosa hears doubt in a voice, and she asks again without a rule.
 
-00:01:43.203 --> 00:01:46.941
+00:01:47.516 --> 00:01:51.450
 Your agent has only the text, so your code needs a clear rule.
 
-00:01:49.141 --> 00:01:51.633
+00:01:53.650 --> 00:01:56.285
 How does the call of Nora reach the code that pays?
 
-00:01:52.333 --> 00:01:58.058
+00:01:56.985 --> 00:02:03.014
 First, a speech model changes the sound into text. This stage is speech to text.
 
-00:01:58.758 --> 00:02:01.677
+00:02:03.714 --> 00:02:06.784
 Then the model reads the text, and it picks a tool.
 
-00:02:02.377 --> 00:02:05.381
+00:02:07.484 --> 00:02:10.639
 Your code checks the values, and it runs the tool.
 
-00:02:06.081 --> 00:02:11.033
+00:02:11.339 --> 00:02:16.551
 At the end, another model reads the answer aloud. This is text to speech.
 
-00:02:11.733 --> 00:02:15.780
+00:02:17.251 --> 00:02:21.500
 So sound is only at the two ends, and Kate can test the middle with a keyboard.
 
-00:02:17.980 --> 00:02:21.717
+00:02:23.700 --> 00:02:27.629
 Who takes the amount out of the text, the model or your code?
 
-00:02:22.417 --> 00:02:28.663
+00:02:28.329 --> 00:02:34.920
 A model can change a number. In one test, it read bill nine one one and added a fourth digit.
 
-00:02:29.363 --> 00:02:32.989
+00:02:35.620 --> 00:02:39.455
 So the model only says what Nora wants: she wants to pay.
 
-00:02:33.689 --> 00:02:37.177
+00:02:40.155 --> 00:02:43.833
 The code reads the amount and the bill from the text itself.
 
-00:02:37.877 --> 00:02:42.672
+00:02:44.533 --> 00:02:49.584
 It also needs a strict form: a bill has four digits, and nothing else is a bill.
 
-00:02:43.372 --> 00:02:47.298
+00:02:50.284 --> 00:02:54.421
 So a number with three digits becomes a question, and not a payment.
 
-00:02:49.498 --> 00:02:54.339
+00:02:56.621 --> 00:03:01.704
 Why did the agent write eight thousand? For the amount, noise is not the reason.
 
-00:02:55.039 --> 00:02:59.653
+00:03:02.404 --> 00:03:07.257
 The long form, with the words dollars and cents, was right in each of ninety-six tests.
 
-00:03:00.353 --> 00:03:05.313
+00:03:07.957 --> 00:03:13.178
 The short form failed in twenty-nine of forty-eight, and seven times it gave a wrong amount.
 
-00:03:06.013 --> 00:03:10.052
+00:03:13.878 --> 00:03:18.121
 Nothing in the sound says where the cents begin, so the speech model must guess.
 
-00:03:12.252 --> 00:03:15.267
+00:03:20.321 --> 00:03:23.490
 The bill number has another problem: noise.
 
-00:03:15.967 --> 00:03:21.673
+00:03:24.190 --> 00:03:30.197
 In a quiet room, forty-six of forty-eight bill numbers were right. On a loud street, only thirty.
 
-00:03:22.373 --> 00:03:26.168
+00:03:30.897 --> 00:03:34.876
 Each digit is a short word, and no other word helps the speech model.
 
-00:03:26.868 --> 00:03:30.893
+00:03:35.576 --> 00:03:39.813
 Some errors are safe: a bill number with a letter in it is easy to see.
 
-00:03:31.593 --> 00:03:36.464
+00:03:40.513 --> 00:03:45.643
 The dangerous error is always a number that looks good, and a strict form does not see it.
 
-00:03:38.664 --> 00:03:42.465
+00:03:47.843 --> 00:03:51.824
 What can stop a wrong amount that looks good? First, your own records.
 
-00:03:43.165 --> 00:03:47.369
+00:03:52.524 --> 00:03:56.943
 The open bill of Nora is eighty thirty-three, so eight thousand cannot be right.
 
-00:03:48.069 --> 00:03:51.664
+00:03:57.643 --> 00:04:01.420
 The code does not pay. It asks: how much do you want to pay?
 
-00:03:52.364 --> 00:03:57.507
+00:04:02.120 --> 00:04:07.526
 Another customer, Sam, says: forty ninety-seven. But the text says fourteen ninety-seven.
 
-00:03:58.207 --> 00:04:01.191
+00:04:08.226 --> 00:04:11.353
 This is less than his bill, so the records find no fault.
 
-00:04:03.391 --> 00:04:07.733
+00:04:13.553 --> 00:04:18.127
 Only Sam knows the right amount, so the agent reads the values back to him.
 
-00:04:08.433 --> 00:04:12.657
+00:04:18.827 --> 00:04:23.270
 You want to pay fourteen dollars and ninety-seven cents. Sam says: no.
 
-00:04:13.357 --> 00:04:18.192
+00:04:23.970 --> 00:04:29.064
 He says the amount again, in the long form, and the agent reads the new value back.
 
-00:04:18.892 --> 00:04:23.391
+00:04:29.764 --> 00:04:34.513
 Now he says: yes, that is right. Only this clear yes starts the payment.
 
-00:04:24.091 --> 00:04:28.168
+00:04:35.213 --> 00:04:39.501
 The code writes this sentence from the values that it will pay, and not the model.
 
-00:04:30.368 --> 00:04:34.660
+00:04:41.701 --> 00:04:46.219
 Do the two checks really help? Kate runs the same calls with three rules.
 
-00:04:35.360 --> 00:04:40.181
+00:04:46.919 --> 00:04:51.993
 Pay at once: ninety-one are right, six are wrong, and the others have no clear number.
 
-00:04:40.881 --> 00:04:45.970
+00:04:52.693 --> 00:04:58.052
 Check the records: in these calls none is wrong, but fifty-three go to a person.
 
-00:04:46.670 --> 00:04:51.003
+00:04:58.752 --> 00:05:03.309
 Check the records and read back: none is wrong, and one hundred twenty-six are right.
 
-00:04:51.703 --> 00:04:55.747
+00:05:04.009 --> 00:05:08.258
 The price is time, because a call now has two or three turns, and not one.
 
-00:04:57.947 --> 00:05:03.996
+00:05:10.458 --> 00:05:16.830
 Now Nora asks for a longer answer, and she hears nothing for almost four seconds. Why?
 
-00:05:04.696 --> 00:05:07.939
+00:05:17.530 --> 00:05:20.948
 The agent waits for silence, to know that she is done.
 
-00:05:08.639 --> 00:05:12.434
+00:05:21.648 --> 00:05:25.651
 Then it writes her words down, the model answers, and the voice is made.
 
-00:05:13.134 --> 00:05:17.150
+00:05:26.351 --> 00:05:30.583
 One change helps: speak the first sentence while the model writes the next one.
 
-00:05:17.850 --> 00:05:22.131
+00:05:31.283 --> 00:05:35.784
 In the test of Kate, the wait goes down from about four seconds to two point six.
 
-00:05:24.331 --> 00:05:29.873
+00:05:37.984 --> 00:05:43.818
 Next time, Nora does not wait: she says yes in the middle of the sentence, before the bill.
 
-00:05:30.573 --> 00:05:34.402
+00:05:44.518 --> 00:05:48.551
 Does this yes count? No, because she did not hear the bill.
 
-00:05:35.102 --> 00:05:38.492
+00:05:49.251 --> 00:05:52.828
 So the code remembers which parts of the sentence she really heard.
 
-00:05:39.192 --> 00:05:42.882
+00:05:53.528 --> 00:05:57.408
 The agent reads the values again, and then her yes counts.
 
-00:05:43.582 --> 00:05:47.910
+00:05:58.108 --> 00:06:02.664
 It also stops its own voice when she speaks. But a short cough does not stop it.
 
-00:05:50.110 --> 00:05:53.878
+00:06:04.864 --> 00:06:08.821
 When is a voice agent a good idea? Kate asks three questions.
 
-00:05:54.578 --> 00:05:58.723
+00:06:09.521 --> 00:06:13.891
 Can the caller look at a screen? Then a normal page is safer and faster.
 
-00:05:59.423 --> 00:06:04.717
+00:06:14.591 --> 00:06:20.156
 Must the caller give a long number, such as a card number? Then let them press the keys.
 
-00:06:05.417 --> 00:06:10.324
+00:06:20.856 --> 00:06:26.021
 Are the hands or the eyes busy, or has the caller no screen? Then a voice agent helps.
 
-00:06:11.024 --> 00:06:14.593
+00:06:26.721 --> 00:06:30.480
 Start with questions that change nothing, and add payments later.
 
-00:06:16.793 --> 00:06:19.825
+00:06:32.680 --> 00:06:35.874
 Follow a few rules when your agent hears numbers.
 
-00:06:20.525 --> 00:06:24.313
+00:06:36.574 --> 00:06:40.563
 Ask for the long form, because the short form hides the cents.
 
-00:06:25.013 --> 00:06:29.834
+00:06:41.263 --> 00:06:46.337
 Give the caller the words for the yes, because a short yes gets lost in noise.
 
-00:06:30.534 --> 00:06:35.692
+00:06:47.037 --> 00:06:52.473
 Give the call to a person after a few tries, because more tries only cost patience.
 
-00:06:36.392 --> 00:06:41.273
+00:06:53.173 --> 00:06:58.329
 Do not let the model write the read-back, because it can say one amount and send another one.
 
-00:06:41.973 --> 00:06:44.874
+00:06:59.029 --> 00:07:02.089
 Do not take silence or a strange word as a yes.
 
-00:06:45.574 --> 00:06:48.564
+00:07:02.789 --> 00:07:05.937
 And do not keep an old yes when a value changes.
 
-00:06:50.764 --> 00:06:52.697
+00:07:08.137 --> 00:07:10.174
 Look at the whole picture one more time.
 
-00:06:53.397 --> 00:06:57.104
+00:07:10.874 --> 00:07:14.787
 Sound becomes text, and the code reads the numbers from it.
 
-00:06:57.804 --> 00:07:01.870
+00:07:15.487 --> 00:07:19.770
 The records stop what cannot be right, and the caller stops the rest.
 
-00:07:02.570 --> 00:07:06.609
+00:07:20.470 --> 00:07:24.724
 Only a clear yes, for values that the caller heard, starts the payment.
 
-00:07:07.309 --> 00:07:11.358
+00:07:25.424 --> 00:07:29.689
 Now be the caller with a keyboard, and try to pay without a clear yes.

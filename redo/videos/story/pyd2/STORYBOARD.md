@@ -19,34 +19,35 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | No open bills |  | 35 s |
-| 2 | The line that lost the list |  | 28 s |
-| 3 | Books on a shelf |  | 28 s |
-| 4 | Two ways to sort |  | 22 s |
-| 5 | The repair |  | 28 s |
-| 6 | Take a piece of a list |  | 30 s |
-| 7 | A bill with no status |  | 33 s |
-| 8 | Six bills in, four ids out |  | 32 s |
-| 9 | One total, and no list between |  | 26 s |
-| 10 | Sort by what? |  | 29 s |
-| 11 | Pairs that say nothing |  | 24 s |
-| 12 | A shape that shows a mistake |  | 37 s |
-| 13 | List, dict or class? |  | 27 s |
-| 14 | Dos and don'ts |  | 32 s |
-| 15 | Five open bills |  | 26 s |
+| 1 | No open bills |  | 40 s |
+| 2 | The line that lost the list |  | 29 s |
+| 3 | Books on a shelf |  | 29 s |
+| 4 | Two ways to sort |  | 23 s |
+| 5 | The repair |  | 29 s |
+| 6 | Take a piece of a list |  | 31 s |
+| 7 | A bill with no status |  | 34 s |
+| 8 | Six bills in, four ids out |  | 33 s |
+| 9 | One total, and no list between |  | 27 s |
+| 10 | Sort by what? |  | 30 s |
+| 11 | Pairs that say nothing |  | 25 s |
+| 12 | A shape that shows a mistake |  | 39 s |
+| 13 | List, dict or class? |  | 28 s |
+| 14 | Dos and don'ts |  | 33 s |
+| 15 | Five open bills |  | 27 s |
 
-Total: about 7:16.
+Total: about 7:38.
 
 ### 1. No open bills
 
-**Picture:** A customer with a phone. Five blocks, the open bills, stand in a tray. One line of Python comes in, the blocks move into order, and then they all fall out through the bottom. The tray shows one word: None. The phone says: You have no open bills.
+**Picture:** Victor at his laptop. The app shows five open bills. He adds one line of Python, the largest bill must come first, and the page says: You have no open bills. Behind it the five bills stand in a list. The line puts them in order, and then they all go. One word stays: None. At the title the line gets its repair, and the five bills come back in order.
 
-1. A customer opens your bill app. It says: you have no open bills. So the customer closes it.
-2. But five bills are open, and the largest one is more than a thousand dollars.
-3. Your app had the right list. Then one line of Python put it in order, and the list was gone.
-4. No error came. Python did exactly what the line says.
-5. So this video is about data in Python: lists, dicts, and your own classes.
-6. You find the lost list, you learn the tools of each day, and you see when a class is better.
+1. You add one line to your bill app: the largest bill must come first.
+2. You start the app, and it says: you have no open bills.
+3. But five bills are open, and the largest one is more than a thousand dollars.
+4. Your app had the right list. Then one line of Python put it in order, and the list was gone.
+5. No error came. Python did exactly what the line says.
+6. So this video is about data in Python: lists, dictionaries, and your own classes.
+7. You find the lost list, you learn the tools of each day, and you see when a class is better.
 
 ### 2. The line that lost the list
 

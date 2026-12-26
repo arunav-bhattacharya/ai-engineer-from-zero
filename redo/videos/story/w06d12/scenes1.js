@@ -8,7 +8,7 @@
     var s = '', W = 1088, R = [['1', 'Payments to Orchard Water go through ClearPath.', 2, '@first', '2@helps'], ['2', 'RiverPay settles its payments at Harbor Bank.', 2, L(2, '@first') + 300, ''], ['...', '', 2, L(2, '@first') + 600, ''], ['8', 'ClearPath settles its payments at Cedar Bank.', 4, '@eight', '4@eight']];
     s += w.issue(X, 108, 640, 156, 'Bot names the wrong bank', 71, { on: 1, now: ['1@issue'], wait: '@issue' }, { by: 'this morning', repo: 'bill-app / help-bot' }) + w.who('Tom', 1010, 238, 1.6, { on: 0, now: ['1@tom', '6@tom'] });
     s += w.term(X, 318, W, 250, 'search.log', { on: 1, now: ['1@log'], wait: '@log' }) + w.cmd(X + 12, 390, W - 24, 'question: Which bank settles the payments to Orchard Water?', { on: 1, now: ['5@question'], wait: '@log' }) + R.map(function (r, i) { return w.cmd(X + 12, 430 + i * 38, W - 24, r[0] + (r[0].length > 1 ? '  ' : '    ') + r[1], { on: r[2], now: r[4] ? [r[4]] : [], wait: r[3] }, i === 3 ? 1 : 0); }).join('');
-    s += w.ltag('The bot reads only five', X, 610, { on: 4, now: ['4@five'], wait: '@five' }) + w.ltag('ClearPath: a payment network', 370, 610, { on: 3, off: 5, now: ['3@network'], wait: '@network' }) + w.ltag('No “Orchard Water” in this note', 370, 610, { on: 5, now: ['5@name'], wait: '@name' }) + w.ltag('Both notes: 10 of 24', 750, 610, { on: 6, now: ['6@ten'], wait: '@both' });
+    s += w.ltag('The bot reads only five', X, 610, { on: 4, now: ['4@five'], wait: '@five' }) + w.ltag('ClearPath: a payment network', 388, 610, { on: 3, off: 5, now: ['3@network'], wait: '@network' }) + w.ltag('No “Orchard Water” in this note', 388, 610, { on: 5, now: ['5@name'], wait: '@name' }) + w.ltag('Both notes: 10 of 24', 780, 610, { on: 6, now: ['6@ten'], wait: '@both' });
     return { s: s };
   };
 

@@ -72,9 +72,10 @@
     var s = '', G = P(640, 250, 0, { ry: -26 }), A0 = P(300, 236, 14), A1 = P(480, 236, 14), PY = P(1000, 236, 14), Y = 386;
     s += v.scene(v.solid('s0g', '', 64, 180, 'mint', { d: 130, r: 16 }) + v.glass('s0h', 64, 180, '', { d: 130, r: 16, e: 6 }) + v.solid('s0a', '$14.97', 220, 76, 'clay', { d: 34, fs: 29, r: 22 }) + v.solid('s0b', '$40.97', 220, 76, 'mint', { d: 34, fs: 29, r: 22 }) + v.solid('s0p', 'Paid: $40.97', 250, 92, 'mint', { d: 50, fs: 28 }), { on: 0 }, 's0cam', [2600, '50% 36%']);
     s += t.tag('The read-back', 640, 122, { on: 1, now: ['1@reads'], wait: '@reads' });
-    s += h.bub(X, Y, 470, ['You want to pay fourteen dollars', 'and ninety-seven cents.'], 'l', h.BOT, { on: 2, now: ['2@fourteen'], wait: 0 }) + h.bub(596, Y + 16, 110, ['No.'], 'r', h.USER, { on: 2, now: ['2@no'], wait: '@says' });
-    s += h.bub(X, Y + 112, 470, ['You want to pay forty dollars', 'and ninety-seven cents.'], 'l', h.BOT, { on: 3, now: ['3@new'], wait: '@reads' }) + h.bub(596, Y + 128, 250, ['Yes, that is right.'], 'r', h.USER, { on: 4, now: ['4@yes', '4@clear'], wait: '@yes' });
-    s += u.duo(880, Y + 6, 304, 'Written by the code', 'From the values to pay', { on: 5, now: ['5@code', '5@values'], wait: '@code' }, GREEN);
+    // a phone call: the name and the spoken words in quotes, no bubbles
+    s += h.card(X, Y - 14, 470, ['Agent', '“You want to pay fourteen dollars', 'and ninety-seven cents.”'], { on: 2, now: ['2@fourteen'], wait: 0 }, '#8DA3C4') + h.card(590, Y - 14, 264, ['Sam', '“No.”'], { on: 2, now: ['2@no'], wait: '@says' });
+    s += h.card(X, Y + 126, 470, ['Agent', '“You want to pay forty dollars', 'and ninety-seven cents.”'], { on: 3, now: ['3@new'], wait: '@reads' }, '#8DA3C4') + h.card(590, Y + 126, 264, ['Sam', '“Yes, that is right.”'], { on: 4, now: ['4@yes', '4@clear'], wait: '@yes' });
+    s += u.duo(880, Y - 14, 304, 'Written by the code', 'From the values to pay', { on: 5, now: ['5@code', '5@values'], wait: '@code' }, GREEN);
     return { s: s, dy: 2, go: u.stage([['s0g', function (n) { return n >= 1 && n < 4 ? G : 0; }], ['s0h', up(4, G)], ['s0a', function (n) { return n === 1 ? A0 : n === 2 ? A1 : 0; }], ['s0b', function (n) { return n === 3 ? A1 : 0; }], ['s0p', up(4, PY)]], {
       1: function () { v.move('s0g', true, v.drop(G, 150, 660, 170)); v.move('s0a', true, v.slide(A0, T(1, '@values', -200), 620, -200)); },
       2: function () { var a = T(2, '@says', 0); v.move('s0a', true, [[0, A0], [a, A0, v.IN], [a + 420, Object.assign({}, A1, { x: A1.x + 16 }), v.OUT], [a + 700, Object.assign({}, A1, { x: A1.x - 28 }), v.IO], [a + 1000, A1]]); },

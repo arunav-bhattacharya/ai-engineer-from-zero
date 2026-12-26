@@ -20,23 +20,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One cent, and a late fee |  | 34 s |
-| 2 | Side by side is no proof |  | 28 s |
-| 3 | A new scale in the shop |  | 22 s |
-| 4 | Scale, cheese and number |  | 27 s |
-| 5 | One set of tasks for both |  | 29 s |
-| 6 | Compare what it did |  | 27 s |
-| 7 | The first run is green |  | 22 s |
-| 8 | Plant a fault on purpose |  | 23 s |
-| 9 | The one cent goes through |  | 30 s |
-| 10 | The small piece of cheese |  | 32 s |
-| 11 | What breaks in a new language |  | 23 s |
-| 12 | Two cases that no list shows |  | 28 s |
-| 13 | When do you compare two versions? |  | 24 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 25 s |
+| 1 | One cent, and a late fee |  | 35 s |
+| 2 | Side by side is no proof |  | 30 s |
+| 3 | A new scale in the shop |  | 23 s |
+| 4 | Scale, cheese and number |  | 28 s |
+| 5 | One set of tasks for both |  | 30 s |
+| 6 | Compare what it did |  | 29 s |
+| 7 | The first run is green |  | 23 s |
+| 8 | Plant a fault on purpose |  | 24 s |
+| 9 | The one cent goes through |  | 31 s |
+| 10 | The small piece of cheese |  | 34 s |
+| 11 | What breaks in a new language |  | 24 s |
+| 12 | Two cases that no list shows |  | 29 s |
+| 13 | When do you compare two versions? |  | 25 s |
+| 14 | Dos and don’ts |  | 45 s |
+| 15 | The whole picture, and your turn |  | 26 s |
 
-Total: about 6:59.
+Total: about 7:17.
 
 ### 1. One cent, and a late fee
 

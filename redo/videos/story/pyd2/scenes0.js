@@ -1,43 +1,40 @@
-/* Step 1, the opening, in the studio look: five bills stand in a tray, "bills". A line of Python comes, the bills change their places, and then all of them slide out of the tray and turn small.
-   In the tray stands one word: None. At the end, the tray gets a class with fields. */
+/* Step 1, the opening in three parts: Victor at his laptop, the page "Open bills" of his app, and behind the scene the list with five bills in the program. He adds one line of Python, and the page says "You have no open bills". The line puts the bills in order, and then the list is gone: None.
+   At the title the line gets its repair, and the five bills come back in the right order. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, W = 420, H = 430, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 1010, y: 320, z: -160, ry: -60, rx: 4 }, A = { x: 966, y: 312, ry: -28, rx: 4, s: .9 }, C = { x: 940, y: 312, z: -20, ry: -22, rx: 4, s: .92 };
-  var CUSTOMER = { pose: 'phone', top: '#6C7FA8', topD: '#55658A', hair: '#8C9099', cut: 'short', skin: '#E8BD9B', skinD: '#CF9F7C', glasses: 1, pants: '#2A3350', pantsD: '#212940' };
-  var a = function (x, y, w, h, more, s) { return '<div class="a" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + more + '">' + (s || '') + '</div>'; };
-  function tray(none) {
-    var s = '', i, c = none ? ['#A24B37', '#E0A898'] : ['#8FA9D2', '#BFD0EC'];
-    for (i = -44; i <= 0; i += 2) s += a(-W / 2, -H / 2, W, H, 'border-radius:30px;background:' + (i < -41 ? c[0] : c[1]) + ';transform:translateZ(' + i + 'px)');
-    s += a(-W / 2, -H / 2, W, H, 'border-radius:30px;transform:translateZ(.6px);background:' + (none ? 'linear-gradient(160deg,#FFFFFF,#FBEFEB)' : 'linear-gradient(160deg,#FFFFFF,#EAF1FC)') + ';box-shadow:inset 0 0 0 1.8px ' + (none ? '#E3B3A5' : '#B9C9E3'));
-    s += a(-W / 2 + 32, -H / 2 + 20, 340, 40, 'font-size:27px;font-weight:700;white-space:nowrap;color:#22304F;transform:translateZ(1px)', '<span class="dg">bills</span>');
-    return none ? s + a(-W / 2, -44, W, 90, 'text-align:center;white-space:nowrap;font-size:66px;font-weight:750;letter-spacing:-.03em;color:#A24B37;transform:translateZ(2px)', '<span class="dg">None</span>') : s;
-  }
-  var B5 = [['Power Co', '$84.20', 2], ['Power Co', '$91.10', 1], ['Net Co', '$59.99', 3], ['Card Co', '$1,250.00', 0], ['Net Co', '$59.99', 4]];
+  var k = KIT, S = k.S, t = k.studio, sc, P = 67, H = 57, OFF = { o: 0 }, ON = { o: 1 };
+  // the name, the amount, the place after the sort
+  var BILL = [['Power Co', '$84.20', 2], ['Power Co', '$91.10', 1], ['Net Co', '$59.99', 3], ['Card Co', '$1,250.00', 0], ['Net Co', '$59.99', 4]];
+  // the page of the app: five bills, the new button, and after the start an empty page
+  var body = function (b, T) {
+    var x = b.x, y = b.y - 6, w = b.w;
+    return T.t(x, y, 'Open bills', 30, { b: 2 }) + T.g('li', BILL.map(function (q, i) { return T.line('w' + i, x, y + 54 + i * 66, w, q[0], q[1], { h: 56, z: 23 }); }).join('')) + T.g('rw', T.ring('ri', x + w / 2, y + 208, 26))
+      + T.g('em', T.svg(T.dash(x, y + 54, w, 320, 14, '#CF8F7C')) + T.t(x + 14, y + 164, 'You have no<br>open bills.', 32, { b: 2, c: T.CLAY, w: w - 28, al: 'center', lh: 1.35 })) + T.btn('bn', x, y + 394, w, 'Largest first') + T.mark('wr', x, y + 464, 'Wrong: 5 are open');
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, cy = y + 5 * P + 4;
+    var code = function (id, c, a, col) { return T.g(id, T.svg(T.box(x, cy, w, 144, 13, c, 1.4)) + T.row(x + 18, cy + 10, 32, 'The line of Python', 22, { c: col || T.MUT }) + T.row(x + 18, cy + 50, 36, T.mono('bills ='), 22, { b: 2, c: col }) + T.row(x + 18, cy + 90, 36, T.mono('&nbsp; ' + a), 22, { b: 2, c: col }), x + w / 2, cy + 72); };
+    return T.top('h0', '5', 'open bills') + T.top('h1', '', 'The list is gone', T.CLAY) + T.top('h2', '', 'The new list stays')
+      + T.g('no', T.svg(T.dash(x, y, w, 4 * P + H, 15, '#A03E28')) + T.t(x + 12, y + 92, 'None', 78, { b: 2, c: T.CLAY, w: w - 24, al: 'center' })) + T.g('ne', T.t(x + 12, y + 200, 'No value, and no error', 23, { c: T.CLAY, w: w - 24, al: 'center' }))
+      + BILL.map(function (q, i) {
+        var v = y + i * P, big = i === 3, two = function (id, c) { return T.g(id, T.row(x + 18, v, H, q[0], 24, { c: c }) + T.row(x + w - 178, v, H, q[1], 25, { b: big ? 2 : 1, w: 160, al: 'right', c: c })); };
+        return T.g('b' + i, T.bar('a' + i, x, v, w, H, '', { fill: '#C6D9F6' }) + (big ? T.bar('hb', x, v, w, H, '', { fill: T.BLUE }) : '') + T.bar('g' + i, x, v, w, H, '', { fill: '#CFE8DF' }) + two('n' + i) + (big ? two('nb', '#fff') : ''), x + w / 2, v + H / 2);
+      }).join('')
+      + code('c0', '#F3F6FB', 'bills.sort(…)') + code('c1', '#F6D5CB', 'bills.sort(…)', T.CLAY) + code('c2', '#CFE8DF', 'sorted(bills, …)', '#23614A');
+  };
+  sc = k.scr({ id: 'b1', pair: 'victor-office', clean: 1, title: 'Bill app', tag: 'Victor, developer', sad: [2, '@no'], three: [0], off: [6, '@data'], ray: [1, '@add'], x: 406, wide: 318, panelWidth: 334, shift: { x: 130 }, big: { x: 0 }, fade: 600, body: body, panel: panel });
+  sc.play('bn', { in: 1 }, [[1, '@largest', {}, 320]]);
+  sc.play('li', {}, [[2, '@start', OFF, 180]]); sc.play('rw', OFF, [[2, '@start', ON, 200, -180], [2, '@no', OFF, 160, 200]]); sc.turn('ri', [[2, '@start', 3]]); sc.play('em', OFF, [[2, '@no', ON, 260, 40]]); sc.play('wr', { in: 1 }, [[3, '@five', {}, 300]]);
+  // the largest bill leads: it turns blue and goes to the top
+  sc.fade('hb', 0, [[3, '@largest', 1, 300], [6, '@data', 0, 100]]); sc.play('n3', {}, [[3, '@largest', OFF, 140], [6, '@data', ON, 100]]); sc.play('nb', OFF, [[3, '@largest', ON, 240, -100], [6, '@data', OFF, 100]]);
+  BILL.forEach(function (q, i) {
+    var to = (q[2] - i) * P;
+    sc.play('b' + i, {}, [[3, '@five', { s: 1.03 }, 160, -i * 110], [3, '@five', { s: 1 }, 200, -160 - i * 110], [4, '@order', { y: to }, 800, 200], [4, '@gone', { s: .88, o: 0 }, 260, 300 - q[2] * 70], [6, '@data', { s: 1 }, 20, -500], [6, '@data', { o: 1 }, 300, -560 - q[2] * 160]]);
+    sc.fade('g' + i, 0, [[6, '@data', 1, 100]]);
+  });
+  sc.play('no', OFF, [[4, '@gone', { o: 1 }, 300, -420], [6, '@data', OFF, 200, -300]]); sc.play('ne', { in: 1 }, [[5, '@error', {}, 300], [6, '@data', OFF, 200, -300]]);
+  sc.play('c0', { in: 1 }, [[1, '@line', {}, 320], [4, '@line', { s: 1.03 }, 180], [4, '@line', { s: 1 }, 220, -200], [4, '@gone', OFF, 160, -300]]); sc.play('c1', OFF, [[4, '@gone', ON, 160, -470], [6, '@data', OFF, 160, -300]]); sc.play('c2', OFF, [[6, '@data', ON, 260, -470]]);
+  sc.play('h0', {}, [[4, '@gone', OFF, 160, -200]]); sc.play('h1', OFF, [[4, '@gone', ON, 260, -370], [6, '@data', OFF, 160]]); sc.play('h2', OFF, [[6, '@data', ON, 260, -300]]);
   S[1] = function () {
-    var s = t.light(), F = { fs: 25, h: 54, w: 350, r: 16, d: 14, pad: 14 };
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 2 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 2, off: 5 }, HERE);
-    s += t.tag(100, 604, 'Customer', '', { on: 1, off: 5, wait: '@customer' });
-    s += t.scene(t.shade('c1g', 520, 84, .13) + '<div class="a d3" id="c1w" style="left:0;top:0">' + tray(0) + '</div><div class="a d3" id="c1n" style="left:0;top:0">' + tray(1) + '</div>' + B5.map(function (q, i) { return t.card('c1b' + i, q[0] + '\u00a0\u00a0' + q[1], Object.assign({}, F, i === 3 ? { kind: 'me' } : {})); }).join('') + ['list', 'dict', 'class Bill'].map(function (q, i) { return t.card('c1t' + i, q, Object.assign({}, F, { h: 74, fs: 30, w: 330 }, i === 2 ? { kind: 'me' } : {})); }).join(''), { on: 0 }, 'c1c');
-    s += t.sheet(394, 70, 300, 172, 'Your app', { on: 1, off: 5, wait: '@app' }, 0) + t.words(425, 134, 34, ['You have no', 'open bills.'], { on: 1, off: 5, wait: '@no' });
-    s += t.stamp(520, 238, '5 are open', { on: 2, off: 5, wait: '@five' }) + t.log(372, 344, 'bills = bills.sort(…)', { on: 3, off: 5, wait: '@line' }) + t.log(372, 408, 'app.log: 0 errors', { on: 4, off: 5, wait: '@error' });
-    s += t.name(84, 96, ['Data in', 'Python'], ['Lists, dicts, and', 'your own classes'], { on: 5, wait: '@data' }, '@lists', 104);
-    s += t.promise(92, 482, [['Find the lost list', '@lost'], ['The tools of each day', '@tools'], ['When a class is better', '@class']], 6);
-    var NO = { x: 0, y: 0, o: 0 }, foot = function (P) { return { x: 640 + (P.x - 640) * 1.2 + 14, y: 650, z: -300 }; }, tiny = function (p) { return Object.assign({}, p, { s: .001 }); };
-    var IN = function (P, i) { return Object.assign(t.on(P, { x: 0, y: -112 + i * 64, z: 18 }), { s: P.s }); }, T3 = function (i) { return Object.assign(t.on(C, { x: 0, y: -80 + i * 98, z: 22 }), { s: C.s }); };
-    function rest(P, m) { t.move('c1w', false, [[0, m === 0 || m === 2 ? P : NO]]); t.move('c1n', false, [[0, m === 1 ? P : NO]]); t.move('c1g', false, [[0, foot(P)]]); B5.forEach(function (q, i) { t.move('c1b' + i, false, [[0, m === 0 ? IN(P, i) : NO]]); }); [0, 1, 2].forEach(function (i) { t.move('c1t' + i, false, [[0, m === 2 && P.t ? T3(i) : NO]]); }); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 2); },
-      1: function (mv) { rest(A, 2); t.move('c1w', mv, [[0, A0, t.OUT], [1500, A]]); if (!mv) return;
-        t.sway('c1c', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 40000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(A, 0); if (!mv) return; B5.forEach(function (q, i) { var b = L(2, '@five', 0) + i * 170, P = IN(A, i), U = Object.assign({}, P, { y: P.y - 150, z: P.z + 120, s: .001 }); t.move('c1b' + i, true, [[0, U], [b, U, t.IN], [b + 460, P, t.OUT], [b + 550, Object.assign({}, P, { y: P.y - 8 }), t.IN], [b + 640, P]]); }); },
-      3: function (mv) {      // the bills change their places, then they slide down and out, and the tray says None
-        rest(A, 1); if (!mv) return; var o = L(3, '@order', -200), g = L(3, '@gone', -500);
-        B5.forEach(function (q, i) { var P = IN(A, i), Q = IN(A, q[2]), OUT = Object.assign({}, IN(A, 4), { y: 700, z: 160, rx: 50, s: .001 }), up = Object.assign({}, Q, { z: Q.z + 50 + 14 * i, y: (P.y + Q.y) / 2 }), b = g + (4 - q[2]) * 70; t.move('c1b' + i, true, [[0, P], [o, P, t.IO], [o + 420, up, t.IO], [o + 900, Q], [b, Q, t.IN], [b + 620, OUT]]); });
-        t.move('c1w', true, [[0, A], [g + 700, A], [g + 712, tiny(A)]]); t.move('c1n', true, [[0, tiny(A)], [g + 700, tiny(A)], [g + 712, A], [g + 860, Object.assign({}, A, { y: A.y + 8 })], [g + 1040, A]]); },
-      4: function () { rest(A, 1); },
-      5: function (mv) { rest(Object.assign({}, C, { t: 1 }), 2); if (!mv) return; t.move('c1n', true, [[0, A, t.IN], [360, tiny(Object.assign({}, A, { ry: 60 }))]]); t.move('c1w', true, [[0, tiny(Object.assign({}, C, { ry: -100 }))], [340, tiny(Object.assign({}, C, { ry: -100 })), t.OUT], [1200, C]]);
-        ['@lists', '@dicts', '@classes'].forEach(function (w, i) { var b = L(5, w, 100), Q = T3(i), U = Object.assign({}, Q, { x: Q.x + 380, z: 160, s: .001 }); t.move('c1t' + i, true, [[0, U], [b, U, t.OUT], [b + 700, Q]]); }); },
-      6: function () { rest(Object.assign({}, C, { t: 1 }), 2); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Data in', 'Python'], ['Lists, dicts and', 'your own classes'], { on: 6, wait: '@data+750' }, '@lists', 104) + t.promise(92, 462, [['Find the lost list', '@lost'], ['Learn the tools of each day', '@tools'], ['See when a class is better', '@class']], 7) };
   };
 })();

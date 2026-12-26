@@ -1,28 +1,31 @@
-/* Step 1, the opening, in the studio look: a coin of 19.99 goes through the old machine and comes out the same; the new machine lets one cent fall. The cent stays, and a late fee drops on it. */
+/* Step 1, the opening in three parts: a customer in the train, the phone with her payment, and behind the scene two versions of the app side by side, with what each one sends and the bill below. The new version sends one cent less, so the bill stays open
+   and a late fee falls on it. At the title both versions send the same. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var CUS = { pose: 'phone', top: '#B98A54', topD: '#9C7244', hair: '#5B4636', cut: 'bob', skin: '#EBC3A2', skinD: '#CFA383', wears: 'shirt', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var V = { rx: -10, ry: -16 }, P = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, V); }, OLD = P(640, 236), NEW = P(980, 236), A = P(640, 446, 60), B = P(980, 446, 60), C = P(1150, 470, 90), F = P(960, 560, 160);
+  var k = KIT, S = k.S, t = k.studio, sc, Y = [168, 316, 464], H = [116, 116, 196];
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, cw = (w - 16) / 2, X = [x, x + cw + 16];
+    var blk = function (id, c, r, fill, a, n, o) { o = o || {}; var h = o.h || H[r]; return T.g(id, T.svg(T.box(X[c], Y[r], cw, h, 14, fill, 1.4) + (o.mark ? T[o.mark](X[c] + cw - 28, Y[r] + 28, 13) : '')) + T.t(X[c] + 18, Y[r] + 14, a, 21, { c: o.ac || o.c || T.MUT }) + T.t(X[c] + 18, Y[r] + 46, n, o.z || 34, { b: 2, c: o.c, lh: 1.2 }) + (o.sub || ''), X[c] + cw / 2, Y[r] + h / 2); };
+    var line = function (id, c, r) { return T.g(id, T.svg('<path d="M' + (X[c] + cw / 2) + ' ' + (Y[r] + H[r]) + 'V' + Y[r + 1] + '" stroke="' + T.BLUE + '" stroke-width="5"/>')); };
+    return T.top('h0', '', 'Your app') + T.top('h1', '', 'All tests are green') + T.top('h2', '', 'One cent is missing', T.CLAY) + T.top('h3', '', 'Both do the same')
+      + T.g('em', T.svg([0, 1].map(function (c) { return T.dash(X[c], Y[1], cw, H[1], 14) + T.dash(X[c], Y[2], cw, H[2], 14); }).join('')))
+      + line('l0', 0, 0) + line('l1', 1, 0) + line('m0', 0, 1) + line('m1', 1, 1)
+      + blk('v0', 0, 0, '#C6D9F6', 'Old version', 'Python') + blk('v1', 1, 0, T.BLUE, 'New version', 'Kotlin', { c: '#fff' })
+      + blk('s0', 0, 1, '#DCE5F2', 'It sends', '$19.99') + blk('g0', 0, 1, '#CFE8DF', 'It sends', '$19.99', { mark: 'tick' }) + blk('s1', 1, 1, '#F6D5CB', 'It sends', '$19.98', { c: T.CLAY, mark: 'cross' }) + blk('g1', 1, 1, '#CFE8DF', 'It sends', '$19.99', { mark: 'tick' })
+      + blk('b0', 0, 2, '#DCE5F2', 'The bill', 'Paid') + blk('c0', 0, 2, '#CFE8DF', 'The bill', 'Paid', { mark: 'tick' }) + blk('b1', 1, 2, '#F6D5CB', 'The bill', '$0.01 open', { c: T.CLAY, z: 29 }) + blk('c1', 1, 2, '#CFE8DF', 'The bill', 'Paid', { mark: 'tick' })
+      + T.g('fee', T.svg(T.box(X[1] + 12, Y[2] + 104, cw - 24, 80, 11, '#A03E28', 1.2)) + T.t(X[1] + 28, Y[2] + 110, 'Late fee', 21, { c: '#fff' }) + T.t(X[1] + 28, Y[2] + 137, '+ $30', 31, { c: '#fff', b: 2 }), X[1] + cw / 2, Y[2] + 144);
+  };
+  sc = k.scr({ id: 'h1', pair: 'cu3-train', clean: 1, tag: 'Customer', app: 'Bill app', sad: [4, '@late'], three: [2, '@last'], off: [6, '@video'], panel: panel,
+    chat: [{ from: 'Bill app', it: ['The last part of', 'your bill: $19.99.'], on: [0, ''] }, { me: ['Pay it now.'], on: [1, '@pays'] }, { from: 'Bill app', it: ['Your payment', 'is on its way.'], think: [1, '@bill'], on: [1, '@nineteen'] }] });
+  sc.play('v0', { in: 1 }, [[2, '@python', {}, 320, 200]]); sc.play('v1', { in: 1 }, [[2, '@kotlin', {}, 320]]);
+  sc.play('em', {}, [[4, '@nobody', { o: 0 }, 200]]);
+  ['l0', 'l1'].forEach(function (id) { sc.play(id, { o: 0 }, [[3, '@sends', { o: 1 }, 240, id === 'l0' ? 700 : 100]]); }); ['m0', 'm1'].forEach(function (id) { sc.play(id, { o: 0 }, [[3, '@bill', { o: 1 }, 240]]); });
+  sc.play('s0', { in: 1 }, [[3, '@sends', {}, 320, 600], [5, '@old', { o: 0 }, 260]]); sc.play('g0', { o: 0 }, [[5, '@old', { o: 1 }, 260]]);
+  sc.play('s1', { in: 1 }, [[3, '@sends', {}, 320], [6, '@test', { o: 0 }, 160]]); sc.play('g1', { o: 0 }, [[6, '@test', { o: 1 }, 260, -170]]);
+  sc.play('b0', { in: 1 }, [[3, '@bill', {}, 320, -200], [5, '@old', { o: 0 }, 260]]); sc.play('c0', { o: 0 }, [[5, '@old', { o: 1 }, 260]]);
+  sc.play('b1', { in: 1 }, [[3, '@bill', {}, 320, -200], [6, '@same', { o: 0 }, 160, 200]]); sc.play('c1', { o: 0 }, [[6, '@same', { o: 1 }, 260, 20]]);
+  sc.play('fee', { y: -240, o: 0 }, [[4, '@late', { o: 1 }, 120, 200], [4, '@late', { y: 0 }, 460, 100], [6, '@test', { o: 0 }, 200]]);
+  sc.play('h0', {}, [[2, '@tests', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[2, '@tests', { o: 1 }, 260, -170], [3, '@cent', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[3, '@cent', { o: 1 }, 260, -170], [6, '@video', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@test', { o: 1 }, 300]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('g1p', CUS, { on: 0, off: 6 }, HERE) + t.person('g1q', Object.assign({}, CUS, { mood: 'sad' }), { on: 4, off: 6, wait: '@late' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.says(276, 40, ['I pay', '$19.99'], { on: 1, off: 6, wait: '@nineteen' }, { size: 27, tail: 34 });
-    s += t.scene(t.caustic('g1f', 760, 110) + t.shade('g1s', 640, 50, .14) + t.solid('g1o', 'Python', 250, 190, 'violet', { d: 100, r: 26, fs: 36 }) + t.solid('g1n', 'Kotlin', 250, 190, 'sky', { d: 100, r: 26, fs: 36 }) + t.solid('g1a', '$19.99', 170, 66, 'mint', { d: 24, r: 22, fs: 30 }) + t.solid('g1b', '$19.98', 170, 66, 'clay', { d: 24, r: 22, fs: 30 }) + t.solid('g1c', '1¢', 74, 66, 'sand', { d: 24, r: 28, fs: 26 }) + t.solid('g1l', 'Late fee: $30', 330, 90, 'clay', { d: 40, r: 22, fs: 34 }), { on: 0 }, 'g1z');
-    s += t.note(640, 96, 'The old version', { on: 2, off: 6, wait: '@python' }) + t.note(980, 96, 'The new version', { on: 2, off: 6, wait: '@kotlin' }) + t.log(860, 590, 'tests: all green', { on: 2, off: 4, wait: '@green' }) + t.log(558, 508, 'bill: paid', { on: 5, off: 6, wait: '@old' });
-    s += t.name(84, 84, ['From Python', 'to Kotlin'], ['Two versions,', 'one result'], { on: 6, wait: 0 }, '@kotlin', 76);
-    s += t.promise(92, 464, [['Put the app into Kotlin', '@put'], ['Compare both versions', '@test'], ['Find the lost cent', '@same']], 6);
-    var tiny = function (Q) { return Object.assign({}, Q, { s: .001 }); }, G = [0, { x: 0, y: 0, o: 0 }], R = { o: P(760, 236), n: P(1050, 236), a: P(760, 446, 60), b: P(1050, 446, 60) }, small = function (Q) { return Object.assign({}, Q, { s: .86 }); };
-    // n: 1 only the old one, 2 both, 3 the coins, 4 the fee, 6 the end
-    function rest(n) { var e = n > 5; t.move('g1f', false, [[0, { x: 830, y: 600, z: -300, s: 1.2 }]]); t.move('g1s', false, [[0, { x: 830, y: 576, z: -160 }]]); t.move('g1o', false, [[0, e ? small(R.o) : OLD]]); t.move('g1n', false, [n > 1 ? [0, e ? small(R.n) : NEW] : G]); t.move('g1a', false, [n > 0 ? [0, e ? small(R.a) : A] : G]); t.move('g1b', false, [n > 2 ? [0, e ? small(R.b) : B] : G]); t.move('g1c', false, [n > 2 && !e ? [0, C] : G]); t.move('g1l', false, [n > 3 && !e ? [0, F] : G]); }
-    function out(id, M, E, at) { t.move(id, true, [[0, tiny(Object.assign({}, M, { y: 330, z: 40 }))], [at, tiny(Object.assign({}, M, { y: 330, z: 40 })), t.OUT], [at + 300, Object.assign({}, E, { y: 370 }), t.IN], [at + 800, E]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(1); if (!mv) return; out('g1a', OLD, A, L(1, '@nineteen', 200)); t.sway('g1z', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['g1p', 'g1q'].forEach(function (id) { t.sway(id, 40000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(2); if (mv) t.move('g1n', true, t.drop(NEW, L(2, '@kotlin', 0), 640, 120)); },
-      3: function (mv) { rest(3); if (!mv) return; out('g1b', NEW, B, L(3, '@sends', 0)); out('g1c', NEW, C, L(3, '@cent', 0)); },
-      4: function (mv) { rest(4); if (mv) t.move('g1l', true, t.drop(F, L(4, '@late', 0), 700, 120)); },
-      5: function (mv) { rest(5); if (!mv) return; var a = L(5, '@fault', 0); t.move('g1c', true, [[0, C], [a, C, t.IO], [a + 300, Object.assign({}, C, { y: C.y - 26, z: 170 }), t.IO], [a + 800, C]]); },
-      6: function (mv) { rest(6); if (!mv) return; [['g1o', OLD, R.o], ['g1n', NEW, R.n], ['g1a', A, R.a], ['g1b', B, R.b]].forEach(function (q) { t.move(q[0], true, [[0, q[1], t.IO], [900, small(q[2])]]); }); t.move('g1c', true, [[0, C, t.IN], [500, tiny(C)]]); t.move('g1l', true, [[0, F, t.IN], [500, tiny(F)]]); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['From Python', 'to Kotlin'], ['Two versions,', 'one result'], { on: 6, wait: '@video+800' }, '@app', 92) + t.promise(92, 440, [['Put the app into Kotlin', '@kotlin'], ['Compare both versions', '@test'], ['Find the lost cent', '@same']], 6) };
   };
 })();

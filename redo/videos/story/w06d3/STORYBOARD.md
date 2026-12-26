@@ -18,28 +18,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The question lost its subject |  | 34 s |
-| 2 | Four words in the log |  | 30 s |
-| 3 | Two searches, and no subject |  | 28 s |
-| 4 | At the desk of the library |  | 35 s |
-| 5 | A librarian for the bot |  | 27 s |
-| 6 | The full question |  | 29 s |
-| 7 | Ten lines of code |  | 30 s |
-| 8 | Two subjects in one chat |  | 36 s |
-| 9 | The same ten questions again |  | 30 s |
-| 10 | Other words for the same thing |  | 32 s |
-| 11 | Search with a made-up answer |  | 32 s |
-| 12 | A filter in the question |  | 30 s |
-| 13 | Do the other tricks help? |  | 31 s |
-| 14 | Which step for which question? |  | 28 s |
-| 15 | Dos and don'ts |  | 31 s |
-| 16 | The whole picture, and your turn |  | 30 s |
+| 1 | The question lost its subject |  | 37 s |
+| 2 | Four words in the log |  | 32 s |
+| 3 | Two searches, and no subject |  | 30 s |
+| 4 | At the desk of the library |  | 38 s |
+| 5 | A librarian for the bot |  | 29 s |
+| 6 | The full question |  | 32 s |
+| 7 | Ten lines of code |  | 32 s |
+| 8 | Two subjects in one chat |  | 39 s |
+| 9 | The same ten questions again |  | 32 s |
+| 10 | Other words for the same thing |  | 35 s |
+| 11 | Search with a made-up answer |  | 35 s |
+| 12 | A filter in the question |  | 33 s |
+| 13 | Do the other tricks help? |  | 34 s |
+| 14 | Which step for which question? |  | 30 s |
+| 15 | Dos and don'ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:12.
+Total: about 8:55.
 
 ### 1. The question lost its subject
 
-**Picture:** A customer with a phone, a board with help texts, and a large magnifying glass. The glass stops at the late fee, and the text about debit cards stays dark and turns to clay. Then the full question comes, and the glass goes to the right text.
+**Picture:** A customer at a desk with letters, and a rail with the words that go to the search: How much is, and it. The word it says nothing, so its place is a hole, and the arrow goes to the late fee. Then the words a debit card fall into the hole, and the arrow goes to the right text.
 
 1. A customer asks your help bot: can I pay with a debit card? The bot says yes.
 2. Then the customer types: how much is it?

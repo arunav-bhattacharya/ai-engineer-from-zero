@@ -11,8 +11,8 @@
     N.forEach(function (n, i) { items.push({ k: 'o' + i, t: (i + 1) + '. ' + n[0], w: 296, h: 54, c: i < 2 ? 'mint' : 'slate', f: { d: 42, r: 14, fs: 23 }, x: 0, y: -68 + i * 63, z: -10, up: 120, path: [[2, 'drop', L(2, '@returned', 0) + i * 110, 600]].concat(i > 1 ? [[7, 'out', L(7, '@more', 300)]] : []) }); if (i > 1) items.push({ k: 'n' + i, t: (i + 1) + '. ' + n[1], w: 296, h: 54, c: 'mint', f: { d: 42, r: 14, fs: 23 }, x: 0, y: -68 + i * 63, z: -10, dx: 260, path: [[7, 'slide', L(7, '@more', -100) + i * 160, 640]] }); });
     var b = k.d3({ id: 'k10b', P: { x: 992, y: 268, rx: -7, ry: -14 }, W: 352, H: 322, g: { d: 76 }, title: 'The first four places', cam: [2400, '76% 40%'], items: items });
     s += a.s + b.s + t.ar('M664,268 H770', [782, 268], { on: 4, now: ['4@search'], wait: '@search' }) + t.mid(722, 250, 'merge', { on: 4, now: ['4@merge'], wait: '@merge' }, B);
-    s += t.duo(96, 468, 532, 'Customers write: bounced', 'All help texts say: returned', { on: 1, now: ['1@words', '2@bounced'], wait: '@people' }, RED, 0, { on: 2, wait: '@returned' }) + t.duo(652, 468, 532, 'On many lists?', 'Then the text goes to the top', { on: 5, now: ['5@many'], wait: '@text' }, '#8DA3C4', 0, { on: 5, wait: '@top' });
-    s += part(label(640, 594, 'Multi-query = many questions, one list'), { on: 6, now: ['6@multi'], wait: '@multi' }) + t.note(1184, 634, REAL + '. Green: the right page', { on: 3, wait: '@write' }, 'end');
+    s += t.duo(96, 468, 532, 'Customers write: bounced', 'All help texts say: returned', { on: 1, now: ['2@bounced'], wait: '@words' }, RED, 0, { on: 2, wait: '@returned' }) + t.duo(652, 468, 532, 'On many lists?', 'Then the text goes to the top', { on: 5, now: ['5@many'], wait: '@text' }, '#8DA3C4', 0, { on: 5, wait: '@top' });
+    s += part(label(640, 590, 'Multi-query = many questions, one list'), { on: 6, now: ['6@multi'], wait: '@multi' }) + t.note(1184, 634, REAL + '. Green: the right page', { on: 3, wait: '@write' }, 'end');
     return { s: s, dy: 2, go: k.both(a.go, b.go) };
   };
 
@@ -25,7 +25,7 @@
     s += t.ar('M600,294 H664', [676, 294], { on: 4, now: ['4@similar'], wait: '@similar' }, GREEN) + t.mid(640, 276, 'similar', { on: 4, wait: '@similar' }, t.G);
     s += t.duo(X, 414, 532, 'Its numbers can be wrong', '$25 here, and $30 in the real text', { on: 3, now: ['3@twenty'], wait: '@twenty' }, RED, 0, { on: 3, wait: '@thirty' }) + t.duo(652, 414, 532, 'Its words are close', 'So the search finds the real text', { on: 4, now: ['4@meaning'], wait: '@meaning' }, '#7FA487', 0, { on: 4, wait: '@finds' });
     s += t.duo(X, 519, 532, 'HyDE', 'Hypothetical: the document is not real', { on: 5, now: ['5@hyde'], wait: '@called' }, NAVY, 0, { on: 5, wait: '@hypothetical' }) + t.duo(652, 519, 532, 'Only for the search', 'Never show it, never use it as a source', { on: 6, now: ['6@never'], wait: '@never' }, RED, 0, { on: 6, wait: '@show' });
-    s += t.note(1184, 641, REAL + ', shortened', { on: 3, wait: '@wrote' }, 'end');
+    s += t.note(1184, 638, REAL + ', shortened', { on: 3, wait: '@wrote' }, 'end');
     return { s: s, dy: 0 };
   };
 

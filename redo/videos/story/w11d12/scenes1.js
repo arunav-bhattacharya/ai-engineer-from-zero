@@ -4,7 +4,7 @@
   var P0 = function (x, y) { return { x: x, y: y, z: 0, rx: -10, ry: 0 }; };
 
   S[2] = function () {
-    var s = t.person(k.CAST.Kate, 170, 262, 1.7, { on: 0, now: ['1@kate'] }, {}) + t.tag('Kate', 170, 318, { on: 0, now: ['1@kate'] });
+    var s = w.who('Kate', 176, 240, 1.5, { on: 0, now: ['1@kate'] });
     s += u.duo(300, 108, 430, 'The voice agent', 'It pays bills by phone', { on: 1, now: ['1@agent'], wait: '@agent' }, NAVY) + u.duo(754, 108, 430, '48 payment requests', 'Spoken by six computer voices', { on: 2, now: ['2@requests'], wait: '@eight' }, TEAL, { on: 2, wait: '@spoken' });
     s += [['Quiet room', '@quiet'], ['Phone line', '@phone'], ['Loud street', '@loud']].map(function (q, i) { return t.box(300 + i * 298, 256, 288, ['chat', 'serve', 'web'][i], q[0], { on: 3, now: ['3' + q[1]], wait: q[1] }); }).join('');
     s += u.shell(X, 356, W, 5, 'Terminal: pay at once, 48 calls on each line', [['$ uv run python w11/voice_errors.py', { on: 4, now: ['4@these'], wait: '@these' }], ['line          paid right  paid wrong  no clear number', { on: 4, wait: '@pays' }], ['quiet room            37           2                9', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad'], ['phone line            30           1               17', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad'], ['loud street           24           3               21', { on: 4, now: ['4@wrong'], wait: '@six' }, 'bad']], { on: 4, wait: 0 });
@@ -23,7 +23,7 @@
 
   S[4] = function () {
     var s = t.txt(236, 136, 'The kitchen', { on: 0 }, B) + t.txt(746, 136, 'The voice agent', { on: 0 }, B), note = function (y) { return '<rect x="136" y="' + (y - 26) + '" width="48" height="54" rx="5" fill="#fff" stroke="#8FA0BE" stroke-width="1.8"/><path d="M145,' + (y - 12) + ' h30 M145,' + y + ' h30 M145,' + (y + 12) + ' h18" stroke="#C07F6E" stroke-width="3.2" stroke-linecap="round"/>'; };
-    [['The note', 'The text that the agent writes', 'doc', 1, '@note', '@text', note(204)], ['The cook', 'The code that pays', 'code', 1, '@cook', '@code', draw('Cook', 160, 326, .9, {})], ['Rosa reads the note back', 'It reads amount and bill back', 'chat', 2, '@rosa', '@agent', draw('Figure', 160, 430, .9, { top: '#C07F6E', topD: '#A06353', hair: '#3A2C26', cut: 'bun', pose: 'phone' })]].forEach(function (q, i) {
+    [['The note', 'The text that the agent writes', 'doc', 1, '@note', '@text', note(204)], ['The cook', 'The code that pays', 'code', 1, '@cook', '@code', k.ink.portrait(160, 339, .8, 'work', 1, {})], ['Rosa reads the note back', 'It reads amount and bill back', 'chat', 2, '@rosa', '@agent', k.ink.portrait(160, 443, .8, 'Rosa', 1, {})]].forEach(function (q, i) {
       var y = 204 + i * 104; s += part(q[6], KP({ on: q[3], wait: q[4] })) + part('<rect class="hl" x="222" y="' + (y - 28) + '" width="320" height="56" rx="10"/>' + text(236, y + 8, q[0]), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })) + t.right(556, 676, y, { on: q[3], wait: q[5] }) + t.box(696, y, 460, q[2], q[1], { on: q[3], now: [q[3] + q[5]], wait: q[5] });
     });
     s += u.duo(X, 504, 520, 'Rosa', 'She hears doubt, and she asks again', { on: 3, now: ['3@rosa'], wait: '@rosa' }, GREEN, { on: 3, wait: '@doubt' }) + u.duo(X + 568, 504, 520, 'Your agent', 'It has only text: it needs a rule', { on: 4, now: ['4@text', '4@rule'], wait: '@agent' }, NAVY, { on: 4, wait: '@text' });

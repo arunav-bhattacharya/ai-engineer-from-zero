@@ -1,289 +1,289 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.859
+00:00:00.800 --> 00:00:06.397
 A customer asks your help bot: can I pay with a debit card? The bot says yes.
 
-00:00:06.559 --> 00:00:08.686
+00:00:07.097 --> 00:00:09.448
 Then the customer types: how much is it?
 
-00:00:10.886 --> 00:00:15.964
+00:00:10.148 --> 00:00:15.756
 The bot says that the late fee is thirty dollars. But a debit card payment costs three dollars.
 
-00:00:16.664 --> 00:00:22.076
+00:00:16.456 --> 00:00:22.430
 The search did not see the chat. It got only these four words, and debit card is not in them.
 
-00:00:22.776 --> 00:00:28.224
+00:00:23.130 --> 00:00:29.138
 This needs query rewriting: a model turns the short words into a full question before the search.
 
-00:00:28.924 --> 00:00:33.538
+00:00:29.838 --> 00:00:34.935
 In this video, you build this step, you see where it fails, and you learn what to measure.
 
-00:00:35.738 --> 00:00:39.665
+00:00:37.135 --> 00:00:41.483
 Helen is a developer, and she builds this help bot for a bill app.
 
-00:00:40.365 --> 00:00:44.163
+00:00:42.183 --> 00:00:46.391
 This morning, the wrong answer waits for her as an issue on GitHub.
 
-00:00:44.863 --> 00:00:49.619
+00:00:47.091 --> 00:00:52.356
 She opens the log of the bot. It shows the chat, and the one line that went to the search.
 
-00:00:50.319 --> 00:00:53.068
+00:00:53.056 --> 00:00:56.111
 This line has four words: how much is it.
 
-00:00:53.768 --> 00:00:59.830
+00:00:56.811 --> 00:01:03.527
 Under it are the four texts that the search found: autopay, limits, late fee and returned payment.
 
-00:01:00.530 --> 00:01:02.643
+00:01:04.227 --> 00:01:06.570
 The text about debit cards is not one of them.
 
-00:01:04.843 --> 00:01:08.237
+00:01:08.770 --> 00:01:12.516
 The bot searches in two ways, and both have the same problem.
 
-00:01:08.937 --> 00:01:14.173
+00:01:13.216 --> 00:01:19.004
 The search by words needs a word that is also in a help text. These four words are too common.
 
-00:01:14.873 --> 00:01:20.014
+00:01:19.704 --> 00:01:25.397
 The search by meaning looks for a similar text. It finds prices, but prices of other things.
 
-00:01:20.714 --> 00:01:23.666
+00:01:26.097 --> 00:01:29.364
 So the search works well, but it got a bad question.
 
-00:01:24.366 --> 00:01:29.958
+00:01:30.064 --> 00:01:36.257
 Helen takes ten such short questions from the log. For four of them, the right text is not found.
 
-00:01:32.158 --> 00:01:36.215
+00:01:38.457 --> 00:01:42.946
 Helen knows this problem from the library, and somebody there knows the answer.
 
-00:01:36.915 --> 00:01:40.332
+00:01:43.646 --> 00:01:47.417
 She has a balcony now, and she wants to grow tomatoes there.
 
-00:01:41.032 --> 00:01:44.857
+00:01:48.117 --> 00:01:52.365
 She asks for a book about tomatoes, and then she says: and for a balcony?
 
-00:01:45.557 --> 00:01:50.765
+00:01:53.065 --> 00:01:58.831
 The librarian does not type these words. With them, the computer shows balcony floors and chairs.
 
-00:01:51.465 --> 00:01:56.554
+00:01:59.531 --> 00:02:05.163
 She types: tomatoes in pots. She heard the first question, so she knows what the second one means.
 
-00:01:57.254 --> 00:01:59.643
+00:02:05.863 --> 00:02:08.505
 The computer sees only the line that she types.
 
-00:02:00.343 --> 00:02:04.042
+00:02:09.205 --> 00:02:13.301
 So Helen gets the right shelf, and she did not learn how the catalog works.
 
-00:02:06.242 --> 00:02:08.803
+00:02:15.501 --> 00:02:18.325
 The help bot needs somebody at this desk too.
 
-00:02:09.503 --> 00:02:14.099
+00:02:19.025 --> 00:02:24.116
 The short question is the message in the chat, and the computer is the search.
 
-00:02:14.799 --> 00:02:19.411
+00:02:24.816 --> 00:02:29.934
 The librarian is a new step between them: a model reads the chat and writes a better question.
 
-00:02:20.111 --> 00:02:24.834
+00:02:30.634 --> 00:02:35.866
 A question to a search is called a query, so this step has the name query rewriting.
 
-00:02:25.534 --> 00:02:30.489
+00:02:36.566 --> 00:02:42.058
 Only the search gets the new question. In the chat, the customer still sees the old one.
 
-00:02:32.689 --> 00:02:34.915
+00:02:44.258 --> 00:02:46.727
 Follow the four words through the new step.
 
-00:02:35.615 --> 00:02:39.205
+00:02:47.427 --> 00:02:51.416
 The step takes the last messages of the chat and the new question.
 
-00:02:39.905 --> 00:02:45.666
+00:02:52.116 --> 00:02:58.494
 A small model gets them with one task: rewrite the last question, so that it makes sense alone.
 
-00:02:46.366 --> 00:02:49.629
+00:02:59.194 --> 00:03:02.816
 The model writes: how much does it cost to use a debit card?
 
-00:02:50.329 --> 00:02:53.798
+00:03:03.516 --> 00:03:07.355
 This is a standalone question. It can stand alone, without the chat.
 
-00:02:54.498 --> 00:02:59.312
+00:03:08.055 --> 00:03:13.381
 Now the search finds the text about debit cards at the top, and the bot says three dollars.
 
-00:03:01.512 --> 00:03:04.060
+00:03:15.581 --> 00:03:18.375
 In the code, this is one small function.
 
-00:03:04.760 --> 00:03:09.779
+00:03:19.075 --> 00:03:24.625
 The first line checks the chat. For a first question, nothing is missing, so it calls no model.
 
-00:03:10.479 --> 00:03:14.854
+00:03:25.325 --> 00:03:30.156
 Then it takes the last six messages. More of them can bring back an old subject.
 
-00:03:15.554 --> 00:03:19.318
+00:03:30.856 --> 00:03:35.008
 The task for the model says: keep the meaning, and reply with the question only.
 
-00:03:20.018 --> 00:03:23.036
+00:03:35.708 --> 00:03:39.030
 Temperature zero makes the answer nearly the same each time.
 
-00:03:23.736 --> 00:03:28.519
+00:03:39.730 --> 00:03:45.035
 Helen also writes two lines into the log: the question as typed, and the full question.
 
-00:03:30.719 --> 00:03:34.380
+00:03:47.235 --> 00:03:51.262
 Where can this step fail? Look at a chat with two subjects.
 
-00:03:35.080 --> 00:03:38.941
+00:03:51.962 --> 00:03:56.217
 The customer asked about autopay, and then about the last hour for a payment.
 
-00:03:39.641 --> 00:03:44.781
+00:03:56.917 --> 00:04:02.602
 Now the customer types: and on weekends? The model writes a question about the last hour.
 
-00:03:45.481 --> 00:03:49.982
+00:04:03.302 --> 00:04:08.257
 Change the order of the two subjects, and the same words become a question about autopay.
 
-00:03:50.682 --> 00:03:56.157
+00:04:08.957 --> 00:04:14.997
 The model picks one subject and does not tell you. If it picks the wrong one, the answer is wrong.
 
-00:03:56.857 --> 00:03:59.458
+00:04:15.697 --> 00:04:18.552
 In the log, Helen sees both lines side by side.
 
-00:04:00.158 --> 00:04:03.540
+00:04:19.252 --> 00:04:23.001
 And when a question is not clear, the bot can ask the customer.
 
-00:04:05.740 --> 00:04:09.906
+00:04:25.201 --> 00:04:29.791
 Does the new step help? Helen runs the ten short questions again.
 
-00:04:10.606 --> 00:04:13.367
+00:04:30.491 --> 00:04:33.525
 As typed, the search found the right text for six of them.
 
-00:04:14.067 --> 00:04:17.739
+00:04:34.225 --> 00:04:38.274
 With the full question, it finds the right text for all ten.
 
-00:04:18.639 --> 00:04:24.541
+00:04:39.274 --> 00:04:45.793
 One example: what if my card expires? The new question also has the word autopay, so it is found.
 
-00:04:25.241 --> 00:04:29.984
+00:04:46.493 --> 00:04:51.729
 Ten questions are a small test, so she keeps them, and adds each new mistake from the log.
 
-00:04:30.684 --> 00:04:32.941
+00:04:52.429 --> 00:04:54.929
 She opens a pull request with both numbers in it.
 
-00:04:35.141 --> 00:04:39.403
+00:04:57.129 --> 00:05:01.846
 A full question can still fail, because people use other words than the help texts.
 
-00:04:40.103 --> 00:04:44.567
+00:05:02.546 --> 00:05:07.490
 A customer writes: my payment bounced. All help texts say: returned.
 
-00:04:45.267 --> 00:04:49.100
+00:05:08.190 --> 00:05:12.424
 So a model can write three more versions of the question, with other words.
 
-00:04:49.800 --> 00:04:53.543
+00:05:13.124 --> 00:05:17.249
 Each version goes to the search, and one merge puts all the lists together.
 
-00:04:54.243 --> 00:04:56.746
+00:05:17.949 --> 00:05:20.715
 A text that is on many lists goes to the top.
 
-00:04:57.446 --> 00:04:58.899
+00:05:21.415 --> 00:05:23.007
 This is called multi-query.
 
-00:04:59.599 --> 00:05:04.566
+00:05:23.707 --> 00:05:29.206
 In our test, the right page had two of the first four places. With more versions, it had all four.
 
-00:05:06.766 --> 00:05:10.253
+00:05:31.406 --> 00:05:35.241
 Some questions have only one word, such as: fees?
 
-00:05:10.953 --> 00:05:16.126
+00:05:35.941 --> 00:05:41.654
 One word looks very different from a help text. So a model writes a help text, and it guesses.
 
-00:05:16.826 --> 00:05:21.167
+00:05:42.354 --> 00:05:47.156
 In our test, it wrote that the late fee is twenty-five dollars. The real one is thirty.
 
-00:05:21.867 --> 00:05:27.008
+00:05:47.856 --> 00:05:53.542
 But the search by meaning needs a similar text, not right numbers. So it finds the real one.
 
-00:05:27.708 --> 00:05:32.410
+00:05:54.242 --> 00:05:59.427
 This is called HyDE. The H stands for hypothetical, because the document is not real.
 
-00:05:33.110 --> 00:05:36.314
+00:06:00.127 --> 00:06:03.661
 Never show this text to a customer, and never use it as a source.
 
-00:05:38.514 --> 00:05:40.469
+00:06:05.861 --> 00:06:08.033
 Some words are not for the search at all.
 
-00:05:41.169 --> 00:05:45.344
+00:06:08.733 --> 00:06:13.351
 A customer asks for the bills from last March over two hundred dollars.
 
-00:05:46.044 --> 00:05:50.313
+00:06:14.051 --> 00:06:18.773
 A date and an amount are filters: they say which rows are allowed.
 
-00:05:51.013 --> 00:05:56.106
+00:06:19.473 --> 00:06:25.120
 So the model writes a small plan: the word bills, a first day, a last day, and an amount.
 
-00:05:56.806 --> 00:06:00.049
+00:06:25.820 --> 00:06:29.408
 Give it the date of today, or it cannot know which March is meant.
 
-00:06:00.749 --> 00:06:05.730
+00:06:30.108 --> 00:06:35.623
 Then your code checks each value. And your code decides whose bills this customer can see.
 
-00:06:07.930 --> 00:06:11.710
+00:06:37.823 --> 00:06:41.989
 The full question repairs a real gap, so keep it for each follow-up.
 
-00:06:12.410 --> 00:06:16.002
+00:06:42.689 --> 00:06:46.656
 The other tricks are not always good. Helen tries them on four questions.
 
-00:06:16.702 --> 00:06:21.381
+00:06:47.356 --> 00:06:52.525
 As typed, the search finds three of four. With the full question, it finds all four.
 
-00:06:22.081 --> 00:06:26.347
+00:06:53.225 --> 00:06:57.933
 With three more versions, it is three again, because an odd version brought in other texts.
 
-00:06:27.047 --> 00:06:31.551
+00:06:58.633 --> 00:07:03.622
 A study tested eleven such methods on twenty-four search models. They helped the weak ones.
 
-00:06:32.251 --> 00:06:36.639
+00:07:04.322 --> 00:07:09.163
 But they often made the strong ones worse. So measure each trick with your own questions.
 
-00:06:38.839 --> 00:06:44.526
+00:07:11.363 --> 00:07:17.672
 You meet this where people talk to a search: in a help bot, in a shop, in a coding assistant.
 
-00:06:45.226 --> 00:06:49.246
+00:07:18.372 --> 00:07:22.843
 Is the question a follow-up in a chat? Then write the full question first.
 
-00:06:49.946 --> 00:06:54.387
+00:07:23.543 --> 00:07:28.464
 Does it have a date, an amount or a name? Then make a filter from it.
 
-00:06:55.087 --> 00:06:59.396
+00:07:29.164 --> 00:07:33.940
 Do people and texts use other words? Then try more versions, and measure.
 
-00:07:00.096 --> 00:07:04.217
+00:07:34.640 --> 00:07:39.201
 Is the question already long and clear? Then send it as it is, and save the call.
 
-00:07:06.417 --> 00:07:11.339
+00:07:41.401 --> 00:07:46.840
 Write both questions into the log, because a wrong subject is easy to see there.
 
-00:07:12.039 --> 00:07:15.793
+00:07:47.540 --> 00:07:51.691
 Send only the last messages, because an old subject can come back.
 
-00:07:16.493 --> 00:07:20.621
+00:07:52.391 --> 00:07:56.930
 Test with short questions from your own log, because they are the hard ones.
 
-00:07:21.321 --> 00:07:25.289
+00:07:57.630 --> 00:08:01.998
 Do not show the new question in the chat, because the customer did not write it.
 
-00:07:25.989 --> 00:07:29.575
+00:08:02.698 --> 00:08:06.653
 Do not use a made-up answer as a source, because its facts are guesses.
 
-00:07:30.275 --> 00:07:35.156
+00:08:07.353 --> 00:08:12.741
 Do not add all tricks at once, because each one is one more call, and the customer waits.
 
-00:07:37.356 --> 00:07:39.122
+00:08:14.941 --> 00:08:16.890
 Look at the full way one more time.
 
-00:07:39.822 --> 00:07:44.775
+00:08:17.590 --> 00:08:23.086
 The customer types four words. The new step reads the chat and writes the full question.
 
-00:07:45.475 --> 00:07:49.085
+00:08:23.786 --> 00:08:27.783
 The search finds the right text, and the model answers from it.
 
-00:07:49.785 --> 00:07:53.325
+00:08:28.483 --> 00:08:32.398
 Now open the log of your own bot, and take ten short questions.
 
-00:07:54.025 --> 00:07:58.677
+00:08:33.098 --> 00:08:38.255
 Search each one as typed, and then as a full question that you write by hand.
 
-00:07:59.377 --> 00:08:04.579
+00:08:38.955 --> 00:08:44.711
 If you find more, add the step. If an answer is wrong, look first at what the search got.

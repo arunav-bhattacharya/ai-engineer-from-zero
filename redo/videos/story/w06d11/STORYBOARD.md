@@ -22,23 +22,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half of the page |  | 35 s |
-| 2 | Too much work in one request |  | 30 s |
-| 3 | Save the page and a job |  | 28 s |
-| 4 | A mail room with tickets |  | 32 s |
-| 5 | Two workers, one job |  | 31 s |
-| 6 | A job is only lent |  | 28 s |
-| 7 | The same job runs two times |  | 30 s |
-| 8 | Make the second run harmless |  | 28 s |
-| 9 | Where a broken file goes |  | 30 s |
-| 10 | Copies push good pages out |  | 30 s |
-| 11 | A test that stops the worker |  | 30 s |
-| 12 | The same parts in the cloud |  | 29 s |
-| 13 | When do you need a queue? |  | 23 s |
-| 14 | Dos and don’ts |  | 31 s |
-| 15 | The whole path, and your turn |  | 31 s |
+| 1 | Half of the page |  | 36 s |
+| 2 | Too much work in one request |  | 31 s |
+| 3 | Save the page and a job |  | 29 s |
+| 4 | A mail room with tickets |  | 33 s |
+| 5 | Two workers, one job |  | 33 s |
+| 6 | A job is only lent |  | 30 s |
+| 7 | The same job runs two times |  | 31 s |
+| 8 | Make the second run harmless |  | 29 s |
+| 9 | Where a broken file goes |  | 31 s |
+| 10 | Copies push good pages out |  | 31 s |
+| 11 | A test that stops the worker |  | 31 s |
+| 12 | The same parts in the cloud |  | 30 s |
+| 13 | When do you need a queue? |  | 24 s |
+| 14 | Dos and don’ts |  | 33 s |
+| 15 | The whole path, and your turn |  | 32 s |
 
-Total: about 7:26.
+Total: about 7:45.
 
 ### 1. Half of the page
 

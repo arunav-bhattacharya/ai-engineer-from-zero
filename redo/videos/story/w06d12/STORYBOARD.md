@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot names the wrong bank |  | 33 s |
-| 2 | Look at the log of the search |  | 35 s |
-| 3 | One card names the next one |  | 23 s |
-| 4 | The family tree in your data |  | 30 s |
-| 5 | You use a graph already |  | 26 s |
-| 6 | Two tables are enough |  | 24 s |
-| 7 | One query follows the links |  | 31 s |
-| 8 | The search finds the start |  | 25 s |
-| 9 | Test three ways |  | 26 s |
-| 10 | One name with too many links |  | 28 s |
-| 11 | A fact gets an end date |  | 27 s |
-| 12 | Who writes the links? |  | 33 s |
-| 13 | Do you need a graph? |  | 25 s |
-| 14 | Dos and don’ts |  | 30 s |
-| 15 | The whole picture, and your turn |  | 29 s |
+| 1 | The bot names the wrong bank |  | 38 s |
+| 2 | Look at the log of the search |  | 38 s |
+| 3 | One card names the next one |  | 25 s |
+| 4 | The family tree in your data |  | 33 s |
+| 5 | You use a graph already |  | 28 s |
+| 6 | Two tables are enough |  | 26 s |
+| 7 | One query follows the links |  | 33 s |
+| 8 | The search finds the start |  | 27 s |
+| 9 | Test three ways |  | 28 s |
+| 10 | One name with too many links |  | 31 s |
+| 11 | A fact gets an end date |  | 29 s |
+| 12 | Who writes the links? |  | 36 s |
+| 13 | Do you need a graph? |  | 27 s |
+| 14 | Dos and don’ts |  | 32 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:04.
+Total: about 7:42.
 
 ### 1. The bot names the wrong bank
 
 **Picture:** Two notes as solid blocks: Orchard Water to ClearPath, and ClearPath to Cedar Bank. The bot takes a wrong block, Harbor Bank. Then the two notes join into one path.
 
-1. Daniel asks a help bot: which bank gets my payment to Orchard Water?
+1. Daniel paid Orchard Water, but the money did not arrive. He asks a help bot: which bank got it?
 2. The bot says: Harbor Bank. Daniel calls this bank, but his money is not there.
 3. The right answer is Cedar Bank, and the bot has all the facts for it.
 4. But the facts stand in two notes, and the search finds only one of them.
