@@ -34,7 +34,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 201.4, "slowest": .798, "fastest": 1.064, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "hand": "Livvic", "mono": "JetBrains Mono", "straight": True, "style": 1, "people": "", "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -44,7 +44,12 @@ RUNDE = "https://cdn.jsdelivr.net/gh/lauridskern/open-runde@v1.0.1/src/web/OpenR
 INTER = "https://fonts.gstatic.com/s/inter/v21/"      # Inter (OFL 1.1), one file for each weight, with all signs. The owner chose it for his films on 2026-12-25; Open Runde is drawn from it, so both fit the same layout
 LOCAL = {"Inter": {"100 474": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf", "475 599": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf", "600 679": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf", "680 900": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf"},
          "Open Runde": {"100 474": RUNDE + "Regular.woff2", "475 599": RUNDE + "Medium.woff2", "600 679": RUNDE + "Semibold.woff2", "680 900": RUNDE + "Bold.woff2"},
+         "Google Sans Flex": dict(zip(("100 474", "475 599", "600 679", "680 900"), ["https://fonts.gstatic.com/s/googlesansflex/v28/t5s6IQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5Vwd0N3l9sIcwowNJwGpVd4AZzz0v6lJ4qFXNZhGjLvDSkV4USKMo6qQzwliVdHAy8Bzg.ttf", "https://fonts.gstatic.com/s/googlesansflex/v28/t5s6IQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5Vwd0N3l9sIcwowNJwGpVd4AZzz0v6lJ4qFXNZhGjLvDSkV4USKMo6qQzwliVdHMS8Bzg.ttf", "https://fonts.gstatic.com/s/googlesansflex/v28/t5s6IQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5Vwd0N3l9sIcwowNJwGpVd4AZzz0v6lJ4qFXNZhGjLvDSkV4USKMo6qQzwliVdH3SgBzg.ttf", "https://fonts.gstatic.com/s/googlesansflex/v28/t5s6IQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5Vwd0N3l9sIcwowNJwGpVd4AZzz0v6lJ4qFXNZhGjLvDSkV4USKMo6qQzwliVdH5CgBzg.ttf"])),
          "SF Pro": {"100 900": "SF-Pro.ttf"}, "SF Pro Rounded": {"100 474": "SF-Pro-Rounded-Regular.otf", "475 599": "SF-Pro-Rounded-Medium.otf", "600 679": "SF-Pro-Rounded-Semibold.otf", "680 900": "SF-Pro-Rounded-Bold.otf"}}
+# the hand-drawn font of the opening (KIT.scr, only until the hero title), with its three weights and its size next to the normal font. All are free (OFL 1.1). "hand" in cv.json, or CV_HAND for one try
+HANDS = {"Livvic": ((500, 600, 700), 1.05, ["https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlffm8Aesg.ttf", "https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlfft8cesg.ttf", "https://fonts.gstatic.com/s/livvic/v15/rnCq-x1S2hzjrlff08Yesg.ttf"]),
+         "Playpen Sans": ((400, 500, 600), .95, ["https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IvRhunQ.ttf", "https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IsZhunQ.ttf", "https://fonts.gstatic.com/s/playpensans/v22/dg43_pj1p6gXP0gzAZgm4c8XQArSU7ACQSn4IipmunQ.ttf"])}
+MONO = {"Google Sans Code": ["https://fonts.gstatic.com/s/googlesanscode/v22/pxihyogzv91QhV44Z_GQBHsGf5PuckJMZfIVTPZaiXEp_ht12EVEHsN1sCQNQGTVsw.ttf", "https://fonts.gstatic.com/s/googlesanscode/v22/pxihyogzv91QhV44Z_GQBHsGf5PuckJMZfIVTPZaiXEp_ht12EVEHsN1sCQNlWPVsw.ttf"]}      # "mono" in cv.json: another font for code. The pages say JetBrains Mono, so it takes this name
 # a page without warm paper: the few warm greys of the style become cool ones, or they look dirty next to white
 COOL = {"#E1DED7": "#E3E7EF", "#E3E0D9": "#DFE4ED", "#F0EDE6": "#EFF2F7", "#F4F1EB": "#F5F7FA", "stroke:#D5D9E2": "stroke:#C9D1DF"}
 # "tone": "bright" (owner, 2026-12-25: "reduce the muteness of the colors ... a little more brighter, including the text and the dialog boxes"). The files are written in the calm tones; this table gives each one its bright tone when the page is built.
@@ -255,7 +260,7 @@ def times():
 def font_file(f):
     """A font from an address is kept on this computer after the first time, so a film does not need the network for it."""
     if "://" not in f: return "file:///Library/Fonts/" + f
-    d = CACHE / "fonts"; d.mkdir(parents=True, exist_ok=True); p = d / f.rsplit("/", 1)[1]
+    d = CACHE / "fonts"; d.mkdir(parents=True, exist_ok=True); n = f.rsplit("/", 1)[1]; p = d / (n if len(n) < 120 else hashlib.sha1(f.encode()).hexdigest()[:20] + n[-6:])
     if not p.exists():
         import urllib.request
         q = p.with_suffix(f".{os.getpid()}"); q.write_bytes(urllib.request.urlopen(f, timeout=30).read()); os.replace(q, p)
@@ -300,10 +305,15 @@ def build():
     if len(files) == 4: r, m, b, _ = files.values(); step = {"100 599": r, "600 679": m, "680 900": b}; files = {"light": step, "lighter": step, "mix": {"100 474": r, "475 679": m, "680 900": b}}.get(weight, files)
     fine = "html,text,tspan,.sl{-webkit-font-smoothing:antialiased}" if weight in ("fine", "lighter", "mix") else ""
     face = "".join(f"@font-face{{font-family:'{font}';src:url('{font_file(f)}');font-weight:{w}}}" for w, f in files.items())
+    if style > 1:      # the opening: the hand font, and the normal font for its parts that stay beside the title
+        hand = os.environ.get("CV_HAND") or S.get("hand") or C["hand"]; ws, k, us = HANDS[hand]
+        face += "".join(f"@font-face{{font-family:'{hand}';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(ws, us)) + f".hand{{--hand:'{hand}';--text:'{font}';--h0:{ws[0]};--h1:{ws[1]};--h2:{ws[2]};--hk:{k}}}.hand.norm{{--h0:460;--h1:500;--h2:690;--hk:.95}}"
+    mono = os.environ.get("CV_MONO") or S.get("mono") or C["mono"]
+    if mono in MONO: face += "".join(f"@font-face{{font-family:'JetBrains Mono';src:url('{font_file(q)}');font-weight:{w}}}" for w, q in zip(("100 599", "600 900"), MONO[mono]))
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}family=JetBrains+Mono:wght@500;700&display=swap">
+{'' if mono in MONO and not web else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}{"" if mono in MONO else "family=JetBrains+Mono:wght@500;700&"}display=swap">'}
 <style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}</style></head><body><div id="stage"></div>{sec}
-<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{f'<script>window.PEOPLE={people()}</script>' + js(E / 'js/ink.js') if style > 1 else ''}{''.join(map(js2, own))}<script>START()</script></body></html>""")
+<script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{f'<script>window.PEOPLE={people()}</script>' + js(E / 'js/ink.js') + js(E / 'js/screen.js') if style > 1 else ''}{''.join(map(js2, own))}<script>START()</script></body></html>""")
 
 
 def timing():
