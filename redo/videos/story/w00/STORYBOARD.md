@@ -23,26 +23,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One question, three wrong answers |  | 40 s |
-| 2 | Zoe needs one map |  | 27 s |
-| 3 | A model alone is not a product |  | 29 s |
-| 4 | A new worker each day |  | 25 s |
-| 5 | What the office gives the worker |  | 42 s |
-| 6 | One token at a time |  | 29 s |
-| 7 | Each call starts from zero |  | 32 s |
-| 8 | A prompt in a file |  | 43 s |
-| 9 | The right text first |  | 39 s |
-| 10 | The model asks, your code acts |  | 35 s |
-| 11 | An agent repeats the loop |  | 40 s |
-| 12 | Evals are tests for answers |  | 31 s |
-| 13 | Production: real customers |  | 39 s |
-| 14 | A customer gets the wrong fee |  | 34 s |
-| 15 | Repair, test and ship |  | 38 s |
-| 16 | Which part do you need? |  | 38 s |
-| 17 | Dos and don'ts |  | 41 s |
-| 18 | The whole map, and your turn |  | 32 s |
+| 1 | One question, three wrong answers |  | 43 s |
+| 2 | Zoe needs one map |  | 29 s |
+| 3 | A model alone is not a product |  | 31 s |
+| 4 | A new worker each day |  | 27 s |
+| 5 | What the office gives the worker |  | 45 s |
+| 6 | One token at a time |  | 32 s |
+| 7 | Each call starts from zero |  | 34 s |
+| 8 | A prompt in a file |  | 47 s |
+| 9 | The right text first |  | 42 s |
+| 10 | The model asks, your code acts |  | 38 s |
+| 11 | An agent repeats the loop |  | 44 s |
+| 12 | Evals are tests for answers |  | 34 s |
+| 13 | Production: real customers |  | 42 s |
+| 14 | A customer gets the wrong fee |  | 37 s |
+| 15 | Repair, test and ship |  | 41 s |
+| 16 | Which part do you need? |  | 41 s |
+| 17 | Dos and don'ts |  | 45 s |
+| 18 | The whole map, and your turn |  | 35 s |
 
-Total: about 10:33.
+Total: about 11:28.
 
 ### 1. One question, three wrong answers
 

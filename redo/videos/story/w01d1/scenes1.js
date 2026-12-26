@@ -18,7 +18,7 @@
   function roles(all) {
     var X = 96, Y = 112, s = '', xs = [X + 26, X + 380, X + 700], H = 66, R = [['Data scientist', 'Business data', 'Reports, forecasts, a predictor', '5@scientist', '5@starts', '5@ships', 5], ['Machine learning engineer', 'Training data', 'A trained model', '6@machine', '6@starts', '6@ships', 6]];
     var N = function (q) { return all ? { on: 0 } : { on: +q.split('@')[0], wait: '@' + q.split('@')[1] }; };
-    s += t.sheet(X, Y, 1088, all ? 256 : 256, { on: 0 }) + part(text(xs[0], Y + 38, 'Role', B) + '<path class="rule" d="M' + X + ',' + (Y + 58) + ' h1088"/>', KP({ on: 0 }));
+    s += t.sheet(X, Y, 1088, 256, all ? { on: 0 } : { on: 2, wait: '@questions' }) + part(text(xs[0], Y + 38, 'Role', B) + '<path class="rule" d="M' + X + ',' + (Y + 58) + ' h1088"/>', KP(all ? { on: 0 } : { on: 2, wait: '@questions' }));
     s += t.txt(xs[1], Y + 38, 'Starts with', all ? { on: 0 } : { on: 3, wait: '@start' }, B) + t.txt(xs[2], Y + 38, 'Ships', all ? { on: 0 } : { on: 4, wait: '@ship' }, B);
     R.forEach(function (r, i) { var y = Y + 58 + H * (i + .5); s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 25) + '" width="1068" height="50" rx="8"/>' + text(xs[0], y + 8, r[0], B), KP(Object.assign({ now: all ? [] : [r[3]] }, N(r[3])))) + t.txt(xs[1], y + 8, r[1], N(r[4])) + t.txt(xs[2], y + 8, r[2], N(r[5])); });
     return s;
@@ -40,7 +40,7 @@
     var v = k.studio, P = { x: 376, y: 492, rx: -10, ry: -15 }, PART = [['Your rules', -76], ['Tests', 76], ['Cost limit', 113]], none = { x: 0, y: 0, o: 0 };
     var s = roles(1), y = 337, X = 96, xs = [122, 476, 796];
     s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 26) + '" width="1068" height="50" rx="8"/>' + text(xs[0], y + 8, 'AI engineer', B), KP({ on: 1, now: ['1@engineer', '3@third'], wait: 0 })) + t.txt(xs[1], y + 8, 'A ready model', { on: 1, wait: '@model' }) + t.txt(xs[2], y + 8, 'A product feature on it', { on: 1, wait: '@product' });
-    s += t.fig(SAM, 170, 566, 1.4, { on: 0, now: ['2@sam'] }, {}, 'Sam') + k.work.phone(560, 384, 340, { on: 2, now: ['2@assistant', '3@feature'], wait: '@assistant' }, { h: 260, name: 'Bill-pay app' }) + k.work.chat(560, 384, 340, [{ me: 1, t: 'When is my bill due?', o: { on: 2, wait: '@support' } }, { t: 'It is due on the 5th.', o: { on: 2, wait: '@app' } }], { at: 98 });
+    s += t.fig(SAM, 142, 566, 1.24, { on: 0, now: ['2@sam'] }, {}, 'Sam') + k.work.phone(560, 384, 340, { on: 2, now: ['2@assistant', '3@feature'], wait: '@assistant' }, { h: 260, name: 'Bill-pay app' }) + k.work.chat(560, 384, 340, [{ me: 1, t: 'When is my bill due?', o: { on: 2, wait: '@support' } }, { t: 'It is due on the 5th.', o: { on: 2, wait: '@app' } }], { at: 98 });
     s += v.scene(v.shade('g4u', 240, 40, .16) + k.prod3('g4m', 168, 112) + PART.map(function (q, i) { return k.slab3('g4p' + i, q[0], 180); }).join(''), { on: 1, wait: 0 }, 'g4c', [2600, '30% 70%']) + t.ar('M484,508 H530', [542, 508], { on: 2, wait: '@assistant' });
     s += t.tag('A product feature', 1078, 470, { on: 3, now: ['3@feature'], wait: '@feature' }) + t.tag('Starts with?', 1080, 534, { on: 4, now: ['4@starts'], wait: '@starts' }) + t.tag('Ships?', 1080, 598, { on: 4, now: ['4@ships'], wait: '@ships' });
     function rest(n) { v.move('g4m', false, [[0, n ? P : none]]); v.move('g4u', false, [[0, n ? { x: 376, y: 634 } : none]]); PART.forEach(function (q, i) { v.move('g4p' + i, false, [[0, n ? v.on(P, { x: 0, y: q[1] }) : none]]); }); }
@@ -73,7 +73,7 @@
     });
     s += t.tag('Engine = model', 316, 128, { on: 2, now: ['2@model'], wait: '@model' }) + t.tag('Car = product', 1062, 128, { on: 4, now: ['4@product'], wait: '@product' });
     s += t.sheet(100, 470, 1084, 158, { on: 5, now: [], wait: '@brake' }) + t.txt(128, 512, 'Brake test = eval', { on: 5, now: ['5@eval'], wait: '@eval' }, B);
-    s += t.txt(128, 556, 'Question: When is my bill due?', { on: 6, wait: '@question' }) + t.txt(128, 598, 'Check: does the answer name the 5th?', { on: 6, wait: '@check' }) + t.ar('M570,576 H664', [676, 576], { on: 6, wait: '@answer' }, GREEN) + t.txt(700, 584, 'It is due on the 5th.', { on: 6, wait: '@answer' }) + t.ok(920, 576, { on: 6, wait: '@model' });
+    s += t.txt(128, 556, 'Question: When is my bill due?', { on: 6, wait: '@question' }) + t.txt(128, 598, 'Check: does the answer name the 5th?', { on: 6, wait: '@check' }) + t.ar('M570,576 H664', [676, 576], { on: 6, wait: '@answer' }, GREEN) + t.txt(700, 584, 'It is due on the 5th.', { on: 6, wait: '@answer' }) + t.ok(938, 576, { on: 6, wait: '@model' });
     return { s: s };
   };
 
@@ -131,7 +131,7 @@
       [['It is due on the 5th.', 2, '@gets'], ['The same text: passes', 4, '@compares'], ['Yes: passes', 5, '@fact']],
       [['Your payment is due March 5.', 2, '@sentences'], ['Other words: fails', 4, '@fails', { s: 'fill:#8E4F41;font-weight:650' }], ['Yes: passes', 6, '@pass', { s: 'fill:#3F6B4C;font-weight:650' }]],
       [['It is due on the 8th.', 6, '@wrong'], ['Other words: fails', 6, '@wrong'], ['No: fails', 6, '@fails']]], { h: 60 });
-    s += part(k.tick(X + 360, 407) + k.tick(X + 360, 467), KP({ on: 3, wait: '@right' })) + t.no(X + 360, 527, { on: 6, wait: '@wrong' });
+    s += part(k.tick(X + 384, 407) + k.tick(X + 384, 467), KP({ on: 3, wait: '@right' })) + t.no(X + 384, 527, { on: 6, wait: '@wrong' });
     s += t.txt(760, 150, 'Like the brake test', { on: 7, wait: '@brake' }, B) + part('<path d="M1080,168 V262" stroke="' + NAVY + '" stroke-width="7" stroke-linecap="round"/>', KP({ on: 7, wait: '@line' })) + t.txt(1096, 222, 'The line', { on: 7, wait: '@line' }) + t.ar('M764,190 H972', [984, 190], { on: 7, wait: '@place' }, '#8793AC') + t.ar('M764,240 H1026', [1038, 240], { on: 7, wait: '@change' }, '#8793AC');
     s += t.note(X, 608, 'Example answers', { on: 2, wait: '@sentences' });
     return { s: s };

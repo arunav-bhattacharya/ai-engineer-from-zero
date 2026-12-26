@@ -26,6 +26,7 @@
   S[11] = function () {
     var s = '', X = 96, F = 1088 / 32768, bar = function (y, n, c, o) { return part('<rect x="' + X + '" y="' + y + '" width="' + n * F + '" height="44" rx="7" fill="' + c + '"/>', KP(o)); }, Y = [152, 254, 356], PY = 510;
     s += w.txt(X, 136, 'Context window: the limit of one call', { on: 0, off: '3@laptop', now: ['1@limit'] }, B) + bar(Y[0], 32768, '#DCE5F4', { on: 0, now: ['3@laptop'] });
+    s += t.duo(X, 230, 530, 'Ollama sets the limit', 'From the memory of the graphics chip', { on: 2, off: 3, now: ['2@memory'], wait: '@sets' }, '#8DA3C4', 0, { on: 2, off: 3, wait: '@memory' });
     s += w.txt(X, 136, 'Laptop: a window of 32,768 tokens', { on: 3, now: ['3@window'], wait: '@laptop' }, B) + w.txt(X, 238, 'Test server: 4,096 tokens', { on: 4, now: ['4@server'], wait: '@server' }, B) + bar(Y[1], 4096, '#8DA3C4', { on: 4, now: ['4@four'], wait: '@server' });
     s += w.txt(X, 340, 'The text with the fees: 8,782 tokens', { on: 5, now: ['5@text'], wait: '@text' }, B) + bar(Y[2], 8782, NAVY, { on: 5, now: ['5@nine'], wait: '@text' });
     s += part('<path d="M' + (X + 4096 * F) + ',250 V310 M' + (X + 4096 * F) + ',350 V410" stroke="' + BAD + '" stroke-width="2.4" stroke-dasharray="7 6"/>', KP({ on: 5, wait: '@fit' })) + part(label(0, 378, 'Does not fit on the server', null, { left: 420 }), { on: 5, now: ['5@fit'], wait: '@fit' });
@@ -47,7 +48,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 92, y = function (i) { return Y + HD + i * H + H / 2; }, C1 = 500, C2 = 880;
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(X + 26, Y + 36, 'The question of Jack', B) + text(C1, Y + 36, 'Who answers', B) + text(C2, Y + 36, 'What comes back', B), KP({ on: 0 }));
-    [['1. How large is the window?', 2, '@large', 3, '@command', 'ollama ps', '@four', '4,096 tokens', 1], ['2. How much did the model read?', 4, '@many', 5, '@reply', 'print(tokens)', '@two', '2,050 tokens', 0], ['3. How long is the full text?', 6, '@many', 7, '@laptop', 'Run on the laptop', '@nine', '8,782 tokens', 1]].forEach(function (r, i) {
+    [['1. How large is the window?', 2, '@large', 3, '@command', 'ollama ps', '@four', '4,096 tokens', 1], ['2. How much did it read?', 4, '@many', 5, '@reply', 'print(tokens)', '@two', '2,050 tokens', 0], ['3. How long is the full text?', 6, '@many', 7, '@laptop', 'Run on the laptop', '@nine', '8,782 tokens', 1]].forEach(function (r, i) {
       if (i) s += part('<path d="M' + (X + 24) + ',' + (y(i) - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
       s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y(i) - 28) + '" width="376" height="56" rx="8"/>' + text(X + 26, y(i) + 8, r[0]), KP({ on: r[1], now: [r[1]], wait: r[2] }));
       s += (i < 2 ? w.chip(C1, y(i), i ? 210 : 160, r[5], { on: r[3], now: [r[3] + r[4]], wait: r[4] }) : w.txt(C1, y(i) + 8, r[5], { on: r[3], wait: r[4] })) + part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (y(i) - 28) + '" width="300" height="56" rx="8"/>' + text(C2, y(i) + 8, r[7], i === 1 ? w.BAD : B), KP({ on: r[3], now: [r[3] + r[6]], wait: r[6] }));
@@ -77,6 +78,7 @@
       var x = X + i * (cw + 24), o = { on: c[3], now: [c[3] + c[4]], wait: c[4] };
       s += part('<rect class="hl" x="' + (x - 6) + '" y="' + (CY - 6) + '" width="' + (cw + 12) + '" height="152" rx="13"/><rect class="sheet" x="' + x + '" y="' + CY + '" width="' + cw + '" height="140" rx="10"/><path d="M' + x + ',' + (CY + 10) + ' v120" stroke="' + (c[6] ? GREEN : BAD) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, CY + 38, c[0], B) + text(x + 24, CY + 78, c[1]), KP(o)) + part((c[6] ? k.tick(x + 36, CY + 108) : k.xmark(x + 36, CY + 108)) + text(x + 62, CY + 116, c[2], c[6] ? w.G : w.BAD), KP({ on: c[3], wait: c[5] }));
     });
+    s += t.duo(X, CY, 532, 'By hand: 8,782 and 2,050', 'Again for each call', { on: 1, off: 3, now: ['1@compare'], wait: '@compare' }, BAD, 0, { on: 1, off: 3, wait: '@each' });
     s += w.txt(X, 508, 'English text: about 4 characters for 1 token', { on: 2, now: ['2@four'], wait: '@four' }, B) + w.txt(X, 508 + 38, '26,158 / 2,050 is an example of a small window', { on: 4, wait: '@part' }, { c: 'k' });
     s += w.term(652, 484, 532, 142, 'Terminal', { on: 6, now: ['6@test'], wait: '@test' }) + w.cmd(664, 554, 508, '$ uv run pytest tests/test_ask_fees.py', { on: 6, now: ['6@sends'], wait: '@sends' }) + w.cmd(664, 594, 508, '3 passed', { on: 7, now: ['7@pass'], wait: '@pass' }) + w.ok(108, 586, { on: 7, wait: '@finds' }) + w.txt(132, 594, 'The check finds a real cut', { on: 7, now: ['7@finds'], wait: '@finds' }, w.G);
     return { s: s };
@@ -89,8 +91,8 @@
       ['Must the text stay with you?', 'For example, private data', 'Yes', 'A local model', 'No other company gets the text', 4, 5, '@computer', '@use', '@company', GREEN],
       ['Do customers need the best?', 'Small models make mistakes', 'Yes', 'Compare with a paid model', 'The script stays the same', 6, 7, '@best', '@compare', '@paid', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
@@ -112,10 +114,10 @@
       ['Write a real key into the code', 'Other people can read it', 9, '@write', '@people']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

@@ -24,30 +24,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The letter in the wrong box |  | 40 s |
-| 2 | An issue for Kate |  | 26 s |
-| 3 | The wrong tray |  | 31 s |
-| 4 | Three tools, three changes | Flat | 19 s |
-| 5 | Each tool in the office |  | 24 s |
-| 6 | First, thirty tickets as a test |  | 34 s |
-| 7 | One clear rule more |  | 31 s |
-| 8 | The late fee changes | Flat | 30 s |
-| 9 | A label is a habit | Flat | 28 s |
-| 10 | Who holds the weights? |  | 29 s |
-| 11 | The page of an open model |  | 34 s |
-| 12 | The same tickets, another model |  | 40 s |
-| 13 | Data, cost and control |  | 32 s |
-| 14 | Count the weights | Flat | 29 s |
-| 15 | The text needs memory too | Flat | 28 s |
-| 16 | Which one, and when? |  | 31 s |
-| 17 | Dos and don'ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 1 | The letter in the wrong box |  | 43 s |
+| 2 | An issue for Kate |  | 29 s |
+| 3 | The wrong tray |  | 33 s |
+| 4 | Three tools, three changes | Flat | 21 s |
+| 5 | Each tool in the office |  | 26 s |
+| 6 | First, thirty tickets as a test |  | 37 s |
+| 7 | One clear rule more |  | 34 s |
+| 8 | The late fee changes | Flat | 33 s |
+| 9 | A label is a habit | Flat | 30 s |
+| 10 | Who holds the weights? |  | 31 s |
+| 11 | The page of an open model |  | 37 s |
+| 12 | The same tickets, another model |  | 44 s |
+| 13 | Data, cost and control |  | 35 s |
+| 14 | Count the weights | Flat | 31 s |
+| 15 | The text needs memory too | Flat | 30 s |
+| 16 | Which one, and when? |  | 34 s |
+| 17 | Dos and don'ts |  | 37 s |
+| 18 | The whole picture, and your turn |  | 36 s |
 
-Total: about 9:14.
+Total: about 10:00.
 
 ### 1. The letter in the wrong box
 
-**Picture:** A customer. Letters fall through a block into two boxes. One refund letter turns to clay, falls into the wrong box, and a pile grows there. Then the name of the big fix.
+**Picture:** The owner of a small shop, the phone with the message, and behind the scene the AI model that sorts letters into two boxes. One refund letter in five falls into the wrong box, and the pile grows. At the title: training is the big fix. With one clear rule, all letters go to the right box.
 
 1. A customer writes to your company: I paid a late fee by your mistake, please pay it back.
 2. Your bot reads each message with an AI model, and sends it to the right team.

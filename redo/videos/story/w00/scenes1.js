@@ -18,7 +18,7 @@
 
   S[3] = function () {
     var s = '', X = 96, W = 640, y = function (i) { return 178 + i * 40; }, q = '&gt;&gt;&gt; What is the late fee of the BillBird app?';
-    s += t.term(X, 112, W, 366, 'Terminal of Zoe', { on: 0, now: ['1@terminal'] }) + t.cmd(X + 12, y(0), W - 24, '$ ollama run qwen3.5:4b', { on: 0, now: ['1@model'] });
+    s += t.term(X, 112, W, 366, 'Terminal of Zoe', { on: 0, now: ['1@terminal'] }) + t.cmd(X + 12, y(0), W - 24, '$ ollama run qwen3.5:4b', { on: 0, now: ['1@model'] }) + t.cmd(X + 12, y(1), W - 24, '&gt;&gt;&gt; Send a message (/? for help)', { on: 1, off: 3, now: [], wait: '@laptop' });
     ['"... charges a 1% late fee ..."', '"... does not charge any late fees ..."', '"... an optional late fee of $17 ..."'].forEach(function (r, i) { var a = L(3, '@asks') + i * 1150;
       s += t.cmd(X + 12, y(1 + i * 2), W - 24, q, { on: 3, now: [], wait: a }) + t.cmd(X + 12, y(2 + i * 2), W - 24, r, { on: 3, now: ['3@gets'], wait: a + 480 }) + t.no(X + W - 40, y(2 + i * 2), { on: 4, wait: L(4, '@sounds') + i * 160 });
     });
@@ -43,7 +43,7 @@
 
   S[5] = function () {
     var s = '', X = 96, W = 1088, Y = 104, HD = 50, H = 69, C1 = 260, C2 = 690, ST = function (d) { return '<rect class="sheet" x="154" y="-23" width="52" height="46" rx="4"/>' + d; }, ln = function (d, c) { return '<path d="' + d + '" fill="none" stroke="' + (c || '#8793AC') + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; }, P = [
-      ['<g transform="translate(180 26) scale(.72)">' + draw('Figure', 0, 0, 1, h.W2) + '</g>', 'The worker of today', 'The model', 1, '@model', '@partner'],
+      [k.ink.portrait(180, 27, .62, 'Max', 1, {}), 'The worker of today', 'The model', 1, '@model', '@partner'],
       [ST(ln('M163,-10 h34 M163,0 h34 M163,10 h20')), 'The task note', 'Prompt: says what to do', 2, '@note', '@prompt'],
       ['<g transform="translate(180 8)">' + draw('Binder', 0, 0, .62, { h: 6 }) + '</g>', 'The binder, at the right page', 'RAG: finds the right text', 3, '@binder', '@rag'],
       [ST('<rect x="163" y="-13" width="9" height="9" fill="none" stroke="#8793AC" stroke-width="2.4"/><rect x="163" y="3" width="9" height="9" fill="none" stroke="#8793AC" stroke-width="2.4"/>' + ln('M180,-8 h18 M180,8 h18')), 'The request form', 'Tool: your code does the work', 4, '@form', '@tool'],
@@ -72,10 +72,10 @@
     s += t.card(760, 484, 424, ['One question, three answers', '1% fee. No fee. $17 fee.'], { on: 6, now: ['6@three'], wait: '@three' });
     var up = { x: SX, y: 0, o: 0 };
     function rest(n) { v.move('k6f', false, [[0, { x: TP.x, y: 226, z: -60 }]]); v.move('k6w', false, [[0, TP]]); TK.forEach(function (q, i) { v.move('k6t' + i, false, [[0, i < 2 || n > 1 ? at(TX[i]) : up]]); }); v.move('k6q', false, [[0, n > 1 && n < 5 ? at(SX) : up]]); v.move('k6p', false, [[0, n > 4 ? at(SX) : up]]); }
-    var go = {}; [0, 1, 3, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[2] = function (m) { rest(2); if (!m) return; k.pulse('n4', m, [L(2, '@model')]); var a = L(2, '@writes', 0); TK.forEach(function (q, i) { if (i > 1) v.move('k6t' + i, true, v.drop(at(TX[i]), a + (i - 2) * 480, 460, 90)); }); v.move('k6q', true, v.drop(at(SX), a + 4 * 480 + 200, 460, 90)); };
+    var go = {}; [0, 1, 3, 6].forEach(function (n) { go[n] = function (m) { rest(n); if (n > 1) return; [0, 1].forEach(function (i) { v.move('k6t' + i, false, [[0, n ? at(TX[i]) : up]]); if (n && m) v.move('k6t' + i, true, v.drop(at(TX[i]), L(1, ['@look', '@call'][i], 0), 460, 36)); }); }; });
+    go[2] = function (m) { rest(2); if (!m) return; k.pulse('n4', m, [L(2, '@model')]); var a = L(2, '@writes', 0); TK.forEach(function (q, i) { if (i > 1) v.move('k6t' + i, true, v.drop(at(TX[i]), a + (i - 2) * 480, 460, 36)); }); v.move('k6q', true, v.drop(at(SX), a + 4 * 480 + 200, 460, 36)); };
     go[4] = function (m) { rest(4); if (m) k.pulse('n4', m, [L(4, '@model')]); };
-    go[5] = function (m) { rest(5); if (!m) return; var a = L(5, '@picked', 150); v.move('k6q', true, [[0, at(SX)], [a, at(SX), v.IN], [a + 300, at(SX, { y: -96, z: 40, o: 0 })]]); v.move('k6p', true, v.drop(at(SX), a + 240, 560, 110)); };
+    go[5] = function (m) { rest(5); if (!m) return; var a = L(5, '@picked', 150); v.move('k6q', true, [[0, at(SX)], [a, at(SX), v.IN], [a + 300, at(SX, { y: -96, z: 40, o: 0 })]]); v.move('k6p', true, v.drop(at(SX), a + 240, 560, 40)); };
     return { s: s, dy: 10, go: go };
   };
 
@@ -96,7 +96,7 @@
   S[8] = function () {
     var s = '', X = 96, W = 700, y = function (i) { return 188 + i * 38; }, n = 0;
     s += t.ide(X, 112, W, 480, 'prompt.md', { on: 3, wait: 0, now: ['3@file', '8@file'] });
-    s += t.block(X, 200, 180, 72, 'Your code', '#DCE5F4', '#8DA3C4', { on: 0, off: 3, now: ['1@code'] }) + t.ar('M284,236 H332', [344, 236], { on: 0, off: 3 }) + t.block(358, 200, 170, 72, 'Prompt', '#E3EFE3', '#7FA487', { on: 0, off: 3, now: ['1@prompt', '2@prompt'] }) + t.ar('M536,236 H584', [596, 236], { on: 0, off: 3 }) + t.block(610, 200, 180, 72, 'Model', '#E4DCEB', '#A08FB5', { on: 0, off: 3, now: ['1@model', '2@model'] }, 'model');
+    s += t.block(X, 200, 180, 72, 'Your code', '#DCE5F4', '#8DA3C4', { on: 1, off: 3, now: ['1@code'], wait: '@code' }) + t.ar('M284,236 H332', [344, 236], { on: 1, off: 3, wait: '@sends' }) + t.block(358, 200, 170, 72, 'Prompt', '#E3EFE3', '#7FA487', { on: 0, off: 3, now: ['1@prompt', '2@prompt'] }) + t.ar('M536,236 H584', [596, 236], { on: 1, off: 3, wait: '@sends' }) + t.block(610, 200, 180, 72, 'Model', '#E4DCEB', '#A08FB5', { on: 1, off: 3, now: ['1@model', '2@model'], wait: '@model' }, 'model');
     [[C.k('Task:'), 'Answer questions about bills', 3, '@task'], ['', 'of the BillBird app.', 3, '@answer'], 0, [C.k('Rules:'), 'Use only the FACTS.', 4, '@rules'], ['', 'Write one or two short sentences.', 4, '@short'], 0, [C.k('Not sure:'), 'If the FACTS do not have', 5, '@what'], ['', 'the answer, say: "I am not sure.', 5, '@sure'], ['', 'Please ask our support team."', 5, '@sure'], 0, [C.k('FACTS:'), '', 6, '@facts']].forEach(function (r, i) {
       if (!r) return; s += t.src(X + 12, y(i), W - 24, i + 1, r[0] + (r[1] ? '<tspan x="' + (X + 12 + 58 + 132) + '">' + r[1] + '</tspan>' : ''), { on: r[2], now: [r[2] + r[3]], wait: r[3] }); });
     s += part('<rect x="' + (X + 202) + '" y="' + (y(10) - 16) + '" width="380" height="32" rx="6" fill="none" stroke="#7A7E85" stroke-width="1.8" stroke-dasharray="6 6"/><text class="onb k" x="' + (X + 392) + '" y="' + (y(10) + 7) + '" text-anchor="middle">still empty</text>', KP({ on: 6, wait: '@empty' }));
@@ -117,11 +117,11 @@
     s += t.ar('M396,449 H434', [446, 449], { on: 6, wait: '@puts' }) + t.txt(470, 400, 'Prompt', { on: 6, wait: '@puts' }, B) + t.txt(470, 598, 'Facts: the late fee is 12 dollars.', { on: 6, now: [], wait: '@facts' });
     var TP = { x: 680, y: 488, rx: -14, ry: -7 }, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, sol = function (id, name, w, hh, c, d) { return v.solid('k9' + id, name, w, hh, c, { d: d || 38, fs: 24, r: 11 }); };
     s += v.scene(F.map(function (q, i) { return sol('p' + i, q[0], 196, 50, 'sand') + sol('c' + i, q[1], 208, 50, 'sky'); }).join(''), { on: 0 }, 'k9s', [2600, '28% 30%']) + v.scene(v.shade('k9f', 460, 44, .14) + v.glass('k9w', 432, 104, '', { d: 74, r: 24, e: 7 }) + sol('r', 'Rules', 102, 66, 'violet', 46) + sol('q', 'Question', 126, 66, 'sky', 46), { on: 6, wait: '@puts' }, 'k9t', [2600, '53% 67%']) + v.scene(sol('n', 'Late fees', 156, 66, 'blue', 46), { on: 6 }, 'k9u', [2600, '53% 67%']);
-    s += t.net(1010, 448, .56, 'n8', { on: 2, now: ['1@model', '2@model', '7@model', '8@model'], wait: '@model' }) + t.ar('M914,456 H934', [946, 456], { on: 7, wait: '@model' });
+    s += t.ltag('Never read this page', 902, 560, { on: 1, off: 2, now: ['1@never'], wait: '@never' }) + t.net(1010, 448, .56, 'n8', { on: 1, now: ['1@model', '2@model', '7@model', '8@model'], wait: '@model' }) + t.ar('M914,456 H934', [946, 456], { on: 7, wait: '@model' });
     s += h.msg(912, 556, ['The late fee is $12.'], { on: 7, now: ['7@twelve'], wait: '@answers' }, G) + t.ltag('The same model', 96, 512, { on: 8, now: ['8@change'], wait: '@model' }) + t.ltag('Only its text is new', 96, 568, { on: 8, now: ['8@text'], wait: '@only' });
     var pose = function (x, i, z) { return { x: x, y: Y(i), z: z || 0, rx: -12, ry: -9 }; }, gone = { x: 484, y: 0, o: 0 }, NP = at(122);
     function rest(n) { F.forEach(function (q, i) { v.move('k9p' + i, false, [[0, pose(PG, i)]]); v.move('k9c' + i, false, [[0, n < 3 ? gone : pose(KX, i, n > 4 && !i ? 46 : 0)]]); }); v.move('k9f', false, [[0, { x: 690, y: 558, z: -60 }]]); v.move('k9w', false, [[0, TP]]); v.move('k9r', false, [[0, at(-148)]]); v.move('k9q', false, [[0, at(-28)]]); v.move('k9n', false, [[0, n > 5 ? NP : gone]]); }
-    var go = {}; [0, 1, 2, 4, 7, 8].forEach(function (n) { go[n] = function () { rest(n); }; });
+    var go = {}; [0, 1, 2, 4, 7, 8].forEach(function (n) { go[n] = function (m) { rest(n); if (n === 1 && m) { var a = L(1, '@fee', 0); v.move('k9p0', true, [[0, pose(PG, 0)], [a, pose(PG, 0), v.OUT], [a + 380, pose(PG, 0, 60), v.IO], [a + 1500, pose(PG, 0, 60), v.IO], [a + 1900, pose(PG, 0)]]); } }; });
     go[3] = function (m) { rest(3); if (m) F.forEach(function (q, i) { var a = L(3, '@divides') + i * 220, p = pose(PG, i, -6); v.move('k9c' + i, true, [[0, Object.assign({}, p, { o: 0 })], [a, Object.assign({}, p, { o: 0 }), v.IO], [a + 760, pose(KX, i)]]); }); };
     go[5] = function (m) { rest(5); if (m) { var a = L(5, '@nearest', 100); v.move('k9c0', true, [[0, pose(KX, 0)], [a, pose(KX, 0), v.OUT], [a + 460, pose(KX, 0, 46)]]); } };
     go[6] = function (m) { rest(6); if (!m) return; var a = L(6, '@puts', 0), c = Math.max(a + 900, L(6, '@chunk', 0)), p = pose(KX, 0, 60);

@@ -24,28 +24,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | You carry the messages |  | 41 s |
-| 2 | The build is red |  | 29 s |
-| 3 | The doctor is on the phone |  | 27 s |
-| 4 | The nurse can say no |  | 17 s |
-| 5 | Who asks, and who does the work |  | 36 s |
-| 6 | A tool is a function with a label |  | 36 s |
-| 7 | A tool call is only text |  | 36 s |
-| 8 | Nina gives the job away |  | 30 s |
-| 9 | The result decides the next step |  | 31 s |
-| 10 | Now it has a name |  | 37 s |
-| 11 | The loop in real code |  | 42 s |
-| 12 | A loop needs a limit |  | 40 s |
-| 13 | The code can say no |  | 42 s |
-| 14 | Agent, or plain code? |  | 36 s |
-| 15 | Dos and don’ts |  | 37 s |
-| 16 | The whole picture, and your turn |  | 29 s |
+| 1 | You carry the messages |  | 45 s |
+| 2 | The build is red |  | 32 s |
+| 3 | The doctor is on the phone |  | 29 s |
+| 4 | The nurse can say no |  | 18 s |
+| 5 | Who asks, and who does the work |  | 39 s |
+| 6 | A tool is a function with a label |  | 39 s |
+| 7 | A tool call is only text |  | 39 s |
+| 8 | Nina gives the job away |  | 32 s |
+| 9 | The result decides the next step |  | 33 s |
+| 10 | Now it has a name |  | 40 s |
+| 11 | The loop in real code |  | 46 s |
+| 12 | A loop needs a limit |  | 43 s |
+| 13 | The code can say no |  | 45 s |
+| 14 | Agent, or plain code? |  | 39 s |
+| 15 | Dos and don’ts |  | 41 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:04.
+Total: about 9:51.
 
 ### 1. You carry the messages
 
-**Picture:** A person walks between an AI chat and a computer and carries text from one to the other, again and again, and the test stays red. Then the text goes round without the person, and the test is green.
+**Picture:** Nina at her desk, the window with the AI chat, and behind the scene two blocks with no way between them: the AI model and her test. She carries each error and each guess. At the title, a rail joins the blocks, requests and results go round without her, and the test gets green. One block falls off the rail, and a limit closes it.
 
 1. A test of your app is red, so you ask an AI chat for the reason.
 2. The chat cannot see your code, so it can only guess.

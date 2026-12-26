@@ -68,7 +68,7 @@
     [['Prompt', 'What you send', '#8DA3C4', 2, '@prompt', '@rule'], ['RAG', 'What it can read', '#5E9698', 3, '@rag', '@price'], ['Fine-tuning', 'The model itself', RED, 4, '@fine', '@course']].forEach(function (q, i) {
       s += t.card(700, y[i] - 47, 270, [q[0], q[1]], { on: q[3], now: [q[3] + q[4]], wait: q[4] }, q[2]) + t.ar('M' + (i ? 460 : 524) + ',' + y[i] + ' H672', [686, y[i]], { on: q[3], wait: L(q[3], q[5], 250) });
     });
-    s += t.tag('1 minute', 1080, y[0], { on: 5, now: ['5@minute'], wait: '@minute' }) + t.tag('Weeks', 1080, y[2], { on: 5, now: ['5@weeks'], wait: '@weeks' });
+    s += t.tag('1 minute', 1080, y[0], { on: 5, now: ['5@minute'], wait: '@minute' }) + t.tag('Weeks', 1080, y[2], { on: 5, now: ['5@weeks'], wait: '@weeks' }) + t.tag('The same order for the bot: the cheapest fix first', 640, 626, { on: 6, now: ['6@order', '6@cheapest'], wait: '@order' });
     return { s: s };
   };
 
@@ -109,7 +109,7 @@
     s += t.no(752, 392, { on: 5, off: 8, wait: L(5, '@no', 500) }) + t.ar('M748,472 H800', [814, 472], { on: 8, wait: '@old' }, RED) + t.tag('Each change: train again', 1000, 546, { on: 8, now: ['8@change'], wait: '@each' });
     tr.t8g = { 0: function () { return [[0, FG]]; } }; tr.t8m = { 0: function () { return [[0, p(640, 472, { z: -40 })]]; } };
     tr.t8o = { 0: function () { return [[0, FI]]; }, 2: function () { var a = L(2, '@twenty', -300), q = Object.assign({}, FI, { x: FI.x - 60, y: FI.y - 40, z: 150 }); return [[0, FI], [a, FI, v.IO], [a + 420, q, v.IO], [a + 760, Object.assign({}, q, { x: q.x - 110, o: 0 })]]; } };
-    tr.t8n = { 0: hide, 2: function () { return v.drop(FI, L(2, '@twenty', 0) + 260, 700, 120); }, 6: function () { var a = L(6, '@fact', 0); return [[0, FI], [a, FI, v.IO], [a + 240, Object.assign({}, FI, { z: FI.z + 40 }), v.IO], [a + 560, FI]]; }, 7: function () { var a = L(7, '@document', 0); return [[0, FI], [a, FI, v.IO], [a + 240, Object.assign({}, FI, { z: FI.z + 40 }), v.IO], [a + 560, FI]]; } };
+    tr.t8n = { 0: hide, 2: function () { return v.drop(FI, L(2, '@twenty', 0) + 260, 700, 30); }, 6: function () { var a = L(6, '@fact', 0); return [[0, FI], [a, FI, v.IO], [a + 240, Object.assign({}, FI, { z: FI.z + 40 }), v.IO], [a + 560, FI]]; }, 7: function () { var a = L(7, '@document', 0); return [[0, FI], [a, FI, v.IO], [a + 240, Object.assign({}, FI, { z: FI.z + 40 }), v.IO], [a + 560, FI]]; } };
     [0, 1, 2, 3].forEach(function (i) { tr['t8e' + i] = { 0: function () { return [[0, p(128 + i * 74, 476)]]; } }; });
     var out = function (id, y, n, w) { tr[id] = { 0: hide }; tr[id][n] = function () { var q = p(1004, y), a = L(n, w, 0), f = p(690, y, { s: .3, o: 0 }); return [[0, f], [a, f], [a + 140, p(720, y, { s: .4 }), v.OUT], [a + 760, q]]; }; };
     out('t8a', 200, 7, '@answer'); out('t8b', 472, 8, '@old');
@@ -121,7 +121,7 @@
     s += t.paper(X, 112, W, 312, 'A habit: the same in every reply', '#84749B', { on: 0, now: ['1@label', '2@habit', '2@every'] }) + [['A fixed set of labels', 'refund', '@labels'], ['A format', '2 sentences', '@format'], ['A tone', 'calm', '@tone']].map(function (q, i) { return t.row(X, 220 + i * 66, W, q[0], q[1], i ? { on: 3, now: ['3' + q[2]], wait: q[2] } : { on: 0, now: ['1@label', '3@labels'] }); }).join('');
     s += t.card(Z, 112, 250, ['1 Better prompt', 'rule and example'], { on: 5, now: ['5@prompt', '6@prompt'], wait: '@prompt' }, '#8DA3C4') + t.card(Z + 314, 112, 250, ['2 Eval', 'still a gap?'], { on: 6, now: ['6@eval', '6@gap'], wait: '@eval' }, '#5E9698') + t.ar('M' + (Z + 262) + ',159 H' + (Z + 290), [Z + 304, 159], { on: 6, wait: '@eval' });
     s += t.card(Z + 314, 290, 250, ['3 Training', 'teaches the habit'], { on: 4, now: ['4@training', '6@train'], wait: '@training' }, RED) + t.ar('M' + (Z + 439) + ',220 V266', [Z + 439, 280], { on: 6, wait: '@gap' }, NAVY, { a: 90 });
-    s += t.card(X, 480, 500, ['RAG', 'changes what the model knows'], { on: 0, now: ['7@rag', '7@knows'] }, '#5E9698') + t.card(Z + 24, 480, 540, ['Fine-tuning', 'changes how the model behaves'], { on: 0, now: ['8@fine', '8@behaves'] }, RED);
+    s += t.card(X, 480, 500, ['RAG', 'changes what the model knows'], { on: 7, now: ['7@rag', '7@knows'], wait: 0 }, '#5E9698') + t.card(Z + 24, 480, 540, ['Fine-tuning', 'changes how the model behaves'], { on: 8, now: ['8@fine', '8@behaves'], wait: 0 }, RED) + t.ltag('Each time in the same way', Z, 236, { on: 2, off: 4, now: ['2@same'], wait: '@same' });
     return { s: s };
   };
 })();

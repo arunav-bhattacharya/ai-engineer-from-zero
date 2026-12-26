@@ -32,9 +32,9 @@
     dos: function (A, Z) {
       var s = '', W = 532, Y = 110, HD = 56, H = 112;
       [['Do', '#E3EFE3', A, 96], ['Do not', '#F6E9E3', Z, 652]].forEach(function (c, j) {
-        var x = c[3]; s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + c[2].length * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 1 : 0, wait: j * 300 }));
+        var x = c[3]; s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + c[2].length * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
         c[2].forEach(function (r, i) { var y = Y + HD + 4 + i * H; need(r[0], W - 76, 1); need(r[1], W - 76);
-          if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 1 : 0, wait: j * 300 }));
+          if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
           s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, GREY); }); });
       return s;
     },
@@ -43,8 +43,8 @@
     // a row of runs: 'xxxvvv'; at: { x: [beat, word], ... } the time of each kind
     runs: function (x, y, L, per, at) { var n = {}; return L.split('').map(function (c, i) { n[c] = (n[c] || 0) + 1; var a = at[c]; return part(g.sq(x + (i % per) * 49, y + Math.floor(i / per) * 49, c), KP({ on: a[0], wait: k.when(a[0], a[1], 0) + n[c] * 70 })); }).join(''); },
     // ---- the service desk (steps 3 and 4)
-    COL: { top: '#7FAFA6', topD: '#64938A', hair: '#2F2624', cut: 'pony', skin: '#C99B7C', skinD: '#B08566', wears: 'blazer', pants: '#4F5668', pantsD: '#3E4556' },
-    BOSS: { top: '#5F6B86', topD: '#4B566F', hair: '#9A948F', cut: 'short', wears: 'blazer', tie: 1, pants: '#3F4B66', pantsD: '#323D56' },
+    COL: { who: 'Nina', top: '#7FAFA6', topD: '#64938A', hair: '#2F2624', cut: 'pony', skin: '#C99B7C', skinD: '#B08566', wears: 'blazer', pants: '#4F5668', pantsD: '#3E4556' },
+    BOSS: { who: 'Leo', top: '#5F6B86', topD: '#4B566F', hair: '#9A948F', cut: 'short', wears: 'blazer', tie: 1, pants: '#3F4B66', pantsD: '#323D56' },
     MAN: { top: '#B98D5E', topD: '#9A7248', hair: '#3A2C26', cut: 'crop', skin: '#A97C5F', skinD: '#946A50', wears: 'hoodie', pants: '#5B6478', pantsD: '#4A5265' },
     R: { x: 388, y: 372, f: 1.2 },
     office: function (now) { var R = g.R, p = w.at(R, 20, 6); return part(k.under(R.x, R.y, 134, 78, R.f) + draw('LawFirm', R.x, R.y, R.f, {}), KP({ on: 0 })) + part(k.halo(p[0] + 10, p[1] - 30, 90, 70) + draw('PhoneDesk', p[0], p[1], R.f * 1.25, { who: g.COL, file: 0 }), KP({ on: 0, now: now || [] })); },

@@ -12,7 +12,7 @@
   var t = {
     B: B,
     MAN: { top: '#8A93A8', topD: '#6F788D', hair: '#A9865C', cut: 'short', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' },
-    WOM: { top: '#7FAFA6', topD: '#64938A', hair: '#2F2624', cut: 'pony', skin: '#C99B7C', skinD: '#B08566', wears: 'blazer', pants: '#5E7F86', pantsD: '#4B696F' },
+    WOM: { who: 'Nina', top: '#7FAFA6', topD: '#64938A', hair: '#2F2624', cut: 'pony', skin: '#C99B7C', skinD: '#B08566', wears: 'blazer', pants: '#5E7F86', pantsD: '#4B696F' },
     at: function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; },
     room: function (g, o, f) { return part(k.under(g.x, g.y, (f && f.U || 92), (f && f.V || 60), g.f) + k.draw('OfficeRoom', g.x, g.y, g.f, f || {}), K2(o)); },
     who: function (g, u, v, who, o, f) { var p = t.at(g, u, v); return k.solid(k.draw('Figure', p[0], p[1], g.f, Object.assign({}, k.CAST[who] || who, f)), o, k.halo(p[0], p[1], 30 * g.f, 14 * g.f)); },

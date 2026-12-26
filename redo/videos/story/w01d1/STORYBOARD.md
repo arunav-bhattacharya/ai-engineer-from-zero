@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A great demo, a wrong answer |  | 44 s |
-| 2 | Three ads for one job | Flat | 23 s |
-| 3 | Two questions for each job | Flat | 32 s |
-| 4 | The third kind of person | Flat | 20 s |
-| 5 | Engine, trips, car |  | 22 s |
-| 6 | Where does the car stop? |  | 20 s |
-| 7 | Each job gets its place |  | 29 s |
-| 8 | What real jobs ask for | Flat | 29 s |
-| 9 | One more slow service | Flat | 20 s |
-| 10 | Two answers to one question |  | 31 s |
-| 11 | Read real chats first |  | 39 s |
-| 12 | Change one thing |  | 29 s |
-| 13 | Run the evals |  | 28 s |
-| 14 | The change goes live |  | 28 s |
-| 15 | Does it need a model? | Flat | 25 s |
-| 16 | Six lines before code |  | 39 s |
-| 17 | Dos and don’ts |  | 34 s |
-| 18 | What an AI engineer does |  | 33 s |
+| 1 | A great demo, a wrong answer |  | 48 s |
+| 2 | Three ads for one job | Flat | 25 s |
+| 3 | Two questions for each job | Flat | 34 s |
+| 4 | The third kind of person | Flat | 22 s |
+| 5 | Engine, trips, car |  | 23 s |
+| 6 | Where does the car stop? |  | 22 s |
+| 7 | Each job gets its place |  | 32 s |
+| 8 | What real jobs ask for | Flat | 32 s |
+| 9 | One more slow service | Flat | 21 s |
+| 10 | Two answers to one question |  | 34 s |
+| 11 | Read real chats first |  | 42 s |
+| 12 | Change one thing |  | 31 s |
+| 13 | Run the evals |  | 30 s |
+| 14 | The change goes live |  | 30 s |
+| 15 | Does it need a model? | Flat | 27 s |
+| 16 | Six lines before code |  | 42 s |
+| 17 | Dos and don’ts |  | 37 s |
+| 18 | What an AI engineer does |  | 36 s |
 
-Total: about 8:43.
+Total: about 9:27.
 
 ### 1. A great demo, a wrong answer
 

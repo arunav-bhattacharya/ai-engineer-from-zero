@@ -52,8 +52,8 @@
     var s = '', X = 96, U = 34, y1 = 356, y2 = 476;
     s += t.txt(X, 134, 'What must fit in memory', { on: 0 }, B) + t.card(X, 156, 250, ['The weights'], { on: 0, now: ['2@weights'] }, NAVY) + t.txt(X + 264, 194, '+', { on: 2, wait: '@so' }, B) + t.card(X + 292, 156, 330, ['The working data'], { on: 2, now: ['2@working'], wait: '@working' }, '#B98D5E') + t.tag('Memory: the price', 1068, 186, { on: 1, now: ['1@memory'], wait: '@memory' });
     s += t.txt(X, 282, 'Number of weights', { on: 3, off: '4@eight', wait: '@first' }, B) + t.txt(X, 282, '8 billion weights', { on: 4, wait: '@eight' }, B) + t.txt(X + 220, 282, '× bytes for each weight', { on: 3, wait: '@multiplication' });
-    s += t.sheet(X + 230, y1 - 46, 16 * U, 44, { on: 0, now: [] }, 'fill:#F1F0EC;stroke:#D9DDE6') + t.sheet(X + 230, y2 - 58, 16 * U, 44, { on: 0, now: [] }, 'fill:#F1F0EC;stroke:#D9DDE6') + t.txt(X + 214, y1 - 15, '2 bytes', { on: 0 }, { a: 'end' }) + part('<rect x="' + (X + 230) + '" y="' + (y1 - 46) + '" width="' + 16 * U + '" height="44" rx="7" fill="#8DA3C4"/>', KP({ on: 5, wait: '@needs' })) + t.txt(X + 230 + 16 * U + 16, y1 - 15, '16 GB', { on: 5, wait: '@sixteen' }, B);
-    s += t.txt(X + 214, y2 - 27, '4 bits: half a byte', { on: 0 }, { a: 'end' }) + part('<rect x="' + (X + 230) + '" y="' + (y2 - 58) + '" width="' + 4 * U + '" height="44" rx="7" fill="' + NAVY + '"/>', KP({ on: 6, wait: '@needs' })) + t.txt(X + 230 + 4 * U + 16, y2 - 27, '4 GB', { on: 6, wait: '@only' }, B);
+    s += t.sheet(X + 230, y1 - 46, 16 * U, 44, { on: 5, wait: 0, now: [] }, 'fill:#F1F0EC;stroke:#D9DDE6') + t.sheet(X + 230, y2 - 58, 16 * U, 44, { on: 6, wait: 0, now: [] }, 'fill:#F1F0EC;stroke:#D9DDE6') + t.txt(X + 214, y1 - 15, '2 bytes', { on: 5, wait: 0 }, { a: 'end' }) + part('<rect x="' + (X + 230) + '" y="' + (y1 - 46) + '" width="' + 16 * U + '" height="44" rx="7" fill="#8DA3C4"/>', KP({ on: 5, wait: '@needs' })) + t.txt(X + 230 + 16 * U + 16, y1 - 15, '16 GB', { on: 5, wait: '@sixteen' }, B);
+    s += t.txt(X + 214, y2 - 27, '4 bits: half a byte', { on: 6, wait: 0 }, { a: 'end' }) + part('<rect x="' + (X + 230) + '" y="' + (y2 - 58) + '" width="' + 4 * U + '" height="44" rx="7" fill="' + NAVY + '"/>', KP({ on: 6, wait: '@needs' })) + t.txt(X + 230 + 4 * U + 16, y2 - 27, '4 GB', { on: 6, wait: '@only' }, B);
     s += t.tag('Some quality is lost', X + 910, y2 - 36, { on: 7, now: ['7@quality'], wait: '@loses' }) + t.tag('Run your eval on the form that you ship', X + 520, 548, { on: 7, now: ['7@eval'], wait: '@eval' });
     return { s: s };
   };
@@ -71,10 +71,10 @@
   // step 16: a table that fills row by row
   S[16] = function () {
     var s = '', X = 96, W = 1088, X2 = 640, Q = [['The model does not know the rule', 'A clearer prompt', 2, '@rule', '@prompt', '#8DA3C4'], ['It needs a fact that changes', 'RAG', 3, '@fact', '@rag', '#5E9698'], ['A habit is wrong after a better prompt', 'Fine-tuning', 4, '@habit', '@training', RED], ['Data must stay inside the company', 'An open model', 5, '@data', '@open', '#5E9698'], ['A hard job: quality matters most', 'A closed model', 6, '@hard', '@closed', NAVY]];
-    s += part(k.paper(X, 106, W, 470, '', NAVY) + text(X + 28, 150, 'What you see', { c: 'k' }) + text(X2 + 70, 150, 'What fits', { c: 'k' }), KP({ on: 0 }));
+    s += part(k.paper(X, 106, W, 470, '', NAVY) + text(X + 28, 150, 'What you see', { c: 'k' }) + text(X2 + 70, 150, 'What fits', { c: 'k' }), KP({ on: 1, wait: '@which' }));
     Q.forEach(function (q, i) {
       var y = 206 + i * 80;
-      s += part('<path d="M' + (X + 24) + ',' + (y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+      s += part('<path d="M' + (X + 24) + ',' + (y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: '@which' }));
       s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 30) + '" width="486" height="60" rx="9"/>' + text(X + 28, y + 8, q[0]), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })) + t.ar('M606,' + y + ' H662', [676, y], { on: q[2], wait: q[4] });
       s += part('<rect class="hl" x="' + (X2 + 52) + '" y="' + (y - 30) + '" width="430" height="60" rx="9"/><path d="M' + (X2 + 56) + ',' + (y - 18) + ' v36" stroke="' + q[5] + '" stroke-width="5" stroke-linecap="round"/>' + text(X2 + 74, y + 8, q[1], B), KP({ on: q[2], now: [q[2] + q[4]].concat(i > 2 ? ['7@both'] : []), wait: q[4] }));
     });
@@ -94,10 +94,10 @@
       ['Forget what training costs', 'A new model: train again', 7, '@forget', '@when']]]];
     c2.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 5 : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 5 : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 10) + '" width="' + (W - 20) + '" height="' + (H - 20) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 58) : k.tick(x + 35, y + 58)) + text(x + 62, y + 66, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 102, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

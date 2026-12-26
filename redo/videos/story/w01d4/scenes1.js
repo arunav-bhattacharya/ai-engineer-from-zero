@@ -7,19 +7,20 @@
   k.TW = TW; k.TC = TC;
 
   // a chunk as a card: its name and its text in two lines
-  k.chunk = function (i, x, y, W, o) { o = o || {}; var fs = 'font-size:' + (o.fs || 22) + 'px', nw = k.tw2(TW[i][0] + ': ', o.fs || 22, 700); return '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="74" rx="8"/><rect x="' + (x + 8) + '" y="' + (y + 13) + '" width="5" height="48" rx="2.5" fill="' + TC[i].m + '"/><rect class="ring" x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (W + 6) + '" height="80" rx="20"/>' + text(x + 22, y + 32, TW[i][0] + ':', { s: fs + ';font-weight:700' }) + text(x + 22 + nw + 6, y + 32, TW[i][1], { s: fs }) + text(x + 22, y + 60, TW[i][2], { s: fs }); };
+  k.chunk = function (i, x, y, W, o) { o = o || {}; var fs = 'font-size:' + (o.fs || 22) + 'px', nw = k.tw2(TW[i][0] + ': ', o.fs || 22, 700); return '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="74" rx="8"/><rect x="' + (x + 8) + '" y="' + (y + 13) + '" width="5" height="48" rx="2.5" fill="' + TC[i].m + '"/><rect class="ring" x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (W + 6) + '" height="80" rx="20"/>' + text(x + 22, y + 32, TW[i][0] + ':', { s: fs + ';font-weight:700' }) + text(x + 22 + nw + 14, y + 32, TW[i][1], { s: fs }) + text(x + 22, y + 60, TW[i][2], { s: fs }); };
 
   // step 2: the bot, a real reply, and the file that the model never read
   S[2] = function () {
     var s = '', PX = 96, PW = 258, R = 620, RW = 564, D = 800, DW = 384;
     s += w4.phone(PX, 104, PW, { on: 0, now: ['1@payriver'] }, { name: 'PayRiver' }) + w4.chat(PX, 104, PW, [{ me: 1, t: 'I was charged twice. When do I get my money back?', o: { on: 3, now: ['3@tests'], wait: '@tests' } }, { t: 'Our team is investigating your duplicate charge … You can track the status … in the “Support” tab …', o: { on: 4, now: ['4@long', '5@likely'], wait: 0 } }]);
+    s += w4.chat(PX, 104, PW, [{ t: 'Hi! How can I help you?', o: { on: 0, off: 3 } }]);
     s += w4.who('Kate', 478, 566, 1.6, { on: 0, now: ['1@kate', '3@kate'] });
     s += w4.ide(R, 106, RW, 164, 'bot.py', { on: 2, now: ['2@code'], wait: '@bot' }) + w4.src(R + 12, 186, RW - 24, 1, 'reply = ' + C.f('ask_model') + '(question)', { on: 2, now: ['2@sends'], wait: '@bot' }) + w4.src(R + 12, 230, RW - 24, 2, C.f('show') + '(reply)', { on: 2, now: ['2@shows'], wait: '@bot' });
     s += w4.ar('M368,188 H596', [608, 188], { on: 3, wait: '@question' }) + w4.ar('M700,280 V306', [700, 318], { on: 3, wait: '@question+300' }, NAVY, { a: 90 }) + w4.ar('M600,400 H380', [368, 400], { on: 4, wait: 0 }, GREEN, { a: 180 });
     s += k.brain(700, 408, .8, 'm1', { on: 2, now: ['2@model', '5@model'], wait: '@model' }, 'Model');
-    s += w4.tag('Only the question', 684, 556, { on: 5, now: ['5@only'], wait: '@only' });
+    s += w4.tag('Only the question', 676, 556, { on: 5, now: ['5@only'], wait: '@only' });
     s += w4.ide(D, 310, DW, 246, 'docs/payment-rules.md', { on: 6, now: ['6@file'], wait: '@rule' }) + ['Refunds: a duplicate payment', 'is refunded to your bank', 'account within 5 business', 'days.'].map(function (l, i) { return w4.src(D + 12, 388 + i * 38, DW - 24, 0, l, { on: 6, now: ['6@rule'], wait: '@rule' }); }).join('');
-    s += part(k.xmark(D + 14, 592) + text(D + 38, 600, 'No code opens this file', { c: 'badt' }), KP({ on: 6, now: ['6@opens'], wait: '@no' })) + w4.note(PX + 290, 640, 'Real reply of a small model. PayRiver is made up.', { on: 4, wait: 0 });
+    s += part(k.xmark(D + 14, 592) + text(D + 38, 600, 'No code opens this file', { c: 'badt' }), KP({ on: 6, now: ['6@opens'], wait: '@no' })) + w4.note(PX + 420, 638, 'Real reply of a small model. PayRiver is made up.', { on: 4, wait: 0 });
     return { s: s, go: { 3: function (mv) { k.pulse('m1', mv, [L(3, '@question') + 700]); } } };
   };
 

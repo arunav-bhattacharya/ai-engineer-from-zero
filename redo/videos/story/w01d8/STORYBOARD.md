@@ -23,31 +23,31 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot that knows nothing |  | 40 s |
-| 2 | The bot does not know us |  | 20 s |
-| 3 | One line in the repository |  | 27 s |
-| 4 | A new colleague, no rules |  | 24 s |
-| 5 | A briefing, one page, a form |  | 30 s |
-| 6 | The same in the app |  | 32 s |
-| 7 | Write the briefing |  | 35 s |
-| 8 | Give each rule its reason |  | 32 s |
-| 9 | Everything that the model sees |  | 31 s |
-| 10 | One fact is missing |  | 31 s |
-| 11 | How large is the question? |  | 29 s |
-| 12 | More text can be worse |  | 29 s |
-| 13 | Send only what helps |  | 26 s |
-| 14 | Now your code reads the reply |  | 32 s |
-| 15 | Send a schema with the request |  | 34 s |
-| 16 | A right form, a wrong bill |  | 29 s |
-| 17 | Which part do you need? |  | 33 s |
-| 18 | Dos and don’ts |  | 42 s |
-| 19 | The whole picture, and your turn |  | 30 s |
+| 1 | The bot that knows nothing |  | 43 s |
+| 2 | The bot does not know us |  | 22 s |
+| 3 | One line in the repository |  | 30 s |
+| 4 | A new colleague, no rules |  | 26 s |
+| 5 | A briefing, one page, a form |  | 33 s |
+| 6 | The same in the app |  | 34 s |
+| 7 | Write the briefing |  | 38 s |
+| 8 | Give each rule its reason |  | 35 s |
+| 9 | Everything that the model sees |  | 33 s |
+| 10 | One fact is missing |  | 33 s |
+| 11 | How large is the question? |  | 31 s |
+| 12 | More text can be worse |  | 32 s |
+| 13 | Send only what helps |  | 28 s |
+| 14 | Now your code reads the reply |  | 35 s |
+| 15 | Send a schema with the request |  | 37 s |
+| 16 | A right form, a wrong bill |  | 32 s |
+| 17 | Which part do you need? |  | 36 s |
+| 18 | Dos and don’ts |  | 46 s |
+| 19 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:46.
+Total: about 10:37.
 
 ### 1. The bot that knows nothing
 
-**Picture:** A customer with a phone, and a solid letter box with a small window. Only one short note is in the window. The name, the rules and the fees of the company fly to the slot, hit the closed flap and fall to the floor. Then the flap opens, and they go in.
+**Picture:** A customer, and the support bot as a machine with sockets. Name, Rules and Fees are three plugs in the box Your files. Nobody plugged them in, so the bot shows a question mark. At the word context they go in, and the question mark changes to a tick.
 
 1. A customer asks the support bot of your company: why must I pay a late fee?
 2. An AI model writes the answers, and it asks back: which company do you mean?

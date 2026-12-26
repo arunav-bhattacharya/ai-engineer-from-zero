@@ -22,29 +22,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot invents an answer |  | 40 s |
-| 2 | The bot invents an answer |  | 32 s |
-| 3 | The lawyer does not know the case |  | 26 s |
-| 4 | The assistant prepares the folder |  | 16 s |
-| 5 | The right page on the desk |  | 28 s |
-| 6 | Three words, two programs |  | 36 s |
-| 7 | Cut the documents into chunks |  | 22 s |
-| 8 | Same topic, other words |  | 43 s |
-| 9 | Each chunk gets its numbers |  | 29 s |
-| 10 | Compare the numbers |  | 28 s |
-| 11 | The same steps in real code | Software | 21 s |
-| 12 | The chunks go into the prompt |  | 33 s |
-| 13 | The first run on the laptop |  | 38 s |
-| 14 | A wrong answer, and its repair |  | 41 s |
-| 15 | When to use RAG |  | 43 s |
-| 16 | Dos and don’ts |  | 50 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | The bot invents an answer |  | 43 s |
+| 2 | The bot invents an answer |  | 34 s |
+| 3 | The lawyer does not know the case |  | 28 s |
+| 4 | The assistant prepares the folder |  | 17 s |
+| 5 | The right page on the desk |  | 31 s |
+| 6 | Three words, two programs |  | 39 s |
+| 7 | Cut the documents into chunks |  | 24 s |
+| 8 | Same topic, other words |  | 47 s |
+| 9 | Each chunk gets its numbers |  | 31 s |
+| 10 | Compare the numbers |  | 31 s |
+| 11 | The same steps in real code | Software | 23 s |
+| 12 | The chunks go into the prompt |  | 36 s |
+| 13 | The first run on the laptop |  | 41 s |
+| 14 | A wrong answer, and its repair |  | 44 s |
+| 15 | When to use RAG |  | 46 s |
+| 16 | Dos and don’ts |  | 54 s |
+| 17 | The whole picture, and your turn |  | 39 s |
 
-Total: about 9:21.
+Total: about 10:10.
 
 ### 1. The bot invents an answer
 
-**Picture:** A support bot stands on a cabinet with the documents of the company. It blows up its answer like a balloon: Our team works on it. The balloon bursts, and nothing is in it. The real rule was in the drawer below the bot. Then the page goes up to the bot, with the name RAG and the promise.
+**Picture:** A customer on a train, and a wall with three doors: Our team, Support tab, Documents. The bot promises the first two. They open, and nothing is behind them. Behind the third door stands the right page. With RAG the page goes up to the AI model.
 
 1. A customer writes to your support bot: I was charged twice, when do I get my money back?
 2. An AI model writes the answer at once: our team works on it, look in the support tab.

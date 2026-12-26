@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Page one never arrives |  | 39 s |
-| 2 | Right on the laptop, wrong on the server |  | 27 s |
-| 3 | Twelve of thirty pages arrive |  | 30 s |
-| 4 | Each letter, another clerk |  | 29 s |
-| 5 | What each part means |  | 29 s |
-| 6 | One call is one web request |  | 34 s |
-| 7 | Check the server first |  | 29 s |
-| 8 | The call in Python |  | 30 s |
-| 9 | The reply brings two numbers |  | 29 s |
-| 10 | The model forgets each call |  | 31 s |
-| 11 | Each call has a limit |  | 35 s |
-| 12 | The full job: find the cut |  | 30 s |
-| 13 | The full job: a larger window |  | 29 s |
-| 14 | The full job: a check in the code |  | 36 s |
-| 15 | When to use a local model |  | 29 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | Page one never arrives |  | 42 s |
+| 2 | Right on the laptop, wrong on the server |  | 30 s |
+| 3 | Twelve of thirty pages arrive |  | 33 s |
+| 4 | Each letter, another clerk |  | 31 s |
+| 5 | What each part means |  | 31 s |
+| 6 | One call is one web request |  | 36 s |
+| 7 | Check the server first |  | 31 s |
+| 8 | The call in Python |  | 33 s |
+| 9 | The reply brings two numbers |  | 32 s |
+| 10 | The model forgets each call |  | 34 s |
+| 11 | Each call has a limit |  | 38 s |
+| 12 | The full job: find the cut |  | 32 s |
+| 13 | The full job: a larger window |  | 32 s |
+| 14 | The full job: a check in the code |  | 39 s |
+| 15 | When to use a local model |  | 32 s |
+| 16 | Dos and don’ts |  | 48 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:02.
+Total: about 9:48.
 
 ### 1. Page one never arrives
 
-**Picture:** Jack and a long row of pages that slides into the server. A blade falls and cuts the row. Page one with the answer stays outside, turns to clay and falls over. The reply is wrong. Then the name of the topic.
+**Picture:** Jack, and a server with a low entrance. Thirty pages stand in a pile, and page one with the answer lies on top. The lower pages go in, the upper ones hit the wall, stay outside and turn to clay. Page one falls to the ground, and the answer of the model is wrong.
 
 1. Your script asks an AI model: what does a late payment cost?
 2. It sends thirty pages of rules with the question, and the answer stands on page one.

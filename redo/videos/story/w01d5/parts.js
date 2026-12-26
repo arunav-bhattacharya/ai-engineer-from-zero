@@ -3,21 +3,21 @@
   var k = KIT, P = PRO, Q = P.Q, T = P.T, K = P.K, W = P.W, OAK = P.OAK, box = P.box, face = P.face, r = P.r, n = P.n, HL = P.HL, part = k.part, draw = k.draw, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN;
   var F = 1.25, CX = 390, CY = 408, G = 1.1, LX = 1030, LY = 414;
   var at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; }, dat = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [LX + G * q[0], LY + G * q[1]]; };
-  var DAD = { top: '#6E7F9E', topD: '#5A6A88', hair: '#A9ADB8', pants: '#5B5348', pantsD: '#4A443B' }, NURSE = { top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1, long: 1 }, DOC = { coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' };
+  var DAD = { who: 'Leo', top: '#6E7F9E', topD: '#5A6A88', hair: '#A9ADB8', pants: '#5B5348', pantsD: '#4A443B' }, NURSE = { who: 'Mia', top: '#5F9A93', topD: '#477A74', pants: '#4F8780', pantsD: '#3F716B', hair: '#2B2523', badge: 1, long: 1 }, DOC = { who: 'cu13', coat: 1, steth: 1, top: '#fff', topD: '#C9D1DF', hair: '#5A4A42' };
   var dad = at(-4, 18), nu = at(66, 14), ni = at(-46, -44), dk = dat(-34, 8), AY = 396;
   function bag(x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ') scale(1.15)"><ellipse cx="2" cy="1" rx="17" ry="6" fill="#17233F" fill-opacity=".15" filter="url(#soft2)"/><path d="M-5,-18 q0,-6 5,-6 q5,0 5,6" fill="none" stroke="#36425C" stroke-width="2.2"/><path d="M-14,-17 H14 L12,0 H-12 Z" fill="#5F9A93" stroke="' + HL + '" stroke-opacity=".6" stroke-width="1"/><path d="M-3,-13 h6 M0,-16 v6" stroke="#fff" stroke-width="2.6" transform="translate(0 4)"/></g>'; }
   function seat(x, y, s, who) { return draw('Chair', x + 10 * s, y - 8 * s, s) + draw('Figure', x + 10 * s, y + 6.8 * s, s, Object.assign({ sit: 1, pose: 'phone' }, who)) + draw('Desk', x, y, s); }
   k.pl = {
     at: at, dat: dat, dad: dad, nu: nu, ni: ni, dk: dk, AY: AY, A0: 616, A1: 846, NURSE: NURSE, DOC: DOC, DAD: DAD, bag: bag, seat: seat,
     room: function (o) { return part(draw('LivingRoom', CX, CY, F), Object.assign({ cls: 'keep' }, o)); },
-    father: function (o) { return part(halo(dad[0], dad[1] + 2, 48, 24) + draw('Armchair', dad[0], dad[1], F, { who: DAD, tone: 'navy' }), o); },
+    father: function (o) { return part(draw('Armchair', dad[0], dad[1], F, { tone: 'navy', empty: 1 }) + halo(dad[0] - 40, dad[1] + 24, 34, 16) + draw('Figure', dad[0] - 40, dad[1] + 24, F, Object.assign({ mood: 'sad' }, DAD)), o); },
     nina: function (o) { return part(halo(ni[0], ni[1], 38, 18) + draw('Figure', ni[0], ni[1], F, k.CAST.Nina), o); },
     // the nurse at the side of the chair. f: the pose; without f she is on the phone
     nurse: function (o, f) { return part(halo(nu[0], nu[1], 40, 19) + draw('Figure', nu[0], nu[1], F, Object.assign({ pose: 'phone' }, NURSE, f)), o); },
     bagOn: function (o) { var b = at(84, -14); return part(bag(b[0], b[1]), o); },
     office: function (o) { return part(draw('Clinic', LX, LY, G), Object.assign({ cls: 'keep' }, o)); },
     doctor: function (o) { return part(halo(dk[0] + 2, dk[1], 74, 36) + seat(dk[0], dk[1], G, DOC), o); },
-    cDad: function (t, o, ic) { return part(label(0, 586, t, [dad[0] - 30, dad[1] + 6], { right: 340, from: [306, 566], icon: ic }), o); },
+    cDad: function (t, o, ic) { return part(label(0, 586, t, [dad[0] - 40, dad[1] + 28], { right: 340, from: [306, 566], icon: ic }), o); },
     cNina: function (t, o) { return part(label(0, 586, t, [ni[0], ni[1] + 2], { right: 176, from: [150, 566] }), o); },
     cNurse: function (t, o, ic) { return part(label(0, 586, t, [nu[0] + 2, nu[1] + 4], { left: 460, from: [nu[0] + 2, 566], icon: ic }), o); },
     cDoc: function (t, o, ic) { return part(label(0, 586, t, [dk[0] + 8, dk[1] + 26], { left: 930, from: [dk[0] + 8, 566], icon: ic }), o); },
