@@ -29,6 +29,7 @@
   S[13] = function () {
     var v = k.studio, PA = { x: 748, y: 296, ry: -26, rx: 3 }, PB = { x: 1048, y: 236, ry: -26, rx: 3 }, s = '', T = t.TOK.slice(0, 6), z = 36, gr = function (x, y, m, wt, on) { var q = '', i, j; for (i = 0; i < m; i++) { q += h.txt(x - 12, y + i * z + 25, T[i], { on: on ? on : 0, wait: 0 }, { a: 'end' }); for (j = 0; j < m; j++) q += part('<rect x="' + (x + j * z) + '" y="' + (y + i * z) + '" width="' + (z - 3) + '" height="' + (z - 3) + '" rx="5" fill="' + (j <= i ? '#8DA3C4' : '#F1F3F7') + '"/>', KP(j <= i ? { on: wt(i)[0], wait: wt(i)[1] } : { on: on ? on : 0, wait: 0 })); } return q; };
     s += gr(160, 150, 3, function (i) { return [2, ['@one', '@two', '@three#2'][i]]; }) + h.tag('3 tokens', 190, 412, { on: 0, now: ['1@token', '2@tokens'] }) + h.tag('6 scores', 190, 466, { on: 2, now: ['2@six'], wait: '@six' });
+    s += h.txt(330, 188, 'One score for each pair:', { on: 1, off: '2@then', wait: '@compares' }, B) + h.txt(330, 226, 'with each token before it', { on: 1, off: '2@then', wait: '@before' }) + h.txt(330, 262, 'and with itself', { on: 1, off: '2@then', wait: '@itself' });
     s += gr(396, 150, 6, function (i) { return [3, L(3, '@tokens', 0) + i * 160]; }, 3) + h.tag('6 tokens', 480, 412, { on: 3, now: ['3@tokens'], wait: 0 }) + h.tag('21 scores', 480, 466, { on: 3, now: ['3@twenty'], wait: '@twenty' });
     s += part('<path class="rule" d="M650,120 V590"/>', KP({ on: 4, wait: 0 })) + v.scene(v.shade('g3u', 150, 30, .16) + k.disc3('g3a', 58, { n: 14 }), { on: 4, wait: 0 }, 'g3c', [2600, '58% 40%']) + h.ltag('1,000 tokens', 690, 412, { on: 4, now: ['4@tokens'], wait: '@thousand' }) + h.ltag('About 500,000', 690, 466, { on: 4, now: ['4@half'], wait: '@half' });
     s += v.scene(v.shade('g3v', 270, 44, .16) + k.disc3('g3b', 118, { n: 28 }), { on: 5, wait: 0 }, 'g3d', [2600, '80% 36%']) + h.ltag('2,000 tokens', 930, 412, { on: 5, now: ['5@tokens'], wait: '@two' }) + h.ltag('About 2 million', 930, 466, { on: 5, now: ['5@million'], wait: '@million' });
@@ -80,7 +81,8 @@
 
   // step 16: three places, and when not
   S[16] = function () {
-    var s = d.ask([
+    var pre = ['The log', 'The code of the prompt', 'The memory of your computer'].map(function (q, i) { return h.txt(152, 167 + i * 122, q, { on: 1, off: i + 2, wait: L(1, '@meet', 0) + i * 260 }, { c: 'k' }); }).join('');
+    var s = pre + d.ask([
       ['The log', 'The answer starts late', 'so', 'Count the tokens', 'How long is the prompt?', 2, 2, '@late', '@look', '@prompt', NAVY],
       ['The code of the prompt', 'It joins many parts', 'so', 'Ask: does it help?', 'For each part, with this question', 3, 3, '@builds', '@does', '@question', NAVY],
       ['The memory of your computer', 'Only with a local model', 'so', 'Look at the memory', 'A long text fills the store', 4, 4, '@computer', '@long', '@fills', NAVY]], { y: 112, h: 122, w: 480 });

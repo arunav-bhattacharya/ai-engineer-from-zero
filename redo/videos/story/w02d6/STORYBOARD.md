@@ -22,30 +22,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A name from a long list |  | 39 s |
-| 2 | One empty line |  | 23 s |
-| 3 | A feeling is not a test |  | 28 s |
-| 4 | Four people for one job |  | 22 s |
-| 5 | The same case for each person |  | 22 s |
-| 6 | The same way to a model |  | 27 s |
-| 7 | Pass or fail |  | 43 s |
-| 8 | Why not take a public score? |  | 44 s |
-| 9 | The full job: write the test |  | 36 s |
-| 10 | Run it, and read the wrong answers |  | 33 s |
-| 11 | The fault was in the prompt |  | 26 s |
-| 12 | New messages, the same test |  | 32 s |
-| 13 | Write the choice in the code |  | 34 s |
-| 14 | What does a paid model cost? |  | 38 s |
-| 15 | The model thinks, and you pay |  | 37 s |
-| 16 | When do you test again? |  | 28 s |
-| 17 | Dos and don’ts |  | 48 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | A name from a long list |  | 43 s |
+| 2 | One empty line |  | 25 s |
+| 3 | A feeling is not a test |  | 30 s |
+| 4 | Four people for one job |  | 23 s |
+| 5 | The same case for each person |  | 23 s |
+| 6 | The same way to a model |  | 29 s |
+| 7 | Pass or fail |  | 47 s |
+| 8 | Why not take a public score? |  | 48 s |
+| 9 | The full job: write the test |  | 39 s |
+| 10 | Run it, and read the wrong answers |  | 36 s |
+| 11 | The fault was in the prompt |  | 28 s |
+| 12 | New messages, the same test |  | 35 s |
+| 13 | Write the choice in the code |  | 37 s |
+| 14 | What does a paid model cost? |  | 41 s |
+| 15 | The model thinks, and you pay |  | 40 s |
+| 16 | When do you test again? |  | 31 s |
+| 17 | Dos and don’ts |  | 53 s |
+| 18 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:51.
+Total: about 10:42.
 
 ### 1. A name from a long list
 
-**Picture:** Leo and a reel with the names of models. It stops at the small one, and the reply is wrong. It stops at the largest one, and the bill grows. Then the name of the topic.
+**Picture:** Leo at his desk, the window with the test of his bot, and behind the scene a list of six models with their prices. A frame jumps through the list: the small model sends a message to the wrong team, the largest one costs forty times as much. Then the name of the topic, and the frame stands at the cheapest model that is good enough.
 
 1. Each bot needs an AI model, and for his last bot, Leo took a name from a long list.
 2. First he took a small one, because it costs almost nothing.

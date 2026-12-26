@@ -7,6 +7,7 @@
     var s = '', X = 250, w = 440, R = 726, rw = 460, i;
     s += h.who('Grace', 158, 470, 1.6, { on: 0, now: ['1@grace', '3@grace'] });
     s += h.phone(X + 60, 104, 330, { on: 0, now: ['1@assistant'] }, { h: 400, name: 'Assistant' }) + h.chat(X + 60, 104, 330, [{ me: 1, t: ['The card was declined', 'because it had expired.', 'What can I do now?'], o: { on: 2, now: ['2@customer'], wait: '@card' } }, { t: ['You must add a valid', 'US bank account ...'], o: { on: 3, now: ['3@answer'], wait: '@answer' } }]);
+    s += h.txt(X + 225, 250, 'A chat about bills', { on: 1, off: 2, wait: '@pays' }, { a: 'middle', c: 'k' });
     s += h.note(X + 60, 572, 'Runs on her laptop: qwen3.5:4b', { on: 1, wait: '@model' });
     s += h.tag('First word: after almost 3 seconds', X + 225, 526, { on: 3, now: ['3@late'], wait: '@late' });
     s += h.paper(R, 112, rw, 372, 'The prompt', NAVY, { on: 3, now: ['3@prompt'], wait: '@prompt' });
@@ -121,6 +122,7 @@
   S[10] = function () {
     var s = '', X = { t: 124, s: 262, a: 372, b: 552 }, Y = function (i) { return 222 + i * 58; }, hl = [['3@card', '4@card'], [], ['3@declined'], [], []], mx = 960;
     s += part('<rect class="sheet" x="96" y="112" width="650" height="382" rx="12"/><path class="rule" d="M116,168 H726"/>' + text(X.t, 150, 'Token', B) + text(X.s, 150, 'Share', B), { on: 0, cls: 'keep' }) + part(text(X.a, 150, 'Thing', B), { on: 2, cls: 'keep', wait: '@thing' }) + part(text(X.b, 150, 'Action', B), { on: 2, cls: 'keep', wait: '@action' });
+    s += part('<rect class="hl" x="248" y="190" width="106" height="296" rx="8"/>', { on: 0, now: ['1@shares'], cls: 'keep' });
     s += t.ROW.map(function (r, i) { return part('<rect class="hl" x="108" y="' + (Y(i) - 26) + '" width="626" height="52" rx="8"/>' + text(X.t, Y(i) + 8.2, r[0], { s: r[0] === 'it' ? bold : '' }) + text(X.s, Y(i) + 8.2, r[3].toFixed(1) + '%'), { on: 0, now: hl[i], cls: 'keep' }) + part(bar(X.a, Y(i), 90, r[4][0], '#5E9698') + text(X.a + 102, Y(i) + 8.2, r[4][0].toFixed(1)), { on: 2, cls: 'keep', wait: L(2, '@thing', 0) + i * 80 }) + part(bar(X.b, Y(i), 90, r[4][1], '#C07F6E') + text(X.b + 102, Y(i) + 8.2, r[4][1].toFixed(1)), { on: 2, cls: 'keep', wait: L(2, '@action', 0) + i * 80 }); }).join('');
     s += part(arrow('M762,222 H834', [846, 222], NAVY), { on: 4, cls: 'draw keep', wait: 0 }) + part(k.paper(858, 112, 330, 218, 'The mix', NAVY), { on: 4, cls: 'keep', wait: 0 });
     s += part('<rect class="hl" x="870" y="192" width="306" height="52" rx="8"/>' + text(884, 226.2, 'Thing') + bar(976, 218, 120, .57, '#5E9698') + text(1110, 226.2, '0.57', { s: bold }), { on: 4, now: ['4@thing', '6@thing'], cls: 'keep', wait: '@mix' }) + part(text(884, 284.2, 'Action') + bar(976, 276, 120, .18, '#C07F6E') + text(1110, 284.2, '0.18', { s: bold }), { on: 4, cls: 'keep', wait: '@mix' });

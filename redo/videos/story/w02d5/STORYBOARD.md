@@ -21,30 +21,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first word comes too late |  | 41 s |
-| 2 | Three seconds before the first word |  | 35 s |
-| 3 | One word, two meanings |  | 34 s |
-| 4 | Grace asks at a party |  | 32 s |
-| 5 | A token does the same | Flat | 27 s |
-| 6 | A lookup from your own code |  | 34 s |
-| 7 | Query, key and value |  | 28 s |
-| 8 | One score for each token | Flat | 33 s |
-| 9 | Scores become shares | Flat | 23 s |
-| 10 | The shares make the mix | Flat | 29 s |
-| 11 | Only the tokens before it |  | 27 s |
-| 12 | Many rounds side by side | Flat | 26 s |
-| 13 | Twice the text, four times the work |  | 30 s |
-| 14 | Read all, then write one by one |  | 37 s |
-| 15 | Grace sends less text |  | 37 s |
-| 16 | Where you meet attention |  | 35 s |
-| 17 | Dos and don’ts |  | 36 s |
-| 18 | The whole picture |  | 31 s |
+| 1 | The first word comes too late |  | 45 s |
+| 2 | Three seconds before the first word |  | 38 s |
+| 3 | One word, two meanings |  | 37 s |
+| 4 | Grace asks at a party |  | 35 s |
+| 5 | A token does the same | Flat | 30 s |
+| 6 | A lookup from your own code |  | 37 s |
+| 7 | Query, key and value |  | 31 s |
+| 8 | One score for each token | Flat | 36 s |
+| 9 | Scores become shares | Flat | 25 s |
+| 10 | The shares make the mix | Flat | 32 s |
+| 11 | Only the tokens before it |  | 29 s |
+| 12 | Many rounds side by side | Flat | 28 s |
+| 13 | Twice the text, four times the work |  | 33 s |
+| 14 | Read all, then write one by one |  | 41 s |
+| 15 | Grace sends less text |  | 40 s |
+| 16 | Where you meet attention |  | 38 s |
+| 17 | Dos and don’ts |  | 39 s |
+| 18 | The whole picture |  | 33 s |
 
-Total: about 9:34.
+Total: about 10:24.
 
 ### 1. The first word comes too late
 
-**Picture:** A customer with a phone, a reply that does not come, and a large clock. Nine help pages fly into the clock and become words. Each word draws a line to each word before it, until a thick web fills the clock.
+**Picture:** A customer on a balcony, and a shelf with the name AI model. The words of the question stand on it, and the answer comes late. Nine help pages fall on the shelf and become words, and each word sends an arc back to each word before it, until the arcs are a clay hill. Then the name of the topic: the last word looks back and takes most from three words, and the words that do not help go away.
 
 1. A customer asks your support app one short question: my card expired. What can I do now?
 2. An AI model must answer, but nothing comes. One second. Two seconds. Almost three seconds.

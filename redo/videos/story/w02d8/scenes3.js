@@ -39,8 +39,8 @@
     function rest(n) { v.move('gdw', false, [[0, P]]); v.move('gds', false, [[0, { x: P.x, y: P.y + 92, z: -160 }]]); v.move('gdq', false, [[0, Q]]); v.move('gdv', false, [[0, n === 2 || n === 3 ? D : GONE]]); v.move('gdd', false, [[0, n > 3 ? D : GONE]]); }
     return { s: s, dy: 2, go: {
       0: function () { rest(0); }, 1: function (mv) { rest(1); sway('gdcam', mv); lift('gdq', mv, Q, L(1, '@line', 0)); },
-      2: function (mv) { rest(2); v.move('gdv', mv, v.drop(D, L(2, '@writes', 100))); }, 3: function () { rest(3); },
-      4: function (mv) { rest(4); var a = L(4, '@docs', 500); v.move('gdv', mv, mv ? [[0, D], [a, D, v.IO], [a + 420, Object.assign({}, D, { y: D.y - 150, x: D.x - 60, o: 0 })]] : [[0, GONE]]); v.move('gdd', mv, v.drop(D, a + 420)); },
+      2: function (mv) { rest(2); v.move('gdv', mv, v.drop(D, L(2, '@writes', 100), 620, 40)); }, 3: function () { rest(3); },
+      4: function (mv) { rest(4); var a = L(4, '@docs', 500); v.move('gdv', mv, mv ? [[0, D], [a, D, v.IO], [a + 420, Object.assign({}, D, { y: D.y - 40, x: D.x - 60, o: 0 })]] : [[0, GONE]]); v.move('gdd', mv, v.drop(D, a + 420, 620, 40)); },
       5: function (mv) { rest(5); v.glow('gdwr', mv, L(5, '@twenty', 0), 1500); }, 6: function (mv) { rest(6); lift('gdd', mv, D, L(6, '@text', 200)); }
     } };
   };
@@ -55,8 +55,8 @@
     s += t.ar('M694,412 C980,412 1096,400 1096,300', [1096, 288], { on: 5, now: ['5@prompt'], wait: '@prompt' }, NAVY, { a: -90 }) + t.txt(760, 458, 'Read now, for this chat only', { on: 5, wait: '@prompt' });
     s += part('<rect x="96" y="516" width="1088" height="114" rx="12" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.4"/>' + text(122, 556, 'Your turn', B), KP({ on: 6, wait: 0 })) + k.num(286, 548, 1, { on: 6, wait: '@open' }) + t.txt(314, 556, 'Find a library in your lock file that changed this year', { on: 6, now: [], wait: '@find' }) + k.num(286, 600, 2, { on: 7, wait: 0 }) + t.txt(314, 608, 'Ask for a line with it, and compare it with the docs', { on: 7, wait: '@compare' });
     function rest(n) { ST.forEach(function (q, i) { v.move('gh' + q[0], false, [[0, n > i + (i ? 1 : 1) || n > 2 ? sp(q) : GONE]]); }); if (n === 2) v.move('gha', false, [[0, sp(ST[0])]]); v.move('ghw', false, [[0, P]]); v.move('ghs', false, [[0, { x: P.x, y: P.y + H / 2 + 34, z: -160 }]]); v.move('ghq', false, [[0, Q]]); v.move('ghd', false, [[0, n > 4 ? D : GONE]]); }
-    var go = { 0: function () { rest(0); }, 1: function (mv) { rest(1); sway('ghcam', mv); lift('ghq', mv, Q, 900); }, 2: function (mv) { rest(2); v.move('gha', mv, v.drop(sp(ST[0]), L(2, '@reads', 200))); },
-      3: function (mv) { rest(3); v.move('ghb', mv, v.drop(sp(ST[1]), L(3, '@answers', 200))); v.move('ghc', mv, v.drop(sp(ST[2]), L(3, '@rewards', 200))); }, 4: function () { rest(4); },
+    var go = { 0: function () { rest(0); }, 1: function (mv) { rest(1); sway('ghcam', mv); lift('ghq', mv, Q, 900); }, 2: function (mv) { rest(2); v.move('gha', mv, v.drop(sp(ST[0]), L(2, '@reads', 200), 620, 36)); },
+      3: function (mv) { rest(3); v.move('ghb', mv, v.drop(sp(ST[1]), L(3, '@answers', 200), 620, 36)); v.move('ghc', mv, v.drop(sp(ST[2]), L(3, '@rewards', 200), 620, 36)); }, 4: function () { rest(4); },
       5: function (mv) { rest(5); v.move('ghd', mv, v.drop(D, L(5, '@bring', 100))); k.pulse('m17', mv, [L(5, '@bring') + 900]); } };
     [6, 7].forEach(function (n) { go[n] = function () { rest(n); }; });
     return { s: s, dy: 6, go: go };

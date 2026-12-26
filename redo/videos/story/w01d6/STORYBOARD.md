@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two good answers, then a wrong one |  | 40 s |
-| 2 | One new line in a pull request |  | 32 s |
-| 3 | One ball goes in |  | 22 s |
-| 4 | The same marks, three throws each |  | 22 s |
-| 5 | A test with the same four parts |  | 32 s |
-| 6 | One question with its rule |  | 38 s |
-| 7 | Do not compare the full sentence |  | 29 s |
-| 8 | Ask each question three times |  | 39 s |
-| 9 | Did this question pass? |  | 33 s |
-| 10 | More tries, two different lines |  | 29 s |
-| 11 | The full job: a red check |  | 38 s |
-| 12 | The full job: read each wrong reply |  | 30 s |
-| 13 | The full job: repair, and run it again |  | 28 s |
-| 14 | Which grader for which question? |  | 41 s |
-| 15 | When do you need an eval? |  | 27 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | Two good answers, then a wrong one |  | 43 s |
+| 2 | One new line in a pull request |  | 35 s |
+| 3 | One ball goes in |  | 24 s |
+| 4 | The same marks, three throws each |  | 23 s |
+| 5 | A test with the same four parts |  | 34 s |
+| 6 | One question with its rule |  | 42 s |
+| 7 | Do not compare the full sentence |  | 32 s |
+| 8 | Ask each question three times |  | 42 s |
+| 9 | Did this question pass? |  | 36 s |
+| 10 | More tries, two different lines |  | 32 s |
+| 11 | The full job: a red check |  | 41 s |
+| 12 | The full job: read each wrong reply |  | 33 s |
+| 13 | The full job: repair, and run it again |  | 30 s |
+| 14 | Which grader for which question? |  | 45 s |
+| 15 | When do you need an eval? |  | 30 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 39 s |
 
-Total: about 9:11.
+Total: about 9:58.
 
 ### 1. Two good answers, then a wrong one
 
-**Picture:** A large wheel with eight questions. It stops at two tested questions: right. Then a customer asks, it stops at the question about students: wrong. Then the name of the topic.
+**Picture:** A student at his desk in the night, the phone with the chat bot, and behind the scene a ladder: each rung is one question. Two rungs hold, the third one breaks, and the ball falls to the floor. At the title, the eval tries all the rungs: 3 of 5 are right, so the change does not go live.
 
 1. An AI model writes the answers of your chat bot, and you add one line to its instructions.
 2. You try two questions, and both answers are right, so the change goes live.

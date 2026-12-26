@@ -22,7 +22,7 @@
   var C2 = k.c2 = {
     F: F, at: at, g0: g0, t0: t0, e0: e0, GUEST: GUEST, OTHER: OTHER, B: B, board: board, chalk: chalk, WAY: WAY, DN: DN, LIST: ['soup', 'pasta', 'salad', 'pie'],
     room: function (o) { return part(draw('Cafe', CX, CY, F), Object.assign({ cls: 'keep' }, o)); },
-    guest: function (o, pose) { return part(halo(g0[0] + 16 * F, g0[1] + 2, 64, 29) + draw('Seated', g0[0], g0[1], F, { who: Object.assign({ pose: pose || 'type' }, GUEST) }) + draw('CafeTable', t0[0], t0[1], F), o); },
+    guest: function (o, pose) { return part(halo(g0[0] + 16 * F, g0[1] + 2, 64, 29) + draw('Figure', g0[0] + 4, g0[1] - 2, F, Object.assign(pose ? { pose: pose } : {}, GUEST)) + draw('CafeTable', t0[0], t0[1], F), o); },
     dish: function (name, o, id) { return part((id ? '<g id="' + id + '">' : '') + draw('Dish', t0[0] - 1, t0[1] - 28 * F, F, { dish: name, steam: name === 'soup' || name === 'pie' }) + (id ? '</g>' : ''), Object.assign({ cls: 'keep plain' }, o)); },
     cGuest: function (o, t) { return part(label(0, 606, t || 'Guest', [g0[0] + 12, g0[1] + 4], { left: 270, from: [300, 586] }), o); },
     emma: function (o, pose, dish) { return part(halo(e0[0], e0[1], 40, 19) + draw('Figure', e0[0], e0[1], F, Object.assign({ pose: pose || 'stand' }, k.CAST.Emma)) + (dish ? draw('Dish', e0[0] + 23 * F, e0[1] - 51 * F, F * .9, { dish: dish, steam: 1 }) : ''), o); },

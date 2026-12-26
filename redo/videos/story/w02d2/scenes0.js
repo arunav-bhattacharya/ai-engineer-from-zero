@@ -1,58 +1,39 @@
-/* Step 1, the opening, in the studio look: a thick wheel with words. On the first day it stops at "Start", and Emma likes the line. On the next day it stops at "Fresh": another line, the piece turns to clay, and the test is red.
-   Then the name of the topic, and what the temperature does to the pieces of the wheel. */
+/* Step 1, the opening in three parts: Emma at her desk, the window with the menu app, and behind the scene the wheel of the model. Yesterday it stopped at "Start", today it stops at "Fresh": the same question, another line, and the test fails.
+   At the title the wheel turns again. Then a slider comes, the temperature: at "High" the unlikely words get larger pieces.
+   The pieces are the measured chances of qwen3.5:4b: 37, 20, 14 and 7 percent, and 22 for all other words. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, R = 226, D = 92;
-  var A0 = { x: 1010, y: 306, z: -160, ry: -62, rx: 3 }, A = { x: 984, y: 306, ry: -34, rx: 3, s: .96 }, C = { x: 976, y: 306, ry: -32, rx: 3, s: 1 }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var a = function (x, y, w, h, more, s) { return '<div class="a" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + more + '">' + (s || '') + '</div>'; };
-  var COL = [['#5B91E6', '#fff', 32], ['#8FB3EC', '#fff', 29], ['#CFDEF7', '#1B2438', 28], ['#FFFFFF', '#1B2438', 25], ['#E6EDF9', '#1B2438', 28]], WORD = ['Start', 'Fresh', 'Today', 'Warm', 'Others'], DAY = [37, 20, 14, 7, 22], LOW = [92, 8, 0, 0, 0], HIGH = [19, 17, 16, 15, 33];
+  var k = KIT, S = k.S, t = k.studio, L = k.when, INK = '#24345A', R = 146, NO = { o: 0 }, sc;
+  var WORD = ['Start', 'Fresh', 'Today', 'Warm', 'Others'], COL = [['#2E5FB4', '#fff', 30], ['#C6D9F6', '#17233F', 27], ['#DCE5F2', '#17233F', 24], ['#FFFFFF', '#17233F', 20.5], ['#F3F6FB', '#17233F', 24]], DAY = [37, 20, 14, 7, 22], HIGH = [19, 17, 16, 15, 33], MID = [];
+  DAY.reduce(function (g, p) { MID.push((g + p / 2) * 3.6); return g + p; }, 0);
   var pt = function (g, r) { g = (g - 90) * Math.PI / 180; return (r * Math.cos(g)).toFixed(1) + ',' + (r * Math.sin(g)).toFixed(1); };
-  var pie = function (g0, g1, c) { return '<path d="M0,0 L' + pt(g0, R - 10) + ' A' + (R - 10) + ',' + (R - 10) + ' 0 ' + (g1 - g0 > 180 ? 1 : 0) + ' 1 ' + pt(g1, R - 10) + ' Z" fill="' + c + '" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'; };
-  var word = function (g, s, z, c, pct) { return '<g transform="rotate(' + g + ')"><text class="sign" text-anchor="middle" y="' + (-R + 66) + '" style="font-size:' + z + 'px;font-weight:700;fill:' + c + '">' + s + '</text>' + (pct ? '<text class="sign" text-anchor="middle" y="' + (-R + 97) + '" style="font-size:26px;font-weight:600;fill:' + c + '">' + pct + '%</text>' : '') + '</g>'; };
-  var MID = []; (function () { var g = 0; DAY.forEach(function (p) { MID.push(g + p * 1.8); g += p * 3.6; }); })();
+  var pie = function (a, b, c) { return '<path d="M0,0 L' + pt(a, R) + ' A' + R + ',' + R + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + pt(b, R) + ' Z" fill="' + c + '" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/>'; };
   // the words turn with the wheel, so they have the class "sign": they are a part of the picture
-  // one face of the wheel: its pieces p (they make 100). off: the turn that keeps the middle of "Fresh" at its place
-  var face = function (id, p, pct) { var g = 0, m = p[0] * 3.6 + p[1] * 1.8, d = MID[1] - m, s = ''; p.forEach(function (v, i) { if (!v) return; var h = g + v * 3.6; s += pie(g + d, h + d, COL[i][0]) + word((g + h) / 2 + d, WORD[i], COL[i][2], COL[i][1], pct && i < 3 ? v : 0); g = h; }); return '<div class="a" id="' + id + '" style="left:0;top:0"><svg class="a" style="left:' + -R + 'px;top:' + -R + 'px;overflow:visible" width="' + 2 * R + '" height="' + 2 * R + '" viewBox="' + [-R, -R, 2 * R, 2 * R].join(' ') + '">' + s + '</svg></div>'; };
-  function body() {
-    var s = '', i, disc = function (r, z, bg, more) { return a(-r, -r, 2 * r, 2 * r, 'border-radius:50%;background:' + bg + ';transform:translateZ(' + z + 'px);' + (more || '')); };
-    for (i = D - 10; i > 12; i -= 4) s += a(-86, R - 46, 172, 92, 'border-radius:30px;background:' + (i > D - 16 ? '#AFC1E0' : '#D3DFF1') + ';transform:translateZ(' + -i + 'px)');
-    s += a(-86, R - 46, 172, 92, 'border-radius:30px;background:linear-gradient(160deg,#FFFFFF,#E6EDF8);box-shadow:inset 0 0 0 1.8px rgba(130,155,202,.72);transform:translateZ(-10px)');
-    for (i = D; i > 0; i -= 2) s += disc(R + 8, -i, i > D - 5 ? '#AFC1E0' : '#D3DFF1');
-    s += disc(R + 8, 0, 'linear-gradient(150deg,#FFFFFF 0%,#FBFCFF 48%,#E3EBF8 100%)', 'box-shadow:inset 0 0 0 1.8px rgba(130,155,202,.72)');
-    s += '<div class="a" style="left:0;top:0;transform:translateZ(2px)"><div class="a" id="c1z" style="left:0;top:0">' + face('c1f', DAY, 1) + '<div class="a" id="c1y" style="left:0;top:0"><svg class="a" style="left:' + -R + 'px;top:' + -R + 'px;overflow:visible" width="' + 2 * R + '" height="' + 2 * R + '" viewBox="' + [-R, -R, 2 * R, 2 * R].join(' ') + '">' + pie(DAY[0] * 3.6, (DAY[0] + DAY[1]) * 3.6, '#CF6D57') + word(MID[1], 'Fresh', 29, '#fff', 20) + '</svg></div>' + face('c1l', LOW) + face('c1h', HIGH) + '</div></div>';
-    for (i = 4; i < 22; i += 2) s += disc(30, i, '#AFC1E0'); s += disc(30, 22, 'linear-gradient(150deg,#FFFFFF,#DFE8F6)');
-    // the pointer: a solid blue drop at the top
-    for (i = 6; i < 26; i += 2) s += '<svg class="a" style="left:-24px;top:' + (-R - 26) + 'px;transform:translateZ(' + i + 'px)" width="48" height="64"><path d="M8 2h32q8 0 5 8L29 56q-5 9-10 0L3 10Q0 2 8 2z" fill="#22417E"/></svg>';
-    return s + '<svg class="a" style="left:-24px;top:' + (-R - 26) + 'px;transform:translateZ(26px)" width="48" height="64"><path d="M8 2h32q8 0 5 8L29 56q-5 9-10 0L3 10Q0 2 8 2z" fill="#2F5CB0"/></svg>';
-  }
+  var say = function (g, s, z, c, y, b) { return '<g transform="rotate(' + g.toFixed(1) + ')"><text class="sign" text-anchor="middle" y="' + (y - R) + '" style="font-family:inherit;font-size:calc(var(--hk)*' + z + 'px);font-weight:var(--h' + (b || 0) + ');fill:' + c + '">' + s + '</text></g>'; };
+  // one face of the wheel: its pieces p (they make 100). The middle of "Fresh" is at the same place in each face, so a change of the face never moves the pointer to another word
+  var face = function (T, id, p, pct) { var g = MID[1] - (p[0] + p[1] / 2) * 3.6, a = '', b = '', n = ''; p.forEach(function (v, i) { var h = g + v * 3.6, m = (g + h) / 2; a += pie(g, h, COL[i][0]); b += say(m, WORD[i], COL[i][2], COL[i][1], i === 3 ? 28 : 38, 1); if (pct && i < 3) n += say(m, v + '%', 21, COL[i][1], 64); if (pct && i === 1) a += '<g id="' + T.id(id + 'c') + '">' + pie(g, h, '#F6D5CB') + '</g>'; g = h; }); return '<g id="' + T.id(id) + '">' + a + b + '<g id="' + T.id(id + 'n') + '">' + n + '</g></g>'; };
+  var KX = 128, panel = function (B, T) {
+    var x = B.x + 30, w = B.w - 60, y = B.y + 126, cx = x + w / 2, cy = y + 28 + R, V = y + 340;
+    return T.top('h1', '', 'The next word') + T.top('h2', '', 'Chance decides') + T.top('h3', '', 'The temperature')
+      + T.svg('<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + 9) + '" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>')
+      + '<div class="a" id="' + T.id('z') + '" style="left:' + (cx - R) + 'px;top:' + (cy - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px"><svg class="a" style="left:0;top:0;overflow:visible" width="' + 2 * R + '" height="' + 2 * R + '" viewBox="' + [-R, -R, 2 * R, 2 * R].join(' ') + '">' + face(T, 'f', DAY, 1) + face(T, 'g', HIGH) + '</svg></div>'
+      + T.svg('<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + INK + '"/><path d="M' + (cx - 14) + ' ' + (cy - R - 26) + 'h28L' + cx + ' ' + (cy - R + 10) + 'Z" fill="' + INK + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>')
+      + T.bar('d1', x, V, w, 64, 'Yesterday', { fill: '#DCE5F2', right: 'Start', rz: 25, rb: 2 }) + T.g('d2', T.bar('d2b', x, V + 76, w, 64, '', { fill: '#DCE5F2' }) + '<div class="a" id="' + T.id('d2c') + '" style="inset:0">' + T.bar('d2d', x, V + 76, w, 64, '', { fill: '#F6D5CB' }) + T.row(x + w - 138, V + 76, 64, 'Fresh', 25, { b: 2, c: T.CLAY, w: 120, al: 'right' }) + '</div>' + T.row(x + 18, V + 76, 64, 'Today', 22))
+      + T.g('sl', T.svg(T.box(x, V + 6, w, 126, 14, '#F3F6FB', 1.3) + T.box(cx - KX / 2 - 26, V + 42, KX + 52, 12, 6, '#C6D9F6', 1.1)) + T.row(x + 18, V + 72, 44, 'Low', 25, { b: 1 }) + T.row(x + w - 118, V + 72, 44, 'High', 25, { b: 1, w: 100, al: 'right' })) + T.g('kn', T.svg('<circle cx="' + (cx - KX / 2) + '" cy="' + (V + 48) + '" r="19" fill="' + T.BLUE + '" stroke="#fff" stroke-width="3"/>'));
+  };
+  sc = k.scr({ id: 'c1', pair: 'emma-office', clean: 1, title: 'Menu app', tag: 'Emma, developer', sad: [3, '@red'], three: [0], off: [5, '@next'], ray: [1, '@your'], x: 408, wide: 300, panelWidth: 340, shift: { x: 64 }, panel: panel,
+    chat: [{ me: ['One line about', 'tomato soup'], on: [1, '@asks'] }, { from: 'Yesterday', it: ['Start your day', 'with our fresh', 'tomato soup.'], think: [1, '@one'], on: [1, '@like'] }, { from: 'Today', it: ['Fresh roasted', 'tomato soup ...'], think: [2, '@asks'], on: [2, '@different'] }, { ok: 'No code change', on: [3, '@nothing'] }, { bad: 'Test failed', on: [3, '@red'] }] });
+  sc.play('h1', {}, [[4, '@spins', NO, 200, 100]]); sc.play('h2', NO, [[4, '@spins', { o: 1 }, 300, -150], [6, '@temperature', NO, 200, 200]]); sc.play('h3', NO, [[6, '@temperature', { o: 1 }, 300]]);
+  sc.play('d1', { in: 1 }, [[1, '@like', {}, 320, -100], [6, '@setting', NO, 240]]); sc.play('d2', { in: 1 }, [[2, '@next', {}, 320], [6, '@setting', NO, 240]]); sc.fade('d2c', 0, [[2, '@different', 1, 320, -250]]);
+  sc.play('sl', { in: 1 }, [[6, '@temperature', {}, 320, 250]]); sc.play('kn', NO, [[6, '@temperature', { o: 1 }, 300], [6, '@unlikely', { x: KX }, 700, 300]]);
+  sc.fade('fc', 0, [[2, '@different', 1, 320, -250], [4, '@this', 0, 300]]); sc.fade('fn', 0, [[4, '@likely', 1, 320], [6, '@one', 0, 240]]); sc.fade('f', 1, [[6, '@unlikely', 0, 360, -300]]); sc.fade('g', 0, [[6, '@unlikely', 1, 360, -200]]);
+  // the turns of the wheel in degrees: [sentence, from, to, start, end]
+  var G0 = 24, G1 = 1080 - MID[0], G2 = 1800 - MID[1], G4 = 2520 - MID[0], G5 = 3240 - MID[1], TURN = [0, [G0, G1, '@asks', '@like', 0], [G1, G2, '@asks', '@different', 0], 0, [G2, G4, '@spins', '', 1900], [G4, G5, '@chance', '', 2000], 0, [G5, G5 + 360, '@wheel', '', 2000]];
+  var turn = function (j, mv) {
+    var e = document.getElementById('c1hz'), q = TURN[j], now = G0, i; for (i = 1; i <= j; i++) if (TURN[i]) now = TURN[i][1]; e.style.transform = 'rotate(' + now + 'deg)';
+    if (mv && q) { var a = L(j, q[2], j === 5 ? 1000 : 150), ms = q[4] || L(j, q[3], 100) - a; e.animate([{ transform: 'rotate(' + q[0] + 'deg)' }, { transform: 'rotate(' + q[1] + 'deg)' }], { duration: ms * k.RATE, delay: a * k.RATE, fill: 'backwards', easing: 'cubic-bezier(.3,.25,.15,1)' }); }
+  };
   S[1] = function () {
-    var s = t.light(), EMMA = Object.assign({ pose: 'stand' }, k.CAST.Emma);
-    s += t.person('c1p', EMMA, { on: 0, off: 5 }, HERE) + t.person('c1q', Object.assign({}, EMMA, { mood: 'sad' }), { on: 3, off: 5, wait: '@red' }, HERE);
-    s += t.tag(84, 604, 'Emma', 'developer', { on: 1, off: 5, wait: '@app' });
-    s += t.scene(t.shade('c1g', 460, 80, .14) + '<div class="a d3" id="c1w" style="left:0;top:0">' + body() + '</div>', { on: 0 }, 'c1c');
-    s += t.says(326, 50, ['One line about', 'tomato soup'], { on: 1, off: 5, wait: '@asks' }, { size: 30, tail: 40 });
-    s += t.sheet(394, 196, 344, 154, 'Yesterday', { on: 1, off: 5, wait: '@line' }) + t.typing('c1d', 426, 282, { on: 1, off: '1@like', wait: '@line+200' }) + t.words(425, 264, 28, ['Start your day with our', 'fresh tomato soup.'], { on: 1, off: 5, wait: '@like' }) + t.sure(674, 204, { on: 1, off: 5, wait: '@answer' });
-    s += t.sheet(394, 370, 344, 154, 'Today', { on: 2, off: 5, wait: '@asks' }) + t.typing('c1e', 426, 456, { on: 2, off: '2@different', wait: '@asks+200' }) + t.words(425, 438, 28, ['Fresh roasted', 'tomato soup ...'], { on: 2, off: 5, wait: '@different' });
-    s += t.stamp(512, 352, 'Test failed', { on: 3, off: 5, wait: '@red' }) + t.log(440, 548, 'git diff: 0 lines', { on: 3, off: 5, wait: '@nothing' });
-    s += t.name(84, 92, ['Next-token', 'prediction'], ['A model picks one word after the other,', 'and chance decides'], { on: 5, wait: '@next' }, '@picks', 108);
-    s += t.note(C.x + 8, 604, 'Low temperature: less luck', { on: 6, off: '6@unlikely', wait: '@temperature' }) + t.note(C.x + 8, 604, 'High temperature: more luck', { on: 6, off: 7, wait: '@unlikely' });
-    s += t.promise(92, 466, [['How the wheel works', '@wheel'], ['What the temperature does', '@temperature'], ['How to test such an app', '@test']], 7);
-    var foot = function (P) { return { x: 640 + (P.x - 640) * 1.2 + 14, y: 654, z: -300 }; }, O = { x: 0, y: 0 }, NO = { x: 0, y: 0, o: 0 }, T = function (g) { return { x: 0, y: 0, rz: g }; }, FAST = 'cubic-bezier(.2,.55,.2,1)';
-    var G0 = 40, G1 = 720 - MID[0], G2 = 1440 - MID[1], G4 = G2 + 360;
-    var spin = function (mv, g, h, b, ms) { t.move('c1z', mv, [[0, T(g)], [b, T(g), FAST], [b + ms, T(h)]]); }, show = function (id) { [['c1f'], ['c1l'], ['c1h']].forEach(function (q) { t.move(q[0], false, [[0, q[0] === id ? O : NO]]); }); };
-    function rest(P, g, clay, f) { t.move('c1w', false, [[0, P]]); t.move('c1g', false, [[0, foot(P)]]); t.move('c1z', false, [[0, T(g)]]); t.move('c1y', false, [[0, clay ? O : NO]]); show(f || 'c1f'); }
-    var fade = function (mv, id, b, up) { t.move(id, mv, [[0, up ? NO : O], [b, up ? NO : O], [b + 450, up ? O : NO]]); };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, G0); },
-      1: function (mv) {
-        rest(A, G1); t.move('c1w', mv, [[0, A0, t.OUT], [1500, A]]); spin(mv, G0, G1, 700, Math.max(2400, L(1, '@like', -700))); t.dots('c1d', mv, L(1, '@line', 200), 2400);
-        if (mv) { t.sway('c1c', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 40000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) { rest(A, G2); var b = L(2, '@asks', -100); spin(mv, G1, G2, b, Math.max(2200, L(2, '@different', 0) - b)); t.dots('c1e', mv, b, 2400); },
-      3: function (mv) { rest(A, G2, 1); fade(mv, 'c1y', L(3, '@red', -250), 1); },
-      4: function (mv) { rest(A, G4); if (!mv) return; fade(true, 'c1y', 200, 0); spin(true, G2, G4, L(4, '@spins', -300), 2600); },
-      5: function (mv) { rest(C, G4 + 360); if (!mv) return; t.move('c1w', true, [[0, A], [300, A, t.IO], [1300, C]]); spin(true, G4, G4 + 360, L(5, '@chance', -900), 2400); },
-      6: function (mv) { rest(C, G4 + 360, 0, 'c1h'); if (!mv) return; var b = L(6, '@temperature', 0), c = L(6, '@unlikely', -250); t.move('c1f', true, [[0, O], [b + 450, O], [b + 460, NO]]); t.move('c1l', true, [[0, NO], [b, NO], [b + 450, O], [c + 450, O], [c + 460, NO]]); fade(true, 'c1h', c, 1); },
-      7: function (mv) { rest(C, G4 + 360, 1); if (!mv) return; t.move('c1h', true, [[0, O], [200, O], [650, NO]]); fade(true, 'c1y', 900, 1); }
-    } };
+    var go = sc.all(7); Object.keys(go).forEach(function (j) { var f = go[j]; go[j] = function (mv) { f(mv); turn(+j, mv); }; });
+    return { bare: 1, go: go, s: t.light() + sc.html + t.name(84, 86, ['Next-token', 'prediction'], ['A model picks one word after the other,', 'and chance decides'], { on: 5, wait: '@next+500' }, '@picks', 104) + t.promise(92, 452, [['How the wheel works', '@wheel'], ['What the temperature does', '@temperature'], ['How to test such an app', '@test']], 7) };
   };
 })();

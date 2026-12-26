@@ -7,10 +7,10 @@
     var s = h.shell(96, 112, 1088, 8, 'Terminal: only the counts and the wrong lines', [
       ['$ uv run python w02/compare_models.py', L(0, ['1@script'])],
       ['##### ollama / qwen3.5:4b', L(1, [], '@compares')],
-      [CODE, L(1, ['5@code', '6@login'], '@compares+150'), 1], [LATE, L(1, [], '@compares+300'), 1],
+      [CODE, L(1, ['4@reads', '5@code', '6@login'], '@compares+150'), 1], [LATE, L(1, ['4@reads'], '@compares+300'), 1],
       ['qwen3.5:4b: 6 of 8 right', L(1, ['3@six'], '@compares+450')],
       ['##### ollama / qwen3.5:9b', L(1, [], '@compares+800')],
-      [CODE, L(1, ['5@code', '6@login'], '@compares+950'), 1],
+      [CODE, L(1, ['4@reads', '5@code', '6@login'], '@compares+950'), 1],
       ['qwen3.5:9b: 7 of 8 right', L(1, ['2@seven'], '@compares+1100')]], { on: 0 });
     s += duo(96, 506, 330, 'The larger model', '7 of 8: it passes', o('2@larger', '2@larger'), GREEN, {}, o('2@passes')) + duo(446, 506, 330, 'The small model', '6 of 8: too weak?', o('3@small', '3@small'), h.RED, {}, o('3@weak')) + duo(796, 506, 388, 'The same mistake', 'Is it the fault of the models?', o('7@same', '7@mistake'), NAVY, {}, o('7@fault'));
     return { s: s, dy: 4 };
@@ -31,7 +31,7 @@
     s += h.b(760, 220, '10 of 12', o('2@ten', '2@ten')) + h.txt(124, 280, '“I have a new phone, and I get no code.”', o('3@phone', '')) + h.txt(620, 280, '“The app does not accept my fingerprint.”', o('3@fingerprint', ''));
     s += h.file(96, 330, 620, 'w02/compare_models.py', [[T.s('"LOGIN is about sign-in, passwords,"'), {}], [T.s('" codes, fingerprints, a new phone"'), { now: ['4@words'] }, 'add'], [T.s('" and locked accounts. "'), {}]], { on: 4, now: [], wait: 0 });
     s += h.tag('All 20 messages in the test', 406, 566, o('4@twenty', '.'));
-    s += h.paper(746, 330, 438, 236, '20 messages, 3 runs', C.grey, o('5@runs', '5@three')) + [['qwen3.5:4b', '19   19   19', '@nineteen'], ['qwen3.5:9b', '20   20   20', '@gets+1500']].map(function (r, j) { return part('<rect class="hl" x="758" y="' + (412 + j * 48) + '" width="414" height="44" rx="8"/>' + text(772, 442 + j * 48, r[0], B) + r[1].split('   ').map(function (n, z) { return text(990 + z * 74, 442 + j * 48, n, { a: 'middle' }); }).join(''), KP({ on: 6, now: ['6@' + (j ? 'larger' : 'small')], wait: j ? '@larger' : '@small' })); }).join('') + part(text(772, 546, 'The goal, 7 of 8, is 18 of 20.', { c: 'k' }), KP(o('7@goal', '')));
+    s += h.paper(746, 330, 438, 236, '20 messages, 3 runs', C.grey, o('5@runs', '5@three')) + [['qwen3.5:4b', '19   19   19', '@nineteen'], ['qwen3.5:9b', '20   20   20', '@gets+1500']].map(function (r, j) { return part('<rect class="hl" x="758" y="' + (412 + j * 48) + '" width="414" height="44" rx="8"/>' + r[1].split('   ').map(function (n, z) { return text(990 + z * 74, 442 + j * 48, n, { a: 'middle' }); }).join(''), KP({ on: 6, now: ['6@' + (j ? 'larger' : 'small')], wait: j ? '@larger' : '@small' })) + part(text(772, 442 + j * 48, r[0], B), KP({ on: 5, wait: k.when(5, '@three') + j * 200 })); }).join('') + part(text(772, 546, 'The goal, 7 of 8, is 18 of 20.', { c: 'k' }), KP(o('7@goal', '')));
     s += h.tag('Good enough', 965, 604, o('7@enough', '.'));
     return { s: s, dy: 4 };
   };
@@ -48,7 +48,7 @@
     var s = '', cx = [560, 860], cell = function (r, c, t, p, now, b) { return part('<rect class="hl" x="' + (cx[c] - 96) + '" y="' + (r - 30) + '" width="238" height="44" rx="8"/>' + text(cx[c] + 124, r, t, { a: 'end', s: b ? bold : '' }), KP(o(p, now === undefined ? '.' : now))); };
     s += part(k.logo('claude', 124, 136, 34), KP(o(0))) + h.b(154, 144, 'Claude is on the list again', o(0, '')) + h.tag('Allowed by the security team', 620, 136, o(0, '1@allows', 2));
     s += ['Why', ' is', ' there', ' a', ' late', ' fee', '?'].map(function (q, i) { return part('<rect x="' + (790 + i * 56) + '" y="112" width="52" height="44" rx="8" fill="' + ['#E6ECF6', '#EAF1E8'][i % 2] + '"/>' + text(816 + i * 56, 142, q.trim(), { a: 'middle', s: 'font-size:20px' }), KP({ on: 2, wait: k.when(2, '@pieces') + i * 90 })); }).join('') + h.note(790, 186, 'Each piece is a token.', o('2@tokens'));
-    s += h.sheet(96, 206, 1088, 256, o(2)) + h.b(684, 242, 'It reads', o('2@reads'), 'end') + h.b(984, 242, 'It writes', o('2@writes'), 'end') + h.b(1160, 242, 'Sum', o('6@pays'), 'end');
+    s += h.sheet(96, 206, 1088, 256, o('2@reads')) + h.b(684, 242, 'It reads', o('2@reads'), 'end') + h.b(984, 242, 'It writes', o('2@writes'), 'end') + h.b(1160, 242, 'Sum', o('6@pays'), 'end');
     s += [['Tokens for one question', 3, '@question'], ['Tokens for 10,000 questions', 4, '@ten'], ['Price of one million, Haiku 5.5', 5, '@haiku'], ['Cost of a month', 6, '@pays']].map(function (r, i) { return part('<path d="M116,' + (258 + i * 50) + ' H1164" stroke="#E3E7EF" stroke-width="1.6"/>' + text(124, 292 + i * 50, r[0], i === 3 ? B : {}), KP({ on: r[1], wait: r[2] })); }).join('');
     s += cell(292, 0, '2,000', '3@two') + cell(292, 1, '300', '3@three') + cell(342, 0, '20 million', '4@twenty') + cell(342, 1, '3 million', '4@three') + cell(392, 0, '$0.10', '5@ten') + cell(392, 1, '$0.50', '5@fifty') + cell(442, 0, '$2.00', '6@two', undefined, 1) + cell(442, 1, '$1.50', '6@fifty', undefined, 1) + part(text(1160, 442, '$3.50', { a: 'end', s: bold }), KP(o('6@output', '')));
     s += h.txt(96, 522, 'Claude Haiku 5.5', o('6@output')) + h.bar(320, 496, 15, 38, C.teal, '$3.50', o('6@output', '')) + h.txt(96, 582, 'Claude Opus 5.6', o('7@opus')) + h.bar(320, 556, 600, 38, NAVY, '$140', o('7@forty', '7@forty'));

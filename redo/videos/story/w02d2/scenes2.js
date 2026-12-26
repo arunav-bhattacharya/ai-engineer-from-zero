@@ -19,7 +19,7 @@
   };
 
   S[12] = function () {
-    var s = '', X = 96, w = 1088, T = ['Our tomato soup begins with heirloom tomatoes harvested at peak ripeness, roasted until their', 'skins crackle and sweet juices pool. We gently sauté them with aromatic herbs'], R = [['like', ['38%', '36%'], 'like thyme and basil, ...', '13 tries', [37.93, 36.25]], ['and', ['33%', '36%'], 'and a whisper of garlic, ...', '7 tries', [33.48, 36.25]]], cx = [420, 760];
+    var s = '', X = 96, w = 1088, T = ['Our tomato soup begins with heirloom tomatoes harvested at peak ripeness, roasted until their', 'skins crackle and sweet juices pool. We gently sauté them with aromatic herbs'], R = [['like', ['38%', '36%'], 'like thyme and basil, ...', '13 tries', [37.93, 36.25]], ['and', ['33%', '36%'], 'and a whisper of garlic, ...', '7 tries', [33.48, 36.25]]], cx = [396, 712];
     s += part(label(0, 128, 'temperature = 0', null, { left: X, icon: 'code' }), { on: 0, now: ['1@zero'] }) + part(label(0, 128, 'A text of about 100 words', null, { left: 340, icon: 'chat' }), { on: 0, now: ['1@text'] });
     s += t.paper(X, 164, w, 156, 'The first 33 tokens: the same in 20 tries', '#7FA487', { on: 2, wait: 0, now: ['2@first', '2@same'] }) + part(text(X + 24, 254, T[0]) + text(X + 24, 290, T[1]), KP({ on: 2, wait: 0 }));
     s += part(text(X, 368, 'Token 34', B), KP({ on: 3, wait: '@next' })) + part(text(cx[0], 368, '13 tries', B), KP({ on: 4, now: ['4@first'], wait: '@thirteen' })) + part(text(cx[1], 368, '7 tries', B), KP({ on: 4, now: ['4@second'], wait: '@seven' }));
@@ -27,7 +27,7 @@
       var y = 412 + i * 54; s += part('<rect class="card" x="' + X + '" y="' + (y - 21) + '" width="112" height="42" rx="8"/>' + text(X + 56, y + 8.4, r[0], { a: 'middle' }), { on: 3, now: ['3@equal', i ? '4@second' : '4@first'], wait: i ? L(3, '@like', 0) + 500 : '@like' });
       [0, 1].forEach(function (j) { s += part('<rect x="' + cx[j] + '" y="' + (y - 14) + '" width="200" height="28" rx="4" fill="#EEF0F4"/><rect class="bar" x="' + cx[j] + '" y="' + (y - 14) + '" width="' + 2 * r[4][j] + '" height="28" rx="4"/>' + text(cx[j] + 212, y + 8.2, r[1][j]), { on: 4, now: j === i ? [i ? '4@second' : '4@first'] : [], cls: 'keep', wait: L(4, j ? '@seven' : '@thirteen', 0) + i * 150 }); });
     });
-    s += part(label(0, 439, 'Nearly equal', null, { left: 1030 }), { on: 3, now: ['3@equal'], wait: '@equal' });
+    s += part(label(0, 439, 'Nearly equal', null, { left: 1016 }), { on: 3, now: ['3@equal'], wait: '@equal' });
     R.forEach(function (r, i) { var y = 530 + i * 56; s += part('<rect class="card" x="' + X + '" y="' + (y - 22) + '" width="350" height="44" rx="8"/>' + text(X + 18, y + 8.2, '... ' + r[2]) + text(X + 368, y + 8.2, r[3]), { on: 5, now: ['5@ways'], wait: L(5, '@different', 0) + i * 260 }); });
     [12, 5, 1, 1, 1].forEach(function (n, i) { s += part(k.page(620 + i * 66, 534, 1.05) + text(620 + i * 66, 596, n, { a: 'middle', c: 'k' }), { on: 5, cls: 'keep', wait: L(5, '@five', 0) + i * 130 }); });
     s += part(label(0, 534, '5 different texts', null, { left: 946 }), { on: 5, now: ['5@five'], wait: '@five' }) + part(label(0, 590, 'An exact test fails', null, { left: 946 }), { on: 6, now: ['6@fail'], wait: '@fail' });
@@ -56,8 +56,8 @@
     var s = '', X = 96, W = 1088, y = function (i) { return 180 + i * 38; }, bx = X + 190, i, R = [['Old test', 460, 'xxxxxxxxxxxxxxxxxxxx', '@none'], ['New test', 516, 'vvvvvvvvvvvvvvvvvxvv', '@nineteen']];
     s += t.ide(X, 104, W, 254, 'test_menu.py', { on: 0, now: ['1@test'] });
     [['    line = menu_line(' + C.s('"tomato soup"') + ')', 0, 0, undefined, []], ['    ' + C.k('assert') + ' line == SAVED', 0, 0, 'del', ['2@compare']], ['    ' + C.k('assert') + ' ' + C.s('"tomato soup"') + ' ' + C.k('in') + ' line.lower()', 3, '@tomato', 'add', ['3@tomato']], ['    ' + C.k('assert') + ' ' + C.s('"\\n"') + ' ' + C.k('not in') + ' line', 3, '@one', 'add', ['3@one']], ['    ' + C.k('assert') + ' len(line.split()) &lt;= ' + C.n('20'), 3, '@twenty', 'add', ['3@twenty']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 4, l[0], { on: l[1], now: l[4], wait: l[2] }, l[3]); });
-    s += t.paper(X, 374, 700, 236, '20 new lines, two tests', NAVY, { on: 0, now: ['4@lines'] });
-    R.forEach(function (r, j) { s += part(text(X + 26, r[1] + 8, r[0], B), KP({ on: 0, now: [j ? '4@new#2' : '4@old'] })); for (i = 0; i < 20; i++) s += part('<g transform="translate(' + (X + 140 + i * 22.5) + ' ' + r[1] + ') scale(.46)">' + t.sq(0, 0, r[2][i]) + '</g>', KP({ on: 4, wait: L(4, r[3], 0) + i * 40 })); s += part(text(X + 676, r[1] + 8, j ? '19' : '0', { a: 'end', s: t.bold }), KP({ on: 4, wait: r[3] })); });
+    s += t.paper(X, 374, 700, 236, '20 new lines, two tests', NAVY, { on: 4, now: ['4@lines'], wait: 0 });
+    R.forEach(function (r, j) { s += part(text(X + 26, r[1] + 8, r[0], B), KP({ on: 4, now: [j ? '4@new#2' : '4@old'], wait: 200 })); for (i = 0; i < 20; i++) s += part('<g transform="translate(' + (X + 140 + i * 22.5) + ' ' + r[1] + ') scale(.46)">' + t.sq(0, 0, r[2][i]) + '</g>', KP({ on: 4, wait: L(4, r[3], 0) + i * 40 })); s += part(text(X + 676, r[1] + 8, j ? '19' : '0', { a: 'end', s: t.bold }), KP({ on: 4, wait: r[3] })); });
     s += part(text(X + 26, 580, 'The line that fails: <tspan style="font-weight:650;fill:#8E4636">Turkey!</tspan>'), KP({ on: 5, now: ['5@turkey'], wait: '@turkey' }));
     s += t.duo(820, 374, 364, 'The app checks too', 'Fails? Ask again', { on: 6, now: ['6@check'], wait: '@app' }, '#7FA487', 0, { on: 6, wait: '@again' });
     s += k.work.pr(820, 492, 364, 118, 'New test', 88, { on: 7, now: ['7@pull'], wait: '@emma' }) + t.ok(846, 580, { on: 7, wait: '@checks' }) + t.txt(870, 588, 'All checks are green', { on: 7, wait: '@checks' }, B);
@@ -96,7 +96,7 @@
   };
 
   S[18] = function () {
-    var s = '', Y = 116, H = 94, W = 236, X = [96, 380, 664, 948], q = [['The text', 'All tokens so far', 0, ['2@text', '4@text'], 0], ['The model', 'A chance for each', 2, ['2@model'], '@model'], ['Temperature', 'Changes them', 3, ['3@temperature'], '@temperature'], ['The pick', 'One token wins', 3, ['3@token'], '@token']];
+    var s = '', Y = 116, H = 94, W = 236, X = [96, 380, 664, 948], q = [['The text', 'All tokens so far', 0, ['2@text', '4@text'], 0], ['The model', 'Gives chances', 2, ['2@model'], '@model'], ['Temperature', 'Changes them', 3, ['3@temperature'], '@temperature'], ['The pick', 'One token wins', 3, ['3@token'], '@token']];
     q.forEach(function (r, i) { s += t.duo(X[i], Y, W, r[0], r[1], { on: r[2], now: r[3], wait: r[4] }, i === 2 ? '#84749B' : NAVY); if (i) s += t.ar('M' + (X[i] - 44) + ',' + (Y + 47) + ' H' + (X[i] - 22), [X[i] - 10, Y + 47], { on: r[2], wait: r[4] }); });
     s += t.ar('M1066,222 C1066,288 1010,288 940,288 H340 C260,288 214,288 214,238', [214, 224], { on: 4, now: ['4@goes'], wait: '@goes' }, NAVY, { a: -90 }) + part(label(640, 288, 'The token goes to the end of the text'), { on: 4, now: ['4@token'], wait: '@end' });
     s += t.who('Emma', 176, 566, 1.4, { on: 0, now: [] });

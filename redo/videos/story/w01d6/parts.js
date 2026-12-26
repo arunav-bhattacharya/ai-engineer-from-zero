@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD;
   var F = 1.32, CX = 410, CY = 434, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
-  var SON = { top: '#8DA3C4', topD: '#6E86AB', hair: '#6B4A35', pants: '#2C4273', pantsD: '#22345C', shorts: 1 }, MATE = Object.assign({}, SON, { hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' });
+  var SON = { who: 'Max', top: '#8DA3C4', topD: '#6E86AB', hair: '#6B4A35', pants: '#2C4273', pantsD: '#22345C', shorts: 1 }, MATE = Object.assign({}, SON, { who: undefined, hair: '#241D1B', skin: '#A97C5F', skinD: '#946A50' });
   // the eight marks: 1 and 2 near the ring, 8 in the corner
   var M = [[84, -8], [64, 22], [60, -36], [26, -2], [16, -58], [14, 48], [-36, -10], [128, -70]];
   var ring = at(134 - 14, 0, 118), foot = at(108, -8, 5), stand = function (i) { var m = M[i - 1]; return at(m[0], m[1]); }, feet = function (i) { var p = stand(i); return [p[0], p[1] - 14]; }, hand = function (i) { var p = feet(i); return [p[0] + 14.6 * F, p[1] - 88 * F]; };

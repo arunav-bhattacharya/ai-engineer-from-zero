@@ -17,14 +17,14 @@
 
   // step 7: three gates. A model goes through a gate, or it is out
   S[7] = function () {
-    var h = k.h, w = k.work, o = h.o, B = h.B, s = '', GX = [384, 664, 944], Y = [182, 240, 298, 356], PX = [204, 540, 820, 1102], W = 172, M = [['claude', 'Claude', 0], ['ollama', 'nomic', 1], ['qwen', 'qwen3.5:9b', 3], ['qwen', 'qwen3.5:4b', 3]];
+    var h = k.h, w = k.work, o = h.o, B = h.B, s = '', GX = [384, 664, 944], Y = [182, 240, 298, 356], PX = [204, 522, 802, 1102], W = 172, M = [['claude', 'Claude', 0], ['ollama', 'nomic', 1], ['qwen', 'qwen3.5:9b', 3], ['qwen', 'qwen3.5:4b', 3]];
     s += v.scene(v.shade('f7s', 1000, 44, .12) + M.map(function (m, i) { var b = logo(m[0], 22) + m[1]; return v.solid('f7m' + i, b, W, 48, 'sky', { d: 30, fs: 22, r: 10 }) + (m[2] < 3 ? v.solid('f7x' + i, m[1], W, 48, 'clay', { d: 30, fs: 22, r: 10 }) : ''); }).join('') + GX.map(function (x, i) { return v.glass('f7g' + i, 74, 262, '', { d: 84, r: 20, e: 8 }); }).join(''), { on: 0 }, 'f7cam', [2400, '50% 34%']);
     [['Data', 2, '@data'], ['Work', 4, '@work'], ['Window', 6, '@window']].forEach(function (q, i) { s += h.tag((i + 1) + '. ' + q[0], GX[i], 122, { on: 2, now: [q[1] + q[2]], wait: k.when(2, '@limit') + i * 160 }); });
-    s += h.tag('Out', 218, 122, o('3@out', '3@out')) + h.tag('Out', 540, 122, o('5@out', '5@out'));
+    s += h.tag('Out', 218, 122, o('3@out', '3@out')) + h.tag('Out', 522, 122, o('5@out', '5@out'));
     s += h.shell(96, 414, 536, 3, 'Terminal', [['$ ollama show nomic-embed-text', { on: 4, now: ['4@command'], wait: '@command' }], ['  Capabilities', { on: 4, wait: '@lists' }], ['    embedding', { on: 4, now: ['5@numbers'], wait: '@lists' }]], { on: 4, wait: '@command' });
     s += h.duo(664, 414, 520, 'The window of qwen3.5', '262,144 tokens, small pieces of text', o('6@window', '6@most'), NAVY, {}) + h.duo(664, 526, 520, 'One question and its answer', '2,300 tokens: they fit', o('7@message', '7@fit'), GREEN, {}, o('7@fit'));
     // where model i stands after sentence n: 0 = in front of the first gate
-    var place = function (i, n) { var g = n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; return Math.min(g, M[i][2]); }, P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[M[i][2]] + 14, Y[i] + 4, 20, { rz: -5 }); }, outAt = [3, 5];
+    var place = function (i, n) { var g = n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0; return Math.min(g, M[i][2]); }, P = function (i, g) { return plain(PX[g], Y[i], 0); }, OUT = function (i) { return plain(PX[M[i][2]], Y[i] + 4, 20, { rz: -5 }); }, outAt = [3, 5];
     var things = [['f7s', up(2, { x: 640, y: 398, z: -200 })]]; GX.forEach(function (x, i) { things.push(['f7g' + i, up(2, plain(x, 266, 40, { ry: -24 }))]); });
     M.forEach(function (m, i) { things.push(['f7m' + i, function (n) { return n >= 1 && !(i < 2 && n >= outAt[i]) && P(i, place(i, n)); }]); if (i < 2) things.push(['f7x' + i, up(outAt[i], OUT(i))]); });
     var walk = function (i, g, a) { way('f7m' + i, [[0, P(i, g)], [a, P(i, g + 1), 1000]], 1000); };
@@ -52,7 +52,7 @@
     var things = [['f18s', up(0, { x: 640, y: 374, z: -200 })], ['f18g0', up(0, G(0))], ['f18g1', up(0, G(1))], ['f18x0', up(2, OUT(0))], ['f18x1', up(2, OUT(1))], ['f18x3', up(4, P(3, 2))]];
     N.forEach(function (m, i) { things.push(['f18m' + i, function (n) { return i < 2 ? n < 2 && P(i, 0) : (n < 4 || i === 2) && P(i, n >= 3 ? 2 : n >= 2 ? 1 : 0); }]); });
     return { s: s, dy: 2, go: stage(things, {
-      1: function () { [0, 1].forEach(function (i) { v.move('f18g' + i, true, v.drop(G(i), 200 + i * 200, 640, 160)); }); },
+      1: function () { [0, 1].forEach(function (i) { v.move('f18g' + i, true, v.slide(G(i), 200 + i * 200, 640, 160)); }); },
       2: function () { var a = T(2, '@remove', -300); [0, 1].forEach(function (i) { var p = P(i, 0), b = a + i * 160, W1 = [[0, p], [b, p, v.IO], [b + 380, Object.assign({}, p, { x: p.x + 40 }), v.OUT], [b + 600, Object.assign({}, p, { x: p.x + 4 }), v.IO], [b + 860, OUT(i)]]; swap('f18m' + i, 'f18x' + i, W1, 2); }); [2, 3].forEach(function (i) { way('f18m' + i, [[0, P(i, 0)], [T(2, '@limits', -200 + i * 140), P(i, 1), 1000]], 1000); }); },
       3: function () { v.glow('f18g1r', true, T(3, '@test', -200), 1400); [2, 3].forEach(function (i) { way('f18m' + i, [[0, P(i, 1)], [T(3, '@both', -300 + i * 140), P(i, 2), 1000]], 1000); }); },
       4: function () { var p = P(3, 2), a = T(4, '@wins', -300), W1 = [[0, p], [a, p, v.IO], [a + 280, Object.assign({}, p, { y: p.y - 14, z: 44 }), v.IO], [a + 700, p]]; swap('f18m3', 'f18x3', W1, 2); },

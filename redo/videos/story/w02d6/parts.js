@@ -36,10 +36,10 @@
   k.h = h;
   // the four people who want the job at the front desk: they have no name
   k.APP = [
-    { top: '#8E5B6B', topD: '#744857', hair: '#4A3428', cut: 'bob', wears: 'blazer', pants: '#4A4F5E', pantsD: '#3B404D' },
-    { top: '#6C8F8A', topD: '#557571', hair: '#2B2523', cut: 'short', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' },
-    { top: '#A98A5E', topD: '#8B7049', hair: '#7A4A2C', cut: 'pony', wears: 'cardigan', pants: '#4F5668', pantsD: '#3E4556' },
-    { top: '#7C89A3', topD: '#66728C', hair: '#C2A27E', cut: 'crop', wears: 'shirt', pants: '#5B5148', pantsD: '#4A423A' }];
+    { who: 'Mia', top: '#8E5B6B', topD: '#744857', hair: '#4A3428', cut: 'bob', wears: 'blazer', pants: '#4A4F5E', pantsD: '#3B404D' },
+    { who: 'Max', top: '#6C8F8A', topD: '#557571', hair: '#2B2523', cut: 'short', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' },
+    { who: 'Daniel', top: '#A98A5E', topD: '#8B7049', hair: '#7A4A2C', cut: 'pony', wears: 'cardigan', pants: '#4F5668', pantsD: '#3E4556' },
+    { who: 'Sam', top: '#7C89A3', topD: '#66728C', hair: '#C2A27E', cut: 'crop', wears: 'shirt', pants: '#5B5148', pantsD: '#4A423A' }];
 })();
 /* The windows of the daily work: an editor, a terminal, a card with two lines, a number. */
 (function () {

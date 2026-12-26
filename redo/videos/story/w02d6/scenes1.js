@@ -22,13 +22,14 @@
   k.h.lobby = function (hour) { return h.place('HotelLobby', X0, Y0, F, o(0), { hour: hour || 0 }); };
   k.h.desk = function (who, p) { var q = A(-14, 14); return h.obj('HotelCounter', q[0], q[1], F, p, who ? { who: who } : {}, 84, 42); };
   k.h.A = A; k.h.F = F;
+  var FACE = ['Mia', 'Max', 'Daniel', 'Sam'];      // the drawings that play the four people (cv.py people)
   S[4] = function () {
     var s, P = k.APP, X = 700, W = 484, up = [[-30, -34], [0, -34], [30, -34], [60, -34]];
     s = h.lobby(300) + h.desk(k.CAST.Leo, o(0, '1@leo 2@front'));
     up.forEach(function (u, i) { var q = A(u[0], u[1]); s += h.fig(P[i], q[0], q[1], F, i === 1 ? o('2@four', '2@four 4@man', '5@report') : o('2@four', '2@four 5@result')); });
     s += h.tag('Leo at the front desk', 230, 624, o(0, '1@leo'));
     s += h.paper(X, 112, W, 420, 'Front desk, at night', C.teal, o('2@four', '2@night')) + h.note(X + 26, 206, 'Must speak English', o('3@must')) + h.note(X + W - 26, 206, 'School report', o('5@report'), 'end');
-    P.forEach(function (p, i) { var y = 276 + i * 74; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 52) + '" width="' + (W - 24) + '" height="66" rx="8"/>' + k.draw('Figure', X + 60, y + 6, .66, p), KP(o('2@people', i === 1 ? '4@man' : '')));
+    P.forEach(function (p, i) { var y = 276 + i * 74; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 52) + '" width="' + (W - 24) + '" height="66" rx="8"/>' + k.ink.portrait(X + 60, y + 10, .7, FACE[i], 1, {}), KP(o('2@people', i === 1 ? '4@man' : '')));
       s += i === 1 ? h.txt(X + 120, y - 12, 'No English', o('4@not')) + h.badge(X + 290, y - 20, 0, o('4@out')) + h.txt(X + W - 26, y - 12, 'very good', o('5@good'), { a: 'end' }) : h.txt(X + 120, y - 12, 'English', o('3@speak')) + h.badge(X + 290, y - 20, 1, o('3@speak')); });
     s += h.tag('Out', 760, 574, o('4@out', '4@out 5@result')) + h.tag('Three people are left', 1010, 574, o('5@change', '.'));
     return { s: s };
@@ -36,10 +37,10 @@
   S[5] = function () {
     var A = h.A, F = h.F, P = k.APP, s = h.lobby(0), X = 720, W = 464, g = A(6, -40), g2 = A(32, -48);
     s += h.desk(P[0], o(0, '1@each 3@one', '4@other')) + h.desk(P[2], o('4@other', '.'));
-    s += k.solid(k.draw('Trolley', g2[0], g2[1], F) + k.draw('Figure', g[0], g[1], F, { top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', cut: 'short', pants: '#4A5568', pantsD: '#3A4456' }), o('2@guest', '2@guest'), k.halo(g[0], g[1], 44, 22));
+    s += k.solid(k.draw('Trolley', g2[0], g2[1], F) + k.draw('Figure', g[0], g[1], F, { who: 'Tom', top: '#B98A5E', topD: '#9C7148', hair: '#3A2E28', cut: 'short', pants: '#4A5568', pantsD: '#3A4456' }), o('2@guest', '2@guest'), k.halo(g[0], g[1], 44, 22));
     s += h.tag('Front desk', 160, 624, o(0, '1@desk')) + h.tag('A guest at midnight', 380, 624, o('2@midnight', '2@midnight'));
     s += h.paper(X, 112, W, 330, 'The same case for each person', C.teal, o(0, '1@same')) + h.txt(X + 26, 210, 'Midnight. The room is not free.', o('2@room', '.'));
-    [[0, '3@sent', 'sends him away', 0], [2, '4@found', 'finds a free room', 1], [3, '4@free', 'finds a free room', 1]].forEach(function (q, i) { var y = 284 + i * 62; s += part(k.draw('Figure', X + 50, y + 10, .62, P[q[0]]), KP(o(0))) + h.txt(X + 100, y - 8, q[2], o(q[1])) + h.badge(X + W - 44, y - 16, q[3], o(q[1])); });
+    [[0, '3@sent', 'sends him away', 0], [2, '4@found', 'finds a free room', 1], [3, '4@free', 'finds a free room', 1]].forEach(function (q, i) { var y = 284 + i * 62; s += part(k.ink.portrait(X + 52, y + 10, .6, FACE[q[0]], 1, {}), KP(o(0))) + h.txt(X + 100, y - 8, q[2], o(q[1])) + h.badge(X + W - 44, y - 16, q[3], o(q[1])); });
     s += h.duo(X, 466, 222, '20 dollars', 'Leo: yes', o('5@less', '5@took'), k.GREEN, B, o('5@took')) + h.duo(X + 242, 466, 222, '40 dollars', 'for one hour', o('5@less'), C.grey) + h.note(X, 596, 'Example pay for one hour. Both passed the test.', o('5@less'));
     return { s: s };
   };

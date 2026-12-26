@@ -25,30 +25,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Same question, another answer |  | 40 s |
-| 2 | Green yesterday, red today |  | 25 s |
-| 3 | A test for the exact words |  | 27 s |
-| 4 | A guest who likes the soup |  | 32 s |
-| 5 | The same in the app |  | 28 s |
-| 6 | Chances for the first word |  | 29 s |
-| 7 | One random pick |  | 30 s |
-| 8 | One word changes the rest |  | 28 s |
-| 9 | The number that Emma can set |  | 27 s |
-| 10 | What the number does |  | 34 s |
-| 11 | Zero gives the best token |  | 30 s |
-| 12 | Two tokens, nearly equal |  | 31 s |
-| 13 | Why do the numbers move? |  | 38 s |
-| 14 | A test that checks the facts |  | 38 s |
-| 15 | Which models take the number? |  | 28 s |
-| 16 | Which way for your job? |  | 32 s |
-| 17 | Dos and don’ts |  | 36 s |
-| 18 | The whole picture, and your turn |  | 28 s |
+| 1 | Same question, another answer |  | 43 s |
+| 2 | Green yesterday, red today |  | 27 s |
+| 3 | A test for the exact words |  | 30 s |
+| 4 | A guest who likes the soup |  | 35 s |
+| 5 | The same in the app |  | 30 s |
+| 6 | Chances for the first word |  | 32 s |
+| 7 | One random pick |  | 33 s |
+| 8 | One word changes the rest |  | 30 s |
+| 9 | The number that Emma can set |  | 29 s |
+| 10 | What the number does |  | 36 s |
+| 11 | Zero gives the best token |  | 33 s |
+| 12 | Two tokens, nearly equal |  | 34 s |
+| 13 | Why do the numbers move? |  | 41 s |
+| 14 | A test that checks the facts |  | 42 s |
+| 15 | Which models take the number? |  | 31 s |
+| 16 | Which way for your job? |  | 34 s |
+| 17 | Dos and don’ts |  | 39 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:20.
+Total: about 10:08.
 
 ### 1. Same question, another answer
 
-**Picture:** Emma, and a thick wheel with words. It stops at Start on the first day and at Fresh on the next day. The test is red, and nothing was changed. Then the name of the topic.
+**Picture:** Emma at her desk, and a standing wheel with words. Yesterday it stops at Start, and she likes the line. Today it stops at Fresh, in clay: the same question, another line, and the test fails. Then the name of the topic, and a slider for the temperature in the foot of the wheel: at High, the unlikely words get larger pieces.
 
 1. Your app asks an AI model for one line about tomato soup, and you like the answer.
 2. The next day it asks exactly the same question, and a different line comes back.

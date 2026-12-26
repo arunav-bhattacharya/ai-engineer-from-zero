@@ -23,30 +23,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Old code that looks perfect |  | 40 s |
-| 2 | One line for a report |  | 23 s |
-| 3 | The function has a new name |  | 27 s |
-| 4 | A guide who learned from books |  | 20 s |
-| 5 | The new map |  | 20 s |
-| 6 | It reads, and it guesses |  | 31 s |
-| 7 | Old code wins |  | 31 s |
-| 8 | The last day of its texts |  | 32 s |
-| 9 | It only continues a text |  | 27 s |
-| 10 | People show good answers |  | 30 s |
-| 11 | Two kinds of reward |  | 27 s |
-| 12 | The yes that pleases you |  | 32 s |
-| 13 | Give it the new page |  | 30 s |
-| 14 | Run it, then help the team |  | 30 s |
-| 15 | Read the page of a model |  | 31 s |
-| 16 | Prompt, examples or training? |  | 34 s |
-| 17 | Dos and don’ts |  | 43 s |
-| 18 | The whole picture, and your turn |  | 31 s |
+| 1 | Old code that looks perfect |  | 43 s |
+| 2 | One line for a report |  | 25 s |
+| 3 | The function has a new name |  | 29 s |
+| 4 | A guide who learned from books |  | 22 s |
+| 5 | The new map |  | 22 s |
+| 6 | It reads, and it guesses |  | 34 s |
+| 7 | Old code wins |  | 33 s |
+| 8 | The last day of its texts |  | 34 s |
+| 9 | It only continues a text |  | 30 s |
+| 10 | People show good answers |  | 33 s |
+| 11 | Two kinds of reward |  | 29 s |
+| 12 | The yes that pleases you |  | 35 s |
+| 13 | Give it the new page |  | 32 s |
+| 14 | Run it, then help the team |  | 33 s |
+| 15 | Read the page of a model |  | 34 s |
+| 16 | Prompt, examples or training? |  | 37 s |
+| 17 | Dos and don’ts |  | 47 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:59.
+Total: about 9:45.
 
 ### 1. Old code that looks perfect
 
-**Picture:** Victor asks his coding assistant for one line. The answer looks right, but the function is removed. At the right, old pages go to the AI model, a glass bell closes over it, and the page with the new name hits the glass and falls. Then the name of the topic.
+**Picture:** Victor in a cafe, the window with his coding assistant, and behind the scene a box, the AI model. Old pages lie in it, and a lid closes it. The page with the new name comes later and stays outside, so the assistant writes the old name again. Then the name of the topic.
 
 1. Your coding assistant writes one line for you, and the line looks perfect.
 2. But your program stops: the function has a new name, and the old one was removed a year ago.

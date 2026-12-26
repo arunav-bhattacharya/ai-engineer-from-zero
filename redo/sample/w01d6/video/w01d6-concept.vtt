@@ -1,337 +1,337 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.074
+00:00:00.800 --> 00:00:06.655
 An AI model writes the answers of your chat bot, and you add one line to its instructions.
 
-00:00:06.874 --> 00:00:10.972
+00:00:07.355 --> 00:00:11.895
 You try two questions, and both answers are right, so the change goes live.
 
-00:00:11.672 --> 00:00:16.247
+00:00:12.595 --> 00:00:17.665
 The next day, a student asks something new: do I pay a lower late fee?
 
-00:00:16.947 --> 00:00:22.558
+00:00:18.365 --> 00:00:24.580
 The bot says no, and it sounds sure. But it knows no rule about students: it made this up.
 
-00:00:23.258 --> 00:00:27.052
+00:00:25.280 --> 00:00:29.488
 Your two good answers were luck, and a user found the fault before you did.
 
-00:00:27.752 --> 00:00:32.124
+00:00:30.188 --> 00:00:35.025
 You need an eval: a test that asks many questions and counts the right answers.
 
-00:00:32.824 --> 00:00:37.835
+00:00:35.725 --> 00:00:41.284
 In this video, you build one, you read its score, and it stops a bad change before it goes live.
 
-00:00:40.035 --> 00:00:43.857
+00:00:43.484 --> 00:00:47.726
 Tom is a developer at PayRiver, a company with an app for bills.
 
-00:00:44.557 --> 00:00:48.151
+00:00:48.426 --> 00:00:52.411
 He works on the chat bot, which answers the customers from a help text.
 
-00:00:48.851 --> 00:00:53.856
+00:00:53.111 --> 00:00:58.660
 A teammate opens a pull request, a page on GitHub that shows a change to the team.
 
-00:00:54.556 --> 00:00:58.755
+00:00:59.360 --> 00:01:04.011
 It adds one line to the instructions of the bot: always give a short, clear answer.
 
-00:00:59.455 --> 00:01:04.201
+00:01:04.711 --> 00:01:09.966
 Tom tries two questions by hand, both replies look fine, and the change goes live.
 
-00:01:04.901 --> 00:01:09.497
+00:01:10.666 --> 00:01:15.749
 But the help text says nothing about students, so the right reply is: I do not know.
 
-00:01:11.697 --> 00:01:16.126
+00:01:17.949 --> 00:01:22.864
 In the evening, Tom coaches a basketball team, and his son plays in it.
 
-00:01:16.826 --> 00:01:20.347
+00:01:23.564 --> 00:01:27.466
 His son has a new way to hold the ball, and the first ball goes in.
 
-00:01:21.047 --> 00:01:25.712
+00:01:28.166 --> 00:01:33.344
 Is the new way better? One ball cannot say that, because it can be luck.
 
-00:01:26.412 --> 00:01:30.982
+00:01:34.044 --> 00:01:39.110
 So Tom puts eight marks on the floor, and some are easy and some are hard.
 
-00:01:33.182 --> 00:01:37.183
+00:01:41.310 --> 00:01:45.747
 From each mark, his son throws three times, and Tom writes it down.
 
-00:01:37.883 --> 00:01:41.931
+00:01:46.447 --> 00:01:50.942
 From the first mark, all three balls go in, but from the corner, only one.
 
-00:01:42.731 --> 00:01:46.955
+00:01:51.742 --> 00:01:56.428
 Then they watch the film of each miss, and his hand always turns to the left.
 
-00:01:47.655 --> 00:01:52.301
+00:01:57.128 --> 00:02:02.282
 Now he knows what to repair, and next week he throws from the same marks again.
 
-00:01:54.501 --> 00:02:00.127
+00:02:04.482 --> 00:02:10.711
 Now back to the chat bot of Tom: it needs the same kind of test, with the same four parts.
 
-00:02:00.827 --> 00:02:03.533
+00:02:11.411 --> 00:02:14.411
 The marks on the floor are a fixed list of questions.
 
-00:02:04.233 --> 00:02:07.325
+00:02:15.111 --> 00:02:18.536
 Three throws from a mark are three tries of the same question.
 
-00:02:08.025 --> 00:02:12.981
+00:02:19.236 --> 00:02:24.720
 The ring decides if a ball goes in, and for the bot, a rule in code decides.
 
-00:02:13.681 --> 00:02:18.878
+00:02:25.420 --> 00:02:31.172
 The film of a miss is the record of one try: the question, the text, and the reply.
 
-00:02:19.578 --> 00:02:23.387
+00:02:31.872 --> 00:02:36.082
 A test like this has a name: an eval, short for evaluation.
 
-00:02:25.587 --> 00:02:28.869
+00:02:38.282 --> 00:02:41.905
 Now Tom builds the test, and he starts with the list of questions.
 
-00:02:29.569 --> 00:02:35.078
+00:02:42.605 --> 00:02:48.703
 It is a file in the project, next to the code of the bot, and each line is one question.
 
-00:02:35.778 --> 00:02:39.728
+00:02:49.403 --> 00:02:53.768
 Next to the question, the line says what a right reply must contain.
 
-00:02:40.428 --> 00:02:42.730
+00:02:54.468 --> 00:02:57.000
 For the late fee, this is the number twenty-five.
 
-00:02:43.430 --> 00:02:46.321
+00:02:57.700 --> 00:03:00.897
 A question with its rule is called a test case.
 
-00:02:47.021 --> 00:02:51.130
+00:03:01.597 --> 00:03:06.131
 One question is full of spelling errors, because real customers write fast.
 
-00:02:51.830 --> 00:02:56.471
+00:03:06.831 --> 00:03:11.960
 And the question about students is in the list too, but the help text has no answer for it.
 
-00:02:57.171 --> 00:03:01.030
+00:03:12.660 --> 00:03:16.939
 So its rule is: the reply must contain the words, not know.
 
-00:03:03.231 --> 00:03:08.597
+00:03:19.139 --> 00:03:25.071
 How can code know that a reply is right? Ask the bot two times: what is the late fee?
 
-00:03:09.297 --> 00:03:12.395
+00:03:25.771 --> 00:03:29.190
 Reply one: the late fee is twenty-five dollars.
 
-00:03:13.095 --> 00:03:15.957
+00:03:29.890 --> 00:03:33.051
 Reply two: you pay twenty-five dollars extra.
 
-00:03:16.657 --> 00:03:20.592
+00:03:33.751 --> 00:03:38.092
 Both are right, but a rule that compares the full sentence fails for the second one.
 
-00:03:21.292 --> 00:03:24.682
+00:03:38.792 --> 00:03:42.522
 So change the rule: does the reply contain the number twenty-five?
 
-00:03:25.382 --> 00:03:27.204
+00:03:43.222 --> 00:03:45.234
 Now both replies pass.
 
-00:03:27.904 --> 00:03:30.641
+00:03:45.934 --> 00:03:48.957
 The part of the test that says pass or fail is called a grader.
 
-00:03:32.841 --> 00:03:37.085
+00:03:51.157 --> 00:03:55.843
 A language model writes the replies, and it picks its words with some luck.
 
-00:03:37.785 --> 00:03:40.155
+00:03:56.543 --> 00:03:59.152
 So the same question can get different replies.
 
-00:03:40.855 --> 00:03:46.025
+00:03:59.852 --> 00:04:05.567
 Tom asks: is there a fee when I pay by credit card? The help text has no answer.
 
-00:03:46.725 --> 00:03:49.754
+00:04:06.267 --> 00:04:09.602
 Try one: I do not know, and that is right.
 
-00:03:50.454 --> 00:03:54.573
+00:04:10.302 --> 00:04:14.849
 Try two: you pay no fee, and that is wrong, because the bot made it up.
 
-00:03:55.273 --> 00:03:56.963
+00:04:15.549 --> 00:04:17.418
 Try three is right again.
 
-00:03:57.663 --> 00:04:01.711
+00:04:18.118 --> 00:04:22.584
 With one try, Tom sees only one of these replies, and he can miss the fault.
 
-00:04:02.411 --> 00:04:06.352
+00:04:23.284 --> 00:04:27.631
 So he writes a script, a small program that asks each question three times.
 
-00:04:07.052 --> 00:04:08.766
+00:04:28.331 --> 00:04:30.217
 One try is called a trial.
 
-00:04:10.966 --> 00:04:14.764
+00:04:32.417 --> 00:04:36.605
 Right, wrong, right: did this question pass? That depends on what you need.
 
-00:04:15.464 --> 00:04:18.585
+00:04:37.305 --> 00:04:40.759
 Some tools give you three drafts, and you pick the best one.
 
-00:04:19.285 --> 00:04:25.687
+00:04:41.459 --> 00:04:48.531
 Then one right reply is enough, so the question passed, and this count is called pass at three.
 
-00:04:26.387 --> 00:04:30.181
+00:04:49.231 --> 00:04:53.413
 But a customer asks one time, and that one reply must be right.
 
-00:04:30.881 --> 00:04:35.342
+00:04:54.113 --> 00:04:59.031
 That can be any of the three tries, so all three must be right, and the question failed.
 
-00:04:36.042 --> 00:04:41.068
+00:04:59.731 --> 00:05:05.291
 This count is called pass to the power of three, and it is the honest one for a chat bot.
 
-00:04:43.268 --> 00:04:47.378
+00:05:07.491 --> 00:05:12.028
 Assume that one try is right three times out of four: seventy-five percent.
 
-00:04:48.078 --> 00:04:51.316
+00:05:12.728 --> 00:05:16.318
 The chance that at least one of three is right is ninety-eight percent.
 
-00:04:52.016 --> 00:04:55.186
+00:05:17.018 --> 00:05:20.523
 But the chance that all three are right is only forty-two percent.
 
-00:04:55.886 --> 00:05:01.185
+00:05:21.223 --> 00:05:27.097
 With ten tries, the first chance is almost one hundred percent, and the second is only six.
 
-00:05:01.885 --> 00:05:05.479
+00:05:27.797 --> 00:05:31.773
 It is the same bot, but the two counts tell a very different story.
 
-00:05:06.179 --> 00:05:09.643
+00:05:32.473 --> 00:05:36.299
 So when you read a score, first ask how it was counted.
 
-00:05:11.843 --> 00:05:16.371
+00:05:38.499 --> 00:05:43.487
 Go back to the pull request with the new line, and assume that Tom already has this eval.
 
-00:05:17.071 --> 00:05:20.501
+00:05:44.187 --> 00:05:47.979
 First, Tom wants to know: does the new line break something?
 
-00:05:21.201 --> 00:05:25.184
+00:05:48.679 --> 00:05:53.071
 GitHub runs his script for each pull request, before the change goes live.
 
-00:05:25.884 --> 00:05:29.271
+00:05:53.771 --> 00:05:57.516
 Eight questions with three tries each are twenty-four replies.
 
-00:05:29.971 --> 00:05:32.190
+00:05:58.216 --> 00:06:00.655
 With the old instructions, all twenty-four are right.
 
-00:05:32.890 --> 00:05:36.880
+00:06:01.355 --> 00:06:05.762
 With the new line, only twenty are right, so the script ends with an error.
 
-00:05:37.580 --> 00:05:41.801
+00:06:06.462 --> 00:06:11.121
 GitHub shows a red cross at the pull request, and Tom does not accept the change.
 
-00:05:42.501 --> 00:05:47.062
+00:06:11.821 --> 00:06:16.849
 The two questions that he tried by hand pass here too, so two questions were not enough.
 
-00:05:49.262 --> 00:05:52.838
+00:06:19.049 --> 00:06:22.994
 Next: what went wrong? The score does not say that.
 
-00:05:53.538 --> 00:05:59.780
+00:06:23.694 --> 00:06:30.602
 So Tom opens the record of each wrong try, and this record is called a transcript, or a trace.
 
-00:06:00.480 --> 00:06:03.213
+00:06:31.302 --> 00:06:34.331
 It shows the question, the help text, and the reply.
 
-00:06:03.913 --> 00:06:07.226
+00:06:35.031 --> 00:06:38.696
 He writes one short note for each of the four wrong replies.
 
-00:06:07.925 --> 00:06:11.790
+00:06:39.396 --> 00:06:43.668
 Three replies made up a rule for students, and one made up a rule for credit cards.
 
-00:06:12.490 --> 00:06:16.783
+00:06:44.368 --> 00:06:49.115
 All four have the same fault: the help text has no answer, and the bot gives one.
 
-00:06:18.983 --> 00:06:20.699
+00:06:51.315 --> 00:06:53.193
 Last: how do they repair it?
 
-00:06:21.399 --> 00:06:23.763
+00:06:53.893 --> 00:06:56.473
 The teammate adds a second line to the instructions.
 
-00:06:24.463 --> 00:06:28.246
+00:06:57.173 --> 00:07:01.349
 If the help text does not say it, answer only: I do not know.
 
-00:06:28.946 --> 00:06:31.674
+00:07:02.049 --> 00:07:05.036
 The same eight questions run again, three times each.
 
-00:06:32.374 --> 00:06:35.581
+00:07:05.736 --> 00:07:09.265
 Now all twenty-four replies are right, and they are still short.
 
-00:06:36.281 --> 00:06:39.118
+00:07:09.965 --> 00:07:13.075
 The check is green, and Tom accepts the change.
 
-00:06:39.818 --> 00:06:43.911
+00:07:13.775 --> 00:07:18.309
 The question about students stays in the list, so this fault cannot come back unseen.
 
-00:06:46.111 --> 00:06:50.417
+00:07:20.509 --> 00:07:25.276
 A rule in code is not the only grader, so ask first what you want to check.
 
-00:06:51.117 --> 00:06:56.992
+00:07:25.976 --> 00:07:32.480
 A number, a word, or a format? Use code, because it is fast and costs almost nothing.
 
-00:06:57.692 --> 00:07:02.139
+00:07:33.180 --> 00:07:38.100
 The tone of a reply? A second model can judge it, but it can be wrong too.
 
-00:07:02.839 --> 00:07:06.240
+00:07:38.800 --> 00:07:42.566
 So compare its grades with your own before you trust it.
 
-00:07:06.940 --> 00:07:11.276
+00:07:43.266 --> 00:07:48.065
 A new kind of fault? Only a person finds it, but a person is slow.
 
-00:07:11.976 --> 00:07:15.792
+00:07:48.765 --> 00:07:52.992
 And some bots, called agents, also do things for you, such as a payment.
 
-00:07:16.492 --> 00:07:20.765
+00:07:53.692 --> 00:07:58.416
 The agent can say that the payment is scheduled, but do not trust its reply.
 
-00:07:21.465 --> 00:07:24.312
+00:07:59.116 --> 00:08:02.273
 Look into the database, and check that the payment is in it.
 
-00:07:26.512 --> 00:07:29.704
+00:08:04.473 --> 00:08:07.985
 You do not need an eval for everything, so ask three questions.
 
-00:07:30.404 --> 00:07:35.672
+00:08:08.685 --> 00:08:14.508
 Do you only try an idea? Then ask a few questions by hand, and read the replies.
 
-00:07:36.372 --> 00:07:40.496
+00:08:15.208 --> 00:08:19.753
 Does your code give the same output each time? Then a normal test is enough.
 
-00:07:41.196 --> 00:07:45.592
+00:08:20.453 --> 00:08:25.307
 Do other people use your bot, and do you change it? Then you need an eval.
 
-00:07:46.292 --> 00:07:51.402
+00:08:26.007 --> 00:08:31.650
 Run it for each new instruction, for each new model, and for each change to the help text.
 
-00:07:53.602 --> 00:07:56.891
+00:08:33.850 --> 00:08:37.486
 An eval can also fool you, so follow a few rules.
 
-00:07:57.591 --> 00:08:01.553
+00:08:38.186 --> 00:08:42.578
 Take your first questions from real faults, because your users found them for you.
 
-00:08:02.253 --> 00:08:07.069
+00:08:43.278 --> 00:08:48.610
 Add questions that have no answer in your text, because there the bot invents one.
 
-00:08:07.769 --> 00:08:12.026
+00:08:49.310 --> 00:08:54.024
 Read about thirty real replies before you write a grader, so you know what to look for.
 
-00:08:12.726 --> 00:08:15.957
+00:08:54.724 --> 00:08:58.288
 Do not trust two good replies, because they can be luck.
 
-00:08:16.657 --> 00:08:20.420
+00:08:58.988 --> 00:09:03.132
 Do not compare full sentences, because a right reply can use other words.
 
-00:08:21.120 --> 00:08:25.524
+00:09:03.832 --> 00:09:08.718
 And do not show a score alone: say how many tries it had, and how you counted.
 
-00:08:27.724 --> 00:08:29.417
+00:09:10.918 --> 00:09:12.786
 Look at the whole picture one more time.
 
-00:08:30.117 --> 00:08:34.489
+00:09:13.486 --> 00:09:18.301
 A change comes in, and the script asks the same questions, three times each.
 
-00:08:35.189 --> 00:08:37.947
+00:09:19.001 --> 00:09:22.039
 The grader says pass or fail for each reply.
 
-00:08:38.647 --> 00:08:44.682
+00:09:22.739 --> 00:09:29.402
 Green: the change can go live. Red: read each wrong reply, repair the fault, and run it again.
 
-00:08:45.382 --> 00:08:48.856
+00:09:30.102 --> 00:09:33.931
 One good answer can be luck, so ask the same questions many times.
 
-00:08:49.556 --> 00:08:52.625
+00:09:34.631 --> 00:09:38.021
 Now take one feature with a model that you test by hand today.
 
-00:08:53.325 --> 00:08:57.968
+00:09:38.721 --> 00:09:43.863
 Write down five real questions, and next to each one, what a right reply must contain.
 
-00:08:58.668 --> 00:09:00.968
+00:09:44.563 --> 00:09:47.089
 Then run them before and after your next change.

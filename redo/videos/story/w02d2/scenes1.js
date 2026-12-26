@@ -45,7 +45,7 @@
     var X = 96, CC = [X + 124, X + 420, X + 680], H = 86, Y = 112, r = function (pic, a, b, d, n, wa, wb, wc) { return [function (y) { return part(pic(y), KP({ on: 0 })) + part(text(CC[0], y + 8, a), KP({ on: 0, now: [n + wa] })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [d, { on: n, wait: wc }]]; };
     var bars = function (y) { return [34, 22, 12].map(function (w, i) { return '<rect x="' + (X + 38) + '" y="' + (y - 18 + i * 13) + '" width="' + w * 1.3 + '" height="9" rx="2" fill="#6F87AB"/>'; }).join(''); };
     var s = t.grid(X, Y, 1088, 58, H, CC, [['In the café', { on: 0 }], ['In the app', { on: 1, wait: '@model' }], ['What it is', { on: 1, wait: '@place' }]], [
-      r(function (y) { return k.draw('Figure', X + 60, y + 30, .74, c.GUEST); }, 'The guest', 'The model', 'Writes the text', 2, '@guest', '@model', '@model+300'),
+      r(function (y) { return k.ink.portrait(X + 62, y + 33, .76, 'Daniel', 1, {}); }, 'The guest', 'The model', 'Writes the text', 2, '@guest', '@model', '@model+300'),
       r(function (y) { return c.sign(X + 62, y + 4, 'soup', 1.8); }, 'The dishes', 'Tokens', 'Small pieces of text', 3, '@dishes', '@tokens', '@small'),
       r(bars, 'How much he likes it', 'Chance', 'From 0 to 100 percent', 4, '@likes', '@chance', '@token'),
       r(function (y) { return k.tick(X + 62, y); }, 'His order', 'The pick', 'One token out of many', 5, '@order', '@pick', '@one'),
