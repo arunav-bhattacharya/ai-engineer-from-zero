@@ -33,7 +33,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "shared": ["cast.js"],
   "font": "Google Sans Flex",
   "mono": "Google Sans Code",
-  "hand": "Kanchenjunga",
+  "hand": "Hanken Grotesk",
   "page": "#FFFFFF"
 }
 ```

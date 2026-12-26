@@ -78,7 +78,9 @@ This is the form for a hidden cause, and most openings have it. Look at `assets/
 - **The reply is never larger than the question** ("The Autopay text looks a bit large").
 - **The panel is full**, from its head to its lower edge, also beside the title. Its large line is a number that stands out, or 2 to 4 words.
 - **Colours in the panel:** white and pale blue = a part or not decided, one strong blue for what leads, green = right, pale clay = wrong or lost. No yellow, no brown.
-- **Fonts:** the hand font Kanchenjunga is for a drawing of something hidden, so only for the panel "Behind the scene" ("it is not mandatory", owner). A real page, a letter, a plan or a line of time is in Google Sans Flex, like the phone, the title and all slides. Code, commands and logs are in the code font, also in a panel. "Don't change the font from the Hero Title onwards."
+- **Fonts:** the hand font Hanken Grotesk is for a drawing of something hidden, so only for the panel "Behind the scene" ("it is not mandatory", owner). A real page, a letter, a plan or a line of time is in Google Sans Flex, like the phone, the title and all slides. Code, commands and logs are in the code font, also in a panel. "Don't change the font from the Hero Title onwards."
+- **The small line "Behind the scene"** is small, grey and at the right of the head (owner, 26 December 2026). `KIT.scr` draws it.
+- **The size of the phone and of the terminal** follows what happens on it (owner, 26 December 2026: "Do this judiciously based on whether still things are being typed in the terminal or phone screen"). While new lines still come, it stays large beside the panel. After its last new line it gets small. If the last line comes less than 3 seconds before the title, it stays. `KIT.scr` finds the moment itself; `shrink: [sentence, '@word']` sets it by hand, `keep: 1` = never small.
 - **Each opening has another person, another place and another thing** than the one before and after it.
 - **At once:** person and screen stand there from the first word, and something new comes at least each four seconds, at its word.
 - Texts stay between x 80 and 1206 and over y 650.

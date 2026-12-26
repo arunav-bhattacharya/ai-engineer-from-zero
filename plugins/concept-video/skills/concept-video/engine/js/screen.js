@@ -1,6 +1,6 @@
 /* KIT.scr: the opening in three parts (owner, 25 December 2026: "The chat part can be zoomed into the mobile screen and beside that you can show what goes behind the scene. Keep everything aligned and straight. Try making
    best use of the screen real-estate."). Person | the screen of the person, zoomed out of the hand | the panel "Behind the scene". Phone and panel have the same upper and lower edge. The panel has a font
-   of its own ("hand" in cv.json: Kanchenjunga); the phone, the window and all from the hero title on have the normal font. When the panel comes in, the phone gets smaller.
+   of its own ("hand" in cv.json: Hanken Grotesk); the phone, the window and all from the hero title on have the normal font. When the panel comes in, the phone gets smaller.
 
    var sc = KIT.scr({ id: 'a', pair: 'customer-street', side: 'left', hand: [458, 238, 448, 346], app: 'Bill app', tag: 'Customer', chat: [...], sad: [2, '@wrong'], three: [3, '@model'], off: [6, '@dataset'], panel: fn });
      side      where the person is. The panel is on the other side, the screen in the middle. side, hand and screen come from assets/people/places.json for each picture: leave them away. What you write here wins
@@ -139,6 +139,10 @@
     var room = '<div class="a" id="' + c.id + 'rm" style="inset:0;transform-origin:' + (R ? '1280px' : '0') + ' 0"><div class="a" style="inset:0;-webkit-mask-image:linear-gradient(' + (R ? '270deg' : '90deg') + ',#000 ' + (c.fade || 430) + 'px,transparent ' + ((c.fade || 430) + 170) + 'px)">' + im(1) + im(2, c.id + 'rq') + '</div></div>';
     // the light from the small screen to the large one
     var ray = function (id, m, d, s) { if (!c.hand) return '<div class="a" id="' + id + '"></div>'; var h = c.hand, o = R ? 1280 : 0, X = function (v) { return o + (v - o) * m.s + m.x; }, Y = function (v) { return v * m.s + m.y; }, a = [X(h[0]), Y(h[1]), X(h[2]), Y(h[3])], ex = R ? d.x + d.w * s : d.x, u = d.y + 48 * s, v = Math.min(712, d.y + (d.h - 48) * s); return '<svg class="a" id="' + id + '" style="left:0;top:0;overflow:visible" width="1280" height="720"><defs><linearGradient id="' + id + 'g" x1="' + (R ? 1 : 0) + '" x2="' + (R ? 0 : 1) + '"><stop offset="0" stop-color="#7FA3DC" stop-opacity=".44"/><stop offset="1" stop-color="#7FA3DC" stop-opacity=".12"/></linearGradient></defs><path d="M' + f(a[0]) + ' ' + f(a[1]) + 'L' + f(ex) + ' ' + f(u) + 'V' + f(v) + 'L' + f(a[2]) + ' ' + f(a[3]) + 'Z" fill="url(#' + id + 'g)"/><path d="M' + f(a[0]) + ' ' + f(a[1]) + 'L' + f(ex) + ' ' + f(u) + 'M' + f(a[2]) + ' ' + f(a[3]) + 'L' + f(ex) + ' ' + f(v) + '" stroke="' + BLUE + '" stroke-width="1.7" stroke-dasharray="1.500 7" stroke-linecap="round" fill="none"/></svg>'; };
+    // still typing when the panel comes in: the phone stays larger (dmid) until its last new thing, and then it gets small; also the window (owner, 26 December 2026: "Do you want to shrink the phone or terminal once behind the scenes
+    // comes into picture. Do this judiciously based on whether still things are being typed"). keep: 1 = never small, shrink: [sentence, '@word'] = this moment
+    var sm = win ? .76 : .86, dmid = win ? {} : { x: (R ? B.x + B.w + 40 : B.x - 40 - dw * sm) - D.x, y: (hh - hh * sm) / 2, s: sm };
+    if (win && c.panel && !c.free) dend = { x: (R ? B.x + B.w + (D.x - B.x - B.w) / 2 + dw * (1 - sm) * .5 : D.x + dw * (1 - sm) * .5) - D.x, y: (hh - hh * sm) / 2, s: sm };
     if (c.free) { win = true; dend = { x: 0, y: 0, s: 1 }; dbig = { x: 0, y: 0, s: 1 }; D = { x: c.x !== undefined ? c.x : R ? 52 : 452, y: top, w: c.wide || 776, h: hh }; }
     H.b = N.b = B;
     // ---- the screen
@@ -162,7 +166,7 @@
       } else { hgt = 28; s = I.svg((m.bad ? cross : tick)(inner.x + 14, cy + 14, 13)) + H.row(inner.x + 38, cy, 28, m.bad || m.ok, 22.500, { c: m.bad ? CLAY : '#2F7D55', b: 2 }); M.push({ id: id, m: m, x: inner.x, y: cy + 14 }); m.top = cy; m.h = hgt; cy += hgt + 22; }
       d += '<div class="a" id="' + id + '" style="inset:0;transform-origin:' + f(M[M.length - 1].x) + 'px ' + f(M[M.length - 1].y) + 'px">' + s + '</div>';
     });
-    if (c.body) d += c.body(inner, H);
+    var own = c.body ? c.body(inner, H) : ''; d += own;
     if (!H.clock) { g += hd[0]; d = hd[1] + d; }      // a phone call has its own head
     if (c.free) { g = ''; d = c.free(D, H); }
     var hand = function (s) { return '<div class="a hand norm" style="inset:0">' + s + '</div>'; }, O = { on: 0, off: c.off[0] + c.off[1] };
@@ -173,10 +177,10 @@
       [['want', 'Expected', '#CFE8DF', '#23614A', tick], ['got', 'Wrong', '#F6D5CB', CLAY, cross]].forEach(function (q, i) { var v = cyy + i * 82, m = CU[q[0]]; if (!m) return;
         cues += '<div class="a" id="' + c.id + 'cu' + i + '" style="inset:0;transform-origin:' + (cx + (R ? cw : 0)) + 'px ' + (v + 37) + 'px">' + I.svg('<rect x="' + cx + '" y="' + (v + 5) + '" width="' + cw + '" height="74" rx="17" fill="#1C3A78" fill-opacity=".16" filter="url(#soft2)"/>' + box(cx, v, cw, 74, 17, q[2], 1.5) + q[4](cx + 36, v + 37, 17)) + H.t(cx + 66, v + 9, CU[q[0] + 'Head'] || q[1], 20.5, { c: q[3], b: 1 }) + H.t(cx + 66, v + 33, m[0], 25, { b: 2 }) + '</div>'; }); }
     // ---- the panel: a head with a small line and one large line, then the space of the lesson
-    var frame = function (T) { return I.svg(box(B.x, B.y, B.w, B.h, 26, '#FFFFFF', 1.5) + '<path d="M' + (B.x + 1.5) + ' ' + (B.y + 108) + 'V' + (B.y + 26) + 'a25 25 0 0 1 25-24.500H' + (B.x + B.w - 26.500) + 'a25 25 0 0 1 25 24.500V' + (B.y + 108) + 'Z" fill="#E4ECF9"/><path d="M' + (B.x + 1) + ' ' + (B.y + 108) + 'H' + (B.x + B.w - 1) + '" stroke="' + INK + '" stroke-width="1.3"/>') + T.t(B.x + 26, B.y + 17, c.head || 'Behind the scene', c.panelFont === 'text' ? 23 : c.clean ? 20.5 : 19, { c: BLUE, b: 1 }); };
+    var frame = function (T) { return I.svg(box(B.x, B.y, B.w, B.h, 26, '#FFFFFF', 1.5) + '<path d="M' + (B.x + 1.5) + ' ' + (B.y + 108) + 'V' + (B.y + 26) + 'a25 25 0 0 1 25-24.500H' + (B.x + B.w - 26.500) + 'a25 25 0 0 1 25 24.500V' + (B.y + 108) + 'Z" fill="#E4ECF9"/><path d="M' + (B.x + 1) + ' ' + (B.y + 108) + 'H' + (B.x + B.w - 1) + '" stroke="' + INK + '" stroke-width="1.3"/>') + T.deco(T.t(B.x + 26, B.y + 14, c.head || 'Behind the scene', 16.5, { c: '#8794AE', w: B.w - 48, al: 'right' })); };      // small, grey and at the right (owner, 26 December 2026)
     var plain = c.fin || c.panelHead === 0, board = c.fin || c.panel; if (plain) frame = function () { return I.svg(box(B.x, B.y, B.w, B.h, 26, '#FFFFFF', 1.5)); };
     var panel = board ? t.part('<div class="a" id="' + c.id + 'pn" style="inset:0;transform-origin:1228px ' + top + 'px"><div class="a hand' + (c.fin || c.panelFont === 'text' ? ' norm' : '') + '" id="' + c.id + 'ph" style="inset:0">' + frame(H) + board(B, H) + '</div></div>', { on: 0 }) : '';
-    var html = t.part(room + ray(c.id + 'r1', big, { x: D.x + dbig.x, y: D.y + dbig.y, w: D.w, h: D.h }, ds) + ray(c.id + 'r2', small, win ? D : { x: D.x + dend.x, y: D.y + dend.y, w: D.w, h: D.h }, win ? 1 : s2) + hand(tag), O) + t.part('<div class="a hand norm" id="' + c.id + 'dv" style="inset:0;transform-origin:' + D.x + 'px ' + D.y + 'px">' + I.svg(g) + d + '</div>', O) + panel + (CU ? t.part(hand(cues), O) : '');
+    var html = t.part(room + ray(c.id + 'r1', big, { x: D.x + dbig.x, y: D.y + dbig.y, w: D.w, h: D.h }, ds) + ray(c.id + 'r2', small, { x: D.x + (dend.x || 0), y: D.y + (dend.y || 0), w: D.w, h: D.h }, dend.s || 1) + ray(c.id + 'r3', small, { x: D.x + (dmid.x || 0), y: D.y + (dmid.y || 0), w: D.w, h: D.h }, dmid.s || 1) + hand(tag), O) + t.part('<div class="a hand norm" id="' + c.id + 'dv" style="inset:0;transform-origin:' + D.x + 'px ' + D.y + 'px">' + I.svg(g) + d + '</div>', O) + panel + (CU ? t.part(hand(cues), O) : '');
     var EN = R ? { x: -70, o: 0 } : { x: 70, o: 0 }, NO = { o: 0 }, ON = {}, end = R ? { x: 0, y: 20, s: .94 } : { x: -10, y: 20, s: .94 };
     if (R) end.x = 1218 - 1228 + (1228 - (B.x + B.w)) * .94; if (c.end) end = c.end;
     var three = c.three, off = c.off;
@@ -197,15 +201,28 @@
         if (C.end) { e = k.el(c.id + 'hckx'); e.getAnimations().forEach(function (a) { a.cancel(); }); e.style.opacity = over ? 1 : 0; if (mv && over && stop > t0) quiet(e, [{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(stop - t0) }); } }
       if (W) for (i = 0; i < W.n; i++) { e = k.el(c.id + 'hwv' + i); e.getAnimations().forEach(function (a) { a.cancel(); }); if (mv) W.list.forEach(function (q) { if (q[0] !== j) return; var o = q[3] ? BLUE : '#6F88B4', F = [{ transform: 'scaleY(.13)', backgroundColor: o }], m = Math.max(3, Math.round(q[2] / 130)); for (var r = 1; r < m; r++) F.push({ transform: 'scaleY(' + ((.2 + .8 * Math.abs(Math.sin(i * 1.7 + r * 2.3) * Math.cos(i * .6 - r * 1.1))) * (.55 + .45 * Math.sin((i + .5) / W.n * Math.PI))).toFixed(3) + ')', backgroundColor: o }); F.push({ transform: 'scaleY(.13)', backgroundColor: o }); quiet(e, F, { delay: Math.max(0, L(q[0], q[1], 0)) * k.RATE, duration: q[2] }); }); }
     };
+    // the moment when the screen gets small: [sentence, ms in it], or null = never (its last new thing is too near to the title). Found one time, when all moves are known
+    var SH, shrink = function () {
+      if (SH !== undefined) return SH; var W = TIMES[k.step - 1] || [], ms = function (b, w, lead) { return Math.max(0, L(b, w, lead || 0)); }, len = function (b) { var l = W[b - 1]; return l && l.length ? l[l.length - 1][1] / k.RATE + 900 : 0; }, abs = function (b, x) { for (var i = 1; i < b; i++) x += len(i); return x; };
+      var t3 = three[0] < 1 ? 0 : abs(three[0], ms(three[0], three[1])), tf = abs(off[0], ms(off[0], off[1])), E = [], ids = {}; (own.match(/id="[^"]+"/g) || []).forEach(function (q) { ids[q.slice(4, -1)] = 1; });
+      if (c.half || c.free || !c.panel) return SH = three; if (c.keep) return SH = null; if (c.shrink) return SH = c.shrink;
+      M.forEach(function (q) { E.push([q.m.on[0], ms(q.m.on[0], q.m.on[1])]); }); plays.concat(fades).forEach(function (p) { if (ids[p[0]]) p[2].forEach(function (q) { if (q[0] > 0) E.push([q[0], ms(q[0], q[1], q[4])]); }); });
+      var last = 0, at = null; E.forEach(function (e) { var x = abs(e[0], e[1]); if (x > last && x < tf - 100) { last = x; at = e; } });
+      if (!at || last < t3 + 700) return SH = three; if (tf - last < 3000) return SH = null; return SH = [at[0], null, at[1] + 1100];
+    };
     var go = function (j, mv) {
       run(j, mv); if (H.clock || H.talk) call(j, mv);
       var now = mv && j === three[0], at = now ? Math.max(60, L(three[0], three[1], 0)) : 0, after = j > three[0] || j === three[0], P = function (a, b, ms) { return now ? [[0, a], [at, a, t.IO], [at + (ms || 900), b]] : [[0, after ? b : a]]; };
-      t.move(c.id + 'rm', now, P(big, small)); t.move(c.id + 'dv', now, P(dbig, dend));
+      var sh = shrink(), late = sh !== three, sat = 0, snow = false, gone2 = !late && after;      // late: the panel comes first, the screen gets small later, or never
+      if (late && sh) { sat = sh[1] ? Math.max(60, L(sh[0], sh[1], 0)) : sh[2]; snow = mv && j === sh[0]; gone2 = j >= sh[0]; }
+      t.move(c.id + 'rm', now, P(big, small));
+      if (!late) t.move(c.id + 'dv', now, P(dbig, dend)); else if (snow) t.move(c.id + 'dv', true, (now ? [[0, dbig], [at, dbig, t.IO], [at + 900, dmid]] : [[0, dmid]]).concat([[Math.max(sat, now ? at + 1000 : 0), dmid, t.IO], [Math.max(sat, now ? at + 1000 : 0) + 900, dend]])); else t.move(c.id + 'dv', now, now ? P(dbig, dmid) : [[0, gone2 ? dend : after ? dmid : dbig]]);
       // the rays go away during the move and come back after it. The first one comes with the first message
       var r0 = c.ray || (c.chat && c.chat[0].on) || [1, 0], first = mv && j === r0[0];
-      if (now) { I.fade(c.id + 'r1', 1, at - 60, 160, 1, 0); I.fade(c.id + 'r2', 1, at + 820, 320, 0, 1); } else { I.fade(c.id + 'r2', 0, 0, 0, 0, after ? 1 : 0); I.fade(c.id + 'r1', first ? 1 : 0, first ? Math.max(0, L(r0[0], r0[1], 0) - 500) : 0, 360, 0, !after && j >= r0[0] ? 1 : 0); }
+      if (late) { if (snow && now) { I.fade(c.id + 'r3', 0, 0, 0, 0, 0); I.fade(c.id + 'r2', 1, Math.max(sat, at + 1000) + 820, 320, 0, 1); } else if (snow) { I.fade(c.id + 'r3', 1, sat - 60, 160, 1, 0); I.fade(c.id + 'r2', 1, sat + 820, 320, 0, 1); } else { I.fade(c.id + 'r3', now ? 1 : 0, now ? at + 820 : 0, 320, 0, after && !gone2 ? 1 : 0); I.fade(c.id + 'r2', 0, 0, 0, 0, gone2 ? 1 : 0); } if (now) I.fade(c.id + 'r1', 1, at - 60, 160, 1, 0); else I.fade(c.id + 'r1', first ? 1 : 0, first ? Math.max(0, L(r0[0], r0[1], 0) - 500) : 0, 360, 0, !after && j >= r0[0] ? 1 : 0); }
+      else if (now) { I.fade(c.id + 'r3', 0, 0, 0, 0, 0); I.fade(c.id + 'r1', 1, at - 60, 160, 1, 0); I.fade(c.id + 'r2', 1, at + 820, 320, 0, 1); } else { I.fade(c.id + 'r3', 0, 0, 0, 0, 0); I.fade(c.id + 'r2', 0, 0, 0, 0, after ? 1 : 0); I.fade(c.id + 'r1', first ? 1 : 0, first ? Math.max(0, L(r0[0], r0[1], 0) - 500) : 0, 360, 0, !after && j >= r0[0] ? 1 : 0); }
       if (c.sad) { var sd = mv && j === c.sad[0]; I.fade(c.id + 'rq', sd ? 1 : 0, sd ? L(c.sad[0], c.sad[1], 0) : 0, 380, 0, j >= c.sad[0] ? 1 : 0); } else I.fade(c.id + 'rq', 0, 0, 0, 0, 0);
-      if (!win) [].forEach.call(k.el(c.id + 'dv').querySelectorAll('.t, .tt'), function (e) { e.classList.toggle('t', !after); e.classList.toggle('tt', after); });
+      if (!win || c.panel && !c.free) [].forEach.call(k.el(c.id + 'dv').querySelectorAll('.t, .tt'), function (e) { var tiny = win ? gone2 : after; e.classList.toggle('t', !tiny); e.classList.toggle('tt', tiny); });
       M.forEach(function (q) { var m = q.m, me = mv && j === m.on[0], a = me ? Math.max(0, L(m.on[0], m.on[1], 0)) : 0, seen = j >= m.on[0]; t.move(q.id, me, me ? [[0, { s: .82, o: 0 }], [a, { s: .82, o: 0 }, t.OUT], [a + 300, ON]] : [[0, seen ? ON : NO]]);
         if (m.from) { var w = m.think || m.on, wm = mv && j === w[0]; I.fade(q.id + 'f', wm ? 1 : 0, wm ? L(w[0], w[1], 0) : 0, 240, 0, j >= w[0] ? 1 : 0); }
         if (m.think && me && m.think[0] < j) { t.move(q.id + 'w', true, [[0, ON], [Math.max(20, a - 90), ON], [Math.max(80, a), NO]]); t.dots(q.id + 'w', 1, 0, Math.max(1500, a)); }
