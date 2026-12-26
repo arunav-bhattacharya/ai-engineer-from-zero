@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "Answer first, then check",
-   "body": "Zoe answers from memory first, out loud, and only then does she look. This is retrieval practice, and it makes answers come fast under pressure. **Answer from memory first, then check.**\n\n`w14/quiz.py` runs the drill for you:\n\n- It picks random cards from all the flashcards of the course.\n- It times each answer and records every miss.\n- Missed cards and slow cards come back first next time.\n\nDo not memorize a bank of questions. [Ahmed Besbes](https://levelup.gitconnected.com/the-ai-engineer-interview-guide-i-wish-i-had-fca327c7e212) (September 2026) calls that \"the wrong way to prepare\". [A hiring manager at Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) says that you must be ready to defend each major decision in your project. So learn the core of each answer, and rebuild the rest.",
+   "body": "This practice has a name: retrieval practice. You pull the answer out of your memory, and the next time it comes faster. **Answer from memory first, then check.**\n\n`w14/quiz.py` runs the drill for you:\n\n- `--n 5` gives you 5 random cards from the whole course.\n- `--deck drill` gives you the 24 interview cards.\n- `--from w05` takes only the cards of one week.\n- `--misses` lists the cards that you miss most.\n\nAn answer over 60 seconds counts as slow. Slow cards also come back first.\n\nDo not memorize a bank of questions. [Ahmed Besbes](https://levelup.gitconnected.com/the-ai-engineer-interview-guide-i-wish-i-had-fca327c7e212) (September 2026) calls that \"the wrong way to prepare\". [A hiring manager at Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) says that you must be ready to defend each major decision in your project. So learn the core of each answer, and rebuild the rest.",
    "refs": [
     {
      "title": "The AI engineer interview guide I wish I had (Ahmed Besbes, 2026)",
@@ -67,13 +67,13 @@
    "next": "The quiz shows a card, and the clock runs. What goes into one minute?",
    "steps": [
     1,
-    4
+    5
    ],
-   "still": "3.9"
+   "still": "5.98"
   },
   {
    "h": "One minute, four moves",
-   "body": "Four moves go into the minute:\n\n1. Define it in one plain sentence.\n2. Say why it matters in production.\n3. Give one number or one example.\n4. Name the trade-off, or what you measure.\n\nThe shape works like this for \"What is semantic caching, and when is it useful?\". The question comes from [the list of Alexey Grigorev](https://alexeyondata.substack.com/p/50-theory-interview-questions-for):\n\n1. A semantic cache reuses a stored answer when a new question seems to mean the same as an old one.\n2. It skips a model call, so it saves cost and time.\n3. [Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) calls it the \"least reliable\" cache, because a bad match returns a wrong answer. In our lab, at a loose threshold of 0.75, 1 of 4 hits was wrong.\n4. So use it only for low-risk FAQs with a strict match threshold. Then measure how often it matches wrongly.\n\nThat answer has 81 words. Spoken, it takes under a minute.",
+   "body": "Four moves go into the minute:\n\n1. Define it in one plain sentence.\n2. Say why it matters in production.\n3. Give one number or one example.\n4. Name the trade-off, or what you measure.\n\nThe shape works like this for \"What is semantic caching, and when is it useful?\". The question comes from [the list of Alexey Grigorev](https://alexeyondata.substack.com/p/50-theory-interview-questions-for):\n\n1. A semantic cache reuses a stored answer when a new question seems to mean the same as an old one.\n2. It skips a model call, so it saves cost and time.\n3. [Chip Huyen](https://huyenchip.com/2024/07/25/genai-platform.html) calls it the \"least reliable\" cache, because a bad match returns a wrong answer. In our lab (w06d10), the threshold was 0.75: two questions with this similarity or a higher one count as the same. 5 new questions came, the cache gave 4 old answers, and 1 was wrong.\n4. So use it only for low-risk FAQs with a strict threshold, such as 0.9. Then measure how often it matches wrongly.\n\nThe wrong one shows the risk: \"How do I turn AutoPay on?\" and \"How do I turn AutoPay off?\" look almost the same to the cache.",
    "refs": [
     {
      "title": "50 theory interview questions for AI engineer roles (Alexey Grigorev)",
@@ -97,16 +97,38 @@
     "expect": "One card, then your time, such as `48.2 s`, and the core points as a list. Some cards add a `Trap:` line. Most first tries run long or forget the number."
    },
    "q": "What goes into one minute?",
-   "next": "The shape works for easy words. Does it also work for a question about the inside of a model?",
+   "next": "Zoe can say it in an interview. Does the same answer help a teammate?",
    "steps": [
-    5,
-    6
+    6,
+    7
    ],
-   "still": "6.9"
+   "still": "7.98"
+  },
+  {
+   "h": "The same answer in a pull request",
+   "q": "Does the same answer help a teammate?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.98",
+   "refs": [],
+   "next": "The shape works for a design choice. Does it also work for the inside of a model?",
+   "body": "Use the four moves each time that somebody asks \"why?\" in a review. This is the comment of Zoe, ready to copy:\n\n```text\nA semantic cache returns a stored answer for a similar question.\nIt saves one model call per hit.\nIn our probe, 1 of 4 hits was wrong at a threshold of 0.75.\nThis page shows amounts, so a wrong hit costs trust. I leave it out.\n```\n\nThe comment helps the reader in three ways:\n\n- The first line explains the word, so the teammate does not need to search.\n- The number has a source. The teammate can run the same test.\n- The last line is a decision, and it names the reason.\n\nIf the page only had opening hours, the last line could be the opposite: \"A wrong hit does little harm here, so I add it.\" The first three lines stay the same.",
+   "try": {
+    "title": "Write one comment",
+    "minutes": 4,
+    "steps": [
+     "Open a pull request of your own, or take the last change that you made in this course.",
+     "Pick one choice in it, such as a model, a threshold or a limit.",
+     "Write four lines: what it is, why it helps, one number, and when you do not use it."
+    ],
+    "expect": "Four lines, under 60 words together. If you have no number, write how you can measure it. That is your next small test."
+   }
   },
   {
    "h": "Two answers from the inside",
-   "body": "The same four moves work for the inside of a model. You need the intuition, and what it means for memory and cost. You rarely need the math. [The team at Elicit](https://www.latent.space/p/hiring) says that \"AI engineers are not ML experts\" (ML, machine learning, trains the models). Yet candidates report \"What is a KV cache?\" at a large tech company ([IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview)). So rehearse two answers.\n\n\"Walk me through a transformer\" (w02d9):\n\n1. Each token becomes a vector. A stack of the same block updates every vector, and the last vector picks the next token.\n2. One block has two parts. In attention, each token reads the earlier tokens. The MLP then works on each token alone. A residual connection adds the result of each part to its input. RMSNorm keeps the numbers in range before each part. RoPE turns each query and key by an angle that depends on the place of the token, so attention knows the order.\n3. In Llama 3 8B, each of the 32 blocks keeps the vector at 4,096 numbers.\n4. Attention compares each token with every earlier token, so its work grows with the square of the context. The KV cache and FlashAttention exist because of that cost.\n\n\"How big is the KV cache, and how does serving manage it?\" (w11d10):\n\n1. The cache keeps a key and a value for every earlier token in every layer, so decode does not compute them again.\n2. It grows in a straight line with the context and with the users. It sets how many requests fit next to the weights.\n3. KV bytes per token = 2 × layers × KV heads × head size × bytes. Llama 3 8B needs 128 KiB per token. Llama 3.1 8B has the same shape and a 128k context, so one full request needs 16 GiB.\n4. Serving cuts the cost in three ways.\n\nThe three ways to cut the cost:\n\n- PagedAttention stores the cache in small blocks, so a request wastes at most one block.\n- A sliding window keeps only the last W tokens in most layers, so the size of the cache stays flat (w11d11).\n- FlashAttention computes attention in tiles, so the N × N score matrix never goes to GPU memory. It cuts memory traffic, and the cache keeps the same size.",
+   "body": "The same four moves work for the inside of a model. You need the intuition, and what it means for memory and cost. You rarely need the math. [The team at Elicit](https://www.latent.space/p/hiring) says that \"AI engineers are not ML experts\" (ML, machine learning, trains the models). Yet candidates report \"What is a KV cache?\" at a large tech company ([IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview)). So rehearse two answers.\n\n\"Walk me through a transformer\" (w02d9):\n\n1. What: each token becomes a vector, a list of numbers. A stack of equal blocks updates every vector, and the last vector picks the next token.\n2. Why: each block has two parts. In attention, a token takes information from the earlier tokens. Then the MLP, a small network, works on each token alone.\n3. Number: Llama 3 8B has 32 blocks, and each vector has 4,096 numbers.\n4. Limit: each token is compared with every earlier one, so the work grows with the square of the context.\n\nIf the interviewer wants one level deeper, add these three terms:\n\n- Residual connection: it adds the result of each part to its input.\n- RMSNorm: it keeps the numbers in range before each part.\n- RoPE: it puts the place of each token into attention, so the order counts.\n\n\"How big is the KV cache, and how does serving manage it?\" (w11d10):\n\n1. The cache keeps a key and a value for every earlier token in every layer, so decode does not compute them again.\n2. It grows in a straight line with the context and with the users. It sets how many requests fit next to the weights.\n3. KV bytes per token = 2 × layers × KV heads × head size × bytes. For Llama 3 8B, this is 2 × 32 × 8 × 128 × 2 bytes = 128 KiB per token. Llama 3.1 8B has the same shape and a 128k context, so one full request needs 16 GiB.\n4. Serving cuts the cost in three ways.\n\nThe three ways to cut the cost:\n\n- PagedAttention stores the cache in small blocks, so a request wastes at most one block.\n- A sliding window keeps only the last W tokens in most layers, so the size of the cache stays flat (w11d11).\n- FlashAttention computes attention in tiles, so the N × N score matrix never goes to GPU memory. It cuts memory traffic, and the cache keeps the same size.",
    "refs": [
     {
      "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
@@ -127,19 +149,19 @@
      "Do the same for the KV cache question.",
      "Check each answer against the lists above. Mark each term that you left out."
     ],
-    "expect": "Each answer fits in about a minute. A full transformer answer names attention, the MLP, the residual, the norm and RoPE. A full KV cache answer has the formula, one number and at least two of the serving fixes."
+    "expect": "Each answer fits in about a minute. A full transformer answer names the vectors, attention, the MLP, one number and the cost. A full KV cache answer has the formula, one number and at least two of the serving fixes."
    },
    "q": "Does the shape also work for the inside of a model?",
    "next": "Both answers are ready. But is each fact in them still true?",
    "steps": [
-    7,
-    8
+    9,
+    10
    ],
-   "still": "7.9"
+   "still": "10.98"
   },
   {
    "h": "Facts that went stale",
-   "body": "Some facts are not true any more, and many prep guides still repeat them. Interviewers notice, so update these:\n\n| Subject | What is true now |\n|---|---|\n| Claude | API version `2026-10-21` rejects `temperature`, `top_p` and `top_k` with a 400 error, even at their default values ([migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21)) |\n| OpenAI | The GPT-6 model pages document reasoning effort and do not mention `temperature` ([models page](https://developers.openai.com/api/docs/models)) |\n| MCP, the standard to offer tools to models | The [2026-07-28 spec](https://modelcontextprotocol.io/specification/2026-07-28) is stateless. Version 2 of the Python SDK renamed `FastMCP` to `MCPServer` |\n| Model names | They change, so talk in tiers: flagship, balanced and small ([Claude models overview](https://platform.claude.com/docs/en/about-claude/models/overview)) |\n\nThe three settings of Claude made the word choice more or less random. The current Claude models already accept only the default values. The control to use is `output_config.effort`, which sets how hard the model works on a reply. For another model, check its page before you send a sampling setting. A reasoning model thinks in hidden steps before it answers.\n\nTemperature 0 was never fully deterministic on hosted models ([Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)). The server runs your request in a batch with other requests. The size of the batch changes the order of the math a little, and that can flip a word.\n\nSo the current answer to \"How do you make it deterministic?\" is: \"Repeatable behavior comes from structured outputs, validation and evals. No sampling setting gives it.\" Structured outputs force the reply into a JSON shape that you define. Validation is code that checks the reply.\n\nOne current prep page, [the transformer guide of techinterview.org](https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/), still says that temperature 0 gives you \"greedy, near-deterministic output\". Greedy means that the model always takes the most likely next token. So check the date of each guide.",
+   "body": "Check each product fact in the current docs before an interview. These four changed, and many guides still have the old version:\n\n| Subject | What is true now |\n|---|---|\n| Claude | API version `2026-10-21` rejects `temperature`, `top_p` and `top_k` with a 400 error, even at their default values ([migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21)) |\n| OpenAI | The GPT-6 model pages document reasoning effort and do not mention `temperature` ([models page](https://developers.openai.com/api/docs/models)) |\n| MCP, the standard to offer tools to models | The [2026-07-28 spec](https://modelcontextprotocol.io/specification/2026-07-28) is stateless. Version 2 of the Python SDK renamed `FastMCP` to `MCPServer` |\n| Model names | They change, so talk in tiers: flagship, balanced and small ([Claude models overview](https://platform.claude.com/docs/en/about-claude/models/overview)) |\n\nThese three settings made the word choice more or less random. With the older API version, new Claude models still accept them, but only at their default values. The Python library of the current version has no such field, so it stops before it sends anything. The control to use is `output_config.effort`, which sets how hard the model works on a reply. For another model, check its page before you send a sampling setting. A reasoning model thinks in hidden steps before it answers.\n\nTemperature 0 was never fully deterministic on hosted models ([Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)). The server runs your request in a batch with other requests. The size of the batch changes the order of the math a little, and that can flip a word.\n\nSo the current answer to \"How do you make it deterministic?\" is: \"Repeatable behavior comes from structured outputs, validation and evals. No sampling setting gives it.\" Structured outputs force the reply into a JSON shape that you define. Validation is code that checks the reply.\n\nOne current prep page, [the transformer guide of techinterview.org](https://www.techinterview.org/post/3233476821/what-llm-interviewers-ask-about-transformers/), still says that temperature 0 gives you \"greedy, near-deterministic output\". Greedy means that the model always takes the most likely next token. So check the date of each guide.",
    "refs": [
     {
      "title": "Migration guide for API version 2026-10-21 (Claude docs)",
@@ -169,14 +191,14 @@
    "q": "Is each fact in the answers still true?",
    "next": "The facts are current now. Why does an answer with right facts still fail?",
    "steps": [
-    9,
-    11
+    11,
+    12
    ],
-   "still": "11.9"
+   "still": "11.98"
   },
   {
    "h": "Why answers fail",
-   "body": "Such an answer does not show how you build. Weak answers fail in the same few ways:\n\n| Fault | Repair |\n|---|---|\n| A definition with no production effect | Add what it does to cost, latency or risk |\n| No number at all | Add one, even a rough one, such as \"about 0.75 words per token\" |\n| A framework name in place of a mechanism | Draw the loop or the pipeline |\n| Certainty about how a model behaves | Say how you measure it on your own data |\n| A stale fact | Check the date of your source |\n\n[The TWIML episode with Chip Huyen on AI engineering pitfalls](https://twimlai.com/go/715) covers the production side of these answers.",
+   "body": "Right facts alone do not show how you build. Weak answers fail in the same few ways:\n\n| Fault | Repair |\n|---|---|\n| A definition with no production effect | Add what it does to cost, latency or risk |\n| No number at all | Add one, even a rough one, such as \"about 0.75 words per token\" |\n| A framework name in place of a mechanism | Draw the loop or the pipeline |\n| Certainty about how a model behaves | Say how you measure it on your own data |\n| A stale fact | Check the date of your source |\n\n[The TWIML episode with Chip Huyen on AI engineering pitfalls](https://twimlai.com/go/715) covers the production side of these answers.",
    "refs": [
     {
      "title": "What LLM interviewers actually ask about transformers (techinterview.org)",
@@ -202,14 +224,14 @@
    "q": "Why does an answer with right facts still fail?",
    "next": "Zoe can repair a weak answer. Which questions can she answer from her own work?",
    "steps": [
-    12,
+    13,
     13
    ],
-   "still": "13.9"
+   "still": "13.98"
   },
   {
    "h": "Answer from your own work",
-   "body": "Some concept questions are backend questions with a model in the middle. Answer them from experience, in general terms:\n\n| Question about | Your pattern |\n|---|---|\n| Reliable calls (w03d5) | One retry layer with jittered backoff, and idempotency keys on side effects, so a retried write happens once |\n| Durable agents (w09d5) | Model calls and tool calls as Temporal Activities, so a crash resumes the run |\n| Observability (w10d1) | A trace per request with a span per call, plus the cost per successful task |\n| Card data (w10d4) | Never send a full card number to a model. Redact it before prompts and logs |\n\nJittered backoff means waits that grow, plus a random amount. A span is one timed step.\n\nTalk in patterns, never in the details of your employer. \"In payments, we put a key on every retry\" is safe and strong. Names of internal services, real volumes and incident details stay out of the room.",
+   "body": "Some concept questions are backend questions with a model in the middle. Answer them from experience, in general terms:\n\n| Question about | Your pattern |\n|---|---|\n| Reliable calls (w03d5) | One retry layer with jittered backoff, and idempotency keys on side effects, so a retried write happens once |\n| Durable agents (w09d5) | Model calls and tool calls as Temporal Activities, so a crash resumes the run |\n| Observability (w10d1) | A trace per request with a span per call, plus the cost per successful task |\n| Card data (w10d4) | Never send a full card number to a model. Redact it before prompts and logs |\n\nJittered backoff means waits that grow, plus a random amount. A span is one timed step.\n\nTalk in patterns, never in the details of your employer. Before you say a sentence, ask: could a reader of the news learn something about your employer from it? If yes, leave it out. A number that you measured in a lab of this course is safe.",
    "refs": [
     {
      "title": "Activity definition: idempotency (Temporal docs)",
@@ -236,9 +258,9 @@
    "next": "Zoe can explain things in one minute now. In w14d5, she gets broken code, an assistant and a clock.",
    "steps": [
     14,
-    16
+    17
    ],
-   "still": "14.9"
+   "still": "14.98"
   }
  ],
  "analogy": "The drill works like flashcards for a certification exam:\n\n- You test yourself first, and then you check.\n- The cards that you miss come back sooner.\n- Over many sessions, the list of misses gets shorter.\n\nThe analogy breaks at the words. Interviewers rarely ask the exact words of a card. So you practice to rebuild the core of the answer, and you never recite it.",
@@ -294,7 +316,7 @@
   }
  ],
  "kotlin": "`w14/quiz.py` is a study tool, so Python is fine for it. The JVM matters inside your answers. When a concept question turns into \"How do you build it?\", name the JVM parts too:\n\n- `@RegisterAiService` interfaces for model calls\n- `@Tool` methods for tools\n- `PgVectorEmbeddingStore` for vectors\n- Temporal Java Activities for durable steps\n\nCheck the current LangChain4j docs before you quote exact names.",
- "mistake": "The usual mistake: you recite a definition and stop. The interviewer learns that you read a glossary, and nothing about how you build. Add the production effect and one number, then stop.",
+ "mistake": "You recite a definition and stop. The interviewer learns that you read a glossary, and nothing about how you build. Add the production effect and one number, then stop.",
  "tie_in": "Many \"AI\" questions are about retries, idempotency and tracing with a model in the middle. Answer them with the confidence that you bring to a design review for payments.",
  "task": {
   "title": "Do a 30-minute drill session",
@@ -402,12 +424,13 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How to practice from memory",
-   "The four moves of a one-minute answer",
-   "Two answers about the inside of a model",
-   "Which facts in old guides are stale",
-   "How to repair a weak answer",
-   "What to say about your own work, and what not"
+   "Why you answer before you check",
+   "Which four moves fit into one minute",
+   "How the same answer works in a review",
+   "How to explain a transformer and its cache",
+   "Which facts are old",
+   "Why a right answer can be weak",
+   "What you can share from your own work"
   ],
   "steps": [
    {
@@ -431,8 +454,18 @@
     ]
    },
    {
-    "t": "Two answers from the inside",
+    "t": "The same answer in a pull request",
     "sec": 2,
+    "b": "A teammate asks Zoe in a review: why is there no semantic cache? She writes four short lines, and one of them says: 1 of 4 was wrong. The teammate understands the choice, and approves the change.",
+    "c": [
+     "tip",
+     "Rule",
+     "End with a decision and its reason."
+    ]
+   },
+   {
+    "t": "Two answers from the inside",
+    "sec": 3,
     "b": "Some questions look inside the model, so Zoe rehearses two answers. In a transformer, one block has two parts: attention, and then the MLP. The KV cache keeps a key and a value for each earlier token. For Llama 3 8B, this takes 128 KiB for each token.",
     "c": [
      "tip",
@@ -442,7 +475,7 @@
    },
    {
     "t": "Facts that went stale",
-    "sec": 3,
+    "sec": 4,
     "b": "An old guide tells Zoe: set the temperature to zero. But the current version of the Claude API rejects this setting. So her answer names a fixed output shape, checks in code, and evals. And from now on, she looks at the date of each guide.",
     "c": [
      "warn",
@@ -452,7 +485,7 @@
    },
    {
     "t": "Why answers fail",
-    "sec": 4,
+    "sec": 5,
     "b": "After the drill, the quiz shows the cards that Zoe misses most. One answer is only a definition, and it says nothing about cost or risk. It also has no number, so it sounds like a glossary. Zoe adds one effect and one number, and she says it again.",
     "c": [
      "insight",
@@ -462,7 +495,7 @@
    },
    {
     "t": "Answer from your own work",
-    "sec": 5,
+    "sec": 6,
     "b": "Many questions are about backend work, with a model in the middle. Zoe talks about a key on each retry, so a payment happens once. But names and real volumes of an employer stay out of the room.",
     "c": [
      "next",
@@ -472,7 +505,7 @@
    }
   ]
  },
- "lead": "Zoe knows the words: token, KV cache, semantic cache. Then somebody asks her one of them out loud, and her answer is long and has no number. In the interview, she gets about one minute for each question.",
+ "lead": "You know the word, but in the interview the minute is over before the important point. In this lesson, you practice answers of one minute: from memory, in four moves, with one number and with current facts.",
  "form": "one-video",
  "video": "w14d4-concept"
 }

@@ -44,7 +44,7 @@
   {
    "h": "It runs only on my Mac",
    "q": "All tests of Zoe pass. Why does the project fail for Kate?",
-   "body": "The Mac of Zoe has more than her repo lists. Kate has only the repo, so the command in the README ends with `ModuleNotFoundError`, and she closes the tab.\n\nThe course folder has an editable install, so every file in it is importable from anywhere. A project that forgets a file still passes on your machine.\n\nIn w13d7, you shipped the helper with a scorecard. A portfolio usually holds two or three projects, and each one must run without the others. So check each project as a reviewer meets it: in a clean folder that sees only what the project lists.",
+   "body": "Two installs on the Mac of Zoe hide the fault:\n\n- **An editable install.** `uv sync` puts the course folder on the import path of Python. So `import rag.search` works from each project, also when `rag/` is not a part of it.\n- **Old packages.** A package from another project is still in the environment, and no list names it.\n\nKate has neither of them, so for her the same command ends with `ModuleNotFoundError`. Look at your own path: `uv run python -c \"import sys; print(sys.path)\"`. Each folder in this list can hide a missing file.\n\nIn w13d7, you shipped the helper with a scorecard. A portfolio usually holds two or three projects, and each one must run without the others. So check each project as a reviewer meets it: in a clean folder that sees only what the project lists.",
    "refs": [],
    "try": {
     "title": "List the projects",
@@ -53,19 +53,19 @@
      "Add the files from the Code section to `portfolio/`.",
      "Run `uv run python -m portfolio.check --list`."
     ],
-    "expect": "Four lines. `research` shows `[locked: finish Research with an evidence ledger and Research when pages lie]`."
+    "expect": "Four lines: three projects, and `draft`, which you repair in the fifth part. `research` shows `[locked: finish Research with an evidence ledger and Research when pages lie]`."
    },
    "next": "Which projects do you show, and what belongs to each one?",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "3.6"
+   "still": "2.98"
   },
   {
    "h": "Choose two or three projects",
    "q": "Which projects do you show, and what belongs to each one?",
-   "body": "Take the capstone, and add one or two smaller projects. Three projects come from this course:\n\n| Project | What it shows | When |\n|---|---|---|\n| `helper` | The protected bill-pay helper, your capstone | Always |\n| `retrieval` | Keyword against hybrid search, with access rules and six numbers | A second, smaller piece that a reviewer reads in ten minutes |\n| `research` | The research agent with its evidence ledger, under attack | After w10d11 and w10d12, because its README quotes their results |\n\nEach project has an entry in `portfolio/projects.json`. This entry is the manifest, and it lists:\n\n- the files\n- the dependencies with their pins\n- the result commands, with the line that each one must print\n- the tests and the README\n\nWhat the manifest lists is the project, and nothing else is.",
+   "body": "Take the capstone, and add one or two smaller projects. Three projects come from this course:\n\n| Project | What it shows | When |\n|---|---|---|\n| `helper` | The protected bill-pay helper, your capstone | Always |\n| `retrieval` | Keyword against hybrid search, with access rules and six numbers | A second, smaller piece that a reviewer reads in ten minutes |\n| `research` | The research agent with its evidence ledger, under attack | After w10d11 and w10d12, because its README quotes their results |\n\nEach project has an entry in `portfolio/projects.json`. This entry is the manifest, and it lists:\n\n- the files and the README\n- the dependencies with their pins (a pin is the version that you allow)\n- the result commands, with the line that each one must print\n- the command for the tests\n\nThis is the entry of the search project, shortened:\n\n```json\n\"retrieval\": {\n  \"files\": [\"rag/keyword_vs_hybrid.py\", \"tests/test_keyword_vs_hybrid.py\"],\n  \"readme\": \"portfolio/readmes/retrieval.md\",\n  \"deps\": {\"pytest\": \"pytest>=9.0\"},\n  \"results\": [{\"cmd\": [\"-m\", \"rag.keyword_vs_hybrid\"],\n               \"expect\": \"hybrid   recall@2 8/8  MRR 0.94  supported 8/8\"}],\n  \"tests\": [\"-m\", \"pytest\", \"-q\", \"tests/test_keyword_vs_hybrid.py\"]\n}\n```\n\nFor your own project, copy this entry and change the five values.",
    "refs": [],
    "try": {
     "title": "Unlock the third project",
@@ -78,15 +78,15 @@
    },
    "next": "How do you find a missing file before the reviewer does?",
    "steps": [
-    4,
-    5
+    6,
+    7
    ],
-   "still": "5.7"
+   "still": "7.98"
   },
   {
    "h": "A folder that hides nothing",
    "q": "How do you find a missing file before the reviewer does?",
-   "body": "Run the project in a new folder that has only the files of the manifest. The checker works in three steps:\n\n1. It copies the files in the manifest into a new temporary folder, and nothing else.\n2. It puts only two entries on `PYTHONPATH`: the clean folder, and the folder of installed packages.\n3. It runs Python with [`-S`](https://docs.python.org/3/using/cmdline.html#cmdoption-S). This flag skips the site setup, so the editable install of the course folder never loads.\n\nA file that the manifest forgets now fails here, as it fails for a reviewer.\n\nThe checker also reads every `import`, and it asks three questions. Is it the standard library? Is it a file of the project? Is it declared, with a pin?\n\nThis scan has a limit. The first run of the helper passed the scan, and then a test failed. `protected_check.py` loads the starter file through `importlib`, and a scan cannot see that. Only the clean run found it.",
+   "body": "Run the project in a new folder that has only the files of the manifest. The checker works in three steps:\n\n1. It copies the files in the manifest into a new temporary folder, and nothing else.\n2. It puts only two entries on `PYTHONPATH`: the clean folder, and the folder of installed packages.\n3. It runs Python with [`-S`](https://docs.python.org/3/using/cmdline.html#cmdoption-S). This flag skips the site setup, so the editable install of the course folder never loads.\n\nA file that the manifest forgets now fails here, as it fails for a reviewer.\n\nThe checker also reads every `import`, and it asks three questions. Is it the standard library? Is it a file of the project? Is it declared, with a pin? This scan finds an old package that is only on your machine. The clean run cannot find it, because the installed packages are on its path.\n\nThis scan has a limit. The first run of the helper passed the scan, and then a test failed. `protected_check.py` loads the starter file through `importlib`, and a scan cannot see that. Only the clean run found it.",
    "refs": [
     {
      "title": "Python command line: the -S option and PYTHONPATH (Python docs)",
@@ -98,7 +98,8 @@
     "id": "clean",
     "title": "A forgotten file passes on the laptop, and it fails in the clean folder",
     "lead": "One project on your laptop and in the clean folder of the checker.",
-    "caption": "The file and the test counts come from this part and its try box."
+    "caption": "The file and the test counts come from this part and its try box.",
+    "why": "the two runs side by side, with the file that is in only one of them"
    },
    "try": {
     "title": "Find the hidden file",
@@ -111,15 +112,15 @@
    },
    "next": "The project runs. Can Kate trust what the README says?",
    "steps": [
-    6,
-    10
+    8,
+    11
    ],
-   "still": "10.8"
+   "still": "8.98"
   },
   {
    "h": "Results, README, keys",
    "q": "The project runs. Can Kate trust what the README says?",
-   "body": "She can trust it when a script compares the README with the code. Three more checks do that work:\n\n| Check | What must be true |\n|---|---|\n| `results` | Each result command runs in the clean folder, and prints its result line |\n| `docs` | The README has Problem, Run it, Results and Limits, and quotes every result line word for word |\n| `secrets` | No key-like literal, no private key block, no provider key format, no `.env` file |\n\nIf the README says `recall@2 7/8` and the code prints `8/8`, the `docs` check fails.\n\n**A number in a README is a claim, and the clean run is its evidence.**\n\nThe `secrets` check does not find every key. Keep keys out of the code from the start: read them from the environment, as [the twelve-factor config rule](https://12factor.net/config) says. Turn on [secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) for the public repo as a second check.",
+   "body": "Kate can trust the README when a script compares it with the output of the program. Three more checks do that work:\n\n| Check | What must be true |\n|---|---|\n| `results` | Each result command runs in the clean folder, and prints its result line |\n| `docs` | The README has Problem, Run it, Results and Limits, and quotes every result line word for word |\n| `secrets` | No key-like literal, no private key block, no provider key format, no `.env` file |\n\nThis is the result line of the search project. The README must quote it with each space:\n\n```text\nhybrid   recall@2 8/8  MRR 0.94  supported 8/8\n```\n\nIt says that the right text was in the first two results for 8 of 8 questions.\n\nThe `secrets` check knows only some forms of keys. So read each key from an environment variable, as [the twelve-factor config rule](https://12factor.net/config) says. Turn on [secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) for the public repo as a second check.",
    "refs": [
     {
      "title": "The Twelve-Factor App: III. Config",
@@ -142,15 +143,15 @@
    },
    "next": "A first draft fails five checks. What do you repair first?",
    "steps": [
-    11,
-    12
+    12,
+    13
    ],
-   "still": "12.10"
+   "still": "12.98"
   },
   {
    "h": "Repair the first draft",
    "q": "A first draft fails five checks. What do you repair first?",
-   "body": "Repair the dependencies first, because the results and the tests cannot pass without them. The `draft` entry is a first draft of the retrieval project, and it fails on purpose:\n\n| Check | The fault in the draft |\n|---|---|\n| `deps` | It imports a package that it never declares, and a helper file that it never includes |\n| `results`, `tests` | They stop at the missing package |\n| `docs` | The README has no Run it section and no Limits section |\n| `secrets` | A key is in the code, and an env file is in the folder |\n\nRead the report from top to bottom, and repair in that order. Each repair is small.\n\nRun the checker before every push to the public repo, not once at the end. Then a reviewer always meets the project in the state that the report shows.",
+   "body": "Repair the dependencies first, because the results and the tests cannot pass without them. The `draft` entry in the manifest is an old version of the search project. It is in the lab for practice, and it fails on purpose:\n\n| Check | The fault in the draft |\n|---|---|\n| `deps` | It imports a package that it never declares, and a helper file that it never includes |\n| `results`, `tests` | They stop at the missing package |\n| `docs` | The README has no Run it section and no Limits section |\n| `secrets` | A key is in the code, and an env file is in the folder |\n\nRead the report from top to bottom, and repair in that order. Each repair is small.",
    "refs": [],
    "try": {
     "title": "Read the draft report",
@@ -159,17 +160,35 @@
      "Run `uv run python -m portfolio.check draft`.",
      "Write down each FAIL line and the fix for it."
     ],
-    "expect": "Five checks fail: deps, results, tests, docs and secrets. Only the clean copy passes."
+    "expect": "Five checks fail: deps, results, tests, docs and secrets."
    },
-   "next": "Kate can now run each project, and each number has its evidence. In w14d8, you link every line of your résumé to such a run.",
+   "next": "Your own projects are clean. Who runs this check when you forget it?",
    "steps": [
-    13,
-    15
+    14,
+    14
    ],
-   "still": "14.7"
+   "still": "14.98"
+  },
+  {
+   "h": "Let a server run it",
+   "q": "Who runs this check when you forget it?",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "15.98",
+   "refs": [
+    {
+     "title": "Continuous integration (GitHub Docs)",
+     "url": "https://docs.github.com/en/actions/get-started/continuous-integration",
+     "kind": "docs"
+    }
+   ],
+   "next": "Kate can now run each project, and each number has its evidence. In w14d8, you link every line of your résumé to such a run.",
+   "body": "A build server runs it for you. On each push, GitHub Actions starts a new, empty machine, and this machine gets only the files of your repo. Put this file into `.github/workflows/check.yml` of a project:\n\n```yaml\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10\n      - run: uv run python -m pytest -q\n```\n\nChoose the kind of empty place that fits the project:\n\n| Place | Use it when |\n|---|---|\n| Clean folder | You want an answer in seconds, before a push |\n| Build server | Other people change the project too |\n| Container | The project needs a database or another program |\n\nThis file runs only the tests. For all five checks, copy the folder `portfolio/` into your repo, and change the last line to `uv run python -m portfolio.check`. We did not run this workflow in the lab. It costs no money for a public repo.\n\nNext action: do the task below, and put your own projects into the manifest."
   }
  ],
- "analogy": "Checking a project in a clean folder works like a cooking show that sends a recipe to a viewer. In the studio kitchen, the dish always works: the salt is in the drawer, and a helper has the oven warm. The viewer has only the recipe card. So before the card goes out, the show cooks the dish in an empty test kitchen with only the items on the card. Map it part by part. The studio kitchen is your laptop, and the recipe card is the manifest. The empty test kitchen is the clean folder. The photo on the card is the result line in the README. The picture breaks at one point. A missing pinch of salt only changes the taste. A missing file stops the program at once.",
+ "analogy": "A cooking show has two kitchens. In the studio, the salt is in a drawer, so nobody sees that it is not on the recipe card. In the second, empty kitchen, the cook has only the things on the card, and the soup shows the fault. Your computer is the studio, the manifest is the card, and the clean folder is the empty kitchen.\n\nThe picture breaks at one point: soup without salt is still soup, but a program without a file stops.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The manifest lists the files. Only those files go into a clean folder, where Python runs with -S and cannot see the repo. Five checks run there: deps, results, tests, docs and secrets. A project passes only if all five pass.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Only what the manifest lists reaches the clean folder</text><rect class=\"bx\" x=\"8\" y=\"86\" width=\"96\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Your repo</text><text class=\"ts\" x=\"56\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">everything</text><rect class=\"bxp\" x=\"132\" y=\"86\" width=\"96\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"180\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Manifest</text><text class=\"tk\" x=\"180\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">listed files</text><rect class=\"bxo\" x=\"256\" y=\"86\" width=\"104\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Clean folder</text><text class=\"tk\" x=\"308\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">python -S</text><rect class=\"bxg\" x=\"388\" y=\"52\" width=\"124\" height=\"116\" rx=\"10\"/><text class=\"tk\" x=\"450\" y=\"74\" font-size=\"12\" text-anchor=\"middle\">Five checks</text><text class=\"tk\" x=\"450\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">deps</text><text class=\"tk\" x=\"450\" y=\"110\" font-size=\"11\" text-anchor=\"middle\">results</text><text class=\"tk\" x=\"450\" y=\"126\" font-size=\"11\" text-anchor=\"middle\">tests</text><text class=\"tk\" x=\"450\" y=\"142\" font-size=\"11\" text-anchor=\"middle\">docs</text><text class=\"tk\" x=\"450\" y=\"158\" font-size=\"11\" text-anchor=\"middle\">secrets</text><line class=\"ln\" x1=\"104\" y1=\"110\" x2=\"130\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"228\" y1=\"110\" x2=\"254\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"360\" y1=\"110\" x2=\"386\" y2=\"110\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"180\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">a forgotten file never arrives</text><text class=\"ts\" x=\"308\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">the repo is not</text><text class=\"ts\" x=\"308\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">importable here</text><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">a project passes only when all five checks pass</text></svg>",
  "diagram_caption": "Only the files in the manifest reach the clean folder, where Python cannot see the repo. Five checks run there, and a project passes only when all five pass.",
  "worked": {
@@ -319,11 +338,12 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a laptop hides a missing file",
-   "How to choose two or three projects",
-   "Why the clean folder runs Python with -S",
-   "What the five checks prove",
-   "How to read and repair a report that fails"
+   "Why a project runs only on your computer",
+   "Which projects to show, and what a manifest names",
+   "How a clean folder finds a missing file",
+   "How to prove a number in a README",
+   "What to repair first",
+   "How a build server runs the check"
   ],
   "steps": [
    {
@@ -375,10 +395,20 @@
      "Key idea",
      "Repair the dependencies first, and then the rest."
     ]
+   },
+   {
+    "t": "Let a server run it",
+    "sec": 5,
+    "b": "Zoe pushes a change to her repo. A build server starts a new machine, and it copies only the repo. It runs the tests, and Zoe sees the result next to her change.",
+    "c": [
+     "next",
+     "Rule",
+     "Check it in an empty place each time, and not only one time."
+    ]
    }
   ]
  },
- "lead": "Kate reviews the projects of Zoe for a job. She copies a repo and runs the first command, and it stops, because the repo does not have one file. On the Mac of Zoe, all tests pass.",
+ "lead": "You send your best program to Kate, who has a job for a developer. On her computer, it stops, because one file is not in the project. In this lesson, one script finds such a fault first, in a clean folder.",
  "form": "one-video",
  "video": "w13d11-concept"
 }

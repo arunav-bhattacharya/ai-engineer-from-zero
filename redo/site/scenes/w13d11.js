@@ -1,4 +1,4 @@
-/* w13d11 · Portfolio workshop: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d11.tour.json).
+/* w13d11 · Portfolio workshop: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w13d11.tour.json).
    The engine and the places are those of scenes/w12d5.js. Kate, who reviews the projects, stands at `who`, and Zoe at `in`, as in w13d3 and w13d4.
    The files go from `far` and `low` through `near` to the folder at `hub`. */
 (function () {
@@ -53,7 +53,13 @@
         { hi: 'far near', hot: 'nf nl', set: { near: { rows: five('bad', 'bad', 'bad', 'bad', 'bad') } }, note: { near: ['5 checks fail', 'danger'] }, go: [['nf', 'poison'], ['nl', 'poison', 1000]] },
         { hi: 'in near', hot: 'nf', set: { near: { rows: five('ok', 'bad', 'bad', 'bad', 'bad') } }, note: { far: ['packages, files', 'sand'], near: ['1 repaired', 'sand'] }, go: [['nf', 'msg']] },
         { hi: 'in near', hot: 'nf', set: { near: { rows: five('ok', 'ok', 'ok', 'ok', 'ok') } }, note: { far: ['text, key', 'sand'], near: ['all 5 pass', 'mint'] }, go: [['nf', 'msg']] },
-        { hi: 'who hub', hot: 'pn mw', note: { hub: ['it runs', 'mint'] }, go: [['pn', 'back'], ['mw', 'back', 1000, 1]] }] }
+        { hi: 'who hub', hot: 'pn mw', note: { hub: ['it runs', 'mint'] }, go: [['pn', 'back'], ['mw', 'back', 1000, 1]] }] },
+    { t: 'Let a server run it', obj: { who: KATE, in: ZOE, hub: ['New machine', 'container'], near: ['The repo', 'docs'], far: ['Her change', 'form', { rows: [r('tests')] }], low: ['Build server', 'app'] }, links: [['mw', 'who', 'hub'], ['pi', 'in', 'hub', 'both'], PN, NF, NL],
+      label: 'Zoe pushes a change to her repo. A build server starts a new machine and copies only the repo. The tests run there, and Zoe sees the result.',
+      beats: [
+        { hi: 'far near', hot: 'nf', note: { near: ['a push', 'sand'] }, go: [['nf', 'msg']] },
+        { hi: 'low hub', hot: 'nl pn', note: { hub: ['only the repo', 'violet'] }, go: [['nl', 'req'], ['pn', 'msg', 1000]] },
+        { hi: 'hub in', hot: 'pi', set: { far: { rows: [r('tests', 'ok')] } }, note: { hub: ['tests pass', 'mint'] }, go: [['pi', 'back', 0, 1]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

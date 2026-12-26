@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One hundred percent, from this morning |  | 33 s |
-| 2 | How an old number comes back |  | 23 s |
-| 3 | The end of the month |  | 21 s |
+| 1 | One hundred percent, from this morning |  | 35 s |
+| 2 | How an old number comes back |  | 24 s |
+| 3 | The end of the month |  | 22 s |
 | 4 | The same close for code |  | 24 s |
-| 5 | One script, five steps |  | 28 s |
-| 6 | One run, one name, one file |  | 22 s |
-| 7 | Two scores side by side |  | 26 s |
-| 8 | Safety, time and cost |  | 28 s |
-| 9 | Three names |  | 24 s |
-| 10 | A failure in four parts |  | 32 s |
-| 11 | Three fixes, and not ten |  | 25 s |
-| 12 | Save the proof today |  | 26 s |
-| 13 | When do you stop and measure? |  | 28 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 28 s |
+| 5 | One script, five steps |  | 29 s |
+| 6 | One run, one name, one file |  | 23 s |
+| 7 | Two scores side by side |  | 27 s |
+| 8 | Safety, time and cost |  | 30 s |
+| 9 | Three names |  | 25 s |
+| 10 | A failure in four parts |  | 34 s |
+| 11 | Three fixes, and not ten |  | 27 s |
+| 12 | Save the proof today |  | 27 s |
+| 13 | When do you stop and measure? |  | 30 s |
+| 14 | Dos and don’ts |  | 45 s |
+| 15 | The whole picture, and your turn |  | 30 s |
 
-Total: about 6:52.
+Total: about 7:09.
 
 ### 1. One hundred percent, from this morning
 

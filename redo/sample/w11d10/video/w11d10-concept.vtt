@@ -189,74 +189,74 @@ So raise the limit in steps, for example from twelve to forty. Stop when such pa
 00:05:39.282 --> 00:05:44.219
 Now the texts fit. But for each new token, the chip must also read them.
 
-00:05:45.219 --> 00:05:49.619
+00:05:44.919 --> 00:05:49.319
 To compare all tokens of a long text with each other, it makes a very large table.
 
-00:05:50.319 --> 00:05:54.256
+00:05:50.019 --> 00:05:53.956
 The old way writes this table to the slow memory, and reads it back.
 
-00:05:54.956 --> 00:06:00.708
+00:05:54.656 --> 00:06:00.408
 FlashAttention computes one tile of the table at a time, in a memory that is ten times faster.
 
-00:06:01.408 --> 00:06:06.570
+00:06:01.108 --> 00:06:06.270
 Between the tiles, it keeps only three small results. The end result is the same.
 
-00:06:07.270 --> 00:06:10.706
+00:06:06.970 --> 00:06:10.406
 In most servers, this is already on. You only need to know its name.
 
-00:06:12.906 --> 00:06:16.337
+00:06:12.606 --> 00:06:16.037
 Do you work with these settings? It depends on who runs the model.
 
-00:06:17.037 --> 00:06:22.430
+00:06:16.737 --> 00:06:22.130
 You call a service of a company: you never see these blocks. But a shared start is often cheaper.
 
-00:06:23.130 --> 00:06:28.704
+00:06:22.830 --> 00:06:28.404
 You run a model on your laptop, for yourself: look only at the longest text that you allow.
 
-00:06:29.404 --> 00:06:33.733
+00:06:29.104 --> 00:06:33.433
 You run a server for many people: then these three numbers are your daily work.
 
-00:06:34.433 --> 00:06:39.461
+00:06:34.133 --> 00:06:39.161
 Begin with the real length of your requests. Without it, each limit is a guess.
 
-00:06:41.661 --> 00:06:44.081
+00:06:41.361 --> 00:06:43.781
 Four things to do, and four things to leave out.
 
-00:06:44.781 --> 00:06:49.695
+00:06:44.481 --> 00:06:49.395
 Do calculate the cache for one token. The model alone is never the full plan.
 
-00:06:50.395 --> 00:06:54.864
+00:06:50.095 --> 00:06:54.564
 Do measure how long your chats really are. The maximum says very little.
 
-00:06:55.564 --> 00:06:58.914
+00:06:55.264 --> 00:06:58.614
 Do look at three numbers: running, waiting, and cache usage.
 
-00:06:59.614 --> 00:07:03.879
+00:06:59.314 --> 00:07:03.579
 Do put the shared text at the start. Then many chats use the same blocks.
 
-00:07:04.579 --> 00:07:07.008
+00:07:04.279 --> 00:07:06.708
 Do not buy a larger chip before you read the log.
 
-00:07:07.708 --> 00:07:11.738
+00:07:07.408 --> 00:07:11.438
 Do not take the worst case as your limit. Most of the memory stays empty.
 
-00:07:12.438 --> 00:07:16.828
+00:07:12.138 --> 00:07:16.528
 Do not raise the limit without a test. Paused chats must be computed again.
 
-00:07:17.528 --> 00:07:22.968
+00:07:17.228 --> 00:07:22.668
 Do not allow very long texts for everybody. A chat of thirty-two thousand tokens takes a third.
 
-00:07:25.168 --> 00:07:30.250
+00:07:24.868 --> 00:07:29.950
 Now the whole picture. The memory holds the model and one block after the other.
 
-00:07:30.950 --> 00:07:35.091
+00:07:30.650 --> 00:07:34.791
 Each chat takes only what it needs, and its table finds the blocks again.
 
-00:07:35.791 --> 00:07:40.053
+00:07:35.491 --> 00:07:39.753
 The limit fits the real length of the chats, and Leo gets his answer at once.
 
-00:07:40.753 --> 00:07:46.552
+00:07:40.453 --> 00:07:46.252
 Now it is your turn. Open the config file of a model, and calculate the cache for one token.
 
-00:07:47.252 --> 00:07:51.736
+00:07:46.952 --> 00:07:51.436
 Then multiply it by the usual length of your chats. How many fit into your memory?

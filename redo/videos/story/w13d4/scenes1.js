@@ -57,6 +57,7 @@
   S[6] = function () {
     var F = { d: 44, r: 16, fs: 26 }, P = { x: 420, y: 268, rx: -8, ry: 12 }, it = function (key, tx, c, y, b, w, now) { return { k: key, t: tx, w: 540, h: 60, c: c, f: F, x: 0, y: y, z: -12, up: 140, path: [[b, 'drop', L(b, w, 0), 720]].concat(now || []) }; };
     var d = k.d3({ id: 'k6', P: P, W: 620, H: 366, g: { d: 76 }, title: 'The first screen', cam: [2500, '40% 40%'], items: [
+      { k: 'q', t: 'All that Kate sees', w: 540, h: 120, c: 'white', f: F, x: 0, y: 14, z: -12, up: 140, path: [[1, 'drop', L(1, '@first', 0), 720], [2, 'out', 0]] },
       it('a', 'Bill helper: one sentence', 'sky', -92, 2, '@name'), it('b', 'All data is fake', 'sand', -20, 3, '@fake'), it('c', '▶ A short film of the screen', 'violet', 52, 3, '@film'), it('d', 'Results', 'mint', 124, 4, '@results')] });
     var s = d.s;
     s += t.duo(800, 112, 384, 'A reader in a hurry', 'Does not scroll', { on: 1, now: ['1@hurry'], wait: '@hurry' }, RED, 0, { on: 1, wait: '@scroll' }) + t.duo(800, 228, 384, 'The first screen', 'Write it as the full page', { on: 1, now: ['1@first'], wait: '@first' }, NAVY, 0, { on: 1, wait: '@full' });
@@ -80,10 +81,10 @@
   S[8] = function () {
     var X = 96, W = 1088, CC = [X + 30, X + 480], s = '';
     s += t.grid(X, 110, W, 54, 84, CC, [['Beside the number', { on: 1, wait: '@four' }], ['The page of Zoe', { on: 1, wait: '@four' }]], [
-      [['1. The count', { on: 2, now: ['2@count'], wait: '@count' }, B, 420], ['23 tasks, and each one runs 3 times', { on: 2, now: ['2@tasks', '2@three'], wait: '@twenty' }]],
-      [['2. What counts as good', { on: 3, now: ['3@counts'], wait: '@counts' }, B, 420], ['All 3 runs are right', { on: 3, now: ['3@all'], wait: '@all' }]],
-      [['3. Compared with what', { on: 4, now: ['4@compared'], wait: '@compared' }, B, 420], ['The result of the first version', { on: 4, now: ['4@first'], wait: '@result' }]],
-      [['4. Which code', { on: 5, now: ['5@version'], wait: '@version' }, B, 420], ['The commit that she tested', { on: 5, now: ['5@code'], wait: '@code' }]]], { on: 0 });
+      [['1. The count', { on: 1, now: ['2@count'], wait: '@four' }, B, 420], ['23 tasks, and each one runs 3 times', { on: 2, now: ['2@tasks', '2@three'], wait: '@twenty' }]],
+      [['2. What counts as good', { on: 1, now: ['3@counts'], wait: '@four+250' }, B, 420], ['All 3 runs are right', { on: 3, now: ['3@all'], wait: '@all' }]],
+      [['3. Compared with what', { on: 1, now: ['4@compared'], wait: '@four+500' }, B, 420], ['The result of the first version', { on: 4, now: ['4@first'], wait: '@result' }]],
+      [['4. Which code', { on: 1, now: ['5@version'], wait: '@four+750' }, B, 420], ['The commit that she tested', { on: 5, now: ['5@code'], wait: '@code' }]]], { on: 0 });
     s += t.duo(X, 522, W, 'One task moves the number by 4 points', 'She writes that on the page too', { on: 6, now: ['6@four'], wait: '@task' }, '#7FA487', 0, { on: 6, wait: '@writes' });
     return { s: s, dy: 0 };
   };

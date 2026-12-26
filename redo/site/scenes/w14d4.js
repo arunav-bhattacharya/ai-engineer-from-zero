@@ -1,4 +1,4 @@
-/* w14d4 · Concept drill: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w14d4.tour.json).
+/* w14d4 · Concept drill: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w14d4.tour.json).
    It shows how the drill works: Zoe -(-V)-> hub (her answer) -(-U)-> `near` (the quiz) -(-U)-> `far` (all cards), and `near` -(-V)-> `low` (missed cards); `in` is the clock or the interviewer.
    Each step is data: objects, links and beats. The engine is the one of scenes/w12d5.js. */
 (function () {
@@ -19,7 +19,7 @@
   var BOSS = ['Interviewer', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan', glasses: true }];   // the same person in w14d1 to w14d5
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'in', 'hub'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'far', 'near', 'end', 'U'], NL = ['nl', 'near', 'low', 'both', 'V'];
-  var four = function (n) { return ['what', 'why', 'number', 'price'].map(function (t, i) { return r(t, i < n ? 'ok' : ''); }); };
+  var four = function (n) { return ['what', 'why', 'number', 'limit'].map(function (t, i) { return r(t, i < n ? 'ok' : ''); }); };
   var ANSWER = ['Her answer', 'form', { rows: [{}, {}, {}] }], QUIZ = ['The quiz', 'app'], CARDS = ['All cards', 'docs'];
   var STEP = [
     { t: 'Answer first, then check', obj: { who: ZOE, hub: ANSWER, near: QUIZ, far: CARDS, low: ['Missed cards', 'trays', { bins: [{ n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }] }], in: ['The clock', 'stopwatch', { value: .1 }] },
@@ -34,6 +34,12 @@
         { hi: 'near in', hot: 'pn', note: { near: ['semantic cache?', 'sand'] }, go: [['pn', 'req', 0, 1]] },
         { hi: 'who hub', hot: 'mw', set: { hub: { rows: four(2) }, in: { value: .45 } }, note: { hub: ['what, and why', 'mint'] }, go: [['mw', 'msg']] },
         { hi: 'hub in', hot: 'mw pi', set: { hub: { rows: four(4) }, in: { value: .95 } }, note: { hub: ['all four moves', 'mint'], in: ['1 minute', 'violet'] }, go: [['mw', 'msg']] }] },
+    { t: 'The same answer in a pull request', obj: { who: ZOE, hub: ['Her comment', 'form', { rows: four(0) }], near: ['Pull request', 'app'], far: ['The change', 'docs'], in: ['Teammate', 'person', { role: 'engineer', cut: 'crop', hair: '#D0B17A', shirt: '#6F87B0', skin: 'light' }] },
+      links: [MW, PI, PN, NF], label: 'A teammate asks in a pull request why there is no semantic cache. Zoe writes a comment with the four moves. The teammate approves the change.',
+      beats: [
+        { hi: 'in near', hot: 'pi pn', note: { near: ['why no cache?', 'sand'] }, go: [['pi', 'req'], ['pn', 'req', 1000]] },
+        { hi: 'who hub', hot: 'mw', set: { hub: { rows: four(4) } }, note: { hub: ['1 of 4 was wrong', 'mint'] }, go: [['mw', 'msg']] },
+        { hi: 'in near', hot: 'pi pn', note: { near: ['approved', 'mint'] }, go: [['pn', 'msg'], ['pi', 'back', 1000, 1]] }] },
     { t: 'Two answers from the inside', obj: { who: ZOE, hub: ANSWER, near: ['The model', 'model'], far: ['Transformer', 'server', { units: 2, a: 28, mat: 'blue' }], low: ['KV cache', 'vdb'], in: BOSS },
       links: [MW, PI, PN, ['nf', 'near', 'far', 'both', 'V'], NL], label: 'Two questions look inside the model. One block of a transformer has attention and then the MLP. The KV cache keeps a key and a value for each earlier token, and this takes 128 KiB for each token of Llama 3 8B.',
       beats: [

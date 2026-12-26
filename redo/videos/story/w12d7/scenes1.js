@@ -78,6 +78,7 @@
     var s = '', X = 146, W = 490, RX = 766, RW = 418, Y = [116, 242, 368], P = [['You show numbers?', 'To a manager, or on a page', 'Always a new run', 'Also after a small change', 2, '@show', '@new', '#7FA487'], ['You changed the model?', 'Or the prompt, or the search', 'A new run', 'It can reach many answers', 3, '@change', '@many', '#8DA3C4'], ['A large part comes next?', 'Such as a new tool', 'A run before it', 'Then you see what is new', 4, '@start', '@know', '#84749B']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
       s += k.num(112, y + 47, i + 1, { on: 1, wait: 200 + i * 300 }) + k.duo(X, y, W, r[0], r[1], { on: i ? r[4] : 1, now: [r[4] + r[5]], wait: i ? 0 : '@time' }, '#8DA3C4') + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[7]); });
+    s += w.block(96, 506, 1088, 72, 'A full run after each line of code? No', BAD[0], BAD[1], { on: 1, off: 5, now: ['1@full'], wait: '@cannot' });
     s += w.block(96, 506, 1088, 72, 'Between them: the quick tests for the changed part', SAND[0], SAND[1], { on: 5, now: ['5@quick'], wait: '@quick' });
     return { s: s, dy: 2 };
   };

@@ -44,7 +44,7 @@
   {
    "h": "One passcode, one user",
    "q": "Bob approves the payment of Alice. Why does the helper let him?",
-   "body": "The helper sees only one user. It runs on Cloud Run since w13d3, and it asks for one shared passcode, `HELPER_DEMO_KEY`. Every request then acts as the one demo user, `u-100`. So Alice and Bob see the same bills, and both can approve the same payment.\n\nThe passcode keeps strangers away from the budget of Zoe, and that was its only job.\n\nThere is a second gap. The state lives in a SQLite file inside the container. [Cloud Run keeps files in memory](https://cloud.google.com/run/docs/container-contract#filesystem), and they go when the instance stops. A request that waits for approval disappears at the next deploy.\n\nYou repair both gaps in a local simulation first. A test identity provider signs tokens in your own process, so everything runs offline. The starter in the Code section works in a demo where nobody attacks. Run the attack check on it before you change it.",
+   "body": "Because it sees only the demo user, `u-100`. Since w13d3, the helper runs on Cloud Run and asks for the shared passcode `HELPER_DEMO_KEY`. This was right for its first job: strangers cannot spend the budget of Zoe.\n\nThere is a second gap. The state lives in a SQLite file inside the container. [Cloud Run keeps files in memory](https://cloud.google.com/run/docs/container-contract#filesystem), and they go when the instance stops. A request that waits for approval disappears at the next deploy.\n\nYou repair the first gap in a local simulation. For the second one, you prove that a payment survives a restart, and you write down what the host still needs. A test identity provider signs tokens in your own process, so everything runs offline. The starter in the Code section works in a demo where nobody attacks. Run the attack check on it before you change it.",
    "refs": [
     {
      "title": "Container runtime contract: filesystem (Cloud Run docs)",
@@ -65,14 +65,15 @@
    "next": "How does the helper know who sent a request?",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "2.9"
+   "still": "2.98",
+   "fig": null
   },
   {
    "h": "Check the token",
    "q": "How does the helper know who sent a request?",
-   "body": "Each tester signs in, and the browser sends an ID token with each request. An ID token is a JWT: a header, a body of claims and a signature, joined with dots.\n\nAnybody can read the body, and anybody can write one. The starter decodes the body and trusts it, so a false token passes. `identity.verify()` checks the token in a fixed order, and it refuses the request when one check fails:\n\n| Order | What | The rule |\n|---|---|---|\n| 1 | Algorithm | The one that the app expects, never the one that the token names, and never `none` |\n| 2 | Signature | It matches |\n| 3 | Issuer, `iss` | The one provider that the app trusts |\n| 4 | Audience, `aud` | This app, so a token for another app fails |\n| 5 | Expiry, `exp` | Not in the past, with 30 seconds of leeway for clock skew |\n\n[RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) lists these checks as best practice. The test provider signs with HS256 and one local key. A real provider signs with its private key (RS256 or ES256) and publishes the public keys at its JWKS address. The order of the checks stays the same.",
+   "body": "By an ID token. It is a JWT (JSON Web Token): three parts in base64, joined with dots. Its facts, for example `iss` and `aud`, have the name claims.\n\nThe starter is the first try from the film: it decodes the body and trusts it. `identity.verify()` replaces it. It refuses the request at the first check that fails:\n\n| Order | What | The rule |\n|---|---|---|\n| 1 | Algorithm | The one that the app expects, never the one that the token names, and never `none` |\n| 2 | Signature | It matches |\n| 3 | Issuer, `iss` | The one provider that the app trusts |\n| 4 | Audience, `aud` | This app, so a token for another app fails |\n| 5 | Expiry, `exp` | Not in the past, with 30 seconds of leeway for clock skew |\n\n[RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) lists these checks as best practice. The test provider signs with HS256 and one local key. A real provider signs with its private key (RS256 or ES256) and publishes the public keys at its JWKS address. The order of the checks stays the same.",
    "refs": [
     {
      "title": "RFC 8725: JSON Web Token Best Current Practices",
@@ -91,15 +92,16 @@
    },
    "next": "The token is good. Which user of the app is it?",
    "steps": [
-    4,
-    7
+    6,
+    8
    ],
-   "still": "7.9"
+   "still": "7.98",
+   "fig": null
   },
   {
    "h": "From token to user",
    "q": "The token is good. Which user of the app is it?",
-   "body": "A verified token names a person, but not a user of your app. Your own table makes this step: it maps the pair (`iss`, `sub`) to your user id.\n\n[OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) promises that this pair is the only stable name for a person. An email address can change, and a provider can give an old address to a new person.\n\nThe `identities` table has the pair as its primary key. `identity.user_for()` returns the user id, or it refuses an unknown pair. This is why the case `wrong-issuer` holds even on the starter: the mapping finds no row for a foreign issuer.\n\nThe starter has one more gap. It takes `user_id` from the request body when the body has one, so Bob can write the id of Alice.\n\n**The user id comes from the token mapping, never from the request.**",
+   "body": "Your own table answers this. The `identities` table maps the pair (`iss`, `sub`) to your user id.\n\n[OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) promises that this pair is the only stable name for a person. An email address is not stable.\n\nThe pair is the primary key of the table. `identity.user_for()` returns the user id, or it refuses an unknown pair. This is why the case `wrong-issuer` holds even on the starter: the mapping finds no row for a foreign issuer.\n\nThe starter has one more gap, in one line: `args.get(\"user_id\") or identity.user_for(conn, claims)`. A user id in the request wins, so Bob can send `u-100`.\n\n**The user id comes from the token mapping, never from the request.**",
    "refs": [
     {
      "title": "OpenID Connect Core 1.0, section 5.7: claim stability",
@@ -118,15 +120,16 @@
    },
    "next": "Bob is signed in now. Can he approve the payment of Alice?",
    "steps": [
-    8,
-    10
+    9,
+    9
    ],
-   "still": "8.9"
+   "still": "9.98",
+   "fig": null
   },
   {
    "h": "A rule for each action",
    "q": "Bob is signed in now. Can he approve the payment of Alice?",
-   "body": "A rule in code must stop him, because a login says only who he is. The most common API flaw has its own name, [broken object level authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/). A signed-in user changes an id in the request, and reaches the object of another user.\n\n`helper/protected.py` keeps one table, `RULES`, with a line for each action. Each line says which object the user must own, and if the action needs a fresh sign-in. `handle()` reads the line for every request, in the same order: verify, map, check the rule, then act. An unknown action is refused, so a new action needs a new line before it works.\n\nThree requests show the rules:\n\n| Who | Request | Answer |\n|---|---|---|\n| Bob | Approve the request of Alice | `not your request` |\n| Bob | Approve a request that does not exist | `not your request` |\n| Alice, signed in 20 minutes ago | Approve her own request | `sign in again to approve a payment` |\n\nThe first two answers are the same, so an attacker cannot probe for ids. An approval needs a sign-in from the last 5 minutes (the `auth_time` claim). A session that someone left open an hour ago can still read bills, but it cannot pay.",
+   "body": "Not if a rule in code stops him. Without such a rule, you have the most common API flaw. Its name is [broken object level authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) (BOLA): a signed-in user changes an id in the request, and reaches the object of another user.\n\n`helper/protected.py` keeps one table, `RULES`, with a line for each action. Each line says which object the user must own, and if the action needs a fresh sign-in. `handle()` reads the line for every request, in the same order: verify, map, check the rule, then act. An unknown action is refused, so a new action needs a new line before it works.\n\nThree requests show the rules:\n\n| Who | Request | Answer |\n|---|---|---|\n| Bob | Approve the request of Alice | `not your request` |\n| Bob | Approve a request that does not exist | `not your request` |\n| Alice, signed in 20 minutes ago | Approve her own request | `sign in again to approve a payment` |\n\nThe first two answers are the same, so an attacker cannot probe for ids. An approval needs a sign-in from the last 5 minutes (the `auth_time` claim).",
    "refs": [
     {
      "title": "API1:2023 Broken Object Level Authorization (OWASP API Security Top 10)",
@@ -134,12 +137,7 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "order",
-    "title": "Each request passes three gates before the act",
-    "lead": "The fixed order in `helper/protected.py`.",
-    "caption": "An unknown action is also refused. So a new action needs its own rule before it works."
-   },
+   "fig": null,
    "try": {
     "title": "Run the two-user demo",
     "minutes": 3,
@@ -151,15 +149,15 @@
    },
    "next": "The checks hold on your Mac. What can still fail on the host?",
    "steps": [
-    11,
-    13
+    10,
+    11
    ],
-   "still": "13.9"
+   "still": "10.98"
   },
   {
    "h": "Keep the state, list the gaps",
    "q": "The checks hold on your Mac. What can still fail on the host?",
-   "body": "A local simulation cannot prove the parts that only the host has: its storage, its real keys and its second instance.\n\nIt proves the restart. The state now lives in one SQLite file that `open_db()` opens or creates. The demo closes the connection and opens it again, as a restart does, and Alice approves a request made before it. `decide()` refuses a second approval of the same request, so one request pays once. Every refusal also goes into the `audit` table, with the user and the reason, but never the token.\n\nYou changed the path of each request, so repeat the two checks that guard it. Run the attack suite from w13d8 and the rollback drill from w13d10. Both must pass as before.\n\nThen write down what stays open. On Cloud Run, the file needs a mounted volume or a database. Two instances that write one SQLite file over a network can corrupt it ([SQLite docs](https://www.sqlite.org/useovernet.html)). Real provider keys rotate. Put each untested behaviour into `helper/HOSTING.md`, with the test that proves it when you host. A list of gaps is part of the result.",
+   "body": "Its storage, its real keys and its second instance. A local simulation cannot show them, but it can show a restart. The state now lives in one SQLite file that `open_db()` opens or creates. The demo closes the connection and opens it again, as a restart does, and Alice approves a request made before it. `decide()` refuses a second approval of the same request, so one request pays once. Every refusal also goes into the `audit` table, with the user and the reason, but never the token.\n\nYou changed the path of each request, so repeat the two checks that guard it. Run the attack suite from w13d8 and the rollback drill from w13d10. Both must pass as before.\n\nThen write down what stays open. On Cloud Run, the file needs a mounted volume or a database. Two instances that write one SQLite file over a network can corrupt it ([SQLite docs](https://www.sqlite.org/useovernet.html)). Real provider keys rotate. Put each untested behaviour into `helper/HOSTING.md`, with the test that proves it when you host. A list of gaps is part of the result.",
    "refs": [
     {
      "title": "SQLite over a network (SQLite docs)",
@@ -179,13 +177,14 @@
    },
    "next": "The helper now knows who asks, and who can pay. In w13d11, you show it to a reviewer, together with a second project, and both must run in a clean folder.",
    "steps": [
-    14,
-    16
+    12,
+    17
    ],
-   "still": "15.9"
+   "still": "12.98",
+   "fig": null
   }
  ],
- "analogy": "Protected hosting works like the front desk of an office building. A shared door code lets anyone with the code walk in, and the building cannot tell people apart. A badge is better. The desk checks three things. The badge comes from the building's own badge office, it is for this building, and its date is still valid. Then it looks up the badge number in its own list, never the name on the card. Each door checks the list again: an engineer's badge opens the lab, not the vault. The vault also asks the person to badge in again at its door. Map it part by part. The badge is the ID token, and the badge office is the issuer. The badge number is the subject, and the desk list is the identities table. Each door is a line in RULES, and the vault's second badge is the fresh sign-in. The picture breaks at one point. A badge is a card in a pocket. A token is text, and anyone who copies it holds it, so it must expire soon.",
+ "analogy": "The protected helper is like an office with a front desk:\n\n- the badge is the ID token, and the badge office is the sign-in service\n- the list of the house is the `identities` table\n- the rule of a door is one line in `RULES`\n- the badge check again at the money room is the fresh sign-in\n\nThe picture breaks at one point. A badge is a card in one pocket. A token is text, and anyone who copies it holds it, so it must expire soon.",
  "diagram": "<svg viewBox=\"0 0 520 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A request with a token goes through four checks in order: verify the token, map the issuer and subject to a user, check the rule for the action, then act on the state file. A refusal at any check goes to the audit table.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Every request, the same four checks</text><rect class=\"bx\" x=\"8\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"50\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Request</text><text class=\"t\" x=\"50\" y=\"117\" font-size=\"12\" text-anchor=\"middle\">+ token</text><rect class=\"bxp\" x=\"116\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"158\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">1 Verify</text><text class=\"tk\" x=\"158\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">iss aud exp</text><rect class=\"bxp\" x=\"224\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">2 Map</text><text class=\"tk\" x=\"266\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">iss + sub</text><rect class=\"bxp\" x=\"332\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"374\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">3 Rule</text><text class=\"tk\" x=\"374\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">owner, fresh</text><rect class=\"bxg\" x=\"440\" y=\"80\" width=\"72\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"476\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">4 Act</text><text class=\"tk\" x=\"476\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">state file</text><line class=\"ln\" x1=\"92\" y1=\"104\" x2=\"114\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"104\" x2=\"222\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"308\" y1=\"104\" x2=\"330\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"416\" y1=\"104\" x2=\"438\" y2=\"104\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"178\" width=\"124\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"202.5\" font-size=\"12\" text-anchor=\"middle\">Refused: audit</text><line class=\"ln\" x1=\"158\" y1=\"128\" x2=\"222\" y2=\"176\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"266\" y1=\"128\" x2=\"264\" y2=\"176\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"128\" x2=\"304\" y2=\"176\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"248\" font-size=\"11\" text-anchor=\"middle\">the user id comes from step 2, never from the request</text></svg>",
  "diagram_caption": "Each request passes the same four checks in order. A refusal at any check changes nothing and goes into the audit table, without the token.",
  "worked": {
@@ -420,7 +419,7 @@
    }
   ]
  },
- "lead": "Zoe gives the link of her hosted helper to two testers, Alice and Bob. Both use one shared passcode. Alice asks for a payment, Bob approves it, and the money leaves.",
+ "lead": "Zoe gives the link of her helper to two testers, Alice and Bob. A payment waits for the yes of Alice. Bob says yes, and her money leaves, because both use one shared passcode.",
  "form": "one-video",
  "video": "w13d9-concept"
 }

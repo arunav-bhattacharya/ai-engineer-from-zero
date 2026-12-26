@@ -31,7 +31,7 @@
 
   // step 10: four scores as blocks; one change between two of them
   S[10] = function () {
-    var s = '', N = [['87%', 'white'], ['87%', 'sand'], ['91%', 'sky'], ['96%', 'mint']], H = [118, 118, 134, 154], at = function (i) { return P3(200 + i * 290, 330 - H[i] / 2); }, T = ['the start', '+ the bitcoin rule', '+ the command rule', '+ one more try'];
+    var s = '', N = [['87%', 'slate'], ['87%', 'sand'], ['91%', 'sky'], ['96%', 'mint']], H = [118, 118, 134, 154], at = function (i) { return P3(200 + i * 290, 330 - H[i] / 2); }, T = ['the start', '+ the bitcoin rule', '+ the command rule', '+ one more try'];
     s += v.scene(v.shade('n10s', 1080, 44, .1) + N.map(function (q, i) { return v.solid('n10b' + i, q[0], 190, H[i], q[1], { d: 56, r: 18, fs: 36 }); }).join(''), { on: 0 }, 'n10cam', CAM);
     s += T.map(function (q, i) { return w.txt(200 + i * 290, 384, q, { on: 1, wait: L(1, '@other') + i * 260 }, { a: 'middle', s: i ? 'font-weight:650' : '' }) + (i ? w.ar('M' + (200 + i * 290 - 184) + ',290 H' + (200 + i * 290 - 122), [200 + i * 290 - 110, 290], { on: 1, wait: L(1, '@other') + i * 260 }) : ''); }).join('');
     s += k.duo(96, 418, 532, 'The bitcoin rule', 'Fixed one task, broke another one', { on: 3, now: ['3@bitcoin', '3@broke'], wait: '@bitcoin' }, '#CDB88E', 0, { on: 3, wait: '@fixed' }) + k.duo(652, 418, 532, 'All changes at once?', 'One score, and three hidden effects', { on: 2, now: ['2@together', '2@hides'], wait: '@together' }, CLAY, 0, { on: 2, wait: '@hides' });

@@ -22,7 +22,7 @@
       3: function () { rest(1, 0); },
       4: function (mv) { rest(1, 2); if (!mv) return; var a = L(4, '@morning', 100), b = L(4, '@broke', 200), U = Object.assign({}, TG, { y: TG.y + 60, s: .001 }), H = { x: 960, y: -90, z: 210, rx: 0, rz: 4 }; t.move('z1t', true, [[0, U], [a, U, t.OUT], [a + 560, TG]]);
         t.move('z1b', true, [[0, H], [b, H, t.IN], [b + 720, F, t.OUT], [b + 850, Object.assign({}, F, { y: F.y - 16, rx: 30, rz: -10 }), t.IN], [b + 980, F]]); t.move('z1u', true, [[0, tiny(UF)], [b + 380, tiny(UF)], [b + 720, UF]]); },
-      5: function (mv) { rest(2, 2); if (!mv) return; var a = L(5, '@true', 200); t.move('z1m', true, [[0, M], [a, M], [a + 1, tiny(M)]]); t.move('z1h', true, [[0, tiny(M)], [a, tiny(M)], [a + 1, M]]); },
+      5: function (mv) { rest(2, 2); if (!mv) return; var a = L(5, '@true', 200), o = L(5, '@old', 0); t.move('z1t', true, [[0, TG], [o, TG, t.IO], [o + 320, Object.assign({}, TG, { y: TG.y - 18, z: TG.z + 70 }), t.IO], [o + 900, TG]]); t.move('z1m', true, [[0, M], [a, M], [a + 1, tiny(M)]]); t.move('z1h', true, [[0, tiny(M)], [a, tiny(M)], [a + 1, M]]); },
       6: function (mv) { rest(3, 0); if (!mv) return; var a = L(6, '@run', 200), B = Object.assign({}, M, { y: M.y - 60, z: M.z + 60, s: .001 }); t.move('z1h', true, [[0, M], [a - 300, M, t.IN], [a, tiny(M)]]); t.move('z1n', true, [[0, B], [a, B, t.OUT], [a + 600, M]]); t.move('z1t', true, [[0, TG, t.IN], [400, tiny(TG)]]); t.move('z1b', true, [[0, F, t.IN], [400, tiny(F)]]); t.move('z1u', true, [[0, UF], [300, tiny(UF)]]); }
     } };
   };

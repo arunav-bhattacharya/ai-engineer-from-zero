@@ -11,7 +11,7 @@
       { k: 'a', t: 'The last full run', sub: 'A file with the results', w: 320, h: 108, c: 'sky', f: F, at: at(256), up: 130, path: [[2, 'drop', L(2, '@file', 0), 720], [5, 'hop', L(5, '@run', 0)]] },
       { k: 'b', t: 'A small script', sub: 'readme_check.py', w: 320, h: 108, c: 'violet', f: F, at: at(640), up: 130, path: [[2, 'drop', L(2, '@script', 0), 720], [3, 'hop', L(3, '@script', 0)]] },
       { k: 'c', t: 'README', sub: 'The table with results', w: 320, h: 108, c: 'mint', f: F, at: at(1024), up: 130, path: [[2, 'drop', L(2, '@page', 0), 720]] }] });
-    s += part(label(640, 180, 'Not typed by hand'), { on: 1, off: 2, now: ['1@hand'], wait: '@type' }) + d.s + t.ar('M422,180 H464', [476, 180], { on: 2, wait: '@reads' }) + t.ar('M806,180 H848', [860, 180], { on: 2, wait: '@writes' });
+    s += t.duo(96, 136, 532, 'Accuracy: 92%', 'Typed by hand', { on: 1, off: 2, now: ['1@hand'], wait: '@numbers' }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@hand' }) + t.duo(652, 136, 532, 'After the next change', 'Old, and nobody sees it', { on: 1, off: 2, now: ['1@old'], wait: '@after' }, RED, t.BAD, { on: 1, off: 2, wait: '@old' }) + d.s + t.ar('M422,180 H464', [476, 180], { on: 2, wait: '@reads' }) + t.ar('M806,180 H848', [860, 180], { on: 2, wait: '@writes' });
     s += t.term(96, 268, 1088, 226, 'Terminal: our real run, 10 lines, shortened', { on: 3, now: ['3@checks'], wait: 0 });
     [['$ uv run python helper/readme_check.py', 3, '@same', 0], ['FIX  broken relative link: demo/demo.gif', 4, '@dead', 1], ['FIX  TODO left in line 63', 4, '@gaps', 1], ['FIX  no eval run yet', 4, '@gaps+500', 1]].forEach(function (q, i) { s += t.cmd(108, 352 + i * 38, 1064, q[0], { on: q[1], now: [q[1] + q[2].split('+')[0]], wait: q[2] }, q[3]); });
     s += t.duo(96, 514, 1088, 'A run that is not complete', 'The script does not touch the table', { on: 5, now: ['5@complete'], wait: '@complete' }, RED, 0, { on: 5, wait: '@touch' });
@@ -75,7 +75,7 @@
   // step 15: the new page, and four answers
   S[15] = function () {
     var s = man(KA, 170, 330, 1.9, 'Kate', { on: 0, now: ['1@kate', '3@she'] }), X = 300, W = 884;
-    s += t.paper(X, 106, W, 340, 'README: Bill helper', NAVY, { on: 1, now: ['1@page'], wait: 0 });
+    s += t.paper(X, 106, W, 340, 'README: Bill helper', NAVY, { on: 1, now: ['1@page'], wait: 0 }) + part(label(X + W / 2, 290, 'Kate has one minute'), { on: 1, off: 2, now: ['1@minute'], wait: '@she' });
     [['What it is', 'Answers and payments, all data is fake', 2, '@what', '@fake'], ['How good it is', '23 tasks, 3 runs each, with the first version', 3, '@good', '@tasks'], ['What breaks it', 'A message that asks and pays at once', 4, '@breaks', '@breaks'], ['How to start it', 'Commands, tested from zero, with a date', 4, '@start', '@commands']].forEach(function (q, i) {
       var y = 218 + i * 60; s += part('<rect class="hl" x="' + (X + 14) + '" y="' + (y - 34) + '" width="' + (W - 28) + '" height="50" rx="9"/>' + text(X + 72, y, q[0], B) + text(X + 300, y, q[1]), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })) + t.ok(X + 42, y - 8, { on: q[2], wait: q[4] });
     });
