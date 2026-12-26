@@ -33,6 +33,6 @@
   sc.play('l1', { in: 1 }, [[2, '@but', {}, 320, 200], [6, '@mark', { x: 8 }, 180], [6, '@mark', { x: 0 }, 200], [7, '@space', { o: 0 }, 160, 200]]); sc.play('cl', { in: 1 }, [[7, '@space', {}, 320]]); sc.play('l2', {}, [[4, '@full', { o: 0 }, 160, 200], [7, '@space', { o: 1 }, 260]]); sc.fade('f', 0, [[4, '@full', 1, 240, -240], [7, '@space', 0, 320, -480]]); sc.play('nw', { in: 1 }, [[4, '@full', {}, 320], [7, '@space', { o: 0 }, 160, 200]]);
   sc.play('h0', {}, [[2, '@but', { o: 0 }, 160, 200]]); sc.play('hn', { o: 0 }, [[2, '@but', { o: 1 }, 250], [3, '@more', { o: 0 }, 160, 200]]); sc.play('h1', { o: 0 }, [[3, '@more', { o: 1 }, 250], [4, '@full', { o: 0 }, 160, 0]]); sc.play('h2', { o: 0 }, [[4, '@full', { o: 1 }, 250, -200], [7, '@space', { o: 0 }, 160, 200]]); sc.play('h3', { o: 0 }, [[7, '@space', { o: 1 }, 260]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Vector', 'database'], ['A store that finds a text', 'by its meaning'], { on: 5, wait: '@vector+300' }, '@store', 104) + t.promise(92, 462, [['Why a delete frees nothing', '@why'], ['How to get the space back', '@space'], ['Which database fits', '@choose']], 7) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 80, ['Inside', 'a vector', 'database'], ['A store that finds a text', 'by its meaning'], { on: 5, wait: '@vector+300' }, '@store', 92) + t.promise(92, 504, [['Why a delete frees nothing', '@why'], ['How to get the space back', '@space'], ['Which database fits', '@choose']], 7) };
   };
 })();
