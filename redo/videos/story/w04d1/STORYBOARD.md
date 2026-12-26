@@ -22,30 +22,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One short line breaks the app |  | 40 s |
-| 2 | One line, the wrong file |  | 31 s |
-| 3 | Ten tries, one good result |  | 41 s |
-| 4 | A note for the neighbor |  | 23 s |
-| 5 | The cactus |  | 27 s |
-| 6 | The next note |  | 30 s |
-| 7 | The four parts of a prompt |  | 32 s |
-| 8 | Ten tries with the full prompt |  | 24 s |
-| 9 | A prompt inside your program |  | 42 s |
-| 10 | A message with an order |  | 47 s |
-| 11 | A rule with its reason |  | 33 s |
-| 12 | Short is not a number |  | 30 s |
-| 13 | Take one part out |  | 37 s |
-| 14 | A messy message |  | 31 s |
-| 15 | Two old tips |  | 34 s |
-| 16 | When to write all the parts |  | 32 s |
-| 17 | Dos and don’ts |  | 48 s |
-| 18 | The whole picture, and your turn |  | 34 s |
+| 1 | One short line breaks the app |  | 42 s |
+| 2 | One line, the wrong file |  | 33 s |
+| 3 | Ten tries, one good result |  | 43 s |
+| 4 | A note for the neighbor |  | 24 s |
+| 5 | The cactus |  | 28 s |
+| 6 | The next note |  | 31 s |
+| 7 | The four parts of a prompt |  | 33 s |
+| 8 | Ten tries with the full prompt |  | 25 s |
+| 9 | A prompt inside your program |  | 44 s |
+| 10 | A message with an order |  | 50 s |
+| 11 | A rule with its reason |  | 34 s |
+| 12 | Short is not a number |  | 31 s |
+| 13 | Take one part out |  | 39 s |
+| 14 | A messy message |  | 32 s |
+| 15 | Two old tips |  | 35 s |
+| 16 | When to write all the parts |  | 34 s |
+| 17 | Dos and don’ts |  | 50 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 10:15.
+Total: about 10:41.
 
 ### 1. One short line breaks the app
 
-**Picture:** A tower of solid blocks is the bill app. The block with the last day to pay has the wrong date. The arm of the AI assistant pulls out another block, the tower drops, and the block Payments breaks in two and turns to clay. Then the name, Prompt, and the promise.
+**Picture:** Helen at her table, the window of her project, and behind the scene the bill app: three plates that hang from each other. The date is wrong. Her short request comes, and the new code lands on another plate, so Payments falls and turns red. At the title, a full prompt: the date is right, and all plates hang again.
 
 1. Your app shows the wrong last day to pay a bill, and a customer tells you.
 2. You ask an AI assistant to repair the code, with one short line: fix the date bug.

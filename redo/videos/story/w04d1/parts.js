@@ -76,7 +76,7 @@
     table: function (o, note) { return t.put('CafeTable', 'table', o, {}, 1.12) + (note ? t.sheet(note) : ''); },
     sheet: function (o) { var p = t.at(28, -18, 30.8); return part(k.halo(p[0], p[1], 34, 17) + k.draw('Sheet', p[0], p[1], .72, {}), KP(o)); },
     // Helen or the neighbour in the flat. id: for k.fly
-    who: function (name, u, v, o, f, id) { var p = t.at(u, v), s = '<g' + (id ? ' id="' + id + '"' : '') + '>' + k.halo(p[0], p[1], 36, 16) + k.draw('Figure', p[0], p[1], t.R.f, Object.assign({}, name === 'Helen' ? k.CAST.Helen : NB, f)) + '</g>'; return id ? part(s, KP(o)) : k.solid(s, o); },
+    who: function (name, u, v, o, f, id) { var p = t.at(u, v), s = '<g' + (id ? ' id="' + id + '"' : '') + '>' + k.halo(p[0], p[1], 36, 16) + k.draw('Figure', p[0], p[1], t.R.f, Object.assign({}, name === 'Helen' ? k.CAST.Helen : NB, f)) + (f && f.behind ? '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (f.flip ? -1 : 1) * t.R.f + ' ' + t.R.f + ')">' + f.behind + '</g>' : '') + '</g>'; return id ? part(s, KP(o)) : k.solid(s, o); },
     fig: function (x, y, z, o, f) { return part(k.halo(x, y, 28 * z, 13 * z) + k.draw('Figure', x, y, z, Object.assign({}, NB, f)), o); },
     plants: function (o, bad) { return t.put('PotLarge', 'large', o) + t.put('PotCactus', 'cactus', o, { bad: bad }); },
     hl: function (x, y, w, h, bad) { return '<rect class="hl' + (bad ? ' hbad' : '') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="11"/>'; },

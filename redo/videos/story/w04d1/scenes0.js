@@ -1,69 +1,41 @@
-/* Step 1, the opening, in the studio look: the app is a tower of solid blocks. The arm of the AI assistant pulls out the wrong block, the tower drops, and the block "Payments" breaks in two and turns to clay. The block with the wrong date stays. Then the name of the topic and the promise. */
+/* Step 1, the opening in three parts: Helen at her kitchen table, the window with her short request to the AI assistant, and behind the scene the bill app: three plates that hang from each other on cords.
+   The first plate has the wrong date. The new code lands on another plate, a cord breaks, and Payments falls. With a full prompt, at the title, the date is right and all plates hang again. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, W = 350, H = 84, G = 89, D = 110;
-  // a solid block: a front with a text, a thick body in one colour. r = its corners, al = where the text stands
-  var block = function (id, w, txt, kind, o) {
-    o = o || {}; var c = t.KIND[kind], h = o.h || H, d = o.d || D, r = o.r || '20px', s = '<div class="a d3" id="' + id + '" style="left:' + -w / 2 + 'px;top:' + -h / 2 + 'px;width:' + w + 'px;height:' + h + 'px;border-radius:' + r + '">', i;
-    for (i = d; i > 0; i -= 2) s += '<div class="lay" style="background:' + (kind === 'you' ? (i > d - 6 ? '#B9C6DC' : '#CBD6E8') : c[3]) + ';transform:translateZ(' + -i + 'px)"></div>';
-    return s + '<div class="lay row" style="background:' + t.face(c) + ';justify-content:' + (o.al || 'center') + ';padding:0 ' + (o.pad === undefined ? 24 : o.pad) + 'px;font-size:' + (o.fs || 29) + 'px;font-weight:700;letter-spacing:-.01em;color:' + c[4] + ';box-shadow:' + (kind === 'you' ? 'inset 0 0 0 1.4px rgba(150,170,205,.6)' : 'inset 0 1.5px 0 rgba(255,255,255,.4)') + '"><span class="t">' + txt + '</span></div></div>';
+  var k = KIT, S = k.S, t = k.studio, sc, Y = [166, 296, 426], H = 94, DOWN = 566 - 426, RED = '#F6D5CB', PART = '#DCE5F2', GREEN = '#CFE8DF';
+  // ---- the window: what the app shows, what the customer says, the request, the reply
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, two = function (v, a, s, o) { return T.t(x + 16, v + 12, a, 20.5, { c: T.MUT }) + T.t(x + 16, v + 40, s, 25, Object.assign({ b: 2 }, o)); }, bad = function (v, s) { return T.svg(T.cross(x + 14, v + 14, 13)) + T.row(x + 38, v, 28, s, 22, { c: T.CLAY, b: 2 }); };
+    return T.svg(T.box(x, y, w, 86, 13, PART, 1.2)) + T.g('ac', T.svg(T.box(x, y, w, 86, 13, RED, 1.2))) + two(y, 'Your bill app', 'Pay by March 18')
+      + T.g('li', [['Power', '$84.50'], ['Water', '$31.20'], ['Phone', '$45.00']].map(function (q, i) { return T.bar('li' + i, x, y + 98 + i * 98, w, 86, q[0], { z: 24, right: q[1], rz: 24, rc: T.INK }); }).join(''))
+      + T.g('cu', T.svg(T.box(x, y + 98, w, 86, 13, '#F3F6FB', 1.2)) + two(y + 98, 'Customer', 'It is March 17.'))
+      + T.g('me', T.svg(T.box(x + w - 214, y + 204, 214, 56, 20, T.BLUE, 0)) + T.row(x + w - 214, y + 204, 56, 'Fix the date bug.', 24, { c: '#fff', w: 214, al: 'center' }), x + w, y + 260)
+      + T.g('re', T.t(x + 2, y + 276, 'AI assistant', 20.5, { c: T.MUT }) + T.svg(T.box(x, y + 306, 112, 54, 20, '#E8EDF5', 0)) + T.row(x + 20, y + 306, 54, 'Done.', 24))
+      + T.g('b1', bad(y + 380, 'The date is still wrong')) + T.g('b2', bad(y + 416, 'The payments break')) + T.g('b3', T.svg(T.box(x, y + 456, w, 86, 13, RED, 1.2)) + two(y + 456, 'It did not ask', 'Which date?', { c: T.CLAY }));
   };
-  var Y = function (slot) { return (slot - 2) * G; }, FLOOR = Y(4) + H / 2;      // slot 0 = the top, 4 = the bottom
-  var A0 = { x: 930, y: 330, z: -260, ry: -64, rx: 4 }, A = { x: 890, y: 318, ry: -34, rx: 4, s: .96 }, N = { x: 806, y: 318, ry: -34, rx: 4, s: .96 }, B = { x: 988, y: 318, ry: -34, rx: 4, s: .94 }, C = { x: 960, y: 322, ry: -34, rx: 4, s: 1 };
-  var HERE = { x: 186, y: 1000, z: 9.4 }, HW = W / 2;
+  // ---- the panel: the app
+  var panel = function (B, T) {
+    var x = B.x + 24, w = B.w - 48, cord = function (u, a, b) { return T.box(x + u - 3.5, a, 7, b - a, 2, '#A9BFE0', 1.2); }, cords = function (a, b) { return cord(44, a, b) + cord(w - 44, a, b); };
+    var word = function (v, a, s, c) { return T.t(x + 20, v + 13, a, 25, { b: 2, c: c }) + T.t(x + 20, v + 49, s, 21, { c: c || T.MUT }); }, plate = function (v, f) { return T.svg(T.box(x, v, w, H, 13, f, 1.4)); };
+    return T.top('h1', '', 'Your bill app') + T.top('h2', '', 'With a full prompt')
+      + T.svg(cords(152, Y[0]) + cords(Y[0] + H, Y[1])) + T.g('l', T.svg(cord(44, Y[1] + H, Y[2]))) + T.g('r', T.svg(cord(w - 44, Y[1] + H, Y[2])))
+      + plate(Y[0], PART) + T.g('dc', plate(Y[0], RED)) + T.g('dg', plate(Y[0], GREEN)) + T.t(x + 20, Y[0] + 13, 'Last day to pay', 21, { c: T.MUT }) + T.g('d18', T.t(x + 20, Y[0] + 42, 'March 18', 28, { b: 2 })) + T.g('d17', T.t(x + 20, Y[0] + 42, 'March 17', 28, { b: 2 }) + T.svg(T.tick(x + w - 38, Y[0] + H / 2, 16)))
+      + plate(Y[1], PART) + T.g('bk', word(Y[1], 'Bank days', 'Monday to Friday'))
+      + T.g('p', plate(Y[2], PART) + T.g('pc', plate(Y[2], RED)) + word(Y[2], 'Payments', 'Cards and banks'), x + w / 2, Y[2] + H / 2)
+      + T.g('fp', T.svg(T.box(x, 562, w, H, 13, GREEN, 1.4)) + word(562, 'The full prompt', 'Task, facts, rules, check'))
+      + T.g('n', plate(Y[1], T.BLUE) + word(Y[1], 'New code', 'From the assistant', '#fff'), x + w / 2, Y[1] + H / 2);
+  };
+  sc = k.scr({ id: 'o1', pair: 'helen-home', clean: 1, title: 'Your project', tag: 'Helen, developer', sad: [4, '@still'], three: [0], off: [6, '@prompt'], ray: [2, '@ask'],
+    x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, end: { x: -100, y: 0, s: 1 }, body: body, panel: panel });
+  sc.play('fp', { in: 1 }, [[7, '@four', {}, 320, -1000]]);
+  sc.fade('ac', 0, [[1, '@wrong', 1]]); sc.play('li', {}, [[1, '@customer', { y: 98 }, 420, 300], [2, '@fix', { o: 0 }, 220, 380]]); sc.play('cu', { in: 1 }, [[1, '@customer', {}]]); sc.play('me', { s: .82, o: 0 }, [[2, '@fix', { s: 1, o: 1 }]]); sc.play('re', { in: 1 }, [[3, '@changes', {}]]);
+  sc.play('b1', { in: 1 }, [[4, '@still', {}]]); sc.play('b2', { in: 1 }, [[4, '@payments', {}]]); sc.play('b3', { in: 1 }, [[5, '@which', {}]]);
+  sc.play('h1', {}, [[7, '@four', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[7, '@four', { o: 1 }, 300, -200]]);
+  sc.fade('dc', 0, [[1, '@wrong', 1], [7, '@four', 0, 320, -900]]); sc.fade('dg', 0, [[7, '@four', 1, 320, -700]]); sc.fade('d18', 1, [[7, '@four', 0, 200, -700]]); sc.fade('d17', 0, [[7, '@four', 1, 300, -900]]);
+  sc.play('n', { x: -381, y: 179, s: .95, o: 0 }, [[3, '@changes', { o: 1 }, 260, -200], [3, '@takes', { x: 0, y: 0, s: 1 }, 700], [7, '@four', { o: 0 }, 300, -300]]); sc.fade('bk', 1, [[3, '@takes', 0, 160, -540], [7, '@four', 1, 300, -350]]);
+  sc.play('r', {}, [[3, '@part', { o: 0 }, 120, -300], [7, '@four', { o: 1 }, 300, -1000]]); sc.play('l', {}, [[4, '@payments', { o: 0 }, 100], [7, '@four', { o: 1 }, 300, -1000]]);
+  sc.play('p', {}, [[4, '@payments', { y: DOWN * .7, r: 5 }, 260], [4, '@payments', { y: DOWN, r: 0 }, 160, -260], [4, '@payments', { y: DOWN - 9 }, 90, -430], [4, '@payments', { y: DOWN }, 90, -530], [7, '@four', { y: 0 }, 600, -400]]);
+  sc.fade('pc', 0, [[4, '@payments', 1, 260, -300], [7, '@four', 0, 300, -800]]);
   S[1] = function () {
-    var LK = '20px 5px 5px 20px', RK = '5px 20px 20px 5px', s = t.light();
-    s += t.person('o1p', Object.assign({}, k.CAST.Helen, { pose: 'stand' }), { on: 0, off: 6 }, HERE) + t.person('o1q', Object.assign({}, k.CAST.Helen, { pose: 'stand', mood: 'sad' }), { on: 4, off: 6, wait: '@still' }, HERE);
-    s += t.tag(100, 604, 'Helen', 'developer', { on: 0, off: 6 });
-    s += t.scene(t.shade('o1f', 640, 90, .15) + '<div class="a d3" id="o1w" style="left:0;top:0">'
-      + block('o1b5', W, '', 'you') + block('o1b4', W, 'Bills', 'you') + block('o1b3', W, 'Bank days', 'you')
-      + block('o1hl', HW, 'Pay', 'hot', { r: LK, al: 'flex-end', pad: 1 }) + block('o1hr', HW, 'ments', 'hot', { r: RK, al: 'flex-start', pad: 1 })
-      + block('o1pw', W, 'Payments', 'you')
-      + block('o1b1', W, 'Pay by March 18', 'me') + block('o1b0', W, 'Reminders', 'you')
-      + '<div class="a d3" id="o1a" style="left:0;top:0">' + block('o1a1', 26, '', 'me', { h: 96, d: 122, r: '10px' }) + block('o1a2', 300, 'AI assistant', 'me', { h: 54, d: 54, r: '16px', fs: 26 }) + '</div></div>', { on: 0 }, 'o1c');
-    s += t.from(420, 96, 'Customer', ['The right day', 'is March 17'], { on: 1, off: 2, wait: '@customer' });
-    s += t.says(326, 62, ['Fix the date bug.'], { on: 2, off: 6, wait: '@fix' }, { size: 34, tail: 40 });
-    s += t.typing('o1d', 356, 96, { on: 2, off: '2@fix', wait: '@ask' });
-    s += t.sheet(400, 190, 344, 176, 'AI assistant', { on: 4, off: 6, wait: 350 }) + t.words(432, 254, 46, ['Done'], { on: 4, off: '5@wrong', wait: 400 }) + t.sure(560, 254, { on: 4, off: '5@wrong', wait: 500 }) + t.stamp(616, 166, 'Wrong', { on: 4, off: '5@wrong', wait: '@still+350' });
-    s += t.words(432, 256, 34, ['Which date', 'is wrong?'], { on: 5, off: 6, wait: '@wrong+250' }) + t.stamp(566, 164, 'Never asked', { on: 5, off: 6, wait: '@ask' }, 5);
-    s += t.name(84, 104, ['Prompt'], ['The text that tells', 'an AI model what to do'], { on: 6, wait: '@prompt' }, '@text');
-    s += t.promise(92, 406, [['Which gaps it leaves', '@gaps'], ['Four parts that close them', '@four'], ['How to test it', '@test']], 7);
-    var off = [0, { x: 0, y: 0, o: 0 }], foot = function (P) { return { x: 640 + (P.x - 640) * 1.12, y: P.y + 252 * (P.s || 1), z: -180, s: (P.s || 1) }; };
-    // the rest of each stage: 0 = whole, 1 = the block is out and all blocks above dropped one place, 2 = "Payments" lies in two pieces
-    var FAR = 1050, OUT = { x: FAR - HW - 3, y: Y(3) }, GONE = { x: 0, y: Y(4), o: 0 }, PL = [0, { x: -HW / 2, y: Y(3) }, { x: -214, y: FLOOR - 46, z: 128, rz: -17, ry: 8 }], PR = [0, { x: HW / 2, y: Y(3) }, { x: 92, y: FLOOR - 30, z: 190, rz: 13, ry: -6 }];
-    var TOP = [{ x: 0, y: Y(0) }, { x: 0, y: Y(1) }, { x: 16, y: Y(2) + 3, rz: 4.5, ry: 5 }], DATE = [{ x: 0, y: Y(1) }, { x: 0, y: Y(2) }, { x: -6, y: Y(3) - 2, rz: -1.4, ry: -4 }], ARM = { x: FAR, y: Y(3) };
-    // a thing goes away at once at `at` ms. Its own animation starts only then, so the thing keeps its depth until that moment
-    function hide(id, mv, at) { k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: mv ? at * k.RATE : 0, fill: 'forwards' }); }
-    function rest(P, n) {
-      t.move('o1w', false, [[0, P]]); t.move('o1f', false, [[0, foot(P)]]); t.move('o1b4', false, [[0, n < 2 ? { x: 0, y: Y(4) } : GONE]]); t.move('o1b5', false, [[0, { x: 0, y: Y(4), z: n < 2 ? -1 : 0 }]]); t.move('o1a1', false, [[0, { x: 13, y: 0, z: 6 }]]); t.move('o1a2', false, [[0, { x: 176, y: 0, z: -28 }]]);
-      t.move('o1a', false, [[0, GONE]]); t.move('o1b3', false, [[0, n ? GONE : { x: 0, y: Y(3) }]]); t.move('o1b0', false, [[0, TOP[n]]]); t.move('o1b1', false, [[0, DATE[n]]]);
-      t.move('o1pw', false, [[0, n < 2 ? { x: 0, y: Y(2 + n) } : GONE]]); t.move('o1hl', false, [n < 2 ? off : [0, PL[2]]]); t.move('o1hr', false, [n < 2 ? off : [0, PR[2]]]);
-    }
-    var walk = function (mv, P, Q, d, ms) { t.move('o1w', mv, [[0, P], [d, P, t.IO], [d + ms, Q]]); t.move('o1f', mv, [[0, foot(P)], [d, foot(P), t.IO], [d + ms, foot(Q)]]); };
-    // a fall with weight: down, a small hop, and still
-    var fall = function (p, q, a) { return [[0, p], [a, p, t.IN], [a + 330, q, t.OUT], [a + 420, Object.assign({}, q, { y: q.y - 7, rz: (q.rz || 0) + .8 }), t.IN], [a + 520, q]]; };
-    var hop = function (id, mv, q, a, z) { t.move(id, mv, [[0, q], [a, q, t.IO], [a + 300, Object.assign({}, q, { z: (q.z || 0) + (z || 60) }), t.IO], [a + 1000, q]]); };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); },
-      1: function (mv) {
-        rest(A, 0); t.move('o1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('o1f', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); hop('o1b1', mv, DATE[0], L(1, '@last', 0), 90);
-        if (mv) { t.sway('o1c', 35000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['o1p', 'o1q'].forEach(function (id) { t.sway(id, 35000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); }
-      },
-      2: function (mv) { rest(A, 0); t.dots('o1d', mv, L(2, '@ask', 0) * k.RATE, 3600); hop('o1b1', mv, DATE[0], L(2, '@date', 0), 60); },
-      3: function (mv) {
-        rest(N, 1); walk(mv, A, N, 0, 800); var g = L(3, '@code', -100), p = Math.max(g + 700, L(3, '@takes', 0)), hold = { x: HW + 3, y: Y(3) }, d = p + 520;
-        t.move('o1a', mv, [[0, ARM], [g, ARM, t.OUT], [g + 700, hold], [p, hold, t.IN], [p + 1000, ARM], [p + 1010, ARM], [p + 1011, { x: -176, y: Y(-1) }]]); hide('o1a', mv, p + 1000); hide('o1b3', mv, p + 1000);      // hidden, and then back on the page, because the check wants no text outside
-        t.move('o1b3', mv, [[0, { x: 0, y: Y(3) }], [p, { x: 0, y: Y(3) }, t.IN], [p + 1000, OUT], [p + 1010, OUT], [p + 1011, { x: 0, y: Y(0) }]]);
-        t.move('o1pw', mv, fall({ x: 0, y: Y(2) }, { x: 0, y: Y(3) }, d)); t.move('o1b1', mv, fall(DATE[0], DATE[1], d + 40)); t.move('o1b0', mv, fall(TOP[0], TOP[1], d + 80));
-      },
-      4: function (mv) {
-        rest(B, 2); walk(mv, N, B, 0, 800); var a = L(4, '@payments', 0), way = function (p, q, up) { return [[0, p], [a, p, t.IO], [a + 260, Object.assign({}, p, { x: p.x + (q.x - p.x) * .3, z: up, rz: q.rz * .4 }), t.IN], [a + 700, q, t.OUT], [a + 800, Object.assign({}, q, { y: q.y - 9 }), t.IN], [a + 900, q]]; };
-        if (mv) { hop('o1b1', mv, DATE[1], L(4, '@date', 0), 60); var q0 = { x: 0, y: Y(3) }, b4 = { x: 0, y: Y(4) }; t.move('o1b4', false, [[0, b4]]); t.move('o1b5', false, [[0, b4]]); hide('o1b4', true, a + 560); t.move('o1pw', false, [[0, q0]]); hide('o1pw', true, a - 30);
-          // the two pieces lie over the whole block, turn to clay, and break apart
-          [['o1hl', PL, 80], ['o1hr', PR, 120]].forEach(function (q) { var w = way(q[1][1], q[1][2], q[2]), u = Object.assign({}, w[0][1], { z: 1 }); w[0] = [0, Object.assign({ o: 0 }, u)]; w.splice(1, 1, [a - 300, Object.assign({ o: 0 }, u)], [a - 50, u], [a, u, t.IO]); t.move(q[0], true, w); }); t.move('o1b1', true, [[0, DATE[1]], [L(4, '@date', 0), DATE[1], t.IO], [L(4, '@date', 0) + 300, Object.assign({}, DATE[1], { z: 60 }), t.IO], [a - 200, DATE[1]]].concat(fall(DATE[1], DATE[2], a + 330).slice(1))); t.move('o1b0', true, fall(TOP[1], TOP[2], a + 390)); }
-      },
-      5: function (mv) { rest(B, 2); hop('o1b1', mv, DATE[2], L(5, '@date', 0), 80); },
-      6: function (mv) { rest(C, 2); walk(mv, B, C, 330, 1000); },
-      7: function (mv) { rest(C, 2); hop('o1b1', mv, DATE[2], L(7, '@gaps', 0), 60); hop('o1hr', mv, PR[2], L(7, '@test', 0), 50); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Prompt'], ['The text that tells', 'an AI model what to do'], { on: 6, wait: '@prompt+650' }, '@text', 104) + t.promise(92, 400, [['Which gaps it leaves', '@gaps'], ['Four parts that close them', '@four'], ['How to test it', '@test']], 7) };
   };
 })();

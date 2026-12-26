@@ -11,7 +11,7 @@
     s += w4.ar('M354,' + y + ' H402', [416, y], { on: 2, wait: '@support' }) + pr(424, 164, 'code', 'Program', { on: 0, now: ['1@program', '2@program'] });
     s += w4.ar('M598,' + y + ' H646', [660, y], { on: 2, wait: '@sends' }) + k.brain(738, y - 8, .74, 'n8', { on: 2, now: ['2@model', '3@model'], wait: '@sends' }, 'Model');
     s += w4.ar('M816,' + y + ' H864', [878, y], { on: 3, wait: '@writes' }, GREEN) + part(t.hl(881, y - 47, 150, 94) + '<rect class="sheet" x="888" y="' + (y - 40) + '" width="136" height="80" rx="12"/>' + text(956, y + 8, 'Summary', { a: 'middle', s: t.bold }), KP({ on: 3, now: ['3@summary'], wait: '@writes' }));
-    s += w4.ar('M1032,' + y + ' H1068', [1082, y], { on: 3, wait: '@summary' }, GREEN) + w4.who('Helen', 1128, 250, 1.2, { on: 0, now: ['1@helen', '3@helen'] }, { flip: 1 });
+    s += w4.ar('M1032,' + y + ' H1068', [1082, y], { on: 3, wait: '@summary' }, GREEN) + w4.who('Helen', 1146, 250, 1.2, { on: 0, now: ['1@helen', '3@helen'] }, { flip: 1 });
     s += t.paper(92, 352, 500, 190, 'Message of a customer', '#C07F6E', { on: 2, off: '4@request', wait: '@write' }) + part(text(120, 450, 'Hi, I paid my electric bill of $142.50') + text(120, 484, 'on Monday through your app. …'), KP({ on: 2, off: '4@request', wait: '@write' }));
     s += t.paper(684, 352, 500, 238, 'Summary for Helen', GREEN, { on: 3, off: '4@request', wait: '@summary' }) + part(['Issue: …', 'Amount: $142.50', 'Reference: BP-20931', 'Deadline: Friday'].map(function (l, i) { return text(712, 450 + i * 36, l); }).join(''), KP({ on: 3, off: '4@request', wait: '@summary' }));
     // the request: two boxes of glass. The parts of the system prompt stay, the message is a new one each time
