@@ -43,7 +43,7 @@ Total: about 9:23.
 
 ### 1. The model copies too much
 
-**Picture:** Jack at his laptop asks an AI assistant for commit messages. Behind the scene, four messages have four forms. One good message comes on top, and all others take its form. Then its ticket is copied too, and two of these tickets do not exist. At the end, code takes them away.
+**Picture:** Jack at his laptop. In his terminal, Claude Code writes four commit messages, and the script release_notes.py cannot read them. Behind the scene, four messages have four forms. One good message comes on top, and all others take its form. Then its ticket is copied too, and two of these tickets do not exist. At the end, code takes them away.
 
 1. Jack lets an AI model write a short note for each change in his code: the commit message.
 2. A script must read these messages, but each one has another form, and more rules do not help.

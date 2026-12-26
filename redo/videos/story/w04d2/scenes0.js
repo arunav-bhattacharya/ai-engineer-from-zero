@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: Jack at his laptop, the window of the AI assistant, and behind the scene four commit messages, each in another form. One good message comes on top, and all others take its form. Then its ticket is copied too, and these tickets do not exist. At the end, code takes them away. */
+/* Step 1, the opening in three parts: Jack at his laptop, the terminal with Claude Code, and behind the scene four commit messages, each in another form. One good message comes on top, and all others take its form. Then its ticket is copied too, and these tickets do not exist. At the end, code takes them away. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc;
   // the message before, the kind, the text after, the ticket that nobody gave
@@ -11,8 +11,14 @@
       + T.t(x + 2, y + FIRST - 32, 'The messages of the model', 21, { c: T.MUT })
       + ROWS.map(function (r, i) { var v = y + FIRST + i * PITCH; return T.g('m' + i, T.bar('mb' + i, x, v, w, H, '', { fill: '#F3F6FB' }) + T.bar('mc' + i, x, v, w, H, '', { fill: '#F6D5CB' }) + T.row(x + 18, v, H, r[0], 23)) + cell('k' + i, 0, v, r[1], { fill: '#C6D9F6' }) + cell('x' + i, 1, v, r[2], { fill: '#C6D9F6' }) + (r[3] ? cell('t' + i, 2, v, r[3], { fill: '#F6D5CB', c: T.CLAY }) : ''); }).join('');
   };
-  sc = k.scr({ id: 'c1', pair: 'jack-office', clean: 1, tag: 'Jack, developer', title: 'AI assistant', sad: [4, '@wrong'], three: [0], off: [6, '@called'], ray: [1, '@jack'], panel: panel,
-    chat: [{ me: ['Write the', 'commit messages.'], on: [0] }, { from: 'AI assistant', it: ['Done: 4 messages.'], on: [1, '@note'] }, { bad: 'No script can read it', on: [2, '@another'] }, { me: ['Do it', 'like this one.'], on: [3, '@shows'] }, { ok: '4 changes in the list', on: [3, '@same'] }, { bad: '2 wrong tickets', on: [4, '@wrong'] }, { ok: 'The log has no error', on: [5, '@no'] }] });
+  var body = function (b, T) {
+    var x = b.x, y = b.y, w = b.w;
+    return T.cc(b, 'bill-app') + T.you('u1', x, y + 70, w, ['&gt; commit the four changes']) + T.did('d1', x, y + 122, 'Wrote 4 commit messages') + T.did('d2', x, y + 158, 'Ran release_notes.py') + T.did('d3', x, y + 194, '0 of 4 in the right form', { bad: 1 })
+      + T.you('u2', x, y + 238, w, ['&gt; write them like this one:', 'feat(cards): delete an', 'old card (PAY-57)']) + T.did('d4', x, y + 346, 'Ran release_notes.py') + T.did('d5', x, y + 382, '4 of 4 in the right form', { ok: 1 })
+      + T.card2('d6', x, y + 426, w, 'PAY-102 and PAY-62', '2 tickets do not exist', 'bad') + T.did('d7', x, y + 512, 'The script shows no error');
+  };
+  sc = k.scr({ id: 'c1', pair: 'jack-office', clean: 1, dark: 1, tag: 'Jack, developer', title: 'Terminal', sad: [4, '@wrong'], three: [0], off: [6, '@called'], ray: [1, '@jack'], panel: panel, body: body });
+  [['d1', 1, '@note'], ['d2', 2, '@script'], ['d3', 2, '@another'], ['u2', 3, '@shows'], ['d4', 3, '@now'], ['d5', 3, '@same'], ['d6', 4, '@ticket'], ['d7', 5, '@no']].forEach(function (q) { sc.play(q[0], { in: 1 }, [[q[1], q[2]]]); });
   sc.play('h1', {}, [[3, '@same', { o: 0 }, 160, 300]]); sc.play('h2', { o: 0 }, [[3, '@same', { o: 1 }, 260, 100], [4, '@wrong', { o: 0 }, 160, 300]]); sc.play('h3', { o: 0 }, [[4, '@wrong', { o: 1 }, 260, 100], [7, '@code', { o: 0 }, 160, 300]]); sc.play('h4', { o: 0 }, [[7, '@code', { o: 1 }, 260, 100]]);
   sc.play('no', {}, [[3, '@good', { o: 0 }, 200, 400]]); sc.play('e', { y: -14, o: 0 }, [[3, '@good', { y: 0, o: 1 }, 380, 300], [6, '@examples', { y: -8 }, 240, 100], [6, '@examples', { y: 0 }, 300]]);
   ROWS.forEach(function (r, i) {

@@ -13,8 +13,15 @@
       + T.g('re', T.bar('ra', m1 - 62, YS - 60, 124, 54, 'Paid', { fill: '#CFE8DF' }).replace(/<div class="a t".*?<\/div>/, '') + T.bar('rb', m1 - 62, YS - 60, 124, 54, '', { fill: '#F6D5CB' }) + T.row(m1 - 62, YS - 60, 54, 'Paid', 26, { b: 1, w: 124, al: 'center' }), m1, YS - 33)
       + T.bar('app', x, YA, w, 74, 'Your app', { fill: T.BLUE, c: '#fff', b: 1, z: 26 }) + [['s0', 'No reply', '#F6D5CB'], ['s1', 'Try again', '#F3F6FB'], ['s2', '0 errors', '#F3F6FB']].map(function (q) { return T.bar(q[0], x + w - 154, YA + 14, 140, 46, q[1], { fill: q[2], z: 23, b: 1, mid: 1 }); }).join('');
   };
-  sc = k.scr({ id: 'r1', pair: 'cu10-airport', clean: 1, tag: 'Customer', app: 'Bill app', sad: [4, '@two'], three: [1, '@dollars'], off: [5, '@second'], panel: panel,
-    chat: [{ me: ['I pay my bill:', '$62.40'], on: [1, '@pays'] }, { from: 'Bill app', it: ['I send it now.'], on: [1, '@app'] }] });
+  // the page of the bill in the app: a tap on the button, "One moment ...", and at the end the two payments in the bank account
+  var body = function (b, T) {
+    var x = b.x, y = b.y + 2, w = b.w;
+    return T.sum('bs', x, y, w, 'Power bill', '$62.40') + T.line('b1', x, y + 110, w, 'Due', 'March 17') + T.line('b2', x, y + 166, w, 'Pay from', 'Bank') + T.btn('bp', x, y + 230, w, 'Pay $62.40') + T.btn('bw', x, y + 230, w, 'One moment ...', { off: 1 }) + T.btn('bd', x, y + 230, w, 'Paid', { ok: 1 }) + T.tap('tp', x + w - 44, y + 256)
+      + T.g('bl', T.row(x + 2, y + 298, 32, 'Your bank account', 21, { c: T.MUT })) + T.line('t1', x, y + 334, w, 'Power bill', '−$62.40') + T.line('t2', x, y + 390, w, 'Power bill', '−$62.40', { bad: 1 });
+  };
+  sc = k.scr({ id: 'r1', pair: 'cu10-airport', clean: 1, tag: 'Customer', app: 'Bill app', sad: [4, '@two'], three: [1, '@dollars'], off: [5, '@second'], panel: panel, field: false, ray: [1, '@customer'], body: body });
+  sc.play('tp', { s: 1.6, o: 0 }, [[1, '@app', { s: 1, o: 1 }, 220, 200], [1, '@app', { s: 1.5, o: 0 }, 260, -240]]); sc.play('bp', {}, [[1, '@app', { s: .95 }, 120, 20], [1, '@app', { s: 1 }, 120, -160], [1, '@app', { o: 0 }, 160, -340]]); sc.play('bw', { o: 0 }, [[1, '@app', { o: 1 }, 200, -480], [4, '@paid', { o: 0 }, 160, 200]]); sc.play('bd', { o: 0 }, [[4, '@paid', { o: 1 }, 200, 60]]);
+  sc.play('bl', { in: 1 }, [[4, '@paid', {}, 300]]); sc.play('t1', { in: 1 }, [[4, '@paid', {}, 300]]); sc.play('t2', { in: 1 }, [[4, '@two', {}, 300]]);
   var UP = YA + 10 - YP, WAY = 330 - YP;
   sc.play('p1', { y: UP, s: .7, o: 0 }, [[1, '@forty', { y: WAY, s: 1, o: 1 }, 700, -900], [2, '@moves', { y: 0 }, 650, 200]]);
   sc.play('p2', { x: -1 * (412 - 28 - CW), y: UP, s: .7, o: 0 }, [[3, '@sends', { y: WAY, s: 1, o: 1 }, 700, 200], [3, '@payment', { y: YS - CH - 8 - YP }, 420, 100], [3, '@payment', { x: 0, y: 0 }, 520, -350], [5, '@damage', { y: -12 }, 200], [5, '@damage', { y: 0 }, 220], [6, '@pay', { o: 0 }, 220, 200]]);

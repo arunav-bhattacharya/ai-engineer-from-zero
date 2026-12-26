@@ -22,7 +22,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that never arrived |  | 38 s |
+| 1 | The page that never arrived |  | 46 s |
 | 2 | The first half works |  | 35 s |
 | 3 | A binder at the reception |  | 34 s |
 | 4 | What each part means |  | 22 s |
@@ -38,19 +38,20 @@
 | 14 | Dos and don’ts |  | 42 s |
 | 15 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:23.
+Total: about 8:31.
 
 ### 1. The page that never arrived
 
-**Picture:** A customer on a garden bench. At the right a search with a cable, and below it the AI model with an empty socket. The right page goes down the cable, but the plug is not in the socket, and the page falls to the floor in clay. The model answers from its memory: yes, and that is wrong. Then the name of the topic: the plug goes in, the page goes into the model, and the answer is no.
+**Picture:** A customer on a garden bench. At the right a search with a cable, and below it the AI model with an empty socket. The right page goes down the cable, but the plug is not in the socket, and the page falls to the floor in clay. The model answers from its memory: yes, and that is wrong. On the last day, the app refuses the card, a bank account takes two days, and the payment is late. Then the name of the topic: the plug goes in, the page goes into the model, and the answer is no.
 
 1. A customer asks your help bot: can I pay with a credit card?
 2. The search of the bot finds the right help page, and this page says no.
 3. But the page never reaches the AI model, which writes the answers.
 4. So the model answers from its memory: yes, with a Visa or a Mastercard.
-5. It sounds sure, it is wrong, and now the customer misses a payment.
-6. The cure is a grounded answer: the model writes only from the pages that you give it.
-7. In this video, you connect the two, let the bot refuse, and show its real sources.
+5. It sounds sure, but it is wrong: on the last day, the app refuses the card.
+6. Now the customer must add a bank account. This takes up to two days, and the payment is late.
+7. The cure is a grounded answer: the model writes only from the pages that you give it.
+8. In this video, you connect the two, let the bot refuse, and show its real sources.
 
 ### 2. The first half works
 

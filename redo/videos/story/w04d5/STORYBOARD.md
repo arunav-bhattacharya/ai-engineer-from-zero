@@ -44,7 +44,7 @@ Total: about 9:00.
 
 ### 1. One rule less, a wrong message
 
-**Picture:** Sam at night, and an alarm that names a payment that does not exist. Behind the scene, the prompt with its four rules: one rule falls out and is gone, and there is no old copy. Then three versions stand one behind the other, and version two with all its rules comes back to the front.
+**Picture:** Sam at night in the kitchen, and on the phone an alarm with three fields: the payment number is app, and this payment does not exist. Behind the scene, the prompt with its four rules: one rule falls out and is gone, and there is no old copy. Then three versions stand one behind the other, and version two with all its rules comes back to the front.
 
 1. At night, an alarm of the app wakes Sam, a developer. It says: check payment number app.
 2. No payment has such a number. Sam looks for nothing, and a customer waits.

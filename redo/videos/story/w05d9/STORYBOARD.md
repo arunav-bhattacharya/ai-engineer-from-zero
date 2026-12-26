@@ -43,7 +43,7 @@ Total: about 8:48.
 
 ### 1. The delete that frees nothing
 
-**Picture:** Grace at her desk, and the disk of the app as a round disk with twelve parts that turns below an arm. Ten parts are full, 84 MB. She deletes three: they get a cross and stay, and the number does not change. A correction gives one more cross and one new part, 92 MB. Then the disk is full, and a new text finds no place. Then the name, Vector database: the parts with a cross become free again.
+**Picture:** Grace at her desk, her terminal with psql, and the disk as a round disk with twelve parts that turns below an arm. Five parts are other data, five are the help texts, two are free. She deletes three texts: they get a cross and stay. A correction gives one more cross and one new part. Then the disk is full, and a new text finds no place. Then the name, Vector database: the parts with a cross become free again.
 
 1. The disk of a search app is almost full, so Grace deletes three thousand old texts.
 2. The database says that it is done. But the disk has no more free space than before.
