@@ -6,7 +6,7 @@
   S[9] = function () {
     var s = '', i, g = '', X = 96, Y = 178, cell = function (j) { return [X + 22 + (j % 26) * 20.6, Y + 8 + Math.floor(j / 26) * 24.4]; }, HIT = [[62, 'Due dates'], [185, 'Late fee'], [251, 'Returned payments']], OLD = 67, box = function (j, c) { var q = cell(j); return '<rect x="' + q[0] + '" y="' + q[1] + '" width="14" height="18" rx="2.5" fill="' + c + '"/>'; };
     for (i = 0; i < 338; i++) g += box(i, '#DDE4F0');
-    s += part(k.paper(X, 106, 576, 410, 'The manual', '#5B7195') + g, { on: 1, cls: 'keep', wait: 0 }) + part(text(790, 134, 'The new context', B), { on: 1, cls: 'keep', wait: '@text' });
+    s += part(k.paper(X, 106, 576, 410, 'The manual', '#5B7195'), { on: 1, cls: 'keep', wait: 0 }) + part(g, { on: 1, cls: 'keep', wait: 0 }) + part(text(790, 134, 'The new context', B), { on: 1, cls: 'keep', wait: '@text' });
     s += part('<rect x="' + (X + 14) + '" y="' + (Y + 4) + '" width="26" height="328" rx="6" fill="' + NAVY + '" fill-opacity=".16" id="scan8"/>', { on: 2, off: 3, cls: 'keep', wait: '@searches' }) + w.chip(X, 558, 440, 'search(manual, "late fee")', { on: 2, now: ['2@searches'], wait: '@searches' });
     s += HIT.map(function (h, i) { var q = cell(h[0]); return part('<rect x="' + (q[0] - 3) + '" y="' + (q[1] - 3) + '" width="20" height="24" rx="4" fill="' + NAVY + '"/>', { on: 2, cls: 'keep', wait: L(2, '@match', 0) + i * 260 }) + t.block(790, 156 + i * 68, 400, 54, h[1], C.pages, { on: 3, now: ['3@three#2'], wait: L(3, '@three#2', 0) + i * 260 }, { b: i === 1 }); }).join('') + part(arrow('M684,250 H766', [778, 250], NAVY), { on: 3, cls: 'draw keep', wait: '@three#2' });
     s += part(label(0, 388, '3 of 338 pages', null, { left: 790 }), { on: 3, now: ['3@three#2'], wait: '@go' });

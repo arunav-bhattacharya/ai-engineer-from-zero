@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One thousand dollars too much |  | 34 s |
-| 2 | The function looks safe |  | 32 s |
-| 3 | A hint is only a note |  | 28 s |
-| 4 | A label on a box |  | 27 s |
-| 5 | A tool that reads the hints |  | 30 s |
-| 6 | Where the checker runs |  | 24 s |
-| 7 | A value that can be missing |  | 30 s |
-| 8 | The checker cannot see tomorrow |  | 30 s |
-| 9 | The model does two jobs |  | 31 s |
-| 10 | Four faults, one error |  | 26 s |
-| 11 | The list goes back |  | 30 s |
-| 12 | The repair in the pull request |  | 29 s |
-| 13 | Which record do you use? |  | 25 s |
-| 14 | Dos and don’ts |  | 31 s |
-| 15 | The whole path, and your turn |  | 29 s |
+| 1 | One thousand dollars too much |  | 35 s |
+| 2 | The function looks safe |  | 33 s |
+| 3 | A hint is only a note |  | 29 s |
+| 4 | A label on a box |  | 28 s |
+| 5 | A tool that reads the hints |  | 31 s |
+| 6 | Where the checker runs |  | 25 s |
+| 7 | A value that can be missing |  | 31 s |
+| 8 | The checker cannot see tomorrow |  | 32 s |
+| 9 | The model does two jobs |  | 32 s |
+| 10 | Four faults, one error |  | 27 s |
+| 11 | The list goes back |  | 31 s |
+| 12 | The repair in the pull request |  | 30 s |
+| 13 | Which record do you use? |  | 26 s |
+| 14 | Dos and don’ts |  | 32 s |
+| 15 | The whole path, and your turn |  | 30 s |
 
-Total: about 7:13.
+Total: about 7:32.
 
 ### 1. One thousand dollars too much
 

@@ -1,25 +1,37 @@
-/* Step 1, the opening, in the studio look: a customer sees a wrong bill. Two texts slide together on a track and make 1001.5. Then a glass gate opens the first text, and a right number comes out */
+/* Step 1, the opening in three parts: a customer in his armchair, the phone with a wrong total, and behind the scene two values with the label "number". They are texts: they go down into the total side by side, 1001.5.
+   At the title a check stands between the values and the total: it makes numbers of the texts, and the total is right. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, G = k.jn;
-  var CUSTOMER = { pose: 'phone', top: '#B0757C', topD: '#935C64', hair: '#C2A27E', cut: 'long', glasses: 1, skin: '#EBC3A5', skinD: '#D6A888', pants: '#39435C', pantsD: '#2D364C' }, HERE = { x: 176, y: 1000, z: 9.4 };
-  var P0 = { x: 890, y: 420, z: -260, ry: 34, rx: -34 }, P1 = { x: 926, y: 404, z: -80, ry: -16, rx: -28, s: .9 };
+  var k = KIT, S = k.S, t = k.studio, sc, G = '#23614A';
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, gap = 16, cw = (w - gap) / 2, X = [x, x + cw + gap], N = [['Amount', '100'], ['Fee', '1.5']], y2 = y + 306;
+    var tile = function (i) {
+      var lab = function (id, s, c) { return T.g(id + i, T.row(X[i] + 14, y + 164, 36, s, 23, { b: 1, c: c, w: cw - 28, al: 'center' })); }, bg = function (id, c) { return T.bar(id + i, X[i], y, cw, 210, '', { fill: c, r: 15 }); };
+      return T.g('v' + i, bg('w', '#F3F6FB') + bg('r', '#F6D5CB') + bg('g', '#CFE8DF') + T.row(X[i] + 14, y + 14, 34, N[i][0], 23, { c: T.MUT, w: cw - 28, al: 'center' })
+        + T.g('p' + i, T.row(X[i] + 14, y + 62, 86, N[i][1], 56, { b: 2, w: cw - 28, al: 'center' })) + T.g('q' + i, T.row(X[i] + 14, y + 62, 86, '“' + N[i][1] + '”', 56, { b: 2, c: T.CLAY, w: cw - 28, al: 'center' }))
+        + lab('lh', 'Type: number') + lab('lt', 'It is a text', T.CLAY) + lab('lg', 'A number', G));
+    };
+    var wide = function (id, v, h, c, s, z, col) { return T.g(id, T.svg(T.box(x, v, w, h, 11, c, 1.2)) + T.row(x + 20, v, h, s, z, { b: 1, c: col, w: w - 40, al: 'center' })); };
+    var sum = function (id, c, a, col) { return T.g(id, T.svg(T.box(x, y2, w, 184, 15, c, 1.4)) + T.row(x + 20, y2 + 134, 36, a, 23, { c: col, w: w - 40, al: 'center' })); };
+    return T.top('h0', '', 'A type for each value') + T.top('h1', '', 'Two texts, side by side', T.CLAY) + T.top('h2', '', 'A check before the total')
+      + T.svg('<path d="M' + (X[0] + cw / 2) + ' ' + (y + 210) + 'V' + y2 + 'M' + (X[1] + cw / 2) + ' ' + (y + 210) + 'V' + y2 + '" stroke="' + T.BLUE + '" stroke-width="5"/>')
+      + tile(0) + tile(1)
+      + sum('s0', '#F3F6FB', 'The total', T.MUT) + sum('s1', '#F6D5CB', 'The total: a text', T.CLAY) + sum('s2', '#CFE8DF', 'The total: a number', G)
+      // the two texts go down and stand side by side
+      + T.g('d0', T.row(x + w / 2 - 164, y2 + 26, 96, '100', 80, { b: 2, c: T.CLAY, w: 180, al: 'right' })) + T.g('d1', T.row(x + w / 2 + 18, y2 + 26, 96, '1.5', 80, { b: 2, c: T.CLAY, w: 160 })) + T.g('d2', T.row(x + 20, y2 + 26, 96, '101.5', 80, { b: 2, c: G, w: w - 40, al: 'center' }))
+      + wide('ne', y + 230, 56, '#DCE5F2', 'No error', 25) + wide('ck', y + 226, 64, T.BLUE, 'Validation', 29, '#FFFFFF');
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu2-lamp', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@fifty'], three: [3, '@code'], off: [5, '@validation'], panel: panel,
+    chat: [{ me: ['I paid $100,', 'and a fee of $1.50.'], on: [1, '@pays'] }, { from: 'Bill app', it: ['Your total is', '$1001.50.'], think: [2, '@bill'], on: [2, '@thousand'] }, { bad: 'Wrong', on: [2, '@fifty'] }] });
+  sc.play('h0', {}, [[4, '@texts', { o: 0 }, 160]]); sc.play('h1', { o: 0 }, [[4, '@texts', { o: 1 }, 260, -170], [5, '@stops', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@stops', { o: 1 }, 260, -170]]);
+  [0, 1].forEach(function (i) {
+    sc.play('p' + i, {}, [[4, '@texts', { o: 0 }, 140, -i * 200], [5, '@opens', { o: 1 }, 260, -200 - i * 250]]); sc.play('q' + i, { o: 0 }, [[4, '@texts', { o: 1 }, 260, -150 - i * 200], [5, '@opens', { o: 0 }, 140, -i * 250]]);
+    sc.play('lh' + i, { in: 1 }, [[3, '@type', {}, 300, -i * 220], [4, '@texts', { o: 0 }, 140, -i * 200]]); sc.play('lt' + i, { o: 0 }, [[4, '@texts', { o: 1 }, 260, -150 - i * 200], [5, '@opens', { o: 0 }, 140, -i * 250]]); sc.play('lg' + i, { o: 0 }, [[5, '@opens', { o: 1 }, 260, -200 - i * 250]]);
+    sc.fade('r' + i, 0, [[4, '@texts', 1, 300, -i * 200], [5, '@opens', 0, 300, -i * 250]]); sc.fade('g' + i, 0, [[5, '@opens', 1, 300, -i * 250]]);
+    sc.play('d' + i, { x: i ? 40 : -40, y: -112, o: 0 }, [[4, '@python', { o: 1 }, 140, -i * 120], [4, '@python', { x: 0, y: 0 }, 640, -160 - i * 120], [5, '@stops', { o: 0 }, 200]]);
+  });
+  sc.play('ne', { in: 1 }, [[3, '@error', {}, 320], [4, '@python', { o: 0 }, 160, 260]]); sc.play('ck', { x: -60, o: 0 }, [[5, '@stops', { x: 0, o: 1 }, 420]]);
+  sc.play('s0', {}, [[4, '@side', { o: 0 }, 160]]); sc.play('s1', { o: 0 }, [[4, '@side', { o: 1 }, 260, -160], [5, '@checks', { o: 0 }, 160]]); sc.play('s2', { o: 0 }, [[5, '@checks', { o: 1 }, 260, -160]]); sc.play('d2', { y: -40, o: 0 }, [[5, '@checks', { y: 0, o: 1 }, 420, -160]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('p1p', CUSTOMER, { on: 0, off: 5 }, HERE) + t.person('p1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 2, off: 5, wait: '@thousand' }, HERE) + t.tag(92, 604, 'Customer', '', { on: 1, off: 5, wait: '@customer' });
-    s += t.scene(G.html('j1'), { on: 0 }, 'j1m');
-    s += t.sheet(300, 34, 290, 122, 'You paid', { on: 1, off: 5, wait: '@pays' }) + t.words(331, 112, 30, ['$100 + $1.50'], { on: 1, off: 5, wait: '@hundred' }) + t.sheet(330, 172, 290, 132, 'Your bill', { on: 2, off: 5, wait: '@bill' }) + t.words(361, 252, 38, ['$1001.50'], { on: 2, off: 5, wait: '@thousand' });
-    s += t.stamp(800, 130, 'No error', { on: 3, off: 5, wait: '@error' }, -5) + t.note(720, 620, 'Two texts, side by side', { on: 4, off: 5, wait: '@side' });
-    s += t.name(84, 86, ['Validation'], ['Open each value from outside,', 'and check it before you use it'], { on: 5, wait: '@validation' }, '@opens', 104);
-    s += t.promise(92, 478, [['What types in Python do', '@types'], ['How to check data', '@check'], ['Where: at the door', '@door']], 6);
-    function rest(P, st) { t.move('j1g', false, [[0, P]]); G.set('j1', st); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(P0, { a: 'a0', b: 'b0' }); },
-      1: function (mv) { rest(P1, { a: 'a0', b: 'b0' }); t.move('j1g', mv, [[0, P0, t.OUT], [1700, P1]]); if (mv) ['p1p', 'p1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(P1, { j: 'j' }); if (!mv) return; var a = L(2, '@thousand', 0), wa = [[0, G.p.a0], [a, G.p.a0, t.IN], [a + 520, G.p.a1]], wb = [[0, G.p.b0], [a, G.p.b0, t.IN], [a + 520, G.p.b1]]; t.move('j1a', true, wa.concat([[a + 700, G.p.a1], [a + 710, G.GONE]])); t.move('j1b', true, wb.concat([[a + 700, G.p.b1], [a + 710, G.GONE]])); t.move('j1j', true, [[0, G.GONE], [a + 690, G.GONE], [a + 700, G.p.j, t.OUT], [a + 900, Object.assign({}, G.p.j, { z: 90 }), t.IO], [a + 1300, G.p.j]]); },
-      3: function () { rest(P1, { j: 'j' }); },
-      4: function (mv) { rest(P1, { a: 'a0', b: 'b0' }); if (!mv) return; var a = 200; t.move('j1j', true, [[0, G.p.j], [a, G.p.j], [a + 10, G.GONE]]); t.move('j1a', true, [[0, G.GONE], [a, G.GONE], [a + 10, G.p.a1, t.OUT], [a + 600, G.p.a0]]); t.move('j1b', true, [[0, G.GONE], [a, G.GONE], [a + 10, G.p.b1, t.OUT], [a + 600, G.p.b0]]); },
-      5: function (mv) { rest(P1, { gl: 'gl', n: 'out' }); if (!mv) return; var a = L(5, '@opens', 0), b = Math.max(a + 900, L(5, '@checks', 0)); t.move('j1b', true, [[0, G.p.b0], [200, G.p.b0, t.IN], [600, Object.assign({}, G.p.b0, { x: 420, o: 0 })]]); t.move('j1gl', true, t.drop(G.p.gl, Math.max(300, a - 700), 700, 200)); t.move('j1a', true, [[0, G.p.a0], [a, G.p.a0, t.IO], [a + 700, G.p.mid], [b, G.p.mid], [b + 10, G.GONE]]); t.move('j1n', true, [[0, G.GONE], [b, G.GONE], [b + 10, G.p.mid], [b + 500, G.p.mid, t.IO], [b + 1200, G.p.out]]); },
-      6: function () { rest(P1, { gl: 'gl', n: 'out' }); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Validation'], ['Open each value from outside,', 'and check it before you use it'], { on: 5, wait: '@validation+300' }, '@opens', 104) + t.promise(92, 400, [['What types in Python do', '@types'], ['How to check data', '@check'], ['Where: at the door', '@door']], 6) };
   };
 })();

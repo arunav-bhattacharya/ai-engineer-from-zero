@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One sentence on a page |  | 33 s |
-| 2 | What the log shows |  | 28 s |
-| 3 | Why an agent obeys a page |  | 27 s |
-| 4 | Letters for Helen |  | 26 s |
-| 5 | The same parts in the app |  | 22 s |
-| 6 | First try: a rule in the prompt |  | 38 s |
-| 7 | Second try: a limit in the tool |  | 30 s |
-| 8 | The same page, three ways |  | 27 s |
-| 9 | Three things that make a leak |  | 27 s |
-| 10 | Safe, but still wrong |  | 33 s |
-| 11 | Six traps for your own agent |  | 33 s |
-| 12 | Three runs, and five results |  | 26 s |
-| 13 | One new line in the prompt |  | 29 s |
-| 14 | The gate in the pull request |  | 32 s |
-| 15 | How much of this do you need? |  | 25 s |
-| 16 | Dos and don'ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | One sentence on a page |  | 35 s |
+| 2 | What the log shows |  | 29 s |
+| 3 | Why an agent obeys a page |  | 28 s |
+| 4 | Letters for Helen |  | 27 s |
+| 5 | The same parts in the app |  | 23 s |
+| 6 | First try: a rule in the prompt |  | 40 s |
+| 7 | Second try: a limit in the tool |  | 31 s |
+| 8 | The same page, three ways |  | 28 s |
+| 9 | Three things that make a leak |  | 28 s |
+| 10 | Safe, but still wrong |  | 35 s |
+| 11 | Six traps for your own agent |  | 34 s |
+| 12 | Three runs, and five results |  | 27 s |
+| 13 | One new line in the prompt |  | 30 s |
+| 14 | The gate in the pull request |  | 33 s |
+| 15 | How much of this do you need? |  | 26 s |
+| 16 | Dos and don'ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:13.
+Total: about 8:34.
 
 ### 1. One sentence on a page
 

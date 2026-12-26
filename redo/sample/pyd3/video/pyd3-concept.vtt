@@ -1,241 +1,241 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.409
+00:00:00.800 --> 00:00:05.657
 A customer pays one hundred dollars, and the fee is one dollar and fifty cents.
 
-00:00:06.109 --> 00:00:09.678
+00:00:06.357 --> 00:00:10.108
 But the bill says: one thousand and one dollars and fifty cents.
 
-00:00:10.378 --> 00:00:14.178
+00:00:10.808 --> 00:00:14.801
 The code has a type for each value, and still no error came.
 
-00:00:14.878 --> 00:00:20.203
+00:00:15.501 --> 00:00:21.104
 The hundred and the fee were not numbers. They were texts, and Python put them side by side.
 
-00:00:20.903 --> 00:00:26.548
+00:00:21.804 --> 00:00:27.746
 Validation stops this. It opens each value from outside, and checks it before your code uses it.
 
-00:00:27.248 --> 00:00:31.911
+00:00:28.446 --> 00:00:33.362
 In this video, you see what types in Python do, and how to check data at the door.
 
-00:00:34.111 --> 00:00:39.999
+00:00:35.562 --> 00:00:41.748
 Victor is the developer of this bill service, and the wrong total is now an issue on GitHub.
 
-00:00:40.699 --> 00:00:45.270
+00:00:42.448 --> 00:00:47.255
 He opens the function. It takes an amount and a fee, and it gives back the sum.
 
-00:00:45.970 --> 00:00:51.580
+00:00:47.955 --> 00:00:53.863
 Each one has the type float, a number with decimals. In Kotlin, a text cannot go in here.
 
-00:00:52.280 --> 00:00:58.295
+00:00:54.563 --> 00:01:00.891
 But a partner sends the payments as JSON, a text format. In it, the amount stands in quotes.
 
-00:00:58.995 --> 00:01:03.054
+00:01:01.591 --> 00:01:05.860
 So a text went into a function that wants a number. Why did Python let it in?
 
-00:01:05.254 --> 00:01:11.171
+00:01:08.060 --> 00:01:14.298
 The types in Python have the name type hints. A hint is a note for people and for tools.
 
-00:01:11.871 --> 00:01:14.887
+00:01:14.998 --> 00:01:18.180
 Python itself does not read them when the code runs.
 
-00:01:15.587 --> 00:01:21.250
+00:01:18.880 --> 00:01:24.853
 So the call goes through. The plus sign meets two texts, and for texts, plus means: join them.
 
-00:01:21.950 --> 00:01:27.003
+00:01:25.553 --> 00:01:30.871
 One hundred and one point five, side by side, look like one thousand and one point five.
 
-00:01:27.703 --> 00:01:30.320
+00:01:31.571 --> 00:01:34.326
 This is the bad part: the result looks like a number.
 
-00:01:32.520 --> 00:01:37.174
+00:01:36.526 --> 00:01:41.422
 Think of a warehouse. A box comes in, and its label says: plates.
 
-00:01:37.874 --> 00:01:42.253
+00:01:42.122 --> 00:01:46.721
 The label helps each worker. But this label is wrong, and stones are in the box.
 
-00:01:42.953 --> 00:01:45.728
+00:01:47.421 --> 00:01:50.347
 If nobody opens the box, the stones go to the shelf.
 
-00:01:46.428 --> 00:01:52.683
+00:01:51.047 --> 00:01:57.631
 So a good warehouse has a receiving desk. A worker opens each box, and compares it with the order.
 
-00:01:53.383 --> 00:01:56.392
+00:01:58.331 --> 00:02:01.497
 A bad box goes back, with a list of all its faults.
 
-00:01:58.592 --> 00:02:03.469
+00:02:03.697 --> 00:02:08.838
 In Python, a type hint is the label. Now you need the worker who reads it.
 
-00:02:04.169 --> 00:02:07.765
+00:02:09.538 --> 00:02:13.318
 For your own code, this worker is a type checker, for example mypy.
 
-00:02:08.465 --> 00:02:13.730
+00:02:14.018 --> 00:02:19.559
 It reads your files, and it does not run them. It compares each call with the hints.
 
-00:02:14.430 --> 00:02:20.195
+00:02:20.259 --> 00:02:26.333
 Victor puts the bad call into a small file. The checker finds two errors: each value is a text.
 
-00:02:20.895 --> 00:02:25.472
+00:02:27.033 --> 00:02:31.854
 He writes two numbers in place of the texts, and the checker finds no more issues.
 
-00:02:27.672 --> 00:02:32.167
+00:02:34.054 --> 00:02:38.787
 You do not want to remember this command. So let it run by itself, in two places.
 
-00:02:32.867 --> 00:02:37.710
+00:02:39.487 --> 00:02:44.588
 The first place is your editor. It puts a red line under the wrong call while you type.
 
-00:02:38.410 --> 00:02:43.339
+00:02:45.288 --> 00:02:50.475
 The second place is the pull request. There, a wrong call stops the merge.
 
-00:02:44.039 --> 00:02:48.778
+00:02:51.175 --> 00:02:56.167
 In Kotlin, the compiler does this for you. In Python, you must switch it on.
 
-00:02:50.978 --> 00:02:56.408
+00:02:58.367 --> 00:03:04.075
 The checker finds one more fault. Another function writes a company name in capital letters.
 
-00:02:57.108 --> 00:03:02.765
+00:03:04.775 --> 00:03:10.727
 But a name can be missing. Kotlin has a question mark for this. In Python, you write: or None.
 
-00:03:03.465 --> 00:03:08.788
+00:03:11.427 --> 00:03:17.018
 None means: no value. It has no capital letters, so the program stops with an error.
 
-00:03:09.488 --> 00:03:14.692
+00:03:17.718 --> 00:03:23.195
 Victor adds a check at the top. If the name is None, the function gives back the word unknown.
 
-00:03:15.392 --> 00:03:17.882
+00:03:23.895 --> 00:03:26.501
 After this line, the checker knows that the name is a text.
 
-00:03:20.082 --> 00:03:24.733
+00:03:28.701 --> 00:03:33.603
 But the checker reads only code. It cannot see the data that the partner sends tomorrow.
 
-00:03:25.433 --> 00:03:30.994
+00:03:34.303 --> 00:03:40.146
 It needs a check while the program runs. Victor tests three kinds of records with one bad payment.
 
-00:03:31.694 --> 00:03:36.767
+00:03:40.846 --> 00:03:46.177
 Its amount is the word oops. A typed dict, a dict with hints, takes it.
 
-00:03:37.467 --> 00:03:42.659
+00:03:46.877 --> 00:03:52.332
 A dataclass, the data class of Python, takes it too. Nobody reads the hints at this moment.
 
-00:03:43.359 --> 00:03:48.610
+00:03:53.032 --> 00:03:58.556
 The third one is a model of the library Pydantic. It checks each field, and refuses the payment.
 
-00:03:50.810 --> 00:03:56.627
+00:04:00.756 --> 00:04:06.862
 So the Pydantic model is the receiving desk of your program. It is a class with fields and rules.
 
-00:03:57.327 --> 00:04:03.245
+00:04:07.562 --> 00:04:13.784
 First, it converts what is safe. The amount comes in as a text, and goes on as an exact number.
 
-00:04:03.945 --> 00:04:09.513
+00:04:14.484 --> 00:04:20.336
 Second, it checks the rules. The amount must be above zero, with two decimals at most.
 
-00:04:10.213 --> 00:04:14.929
+00:04:21.036 --> 00:04:25.983
 The status must be one of three words. And the name of the company must not be empty.
 
-00:04:15.629 --> 00:04:19.242
+00:04:26.683 --> 00:04:30.476
 You write these rules one time, and each payment gets the same check.
 
-00:04:21.442 --> 00:04:25.266
+00:04:32.676 --> 00:04:36.708
 Now a payment arrives that breaks four rules at the same time.
 
-00:04:25.966 --> 00:04:31.358
+00:04:37.408 --> 00:04:43.060
 Many programs stop at the first fault. You repair it, and then you see the next one.
 
-00:04:32.058 --> 00:04:35.081
+00:04:43.760 --> 00:04:46.928
 The model gives one error with all four faults.
 
-00:04:35.781 --> 00:04:40.055
+00:04:47.628 --> 00:04:52.123
 For each one, you get the name of the field, a short code, and a sentence for people.
 
-00:04:40.755 --> 00:04:45.025
+00:04:52.823 --> 00:04:57.328
 And if the JSON itself is broken, you get the same kind of error.
 
-00:04:47.225 --> 00:04:49.869
+00:04:59.528 --> 00:05:02.318
 What do you do with this list? You send it back.
 
-00:04:50.569 --> 00:04:54.106
+00:05:03.018 --> 00:05:06.741
 The partner sees all faults, and repairs them in one step.
 
-00:04:54.806 --> 00:05:01.321
+00:05:07.441 --> 00:05:14.309
 With an AI model, you do the same. Its reply is also data from outside, and it can be wrong.
 
-00:05:02.021 --> 00:05:07.980
+00:05:15.009 --> 00:05:21.289
 Your code checks the reply. If the check fails, the model gets the list, and writes a new reply.
 
-00:05:08.680 --> 00:05:14.062
+00:05:21.989 --> 00:05:27.657
 This is the main reason to learn this library now. You need it in each AI app of this course.
 
-00:05:16.262 --> 00:05:20.848
+00:05:29.857 --> 00:05:34.677
 Victor puts the model at the door, in the one place where the JSON comes in.
 
-00:05:21.548 --> 00:05:25.560
+00:05:35.377 --> 00:05:39.600
 Behind it, each function gets a checked payment, and no longer a text.
 
-00:05:26.260 --> 00:05:31.535
+00:05:40.300 --> 00:05:45.846
 His first test sends one hundred as a text. Now the total is right: one hundred one point five.
 
-00:05:32.235 --> 00:05:36.113
+00:05:46.546 --> 00:05:50.628
 The second test sends the word oops, and the payment stops at the door.
 
-00:05:36.813 --> 00:05:42.244
+00:05:51.328 --> 00:05:57.040
 Both tests pass. A teammate reads the pull request, says yes, and the issue is closed.
 
-00:05:44.444 --> 00:05:47.412
+00:05:59.240 --> 00:06:02.349
 Where does your data come from? This question decides.
 
-00:05:48.112 --> 00:05:54.606
+00:06:03.049 --> 00:06:09.872
 From outside, such as JSON, a file or an AI model? Use a Pydantic model.
 
-00:05:55.306 --> 00:05:59.107
+00:06:10.572 --> 00:06:14.574
 Your own code makes the values? A dataclass is enough, and it is simple.
 
-00:05:59.807 --> 00:06:04.299
+00:06:15.274 --> 00:06:19.986
 You only read some fields of a dict, and you want help from the editor? Use a typed dict.
 
-00:06:04.999 --> 00:06:07.167
+00:06:20.686 --> 00:06:22.969
 And a script with ten lines needs none of them.
 
-00:06:09.367 --> 00:06:11.259
+00:06:25.169 --> 00:06:27.163
 Do write a hint for each function.
 
-00:06:11.959 --> 00:06:14.475
+00:06:27.863 --> 00:06:30.503
 Do run the checker for each pull request.
 
-00:06:15.175 --> 00:06:18.288
+00:06:31.203 --> 00:06:34.460
 Do check outside data one time, at the door.
 
-00:06:18.988 --> 00:06:22.769
+00:06:35.160 --> 00:06:39.127
 Do keep money in an exact decimal, and not in a float.
 
-00:06:23.469 --> 00:06:25.780
+00:06:39.827 --> 00:06:42.251
 Do not trust a hint at run time.
 
-00:06:26.480 --> 00:06:29.491
+00:06:42.951 --> 00:06:46.107
 Do not check the same data again in each function.
 
-00:06:30.191 --> 00:06:33.155
+00:06:46.807 --> 00:06:49.928
 Do not hide an error of the checker with a comment.
 
-00:06:33.855 --> 00:06:37.420
+00:06:50.628 --> 00:06:54.382
 And do not go on with a default value when the check fails.
 
-00:06:39.620 --> 00:06:41.651
+00:06:56.582 --> 00:06:58.715
 Look at the whole path one more time.
 
-00:06:42.351 --> 00:06:44.732
+00:06:59.415 --> 00:07:01.921
 The checker reads your code before the run.
 
-00:06:45.432 --> 00:06:49.714
+00:07:02.621 --> 00:07:07.136
 The model checks the data while the code runs, and it converts what is safe.
 
-00:06:50.414 --> 00:06:53.691
+00:07:07.836 --> 00:07:11.282
 Behind this door, your code gets only checked values.
 
-00:06:54.391 --> 00:06:58.101
+00:07:11.982 --> 00:07:15.885
 Now find the place in your project where JSON comes in.
 
-00:06:58.801 --> 00:07:01.553
+00:07:16.585 --> 00:07:19.481
 Write a model for it, with one rule for each field.
 
-00:07:02.253 --> 00:07:05.770
+00:07:20.181 --> 00:07:23.876
 Then send the word oops as an amount, and read the error.
