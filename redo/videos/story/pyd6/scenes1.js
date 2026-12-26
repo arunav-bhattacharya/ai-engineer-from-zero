@@ -64,13 +64,13 @@
   // step 7: read again, or write from memory
   S[7] = function () {
     var s = '', A = at(230, 220), Bz = at(230, 350), HD = at(1010, 350), MEM = at(620, 350), RD = at(620, 220), STOP = at(1010, 220);
-    s += part(arrow('M344,220 H494', [508, 220], NAVY), { on: 1, cls: 'draw keep', wait: '@easier' }) + part(arrow('M344,350 H494', [508, 350], GREEN), { on: 3, cls: 'draw keep', wait: '@find' }) + part(arrow('M734,350 H884', [898, 350], GREEN), { on: 4, cls: 'draw keep', wait: '@find' });
+    s += part(arrow('M344,220 H494', [508, 220], NAVY), { on: 1, cls: 'draw keep', wait: '@easier' }) + part(arrow('M344,350 H494', [508, 350], GREEN), { on: 3, cls: 'draw keep', wait: '@find' }) + part(arrow('M734,350 H884', [898, 350], GREEN), { on: 4, cls: 'draw keep', wait: L(4, '@easier', -500) });
     s += part(label(1010, 220, 'You think that you can do it'), { on: 2, now: ['2@think'], wait: '@think' });
     s += w.card(85, 440, 352, ['The trap', 'It only feels easy'], { on: 1, now: ['1@trap', '2@know'], wait: '@feels' }, BAD) + w.card(459, 440, 352, ['At work, nobody shows it', 'You must find it yourself'], { on: 3, now: ['3@nobody', '3@memory'], wait: '@nobody' }, NAVY) + w.card(832, 440, 352, ['A wrong try is good', 'If you look at the result after'], { on: 5, now: ['5@wrong', '5@result'], wait: '@wrong' }, GREEN);
     s += part(label(640, 590, 'A paste trains nothing'), { on: 6, now: ['6@paste'], wait: '@paste' });
     s += v.scene(v.solid('a7', 'Read again', 204, 84, 'sand', { d: 44, fs: 30 }) + v.solid('r7', 'It looks clear', 210, 84, 'sand', { d: 44, fs: 28 }) + v.solid('b7', 'Write it', 204, 84, 'blue', { d: 44, fs: 31 }) + v.solid('m7', 'Memory', 204, 84, 'violet', { d: 44, fs: 31 }) + v.solid('h7', 'Faster', 204, 84, 'mint', { d: 44, fs: 32 }), { on: 0 }, 'q7c', d.CAM);
     return { s: s, dy: 6, go: d.go(6, function (n) { put('a7', n >= 1, A); put('r7', n >= 2, RD); put('b7', n >= 3, Bz); put('m7', n >= 3, MEM); put('h7', n >= 4, HD); }, {
-      1: function () { v.move('a7', true, v.drop(A, L(1, '@read', 0), 480, 150)); }, 2: function () { v.move('r7', true, v.drop(RD, 0, 480, 150)); }, 3: function () { v.move('b7', true, v.drop(Bz, L(3, '@work', 0), 480, 150)); v.move('m7', true, v.drop(MEM, L(3, '@memory', 0), 480, 150)); }, 4: function () { v.move('h7', true, v.drop(HD, L(4, '@easier', 0), 480, 150)); }
+      1: function () { v.move('a7', true, v.drop(A, L(1, '@read', 0), 480, 150)); }, 2: function () { v.move('r7', true, v.drop(RD, 0, 480, 150)); }, 3: function () { v.move('b7', true, v.drop(Bz, L(3, '@work', 0), 480, 150)); v.move('m7', true, v.drop(MEM, L(3, '@memory', 0), 480, 150)); }, 4: function () { v.move('h7', true, v.drop(HD, L(4, '@easier', 0), 480, 46)); }
     }) };
   };
 
@@ -104,7 +104,7 @@
     s += w.term(X, 106, W, 150, 'Terminal', { on: 1, now: [], wait: '@fails' }) + w.cmd(X + 12, 182, W - 24, '$ uv run pytest pya/drills -q -k d04', { on: 1, now: ['1@test'], wait: '@fails' }) + w.cmd(X + 12, 226, W - 24, "AssertionError: assert '************4000' == '************1234'", { on: 1, now: ['1@reads'], wait: '@reads' });
     s += w.paper(X, 270, W, 214, 'The two lines of the test', '#8793AC', { on: 2, now: [], wait: 0 }) + ROW(340, '************1234', 'Must come out', 2, '@must') + ROW(410, '************4000', 'His code gave', 2, '@code', 1);
     s += w.card(X, 500, 540, ['The stars are right', 'The first four, and not the last four'], { on: 3, now: ['3@stars', '3@first', '3@last'], wait: '@stars' }, BAD) + w.card(644, 500, 540, ['card[:4]  becomes  card[-4:]', 'He repairs it himself'], { on: 4, now: ['4@small', '4@repairs'], wait: '@small' }, GREEN);
-    s += part(label(640, 618, 'It talks about your own mistake'), { on: 5, now: ['5@mistake'], wait: '@talks' });
+    s += part(label(640, 620, 'It talks about your own mistake'), { on: 5, now: ['5@mistake'], wait: '@talks' });
     return { s: s, dy: 0 };
   };
 
@@ -117,7 +117,10 @@
     s += w.paper(804, 106, 380, 300, 'The list for tomorrow', NAVY, { on: 5, now: [], wait: '@list' }) + part(label(994, 370, 'Short, and the best plan'), { on: 6, now: ['6@short', '6@plan'], wait: '@short' }) + w.note(804, 440, 'Example times', { on: 2, wait: '@time' });
     s += v.scene(v.solid('a11', 'd12, slow', 250, 66, 'clay', { d: 38, fs: 30 }) + v.solid('b11', 'd19, fail', 250, 66, 'sand', { d: 38, fs: 30 }), { on: 0 }, 'q11c', d.CAM);
     var A = at(985, 224), Z = at(985, 306);
-    return { s: s, dy: 0, go: d.go(6, function (n) { put('a11', n >= 5, A); put('b11', n >= 5, Z); }, { 5: function () { v.move('a11', true, v.drop(A, L(5, '@slow', 0) + 300, 480, 150)); v.move('b11', true, v.drop(Z, L(5, '@fail', 0), 480, 150)); } }) };
+    // sentence 1: thirty green tests, before he opens the log
+    var G = Array.from({ length: 30 }, function (q, i) { return i; }), GP = function (i) { return at(334 + (i % 10) * 68, 220 + Math.floor(i / 10) * 70); };
+    s += v.scene(G.map(function (i) { return v.solid('g11' + i, String(i + 1), 54, 52, 'mint', { d: 30, fs: 24, r: 13 }); }).join(''), { on: 0, off: '1@log' }, 'q11g', d.CAM) + part(label(640, 446, 'Is he ready?'), { on: 1, off: '1@log', now: ['1@ready'], wait: '@ready' });
+    return { s: s, dy: 0, go: d.go(6, function (n) { put('a11', n >= 5, A); put('b11', n >= 5, Z); G.forEach(function (i) { put('g11' + i, n >= 1, GP(i)); }); }, { 1: function () { G.forEach(function (i) { v.move('g11' + i, true, v.drop(GP(i), 200 + i * 45, 380, 80)); }); }, 5: function () { v.move('a11', true, v.drop(A, L(5, '@slow', 0) + 300, 480, 150)); v.move('b11', true, v.drop(Z, L(5, '@fail', 0), 480, 150)); } }) };
   };
 
   // step 12: the repeats on a line of time

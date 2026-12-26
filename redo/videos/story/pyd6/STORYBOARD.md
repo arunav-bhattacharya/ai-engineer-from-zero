@@ -20,29 +20,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The keys do not move |  | 35 s |
-| 2 | Victor reads, but he does not write |  | 25 s |
-| 3 | The scales of a pianist |  | 19 s |
-| 4 | Each part gets its place |  | 23 s |
-| 5 | One drill has three parts |  | 31 s |
-| 6 | The clock runs |  | 33 s |
-| 7 | Why from memory? |  | 32 s |
-| 8 | Thirty drills in three groups |  | 33 s |
-| 9 | Three lines that Kotlin does in another way |  | 37 s |
-| 10 | Red? Read the test first |  | 29 s |
-| 11 | Green, but too slow |  | 30 s |
-| 12 | One day, three days, a week |  | 32 s |
-| 13 | The full job: one small ticket |  | 29 s |
-| 14 | The full job: test, then pull request |  | 35 s |
-| 15 | When do drills help? |  | 27 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | The keys do not move |  | 36 s |
+| 2 | Victor reads, but he does not write |  | 26 s |
+| 3 | The scales of a pianist |  | 20 s |
+| 4 | Each part gets its place |  | 24 s |
+| 5 | One drill has three parts |  | 32 s |
+| 6 | The clock runs |  | 34 s |
+| 7 | Why from memory? |  | 33 s |
+| 8 | Thirty drills in three groups |  | 35 s |
+| 9 | Three lines that Kotlin does in another way |  | 39 s |
+| 10 | Red? Read the test first |  | 30 s |
+| 11 | Green, but too slow |  | 31 s |
+| 12 | One day, three days, a week |  | 33 s |
+| 13 | The full job: one small ticket |  | 30 s |
+| 14 | The full job: test, then pull request |  | 37 s |
+| 15 | When do drills help? |  | 28 s |
+| 16 | Dos and don’ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:29.
+Total: about 8:50.
 
 ### 1. The keys do not move
 
-**Picture:** A thick keyboard with solid keys. A teammate asks for one small function. The keys stay still. Search cards drop in front of the keyboard, one after the other, until they turn to clay. Four lines need ten minutes.
+**Picture:** Victor with his laptop in a café, and the full desktop beside him: an editor, the Python course with five ticks, and the team chat. A teammate asks for one small function. The new file stays empty, the search page gets two questions, and ten minutes go by. At the title the four lines write themselves, and the test is green.
 
 1. You learn Python. You read five lessons, and each example was clear.
 2. Now a teammate asks for one small function: please hide the card number.
