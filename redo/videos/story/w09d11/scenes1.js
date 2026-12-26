@@ -18,15 +18,19 @@
   };
 
   // step 3: the drill and the plumber
+  // the business card of the plumber, large: his trade, what he does, his number, and a wrench as its sign
+  var bcard = function (x, y, W) {
+    return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="146" rx="12"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="134" rx="8"/><path d="M' + (x + 8) + ',' + y + ' h4 v134 h-4 a8,8 0 0 1 -8,-8 v-118 a8,8 0 0 1 8,-8 Z" fill="' + PL + '"/>' + text(x + 24, y + 42, 'The plumber', B) + text(x + 24, y + 78, 'Pipes and bathrooms', { c: 'k' }) + text(x + 24, y + 112, 'Phone 555 0142', { c: 'k' }) + '<g transform="translate(' + (x + W - 44) + ' ' + (y + 42) + ') rotate(35) scale(1.5)"><rect x="-3" y="-4" width="6" height="25" rx="3" fill="#C9D1DF" stroke="#6B7690" stroke-width="1"/><path d="M-8,-17 v8 q0,4 4,5.4 h8 q4,-1.4 4,-5.4 v-8 l-4.4,1.8 v6 h-7.2 v-6 Z" fill="#C9D1DF" stroke="#6B7690" stroke-width="1" stroke-linejoin="round"/></g>', KP({ on: 3, now: ['3@card'], wait: '@card' }));
+  };
   var G = { x: 440, y: 392, f: 1.72 };
   S[3] = function () {
     var s = t.bath(G, 0), d = t.at(G, -52, -10), H = [d[0] + 76, d[1] - 107], Z = 812, V = 372;
     s += t.bath(G, '4@days~', { room: 0, pipe: 1 });
-    s += t.who(G, -64, -14, t.MAN, '0 2@you', { pose: 'hold' }) + t.tag('You', 200, 610, '2@you');
-    s += t.fly('dr3', draw('Drill', d[0] + 14, d[1] - 70, 1.25), '2@drill >3@plumber') + part('<ellipse cx="' + H[0] + '" cy="' + H[1] + '" rx="5" ry="6" fill="#5B4A40"/>', KP({ on: 2, wait: '@hole' }));
-    s += t.crew(G, 40, 4, '3@plumber 4@he 6@he', { flip: 1 }) + t.tag('Plumber', 560, 610, '3@plumber');
-    s += h.duo(Z, 118, V, 'The drill', 'A hole, at once', { on: 2, now: ['2@tool', '2@hole'], wait: '@drill' }, BL) + h.duo(Z, 262, V, 'The plumber', 'He has a business card', { on: 3, now: ['3@plumber', '3@card'], wait: '@plumber' }, PL, 0, { on: 3, wait: '@card' });
-    s += w.txt(Z + 24, 402, 'Job 17', { on: 4, now: ['4@number'], wait: '@number' }, B) + w.txt(Z + 24, 440, 'Work for days', { on: 4, now: ['4@days'], wait: '@days' }) + w.txt(Z + 24, 478, 'State: at work', { on: 5, now: ['5@state'], wait: '@state' }) + w.txt(Z + 24, 516, 'White tiles, or green?', { on: 6, now: ['6@white'], wait: '@white' });
+    s += t.who(G, -64, -14, t.MAN, '0 2@you >3@call', { pose: 'hold' }) + t.who(G, -64, -14, t.MAN, '3@call >3@card', { pose: 'phone' }) + t.who(G, -64, -14, t.MAN, '3@card', { pose: 'hold' }) + part('<g transform="translate(' + (d[0] - 4) + ' ' + (d[1] - 110) + ') rotate(-6)"><rect x="0" y="0" width="50" height="32" rx="3" fill="#fff" stroke="#6B7690" stroke-width="1.3"/><rect x="0" y="0" width="7" height="32" rx="2" fill="' + PL + '"/><path d="M14,9 h26" stroke="#2C4273" stroke-width="3.4" stroke-linecap="round"/><path d="M14,17 h20 M14,24 h24" stroke="#9AA6BC" stroke-width="2.4" stroke-linecap="round"/></g>', KP({ on: 3, off: '4@he', wait: '@card' })) + t.tag('You', 200, 610, '2@you');
+    s += t.fly('dr3', draw('Drill', d[0] + 14, d[1] - 70, 1.25), '2@drill >3@call') + part('<ellipse cx="' + H[0] + '" cy="' + H[1] + '" rx="5" ry="6" fill="#5B4A40"/>', KP({ on: 2, wait: '@hole' }));
+    s += t.crew(G, 40, 4, '4@he 6@he', { flip: 1 }) + t.tag('Plumber', 560, 610, '4@he');
+    s += h.duo(Z, 118, V, 'The drill', 'A hole, at once', { on: 2, now: ['2@tool', '2@hole'], wait: '@drill' }, BL) + bcard(Z, 262, V);
+    s += w.txt(Z + 24, 446, 'Job 17', { on: 4, now: ['4@number'], wait: '@number' }, B) + w.txt(Z + 24, 484, 'Work for days', { on: 4, now: ['4@days'], wait: '@days' }) + w.txt(Z + 24, 522, 'State: at work', { on: 5, now: ['5@state'], wait: '@state' }) + w.txt(Z + 24, 560, 'White tiles, or green?', { on: 6, now: ['6@white'], wait: '@white' });
     return { s: s };
   };
 
@@ -100,7 +104,7 @@
     var s = '', W = 760, U = W - 24, PX = 906, PW = 270;
     s += w.ide(X, 108, W, 248, 'agents.py', { on: 0, now: ['1@function'] }, 'Python') + w.src(X + 12, 194, U, 1, '# from rag_agent.agent import ask_agent', { on: 0 }, 'del') + w.src(X + 12, 236, U, 2, K('from') + ' mas.remote_help ' + K('import') + ' ask_agent', { on: 3, now: ['3@import'], wait: '@changes' }, 'add') + w.src(X + 12, 278, U, 3, '', { on: 0 }) + w.src(X + 12, 320, U, 4, 'text, hits, steps = ' + f('ask_agent') + '(question)', { on: 0, now: ['2@returns', '4@no'] });
     [['Card', 1, '@card'], ['Message', 1, '@message'], ['Wait', 1, '@wait'], ['State', 2, '@state'], ['Text, sources', 2, '@text']].forEach(function (r, i) { var x = X + i * 152; s += w.block(x, 400, i === 4 ? 152 : 120, 62, r[0], i === 4 ? '#E3EFE3' : '#DCE5F4', i === 4 ? '#7FA487' : '#8DA3C4', { on: r[1], now: [r[1] + r[2]], wait: r[2] }) + (i ? w.ar('M' + (x - 26) + ',431 H' + (x - 16), [x - 4, 431], { on: r[1], wait: r[2] }) : ''); });
-    s += w.txt(X, 510, 'In mas/remote_help.py', { on: 1, wait: '@function' }, { c: 'k' }) + w.no(X + 14, 566, { on: 5, wait: '@account' }) + w.txt(X + 42, 574, 'No account number', { on: 5, now: ['5@account'], wait: '@account' }) + w.no(X + 344, 566, { on: 5, wait: '@old' }) + w.txt(X + 372, 574, 'No old messages', { on: 5, now: ['5@old'], wait: '@old' });
+    s += w.txt(X, 510, 'In mas/remote_help.py', { on: 1, wait: '@function' }, { c: 'k' }) + w.ok(X + 14, 566, { on: 5, wait: '@account' }) + w.txt(X + 42, 574, 'No account number', { on: 5, now: ['5@account'], wait: '@account' }) + w.ok(X + 344, 566, { on: 5, wait: '@old' }) + w.txt(X + 372, 574, 'No old messages', { on: 5, now: ['5@old'], wait: '@old' });
     s += w.phone(PX, 108, PW, { on: 0 }, { name: 'Bill app' }) + w.chat(PX, 108, PW, [{ me: 1, t: 'Is there a fee for a debit card?', o: { on: 0 } }, { t: 'The help service is not available.', o: { on: 0 } }, { me: 1, t: 'Is there a fee for a debit card?', o: { on: 6, now: ['6@asks'], wait: '@asks' } }, { t: 'No, there is no fee. Source: payment-methods', o: { on: 6, now: ['6@answer'], wait: '@answer' } }]);
     s += w.note(X, 626, 'The answer is an example.', { on: 6, wait: '@answer' });
     return { s: s };

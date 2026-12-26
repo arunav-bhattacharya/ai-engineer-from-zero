@@ -34,9 +34,9 @@
     ['sent = request.headers.' + f('get') + '(' + q('"authorization"') + ')', K('if not') + ' ' + f('same') + '(sent, TOKEN):', '    ' + K('return') + ' ' + f('JSONResponse') + '(status_code=401)'].forEach(function (c, i) { s += w.src(X + 12, 236 + i * 40, U, i + 2, '    ' + c, { on: 4, now: [i < 2 ? '4@check' : '5@number'], wait: L(4, '@check') + i * 250 }, 'add'); });
     s += w.note(X, 380, 'Short form of the code', { on: 0 });
     s += w.txt(X, 436, 'Everybody can call', { on: 3, off: '4@check', wait: '@everybody' }, { s: w.bold + ';fill:' + BAD });
-    s += w.block(X, 440, 190, 70, 'Wrong token', '#F6E9E3', '#C07F6E', { on: 5, now: ['5@wrong'], wait: '@request' }) + w.ar('M296,475 H374', [386, 475], { on: 5, wait: '@wrong' }) + w.block(398, 440, 180, 70, 'The check', '#DCE5F4', '#8DA3C4', { on: 4, now: ['5@number'], wait: '@check' }, 0) + w.no(602, 475, { on: 5, wait: '@number' }) + w.txt(630, 484, '401, and no work starts', { on: 5, now: ['5@work'], wait: '@number' }, B);
+    s += w.block(X, 440, 190, 70, 'Wrong token', '#F6E9E3', '#C07F6E', { on: 5, now: ['5@wrong'], wait: '@request' }) + w.ar('M296,475 H374', [386, 475], { on: 5, wait: '@wrong' }) + w.block(398, 440, 180, 70, 'The check', '#DCE5F4', '#8DA3C4', { on: 4, now: ['5@number'], wait: '@check' }, 0) + w.ok(602, 475, { on: 5, wait: '@number' }) + w.txt(630, 484, '401, and no work starts', { on: 5, now: ['5@work'], wait: '@number' }, B);
     s += w.txt(X, 584, 'One token for each team', { on: 6, wait: '@each' }, B);
-    ['Team A', 'Team B', 'Team C'].forEach(function (n, i) { s += w.block(428 + i * 190, 550, 164, 60, n, i === 1 ? '#F6E9E3' : '#F6EFDF', i === 1 ? '#C07F6E' : '#CDB88E', { on: 6, now: [], wait: L(6, '@each') + i * 180 }); });
+    ['Team A', 'Team B', 'Team C'].forEach(function (n, i) { s += w.block(428 + i * 190, 550, 164, 60, n, i === 1 ? '#F6E9E3' : '#DCE5F4', i === 1 ? '#C07F6E' : '#8DA3C4', { on: 6, now: [], wait: L(6, '@each') + i * 180 }); });
     s += w.no(768, 552, { on: 6, wait: '@away' });
     return { s: s };
   };

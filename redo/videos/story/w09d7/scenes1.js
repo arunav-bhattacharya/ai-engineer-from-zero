@@ -23,7 +23,7 @@
   S[3] = function () {
     var X = 800, s = h.city({ on: 0 }), rnd = [[-34, 40], [60, 46], [-96, 14], [36, 10], [98, -30], [10, 46], [-82, -50], [70, -42], [-34, -30], [76, -14]];
     rnd.forEach(function (q, i) { s += h.spot(q[0], q[1], { on: 3, off: 4, wait: L(3, '@ten', 0) + i * 150 }, '?'); });
-    s += h.way(WAY, { on: 4, now: ['4@way', '5@way'], wait: '@way' }) + h.lead('Station', 690, 590, h.at(h.C, 104, 0, 10), { on: 0, now: ['2@station'] });
+    s += h.way(WAY, { on: 4, now: ['4@way', '5@way'], wait: '@way' }) + [[-72, -14], [4, -14], [66, -14]].map(function (q, i) { return h.spot(q[0], q[1], { on: 5, wait: L(5, '@each', 0) + i * 260 }, i + 1); }).join('') + h.lead('Station', 690, 590, h.at(h.C, 104, 0, 10), { on: 0, now: ['2@station'] });
     s += h.fig('Victor', X + 40, 290, 1.5, { on: 0, now: ['1@victor', '2@he', '3@victor'] }) + h.pic('TravelCase', X + 100, 298, 1.9, { on: 0 }, {}, 12);
     s += h.fig(h.MAN, X + 330, 290, 1.5, { on: 2, off: 4, now: ['3@man'], wait: '@man' }, { flip: 1 }, 'A man') + h.fig(h.WOMAN, X + 330, 290, 1.5, { on: 4, now: ['4@woman'], wait: L(4, '@woman', 0) }, { flip: 1, pose: 'type' }, 'A woman');
     s += h.ltag('Which way?', X + 130, 170, { on: 2, off: 4, now: ['2@way'], wait: '@way' });
@@ -33,7 +33,7 @@
 
   // step 4: the parts and their names
   S[4] = function () {
-    var s = '', X = 85, W = 1099, M = 634, Y = 106, H = 112, R = [['The streets', 'The parts of the agent', 'Tools, approval, safe run, log, tests', 2, '@streets', '@parts', 'code'], ['The one way', 'The path of one payment', 'From the customer to the bank', 3, '@way', '@path', 'bill'], ['The places on the way', 'The five questions', 'One at each stop', 4, '@places', '@questions', 'chat']];
+    var s = '', X = 85, W = 1099, M = 634, Y = 106, H = 112, R = [['The streets', 'The parts of the agent', 'Tools, approval, safe run, log, tests', 2, '@streets', '@parts', 'code'], ['The one way', 'The path of one payment', 'From the customer to the bank', 3, '@way', '@path', 'doc'], ['The places on the way', 'The five questions', 'One at each stop', 4, '@places', '@questions', 'chat']];
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (52 + 3 * H) + '" rx="12"/><path class="rule" d="M' + X + ',' + (Y + 52) + ' h' + W + '"/>' + text(X + 28, Y + 35, 'In the city', B) + text(M + 40, Y + 35, 'In the payment agent', B), KP({ on: 0 }));
     R.forEach(function (r, i) { var y = Y + 52 + i * H; s += (i ? part('<path class="rule" d="M' + (X + 24) + ',' + y + ' h' + (W - 48) + '"/>', KP({ on: 0 })) : '');
       s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y + 16) + '" width="430" height="66" rx="9"/>' + text(X + 28, y + 57, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + part('<rect class="hl" x="' + (M + 22) + '" y="' + (y + 7) + '" width="516" height="84" rx="9"/>' + text(M + 40, y + 42, r[1], B) + k.icon(r[6], M + 508, y + 48), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(M + 40, y + 75, r[2], { on: r[3], wait: r[5] + '+400' }, { c: 'k' }) + w.ar('M546,' + (y + 49) + ' H' + (M - 12), [M, y + 49], { on: r[3], now: [r[3] + r[5]], wait: r[5] }); });
@@ -61,11 +61,11 @@
     s += w.card(X, 312, W, ['This request only', 'With a time limit'], { on: 3, now: ['3@one', '3@limit'], wait: '@one' }, GREEN) + w.card(X, 426, W, ['No answer', 'This means no'], { on: 5, now: ['5@answer', '5@no'], wait: '@answer' }, NAVY);
     s += w.card(85, 486, 380, ['The yes: $84.20', 'The new request: $842.00'], { on: 4, now: ['4@compares'], wait: '@compares' }, BAD) + w.note(85, 616, 'Example amounts', { on: 2, wait: '@amount' });
     s += v.scene(v.glass('g6', 236, 196, '<svg class="a" style="left:-60px;top:-56px;overflow:visible;transform:translateZ(-66px)" width="120" height="112"><path d="M60,4 L108,22 V58 Q108,92 60,110 Q12,92 12,58 V22 Z" fill="#DCE8FA" stroke="#8FB0E6" stroke-width="4"/></svg>', { d: 100, r: 30, e: 9, step: 5 }) + v.solid('a6', '$84.20', 150, 76, 'sky', { d: 36, fs: 32 }) + v.solid('b6', '$842', 150, 76, 'sky', { d: 36, fs: 32 }) + v.solid('x6', '$842', 150, 76, 'clay', { d: 36, fs: 32 }), { on: 0 }, 'q6c', d.CAM);
-    return { s: s, dy: 2, go: d.go(5, function (n) { put('g6', 1, G); put('a6', n >= 2 && n < 4, n >= 3 ? OUT : MID); put('b6', 0, IN()); put('x6', n >= 4, IN({ x: 216, rz: 6 })); }, {
+    return { s: s, dy: 2, go: d.go(5, function (n) { put('g6', 1, G); put('a6', n >= 2 && n < 4, n >= 3 ? OUT : MID); put('b6', 0, IN()); put('x6', n >= 4, IN({ x: 216 })); }, {
       1: function () { v.move('g6', true, [[0, Object.assign({}, G, { ry: -54, z: -150 }), v.OUT], [1000, G]]); },
       2: function () { var a = L(2, '@ask', 0), b = L(2, '@stops', 0); v.move('a6', true, [[0, IN({ s: .001 })], [a, IN({ s: .001 }), v.OUT], [a + 380, IN()], [Math.max(a + 900, b), IN(), v.IO], [Math.max(a + 900, b) + 900, MID]]); },
       3: function () { var a = L(3, '@request', 0); v.move('a6', true, [[0, MID], [a, MID, v.IO], [a + 950, OUT]]); },
-      4: function () { var a = L(4, '@another', 0), b = Math.max(a + 900, L(4, '@compares', 0)), T = IN({ x: 318 }); v.move('a6', true, [[0, OUT], [200, OUT], [500, Object.assign({}, OUT, { s: .001 })]]); d.swap('b6', 'x6', [[0, IN({ s: .001 })], [a, IN({ s: .001 }), v.OUT], [a + 380, IN()], [b, IN(), 'ease-in'], [b + 520, T, v.OUT], [b + 1000, IN({ x: 216, rz: 6 })]], b + 520); }
+      4: function () { var a = L(4, '@another', 0), b = Math.max(a + 900, L(4, '@compares', 0)), T = IN({ x: 318 }); v.move('a6', true, [[0, OUT], [200, OUT], [500, Object.assign({}, OUT, { s: .001 })]]); d.swap('b6', 'x6', [[0, IN({ s: .001 })], [a, IN({ s: .001 }), v.OUT], [a + 380, IN()], [b, IN(), 'ease-in'], [b + 520, T, v.OUT], [b + 1000, IN({ x: 216 })]], b + 520); }
     }) };
   };
 
@@ -73,16 +73,18 @@
   S[7] = function () {
     var s = head(3, { on: 0, now: [] }), N = ['Find bill', 'Get yes', 'Pay', 'Receipt'], x = function (i) { return 190 + i * 206; }, Y = 268, P = function (i, m) { return Object.assign({ x: x(i), y: Y, rx: -10, ry: -10 }, m); }, W1 = function (i, m) { return Object.assign({ x: x(i), y: Y + 128, rx: -10, ry: -10 }, m); };
     s += part(label(0, 186, 'Saved', null, { left: 92 }), { on: 2, now: ['2@saves'], wait: '@saves' }) + w.card(956, 226, 228, ['Temporal', 'saves each step'], { on: 2, now: ['2@temporal'], wait: '@temporal' }, VIO);
-    s += w.card(85, 490, 350, ['The bank paid', 'The step was not saved'], { on: 4, now: ['4@after', '4@before'], wait: '@payment' }, BAD) + w.card(459, 490, 350, ['A key for each payment', 'Saved before the call'], { on: 6, now: ['6@key', '6@before'], wait: '@key' }, NAVY) + w.card(833, 490, 351, ['The same key again', 'The bank pays one time'], { on: 7, now: ['7@same', '7@pay'], wait: '@same' }, GREEN);
+    s += w.card(85, 490, 350, ['The bank paid', 'The step was not saved'], { on: 4, now: ['4@after', '4@before'], wait: '@payment' }, BAD) + w.card(459, 490, 350, ['The same payment again', 'The bank pays two times?'], { on: 5, off: 6, now: ['5@again'], wait: '@sends' }, BAD) + w.card(459, 490, 350, ['A key for each payment', 'Saved before the call'], { on: 6, now: ['6@key', '6@before'], wait: '@key' }, NAVY) + w.card(833, 490, 351, ['The same key again', 'The bank pays one time'], { on: 7, now: ['7@same', '7@pay'], wait: '@same' }, GREEN);
     s += v.scene(N.map(function (q, i) { return v.solid('j7' + i, q, 176, 82, 'sky', { d: 34, fs: 28 }) + v.solid('m7' + i, q, 176, 82, 'mint', { d: 34, fs: 28 }); }).join('') + v.solid('p7', 'Program', 176, 56, 'blue', { d: 34, fs: 26 }) + v.solid('q7', 'Program', 176, 56, 'clay', { d: 34, fs: 26 }) + v.solid('r7', 'New program', 176, 56, 'blue', { d: 34, fs: 25 }), { on: 0 }, 'q7c', d.CAM);
     // sv: the steps that are saved; the program stands under its step
-    var set = function (n) { var sv = n < 2 ? 0 : n < 7 ? 2 : 4; N.forEach(function (q, i) { put('j7' + i, i >= sv, P(i)); put('m7' + i, i < sv, P(i)); }); put('p7', n < 4, W1(n < 2 ? 0 : 2)); put('q7', n === 4, W1(2, { rz: 9, y: Y + 150 })); put('r7', n >= 5, W1(n >= 7 ? 3 : 2)); };
+    var set = function (n) { var sv = n < 2 ? 0 : n < 7 ? 2 : 4; N.forEach(function (q, i) { put('j7' + i, i >= sv, P(i)); put('m7' + i, i < sv, P(i)); }); put('p7', n < 3, W1(n < 2 ? 0 : 2)); put('q7', n === 4, W1(2, { y: Y + 150 })); put('r7', n === 3 || n >= 5, W1(n >= 7 ? 3 : 2)); };
     var save = function (i, a) { var A = P(i); d.swap('j7' + i, 'm7' + i, [[0, A], [a, A, v.IO], [a + 190, P(i, { y: Y - 20 }), v.IO], [a + 440, A]], a + 190); };
     return { s: s, dy: 6, go: d.go(7, set, {
       1: function () { N.forEach(function (q, i) { v.move('j7' + i, true, v.drop(P(i), 200 + i * 160, 460, 120)); }); v.move('p7', true, v.drop(W1(0), 1000, 460, 120)); },
       2: function () { var a = L(2, '@saves', 0); save(0, a); save(1, a + 900); v.move('p7', true, [[0, W1(0)], [a + 350, W1(0), v.IO], [a + 850, W1(1)], [a + 1250, W1(1), v.IO], [a + 1750, W1(2)]]); },
-      4: function () { var a = L(4, '@stops', 0), A = W1(2); hop('j72', P(2), L(4, '@payment', 0)); d.swap('p7', 'q7', [[0, A], [a, A, v.IO], [a + 220, W1(2, { rz: -4 }), 'ease-in'], [a + 650, W1(2, { rz: 9, y: Y + 150 })]], a + 220); },
-      5: function () { var a = L(5, '@new', 0); v.move('q7', true, [[0, W1(2, { rz: 9, y: Y + 150 })], [a, W1(2, { rz: 9, y: Y + 150 }), 'ease-in'], [a + 350, W1(2, { rz: 20, y: Y + 200, s: .001 })]]); v.move('r7', true, v.drop(W1(2), a + 300, 460, 120)); hop('j72', P(2), L(5, '@again', 0)); },
+      // the old program falls over, and a new one stands at the next step
+      3: function () { var a = Math.max(700, L(3, '@new', 0)), A = W1(2), F = W1(2, { y: Y + 150 }); d.swap('p7', 'q7', [[0, A], [60, A, v.IO], [220, W1(2, {}), 'ease-in'], [560, F], [a, F, 'ease-in'], [a + 350, W1(2, { y: Y + 200, s: .001 })]], 220); v.move('r7', true, v.drop(W1(2), a + 250, 460, 120)); hop('j72', P(2), L(3, '@after', 0)); },
+      4: function () { var a = L(4, '@stops', 0), A = W1(2); hop('j72', P(2), L(4, '@payment', 0)); d.swap('r7', 'q7', [[0, A], [a, A, v.IO], [a + 220, W1(2, {}), 'ease-in'], [a + 650, W1(2, { y: Y + 150 })]], a + 220); },
+      5: function () { var a = L(5, '@new', 0); v.move('q7', true, [[0, W1(2, { y: Y + 150 })], [a, W1(2, { y: Y + 150 }), 'ease-in'], [a + 350, W1(2, { y: Y + 200, s: .001 })]]); v.move('r7', true, v.drop(W1(2), a + 300, 460, 120)); hop('j72', P(2), L(5, '@again', 0)); },
       6: function () { hop('j72', P(2), L(6, '@key', 0)); },
       7: function () { var a = L(7, '@same', 0); save(2, a); save(3, a + 1100); v.move('r7', true, [[0, W1(2)], [a + 500, W1(2), v.IO], [a + 1000, W1(3)]]); }
     }) };
@@ -92,6 +94,8 @@
   S[8] = function () {
     var s = head(4, { on: 0, now: [] }), X = 85, W = 1099, l = function (y, a, o) { return w.cmd(X + 12, y, W - 24, a, o); };
     s += w.term(X, 168, W, 112, 'agent.log', { on: 1, now: ['1@show'], wait: '@show' }) + l(244, '14:02  done', { on: 1, now: ['2@done'], wait: '@show' }) + part(label(0, 134, 'No proof', null, { right: 1184 }), { on: 2, now: ['2@no'], wait: '@no' });
+    // the customer and the words, until the three lines come to this place
+    s += w.who('cu3', 190, 474, 1.7, { on: 1, off: '3@wants', now: ['1@customer'], wait: '@customer' }, { mood: 'sad' }, 'Customer') + w.txt(320, 366, 'Three months later', { on: 1, off: '3@wants', now: [], wait: '@three' }, { c: 'k' }) + part(k.msg(320, 384, ['I never allowed this.']).s, KP({ on: 1, off: '3@wants', now: [], wait: '@never' }));
     s += w.term(X, 306, W, 192, 'audit.log', { on: 3, now: ['3@three'], wait: '@three' }) + l(382, 'REQ-7  14:01  asked   payment.propose  City Power  $84.20', { on: 3, now: ['3@model'], wait: '@model' }) + l(424, 'REQ-7  14:02  yes     customer u-100', { on: 3, now: ['3@customer', '5@person', '5@yes'], wait: '@customer' }) + l(466, 'REQ-7  14:02  paid    PAY-311', { on: 3, now: ['3@bank'], wait: '@bank' });
     s += w.card(X, 524, 540, ['One request number: REQ-7', 'One search finds the full story'], { on: 4, now: ['4@number', '4@search'], wait: '@number' }, GREEN) + w.card(X + 559, 524, 540, ['The line with the yes', 'The person and the time'], { on: 5, now: ['5@person'], wait: '@yes' }, NAVY);
     return { s: s, dy: 4 };
@@ -108,7 +112,7 @@
     // ten runs as solid blocks. The first one is the demo
     s += part(label(0, 500, 'One good demo', null, { left: 164 }), { on: 1, off: 2, now: ['1@demo'], wait: '@demo' });
     s += v.scene([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (q) { return v.solid('r9' + q, '', 52, 60, q === 6 ? 'clay' : 'mint', { d: 30 }); }).join(''), { on: 0 }, 'q9c', d.CAM);
-    var P = function (q, m) { return Object.assign({ x: 116 + q * 66, y: 500, rx: -12, ry: -10 }, q === 6 ? { rz: 7 } : {}, m); };
+    var P = function (q, m) { return Object.assign({ x: 116 + q * 66, y: 500, rx: -12, ry: -10 }, m); };
     return { s: s, dy: 6, go: d.go(6, function (n) { for (i = 0; i < 10; i++) put('r9' + i, n >= 2 || n === 1 && !i, P(i)); }, { 1: function () { v.move('r90', true, v.drop(P(0), L(1, '@demo', -200), 520, 130)); }, 2: function () { for (var q = 1; q < 10; q++) v.move('r9' + q, true, v.drop(P(q), L(2, '@agent', 0) + q * 130, 440, 120)); } }) };
   };
 
@@ -119,10 +123,10 @@
     [['A note: another customer', 'The login decides', 3, '@note', 4, '@login'], ['$842, and the yes says $84', 'The gate compares', 5, '@dollars', 5, '@gate'], ['The payment goes out again', 'The bank knows the key', 6, '@restarts', 6, '@key']].forEach(function (q, i) { s += part('<rect class="hl" x="' + (X[i] - 6) + '" y="450" width="364" height="106" rx="13"/><rect class="sheet" x="' + X[i] + '" y="456" width="352" height="94" rx="10"/><path d="M' + X[i] + ',466 v74" stroke="' + GREEN + '" stroke-width="4" stroke-linecap="round"/>' + text(X[i] + 24, 494, q[0], B), KP({ on: q[2], now: [q[2] + q[3], q[4] + q[5]], wait: q[3] })) + w.txt(X[i] + 24, 528, q[1], { on: q[4], wait: q[5] }, { c: 'k' }); });
     s += part(label(640, 600, 'No station for a fault: a hole'), { on: 7, now: ['7@station', '7@hole'], wait: '@name' });
     s += v.scene(F.html + v.solid('y10', '$84', 96, 58, 'sky', { d: 34, fs: 30 }) + v.solid('y10m', '$84', 96, 58, 'mint', { d: 34, fs: 30 }) + [0, 1, 2].map(function (i) { return v.solid('z10' + i, ['Note', '$842', '$84'][i], 96, 58, 'clay', { d: 34, fs: 28 }); }).join(''), { on: 0 }, 'q10c', d.CAM);
-    var set = function (n) { N.forEach(function (q, i) { put('s10g' + i, 1, F.box(i)); var good = n >= 4 && i === 0 || n >= 5 && i === 1 || n >= 6 && i === 2; put('s10n' + i, !good, F.name(i)); put('s10m' + i, good, F.name(i)); }); put('y10', 0, F.at(0)); put('y10m', n >= 1 && n < 2, F.at(4)); [0, 1, 2].forEach(function (i) { put('z10' + i, n >= [4, 5, 6][i], F.at(i, { rz: 7 })); }); };
+    var set = function (n) { N.forEach(function (q, i) { put('s10g' + i, 1, F.box(i)); var good = n >= 4 && i === 0 || n >= 5 && i === 1 || n >= 6 && i === 2; put('s10n' + i, !good, F.name(i)); put('s10m' + i, good, F.name(i)); }); put('y10', 0, F.at(0)); put('y10m', n >= 1 && n < 2, F.at(4)); [0, 1, 2].forEach(function (i) { put('z10' + i, n >= [4, 5, 6][i], F.at(i, {})); }); };
     var green = function (i, a) { var A = F.name(i); d.swap('s10n' + i, 's10m' + i, [[0, A], [a, A, v.IO], [a + 190, F.name(i, { y: A.y - 14 }), v.IO], [a + 440, A]], a + 190); };
     // a block comes from the left and stops at the station j
-    var come = function (id, j, a) { var q = [[0, IN], [a, IN, v.OUT], [a + 260, Object.assign({}, IN, { x: 40, s: 1 }), v.IO]], i; for (i = 0; i <= j; i++) { q.push([a + 620 + i * 480, F.at(i), v.IO]); } q.push([a + 860 + j * 480, F.at(j, { rz: -6, x: F.at(j).x - 10 }), v.IO], [a + 1100 + j * 480, F.at(j, { rz: 7 })]); v.move(id, true, q); };
+    var come = function (id, j, a) { var q = [[0, IN], [a, IN, v.OUT], [a + 260, Object.assign({}, IN, { x: 40, s: 1 }), v.IO]], i; for (i = 0; i <= j; i++) { q.push([a + 620 + i * 480, F.at(i), v.IO]); } q.push([a + 860 + j * 480, F.at(j, { x: F.at(j).x - 10 }), v.IO], [a + 1100 + j * 480, F.at(j, {})]); v.move(id, true, q); };
     return { s: s, dy: 6, go: d.go(7, set, {
       1: function () { N.forEach(function (q, i) { v.move('s10g' + i, true, v.drop(F.box(i), 100 + i * 130, 480, 130)); }); var a = Math.max(900, L(1, '@goes', 0)), q = [[0, IN], [a, IN, v.OUT], [a + 260, Object.assign({}, IN, { x: 40, s: 1 }), v.IO]], i; for (i = 0; i < 5; i++) q.push([a + 620 + i * 440, F.at(i), v.IO], [a + 680 + i * 440, F.at(i), v.IO]); d.swap('y10', 'y10m', q, a + 620 + 4 * 440); },
       2: function () { v.move('y10m', true, [[0, F.at(4)], [100, F.at(4), 'ease-in'], [420, F.at(4, { s: .001 })]]); },

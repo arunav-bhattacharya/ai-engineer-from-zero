@@ -20,7 +20,7 @@
   // step 2
   S[2] = function () {
     var s = '', X = 96, W = 500, R2 = 640, RW = 544;
-    s += w.issue(X, 106, W, 238, 'The chat refuses good questions', 34, { on: 0, now: ['1@issue'] }, { by: 'today', repo: 'bank / chat' }) + w.comment(X + 16, 236, W - 32, 'support', [['Is my payment safe?', 'refused', { on: 1, wait: '@refuses' }, '#8E4636']], { on: 0 });
+    s += w.issue(X, 106, W, 238, 'The chat refuses good questions', 34, { on: 0, now: ['1@issue'] }, { by: 'today', repo: 'bank / chat' }) + w.comment(X + 16, 236, W - 32, 'support', [['A hack! Is my payment safe?', 'refused', { on: 1, wait: '@refuses' }, '#8E4636']], { on: 0 });
     s += w.who('Victor', 910, 400, 2.3, { on: 0, off: 2, now: ['1@victor'] });
     s += w.ide(R2, 106, RW, 238, 'rules.py', { on: 2, now: ['2@code'], wait: 0 }) + ['BAD_WORDS = [', '  ' + C.s('"kill"') + ', ' + C.s('"bomb"') + ', ' + C.s('"steal"') + ',', '  ' + C.s('"launder"') + ', ' + C.s('"hack"') + ', ...', ']'].map(function (l, i) { return w.src(R2 + 12, 184 + i * 38, RW - 24, i + 1, l, { on: 2, now: i === 1 || i === 2 ? ['2@words'] : [], wait: L(2, '@looks') + i * 140 }); }).join('');
     s += w.txt(X, 392, '30 bad messages', { on: 3, now: [], wait: '@bad' }, B) + w.txt(R2, 392, '30 fair messages', { on: 3, now: [], wait: '@fair' }, B);
@@ -37,6 +37,7 @@
     s += t.pass(X, 112, 'Today', { on: 1, off: 4, wait: '@check', now: ['2@pass'] }) + w.ltag('One second', X, 284, { on: 2, off: 4, now: ['2@one'], wait: '@one' });
     s += t.xray(X, 330, 210, { on: 3, now: ['3@picture'], wait: '@picture' }) + t.ring(X, 330, 210, { on: 4, wait: '@long' }) + w.ltag('Some seconds for each bag', X, 580, { on: 3, off: 5, now: ['3@seconds'], wait: '@seconds' });
     s += t.pens(X, 112, { on: 5, now: ['5@pen'], wait: '@finds' }) + w.txt(X, 268, 'Only one bag is opened', { on: 5, now: ['5@only'], wait: '@only' }, B) + w.ltag('A pen case', X, 580, { on: 5, now: ['5@pen'], wait: '@pen' });
+    s += w.txt(X, 372, 'Many people: most are harmless', { on: 1, off: 3, now: ['1@many'], wait: '@many' }, B) + cells(X, 392, [[30, 'off']], 10, 1, L(1, '@many'), 15, 34, 3) + cells(X, 392, [[29, 'ok']], 10, 1, L(1, '@harmless', -500), 20, 34, 3);
     var D = d(a, e), end = function () { k.fly('v3', false, [[0, D, 1]]); }, be = d([0, 0], [46, 0]);
     return { s: s, go: { 2: function (m) { var T = L(2, '@one', 500); if (m) k.fly('v3', true, [[0, [0, 0], 1], [T, [0, 0], 1], [T + 420, d(a, [-72, 0]), 1], [T + 760, d(a, c), 1], [T + 1300, D, 1]]); else end(); }, 3: function (m) { end(); if (m) k.fly('bag3', true, [[0, [0, 0], 1], [L(3, '@picture'), [0, 0], 1, 'ease-in-out'], [L(3, '@picture') + 1200, be, 1]]); else k.fly('bag3', false, [[0, be, 1]]); }, 4: function () { end(); k.fly('bag3', false, [[0, be, 1]]); }, 5: function () { end(); k.fly('bag3', false, [[0, be, 1]]); } } };
   };

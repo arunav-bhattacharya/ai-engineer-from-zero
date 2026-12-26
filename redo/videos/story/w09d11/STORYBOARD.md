@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The agent that moved away |  | 42 s |
-| 2 | One import, and nothing behind it |  | 33 s |
-| 3 | A drill, or a plumber |  | 32 s |
-| 4 | The plumber in your code |  | 37 s |
-| 5 | Read the Agent Card |  | 40 s |
-| 6 | Send a message, get a task |  | 31 s |
-| 7 | The life of a task |  | 43 s |
-| 8 | Ways to wait |  | 37 s |
-| 9 | One import changes |  | 33 s |
-| 10 | The server around the agent |  | 33 s |
-| 11 | Share only what the card promises |  | 38 s |
-| 12 | The card does not check anything |  | 29 s |
-| 13 | The work goes on |  | 32 s |
-| 14 | Is a repeat safe? |  | 39 s |
-| 15 | Do you need A2A? |  | 35 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 39 s |
+| 1 | The agent that moved away |  | 40 s |
+| 2 | One import, and nothing behind it |  | 32 s |
+| 3 | A drill, or a plumber |  | 31 s |
+| 4 | The plumber in your code |  | 36 s |
+| 5 | Read the Agent Card |  | 39 s |
+| 6 | Send a message, get a task |  | 30 s |
+| 7 | The life of a task |  | 42 s |
+| 8 | Ways to wait |  | 36 s |
+| 9 | One import changes |  | 32 s |
+| 10 | The server around the agent |  | 32 s |
+| 11 | Share only what the card promises |  | 37 s |
+| 12 | The card does not check anything |  | 28 s |
+| 13 | The work goes on |  | 31 s |
+| 14 | Is a repeat safe? |  | 38 s |
+| 15 | Do you need A2A? |  | 34 s |
+| 16 | Dos and don’ts |  | 44 s |
+| 17 | The whole picture, and your turn |  | 38 s |
 
-Total: about 10:19.
+Total: about 9:59.
 
 ### 1. The agent that moved away
 

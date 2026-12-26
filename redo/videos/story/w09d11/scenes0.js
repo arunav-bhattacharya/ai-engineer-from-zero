@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: Kate in the park, the chat of her bill app, and behind the scene two servers. The help agent moves down to the server of another team; its old place is switched off, and the question stops there.
-   With A2A a way goes from one server to the other, and the question arrives. k.blocks draws the 3D diagrams of the later steps. */
+/* Step 1, the opening in three parts: Kate in the park, the chat of her bill app, and behind the scene two switchboards with sockets and cables, one for each server. The help agent moves down to the board of another team; its old place is empty and switched off, and the question stops there.
+   With A2A a green cable goes from one server to the other, and the question arrives. k.blocks draws the 3D diagrams of the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when, sc;
   // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
@@ -21,24 +21,29 @@
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
   var panel = function (B, T) {
-    var x = B.x + 20, w = B.w - 40, y = B.y + 124, u = x + 16, v = w - 32, c = x + w - 92, slot = function (yy) { return T.svg('<path d="M' + (u + 12) + ' ' + (yy + 2) + 'H' + (u + v - 12) + 'a10 10 0 0 1 10 10v38a10 10 0 0 1-10 10H' + (u + 12) + 'a10 10 0 0 1-10-10v-38a10 10 0 0 1 10-10Z" fill="#fff" stroke="#8496B8" stroke-width="1.5" stroke-dasharray="6 6"/>'); }, emp = function (id, yy, s, o) { return T.g(id, T.row(u + 18, yy, 62, s || 'Empty', 22, o || { c: T.MUT })); };
-    var line = function (a, b, col, da) { return T.svg('<path d="M' + c + ' ' + a + 'V' + b + '" stroke="' + col + '" stroke-width="5"' + (da ? ' stroke-dasharray="8 8"' : '') + '/>'); };
-    return T.top('h1', '', 'One app, two parts') + T.top('h2', '', 'The agent moved', T.CLAY) + T.top('h3', '', 'A2A joins them')
-      + T.svg(T.box(x, y, w, 232, 16, '#EAF1FC', 1.3) + T.box(x, y + 306, w, 122, 16, '#EAF1FC', 1.3)) + T.row(u + 2, y + 6, 32, 'Your server', 21, { b: 1 }) + T.row(u + 2, y + 312, 32, 'Server of another team', 21, { b: 1 })
-      + slot(y + 154) + slot(y + 350) + emp('e1', y + 154) + emp('e3', y + 154, 'Switched off', { c: T.CLAY, b: 1 }) + emp('e4', y + 154, 'Works again', { c: '#1F5F40', b: 1 }) + emp('e2', y + 350) + line(y + 106, y + 154, T.BLUE)
-      + T.g('ln', line(y + 216, y + 350, '#2F7D55')) + T.bar('br', x, y + 246, w, 46, 'A2A: one standard way', { fill: '#CFE8DF', b: 2, z: 23 })
-      + T.bar('app', u, y + 44, v, 62, 'Your app', { fill: '#C6D9F6', b: 1, z: 24 }) + T.bar('ag', u, y + 154, v, 62, 'Help agent', { fill: '#C6D9F6', b: 1, z: 24 })
-      + T.g('q', T.bar('q1', c - 60, y + 54, 120, 42, '', { fill: T.BLUE }) + T.bar('q2', c - 60, y + 54, 120, 42, '', { fill: '#B24A31' }) + T.row(c - 60, y + 54, 42, 'A fee?', 22, { c: '#fff', b: 1, w: 120, al: 'center' }))
-      + T.bar('s0', x, y + 437, w, 52, 'The agent reads the help pages', { mid: 1 }) + T.bar('s1', x, y + 437, w, 52, 'The question reaches nobody', { fill: '#F6D5CB', b: 1, c: T.CLAY, mid: 1 }) + T.bar('s2', x, y + 437, w, 52, 'The question arrives', { fill: '#CFE8DF', b: 1, mid: 1 });
+    var d = T.d, x = B.x, w = B.w, u = x + 22, v = w - 44, c = x + 374, y0 = B.y + 92, y1 = B.y + 478, A = y0 + 48, G = y0 + 204, Z = y1 + 66, H = 62;
+    var jack = function (X, Y, r) { return d.disc(X, Y, r || 11, '#fff', 1.4) + d.disc(X, Y, (r || 11) * .42, T.INK, 0); }, screw = function (X, Y) { return d.disc(X, Y, 5.5, '#fff', 1.1) + d.line('M' + (X - 3.5) + ' ' + Y + 'h7', 0, 1.2); };
+    var board = function (y, h) { return T.box(x, y, w, h, 6, d.c.blue, 1.8) + T.box(x + 6, y + 6, w - 12, h - 12, 3, 'none', 1, '#8EA3C6') + screw(x + 18, y + 18) + screw(x + w - 18, y + 18) + screw(x + 18, y + h - 14) + screw(x + w - 18, y + h - 14); };
+    var gap = function (y) { return T.box(u, y, v, H, 3, '#C3D1EA', 1.3) + d.line('M' + (u + 5) + ' ' + (y + H - 5) + 'V' + (y + 5) + 'H' + (u + v - 5), '#8EA3C6', 1.3) + jack(c, y + 31, 13); }, unit = function (y) { return T.box(u, y, v, H, 3, '#fff', 1.6) + d.many(3, function (i) { return d.line('M' + (c - 102 + i * 10) + ' ' + (y + 20) + 'v22', '#8EA3C6', 2.4); }) + jack(c, y + 31, 13); };
+    var plug = function (y, col, up) { return T.box(c - 8, up ? y : y - 26, 16, 26, 3, col, 1.3) + d.line('M' + (c - 4) + ' ' + (up ? y + 20 : y - 20) + 'h8', '#fff', 1.6); }, cable = function (a, b, col) { return d.line('M' + c + ' ' + a + 'V' + b, T.INK, 8) + d.line('M' + c + ' ' + a + 'V' + b, col, 5.4); };
+    var J = function (i) { return x + 44 + i * 35; }, JY = A + H + 26, loop = function (i, j, h) { return d.line('M' + J(i) + ' ' + JY + 'C' + J(i) + ' ' + (JY + h) + ' ' + J(j) + ' ' + (JY + h) + ' ' + J(j) + ' ' + JY, '#8EA9DB', 4); };
+    var emp = function (id, y, s, col, lamp) { return T.g(id, (lamp ? T.svg(d.disc(u + 24, y + 31, 7, lamp, 1.3)) : '') + T.row(u + (lamp ? 42 : 18), y, H, s, 22, { c: col || T.MUT, b: lamp ? 1 : 0 })); };
+    return T.top('h1', '', 'One app, two parts') + T.top('h2', '', 'The agent moved', T.CLAY) + T.top('h4', '', 'The question reaches nobody', T.CLAY) + T.top('h3', '', 'A2A joins them')
+      + T.svg(board(y0, 290) + board(y1, 154) + gap(G) + gap(Z) + d.many(8, function (i) { return jack(J(i), JY); }) + loop(0, 2, 44) + loop(3, 4, 30) + loop(5, 7, 44)) + T.row(u + 12, y0 + 8, 36, 'Your server', 22, { b: 1 }) + T.row(u + 12, y1 + 16, 36, 'Server of another team', 22, { b: 1 })
+      + emp('e1', G, 'Empty') + emp('e3', G, 'Switched off', T.CLAY, '#B24A31') + emp('e4', G, 'Works again', '#1F5F40', '#2F7D55') + emp('e2', Z, 'Empty')
+      + T.svg(unit(A)) + T.row(u + 18, A, H, 'Your app', 24, { b: 1 }) + T.g('ag', T.svg(unit(G)) + T.row(u + 18, G, H, 'Help agent', 24, { b: 1 }))
+      + T.svg(cable(A + H - 6, G + 6, T.BLUE) + plug(A + 32, T.BLUE, 1) + plug(G + 30, T.BLUE))
+      + T.g('ln', T.svg(cable(G + H - 6, Z + 6, '#2F7D55') + plug(G + 32, '#2F7D55', 1) + plug(Z + 30, '#2F7D55')))
+      + T.bar('br', x + 22, y0 + 314, 288, 48, 'A2A: one standard way', { fill: '#CFE8DF', b: 1, z: 23, r: 4, mid: 1 })
+      + T.g('q', T.bar('q1', c - 52, y0 + 137, 104, 42, '', { fill: T.BLUE }) + T.bar('q2', c - 52, y0 + 137, 104, 42, '', { fill: '#B24A31' }) + T.row(c - 52, y0 + 137, 42, 'A fee?', 22, { c: '#fff', b: 1, w: 104, al: 'center' }));
   };
-  sc = k.scr({ id: 'a1', pair: 'kate-phone', clean: 1, big: { x: 0 }, tag: 'Kate, customer', app: 'Bill app', sad: [5, '@help'], three: [2, '@help'], off: [6, '@a2a'], panel: panel,
+  sc = k.scr({ id: 'a1', open: 1, pair: 'kate-phone', clean: 1, big: { x: 0 }, tag: 'Kate, customer', app: 'Bill app', sad: [5, '@help'], three: [2, '@help'], off: [6, '@a2a'], cue: { want: ['The debit card fee', [1, '@fee']], got: ['Not available', [5, '@not']] }, panel: panel,
     chat: [{ me: ['Is there a fee', 'for a debit card?'], on: [1, '@is'] }, { from: 'Bill app', it: ['The help service', 'is not available.'], think: [2, '@app'], on: [5, '@help'] }] });
-  sc.play('h1', {}, [[3, '@moved', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@moved', { o: 1 }, 300, -200], [6, '@a2a', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@a2a', { o: 1 }, 300, -200]]);
+  sc.play('h1', {}, [[3, '@moved', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@moved', { o: 1 }, 300, -200], [4, '@switched', { o: 0 }, 180, 100]]); sc.play('h4', { o: 0 }, [[4, '@switched', { o: 1 }, 300, -100], [6, '@a2a', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@a2a', { o: 1 }, 300, -200]]);
   sc.play('e1', { o: 0 }, [[3, '@moved', { o: 1 }, 300, -350], [4, '@switched', { o: 0 }, 160, 160]]); sc.play('e3', { o: 0 }, [[4, '@switched', { o: 1 }, 260], [6, '@standard', { o: 0 }, 160]]); sc.play('e4', { o: 0 }, [[6, '@give', { o: 1 }, 260, -400]]); sc.play('e2', {}, [[3, '@moved', { o: 0 }, 200, -350]]);
-  sc.play('ag', {}, [[3, '@moved', { y: 196 }, 1100]]);
-  sc.play('q', { x: 30, o: 0 }, [[2, '@this', { x: 0, o: 1 }], [4, '@call', { y: 110 }, 900], [6, '@standard', { y: 306 }, 1300, -300]]);
+  sc.play('ag', {}, [[3, '@moved', { y: 248 }, 1100]]);
+  sc.play('q', { x: 30, o: 0 }, [[2, '@this', { x: 0, o: 1 }], [4, '@call', { y: 77 }, 700], [6, '@standard', { y: 325 }, 1300, -300]]);
   sc.fade('q2', 0, [[4, '@switched', 1], [6, '@standard', 0]]);
-  sc.play('s0', { in: 1 }, [[2, '@reads', {}, 300], [4, '@switched', { o: 0 }, 200, 100]]); sc.play('s1', { in: 1 }, [[4, '@switched', {}, 300], [6, '@a2a', { o: 0 }, 200]]); sc.play('s2', { in: 1 }, [[6, '@give', {}, 300, -400]]);
   sc.fade('ln', 0, [[6, '@standard', 1, 300, 300]]); sc.play('br', { x: 60, o: 0 }, [[6, '@standard', { x: 0, o: 1 }, 500, 500]]);
   S[1] = function () {
     return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['A2A'], ['Agent to agent: a standard', 'to give work to an agent'], { on: 6, wait: '@a2a+300' }, '@means', 124) + t.promise(92, 420, [['Find the agent', '@find'], ['Follow its work', '@follow'], ['Share your own', '@share']], 7) };

@@ -29,7 +29,7 @@
     s += w.term(PX, 106, PW, 104, 'audit.log', { on: 1, now: ['1@log'], wait: 0 }) + w.cmd(PX + 12, 180, PW - 24, 'REQ-7  14:02  yes  customer u-100', { on: 1, now: ['1@person'], wait: '@person' });
     s += w.ide(PX, 226, PW, 142, 'test_agent.py', { on: 2, now: ['2@test'], wait: 0 }, 'the new test') + w.src(PX + 12, 302, PW - 24, 9, 'rows = db.payments(' + C.s('"REQ-7"') + ')', { on: 2, now: ['2@table'], wait: '@table' }, 'add') + w.src(PX + 12, 340, PW - 24, 10, C.k('assert') + ' len(rows) == ' + C.n('1'), { on: 2, wait: '@payments' }, 'add');
     [['A changed amount', '@changed'], ['Wrong person', '@wrong'], ['A late yes', '@late']].forEach(function (q, i) { s += part('<rect class="sheet" x="' + (PX + i * 209) + '" y="384" width="200" height="54" rx="12"/>' + k.xmark(PX + 24 + i * 209, 411) + text(PX + 44 + i * 209, 419, q[0].replace('A changed amount', 'Other amount'), {}), KP({ on: 3, now: ['3' + q[1]], wait: q[1] })); });
-    s += w.term(PX, 450, PW, 128, 'Terminal', { on: 4, now: ['4@tests'], wait: '@runs' }) + w.cmd(PX + 12, 524, PW - 24, '$ pytest w09/rebuild_test.py -q    3 times', { on: 4, wait: '@three' }) + w.cmd(PX + 12, 560, PW - 24, '5 passed     5 passed     5 passed', { on: 4, now: ['4@five'], wait: '@five' });
+    s += w.term(PX, 450, PW, 128, 'Terminal', { on: 4, now: ['4@tests'], wait: '@runs' }) + w.cmd(PX + 12, 524, PW - 24, '$ pytest rebuild_test.py -q    3 times', { on: 4, wait: '@three' }) + w.cmd(PX + 12, 560, PW - 24, '5 passed     5 passed     5 passed', { on: 4, now: ['4@five'], wait: '@five' });
     s += part(label(0, 606, 'Five proofs in the pull request', null, { left: 85 }), { on: 5, now: ['5@proofs'], wait: '@proofs' }) + part(label(0, 606, 'Victor says yes', null, { left: PX }), { on: 6, now: ['6@yes'], wait: '@yes' }) + part(label(0, 606, 'Tests on each change', null, { left: PX + 210 }), { on: 6, now: ['6@again'], wait: '@again' });
     return { s: s, dy: 0 };
   };
@@ -60,14 +60,16 @@
 
   // step 16: the boat with its five plugs
   S[16] = function () {
-    var s = '', P = { x: 640, y: 236, rx: -7, ry: 162, s: .62 }, F = d.boat('b16', P), SEA = { x: 640, y: 258, z: 130 };
-    s += w.card(85, 130, 280, ['One payment', 'Five questions'], { on: 2, now: ['2@five', '2@payment'], wait: '@five' }, NAVY) + w.card(904, 130, 280, ['Each answer', 'A proof to open'], { on: 3, now: ['3@proof'], wait: '@proof' }, GREEN) + w.card(904, 246, 280, ['No proof', 'This is a hole'], { on: 4, now: ['4@hole'], wait: '@no' }, BAD);
-    s += w.who('Olivia', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
-    [['1', 'Choose one action', 'that costs or deletes', 5, '@choose'], ['2', 'Write 5 questions', 'next to this action', 6, '@write'], ['3', 'Put 5 links', 'one proof for each', 6, '@link']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
-    s += v.scene(F.html() + d.sea('w16', 480, 110), { on: 0 }, 'q16c', d.CAM);
-    return { s: s, dy: 2, go: d.go(6, function (n) { F.rest({ P: P, plugs: n >= 2 ? 5 : 0 }); v.move('w16', false, [[0, SEA]]); }, {
-      1: function () { v.move('b16', true, [[0, Object.assign({}, P, { x: 700, ry: 130 }), v.OUT], [1300, P]]); },
-      2: function () { var a = L(2, '@five', 0), i; for (i = 0; i < 5; i++) v.move('b16g' + i, true, [[0, F.plug(i, { z: -240, s: .001 })], [a + i * 220, F.plug(i, { z: -240, s: .001 }), v.OUT], [a + i * 220 + 160, F.plug(i, { z: -200 }), 'ease-in'], [a + i * 220 + 420, F.plug(i)]]); }
+    var s = '', N = ['Tools', 'Gate', 'Crash', 'Log', 'Test'], xs = [180, 410, 640, 870, 1100], F = d.line('b16', N, xs, 182), IN = { x: 20, y: 188, z: -30, rx: -10, ry: -12, s: .001 }, set = function (id, on, q) { v.move(id, false, [[0, on ? q : { x: 0, y: 0, o: 0 }]]); };
+    s += w.card(85, 326, 340, ['One payment', 'Five questions'], { on: 2, now: ['2@five', '2@payment'], wait: '@five' }, NAVY) + w.card(465, 326, 340, ['Each answer', 'A proof to open'], { on: 3, now: ['3@proof'], wait: '@proof' }, GREEN) + w.card(845, 326, 339, ['No proof', 'This is a hole'], { on: 4, now: ['4@hole'], wait: '@no' }, BAD);
+    s += w.who('Olivia', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 440, 938, 192, 'Your turn', NAVY, { on: 5, wait: '@now' });
+    [['1', 'Choose one action', 'that costs or deletes', 5, '@choose'], ['2', 'Write 5 questions', 'next to this action', 6, '@write'], ['3', 'Put 5 links', 'one proof for each', 6, '@link']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 544, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="516" width="260" height="90" rx="9"/>' + text(x + 28, 552, q[1], B) + text(x + 28, 588, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
+    s += v.scene(F.html + v.solid('w16', '$84', 96, 58, 'sky', { d: 34, fs: 30 }) + v.solid('w16m', '$84', 96, 58, 'mint', { d: 34, fs: 30 }), { on: 0 }, 'q16c', d.CAM);
+    // the payment goes through the five stations, and each one that it leaves gets green
+    return { s: s, dy: 2, go: d.go(6, function (n) { N.forEach(function (q, i) { set('b16g' + i, 1, F.box(i)); set('b16n' + i, n < 2, F.name(i)); set('b16m' + i, n >= 2, F.name(i)); }); set('w16', 0, F.at(0)); set('w16m', n >= 2, F.at(4)); }, {
+      1: function () { N.forEach(function (q, i) { v.move('b16g' + i, true, v.drop(F.box(i), 100 + i * 130, 480, 130)); }); },
+      2: function () { var a = L(2, '@five', 0), q = [[0, IN], [a, IN, v.OUT], [a + 260, Object.assign({}, IN, { x: 40, s: 1 }), v.IO]], i; for (i = 0; i < 5; i++) q.push([a + 620 + i * 440, F.at(i), v.IO], [a + 680 + i * 440, F.at(i), v.IO]); d.swap('w16', 'w16m', q, a + 620 + 4 * 440);
+        N.forEach(function (z, j) { var A = F.name(j), b = a + 620 + j * 440; d.swap('b16n' + j, 'b16m' + j, [[0, A], [b, A, v.IO], [b + 190, F.name(j, { y: A.y - 14 }), v.IO], [b + 440, A]], b + 190); }); }
     }) };
   };
 })();

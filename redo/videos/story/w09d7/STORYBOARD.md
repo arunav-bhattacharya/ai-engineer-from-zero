@@ -20,24 +20,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The demo did not show the holes |  | 39 s |
-| 2 | Five questions on a pull request |  | 34 s |
-| 3 | One way, not ten streets |  | 28 s |
-| 4 | Each part gets its place |  | 33 s |
-| 5 | Who calls the tools? |  | 30 s |
+| 1 | The demo did not show the holes |  | 38 s |
+| 2 | Five questions on a pull request |  | 33 s |
+| 3 | One way, not ten streets |  | 27 s |
+| 4 | Each part gets its place |  | 32 s |
+| 5 | Who calls the tools? |  | 29 s |
 | 6 | Who says yes? |  | 26 s |
-| 7 | What survives a crash? |  | 34 s |
+| 7 | What survives a crash? |  | 33 s |
 | 8 | Who can read it later? |  | 26 s |
-| 9 | How do you know that it works? |  | 32 s |
-| 10 | One payment, five stations |  | 37 s |
-| 11 | One agent or a team? |  | 36 s |
-| 12 | The full job: open the proof |  | 33 s |
-| 13 | The full job: close the holes |  | 35 s |
-| 14 | When do you do this review? |  | 31 s |
-| 15 | Dos and don’ts |  | 39 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 9 | How do you know that it works? |  | 31 s |
+| 10 | One payment, five stations |  | 36 s |
+| 11 | One agent or a team? |  | 35 s |
+| 12 | The full job: open the proof |  | 32 s |
+| 13 | The full job: close the holes |  | 34 s |
+| 14 | When do you do this review? |  | 30 s |
+| 15 | Dos and don’ts |  | 38 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:47.
+Total: about 8:30.
 
 ### 1. The demo did not show the holes
 
