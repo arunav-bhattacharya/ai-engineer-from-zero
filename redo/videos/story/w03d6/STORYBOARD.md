@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same text, read again and again |  | 41 s |
-| 2 | The usage page |  | 29 s |
+| 1 | The same text, read again and again |  | 40 s |
+| 2 | The usage page |  | 28 s |
 | 3 | You pay for tokens | Flat | 28 s |
 | 4 | Each question sends the full chat | Flat | 28 s |
-| 5 | The cash book of the shop | Both | 31 s |
+| 5 | The cash book of the shop | Both | 30 s |
 | 6 | A mistake in line one | Both | 25 s |
-| 7 | How a model reads | Flat | 28 s |
-| 8 | The prompt cache | Both | 26 s |
-| 9 | Five calls on our computer | Software | 33 s |
-| 10 | Print the usage of each call |  | 34 s |
-| 11 | The time in the first line |  | 32 s |
-| 12 | Move the time to the end |  | 33 s |
-| 13 | The price of one chat | Flat | 26 s |
-| 14 | What the cache saves | Flat | 25 s |
-| 15 | Why the customer waits | Flat | 30 s |
-| 16 | Cache, batch, or a small model |  | 39 s |
-| 17 | Dos and don’ts |  | 40 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 7 | How a model reads | Flat | 27 s |
+| 8 | The prompt cache | Both | 25 s |
+| 9 | Five calls on our computer | Software | 32 s |
+| 10 | Print the usage of each call |  | 33 s |
+| 11 | The time in the first line |  | 31 s |
+| 12 | Move the time to the end |  | 32 s |
+| 13 | The price of one chat | Flat | 25 s |
+| 14 | What the cache saves | Flat | 24 s |
+| 15 | Why the customer waits | Flat | 29 s |
+| 16 | Cache, batch, or a small model |  | 37 s |
+| 17 | Dos and don’ts |  | 39 s |
+| 18 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:21.
+Total: about 9:04.
 
 ### 1. The same text, read again and again
 

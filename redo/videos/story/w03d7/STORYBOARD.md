@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The half answer |  | 44 s |
-| 2 | Ten lines, and one bad turn |  | 36 s |
-| 3 | The interpreter on the telephone |  | 34 s |
-| 4 | The desk is the chat loop |  | 35 s |
-| 5 | Two files, two jobs |  | 31 s |
-| 6 | An answer in pieces |  | 35 s |
-| 7 | Six steps in each turn |  | 34 s |
-| 8 | Before the first word, or after it |  | 34 s |
-| 9 | Four ways to end badly |  | 37 s |
-| 10 | Break it on purpose |  | 33 s |
-| 11 | Old messages go out in pairs |  | 43 s |
-| 12 | Find the strange answer later |  | 33 s |
-| 13 | When is this loop enough? |  | 38 s |
-| 14 | Dos and don’ts |  | 50 s |
-| 15 | The whole picture, and your turn |  | 34 s |
+| 1 | The half answer |  | 42 s |
+| 2 | Ten lines, and one bad turn |  | 35 s |
+| 3 | The interpreter on the telephone |  | 33 s |
+| 4 | The desk is the chat loop |  | 34 s |
+| 5 | Two files, two jobs |  | 30 s |
+| 6 | An answer in pieces |  | 34 s |
+| 7 | Six steps in each turn |  | 33 s |
+| 8 | Before the first word, or after it |  | 33 s |
+| 9 | Four ways to end badly |  | 36 s |
+| 10 | Break it on purpose |  | 32 s |
+| 11 | Old messages go out in pairs |  | 42 s |
+| 12 | Find the strange answer later |  | 32 s |
+| 13 | When is this loop enough? |  | 36 s |
+| 14 | Dos and don’ts |  | 48 s |
+| 15 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:09.
+Total: about 8:51.
 
 ### 1. The half answer
 

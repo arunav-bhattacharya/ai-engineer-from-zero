@@ -1,0 +1,15 @@
+// signs on the things that the voice explains, made by .work/audit/mark.py
+KIT.cues = {"2": [[5, "only", "bad", "1 of 100 right", 1], [7, "not", "bad", "0 of 100 right", 1]],
+ "3": [[2, "nobody", "bad", "Nobody reads to the end", 0], [4, "copy", "good", "All rules in one look", 1]],
+ "4": [[1, "also", "bad", "Two adults: wrong", 1], [2, "not", "bad", "Jack did not say it", 0], [3, "no", "good", "Two adults: no bear", 1]],
+ "5": [[3, "accident", "bad", "An accident: right only", 1], [5, "not", "look", "The helpers remember the box", 0], [6, "forgets", "bad", "The model forgets", 0]],
+ "6": [[4, "right", "good", "98 of 100 right", 1]],
+ "8": [[3, "twelve", "bad", "12 of 50", 1], [5, "ticket", "bad", "24 of 100", 1], [6, "nobody", "bad", "The form is right, so", 1]],
+ "10": [[3, "not", "bad", "One more example is not", 1], [4, "seven", "bad", "7 of 50", 1], [5, "twenty", "bad", "20 of 100", 1]],
+ "13": [[5, "worse", "bad", "0, examples made it", 1]],
+ "14": [[3, "right", "good", "25 of 50", 0], [3, "wrong", "bad", "No example: mostly wrong", 1], [5, "thirty", "bad", "32 of 100", 1], [8, "no", "good", "0 of 100", 1], [1, "wrong", "bad", "7 of 50", 0], [4, "invented", "bad", "17 of 100", 0]],
+ "15": [[5, "dynamic", "look", "Dynamic few-shot", 0]],
+ "7": [[4, "same", "good", "The same form", 0], [6, "pay", "bad", "You pay for it in each call", 0]],
+ "9": [[3, "little", "look", "Right answers: only a few less", 0]],
+ "11": [[6, "mistakes", "bad", "the model copies mistakes too", 0]],
+ "17": [[2, "facts", "good", "Check in code", 0]]};

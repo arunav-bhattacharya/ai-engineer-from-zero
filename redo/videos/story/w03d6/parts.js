@@ -15,7 +15,7 @@
     tagKate: function (o) { var p = at(-22, -34); return part(label(0, 612, 'Kate', [p[0], p[1] + 3], { left: 160, from: [196, 592] }), o); },
     tagKeeper: function (o) { var p = at(38, 2); return part(label(0, 612, 'Bookkeeper', [p[0] - 30, p[1] - 2], { left: 262, from: [320, 592] }), o); },
     // the page of the book: the head, and one line of it
-    page: function (o, t) { return part(k.paper(PX, PY, PW, 448, t || 'Cash book', '#5B7195') + text(AX, 200, 'Amount', { a: 'end', c: 'k' }) + text(BX, 200, 'Balance', { a: 'end', c: 'k' }), Object.assign({ cls: 'keep' }, o)); },
+    page: function (o, t) { return part(k.paper(PX, PY, PW, 448, t || 'Cash book', '#5B7195') + text(BX, PY + 42, 'Shortened: 300 lines in all', { a: 'end', c: 'k' }) + text(AX, 200, 'Amount', { a: 'end', c: 'k' }) + text(BX, 200, 'Balance', { a: 'end', c: 'k' }), Object.assign({ cls: 'keep' }, o)); },
     row: function (i, o, f) { var y = RY(i), r = BOOK[i]; f = f || {}; return part('<rect class="hl" x="' + (PX + 12) + '" y="' + (y - 21) + '" width="' + (PW - 24) + '" height="42" rx="7"/>' + text(PX + 26, y + 8.2, r[0]) + (f.amount === 0 ? '' : text(AX, y + 8.2, r[1], { a: 'end' })) + (f.balance === 0 ? '' : text(BX, y + 8.2, String(r[f.after ? 3 : 2]), { a: 'end', s: bold })), Object.assign({ cls: 'keep' }, o)); },
     cell: function (x, i, t, c, o) { return part(text(x, RY(i) + 8.2, t, { a: 'end', s: bold + (c ? ';fill:' + c : '') }), Object.assign({ cls: 'keep' }, o)); },
     model: function (x, y, z, id, o, t) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>' + (t === 0 ? '' : label(x, y + 92 * z + 16, t || 'Model')), o); },

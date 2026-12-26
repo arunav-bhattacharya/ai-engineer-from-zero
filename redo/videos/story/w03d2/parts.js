@@ -6,7 +6,7 @@
   var t = {
     B: B, bold: bold, KP: KP, at: at, RED: RED, tok: tok,
     L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },
-    ROOM: { x: 372, y: 396, f: 1.5 },
+    ROOM: { x: 394, y: 400, f: 1.62 },
     DOC1: { who: 'work', nr: 3, coat: 1, steth: 1, hair: '#6B4A35', skin: '#E2B08C', skinD: '#C9966F', pants: '#46536E', pantsD: '#36425C' }, DOC2: { who: 'cu13', coat: 1, steth: 1, long: 1, hair: '#2F2624', pants: '#46536E', pantsD: '#36425C' },
     // a person or a thing on the floor of the room g
     fig: function (g, u, v, o, f, id) { var q = at(g, u, v); return (f && f.back ? part : k.solid)((id ? '<g id="' + id + '">' : '') + (f && f.back ? halo(q[0], q[1], 30 * g.f, 14 * g.f) : '') + draw('Figure', q[0], q[1], g.f, f) + (id ? '</g>' : ''), KP(o), halo(q[0], q[1], 30 * g.f, 14 * g.f)); },
@@ -35,6 +35,10 @@
     model: function (x, y, z, id, o, n) { return part('<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"><ellipse class="halo" cx="0" cy="0" rx="92" ry="78"/>' + k.net(id || '') + '</g>', KP(o)) + (n ? part(label(x, y + 74 * z + 26, n), { on: o.on, off: o.off, wait: o.wait, now: o.now }) : ''); },
     // the clinic with its desk; who sits behind it: DOC1, DOC2 or nobody
     desk: function (g, who, o) { var a = at(g, -30, 21), d = at(g, -36, 4); return who ? part(halo(a[0], a[1] - 14, 34 * g.f, 30 * g.f) + draw('Figure', a[0], a[1] + 16 * g.f, g.f, Object.assign({ sit: 1, pose: 'type', flip: 1 }, who)), KP(o)) : k.solid(draw('LawyerDesk', d[0], d[1], g.f), KP(o)); },
+    // the second doctor sits: the back of a chair, and the person lower behind the desk
+    sits: function (g, who, o) { var a = at(g, -30, 21), f = g.f, w = 14 * f, y = a[1] - 4 * f; return part(halo(a[0], a[1] - 22 * f, 25 * f, 26 * f) + '<path d="M' + (a[0] - w) + ',' + y + ' v' + -26 * f + ' q0,' + -11 * f + ' ' + 11 * f + ',' + -11 * f + ' h' + 6 * f + ' q' + 11 * f + ',0 ' + 11 * f + ',' + 11 * f + ' v' + 26 * f + ' Z" fill="#5A6884" stroke="#36425C" stroke-width="1.4" stroke-linejoin="round"/>' + draw('Figure', a[0], a[1] + 27 * f, f, Object.assign({ sit: 1, pose: 'type', flip: 1 }, who)), KP(o)); },
+    // one sheet with a few lines on the desk: the note of the first doctor
+    sheet: function (g, id, o) { var q = function (u, v) { return at(g, u - 14, v + 3, 28).map(function (n) { return n.toFixed(1); }).join(','); }, l = function (u, a, b) { return 'M' + q(u, a) + ' L' + q(u, b) + ' '; }; return part('<g id="' + id + '"><path d="M' + q(-9, -7) + ' L' + q(9, -7) + ' L' + q(9, 7) + ' L' + q(-9, 7) + ' Z" fill="#fff" stroke="#46536E" stroke-width="1.4" stroke-linejoin="round"/><path d="' + l(-5, -4.5, 4.5) + l(-1, -4.5, 4.5) + l(3, -4.5, 1) + '" stroke="#5E86B0" stroke-width="2" stroke-linecap="round" fill="none"/></g>', KP(o)); },
     file: function (g, o) { var d = at(g, -46, 2, 29); return k.solid(draw('SchoolFolder', d[0], d[1], g.f * .42), KP(o), '<ellipse class="halo" cx="' + d[0] + '" cy="' + d[1] + '" rx="58" ry="34"/>'); }
   };
   k.w6 = t;

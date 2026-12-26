@@ -7,6 +7,7 @@
     var s = '', X = 96, W = 1088, M = [['user', 'My bill is due on the 20th.', 4, '@user'], ['assistant', 'Got it, the 20th.', 5, '@assistant'], ['user', 'Can I move it to the 25th?', 6, '@question']];
     s += t.paper(X, 108, 520, 290, 'Only the texts', '#8793AC', { on: 0, now: ['1@list', '1@message'] });
     M.forEach(function (m, i) { var y = 206 + i * 62; s += part('<rect class="hl" x="' + (X + 19) + '" y="' + (y - 27) + '" width="482" height="54" rx="11"/><rect x="' + (X + 24) + '" y="' + (y - 22) + '" width="472" height="44" rx="8" fill="#F6F8FC" stroke="#B9C1D0" stroke-width="1.6"/>' + text(X + 40, y + 8, m[1]), KP({ on: 0, now: i === 1 ? ['2@line'] : [] })); });
+    M.forEach(function (m, i) { s += part(text(X + 482, 214 + i * 62, 'Who?', { a: 'end', s: 'font-weight:650;fill:#2F62C0' }), KP({ on: 1, off: 3, wait: L(1, '@who', 0) + i * 200 })); });
     s += part(label(0, 436, 'Sam or the bot?', null, { left: X }), { on: 2, now: ['2@sam'], wait: '@sam' });
     s += t.ar('M628,252 H652', [664, 252], { on: 3, wait: 0 }) + t.paper(676, 108, 508, 290, 'Each text with its role', NAVY, { on: 3, now: ['3@role'], wait: 0 });
     M.forEach(function (m, i) { s += line(700, 206 + i * 62, 460, m[0], m[1], { on: m[2] === 6 ? 4 : m[2], now: i === 2 ? ['4@user', '6@last'] : [m[2]], wait: i === 2 ? L(4, '@user', 0) + 500 : m[3] }); });
@@ -19,7 +20,7 @@
     var s = '', X = 96, W = 640, Z = 772, V = 412;
     // the rules come first into the box of each call, and they stand on top of all messages
     var L = k.when, d = k.d3({ id: 'k12', P: { x: X + W / 2 - 4, y: 270, rx: -8, ry: 10 }, W: W - 22, H: 318, g: { d: 80 }, title: 'Each call', cam: [2400, '36% 36%'], items: [['The rules of the app', 'system', 'violet'], ['My bill is due on the 20th.', 'user', 'sky'], ['Got it, the 20th.', 'assistant', 'mint'], ['Can I move it to the 25th?', 'user', 'sky']].map(function (m, i) {
-      return { k: 'm' + i, t: '<b>' + m[1] + '</b>&ensp; ' + m[0], w: W - 84, h: 50, c: m[2], f: { d: 44, r: 13, fs: 23 }, x: 0, y: -72 + i * 60, z: -12, dx: -300, path: i ? [[0]] : [[2, 'slide', L(2, '@system', 200), 800], [4, 'hop', L(4, '@stands', 0)]] }; }), more: { 4: function (mv) { if (mv) k.studio.glow('k12Gr', true, L(4, '@each', 0), 1600); } } });
+      return { k: 'm' + i, t: '<b>' + m[1] + '</b>&ensp; ' + m[0], w: W - 84, h: 50, c: m[2], f: { d: 44, r: 13, fs: 23 }, x: 0, y: -72 + i * 60, z: -12, dx: -300, path: i ? [[0]] : [[1, 'slide', L(1, '@rules', -200), 800], [2, 'hop', L(2, '@system', 0)], [4, 'hop', L(4, '@stands', 0)]] }; }), more: { 4: function (mv) { if (mv) k.studio.glow('k12Gr', true, L(4, '@each', 0), 1600); } } });
     s += d.s;
     s += t.paper(Z, 108, V, 324, 'System prompt', '#84749B', { on: 2, now: ['2@prompt'], wait: '@system' });
     [['Role', 'You are a support', 'assistant.', '@assistant'], ['Form', 'Reply in two', 'sentences.', '@reply'], ['Rule', 'Never promise', 'a refund.', '@never']].forEach(function (q, i) { var y = 206 + i * 76; s += part('<rect class="hl" x="' + (Z + 12) + '" y="' + (y - 30) + '" width="' + (V - 24) + '" height="74" rx="9"/>' + text(Z + 28, y, q[0], B) + text(Z + 128, y, q[1]) + text(Z + 128, y + 32, q[2]), KP({ on: 3, now: ['3' + q[3]], wait: q[3] })); });
@@ -43,7 +44,7 @@
       [['end_turn', c(3, '@end'), B], ['A full answer', { on: 3, wait: '@natural' }], ['Yes', { on: 3, wait: '@natural' }, t.G]],
       [['max_tokens', c(4, '@max'), B], ['The text is cut off', { on: 4, wait: '@limit' }], ['No', { on: 4, wait: '@cut' }, t.BAD]],
       [['max_tokens', c(6, '@hidden'), B], ['Empty', { on: 6, wait: '@empty' }], ['No', { on: 6, wait: '@empty' }, t.BAD]]], { on: 2, wait: 0 });
-    s += t.paper(X, 508, 700, 112, 'The limit: 1,024 tokens', NAVY, { on: 5, now: ['5@limit'], wait: 0 }) + part('<rect x="' + (X + 24) + '" y="578" width="652" height="34" rx="6" fill="#EEF0F4"/>', KP({ on: 5, wait: 0 })) + part('<rect x="' + (X + 24) + '" y="578" width="652" height="34" rx="6" fill="#A08FB5"/>' + text(X + 350, 603, 'Hidden text: 1,024. Answer: 0', { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: 6, wait: '@all' }));
+    s += t.paper(X, 508, 700, 112, 'The limit: 1,024 tokens', NAVY, { on: 5, now: ['5@limit'], wait: 0 }) + part('<rect x="' + (X + 24) + '" y="578" width="652" height="34" rx="6" fill="#EEF0F4"/>', KP({ on: 5, wait: 0 })) + part('<rect x="' + (X + 24) + '" y="578" width="430" height="34" rx="6" fill="#A08FB5"/>' + text(X + 239, 603, 'Hidden text to think', { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: 5, off: '6@all', wait: '@hidden' })) + part('<rect x="' + (X + 24) + '" y="578" width="652" height="34" rx="6" fill="#A08FB5"/>' + text(X + 350, 603, 'Hidden text: 1,024. Answer: 0', { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: 6, wait: '@all' }));
     s += t.duo(820, 517, 364, 'First the stop reason', 'Then the text', { on: 7, now: ['7@reason'], wait: '@reads' }, '#7FA287', 0, { on: 7, wait: '@then' });
     return { s: s, dy: 4 };
   };
@@ -68,6 +69,7 @@
     [[C.k('def') + ' ' + C.f('test_turn_two_sends_the_full_list') + '():', 1, '@test', []], ['    ask(' + C.s('"My name is Sam."') + ')', 2, '@name', ['2@name']], ['    ask(' + C.s('"What is my name?"') + ')', 2, '@question', ['2@question']], ['    roles = [m[' + C.s('"role"') + '] ' + C.k('for') + ' m ' + C.k('in') + ' sent[' + C.n('1') + ']]', 3, '@looks', ['3@list']], ['    ' + C.k('assert') + ' roles == [' + C.s('"user"') + ', ' + C.s('"assistant"') + ', ' + C.s('"user"') + ']', 3, '@wants', ['5@user']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }, 'add'); });
     s += t.term(X, 376, 700, 236, 'Terminal: pytest', { on: 4, now: [], wait: 0 });
     [['old code:', 4, '@old', 0, []], ["assert ['user'] ==", 4, '@one', 0, []], ["  ['user', 'assistant', 'user']     1 failed", 4, '@red', 1, ['4@red']], ['new code:', 5, '@new', 0, []], ['1 passed', 6, '@green', 0, ['6@green']]].forEach(function (l, i) { s += t.cmd(X + 12, 448 + i * 36, 676, l[0], { on: l[1], now: l[4], wait: l[2] }, l[3]); });
+    s += t.duo(820, 376, 364, 'A test with one question', 'It cannot find this mistake', { on: 1, off: '3@model', now: ['1@cannot'], wait: '@one' }, RED, 0, { on: 1, off: '3@model', wait: '@cannot' });
     s += t.duo(820, 376, 364, 'No model runs', 'So it is fast and free', { on: 3, now: ['3@model'], wait: '@model' }, '#8DA3C4') + k.work.pr(820, 494, 364, 118, 'Send all', 72, { on: 6, now: ['6@pull'], wait: '@opens' }) + t.ok(846, 582, { on: 6, wait: '@closes' }) + t.txt(870, 590, 'Closes issue 71', { on: 6, wait: '@closes' }, B);
     s += t.note(X, 638, 'The test and its output are from the page, shortened', { on: 4, wait: '@old' });
     return { s: s, dy: 2 };

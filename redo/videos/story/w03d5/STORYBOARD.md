@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The customer who paid two times |  | 35 s |
-| 2 | Two faults in one evening |  | 39 s |
-| 3 | The busy line and the wrong number |  | 24 s |
-| 4 | The shop has the order already |  | 35 s |
-| 5 | Ask who must act |  | 35 s |
-| 6 | One status, two errors |  | 37 s |
-| 7 | The server says how long |  | 32 s |
-| 8 | Wait longer, and not together |  | 31 s |
-| 9 | A burst empties the bucket |  | 32 s |
-| 10 | Did the payment happen? |  | 45 s |
-| 11 | Three ways to try again |  | 34 s |
-| 12 | Tries multiply |  | 32 s |
-| 13 | One layer, with limits |  | 35 s |
-| 14 | Test it with a server that fails |  | 34 s |
-| 15 | Try again, correct it, or stop? |  | 36 s |
-| 16 | Dos and don’ts |  | 50 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | The customer who paid two times |  | 34 s |
+| 2 | Two faults in one evening |  | 37 s |
+| 3 | The busy line and the wrong number |  | 23 s |
+| 4 | The shop has the order already |  | 34 s |
+| 5 | Ask who must act |  | 34 s |
+| 6 | One status, two errors |  | 36 s |
+| 7 | The server says how long |  | 31 s |
+| 8 | Wait longer, and not together |  | 30 s |
+| 9 | A burst empties the bucket |  | 31 s |
+| 10 | Did the payment happen? |  | 44 s |
+| 11 | Three ways to try again |  | 33 s |
+| 12 | Tries multiply |  | 31 s |
+| 13 | One layer, with limits |  | 34 s |
+| 14 | Test it with a server that fails |  | 33 s |
+| 15 | Try again, correct it, or stop? |  | 35 s |
+| 16 | Dos and don’ts |  | 48 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:59.
+Total: about 9:39.
 
 ### 1. The customer who paid two times
 

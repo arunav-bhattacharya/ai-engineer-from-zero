@@ -9,7 +9,7 @@
   // step 11: the real run
   S[11] = function () {
     var s = '', X = 96, W = 590, R = 716, RW = 468, ln = function (y, q, o, bad) { return w.cmd(X + 14, y, W - 28, q, o, bad); };
-    s += w.term(X, 112, W, 440, 'Terminal', { on: 0, now: [] }) + ln(186, '$ uv run python w03/pay_twice.py', { on: 0, now: ['1@tests'] });
+    s += w.term(X, 112, W, 440, 'Terminal', { on: 0, now: [] }) + ln(186, '$ uv run python pay_twice.py', { on: 0, now: ['1@tests'] });
     [['no key', 2, '@without', '@second', 'pay_2, payments: 2'], ['a new key in each try', 3, '@new', '@payment', 'pay_2, payments: 2'], ['the same key', 4, '@same', '@one', 'pay_1, payments: 1']].forEach(function (q, i) { var y = 234 + i * 110, g = i === 2;
       s += ln(y, q[0], { on: q[1], now: [q[1] + q[2]], wait: q[2] }) + ln(y + 32, no('  try 1: ReadTimeout, no reply'), { on: q[1], wait: L(q[1], q[2]) + 350 }) + ln(y + 64, (g ? yes : no)('  try 2: 200 ' + q[4]), { on: q[1], now: [q[1] + q[3]], wait: q[3] }); });
     [['No key', 2, '@without', '@second'], ['A new key', 3, '@new', '@payment'], ['The same key', 4, '@same', '@one']].forEach(function (q, i) { var y = 112 + i * 104, g = i === 2;
@@ -33,7 +33,7 @@
       [6, '@key', '+', 'headers={"Idempotency-Key": bill.key}', 'The key of the payment', 6, '@line']];
     s += w.win(X, 112, W, 454, 'What changes in the code', 'code', { on: 0, now: [] }) + r.map(function (q, i) { var y = 180 + i * 62, p = q[2] === '+';
       return part('<rect class="hl" x="' + (X + 14) + '" y="' + (y - 4) + '" width="' + (W - 28) + '" height="56" rx="10"/><rect x="' + (X + 20) + '" y="' + y + '" width="' + (W - 40) + '" height="48" rx="7" fill="' + (p ? '#DDEEDD' : '#F6E1DC') + '"/>' + k.mono(X + 34, y + 31, q[2] + ' ' + q[3]), KP({ on: p ? q[0] : 0, now: [q[0] + q[1]], wait: p ? q[1] : 0 })) + (q[4] ? w.txt(R, y + 32, q[4], { on: q[5], wait: q[5] === 3 ? L(3, '@two') + 450 : q[6] }, B) : ''); }).join('');
-    s += w.txt(R, 212, 'The library stays', { on: 1, off: '3@two', wait: '@library' }, B) + part(k.note(R, 246, 'Not 10 minutes'), KP({ on: 4, now: [], wait: '@ten' })).replace('y="246"', 'y="236"');
+    s += w.txt(R, 212, 'The library stays', { on: 1, off: '3@two', wait: '@library' }, B) + part(label(0, 606, 'Without it: up to 10 minutes', null, { left: X }), { on: 4, off: 5, now: ['4@ten'], wait: '@ten' });
     s += w.txt(X, 610, 'One layer, two limits, one check, one key', { on: 6, wait: '@line' }, { s: 'font-weight:700;font-size:26px' });
     return { s: s, dy: 2 };
   };
@@ -41,11 +41,11 @@
   // step 14: the fake server, the test, the pull request
   S[14] = function () {
     var s = '', X = 96, W = 600, R = 724, RW = 460, T = [['It fails two times', [CLAY, CLAY, '#6FB08D'], 'An answer', 3, '@three', '@answer'], ['It fails all the time', [CLAY, CLAY, CLAY], 'Stop', 4, '@fail', '@stops'], ['The reply gets lost', ['#8DA3C4', '#6FB08D'], 'One payment', 5, '@two', '@one']];
-    s += w.term(X, 112, W, 150, 'Terminal', { on: 0, now: ['2@fake'] }) + w.cmd(X + 14, 186, W - 28, '$ uv run python w03/fake_errors.py', { on: 2, now: ['2@starts'], wait: '@starts' }) + w.cmd(X + 14, 224, W - 28, yes('fake server at http://127.0.0.1:8099'), { on: 2, wait: '@server' });
+    s += w.term(X, 112, W, 150, 'Terminal', { on: 0, now: ['2@fake'] }) + w.cmd(X + 14, 186, W - 28, '$ uv run python fake_errors.py', { on: 2, now: ['2@starts'], wait: '@starts' }) + w.cmd(X + 14, 224, W - 28, yes('fake server at http://127.0.0.1:8099'), { on: 2, wait: '@server' });
     s += w.cmd(X + 14, 186, W - 28, '<tspan fill="#9A9A96"># how do you test a bad evening?</tspan>', { on: 1, off: '2@starts', wait: '@test' });
     T.forEach(function (q, i) { var y = 290 + i * 78; s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="76" rx="13"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="64" rx="12"/>' + text(X + 24, y + 41, q[0], B), KP({ on: i ? q[3] : 2, now: [q[3] + q[4]], wait: i ? 0 : '@fails' }));
       s += q[1].map(function (c, j) { return part('<rect x="' + (X + 290 + j * 40) + '" y="' + (y + 16) + '" width="32" height="32" rx="8" fill="' + c + '"/>', KP({ on: q[3], wait: L(q[3], q[4]) + j * 260 })); }).join('') + w.txt(X + W - 24, y + 41, q[2], { on: q[3], wait: q[5] }, { a: 'end', s: 'font-weight:650' }); });
-    s += w.term(X, 532, W, 104, 'Terminal', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 610, W - 28, '$ pytest -q w03/test_retries.py   ' + yes('3 passed'), { on: 5, now: ['5@passes'], wait: '@passes' });
+    s += w.term(X, 532, W, 104, 'Terminal', { on: 5, now: [], wait: 0 }) + w.cmd(X + 14, 610, W - 28, '$ pytest -q test_retries.py   ' + yes('3 passed'), { on: 5, now: ['5@passes'], wait: '@passes' });
     // the pull request: Open, then Merged
     var pr = w.pr(R, 112, RW, 330, 'Retry in one layer', 59, { on: 6, now: ['6@pull'], wait: 0 }), a = pr.indexOf('<rect x="' + (R + RW - 116) + '"'), b = pr.indexOf('<path d="M' + R + ',167', a); if (a > 0 && b > 0) pr = pr.slice(0, a) + pr.slice(b);
     var pill = function (q, c, n, o) { var x = R + RW - 16 - n; return part('<g class="own"><rect x="' + x + '" y="124" width="' + n + '" height="32" rx="16" fill="' + c + '"/>' + k.real.pull(x + 20, 140, '#fff') + '<text x="' + (x + 36) + '" y="147" style="font-size:20px;font-weight:600;fill:#fff">' + q + '</text></g>', KP(o)); };
@@ -63,7 +63,8 @@
       ['Is the account at its limit?', 'The 429 with one more line', 'Stop, and tell a person', 'No second try', 4, '@account', '@stop', '@person', CLAY],
       ['Does the last try fail too?', 'The limit is reached', 'Use a second model', 'Or show a clear message', 5, '@last', '@second', '@message', '#8DA3C4']];
     P.forEach(function (r, i) { var y = Y[i], g = { on: r[4], now: [r[4] + r[6]], wait: r[6] };
-      s += k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@you', 0) + i * 200 }) + k.duo(X, y, W, r[0], r[1], { on: 1, now: [r[4] + r[5]], wait: L(1, '@ask', 0) + i * 380 }, '#8DA3C4');
+      // three questions have a number. The last row is what to do after them
+      s += (i < 3 ? k.num(112, y + 47, i + 1, { on: 1, wait: L(1, '@you', 0) + i * 200 }) : '') + k.duo(X, y, W, r[0], r[1], { on: i < 3 ? 1 : 5, now: [r[4] + r[5]], wait: i < 3 ? L(1, '@ask', 0) + i * 380 : 0 }, '#8DA3C4');
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, i === 2 ? CLAY : NAVY) + part(text((X + W + RX) / 2, y + 34, 'Yes', { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] }))) + k.duo(RX, y, RW, r[2], r[3], g, r[8], {}, { on: r[4], wait: Math.max(L(r[4], r[6]) + 200, L(r[4], r[7])) }); });
     s += w.block(X, 570, 300, 54, 'The log of your app', BLUE[0], BLUE[1], { on: 1, now: ['1@log'], wait: '@log' }, 'code') + w.block(X + 324, 570, 420, 54, 'A review of code that calls a server', BLUE[0], BLUE[1], { on: 6, now: ['6@review'], wait: '@review' });
     return { s: s, dy: 0 };

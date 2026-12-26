@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The model copies too much |  | 44 s |
-| 2 | A hundred messages, many forms |  | 41 s |
-| 3 | One finished box |  | 24 s |
-| 4 | A bear in each box |  | 27 s |
-| 5 | The same in the prompt |  | 34 s |
-| 6 | One solved example |  | 36 s |
-| 7 | Why one example is enough |  | 29 s |
-| 8 | The accidents come too |  | 34 s |
-| 9 | What a model takes from examples |  | 30 s |
-| 10 | One more example is not enough |  | 31 s |
-| 11 | Which examples to pick |  | 30 s |
-| 12 | Two places for the examples |  | 33 s |
-| 13 | How many examples? | Flat | 32 s |
-| 14 | What examples repair, and what not |  | 44 s |
-| 15 | When to use examples |  | 29 s |
-| 16 | Dos and don’ts |  | 37 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | The model copies too much |  | 42 s |
+| 2 | A hundred messages, many forms |  | 39 s |
+| 3 | One finished box |  | 23 s |
+| 4 | A bear in each box |  | 26 s |
+| 5 | The same in the prompt |  | 33 s |
+| 6 | One solved example |  | 35 s |
+| 7 | Why one example is enough |  | 28 s |
+| 8 | The accidents come too |  | 33 s |
+| 9 | What a model takes from examples |  | 29 s |
+| 10 | One more example is not enough |  | 30 s |
+| 11 | Which examples to pick |  | 29 s |
+| 12 | Two places for the examples |  | 32 s |
+| 13 | How many examples? | Flat | 31 s |
+| 14 | What examples repair, and what not |  | 43 s |
+| 15 | When to use examples |  | 28 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 27 s |
 
-Total: about 9:23.
+Total: about 9:04.
 
 ### 1. The model copies too much
 

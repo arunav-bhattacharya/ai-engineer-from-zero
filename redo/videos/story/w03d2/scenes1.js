@@ -8,7 +8,7 @@
 
   S[2] = function () {
     var s = '', X = 96, IX = 366, IW = 470, w = k.work;
-    s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Bill app', input: 0 }) + w.chat(X, 106, 238, [{ t: 'Hello!', o: { on: 0 } }, { me: 1, t: ['My name is', 'Sam'], o: { on: 3, wait: '@gives' } }, { t: 'Thank you!', o: { on: 3, wait: '@name' } }, { me: 1, t: ['What is my', 'name?'], o: { on: 3, wait: '@asks' } }, { t: ['I do not know', 'your name.'], o: { on: 3, wait: '@know' } }], { at: 97, gap: 6 });
+    s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Bill app', input: 0 }) + w.chat(X, 106, 238, [{ t: 'Hello!', o: { on: 0 } }, { me: 1, t: ['My name is Sam.', 'My bill is due', 'on the 20th.'], o: { on: 3, wait: '@gives' } }, { t: 'Thank you!', o: { on: 3, wait: '@name' } }, { me: 1, t: ['What is my', 'name?'], o: { on: 3, wait: '@asks' } }, { t: ['I do not know', 'your name.'], o: { on: 3, wait: '@know' } }], { at: 97, gap: 6 });
     s += t.who('Nina', 1010, 306, 1.75, { on: 0, now: ['1@nina', '3@nina'] });
     s += w.issue(IX, 106, IW, 266, 'The bot forgets my name', 71, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'bill-app / chat', by: 'this morning' }) + w.comment(IX + 16, 236, IW - 32, 'support', [['First message', 'it says my name', { on: 2, now: [], wait: '@waits' }, '#4C7A57'], ['Next message', 'the name is gone', { on: 2, now: [], wait: '@github' }, '#8E4636']], { on: 2, wait: '@problem' });
     s += t.term(IX, 396, 818, 146, 'Terminal: log of the app', { on: 4, now: ['4@log'], wait: 0 }) + t.cmd(IX + 12, 470, 794, '$ grep -c ERROR app.log', { on: 4, wait: '@error' }) + t.cmd(IX + 12, 508, 794, '0', { on: 4, wait: '@log' });
@@ -27,15 +27,20 @@
 
   // step 4: the clinic, the only step with it
   S[4] = function () {
-    var s = '', X = 700, W = 484, q = at(R, 56, -34);
+    var s = '', X = 730, W = 454, q = at(R, 56, -34), n = at(R, -14, 3, 28), f = at(R, -46, 2, 29), E = 'cubic-bezier(.45,0,.2,1)';
     s += h.thing('Clinic', R, 0, 0, { on: 0 });
-    s += h.desk(R, h.DOC1, { on: 1, off: 3, now: ['1@doctor', '2@doctor'], wait: '@doctor' }) + h.desk(R, h.DOC2, { on: 3, now: ['3@another', '4@she', '5@she'], wait: 0 }) + h.desk(R, null, { on: 0 });
-    s += h.file(R, { on: 4, now: ['4@file', '5@read'], wait: '@file' });
-    s += h.fig(R, 56, -34, { on: 0, now: ['1@you'] }, Object.assign({ flip: 1 }, k.CAST.Tom)) + h.tag(q[0], q[1] + 34, 'You', { on: 0, now: ['1@you'] });
-    var v = function (y, who, a, b, on, w, n, wb) { return part('<rect class="hl" x="' + (X - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="126" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="112" rx="10"/>' + draw('Figure', X + 52, y + 101, 1, who) + text(X + 108, y + 46, a, B), KP({ on: on, wait: w, now: n })) + part(text(X + 108, y + 82, b), KP({ on: on, wait: wb })); };
-    s += v(118, h.DOC1, 'First visit', 'A doctor looks at your knee', 2, '@first', ['2@visit'], '@knee') + v(252, h.DOC2, 'Second visit', 'She never met you', 3, '@second', ['3@never'], '@never');
+    s += h.desk(R, h.DOC1, { on: 1, off: '2@doctor', now: ['1@doctor'], wait: '@doctor' }) + h.desk(R, h.DOC1, { on: 2, off: 3, now: ['2@writes'], wait: '@writes' }) + h.sits(R, h.DOC2, { on: 3, now: ['3@another', '4@she', '5@she'], wait: 0 }) + h.desk(R, null, { on: 0 });
+    // his note stays on the desk, and goes into the file
+    s += h.file(R, { on: 4, now: ['4@file', '5@read'], wait: '@file' }) + h.sheet(R, 'nt', { on: 2, off: 5, now: ['2@note'], wait: '@note' });
+    s += h.fig(R, 56, -34, { on: 0, off: 4, now: ['1@you'] }, Object.assign({ flip: 1 }, k.CAST.Tom)) + h.tag(q[0], q[1] + 34, 'You', { on: 0, off: 4, now: ['1@you'] });
+    // he comes from the desk and looks at the knee
+    s += h.fig(R, 74, -16, { on: 2, off: '2@writes', now: ['2@looks'], wait: '@doctor' }, Object.assign({ pose: 'type' }, h.DOC1)) + part('<circle cx="' + q[0] + '" cy="' + (q[1] - 26) + '" r="15" fill="none" stroke="#2F62C0" stroke-width="3.4"/>', { on: 2, off: '2@writes', wait: '@looks' });
+    // she reads the file before you come in
+    s += h.fig(R, 56, -34, { on: 5, wait: 0 }, Object.assign({ flip: 1 }, k.CAST.Tom)) + h.tag(q[0], q[1] + 34, 'You', { on: 5, wait: 0 });
+    var v = function (y, who, a, b, on, w, n, wb, c, wc) { var d = c ? -10 : 0; return part('<rect class="hl" x="' + (X - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="126" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="112" rx="10"/>' + draw('Figure', X + 52, y + 101, 1, who) + text(X + 108, y + 46 + d, a, B), KP({ on: on, wait: w, now: n })) + part(text(X + 108, y + 82 + 1.4 * d, b), KP({ on: on, wait: wb })) + (c ? part(text(X + 108, y + 100, c), KP({ on: on, wait: wc })) : ''); };
+    s += v(118, h.DOC1, 'First visit', 'A doctor looks at your knee', 2, '@first', ['2@visit'], '@knee', 'He writes: painful knee', '@note') + v(252, h.DOC2, 'Second visit', 'She never met you', 3, '@second', ['3@never'], '@never');
     s += t.paper(X, 392, W, 212, 'Your file', '#5E86B0', { on: 4, now: ['4@file'], wait: '@file' }) + t.row(X, 496, W, 'First visit', 'painful knee', { on: 4, now: ['5@read'], wait: '@notes' }) + t.row(X, 552, W, 'Second visit', 'continues from here', { on: 5, now: ['5@continue'], wait: '@continue' });
-    return { s: s };
+    return { s: s, go: { 4: function (mv) { var g = L(4, '@notes', 0), d = [f[0] - n[0], f[1] - n[1]]; k.fly('nt', mv, [[0, [0, 0], 1], [g, [0, 0], 1, E], [g + 700, d, 1], [g + 900, d, 0]]); } } };
   };
 
   S[5] = function () {
@@ -72,8 +77,8 @@
     // the list is the board of the opening: a box of glass, and each message is one more block in it
     var d = k.d3({ id: 'k7', P: { x: Z + V / 2, y: 226, rx: -8, ry: -15 }, W: V - 22, H: 236, g: { d: 74 }, title: 'The list', cam: [2300, '76% 34%'], items: [
       { k: 'e', t: 'empty', w: 330, h: 62, c: k.PALE, f: { d: 40, r: 14 }, x: 0, y: -28, path: [[0], [3, 'out', L(3, '@question', 500)]] },
-      { k: 'u', t: 'What is my name?', sub: 'user', w: 330, h: 74, c: 'sky', f: { d: 46, r: 14 }, x: 0, y: -26, up: 170, path: [[3, 'drop', L(3, '@question', 100), 740]] },
-      { k: 'a', t: 'You are Sam.', sub: 'assistant', w: 330, h: 74, c: 'mint', f: { d: 46, r: 14 }, x: 0, y: 60, up: 170, path: [[5, 'drop', L(5, '@reply', 100), 740]] }],
+      { k: 'u', t: 'My name is Sam.', sub: 'user', w: 330, h: 74, c: 'sky', f: { d: 46, r: 14 }, x: 0, y: -26, up: 170, path: [[3, 'drop', L(3, '@question', 100), 740]] },
+      { k: 'a', t: 'Thank you, Sam.', sub: 'assistant', w: 330, h: 74, c: 'mint', f: { d: 46, r: 14 }, x: 0, y: 60, up: 170, path: [[5, 'drop', L(5, '@reply', 100), 740]] }],
       more: { 4: function (mv) { if (mv) k.studio.glow('k7Gr', true, L(4, '@full', 0), 1600); } } });
     s += d.s + t.ar('M' + (Z + V / 2) + ',362 V372', [Z + V / 2, 384], { on: 4, wait: '@sends' }, NAVY, { a: 90 });
     s += t.net(Z + V / 2, 430, .56, 'n6', { on: 4, now: ['4@model'], wait: '@model' }, 'Model');
@@ -109,7 +114,7 @@
   // step 10: the price of the list
   S[10] = function () {
     var s = '', X = 96, W = 1088, bx = 320, u = 1.25, i;
-    s += t.paper(X, 104, W, 300, 'What one call sends', NAVY, { on: 0, now: ['1@call'] });
+    s += t.paper(X, 104, W, 300, 'What one call sends', NAVY, { on: 0, now: ['1@call'] }) + t.txt(X + W - 44, 138, 'The bill for the model: higher', { on: 1, wait: '@higher' }, { a: 'end', s: 'font-weight:650;fill:#8E4636' });
     s += t.txt(X + 26, 214, 'Turn 1', { on: 0, now: ['2@one'] }, B) + part(text(bx + 53 * u + 26, 214, '53 tokens', B) + text(bx + 53 * u + 170, 214, '1 message'), KP({ on: 2, wait: '@fifty' }));
     s += t.txt(X + 26, 314, 'Turn 10', { on: 0, now: ['3@ten'] }, B);
     // each block is one message. The tray of turn ten is full of old ones, and only the last block is new

@@ -9,14 +9,18 @@
     var G = { x: bx + 4, y: 326, rx: -13, ry: -12 }, at = function (i) { return v.on(G, { x: i === 4 ? 0 : i % 2 ? 48 : -48, y: 64 - Math.floor(i / 2) * 62, z: -18 }); };
     s += v.scene(v.shade('b9s', 250, 40, .13) + v.glass('b9w', 236, 226, '', { d: 92, r: 30, e: 8 }) + [0, 1, 2, 3, 4].map(function (i) { return v.solid('b9' + i, 'permit', 90, 54, 'sky', { fs: 21, d: 54 }); }).join(''), { on: 0 }, 'b9cam', CAM);
     s += part(label(bx, 500, 'Five permits'), { on: 3, now: ['3@five'], wait: '@five' }) + part(label(bx, 556, 'One new permit each second'), { on: 3, now: ['3@one'], wait: '@one' }) + t.note(bx, 612, 'Simulation, example numbers', { on: 3, wait: '@example' }, 'middle');
+    s += part(label(0, 330, 'A request', null, { left: X }), { on: 2, off: 3, now: ['2@request'], wait: '@each' });
+    var OUT = { x: X + 212, y: 330, z: 0, rx: -13, ry: -12 };      // the permit that one request took
     var grid = function (y, ok, on, w, dt) { return Array.from({ length: 30 }, function (_, i) { return part(t.sq(X + (i % 15) * 43, y + Math.floor(i / 15) * 43, i < ok ? 'v' : 'x', 35), KP({ on: on, wait: L(on, w) + i * dt })); }).join(''); };
     s += part(text(X, 160, '30 requests in 2 seconds', B), KP({ on: 4, wait: '@thirty' })) + grid(196, 6, 4, '@thirty', 40) + part(label(0, 296, '6 get through', null, { left: X }), { on: 4, now: ['4@six'], wait: '@six' });
     s += part(text(X, 382, '30 requests in 1 minute', B), KP({ on: 5, wait: '@thirty' })) + grid(418, 30, 5, '@thirty', 60) + part(label(0, 518, '30 get through', null, { left: X }), { on: 5, now: ['5@all'], wait: '@all' });
     s += part(label(0, 590, 'A steady speed', null, { left: X }), { on: 6, now: ['6@steady'], wait: '@steady' });
     // the permits: they drop in, a burst takes all of them, then one comes back each second
-    function rest(n) { v.move('b9w', false, [[0, G]]); v.move('b9s', false, [[0, { x: G.x, y: G.y + 142, z: -120 }]]); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, false, [[0, n === 2 || n === 3 || n > 4 ? at(i) : GONE]]); }); }
+    function rest(n) { v.move('b9w', false, [[0, G]]); v.move('b9s', false, [[0, { x: G.x, y: G.y + 142, z: -120 }]]); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, false, [[0, n === 2 && i === 4 ? OUT : n === 2 || n === 3 || n > 4 ? at(i) : GONE]]); }); }
     return { s: s, go: { 0: function () { rest(0); }, 1: function (mv) { rest(1); sway('b9cam', mv); },
-      2: function (mv) { rest(2); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(2, '@permits') + i * 170, 560, 110)); }); }, 3: function () { rest(3); },
+      2: function (mv) { rest(2); [0, 1, 2, 3, 4].forEach(function (i) { if (!mv) return; var w = v.drop(at(i), L(2, '@limit') + i * 170, 560, 110), q = at(i), t0 = L(2, '@takes'); if (i === 4) w = w.concat([[t0, q, v.IO], [t0 + 350, Object.assign({}, q, { y: q.y - 96, z: 60 }), v.IO], [t0 + 900, OUT]]); v.move('b9' + i, true, w); }); },
+      // the bucket is full again
+      3: function (mv) { rest(3); if (mv) { var q = at(4); v.move('b94', true, [[0, OUT, v.IO], [450, Object.assign({}, q, { y: q.y - 96, z: 60 }), v.IN], [850, q]]); } },
       4: function (mv) { rest(4); if (mv) [4, 3, 2, 1, 0].forEach(function (i, j) { var q = at(i), t0 = L(4, '@thirty') + j * 110; v.move('b9' + i, true, [[0, q], [t0, q, v.IO], [t0 + 260, Object.assign({}, q, { y: q.y - 150, z: 60 }), v.IN], [t0 + 620, { x: 500, y: 214, z: 60, s: .6, o: 0 }]]); }); v.glow('b9wr', mv, L(4, '@only'), 1600); },
       5: function (mv) { rest(5); [0, 1, 2, 3, 4].forEach(function (i) { v.move('b9' + i, mv, v.drop(at(i), L(5, '@thirty') + i * 420, 520, 110)); }); }, 6: function () { rest(6); } } };
   };

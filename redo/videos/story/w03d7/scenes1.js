@@ -24,10 +24,11 @@
   // step 3: the interpreter on the telephone. The line drops in the middle of a sentence
   S[3] = function () {
     var s = '', H = { x: 340, y: 360, f: 1.42, U: 104, V: 66 }, N = { x: 1010, y: 274, f: .96, U: 92, V: 60 };
-    s += t.room('WardOffice', H, o(0)) + t.thing('PhoneDesk', H, -12, 14, o(0, 0, ['2@man', '3@man'], '4@line'), { who: MAN }, 0, 50) + t.thing('PhoneDesk', H, -12, 14, o(4, '@line', ['4@he', '5@he', '6@he']), { who: MAN, off: 1 }, 0, 50) + t.who(H, 64, -24, SAM, o(0, 0, ['1@sam']), { flip: 1 });
+    s += t.room('WardOffice', H, o(0)) + t.thing('PhoneDesk', H, -12, 14, o(0, 0, ['2@man'], '2@phones'), { who: MAN }, 0, 50) + t.thing('PhoneDesk', H, -12, 14, o(2, '@phones', ['2@phones', '3@man', '4@he', '5@he', '6@he']), { who: MAN, off: 1 }, 0, 50) + t.who(H, 64, -24, SAM, o(0, 0, ['1@sam']), { flip: 1 });
     s += t.tag('Front desk', 210, 580, o(0, 0, ['2@desk'])) + t.tag('Sam', 400, 580, o(0, 0, ['1@sam']));
     s += t.room('Study', N, o(0)) + t.who(N, 8, -8, I1, o(2, '@interpreter', ['2@interpreter'], '3@another'), { pose: 'phone', flip: 1 }) + t.who(N, 8, -8, I2, o(3, '@another', ['3@another', '5@interpreter']), { pose: 'phone', flip: 1 }) + t.tag('Interpreter', N.x, 402, o(2, '@interpreter', ['2@interpreter'], '3@another')) + t.tag('Another interpreter', N.x, 402, o(3, '@another', ['3@another', '5@next']));
     s += t.ar('M456,148 C560,104 720,104 822,146', [834, 152], o(2, '@phones', [], '4@drops'), NAVY, { a: 26 }) + t.ar('M456,148 C520,120 560,112 610,110', null, o(4, '@drops', [], '6@asks'), CLAY) + t.ar('M678,111 C730,114 780,130 826,150', null, o(4, '@drops', [], '6@asks'), CLAY) + t.cut(644, 110, o(4, '@drops', [], '6@asks')) + t.ar('M456,148 C560,104 720,104 822,146', [834, 152], o(6, '@asks'), GREEN, { a: 26 });
+    s += k.duo(600, 470, 584, 'The doctor and Sam', 'They do not speak the same language', o(1, '@speak', [], '2@interpreter'), CLAY, w.BAD);
     s += w.paper(600, 456, 584, 170, 'His notes', '#8E9F66', { on: 3, now: ['3@notes'], wait: '@notes' }) + t.txt(626, 554, 'Sam, ill, on holiday', o(3, '@aloud'));
     s += t.chip(626, 572, 150, 'Do not eat', 'bad', o(4, '@not', ['4@eat', '5@half'], '6@nothing'), { mid: 1, h: 42 }) + t.chip(790, 572, 260, 'before the blood test', 'off', o(4, '@end', ['4@before'], '6@nothing'), { mid: 1, h: 42, dash: 1 });
     s += t.tag('Read as the full advice', 1040, 486, o(5, '@full', ['5@full'], 6)) + t.txt(626, 602, 'He writes no half sentence', o(6, '@nothing', ['6@nothing']), B);
@@ -64,8 +65,9 @@
   S[7] = function () {
     var s = '', X = 96, W = 560, R = 716, RW = 468, H = 80, Q = [['Read the line', '@read'], ['Add the question', '@question'], ['Print and collect the pieces', '@print'], ['Add the full answer', '@answer'], ['Cut the history', '@cut'], ['Print tokens and cost', '@tokens']];
     s += part('<rect class="sheet" x="' + X + '" y="112" width="' + W + '" height="506" rx="12"/>', KP({ on: 0 })) + Q.map(function (q, i) { var y = 126 + i * H; return (i ? part('<path d="M' + (X + 24) + ',' + (y - 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: 0 })) : '') + part('<rect class="hl" x="' + (X + 10) + '" y="' + (y + 6) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="10"/>' + text(X + 78, y + 48, q[0], B), KP({ on: i + 2, now: [i + 2 + q[1]], wait: q[1] })) + k.num(X + 42, y + 40, i + 1, { on: 1, wait: 200 + i * 160 }); }).join('');
+    s += w.term(R, 112, RW, 150, 'No call to the model', { on: 2, off: 3, wait: '@command' }) + w.cmd(R + 14, 188, RW - 28, 'you&gt; /reset', { on: 2, off: 3, now: ['2@reset'], wait: '@reset' }) + w.cmd(R + 14, 226, RW - 28, 'History cleared.', { on: 2, off: 3, wait: '@no' });
     s += w.win(R, 112, RW, 300, 'The history', 'chat', { on: 3, now: ['3@history', '5@history'], wait: 0 }) + t.hist(R + 20, 178, RW - 40, 'user', 'Can I pay later?', 'q', { on: 3, now: ['3@question'], wait: '@question' }) + t.hist(R + 20, 246, RW - 40, 'model', 'Yes, but it costs $39', 'a', { on: 5, now: ['5@answer'], wait: '@answer' }) + w.txt(R + 26, 360, 'At most 20 messages', { on: 6, now: ['6@cut'], wait: '@grow' }, B);
-    s += w.chip(R, 450, RW, '[32 in, 0 cached, 19 out]', { on: 7, now: ['7@tokens'], wait: '@tokens' }).replace('</text>', '</text>');
+    s += w.chip(R, 450, RW, '[32 in, 0 cached, 19 out, $0.00]', { on: 7, now: ['7@tokens'], wait: '@tokens' }).replace('</text>', '</text>');
     s += w.ar('M' + (X + W + 12) + ',330 C' + (X + W + 38) + ',330 ' + (R - 40) + ',540 ' + (R - 24) + ',540', [R - 12, 540], { on: 8, wait: '@leaves' }, CLAY) + w.block(R, 508, RW, 64, 'A failed turn: out, after step 3', BAD[0], BAD[1], { on: 8, now: ['8@fails'], wait: '@fails' });
     return { s: s, dy: 2 };
   };
