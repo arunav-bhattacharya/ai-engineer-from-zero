@@ -19,22 +19,22 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bill that was not in the total |  | 37 s |
-| 2 | The change that two people read |  | 27 s |
-| 3 | GitHub calls your program |  | 29 s |
-| 4 | The front desk of a laboratory |  | 27 s |
+| 1 | The bill that was not in the total |  | 39 s |
+| 2 | The change that two people read |  | 29 s |
+| 3 | GitHub calls your program |  | 30 s |
+| 4 | The front desk of a laboratory |  | 28 s |
 | 5 | Desk, book and test room |  | 22 s |
-| 6 | Who sent this message? |  | 29 s |
-| 7 | The right sender, but is it safe? |  | 29 s |
-| 8 | The same message two times |  | 32 s |
-| 9 | One small piece at a time |  | 30 s |
-| 10 | The worker stops in the middle |  | 35 s |
-| 11 | Is this reader any good? |  | 36 s |
-| 12 | When does an event start your agent? |  | 30 s |
-| 13 | Dos and don'ts |  | 33 s |
-| 14 | Does it find the missing bill? |  | 36 s |
+| 6 | Who sent this message? |  | 30 s |
+| 7 | The right sender, but is it safe? |  | 30 s |
+| 8 | The same message two times |  | 34 s |
+| 9 | One small piece at a time |  | 31 s |
+| 10 | The worker stops in the middle |  | 36 s |
+| 11 | Is this reader any good? |  | 37 s |
+| 12 | When does an event start your agent? |  | 31 s |
+| 13 | Dos and don'ts |  | 35 s |
+| 14 | Does it find the missing bill? |  | 38 s |
 
-Total: about 7:11.
+Total: about 7:30.
 
 ### 1. The bill that was not in the total
 

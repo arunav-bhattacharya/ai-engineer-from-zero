@@ -34,7 +34,7 @@
   // step 4: the smoke alarm
   S[4] = function () {
     var g = { x: 320, y: 340, f: 1.24 }, s = W.kitchen(g, A(['1@kitchen']), A(['1@mia', '5@nobody'])) + part(k.label(150, 540, 'Mia', t.at(g, -20, -26, -3)), A(['1@mia'])) + t.tag('Two ways to fail', 390, 596, N(2, '@two'));
-    var row = function (y, toaster, on, w0, bad, wBad, l1, l2) { return t.sheet(640, y, 544, 190, O(on, w0)) + W.th(730, y + 146, 1.6, toaster, O(on, w0)) + t.ltag(l1, 792, y + 32, O(on, w0)) + part(draw('AlarmQuiet', 896, y + 164, 1.7, {}), t.KP(Object.assign(O(on, w0), bad === 'AlarmRings' ? { off: on + wBad } : {}))) + (bad === 'AlarmRings' ? part(draw('AlarmRings', 896, y + 164, 1.7, {}), t.KP(O(on, wBad))) : '') + part(k.label(0, y + 108, l2, null, { left: 980 }), N(on, wBad, [])); };
+    var row = function (y, toaster, on, w0, bad, wBad, l1, l2) { return t.sheet(640, y, 544, 190, O(on, w0)) + W.th(730, y + 146, 1.6, toaster, O(on, w0)) + t.ltag(l1, 980, y + 62, O(on, w0)) + part(draw('AlarmQuiet', 896, y + 164, 1.7, {}), t.KP(Object.assign(O(on, w0), bad === 'AlarmRings' ? { off: on + wBad } : {}))) + (bad === 'AlarmRings' ? part(draw('AlarmRings', 896, y + 164, 1.7, {}), t.KP(O(on, wBad))) : '') + part(k.label(0, y + 122, l2, null, { left: 980 }), N(on, wBad, [])); };
     s += row(104, 'ToastFire', 2, '@smoke', 'AlarmQuiet', '@quiet', 'Real smoke', 'Bad: quiet') + row(308, 'ToastSmoke', 3, '@toast', 'AlarmRings', '@rings', 'Only toast', 'Bad: it rings');
     s += w.tag('Test it with both', 780, 536, { on: 4, now: ['4@both'], wait: '@both' }) + w.tag('Always rings? Nobody listens', 912, 592, { on: 5, now: ['5@always', '5@nobody'], wait: '@always' });
     return { s: s };

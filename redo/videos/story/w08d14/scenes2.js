@@ -13,7 +13,7 @@
   S[9] = function () {
     var s = '', X = 96, PAT = ['FFFFFFFFFF', 'TTTTTTTTTT'], ROW = [[4, '@ten', 278], [5, '@runs', 398]], html = '', list = [];
     ROW.forEach(function (r, j) { for (var i = 0; i < 10; i++) (function (i) { var q = { x: 496 + i * 72, y: r[2], z: 0, rx: -14, ry: -4 }, id = 'g9r' + j + i, m = {}; html += v.solid(id, '', 58, 66, PAT[j][i] === 'T' ? 'mint' : 'clay', { d: 42, r: 13 }); m[r[0]] = function () { return v.drop(q, L(r[0], r[1], 0) + i * 110, 480, 100); }; list.push({ id: id, at: function (n) { return n >= r[0] && q; }, m: m }); })(i); });
-    s += v.scene(html, { on: 0 }, 'g9', [2600, '55% 40%']) + t.duo(X, 104, 1088, 'The loop repairs the same fault again and again', 'The contract permits two names: get_payment_status, get_bill', { on: 1, now: ['1@repairs', '2@names'], wait: '@hide' }, NAVY, 0, { on: 2, wait: '@two' });
+    s += v.scene(html, { on: 0 }, 'g9', [2600, '55% 40%']) + t.duo(X, 104, 1088, 'The loop repairs the same fault again and again', 'The contract permits two names: get_payment_status, get_bill', { on: 1, now: ['1@repairs', '2@names'], wait: '@repairs' }, NAVY, 0, { on: 2, wait: '@contract' });
     s += w.txt(X, 262, 'Names not in the prompt', { on: 3, now: ['3@prompt'], wait: '@prompt' }, B) + w.txt(X, 294, 'Wrong sources: 10 of 10', { on: 4, now: ['4@ten'], wait: '@sources' }, { s: w.BAD.s }) + w.txt(X, 382, 'Names in the prompt', { on: 5, now: ['5@prompt'], wait: '@prompt' }, B) + w.txt(X, 414, 'Wrong sources: 0 of 10', { on: 5, now: ['5@ten'], wait: '@ten' }, w.G) + w.note(X, 468, 'Real runs: qwen3.5:4b, at most three attempts each', { on: 4, wait: '@ten' });
     s += t.duo(X, 494, 1088, 'The same message again and again?', 'Repair the prompt, and not each answer', { on: 6, now: ['6@same', '6@prompt'], wait: '@same' }, GREEN, 0, { on: 6, wait: '@prompt' });
     return { s: s, go: t.act(6, list) };
@@ -49,7 +49,7 @@
     });
     s += v.scene(html, { on: 0 }, 'g12', [2600, '50% 30%']);
     s += t.duo(96, 380, 520, '14 accepted, 6 stopped', 'Only because of their format', { on: 3, now: ['3@fourteen', '3@six'], wait: '@fourteen' }, EDGE, 0, { on: 3, wait: '@format' }) + t.duo(664, 380, 520, '8 stopped, 12 passed', 'These twelve go to the customer', { on: 4, now: ['4@eight', '4@twelve'], wait: '@eight' }, BAD, 0, { on: 4, wait: '@twelve' });
-    s += t.duo(96, 490, 520, 'Fields', 'Status, amount: the check reads them', { on: 5, now: ['5@fields', '6@fields'], wait: '@fields' }, GREEN, 0, { on: 5, wait: '@status' }) + t.duo(664, 490, 520, 'A sentence for the customer', '“Pay $41.75 to City Power”', { on: 5, now: ['5@sentence', '6@sentence'], wait: '@sentence' }, BAD, 0, { on: 6, wait: '@sentence' }) + w.note(96, 612, 'Green: the check was right. Our own small set: w08/verifier_grid.py', { on: 2, wait: '@forty' });
+    s += t.duo(96, 490, 520, 'Fields', 'Status, amount: the check reads them', { on: 5, now: ['5@fields', '6@fields'], wait: '@fields' }, GREEN, 0, { on: 5, wait: '@status' }) + t.duo(664, 490, 520, 'A sentence for the customer', '“Pay $41.75 to City Power”', { on: 5, now: ['5@sentence', '6@sentence'], wait: '@sentence' }, BAD, 0, { on: 6, wait: '@twelve' }) + w.note(96, 612, 'Green: the check was right. Our own small set: w08/verifier_grid.py', { on: 2, wait: '@forty' });
     return { s: s, go: t.act(6, list) };
   };
 
@@ -71,8 +71,8 @@
       ['Can the model repair the fault?', 'Your check names the fault', 'Yes', 'A loop', 'With a fixed number of attempts', 4, 5, '@repair', '@loop', '@fixed', GREEN],
       ['Must one step wait?', 'For the result of another step', 'Yes', 'A graph', 'Boxes and arrows', 6, 7, '@wait', '@graph', '@graph', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: 1, now: [r[5]], wait: '@three+' + i * 250 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: 1, wait: '@three+' + (i * 250 + 200) });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['Next', 'Next'][i], { c: 'k' }), KP(z)); }
@@ -93,10 +93,10 @@
       ['Think that accepted is true', 'Only your checks passed', 9, '@accepted', '@checks']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? c[2][0][2] : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? c[2][0][2] : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

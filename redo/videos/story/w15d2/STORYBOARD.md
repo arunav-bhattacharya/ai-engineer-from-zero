@@ -21,28 +21,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The repair that made it worse |  | 41 s |
-| 2 | Thirty-six runs, fourteen in a circle |  | 29 s |
-| 3 | The cook and the kitchen |  | 27 s |
-| 4 | Each part gets its place |  | 25 s |
-| 5 | Four limits for each run |  | 31 s |
-| 6 | Three answers from a tool |  | 34 s |
-| 7 | The same call again |  | 34 s |
-| 8 | Save before each call |  | 35 s |
-| 9 | Write first, then swap |  | 32 s |
-| 10 | The full job: does the circle stop? |  | 31 s |
-| 11 | The full job: pull the plug |  | 31 s |
-| 12 | The full job: count again |  | 30 s |
-| 13 | A stop is safer than a wrong answer |  | 34 s |
-| 14 | When do you need a harness? |  | 30 s |
-| 15 | Dos and don’ts |  | 35 s |
-| 16 | The whole picture, and your turn |  | 32 s |
+| 1 | The repair that made it worse |  | 43 s |
+| 2 | Thirty-six runs, fourteen in a circle |  | 30 s |
+| 3 | The cook and the kitchen |  | 29 s |
+| 4 | Each part gets its place |  | 26 s |
+| 5 | Four limits for each run |  | 33 s |
+| 6 | Three answers from a tool |  | 35 s |
+| 7 | The same call again |  | 35 s |
+| 8 | Save before each call |  | 36 s |
+| 9 | Write first, then swap |  | 33 s |
+| 10 | The full job: does the circle stop? |  | 32 s |
+| 11 | The full job: pull the plug |  | 32 s |
+| 12 | The full job: count again |  | 32 s |
+| 13 | A stop is safer than a wrong answer |  | 35 s |
+| 14 | When do you need a harness? |  | 32 s |
+| 15 | Dos and don’ts |  | 36 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:30.
+Total: about 8:52.
 
 ### 1. The repair that made it worse
 
-**Picture:** A thick board on a stand with a number: 22 of 36 runs end. After the repair it says 36 of 36, in green. Then a customer who paid reads that no payment is there. The board turns around, and its back is clay: 27 wrong answers.
+**Picture:** A customer on the street, the phone with the AI helper, and behind the scene 36 cells, one for each test run. At first 14 cells are empty, after the repair all are full. Then the wrong answers get a cross: 15 before, 27 now. Then the name of the topic.
 
 1. You have an AI helper that writes to bank customers. In your test, many runs give no answer.
 2. You repair this. Now all thirty-six runs come to an end, and the number looks perfect.

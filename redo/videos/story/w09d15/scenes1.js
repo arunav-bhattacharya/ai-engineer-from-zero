@@ -6,7 +6,7 @@
   z.slip = function (x, y, w, a, b, o, c) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="112" rx="13"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="98" rx="9" fill="' + (c || CB)[0] + '" stroke="' + (c || CB)[1] + '" stroke-width="1.8"/><text x="' + (x + w / 2) + '" y="' + (y + 46) + '" text-anchor="middle" style="font-size:30px;font-weight:650;fill:#1F2A44">' + a + '</text>' + text(x + w / 2, y + 78, b, { a: 'middle' }), KP(o)); };
   var lab = function (now, test) {
     var c = z.at(R, 6, -8), q = z.at(R, 14, -8), d = z.at(R, 2, 18);
-    return part(k.under(R.x, R.y, 104, 66, R.f) + draw('LabFront', R.x, R.y, R.f), KP({ on: 0, now: now.room })) + part(k.halo(d[0], d[1], 44, 22) + draw('Figure', d[0], d[1], R.f, { top: '#36425C', topD: '#2A3550', hair: '#8C9099', pants: '#2F3A52', pantsD: '#262F45', glasses: 1, coat: 1 }), { on: 0, now: now.leo }) + part(k.halo(c[0], c[1], 74, 38) + draw('ShopCounter', c[0], c[1], R.f), KP({ on: 0 })) + part(draw('LabBook', q[0], q[1] - H, R.f), KP({ on: 0 })) +
+    return part(k.under(R.x, R.y, 104, 66, R.f) + draw('LabFront', R.x, R.y, R.f), KP({ on: 0, now: now.room })) + part(k.halo(d[0], d[1], 44, 22) + draw('Figure', d[0], d[1], R.f, { who: 'work', nr: 3, top: '#36425C', topD: '#2A3550', hair: '#8C9099', pants: '#2F3A52', pantsD: '#262F45', glasses: 1, coat: 1 }), { on: 0, now: now.leo }) + part(k.halo(c[0], c[1], 74, 38) + draw('ShopCounter', c[0], c[1], R.f), KP({ on: 0 })) + part(draw('LabBook', q[0], q[1] - H, R.f), KP({ on: 0 })) +
       part(k.under(M.x, M.y, 72, 48, M.f) + draw('Lab', M.x, M.y, M.f), KP({ on: 0, now: test }));
   };
 

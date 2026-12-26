@@ -48,7 +48,7 @@
   S[5] = function () {
     var A5 = Object.assign({}, G.A, { y: 270 }), s = '';
     s += v.scene(G.html('g5', A5, ['base', 'bad', 'ok']), { on: 0 }, 'g5m', [2600, '50% 36%']) + G.arrows(A5, function () { return { on: 0 }; }) + w.tag('Start here', 300, 118, { on: 2, now: ['2@start'], wait: '@start' });
-    s += w.duo(96, 496, 340, 'A sheet: one result', 'The drawer: a store', { on: 1, now: ['1@sheet'], wait: '@sheet' }, BLUE, { on: 1, wait: '@drawer' }) + w.duo(470, 496, 340, 'Stale', 'Something it reads changed', { on: 4, now: ['4@stale'], wait: '@name' }, RED, { on: 4, wait: '@something' }) + w.duo(844, 496, 340, 'These three stay', 'They never read the page', { on: 5, now: ['5@stay'], wait: '@plan' }, GREEN, { on: 5, wait: '@never' });
+    s += w.duo(96, 496, 340, 'A sheet: one result', 'The drawer: a store', { on: 1, now: ['1@sheet'], wait: '@sheet' }, BLUE, { on: 1, wait: '@drawer' }) + w.duo(470, 496, 340, 'Stale', 'What it reads changed', { on: 4, now: ['4@stale'], wait: '@name' }, RED, { on: 4, wait: '@something' }) + w.duo(844, 496, 340, 'These three stay', 'They never read the page', { on: 5, now: ['5@stay'], wait: '@plan' }, GREEN, { on: 5, wait: '@never' });
     return { s: s, dy: 0, go: steps(5, function (n, m) {
       var st = n < 2 ? G.all('base') : n === 2 ? Object.assign(G.all('base'), { yes: 'bad' }) : n < 5 ? STALE : Object.assign({}, STALE, { plan: 'ok', no: 'ok', fee: 'ok' }); G.set('g5', st, A5, ['base', 'bad', 'ok']); if (!m) return;
       if (n === 2) G.turn('g5', 'yes', 'base', 'bad', A5, L(2, '@fault', 0)); if (n === 3) { G.turn('g5', 'memo', 'base', 'bad', A5, L(3, '@reads', 0)); G.turn('g5', 'check', 'base', 'bad', A5, L(3, '@check', 0)); }

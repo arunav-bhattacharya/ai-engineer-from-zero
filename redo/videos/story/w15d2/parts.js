@@ -32,7 +32,7 @@
   t.F1 = { top: '#7D8BA6', topD: '#647390', hair: '#2F2624', cut: 'short', skin: '#C99B7C', skinD: '#B08566', wears: 'jumper', pants: '#4A5265', pantsD: '#3B4254' };
   t.F2 = { top: '#B98D5E', topD: '#9A7248', hair: '#5B4032', cut: 'pony', wears: 'cardigan', pants: '#4A5568', pantsD: '#3A4456' };
   t.MIA = { top: '#6F87B0', topD: '#57709A', hair: '#5A3A28', cut: 'bob', wears: 'jumper', pants: '#46506A', pantsD: '#384158' };
-  t.COOK = { top: '#8C7A5E', topD: '#71624A', hair: '#2F2624', cut: 'short', skin: '#C99B7C', skinD: '#B08566', pants: '#4A5265', pantsD: '#3B4254', cap: 1 };
+  t.COOK = { who: 'work', nr: 1, top: '#8C7A5E', topD: '#71624A', hair: '#2F2624', cut: 'short', skin: '#C99B7C', skinD: '#B08566', pants: '#4A5265', pantsD: '#3B4254', cap: 1 };
   // order slips on the white board of K.Kitchen (the board is at 52 to 8 left of the middle, 20 to 66 under the top of the wall)
   K.OrderSlips = function (x, y) { return '<g transform="' + onV(x, y, -118, 100) + '">' + [0, 1, 2, 3].map(function (i) { var a = -46 + i * 20; return '<rect x="' + a + '" y="27" width="15" height="' + [30, 24, 32, 26][i] + '" rx="1.4" fill="' + ['#F3E2D8', '#DCE5F4', '#E4EDDF', '#F1EADB'][i] + '" stroke="#6C7896" stroke-width=".8"/><circle cx="' + (a + 7.5) + '" cy="28.6" r="1.8" fill="#C07F6E"/><path d="M' + (a + 3) + ',36 h9 M' + (a + 3) + ',41 h7 M' + (a + 3) + ',46 h8" stroke="#6C7896" stroke-width="1.4"/>'; }).join('') + '</g>'; };
   // three boxes of the store on a small shelf

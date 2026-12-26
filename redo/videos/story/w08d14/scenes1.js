@@ -13,7 +13,7 @@
   S[2] = function () {
     var s = '', X = 262, xs = function (i) { return X + 112 + i * 233; }, BL = [['Model', t.ICE, 2, '@model'], ['Payment', 'sky', 3, '@payment'], ['Bill', 'sky', 3, '@bill'], ['Check', 'blue', 4, '@check']], q = function (i) { return { x: xs(i), y: 204, z: 0, rx: -14, ry: -4 }; };
     s += w.who('Helen', 158, 440, 1.6, { on: 0, now: ['1@helen', '6@helen'] }) + v.scene(v.shade('g2g', 920, 60, .1) + BL.map(function (b, i) { return v.solid('g2b' + i, b[0], 190, 104, b[1], { d: 64, fs: 31, r: 19 }); }).join(''), { on: 0 }, 'g2', [2600, '60% 30%']);
-    s += [['Writes', 'The answer', 2, '@model', '@code'], ['A tool', 'Reads a payment', 3, '@payment', '@reads'], ['A tool', 'Reads a bill', 3, '@bill', '@bill'], ['In code', 'Reads it all', 4, '@check', '@answer']].map(function (r, i) { return t.duo(X + i * 233, 306, 223, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, i > 2 ? NAVY : EDGE, 0, { on: r[2], wait: r[4] }); }).join('');
+    s += [['Writes', 'The answer', 2, '@model', '@code'], ['A tool', 'Gets a payment', 3, '@payment', '@reads'], ['A tool', 'Gets a bill', 3, '@bill', '@bill'], ['In code', 'Reads it all', 4, '@check', '@answer']].map(function (r, i) { return t.duo(X + i * 233, 306, 223, r[0], r[1], { on: r[2], now: [r[2] + r[3]], wait: r[3] }, i > 2 ? NAVY : EDGE, 0, { on: r[2], wait: r[4] }); }).join('');
     s += t.duo(X, 424, 922, 'What is a correct answer?', 'Nobody wrote it down', { on: 5, now: ['5@nobody'], wait: '@nobody' }, BAD, 0, { on: 5, wait: '@down' }) + t.duo(X, 534, 922, 'Where to start?', 'And which part comes next?', { on: 6, now: ['6@start'], wait: '@start' }, NAVY, 0, { on: 6, wait: '@next' });
     return { s: s, go: t.act(6, [{ id: 'g2g', at: function () { return { x: 722, y: 288, z: -200 }; } }].concat(BL.map(function (b, i) { var m = {}; m[b[2]] = function () { return v.drop(q(i), L(b[2], b[3], 0), 640, 130); }; return { id: 'g2b' + i, at: function (n) { return n >= b[2] && q(i); }, m: m }; }))) };
   };
@@ -22,8 +22,9 @@
   S[3] = function () {
     var X = 704, W = 480, s = f.room({ on: 0, now: ['3@kitchen'] });
     [['baker', { tiers: 3 }], ['deco', { tiers: 3 }], ['helper', { tiers: 2 }], ['packer', { tiers: 3 }]].forEach(function (q) { var wd = { baker: ['3@baker'], helper: ['4@helper', '4@sends'], deco: ['5@decorator'], packer: ['5@packer'] }[q[0]]; s += f.person(q[0], { on: 0, now: wd }) + f.table(q[0], { on: 0 }) + f.cake(q[0], q[1], { on: 0, now: wd }); });
+    s += t.duo(X, 112, W, 'A wrong cake', 'It must not leave the shop', { on: 1, off: '2@form', now: ['1@wrong'], wait: '@wrong' }, BAD, 0, { on: 1, off: '2@form', wait: '@leave' });
     s += f.form(X, 112, W, { sheet: { on: 2, now: ['2@order', '2@form'], wait: '@form' }, lines: [{ on: 2, now: ['2@three'], wait: '@three' }, { on: 2, now: ['2@names'], wait: '@names' }, { on: 2, now: ['2@no'], wait: '@no' }] });
-    s += t.duo(X, 346, W, 'The kitchen', 'Oven, timer, a closed box for the nuts', { on: 3, now: ['3@kitchen'], wait: '@kitchen' }, EDGE, 0, { on: 3, wait: '@oven' }) + t.duo(X, 450, W, 'The helper', 'Compares, and sends a wrong cake back', { on: 4, now: ['4@helper'], wait: '@helper' }, BAD, 0, { on: 4, wait: '@sends' }) + t.duo(X, 554, W, 'Always in this order', 'Baker, decorator, packer', { on: 5, now: ['5@order'], wait: '@decorator' }, NAVY, 0, { on: 5, wait: '@packer' });
+    s += t.duo(X, 346, W, 'The kitchen', 'Oven, timer, a closed box for the nuts', { on: 3, now: ['3@kitchen'], wait: '@kitchen' }, EDGE, 0, { on: 3, wait: '@oven' }) + t.duo(X, 450, W, 'The helper', 'Compares, sends a wrong cake back', { on: 4, now: ['4@helper'], wait: '@helper' }, BAD, 0, { on: 4, wait: '@sends' }) + t.duo(X, 554, W, 'Always in this order', 'Baker, decorator, packer', { on: 5, now: ['5@order'], wait: '@decorator' }, NAVY, 0, { on: 5, wait: '@packer' });
     return { s: s, dy: -6 };
   };
 

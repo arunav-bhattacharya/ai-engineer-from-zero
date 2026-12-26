@@ -1,29 +1,33 @@
-/* Step 1, the opening, in the studio look: a thick board with a number. After the repair all 36 runs end, in green. Then the board turns around, and its back shows the wrong answers: 15 before, 27 now. */
+/* Step 1, the opening in three parts: a customer on the street, the phone with the AI helper, and behind the scene the 36 runs of the test, one cell for each run. Before the repair 14 cells stay empty. After it all cells are full, and the number looks perfect.
+   Then the wrong answers get counted: 15 before, 27 now. The harness, a frame around all runs, does not read the answers. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, d = k.d3;
-  var N = { x: 930, y: 286, rx: -9, ry: -22, s: 1 }, A0 = { x: 980, y: 300, z: -300, rx: -9, ry: -60, s: 1 }, C = { x: 936, y: 286, rx: -9, ry: -22, s: .95 };
-  var CUSTOMER = { pose: 'phone', top: '#7C6AA8', topD: '#67578F', hair: '#4A2E22', cut: 'curly', skin: '#B98764', skinD: '#A07252', pants: '#3A3F4F', pantsD: '#2D313F' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var k = KIT, S = k.S, t = k.studio, C = 68, ALL = [], i, sc;
+  // the runs with no answer before the repair (14), the wrong answers before it (15), and the new wrong ones after it (12, all of them runs that had no answer)
+  var NONE = [1, 4, 6, 9, 13, 15, 18, 20, 23, 26, 28, 31, 33, 35], OLD = [0, 3, 5, 7, 8, 11, 12, 16, 17, 21, 22, 24, 27, 30, 34], NEW = NONE.slice(0, 12);
+  for (i = 0; i < 36; i++) ALL.push(i);
+  var panel = function (B, T) {
+    var x = B.x + 24, y = B.y + 126, c2 = 197, fy = y + 6 * C + 6, X = function (i) { return x + i % 6 * C; }, Y = function (i) { return y + Math.floor(i / 6) * C; };
+    var cell = function (id, i, fill, mark) { return T.g(id + i, T.svg(T.box(X(i), Y(i), C - 8, C - 8, 11, fill, 1.2) + (mark || ''))); };
+    var sum = function (id, u, a, b, c, fill) { return T.svg('<rect x="' + u + '" y="' + fy + '" width="' + c2 + '" height="80" rx="12" fill="#FBFCFE" stroke="#8496B8" stroke-width="1.4"/>') + T.row(u + 18, fy + 8, 28, a, 21, { c: T.MUT }) + T.g(id, T.row(u + 18, fy + 36, 38, b, 27, { b: 2, c: c })); };
+    return T.top('h1', '22', 'of 36 runs end') + T.top('h2', '36', 'of 36 runs end', '#2F7D55') + T.top('h3', '15', 'wrong answers before', T.CLAY) + T.top('h4', '27', 'wrong answers now', T.CLAY) + T.top('h5', '27', 'wrong: nobody reads them', T.CLAY)
+      + ALL.map(function (i) { var cx = X(i) + 30, cy = Y(i) + 30, no = NONE.indexOf(i) >= 0; return T.svg('<rect x="' + X(i) + '" y="' + Y(i) + '" width="' + (C - 8) + '" height="' + (C - 8) + '" rx="11" fill="#FBFCFE" stroke="#8496B8" stroke-width="1.4" stroke-dasharray="5 5"/>') + cell(no ? 'n' : 'a', i, '#C6D9F6', '<path d="M' + (cx - 14) + ' ' + (cy - 7) + 'h28M' + (cx - 14) + ' ' + (cy + 7) + 'h18" stroke="' + T.BLUE + '" stroke-width="4" stroke-linecap="round"/>') + (OLD.indexOf(i) >= 0 || NEW.indexOf(i) >= 0 ? cell('w', i, '#F6D5CB', T.cross(cx, cy, 14)) : ''); }).join('')
+      + sum('s1', x, 'Before the repair', '15 wrong', T.CLAY) + sum('s2', x + 6 * C - 8 - c2, 'After the repair', '27 wrong', T.CLAY)
+      + T.g('ring', T.svg(T.box(x - 9, y - 9, 6 * C + 10, 6 * C + 10, 17, 'none', 5, T.BLUE)));
+  };
+  sc = k.scr({ id: 'c1', pair: 'customer-street', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Your bank', sad: [3, '@no'], three: [1, '@test'], off: [6, '@harness'], ray: [1, '@writes'], small: .9, gap: 34, panel: panel,
+    chat: [{ from: 'AI helper', it: ['Hello! How', 'can I help?'], on: [0, ''] }, { me: ['I paid my bill.'], on: [3, '@paid'] }, { from: 'AI helper', it: ['We have no', 'payment.'], think: [3, '@say'], on: [3, '@have'] }, { bad: 'Wrong', on: [4, '@wrong'] }] });
+  var OFF = { o: 0 }, ON = { o: 1 };
+  ALL.forEach(function (i) {
+    var n = NONE.indexOf(i), a = OLD.indexOf(i), b = NEW.indexOf(i);
+    sc.play((n >= 0 ? 'n' : 'a') + i, {}, []);
+    if (n >= 0) sc.fade('n' + i, 0, [[2, '@all', 1, 240, -n * 70], [4, '@before', 0, 240], [5, '@now', 1, 240]]);
+    if (a >= 0) sc.fade('w' + i, 0, [[4, '@fifteen', 1, 220, 300 - a * 60]]);
+    if (b >= 0) sc.fade('w' + i, 0, [[5, '@twenty', 1, 220, 100 - b * 70]]);
+  });
+  var h = [['h1', 0, [2, '@all']], ['h2', [2, '@all'], [4, '@before']], ['h3', [4, '@before'], [5, '@twenty']], ['h4', [5, '@twenty'], [5, '@nobody']], ['h5', [5, '@nobody'], 0]];
+  h.forEach(function (q) { var K = []; if (q[1]) K.push([q[1][0], q[1][1], ON, 260]); if (q[2]) K.push([q[2][0], q[2][1], OFF, 160, 160]); sc.play(q[0], q[1] ? OFF : {}, K); });
+  sc.play('s1', { in: 1 }, [[4, '@fifteen', {}]]); sc.play('s2', { in: 1 }, [[5, '@twenty', {}]]); sc.play('ring', OFF, [[6, '@code', ON, 400]]);
   S[1] = function () {
-    var F = d.board('c1s', N, [['sky', d.big('22 of 36', 'runs end', '#1B2438')], ['mint', d.big('36 of 36', 'runs end', '#17402B')]], [['sand', d.big('15 of 36', 'wrong answers', '#1B2438')], ['clay', d.big('27 of 36', 'wrong answers', '#fff')]]), s = t.light();
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 3, off: 6, wait: '@payment' }, HERE);
-    s += t.tag(100, 604, 'Customer', '', { on: 3, off: 6, wait: '@customer' });
-    s += t.says(306, 44, ['I paid', 'my bill!'], { on: 3, off: 6, wait: '@paid' }, { size: 30, tail: 34 });
-    s += t.sheet(372, 214, 270, 186, 'AI helper', { on: 3, off: 6, wait: '@say' }, 1) + t.words(400, 280, 39, ['No payment', 'found'], { on: 3, off: 6, wait: '@have' }) + t.stamp(520, 384, 'Wrong', { on: 4, off: 6, wait: '@wrong' });
-    s += t.note(930, 600, 'Your test', { on: 1, off: 2, wait: '@test' }) + t.note(930, 600, 'After your repair', { on: 2, off: 4, wait: '@repair' }) + t.note(930, 600, 'Before the repair', { on: 4, off: 5, wait: '@before' }) + t.note(930, 600, 'After the repair', { on: 5, off: 6, wait: 0 });
-    s += t.name(84, 86, ['Put the helper', 'in a harness'], ['All the code around the model'], { on: 6, wait: '@harness' }, '@code', 84);
-    s += t.promise(92, 460, [['Build a harness', '@build'], ['Test it with a crash', '@crash'], ['See what it cannot do', '@cannot']], 7);
-    s += t.scene(F.wrap(), { on: 0 }, 'c1c');
-    var st = function (n) { return n < 2 ? { a: 0 } : n < 4 ? { a: 1 } : n < 5 ? { a: 1, turn: 180, b: 0 } : { a: 1, turn: 180, b: 1 }; }, set = function (n, P) { F.rest(Object.assign({ P: P }, st(n))); };
-    return { s: s, bare: 1, go: {
-      0: function () { set(0, A0); },
-      1: function (mv) { set(1, N); if (!mv) return; t.move('c1s', true, [[0, A0, t.OUT], [1700, N]]);
-        t.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { set(2, N); if (!mv) return; var a = L(2, '@thirty', 0); d.swap('c1sa0', 'c1sa1', [[0, F.F()], [a, F.F(), t.IO], [a + 260, F.F({ z: 60 }), t.IO], [a + 640, F.F()]], a + 260); },
-      3: function () { set(3, N); },
-      4: function (mv) { set(4, N); if (mv) F.turn(0, 180, L(4, '@count', 0), 1300, 1, 0); },
-      5: function (mv) { set(5, N); if (!mv) return; var a = L(5, '@twenty', 0); d.swap('c1sz0', 'c1sz1', [[0, F.Z()], [a, F.Z(), t.IO], [a + 260, F.Z({ z: -113 }), t.IO], [a + 640, F.Z()]], a + 260); },
-      6: function (mv) { set(6, C); t.move('c1s', mv, [[0, N], [330, N, t.IO], [1380, C]]); },
-      7: function () { set(7, C); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Put the helper', 'in a harness'], ['All the code around the model'], { on: 6, wait: '@harness+300' }, '@code', 92) + t.promise(92, 400, [['Build a harness', '@build'], ['Test it with a crash', '@crash'], ['See what it cannot do', '@cannot']], 7) };
   };
 })();

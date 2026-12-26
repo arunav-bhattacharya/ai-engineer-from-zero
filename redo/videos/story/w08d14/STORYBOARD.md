@@ -21,36 +21,37 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right amount, the wrong company |  | 37 s |
-| 2 | Where to start? |  | 27 s |
-| 3 | A cake for a wedding |  | 28 s |
-| 4 | What each part means |  | 22 s |
-| 5 | Write down what done means |  | 23 s |
-| 6 | Three ways to end |  | 24 s |
-| 7 | The harness runs one attempt |  | 33 s |
-| 8 | The loop acts after each attempt |  | 27 s |
-| 9 | What the loop hides |  | 32 s |
-| 10 | The graph puts steps in order |  | 30 s |
-| 11 | One layer at a time |  | 31 s |
-| 12 | Test the check itself |  | 31 s |
-| 13 | Now read the sentence |  | 39 s |
-| 14 | Which part do you need? |  | 25 s |
-| 15 | Dos and don’ts |  | 39 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | The right amount, the wrong company |  | 45 s |
+| 2 | Where to start? |  | 29 s |
+| 3 | A cake for a wedding |  | 30 s |
+| 4 | What each part means |  | 23 s |
+| 5 | Write down what done means |  | 25 s |
+| 6 | Three ways to end |  | 26 s |
+| 7 | The harness runs one attempt |  | 36 s |
+| 8 | The loop acts after each attempt |  | 29 s |
+| 9 | What the loop hides |  | 35 s |
+| 10 | The graph puts steps in order |  | 33 s |
+| 11 | One layer at a time |  | 34 s |
+| 12 | Test the check itself |  | 33 s |
+| 13 | Now read the sentence |  | 42 s |
+| 14 | Which part do you need? |  | 27 s |
+| 15 | Dos and don’ts |  | 43 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:55.
+Total: about 8:41.
 
 ### 1. The right amount, the wrong company
 
-**Picture:** A customer with a phone. At the right, a floor: the answer of the agent as a block, a gate with the check, and two boxes at the end: Metro Water and City Power. The gate turns green, and the money block goes to City Power. At the name of the topic, three solid layers come together around the model.
+**Picture:** A customer in the hall of her house, the chat with the agent, and behind the scene the list of the check. Four things are right, so the check says yes. The company is not on the list. The customer pays City Power, and the water bill stays open. At the end, the company is on the list, and only then the check says yes.
 
 1. A customer asks your app: did my payment for the water go through?
 2. The agent answers: it failed, so pay forty-one dollars and seventy-five cents to City Power.
 3. Your check looks at the format, the status, the amount and the sources.
 4. All four are correct, so the check says yes, and the customer sees the answer.
-5. But this water comes from Metro Water, so the money goes to the wrong company.
-6. In this lesson, you build an agent from three parts: a harness, a loop and a graph.
-7. You write down what done means, add one part at a time, and test the check itself.
+5. But this water comes from Metro Water. The customer trusts the answer and pays City Power.
+6. So the money goes to the wrong company, and the water bill stays open.
+7. In this lesson, you build an agent from three parts: a harness, a loop and a graph.
+8. You write down what done means, add one part at a time, and test the check itself.
 
 ### 2. Where to start?
 

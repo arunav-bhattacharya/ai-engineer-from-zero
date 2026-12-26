@@ -10,7 +10,7 @@
   S[2] = function () {
     var s = '', X = 96, T = ['Customer', 'Payment', 'Bill', 'Return code', 'Policy'];
     s += w.win(X, 106, 500, 236, 'Message of a customer', 'chat', { on: 2, now: ['2@customer'], wait: '@customer' }) + ['“hi, PAY-302 bounced.', 'I get my salary on 12 January,', 'so please not before that day!!”'].map(function (q, i) { return w.txt(X + 28, 206 + i * 46, q, { on: 2, wait: L(2, i ? '@salary' : '@payment', 0) + (i > 1 ? 300 : 0) }, i ? {} : B); }).join('');
-    s += w.who('Mia', 1100, 250, 1.7, { on: 0, now: ['1@mia', '6@mia'] }) + w.card(700, 116, 310, ['Test data', 'Invented customers'], { on: 1, now: ['1@invented'], wait: '@tests' });
+    s += w.who('Mia', 1100, 250, 1.7, { on: 0, now: ['1@mia', '6@mia'] }) + w.card(682, 116, 310, ['Test data', 'Invented customers'], { on: 1, now: ['1@invented'], wait: '@tests' });
     s += w.card(X, 368, 500, ['Not in the message', 'Amount, due date, reason'], { on: 3, now: ['3@no'], wait: '@no' }, RED);
     s += T.map(function (q, i) { return w.card(640 + (i % 3) * 184, 330 + Math.floor(i / 3) * 74, 172, [q], { on: 4, now: ['4@five'], wait: '@' + ['customer', 'payment', 'bill', 'return', 'policy'][i] }); }).join('') + tag(810, 298, 'Five tools, and they only read', { on: 4, now: ['4@tools'], wait: '@tools' });
     s += w.card(X, 486, 500, ['One report with 11 fields', 'And a letter to the customer'], { on: 5, now: ['5@report', '5@letter'], wait: '@report' }) + w.card(640, 486, 544, ['One good report', 'This is not a measure'], { on: 6, now: ['6@good', '6@measure'], wait: '@good' }, RED);
@@ -23,7 +23,7 @@
     var a = road(), R = a.R, c = h.at(R, -112, 18), p = h.at(R, 28, -30, 4), s = a.s + h.thing('TrafficLight', R, 100, -14, 4, { on: 0 }, { on: 'green' }) + part(k.halo(c[0], c[1], 78, 40) + draw('Car', c[0], c[1], R.f, { c: 'blue' }), KP({ on: 0, now: ['1@test', '2@driver'] }));
     s += k.solid(draw('Inspector', p[0], p[1], 1.4, {}), { on: 0, now: ['3@examiner', '4@examiner'] }, k.halo(p[0], p[1], 34, 15)) + h.tag('Car', 150, 520, { on: 0, now: ['1@test', '2@driver'] }, h.at(R, -112, 10, 0)) + h.tag('Examiner', 330, 580, { on: 0, now: ['3@examiner', '4@examiner'] }, [p[0], p[1] + 4]);
     s += h.paper(720, 112, 464, 350, 'The list', '#5E9698', { on: 2, wait: '@list', now: ['2@list'] }) + ['Stop at a red light', 'Keep to the limit', 'Give way'].map(function (q, i) { return w.txt(746, 212 + i * 50, q, { on: 2, wait: L(2, '@must', 0) + i * 220 }) + w.ok(1142, 205 + i * 50, { on: 3, wait: L(3, '@checks', 0) + i * 300 }); }).join('');
-    s += part('<path d="M746,344 H1158" stroke="#C9CFDB" stroke-width="1.6"/>' + text(746, 386, 'Ends the test', B) + text(746, 430, 'A red light that the driver passes'), KP({ on: 2, wait: '@ends' })) + tag(952, 520, '“Was that good?”', { on: 4, now: ['4@ask', '4@good'], wait: '@ask' }) + w.no(1076, 520, { on: 4, wait: '@good' });
+    s += part('<path d="M746,344 H1158" stroke="#C9CFDB" stroke-width="1.6"/>' + text(746, 386, 'Ends the test', B) + text(746, 430, 'A red light that the driver passes'), KP({ on: 2, wait: '@ends' })) + tag(952, 520, '“Was that good?”', { on: 4, now: ['4@ask', '4@good'], wait: '@ask' }) + w.no(1094, 520, { on: 4, wait: '@good' });
     return { s: s };
   };
   // step 4: two bad drivers

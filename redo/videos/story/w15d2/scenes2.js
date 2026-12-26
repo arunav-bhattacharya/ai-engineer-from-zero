@@ -43,9 +43,9 @@
 
   // step 12: before and after, as cells
   S[12] = function () {
-    var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@do'], a: [2, '@yes'] }, { now: ['3@four'], q: [3, '@are'], a: [4, '@wrong'] }]), col = function (a, b) { return Array.from({ length: 36 }, function (q, i) { return i < a ? 'mint' : i < a + b ? 'clay' : 'sand'; }); }, A = k.cells36('a12', PX + 40, 188, col(7, 15), 35), Z = k.cells36('z12', PX + 40, 410, col(9, 27), 35), num12 = function (y, L0) { return L0.map(function (q, i) { return part('<rect x="' + (PX + 22 + i * 196) + '" y="' + (y - 17) + '" width="20" height="20" rx="6" fill="' + ['#8CCBA5', '#C9604A', '#DCC898'][i] + '"/>' + text(PX + 52 + i * 196, y, q[0], B), KP({ on: q[1], now: q[3] ? [q[1] + q[2]] : [], wait: q[2] })); }).join(''); };
-    s += w.paper(PX, 106, PW, 204, 'Before', '#8793AC', { on: 1, now: [], wait: 0 }) + num12(303, [['7 right', 1, '@twelve'], ['15 wrong', 1, '@twelve'], ['14 stopped', 1, '@twelve']]);
-    s += w.paper(PX, 328, PW, 204, 'With the harness', NAVY, { on: 2, now: [], wait: 0 }) + num12(525, [['9 right', 3, '@nine', 1], ['27 wrong', 4, '@twenty', 1], ['0 stopped', 2, '@zero', 1]]);
+    var s = list([DONE, DONE, { now: ['1@three'], q: [1, '@do'], a: [2, '@yes'] }, { now: ['3@four'], q: [3, '@are'], a: [4, '@wrong'] }]), col = function (a, b) { return Array.from({ length: 36 }, function (q, i) { return i < a ? 'mint' : i < a + b ? 'clay' : 'sand'; }); }, A = k.cells36('a12', PX + 40, 188, col(7, 15), 35), Z = k.cells36('z12', PX + 40, 406, col(9, 27), 35), num12 = function (y, L0) { return L0.map(function (q, i) { return part('<rect x="' + (PX + 22 + i * 196) + '" y="' + (y - 17) + '" width="20" height="20" rx="6" fill="' + ['#8CCBA5', '#C9604A', '#DCC898'][i] + '"/>' + text(PX + 52 + i * 196, y, q[0], B), KP({ on: q[1], now: q[3] ? [q[1] + q[2]] : [], wait: q[2] })); }).join(''); };
+    s += w.paper(PX, 106, PW, 210, 'Before', '#8793AC', { on: 1, now: [], wait: 0 }) + num12(301, [['7 right', 1, '@twelve'], ['15 wrong', 1, '@twelve'], ['14 stopped', 1, '@twelve']]);
+    s += w.paper(PX, 324, PW, 212, 'With the harness', NAVY, { on: 2, now: [], wait: 0 }) + num12(520, [['9 right', 3, '@nine', 1], ['27 wrong', 4, '@twenty', 1], ['0 stopped', 2, '@zero', 1]]);
     s += w.card(PX, 548, PW, ['Not for customers yet', 'Both numbers go into the pull request'], { on: 6, now: ['6@customers', '6@numbers'], wait: '@customers' }, BAD) + w.note(LX, 582, 'Real runs: 12 cases, 3 times each', { on: 1, wait: '@cases' });
     s += v.scene(A.html + Z.html, { on: 0 }, 'q12c', d.CAM);
     var idx = Array.from({ length: 36 }, function (q, i) { return i; }), up = function (F, m) { return function (i) { return Object.assign(F.at(i), m); }; };
@@ -95,7 +95,7 @@
   // step 16: both sides of the board
   S[16] = function () {
     var P = { x: 636, y: 222, rx: -9, ry: -22, s: .74 }, F = d.board('m16', P, [['mint', d.big('36 of 36', 'runs end', '#17402B')]], [['clay', d.big('27 of 36', 'wrong answers', '#fff')]]), s = '';
-    s += w.card(85, 122, 330, ['Around the loop', 'Limits, failed, repeats, state'], { on: 2, now: ['2@limits', '2@state'], wait: '@harness' }, NAVY) + w.card(85, 236, 330, ['After a crash', 'Only the open call is lost'], { on: 3, now: ['3@crash'], wait: '@crash' }, GREEN);
+    s += w.card(85, 122, 342, ['Around the loop', 'Limits, failed, repeats, state'], { on: 2, now: ['2@limits', '2@state'], wait: '@harness' }, NAVY) + w.card(85, 236, 342, ['After a crash', 'Only the open call is lost'], { on: 3, now: ['3@crash'], wait: '@crash' }, GREEN);
     s += w.card(872, 122, 312, ['Read both sides', 'Runs that end, right runs'], { on: 4, now: ['4@sides', '4@right'], wait: '@sides' }, BAD);
     s += w.who('Mia', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
     [['1', 'Start the harness', 'with one case', 5, '@start'], ['2', 'End the program', 'in the third call', 5, '@end'], ['3', 'Resume it', 'find the two calls', 6, '@resume']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });

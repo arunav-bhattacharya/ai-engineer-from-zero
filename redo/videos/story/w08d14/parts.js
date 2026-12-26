@@ -16,8 +16,8 @@
   var A = { x: 348, y: 420, f: 1.17 }, at = function (u, v, z, g) { g = g || A; var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
   var ST = { baker: -114, deco: -50, helper: 14, packer: 78 }, TV = -14, PV = 13;
   var WHO = {
-    baker: { cap: 1, pose: 'type', top: '#8DA3C4', topD: '#6E86AB', skin: '#A97C5F', skinD: '#946A50', hair: '#2B2523' },
-    helper: { pose: 'carry', slip: 1, paper: '#2C4273', top: '#93AB90', topD: '#748D72', hair: '#A8663C', apron: '#F4EFE6' },
+    baker: { who: 'work', nr: 1, cap: 1, pose: 'type', top: '#8DA3C4', topD: '#6E86AB', skin: '#A97C5F', skinD: '#946A50', hair: '#2B2523' },
+    helper: { who: 'work2', nr: 1, pose: 'carry', slip: 1, paper: '#2C4273', top: '#93AB90', topD: '#748D72', hair: '#A8663C', apron: '#F4EFE6' },
     deco: { pose: 'type', top: '#A394B8', topD: '#84749B', hair: '#2F2624', long: 1 },
     packer: { pose: 'type', top: '#5E9698', topD: '#47787B', skin: '#8A5F47', skinD: '#744D38', hair: '#241D1B' }
   }, OWNER = { top: '#A06353', topD: '#865041', hair: '#E4E0D8', beard: 1, pants: '#4A4F5E', pantsD: '#3A3F4D' };

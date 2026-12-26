@@ -1,33 +1,32 @@
-/* Step 1, the opening, in the studio look: a customer asks about a late fee. The answer comes from six blocks on one board, and one block is wrong. All six run again; then only three of them */
+/* Step 1, the opening in three parts: a customer at the bus stop, the phone with an old rule, and behind the scene the six steps of the answer as a graph. One step used an old page. After the repair, the code runs all six again.
+   At the title, only the three steps that the fault can reach run again, and the other three keep their result. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, G = k.g6;
-  var CUSTOMER = { pose: 'phone', top: '#7C8FB5', topD: '#64779C', hair: '#6B4A32', beard: 1, skin: '#E3B594', skinD: '#CC9A78', pants: '#39435C', pantsD: '#2D364C' }, HERE = { x: 176, y: 1000, z: 9.4 };
-  var A = { x: [-255, -80, 105, 270], y: 0, d: 92, w: 124, h: 66, fs: 25, dep: 60, rx: 0, ry: 0, r: 14 }, F = function (n) { var p = G.at(n, A); p.z = 40; return p; };
-  var RAIL = G.EDGE.map(function (e, i) { var a = G.at(e[0], A), b = G.at(e[1], A), dx = b.x - a.x, dy = b.y - a.y; return { id: 'g1r' + i, w: Math.round(Math.hypot(dx, dy)), p: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: 6, rz: Math.atan2(dy, dx) * 180 / Math.PI } }; });
-  var P0 = { x: 886, y: 420, z: -260, ry: -44, rx: -30 }, P1 = { x: 886, y: 410, z: -70, ry: -18, rx: -24, s: .94 }, CS = ['base', 'bad', 'run', 'ok'];
-  function set(st) { G.N.forEach(function (n) { CS.forEach(function (c) { t.move('g1' + n + c, false, [[0, st[n] === c ? F(n) : G.GONE]]); }); }); RAIL.forEach(function (r) { t.move(r.id, false, [[0, r.p]]); }); t.move('g1b', false, [[0, { x: 8, y: 0, z: -26 }]]); }
-  function hop(n, c, a) { var p = F(n); t.move('g1' + n + c, true, [[0, p], [a, p, t.OUT], [a + 240, Object.assign({}, p, { z: p.z + 46, y: p.y - 14 }), t.IO], [a + 640, p]]); }
-  function turn(n, from, to, a) { var p = F(n), way = [[0, p], [a, p, t.OUT], [a + 240, Object.assign({}, p, { z: p.z + 46, y: p.y - 14 }), t.IO], [a + 660, p]]; t.move('g1' + n + from, true, way); t.tint('g1' + n + from, 'g1' + n + to, way, a + 100, 240); }
-  var BAD = Object.assign(G.all('base'), { yes: 'bad' }), FIX = { plan: 'ok', yes: 'run', no: 'ok', fee: 'ok', memo: 'run', check: 'run' };
+  var k = KIT, S = k.S, t = k.studio, NAME = { plan: 'Plan', yes: 'Source 1', no: 'Source 2', fee: 'Fees', memo: 'Memo', check: 'Check' }, ORD = ['plan', 'yes', 'no', 'fee', 'memo', 'check'], RUN = ['yes', 'memo', 'check'], sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, H = 66, ST = 96, bw = (w - 28) / 3, cx = x + w / 2, u = y + 4 * ST;
+    var at = function (n) { return n === 'plan' ? [x, y, w] : n === 'memo' ? [x, y + 2 * ST, w] : n === 'check' ? [x, y + 3 * ST, w] : [x + { yes: 0, no: 1, fee: 2 }[n] * (bw + 14), y + ST, bw]; };
+    var bus = function (v) { return 'M' + cx + ' ' + v + 'v30M' + (x + bw / 2) + ' ' + (v + 15) + 'H' + (x + w - bw / 2) + 'M' + (x + bw / 2) + ' ' + (v + 15) + 'v15M' + (x + w - bw / 2) + ' ' + (v + 15) + 'v15'; }, bus2 = 'M' + (x + bw / 2) + ' ' + (y + ST + H) + 'v15M' + cx + ' ' + (y + ST + H) + 'v30M' + (x + w - bw / 2) + ' ' + (y + ST + H) + 'v15M' + (x + bw / 2) + ' ' + (y + ST + H + 15) + 'H' + (x + w - bw / 2);
+    var num = function (id, n, c) { return T.g(id, T.row(x + w - 66, u, 104, n, 56, { b: 2, w: 46, al: 'right', c: c })); };
+    return T.top('h1', '6', 'steps made this answer') + T.top('h2', '6', 'steps run again', T.CLAY) + T.top('h3', '3', 'steps run again')
+      + T.svg('<path d="' + bus(y + H) + bus2 + 'M' + cx + ' ' + (y + 2 * ST + H) + 'v30" stroke="' + T.BLUE + '" stroke-width="3.5" fill="none"/>')
+      + ORD.map(function (n) { var a = at(n), lay = function (c, f) { return T.bar(c + n, a[0], a[1], a[2], H, '', { fill: f }); }; return T.g('s' + n, lay('w', '#F3F6FB') + lay('r', '#C6D9F6') + (n === 'yes' ? lay('b', '#F6D5CB') : '') + (RUN.indexOf(n) < 0 ? lay('g', '#CFE8DF') : '') + T.g('t' + n, T.row(a[0], a[1], H, NAME[n], 25, { b: 1, w: a[2], al: 'center' })) + (n === 'yes' ? T.g('old', T.row(a[0], a[1], H, 'Old page', 25, { b: 1, w: a[2], al: 'center', c: T.CLAY })) : ''), a[0] + a[2] / 2, a[1] + H / 2); }).join('')
+      + T.bar('p0', x, u, w, 104, '', { fill: '#F3F6FB' }) + T.bar('p1', x, u, w, 104, '', { fill: '#F6D5CB' }) + T.bar('p2', x, u, w, 104, '', { fill: '#CFE8DF' }) + T.row(x + 22, u, 104, 'Steps that you pay for again', 22.5) + [0, 1, 2, 3, 4, 5, 6].map(function (n) { return num('n' + n, n, n ? T.CLAY : 0); }).join('') + num('nn', 3);
+  };
+  sc = k.scr({ id: 'g1', pair: 'cu4-bus', clean: 1, tag: 'Customer', app: 'Bill app', sad: [2, '@old'], three: [3, '@app'], off: [5, '@graph'], panel: panel,
+    chat: [{ me: ['I pay one day', 'late. Is there', 'a late fee?'], on: [1, '@do'] }, { from: 'Bill app', it: ['Yes, $5.'], think: [2, '@app'], on: [2, '@five'] }, { bad: 'An old rule', on: [2, '@old'] }, { ok: 'Now: 3 days free', on: [2, '@three'] }] });
+  var NO = { o: 0 }, ON = { o: 1 };
+  ORD.forEach(function (n, i) {
+    var hop = [4, '@runs', { s: 1.05 }, 160, -i * 230], fix = n === 'yes' ? 0 : RUN.indexOf(n), again = fix < 0 ? [] : [[5, '@again', { s: 1.05 }, 180, -fix * 420], [5, '@again', { s: 1 }, 220]];
+    sc.play('s' + n, { in: 1 }, [[3, '@six', {}, 280, 500 - i * 110], hop, [4, '@runs', { s: 1 }, 200]].concat(again));
+    // blue = this step runs again, green = its result stays
+    sc.fade('r' + n, 0, [[4, '@runs', 1, 220, -i * 230], [5, '@again', RUN.indexOf(n) < 0 ? 0 : 1, 260, 300]]); if (RUN.indexOf(n) < 0) sc.fade('g' + n, 0, [[5, '@again', 1, 300, 500]]);
+  });
+  sc.fade('byes', 0, [[3, '@one', 1], [4, '@repair', 0]]);
+  sc.play('tyes', {}, [[3, '@one', NO, 140], [4, '@repair', ON, 260, -160]]); sc.play('old', NO, [[3, '@one', ON, 260, -160], [4, '@repair', NO, 140]]);
+  for (var i = 0; i < 7; i++) sc.play('n' + i, i ? NO : {}, (i ? [[4, '@runs', ON, 10, -(i - 1) * 230]] : []).concat([i < 6 ? [4, '@runs', NO, 10, -i * 230] : [5, '@again', NO, 140, 300]]));
+  sc.play('nn', NO, [[5, '@again', ON, 260, 140]]); sc.fade('p1', 0, [[4, '@pay', 1], [5, '@again', 0, 260, 300]]); sc.fade('p2', 0, [[5, '@again', 1, 300, 300]]);
+  sc.play('h1', {}, [[4, '@runs', NO, 140]]); sc.play('h2', NO, [[4, '@runs', ON, 280, -160], [5, '@again', NO, 140, 300]]); sc.play('h3', NO, [[5, '@again', ON, 280, 140]]);
   S[1] = function () {
-    var s = t.light();
-    s += t.person('p1p', CUSTOMER, { on: 0, off: 5 }, HERE) + t.person('p1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 2, off: 5, wait: '@old' }, HERE) + t.tag(92, 604, 'Customer', '', { on: 1, off: 5, wait: '@customer' });
-    s += t.scene('<div class="a d3" id="g1g" style="left:0;top:0;width:0;height:0">' + t.solid('g1b', '', 690, 296, 'slate', { d: 22, r: 34 }) + RAIL.map(function (r) { return t.solid(r.id, '', r.w, 12, 'slate', { d: 10, r: 5 }); }).join('') + G.html('g1', A, CS) + '</div>', { on: 0 }, 'g1m');
-    s += t.says(296, 40, ['Do I pay a fee,', 'one day late?'], { on: 1, off: 5, wait: '@late#2' }, { size: 28, tail: 34 });
-    s += t.sheet(330, 172, 250, 132, 'Bill app', { on: 2, off: 5, wait: '@says' }) + t.words(361, 256, 30, ['Yes, $5'], { on: 2, off: 5, wait: '@yes' });
-    s += t.tag(640, 112, 'Today', '3 days are free', { on: 2, off: 5, wait: '@today' }) + t.stamp(800, 590, 'You pay 6 times', { on: 4, off: 5, wait: '@pay' }, -4) + t.note(760, 620, 'Six steps, one old page', { on: 3, off: 4, wait: '@only' });
-    s += t.name(84, 86, ['Graph', 'repair'], ['Run again only', 'what the fault can reach'], { on: 5, wait: '@graph' }, '@again', 116);
-    s += t.promise(92, 478, [['Find the steps', '@find'], ['Keep the good ones', '@keep'], ['When an old check counts', '@old']], 6);
-    function rest(P, st) { t.move('g1g', false, [[0, P]]); set(st); }
-    var B = G.all('base');
-    return { s: s, bare: 1, go: {
-      0: function () { rest(P0, B); },
-      1: function (mv) { rest(P1, B); t.move('g1g', mv, [[0, P0, t.OUT], [1600, P1]]); if (mv) ['p1p', 'p1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { rest(P1, B); },
-      3: function (mv) { rest(P1, BAD); if (!mv) return; var a = L(3, '@six', 0); ['plan', 'no', 'fee', 'memo', 'check'].forEach(function (n, i) { hop(n, 'base', a + i * 110); }); turn('yes', 'base', 'bad', Math.max(a + 700, L(3, '@one', 0))); },
-      4: function (mv) { rest(P1, G.all('run')); if (!mv) return; var a = L(4, '@runs', 0); G.N.forEach(function (n, i) { turn(n, BAD[n], 'run', a + i * 170); }); },
-      5: function (mv) { rest(P1, FIX); if (!mv) return; var a = L(5, '@again', 0); ['plan', 'no', 'fee'].forEach(function (n, i) { turn(n, 'run', 'ok', Math.max(300, a - 900) + i * 130); }); ['yes', 'memo', 'check'].forEach(function (n, i) { hop(n, 'run', a + 300 + i * 420); }); },
-      6: function () { rest(P1, FIX); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Graph', 'repair'], ['Run again only', 'what the fault can reach'], { on: 5, wait: '@graph+300' }, '@again', 104) + t.promise(92, 462, [['Find the steps', '@find'], ['Keep the good ones', '@keep'], ['When an old check counts', '@old']], 6) };
   };
 })();
