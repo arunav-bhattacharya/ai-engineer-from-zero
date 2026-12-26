@@ -45,7 +45,7 @@
       links: [MW, ['pi', 'in', 'hub', 'end'], ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -42]] }, label: 'Zoe pins the project first on her profile. Her resume line has one number from her own runs, 87 to 91 percent. Her post also shows what broke and how she fixed it.',
       beats: [
         { hi: 'near', hot: 'mw pn', note: { near: ['pinned first', 'violet'] }, go: [['mw', 'req'], ['pn', 'msg', 1000]] },
-        { hi: 'low', hot: 'pi pn nl', set: { low: { rows: [r('X', 'ok'), r('Y', 'ok'), r('Z', 'ok')] } }, note: { low: ['87% to 91%', 'mint'] }, go: [['pi', 'msg'], ['pn', 'msg', 1000], ['nl', 'msg', 2000]] },
+        { hi: 'low', hot: 'pi pn nl', set: { low: { rows: [r('X', 'ok'), r('Y', 'ok'), r('Z', 'ok')] } }, note: { low: ['one number', 'mint'] }, go: [['pi', 'msg'], ['pn', 'msg', 1000], ['nl', 'msg', 2000]] },
         { hi: 'far', hot: 'nf', note: { far: ['what broke', 'violet'] }, go: [['nf', 'mine']] }] },
     { t: 'Look back, then go on', obj: { who: ZOE, hub: ['Helper v1.0.0', 'container'], in: ['Questions', 'form', { rows: [r('1'), r('2'), r('3'), r('4')] }], near: ['Harness', 'tool'], far: ['Long cases', 'docs'], low: ['Interviews', 'mic'] },
       links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'Zoe answers eight questions out loud. The first version of the helper is out. Next come a harness and long cases for the same helper, and then the interviews.',

@@ -1,8 +1,8 @@
 /* w09d13: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w09d13 · Do instructions and skills help a coding agent? The stage is the map of the page. Five steps, with the names and the order
-   of the five parts (content/w09d13.tour.json). A star: the coding agent in the middle (in step 4 the report), and four places
+/* w09d13 · Do instructions and skills help a coding agent? The stage is the map of the page. Eight steps, with the names and the order
+   of the eight parts (content/w09d13.tour.json). A star: the coding agent in the middle (in step 5 the report), and four places
    around it: `tl` (the house rules), `bl` (the skill), `tr` (Victor) and `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -18,43 +18,54 @@
   var AGENT = ['Coding agent', 'app'], RULES = ['House rules', 'docs'], SKILL = ['Money skill', 'docs'];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var RA = ['ra', 'tl', 'hub'], SA = ['sa', 'bl', 'hub'], VA = ['va', 'tr', 'hub', 'both'], AO = ['ao', 'hub', 'br'];
+  var TESTS = function (rows) { return ['Hidden tests', 'form', { rows: rows }]; }, FOUR = [r('none'), r('rules'), r('skill'), r('both')], OKS = [r('', 'ok'), r('', 'ok'), r('', 'bad'), r('', 'ok')];
   var STEP = [
-    { t: 'One good afternoon', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['Six tasks', 'form', { rows: [{}, {}, {}, {}] }] }, links: [RA, SA, VA, AO],
-      label: 'Victor gives a coding agent two new files, the house rules and a money skill. The agent fixes all six tasks one time. Victor says that the skill works, but two files changed.',
+    { t: 'The wrong file gets the praise', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['Six tasks', 'form', { rows: [{}, {}, {}, {}] }] }, links: [RA, SA, VA, AO],
+      label: 'Victor gives a coding agent two new files on one day, the house rules and a money skill. The agent solves all six tasks one time. Victor praises the house rules, and nobody can check it.',
       beats: [
         { hi: 'tl bl', hot: 'ra sa', note: { tl: ['new', 'violet'], bl: ['new', 'violet'] }, go: [['ra', 'mine'], ['sa', 'mine']] },
-        { hi: 'br', hot: 'ao', set: { br: { rows: [r('fixed', 'ok'), r('fixed', 'ok'), r('fixed', 'ok'), r('fixed', 'ok')] } }, note: { br: ['all fixed, once', 'mint'] }, go: [['ao', 'back']] },
-        { hi: 'tr', hot: 'va', ask: 'The skill works!', go: [['va', 'req', 0, 1]] },
-        { hi: 'tl bl', hot: 'ra sa', note: { hub: ['which one helped?', 'danger'] }, go: [['ra', 'poison'], ['sa', 'poison']] }] },
-    { t: 'Four conditions, not two', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['Conditions', 'form', { rows: [{}, {}, {}, {}] }] }, links: [RA, SA, VA, AO],
-      label: 'Two switches, the house rules and the skill, give four conditions: none, instructions, skill and both. Each one runs six tasks three times, 72 trials in all.',
+        { hi: 'br', hot: 'ao', set: { br: { rows: [r('solved', 'ok'), r('solved', 'ok'), r('solved', 'ok'), r('solved', 'ok')] } }, note: { br: ['one time', 'mint'] }, go: [['ao', 'back']] },
+        { hi: 'tr', hot: 'va', ask: 'The house rules did it!', note: { hub: ['not tested', 'danger'] }, go: [['va', 'req', 0, 1]] }] },
+    { t: 'Two switches, four settings', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['Settings', 'form', { rows: [{}, {}, {}, {}] }] }, links: [RA, SA, VA, AO],
+      label: 'The house rules and the skill can each be on or off. This gives four settings: none, the rules, the skill, and both.',
       beats: [
         { hi: 'tl bl', hot: 'ra sa', note: { tl: ['on or off', 'violet'], bl: ['on or off', 'violet'] }, go: [['ra', 'mine'], ['sa', 'mine']] },
-        { hi: 'br', hot: 'ao', set: { br: { rows: [r('none', 'ok'), r('rules', 'ok'), r('skill', 'ok'), r('both', 'ok')] } }, note: { br: ['every mix', 'mint'] }, go: [['ao', 'msg']] },
-        { hi: 'hub', hot: 'ao', note: { hub: ['72 trials', 'violet'] }, go: [['ao', 'msg'], ['ao', 'msg', 350], ['ao', 'msg', 700]] },
-        { hi: 'br', hot: 'ao', set: { br: { rows: [r('none', 'ok'), r('rules', 'bad'), r('skill', 'bad'), r('both', 'ok')] } }, note: { br: ['only two of four', 'danger'], hub: ['which file helped?', 'danger'] }, go: [['ao', 'poison']] }] },
-    { t: 'Record what each trial loaded', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['Trial rows', 'ledger', { rows: 1 }] }, links: [RA, SA, VA, AO],
-      label: 'Each trial writes one row with the tool, its version, the condition and a hash of each loaded file. Victor edits the house rules, and the next row has a new hash. Then the result goes into the row.',
+        { hi: 'br', hot: 'ao', set: { br: { rows: [r('none', 'ok'), r('rules', 'ok'), r('skill', 'ok'), r('both', 'ok')] } }, note: { br: ['each mix', 'mint'] }, go: [['ao', 'msg']] }] },
+    { t: 'Tasks with a hidden test', obj: { hub: AGENT, tl: ['Six tasks', 'docs'], bl: SKILL, tr: VICTOR, br: TESTS([{}, {}, {}, {}]) }, links: [RA, SA, VA, AO],
+      label: 'Six small tasks go to the agent. It writes code and never sees the tests. The hidden tests decide if a trial is a success.',
       beats: [
-        { hi: 'br', hot: 'ao', note: { br: ['tool and version', 'violet'] }, go: [['ao', 'mine']] },
-        { hi: 'tl bl br', hot: 'ra sa ao', set: { br: { rows: 3 } }, note: { tl: ['hash 1', 'sand'], bl: ['hash 2', 'sand'], br: ['two hashes', 'violet'] }, go: [['ra', 'mine'], ['sa', 'mine'], ['ao', 'mine', 1000]] },
-        { hi: 'tl br', hot: 'ra ao', set: { br: { rows: 6 } }, note: { tl: ['edited: hash 3', 'danger'], br: ['a new hash', 'mint'] }, go: [['ra', 'poison'], ['ao', 'mine', 1000]] },
-        { hi: 'br', hot: 'ao', set: { br: { rows: 9 } }, note: { hub: ['success and cost', 'sand'], br: ['the result too', 'mint'] }, go: [['ao', 'back']] }] },
-    { t: 'Rates with their intervals', obj: { hub: ['Report', 'form', { rows: [r('none'), r('rules'), r('skill'), r('both')] }], tl: ['Rules only', 'docs'], bl: ['Skill only', 'docs'], tr: VICTOR, br: ['No files', 'app', { mat: 'slab' }] },
-      links: [RA, SA, VA, ['ao', 'br', 'hub']],
-      label: 'The skill alone passes 18 of 18 trials, and both files do too. No files pass 16 and the house rules alone pass 12. The two ranges overlap a lot, so the report says no clear difference.',
+        { hi: 'tl', hot: 'ra', note: { tl: ['from the project', 'violet'] }, go: [['ra', 'req']] },
+        { hi: 'hub', hot: '', note: { hub: ['writes code', 'sand'], br: ['it never sees them', 'danger'] } },
+        { hi: 'br', hot: 'ao', set: { br: { rows: OKS } }, note: { br: ['they decide', 'mint'] }, go: [['ao', 'back']] }] },
+    { t: 'Write down what you tested', obj: { hub: AGENT, tl: RULES, bl: SKILL, tr: VICTOR, br: ['The record', 'ledger', { rows: 1 }] }, links: [RA, SA, VA, AO],
+      label: 'Each trial writes one line with the model, the setting and a hash of each loaded file. When the text of a file changes, the hash changes too.',
       beats: [
-        { hi: 'bl', hot: 'sa', set: { hub: { rows: [r('none'), r('rules'), r('skill', 'ok'), r('both', 'ok')] } }, note: { bl: ['18 of 18', 'mint'], hub: ['both files: 18 of 18', 'mint'] }, go: [['sa', 'back']] },
-        { hi: 'tl br', hot: 'ra ao', note: { hub: null, tl: ['12 of 18', 'sand'], br: ['16 of 18', 'sand'] }, go: [['ra', 'msg'], ['ao', 'msg']] },
-        { hi: 'tl br', hot: 'ra ao', note: { tl: ['44% to 84%', 'violet'], br: ['67% to 97%', 'violet'] }, go: [['ra', 'mine'], ['ao', 'mine']] },
-        { hi: 'hub', hot: 'va', note: { hub: ['no clear difference', 'mint'] }, go: [['va', 'back', 0, 1]] }] },
-    { t: 'First rehearse, then spend', obj: { hub: ['Test script', 'app'], tl: ['Both files', 'docs'], bl: ['Table of odds', 'dice', { value: 5 }], tr: VICTOR, br: ['Budget', 'coins', { stacks: [6, 4] }] }, links: [RA, SA, VA, ['ao', 'br', 'hub']],
-      label: 'The rehearsal takes its odds from a table. A live run spends money, so Victor needs an approved budget. Without the approval and the tool command, the script refuses. The tasks, harness, checks and report stay the same.',
+        { hi: 'br', hot: 'ao', note: { br: ['one line', 'violet'] }, go: [['ao', 'mine']] },
+        { hi: 'tl bl br', hot: 'ra sa ao', set: { br: { rows: 4 } }, note: { tl: ['b3c3...', 'sand'], bl: ['37bc...', 'sand'], br: ['two codes', 'violet'] }, go: [['ra', 'mine'], ['sa', 'mine'], ['ao', 'mine', 1000]] },
+        { hi: 'bl br', hot: 'sa ao', set: { br: { rows: 8 } }, note: { bl: ['now a584...', 'danger'], br: ['a new code', 'mint'] }, go: [['sa', 'poison'], ['ao', 'mine', 1000]] }] },
+    { t: 'Read the numbers', obj: { hub: ['Report', 'form', { rows: FOUR }], tl: RULES, bl: SKILL, tr: VICTOR, br: ['The record', 'ledger', { rows: 9 }] }, links: [RA, SA, VA, ['ao', 'br', 'hub']],
+      label: 'With the skill, 24 of 36 trials succeed, and without it only 8. With the house rules it is 16, and without them 16. So the skill helps, and the house rules show no clear difference.',
       beats: [
-        { hi: 'bl', hot: 'sa', note: { bl: ['no real tool', 'sand'] }, go: [['sa', 'msg']] },
+        { hi: 'bl', hot: 'ao sa', note: { bl: ['24 against 8', 'mint'] }, go: [['ao', 'mine'], ['sa', 'back', 1000]] },
+        { hi: 'tl', hot: 'ao ra', note: { tl: ['16 against 16', 'sand'] }, go: [['ao', 'mine'], ['ra', 'msg', 1000]] },
+        { hi: 'hub', hot: 'va', set: { hub: { rows: [r('rules'), r('skill', 'ok')] } }, note: { hub: ['the skill helps', 'mint'] }, go: [['va', 'back', 0, 1]] }] },
+    { t: 'Read the wrong answers', obj: { hub: AGENT, tl: ['Failed answers', 'docs'], bl: SKILL, tr: VICTOR, br: ['The record', 'ledger', { rows: 9 }] }, links: [['ra', 'hub', 'tl'], SA, VA, AO],
+      label: 'Victor opens the failed answers. One line of the skill is not clear, so he repairs it. After this change, the old numbers do not count any more.',
+      beats: [
+        { hi: 'tr tl', hot: 'va ra', note: { tl: ['why?', 'danger'] }, go: [['va', 'req', 0, 1], ['ra', 'poison', 1000]] },
+        { hi: 'bl', hot: 'sa', note: { bl: ['one line repaired', 'mint'] }, go: [['sa', 'mine']] },
+        { hi: 'br', hot: 'ao', set: { br: { rows: 0 } }, note: { br: ['start again', 'sand'] }, go: [['ao', 'mine']] }] },
+    { t: 'When the agent costs money', obj: { hub: ['Test script', 'app'], tl: ['The plan', 'docs'], bl: ['Small model', 'app', { mat: 'slab' }], tr: VICTOR, br: ['Budget', 'coins', { stacks: [6, 4] }] }, links: [RA, SA, VA, ['ao', 'br', 'hub']],
+      label: 'A paid agent needs an approved budget. Without the approval, the script does not start. A free run with a small model shows first that the plan works.',
+      beats: [
         { hi: 'tr br', hot: 'va', note: { br: ['approved?', 'violet'] }, go: [['va', 'req']] },
-        { hi: 'hub', hot: 'ao', note: { hub: ['refuses to start', 'danger'] }, go: [['ao', 'poison']] },
-        { hi: 'hub tl', hot: 'ra ao', note: { hub: ['the same test', 'mint'], br: ['approved', 'mint'], bl: null }, go: [['ao', 'back'], ['ra', 'mine']] }] }
+        { hi: 'hub', hot: 'ao', note: { hub: ['does not start', 'danger'] }, go: [['ao', 'poison']] },
+        { hi: 'bl tl', hot: 'sa ra', note: { bl: ['free', 'mint'], tl: ['it works', 'mint'] }, go: [['sa', 'msg'], ['ra', 'msg', 600]] }] },
+    { t: 'When you test again', obj: { hub: AGENT, tl: ['Another team', 'person', { role: 'engineer', cut: 'bob', hair: '#7C3F2A', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan' }], bl: SKILL, tr: VICTOR, br: ['The record', 'ledger', { rows: 9 }] }, links: [RA, SA, VA, AO],
+      label: 'Another team wants to copy the skill, so Victor shows the record. A new model comes, and the same test runs again.',
+      beats: [
+        { hi: 'tl br', hot: 'ra', note: { tl: ['wants the skill', 'violet'], br: ['the proof', 'mint'] }, go: [['ra', 'req']] },
+        { hi: 'hub', hot: 'sa ao', note: { hub: ['a new model', 'sand'], br: ['test again', 'sand'] }, go: [['sa', 'mine'], ['ao', 'back', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -100,6 +111,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d13"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 18.101, "beats": [{"t": 0.5, "d": 4.324, "text": "Victor adds two files to the repo: house rules, and a skill for money."}, {"t": 5.574, "d": 3.328, "text": "The next afternoon, the coding agent fixes every task."}, {"t": 9.652, "d": 2.924, "text": "So Victor writes in the chat that the skill works."}, {"t": 13.326, "d": 3.475, "text": "But two files changed, and the agent varies from run to run."}], "rule": ["warn", "The trap", "Two changes and one run cannot say which change helped."]}, {"dur": 21.487, "beats": [{"t": 0.5, "d": 4.117, "text": "The experiment has two switches: the instructions file, and the skill."}, {"t": 5.367, "d": 4.793, "text": "Four conditions cover every mix: none, instructions, skill, and both."}, {"t": 10.911, "d": 4.947, "text": "Each condition runs the six tasks three times, and that makes 72 trials."}, {"t": 16.608, "d": 3.579, "text": "A cheap test with only none and both cannot say which file helped."}], "rule": ["next", "Rule", "Two switches need four conditions to separate their effects."]}, {"dur": 19.977, "beats": [{"t": 0.5, "d": 4.474, "text": "Each trial writes one row with the tool, its version and the condition."}, {"t": 5.724, "d": 3.816, "text": "The row also keeps a short hash of each file that the trial loaded."}, {"t": 10.29, "d": 3.364, "text": "Victor edits the house rules, and the next row shows a new hash."}, {"t": 14.404, "d": 4.273, "text": "Then the row adds the result: success, turns, cost and time."}], "rule": ["next", "Rule", "A result that you cannot reproduce is a rumour. Record the manifest."]}, {"dur": 20.709, "beats": [{"t": 0.5, "d": 4.751, "text": "The skill alone passes 18 of 18 trials, and both files together do too."}, {"t": 6.001, "d": 5.335, "text": "With no files, 16 pass, and with the instructions file alone, only 12."}, {"t": 12.085, "d": 3.829, "text": "But the true rates of these two can lie in ranges that overlap a lot."}, {"t": 16.664, "d": 2.745, "text": "So the honest report says: no clear difference."}], "rule": ["insight", "Key idea", "Show the interval next to each rate. An overlap means no clear difference."]}, {"dur": 20.787, "beats": [{"t": 0.5, "d": 4.213, "text": "The rehearsal takes its odds from a table, so it says nothing about a real tool."}, {"t": 5.463, "d": 4.063, "text": "A live run spends money, so Victor needs a budget that the owner approves."}, {"t": 10.276, "d": 3.981, "text": "Without the approval and the tool command, the script refuses to start."}, {"t": 15.007, "d": 4.48, "text": "Then everything else stays the same: tasks, harness, checks and report."}], "rule": ["insight", "Key idea", "Rehearse for free, then spend on purpose."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d13"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 12.644, "beats": [{"t": 0.5, "d": 2.956, "text": "Two new files go to the coding agent on the same day."}, {"t": 4.206, "d": 3.092, "text": "The agent solves all six tasks, one time."}, {"t": 8.048, "d": 3.295, "text": "Victor praises the house rules, and nobody can check it."}], "rule": ["warn", "The trap", "Two changes and one good day cannot show which change helped."]}, {"dur": 9.447, "beats": [{"t": 0.5, "d": 3.437, "text": "The house rules can be on or off, and so can the skill."}, {"t": 4.687, "d": 3.46, "text": "The four settings hold each mix of the two files."}], "rule": ["next", "Rule", "Each new file doubles the settings. Test only what you want to compare."]}, {"dur": 12.29, "beats": [{"t": 0.5, "d": 2.935, "text": "Six small tasks from the project go to the agent."}, {"t": 4.185, "d": 3.252, "text": "The agent writes code, and it never sees the tests."}, {"t": 8.187, "d": 2.803, "text": "The hidden tests decide if a trial is a success."}], "rule": ["tip", "Tip", "Add one task that the file cannot help. It shows if the file does harm."]}, {"dur": 13.417, "beats": [{"t": 0.5, "d": 3.599, "text": "Each trial writes one line, with the model and the setting."}, {"t": 4.849, "d": 3.567, "text": "The line also holds a short code for each loaded file."}, {"t": 9.166, "d": 2.951, "text": "When the text of a file changes, the code changes too."}], "rule": ["next", "Rule", "Write each line at once. A long run can stop in the middle."]}, {"dur": 14.011, "beats": [{"t": 0.5, "d": 4.837, "text": "With the skill, 24 of 36 trials succeed, and without it only 8."}, {"t": 6.087, "d": 2.584, "text": "For the house rules, it is 16 against 16."}, {"t": 9.421, "d": 3.29, "text": "So the skill helps, and the house rules show no clear difference."}], "rule": ["insight", "Key idea", "Each trial counts for both files."]}, {"dur": 13.109, "beats": [{"t": 0.5, "d": 3.184, "text": "Victor opens the failed answers, and he looks for a reason."}, {"t": 4.434, "d": 3.474, "text": "One line of the skill is not clear, so he repairs it."}, {"t": 8.658, "d": 3.151, "text": "After this change, the old numbers do not count any more."}], "rule": ["tip", "Tip", "The failed answers show you which line to repair."]}, {"dur": 12.128, "beats": [{"t": 0.5, "d": 2.971, "text": "A paid agent needs a budget that somebody approves."}, {"t": 4.221, "d": 2.618, "text": "Without the approval, the script does not start."}, {"t": 7.589, "d": 3.239, "text": "A free run with a small model shows first that the plan works."}], "rule": ["next", "Rule", "Run three trials, and calculate the cost of all of them."]}, {"dur": 8.988, "beats": [{"t": 0.5, "d": 3.705, "text": "Another team wants to copy the file, so Victor shows the record."}, {"t": 4.955, "d": 2.733, "text": "A new model comes, and the same test runs again."}], "rule": ["insight", "Key idea", "The result no clear difference is worth writing down."]}]} };
   window.LESSON_STAGE = keep;
 })();
