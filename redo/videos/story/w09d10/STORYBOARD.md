@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong bill got the money |  | 39 s |
-| 2 | One question, four events |  | 30 s |
-| 3 | The posters with the old date |  | 26 s |
-| 4 | The ticket decides |  | 24 s |
-| 5 | Look at the result first |  | 30 s |
-| 6 | Five places on the way |  | 27 s |
-| 7 | One question becomes a test case |  | 29 s |
-| 8 | Seven small checks in code |  | 29 s |
-| 9 | Three failures, one cause |  | 28 s |
-| 10 | Do not repair the wrong agent |  | 30 s |
-| 11 | The repair in two layers |  | 30 s |
-| 12 | A gate on each change |  | 36 s |
-| 13 | Other faults of a team |  | 31 s |
-| 14 | How much testing do you need? |  | 28 s |
-| 15 | Dos and don’ts |  | 51 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The wrong bill got the money |  | 38 s |
+| 2 | One question, four events |  | 29 s |
+| 3 | The posters with the old date |  | 25 s |
+| 4 | The ticket decides |  | 23 s |
+| 5 | Look at the result first |  | 29 s |
+| 6 | Five places on the way |  | 26 s |
+| 7 | One question becomes a test case |  | 28 s |
+| 8 | Seven small checks in code |  | 28 s |
+| 9 | Three failures, one cause |  | 27 s |
+| 10 | Do not repair the wrong agent |  | 29 s |
+| 11 | The repair in two layers |  | 29 s |
+| 12 | A gate on each change |  | 35 s |
+| 13 | Other faults of a team |  | 30 s |
+| 14 | How much testing do you need? |  | 27 s |
+| 15 | Dos and don’ts |  | 49 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:18.
+Total: about 8:01.
 
 ### 1. The wrong bill got the money
 

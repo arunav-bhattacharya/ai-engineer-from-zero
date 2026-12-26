@@ -55,7 +55,10 @@
     bed: function (g, f, o) { var q = at(g, 6, -14); return k.solid(draw('WorkBed', q[0], q[1], g.f, f || {}), KP(o)); },
     can: function (g, w, o) { var q = at(g, 30, 24); return part(draw('PaintCan', q[0], q[1], g.f, { c: w.c }), KP(o)); },
     // the painter at the edge of the new paint
-    painter: function (g, w, p, o, who) { return t.crew(g, -62 + 124 * p - 7, 43, { job: 'paint', pose: 'raise', tool: 'roller', c: w.c, who: who }, o); },
+    // the roller is drawn here, from the hand up to the wall: the drawn people have nothing in the hand
+    painter: function (g, w, p, o, who) { var u = -62 + 124 * p - 7, q = at(g, u, 43), f = g.f, hx = q[0] + 15 * f, hy = q[1] - 50 * f, pt = function (a, b) { return (hx + a * f).toFixed(1) + ',' + (hy + b * f).toFixed(1); };
+      var roller = '<path d="M' + pt(-1, 6) + ' L' + pt(2, -13) + ' h' + 9 * f + ' v' + -6 * f + '" fill="none" stroke="#46536E" stroke-width="' + 1.9 * f + '" stroke-linecap="round" stroke-linejoin="round"/><rect x="' + (hx + 2 * f) + '" y="' + (hy - 25 * f) + '" width="' + 17 * f + '" height="' + 8 * f + '" rx="' + 3 * f + '" fill="' + w.c + '" stroke="#46536E" stroke-width="1.3"/>';
+      return k.solid(draw('Crew', q[0], q[1], f, { job: 'paint', pose: 'type', c: w.c, who: who }) + roller, o, halo(q[0], q[1], 24 * f, 11 * f)); },
     len: function (x, y, w, s, c, h) { h = h || 40; return '<rect x="' + x + '" y="' + (y - h / 2) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="6" fill="' + c + '"/>' + (s ? text(x + 14, y + 8.4, s) : ''); },
     PAINT2: { hair: '#2F2A2A', skin: '#8A5F47', skinD: '#744D38' }
   };

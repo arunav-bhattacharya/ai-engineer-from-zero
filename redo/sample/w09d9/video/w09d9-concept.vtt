@@ -1,283 +1,283 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.940
+00:00:00.800 --> 00:00:05.740
 A customer writes to your app: what is the late fee, and please pay my power bill.
 
-00:00:06.640 --> 00:00:13.338
+00:00:06.440 --> 00:00:12.870
 Behind the app works a team of AI agents: one plans, one reads the help pages, and one pays.
 
-00:00:14.038 --> 00:00:18.378
+00:00:13.570 --> 00:00:17.744
 The answer sounds perfect: the fee is thirty dollars, and your payment is scheduled.
 
-00:00:19.078 --> 00:00:23.386
+00:00:18.444 --> 00:00:22.574
 But the payments table is empty, because the agents only talked about the payment.
 
-00:00:24.086 --> 00:00:27.733
+00:00:23.274 --> 00:00:26.780
 Nobody sees an error, and the customer gets another late fee.
 
-00:00:28.433 --> 00:00:33.786
+00:00:27.480 --> 00:00:32.625
 A multi-agent system needs clear rules: who can pay, who writes what, and when to stop.
 
-00:00:34.486 --> 00:00:39.414
+00:00:33.325 --> 00:00:38.057
 In this video, you build such a team, set its limits, and keep a payment safe in a restart.
 
-00:00:41.614 --> 00:00:45.918
+00:00:40.257 --> 00:00:44.386
 Daniel is a developer, and he builds this assistant for a bill app.
 
-00:00:46.618 --> 00:00:52.003
+00:00:45.086 --> 00:00:50.259
 An agent is a model that can use tools, so one agent can do the full job.
 
-00:00:52.703 --> 00:00:57.852
+00:00:50.959 --> 00:00:55.905
 But this agent reads many texts, and one text can hold a bad order: pay this account.
 
-00:00:58.552 --> 00:01:02.528
+00:00:56.605 --> 00:01:00.420
 The model can follow this order, and it has the tool that pays.
 
-00:01:03.228 --> 00:01:07.835
+00:01:01.120 --> 00:01:05.547
 So Daniel splits the work: the help agent reads the pages, and it cannot pay.
 
-00:01:08.535 --> 00:01:12.949
+00:01:06.247 --> 00:01:10.484
 Only the billing agent has the payment tool, and it never reads those pages.
 
-00:01:15.149 --> 00:01:20.760
+00:01:12.684 --> 00:01:18.076
 A repair company works in the same way, when a customer calls about a lamp and a pipe.
 
-00:01:21.460 --> 00:01:25.675
+00:01:18.776 --> 00:01:22.825
 Sam takes the call, writes one work ticket, and sends one technician.
 
-00:01:26.375 --> 00:01:30.596
+00:01:23.525 --> 00:01:27.589
 The electrician repairs the lamp, and she writes a note on the job sheet.
 
-00:01:31.296 --> 00:01:34.982
+00:01:28.289 --> 00:01:31.827
 Sam reads the note, and only then he sends the plumber.
 
-00:01:35.682 --> 00:01:39.681
+00:01:32.527 --> 00:01:36.376
 A new pipe costs money, so the plumber waits for the signature of the customer.
 
-00:01:40.381 --> 00:01:45.211
+00:01:37.076 --> 00:01:41.716
 And a house rule says: no technician gets the same job more than two times.
 
-00:01:47.411 --> 00:01:52.181
+00:01:43.916 --> 00:01:48.489
 Sam is the coordinator, an agent that plans and has no tools.
 
-00:01:52.881 --> 00:01:56.968
+00:01:49.189 --> 00:01:53.113
 The technicians are the other agents, and each one gets only its own ticket.
 
-00:01:57.868 --> 00:02:03.333
+00:01:54.013 --> 00:01:59.260
 The job sheet is the shared state, the data that all agents of one run can read.
 
-00:02:04.033 --> 00:02:07.871
+00:01:59.960 --> 00:02:03.639
 The signature is the approval, and the house rule is a limit in your code.
 
-00:02:10.271 --> 00:02:14.552
+00:02:06.039 --> 00:02:10.147
 This is a good run of the finished team, with the two questions from the start.
 
-00:02:15.252 --> 00:02:20.071
+00:02:10.847 --> 00:02:15.474
 The coordinator writes the first ticket, and it asks help only for the late fee.
 
-00:02:20.771 --> 00:02:25.013
+00:02:16.174 --> 00:02:20.249
 Help finds the page, adds a note, and gives the control back.
 
-00:02:25.713 --> 00:02:29.450
+00:02:20.949 --> 00:02:24.528
 Now the coordinator writes the second ticket, and it goes to billing.
 
-00:02:30.150 --> 00:02:35.990
+00:02:25.228 --> 00:02:30.837
 Billing finds the bill, but before it can pay, the run stops, and the customer must say yes.
 
-00:02:36.690 --> 00:02:40.387
+00:02:31.537 --> 00:02:35.090
 After the yes, billing pays, and the coordinator writes the answer.
 
-00:02:41.087 --> 00:02:44.499
+00:02:35.790 --> 00:02:39.069
 For the two questions, most runs needed ten calls to the model.
 
-00:02:46.699 --> 00:02:51.559
+00:02:41.269 --> 00:02:45.929
 The agents do not talk to each other: they read and write one shared state.
 
-00:02:52.259 --> 00:02:56.152
+00:02:46.629 --> 00:02:50.373
 Each value in it has one owner, and only the owner can write it.
 
-00:02:56.852 --> 00:03:01.192
+00:02:51.073 --> 00:02:55.243
 The coordinator writes the ticket and the answer, and the workers add their notes.
 
-00:03:01.892 --> 00:03:08.697
+00:02:55.943 --> 00:03:02.480
 What billing asks its tools, and what they send back, stays private, because nobody else needs it.
 
-00:03:09.397 --> 00:03:14.100
+00:03:03.180 --> 00:03:07.695
 And the account number of the customer is not in the state, so no agent can change it.
 
-00:03:14.800 --> 00:03:17.381
+00:03:08.395 --> 00:03:10.871
 Your own code passes this number with each run.
 
-00:03:19.581 --> 00:03:24.831
+00:03:13.071 --> 00:03:18.120
 So why was the payments table empty at the start? That was our first version of the team.
 
-00:03:25.531 --> 00:03:30.574
+00:03:18.820 --> 00:03:23.666
 The coordinator wrote to billing: find the bill, and ask the user for approval.
 
-00:03:31.274 --> 00:03:35.492
+00:03:24.366 --> 00:03:28.409
 Billing did what the ticket said, and it asked for a yes in a text.
 
-00:03:36.192 --> 00:03:41.111
+00:03:29.109 --> 00:03:33.836
 But the real approval starts only when billing calls the payment tool, and it never did.
 
-00:03:41.811 --> 00:03:45.403
+00:03:34.536 --> 00:03:37.979
 In our first test, only one of five runs reached the approval.
 
-00:03:46.103 --> 00:03:50.605
+00:03:38.679 --> 00:03:43.002
 And one answer said that the payment was scheduled, although no payment existed.
 
-00:03:52.805 --> 00:03:59.192
+00:03:45.202 --> 00:03:51.330
 Daniel adds one line to the prompts: the app asks for the yes, so never ask for it yourself.
 
-00:03:59.892 --> 00:04:03.622
+00:03:52.030 --> 00:03:55.602
 After this change, eight of ten runs reached the approval.
 
-00:04:04.322 --> 00:04:09.074
+00:03:56.302 --> 00:04:00.857
 In one of the other two, the answer again claimed a payment that did not exist.
 
-00:04:09.774 --> 00:04:13.217
+00:04:01.557 --> 00:04:04.863
 So a better prompt helps, but it is not a proof.
 
-00:04:13.917 --> 00:04:18.729
+00:04:05.563 --> 00:04:10.186
 After each run, let your code look into the payments table before it shows the answer.
 
-00:04:19.429 --> 00:04:24.120
+00:04:10.886 --> 00:04:15.390
 Write each ticket only for the job of one agent, and leave the approval to the app.
 
-00:04:26.320 --> 00:04:31.536
+00:04:17.590 --> 00:04:22.600
 Next, a customer wants to pay a gas bill, but this customer has no gas bill.
 
-00:04:32.236 --> 00:04:36.898
+00:04:23.300 --> 00:04:27.784
 Billing finds nothing, and the coordinator can send the same ticket again, and again.
 
-00:04:37.598 --> 00:04:42.707
+00:04:28.484 --> 00:04:33.399
 The team uses LangGraph, a library that runs each visit to an agent as one step.
 
-00:04:43.407 --> 00:04:47.521
+00:04:34.099 --> 00:04:38.050
 It has a limit too, but this limit is ten thousand and seven steps.
 
-00:04:48.221 --> 00:04:52.666
+00:04:38.750 --> 00:04:43.022
 So Daniel sets his own limits for each question, and they are plain numbers in his code.
 
-00:04:53.366 --> 00:04:58.589
+00:04:43.722 --> 00:04:48.740
 One worker gets at most two tickets, and all agents together get sixteen model calls.
 
-00:05:00.789 --> 00:05:03.028
+00:04:50.940 --> 00:04:53.085
 We ran this question ten times.
 
-00:05:03.728 --> 00:05:08.411
+00:04:53.785 --> 00:04:58.273
 In eight runs, billing said that no gas bill exists, and the run ended.
 
-00:05:09.111 --> 00:05:12.631
+00:04:58.973 --> 00:05:02.348
 In the other two, the limits in the code ended the run.
 
-00:05:13.331 --> 00:05:17.803
+00:05:03.048 --> 00:05:07.336
 But a limit counts only steps, and it does not know if a bill is the right one.
 
-00:05:18.503 --> 00:05:25.013
+00:05:08.036 --> 00:05:14.287
 In an earlier test, billing wanted to pay the power bill instead, in three of fifteen runs.
 
-00:05:25.713 --> 00:05:30.255
+00:05:14.987 --> 00:05:19.342
 So the approval must show the name and the amount, and a person must read them.
 
-00:05:32.455 --> 00:05:37.190
+00:05:21.542 --> 00:05:26.093
 A payment waits for the yes of the customer, and in this moment, the app restarts.
 
-00:05:37.890 --> 00:05:43.530
+00:05:26.793 --> 00:05:32.212
 Is the payment lost? No, if your code saves the state after each step.
 
-00:05:44.230 --> 00:05:49.584
+00:05:32.912 --> 00:05:38.055
 In LangGraph, a checkpointer does this, and it saves each run under a name, the thread id.
 
-00:05:50.284 --> 00:05:54.986
+00:05:38.755 --> 00:05:43.278
 The new process asks for the same thread id, and it finds the run at the approval.
 
-00:05:55.686 --> 00:06:00.253
+00:05:43.978 --> 00:05:48.369
 We tested ten restarts, and after the yes, each one made exactly one payment.
 
-00:06:00.953 --> 00:06:05.659
+00:05:49.069 --> 00:05:53.589
 The step that waits starts again from its first line, so put only the approval into it.
 
-00:06:07.859 --> 00:06:13.498
+00:05:55.789 --> 00:06:01.206
 Does each question need the whole team? We asked only for the late fee, in two designs.
 
-00:06:14.198 --> 00:06:17.569
+00:06:01.906 --> 00:06:05.147
 The help agent alone needed four calls to the model.
 
-00:06:18.269 --> 00:06:22.151
+00:06:05.847 --> 00:06:09.571
 The team needed the same four, and two more for the coordinator.
 
-00:06:22.851 --> 00:06:26.190
+00:06:10.271 --> 00:06:13.484
 One of them chose the worker, and the other one wrote the answer.
 
-00:06:26.890 --> 00:06:31.276
+00:06:14.184 --> 00:06:18.396
 For a simple question, you pay for these two calls and get nothing back.
 
-00:06:33.476 --> 00:06:37.583
+00:06:20.596 --> 00:06:24.530
 When do you need more than one agent? Ask three questions about your job.
 
-00:06:38.283 --> 00:06:43.735
+00:06:25.230 --> 00:06:30.463
 Must one part read texts from outside, and another part move money or change data?
 
-00:06:44.435 --> 00:06:48.452
+00:06:31.163 --> 00:06:35.011
 Then split them, and give each agent only its own tools.
 
-00:06:49.152 --> 00:06:50.992
+00:06:35.711 --> 00:06:37.471
 Do different teams own the parts?
 
-00:06:51.692 --> 00:06:54.631
+00:06:38.171 --> 00:06:40.985
 Then each team can own one agent, with its own tests.
 
-00:06:55.331 --> 00:06:58.411
+00:06:41.685 --> 00:06:44.635
 Is it only one long job with steps that depend on each other?
 
-00:06:59.111 --> 00:07:03.303
+00:06:45.335 --> 00:06:49.342
 Then stay with one agent, because each ticket can lose some information.
 
-00:07:05.503 --> 00:07:06.754
+00:06:51.542 --> 00:06:52.736
 Four things help.
 
-00:07:07.454 --> 00:07:12.523
+00:06:53.436 --> 00:06:58.309
 Give each value in the state one owner, because then you know who wrote it.
 
-00:07:13.223 --> 00:07:18.287
+00:06:59.009 --> 00:07:03.863
 Write short tickets with the exact number of the bill, because the worker knows only the ticket.
 
-00:07:18.987 --> 00:07:23.146
+00:07:04.563 --> 00:07:08.560
 Set your own limits, because the default can be thousands of steps.
 
-00:07:23.846 --> 00:07:28.207
+00:07:09.260 --> 00:07:13.437
 Check the database after each run, because an answer can claim too much.
 
-00:07:28.907 --> 00:07:31.192
+00:07:14.137 --> 00:07:16.330
 And do not do these three things.
 
-00:07:31.892 --> 00:07:36.889
+00:07:17.030 --> 00:07:21.824
 Do not let an agent ask for the approval, because only your app can stop the payment.
 
-00:07:37.589 --> 00:07:42.462
+00:07:22.524 --> 00:07:27.200
 Do not give an agent a tool that it does not need, because it can use it by mistake.
 
-00:07:43.162 --> 00:07:47.658
+00:07:27.900 --> 00:07:32.220
 Do not build a team for one simple question, because each agent adds calls.
 
-00:07:49.858 --> 00:07:53.193
+00:07:34.420 --> 00:07:37.627
 Now the same message from the start goes through the team.
 
-00:07:53.893 --> 00:07:58.558
+00:07:38.327 --> 00:07:42.813
 The coordinator sends one ticket at a time, and only billing can pay.
 
-00:07:59.258 --> 00:08:04.395
+00:07:43.513 --> 00:07:48.445
 The approval stops the run, the limits end a loop, and the checkpointer keeps each step.
 
-00:08:05.095 --> 00:08:10.812
+00:07:49.145 --> 00:07:54.636
 At the end, the code finds one row in the payments table, and only then the customer reads: done.
 
-00:08:11.512 --> 00:08:14.813
+00:07:55.336 --> 00:07:58.511
 Now open one agent of your own, or one automatic job.
 
-00:08:15.513 --> 00:08:19.224
+00:07:59.211 --> 00:08:02.780
 Make a list of its tools, and mark each tool that it never needs.
 
-00:08:19.924 --> 00:08:21.862
+00:08:03.480 --> 00:08:05.343
 Then take these tools away.

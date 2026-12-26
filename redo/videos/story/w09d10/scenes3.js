@@ -1,4 +1,4 @@
-/* The 3D diagrams: step 6 (five places on the way), step 9 (three failures fall like dominoes), step 16 (the whole picture) */
+/* The 3D diagrams: step 6 (five places on the way), step 9 (three failures, one leads to the next), step 16 (the whole picture) */
 (function () {
   var k = KIT, S = k.S, t = k.w, w = k.work, v = k.studio, L = t.L, part = k.part, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, C = t.cols, OK = C.OK, BAD = C.BAD, SAND = C.SAND, CLAY = C.CLAY, CAM = [2600, '50% 40%'], GONE = { x: 0, y: 0, o: 0 };
   var up = function (id, mv, q, a) { v.move(id, mv, [[0, q], [a, q, v.IO], [a + 260, Object.assign({}, q, { y: q.y - 14, z: (q.z || 0) + 40 }), v.IO], [a + 640, q]]); }, tiny = function (P) { return Object.assign({}, P, { s: .001 }); };
@@ -15,14 +15,16 @@
     return { s: s, dy: 2, go: go };
   };
 
-  // step 9: the ticket falls against the tools, and the tools against the result
+  // step 9: the ticket turns red, then the tools, then the result
   S[9] = function () {
-    var s = '', N = ['Ticket', 'Tools', 'Result'], X = [250, 560, 870], Y = 248, ST = function (i) { return { x: X[i], y: Y, z: 0, rx: -10, ry: -26 }; }, FL = function (i) { return { x: X[i] + 74, y: Y + 34, z: 10, rx: -10, ry: -26, rz: 34 }; };
+    var s = '', N = ['Ticket', 'Tools', 'Result'], X = [250, 560, 870], Y = 248, ST = function (i) { return { x: X[i], y: Y, z: 0, rx: -10, ry: -26 }; }, FL = function (i) { return { x: X[i], y: Y, z: 10, rx: -10, ry: -26 }; };
     s += v.scene(v.shade('n9s', 980, 54, .12) + N.map(function (q, i) { return v.solid('n9a' + i, q, 170, 206, 'sky', { fs: 29, d: 44, r: 18 }) + v.solid('n9b' + i, q, 170, 206, 'clay', { fs: 29, d: 44, r: 18 }); }).join(''), { on: 0 }, 'n9cam', CAM);
-    s += w.txt(96, 118, 'The order of the work', { on: 1, now: ['2@order'], wait: 0 }, B) + [['1', 2, '@ticket'], ['2', 3, '@wrong'], ['3', 4, '@bill']].map(function (q, i) { return k.duo(96 + i * 368, 412, 352, ['The ticket lost PAY-0043', 'Billing searched for bills', 'The power bill was paid'][i], ['The cause', 'It follows', 'It follows'][i], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, i ? '#CDB88E' : CLAY, 0, { on: i ? 4 : 2, wait: i ? '@follow' : '@lost' }); }).join('');
+    s += w.txt(96, 118, 'The order of the work', { on: 1, now: ['2@order'], wait: 0 }, B) + [['1', 2, '@ticket'], ['2', 3, '@wrong'], ['3', 4, '@bill']].map(function (q, i) { return k.duo(96 + i * 368, 412, 352, ['The ticket lost PAY-0043', 'Billing searched for bills', 'The power bill was paid'][i], ['The cause', 'It follows', 'It follows'][i], { on: q[1], now: [q[1] + q[2]], wait: q[2] }, CLAY, 0, { on: i ? 4 : 2, wait: i ? '@follow' : '@lost' }); }).join('');
+    // one failure leads to the next one
+    s += w.ar('M352,256 H452', [464, 256], { on: 3, wait: '@billing' }, CLAY) + w.ar('M662,256 H762', [774, 256], { on: 4, wait: '@wrong' }, CLAY);
     s += w.block(96, 530, 720, 70, 'Go along the way, and repair the first place that fails', OK[0], OK[1], { on: 5, now: ['5@repair'], wait: '@along' }) + w.block(832, 530, 352, 70, 'Here: the coordinator', OK[0], OK[1], { on: 5, now: ['5@place'], wait: '@first' });
     function rest(n) { v.move('n9s', false, [[0, { x: 620, y: Y + 128, z: -200 }]]); N.forEach(function (q, i) { var f = n > i + 1; v.move('n9a' + i, false, [[0, f ? GONE : ST(i)]]); v.move('n9b' + i, false, [[0, f ? FL(i) : GONE]]); }); }
-    function fall(mv, i, a) { if (!mv) return; var z = ST(i), y = Object.assign({}, z, { x: z.x + 6, rz: 3 }); v.move('n9a' + i, true, [[0, z], [a, z, v.IO], [a + 200, y], [a + 201, tiny(y)]]); v.move('n9b' + i, true, [[0, tiny(y)], [a + 200, tiny(y)], [a + 201, y, v.IN], [a + 720, FL(i), v.OUT], [a + 830, Object.assign({}, FL(i), { rz: 31 }), v.IN], [a + 930, FL(i)]]); }
+    function fall(mv, i, a) { if (!mv) return; var z = ST(i), y = Object.assign({}, z, { y: z.y - 14, z: 40 }); v.move('n9a' + i, true, [[0, z], [a, z, v.IO], [a + 200, y], [a + 201, tiny(y)]]); v.move('n9b' + i, true, [[0, tiny(y)], [a + 200, tiny(y)], [a + 201, y, v.IN], [a + 720, FL(i), v.OUT], [a + 830, Object.assign({}, FL(i), { y: FL(i).y - 5 }), v.IN], [a + 930, FL(i)]]); }
     var go = {}; [0, 1, 5].forEach(function (n) { go[n] = function () { rest(n); }; });
     go[1] = function (mv) { rest(1); N.forEach(function (q, i) { up('n9a' + i, mv, ST(i), L(1, '@three') + i * 240); }); };
     go[2] = function (mv) { rest(2); fall(mv, 0, L(2, '@lost')); }; go[3] = function (mv) { rest(3); fall(mv, 1, L(3, '@wrong')); }; go[4] = function (mv) { rest(4); fall(mv, 2, L(4, '@wrong')); };

@@ -33,12 +33,21 @@
   // step 4: the board, the meeting, the cash box
   S[4] = function () {
     var X = 760, s = t.room(R, { on: 0 }) + t.thing(R, 'TicketBoard', 0, 0, 0, { on: 2, off: '3@finishes', now: ['2@board', '2@ticket'], wait: '@board' }, { m: 3 }) + t.thing(R, 'TicketBoard', 0, 0, 0, { on: 3, now: ['3@ticket'], wait: '@finishes' }, { m: 3, done: 1 }) + t.thing(R, 'HallClock', 0, 0, 0, { on: 5, now: ['5@clock'], wait: '@clock' }, { a: 200 });
-    s += t.who(R, 88, -46, SAM, { on: 0, now: ['1@sam', '6@sam'] }, { flip: 1 }) + t.who(R, -62, 22, t.H1, { on: 2, off: '4@second', now: ['2@helper', '3@helper'], wait: '@helper' }, {}) + t.who(R, -10, 22, t.H2, { on: 2, off: '4@second', now: ['3@next'], wait: '@helper' }, { flip: 1 });
+    s += '<g id="sam4">' + t.who(R, 88, -46, SAM, { on: 0, off: '6@opens', now: ['1@sam', '6@sam'] }, { flip: 1 }) + t.who(R, 88, -46, SAM, { on: 6, now: ['6@opens'], wait: '@opens' }, { flip: 1, pose: 'type' }) + '</g>' + t.who(R, -62, 22, t.H1, { on: 2, off: '3@gives', now: ['2@helper', '3@helper'], wait: '@helper' }, {}) + t.who(R, -62, 22, t.H1, { on: 3, off: '4@second', now: ['3@gives'], wait: '@gives' }, { pose: 'type' }) + t.who(R, -10, 22, t.H2, { on: 2, off: '4@second', now: ['3@next'], wait: '@helper' }, { flip: 1 });
+    // the result, a small sheet: from the first helper to the next one
+    var p1 = t.at(R, -44, 18, 50), p2 = t.at(R, -24, 16, 47);
+    s += '<g id="res4">' + part('<ellipse class="halo" cx="' + p2[0] + '" cy="' + p2[1] + '" rx="34" ry="19"/>' + draw('Sheet', p2[0], p2[1], R.f, { s: .4, f: '#DDEBDA', c: '#5E8B6A' }), KP({ on: 3, off: '4@second', now: ['3@gives'], wait: '@gives' })) + '</g>';
     s += t.thing(R, 'MeetTable', -28, -12, 0, { on: 4, now: ['4@meeting', '4@table', '6@helpers'], wait: '@second' }, { who: [t.H1, t.H2] }, 60) + t.who(R, 78, 26, t.LEAD, { on: 4, now: ['4@leader'], wait: '@leader' }, { flip: 1 });
+    s += w.tag('“You are next”', 590, 262, { on: 4, off: 5, now: ['4@speaks'], wait: '@speaks' });
     s += t.tag('Sam', 470, 610, { on: 0, now: ['1@sam', '6@sam'] });
     s += t.card(X, 112, 424, ['Way 1: a board', 'one ticket for each helper'], { on: 2, now: ['2@first'], wait: '@first' }, '#8DA3C4') + w.txt(X + 26, 240, 'The result goes to the next one', { on: 3, wait: '@result' }) + t.card(X, 276, 424, ['Way 2: a meeting', 'a leader and a clock'], { on: 4, now: ['4@second'], wait: '@second' }, '#84749B') + w.txt(X + 26, 404, 'The clock ends it, finished or not', { on: 5, wait: '@ends' });
-    s += t.obj('CashBox', X + 78, 530, 2.6, { on: 6, now: ['6@cash'], wait: '@cash' }, {}, 26) + t.card(X + 160, 452, 264, ['Helpers: a note', 'Sam: the cash box'], { on: 6, now: ['6@note'], wait: '@note' }, '#C48C7D');
-    return { s: s };
+    // both helpers write; Sam goes to the end of the table and opens the box
+    s += [[-60, '@write', 0], [-28, '@write', 250]].map(function (q) { var e = t.at(R, q[0], -14, 28.5); return part(t.pencil(e[0], e[1], 44, 14), KP({ on: 6, now: ['6@note'], wait: L(6, q[1], 0) + q[2] })); }).join('') + t.thing(R, 'CashBox', 10, -12, 28, { on: 6, now: ['6@opens'], wait: '@opens' }, { open: 1 }, 26);
+    s += t.card(X, 452, 424, ['Helpers: a note', 'Sam: the cash box'], { on: 6, now: ['6@note'], wait: '@note' }, '#C48C7D');
+    var d1 = [p1[0] - p2[0], p1[1] - p2[1]], e1 = t.at(R, 70, -34), e0 = t.at(R, 88, -46), d2 = [e1[0] - e0[0], e1[1] - e0[1]], E = 'ease-in-out', go = {}; [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function () { k.fly('sam4', false, [[0, [0, 0], 1]]); }; });
+    go[3] = function (mv) { k.fly('sam4', false, [[0, [0, 0], 1]]); var a = L(3, '@gives', 0) + 350; k.fly('res4', mv, [[0, d1, 1], [a, d1, 1, E], [a + 900, [0, 0], 1]]); };
+    go[6] = function (mv) { var a = L(6, '@sam', 0); k.fly('sam4', mv, [[0, [0, 0], 1], [a, [0, 0], 1, E], [a + 700, d2, 1]]); };
+    return { s: s, go: go };
   };
 
   // step 5: the pairs
@@ -60,7 +69,7 @@
   // step 7: the real run
   S[7] = function () {
     var s = '', X = 96, W = 1088;
-    s += w.term(X, 108, W, 254, 'Terminal', { on: 1, now: [], wait: 0 }) + w.cmd(X + 12, 182, W - 24, '$ uv run --project envs/crewai python -m w09.billpay_crew', { on: 1, now: ['1@ran'], wait: '@ran' }) + w.cmd(X + 12, 220, W - 24, 'billpay_find_bills("power")  -> BILL-1001, City Power, $84.20', { on: 2, now: ['2@tool'], wait: '@tool' });
+    s += w.term(X, 108, W, 254, 'Terminal', { on: 1, now: [], wait: 0 }) + w.cmd(X + 12, 182, W - 24, '$ uv run --project envs/crewai python -m billpay_crew', { on: 1, now: ['1@ran'], wait: '@ran' }) + w.cmd(X + 12, 220, W - 24, 'billpay_find_bills("power")  -> BILL-1001, City Power, $84.20', { on: 2, now: ['2@tool'], wait: '@tool' });
     s += w.cmd(X + 12, 258, W - 24, "proposal: {'bill_id': 'BILL-1001', 'amount_usd': 84.2, …}", { on: 3, now: ['3@proposed'], wait: '@proposed' }) + w.cmd(X + 12, 296, W - 24, 'model calls: 3', { on: 3, now: ['3@three'], wait: '@three' }) + w.cmd(X + 12, 334, W - 24, 'Pay $84.20 for BILL-1001? yes/no:', { on: 3, now: [], wait: '@calls' });
     s += w.note(X + W, 392, 'Real run of a small model, shortened', { on: 1, wait: '@ran' }, 'end') + w.txt(X, 440, 'Two decisions', { on: 4, wait: 0 }, B);
     s += d.duo(X, 466, 532, 'Memory', 'It makes more model calls', { on: 4, now: ['4@memory'], wait: '@memory' }, '#84749B', { c: 'k' }, { on: 4, wait: '@more' }) + d.duo(652, 466, 532, 'Usage data to the makers', 'CREWAI_DISABLE_TELEMETRY=true', { on: 5, now: ['5@data'], wait: '@data' }, '#8DA3C4', { c: 'k' }, { on: 5, wait: '@switch' });

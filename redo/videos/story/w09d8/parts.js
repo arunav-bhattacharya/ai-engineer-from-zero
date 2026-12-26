@@ -35,6 +35,8 @@
   var at = function (h, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [h.x + h.f * q[0], h.y + h.f * q[1]]; }, GRAD = { s: bold + ';fill:#4C7A57' }, BADT = { s: bold + ';fill:#8E4636' };
   k.h = {
     B: B, bold: bold, KP: KP, at: at, RED: RED, GOODT: GRAD, BADT: BADT,
+    // a pencil; (x, y): its tip, l: its length, a: 0 = it stands on the tip, more = it leans to the right
+    pencil: function (x, y, l, a) { var f = l / 60; return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + f + ')" stroke="#3B3328" stroke-width="1.2" stroke-linejoin="round"><path d="M0,0 L-5,-13 H5 Z" fill="#F1DFC4"/><path d="M-5,-13 V-50 H5 V-13 Z" fill="#E3B95B"/><path d="M1.600,-13.600 V-49.400 H4.400 V-13.600 Z" fill="#C99A3C" stroke="none"/><path d="M-5,-50 V-54 H5 V-50 Z" fill="#C5CCD8"/><path d="M-5,-54 V-58 Q-5,-61 -2,-61 H2 Q5,-61 5,-58 V-54 Z" fill="#CF8172"/><path d="M0,0 L-2,-5 H2 Z" fill="#2B2B2F" stroke="none"/></g>'; },
     // 3D: a room R = {x, y, f, n: name of the drawing, U, V, o}, a person and a thing in it (u, v on its floor, z above it)
     room: function (R, o) { return part(k.under(R.x, R.y, R.U, R.V, R.f) + draw(R.n, R.x, R.y, R.f, R.o || {}), KP(o)); },
     who: function (R, u, v, who, o, f) { var p = at(R, u, v); return k.solid(draw('Figure', p[0], p[1], R.f, Object.assign({}, who, f)), o, halo(p[0], p[1], 30 * R.f, 14 * R.f)); },

@@ -18,8 +18,11 @@
   // step 3: the parts fall into the box
   S[3] = function () {
     var P = { x: 384, y: 318, rx: -7, ry: 13 }, W = 576, F = { d: 46, r: 16, fs: 25 }, it = [['l', 'The loop', 'blue', 1, '@loop', -72], ['c', 'Keeps the chat', 'sky', 4, '@chat', -4], ['w', 'Waits for a person', 'violet', 4, '@stop', 64], ['s', 'Saves the work', 'mint', 5, '@saves', 132], ['r', 'Records each call', 'white', 5, '@records', 200]];
-    var d = k.d3({ id: 'k3', P: P, W: W, H: 440, g: { d: 90 }, title: 'Framework', cam: [2400, '30% 40%'], items: it.map(function (q) { return { k: q[0], t: q[1], w: 480, h: 56, c: q[2], f: F, x: 0, y: q[5] - 28, z: -12, up: 170, path: [[q[3] === 1 ? 3 : q[3], 'drop', L(q[3] === 1 ? 3 : q[3], q[3] === 1 ? '@loop' : q[4], 0), 720]].concat(q[3] === 1 ? [[6, 'hop', L(6, '@parts', 0)]] : []) }; }) });
-    var s = d.s;
+    var d = k.d3({ id: 'k3', P: P, W: W, H: 440, g: { d: 90 }, title: 'Framework', o: { on: 3 }, cam: [2400, '30% 40%'], items: it.map(function (q) { return { k: q[0], t: q[1], w: 480, h: 56, c: q[2], f: F, x: 0, y: q[5] - 28, z: -12, up: 170, path: [[q[3] === 1 ? 3 : q[3], 'drop', L(q[3] === 1 ? 3 : q[3], q[3] === 1 ? '@loop' : q[4], 0), 720]].concat(q[3] === 1 ? [[6, 'hop', L(6, '@parts', 0)]] : []) }; }) });
+    var s = d.s, bx = function (x, y, W, H, n, o, c) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="' + (H + 12) + '" rx="15"/><rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="12" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.8"/>' + k.text(x + W / 2, y + H / 2 + 9, n, { a: 'middle', s: w.bold }), w.KP(o)); };
+    // sentences 1 and 2: the loop itself, before the framework comes
+    s += bx(110, 270, 180, 90, 'Model', { on: 0, off: 3, now: ['1@model'] }, t.PLUM) + bx(480, 270, 180, 90, 'Your code', { on: 1, off: 3, now: ['1@code'], wait: '@tool' }, t.SKY);
+    s += w.ar('M200,262 C200,176 570,176 570,248', [570, 260], { on: 1, off: 3, now: ['1@asks'], wait: '@asks' }, NAVY, { a: 90 }) + t.mid(385, 182, 'asks for a tool', { on: 1, off: 3, wait: '@asks' }) + w.ar('M570,368 C570,454 200,454 200,382', [200, 370], { on: 1, off: 3, now: ['1@runs'], wait: '@runs' }, GREEN, { a: -90 }) + t.mid(385, 466, 'gives the result', { on: 1, off: 3, wait: '@runs' });
     s += t.duo(720, 116, 464, 'An agent = a model in a loop', 'It asks, and your code runs the tool', { on: 0, now: ['1@agent', '1@loop'] }, '#8DA3C4', 0, { on: 1, wait: '@asks' }) + t.duo(720, 222, 464, 'Your own loop', 'About 50 lines of code', { on: 2, now: ['2@yourself', '2@fifty'], wait: '@write' }, '#7FA487', 0, { on: 2, wait: '@fifty' });
     s += t.duo(720, 328, 464, 'A framework', 'The loop, and more parts around it', { on: 3, now: ['3@framework'], wait: 0 }, NAVY, 0, { on: 3, wait: '@more' }) + t.duo(720, 434, 464, 'Somebody else decided', 'How each part works', { on: 6, now: ['6@somebody'], wait: '@somebody' }, RED, 0, { on: 6, wait: '@work' });
     return { s: s, dy: 2, go: d.go };
@@ -27,11 +30,13 @@
 
   // step 4: the flat, one time. The lamp goes on and off, and its wire is in the wall
   S[4] = function () {
-    var s = h.flat({ lamp: '3@lamp', chair: '2@sit', table: '2@eat', wire: { on: 4, now: ['4@wires'], wait: '@wires' } });
-    s += h.fig('Max', h.A(-44, 28)[0], h.A(-44, 28)[1], 1.45, { on: 0, now: ['1@max', '4@max'] }, {});
+    var s = h.flat({ lamp: '3@lamp', chair: '2@sit', table: '2@eat' });
+    s += h.fig('Max', h.A(-44, 28)[0], h.A(-44, 28)[1], h.F, { on: 0, now: ['1@max'] }, {}) + h.evening(k.CAST.Max, { on: 3, off: '5@if', wait: '@evening' }, { on: 3, off: '5@if', wait: '@lamp' }) + h.wires({ on: 4, now: ['4@wires'], wait: '@wires' });
+    s += w.tag('Sit', 330, 366, { on: 2, off: 3, now: ['2@sit'], wait: '@sit' }) + w.tag('Eat', 330, 492, { on: 2, off: 3, now: ['2@eat'], wait: '@eat' }) + w.tag('Sleep', 560, 440, { on: 2, off: 3, now: ['2@sleep'], wait: '@sleep' });
+    s += part(k.draw('HomeHouse', 690, 622, 1.25, {}), w.KP({ on: 5, now: [], wait: '@builds' }));
     s += t.duo(790, 130, 394, 'A flat with furniture', 'He rents it', { on: 1, now: ['1@flat'], wait: '@flat' }, '#8DA3C4', 0, { on: 1, wait: '@rents' }) + t.duo(790, 236, 394, 'Ready on the first day', 'It saves weeks of work', { on: 2, now: ['2@day'], wait: '@day' }, '#7FA487', 0, { on: 2, wait: '@saves' });
     s += t.duo(790, 342, 394, 'The lamp goes on and off', 'The wire is in the wall. Where?', { on: 3, now: ['3@lamp', '4@wall'], wait: '@lamp' }, RED, 0, { on: 4, wait: '@wires' }) + t.duo(790, 448, 394, 'His own house', 'He knows each wire, after a year', { on: 5, now: ['5@house'], wait: '@builds' }, '#84749B', 0, { on: 5, wait: '@knows' });
-    return { s: s };
+    return { s: s, go: { 3: function (mv) { h.flicker(mv, k.when(3, '@lamp', 0)); }, 4: function (mv) { k.fly('lampL', mv, [[0, [0, 0], 1]]); }, 5: function (mv) { k.fly('lampL', mv, [[0, [0, 0], 1]]); } } };
   };
 
   // step 5: the parts get their real names

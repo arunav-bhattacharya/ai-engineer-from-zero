@@ -59,6 +59,7 @@
       [['1. The yes', { on: 2, now: ['2@approval'], wait: '@approval' }, B, 280], ['A pause', { on: 2, wait: '@approval+400' }], ['Say which actions need it', { on: 2, now: ['2@when'], wait: '@when' }, 0, 370]],
       [['2. The crash', { on: 3, now: ['3@crash'], wait: '@crash' }, B, 280], ['A copy after each step', { on: 4, now: ['4@save'], wait: '@save' }], ['Never pay two times', { on: 4, now: ['4@pay'], wait: '@pay' }, 0, 370]],
       [['3. The tests', { on: 5, now: ['5@tests'], wait: '@tests' }, B, 280], ['A record of each run', { on: 5, wait: '@tests+400' }], ['Ask your own questions', { on: 5, now: ['5@questions'], wait: '@questions' }, 0, 370]]], { on: 0 });
+    s += w.tag('None of them makes your agent safe', 640, 526, { on: 1, off: 2, now: ['1@none'], wait: '@none' });
     s += t.duo(X, 480, W, 'Keep these three parts in your own code', 'Then you can change the framework later', { on: 6, now: ['6@keep', '6@change'], wait: '@keep' }, '#7FA487', 0, { on: 6, wait: '@change' });
     return { s: s, dy: 12 };
   };

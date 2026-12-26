@@ -103,8 +103,15 @@
   t.shop = function (m, f) {
     var a = function (u, v) { return t.at(R, u, v); }, z = 1.72, w = a(-72, -14), p = a(-66, 28), c = a(22, 32), d = a(24, 8), o = a(26, -32); m = m || {}; f = f || {};
     return part(draw('CopyShop', R.x, R.y, R.f, {}), KP({ on: 0 })) + part(draw('ShopCopier', p[0], p[1], 1.5, {}), KP({ on: 0 }))
-      + part(k.halo(w[0], w[1], 36, 17) + draw('Figure', w[0], w[1], z * .82, WORKER), KP({ on: 0, now: m.w })) + part(k.halo(c[0], c[1], 36, 17) + draw('Figure', c[0], c[1], z * .82, CLERK), KP({ on: 0, now: m.c }))
+      + part(k.halo(w[0], w[1], 36, 17) + draw('Figure', w[0], w[1], z * .82, WORKER), KP({ on: 0, now: m.w })) + part(t.wall(), KP({ on: 0 })) + part(k.halo(c[0], c[1], 36, 17) + draw('Figure', c[0], c[1], z * .82, CLERK), KP({ on: 0, now: m.c }))
       + part(draw('ShopCounter', d[0], d[1], 1.6, {}), KP({ on: 0 })) + part(k.halo(o[0], o[1], 36, 17) + draw('Figure', o[0], o[1], z * .82, Object.assign({ back: 0, flip: 1 }, OL)), KP({ on: 0, now: m.o }));
+  };
+  // the wall between the counter and the worker: a low solid part and glass above it, so the viewer sees him
+  t.wall = function () {
+    var P = PRO, V0 = -42, V1 = 61, H = 74, q = function (v, z) { var p = P.Q(0, 0, -25, v, z); return P.n(p[0]) + ',' + P.n(p[1]); }, s, C = { t: '#F4F6FA', l: '#C9D3E6', r: '#A9BAD4' };
+    s = P.box(0, 0, -28, -25, V0, V1, 0, 30, C) + '<path d="M' + q(V0, 30) + ' L' + q(V1, 30) + ' L' + q(V1, H) + ' L' + q(V0, H) + ' Z" fill="#DCEAF6" fill-opacity=".38"/>';
+    s += P.box(0, 0, -28, -25, V1 - 3, V1, 30, H, C) + P.box(0, 0, -28, -25, 8, 11, 30, H, C) + P.box(0, 0, -28, -25, V0, V0 + 3, 30, H, C) + P.box(0, 0, -28, -25, V0, V1, H, H + 3, C);
+    return '<g transform="translate(' + R.x + ' ' + R.y + ') scale(' + R.f + ')">' + s + '</g>';
   };
   // a poster from the front. bad: the old date
   t.poster = function (x, y, w, h, date, bad, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="12"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/><rect x="' + (x + 12) + '" y="' + (y + 12) + '" width="' + (w - 24) + '" height="' + h * .46 + '" rx="4" fill="#C9D3E6"/>' + [0, 1, 2].map(function (i) { var q = x + w / 2 - 40 + i * 40, r = y + h * .46 - 10 - (i === 1 ? 10 : 0); return '<ellipse cx="' + q + '" cy="' + r + '" rx="10" ry="7.5" fill="#2C4273" transform="rotate(-18 ' + q + ' ' + r + ')"/><path d="M' + (q + 9) + ',' + (r - 2) + ' v-42' + (i === 1 ? ' q12,6 14,20' : '') + '" stroke="#2C4273" stroke-width="3.6" fill="none" stroke-linecap="round"/>'; }).join('') + text(x + w / 2, y + h * .46 + 50, 'Choir concert', { a: 'middle', s: 'font-weight:650' }) + text(x + w / 2, y + h * .46 + 88, date, { a: 'middle', s: 'font-weight:650;fill:' + (bad ? '#8E4636' : '#4C7A57') }), KP(o)); };
