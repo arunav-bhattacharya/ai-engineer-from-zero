@@ -57,6 +57,33 @@ Measure before you film: `motion 1,0,38,0.6` gives a picture each 1.7 seconds. L
 
 The parts of the older openings are still in the engine for films that have them: `KIT.ink` (box, word, room, piece) and `KIT.studio` (bubbles, glass). `KIT.studio` also draws the title and the promises (`t.name`, `t.promise`) and the diagrams of the later steps. A small turn of a block is drawn straight by itself.
 
+### What 160 openings taught
+
+**The story**
+- The panel shows one simple thing that goes wrong with the sound off, and gets right beside the title. If you need two things, the opening is not ready.
+- The reply of the app sometimes comes after the panel, because the words need the cause first. Then it comes in the small phone, and the panel says the same thing large.
+- Take names, amounts and file names from the later steps. A number that you make up gets the word "example".
+- A phone or a window that is empty for more than 4 seconds looks broken: begin with a greeting (`on: [0]`), three dots (`think`), a file list or a log. An app that is no chat has `field: false`.
+- Keep empty places (`T.dash`) in the panel from the start, so that it is never half empty.
+
+**The places**
+- Text in the panel starts at `B.x + 38` for a panel at the left, and ends above y 645. Its content is at most 490 units high from `B.y + 124`.
+- A centred text counts with its whole box. Over the full width of a bar use `T.row(x + 14, y, h, text, size, { w: w - 28, al: 'center' })` and not `mid`.
+- The head line has room for about 20 letters in a panel of 340 to 350, 24 in a wide one.
+- A person at the right side: the panel crosses the page at the title, so the title waits `'@word+800'`. `big: { x: 0 }` takes a pale strip away from the edge.
+- Laptop at the right: `x: 420, wide: 330, panelWidth: 345, shift: { x: 96 }, fade: 540 to 600`. At the left: `x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, fade: 580`.
+
+**The moves**
+- `rz` turns a part (`r` does nothing). Only a thing that falls turns.
+- `T.g` needs its middle point when the part grows or shrinks.
+- A block that changes its colour: fade the boxes, and write the word one time above them. A text that changes: the old one out, the new one 160 ms later.
+- The panel needs 1.1 s to come in; its first change comes after that. The first promise comes after `off`.
+- A part that comes out of a box or a drawer: draw the box after it, and `o: 0` until it is seen.
+
+**The checks**
+- After a change of the font or the speed, look at the last sentence of each later step too. `engine/narrow.cjs` lists all texts that are too wide for their card at one time.
+- New word times are cheap: the engine calculates them when only the speed changed, and it hears only new takes.
+
 ## Before the voice
 
 Give only the lines of step 1 to a fresh reader (a subagent) and ask: What goes wrong? For whom? Why does it matter? What is the topic? What will I learn? Would I go on? If one answer is wrong or "not clear", write the opening again.
