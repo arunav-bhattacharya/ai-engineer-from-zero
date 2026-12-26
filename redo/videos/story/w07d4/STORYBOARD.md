@@ -18,25 +18,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The answer that sounds right |  | 36 s |
-| 2 | One issue on GitHub |  | 32 s |
-| 3 | Who can grade an answer? |  | 29 s |
-| 4 | The bar in front of the ride |  | 34 s |
-| 5 | The same order for the bot |  | 25 s |
-| 6 | The first check |  | 34 s |
-| 7 | Twenty-one answers at once |  | 27 s |
-| 8 | Which rules can code read? |  | 36 s |
-| 9 | One check for one rule |  | 30 s |
-| 10 | Test the check |  | 30 s |
-| 11 | Three dollars in thirty dollars |  | 35 s |
-| 12 | A right answer that fails |  | 42 s |
-| 13 | The score that likes copies |  | 35 s |
-| 14 | Stop it, or count it |  | 33 s |
-| 15 | Do you need a code check? |  | 32 s |
-| 16 | Dos and don'ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | The answer that sounds right |  | 35 s |
+| 2 | One issue on GitHub |  | 31 s |
+| 3 | Who can grade an answer? |  | 28 s |
+| 4 | The bar in front of the ride |  | 33 s |
+| 5 | The same order for the bot |  | 24 s |
+| 6 | The first check |  | 33 s |
+| 7 | Twenty-one answers at once |  | 26 s |
+| 8 | Which rules can code read? |  | 35 s |
+| 9 | One check for one rule |  | 29 s |
+| 10 | Test the check |  | 29 s |
+| 11 | Three dollars in thirty dollars |  | 34 s |
+| 12 | A right answer that fails |  | 41 s |
+| 13 | The score that likes copies |  | 34 s |
+| 14 | Stop it, or count it |  | 32 s |
+| 15 | Do you need a code check? |  | 31 s |
+| 16 | Dos and don'ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:15.
+Total: about 8:57.
 
 ### 1. The answer that sounds right
 

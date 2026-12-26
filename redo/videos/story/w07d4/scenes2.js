@@ -9,8 +9,8 @@
     s += t.duo(X, 176, 532, 'A check is code', 'It can have a fault too', { on: 1, off: 2, now: ['1@code'], wait: 0 }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@fault' }) + t.duo(652, 176, 532, 'A fault in the check', 'The same wrong result each time', { on: 1, off: 2, now: ['1@wrong'], wait: '@gives' }, RED, t.BAD, { on: 1, off: 2, wait: '@wrong' });
     s += t.ide(X, 106, W, 262, 'evals/test_checks.py', { on: 2, now: ['2@tests'], wait: 0 });
     [[C.k('def') + ' ' + C.f('test_fact') + '():', 2, '@tests', ['2@tests']], ['    ' + C.k('assert') + ' check(must=' + C.s('"$30"') + ', answer=' + C.s('"The fee is $30."') + ')', 3, '@good', ['3@good']], ['    ' + C.k('assert not') + ' check(must=' + C.s('"$30"') + ', answer=' + C.s('"There is no fee."') + ')', 3, '@bad', ['3@bad']], ['    ' + C.k('assert not') + ' check(must=' + C.s('"$3"') + ', answer=' + C.s('"The fee is $30."') + ')', 3, '@difficult', ['3@difficult']]].forEach(function (l, i) { s += t.src(X + 12, y(i) + 10, W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
-    s += t.term(X, 388, W, 136, 'Terminal: pytest', { on: 4, now: ['4@tests'], wait: 0 }) + t.cmd(X + 12, 468, W - 24, '7 passed in 0.22s', { on: 4, now: ['4@second'], wait: '@run' }) + t.cmd(X + 12, 506, W - 24, 'after a fault on purpose:  1 failed, 6 passed', { on: 5, now: ['5@fails'], wait: '@fails' }, 1);
-    s += part(label(640, 562, 'A check can be wrong too. So test it'), { on: 1, now: ['1@fault', '5@work'], wait: '@fault' }) + t.note(1184, 610, 'Shortened. The full file is on the page', { on: 2, wait: '@tests' }, 'end');
+    s += t.term(X, 382, W, 152, 'Terminal: pytest', { on: 4, now: ['4@tests'], wait: 0 }) + t.cmd(X + 12, 460, W - 24, '7 passed in 0.22s', { on: 4, now: ['4@second'], wait: '@run' }) + t.cmd(X + 12, 500, W - 24, 'after a fault on purpose:  1 failed, 6 passed', { on: 5, now: ['5@fails'], wait: '@fails' }, 1);
+    s += part(label(640, 570, 'A check can be wrong too. So test it'), { on: 1, now: ['1@fault', '5@work'], wait: '@fault' }) + t.note(1184, 610, 'Shortened. The full file is on the page', { on: 2, wait: '@tests' }, 'end');
     return { s: s, dy: 4 };
   };
 
@@ -34,12 +34,12 @@
 
   // step 12: a right answer that fails
   S[12] = function () {
-    var s = '', X = 96, W = 1088, CC = [X + 30, X + 330, X + 660];
+    var s = '', X = 96, W = 1088, CC = [X + 30, X + 330, X + 684];
     s += t.duo(X, 176, 532, 'The answer of the bot', 'It is right', { on: 1, off: 2, now: ['1@answer'], wait: '@other' }, '#7FA487', t.G, { on: 1, off: 2, wait: '@right' }) + t.duo(652, 176, 532, 'The check', 'It says: fail', { on: 1, off: 2, now: ['1@check'], wait: '@check' }, RED, t.BAD, { on: 1, off: 2, wait: '@fail' });
     s += t.grid(X, 110, W, 54, 96, CC, [['The check wants', { on: 2, wait: 0 }], ['The bot writes', { on: 2, wait: 0 }], ['Repair', { on: 2, wait: '@allow' }]], [
       [['2 days', { on: 2, now: ['2@digit'], wait: '@digit' }, B, 270], ['two days', { on: 2, now: ['2@word'], wait: '@word' }, 0, 300], ['Allow both: 2 days|two days', { on: 2, now: ['2@both'], wait: '@both' }, B, 400]],
       [['$30', { on: 3, now: ['3@amount'], wait: '@thirty' }, B, 270], ['The fee is not $30', { on: 3, now: ['3@not'], wait: '@says' }, 0, 300], ['Look for no, not, never', { on: 4, now: ['4@looks'], wait: '@looks' }, B, 400]],
-      [['Friday', { on: 6, now: ['6@friday'], wait: '@friday' }, B, 270], ['the business day before', { on: 6, now: ['6@day'], wait: '@day' }, 0, 320], ['None. Ask a second model', { on: 7, now: ['7@model'], wait: '@model' }, t.BAD, 400]]], { on: 2, wait: 0 });
+      [['Friday', { on: 6, now: ['6@friday'], wait: '@friday' }, B, 270], ['the day before the weekend', { on: 6, now: ['6@day'], wait: '@day' }, 0, 332], ['None. Ask a second model', { on: 7, now: ['7@model'], wait: '@model' }, t.BAD, 400]]], { on: 2, wait: 0 });
     s += t.duo(X, 476, 532, 'Finds the usual cases', 'Not all of them', { on: 5, now: ['5@usual'], wait: '@usual' }, '#8DA3C4', 0, { on: 5, wait: '@not' }) + t.duo(652, 476, 532, 'No fixed words?', 'Then code cannot decide', { on: 6, now: ['6@fixed', '7@code'], wait: '@fixed' }, RED, 0, { on: 7, wait: '@code' });
     return { s: s, dy: 12 };
   };

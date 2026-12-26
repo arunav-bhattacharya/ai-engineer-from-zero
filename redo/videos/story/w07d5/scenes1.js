@@ -19,12 +19,16 @@
     var s = '', M = t.M[0], J = t.J[0], bad = [1, 3, 8, 9, 11], she = ['2@helper', '3@her', '5@she', '6@she'];
     s += t.barn({ room: { on: 0 }, peter: { on: 0, now: ['1@peter', '3@he', '4@notebook'] }, table: { on: 0 }, helper: { on: 2, now: she, wait: '@helper' }, market: { on: 2, wait: '@crates' }, juice: { on: 2, wait: '@crates' } }, 10) + t.helperName({ on: 2, now: she, wait: '@helper' });
     s += t.near({ on: 0 }) + t.crates({ on: 0 }) + part(label(M, 573, 'Good apples'), { on: 2, off: 5, now: ['2@good'], wait: '@good' }) + part(label(J, 573, 'Bad apples'), { on: 2, off: 5, now: ['2@bad'], wait: '@bad' });
+    // sentence 2: she puts good apples into one crate and bad ones into the other. They are gone when Peter gives her the twelve
+    var two = [[0, 'M', 0, '@good', 0], [5, 'M', 1, '@good', 250], [1, 'J', 0, '@bad', 0], [3, 'J', 1, '@bad', 250]];
+    two.forEach(function (q, n) { var z = t.spot(q[0], q[1], q[2]); s += part('<g id="s3z' + n + '">' + t.apple(q[0], z[0], z[1]) + '</g>', KP({ on: 2, off: 3, wait: L(2, q[3]) + q[4] })); });
+    s += part(label((M + J) / 2, 170, 'Too many apples for one person'), { on: 1, off: 2, now: ['1@cannot'], wait: '@cannot' });
     t.order.forEach(function (i) { var q = t.row(i); s += part('<g id="s3a' + i + '">' + t.apple(i, q[0], q[1]) + t.tag(i, q[0], q[1]) + '</g>', KP({ on: 3, wait: L(3, '@twelve') + i * 70 })); });
     s += part(k.halo(1074, 158, 84, 40) + k.draw('CheckBook', 1074, 164, 1.8), { on: 4, off: '5@five', now: ['4@notebook'], wait: '@notebook' }) + part(label(1074, 230, 'His notebook'), { on: 4, off: '5@five', now: ['4@notebook'], wait: '@notebook' }) + t.book({ on: 5, now: [], wait: '@five' });
     s += part(bad.map(function (i) { return t.ring(i, NAVY); }).join(''), KP({ on: 5, off: 6, wait: '@bad' })) + part(label(J, 573, '5 of 6 found'), { on: 5, now: ['5@five'], wait: '@bad' }) + part(t.ring(6, BAD), KP({ on: 5, wait: '@market' })) + part(t.red(M, 573, 'One bad apple'), KP({ on: 5, wait: '@market' }));
     s += part(t.SMALL.map(function (i) { return t.ring(i, BAD); }).join(''), KP({ on: 6, wait: '@three' })) + part(t.red(J, 516, '3 good, but small'), KP({ on: 6, wait: '@three' }));
     var to = function (i) { var a = t.row(i), b = t.spot(i); return [b[0] - a[0], b[1] - a[1]]; }, all = function (f) { t.A.forEach(function (_, i) { f('s3a' + i, i); }); }, end = function () { all(function (id, i) { k.fly(id, false, [[0, to(i), 1]]); }); };
-    return { s: s, go: { 0: function () { all(function (id) { k.fly(id, false, [[0, [0, 0], 1]]); }); }, 5: function (mv) { all(function (id, i) { var d = to(i), a = 100 + i * 110; k.fly(id, mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 300, [d[0] * .5, Math.min(d[1] * .5, 20) - 24], 1, 'ease-in-out'], [a + 600, d, 1]]); }); }, 6: end } };
+    return { s: s, go: { 2: function (mv) { two.forEach(function (q, n) { var a = L(2, q[3], 0) + q[4]; k.fly('s3z' + n, mv, [[0, [0, -130], 1], [a, [0, -130], 1, 'ease-in'], [a + 500, [0, 0], 1]]); }); }, 0: function () { all(function (id) { k.fly(id, false, [[0, [0, 0], 1]]); }); }, 5: function (mv) { all(function (id, i) { var d = to(i), a = 100 + i * 110; k.fly(id, mv, [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 300, [d[0] * .5, Math.min(d[1] * .5, 20) - 24], 1, 'ease-in-out'], [a + 600, d, 1]]); }); }, 6: end } };
   };
 
   // step 4: a table that fills row by row
@@ -58,6 +62,7 @@
     s += ln(226, 'The late fee is $30 [1].', { on: 2, now: ['2@thirty'], wait: '@first' }) + ln(264, 'PASS   All facts in the answer are supported by the context.', { on: 2, now: ['2@passes'], wait: '@passes' });
     s += ln(322, 'The late fee is $30, and it doubles after 60 days [1].', { on: 3, now: ['3@sixty'], wait: '@second' }) + ln(360, 'FAIL   … ‘doubles after 60 days,’ …', { on: 4, now: ['4@fail', '4@reason'], wait: '@fail' }, 1) + ln(398, '       … is not present in the context. …', { on: 4, now: ['4@invented'], wait: '@reason' }, 1);
     s += w.note(X, 470, 'Real run (qwen3.5:4b), the reasons are shortened', { on: 2, wait: '@first' });
+    s += t.duo(X, 498, 446, 'Answer 1', 'The late fee is $30.', { on: 1, off: 5, now: ['1@two', '2@first'], wait: '@two' }, EDGE) + t.duo(X + 476, 498, 446, 'Answer 2', 'And it doubles after 60 days.', { on: 1, off: 5, now: ['1@two', '3@second'], wait: L(1, '@two') + 300 }, EDGE);
     s += t.duo(X, 498, 446, 'Code: green', 'It finds the $30', { on: 5, now: ['5@code'], wait: '@code' }, EDGE) + t.duo(X + 476, 498, 446, 'The judge: fail', 'It reads both texts', { on: 5, now: ['5@judge'], wait: '@judge' }, GREEN) + w.txt(X, 630, 'How often is the judge wrong?', { on: 6, now: ['6@wrong'], wait: '@often' }, B);
     return { s: s, dy: 4 };
   };

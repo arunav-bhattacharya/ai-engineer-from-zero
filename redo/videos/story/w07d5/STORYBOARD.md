@@ -22,23 +22,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The sentence that nobody wrote |  | 42 s |
-| 2 | What code can check |  | 39 s |
-| 3 | A new helper on the farm |  | 35 s |
+| 1 | The sentence that nobody wrote |  | 40 s |
+| 2 | What code can check |  | 38 s |
+| 3 | A new helper on the farm |  | 34 s |
 | 4 | What each part means |  | 23 s |
-| 5 | One call with one rule |  | 34 s |
-| 6 | The judge reads the answer |  | 30 s |
-| 7 | Forty answers with a known grade |  | 32 s |
-| 8 | One number hides the problem |  | 33 s |
-| 9 | A clear rule helps |  | 30 s |
-| 10 | Read the reason |  | 41 s |
-| 11 | When faults are rare |  | 30 s |
-| 12 | Two answers and no rule |  | 29 s |
-| 13 | When to use a judge |  | 36 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 29 s |
+| 5 | One call with one rule |  | 33 s |
+| 6 | The judge reads the answer |  | 29 s |
+| 7 | Forty answers with a known grade |  | 31 s |
+| 8 | One number hides the problem |  | 32 s |
+| 9 | A clear rule helps |  | 29 s |
+| 10 | Read the reason |  | 40 s |
+| 11 | When faults are rare |  | 29 s |
+| 12 | Two answers and no rule |  | 28 s |
+| 13 | When to use a judge |  | 35 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:27.
+Total: about 8:11.
 
 ### 1. The sentence that nobody wrote
 

@@ -23,24 +23,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two opinions, and no proof |  | 44 s |
-| 2 | Four texts, and one is missing |  | 38 s |
+| 1 | Two opinions, and no proof |  | 42 s |
+| 2 | Four texts, and one is missing |  | 37 s |
 | 3 | The tent falls down |  | 17 s |
-| 4 | The bag and the list |  | 19 s |
-| 5 | The bot has the same two jobs |  | 20 s |
-| 6 | A score for the search |  | 34 s |
-| 7 | The full job: eighteen questions |  | 31 s |
-| 8 | A score for the answer |  | 24 s |
-| 9 | Faithful, but wrong |  | 28 s |
-| 10 | Four cases |  | 34 s |
-| 11 | The full job: repair the search |  | 33 s |
-| 12 | The full job: show both numbers |  | 28 s |
-| 13 | When no text fits |  | 36 s |
-| 14 | When do you need which score? |  | 30 s |
-| 15 | Dos and don’ts |  | 32 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 4 | The bag and the list |  | 18 s |
+| 5 | The bot has the same two jobs |  | 19 s |
+| 6 | A score for the search |  | 33 s |
+| 7 | The full job: eighteen questions |  | 30 s |
+| 8 | A score for the answer |  | 23 s |
+| 9 | Faithful, but wrong |  | 27 s |
+| 10 | Four cases |  | 33 s |
+| 11 | The full job: repair the search |  | 32 s |
+| 12 | The full job: show both numbers |  | 27 s |
+| 13 | When no text fits |  | 35 s |
+| 14 | When do you need which score? |  | 29 s |
+| 15 | Dos and don’ts |  | 31 s |
+| 16 | The whole picture, and your turn |  | 27 s |
 
-Total: about 7:53.
+Total: about 7:38.
 
 ### 1. Two opinions, and no proof
 
