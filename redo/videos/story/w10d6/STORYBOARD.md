@@ -20,26 +20,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half an answer |  | 45 s |
-| 2 | The log says success |  | 25 s |
+| 1 | Half an answer |  | 43 s |
+| 2 | The log says success |  | 24 s |
 | 3 | The radio and the newspaper |  | 23 s |
-| 4 | The line to the stadium breaks |  | 24 s |
-| 5 | Each part has its place |  | 27 s |
-| 6 | Two endpoints, one bot |  | 27 s |
-| 7 | Check the question first |  | 31 s |
-| 8 | One answer, many events |  | 30 s |
+| 4 | The line to the stadium breaks |  | 23 s |
+| 5 | Each part has its place |  | 26 s |
+| 6 | Two endpoints, one bot |  | 26 s |
+| 7 | Check the question first |  | 30 s |
+| 8 | One answer, many events |  | 29 s |
 | 9 | When the reader leaves |  | 26 s |
-| 10 | The status is already gone |  | 32 s |
-| 11 | The full job: tell it in the stream |  | 31 s |
-| 12 | The full job: break it on purpose |  | 30 s |
-| 13 | Done, error, or nothing |  | 28 s |
-| 14 | Three times five |  | 42 s |
-| 15 | The same rule on Quarkus |  | 28 s |
-| 16 | Stream or full answer |  | 27 s |
-| 17 | Dos and don'ts |  | 33 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 10 | The status is already gone |  | 31 s |
+| 11 | The full job: tell it in the stream |  | 30 s |
+| 12 | The full job: break it on purpose |  | 29 s |
+| 13 | Done, error, or nothing |  | 27 s |
+| 14 | Three times five |  | 40 s |
+| 15 | The same rule on Quarkus |  | 27 s |
+| 16 | Stream or full answer |  | 26 s |
+| 17 | Dos and don'ts |  | 32 s |
+| 18 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:58.
+Total: about 8:41.
 
 ### 1. Half an answer
 
