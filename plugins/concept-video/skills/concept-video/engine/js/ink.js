@@ -29,9 +29,9 @@
     return '<path d="' + H + '" fill="' + C[2] + '"/><path d="' + A + '" fill="' + C[0] + '"/><path d="' + H + '" fill="url(#inkG)"/>' + L + line('M' + on(top, z).map(function (q) { return f(q[0]) + ' ' + f(q[1]); }).join('L'), C[1], 1.6, .9) + line(A, INK, 1.1, .75) + line(H, INK, 1.5);
   };
   // ---- parts of an opening, inside KIT.studio.part
-  // the person in a place: two pictures of the whole page, <place>-1 calm and <place>-2 worried (id + 'q'). side: where the person is; the other side runs out into the white page. lids: closed eyes for a blink, [calm, worried]
+  // the person in a place: two pictures of the whole page, <place>-1 calm and <place>-2 worried (id + 'q'). side: where the person is; the other side runs out into the white page. lids: closed eyes for a blink, [calm, worried]. o.dx: the picture moves so many units to its edge (80 for a laptop that a thing would cover; minus on the left side)
   I.room = function (id, place, side, o, lids) {
-    lids = lids || []; var im = function (n, i, lid) { return '<div class="a"' + (i ? ' id="' + i + '"' : '') + ' style="inset:0"><img src="' + I.src(place + '-' + n) + '" style="position:absolute;left:0;top:0;width:1280px;height:720px">' + (lid ? '<div class="a" id="' + (i || id) + 'l" style="inset:0;opacity:0">' + I.svg(lid) + '</div>' : '') + '</div>'; };
+    lids = lids || []; var DX = (o && o.dx) || 0, im = function (n, i, lid) { return '<div class="a"' + (i ? ' id="' + i + '"' : '') + ' style="inset:0"><img src="' + I.src(place + '-' + n) + '" style="position:absolute;left:' + DX + 'px;top:0;width:1280px;height:720px">' + (lid ? '<div class="a" id="' + (i || id) + 'l" style="inset:0;opacity:0">' + I.svg(lid) + '</div>' : '') + '</div>'; };
     return KIT.studio.part('<div class="a" style="inset:0;-webkit-mask-image:linear-gradient(' + (side === 'left' ? '90deg,#000 0%,#000 46%,transparent 57%' : '270deg,#000 0%,#000 51%,transparent 64%') + ')"><div class="a" id="' + id + '" style="inset:0;transform-origin:' + (side === 'left' ? 18 : 82) + '% 100%">' + im(1, '', lids[0]) + im(2, id + 'q', lids[1]) + '</div></div>', o);
   };
   // closed eyes, drawn over open ones. eyes = [[points of the open eye], [three points of the closed line]], ...; skin = the colour of the lid
