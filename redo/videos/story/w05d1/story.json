@@ -39,7 +39,7 @@
  "steps": [
   {
    "title": "The rule that nobody looked up",
-   "picture": "A customer at a bus stop, and three days of a calendar. The payment jumps from the holiday to the day after and is too late. The right place stays empty with a dashed line. Then the help page and the question come together, and the payment jumps to the day before.",
+   "picture": "A customer at a bus stop, and three days of a calendar. The customer plans the money for Friday, but the payment goes to Wednesday. There the account is empty, and the payment fails. Then the help page and the question come together, the money goes to Wednesday too, and the payment works.",
    "open": {
     "problem": "A model does not know your own pages, so it gives a rule that sounds right and is wrong for your company.",
     "topic": "RAG",
@@ -48,8 +48,9 @@
    "lines": [
     "A customer asks your support app: what if my payment day is a holiday?",
     "An AI model writes the answer: then we pay on the next business day.",
-    "It sounds sure, but your company has another rule: the business day before.",
-    "So the payment comes too late, and no error comes.",
+    "So the customer plans to put the money into the account on Friday.",
+    "But your company has another rule: on a holiday, it pays the business day before.",
+    "On Wednesday, the app takes the payment, but the account is empty, and the payment fails.",
     "The right rule stands on your help page, but the model never read that page.",
     "The cure is called RAG: your code finds the right page, and sends it with the question.",
     "In this video, you see when you need RAG, how it finds a page, and when to skip it."

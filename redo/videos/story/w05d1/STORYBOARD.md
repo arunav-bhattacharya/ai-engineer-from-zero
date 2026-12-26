@@ -22,7 +22,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rule that nobody looked up |  | 39 s |
+| 1 | The rule that nobody looked up |  | 46 s |
 | 2 | The wrong holiday rule |  | 28 s |
 | 3 | The model never read this page |  | 32 s |
 | 4 | One page, or a thick binder |  | 35 s |
@@ -41,19 +41,20 @@
 | 17 | Dos and don’ts |  | 49 s |
 | 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:33.
+Total: about 9:41.
 
 ### 1. The rule that nobody looked up
 
-**Picture:** A customer at a bus stop, and three days of a calendar. The payment jumps from the holiday to the day after and is too late. The right place stays empty with a dashed line. Then the help page and the question come together, and the payment jumps to the day before.
+**Picture:** A customer at a bus stop, and three days of a calendar. The customer plans the money for Friday, but the payment goes to Wednesday. There the account is empty, and the payment fails. Then the help page and the question come together, the money goes to Wednesday too, and the payment works.
 
 1. A customer asks your support app: what if my payment day is a holiday?
 2. An AI model writes the answer: then we pay on the next business day.
-3. It sounds sure, but your company has another rule: the business day before.
-4. So the payment comes too late, and no error comes.
-5. The right rule stands on your help page, but the model never read that page.
-6. The cure is called RAG: your code finds the right page, and sends it with the question.
-7. In this video, you see when you need RAG, how it finds a page, and when to skip it.
+3. So the customer plans to put the money into the account on Friday.
+4. But your company has another rule: on a holiday, it pays the business day before.
+5. On Wednesday, the app takes the payment, but the account is empty, and the payment fails.
+6. The right rule stands on your help page, but the model never read that page.
+7. The cure is called RAG: your code finds the right page, and sends it with the question.
+8. In this video, you see when you need RAG, how it finds a page, and when to skip it.
 
 ### 2. The wrong holiday rule
 

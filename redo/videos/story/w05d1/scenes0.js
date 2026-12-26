@@ -1,5 +1,5 @@
-/* Step 1, the opening in three parts: a customer at a bus stop, the phone with the chat, and behind the scene three days. The app says "the next business day", so the payment goes from the holiday to Friday and is too late.
-   Your rule is the day before. It stands on the help page that the model never read. When the code finds this page, the payment goes to the right day. */
+/* Step 1, the opening in three parts: a customer at a bus stop, the phone with the chat, and behind the scene three days. The app says "the next business day", so the customer plans the money for Friday.
+   Your rule is the day before: the payment goes to Wednesday, the account is empty, and the payment fails. The rule stands on the help page that the model never read. When the code finds this page, the money stands on Wednesday too. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, L = k.when, I = k.ink, sc;
   k.SIGN.bill = '<path d="M-7,-9 H7 V9 L3.500,6.500 L0,9 L-3.500,6.500 L-7,9 Z" fill="#DCE5F4" stroke="#2C4273" stroke-width="1.6" stroke-linejoin="round"/><path d="M-3.500,-4 H3.500 M-3.500,0 H3.500" stroke="#2C4273" stroke-width="1.6" stroke-linecap="round"/>';      // the sign of a bill, for step 2
@@ -22,24 +22,33 @@
     }
     return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
   };
-  var DAYS = [['Wed', '3'], ['Thu', '4'], ['Fri', '5']], H = 114, ST = 122;
+  var DAYS = [['Wed', '3'], ['Thu', '4'], ['Fri', '5']], H = 114, ST = 122, SW = 150, SH = 66;
   var panel = function (B, T) {
-    var x = B.x + 20, w = B.w - 40, y = B.y + 124, cx = x + w - 196, dash = function (v) { return '<path d="M' + (cx + 13) + ' ' + v + 'h154a13 13 0 0 1 13 13v38a13 13 0 0 1-13 13h-154a13 13 0 0 1-13-13v-38a13 13 0 0 1 13-13z" fill="#fff" stroke="' + T.BLUE + '" stroke-width="2.4" stroke-dasharray="8 7"/>'; }, p = y + 3 * ST;
-    return T.top('h1', '', 'The payment day') + T.top('h2', '', 'One day too late', T.CLAY) + T.top('h3', '', 'On the right day')
-      + DAYS.map(function (q, i) { var v = y + i * ST; return T.svg(T.box(x, v, w, H, 13, i === 1 ? '#DCE5F2' : '#F3F6FB', 1.2)) + T.t(x + 20, v + 14, q[0], 22, { c: T.MUT }) + T.t(x + 20, v + 42, q[1], 46, { b: 1 }) + (i === 1 ? T.row(x + 78, v + 50, 46, 'Holiday', 24, { b: 1 }) : ''); }).join('')
-      + T.g('rule', T.svg(dash(y + 25)) + T.row(cx, y + 25, 64, 'Your rule', 24, { w: 180, al: 'center', c: T.BLUE, b: 1 }))
-      + T.g('pay', T.bar('pb', cx, y + ST + 25, 180, 64, '', { fill: '#FFFFFF' }) + T.bar('pc', cx, y + ST + 25, 180, 64, '', { fill: '#F6D5CB' }) + T.bar('pg', cx, y + ST + 25, 180, 64, '', { fill: '#CFE8DF' }) + T.row(cx, y + ST + 25, 64, 'Payment', 25, { w: 180, al: 'center', b: 1 }))
+    // two places in each day: the money of the customer at the left (m), the payment at the right (c)
+    var x = B.x + 20, w = B.w - 40, y = B.y + 124, c = x + w - 16 - SW, m = c - 14 - SW, u = (H - SH) / 2, p = y + 3 * ST, coin = function (v) { return T.svg('<circle cx="' + (m + 32) + '" cy="' + (v + SH / 2) + '" r="15" fill="' + T.BLUE + '"/>') + T.row(m + 17, v, SH, '$', 21, { w: 30, al: 'center', c: '#fff', b: 2 }); };
+    var three = function (id, X, v, a) { return T.bar(id + 'b', X, v, SW, SH, '', { fill: a }) + T.bar(id + 'c', X, v, SW, SH, '', { fill: '#F6D5CB' }) + T.bar(id + 'g', X, v, SW, SH, '', { fill: '#CFE8DF' }); };
+    return T.top('h1', '', 'The payment day') + T.top('h2', '', 'Your rule: the day before') + T.top('h3', '', 'The payment fails', T.CLAY) + T.top('h4', '', 'The payment works')
+      + DAYS.map(function (q, i) { var v = y + i * ST; return T.svg(T.box(x, v, w, H, 13, i === 1 ? '#DCE5F2' : '#F3F6FB', 1.2)) + T.t(x + 20, v + 14, q[0], 22, { c: T.MUT }) + T.t(x + 20, v + 42, q[1], 46, { b: 1 }) + (i === 1 ? T.row(m, v, H, 'Holiday', 25, { b: 1, w: SW, al: 'center' }) : ''); }).join('')
       + T.bar('f0', x, p, w, H, '') + T.bar('f1', x, p, w, H, '', { fill: '#F6D5CB' }) + T.bar('f2', x, p, w, H, '', { fill: '#CFE8DF' }) + T.t(x + 20, p + 15, 'Your help page', 22, { c: T.MUT }) + T.g('txt', T.t(x + 20, p + 54, 'Holiday: the day before', 27, { b: 1 }))
-      + T.g('nr', T.t(x + w - 200, p + 16, 'Never read', 21, { b: 2, c: T.CLAY, w: 180, al: 'right' })) + T.g('qu', T.t(x + w - 200, p + 16, 'With the question', 21, { b: 2, c: '#2F7D55', w: 180, al: 'right' }));
+      + T.g('nr', T.t(x + w - 200, p + 16, 'Never read', 21, { b: 2, c: T.CLAY, w: 180, al: 'right' })) + T.g('qu', T.t(x + w - 200, p + 16, 'With the question', 21, { b: 2, c: '#2F7D55', w: 180, al: 'right' }))
+      + T.g('emp', T.svg(T.dash(m, y + u, SW, SH, 11, T.CLAY)) + T.row(m, y + u, SH, 'Empty', 25, { w: SW, al: 'center', c: T.CLAY, b: 1 }), m + SW / 2, y + H / 2)
+      + T.g('mon', three('m', m, y + 2 * ST + u, '#C6D9F6') + coin(y + 2 * ST + u) + T.row(m + 58, y + 2 * ST + u, SH, 'Money', 25, { b: 1 }), m + SW / 2, y + 2 * ST + H / 2)
+      + T.g('pay', three('p', c, y + ST + u, '#FFFFFF') + T.row(c, y + ST + u, SH, 'Payment', 25, { w: SW, al: 'center', b: 1 }) + T.g('bad', T.svg(T.cross(c + SW - 4, y + ST + u + 2, 14)), c + SW - 4, y + ST + u + 2), c + SW / 2, y + ST + H / 2);
   };
-  sc = k.scr({ id: 'a1', pair: 'cu4-bus', clean: 1, tag: 'Customer', app: 'Support app', sad: [3, '@but'], three: [3, '@company'], off: [6, '@rag'], panel: panel,
-    chat: [{ me: ['What if my', 'payment day', 'is a holiday?'], on: [1, '@what'] }, { from: 'Support app', it: ['Then we pay', 'on the next', 'business day.'], think: [2, '@model'], on: [2, '@then'] }, { bad: 'Wrong', on: [3, '@but'] }] });
-  sc.play('h1', {}, [[4, '@late', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[4, '@late', { o: 1 }, 300, -200], [6, '@with', { o: 0 }, 200, -900]]); sc.play('h3', { o: 0 }, [[6, '@with', { o: 1 }, 300, -1100]]);
-  sc.play('rule', { in: 1 }, [[3, '@before', {}, 300, 100], [6, '@with', { o: 0 }, 200, -900]]);
-  sc.play('pay', {}, [[4, '@payment', { y: ST }, 700, 100], [6, '@with', { y: -ST }, 900, -500]]); sc.fade('pc', 0, [[4, '@late', 1, 320], [6, '@with', 0, 320, -900]]); sc.fade('pg', 0, [[6, '@with', 1, 320, -900]]);
-  sc.play('txt', { in: 1 }, [[5, '@right', {}, 300]]); sc.fade('f1', 0, [[5, '@never', 1], [6, '@finds', 0]]); sc.fade('f2', 0, [[6, '@finds', 1]]);
-  sc.play('nr', { in: 1 }, [[5, '@never', {}, 300], [6, '@finds', { o: 0 }, 200, 100]]); sc.play('qu', { in: 1 }, [[6, '@with', {}, 300]]);
+  sc = k.scr({ id: 'a1', pair: 'cu4-bus', clean: 1, tag: 'Customer', app: 'Support app', sad: [5, '@but'], three: [3, '@customer'], off: [7, '@rag'], panel: panel,
+    chat: [{ me: ['What if my payment', 'day is a holiday?'], on: [1, '@what'] }, { from: 'Support app', it: ['Then we pay on the', 'next business day.'], think: [2, '@model'], on: [2, '@then'] }, { bad: 'Wrong', on: [4, '@another'] }, { from: 'Wednesday', it: ['Your payment', 'failed.'], on: [5, '@fails'] }] });
+  // the head of the panel
+  sc.play('h1', {}, [[4, '@before', { o: 0 }, 180]]); sc.play('h2', { o: 0 }, [[4, '@before', { o: 1 }, 260, -180], [5, '@fails', { o: 0 }, 180]]); sc.play('h3', { o: 0 }, [[5, '@fails', { o: 1 }, 260, -180], [7, '@with', { o: 0 }, 180, -900]]); sc.play('h4', { o: 0 }, [[7, '@with', { o: 1 }, 260, -1080]]);
+  // the money waits on Friday, the payment goes one day back, and there it finds no money
+  sc.play('mon', { y: -26, o: 0 }, [[3, '@money', { y: 0, o: 1 }, 340], [7, '@with', { y: -2 * ST }, 900, -300]]);
+  sc.play('pay', {}, [[4, '@business', { y: -ST }, 800, 200], [5, '@takes', { s: 1.07 }, 240], [5, '@takes', { s: 1 }, 300, -400]]);
+  sc.play('emp', { in: 1 }, [[5, '@account', {}, 300], [7, '@with', { o: 0 }, 200, -900]]);
+  sc.play('bad', { s: .4, o: 0 }, [[5, '@fails', { s: 1, o: 1 }, 260], [7, '@with', { o: 0 }, 200, -900]]);
+  sc.fade('pc', 0, [[5, '@fails', 1, 300], [7, '@with', 0, 320, -1000]]); sc.fade('pg', 0, [[7, '@with', 1, 320, -1000]]); sc.fade('mc', 0, []); sc.fade('mg', 0, [[7, '@with', 1, 320, -1000]]);
+  // the help page: nobody read it, then the code finds it
+  sc.play('txt', { in: 1 }, [[6, '@right', {}, 300]]); sc.fade('f1', 0, [[6, '@never', 1], [7, '@finds', 0]]); sc.fade('f2', 0, [[7, '@finds', 1]]);
+  sc.play('nr', { in: 1 }, [[6, '@never', {}, 300], [7, '@finds', { o: 0 }, 200, 100]]); sc.play('qu', { in: 1 }, [[7, '@with', {}, 300]]);
   S[1] = function () {
-    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['RAG'], ['Your code finds the right page', 'and sends it with the question'], { on: 6, wait: '@rag+300' }, '@finds', 104) + t.promise(92, 400, [['When you need it', '@need'], ['How it finds a page', '@finds'], ['When to skip it', '@skip']], 7) };
+    return { bare: 1, go: sc.all(8), s: t.light() + sc.html + t.name(84, 86, ['RAG'], ['Your code finds the right page', 'and sends it with the question'], { on: 7, wait: '@rag+300' }, '@finds', 104) + t.promise(92, 400, [['When you need it', '@need'], ['How it finds a page', '@finds'], ['When to skip it', '@skip']], 8) };
   };
 })();

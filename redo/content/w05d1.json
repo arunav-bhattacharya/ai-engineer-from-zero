@@ -2,7 +2,7 @@
  "id": "w05d1",
  "title": "Why RAG",
  "minutes": 45,
- "goal": "By the end, you can explain RAG and its parts, and choose between long context, RAG and fine-tuning for your documents with a rough size rule.",
+ "goal": "By the end, you can explain RAG and its parts, and choose between long context, RAG and fine-tuning with a rough size rule.",
  "guess": {
   "q": "The help center of your bill-payment app is 40 pages, and it changes twice a year. What do you try first?",
   "options": [
@@ -44,7 +44,7 @@
   {
    "h": "The wrong holiday rule",
    "q": "Why does the chat give a wrong answer that sounds sure?",
-   "body": "The model never saw the help pages of the app. Leo is a developer at Acme BillPay, a made-up bill-payment app, and he takes care of the support chat. Today he gets an issue on GitHub: \"The chat gives the wrong holiday rule.\" A customer asked: \"When does AutoPay run, and what if that day is a holiday?\" The chat said that the payment moves to the next business day. But the help page says that AutoPay runs 2 days before the due date, and on a holiday, the business day before. So the customer paid too late, and in a payments product, that means a fee.\n\nA model knows only its training data, the huge pile of text that it learned from. That pile stops at a date called the knowledge cutoff. Your help pages and runbooks are not in it. Ask anyway, and the model often gives a fluent answer from memory. This causes four problems:\n\n- It guesses from similar products, so the answer sounds right and can be wrong.\n- It cannot say where the answer came from, so nobody can check it.\n- Fees and cutoff times change. The training data stays frozen.\n- A rule such as \"be accurate\" does not help. The model has no facts to be accurate with.\n\nWe asked a small model (`qwen3.5:4b`) this question ten times. Ten times it said the next business day, and all ten answers sounded sure.",
+   "body": "The model never saw the help pages of the app. Leo is a developer at Acme BillPay, a made-up bill-payment app, and he takes care of the support chat. Today he gets an issue on GitHub: \"The chat gives the wrong holiday rule.\" A customer asked: \"When does AutoPay run, and what if that day is a holiday?\" The chat said that the payment moves to the next business day. But the help page says that AutoPay runs 2 days before the due date, and on a holiday, the business day before. The customer trusted the chat and put the money into the account two days too late. So the account was empty, and the payment failed.\n\nA model knows only its training data, the huge pile of text that it learned from. That pile stops at a date called the knowledge cutoff. Your help pages and runbooks are not in it. Ask anyway, and the model often gives a fluent answer from memory. This causes four problems:\n\n- It guesses from similar products, so the answer sounds right and can be wrong.\n- It cannot say where the answer came from, so nobody can check it.\n- Fees and cutoff times change. The training data stays frozen.\n- A rule such as \"be accurate\" does not help. The model has no facts to be accurate with.\n\nWe asked a small model (`qwen3.5:4b`) this question ten times. Ten times it said the next business day, and all ten answers sounded sure.",
    "refs": [
     {
      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al.)",

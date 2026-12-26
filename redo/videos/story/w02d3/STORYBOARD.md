@@ -39,15 +39,15 @@
 | 16 | Dos and don’ts |  | 49 s |
 | 17 | The whole picture, and your turn |  | 36 s |
 
-Total: about 10:19.
+Total: about 10:20.
 
 ### 1. The date that fell out
 
-**Picture:** A customer, and a panel of clear glass that fills with messages from below. The blue message with the refund date is pushed over the upper edge, turns to clay and falls. The customer asks, and the wrong reply comes right under the question. Then the name of the topic.
+**Picture:** A customer in a cafe, the phone with the chat, and behind the scene the space that the model can read. The message with the refund date stands at the top, and a long chat fills the space below it: 1, 13, 40 messages. One more message pushes the date out, and it falls down. The customer asks, and the wrong reply comes. Then the name of the topic, and the date gets a place that stays.
 
 1. A customer writes to your support app: an agent promised my refund by June twelfth.
 2. An AI model writes the answers, and each new message takes some of the space that it can read.
-3. Then the space is full, and the oldest message falls out: the one with the promised date.
+3. After a long chat, the space is full, and the oldest message falls out: the one with the date.
 4. Now the customer asks: when does my refund come?
 5. The app says seven to ten business days. It sounds sure, it is wrong, and no error comes.
 6. This space is the context window: all the text that a model can read for one answer.

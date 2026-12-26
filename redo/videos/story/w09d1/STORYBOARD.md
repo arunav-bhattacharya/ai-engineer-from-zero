@@ -42,7 +42,7 @@ Total: about 12:09.
 
 ### 1. You are the cable
 
-**Picture:** Nina, a developer, at her desk. The window of her AI assistant with the question Why this fee, and three other windows: Customer message, Payment record, Web page. The assistant cannot look into them. A pointer with the name Nina carries one copy after the other to the assistant, and a number counts them: 1, 2, 3, then 15, 31, 47 copies a day, in clay, out of the window. Then the name: MCP stands between the assistant and the three windows and connects them.
+**Picture:** Nina, a developer, at her desk, and beside her the full desktop of her laptop. In the terminal, Claude Code gets the question: why did it take this fee? It needs three things, and it cannot open the three other windows: GitHub, the test database, the browser. The pointer with the name Nina goes to a window, selects a line, and carries the copy into the terminal, where it stands as Pasted text. A number in the bar counts the copies: 1, 2, 3, then 47 copies a day. Then the name: one line, MCP, goes from Claude Code to the three sources, and each one gets a green tick.
 
 1. Nina’s bill app took a wrong fee, so she asks an AI assistant to find the fault.
 2. The assistant needs the message of the customer, but it cannot look into that window.

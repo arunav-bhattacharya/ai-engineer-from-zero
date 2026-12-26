@@ -45,7 +45,7 @@ Total: about 10:41.
 
 ### 1. One short line breaks the app
 
-**Picture:** Helen at her table, the window of her project, and behind the scene the bill app: three plates that hang from each other. The date is wrong. Her short request comes, and the new code lands on another plate, so Payments falls and turns red. At the title, a full prompt: the date is right, and all plates hang again.
+**Picture:** Helen at her table, the terminal with Claude Code, and behind the scene the bill app: three plates that hang from each other, with the names of their files. The date in due.py is wrong. Her short request comes, and the new code lands on bank.py, so Payments falls and turns red. At the title, a full prompt: the date is right, and all plates hang again.
 
 1. Your app shows the wrong last day to pay a bill, and a customer tells you.
 2. You ask an AI assistant to repair the code, with one short line: fix the date bug.
