@@ -20,30 +20,30 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A perfect score, and a wrong answer |  | 42 s |
-| 2 | Twenty of twenty, and an issue |  | 32 s |
-| 3 | How she got twenty of twenty |  | 36 s |
-| 4 | She knew the sheet by heart |  | 26 s |
-| 5 | One detail is different |  | 28 s |
-| 6 | Three sets, three jobs |  | 45 s |
-| 7 | One case is one line |  | 37 s |
-| 8 | Twins find a lazy bot |  | 34 s |
-| 9 | Not on the page |  | 28 s |
-| 10 | Where good cases come from |  | 41 s |
-| 11 | The full job: see it fail |  | 28 s |
-| 12 | The full job: repair the rule |  | 44 s |
-| 13 | The second set decides |  | 28 s |
-| 14 | Are twenty cases enough? |  | 44 s |
-| 15 | The holdout, then the pull request |  | 43 s |
-| 16 | When you need three sets |  | 28 s |
-| 17 | Dos and don’ts |  | 45 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 1 | A perfect score, and a wrong answer |  | 44 s |
+| 2 | Twenty of twenty, and an issue |  | 33 s |
+| 3 | How she got twenty of twenty |  | 37 s |
+| 4 | She knew the sheet by heart |  | 27 s |
+| 5 | One detail is different |  | 29 s |
+| 6 | Three sets, three jobs |  | 47 s |
+| 7 | One case is one line |  | 38 s |
+| 8 | Twins find a lazy bot |  | 36 s |
+| 9 | Not on the page |  | 29 s |
+| 10 | Where good cases come from |  | 43 s |
+| 11 | The full job: see it fail |  | 29 s |
+| 12 | The full job: repair the rule |  | 46 s |
+| 13 | The second set decides |  | 29 s |
+| 14 | Are twenty cases enough? |  | 46 s |
+| 15 | The holdout, then the pull request |  | 45 s |
+| 16 | When you need three sets |  | 30 s |
+| 17 | Dos and don’ts |  | 47 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 10:42.
+Total: about 11:08.
 
 ### 1. A perfect score, and a wrong answer
 
-**Picture:** Twenty right answers build a wall in front of the study bot. Then a wrong answer flies over the wall to a student. Then the name of the topic.
+**Picture:** A student on steps, the phone with the study bot: one right answer, then a wrong one. Behind the scene, twenty round places with a tick each. The new question fits in none and falls down in red. At the title it gets green and becomes a part of the test set, and the last column of questions gets secret.
 
 1. You build a study bot for a course, and an AI model writes its answers.
 2. You test it with twenty questions. All twenty answers are right, so your students get the bot.

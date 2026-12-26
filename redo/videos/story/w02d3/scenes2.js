@@ -82,7 +82,7 @@
     s += w.ide(PX, 382, PW, 134, 'test_window.py', { on: 5, now: ['6@test'], wait: '@fault' });
     s += w.src(PX + 12, 454, PW - 24, 1, 'sent, read = ' + C.f('ask') + '(' + C.s('"issue 31"') + ')', { on: 6, now: ['6@compares'], wait: '@test' }) + w.src(PX + 12, 490, PW - 24, 2, C.k('assert') + ' read &gt; ' + C.n('0.9') + ' * sent', { on: 6, now: ['6@fails'], wait: '@numbers' });
     s += w.pr(PX, 532, 458, 106, 'Plan the call', 32, { on: 7, now: ['7@pull'], wait: '@opens' }) + w.approved(PX + 18, 612, 'Max approved these changes', { on: 7, wait: '@yes' });
-    s += part(k.halo(PX + 538, 604, 34, 16) + k.draw('Figure', PX + 538, 604, .92, Object.assign({}, k.CAST.Max, { flip: 1 })), KP({ on: 7, now: ['7@teammate'], wait: '@teammate' })) + w.note(PX + 538, 640, 'Max, teammate', { on: 7, wait: '@teammate' }, 'middle');
+    s += part(k.halo(PX + 538, 604, 34, 16) + k.draw('Figure', PX + 538, 604, .92, Object.assign({}, k.CAST.Max, { flip: 1 })), KP({ on: 7, now: ['7@teammate'], wait: '@teammate' })) + w.note(PX + 538, 636, 'Max, teammate', { on: 7, wait: '@teammate' }, 'middle');
     return { s: s, dy: 2 };
   };
 

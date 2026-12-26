@@ -1,358 +1,358 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.654
+00:00:00.800 --> 00:00:05.909
 A customer writes to your support app: an agent promised my refund by June twelfth.
 
-00:00:06.354 --> 00:00:12.043
+00:00:06.609 --> 00:00:12.611
 An AI model writes the answers, and each new message takes some of the space that it can read.
 
-00:00:12.743 --> 00:00:17.893
+00:00:13.311 --> 00:00:18.723
 Then the space is full, and the oldest message falls out: the one with the promised date.
 
-00:00:18.593 --> 00:00:21.318
+00:00:19.423 --> 00:00:22.273
 Now the customer asks: when does my refund come?
 
-00:00:22.018 --> 00:00:27.992
+00:00:22.973 --> 00:00:29.257
 The app says seven to ten business days. It sounds sure, it is wrong, and no error comes.
 
-00:00:28.692 --> 00:00:33.145
+00:00:29.957 --> 00:00:34.644
 This space is the context window: all the text that a model can read for one answer.
 
-00:00:33.845 --> 00:00:38.878
+00:00:35.344 --> 00:00:40.647
 In this video, you see what fills it, what falls out, and how to keep the important facts in.
 
-00:00:41.078 --> 00:00:45.104
+00:00:42.847 --> 00:00:47.094
 Grace is a developer, and she builds such an app for a card company.
 
-00:00:45.804 --> 00:00:49.902
+00:00:47.794 --> 00:00:52.105
 This morning, the same problem waits for her as an issue on GitHub.
 
-00:00:50.602 --> 00:00:54.993
+00:00:52.805 --> 00:00:57.418
 The app gave one answer to the customer, and the agent had promised another date.
 
-00:00:55.693 --> 00:00:59.830
+00:00:58.118 --> 00:01:02.472
 Grace opens the case in the database, and note three has that date.
 
-00:01:00.530 --> 00:01:03.692
+00:01:03.172 --> 00:01:06.503
 Then she opens the log of the app, and it shows no error.
 
-00:01:04.392 --> 00:01:08.651
+00:01:07.203 --> 00:01:11.683
 The app sent all twelve notes, so where did note three get lost?
 
-00:01:10.851 --> 00:01:15.479
+00:01:13.883 --> 00:01:18.761
 Grace looks at one call: the text that the app sends to the model for one answer.
 
-00:01:16.179 --> 00:01:17.874
+00:01:19.461 --> 00:01:21.242
 This call has three parts.
 
-00:01:18.574 --> 00:01:23.154
+00:01:21.942 --> 00:01:26.758
 The instructions tell the model how to help: use the notes, and be short.
 
-00:01:23.854 --> 00:01:28.902
+00:01:27.458 --> 00:01:32.763
 Then come the twelve notes of the case, and last the question of the customer.
 
-00:01:29.602 --> 00:01:32.458
+00:01:33.463 --> 00:01:36.469
 The model reads this text and writes the answer.
 
-00:01:33.158 --> 00:01:35.792
+00:01:37.169 --> 00:01:39.947
 It knows the case only from the text in this call.
 
-00:01:36.492 --> 00:01:40.872
+00:01:40.647 --> 00:01:45.261
 After the answer it keeps nothing, so the next call must bring all the text again.
 
-00:01:43.072 --> 00:01:45.217
+00:01:47.461 --> 00:01:49.725
 Grace knows this problem from a kitchen.
 
-00:01:45.917 --> 00:01:50.259
+00:01:50.425 --> 00:01:54.996
 On Sundays, she helps in a community center, where she plans a lunch each week.
 
-00:01:50.959 --> 00:01:54.977
+00:01:55.696 --> 00:01:59.917
 A volunteer cooks this lunch, and each week it is another person.
 
-00:01:55.677 --> 00:01:59.373
+00:02:00.617 --> 00:02:04.497
 The cook was not at the meetings, so he knows nothing about the guests.
 
-00:02:00.073 --> 00:02:03.691
+00:02:05.197 --> 00:02:09.011
 He reads the whiteboard in the kitchen, and he cooks what it says.
 
-00:02:04.391 --> 00:02:08.230
+00:02:09.711 --> 00:02:13.758
 But the board has a fixed size, and today it is full.
 
-00:02:10.430 --> 00:02:14.241
+00:02:15.958 --> 00:02:19.972
 A helper wants to add a line: the delivery comes at nine.
 
-00:02:14.941 --> 00:02:17.882
+00:02:20.672 --> 00:02:23.759
 She finds no space, so she wipes the oldest line.
 
-00:02:18.682 --> 00:02:22.422
+00:02:24.559 --> 00:02:28.493
 That line said: forty guests, two without nuts.
 
-00:02:23.122 --> 00:02:26.808
+00:02:29.193 --> 00:02:33.075
 The cook cannot see that a line is gone, because the board looks normal.
 
-00:02:27.508 --> 00:02:29.319
+00:02:33.775 --> 00:02:35.683
 So he starts to make a nut cake.
 
-00:02:30.019 --> 00:02:35.614
+00:02:36.383 --> 00:02:42.272
 Now the real parts: the cook is the model, and the board is the text of one call.
 
-00:02:36.314 --> 00:02:40.853
+00:02:42.972 --> 00:02:47.750
 The helper is the server that runs the model, because it can cut text that does not fit.
 
-00:02:43.053 --> 00:02:46.752
+00:02:49.950 --> 00:02:53.845
 The space for one call has a name: the context window.
 
-00:02:47.452 --> 00:02:51.012
+00:02:54.545 --> 00:02:58.288
 Context is all the text that the model can use for its answer.
 
-00:02:51.712 --> 00:02:56.410
+00:02:58.988 --> 00:03:03.936
 The window is the limit: the most text that fits in one call.
 
-00:02:57.110 --> 00:03:01.911
+00:03:04.636 --> 00:03:09.688
 Its size is counted in tokens, the small pieces of text that a model reads.
 
-00:03:02.611 --> 00:03:05.265
+00:03:10.388 --> 00:03:13.191
 In English, one token is about four characters.
 
-00:03:05.965 --> 00:03:10.060
+00:03:13.891 --> 00:03:18.200
 A small window has about four thousand tokens, and a very large one has a million.
 
-00:03:10.760 --> 00:03:15.463
+00:03:18.900 --> 00:03:23.848
 The model of Grace runs on a small server of her team, so its window has about four thousand.
 
-00:03:17.663 --> 00:03:20.935
+00:03:26.048 --> 00:03:29.486
 All parts of a call share this one window, so Grace counts them.
 
-00:03:21.635 --> 00:03:24.105
+00:03:30.186 --> 00:03:32.795
 The instructions need six hundred tokens.
 
-00:03:24.805 --> 00:03:27.743
+00:03:33.495 --> 00:03:36.583
 The question of the customer is short, so eighty is enough.
 
-00:03:28.443 --> 00:03:33.847
+00:03:37.283 --> 00:03:42.972
 Each note needs about four hundred fifty tokens, so twelve notes need five thousand four hundred.
 
-00:03:34.547 --> 00:03:39.009
+00:03:43.672 --> 00:03:48.367
 The answer needs room in the same window, and the app keeps five hundred for it.
 
-00:03:39.709 --> 00:03:43.429
+00:03:49.067 --> 00:03:52.976
 Together that is six thousand five hundred eighty, so it does not fit.
 
-00:03:46.029 --> 00:03:50.718
+00:03:55.576 --> 00:04:00.492
 What happens to a text that does not fit? Each server has its own way.
 
-00:03:51.418 --> 00:03:55.024
+00:04:01.192 --> 00:04:04.976
 Some services send an error, and an error is easy to find.
 
-00:03:55.724 --> 00:04:00.674
+00:04:05.676 --> 00:04:10.879
 The server of Grace uses Ollama, a program that runs models on your own computer.
 
-00:04:01.374 --> 00:04:03.981
+00:04:11.579 --> 00:04:14.319
 Ollama can cut the text and say nothing.
 
-00:04:04.681 --> 00:04:09.913
+00:04:15.019 --> 00:04:20.518
 In our test with six thousand tokens, it kept five at the start and two thousand at the end.
 
-00:04:10.613 --> 00:04:14.680
+00:04:21.218 --> 00:04:25.495
 For this case, the instructions go too, and only the last four notes stay.
 
-00:04:15.380 --> 00:04:18.503
+00:04:26.195 --> 00:04:29.484
 Note three is gone, and the model answers from what is left.
 
-00:04:20.703 --> 00:04:24.065
+00:04:31.684 --> 00:04:35.215
 Twelve notes can fill a window, and a long chat can fill it too.
 
-00:04:24.765 --> 00:04:27.876
+00:04:35.915 --> 00:04:39.177
 You know the reason: the model keeps nothing from the last call.
 
-00:04:28.576 --> 00:04:33.532
+00:04:39.877 --> 00:04:45.089
 So the app saves the chat, and it sends all of it again with each new question.
 
-00:04:34.232 --> 00:04:40.295
+00:04:45.789 --> 00:04:52.163
 In our example, question one sends six hundred tokens, and question twenty over six thousand.
 
-00:04:40.995 --> 00:04:46.169
+00:04:52.863 --> 00:04:58.296
 All twenty together send seventy thousand tokens, and a paid service counts each one.
 
-00:04:46.869 --> 00:04:50.408
+00:04:58.996 --> 00:05:02.704
 So a chat that worked in the morning can lose its first lines in the afternoon.
 
-00:04:52.608 --> 00:04:57.785
+00:05:04.904 --> 00:05:10.350
 Your coding assistant has a window too, so look at the one that Grace uses, Claude Code.
 
-00:04:58.485 --> 00:05:02.408
+00:05:11.050 --> 00:05:15.177
 She types slash context, and it shows what fills the window.
 
-00:05:03.108 --> 00:05:06.965
+00:05:15.877 --> 00:05:19.930
 The rules of the project are in it, the files that it read, and the chat.
 
-00:05:07.665 --> 00:05:12.729
+00:05:20.630 --> 00:05:25.962
 The biggest part is a build log that Grace pasted, but only a few lines of it show the error.
 
-00:05:13.429 --> 00:05:16.287
+00:05:26.662 --> 00:05:29.664
 Next time, she pastes only the lines around the error.
 
-00:05:16.987 --> 00:05:21.185
+00:05:30.364 --> 00:05:34.779
 For a new task, she types slash clear, and the chat starts empty.
 
-00:05:21.885 --> 00:05:27.719
+00:05:35.479 --> 00:05:41.610
 For the same long task, she types slash compact, and a short summary replaces the old chat.
 
-00:05:29.919 --> 00:05:34.470
+00:05:43.810 --> 00:05:48.604
 Can Grace take a bigger window for her app? Sometimes that is the right step.
 
-00:05:35.170 --> 00:05:40.015
+00:05:49.304 --> 00:05:54.394
 In Ollama, the window is a setting, and a small computer starts with four thousand tokens.
 
-00:05:40.715 --> 00:05:45.470
+00:05:55.094 --> 00:06:00.098
 Her model allows over two hundred thousand, but a bigger window needs more memory.
 
-00:05:46.170 --> 00:05:48.553
+00:06:00.798 --> 00:06:03.302
 And more text does not always give a better answer.
 
-00:05:49.253 --> 00:05:52.791
+00:06:04.002 --> 00:06:07.731
 One study tested eighteen models with questions about old chats.
 
-00:05:53.491 --> 00:05:58.025
+00:06:08.431 --> 00:06:13.205
 Three hundred tokens of the right text gave better answers than a hundred thousand of everything.
 
-00:05:58.725 --> 00:06:02.932
+00:06:13.905 --> 00:06:18.335
 The name for this is context rot: the text gets longer, and the answers get worse.
 
-00:06:05.132 --> 00:06:08.459
+00:06:20.535 --> 00:06:24.042
 Now Grace repairs her app, and the job has five questions.
 
-00:06:09.159 --> 00:06:10.965
+00:06:24.742 --> 00:06:26.643
 Question one: was text cut?
 
-00:06:11.665 --> 00:06:15.702
+00:06:27.343 --> 00:06:31.590
 The server sends a count with each answer: the tokens that the model read.
 
-00:06:16.402 --> 00:06:21.432
+00:06:32.290 --> 00:06:37.590
 So Grace writes two numbers to the log: how much she sent, and how much the model read.
 
-00:06:22.132 --> 00:06:25.861
+00:06:38.290 --> 00:06:42.213
 She asks the question of the customer again, and looks at the log.
 
-00:06:26.561 --> 00:06:31.061
+00:06:42.913 --> 00:06:47.655
 The app sent about six thousand tokens, but the model read only two thousand.
 
-00:06:31.761 --> 00:06:33.667
+00:06:48.355 --> 00:06:50.357
 So yes, the server cut the text.
 
-00:06:35.867 --> 00:06:38.510
+00:06:52.557 --> 00:06:55.346
 Question two: how much fits in her window?
 
-00:06:39.210 --> 00:06:42.639
+00:06:56.046 --> 00:06:59.663
 Grace starts with the answer, and keeps five hundred tokens for it.
 
-00:06:43.339 --> 00:06:47.548
+00:07:00.363 --> 00:07:04.793
 Then she takes six hundred for the instructions, and eighty for the question.
 
-00:06:48.248 --> 00:06:53.268
+00:07:05.493 --> 00:07:10.780
 Now about two thousand nine hundred are left, and that is enough for six notes.
 
-00:06:53.968 --> 00:06:58.574
+00:07:11.480 --> 00:07:16.333
 She sends only five and keeps some room free, because her own count is not exact.
 
-00:06:59.274 --> 00:07:01.232
+00:07:17.033 --> 00:07:19.105
 Question three: which five notes?
 
-00:07:01.932 --> 00:07:06.058
+00:07:19.805 --> 00:07:24.152
 The app takes the notes that are closest to the question, and note three is the first of them.
 
-00:07:06.758 --> 00:07:09.843
+00:07:24.852 --> 00:07:28.094
 The lesson Embeddings shows how code finds the closest text.
 
-00:07:12.043 --> 00:07:14.833
+00:07:30.294 --> 00:07:33.227
 Question four: is the answer right now?
 
-00:07:15.533 --> 00:07:20.534
+00:07:33.927 --> 00:07:39.192
 Grace asks again, and the app says: eighty-four dollars, by June twelfth.
 
-00:07:21.234 --> 00:07:24.355
+00:07:39.892 --> 00:07:43.174
 The two numbers in the log are close, so no text was cut.
 
-00:07:25.055 --> 00:07:28.919
+00:07:43.874 --> 00:07:47.944
 The model is the same as before, and only the text in the window is new.
 
-00:07:29.619 --> 00:07:33.089
+00:07:48.644 --> 00:07:52.288
 Question five: can this fault come back without a sign?
 
-00:07:33.789 --> 00:07:38.262
+00:07:52.988 --> 00:07:57.695
 So Grace writes a test. It compares the two numbers, and it fails when text was cut.
 
-00:07:38.962 --> 00:07:43.267
+00:07:58.395 --> 00:08:02.937
 She opens a pull request, her teammate says yes, and the repair goes into the app.
 
-00:07:45.467 --> 00:07:49.456
+00:08:05.137 --> 00:08:09.337
 So when do you send less text, and when do you take a bigger window?
 
-00:07:50.156 --> 00:07:52.678
+00:08:10.037 --> 00:08:12.689
 Does the answer need only a part of the text?
 
-00:07:53.378 --> 00:07:58.552
+00:08:13.389 --> 00:08:18.843
 Then send only that part: it costs less, and the answer starts earlier.
 
-00:07:59.252 --> 00:08:03.966
+00:08:19.543 --> 00:08:24.509
 Does the answer need all of it, for example a summary of the full case?
 
-00:08:04.666 --> 00:08:08.160
+00:08:25.209 --> 00:08:28.887
 Then take a bigger window, or summarize the text in parts.
 
-00:08:08.860 --> 00:08:14.034
+00:08:29.587 --> 00:08:35.040
 Is it one fact that must always be right, for example a date that an agent confirmed?
 
-00:08:14.734 --> 00:08:18.529
+00:08:35.740 --> 00:08:39.742
 Then give it a field in the database, and send this field in each call.
 
-00:08:19.229 --> 00:08:22.692
+00:08:40.442 --> 00:08:44.088
 And for a short question with a short text, you need no plan.
 
-00:08:24.892 --> 00:08:27.103
+00:08:46.288 --> 00:08:48.616
 A few rules keep your window clean.
 
-00:08:27.803 --> 00:08:31.796
+00:08:49.316 --> 00:08:53.521
 Keep room for the answer first. With no room, the answer stops in the middle.
 
-00:08:32.496 --> 00:08:37.891
+00:08:54.221 --> 00:08:59.900
 Log how much you send and how much the model reads, because a cut has no error.
 
-00:08:38.591 --> 00:08:42.767
+00:09:00.600 --> 00:09:04.981
 Set the size of the window yourself, because the start value can be small.
 
-00:08:43.467 --> 00:08:48.375
+00:09:05.681 --> 00:09:10.844
 Start an empty chat for a new task, because old text still costs tokens.
 
-00:08:49.075 --> 00:08:54.423
+00:09:11.544 --> 00:09:17.172
 Do not paste a full log or book, because text that you do not need can hurt the answer.
 
-00:08:55.123 --> 00:08:57.825
+00:09:17.872 --> 00:09:20.712
 Do not trust an answer only because it sounds sure.
 
-00:08:58.525 --> 00:09:02.528
+00:09:21.412 --> 00:09:25.625
 Do not send a chat without a limit: write a summary of the old part.
 
-00:09:03.228 --> 00:09:08.506
+00:09:26.325 --> 00:09:31.880
 And do not keep an important fact only in the chat, because a summary can lose it.
 
-00:09:10.706 --> 00:09:12.607
+00:09:34.080 --> 00:09:36.075
 Look at the whole picture one more time.
 
-00:09:13.307 --> 00:09:18.026
+00:09:36.775 --> 00:09:41.738
 The app sends the instructions, the question and the best notes in one call.
 
-00:09:18.726 --> 00:09:23.009
+00:09:42.438 --> 00:09:46.934
 All of it shares one window, and the answer has its own room there.
 
-00:09:23.709 --> 00:09:27.318
+00:09:47.634 --> 00:09:51.431
 If the text is too long, the server can cut it with no error.
 
-00:09:28.018 --> 00:09:31.589
+00:09:52.131 --> 00:09:55.885
 So the app compares two numbers: sent and read.
 
-00:09:32.289 --> 00:09:36.270
+00:09:56.585 --> 00:10:00.778
 Now open a project of your own, and find one call to a model.
 
-00:09:36.970 --> 00:09:42.231
+00:10:01.478 --> 00:10:07.018
 Write down the size of its window, the tokens that you send, and the tokens that the model reads.
