@@ -1,280 +1,280 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.855
+00:00:00.800 --> 00:00:04.013
 Sam asks his bill app: please pay my water bill.
 
-00:00:04.555 --> 00:00:09.643
+00:00:04.713 --> 00:00:10.082
 An AI model writes the request for the bank, and code checks it: five things are wrong.
 
-00:00:10.343 --> 00:00:17.148
+00:00:10.782 --> 00:00:17.942
 The app tells the model: fix it. After one repair, three are wrong. After two repairs, only two.
 
-00:00:17.848 --> 00:00:22.601
+00:00:18.642 --> 00:00:23.633
 But after the next repair, the pay date is wrong again, and the number goes up to three.
 
-00:00:23.301 --> 00:00:27.041
+00:00:24.333 --> 00:00:28.266
 Sam waits, each repair costs money, and no error comes.
 
-00:00:27.741 --> 00:00:31.594
+00:00:28.966 --> 00:00:33.008
 This is a stuck repair loop: it goes on, but it does not get better.
 
-00:00:32.294 --> 00:00:37.110
+00:00:33.708 --> 00:00:38.785
 In this video, you see how to find a stuck loop, when to stop it, and what to write then.
 
-00:00:39.310 --> 00:00:43.946
+00:00:40.984 --> 00:00:45.860
 Olivia is the developer of this app, and she knows such loops from her own desk.
 
-00:00:44.646 --> 00:00:49.569
+00:00:46.560 --> 00:00:51.756
 Four of her five tests are red, and an AI assistant repairs the function for late fees.
 
-00:00:50.269 --> 00:00:55.182
+00:00:52.456 --> 00:00:57.621
 The tests know the rules of the company, for example: a payment two days late has no fee.
 
-00:00:55.882 --> 00:00:58.838
+00:00:58.321 --> 00:01:01.413
 But she writes only: four of five tests failed, fix it.
 
-00:00:59.538 --> 00:01:03.545
+00:01:02.113 --> 00:01:06.338
 This names no test and no rule, so the assistant must guess.
 
-00:01:04.245 --> 00:01:09.566
+00:01:07.038 --> 00:01:12.624
 After five repairs, four tests are red again. One got green, but another one got red.
 
-00:01:11.766 --> 00:01:13.980
+00:01:14.824 --> 00:01:17.144
 Think of a new flat with five faults on a list.
 
-00:01:14.680 --> 00:01:18.616
+00:01:17.844 --> 00:01:21.972
 A builder repairs, and an inspector counts the open lines after each visit.
 
-00:01:19.316 --> 00:01:23.147
+00:01:22.672 --> 00:01:26.686
 First five lines, then three, then two. That is good.
 
-00:01:23.847 --> 00:01:29.033
+00:01:27.386 --> 00:01:32.830
 Then the wet spot on the wall is back, under the new paint, so three lines are open again.
 
-00:01:29.733 --> 00:01:34.866
+00:01:33.530 --> 00:01:38.907
 So the inspector says stop: more paint does not help, somebody must find the cause.
 
-00:01:37.066 --> 00:01:39.331
+00:01:41.107 --> 00:01:43.493
 Your code can have an inspector too.
 
-00:01:40.031 --> 00:01:42.183
+00:01:44.193 --> 00:01:46.463
 The builder is the model that repairs.
 
-00:01:42.883 --> 00:01:45.720
+00:01:47.163 --> 00:01:50.146
 The inspector is a check in code, such as your tests.
 
-00:01:46.420 --> 00:01:51.559
+00:01:50.846 --> 00:01:56.257
 A line on the list is a defect: one rule that fails, such as one red test.
 
-00:01:52.259 --> 00:01:54.549
+00:01:56.957 --> 00:01:59.365
 The wet spot is a defect that comes back.
 
-00:01:55.249 --> 00:02:01.020
+00:02:00.065 --> 00:02:06.137
 One thing is different: a builder remembers his last visit, but a model knows only what you send.
 
-00:02:03.220 --> 00:02:08.221
+00:02:08.337 --> 00:02:13.591
 To see a stuck loop, count after each round. One round is one repair and one check.
 
-00:02:08.921 --> 00:02:14.494
+00:02:14.291 --> 00:02:20.151
 But the number alone does not show all. Olivia had four red tests after each round.
 
-00:02:15.194 --> 00:02:20.477
+00:02:20.851 --> 00:02:26.394
 So give each defect a name that stays the same. For tests, take the name of the test.
 
-00:02:21.177 --> 00:02:24.506
+00:02:27.094 --> 00:02:30.590
 Now look at the real run of Olivia, one column for each round.
 
-00:02:25.206 --> 00:02:28.995
+00:02:31.290 --> 00:02:35.271
 The test on time was red, then it was green for three rounds.
 
-00:02:29.695 --> 00:02:32.888
+00:02:35.971 --> 00:02:39.337
 In round four, it is red again: this defect came back.
 
-00:02:35.088 --> 00:02:39.124
+00:02:41.537 --> 00:02:45.788
 Two signs tell you that a loop is stuck, and one of them is enough.
 
-00:02:39.824 --> 00:02:42.499
+00:02:46.488 --> 00:02:49.298
 Sign one: a defect comes back.
 
-00:02:43.199 --> 00:02:47.079
+00:02:49.998 --> 00:02:54.083
 The model breaks what it repaired before, so it goes in a circle.
 
-00:02:47.779 --> 00:02:51.227
+00:02:54.783 --> 00:02:58.418
 Sign two: for two rounds, the number does not go down.
 
-00:02:51.927 --> 00:02:57.126
+00:02:59.118 --> 00:03:04.597
 Both are a few lines of code. Keep a list of the names that were repaired, and the lowest number.
 
-00:02:57.826 --> 00:03:03.949
+00:03:05.297 --> 00:03:11.748
 The loop of Olivia stops after round two: four, four, four, so the number did not go down.
 
-00:03:04.649 --> 00:03:08.675
+00:03:12.448 --> 00:03:16.694
 Do not ask the model if the code is better now, because it often says yes.
 
-00:03:10.875 --> 00:03:13.488
+00:03:18.894 --> 00:03:21.637
 The loop stops. What does Olivia do now?
 
-00:03:14.188 --> 00:03:17.716
+00:03:22.337 --> 00:03:26.058
 She does what you do with a colleague: she looks at what he knows.
 
-00:03:18.416 --> 00:03:23.510
+00:03:26.758 --> 00:03:32.122
 She reads one red test: a payment two days late must cost nothing.
 
-00:03:24.210 --> 00:03:27.185
+00:03:32.822 --> 00:03:35.946
 This rule is in the test, but the assistant never saw it.
 
-00:03:27.885 --> 00:03:31.183
+00:03:36.646 --> 00:03:40.114
 So the model is not the problem. The message is the problem.
 
-00:03:33.383 --> 00:03:38.864
+00:03:42.314 --> 00:03:48.095
 She goes back to the first code, and she writes a new message, with one line for each red test.
 
-00:03:39.564 --> 00:03:44.425
+00:03:48.795 --> 00:03:53.910
 Each line has the name, what came out, what is right, and the rule.
 
-00:03:45.125 --> 00:03:49.807
+00:03:54.610 --> 00:03:59.549
 On time: the fee was ten, it must be zero, no fee on the due date.
 
-00:03:50.507 --> 00:03:55.129
+00:04:00.249 --> 00:04:05.127
 Then one more sentence: change only what these tests need, and keep the rest.
 
-00:03:55.829 --> 00:03:59.561
+00:04:05.827 --> 00:04:09.749
 With this list, the same model had no red test after two repairs.
 
-00:04:00.261 --> 00:04:03.606
+00:04:10.449 --> 00:04:13.969
 Her code can write this list, because the tests know all of it.
 
-00:04:05.806 --> 00:04:11.690
+00:04:16.169 --> 00:04:22.354
 Now back to the app of Sam. No developer looks at this loop, so the app must see it.
 
-00:04:12.390 --> 00:04:15.960
+00:04:23.054 --> 00:04:26.810
 The check in code reads the payment request before the bank gets it.
 
-00:04:16.660 --> 00:04:22.220
+00:04:27.510 --> 00:04:33.373
 It knows six rules. For example, the amount is in cents, and the pay date is not too late.
 
-00:04:22.920 --> 00:04:29.233
+00:04:34.073 --> 00:04:40.724
 This is the real run with only fix it: five defects, then three, then two, then three.
 
-00:04:29.933 --> 00:04:34.521
+00:04:41.424 --> 00:04:46.252
 The name pay date was gone, and now it is back, so the code stops the loop.
 
-00:04:35.221 --> 00:04:38.111
+00:04:46.952 --> 00:04:49.994
 And the app does not send the last draft to the bank.
 
-00:04:40.311 --> 00:04:44.964
+00:04:52.194 --> 00:04:57.101
 For the app, Olivia writes the list as records, so that code can build it.
 
-00:04:45.664 --> 00:04:49.689
+00:04:57.801 --> 00:05:02.036
 A record has the name of the defect, and the field where it is.
 
-00:04:50.389 --> 00:04:55.701
+00:05:02.736 --> 00:05:08.325
 It has the value that the check saw. The model wanted to pay on the third of January.
 
-00:04:56.401 --> 00:05:01.592
+00:05:09.025 --> 00:05:14.489
 And it has the rule, and a hint: pay on the first, because the bank needs two days.
 
-00:05:02.292 --> 00:05:05.918
+00:05:15.189 --> 00:05:19.023
 The model did not know this rule, so before, it had to guess.
 
-00:05:06.618 --> 00:05:10.507
+00:05:19.723 --> 00:05:23.821
 With the records, one repair was enough: from five defects to one.
 
-00:05:12.707 --> 00:05:18.199
+00:05:26.021 --> 00:05:31.800
 The last of the five defects is the approval: Sam must say yes to his payment.
 
-00:05:18.899 --> 00:05:23.325
+00:05:32.500 --> 00:05:37.150
 No model can repair this, so the loop stops at once and asks him.
 
-00:05:24.025 --> 00:05:28.649
+00:05:37.850 --> 00:05:42.733
 In some of our runs, the model wrote a name into this field, such as customer.
 
-00:05:29.349 --> 00:05:34.357
+00:05:43.433 --> 00:05:48.701
 So the check accepts only a yes that is on record, and not a text from the model.
 
-00:05:35.057 --> 00:05:39.572
+00:05:49.401 --> 00:05:54.158
 The same is true for a missing key, or for a fact that only a person knows.
 
-00:05:41.772 --> 00:05:44.326
+00:05:56.358 --> 00:05:59.047
 So each run ends in one of three ways.
 
-00:05:45.026 --> 00:05:48.509
+00:05:59.747 --> 00:06:03.405
 Accepted: no defect is open, and the draft goes out.
 
-00:05:49.209 --> 00:05:54.277
+00:06:04.105 --> 00:06:09.442
 Blocked: only a person can go on. Say what is missing, ask, and continue later.
 
-00:05:54.977 --> 00:05:58.352
+00:06:10.142 --> 00:06:13.685
 Exhausted: the loop is stuck, or it has no rounds left.
 
-00:05:59.052 --> 00:06:02.417
+00:06:14.385 --> 00:06:17.939
 Then the last draft does not go out, because it still has defects.
 
-00:06:03.117 --> 00:06:07.247
+00:06:18.639 --> 00:06:22.983
 Many tools can only limit the rounds. You write the other ends in your own code.
 
-00:06:09.447 --> 00:06:13.397
+00:06:25.183 --> 00:06:29.327
 When do you use a repair loop at work? Ask three questions.
 
-00:06:14.097 --> 00:06:19.435
+00:06:30.027 --> 00:06:35.639
 Can code check the result, as with tests? If not, build no loop, and let a person look.
 
-00:06:20.135 --> 00:06:24.826
+00:06:36.339 --> 00:06:41.260
 Do you know which rule fails? Then send the list, and allow a few rounds.
 
-00:06:25.526 --> 00:06:30.992
+00:06:41.960 --> 00:06:47.702
 Is a defect back, or is the number flat? Then stop, and change something.
 
-00:06:31.692 --> 00:06:35.188
+00:06:48.402 --> 00:06:52.073
 You can add the missing rule, start again with the list, or ask a person.
 
-00:06:35.888 --> 00:06:40.352
+00:06:52.773 --> 00:06:57.477
 This is also good for your own day: after two times fix it, stop and read the error.
 
-00:06:42.552 --> 00:06:45.199
+00:06:59.677 --> 00:07:02.459
 Now some dos and don'ts.
 
-00:06:45.899 --> 00:06:48.601
+00:07:03.159 --> 00:07:06.000
 Do count in code, after each round.
 
-00:06:49.301 --> 00:06:51.810
+00:07:06.700 --> 00:07:09.337
 Do give each defect a name that stays the same.
 
-00:06:52.510 --> 00:06:55.198
+00:07:10.037 --> 00:07:12.876
 Do write the rule into the message, not only the error.
 
-00:06:55.898 --> 00:07:00.118
+00:07:13.576 --> 00:07:18.019
 Do test your hints, because a wrong hint sends the model the wrong way.
 
-00:07:00.818 --> 00:07:02.793
+00:07:18.719 --> 00:07:20.798
 Do not write only fix it.
 
-00:07:03.493 --> 00:07:06.248
+00:07:21.498 --> 00:07:24.393
 Do not ask the model to grade its own repair.
 
-00:07:06.948 --> 00:07:09.833
+00:07:25.093 --> 00:07:28.131
 Do not use the last draft of a stuck loop.
 
-00:07:10.533 --> 00:07:13.637
+00:07:28.831 --> 00:07:32.103
 And do not let a model fill in an approval or a key.
 
-00:07:15.837 --> 00:07:17.693
+00:07:34.303 --> 00:07:36.261
 Look at the whole loop one more time.
 
-00:07:18.393 --> 00:07:21.210
+00:07:36.961 --> 00:07:39.939
 The model writes a draft, and code checks it.
 
-00:07:21.910 --> 00:07:25.813
+00:07:40.639 --> 00:07:44.750
 Each defect gets a name, and the list goes back to the model.
 
-00:07:26.513 --> 00:07:29.922
+00:07:45.450 --> 00:07:49.049
 A defect comes back, or the number is flat: stop.
 
-00:07:30.622 --> 00:07:36.065
+00:07:49.749 --> 00:07:55.485
 Olivia writes the fee rules into the file that her assistant reads first, for the next time.
 
-00:07:36.765 --> 00:07:41.901
+00:07:56.185 --> 00:08:01.606
 Now it is your turn: take a small function with a red test, and write only fix it.
 
-00:07:42.601 --> 00:07:45.823
+00:08:02.306 --> 00:08:05.700
 Count the red tests after each round, and then send the list.

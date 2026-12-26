@@ -1,238 +1,238 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.534
+00:00:00.800 --> 00:00:05.778
 A customer asks the helper of a bill app: can I schedule a payment for next year?
 
-00:00:06.434 --> 00:00:10.894
+00:00:06.478 --> 00:00:11.181
 The helper says that it does not know. But the help pages have the rule.
 
-00:00:12.594 --> 00:00:18.933
+00:00:11.881 --> 00:00:18.555
 So one step in the helper failed. The log has only one line: a question, one second, no answer.
 
-00:00:19.633 --> 00:00:25.196
+00:00:19.255 --> 00:00:25.120
 It is like a closed box. The developer sees what goes in and what comes out, and nothing between.
 
-00:00:25.896 --> 00:00:30.908
+00:00:25.820 --> 00:00:31.100
 Tracing opens this box. Your code writes down each step, with its time.
 
-00:00:31.608 --> 00:00:35.809
+00:00:31.800 --> 00:00:36.210
 You learn how to record the steps, what to leave out, and how to find the one that failed.
 
-00:00:38.009 --> 00:00:42.037
+00:00:38.410 --> 00:00:42.651
 Daniel is the developer of this helper, and he must repair it.
 
-00:00:42.737 --> 00:00:45.072
+00:00:43.351 --> 00:00:45.804
 He knows that three steps run for each question.
 
-00:00:45.772 --> 00:00:49.537
+00:00:46.504 --> 00:00:50.468
 The router, a small model call, picks the way for the message.
 
-00:00:50.237 --> 00:00:53.164
+00:00:51.168 --> 00:00:54.244
 The search looks for the right text in the help pages.
 
-00:00:53.864 --> 00:00:57.527
+00:00:54.944 --> 00:00:58.800
 The answer step, a second model call, writes the reply.
 
-00:00:58.227 --> 00:01:02.585
+00:00:59.500 --> 00:01:04.086
 Each of them can be the fault. If he only guesses, he can repair the wrong one.
 
-00:01:04.785 --> 00:01:09.239
+00:01:06.286 --> 00:01:10.966
 Daniel knows this problem from his new bathroom. Water runs out of the shower.
 
-00:01:09.939 --> 00:01:14.637
+00:01:11.666 --> 00:01:16.599
 The bill says only: one bathroom, three days. This does not help him.
 
-00:01:15.337 --> 00:01:20.321
+00:01:17.299 --> 00:01:22.540
 A good company gives him a work list. Each job has one line, with a name and the time.
 
-00:01:21.021 --> 00:01:26.182
+00:01:23.240 --> 00:01:28.654
 Some jobs have smaller jobs inside. Under the plumber, he reads: the pipes, and the shower.
 
-00:01:26.882 --> 00:01:31.709
+00:01:29.354 --> 00:01:34.437
 He reads it from the top. At the shower, the seal is missing. Now he knows whom to call.
 
-00:01:33.909 --> 00:01:41.454
+00:01:36.637 --> 00:01:44.573
 Now the same in the helper. The work list is a trace, the record of one message and its reply.
 
-00:01:42.154 --> 00:01:46.073
+00:01:45.273 --> 00:01:49.405
 Each line is a span: one step, with a start and an end.
 
-00:01:46.773 --> 00:01:51.389
+00:01:50.105 --> 00:01:54.959
 A job inside a job is a child. So all spans of one message make a tree.
 
-00:01:52.089 --> 00:01:55.451
+00:01:55.659 --> 00:01:59.199
 One thing is different: a work list is a proof for the customer.
 
-00:01:56.151 --> 00:02:01.391
+00:01:59.899 --> 00:02:05.409
 A trace is only for you, and a crash can leave gaps. It is never the proof of a payment.
 
-00:02:03.591 --> 00:02:06.904
+00:02:07.609 --> 00:02:11.097
 This is the tree for the question of the customer, from a real run.
 
-00:02:07.604 --> 00:02:12.869
+00:02:11.797 --> 00:02:17.342
 At the top is the full turn: the message, and all that happens until the reply.
 
-00:02:13.569 --> 00:02:17.601
+00:02:18.042 --> 00:02:22.290
 Under it are its children: the router, the search, and the answer step.
 
-00:02:18.301 --> 00:02:23.126
+00:02:22.990 --> 00:02:28.064
 Each bar is as long as its time. The full turn took about one second.
 
-00:02:23.826 --> 00:02:28.663
+00:02:28.764 --> 00:02:33.860
 The answer step took most of it, and the search needed only ten thousandths of a second.
 
-00:02:30.863 --> 00:02:34.317
+00:02:36.060 --> 00:02:39.691
 In Python, a span is a with block around one step.
 
-00:02:35.017 --> 00:02:38.663
+00:02:40.391 --> 00:02:44.219
 At the start, the span gets an id, and its clock runs.
 
-00:02:39.363 --> 00:02:43.919
+00:02:44.919 --> 00:02:49.720
 Your code works inside the block, and it adds facts, such as the route.
 
-00:02:44.619 --> 00:02:48.506
+00:02:50.420 --> 00:02:54.509
 At the end, the span writes one line into a file, with its time.
 
-00:02:49.206 --> 00:02:54.149
+00:02:55.209 --> 00:03:00.402
 And if the step fails? The block still ends, and the line has the name of the error.
 
-00:02:56.349 --> 00:02:58.388
+00:03:02.602 --> 00:03:04.751
 How does a span know its parent?
 
-00:02:59.088 --> 00:03:02.143
+00:03:05.451 --> 00:03:08.665
 One variable always holds the span that you are in now.
 
-00:03:02.843 --> 00:03:06.266
+00:03:09.365 --> 00:03:12.969
 The turn opens first, and it goes into this variable.
 
-00:03:06.966 --> 00:03:11.204
+00:03:13.669 --> 00:03:18.137
 Then the router opens. It finds its parent there, and it takes the place.
 
-00:03:12.004 --> 00:03:16.498
+00:03:18.937 --> 00:03:23.675
 When the router ends, the turn comes back. So the search finds the right parent too.
 
-00:03:17.198 --> 00:03:20.128
+00:03:24.375 --> 00:03:27.461
 And you pass no ids through your functions by hand.
 
-00:03:22.328 --> 00:03:23.857
+00:03:29.661 --> 00:03:31.282
 What do you write into a span?
 
-00:03:24.557 --> 00:03:29.417
+00:03:31.982 --> 00:03:37.097
 The name of the model, the number of tokens, the time, and the reason why the model stopped.
 
-00:03:30.117 --> 00:03:35.701
+00:03:37.797 --> 00:03:43.662
 But not the question, and not the reply. They can hold private data, and many people read logs.
 
-00:03:36.401 --> 00:03:39.947
+00:03:44.362 --> 00:03:48.094
 For a test with fake data, Daniel can switch the text on.
 
-00:03:40.647 --> 00:03:45.053
+00:03:48.794 --> 00:03:53.433
 Even then, a mask hides card numbers, email addresses, and phone numbers.
 
-00:03:47.253 --> 00:03:49.556
+00:03:55.633 --> 00:03:58.037
 After one day, the file has many trees.
 
-00:03:50.256 --> 00:03:54.388
+00:03:58.737 --> 00:04:03.079
 A small viewer prints them, and one option shows only the turns with a problem.
 
-00:03:55.088 --> 00:03:57.970
+00:04:03.779 --> 00:04:06.785
 But a customer who complains does not know your file.
 
-00:03:58.670 --> 00:04:04.066
+00:04:07.485 --> 00:04:13.141
 So each reply also carries its trace id, the number that all spans of this turn share.
 
-00:04:04.766 --> 00:04:07.977
+00:04:13.841 --> 00:04:17.207
 With this id, Daniel finds the right tree in seconds.
 
-00:04:10.177 --> 00:04:14.719
+00:04:19.407 --> 00:04:24.184
 Now Daniel opens the tree of the bad reply, and he reads it from the top.
 
-00:04:15.419 --> 00:04:19.618
+00:04:24.884 --> 00:04:29.306
 The router says: this is a question about the rules. This is right.
 
-00:04:20.318 --> 00:04:25.536
+00:04:30.006 --> 00:04:35.484
 The search kept four texts. The tree has only their names, so he opens the first one.
 
-00:04:26.236 --> 00:04:30.923
+00:04:36.184 --> 00:04:41.120
 It says: at most sixty days ahead. So the search found the rule.
 
-00:04:31.623 --> 00:04:37.202
+00:04:41.820 --> 00:04:47.702
 The answer step has a note: the model refused. It had the rule, and it did not use it.
 
-00:04:37.902 --> 00:04:42.056
+00:04:48.402 --> 00:04:52.778
 So Daniel works on the prompt of the answer step, and he does not touch the search.
 
-00:04:42.756 --> 00:04:48.239
+00:04:53.478 --> 00:04:59.253
 If the search loses the rule, the answer fails too. So stop at the first step that looks wrong.
 
-00:04:50.439 --> 00:04:52.633
+00:05:01.453 --> 00:05:03.769
 A trace also shows where the time goes.
 
-00:04:53.333 --> 00:04:59.277
+00:05:04.469 --> 00:05:10.731
 Another customer asks for a payment. The helper calls a model three times, and uses two tools.
 
-00:04:59.977 --> 00:05:05.152
+00:05:11.431 --> 00:05:16.878
 In our test, the full turn took nine seconds, and the model calls took almost all of it.
 
-00:05:05.852 --> 00:05:08.893
+00:05:17.578 --> 00:05:20.786
 The two tools together needed less than four thousandths of a second.
 
-00:05:09.593 --> 00:05:14.328
+00:05:21.486 --> 00:05:26.469
 So a faster tool saves nothing here. A shorter prompt or a smaller model can help.
 
-00:05:16.528 --> 00:05:18.265
+00:05:28.669 --> 00:05:30.496
 Which tools do you need for this?
 
-00:05:18.965 --> 00:05:23.453
+00:05:31.196 --> 00:05:35.914
 Does your program make only one model call? Then one log line is enough.
 
-00:05:24.153 --> 00:05:29.178
+00:05:36.614 --> 00:05:41.901
 Is it your own project, with several steps? Then a file and a small viewer are enough.
 
-00:05:29.878 --> 00:05:34.923
+00:05:42.601 --> 00:05:47.904
 Does a team look at the traces? Then take a viewer in the browser, such as Phoenix or Langfuse.
 
-00:05:35.623 --> 00:05:40.677
+00:05:48.604 --> 00:05:53.914
 A hosted viewer has a limit or a price for each span. So count your spans first.
 
-00:05:41.377 --> 00:05:46.165
+00:05:54.614 --> 00:05:59.651
 They all know the same names for spans, because OpenTelemetry is the common standard.
 
-00:05:48.365 --> 00:05:54.473
+00:06:01.851 --> 00:06:08.279
 Do give each step its own span: the router, the search, each model call, and each tool.
 
-00:05:55.173 --> 00:05:59.261
+00:06:08.979 --> 00:06:13.275
 Do write down numbers and names: the model, the tokens, the time.
 
-00:05:59.961 --> 00:06:02.623
+00:06:13.975 --> 00:06:16.781
 Do send the trace id with each reply.
 
-00:06:03.323 --> 00:06:05.092
+00:06:17.481 --> 00:06:19.349
 Do read a tree from the top.
 
-00:06:05.792 --> 00:06:10.637
+00:06:20.049 --> 00:06:25.162
 Do not trace only the model call. Then a fault in the search looks like a fault of the model.
 
-00:06:11.337 --> 00:06:14.657
+00:06:25.862 --> 00:06:29.352
 Do not write the words of customers into the log of the live app.
 
-00:06:15.357 --> 00:06:20.156
+00:06:30.052 --> 00:06:35.118
 And do not mask the ids of your spans. Then a span loses its tree.
 
-00:06:22.356 --> 00:06:24.297
+00:06:37.318 --> 00:06:39.362
 Look at the whole picture one more time.
 
-00:06:24.997 --> 00:06:30.089
+00:06:40.062 --> 00:06:45.423
 Each step opens a span, finds its parent, and writes one line at its end.
 
-00:06:30.789 --> 00:06:35.426
+00:06:46.123 --> 00:06:51.004
 The lines of one message make a tree, and the tree shows the step that failed.
 
-00:06:36.126 --> 00:06:41.171
+00:06:51.704 --> 00:06:57.024
 Now send the question of the customer to the helper of this lesson, and print its tree.
 
-00:06:41.871 --> 00:06:46.772
+00:06:57.724 --> 00:07:02.877
 Then ask the helper to pay a bill, and find the slowest step of this turn.
 
-00:06:47.472 --> 00:06:51.669
+00:07:03.577 --> 00:07:07.998
 At the end, look into the file: are the words of the customer in it?

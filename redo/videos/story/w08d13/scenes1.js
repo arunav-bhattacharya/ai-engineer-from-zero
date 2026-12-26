@@ -7,14 +7,15 @@
   // step 2: the function, the tests and the message
   S[2] = function () {
     var s = '', W = 560;
-    s += w.who('Olivia', 1020, 268, 1.8, { on: 0, now: ['1@olivia', '4@she'] });
+    s += w.who('Olivia', 937, 250, 1.55, { on: 0, now: ['1@olivia', '4@she'] });
     s += w.ide(X, 108, W, 152, 'fees.py', { on: 2, now: ['2@function'], wait: '@assistant' }, 'Python') + w.src(X + 12, 194, W - 24, 1, K('def') + ' ' + f('late_fee') + '(amount, days_late):', { on: 2, wait: '@function' }) + w.src(X + 12, 234, W - 24, 2, '    ' + K('return') + ' amount * 0.1', { on: 2, wait: '@function' });
     s += w.term(X, 284, W, 264, 'pytest', { on: 1, now: ['2@tests'], wait: '@loops' });
     T5.forEach(function (n, i) { s += w.cmd(X + 12, 360 + i * 40, W - 24, (i < 4 ? 'FAILED  ' : 'PASSED  ') + 'test_' + n, { on: 2, off: i === 0 || i === 4 ? '6@four' : undefined, now: i === 1 ? ['3@days'] : [], wait: L(2, '@four') + i * 80 }, i < 4 ? 1 : 0); });
     s += w.cmd(X + 12, 360, W - 24, 'PASSED  test_on_time   then FAILED again', { on: 6, now: ['6@red'], wait: '@four' }, 1) + w.cmd(X + 12, 520, W - 24, 'FAILED  test_minimum   then PASSED again', { on: 6, now: ['6@green'], wait: '@four' });
-    s += w.ltag('Two days late: no fee', 690, 400, { on: 3, now: ['3@days'], wait: '@days' });
-    s += w.win(690, 440, 494, 140, 'AI assistant', 'chat', { on: 4, now: ['4@writes'], wait: '@only' }) + w.txt(716, 536, '4 of 5 tests failed. Fix it.', { on: 4, now: ['4@fix'], wait: '@four' }, B);
-    s += w.ltag('No test, no rule: a guess', 690, 622, { on: 5, now: ['5@guess'], wait: '@names' }) + w.note(X, 588, 'A real run with a small local model', { on: 6, wait: '@after' });
+    s += w.ltag('Two days late: no fee', 690, 352, { on: 3, now: ['3@days'], wait: '@days' });
+    // her assistant is Claude Code: the same dark terminal as in step 8
+    s += w.claude(690, 386, 494, 206, { on: 2, now: [], wait: '@assistant' }, { cwd: '~/bill-app', plain: 1 }) + w.ask(702, 526, 470, { on: 2, off: '4@four', wait: '@assistant' }) + w.you(702, 526, 470, '4 of 5 tests failed, fix it', { on: 4, now: ['4@fix'], wait: '@four' }) + w.did(702, 566, 470, 'Update', 'fees.py', { on: 5, now: ['5@guess'], wait: '@guess' });
+    s += w.ltag('No test, no rule: a guess', 690, 626, { on: 5, now: ['5@guess'], wait: '@names' }) + w.note(X, 588, 'A real run with a small local model', { on: 6, wait: '@after' });
     return { s: s };
   };
 
@@ -46,7 +47,8 @@
   var RUN = k.RUN = [[1, 1, 1, 1, 0], [0, 1, 1, 1, 1], [0, 1, 1, 1, 1], [0, 1, 1, 1, 1], [1, 1, 1, 1, 0], [1, 1, 1, 1, 0]];
   S[5] = function () {
     var s = '', X0 = 410, DX = 124, Y0 = 212, DY = 62, I = [];
-    s += w.txt(X, 140, 'Round', { on: 1, wait: '@round' }, { c: 'k' }) + [0, 1, 2, 3, 4, 5].map(function (r) { return w.txt(X0 + r * DX, 140, r ? String(r) : 'start', { on: 1, now: r === 4 ? ['6@four'] : [], wait: '@round' }, { a: 'middle', s: w.bold }); }).join('');
+    s += w.txt(X, 140, 'Round', { on: 1, wait: 0 }, { c: 'k' }) + [0, 1, 2, 3, 4, 5].map(function (r) { return w.txt(X0 + r * DX, 140, r ? String(r) : 'start', { on: 1, now: r === 4 ? ['6@four'] : [], wait: L(1, '@count') + r * 120 }, { a: 'middle', s: w.bold }); }).join('');
+    s += h.duo(X, 220, 330, 'One round', 'Then count again', { on: 1, off: 3, now: ['1@round#2'], wait: '@round' }, NAVY, 0, { on: 1, off: 3, wait: '@round' }) + h.duo(475, 220, 330, 'First', 'One repair', { on: 1, off: 3, now: ['1@repair'], wait: '@repair' }, '#84749B', 0, { on: 1, off: 3, wait: '@repair' }) + h.duo(854, 220, 330, 'Then', 'One check', { on: 1, off: 3, now: ['1@check'], wait: '@check' }, '#7FA487', 0, { on: 1, off: 3, wait: '@check' });
     T5.forEach(function (n, i) { s += w.txt(X, Y0 + 8 + i * DY, 'test_' + n, { on: 3, now: i === 0 ? ['5@time'] : [], wait: L(3, '@name') + i * 90 }, i === 0 ? B : {}); });
     RUN.forEach(function (c, r) { c.forEach(function (bad, i) { I.push({ k: 'c' + r + i + 'x', t: '', w: 96, h: 42, c: bad ? 'clay' : 'mint', d: 26, r: 10, p: P(X0 + r * DX, Y0 + i * DY), b: 4, at: L(4, '@look') + r * 330 + i * 30, way: 'drop', up: 50, hop: i === 0 && r === 4 ? [[6, L(6, '@red')]] : i === 0 && r > 0 && r < 4 ? [[5, L(5, '@green') + r * 120]] : [] }); }); });
     s += part('<path d="M' + X + ',512 H1100" stroke="#D5DEEC" stroke-width="1.6"/>', KP({ on: 2, wait: '@number' })) + w.txt(X, 552, 'Red tests', { on: 2, now: ['2@red'], wait: '@number' }, B) + [0, 1, 2, 3, 4, 5].map(function (r) { return w.txt(X0 + r * DX, 552, '4', { on: 2, now: ['2@four'], wait: L(2, '@four') + r * 100 }, { a: 'middle', s: w.bold }); }).join('');
@@ -58,6 +60,7 @@
   S[6] = function () {
     var s = '', W = 640, U = W - 24, R = 770, y = function (i) { return 410 + i * 42; };
     s += h.duo(X, 112, 530, 'Sign one: it comes back', 'A repaired defect is open again', { on: 2, now: ['2@comes', '3@circle'], wait: '@sign' }, RE) + h.duo(654, 112, 530, 'Sign two: the number is flat', 'It does not go down for two rounds', { on: 4, now: ['4@two'], wait: '@sign' }, BL);
+    s += w.ltag('Sign one', X, 146, { on: 1, off: 2, wait: '@signs' }) + w.ltag('Sign two', 654, 146, { on: 1, off: 4, wait: L(1, '@signs') + 350 });      // the first sentence has a picture
     s += w.txt(X, 262, 'One of them is enough: stop', { on: 1, now: ['1@one'], wait: '@one' }, B);
     s += w.ide(X, 324, W, 244, 'stuck.py', { on: 5, now: ['5@code'], wait: '@both' }, 'Python');
     ['back = names &amp; repaired', 'repaired |= last - names', 'flat = ' + f('min') + '(counts[-2:]) &gt;= ' + f('min') + '(counts[:-2])', K('if') + ' back ' + K('or') + ' flat: ' + f('stop') + '()'].forEach(function (c, i) { s += w.src(X + 12, y(i), U, i + 1, c, { on: 5, now: [['5@names'], ['5@repaired'], ['5@lowest', '6@down'], ['6@stops']][i], wait: L(5, '@both') + 250 + i * 160 }); });
@@ -80,10 +83,11 @@
   // step 8: the list
   S[8] = function () {
     var s = '', W = 1088, U = W - 24, C = [4, 1, 0], I = [];
-    s += w.ide(X, 108, W, 322, 'The new message', { on: 1, now: ['1@message'], wait: '@writes' });
-    [['These tests failed:', 1, '@writes', '1@line'], ['- on_time: late_fee(100, 0) gave 10.0, expected 0. Rule: no fee on the due date.', 2, '@name', '3@time'], ['- grace: late_fee(100, 2) gave 10.0, expected 0. Rule: no fee up to 2 days late.', 2, '@right', '2@rule'], ['- normal: late_fee(100, 3) gave 10.0, expected 5. Rule: 5% of the amount.', 2, '@right', '2@right'], ['- maximum: late_fee(1000, 10) gave 100.0, expected 25. Rule: never more than 25.', 2, '@rule', '2@rule'], ['Change only what these tests need. Keep the rest.', 4, '@change', '4@change']].forEach(function (r, i) { s += w.src(X + 12, 192 + i * 42, U, i + 1, r[0], { on: r[1], now: [r[3]], wait: r[2] }); });
-    s += w.txt(X, 506, 'Red tests', { on: 5, wait: 0 }, B) + w.note(X, 602, 'The same model, the same function. Short form of the message.', { on: 5, wait: 0 }) + w.ltag('Your code can write this list', 780, 596, { on: 6, now: ['6@code'], wait: '@code' });
-    C.forEach(function (n, i) { I.push({ k: 'n' + i, t: String(n), w: 86, h: 80, c: n ? 'blue' : 'mint', fs: 40, d: 46, r: 16, p: P(330 + i * 150, 500), b: 5, at: L(5, '@list') + i * 420, way: 'drop', up: 70 }); if (i) s += w.ar('M' + (330 + i * 150 - 94) + ',500 H' + (330 + i * 150 - 66), [330 + i * 150 - 54, 500], { on: 5, wait: L(5, '@list') + i * 420 }); });
+    // the same Claude Code as in step 2: one message with six lines, so one grey field behind all of them
+    s += w.claude(X, 104, W, 366, { on: 0, now: ['1@message'] }, { cwd: '~/bill-app', plain: 1 }) + part('<rect x="' + (X + 12) + '" y="220" width="' + U + '" height="238" rx="4" fill="#33342F"/><path d="M' + (X + 25) + ',235 l6,6 l-6,6" fill="none" stroke="#9A9A96" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 0, cls: 'code dark' }));
+    [['These tests failed:', 1, '@writes', '1@line'], ['- on_time: late_fee(100, 0) gave 10.0, expected 0. Rule: no fee on the due date.', 2, '@name', '3@time'], ['- grace: late_fee(100, 2) gave 10.0, expected 0. Rule: no fee up to 2 days late.', 2, '@right', '2@rule'], ['- normal: late_fee(100, 3) gave 10.0, expected 5. Rule: 5% of the amount.', 2, '@right', '2@right'], ['- maximum: late_fee(1000, 10) gave 100.0, expected 25. Rule: never more than 25.', 2, '@rule', '2@rule'], ['Change only what these tests need. Keep the rest.', 4, '@change', '4@change']].forEach(function (r, i) { var ly = 248 + i * 38; s += part('<rect class="hl hcc" x="' + (X + 38) + '" y="' + (ly - 24) + '" width="' + (U - 34) + '" height="34" rx="5" style="fill:#50524B"/><text class="mono cc" xml:space="preserve" x="' + (X + 48) + '" y="' + ly + '" style="fill:#fff">' + r[0] + '</text>', KP({ on: r[1], now: [r[3]], wait: r[2], cls: 'code dark' })); });
+    s += w.txt(X, 540, 'Red tests', { on: 0 }, B) + w.note(X, 622, 'The same model, the same function. Short form of the message.', { on: 5, wait: 0 }) + w.ltag('Your code can write this list', 780, 534, { on: 6, now: ['6@code'], wait: '@code' });
+    C.forEach(function (n, i) { I.push({ k: 'n' + i, t: String(n), w: 86, h: 80, c: n ? 'blue' : 'mint', fs: 40, d: 46, r: 16, p: P(330 + i * 150, 534), b: i ? 5 : 0, at: L(5, '@list') + i * 420, way: 'drop', up: 22 }); if (i) s += w.ar('M' + (330 + i * 150 - 94) + ',534 H' + (330 + i * 150 - 66), [330 + i * 150 - 54, 534], { on: 5, wait: L(5, '@list') + i * 420 }); });
     var D = k.blocks('z8', I, { on: 0 }, [2400, '40% 70%']); return { s: s + D.s, go: D.all(6) };
   };
 })();

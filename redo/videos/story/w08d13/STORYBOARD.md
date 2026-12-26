@@ -21,27 +21,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Right, and wrong again |  | 38 s |
-| 2 | The same thing at your desk |  | 32 s |
-| 3 | A wet spot on the wall |  | 25 s |
-| 4 | The flat in your code |  | 26 s |
-| 5 | Give each defect a name |  | 31 s |
-| 6 | Two signs to stop |  | 35 s |
-| 7 | Stop, and find the cause |  | 22 s |
-| 8 | A list in place of fix it |  | 32 s |
-| 9 | The same loop in an app |  | 34 s |
-| 10 | One record for each defect |  | 32 s |
-| 11 | One defect is not for the model |  | 28 s |
-| 12 | Three ways to end |  | 27 s |
-| 13 | How do you repair in a loop? |  | 32 s |
-| 14 | Dos and don’ts |  | 33 s |
-| 15 | The whole picture, and your turn |  | 32 s |
+| 1 | Right, and wrong again |  | 41 s |
+| 2 | The same thing at your desk |  | 34 s |
+| 3 | A wet spot on the wall |  | 27 s |
+| 4 | The flat in your code |  | 28 s |
+| 5 | Give each defect a name |  | 34 s |
+| 6 | Two signs to stop |  | 38 s |
+| 7 | Stop, and find the cause |  | 24 s |
+| 8 | A list in place of fix it |  | 34 s |
+| 9 | The same loop in an app |  | 37 s |
+| 10 | One record for each defect |  | 34 s |
+| 11 | One defect is not for the model |  | 31 s |
+| 12 | Three ways to end |  | 29 s |
+| 13 | How do you repair in a loop? |  | 35 s |
+| 14 | Dos and don’ts |  | 36 s |
+| 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 7:37.
+Total: about 8:16.
 
 ### 1. Right, and wrong again
 
-**Picture:** The payment request of Sam is a sheet with fields as solid blocks. After each repair, some fields turn green. Then the pay date turns red again. At the end, a counter stands next to the sheet: five, three, two, three.
+**Picture:** Sam in his kitchen, the phone with his bill app, and behind the scene the payment request with five fields. After each repair some fields turn green, then the pay date is wrong again. A row at the bottom counts: 5, 3, 2, 3. Then the name of the topic.
 
 1. Sam asks his bill app: please pay my water bill.
 2. An AI model writes the request for the bank, and code checks it: five things are wrong.
@@ -53,7 +53,7 @@ Total: about 7:37.
 
 ### 2. The same thing at your desk
 
-**Picture:** The file with the function, the five tests, and the message of Olivia to her assistant.
+**Picture:** The file with the function, the five tests, and the message of Olivia to Claude Code in the dark terminal.
 
 1. Olivia is the developer of this app, and she knows such loops from her own desk.
 2. Four of her five tests are red, and an AI assistant repairs the function for late fees.
@@ -118,7 +118,7 @@ Total: about 7:37.
 
 ### 8. A list in place of fix it
 
-**Picture:** The new message with one line for each red test, and the real result: the number of red tests goes to zero.
+**Picture:** The same Claude Code: the new message with one line for each red test, and the real result: the number of red tests goes to zero.
 
 1. She goes back to the first code, and she writes a new message, with one line for each red test.
 2. Each line has the name, what came out, what is right, and the rule.

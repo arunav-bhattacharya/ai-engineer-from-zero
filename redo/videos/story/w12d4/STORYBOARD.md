@@ -21,32 +21,32 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same sentence each time |  | 41 s |
-| 2 | One helper, three ways |  | 35 s |
-| 3 | The counter of a cloakroom |  | 23 s |
+| 1 | The same sentence each time |  | 43 s |
+| 2 | One helper, three ways |  | 37 s |
+| 3 | The counter of a cloakroom |  | 24 s |
 | 4 | One function is the counter |  | 22 s |
-| 5 | The full job: the function |  | 34 s |
-| 6 | Only the pages of this customer |  | 31 s |
-| 7 | The full job: one line |  | 29 s |
-| 8 | Who makes the source? |  | 36 s |
-| 9 | The full job: 21 questions |  | 30 s |
-| 10 | The first fault: the search |  | 33 s |
-| 11 | The second fault: the model |  | 32 s |
-| 12 | The full job: repair behind the counter |  | 34 s |
-| 13 | Three repairs, one after the other |  | 38 s |
-| 14 | What can stand behind the counter? |  | 29 s |
-| 15 | Which way for which question? |  | 25 s |
-| 16 | Dos and don’ts |  | 29 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 5 | The full job: the function |  | 36 s |
+| 6 | Only the pages of this customer |  | 32 s |
+| 7 | The full job: one line |  | 30 s |
+| 8 | Who makes the source? |  | 38 s |
+| 9 | The full job: 21 questions |  | 31 s |
+| 10 | The first fault: the search |  | 35 s |
+| 11 | The second fault: the model |  | 33 s |
+| 12 | The full job: repair behind the counter |  | 36 s |
+| 13 | Three repairs, one after the other |  | 39 s |
+| 14 | What can stand behind the counter? |  | 30 s |
+| 15 | Which way for which question? |  | 26 s |
+| 16 | Dos and don’ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:48.
+Total: about 9:11.
 
 ### 1. The same sentence each time
 
-**Picture:** A customer with the phone gets the same sentence for each question. The helper is a wide block with three slots. A grey stub sits in the first slot, and it turns to clay. The finished RAG bot, a blue block, stands beside it. The stub falls out, and the blue block goes into the slot.
+**Picture:** A customer in the park gets the same sentence for each question about the rules: not yet. Behind the scene, a stub stands in the place for policy questions, and the finished RAG bot lies in the next folder. At the end, the stub goes, and the bot moves into its place.
 
 1. A customer asks the helper in your app: how much is the late fee?
-2. The helper says: policy answers arrive when you add RAG. That is no help.
+2. The helper says: I cannot answer questions about our rules yet. That is no help.
 3. It gives this sentence to each question, because this part is a stub: code with a fixed answer.
 4. But the real bot is finished. It is in the next folder, and nobody connected it.
 5. The bot is a RAG bot: a search finds text in your pages, and a model answers from this text.

@@ -6,6 +6,7 @@
   // step 9: the payment request, round for round
   S[9] = function () {
     var s = '', X0 = 520, DX = 130, Y0 = 208, DY = 58, I = [], F = [['Amount', 'in cents'], ['Pay date', 'not too late'], ['Memo', 'with the bill id'], ['Account', 'an id'], ['Approval', 'from a person']], RUN = [[1, 1, 1, 1, 1], [0, 1, 1, 0, 1], [0, 0, 1, 0, 1], [0, 1, 1, 0, 1]];
+    s += w.who('Sam', 700, 392, 1.8, { on: 1, off: 4, now: ['1@sam'], wait: '@sam' }, {}, 'Sam');
     s += w.txt(X, 138, 'The payment request of Sam', { on: 1, now: ['1@app'], wait: '@app' }, B) + ['start', '1', '2', '3'].map(function (n, r) { return w.txt(X0 + r * DX, 138, n, { on: 4, now: [], wait: '@run' }, { a: 'middle', s: w.bold }); }).join('');
     F.forEach(function (n, i) { s += w.txt(X, Y0 + 8 + i * DY, n[0], { on: 2, now: i === 1 ? ['5@date'] : [], wait: L(2, '@reads') + i * 100 }, B) + w.txt(X + 130, Y0 + 8 + i * DY, n[1], { on: 3, now: i === 0 ? ['3@cents'] : i === 1 ? ['3@date'] : [], wait: L(3, '@rules') + i * 120 }, { c: 'k' }); });
     RUN.forEach(function (c, r) { c.forEach(function (bad, i) { I.push({ k: 'f' + r + i + 'x', t: '', w: 100, h: 40, c: bad ? 'clay' : 'mint', d: 26, r: 10, p: P(X0 + r * DX, Y0 + i * DY), b: 4, at: L(4, ['@five', '@three', '@two', '@three#2'][r]) + i * 40, way: 'drop', up: 50, hop: i === 1 && r > 1 ? [[5, L(5, r === 2 ? '@gone' : '@back')]] : [] }); }); });
@@ -43,8 +44,9 @@
   S[12] = function () {
     var s = '', Y = 210;
     [['No defect is open', 'The draft goes out', 236, 2, '@no', '@goes'], ['Only a person can go on', 'Ask, and continue later', 640, 3, '@person', '@ask'], ['Stuck, or no rounds left', 'The draft stays here', 1044, 4, '@stuck', '@left']].forEach(function (r, i) { s += w.txt(r[2], 324, r[0], { on: r[3], now: [r[3] + r[4]], wait: r[4] }, { a: 'middle' }) + w.txt(r[2], 366, r[1], { on: i === 2 ? 5 : r[3], now: i === 2 ? ['5@out'] : [r[3] + r[5]], wait: i === 2 ? '@not' : r[5] }, { a: 'middle', s: w.bold }); });
-    s += w.card(X, 424, 530, ['In many tools: only a limit for the rounds'], { on: 6, now: ['6@tools'], wait: '@tools' }, BL) + w.card(654, 424, 530, ['In your code: the other ends'], { on: 6, now: ['6@code'], wait: '@write' }, TE);
-    s += w.ltag('It still has defects', 920, 540, { on: 5, now: ['5@defects'], wait: '@defects' });
+    s += part([236, 640, 1044].map(function (x) { return '<rect x="' + (x - 140) + '" y="160" width="280" height="104" rx="18" fill="#FBFCFE" stroke="#AEBBD2" stroke-width="2" stroke-dasharray="8 8"/>'; }).join(''), KP({ on: 0 }));
+    s += w.card(X, 498, 530, ['In many tools: only a limit for the rounds'], { on: 6, now: ['6@tools'], wait: '@tools' }, BL) + w.card(654, 498, 530, ['In your code: the other ends'], { on: 6, now: ['6@code'], wait: '@write' }, TE);
+    s += w.ltag('It still has defects', 934, 424, { on: 5, now: ['5@defects'], wait: '@defects' });
     var D = k.blocks('e12', [{ k: 'a', t: 'Accepted', w: 296, h: 112, c: 'mint', fs: 36, d: 72, p: P(236, Y), b: 2, at: L(2, '@accepted'), way: 'drop', up: 100 }, { k: 'b', t: 'Blocked', w: 296, h: 112, c: 'sand', fs: 36, d: 72, p: P(640, Y), b: 3, at: L(3, '@blocked'), way: 'drop', up: 100 }, { k: 'x', t: 'Exhausted', w: 296, h: 112, c: 'clay', fs: 36, d: 72, p: P(1044, Y), b: 4, at: L(4, '@exhausted'), way: 'drop', up: 100 }], { on: 0 }, [2600, '50% 35%']);
     return { s: s + D.s, go: D.all(6) };
   };

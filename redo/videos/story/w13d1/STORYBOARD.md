@@ -21,22 +21,22 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The closed box |  | 37 s |
-| 2 | Three steps, one fault |  | 27 s |
-| 3 | The new bathroom |  | 30 s |
-| 4 | The same in the helper |  | 30 s |
-| 5 | The tree of one question |  | 28 s |
-| 6 | One block around each step |  | 26 s |
-| 7 | How a span finds its parent |  | 26 s |
-| 8 | Numbers in, words out |  | 25 s |
-| 9 | Find the right tree |  | 23 s |
-| 10 | Read from the top |  | 41 s |
-| 11 | Where does the time go? |  | 27 s |
-| 12 | Where do you keep your traces? |  | 32 s |
-| 13 | Dos and don’ts |  | 35 s |
-| 14 | The whole picture, and your turn |  | 32 s |
+| 1 | The closed box |  | 38 s |
+| 2 | Three steps, one fault |  | 28 s |
+| 3 | The new bathroom |  | 31 s |
+| 4 | The same in the helper |  | 31 s |
+| 5 | The tree of one question |  | 29 s |
+| 6 | One block around each step |  | 27 s |
+| 7 | How a span finds its parent |  | 28 s |
+| 8 | Numbers in, words out |  | 26 s |
+| 9 | Find the right tree |  | 24 s |
+| 10 | Read from the top |  | 43 s |
+| 11 | Where does the time go? |  | 28 s |
+| 12 | Where do you keep your traces? |  | 34 s |
+| 13 | Dos and don’ts |  | 36 s |
+| 14 | The whole picture, and your turn |  | 33 s |
 
-Total: about 6:59.
+Total: about 7:16.
 
 ### 1. The closed box
 
