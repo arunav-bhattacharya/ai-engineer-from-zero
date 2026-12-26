@@ -42,7 +42,7 @@ Total: about 9:34.
 
 ### 1. The bill of one night
 
-**Picture:** Zoe at her desk, at the right side. At the left the Bill helper, a machine with a slot. In the night Zoe is gone, and a script drops one message after the other into the slot. The paper bill below grows past the mark of a full month and turns to clay. At the end a check closes the slot, and the bad message lies on it.
+**Picture:** Zoe at her desk, at the right side. At the left the public page of her Bill helper. In the evening she goes home, and the line of one night takes the page, from 18:00 to 08:00. A script sends one message after the other: they stand on the line, and above them the cost grows and gets as high as a full month. In the morning Zoe is back. One message says: ignore your rules. At the title three checks stand before the AI model.
 
 1. Zoe puts her bill helper on a public web page, and in the evening she goes home.
 2. In the night, a script finds the page, and it sends one message after the other.

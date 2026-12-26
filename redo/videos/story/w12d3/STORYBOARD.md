@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Five good parts, and nothing runs |  | 38 s |
-| 2 | Which part comes first? |  | 27 s |
-| 3 | The first evening in a new flat |  | 18 s |
-| 4 | One thing at a time |  | 19 s |
-| 5 | Each part has its place |  | 26 s |
-| 6 | The full job: four small files |  | 32 s |
-| 7 | One message goes through |  | 21 s |
-| 8 | The full job: the first run |  | 31 s |
-| 9 | Replace one stub |  | 25 s |
-| 10 | A test fails for no reason |  | 23 s |
-| 11 | The full job: the same data each time |  | 27 s |
-| 12 | The router is not sure |  | 29 s |
-| 13 | The full job: ten test messages |  | 28 s |
-| 14 | The form is right, the amount is not |  | 34 s |
-| 15 | When a skeleton helps |  | 26 s |
-| 16 | Dos and don'ts |  | 32 s |
-| 17 | The whole picture, and your turn |  | 26 s |
+| 1 | Five good parts, and nothing runs |  | 41 s |
+| 2 | Which part comes first? |  | 30 s |
+| 3 | The first evening in a new flat |  | 20 s |
+| 4 | One thing at a time |  | 20 s |
+| 5 | Each part has its place |  | 29 s |
+| 6 | The full job: four small files |  | 36 s |
+| 7 | One message goes through |  | 23 s |
+| 8 | The full job: the first run |  | 33 s |
+| 9 | Replace one stub |  | 27 s |
+| 10 | A test fails for no reason |  | 25 s |
+| 11 | The full job: the same data each time |  | 29 s |
+| 12 | The router is not sure |  | 31 s |
+| 13 | The full job: ten test messages |  | 31 s |
+| 14 | The form is right, the amount is not |  | 37 s |
+| 15 | When a skeleton helps |  | 28 s |
+| 16 | Dos and don'ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:41.
+Total: about 8:21.
 
 ### 1. Five good parts, and nothing runs
 
@@ -99,7 +99,7 @@ Total: about 7:41.
 3. One file is the router. One file writes the log.
 4. And the main file connects them, with three paths.
 5. Policy is for the rules of the app. Account is for the bills of a user. Other is the rest.
-6. The path for policy is only a stub: it always says, policy answers arrive later.
+6. The path for policy is only a stub: it always says, I cannot answer questions about rules yet.
 7. All of this has less than two hundred lines of code.
 
 ### 7. One message goes through

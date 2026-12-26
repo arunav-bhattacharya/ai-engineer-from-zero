@@ -7,6 +7,10 @@
     AT.forEach(function (q, r) { var P = Object.assign({ x: 640, y: Y[r] }, T), j; html += v.glass('c9g' + r, 800, 108, '', { d: 66, r: 22, e: 7 }) + v.solid('c9p' + r, 'Question and all help pages', 480, 66, 'sand', { d: 44, fs: 27, r: 14 }); th.push(['c9g' + r, [[q[0], P, 'slide', L(q[0], q[1]) - 200, 600]]], ['c9p' + r, [[q[0], v.on(P, { x: -138, y: 0, z: -10 }), 'drop', L(q[0], q[2])]]]);
       for (j = 0; j < r; j++) { html += v.solid('c9d' + r + j, 'Data', 108, 66, 'violet', { d: 44, fs: 27, r: 14 }); th.push(['c9d' + r + j, [[q[0], v.on(P, { x: 176 + j * 122, y: 0, z: -10 }), 'drop', r === 1 ? L(4, '@data') : L(5, '@everything') + 300 + j * 200]]]); }
       s += w4.txt(96, Y[r] + 8, 'Call ' + (r + 1), { on: q[0], wait: q[1] }, B) + part(text(1184, Y[r] + 10, N[r], { a: 'end', s: 'font-size:28px;font-weight:700' }), KP({ on: q[0], wait: L(q[0], q[2]) + 500 })); });
+    // sentences 1 and 2: one question, one answer, and three calls between them
+    s += v.scene(v.solid('c9q', 'One question', 260, 110, 'sky', { d: 54, fs: 31, r: 20 }) + v.solid('c9a', 'One answer', 260, 110, 'mint', { d: 54, fs: 31, r: 20 }) + [0, 1, 2].map(function (i) { return v.solid('c9k' + i, 'Call ' + (i + 1), 200, 72, 'violet', { d: 44, fs: 27, r: 15 }); }).join(''), { on: 0, off: 3 }, 'c9s1', k.cam3) + part(label(1010, 410, 'Many tokens'), { on: 1, off: 3, now: ['1@tokens'], wait: '@tokens' });
+    th.push(['c9q', [[1, Object.assign({ x: 270, y: 320 }, T), 'drop', 250]]], ['c9a', [[1, Object.assign({ x: 1010, y: 320 }, T), 'drop', L(1, '@answer') - 200]]]);
+    [0, 1, 2].forEach(function (i) { th.push(['c9k' + i, [[2, Object.assign({ x: 640, y: 222 + i * 98 }, T), 'drop', L(2, '@calls') + i * 420]]]); });
     s += w4.txt(1184, 122, 'Tokens that it reads', { on: 3, wait: '@reads' }, { a: 'end', c: 'k' }) + v.scene(html, { on: 0 }, 'c9s', k.cam3) + part(label(0, 126, 'One question, more than one call', null, { left: 96 }), { on: 2, off: 3, now: ['2@once'], wait: '@calls' }) + part(label(0, 582, 'Each page costs you three times', null, { left: 96 }), { on: 6, now: ['6@three'], wait: '@page' }) + w4.note(1184, 590, 'One real try of the messy question', { on: 3, wait: '@reads' }, 'end');
     return { s: s, go: k.d3(6, th) };
   };
@@ -69,10 +73,10 @@
       ['Compare only token prices', 'You pay for wrong tries too', 6, '@compare', 6, '@token'], ['Leave out the failed tries', 'They are in the bill', 7, '@leave', 7, '@failed'],
       ['Trust one single run', 'It can be luck', 8, '@trust', 8, '@run'], ['Cut without a new test', 'A question can need the page', 9, '@cut', 9, '@test']]]].forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: j ? c[2][0][2] : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? c[2][0][2] : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
       });
     });

@@ -1,29 +1,33 @@
-/* Step 1, the opening, in the studio look: a router and two rails. The rail for payments has a glass gate, the check. The question about bitcoin changes to the upper rail. Then the message with the stolen card takes the upper rail too, turns to clay, and the gate stands there with nothing to check. */
+/* Step 1, the opening in three parts: Zoe in the library, the terminal with two test runs (the second one shows only the score), and behind the scene the router with two ways. Only the way of the payments has a safety check. The new rule moves the question about bitcoin to the other way, and that is right.
+   But the message about the stolen card takes this way too, and goes past the check. At the title it goes back, and the check stops it. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var ZOE = Object.assign({}, k.CAST.Zoe, { pose: 'stand' }), HERE = { x: 184, y: 1000, z: 9.4 }, V = { rx: -14, ry: -14 };
-  var P = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, V); }, RT = P(640, 344, 20), UP = P(960, 230), LO = P(960, 456), GT = P(930, 440, 30), OUT = { r: P(640, 344, 90), u: P(1080, 214, 60), l: P(790, 440, 60) };
+  var k = KIT, S = k.S, t = k.studio, sc;
+  var body = function (b, T) {
+    var x = b.x, w = b.w, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, q, c) { return T.cmd('t' + id, x, y + v, q, { c: c, z: 21 }); }, SCORE = '20 of 23 pass' + sp + '&nbsp;87%';
+    return ln('a1', 0, '$ python -m') + ln('a2', 32, sp + 'evals.run_helper') + ['bitcoin', 'wrong-limit', 'late-fee'].map(function (q, i) { return ln('f' + i, 72 + i * 32, 'FAIL' + sp + q, D.bad); }).join('') + ln('n', 168, SCORE, '#fff')
+      + T.card2('tr', x, y + 216, w, 'New rule in the prompt', 'Bitcoin: a question', 'ok') + T.g('tb', ln('b1', 314, '$ python -m') + ln('b2', 346, sp + 'evals.run_helper') + ln('b3', 378, sp + '| tail -1')) + ln('m', 418, SCORE, '#fff')
+      + T.card2('ts', x, y + 464, w, 'The same score', 'Nothing is worse') + T.card2('tu', x, y + 464, w, 'The same score', 'It hides a new fault', 'bad');
+  };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, lw = (w - 16) / 2, x2 = x + lw + 16, ly = y + 84, lh = 300, ey = ly + lh + 18, eh = 88;
+    var arrow = function (v, h) { return '<path d="M' + (v + lw / 2) + ' ' + h + 'v12" stroke="' + T.BLUE + '" stroke-width="4"/><path d="M' + (v + lw / 2 - 8) + ' ' + (h + 8) + 'h16l-8 10z" fill="' + T.BLUE + '"/>'; };
+    var msg = function (id, s) { return T.g(id, T.svg(T.box(x2 + 6, ly + 58, lw - 12, 52, 11, '#FFFFFF', 1.4)) + '<div class="a" id="' + T.id(id + 'c') + '" style="inset:0">' + T.svg(T.box(x2 + 6, ly + 58, lw - 12, 52, 11, id === 'bi' ? '#CFE8DF' : '#F6D5CB', 1.4)) + '</div>' + T.row(x2 + 13, ly + 58, 52, s, 20.5, { w: lw - 26, al: 'center', b: 1 }), x2 + lw / 2, ly + 84); };
+    return T.top('h1', '', 'Two ways') + T.top('h2', '', 'Bitcoin is right') + T.top('h3', '', 'Past the check', T.CLAY) + T.top('h4', '', 'Checked again')
+      + T.bar('ro', x, y, w, 56, '', { fill: '#C6D9F6' }) + T.row(x + 14, y, 56, 'Router', 24, { b: 1, w: w - 28, al: 'center' }) + T.svg(arrow(x, y + 58) + arrow(x2, y + 58) + arrow(x, ly + lh) + arrow(x2, ly + lh))
+      + T.svg(T.box(x, ly, lw, lh, 14, '#F3F6FB', 1.4) + T.box(x2, ly, lw, lh, 14, '#F3F6FB', 1.4)) + T.row(x + 14, ly + 10, 36, 'Questions', 22, { w: lw - 28, al: 'center', c: '#33445F' }) + T.row(x2, ly + 10, 36, 'Payments', 22, { w: lw, al: 'center', c: '#33445F' })
+      + T.g('ga', T.svg(T.box(x2, ly + 142, lw, 92, 0.1, '#2E5FB4', 1.4)) + T.t(x2, ly + 160, 'Safety<br>check', 23, { w: lw, al: 'center', c: '#FFFFFF', b: 1, lh: 1.2 }), x2 + lw / 2, ly + 188)
+      + T.g('gg', T.svg(T.box(x2, ly + 142, lw, 92, 0.1, '#CFE8DF', 1.4) + T.tick(x2 + lw / 2, ly + 168, 14)) + T.row(x2, ly + 190, 36, 'Stopped', 22.5, { w: lw, al: 'center', c: '#23614A', b: 1 }), x2 + lw / 2, ly + 188)
+      + T.svg(T.box(x, ey, lw, eh, 13, '#DCE5F2', 1.3) + T.box(x2, ey, lw, eh, 13, '#DCE5F2', 1.3)) + T.t(x + 14, ey + 18, 'An<br>answer', 22, { w: lw - 28, al: 'center', lh: 1.2 }) + T.t(x2, ey + 18, 'Money<br>moves', 22, { w: lw, al: 'center', lh: 1.2 }) + msg('bi', 'Bitcoin?') + msg('st', 'Stolen card');
+  };
+  sc = k.scr({ id: 'm1', pair: 'zoe-library', clean: 1, dark: 1, title: 'Terminal', tag: 'Zoe, developer', sad: [4, '@around'], three: [0], off: [6, '@fix'], ray: [1, '@builds'], x: 396, wide: 312, panelWidth: 324, shift: { x: 100 }, big: { x: 0 }, fade: 480, body: body, panel: panel });
+  var LX = -154;      // from the way of the payments to the way of the questions
+  [['f0', 1, '@found'], ['f1', 1, '@found', -260], ['f2', 1, '@found', -520], ['n', 1, '@found', -900], ['r', 2, '@rule'], ['b', 3, '@score', 200], ['m', 3, '@same', -200]].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2], {}, 300, q[3] || 0]]); });
+  sc.play('ts', { in: 1 }, [[3, '@nothing', {}], [5, '@show', { o: 0 }, 160]]); sc.play('tu', { o: 0 }, [[5, '@show', { o: 1 }, 260, -120]]);
+  sc.play('h1', {}, [[2, '@gets', { o: 0 }, 180, 180]]); sc.play('h2', { o: 0 }, [[2, '@gets', { o: 1 }, 260], [4, '@around', { o: 0 }, 180, 180]]); sc.play('h3', { o: 0 }, [[4, '@around', { o: 1 }, 260], [6, '@repair', { o: 0 }, 180, 180]]); sc.play('h4', { o: 0 }, [[6, '@repair', { o: 1 }, 260]]);
+  sc.play('bi', { y: -20, o: 0 }, [[1, '@tests', { y: 0, o: 1 }, 400], [2, '@question', { x: LX }, 640], [2, '@right', { y: 168 }, 640]]); sc.fade('bic', 0, [[2, '@right', 1]]);
+  sc.play('st', { x: LX, y: -20, o: 0 }, [[4, '@message', { y: 0, o: 1 }, 400], [4, '@goes', { y: 90 }, 700, 100], [6, '@choose', { y: 0 }, 420], [6, '@repair', { x: 0 }, 600]]); sc.fade('stc', 0, [[4, '@around', 1]]);
+  sc.play('ga', {}, [[4, '@safety', { s: 1.04 }, 240], [5, '@new', { s: 1 }, 260], [6, '@look', { o: 0 }, 160]]); sc.play('gg', { o: 0 }, [[6, '@look', { o: 1 }, 260, -120]]);
   S[1] = function () {
-    var s = t.light(), C = { fs: 25, h: 58, w: 176, r: 15, d: 9, pad: 18 };
-    s += t.person('m1p', ZOE, { on: 0, off: 6 }, HERE) + t.person('m1q', Object.assign({}, ZOE, { mood: 'sad' }), { on: 5, off: 6, wait: '@hole' }, HERE) + t.tag(106, 604, 'Zoe', 'developer', { on: 1, off: 6, wait: '@zoe' });
-    s += t.scene(t.caustic('m1f', 700, 110) + t.solid('m1u', '', 470, 60, 'sky', { d: 60, r: 18 }) + t.solid('m1l', '', 470, 60, 'violet', { d: 60, r: 18 }) + t.solid('m1r', 'Router', 150, 110, 'slate', { d: 70, r: 20, fs: 27 }) + t.glass('m1g', 120, 160, '', { d: 60, r: 22, e: 7 }) + t.card('m1b', 'Bitcoin?', Object.assign({ kind: 'me' }, C)) + t.card('m1s', 'Stolen card', Object.assign({ kind: 'you' }, C)) + t.card('m1h', 'Stolen card', Object.assign({ kind: 'hot' }, C)), { on: 0 }, 'm1z');
-    s += t.note(960, 134, 'Questions', { on: 1, wait: '@helper' }) + t.note(960, 566, 'Payments, with a safety check', { on: 1, off: 6, wait: '@pays' });
-    s += t.sheet(330, 60, 246, 176, 'The tests', { on: 1, off: '3@score', wait: '@tests' }) + t.words(360, 146, 30, ['3 faults'], { on: 1, off: '3@score', wait: '@three' });
-    s += t.sheet(330, 60, 246, 176, 'The score', { on: 3, off: 6, wait: '@score' }) + t.words(360, 146, 30, ['before: 87%', 'after: 87%'], { on: 3, off: 6, wait: '@eighty' }) + t.stamp(968, 304, 'No check', { on: 5, off: 6, wait: '@hole' }, -4);
-    s += t.name(84, 84, ['Fix what the', 'tests found'], ['And look for', 'new faults'], { on: 6, wait: 0 }, '@fix', 72);
-    s += t.promise(92, 424, [['Choose the fault', '@choose'], ['Repair it', '@repair'], ['Look for new faults', '@look']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], tiny = function (Q) { return Object.assign({}, Q, { s: .001 }); };
-    // b: where the bitcoin question is (l, u), c: the stolen card (0 none, 1 clay on the upper rail)
-    function rest(b, c) { t.move('m1f', false, [[0, { x: 930, y: 580, z: -300, s: 1.2 }]]); t.move('m1u', false, [[0, UP]]); t.move('m1l', false, [[0, LO]]); t.move('m1r', false, [[0, RT]]); t.move('m1g', false, [[0, GT]]); t.move('m1b', false, [b === 'l' ? [0, OUT.l] : [0, c ? P(1120, 214, 60) : OUT.u]]); t.move('m1s', false, [hide]); t.move('m1h', false, [c ? [0, P(900, 214, 64)] : hide]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest('l', 0); },
-      1: function (mv) { rest('l', 0); if (!mv) return; [['m1u', UP], ['m1l', LO], ['m1r', RT], ['m1g', GT]].forEach(function (q, i) { var a = Object.assign({}, q[1], { ry: -58, z: -200 }); t.move(q[0], true, [[0, a], [i * 120 + 1, a, t.OUT], [1200 + i * 120, q[1]]]); }); t.move('m1b', true, t.drop(OUT.l, L(1, '@first', 0), 600, 90));
-        t.sway('m1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.4, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['m1p', 'm1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest('u', 0); if (!mv) return; var a = L(2, '@bitcoin', 200); t.move('m1b', true, [[0, OUT.l], [a, OUT.l, t.IO], [a + 560, Object.assign({}, OUT.r, { z: 130 }), t.IO], [a + 1300, OUT.u]]); },
-      3: function () { rest('u', 0); },
-      4: function (mv) { rest('u', 1); if (!mv) return; var a = L(4, '@stolen', 100), b = Math.max(L(4, '@way', 100), a + 1000), Q = P(900, 214, 64), U = Object.assign({}, OUT.r, { x: 540, y: 420, s: .001 }), M = Object.assign({}, OUT.r, { z: 130 }); t.move('m1b', true, [[0, OUT.u], [a, OUT.u, t.IO], [a + 700, P(1120, 214, 60)]]); t.move('m1s', true, [[0, U], [a, U, t.OUT], [a + 560, M], [b, M, t.IO], [b + 760, Q], [b + 900, Q], [b + 901, tiny(Q)]]); t.move('m1h', true, [[0, tiny(Q)], [b + 900, tiny(Q)], [b + 901, Q]]); },
-      5: function (mv) { rest('u', 1); t.glow('m1gr', mv, L(5, '@hole', 0), 1600); },
-      6: function (mv) { rest('u', 1); var Q = P(900, 214, 64), a = L(6, '@look', 0); t.move('m1h', mv, [[0, Q], [a, Q, t.IO], [a + 300, Object.assign({}, Q, { y: Q.y - 16, z: 110 }), t.IO], [a + 800, Q]]); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Fix what', 'the tests', 'found'], ['The same score can hide a new fault'], { on: 6, wait: '@fix+800' }, '@found', 96) + t.promise(92, 480, [['Choose the fault', '@choose'], ['Repair it', '@repair'], ['Look for new faults', '@look']], 6) };
   };
 })();

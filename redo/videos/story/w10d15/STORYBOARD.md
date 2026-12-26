@@ -20,33 +20,33 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The cheap model tries again |  | 35 s |
-| 2 | A change of one line |  | 29 s |
-| 3 | Six cards from the old printer |  | 24 s |
-| 4 | The price of a clean card |  | 23 s |
-| 5 | The same sum for an app |  | 24 s |
-| 6 | Three questions, thirty tries |  | 32 s |
-| 7 | Divide by the right ones |  | 25 s |
-| 8 | Two numbers that mislead |  | 26 s |
-| 9 | Each call reads everything again |  | 26 s |
-| 10 | Take the pages out |  | 22 s |
-| 11 | Now the large model |  | 29 s |
-| 12 | Four times or twenty times |  | 31 s |
-| 13 | The table in the pull request |  | 30 s |
-| 14 | When do you need this number? |  | 29 s |
-| 15 | Dos and don'ts |  | 29 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The cheap model tries again |  | 38 s |
+| 2 | A change of one line |  | 30 s |
+| 3 | Six cards from the old printer |  | 25 s |
+| 4 | The price of a clean card |  | 24 s |
+| 5 | The same sum for an app |  | 25 s |
+| 6 | Three questions, thirty tries |  | 34 s |
+| 7 | Divide by the right ones |  | 26 s |
+| 8 | Two numbers that mislead |  | 28 s |
+| 9 | Each call reads everything again |  | 28 s |
+| 10 | Take the pages out |  | 23 s |
+| 11 | Now the large model |  | 30 s |
+| 12 | Four times or twenty times |  | 32 s |
+| 13 | The table in the pull request |  | 31 s |
+| 14 | When do you need this number? |  | 30 s |
+| 15 | Dos and don'ts |  | 30 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:26.
+Total: about 7:46.
 
 ### 1. The cheap model tries again
 
-**Picture:** Olivia next to a large scale. For each try, a coin falls on the left side, and the answer on the right side turns to clay and falls off, so the scale tilts. Then the name, Cost per successful task: three coins on one side, one right answer on the other, and the scale is level. The promise.
+**Picture:** Olivia at her laptop. In the terminal, two bars show the price of the large and the small model. She asks the small model the question of a customer two times, and the check says two times: failed. Behind the scene, each try is paid, and no answer is right. At the title the third try is right, and one right answer costs three tries.
 
 1. Your app pays an AI model for each answer, so your team finds one that costs twenty times less.
-2. A customer asks: did my water payment go through?
+2. Before the change, Olivia asks it a customer question: did my water payment go through?
 3. The cheap model says yes, but the payment failed.
-4. The customer asks again, the answer is wrong again, and you pay for each try.
+4. She asks again, the answer is wrong again, and you pay for each try.
 5. So how much does one right answer really cost?
 6. It is called the cost per successful task: count all tries, and divide by the right ones.
 7. In this video, you measure it, you see two numbers that mislead, and you choose the model.

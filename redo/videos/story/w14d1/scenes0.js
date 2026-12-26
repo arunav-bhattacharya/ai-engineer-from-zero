@@ -1,6 +1,7 @@
-/* Step 1, the opening, in the studio look: three rounds stand in a row. The AI assistant slides to the first one, and its plate says yes. At the second one it hits a no, turns to clay and falls. At the end each round has a clear plate. */
+/* Step 1, the opening in three parts: Zoe in a meeting room, the window on her laptop (first the email of the recruiter, then the live coding call with a dark editor), and behind the scene the interview loop: three rounds, each with a place for the rule about AI. Her assistant stands in the first one. It goes down to the second one, turns to clay and falls out.
+   At the title each round gets its rule. k.d3 holds the solid pieces of the later steps. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
+  var k = KIT, S = k.S, t = k.studio, L = k.when, sc, N = ['Task for home', 'Live coding', 'System design'], RULE = ['AI: yes', 'AI: no', 'AI: ask first'], Y = 122, STEP = 168, H = 156;
   // a solid piece: its front, its thickness d, and what is on the front (around its middle). c = front light, middle, dark, side, ink
   var blk = function (id, W, H, d, c, inner, r, at) {
     var i, s = '<div class="a d3"' + (id ? ' id="' + id + '"' : '') + ' style="left:' + -W / 2 + 'px;top:' + -H / 2 + 'px;width:' + W + 'px;height:' + H + 'px;' + (at ? 'transform:' + at + ';' : '') + '">', R = 'border-radius:' + (r || 20) + 'px;';
@@ -20,24 +21,39 @@
   var swap = function (id, id2, p, a, rest) { var q = Object.assign({}, p, { s: (p.s || 1) * 1.006 }), z = Object.assign({}, q, { o: 0 }); t.move(id, true, [[0, p], [a + 270, p], [a + 271, Object.assign({}, p, { s: .001 })]]); t.move(id2, true, [[0, z], [a, z], [a + 250, q, t.IO]].concat(rest)); };
   var gone = function (p, a) { return [[0, p], [a, p], [a + 1, P(p, { s: .001 })], [a + 20, { o: 0 }]]; }, come = function (p, a) { return [[0, P(p, { o: 0 })], [a - 1, P(p, { o: 0 })], [a, P(p, { s: .9 }), t.OUT], [a + 260, p]]; };
   k.d3 = { swap: swap, blk: blk, txt: txt, disc: disc, grp: grp, play: play, P: P, PALE: PALE, WHITE: WHITE, gone: gone, come: come };
-  var WHO = { pose: 'phone', top: '#8A8F5C', topD: '#707548', hair: '#1F1B1A', cut: 'afro', skin: '#7A5240', skinD: '#664333', pants: '#41506B', pantsD: '#344158' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + Y, sl = x + 14, sw = w - 28, one = function (id, s, c) { return T.top(id, '', s, c); };
+    var mid = function (id, i, s, c) { return T.g(id, T.row(sl, y + i * STEP + 58, 82, s, 25, { b: 1, w: sw, al: 'center', c: c })); };
+    return one('h1', 'The interview loop') + one('h2', 'One rule was open', T.CLAY) + one('h3', 'Each rule is clear')
+      + N.map(function (q, i) { var v = y + i * STEP; return T.g('z' + i, T.bar('c' + i, x, v, w, H, '', { r: 14, fill: '#DCE5F2' }) + T.t(x + 18, v + 14, (i + 1) + '&nbsp; ' + q, 25, { b: 1 }) + T.svg(T.dash(sl, v + 58, sw, 82, 11)) + mid('q' + i, i, 'AI: ?', T.MUT) + (i === 1 ? T.bar('no', sl, v + 58, sw, 82, '', { fill: '#F6D5CB' }) + mid('n1', i, 'Not allowed', T.CLAY) + mid('n2', i, 'Now you, alone', T.CLAY) : '')
+        + T.bar('r' + i, sl, v + 58, sw, 82, RULE[i], { fill: '#CFE8DF', b: 2, z: 27, mid: 1 }), x + w / 2, v + H / 2); }).join('')
+      + T.g('me', T.bar('m0', sl, y + 58, sw, 82, '', { fill: T.BLUE }) + T.bar('m1', sl, y + 58, sw, 82, '', { fill: '#B24A31' }) + T.row(sl, y + 58, 82, 'AI assistant', 27, { b: 2, c: '#fff', w: sw, al: 'center' }), x + w / 2, y + 99);
+  };
+  // the window: the mail with the first task and her reply, then the call. The assistant opens over the editor and must go
+  var body = function (b, T) {
+    var y = b.y + 118, e = y + 106, eh = b.y + b.h - e, r = b.y + 276, ln = function (a, z) { var q = ''; for (; a <= z; a++) q += T.ed('l' + a, b.x + 16, e + 46 + (a - 1) * 32, a, a === 1 ? '<span style="color:' + T.kw.key + '">def</span> total(bills):' : ''); return q; };
+    return T.ttl('t1', b, 'Mail') + T.ttl('t2', b, 'Video call')
+      + T.g('ml', T.mail(b, 'From', 'Recruiter', 'Your first task') + T.t(b.x, b.y + 122, 'Hello Zoe,', 23) + T.g('p1', T.t(b.x, b.y + 154, 'the first task is for home.', 23)) + T.g('p2', T.t(b.x, b.y + 202, 'AI tools are welcome.', 23, { b: 1 }))
+        + T.svg('<path d="M' + b.x + ' ' + (r - 18) + 'h' + b.w + '" stroke="#C6D1E4" stroke-width="1.4"/>') + T.row(b.x, r - 6, 40, 'Your reply', 22, { c: T.MUT }) + T.svg(T.dash(b.x + 1, r + 44, b.w - 2, 132, 12))
+        + T.g('fi', T.svg(T.box(b.x, r + 43, b.w, 134, 12, '#C6D9F6', 1.3) + '<path d="M' + (b.x + 22) + ' ' + (r + 78) + 'h26l14 14v48h-40z" fill="#fff" stroke="' + T.INK + '" stroke-width="1.6" stroke-linejoin="round"/>') + T.t(b.x + 82, r + 76, 'my_task.zip', 24, { b: 1 }) + T.t(b.x + 82, r + 109, 'It works', 22, { c: '#1F5B3E', b: 1 }))
+        + T.btn('b0', b.x, r + 196, b.w, 'Send') + T.btn('b1', b.x, r + 196, b.w, 'Sent', { ok: 1 }))
+      + T.g('vc', T.run(b, '4:05') + T.video(b, ['cu2', 'Zoe'], ['Interviewer', 'Zoe'], { talk: 1 }) + T.says('s1', b.x, y, b.w, 'Interviewer', ['Please write this', 'code, live.']) + T.says('s2', b.x, y, b.w, 'Interviewer', ['Not in this round.', 'Please close it.'])
+        + T.win('ed', b.x, e, b.w, eh, 'total.py', { dark: 1 }, ln(1, 4) + T.g('lo', ln(5, 8)) + T.g('cu', T.svg('<path d="M' + (b.x + 100) + ' ' + (e + 84) + 'v20" stroke="#D5D9E2" stroke-width="2.4" stroke-linecap="round"/>')))
+        + T.win('ai', b.x + 12, e + 178, b.w - 24, eh - 190, 'AI assistant', {}, T.t(b.x + 30, e + 232, 'I can write it', 23) + T.t(b.x + 30, e + 264, 'for you.', 23)));
+  };
+  sc = k.scr({ id: 'k3', pair: 'zoe-meeting', clean: 1, title: ' ', tag: 'Zoe, developer', sad: [4, '@stops'], three: [0], off: [6, '@interview'], x: 506, wide: 332, panelWidth: 350, shift: { x: -96 }, big: { x: 0 }, fade: 580, ray: [0, ''], body: body, panel: panel });
+  [['t1', 0], ['ml', 0], ['t2', 1], ['vc', 1]].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, [[3, '@week', { o: q[1] }, 260, q[1] ? -240 : 0]]); });
+  sc.play('p1', { in: 1 }, [[1, '@first']]); sc.play('p2', { in: 1 }, [[2, '@use']]); sc.play('fi', { in: 1 }, [[2, '@do']]); sc.play('b0', {}, [[2, '@goes', { o: 0 }, 160]]); sc.play('b1', { o: 0 }, [[2, '@goes', { o: 1 }, 200, -120]]);
+  sc.play('s1', { in: 1 }, [[3, '@live'], [4, '@stops', { o: 0 }, 160]]); sc.play('s2', { in: 1 }, [[4, '@not']]); sc.play('talk1', { o: 0 }, []); sc.play('talk0', { o: 0 }, [[3, '@live', { o: 1 }, 200], [3, '@open', { o: 0 }, 200], [4, '@not', { o: 1 }, 200], [5, '@never', { o: 0 }, 200]]);
+  sc.play('ai', { y: 30, o: 0 }, [[3, '@same', { y: 0, o: 1 }, 380], [4, '@round', { s: .9, o: 0 }, 260, -300]]); sc.play('lo', {}, [[3, '@same', { o: 0 }, 160, 60], [4, '@round', { o: 1 }, 240, -420]]);
+  sc.play('cu', {}, [[3, '@live'], [4, '@interviewer'], [5, '@never']].reduce(function (a, q) { for (var n = 0; n < 6; n++) a.push([q[0], q[1], { o: n % 2 }, 10, -n * 460]); return a; }, []));
+  // behind the scene
+  sc.play('q0', {}, [[2, '@use', { o: 0 }, 160, 200]]); sc.play('q1', {}, [[3, '@open', { o: 0 }, 160, 0]]); sc.play('q2', {}, [[6, '@rounds', { o: 0 }, 160, 160]]);
+  sc.play('me', { y: -40, o: 0 }, [[2, '@use', { y: 0, o: 1 }, 460], [3, '@open', { y: STEP }, 800], [4, '@not', { x: 10 }, 90], [4, '@not', { x: -10 }, 110, -90], [4, '@not', { x: 0 }, 90, -200], [4, '@round', { x: 30, y: STEP + 250, rz: 14, o: 0 }, 620, 100]]);
+  sc.fade('m1', 0, [[4, '@not', 1, 200]]); sc.play('n1', { o: 0 }, [[4, '@round', { o: 1 }, 260, -260], [5, '@alone', { o: 0 }, 140, -200]]); sc.play('n2', { o: 0 }, [[5, '@alone', { o: 1 }, 240, -360], [6, '@set', { o: 0 }, 160, 160]]); sc.play('z1', { in: 1 }, [[1, '@job', {}, 380]]); sc.play('z2', { in: 1 }, [[1, '@engineer', {}, 380]]); sc.play('no', { o: 0 }, [[4, '@round', { o: 1 }, 260, -260], [6, '@set', { o: 0 }, 160, 160]]);
+  ['@full', '@set', '@rounds'].forEach(function (q, i) { sc.play('r' + i, { o: 0 }, [[i ? 6 : 3, i ? q : '@open', { o: 1 }, 280, i ? 0 : -260]]); });
+  sc.play('h1', {}, [[6, '@one', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[6, '@one', { o: 1 }, 240, -180], [6, '@set', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@set', { o: 1 }, 240, -180]]);
   S[1] = function () {
-    var B = { x: 818, y: 380, ry: -18, rx: 8 }, s = t.light(), tr = {}, on = function (x, y, z, m) { return P(t.on(B, { x: x, y: y, z: z || 0 }), m); }, H0 = function () { return [[0, { o: 0 }]]; }, N = ['Task at home', 'Live coding', 'Design'];
-    s += t.person('k3p', WHO, { on: 0, off: 6 }, HERE) + t.person('k3q', Object.assign({}, WHO, { mood: 'sad' }), { on: 4, off: 6, wait: '@stops' }, HERE) + t.tag(100, 604, 'Zoe', 'wants a job', { on: 1, off: 6, wait: '@job' });
-    s += t.scene(grp('k3all', t.caustic('k3f', 900, 90) + N.map(function (q, i) { return blk('k3g' + i, 220, 150, 80, PALE, txt(0, 0, 29, q, '#17233F', 700), 22); }).join('')
-      + blk('k3y', 150, 56, 50, t.BLOCK.mint, txt(0, 0, 28, 'AI: yes', '#17382A', 700), 15) + [0, 1].map(function (i) { return blk('k3u' + i, 150, 56, 50, t.WHITE || PALE, txt(0, 0, 28, 'AI: ?', '#5C6880', 700), 15); }).join('') + blk('k3n', 150, 56, 50, t.KIND.hot, txt(0, 0, 28, 'AI: no', '#fff', 700), 15) + blk('k3n2', 150, 56, 50, t.BLOCK.mint, txt(0, 0, 28, 'AI: no', '#17382A', 700), 15) + blk('k3k', 150, 56, 50, t.BLOCK.mint, txt(0, 0, 28, 'AI: ask', '#17382A', 700), 15)
-      + blk('k3m', 220, 72, 54, t.KIND.me, txt(0, 0, 29, 'AI assistant', '#fff', 700), 18) + blk('k3x', 220, 72, 54, t.KIND.hot, txt(0, 0, 29, 'AI assistant', '#fff', 700), 18)), { on: 0 }, 'k3cam');
-    s += t.stamp(700, 74, 'Not in this round', { on: 4, off: 6, wait: '@not' }) + t.words(430, 78, 30, ['One week later'], { on: 3, off: 4, wait: '@week' }, '#66728C');
-    s += t.name(84, 60, ['Interview', 'loop'], ['All rounds for one job,', 'each with its own rule'], { on: 6, wait: '@interview' }, '@full', 112) + t.promise(92, 446, [['How to map the loop', '@map'], ['How to find the open rules', '@open'], ['What to ask', '@ask']], 7);
-    var X = [-246, 0, 246], G = function (i) { return on(X[i], 10, 0); }, R = function (i) { return on(X[i], -98, 0); }, M = function (x) { return on(x, 142, 90); }, F = on(-60, 176, 130, { rz: -7 });
-    tr.k3all = { 0: function () { return [[0, { x: 40, z: -120 }]]; }, 1: function () { return [[0, { x: 40, z: -120 }, t.OUT], [1500, {}]]; }, 6: function () { return [[0, {}], [300, {}, t.IO], [1400, { x: 176, y: 56, s: .84 }]]; } };
-    tr.k3f = { 0: function () { return [[0, { x: 826, y: 560, z: -200, s: 1.1 }]]; } };
-    [0, 1, 2].forEach(function (i) { tr['k3g' + i] = { 0: H0, 1: function () { return t.drop(G(i), (i ? L(1, '@job', 0) : 300) + i * 240, 700, 260); } }; });
-    tr.k3y = { 0: H0, 2: function () { return t.drop(R(0), L(2, '@may', 0), 600, 200); } };
-    [0, 1].forEach(function (j) { tr['k3u' + j] = { 0: H0, 3: function () { return t.drop(R(j + 1), 200 + j * 200, 600, 200); } }; }); tr.k3u0[4] = function () { return gone(R(1), L(4, '@not', 0)); }; tr.k3u1[6] = function () { return gone(R(2), 1300); };
-    tr.k3n = { 0: H0, 4: function () { return come(R(1), L(4, '@not', 0)); }, 6: function () { return gone(R(1), 1100); } }; tr.k3n2 = { 0: H0, 6: function () { return come(R(1), 1100); } }; tr.k3k = { 0: H0, 6: function () { return come(R(2), 1300); } };
-    tr.k3m = { 0: H0, 2: function () { var a = L(2, '@assistant', 0), p = M(-420); return [[0, P(p, { o: 0 })], [a, P(p, { o: 0 })], [a + 80, p, t.IO], [a + 800, M(X[0])]]; }, 3: function () { var a = L(3, '@same', 0) - 500; return [[0, M(X[0])], [a, M(X[0]), t.IO], [a + 900, M(X[1])]]; }, 4: function () { return gone(M(X[1]), L(4, '@not', 0)); } };
-    tr.k3x = { 0: H0, 4: function () { var a = L(4, '@not', 0), p = M(X[1]); return [[0, P(p, { o: 0 })], [a - 1, P(p, { o: 0 })], [a, P(p, { rz: 3 }), t.OUT], [a + 160, P(p, { rz: -3 })], [a + 320, p, t.IN], [a + 820, F]]; }, 6: function () { return gone(F, 420); } };
-    return { s: s, bare: 1, go: play(tr, 7, { 1: function (mv) { if (!mv) return; t.sway('k3cam', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['k3p', 'k3q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } }) };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Interview', 'loop'], ['All rounds for one job,', 'each with its own rule'], { on: 6, wait: '@interview+500' }, '@full', 104) + t.promise(92, 462, [['Map the loop', '@map'], ['Find the open rules', '@open'], ['Know what to ask', '@ask']], 7) };
   };
 })();

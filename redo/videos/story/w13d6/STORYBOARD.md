@@ -21,27 +21,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The same score, and a new hole |  | 37 s |
-| 2 | Two runs, task by task |  | 27 s |
-| 3 | The cake and the bread |  | 26 s |
-| 4 | Two kinds of fault |  | 29 s |
-| 5 | Which fault comes first? |  | 30 s |
-| 6 | The rule that nobody wrote |  | 29 s |
-| 7 | The rule was too wide |  | 31 s |
-| 8 | The rule that the model breaks |  | 22 s |
-| 9 | One chance to repair it |  | 32 s |
-| 10 | One change for each run |  | 24 s |
-| 11 | The gate in the pull request |  | 30 s |
-| 12 | Do not show the test |  | 30 s |
-| 13 | Prompt, code, or nothing? |  | 27 s |
-| 14 | Dos and don’ts |  | 44 s |
-| 15 | The whole picture, and your turn |  | 28 s |
+| 1 | The same score, and a new hole |  | 39 s |
+| 2 | Two runs, task by task |  | 28 s |
+| 3 | The cake and the bread |  | 27 s |
+| 4 | Two kinds of fault |  | 30 s |
+| 5 | Which fault comes first? |  | 31 s |
+| 6 | The rule that nobody wrote |  | 30 s |
+| 7 | The rule was too wide |  | 32 s |
+| 8 | The rule that the model breaks |  | 23 s |
+| 9 | One chance to repair it |  | 34 s |
+| 10 | One change for each run |  | 25 s |
+| 11 | The gate in the pull request |  | 31 s |
+| 12 | Do not show the test |  | 31 s |
+| 13 | Prompt, code, or nothing? |  | 28 s |
+| 14 | Dos and don’ts |  | 46 s |
+| 15 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:25.
+Total: about 7:44.
 
 ### 1. The same score, and a new hole
 
-**Picture:** Two rails: questions about rules go up, payments go down through a glass gate with a check. Zoe turns one switch. The bitcoin question takes the right rail now. But then a stolen card takes the upper rail too, turns to clay, and passes beside the gate.
+**Picture:** Zoe in the library. Her terminal shows three failed tasks and 87 percent. She writes one new rule into the prompt, and the second run says 87 percent again. Behind the scene, the router with two ways: only the way of the payments has a safety check. The bitcoin question takes the way of the questions now, and that is right. But the message about the stolen card takes it too, and goes past the check. At the title, the check stops it again.
 
 1. Zoe builds a helper that pays bills. Her tests found three faults, and she repairs the first one.
 2. She writes one new rule into a prompt. A question about bitcoin gets the right answer now.
