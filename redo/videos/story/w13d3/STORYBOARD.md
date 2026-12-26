@@ -21,35 +21,35 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The key in the package |  | 38 s |
-| 2 | A link that only Zoe can open |  | 28 s |
-| 3 | A front door with a passcode |  | 34 s |
-| 4 | A kitchen on wheels |  | 29 s |
-| 5 | Each part in your app |  | 28 s |
-| 6 | Localhost is inside the container |  | 25 s |
-| 7 | Three models from the web |  | 33 s |
-| 8 | A new model, a new limit |  | 28 s |
-| 9 | The key that did not go away |  | 35 s |
-| 10 | A key for one step only |  | 32 s |
-| 11 | Four rules for the recipe |  | 30 s |
-| 12 | Which host? |  | 28 s |
-| 13 | It sleeps, and it forgets |  | 27 s |
-| 14 | Two limits, then the link |  | 30 s |
-| 15 | Test it from outside |  | 28 s |
-| 16 | Do you need all this? |  | 23 s |
-| 17 | Dos and don'ts |  | 31 s |
-| 18 | The whole picture, and your turn |  | 31 s |
+| 1 | The key in the package |  | 40 s |
+| 2 | A link that only Zoe can open |  | 29 s |
+| 3 | A front door with a passcode |  | 35 s |
+| 4 | A kitchen on wheels |  | 30 s |
+| 5 | Each part in your app |  | 29 s |
+| 6 | Localhost is inside the container |  | 26 s |
+| 7 | Three models from the web |  | 34 s |
+| 8 | A new model, a new limit |  | 29 s |
+| 9 | The key that did not go away |  | 37 s |
+| 10 | A key for one step only |  | 34 s |
+| 11 | Four rules for the recipe |  | 31 s |
+| 12 | Which host? |  | 29 s |
+| 13 | It sleeps, and it forgets |  | 29 s |
+| 14 | Two limits, then the link |  | 31 s |
+| 15 | Test it from outside |  | 29 s |
+| 16 | Do you need all this? |  | 24 s |
+| 17 | Dos and don'ts |  | 32 s |
+| 18 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:57.
+Total: about 9:20.
 
 ### 1. The key in the package
 
-**Picture:** A clear box, the package. The app goes in, and a small key slips in too. The box closes, and three copies slide out of it. In each copy, the key turns to clay. Then the key leaves the box, and the name of the topic comes.
+**Picture:** A clear box, the package. The app goes in, and a small key slips in too. The box goes into a public store, and copies slide out of it. In each copy, the key turns to clay, and a stranger takes one key. Then the key leaves the box, and the name of the topic comes.
 
 1. Zoe, a developer, wants a new job. Kate may hire her, and she asks: can I try your app?
 2. The app runs only on the laptop of Zoe. For a server, she packs it into one package.
 3. On the server, the app uses a paid AI model. So her secret key goes into the package too.
-4. Now each copy has the key. A stranger can take it, use the model, and Zoe pays.
+4. The package lies in a public store. A stranger takes the key, uses the model, and Zoe pays.
 5. To put an app on a server for other people has a name: deploy.
 6. In this video, you see how to pack an app, keep the keys out, and test the public link.
 

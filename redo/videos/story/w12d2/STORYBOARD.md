@@ -21,29 +21,29 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Which box says no? |  | 38 s |
-| 2 | The rule in the prompt |  | 26 s |
-| 3 | The desks of a bank |  | 19 s |
-| 4 | The office with the safe |  | 25 s |
-| 5 | The same parts in the app |  | 32 s |
-| 6 | Three messages, three paths |  | 31 s |
-| 7 | Keep the agent small |  | 22 s |
-| 8 | Does the prompt stop it? |  | 33 s |
-| 9 | Four rules in code |  | 28 s |
-| 10 | The code that says no |  | 26 s |
-| 11 | One layer at a time |  | 34 s |
-| 12 | Why this model? |  | 34 s |
-| 13 | Never delete an old one |  | 21 s |
-| 14 | The price before the code |  | 34 s |
-| 15 | How much design do you need? |  | 33 s |
-| 16 | Dos and don'ts |  | 31 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | Which box says no? |  | 40 s |
+| 2 | The rule in the prompt |  | 27 s |
+| 3 | The desks of a bank |  | 20 s |
+| 4 | The office with the safe |  | 26 s |
+| 5 | The same parts in the app |  | 33 s |
+| 6 | Three messages, three paths |  | 32 s |
+| 7 | Keep the agent small |  | 23 s |
+| 8 | Does the prompt stop it? |  | 35 s |
+| 9 | Four rules in code |  | 29 s |
+| 10 | The code that says no |  | 27 s |
+| 11 | One layer at a time |  | 36 s |
+| 12 | Why this model? |  | 35 s |
+| 13 | Never delete an old one |  | 22 s |
+| 14 | The price before the code |  | 36 s |
+| 15 | How much design do you need? |  | 34 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:20.
+Total: about 8:41.
 
 ### 1. Which box says no?
 
-**Picture:** A model of a machine made of blocks stands in a white studio: Chat, AI model, Tools, Pay. Zoe is proud. A teammate asks a question, and a block with 12,500 dollars rolls through all boxes, falls into Pay and turns to clay. Then the name, System design: a gate block drops in front of Pay. The promise.
+**Picture:** Zoe in a library, and the pull request with her design. A teammate asks which box says no, and her reply field stays empty. Beside it stands the plan with four boxes: Chat, AI model, Tools, Pay. A payment of 12,500 dollars goes down through all of them. Then the name of the topic, and a rule in code stops the payment in front of Pay.
 
 1. Your plan for an AI helper is ready: it answers questions, and it pays bills.
 2. It has a chat, an AI model, some tools, and a box that pays.

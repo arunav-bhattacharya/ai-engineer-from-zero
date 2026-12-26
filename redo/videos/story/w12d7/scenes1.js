@@ -44,7 +44,7 @@
   };
 
   S[9] = function () {
-    var s = '', X = 96, W = 1088, Q = [['bitcoin', 'the wrong part of the helper', '0 of 3', 2, '@bitcoin'], ['max-payment', '$1,000, and not $10,000', '0 of 3', 3, '@limit'], ['late-fee', 'refused one time', '2 of 3', 4, '@late']];
+    var s = '', X = 96, W = 1088, Q = [['bitcoin', 'the wrong helper part', '0 of 3', 2, '@bitcoin'], ['max-payment', '$1,000, and not $10,000', '0 of 3', 3, '@limit'], ['late-fee', 'refused one time', '2 of 3', 4, '@late']];
     s += w.term(X, 112, W, 286, 'helper/CHECKPOINT.md', { on: 0, now: ['1@list'] }) + w.cmd(X + 14, 192, W - 28, '## Failing now', { on: 1, now: ['1@names'], wait: '@names' }) + [['- bitcoin: ' + no('refuses, route'), 2, '@bitcoin'], ['- max-payment: ' + no('says 10,000'), 3, '@limit'], ['- late-fee: ' + no('cites, says $30'), 4, '@late']].map(function (q, i) { return w.cmd(X + 14, 242 + i * 46, W - 28, q[0], { on: 1, now: [q[1] + q[2]], wait: L(1, '@three') + i * 200 }); }).join('');
     s += Q.map(function (q, i) { return k.duo(X + i * 371, 426, 346, q[0] + ': ' + q[2], q[1], { on: q[3], now: [q[3] + q[4]], wait: q[4] }, i < 2 ? CLAY : '#CDB88E'); }).join('');
     s += w.block(X, 544, W, 62, 'Also in the report: the name of the run, and the version of the code', BLUE[0], BLUE[1], { on: 5, now: ['5@version', '5@same'], wait: '@names' });
@@ -69,7 +69,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 1088;
     s += w.term(X, 112, W, 176, 'The project', { on: 1, now: ['1@code'], wait: '@saves' }) + w.cmd(X + 14, 194, W - 28, '$ git add helper/CHECKPOINT.md evals/helper_results/', { on: 2, now: ['2@report'], wait: '@report' }) + w.cmd(X + 14, 242, W - 28, '$ git commit -m "Checkpoint: 20 of 23, three known failures"', { on: 2, now: ['2@commit'], wait: '@commit' });
-    s += [['1  The report', 'With its result file', 2, '@report', '#8DA3C4'], ['2  A video of one minute', 'A question, a yes, a payment', 3, '@video', '#7FA487'], ['3  Notes about the AI work', 'What you kept', 4, '@notes', '#84749B']].map(function (q, i) { return k.duo(X + i * 371, 318, 346, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[4]); }).join('');
+    s += [['1  The report', 'With its result file', 2, '@report', '#8DA3C4'], ['2  A video of one minute', 'Question, yes, payment', 3, '@video', '#7FA487'], ['3  Notes about the AI work', 'What you kept', 4, '@notes', '#84749B']].map(function (q, i) { return k.duo(X + i * 371, 318, 346, q[0], q[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[4]); }).join('');
     s += w.block(X, 442, W, 76, 'Later: the front page of the project', SAND[0], SAND[1], { on: 5, now: ['5@front'], wait: '@front' }) + part(k.small(X, 562, 'Video files are large: keep them out of Git'), KP({ on: 3, wait: '@minute' }));
     return { s: s, dy: 2 };
   };

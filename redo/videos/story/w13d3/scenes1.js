@@ -28,7 +28,7 @@
   // step 4: the kitchen at home, then the truck
   S[4] = function () {
     var s = '', K = { x: 330, y: 330, f: .94 }, c = t.at(K, 20, -6);
-    s += t.home(K.x, K.y, K.f, { on: 0, now: ['1@home'] }) + part(k.halo(c[0], c[1], 28, 13) + k.draw('Cook', c[0], c[1], .98, { cap: 1 }), KP({ on: 0, now: ['1@cook', '3@cook'] })) + t.tag('The kitchen at home', 330, 512, { on: 0, now: ['1@home', '2@kitchen'] });
+    s += t.home(K.x, K.y, K.f, { on: 0, now: ['1@home'] }) + part(k.halo(c[0], c[1], 28, 13) + k.draw('Cook', c[0], c[1], .98, { who: 'work', nr: 1, cap: 1 }), KP({ on: 0, now: ['1@cook', '3@cook'] })) + t.tag('The kitchen at home', 330, 512, { on: 0, now: ['1@home', '2@kitchen'] });
     s += part(k.draw('StopStreet', 900, 360, 1.15), KP({ on: 0 }));
     var G = [t.GUY, t.REV, { top: '#5E9698', topD: '#4A7B7D', hair: '#6E6A6B', cut: 'bun' }].map(function (g, i) { return t.pers(g, 778 + i * 56, 366 + i * 28, 1.2, { on: 2, now: ['2@guests'], wait: L(2, '@guests') + i * 120 }); }).join('');
     s += t.no(570, 236, { on: 2, off: 3, wait: '@cannot' }) + t.txt(592, 244, 'too far', { on: 2, off: 3, wait: '@cannot' }, BR);

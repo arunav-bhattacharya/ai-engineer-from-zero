@@ -19,27 +19,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Closed after one minute |  | 33 s |
-| 2 | The page that Zoe has |  | 25 s |
-| 3 | Five questions in one minute |  | 28 s |
-| 4 | The board at the door |  | 27 s |
-| 5 | The board is the README |  | 25 s |
-| 6 | The first screen |  | 23 s |
-| 7 | A number alone |  | 21 s |
-| 8 | Four things beside each number |  | 26 s |
-| 9 | A script writes the numbers |  | 29 s |
-| 10 | Name the message that breaks it |  | 30 s |
-| 11 | It works on my computer |  | 25 s |
-| 12 | Start from zero |  | 29 s |
-| 13 | Which README do you need? |  | 27 s |
-| 14 | Dos and don'ts |  | 34 s |
-| 15 | One minute later |  | 29 s |
+| 1 | Closed after one minute |  | 35 s |
+| 2 | The page that Zoe has |  | 26 s |
+| 3 | Five questions in one minute |  | 29 s |
+| 4 | The board at the door |  | 28 s |
+| 5 | The board is the README |  | 26 s |
+| 6 | The first screen |  | 24 s |
+| 7 | A number alone |  | 22 s |
+| 8 | Four things beside each number |  | 27 s |
+| 9 | A script writes the numbers |  | 30 s |
+| 10 | Name the message that breaks it |  | 31 s |
+| 11 | It works on my computer |  | 26 s |
+| 12 | Start from zero |  | 30 s |
+| 13 | Which README do you need? |  | 29 s |
+| 14 | Dos and don'ts |  | 36 s |
+| 15 | One minute later |  | 31 s |
 
-Total: about 6:52.
+Total: about 7:09.
 
 ### 1. Closed after one minute
 
-**Picture:** A person at a laptop, a large white page like a page on GitHub, and a clock that runs from sixty to zero. The page shows one number, 92 percent. At zero, the page falls on its back and turns to clay. Then it stands up again, and four blocks slide into it.
+**Picture:** Kate in the office with her list of new developers. She opens the project of Zoe on GitHub: the files, and below them the README with My helper and Accuracy: 92%. A bar shows her 60 seconds. Her three questions stand at the right edge, and one after the other gets red. She closes the page, and the row of Zoe says Closed. At the title a README has the three answers.
 
 1. Kate looks for a new developer, and she opens the project of Zoe on GitHub.
 2. She has one minute. She does not run your code, and she does not read it.

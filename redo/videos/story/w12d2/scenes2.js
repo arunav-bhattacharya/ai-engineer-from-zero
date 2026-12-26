@@ -20,6 +20,7 @@
   // step 12: the comment of the teammate, and the real file of the decision
   S[12] = function () {
     var s = '', X = 96, W = 1088, F = k.tokd, R = [['## Context', 4, '@facts', 'k'], ['Haiku 5.5 is cheaper; Sonnet 5.5 is stronger.', 4, L(4, '@facts') + 200, 0], ['## Decision', 4, '@decision', 'k'], ['Start with claude-haiku-5-5.', 4, L(4, '@decision') + 200, 0], ['## Consequences', 4, '@follows', 'k'], ['- Good: about 20x cheaper per turn than Sonnet 5.5.', 5, '@good', 0], ['- Bad: more wrong tool arguments are likely; evals must catch them.', 6, '@bad', 0]];
+    s += w4.block(X, 212, 460, 84, 'Haiku: a cheap model', '#DCE5F4', '#8DA3C4', { on: 1, off: 2, now: ['1@haiku'], wait: '@haiku' });
     s += w4.block(X, 112, 700, 60, 'Teammate: why does the agent use Haiku?', '#F1F3F7', '#8793AC', { on: 1, now: ['1@haiku'], wait: '@comment' }) + w4.who('Zoe', 1130, 188, .95, { on: 0, now: ['2@zoe'] }, {}, 0) + part(label(0, 142, 'Who remembers it?', null, { left: 830 }), { on: 2, now: ['2@remembers'], wait: '@nobody' });
     s += w4.ide(X, 212, W, 376, 'helper/docs/adr/0002-agent-model.md', { on: 3, now: ['3@file'], wait: '@decision' }) + R.map(function (q, i) { return w4.src(X + 12, 288 + i * 40, W - 24, i + 1, q[3] ? F.k(q[0]) : q[0], { on: q[1], wait: q[2], now: i === 5 ? ['5@cheaper'] : i === 6 ? ['6@wrong'] : i === 0 ? ['4@facts'] : i === 2 ? ['4@decision'] : i === 4 ? ['4@follows'] : [] }); }).join('') + part(label(0, 620, 'Write the bad side too', null, { left: X }), { on: 7, now: ['7@trusts'], wait: '@only' });
     return { s: s };
@@ -62,10 +63,10 @@
       ['Trust a prompt', 'It cannot stop a payment', 6, '@trust', 6, '@payment'], ['Use an agent for fixed steps', 'A workflow is enough', 7, '@agent', 7, '@same'],
       ['Give the model a key', 'Only the executor has it', 8, '@model', 8, '@key'], ['Build all parts at once', 'Which one broke?', 9, '@build', 9, '@same']]]].forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], { s: bold }), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], { s: bold }), KP({ on: r[2], now: r[4] === r[2] ? [r[2]] : [r[2], r[4]], wait: r[3] })) + part(text(x + 62, y + 82, r[1], { c: 'k' }), KP({ on: r[4], wait: r[5] }));
       });
     });

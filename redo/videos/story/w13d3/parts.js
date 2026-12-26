@@ -52,7 +52,7 @@
       w = '<clipPath id="' + id + '"><path d="' + hole + '"/></clipPath><path d="' + hole + '" fill="#EFE5D6"/><g clip-path="url(#' + id + ')">';
       // inside: the back wall with the recipe and a shelf, the stove with a pot, the cook
       w += '<g transform="' + onU(x, y, -V, 60) + '"><rect x="-42" y="7" width="52" height="4" fill="#D9C9B2"/>' + (o.recipe === 0 ? '' : '<rect x="-38" y="12" width="9" height="11" rx="1" fill="#fff" stroke="#8792A8" stroke-width=".7"/><path d="M-36,15.4 h5 M-36,17.8 h5 M-36,20.2 h3" stroke="#8792A8" stroke-width=".8" stroke-linecap="round"/>') + '</g>';
-      if (o.cook !== 0) { c = Q(x, y, -17, -V + 3, -3); w += '<g transform="translate(' + P.n(c[0]) + ' ' + P.n(c[1]) + ') scale(.6)">' + K.Cook(0, 0, { cap: 1, top: '#8792A8', topD: '#6E7B94' }) + '</g>'; }
+      if (o.cook !== 0) { c = Q(x, y, -17, -V + 3, -3); w += '<g transform="translate(' + P.n(c[0]) + ' ' + P.n(c[1]) + ') scale(.6)">' + K.Cook(0, 0, { who: 'work', nr: 1, cap: 1, top: '#8792A8', topD: '#6E7B94' }) + '</g>'; }
       w += '</g>' + '<path d="' + hole + '" fill="none" stroke="#6E7B94" stroke-width="1.2" stroke-linejoin="round"/>';
       // the counter with a pot on it, and the roof over the window
       w += box(x, y, u0 - 2, u1 + 2, -V - 9, -V, 25.4, 28, P.OAK);

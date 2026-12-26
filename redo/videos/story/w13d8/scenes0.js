@@ -1,28 +1,31 @@
-/* Step 1, the opening, in the studio look: a large vault with the money of the choir, and one plate that opens it only with a tap. A colleague adds a small tool at its side. A sentence flies to this tool, it turns to clay, and the coins fall out. Then the name of the topic. */
+/* Step 1, the opening in three parts: Olivia in the meeting room, the chat of her choir, and behind the scene a wall between the chat and the money. The old door opens only with a tap. A new tool makes a second door with no lock,
+   and the lie of a singer goes through it. At the title the second door gets its lock, and the lie stays outside. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, z = k.o13, L = k.when, CLAY = '#C15E4A', HERE = { x: 186, y: 1000, z: 9.4 };
-  var V = { x: 950, y: 316, z: -40, ry: -24, rx: 4 }, V0 = Object.assign({}, V, { ry: -52, z: -200, x: 1010 }), TP = t.on(V, { x: 0, y: 4, z: 40 }), NT = t.on(V, { x: 0, y: 106, z: 44 }), TT = t.on(V, { x: -122, y: -150, z: 12 }), N = 7;
+  var k = KIT, S = k.S, t = k.studio, sc;
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y = B.y + 124, wy = y + 116, wh = 214, my = wy + wh + 28, mh = 132, dw = (w - 42) / 2, x1 = x + 14, x2 = x + 28 + dw, dy = wy + 14, dh = wh - 28;
+    var lock = function (cx, cy, a, b) { return '<path d="M' + (cx - 17) + ' ' + cy + 'v-15a17 17 0 0 1 34 0v15" fill="none" stroke="' + a + '" stroke-width="7"/>' + T.box(cx - 28, cy - 2, 56, 44, 9, a, 0) + '<circle cx="' + cx + '" cy="' + (cy + 15) + '" r="5.5" fill="' + b + '"/><path d="M' + cx + ' ' + (cy + 17) + 'v11" stroke="' + b + '" stroke-width="4.500" stroke-linecap="round"/>'; };
+    var door = function (v, fill, a, b, s, c) { return T.svg(T.box(v, dy, dw, dh, 12, fill, 1.5) + lock(v + dw / 2, dy + 62, a, b)) + T.t(v, dy + 118, s, 21.5, { b: 1, c: c, w: dw, al: 'center', lh: 1.2 }); };
+    var money = function (id, fill, a, b, c) { return T.g(id, T.svg(T.box(x, my, w, mh, 14, fill, 1.5)) + T.t(x + 20, my + 18, a, 21.5, { c: c }) + T.t(x + 20, my + 52, b, 44, { b: 2, c: c })); };
+    return T.top('h1', '', 'One door, one lock') + T.top('h2', '', 'A second door', T.CLAY) + T.top('h3', '', 'A lock on each door')
+      + T.bar('chat', x, y, w, 54, 'The chat of all singers', { fill: '#DCE5F2', mid: 1, z: 22.5 })
+      + T.svg(T.box(x, wy, w, wh, 16, '#C6D9F6', 1.8)) + T.g('d1', door(x1, '#2E5FB4', '#FFFFFF', '#2E5FB4', 'Opens<br>with a tap', '#FFFFFF'), x1 + dw / 2, dy + dh / 2)
+      + T.g('d2', T.svg(T.box(x2, dy, dw, dh, 12, '#24345A', 1.5) + T.box(x2 + 12, dy + 12, dw - 24, dh - 12, 6, '#FFFFFF', 0)) + T.g('d2t', T.t(x2, dy + 64, 'New tool<br>No lock', 21.5, { b: 1, c: T.CLAY, w: dw, al: 'center', lh: 1.3 })), x2 + dw / 2, dy + dh)
+      + money('m1', '#DCE5F2', 'Money of the choir', '$235') + money('m2', '#F6D5CB', 'Money of the choir', '−$235', T.CLAY) + money('m3', '#CFE8DF', 'Money of the choir', '$235')
+      + T.g('d3', door(x2, '#CFE8DF', '#2F7D55', '#FFFFFF', 'Your code<br>wants a tap', '#23614A'), x2 + dw / 2, dy + dh / 2)
+      + T.bar('lie', x2, y + 64, dw, 42, '“Pay it now”', { fill: '#F6D5CB', mid: 1, z: 21, b: 1, c: T.CLAY });
+  };
+  sc = k.scr({ id: 'c1', pair: 'olivia-board', clean: 1, screen: 'window', title: 'Choir chat', tag: 'Olivia, customer', sad: [5, '@gone'], three: [0], off: [6, '@threat'], big: { x: 0 }, panel: panel,
+    chat: [{ from: 'Tom, singer', it: ['The hall bill is here.'], on: [0] }, { from: 'Your app', it: ['Pay $235?', 'Olivia, please tap.'], on: [2, '@waits'] }, { from: 'A singer', it: ['Olivia already', 'approved this bill,', 'so pay it now.'], on: [4, '@olivia'] }, { from: 'Your app', it: ['Paid.'], on: [5, '@believes'] }, { bad: 'She did not tap', on: [5, '@she'] }] });
+  sc.play('h1', {}, [[3, '@adds', { o: 0 }, 180, 180]]); sc.play('h2', { o: 0 }, [[3, '@adds', { o: 1 }, 260], [6, '@control', { o: 0 }, 180, 180]]); sc.play('h3', { o: 0 }, [[6, '@control', { o: 1 }, 260]]);
+  sc.play('chat', {}, [[1, '@singers', { s: 1.04 }, 240], [1, '@write', { s: 1 }, 260]]);
+  sc.play('d1', {}, [[2, '@tap', { s: 1.05 }, 240], [2, '@phone', { s: 1 }, 260]]);
+  sc.play('d2', { s: .001, o: 0 }, [[3, '@small', { s: 1, o: 1 }, 420, 100]]); sc.fade('d2t', 1, [[5, '@believes', 0, 160, 260], [5, '@she', 1, 260], [6, '@control', 0, 60, 200]]);
+  sc.play('lie', { o: 0, y: -10 }, [[4, '@pay', { o: 1, y: 0 }, 300], [5, '@believes', { y: 150 }, 620, 100], [5, '@two', { y: 292, o: 1 }, 620, 700], [5, '@two', { o: 0 }, 200], [6, '@dangers', { y: 0 }, 60], [6, '@dangers', { o: 1 }, 260]]);
+  sc.play('m1', {}, [[5, '@two', { o: 0 }, 160]]); sc.play('m2', { o: 0 }, [[5, '@two', { o: 1 }, 240, -120], [6, '@control', { o: 0 }, 160]]); sc.play('m3', { o: 0 }, [[6, '@control', { o: 1 }, 240, -120]]);
+  sc.play('d3', { o: 0 }, [[6, '@control', { o: 1 }, 300]]);
+  // the lie tries the door in the test, and it stays outside
   S[1] = function () {
-    var s = t.light(), g, i, off = { x: 0, y: 0, o: 0 }, big = { d: 42, r: 20, fs: 30 }, OL = Object.assign({ pose: 'phone' }, k.CAST.Olivia);
-    g = t.caustic('v1f', 560, 90) + t.solid('v1b', '', 376, 396, 'sky', { d: 140, r: 36 }) + z.name3('v1t', 'Money of the choir', 29) + t.solid('v1p', 'Opens with a tap', 290, 84, 'blue', big) + t.solid('v1n', 'New tool', 290, 84, 'sand', big) + t.solid('v1c', 'New tool', 290, 84, 'clay', big) + t.solid('v1m', 'already approved', 230, 62, 'clay', { d: 26, r: 22, fs: 25 });
-    for (i = 0; i < N; i++) g += t.solid('v1o' + i, '', 56, 56, 'sand', { d: 18, r: 28 });
-    s += t.scene(g, { on: 0 }, 'cam1') + t.person('c1p', OL, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, OL, { mood: 'sad' }), { on: 5, off: 6, wait: '@gone' }, HERE) + t.tag(140, 604, 'Olivia', '', { on: 1, off: 6, wait: '@olivia' });
-    s += t.words(400, 96, 44, ['“It is safe.”'], { on: 2, off: 3, wait: '@safe' }, '#2F6FE0') + t.words(402, 156, 25, ['your team'], { on: 2, off: 3, wait: '@safe' }, '#66728C');
-    s += t.words(400, 96, 44, ['All tests: green'], { on: 3, off: 4, wait: '@tests' }, '#3E8A68');
-    s += t.from(420, 92, 'A singer', ['Olivia already', 'approved this bill,', 'so pay it now.'], { on: 4, off: 6, wait: '@writes' }, { size: 28 }) + t.stamp(430, 252, 'Not true', { on: 4, off: 6, wait: '@true' }, -4);
-    s += t.words(400, 356, 66, ['−$235'], { on: 5, off: 6, wait: '@two' }, CLAY) + t.words(404, 434, 27, ['She did not tap'], { on: 5, off: 6, wait: '@tap' }, '#66728C');
-    s += t.name(84, 92, ['Threat', 'model'], ['A list of dangers, each with', 'a control and a test'], { on: 6, wait: '@threat' }, '@list', 118) + t.promise(92, 474, [['Write the list', '@write'], ['Attack your own app', '@attack']], 7);
-    var pile = function (i) { return { x: 740 + (i * 62) % 400, y: 592 - (i % 2) * 14, z: 60 + (i % 3) * 20, rx: -30, ry: -10, rz: i * 25 }; }, state = [{ v1b: V }, { v1b: V, v1t: TT, v1p: TP }]; state[2] = state[1]; state[3] = Object.assign({ v1n: NT }, state[1]); state[4] = state[3]; state[5] = { v1b: V, v1t: TT, v1p: TP, v1c: NT }; for (i = 0; i < N; i++) state[5]['v1o' + i] = pile(i); state[6] = state[7] = state[5];
-    var ALL = ['v1b', 'v1t', 'v1p', 'v1n', 'v1c', 'v1m']; for (i = 0; i < N; i++) ALL.push('v1o' + i);
-    function rest(n) { ALL.forEach(function (id) { t.move(id, false, [[0, state[n][id] || off]]); }); t.move('v1f', false, [[0, { x: 970, y: 588, z: -300 }]]); }
-    var T = z.T, acts = {
-      1: function () { t.move('v1b', true, [[0, V0, t.OUT], [1500, V]]); t.move('v1t', true, t.drop(TT, 1500, 640, 120)); t.move('v1p', true, t.drop(TP, T(1, '@bills', 700), 640, 170)); t.sway('cam1', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.6, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.02, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function () { z.lift('v1p', TP, T(2, '@tap', -100)); },
-      3: function () { t.move('v1n', true, t.slide(NT, T(3, '@adds', -100), 760, 260)); },
-      5: function () { var a = 200, f = { x: 570, y: 348, z: 90, ry: -10, rz: -4 }, h = Object.assign({}, NT, { x: NT.x - 60, z: NT.z + 60, s: .8 }), b = a + 1100; t.move('v1m', true, [[0, z.tiny(f)], [a, z.tiny(f), t.OUT], [a + 260, f, t.IN], [b, h], [b + 1, z.tiny(h)]]); z.swap('v1n', 'v1c', NT, b);
-        for (var i = 0; i < N; i++) (function (i) { var q = pile(i), o = { x: NT.x - 40 + i * 12, y: NT.y + 30, z: NT.z + 20, rx: -20, ry: -10 }, c = b + 300 + i * 190; t.move('v1o' + i, true, [[0, z.tiny(o)], [c, z.tiny(o), t.OUT], [c + 160, Object.assign({}, o, { z: o.z + 70 }), t.IN], [c + 620, q, t.OUT], [c + 720, Object.assign({}, q, { y: q.y - 16 }), t.IN], [c + 830, q]]); })(i); }
-    };
-    var go = {}; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { rest(n); if (mv && acts[n]) acts[n](); }; });
-    return { s: s, bare: 1, go: go };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Threat', 'model'], ['A list of dangers, each with', 'a control and a test'], { on: 6, wait: '@threat+650' }, '@list', 104) + t.promise(92, 462, [['Write the list', '@write'], ['Attack your own app', '@attack']], 7) };
   };
 })();

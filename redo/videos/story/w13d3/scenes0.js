@@ -1,38 +1,38 @@
-/* Step 1, the opening, in the studio look: the app goes into a clear package, and the secret key slips in too. Copies slide out, each one with the key, and the key turns to clay. A stranger takes one. At the end the package has no key, and the key stands outside. */
+/* Step 1, the opening in three parts: Zoe at her desk, her messages with Kate and later her bill, and behind the scene the package. The app goes from the laptop of Zoe into the package, and the secret key goes in too.
+   Then the package lies in a public store, everybody can download it, and a stranger takes the key out of a copy. At the title the packages have no key: it lies in the safe of the server. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, NONE = { x: 0, y: 0, o: 0 };
-  var G0 = { x: 930, y: 336, z: -140, ry: -58, rx: 4 }, G = { x: 930, y: 336, ry: -30, rx: 4 }, HERE = { x: 186, y: 1000, z: 9.4 }, C = [{ x: 664, y: 330, z: 0, ry: -30, rx: 4, s: .67 }, { x: 878, y: 330, z: 0, ry: -30, rx: 4, s: .67 }, { x: 1092, y: 330, z: 0, ry: -30, rx: 4, s: .67 }], IN = { a: { x: 0, y: -62, z: 8 }, k: { x: 0, y: 72, z: 8 } };
+  var k = KIT, S = k.S, t = k.studio, STEP = 108, H = 100, BH = 48, TOP = 62, sc, HY = TOP + 3 * STEP + 6, home = [0, 1, 2].map(function (i) { return HY + 46 - (TOP + i * STEP + 42); });
+  var panel = function (B, T) {
+    var x = B.x + 16, w = B.w - 32, y0 = B.y + 118, y = y0 + TOP, hy = y0 + HY, HH = 106, tw = 100, kw = 164, kx = x + w - 20 - kw, ky = function (i) { return y + i * STEP + 42; };
+    var key = function (v, h, c) { return '<circle cx="' + (v + 22) + '" cy="' + (h + 17) + '" r="6.500" fill="none" stroke="' + c + '" stroke-width="3.500"/><path d="M' + (v + 22) + ' ' + (h + 24) + 'v13m0-4h6" stroke="' + c + '" stroke-width="3.500" fill="none" stroke-linecap="round"/>'; };
+    var pack = function (i) { var v = y + i * STEP, r = function (c) { return T.svg(T.box(x + 8, v, w - 16, H, 13, c, 1.4)); }; return T.g('p' + i, r('#E4ECF9') + '<div class="a" id="' + T.id('pg' + i) + '" style="inset:0">' + r('#CFE8DF') + '</div>' + T.row(x + 24, v + 6, 32, i ? 'Copy ' + i : 'Package', 21, { c: '#33445F' })) + T.bar('a' + i, x + 20, ky(i), tw, BH, 'App', { fill: '#C6D9F6', mid: 1, z: 23, b: 1 }); };
+    var ring = function (i) { return T.g('k' + i, T.svg(T.box(kx, ky(i), kw, BH, 11, '#FFFFFF', 1.3)) + '<div class="a" id="' + T.id('kc' + i) + '" style="inset:0">' + T.svg(T.box(kx, ky(i), kw, BH, 11, '#F6D5CB', 1.3)) + '</div>' + T.svg(key(kx, ky(i), '#24345A')) + T.row(kx + 38, ky(i), BH, 'Secret key', 21, { b: 1 })); };
+    var base = function (id, fill, s, c) { return T.g(id, T.svg(T.box(x, hy, w, HH, 14, fill, 1.5)) + T.row(x + 18, hy + 7, 32, s, 22, { b: 1, c: c }), x + w / 2, hy + HH / 2); };
+    var frame = function (id, c, st) { return '<div class="a" id="' + T.id(id) + '" style="inset:0">' + T.svg(T.box(x, y0, w, TOP + 3 * STEP - 2, 16, c, 1.5, st)) + '</div>'; }, name = function (id, a, b, c) { return T.g(id, T.t(x + 18, y0 + 5, a, 22, { b: 2, c: c }) + T.t(x + 18, y0 + 30, b, 20.5, { c: c || T.MUT })); };
+    return T.top('h1', '', 'On one laptop') + T.top('h2', '', 'All in one package') + T.top('h3', '', 'A key in each copy', T.CLAY) + T.top('h4', '', 'The key stays out')
+      + frame('f0', '#F3F6FB', '#8EA3C6') + frame('f1', '#FBEAE4', '#A03E28') + frame('f2', '#E9F5EF', '#2F7D55') + name('n0', 'For the server', 'one package with the app') + name('n1', 'Public store', 'everybody can download', T.CLAY) + name('n2', 'Public store', 'no key in the package', '#23614A')
+      + T.svg([0, 1, 2].map(function (i) { return T.dash(x + 8, y + i * STEP, w - 16, H, 13); }).join('')) + base('b1', '#DCE5F2', 'Laptop of Zoe') + base('b2', '#F6D5CB', 'A stranger', T.CLAY) + base('b3', '#CFE8DF', 'Safe on the server', '#23614A')
+      + pack(2) + pack(1) + pack(0) + ring(2) + ring(1) + ring(0);
+  };
+  // the bill under the messages: a card of the AI model, no message
+  var body = function (b, T) {
+    var x = b.x, w = b.w, v = b.y + 404;
+    return T.g('bl', T.svg(T.box(x, v, w, 136, 14, '#F3F6FB', 1.4)) + T.t(x + 18, v + 14, 'Bill: AI model, this month', 20.5, { c: T.MUT }) + T.load('ld', x + 18, v + 52, w - 36, .08, { bad: 1 })) + T.g('no', T.svg(T.cross(x + 31, v + 103, 13)) + T.row(x + 54, v + 87, 32, 'Not my calls', 24, { b: 2, c: T.CLAY }));
+  };
+  sc = k.scr({ id: 'q1', pair: 'zoe-office', clean: 1, screen: 'window', title: 'Messages', tag: 'Zoe, developer', sad: [4, '@stranger'], three: [0], off: [5, '@has'], x: 424, wide: 360, panelWidth: 352, shift: { x: 100 }, panel: panel, body: body,
+    chat: [{ me: ['This is my new app.'], on: [0] }, { from: 'Kate, manager', it: ['Can I try your app?'], on: [1, '@can'] }, { me: ['It runs only', 'on my laptop.'], on: [2, '@runs'] }, { me: ['Now it is on a server.'], on: [3, '@server'] }] });
+  sc.play('bl', { in: 1 }, [[4, '@uses', {}]]); sc.play('ldb', {}, [[4, '@model', { x: 262 }, 1500]]); sc.play('ld', {}, []); sc.play('no', { in: 1 }, [[4, '@pays', {}]]);
+  sc.play('h1', {}, [[2, '@packs', { o: 0 }, 180, 180]]); sc.play('h2', { o: 0 }, [[2, '@packs', { o: 1 }, 260], [4, '@stranger', { o: 0 }, 180, 180]]); sc.play('h3', { o: 0 }, [[4, '@stranger', { o: 1 }, 260], [5, '@deploy', { o: 0 }, 180, 180]]); sc.play('h4', { o: 0 }, [[5, '@deploy', { o: 1 }, 260]]);
+  // the frame around the packages: for the server, then the public store, then the store with no key
+  sc.play('n0', {}, [[4, '@public', { o: 0 }, 160, 160]]); sc.play('n1', { o: 0 }, [[4, '@public', { o: 1 }, 260], [5, '@deploy', { o: 0 }, 160, 160]]); sc.play('n2', { o: 0 }, [[5, '@deploy', { o: 1 }, 260]]); sc.fade('f1', 0, [[4, '@public', 1, 300]]); sc.fade('f2', 0, [[5, '@deploy', 1, 300]]);
+  // the app goes from the laptop into the package, then the key
+  sc.play('p0', { o: 0 }, [[2, '@packs', { o: 1 }, 300, 300]]); sc.play('a0', { y: home[0] }, [[2, '@app', { s: 1.06 }, 220], [2, '@runs', { s: 1 }, 240], [2, '@packs', { y: 0 }, 800]]);
+  sc.play('k0', { y: home[0] }, [[3, '@secret', { s: 1.06 }, 220], [3, '@goes', { y: 0, s: 1 }, 760, 60], [5, '@deploy', { o: 0 }, 200]]);
+  // two copies come out of the package, and the key of the last one goes to a stranger
+  [1, 2].forEach(function (i) { var F = { y: -i * STEP, o: 0 }, on = [4, '@store', { o: 1 }, 40, 160], go = [4, '@store', { y: 0 }, 620, 120]; sc.play('p' + i, F, [on, go]); sc.play('a' + i, F, [on, go]); sc.play('k' + i, F, [on, go].concat(i === 2 ? [[4, '@takes', { y: home[2] }, 760, 100]] : [[5, '@deploy', { o: 0 }, 200]])); });
+  [0, 1, 2].forEach(function (i) { sc.fade('kc' + i, 0, [[4, '@stranger', 1, 300]].concat(i === 2 ? [[5, '@deploy', 0, 300]] : [])); sc.fade('pg' + i, 0, [[5, '@deploy', 1, 400]]); });
+  sc.play('b1', {}, [[1, '@developer', { s: 1.03 }, 240], [1, '@wants', { s: 1 }, 260], [4, '@stranger', { o: 0 }, 160]]); sc.play('b2', { o: 0 }, [[4, '@stranger', { o: 1 }, 260, -120], [5, '@deploy', { o: 0 }, 160]]); sc.play('b3', { o: 0 }, [[5, '@deploy', { o: 1 }, 260, -120]]);
   S[1] = function () {
-    var s = t.light(), ZO = Object.assign({}, k.CAST.Zoe, { pose: 'phone' }), b = '', i;
-    s += t.person('q1p', ZO, { on: 0, off: 5 }, HERE) + t.person('q1q', Object.assign({}, ZO, { mood: 'sad' }), { on: 4, off: 5, wait: '@stranger' }, HERE) + t.tag(96, 604, 'Zoe', 'developer', { on: 1, off: 5, wait: '@zoe' });
-    s += t.from(340, 84, 'Kate', ['Can I try your app?'], { on: 1, off: 4, wait: '@can' });
-    b = t.shade('q1u', 520, 80, .16); for (i = 2; i >= 0; i--) b += t.solid('q1a' + i, 'The app', 232, 104, 'blue', { d: 60, fs: 34, r: 20 }) + t.card('q1k' + i, 'Secret key', { kind: 'me', icon: 'key', fs: 30, h: 78, w: 252, r: 26, d: 16, pad: 24 }) + t.card('q1x' + i, 'Secret key', { kind: 'hot', icon: 'key', fs: 30, h: 78, w: 252, r: 26, d: 16, pad: 24 }) + t.glass('q1g' + i, 340, 330, '', { d: 136, r: 34, e: 9 });
-    s += t.scene(b, { on: 0 }, 'q1c');
-    s += t.note(930, 590, 'One package for a server', { on: 2, off: '3@paid', wait: '@package' }) + t.note(930, 590, 'It uses a paid AI model', { on: 3, off: 4, wait: L(3, '@paid', 0) + 260 }) + t.note(700, 600, 'Each copy has the key', { on: 4, off: 5, wait: '@copy' }) + t.stamp(350, 200, 'Zoe pays', { on: 4, off: 5, wait: '@pays' });
-    s += t.name(84, 118, ['Deploy'], ['Put an app on a server', 'for other people'], { on: 5, wait: '@name' }, '@deploy', 124) + t.promise(92, 420, [['Pack an app', '@pack'], ['Keep the keys out', '@keys'], ['Test the public link', '@test']], 6);
-    var app = function (P) { return t.on(P, IN.a); }, key = function (P) { return t.on(P, IN.k); }, KO = { x: 1010, y: 566, z: 120, rz: -6, s: .8 }, OUT = { x: 1036, y: 548, z: 160, rz: 8, s: .8 };
-    // n: how many packages; a, ky: the app and the key are inside; hot: the key is clay
-    function rest(n, a, ky, hot) {
-      for (var i = 0; i < 3; i++) { var P = n === 1 ? G : C[i], on = i < n; t.move('q1g' + i, false, [[0, on ? P : NONE]]); t.move('q1a' + i, false, [[0, on && a ? app(P) : NONE]]); t.move('q1k' + i, false, [[0, on && ky && !hot ? key(P) : NONE]]); t.move('q1x' + i, false, [[0, on && ky && hot ? (i === 2 ? OUT : key(P)) : NONE]]); }
-      t.move('q1u', false, [[0, { x: 900, y: 540, z: -200 }]]);
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(1, 0, 0); t.move('q1g0', false, [[0, G0]]); },
-      1: function (mv) { rest(1, 0, 0); t.move('q1g0', mv, [[0, G0, t.OUT], [1600, G]]); if (!mv) return; t.sway('q1c', 40000, [[0, {}, 'ease-in-out'], [.5, { ry: -2, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['q1p', 'q1q'].forEach(function (id) { t.sway(id, 40000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      // the app stands alone at the laptop of Zoe, and then it goes into the package
-      2: function (mv) { rest(1, 1, 0); if (mv) { var h = Math.max(20, L(2, '@app', 0)), a = Math.max(h + 1200, L(2, '@packs', 0)), e = app(G), f = { x: 574, y: 392, z: 60, ry: -20, rx: 4 }; t.move('q1a0', true, [[0, Object.assign({}, f, { y: 260, s: .001 })], [h, Object.assign({}, f, { y: 260, s: .001 }), t.OUT], [h + 260, Object.assign({}, f, { y: 300 }), t.IN], [h + 620, f], [a, f, t.IO], [a + 700, Object.assign({}, e, { y: e.y - 240, z: 60 }), t.IN], [a + 1200, e, t.OUT], [a + 1300, Object.assign({}, e, { y: e.y - 7 }), t.IN], [a + 1420, e]]); } },
-      3: function (mv) { rest(1, 1, 1); if (mv) { var a = Math.max(20, L(3, '@secret', 0)), e = key(G), f = { x: 560, y: 560, z: 180, rz: -10, s: .9 }; t.move('q1k0', true, [[0, Object.assign({}, f, { s: .001 })], [a, Object.assign({}, f, { s: .001 }), t.OUT], [a + 380, f, t.IO], [a + 1300, Object.assign({}, e, { x: e.x - 60, z: (e.z || 0) + 30 }), t.OUT], [a + 1700, e]]); } },
-      4: function (mv) {
-        rest(3, 1, 1, 1); if (!mv) return; var a = Math.max(20, L(4, '@copy', -300)), w = Math.max(a + 1600, L(4, '@key', 0)), z = Math.max(w + 700, L(4, '@take', 0));
-        [0, 1, 2].forEach(function (i) {
-          var way = function (f) { var s0 = f(G), e = f(C[i]); return i ? [[0, Object.assign({}, s0, { s: .001 })], [a + 380, Object.assign({}, f(C[0]), { s: .001 }), 'linear'], [a + 420, f(C[0]), t.IO], [a + 1300, e]] : [[0, s0], [a, s0, t.IO], [a + 420, e]]; };
-          t.move('q1g' + i, true, way(function (P) { return P; })); t.move('q1a' + i, true, way(app));
-          var q = way(key); q.push([w, key(C[i])]); if (i === 2) q.push([z, key(C[2]), t.OUT], [z + 300, Object.assign({}, key(C[2]), { z: 170 }), t.IO], [z + 1200, OUT]); else q.push([w + 300, key(C[i])]);
-          t.move('q1k' + i, true, q.slice(0)); t.tint('q1k' + i, 'q1x' + i, q, w - 200, 260);
-        });
-      },
-      5: function (mv) { rest(1, 1, 0); t.move('q1k0', false, [[0, KO]]); if (!mv) return; var a = 60; [0, 1, 2].forEach(function (i) { ['g', 'a'].forEach(function (q) { var f = q === 'a' ? app : function (P) { return P; }, s0 = f(C[i]); t.move('q1' + q + i, true, i ? [[0, s0], [a, s0, t.IN], [a + 420, Object.assign({}, f(C[0]), { s: .001 })], [a + 430, Object.assign({}, f(C[0]), { s: .001 })]] : [[0, s0], [a + 300, s0, t.IO], [a + 1100, f(G)]]); }); }); var e = KO; t.move('q1k0', true, [[0, Object.assign({}, key(G), { s: .001 })], [a + 1100, Object.assign({}, key(G), { s: .001 }), t.OUT], [a + 1400, key(G), t.IO], [a + 2300, e]]); },
-      6: function () { rest(1, 1, 0); t.move('q1k0', false, [[0, KO]]); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Deploy'], ['Put an app on a server', 'for other people'], { on: 5, wait: '@has+800' }, '@deploy', 104) + t.promise(92, 400, [['Pack an app', '@pack'], ['Keep the keys out', '@keys'], ['Test the public link', '@test']], 6) };
   };
 })();

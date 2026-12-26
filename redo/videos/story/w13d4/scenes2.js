@@ -21,7 +21,7 @@
   // step 10: one message with two wishes
   S[10] = function () {
     var T = { rx: -11 }, F = { d: 40, r: 18, fs: 26 }, at = function (x, y) { return Object.assign({ x: x, y: y, z: 0 }, T); }, s = '';
-    s += t.duo(96, 108, 420, '“It can make mistakes”', 'Tells the reader nothing', { on: 1, now: ['1@mistakes', '1@nothing'], wait: '@mistakes' }, RED, t.BAD, { on: 1, wait: '@nothing' }) + man(ZO, 170, 352, 1.6, 'Zoe', { on: 2, now: ['2@zoe', '3@she'], wait: 0 });
+    s += t.duo(96, 108, 420, '“It can make mistakes”', 'Tells the reader nothing', { on: 1, now: ['1@mistakes', '1@nothing'], wait: '@mistakes' }, RED, t.BAD, { on: 1, wait: '@nothing' }) + man(ZO, 170, 354, 1.5, 'Zoe', { on: 2, now: ['2@zoe', '3@she'], wait: 0 });
     var d = k.d3({ id: 'k10', g: 0, cam: [2500, '50% 34%'], items: [
       { k: 'a', t: 'How much is the late fee?', w: 400, h: 72, c: 'blue', f: F, at: at(480, 276), up: 120, path: [[3, 'drop', L(3, '@late', 0), 700], [4, 'hop', L(4, '@answers', 0)]] },
       { k: 'b', t: 'Also pay my water bill', w: 400, h: 72, c: 'blue', f: F, at: at(480, 366), up: 120, path: [[3, 'drop', L(3, '@also', 0), 700], [4, 'hop', L(4, '@pays', 0)]] },

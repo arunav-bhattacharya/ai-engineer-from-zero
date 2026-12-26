@@ -1,32 +1,37 @@
-/* Step 1, the opening, in the studio look: the plan of Zoe as a machine of boxes: Chat, Model, Tools, Pay. A payment of 12,500 dollars slides over all of them, falls into Pay and turns to clay. Then the name, System design: a gate of code drops in front of Pay, and the payment stops. */
+/* Step 1, the opening in three parts: Zoe in a library, the pull request with her design and the comment of a teammate, and beside it the plan itself: Chat, AI model, Tools, Pay. Both people read this page, so its head is "The plan" and not "Behind the scene". A payment of 12,500 dollars goes down through all boxes into Pay, because no box says no.
+   At the end a rule in code stands in front of Pay, and the payment stops there. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var A0 = { x: 810, y: 366, z: -300, ry: -44, rx: 14 }, A = { x: 800, y: 386, ry: -22, rx: 14, s: .9 }, C = { x: 846, y: 450, ry: -24, rx: 14, s: .82 }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var BX = [-270, -104, 62], NM = ['Chat', 'AI model', 'Tools'], COL = ['sky', 'violet', 'sand'], TOP = -55 - 31, PAY = 320;
+  var k = KIT, S = k.S, t = k.studio, BOX = [['Chat', 0, '@chat'], ['AI model', 1, '@model'], ['Tools', 2, '@tools'], ['Pay', 4, '@pays']], P = 103, H = 74, sc;
+  var panel = function (B, T) {
+    var x = B.x + 18, w = B.w - 36, y = B.y + 128, at = function (i) { return y + i * P; }, pill = function (c) { return T.box(x + w - 140, at(0) + 12, 128, 50, 12, c, 1.3); };
+    return T.top('h1', '4', 'boxes, one helper') + T.top('h2', '', 'No box says no', T.CLAY) + T.top('h3', '', 'The rule says no', '#2F7D55')
+      + T.svg([0, 1, 2, 3].map(function (i) { return '<path d="M' + (x + 46) + ' ' + (at(i) + H) + 'v' + (P - H) + '" stroke="' + T.BLUE + '" stroke-width="4"/>'; }).join('') + '<path d="M' + (x + 46) + ' ' + at(3) + 'v' + H + '" stroke="' + T.BLUE + '" stroke-width="4"/>')
+      + BOX.map(function (q, i) { return T.bar('b' + i, x, at(q[1]), w, H, '', {}) + T.bar('c' + i, x, at(q[1]), w, H, '', { fill: '#C6D9F6' }) + (i === 3 ? T.bar('cx', x, at(4), w, H, '', { fill: '#F6D5CB' }) : '') + T.row(x + 20, at(q[1]), H, q[0], 26, { b: 1 }); }).join('')
+      + T.g('gap', T.svg('<rect x="' + x + '" y="' + at(3) + '" width="' + w + '" height="' + H + '" rx="12" fill="#FCEFEA" stroke="#B24A31" stroke-width="1.8" stroke-dasharray="7 7"/>') + T.row(x + 20, at(3), H, 'Nothing checks it', 23, { w: w - 40, al: 'center', c: T.CLAY, b: 1 }))
+      + T.bar('rule', x, at(3), w, H, 'At most $10,000', { fill: '#CFE8DF', mid: 1, z: 26, b: 2, c: '#1F5F40' })
+      + T.g('pay', T.svg(pill(T.BLUE)) + '<div class="a" id="' + T.id('payx') + '" style="inset:0">' + T.svg(pill('#B24A31')) + '</div>' + T.row(x + w - 140, at(0) + 12, 50, '$12,500', 24, { w: 128, al: 'center', c: '#fff', b: 1 }));
+  };
+  var DO = [['Has a chat'], ['Answers questions'], ['Pays bills']];
+  // the window: the pull request with the page of the design, the comment, and the reply field. Zoe has no answer yet, so the field stays empty
+  var body = function (b, T) {
+    var x = b.x, w = b.w, f = b.y + 130, c = f + 180, r = c + 140;
+    return T.gh(b, 'bill-helper', ['Design: bill helper'], '#12', 84) + T.pill('op', x, b.y + 86, 'Open', 'open') + T.file(x, f, w, 168, 'helper/DESIGN.md')
+      + DO.map(function (q, i) { var v = f + 42 + i * 40; return T.svg(T.box(x + 14, v + 4, 28, 28, 14, '#fff', 1.5, '#8496B8')) + T.g('k' + i, T.svg(T.tick(x + 28, v + 18, 14))) + T.row(x + 54, v, 36, q[0], 23); }).join('') + T.g('fr', T.svg(T.box(x, f, w, 168, 10, 'none', 3.4, T.BLUE)))
+      + T.svg(T.dash(x + 1, c + 1, w - 2, 126, 12)) + T.cmt('m2', x, c, w, 'Sam', ['At most $10,000', 'for one bill. Which', 'box says no?'], 'Teammate')
+      + T.svg(T.box(x, r, w, 76, 12, '#FFFFFF', 1.4, '#8EA3C6')) + T.row(x + 22, r + 8, 32, 'Your reply', 21, { c: T.MUT }) + T.g('cu', T.svg('<path d="M' + (x + 16) + ' ' + (r + 12) + 'v24" stroke="' + T.INK + '" stroke-width="2.4" stroke-linecap="round"/>'));
+  };
+  sc = k.scr({ id: 'g1', pair: 'zoe-library', clean: 1, title: 'Pull request', head: 'The plan', panelFont: 'text', tag: 'Zoe, developer', sad: [4, '@no'], three: [0], off: [6, '@system'], ray: [0, ''], x: 420, wide: 322, panelWidth: 340, shift: { x: 96 }, big: { x: 0 }, fade: 600, panel: panel, body: body });
+  var OFF = { o: 0 }, ON = { o: 1 }, D = function (i) { return { y: i * P }; };
+  DO.forEach(function (q, i) { sc.play('k' + i, OFF, [[1, ['@ai', '@questions', '@bills'][i], ON]]); });
+  sc.play('m2', { in: 1 }, [[3, '@teammate']]); sc.play('fr', OFF, [[4, '@look', ON, 220], [5, '@payment', OFF, 220]]);
+  sc.play('cu', {}, [[4, '@look'], [5, '@payment']].reduce(function (a, q) { for (var n = 0; n < 6; n++) a.push([q[0], q[1], { o: n % 2 }, 10, -n * 460]); return a; }, []));
+  BOX.forEach(function (q, i) { sc.play('b' + i, {}, []); sc.fade('c' + i, 0, [[2, q[2], 1, 300, 100]]); });
+  sc.fade('cx', 0, [[5, '@all', 1, 300, -700], [6, '@part', 0, 300]]); sc.fade('payx', 0, [[5, '@all', 1, 300, -700]]);
+  sc.play('gap', OFF, [[4, '@no', ON], [6, '@part', OFF, 200, 200]]); sc.play('rule', { x: 60, o: 0 }, [[6, '@part', { x: 0, o: 1 }, 460]]);
+  // the payment: down through all boxes into Pay. With the rule: a new try, and it stops above the rule
+  sc.play('pay', { y: 0, o: 0 }, [[5, '@twelve', ON, 260, 200], [5, '@dollars', D(1), 420, 100], [5, '@goes', D(2), 420], [5, '@through', D(4), 700], [6, '@answer', OFF, 260], [6, '@system', D(0), 60], [6, '@what', ON, 260], [6, '@where', D(2), 800]]);
+  sc.play('h1', {}, [[4, '@no', OFF, 160, 160]]); sc.play('h2', OFF, [[4, '@no', ON], [6, '@part', OFF, 160, 160]]); sc.play('h3', OFF, [[6, '@part', ON]]);
   S[1] = function () {
-    var s = t.light(), html = '', Z = k.CAST.Zoe;
-    s += t.person('g1p', Z, { on: 0, off: 5 }, HERE) + t.person('g1q', Object.assign({}, Z, { mood: 'sad' }), { on: 4, off: 6, wait: '@no' }, HERE) + t.tag(100, 604, 'Zoe', 'developer', { on: 0, off: 6 });
-    html += t.solid('g1f', '', 860, 22, 'slate', { d: 220, r: 14 }) + NM.map(function (q, i) { return t.solid('g1b' + i, q, 150, 110, COL[i], { d: 140, r: 16, fs: 29 }); }).join('') + t.solid('g1y', 'Pay', 160, 62, 'slate', { d: 140, r: 14, fs: 32 }) + t.solid('g1n', '$12,500', 146, 62, 'blue', { d: 74, r: 14, fs: 30 }) + t.solid('g1c', '$12,500', 146, 62, 'clay', { d: 74, r: 14, fs: 30 }) + t.solid('g1g', 'Code', 92, 220, 'mint', { d: 160, r: 14, fs: 29 });
-    s += t.scene(t.shade('g1s', 960, 130, .14) + '<div class="a d3" id="g1w" style="left:0;top:0">' + html + '</div>', { on: 0 }, 'g1z');
-    s += t.from(424, 66, 'Teammate', ['At most $10,000.', 'Which box says no?'], { on: 3, off: 6, wait: '@asks' }) + t.words(400, 184, 40, ['No box does.'], { on: 4, off: 6, wait: '@no' });
-    s += t.stamp(940, 96, 'Paid', { on: 5, off: 6, wait: '@through' });
-    s += t.name(84, 72, ['System design'], ['Which part does what,', 'and where each rule lives'], { on: 6, wait: '@system' }, '@which', 112) + t.promise(84, 372, [['Choose the parts', '@choose'], ['Give each rule a place', '@rule'], ['Know the price first', '@price']], 7);
-    var foot = function (P) { return { x: P.x, y: P.y + 150 * (P.s || 1), z: -260, s: P.s || 1 }; }, NO = { x: 0, y: 0, o: 0 }, P = function (x, y, z, m) { return Object.assign({ x: x, y: y, z: z || 0 }, m); }, small = function (p) { return Object.assign({}, p, { s: .001 }); }, start = P(BX[0], TOP, 0), stop = P(BX[2] - 40, TOP, 0), gate = P(188, -55, 0);
-    // n: 0 the machine; 1 the payment lies in Pay; 2 the gate, and the payment in front of it
-    function rest(G, n) {
-      t.move('g1w', false, [[0, G]]); t.move('g1s', false, [[0, foot(G)]]); t.move('g1f', false, [[0, P(26, 66, 0)]]); BX.forEach(function (x, i) { t.move('g1b' + i, false, [[0, P(x, 0, 0)]]); });
-      t.move('g1y', false, [[0, P(PAY, 24, 0)]]); t.move('g1n', false, [[0, n === 0 ? NO : n === 1 ? NO : stop]]); t.move('g1c', false, [[0, n === 1 ? P(PAY, -38, 0) : NO]]); t.move('g1g', false, [[0, n === 2 ? gate : NO]]);
-    }
-    var hop = function (i, at) { return function () { var p = P(BX[i], 0, 0); t.move('g1b' + i, true, [[0, p], [at, p, t.IO], [at + 240, P(BX[i], -16, 0), t.IO], [at + 720, p]]); }; };
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); },
-      1: function (mv) { rest(A, 0); t.move('g1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('g1s', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); if (!mv) return;
-        t.sway('g1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3.5, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['g1p', 'g1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(A, 0); if (!mv) return; [['@chat', 0], ['@model', 1], ['@tools', 2]].forEach(function (q) { hop(q[1], L(2, q[0]))(); }); var a = L(2, '@pays') - 200; t.move('g1y', true, [[0, P(PAY, 24, 0)], [a, P(PAY, 24, 0), t.IO], [a + 240, P(PAY, 8, 0), t.IO], [a + 720, P(PAY, 24, 0)]]); },
-      3: function () { rest(A, 0); }, 4: function () { rest(A, 0); },
-      5: function (mv) { rest(A, 1); if (!mv) return; var a = 0, g = L(5, '@twelve', 100), up = P(BX[0], TOP - 90, 0), over = P(PAY - 40, TOP, 0), d = g + 1700; t.move('g1n', true, [[0, small(up)], [a, small(up), t.OUT], [a + 160, up, t.IN], [a + 520, start], [g, start, t.IO], [g + 1500, over, t.IN], [d + 150, P(PAY, -38, 0)], [d + 200, small(P(PAY, -38, 0))]]); t.move('g1c', true, [[0, small(P(PAY, -38, 0))], [d + 140, small(P(PAY, -38, 0))], [d + 190, P(PAY, -38, 0), t.OUT], [d + 330, P(PAY, -52, 0), t.IN], [d + 480, P(PAY, -38, 0)]]); },
-      6: function (mv) { rest(C, 2); if (!mv) return; t.move('g1w', true, [[0, A], [330, A, t.IO], [1300, C]]); t.move('g1s', true, [[0, foot(A)], [330, foot(A), t.IO], [1300, foot(C)]]); var c = P(PAY, -38, 0), a = L(6, '@rule', 0), u = P(188, -180, 0); t.move('g1c', true, [[0, c], [600, c, t.IO], [900, small(c)]]); t.move('g1g', true, [[0, small(u)], [a, small(u), t.OUT], [a + 140, u, t.IN], [a + 520, gate, t.OUT], [a + 610, P(188, -62, 0), t.IN], [a + 700, gate]]); t.move('g1n', true, [[0, small(start)], [1300, small(start), t.OUT], [1700, start], [a + 700, start, t.IO], [a + 1700, stop]]); },
-      7: function () { rest(C, 2); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['System', 'design'], ['Which part does what,', 'and where each rule lives'], { on: 6, wait: '@system+800' }, '@which', 104) + t.promise(92, 462, [['Choose the parts', '@choose'], ['Give each rule a place', '@rule'], ['Know the price first', '@price']], 7) };
   };
 })();
