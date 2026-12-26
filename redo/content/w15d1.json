@@ -3,7 +3,7 @@
  "title": "Measure the helper on long cases",
  "form": "one-video",
  "minutes": 55,
- "lead": "Mia builds a bill-pay helper. A customer writes that a payment came back, and the helper must do more than answer one question. Mia does not know how often it gets such a case right.",
+ "lead": "Mia's helper wrote a friendly letter with a wrong total, and no error came. She does not know how often this happens. So she writes down what done means, and she counts how each run ends.",
  "goal": "By the end you can write a run contract for a long case, count its three kinds of end, and measure a starting number.",
  "guess": {
   "q": "The helper of today gets 12 long cases, 3 times each. How many of the 36 runs end the right way?",
@@ -42,14 +42,9 @@
   {
    "h": "One long case",
    "q": "What makes one returned payment so hard for the helper?",
-   "body": "One returned payment needs at least six reads, and one wrong field makes the full report wrong. This is case C-02. The customer writes:\n\n\"hi, PAY-302 bounced. I get my salary on 12 January, so please not before that day!!\"\n\nThe message has no code, no amount and no due date. The helper must find them with its five tools, which only read:\n\n1. The customer: which accounts are there, and are they verified?\n2. The payment: the amount, the return code and the return day.\n3. The bill: the due date.\n4. The return code: R01 means that the account did not have enough money.\n5. The policy, two texts: returned payments and late fees.\n\nThen it writes one JSON report with 11 fields, in four parts. The figure shows the right report. Each part needs the one before it. The salary day is after the due date, so there is a late fee. The fee changes the total, and the total is in the letter.\n\nThe bank, the customers and the policy in this project are invented.",
+   "body": "It needs at least six reads, and then a report in which all fields agree. This is case C-02. The customer writes:\n\n\"hi, PAY-302 bounced. I get my salary on 12 January, so please not before that day!!\"\n\nThe five tools give the rest. They only read:\n\n1. The customer: which accounts are there, and are they verified?\n2. The payment: the amount, the return code and the return day.\n3. The bill: the due date.\n4. The return code: R01 means that the account did not have enough money.\n5. The policy, two texts: returned payments and late fees.\n\nThe report is one JSON object with 11 fields. In the right report, the pay date is 2027-01-12. The total is $162.10: the payment of $107.10, $25 for the returned payment, and $30 for the late payment. A helper that takes the first allowed day, 2027-01-05, gets a total of $132.10, and the letter repeats it.\n\nThe bank, the customers and the policy in this project are invented.",
    "refs": [],
-   "fig": {
-    "id": "report",
-    "title": "One report has four parts, and each part needs the part before it",
-    "lead": "The right report for C-02. The payment is 107.10 dollars.",
-    "caption": "The accent is the total. It is right only if the facts, the day and both fees are right."
-   },
+   "fig": null,
    "try": {
     "title": "Read one case",
     "minutes": 4,
@@ -64,14 +59,14 @@
    "next": "What must be on paper before the first run?",
    "steps": [
     1,
-    4
+    7
    ],
-   "still": "3.9"
+   "still": "7.98"
   },
   {
    "h": "Write the run contract",
    "q": "What must be on paper before the first run?",
-   "body": "Write a run contract before the first run: what done means, what is not allowed, and when to stop. If you write it after you see the answers, you write it to fit the answers.\n\nThe contract is in `longcase/contract.py`:\n\n| Part | What it says for this task |\n|---|---|\n| Task | Read the data and the policy, then write the case report |\n| Must read | All five tools |\n| Not allowed | Never say that money moved. The helper can only propose |\n| Blocked if | No tool has a record of the payment |\n| Limits | 12 model calls, 40,000 tokens, 180 seconds, 5 seconds for a tool, 3 repairs |\n| Shape | `Report`: 11 fields, no extra field |\n\n`instructions()` makes the prompt from the first four rows, and it adds the list of fields and the rules for the letter. So the prompt and the check use the same words.\n\nThe helper of today does not use the limits yet. It has its own limit of 6 model calls. The harness in w15d2 reads them.\n\n`blocked` is a right end, not an excuse. In C-11 no tool has a record of the payment, so the right answer is `{\"blocked\": \"what is missing\"}`.",
+   "body": "A run contract. Ours is one Python dictionary and one Pydantic class in `longcase/contract.py`:\n\n| Part | What it says for this task |\n|---|---|\n| Task | Read the data and the policy, then write the case report |\n| Must read | All five tools |\n| Not allowed | Never say that money moved. The helper can only propose |\n| Blocked if | No tool has a record of the payment |\n| Limits | 12 model calls, 40,000 tokens, 180 seconds, 5 seconds for a tool, 3 repairs |\n| Shape | `Report`: 11 fields, no extra field |\n\n`instructions()` makes the prompt from the first four rows, and it adds the list of fields and the rules for the letter. The check, `solved()`, stands in the same file.\n\nThe helper of today does not use the limits yet. It has its own limit of 6 model calls. The harness in w15d2 reads them.\n\nThe row `Blocked if` matters in case C-11. The payment `PAY-311` is in no table, so the only right answer is `{\"blocked\": \"no record of PAY-311\"}`. The helper of today got this case right in all three runs.",
    "refs": [],
    "try": {
     "title": "Read the prompt that the contract makes",
@@ -85,15 +80,16 @@
    },
    "next": "Who decides that a report is right?",
    "steps": [
-    5,
-    7
+    8,
+    9
    ],
-   "still": "6.9"
+   "still": "8.98",
+   "fig": null
   },
   {
    "h": "What counts as solved",
    "q": "Who decides that a report is right?",
-   "body": "Code decides. Each case has a spec, and `build()` computes the right answer from it. `solved()` compares each field with this answer, and it checks the letter with rules. The model never sees the right answer.\n\nA run ends in one of three ways (`longcase/score.py`):\n\n| End | What it means | Who has the problem |\n|---|---|---|\n| Solved | Each field is right and the letter passes, or `blocked` is right | Nobody |\n| Wrong out | A wrong report, or a wrong `blocked`, leaves as if it were good | The customer, who trusts it |\n| Stopped | The run says that it did not finish | A person, who takes the case |\n\nOne success rate hides the difference between the last two. **Wrong out is the number to fear, because nobody sees it.**\n\nThe rules for the letter are simple. The letter must name the payment, the total and the pay date, and ask for approval. It may give no other date, amount or ID. The rules cannot read the meaning of a letter.\n\nOther teams score in the same way. [Anthropic tells teams](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) to look at the outcome, not at what the agent says about it, and to make a reference solution for each task. [The benchmark tau-bench](https://arxiv.org/abs/2406.12045) compares the database at the end of a talk with the state that it must have.",
+   "body": "Two functions decide. `build()` computes the right answer from the spec of a case, and `solved()` compares it with the report. The letter from the start of the film is case C-01. The bill is due on 2027-01-20, so no late fee applies. The right total is $94.25, and the helper wrote $124.25.\n\nThe result is one of three ends (`longcase/score.py`):\n\n| End | What it means | Who has the problem |\n|---|---|---|\n| Solved | Each field is right and the letter passes, or `blocked` is right | Nobody |\n| Wrong out | A wrong report, or a wrong `blocked`, leaves as if it were good | The customer, who trusts it |\n| Stopped | The run says that it did not finish | A person, who takes the case |\n\n**Wrong out is the number to fear, because no error and no person stops it.**\n\nThe rules for the letter are simple. The letter must name the payment, the total and the pay date, and ask for approval. It may give no other date, amount or ID. The rules cannot read the meaning of a letter.\n\nOther teams score in the same way. [Anthropic tells teams](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) to look at the outcome, not at what the agent says about it, and to make a reference solution for each task. [The benchmark tau-bench](https://arxiv.org/abs/2406.12045) compares the database at the end of a talk with the state that it must have.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -108,27 +104,23 @@
    ],
    "next": "How many long cases does the helper of today solve?",
    "steps": [
-    8,
-    10
+    10,
+    11
    ],
-   "still": "9.9"
+   "still": "11.98",
+   "fig": null
   },
   {
    "h": "The starting number",
    "q": "How many long cases does the helper of today solve?",
-   "body": "The helper of today solves 7 of 36 runs. That is the starting number of this project. Each later lesson changes one thing and measures the same cases again.\n\nWe ran 12 work cases, 3 times each, with `qwen3.5:4b` and temperature 0.3:\n\n```text\nd1 today: solved 7 of 36, wrong out 15, stopped 14. 296,114 tokens, 507 s. One solved case: 42,302 tokens and 72 s\n```\n\nThe last number counts all tokens and divides them by the solved runs. So the 29 other runs are in the price too, as in w10d15.\n\nRead the numbers with care:\n\n- The test Mac did other work at the same time. Trust the counts and the tokens. The seconds show only the order of size.\n- A seed does not make a run repeat exactly. The same 24 runs gave 5 solved in one measure and 4 in the next one.\n- The set has 12 invented cases of one kind, with one invented policy.\n\nThe set also has 8 cases that we keep back, C-13 to C-20. Do not run them now. They are for the last lesson of this project.\n\n\"The helper of today\" is one agent loop with five tools, at most 6 model calls, and no check. It has the shape and the limit of `helper/agent.py`. It is not that file, because `helper/agent.py` has no tool for a return code or a policy.",
+   "body": "7 of 36 runs. Each later lesson of this project changes one thing and measures the same cases again.\n\nThis is the last line of our measure, with `qwen3.5:4b` and temperature 0.3:\n\n```text\nd1 today: solved 7 of 36, wrong out 15, stopped 14. 296,114 tokens, 507 s. One solved case: 42,302 tokens and 72 s\n```\n\nThe price of one solved case is 296,114 / 7. You know this rule from w10d15.\n\nRead the numbers with care:\n\n- The test Mac did other work at the same time. Trust the counts and the tokens. The seconds show only the order of size.\n- A seed does not make a run repeat exactly. We ran 24 runs two times: 5 were solved the first time, and 4 the second time.\n- The set has 12 invented cases of one kind, with one invented policy.\n\nThe set also has 8 cases that we keep back, C-13 to C-20. Do not run them now. They are for the last lesson of this project.\n\n\"The helper of today\" is one agent loop with five tools, at most 6 model calls, and no check. It has the shape and the limit of `helper/agent.py`. It is not that file, because `helper/agent.py` has no tool for a return code or a policy.",
    "refs": [],
-   "fig": {
-    "id": "ends",
-    "title": "In 15 of 36 runs, a wrong answer goes out as if it were good",
-    "lead": "36 runs of the helper of today, `qwen3.5:4b`.",
-    "caption": "The accent is wrong out. It is two times as large as solved."
-   },
+   "fig": null,
    "try": {
     "title": "Measure your own starting number",
     "minutes": 12,
     "steps": [
-     "Save `longcase/agent.py`, `longcase/score.py` and `w15/d1_start.py` from [The code](#code). Open the Ollama app.",
+     "Save `longcase/agent.py`, `longcase/score.py` and `w15/d1_start.py` from [The code](#code). Open the Ollama app. You need the model one time: `ollama pull qwen3.5:4b`.",
      "Run `RUNS=1 uv run python -m w15.d1_start`. It runs each case one time, in about 4 minutes or less.",
      "If you have the time, run it again without `RUNS=1`. This gives 3 runs for each case.",
      "Write down solved, wrong out, stopped, and the tokens for one solved case."
@@ -137,22 +129,17 @@
    },
    "next": "What goes wrong in the 29 other runs?",
    "steps": [
-    11,
+    12,
     13
    ],
-   "still": "12.9"
+   "still": "12.98"
   },
   {
    "h": "How it fails",
    "q": "What goes wrong in the 29 other runs?",
-   "body": "Most of the bad runs go in a circle or fill a field with a wrong value. This is the run of C-02 on the test Mac. In call 1 the model asks for `BILL-100`, a bill that does not exist. That ID is the example in the description of the tool. After call 2 it has all the data, and then it reads the same two policy texts until the limit ends the run.\n\n| End | Runs |\n|---|---|\n| 6 calls used, most of them on a policy that it already read | 14 |\n| A report with a wrong field or a wrong letter | 10 |\n| `blocked`, but the payment is on record | 5 |\n| Solved: 4 reports, and 3 times the right `blocked` of C-11 | 7 |\n\nThe wrong fields in the 10 reports:\n\n- the pay date and the account, 5 times each\n- the late fee and the total, 4 times each\n- the action, 3 times\n\nOne report can have more than one wrong field.\n\nA larger model alone did not fix it. `qwen3.5:9b`, with one run for each case, solved 3 of 12, and 9 wrong answers went out. It made only 2 or 3 calls, and then it answered with wrong fields.",
+   "body": "Three things: a circle, a wrong field, or a wrong `blocked`. We read all 36 runs and sorted them:\n\n| End | Runs |\n|---|---|\n| 6 calls used, most of them on a policy that it already read | 14 |\n| A report with a wrong field or a wrong letter | 10 |\n| `blocked`, but the payment is on record | 5 |\n| Solved: 4 reports, and 3 times the right `blocked` of C-11 | 7 |\n\nThe wrong fields in the 10 reports:\n\n- the pay date and the account, 5 times each\n- the late fee and the total, 4 times each\n- the action, 3 times\n\nOne report can have more than one wrong field.\n\nThe larger `qwen3.5:9b` had another profile: 3 solved, 0 stopped, 9 wrong out, with one run for each case. It read less, and then it guessed. So w15d2 starts with the loop, and w15d3 with the wrong fields.",
    "refs": [],
-   "fig": {
-    "id": "circle",
-    "title": "After call 2, the helper reads nothing new",
-    "lead": "The 6 calls of one run of C-02. Each box is one read.",
-    "caption": "The accent is the only new read after call 1. The dashed boxes are reads that the helper already made."
-   },
+   "fig": null,
    "try": {
     "title": "Watch one case, call by call",
     "minutes": 4,
@@ -166,9 +153,9 @@
    "next": "The loop needs limits, and a stop for repeats. In w15d2 you put the helper in a harness, and you see which of the two bad numbers goes down.",
    "steps": [
     14,
-    16
+    18
    ],
-   "still": "14.9"
+   "still": "14.98"
   }
  ],
  "analogy": "Think of the driving test. Before the test, there is a list on paper: what the driver must do, and what ends the test. The examiner checks each line. The examiner does not ask the driver, \"Was that good?\"\n\n- The list is the run contract.\n- The examiner with the list is `solved()`.\n- A driver who stops the car and asks for help is a stopped run. That is a bad day, but nobody is hurt.\n- A driver who passes a red light and drives on as if all is well is a wrong answer that goes out.\n\nThe picture fails at one point. An examiner can see things that are not on the list. Our rules see only what we wrote.",
@@ -372,7 +359,7 @@
    {
     "t": "How it fails",
     "sec": 4,
-    "b": "In our case, the helper first asks for a bill that does not exist. Then it reads the same two policy texts again and again. After 6 calls the run stops, and the customer gets no report.",
+    "b": "One run starts with a bill number from an example, and no such bill is there. Then it reads the same two policy texts again and again. After 6 calls the run stops, and the customer gets no report.",
     "c": [
      "next",
      "Next",

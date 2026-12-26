@@ -3,87 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w15d2.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Limits and clear failures",
+   "title": "The loop and the code around it",
    "beats": [
     {
-     "text": "Mia puts a harness around the loop: code that sets limits for each run."
+     "text": "The loop asks the model, and the model asks for a tool."
     },
     {
-     "text": "Each tool now gets 5 seconds, and each model call counts.",
-     "say": "Each tool now gets five seconds, and each model call counts."
+     "text": "It asks for the same tool once more, and then again."
     },
     {
-     "text": "A tool that hangs or sends no data now gives a clear FAILED.",
-     "say": "A tool that hangs or sends no data now gives a clear failure."
+     "text": "Mia puts a second program around the loop, and this one can say stop."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "\"No record\" is an answer. FAILED means that nobody knows the answer."
+    "The loop works. The harness decides if it may go on."
+   ]
+  },
+  {
+   "title": "Limits for a run",
+   "beats": [
+    {
+     "text": "Each call adds one to the counter and some tokens to the bill."
+    },
+    {
+     "text": "The harness compares both with the limits before the next call."
+    },
+    {
+     "text": "One limit is full, so the run stops, and a person gets the case."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Everything that can grow gets a limit."
+   ]
+  },
+  {
+   "title": "A clear word for a failure",
+   "beats": [
+    {
+     "text": "The model asks the bank for a bill."
+    },
+    {
+     "text": "The bank says OK, and the envelope is empty."
+    },
+    {
+     "text": "The harness writes FAILED on it, so the model does not invent the amount."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "An empty OK looks like success."
    ]
   },
   {
    "title": "Stop the repeats",
    "beats": [
     {
-     "text": "In our case, the helper asks for the same policy text again."
+     "text": "Each call with a result goes into a list."
     },
     {
-     "text": "The harness does not run it, and points to the earlier result."
+     "text": "The model asks for an old one, and the harness shows the list."
     },
     {
-     "text": "After two repeats, it takes the tools away, so the model must answer."
+     "text": "It happens a second time, so the tool box closes and only the pen is left."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Two repeats, then no tools."
+   ]
+  },
+  {
+   "title": "Save and swap",
+   "beats": [
+    {
+     "text": "The program writes its state into a new file."
+    },
+    {
+     "text": "When the last line is written, the new file takes the old place."
+    },
+    {
+     "text": "The program stops, and the next one starts from the good file."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "At no moment is the good file broken."
+   ]
+  },
+  {
+   "title": "The test of the harness",
+   "beats": [
+    {
+     "text": "Mia starts a run, and her test kills it on purpose."
+    },
+    {
+     "text": "The file still has the first two calls."
+    },
+    {
+     "text": "The second start makes only the calls that are missing."
     }
    ],
    "rule": [
     "tip",
-    "Rule",
-    "Stop an exact repeat in code. Do not ask the model to stop."
+    "Tip",
+    "Make the crash yourself, before the server does."
    ]
   },
   {
-   "title": "Save and resume",
+   "title": "More runs end, and more are wrong",
    "beats": [
     {
-     "text": "Before each model call, the harness saves the full state in a file."
+     "text": "A run that stops goes to a person, who looks at it."
     },
     {
-     "text": "Mia ends the process in the middle of a run, like a power cut."
+     "text": "A run that ends goes straight to the customer."
     },
     {
-     "text": "The next start reads the file, so calls 1 and 2 do not run again.",
-     "say": "The next start reads the file, so calls one and two do not run again."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Rule",
-    "Write a new file, and then swap it in. The old file stays whole."
-   ]
-  },
-  {
-   "title": "More runs finish wrong",
-   "beats": [
-    {
-     "text": "Mia measures the same twelve cases again, and now every run finishes."
-    },
-    {
-     "text": "The helper solves 9 of the 36 runs, only two more than before.",
-     "say": "The helper solves nine of the thirty-six runs, only two more than before."
-    },
-    {
-     "text": "But 27 wrong answers go out now, and before it was 15.",
-     "say": "But twenty-seven wrong answers go out now, and before it was fifteen."
-    },
-    {
-     "text": "So Mia needs one more thing: a check that reads each answer."
+     "text": "Nobody read it, and the customer finds the fault."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A run that finishes looks better than a run that stops. Without a check, it is worse."
+    "An end is not a proof."
+   ]
+  },
+  {
+   "title": "What your app needs",
+   "beats": [
+    {
+     "text": "Your app starts with one time limit."
+    },
+    {
+     "text": "When it gets tools, it needs the stop for repeats."
+    },
+    {
+     "text": "When it sends something out, it needs a check at the door."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Add one part when the need for it comes."
    ]
   }
  ]

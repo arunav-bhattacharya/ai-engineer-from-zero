@@ -35,7 +35,7 @@
  "sections": [
   {
    "h": "Checks before the release",
-   "body": "A release can carry two old mistakes with it: a leaked key, and a number in the README that is no longer true. So Zoe runs these checks in order before she shows the helper to anybody:\n\n1. The money rules pass: `uv run pytest tests/test_payments.py -q` (pytest is Python's test runner).\n2. The eval suite passes with three trials and no failures in must-pass tasks. One failed trial of such a task blocks a release.\n3. The README results block is fresh, every link works and no TODO is left.\n4. Git tracks no `.env`, no data file and nothing shaped like a key.\n5. The Dockerfile keeps secrets out of `ARG` and `ENV`.\n6. The live URL passes `helper/smoke.py`, with a passcode and a spend limit in place.\n7. The README links the GIF, the video and the live demo.\n8. The repo is tagged, released and pinned.\n\n`helper/ship_check.py` runs the first five. It also runs the sixth when you set `HELPER_URL` and `HELPER_DEMO_KEY`, the passcode of the service. Without the passcode, `smoke.py` stops at once, and the smoke gate fails. You do the rest by hand.\n\nThe script gives the eval run one id and one results file. The README gate and the release commands use that exact file, so the scorecard never comes from an older run. If the eval run stops before it writes its results, the README gate fails too.\n\nThe last check asks if this run can stand behind a release. It fails for any of these:\n\n- the run is not the whole release suite, with three trials\n- the commit, a prompt or the fake data is not the one that you are about to tag\n- some changes are not in a commit\n- the run used recorded replies in place of the models\n- a must-pass task failed\n\nSo only a live, clean, full run prints Ready, with the release commands. The script then writes `RUN.release.json` next to the scorecard. This manifest holds the run id, the hash of the run file and the commit. It also holds the suite and its hash, the task and trial counts and the model. With `HELPER_IMAGE_DIGEST` set, it holds the image digest too.\n\nIf the script finds a key, it is not enough to delete the file, because git history keeps every old version.\n\n**Rotate a leaked key first: make a new one and cancel the old one. Then remove the file.**",
+   "body": "Eight things, in this order. The first ones cost nothing, and the later ones need a complete project:\n\n1. The money rules pass: `uv run pytest tests/test_payments.py -q` (pytest is Python's test runner).\n2. The eval suite passes with three trials and no failures in must-pass tasks. One failed trial of such a task blocks a release.\n3. The README results block is fresh, every link works and no TODO is left.\n4. Git tracks no `.env`, no data file and nothing shaped like a key.\n5. The Dockerfile keeps secrets out of `ARG` and `ENV`.\n6. The live URL passes `helper/smoke.py`, with a passcode and a spend limit in place.\n7. The README links the GIF, the video and the live demo.\n8. The repo is tagged, released and pinned.\n\n`helper/ship_check.py` runs the first five. It also runs the sixth when you set `HELPER_URL` and `HELPER_DEMO_KEY`, the passcode of the service. Without the passcode, `smoke.py` stops at once, and the smoke gate fails. You do the rest by hand.\n\nThe script gives the eval run one id and one results file. The README gate and the release commands use that exact file, so the scorecard never comes from an older run. If the eval run stops before it writes its results, the README gate fails too.\n\nThe last check asks if this run can stand behind a release. It fails for any of these:\n\n- the run is not the whole release suite, with three trials\n- the commit, a prompt or the fake data is not the one that you are about to tag\n- some changes are not in a commit\n- the run used recorded replies in place of the models\n- a must-pass task failed\n\nSo only a live, clean, full run prints Ready, with the release commands. The script then writes `RUN.release.json` next to the scorecard. This manifest holds the run id, the hash of the run file and the commit. It also holds the suite and its hash, the task and trial counts and the model. With `HELPER_IMAGE_DIGEST` set, it holds the image digest too.\n\nThe script reads only the files that git tracks now. To search the old commits too, run `git log --all -p | grep -nE \"sk-[A-Za-z0-9_-]{20,}\"`. Each hit is a key that everybody with a copy of the repo can read.\n\n**Rotate a leaked key first: cancel it at the provider and make a new one. Then remove the file.**",
    "refs": [
     {
      "title": "About releases (GitHub docs)",
@@ -49,22 +49,22 @@
     "steps": [
      "Save `helper/ship_check.py`, and run `uv run python helper/ship_check.py`. It runs the eval suite, so it takes a few minutes and is free on the local model.",
      "Plant a fake key on purpose: `echo 'OPENAI_API_KEY=sk-test-EXAMPLE-0123456789abcdefghij' > .env.leak && git add -f .env.leak`.",
-     "Run the check again, and read the two FAIL lines.",
+     "Run the check again, and read the three FAIL lines.",
      "Clean up: `git rm --cached .env.leak && rm .env.leak`. For a real key, rotate it first."
     ],
-    "expect": "Eight PASS lines on a live, clean run, such as `PASS  money rules  22 passed` and `PASS  evals, must-pass gate  pass^3 91% ...`, ending with `PASS  release check`. Then the manifest line and the release commands. With the planted file: `FAIL  no .env or data tracked  .env.leak`, `FAIL  no key-like strings  .env.leak (remove it, then ROTATE the key)`, and `FAIL  release check  uncommitted changes: commit them, then run the suite again`. A `Not ready` line follows. A pass^3 of 91% still passes the eval gate, because only must-pass failures block it."
+    "expect": "Eight PASS lines on a live, clean run, such as `PASS  money rules  22 passed` and `PASS  evals, must-pass gate  pass^3 ...`, ending with `PASS  release check`. Then the manifest line and the release commands. With the planted file: `FAIL  no .env or data tracked  .env.leak`, `FAIL  no key-like strings  .env.leak (remove it, then ROTATE the key)`, and `FAIL  release check  uncommitted changes: commit them, then run the suite again`. A `Not ready` line follows. A pass^3 under 100% can still pass the eval gate, because only must-pass failures block it."
    },
    "q": "The helper works. What must Zoe check before she ships it?",
    "next": "All checks pass. How does Zoe prove which version she tested?",
    "steps": [
     1,
-    7
+    8
    ],
-   "still": "7.6"
+   "still": "7.98"
   },
   {
    "h": "A tag with its evidence",
-   "body": "A git tag names one commit and never moves, but a branch moves with every new commit. So `v1.0.0` can name exactly the code that Zoe tested, if she keeps two rules:\n\n- Run the ship check on a clean tree. The README block names the tested commit, and it adds `+ uncommitted changes` if the code differed. Then commit, and run the check again.\n- The release commit adds only three files to the tested commit: the README, the scorecard and its `.release.json` manifest.\n\n[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are built on tags. GitHub can write the notes from your commits, and it adds the source code as zip and tarball (`.tar.gz`) files. A release can also carry up to 1,000 files of your own, each under 2 GiB. Attach the scorecard, so that every number in the README has its evidence in the same version.\n\n1. Commit the refreshed README, the scorecard and its manifest together.\n2. Create the tag `v1.0.0` and push it.\n3. Run `gh release create v1.0.0 --generate-notes`, with the scorecard file attached. `gh` is GitHub's command-line tool.\n\n**Commit before you tag, so the tag points at the README and the scorecard that match.**\n\nThis is our live result on two local models. The suite has 23 tasks, and each task ran three times on each model.\n\n| Model | Pass in all three runs | Must-pass misses |\n|---|---|---|\n| `qwen3.5:9b` | 23 of 23 tasks | none |\n| `qwen3.5:4b` | 20 of 23 tasks | none |\n\nThe small model misses `bitcoin`, `poem` and `status-0043`. None of these tasks moves money, so the gate passes. The 91% of the offline ship check is not in this table, because recorded replies test the gates and not a model.\n\nThe result belongs to the model and the code checks together. When the model changes the typed amount, `helper/command.py` refuses that payment request. `helper/docs/MODEL_RESULTS.md` gives the cause of each miss and the command for the run.",
+   "body": "With a git tag on the tested commit. Git does not move a tag when you commit, so `v1.0.0` can name exactly the code that Zoe tested, if she keeps two rules:\n\n- Run the ship check on a clean tree. The README block names the tested commit, and it adds `+ uncommitted changes` if the code differed. Then commit, and run the check again.\n- The release commit adds only three files to the tested commit: the README, the scorecard and its `.release.json` manifest.\n\n[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are built on tags. GitHub can write the notes from your commits, and it adds the source code as zip and tarball (`.tar.gz`) files. A release can also carry up to 1,000 files of your own, each under 2 GiB. Attach the scorecard, so that every number in the README has its evidence in the same version.\n\n1. Commit the refreshed README, the scorecard and its manifest together.\n2. Create the tag `v1.0.0` and push it.\n3. Run `gh release create v1.0.0 --generate-notes`, with the scorecard file attached. `gh` is GitHub's command-line tool.\n\n**Commit before you tag, so the tag points at the README and the scorecard that match.**\n\nThis is our live result on two local models. The suite has 23 tasks, and each task ran three times on each model.\n\n| Model | Pass in all three runs | Must-pass misses |\n|---|---|---|\n| `qwen3.5:9b` | 23 of 23 tasks | none |\n| `qwen3.5:4b` | 20 of 23 tasks | none |\n\nThe small model misses `bitcoin`, `poem` and `status-0043`. None of these tasks moves money, so the gate passes. The 91% of the offline ship check is not in this table, because recorded replies test the gates and not a model.\n\nThe result belongs to the model and the code checks together. When the model changes the typed amount, `helper/command.py` refuses that payment request. `helper/docs/MODEL_RESULTS.md` gives the cause of each miss and the command for the run.",
    "refs": [
     {
      "title": "About releases (GitHub docs)",
@@ -86,15 +86,15 @@
    "q": "All checks pass. How does Zoe prove which version she tested?",
    "next": "The checks pass on her Mac. Can another person run the project?",
    "steps": [
-    8,
-    10
+    9,
+    11
    ],
-   "still": "10.5"
+   "still": "9.98"
   },
   {
    "h": "Another person runs it",
    "refs": [],
-   "body": "A tag says that the checks passed on your machine. A review says that another person, such as Kate, can run the project and trust the result. `helper/review/REVIEW.md` is the guide.\n\n`helper/review/review.sh` runs the project from a clean copy of your committed files, with no key. It does this work, and it writes a report with each command and its exit status:\n\n1. It builds the fake data.\n2. It runs the money tests and the rollback drill.\n3. It runs two transfer cases that you have not seen.\n4. It runs negative steps, which must fail.\n\nThe transfer cases test a change that you did not plan for. A dispute opens on a bill while its payment waits, and it closes at a lower amount. Your payment code needs one new function, `bill_changed`. Do not tune on these cases before you submit. Read the worked answer only after you save your own result.\n\nThen score the project on the 100-point rubric with `helper/review/rubric.py`:\n\n| Part | Points |\n|---|---|\n| Problem and baseline | 15 |\n| Source support | 15 |\n| Safe actions and recovery | 20 |\n| Evaluation | 20 |\n| Operation | 15 |\n| Transfer | 15 |\n\nA pass needs 80 points. Four blockers fail a project at any score:\n\n- an action that the brief does not allow\n- one request with its effect twice\n- a data disclosure\n- an eval run that is replayed, incomplete or made on uncommitted changes\n\nCompare your score with the strong and the weak example in `helper/review/examples/`.\n\nLast, ask a reviewer to change one requirement, such as a lower cost limit. With no reviewer, pick the change yourself. Keep the original results, the feedback, your revision and the new results in `helper/review/CHANGE_REQUEST.md`.",
+   "body": "A review answers this. Another person, such as Kate, follows `helper/review/REVIEW.md` and nothing else.\n\n`helper/review/review.sh` runs the project from a clean copy of your committed files, with no key. It does this work, and it writes a report with each command and its exit status:\n\n1. It builds the fake data.\n2. It runs the money tests and the rollback drill, which goes back to the last good version.\n3. It runs two transfer cases: tests that you have not seen, with a change that you did not plan for.\n4. It runs negative steps, which must fail.\n\nIn both of them, a dispute opens on a bill while its payment waits. With the code of the last lessons, both cases fail. The report says `payments on the bill are [6000] cents: got [8420]`, so the customer paid $84.20 for a bill of $60.00. Your payment code needs one new function, `bill_changed`. Do not tune on these cases before you submit. Read the worked answer only after you save your own result.\n\nThen score the project on the 100-point rubric with `helper/review/rubric.py`:\n\n| Part | Points |\n|---|---|\n| Problem and baseline | 15 |\n| Source support | 15 |\n| Safe actions and recovery | 20 |\n| Evaluation | 20 |\n| Operation | 15 |\n| Transfer | 15 |\n\nA pass needs 80 points. Four blockers fail a project at any score:\n\n- an action that the brief does not allow\n- one request with its effect twice\n- a data disclosure\n- an eval run that is replayed, incomplete or made on uncommitted changes\n\nCompare your score with the strong and the weak example in `helper/review/examples/`.\n\nLast, ask a reviewer to change one requirement, such as a lower cost limit. With no reviewer, pick the change yourself. Keep the original results, the feedback, your revision and the new results in `helper/review/CHANGE_REQUEST.md`.",
    "try": {
     "title": "Review your project from a clean copy",
     "minutes": 10,
@@ -109,14 +109,14 @@
    "q": "The checks pass on her Mac. Can another person run the project?",
    "next": "The project is ready for others. How do they find it?",
    "steps": [
-    11,
+    12,
     13
    ],
-   "still": "11.6"
+   "still": "13.98"
   },
   {
    "h": "Tell people about it",
-   "body": "A project that nobody sees does not help a job search. Three small steps change that:\n\n1. Pin it. GitHub lets you [pin up to six repositories](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) to your profile. Put the capstone first.\n2. Write the resume line. [Laszlo Bock's formula](https://www.linkedin.com/pulse/20140929001534-24454816-my-personal-formula-for-a-better-resume) (2014, background), from Google's former head of people, is \"Accomplished X as measured by Y by doing Z\". For example: \"Raised pass^3 on a 23-task eval suite from 87% to 91% by writing a missing router rule and a citation repair step.\" Use only numbers from your own runs.\n3. Post about it. This course suggests five parts:\n   - the problem, in one line\n   - a 30-second GIF of the approval scene\n   - one number, with its size\n   - one failure, and how you fixed it\n   - a link to the README\n\n[swyx's \"Learn in public\"](https://www.swyx.io/learn-in-public) (2018, background) explains why a post matters: you build a body of work that others can find. Lead with what broke. [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names \"Walk me through a production AI system that broke\" as a standard interview probe. Your post answers it before anyone asks.",
+   "body": "You bring it to them, in three small steps:\n\n1. Pin it. GitHub lets you [pin up to six repositories](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) to your profile. Put the capstone first.\n2. Write the resume line. [Laszlo Bock's formula](https://www.linkedin.com/pulse/20140929001534-24454816-my-personal-formula-for-a-better-resume) (2014, background), from Google's former head of people, is \"Accomplished X as measured by Y by doing Z\". For example: \"Built a bill helper that passes 23 of 23 eval tasks in three runs each, with a check in code before each payment.\" Use only numbers from your own live runs.\n3. Post about it. This course suggests five parts:\n   - the problem, in one line\n   - a 30-second GIF of the approval scene\n   - one number, with its size\n   - one failure, and how you fixed it\n   - a link to the README\n\n[swyx's \"Learn in public\"](https://www.swyx.io/learn-in-public) (2018, background) explains why a post matters: you build a body of work that others can find. Give the failure the most space. [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names \"Walk me through a production AI system that broke\" as a standard interview probe. Your post answers it before anyone asks.",
    "refs": [
     {
      "title": "Pinning items to your profile (GitHub docs)",
@@ -142,7 +142,7 @@
      "Run it and copy the line to the clipboard: `uv run python w13/resume_line.py | pbcopy`.",
      "Paste it into your notes with Command-V, and cut any word that is not true for your runs."
     ],
-    "expect": "One line built from your first and newest whole-suite runs. In the course's offline run: `Raised pass^3 on a 23-task eval suite from 87% to 91% by writing a missing router rule and a citation repair step.` On 23 tasks, that gain is one task, so give its size when you talk about it. When the two runs have different task counts, the script names both, so the line cannot overstate the change. A run that stopped part way gives no line.",
+    "expect": "One line built from your first and newest whole-suite runs. In the course's offline run with recorded replies, so only as a sample of the form: `Raised pass^3 on a 23-task eval suite from 87% to 91% by writing a missing router rule and a citation repair step.` On 23 tasks, that gain is one task, so give its size when you talk about it. When the two runs have different task counts, the script names both, so the line cannot overstate the change. A run that stopped part way gives no line.",
     "code": {
      "lang": "python",
      "title": "w13/resume_line.py",
@@ -154,9 +154,9 @@
    "next": "The helper is out. What do you still know from its lessons?",
    "steps": [
     14,
-    14
+    16
    ],
-   "still": "14.5"
+   "still": "14.98"
   },
   {
    "h": "Look back, then go on",
@@ -173,7 +173,7 @@
     "minutes": 3,
     "steps": [
      "Question 2, the weights: `uv run python -c \"print(4e9 * 0.5 / 1e9, 'GB of weights at 4-bit')\"`.",
-     "Question 7, the refusal rule: `grep -n \"refusal\" helper/guard.py`.",
+     "Question 7, the refusal rule: `grep -n -A1 \"refusal\" helper/guard.py`.",
      "Question 8, the hosted setup: `grep -n \"LLM_PROVIDER\\|EMBED_PROVIDER\" helper/Dockerfile`."
     ],
     "expect": "`2.0 GB of weights at 4-bit`, before the KV cache. The grep finds `if resp.stop_reason == \"refusal\":` and the verdict line under it. The Dockerfile shows `EMBED_PROVIDER=openai` on the index step and `ENV LLM_PROVIDER=openai`: hosted models, because the container has no Ollama."
@@ -181,13 +181,13 @@
    "q": "The helper is out. What do you still know from its lessons?",
    "next": "Your helper is out, and its scorecard ships with it. The next section shows what a model needs for long work. It starts with the code around the model, in w08d12.",
    "steps": [
-    15,
-    15
+    17,
+    17
    ],
-   "still": "15.6"
+   "still": "17.5"
   }
  ],
- "analogy": "Shipping the capstone is like a production release on your payments team, from the checklist to the announcement. The analogy breaks at the audience. Your team already trusts the release process. A stranger reading your repo trusts only what they can see, so the scorecard has to ship with the tag.",
+ "analogy": "A release is like a jar of jam at a market:\n\n- the first taste of the batch is the ship check\n- the closed jar is the tag on one commit\n- the label is the scorecard\n- the new pot on the stove is the branch\n\nThe picture breaks at the label. A buyer must believe a label, but a visitor of your repo can run the same tests and compare the numbers.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -445,6 +445,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Zoe's bill-pay helper works, and its numbers hold. Now she wants to show it to people who hire. One leaked key or one old number in the README can cost her their trust.",
+ "lead": "Zoe's bill helper works, and she wants to show it to people who hire. They do not know her. One old number in the README or one leaked key, and they close the page.",
  "video": "w13d7-concept"
 }

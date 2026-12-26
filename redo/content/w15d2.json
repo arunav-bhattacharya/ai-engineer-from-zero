@@ -3,7 +3,7 @@
  "title": "Put the helper in a harness",
  "form": "one-video",
  "minutes": 55,
- "lead": "Mia's helper solves 7 of 36 long cases. In 14 runs it goes in a circle until its calls are used up. She puts limits and a saved state around it, and then the number that she fears gets worse.",
+ "lead": "In 14 of 36 test runs, Mia's helper goes in a circle and gives no answer. She repairs this, and all runs end. Then she counts the wrong answers: 15 before, 27 now. This lesson shows why.",
  "goal": "By the end you can put a loop in a harness with limits and a resume, and show what the harness does not repair.",
  "guess": {
   "q": "The harness stops the circle, so the 14 runs that stopped now finish. How many wrong answers go out now? Before, it was 15 of 36.",
@@ -40,9 +40,21 @@
  ],
  "sections": [
   {
-   "h": "Limits and clear failures",
-   "q": "What stops a run that hangs or never ends?",
-   "body": "Mia's helper stopped 14 of 36 runs only because its 6 calls were used up. A harness gives each run clear limits, and a clear word for each tool problem. The loop in `longcase/agent.py` does not change. `longcase/harness.py` goes around it.\n\nThe limits come from the run contract of w15d1:\n\n| Limit | Value |\n|---|---|\n| Model calls | 12 |\n| Tokens | 40,000 |\n| Time for a run | 180 s |\n| Time for a tool | 5 s |\n\n`guarded()` gives a tool 5 seconds. Then the model gets a text in place of the result:\n\n- The tool hangs: `FAILED: get_bill gave no answer in 5 s. Do not guess the data.`\n- The tool says ok, but it sends no data: `FAILED: get_bill returned no data. Do not guess the data.`\n\nKeep two things apart. \"No record 'BILL-100'\" is an answer: the bank does not have this bill. `FAILED` is no answer: nobody knows.\n\nOne limit of this code: [Python cannot stop a thread from outside](https://docs.python.org/3/library/threading.html#threading.Thread.join). `join(5)` only stops the wait. A tool that hangs stays behind until the process ends.",
+   "h": "The loop and the code around it",
+   "q": "The helper goes in a circle. Where do you repair this?",
+   "body": "Repair it in the code around the loop, and leave the loop as it is. The loop asks the model, runs the tools, and asks again. A harness decides if the next turn may happen.\n\n| Part | Its job | File |\n|---|---|---|\n| Loop | Model, tools, model, until a report comes | `longcase/agent.py` |\n| Harness | Limits, clear failures, repeats, saved state | `longcase/harness.py` |\n| Check | Is the report right? | Not here: w15d3 |\n\nThe harness gives the loop its two functions in a packed form: `saving()` around the model, and `guarded()` around each tool. So the loop does not know that it has limits.\n\nYou can use this form for each agent, also with a framework. Look for the place where the framework calls the model and the tools, and put your code there.",
+   "refs": [],
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.6",
+   "next": "Which limits does a run need?"
+  },
+  {
+   "h": "Limits for a run",
+   "q": "Which limits does a run need?",
+   "body": "Set a limit for each thing that can grow without end. The numbers come from the run contract of w15d1:\n\n| Limit | Value | It stops |\n|---|---|---|\n| Model calls | 12 | A circle |\n| Tokens | 40,000 | A run that gets too expensive |\n| Time for a run | 180 s | A slow model, or one that hangs |\n| Time for a tool | 5 s | A service that hangs |\n\nDo not guess these numbers. Look at the longest good run of your tests, and leave some room above it. Our run of case C-02 needs 4 calls, so 12 is far away from a normal run.\n\nThe harness looks at the limits before each model call. So one call can still go over the token limit, and the run stops after it. For the time, it is stricter: a model call gets only the seconds that are left, and then the harness stops the wait.\n\nOne limit of this code: [Python cannot stop a thread from outside](https://docs.python.org/3/library/threading.html#threading.Thread.join). `join(5)` only ends the wait. The tool can still finish later in the background, and this matters when the tool writes something.",
    "refs": [
     {
      "title": "threading: Thread.join and its timeout (Python docs)",
@@ -50,6 +62,23 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.6",
+   "next": "A tool has a problem. What does the model read?"
+  },
+  {
+   "h": "A clear word for a failure",
+   "q": "A tool has a problem. What does the model read?",
+   "body": "Tell the model in one clear text that the call failed, and what it must not do. `guarded()` makes this text in three cases:\n\n| What the tool does | What the model reads |\n|---|---|\n| It hangs | `FAILED: get_bill gave no answer in 5 s. Do not guess the data.` |\n| It raises an error | `FAILED: get_bill raised ConnectionError: ... Do not guess the data.` |\n| It says ok, but sends no data | `FAILED: get_bill returned no data. Do not guess the data.` |\n\nThe third case is the dangerous one, because no error comes. The code finds it with one line: the answer has only an `id` and a `status`, so the data is missing. This rule fits the tools of this lab. For your own tools, name the fields that must be there.\n\nA failed call can run again. Give it a small limit too, such as three tries for the same call. You build this in the task below.\n\nNever turn a failure into \"No record\". The two texts look alike, but \"No record\" lets the model write to a customer that no payment is there.",
+   "refs": [],
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.6",
    "try": {
     "title": "Break a tool on purpose",
     "minutes": 4,
@@ -65,39 +94,24 @@
      "src": "# w15/slow_tool.py: what the model reads when a tool hangs, or says ok with no data. No model, no network.\nimport time\n\nfrom longcase.harness import guarded\n\nstate = {\"seen\": [], \"repeats\": 0, \"trace\": []}\nhangs = guarded(lambda name, args: time.sleep(2), state, 0.2)\nempty = guarded(lambda name, args: ('{\"id\": \"BILL-702\", \"status\": \"ok\"}', False), state, 0.2)\nprint(hangs(\"get_bill\", {\"bill_id\": \"BILL-702\"})[0])\nprint(empty(\"get_bill\", {\"bill_id\": \"BILL-702\"})[0])\n"
     }
    },
-   "next": "What stops the circle itself?",
-   "steps": [
-    1,
-    4
-   ],
-   "still": "3.6"
+   "next": "What stops the circle?"
   },
   {
    "h": "Stop the repeats",
-   "q": "What stops the circle itself?",
-   "body": "Code stops the circle. The harness keeps a list of each call that gave a result: the tool name and its arguments. When the same call comes again, the harness does not run it. The model gets this text:\n\n```text\nNot run: you already made this exact call. Use the earlier result, and write the report.\n```\n\nA text alone is not enough, because the model can ask a third time. So after two repeats, the harness takes the tools away. The next call has no tool list, and the model can only answer.\n\nThree details matter:\n\n1. Only an exact repeat counts. `get_policy late-fees` and `get_policy returned-payments` are two calls.\n2. A call that failed can run again. A second try can work.\n3. The tools here only read. For a tool that writes, a repeat needs an idempotency key too (w03d5).\n\nIn the measured run of C-02, the harness stopped 2 repeats, and the run ended after 4 calls. In w15d1 the same case used all 6 calls and gave no report.",
+   "q": "What stops the circle?",
+   "body": "Compare the tool name and all arguments with the calls that already gave a result. The harness makes one text of both, with the names in a fixed order, and looks for it in a list:\n\n```python\nkey = json.dumps([name, args], sort_keys=True)\nif key in state[\"seen\"]:\n    state[\"repeats\"] += 1\n    return \"Not run: you already made this exact call. ...\", True\n```\n\nAfter two repeats, the next model call gets no tool list. A model with no tools can only write text, so the circle must end.\n\nLook at three details:\n\n1. Only an exact repeat counts. `get_policy late-fees` and `get_policy returned-payments` are two calls.\n2. Data can change during a long run. If a tool reads something that changes each minute, let it run again after some time.\n3. The tools here only read. A tool that writes needs an idempotency key too (w03d5).",
    "refs": [],
-   "try": {
-    "title": "See the end of the circle",
-    "minutes": 4,
-    "steps": [
-     "Open the Ollama app.",
-     "Run `uv run python -m w15.d2_harness C-02`.",
-     "Read the last two lines. Compare them with your run of w15d1."
-    ],
-    "expect": "Our run ended with `stop: answer. end: accepted. 4 calls, 5,865 tokens, 2 repeats stopped`, and then `this run: wrong out`. Accepted only means that a report came out. Nobody read it."
-   },
-   "next": "What do you lose when the process dies in the middle?",
    "steps": [
-    5,
+    7,
     7
    ],
-   "still": "7.6"
+   "still": "7.6",
+   "next": "What do you lose when the program stops in the middle?"
   },
   {
-   "h": "Save and resume",
-   "q": "What do you lose when the process dies in the middle?",
-   "body": "You lose only the call that is open. Before each model call, the harness saves the full state in `traces/longcase/C-02.json`: the messages, the counts and the trace.\n\nA crash can also come in the middle of a save. So `save()` has two steps:\n\n1. Write the state to a new file, `C-02.new`.\n2. Swap it in with `replace()`. [On POSIX systems this step is atomic](https://docs.python.org/3/library/os.html#os.replace): there is the old file or the new one, never a half.\n\nWe ended the process before the answer of call 3, with `os._exit`. This runs no cleanup, like a power cut. Then we started again with `--resume`. The figure shows it. Calls 1 and 2 came from the file, so 2,737 of the 5,865 tokens did not run again.\n\nThe same test on C-01, C-05, C-06 and C-08 gave the same result, with one run each: the run finished, and 2 calls were kept.\n\nWe did not test two processes that work on one case at the same time. The file has no lock.",
+   "h": "Save and swap",
+   "q": "What do you lose when the program stops in the middle?",
+   "body": "Save the full state before each model call, and never write into the good file. These are the fields of the file:\n\n| Field | Why the next program needs it |\n|---|---|\n| `messages` | The model gets the same chat again |\n| `seen`, `repeats` | The stop for repeats goes on |\n| `calls`, `tokens` | The limits count for the full run, and not from zero |\n| `trace` | You can read what happened |\n\n`save()` has two steps, and each one is one line:\n\n```python\nnew.write_text(json.dumps(state, indent=1))\nnew.replace(STATES / f\"{state['case']}.json\")\n```\n\n[On POSIX systems, `replace()` is atomic](https://docs.python.org/3/library/os.html#os.replace). A program that stops leaves the old file or the new one, never a half. For a real power cut, you must also push the file to the disk with [`os.fsync`](https://docs.python.org/3/library/os.html#os.fsync) before the swap. Our lab does not do this.\n\nA database gives you both for free: write the state in one transaction. And two programs must not work on the same case at the same time. Our file has no lock.",
    "refs": [
     {
      "title": "os.replace (Python docs)",
@@ -105,11 +119,29 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    8,
+    9
+   ],
+   "still": "8.6",
+   "next": "Does all this work in a real run?"
+  },
+  {
+   "h": "The test of the harness",
+   "q": "Does all this work in a real run?",
+   "body": "Test two things: a case that went in a circle, and a crash that you make yourself. We ended the process with `os._exit`, which runs no cleanup, just as a real crash does.\n\nThe figure shows the crash run. Calls 1 and 2 came from the file, so 2,737 of the 5,865 tokens did not run again. The same test on four more cases gave the same result, with one run each.\n\nThree faults are common in a save, and only a crash test finds them:\n\n- The file is written at the wrong moment. We save before each model call, so a crash during the tools also loses the model call that asked for them. If your tools are slow, save after each tool too.\n- The limits start from zero after the resume, so a run can cost two times as much.\n- A finished run starts again. In our code, `--resume` on a finished case only shows its result.",
+   "refs": [],
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.6",
    "fig": {
     "id": "resume",
     "title": "After the crash, calls 1 and 2 come from the file",
     "lead": "One run of C-02 in two processes, `qwen3.5:4b`.",
-    "caption": "The accent is the first call that runs after the resume. Under each call: its tokens."
+    "caption": "The accent is the first call that runs after the resume. Under each call: its tokens.",
+    "why": "The film shows the four calls as blocks. The figure shows the tokens of each call in the two processes."
    },
    "try": {
     "title": "Pull the plug",
@@ -121,17 +153,12 @@
     ],
     "expect": "The first command ends with `crash before the answer of call 3`. The second one prints calls 1 and 2 from the file, and then the new calls. Our run had 1,119 and 1,618 tokens in the first two calls."
    },
-   "next": "The runs end cleanly now. Are the answers right?",
-   "steps": [
-    8,
-    10
-   ],
-   "still": "9.5"
+   "next": "All runs end now. Are the answers right?"
   },
   {
-   "h": "More runs finish wrong",
-   "q": "The runs end cleanly now. Are the answers right?",
-   "body": "More runs finish, and most of them finish wrong. We measured the same 12 cases, 3 times each, with `qwen3.5:4b`:\n\n| Setup | Solved | Wrong out | Stopped | Tokens for one solved case |\n|---|---|---|---|---|\n| Helper of today | 7 | 15 | 14 | 42,302 |\n| In the harness | 9 | 27 | 0 | 26,900 |\n\nThe 14 runs that used up their calls finish now. This is how the 36 runs end:\n\n- 16 wrong `blocked`: the payment is on record, but the model says that it has no data.\n- 11 reports with a wrong field or a wrong letter.\n- 6 right reports.\n- 3 right `blocked`, all in C-11.\n\n**A run that stops is safe. A run that finishes with no check is not.** A person takes a stopped case, but a customer gets a wrong answer.\n\nThe harness did its job. It gives a clean end, a trace and a resume, and one solved case costs fewer tokens. It cannot know if the total is right, because no part of it reads the report.\n\nAnthropic saw a related fault in agents that code for hours: a later agent looked around, saw progress, and [declared the job done](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents).",
+   "h": "More runs end, and more are wrong",
+   "q": "All runs end now. Are the answers right?",
+   "body": "No. The 14 runs that stopped before now end, and most of them end with a wrong report. All numbers come from 12 cases, 3 times each, with `qwen3.5:4b`:\n\n| | Before | With the harness |\n|---|---|---|\n| Right | 7 | 9 |\n| Wrong | 15 | 27 |\n| Stopped | 14 | 0 |\n| Tokens for one right run | 42,302 | 26,900 |\n\nThese are the 27 wrong ones:\n\n- 16 say `blocked`: the payment is there, but the model writes that it has no data.\n- 11 have a wrong field or a wrong letter.\n\nA part of the wrong `blocked` can come from the harness itself: without tools, the model must write, also when it is not ready. We did not measure how many. To see it, count the runs in which the tools went away.\n\nThe last row of the table looks like good news, and it is a trap. A right run costs less, because no run wastes its calls in the circle. The price does not count what 27 wrong letters cost.\n\nBefore you show such a result, write down who gets each kind of run. Here, a stopped run goes into a list with its reason and its trace, and a person works through this list. A finished run goes to the customer. If your team also sends finished runs to a person first, the harness is a clear win.\n\nAnthropic saw a related fault in agents that code for hours: a later agent looked around, saw progress, and [declared the job done](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents).",
    "refs": [
     {
      "title": "Effective harnesses for long-running agents (Anthropic)",
@@ -139,12 +166,11 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "shift",
-    "title": "The stopped runs became wrong answers",
-    "lead": "36 runs of each setup, `qwen3.5:4b`.",
-    "caption": "The accent is wrong out: from 15 to 27. The part of the stopped runs is gone."
-   },
+   "steps": [
+    12,
+    13
+   ],
+   "still": "12.6",
    "try": {
     "title": "Measure the harness",
     "minutes": 12,
@@ -155,15 +181,22 @@
     ],
     "expect": "One line for each case, and then the sum. Our full measure gave 9 solved, 27 wrong out and 0 stopped, with 242,098 tokens. Look at the direction: fewer runs stop, and more wrong answers go out."
    },
-   "next": "Somebody must read each report before it leaves. In w15d3 you build a checker, you test the checker first, and then you let it send the faults back.",
+   "next": "Which of these parts does your own app need?"
+  },
+  {
+   "h": "What your app needs",
+   "q": "Which of these parts does your own app need?",
+   "body": "Add the parts one by one, and start with the cheap ones. The first three rows are a few lines of code each:\n\n| Your app | Add |\n|---|---|\n| One call to a model | A time limit, and one retry |\n| A loop with tools | A limit for calls, `FAILED`, the stop for repeats |\n| A run that costs real money | A limit for tokens |\n| A run of minutes or hours | A saved state, and a crash test |\n| A run that writes, pays or sends | A key for each write, and a person or a check before it |\n\nA framework can bring some of this. LangGraph saves the state (w08d9), and Temporal starts a stopped run again (w09d5). Ask each one the same question: what does the model read when a tool fails?\n\nPut three numbers on your dashboard: right, wrong and stopped. If \"stopped\" goes down, look at \"wrong\" on the same day.",
+   "refs": [],
    "steps": [
-    11,
-    15
+    14,
+    16
    ],
-   "still": "12.4"
+   "still": "14.5",
+   "next": "Somebody must read each report before it leaves. In w15d3 you build a checker, you test the checker first, and then you let it send the faults back."
   }
  ],
- "analogy": "Think of a kitchen in a restaurant. The cook is the model, and the harness is the kitchen around the cook.\n\n- A timer rings when a pan stays on the fire too long. That is the limit for a tool.\n- The order slips hang on a rail. After a power cut, the cook reads the rail and goes on. That is the saved state.\n- The storeroom gives each thing out one time for an order. That is the stop for repeats.\n\nNow each plate leaves the kitchen on time. But nobody tastes the food. A kitchen that is fast and tidy can still send out a salty soup, and it sends out more of them.\n\nThe picture fails at one point: a cook can taste. The loop of the helper does not.",
+ "analogy": "A good cook also needs a good kitchen. A timer rings when a pan stays on the fire for too long. The orders hang on a board, so the cook can go on after a break. The store gives out each thing only one time for an order. The cook is the model, and the kitchen is the harness. The timer is a limit, the board is the saved state, and the store is the stop for repeats. The picture breaks at one point: a cook tastes the food, but no part of this harness reads the answer.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -307,50 +340,94 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Which limits a run needs, and what FAILED means",
-   "How code stops a loop that asks the same thing again",
-   "How a run goes on after a crash",
-   "Why more finished runs can mean more wrong answers"
+   "Where a harness sits",
+   "Which limits a run needs",
+   "What a model must read after a failure",
+   "How code ends a circle",
+   "How a file survives a crash",
+   "How to test a crash",
+   "Why more runs end and more are wrong",
+   "Which parts your app needs"
   ],
   "steps": [
    {
-    "t": "Limits and clear failures",
+    "t": "The loop and the code around it",
     "sec": 0,
-    "b": "Mia puts a harness around the loop: code that sets limits for each run. Each tool now gets 5 seconds, and each model call counts. A tool that hangs or sends no data now gives a clear FAILED.",
+    "b": "The loop asks the model, and the model asks for a tool. It asks for the same tool once more, and then again. Mia puts a second program around the loop, and this one can say stop.",
     "c": [
      "insight",
      "Key idea",
-     "\"No record\" is an answer. FAILED means that nobody knows the answer."
+     "The loop works. The harness decides if it may go on."
+    ]
+   },
+   {
+    "t": "Limits for a run",
+    "sec": 1,
+    "b": "Each call adds one to the counter and some tokens to the bill. The harness compares both with the limits before the next call. One limit is full, so the run stops, and a person gets the case.",
+    "c": [
+     "next",
+     "Rule",
+     "Everything that can grow gets a limit."
+    ]
+   },
+   {
+    "t": "A clear word for a failure",
+    "sec": 2,
+    "b": "The model asks the bank for a bill. The bank says OK, and the envelope is empty. The harness writes FAILED on it, so the model does not invent the amount.",
+    "c": [
+     "warn",
+     "The trap",
+     "An empty OK looks like success."
     ]
    },
    {
     "t": "Stop the repeats",
-    "sec": 1,
-    "b": "In our case, the helper asks for the same policy text again. The harness does not run it, and points to the earlier result. After two repeats, it takes the tools away, so the model must answer.",
-    "c": [
-     "tip",
-     "Rule",
-     "Stop an exact repeat in code. Do not ask the model to stop."
-    ]
-   },
-   {
-    "t": "Save and resume",
-    "sec": 2,
-    "b": "Before each model call, the harness saves the full state in a file. Mia ends the process in the middle of a run, like a power cut. The next start reads the file, so calls 1 and 2 do not run again.",
-    "c": [
-     "tip",
-     "Rule",
-     "Write a new file, and then swap it in. The old file stays whole."
-    ]
-   },
-   {
-    "t": "More runs finish wrong",
     "sec": 3,
-    "b": "Mia measures the same twelve cases again, and now every run finishes. The helper solves 9 of the 36 runs, only two more than before. But 27 wrong answers go out now, and before it was 15. So Mia needs one more thing: a check that reads each answer.",
+    "b": "Each call with a result goes into a list. The model asks for an old one, and the harness shows the list. It happens a second time, so the tool box closes and only the pen is left.",
+    "c": [
+     "next",
+     "Rule",
+     "Two repeats, then no tools."
+    ]
+   },
+   {
+    "t": "Save and swap",
+    "sec": 4,
+    "b": "The program writes its state into a new file. When the last line is written, the new file takes the old place. The program stops, and the next one starts from the good file.",
+    "c": [
+     "insight",
+     "Key idea",
+     "At no moment is the good file broken."
+    ]
+   },
+   {
+    "t": "The test of the harness",
+    "sec": 5,
+    "b": "Mia starts a run, and her test kills it on purpose. The file still has the first two calls. The second start makes only the calls that are missing.",
+    "c": [
+     "tip",
+     "Tip",
+     "Make the crash yourself, before the server does."
+    ]
+   },
+   {
+    "t": "More runs end, and more are wrong",
+    "sec": 6,
+    "b": "A run that stops goes to a person, who looks at it. A run that ends goes straight to the customer. Nobody read it, and the customer finds the fault.",
     "c": [
      "warn",
      "The trap",
-     "A run that finishes looks better than a run that stops. Without a check, it is worse."
+     "An end is not a proof."
+    ]
+   },
+   {
+    "t": "What your app needs",
+    "sec": 7,
+    "b": "Your app starts with one time limit. When it gets tools, it needs the stop for repeats. When it sends something out, it needs a check at the door.",
+    "c": [
+     "tip",
+     "Tip",
+     "Add one part when the need for it comes."
     ]
    }
   ]

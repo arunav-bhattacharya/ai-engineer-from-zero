@@ -24,7 +24,7 @@
         { hi: 'br', hot: 'gh', note: { br: ['gets an event', 'violet'] }, go: [['gh', 'msg']] },
         { hi: 'tl br', hot: 'tg gh', note: { br: ['replies at once', 'mint'] }, go: [['gh', 'back', 0, 1]] },
         { hi: 'bl', hot: 'wg', note: { bl: ['takes its time', 'sand'] }, go: [['wg', 'msg', 0, 1]] }] },
-    { t: 'Check the signature first', obj: { hub: HOOK, tl: ['GitHub', 'server', { a: 40, units: 2, mat: 'blue' }], tr: OLIVIA, bl: STRANGER, br: ['The secret', 'key'] },
+    { t: 'Who sent it, and is it safe?', obj: { hub: HOOK, tl: ['GitHub', 'server', { a: 40, units: 2, mat: 'blue' }], tr: OLIVIA, bl: STRANGER, br: ['The secret', 'key'] },
       links: [['gh', 'tl', 'hub', 'both'], ['oh', 'tr', 'hub'], ['sh', 'bl', 'hub', 'both'], ['kh', 'br', 'hub']],
       label: 'A stranger sends a false event to the hook. Olivia gives GitHub and the hook the same secret. The signature of GitHub agrees. The stranger has no secret, and the hook refuses the event.',
       beats: [
@@ -58,7 +58,7 @@
         { hi: 'hub', hot: 'wt mw ow', set: { hub: { mat: 'green', name: 'New worker' } }, note: { hub: ['only 2 hunks again', 'mint'], bl: null }, go: [['wt', 'mine', 0, 1], ['mw', 'msg', 1000, 1], ['mw', 'msg', 1400, 1]] }] },
     { t: 'Count the false alarms', obj: { hub: ['24 changes', 'docs'], tl: ['Small model', 'model', { mat: 'purple' }], tr: OLIVIA, bl: ['Larger model', 'model', { mat: 'green' }], br: ['Report', 'form', { rows: [{}, {}] }] },
       links: [['sm', 'hub', 'tl'], ['ow', 'hub', 'tr'], ['lm', 'hub', 'bl'], ['cr', 'hub', 'br']],
-      label: 'Two models review 24 changes, three times each. The small one finds 33 of 36 faults and has 28 false alarms. The larger one finds 19 and has 2 false alarms. The report is only a comment, and Olivia decides.',
+      label: 'Two models review 24 changes, three times each. In 36 runs with a fault, the small one finds 33, and the larger one 19. In 36 runs with good changes, the small one gives 28 false alarms, and the larger one 2. The report is only a comment, and Olivia decides.',
       beats: [
         { hi: 'hub', hot: 'sm lm', note: { hub: ['half of them good', 'sand'] }, go: [['sm', 'msg'], ['lm', 'msg']] },
         { hi: 'tl', hot: 'sm', note: { tl: ['28 false alarms', 'danger'] }, go: [['sm', 'poison']] },

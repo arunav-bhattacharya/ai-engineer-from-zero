@@ -2,266 +2,270 @@
  "slug": "w15d4-concept",
  "lesson": "w15d4",
  "title": "Repair only the failed branch",
- "claim": "Split a long answer into parts, run only the failed part again, and give each copy and each sum to code.",
- "idea": "Mia's app writes a whole report again for one wrong fee. In a restaurant, only the steak goes back to the kitchen, and the salad stays on the table. So she splits the report into four parts, and each part has a key. But now the model gets the sums wrong, and the graph solves fewer cases. In the restaurant, the till adds up the bill. In the app, code does it.",
+ "claim": "Split a long task by what each part reads, save each result under a key, and run only the failed part again. But give each copy and each sum to code first.",
+ "idea": "An app writes eleven fields again because one fee is wrong. Mia splits the report into four parts with keys, so only the failed branch runs again. The number of solved runs falls from 29 to 5, because a small model cannot keep three numbers right. She gives facts and money to code, and the graph solves 29 again for a fifth of the tokens. Then she tests what really saved the money. The restaurant comes one time, in steps 3 and 4.",
  "map": [
   [
-   "The plan and the letter: the work of the model",
-   "The waiter with the order"
+   "The waiter",
+   "The model"
   ],
   [
-   "The money part in code",
-   "The till"
+   "The steak that comes back",
+   "The part that failed"
   ],
   [
-   "The part with the fault",
-   "The steak that goes back"
+   "The salad on the table",
+   "The saved result"
   ],
   [
-   "The saved result under its key",
-   "The salad on the table"
-  ],
-  [
-   "A fault in the plan",
-   "A wrong order: all of it again"
+   "The till",
+   "Code"
   ]
  ],
  "limits": [
-  "A cook sees that a dish is the same as before. The graph sees only that the text of the prompt is the same.",
-  "The keys, the two versions of the line and the tokens have no partner in the restaurant. They are flat."
+  "A cook sees if a dish is good. The app sees only what its checks look for. Step 4 says it.",
+  "All numbers are real runs of the lab with a small local model, 36 runs for each setup. The restaurant is an example."
  ],
- "poster": "7.3",
+ "poster": "5.4",
  "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [],
+  "where": [
+   2,
+   6,
+   11
+  ],
+  "job": [
+   2,
+   5,
+   6,
+   7,
+   8,
+   10,
+   11,
+   12,
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "what a graph of parts is": [
+    5
+   ],
+   "how a key decides what runs again": [
+    6,
+    7
+   ],
+   "why the model fails at a sum": [
+    8,
+    9,
+    10
+   ],
+   "why the place of the fault decides": [
+    13
+   ]
+  }
+ },
+ "fine": [
+  "nothing",
+  "everything"
+ ],
  "steps": [
   {
-   "title": "One wrong fee",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Mia and the report with eleven fields. One fee is wrong, and all eleven fields are written again.",
+   "title": "One wrong fee, and all of it again",
+   "picture": "A customer waits for a letter. The report is one thick block with a wrong fee, and it falls apart and is built again, six times. Then the block splits into four parts, and only one of them goes out and comes back.",
+   "open": {
+    "problem": "For one wrong fee, an AI model writes a whole report again, six times, and the customer waits.",
+    "topic": "Repair only the failed part",
+    "promise": "You split a task, you repair only what failed, and you see what a model must not do."
+   },
    "lines": [
-    "Mia has an app that writes a report about a bill payment that came back.",
-    "The report has eleven fields, with the fees, the total and a letter.",
-    "A checker reads each field, and it finds one wrong fee.",
-    "So the model writes the whole report again.",
-    "This loop is good: it solves twenty-nine of thirty-six runs.",
-    "But it writes everything again, only for one number.",
-    "Can it write less?"
+    "The bank sent a payment back. The customer asks your app: what must I pay now?",
+    "The app writes a report with eleven fields, and one of them is wrong: a fee.",
+    "So an AI model writes all eleven fields again, and then again. The customer waits.",
+    "For this report, it needs six calls. Most of the fields were right from the start.",
+    "Why not repair only the wrong part? This idea is good, and it also has a trap.",
+    "In this video, you split such a task, repair only what failed, and take sums away from the model."
+   ]
+  },
+  {
+   "title": "What one repair costs",
+   "picture": "The terminal with the run of the loop: calls and tokens, and the eleven fields in three groups.",
+   "lines": [
+    "Mia is the developer of this app. She looks at one case.",
+    "A checker in code compares the report with the rules of the bank, and it names each fault.",
+    "But then the model gets the whole conversation again, and it writes the whole report.",
+    "For this case, that is six calls and eight thousand tokens, the pieces of text that you pay for.",
+    "In twenty-nine of thirty-six test runs, no fault is left at the end. This is good, but expensive."
    ]
   },
   {
    "title": "One steak goes back",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "A restaurant: the waiter with Mia at the table, the kitchen, and the till. The steak goes back, and the salad stays.",
+   "picture": "The restaurant: the waiter with the order, the kitchen with a steak and a salad, the till with the bill.",
    "lines": [
-    "Mia knows a better way from a restaurant.",
-    "The waiter listens to her, and he writes down her order.",
-    "The kitchen makes a steak and a salad.",
-    "The till adds up the bill, and nobody does the sum in his head.",
-    "Then the steak comes back, because it is not done.",
-    "The kitchen makes only the steak again, and the salad stays on the table."
+    "Mia knows a better way from a restaurant. The kitchen makes a steak and a salad for her.",
+    "The steak comes back, because it is not done. The kitchen makes only the steak again.",
+    "The salad stays on the table. Nobody makes it a second time.",
+    "At the end, the till adds up the bill. Nobody asks the waiter to do this sum in his head."
    ]
   },
   {
-   "title": "Four parts",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The data at the left, and four parts that come one by one, with what each one writes.",
+   "title": "Steak, salad and till",
+   "picture": "Four rows: waiter and model, steak and failed part, salad and saved result, till and code.",
    "lines": [
-    "Mia splits the report in the same way.",
-    "First, code reads the data: the payment, the bill, the accounts and the rules.",
-    "Then the model writes four parts, with one small prompt for each.",
-    "The first part copies the facts, and the second one is the plan.",
-    "The third part is the money: two fees and a total.",
-    "The fourth part is the letter to the customer."
+    "The waiter is the model. It reads a message, and it writes a letter.",
+    "The steak is the part that failed.",
+    "The salad is a result that you saved on the disk.",
+    "The till is code. A sum has one right answer, so nobody must guess it.",
+    "One thing is different. A cook sees if a dish is good. An app sees only what its checks test."
    ]
   },
   {
-   "title": "Who reads from whom",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The graph with its arrows, and the list of the checker with one field that belongs to the money.",
+   "title": "Four parts, and who reads whom",
+   "picture": "The graph in 3D: facts and plan at the left, money in the middle, letter at the right, with their arrows.",
    "lines": [
-    "Facts and plan need only the data.",
-    "The money needs the plan, because a late payment costs more.",
-    "The letter reads all three parts.",
-    "These arrows make a graph.",
-    "The checker gives a list of faults, and each fault names one field.",
-    "So code knows which part failed."
+    "Mia cuts the report into four parts. Each part has a small prompt, with only the data it needs.",
+    "The facts copy the payment and the bill. The plan decides what to do, and on which day.",
+    "The money needs the plan, because a late day costs a fee.",
+    "The letter to the customer reads all three. These arrows make a graph.",
+    "Each field belongs to one part. So a wrong field tells you which part failed."
    ]
   },
   {
    "title": "A key for each part",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A prompt becomes a key. The key opens the saved result, or the model runs.",
+   "picture": "The editor with the key: a hash of the prompt. Two shelves: a key that is there, and a new key.",
    "lines": [
-    "How does the graph know which part it must write again?",
-    "Each part has a key, a short code that a program makes from its full prompt.",
-    "The result of the part is saved under this key.",
-    "Before each call, the graph looks for the key.",
-    "If the key is there, the graph takes the saved result, and the model does not run.",
-    "If the prompt changes, the key changes, and the part runs again."
+    "How does the app know which part it must write again? Each part gets a key.",
+    "The key is a short code, made from the full prompt of this part and the name of the model.",
+    "The result is saved under this key. Before each call, the app looks for the key.",
+    "The key is there? Then it takes the saved result, and no model runs.",
+    "The prompt changed? Then the key is new, and the part runs again."
    ]
   },
   {
-   "title": "Only the failed branch",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A table with the four parts and two rounds. In the second round, only the money and the letter run.",
+   "title": "Only the failed branch runs",
+   "picture": "The same graph: money turns to clay, runs again, and the letter runs after it. Facts and plan stay.",
    "lines": [
-    "Now look at one case.",
-    "In the first round, the model writes all four parts, and two fields are wrong.",
-    "Both of them are in the money part.",
-    "The graph puts the fault into the prompt of that part.",
-    "So the money gets a new key, and it runs again.",
+    "Now one round of a real case. The model writes all four parts, and the fee is wrong.",
+    "The fault belongs to the money. The app puts it into the prompt of this part.",
+    "So the money has a new key, and it runs again.",
     "The letter reads the money, so it runs again too.",
-    "Facts and plan keep their keys, and they cost nothing."
+    "The facts and the plan keep their keys. They cost nothing."
    ]
   },
   {
-   "title": "The salad stays",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "The objects of the restaurant above, the parts of the graph below. Each pair comes at its word.",
+   "title": "Then only five are solved",
+   "picture": "Two bars: 29 of 36 for the loop, 5 of 36 for the graph.",
    "lines": [
-    "Back in the restaurant, the salad on the table is the saved result.",
-    "The steak is the part with the fault.",
-    "But if the waiter wrote down the wrong order, the kitchen makes all of it again.",
-    "That is a fault in the plan.",
-    "The saved results also help after a crash.",
-    "The graph takes them, and it goes on."
+    "A smaller prompt, less work: this must be better. Mia runs her thirty-six tests again.",
+    "The loop solved twenty-nine. The graph solves five.",
+    "The checker stops each wrong report that its rules can see. But thirty-one customers get nothing.",
+    "The model is the same, and the rules are the same. So what is wrong?"
    ]
-  },
-  {
-   "title": "Five of thirty-six",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Two rows with thirty-six runs each: the loop, and then the graph.",
-   "lines": [
-    "Does the graph solve more cases than the loop?",
-    "The model is the same, and each prompt is smaller.",
-    "Pause, and make a guess.",
-    "The loop solves twenty-nine of thirty-six runs.",
-    "The graph solves only five.",
-    "It sends no wrong report out, but thirty-one runs stop with an open fault."
-   ],
-   "more": {
-    "3": 2.3
-   }
   },
   {
    "title": "Three numbers at one time",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "A receipt with the right numbers, and beside it the numbers of the model.",
+   "picture": "The sum 107.10 + 25 + 30 = 162.10, and what the model wrote.",
    "lines": [
-    "The reason is the money part.",
-    "Its three numbers must be right at the same time.",
-    "The payment is one hundred seven dollars and ten cents.",
-    "The two fees are twenty-five and thirty dollars.",
-    "So the total is one hundred sixty-two dollars and ten cents.",
-    "The model gets the total right, but it writes zero for the first fee.",
-    "In other runs, it corrects one fee and breaks the other one."
+    "The money part is the reason. It has three numbers, and all of them must be right.",
+    "The payment, a fee for the return, and a fee for the late day make the total.",
+    "In one case, the model gets the total right. But the return fee is zero, and not twenty-five.",
+    "In the next case, it repairs one fee, and it breaks the other one.",
+    "A model writes the most probable text. So one number can be right, and the next one wrong."
    ]
   },
   {
    "title": "A few words, sixteen runs",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two versions of one line of the prompt, each with its bar of solved runs.",
+   "picture": "Two versions of one line in the prompt, and their results: 21 and 5.",
    "lines": [
-    "Perhaps the prompt is bad.",
-    "Mia changes one line, the line that names the fault.",
-    "Both versions give the right number.",
-    "With the first version, the graph solves twenty-one runs, and with the second one only five.",
-    "A few other words move the result by sixteen runs.",
-    "A sum must not depend on the words of a prompt."
+    "Is the prompt bad? Mia changes one line: the sentence that names the fault.",
+    "One says: now zero, right twenty-five. The other one says: zero is wrong, right twenty-five.",
+    "The first version solves five runs. The other one solves twenty-one.",
+    "A few words move the result by sixteen runs. You cannot build on this.",
+    "If a sum depends on the words of your prompt, the sum is in the wrong place."
    ]
   },
   {
-   "title": "The till does the sum",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The restaurant again: the waiter with his words, and the till with the bill. The model and the code stand below them.",
+   "title": "Give the sum to code",
+   "picture": "The editor with the function: two lines for the fee and the total.",
    "lines": [
-    "Who can keep three numbers right?",
-    "In the restaurant, nobody asks the waiter to add up the bill.",
-    "The till does it, and it is right each time.",
-    "In the app, the till is code.",
-    "The waiter keeps the work with words.",
-    "That is the model, with the plan and the letter."
+    "Who can add three numbers? Code can. If the rule in it is right, the sum is right each time.",
+    "Mia takes two of the four parts away from the model.",
+    "The facts are only a copy. The money is two lines: is the day late, and what is the total?",
+    "The plan and the letter stay with the model, because they need language.",
+    "This is the split for each AI task. Words go to the model, and rules and sums go to code."
    ]
   },
   {
-   "title": "Two parts in code",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The two lines of Python, and the four parts with their new owner.",
+   "title": "Twenty-nine again, for a fifth",
+   "picture": "A table: loop, graph with four model parts, graph with code. Solved runs and tokens.",
    "lines": [
-    "Code copies the facts, because a copy has one right answer.",
-    "Code also works out the money, with two short lines.",
-    "The return costs twenty-five dollars.",
-    "The late fee is thirty, if the pay date is after the due date.",
-    "Then the code adds up the total.",
-    "The model still reads the message, makes the plan and writes the letter."
+    "Now the graph solves twenty-nine of thirty-six again, as many as the loop.",
+    "But it needs only about one fifth of the tokens.",
+    "And now the words of the fault line do not matter: both versions solve twenty-nine.",
+    "Seven runs still stop. There the customer must add an account first, and the small plan misses it.",
+    "No repair helps there. The plan itself is too hard for this model."
    ]
   },
   {
-   "title": "Twenty-nine again",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The solved runs and the tokens of the loop and of the graph with code, side by side.",
+   "title": "What made it cheap?",
+   "picture": "The graph with the fault at the start, and with the fault at the end: how much runs again.",
    "lines": [
-    "Now the same graph solves twenty-nine of thirty-six runs, as many as the loop.",
-    "It uses about one fifth of the tokens, the small pieces of text that a model reads and writes.",
-    "And the words of that one line do not matter any more.",
-    "Seven runs still stop.",
-    "In most of them, the customer must add an account first, and the small model does not see it."
+    "Was it the repair of only one part? Mia tests this too. She lets all model parts run again.",
+    "The result is nearly the same. In the solved runs, both ways use one hundred calls.",
+    "The reason is the place of the fault. With sums in code, it was in the plan, at the start.",
+    "After a new plan, the money and the letter must run again in any case.",
+    "A fault at the end is cheap to repair. A fault at the start costs nearly everything.",
+    "So the clever repair saved nearly nothing here. The small prompts and the code did it."
    ]
   },
   {
-   "title": "Who made it cheap?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Two repairs side by side: only the failed branch, and all the parts. The same number of calls.",
+   "title": "When do you split a task?",
+   "picture": "Three questions with their answers: one short answer, a report with parts, a run of many minutes.",
    "lines": [
-    "The graph is cheap now.",
-    "But did the repair of only one part make it cheap?",
-    "Mia tests it: in each repair, all the parts of the model run again.",
-    "It solves the same number of runs.",
-    "In the runs that both ways solved, both used exactly one hundred calls.",
-    "So the small prompts and the code made it cheap."
+    "Must you cut each AI task into parts? No. Each part is more code to look after.",
+    "Does the model write one short answer? Then write it again. This is simple and cheap.",
+    "Is it a long report, and the parts read different data? Then split it by what they read.",
+    "Does a run take many minutes? Then the saved parts on the disk also help after a crash.",
+    "And in each case, take the copies and the sums out first. This helps the most."
    ]
   },
   {
-   "title": "The place of the fault",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "The graph two times: a fault at the start, and a fault at the end.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
    "lines": [
-    "Why did the repair save nothing?",
-    "When a part failed, it was the plan.",
-    "The plan is at the start, so the money and the letter must run again anyway.",
-    "A fault near the end is different.",
-    "If only the letter is wrong, one call repairs it, and not four.",
-    "So look where your runs fail, before you build a repair for one part."
+    "Four things to do, and four things to leave out.",
+    "Do split a task by what each part reads. Then you know what must run again.",
+    "Do put the full prompt and the model into the key. Else an old result comes back.",
+    "Do give each copy and each sum to code. It costs nearly nothing, and you can test it.",
+    "Do look where your runs fail, before you build a repair.",
+    "Do not change words in the prompt until a sum is right. The next change breaks it.",
+    "Do not send only the fault back. The model also needs its last version.",
+    "Do not repair without an end. Stop when the number of faults does not fall.",
+    "Do not believe that a clever repair saves money. Measure it with and without."
    ]
   },
   {
-   "title": "What Mia takes with her",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The graph one more time, with four rules and the task.",
+   "title": "The whole picture, and your turn",
+   "picture": "The graph with code for facts and money, and the model for plan and letter. Two things to do.",
    "lines": [
-    "Can the app write less for one wrong fee?",
-    "Yes, if you split the report into parts, by what each part reads.",
-    "Give each part a key, so that a good result stays.",
-    "Give each copy and each sum to code.",
-    "And measure where the faults are, before you promise that it saves money.",
-    "Now go to the task on the page: change one line of the prompt, and measure again."
+    "Now the whole picture. Code reads the data, copies the facts and does the sum.",
+    "The model makes the plan and writes the letter. The checker names each fault.",
+    "Only the failed part runs again, and the parts that read it.",
+    "Now it is your turn. Take one prompt in your project that asks for several things.",
+    "Which of them is only a copy or a sum? Take it out of the prompt today."
    ]
   }
- ],
- "fine": []
+ ]
 }

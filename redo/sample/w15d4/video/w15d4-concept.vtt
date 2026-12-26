@@ -1,295 +1,253 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.178
-Mia has an app that writes a report about a bill payment that came back.
+00:00:00.800 --> 00:00:04.812
+The bank sent a payment back. The customer asks your app: what must I pay now?
 
-00:00:04.878 --> 00:00:09.100
-The report has eleven fields, with the fees, the total and a letter.
+00:00:05.512 --> 00:00:10.481
+The app writes a report with eleven fields, and one of them is wrong: a fee.
 
-00:00:09.800 --> 00:00:13.084
-A checker reads each field, and it finds one wrong fee.
+00:00:11.181 --> 00:00:16.895
+So an AI model writes all eleven fields again, and then again. The customer waits.
 
-00:00:13.784 --> 00:00:15.665
-So the model writes the whole report again.
+00:00:17.595 --> 00:00:21.776
+For this report, it needs six calls. Most of the fields were right from the start.
 
-00:00:16.365 --> 00:00:19.847
-This loop is good: it solves twenty-nine of thirty-six runs.
+00:00:22.476 --> 00:00:27.591
+Why not repair only the wrong part? This idea is good, and it also has a trap.
 
-00:00:20.547 --> 00:00:23.113
-But it writes everything again, only for one number.
+00:00:28.291 --> 00:00:33.741
+In this video, you split such a task, repair only what failed, and take sums away from the model.
 
-00:00:23.813 --> 00:00:24.707
-Can it write less?
+00:00:35.940 --> 00:00:39.987
+Mia is the developer of this app. She looks at one case.
 
-00:00:26.907 --> 00:00:29.111
-Mia knows a better way from a restaurant.
+00:00:40.687 --> 00:00:45.377
+A checker in code compares the report with the rules of the bank, and it names each fault.
 
-00:00:29.811 --> 00:00:33.028
-The waiter listens to her, and he writes down her order.
+00:00:46.077 --> 00:00:50.581
+But then the model gets the whole conversation again, and it writes the whole report.
 
-00:00:33.728 --> 00:00:35.979
-The kitchen makes a steak and a salad.
+00:00:51.281 --> 00:00:56.815
+For this case, that is six calls and eight thousand tokens, the pieces of text that you pay for.
 
-00:00:36.679 --> 00:00:40.187
-The till adds up the bill, and nobody does the sum in his head.
+00:00:57.515 --> 00:01:03.092
+In twenty-nine of thirty-six test runs, no fault is left at the end. This is good, but expensive.
 
-00:00:40.887 --> 00:00:43.852
-Then the steak comes back, because it is not done.
+00:01:05.292 --> 00:01:10.683
+Mia knows a better way from a restaurant. The kitchen makes a steak and a salad for her.
 
-00:00:44.552 --> 00:00:48.732
-The kitchen makes only the steak again, and the salad stays on the table.
+00:01:11.383 --> 00:01:16.267
+The steak comes back, because it is not done. The kitchen makes only the steak again.
 
-00:00:50.932 --> 00:00:52.943
-Mia splits the report in the same way.
+00:01:16.967 --> 00:01:20.484
+The salad stays on the table. Nobody makes it a second time.
 
-00:00:53.643 --> 00:00:58.177
-First, code reads the data: the payment, the bill, the accounts and the rules.
+00:01:21.184 --> 00:01:26.991
+At the end, the till adds up the bill. Nobody asks the waiter to do this sum in his head.
 
-00:00:58.877 --> 00:01:03.135
-Then the model writes four parts, with one small prompt for each.
+00:01:29.191 --> 00:01:33.473
+The waiter is the model. It reads a message, and it writes a letter.
 
-00:01:03.835 --> 00:01:07.037
-The first part copies the facts, and the second one is the plan.
+00:01:34.173 --> 00:01:36.109
+The steak is the part that failed.
 
-00:01:07.737 --> 00:01:10.769
-The third part is the money: two fees and a total.
+00:01:36.809 --> 00:01:39.761
+The salad is a result that you saved on the disk.
 
-00:01:11.469 --> 00:01:13.403
-The fourth part is the letter to the customer.
+00:01:40.461 --> 00:01:45.390
+The till is code. A sum has one right answer, so nobody must guess it.
 
-00:01:15.603 --> 00:01:17.990
-Facts and plan need only the data.
+00:01:46.090 --> 00:01:51.886
+One thing is different. A cook sees if a dish is good. An app sees only what its checks test.
 
-00:01:18.690 --> 00:01:21.909
-The money needs the plan, because a late payment costs more.
+00:01:54.086 --> 00:02:00.411
+Mia cuts the report into four parts. Each part has a small prompt, with only the data it needs.
 
-00:01:22.609 --> 00:01:24.132
-The letter reads all three parts.
+00:02:01.111 --> 00:02:05.960
+The facts copy the payment and the bill. The plan decides what to do, and on which day.
 
-00:01:24.832 --> 00:01:26.436
-These arrows make a graph.
+00:02:06.660 --> 00:02:10.241
+The money needs the plan, because a late day costs a fee.
 
-00:01:27.136 --> 00:01:30.370
-The checker gives a list of faults, and each fault names one field.
+00:02:10.941 --> 00:02:14.653
+The letter to the customer reads all three. These arrows make a graph.
 
-00:01:31.070 --> 00:01:32.737
-So code knows which part failed.
+00:02:15.353 --> 00:02:19.752
+Each field belongs to one part. So a wrong field tells you which part failed.
 
-00:01:34.937 --> 00:01:37.850
-How does the graph know which part it must write again?
+00:02:21.952 --> 00:02:26.895
+How does the app know which part it must write again? Each part gets a key.
 
-00:01:38.550 --> 00:01:43.140
-Each part has a key, a short code that a program makes from its full prompt.
+00:02:27.595 --> 00:02:32.949
+The key is a short code, made from the full prompt of this part and the name of the model.
 
-00:01:43.840 --> 00:01:46.490
-The result of the part is saved under this key.
+00:02:33.649 --> 00:02:38.454
+The result is saved under this key. Before each call, the app looks for the key.
 
-00:01:47.190 --> 00:01:49.577
-Before each call, the graph looks for the key.
+00:02:39.154 --> 00:02:43.560
+The key is there? Then it takes the saved result, and no model runs.
 
-00:01:50.277 --> 00:01:54.726
-If the key is there, the graph takes the saved result, and the model does not run.
+00:02:44.260 --> 00:02:48.203
+The prompt changed? Then the key is new, and the part runs again.
 
-00:01:55.426 --> 00:01:59.604
-If the prompt changes, the key changes, and the part runs again.
+00:02:50.403 --> 00:02:56.368
+Now one round of a real case. The model writes all four parts, and the fee is wrong.
 
-00:02:01.804 --> 00:02:03.184
-Now look at one case.
+00:02:57.068 --> 00:03:01.611
+The fault belongs to the money. The app puts it into the prompt of this part.
 
-00:02:03.885 --> 00:02:08.955
-In the first round, the model writes all four parts, and two fields are wrong.
+00:03:02.311 --> 00:03:04.924
+So the money has a new key, and it runs again.
 
-00:02:09.655 --> 00:02:11.402
-Both of them are in the money part.
-
-00:02:12.102 --> 00:02:15.316
-The graph puts the fault into the prompt of that part.
-
-00:02:16.016 --> 00:02:18.709
-So the money gets a new key, and it runs again.
-
-00:02:19.409 --> 00:02:22.179
+00:03:05.624 --> 00:03:08.763
 The letter reads the money, so it runs again too.
 
-00:02:22.879 --> 00:02:25.684
-Facts and plan keep their keys, and they cost nothing.
+00:03:09.463 --> 00:03:12.793
+The facts and the plan keep their keys. They cost nothing.
 
-00:02:27.884 --> 00:02:31.875
-Back in the restaurant, the salad on the table is the saved result.
+00:03:14.993 --> 00:03:20.208
+A smaller prompt, less work: this must be better. Mia runs her thirty-six tests again.
 
-00:02:32.575 --> 00:02:34.610
-The steak is the part with the fault.
+00:03:20.908 --> 00:03:24.092
+The loop solved twenty-nine. The graph solves five.
 
-00:02:35.310 --> 00:02:39.882
-But if the waiter wrote down the wrong order, the kitchen makes all of it again.
+00:03:24.792 --> 00:03:29.760
+The checker stops each wrong report that its rules can see. But thirty-one customers get nothing.
 
-00:02:40.582 --> 00:02:42.477
-That is a fault in the plan.
+00:03:30.460 --> 00:03:34.813
+The model is the same, and the rules are the same. So what is wrong?
 
-00:02:43.177 --> 00:02:45.705
-The saved results also help after a crash.
+00:03:37.013 --> 00:03:42.285
+The money part is the reason. It has three numbers, and all of them must be right.
 
-00:02:46.405 --> 00:02:48.289
-The graph takes them, and it goes on.
+00:03:42.985 --> 00:03:47.343
+The payment, a fee for the return, and a fee for the late day make the total.
 
-00:02:50.489 --> 00:02:52.963
-Does the graph solve more cases than the loop?
+00:03:48.043 --> 00:03:54.158
+In one case, the model gets the total right. But the return fee is zero, and not twenty-five.
 
-00:02:53.663 --> 00:02:55.981
-The model is the same, and each prompt is smaller.
+00:03:54.858 --> 00:03:58.688
+In the next case, it repairs one fee, and it breaks the other one.
 
-00:02:56.681 --> 00:02:58.302
-Pause, and make a guess.
+00:03:59.388 --> 00:04:04.759
+A model writes the most probable text. So one number can be right, and the next one wrong.
 
-00:03:01.302 --> 00:03:03.536
-The loop solves twenty-nine of thirty-six runs.
+00:04:06.959 --> 00:04:11.775
+Is the prompt bad? Mia changes one line: the sentence that names the fault.
 
-00:03:04.436 --> 00:03:05.925
-The graph solves only five.
+00:04:12.475 --> 00:04:17.997
+One says: now zero, right twenty-five. The other one says: zero is wrong, right twenty-five.
 
-00:03:07.925 --> 00:03:11.982
-It sends no wrong report out, but thirty-one runs stop with an open fault.
+00:04:18.697 --> 00:04:22.233
+The first version solves five runs. The other one solves twenty-one.
 
-00:03:14.182 --> 00:03:15.736
-The reason is the money part.
+00:04:22.933 --> 00:04:26.785
+A few words move the result by sixteen runs. You cannot build on this.
 
-00:03:16.436 --> 00:03:18.795
-Its three numbers must be right at the same time.
+00:04:27.485 --> 00:04:30.872
+If a sum depends on the words of your prompt, the sum is in the wrong place.
 
-00:03:19.495 --> 00:03:22.553
-The payment is one hundred seven dollars and ten cents.
+00:04:33.072 --> 00:04:38.858
+Who can add three numbers? Code can. If the rule in it is right, the sum is right each time.
 
-00:03:23.253 --> 00:03:25.961
-The two fees are twenty-five and thirty dollars.
+00:04:39.558 --> 00:04:42.517
+Mia takes two of the four parts away from the model.
 
-00:03:26.661 --> 00:03:30.242
-So the total is one hundred sixty-two dollars and ten cents.
+00:04:43.217 --> 00:04:49.362
+The facts are only a copy. The money is two lines: is the day late, and what is the total?
 
-00:03:30.942 --> 00:03:34.792
-The model gets the total right, but it writes zero for the first fee.
+00:04:50.062 --> 00:04:53.963
+The plan and the letter stay with the model, because they need language.
 
-00:03:35.492 --> 00:03:38.427
-In other runs, it corrects one fee and breaks the other one.
+00:04:54.663 --> 00:05:00.818
+This is the split for each AI task. Words go to the model, and rules and sums go to code.
 
-00:03:40.627 --> 00:03:42.044
-Perhaps the prompt is bad.
+00:05:03.018 --> 00:05:06.674
+Now the graph solves twenty-nine of thirty-six again, as many as the loop.
 
-00:03:42.744 --> 00:03:45.786
-Mia changes one line, the line that names the fault.
+00:05:07.374 --> 00:05:09.833
+But it needs only about one fifth of the tokens.
 
-00:03:46.486 --> 00:03:48.317
-Both versions give the right number.
+00:05:10.533 --> 00:05:14.808
+And now the words of the fault line do not matter: both versions solve twenty-nine.
 
-00:03:49.017 --> 00:03:53.658
-With the first version, the graph solves twenty-one runs, and with the second one only five.
+00:05:15.508 --> 00:05:21.566
+Seven runs still stop. There the customer must add an account first, and the small plan misses it.
 
-00:03:55.658 --> 00:03:58.597
-A few other words move the result by sixteen runs.
+00:05:22.266 --> 00:05:26.383
+No repair helps there. The plan itself is too hard for this model.
 
-00:03:59.297 --> 00:04:01.746
-A sum must not depend on the words of a prompt.
+00:05:28.583 --> 00:05:34.674
+Was it the repair of only one part? Mia tests this too. She lets all model parts run again.
 
-00:04:03.946 --> 00:04:05.644
-Who can keep three numbers right?
+00:05:35.374 --> 00:05:40.640
+The result is nearly the same. In the solved runs, both ways use one hundred calls.
 
-00:04:06.344 --> 00:04:09.498
-In the restaurant, nobody asks the waiter to add up the bill.
+00:05:41.340 --> 00:05:46.756
+The reason is the place of the fault. With sums in code, it was in the plan, at the start.
 
-00:04:10.198 --> 00:04:12.887
-The till does it, and it is right each time.
+00:05:47.456 --> 00:05:51.850
+After a new plan, the money and the letter must run again in any case.
 
-00:04:13.587 --> 00:04:15.866
-In the app, the till is code.
+00:05:52.550 --> 00:05:57.401
+A fault at the end is cheap to repair. A fault at the start costs nearly everything.
 
-00:04:16.566 --> 00:04:18.448
-The waiter keeps the work with words.
+00:05:58.101 --> 00:06:02.688
+So the clever repair saved nearly nothing here. The small prompts and the code did it.
 
-00:04:19.148 --> 00:04:22.154
-That is the model, with the plan and the letter.
+00:06:04.888 --> 00:06:10.523
+Must you cut each AI task into parts? No. Each part is more code to look after.
 
-00:04:24.354 --> 00:04:27.621
-Code copies the facts, because a copy has one right answer.
+00:06:11.223 --> 00:06:16.521
+Does the model write one short answer? Then write it again. This is simple and cheap.
 
-00:04:28.321 --> 00:04:31.431
-Code also works out the money, with two short lines.
+00:06:17.221 --> 00:06:21.937
+Is it a long report, and the parts read different data? Then split it by what they read.
 
-00:04:32.131 --> 00:04:33.980
-The return costs twenty-five dollars.
+00:06:22.637 --> 00:06:27.920
+Does a run take many minutes? Then the saved parts on the disk also help after a crash.
 
-00:04:34.680 --> 00:04:38.415
-The late fee is thirty, if the pay date is after the due date.
+00:06:28.620 --> 00:06:33.002
+And in each case, take the copies and the sums out first. This helps the most.
 
-00:04:39.115 --> 00:04:40.762
-Then the code adds up the total.
+00:06:35.202 --> 00:06:37.931
+Four things to do, and four things to leave out.
 
-00:04:41.462 --> 00:04:44.843
-The model still reads the message, makes the plan and writes the letter.
+00:06:38.631 --> 00:06:43.946
+Do split a task by what each part reads. Then you know what must run again.
 
-00:04:47.043 --> 00:04:51.943
-Now the same graph solves twenty-nine of thirty-six runs, as many as the loop.
+00:06:44.646 --> 00:06:49.920
+Do put the full prompt and the model into the key. Else an old result comes back.
 
-00:04:52.643 --> 00:04:57.914
-It uses about one fifth of the tokens, the small pieces of text that a model reads and writes.
+00:06:50.620 --> 00:06:55.851
+Do give each copy and each sum to code. It costs nearly nothing, and you can test it.
 
-00:04:58.614 --> 00:05:01.496
-And the words of that one line do not matter any more.
+00:06:56.551 --> 00:06:59.742
+Do look where your runs fail, before you build a repair.
 
-00:05:02.196 --> 00:05:03.950
-Seven runs still stop.
+00:07:00.442 --> 00:07:05.203
+Do not change words in the prompt until a sum is right. The next change breaks it.
 
-00:05:04.650 --> 00:05:09.037
-In most of them, the customer must add an account first, and the small model does not see it.
+00:07:05.903 --> 00:07:10.155
+Do not send only the fault back. The model also needs its last version.
 
-00:05:11.237 --> 00:05:12.692
-The graph is cheap now.
+00:07:10.855 --> 00:07:14.945
+Do not repair without an end. Stop when the number of faults does not fall.
 
-00:05:13.392 --> 00:05:16.279
-But did the repair of only one part make it cheap?
+00:07:15.645 --> 00:07:19.975
+Do not believe that a clever repair saves money. Measure it with and without.
 
-00:05:16.979 --> 00:05:20.835
-Mia tests it: in each repair, all the parts of the model run again.
+00:07:22.175 --> 00:07:27.695
+Now the whole picture. Code reads the data, copies the facts and does the sum.
 
-00:05:21.535 --> 00:05:23.725
-It solves the same number of runs.
+00:07:28.395 --> 00:07:32.906
+The model makes the plan and writes the letter. The checker names each fault.
 
-00:05:24.425 --> 00:05:28.382
-In the runs that both ways solved, both used exactly one hundred calls.
+00:07:33.606 --> 00:07:37.052
+Only the failed part runs again, and the parts that read it.
 
-00:05:29.082 --> 00:05:31.633
-So the small prompts and the code made it cheap.
+00:07:37.752 --> 00:07:42.353
+Now it is your turn. Take one prompt in your project that asks for several things.
 
-00:05:33.833 --> 00:05:35.918
-Why did the repair save nothing?
-
-00:05:36.618 --> 00:05:38.916
-When a part failed, it was the plan.
-
-00:05:39.616 --> 00:05:43.986
-The plan is at the start, so the money and the letter must run again anyway.
-
-00:05:44.686 --> 00:05:46.233
-A fault near the end is different.
-
-00:05:46.933 --> 00:05:50.780
-If only the letter is wrong, one call repairs it, and not four.
-
-00:05:51.480 --> 00:05:55.356
-So look where your runs fail, before you build a repair for one part.
-
-00:05:57.556 --> 00:06:00.083
-Can the app write less for one wrong fee?
-
-00:06:00.783 --> 00:06:04.578
-Yes, if you split the report into parts, by what each part reads.
-
-00:06:05.278 --> 00:06:08.555
-Give each part a key, so that a good result stays.
-
-00:06:09.255 --> 00:06:11.646
-Give each copy and each sum to code.
-
-00:06:12.346 --> 00:06:16.028
-And measure where the faults are, before you promise that it saves money.
-
-00:06:16.728 --> 00:06:21.084
-Now go to the task on the page: change one line of the prompt, and measure again.
+00:07:43.053 --> 00:07:46.975
+Which of them is only a copy or a sum? Take it out of the prompt today.

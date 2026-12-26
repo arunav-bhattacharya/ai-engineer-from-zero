@@ -2,7 +2,7 @@
  "id": "w15d4",
  "title": "Repair only the failed branch",
  "minutes": 55,
- "lead": "Mia's repair loop solves 29 of 36 long cases. But for one wrong fee, it writes the whole report again. She splits the report into four parts, and the number of solved cases falls to 5.",
+ "lead": "The app of Mia writes a report about a returned payment, and one fee is wrong. So the model writes all 11 fields again, for 8,000 tokens. Mia cuts the report into small parts, so that only the wrong part runs again. Then almost nothing works.",
  "goal": "By the end you can split a report into parts, run only the failed part again, and choose which parts code must write.",
  "guess": {
   "q": "The loop solved 29 of 36 runs. Now the same small model writes the report in four parts, with one small prompt for each part. How many runs does it solve?",
@@ -35,9 +35,25 @@
  ],
  "sections": [
   {
-   "h": "Four parts, one graph",
-   "q": "The loop writes the full report again for one wrong fee. Can it write less?",
-   "body": "Split the report into parts, and give each part only the data that it needs. Then a wrong fee is a problem of one part.\n\nRemember the case C-02. The payment PAY-302 came back, and the salary of the customer arrives on 12 January. The repair loop of w15d3 solved it with 6 calls and 8,000 tokens. Each repair sent the whole conversation and wrote all 11 fields again.\n\nFirst, code reads the data: the payment, the bill, the accounts and the policy. The order of these reads is known, so no model has to choose it. Then four parts follow, in `longcase/parts.py`:\n\n| Part | It reads | It writes |\n|---|---|---|\n| facts | The payment and the bill | IDs, return code, amount |\n| plan | The message, the payment, the accounts, one policy text | Action, account, pay date |\n| money | The amount, the due date, the plan, both policy texts | Two fees and the total |\n| letter | The message, and the three other parts | The letter |\n\nThe column \"It reads\" makes the graph. `facts` and `plan` need only the data. `money` waits for `plan`. `letter` waits for all three.\n\nThe checker stays the same. It gives a list of defects, and each defect names one field. So code knows which part failed.",
+   "h": "One wrong fee, and all of it again",
+   "q": "What does it cost to repair one wrong field?",
+   "body": "In the loop of w15d3, the repair of one field costs the whole report. Take the case C-02. The payment PAY-302 came back, and the salary of the customer arrives on 12 January. The loop solved the case, but it needed 6 calls and 8,000 tokens. Each repair sent the full conversation and wrote all 11 fields again.\n\nThe loop is not bad. This is what it did in all tests:\n\n| Measure | The loop of w15d3 |\n|---|---|\n| Runs | 36: 12 cases, three times each |\n| Solved | 29. \"Solved\" means that the checker finds no fault |\n| Tokens | 300,693 |\n\nThe checker is code. It compares each field with the rules, and each defect names one field. This is one of its rules, R6:\n\n```python\nmust(\"R6\", \"return_fee_usd\", report[\"return_fee_usd\"] == (0 if dispute else 25),\n     \"0 for a dispute, 25 for each other action\")\n```\n\nIt can find only what its rules describe. So the app knows exactly what is wrong. It just does not use this knowledge.",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.97",
+   "next": "How do you cut a report into parts?"
+  },
+  {
+   "h": "Four parts, and who reads whom",
+   "q": "How do you cut a report into parts?",
+   "body": "You cut a report by what each part must read. First, code reads the data: the payment, the bill, the accounts and the policy. This order never changes, so no model has to choose it. Then four parts follow, in `longcase/parts.py`:\n\n| Part | It reads | It writes |\n|---|---|---|\n| facts | The payment and the bill | IDs, return code, amount |\n| plan | The message, the payment, the accounts, one policy text | Action, account, pay date |\n| money | The amount, the due date, the plan, both policy texts | Two fees and the total |\n| letter | The message, and the three other parts | The letter |\n\nThe second column makes the graph. `facts` and `plan` need only the data. `money` waits for `plan`, because a late pay date costs a fee. `letter` waits for all three.\n\nThe parts get only the data that they need. This makes the prompts small, and it also decides what must run again: a part runs again when something that it reads has changed.",
+   "steps": [
+    3,
+    5
+   ],
+   "still": "5.97",
    "try": {
     "title": "Run one case through the graph",
     "minutes": 4,
@@ -48,23 +64,23 @@
     ],
     "expect": "`round 0: wrote facts, plan, money, letter. 2 open`. Our run ended with `exhausted, stuck: no drop for 2 rounds` after 8 calls. Your run can differ: this setup solved C-02 in 1 of 3 runs."
    },
-   "next": "How does the graph know which part it must write again?",
-   "refs": [],
-   "steps": [
-    1,
-    4
-   ],
-   "still": "2.9"
+   "next": "How does the app know what has changed?"
   },
   {
    "h": "A key for each part",
-   "q": "How does the graph know which part it must write again?",
-   "body": "Each part has a key: a hash of its full prompt, with the name of the model and of the part. The saved results stand under these keys. A key that is already there costs no call.\n\nOne round of the graph does this:\n\n1. Take the parts in order, and make the prompt of each part.\n2. If its key is saved, take the saved result. If not, call the model and save the result.\n3. Check the full report.\n4. For a defect, find the part that owns the field. Put the defect and the last version of that part into its next prompt.\n\nStep 4 gives the failed part a new prompt, so it gets a new key and runs again. If its result changes, each part that reads it gets a new key too. All other parts keep theirs. This is the idea of w09d16, now in a real report.\n\n```text\nround 0: wrote facts, plan, money, letter. 2 open  R6:return_fee_usd  R7:total_usd\nround 1: wrote money, letter. 1 open  R6:return_fee_usd\nround 2: wrote money. 1 open  R6:return_fee_usd\nround 3: wrote nothing. 1 open  R6:return_fee_usd\n```\n\nRound 3 wrote nothing. The model gave the same wrong numbers as before, so the prompt did not change, and the key was already saved.\n\nThe saved results are also the state of the run. After a crash, the graph takes them and goes on. It needs no extra code for that.",
+   "q": "How does the app know what has changed?",
+   "body": "The app makes a key for each part: a hash of the model name, the part and its full prompt. The result is saved under this key.\n\n| Prompt of `money` | Key (example) | What happens |\n|---|---|---|\n| amount, due date, plan | `4be1...` | New key: one call, and the result is saved |\n| The same text again | `4be1...` | Saved: no call |\n| The same text, and \"return_fee_usd now: 0. Right: 25\" | `c19e...` | New key: one call |\n\nOne round of the graph does this:\n\n1. Take the parts in order, and make the prompt of each one.\n2. If its key is saved, take the result. If not, call the model and save the result.\n3. Check the full report.\n4. For each defect, find the part that owns the field. Put the defect and the last version of this part into its next prompt.\n\nStep 4 changes one prompt, so one part gets a new key. If its result changes, the parts that read it get new keys too. This is the idea of w09d16. This is a real run of C-02:\n\n```text\nround 0: wrote facts, plan, money, letter. 2 open  R6:return_fee_usd  R7:total_usd\nround 1: wrote money, letter. 1 open  R6:return_fee_usd\nround 2: wrote money. 1 open  R6:return_fee_usd\nround 3: wrote nothing. 1 open  R6:return_fee_usd\n```\n\nIn round 2, the numbers did not change, so the letter stayed. In round 3, the prompt was the same as before, so its key was saved already, and nothing ran. The graph stops after two rounds with no fewer defects, so it stopped here.\n\nThe saved results are also the state of the run. After a crash, the graph takes them and goes on.",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.97",
    "fig": {
     "id": "rounds",
     "title": "After round 0, only money and its reader run again",
     "lead": "Case C-02, with four parts by the model. The output is above.",
-    "caption": "The accent is a part that the model wrote in that round. In round 2 the numbers of money did not change, so the letter stayed."
+    "caption": "The accent is a part that the model wrote in that round. In round 2 the numbers of money did not change, so the letter stayed.",
+    "why": "The film shows one round. The figure shows all rounds of this run, and which part ran in each."
    },
    "try": {
     "title": "Test the graph with a fake model",
@@ -75,18 +91,17 @@
     ],
     "expect": "`55 passed`. The tests need no Ollama and no network. The fake model writes a wrong letter one time, and the repair costs 1 call, not 4."
    },
-   "next": "Does the graph solve more cases than the loop?",
-   "refs": [],
-   "steps": [
-    5,
-    7
-   ],
-   "still": "6.9"
+   "next": "The graph works. Does it solve more cases?"
   },
   {
-   "h": "The sums go wrong",
-   "q": "Does the graph solve more cases than the loop?",
-   "body": "The graph with four model parts solves far fewer cases: 5 of 36, against 29 for the loop. It lets no wrong report out by our rules, but 31 runs stop as stuck.\n\nThe money part is the reason. It has three numbers, and they must be right at the same time. For C-02 the right numbers are 107.10 + 25 + 30 = 162.10. The model wrote this:\n\n| Field | Right | In the last round |\n|---|---|---|\n| Fee for the return | 25 | 0 |\n| Late fee | 30 | 30 |\n| Total | 162.10 | 162.10 |\n\nThe total is right, and one fee is wrong. In other runs the model corrects one fee and breaks the other one. Then the loop sees that an old fault came back, and it stops.\n\n**A sum by the model hangs on your words.** We changed one line of the prompt, the line that names a defect:\n\n- \"`{field}`: `{now}` is wrong. Right: ...\" solved 21 of 36.\n- \"`{field}` now: `{now}`. Right: ...\" solved 5 of 36.\n\nBoth lines give the right number. A few other words moved the result by 16 runs. We kept the second line, because the first one makes no sense for a letter.\n\n[A study of prompt formats](https://arxiv.org/abs/2310.11324) saw the same kind of effect on other models. Small changes of format moved the accuracy by up to 76 points. It advises you to report a range over several formats, not one number.",
+   "h": "Then the sums go wrong",
+   "q": "The graph works. Does it solve more cases?",
+   "body": "The graph solves far fewer: 5 of 36, and the loop solves 29. No wrong report goes out by our rules, but 31 runs stop with a fault.\n\nLook at the money part. All its numbers must be right at the same time. For C-02, this is 107.10 + 25 + 30 = 162.10. At first, the total was wrong too. In the last round, only one fee was left:\n\n| Field | Right | The model wrote |\n|---|---|---|\n| Fee for the return | 25 | 0 |\n| Late fee | 30 | 30 |\n| Total | 162.10 | 162.10 |\n\nIn other cases, the model corrects one fee and breaks the other one. There an old defect comes back, and this is the second reason to stop.\n\nThen we changed one line of the prompt, the line that names a defect:\n\n| The line | Solved, of 36 |\n|---|---|\n| \"`{field}` now: `{now}`. Right: ...\" | 5 |\n| \"`{field}`: `{now}` is wrong. Right: ...\" | 21 |\n\nBoth lines give the right number, and a few other words move the result by 16 runs. We kept the first line, because the second one makes no sense for a letter. [A study of prompt formats](https://arxiv.org/abs/2310.11324) saw such jumps on other models too, up to 76 points of accuracy.",
+   "steps": [
+    8,
+    10
+   ],
+   "still": "10.97",
    "refs": [
     {
      "title": "Sensitivity to prompt formatting (arXiv 2310.11324)",
@@ -98,19 +113,20 @@
     "id": "wording",
     "title": "The words of one line matter only when the model does the sum",
     "lead": "Runs solved, of 36, `qwen3.5:4b`. The same line in two wordings.",
-    "caption": "With the sums in code, both wordings give the same number."
+    "caption": "With the sums in code, both wordings give the same number.",
+    "why": "The film shows the two lines with the model. The figure adds the same test with the sums in code, where the words do not matter."
    },
-   "next": "The model cannot keep three numbers right. Who can?",
-   "steps": [
-    8,
-    10
-   ],
-   "still": "9.9"
+   "next": "The model cannot keep three numbers right. Who can?"
   },
   {
    "h": "Give the sums to code",
    "q": "The model cannot keep three numbers right. Who can?",
-   "body": "Code can. A copy and a sum have one right answer, so they need no model. The function `in_code()` in `longcase/parts.py` writes two of the four parts:\n\n- facts: copy the IDs, the return code and the amount from the data.\n- money: 25 for the return, 30 if the pay date is after the due date, and the total. A dispute costs 0.\n\nThe model keeps the two parts with language in them. It reads the message to make the plan, and it writes the letter.\n\n| Setup, 36 runs | Solved | Stopped | Calls | Tokens |\n|---|---|---|---|---|\n| The model writes all four parts | 5 | 31 | 295 | 124,902 |\n| Code writes facts and money | 29 | 7 | 143 | 59,368 |\n\nThe graph now solves as many runs as the loop, for about one fifth of its 300,693 tokens. We measured on a busy computer, so count the tokens and not the seconds.\n\n[PAL](https://arxiv.org/abs/2211.10435) uses the same split in another way. There the model writes a small program, and Python does the arithmetic. Here you know the sum before the run, so you write the program yourself.\n\nSeven runs still stop: C-07 and C-08 in 6 of 6 runs, and C-12 one time. In C-07 and C-08 the customer must add an account first. The small model proposes a new payment or a dispute there.",
+   "body": "Code can keep them right, because a copy and a sum have one right answer. The function `in_code()` writes two of the four parts:\n\n```python\nlate = 30 if plan[\"pay_date\"] and plan[\"pay_date\"] > bill[\"due_date\"] else 0\nreturn {\"return_fee_usd\": 25, \"late_fee_usd\": late,\n        \"total_usd\": round(pay[\"amount_usd\"] + 25 + late, 2)}\n```\n\nThe model keeps the two parts with language: it reads the message for the plan, and it writes the letter.\n\n| Setup, 36 runs | Solved | Tokens |\n|---|---|---|\n| The loop | 29 | 300,693 |\n| The graph, all parts by the model | 5 | 124,902 |\n| The graph, facts and money in code | 29 | 59,368 |\n\nSo the graph solves as many runs as the loop, for about one fifth of the tokens. We measured on a busy computer, so we count tokens, and not seconds.\n\nIn these numbers is one more call for each run: a small question to the model, which reads the wish of the customer from the message.\n\nCode is right only if its rule is right. If the bank changes the fee, somebody must change this number. So write a test for it, and take the fee from the policy data as soon as you can.\n\n[PAL](https://arxiv.org/abs/2211.10435) uses the same split in another way: the model writes a small program, and Python does the arithmetic. Here you know the sum before the run, so you write it yourself.\n\nSeven runs still stop. In six of them, the customer must add an account first, and the small model proposes something else. The words are fine there, and the decision is wrong. Only a better plan or a larger model helps.",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "PAL: program-aided language models (arXiv 2211.10435)",
@@ -122,7 +138,8 @@
     "id": "price",
     "title": "One solved case costs a fifth of the tokens of the loop",
     "lead": "Tokens of all 36 runs, divided by the solved runs.",
-    "caption": "The failed runs are in each number. The model is the same in all three setups."
+    "caption": "The failed runs are in each number. The model is the same in all three setups.",
+    "why": "The film shows the tokens of all runs. The figure shows the price of one solved case, with the failed runs inside."
    },
    "try": {
     "title": "Let code do the sums",
@@ -133,22 +150,23 @@
     ],
     "expect": "`round 0: wrote plan, letter. 0 open`, then `end: accepted, all rules pass. 3 calls, 1,126 tokens`. One of the 3 calls is the question about the customer. If your run stops at `R8:letter`, the letter does not use the word \"approve\", which a rule asks for. We saw that too: run it again."
    },
-   "next": "The graph is cheap now. Did the partial rerun make it cheap?",
-   "steps": [
-    11,
-    13
-   ],
-   "still": "11.9"
+   "next": "The graph is cheap now. Did the partial repair make it cheap?"
   },
   {
-   "h": "What the rerun saves",
-   "q": "The graph is cheap now. Did the partial rerun make it cheap?",
-   "body": "The partial rerun saved nothing that we can measure on solved cases. The small prompts and the two parts in code made the graph cheap.\n\nWe tested it. With `--all-parts`, each repair throws away all saved results and writes every model part again:\n\n| Setup, 36 runs | Solved | Calls | Tokens |\n|---|---|---|---|\n| Only the failed branch | 29 | 143 | 59,368 |\n| All model parts again | 29 | 157 | 66,016 |\n\nNow take only the 26 runs that called the model and were solved in both setups. Both used exactly 100 calls there: 40,069 and 40,118 tokens. The small difference in the table comes from runs that stopped.\n\nWhy? When a part failed, it was the plan. The plan is the start of the graph, so the money and the letter must run after it anyway. A repair near the start saves nothing. A repair near the end saves much, and the tests with the fake model show it.\n\nSo look at where your runs fail before you build a partial rerun. We keep it here, because the keys also give us the resume after a crash.\n\nOne limit: the parts run one after the other. `facts` and `plan` do not need each other, so they can run at the same time. We did not measure that.",
+   "h": "What really saved the money",
+   "q": "The graph is cheap now. Did the partial repair make it cheap?",
+   "body": "The partial repair saved nearly nothing in our runs. We tested it: with `--all-parts`, each repair writes all model parts again.\n\n| Setup, 36 runs | Solved | Calls and tokens |\n|---|---|---|\n| Only the failed branch | 29 | 143 calls, 59,368 tokens |\n| All model parts again | 29 | 157 calls, 66,016 tokens |\n\nThe small difference comes from runs that stopped. Of the 29 solved runs, 26 needed the model and were solved in both setups. For these 26, both used exactly 100 calls.\n\nWhy? With the sums in code, the money part made no faults any more. The faults that were left were in the plan, and all other parts depend on it:\n\n| Fault in | Runs again, of 4 parts |\n|---|---|\n| plan | plan, money, letter |\n| money | money, letter |\n| letter | letter |\n\nSo the small prompts and the two parts in code saved the money. The keys are still useful: they give you the restart after a crash, and they help as soon as a fault is near the end.\n\n**Look where your runs fail, before you build a clever repair.**",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.97",
    "fig": {
     "id": "where",
     "title": "The saving depends on the place of the fault",
     "lead": "Model calls for one repair, of the 4 parts. Fake model of the tests.",
-    "caption": "In our real runs, the fault was in the plan, near the start of the graph."
+    "caption": "In our real runs, the fault was in the plan, near the start of the graph.",
+    "why": "The film shows two places of the fault. The figure gives the number of calls for all of them, from the tests with the fake model."
    },
    "try": {
     "title": "Look for the saving yourself",
@@ -160,16 +178,21 @@
     ],
     "expect": "In our run of the first command, round 1 wrote `plan, letter`, because the pay date was wrong. These are all the model parts, so the second command has nothing more to write."
    },
-   "next": "The graph is cheap when all goes well. In w15d5, Mia breaks it on purpose: a slow tool, a crash, an old policy text.",
-   "refs": [],
+   "next": "Must you cut each task into parts?"
+  },
+  {
+   "h": "When a split is worth it",
+   "q": "Must you cut each task into parts?",
+   "body": "Do not cut each task. Each part is more code, one more prompt and one more test:\n\n| Your task | What you do |\n|---|---|\n| One short answer | Write it again as a whole |\n| A long report, and its parts read different data | Split it by what each part reads |\n| A run of many minutes, or with paid calls | Save each part, so that a crash costs little |\n| Any task with copies and sums in it | Take them out first, also without a split |\n\nTwo rules for the repair itself:\n\n- Send the last version of the part together with the defects. Our first graph sent only the defects, and C-01 stopped in 3 of 3 runs.\n- Give the repair an end. The graph stops after two rounds with no fewer defects, or when an old defect comes back.\n\nOne limit of our graph: `facts` and `plan` do not need each other, so they could run at the same time. We did not measure this.\n\nIn your own project, take one prompt that asks for several things. Mark each copy and each sum in it, and move them to code.",
    "steps": [
     14,
     16
    ],
-   "still": "15.9"
+   "still": "16.97",
+   "next": "The graph works when each service works. What happens when the bank does not answer? In w15d5, you break it on purpose."
   }
  ],
- "analogy": "The graph is like the work in a restaurant. The waiter, the kitchen and the till each do one part of your evening.\n\n- The waiter listens to you and chooses the words. That is the model, with the plan and the letter.\n- The till adds up the bill. Nobody asks the waiter to do the sum in their head. That is code, with the money part.\n- Your steak comes back because it is not done. The kitchen makes only the steak again, and the salad stays on the table. That is the saved result under its key.\n- If the waiter wrote down the wrong table, all of it must be done again. That is a fault in the plan.\n\nThe picture fails at one point. A cook sees that a dish is the same as before. The graph sees only that the text of the prompt is the same.",
+ "analogy": "Mia sits in a restaurant:\n\n- The waiter listens to her and chooses the words. He is the model, with the plan and the letter.\n- Her steak comes back, because it is not done. This is the part that failed, and the kitchen makes only this again.\n- The salad stays on the table. This is a saved result.\n- The till adds up the bill. This is code, with the money.\n\nThe analogy fails at one point. A cook sees if a dish is good. The app sees only what its checks look for.",
  "worked": {
   "title": "The case C-02, before and after code does the sums",
   "steps": [
@@ -216,7 +239,7 @@
   }
  ],
  "kotlin": "In Kotlin, a sealed type makes the split visible. A part is written by code or by the model, and the compiler checks that you handle both:\n\n```kotlin\nsealed interface Part { val name: String }\ndata class ByCode(override val name: String, val write: (Data) -> Fields) : Part\ndata class ByModel(override val name: String, val prompt: (Data) -> String) : Part\n\nfun run(part: Part, data: Data, saved: MutableMap<String, Fields>): Fields = when (part) {\n    is ByCode -> part.write(data)\n    is ByModel -> {\n        val prompt = part.prompt(data)\n        saved.getOrPut(sha256(\"$MODEL ${part.name} $prompt\")) { ask(prompt) }\n    }\n}\n```\n\n`getOrPut` is the full idea of the key: call the model only when the key is new. We did not run this code.",
- "mistake": "The usual mistake: a team sees wrong sums, and it changes the prompt until the sums pass.\n\n- Our good wording gave 21 of 36, and a small change gave 5 of 36. That is luck, and the next change of the prompt ends it.\n- Give each sum and each copy to code. Then both wordings gave 29 of 36.\n- When a part must run again, send its last version together with the defects. Our first graph sent only the defects, and C-01 stopped in 3 of 3 runs.",
+ "mistake": "The usual mistake: a team sees wrong sums, and it changes the prompt until the sums pass.\n\n- One wording gave 5 of 36, and another one gave 21 of 36. That is luck, and the next change of the prompt ends it.\n- Give each sum and each copy to code. Then both wordings gave 29 of 36.\n- When a part must run again, send its last version together with the defects. Our first graph sent only the defects, and C-01 stopped in 3 of 3 runs.",
  "tie_in": "You do not ask a customer to add up an invoice, and you do not build text with a sum function. The graph makes the same choice for each part: words go to the model, and numbers go to code.",
  "task": {
   "title": "Change one line and measure again",
@@ -316,61 +339,83 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How to split a report by what each part reads",
-   "How a key finds the parts that must run again",
-   "Why four small prompts solved fewer cases",
-   "Which parts code must write",
-   "When a partial rerun saves tokens"
+   "What one repair costs",
+   "How you cut a report into parts",
+   "How a key decides what runs again",
+   "Why the model fails at a sum",
+   "What code takes over",
+   "What really saved the money",
+   "When a split is worth it"
   ],
   "steps": [
    {
-    "t": "Four parts, one graph",
+    "t": "One wrong fee, and all of it again",
     "sec": 0,
-    "b": "Mia's repair loop writes the full report again for one wrong fee. So she splits the report into four parts: facts, plan, money and letter. Each part reads only the data that it needs.",
+    "b": "The checker finds one red field. Everything goes back to the start. Eleven fields come out again, and ten of them look like before.",
+    "c": [
+     "warn",
+     "The trap",
+     "You pay for the fields that were right."
+    ]
+   },
+   {
+    "t": "Four parts, and who reads whom",
+    "sec": 1,
+    "b": "Code puts the data on the table. Each part takes only what it reads. The arrows show who waits for whom.",
     "c": [
      "insight",
      "Key idea",
-     "What a part reads makes the graph. The letter reads all the others."
+     "What a part reads decides when it runs again."
     ]
    },
    {
     "t": "A key for each part",
-    "sec": 1,
-    "b": "The checker finds a wrong fee, and the fee belongs to the money part. Only the money and the letter get a new key, so only they run again. The facts and the plan keep their saved results.",
+    "sec": 2,
+    "b": "Each part carries a key. A fault changes one key, and one door opens. The other results wait in the store.",
     "c": [
-     "tip",
-     "Remember",
-     "The key is a hash of the prompt. The same prompt costs no new call."
+     "next",
+     "Rule",
+     "Same prompt, same key, no call."
     ]
    },
    {
-    "t": "The sums go wrong",
-    "sec": 2,
-    "b": "Now the model writes all four parts, and it breaks the sums. It corrects one fee, and then the other fee is wrong. Only 5 of 36 runs are solved. The loop solved 29.",
+    "t": "Then the sums go wrong",
+    "sec": 3,
+    "b": "The money part writes three numbers. One gets better, and another one breaks. The graph gives up, and the customer waits.",
     "c": [
      "warn",
-     "The trap",
-     "A sum by the model hangs on the words of your prompt."
+     "Watch for",
+     "A few words in the prompt move the sum."
     ]
    },
    {
     "t": "Give the sums to code",
-    "sec": 3,
-    "b": "Mia gives the facts and the money to code. The model keeps the plan and the letter, because they need words. Now 29 of 36 runs are solved, for a fifth of the tokens.",
-    "c": [
-     "insight",
-     "Key idea",
-     "A copy and a sum have one right answer. Code gives it each time."
-    ]
-   },
-   {
-    "t": "What the rerun saves",
     "sec": 4,
-    "b": "In the real runs, the plan was the part that failed. The plan stands at the start, so the parts after it run again anyway. The small prompts and the code saved the tokens, not the partial rerun.",
+    "b": "The facts and the money go to a small program. For words, the model is still there. Twenty-nine runs reach the end again.",
     "c": [
      "next",
      "Rule",
-     "Look at where your runs fail before you build a partial rerun."
+     "Words to the model, sums to code."
+    ]
+   },
+   {
+    "t": "What really saved the money",
+    "sec": 5,
+    "b": "A fault in the plan pulls the others with it. A fault in the letter stays alone. In our runs, the plan failed.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The place of the fault decides the price."
+    ]
+   },
+   {
+    "t": "When a split is worth it",
+    "sec": 6,
+    "b": "A short answer goes out as a whole. A long one goes into four boxes. The sums leave the prompt first.",
+    "c": [
+     "tip",
+     "Tip",
+     "Take the sums out, also without a split."
     ]
    }
   ]

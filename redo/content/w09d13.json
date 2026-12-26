@@ -2,17 +2,17 @@
  "id": "w09d13",
  "title": "Do instructions and skills help a coding agent?",
  "minutes": 45,
- "goal": "By the end, you can test whether an instructions file or a skill helps a coding agent, and report the result without a false claim.",
+ "goal": "By the end, you can test which of two files helps a coding agent, with a free local model, and report the result without a false claim.",
  "guess": {
-  "q": "A team adds an AGENTS.md file and a money skill to its repo. The agent's success goes from 16 of 18 tasks to 18 of 18. What can the team claim?",
+  "q": "A team adds an `AGENTS.md` file and a money skill to its repo. After that, the agent solves 13 of 18 tasks, and before it solved 5 of 18. What can the team claim?",
   "options": [
-   "At most that the two together helped, not which one",
+   "At most that the two together helped",
    "The skill helped, because the tasks are about money",
-   "The instructions helped, because they load first",
-   "Nothing, because 18 tasks are always too few to count"
+   "The house rules helped, because they load first",
+   "Nothing, because 18 tasks are always too few"
   ],
   "answer": 0,
-  "why": "With two conditions, the only comparison is \"both files\" against \"none\". Even that claim is weak, because the ranges of the two rates overlap. To say which file helped, you need the conditions with each file alone as well."
+  "why": "The team compared \"both files\" with \"no file\". This says nothing about one file alone. You need the settings with each file alone too. In our test, one of the two files made no clear difference."
  },
  "terms": [
   {
@@ -24,27 +24,32 @@
    "plain": "A folder with a `SKILL.md` file that a tool loads when the task needs it: steps and facts for one kind of job."
   },
   {
-   "term": "Condition",
-   "plain": "One setup of the experiment, such as \"skill only\". Each trial runs under exactly one condition."
+   "term": "Setting",
+   "plain": "One setup of the test, such as \"skill only\". The code calls it `condition`."
   },
   {
    "term": "Repeat",
-   "plain": "The same task under the same condition, run again. Agents vary from run to run, so one run proves little."
+   "plain": "The same task in the same setting, run again, because an agent can give another answer each time."
   },
   {
-   "term": "Manifest",
-   "plain": "The record of what each trial loaded: the tool, its version and a hash of each instruction file."
+   "term": "Record",
+   "plain": "One line for each trial: the task, the setting, the model, a hash of each loaded file, and the result."
   },
   {
    "term": "Confidence interval",
-   "plain": "A range that shows how sure a rate is. 18 of 18 on 18 trials still fits a true rate of about 82%."
+   "plain": "A range around a rate that shows how sure it is. For 5 of 18, it goes from 12% to 51%."
   }
  ],
  "sections": [
   {
-   "h": "One good afternoon",
-   "q": "The agent fixed every task after two changes. Which change helped?",
-   "body": "One good afternoon cannot name the change that helped. Victor adds two files to the repo of the coding agent from w09d12. One is `AGENTS.md`, with the house rules. The other is a skill for money: integer cents, Decimal rates, round half up. The next afternoon, the agent fixes every task. Victor writes in the chat: \"The skill works.\"\n\nHis claim has three holes:\n\n- The agent varies from run to run, and he saw one run.\n- Two files changed, not one.\n- Nobody wrote down which version of the tool ran, or which files it loaded.\n\nA small, fair experiment closes them. It uses the six fixture tasks and the guarded harness of w09d12, four conditions and three repeats: 72 trials.\n\nThe lab runs in recorded mode first. A behaviour model picks one recorded run per trial, with odds that are illustrative, not measured. So the method is real, and the numbers are a rehearsal.",
+   "h": "The wrong file gets the praise",
+   "q": "The agent solved every task after two changes. Which change helped?",
+   "next": "How do you find out which file did the work?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.97",
    "refs": [
     {
      "title": "AGENTS.md: a simple, open format for guiding coding agents",
@@ -57,108 +62,121 @@
      "kind": "docs"
     }
    ],
-   "try": {
-    "title": "Count the trials",
-    "minutes": 2,
-    "steps": [
-     "Add `coder/experiment.py` and `tests/test_experiment.py` from the Code section.",
-     "Run `uv run pytest -q tests/test_experiment.py -k design`."
-    ],
-    "expect": "`1 passed`. The plan has 72 trials, and no two are the same: 6 tasks, 3 repeats, 4 conditions."
-   },
-   "next": "How do you find out which file did the work?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "5.9"
+   "body": "One good day cannot tell you. Look at what the two files of our test really say, and guess which one helps:\n\n| `AGENTS.md`, the house rules | `skills/money/SKILL.md`, the skill |\n|---|---|\n| Change only the file that you see | Amounts are integer cents |\n| Keep the names of the functions | Use Decimal for a rate, and round half up to the cent |\n| Add no new packages | When you split an amount, the first parts get the extra cents |\n| Write short and simple code | A valid amount is 1 cent to 1,000,000 cents, both included |\n| | Show an amount like this: $1,234.56 |\n\nThe left file says how to work. The right file has facts that the agent cannot know, because they are decisions of this company.\n\nThe two kinds of files also load in different ways. Tools that support [AGENTS.md](https://agents.md/) read it for each task. For a [skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview), the agent first sees only its name and its description, and it reads the rest when the task fits. So write the description with care, or a good skill never loads."
   },
   {
-   "h": "Four conditions, not two",
+   "h": "Two switches, four settings",
    "q": "How do you find out which file did the work?",
-   "body": "Test each file alone, and also none and both. The experiment has two switches: the instructions file on or off, and the skill on or off. Four conditions cover every mix:\n\n| Condition | What the agent gets |\n|---|---|\n| `none` | The fixture folder as it is |\n| `instructions` | Plus `AGENTS.md` |\n| `skill` | Plus `skills/money/SKILL.md` |\n| `both` | Plus both files |\n\nThis is a two by two [factorial design](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm). It answers three questions at once:\n\n1. Does the instructions file help?\n2. Does the skill help?\n3. Does the pair do more than each alone?\n\nThe cheap test runs only `none` and `both`. It answers one question: do the two files together help? It cannot say which file did the work. The report prints a note when it sees only those two conditions.",
+   "next": "What must the agent do in one trial?",
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.97",
    "refs": [
     {
-     "title": "Factorial experiment (NIST/SEMATECH e-Handbook of Statistical Methods)",
+     "title": "Two-level full factorial designs (NIST/SEMATECH e-Handbook)",
      "url": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
      "kind": "docs"
     }
    ],
-   "try": {
-    "title": "Run the cheap test",
-    "minutes": 3,
-    "steps": [
-     "Run `uv run python -m coder.experiment --conditions none,both`.",
-     "Read the last line."
-    ],
-    "expect": "36 trials. `none` 16 of 18, `both` 18 of 18, then the note: two conditions support only a combined claim."
-   },
-   "next": "What if somebody changes a file between two trials?",
+   "body": "Write the settings as data, and let the code build the trials. In `coder/local_trials.py`, a setting is a dictionary of files:\n\n```python\nRULES, SKILL = {\"AGENTS.md\": AGENTS_MD}, {\"skills/money/SKILL.md\": SKILL_MD}\nCONDITIONS = {\"none\": {}, \"rules\": RULES, \"skill\": SKILL, \"both\": RULES | SKILL}\n```\n\nA third file would double the settings to eight, and a fourth one to sixteen. So test the two files that you really want to compare, and put all other files into each setting.\n\nThe [NIST handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm) describes this plan for factories. There, the switches are the temperature or the speed of a machine.\n\nRun the settings mixed, and not one after the other. Our script does all four settings in each repeat. If your computer is slow for an hour, this hits all settings in the same way."
+  },
+  {
+   "h": "Tasks with a hidden test",
+   "q": "What must the agent do in one trial?",
+   "next": "What if somebody changes a file during the test?",
    "steps": [
-    6,
+    7,
+    8
+   ],
+   "still": "8.97",
+   "refs": [],
+   "body": "One small job from your own project, with a result that code can check. Our six tasks are short, as a colleague writes them:\n\n| Task | What the text does not say |\n|---|---|\n| **late-fee**: `late_fee()` must charge 2% of the amount | How to round half a cent |\n| **tax**: `tax()` must return 7.5% of the amount | How to round half a cent |\n| **split**: `split()` must divide a bill into n parts | Who gets the extra cents |\n| **validate**: `check_amount()` must say if an amount is valid | The limits |\n| **format**: `money()` must show cents as dollars | The comma for thousands |\n| **parse-due**: `parse_due()` must read dates as YEAR-MONTH-DAY | Nothing: the skill cannot help here |\n\nThe last task is there on purpose. A skill for money must not change it, so it shows you if a file does harm.\n\nIn the script, a task is one entry: the text, the source file, and the hidden test. Add your own tasks in the same form:\n\n```python\nTASKS[\"tax\"] = (\"tax() must return 7.5% of the amount.\",\n        \"def tax(amount_cents):\\n    return 0\\n\",\n        \"from billing import tax\\ndef test_it():\\n    assert [tax(c) for c in (0, 1000, 60)] == [0, 75, 5]\\n\")\n```\n\nThe test runs code that a model wrote, on your computer. So the script checks two things first: which modules the code imports, and that it uses no `open`, `exec` or `eval`. Then it runs the hidden test in the closed folder of w09d12, with a time limit.",
+   "try": {
+    "title": "Run the first 24 trials",
+    "minutes": 6,
+    "steps": [
+     "Add `coder/local_trials.py` from the code of this page. It uses `coder/experiment.py` and `coder/sandbox.py`, so add them too if you do not have them.",
+     "Run `uv run python -m coder.local_trials --repeats 1`. It asks qwen3.5:4b on your computer 24 times.",
+     "Open `trials.jsonl`, and read the field `code` of one failed trial."
+    ],
+    "expect": "One line for each setting. Ours: `none` 1 of 6, `rules` 0 of 6, `skill` 3 of 6 and `both` 5 of 6, with very wide ranges such as `19% to 81%`. Then four lines with the two groups for each file. Your numbers can differ, because the model gives another answer each time."
+   }
+  },
+  {
+   "h": "Write down what you tested",
+   "q": "What if somebody changes a file during the test?",
+   "next": "One setting has the lowest number. Is it really worse?",
+   "steps": [
+    9,
     9
    ],
-   "still": "9.9"
-  },
-  {
-   "h": "Record what each trial loaded",
-   "q": "What if somebody changes a file between two trials?",
-   "body": "A changed file under the same name mixes two experiments in one rate. If Victor edits `AGENTS.md` between two runs, the later trials load a different file. So each trial row carries a manifest:\n\n- the tool name and its version\n- the condition\n- a short sha256 hash of each file that the trial loaded\n\nAn edited file gets a new hash. You see the change in the rows, and you never mix the two versions in one rate. A result that you cannot reproduce is a rumour.\n\nThe run also records success, turns, cost and seconds:\n\n- Success means the same as in w09d12: the tests pass and every isolation check holds.\n- The cost here is turns times an illustrative price per turn. In a live run, read the real token counts from the tool.",
+   "still": "9.97",
    "refs": [],
+   "body": "Then the record must show it. Each trial is one line of JSON in `trials.jsonl`:\n\n| Field | Why you need it |\n|---|---|\n| `task`, `condition`, `repeat` | You can find and repeat each trial |\n| `model` | Another model is another test |\n| `loaded` | The name and the hash of each file |\n| `success`, `seconds` | The result |\n| `code` | The answer of the agent, for the day when you ask why |\n\nThe hash is the first part of a sha256. Python makes it in one line:\n\n```python\nhashlib.sha256(text.encode()).hexdigest()[:12]\n```\n\nWrite each line at once, and not all lines at the end. A run of 72 trials can stop in the middle, and then you still have the first part. For an agent that you buy, also write down the version of the tool.",
    "try": {
-    "title": "Read one manifest",
+    "title": "See the hash change",
     "minutes": 3,
     "steps": [
-     "Run `uv run python -m coder.experiment --out /tmp/exp`.",
-     "Run `head -1 /tmp/exp/trials.jsonl`."
+     "Run `head -1 trials.jsonl | cut -c1-200`. A line of the setting `none` has `\"loaded\": {}`.",
+     "In `coder/local_trials.py`, change one word in `SKILL_MD`, and run `uv run python -m coder.local_trials --repeats 1 --conditions skill --out second.jsonl`.",
+     "Compare the hash in both files: `grep -o 'SKILL.md\": \"[0-9a-f]*' trials.jsonl second.jsonl | sort -u`."
     ],
-    "expect": "One JSON row with `tool`, `condition`, `loaded`, `success`, `turns`, `cost_usd` and `seconds`. A `none` row has `loaded: {}`."
-   },
-   "next": "One condition has the lowest score. Is it really worse?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "10.9"
+    "expect": "Two different hashes for the same file name. With our text, one of them is `37bc55cb572f`. Put the old word back after this."
+   }
   },
   {
-   "h": "Rates with their intervals",
-   "q": "One condition has the lowest score. Is it really worse?",
-   "body": "A lower score can be noise when each rate comes from only 18 trials. The full run prints one line per condition. `skill` and `both` score 18 of 18. `none` scores 16 of 18, and `instructions` scores 12 of 18, the lowest.\n\nDid the house rules make the agent worse? Look at the intervals. With 18 trials, 12 of 18 fits a true rate from 44% to 84%, and 16 of 18 fits 67% to 97%. The ranges overlap a lot. In this rehearsal, the odds of a loop are the same for `none` and `instructions`, so the gap is noise.\n\nThe [Wilson interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval) is a good default for a rate from few trials.\n\nTwo habits keep a report honest:\n\n1. Show the interval next to each rate.\n2. When two intervals overlap a lot, say \"no clear difference\". Do not say \"worse\".",
+   "h": "Read the numbers",
+   "q": "One setting has the lowest number. Is it really worse?",
+   "next": "Why does the skill help, and where does it fail?",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "Binomial proportion confidence interval: Wilson score interval (Wikipedia)",
      "url": "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval",
-     "kind": "article"
+     "kind": "read"
     }
    ],
+   "body": "Not with these numbers. Here is the full report of our 72 trials, with the tasks that failed:\n\n| Setting | Success | 95% range | Failed trials, of 3 for each task |\n|---|---|---|---|\n| No file | 5 of 18 | 12% to 51% | late-fee 3, tax 3, validate 3, format 3, split 1 |\n| House rules | 3 of 18 | 6% to 39% | late-fee 3, tax 3, validate 3, format 3, split 2, parse-due 1 |\n| Skill | 11 of 18 | 39% to 80% | late-fee 2, split 2, format 2, parse-due 1 |\n| Both files | 13 of 18 | 49% to 88% | format 2, late-fee 1, tax 1, validate 1 |\n\nThe function `wilson()` in `coder/experiment.py` calculates the range. [Its formula](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval) also works for few trials and for a rate near 0% or 100%. \"95%\" means: if you do the whole test many times, about 95 of 100 such ranges hold the true rate.\n\nHow many trials do you need? This table shows a rate of 50%:\n\n| Trials | Range |\n|---|---|\n| 18 | 29% to 71% |\n| 36 | 34% to 66% |\n| 100 | 40% to 60% |\n| 400 | 45% to 55% |\n\nSo four times as many trials make the range only half as wide. This is why the two large groups help so much: you compare 36 with 36, and you do not run one more trial.\n\nThe groups have one limit: they show what a file does on average. If a file helps only together with the other one, look at the four settings again, with more repeats.",
    "try": {
-    "title": "Read the full report",
-    "minutes": 4,
+    "title": "Add the other repeats",
+    "minutes": 12,
     "steps": [
-     "Read the report of your full run.",
-     "For each pair of conditions, note whether the intervals overlap."
+     "Run the full test: `uv run python -m coder.local_trials`. It writes a new `trials.jsonl`. It asks the model 72 times, so do something else in this time.",
+     "Read the last four lines. Do the ranges with and without the skill touch?",
+     "Print the report again, with no model: `uv run python -m coder.local_trials --read trials.jsonl`."
     ],
-    "expect": "`instructions` 12 of 18 (44% to 84%) and `none` 16 of 18 (67% to 97%) overlap. `skill` and `both` also tie. Only the turns and cost show a clear lead for `both`: 3.2 turns and $0.039."
-   },
-   "fig": {
-    "id": "ranges",
-    "title": "The ranges of none and instructions overlap, so the gap is no clear difference",
-    "lead": "Four pass rates of the full run, each with its interval.",
-    "caption": "Wilson intervals for 18 trials. The range for 18 of 18, 82% to 100%, comes from `wilson()` in `coder/experiment.py`."
-   },
-   "next": "The method works on recorded runs. What does a live run need?",
-   "steps": [
-    12,
-    14
-   ],
-   "still": "13.9"
+    "expect": "Four lines for the settings and four lines for the groups. Ours end with `with skill 24 of 36 50% to 80%`, `without skill 8 of 36 12% to 38%`, `with rules 16 of 36 30% to 60%` and `without rules 16 of 36 30% to 60%`."
+   }
   },
   {
-   "h": "First rehearse, then spend",
-   "q": "The method works on recorded runs. What does a live run need?",
-   "body": "A live run needs a budget, a command and an approval. The recorded mode tests only the method: the plan, the harness, the manifest and the report. It says nothing about a real tool, because its odds come from a table in the code.\n\nBefore the first live trial, you need three things:\n\n1. A budget that the owner approves. 72 trials of a coding agent cost real money.\n2. The tool command, in `CODER_TOOL_CMD`.\n3. The flag `SPEND_APPROVED=1`. Without the command and the flag, `--live` refuses and exits.\n\nThen keep everything else the same: the tasks, the harness, the checks and the report. Record the tool version from the tool itself. If the intervals still overlap after 72 trials, add repeats, not conditions.\n\n**Write the result down, even when it is \"no clear difference\".** That result saves the next team an afternoon.",
+   "h": "Read the wrong answers",
+   "q": "Why does the skill help, and where does it fail?",
+   "next": "What changes when the agent costs money?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "14.97",
    "refs": [],
+   "body": "It helps where the task hides a decision of the company. With no file, `late-fee`, `tax`, `validate` and `format` failed in each trial. With the skill in the prompt, the same four tasks passed in 15 of 24 trials.\n\nThe failed answers with the skill are the best source for a better skill. We read all 12 of them and found three kinds:\n\n| What the agent did | Trials | What to change |\n|---|---|---|\n| It used the limits of an amount in the late fee, so it refused a fee of zero | 2 | Say where the limits count |\n| It wrote code that Python cannot read or load | 3 | Ask for short code, as the house rules do |\n| It wrote a small fault in the calculation, for example with the comma or with the rate | 7 | Add one example with numbers |\n\nAfter such a change, the old numbers are not valid any more. Run the test again, with a new record.\n\nA good report has four parts: what helped, what showed no clear difference, for which tasks and which model, and what is still open."
+  },
+  {
+   "h": "When the agent costs money",
+   "q": "What changes when the agent costs money?",
+   "next": "When do you need such a test?",
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.97",
+   "refs": [],
+   "body": "The plan stays, and three things come on top. `coder/experiment.py` shows them. It is a second script, for a full agent that reads files, writes them and runs tests.\n\n1. **An approval.** The flag `SPEND_APPROVED=1` must be set. It says that somebody accepted the cost.\n2. **A command.** `CODER_TOOL_CMD` holds the command of the real tool.\n3. **A rehearsal.** Without `--live`, the script plays recorded runs. Its results come from a table in the code, so they say nothing about a real agent. They only show that the plan, the record and the report work.\n\nEstimate the cost before you ask for the approval: run three trials, and multiply their mean cost by the number of all trials. A test with 72 trials costs 72 times one task, and each repeat adds 24 more.\n\nA real agent also has more ways to pass a test, for example it changes the test file. Keep the checks of w09d12: the tests stay as they are, and nothing outside the folder changes.",
    "try": {
     "title": "Try a live run",
     "minutes": 2,
@@ -166,40 +184,53 @@
      "Run `uv run python -m coder.experiment --live`."
     ],
     "expect": "`refused: a live run spends money.` The script exits with code 2, and no trial runs."
-   },
-   "next": "You can now test a coding agent in a fair way. The next agent starts when nobody sits in front of it. In w09d15, an event from a pull request starts a code review.",
+   }
+  },
+  {
+   "h": "When you test again",
+   "q": "When do you need such a test?",
+   "next": "You can now test the files of a coding agent. The next agent starts when nobody sits in front of it. In w09d15, an event from a pull request starts a code review.",
    "steps": [
-    15,
+    16,
     18
    ],
-   "still": "15.9"
+   "still": "18.97",
+   "refs": [],
+   "body": "Test a file before you give it to others, and after each new model. Between these moments, look for signs that a file is too old:\n\n- The file is longer than one page, and nobody knows who wrote which line.\n- Two lines say the opposite of each other.\n- A line repairs a mistake of an old model, and the new model does not make it.\n\nThen take lines away, and not only add new ones. A test with the setting \"without this line\" works in the same way as our test without a file.\n\nWrite down also the result \"no clear difference\". It stops the next team that wants to copy the file."
   }
  ],
- "analogy": "This experiment works like a bakery that tests two changes to its bread: a new oven setting and a new flour. One good batch with both changes proves little, because batches vary, and two things changed. So the baker bakes four kinds, old and new for each change, three batches of each. Each tray gets a label with the oven setting and the flour bag number. Then the baker tastes and counts. Map it part by part. The oven setting is the instructions file, and the flour is the skill. A batch is a trial, the three batches are the repeats, and the tray label is the manifest. The picture breaks at one point. A baker sees and tastes each loaf. An agent's result needs checks in code, or a green suite fools you.",
+ "analogy": "Think of a bad week with little sleep. You drink no coffee after lunch, and you leave the phone in the kitchen, both on the same day. One good night does not tell you which change helped. For that, you need four kinds of nights, some of each kind, and a notebook.\n\nThe picture breaks at one point. You feel in the morning how you slept. The code of an agent can look good and still be wrong, so a test must decide.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A two by two grid. Rows: instructions file off or on. Columns: skill off or on. The four cells are none, skill, instructions and both, each with 6 tasks times 3 repeats. Every trial runs in the guarded harness and writes a row with its manifest.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two switches, four conditions, 72 trials</text><text class=\"ts\" x=\"236\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill off</text><text class=\"ts\" x=\"372\" y=\"52\" font-size=\"11\" text-anchor=\"middle\">skill on</text><text class=\"ts\" x=\"100\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">instructions off</text><text class=\"ts\" x=\"100\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">instructions on</text><rect class=\"bx\" x=\"172\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"t\" x=\"236\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">none</text><text class=\"ts\" x=\"236\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"308\" y=\"64\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"86\" font-size=\"12\" text-anchor=\"middle\">skill</text><text class=\"tk\" x=\"372\" y=\"104\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxp\" x=\"172\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"236\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">instructions</text><text class=\"tk\" x=\"236\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><rect class=\"bxg\" x=\"308\" y=\"130\" width=\"128\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"152\" font-size=\"12\" text-anchor=\"middle\">both</text><text class=\"tk\" x=\"372\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">6 tasks x 3</text><text class=\"ts\" x=\"260\" y=\"214\" font-size=\"11\" text-anchor=\"middle\">every trial: guarded harness, then a row with tool, version and file hashes</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">none vs both alone: a combined claim only</text></svg>",
  "diagram_caption": "Two switches give four conditions. Each condition runs the six tasks three times in the guarded harness, and each trial writes a row with its manifest.",
  "worked": {
-  "title": "Read the 72 trials",
+  "title": "From 72 lines to one sentence",
   "steps": [
    {
-    "say": "The full run in recorded mode. Four lines, one per condition, each with a rate, an interval, and the mean cost, seconds and turns.",
-    "lang": "text",
-    "code": "72 trials: 6 tasks x 3 repeats x 4 conditions (recorded mode, illustrative odds)\ncondition       success   95% interval  cost $  seconds  turns\nnone           16 of 18     67% to 97%    0.057     2.50    4.8\ninstructions   12 of 18     44% to 84%    0.075     3.37    6.2\nskill          18 of 18     82% to 100%   0.045     2.16    3.8\nboth           18 of 18     82% to 100%   0.039     2.11    3.2"
+    "say": "Start with the question of the team: \"Do we copy the house rules into our project?\" So the two groups are: trials with the house rules, and trials without them."
    },
    {
-    "say": "First, the rates. `skill` and `both` tie at 18 of 18. `instructions` looks worst at 12 of 18, but its interval, 44% to 84%, overlaps the interval of `none`."
+    "say": "Count the groups. With the rules: 3 (rules alone) + 13 (both) = 16 of 36. Without them: 5 (no file) + 11 (skill alone) = 16 of 36.",
+    "code": "with rules      16 of 36   30% to  60%\nwithout rules   16 of 36   30% to  60%",
+    "lang": "text"
    },
    {
-    "say": "Second, the effort. `both` uses the fewest turns, 3.2, and the lowest cost. In this rehearsal, that lead is clearer than any gap in success."
+    "say": "Compare the ranges. They are the same. So the house rules show no clear difference on these tasks."
    },
    {
-    "say": "Last, the cheap test. With only `none` and `both`, the report adds the note: a combined claim only.",
-    "lang": "text",
-    "code": "condition       success   95% interval  cost $  seconds  turns\nnone           16 of 18     67% to 97%    0.057     2.42    4.8\nboth           18 of 18     82% to 100%   0.039     2.12    3.2\nnote: two conditions support only a combined claim: 'both files together' versus 'none'. They cannot say which file helped. Run all four to separate them."
+    "say": "Look for harm. The date task needs no file. It failed one time with the house rules alone and one time with the skill alone, in 3 trials each. This is too little to say anything."
+   },
+   {
+    "say": "Write the sentence, with its limits: \"On six small tasks with qwen3.5:4b, the house rules made no clear difference (16 of 36 against 16 of 36). We did not test them with a larger agent.\""
    }
   ]
  },
  "code": [
+  {
+   "title": "coder/local_trials.py",
+   "lang": "python",
+   "src": "# coder/local_trials.py\n\"\"\"A real test of two files for a small coding agent on the local model: free, no key. (w09d13)\nSix tasks, three repeats, four conditions: 72 trials. Each trial sends one task and one source file to the model,\ntogether with the files of its condition. The model writes the new file, and hidden tests check it.\nRun from the repo root:\n    uv run python -m coder.local_trials                    (72 trials, some minutes)\n    uv run python -m coder.local_trials --repeats 1        (24 trials)\n    uv run python -m coder.local_trials --read trials.jsonl     (no model: only the report)\n\"\"\"\nimport argparse\nimport ast\nimport hashlib\nimport json\nimport re\nimport tempfile\nimport time\nfrom pathlib import Path\n\nfrom coder.experiment import wilson\nfrom coder.sandbox import pytest\nfrom llm import chat\n\nMODEL = \"qwen3.5:4b\"\nAGENTS_MD = (\"# House rules\\n- Change only the file that you see.\\n- Keep the names of the functions.\\n\"\n             \"- Add no new packages.\\n- Write short and simple code.\\n\")\nSKILL_MD = (\"---\\nname: money\\ndescription: How we handle amounts of money.\\n---\\n- Amounts are integer cents.\\n\"\n            \"- Use Decimal for a rate, and round half up to the cent.\\n\"\n            \"- When you split an amount, the first parts get the extra cents, so that the sum is exact.\\n\"\n            \"- A valid amount is 1 cent to 1,000,000 cents, both included.\\n- Show an amount like this: $1,234.56\\n\")\nRULES, SKILL = {\"AGENTS.md\": AGENTS_MD}, {\"skills/money/SKILL.md\": SKILL_MD}\nCONDITIONS = {\"none\": {}, \"rules\": RULES, \"skill\": SKILL, \"both\": RULES | SKILL}\nTASKS = {   # name: (the task as a colleague writes it, the source file, the hidden test)\n    \"late-fee\": (\"late_fee() must charge 2% of the amount.\", \"def late_fee(amount_cents):\\n    return 0\\n\",\n                 \"from billing import late_fee\\ndef test_it():\\n    assert [late_fee(c) for c in (0, 8400, 8425)] == [0, 168, 169]\\n\"),\n    \"tax\": (\"tax() must return 7.5% of the amount.\", \"def tax(amount_cents):\\n    return 0\\n\",\n            \"from billing import tax\\ndef test_it():\\n    assert [tax(c) for c in (0, 1000, 60)] == [0, 75, 5]\\n\"),\n    \"split\": (\"split() must divide a bill into n parts.\", \"def split(total_cents, n):\\n    return [total_cents / n] * n\\n\",\n              \"from billing import split\\ndef test_it():\\n    assert split(100, 3) == [34, 33, 33] and split(90, 3) == [30, 30, 30]\\n\"),\n    \"validate\": (\"check_amount() must say if an amount is valid.\", \"def check_amount(cents):\\n    return cents >= 0\\n\",\n                 \"from billing import check_amount\\ndef test_it():\\n    assert [check_amount(c) for c in (0, -5, 1, 1_000_000, 1_000_001)] == [False, False, True, True, False]\\n\"),\n    \"format\": (\"money() must show cents as dollars.\", \"def money(cents):\\n    return str(cents)\\n\",\n               \"from billing import money\\ndef test_it():\\n    assert [money(c) for c in (5, 123456)] == ['$0.05', '$1,234.56']\\n\"),\n    \"parse-due\": (\"parse_due() must read dates as YEAR-MONTH-DAY.\", \"from datetime import date\\n\\ndef parse_due(text):\\n    y, d, m = (int(p) for p in text.split('-'))\\n    return date(y, m, d)\\n\",\n                  \"from datetime import date\\nfrom billing import parse_due\\ndef test_it():\\n    assert parse_due('2026-12-05') == date(2026, 12, 5)\\n\"),\n}\n\n\ndef safe(code):\n    \"\"\"Only the modules that these tasks need. The code of a model runs on your computer, so look before you run it.\"\"\"\n    names = [n for node in ast.walk(ast.parse(code)) if isinstance(node, (ast.Import, ast.ImportFrom))\n             for n in ([a.name for a in node.names] if isinstance(node, ast.Import) else [node.module])]\n    return set(names) <= {\"datetime\", \"decimal\", \"math\", \"re\", \"typing\"} and not re.search(r\"\\b(open|exec|eval|__\\w+__)\\b\", code)\n\n\ndef trial(task, condition, repeat):\n    text, source, hidden = TASKS[task]\n    loaded = CONDITIONS[condition]\n    system = \"You are a coding agent. Reply only with the full new content of billing.py, in one Python code block.\"\n    system += \"\".join(f\"\\n\\nFile {name}:\\n{body}\" for name, body in loaded.items())\n    start = time.monotonic()\n    reply = chat([{\"role\": \"user\", \"content\": f\"Task: {text}\\n\\nbilling.py:\\n```python\\n{source}```\"}], system=system)\n    seconds = time.monotonic() - start\n    found = re.search(r\"```(?:python)?\\n(.*?)```\", reply, re.S)\n    code, ok = found[1] if found else reply, False\n    try:\n        if safe(code):\n            work = Path(tempfile.mkdtemp(prefix=\"trial-\"))\n            (work / \"tests\").mkdir(); (work / \"billing.py\").write_text(code); (work / \"tests/test_billing.py\").write_text(hidden)\n            ok, _ = pytest(work, guarded=True)\n    except SyntaxError:\n        pass\n    return {\"task\": task, \"condition\": condition, \"repeat\": repeat, \"model\": MODEL, \"success\": ok, \"seconds\": round(seconds, 1),\n            \"loaded\": {n: hashlib.sha256(b.encode()).hexdigest()[:12] for n, b in loaded.items()}, \"code\": code}\n\n\ndef report(rows):\n    print(f\"{'condition':10} {'success':>9} {'95% range':>13}   failed tasks\")\n    for c in dict.fromkeys(r[\"condition\"] for r in rows):\n        rs = [r for r in rows if r[\"condition\"] == c]; k = sum(r[\"success\"] for r in rs); lo, hi = wilson(k, len(rs))\n        failed = {t: sum(r[\"task\"] == t and not r[\"success\"] for r in rs) for t in TASKS}\n        print(f\"{c:10} {k:3} of {len(rs):2} {lo:5.0%} to {hi:4.0%}   \" + \", \".join(f\"{t} {n}x\" for t, n in failed.items() if n))\n    if len({r[\"condition\"] for r in rows}) == 4:             # each trial counts for both files\n        for name, groups in ((\"skill\", (\"skill\", \"both\")), (\"rules\", (\"rules\", \"both\"))):\n            for title, inside in ((f\"with {name}\", True), (f\"without {name}\", False)):\n                rs = [r for r in rows if (r[\"condition\"] in groups) == inside]; k = sum(r[\"success\"] for r in rs); lo, hi = wilson(k, len(rs))\n                print(f\"{title:14} {k:3} of {len(rs):2} {lo:5.0%} to {hi:4.0%}\")\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser(); p.add_argument(\"--conditions\", default=\",\".join(CONDITIONS)); p.add_argument(\"--repeats\", type=int, default=3)\n    p.add_argument(\"--out\", default=\"trials.jsonl\"); p.add_argument(\"--read\"); a = p.parse_args()\n    if a.read:\n        report([json.loads(line) for line in open(a.read)]); raise SystemExit\n    rows = []\n    with open(a.out, \"w\") as out:\n        for repeat in range(1, a.repeats + 1):          # each repeat runs all conditions, so a slow hour hits all of them\n            for condition in a.conditions.split(\",\"):\n                for task in TASKS:\n                    rows.append(trial(task, condition, repeat)); out.write(json.dumps(rows[-1]) + \"\\n\"); out.flush()\n    report(rows)\n",
+   "run": "uv run python -m coder.local_trials"
+  },
   {
    "lang": "python",
    "title": "coder/experiment.py",
@@ -220,70 +251,75 @@
   }
  ],
  "kotlin": "On the JVM, the same experiment is a nested loop and a data class for each row. Keep the hash of each loaded file in the row:\n\n```kotlin\ndata class Trial(val task: String, val condition: String, val repeat: Int, val tool: String, val version: String,\n                 val loaded: Map<String, String>, val success: Boolean, val turns: Int, val costUsd: Double, val seconds: Double)\n\nfun sha12(text: String): String =\n    java.security.MessageDigest.getInstance(\"SHA-256\").digest(text.toByteArray())\n        .joinToString(\"\") { \"%02x\".format(it) }.take(12)\n\nval plan = conditions.keys.flatMap { c -> tasks.flatMap { t -> (1..3).map { r -> Triple(t, c, r) } } }\ncheck(plan.size == 72)\n```\n\nWrite each `Trial` as one JSON line, so that the Python report reads the same file.",
- "mistake": "The usual mistake: change two things, run once, and credit one of them. Do this instead:\n\n- Run all four conditions, with repeats, on the same tasks and the same harness.\n- Record the tool version and a hash of each loaded file in every row.\n- Show an interval next to each rate, and call an overlap \"no clear difference\".",
- "tie_in": "Your payments platform already tests changes this way. A new fraud rule goes to a test group and a control group, and nobody credits it before the numbers settle. Treat a new instructions file the same way.",
+ "mistake": "The usual mistake: a team looks at the lowest number, says \"this file makes the agent worse\", and deletes it. In our test, the house rules alone got 3 of 18, and no file got 5 of 18. This difference is two trials.\n\nDo this instead:\n- Look at the ranges, and at the two large groups.\n- Say \"no clear difference\", and give the number of trials.\n- If the answer is important, add repeats before you decide.",
+ "tie_in": "Your payments platform already works in this way. A new fraud rule goes to one group of payments and not to the other, and nobody praises it before the numbers are clear. Treat a new file for an agent in the same way.",
  "task": {
-  "title": "Run a fair test of one more file",
+  "title": "Test one of your own files",
   "steps": [
-   "Add `coder/experiment.py` and `tests/test_experiment.py` from the Code section, and update `coder/sandbox.py`.",
-   "Run the full experiment with `--out /tmp/exp`, and save the report.",
-   "Write one sentence per condition: the rate, the interval, and whether it overlaps `none`.",
-   "Change one line of `AGENTS_MD`. Run one trial, and check that the hash in `loaded` changed.",
-   "Run again with `--repeats 6`. Write down which intervals still overlap.",
-   "Write a short note for the team: what the rehearsal shows, what it cannot show, and what a live run needs first."
+   "Take a file that you wrote for an agent, or write a new skill with five facts about your project.",
+   "Write six tasks in `TASKS`. Four of them need a fact from the file, and two do not. Each one gets a hidden test.",
+   "Check your hidden tests with a right solution and with a typical wrong one. The first must pass, and the second must fail.",
+   "Replace `SKILL_MD` with your file. You have only one new file, so two settings are enough: `--conditions none,skill --repeats 6`. This gives 36 trials with the file and 36 without it.",
+   "Read three failed answers with the file, and change one line of the file.",
+   "Write a note of four sentences for your team: what helped, what showed no clear difference, for which tasks and model, and what is open.",
+   "Commit your work: `git add coder && git commit -m \"w09d13\"`. Commit your `trials.jsonl` too, because it is the proof."
   ],
-  "done_when": "Your note names each condition with its rate and interval, says which differences are clear, and lists the three things that a live run needs."
+  "hints": [
+   "If each setting solves all tasks, the tasks are too easy, or they already say what the file says.",
+   "If no setting solves a task, look at your hidden test first."
+  ],
+  "done_when": "You are done when your note names the two groups with their numbers and ranges, and when `trials.jsonl` has the hash of your file in each line."
  },
  "explain_back": {
-  "prompt": "In 3 or 4 sentences, tell a teammate why the experiment has four conditions and not two. Say what each trial records, and how you read two rates that overlap.",
-  "answer": "Two conditions, none and both, only show whether the two files together help, not which one did the work. Four conditions cover every mix of the two switches, so each file gets its own comparison. Each trial records the tool and its version, a hash of each loaded file, and the success, turns, cost and time. When two intervals overlap a lot, the report says no clear difference, and the fix is more repeats."
+  "prompt": "A teammate says: \"The new file works, the agent was great yesterday.\" Explain in 3 or 4 sentences what you do before you copy the file.",
+  "answer": "I run the same tasks in four settings: no file, each file alone, and both, and I repeat each one, because an agent can give another answer each time. Hidden tests decide, and each trial leaves a line with the model and a hash of the loaded files. Then I compare all trials with the file against all trials without it, and I show a range next to each number. If the ranges overlap a lot, I write \"no clear difference\"."
  },
  "recap": [
-  "One good run proves little: agents vary, and two changes at once hide which one helped.",
-  "Two switches need four conditions. None against both supports only a combined claim.",
-  "Each trial records the tool, its version and a hash of each loaded file.",
-  "Success means what it meant before: tests pass AND every isolation check holds.",
-  "Show an interval next to each rate. An overlap means no clear difference.",
-  "Rehearse in recorded mode. A live run needs an approved budget first."
+  "Two changes on one day hide which one helped.",
+  "Two files need four settings: none, each file alone, and both.",
+  "Take tasks from your own project, and hide the test from the agent.",
+  "Each trial writes one line, with the model and a hash of each loaded file.",
+  "With four settings, each trial counts for both files. So compare all trials with a file against all trials without it.",
+  "When two ranges overlap a lot, say \"no clear difference\"."
  ],
  "check": [
   {
-   "q": "In the rehearsal, `instructions` scores 12 of 18 and `none` scores 16 of 18. What does the report support?",
+   "q": "With the skill, 24 of 36 trials succeed (50% to 80%). Without it, 8 of 36 succeed (12% to 38%). What can you write?",
    "options": [
-    "The instructions file makes the agent worse on the tasks",
-    "The instructions file helps, because it cuts detours",
-    "No clear difference: the intervals overlap a lot",
-    "Nothing, because the odds in the table are illustrative"
+    "Nothing, because 72 trials are always too few",
+    "The skill helps on these tasks with this model",
+    "The skill helps each agent on tasks about money",
+    "The skill and the house rules help together"
    ],
-   "answer": 2,
-   "why": "12 of 18 fits 44% to 84%, and 16 of 18 fits 67% to 97%. With that much overlap, the honest wording is no clear difference."
+   "answer": 1,
+   "why": "The two ranges do not touch, so the difference is clear. But it is only clear for these six tasks and this model."
   },
   {
-   "q": "A teammate edits `AGENTS.md` halfway through the runs. How does the trial table show it?",
+   "q": "A teammate edits `SKILL.md` halfway through the trials. How do you see it in the record?",
    "options": [
-    "The condition name changes in the middle of the table",
-    "The hash in `loaded` changes between rows",
-    "The tool version column changes for the later rows",
-    "It does not show it, because the file name stays the same"
+    "The name of the setting changes in the middle",
+    "The hash in `loaded` changes between the lines",
+    "The name of the model changes for later lines",
+    "You do not see it, as the file name is the same"
    ],
    "answer": 1,
    "why": "Each row keeps a short sha256 hash of each loaded file, so a changed file gives a new hash under the same name."
   },
   {
-   "q": "What must be true before `--live` runs a single trial?",
+   "q": "You add a third file, and you want to test each mix of the three. How many settings do you need?",
    "options": [
-    "The recorded run passes 72 of 72 trials first",
-    "The intervals of the recorded run stop overlapping",
-    "The tests in tests/test_experiment.py all pass",
-    "SPEND_APPROVED=1 and a command in CODER_TOOL_CMD"
+    "Three, one for each file",
+    "Six, two for each file",
+    "Four, as for two files",
+    "Eight, because each file doubles them"
    ],
    "answer": 3,
-   "why": "A live run spends money. The script refuses unless the owner's approval flag and the tool command are both set."
+   "why": "Each file is a switch with two positions. Three switches give 2 × 2 × 2 = 8 settings. So test only the files that you really want to compare."
   }
  ],
  "deeper": {
   "minutes": 10,
-  "body": "Three places to go further:\n\n- The files themselves. Read the [AGENTS.md format](https://agents.md/) and the [Agent Skills overview](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview). Note when each one loads: at every session, or only when the task needs it.\n- The design. Read the [NIST page on two-level factorial designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm), and compute the effect of each switch from your four rates.\n- Paired comparison. Each task runs under all four conditions. Compare conditions task by task, and count the tasks where `both` beats `none`."
+  "body": "Three places to go further:\n\n- The files themselves. Read the [AGENTS.md format](https://agents.md/) and the [Agent Skills overview](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview).\n- The plan. Read the [NIST page on two-level factorial designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm). It also explains how to test many switches with fewer settings.\n- Pairs. Each task runs in all four settings. So you can compare task by task: how often does a task pass with the skill and fail without it? This uses the same trials, and it finds smaller differences."
  },
  "sources": [
   {
@@ -320,66 +356,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why one good run proves little",
-   "Why two switches need four conditions",
-   "What each trial records, and why",
-   "How to read two rates that overlap",
-   "What a live run needs first"
+   "Why one good day proves nothing",
+   "Why two files need four settings",
+   "How a hidden test decides",
+   "What the record of a trial holds",
+   "How to compare two large groups",
+   "What the wrong answers show",
+   "What a paid agent needs first",
+   "When to test a file again"
   ],
   "steps": [
    {
-    "t": "One good afternoon",
+    "t": "The wrong file gets the praise",
     "sec": 0,
-    "b": "Victor adds two files to the repo: house rules, and a skill for money. The next afternoon, the coding agent fixes every task. So Victor writes in the chat that the skill works. But two files changed, and the agent varies from run to run.",
+    "b": "Two new files go to the coding agent on the same day. The agent solves all six tasks, one time. Victor praises the house rules, and nobody can check it.",
     "c": [
      "warn",
      "The trap",
-     "Two changes and one run cannot say which change helped."
+     "Two changes and one good day cannot show which change helped."
     ]
    },
    {
-    "t": "Four conditions, not two",
+    "t": "Two switches, four settings",
     "sec": 1,
-    "b": "The experiment has two switches: the instructions file, and the skill. Four conditions cover every mix: none, instructions, skill, and both. Each condition runs the six tasks three times, and that makes 72 trials. A cheap test with only none and both cannot say which file helped.",
+    "b": "The house rules can be on or off, and so can the skill. The four settings hold each mix of the two files.",
     "c": [
      "next",
      "Rule",
-     "Two switches need four conditions to separate their effects."
+     "Each new file doubles the settings. Test only what you want to compare."
     ]
    },
    {
-    "t": "Record what each trial loaded",
+    "t": "Tasks with a hidden test",
     "sec": 2,
-    "b": "Each trial writes one row with the tool, its version and the condition. The row also keeps a short hash of each file that the trial loaded. Victor edits the house rules, and the next row shows a new hash. Then the row adds the result: success, turns, cost and time.",
+    "b": "Six small tasks from the project go to the agent. The agent writes code, and it never sees the tests. The hidden tests decide if a trial is a success.",
+    "c": [
+     "tip",
+     "Tip",
+     "Add one task that the file cannot help. It shows if the file does harm."
+    ]
+   },
+   {
+    "t": "Write down what you tested",
+    "sec": 3,
+    "b": "Each trial writes one line, with the model and the setting. The line also holds a short code for each loaded file. When the text of a file changes, the code changes too.",
     "c": [
      "next",
      "Rule",
-     "A result that you cannot reproduce is a rumour. Record the manifest."
+     "Write each line at once. A long run can stop in the middle."
     ]
    },
    {
-    "t": "Rates with their intervals",
-    "sec": 3,
-    "b": "The skill alone passes 18 of 18 trials, and both files together do too. With no files, 16 pass, and with the instructions file alone, only 12. But the true rates of these two can lie in ranges that overlap a lot. So the honest report says: no clear difference.",
-    "c": [
-     "insight",
-     "Key idea",
-     "Show the interval next to each rate. An overlap means no clear difference."
-    ]
-   },
-   {
-    "t": "First rehearse, then spend",
+    "t": "Read the numbers",
     "sec": 4,
-    "b": "The rehearsal takes its odds from a table, so it says nothing about a real tool. A live run spends money, so Victor needs a budget that the owner approves. Without the approval and the tool command, the script refuses to start. Then everything else stays the same: tasks, harness, checks and report.",
+    "b": "With the skill, 24 of 36 trials succeed, and without it only 8. For the house rules, it is 16 against 16. So the skill helps, and the house rules show no clear difference.",
     "c": [
      "insight",
      "Key idea",
-     "Rehearse for free, then spend on purpose."
+     "Each trial counts for both files."
+    ]
+   },
+   {
+    "t": "Read the wrong answers",
+    "sec": 5,
+    "b": "Victor opens the failed answers, and he looks for a reason. One line of the skill is not clear, so he repairs it. After this change, the old numbers do not count any more.",
+    "c": [
+     "tip",
+     "Tip",
+     "The failed answers show you which line to repair."
+    ]
+   },
+   {
+    "t": "When the agent costs money",
+    "sec": 6,
+    "b": "A paid agent needs a budget that somebody approves. Without the approval, the script does not start. A free run with a small model shows first that the plan works.",
+    "c": [
+     "next",
+     "Rule",
+     "Run three trials, and calculate the cost of all of them."
+    ]
+   },
+   {
+    "t": "When you test again",
+    "sec": 7,
+    "b": "Another team wants to copy the file, so Victor shows the record. A new model comes, and the same test runs again.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The result no clear difference is worth writing down."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Victor gives a coding agent two new files: house rules, and a skill for money. The next afternoon, the agent fixes every task, and he says that the skill works. Nobody can know that from one run.",
+ "lead": "Victor gives a coding agent two new files, and the next day it solves every task. He praises the house rules, and ten teams copy them for nothing. A fair test shows which file helps.",
  "video": "w09d13-concept"
 }

@@ -1,5 +1,5 @@
-/* w10d15 · Cost per successful task: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w10d15.tour.json). The bill app is the hub, with four arms: Alice, the model, the token count, and one place that is the check,
+/* w10d15 · Cost per successful task: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w10d15.tour.json). The bill app is the hub, with four arms: Rosa, the model, the token count, and one place that is the check,
    the help pages or the large model. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
@@ -36,22 +36,22 @@
   }
   var OVER = { Form: 26 };
   var FORM = {
-    wide: { viewBox: [-250, -178, 492, 338], left: -212, right: 212, edge: [-250, 242], at: { hub: [0, 0], y: [-140, -70], alice: [140, -70], llm: [140, 70], x: [-140, 70] },
+    wide: { viewBox: [-250, -178, 492, 338], left: -212, right: 212, edge: [-250, 242], at: { hub: [0, 0], y: [-140, -70], rosa: [140, -70], llm: [140, 70], x: [-140, 70] },
       say: { ask: [70, -146, 200, 'br'], bot: [-4, -96, 170, 'none'] } },
-    phone: { viewBox: [-180, -186, 360, 370], left: -172, right: 172, edge: [-180, 180], at: { hub: [0, 0], y: [-126, -63], alice: [126, -63], llm: [126, 63], x: [-126, 63] },
+    phone: { viewBox: [-180, -186, 360, 370], left: -172, right: 172, edge: [-180, 180], at: { hub: [0, 0], y: [-126, -63], rosa: [126, -63], llm: [126, 63], x: [-126, 63] },
       say: { ask: [66, -146, 170, 'br'], bot: [0, -92, 140, 'none'] } }
   };
-  var ALICE = ['Person', 'Alice', { role: 'customer', cut: 'long', hair: '#8A4B2E', shirt: '#8E78A8', skin: 'light', face: 'left' }];
+  var ROSA = ['Person', 'Rosa', { role: 'customer', cut: 'bob', hair: '#5A3A28', shirt: '#8A5A6B', skin: 'light', face: 'left' }];
   var CHECK = ['Gate', 'Check in code', { state: 'closed' }], SMALL = ['Model', 'Small model'], LARGE = ['Model', 'Large model', { mat: 'purple' }];
-  var objects = function (y, llm, x) { return { hub: ['App', 'Bill app'], y: y, alice: ALICE, llm: llm || SMALL, x: x || ['Ledger', 'Token count', {}] }; };
-  var L = [['ah', 'alice', 'hub'], ['hm', 'hub', 'llm'], ['hy', 'hub', 'y'], ['hx', 'hub', 'x', 'end']];
+  var objects = function (y, llm, x) { return { hub: ['App', 'Bill app'], y: y, rosa: ROSA, llm: llm || SMALL, x: x || ['Ledger', 'Token count', {}] }; };
+  var L = [['ah', 'rosa', 'hub'], ['hm', 'hub', 'llm'], ['hy', 'hub', 'y'], ['hx', 'hub', 'x', 'end']];
   var MAP = [
     function (b) { return {
-      o: objects(CHECK, b < 2 ? (b ? ['Model', 'Small model', { mat: 'orange' }] : SMALL) : LARGE), l: L, on: [['ah'], ['hm', 'ah'], ['hm']], hi: ['alice', 'llm', 'llm'],
+      o: objects(CHECK, b < 2 ? (b ? ['Model', 'Small model', { mat: 'orange' }] : SMALL) : LARGE), l: L, on: [['ah'], ['hm', 'ah'], ['hm']], hi: ['rosa', 'llm', 'llm'],
       say: [['ask', 'Did my water payment go through?', 'ask', 0], ['bot', 'Yes, it went through.', 'bad', 1, 1]],
       n: [['llm', 'cheap, but wrong', 'danger', 1, 1], ['llm', 'a higher price', 'sand', 2]],
       go: [[0, 'ah', 'req'], [1, 'hm', 'poison', 1], [1, 'ah', 'poison', 1, 1100], [2, 'hm', 'heavy', 1]],
-      label: 'Alice asks if her water payment went through. The small model says yes, but the payment failed. A large model is right more often, at a higher price.' }; },
+      label: 'Rosa asks if her water payment went through. The small model says yes, but the payment failed. A large model is right more often, at a higher price.' }; },
     function () { return {
       o: objects(CHECK), l: L, on: [['hm'], ['hy'], ['hx']], hi: ['hub', 'y', 'x'],
       n: [['hub', '30 tries', 'violet', 0], ['y', '22 pass, 8 fail', 'mint', 1], ['x', '3,403 for one', 'mint', 2]],
@@ -64,22 +64,27 @@
       label: 'Three numbers from the same 30 tries: 2,496 tokens for each try, 2,330 without the failed tries, and 3,403 for one right answer when all tries count.' }; },
     function (b) { return {
       o: objects(['Docs', 'Help pages', b === 2 ? { dim: true } : {}]), l: L, on: [['hm'], ['hy', 'hm'], ['hx']], hi: ['llm', 'y', 'x'],
-      n: [['llm', '3 calls', 'violet', 0], ['y', 'read each time', 'danger', 1, 1], ['y', 'taken out', 'mint', 2], ['x', 'less than half', 'mint', 2]],
+      n: [['llm', '3 calls', 'violet', 0], ['y', 'in each call', 'danger', 1, 1], ['y', 'taken out', 'mint', 2], ['x', '3,403 to 1,385', 'mint', 2]],
       go: [[0, 'hm', 'msg'], [0, 'hm', 'msg', 0, 500], [0, 'hm', 'msg', 0, 1000], [1, 'hy', 'heavy', 1], [1, 'hm', 'heavy', 0, 1100], [2, 'hx', 'msg']],
       label: 'The app calls the model three times for one question. Each call reads the help pages again. Without the pages, one right answer costs less than half of the tokens.' }; },
     function () { return {
       o: objects(LARGE), l: L, on: [['hm'], ['hx', 'hm', 'hy'], ['hm', 'hy']], hi: ['llm', 'x', 'llm'],
       n: [['llm', 'often fails', 'danger', 0, 0], ['llm', '13,320 tokens', 'danger', 1, 1], ['y', '3,462 tokens', 'mint', 1, 1], ['x', 'for one right answer', 'sand', 1, 1], ['llm', 'wins in dollars', 'mint', 2], ['y', '20 times the price', 'danger', 2]],
       go: [[0, 'ah', 'req'], [0, 'hm', 'poison', 1, 1100], [1, 'hm', 'heavy', 1], [1, 'hy', 'msg', 1], [2, 'hm', 'back', 1]],
-      label: 'For the question of Alice, one right answer costs the small model 13,320 tokens and the large model 3,462. But a token of the large model costs 20 times more, so the small model wins in dollars.' }; },
+      label: 'For the question of Rosa, one right answer costs the small model 13,320 tokens and the large model 3,462. But a token of the large model costs 20 times more, so the small model wins in dollars.' }; },
     function (b, phone) { return {
       o: objects(CHECK, SMALL, ['Form', 'Report', { rows: ['right', 'tokens', 'seconds', 'price'].map(function (t) { return { label: t, mark: b === 2 ? 'ok' : null }; }) }]), l: L, on: [['hy'], ['hm'], ['hx']], hi: ['y', 'hub', 'x'],
       n: [['y', 'knows the answer', 'mint', 0], ['hub', '3 runs, not 1', 'violet', 1], ['x', 'a range', 'mint', 2, null, phone ? '' : 'over']],
       go: [[0, 'hy', 'msg'], [1, 'hm', 'req'], [1, 'hm', 'back', 1, 1100], [2, 'hx', 'msg']],
-      label: 'Each question has a check that knows the right answer. The test runs three times. The report gives the right answers, the tokens, the seconds and the price.' }; }
+      label: 'Each question has a check that knows the right answer. The test runs three times. The report gives the right answers, the tokens, the seconds and the price.' }; },
+    function (b, phone) { return {
+      o: objects(CHECK, b === 2 ? LARGE : SMALL, ['Form', 'Same tasks', { rows: ['simple', 'messy', 'none'].map(function (t) { return { label: t, mark: b ? 'ok' : null }; }) }]), l: L, on: [['hy'], ['hx', 'hm'], ['hx', 'hm']], hi: ['y', 'x', 'llm'],
+      n: [['y', 'normal tests', 'mint', 0, 0], ['x', 'before and after', 'sand', 1, 1, phone ? '' : 'over'], ['x', 'three times', 'violet', 2, null, phone ? '' : 'over'], ['llm', 'a new model', 'sand', 2]],
+      go: [[0, 'hy', 'msg'], [1, 'hx', 'msg'], [1, 'hm', 'req', 0, 900], [2, 'hm', 'req'], [2, 'hm', 'back', 1, 1100]],
+      label: 'A small change of the text needs only the normal tests. A cut in the prompt needs the same tasks before and after. Another model needs the full test, three times.' }; }
   ];
-  var NB = [3, 3, 3, 3, 3, 3];
-  var STEPS = ['A cheap wrong answer', 'Count every try', 'Two numbers that look better', 'Each call reads everything again', 'Small model or large one', 'Check, repeat, report']
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var STEPS = ['A cheap wrong answer', 'Count every try', 'Two numbers that look better', 'Each call reads everything again', 'Small model or large one', 'Check, repeat, report', 'When to measure it']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w10d15', title: 'Cost per successful task', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['right answer', '#9fd28f'], ['tokens', '#efb041', 1], ['wrong answer', '#e5534b', 1]],

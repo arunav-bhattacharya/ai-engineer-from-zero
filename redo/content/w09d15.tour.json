@@ -6,67 +6,67 @@
    "title": "One event, four programs",
    "beats": [
     {
-     "text": "Olivia opens a pull request on GitHub, and she wants a second reader."
+     "text": "Olivia opens a pull request, and she asks for a second reader."
     },
     {
-     "text": "GitHub sends an event to a small program of her team, the hook."
+     "text": "The event of GitHub arrives at the hook."
     },
     {
-     "text": "GitHub waits 10 seconds at most, so the hook replies at once.",
-     "say": "GitHub waits ten seconds at most, so the hook replies at once."
+     "text": "GitHub waits 10 seconds at most, but the reply is there at once.",
+     "say": "GitHub waits ten seconds at most, but the reply is there at once."
     },
     {
-     "text": "Another program, the worker, reads the change later and takes its time."
+     "text": "The worker is in no hurry. It takes the change later."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
+    "insight",
+    "Key idea",
     "The hook starts the work. The worker does it."
    ]
   },
   {
-   "title": "Check the signature first",
+   "title": "Who sent it, and is it safe?",
    "beats": [
     {
-     "text": "The hook has a public address, so a stranger can send an event too."
+     "text": "A false event looks like a real one."
     },
     {
-     "text": "So Olivia gives GitHub and the hook the same secret."
+     "text": "Olivia puts one secret at two places: at GitHub, and at the hook."
     },
     {
-     "text": "GitHub signs each event with it, and the hook makes the same signature again."
+     "text": "With it, both make the same signature, and the event is accepted."
     },
     {
-     "text": "The stranger does not have the secret, so the hook refuses the false event."
+     "text": "The stranger cannot make this signature, and gets a 403.",
+     "say": "The stranger cannot make this signature, and gets an error."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "Check the raw bytes before you read the event."
+    "warn",
+    "Watch out",
+    "Check the raw bytes. If you read and write the JSON first, a space can move."
    ]
   },
   {
    "title": "The same event twice",
    "beats": [
     {
-     "text": "Somebody presses a button, and GitHub sends the same event a second time."
+     "text": "GitHub sends an event that the hook has seen before."
     },
     {
-     "text": "The hook makes an ID from the repository, the number and the commit."
+     "text": "The repository, the number and the commit are the same, so the ID is the same."
     },
     {
-     "text": "Temporal knows this ID, so no second review starts."
+     "text": "Temporal finds the ID, and the hook replies: already known."
     },
     {
-     "text": "If Temporal is down, the hook replies 503, so nobody thinks that the review runs.",
-     "say": "If Temporal is down, the hook replies with an error, so nobody thinks that the review runs."
+     "text": "With Temporal down, the hook replies with an error, and the event can come again."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
+    "next",
+    "Rule",
     "Make the ID of the work from the work."
    ]
   },
@@ -74,62 +74,62 @@
    "title": "Read one hunk at a time",
    "beats": [
     {
-     "text": "The worker asks git for the change, and no shell reads the command."
+     "text": "The worker starts git with a list of arguments, and no shell reads them."
     },
     {
-     "text": "The change comes in hunks, and each header says where its lines start."
+     "text": "Each hunk has a header, and the header says at which line it starts."
     },
     {
-     "text": "The model gets one hunk at a time, and it copies the faulty line."
+     "text": "The model sends back a copy of the line that looks wrong."
     },
     {
-     "text": "Then code finds the number of that line and writes it down for Olivia."
+     "text": "Code compares the copy with the hunk, and Olivia gets the line number."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "Give git a list of arguments, and no shell."
+    "tip",
+    "Tip",
+    "Let the model judge, and let code count."
    ]
   },
   {
    "title": "The review survives a crash",
    "beats": [
     {
-     "text": "The worker stops in the middle, with two hunks in work."
+     "text": "The worker is gone, with two hunks in its hands."
     },
     {
-     "text": "Temporal has the result of each finished step, so git does not run again."
+     "text": "Everything that was finished is safe in Temporal."
     },
     {
-     "text": "Temporal cannot see the crash, so it waits for the time limit, two minutes."
+     "text": "Now the clock of the lost steps must run out first."
     },
     {
-     "text": "Then a new worker repeats only the two lost hunks."
+     "text": "A new worker takes the two hunks, and nothing else."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
-    "A long time limit means a long wait after a crash."
+    "tip",
+    "Tip",
+    "Set the time limit a little above your slowest step."
    ]
   },
   {
    "title": "Count the false alarms",
    "beats": [
     {
-     "text": "The team measures two models on changes with a known fault, and on good changes."
+     "text": "Half of the changes in the test have a fault, and half are good."
     },
     {
-     "text": "The small model finds 33 of 36 faults, but it also reports 28 of 36 good changes.",
-     "say": "The small model finds thirty-three of thirty-six faults, but it also reports twenty-eight good changes."
+     "text": "With good changes, the small model still gives an alarm in 28 of 36 runs.",
+     "say": "With good changes, the small model still gives an alarm in twenty-eight of thirty-six runs."
     },
     {
-     "text": "The larger one finds only 19 faults, with 2 false alarms.",
-     "say": "The larger one finds only nineteen faults, with two false alarms."
+     "text": "The larger one gives only 2, but it misses many faults.",
+     "say": "The larger one gives only two, but it misses many faults."
     },
     {
-     "text": "So a report is only a comment, and Olivia decides."
+     "text": "Its report is a comment beside the code, and Olivia has the last word."
     }
    ],
    "rule": [

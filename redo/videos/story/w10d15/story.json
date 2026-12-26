@@ -2,245 +2,276 @@
  "slug": "w10d15-concept",
  "lesson": "w10d15",
  "title": "Cost per successful task",
- "claim": "Count the tokens of all runs, also the failed ones, and divide by the runs that pass.",
- "idea": "A small, cheap model gets the question of Alice wrong in most tries. Alice knows this from her old printer: a card at home costs half the price, but most cards are spoiled. So she counts all the cards and divides by the clean ones. An app does the same with tokens and right answers.",
+ "claim": "Count the tokens of all tries, also the failed ones, and divide by the right answers.",
+ "idea": "A team wants to change to a model that is twenty times cheaper for each token. Olivia, the reviewer, wants the price of a right answer. Alice had the same question with an old printer: the cheap card was the expensive one. Olivia tests three questions, ten times each, and puts the table into the pull request.",
  "map": [
+  [
+   "A try",
+   "A card from the printer"
+  ],
+  [
+   "An answer that is right",
+   "A clean card"
+  ],
   [
    "The small model",
    "The old printer at home"
   ],
   [
    "The large model",
-   "The printer in the copy shop"
-  ],
-  [
-   "A token",
-   "A sheet of paper"
-  ],
-  [
-   "The price of a token",
-   "The price of a sheet"
-  ],
-  [
-   "A task with a right answer",
-   "A clean card"
-  ],
-  [
-   "The help pages in each call",
-   "The test sheet before each batch"
-  ],
-  [
-   "The check of an answer",
-   "The look of Alice at each card"
+   "The copy shop"
   ]
  ],
  "limits": [
-  "Alice sees a spoiled card at once, but a wrong answer can look clean. Step 13 says it.",
-  "A printer never prints the old sheets again, but each call of a model reads everything again. Step 9 says it.",
-  "The prices of the cards and of the tokens are examples. The runs are real, on our computer."
+  "Alice sees a bad card at once. A wrong answer can look right, so code must check it.",
+  "All runs are real, on our computer, with qwen3.5:4b as the small and qwen3.5:9b as the large model. The dollars are examples: the prices of Haiku 5.5 and Sonnet 5.5."
  ],
- "poster": "4.4",
+ "poster": "7.4",
  "fine": [
   "thing",
   "nothing",
   "morning",
   "string",
   "during",
-  "building"
+  "building",
+  "ceiling",
+  "morning"
  ],
+ "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   6,
+   13
+  ],
+  "where": [
+   14
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "divide by the right ones": [
+    5,
+    7
+   ],
+   "two numbers that mislead": [
+    8
+   ],
+   "tokens or dollars": [
+    11,
+    12
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "One right answer",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Alice with her phone and the chat of the bill app. At the right the two models with their names.",
+   "title": "The cheap model tries again",
+   "picture": "Olivia next to a large scale. For each try, a coin falls on the left side, and the answer on the right side turns to clay and falls off, so the scale tilts. Then the name, Cost per successful task: three coins on one side, one right answer on the other, and the scale is level. The promise.",
+   "open": {
+    "problem": "A cheap model gives wrong answers, and the company pays for each try. Nobody knows what one right answer costs.",
+    "topic": "Cost per successful task",
+    "promise": "You measure it, you see two numbers that mislead, and you choose the model."
+   },
    "lines": [
-    "Alice asks the bill app: did my water payment go through, and what is left to pay?",
-    "A small, cheap model writes: yes, your payment went through.",
-    "But the payment failed, and she still has to pay about forty-two dollars.",
-    "In our test, the small model got this question wrong in most tries.",
-    "A large model gets it right more often, but it has a higher price.",
-    "So which model costs less for one right answer?"
+    "Your app pays an AI model for each answer, so your team finds one that costs twenty times less.",
+    "A customer asks: did my water payment go through?",
+    "The cheap model says yes, but the payment failed.",
+    "The customer asks again, the answer is wrong again, and you pay for each try.",
+    "So how much does one right answer really cost?",
+    "It is called the cost per successful task: count all tries, and divide by the right ones.",
+    "In this video, you measure it, you see two numbers that mislead, and you choose the model."
    ]
   },
   {
-   "title": "Twenty invitations",
-   "beat": "MAP",
-   "shows": "Home",
-   "picture": "Alice at home next to her old printer, and at the right the copy shop. The price of one card under each place.",
+   "title": "A change of one line",
+   "picture": "The pull request: one line changes the model. The comment of a teammate: 20 times cheaper. Olivia asks for a number.",
    "lines": [
-    "Alice knows this question from paper.",
-    "She plans a party, and she wants to print twenty invitations on thick card.",
-    "Her old printer at home needs thirty cents for one card, with the ink.",
-    "The copy shop takes sixty cents for one card.",
-    "So at home, a card looks like half the price."
+    "The change is one line in a pull request: the small model takes the place of the large one.",
+    "A teammate writes: each token costs twenty times less, so we can merge it today.",
+    "A token is a small piece of text, and you pay for each one that the model reads or writes.",
+    "Olivia, the developer who reviews it, asks one question: how often is the small one right?",
+    "Nobody knows, so she wants a test before the merge."
    ]
   },
   {
-   "title": "Six cards",
-   "beat": "SHOW",
-   "shows": "Home",
-   "picture": "The printer, large. Card after card comes out and goes into a row at the right: two with a stripe, two crooked, two clean.",
+   "title": "Six cards from the old printer",
+   "picture": "A room with an old printer. Six cards come out: two with a stripe, two crooked, two clean.",
    "lines": [
-    "She starts at home with a test sheet, to see if the ink comes out.",
-    "Then she prints six cards.",
-    "Two cards have a stripe of ink.",
-    "Two more are crooked, because the card is too thick for this printer.",
+    "Alice had the same question last week, with paper.",
+    "She needs invitations for a party, and her old printer at home takes thirty cents for a card.",
+    "The copy shop takes sixty cents, so at home a card looks like half the price.",
+    "She prints six cards: two have a stripe of ink, and two more are crooked.",
     "Only two cards are clean."
    ]
   },
   {
    "title": "The price of a clean card",
-   "beat": "SHOW",
-   "shows": "Home",
    "picture": "The six cards. Four fly into the bin. The sum appears line by line.",
    "lines": [
-    "The four spoiled cards go into the bin, but she paid for them too.",
+    "The four bad cards go into the bin, but she paid for them too.",
     "Six cards for thirty cents each cost one dollar eighty.",
     "She has two clean cards, so one clean card costs ninety cents.",
-    "And the test sheet comes on top.",
-    "In the copy shop, all the cards are clean, so one clean card costs sixty cents.",
-    "So Alice takes her party to the copy shop."
+    "In the copy shop, each card is clean, so a clean card costs sixty cents.",
+    "The cheap printer is the expensive one."
    ]
   },
   {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Rows: at the left the printer, at the right the model.",
+   "title": "The same sum for an app",
+   "picture": "A formula out of blocks: the tokens of all tries, divided by the right answers. The line of code that checks an answer.",
    "lines": [
-    "An app with a model pays for its answers in the same way.",
-    "The old printer is the small model, and the copy shop is the large one.",
-    "A sheet of paper is a token: a small piece of text that a model reads or writes.",
-    "The price of a sheet is the price of a token.",
-    "A clean card is a task with a right answer.",
-    "So the number that we need is called the cost per successful task."
+    "Olivia does the same sum for the app.",
+    "A card is one try, and a clean card is an answer that is right.",
+    "So she adds the tokens of all tries, and divides them by the right answers.",
+    "For this, code must know if an answer is right.",
+    "She writes a small check: the payment failed, and forty-one dollars seventy-five are still due."
    ]
   },
   {
-   "title": "Thirty tries",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Three question cards, one under the other. At the right of each one the line of code that checks its answer.",
+   "title": "Three questions, thirty tries",
+   "picture": "Three rows with ten blocks each. Blue tries turn green or red.",
    "lines": [
-    "To get this number, we ran a real test with the small model.",
-    "It got three questions, ten times each.",
-    "The first one is simple: how much is due on this bill?",
-    "The second one is the messy question of Alice.",
-    "The third one asks about a gas bill, but she has no gas bill, so the model must say so.",
-    "A few lines of code check each answer, like Alice looks at each card."
+    "One question is not enough, so she takes three, and asks each one ten times.",
+    "A simple one: how much is due on this bill?",
+    "A messy one, in the words of a real customer: did it go through, and what is left to pay?",
+    "And one without an answer: this customer has no gas bill, so the model must say so.",
+    "The small model gets twenty-two of thirty right.",
+    "The simple question is right each time, the messy one four times, and the last one eight times."
    ]
   },
   {
-   "title": "Count all, divide by the right ones",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Thirty small boxes in three rows, with a tick or a cross. Then the division, then three bars.",
+   "title": "Divide by the right ones",
+   "picture": "The real output of the script in the terminal. Then three bars: all three, simple, messy.",
    "lines": [
-    "The thirty tries used about seventy-five thousand tokens.",
-    "Twenty-two answers passed the check, and eight did not.",
-    "Now divide all the tokens by the right answers.",
-    "One right answer costs about three thousand four hundred tokens.",
+    "Now the sum: the thirty tries used about seventy-five thousand tokens.",
+    "Divide them by twenty-two, and one right answer costs about three thousand four hundred.",
     "For the simple question, it is two thousand five hundred.",
-    "For the question of Alice, it is more than eight thousand, because six of ten tries failed."
+    "For the messy question, it is more than eight thousand, because six of ten tries failed.",
+    "So the price of a model is not one number: it depends on the question."
    ]
   },
   {
-   "title": "Two numbers that look better",
-   "beat": "PROOF",
-   "shows": "Software",
+   "title": "Two numbers that mislead",
    "picture": "Three bars in scale: divided by all tries, failed tries left out, and the full count.",
    "lines": [
     "From the same tries, you can also make two numbers that look better.",
     "Divide by all thirty tries, and you get two thousand five hundred.",
-    "But then a failed answer counts like a right one.",
+    "But then a wrong answer counts like a right one.",
     "Or leave out the failed tries, and you get two thousand three hundred.",
     "But then you forget the cards in the bin.",
     "Only the full count shows the price of a right answer."
    ]
   },
   {
-   "title": "Everything again",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Three bars, one for each call. Each one has the same large part and grows a little.",
+   "title": "Each call reads everything again",
+   "picture": "Three glass trays, one for each call. Each one holds the same large block, the help pages, and one block of data more.",
    "lines": [
     "Why does one answer need so many tokens?",
-    "Because for one question, the app calls the model more than once.",
-    "In this try, the question of Alice needed three calls.",
+    "For one question, the app calls the model more than once.",
     "The first call reads the question and all the help pages of the company.",
-    "Then the app looks up data, and the second call reads everything again, with this data.",
-    "The third call reads everything once more.",
-    "A printer does not do this, because it never prints the old sheets again."
+    "Then the app looks up the payment, and the second call reads everything again, with this data.",
+    "The third call reads everything one more time.",
+    "So each page in the prompt costs you three times."
    ]
   },
   {
-   "title": "The test sheet",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The printer with its test sheet at the left. At the right the bars with and without the help pages.",
+   "title": "Take the pages out",
+   "picture": "Two trays: with the pages 22 right, without them 21. Two bars: 3,403 and 1,385 tokens.",
    "lines": [
-    "Before each batch of cards, Alice prints a test sheet.",
-    "The help pages are like this test sheet, because each call pays for them again.",
-    "So we took the pages out and ran the test again.",
-    "About the same number of answers passed.",
+    "These three questions do not need the help pages, so Olivia takes them out.",
+    "She runs the same thirty tries again.",
+    "The small model gets twenty-one right, so nearly nothing is lost.",
     "But one right answer now costs less than half of the tokens.",
-    "If a question needs one of the pages, this cut breaks the answer, so test after each cut."
+    "Test after each cut, because another question can need one of the pages."
    ]
   },
   {
-   "title": "The large model",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Two rows of ten boxes, and two bars in scale.",
+   "title": "Now the large model",
+   "picture": "Two rows of ten blocks: the messy question on the small and on the large model. Under them two bars: 13,320 and 3,462 tokens.",
    "lines": [
     "Now the large model gets the same questions, also without the pages.",
     "Both models get the simple question right each time.",
-    "But the question of Alice is hard, and the small model is right in one or two of ten tries.",
-    "So its price for one right answer is about thirteen thousand tokens.",
-    "The large model needs only three thousand five hundred.",
+    "The messy question is different: now the small model is right in one or two of ten.",
+    "So one right answer costs it about thirteen thousand tokens.",
+    "The large model is right in six of ten, and it needs only three thousand five hundred.",
     "Counted in tokens, the small model loses, like the old printer."
    ]
   },
   {
-   "title": "Two numbers to compare",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "A table with two pairs: the printers and the models. Under each pair the product as two bars.",
+   "title": "Four times or twenty times",
+   "picture": "A scale out of blocks: four times the tokens on one side, twenty times the price on the other.",
    "lines": [
-    "But the company pays in dollars, not in tokens.",
-    "At home, Alice needs three cards for a clean one, and the copy shop takes two times the price.",
-    "Three is more than two, so the old printer loses.",
-    "The small model needs four times the tokens.",
-    "But with our example prices, a token of the large model costs twenty times as much.",
-    "Four is less than twenty, so here the small model wins."
+    "But the company pays in dollars, and not in tokens.",
+    "On the messy question, the small model needs four times the tokens.",
+    "With our example prices, each token of the large model costs twenty times as much.",
+    "Four is less than twenty, so in dollars the small model wins, unlike the old printer.",
+    "But this is only the price of the tokens.",
+    "The customer gets eight or nine wrong answers of ten, and each one can cost you a call to support."
    ]
   },
   {
-   "title": "A wrong answer looks clean",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "A spoiled card at the left. At the right a real answer of the small model, with a mark on the wrong bill.",
+   "title": "The table in the pull request",
+   "picture": "The pull request again, with a table of real numbers and the decision: a router.",
    "lines": [
-    "One thing is different.",
-    "Alice sees a spoiled card at once.",
-    "This real answer looks clean, but the amount belongs to another bill.",
-    "So each question needs a check that knows the right answer.",
-    "Without a check, you cannot count the right answers, and you do not know their price."
+    "Olivia puts a small table into the pull request, and now the team can decide.",
+    "For simple questions, the small model is right each time, so it can do them.",
+    "For messy questions, the large model stays, because a wrong answer costs more than tokens.",
+    "So it is not one model or the other: a router looks at each question, and sends it to one.",
+    "She runs the whole test three times, and writes down the lowest and the highest number."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TRY",
-   "shows": "Software",
-   "picture": "Five rows, one for each thing to do.",
+   "title": "When do you need this number?",
+   "picture": "Three places. Then three questions from top to bottom.",
    "lines": [
-    "Take three questions of your own app: a simple one, a messy one, and one without an answer.",
-    "Write a small check for each one.",
-    "Run each question ten times, and add up the tokens of all the tries.",
-    "Then divide by the answers that pass.",
-    "Read the failed answers too, because a check can be too strict.",
-    "Now change one thing, a shorter text or another model, and run the test again."
+    "You need this number before you change a model, a prompt, or the documents in it.",
+    "Three questions help you to start.",
+    "Can code see if an answer is right?",
+    "Then write the check first, and test with real questions.",
+    "Do you pay for each token?",
+    "Then compare in dollars, with the prices of today.",
+    "Can a wrong answer harm somebody?",
+    "Then the right answers come first, and the price comes second."
+   ]
+  },
+  {
+   "title": "Dos and don'ts",
+   "picture": "Two columns.",
+   "lines": [
+    "Some habits keep this number honest.",
+    "Count each try, also the failed ones.",
+    "Look at each kind of question alone.",
+    "Run the test three times.",
+    "Read the failed answers, because a check can be too strict.",
+    "Do not compare only the price of a token.",
+    "Do not leave out the failed tries.",
+    "Do not trust one single run.",
+    "And do not cut the prompt without a new test."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The scale of the opening one more time: all tries on the left side, the right answers on the right side. Then three steps.",
+   "lines": [
+    "Look at the cheap model one more time.",
+    "All tries go into the count, the right ones and the wrong ones.",
+    "Divide by the right ones, and you know the price.",
+    "Then look at the harm of a wrong answer, and choose the model.",
+    "Your turn: take three questions of your own app, and write a check for each one.",
+    "Run each question ten times, and add up all the tokens.",
+    "Then change one thing, and compare the two numbers."
    ]
   }
  ]

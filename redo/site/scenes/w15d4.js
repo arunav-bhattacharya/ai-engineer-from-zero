@@ -1,115 +1,111 @@
-/* w15d4 · Repair only the failed branch: the stage is the map of the page. Five steps, with the names and the order of the five parts
-   (content/w15d4.tour.json). The places and the engine are those of scenes/w15d1.js, the same in all six lessons of the second capstone.
-   `add` is the report with its four parts. From step 4 on, the code stands in the place of the data and the policy texts. Step 2 is flat: who reads from whom.
-   Each step is data: objects, links and beats. */
+/* w15d4 · Repair only the failed branch: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w15d4.tour.json). A star, with the engine of w00s: the graph or the store in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Mia, the customer or the letter stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say, LH = G.LH;   // LH: an arrow aims this far below the centre of an object
-  // ask: the bubble of the customer, mia: the bubble of Mia. [x of the end with the tail, y, wrap width, tail]
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-253, -174, 492, 360], mid: -7, half: 236, hub: [24, 6], who: [150, -57], llm: [150, 69], add: [-80, -46], cust: [-172, -92], policy: [-168, 48], data: [-64, 100],
-      ask: [-152, -143, 200, 'bl'], mia: [166, -132, 170, 'br'] },
-    phone: { viewBox: [-180, -206, 360, 400], mid: 0, half: 172, hub: [0, 0], who: [-126, -63], llm: [126, 63], add: [132, -66], cust: [0, -132], policy: [-134, 67], data: [6, 99],
-      ask: [-16, -172, 116, 'br'], mia: [-142, -154, 116, 'bl'] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var OUT = { person: G.person, form: G.form, app: G.app, model: G.model, ledger: G.ledger, docs: G.docs, tool: G.tool };
-  var DRAW = { person: D.Person, form: D.Form, app: D.App, model: D.Model, ledger: D.Ledger, docs: D.Docs, tool: D.Tool };
-  var UP = { form: 26, app: 40, docs: 30 };   // how far a note stands over the centre of its object, for the notes over an object
-  var OVER = { add: true, hub: true };
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var MIA = ['Mia', 'person', { role: 'person', cut: 'bob', hair: '#5A3A28', shirt: '#4F6E9A', skin: 'light' }], CUS = ['Customer', 'person', { role: 'person', cut: 'bob', hair: '#B0703C', shirt: '#7A8F6A', skin: 'light' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
-  var ALL = {
-    who: ['Mia', 'person', { role: 'engineer', cut: 'bob', hair: '#5A3A28', shirt: '#6F87B0', skin: 'light' }],
-    cust: ['Customer', 'person', { role: 'customer', cut: 'crop', hair: '#D0B17A', shirt: '#A9744F', skin: 'light' }],
-    hub: ['Helper', 'app'], llm: ['Chat model', 'model'], policy: ['Policy texts', 'docs'], data: ['Bank data', 'ledger', { rows: 8 }]
-  };
-  var MH = ['mh', 'who', 'hub', 'both'], HL = ['hl', 'hub', 'llm', 'both'], HC = ['hc', 'hub', 'cust', 'both', 'U', 'V'], HA = ['ha', 'hub', 'add', 'end'], AC = ['ac', 'add', 'cust', 'end'];
-  var NEAR = [MH, HL, HC], CHAIN = [MH, HL, HA, AC];
-  var parts = function (a, b, c, d) { return [r('facts', a), r('plan', b), r('money', c), r('letter', d)]; };
-  var CODE = { policy: ['Code', 'tool'] };
-  // Step 2, flat: the four parts and who reads from whom
-  function branch(b, phone, A) {
-    var at = phone ? { plan: [-84, -142], money: [84, -142], letter: [84, -6], facts: [-84, 130] } : { plan: [-155, -84], money: [-7, -84], letter: [141, 6], facts: [-155, 96] };
-    var node = function (id, text, mat) { return { id: id, x: at[id][0], y: at[id][1], text: text, mat: mat, maxW: 140 }; }, again = b >= 1, kept = b >= 2;
-    var F = { idp: 'fl', hot: [['money'], ['money', 'letter'], ['facts', 'plan']][b],
-      nodes: [node('plan', kept ? 'Plan: saved' : 'Plan', kept ? 'green' : 'blue'), node('money', again ? 'Money: again' : 'Money: wrong fee', again ? 'orange' : 'red'),
-        node('letter', again ? 'Letter: again' : 'Letter', again ? 'orange' : 'blue'), node('facts', kept ? 'Facts: saved' : 'Facts', kept ? 'green' : 'blue')],
-      edges: [{ from: 'plan', to: 'money' }, { from: 'money', to: 'letter' }, { from: 'plan', to: 'letter', via: 'v' }, { from: 'facts', to: 'letter' }] };
-    return { grid: false, links: '', ents: D.Flowchart(F), packets: b === 1 ? K({ id: 'p0', kind: 'mine' }) : '', over: '', anims: b === 1 ? [['fl1', 'p0', { duration: 1000 }]] : [], label: 'The map of the lesson. ' + A.t + '. ' + A.label };
-  }
   var STEP = [
-    { t: 'Four parts, one graph', links: CHAIN, add: ['Report', 'form', { rows: parts() }],
-      label: 'The helper of Mia writes a report in four parts: facts, plan, money and letter. Each part reads only the data that it needs.',
+    { t: 'One wrong fee, and all of it again', obj: { hub: ['Report', 'form', { rows: [r('10 fields'), r('fee')] }], tr: CUS, tl: ['Checker', 'tool'], bl: ['Model', 'model'], br: ['Cost', 'docs'] },
+      links: [['ch', 'tl', 'hub'], ['mh', 'bl', 'hub', 'both'], ['hc', 'hub', 'tr'], ['hp', 'hub', 'br']],
+      label: 'The checker finds one red field. Everything goes back to the start. Eleven fields come out again, and ten of them look like before.',
       beats: [
-        { hi: 'who hub', hot: 'mh', mia: 'One wrong fee. Why write it all again?', note: { hub: ['11 fields, each time', 'sand'] }, go: [['mh', 'req']] },
-        { hi: 'add', hot: 'ha', mia: null, note: { hub: null, add: ['four parts', 'violet'] }, set: { add: { rows: parts('ok', 'ok', 'ok', 'ok') } }, go: [['ha', 'mine']] },
-        { hi: 'data policy', hot: 'hd hp', note: { data: ['for the facts', 'violet'], policy: ['for plan, money', 'violet'] }, go: [['hd', 'msg', 0, 1], ['hp', 'msg', 600, 1]] }] },
-    { t: 'A key for each part', flat: branch, beats: [{}, {}, {}],
-      label: 'A flowchart of the four parts. The plan leads to the money, and the facts, the plan and the money lead to the letter. The money has a wrong fee, so the money and the letter run again. The facts and the plan keep their saved results.' },
-    { t: 'The sums go wrong', links: CHAIN, add: ['Report', 'form', { rows: parts('ok', 'ok', 'bad', 'ok') }],
-      label: 'The chat model writes all four parts of the report. The money part stays wrong, and only 5 of 36 runs are solved.',
+        { hi: 'tl hub', hot: 'ch', set: { hub: { rows: [r('10 fields', 'ok'), r('fee', 'bad')] } }, go: [['ch', 'req']] },
+        { hi: 'bl', hot: 'mh', note: { tr: ['waits', 'sand'] }, go: [['mh', 'back', 0, 1]] },
+        { hi: 'hub br', hot: 'mh hp', set: { hub: { rows: [r('10 fields', 'ok'), r('fee', 'ok')] } }, note: { br: ['8,000 tokens', 'danger'] }, go: [['mh', 'req'], ['hp', 'write', 900]] }] },
+    { t: 'Four parts, and who reads whom', obj: { hub: ['Money', 'form', { rows: [r('fees'), r('total')] }], tr: ['Letter', 'docs'], tl: ['Data', 'ledger', { rows: 5 }], bl: ['Plan', 'form', { rows: [r('action'), r('date')] }], br: ['Facts', 'form', { rows: [r('ids'), r('amount')] }] },
+      links: [['dm', 'tl', 'hub'], ['pm', 'bl', 'hub'], ['ml', 'hub', 'tr']],
+      label: 'Code puts the data on the table. Each part takes only what it reads. The arrows show who waits for whom.',
       beats: [
-        { hi: 'llm add', hot: 'hl ha', note: { llm: ['writes all 4 parts', 'sand'] }, go: [['hl', 'back', 0, 1], ['ha', 'poison', 1000]] },
-        { hi: 'add', hot: 'hl ha', note: { add: ['one fee is wrong', 'danger'] }, go: [['ha', 'poison', 0, 1], ['hl', 'req', 1000]] },
-        { hi: 'who', hot: 'mh', note: { who: ['5 of 36 solved', 'danger'] }, go: [['mh', 'poison', 0, 1]] }] },
-    { t: 'Give the sums to code', links: CHAIN, obj: CODE, add: ['Report', 'form', { rows: parts() }],
-      label: 'Code writes the facts and the money. The chat model writes the plan and the letter. Now 29 of 36 runs are solved.',
+        { hi: 'tl', hot: '', note: { tl: ['by code', 'mint'] } },
+        { hi: 'bl br', hot: 'dm', set: { bl: { rows: [r('action', 'ok'), r('date', 'ok')] }, br: { rows: [r('ids', 'ok'), r('amount', 'ok')] } }, go: [['dm', 'req']] },
+        { hi: 'hub tr', hot: 'pm ml', set: { hub: { rows: [r('fees', 'ok'), r('total', 'ok')] } }, note: { tr: ['the last one', 'violet'] }, go: [['pm', 'req'], ['ml', 'req', 900]] }] },
+    { t: 'A key for each part', obj: { hub: ['Graph', 'app'], tr: ['Model', 'model'], tl: ['Money', 'form', { rows: [r('new key')] }], bl: ['Plan', 'form', { rows: [r('old key')] }], br: ['Store', 'shelf'] },
+      links: [['mg', 'tl', 'hub'], ['pg', 'bl', 'hub'], ['gm', 'hub', 'tr', 'both'], ['gs', 'hub', 'br', 'both']],
+      label: 'Each part carries a key. A fault changes one key, and one door opens. The other results wait in the store.',
       beats: [
-        { hi: 'policy', hot: 'hp ha', set: { add: { rows: parts('ok', '', 'ok', '') } }, note: { policy: ['facts, money', 'mint'] }, go: [['hp', 'mine', 0, 1], ['ha', 'mine', 1000]] },
-        { hi: 'llm', hot: 'hl ha', set: { add: { rows: parts('ok', 'ok', 'ok', 'ok') } }, note: { llm: ['plan, letter', 'violet'] }, go: [['hl', 'back', 0, 1], ['ha', 'back', 1000]] },
-        { hi: 'who cust', hot: 'mh ac', note: { who: ['29 of 36 solved', 'mint'], cust: ['total 162.10', 'mint'] }, go: [['ac', 'back'], ['mh', 'back', 0, 1]] }] },
-    { t: 'What the rerun saves', links: CHAIN, obj: CODE, add: ['Report', 'form', { rows: parts('ok', 'bad', '', '') }],
-      label: 'The plan failed. It stands at the start, so the money and the letter must run again too. The saving came from small prompts and from code.',
+        { hi: 'tl bl', hot: 'mg pg', go: [['mg', 'req'], ['pg', 'req', 500]] },
+        { hi: 'tl tr', hot: 'gm', set: { tl: { rows: [r('new key', 'bad')] } }, note: { tr: ['1 call', 'sand'] }, go: [['gm', 'req'], ['gm', 'back', 900, 1]] },
+        { hi: 'bl br', hot: 'gs', set: { bl: { rows: [r('old key', 'ok')] } }, note: { br: ['no call', 'mint'] }, go: [['gs', 'req'], ['gs', 'back', 800, 1]] }] },
+    { t: 'Then the sums go wrong', obj: { hub: ['Money', 'form', { rows: [r('fee 1'), r('fee 2'), r('total')] }], tr: CUS, tl: ['Model', 'model'], bl: ['Prompt', 'docs'], br: ['Checker', 'tool'] },
+      links: [['mh', 'tl', 'hub'], ['pm', 'bl', 'hub'], ['hc', 'hub', 'br', 'both'], ['hu', 'hub', 'tr']],
+      label: 'The money part writes three numbers. One gets better, and another one breaks. The graph gives up, and the customer waits.',
       beats: [
-        { hi: 'add', hot: 'ha', note: { add: ['the plan failed', 'danger'] }, go: [['ha', 'poison', 0, 1]] },
-        { hi: 'hub', hot: 'hl hp', note: { hub: ['all after it runs again', 'sand'] }, go: [['hl', 'req'], ['hp', 'mine', 600]] },
-        { hi: 'policy llm', hot: 'hl hp', set: { add: { rows: parts('ok', 'ok', 'ok', 'ok') } }, note: { add: null, llm: ['small prompts', 'mint'], policy: ['no tokens', 'mint'] }, go: [['hl', 'back', 0, 1], ['hp', 'mine', 0, 1]] }] }
+        { hi: 'tl hub', hot: 'mh', set: { hub: { rows: [r('fee 1', 'bad'), r('fee 2', 'ok'), r('total', 'ok')] } }, go: [['mh', 'req']] },
+        { hi: 'hub bl', hot: 'pm mh', set: { hub: { rows: [r('fee 1', 'ok'), r('fee 2', 'bad'), r('total', 'ok')] } }, go: [['pm', 'req'], ['mh', 'poison', 800]] },
+        { hi: 'br tr', hot: 'hc', note: { br: ['stop', 'danger'], tr: ['no answer', 'sand'] }, go: [['hc', 'poison']] }] },
+    { t: 'Give the sums to code', obj: { hub: ['Report', 'form', { rows: [r('facts'), r('plan'), r('money'), r('letter')] }], tr: CUS, tl: ['Code', 'tool'], bl: ['Model', 'model'], br: ['Checker', 'tool', { mat: 'purple' }] },
+      links: [['ch', 'tl', 'hub'], ['mh', 'bl', 'hub'], ['hk', 'hub', 'br', 'both'], ['hu', 'hub', 'tr']],
+      label: 'The facts and the money go to a small program. For words, the model is still there. Twenty-nine runs reach the end again.',
+      beats: [
+        { hi: 'tl', hot: 'ch', set: { hub: { rows: [r('facts', 'ok'), r('plan'), r('money', 'ok'), r('letter')] } }, note: { tl: ['copy, sum', 'mint'] }, go: [['ch', 'write']] },
+        { hi: 'bl', hot: 'mh', set: { hub: { rows: [r('facts', 'ok'), r('plan', 'ok'), r('money', 'ok'), r('letter', 'ok')] } }, note: { bl: ['words', 'violet'] }, go: [['mh', 'req']] },
+        { hi: 'br tr', hot: 'hk hu', note: { br: ['29 of 36', 'mint'] }, go: [['hk', 'req'], ['hu', 'req', 900]] }] },
+    { t: 'What really saved the money', obj: { hub: ['Money', 'form', { rows: [r('sum')] }], tr: ['Letter', 'docs'], tl: ['Facts', 'docs'], bl: ['Plan', 'docs'], br: MIA },
+      links: [['pm', 'bl', 'hub'], ['ml', 'hub', 'tr']],
+      label: 'A fault in the plan pulls the others with it. A fault in the letter stays alone. In our runs, the plan failed.',
+      beats: [
+        { hi: 'bl hub tr', hot: 'pm ml', note: { bl: ['3 parts', 'danger'] }, go: [['pm', 'poison'], ['ml', 'poison', 900]] },
+        { hi: 'tr', hot: '', note: { tr: ['1 part', 'sand'] } },
+        { hi: 'br bl', hot: 'pm', note: { br: ['sees why', 'mint'] }, go: [['pm', 'req']] }] },
+    { t: 'When a split is worth it', obj: { hub: ['Your task', 'app'], tr: MIA, tl: ['Short answer', 'docs'], bl: ['Long report', 'shelf'], br: ['Code', 'tool'] },
+      links: [['mt', 'tr', 'hub'], ['a', 'hub', 'tl'], ['b', 'hub', 'bl'], ['c', 'hub', 'br']],
+      label: 'A short answer goes out as a whole. A long one goes into four boxes. The sums leave the prompt first.',
+      beats: [
+        { hi: 'tl', hot: 'a', note: { tl: ['as a whole', 'mint'] }, go: [['a', 'req']] },
+        { hi: 'bl', hot: 'b', note: { bl: ['4 parts', 'violet'] }, go: [['b', 'write'], ['b', 'write', 250], ['b', 'write', 500]] },
+        { hi: 'br tr', hot: 'c mt', note: { br: ['sums first', 'mint'] }, go: [['mt', 'req'], ['c', 'write', 900]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var A = STEP[s], F = FORM[phone ? 'phone' : 'wide']; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
-    if (A.flat) return A.flat(b, phone, A);
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
     // the state after beat b: a later note, bubble or option of an object takes the place of the older one
-    var B = A.beats[b], notes = {}, opt = {}, say = {}, O = {}, hi = {}, hot = (B.hot || '').split(' '), obj = Object.assign({}, ALL, A.obj, A.add ? { add: A.add } : {});
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
     A.beats.slice(0, b + 1).forEach(function (q, k) {
       Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
       Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
-      ['ask', 'mia'].forEach(function (o) { if (q[o] !== undefined) say[o] = q[o] && { t: q[o], k: k }; });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
-    var IDS = ['cust', 'add', 'who', 'policy', 'hub', 'llm', 'data'].filter(function (k) { return obj[k]; });
-    IDS.forEach(function (k) { O[k] = OUT[obj[k][1]](F[k][0], F[k][1]); });
-    // the two links to the left have one trunk, from the helper to a fork J: it is drawn one time, and each link keeps its full path for the dots
-    var u = (O.data.x - O.hub.x) / 2 + O.data.y - O.hub.y, J = { x: O.data.x - u, y: O.data.y - u / 2, a: 0, t: 0 }, cold = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
-    var fork = D.Connect(J, O.hub, { heads: 'end', g1: 0, variant: cold('hp') === 'solid' ? 'solid' : cold('hd') }).svg + [['hp', 'policy'], ['hd', 'data']].map(function (l) {
-      return D.Connect(J, O[l[1]], { heads: 'end', g1: 0, variant: cold(l[0]) }).svg + '<path id="' + l[0] + '" d="M' + O.hub.x + ',' + (O.hub.y + LH) + ' L' + J.x + ',' + (J.y + LH) + ' L' + O[l[1]].x + ',' + (O[l[1]].y + LH) + '" fill="none" stroke="none"/>';
-    }).join('');
-    var links = fork + A.links.map(function (l) {
-      return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3], variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed', prefer: phone && l[5] || l[4] || 'U' }).svg;
-    }).join('');
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
     var ents = IDS.map(function (k) {
-      var o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k], enter: B.enter === k }, obj[k][2], opt[k]);
-      if (obj[k][1] === 'model' && hi[k]) o.glow = true;
-      if (obj[k][1] === 'person') o.face = o.x < O.hub.x + 1 ? 'right' : 'left';
-      return DRAW[obj[k][1]](o);
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
     }).join('');
-    var wide = function (text, fs) { return D.measure(text) * fs * .9 / 10.5; };
-    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object, or over the object (OVER). It ends before the edge of the frame
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
     Object.keys(notes).forEach(function (k) {
       var q = notes[k]; if (!q) return;
-      var w = (wide(q.t, 11.5) + 16) / 2, x = Math.max(F.mid - F.half + w, Math.min(F.mid + F.half - w, O[k].x)), y = OVER[k] ? O[k].y - (phone && k === 'hub' ? 32 : UP[obj[k][1]]) : G.under(O[k]) + 23;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
       over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
-    ['ask', 'mia'].forEach(function (k) {
-      var q = say[k], f = F[k]; if (!q) return;
-      var w = Math.min(f[2], wide(q.t, 11)) + 26;
-      over += S({ x: f[0] + (f[3][1] === 'l' ? w / 2 : -w / 2), y: f[1], text: q.t, tone: 'ask', tail: f[3], max: f[2], hold: phone, enter: q.k === b });
-    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w15d4', title: 'Repair only the failed branch', level: 'Advanced',
-    legend: [['question', '#f3b47f'], ['good answer', '#9fd28f'], ['data', '#efb041', 1], ['a part', '#b79ce6'], ['wrong', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w15d4', title: 'Repair only the failed branch', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

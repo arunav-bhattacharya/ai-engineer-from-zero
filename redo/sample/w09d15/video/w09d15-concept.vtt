@@ -1,316 +1,229 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.920
-In Olivia's team, one small code change skipped the first bill in a list.
+00:00:00.800 --> 00:00:06.400
+A customer has three open bills. Your app adds them, and it shows one total.
 
-00:00:05.620 --> 00:00:06.680
-Nobody saw the fault.
+00:00:07.100 --> 00:00:12.807
+She pays it. But the first bill was not in this total. It stays open, and now it is late.
 
-00:00:07.380 --> 00:00:10.288
-Now Olivia wants a second reader for each change.
+00:00:13.507 --> 00:00:18.683
+The cause is one small change in the code. Two people read it, and nobody saw the fault.
 
-00:00:10.988 --> 00:00:15.812
-An agent must read it, and it must start by itself, with no person at the keyboard.
+00:00:19.383 --> 00:00:23.884
+So you want one more reader for each change, and it must start by itself.
 
-00:00:16.512 --> 00:00:21.369
-So how does an event on GitHub become one good review, and can the team trust that review?
+00:00:24.584 --> 00:00:29.705
+This is a code review agent. An event on GitHub starts it, with nobody at the keyboard.
 
-00:00:22.069 --> 00:00:23.206
-Keep that question in mind.
+00:00:30.405 --> 00:00:35.496
+In this video, you build its front door, you make it safe in a crash, and you measure its work.
 
-00:00:25.406 --> 00:00:29.590
-When somebody proposes a change, GitHub sends an event to a web address.
+00:00:37.696 --> 00:00:42.090
+Olivia is the developer of this app. This is the change on GitHub.
 
-00:00:30.290 --> 00:00:32.818
-The small program behind that address is called a hook.
+00:00:42.790 --> 00:00:48.090
+The old loop takes each bill. The new loop takes bill number one, then two, and so on.
 
-00:00:33.518 --> 00:00:35.874
-GitHub wants a reply within ten seconds.
+00:00:48.790 --> 00:00:54.221
+But Python counts from zero, so the first bill has the number zero. The loop never adds it.
 
-00:00:36.574 --> 00:00:39.311
-A local model needs much longer for a large change.
+00:00:54.921 --> 00:00:56.971
+The code runs, and no error comes.
 
-00:00:40.011 --> 00:00:41.766
-So the hook does not call the model.
+00:00:57.671 --> 00:01:02.498
+The agent must read each change like this one, and write down what it finds. A person decides.
 
-00:00:42.466 --> 00:00:45.598
-It checks the event, starts the work, and replies at once.
+00:01:04.698 --> 00:01:09.040
+How does your program know that a new change is there? You give GitHub a web address.
 
-00:00:47.798 --> 00:00:49.399
-Three other programs share the rest.
+00:01:09.740 --> 00:01:14.617
+For each new change, GitHub sends a message to this address. This is a webhook.
 
-00:00:50.099 --> 00:00:51.275
-GitHub is the sender.
+00:01:15.317 --> 00:01:20.518
+The small program behind the address is the hook. GitHub waits ten seconds for its reply.
 
-00:00:51.975 --> 00:00:54.748
-Temporal remembers the work and each finished step.
+00:01:21.218 --> 00:01:24.811
+A model on your own computer often needs more time than that.
 
-00:00:55.448 --> 00:00:58.315
-The worker reads the change, and it asks the model about it.
+00:01:25.511 --> 00:01:30.964
+So the hook does not ask the model. It checks the message, it starts the work, and it replies.
 
-00:00:59.015 --> 00:01:01.528
-The agent only writes a file with its findings.
+00:01:33.164 --> 00:01:36.182
+Olivia knows this from the front desk of a laboratory.
 
-00:01:02.228 --> 00:01:06.564
-It cannot approve a change, so a wrong review costs some minutes, and not more.
+00:01:36.882 --> 00:01:41.547
+She brings a sample, and the man at the desk first asks who she is.
 
-00:01:07.264 --> 00:01:10.386
-Keep the hook small, and do the slow work somewhere else.
+00:01:42.247 --> 00:01:47.404
+He writes the number of the sample into his book, and he gives her a receipt. She can go.
 
-00:01:12.586 --> 00:01:14.521
-Think of the front desk of a laboratory.
-
-00:01:15.221 --> 00:01:18.809
-Olivia brings a sample, and Leo first checks who she is.
-
-00:01:19.509 --> 00:01:23.503
-He makes a number from the label on the sample, and writes it in his book.
-
-00:01:24.203 --> 00:01:27.416
-He gives her a receipt at once, and she can go.
-
-00:01:28.116 --> 00:01:30.301
+00:01:48.104 --> 00:01:50.381
 The slow test runs in another room.
 
-00:01:32.501 --> 00:01:35.310
-Later, a second tube arrives, with the same label.
+00:01:51.081 --> 00:01:57.019
+One day, the same sample comes a second time. Its number is in the book, so nobody tests it again.
 
-00:01:36.010 --> 00:01:37.881
-The same label gives the same number.
+00:01:59.219 --> 00:02:04.636
+The front desk is the hook. It is small and fast, and its receipt is the reply to GitHub.
 
-00:01:38.581 --> 00:01:42.223
-Leo finds this number in his book, so nobody tests the sample again.
+00:02:05.336 --> 00:02:08.610
+The number of the sample is the ID of the review.
 
-00:01:42.923 --> 00:01:45.274
-He only says that the test already runs.
+00:02:09.310 --> 00:02:13.730
+The book is Temporal, a server that keeps each finished step of a job.
 
-00:01:47.474 --> 00:01:48.905
-The hook is the front desk.
+00:02:14.430 --> 00:02:18.283
+And the other room is the worker, the program that asks the model.
 
-00:01:49.605 --> 00:01:52.656
-The number from the label is the id of the review.
+00:02:20.483 --> 00:02:25.018
+The address of the hook is public. So a stranger can send a message too.
 
-00:01:53.356 --> 00:01:56.678
-The book is Temporal, and the test room is the worker.
+00:02:25.718 --> 00:02:28.442
+That is why GitHub and the hook share a secret.
 
-00:01:57.378 --> 00:01:59.297
-The comparison stops at one point.
+00:02:29.142 --> 00:02:33.430
+GitHub makes a signature from the secret and the exact text of the message.
 
-00:01:59.997 --> 00:02:02.092
-A laboratory test has a known quality.
+00:02:34.130 --> 00:02:37.452
+The hook makes the signature again, and it compares the two.
 
-00:02:02.792 --> 00:02:05.145
-Our reviewer has one only after somebody measures it.
+00:02:38.152 --> 00:02:42.130
+One other character in the text, and the signature is completely different.
 
-00:02:07.345 --> 00:02:11.047
-The address of the hook is public, so a stranger can send an event too.
+00:02:42.830 --> 00:02:46.823
+The hook refuses such a message, and it does not use one word of it.
 
-00:02:11.748 --> 00:02:13.452
-How does the hook know the real sender?
+00:02:49.023 --> 00:02:53.810
+A good signature shows who sent the message. It does not make the content safe.
 
-00:02:14.152 --> 00:02:16.208
-GitHub and the hook share a secret.
+00:02:54.510 --> 00:02:58.361
+The message names a project and a commit, and both can be wrong.
 
-00:02:16.908 --> 00:02:21.060
-GitHub makes a signature from the secret and the exact text of the event.
+00:02:59.061 --> 00:03:04.028
+So the hook has its own list of projects. It takes nothing that is not on this list.
 
-00:02:21.760 --> 00:02:25.162
-The hook makes the same signature again, and compares the two.
+00:03:04.728 --> 00:03:09.356
+And a commit must look like a commit: forty characters, and nothing else.
 
-00:02:25.862 --> 00:02:30.390
-If one character changed, the signatures are different, and the hook refuses the event.
+00:03:10.056 --> 00:03:14.976
+A text from outside must never choose a folder on your disk, or become a part of a command.
 
-00:02:32.590 --> 00:02:34.826
-Do this before you read anything else.
+00:03:17.176 --> 00:03:21.151
+Now a colleague presses a button, and GitHub sends the same message again.
 
-00:02:35.526 --> 00:02:38.333
-And if nobody set the secret, the hook must not start.
+00:03:21.851 --> 00:03:26.264
+It is a correct message, with a correct signature. What stops the second review?
 
-00:02:39.033 --> 00:02:42.105
-But a good signature proves only who sent the event.
+00:03:26.964 --> 00:03:31.930
+The ID does. The hook makes it from the project, the number of the change, and the commit.
 
-00:02:42.805 --> 00:02:44.596
-It does not make the content safe.
+00:03:32.630 --> 00:03:37.308
+The same commit gives the same ID. Temporal knows it, and it starts nothing.
 
-00:02:45.296 --> 00:02:51.149
-So the hook accepts only projects from a fixed list, and only a commit number in the right form.
+00:03:38.008 --> 00:03:42.398
+And if Temporal does not answer? Then the hook must reply with an error.
 
-00:02:51.849 --> 00:02:52.938
-First check who sent it.
+00:03:43.098 --> 00:03:46.881
+If the hook says yes, everybody thinks that the review runs, and nobody looks again.
 
-00:02:53.638 --> 00:02:54.800
-Then check what it says.
+00:03:49.081 --> 00:03:55.581
+Now the worker has time. It asks Git for the change, and it cuts the change into pieces.
 
-00:02:57.000 --> 00:03:00.256
-Somebody presses a button, and GitHub sends the same event again.
+00:03:56.281 --> 00:04:00.834
+One piece is a hunk: some changed lines, and a few lines around them.
 
-00:03:00.956 --> 00:03:03.093
-The second delivery is correct in each detail.
+00:04:01.534 --> 00:04:04.256
+The model gets one hunk, and it looks for a fault.
 
-00:03:03.793 --> 00:03:05.178
-Pause, and make a guess.
+00:04:04.956 --> 00:04:10.527
+We first asked it for the number of the faulty line. It was right in five of thirty-six tries.
 
-00:03:08.178 --> 00:03:09.364
-What stops a second review?
+00:04:11.227 --> 00:04:15.967
+Then we asked for a copy of the line, and code looked up the number. Now nineteen were right.
 
-00:03:10.064 --> 00:03:13.298
-An id does, and the hook makes it from the work itself.
+00:04:18.167 --> 00:04:23.168
+A review of a large change takes minutes. In this time, the worker can crash.
 
-00:03:13.998 --> 00:03:18.422
-It holds the project, the number of the change, and the commit, its exact version.
+00:04:23.868 --> 00:04:28.461
+We tried it. Our worker reads two hunks at the same time, and we killed it in the middle.
 
-00:03:19.122 --> 00:03:21.111
-The second event gives the same id.
-
-00:03:21.811 --> 00:03:24.953
-Temporal already knows it, so no second review starts.
-
-00:03:27.153 --> 00:03:28.321
-One more case matters.
-
-00:03:29.021 --> 00:03:32.785
-Suppose that Temporal is down, and the hook cannot start the work.
-
-00:03:33.485 --> 00:03:35.042
-Then it must reply with an error.
-
-00:03:35.742 --> 00:03:40.126
-If it replies with success, everybody thinks that the review runs, and nobody looks again.
-
-00:03:40.826 --> 00:03:43.240
-Never report success for an event that you lost.
-
-00:03:45.440 --> 00:03:47.403
-Now the worker needs the change.
-
-00:03:48.103 --> 00:03:51.319
-It asks Git, and Git returns the change in blocks.
-
-00:03:52.019 --> 00:03:54.509
-One block of changed lines is called a hunk.
-
-00:03:55.209 --> 00:03:57.309
-The model gets one hunk at a time.
-
-00:03:58.009 --> 00:04:01.208
-It looks for a fault, and it copies the faulty line.
-
-00:04:01.908 --> 00:04:05.912
-It does not give the line number, because in our first version that number was often wrong.
-
-00:04:06.612 --> 00:04:10.060
-Code finds the copied line in the hunk, and code counts.
-
-00:04:12.260 --> 00:04:14.064
-The worker is careful with Git too.
-
-00:04:14.764 --> 00:04:19.815
-It never builds a command as one long text, because a strange name can start a second one.
-
-00:04:20.515 --> 00:04:22.004
-This way has a price.
-
-00:04:22.704 --> 00:04:27.906
-The model does not see the rest of the file, so a fault that needs two places stays hidden.
-
-00:04:28.606 --> 00:04:31.118
-Let the model judge, and let code count.
-
-00:04:33.318 --> 00:04:36.382
-In the middle of a review, we killed the worker on purpose.
-
-00:04:37.082 --> 00:04:38.568
-Then we started a new one.
-
-00:04:39.268 --> 00:04:43.371
+00:04:29.161 --> 00:04:32.979
 The step with Git did not run again, because Temporal had its result.
 
-00:04:44.071 --> 00:04:48.200
-Two hunks were in work at that moment, and only those two ran again.
+00:04:33.679 --> 00:04:36.910
+Only the two hunks that were in work ran a second time.
 
-00:04:48.900 --> 00:04:51.885
-A hunk that had not started ran one time, as usual.
+00:04:37.610 --> 00:04:43.192
+But they did not start at once. Temporal does not see the crash. It waits for the time limit.
 
-00:04:54.085 --> 00:04:56.910
-But the new worker did not take the two hunks at once.
+00:04:43.892 --> 00:04:49.864
+Our limit was five minutes, so nothing moved for five minutes. Now the limit is two minutes.
 
-00:04:57.610 --> 00:05:00.062
-Temporal cannot see that a worker died.
+00:04:52.064 --> 00:04:57.429
+The agent runs. But can the team trust it? Olivia tests a small model and a larger one.
 
-00:05:00.762 --> 00:05:02.948
-It waits for the time limit of the step.
+00:04:58.129 --> 00:05:03.291
+She takes twelve changes with a known fault, and twelve good ones. Each one runs three times.
 
-00:05:03.648 --> 00:05:08.136
-Our limit was five minutes, so the review stood still for five minutes.
+00:05:03.991 --> 00:05:09.429
+With a fault in the change, the small model finds it in thirty-three of thirty-six runs. Good!
 
-00:05:08.836 --> 00:05:10.749
-Now the limit is two minutes.
+00:05:10.129 --> 00:05:15.133
+But with a good change, it still reports a fault in twenty-eight of thirty-six runs: false alarms.
 
-00:05:11.449 --> 00:05:15.878
-Make each hunk a step of its own, and set the limit a little above your slowest step.
+00:05:15.833 --> 00:05:19.939
+The larger model finds the fault in only nineteen runs, with two false alarms.
 
-00:05:18.078 --> 00:05:19.151
-The report is ready.
+00:05:20.639 --> 00:05:25.096
+With so many false alarms, people soon ignore the reports. So Olivia takes the larger one.
 
-00:05:19.851 --> 00:05:21.377
-Can Olivia's team trust it?
+00:05:27.296 --> 00:05:32.008
+A webhook is useful each time when another system is the first to know about new work.
 
-00:05:22.077 --> 00:05:23.445
-Only a measurement can say that.
+00:05:32.708 --> 00:05:36.918
+Does a program of another company send the event? Then check its signature.
 
-00:05:24.145 --> 00:05:27.530
-We took twelve small changes with a known fault, and twelve good ones.
+00:05:37.618 --> 00:05:42.928
+Does the work take longer than the sender waits? Then only start it, and reply.
 
-00:05:28.230 --> 00:05:30.885
-Two local models read each change three times.
+00:05:43.628 --> 00:05:48.314
+Can the same event come again? Then make the ID from the work, and not from the clock.
 
-00:05:31.585 --> 00:05:34.455
-The small model found thirty-three of thirty-six faults.
+00:05:49.014 --> 00:05:54.743
+Do you only want a report each night? Then start it by the clock, and you need no public address.
 
-00:05:35.155 --> 00:05:37.007
-The larger one found only nineteen.
+00:05:56.943 --> 00:06:01.111
+Check the signature on the text as it came, because each space counts.
 
-00:05:39.207 --> 00:05:40.758
-The small model seems better.
+00:06:01.811 --> 00:06:06.376
+Reply with an error if the work did not start, because then the sender can try again.
 
-00:05:41.458 --> 00:05:44.617
-But it also reported twenty-eight of the thirty-six good changes.
+00:06:07.076 --> 00:06:10.951
+Count the false alarms too, because they cost the trust of the team.
 
-00:05:45.317 --> 00:05:48.014
-A reviewer that complains about everything tells you nothing.
+00:06:11.651 --> 00:06:16.385
+Do not let the agent approve a change, because even a good one misses faults.
 
-00:05:48.714 --> 00:05:50.932
-The larger model gave only two false alarms.
+00:06:17.085 --> 00:06:21.709
+Do not write the secret into the code, because everybody with the code can read it.
 
-00:05:51.632 --> 00:05:54.573
-So the larger one is quiet, and it still misses many faults.
+00:06:22.409 --> 00:06:27.473
+Do not ask the model for something that code can count, because it is often wrong there.
 
-00:05:55.273 --> 00:05:58.456
-Its report is a comment for a person, and Olivia decides.
+00:06:29.673 --> 00:06:35.199
+Does the agent see the bill that was not in the total? The larger model read it six times.
 
-00:05:59.156 --> 00:06:02.065
-Count the false alarms together with the faults that it finds.
+00:06:35.899 --> 00:06:40.303
+Four times, it pointed at the right line: the loop skips the first bill.
 
-00:06:04.265 --> 00:06:06.244
-How does an event become one good review?
+00:06:41.003 --> 00:06:46.704
+One time, its copy of the line was not exact, so code dropped it. One time, it saw nothing.
 
-00:06:06.944 --> 00:06:10.810
-A small hook checks the sender, gives the work an id, and replies at once.
+00:06:47.404 --> 00:06:53.912
+So the agent is one more reader, and not the last one. Olivia looks at the line, and she decides.
 
-00:06:11.510 --> 00:06:14.474
-A worker does the slow part, one hunk at a time.
+00:06:54.612 --> 00:06:59.808
+Now it is your turn. Start the hook on your computer, and send the same event two times.
 
-00:06:15.174 --> 00:06:16.885
-Make the id from the commit.
-
-00:06:17.585 --> 00:06:19.477
-Never report success for lost work.
-
-00:06:20.177 --> 00:06:23.050
-Count false alarms, and let a person decide.
-
-00:06:25.250 --> 00:06:27.088
-Now go to the lab on the page.
-
-00:06:27.788 --> 00:06:31.054
-Send the same event two times, and count the reviews.
+00:07:00.508 --> 00:07:03.215
+How many reviews do you see? The right answer is one.
