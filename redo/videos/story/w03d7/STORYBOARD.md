@@ -21,7 +21,7 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The half answer |  | 41 s |
+| 1 | The half answer |  | 44 s |
 | 2 | Ten lines, and one bad turn |  | 36 s |
 | 3 | The interpreter on the telephone |  | 34 s |
 | 4 | The desk is the chat loop |  | 35 s |
@@ -37,19 +37,20 @@
 | 14 | Dos and don’ts |  | 50 s |
 | 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:05.
+Total: about 9:09.
 
 ### 1. The half answer
 
-**Picture:** A customer, and the answer of the app on a sheet of paper. The words come one by one. The network drops, the sheet tears, and the lower half falls down in clay: but it costs 39 dollars. The upper half goes into the history as if it is complete, and the next answer is wrong. Then the name: the full sheet stands in the history.
+**Picture:** A customer in a greenhouse, the phone with the question, and behind the scene the answer as two strips. The network drops, and the lower strip falls down in red: but it costs 39 dollars. The upper strip goes into the history as if it is complete. The customer asks for the extra cost, the model reads only the half answer, and the next answer on the phone is wrong. At the title, both strips stand in the history.
 
 1. A customer asks the chat of your app: can I pay my bill after the due date?
 2. An AI model writes the answer word by word: yes, you can pay later.
 3. Then the network drops, and the last words get lost: but it costs a fee of thirty-nine dollars.
 4. The app saves the half answer, and now it looks like a full one.
-5. So the next answer is wrong too: no, it costs nothing extra.
-6. In this video, you build a chat app that stays correct when an answer breaks.
-7. You cut it into two files, you save only complete answers, and you write each turn down.
+5. Then the customer asks: does it cost extra?
+6. So the next answer is wrong too: no, it costs nothing extra.
+7. In this video, you build a chat app that stays correct when an answer breaks.
+8. You cut it into two files, you save only complete answers, and you write each turn down.
 
 ### 2. Ten lines, and one bad turn
 

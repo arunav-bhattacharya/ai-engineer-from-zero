@@ -46,7 +46,7 @@ Total: about 9:45.
 
 ### 1. Old code that looks perfect
 
-**Picture:** Victor in a cafe, the window with his coding assistant, and behind the scene a box, the AI model. Old pages lie in it, and a lid closes it. The page with the new name comes later and stays outside, so the assistant writes the old name again. Then the name of the topic.
+**Picture:** Victor in a cafe, his editor with energy.py and the terminal below it, and behind the scene a box, the AI model. Old pages lie in it, and a lid closes it. The page with the new name comes later and stays outside, so the assistant writes the old name np.trapz again, and the test fails again. Then the name of the topic.
 
 1. Your coding assistant writes one line for you, and the line looks perfect.
 2. But your program stops: the function has a new name, and the old one was removed a year ago.

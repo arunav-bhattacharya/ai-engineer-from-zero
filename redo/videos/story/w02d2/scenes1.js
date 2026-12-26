@@ -6,7 +6,11 @@
 
   S[2] = function () {
     var s = '', X = 96, RX = 640, RW = 544, w = k.work;
-    s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Menu app' }) + w.chat(X, 106, 238, [{ me: 1, t: ['Today:', 'tomato soup'], o: { on: 1, wait: '@menu' } }, { t: ['Start your day', 'with our fresh', 'tomato soup.'], o: { on: 2, now: ['2@writes'], wait: '@writes' } }]);
+    // the menu app: a form with one field and a button, and the line for the board. No chat, because the owner talks to nobody
+    var tx = function (x, y, a, c, wt, mid) { return '<text x="' + x + '" y="' + y + '"' + (mid ? ' text-anchor="middle"' : '') + ' style="font-size:20.5px;fill:' + c + ';font-weight:' + wt + '">' + a + '</text>'; }, FX = X + 22, FW = 194;
+    s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Menu app', input: 0 }) + part(tx(FX, 236, 'In the kitchen', '#52627F', 500) + '<rect x="' + FX + '" y="248" width="' + FW + '" height="44" rx="11" fill="#fff" stroke="#AEBBD2" stroke-width="1.4"/><rect x="' + FX + '" y="306" width="' + FW + '" height="44" rx="22" fill="#2E5FB4"/>' + tx(FX + FW / 2, 335, 'Write the line', '#fff', 600, 1), KP({ on: 0 }))
+      + part(tx(FX + 14, 277, 'Tomato soup', '#111A2E', 560), KP({ on: 2, now: ['2@types'], wait: '@types' })) + part(tx(FX, 392, 'For the menu board', '#52627F', 500), KP({ on: 1, wait: '@menu' }))
+      + part('<rect class="hl" x="' + (FX - 6) + '" y="404" width="' + (FW + 12) + '" height="110" rx="16"/><rect x="' + FX + '" y="410" width="' + FW + '" height="98" rx="11" fill="#DCE7F8" stroke="#C3D2EA" stroke-width="1.2"/>' + ['Start your day', 'with our fresh', 'tomato soup.'].map(function (q, i) { return tx(FX + 14, 439 + i * 27, q, '#111A2E', 560); }).join(''), KP({ on: 2, now: ['2@writes'], wait: '@writes' }));
     s += t.who('Emma', 480, 352, 1.9, { on: 0, now: ['1@emma', '5@opens'] });
     s += t.win(RX, 108, RW, 262, 'GitHub: tests of the app', 'github', { on: 3, now: ['3@tests', '4@test'], wait: '@yesterday' }) + t.row(RX, 214, RW, 'Yesterday', 'all green', { on: 3, now: ['3@green'], wait: '@green' }, t.G) + t.row(RX, 270, RW, 'Today', 'one test is red', { on: 4, now: ['4@red'], wait: '@red' }, t.BAD) + t.row(RX, 326, RW, 'Changes in the code', 'none', { on: 4, now: ['4@change'], wait: '@change' });
     s += t.duo(370, 470, 400, 'The same model', 'qwen3.5:4b, on her laptop', { on: 5, now: ['5@model'], wait: '@model' }, '#8DA3C4') + t.duo(784, 470, 400, 'The same question', 'One line about tomato soup', { on: 5, now: ['5@question'], wait: '@question' }, '#8DA3C4');

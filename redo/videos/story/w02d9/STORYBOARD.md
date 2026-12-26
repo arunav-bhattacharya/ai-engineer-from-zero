@@ -45,7 +45,7 @@ Total: about 9:59.
 
 ### 1. The rows that mix
 
-**Picture:** Jack at his desk, the window with his test, and behind the scene his block of a language model. Three rows go in, one for each word. Three rows come out, but each one has the pieces of two words. Then the name of the topic, and the pieces go to their right places.
+**Picture:** Jack at his desk, the terminal with the run of block.py and then the training with a loss that stays, and behind the scene his block of a language model. Three rows go in, one for each word. Three rows come out, but each one has the pieces of two words. Then the name of the topic, and the pieces go to their right places.
 
 1. Jack builds one part of a language model, the kind of AI that writes text.
 2. He sends in three words: dog bites man. The model works with numbers, so each word is one row.

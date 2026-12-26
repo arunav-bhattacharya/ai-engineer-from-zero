@@ -48,7 +48,7 @@ Total: about 10:08.
 
 ### 1. Same question, another answer
 
-**Picture:** Emma at her desk, and a standing wheel with words. Yesterday it stops at Start, and she likes the line. Today it stops at Fresh, in clay: the same question, another line, and the test fails. Then the name of the topic, and a slider for the temperature in the foot of the wheel: at High, the unlikely words get larger pieces.
+**Picture:** Emma at her desk. In her terminal, the test of the menu app passes yesterday and fails today, and git diff shows no change. Behind the scene, a wheel with words: yesterday it stops at Start, today at Fresh. Then the name of the topic, and a slider for the temperature: at High, the unlikely words get larger pieces.
 
 1. Your app asks an AI model for one line about tomato soup, and you like the answer.
 2. The next day it asks exactly the same question, and a different line comes back.
@@ -60,7 +60,7 @@ Total: about 10:08.
 
 ### 2. Green yesterday, red today
 
-**Picture:** Emma at her laptop beside a pull request on GitHub. Yesterday the test was green, and today it is red. The list of changed files is empty.
+**Picture:** The menu app on a phone, a form with one field. Emma at her laptop beside a pull request on GitHub. Yesterday the test was green, and today it is red. The list of changed files is empty.
 
 1. Emma is a developer, and her app writes one line for the menu board of a café.
 2. The owner types what is in the kitchen, and a language model writes the line.

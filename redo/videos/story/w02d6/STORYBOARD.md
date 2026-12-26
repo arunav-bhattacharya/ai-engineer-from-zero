@@ -45,7 +45,7 @@ Total: about 10:42.
 
 ### 1. A name from a long list
 
-**Picture:** Leo at his desk, the window with the test of his bot, and behind the scene a list of six models with their prices. A frame jumps through the list: the small model sends a message to the wrong team, the largest one costs forty times as much. Then the name of the topic, and the frame stands at the cheapest model that is good enough.
+**Picture:** Leo at his desk, the window with the test of his bot, and beside it the list of six models with their prices. A frame jumps through the list: the small model sends a message to the wrong team, the largest one finds the right team, but it costs forty times as much. Then the name of the topic, and the frame stands at the cheapest model that is good enough.
 
 1. Each bot needs an AI model, and for his last bot, Leo took a name from a long list.
 2. First he took a small one, because it costs almost nothing.
