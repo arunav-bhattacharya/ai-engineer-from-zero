@@ -18,11 +18,12 @@
   // step 3: the city office
   S[3] = function () {
     var s = '', Z = 820, V = 364;
-    s += t.office() + t.copier({ on: 0, now: ['4@clerk', '4@copy'] }, { sheet: 1 }) + t.desk(0, { on: 0, now: ['3@desk'] }) + t.desk(1, { on: 0, now: ['3@desk#2'] }) + t.desk(2, { on: 0, now: ['5@boss'] }, { pile: ['#fff'] }) + t.rosa({ on: 0, now: ['2@person'] });
-    s += t.file(0, { on: 2, off: '3@desk#2', now: ['2@file'], wait: '@file' }) + t.file(1, { on: 3, off: '5@desk', now: ['4@file'], wait: '@desk#2' }) + t.file(2, { on: 5, now: ['5@file'], wait: '@desk' });
-    s += w.tag('File 1207', 330, 626, { on: 2, now: ['2@number'], wait: '@number' }) + w.tag('Boss', 660, 626, { on: 5, now: ['5@boss'], wait: '@boss' });
+    s += t.office() + t.desk(0, { on: 0, now: ['3@desk'] }) + t.desk(1, { on: 0, now: ['3@desk#2'] }) + t.desk(2, { on: 0, now: ['5@boss'] }, { pile: ['#fff'] }) + t.rosa({ on: 0, now: ['2@person'] }) + t.copier({ on: 0, now: ['4@clerk', '4@copy'] }, { sheet: 1 });
+    s += t.file(0, { on: 2, off: '3@desk#2', now: ['2@file'], wait: '@file' }) + t.file(1, { on: 3, off: '5@desk', now: ['4@file'], wait: '@desk#2' }) + t.file(2, { on: 5, now: ['5@file'], wait: '@desk' }) + t.copy({ on: 4, wait: '@makes' });
+    s += w.tag('File 1207', 330, 626, { on: 2, now: ['2@number'], wait: '@number' }) + w.tag('Signature of the boss: not yet', 640, 626, { on: 5, now: ['5@boss'], wait: '@signature' });
     [['A file with a number', 2, '@file', C.plum], ['Each desk adds one page', 3, '@adds', C.blue], ['A clerk makes a copy', 4, '@clerk', C.teal], ['The file waits for the boss', 5, '@stays', C.red]].forEach(function (r, i) { s += w.card(Z, 150 + i * 104, V, [r[0]], { on: r[1], now: [r[1] + r[2]], wait: r[2] }, r[3]); });
-    return { s: s };
+    // the copy goes from the file to the copier and stays there
+    var a = L(4, '@copy') - 100, TOP = t.TOP; return { s: s, go: { 4: function (mv) { k.fly('cp3', mv, mv ? [[0, [0, 0], 1], [a, [0, 0], 1, 'ease-in-out'], [a + 450, [TOP[0] / 2, TOP[1] / 2 - 26], 1, 'ease-in-out'], [a + 900, TOP, 1]] : [[0, TOP, 1]]); }, 5: function () { k.fly('cp3', false, [[0, TOP, 1]]); } } };
   };
 
   // step 4: the names
@@ -41,7 +42,7 @@
   S[5] = function () {
     var s = '', W = 540, U = W - 24, G = { x: 936, y: 352, rx: -10, ry: -10 }, on = function (y) { return k.studio.on(G, { x: 0, y: y, z: -14 }); };
     s += w.ide(X, 122, W, 236, 'graph.py', { on: 0, now: ['1@node'] }, 'Python');
-    [K('def') + ' ' + f('approve') + '(state):', '    # ask Rosa, see step 9', '    ' + K('return') + ' {' + q('"approved"') + ': True}'].forEach(function (c, i) { s += w.src(X + 12, 212 + i * 46, U, i + 1, c, { on: 0, now: [['2@function', '2@state'], [], ['2@change', '5@returns']][i] }); });
+    [K('def') + ' ' + f('approve') + '(state):', '    # ask Rosa for her yes', '    ' + K('return') + ' {' + q('"approved"') + ': True}'].forEach(function (c, i) { s += w.src(X + 12, 212 + i * 46, U, i + 1, c, { on: 0, now: [['2@function', '2@state'], [], ['2@change', '5@returns']][i] }); });
     s += h.duo(X, 400, 258, 'In', 'the state', { on: 2, now: ['2@state'], wait: '@state' }, C.plum) + h.duo(X + 282, 400, 258, 'Out', 'a small change', { on: 2, now: ['2@change'], wait: '@change' }, C.olive);
     s += w.txt(936, 142, 'The state of the chat with Rosa', { on: 3, wait: '@state' }, { a: 'middle', s: w.bold }) + w.ltag('The other fields stay', X, 560, { on: 6, now: ['6@stay'], wait: '@stay' });
     var D = k.blocks('n5', [{ k: 'g', glass: 1, w: 470, h: 346, d: 70, p: G, b: 3, at: L(3, '@state'), way: 'side' }, { k: 'm', t: 'messages: 4', w: 380, h: 80, c: 'sky', fs: 28, d: 40, p: on(-100), b: 4, at: L(4, '@messages'), hop: [[6, L(6, '@messages')]] }, { k: 'r', t: 'route: account', w: 380, h: 80, c: 'violet', fs: 28, d: 40, p: on(0), b: 4, at: L(4, '@label') }, { k: 'e', t: 'approved: false', w: 380, h: 80, c: 'slate', fs: 28, d: 40, p: on(100), b: 4, at: L(4, '@approved'), off: [6, L(6, '@puts', -150), G.x, 500] }, { k: 'a', t: 'approved: true', w: 380, h: 80, c: 'mint', fs: 28, d: 40, p: on(100), b: 6, at: L(6, '@puts'), way: [470, 304] }], { on: 0 }, [2400, '70% 45%']);

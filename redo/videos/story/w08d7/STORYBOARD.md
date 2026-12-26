@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that nobody approved |  | 36 s |
-| 2 | Three tools, and one can do harm |  | 35 s |
-| 3 | The desk for returns |  | 25 s |
-| 4 | Who is who at the desk |  | 26 s |
-| 5 | The model asks, your code runs |  | 28 s |
-| 6 | Only the bills of this customer |  | 30 s |
-| 7 | An error that helps |  | 26 s |
-| 8 | The stop in your code |  | 31 s |
-| 9 | What only a person sees |  | 30 s |
-| 10 | The same request again |  | 24 s |
-| 11 | A new date, a new key |  | 30 s |
-| 12 | Do not trust the reply |  | 25 s |
-| 13 | Six requests, twenty times each |  | 31 s |
-| 14 | Agent, form, or fixed program? |  | 34 s |
-| 15 | Dos and don’ts |  | 47 s |
-| 16 | The whole picture, and your turn |  | 31 s |
+| 1 | The payment that nobody approved |  | 35 s |
+| 2 | Three tools, and one can do harm |  | 34 s |
+| 3 | The desk for returns |  | 24 s |
+| 4 | Who is who at the desk |  | 25 s |
+| 5 | The model asks, your code runs |  | 27 s |
+| 6 | Only the bills of this customer |  | 29 s |
+| 7 | An error that helps |  | 25 s |
+| 8 | The stop in your code |  | 30 s |
+| 9 | What only a person sees |  | 29 s |
+| 10 | The same request again |  | 23 s |
+| 11 | A new date, a new key |  | 29 s |
+| 12 | Do not trust the reply |  | 24 s |
+| 13 | Six requests, twenty times each |  | 30 s |
+| 14 | Agent, form, or fixed program? |  | 33 s |
+| 15 | Dos and don’ts |  | 45 s |
+| 16 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:10.
+Total: about 7:54.
 
 ### 1. The payment that nobody approved
 

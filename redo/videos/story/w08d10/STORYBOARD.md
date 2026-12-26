@@ -19,24 +19,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The address comes back |  | 43 s |
-| 2 | The note is gone |  | 33 s |
-| 3 | The name on the door |  | 25 s |
-| 4 | First the list, then the plan |  | 32 s |
-| 5 | One sentence, four places |  | 31 s |
-| 6 | Search each table |  | 27 s |
-| 7 | Two kinds of copies |  | 29 s |
-| 8 | Why a search is not enough |  | 25 s |
-| 9 | The function forget |  | 29 s |
-| 10 | Three ways, ten tries each |  | 29 s |
-| 11 | A mark stops the return |  | 40 s |
-| 12 | The test looks into each place |  | 31 s |
-| 13 | Rules for what stays |  | 28 s |
-| 14 | When you need a real delete |  | 39 s |
-| 15 | Dos and don'ts |  | 35 s |
-| 16 | The whole picture, and your turn |  | 36 s |
+| 1 | The address comes back |  | 42 s |
+| 2 | The note is gone |  | 32 s |
+| 3 | The name on the door |  | 24 s |
+| 4 | First the list, then the plan |  | 31 s |
+| 5 | One sentence, four places |  | 30 s |
+| 6 | Search each table |  | 26 s |
+| 7 | Two kinds of copies |  | 28 s |
+| 8 | Why a search is not enough |  | 24 s |
+| 9 | The function forget |  | 28 s |
+| 10 | Three ways, ten tries each |  | 28 s |
+| 11 | A mark stops the return |  | 39 s |
+| 12 | The test looks into each place |  | 30 s |
+| 13 | Rules for what stays |  | 27 s |
+| 14 | When you need a real delete |  | 38 s |
+| 15 | Dos and don'ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:32.
+Total: about 8:16.
 
 ### 1. The address comes back
 

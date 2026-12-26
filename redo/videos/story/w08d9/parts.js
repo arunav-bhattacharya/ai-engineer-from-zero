@@ -46,7 +46,9 @@
   var R = h.R = { n: 'CityOffice', x: 440, y: 408, f: 1.42, U: 134, V: 78, o: {} }, DU = h.DU = [-88, 2, 92];
   h.office = function () { return h.room(R, { on: 0, now: [] }); };
   h.desk = function (i, o, f) { var p = h.at(R, DU[i], -4); return part(k.halo(p[0], p[1] - 22, 66, 62) + draw('TrayDesk', p[0], p[1], R.f * 1.12, Object.assign({ who: [h.CL1, h.CL2, h.BOSS][i] }, f)), h.KP(o)); };
-  h.copier = function (o, f) { var p = h.at(R, -40, 52); return part(k.halo(p[0], p[1] - 26, 56, 58) + draw('ShopCopier', p[0], p[1], R.f * .86, f || {}), h.KP(o)); };
+  h.copier = function (o, f) { var p = h.at(R, -32, -56); return part(k.halo(p[0], p[1] - 26, 56, 58) + draw('ShopCopier', p[0], p[1], R.f * .86, f || {}), h.KP(o)); };
+  // the copy of the file: it lies on the file of desk 2 (0, 0), and h.TOP is the way from there to the top of the copier
+  h.copy = function (o) { var p = h.at(R, DU[1] + 14, -6, 34), c = h.at(R, -32, -56, 52); h.TOP = [c[0] - p[0], c[1] - p[1]]; return part('<g id="cp3">' + draw('Sheet', p[0], p[1], R.f * .62, {}) + '</g>', h.KP(o)); };
   // the file on desk i
   h.file = function (i, o) { var p = h.at(R, DU[i] + 14, -6, 31); return part(k.halo(p[0], p[1], 34, 20) + draw('SchoolFolder', p[0], p[1], R.f * .62, {}), h.KP(o)); };
   h.rosa = function (o, f) { return h.who(R, -92, -58, k.CAST.Rosa, o, f); };

@@ -1,340 +1,340 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.061
+00:00:00.800 --> 00:00:04.900
 Rosa asks the agent in her bill app: pay my power bill.
 
-00:00:05.761 --> 00:00:12.234
+00:00:05.600 --> 00:00:11.810
 An agent is an AI model that can use tools. It finds the bill, and it waits for her yes.
 
-00:00:12.934 --> 00:00:15.447
+00:00:12.510 --> 00:00:14.919
 In that moment, the server restarts.
 
-00:00:16.147 --> 00:00:20.149
+00:00:15.619 --> 00:00:19.458
 Her request was only in the memory of the server, so it is gone.
 
-00:00:20.849 --> 00:00:25.604
+00:00:20.158 --> 00:00:24.719
 Rosa says yes, and the agent only says hello. Her bill stays open.
 
-00:00:26.304 --> 00:00:30.178
+00:00:25.419 --> 00:00:29.146
 LangGraph is a library that saves the work of an agent after each step.
 
-00:00:30.878 --> 00:00:35.971
+00:00:29.846 --> 00:00:34.728
 In this video, you see how to build such an agent, how it waits, and how it pays one time.
 
-00:00:38.171 --> 00:00:41.648
+00:00:36.928 --> 00:00:40.266
 Daniel is a developer, and this agent is his code.
 
-00:00:42.348 --> 00:00:47.543
+00:00:40.966 --> 00:00:45.957
 The issue on GitHub says: a customer said yes after a deploy, and nothing was paid.
 
-00:00:48.243 --> 00:00:51.645
+00:00:46.657 --> 00:00:49.917
 He opens the code, and he finds a loop and a list.
 
-00:00:52.345 --> 00:00:56.692
+00:00:50.617 --> 00:00:54.791
 The list holds the messages, and the loop calls the model again and again.
 
-00:00:57.392 --> 00:01:01.562
+00:00:55.491 --> 00:00:59.489
 Python keeps this list in memory, so it ends when the process ends.
 
-00:01:02.262 --> 00:01:07.626
+00:01:00.189 --> 00:01:05.341
 His loop needs two new things: it must save its work, and its wait must survive a restart.
 
-00:01:09.826 --> 00:01:13.505
+00:01:07.541 --> 00:01:11.075
 A city office saves its work too, and it can wait for days.
 
-00:01:14.205 --> 00:01:18.754
+00:01:11.775 --> 00:01:16.152
 A person asks for a permit, and the request goes into a file with a number.
 
-00:01:19.454 --> 00:01:24.230
+00:01:16.852 --> 00:01:21.445
 The file goes from desk to desk, and each desk adds one page.
 
-00:01:24.930 --> 00:01:28.275
+00:01:22.145 --> 00:01:25.349
 After each desk, a clerk makes a copy of the file.
 
-00:01:28.975 --> 00:01:34.810
+00:01:26.049 --> 00:01:31.657
 The last desk needs the signature of the boss, so the file stays there until the boss signs.
 
-00:01:37.010 --> 00:01:39.626
+00:01:33.857 --> 00:01:36.366
 LangGraph has a name for each of these things.
 
-00:01:40.326 --> 00:01:44.004
+00:01:37.066 --> 00:01:40.596
 The file is the state: the data that all steps share.
 
-00:01:44.704 --> 00:01:48.638
+00:01:41.296 --> 00:01:45.080
 A desk is a node: one step, and you write it as a function.
 
-00:01:49.338 --> 00:01:54.034
+00:01:45.780 --> 00:01:50.291
 The way to the next desk is an edge: a rule that picks the next node.
 
-00:01:54.734 --> 00:01:57.624
+00:01:50.991 --> 00:01:53.774
 The clerk with the copies is the checkpointer.
 
-00:01:58.324 --> 00:02:03.104
+00:01:54.474 --> 00:01:59.066
 The number of the file is the thread id: one thread is one chat.
 
-00:02:03.804 --> 00:02:05.877
+00:01:59.766 --> 00:02:01.756
 Nodes and edges together are the graph.
 
-00:02:08.077 --> 00:02:11.000
+00:02:03.956 --> 00:02:06.763
 Start with the smallest part, one node.
 
-00:02:11.700 --> 00:02:16.636
+00:02:07.463 --> 00:02:12.198
 It is a normal Python function: the state goes in, and a small change comes out.
 
-00:02:17.336 --> 00:02:19.299
+00:02:12.898 --> 00:02:14.776
 Look at the state of the chat with Rosa.
 
-00:02:19.999 --> 00:02:25.271
+00:02:15.476 --> 00:02:20.537
 It has the messages, a label for the type of question, and a field with the name approved.
 
-00:02:25.971 --> 00:02:29.553
+00:02:21.237 --> 00:02:24.664
 This node returns only one field: approved is true.
 
-00:02:30.253 --> 00:02:34.686
+00:02:25.364 --> 00:02:29.636
 LangGraph puts this one field into the state, and the messages stay as they are.
 
-00:02:36.886 --> 00:02:41.240
+00:02:31.836 --> 00:02:36.033
 Now follow the request of Rosa. The agent has five nodes.
 
-00:02:41.940 --> 00:02:46.295
+00:02:36.733 --> 00:02:40.918
 The first node, route, puts a label on it: this is about her account.
 
-00:02:46.995 --> 00:02:51.604
+00:02:41.618 --> 00:02:46.069
 The second node, agent, calls the model, and the model asks for a search of her bills.
 
-00:02:52.304 --> 00:02:56.518
+00:02:46.769 --> 00:02:50.833
 The third node, tools, does this search, and the result goes back to the model.
 
-00:02:57.218 --> 00:03:02.075
+00:02:51.533 --> 00:02:56.219
 Now the model asks for the payment. This needs a person, so the edge goes to approve.
 
-00:03:02.775 --> 00:03:09.383
+00:02:56.919 --> 00:03:03.279
 After her yes, the node tools pays. The last node, check, tests the reply before Rosa gets it.
 
-00:03:10.083 --> 00:03:13.620
+00:03:03.979 --> 00:03:07.384
 Daniel keeps his prompts and his tools: only the loop is new.
 
-00:03:15.820 --> 00:03:18.269
+00:03:09.584 --> 00:03:11.931
 Where is the request when the server restarts?
 
-00:03:18.969 --> 00:03:24.143
+00:03:12.631 --> 00:03:17.599
 After each node, the checkpointer saves a copy of the state. This copy is a checkpoint.
 
-00:03:24.843 --> 00:03:29.781
+00:03:18.299 --> 00:03:23.044
 Here are the copies of one thread, after route, agent, tools, and agent again.
 
-00:03:30.481 --> 00:03:33.126
+00:03:23.744 --> 00:03:26.283
 Now the server stops, and its memory is empty.
 
-00:03:33.826 --> 00:03:37.889
+00:03:26.983 --> 00:03:30.883
 The new server gets the same thread id, and it loads the last copy.
 
-00:03:38.589 --> 00:03:43.084
+00:03:31.583 --> 00:03:35.897
 So the chat is back, and the graph knows that approve is the next node.
 
-00:03:45.284 --> 00:03:48.675
+00:03:38.097 --> 00:03:41.359
 But the copies help only if they are in a safe place.
 
-00:03:49.375 --> 00:03:54.094
+00:03:42.059 --> 00:03:46.593
 Daniel tests two places, and he starts the program again each time.
 
-00:03:54.794 --> 00:03:58.898
+00:03:47.293 --> 00:03:51.239
 With the copies in memory, the new program finds zero messages.
 
-00:03:59.598 --> 00:04:03.497
+00:03:51.939 --> 00:03:55.688
 With the copies in a file, it finds four, and it asks for the yes again.
 
-00:04:04.197 --> 00:04:06.210
+00:03:56.388 --> 00:03:58.324
 A file is good on your own computer.
 
-00:04:06.910 --> 00:04:10.018
+00:03:59.024 --> 00:04:02.010
 For real customers, use a database, such as Postgres.
 
-00:04:12.218 --> 00:04:14.215
+00:04:04.210 --> 00:04:06.130
 How does the graph wait for Rosa?
 
-00:04:14.915 --> 00:04:18.049
+00:04:06.830 --> 00:04:09.838
 The approve node calls one function: interrupt.
 
-00:04:18.749 --> 00:04:23.796
+00:04:10.538 --> 00:04:15.373
 The graph stops there, its state is saved, and the question goes to the app.
 
-00:04:24.496 --> 00:04:28.964
+00:04:16.073 --> 00:04:20.359
 Rosa sees the bill and the amount, and she can answer now or in two days.
 
-00:04:29.664 --> 00:04:33.821
+00:04:21.059 --> 00:04:25.056
 When she taps yes, the app sends her answer to the same thread.
 
-00:04:34.521 --> 00:04:39.778
+00:04:25.756 --> 00:04:30.804
 Now interrupt gives this yes back to the node, and the graph goes on, also on a new server.
 
-00:04:41.978 --> 00:04:45.143
+00:04:33.004 --> 00:04:36.038
 This design has a trap, and you must know it.
 
-00:04:45.843 --> 00:04:49.765
+00:04:36.738 --> 00:04:40.504
 Think of a node that pays first, and then asks for the yes.
 
-00:04:50.465 --> 00:04:54.315
+00:04:41.204 --> 00:04:44.901
 Rosa says yes. Which line of the node runs next?
 
-00:04:55.015 --> 00:04:59.610
+00:04:45.601 --> 00:04:50.006
 Not the line after the stop: the whole node starts again from its first line.
 
-00:05:00.310 --> 00:05:04.400
+00:04:50.706 --> 00:04:54.639
 The checkpoint keeps the state, but it does not keep the place inside a function.
 
-00:05:05.100 --> 00:05:10.346
+00:04:55.339 --> 00:05:00.368
 So the first line pays again, then interrupt gives the yes back, and the node ends.
 
-00:05:11.046 --> 00:05:14.625
+00:05:01.068 --> 00:05:04.505
 This is a real run: one bill, one yes, and two payments.
 
-00:05:16.825 --> 00:05:20.760
+00:05:06.705 --> 00:05:10.491
 The repair is small: the stop and the payment go into two nodes.
 
-00:05:21.460 --> 00:05:27.064
+00:05:11.191 --> 00:05:16.581
 Approve only reads the bill and asks, so it can run two times and nothing bad happens.
 
-00:05:27.764 --> 00:05:30.000
+00:05:17.281 --> 00:05:19.435
 Its result, approved, goes into the state.
 
-00:05:30.700 --> 00:05:34.829
+00:05:20.135 --> 00:05:24.115
 The node tools comes after it, and it pays only if approved is true.
 
-00:05:35.529 --> 00:05:40.204
+00:05:24.815 --> 00:05:29.303
 The same test again: approve starts two times, and the bill is paid one time.
 
-00:05:40.904 --> 00:05:46.777
+00:05:30.003 --> 00:05:35.648
 And if the server stops inside tools? The payment tool first looks if the bill is still open.
 
-00:05:47.477 --> 00:05:50.098
+00:05:36.348 --> 00:05:38.869
 The rule is short: change nothing before the stop.
 
-00:05:52.298 --> 00:05:56.212
+00:05:41.069 --> 00:05:44.842
 Daniel does not trust one good run, so he writes a test.
 
-00:05:56.912 --> 00:06:02.179
+00:05:45.542 --> 00:05:50.606
 Each try asks for the payment, stops the program, starts it again, and gives an answer.
 
-00:06:02.879 --> 00:06:06.756
+00:05:51.306 --> 00:05:55.029
 Twenty tries say yes, and each one leaves exactly one payment.
 
-00:06:07.456 --> 00:06:10.368
+00:05:55.729 --> 00:05:58.541
 Twenty tries say no, and no money moves.
 
-00:06:11.068 --> 00:06:15.001
+00:05:59.241 --> 00:06:03.021
 The test reads the payments in the database, not the words of the chat.
 
-00:06:15.701 --> 00:06:20.137
+00:06:03.721 --> 00:06:07.987
 In some tries, the model also asked in the chat: do you confirm this payment?
 
-00:06:20.837 --> 00:06:25.913
+00:06:08.687 --> 00:06:13.554
 A yes to that question is only text. The money goes only after the stop in the code.
 
-00:06:28.113 --> 00:06:33.223
+00:06:15.754 --> 00:06:20.662
 Rosa must also see that the agent works, because a run can take some seconds.
 
-00:06:33.923 --> 00:06:37.550
+00:06:21.362 --> 00:06:24.848
 LangGraph can send each word to the app while the model writes it.
 
-00:06:38.250 --> 00:06:42.672
+00:06:25.548 --> 00:06:29.783
 But these words are a draft, and the check node can still replace them.
 
-00:06:43.372 --> 00:06:47.381
+00:06:30.483 --> 00:06:34.333
 In our test, it replaced seven of twenty-two drafts.
 
-00:06:48.081 --> 00:06:51.573
+00:06:35.033 --> 00:06:38.379
 So Rosa reads an answer, and then it changes in front of her.
 
-00:06:52.273 --> 00:06:55.893
+00:06:39.079 --> 00:06:42.552
 Show her the steps first, such as: I look for your bill.
 
-00:06:56.593 --> 00:06:58.574
+00:06:43.252 --> 00:06:45.147
 Then show the text that passed the check.
 
-00:07:00.774 --> 00:07:05.006
+00:06:47.347 --> 00:06:51.425
 A saved graph can still surprise you, so add a limit and a trace.
 
-00:07:05.706 --> 00:07:11.999
+00:06:52.125 --> 00:06:58.189
 First, a model can ask for tools again and again, and each step costs time and money.
 
-00:07:12.699 --> 00:07:16.751
+00:06:58.889 --> 00:07:02.808
 LangGraph has a limit, but the default is more than ten thousand steps.
 
-00:07:17.451 --> 00:07:23.237
+00:07:03.508 --> 00:07:09.078
 One step is one run of a node. A long question took nine, so Daniel sets the limit to fourteen.
 
-00:07:23.937 --> 00:07:29.242
+00:07:09.778 --> 00:07:14.877
 Second, a library hides work from you, so write a trace: one line for each node.
 
-00:07:29.942 --> 00:07:34.698
+00:07:15.577 --> 00:07:20.160
 This is how we found a mistake: the check node used a small model, and nobody saw it.
 
-00:07:35.398 --> 00:07:40.057
+00:07:20.860 --> 00:07:25.351
 The small model replaced eighteen of twenty-two drafts, and the larger one only seven.
 
-00:07:42.257 --> 00:07:45.913
+00:07:27.551 --> 00:07:31.071
 When do you use a graph like this? Ask three questions.
 
-00:07:46.613 --> 00:07:51.394
+00:07:31.771 --> 00:07:36.373
 Does one call to the model give the answer, as in a summary? Then write a function.
 
-00:07:52.094 --> 00:07:58.021
+00:07:37.073 --> 00:07:42.768
 Does the agent finish in one request, and nobody must say yes? Then a simple loop is enough.
 
-00:07:58.721 --> 00:08:02.709
+00:07:43.468 --> 00:07:47.312
 Must the chat survive a restart, or must a person say yes first?
 
-00:08:03.409 --> 00:08:09.059
+00:07:48.012 --> 00:07:53.439
 Then use a graph with a database, for example for payments, refunds or a change in production.
 
-00:08:09.759 --> 00:08:15.149
+00:07:54.139 --> 00:07:59.321
 Does your team already have a workflow tool, such as Temporal? It can also keep such a wait.
 
-00:08:17.349 --> 00:08:19.343
+00:08:01.521 --> 00:08:03.441
 Now some dos and don'ts.
 
-00:08:20.043 --> 00:08:23.205
+00:08:04.141 --> 00:08:07.171
 Do keep the threads of your customers in a database.
 
-00:08:23.905 --> 00:08:28.407
+00:08:07.871 --> 00:08:12.194
 Do put each payment, email or delete in a node after the stop.
 
-00:08:29.107 --> 00:08:33.753
+00:08:12.894 --> 00:08:17.351
 Do test it: stop the program at the approval, and start it again.
 
-00:08:34.453 --> 00:08:36.634
+00:08:18.051 --> 00:08:20.149
 Do set your own limit for the steps.
 
-00:08:37.334 --> 00:08:40.166
+00:08:20.849 --> 00:08:23.574
 Do not change anything before the stop in a node.
 
-00:08:40.866 --> 00:08:43.598
+00:08:24.274 --> 00:08:26.901
 Do not take a yes in the chat as an approval.
 
-00:08:44.298 --> 00:08:46.420
+00:08:27.601 --> 00:08:29.645
 Do not show a draft as the answer.
 
-00:08:47.120 --> 00:08:52.275
+00:08:30.345 --> 00:08:35.300
 And do not keep old copies forever: delete them with a job that runs each night.
 
-00:08:54.475 --> 00:08:56.819
+00:08:37.500 --> 00:08:39.754
 Look at the request of Rosa one more time.
 
-00:08:57.519 --> 00:09:02.392
+00:08:40.454 --> 00:08:45.142
 It goes from node to node, and a copy goes into her thread after each one.
 
-00:09:03.092 --> 00:09:07.298
+00:08:45.842 --> 00:08:49.892
 At approve, the graph stops, and a restart changes nothing.
 
-00:09:07.998 --> 00:09:12.084
+00:08:50.592 --> 00:08:54.516
 Her yes goes to the same thread, and the next node pays one time.
 
-00:09:12.784 --> 00:09:15.712
+00:08:55.216 --> 00:08:58.035
 Daniel merges the change, and he closes the issue.
 
-00:09:16.412 --> 00:09:21.931
+00:08:58.735 --> 00:09:04.038
 Now it is your turn: ask the agent of the lab for a payment, and stop it at the approval.
 
-00:09:22.631 --> 00:09:25.851
+00:09:04.738 --> 00:09:07.834
 Start it again, say yes, and count the payments.

@@ -19,17 +19,20 @@
     s += t.room('HouseEntry', { on: 0 });
     s += t.zoe(p[0], p[1], 1.8, { on: 0, off: '4@courier', now: ['1@zoe', '3@zoe'] }, { pose: 'carry' });
     s += t.man({ who: 'work', nr: 2 }, c[0], c[1], 1.8, { on: 4, now: ['4@courier', '5@courier'], wait: L(4, '@courier') + 450 }, {}, 'Courier');
-    q = at(G, 56, 46); s += t.thing('ParcelBox', q, 1.6, { on: 5, now: ['5@parcel'], wait: '@parcel' }); 
+    // the parcel: first in his hands, then on the floor beside the door
+    q = at(G, 34, 40); var H = [c[0] + 4 - q[0], c[1] - 40 - q[1]], a = L(5, '@leaves'), hold = function () { k.fly('pb3', false, [[0, H, 1]]); };
+    s += part('<g id="pb3">' + k.draw('ParcelBox', q[0], q[1], 1.6, {}) + '</g>', KP({ on: 4, now: ['4@parcel', '5@parcel'], wait: L(4, '@courier') + 450 }));
     s += t.bell(X, 150, FLAT, { on: 2, now: ['3@bell'], wait: '@flatmates' }, { off: '3@off', now: [] }) + t.post(Y, 150, FLAT, { on: 4, now: ['4@letter'], wait: '@name' }, 0);
     s += t.lab(X, 420, 'Isabel moved out', { on: 2, now: ['2@moved'], wait: '@moved' });
     s += part('<rect x="' + (Y + 22) + '" y="289" width="192" height="33" rx="6" fill="none" stroke="' + RED + '" stroke-width="2.6"/>', KP({ on: 4, wait: '@still' }));
-    return { s: s };
+    return { s: s, go: { 4: hold, 5: function (mv) { k.fly('pb3', mv, mv ? [[0, H, 1], [a, H, 1, 'ease-in-out'], [a + 900, [0, 0], 1]] : [[0, [0, 0], 1]]); } } };
   };
   // step 4: the list gets clean, then a new plan. Then the two pairs
   S[4] = function () {
     var s = '', X = 672, Y = 940, W = 244, p = at(KG, -78, -6);
     s += t.room('FlatKitchen', { on: 0 }, KG) + t.zoe(p[0], p[1], 1.6, { on: 0, now: ['3@zoe'] }, { pose: 'stand', flip: 1 });
     s += t.list(X, 112, FLAT, { on: 1, now: ['1@list', '3@list'], wait: '@list' }, { off: '3@off', now: [] }, W) + t.plan(Y, 112, t.OLD, { on: 1, off: '3@writes', now: ['1@plan', '2@plan'], wait: '@plan' }, W) + t.plan(Y, 112, t.NEW, { on: 3, now: ['3@plan'], wait: '@writes' }, W, 'New plan', 120);
+    s += t.lab(Y, 416, 'Isabel: not found', { on: 2, off: 3, now: ['2@not'], wait: '@not' });
     s += t.lab(X, 356, 'Bella = Isabel', { on: 2, off: 4, now: ['2@bella'], wait: '@bella' });
     s += w4.ar('M794,332 V428', [794, 442], { on: 4, wait: '@like' }, NAVY, { a: 90 }) + w4.block(X, 454, W, 62, 'Old chat', '#DCE5F4', '#8DA3C4', { on: 4, now: ['4@chat'], wait: '@chat' }) + w4.ar('M1062,396 V428', [1062, 442], { on: 5, wait: '@like' }, NAVY, { a: 90 }) + w4.block(Y, 454, W, 62, 'Summary', '#E9E2F2', '#A394B8', { on: 5, now: ['5@summary'], wait: '@summary' });
     s += w4.txt(X, 550, 'The original words', { on: 4, wait: '@original' }, { c: 'k' }) + w4.txt(Y, 550, 'Made from the chat', { on: 5, wait: '@made' }, { c: 'k' });
