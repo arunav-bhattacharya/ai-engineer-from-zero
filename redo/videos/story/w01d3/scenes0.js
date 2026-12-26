@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: Jack, the window with his script, and behind the scene the server. Its space is small: the last seven pages fit, the first ones do not, and page one has the answer. At the end the space is large enough. */
+/* Step 1, the opening in three parts: Jack, the terminal with his script (the same command as in step 2), and behind the scene the server. Its space is small: the last seven pages fit, the first ones do not, and page one has the answer. At the end the space is large enough. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc;
   var PG = [['Page 1', 'Late fee: $25'], ['Page 2'], ['Page 3'], ['Pages 4 to 23'], ['Pages 24 to 28'], ['Page 29'], ['Page 30']], RH = 54, Y = function (i) { return i * 62 + (i > 3 ? 18 : 0); };
@@ -8,8 +8,14 @@
       + fr('small', 248, 208, '#E9F0FB') + fr('large', -9, 465, '#E9F0FB') + T.t(x, y + 466, 'The space of the server', 22, { c: T.BLUE, b: 1, w: w, al: 'center' })
       + PG.map(function (q, i) { return T.g('p' + i, T.bar('a' + i, x, y + Y(i), w, RH, '', { fill: '#FFFFFF' }) + (i < 4 ? T.bar('c' + i, x, y + Y(i), w, RH, '', { fill: '#F6D5CB' }) : '') + (i ? '' : T.bar('g0', x, y + Y(i), w, RH, '', { fill: '#CFE8DF' })) + T.row(x + 18, y + Y(i), RH, q[0], 23, { b: i ? 0 : 1 }) + (q[1] ? T.row(x + w - 178, y + Y(i), RH, q[1], 22, { w: 160, al: 'right', b: 1 }) : i < 4 ? T.g('o' + i, T.row(x + w - 118, y + Y(i), RH, 'Cut off', 21, { w: 100, al: 'right', c: T.CLAY, b: 1 })) : ''), x + w / 2, y + Y(i) + 27); }).join('');
   };
-  sc = k.scr({ id: 'a1', pair: 'jack-office', clean: 1, title: 'ask_fees.py', tag: 'Jack, developer', sad: [5, '@wrong'], three: [0], off: [6, '@call'], ray: [1, '@asks'], big: { x: 0 }, fade: 470, panel: panel, body: function (b, T) { var v = b.y + b.h - 92; return T.svg(T.box(b.x, v, b.w, 92, 13, '#F3F6FB', 1.2)) + T.t(b.x + 16, v + 14, 'Reads the rules', 22) + T.t(b.x + 16, v + 48, 'Asks the AI model', 22); },
-    chat: [{ me: ['What does a late', 'payment cost?'], on: [1, '@asks'] }, { me: ['+ 30 pages of rules'], on: [2, '@thirty'] }, { from: 'AI model', it: ['The text does not', 'give a price.'], think: [5, '@model'], on: [5, '@text'] }, { bad: 'Wrong', on: [5, '@wrong'] }, { ok: 'No error in the log', on: [5, '@no'] }] });
+  // the terminal: the command, what the script sends, and the answer. A row is 32 high
+  var body = function (b, T) {
+    var x = b.x, y = b.y, D = T.dark, sp = '&nbsp;&nbsp;', ln = function (id, v, a, c) { return T.g('t' + id, a.map(function (q, i) { return T.cmd('t' + id + i, x, y + v + i * 32, q, { c: c, z: 22 }); }).join('')); };
+    return ln('c', 0, ['$ uv run python', sp + 'w01/ask_fees.py', sp + 'fees.txt']) + ln('q', 116, ['question:', sp + 'What does a late', sp + 'payment cost?'], '#fff') + ln('n', 232, ['sends: 30 pages'], '#fff')
+      + ln('w', 284, ['answer:'], D.dim) + ln('r', 316, [sp + 'The provided text', sp + 'does not contain any', sp + 'information …'], D.bad) + T.card2('tbad', x, y + 434, b.w, 'Exit code 0, no error', 'The answer is wrong', 'bad');
+  };
+  sc = k.scr({ id: 'a1', pair: 'jack-office', clean: 1, dark: 1, title: 'Terminal', tag: 'Jack, developer', sad: [5, '@wrong'], three: [0], off: [6, '@call'], ray: [1, '@asks'], big: { x: 0 }, fade: 470, panel: panel, body: body });
+  [['q', 1, '@asks'], ['n', 2, '@thirty'], ['w', 5, '@model'], ['r', 5, '@text'], ['bad', 5, '@wrong']].forEach(function (q) { sc.play('t' + q[0], { in: 1 }, [[q[1], q[2]]]); });
   sc.play('h0', {}, [[2, '@thirty', { o: 0 }, 200]]); sc.play('h1', { o: 0 }, [[2, '@thirty', { o: 1 }, 300, -200], [3, '@cuts', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[3, '@cuts', { o: 1 }, 300, -200], [7, '@stop', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[7, '@stop', { o: 1 }, 300, -200]]);
   sc.play('small', {}, [[3, '@part', { s: 1 }, 200], [7, '@stop', { o: 0 }, 300]]); sc.play('large', { o: 0 }, [[7, '@stop', { o: 1 }, 300]]);
   PG.forEach(function (q, i) {

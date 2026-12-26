@@ -43,13 +43,13 @@ Total: about 9:58.
 
 ### 1. Two good answers, then a wrong one
 
-**Picture:** A student at his desk in the night, the phone with the chat bot, and behind the scene a ladder: each rung is one question. Two rungs hold, the third one breaks, and the ball falls to the floor. At the title, the eval tries all the rungs: 3 of 5 are right, so the change does not go live.
+**Picture:** A student at his desk in the night, the phone with the chat bot, and behind the scene the test of the developer as a ladder: each rung is one question. Two rungs get a tick, and the change goes live. The student asks the third question: this rung breaks, and the ball falls to the floor. At the title, the eval tries all the rungs: 3 of 5 are right, so the change does not go live.
 
 1. An AI model writes the answers of your chat bot, and you add one line to its instructions.
 2. You try two questions, and both answers are right, so the change goes live.
 3. The next day, a student asks something new: do I pay a lower late fee?
 4. The bot says no, and it sounds sure. But it knows no rule about students: it made this up.
-5. Your two good answers were luck, and a user found the fault before you did.
+5. Two questions were not enough, and a user found the fault before you did.
 6. You need an eval: a test that asks many questions and counts the right answers.
 7. In this video, you build one, you read its score, and it stops a bad change before it goes live.
 

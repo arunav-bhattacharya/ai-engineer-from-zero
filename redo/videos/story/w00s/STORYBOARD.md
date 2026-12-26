@@ -42,7 +42,7 @@ Total: about 8:53.
 
 ### 1. One error after the other
 
-**Picture:** Zoe and a bridge with four pieces. A small car, her program, falls through the first gap. Each repair lets the next car drive only to the next gap. The clock runs until midnight. Then the bridge is complete, and the car gets across.
+**Picture:** Zoe at her desk at home, in the evening. In her terminal, hello_model.py stops with one error after the other: no uv, no openai package, no connection to the model. Behind the scene, the four parts that her Mac needs: she sees only the next missing one, until midnight. At the title, all four stand there.
 
 1. You want to run your first AI program on your own computer.
 2. It stops at once, because one tool is missing.

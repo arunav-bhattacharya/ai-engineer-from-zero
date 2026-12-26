@@ -43,7 +43,7 @@ Total: about 9:48.
 
 ### 1. Page one never arrives
 
-**Picture:** Jack, and a server with a low entrance. Thirty pages stand in a pile, and page one with the answer lies on top. The lower pages go in, the upper ones hit the wall, stay outside and turn to clay. Page one falls to the ground, and the answer of the model is wrong.
+**Picture:** Jack at his laptop. In his terminal, the script sends the question and thirty pages of rules. Behind the scene, the server: its space holds only the last seven pages, the first ones turn red and are cut off, and page one has the answer. The answer in the terminal is wrong, and no error comes. At the title, the space is large enough for all thirty pages.
 
 1. Your script asks an AI model: what does a late payment cost?
 2. It sends thirty pages of rules with the question, and the answer stands on page one.
