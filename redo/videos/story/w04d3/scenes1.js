@@ -22,6 +22,7 @@
     var s = '', h = { x: 306, y: 372, f: 1.14 }, a = t.at(h, 6, -10), b = t.at(h, -44, -34), c = t.at(h, -14, -50), H = { x: 950, y: 280, f: .98 }, q = function (u, v) { return t.at(H, u, v, 11); }, p1 = q(-116, 6), p2 = q(-92, -18), p3 = q(-132, -26);
     s += part(k.under(h.x, h.y, 104, 62, h.f) + k.draw('ClubRoom', h.x, h.y, h.f), { on: 0, now: [] }) + part(k.draw('Backpack', b[0], b[1], h.f) + k.draw('Backpack', c[0], c[1], h.f, { c: 'blue' }), KP({ on: 1, wait: '@trip' }));
     s += k.solid(k.draw('Figure', a[0], a[1], h.f, Object.assign({ pose: 'phone' }, k.CAST.Jack)), { on: 0, now: ['1@jack', '3@jack'] }, k.halo(a[0], a[1], 34, 15)) + part(label(152, 494, 'Jack', [a[0], a[1] + 6]), { on: 0, now: ['1@jack', '3@jack'] });
+    s += k.solid([['Emma', 46, 26], ['Mia', 44, -14], ['Max', 62, -4]].sort(function (m, n) { return (m[1] - m[2]) - (n[1] - n[2]); }).map(function (z) { var e = t.at(h, z[1], z[2]); return k.draw('Figure', e[0], e[1], h.f, { who: z[0] }); }).join(''), { on: 1, off: '4@group', now: ['1@group'], wait: '@group' });
     s += t.harbour(H, 'f3', { on: 1, wait: '@island' }, ['1@ferry'], { wait: '@ferry' }) + part(label(950, 442, 'The ferry leaves at 10:00'), { on: 1, now: ['1@ten'], wait: '@ten' });
     s += k.person('', 650, 560, 1.14, { on: 2, now: ['2@father'], wait: '@father' }, Object.assign({ pose: 'phone', flip: 1, tag: 'A father' }, t.DAD)) + t.say(646, 404, 'When do we meet?', 650, { on: 2, now: ['2@when'], wait: '@when' });
     s += t.say(a[0], 236, 'At half past eight.', a[0], { on: 3, now: ['3@half'], wait: '@half' }) + part(k.halo(900, 556, 74, 74) + k.draw('WallClock', 900, 556, .98, { h: 8, m: 30 }), { on: 3, now: ['3@half'], wait: '@half' }) + part(text(992, 550, '8:30', B) + text(992, 582, 'He says it at once'), KP({ on: 3, wait: '@eight' }));
@@ -31,8 +32,9 @@
 
   // step 4: with a pencil, from the end to the start
   S[4] = function () {
-    var s = '', X = 440, Y = 104, W = 370, T = 870, c = { x: 214, y: 540, f: 1 }, st = { x: 620, y: 526, f: .68 }, h = { x: 1032, y: 516, f: .6 };
+    var s = '', X = 440, Y = 104, W = 370, T = 870, c = { x: 214, y: 540, f: 1 }, st = { x: 620, y: 526, f: .68 }, h = { x: 1032, y: 516, f: .6 }, PX = X + W - 20, PY = Y + t.SH + 10;
     s += t.table(236, 262, 1.5, { on: 0, now: ['1@jack'] }) + part(label(236, 370, 'Jack'), { on: 0, now: ['1@jack'] }) + t.sheet(X, Y, W, 262, { on: 1, wait: '@pencil' });
+    s += part(t.pencil(213, 192, 46, 24), KP({ on: 1, now: ['1@pencil'], wait: '@pencil' }));
     s += t.harbour(h, 'f4', { on: 2, wait: '@ferry' }, ['2@ferry']) + t.line(X, Y, W, 0, { on: 2, now: ['2@ten'], wait: '@ten' }) + t.line(X, Y, W, 1, { on: 2, now: ['2@half'], wait: '@half' }) + part(label(h.x, 626, 'Harbor 9:30'), { on: 2, now: ['2@half'], wait: '@half' });
     s += t.stop(st, { on: 3, now: ['3@train'], wait: '@train' }) + part(arrow('M750,526 H870', [882, 526], NAVY), KP({ on: 3, cls: 'draw keep', wait: '@fifty' })) + part(text(818, 508, '50 min', { a: 'middle' }), KP({ on: 3, wait: '@fifty' }));
     s += part(k.paper(T, Y, 320, 170, 'Trains', '#8DA3C4'), KP({ on: 3, wait: '@fifty' })) + ['8:10', '9:10'].map(function (v, i) { return part(k.hi(T + 12, Y + 92 + i * 44, 296, !!i) + text(T + 30, Y + 100 + i * 44, v, B) + text(T + 106, Y + 100 + i * 44, 'arrives ' + ['9:00', '10:00'][i]), KP({ on: 3, now: i ? [] : ['3@eight'], wait: L(3, '@fifty') + 500 + i * 300 })); }).join('');
@@ -40,7 +42,10 @@
     s += part(arrow('M342,526 H476', [488, 526], NAVY), KP({ on: 4, cls: 'draw keep', wait: '@walk' })) + part(text(414, 508, '15 min', { a: 'middle' }), KP({ on: 4, wait: '@fifteen' })) + t.club(c, { on: 4, now: ['4@walk', '4@meet'], wait: '@walk' });
     s += t.line(X, Y, W, 3, { on: 4, now: ['4@five'], wait: '@five' }) + part(label(c.x, 626, 'Club house 7:55'), { on: 4, now: ['4@five'], wait: '@five' });
     s += [0, 1, 2].map(function (i) { return t.hook(X + 22, Y + t.SH + i * 44, 44, NAVY, { on: 5, wait: L(5, '@line', 0) + i * 260 }); }).join('');
-    return { s: s };
+    // the pencil on the sheet goes to each new line (0 to 3) when the voice says its time
+    s += '<g id="p4">' + part(t.pencil(PX, PY, 66, 52), KP({ on: 1, now: ['1@pencil'], wait: '@pencil' })) + '</g>';
+    var at = function (i) { return [0, i * 44]; }, go = function (b, i, q) { return function (mv) { var g = Math.max(60, L(b, q) - 500); k.fly('p4', mv, [[0, at(i - 1), 1], [g, at(i - 1), 1, 'ease-in-out'], [g + 600, at(i), 1]]); }; };
+    return { s: s, go: { 1: function () { k.fly('p4', false, [[0, at(0), 1]]); }, 2: go(2, 1, '@half'), 3: go(3, 2, '@eight'), 4: go(4, 3, '@five'), 5: function () { k.fly('p4', false, [[0, at(3), 1]]); } } };
   };
 
   // step 5: each line of text stands on the line before it. With no steps, the answer has nothing to stand on
@@ -49,10 +54,10 @@
     s += w.duo(X, 118, W, 'Its sheet of paper', 'All the text that it writes', { on: 1, now: ['1@paper'], wait: '@text' }) + w.duo(X, 236, W, 'One token at a time', 'A word, or a part of a word', { on: 2, now: ['2@token'], wait: '@token' }) + w.duo(X, 354, W, 'The same small work', 'For each token', { on: 3, now: ['3@same'], wait: '@same' });
     s += w.duo(X, 472, W, 'With no steps', 'The first token needs the result', { on: 4, now: ['4@first'], wait: '@no' }, RED);
     s += v.scene(v.shade('q5f', 620, 70, .16) + v.solid('q50', 'The question and the bill', 520, 78, 'slate', { d: 90, fs: 27, r: 18 }) + v.solid('q51', '1,240 − 30 − 450 = 760', 430, 78, 'sky', { d: 90, fs: 27, r: 18 }) + v.solid('q52', '760 + 30 = 790', 340, 78, 'sky', { d: 90, fs: 27, r: 18 }) + v.solid('q53', '$790', 220, 86, 'blue', { d: 90, fs: 36, r: 20 }) + v.solid('q5x', '$975', 220, 86, 'clay', { d: 90, fs: 36, r: 20 }) + v.solid('q5y', 'Answer?', 220, 86, 'white', { d: 90, fs: 30, r: 20 }), { on: 0 }, 'q5s', [2600, '67% 45%']);
-    var Y = [520, 432, 344, 250], F = at(292, 600, { z: 60, rz: 8, s: .7 });
+    var Y = [520, 432, 344, 250], F = at(226, 612, { z: 60, s: .7 });
     function rest(n) { v.move('q5f', false, [[0, { x: 880, y: 576, z: -80 }]]); v.move('q50', false, [[0, at(0, Y[0])]]); v.move('q51', false, [[0, n > 4 ? at(0, Y[1]) : gone]]); v.move('q52', false, [[0, n > 5 ? at(0, Y[2]) : gone]]); v.move('q53', false, [[0, n > 5 ? at(0, Y[3]) : gone]]); v.move('q5x', false, [[0, n > 3 ? F : gone]]); v.move('q5y', false, [[0, gone]]); }
     var go = {}; [0, 1, 2, 3].forEach(function (n) { go[n] = function () { rest(n); }; });
-    go[4] = function (m) { rest(4); if (!m) return; var a = L(4, '@answer', -300), h = L(4, '@full', 0), H = at(0, Y[3]), way = [[0, Object.assign({}, H, { y: H.y - 90, o: 0 })], [a, Object.assign({}, H, { y: H.y - 90, o: 0 }), v.OUT], [a + 420, H], [h, H, v.IO], [h + 260, at(20, Y[3] + 6, { rz: 7 }), v.IN], [h + 860, F, v.OUT], [h + 970, Object.assign({}, F, { y: F.y - 11 }), v.IN], [h + 1080, F]]; v.move('q5y', true, way); v.tint('q5y', 'q5x', way, h + 200, 260); };
+    go[4] = function (m) { rest(4); if (!m) return; var a = L(4, '@answer', -300), h = L(4, '@full', 0), H = at(0, Y[3]), way = [[0, Object.assign({}, H, { y: H.y - 90, o: 0 })], [a, Object.assign({}, H, { y: H.y - 90, o: 0 }), v.OUT], [a + 420, H], [h, H, v.IO], [h + 260, at(20, Y[3] + 6), v.IN], [h + 860, F, v.OUT], [h + 970, Object.assign({}, F, { y: F.y - 11 }), v.IN], [h + 1080, F]]; v.move('q5y', true, way); v.tint('q5y', 'q5x', way, h + 200, 260); };
     go[5] = function (m) { rest(5); v.move('q51', m, v.drop(at(0, Y[1]), L(5, '@takes', 0))); };
     go[6] = function (m) { rest(6); if (!m) return; v.move('q52', true, v.drop(at(0, Y[2]), L(6, '@adds', 0))); v.move('q53', true, v.drop(at(0, Y[3]), L(6, '@fee', 300))); };
     return { s: s, dy: 0, go: go };
@@ -84,7 +89,7 @@
 
   // step 8: time, money, and one limit. The thinking fills the tray, and the answer falls over its edge
   S[8] = function () {
-    var s = '', W = 700, TP = { x: 96 + W / 2 + 14, y: 414, rx: -14, ry: -7 }, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, gone = { x: 440, y: 0, o: 0 }, BL = 4, bw = (W - 20) / BL, F = { x: 960, y: 470, z: 30, rx: -14, ry: -7, rz: 11 }, OUT = v.on(TP, { x: W / 2 + 76, y: 1, z: -16 });
+    var s = '', W = 700, TP = { x: 96 + W / 2 + 14, y: 414, rx: -14, ry: -7 }, at = function (x) { return v.on(TP, { x: x, y: 1, z: -16 }); }, gone = { x: 440, y: 0, o: 0 }, BL = 4, bw = (W - 20) / BL, F = { x: 960, y: 470, z: 30, rx: -14, ry: -7 }, OUT = v.on(TP, { x: W / 2 + 76, y: 1, z: -16 });
     s += w.paper(96, 106, 640, 176, 'Time for one answer', '#5E9698', { on: 0, now: ['1@time'] }) + w.txt(120, 206, 'Direct', { on: 0 }) + part('<rect x="232" y="182" width="7" height="30" rx="3" fill="#8DA3C4"/>', KP({ on: 1, wait: '@direct' })) + w.txt(252, 206, '0.4 s', { on: 1, wait: '@half' }, B) + w.txt(120, 256, 'Steps', { on: 0 }) + part('<rect x="232" y="232" width="396" height="30" rx="6" fill="' + NAVY + '"/>', KP({ on: 1, wait: '@steps' })) + w.txt(644, 256, '22 s', { on: 1, wait: '@twenty' }, B);
     s += w.duo(756, 106, 428, 'Paid model', 'You pay for each thinking token', { on: 2, now: ['2@money'], wait: '@money' }, RED);
     s += w.txt(96, 322, 'max_tokens: one limit, 8,000 tokens', { on: 3, now: [], wait: '@limit' }, B);

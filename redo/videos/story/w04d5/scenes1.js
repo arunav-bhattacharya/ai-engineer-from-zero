@@ -26,22 +26,22 @@
 
   // step 4: one card on the fridge
   S[4] = function () {
-    var s = h.kitchen(['1@sam', '3@he']), X = 740, W = 430, Y = 112, f = 470;
+    var s = h.kitchen(['1@sam', '3@he'], null, { on: '3@so', off: 4 }), X = 740, W = 430, Y = 112, f = 470;
     s += h.fr(3, { on: 0 }) + h.recipe(X, Y, W, 0, RED, { on: 1, now: ['1@recipe'], wait: '@card' }) + h.row(X, Y + 152, W, 'Water', '300 g', { on: 1, off: '3@writes', wait: '@card' }) + h.row(X, Y + 152, W, 'Water', '350 g', { on: 3, now: ['3@water'], wait: '@writes' });
-    s += h.onT('DoughBowl', -30, 0, { on: 1, wait: '@dough' }) + h.food('Loaf', X + 70, f, 2, { on: 2, now: ['3@bread', '4@bread'], wait: '@bread' }, 'Bread') + h.food('Rolls', X + 214, f, 2, { on: 2, wait: '@rolls' }, 'Rolls') + h.food('DoughPizza', X + 358, f, 2, { on: 2, off: '4@but', wait: '@pizza' }) + h.txt(X + 358, f + 58, 'Pizza', { on: 2, wait: '@pizza' }, { a: 'middle' }) + h.pic('DoughPizza', X + 358, f, 2, { on: 4, now: ['4@pizza'], wait: L(4, '@but') + 350 }, { bad: 1 }, 24);
-    s += h.txt(X + 70, f + 92, 'too dry', { on: 3, off: '4@good', wait: '@dry' }, { a: 'middle' }) + h.txt(X + 70, f + 92, 'good', { on: 4, wait: L(4, '@good') + 300 }, { a: 'middle', s: GR.s }) + h.txt(X + 358, f + 92, 'sticks', { on: 4, wait: '@sticks' }, { a: 'middle', s: BR.s });
+    s += h.onT('DoughBowl', -18, 0, { on: 1, wait: '@dough' }) + h.food('Loaf', X + 70, f, 2, { on: 2, now: ['3@bread', '4@bread'], wait: '@bread' }, 'Bread') + h.food('Rolls', X + 214, f, 2, { on: 2, wait: '@rolls' }, 'Rolls') + h.food('DoughPizza', X + 358, f, 2, { on: 2, off: '4@but', wait: '@pizza' }) + h.txt(X + 358, f + 58, 'Pizza', { on: 2, wait: '@pizza' }, { a: 'middle' }) + h.pic('DoughPizza', X + 358, f, 2, { on: 4, now: ['4@pizza'], wait: L(4, '@but') + 350 }, { bad: 1 }, 24);
+    s += h.txt(X + 70, f + 92, 'too dry', { on: 3, off: '4@good', wait: '@dry' }, { a: 'middle', s: BR.s }) + h.txt(X + 70, f + 92, 'good', { on: 4, wait: L(4, '@good') + 300 }, { a: 'middle', s: GR.s }) + h.txt(X + 358, f + 92, 'sticks', { on: 4, wait: '@sticks' }, { a: 'middle', s: BR.s });
     s += h.tag('Sam', 216, 610, { on: 0, now: ['1@sam', '3@he'] }) + h.ltag('Old amount: gone', X, 610, { on: 5, now: ['5@gone'], wait: '@old' }) + h.note(X + W, 378, 'Example numbers', { on: 1, wait: '@card' }, 'end');
     return { s: s };
   };
 
   // step 5: a second card, and all three from one dough
   S[5] = function () {
-    var s = h.kitchen(['1@sam', '2@he', '3@he']), X = 720, W = 226, Z = 962, f = 440, at = [X + 74, X + 234, X + 394];
+    var s = h.kitchen(['1@sam', '2@he', '3@he'], null, { on: '4@card' }), X = 720, W = 226, Z = 962, f = 440, at = [X + 74, X + 234, X + 394];
     var wr = function (x, no, val, o, n) { return h.paper(x, 116, W, 190, 'Card ' + no, no === 3 ? RED : h.TEAL, Object.assign({}, o, { now: n })) + h.row(x, 216, W, 'Water', val, o) + h.row(x, 266, W, 'Salt', '10 g', o); };
-    s += h.fr(3, { on: 0, off: '4@goes' }) + h.fr(4, { on: 4, wait: L(4, '@goes') + 400 }) + h.onT('Sheet', 16, 0, { on: 2, off: '4@goes', wait: '@makes' }, { k: .55 }) + h.onT('DoughBowl', -30, 0, { on: 3, wait: '@bakes' });
+    s += h.fr(3, { on: 0, off: '4@goes' }) + h.fr(4, { on: 4, wait: L(4, '@goes') + 400 }) + h.onT('Sheet', 16, 0, { on: 2, off: '4@goes', wait: '@makes' }, { k: .55 }) + h.onT('DoughBowl', -18, 0, { on: 3, wait: '@bakes' });
     s += wr(X, 3, '300 g', { on: 0 }, ['1@three', '4@three#2']) + wr(Z, 4, '350 g', { on: 2, wait: '@second' }, ['2@four', '3@four', '4@four']) + h.tag('Sam', 216, 610, { on: 0, now: ['1@sam', '2@he', '3@he'] });
     s += h.note(X, 340, 'Example numbers', { on: 0 }) + [['Loaf', 'Bread', '@bread'], ['Rolls', 'Rolls', '@rolls'], ['DoughPizza', 'Pizza', '@pizza']].map(function (q, i) { return h.food(q[0], at[i], f, 1.9, { on: 3, now: ['3' + q[2]], wait: q[2] }, q[1]) + h.ok(at[i] + 52, f - 34, { on: 4, wait: L(4, '@good') + i * 160 }); }).join('');
-    s += h.card(X, 532, 226, ['Card 4', 'on the fridge'], { on: 4, now: ['4@fridge'], wait: '@fridge' }, GREEN) + h.card(Z, 532, 226, ['Card 3', 'in the drawer'], { on: 4, now: ['4@drawer'], wait: '@drawer' }, RED);
+    s += h.card(Z, 532, 226, ['Card 4', 'on the fridge'], { on: 4, now: ['4@fridge'], wait: '@fridge' }, GREEN) + h.card(X, 532, 226, ['Card 3', 'in the drawer'], { on: 4, now: ['4@drawer'], wait: '@drawer' }, RED);
     return { s: s };
   };
 
@@ -55,22 +55,22 @@
   // step 7: the file, and the builder that joins the rules and the ticket
   S[7] = function () {
     var s = '', X = 96, W = 616, y = function (i) { return 182 + i * 34; }, GX = 926, P = { x: GX, y: 298, rx: -10, ry: -15 };
-    var code = [['VERSION = ' + C.n('3'), '2@version', 2], ['SYSTEM = ' + C.s('"""You are a support analyst ...'), '2@text', 2], [C.s('Use only facts in the ticket. ...'), '4@rules', 2], [C.s('Reply with JSON only ..."""'), '', 2], ['', '', 2], [C.k('def') + ' ' + C.f('build') + '(ticket):', '2@builder', 2], ['    ' + C.k('if') + ' ' + C.k('not') + ' ticket.strip():', '5@empty', 5], ['        ' + C.k('raise') + ' ValueError(' + C.s('"ticket is empty"') + ')', '5@stops', 5], ['    ' + C.k('return') + ' SYSTEM, [{' + C.s('"content"') + ': user, ...}]', '3@returns', 3]];
+    var code = [['VERSION = ' + C.n('3'), '2@version', 2], ['SYSTEM = ' + C.s('"""You are a support analyst ...'), '2@text', 2], [C.s('Use only facts in the ticket. ...'), '4@rules', 2], [C.s('Write "unknown" for any missing fact.'), '1@rule', 2], [C.s('Reply with JSON only ..."""'), '', 2], [C.k('def') + ' ' + C.f('build') + '(ticket):', '2@builder', 2], ['    ' + C.k('if') + ' ' + C.k('not') + ' ticket.strip():', '5@empty', 5], ['        ' + C.k('raise') + ' ValueError(' + C.s('"ticket is empty"') + ')', '5@stops', 5], ['    ' + C.k('return') + ' SYSTEM, [{' + C.s('"content"') + ': user, ...}]', '3@returns', 3]];
     s += w.ide(X, 112, W, 394, 'prompts/ticket_summary.py', { on: 0, now: ['1@file'] }); code.forEach(function (c, i) { s += w.src(X + 8, y(i), W - 16, i + 1, c[0], { on: 0, now: c[1] ? [c[1]] : [] }); });
     s += w.note(X, 536, 'Shortened. The full file is on the page', { on: 2, wait: '@file' });
     // a frame of glass with room for the two parts
     s += w.txt(GX, 126, 'The finished prompt', { on: 3, wait: '@finished' }, { a: 'middle', s: h.B.s });
-    s += v.scene(v.shade('b7u', 420, 60, .16) + v.solid('b7r', 'Fixed rules', 292, 150, 'violet', { d: 50, fs: 27, sub: 'version 3' }) + v.solid('b7t', 'The ticket', 292, 88, 'sky', { d: 50, fs: 27 }) + v.solid('b7e', 'empty', 200, 60, 'clay', { d: 34, fs: 25 }) + v.glass('b7w', 336, 292, '', { d: 74, r: 26, e: 8 }), { on: 2, wait: 0 }, 'b7c', [2600, '75% 40%']);
+    s += v.scene(v.shade('b7u', 420, 60, .16) + v.solid('b7r', 'Fixed rules', 292, 150, 'violet', { d: 50, fs: 27, sub: 'version 3' }) + v.solid('b7t', 'The ticket', 292, 88, 'sky', { d: 50, fs: 27 }) + v.solid('b7e', 'empty', 200, 60, 'clay', { d: 34, fs: 28 }) + v.glass('b7w', 336, 292, '', { d: 74, r: 26, e: 8 }), { on: 2, wait: 0 }, 'b7c', [2600, '75% 40%']);
     s += w.ltag('first', 1112, 250, { on: 4, now: ['4@first'], wait: '@first' }) + w.ltag('last', 1112, 376, { on: 4, now: ['4@last'], wait: '@last' });
-    s += w.chip(744, 506, 440, 'ValueError: ticket is empty', { on: 5, wait: '@stops' }) + w.pr(744, 540, 440, 104, 'A clearer rule', 41, { on: 6, now: ['6@pull'], wait: '@visible' }) + w.txt(768, 626, 'ticket_summary.py', { on: 6, wait: '@visible' }) + w.txt(1160, 626, '1 line changed', { on: 6, wait: '@visible' }, { a: 'end', s: GR.s });
-    var at = function (y, m) { return v.on(P, Object.assign({ x: 0, y: y, z: -14 }, m)); }, RY = -56, TY = 74, OUT = { x: 806, y: 420, z: 60, rx: -10, ry: -15, rz: -7, s: .8 };
+    s += w.chip(744, 522, 440, 'ValueError: ticket is empty', { on: 5, off: 6, wait: '@stops' }) + w.chip(744, 506, 440, 'ValueError: ticket is empty', { on: 6, wait: 0 }) + w.pr(744, 540, 440, 104, 'A clearer rule', 41, { on: 6, now: ['6@pull'], wait: '@visible' }) + w.txt(768, 626, 'ticket_summary.py', { on: 6, wait: '@visible' }) + w.txt(1160, 626, '1 line changed', { on: 6, wait: '@visible' }, { a: 'end', s: GR.s });
+    var at = function (y, m) { return v.on(P, Object.assign({ x: 0, y: y, z: -14 }, m)); }, RY = -56, TY = 74, OUT = { x: 846, y: 474, z: 30, rx: 0, ry: 0, rz: 0, s: .72 };
     function rest(n) { v.move('b7w', false, [[0, n >= 2 ? P : NONE]]); v.move('b7u', false, [[0, n >= 2 ? { x: GX, y: 474 } : NONE]]); v.move('b7r', false, [[0, n >= 2 ? at(RY) : NONE]]); v.move('b7t', false, [[0, n >= 3 ? at(TY) : NONE]]); v.move('b7e', false, [[0, n === 5 ? OUT : NONE]]); }
     return { s: s, go: { 0: function () { rest(0); }, 1: function () { rest(1); },
       2: function (mv) { rest(2); if (!mv) return; v.move('b7w', true, [[0, Object.assign({}, P, { ry: -50, z: -160, o: 0 })], [300, Object.assign({}, P, { ry: -50, z: -160, o: 0 }), v.OUT], [1300, P]]); v.move('b7u', true, [[0, { x: GX, y: 474, o: 0 }], [700, { x: GX, y: 474, o: 0 }], [1300, { x: GX, y: 474 }]]); v.move('b7r', true, v.drop(at(RY), Math.max(1200, L(2, '@text', 0)), 640, 170)); },
       3: function (mv) { rest(3); v.move('b7t', mv, v.slide(at(TY), Math.max(20, L(3, '@ticket', 0)), 700, 260)); },
       4: function (mv) { rest(4); if (mv) [['b7r', RY, '@rules'], ['b7t', TY, '@ticket']].forEach(function (q) { var a = Math.max(20, L(4, q[2], 0)), p = at(q[1]); v.move(q[0], true, [[0, p], [a, p, v.OUT], [a + 240, at(q[1], { z: 30 }), v.IO], [a + 600, p]]); }); },
       // an empty ticket hits the glass and stays outside
-      5: function (mv) { rest(5); if (!mv) return; var a = Math.max(20, L(5, '@empty', 0)), e = v.on(P, { x: -40, y: TY, z: 96 }); v.move('b7e', true, [[0, { x: 690, y: 330, z: 200, o: 0 }], [a, { x: 690, y: 330, z: 200, o: 0 }], [a + 120, { x: 720, y: 330, z: 190 }, v.IN], [a + 560, e, v.OUT], [a + 760, Object.assign({}, e, { x: e.x - 60, y: e.y - 20, rz: -6 }), v.IN], [a + 1200, OUT]]); v.glow('b7wr', mv, a + 540, 900); },
+      5: function (mv) { rest(5); if (!mv) return; var a = Math.max(20, L(5, '@empty', 0)), e = v.on(P, { x: -40, y: TY, z: 96 }); v.move('b7e', true, [[0, { x: 690, y: 330, z: 200, o: 0 }], [a, { x: 690, y: 330, z: 200, o: 0 }], [a + 120, { x: 720, y: 330, z: 190 }, v.IN], [a + 560, e, v.OUT], [a + 760, Object.assign({}, e, { x: e.x - 60, y: e.y - 6 }), v.IN], [a + 1200, OUT]]); v.glow('b7wr', mv, a + 540, 900); },
       6: function (mv) { rest(6); if (mv) { var o = Object.assign({}, OUT); v.move('b7e', true, [[0, o], [360, Object.assign({}, o, { o: 0 })]]); } } } };
   };
 

@@ -44,7 +44,7 @@
   var R = { x: 372, y: 392, f: 1.55 };
   h.R = R;
   // the kitchen: the room, the table at the front, Sam behind the table
-  h.kitchen = function (sam, f) { var t = h.at(R, 20, -26); return h.put('HomeKitchen', R, 0, 0, 0, { on: 0 }) + h.inr('Sam', R, 0, 14, { on: 0, now: sam }, f) + h.raw(draw('KitchenTable', t[0], t[1], R.f), { on: 0 }); };
+  h.kitchen = function (sam, f, go) { var t = h.at(R, 20, -26); return h.put('HomeKitchen', R, 0, 0, 0, { on: 0 }) + h.inr('Sam', R, 0, 14, { on: 0, off: go && go.on, now: sam }, f) + (go ? h.inr('Sam', R, 66, 30, { on: +go.on.split('@')[0], off: go.off, wait: '@' + go.on.split('@')[1], now: sam }, { pose: 'type' }) + (go.off ? h.inr('Sam', R, 0, 14, { on: +go.off, now: sam }, f) : '') : '') + h.raw(draw('KitchenTable', t[0], t[1], R.f), { on: 0 }); };
   // a place on the table; its top is at 30
   h.onT = function (name, u, v, o, f) { return h.put(name, R, 20 + u, -26 + v, 30.6, o, f, 22); };
   h.fr = function (no, o) { return h.raw(ring(R.x + 116 * 1.55 - 8, R.y - 0, 1, 1).slice(0, 0) + draw('RecipeCard', R.x, R.y, R.f, { no: no }), o); };

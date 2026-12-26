@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One rule less, a wrong message |  | 44 s |
-| 2 | The right form, the wrong fact |  | 38 s |
-| 3 | Three questions with no answer |  | 26 s |
-| 4 | The only recipe card |  | 28 s |
-| 5 | A second card |  | 25 s |
-| 6 | The same steps for a prompt |  | 26 s |
-| 7 | The prompt moves into the repo |  | 31 s |
-| 8 | Fill all slots one time |  | 32 s |
-| 9 | An empty slot must stop the code |  | 24 s |
-| 10 | The version and the hash in the log |  | 31 s |
-| 11 | Change a copy, not the live text |  | 31 s |
-| 12 | Saved tickets with the right answer |  | 30 s |
-| 13 | The test stops version four |  | 28 s |
-| 14 | Repair, switch, and a way back |  | 31 s |
-| 15 | When do you need all this? |  | 31 s |
-| 16 | Dos and don’ts |  | 48 s |
-| 17 | The whole picture, and your turn |  | 37 s |
+| 1 | One rule less, a wrong message |  | 42 s |
+| 2 | The right form, the wrong fact |  | 37 s |
+| 3 | Three questions with no answer |  | 25 s |
+| 4 | The only recipe card |  | 27 s |
+| 5 | A second card |  | 24 s |
+| 6 | The same steps for a prompt |  | 25 s |
+| 7 | The prompt moves into the repo |  | 30 s |
+| 8 | Fill all slots one time |  | 31 s |
+| 9 | An empty slot must stop the code |  | 23 s |
+| 10 | The version and the hash in the log |  | 30 s |
+| 11 | Change a copy, not the live text |  | 30 s |
+| 12 | Saved tickets with the right answer |  | 29 s |
+| 13 | The test stops version four |  | 27 s |
+| 14 | Repair, switch, and a way back |  | 30 s |
+| 15 | When do you need all this? |  | 30 s |
+| 16 | Dos and don’ts |  | 46 s |
+| 17 | The whole picture, and your turn |  | 36 s |
 
-Total: about 9:00.
+Total: about 8:43.
 
 ### 1. One rule less, a wrong message
 

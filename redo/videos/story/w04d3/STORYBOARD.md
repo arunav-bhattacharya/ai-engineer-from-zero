@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One right answer in a hundred |  | 44 s |
-| 2 | The wrong amount in an issue |  | 35 s |
-| 3 | When do we meet? |  | 20 s |
-| 4 | With a pencil |  | 28 s |
-| 5 | Why steps help a model |  | 33 s |
-| 6 | Steps first, answer last |  | 30 s |
-| 7 | Models that think first |  | 31 s |
-| 8 | What the thinking costs |  | 29 s |
-| 9 | Effort is the dial |  | 33 s |
-| 10 | The same dial in your editor |  | 35 s |
+| 1 | One right answer in a hundred |  | 42 s |
+| 2 | The wrong amount in an issue |  | 34 s |
+| 3 | When do we meet? |  | 19 s |
+| 4 | With a pencil |  | 27 s |
+| 5 | Why steps help a model |  | 32 s |
+| 6 | Steps first, answer last |  | 29 s |
+| 7 | Models that think first |  | 30 s |
+| 8 | What the thinking costs |  | 28 s |
+| 9 | Effort is the dial |  | 32 s |
+| 10 | The same dial in your editor |  | 34 s |
 | 11 | Find your level with a test |  | 28 s |
-| 12 | Five tries, one vote |  | 29 s |
-| 13 | Steps are not proof |  | 35 s |
-| 14 | The model finds the rule, the code calculates |  | 31 s |
+| 12 | Five tries, one vote |  | 28 s |
+| 13 | Steps are not proof |  | 34 s |
+| 14 | The model finds the rule, the code calculates |  | 30 s |
 | 15 | When to let a model think |  | 26 s |
-| 16 | Dos and don’ts |  | 40 s |
-| 17 | The whole path, and your turn |  | 34 s |
+| 16 | Dos and don’ts |  | 39 s |
+| 17 | The whole path, and your turn |  | 33 s |
 
-Total: about 9:01.
+Total: about 8:44.
 
 ### 1. One right answer in a hundred
 

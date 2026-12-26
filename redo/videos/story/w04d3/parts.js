@@ -23,6 +23,8 @@
     club: function (h, o) { return part(k.under(h.x, h.y, 42, 26, h.f) + k.draw('ClubHouse', h.x, h.y, h.f), o); },
     // Jack at the table of the club house, with a pad
     table: function (x, y, z, o, f) { return part(k.under(x, y, 36, 10, z) + k.draw('ClubTable', x, y, z, Object.assign({ who: k.CAST.Jack, book: 0, pad: 3 }, f)), o); },
+    // a pencil; (x, y): its tip, l: its length, a: 0 = it stands on the tip, more = it leans to the right
+    pencil: function (x, y, l, a) { var f = l / 60; return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + f + ')" stroke="#3B3328" stroke-width="1.2" stroke-linejoin="round"><path d="M0,0 L-5,-13 H5 Z" fill="#F1DFC4"/><path d="M-5,-13 V-50 H5 V-13 Z" fill="#5F8BDB"/><path d="M1.600,-13.600 V-49.400 H4.400 V-13.600 Z" fill="#3F68B5" stroke="none"/><path d="M-5,-50 V-54 H5 V-50 Z" fill="#C5CCD8"/><path d="M-5,-54 V-58 Q-5,-61 -2,-61 H2 Q5,-61 5,-58 V-54 Z" fill="#CF8172"/><path d="M0,0 L-2,-5 H2 Z" fill="#2B2B2F" stroke="none"/></g>'; },
     // words that a person says, with the highlight of a card
     say: function (cx, y, s, tx, o) { return part(k.bubble(cx, y, s, tx), o); },
     // a grey line for text that nobody has to read

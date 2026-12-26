@@ -1,4 +1,4 @@
-/* Step 1, the opening in three parts: Sam at night in the kitchen, the phone with an alarm that names a payment that does not exist, and behind the scene the prompt with four rules. One rule falls out and is gone. At the title there are three versions, and version 2 with all its rules comes back to the front.
+/* Step 1, the opening in three parts: Sam at night in the kitchen, the phone with an alarm that names a payment that does not exist, and behind the scene the prompt as a board with four hooks, and a rule on each hook. One rule falls down and is gone, its hook is empty. At the title three boards stand one behind the other, and version 3 with all its rules comes back to the front (the numbers of steps 11 to 14: 4 lost the rule, 3 has it).
    k.plate3 and k.live3 draw the versions of the later steps. */
 (function () {
   var k = KIT, S = k.S, t = k.studio, sc, INK = '#1B2438';
@@ -9,8 +9,8 @@
   };
   // the small sign that stands on the live version
   k.live3 = function (id) { return t.solid(id, 'live', 74, 34, 'mint', { d: 14, r: 15, fs: 22 }); };
-  // ---- the opening. One sheet has a title line (HEAD high) and four rules; TAB = the visible part of a sheet that lies behind
-  var RULES = ['Use only the ticket', 'No fact? Say “unknown”', 'Issue: 15 words', 'Reply as JSON'], HEAD = 54, PITCH = 88, RH = 76, TAB = 44, SH = HEAD + 4 * PITCH + 4;
+  // ---- the opening. The panel is a board with four hooks, and each hook holds one rule on a tag. One board has a title line (HEAD high) and four hooks; TAB = the visible part of a board that stands behind
+  var RULES = ['Use only the ticket', 'No fact? Say “unknown”', 'Issue: 15 words', 'Reply as JSON'], HEAD = 44, PITCH = 99, RH = 60, TAB = 42, SH = 449, DROP;
   // the pager on the phone: one alarm with its three fields, as in step 2
   var body = function (b, T) {
     var x = b.x, w = b.w, y = b.y, no = function (id, v, q) { return T.g(id, T.svg(T.cross(x + 14, y + v + 14, 13)) + T.row(x + 38, y + v, 28, q, 22, { b: 1, c: T.CLAY })); };
@@ -19,20 +19,23 @@
       + no('nf', 306, 'No such payment') + no('cw', 346, 'A customer waits') + no('nt', 386, 'No test stopped it');
   };
   var panel = function (B, T) {
-    var x = B.x + 16, w = B.w - 32, y = B.y + 122, two = y + 2 * TAB;
-    var sheet = function (id, v, name, fill) { return T.bar(id, x, v, w, SH, '', { fill: fill || '#FFFFFF', r: 14 }) + T.g(id + 'h', T.row(x + 18, v, HEAD, name, 24, { b: 1 })); }, rule = function (id, v, i, c) { return T.bar(id, x + 12, v + HEAD + i * PITCH, w - 24, RH, RULES[i], { fill: c || '#C6D9F6', z: 25 }); };
-    return T.top('h1', '', 'Rules for the model') + T.top('h2', '', 'One rule is gone', T.CLAY) + T.top('h3', '', 'No old copy', T.CLAY) + T.top('h4', '', 'Each version stays') + T.top('h5', '', 'Back to version 2')
-      + T.g('p1', sheet('p1s', y, 'Prompt 1')) + T.g('p3', sheet('p3s', y + TAB, 'Prompt 3', '#F6D5CB')) + T.g('p2', sheet('p2s', two, 'Prompt 2') + RULES.map(function (q, i) { return rule('w' + i, two, i); }).join(''))
-      + T.g('f', sheet('fs', y, 'The prompt') + T.g('f3', T.row(x + 18, y, HEAD, 'Prompt 3', 24, { b: 1 })) + T.g('hole', T.svg('<rect x="' + (x + 12) + '" y="' + (y + HEAD + PITCH) + '" width="' + (w - 24) + '" height="' + RH + '" rx="11" fill="none" stroke="' + T.CLAY + '" stroke-width="2" stroke-dasharray="9 7"/>')) + [0, 2, 3].map(function (i) { return rule('r' + i, y, i); }).join(''))
-      + T.g('r1', T.bar('r1a', x + 12, y + HEAD + PITCH, w - 24, RH, '', { fill: '#C6D9F6' }) + T.bar('r1c', x + 12, y + HEAD + PITCH, w - 24, RH, '', { fill: '#F6D5CB' }) + T.row(x + 30, y + HEAD + PITCH, RH, RULES[1], 25), x + w / 2, y + HEAD + PITCH + RH / 2);
+    var d = T.d, x = B.x, w = B.w, y = B.y + 88, two = y + 2 * TAB, cx = x + w / 2, tw = 348, tx = cx - tw / 2, ty = function (v, i) { return v + HEAD + i * PITCH + 34; };
+    var tag = function (v, i, c) { var q = ty(v, i); return T.svg(d.shape('M' + (tx + 14) + ' ' + q + 'H' + (tx + tw - 14) + 'L' + (tx + tw) + ' ' + (q + 14) + 'V' + (q + RH) + 'H' + tx + 'V' + (q + 14) + 'Z', c || '#fff', 1.5) + d.disc(cx, q + 10, 5.5, d.c.blue, 1.3)); }, name = function (v, i) { return T.row(tx, ty(v, i) + 16, RH - 18, RULES[i], 24, { w: tw, al: 'center', b: 1 }); };
+    var hooks = function (v) { return T.svg([0, 1, 2, 3].map(function (i) { var q = ty(v, i); return T.box(cx - 9, q - 32, 18, 20, 3, '#fff', 1.4) + d.disc(cx, q - 26, 1.8, d.c.ink, 0) + d.line('M' + cx + ' ' + (q - 18) + 'V' + (q + 7) + 'a5 5 0 0 0 10 0v-5', d.c.ink, 3); }).join('')); };
+    var sheet = function (id, v, s, fill) { return T.g(id, T.svg(T.box(x, v, w, SH, 5, fill || d.c.blue, 1.6) + d.disc(x + 14, v + 14, 3.6, '#fff', 1.2) + d.disc(x + w - 14, v + 14, 3.6, '#fff', 1.2) + d.disc(x + 14, v + SH - 14, 3.6, '#fff', 1.2) + d.disc(x + w - 14, v + SH - 14, 3.6, '#fff', 1.2))) + T.g(id + 'h', T.row(x + 30, v, 42, s, 23, { b: 1 })); };
+    DROP = y + SH + 14 - ty(y, 1);
+    return T.top('h1', '', 'Rules for the model') + T.top('h2', '', 'One rule is gone', T.CLAY) + T.top('h3', '', 'No old copy', T.CLAY) + T.top('h4', '', 'Each version stays') + T.top('h5', '', 'Back to version 3')
+      + T.g('p1', sheet('p1s', y, 'Prompt 2')) + T.g('p3', sheet('p3s', y + TAB, 'Prompt 4', d.c.clay)) + T.g('p2', sheet('p2s', two, 'Prompt 3') + RULES.map(function (q, i) { return T.g('w' + i, tag(two, i, i === 1 ? d.c.green : 0) + name(two, i)); }).join('') + hooks(two))
+      + T.g('f', sheet('fs', y, 'The prompt') + T.g('f3', T.row(x + 30, y, 42, 'Prompt 4', 23, { b: 1 })) + T.g('hole', T.svg(d.line('M' + (tx + 14) + ' ' + ty(y, 1) + 'H' + (tx + tw - 14) + 'l14 14v' + (RH - 14) + 'H' + tx + 'v' + (14 - RH) + 'Z', d.c.red, 2, '9 7'))) + [0, 2, 3].map(function (i) { return T.g('r' + i, tag(y, i) + name(y, i)); }).join('')
+        + T.g('r1', tag(y, 1) + T.g('r1c', tag(y, 1, d.c.clay)) + name(y, 1), cx, ty(y, 1) + RH / 2) + hooks(y));
   };
-  sc = k.scr({ id: 'p5', pair: 'sam-kitchen', clean: 1, tag: 'Sam, developer', app: 'Pager', field: false, small: .8, gap: 44, sad: [1, '@number'], three: [3, '@model'], off: [6, '@prompt'], ray: [1, '@alarm'], body: body, panel: panel });
+  sc = k.scr({ id: 'p5', open: 1, pair: 'sam-kitchen', clean: 1, tag: 'Sam, developer', app: 'Pager', field: false, small: .8, gap: 44, sad: [1, '@number'], three: [3, '@model'], off: [6, '@prompt'], cue: { want: ['The word unknown', [4, '@unknown']], got: ['A made-up number', [5, '@made']] }, ray: [1, '@alarm'], body: body, panel: panel });
   sc.play('none', {}, [[1, '@alarm', { o: 0 }, 160, 160]]); sc.play('new', { in: 1 }, [[1, '@alarm']]); sc.play('is', { in: 1 }, [[1, '@app']]); sc.play('am', { in: 1 }, [[1, '@wakes']]); sc.play('nr', { in: 1 }, [[1, '@number', {}, 320, 100]]);
   sc.play('nf', { in: 1 }, [[2, '@payment', {}, 320, 100]]); sc.play('cw', { in: 1 }, [[2, '@customer', {}, 320, 100]]); sc.play('nt', { in: 1 }, [[5, '@no', {}, 320, 100]]);
-  [['h1', 0, 0, 4, '@took'], ['h2', 4, '@took', 5, '@old'], ['h3', 5, '@old', 6, '@change'], ['h4', 6, '@change', 7, '@back'], ['h5', 7, '@back']].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, (q[1] ? [[q[1], q[2], { o: 1 }, 260, -100]] : []).concat(q[3] ? [[q[3], q[4], { o: 0 }, 160, 100]] : [])); });
-  [0, 2, 3].forEach(function (i) { sc.play('r' + i, {}, [[3, '@rules', { x: 8 }, 220, 100 - i * 180], [3, '@rules', { x: 0 }, 260]]); });
-  sc.play('r1', {}, [[3, '@rules', { x: 8 }, 220, -80], [3, '@rules', { x: 0 }, 260], [4, '@took', { x: 14 }, 260, 200], [4, '@took', { x: 0, y: 3 * PITCH + 12 }, 620], [5, '@old', { y: 3 * PITCH + 40, o: 0 }, 320]]); sc.fade('r1c', 0, [[4, '@took', 1]]); sc.play('hole', { o: 0 }, [[4, '@took', { o: 1 }, 260, -100]]);
-  // the title: the sheet goes down, two older versions come out behind it; then version 2 and version 3 change their places
+  [['h1', 0, 0, 4, '@took'], ['h2', 4, '@took', 5, '@old'], ['h3', 5, '@old', 6, '@prompt'], ['h4', 6, '@prevent', 7, '@back'], ['h5', 7, '@back']].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, (q[1] ? [[q[1], q[2], { o: 1 }, 260, -100]] : []).concat(q[3] ? [[q[3], q[4], { o: 0 }, 160, 100]] : [])); });
+  [0, 2, 3].forEach(function (i) { sc.play('r' + i, {}, [[3, '@rules', { y: 5 }, 220, 100 - i * 180], [3, '@rules', { y: 0 }, 260]]); });
+  sc.play('r1', {}, [[3, '@rules', { y: 5 }, 220, -80], [3, '@rules', { y: 0 }, 260], [4, '@took', { y: -8 }, 260, 200], [4, '@took', { y: DROP }, 620], [5, '@old', { y: DROP + 20, o: 0 }, 320]]); sc.fade('r1c', 0, [[4, '@took', 1]]); sc.play('hole', { o: 0 }, [[4, '@took', { o: 1 }, 260, -100]]);
+  // the title: the sheet goes down, two older versions come out behind it; then version 3 and version 4 change their places
   sc.play('f', {}, [[6, '@change', { y: 2 * TAB }, 600], [7, '@back', { x: 40, o: 0 }, 300, 500]]); sc.fade('fsh', 1, [[6, '@change', 0, 140, 100]]); sc.play('f3', { o: 0 }, [[6, '@change', { o: 1 }, 240]]);
   sc.play('p1', { y: 2 * TAB, o: 0 }, [[6, '@change', { o: 1 }, 40, -400], [6, '@change', { y: 0 }, 560]]); sc.play('p2', { y: 0, o: 0 }, [[6, '@change', { o: 1 }, 40, -400], [6, '@change', { y: -TAB }, 420], [7, '@back', { y: 0 }, 500, 400]]); sc.play('p3', { y: TAB, o: 0 }, [[7, '@back', { o: 1 }, 40, 300], [7, '@back', { y: 0 }, 460]]);
   RULES.forEach(function (q, i) { sc.play('w' + i, { o: 0 }, [[7, '@back', { o: 1 }, 200, 500]]); });
