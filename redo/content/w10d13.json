@@ -44,7 +44,7 @@
   {
    "h": "A perfect score proves little",
    "q": "All twenty messages pass. Why do the queues look no better?",
-   "body": "The prompt learned the twenty messages, not the job. Zoe read each failure, and one of her changes pasted exact phrases from the failures into the prompt. Those phrases never come back.\n\n| Prompt | The 20 messages that shaped it | 20 new messages |\n|---|---|---|\n| v1, the old prompt | 13 of 20 | 13 of 20 |\n| v3, with the pasted phrases | 20 of 20 | 13 of 20 |\n\n**Cases that shaped a prompt cannot judge it.**\n\nThe lab repeats this case with a stand-in model. It is real code that follows a prompt config literally, so every result repeats and every failure has a reason.",
+   "body": "The prompt sorts each message into one of five queues: dispute, late_fee, autopay, moving or other. The lab has it in three versions. A version is a small config, and a stand-in model follows it word for word. The stand-in is real code, so every result repeats and every failure has a reason.\n\nLook at one message, \"I think I was overcharged for water.\":\n\n| Version | What it knows | The queue |\n|---|---|---|\n| v1, the old prompt | A few keywords, such as \"dispute\" | other |\n| v3, copied phrases | \"overcharged on the internet\" | other |\n| v2, one example for each queue | \"overcharged\" | dispute |\n\nv3 passes its own test, because the test has the message \"I was overcharged on the internet bill.\" It fails with the next customer, who writes the same thing about water. In all, v3 misses 7 of 20 new messages, and they are the same 7 that v1 misses.\n\nA real model knows more words than this stand-in. Part 5 shows its scores.",
    "refs": [
     {
      "title": "Goodhart's law (Wikipedia)",
@@ -66,12 +66,12 @@
     1,
     3
    ],
-   "still": "3.8"
+   "still": "3.98"
   },
   {
    "h": "Three sets, three jobs",
    "q": "Which cases can judge a prompt?",
-   "body": "Cases that the prompt never saw can judge it. So the sixty cases go into three sets of twenty, and each set has one job. The names are those of w07d3. In the code of this lab, the sets are `TUNING`, `SELECTION` and `FINAL`, in the same order.\n\n| Set | Its job | What you look at |\n|---|---|---|\n| Repair set | Change the prompt, and run again | Each failure |\n| Choice set | Compare the versions once per round | Only the score |\n| Holdout | Confirm the winner before a release | One result, opened once per decision |\n\nOnce you read a failing message, it shapes your next edit. So the choice set shows numbers, never messages.\n\nMany rounds on the choice set also tune the prompt, one choice at a time. So the holdout stays closed until a winner exists. `open_final()` refuses a second opening in the same round. The run also prints a hash of the holdout, so a reviewer can see that nobody changed it.",
+   "body": "The names of the sets are those of w07d3. In the code of this lab, the sets are `TUNING`, `SELECTION` and `FINAL`, in the same order.\n\n| Set | Its job | What you look at |\n|---|---|---|\n| Repair set | Change the prompt, and run again | Each failure |\n| Choice set | Compare the versions once per round | Only the score |\n| Holdout | Confirm the winner before a release | One result, opened once per decision |\n\n`open_final()` refuses a second opening in the same round. The run also prints a hash of the holdout, so a reviewer can see that nobody changed it.\n\nThe lab uses the same holdout again for the next release decision. In real work, each opening tells you a little about it. After some decisions, seal new messages, and move the old ones to the repair set.",
    "refs": [
     {
      "title": "The Elements of Statistical Learning, section 7.2: training, validation and test sets (Hastie, Tibshirani, Friedman)",
@@ -83,7 +83,8 @@
     "id": "splits",
     "title": "What you read in a set decides what it can still prove",
     "lead": "Sixty cases in three sets of twenty, each with one job.",
-    "caption": "The three sets of this part. `open_final()` refuses a second opening in the same round."
+    "caption": "The three sets of this part. `open_final()` refuses a second opening in the same round.",
+    "why": "the three sets with what you may read in each: the film shows only the names"
    },
    "try": {
     "title": "Try to peek twice",
@@ -99,12 +100,12 @@
     4,
     6
    ],
-   "still": "6.4"
+   "still": "6.98"
   },
   {
    "h": "Limits before the first run",
    "q": "How do you stop an experiment that goes on and on?",
-   "body": "Set three limits before the first run:\n\n| Limit | Value in the lab | What it stops |\n|---|---|---|\n| Margin | A version must beat the current prompt by 2 cases on the choice set | A lucky case that decides a release |\n| Rounds | At most 3 per experiment | A choice set that slowly tunes the prompt |\n| Budget | At most $1.00, at an example price of $0.002 per case | A cost that nobody planned |\n\nWith twenty cases, one flip is noise. A margin of 2 is only a first filter, because the error of a score from twenty cases is larger (w07d3).\n\nThe budget check runs before each scoring call, and it refuses a call that it cannot pay for. Round 1 costs $0.32: three prompts on the repair set and the choice set, and two on the holdout.",
+   "body": "Set three limits before the first run:\n\n| Limit | Value in the lab | What it stops |\n|---|---|---|\n| Margin | A version must beat the current prompt by 2 cases on the choice set | A lucky case that decides a release |\n| Rounds | At most 3 per experiment | A choice set that slowly tunes the prompt |\n| Budget | At most $1.00, at an example price of $0.002 per case | A cost that nobody planned |\n\nA margin of 2 is only a first filter. From 20 cases, a score of 65% can stand for a true rate from about 43% to 82% (w07d3).\n\nThe budget check runs before each scoring call, and it refuses a call that it cannot pay for. Round 1 costs $0.32: 120 calls for three prompts on the repair set and the choice set, and 40 calls for two prompts on the holdout.",
    "refs": [],
    "try": {
     "title": "Hit the budget",
@@ -118,14 +119,14 @@
    "next": "What do you do when no version wins?",
    "steps": [
     7,
-    8
+    9
    ],
-   "still": "8.8"
+   "still": "9.98"
   },
   {
    "h": "No improvement is a result",
    "q": "What do you do when no version wins?",
-   "body": "Keep the current prompt, and write the result down with the same care as a win. In round 2, v2 is the current prompt, and Zoe tries two ideas:\n\n| Version | The change | Choice set | Result |\n|---|---|---|---|\n| v2 | None, the current prompt | 19 of 20 | Stays |\n| v4 | v2 in a friendlier tone | 19 of 20 | Rejected, a tie |\n| v5 | v2 without the line \"answer other when unsure\" | 16 of 20 | Rejected |\n\nThe run records `no_improvement`. In this lab, the tone changes nothing, and the \"other\" line earns its place. The next person does not spend an afternoon on the same ideas.\n\nThe round did not open the holdout. Without a winner, there is no decision, so the seal stays intact for a later round.",
+   "body": "Keep the current prompt, and record the round in the same form as a win. This is the record of round 2:\n\n| Version | The change | Choice set | Result |\n|---|---|---|---|\n| v2 | None, the current prompt | 19 of 20 | Stays |\n| v4 | v2 in a friendlier tone | 19 of 20 | Rejected, a tie |\n| v5 | v2 without the line \"answer other when unsure\" | 16 of 20 | Rejected |\n\nThe run records `no_improvement`. In this lab, the tone changes nothing, and the \"other\" line earns its place.\n\nThe round did not open the holdout. Without a winner, there is no decision, so the seal stays intact for a later round.",
    "refs": [],
    "try": {
     "title": "Read round 2",
@@ -138,15 +139,15 @@
    },
    "next": "A version wins. Is it safe to release?",
    "steps": [
-    9,
+    10,
     10
    ],
-   "still": "10.8"
+   "still": "10.98"
   },
   {
-   "h": "Approve, watch, roll back",
+   "h": "Approve, watch, go back",
    "q": "A version wins. Is it safe to release?",
-   "body": "A win on the holdout is not a release. Without `--approved-by`, the run stops at \"awaiting approval\", and the live prompt stays at v1. Zoe reads the scores, the changes and the cost, and then she puts her name on the release.\n\nAfter the release, a canary check runs v2 and v1 on six newer messages. Customers now write \"Please refund the late fee\". v2 learned \"refund\" as a sign of a dispute, so it sends five of the six to the wrong queue:\n\n| Prompt | Six newer messages |\n|---|---|\n| v2, released | 1 right |\n| v1, the previous version | 4 right |\n\nThe drop is 3, more than the margin, so the run rolls back to v1.\n\nThe rollback is the safe first move, not the fix. In the next round, the canary messages join the repair set, and a new version goes through the same three sets.",
+   "body": "A win on the holdout is not a release. Without `--approved-by`, the run stops at \"awaiting approval\", and the live prompt stays at v1. In a team, the pull request does this job: it holds the diff of the prompt, the three scores and the cost, and a teammate approves it.\n\nAfter the release, a canary check runs v2 and v1 on six newer messages. Customers now write \"Please refund the late fee\". v2 learned \"refund\" as a sign of a dispute, so it sends five of the six to the wrong queue:\n\n| Prompt | Six newer messages |\n|---|---|\n| v2, released | 1 right |\n| v1, the previous version | 4 right |\n\nThe drop is 3, more than the margin, so the run rolls back to v1.\n\nThe rollback is the safe first move. The repair comes after it. In v2, one example says that \"refund\" means a dispute. We took this example out, and ran the messages about refunds:\n\n| Messages | v2 | v2 without \"refund\" |\n|---|---|---|\n| The six of the canary check | 1 of 6 | 6 of 6 |\n| Six others, written before this run | 4 of 6 | 5 of 6 |\n\nOnly the second row counts, because the first six messages shaped the repair. The gain there is one message, less than the margin. So the next step is not a release. It is more real messages about refunds, for all three sets: none of the sixty old messages has this word.\n\n**What a real model does**\n\nThe stand-in makes the effect easy to see. We also gave three prompts of the same kind to a real model, `qwen3.5:4b`:\n\n| Prompt | Repair, choice, holdout | Canary |\n|---|---|---|\n| Short | 19, 18 and 19 of 20 | 1 of 6 |\n| With copied phrases | 19, 19 and 19 of 20 | 3 of 6 |\n| With examples | 19, 20 and 20 of 20 | 1 of 6 |\n\nA real model already knows what \"overcharged\" means, so the sixty easy messages can hardly tell these prompts apart. All three prompts fail on the refunds. When each version scores about 95%, look for harder messages before you write a better prompt.",
    "refs": [
     {
      "title": "Define success criteria and build evaluations (Claude docs)",
@@ -166,12 +167,12 @@
    "next": "Your experiment now has a result that a reviewer can check. In w13d11, you pack your projects, so that each one also passes in a clean folder on the machine of the reviewer.",
    "steps": [
     11,
-    15
+    16
    ],
-   "still": "15.8"
+   "still": "16.98"
   }
  ],
- "analogy": "A prompt experiment works like the way to a driving licence. You train on an exercise sheet, and you read why each answer is wrong. Then you take a practice test that shows only a score. The real test has questions that you never saw, and it counts one time. The sheet is the repair set, the practice test is the choice set, and the real test is the holdout. The examiner who signs is the approval. In many countries, a new driver is first on probation. That is the canary: after a bad mistake, the licence goes back. The picture breaks at one point. A person who learns the answers by heart still learns some rules. A prompt can hold a test case word for word, and learn nothing.",
+ "analogy": "Think of how you learned to drive a car.\n\nFirst, you had an exercise sheet, and you read why an answer was wrong. Then came a practice test that showed only a score. The real test had questions that you never saw, and you took it one time.\n\n- The exercise sheet is the repair set.\n- The practice test is the choice set.\n- The real test is the holdout.\n\nThe picture breaks at one point. A person who learns the answers by heart still learns some rules. A prompt can hold a test message word for word, and learn nothing.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Candidates pass through tuning, then selection with a margin, then a sealed final set, then a person's approval, then release. A canary check after release can roll back to the previous version.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Three splits, one approval, one way back</text><rect class=\"bx\" x=\"8\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"50\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Tuning</text><text class=\"ts\" x=\"50\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">read failures</text><rect class=\"bx\" x=\"112\" y=\"80\" width=\"88\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"156\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Selection</text><text class=\"ts\" x=\"156\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">scores, +2</text><rect class=\"bxp\" x=\"220\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Final</text><text class=\"tk\" x=\"262\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">sealed, once</text><rect class=\"bxo\" x=\"324\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"366\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Approval</text><text class=\"tk\" x=\"366\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">a person</text><rect class=\"bxg\" x=\"428\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"470\" y=\"108\" font-size=\"12\" text-anchor=\"middle\">Release</text><line class=\"ln\" x1=\"92\" y1=\"104\" x2=\"110\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"104\" x2=\"218\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"304\" y1=\"104\" x2=\"322\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"408\" y1=\"104\" x2=\"426\" y2=\"104\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"428\" y=\"164\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"470\" y=\"188\" font-size=\"12\" text-anchor=\"middle\">Canary</text><line class=\"ln\" x1=\"470\" y1=\"128\" x2=\"470\" y2=\"162\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"330\" y=\"180\" font-size=\"11\" text-anchor=\"middle\">drop of 2 or more:</text><text class=\"ts\" x=\"330\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">roll back</text><text class=\"ts\" x=\"156\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">no finalist: no improvement,</text><text class=\"ts\" x=\"156\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">the seal stays closed</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">at most 3 rounds and $1.00 per experiment</text></svg>",
  "diagram_caption": "A candidate passes the repair set, the choice set with a margin, the holdout and the approval of a person. After release, a canary check can roll it back.",
  "worked": {
@@ -380,7 +381,7 @@
    }
   ]
  },
- "lead": "Zoe adds a line to the triage prompt of her helper each time a message lands in the wrong queue. On Friday, all twenty messages pass. On Monday, the queues look no better.",
+ "lead": "A customer writes: \"I think I was overcharged for water.\" The message lands in the wrong queue, and nobody for disputes sees it. But on Friday, all twenty test messages of Zoe passed.",
  "form": "one-video",
  "video": "w10d13-concept"
 }

@@ -43,8 +43,8 @@
  "sections": [
   {
    "h": "A number needs a run",
-   "q": "The interviewer asks how Zoe measured a number. What can she show?",
-   "body": "Zoe needs a command that prints the number again. Without it, this is what happens. The interviewer points at one line of her résumé and asks: \"How did you measure that?\" She remembers a chart from three months ago. She does not remember the data set.\n\nIn w13d11, you checked each project in a clean folder. Each project prints its result lines there, and its README quotes them. A résumé quotes the same numbers to a reader who never runs anything.\n\nSo give every résumé statement a link to a run. Then use the same runs a second time:\n\n1. Compare them with ten job postings.\n2. Find the three skills that block the most postings.\n3. Plan four weeks to close these gaps.",
+   "q": "A reader starts the program behind one line. What must it print?",
+   "body": "The run must print the number that stands in the line. Zoe wrote \"40%\" from memory, from a chart that is three months old. Nobody can print it again, also not Zoe.\n\nIn w13d11, you checked each project in a clean folder. Each project prints its result lines there, and its README quotes them. A résumé quotes the same numbers to a reader who never runs anything.\n\nSo give every résumé statement a link to a run. Then use the same runs a second time:\n\n1. Compare them with ten job postings.\n2. Find the three skills that block the most postings.\n3. Plan four weeks to close these gaps.",
    "refs": [],
    "try": {
     "title": "Run the career check",
@@ -58,14 +58,14 @@
    "next": "One line has its run. How does Zoe check all the lines?",
    "steps": [
     1,
-    6
+    5
    ],
-   "still": "5.7"
+   "still": "5.98"
   },
   {
    "h": "No run, no number",
    "q": "How does Zoe check all the lines of her résumé?",
-   "body": "A script checks each line against a list of runs. The file `career/evidence.json` holds the list. Each run has an id, its project, its result line, its skills and its kind of data. Each statement in `career/resume.json` names one of these ids.\n\nThe script applies three rules to each statement:\n\n1. The statement names a run, and the run comes from a reviewed project.\n2. Every number in the statement appears in the result line of that run.\n3. If the run uses synthetic data, the statement says `synthetic`.\n\nFor rule 2, the script takes the numbers of the statement and removes the numbers of the result line. A number that is left has no run:\n\n| Statement | The run prints | Left | Result |\n|---|---|---|---|\n| \"Improved retrieval accuracy by 40%\" | `recall@2 8/8  MRR 0.94` | `40` | FAIL |\n| The same search, with 8/8 and 0.94 | `recall@2 8/8  MRR 0.94` | nothing | passes |\n\nA project is reviewed when it passed the portfolio check of w13d11. With `--run`, the script first runs that check for each project, and drops the runs of a project that fails.",
+   "body": "A script checks each line against a list of runs. The file `career/evidence.json` holds the list. Each run has an id, its project, its result line, its skills and its kind of data. Each statement in `career/resume.json` names one of these ids.\n\nThe script applies three rules to each statement:\n\n1. The statement names a run, and the run comes from a reviewed project.\n2. Every number in the statement appears in the result line of that run.\n3. If the run uses synthetic data, the statement says `synthetic`.\n\nFor rule 2, the script takes the numbers of the statement and removes the numbers of the result line. A number that is left has no run:\n\n| Statement | The run prints | Left | Result |\n|---|---|---|---|\n| \"Improved retrieval accuracy by 40%\" | `recall@2 8/8  MRR 0.94` | `40` | FAIL |\n| The same search, with 8/8 and 0.94, on a synthetic set | `recall@2 8/8  MRR 0.94` | nothing | passes |\n\nIn that result line, `recall@2 8/8` means: for 8 of 8 questions, the right text is in the first two results. `MRR` says how high it stands, and 1 is the best.\n\nThe script compares a line with the text in `evidence.json`. So copy each result line from the terminal, and never type it from memory. A project is reviewed when it passed the portfolio check of w13d11. With `--run`, the script first runs that check for each project, and drops the runs of a project that fails.",
    "refs": [
     {
      "title": "re: regular expression operations (Python docs)",
@@ -84,15 +84,15 @@
    },
    "next": "Each number now has a run. What can still mislead the reader?",
    "steps": [
-    7,
+    6,
     9
    ],
-   "still": "9.7"
+   "still": "9.98"
   },
   {
    "h": "Say that data is synthetic",
    "q": "Each number has a run. What can still mislead the reader?",
-   "body": "The data behind a number can mislead the reader. Someone who reads \"10 of 10 access cases hold\" pictures real users. But every project in this course runs on synthetic data. The helper uses fake users from Faker, and the research agent reads thirty local pages. So no private data goes into a lab.\n\nThe evidence file marks each run as `synthetic` or `own`:\n\n| Mark | Example | The statement says |\n|---|---|---|\n| `synthetic` | The access test with fake users | \"on synthetic users\" |\n| `own` | The portfolio check, which runs your real code | Nothing extra |\n\nThe label costs three words and buys trust. If the interviewer hears about the synthetic data from you, they hear an honest engineer. If they find it alone, the résumé hid it.\n\nThe same rule holds for the ten postings in the lab. They are synthetic samples, with no real employer. Replace them with ten postings that you saved yourself.",
+   "body": "The data behind a number can mislead the reader. Someone who reads \"10 of 10 access cases hold\" pictures real users. But every project in this course runs on synthetic data. The helper uses fake users from Faker, and the research agent reads thirty local pages. So no private data goes into a lab.\n\nThe evidence file marks each run as `synthetic` or `own`:\n\n| Mark | Example | The statement says |\n|---|---|---|\n| `synthetic` | The access test with fake users | \"on synthetic users\" |\n| `own` | The portfolio check, which runs your real code | Nothing extra |\n\nThe label costs three words and buys trust. If the interviewer hears about the synthetic data from you, they hear an honest engineer. If they find it alone, the résumé hid it.\n\nSome lines have no run at all, such as \"Led AI adoption across a team of 12 engineers.\" The script fails this line, because its list is only for code. If the line is true, move it to the part about your jobs. Write what you did yourself, and have a person who can confirm it. If nobody can confirm it, take it out.\n\nThe label rule also holds for the ten postings in the lab. They are synthetic samples, with no real employer. Replace them with ten postings that you saved yourself.",
    "refs": [
     {
      "title": "Guide for reproducible research (The Turing Way)",
@@ -114,33 +114,33 @@
     10,
     11
    ],
-   "still": "11.7"
+   "still": "10.98"
   },
   {
    "h": "Ten postings show the gaps",
    "q": "The résumé is true. Does it fit the jobs that Zoe wants?",
-   "body": "Zoe compares her runs with ten job postings. The file `career/postings.json` holds them. Each posting lists the skills that it requires (`must`) and the skills that it likes (`nice`). A required skill is covered when at least one run shows it.\n\nThe map prints one row for each posting: how many required skills your runs cover, and which ones they lack. With the three course projects, every posting has a gap, and every posting has at least one covered skill.\n\nThen the script counts each missing skill across the ten postings:\n\n| Gap | Postings that it blocks |\n|---|---|\n| Tracing | 6 |\n| Cost control | 5 |\n| CI | 4 |\n\nA tie goes to the skill that more postings list as nice to have. Ten postings are a small sample, so read the counts as a direction, not as a market study.",
+   "body": "Zoe compares her runs with ten job postings. The file `career/postings.json` holds them. Each posting lists the skills that it requires (`must`) and the skills that it likes (`nice`). A required skill is covered when at least one run shows it.\n\nThe map prints one row for each posting: how many required skills your runs cover, and which ones they lack. With the three course projects, every posting has a gap, and every posting has at least one covered skill.\n\nThen the script counts each missing skill across the ten postings:\n\n| Gap | Postings that it blocks |\n|---|---|\n| Tracing | 6 |\n| Cost control | 5 |\n| CI: automatic checks before a release | 4 |\n\nIf two gaps block the same number of postings, the one that more postings list as nice to have comes first. Ten postings are a small sample, so read the counts as a direction, not as a market study.",
    "refs": [],
    "try": {
     "title": "Fail a review",
     "minutes": 3,
     "steps": [
      "Run `uv run python -m career.check --run`.",
-     "Then remove `\"rag/keyword_vs_hybrid.py\"` from the retrieval entry in `portfolio/projects.json`, run the same command again, and put the line back."
+     "Then remove `\"rag/keyword_vs_hybrid.py\", ` (with its comma) from the `files` of the retrieval entry in `portfolio/projects.json`, run the same command again, and put the line back."
     ],
     "expect": "The first run matches the plain run. The second run fails the retrieval statement with `run retrieval.hybrid is not from a reviewed project`, and `rag` joins the gaps."
    },
    "next": "Zoe has three gaps. How does she close them?",
    "steps": [
     12,
-    14
+    13
    ],
-   "still": "13.6"
+   "still": "12.98"
   },
   {
    "h": "One new run each week",
    "q": "Zoe has three gaps. How does she close them?",
-   "body": "Zoe gives one week to each gap, in order, and a fourth week to the review.\n\n| Week | Work | Result |\n|---|---|---|\n| 1 to 3 | The course lesson for one gap | A new run that prints a result line in a clean folder, added to `evidence.json` |\n| 4 | Portfolio check, new résumé lines, career check | Every line passes, and then the final mock interview (w14d7) |\n\nThe script checks the plan too: four weeks, each gap exactly once, and a deliverable in every week. A week without a deliverable is a week of reading, and reading leaves no run behind.\n\n**The tool has no way to send anything.** It has no network code, and a test blocks every socket while the whole check runs. You read each posting yourself, and you decide where to apply.",
+   "body": "Zoe gives one week to each gap, in order, and a fourth week to the review.\n\n| Week | Work | Result |\n|---|---|---|\n| 1 to 3 | The course lesson for one gap | A new run that prints a result line in a clean folder, added to `evidence.json` |\n| 4 | Portfolio check, new résumé lines, career check | Every line passes, and then the final mock interview (w14d7) |\n\nThe script prints this plan: four weeks, each gap exactly once, and a deliverable in every week. A week without a deliverable is a week of reading, and reading leaves no run behind.\n\n**The tool has no way to send anything.** It has no network code, and a test blocks every socket while the whole check runs. You read each posting yourself, and you decide where to apply.",
    "refs": [
     {
      "title": "How to monkeypatch and mock modules and environments (pytest docs)",
@@ -159,10 +159,10 @@
    },
    "next": "The résumé can now open the door. Behind it, an interviewer can give Zoe 20 minutes for a design. In w14d9, she practices that.",
    "steps": [
-    15,
+    14,
     17
    ],
-   "still": "17.9"
+   "still": "14.98"
   }
  ],
  "analogy": "Linking résumé lines to runs works like a restaurant menu with photos. A good restaurant photographs the dish that the kitchen really serves, on a normal plate. Map it part by part. The menu is your résumé, and each photo is a statement. The kitchen is the clean folder, and the dish that comes out is the run. A photo of a dish from another restaurant is a number that no run printed. The small line \"serving suggestion\" is the word synthetic: it tells the guest what is real. The picture breaks at one point. A guest sees the dish within minutes. A résumé reader sees the run only if you show it, so the link must be ready before the question.",
@@ -369,7 +369,7 @@
    }
   ]
  },
- "lead": "Zoe's résumé says that she improved a search by 40%. The interviewer asks how she measured it, and she has only a memory of a chart. One number without proof makes every other line look doubtful.",
+ "lead": "An engineer reads Zoe's résumé. One line says that her new search is 40% better. The project is public, so he starts it, and it prints another number. He takes the next résumé.",
  "form": "one-video",
  "video": "w14d8-concept"
 }

@@ -34,9 +34,25 @@
  ],
  "sections": [
   {
-   "h": "Two blocks on a clock",
-   "q": "Zoe trained each skill alone. How does she test them all together?",
-   "body": "Zoe runs a full mock loop on herself. The drills trained each skill alone. A mock tests the skills in order, on a clock, as the real day runs. The full loop takes about 90 minutes, in two blocks. Do both blocks on one day, or one block on each of two days.\n\n| Block | Round | Minutes | What you do |\n|---|---|---|---|\n| 1 | System design | 45 | A RAG prompt or an agent prompt that you did not practice |\n| 2 | Recruiter screen | 5 | Why AI engineering, and why this company |\n| 2 | Coding | 30 | One format of the coding drills from w14d5 that you did not do yet |\n| 2 | Project deep dive | 10 | Your two-minute story, then the probes |\n\nScore each round as soon as it ends. This adds about 5 minutes to each block.\n\n`w14/mock.py` runs the full loop for you, or one block with `--block 1` or `--block 2`. It keeps the clock, speaks each phase, picks a design prompt that you did not use yet, and asks for your scores after each round.\n\nKeep the design round on a time plan. Use the one of [PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) from w14d2, or [the five steps of IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview):\n\n- framing: 5 to 10 minutes\n- high-level design: 10 to 15\n- deep dive: 20 to 30\n- trade-offs: 10 to 15\n- a short conclusion",
+   "h": "A no, and no reason",
+   "q": "Why does each part go well at home, and not on the day?",
+   "body": "At home, you train one skill at a time, and you know which one it is. On the day, the skills come in a row, on a clock, and you are tired in the third round. A drill cannot show you what breaks there:\n\n| What only a full run shows | What you see |\n|---|---|\n| The clock | The design round ends, and you said no word about failures |\n| The change | You come from the design, and you need ten minutes to think in code |\n| The order | The project story comes last, and you tell it without numbers |\n\nA mock interview, or mock, shows all three. It is a full test interview with all rounds, real times and scores.\n\nYou need it, because many companies give no reason when they say no. Then your own scores are the only list of faults that you have.",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.97",
+   "next": "What belongs into a full mock?"
+  },
+  {
+   "h": "Four rounds on a clock",
+   "q": "What belongs into a full mock?",
+   "body": "A full mock takes about 90 minutes, in two blocks. Do both on one day, or on two evenings:\n\n| Block | Round | Minutes and task |\n|---|---|---|\n| 1 | System design | 45: a RAG prompt or an agent prompt that is new for you |\n| 2 | First call (`screen` in the script) | 5: why AI engineering, and why this company |\n| 2 | Code | 30: one of the coding drills of w14d5 that you did not do yet |\n| 2 | Project | 10: your two-minute story, then the hard questions |\n\nAdd about 5 minutes for the scores in each block.\n\nThe film shows what `w14/mock.py` does. These are its commands:\n\n```bash\nuv run python w14/mock.py --plan       # the rounds, with no tasks\nuv run python w14/mock.py --block 1    # the design round\nuv run python w14/mock.py --block 2    # the other three\n```\n\nGive each part of the design round its own time. [IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) gives most of the time to the main part of the design, and keeps some minutes for the trade-offs and a short end. The script does the same in 45 minutes: 10 for the task and the frame, 9 for the path of a request, 14 for the main part, 7 for failures, 5 for the end. If the time is over too soon, stop, and say your end anyway.",
+   "steps": [
+    3,
+    6
+   ],
+   "still": "6.97",
    "refs": [
     {
      "title": "Generative AI system design interviews (PracHub, 2026)",
@@ -59,26 +75,21 @@
     ],
     "expect": "Four lines: `screen: 5 min`, `design: 45 min`, `coding: 30 min` and `story: 10 min`, each with its phases. The fast screen round takes about five seconds. Then it asks for three scores."
    },
-   "next": "The clock stops. How does Zoe know how good she was?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "5.9"
+   "next": "The clock stops. How good were you?"
   },
   {
-   "h": "Score with evidence first",
-   "q": "The clock stops. How does Zoe know how good she was?",
-   "body": "Zoe scores each round on axes that real loops use, from 1 to 4. No company published a rubric for AI system design. So these axes come from prep sites and from accounts of candidates:\n\n| Round | Axes | Source |\n|---|---|---|\n| Coding | Problem solving, code quality, verification, communication | The four axes of Meta, as [Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding) reports them |\n| Design | How you break the problem down, and where plain code takes over from the model | [IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) |\n| Design | Reliability and failure handling, evals, security | The same |\n| Design | Cost, latency and explicit trade-offs | The same |\n\n**Score every axis with one line of evidence, before you read any model answer.**\n\nA score without evidence is only a feeling. If you read a model answer first, you grade yourself against what you just read.\n\nReal loops have the same habit. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) describe interviewers who write their feedback alone, before the debrief. The debrief is the meeting where the votes are read.",
+   "h": "A score with a proof",
+   "q": "The clock stops. How good were you?",
+   "body": "Give 1 to 4 points for each subject, and write one line of proof next to each number. We found no company that published its list for AI design. So the subjects come from prep sites and from candidates:\n\n| Round | Subjects | Source |\n|---|---|---|\n| Code | Problem solving, code quality, verification, communication | The four subjects of Meta, as [Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding) reports them |\n| Design | Breakdown, plain code, reliability, evals, security, cost and latency, trade-offs | [IGotAnOffer](https://igotanoffer.com/en/advice/generative-ai-system-design-interview) |\n\nThe script also asks for points in the first call (clarity, motivation, evidence) and in the project round (problem first, numbers, ownership, honest limits).\n\n| Points | Meaning |\n|---|---|\n| 1 | You did not say it |\n| 2 | You named it, but with no plan |\n| 3 | You had a plan, but no number or no limit |\n| 4 | Complete: a plan, a number and a limit |\n\nThis scale is our proposal. Use the same one in each mock.\n\nA proof is a quote, or the thing that you did not say:\n\n| Weak | Strong |\n|---|---|\n| \"reliability 2, it was so so\" | \"reliability 2, no plan for a provider that is down\" |\n\n**Write all scores before you open the solution.** After the solution, you remember more than you said.\n\nReal companies work in the same order. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) describe interviewers who write their notes alone, before the group talks about the person.",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "8.97",
    "refs": [
     {
      "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
      "url": "https://hellointerview.com/blog/meta-ai-enabled-coding",
-     "kind": "read"
-    },
-    {
-     "title": "Generative AI system design interview (IGotAnOffer, 2026)",
-     "url": "https://igotanoffer.com/en/advice/generative-ai-system-design-interview",
      "kind": "read"
     },
     {
@@ -98,17 +109,17 @@
     ],
     "expect": "Seven prompts, from `breakdown` to `trade-offs`. Then the line `Logged as practice. --report counts full mocks only.` appears. Where the checklist says MISS and you gave a 3 or a 4, look at your evidence again."
    },
-   "next": "Zoe can score herself. But who asks her the hard follow-up questions at home?",
-   "steps": [
-    6,
-    7
-   ],
-   "still": "7.9"
+   "next": "You know your own faults. Who finds the ones that you do not see?"
   },
   {
-   "h": "An AI asks the questions",
-   "q": "Who asks Zoe the hard follow-up questions at home?",
-   "body": "A model on her Mac plays the interviewer. [The candidate guidance of Anthropic](https://www.anthropic.com/candidate-ai-guidance) encourages candidates to practice answers with Claude. The same page bans AI in live rounds unless the company tells you otherwise. Keep the two apart.\n\n`w14/interviewer.py` plays one round:\n\n1. It shows a prompt and waits for your answer.\n2. It asks one follow-up at a time, aimed at what you left out.\n3. When you type `done`, it scores you on six axes, with evidence.\n4. It logs the scores and shows your weakest axis across all your mocks.\n\nThe local model is fine for practice. `LLM_PROVIDER=claude` gives a sharper interviewer, Claude Haiku 5.5, for under a cent a round. Haiku 5.5 thinks before it answers, and the thinking counts toward `max_tokens`. So the script asks for up to 4,096 tokens, and the JSON scores are not cut off.\n\nTreat the model scores as a rough signal. LLM judges have biases, such as a pass for a vague answer (w07d5, and [Anthropic on evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). So check each score against its evidence.",
+   "h": "An AI as the interviewer",
+   "q": "You know your own faults. Who finds the ones that you do not see?",
+   "body": "A model on your Mac can play the interviewer, for free. This is a real question after a design answer with no numbers in it: \"What is the estimated cost per conversation at current token prices versus your target margin when scaling to 1M daily conversations?\"\n\n`w14/interviewer.py` runs one round:\n\n1. It shows a task and waits for your answer.\n2. It asks one question at a time, about what you left out.\n3. After `done`, it gives points for six subjects, each with its evidence. This is the word of the script for the proof.\n\nThe points need a check. We gave the grader of the script a weak and a good design answer, ten times each, with `qwen3.5:4b`:\n\n| What we looked at | Weak answer | Good answer |\n|---|---|---|\n| Average of one try. The scale is 1 to 4 | 1.4 to 2.7 | 3.0 to 4.3 |\n| Points for evals | 0 to 3 | 2 to 4 |\n| Tries with a 0 or a 5, which the scale does not have | 2 of 10 | 5 of 10 |\n| Tries that the script cannot read | 5 of 10 | 3 of 10 |\n\nThe averages can be above 4, because the model gave a 5 in some tries. The tries that the script cannot read had a wrong name or broken JSON; we read these scores by hand.\n\nSo the averages keep the weak and the good answer apart. One single score does not say much. The weak answer had only \"we'd monitor latency\" about tests, and still got 3 of 4 points for evals two times. If the script cannot read the scores, it asks you to score yourself.\n\n`LLM_PROVIDER=claude` uses Claude Haiku 5.5, a paid model, with your own key. We did not measure its scores. Judges of each size have biases, such as a pass for a vague answer (w07d5, and [Anthropic on evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)).\n\n[The guidance of Anthropic for candidates](https://www.anthropic.com/candidate-ai-guidance) encourages you to practice with Claude. In a live round, AI is not allowed, except when the company says that you may use it.",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.97",
    "refs": [
     {
      "title": "How to collaborate with Claude during our hiring process (Anthropic)",
@@ -132,17 +143,78 @@
     ],
     "expect": "Follow-up questions that start with `Interviewer:`, one at a time. Then six lines such as `evals  2/4  <a quote or a gap>`, three practice items, and your weakest axis across the mocks that the model scored. A small local model sometimes returns broken JSON. Then the script tells you to score yourself."
    },
-   "next": "The interviewer can also ask how a team tests an agent. Which story does Zoe tell?",
-   "steps": [
-    8,
-    9
-   ],
-   "still": "9.9"
+   "next": "You have your scores. One of them is bad. Are you not ready?"
   },
   {
-   "h": "Fake customers find faults",
-   "q": "An interviewer asks how a team tests an agent. Which story does Zoe tell?",
-   "body": "Zoe tells how a team tests an agent on simulated customers, before real customers see it. A simulated customer is a program that plays the side of the customer in the chat. Use this story in the deep dive or in the values round, when an interviewer asks about a fintech team that tests agents well.\n\nA large digital bank told it at [the AI Engineer World's Fair 2026](https://www.youtube.com/watch?v=KMR_RBoCa4M):\n\n- The real agent runs against simulated customers, with mocked tools that return set answers.\n- Their release cycle went from weeks to under a day. They call it 20x, with no clear baseline.\n- Simulation scores tracked live results. They call it \"high correlation\", but they give no number.\n- Simulation caught a change that sent more chats to people, instead of solving them.\n- It screened 12 variants of open models before an A/B test. You can download and run an open model yourself. An A/B test splits live traffic between two versions.\n\nTell the story honestly. The speakers say that some of their data is stale, and they share little about their methods. Then connect it to your own work: \"My capstone runs every task three times and reports pass^3. Simulated users are my next step.\" Here pass^3 counts a task only if all three runs pass.\n\nAdd the other side too. In mid-2026, customers reported a support bot that confirmed a $100 refund. Then the same bot said that it had no way to process refunds ([Vibe Graveyard](https://vibegraveyard.ai/story/anthropic-fin-support-escalation-loops/); the vendor did not confirm it). In w14d2, a payments company went back to human staff after complaints. So keep a working path to a person.",
+   "h": "One mock says little",
+   "q": "You have your scores. One of them is bad. Are you not ready?",
+   "body": "One bad score says very little. [The analysis of interviewing.io](https://interviewing.io/blog/after-a-lot-more-data-technical-interview-performance-really-is-kind-of-arbitrary) (2016, updated 2023) compared people over many technical interviews. Only about 20% of them did equally well each time.\n\nYou can test what this means for your own scores. The script of the box invents a person with one real weak point: 2 points for evals, and 3 for each other subject. Then it adds good and bad days, and some luck:\n\n| Mocks | The lowest average names the real weak point |\n|---|---|\n| 1 | 30% of the tries |\n| 3 | 65% |\n| 5 | 81% |\n| 10 | 96% |\n\nThe size of the luck is our choice. With half of the luck, one mock is right in 49% of the tries, and five in 99%. In both cases, more mocks help.\n\nThe line of proof helps you earlier. A bad day gives a low number, but \"no word about tests\" in three mocks is a pattern.",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.97",
+   "refs": [
+    {
+     "title": "Technical interview performance really is kind of arbitrary (interviewing.io)",
+     "url": "https://interviewing.io/blog/after-a-lot-more-data-technical-interview-performance-really-is-kind-of-arbitrary",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "How many mocks do you need?",
+    "minutes": 3,
+    "steps": [
+     "Save the script as `w14/mock_noise.py`, and run it.",
+     "Change `0.8` to `0.4`: now each score has less luck in it. Run it again.",
+     "Compare the line for one mock."
+    ],
+    "expect": "With `0.8`: `30%` for one mock and `81%` for five. With `0.4`: `49%` for one mock and `99%` for five. It calls no model.",
+    "code": {
+     "lang": "python",
+     "title": "w14/mock_noise.py",
+     "src": "# w14/mock_noise.py: how many mocks do you need before the lowest average is your real weak point? No model.\n# Run: uv run python w14/mock_noise.py\nimport random\n\nrandom.seed(7)\nAXES = [\"breakdown\", \"plain code\", \"reliability\", \"evals\", \"security\", \"cost and latency\", \"trade-offs\"]\nREAL = {axis: 3.0 for axis in AXES} | {\"evals\": 2.0}   # one real weak point\n\n\ndef mock():\n    \"\"\"One mock: a good or a bad day moves all the scores, and luck moves each one.\"\"\"\n    day = random.gauss(0, 0.5)\n    return {axis: max(1, min(4, round(level + day + random.gauss(0, 0.8)))) for axis, level in REAL.items()}\n\n\nfor count in (1, 3, 5, 10):\n    found = 0\n    for _ in range(2000):\n        mocks = [mock() for _ in range(count)]\n        total = {axis: sum(m[axis] for m in mocks) for axis in AXES}\n        lowest = min(total.values())\n        found += [axis for axis in AXES if total[axis] == lowest] == [\"evals\"]\n    print(f\"{count:>2} mock(s): the report names the real weak point in {found / 20:.0f}% of 2000 tries\")\n"
+    }
+   },
+   "next": "What do you do with the scores?"
+  },
+  {
+   "h": "From the log to the plan",
+   "q": "What do you do with the scores?",
+   "body": "You turn them into a short plan for the week:\n\n1. Run `uv run python w14/mock.py --report`. It shows the average of each subject, the lowest one first.\n2. Read the proofs of the lowest one in `w14/mock_log.jsonl`. They say what you left out.\n3. Choose three things to practice, and write each one as an action.\n4. Do a drill for each of them.\n5. Run `uv run python w14/mock.py --book`. It writes a calendar file for the next mock.\n\nAn action is something that you can do or not do:\n\n| Not an action | An action |\n|---|---|\n| \"Be better at evals\" | \"In each design, name one test before the release and one number after it\" |\n| \"Think of security\" | \"Say where the search filters the customer\" |\n\n`--report` counts only your own scores from full mocks. A round at a higher speed, or a single `--score`, counts as practice. The scores of the AI interviewer stand in the same file, but the report leaves them out.\n\nFor example: three mocks give 1, 1 and 2 points for evals, and the proof is \"not said\" two times. The action is: \"In each design, I name one test before the release.\" The drill is to say this sentence in five designs of two minutes.\n\nTake your real results into each round too: the eval numbers and the failure log of your Bill-pay helper are proofs that nobody can call a feeling.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97",
+   "refs": [
+    {
+     "title": "What applied-AI engineer interviews test in 2026 (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Read the report, book the next mock",
+    "minutes": 3,
+    "steps": [
+     "After your full mock, run `uv run python w14/mock.py --report`.",
+     "Write down the weakest axis, and three things to practice for it.",
+     "Run `uv run python w14/mock.py --book`. Then run `open w14/next_mock.ics` to add the next mock to Calendar."
+    ],
+    "expect": "One line for each round and axis with its average, lowest first, then a `Weakest:` line. Before your first full mock, it says `No mocks logged yet.` The `--book` option writes an event of 100 minutes, one week from now."
+   },
+   "next": "Can your AI app have a mock too?"
+  },
+  {
+   "h": "A mock for your AI app",
+   "q": "Can your AI app have a mock too?",
+   "body": "An interview is a test under real conditions, and your AI app needs such a test too. You run it on simulated customers, before real customers see it. A simulated customer is a program that plays the customer in the chat.\n\nA large digital bank told such a story at [the AI Engineer World's Fair 2026](https://www.youtube.com/watch?v=KMR_RBoCa4M). It also helps you in an interview, when somebody asks how a team tests an agent:\n\n- The real agent runs against simulated customers. Its tools are fake and give set answers.\n- The time for a release went from weeks to under a day.\n- The simulation found a bad change before the release: the agent sent chats to people that it solved alone before.\n\nTell it honestly: the speakers give few details about their method, and some of their data is old. Then connect it to your own work: \"My capstone runs every task three times and reports pass^3. Simulated users are my next step.\"\n\nA simulation has a limit too. Fake customers ask only what you thought of. So keep a way to a person, and read real chats after the release. In mid-2026, customers reported a support bot that confirmed a $100 refund, and then said that it cannot make refunds ([Vibe Graveyard](https://vibegraveyard.ai/story/anthropic-fin-support-escalation-loops/); the vendor did not confirm it).",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.97",
    "refs": [
     {
      "title": "Simulation-maxxing: testing agents with simulated customers (AI Engineer World's Fair 2026 talk)",
@@ -166,48 +238,21 @@
      "run": "uv run python w14/sim_users.py"
     }
    },
-   "next": "Zoe has done one full mock, and one score is bad. Is she ready or not?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.9"
+   "next": "When is a mock the wrong tool?"
   },
   {
-   "h": "One mock is noisy",
-   "q": "One mock went badly. Is Zoe ready or not?",
-   "body": "One mock cannot tell Zoe if she is ready. [The analysis of Aline Lerner at interviewing.io](https://interviewing.io/blog/after-a-lot-more-data-technical-interview-performance-really-is-kind-of-arbitrary) (2016, updated 2023) found that only about 20% of candidates performed consistently across interviews. Lerner calls interviews \"a numbers game\".\n\n**Judge your readiness on patterns across several mocks, never on one.**\n\nAfter each mock, do these steps:\n\n1. Write your scores and evidence in the log.\n2. Pick the axis with the lowest average score.\n3. Choose three things to practice this week.\n4. Book the next mock, with a prompt that you did not see yet.\n\n[techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) gives one more piece of advice. Before interviews, build a small RAG system over documents that you know well, write 20 questions that you can check, and measure the results. The Bill-pay helper already does all three. Its eval numbers and its failure log are the evidence that you bring into every round.",
-   "refs": [
-    {
-     "title": "Technical interview performance really is kind of arbitrary (interviewing.io)",
-     "url": "https://interviewing.io/blog/after-a-lot-more-data-technical-interview-performance-really-is-kind-of-arbitrary",
-     "kind": "read"
-    },
-    {
-     "title": "What applied-AI engineer interviews test in 2026 (techinterview.org)",
-     "url": "https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Read the report, book the next mock",
-    "minutes": 3,
-    "steps": [
-     "After your full mock, run `uv run python w14/mock.py --report`.",
-     "Write down the weakest axis, and three things to practice for it.",
-     "Run `uv run python w14/mock.py --book`. Then run `open w14/next_mock.ics` to add the next mock to Calendar."
-    ],
-    "expect": "One line for each round and axis with its average, lowest first, then a `Weakest:` line. Before your first full mock, it says `No mocks logged yet.` The `--book` option writes an event of 100 minutes, one week from now."
-   },
-   "next": "This is the last lesson of the course, and only the optional extras come after it. Your course has 18 sections and two capstones, the bill-pay helper and the long cases, and you can now explain both under a clock. Book the next mock, and go to the interview. If you want one more tool for it, the optional lesson w14d8 links each résumé line to a run.",
+   "h": "When a mock helps, and when not",
+   "q": "When is a mock the wrong tool?",
+   "body": "A full mock costs an evening. Use it when you search for a weak point, and not when you know it already:\n\n| Your situation | What you do |\n|---|---|\n| One skill is weak, and you know which one | A drill of 10 to 30 minutes |\n| Each skill is good on its own | A full mock |\n| One round went badly in a mock | Only this round: `--rounds design` |\n| The interview is tomorrow | No mock. Read your notes, and sleep |\n| You did the same task before | A new task, else you test your memory |\n\nOne possible plan: one mock each week, three drills between two mocks, and the last mock some days before the real interview.\n\nThe way of work also fits other parts of your job. Before a demo, a release or an on-call week, run the whole thing one time on a clock, and write down what broke.",
    "steps": [
-    12,
-    15
+    14,
+    16
    ],
-   "still": "14.9"
+   "still": "16.97",
+   "next": "Your scores have proofs now. Does your résumé have them too? In w14d8, you link each line of it to a run."
   }
  ],
- "analogy": "A mock loop is a game day, a planned failure drill:\n\n1. You rehearse on a timer.\n2. Someone keeps the score.\n3. The real event then feels familiar.\n\nThe analogy breaks at the fix. A game day tests a system that you can fix overnight. A mock tests habits, and habits change over weeks.",
+ "analogy": "Zoe can cook a good soup, a good fish and a good cake. On Saturday, guests want all three, so she cooks the full dinner once before:\n\n- One dish is a drill.\n- The full dinner is the mock. Only here the soup gets cold while she cuts the fish.\n- The kitchen timer is the script.\n- Her notebook is the log.\n\nThe analogy fails at one point. A cold soup is easy to notice. A weak answer feels fine, so you need scores with a proof.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -279,9 +324,9 @@
   "answer": "Interview results are noisy: interviewing.io found that only about 20% of people performed consistently across interviews. So one mock is one data point. I run several mocks with new prompts, and I score each one on the same axes, with evidence. Between mocks I practice my weakest axis, and I call myself ready when no axis stays weak."
  },
  "recap": [
-  "A full mock covers the screen, design, coding, the project story and the scores, in two blocks of 45 minutes.",
+  "A full mock covers the first call, design, coding, the project story and the scores, in two blocks of 45 minutes.",
   "Score on real axes with one line of evidence each, before you read any model answer.",
-  "An AI interviewer is fine for prep. Never use one in a live round unless the company tells you so.",
+  "An AI interviewer is fine for prep. In a live round, use AI only when the company says that you may.",
   "One interview is noisy, so look for patterns across several mocks.",
   "Practice the weakest axis, then book the next mock with a new prompt."
  ],
@@ -363,66 +408,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How to run the full loop on a clock",
-   "How to score yourself with evidence",
-   "What an AI interviewer can and cannot do",
-   "A story about simulated customers",
-   "What to do between two mocks"
+   "Why drills are not enough",
+   "What a full mock has",
+   "How you score with a proof",
+   "What an AI interviewer can do",
+   "Why one mock says little",
+   "How the log gives a plan",
+   "How you test an AI app",
+   "When a mock helps"
   ],
   "steps": [
    {
-    "t": "Two blocks on a clock",
+    "t": "A no, and no reason",
     "sec": 0,
-    "b": "Zoe trained each skill alone, and now she runs all the rounds in order. A script keeps the clock and speaks each phase. The first block is one design round of 45 minutes. The second block also takes 45 minutes: a screen, coding and her project story.",
-    "c": [
-     "tip",
-     "Tip",
-     "Keep every round on its clock."
-    ]
-   },
-   {
-    "t": "Score with evidence first",
-    "sec": 1,
-    "b": "When the clock stops, Zoe gives each axis a score from 1 to 4. For each score, she writes one line of evidence from her own answer. The model answer stays closed until all her scores are written. Real interviewers do the same, and write alone before they meet.",
-    "c": [
-     "warn",
-     "Watch out",
-     "If you read the model answer first, you grade what you just read."
-    ]
-   },
-   {
-    "t": "An AI asks the questions",
-    "sec": 2,
-    "b": "At home nobody asks her questions, so an AI plays the interviewer. It asks one follow-up at a time, about the things that she left out. When she types done, it scores six axes and gives its evidence. A model can be too kind, so Zoe checks each score against that evidence.",
-    "c": [
-     "warn",
-     "Watch out",
-     "AI is for practice. In a live round, use it only if the company says so."
-    ]
-   },
-   {
-    "t": "Fake customers find faults",
-    "sec": 3,
-    "b": "The interviewer asks how to test an agent before real customers meet it. Zoe describes her practice script, in which 200 simulated customers write to a support bot. The bot promises 121 refunds, but it has no refund tool. After the repair, it promises none, and 163 chats go to a person.",
+    "b": "Each skill trains on its own evening. On the day, they stand in one line. The clock takes the end of a round away.",
     "c": [
      "insight",
      "Key idea",
-     "More handoffs cost money, and broken promises cost trust."
+     "A drill tests a skill. A mock tests the day."
     ]
    },
    {
-    "t": "One mock is noisy",
-    "sec": 4,
-    "b": "One bad mock says little: only about 20% of people perform the same each time. So Zoe keeps all her scores, and she looks for the lowest average. She practices that axis, and she books a mock with a new prompt. When the real interviewer asks, the clock and the questions feel familiar.",
+    "t": "Four rounds on a clock",
+    "sec": 1,
+    "b": "The script opens the first round. It rings, and the next part begins. Each round leaves its scores behind.",
     "c": [
      "next",
      "Rule",
-     "Judge your readiness on patterns across several mocks, never on one."
+     "When the time ends, you stop."
+    ]
+   },
+   {
+    "t": "A score with a proof",
+    "sec": 2,
+    "b": "Zoe looks at what she said. A number gets its line of proof. Only now the solution opens.",
+    "c": [
+     "next",
+     "Rule",
+     "First your scores, then the solution."
+    ]
+   },
+   {
+    "t": "An AI as the interviewer",
+    "sec": 3,
+    "b": "The AI shoots a hard question back. Then it writes points for the answer. Zoe holds each one against her words.",
+    "c": [
+     "warn",
+     "Watch for",
+     "It gives points for things that nobody said."
+    ]
+   },
+   {
+    "t": "One mock says little",
+    "sec": 4,
+    "b": "One bad evening gives one low number. Four more evenings go into the pile. The real weak point comes out of the noise.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Luck gets smaller with each mock."
+    ]
+   },
+   {
+    "t": "From the log to the plan",
+    "sec": 5,
+    "b": "The lowest line goes to the top. Three small drills come out of it. The calendar gets the next date.",
+    "c": [
+     "tip",
+     "Tip",
+     "Write each drill as an action."
+    ]
+   },
+   {
+    "t": "A mock for your AI app",
+    "sec": 6,
+    "b": "Fake customers knock at the bot. It promises money that it cannot send. After the repair, a person takes these chats.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A fake customer finds the fault for free."
+    ]
+   },
+   {
+    "t": "When a mock helps, and when not",
+    "sec": 7,
+    "b": "One weak skill needs a short drill. Many good skills need the full run. The last evening belongs to the bed.",
+    "c": [
+     "tip",
+     "Tip",
+     "Search with a mock, repair with a drill."
     ]
    }
   ]
  },
- "lead": "Zoe has an answer for each round, but she has never done all the rounds in a row, on a clock. In the real interview, that is too late. So she runs a full mock at home and scores herself.",
+ "lead": "Zoe has an answer for each round, but she never did all the rounds in a row, on a clock. If she fails on the day, the company may give no reason. So she runs a full mock at home, and she scores it with proofs.",
  "form": "one-video",
  "video": "w14d7-concept"
 }

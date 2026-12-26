@@ -44,7 +44,7 @@
         { hi: 'near low', hot: 'nl', set: { low: { rows: [r('19'), r('v5')] } }, note: { near: ['19: a tie', 'sand'] }, go: [['nl', 'msg']] },
         { hi: 'low', hot: 'nl', set: { low: { rows: [r('19'), r('16', 'bad')] } }, note: { low: ['16: worse', 'danger'] }, go: [['nl', 'poison']] },
         { hi: 'hub in', hot: '', set: { in: { name: 'Live: v2 stays' } }, note: { hub: ['stays closed', 'mint'] } }] },
-    { t: 'Approve, watch, roll back', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Check', 'gauge', { value: .67 }], far: ['New messages', 'table', { rows: 3, cols: 2 }], low: ['Old versions', 'shelf'], in: Q }, move: SIDE,
+    { t: 'Approve, watch, go back', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Check', 'gauge', { value: .67 }], far: ['New messages', 'table', { rows: 3, cols: 2 }], low: ['Old versions', 'shelf'], in: Q }, move: SIDE,
       links: [['mw', 'who', 'hub', 'end'], PI, PN, NF, NL], label: 'Zoe approves the new prompt. After the release, a check runs six newer messages about refunds. The new prompt gets one right, and the old one gets four. So the old prompt comes back.',
       beats: [
         { hi: 'who hub', hot: 'mw', ask: 'I approve it.', note: { hub: ['v2 is live', 'mint'] }, go: [['mw', 'back']] },

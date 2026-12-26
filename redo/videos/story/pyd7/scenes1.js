@@ -1,94 +1,66 @@
-/* Steps 1 to 10: the tool, the four files, the empty project, the two bad rows, the desk with two trays. */
+/* Steps 2 to 8: the quick script, the treasurer, four files, the empty project, the rules, ten rows */
 (function () {
-  var k = KIT, S = k.S, t = k.h, C = t.C, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, part = k.part, KP = t.KP, VI = k.CAST.Victor, BAD = { s: 'font-weight:650;fill:#8C3B2B' }, GRY = { s: 'fill:#6B7690' };
-  var ten = function (x, y, z, o, bad) { return Array.from({ length: 10 }, function (_, i) { return part('<rect x="' + (x + i * (z + 7)) + '" y="' + y + '" width="' + z + '" height="' + z + '" rx="6" fill="' + (i > 7 ? '#C07F6E' : '#8DA3C4') + '"/>', i > 7 ? KP(bad) : KP(o)); }).join(''); };
-
-  S[1] = function () {
-    var s = '';
-    s += t.person(VI, 164, 310, 2, { on: 0, now: ['1@victor'] }, { pose: 'phone' }, 'Victor') + t.win(264, 104, 920, 210, 'Terminal', 'code', { on: 0, now: ['3@terminal'] }) + t.txt(288, 206, 'Kotlin: he knows it well', { on: 1, off: 3, now: ['1@kotlin'], wait: '@kotlin' }) + t.txt(288, 256, 'Python: small pieces from memory', { on: 1, off: 3, now: ['1@python'], wait: '@python' }, B) + t.mono(288, 210, '$ uv run billsum payments.json', { on: 3, now: ['3@runs'], wait: '@runs' });
-    s += t.nd(520, 412, 'The tool', { on: 2, now: ['2@tool'], wait: '@tool' }, NAVY, 190);
-    s += t.paper(96, 400, 300, 200, 'Bill payments', C.blue, { on: 4, now: ['4@file'], wait: '@reads' }) + t.txt(120, 504, 'payments.json', { on: 4, wait: '@file' }, B) + t.txt(120, 546, '10 rows', { on: 4, wait: '@file' }) + t.ar('M408,443 H494', [506, 443], { on: 4, wait: '@reads' });
-    s += t.ar('M615,486 V524', [615, 536], { on: 4, wait: '@prints' }, NAVY, { a: 90 }) + t.card(490, 548, 250, ['A summary'], { on: 4, now: ['4@summary'], wait: '@prints' }, C.teal) + t.ar('M722,443 H866', [878, 443], { on: 4, wait: '@sends' }) + t.card(892, 396, 292, ['A server', 'saves the summary'], { on: 4, now: ['4@server'], wait: '@sends' }, C.plum);
-    return { s: s };
-  };
-
+  var k = KIT, S = k.S, t = k.h, C = t.C, w4 = k.work, v = k.studio, F = k.tokd, L = k.when, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = C.red, PLUM = '#84749B', B = t.B, KP = t.KP, VI = k.CAST.Victor, bold = 'font-weight:650', BAD = { s: 'font-weight:650;fill:#8C3B2B' };
+  // step 2: the quick script and its real output; the row that it adds without a word
   S[2] = function () {
-    var s = '';
-    s += t.paper(96, 104, 440, 230, 'payments.json', C.blue, { on: 0, now: ['1@file'] }) + ten(120, 196, 32, { on: 0, now: [] }, { on: 0, now: ['1@bad'] }) + t.txt(120, 290, 'Two bad rows', { on: 1, now: ['1@bad'], wait: '@bad' }, BAD);
-    s += t.nd(620, 190, 'The tool', { on: 0, now: ['2@tool'] }, NAVY, 170) + t.ar('M548,221 H594', [608, 221], { on: 0 }) + t.ar('M802,221 H902', [914, 221], { on: 1, wait: '@call' }) + t.no(852, 196, { on: 1, wait: '@fail' });
-    s += t.paper(928, 104, 256, 230, 'The server', C.plum, { on: 1, now: ['1@server', '2@server'], wait: '@call' }) + t.txt(952, 208, 'Summary', { on: 2, wait: '@save' }, B) + t.txt(952, 256, 'Summary', { on: 2, wait: '@two' }, B) + t.txt(952, 304, 'saved 2 times', { on: 2, now: ['2@times'], wait: '@two' }, BAD);
-    s += t.person(VI, 190, 540, 1.8, { on: 0, now: ['3@victor'] }, { pose: 'think' }, 'Victor') + t.card(320, 410, 864, ['How does he build a small tool that he can trust?', 'It must handle bad rows, and it must handle a bad network'], { on: 3, now: [3, 4], wait: 0 }, C.red);
+    var s = '', X = 96, W = 760;
+    s += w4.ide(X, 108, W, 228, 'quick.py', { on: 0, now: ['1@script'] }) + ['rows = json.load(open(' + F.s('"payments.json"') + '))', 'total = sum(float(r["amount"]) ' + F.k('for') + ' r ' + F.k('in') + ' rows', '            ' + F.k('if') + ' r["status"] == ' + F.s('"settled"') + ')', 'print("settled total:", total)'].map(function (q, i) { return w4.src(X + 12, 186 + i * 40, W - 24, i + 1, q, { on: 0, now: i === 0 ? ['2@reads'] : i === 3 ? [] : ['2@adds'] }); }).join('') + w4.who('Victor', 1030, 268, 1.5, { on: 0, now: ['1@victor'] });
+    s += w4.win(X, 360, W, 92, 'Row 9 of payments.json', 'data', { on: 3, now: ['3@row'], wait: 0 }) + w4.txt(X + 26, 438, '"amount": "-12.00",  "status": "settled"', { on: 3, now: ['3@minus'], wait: '@amount' }, B);
+    s += w4.term(X, 476, W, 112, 'Terminal', { on: 4, now: ['4@error'], wait: 0 }) + w4.cmd(X + 12, 556, W - 24, 'settled total: 1765.45', { on: 4, now: ['4@error'], wait: '@error' }) + part(label(0, 556, '$12 too low', null, { left: 880 }), { on: 4, now: ['4@finance'], wait: '@finance' });
+    s += part(label(0, 392, 'A bad row must be loud', null, { left: 880 }), { on: 5, now: ['5@loud'], wait: '@loud' }) + part(label(0, 444, 'A second start: no harm', null, { left: 880 }), { on: 5, now: ['5@second'], wait: '@second' }) + w4.note(X, 620, 'A real run', { on: 4, wait: '@error' });
     return { s: s };
   };
-
   S[3] = function () {
-    var s = '', W = 257, X = [96, 373, 650, 927];
-    s += t.person(VI, 164, 236, 1.5, { on: 0, now: ['1@victor'] }, { pose: 'stand' }) + t.card(270, 126, 400, ['One long script'], { on: 1, off: 2, now: ['1@long'], wait: '@long' }, C.red) + t.card(270, 126, 914, ['Four files', 'each file has one job'], { on: 2, now: ['2@one'], wait: '@each', ng: 1 }, NAVY);
-    [['models.py', 'describes', 'the data', 3, '@first', C.blue], ['summary.py', 'does', 'the sums', 4, '@second', C.teal], ['client.py', 'makes the', 'network call', 5, '@third', C.red], ['cli.py', 'reads the command', 'prints the result', 6, '@fourth', C.olive]].forEach(function (q, i) { s += t.paper(X[i], 300, W, 230, q[0], q[5], { on: q[3], now: [q[3]], wait: q[4] }) + t.txt(X[i] + 24, 420, q[1], { on: q[3], wait: q[4] }) + t.txt(X[i] + 24, 458, q[2], { on: q[3], wait: q[4] }, B); });
-    return { s: s };
-  };
-
-  S[4] = function () {
-    var s = '', X = 96, V = 500;
-    s += t.paper(X, 104, V, 170, 'In Java', C.grey, { on: 0, now: ['1@java'] }) + t.txt(X + 24, 206, 'one class for each job', { on: 1, now: ['1@class'], wait: '@class' }, B) + t.paper(684, 104, V, 170, 'In Python', NAVY, { on: 0, now: ['2@python'] }) + t.txt(708, 206, 'one file for each job', { on: 2, now: ['2@file'], wait: '@file' }, B) + t.txt(708, 244, 'with a few functions', { on: 2, wait: '@functions' });
-    [['models.py', C.blue], ['summary.py', C.teal], ['cli.py', C.olive], ['client.py', C.red]].forEach(function (q, i) { s += t.nd(96 + i * 200, 360, q[0], { on: 2, now: i === 3 ? ['3@one'] : ['4@three'], wait: '@file' }, q[1], 180) + (i < 3 ? t.ok(186 + i * 200, 450, { on: 4, wait: '@test' }) : ''); });
-    s += t.ar('M884,391 H948', [960, 391], { on: 3, wait: '@touches' }) + t.card(974, 345, 210, ['The network', 'a server'], { on: 3, now: ['3@network'], wait: '@network' }, C.plum) + t.card(96, 500, 580, ['Three files', 'their tests need no server'], { on: 4, now: ['4@server'], wait: '@three' }, GREEN);
-    return { s: s };
-  };
-
-  S[5] = function () {
-    var s = '', X = [96, 373, 650, 927], W = 257;
-    [['1. Empty project', 'it runs', C.grey], ['2. Rows and sums', '3 tests pass', C.teal], ['3. Network call', '4 tests pass', C.red], ['4. Command line', 'all 9 tests pass', C.olive]].forEach(function (q, i) { s += t.paper(X[i], 130, W, 250, q[0], q[2], { on: 0, now: i ? [] : ['1@steps'] }) + t.txt(X[i] + 24, 246, 'Checkpoint', { on: 1, wait: '@checkpoint' }, GRY) + t.srow(X[i] - 12, 306, W + 24, 'ok', q[1], { on: 1, now: ['1@checkpoint', '3@passes'], wait: '@checkpoint' }); });
-    s += t.ar('M779,392 V452 H501 V404', [501, 392], { on: 2, wait: '@fails' }, C.red, { a: -90 }) + t.tag('It fails: repair this step first', 640, 490, { on: 2, now: ['2@repairs', '2@fails'], wait: '@fails' });
-    s += t.card(330, 546, 620, ['Move on', 'only when the checkpoint passes'], { on: 3, now: [3], wait: 0 }, GREEN);
-    return { s: s };
-  };
-
-  S[6] = function () {
-    var s = '', X = 96, V = 500;
-    s += t.paper(X, 104, V, 150, 'Kotlin', C.grey, { on: 0, now: ['2@kotlin'] }) + t.txt(X + 24, 210, 'Gradle', { on: 2, now: ['2@gradle'], wait: '@gradle' }, B) + t.paper(684, 104, V, 150, 'Python', NAVY, { on: 3, now: ['3@python'], wait: 0 }) + t.txt(708, 210, 'uv', { on: 3, now: ['3@name'], wait: '@name' }, B);
-    s += t.win(X, 290, V, 300, 'The new project', 'code', { on: 0, now: ['1@project'] }) + t.txt(X + 24, 386, 'an empty folder', { on: 0, off: 4, now: ['1@empty'] }) + t.mono(X + 24, 386, '$ uv init', { on: 4, now: ['4@folder'], wait: '@one' }) + t.note(X + 24, 414, 'makes the folder', { on: 4, wait: '@folder' }) + t.mono(X + 24, 474, '$ uv add pydantic httpx', { on: 4, now: ['4@libraries'], wait: '@more' }) + t.note(X + 24, 502, 'adds the libraries', { on: 4, wait: '@adds' });
-    s += t.paper(684, 290, 238, 300, 'This project', C.teal, { on: 5, now: ['5@project'], wait: 0 }) + t.txt(708, 398, 'its own', { on: 5, wait: '@own' }) + t.txt(708, 432, 'libraries', { on: 5, now: ['5@libraries'], wait: '@own' }, B) + t.txt(708, 500, 'httpx, new', { on: 6, wait: '@versions' }) + t.paper(946, 290, 238, 300, 'Another one', C.plum, { on: 6, now: ['6@another'], wait: '@another' }) + t.txt(970, 398, 'its own', { on: 6, wait: '@other' }) + t.txt(970, 432, 'libraries', { on: 6, wait: '@other' }, B) + t.txt(970, 500, 'httpx, old', { on: 6, now: ['6@versions'], wait: '@versions' }) + t.tag('They do not disturb each other', 934, 622, { on: 6, now: ['6@disturb'], wait: '@two' });
-    return { s: s };
-  };
-
-  S[7] = function () {
-    var s = '', X = 96, V = 500;
-    s += t.paper(X, 104, V, 330, 'The course folder', C.grey, { on: 0, now: ['1@course'] }) + t.srow(X, 210, V, C.grey, 'pyproject.toml', { on: 1, now: ['1@project', '3@file'], wait: '@project' });
-    s += part('<rect class="hl" x="' + (X + 18) + '" y="240" width="464" height="172" rx="14"/><rect x="' + (X + 24) + '" y="246" width="452" height="160" rx="10" fill="#F1F5FB" stroke="#8DA3C4" stroke-width="2"/>' + k.text(X + 48, 292, 'pya/billsum', B), KP({ on: 2, now: ['2@new'], wait: '@new' })) + t.srow(X + 12, 350, 440, NAVY, 'its own pyproject.toml', { on: 2, now: ['2@separate'], wait: '@separate' });
-    s += t.paper(684, 104, V, 150, 'Keep it separate', NAVY, { on: 2, now: ['2@tells'], wait: '@tells' }) + t.mono(708, 212, 'uv init --no-workspace', { on: 2, wait: '@keep' }) + t.card(684, 290, V, ['Without this', 'uv changes the file of the course'], { on: 3, now: ['3@changes'], wait: '@without' }, C.red);
-    s += t.win(684, 420, V, 190, 'Terminal', 'code', { on: 4, now: ['4@runs'], wait: 0 }) + t.mono(708, 518, '$ uv run billsum', { on: 4, now: ['4@empty'], wait: '@runs' }) + t.mono(708, 568, 'Hello from billsum!', { on: 5, now: ['5@hello'], wait: '@prints' }) + t.ok(1146, 560, { on: 5, wait: '@checkpoint' });
-    s += t.card(X, 476, 238, ['First', 'it runs empty'], { on: 6, now: [6], wait: 0 }, GREEN) + t.ar('M344,524 H360', [370, 524], { on: 7, wait: 0 }) + t.card(380, 476, 216, ['Then', 'your code'], { on: 7, now: [7], wait: 0 }, C.blue);
-    return { s: s };
-  };
-
-  S[8] = function () {
-    var s = '', X = 96;
-    s += t.paper(X, 104, 520, 420, 'payments.json', C.blue, { on: 0, now: ['1@payments'] }) + ten(X + 24, 190, 38, { on: 0, now: ['1@ten'] }, { on: 0, now: ['1@two'] }) + t.txt(X + 24, 306, 'Row 9', { on: 2, wait: 0 }, B) + t.srow(X + 110, 306, 400, 'bad', 'the amount', { on: 2, now: ['2@amount'], wait: '@bad' });
-    s += t.txt(X + 24, 366, 'Row 10', { on: 3, wait: 0 }, B) + ['the account', 'the payment id', 'the status'].map(function (q, i) { return t.srow(X + 110, 366 + i * 50, 400, 'bad', q, { on: 3, now: ['3@three'], wait: '@three' }); }).join('');
-    s += t.code(660, 104, 524, 'The data model, shortened', [['class Payment(BaseModel):', 4, [], '@model'], ['  account: str', 4, [], '@model'], ['  amount: Decimal', 4, ['7@amount'], '@model'], ['  status: Literal[...]', 4, [], '@model']], { on: 4, now: ['4@model'], wait: '@model' }, 44) + t.txt(1160, 280, '> 0', { on: 7, now: ['7@above'], wait: '@above' }, { a: 'end', s: 'font-weight:650;fill:#4C7A57' });
-    s += t.card(660, 396, 250, ['Kotlin', 'checks the code'], { on: 5, now: ['5@compiler'], wait: '@kotlin' }, C.grey) + t.card(934, 396, 250, ['The model', 'checks each row'], { on: 6, now: ['6@model'], wait: '@model' }, NAVY) + t.note(660, 512, 'before the program runs', { on: 5, wait: '@types' }) + t.note(934, 512, 'while the program runs', { on: 6, wait: '@runs' });
-    s += t.tag('The types, and the rules too', 922, 572, { on: 7, now: ['7@rules'], wait: '@rules' });
-    return { s: s };
-  };
-
-  S[9] = function () {
-    var s = '', X = 96, V = 620;
-    s += t.win(X, 104, V, 330, 'Terminal', 'code', { on: 0, now: ['1@prints'] }) + t.mono(X + 24, 200, 'skipped row 9: bad amount', { on: 1, now: ['1@message'], wait: '@message' }, { s: 'fill:#8C3B2B' }) + t.mono(X + 24, 240, 'skipped row 10: bad account, ...', { on: 1, now: ['1@message'], wait: '@message' }, { s: 'fill:#8C3B2B' });
-    s += t.mono(X + 24, 304, 'payments: 8 valid, 2 skipped', { on: 2, now: ['2@eight'], wait: '@eight' }) + t.mono(X + 24, 344, 'settled total: $1,777.45', { on: 2, now: ['2@summary', '3@money'], wait: '@summary' }) + t.mono(X + 24, 384, 'largest: P-1003', { on: 2, now: ['2@summary'], wait: '@summary' });
-    s += t.paper(756, 104, 428, 330, 'The money: 0.1 + 0.2', C.teal, { on: 3, now: ['3@money'], wait: 0 }) + t.txt(780, 206, 'float', { on: 3, wait: '@care' }, B) + t.srow(768, 250, 404, 'bad', '0.30000000000000004', { on: 3, now: ['3@care'], wait: '@care' }) + t.txt(780, 314, 'Decimal', { on: 4, now: ['4@decimal'], wait: '@exact' }, B) + t.srow(768, 358, 404, 'ok', '0.3', { on: 4, now: ['4@exact'], wait: '@exact' }) + t.note(780, 406, 'Java: BigDecimal', { on: 5, wait: '@big' });
-    s += t.card(96, 490, 520, ['Report a bad row', 'the tool goes on'], { on: 6, now: ['6@report'], wait: '@report' }, C.red) + t.card(664, 490, 520, ['Count the good ones', 'eight of ten'], { on: 6, now: ['6@count'], wait: '@count' }, GREEN);
-    return { s: s };
-  };
-
-  S[10] = function () {
     var s = '', D = { x: 366, y: 420, f: 2.6 }, X = 740, V = 444, i;
-    s += t.desk(D, { on: 0 }, ['2@treasurer', '5@treasurer']) ;
+    s += t.desk(D, { on: 0 }, ['1@treasurer', '5@treasurer']) ;
     for (i = 0; i < 8; i++) s += t.slip(D, -18, i * .55, i % 2 ? '#8DA3C4' : '#5E9698', { on: 2, now: i === 7 ? ['5@good'] : [], wait: '@slips' });
     s += [0, 1].map(function (j) { return t.slip(D, 3, j * .6, '#C07F6E', { on: 2, off: 4, now: ['3@one'], wait: '@slips' }); }).join('') + [0, 1].map(function (j) { return t.slip(D, 24, j * .6, '#C07F6E', { on: 4, now: j ? ['4@tray', '4@note'] : [], wait: '@go' }); }).join('');
-    s += t.tag('Treasurer', 160, 612, { on: 0, now: ['2@treasurer'] }) + t.tag('Eight good slips', 340, 612, { on: 5, now: ['5@eight'], wait: '@adds' }) + t.tag('Other tray', 526, 612, { on: 4, now: ['4@tray'], wait: '@tray' });
-    s += t.paper(X, 104, V, 230, 'Ten payment slips', C.blue, { on: 2, now: ['2@ten'], wait: '@ten' }) + t.srow(X, 206, V, 'bad', 'One: no clear amount', { on: 3, now: ['3@amount'], wait: '@amount' }) + t.srow(X, 252, V, 'bad', 'One: no name', { on: 3, now: ['3@name'], wait: '@name' }) + t.srow(X, 298, V, 'ok', 'Eight: added up', { on: 5, now: ['5@eight'], wait: '@eight' });
-    s += t.card(X, 372, V, ['The note', 'what is wrong with the slip'], { on: 4, now: ['4@note'], wait: '@note' }, C.red) + t.card(X, 500, 208, ['A slip', 'a row'], { on: 6, now: ['6@rows'], wait: '@slips' }, NAVY) + t.card(X + 226, 500, 218, ['The note', 'the message'], { on: 6, now: ['6@message'], wait: '@note' }, NAVY);
+    s += t.tag('Treasurer', 160, 612, { on: 0, now: ['1@treasurer'] }) + t.tag('Eight good slips', 340, 612, { on: 5, now: ['5@eight'], wait: '@adds' }) + t.tag('Other tray', 526, 612, { on: 4, now: ['4@tray'], wait: '@tray' });
+    s += t.paper(X, 104, V, 230, 'Ten payment slips', C.blue, { on: 2, now: ['2@ten'], wait: '@ten' }) + t.srow(X, 206, V, 'bad', 'One: amount below zero', { on: 3, now: ['3@amount'], wait: '@amount' }) + t.srow(X, 252, V, 'bad', 'One: no name', { on: 3, now: ['3@name'], wait: '@name' }) + t.srow(X, 298, V, 'ok', 'Eight: added up', { on: 5, now: ['5@eight'], wait: '@eight' });
+    s += t.card(X, 372, V, ['The note', 'what is wrong with the slip'], { on: 4, now: ['4@note'], wait: '@note' }, C.red);
     return { s: s };
+  };
+  S[4] = function () {
+    var s = '', D = { x: 346, y: 430, f: 2.4 }, Z = 1010;
+    s += t.desk(D, { on: 0 }, ['1@treasurer'], { pile: ['#8DA3C4', '#5E9698'] }) + t.tag('Treasurer', 330, 612, { on: 0, now: ['1@treasurer'] });
+    s += t.obj('BankHouse', Z, 420, 1.7, { on: 2, now: ['2@office', '5@office'], wait: '@office' }, {}, 60) + t.tag('Main office', Z, 612, { on: 2, now: ['2@office', '5@office'], wait: '@office' });
+    s += t.env(690, 180, '', { on: 1, off: 4, now: ['1@letter', '3@letter'], wait: '@letter' }) + t.env(690, 180, '17', { on: 4, now: ['4@number'], wait: '@number' }) + t.ar('M750,180 H826', [838, 180], { on: 2, wait: '@goes' });
+    s += t.line(610, 270, 830, { on: 2, wait: '@answer' }) + t.no(720, 270, { on: 2, wait: '@answer' }) + t.txt(720, 314, 'no answer', { on: 2, now: ['2@answer', '3@answer'], wait: '@answer' }, { a: 'middle', s: 'font-weight:650;fill:#8C3B2B' });
+    s += t.env(690, 410, '17', { on: 4, now: ['4@same'], wait: '@second' }) + t.ar('M750,410 H796', [808, 410], { on: 4, wait: '@second' }) + t.txt(690, 484, 'the same number', { on: 4, now: ['4@same'], wait: '@same' }, { a: 'middle', s: 'font-weight:650' });
+    s += t.srow(850, 150, 330, 'ok', 'Letter 17: kept', { on: 5, now: ['5@keeps'], wait: '@keeps' }) + t.srow(850, 200, 330, 'bad', 'Again 17: not kept', { on: 5, now: ['5@only'], wait: '@only' });
+    return { s: s };
+  };
+  // step 5: the script becomes four blocks; only one of them has a line to the server
+  S[5] = function () {
+    var s = '', T = { rx: -11, ry: -12 }, at = function (x, y) { return Object.assign({ x: x, y: y }, T); }, N = [['models.py', 'mint', 250, 210, 2, '@first'], ['summary.py', 'sky', 536, 210, 3, '@second'], ['client.py', 'violet', 822, 210, 4, '@third'], ['cli.py', 'sand', 536, 342, 5, '@fourth']], html = v.solid('q5s', 'Script', 260, 150, 'blue', { d: 110, fs: 44, r: 18 }) + v.solid('q5v', 'Server', 160, 110, 'slate', { d: 80, fs: 30, r: 16 }), th = [['q5s', [[0, at(536, 262)], [1, 0, 'cut', L(1, '@splits')]]], ['q5v', [[4, at(1096, 210), 'slide', L(4, '@network') - 200, 600]]]];
+    N.forEach(function (q, i) { html += v.solid('q5b' + i, q[0], 236, 96, q[1], { d: 84, fs: 31, r: 16 }); th.push(['q5b' + i, [[q[4], at(q[2], q[3]), 'drop', L(q[4], q[5]) - 100]]]); });
+    s += v.scene(html, { on: 0 }, 'q5z', k.cam3) + w4.ar('M960,210 H998', [1012, 210], { on: 4, wait: '@network' }, NAVY);
+    s += [['models.py', 'Rules for the data', 2, '@rules'], ['summary.py', 'The sums', 3, '@sums'], ['client.py', 'Sends the report', 4, '@sends'], ['cli.py', 'Command, result', 5, '@prints']].map(function (q, i) { return k.duo(96 + i * 278, 440, 254, q[0], q[1], { on: q[2], now: [q[2]], wait: L(q[2], N[i][5]) }, i === 2 ? PLUM : GREEN, 0, { on: q[2], wait: q[3] }); }).join('');
+    s += part(label(0, 582, 'Only one file needs the network', null, { left: 96 }), { on: 4, now: ['4@only'], wait: '@only' }) + part(label(0, 582, 'Kotlin: a class. Here: a file with functions', null, { right: 1184 }), { on: 6, now: ['6@file'], wait: '@kotlin' });
+    return { s: s, go: k.d3(6, th) };
+  };
+  // step 6: the real commands and the greeting
+  S[6] = function () {
+    var s = '', X = 96, W = 1088, T = [['$ uv init --no-workspace billsum', 1, '@tool', ['1@makes', '2@folder']], ['$ uv add pydantic httpx', 2, '@libraries', ['2@libraries']], ['$ uv add --dev pytest', 2, L(2, '@libraries') + 400, ['2@libraries']], ['$ uv run billsum', 4, '@runs', ['4@runs']], ['Hello from billsum!', 4, '@hello', ['4@hello']]];
+    s += w4.term(X, 108, W, 298, 'Terminal', { on: 1, now: ['1@empty'], wait: '@starts' }) + T.map(function (q, i) { return w4.cmd(X + 12, 192 + i * 46, W - 24, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += k.duo(X, 440, 344, 'uv', 'Like Gradle in Kotlin', { on: 1, now: ['1@tool'], wait: '@tool' }, NAVY, 0, { on: 1, wait: '@gradle' }) + k.duo(X + 372, 440, 344, 'Its own place', 'No change for others', { on: 3, now: ['3@place'], wait: '@place' }, GREEN, 0, { on: 3, wait: '@other' }) + k.duo(X + 744, 440, 344, 'First make it run', 'Then add your code', { on: 5, now: ['5@first'], wait: '@first' }, NAVY, 0, { on: 5, wait: '@code' });
+    return { s: s };
+  };
+  // step 7: the real model, and the rows that break its rules
+  S[7] = function () {
+    var s = '', X = 96, W = 1088, R = [['class Payment(BaseModel):', 3, '@pydantic', ['3@library']], ['    payment_id: str = Field(pattern=r"^P-\\d{4}$")', 3, '@rule', ['3@field']], ['    account: str = Field(min_length=1)', 3, L(3, '@rule') + 250, ['3@field']], ['    amount: Decimal = Field(gt=0, decimal_places=2)', 4, '@amount', ['4@zero', '5@amount', '5@decimal']], ['    status: Literal["settled", "pending", "failed"]', 4, '@status', ['4@status']]];
+    s += [['The compiler', 'Before the program runs', 1, '@compiler', '@before'], ['The model', 'When the file comes in', 2, '@something', '@moment']].map(function (q, i) { return k.duo(X + i * 558, 108, 530, q[0], q[1], { on: q[2], now: [q[2]], wait: q[3] }, i ? GREEN : NAVY, 0, { on: q[2], wait: q[4] }); }).join('');
+    s += w4.ide(X, 230, W, 278, 'models.py (shortened)', { on: 3, now: [], wait: 0 }) + R.map(function (q, i) { return w4.src(X + 12, 310 + i * 42, W - 24, i + 1, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += part(label(0, 552, 'Above zero', null, { left: X }), { on: 4, now: ['4@zero'], wait: '@zero' }) + part(label(0, 552, 'One of three words', null, { left: X + 200 }), { on: 4, now: ['4@words'], wait: '@words' }) + part(label(0, 552, 'Money: Decimal, never float', null, { right: 1184 }), { on: 5, now: ['5@float'], wait: '@exact' });
+    return { s: s };
+  };
+  // step 8: ten rows. Two go into another tray, eight give the total; the real output
+  S[8] = function () {
+    var s = '', T = { rx: -10, ry: -9 }, A = Object.assign({ x: 470, y: 186 }, T), D = Object.assign({ x: 1030, y: 186 }, T), i, html = v.glass('e8a', 720, 110, '', { d: 74, r: 22, e: 7 }) + v.glass('e8d', 270, 110, '', { d: 74, r: 22, e: 7 }), th = [['e8a', [[0, A]]], ['e8d', [[2, D, 'slide', 0, 600]]]];
+    for (i = 0; i < 10; i++) { var P = v.on(A, { x: -311 + i * 69, y: 0, z: -12 }), bad = i > 7; html += v.solid('e8r' + i, i + 1, 56, 66, 'sky', { d: 38, fs: 28, r: 11 }) + v.solid('e8x' + i, i + 1, bad ? 84 : 56, 66, bad ? 'clay' : 'mint', { d: 38, fs: 28, r: 11 }); th.push(['e8r' + i, [[1, P, 'drop', L(1, '@ten') + i * 90, 500], bad ? [2, 0, 'cut', L(2, i === 8 ? '@nine' : '@ten')] : [4, 0, 'cut', L(4, '@eight') + i * 60]]], ['e8x' + i, [bad ? [2, v.on(D, { x: i === 8 ? -56 : 56, y: 0, z: -12 }), 'go', L(2, i === 8 ? '@nine' : '@ten'), 800, P] : [4, P, 'in', L(4, '@eight') + i * 60 - 40]]]); }
+    s += v.scene(html, { on: 0 }, 'e8z', k.cam3);
+    s += w4.term(96, 300, 1088, 250, 'Terminal: the real output', { on: 2, now: [], wait: 0 }) + [['skipped row 9: bad amount', 2, '@amount', ['2@amount', '3@line']], ['skipped row 10: bad account, payment_id, status', 2, '@three', ['2@three', '3@line']], ['payments: 8 valid, 2 skipped', 3, '@goes', []], ['settled total: $1,777.45', 4, '@total', ['4@total', '4@right']]].map(function (q, i) { return w4.cmd(108, 382 + i * 46, 1064, q[0], { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += part(label(0, 594, 'It does not stop the work', null, { left: 96 }), { on: 5, now: ['5@stop'], wait: '@stop' }) + part(label(0, 594, 'It does not hide', null, { left: 440 }), { on: 5, now: ['5@hide'], wait: '@hide' });
+    return { s: s, go: k.d3(5, th) };
   };
 })();

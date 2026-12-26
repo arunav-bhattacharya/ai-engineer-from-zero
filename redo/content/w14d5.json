@@ -46,8 +46,9 @@
  ],
  "sections": [
   {
-   "h": "Four kinds of coding round",
-   "body": "She gets one of four kinds of task, so practice each one with a clock. The table comes from the write-ups of interviewers and from the reports of candidates.\n\n| Format | What you do | Reported at |\n|---|---|---|\n| AI-enabled, many files | Fix a bug, build, then optimize: 60 minutes | Meta, since October 2025 ([Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding)) |\n| Progressive spec | One problem in levels; one candidate reported four levels | Anthropic ([interviewing.io](https://interviewing.io/anthropic-interview-questions)) |\n| Applied AI task | Q and A over 50 docs, or an agent that loops forever | [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) |\n| Practical task | Parse input and apply business rules | Stripe, in the reports of w14d1 |\n\nThe progressive spec on interviewing.io is a bank with many transaction types. The same page says that concurrency comes up across many rounds. It also reports a 90-minute take-home, in Python.\n\nHello Interview lists six languages for the Meta round, Kotlin among them. So practice in Kotlin where a round allows it, and in Python where a lab expects it.\n\nThis lesson has four short practical drills with tests. A payment ledger in the progressive format is the stretch drill.",
+   "h": "What you get in a coding round",
+   "q": "What stands on the screen when the round starts?",
+   "body": "You get a small piece of real work, and no puzzle. The table comes from the texts of interviewers and from the reports of candidates:\n\n| Format | What you do | Reported at |\n|---|---|---|\n| AI-enabled, many files | Fix a bug, build, then optimize: 60 minutes | Meta, since October 2025 ([Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding)) |\n| Progressive spec | One problem in levels; one candidate reported four levels | Anthropic ([interviewing.io](https://interviewing.io/anthropic-interview-questions)) |\n| Applied AI task | Q and A over 50 docs, or an agent that loops forever | [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) |\n| Practical task | Parse input and apply business rules | Stripe, in the reports of w14d1 |\n\nAsk three things before the day of the round: the language, the length, and if an AI assistant is allowed. Hello Interview lists six languages for the Meta round, Kotlin among them. interviewing.io also reports a take-home task of 90 minutes in Python for Anthropic.\n\nSuch reports change quickly, and each company does it in its own way. The invitation of your company is the best source.",
    "refs": [
     {
      "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
@@ -65,6 +66,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.6",
    "try": {
     "title": "Meet the drill kit",
     "minutes": 3,
@@ -75,17 +81,12 @@
     ],
     "expect": "On our test Mac: `16 failed in 0.10s`, each with `NotImplementedError`, then `16 passed in 0.05s`. The names start with `test_retry_` (5 tests), `test_rag_` (4), `test_loop_` (4) and `test_eval_` (3). The `-k` option picks one drill by these names."
    },
-   "q": "Zoe has a coding round. What does she get on the screen?",
-   "next": "Zoe sees code that she does not know, and the clock runs. What does she do first?",
-   "steps": [
-    1,
-    4
-   ],
-   "still": "3.8"
+   "next": "The clock runs, and the code is new to you. What do you do first?"
   },
   {
-   "h": "One red test at a time",
-   "body": "She reads first, and then she runs one test. The method is the same in each round:\n\n1. Read the code or the spec before you type.\n2. Say the task back in two sentences, and ask about each edge that is not clear.\n3. Run one test, or write one example.\n4. Build the smallest code that passes it.\n5. Verify: run the tests and read the real output. Then take the next test.\n\nTalk while you work, so that the interviewer hears your reasons. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) report cases where a candidate completed the exercise and still got a no hire. How you solve it counts too.\n\nWatch the clock. In the Meta reports on [Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding), several candidates named time as their biggest challenge. The interviewer also uses five to six minutes to orient you before the first phase.\n\n`pytest -x` stops at the first failure, so you see one red test at a time. On our test Mac, the first run of the retry tests printed `1 failed, 11 deselected`: only that one test ran.",
+   "h": "A fixed way to work",
+   "q": "The clock runs, and the code is new to you. What do you do first?",
+   "body": "Read, say the task back, write one red test, make it green, and look at the output. Then start again with the next test.\n\n`pytest -x` helps with this. It stops at the first failure, so you see one red test at a time. The first run of our retry drill printed `1 failed, 11 deselected`.\n\nSay your reasons aloud, because the interviewer cannot see them. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/), who hire engineers, report candidates who completed the task and still got a no.\n\nThese sentences help when you do not know what to say:\n\n- \"Before I change this, I run it one time.\"\n- \"I see two ways. I take the shorter one, because we have twenty minutes.\"\n- \"This case is still open. I write it down and come back.\"\n\nPlan the minutes too. In the Meta reports on [Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding), the interviewer uses five to six minutes for the start. Several candidates named time as their biggest problem.",
    "refs": [
     {
      "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
@@ -98,6 +99,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    5,
+    6
+   ],
+   "still": "5.6",
    "try": {
     "title": "Read first, test first",
     "minutes": 5,
@@ -109,23 +115,12 @@
     ],
     "expect": "On our test Mac, the first run printed `1 failed, 11 deselected`. After your small change, the first test passes and the next one fails. That is one pass of the loop."
    },
-   "fig": {
-    "id": "method",
-    "title": "Each pass adds one test and the smallest code that passes it",
-    "lead": "The method for any round, as a loop that starts again at the next test.",
-    "caption": "The `-x` option of pytest stops at the first failure, so each pass shows one red test."
-   },
-   "q": "What does Zoe do first with code that she does not know?",
-   "next": "The method works alone. What changes when an assistant writes some of the code?",
-   "steps": [
-    5,
-    6
-   ],
-   "still": "5.7"
+   "next": "What changes when an AI assistant writes some of the code?"
   },
   {
-   "h": "Read what the assistant writes",
-   "body": "You still own the design and the review, and the interviewer grades that review. So read each line that an assistant writes before you run it.\n\n[Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding) lists the four things that the Meta round grades: problem solving, code quality, verification and communication. Its advice is to treat the AI as an assistant, not the driver. Candidates also reported an assistant that helped less in the round than in practice.\n\nOne trap is an old name. MCP (Model Context Protocol) is a standard way to give tools to a model. [The migration guide](https://py.sdk.modelcontextprotocol.io/migration/) of its Python SDK says that version 2 renamed the class `FastMCP` to `MCPServer`. The new module is `mcp.server.mcpserver`. The old import fails with `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`.\n\nA model that learned from older code can write the old import. On our test Mac, `w14/stale_import.py` asked two models for the import, 10 times each:\n\n| Model | What it wrote |\n|---|---|\n| qwen3.5:9b | The old `mcp.server.fastmcp` in 3 runs |\n| qwen3.5:4b | `from mcp.server import create_server` in 8 runs, a name to check before you trust it |\n\nThree habits catch this in seconds:\n\n- Read the import lines first.\n- Check the installed version, or the current docs of the library.\n- Be ready to explain each line in one sentence.\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) says that \"the agent chose it\" is not an answer.",
+   "h": "The code of the assistant",
+   "q": "What changes when an AI assistant writes some of the code?",
+   "body": "You own each line, so read it before you run it. Hello Interview lists what the Meta round grades: problem solving, code quality, verification and communication. Its advice is to use the AI as a helper and not as the driver.\n\nOne trap is an old name. MCP (Model Context Protocol) is a standard way to give tools to a model. [The migration guide](https://py.sdk.modelcontextprotocol.io/migration/) of its Python SDK says that version 2 renamed `FastMCP` to `MCPServer`. We asked two models for the import, 10 times each:\n\n| Model | What it wrote |\n|---|---|\n| qwen3.5:9b | The old `mcp.server.fastmcp` in 3 runs |\n| qwen3.5:4b | `from mcp.server import create_server` in 8 runs, a name to check before you trust it |\n\nGive the assistant small orders. \"Write the test for an unknown payment\" gives you ten lines that you can check. \"Repair the agent\" gives you a hundred.\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) says that \"the agent chose it\" is not an answer.",
    "refs": [
     {
      "title": "Migration guide, v1 to v2 (MCP Python SDK)",
@@ -143,6 +138,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.6",
    "try": {
     "title": "Catch a stale import",
     "minutes": 3,
@@ -153,35 +153,42 @@
     ],
     "expect": "Ten lines and a count. On our test Mac, the last line was `something else: 7, old: mcp.server.fastmcp: 3  (10 runs)`. Your count can be different. Each old line fails on version 2 of the SDK."
    },
-   "fig": {
-    "id": "imports",
-    "title": "The import that the model learned fails on version 2 of the SDK",
-    "lead": "One MCP server, as the local model wrote it and as version 2 of the SDK names it.",
-    "caption": "The rename and the error text come from the migration guide of the SDK. The count comes from our test Mac."
-   },
-   "q": "What changes when an assistant writes some of the code?",
-   "next": "Zoe can trust her own review. Now back to the agent: why does it say that a payment failed?",
-   "steps": [
-    7,
-    8
-   ],
-   "still": "8.7"
+   "next": "You can trust your own check. Why does the agent say something false?"
   },
   {
-   "h": "Repair the tool first",
-   "body": "The agent guesses, because its tool returns nothing useful. `w14/agent_fix.py` asks: \"Did my payment PAY-0042 go through?\" That payment does not exist. The old status tool returns the text None with no error flag.\n\nFirst, know the loop by heart. [The tool-use docs of Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) give the shape, and the local model answers the same API:\n\n1. Send the messages with `tools`, the list of functions that the model can ask for.\n2. If `stop_reason` is `tool_use`, run each tool that the model asked for.\n3. Send back `tool_result` blocks with the matching ids.\n4. Repeat until another stop reason comes back, such as `end_turn`.\n\nOn our test Mac, this fault did not make a loop. In 280 runs of this agent, no run made more than two tool calls. The answers went wrong instead. A structured error says what went wrong and which tool to call next. These are the counts in two sets of 20 runs:\n\n| Result of the tool | Model | What it said, and in how many runs |\n|---|---|---|\n| None | qwen3.5:4b | The payment did not go through: 9 and 7 |\n| None | qwen3.5:9b | The real payment, PAY-0007: only 3 and 1 |\n| Structured error | qwen3.5:4b | The real payment: 11 and 16 |\n| Structured error | qwen3.5:9b | The real payment: 16 and 11 |\n\nWith the structured error, the other runs said only that PAY-0042 does not exist. So the fix makes the answer true, and it does not make it complete in each run.\n\n**Fix the tool first. Then add guards in code.** The fix handles this bug. The guards handle the next one: a step cap, a check for repeated calls and a token budget. The [agent design post of techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/) calls for both a step budget and a check for identical tool calls.",
+   "h": "The empty result",
+   "q": "You can trust your own check. Why does the agent say something false?",
+   "body": "The tool returns nothing useful, so the model guesses. This is the old code of the tool:\n\n```python\npayment = PAYMENTS.get(args.get(\"payment_id\"))\nif payment is None and bug:      # the text \"None\", and no error flag\n    return \"None\", False\n```\n\n`dict.get` gives back `None` for a key that does not exist, and the code turns this into a text. In your own code, look for the same pattern: an empty string, `{}`, or a 200 with no body. An empty list can be a true answer, for example when a search finds nothing. Then say it in words: `0 results for \"late fee\"`.\n\nTo find such a fault, follow one question through [the loop of tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works):\n\n1. Which tool did the model call, and with which input?\n2. What text came back, exactly?\n3. Does the answer say more than this text?\n\nLook at the text of the tool and not only at the answer. With this fault, the small model gave the false answer in about half of the runs, so one run can look fine.\n\nIf the answer says more than the tool gave back, the model filled a gap. We ran this agent 280 times, and no run made more than two tool calls. So a higher step limit would change nothing here.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
      "kind": "docs"
-    },
+    }
+   ],
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.6",
+   "next": "How must the tool answer?"
+  },
+  {
+   "h": "A clear error, then guards",
+   "q": "How must the tool answer?",
+   "body": "Give the model an error with two parts: what is wrong, and which call to make next. This is the repair, with the error flag at the end:\n\n```python\nif payment is None:\n    return (f\"No payment {args.get('payment_id')} for this user. \"\n            \"Call billpay_list_payments to see the real ids.\"), True\n```\n\nThe list has only the payments of this user, so PAY-0007 is no guess. We ran two sets of 20 runs for each row. The numbers say how many of the 20 gave this answer:\n\n| Result of the tool | Model | What it said, and in how many runs |\n|---|---|---|\n| None | qwen3.5:4b | The payment did not go through: 9 and 7 |\n| None | qwen3.5:9b | The real payment, PAY-0007: only 3 and 1 |\n| Clear error | qwen3.5:4b | The real payment: 11 and 16 |\n| Clear error | qwen3.5:9b | The real payment: 16 and 11 |\n\nThe two sets differ, also with the same code. So one good run proves nothing, and 20 runs give you a first idea.\n\nWith None, the large model sometimes asked for the list by itself, and so it found PAY-0007 in a few runs.\n\nThen add guards for the faults that you do not know yet:\n\n| Guard | Value in our agent | Why this value |\n|---|---|---|\n| Steps | 8 | Our longest run needed 3 model calls |\n| The same call again | Stop at 3 | One retry is fair, and it changes nothing for good runs |\n| Input tokens | 40,000 | It limits the cost of one run |\n\nEach guard ends the run with a text for the user, such as `Stopped: ... Handing over to a person.` In a real app, this text also puts the case into a list for the support team.\n\nThe [agent design post of techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/) also asks for a step limit and a check for equal calls.",
+   "refs": [
     {
      "title": "What the agent system design interview really tests (techinterview.org)",
      "url": "https://www.techinterview.org/post/3233476823/agent-system-design-interview/",
      "kind": "read"
     }
    ],
+   "steps": [
+    9,
+    10
+   ],
+   "still": "9.6",
    "try": {
     "title": "Break the tool, then fix it",
     "minutes": 4,
@@ -192,23 +199,24 @@
     ],
     "expect": "With `--bug`, one call returns `None`, and the answer gives no real payment. Without it, the trace shows `ERROR No payment PAY-0042`, then `billpay_list_payments`, and the answer often names PAY-0007. On our test Mac, a fixed run took a median of 2.9 s on qwen3.5:9b. The last command counts endings such as `says it failed` and `vague`. Your counts can be different."
    },
-   "fig": {
-    "id": "answers",
-    "title": "With the text None the small model said that the payment failed",
-    "lead": "How 20 runs of `w14/agent_fix_tries.py` ended, for each model and each version of the tool. PAY-0042 does not exist.",
-    "caption": "One set of runs on our test Mac. A second set gave close counts. No run hit the repeat guard or the step cap. Your counts can be different."
-   },
-   "q": "Why does the agent say that a payment failed?",
-   "next": "The agent is repaired. How does Zoe get this fast before the real round?",
-   "steps": [
-    9,
-    14
-   ],
-   "still": "12.9"
+   "next": "How does all this look in a real round?"
   },
   {
-   "h": "Four drills on the clock",
-   "body": "She runs each drill on its clock, and then she reads the model answer line by line. Each drill is a real task from these rounds, with tests:\n\n| Drill | Minutes | What you write |\n|---|---|---|\n| Retry wrapper | 8 | Retry only the errors that can pass next time, with full jitter, and honor the retry-after value |\n| Tiny retriever | 10 | Chunks, idf scores and the top k, with full recall@3 on labeled questions |\n| Tool loop | 12 | The loop of the part above, with a step cap and a repeat check, against a fake model |\n| Eval check | 8 | Checks for citations, phrases and card numbers, plus pass^k |\n\n`w14/coding_drill.py` runs one drill:\n\n1. It prints the rules, speaks at half time and with one minute left, and waits for Return.\n2. It runs only the tests of that drill, with [the `-k` option of pytest](https://docs.pytest.org/en/stable/how-to/usage.html).\n3. It writes one line to `w14/drill_log.jsonl`, and it says when you went over the time box.\n\nOn our test Mac, the eval drill on the model answers printed `3 passed, 13 deselected in 0.05s`. A try that went over printed `tests pass after 8.6 of 8 minutes. Over the time box: try it again.`\n\nThe model answers are in `w14/solutions/`. Open one only after your timed try. Then explain each line that is different from yours.\n\nFor a longer practice, `w14/ledger.py` is a progressive spec with levels 1 to 3 done. Level 2 is the [idempotency rule](https://docs.stripe.com/api/idempotent_requests): a repeat with the same key returns the first result.",
+   "h": "The round, minute by minute",
+   "q": "How does all this look in a real round?",
+   "body": "Zoe finds the cause first, shows it with a red test, and takes the smallest repair. This is a plan for sixty minutes that you can copy:\n\n| Minutes | What she does | What she says |\n|---|---|---|\n| 0 to 6 | Runs the agent, reads the output | \"The tool returns None. The model got no fact.\" |\n| 6 to 15 | One test for the unknown payment | \"It must be an error, and name the next tool.\" |\n| 15 to 25 | The repair, two lines | \"I take only what I can explain.\" |\n| 25 to 45 | The guards, one test for each | \"They are for the next fault.\" |\n| 45 to 50 | Runs all tests and the agent | \"This run is true. One run is no proof, so I say what I would count.\" |\n| 50 to 60 | Reads all lines again, questions | \"With more time, I count twenty runs.\" |\n\nIf you get stuck, say it after two minutes. Name what you know and what you tried. An interviewer can give a hint only to somebody who speaks.\n\nIf a test stays red at the end, leave it in and explain it. A test that you delete looks like something that you hide.",
+   "refs": [],
+   "steps": [
+    11,
+    13
+   ],
+   "still": "12.6",
+   "next": "How do you get this fast before the real round?"
+  },
+  {
+   "h": "Train with a clock",
+   "q": "How do you get this fast before the real round?",
+   "body": "Do one drill a day with the clock, and read the solution only after your own try:\n\n| Drill | Minutes | What you write |\n|---|---|---|\n| Retry wrapper | 8 | Retry only the errors that can pass next time, with full jitter, and honor the retry-after value |\n| Tiny retriever | 10 | Chunks, idf scores and the top k, with full recall@3 on labeled questions |\n| Tool loop | 12 | The loop of the part above, with a step cap and a repeat check, against a fake model |\n| Eval check | 8 | Checks for citations, phrases and card numbers, plus pass^k |\n\nSome words of the table: full jitter is a random wait before the next try. Recall@3 tells how many right texts are in the first three results. An idf score gives rare words more weight. And pass^k counts a question only if all k tries are right.\n\n`w14/coding_drill.py` prints the rules and speaks at half time and one minute before the end. It runs only the tests of this drill, with [the `-k` option of pytest](https://docs.pytest.org/en/stable/how-to/usage.html). Then it writes one line to `w14/drill_log.jsonl`. A try that went over time printed `tests pass after 8.6 of 8 minutes. Over the time box: try it again.`\n\nAfter each drill, write one sentence: what cost the most time: the reading, the typing, or the search for a fault?\n\nFor a longer practice, `w14/ledger.py` is a task that grows in levels. Levels 1 to 3 are done. Level 2 is the [idempotency rule](https://docs.stripe.com/api/idempotent_requests): a repeat with the same key returns the first result.",
    "refs": [
     {
      "title": "How to invoke pytest (pytest docs)",
@@ -221,6 +229,18 @@
      "kind": "docs"
     }
    ],
+   "steps": [
+    14,
+    17
+   ],
+   "still": "14.6",
+   "fig": {
+    "id": "drill",
+    "title": "One drill prints the task, speaks twice, runs its own tests and logs one line",
+    "lead": "One try of `w14/coding_drill.py eval`, from the task to the log line.",
+    "caption": "With `--speed 60`, one minute of the clock passes in one second, so you can see the whole try.",
+    "why": "The film shows the four drills and the command. The figure shows one try from the task to the line in the log."
+   },
    "try": {
     "title": "Run one drill on the clock",
     "minutes": 10,
@@ -232,22 +252,10 @@
     ],
     "expect": "The rules come first, then a line that ends with `Time box: 8 minutes`. After Return, pytest runs only the three `test_eval_` tests. With an empty stub, the result line starts with `eval: tests FAIL after`, and it ends with your time `of 8 minutes`. The history gives one line for each try. It adds `over time` when you went past the box."
    },
-   "fig": {
-    "id": "drill",
-    "title": "One drill prints the task, speaks twice, runs its own tests and logs one line",
-    "lead": "One try of `w14/coding_drill.py eval`, from the task to the log line.",
-    "caption": "With `--speed 60`, one minute of the clock passes in one second, so you can see the whole try."
-   },
-   "q": "How does Zoe get this fast before the real round?",
-   "next": "The code runs, and each line has a reason. In w14d6, Zoe talks about her own project: two minutes, her numbers, and the questions that follow.",
-   "steps": [
-    15,
-    17
-   ],
-   "still": "16.6"
+   "next": "The code runs, and each line has a reason. In w14d6, Zoe talks about her own project: two minutes, her numbers, and the questions that follow."
   }
  ],
- "analogy": "AI-assisted coding is like pair work with a fast junior engineer:\n\n- The junior types fast and is often right.\n- You set the design and read each change.\n- The interviewer grades that review.\n\nThe analogy breaks at memory. A junior learns from your review. The assistant forgets your fix by the next prompt, so you check its work each time.",
+ "analogy": "At a post office, Zoe asks if her parcel left. The clerk phones the depot, and somebody there says only: nothing. So the clerk says that the parcel did not leave. But the number was wrong, and no parcel has it. The clerk is the model, the phone call is a tool call, and the word nothing is an empty result. A better depot says what is wrong and where to look. The picture breaks at one point: a clerk can ask again, but a model often fills the gap with a guess.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -473,66 +481,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "The four kinds of coding round",
-   "A method for any round: read, test, build small, verify",
-   "How to review the code of an assistant",
-   "Why to repair the tool first, and then add guards",
-   "How to run four drills on the clock, with tests"
+   "Which kinds of rounds you can get",
+   "How to work when the clock runs",
+   "How to check the code of an assistant",
+   "Why an empty result makes a false answer",
+   "How a clear error and guards help",
+   "How to plan sixty minutes",
+   "How to train before the round"
   ],
   "steps": [
    {
-    "t": "Four kinds of coding round",
+    "t": "What you get in a coding round",
     "sec": 0,
-    "b": "In a coding round, the interviewer gives Zoe real work and a clock. It can be a spec that grows in levels, or an agent with wrong answers. So she practices with four short drills, and each one has its own tests.",
-    "c": [
-     "insight",
-     "Key idea",
-     "Practice each kind of round with a clock."
-    ]
-   },
-   {
-    "t": "One red test at a time",
-    "sec": 1,
-    "b": "Zoe reads the task first, and she says it back in two sentences. Then she runs one test, and it fails, because the code is not there yet. She writes the smallest code that passes it, and the test turns green. Then she takes the next test, and she keeps an eye on the clock.",
+    "b": "Zoe opens the invitation and looks for the kind of round. The task arrives: a small project that somebody else wrote. The clock starts, and she still does not type.",
     "c": [
      "tip",
      "Tip",
-     "Talk while you work, so that the interviewer hears your reasons."
+     "Ask for the language, the length and the rules for AI."
     ]
    },
    {
-    "t": "Read what the assistant writes",
-    "sec": 2,
-    "b": "In some rounds, an assistant may write a part of the code. Here it writes an old name, and version 2 does not know it. Zoe checks the current docs, and she finds the new name. The interviewer grades this review, so she can explain each line.",
-    "c": [
-     "warn",
-     "The trap",
-     "\"The agent chose it\" is not an answer."
-    ]
-   },
-   {
-    "t": "Repair the tool first",
-    "sec": 3,
-    "b": "The agent asks for a payment that does not exist, and the tool returns None. So the agent guesses, and it often says that the payment failed. Zoe repairs the tool: now it returns a clear error and the next step. With this error, the agent looks at the list, and it can name the real payment.",
-    "c": [
-     "insight",
-     "Key idea",
-     "Repair the tool first. Then add guards in code for the next fault."
-    ]
-   },
-   {
-    "t": "Four drills on the clock",
-    "sec": 4,
-    "b": "Each drill has its own clock, from 8 to 12 minutes. When Zoe stops, the script runs only the tests of this drill. A log keeps each try, and it shows when she went over time. Then she compares her code with the model answer, line by line.",
+    "t": "A fixed way to work",
+    "sec": 1,
+    "b": "She reads, and she tells the interviewer what she understood. One test goes in and turns red. A few lines of code follow, and it turns green.",
     "c": [
      "next",
      "Rule",
-     "Open the model answer only after your own try."
+     "One red test at a time."
+    ]
+   },
+   {
+    "t": "The code of the assistant",
+    "sec": 2,
+    "b": "The assistant hands her a block of code. She holds each line against the current docs. One line has an old name, so it goes back.",
+    "c": [
+     "next",
+     "Rule",
+     "No line goes in that you cannot explain."
+    ]
+   },
+   {
+    "t": "The empty result",
+    "sec": 3,
+    "b": "The model asks the tool about a payment that nobody made. An empty box comes back, and no warning is on it. The model puts its own guess into the box and gives it to the user.",
+    "c": [
+     "warn",
+     "The trap",
+     "Empty and fine look the same to a model."
+    ]
+   },
+   {
+    "t": "A clear error, then guards",
+    "sec": 4,
+    "b": "Now the box has a label: no such payment, ask for the list. The model follows the label and finds the real payment. At the exit stand three guards, for all that nobody thought of.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The label repairs. The guards limit the damage."
+    ]
+   },
+   {
+    "t": "The round, minute by minute",
+    "sec": 5,
+    "b": "The first minutes go into the output, and the cause is there. A test shows it to everybody, and a tiny repair makes it green. The interviewer asks why, and Zoe has a reason for each line.",
+    "c": [
+     "next",
+     "Rule",
+     "Cause, test, repair, reason."
+    ]
+   },
+   {
+    "t": "Train with a clock",
+    "sec": 6,
+    "b": "The script gives her a task and starts to count. When the time is over, the tests say yes or no. Then she compares her code with the solution, and one line goes into the log.",
+    "c": [
+     "tip",
+     "Tip",
+     "The same drill, some days later, shows if you got faster."
     ]
    }
   ]
  },
- "lead": "The interviewer gives Zoe a small bill-pay agent. It tells a user that a payment failed, but this payment does not exist. The clock runs. She must find the fault and explain each line.",
+ "lead": "All your tests are green, and you still get a no: you cannot explain one line that the AI assistant wrote. Zoe trains for such a round. She learns a fixed way to work, and she repairs an agent on the clock.",
  "form": "one-video",
  "video": "w14d5-concept"
 }

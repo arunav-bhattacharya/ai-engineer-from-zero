@@ -40,7 +40,7 @@
   {
    "h": "Problem first",
    "q": "An interviewer asks Zoe about her project. How does she start?",
-   "body": "Zoe starts with the problem: customers ask the same questions every day, and they check their bills by hand. \"I built a RAG app\" gives the interviewer a tool with no reason for it.\n\nThis round is called a project deep dive. The interviewer wants to see how you think, with your project as the case. [The guide of Formation](https://formation.dev/blog/how-to-build-an-ai-personal-project) (June 2026) gives an order that works:\n\n1. The problem.\n2. The target user, and what they did before.\n3. What you built, and why that scope.\n4. The technical decisions.\n5. How you evaluated it.\n6. What comes next.\n\n**Lead with the problem, never with the list of tools.**\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) asks one question first: can you turn a vague problem into a small working product? So state your assumptions, show a baseline, and say what failed.\n\nYour capstone, the Bill-pay helper, suits this round. It has a real problem, a decision with a cost, a failure log and measured numbers.",
+   "body": "Zoe starts with the problem and the people who have it. \"I built a RAG app\" gives the interviewer a tool with no reason for it.\n\nThis round is called a project deep dive. The interviewer wants to see how you think, with your project as the case. [The guide of Formation](https://formation.dev/blog/how-to-build-an-ai-personal-project) (June 2026) gives an order that works:\n\n1. The problem.\n2. The target user, and what they did before.\n3. What you built, and why that scope.\n4. The technical decisions.\n5. How you evaluated it.\n6. What comes next.\n\nAdd one failure before the numbers. The guide does not list it, but interviewers ask for it.\n\n**Lead with the problem, never with the list of tools.**\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) asks one question first: can you turn a vague problem into a small working product? So state your assumptions, show a baseline, and say what failed.\n\nYour capstone, the Bill-pay helper, suits this round. It has a real problem, a decision with a cost, a failure log and measured numbers.",
    "refs": [
     {
      "title": "How to build an AI personal project that stands out in interviews (Formation, 2026)",
@@ -66,14 +66,14 @@
    "next": "Zoe has her first two sentences. What does she say in the rest of the two minutes?",
    "steps": [
     1,
-    4
+    5
    ],
-   "still": "4.8"
+   "still": "5.98"
   },
   {
    "h": "Two minutes, your numbers",
    "q": "What does Zoe say in the rest of the two minutes?",
-   "body": "Fill this template for the Bill-pay helper that you built in w12d1 to w13d7. The brackets are yours to fill from your own runs:\n\n1. Problem: customers ask the same policy questions every day, and they check their bills by hand. [How many, and what it costs support.]\n2. What I built: a router (`helper/intent.py`) that sends each message down one path. Policy questions get a cited answer or a refusal from `helper/policy.py`.\n3. The account path: a small agent with two read tools and one tool that only requests a payment. Anything else gets a polite handoff.\n4. Key decision: workflow first, because money moves. A person approves, and `helper/payments.py` pays once, with an idempotency key.\n5. What broke: one entry from `FAILURES.md`, your failure log, with its symptom, cause, fix and guard. The guard is the eval task that now catches the failure.\n6. Measured: pass^3 with its task count, from your newest eval run. Add the p95 latency (95% of turns finish in this time) and the cost per turn.\n7. Not built: the out-of-scope list from `SCOPE.md`, such as refunds and setups with many agents.\n8. Next: the failing tasks first, then one bigger step, such as tests in simulation, where a model plays the customer.\n\n`w14/story_card.py` fills in the numbers from your latest eval run. `helper/readme_check.py` puts the same numbers in the results block of the README.\n\nInterviewers ask \"How did you measure that?\", and one command must give the answer. **Never say a number that is not in your files.**\n\nPractice three lengths of the same story:\n\n| Length | Where you need it |\n|---|---|\n| 30 seconds | The recruiter screen |\n| Two minutes | The start of the deep dive |\n| Five minutes | When they say \"go deeper\" |",
+   "body": "Fill this template for the Bill-pay helper that you built in w12d1 to w13d7. The brackets are yours to fill from your own runs:\n\n1. Problem: customers ask the same policy questions every day, and they check their bills by hand. [How many, and what it costs support.]\n2. What I built: a router (`helper/intent.py`) that sends each message down one path. Policy questions get a cited answer or a refusal from `helper/policy.py`.\n3. The account path: a small agent with two read tools and one tool that only requests a payment. Anything else gets a polite handoff.\n4. Key decision: workflow first, because money moves. A person approves, and `helper/payments.py` pays once, with an idempotency key.\n5. What broke: one entry from `FAILURES.md`, your failure log, with its symptom, cause, fix and guard. The guard is the eval task that now catches the failure.\n6. Measured: pass^3 (the share of tasks that are right in all three runs) with its task count, from your newest eval run. Add the p95 latency (95% of turns finish in this time) and the cost per turn.\n7. Not built: the out-of-scope list from `SCOPE.md`, such as refunds and setups with many agents.\n8. Next: the failing tasks first, then one bigger step, such as tests in simulation, where a model plays the customer.\n\n`w14/story_card.py` fills in the numbers from your latest eval run. `helper/readme_check.py` puts the same numbers in the results block of the README.\n\nInterviewers ask \"How did you measure that?\", and one command must give the answer. **Never say a number that is not in your files.**\n\nSo open the repository before the round, and write one file next to each sentence:\n\n| Sentence | Proof in the capstone |\n|---|---|\n| \"A person approves each payment.\" | `helper/docs/adr/0001-workflow-first.md`, the record of the decision |\n| \"The late-fee answer failed in one run of three.\" | `helper/FAILURES.md` |\n| \"A test guards it now.\" | The late-fee task in `evals/helper_tasks.jsonl` |\n| \"21 of 23 tasks were right in all three runs, so 91%.\" | The newest file in `evals/helper_results/` |\n\nIf a sentence has no file, measure it, call it a rough guess, or leave it out.\n\nSay the size with the number. With 23 tasks, 21 passes are 91%, and 20 passes are 87%.\n\nPractice three lengths of the same story:\n\n| Length | Where you need it |\n|---|---|\n| 30 seconds | The recruiter screen |\n| Two minutes | The start of the deep dive |\n| Five minutes | When they say \"go deeper\" |",
    "refs": [
     {
      "title": "How to build an AI personal project that stands out in interviews (Formation, 2026)",
@@ -103,15 +103,15 @@
    },
    "next": "The story is over after two minutes. What does the interviewer ask then?",
    "steps": [
-    5,
-    7
+    6,
+    9
    ],
-   "still": "5.7"
+   "still": "8.98"
   },
   {
    "h": "One honest line per probe",
    "q": "The story is over. What does the interviewer ask then?",
-   "body": "The interviewer asks probes: short questions that test one decision or one claim. These come from people who hire:\n\n| Probe | Source |\n|---|---|\n| \"How did you evaluate it? What was the hardest decision, and who made that call?\" | [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) |\n| \"Why this library version?\" and \"Explain this code that the agent wrote.\" | [Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) |\n| \"Walk me through a production AI system that broke.\" | [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/), October 2026 |\n| \"Walk me through your AI coding session.\" Some companies ask for the transcripts. | [Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) |\n| \"Why AI at all?\" \"What context did the model need?\" \"What happens when it is wrong?\" \"What did you choose not to build?\" | [Formation](https://formation.dev/blog/how-to-build-an-ai-personal-project) |\n\nAt Anthropic, the hiring manager round reportedly pushes on implementation details and trade-offs ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n\nPrepare one honest line for each probe. For \"Who made the call?\", Zoe says: \"I did. I made the payment tool request-only, because the model must never move money on its own.\"\n\nThen say each line out loud. A line that you only wrote often comes out longer, with more filler words. So record yourself and count them:\n\n- The Whisper setup of w11d6 turns the recording into text on your Mac. Whisper is the open speech-to-text model of OpenAI.\n- Whisper often leaves out \"um\" and \"uh\" ([a long thread on its model page](https://huggingface.co/spaces/openai/whisper/discussions/30) collects reports).\n- [The speech-to-text guide of OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text) says that a prompt can help the model keep filler words, because the model copies its style. So `w14/fillers.py` sends a prompt full of fillers.\n\n[The post by Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) also lists weak signals. Do not overstate or understate your role, and do not ramble. Do not expect a model to be deterministic, which means the same output for the same input every time.",
+   "body": "The interviewer asks probes: short questions that test one decision or one claim. These come from people who hire:\n\n| Probe | Source |\n|---|---|\n| \"How did you evaluate it? What was the hardest decision, and who made that call?\" | [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) |\n| \"Why this library version?\" and \"Explain this code that the agent wrote.\" | [Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) |\n| \"Walk me through a production AI system that broke.\" | [The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/), October 2026 |\n| \"Walk me through your AI coding session.\" Some companies ask for the transcripts. | [Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) |\n| \"Why AI at all?\" \"What context did the model need?\" \"What happens when it is wrong?\" \"What did you choose not to build?\" | [Formation](https://formation.dev/blog/how-to-build-an-ai-personal-project) |\n\nAt Anthropic, the hiring manager round reportedly pushes on implementation details and trade-offs ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n\nPrepare one honest line for each probe. For \"Who made the call?\", Zoe says: \"I did. I made the payment tool request-only, because the model must never move money on its own.\"\n\nIf you did not measure something, say so. Then say each line out loud, record yourself and count the filler words:\n\n- The Whisper setup of w11d6 turns the recording into text on your Mac. Whisper is the open speech-to-text model of OpenAI.\n- Whisper often leaves out \"um\" and \"uh\" ([a long thread on its model page](https://huggingface.co/spaces/openai/whisper/discussions/30) collects reports).\n- [The speech-to-text guide of OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text) says that a prompt can help the model keep filler words, because the model copies its style. So `w14/fillers.py` sends a prompt full of fillers.\n\n[The post by Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) also lists weak signals. Do not overstate or understate your role, and do not ramble. Do not expect a model to be deterministic, which means the same output for the same input every time.",
    "refs": [
     {
      "title": "How to interview and hire ML/AI engineers (Eugene Yan and Jason Liu, 2024)",
@@ -148,10 +148,10 @@
    },
    "next": "The next round asks about her job, not about her project. How does Zoe tell that story?",
    "steps": [
-    8,
-    10
+    10,
+    11
    ],
-   "still": "9.5"
+   "still": "10.98"
   },
   {
    "h": "STAR for work stories",
@@ -175,21 +175,21 @@
     "steps": [
      "Write one STAR story from your payments work in `w14/star.md`: four short parts, Situation, Task, Action and Result.",
      "Run `uv run python w14/fillers.py w14/star.md`.",
-     "If 'we' beats 'I' in the Action part, write it again so that your own part is clear."
+     "Read the Action part, and count 'I' and 'we' there by eye, because the script counts the whole file. If 'we' wins, write the part again."
     ],
     "expect": "A word count with an estimated length: 150 words is about a minute. Then your filler count, the `'I'` and `'we'` counts, and how many numbers you gave. A strong Result has at least one number."
    },
    "next": "Her best stories come from her employer. What may Zoe say about it?",
    "steps": [
-    11,
-    13
+    12,
+    12
    ],
-   "still": "11.7"
+   "still": "12.98"
   },
   {
    "h": "Share the pattern only",
    "q": "What may Zoe say about her employer?",
-   "body": "Zoe shares the pattern of her work and keeps the system private. Her years in payments are her strongest material, but these things stay confidential unless they are already public:\n\n- names of internal systems and teams\n- real volumes and dollar figures\n- incidents, customers and partners\n- code, schemas and documents\n\nEach pattern below maps to an AI answer:\n\n| Pattern | What you say about work | The same thing in the helper |\n|---|---|---|\n| Idempotency | \"Every payment retry carries a key, so it never charges twice.\" | The payment step works the same way |\n| Durable workflows | \"Long payment flows run as workflows that resume after a crash.\" | `payments.execute()` is safe to run again after a crash |\n| Observability | \"We trace a payment from end to end.\" | `helper/trace.py` writes a span, one timed step, for each model call and tool call |\n| Card data | \"Card numbers never reach logs.\" | `guard.mask_cards()` masks them before the model and the traces |\n\nThe mask uses a Luhn check, a checksum that real card numbers pass, so it has fewer false matches.\n\nRegulators move the same way. The PCI Security Standards Council writes the security rules of the card industry. It now calls for human approval of the actions of AI agents that involve cardholder data ([Help Net Security](https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance), October 2026). Your design already requires approval, so say it.\n\nWhen in doubt, leave it out. \"A bill-payment service at large scale\" says enough. The capstone is where you show code, and your job is where you show judgment.",
+   "body": "Zoe shares the pattern of her work and keeps the system private. Her years in payments are her strongest material, but these things stay confidential unless they are already public:\n\n- names of internal systems and teams\n- real volumes and dollar figures\n- incidents, customers and partners\n- code, schemas and documents\n\nEach pattern below maps to an AI answer:\n\n| Pattern | What you say about work | The same thing in the helper |\n|---|---|---|\n| Idempotency | \"Every payment retry carries a key, so it never charges twice.\" | The payment step works the same way |\n| Safe retry after a crash | \"Long payment flows run as workflows that resume after a crash.\" | `payments.execute()` is safe to run again after a crash |\n| Observability | \"We trace a payment from end to end.\" | `helper/trace.py` writes a span, one timed step, for each model call and tool call |\n| Card data | \"Card numbers never reach logs.\" | `guard.mask_cards()` masks them before the model and the traces |\n\nThe mask uses a Luhn check, a checksum that real card numbers pass, so it has fewer false matches than a rule for each long number.\n\nThe card industry moves the same way. The PCI Security Standards Council writes the security rules of the card industry. It now calls for human approval of the actions of AI agents that involve cardholder data ([Help Net Security](https://helpnetsecurity.com/2026/10/09/pci-ssc-payment-environments-ai-security-guidance), October 2026). Your design already requires approval, so say it.\n\nWhen in doubt, leave it out. \"A bill-payment service at large scale\" says enough. The capstone is where you show code, and your job is where you show judgment.",
    "refs": [
     {
      "title": "PCI SSC calls for human approval of AI agent actions involving cardholder data (Help Net Security, 2026)",
@@ -220,10 +220,10 @@
    },
    "next": "The story is ready, and each probe has its line. In w14d7, Zoe runs all the rounds on a clock and scores herself.",
    "steps": [
-    14,
-    17
+    13,
+    16
    ],
-   "still": "15.4"
+   "still": "13.98"
   }
  ],
  "analogy": "A project story is an incident postmortem, told forward:\n\n1. You give the context and the decision first.\n2. You say what broke, and which number proved the fix.\n3. You end with what you do next.\n\nThe analogy breaks at blame. A postmortem is blameless and about the team. In an interview, the listener needs to know exactly what you did, so you say \"I\".",
@@ -425,7 +425,7 @@
    {
     "t": "One honest line per probe",
     "sec": 2,
-    "b": "Then the interviewer asks who made the call about payments. Zoe says that she did, because the model must never move money alone. The next probe is harder: what happens when the helper is wrong? The user sees each payment first, and can say no.",
+    "b": "Then the interviewer asks who made the call about payments. Zoe says that she did, because the model must never move money alone. The next probe is harder: what happens when the helper is wrong? The user sees each payment first, and a policy answer has a source or refuses.",
     "c": [
      "tip",
      "Tip",
@@ -454,7 +454,7 @@
    }
   ]
  },
- "lead": "An interviewer asks Zoe about her bill-pay helper. She has two minutes, and her first idea is a list of tools. If she tells it that way, the interviewer does not learn why it exists or what she decided.",
+ "lead": "In an interview, Zoe says that her helper passes 91% of the tests. The interviewer asks to see this number, and she has no file for it. Now the other sentences of her story are in doubt too.",
  "form": "one-video",
  "video": "w14d6-concept"
 }

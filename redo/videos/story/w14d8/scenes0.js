@@ -1,0 +1,24 @@
+/* Step 1, the opening, in the studio look: an engineer reads the résumé, four thick lines. He starts the program behind one line, and the result is another number: the line turns to clay and tips, and all lines go. At the end each line has its run beside it. */
+(function () {
+  var k = KIT, S = k.S, v = k.studio, w = k.work, t = k.b7, L = k.when, HERE = { x: 176, y: 1000, z: 9.4 }, ENG = Object.assign({}, k.w3.BOSS, { pose: 'stand' }), ZOE = Object.assign({}, k.CAST.Zoe, { pose: 'stand', mood: 'sad' });
+  S[1] = function () {
+    var s = v.light(), h = '', put = t.put, off = t.off, G = { rx: -4, ry: -14 }, P = function (x, y, m) { return Object.assign({ x: x, y: y }, G, m); }, T = ['AI helper for bills', 'Search: 40% better', 'Team of 12', 'Research agent'], N = ['AI helper for bills', 'Search: 8 of 8', 'Release gate', 'Research agent'], Y = [186, 284, 382, 480], A = function (i) { return P(1000, Y[i]); }, B = function (i) { return P(930, Y[i]); }, R = function (i) { return P(1130, Y[i]); }, FL = P(1016, 292, { rz: 9, z: 50 }), AWAY = function (i) { return P(1420, Y[i], { rz: 8 }); };
+    s += v.person('c1e', ENG, { on: 0, off: 5 }, HERE) + v.tag(118, 604, 'Engineer', '', { on: 1, off: 5, wait: 0 }) + v.person('c1z', ZOE, { on: 5, off: 6, wait: 0 }, HERE) + v.tag(126, 604, 'Zoe', '', { on: 5, off: 6, wait: 100 });
+    s += w.term(360, 120, 400, 200, 'Terminal', { on: 2, off: 6, wait: '@starts' }) + w.cmd(372, 204, 376, '$ … keyword_vs_hybrid.py', { on: 2, off: 6, now: [], wait: L(2, '@starts') + 400 }) + w.cmd(372, 250, 376, 'hybrid   recall@2 8/8', { on: 3, off: 6, now: ['3@eight'], wait: '@prints' }) + v.stamp(560, 348, 'Not 40%', { on: 3, off: 6, wait: '@not' }, -4) + v.sheet(372, 420, 372, 118, 'Zoe', { on: 5, off: 6, wait: '@wrote' }, 0) + v.words(404, 484, 32, ['From memory, no file'], { on: 5, off: 6, wait: '@memory' });
+    h += v.shade('c1s', 480, 60, .13) + T.map(function (q, i) { return v.solid('c1b' + i, q, 340, 76, ['sky', 'sand', 'violet', 'mint'][i], { d: 74, r: 22, fs: 29 }) + v.solid('c1n' + i, N[i], 290, 76, 'mint', { d: 74, r: 22, fs: 27 }) + v.solid('c1r' + i, 'Run', 84, 62, 'slate', { d: 60, r: 16, fs: 25 }); }).join('') + v.solid('c1x', T[1], 340, 76, v.KIND.hot, { d: 74, r: 22, fs: 29 });
+    s += v.scene(h, { on: 0 }, 'c1o') + v.note(1000, 104, 'The résumé of Zoe', { on: 1, off: 5, wait: '@zoe' }) + v.note(1000, 104, 'The new résumé', { on: 6, wait: '@behind' }) + v.note(1000, 560, 'The next one, please', { on: 4, off: 5, wait: '@next' });
+    s += v.name(84, 86, ['Evidence', 'check'], ['Behind each line,', 'a command that prints it'], { on: 6, wait: 0 }, '@cure', 112) + v.promise(92, 484, [['Check each line', '@check'], ['Find the missing skills', '@skills']], 7);
+    // stage 0: four lines; 1: the search line is clay and has tipped; 2: all are gone; 3: the new lines with their runs
+    function base(g) { put('c1s', g === 2 ? off({ x: 1000, y: 570, z: -160 }) : { x: 1000, y: 570, z: -160 }); [0, 1, 2, 3].forEach(function (i) { put('c1b' + i, g > 1 || (g === 1 && i === 1) ? off(A(i)) : A(i)); put('c1n' + i, g === 3 ? B(i) : off(B(i))); put('c1r' + i, g === 3 ? R(i) : off(R(i))); }); put('c1x', g === 1 ? FL : off(FL)); }
+    return { s: s, bare: 1, go: {
+      0: function () { base(0); },
+      1: function (mv) { base(0); if (!mv) return; [0, 1, 2, 3].forEach(function (i) { v.move('c1b' + i, true, v.drop(A(i), 700 + i * 260, 620, 130)); }); v.sway('c1o', 32000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1e', 'c1z'].forEach(function (id) { v.sway(id, 32000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
+      2: function (mv) { base(0); t.up(mv, 'c1b1', A(1), L(2, '@number', 0), 90); },
+      3: function (mv) { base(1); if (!mv) return; var a = L(3, '@not', 0), way = [[0, A(1)], [a, A(1), v.IO], [a + 280, Object.assign({}, A(1), { rz: -3, z: 40 }), v.IN], [a + 900, FL, v.OUT], [a + 1080, Object.assign({}, FL, { rz: 7 }), v.IO], [a + 1240, FL]]; v.move('c1b1', true, way); v.tint('c1b1', 'c1x', way, a, 320); },
+      4: function (mv) { base(2); if (!mv) return; var a = L(4, '@takes', 0); [0, 1, 2, 3].forEach(function (i) { var id = i === 1 ? 'c1x' : 'c1b' + i, p = i === 1 ? FL : A(i); v.move(id, true, [[0, p], [a + i * 90, p, v.IN], [a + i * 90 + 720, AWAY(i)], [a + i * 90 + 760, off(AWAY(i))]]); }); },
+      5: function () { base(2); },
+      6: function (mv) { base(3); if (!mv) return; [0, 1, 2, 3].forEach(function (i) { v.move('c1n' + i, true, v.drop(B(i), L(6, '@behind', 0) - 500 + i * 160, 620, 110)); v.move('c1r' + i, true, v.slide(R(i), L(6, '@command', 0) + i * 200, 600, 160)); }); },
+      7: function (mv) { base(3); [0, 1, 2, 3].forEach(function (i) { t.up(mv, 'c1r' + i, R(i), L(7, '@check', 0) + i * 160, 60); }); }
+    } };
+  };
+})();

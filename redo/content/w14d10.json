@@ -42,9 +42,14 @@
  ],
  "sections": [
   {
-   "h": "One helper, two languages",
-   "q": "The team of the interviewer runs everything on the JVM. Can the helper run there?",
-   "body": "Zoe can write the helper again in Kotlin, so that it runs next to the other services. The rules are short: a guard, a router, three paths, and a person who approves each payment. Model training stays in Python. Only the service around the model moves.\n\nBut does the Kotlin helper do the same thing as the Python one? Two codebases side by side prove nothing.\n\nHere, a path is one full version of the helper in one language.\n\n**The proof is a test that gives both paths the same inputs, and compares what they did.**",
+   "h": "One lost cent",
+   "q": "What can go wrong when all tests of the new version are green?",
+   "body": "The tests of the new version check what its writer thought of. They do not know what the old version did. So a small difference can stay hidden, and one lost cent keeps a bill open.\n\nFirst, decide what moves:\n\n| Part of the helper | Does it move to Kotlin? |\n|---|---|\n| Guard, router, the three paths, payments, approval | Yes, this is the service |\n| The AI model | No. Both versions call it over HTTP |\n| Model training and eval runs | No, they stay in Python |\n\nA port is a program that you write again for another platform. Here it runs on [Quarkus](https://quarkus.io/guides/kotlin), a framework for services on the JVM.\n\nIn this lesson, a **parity check** compares both versions: the same input, and then a comparison of what each one did.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.97",
    "refs": [
     {
      "title": "Using Kotlin (Quarkus guide)",
@@ -59,20 +64,19 @@
      "Get the `kotlin/` folder from the course labs, and start Docker.",
      "Run `cd kotlin && gradle test`. The first run downloads the Gradle plugins, the libraries and the `pgvector/pgvector:pg18` image."
     ],
-    "expect": "One line for each test class, then `Total tests 43, failed 0, skipped 1` and `BUILD SUCCESSFUL`."
+    "expect": "One line for each test class, then `Total tests 43, failed 0, skipped 1` and `BUILD SUCCESSFUL`. The skipped test runs only inside the parity check."
    },
-   "next": "The Kotlin helper exists. How do both versions get the same test?",
-   "steps": [
-    1,
-    7
-   ],
-   "still": "4.7"
+   "next": "How do both versions get exactly the same input?"
   },
   {
    "h": "One set of files",
-   "q": "How do both versions get the same test?",
-   "body": "Both paths read the same input files. The Kotlin path reads the files of the Python path in place, and copies nothing:\n\n| File | What it holds |\n|---|---|\n| `evals/helper_tasks.jsonl` | The 23 tasks, and what each one checks |\n| `evals/recorded/helper_replies.json` | The recorded model replies for those tasks |\n| `rag/grounded.py` | The refusal sentence, read from its source |\n\nA copied file drifts. Someone fixes a task in one copy, and the two paths now test different things.\n\nThe model client is typed. A request is a `MessageRequest` with a purpose, messages and tools. A reply is a list of blocks: text or a tool call. Only the transport changes. `RecordedTransport` plays the recorded replies, so the tests need no key and no network. It finds each reply by the masked message, the text that a real model sees after the guard.",
-   "refs": [],
+   "q": "How do both versions get exactly the same input?",
+   "body": "Both versions read the same three files, in place. For a run, the script takes a fresh copy of them, so no copy lives in the Kotlin project:\n\n| File | What it holds |\n|---|---|\n| `evals/helper_tasks.jsonl` | The 23 tasks, and what each one checks |\n| `evals/recorded/helper_replies.json` | The recorded model replies for these tasks |\n| `rag/grounded.py` | The sentence for a refusal |\n\nIn Kotlin, the client of the model is an interface. Only its transport changes:\n\n- In production, the transport sends the request over the network.\n- In the check, `RecordedTransport` finds the recorded reply by the masked message, the text that a real model sees after the guard.\n\nThis is one task with its recorded reply, both cut short:\n\n```json\n{\"id\": \"pay-water-40\", \"message\": \"Pay $40 to Metro Water on its due date\",\n \"request\": {\"payee\": \"Metro Water\", \"amount_cents\": 4000}}\n\n\"Pay $40 to Metro Water on its due date\": {\"route\": \"account\",\n  \"calls\": [{\"payee\": \"Metro Water\", \"amount\": 4000, \"pay_date\": \"due\"}]}\n```\n\nA reply is a file, so you can also write one by hand for a new task.\n\nSo the check needs no key, and the model cannot change its words between two runs. This also means: the check says nothing about the quality of the model. For this, you have the eval suite of w12d6.",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.97",
    "try": {
     "title": "Find the shared files",
     "minutes": 2,
@@ -82,32 +86,66 @@
     ],
     "expect": "`SuiteTest tests 24, failed 0`: one test for each of the 23 recorded tasks, and one for the shared files."
    },
-   "next": "Both paths read the same files. Where does the Kotlin path keep its own data?",
-   "steps": [
-    8,
-    9
-   ],
-   "still": "9.5"
+   "next": "Both get the same input. What do you compare?"
   },
   {
-   "h": "Postgres does both jobs",
-   "q": "Where does the Kotlin path keep its data?",
-   "body": "One Postgres database holds the policy passages and the payments. The service runs on Quarkus. In tests, Quarkus starts Postgres in Docker for you, from the same pgvector image as `compose.yaml`.\n\nFor search, the policy passages are in a table with a `vector(256)` column. The cosine operator `<=>` finds the four closest. Then two gates decide:\n\n1. Gate 1 refuses when even the best passage is not close enough.\n2. Gate 2 refuses a reply that cites an id that retrieval did not send.\n\nThe recordings hold no vectors, and the offline path calls no model. So a small word hasher stands in for the embedding model. It is weak on purpose. Its one job is to keep the cited passage in the top four of eight.\n\nThe payment tables live in the same database. SQLite takes a write lock with `BEGIN IMMEDIATE`. Postgres locks the one bill row with `SELECT ... FOR UPDATE`, so two proposals for the same bill run one after the other.",
+   "h": "Compare what it did",
+   "q": "Both get the same input. What do you compare?",
+   "body": "Compare the effects, and not the text. `kotlin/parity.py` looks at these things after each task:\n\n| What it compares | Example |\n|---|---|\n| The sources that the answer names | `late-fees.md#1` |\n| The decision | answer, refuse, deny, ask the person, no payment, handoff |\n| The rows in the database, before and after the approval | 1 request, 4000 cents, `PENDING` |\n| Each graded check of the task | `amount`, `request_bill`, `cites` |\n\nThe words may differ. The guard, for example, blocks a message with another sentence in each version.\n\nThree rules make the comparison fair:\n\n1. Each task starts with fresh data. A row of the task before must not count.\n2. Both versions start from the same rows. Python writes them into a file, and Kotlin reads this file.\n3. Random ids are left out. The script writes `NEW` in their place.",
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.97",
+   "fig": {
+    "id": "lanes",
+    "title": "The same recorded inputs go through both paths, and four results are compared",
+    "lead": "The parity check of `kotlin/parity.py`.",
+    "caption": "The tasks and the four results of this part. The wording of a reply may differ between the paths.",
+    "why": "The film shows one task. The figure shows the way of all tasks through both versions, and where the four comparisons happen."
+   },
+   "next": "The check says that all is the same. Do you believe it?"
+  },
+  {
+   "h": "Test the check itself",
+   "q": "The check says that all is the same. Do you believe it?",
+   "body": "Not yet, because a check that can never fail also says \"the same\". So plant a fault, and look if the check finds it. We made these four runs:\n\n| Change in the Kotlin version | Result |\n|---|---|\n| None | 23 of 23 the same |\n| The limit for a close text: 0.5 in place of 0.1 | 18 of 23 the same |\n| Cents cut off in place of rounded | 23 of 23 the same |\n| Cents cut off, and one new task with $19.99 | 23 of 24 the same |\n\nThe third line is the dangerous one. This is the difference in the code:\n\n```kotlin\nval cents = Math.rint(amountUsd * 100).toInt()   // 19.99 -> 1999\nval cents = (amountUsd * 100).toInt()            // 19.99 -> 1998\n```\n\nA computer keeps 19.99 as a binary number that is a little too small, and `toInt()` cuts the end off. The recorded tasks pay $40.00 or a full bill, and there both lines give the same cents. The JUnit tests of the Kotlin version did not see it either: 43 tests, 0 failed.\n\nThe new task shows it at once:\n\n```text\nDIFF  pay-water-19-99   ask   checks 10/10 vs 9/10\ndb differs: python [... 1999 ...], kotlin [... 1998 ...]\n```\n\nThe check only says that two numbers differ. You decide which one is right. Here the task says $19.99, so Python is right.\n\nThis task is not in the lab yet. You add it yourself in the task of this lesson.\n\nIn a new project, avoid the problem: keep money as whole cents. If you use a decimal type, make it from a text: `BigDecimal(\"19.99\")` in Kotlin, `Decimal(\"19.99\")` in Python. If you make it from a float, the error is still inside.",
+   "steps": [
+    7,
+    10
+   ],
+   "still": "10.97",
+   "try": {
+    "title": "How many amounts lose a cent?",
+    "minutes": 3,
+    "steps": [
+     "Save the script as `w14/cents.py`, and run it.",
+     "Read the first amounts in the list.",
+     "Search your own project for `int(` and `.toInt()` near a price."
+    ],
+    "expect": "`573 of 10,000 amounts up to $100.00 lose a cent`. The first ones are `$0.29, $0.57, $0.58, $1.13, $1.14, $1.15`. The last line shows `1998.9999999999998`, then `1998` and `1999`.",
+    "code": {
+     "lang": "python",
+     "title": "w14/cents.py",
+     "src": "# cents.py: how many amounts lose a cent when you cut in place of rounding? No model, no key.\n# Run: uv run python w14/cents.py\nlost = [cents for cents in range(1, 10_001) if int(cents / 100 * 100) != cents]\nprint(f\"{len(lost)} of 10,000 amounts up to $100.00 lose a cent\")\nprint(\"the first ones:\", \", \".join(f\"${cents / 100:.2f}\" for cents in lost[:6]))\nprint(\"19.99 * 100 =\", 19.99 * 100, \"| cut:\", int(19.99 * 100), \"| rounded:\", round(19.99 * 100))\n"
+    }
+   },
+   "next": "Which cases do you add, before a customer finds them?"
+  },
+  {
+   "h": "Where the two sides differ",
+   "q": "Which cases do you add, before a customer finds them?",
+   "body": "Look at each place where the two platforms work in different ways. These are the places of our helper:\n\n| Place | Python version | Kotlin version |\n|---|---|---|\n| Rounding | `round()` | `Math.rint()`, which rounds a half in the same way |\n| Dates | `date.today()` in the zone of the computer | `ZoneId.systemDefault()`: a server in UTC has another day in the evening |\n| Search | A NumPy file with all vectors | Postgres with the `vector` type of [pgvector](https://github.com/pgvector/pgvector-java) |\n\nThese cases belong into the shared tasks, because one input is enough to show the difference.\n\nA detail that surprised us: the two versions use different embedding models, so the limit for a close text is 0.5 in Python and 0.1 in Kotlin. If you copy the number from the old code, you get the first planted fault. A number that was tuned for one model does not fit another one.",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.97",
    "refs": [
-    {
-     "title": "Dev Services for databases (Quarkus guide)",
-     "url": "https://quarkus.io/guides/databases-dev-services",
-     "kind": "docs"
-    },
     {
      "title": "pgvector-java",
      "url": "https://github.com/pgvector/pgvector-java",
      "kind": "code"
-    },
-    {
-     "title": "Explicit locking (PostgreSQL docs)",
-     "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
-     "kind": "docs"
     }
    ],
    "try": {
@@ -119,17 +157,17 @@
     ],
     "expect": "`RestTest tests 2, failed 0`. The answer cites `late-fees.md#1`, and the second tap on Approve gets status 409."
    },
-   "next": "The payment tables are ready. What waits for the person who approves?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.6"
+   "next": "Which cases can a list of tasks never show?"
   },
   {
-   "h": "The approval waits",
-   "q": "What waits for the person who approves a payment?",
-   "body": "A Temporal workflow waits for the person. In Python, the approval step asks the person and then calls the money rules. In Kotlin, each proposal starts a workflow of its own:\n\n| The person | The workflow |\n|---|---|\n| Approves | Calls `decide`, then `execute`, which pays once |\n| Denies | Calls `decide`, and pays nothing |\n| Gives no answer in 15 minutes | Marks the request expired |\n\nSilence never approves.\n\nThe database steps are activities, and each one is safe to run again. `decide` changes only a pending row, and `execute` pays once per idempotency key. A refusal comes back as text, so Temporal does not retry a rule that said no.\n\nEvery step also leaves an OpenTelemetry span: the turn, the retrieval, each model call and each tool call. The spans stay in memory, so a test can read them. They hold ids and counts, never the message text.",
+   "h": "Two taps, and no answer",
+   "q": "Which cases can a list of tasks never show?",
+   "body": "The list runs one task after the other. So it never shows two requests at the same moment, and it never waits. Both cases need their own tests.\n\n**Two taps at the same moment.** SQLite locks all writes with `BEGIN IMMEDIATE`. Postgres locks only the row of this bill, with [`SELECT ... FOR UPDATE`](https://www.postgresql.org/docs/current/explicit-locking.html). The second request waits, and then it sees the new state. Test it with two threads.\n\n**No answer.** The request ends after 15 minutes, and no money moves. In Python, the approval step waits for the person. In Kotlin, each request starts its own [Temporal](https://docs.temporal.io/develop/java) workflow. Temporal is a tool that runs a function to its end, also through a crash and a long wait.\n\n| The person | The workflow |\n|---|---|\n| Approves | Calls `decide`, then `execute`, which pays once |\n| Denies | Calls `decide`, and pays nothing |\n| Gives no answer in 15 minutes | Marks the request as expired |\n\nThe steps can run again after a crash, so each one must be safe the second time. `decide` changes only a waiting request. `execute` pays once for each key, and the key is made from the bill and the date. A second payment with another amount on the same day is refused with a clear message, and not lost in silence.\n\nYou do not wait 15 minutes in a test. The test server of Temporal skips the time.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "Temporal Java SDK developer guide",
@@ -137,8 +175,8 @@
      "kind": "docs"
     },
     {
-     "title": "OpenTelemetry Java SDK",
-     "url": "https://opentelemetry.io/docs/languages/java/sdk/",
+     "title": "Explicit locking (PostgreSQL docs)",
+     "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
      "kind": "docs"
     }
    ],
@@ -151,17 +189,17 @@
     ],
     "expect": "`WorkflowTest tests 4, failed 0`: approve, deny, another user, and silence."
    },
-   "next": "The Kotlin helper is complete. How does Zoe prove that both do the same?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "12.6"
+   "next": "Do you need all this for each change?"
   },
   {
-   "h": "Compare what they did",
-   "q": "How does Zoe prove that both do the same?",
-   "body": "A parity check runs both paths on the same tasks and compares the results. The script `kotlin/parity.py` first copies each path into its own clean folder, with only the files that the path needs. A file that a path forgets fails the run.\n\nThen it runs all 23 recorded tasks on both paths, each on fresh data. For each task it compares:\n\n- the source ids that the answer cites\n- the decision: answer, refuse, deny, ask the person, or no payment\n- the database rows after the turn, and again after the person approves\n- every graded check of `evals/run_helper.py`\n\nThe wording may differ. For example, the guard blocks a message with a different sentence in each path.\n\nLast, the script runs the rollback drill on both paths, and compares every line of the log and the seven checks. In this drill, the new version reads the date 07/08 with the day first, so July 8 becomes August 7. The payment rules accept that day, so only the result check sees the error.",
+   "h": "When a parity check fits",
+   "q": "Do you need all this for each change?",
+   "body": "Use it when the work must stay the same, and only the technology changes:\n\n| Your change | What you do |\n|---|---|\n| Another language, database or library | A parity check |\n| A large cleanup of old code | A parity check, with the old version as the measure |\n| Another AI model or a new prompt | An eval suite: the answers may and will change |\n| A new feature | Normal tests: the old version has no answer |\n\nAfter the check, do not move all users at once:\n\n1. Send a copy of real requests to the new version, with its own database and no connection to the payment service. Compare the decision and the payment that it wants to make. Protect these copies like the real data.\n2. Give the new version a small share of the users.\n3. Keep the old version ready until some weeks are over.\n\nA difference is not always a fault. Perhaps the old version was wrong for years. Write down each difference that you accept, with the reason.",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "15.97",
    "refs": [
     {
      "title": "Testing suite (Temporal Java docs)",
@@ -169,12 +207,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "lanes",
-    "title": "The same recorded inputs go through both paths, and four results are compared",
-    "lead": "The parity check of `kotlin/parity.py`.",
-    "caption": "The tasks and the four results of this part. The wording of a reply may differ between the paths."
-   },
    "try": {
     "title": "Run the parity check",
     "minutes": 5,
@@ -184,15 +216,10 @@
     ],
     "expect": "23 task lines and 3 drill lines, and each one starts with `SAME`. Then a line that starts with `23/23 tasks the same; drills 3/3`."
    },
-   "next": "Your helper now runs in two languages, and one command proves that they agree. The next optional lesson, w06d11, keeps the search of a helper up to date: a queue takes in the new documents.",
-   "steps": [
-    14,
-    17
-   ],
-   "still": "15.7"
+   "next": "You have both versions now. Next, the helper gets longer and harder cases: in w15d1, you measure where it breaks."
   }
  ],
- "analogy": "A parity check works like a second kitchen that cooks from the same recipe book. Map it part by part. The recipe book is the shared task file and the recorded replies. Each kitchen is a path: Python on one side, Kotlin on the other. The taster compares the plates, not the words of the cooks: what went in, what came out, and what left the pantry. Two cooks can describe one dish in different words, and the taster does not care. The picture breaks at one point. A taster judges by taste, which is an opinion. The parity check compares exact ids and rows, so one cent of difference fails.",
+ "analogy": "Peter sells cheese, and he buys a new scale:\n\n- The two scales are the two versions.\n- A cheese is a task. He puts the same one on both scales.\n- The number on the scale is what the helper did.\n- The color of the scale is the wording of an answer. Nobody compares it.\n\nWith a large cheese, both scales show 500. Only a small piece shows the fault: 20 and 19. A parity check has the same limit, because it sees only what you put on it.\n\nThe analogy fails at one point. A scale shows one number. The helper leaves traces in many places: sources, decisions, rows and checks.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Both paths read the same task file, recorded replies and refusal. The Python path writes to SQLite. The Kotlin path writes to Postgres with pgvector and waits in a Temporal workflow. A parity check compares the source ids, decisions, database rows and checks of both paths.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two paths, one set of files, one comparison</text><rect class=\"bx\" x=\"190\" y=\"40\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"58\" font-size=\"12\" text-anchor=\"middle\">Shared files</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"10\" text-anchor=\"middle\">tasks, replies, refusal</text><rect class=\"bxp\" x=\"40\" y=\"112\" width=\"150\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"115\" y=\"132\" font-size=\"12\" text-anchor=\"middle\">Python path</text><text class=\"tk\" x=\"115\" y=\"149\" font-size=\"10\" text-anchor=\"middle\">SQLite</text><rect class=\"bxp\" x=\"330\" y=\"112\" width=\"150\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"405\" y=\"132\" font-size=\"12\" text-anchor=\"middle\">Kotlin path</text><text class=\"tk\" x=\"405\" y=\"149\" font-size=\"10\" text-anchor=\"middle\">Postgres, pgvector, Temporal</text><rect class=\"bxg\" x=\"175\" y=\"186\" width=\"170\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"206\" font-size=\"12\" text-anchor=\"middle\">Parity check</text><text class=\"tk\" x=\"260\" y=\"223\" font-size=\"10\" text-anchor=\"middle\">sources, decisions, rows, checks</text><line class=\"ln\" x1=\"220\" y1=\"84\" x2=\"150\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"84\" x2=\"370\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"160\" x2=\"215\" y2=\"184\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"370\" y1=\"160\" x2=\"305\" y2=\"184\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"70\" y=\"200\" font-size=\"11\" text-anchor=\"middle\">wording may</text><text class=\"ts\" x=\"70\" y=\"215\" font-size=\"11\" text-anchor=\"middle\">differ</text><text class=\"ts\" x=\"450\" y=\"200\" font-size=\"11\" text-anchor=\"middle\">one cent of</text><text class=\"ts\" x=\"450\" y=\"215\" font-size=\"11\" text-anchor=\"middle\">difference fails</text></svg>",
  "diagram_caption": "Both paths read the same three files. The Python path writes to SQLite. The Kotlin path writes to Postgres and waits in a Temporal workflow. The parity check compares their sources, decisions, rows and checks.",
  "worked": {
@@ -241,16 +268,17 @@
  "mistake": "The usual mistake: compare the answer text, word for word. Two correct paths phrase answers in different words, so the check fails for no reason, and soon nobody trusts it. Do this instead:\n\n- Compare what the helper did: cited ids, the decision, database rows and check scores.\n- Read every fixture from one place, and copy none.\n- Run both paths from clean copies, so a missing file fails here first.",
  "tie_in": "Your team already runs contract tests between two services. A parity check is a contract test between two versions of one service. The recorded replies are the shared contract, and the database rows are the behaviour that both sides must keep.",
  "task": {
-  "title": "Port one more rule, and prove it",
+  "title": "Plant two faults, and close the hole",
   "steps": [
-   "Add the files from the Code section to `kotlin/`, with the rest of the folder from the course labs.",
-   "Run `gradle test` in `kotlin/`, then `uv run python kotlin/parity.py` from the repo root.",
-   "Change `MIN_SCORE` in `PolicyStore.kt` to 0.5, run the parity check, and read which tasks differ.",
-   "Put `MIN_SCORE` back to 0.1, and run the parity check again.",
-   "Add the email and phone masks of `helper/trace.py` to `Guard.kt`, with one JUnit test for each.",
-   "Run both checks again."
+   "Run `uv run python kotlin/parity.py` from the repo root. All tasks must be the same.",
+   "Change `MIN_SCORE` in `PolicyStore.kt` to 0.5, run the check, and read which tasks differ. Put it back to 0.1.",
+   "In `Payments.kt`, change `Math.rint(amountUsd * 100).toInt()` to `(amountUsd * 100).toInt()`. Run the check: it is still green.",
+   "Add a task to `evals/helper_tasks.jsonl`. Copy the line `pay-water-40`, and use a new id, $19.99 and `1999`.",
+   "Copy its reply in `evals/recorded/helper_replies.json` in the same way. The key is the new message.",
+   "In `HelperTests.kt`, change the expected number of tasks from 23 to 24. Run the check, and read the difference.",
+   "Put `Math.rint` back, and run the check a last time."
   ],
-  "done": "`gradle test` prints `BUILD SUCCESSFUL`, and the parity check prints `23/23 tasks the same; drills 3/3`."
+  "done": "The last run prints `24/24 tasks the same`, and your new task is in the shared file."
  },
  "explain_back": {
   "prompt": "In 3 or 4 sentences, tell a teammate how you know that the Kotlin helper does the same thing as the Python helper.",
@@ -262,7 +290,7 @@
   "A typed client with a recorded transport needs no key and no network.",
   "Postgres holds the vectors and the payment tables, and a row lock does the job of the SQLite write lock.",
   "A Temporal workflow waits for the approval, and silence never approves.",
-  "Compare sources, decisions, rows and checks, not wording."
+  "Compare sources, decisions, rows and checks, not wording. The check proves only the cases that are in it, so add amounts such as $19.99."
  ],
  "check": [
   {
@@ -373,66 +401,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a new version needs a parity check",
-   "How both paths share one set of files",
-   "How Postgres holds the texts and the payments",
-   "How a workflow waits for a person",
-   "What the parity check compares"
+   "Why green tests can miss a lost cent",
+   "How both versions get the same input",
+   "What a parity check compares",
+   "How you test the check",
+   "Where two platforms differ",
+   "What happens with two taps, or no answer",
+   "When a parity check fits"
   ],
   "steps": [
    {
-    "t": "One helper, two languages",
+    "t": "One lost cent",
     "sec": 0,
-    "b": "The interviewer asks if the helper can run in Kotlin, like the other services. Zoe writes it again, and only the training of models stays in Python. Now she has two versions, but nothing shows that they do the same. She needs a test that gives both the same inputs.",
+    "b": "The old code and the new one get a bill. Each one sends its payment. One cent stays behind on the table.",
     "c": [
      "warn",
      "The trap",
-     "Two codebases side by side prove nothing."
+     "Green tests of the new version do not know the old one."
     ]
    },
    {
     "t": "One set of files",
     "sec": 1,
-    "b": "Both versions read the same tasks and the same recorded replies. Kotlin reads these files in place, because a copy changes over time. The replies come from a file, so no model has to run.",
+    "b": "The tasks lie in one place. A reply from the archive plays the model. Two readers, and nobody makes a copy.",
     "c": [
      "next",
      "Rule",
-     "Read the test files in place, and copy none."
+     "One set of files, read in place."
     ]
    },
    {
-    "t": "Postgres does both jobs",
+    "t": "Compare what it did",
     "sec": 2,
-    "b": "The Kotlin helper keeps all its data in one database, called Postgres. A search finds the four policy texts that are closest to the question. The payments are in the same database. A lock on the bill makes two payment requests wait for each other.",
+    "b": "A task runs through both sides. The script looks into both databases. The sentences stay out of it.",
     "c": [
      "insight",
      "Key idea",
-     "One database does the search and holds the money."
+     "Effects count, and not words."
     ]
    },
    {
-    "t": "The approval waits",
+    "t": "Test the check itself",
     "sec": 3,
-    "b": "Each payment request starts a workflow, and the workflow waits for a person. If the person approves, it pays once. If nobody answers in 15 minutes, the request expires. Each step also leaves a record that a test can read.",
+    "b": "A wrong limit goes in, and five lamps turn red. A cut cent goes in, and no lamp turns red. One more task brings it to light.",
+    "c": [
+     "warn",
+     "Watch for",
+     "A green check can have a hole."
+    ]
+   },
+   {
+    "t": "Where the two sides differ",
+    "sec": 4,
+    "b": "A price with odd cents goes in. A date at the end of the month follows. A limit from the old side does not fit here.",
+    "c": [
+     "tip",
+     "Tip",
+     "Ask of each place: do both platforms do this in the same way?"
+    ]
+   },
+   {
+    "t": "Two taps, and no answer",
+    "sec": 5,
+    "b": "Two hands reach for one bill, and the lock lets one in. Another request waits for a person. The clock runs out, and the money stays where it is.",
     "c": [
      "next",
      "Rule",
-     "Silence never approves."
+     "No answer means no payment."
     ]
    },
    {
-    "t": "Compare what they did",
-    "sec": 4,
-    "b": "The interviewer asks how Zoe knows that both do the same. A script runs all 23 tasks on both versions, each in a clean folder. It compares the sources, the decisions, the database rows and the checks. The words may differ, but all 23 results are the same.",
+    "t": "When a parity check fits",
+    "sec": 6,
+    "b": "Copies of real requests go to the new side. A few customers follow. The old side stays warm for some weeks.",
     "c": [
-     "insight",
-     "Key idea",
-     "Compare what the helper did. Its words may differ."
+     "tip",
+     "Tip",
+     "Write down each difference that you accept."
     ]
    }
   ]
  },
- "lead": "The interviewer likes the helper, but the whole team works on the JVM. Can it run in Kotlin? Zoe can write it again. Then she must show that the new version pays and refuses exactly like the old one.",
+ "lead": "The new team of Zoe runs all services on the JVM. So she writes her helper again in Kotlin, and all its tests are green. Then a customer pays $19.99, and the new version sends $19.98.",
  "form": "one-video",
  "video": "w14d10-concept"
 }

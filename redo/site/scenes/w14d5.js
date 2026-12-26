@@ -1,107 +1,107 @@
-/* w14d5 · Coding drill: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w14d5.tour.json).
-   It shows how a drill works: Zoe -(-V)-> hub (her code) -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`; `in` is the interviewer or the clock.
-   Each step is data: objects, links and beats. The engine is the one of scenes/w12d5.js. */
+/* w14d5 · Coding drill: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w14d5.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 366], hub: [34, 0], who: [160, -63], in: [160, 63], near: [-78, -56], far: [-190, -112], low: [-190, 0],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -97], far: [-112, -153], low: [112, -153],
-      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'] }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var drum = function (x, y) { return { x: x, y: y, a: 32, t: 30 }; };
-  var OUT = { app: G.app, docs: G.docs, form: G.form, ledger: G.ledger, person: G.person, stopwatch: G.stopwatch, table: function (x, y, o) { return G.table(x, y, o.rows, o.cols); }, tool: G.tool };
-  var DRAW = { app: D.App, docs: D.Docs, form: D.Form, ledger: D.Ledger, person: D.Person, stopwatch: D.Stopwatch, table: D.Table, tool: D.Tool };
-  var TOP = { app: 44, docs: 34, form: 34, ledger: 36, person: 54, stopwatch: 40, table: 40, tool: 34 };   // how far a note stands over the centre of its object
-  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
-  var BOSS = ['Interviewer', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan', glasses: true }];   // the same person in w14d1 to w14d5
-  var r = function (label, mark) { return { label: label, mark: mark }; };
-  var BOT = { role: 'bot', face: 'right' };
-  var MW = ['mw', 'who', 'hub'], PI = ['pi', 'in', 'hub'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'far', 'near', 'end', 'U'], NL = ['nl', 'low', 'near', 'end', 'U'];
-  var tests = function (a, b, c) { return [r('test 1', a), r('test 2', b), r('test 3', c)]; };
-  var CODE = ['Her code', 'app'];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34], server: ['server', 'Server', 50] };
+  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark' }], BOSS = ['Interviewer', 'person', { role: 'manager', cut: 'long', hair: '#1F1B1A', shirt: '#A8604F', skin: 'dark' }];
+  var r = function (label, mark) { return { label: label, mark: mark }; }, AI = ['Model', 'model', { mat: 'purple' }], LIST = function (name, rows) { return [name, 'form', { rows: rows }]; };
   var STEP = [
-    { t: 'Four kinds of coding round', obj: { who: ZOE, hub: CODE, near: ['The tests', 'form', { rows: tests() }], far: ['An agent', 'person', BOT], low: ['A spec', 'docs'], in: BOSS },
-      links: [MW, PI, PN, NF, NL], label: 'The interviewer gives Zoe real work: for example a spec that grows in levels, or an agent with wrong answers. She practices with four short drills, and each one has its own tests.',
+    { t: 'What you get in a coding round', obj: { hub: ZOE, tl: ['Invitation', 'docs'], tr: ['Project', 'app'], bl: BOSS, br: ['Clock', 'tool'] },
+      links: [['ih', 'tl', 'hub'], ['ph', 'tr', 'hub'], ['bh', 'bl', 'hub', 'both'], ['ch', 'br', 'hub']],
+      label: 'Zoe looks in the invitation for the kind of round. The task arrives: a small project that somebody else wrote. The clock starts, and she still does not type.',
       beats: [
-        { hi: 'in who', hot: 'pi mw', note: { in: ['real work', 'sand'] }, go: [['pi', 'req'], ['mw', 'req', 1000, 1]] },
-        { hi: 'far low', hot: 'nf nl', note: { low: ['grows in levels', 'violet'], far: ['wrong answers', 'danger'] }, go: [['nl', 'req'], ['nf', 'poison']] },
-        { hi: 'near', hot: 'pn', note: { near: ['4 short drills', 'mint'] }, go: [['pn', 'msg', 0, 1]] }] },
-    { t: 'One red test at a time', obj: { who: ZOE, hub: CODE, near: ['The tests', 'form', { rows: tests() }], far: ['The task', 'docs'], low: ['The clock', 'stopwatch', { value: .1 }], in: BOSS },
-      links: [MW, PI, PN, NF, NL], label: 'Zoe reads the task first and says it back to the interviewer. She runs one test, and it fails. She writes the smallest code that passes it. Then she takes the next test and watches the clock.',
+        { hi: 'tl', hot: 'ih', note: { tl: ['AI allowed?', 'violet'] }, go: [['ih', 'mine']] },
+        { hi: 'tr', hot: 'ph', note: { tr: ['new to her', 'sand'] }, go: [['ph', 'mine']] },
+        { hi: 'hub br', hot: 'ch', note: { br: ['60 minutes', 'danger'], hub: ['reads', 'mint'] }, go: [['ch', 'mine']] }] },
+    { t: 'A fixed way to work', obj: { hub: ['Code', 'app'], tl: ZOE, bl: BOSS, tr: ['One test', 'tool'], br: ['Output', 'docs'] },
+      links: [['zh', 'tl', 'hub'], ['bh', 'bl', 'hub'], ['ht', 'hub', 'tr', 'both'], ['ho', 'hub', 'br']],
+      label: 'Zoe reads and tells the interviewer what she understood. One test goes in and turns red. A few lines of code follow, and it turns green.',
       beats: [
-        { hi: 'far who', hot: 'mw pi', note: { far: ['read this first', 'sand'] }, go: [['mw', 'msg'], ['pi', 'msg', 1000, 1]] },
-        { hi: 'near', hot: 'pn', set: { near: { rows: tests('bad') } }, note: { near: ['one red test', 'danger'] }, go: [['pn', 'req'], ['pn', 'poison', 1000, 1]] },
-        { hi: 'hub near', hot: 'mw pn', set: { near: { rows: tests('ok') } }, note: { near: ['green', 'mint'], hub: ['small change', 'mint'] }, go: [['mw', 'msg'], ['pn', 'back', 1000]] },
-        { hi: 'near low', hot: 'pn nl', set: { near: { rows: tests('ok', 'bad') }, low: { value: .5 } }, note: { near: ['the next test', 'sand'], low: ['half time', 'violet'] }, go: [['pn', 'req']] }] },
-    { t: 'Read what the assistant writes', obj: { who: ZOE, hub: CODE, near: ['Assistant', 'person', BOT], far: ['Its import', 'form', { rows: [{}, {}] }], low: ['Current docs', 'docs'], in: BOSS }, at: { near: [[0, -58], [0, -54]] },
-      links: [MW, PI, PN, ['nf', 'near', 'far', 'end', 'V'], NL], label: 'An assistant writes a part of the code. Its import line has an old name that version 2 does not know. Zoe checks the current docs and finds the new name. The interviewer grades this review.',
+        { hi: 'tl bl', hot: 'zh', note: { tl: ['says it back', 'violet'] }, go: [['zh', 'mine']] },
+        { hi: 'tr', hot: 'ht', note: { tr: ['red', 'danger'] }, go: [['ht', 'poison', 0, 1]] },
+        { hi: 'hub tr', hot: 'ht ho', note: { hub: ['a few lines', 'violet'], tr: ['green', 'mint'] }, go: [['ht', 'back'], ['ho', 'back', 900]] }] },
+    { t: 'The code of the assistant', obj: { hub: ZOE, tl: ['Assistant', 'model', { mat: 'blue' }], tr: ['Docs', 'docs'], br: LIST('Lines', [{}, {}, {}]), bl: BOSS },
+      links: [['ah', 'tl', 'hub', 'both'], ['dh', 'tr', 'hub'], ['hl', 'hub', 'br'], ['bh', 'bl', 'hub']],
+      label: 'The assistant hands Zoe a block of code. She holds each line against the current docs. One line has an old name, so it goes back.',
       beats: [
-        { hi: 'near', hot: 'pn', note: { near: ['may help', 'sand'] }, go: [['pn', 'req'], ['pn', 'msg', 1000, 1]] },
-        { hi: 'far', hot: 'nf', set: { far: { rows: [r('import', 'ok'), r('name', 'bad')] } }, note: { far: ['an old name', 'danger'] }, go: [['nf', 'poison']] },
-        { hi: 'low who', hot: 'nl mw', note: { low: ['the new name', 'mint'] }, go: [['nl', 'msg']] },
-        { hi: 'in who', hot: 'mw pi', note: { in: ['grades the review', 'violet'] }, go: [['mw', 'msg'], ['pi', 'msg', 1000, 1]] }] },
-    { t: 'Repair the tool first', obj: { who: ZOE, hub: CODE, near: ['The agent', 'person', BOT], far: ['Status tool', 'tool'], low: ['Payment list', 'table', { rows: 3, cols: 2 }], in: BOSS }, at: { near: [[0, -58], [0, -54]] },
-      links: [MW, PI, PN, ['nf', 'near', 'far', 'both', 'V'], ['nl', 'near', 'low', 'both', 'V']], label: 'The agent asks a status tool for a payment that does not exist. The tool returns None, and the agent says that the payment failed. Zoe repairs the tool: it returns a clear error. The agent then reads the payment list and names the real payment.',
+        { hi: 'tl', hot: 'ah', note: { tl: ['writes code', 'violet'] }, go: [['ah', 'mine']] },
+        { hi: 'tr br', hot: 'dh hl', set: { br: { rows: [r('line 1', 'ok'), r('line 2'), r('line 3')] } }, note: { tr: ['version 2', 'mint'] }, go: [['dh', 'mine'], ['hl', 'back', 900]] },
+        { hi: 'br tl', hot: 'ah', set: { br: { rows: [r('line 1', 'ok'), r('line 2', 'bad'), r('line 3', 'ok')] } }, note: { tl: ['old name', 'danger'] }, go: [['ah', 'poison', 0, 1]] }] },
+    { t: 'The empty result', obj: { hub: AI, tl: ['User', 'person', { role: 'customer', cut: 'short', hair: '#4A2E22', shirt: '#7C6AA8', skin: 'tan' }], tr: ['Tool', 'tool'], br: ['Box', 'docs'], bl: ZOE },
+      links: [['uh', 'tl', 'hub', 'both'], ['ht', 'hub', 'tr'], ['bh', 'br', 'hub'], ['zh', 'bl', 'hub']],
+      label: 'The model asks the tool about a payment that nobody made. An empty box comes back, and no warning is on it. The model puts its own guess into the box and gives it to the user.',
       beats: [
-        { hi: 'far', hot: 'nf', note: { far: ['returns None', 'sand'] }, go: [['nf', 'req'], ['nf', 'poison', 1000, 1]] },
-        { hi: 'near', hot: 'pn', note: { near: ['says: it failed', 'danger'] }, go: [['pn', 'poison', 0, 1]] },
-        { hi: 'who far', hot: 'mw nf', note: { near: null, far: ['a clear error', 'mint'] }, go: [['mw', 'msg'], ['nf', 'msg', 1000, 1]] },
-        { hi: 'low near', hot: 'nl', set: { low: { hl: 1 } }, note: { low: ['real: PAY-0007', 'mint'], near: ['a true answer', 'mint'] }, go: [['nl', 'req'], ['nl', 'back', 1000, 1]] }] },
-    { t: 'Four drills on the clock', obj: { who: ZOE, hub: CODE, near: ['The tests', 'form', { rows: tests() }], far: ['Model answer', 'docs'], low: ['Drill log', 'ledger', { rows: 2 }], in: ['The clock', 'stopwatch', { value: .1 }] },
-      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'Zoe runs a drill on a clock of 8 to 12 minutes. The script runs only the tests of this drill. A log keeps each try. Then she compares her code with the model answer.',
+        { hi: 'tr', hot: 'ht', note: { tr: ['paid?', 'violet'] }, go: [['ht', 'req']] },
+        { hi: 'br', hot: 'bh', note: { br: ['None', 'danger'] }, go: [['bh', 'mine']] },
+        { hi: 'hub tl', hot: 'uh', note: { hub: ['a guess', 'danger'], tl: ['hears: failed', 'danger'] }, go: [['uh', 'poison', 0, 1]] }] },
+    { t: 'A clear error, then guards', obj: { hub: AI, tl: ['Tool', 'tool'], tr: LIST('Payments', [{}, {}]), br: ['Guards', 'vault'], bl: ZOE },
+      links: [['th', 'tl', 'hub'], ['hl', 'hub', 'tr', 'both'], ['hg', 'hub', 'br'], ['zh', 'bl', 'hub']],
+      label: 'Now the box has a label: no such payment, ask for the list. The model follows the label and finds the real payment. At the exit stand three guards.',
       beats: [
-        { hi: 'in who', hot: 'mw pi', note: { in: ['8 to 12 min', 'violet'] }, go: [['mw', 'msg']] },
-        { hi: 'near', hot: 'pn', set: { in: { value: .9 }, near: { rows: tests('ok', 'ok', 'ok') } }, note: { near: ['only this drill', 'sand'] }, go: [['pn', 'req']] },
-        { hi: 'low', hot: 'nl', set: { low: { rows: 4 } }, note: { low: ['one line a try', 'mint'] }, go: [['nl', 'msg']] },
-        { hi: 'far hub', hot: 'nf pn', note: { far: ['line by line', 'mint'] }, go: [['nf', 'msg'], ['pn', 'msg', 1000, 1]] }] }
+        { hi: 'tl', hot: 'th', note: { tl: ['ask the list', 'mint'] }, go: [['th', 'mine']] },
+        { hi: 'tr hub', hot: 'hl', set: { tr: { rows: [r('PAY-0007', 'ok'), r('no more')] } }, note: { hub: ['a true answer', 'mint'] }, go: [['hl', 'req'], ['hl', 'back', 900, 1]] },
+        { hi: 'br', hot: 'hg', note: { br: ['8, 3, 40,000', 'violet'] }, go: [['hg', 'back']] }] },
+    { t: 'The round, minute by minute', obj: { hub: ['Agent', 'app'], tl: ZOE, tr: ['Test', 'tool'], bl: BOSS, br: ['Output', 'docs'] },
+      links: [['zh', 'tl', 'hub'], ['ht', 'hub', 'tr', 'both'], ['bh', 'bl', 'hub'], ['ho', 'hub', 'br']],
+      label: 'The first minutes go into the output, and the cause is there. A test shows it to everybody, and a tiny repair makes it green. The interviewer asks why, and Zoe has a reason for each line.',
+      beats: [
+        { hi: 'tl br', hot: 'ho', note: { br: ['None!', 'danger'] }, go: [['zh', 'mine'], ['ho', 'back', 900]] },
+        { hi: 'tr hub', hot: 'ht', note: { hub: ['two lines', 'violet'], tr: ['green', 'mint'] }, go: [['ht', 'req'], ['ht', 'back', 900, 1]] },
+        { hi: 'bl tl', hot: 'bh', note: { bl: ['why three?', 'sand'], tl: ['because ...', 'mint'] }, go: [['bh', 'mine']] }] },
+    { t: 'Train with a clock', obj: { hub: ZOE, tl: ['Script', 'tool'], tr: ['Tests', 'tool'], bl: ['Solution', 'docs'], br: LIST('Log', [{}, {}]) },
+      links: [['sh', 'tl', 'hub'], ['ht', 'hub', 'tr'], ['oh', 'bl', 'hub'], ['hl', 'hub', 'br']],
+      label: 'The script gives her a task and starts to count. When the time is over, the tests say yes or no. Then she compares her code with the solution, and one line goes into the log.',
+      beats: [
+        { hi: 'tl', hot: 'sh', note: { tl: ['8 minutes', 'danger'] }, go: [['sh', 'mine']] },
+        { hi: 'tr', hot: 'ht', note: { tr: ['yes or no', 'violet'] }, go: [['ht', 'back']] },
+        { hi: 'bl br', hot: 'oh hl', set: { br: { rows: [r('day 1', 'bad'), r('day 4', 'ok')] } }, note: { bl: ['only now', 'mint'] }, go: [['oh', 'mine'], ['hl', 'back', 900]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var A = STEP[s], F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']); if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
     // the state after beat b: a later note, bubble or option of an object takes the place of the older one
-    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
     A.beats.slice(0, b + 1).forEach(function (q, k) {
       Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
       Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
       if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
-      if (q.bot !== undefined) bot = q.bot && { t: q.bot[0], tone: q.bot[1], k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
-    // from and until: the beats at which an object comes in, or stands for the last time
-    var from = A.from || {}, until = A.until || {}, IDS = ['far', 'low', 'near', 'hub', 'who', 'in'].filter(function (k) { return A.obj[k] && !(from[k] > b) && !(until[k] < b); });
-    IDS.forEach(function (k) { O[k] = OUT[A.obj[k][1]](F[k][0], F[k][1], Object.assign({}, A.obj[k][2], opt[k])); });
-    var links = A.links.map(function (l) {
-      return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'both', variant: l[6] || (hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed'), prefer: (phone ? l[4] : l[5]) || 'U' }).svg : '';
-    }).join('');
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
     var ents = IDS.map(function (k) {
-      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k], enter: from[k] === b }, A.obj[k][2], opt[k]);
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
       if (kind === 'model' && hi[k]) o.glow = true;
       if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
-      return DRAW[kind](o);
+      return D[KIND[kind][1]](o);
     }).join('');
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; }, box = F.viewBox;
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
     var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object; the note of a high thing at `in` at its left side, the note of `far` over it, on the phone the note of `near` over it
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
     Object.keys(notes).forEach(function (k) {
-      var q = notes[k]; if (!q || !O[k]) return;
-      var o = O[k], kind = A.obj[k][1], w = wide(q.t) / 2, x = o.x, y = G.under(o) + 23, side = k === 'in' && (kind === 'form' || kind === 'receipt' || kind === 'person' || kind === 'gate');
-      if (side) { x = o.x - 38 - w; y = o.y + 44; }
-      if (k === (phone ? 'near' : 'far')) y = o.y - TOP[kind];
-      var own = A.at && A.at[k] && A.at[k][phone ? 1 : 0];   // a place of its own, from the centre of the object: [wide, phone]
-      if (own) { x = o.x + own[0]; y = o.y + own[1]; }
-      if (!side) x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, x));
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
       over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
     if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
-    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: bot.tone, tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w14d5', title: 'Coding drill', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['good result', '#9fd28f'], ['data', '#efb041', 1], ['problem', '#e5534b', 1]],
+    legend: [['question', '#f3b47f'], ['good', '#9fd28f'], ['question or data', '#b79ce6'], ['fault or risk', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

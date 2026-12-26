@@ -6,8 +6,12 @@
   var BILLS = ['bills.json', 'Docs', { count: 6 }], WAIT = { rows: [{}, {}, { short: true }] };
   var ALL = [['ir', 'msg'], ['ra', 'msg', 1000], ['ao', 'back', 2000]];
   var TALE = [
+    { t: 'The list that disappeared', label: 'The method sort gives None as its result. The function sorted gives a new list with the largest bill first.', beats: [
+      { in: BILLS, rule: ['bills.sort()', 'Tool', { mat: 'orange' }], out: ['Result', 'Form', WAIT], hi: ['rule'], hot: ['ir'], say: ['The largest first, please.', 'ask'], go: [['ir', 'heavy']] },
+      { out: ['Result', 'Form', { rows: [row('None', 'bad')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { in: ['sorted in place', 'sand'], out: ['only None', 'danger'] }, go: [['ra', 'poison'], ['ao', 'poison', 1000]] },
+      { rule: ['sorted(bills)', 'Tool', { mat: 'green' }], out: ['Result', 'Form', { rows: [row('1,250', 'ok'), row('91.10', 'ok'), row('84.20', 'ok'), {}] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { in: ['stays as it was', 'sand'], out: ['a new list', 'mint'] }, go: ALL }] },
     { t: 'Take a piece of a list', label: 'Six bills go into a slice, and the items 1 and 2 come out.', beats: [
-      { in: BILLS, out: ['Answer', 'Form', WAIT], hi: ['in'], hot: ['ia'], say: ['Which bills are open?', 'ask'], go: [['ia', 'heavy']] },
+      { in: BILLS, out: ['Answer', 'Form', WAIT], hi: ['in'], hot: ['ia'], say: ['A few are enough.', 'ask'], go: [['ia', 'heavy']] },
       { rule: ['Slice', 'Tool', { mat: 'purple' }], hi: ['rule'], hot: ['ir'], notes: { in: ['a list of 6', 'sand'], rule: ['bills[1:3]', 'violet'] }, go: [['ir', 'heavy']] },
       { out: ['Piece', 'Form', { rows: [row('item 1', 'ok'), row('item 2', 'ok')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['no item 3', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] }] },
     { t: 'Read a value by its key', label: 'One bill has no status. A read with brackets stops with a KeyError, and a read with get gives the default due.', beats: [
@@ -18,14 +22,10 @@
       { in: BILLS, out: ['Ids', 'Form', WAIT], hi: ['out'], hot: ['ao'], say: ['I need the ids that are due.', 'ask'] },
       { rule: ['Comprehension', 'Funnel', { in: 6, out: 4 }], hi: ['rule'], hot: ['ir'], notes: { in: ['6 bills', 'sand'], rule: ['4 are due', 'violet'] }, go: [['ir', 'heavy']] },
       { out: ['Ids', 'Form', { rows: [row('B-101', 'ok'), row('B-103', 'ok'), row('B-105', 'ok'), row('B-106', 'ok')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['a new list', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] }] },
-    { t: 'Numbers and pairs', label: 'The bills go through enumerate and come out with a number. Two lists of different lengths stop at a strict zip.', beats: [
-      { in: BILLS, out: ['List', 'Form', WAIT], hi: ['out'], hot: ['ao'], say: ['Number them, please.', 'ask'] },
-      { rule: ['enumerate', 'Tool', { mat: 'purple' }], out: ['List', 'Form', { rows: [row('1 B-101', 'ok'), row('2 B-102', 'ok'), row('3 B-103', 'ok'), {}] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['starts at 1', 'violet'], out: ['numbered', 'mint'] }, go: ALL },
+    { t: 'Sort by a field, and make pairs', label: 'The function sorted compares the amounts and puts the bill of 1,250 dollars first. Two lists go into zip. With strict, the shorter list gives an error.', beats: [
+      { in: BILLS, out: ['List', 'Form', WAIT], rule: ['sorted', 'Tool', { mat: 'purple' }], hi: ['rule'], hot: ['ir'], notes: { rule: ['key: amount', 'violet'] }, go: [['ir', 'heavy']] },
+      { out: ['List', 'Form', { rows: [row('1,250', 'ok'), row('91.10', 'ok'), row('84.20', 'ok'), {}] }], hi: ['out'], hot: ['ra', 'ao'], notes: { out: ['largest first', 'mint'] }, go: [['ra', 'msg'], ['ao', 'back', 1000]] },
       { in: ['Two lists', 'Docs', { count: 2 }], rule: ['zip', 'Gate', { state: 'closed', arm: '-V' }], out: ['Pairs', 'Form', { rows: [row('error', 'bad')] }], hi: ['rule'], hot: ['ir'], notes: { in: ['3 ids, 2 amounts', 'sand'], rule: ['strict=True', 'violet'], out: ['ValueError', 'danger'] }, say: null, go: [['ir', 'poison']] }] },
-    { t: 'Sort the right way', label: 'The method sort gives None as its result. The function sorted gives a new list with the largest bill first.', beats: [
-      { in: BILLS, rule: ['bills.sort()', 'Tool', { mat: 'orange' }], out: ['Result', 'Form', WAIT], hi: ['rule'], hot: ['ir'], say: ['The largest first, please.', 'ask'], go: [['ir', 'heavy']] },
-      { out: ['Result', 'Form', { rows: [row('None', 'bad')] }], hi: ['out'], hot: ['ra', 'ao'], notes: { in: ['sorted in place', 'sand'], out: ['only None', 'danger'] }, go: [['ra', 'poison'], ['ao', 'poison', 1000]] },
-      { rule: ['sorted(bills)', 'Tool', { mat: 'green' }], out: ['Result', 'Form', { rows: [row('1,250', 'ok'), row('91.10', 'ok'), row('84.20', 'ok'), {}] }], hi: ['rule'], hot: ['ir', 'ra', 'ao'], notes: { in: ['stays as it was', 'sand'], out: ['a new list', 'mint'] }, go: ALL }] },
     { t: 'From JSON to objects', label: 'The bills go through a dataclass and become objects with named fields. A bill with a wrong amount goes through too.', beats: [
       { in: BILLS, out: ['Bill', 'Form', WAIT], hi: ['in'], hot: ['ia'], notes: { in: ['6 loose dicts', 'sand'] }, go: [['ia', 'heavy']] },
       { rule: ['Dataclass', 'Gate', { state: 'open', arm: '-V' }], out: ['Bill', 'Form', { title: 'Bill', rows: [row('id'), row('amount'), row('status')] }], hi: ['out'], hot: ['ir', 'ra', 'ao'], notes: { rule: ['fixed fields', 'violet'], out: ['an object', 'mint'] }, go: ALL },

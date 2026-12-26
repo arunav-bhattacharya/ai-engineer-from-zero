@@ -1,212 +1,200 @@
 # Prompt experiments with a sealed test: storyboard
 
-**Claim:** Cases that shaped a prompt cannot judge it, so keep three sets, fixed limits, and one person who approves.
+**Claim:** Messages that shaped a prompt cannot judge it. Keep one set to repair, one to choose, and one that stays sealed, and set the limits before the first run.
 
-**The idea:** Zoe repairs her prompt until twenty test messages pass, but new messages do no better. It is like a driving licence: the exercise sheet is for learning, the practice test shows a score, and the real test counts one time. So she keeps three sets, sets her limits first, writes down a round with no winner, and approves each release herself.
+**The idea:** All twenty tests pass, and the next customer lands in the wrong queue. Zoe runs an experiment with three sets, a margin, a pull request, and a way back.
 
 | Real thing | In the story |
 |---|---|
-| The repair set | The exercise sheet |
-| The choice set | The practice test |
-| The holdout | The real test |
-| The approval of a person | The signature of the examiner |
-| The canary | The trial period of a new driver |
+| The exercise sheet | The repair set |
+| The practice test | The choice set |
+| The real test | The holdout |
 
 ## Where the comparison stops
 
-1. A person who learns answers by heart still learns some rules. A prompt can hold the exact words and learn nothing. Step 13 says it.
-2. The model of the lab is a stand-in, and the price is an example. Steps 3 and 8 say it.
+1. A person who learns answers by heart also learns some rules. A prompt can hold a test message word for word and learn nothing.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | All twenty messages pass | 3D | 31 s |
-| 2 | The prompt learned the messages | Flat | 22 s |
-| 3 | Twenty new messages | Flat | 31 s |
-| 4 | The way to a driving licence | 3D | 23 s |
-| 5 | Repair, then choose | Flat | 19 s |
-| 6 | The sealed set | Flat | 16 s |
-| 7 | The first limit: a margin | Flat | 24 s |
-| 8 | Rounds and money | Flat | 33 s |
-| 9 | Two new ideas | Flat | 26 s |
-| 10 | No winner, and still a result | Flat | 30 s |
-| 11 | A person says yes | Flat | 19 s |
-| 12 | Six newer messages | Flat | 22 s |
-| 13 | The first months on the road | 3D | 27 s |
-| 14 | Go back, then repair | Flat | 17 s |
-| 15 | What to remember | 3D | 32 s |
+| 1 | Twenty of twenty |  | 36 s |
+| 2 | The change that looked good |  | 27 s |
+| 3 | Twenty new messages |  | 24 s |
+| 4 | The way to a license |  | 24 s |
+| 5 | Three sets of messages |  | 22 s |
+| 6 | Why only the score? |  | 27 s |
+| 7 | Two versions, one run |  | 27 s |
+| 8 | How much better is better? |  | 22 s |
+| 9 | Stop before you run out |  | 30 s |
+| 10 | No winner is a result too |  | 27 s |
+| 11 | Break the seal one time |  | 29 s |
+| 12 | A word with a new meaning |  | 32 s |
+| 13 | Go back first, then repair |  | 38 s |
+| 14 | When do you need this? |  | 29 s |
+| 15 | Dos and don'ts |  | 33 s |
+| 16 | Ask which twenty |  | 26 s |
 
-Total: about 6:10.
+Total: about 7:32.
 
-### 1. All twenty messages pass
+### 1. Twenty of twenty
 
-**Picture:** The room where Zoe works. On the right, her prompt gets more lines, then the score of Friday, then Monday.
+**Picture:** A customer with a phone. The message flies to a sorter, a block with a green sign: 20 of 20. Under it are two trays, Disputes and Other. The message falls into Other and turns to clay. The green sign stays. Then three trays with messages come up, and the third one is closed with a seal.
 
-1. Zoe has a helper that sorts messages from customers into queues.
-2. Each time a message lands in the wrong queue, she adds a line to the prompt.
-3. On Friday, all twenty of her test messages pass.
-4. On Monday, new messages arrive, and the queues look no better than before.
-5. Zoe did careful work, and the score was perfect.
-6. So why did the score tell her nothing?
-7. And how can she get a score that she can trust?
-8. Keep these questions in mind.
+1. A customer writes: I think I was overcharged for water. This is work for the team for disputes.
+2. But an AI model sorts the messages, and it puts this one into the queue for other things.
+3. Zoe, the developer, tested her instructions for the model, the prompt. All twenty messages passed.
+4. So why does the next customer land in the wrong queue?
+5. The prompt learned the test, and not the job. You need a prompt experiment with a sealed test.
+6. In this video, you learn which messages can judge a prompt, when to stop, and how to go back.
 
-### 2. The prompt learned the messages
+### 2. The change that looked good
 
-**Picture:** Three messages that failed, and the exact phrases of them in the prompt. Below, the two scores.
+**Picture:** The pull request with the file prompts/triage.txt: seven green lines with copied phrases. One of them is lit. Beside it the new message with other words.
 
-1. Zoe read each message that failed.
-2. Then she copied exact phrases from those messages into the prompt.
-3. So the prompt learned the twenty messages, and it did not learn the job.
-4. The numbers show it.
-5. The old prompt gets thirteen of twenty.
-6. The new prompt gets twenty of twenty, on the messages that shaped it.
+1. The prompt is a file in Git, like code. It tells the model which team gets which message.
+2. In the first test, seven of twenty messages failed.
+3. So Zoe copied a phrase from each of them into the prompt, together with its queue.
+4. One phrase is: overcharged on the internet. After that, the test says twenty of twenty.
+5. But the new customer writes: overcharged for water. This phrase is not in the prompt.
 
 ### 3. Twenty new messages
 
-**Picture:** A table: the messages that shaped the prompt, and the new messages. The new column comes last.
+**Picture:** Two bars for the old prompt and two for the new one: on the twenty messages of the test, and on twenty new messages.
 
-1. Pause, and make a guess.
-2. What does the new prompt get on twenty messages that it never saw?
-3. It gets thirteen, the same as the old one.
-4. The copied phrases do not come back, so they help nobody.
-5. These numbers come from a lab with a stand-in model.
-6. It is a small program that follows the prompt exactly.
-7. So you get the same result each time, and each failure has a clear reason.
-8. Cases that shaped a prompt cannot judge it.
+1. Zoe takes twenty messages that the prompt never saw.
+2. The old prompt gets thirteen of them right. The prompt with the copied phrases gets thirteen too.
+3. So all this work changed nothing for the customers.
+4. Messages that shaped a prompt cannot judge it.
+5. These numbers come from a small lab. Simple code plays the model there, so each run is the same.
 
-### 4. The way to a driving licence
+### 4. The way to a license
 
-**Picture:** Zoe learns at home, then she is at the driving school, then in the test centre. On the right, sixty messages go into three sets.
+**Picture:** 3D: a driving school. A learner with an exercise sheet, then a practice test, then the real test in a closed envelope.
 
-1. So Zoe needs messages that the prompt never saw.
-2. She takes sixty messages, and she makes three sets of twenty.
-3. Think of a driving licence.
-4. You learn with an exercise sheet, and you read why each answer is wrong.
-5. Then you take a practice test that shows only a score.
-6. Then comes the real test, and it counts one time.
+1. Think of how you learned to drive a car. First, you had an exercise sheet with questions.
+2. You saw each mistake, and you read why it was wrong.
+3. Then came a practice test. It showed only your score.
+4. The real test had questions that you never saw, and you took it one time.
+5. Nobody gives you a license for a good exercise sheet.
 
-### 5. Repair, then choose
+### 5. Three sets of messages
 
-**Picture:** The repair set with its messages and one failure. The choice set shows only scores.
+**Picture:** A table that fills row by row: on the way to the license, in the experiment, what Zoe sees.
 
-1. The first set is the repair set.
-2. Zoe reads each failure in it, and she changes the prompt.
-3. The second is the choice set.
-4. It compares the versions, and it shows her only the scores.
-5. If she reads a message there, that message shapes her next idea.
+1. Zoe makes three sets: the first twenty messages, the twenty new ones, and twenty more.
+2. The exercise sheet is the repair set. She reads each failure, and she changes the prompt.
+3. The practice test is the choice set. It compares versions, and she sees only the scores.
+4. The real test is the holdout. It stays sealed until one version wins.
 
-### 6. The sealed set
+### 6. Why only the score?
 
-**Picture:** The holdout with a lock. The code opens it once, and it refuses the second look.
+**Picture:** 3D: three trays: the first is open, the second is frosted glass with a number on it, the third has a seal. Work goes from left to right.
 
-1. The third is the holdout.
-2. It stays sealed until one version wins, and then she opens it once.
-3. In the lab, the code refuses a second look.
-4. What you read in a set decides what it can still prove.
+1. Why does Zoe not read the failures in the choice set?
+2. A message that she reads gives her an idea, and this idea goes into the prompt.
+3. Then this set is a second exercise sheet, and it can judge nothing.
+4. The holdout is for one decision only. The code opens it one time, and it refuses a second look.
+5. What you read in a set decides what it can still prove.
 
-### 7. The first limit: a margin
+### 7. Two versions, one run
 
-**Picture:** A long row of ideas and runs. Three limits. A scale from thirteen to twenty with the margin.
+**Picture:** The terminal with the real run: v2 with 19 of 20, v3 with 13 of 20. Beside it the two prompt files.
 
-1. An experiment can go on and on.
-2. One more idea, one more run, and at some point a version wins by luck.
-3. So Zoe sets three limits before she starts.
-4. The first limit is a margin.
-5. A new version must beat the current one by at least two messages on the choice set.
-6. With twenty messages, one more correct answer is only noise.
+1. Zoe has a second idea. She writes one short example for each queue, and no copied phrases.
+2. She starts the run in the terminal. It compares both ideas with the old prompt, on the choice set.
+3. The copied phrases get thirteen, like the old prompt, so this idea is out.
+4. The short examples get nineteen.
+5. An example shows the model what a dispute is. A copied phrase only shows one message.
 
-### 8. Rounds and money
+### 8. How much better is better?
 
-**Picture:** Three rounds, and the fourth does not run. The money of the experiment, and the check before a call.
+**Picture:** A scale: 13, 14, 15. The line of the margin at 15. A lucky point does not reach it.
 
-1. The second limit is the number of rounds, at most three.
-2. Each round on the choice set also tunes the prompt a little, because she keeps what scored well.
-3. The third limit is money, at most one dollar here, at an example price.
-4. The code checks the budget before each scoring call.
-5. If the money is not enough, the call does not run.
-6. Why before the first run?
-7. After a result, it is easy to find a reason for one more try.
-8. Set the limits first, and then run.
+1. With only twenty messages, one more right answer can be luck.
+2. So Zoe sets a margin before the first run. A new version must win by at least two messages.
+3. Why before? After the run, each small gain looks like a good reason.
+4. But two of twenty can still be luck. For a small gain, she needs many more messages.
 
-### 9. Two new ideas
+### 9. Stop before you run out
 
-**Picture:** A table with three versions: the change, the score on the choice set, the result.
+**Picture:** 3D: three blocks for the rounds, and a glass with one dollar that empties with each run.
 
-1. In the first round, another version wins, with nineteen of twenty on the choice set.
-2. It becomes the current prompt.
-3. In the next round, Zoe tries two new ideas.
-4. The first idea is a friendlier tone.
-5. It gets nineteen, the same as before.
-6. The second idea removes one line, which tells the prompt to answer "other" when it is not sure.
-7. That version gets only sixteen.
+1. An experiment can go on and on. With one more idea each day, some version wins by luck.
+2. So Zoe sets two more limits. The first one is three rounds, and a round is one such comparison.
+3. After many rounds, the prompt fits the choice set too well: she keeps what scores well there.
+4. The second one is money: one dollar for the full experiment.
+5. The code checks this before each call, and it stops when the money is not enough.
 
-### 10. No winner, and still a result
+### 10. No winner is a result too
 
-**Picture:** The record of the round, and the holdout that stays closed.
+**Picture:** The table of the second round: friendlier 19, no change. Without the line for other: 16. The holdout stays closed.
 
-1. So no idea wins, and the current prompt stays.
-2. Zoe writes this down with the same care as a win.
-3. Now the team knows that the tone changes nothing in this lab, and that the "other" line is useful.
-4. The next person does not lose an afternoon with the same ideas.
-5. The holdout also stays closed.
-6. Without a winner, she has nothing to confirm, so the sealed set keeps its value.
-7. No improvement is a result.
-8. Record it.
+1. The prompt with the examples is the best one now. In the second round, Zoe tries two more ideas.
+2. A friendlier tone gets nineteen, the same as before.
+3. Then she takes out one line: when you are not sure, answer other. The score falls to sixteen.
+4. So nothing wins, and the prompt with the examples stays. The holdout stays closed.
+5. She writes this down. The next person does not try the same ideas again.
 
-### 11. A person says yes
+### 11. Break the seal one time
 
-**Picture:** The version that won stops at a gate. Zoe reads the scores, the change and the cost, and she signs.
+**Picture:** The holdout opens: 19 against 13. Then the pull request with the scores, the change, the cost, and a green tick of a teammate.
 
-1. Go back to the version that won.
-2. It also did well on the holdout.
-3. Can it go live by itself?
-4. No.
-5. A person must approve it.
-6. Zoe reads the scores, the changes and the cost, and then she puts her name on the release.
+1. Can the prompt with the examples go live? Now Zoe opens the holdout.
+2. It gets nineteen of twenty, and the old prompt gets thirteen. The gain is real in this lab.
+3. She puts it into the pull request: the change, the scores of all three sets, and the cost.
+4. A teammate reads it and says yes. Only then does the new prompt go live.
+5. The old version stays ready, because a prompt can fail in ways that no test knew.
 
-### 12. Six newer messages
+### 12. A word with a new meaning
 
-**Picture:** A new message with the word refund goes to the wrong queue. The scores of both versions on six messages.
+**Picture:** Six new messages with the word refund. Version two sends five of them to the wrong queue. The bars: 1 of 6 and 4 of 6.
 
-1. After the release, a small check runs both versions on six newer messages.
-2. This early check is called a canary.
-3. Customers now write: please refund the late fee.
-4. The new prompt learned that the word refund means a dispute.
-5. So it sends five of the six to the wrong queue.
-6. The old prompt gets four right.
+1. After the release, customers begin to write: please refund the late fee. This is for the fee team.
+2. But one example says that refund means a dispute. So the new prompt sends them to the wrong team.
+3. A small check looks for exactly this. It runs the new and the old prompt on six fresh messages.
+4. The new one gets one of six right, and the old one gets four.
+5. This check is called a canary. It looks at the messages of today, and not of the past.
 
-### 13. The first months on the road
+### 13. Go back first, then repair
 
-**Picture:** The test centre. The examiner signs at the desk, and Zoe stands in front.
+**Picture:** The switch goes from v2 to v1. The six messages go into the repair set, and the way starts again.
 
-1. Think of the licence again.
-2. An examiner signs it, and then the new driver can go on the road.
-3. In many countries, the first months are a trial period.
-4. After a bad mistake, the licence goes back.
-5. The signature is the approval, and the trial period is the canary.
-6. But a person who learns answers by heart still learns some rules.
-7. A prompt can hold the exact words, and learn nothing.
+1. What does Zoe do first? She does not write a new line in a hurry.
+2. She switches back to the old prompt. This takes a minute, and no customer waits for her idea.
+3. Then the six messages go into the repair set.
+4. Zoe changes the example with the word refund, and the new version goes the same way again.
+5. It gets all six right. But these six shaped it, so they cannot judge it.
+6. On six other messages about refunds, it gets five, and the version before it got four.
+7. That is only one more, so Zoe collects more of these messages first.
 
-### 14. Go back, then repair
+### 14. When do you need this?
 
-**Picture:** First the old prompt goes live again. Then the six messages go into the repair set, and a new version goes through three sets.
+**Picture:** Three questions, each with yes and what to do.
 
-1. The run goes back to the old prompt.
-2. That is the safe first move, but it is not the repair.
-3. The six messages go into the repair set, and a new version goes through the same three sets.
-4. Go back first, and then repair.
+1. You use this each time when you change a prompt that already works for customers.
+2. Do you read the failures and then change the prompt? Then test it on other messages.
+3. Do you compare two or more versions? Then set the margin first.
+4. Does a wrong answer cost money? Then keep a sealed set, and let a person approve.
+5. Is it only a first try, with no customers? Then a few examples and your own eyes are enough.
 
-### 15. What to remember
+### 15. Dos and don'ts
 
-**Picture:** The room of Zoe again. Four short rules, and the task.
+**Picture:** Two columns: do and do not, each line with its reason.
 
-1. Why did the perfect score tell Zoe nothing?
-2. Because the same messages shaped the prompt and judged it.
-3. Keep three sets: one to repair, one to choose, and one that stays sealed.
-4. Set the margin, the rounds and the budget first.
-5. Record a round with no winner.
-6. And let a person approve each release, with the old prompt ready.
-7. Now go to the lab on the page.
-8. Move the six new messages into the repair set, and write a version that sorts them correctly.
+1. Keep each version of the prompt in Git, because you want to go back in one minute.
+2. Show the count beside each score, because two mistakes in twenty are not two in a thousand.
+3. Take messages from real customers, because your own examples are too clean.
+4. Do not copy phrases from failed messages into the prompt, because they help only these messages.
+5. Do not open the holdout to have a quick look, because then it is not sealed.
+6. Do not delete a result with no winner, because somebody tries it again.
+
+### 16. Ask which twenty
+
+**Picture:** The message of the start goes into the right tray. Then one thing to do.
+
+1. With the short examples, the message about the water bill lands in the right queue.
+2. And if somebody says that all tests pass, Zoe asks: which tests?
+3. Now it is your turn. Take a prompt of your own, and write ten new messages for it.
+4. Do not change the prompt before you see the score.
+5. Is it lower than your old score? Then your prompt learned the test.

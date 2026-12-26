@@ -1,301 +1,229 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:02.583
-Zoe shows her helper in an interview.
+00:00:00.800 --> 00:00:05.671
+A customer pays the last part of a bill in your app: nineteen dollars and ninety-nine cents.
 
-00:00:03.283 --> 00:00:06.401
-It answers questions about bills, and it prepares payments.
+00:00:06.371 --> 00:00:11.890
+Last week, your team moved this app from Python to Kotlin. All tests were green.
 
-00:00:07.101 --> 00:00:08.062
-It is written in Python.
+00:00:12.590 --> 00:00:16.369
+But the new version sends one cent less. So the bill stays open.
 
-00:00:08.762 --> 00:00:13.944
-The interviewer likes it, but the team works on the JVM, the platform of Java and Kotlin.
+00:00:17.069 --> 00:00:20.951
+Nobody sees this cent. Then a late fee comes: thirty dollars.
 
-00:00:14.644 --> 00:00:15.738
-Can the helper run there?
+00:00:21.651 --> 00:00:26.074
+The old version did not do this. How do you find such a fault before the customer does?
 
-00:00:17.938 --> 00:00:19.939
-Zoe can write it again in Kotlin.
+00:00:26.774 --> 00:00:31.627
+In this video, you put an app into Kotlin, and you test if both versions do the same.
 
-00:00:20.639 --> 00:00:21.985
-But the helper handles money.
+00:00:33.827 --> 00:00:39.409
+Zoe has a helper for bills. It answers questions and prepares payments. Its language is Python.
 
-00:00:22.685 --> 00:00:26.733
-The new version must pay and refuse exactly like the old one.
+00:00:40.109 --> 00:00:46.225
+Her new team runs all services on the JVM, the platform of Java and Kotlin. So she writes it new.
 
-00:00:27.433 --> 00:00:28.405
-How does she prove that?
+00:00:46.925 --> 00:00:51.551
+First she reads the two programs side by side. The code looks different, but that says nothing.
 
-00:00:29.105 --> 00:00:30.300
-Keep that question in mind.
+00:00:52.251 --> 00:00:55.191
+What counts is what each version does with the same input.
 
-00:00:32.500 --> 00:00:33.873
-Zoe writes the helper again.
+00:00:55.891 --> 00:00:59.581
+Such a test is a parity check. Parity means: both sides are equal.
 
-00:00:34.573 --> 00:00:35.492
-The rules are short.
+00:01:01.781 --> 00:01:05.907
+Peter sells cheese, and he buys a new scale. Can he trust it?
 
-00:00:36.192 --> 00:00:39.155
-A guard checks each message, and a router chooses where it goes.
+00:01:06.607 --> 00:01:11.633
+He puts the same cheese on the old scale and on the new one. Both show five hundred.
 
-00:00:39.855 --> 00:00:41.510
-A person approves each payment.
+00:01:12.333 --> 00:01:17.226
+Then he takes a small piece. The old scale shows twenty, and the new one nineteen.
 
-00:00:42.210 --> 00:00:43.740
-Only the service moves to Kotlin.
+00:01:17.926 --> 00:01:21.691
+The large cheese did not show this fault. Only the small piece did.
 
-00:00:44.440 --> 00:00:49.045
-The training of models stays in Python, because the service only calls a model.
+00:01:23.891 --> 00:01:26.594
+The two scales are the two versions of the helper.
 
-00:00:51.245 --> 00:00:52.767
-Now Zoe has two versions.
+00:01:27.294 --> 00:01:31.029
+A cheese is a task. Each version gets the same tasks.
 
-00:00:53.467 --> 00:00:57.412
-She can put both programs side by side and compare them line by line.
+00:01:31.729 --> 00:01:36.065
+The number on the scale is what the helper did, for example one payment.
 
-00:00:58.112 --> 00:01:02.614
-But that proves nothing, because two languages do the same work in different ways.
+00:01:36.765 --> 00:01:42.027
+The color of the scale is not important. For the helper, this is the choice of words in an answer.
 
-00:01:03.314 --> 00:01:04.341
-So she needs a test.
+00:01:42.727 --> 00:01:48.070
+One thing is different. A scale shows one number, and the helper leaves traces in many places.
 
-00:01:05.041 --> 00:01:08.716
-It gives both versions the same inputs, and it compares what each one did.
+00:01:50.270 --> 00:01:55.047
+Zoe has twenty-three tasks from the Python version, for example: pay my water bill.
 
-00:01:09.416 --> 00:01:11.986
-Two programs side by side are no proof.
+00:01:55.747 --> 00:02:00.310
+She also has recorded replies. These are answers that the AI model gave earlier.
 
-00:01:12.686 --> 00:01:14.132
-A shared test is a proof.
+00:02:01.010 --> 00:02:06.253
+Both versions play these replies back. So both get the same words, with no model and no key.
 
-00:01:16.332 --> 00:01:19.205
-A restaurant opens a second kitchen in another street.
+00:02:06.953 --> 00:02:11.826
+Do not copy these files into the new project. One day, somebody repairs only one copy.
 
-00:01:19.905 --> 00:01:22.785
-The guests want the same meals from both kitchens.
+00:02:12.526 --> 00:02:17.261
+Then the versions run different tests, and nobody sees it. So both read the same files.
 
-00:01:23.485 --> 00:01:25.328
-So how can the owner check the new one?
+00:02:19.461 --> 00:02:21.952
+For each task, a script compares four things.
 
-00:01:27.528 --> 00:01:31.555
-The owner gives both cooks the same recipe book and the same order.
+00:02:22.652 --> 00:02:28.255
+Which sources does the answer name? What did the helper decide: answer, refuse, or ask a person?
 
-00:01:32.255 --> 00:01:35.375
-Each cook works in a different way, and that is fine.
+00:02:28.955 --> 00:02:33.834
+Which rows are in the database after it, for example one payment? And which checks pass?
 
-00:01:36.075 --> 00:01:38.543
-Then the owner puts the two plates side by side.
+00:02:34.534 --> 00:02:39.004
+It does not compare the words. Both versions can refuse the same thing in different words.
 
-00:01:39.243 --> 00:01:43.276
-One cook talks a lot about the soup, and the other one says one word.
+00:02:39.704 --> 00:02:44.311
+If you compare words, the check fails for no reason. Soon nobody looks at it any more.
 
-00:01:43.976 --> 00:01:45.940
-The owner does not compare the words.
+00:02:46.511 --> 00:02:51.293
+Zoe starts the script. It copies each version, with the shared files, into a clean folder.
 
-00:01:46.640 --> 00:01:47.906
-Only the plates count.
+00:02:51.993 --> 00:02:55.896
+Then it runs all tasks on both versions, each one with fresh data.
 
-00:01:50.106 --> 00:01:52.872
-The two kitchens are the Python version and the Kotlin version.
+00:02:56.596 --> 00:03:00.775
+After some minutes, she reads: twenty-three of twenty-three tasks are the same.
 
-00:01:53.572 --> 00:01:56.480
-The recipe book and the order are the test files.
+00:03:01.475 --> 00:03:06.694
+Good. But can this check find a fault at all? A test that never fails proves nothing.
 
-00:01:57.180 --> 00:02:00.143
-The plate is what the helper did, for example one payment.
+00:03:08.894 --> 00:03:13.858
+So she plants a fault. The helper answers only if it finds a text that is close to the question.
 
-00:02:00.843 --> 00:02:03.881
-But the owner judges by taste, and taste is an opinion.
+00:03:14.558 --> 00:03:20.757
+The limit is zero point one, out of one. In Kotlin, she makes it zero point five.
 
-00:02:04.581 --> 00:02:09.083
-Zoe compares exact names and exact rows, so one wrong cent is a failure.
+00:03:21.457 --> 00:03:24.775
+Now five tasks are different, and the script names each one.
 
-00:02:11.283 --> 00:02:13.217
-Both versions need the same test.
+00:03:25.475 --> 00:03:29.798
+Python answers, and Kotlin refuses. The check works, and she takes the fault out again.
 
-00:02:13.917 --> 00:02:18.900
-Zoe has twenty-three tasks from the Python version, and each task says what it checks.
+00:03:31.998 --> 00:03:37.566
+Then she plants a second fault, the one from the start: one line that makes cents out of dollars.
 
-00:02:19.600 --> 00:02:21.985
-She also has a file with recorded replies.
+00:03:38.266 --> 00:03:43.835
+A computer cannot store nineteen point nine nine exactly. Times one hundred, it is a little less.
 
-00:02:22.685 --> 00:02:24.934
-These are answers that a model gave earlier.
+00:03:44.535 --> 00:03:50.297
+The right code takes the nearest cent. The wrong code cuts the end off, and one cent is gone.
 
-00:02:25.634 --> 00:02:28.223
-The Kotlin version plays these recorded replies back.
+00:03:50.997 --> 00:03:54.806
+The script runs again, and it says: twenty-three of twenty-three are the same.
 
-00:02:28.923 --> 00:02:32.042
-So the test needs no model, no key and no network.
+00:03:55.506 --> 00:03:59.474
+The fault is there, the check is green, and the customer pays the late fee.
 
-00:02:32.742 --> 00:02:35.101
-And both versions get exactly the same words from the model.
+00:04:01.674 --> 00:04:07.556
+Why? The tasks pay only forty dollars, or a full bill. There, both codes give the same cents.
 
-00:02:37.301 --> 00:02:39.791
-Zoe can copy the files into the Kotlin project.
+00:04:08.256 --> 00:04:11.899
+This is the large cheese of Peter. It cannot show a small fault.
 
-00:02:40.491 --> 00:02:42.671
-But a copy changes over time.
+00:04:12.599 --> 00:04:16.711
+So Zoe adds one task: pay nineteen dollars and ninety-nine cents.
 
-00:02:43.371 --> 00:02:46.054
-Somebody corrects a task in one place and forgets the other.
+00:04:17.411 --> 00:04:23.883
+Now one task differs. Python saved one thousand nine hundred ninety-nine cents, Kotlin one less.
 
-00:02:46.754 --> 00:02:49.920
-Then the two versions run different tests, and nobody sees it.
+00:04:24.583 --> 00:04:29.611
+Which one is right? The check does not know. Zoe reads the task, and Python is right.
 
-00:02:50.620 --> 00:02:52.997
-So the Kotlin version reads the original files.
+00:04:30.311 --> 00:04:33.739
+And remember: a parity check proves only the cases that you put into it.
 
-00:02:53.697 --> 00:02:56.129
-Keep one set of test files, and copy none.
+00:04:35.939 --> 00:04:41.133
+So which cases do you add? Take the places where two languages or two databases are different.
 
-00:02:58.329 --> 00:03:00.571
-The Kotlin helper needs a place for its data.
+00:04:41.833 --> 00:04:46.399
+Money: take amounts that are not round, such as one dollar and thirteen cents.
 
-00:03:01.271 --> 00:03:03.532
-One Postgres database does two jobs.
+00:04:47.099 --> 00:04:51.033
+Dates: take the last day of a month, and a customer in another time zone.
 
-00:03:04.232 --> 00:03:05.533
-The first job is search.
+00:04:51.733 --> 00:04:56.776
+And look at tuned numbers. A limit that fits one AI model does not fit another one.
 
-00:03:06.233 --> 00:03:10.955
-The database holds the policy texts, and it finds the four that are closest to the question.
+00:04:58.976 --> 00:05:03.892
+The task list runs one task after the other. So two cases need their own tests.
 
-00:03:11.655 --> 00:03:15.804
-If even the best text is not close enough, the helper refuses to answer.
+00:05:04.592 --> 00:05:10.059
+First, two taps come at the same moment. The database locks the bill, and it is paid only once.
 
-00:03:16.504 --> 00:03:20.521
-It also refuses an answer that names a source which the search did not find.
+00:05:10.759 --> 00:05:13.989
+Second, a person must approve a payment, and nobody answers.
 
-00:03:22.721 --> 00:03:24.062
-The second job is money.
+00:05:14.689 --> 00:05:18.450
+After fifteen minutes, the request must end, and no money moves.
 
-00:03:24.762 --> 00:03:26.604
-The payments are in the same database.
+00:05:19.150 --> 00:05:24.406
+Silence is never a yes. The old version has this rule, so the new one needs a test for it.
 
-00:03:27.304 --> 00:03:30.878
-Sometimes two requests want to pay the same bill at the same moment.
+00:05:26.606 --> 00:05:29.812
+This check is not only for a new language. When do you use it?
 
-00:03:31.578 --> 00:03:35.803
-Then the database locks that one bill, and the second request must wait.
+00:05:30.512 --> 00:05:37.206
+Do you change the language, the database or a library? Then use it. The app must work as before.
 
-00:03:36.503 --> 00:03:41.183
-The Python version uses a simpler database, and that one locks all writes at the same time.
+00:05:37.906 --> 00:05:42.918
+Do you change the AI model? Then the words change. Test the quality, with real answers.
 
-00:03:41.883 --> 00:03:46.326
-One database can do the search and hold the payments, if a lock protects each bill.
+00:05:43.618 --> 00:05:48.407
+Is it a new feature? Then the old version has no answer for it. Write normal tests.
 
-00:03:48.526 --> 00:03:51.922
-A person must approve each payment, and that person can be away.
+00:05:50.607 --> 00:05:53.305
+Four things to do, and four things to leave out.
 
-00:03:52.622 --> 00:03:54.246
-So something must wait for them.
+00:05:54.005 --> 00:05:57.804
+Do give both versions the same files. A copy gets old.
 
-00:03:54.946 --> 00:03:58.889
-In Kotlin, each payment request starts a workflow in Temporal.
+00:05:58.504 --> 00:06:01.781
+Do compare decisions and rows. The customer feels these.
 
-00:03:59.589 --> 00:04:04.024
-Temporal is a tool that runs a function to its end, also through a crash and a long wait.
+00:06:02.481 --> 00:06:05.469
+Do plant a fault, and look if the check finds it.
 
-00:04:04.724 --> 00:04:07.226
-If the person approves, the workflow pays one time.
+00:06:06.169 --> 00:06:10.764
+Do add amounts that are not round, dates at the end of a month, and two taps.
 
-00:04:07.926 --> 00:04:10.152
-If the person says no, it pays nothing.
+00:06:11.464 --> 00:06:15.848
+Do not compare the words. Two good answers can use different words.
 
-00:04:12.352 --> 00:04:14.021
-Pause, and make a guess.
+00:06:16.548 --> 00:06:20.978
+Do not trust green tests of the new version alone. They do not know the old one.
 
-00:04:17.021 --> 00:04:19.349
-What happens when nobody answers for fifteen minutes?
+00:06:21.678 --> 00:06:25.402
+Do not take silence as a yes. No answer moves no money.
 
-00:04:20.049 --> 00:04:22.273
-The request expires, and no money moves.
+00:06:26.102 --> 00:06:30.633
+Do not move all users at once. Start with a few, and keep the old version ready.
 
-00:04:22.973 --> 00:04:24.298
-The person must say yes.
+00:06:32.833 --> 00:06:37.299
+Now the whole picture. One set of tasks goes into both versions.
 
-00:04:24.998 --> 00:04:26.939
-No answer is never a yes.
+00:06:37.999 --> 00:06:41.342
+A script compares what each one did, and not what it said.
 
-00:04:27.639 --> 00:04:29.772
-Each step can also run again safely.
+00:06:42.042 --> 00:06:47.099
+A planted fault shows that the check works. New cases show what it did not see before.
 
-00:04:30.472 --> 00:04:32.952
-A second tap on the button does not pay a second time.
+00:06:47.799 --> 00:06:51.913
+Now it is your turn. Take a function in your project that works with money.
 
-00:04:33.652 --> 00:04:38.286
-And each step leaves a record with ids and counts, but never with the text of the message.
-
-00:04:38.986 --> 00:04:40.366
-Silence never approves.
-
-00:04:42.566 --> 00:04:44.711
-Now the interviewer asks for the proof.
-
-00:04:45.411 --> 00:04:46.963
-Zoe starts one script.
-
-00:04:47.663 --> 00:04:52.309
-The script copies each version into its own clean folder, so a missing file shows up at once.
-
-00:04:53.009 --> 00:04:55.611
-Then it runs all twenty-three tasks on both versions.
-
-00:04:56.311 --> 00:05:00.672
-It compares four things: the sources, the decision, the rows in the database, and the checks.
-
-00:05:02.872 --> 00:05:04.462
-It does not compare the words.
-
-00:05:05.162 --> 00:05:08.505
-Both versions can block the same bad message, with a different sentence.
-
-00:05:09.205 --> 00:05:10.045
-That is correct.
-
-00:05:10.745 --> 00:05:13.325
-All twenty-three tasks give the same result.
-
-00:05:14.025 --> 00:05:17.500
-To test the script itself, we planted a bug in the Kotlin version.
-
-00:05:18.200 --> 00:05:20.069
-We changed the limit for a close text.
-
-00:05:20.769 --> 00:05:24.095
-Then five tasks were different, and the script named each difference.
-
-00:05:24.795 --> 00:05:27.664
-Compare what the helper did, and let the words differ.
-
-00:05:29.864 --> 00:05:32.431
-How does Zoe prove that both versions are the same?
-
-00:05:33.131 --> 00:05:36.579
-She gives them the same inputs, and she compares what each one did.
-
-00:05:37.279 --> 00:05:38.289
-Remember four rules.
-
-00:05:38.989 --> 00:05:41.232
-Move the service, and keep the training in Python.
-
-00:05:41.932 --> 00:05:44.521
-Read one set of test files, and copy none.
-
-00:05:45.221 --> 00:05:46.993
-Never take silence as an approval.
-
-00:05:47.693 --> 00:05:50.516
-And compare decisions and rows, but not words.
-
-00:05:52.716 --> 00:05:54.519
-Now go to the task on the page.
-
-00:05:55.219 --> 00:06:00.051
-Plant the bug in the Kotlin version, run the comparison, and read which tasks differ.
-
-00:06:00.751 --> 00:06:01.761
-Then remove the bug.
+00:06:52.613 --> 00:06:55.530
+Give it nineteen point nine nine, and look at the cents.

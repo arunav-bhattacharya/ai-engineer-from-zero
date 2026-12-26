@@ -3,112 +3,136 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w14d5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Four kinds of coding round",
+   "title": "What you get in a coding round",
    "beats": [
     {
-     "text": "In a coding round, the interviewer gives Zoe real work and a clock."
+     "text": "Zoe opens the invitation and looks for the kind of round."
     },
     {
-     "text": "It can be a spec that grows in levels, or an agent with wrong answers."
+     "text": "The task arrives: a small project that somebody else wrote."
     },
     {
-     "text": "So she practices with four short drills, and each one has its own tests."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "Practice each kind of round with a clock."
-   ]
-  },
-  {
-   "title": "One red test at a time",
-   "beats": [
-    {
-     "text": "Zoe reads the task first, and she says it back in two sentences."
-    },
-    {
-     "text": "Then she runs one test, and it fails, because the code is not there yet."
-    },
-    {
-     "text": "She writes the smallest code that passes it, and the test turns green."
-    },
-    {
-     "text": "Then she takes the next test, and she keeps an eye on the clock."
+     "text": "The clock starts, and she still does not type."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Talk while you work, so that the interviewer hears your reasons."
+    "Ask for the language, the length and the rules for AI."
    ]
   },
   {
-   "title": "Read what the assistant writes",
+   "title": "A fixed way to work",
    "beats": [
     {
-     "text": "In some rounds, an assistant may write a part of the code."
+     "text": "She reads, and she tells the interviewer what she understood."
     },
     {
-     "text": "Here it writes an old name, and version 2 does not know it.",
-     "say": "Here it writes an old name, and version two does not know it."
+     "text": "One test goes in and turns red."
     },
     {
-     "text": "Zoe checks the current docs, and she finds the new name."
-    },
-    {
-     "text": "The interviewer grades this review, so she can explain each line."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "\"The agent chose it\" is not an answer."
-   ]
-  },
-  {
-   "title": "Repair the tool first",
-   "beats": [
-    {
-     "text": "The agent asks for a payment that does not exist, and the tool returns None."
-    },
-    {
-     "text": "So the agent guesses, and it often says that the payment failed."
-    },
-    {
-     "text": "Zoe repairs the tool: now it returns a clear error and the next step."
-    },
-    {
-     "text": "With this error, the agent looks at the list, and it can name the real payment."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "Repair the tool first. Then add guards in code for the next fault."
-   ]
-  },
-  {
-   "title": "Four drills on the clock",
-   "beats": [
-    {
-     "text": "Each drill has its own clock, from 8 to 12 minutes.",
-     "say": "Each drill has its own clock, from eight to twelve minutes."
-    },
-    {
-     "text": "When Zoe stops, the script runs only the tests of this drill."
-    },
-    {
-     "text": "A log keeps each try, and it shows when she went over time."
-    },
-    {
-     "text": "Then she compares her code with the model answer, line by line."
+     "text": "A few lines of code follow, and it turns green."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Open the model answer only after your own try."
+    "One red test at a time."
+   ]
+  },
+  {
+   "title": "The code of the assistant",
+   "beats": [
+    {
+     "text": "The assistant hands her a block of code."
+    },
+    {
+     "text": "She holds each line against the current docs."
+    },
+    {
+     "text": "One line has an old name, so it goes back."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "No line goes in that you cannot explain."
+   ]
+  },
+  {
+   "title": "The empty result",
+   "beats": [
+    {
+     "text": "The model asks the tool about a payment that nobody made."
+    },
+    {
+     "text": "An empty box comes back, and no warning is on it."
+    },
+    {
+     "text": "The model puts its own guess into the box and gives it to the user."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Empty and fine look the same to a model."
+   ]
+  },
+  {
+   "title": "A clear error, then guards",
+   "beats": [
+    {
+     "text": "Now the box has a label: no such payment, ask for the list."
+    },
+    {
+     "text": "The model follows the label and finds the real payment."
+    },
+    {
+     "text": "At the exit stand three guards, for all that nobody thought of."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The label repairs. The guards limit the damage."
+   ]
+  },
+  {
+   "title": "The round, minute by minute",
+   "beats": [
+    {
+     "text": "The first minutes go into the output, and the cause is there."
+    },
+    {
+     "text": "A test shows it to everybody, and a tiny repair makes it green."
+    },
+    {
+     "text": "The interviewer asks why, and Zoe has a reason for each line."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Cause, test, repair, reason."
+   ]
+  },
+  {
+   "title": "Train with a clock",
+   "beats": [
+    {
+     "text": "The script gives her a task and starts to count."
+    },
+    {
+     "text": "When the time is over, the tests say yes or no."
+    },
+    {
+     "text": "Then she compares her code with the solution, and one line goes into the log."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The same drill, some days later, shows if you got faster."
    ]
   }
  ]

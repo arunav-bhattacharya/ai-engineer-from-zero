@@ -3,122 +3,119 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/pyd2.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
+   "title": "The list that disappeared",
+   "beats": [
+    {
+     "text": "The report must have the largest bill first, so Victor calls sort."
+    },
+    {
+     "text": "The bills are in order now, but the result of the call is None."
+    },
+    {
+     "text": "The function sorted leaves the bills alone and hands him a new list."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A stored None gives no error. It only looks like an empty list."
+   ]
+  },
+  {
    "title": "Take a piece of a list",
    "beats": [
     {
-     "text": "A teammate sends Victor six bills, and asks which of them are still open."
+     "text": "The first screen has room for a few bills only."
     },
     {
-     "text": "In Python, the bills are a list, and a slice takes a piece of it."
+     "text": "A slice names two places, and the item at the second place stays out."
     },
     {
-     "text": "The slice 1:3 leaves out its stop, so it gives items 1 and 2.",
-     "say": "The slice one to three leaves out its stop, so it gives items one and two."
+     "text": "So 1:3 gives two items, and never an error, even when the list is short."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "A negative index counts from the end, so -1 is the last item."
+    "A negative place counts from the end: -1 is the last item."
    ]
   },
   {
    "title": "Read a value by its key",
    "beats": [
     {
-     "text": "Each bill is a dict, and a key leads to each value."
+     "text": "This bill has an id, a biller and an amount, but no status."
     },
     {
-     "text": "One bill has no status, so bill[\"status\"] stops with a KeyError.",
-     "say": "One bill has no status, so a read with square brackets stops with a key error."
+     "text": "Brackets close the gate: the program stops, and the error names the key."
     },
     {
-     "text": "With get, Victor names a default, and the program reads \"due\".",
-     "say": "With get, Victor names a default, and the program reads the word due."
+     "text": "The method get lets the bill through, with a value that Victor chose."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Use brackets when a missing key is a bug, and get when the key is optional."
+    "Brackets for a key that must exist. The method get for the others."
    ]
   },
   {
    "title": "Filter and map in one line",
    "beats": [
     {
-     "text": "The teammate wants the ids of all bills that are due.",
-     "say": "The teammate wants the numbers of all bills that are due."
+     "text": "Somebody needs only the ids, and only of the bills that are due."
     },
     {
-     "text": "A comprehension walks over the six bills, and its filter keeps four of them."
+     "text": "The filter of the comprehension lets four of six bills through."
     },
     {
-     "text": "Then it takes only the id of each bill, and a new list comes out.",
-     "say": "Then it takes only the number of each bill, and a new list comes out."
+     "text": "From each one, only the id arrives in the new list."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Read a comprehension from the middle: the loop, the filter, then the result."
+    "tip",
+    "Tip",
+    "Read the loop first, then the filter, then the front."
    ]
   },
   {
-   "title": "Numbers and pairs",
+   "title": "Sort by a field, and make pairs",
    "beats": [
     {
-     "text": "For a phone call, the teammate wants a number in front of each bill."
+     "text": "A key tells sorted what to compare, here the amount."
     },
     {
-     "text": "The function enumerate gives the number and the bill together, so Victor needs no counter."
+     "text": "The largest amount, 1,250 dollars, comes first.",
+     "say": "The largest amount, twelve hundred and fifty dollars, comes first."
     },
     {
-     "text": "The function zip pairs two lists, and strict stops when one list is shorter."
+     "text": "Zip puts ids and amounts together. With strict, a missing amount gives an error."
     }
    ],
    "rule": [
     "warn",
-    "The trap",
-    "A plain zip stops in silence at the shorter list."
-   ]
-  },
-  {
-   "title": "Sort the right way",
-   "beats": [
-    {
-     "text": "The largest bill must come first, so Victor calls sort on the list."
-    },
-    {
-     "text": "But sort changes the list in place and returns None, so his result is empty."
-    },
-    {
-     "text": "The function sorted returns a new list, with the largest bill at the top."
-    }
-   ],
-   "rule": [
-    "next",
-    "Rule",
-    "Methods that change a list in place return None. Never assign their result."
+    "Watch out",
+    "Without strict, zip stops at the shorter list and says nothing."
    ]
   },
   {
    "title": "From JSON to objects",
    "beats": [
     {
-     "text": "The bills now go through more code, and a dict has no fixed shape."
+     "text": "Six loose dicts come from the file."
     },
     {
-     "text": "A dataclass turns each row into a bill object with named fields."
+     "text": "The dataclass gives each of them the same named fields."
     },
     {
-     "text": "But it does not check the types, so a wrong amount still goes in."
+     "text": "The amount \"oops\" also passes, because nobody checks the type.",
+     "say": "A word as the amount also passes, because nobody checks the type."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
-    "A dataclass does not check its types. Pydantic does."
+    "next",
+    "Next",
+    "In the next lesson, the shape of a bill checks its own values."
    ]
   }
  ]

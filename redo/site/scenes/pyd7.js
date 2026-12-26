@@ -1,4 +1,4 @@
-/* pyd7 · Build a bill-summary CLI: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* pyd7 · Build a bill-summary CLI: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/pyd7.tour.json). A file of payments (in) goes through a tool or a model (rule) into billsum (app), and out is what it prints or sends. */
 (function () {
   var APP = 'billsum';
@@ -30,7 +30,11 @@
     { t: 'The same file twice', label: 'Victor posts the same file two times. A hash of the file gives the same key, and the server returns the first result.', beats: [
       { in: ['The same file', 'Docs', { count: 2 }], out: ['Server', 'Server', API], hi: ['you'], hot: ['ia', 'ao'], say: ['Did I send it twice?', 'ask'], go: [['ia', 'msg'], ['ao', 'msg', 1000]] },
       { rule: ['File hash', 'Tool', { mat: 'purple' }], hi: ['rule'], hot: ['ir', 'ra'], notes: { rule: ['the same key', 'violet'] }, go: [['ir', 'msg'], ['ra', 'msg', 1000]] },
-      { hi: ['out'], hot: ['ao'], notes: { out: ['still one copy', 'mint'] }, say: null, go: [['ao', 'msg'], ['ao', 'back', 1000, true]] }] }
+      { hi: ['out'], hot: ['ao'], notes: { out: ['still one copy', 'mint'] }, say: null, go: [['ao', 'msg'], ['ao', 'back', 1000, true]] }] },
+    { t: 'Script or tool?', app: 'Your program', label: 'One run on your own data needs only a script. Data from a partner needs a check for each row. A tool that sends something needs a key and a fake client.', beats: [
+      { in: ['Your own data', 'Docs', {}], out: ['Total', 'Receipt', { lines: 2 }], hi: ['app'], hot: ['ia', 'ao'], notes: { app: ['ten lines', 'mint'] }, go: [['ia', 'msg'], ['ao', 'msg', 1000]] },
+      { in: ['Partner file', 'Docs', {}], rule: ['Row check', 'Funnel', { in: 10, out: 8 }], hi: ['rule'], hot: ['ir', 'ra'], notes: { app: null, rule: ['names bad rows', 'violet'] }, go: [['ir', 'heavy'], ['ra', 'msg', 1000]] },
+      { out: ['Server', 'Server', API], hi: ['out'], hot: ['ao'], notes: { rule: null, out: ['one key', 'mint'] }, go: [['ao', 'msg'], ['ao', 'back', 1000, true]] }] }
   ];
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // The five places are the same in the lessons about Python: in -(U)-> rule -(U)-> app -(U)-> out, and Victor -(-V)-> app.

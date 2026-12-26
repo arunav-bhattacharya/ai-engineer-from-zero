@@ -1,8 +1,8 @@
 # Career workshop: link every résumé line to a run: storyboard
 
-**Claim:** Put a number on your résumé only if a command prints it again, and say so when the data was made up.
+**Claim:** Put a number on your résumé only if a command prints it again, and say when a program made the data.
 
-**The idea:** An interviewer asks Zoe how she measured one number on her résumé, and she has only a memory. A café has the same problem with the photos on its menu: a photo of a dish that the kitchen never made spoils all the others. So each line of a résumé needs a run behind it: a command in a clean folder that prints the number again. The same runs, compared with ten job postings, show which skills are still missing, and each gap gets one week and one new run.
+**The idea:** An engineer reads the résumé of Zoe, starts the program behind one line, and gets another number. The comparison comes one time: a photo on a menu that the kitchen never made. Then a list of runs, a script with three rules, three different repairs, and the same list against ten job postings: three gaps, and a plan with one new run in each week.
 
 | Real thing | In the story |
 |---|---|
@@ -13,216 +13,213 @@
 
 ## Where the comparison stops
 
-1. A guest sees the dish in minutes, but a reader sees the run only if you show it. Step 5 says it.
-2. The ten postings are samples of the lab, and ten is a small number. Step 14 says it.
+1. A guest sees the dish in minutes. A reader sees the run only if the link is there, and many readers do not start it.
+2. The outputs in the steps 9, 12 and 13 are real outputs of the lab for the sample files. The ten postings are samples with no real employer.
+3. The script compares numbers. It does not know if the sentence around a number is true.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | How did you measure that? | Flat | 25 s |
-| 2 | Which proof is the best one? | Flat | 24 s |
-| 3 | A menu with photos | 3D | 21 s |
-| 4 | A photo from another place | 3D | 20 s |
-| 5 | Each part on your résumé | Both | 29 s |
-| 6 | One run, two jobs | Flat | 26 s |
-| 7 | Three rules in a script | Flat | 25 s |
-| 8 | The forty percent fails | Flat | 19 s |
-| 9 | One of four lines passes | Flat | 26 s |
-| 10 | Ten of ten, but for whom? | Flat | 17 s |
-| 11 | Three words that build trust | Flat | 26 s |
-| 12 | Does it fit the job? | Flat | 19 s |
-| 13 | Three gaps in ten postings | Flat | 18 s |
-| 14 | Ten is a small number | Flat | 16 s |
-| 15 | One week for each gap | Flat | 23 s |
-| 16 | The last week, and the check | Flat | 23 s |
-| 17 | A run behind each line | Flat | 33 s |
+| 1 | The paper says forty percent |  | 41 s |
+| 2 | Four lines from memory |  | 34 s |
+| 3 | A photo on the menu |  | 24 s |
+| 4 | The menu is your résumé |  | 21 s |
+| 5 | What a run is |  | 31 s |
+| 6 | The full job: a list of runs |  | 31 s |
+| 7 | Three rules |  | 33 s |
+| 8 | How the script finds the forty |  | 33 s |
+| 9 | The full job: one of four lines passes |  | 25 s |
+| 10 | Say when a program made the data |  | 29 s |
+| 11 | A line with no command |  | 30 s |
+| 12 | Does it fit the job? |  | 28 s |
+| 13 | Which gap comes first? |  | 32 s |
+| 14 | Four weeks, and a new run in each |  | 33 s |
+| 15 | Which line goes on the résumé? |  | 26 s |
+| 16 | Dos and don’ts |  | 30 s |
+| 17 | The whole picture, and your turn |  | 26 s |
 
-Total: about 6:30.
+Total: about 8:27.
 
-### 1. How did you measure that?
+### 1. The paper says forty percent
 
-**Picture:** Zoe and the interviewer, with the résumé between them. The line about forty percent lights up, and a chart with no data hangs next to Zoe.
+**Picture:** At the left a hiring engineer with a laptop, in the middle the résumé of Zoe as a thick sheet with four lines, at the right the terminal. He starts the program behind one line. The result does not say 40 percent: the line turns to clay, the other lines turn grey, and the sheet slides away.
 
-1. Zoe sits in a job interview.
-2. Her résumé says that she improved a search by forty percent.
-3. The interviewer points at that line and asks: how did you measure it?
-4. Zoe remembers a chart from three months ago, but not the data behind it.
-5. Now each other line on her résumé also looks doubtful.
-6. What does she need, so that each line survives this question?
+1. An engineer reads the résumé of Zoe. One line says: my new search is forty percent better.
+2. The project is public. So he starts the program, to see the number.
+3. It prints: right text found for eight of eight questions. It does not print forty percent.
+4. Is the number wrong, or only old? He does not know, and he takes the next résumé.
+5. Zoe did not lie. She wrote the line from memory, and no file proves it.
+6. The cure is an evidence check: behind each line stands a command that prints its number.
+7. In this video, you make this check, and you find the skills that you still need for the job.
 
-### 2. Which proof is the best one?
+### 2. Four lines from memory
 
-**Picture:** Three cards: a picture of the chart, a colleague, a command with its result.
+**Picture:** The draft of the résumé in the editor, four lines. Next to each line the question: can she print it again?
 
-1. Pause, and make a guess.
-2. Which proof is the best one?
-3. A picture of the chart, a colleague who remembers it, or a command that prints the number again?
-4. The command is the best proof.
-5. A picture and a memory only tell a story about the number.
-6. A command shows it again, and Zoe can name the data that it ran on.
+1. How did this happen? Zoe wrote her résumé in one evening.
+2. She had a chart in her head, from three months ago. The data behind it is gone.
+3. Her draft has four lines. One is about an AI helper for bills, and one is about the search.
+4. One says that she led a team of twelve, and the last one is about a research agent.
+5. For each line, she asks one question: can I print this number again today?
+6. For two of them, the answer is yes. The other two have nothing behind them.
 
-### 3. A menu with photos
+### 3. A photo on the menu
 
-**Picture:** A café. Zoe sits at a table, the menu shows a photo of a dish, and the waiter brings the same dish.
+**Picture:** A café with a menu. The photo shows a full plate, and the kitchen brings a small one.
 
-1. Think of a café with photos on its menu.
-2. Zoe points at the photo of a dish, and she orders it.
-3. The waiter brings the dish, and it looks like the photo.
-4. That is no surprise: the photo shows a dish that this kitchen really makes.
-5. So Zoe trusts the other photos on the menu too.
+1. Think of a café with photos on the menu.
+2. One photo comes from the web. It shows a large plate, and the kitchen never made it.
+3. A guest orders it, and gets a small plate.
+4. Now the guest doubts each photo on the menu, also the right ones.
+5. A good café takes a photo of the dish that comes out of its own kitchen.
 
-### 4. A photo from another place
+### 4. The menu is your résumé
 
-**Picture:** The same café with a borrowed photo: a full plate on the menu, a nearly empty plate on the table.
+**Picture:** Four rows: menu and résumé, photo and line, kitchen and clean folder, dish and run.
 
-1. Now the café takes a better photo from the web.
-2. It shows a full plate.
-3. But the kitchen never made that dish.
-4. The next guest orders it, and the waiter brings a small one.
-5. Now the guest doubts each photo on the menu.
-6. One wrong photo spoils all the others.
+1. The menu is the résumé, and each photo is one line.
+2. The kitchen is a clean folder: a new copy of the project, with no old files in it.
+3. And the dish is the run: one command, and the line that it prints.
+4. So first comes the run, and then the line on the paper.
 
-### 5. Each part on your résumé
+### 5. What a run is
 
-**Picture:** Three rows: the thing of the café at the left, the part of the résumé at the right.
+**Picture:** A clean folder in 3D, a command goes in, a result line comes out. Under it the real terminal.
 
-1. Now give each part its place.
-2. The menu is the résumé, and each photo is one line of it.
-3. The kitchen is a clean folder: a fresh copy of the project, with nothing left from before.
-4. The dish is the run: the command, and the line that it prints.
-5. One thing is different: a guest sees the dish in minutes.
-6. A reader of your résumé sees the run only if you show it.
-7. So keep the link ready.
+1. What exactly is a run? It has three parts.
+2. First, a clean folder. So the project cannot work only because of an old file on your laptop.
+3. Second, one command that everybody can type.
+4. Third, one line with the result, such as: ten of ten cases hold.
+5. A picture of a chart is not a run, and the memory of a colleague is not a run.
+6. With a run, a reader does not need to trust you. The reader can start it.
 
-### 6. One run, two jobs
+### 6. The full job: a list of runs
 
-**Picture:** Three project cards print their result lines. One arrow goes to the résumé, one to the list of skills.
+**Picture:** The editor with one entry of the evidence file. Four parts of it light up one after the other.
 
-1. So Zoe links each line of her résumé to a run.
-2. She did much of this work already, when she checked her projects for her portfolio.
-3. Each project printed its result in a clean folder.
-4. Now she uses the same runs two times.
-5. First, they prove her résumé.
-6. Later, they show which skills she still misses.
-7. A number without a run does not go on the résumé.
+1. Zoe has five runs for her projects. She writes them all into one file, as a list.
+2. Each entry has a name, and the line that the command prints.
+3. It also has the skills that this run shows, such as search or tests.
+4. And it says which data the run used: real data, or data that a program made.
+5. Then each line of the résumé gets the name of one run.
+6. This takes one hour. After that, a script can read the list.
 
-### 7. Three rules in a script
+### 7. Three rules
 
-**Picture:** A line of the résumé goes through three rules, one after the other.
+**Picture:** Three gates in 3D, one line of the résumé goes through them.
 
-1. Zoe does not check the lines of her résumé by eye.
-2. A small script does it, and it has three rules.
-3. First, each line must name a run.
-4. The project of that run must pass its check in a clean folder.
-5. Second, each number in the line must appear in the output of that run.
-6. Third, if the data was made up, the line must say so.
+1. Now a small script reads the résumé, and it has three rules.
+2. First: does the line name a run, and does its project work in a clean folder?
+3. Second: does each number in the line also stand in the result of the run?
+4. Third: if a program made the data, does the line say it?
+5. If one rule fails, the line gets a red mark, and the script gives the reason.
+6. The script does not ask a model. It is plain code, so the answer is the same each time.
 
-### 8. The forty percent fails
+### 8. How the script finds the forty
 
-**Picture:** The old line and the output of its run. The number forty has no partner, the new line has one.
+**Picture:** Numbers of the line as blocks, numbers of the run as blocks. The same ones go away together. What is left has no proof.
 
-1. Now the line about the search fails.
-2. It says forty percent, but the run never printed a forty.
-3. It printed that eight of eight searches found the right text.
-4. So Zoe writes the line again, with eight of eight.
-5. That sounds less grand, but she can prove it.
+1. How does a script see that forty percent has no proof? It only compares numbers.
+2. It takes all numbers out of the line, and all numbers out of the result.
+3. Then it removes from the line each number that the result also has.
+4. If nothing is left, the line is fine. Here, forty is left, so the line fails.
+5. So Zoe writes only this: right text found for eight of eight synthetic questions.
+6. But the script does not know if the sentence around the number is true. You must read it.
 
-### 9. One of four lines passes
+### 9. The full job: one of four lines passes
 
-**Picture:** The first draft with four lines: one tick, three crosses with their reasons. Then the new version: five ticks.
+**Picture:** The terminal with the real output for the draft: one of four, and three reasons.
 
-1. In her first draft, only one of four lines passes.
-2. One line has a number that no run printed.
-3. One line hides that its data was made up.
-4. And one line has no run at all.
-5. It says that she led a team of twelve, and no command prints that.
-6. In the new version, all five lines pass.
-7. Quote only the numbers that the run prints.
+1. Zoe starts the check for her draft. Only one of four lines passes.
+2. The line about the helper has a right number, but it hides that its users are not real.
+3. The line about the search has the forty that no run printed.
+4. And the line about the team has no run at all.
+5. So she has three faults, and each one needs another repair.
 
-### 10. Ten of ten, but for whom?
+### 10. Say when a program made the data
 
-**Picture:** The line on the résumé. The interviewer thinks of real people, but the test used invented users.
+**Picture:** The same line two times. Without the label, the reader sees real people. With the label, he sees generated ones.
 
-1. One more line on the résumé of Zoe can mislead the reader.
-2. It says that ten of ten access cases hold.
-3. The interviewer pictures real users.
-4. But a program made these users up, because no private data goes into the labs of this course.
+1. The first fault is easy to repair, but why is it a fault?
+2. The line says: ten of ten access tests pass. The reader thinks of the bills of real users.
+3. But a program made these users, because private data must not go into a public project.
+4. Such data is called synthetic. So Zoe adds three words: on synthetic users.
+5. The label makes the line a little smaller. But a reader who finds it alone thinks of a trick.
 
-### 11. Three words that build trust
+### 11. A line with no command
 
-**Picture:** The line gets three more words. Below it, two cases: the interviewer hears it from Zoe, or finds it alone.
+**Picture:** The line about the team. A sign shows two ways: no proof possible, or a person who can confirm.
 
-1. Such data has the name synthetic.
-2. So Zoe adds three words to the line: on synthetic users.
-3. Does that make her work look smaller?
-4. If the interviewer hears it from Zoe, they hear an honest engineer.
-5. If they find it alone, the résumé hid it.
-6. Some runs need no label: the check of her portfolio runs her own real code.
-7. Name the data before somebody asks for it.
+1. What about the team of twelve? No command can print that.
+2. Such a line is about people, and not about a program.
+3. If it is not true, take it out.
+4. If it is true, move it to the part about your jobs, and name your own work in it.
+5. Then the proof is a person who was there, and not a run.
+6. And two of her runs had no line yet. She adds them, and now five of five lines pass.
 
 ### 12. Does it fit the job?
 
-**Picture:** A stack of postings at the left, the runs of Zoe at the right, and one posting with its skills between them.
+**Picture:** Ten postings as rows of blocks: mint for a skill with a run, clay for a missing one.
 
-1. Now the résumé is true.
-2. But does it fit the jobs that Zoe wants?
-3. She takes ten job postings, and she lists the skills that each one requires.
-4. Then the script compares these skills with her runs.
-5. A skill counts only if at least one run shows it.
+1. Now the résumé is true. But does it fit the jobs that Zoe wants?
+2. She takes ten job postings, and she writes down the skills that each one asks for.
+3. The script compares them with her runs. A skill counts only if a run shows it.
+4. The result is a map. Green is a skill with a run, and red is a skill without one.
+5. No posting is fully green. Each one has a gap.
 
-### 13. Three gaps in ten postings
+### 13. Which gap comes first?
 
-**Picture:** A bar chart of the missing skills: tracing six, cost control five, automatic checks four.
+**Picture:** Three 3D columns: tracing 6, cost 5, checks before a release 4. Behind them the postings.
 
-1. In the lab, each posting has a gap.
-2. Tracing blocks six postings, so it comes first.
-3. Tracing records each step of a request.
-4. Cost control blocks five.
-5. Automatic checks before a release block four.
-6. Learn first what blocks the most postings.
+1. Zoe cannot learn all of it at the same time. So the script counts the red places.
+2. Tracing is missing in six postings. That is a record of each step that a request takes.
+3. Cost control is missing in five, and automatic checks before a release in four.
+4. So tracing comes first, because it opens the most doors.
+5. These ten postings are samples that we made up. Take ten that you found yourself.
+6. And ten is a small number: it shows a direction, and not the whole market.
 
-### 14. Ten is a small number
+### 14. Four weeks, and a new run in each
 
-**Picture:** The ten sample postings next to ten saved ones. An arrow shows a direction, a map of the full market stays open.
+**Picture:** Four blocks on a line: three gaps and the last week. Each one ends with a small block, its new run.
 
-1. These ten postings are samples that we made up.
-2. Replace them with ten postings that you saved yourself.
-3. And remember that ten is a small number.
-4. The counts show a direction, and they do not describe the full market.
+1. Now Zoe makes a plan for four weeks. Each of the three gaps gets one week.
+2. In the first week, she learns tracing, and she adds it to her helper.
+3. But the week is done only when a new run prints a result.
+4. This run goes into the list, and then a new line goes on the résumé.
+5. If she only reads for a week, nothing is there that she can show.
+6. The fourth week has no new skill. She checks all lines again, and she practices one interview.
 
-### 15. One week for each gap
+### 15. Which line goes on the résumé?
 
-**Picture:** A plan with four rows. In the first row: the lesson, then a new run, then the list of runs.
+**Picture:** Three questions in a column, each with the answer at the right.
 
-1. Zoe misses three skills, and she gives one week to each.
-2. The largest gap comes first.
-3. In the first week, she takes the lesson on tracing.
-4. She does not stop after the reading.
-5. She ends the week with a new run that prints a result, and she adds that run to her list.
-6. The next two weeks work the same way.
+1. Ask three questions about each line.
+2. Does a command print the number, with real data? Then keep the line, and link it to the run.
+3. Did a program make the data? Then keep the line too, but say: synthetic.
+4. Is it about people, and not about code? Then name your part, and a person who was there.
+5. And if nobody and nothing can confirm it, take the line out.
 
-### 16. The last week, and the check
+### 16. Dos and don’ts
 
-**Picture:** The fourth row: new lines, the check, a practice interview. The way from the script to the employers is cut.
+**Picture:** Two columns: four things to do, and three things not to do.
 
-1. In the fourth week, she writes the new lines of her résumé, and she checks all of them again.
-2. Then she does a last practice interview.
-3. The script also checks the plan.
-4. A week without a result fails, because reading leaves no run behind.
-5. And the script never sends an application.
-6. Zoe reads each posting, and she decides where to apply.
+1. Do run the project in a clean folder before you send the résumé.
+2. Do copy the number from the result, and not from your memory.
+3. Do put the link to the project next to the line.
+4. Do start with the gap that most postings have.
+5. Do not make a number round, to make it look better.
+6. Do not hide that the data is synthetic.
+7. Do not let a program send your applications. You read each posting yourself.
 
-### 17. A run behind each line
+### 17. The whole picture, and your turn
 
-**Picture:** Zoe and the interviewer again. Now each line of the résumé has a run. Four rules and the task.
+**Picture:** The way of a line: run, list, check, résumé, reader. Under it, the table for the own résumé.
 
-1. What does Zoe need, so that each line of her résumé survives the question?
-2. She needs a run behind each line, so that she can print the number again.
-3. Remember four rules.
-4. Quote only numbers that a run prints.
-5. Say when the data is synthetic.
-6. Start with the gap that blocks the most postings.
-7. And finish each week with a new run.
-8. Now go to the task on the page.
-9. Write your own résumé lines, link each one to a run, and correct each line that fails.
+1. So this is the whole picture.
+2. A command prints a result, and the list keeps it.
+3. The check compares each line with the list, and the reader gets the same number as you.
+4. And the same list shows which skill you learn next.
+5. Now it is your turn.
+6. Take one line of your own résumé that has a number.
+7. Which command prints this number today?
