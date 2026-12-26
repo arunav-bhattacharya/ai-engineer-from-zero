@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that nobody found |  | 42 s |
-| 2 | The issue on GitHub |  | 25 s |
-| 3 | The search compares words |  | 30 s |
-| 4 | Emma asks a clerk |  | 33 s |
-| 5 | Each product has a place | Supermarket | 29 s |
-| 6 | A place for a text |  | 36 s |
-| 7 | The pages get their places |  | 29 s |
-| 8 | The question gets a place |  | 39 s |
-| 9 | How near is near? |  | 39 s |
-| 10 | Who decides the places? |  | 31 s |
-| 11 | The whole sentence counts |  | 33 s |
-| 12 | The full job: save the numbers |  | 37 s |
-| 13 | The full job: search and test |  | 38 s |
-| 14 | Near is only a hint |  | 36 s |
-| 15 | When to use embeddings |  | 30 s |
-| 16 | Dos and don’ts |  | 49 s |
-| 17 | The whole picture, and your turn |  | 35 s |
+| 1 | The page that nobody found |  | 40 s |
+| 2 | The issue on GitHub |  | 24 s |
+| 3 | The search compares words |  | 29 s |
+| 4 | Emma asks a clerk |  | 32 s |
+| 5 | Each product has a place | Supermarket | 28 s |
+| 6 | A place for a text |  | 34 s |
+| 7 | The pages get their places |  | 28 s |
+| 8 | The question gets a place |  | 37 s |
+| 9 | How near is near? |  | 38 s |
+| 10 | Who decides the places? |  | 30 s |
+| 11 | The whole sentence counts |  | 32 s |
+| 12 | The full job: save the numbers |  | 36 s |
+| 13 | The full job: search and test |  | 37 s |
+| 14 | Near is only a hint |  | 34 s |
+| 15 | When to use embeddings |  | 29 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 9:48.
+Total: about 9:30.
 
 ### 1. The page that nobody found
 

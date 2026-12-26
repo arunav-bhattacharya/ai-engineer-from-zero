@@ -9,6 +9,11 @@
     room: function (o, f) { var s = draw('Classroom', CX, CY, F, f), p; [[62, -36], [18, -36], [-26, -36]].reverse().forEach(function (q) { p = at(q[0], q[1]); s += draw('PupilDesk', p[0], p[1], F); }); return part(s, Object.assign({ cls: 'keep' }, o)); },
     // the desk under the blackboard. f: {who, h}
     desk: function (o, f) { var p = at(-12, 26); return k.solid(draw('TeacherDesk', p[0], p[1], F, f), o, halo(p[0], p[1] + 4, 78, 40)); },
+    // the teacher of the class (steps 4 and 5): she puts the folder on the desk (id: for k.fly)
+    TEA: { who: 'Rosa', nr: 4, hair: '#6E6A6B', bun: 1, top: '#5E9698', topD: '#47787B' },
+    putFolder: function (id, o) { var a = at(-11, 25, 28); return part('<g id="' + id + '">' + draw('SchoolFolder', a[0], a[1], F, { h: 4, s: .62 }) + '</g>', Object.assign({ cls: 'keep' }, o)); },
+    // a person as one piece that can walk (id: for k.fly)
+    walker: function (id, u, v, f, o) { var p = at(u, v); return part('<g id="' + id + '">' + halo(p[0], p[1], 30, 15) + draw('Figure', p[0], p[1], F, f) + '</g>', Object.assign({ cls: 'keep' }, o)); },
     grace: function (o) { var p = at(52, 24); return k.solid(draw('Figure', p[0], p[1], F, Object.assign({}, k.CAST.Grace)), o, halo(p[0], p[1], 34, 17)); },
     kids: function (o) { return part([[-92, -14], [-88, -46]].map(function (q, i) { var p = at(q[0], q[1]); return halo(p[0], p[1], 26, 13) + draw('Figure', p[0], p[1], F * .74, KID[i]); }).join(''), o); },
     tag: function (t, u, v, x, o, z) { var p = at(u, v, z); return part(label(0, 602, t, p, { left: x, from: [x + 26, 582] }), o); },

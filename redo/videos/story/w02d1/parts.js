@@ -18,6 +18,8 @@
     packer: function (o) { return part(halo(pk[0], pk[1] + 1, 44, 21) + draw('Figure', pk[0], pk[1], H.f, Object.assign({ pose: 'carry' }, PACKER)), o); },
     cPacker: function (o, t) { return part(label(0, 612, t || 'Packer', [pk[0], pk[1] + 4], { left: 250, from: [300, 592] }), o); },
     table: function (o) { return part(halo(tb[0], tb[1] + 2, 88, 44) + draw('PackTable', tb[0], tb[1], H.f) + draw('Parcel', top[0], top[1], H.f), o); },
+    // the same parcel with n bags in it
+    filled: function (n, o) { return part(draw('Parcel', top[0], top[1], H.f, { full: n }), Object.assign({ cls: 'plain keep' }, o)); },
     cParcel: function (o) { return part(label(0, 612, 'Parcel', [top[0] + 6, top[1] + 8], { left: 516, from: [540, 592] }), o); },
     bag: function (id, o) { return part('<g id="' + id + '">' + draw('Bag', 0, 0, H.f) + '</g>', Object.assign({ cls: 'plain keep' }, o)); },
     // one bag: from the shelf to the hand, then into the parcel. t: the start of each bag

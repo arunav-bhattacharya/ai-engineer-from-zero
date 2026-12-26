@@ -19,6 +19,7 @@
   S[12] = function () {
     var s = '', X = 96, IX = 640, w = 544;
     s += h.win(X, 112, 300, 172, 'The request', 'code', { on: 0, now: ['2@sends'] }) + h.row(X, 208, 300, 'Instruction', '', { on: 2, now: ['2@instruction', '5@instruction'], wait: '@instruction' }) + h.row(X, 254, 300, 'Ticket 101', '', { on: 0, now: ['2@ticket'] });
+    s += h.card(X, 396, 480, ['First count: 124 tokens', 'With the list of another model'], { on: 1, off: 5, wait: '@tokenizer' }, '#8DA3C4');
     s += h.ar('M404,196 H440', [452, 196], { on: 2, now: ['2@sends'], wait: '@sends' }) + h.net(514, 196, .62, 'm11', { on: 1, now: ['1@model', '2@model'], wait: '@model' }, 'Her model') + h.ar('M576,196 H620', [632, 196], { on: 3, now: ['3@reply'], wait: '@reply' }, GREEN);
     s += h.ide(IX, 112, w, 248, 'The reply', { on: 3, now: ['3@reply'], wait: '@reply' });
     [[C.p('"content"') + ': ' + C.s('"The customer reports ..."') + ',', 3, '@summary', '3@summary'], [C.p('"usage"') + ': {', 3, '@usage', '3@usage'], ['  ' + C.p('"prompt_tokens"') + ': ' + C.n('152') + ',', 4, '@one', '4@in'], ['  ' + C.p('"completion_tokens"') + ': ' + C.n('42'), 4, '@out', '4@out'], ['}', 3, '@usage']].forEach(function (l, i) { s += h.src(IX + 12, 190 + i * 36, w - 24, i + 1, l[0], { on: l[1], now: l[3] ? [l[3]] : [], wait: l[2] }); });

@@ -22,7 +22,7 @@
     s += w.ide(X, 110, W, 182, 'search.sql', { on: 0, now: ['1@code'] }) + ln(0, C.k('SELECT') + ' title ' + C.k('FROM') + ' help_pages', { on: 0, now: ['2@asks'] }) + ln(1, C.k('WHERE') + ' ' + C.f('to_tsvector') + '(title || ' + C.s("' '") + ' || body)', { on: 0, now: ['2@all'] }) + ln(2, '   @@ ' + C.f('plainto_tsquery') + '(%(question)s)', { on: 0, now: ['2@all'] });
     s += w.paper(X, 312, w2, 246, 'The words of the customer', '#8E9F66', { on: 3, wait: 0 }) + w.paper(XD, 312, w2, 246, 'The words of the page', NAVY, { on: 4, wait: 0 });
     s += E.map(function (q, i) { return part(label(0, y(i), q, null, { left: X + 26 }), { on: 3, now: ['3@' + q].concat(i === 1 ? ['5@rejected'] : []), wait: '@' + q }); }).join('') + D.map(function (q, i) { return part(label(0, y(i), q, null, { left: XD + 26 }), { on: 4, now: ['4@' + q].concat(i === 1 ? ['5@declined'] : []), wait: '@' + q }); }).join('');
-    s += part('<path d="M' + (X + w2 + 6) + ',' + y(1) + ' H' + (XD - 6) + '" stroke="' + GREEN + '" stroke-width="2.2" fill="none"/>', { on: 5, cls: 'draw keep', wait: '@same' }) + part(label(640, y(1), 'Same meaning'), { on: 5, now: ['5@same'], wait: '@same' });
+    s += part('<path d="M' + (X + w2 + 6) + ',' + y(1) + ' H' + (XD - 6) + '" stroke="' + GREEN + '" stroke-width="2.2" fill="none"/>', { on: 5, cls: 'draw keep', wait: '@same' }) + part(label(640, y(1), 'Same meaning'), { on: 5, now: ['5@same'], wait: '@same' }) + part(label(632, y(2), 'Other letters'), { on: 5, now: ['5@letters'], wait: '@letters' });
     s += w.tag('A list of words is never complete', 316, 610, { on: 6, now: ['6@list'], wait: '@list' }) + w.tag('Better: compare the meaning', 964, 610, { on: 7, now: ['7@meaning'], wait: '@compares' });
     return { s: s, dy: 4 };
   };
@@ -50,7 +50,7 @@
     s += t.room({ on: 0 }) + t.shade('u', { on: 0, now: ['2@place', '3@baking', '5@aisle'] }) + t.shade('v', { on: 0, now: ['4@soap', '4@another'] });
     s += t.clerk(26, -30, { on: 0, now: ['1@clerk', '6@clerk'] }, { flip: 1 }) + t.name('Clerk', 26, -30, 400, { on: 0, now: ['1@clerk', '6@clerk'] });
     s += t.front({ on: 0 }) + ['sugar', 'salt', 'cocoa'].map(function (g, i) { return t.good(i, 1, g, { on: 0 }); }).join('') + ['flour', 'yeast', 'powder'].map(function (g, i) { return t.good(i, 2, g, { on: 0, now: g === 'powder' ? ['3@powder', '5@powder'] : ['3@' + g] }); }).join('');
-    s += part(label(0, 508, 'Use: baking', null, { left: X }), { on: 2, off: 5, now: ['2@use', '3@for'], wait: '@use' }) + part(label(0, 508, 'Use: washing', null, { left: X + 200 }), { on: 4, off: 5, now: ['4@use'], wait: '@another' });
+    s += part(label(0, 508, 'Use: baking', null, { left: X }), { on: 2, off: 5, now: ['2@use', '3@for'], wait: '@use' }) + part(label(0, 508, 'Use: washing', null, { left: X + 200 }), { on: 4, off: 5, now: ['4@use'], wait: '@another' }) + part(label(0, 168, 'Soap: aisle 7', [164, 306], { left: 96, from: [124, 188] }), { on: 4, off: 5, now: ['4@soap'], wait: '@soap' });
     s += bx(0, 'Aisle', 4, 'aisle') + bx(1, 'Shelf', 2, 'shelf') + bx(2, 'Meter', 3, 'meter');
     s += part(label(X + 68, 572, 'The use') + arrow('M' + (X + 134) + ',572 H' + (X + 186), [X + 198, 572], NAVY) + label(0, 572, 'the place', null, { left: X + 208 }), { on: 6, now: ['6@use'], cls: 'draw', wait: '@use' });
     return { s: s };
@@ -79,7 +79,7 @@
     s += part(arrow('M170,452 V484', [170, 496], NAVY, { a: 90 }), { on: 1, cls: 'draw keep', wait: '@embedding' }) + t.model(170, 546, .5, 'm6', { on: 1, now: ['1@model', '2@model'], wait: '@embedding' }, 0) + part(text(96, 612, 'Embedding model'), { on: 1, cls: 'keep', wait: '@embedding' });
     s += part(arrow('M228,546 H262', [274, 546], GREEN), { on: 2, cls: 'draw keep', wait: '@back' }) + part('<rect class="hl" x="279" y="513" width="206" height="66" rx="10"/><rect x="284" y="518" width="196" height="56" rx="8" fill="#fff" stroke="#8793AC" stroke-width="1.3"/>' + text(382, 554.4, '0.047, 0.083 ...', { a: 'middle' }), { on: 2, now: ['2@list', '3@saves'], cls: 'keep', wait: '@list' });
     s += part(text(330, 612, 'Saved'), { on: 3, cls: 'keep', wait: '@saves' }) + part(k.tick(414, 604), { on: 3, cls: 'keep', wait: '@time' });
-    s += part(t.small(530, 634, 'A map from the real numbers. It shows only a part of them.'), { on: 6, cls: 'keep', wait: '@flat' });
+    s += part(text(560, 630, 'This flat map shows only a part of the numbers'), { on: 6, cls: 'keep', wait: '@flat' });
     // the map is a plate in space, and each page is a block on it. For the word "flat" the plate shows how thin it is
     var v = k.studio, d = k.d3, M = d.map('m7', 0); s += v.scene(M.html, { on: 4, wait: 0 }, 'm7s', d.CAM);
     var pulse = { 1: function () { k.pulse('m6', true, [L(1, '@embedding', 200)]); }, 2: function () { k.pulse('m6', true, [L(2, '@model', 0)]); } };

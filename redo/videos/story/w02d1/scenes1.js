@@ -47,11 +47,11 @@
   // step 5: the packer
   S[5] = function () {
     var s = '', X = 900, w = 290, t4 = L(4, '@bag', 0), t5 = L(4, '@after', 500), b = t.H(-26, 48, 68);
-    s += t.room({ on: 1, wait: 0 }) + t.table({ on: 1, now: ['4@parcel'], wait: 100 }) + t.packer({ on: 1, now: ['1@packer', '4@packer', '5@packer'], wait: '@packer' }) + t.cPacker({ on: 1, now: ['1@packer', '4@packer', '5@packer'], wait: '@packer' });
+    s += t.room({ on: 1, wait: 0 }) + t.table({ on: 1, now: ['4@parcel'], wait: 100 }) + t.filled(1, { on: 4, off: 5, wait: t4 + 1000 }) + t.filled(2, { on: 4, off: 5, wait: t4 + 2150 }) + t.filled(3, { on: 4, wait: t4 + 3300 }) + t.packer({ on: 1, now: ['1@packer', '4@packer', '5@packer'], wait: '@packer' }) + t.cPacker({ on: 1, now: ['1@packer', '4@packer', '5@packer'], wait: '@packer' });
     s += part(k.paper(X, 104, w, 510, 'Order', NAVY), { on: 1, cls: 'keep', wait: '@order' }) + ORDER.map(function (q, i) { return part(k.hi(X + 14, 190 + i * 38, w - 28) + text(X + 34, 198.2 + i * 38, 'Item ' + q), { on: 2, now: ['2@packer', '5@numbers'], cls: 'keep', wait: L(2, '@number', 0) + i * 90 }); }).join('');
     s += part(label(0, 118, 'Closed bags with a number', [b[0] + 30, b[1] + 16], { left: 500, from: [590, 138] }), { on: 3, now: ['3@bags'], wait: '@closed' });
     s += t.bag('p4', { on: 4, now: [], wait: 0 }) + t.cParcel({ on: 4, off: 5, now: ['4@parcel'], wait: '@parcel' });
-    s += part(label(0, 612, 'How many letters A?', null, { left: 516 }), { on: 5, now: ['5@many'], wait: '@how' });
+    s += part(label(0, 612, 'How many letters A?', null, { left: 516 }), { on: 5, off: '5@cannot', now: ['5@many'], wait: '@how' }) + part(label(0, 612, 'Letters A: he cannot say', null, { left: 516 }), { on: 5, now: ['5@cannot'], wait: '@cannot' });
     return { s: s, go: { 4: function (mv) { t.pack('p4', mv, [t4, t4 + 1150, t4 + 2300]); }, 5: function () { k.fly('p4', false, [[0, [0, 0], 0]]); } } };
   };
 
@@ -114,7 +114,7 @@
     s += h.txt(X, 146, 'A small text, in letters', { on: 3, wait: 0 }, B) + n(137.6, 'How often', { on: 4, wait: '@small' });
     var v = k.studio, bw = 45, st = 50, TL = { rx: -15, ry: 0 }, at = function (i, len, y, more) { return Object.assign({ x: X + bw / 2 + i * st + (len - 1) * st / 2, y: y, z: 0 }, TL, more); }, sz = function (len) { return bw + (len - 1) * st; };
     var ONE = [['l', 0, 1, 3, 4], ['a', 1, 1, 3, 4], ['t', 2, 1, 3, 5], ['e', 3, 1, 3, 6], ['la', 0, 2, 4, 5], ['lat', 0, 3, 5, 6], ['late', 0, 4, 6, 99]], REST = [['bill', y2], ['fee', y3], ['chargeback', y4]];      // name, place, letters, from, until
-    s += v.scene(ONE.map(function (q, i) { return v.solid('g8a' + i, q[0], sz(q[2]), 46, i > 3 ? 'blue' : 'sky', { d: 26, fs: 25 }); }).join('') + REST.map(function (r, m) { return r[0].split('').map(function (c, i) { return v.solid('g8r' + m + i, c, bw, 46, m === 2 ? 'sand' : 'sky', { d: 26, fs: 25 }); }).join(''); }).join(''), { on: 3, wait: 0 }, 'g8c', [2600, '26% 42%']);
+    s += v.scene(ONE.map(function (q, i) { return v.solid('g8a' + i, q[0], sz(q[2]), 46, i > 3 ? 'blue' : 'sky', { d: 26, fs: 25 }); }).join('') + REST.map(function (r, m) { return r[0].split('').map(function (c, i) { return v.solid('g8r' + m + i, c, bw, 46, m === 2 ? 'violet' : 'sky', { d: 26, fs: 25 }); }).join(''); }).join(''), { on: 3, wait: 0 }, 'g8c', [2600, '26% 42%']);
     s += n(y1, '6 times', { on: 4, wait: '@six' }) + n(y2, '4 times', { on: 4, wait: '@six+150' }) + n(y3, '2 times', { on: 4, wait: '@six+300' }) + n(y4, '1 time', { on: 4, wait: '@six+450' });
     s += h.paper(PX, 112, pw, 234, 'Joins', NAVY, { on: 4, wait: '@together' });
     [['1', 'l + a', 'la', 4, '@become', '@one'], ['2', 'la + t', 'lat', 5, '@join', '@join'], ['3', 'lat + e', 'late', 6, '@three', '@late']].forEach(function (r, i) { var y = 206 + i * 50; s += part(k.hi(PX + 12, y, pw - 24) + text(PX + 28, y + 8.2, r[0], { c: 'k' }) + text(PX + 90, y + 8.2, r[1]) + text(PX + pw - 28, y + 8.2, r[2], { a: 'end', s: h.bold }), KP({ on: r[3], now: [r[3] + r[5]], wait: r[4] })); });
