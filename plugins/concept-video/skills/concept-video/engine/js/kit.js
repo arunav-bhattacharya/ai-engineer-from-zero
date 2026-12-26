@@ -101,7 +101,7 @@
     var S = KIT.S, TT = [], host = document.getElementById('stage'), n = TOTAL;
     Promise.all(['560 24px "Nunito"', '650 30px "Nunito"', '650 46px "Nunito"', '500 23px "JetBrains Mono"'].map(function (f) { return document.fonts.load(f, 'A9'); })).then(function (fs) {
       if (fs.some(function (f) { return !f.length; })) throw new Error('a font did not load (Nunito, JetBrains Mono): the page needs the network one time');
-      host.innerHTML = Array.from({ length: n }, function (_, i) { cur = i + 1; var q; try { q = S[i + 1](); } catch (e) { setTimeout(function () { throw e; }); q = { s: '' }; } KIT.S[i + 1] = q; return '<svg viewBox="0 0 1280 720" id="s' + i + '">' + (i ? '' : '<defs>' + P.defs + '</defs>') + (q.bare ? '' : top(i + 1, CV.titles[i])) + '<g transform="translate(0 ' + (q.dy || 0) + ')">' + q.s + '</g></svg>'; }).join('');
+      host.innerHTML = Array.from({ length: n }, function (_, i) { cur = i + 1; var q; try { q = S[i + 1](); } catch (e) { setTimeout(function () { throw e; }); q = { s: '' }; } KIT.S[i + 1] = q; return '<svg viewBox="0 0 1280 720" id="s' + i + '">' + (i ? '' : '<defs>' + P.defs + '</defs>') + '<g transform="translate(0 ' + (q.dy || 0) + ')">' + q.s + '</g>' + (q.bare ? '' : top(i + 1, CV.titles[i])) /* last: a block that falls in passes behind the title */ + '</svg>'; }).join('');
       if (KIT.skin) KIT.skin(host);
       snug(host);
       set(0, 0, false); window.READY = true;

@@ -108,3 +108,14 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 - The kind of picture changes from step to step: window, terminal, table, map, time line, two columns, 3D place.
 - People are calm and polite: a gentle face, a natural stance, everyday clothes. Give each one an own hair, skin and clothes (`references/build.md`). No wide smiles, no emoji.
 - Do not draw an arm, a hand, a hat or a logo by hand. Take a pose or a logo from the kit.
+
+## Found by the close looks (25 December 2026)
+These faults pass the automatic checks, so look for them in frames, one for each second, before the film is made:
+- The first sentence of a step has no picture. Something must stand there from its first words.
+- A window, a tray, a table or a card stands empty for more than 5 seconds. It comes together with its first content.
+- The card "Do not" comes with its first sentence, not at the start of the "Do" list.
+- Nothing new comes for 7 seconds or more.
+- An arrow is still being drawn when the voice ends, or it points at nothing.
+- Green terminal text needs its black field. On the white page nobody can read it.
+- Nothing moves over the title or over the step counter. The engine does this by itself: a fall that would start there starts just below (`studio.clear`).
+- A movement ends when its thing has arrived. A rest at the end makes the voice wait; the engine cuts it, and a sentence that needs more than 2 extra seconds stops the film.
