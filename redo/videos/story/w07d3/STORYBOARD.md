@@ -20,26 +20,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A perfect score, and a wrong answer |  | 40 s |
-| 2 | Twenty of twenty, and an issue |  | 30 s |
-| 3 | How she got twenty of twenty |  | 34 s |
-| 4 | She knew the sheet by heart |  | 25 s |
-| 5 | One detail is different |  | 27 s |
-| 6 | Three sets, three jobs |  | 43 s |
-| 7 | One case is one line |  | 35 s |
-| 8 | Twins find a lazy bot |  | 33 s |
-| 9 | Not on the page |  | 27 s |
-| 10 | Where good cases come from |  | 40 s |
-| 11 | The full job: see it fail |  | 27 s |
-| 12 | The full job: repair the rule |  | 43 s |
-| 13 | The second set decides |  | 27 s |
-| 14 | Are twenty cases enough? |  | 43 s |
-| 15 | The holdout, then the pull request |  | 41 s |
-| 16 | When you need three sets |  | 27 s |
-| 17 | Dos and don’ts |  | 43 s |
-| 18 | The whole picture, and your turn |  | 31 s |
+| 1 | A perfect score, and a wrong answer |  | 42 s |
+| 2 | Twenty of twenty, and an issue |  | 32 s |
+| 3 | How she got twenty of twenty |  | 36 s |
+| 4 | She knew the sheet by heart |  | 26 s |
+| 5 | One detail is different |  | 28 s |
+| 6 | Three sets, three jobs |  | 45 s |
+| 7 | One case is one line |  | 37 s |
+| 8 | Twins find a lazy bot |  | 34 s |
+| 9 | Not on the page |  | 28 s |
+| 10 | Where good cases come from |  | 41 s |
+| 11 | The full job: see it fail |  | 28 s |
+| 12 | The full job: repair the rule |  | 44 s |
+| 13 | The second set decides |  | 28 s |
+| 14 | Are twenty cases enough? |  | 44 s |
+| 15 | The holdout, then the pull request |  | 43 s |
+| 16 | When you need three sets |  | 28 s |
+| 17 | Dos and don’ts |  | 45 s |
+| 18 | The whole picture, and your turn |  | 33 s |
 
-Total: about 10:16.
+Total: about 10:42.
 
 ### 1. A perfect score, and a wrong answer
 

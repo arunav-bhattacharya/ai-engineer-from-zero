@@ -53,7 +53,7 @@
 
   // step 5: each part of the shop gets its place in the app
   S[5] = function () {
-    var X = 96, C = [X + 110, X + 420, X + 720], H = 88, Y = 112, HD = 58, r = function (pic, a, b, c, n, wa, wb, wc) { return [function (y) { return part(pic(y), KP({ on: n, wait: wa })) + part(text(C[0], y + 8, a), KP({ on: n, wait: wa })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [c, { on: n, wait: wc }]]; };
+    var X = 96, C = [X + 110, X + 420, X + 720], H = 88, Y = 112, HD = 58, r = function (pic, a, b, c, n, wa, wb, wc) { return [function (y) { return part(pic(y) + text(C[0], y + 8, a), KP({ on: 1, wait: 0 })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [c, { on: n, wait: wc }]]; };
     var man = function (c, f) { return function (y) { return draw('Figure', X + 56, y + 30, .74, Object.assign({}, c, f)); }; };
     var s = t.grid(X, Y, 1088, HD, H, C, [['In the shop', { on: 1, wait: 0 }], ['In the app', { on: 1, wait: '@app' }], ['Its job', { on: 1, wait: '@part' }]], [
       r(man(t.SELLER), 'The seller', 'The model', 'Talks to the customer', 2, '@seller', '@model', '@talks'),
@@ -100,7 +100,7 @@
     items.push({ k: 'req', t: 'get_bill', sub: 'BILL-1001', w: 116, h: 92, c: 'violet', f: { d: 48, r: 14, fs: 22 }, at: at(158, GY + 14), path: [[0], [1, 'go', L(1, '@gets', 0), 700, stop(0)], [2, 'go', L(2, '@list', -420), 800, stop(1)], [3, 'go', L(3, '@correctly', -420), 800, stop(2)], [6, 'go', L(6, '@yes', -420), 900, at(1084, GY + 16, { z: -72, s: .001 })]] });
     GX.forEach(function (x, i) { var n = [2, 3, 6][i], b = [L(2, '@list', 0), L(3, '@correctly', 0), L(6, '@yes', 0)][i]; [-1, 1].forEach(function (q, j) { items.push({ k: 'p' + i + j, t: '', w: 17, h: 150, c: k.PALE, f: { d: 44, r: 8 }, at: at(x + q * 52, GY - 8, { z: 50 }), path: [[0]] }); });
       items.push({ k: 'top' + i, t: i + 1, w: 134, h: 38, c: 'sky', f: { d: 48, r: 14 }, at: at(x, GY - 94, { z: 52 }), path: [[0]] }); items.push({ k: 'bar' + i, t: '', w: 88, h: 16, c: 'blue', f: { d: 14, r: 8 }, at: at(x, GY + 10, { z: 56 }), path: [[0], [n, 'go', b, 460, at(x, GY - 58, { z: 56, s: .92 })]] }); });
-    items.push({ k: 'bill', t: '$84.20', sub: 'Dec 28, 2026', w: 190, h: 88, c: 'mint', f: { d: 40, r: 16 }, at: at(1088, GY + 156, { z: 50 }), dx: -1, path: [[7, 'drop', L(7, '@eighty', 100), 760]], up: 150 });
+    items.push({ k: 'bill', t: '$84.20', sub: 'Dec 28, 2026', w: 190, h: 88, c: 'mint', f: { d: 40, r: 16 }, at: at(1088, GY + 156, { z: 50 }), dx: -1, path: [[7, 'drop', L(7, '@eighty', 100), 760]], up: 30 });
     var d = k.d3({ id: 'k8', g: 0, items: items, cam: [2600, '50% 24%'] }); s += d.s;
     [['In the list?', 'Yes: get_bill', 2, '@is', L(2, '@list', 0)], ['Input correct?', 'Yes: bill_id is there', 3, '@is', L(3, '@correctly', 0)], ['This customer?', 'Yes: customer 7', 4, '@is', 0]].forEach(function (r, i) { s += t.duo(GX[i] - 119, 322, 238, r[0], r[1], { on: r[2], now: [r[2]], wait: r[3] }, '#8DA3C4', t.G, { on: i === 2 ? 6 : r[2], wait: i === 2 ? '@yes' : r[4] }); });
     s += t.txt(GX[2] - 95, 395, 'Or another one?', { on: 4, off: '6@yes', now: [], wait: '@another' }, t.GREY);

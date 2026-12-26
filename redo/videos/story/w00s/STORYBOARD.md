@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One error after the other |  | 36 s |
-| 2 | Two errors before the first lab |  | 23 s |
+| 1 | One error after the other |  | 37 s |
+| 2 | Two errors before the first lab |  | 24 s |
 | 3 | The list of the cook |  | 23 s |
-| 4 | One fault can hide the next one |  | 28 s |
-| 5 | Four parts and one check |  | 38 s |
-| 6 | Homebrew installs the tools |  | 37 s |
-| 7 | Let UV own Python |  | 30 s |
-| 8 | One folder for all the code |  | 31 s |
-| 9 | Ollama runs the model |  | 31 s |
-| 10 | The database lives in a container |  | 28 s |
-| 11 | The full job: run the doctor |  | 30 s |
-| 12 | The full job: repair the first failure |  | 33 s |
-| 13 | The full job: the program runs |  | 24 s |
-| 14 | Which way is right for you? |  | 32 s |
-| 15 | Dos and don’ts |  | 37 s |
-| 16 | The whole picture, and your turn |  | 32 s |
+| 4 | One fault can hide the next one |  | 29 s |
+| 5 | Four parts and one check |  | 40 s |
+| 6 | Homebrew installs the tools |  | 38 s |
+| 7 | Let uv own Python |  | 32 s |
+| 8 | One folder for all the code |  | 32 s |
+| 9 | Ollama runs the model |  | 33 s |
+| 10 | The database lives in a container |  | 29 s |
+| 11 | The full job: run the doctor |  | 31 s |
+| 12 | The full job: repair the first failure |  | 34 s |
+| 13 | The full job: the program runs |  | 25 s |
+| 14 | Which way is right for you? |  | 33 s |
+| 15 | Dos and don’ts |  | 38 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:11.
+Total: about 8:32.
 
 ### 1. One error after the other
 
@@ -110,7 +110,7 @@ Total: about 8:11.
 7. On a Mac with an Apple chip, the answer must be opt homebrew.
 8. If it is a different folder, the tools run in a slow mode for old Intel computers.
 
-### 7. Let UV own Python
+### 7. Let uv own Python
 
 **Picture:** Left: pip puts a library into one Python, the code runs with another; right: uv run
 

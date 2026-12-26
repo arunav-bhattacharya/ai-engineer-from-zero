@@ -25,11 +25,11 @@
     var rest = function (n) { v.move('i9w', false, [[0, n > 3 ? P : GONE]]); v.move('i9n', false, [[0, n > 2 ? N : GONE]]); v.move('i9o', false, [[0, n > 2 && n < 6 ? O : GONE]]); v.move('i9x', false, [[0, n > 5 ? UP : GONE]]); claw(false, [[0, n > 5 ? grip(UP.x, UP.y - H, UP.z) : GONE]]); };
     return { s: s, go: {
       0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); },
-      3: function (mv) { rest(3); if (mv) { v.move('i9n', true, v.drop(N, L(3, '@new', 0))); v.move('i9o', true, v.drop(O, L(3, '@nobody', 0))); } },
+      3: function (mv) { rest(3); if (mv) { v.move('i9n', true, v.drop(N, L(3, '@new', 0))); v.move('i9o', true, v.slide(O, L(3, '@nobody', 0), 640, 240)); } },
       4: function (mv) { rest(4); if (mv) { var a = L(4, '@pieces', 0), q = Object.assign({}, P, { y: P.y + 60, o: 0 }); v.move('i9w', true, [[0, q], [a, q, v.OUT], [a + 700, P]]); v.glow('i9wr', true, L(4, '@index', 0), 1300); } },
       5: function (mv) { rest(5); if (mv) { var a = L(5, '@old', 0); v.move('i9o', true, [[0, O], [a, O, v.OUT], [a + 300, Object.assign({}, O, { y: O.y - 12, z: 20 }), v.IO], [a + 900, O]]); } },
       6: function (mv) {
-        rest(6); if (!mv) return; var a = L(6, '@same', 0), b = Math.max(a + 1500, L(6, '@old', 0)), S0 = grip(N.x - 120, O.y - 176, 40), OV = grip(O.x, O.y - 170, 20), DN = grip(O.x, O.y - H, O.z), way = [[0, O], [b, O, v.IO], [b + 700, UP]];
+        rest(6); if (!mv) return; var a = L(6, '@same', 0), b = Math.max(a + 1500, L(6, '@old', 0)), S0 = grip(O.x, O.y - 200, 20), OV = grip(O.x, O.y - 170, 20), DN = grip(O.x, O.y - H, O.z), way = [[0, O], [b, O, v.IO], [b + 700, UP]];
         claw(true, [[0, Object.assign({}, S0, { o: 0 })], [a, S0, v.IO], [a + 900, OV, v.IO], [b - 80, DN], [b, DN, v.IO], [b + 700, grip(UP.x, UP.y - H, UP.z)]]);
         v.move('i9o', true, [[0, O], [b, O, v.IO], [b + 320, Object.assign({}, O, { y: O.y - 12 })], [b + 321, { x: -3000, y: 0 }]]); v.move('i9x', true, [[0, Object.assign({}, O, { o: 0 })], [b, Object.assign({}, O, { o: 0 }), v.IO], [b + 320, Object.assign({}, O, { y: O.y - 12 }), v.IO], [b + 700, UP]]);
       },
@@ -58,6 +58,7 @@
   S[15] = function () {
     var s = '', v = k.studio, X = 96, W = 640, R = 756, RW = 428, y = function (i) { return 302 + i * 36; }, STAFF = '#A06353', P = [['Second waiver rule', 1], ['Courtesy waiver', 0], ['Fee amount', 0], ['Waiver code', 1]];
     s += issue(95, 'A customer saw a page of the staff', { on: 0, now: ['1@staff'] }) + asks('Can you waive (cancel) a second late fee for me this year?', { on: 2, wait: '@can' });
+    s += duo(X, 226, W, 'staff-fee-waivers.md', 'Only the staff may read this page', { on: 1, off: 3, now: ['1@page', '1@staff'], wait: '@page' }, STAFF) + part(label(0, 488, 'Not in the list: closed', null, { right: 1184 }), { on: 5, off: 6, now: ['5@closed'], wait: '@stays' });
     s += part(k.paper(X, 226, W, 214, 'The best four pieces', '#5B7195').replace(/<path class="rule"[^>]*>/, ''), KP({ on: 3, wait: 0 })) + P.map(function (r, i) { var c = r[1] ? STAFF : k.INK; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y(i) - 17) + '" width="' + (W - 20) + '" height="34" rx="7"/>' + text(X + 26, y(i) + 8.2, (i + 1) + '. ' + r[0]) + text(X + W - 26, y(i) + 8.2, r[1] ? 'staff-fee-waivers.md' : 'late-fees.md', { a: 'end', s: 'fill:' + c }), KP({ on: 3, now: r[1] ? ['3@staff', '6@takes'] : [], wait: 100 + i * 150 })); }).join('');
     s += duo(R, 226, RW, 'Instructions', 'Do not show pages of the staff', { on: 4, off: 5, now: ['4@instruction'], wait: '@instruction' }, '#5B7195') + part(arrow('M' + (R + 80) + ',322 V356', [R + 80, 368], NAVY, { a: 90 }), KP({ on: 4, off: 5, cls: 'draw', wait: '@model' })) + t.model(R + 80, 428, .62, 'm14', { on: 4, off: 5, now: ['4@model'], wait: '@model' }) + part(label(0, 428, 'Can repeat all of it', null, { left: R + 164 }), { on: 4, off: 5, now: ['4@repeat'], wait: '@repeat' });
     s += w.ide(R, 226, RW, 214, 'acl.py', { on: 5, now: ['5@list'], wait: 0 }, 'who may read it');

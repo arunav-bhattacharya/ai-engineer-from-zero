@@ -1,352 +1,352 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.783
+00:00:00.800 --> 00:00:03.923
 A customer asks your support bot: what is the late fee?
 
-00:00:04.483 --> 00:00:08.941
+00:00:04.623 --> 00:00:09.307
 The question goes in, a green light comes on, and the answer comes out: twenty-five dollars.
 
-00:00:09.641 --> 00:00:13.527
+00:00:10.007 --> 00:00:14.101
 The customer pays it, but the new fee is thirty, so the bill stays open.
 
-00:00:14.227 --> 00:00:18.317
+00:00:14.801 --> 00:00:19.095
 The answer is wrong, but the server says OK, because an answer went out.
 
-00:00:19.017 --> 00:00:25.394
+00:00:19.794 --> 00:00:26.489
 Inside, the bot finds a page, and an AI model writes the answer. But you see only the outside.
 
-00:00:26.094 --> 00:00:30.484
+00:00:27.189 --> 00:00:31.809
 A trace shows the inside: it is the record of each step behind one answer.
 
-00:00:31.184 --> 00:00:34.810
+00:00:32.509 --> 00:00:36.320
 Step two found an old page, so the answer had to be wrong.
 
-00:00:35.510 --> 00:00:40.196
+00:00:37.020 --> 00:00:41.946
 In this video, you see how to write a trace, find the wrong step, and keep private data out.
 
-00:00:42.396 --> 00:00:46.587
+00:00:44.146 --> 00:00:48.555
 Tom is a developer, and his team builds such an app for a bill company.
 
-00:00:47.287 --> 00:00:51.854
+00:00:49.255 --> 00:00:54.067
 Today he is on call, so he repairs each problem of the live bot.
 
-00:00:52.554 --> 00:00:57.159
+00:00:54.767 --> 00:00:59.619
 Support sends him a ticket with the wrong late fee, and the new rules stand next to it.
 
-00:00:57.859 --> 00:01:00.850
+00:01:00.319 --> 00:01:03.470
 In the server log, Tom finds the line of this question.
 
-00:01:01.550 --> 00:01:06.958
+00:01:04.170 --> 00:01:09.861
 It says two hundred OK, the normal web code for a success, in under three seconds.
 
-00:01:07.658 --> 00:01:11.548
+00:01:10.561 --> 00:01:14.652
 So the log cannot help him, and he must look for the wrong step in another place.
 
-00:01:13.748 --> 00:01:16.945
+00:01:16.852 --> 00:01:20.217
 At home, Tom had the same kind of problem with a lamp.
 
-00:01:17.645 --> 00:01:21.794
+00:01:20.917 --> 00:01:25.291
 He moved to a new flat last month, and he ordered a lamp in a web shop.
 
-00:01:22.494 --> 00:01:25.432
+00:01:25.991 --> 00:01:29.087
 The web page of the parcel says: delivered.
 
-00:01:26.132 --> 00:01:27.959
+00:01:29.787 --> 00:01:31.699
 But no parcel stands at his door.
 
-00:01:28.659 --> 00:01:32.037
+00:01:32.399 --> 00:01:35.956
 The word delivered does not tell him where his lamp is.
 
-00:01:34.237 --> 00:01:37.001
+00:01:38.156 --> 00:01:41.067
 So he opens the full list behind this word.
 
-00:01:37.701 --> 00:01:41.753
+00:01:41.767 --> 00:01:46.030
 Each place on the way scans the label of the parcel and writes one line.
 
-00:01:42.453 --> 00:01:46.228
+00:01:46.730 --> 00:01:50.716
 A line has a time, a place and the thing that happened there.
 
-00:01:46.928 --> 00:01:48.689
+00:01:51.416 --> 00:01:53.268
 The first line comes from the shop.
 
-00:01:49.389 --> 00:01:54.141
+00:01:53.968 --> 00:01:58.959
 The second line comes from a depot, a hall where parcels go from truck to truck.
 
-00:01:54.841 --> 00:01:56.911
+00:01:59.659 --> 00:02:01.840
 The last two lines come from the driver.
 
-00:01:59.111 --> 00:02:02.585
+00:02:04.040 --> 00:02:07.697
 Tom reads the lines from the top, in the order of the trip.
 
-00:02:03.285 --> 00:02:06.244
+00:02:08.397 --> 00:02:11.525
 The first line already says: label for Lakeside.
 
-00:02:06.944 --> 00:02:09.299
+00:02:12.225 --> 00:02:14.704
 Lakeside is the town where he lived before.
 
-00:02:09.999 --> 00:02:14.032
+00:02:15.404 --> 00:02:19.653
 So the depot and the driver did nothing wrong, because they followed the label.
 
-00:02:14.732 --> 00:02:18.473
+00:02:20.353 --> 00:02:24.284
 Tom opens his account in the shop, and it still has the old address.
 
-00:02:19.173 --> 00:02:22.613
+00:02:24.984 --> 00:02:28.589
 The word delivered stands at the end, but the mistake was at the start.
 
-00:02:24.813 --> 00:02:28.242
+00:02:30.789 --> 00:02:34.399
 An answer of the bot is also a trip with many stops.
 
-00:02:28.942 --> 00:02:30.615
+00:02:35.099 --> 00:02:36.871
 One question is the parcel.
 
-00:02:31.315 --> 00:02:33.931
+00:02:37.571 --> 00:02:40.322
 The full list of its steps is called a trace.
 
-00:02:34.631 --> 00:02:39.224
+00:02:41.022 --> 00:02:45.851
 One line in this list is called a span: one step with a start and an end.
 
-00:02:39.924 --> 00:02:43.777
+00:02:46.551 --> 00:02:50.612
 All lines of one question have the same id, like the parcel number.
 
-00:02:44.477 --> 00:02:46.618
+00:02:51.312 --> 00:02:53.560
 And two hundred OK is the word delivered.
 
-00:02:48.818 --> 00:02:50.694
+00:02:55.760 --> 00:02:57.737
 This is a real trace from our computer.
 
-00:02:51.394 --> 00:02:54.826
+00:02:58.437 --> 00:03:02.054
 We put the fee page of last year into the bot on purpose.
 
-00:02:55.526 --> 00:02:59.551
+00:03:02.754 --> 00:03:06.995
 The first line is the full answer, and its three steps stand under it.
 
-00:03:00.251 --> 00:03:04.450
+00:03:07.695 --> 00:03:12.115
 Step one is a model call that writes the question again in clear words.
 
-00:03:05.150 --> 00:03:08.837
+00:03:12.815 --> 00:03:16.700
 Step two is the search, which finds the texts for this question.
 
-00:03:09.537 --> 00:03:12.868
+00:03:17.400 --> 00:03:20.904
 Step three is a second model call, and it writes the reply.
 
-00:03:13.568 --> 00:03:15.580
+00:03:21.604 --> 00:03:23.712
 Each of the four lines says OK.
 
-00:03:17.780 --> 00:03:19.810
+00:03:25.912 --> 00:03:28.048
 How does your code write such a list?
 
-00:03:20.510 --> 00:03:23.112
+00:03:28.748 --> 00:03:31.484
 You put a mark on each function that is a step.
 
-00:03:23.812 --> 00:03:26.759
+00:03:32.184 --> 00:03:35.281
 At the start of the function, the mark opens a span.
 
-00:03:27.459 --> 00:03:30.940
+00:03:35.981 --> 00:03:39.642
 At the end, it saves the time, the status and the result.
 
-00:03:31.640 --> 00:03:35.674
+00:03:40.342 --> 00:03:44.593
 A function that runs inside another function gets its line under it.
 
-00:03:36.374 --> 00:03:41.299
+00:03:45.293 --> 00:03:50.476
 The names of the marks come from an open standard, so many tools can show your trace.
 
-00:03:43.499 --> 00:03:46.501
+00:03:52.676 --> 00:03:55.839
 The marks send each span to a trace tool.
 
-00:03:47.201 --> 00:03:51.158
+00:03:56.539 --> 00:04:00.705
 The tool keeps all spans, and it shows them on a web page.
 
-00:03:51.858 --> 00:03:55.967
+00:04:01.405 --> 00:04:05.725
 One such tool is Phoenix, which is open source and can run on your laptop.
 
-00:03:56.667 --> 00:04:00.293
+00:04:06.425 --> 00:04:10.262
 For a team, it runs on a server that all developers can open.
 
-00:04:00.993 --> 00:04:05.088
+00:04:10.962 --> 00:04:15.283
 The bot also writes the trace id into its own log, next to each answer.
 
-00:04:05.788 --> 00:04:08.433
+00:04:15.983 --> 00:04:18.760
 So a person can go from one answer to its trace.
 
-00:04:10.633 --> 00:04:12.765
+00:04:20.960 --> 00:04:23.214
 Now back to the ticket about the late fee.
 
-00:04:13.465 --> 00:04:18.932
+00:04:23.914 --> 00:04:29.664
 It has the trace id of the wrong answer, because support copied it from the log.
 
-00:04:19.632 --> 00:04:23.143
+00:04:30.364 --> 00:04:34.052
 Tom puts this id at the end of an address in Phoenix.
 
-00:04:23.843 --> 00:04:27.006
+00:04:34.752 --> 00:04:38.081
 The page opens with the four lines of this one answer.
 
-00:04:27.706 --> 00:04:31.499
+00:04:38.781 --> 00:04:42.774
 He sees the time of each step, and the first model call took the most.
 
-00:04:32.199 --> 00:04:35.702
+00:04:43.474 --> 00:04:47.160
 But he looks for a wrong fee, and all four lines say OK.
 
-00:04:36.402 --> 00:04:38.209
+00:04:47.860 --> 00:04:49.763
 So he must look into the steps.
 
-00:04:40.409 --> 00:04:43.464
+00:04:51.963 --> 00:04:55.171
 To find the mistake, Tom opens each step from the top.
 
-00:04:44.164 --> 00:04:47.462
+00:04:55.871 --> 00:04:59.323
 The first model call wrote: what is the current late fee?
 
-00:04:48.162 --> 00:04:50.420
+00:05:00.023 --> 00:05:02.385
 This is right, so he goes down one line.
 
-00:04:51.120 --> 00:04:54.241
+00:05:03.085 --> 00:05:06.358
 The search found the page of last year, with twenty-five dollars.
 
-00:04:54.941 --> 00:04:56.519
+00:05:07.058 --> 00:05:08.698
 This is the first wrong line.
 
-00:04:57.219 --> 00:05:01.138
+00:05:09.398 --> 00:05:13.529
 The second model call read this old page and told the customer twenty-five dollars.
 
-00:05:01.838 --> 00:05:05.848
+00:05:14.229 --> 00:05:18.444
 So this model did its job, and a new prompt does not help.
 
-00:05:08.048 --> 00:05:12.519
+00:05:20.644 --> 00:05:25.346
 Tom opens the folder with the help pages and finds only the page of last year.
 
-00:05:13.219 --> 00:05:16.648
+00:05:26.046 --> 00:05:29.659
 The team wrote a new page, but nobody put it into this folder.
 
-00:05:17.348 --> 00:05:20.181
+00:05:30.359 --> 00:05:33.339
 So he takes this page out and puts in the new page.
 
-00:05:20.881 --> 00:05:25.613
+00:05:34.039 --> 00:05:39.022
 Then he builds the search index again, so the search can find the new text.
 
-00:05:26.313 --> 00:05:29.316
+00:05:39.722 --> 00:05:42.887
 We did this too, and we asked the same question again.
 
-00:05:30.016 --> 00:05:34.163
+00:05:43.587 --> 00:05:47.955
 Now the search finds the new page, and the bot says thirty dollars.
 
-00:05:34.863 --> 00:05:40.429
+00:05:48.655 --> 00:05:54.510
 Then Tom adds this question to the tests, so a new mistake with this fee shows in a test first.
 
-00:05:42.629 --> 00:05:46.182
+00:05:56.710 --> 00:06:00.448
 The trace also shows an error that no user sees.
 
-00:05:46.882 --> 00:05:50.585
+00:06:01.148 --> 00:06:05.051
 This bot can use a tool: a function of the company that finds a payment.
 
-00:05:51.285 --> 00:05:55.696
+00:06:05.751 --> 00:06:10.395
 The user asks when a payment will arrive, but the payment number is wrong.
 
-00:05:56.396 --> 00:05:59.525
+00:06:11.095 --> 00:06:14.394
 The tool does not find this payment, and it stops with an error.
 
-00:06:00.225 --> 00:06:01.987
+00:06:15.094 --> 00:06:16.951
 The model answers all the same.
 
-00:06:02.687 --> 00:06:06.127
+00:06:17.651 --> 00:06:21.270
 In one of five runs, it said that the payment was posted today.
 
-00:06:06.827 --> 00:06:10.475
+00:06:21.970 --> 00:06:25.811
 The model invented this, and only the trace shows the error above it.
 
-00:06:12.675 --> 00:06:16.174
+00:06:28.011 --> 00:06:31.694
 So a trace is useful, but it can also save too much.
 
-00:06:16.874 --> 00:06:19.391
+00:06:32.394 --> 00:06:35.048
 A user types a card number into the chat.
 
-00:06:20.091 --> 00:06:23.040
+00:06:35.748 --> 00:06:38.854
 In our test, this number was in two of the three lines.
 
-00:06:23.740 --> 00:06:27.197
+00:06:39.554 --> 00:06:43.194
 Times, ids and the number of tokens are safe to save.
 
-00:06:27.897 --> 00:06:31.239
+00:06:43.894 --> 00:06:47.413
 For the text, cover such numbers first, and save it after that.
 
-00:06:33.439 --> 00:06:37.887
+00:06:49.613 --> 00:06:54.277
 One trace explains one answer, but nobody reads thousands of traces.
 
-00:06:38.587 --> 00:06:43.165
+00:06:54.977 --> 00:06:59.785
 So count a few things each day, for example the cost and the share of good answers.
 
-00:06:43.865 --> 00:06:47.509
+00:07:00.485 --> 00:07:04.308
 A second model can check a part of the answers and say good or bad.
 
-00:06:48.209 --> 00:06:51.809
+00:07:05.008 --> 00:07:08.791
 In this example week, the share of good answers falls on day eight.
 
-00:06:52.509 --> 00:06:54.549
+00:07:09.491 --> 00:07:11.634
 An alert tells you that something changed.
 
-00:06:55.249 --> 00:06:58.404
+00:07:12.334 --> 00:07:15.658
 Then open some traces from this day, and read them from the top.
 
-00:07:00.604 --> 00:07:02.553
+00:07:17.858 --> 00:07:19.894
 So when do you open a trace?
 
-00:07:03.253 --> 00:07:08.033
+00:07:20.594 --> 00:07:25.609
 One answer is wrong: open its trace, and find the step where it went wrong.
 
-00:07:08.733 --> 00:07:13.346
+00:07:26.309 --> 00:07:31.161
 One answer is slow: open its trace, and find the longest step.
 
-00:07:14.046 --> 00:07:18.560
+00:07:31.861 --> 00:07:36.607
 A number of the full bot changed: open some traces from that day to see the reason.
 
-00:07:19.260 --> 00:07:22.741
+00:07:37.307 --> 00:07:40.966
 But a small script with one model call needs no trace tool.
 
-00:07:23.441 --> 00:07:26.897
+00:07:41.666 --> 00:07:45.283
 Print the text that goes in and the text that comes out, and read both.
 
-00:07:27.597 --> 00:07:32.545
+00:07:45.983 --> 00:07:51.170
 And a trace does not tell you how many answers are good, because this is the job of your tests.
 
-00:07:34.745 --> 00:07:37.734
+00:07:53.370 --> 00:07:56.511
 Three things to do, and three things not to do.
 
-00:07:38.434 --> 00:07:42.967
+00:07:57.211 --> 00:08:01.973
 Give each step its own span, because one span for all shows only the end.
 
-00:07:43.667 --> 00:07:47.915
+00:08:02.673 --> 00:08:07.133
 Save the trace id with each answer, so you can find the trace of a complaint.
 
-00:07:48.615 --> 00:07:51.954
+00:08:07.833 --> 00:08:11.339
 Save what the search found, because an old page shows only there.
 
-00:07:52.654 --> 00:07:56.660
+00:08:12.039 --> 00:08:16.258
 Do not trace only the model call, because the mistake often starts before it.
 
-00:07:57.360 --> 00:08:01.271
+00:08:16.958 --> 00:08:21.068
 Do not save card numbers or emails, because all developers can open a trace.
 
-00:08:01.971 --> 00:08:05.792
+00:08:21.768 --> 00:08:25.798
 And do not trust the word OK, because it only means that nothing crashed.
 
-00:08:07.992 --> 00:08:09.132
+00:08:27.998 --> 00:08:29.208
 This is the whole picture.
 
-00:08:09.832 --> 00:08:14.681
+00:08:29.908 --> 00:08:35.011
 A customer asks the bot, and each step of the answer writes one span.
 
-00:08:15.381 --> 00:08:20.172
+00:08:35.711 --> 00:08:40.760
 The trace tool keeps the spans, and the trace id leads from the ticket to the right trace.
 
-00:08:20.872 --> 00:08:24.335
+00:08:41.460 --> 00:08:45.119
 Tom reads from the top and stops at the first wrong line.
 
-00:08:25.035 --> 00:08:27.843
+00:08:45.819 --> 00:08:48.780
 But a trace shows only the steps that you marked.
 
-00:08:28.543 --> 00:08:31.789
+00:08:49.480 --> 00:08:52.889
 Now it is your turn: take one wrong answer of your own bot.
 
-00:08:32.489 --> 00:08:35.642
+00:08:53.589 --> 00:08:56.911
 Write down each step: what went in, and what came out.
 
-00:08:36.342 --> 00:08:39.659
+00:08:57.611 --> 00:09:01.097
 Then stop at the first wrong line, and repair this step first.

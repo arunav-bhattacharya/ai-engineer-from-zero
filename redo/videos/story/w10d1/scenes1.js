@@ -9,7 +9,7 @@
     var s = '', PX = 88, X = 356;
     s += w.phone(PX, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Support bot' }) + w.chat(PX, 106, 238, [{ me: 1, t: 'What is the late fee?', o: { on: 0, now: ['1@app'] } }, { t: ['The late fee', 'is $25.'], o: { on: 1, now: ['3@wrong'], wait: '@app' } }]);
     s += w.who('Tom', 990, 384, 2.5, { on: 0, now: [1, '2@he', '4@tom', '6@he'] }) + lab(836, 146, 'On call: repairs the live bot', { on: 2, now: ['2@call'], wait: '@call' });
-    s += w.win(X, 106, 420, 190, 'Support ticket 214', 'chat', { on: 1, now: ['3@ticket'], wait: '@bill' }) + w.txt(X + 24, 202, 'The bot told a customer', { on: 1, wait: '@bill' }) + w.txt(X + 24, 234, 'the wrong late fee', { on: 1, now: ['3@wrong'], wait: '@bill' }) + w.txt(X + 24, 274, 'Status: open', { on: 1, wait: '@bill' }, { c: 'k' });
+    s += w.win(X, 106, 420, 190, 'Support ticket 214', 'chat', { on: 3, now: ['3@ticket'], wait: '@ticket' }) + w.txt(X + 24, 202, 'The bot told a customer', { on: 3, wait: '@ticket' }) + w.txt(X + 24, 234, 'the wrong late fee', { on: 3, now: ['3@wrong'], wait: '@ticket' }) + w.txt(X + 24, 274, 'Status: open', { on: 3, wait: '@ticket' }, { c: 'k' });
     s += t.paper(X, 320, 420, 110, 'New rules of the company', '#8793AC', { on: 3, now: ['3@rules'], wait: '@rules' }) + t.row(X, 410, 420, [[X + 26, 'Late fee'], [X + 394, '30 dollars', bold, 'end']], { on: 3, wait: '@stand' });
     s += w.term(X, 456, 828, 106, 'Server log', { on: 4, now: ['4@server', '6@log'], wait: 0 }) + w.cmd(X + 12, 526, 804, '11:55:57  POST /chat   200 OK   2.8 s', { on: 4, now: ['4@line', '5@ok'], wait: '@line' });
     s += lab(X, 614, '200 OK: the code for a success', { on: 5, now: ['5@code'], wait: '@code' }) + part(label(0, 614, 'Which step was wrong?', null, { right: 1184 }), { on: 6, now: ['6@step'], wait: '@step' });
@@ -33,10 +33,10 @@
     s += part(k.halo(590, y + 4, 130, 58) + draw('SortBelt', 590, y, 1.18, {}), KP({ on: 2, now: ['2@place', '2@scans', '5@depot'], wait: '@each' })) + part(label(590, 336, 'Depot'), { on: 2, now: ['5@depot'], wait: '@each+200' });
     s += part(arrow('M734,' + y + ' H846', [860, y], NAVY), { on: 2, cls: 'draw keep', wait: '@way+300' });
     s += part(k.halo(980, y, 92, 42) + draw('PostVan', 980, y, 1.4, {}), KP({ on: 2, now: ['2@place', '6@driver'], wait: '@each+300' })) + t.pic('Courier', 1106, y + 44, 1.4, { on: 2, now: ['2@scans', '6@driver'], wait: '@each+300' }, { flip: 1, scan: 1 }) + part(label(1020, 336, 'Van and driver'), { on: 2, now: ['6@driver'], wait: '@each+400' });
-    s += t.scans(x, 376, w, 44, { on: 1, now: ['1@list'], wait: '@list' }, [r(4, '@first', ['4@line']), r(5, '@second', ['5@line']), r(6, '@last', ['6@lines']), r(6, '@last+350', ['6@lines'])]);
+    s += t.scans(x, 376, w, 44, { on: 1, now: ['1@list'], wait: '@list' }, [r(2, '@line', ['3@line', '4@line']), r(5, '@second', ['5@line']), r(6, '@last', ['6@lines']), r(6, '@last+350', ['6@lines'])]);
     // the three kinds of cells, before the first line is there
-    s += [['Time', 26, '@time'], ['Place', 166, '@place'], ['What happened', 268, '@thing']].map(function (q) { return part(text(x + q[1], 479, q[0], { c: 'k' }), KP({ on: 2, off: 4, wait: '@each' })); }).join('');
-    s += t.note(1004, 636, 'Example parcel', { on: 4, wait: '@line' });
+    s += [['Time', 26, '@time'], ['Place', 166, '@place'], ['What happened', 268, '@thing']].map(function (q) { return part(text(x + q[1], 479, q[0], { c: 'k' }), KP({ on: 2, off: '2@line', wait: '@each' })); }).join('');
+    s += t.note(1004, 636, 'Example parcel', { on: 2, wait: '@line' });
     return { s: s };
   };
 
@@ -72,7 +72,7 @@
     TR.forEach(function (q, i) {
       var d = i ? 44 : 0, Y = ry(i);
       s += part((i ? t.elbow(x + 46, i === 1 ? ry(0) + 18 : ry(i - 1), Y, 20) : ''), KP({ on: 3, wait: '@three' }));
-      s += part('<rect class="hl" x="' + (x + 12) + '" y="' + (Y - 28) + '" width="' + (w - 24) + '" height="56" rx="8"/>' + k.mono(x + 30 + d, Y + 8, q[0]), KP({ on: 3, now: W[i][2], wait: i ? '@three' : '@first' }));
+      s += part('<rect class="hl" x="' + (x + 12) + '" y="' + (Y - 28) + '" width="' + (w - 24) + '" height="56" rx="8"/>' + k.mono(x + 30 + d, Y + 8, q[0]), KP({ on: i ? 3 : 1, now: W[i][2], wait: i ? '@three' : '@computer' }));
       s += t.line(560, Y + 8, q[1], { on: W[i][0], wait: i ? ['@writes', '@finds', '@writes'][i - 1] : '@full' }, bold) + part(text(1010, Y + 8, q[2], { a: 'end' }), KP({ on: W[i][0], wait: W[i][1] })) + part('<text x="1150" y="' + (Y + 8) + '" text-anchor="end" style="' + bold + ';fill:#4B7A55">ok</text>', KP({ on: 7, now: [], wait: '@each+' + i * 180 }));
     });
     s += t.card(85, 530, 560, 84, { on: 2, now: ['2@page'], wait: '@page' }, RED) + t.line(108, 565, 'late-fees-2025.md', { on: 2, wait: '@page' }, bold) + t.line(108, 598, 'The late fee is $25 for any payment …', { on: 2, wait: '@page' });

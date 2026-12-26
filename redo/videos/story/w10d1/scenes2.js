@@ -8,7 +8,7 @@
   S[10] = function () {
     var s = '', x0 = 700, px = .1, a = [0, 0, 2258, 2283], d = [2804, 2258, 25, 521], v = ['2.8 s', '2.3 s', '0.02 s', '0.5 s'], ry = function (i) { return 386 + i * 52; };
     s += w.win(96, 106, 1088, 116, 'Support ticket 214', 'chat', { on: 0, now: ['1@ticket'] }) + w.txt(120, 200, 'The bot told a customer the wrong late fee', { on: 0 }) + part('<rect class="hl" x="768" y="168" width="400" height="44" rx="8"/>' + text(782, 200, 'Trace id') + k.mono(884, 200, 'cb2f341a26d9'), KP({ on: 2, now: ['2@id', '3@id'], wait: '@id' }));
-    s += w.win(96, 246, 1088, 340, 'Phoenix', 'web', { on: 3, now: ['4@page'], wait: '@phoenix' }) + part('<rect class="hl" x="112" y="302" width="1056" height="44" rx="12"/><rect x="118" y="306" width="1044" height="36" rx="18" fill="#EEF1F6"/>' + k.mono(140, 331, 'phoenix.example.com/redirects/traces/<tspan style="' + bold + '">cb2f341a26d9</tspan>'), KP({ on: 3, now: ['3@address'], wait: '@address' }));
+    s += w.win(96, 246, 1088, 340, 'Phoenix', 'web', { on: 3, now: ['4@page'], wait: '@puts' }) + part('<rect class="hl" x="112" y="302" width="1056" height="44" rx="12"/><rect x="118" y="306" width="1044" height="36" rx="18" fill="#EEF1F6"/>' + k.mono(140, 331, 'phoenix.example.com/redirects/traces/<tspan style="' + bold + '">cb2f341a26d9</tspan>'), KP({ on: 3, now: ['3@address'], wait: '@puts' }));
     TR.forEach(function (q, i) {
       var Y = ry(i) + 14, X = x0 + a[i] * px, W = Math.max(4, d[i] * px);
       s += part('<rect class="hl" x="108" y="' + (Y - 24) + '" width="1064" height="48" rx="8"/>' + (i ? t.elbow(134, i === 1 ? ry(0) + 30 : ry(i - 1) + 14, Y, 16) : '') + text(120 + (i ? 40 : 0), Y + 8, q[1], i ? {} : B), KP({ on: 4, now: ['4@lines'].concat(i === 1 ? ['5@first'] : []), wait: '@opens+' + (300 + i * 200) }));
@@ -47,7 +47,7 @@
     var v = k.studio, D = k.d3, G = { x: 356, y: 200, z: 0, rx: -15, ry: -8 }, PO = v.on(G, { x: -119, y: 4, z: -8 }), PN = v.on(G, { x: 119, y: 4, z: -8 }), OF = { x: 250, y: 302, z: 40, rx: -15, ry: -4, rz: -4 }, tr = {}, pg = function (id, a, b, c) { return v.solid(id, a, 222, 72, c, { d: 40, fs: 22, sub: b }); };
     s += w.txt(96, 114, 'Help pages: rag/docs', { on: 0 }, { s: bold }) + v.scene(pg('t12o', 'late-fees-2025.md', '$25', 'sand') + pg('t12x', 'late-fees-2025.md', '$25', 'clay') + pg('t12n', 'late-fees.md', '$30', 'mint') + v.glass('t12g', 506, 108, '', { d: 66, r: 22, e: 7 }), { on: 0 }, 't12', [2600, '28% 26%']);
     s += w.txt(478, 210, 'No new page', { on: 2, off: '3@new', now: ['2@nobody'], wait: '@nobody' }, { a: 'middle', c: 'k' });
-    tr.t12g = { 0: function () { return [[0, G]]; } }; tr.t12o = { 0: function () { return [[0, PO]]; } }; tr.t12x = { 0: function () { return [[0, { o: 0 }]]; } };
+    tr.t12g = { 0: function () { return [[0, G]]; } }; tr.t12o = { 0: function () { return [[0, { o: 0 }]]; }, 1: function () { return v.drop(PO, L(1, '@finds', 0), 700, 60); } }; tr.t12x = { 0: function () { return [[0, { o: 0 }]]; } };
     tr.t12n = { 0: function () { return [[0, { o: 0 }]]; }, 3: function () { return v.drop(PN, L(3, '@new', 0), 760, 120); } };
     var gone = function () { v.move('t12o', false, [[0, { o: 0 }]]); v.move('t12x', false, [[0, OF]]); };
     s += w.term(96, 346, 520, 170, 'Terminal of Tom', { on: 3, wait: '@takes' }) + w.cmd(108, 412, 496, '$ rm rag/docs/late-fees-2025.md', { on: 3, now: ['3@out'], wait: '@takes' }) + w.cmd(108, 446, 496, '$ cp rules/late-fees.md rag/docs/', { on: 3, now: ['3@new'], wait: '@puts' }) + w.cmd(108, 480, 496, '$ uv run python -m rag.ingest', { on: 4, now: ['4@builds'], wait: '@builds' });
@@ -65,7 +65,7 @@
       if (i) s += part(t.elbow(x + 42, i === 1 ? ry[0] + 18 : ry[1], y, 18), KP({ on: q[3], wait: q[4] }));
       s += t.row(x, y + 8, w, [[x + 28 + (i ? 42 : 0), q[0], i ? '' : bold], [x + 480, q[1], '', 'end']], { on: q[3], now: q[5], wait: q[4] }, bad, 54) + part('<text x="' + (x + w - 28) + '" y="' + (y + 8) + '" text-anchor="end" style="' + bold + ';fill:' + (bad ? '#A06353' : '#4B7A55') + '">' + q[2] + '</text>', KP({ on: bad ? 4 : q[3], wait: bad ? '@error' : q[4] }));
     });
-    s += part(label(0, 462, 'KeyError: no payment P-9999', [x + w - 60, ry[1] + 16], { right: x + w, from: [x + w - 60, 442] }), { on: 4, now: ['4@error', '7@error'], off: 6, wait: '@error' });
+    s += part(label(0, 462, 'KeyError: no payment P-9999', [x + w - 60, ry[1] + 16], { right: x + w, from: [x + w - 60, 442] }), { on: 4, now: ['4@error', '7@error'], off: '5@model', wait: '@error' });
     // the user sees only the chat
     s += k.work.phone(866, 100, 284, { on: 3, now: ['3@user'], wait: 0 }, { h: 356, name: 'Bill company' }) + k.work.chat(866, 100, 284, [{ me: 1, t: ['When will it post?', 'Payment P-9999'], o: { on: 3, now: ['3@asks'], wait: '@asks' } }, { t: ['It was just posted', 'today (12:00 AM).'], o: { on: 6, off: '7@invented', wait: '@said' } }]) + k.work.chat(866, 180, 284, [{ hot: 1, t: ['It was just posted', 'today (12:00 AM).'], o: { on: 7, now: ['7@invented'], wait: '@invented' } }]);
     s += part(text(85, 470, 'Five runs of the same question', B), KP({ on: 6, wait: '@five' }));
@@ -131,10 +131,10 @@
       ['Trust the word OK', 'It only means that nothing crashed', 7, '@trust', '@because']]]];
     c2.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 5 : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 5 : 0, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 10) + '" width="' + (W - 20) + '" height="' + (H - 20) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 58) : k.tick(x + 35, y + 58)) + text(x + 62, y + 66, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 102, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });
@@ -152,7 +152,7 @@
     N.forEach(function (q, i) { s += part(text(BX + 26, y(i) + 7, q, i ? {} : B), KP({ on: 1, wait: i * 120 }));
       tr['t18b' + i] = { 0: function () { return [[0, { o: 0 }]]; }, 2: function () { return v.slide(PB(i), L(2, '@writes', 0) + i * 260, 760, -330); }, 4: function () { var a = L(4, '@reads', 0) + i * 300, p = PB(i); return [[0, p], [a, p, v.IO], [a + 220, PB(i, { z: 34 }), v.IO], [a + 520, p]]; } }; });
     tr.t18x = { 0: function () { return [[0, { o: 0 }]]; } }; tr.t18g = { 0: function () { return [[0, G]]; } }; tr.t18s = { 0: function () { return [[0, { x: 750, y: 372, z: -60 }]]; } };
-    var OUT = PB(2, { x: 58, z: 6 }), bad = function () { v.move('t18b2', false, [[0, { o: 0 }]]); v.move('t18x', false, [[0, OUT]]); };
+    var OUT = PB(2, { x: 40, z: 6 }), bad = function () { v.move('t18b2', false, [[0, { o: 0 }]]); v.move('t18x', false, [[0, OUT]]); };
     s += w.who('Tom', 1086, 268, 1.35, { on: 0, now: ['4@tom'] }) + part(arrow('M1034,232 H930', [916, 232], NAVY, { a: 180 }), { on: 3, cls: 'draw keep', wait: '@leads' }) + part(label(976, 150, 'Trace id'), { on: 3, now: ['3@id'], wait: '@id' });
     s += lab(BX, 390, 'Only the steps that you marked are here', { on: 5, now: ['5@marked'], wait: '@shows' });
     s += part(k.paper(96, 432, 1088, 200, '', NAVY) + text(124, 472, 'Your turn', B) + '<path class="rule" d="M124,490 H1156"/>', KP({ on: 6, wait: 0 }));

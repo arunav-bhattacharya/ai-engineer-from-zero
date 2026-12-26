@@ -15,12 +15,13 @@
     s += t.scene('<div class="a" id="c1z"></div>' + t.shade('c1f', 720, 110, .15) + solid('c1r', 660, 40, 20, 40, RAIL, '') + page('c1n', ME, 'New page', '6 pm', 'rgba(255,255,255,.42)') + page('c1o', WHITE, 'Old page', '8 pm', '#D5E0F1') + t.shade('c1g', 240, 60, .16) + page('c1k', t.KIND.hot, 'Old page', '8 pm', 'rgba(255,255,255,.42)')
       + '<div class="a d3" id="c1y" style="left:0;top:0;width:0;height:0">' + solid('', 20, 330, 8, 16, RAIL, '', [0, -180]) + solid('', 22, 58, 9, 16, RAIL, '', [-52, 34]) + solid('', 22, 58, 9, 16, RAIL, '', [52, 34]) + solid('', 138, 48, 18, 26, WHITE, '<div class="a t" style="inset:0;text-align:center;line-height:46px;font-size:25px;font-weight:700">Search</div>', [0, 0]) + '</div>', { on: 0 }, 'c1c');
     s += t.says(326, 44, ['Until when', 'can I pay today?'], { on: 1, off: 6, wait: '@asks' }, { size: 30, tail: 34 });
-    s += t.sheet(376, 202, 300, 186, 'Support bot', { on: 4, off: 6, wait: 0 }, 1);
+    s += t.sheet(376, 202, 300, 186, 'Support bot', { on: 2, off: 6, wait: '@model' }, 1) + t.words(407, 268, 50, ['. . .'], { on: 2, off: 4, wait: '@writes' });
     s += t.words(407, 282, 50, ['Until 8 pm'], { on: 4, off: 6, wait: '@eight' });
     s += t.sure(604, 214, { on: 5, off: 6, wait: '@sure' });
     s += t.stamp(500, 354, 'Too late', { on: 4, off: 6, wait: '@late' }, -4);
     s += t.log(394, 418, 'bot.log: 0 errors', { on: 5, off: 6, wait: '@error' });
     s += t.name(84, 76, ['Where', 'RAG breaks'], ['A search finds the text,', 'a model writes the answer'], { on: 6, wait: '@rag' }, '@search', 100);
+    s += t.says(92, 440, ['The model writes: 8 pm'], { on: 6, off: 8, wait: '@writes' }, { size: 28, kind: 'you', tail: 0 });
     s += t.promise(92, 440, [['Find the place', '@find'], ['Repair it', '@repair'], ['Test it', '@test']], 8);
     var hide = [0, { x: 0, y: 0, o: 0 }], P = function (Q, x, y, z) { return t.on(Q, { x: x, y: y, z: z || 0 }); }, foot = function (Q) { return { x: 640 + (Q.x - 640) * 1.2, y: 640, z: -300, s: 1.1 }; }, under = { x: F.x + 4, y: F.y + 40, z: 0 };
     var G = function (Q, x, y, z) { return P(Q, x, y, (z || 0) + 2); }, FX = Object.assign({}, F);

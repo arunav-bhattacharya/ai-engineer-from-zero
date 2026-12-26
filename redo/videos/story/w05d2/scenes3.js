@@ -21,7 +21,7 @@
     var TX = 562, TW = 350, PX = 928, tl = function (i) { return 184 + i * 34; };
     s += w.term(TX, 110, TW, 250, 'Terminal', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(0), TW - 24, '$ uv run python \\', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(1), TW - 24, '  w05/ask_runbook.py', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(2), TW - 24, '=== AT THE HEADINGS:', { on: 2, now: ['2@list'], wait: '@new' }) + w.cmd(TX + 12, tl(3), TW - 24, '3 chunks,', { on: 2, now: ['2@list'], wait: '@new' }) + w.cmd(TX + 12, tl(4), TW - 24, 'the search picks chunk 2', { on: 4, now: ['4@picks'], wait: '@picks' });
     s += part('<rect class="hl" x="' + (TX - 6) + '" y="380" width="' + (TW + 12) + '" height="140" rx="20"/><rect class="sheet" x="' + TX + '" y="386" width="' + TW + '" height="128" rx="14"/>' + t.lens(TX + 34, 420) + text(TX + 66, 428, 'Chunk 2, its header', B) + text(TX + 24, 466, 'Payment queue is stuck', { c: 'k' }) + text(TX + 24, 494, '&gt; Restart the worker', { c: 'k' }), KP({ on: 4, now: ['4@picks'], wait: '@picks' }));
-    s += w.phone(PX, 110, 256, { on: 2, now: [], wait: '@new' }, { name: 'Runbook bot' }) + w.chat(PX, 110, 256, [{ me: 1, t: ['Can I restart', 'the worker now?'], o: { on: 3, now: ['3@question'], wait: '@asks' } }, { t: ['No, you must first', 'stop the import', 'job …'], o: { on: 5, now: ['5@no'], wait: '@no' } }, { me: 1, t: ['Who can help me', 'at night?'], o: { on: 6, now: ['6@who'], wait: '@who' } }, { t: ['You should contact', 'the On-call team …'], o: { on: 7, now: ['7@team'], wait: '@names' } }], { at: 98, gap: 10 });
+    s += w.phone(PX, 110, 256, { on: 3, now: [], wait: 0 }, { name: 'Runbook bot' }) + w.chat(PX, 110, 256, [{ me: 1, t: ['Can I restart', 'the worker now?'], o: { on: 3, now: ['3@question'], wait: '@asks' } }, { t: ['No, you must first', 'stop the import', 'job …'], o: { on: 5, now: ['5@no'], wait: '@no' } }, { me: 1, t: ['Who can help me', 'at night?'], o: { on: 6, now: ['6@who'], wait: '@who' } }, { t: ['You should contact', 'the On-call team …'], o: { on: 7, now: ['7@team'], wait: '@names' } }], { at: 98, gap: 10 });
     s += w.note(PX - 16, 630, 'Real answers', { on: 5, wait: '@no' }, 'end');
     s += w.tag('Only the cut is new', 322, 616, { on: 8, now: ['8@cut'], wait: '@only' });
     return { s: s, dy: 6 };
@@ -32,7 +32,7 @@
     return { s: d.when([
       ['Do all pages fit into the context?', 'The text that the model reads at one time', 'Yes', 'Send all, cut nothing', 'Up to about 500 pages', 2, 3, '@context', '@yes', '@nothing', 'No'],
       ['Do your pages have headings?', 'Runbooks, help pages', 'Yes', 'Cut at the headings', 'And a header on each chunk', 5, 6, '@runbooks', '@yes', '@header', 'No'],
-      ['Is it text with no parts?', 'For example a long chat', 'Yes', 'Cut by count', 'With a little overlap', 7, 8, '@example', '@cut', '@overlap']], { n: 1, nw: '@three', w: 524, rx: 790, g: 160, y: 124 }) + w.note(790, 246, 'Limit from Anthropic, 2024', { on: 4, wait: '@anthropic' }), dy: 6 };
+      ['Is it text with no parts?', 'For example a long chat', 'Yes', 'Cut by count', 'With a little overlap', 7, 8, '@example', '@cut', '@overlap']], { n: 1, nw: '@three', w: 524, rx: 790, g: 160, y: 124 }) + w.tag('Does your bot need chunks?', 640, 330, { on: 1, off: 2, now: ['1@every'], wait: '@every' }) + w.note(790, 246, 'Limit from Anthropic, 2024', { on: 4, wait: '@anthropic' }), dy: 6 };
   };
 
   // step 17

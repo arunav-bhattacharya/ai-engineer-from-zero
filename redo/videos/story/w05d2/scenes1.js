@@ -69,7 +69,7 @@
     s += part(k.cloud(a[0] + 116, a[1] - 176, 124, 92, a[0] + 12, a[1] - 100) + cup(a[0] + 114, a[1] - 168), KP({ on: 4, off: 6, wait: '@tea' })) + part(k.cross(C.x - 96, 504) + text(C.x - 72, 512, 'Where is the kettle?'), KP({ on: 4, wait: '@kettle' }));
     s += part(k.halo(G.x, G.y, 96, 30) + k.draw('ScrewBag', G.x, G.y, G.z, { label: '' }), { on: 5, now: ['5@bag', '7@small'], cls: 'keep', wait: '@bag' }) + part(k.draw('ScrewBag', G.x, G.y, G.z, { label: 'screws', p: 'tag' }), KP({ on: 5, wait: '@wrote' })) + part(label(G.x, 450, 'Label: screws'), { on: 5, now: ['5@screws'], wait: '@wrote' });
     s += part(k.bubble(a[0] + 40, a[1] - 160, 'For which furniture?', a[0] + 8), { on: 6, now: ['6@which'], wait: '@which' });
-    s += d.duo(700, 540, 242, 'Large box', 'Too many subjects', { on: 7, now: ['7@large'], wait: '@large' }, '#C07F6E', { c: 'badt' }) + d.duo(960, 540, 224, 'Small bag', 'No subject', { on: 7, now: ['7@small'], wait: '@small' }, '#C07F6E', { c: 'badt' });
+    s += d.duo(684, 540, 242, 'Large box', 'Too many subjects', { on: 7, now: ['7@large'], wait: '@large' }, '#C07F6E', { c: 'badt' }) + d.duo(950, 540, 234, 'Small bag', 'No subject', { on: 7, now: ['7@small'], wait: '@small' }, '#C07F6E', { c: 'badt' });
     return { s: s };
   };
 
@@ -88,12 +88,12 @@
   S[7] = function () {
     var s = '', X = 96, Y = 112, C = [X + 176, 640, 850], H = 88, cy = function (i) { return Y + 62 + i * H + H / 2; }, pic = function (i, svg, on, W) { return part(svg, KP({ on: on, wait: W })); };
     s += d.table(X, Y, 1088, [C[0], 640], ['At the move', 'In the software'], [
-      [['A room', 2, '@room'], ['One part of a page, under its heading', 2, '@part']],
-      [['A box', 3, '@box'], ['A chunk', 3, '@chunk']],
+      [['A room', 1, '@place'], ['One part of a page, under its heading', 2, '@part']],
+      [['A box', 1, '@boxes'], ['A chunk', 3, '@chunk']],
       [['The label', 4, '@label'], ['The list of numbers', 4, '@list']],
       [['“for the bed”', 5, '@bed'], ['The header: one more line in the chunk', 5, '@line']],
-      [['She can look into a box', 6, '@open'], ['The bot gets only the picked chunks', 7, '@picks']]], { H: H });
-    s += pic(0, k.draw('OldHouse', X + 86, cy(0) + 2, .21), 2, '@room') + pic(1, k.draw('MoveBox', X + 86, cy(1) + 22, .82, { label: '' }), 3, '@box') + pic(2, '<rect x="' + (X + 32) + '" y="' + (cy(2) - 20) + '" width="108" height="40" rx="6" fill="#fff" stroke="#8F9CB4" stroke-width="1.4"/>' + text(X + 86, cy(2) + 8, 'various', { a: 'middle', s: 'font-weight:700;fill:' + NAVY }), 4, '@label') + pic(3, k.draw('ScrewBag', X + 86, cy(3) + 33, 1, { label: 'screws', sub: 'for the bed' }), 5, '@bed') + pic(4, k.draw('MoveBox', X + 86, cy(4) + 24, .78, { open: 1, label: '', things: ['TableLamp', 'Books'] }), 6, '@open');
+      [['She can look into a box', 6, '@open'], ['The bot gets only the picked chunks', 7, '@cannot']]], { H: H });
+    s += pic(0, k.draw('OldHouse', X + 86, cy(0) + 2, .21), 1, '@place') + pic(1, k.draw('MoveBox', X + 86, cy(1) + 22, .82, { label: '' }), 1, '@boxes') + pic(2, '<rect x="' + (X + 32) + '" y="' + (cy(2) - 20) + '" width="108" height="40" rx="6" fill="#fff" stroke="#8F9CB4" stroke-width="1.4"/>' + text(X + 86, cy(2) + 8, 'various', { a: 'middle', s: 'font-weight:700;fill:' + NAVY }), 4, '@label') + pic(3, k.draw('ScrewBag', X + 86, cy(3) + 33, 1, { label: 'screws', sub: 'for the bed' }), 5, '@bed') + pic(4, k.draw('MoveBox', X + 86, cy(4) + 24, .78, { open: 1, label: '', things: ['TableLamp', 'Books'] }), 6, '@open');
     return { s: s, dy: 6 };
   };
 })();

@@ -24,26 +24,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The amount that nobody read |  | 38 s |
-| 2 | An amount from nowhere |  | 26 s |
-| 3 | What the model can see |  | 24 s |
-| 4 | A shoe in size 38 |  | 32 s |
-| 5 | The same in the app |  | 27 s |
-| 6 | Write a tool and describe it |  | 34 s |
-| 7 | The model writes a request |  | 28 s |
-| 8 | Your code checks, then reads |  | 30 s |
-| 9 | The result goes back |  | 30 s |
-| 10 | The repair in the terminal |  | 41 s |
-| 11 | Your coding assistant does the same |  | 33 s |
+| 1 | The amount that nobody read |  | 39 s |
+| 2 | An amount from nowhere |  | 27 s |
+| 3 | What the model can see |  | 25 s |
+| 4 | A shoe in size 38 |  | 33 s |
+| 5 | The same in the app |  | 28 s |
+| 6 | Write a tool and describe it |  | 35 s |
+| 7 | The model writes a request |  | 29 s |
+| 8 | Your code checks, then reads |  | 32 s |
+| 9 | The result goes back |  | 32 s |
+| 10 | The repair in the terminal |  | 42 s |
+| 11 | Your coding assistant does the same |  | 34 s |
 | 12 | Two bills, two requests |  | 21 s |
-| 13 | When a result is lost |  | 26 s |
-| 14 | Say what went wrong |  | 35 s |
-| 15 | A right form, a wrong bill |  | 39 s |
-| 16 | When to use a tool, and when not |  | 36 s |
-| 17 | Dos and don’ts |  | 47 s |
-| 18 | The whole picture, and your turn |  | 29 s |
+| 13 | When a result is lost |  | 27 s |
+| 14 | Say what went wrong |  | 36 s |
+| 15 | A right form, a wrong bill |  | 40 s |
+| 16 | When to use a tool, and when not |  | 38 s |
+| 17 | Dos and don’ts |  | 49 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 9:34.
+Total: about 9:58.
 
 ### 1. The amount that nobody read
 

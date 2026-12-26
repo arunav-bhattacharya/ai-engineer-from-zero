@@ -44,7 +44,8 @@
     var IN = on(M, -190, 10), OUTP = on(M, 168, 10);
     tr.o1i = { 1: function () { var a = L(1, '@late', 0), f = { x: 560, y: 150, z: 40, o: 0 }; return [[0, f], [a, f], [a + 160, P(f, { o: 1 }), t.IO], [a + 1100, P(IN, { x: IN.x - 40, y: IN.y - 62, z: IN.z + 130 })]]; },
       2: function () { var f = P(IN, { x: IN.x - 40, y: IN.y - 62, z: IN.z + 130 }), a = L(2, '@goes', 0); return [[0, f], [a, f, t.IO], [a + 420, P(IN, { z: IN.z + 20, rx: 62, y: IN.y - 14 }), t.IN], [a + 700, P(IN, { rx: 78, s: .7, o: 0 })]]; } };
-    tr.o1o = { 2: function () { var a = L(2, '@comes', 200), f = P(OUTP, { rx: 70, s: .7, o: 0 }); return [[0, f], [a, f, t.OUT], [a + 380, P(OUTP, { z: OUTP.z + 90, y: OUTP.y + 26, x: OUTP.x - 20 }), t.IO], [a + 900, { x: 700, y: 330, z: 60 }, t.IO], [a + 1350, { x: 500, y: 300, o: 0, s: .9 }]]; } };
+    tr.o1o = { 2: function () { var a = L(2, '@comes', 200), f = P(OUTP, { rx: 70, s: .7, o: 0 }); return [[0, f], [a, f, t.OUT], [a + 380, P(OUTP, { z: OUTP.z + 90, y: OUTP.y + 26, x: OUTP.x - 20 }), t.IO], [a + 900, { x: 700, y: 330, z: 60 }, t.IO], [a + 1350, { x: 500, y: 300, o: 0, s: .9 }]]; },
+      5: function () { var a = L(5, '@writes', 0), f = P(OUTP, { rx: 70, s: .7, o: 0 }); return [[0, f], [a, f, t.OUT], [a + 420, P(OUTP, { z: OUTP.z + 90, y: OUTP.y + 26, x: OUTP.x - 20 })]]; }, 6: function () { var f = P(OUTP, { z: OUTP.z + 90, y: OUTP.y + 26, x: OUTP.x - 20 }); return [[0, f], [300, P(f, { o: 0 })]]; } };
     var OUT2 = P(on(C, 0, 128), {}), way = function () { var a = L(7, '@two', -100); return [[0, on(C, 0)], [a, on(C, 0), t.IO], [a + 1000, P(OUT2, { x: OUT2.x - 6 }), t.IO], [a + 1300, OUT2]]; };
     tr.o1h = {};
     return { s: s, bare: 1, go: play(tr, 8, {

@@ -6,8 +6,8 @@
   // step 8: 98 words of the runbook in the colors of its three parts, and the five chunks
   S[8] = function () {
     var s = '', X = 96, D = 11.1, col = function (i) { return i < 5 ? '#C9D1DF' : i < 33 ? P1 : i < 72 ? P2 : P3; }, cells = function (a, b, y, h, c) { var q = '', i; for (i = a; i < b; i++) q += '<rect x="' + (X + i * D) + '" y="' + y + '" width="9" height="' + h + '" rx="2.4" fill="' + (c || col(i)) + '"/>'; return q; }, Y = [266, 314, 362, 410, 458], R = [[0, 30], [20, 50], [40, 70], [60, 90], [80, 98]], at = [L(2, '@thirty'), L(2, '@thirty#2'), L(2, '@again') + 300, L(2, '@again') + 600, L(2, '@again') + 900];
-    s += w.txt(X, 132, 'The runbook, word by word', { on: 0 }, B) + part(cells(0, 98, 178, 34), KP({ on: 0 })) + part('<rect class="hl" x="' + (X - 7) + '" y="171" width="1102" height="48" rx="8"/>' + cells(0, 98, 178, 34), KP({ on: 0, now: ['1@words', '5@words'] }));
-    [['Check the queue', 5], ['Restart the worker', 33], ['Who to call', 72]].forEach(function (q) { s += part(text(X + q[1] * D, 166, q[0], { c: 'k' }), KP({ on: 1, wait: 0 })); });
+    s += w.txt(X, 126, 'The runbook, word by word', { on: 0 }, B) + part(cells(0, 98, 178, 34), KP({ on: 0 })) + part('<rect class="hl" x="' + (X - 7) + '" y="171" width="1102" height="48" rx="8"/>' + cells(0, 98, 178, 34), KP({ on: 0, now: ['1@words', '5@words'] }));
+    [['Check the queue', 5], ['Restart the worker', 33], ['Who to call', 72]].forEach(function (q) { s += part(text(X + q[1] * D, 160, q[0], { c: 'k' }), KP({ on: 1, wait: 0 })); });
     s += '@@SCENE@@';
     R.forEach(function (r, i) { s += part(i ? text(X + r[0] * D - 14, Y[i] + 8, 'Chunk ' + (i + 1), { a: 'end', c: 'k' }) : text(X + r[1] * D + 16, Y[i] + 8, 'Chunk 1', { c: 'k' }), KP({ on: 2, wait: at[i] })); });
     s += w.ltag('Overlap: 10 words, two times', X, 524, { on: 3, now: ['3@overlap'], wait: '@overlap' });
@@ -56,7 +56,7 @@
     s += v.scene([['a', one, 'sky'], ['b', two, 'sky']].map(function (q) { return v.solid('n10' + q[0], q[1].join('<br>'), W - 24, 120, q[2], { d: 40, fs: 24, r: 16 }); }).join('') + [['c', 'Payment queue is stuck &gt; Restart the worker'], ['d', 'Email queue is stuck &gt; Restart the worker']].map(function (q) { return v.solid('n10' + q[0], q[1], W - 24, 48, 'blue', { d: 40, fs: 22, r: 14 }); }).join(''), { on: 0 }, 'n10z', [2600, '50% 48%']);
     s += part(k.xmark(X[0] + 14, 426) + text(X[0] + 38, 434, 'A restart is not safe', w.BAD), KP({ on: 2, wait: '@not' })) + part(k.tick(X[1] + 14, 426) + text(X[1] + 38, 434, 'A restart is safe', w.G), KP({ on: 2, wait: '@safe' }));
     s += [0, 1].map(function (i) { return part(k.slot(X[i] + 12, Y - 54, W - 24, ''), KP({ on: 4, off: 5, wait: '@line' })) + part(text(X[i] + 34, Y - 45, 'Name of the page', { c: 'k' }), KP({ on: 4, off: 5, wait: '@name' })) + part(text(X[i] + 262, Y - 45, '&gt; Heading', { c: 'k' }), KP({ on: 4, off: 5, wait: '@heading' })); }).join('');
-    s += w.tag('Which queue?', 530, 126, { on: 3, off: 5, now: ['3@which'], wait: '@which' }) + w.tag('Header', X[0] + 58, 172, { on: 5, now: ['5@header'], wait: '@header' });
+    s += w.tag('Which queue?', 530, 126, { on: 3, off: 5, now: ['3@which'], wait: '@which' }) + w.tag('Header', X[0] + 268, 126, { on: 5, now: ['5@header'], wait: '@header' });
     s += part(t.lens(X[0] + 40, 530) + text(X[0] + 74, 538, 'Search', B), KP({ on: 3, now: [], wait: '@search' })) + k.brain(X[1] + 60, 536, .5, 'n10', { on: 3, now: ['3@model'], wait: '@model' }, 0) + part(text(X[1] + 122, 544, 'Model', B), KP({ on: 3, wait: '@model' }));
     s += w.txt(X[0] + 176, 538, 'reads one chunk alone', { on: 3, off: '6@list', wait: '@alone' }, { c: 'k' }) + w.txt(X[1] + 208, 544, 'reads one chunk alone', { on: 3, off: '6@text', wait: '@alone' }, { c: 'k' });
     s += w.txt(X[0] + 176, 538, 'compares the header too', { on: 6, wait: '@list' }, w.G) + w.txt(X[1] + 208, 544, 'reads the header too', { on: 6, wait: '@text' }, w.G);

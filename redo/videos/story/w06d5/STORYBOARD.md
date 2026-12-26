@@ -22,26 +22,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The search brings the old page |  | 43 s |
-| 2 | The bot says eight |  | 27 s |
-| 3 | A stricter rule does not help |  | 27 s |
-| 4 | The soup tastes sour |  | 25 s |
-| 5 | First, look at the counter | Kitchen | 28 s |
-| 6 | Back to the cold store | Kitchen | 30 s |
-| 7 | The same places in RAG | Both | 36 s |
-| 8 | Look at the text in the prompt |  | 31 s |
-| 9 | Both pages are in the index |  | 32 s |
-| 10 | Two pages, two answers |  | 29 s |
-| 11 | First, a test that fails |  | 31 s |
-| 12 | Repair the place that failed |  | 37 s |
-| 13 | A question with two facts |  | 42 s |
-| 14 | A row without its header |  | 39 s |
-| 15 | A staff page for a customer |  | 51 s |
-| 16 | Three questions for a wrong answer | Flat | 30 s |
-| 17 | Dos and don’ts |  | 46 s |
-| 18 | The whole picture, and your turn |  | 33 s |
+| 1 | The search brings the old page |  | 45 s |
+| 2 | The bot says eight |  | 28 s |
+| 3 | A stricter rule does not help |  | 29 s |
+| 4 | The soup tastes sour |  | 26 s |
+| 5 | First, look at the counter | Kitchen | 29 s |
+| 6 | Back to the cold store | Kitchen | 31 s |
+| 7 | The same places in RAG | Both | 38 s |
+| 8 | Look at the text in the prompt |  | 33 s |
+| 9 | Both pages are in the index |  | 34 s |
+| 10 | Two pages, two answers |  | 31 s |
+| 11 | First, a test that fails |  | 32 s |
+| 12 | Repair the place that failed |  | 38 s |
+| 13 | A question with two facts |  | 44 s |
+| 14 | A row without its header |  | 40 s |
+| 15 | A staff page for a customer |  | 54 s |
+| 16 | Three questions for a wrong answer | Flat | 31 s |
+| 17 | Dos and don’ts |  | 48 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 10:19.
+Total: about 10:44.
 
 ### 1. The search brings the old page
 

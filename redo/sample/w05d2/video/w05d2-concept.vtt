@@ -1,376 +1,376 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.353
+00:00:00.800 --> 00:00:06.616
 At night, all payments stop, and a developer asks the help bot: can I restart the program?
 
-00:00:07.053 --> 00:00:12.194
+00:00:07.316 --> 00:00:12.716
 The help page has the answer, but it is long, so a script cuts it into pieces for the search.
 
-00:00:12.893 --> 00:00:18.341
+00:00:13.416 --> 00:00:19.139
 One cut goes through a sentence, and its start falls away: the warning to stop the import first.
 
-00:00:19.041 --> 00:00:23.818
+00:00:19.839 --> 00:00:24.859
 An AI model gets only the lower piece, and it writes: yes, restart the program.
 
-00:00:24.518 --> 00:00:28.561
+00:00:25.559 --> 00:00:29.786
 It sounds sure, but now customers pay two times, and no error comes.
 
-00:00:29.261 --> 00:00:33.259
+00:00:30.486 --> 00:00:34.685
 These pieces are called chunks, and to cut a page into them is called chunking.
 
-00:00:33.959 --> 00:00:38.131
+00:00:35.385 --> 00:00:39.785
 In this video, you see where to cut, what to write on each piece, and how to test it.
 
-00:00:40.331 --> 00:00:45.100
+00:00:41.985 --> 00:00:47.001
 The developer is Helen, and the alarm on her phone says: the payment queue is stuck.
 
-00:00:45.800 --> 00:00:50.079
+00:00:47.701 --> 00:00:52.191
 The queue is a list of payments that wait, and a program, the worker, sends them.
 
-00:00:50.779 --> 00:00:56.142
+00:00:52.891 --> 00:00:58.519
 Her team has forty runbooks on GitHub. A runbook is a page that tells how to repair one problem.
 
-00:00:56.842 --> 00:01:00.669
+00:00:59.219 --> 00:01:03.248
 A bot reads the runbooks, and it tells Helen: yes, you can restart the worker.
 
-00:01:01.369 --> 00:01:07.042
+00:01:03.948 --> 00:01:09.895
 Helen opens the runbook, and she finds the line that the bot left out: stop the import job first.
 
-00:01:07.742 --> 00:01:11.823
+00:01:10.595 --> 00:01:14.889
 The import job is another program, and it writes payments into the same queue.
 
-00:01:14.023 --> 00:01:15.963
+00:01:17.089 --> 00:01:19.113
 The bot did not read the full runbook.
 
-00:01:16.663 --> 00:01:21.764
+00:01:19.813 --> 00:01:25.173
 Last week, a script cut each page into pieces. Tonight, a search picked one piece for her.
 
-00:01:22.464 --> 00:01:24.504
+00:01:25.873 --> 00:01:28.012
 One piece of a page is called a chunk.
 
-00:01:25.204 --> 00:01:29.943
+00:01:28.712 --> 00:01:33.693
 This chunk starts in the middle of a sentence. Its first words are: job first.
 
-00:01:30.643 --> 00:01:34.810
+00:01:34.393 --> 00:01:38.774
 Which job? The words, stop the import job, are only in the chunk before.
 
-00:01:35.510 --> 00:01:39.009
+00:01:39.474 --> 00:01:43.140
 The model reads only this chunk, so it cannot know what to stop.
 
-00:01:41.209 --> 00:01:43.547
+00:01:45.340 --> 00:01:47.788
 So why does a script cut the pages at all?
 
-00:01:44.247 --> 00:01:47.699
+00:01:48.488 --> 00:01:52.114
 The search compares meanings, and for this it needs numbers.
 
-00:01:48.399 --> 00:01:53.782
+00:01:52.814 --> 00:01:58.473
 An embedding model does this: it reads a text, and it writes a list of numbers for its meaning.
 
-00:01:54.482 --> 00:01:58.099
+00:01:59.173 --> 00:02:02.961
 The list has the same length for one line and for twenty pages.
 
-00:01:59.099 --> 00:02:03.301
+00:02:03.861 --> 00:02:08.268
 So a long page with many topics gets a list that says a little of everything.
 
-00:02:04.001 --> 00:02:06.969
+00:02:08.968 --> 00:02:12.093
 A question about one command then fits this page weakly.
 
-00:02:07.669 --> 00:02:12.641
+00:02:12.793 --> 00:02:18.003
 A short chunk with one topic fits much better, so the cut is necessary.
 
-00:02:13.341 --> 00:02:15.841
+00:02:18.703 --> 00:02:21.324
 But the place of the cut decides if the chunk is good.
 
-00:02:18.041 --> 00:02:20.472
+00:02:23.524 --> 00:02:26.083
 You know this problem from a move to a new flat.
 
-00:02:21.172 --> 00:02:26.216
+00:02:26.783 --> 00:02:32.090
 When Helen moved, her nephew took one very large box and put in things from every room.
 
-00:02:26.916 --> 00:02:29.182
+00:02:32.790 --> 00:02:35.179
 On the label he wrote: various.
 
-00:02:29.882 --> 00:02:33.638
+00:02:35.879 --> 00:02:39.834
 On the first evening she wanted a cup of tea, but no box said kettle.
 
-00:02:34.338 --> 00:02:39.448
+00:02:40.534 --> 00:02:45.913
 He also packed a very small bag with six screws, and on it he wrote: screws.
 
-00:02:40.148 --> 00:02:43.188
+00:02:46.613 --> 00:02:49.806
 Helen held the bag and asked: for which piece of furniture?
 
-00:02:43.888 --> 00:02:47.605
+00:02:50.506 --> 00:02:54.417
 The large box had too many subjects, and the small bag lost its subject.
 
-00:02:49.805 --> 00:02:52.855
+00:02:56.617 --> 00:02:59.820
 Helen packed the other things again, room by room.
 
-00:02:53.555 --> 00:02:57.440
+00:03:00.520 --> 00:03:04.603
 When a room ended, the box ended too, even if it was not full.
 
-00:02:58.140 --> 00:03:01.330
+00:03:05.303 --> 00:03:08.659
 The kitchen had too many things for one box, so it got two.
 
-00:03:02.030 --> 00:03:05.304
+00:03:09.359 --> 00:03:12.804
 On the small bag she wrote a little more: screws, for the bed.
 
-00:03:06.004 --> 00:03:09.811
+00:03:13.504 --> 00:03:17.517
 Now each box had one subject, and each label made sense alone.
 
-00:03:12.011 --> 00:03:15.008
+00:03:19.717 --> 00:03:22.869
 Now put the software in the place of the boxes.
 
-00:03:15.708 --> 00:03:18.843
+00:03:23.569 --> 00:03:26.869
 A room is one part of a page, under its heading.
 
-00:03:19.543 --> 00:03:21.281
+00:03:27.569 --> 00:03:29.398
 A box is a chunk.
 
-00:03:21.981 --> 00:03:26.187
+00:03:30.098 --> 00:03:34.524
 The label is the list of numbers, because the search compares only this list.
 
-00:03:26.887 --> 00:03:31.074
+00:03:35.224 --> 00:03:39.634
 The words, for the bed, are one more line in the chunk. It is called the header.
 
-00:03:31.774 --> 00:03:34.613
+00:03:40.334 --> 00:03:43.316
 One thing is different: Helen can open a box and look.
 
-00:03:35.313 --> 00:03:40.419
+00:03:44.016 --> 00:03:49.402
 The bot cannot look into the other chunks, because it gets only the ones that the search picks.
 
-00:03:42.619 --> 00:03:46.217
+00:03:51.602 --> 00:03:55.392
 The script of the team uses the simplest cut: it counts words.
 
-00:03:46.917 --> 00:03:50.816
+00:03:56.092 --> 00:04:00.192
 It takes thirty words, then it moves on by twenty and takes thirty again.
 
-00:03:52.016 --> 00:03:55.967
+00:04:01.392 --> 00:04:05.535
 So ten words come two times, and this is called overlap.
 
-00:03:56.667 --> 00:04:00.124
+00:04:06.235 --> 00:04:09.853
 A short sentence at the cut is then complete in one of the two chunks.
 
-00:04:00.824 --> 00:04:04.328
+00:04:10.553 --> 00:04:14.228
 The runbook has ninety-eight words, and the script makes five chunks.
 
-00:04:05.028 --> 00:04:09.492
+00:04:14.928 --> 00:04:19.646
 This cut works for any text, but it is blind: it does not see where a topic ends.
 
-00:04:11.692 --> 00:04:16.408
+00:04:21.846 --> 00:04:26.808
 Helen prints the five chunks in her terminal, and she reads each one alone.
 
-00:04:17.108 --> 00:04:20.822
+00:04:27.508 --> 00:04:31.415
 Chunk two has the end of one topic and the start of the next one.
 
-00:04:21.522 --> 00:04:27.351
+00:04:32.115 --> 00:04:38.244
 Chunk three is the one that the bot got: it says job first, but not which job.
 
-00:04:28.051 --> 00:04:32.372
+00:04:38.944 --> 00:04:43.493
 Chunk four has the start of a table: who to call, by day and by night.
 
-00:04:33.072 --> 00:04:36.763
+00:04:44.193 --> 00:04:48.075
 But the cut goes through the table, so the row for the night is missing.
 
-00:04:37.463 --> 00:04:42.003
+00:04:48.775 --> 00:04:53.549
 Each chunk is real text from the page, but not one of them is safe to use alone.
 
-00:04:44.203 --> 00:04:48.791
+00:04:55.749 --> 00:05:00.563
 The runbooks are Markdown files, and in Markdown a heading starts with a number sign.
 
-00:04:49.491 --> 00:04:54.296
+00:05:01.263 --> 00:05:06.324
 This page has three parts: check the queue, restart the worker, and who to call.
 
-00:04:54.996 --> 00:04:58.906
+00:05:07.024 --> 00:05:11.136
 One topic ends where the next heading starts, so the new script cuts there.
 
-00:04:59.606 --> 00:05:03.122
+00:05:11.836 --> 00:05:15.537
 Now the page gives three chunks, and each one has one topic.
 
-00:05:03.822 --> 00:05:07.419
+00:05:16.237 --> 00:05:20.026
 The warning and the command are in the same chunk, and the table is complete.
 
-00:05:08.119 --> 00:05:13.420
+00:05:20.726 --> 00:05:26.301
 You do not have to write this cut: LangChain has a tool for it, the Markdown header text splitter.
 
-00:05:14.120 --> 00:05:17.211
+00:05:27.001 --> 00:05:30.250
 If one part is too long, cut it again inside, by count.
 
-00:05:19.411 --> 00:05:24.850
+00:05:32.450 --> 00:05:38.175
 The team has another runbook, for the email queue, and it also has a part: restart the worker.
 
-00:05:25.550 --> 00:05:30.301
+00:05:38.875 --> 00:05:43.855
 With emails, a restart is safe at any time. With payments, it is not.
 
-00:05:31.001 --> 00:05:35.325
+00:05:44.555 --> 00:05:49.082
 The search and the model read each chunk alone, so they cannot see which queue it is.
 
-00:05:36.025 --> 00:05:41.118
+00:05:49.782 --> 00:05:55.119
 So the script writes one line on top of each chunk: the name of the page, then the heading.
 
-00:05:41.818 --> 00:05:45.624
+00:05:55.819 --> 00:05:59.801
 This line is the header: payment queue is stuck, restart the worker.
 
-00:05:46.324 --> 00:05:50.388
+00:06:00.501 --> 00:06:04.760
 The header goes into the list of numbers, and into the text that the model reads.
 
-00:05:51.088 --> 00:05:53.351
+00:06:05.460 --> 00:06:07.829
 Now both know which worker this chunk is about.
 
-00:05:55.551 --> 00:05:58.646
+00:06:10.029 --> 00:06:13.277
 The three chunks of Helen are short. Is short better?
 
-00:05:59.346 --> 00:06:03.038
+00:06:13.977 --> 00:06:17.870
 Chroma, a company that makes a database for such searches, measured it.
 
-00:06:03.738 --> 00:06:06.974
+00:06:18.570 --> 00:06:21.981
 It counted in tokens, and a token is a small piece of a word.
 
-00:06:07.674 --> 00:06:11.719
+00:06:22.681 --> 00:06:26.933
 With eight hundred tokens in a chunk, the search found eighty-five percent of the needed text.
 
-00:06:12.419 --> 00:06:16.375
+00:06:27.633 --> 00:06:31.796
 With two hundred tokens, it found eighty-eight percent, so almost the same.
 
-00:06:17.075 --> 00:06:21.597
+00:06:32.496 --> 00:06:37.266
 But each chunk also brings text that nobody needs, and here the difference is large.
 
-00:06:22.297 --> 00:06:25.318
+00:06:37.966 --> 00:06:41.151
 Of one hundred tokens from the small chunks, seven were useful.
 
-00:06:26.018 --> 00:06:29.434
+00:06:41.851 --> 00:06:45.444
 Of one hundred tokens from the large chunks, not even two were useful.
 
-00:06:30.134 --> 00:06:34.858
+00:06:46.144 --> 00:06:51.133
 So start with about two hundred tokens, and then test other sizes with your own questions.
 
-00:06:37.058 --> 00:06:39.632
+00:06:53.333 --> 00:06:56.027
 A good cut of an old page is still an old answer.
 
-00:06:40.332 --> 00:06:45.669
+00:06:56.727 --> 00:07:02.339
 So Helen looks at the folder of forty files. A small script lists the ones that look wrong.
 
-00:06:46.369 --> 00:06:50.516
+00:07:03.039 --> 00:07:07.391
 One file is almost a copy of another one, so she keeps only one of them.
 
-00:06:51.216 --> 00:06:54.733
+00:07:08.091 --> 00:07:11.782
 One file has an old year in its name, so she takes it out.
 
-00:06:55.433 --> 00:07:00.112
+00:07:12.482 --> 00:07:17.397
 The table needs one more repair, because a row makes no sense without its column names.
 
-00:07:00.812 --> 00:07:06.662
+00:07:18.097 --> 00:07:24.255
 So the new script writes each row as one full line: time, night, team, on call.
 
-00:07:07.362 --> 00:07:11.779
+00:07:24.955 --> 00:07:29.599
 And text in a picture must become real text, because the script cannot read a picture.
 
-00:07:13.979 --> 00:07:17.944
+00:07:31.799 --> 00:07:35.970
 Now the full job, in five questions. The first four repair the chunks.
 
-00:07:18.644 --> 00:07:22.892
+00:07:36.670 --> 00:07:41.110
 Question one: what did the bot read? A chunk that lost the start of the warning.
 
-00:07:23.592 --> 00:07:27.707
+00:07:41.810 --> 00:07:46.136
 Question two: where does the topic end? At the next heading, so she changes the cut.
 
-00:07:28.407 --> 00:07:33.088
+00:07:46.836 --> 00:07:51.770
 Question three: does the chunk make sense alone? With the header, it names the queue.
 
-00:07:33.788 --> 00:07:39.172
+00:07:52.470 --> 00:07:58.141
 Question four: is the table complete? Each row is now one full line, also the row for the night.
 
-00:07:41.372 --> 00:07:46.719
+00:08:00.341 --> 00:08:05.967
 The old lists of numbers belong to the old chunks, so Helen runs the script again.
 
-00:07:47.419 --> 00:07:50.232
+00:08:06.667 --> 00:08:09.623
 An embedding model makes a new list for each new chunk.
 
-00:07:50.932 --> 00:07:55.232
+00:08:10.323 --> 00:08:14.852
 Question five: is the answer correct now? She asks the same question.
 
-00:07:55.932 --> 00:08:00.445
+00:08:15.552 --> 00:08:20.297
 The search picks the chunk with the header: payment queue is stuck, restart the worker.
 
-00:08:01.145 --> 00:08:04.840
+00:08:20.997 --> 00:08:24.886
 And the bot says: no, you must first stop the import job.
 
-00:08:05.540 --> 00:08:10.226
+00:08:25.586 --> 00:08:30.509
 She asks one more question, and the old chunks had no answer for it: who can help me at night?
 
-00:08:10.926 --> 00:08:14.155
+00:08:31.209 --> 00:08:34.611
 Now the bot finds the full line, and it names the team on call.
 
-00:08:14.855 --> 00:08:19.019
+00:08:35.311 --> 00:08:39.698
 The model is the same and the question is the same. Only the cut is new.
 
-00:08:21.219 --> 00:08:24.795
+00:08:41.898 --> 00:08:45.650
 Not every bot needs chunks, so ask three questions first.
 
-00:08:25.495 --> 00:08:30.269
+00:08:46.350 --> 00:08:51.360
 Do all your pages fit into the context, the text that the model can read at one time?
 
-00:08:30.969 --> 00:08:35.042
+00:08:52.060 --> 00:08:56.336
 If yes, send all the pages with each question, and cut nothing.
 
-00:08:35.742 --> 00:08:39.426
+00:08:57.036 --> 00:09:00.910
 The company Anthropic says that this works for up to about five hundred pages.
 
-00:08:40.126 --> 00:08:43.762
+00:09:01.610 --> 00:09:05.428
 Do your pages have headings? Runbooks and help pages have them.
 
-00:08:44.462 --> 00:08:47.675
+00:09:06.128 --> 00:09:09.491
 If yes, cut at the headings, and put a header on each chunk.
 
-00:08:48.375 --> 00:08:50.750
+00:09:10.191 --> 00:09:12.679
 Is it text with no parts, for example a long chat?
 
-00:08:51.450 --> 00:08:53.574
+00:09:13.379 --> 00:09:15.607
 Then cut by count, with a little overlap.
 
-00:08:55.774 --> 00:08:57.828
+00:09:17.807 --> 00:09:19.955
 A few rules keep your chunks good.
 
-00:08:58.528 --> 00:09:02.939
+00:09:20.655 --> 00:09:25.278
 Read twenty chunks alone before you trust a cut, because a bad cut gives no error.
 
-00:09:03.639 --> 00:09:07.923
+00:09:25.978 --> 00:09:30.469
 Put the page name and the heading on each chunk, because this costs nothing.
 
-00:09:08.623 --> 00:09:13.120
+00:09:31.169 --> 00:09:35.895
 Keep the file name with each chunk, so the bot can show where its answer comes from.
 
-00:09:13.820 --> 00:09:18.519
+00:09:36.595 --> 00:09:41.540
 Test each new cut with real questions. The lesson Evaluating RAG shows how.
 
-00:09:19.219 --> 00:09:22.926
+00:09:42.240 --> 00:09:46.133
 Do not copy a chunk size from another team, because your pages are different.
 
-00:09:23.626 --> 00:09:27.596
+00:09:46.833 --> 00:09:50.997
 Do not cut through a table, because a row without its names says nothing.
 
-00:09:28.296 --> 00:09:32.103
+00:09:51.697 --> 00:09:55.705
 Do not keep old chunks after a new cut, because the search can still pick them.
 
-00:09:34.303 --> 00:09:36.474
+00:09:57.905 --> 00:10:00.186
 Look at the whole picture one more time.
 
-00:09:37.174 --> 00:09:41.905
+00:10:00.886 --> 00:10:05.868
 First clean the pages, then cut them at the headings, and put a header on each chunk.
 
-00:09:42.605 --> 00:09:45.785
+00:10:06.568 --> 00:10:09.915
 An embedding model makes a list of numbers for each chunk.
 
-00:09:46.485 --> 00:09:50.065
+00:10:10.615 --> 00:10:14.378
 The search picks the best chunks, and the model reads only these.
 
-00:09:50.765 --> 00:09:53.045
+00:10:15.078 --> 00:10:17.485
 So each chunk must make sense alone.
 
-00:09:53.745 --> 00:09:57.658
+00:10:18.185 --> 00:10:22.300
 Now take one page of your own project, and cut it with a script.
 
-00:09:58.358 --> 00:10:03.342
+00:10:23.000 --> 00:10:28.240
 Print the chunks, read each one alone, and ask: do I know what this is about?
 
-00:10:04.042 --> 00:10:06.826
+00:10:28.940 --> 00:10:31.873
 If you do not know it, the search does not know it either.

@@ -17,7 +17,7 @@
     ['No account', 'No key', 'No cost'].forEach(function (q, i) { var y = 450 + i * 46; s += t.ok(RX + 26, y, { on: 8, wait: ['@account', '@key', '@costs'][i] }) + t.txt(RX + 52, y + 8, q, { on: 8, wait: ['@account', '@key', '@costs'][i] }, B); });
     function rest(n) { v.move('g5w', false, [[0, P]]); v.move('g5s', false, [[0, { x: P.x, y: P.y + H / 2 + 40, z: -160, s: 1.05 }]]); FOUR.forEach(function (q, i) { v.move('g5' + q[0], false, [[0, n >= i + 2 ? T.at(i) : GONE]]); }); }
     var go = { 0: function () { rest(0); }, 1: function (mv) { rest(1); v.move('g5w', mv, [[0, Object.assign({}, P, { ry: -36, z: -140 }), v.OUT], [1300, P]]); if (mv) v.sway('g5cam', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: 2.5 }, 'ease-in-out'], [1, { ry: -1 }]]); } };
-    ['@tools', '@folder', '@model', '@database'].forEach(function (q, i) { go[i + 2] = function (mv) { rest(i + 2); v.move('g5' + FOUR[i][0], mv, v.drop(T.at(i), L(i + 2, q, 100))); }; });
+    ['@tools', '@folder', '@model', '@database'].forEach(function (q, i) { go[i + 2] = function (mv) { rest(i + 2); v.move('g5' + FOUR[i][0], mv, v.drop(T.at(i), L(i + 2, q, 100), 620, 74)); }; });
     go[6] = function (mv) { rest(6); FOUR.forEach(function (q, i) { lift('g5' + q[0], mv, T.at(i), L(6, '@make', 0) + 300 + i * 200); }); };
     go[7] = function () { rest(7); }; go[8] = function () { rest(8); };
     return { s: s, dy: 6, go: go };
@@ -35,9 +35,9 @@
     function rest(n) { v.move('g9w', false, [[0, n >= 3 ? P : Object.assign({ o: 0 }, P)]]); v.move('g9s', false, [[0, { x: P.x, y: P.y + 100, z: -160 }]]); C.forEach(function (c) { v.move('g9' + c[0], false, [[0, n ? at(c) : GONE]]); }); v.move('g9m', false, [[0, M]]); v.move('g9g', false, [[0, n >= 7 ? G : GONE]]); }
     return { s: s, dy: 6, go: {
       0: function () { rest(0); },
-      1: function (mv) { rest(1); C.forEach(function (c) { v.move('g9' + c[0], mv, v.drop(at(c), L(1, c[5], 100))); }); if (mv) v.sway('g9c', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: 2.5 }, 'ease-in-out'], [1, { ry: -1 }]]); },
+      1: function (mv) { rest(1); C.forEach(function (c) { v.move('g9' + c[0], mv, v.drop(at(c), L(1, c[5], 100), 620, 74)); }); if (mv) v.sway('g9c', 40000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: 2.5 }, 'ease-in-out'], [1, { ry: -1 }]]); },
       2: function () { rest(2); },
-      3: function (mv) { rest(3); var a = L(3, '@orbstack', 100); v.move('g9w', mv, [[0, Object.assign({}, P, { y: P.y - 210, o: 0 })], [a, Object.assign({}, P, { y: P.y - 210, o: 0 }), v.IO], [a + 900, P]]); v.glow('g9wr', mv, a + 900, 1300); },
+      3: function (mv) { rest(3); var a = L(3, '@orbstack', 100); v.move('g9w', mv, [[0, Object.assign({}, P, { y: P.y - 66, o: 0 })], [a, Object.assign({}, P, { y: P.y - 66, o: 0 }), v.IO], [a + 900, P]]); v.glow('g9wr', mv, a + 900, 1300); },
       4: function () { rest(4); },
       5: function (mv) { rest(5); C.forEach(function (c, i) { lift('g9' + c[0], mv, at(c), L(5, '@starts', 0) + i * 300); }); },
       6: function (mv) { rest(6); lift('g9m', mv, M, L(6, '@model', 0)); },

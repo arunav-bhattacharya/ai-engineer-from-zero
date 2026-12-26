@@ -25,26 +25,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Green light, wrong answer |  | 42 s |
-| 2 | The ticket on Tom's desk |  | 32 s |
-| 3 | Delivered, but no lamp | Home | 21 s |
-| 4 | One line for each scan | Parcel | 25 s |
-| 5 | Read from the top | Parcel | 26 s |
-| 6 | Each part has its place | Both | 25 s |
-| 7 | The trace of one question | Software | 30 s |
-| 8 | How your code writes the list | Code | 26 s |
-| 9 | Where the traces live |  | 28 s |
-| 10 | From the ticket to the trace |  | 30 s |
-| 11 | Down to the first wrong line |  | 28 s |
-| 12 | Repair the first wrong step |  | 35 s |
-| 13 | A quiet error | Software | 31 s |
-| 14 | Do not save each word | Software | 21 s |
-| 15 | One bot, many questions | Software | 28 s |
-| 16 | When a trace helps |  | 35 s |
-| 17 | Dos and don'ts |  | 34 s |
-| 18 | The whole picture, and your turn |  | 35 s |
+| 1 | Green light, wrong answer |  | 44 s |
+| 2 | The ticket on Tom's desk |  | 33 s |
+| 3 | Delivered, but no lamp | Home | 22 s |
+| 4 | One line for each scan | Parcel | 26 s |
+| 5 | Read from the top | Parcel | 27 s |
+| 6 | Each part has its place | Both | 26 s |
+| 7 | The trace of one question | Software | 31 s |
+| 8 | How your code writes the list | Code | 27 s |
+| 9 | Where the traces live |  | 29 s |
+| 10 | From the ticket to the trace |  | 32 s |
+| 11 | Down to the first wrong line |  | 29 s |
+| 12 | Repair the first wrong step |  | 37 s |
+| 13 | A quiet error | Software | 32 s |
+| 14 | Do not save each word | Software | 22 s |
+| 15 | One bot, many questions | Software | 29 s |
+| 16 | When a trace helps |  | 36 s |
+| 17 | Dos and don'ts |  | 35 s |
+| 18 | The whole picture, and your turn |  | 36 s |
 
-Total: about 8:52.
+Total: about 9:14.
 
 ### 1. Green light, wrong answer
 
