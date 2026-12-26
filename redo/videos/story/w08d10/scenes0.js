@@ -1,35 +1,37 @@
-/* Step 1, the opening, in the studio look: a machine, the app, with one card of the address in front of it. The customer says forget, and the card goes. One week later the address stands in a message again, in clay. The machine turns, and three more copies stand behind it. Then the name, Real delete, and the promise. */
+/* Step 1, the opening in three parts: a customer in a post office, the phone where the assistant deletes the address and sends it to a bike shop one week later, and behind the scene the four places of the address. Only the note is gone, three more copies are there, and nobody looked.
+   At the title the real delete finds each copy and removes all of them. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var A0 = { x: 900, y: 330, z: -260, ry: -52, rx: 6 }, A = { x: 912, y: 334, ry: -24, rx: 6 }, B = { x: 930, y: 334, ry: 46, rx: 7, s: .96 }, C = { x: 996, y: 344, ry: 50, rx: 7, s: .88 };
-  var HERE = { x: 186, y: 1000, z: 9.4 }, WHO = { pose: 'phone', top: '#5F7F9C', topD: '#4C6883', skin: '#F0C9AE', skinD: '#DBAF92', hair: '#2E2B33', cut: 'bob', pants: '#2A3350', pantsD: '#212940' };
+  var k = KIT, S = k.S, t = k.studio, sc, AD = '12 Mill Lane', PL = ['Saved note', 'Old chat', 'Summary', 'Saved answer'], H = 124;
+  // a message in the phone: own chat, because the old chat goes away before the new one starts. me = 1: of the person
+  var bub = function (b, T, id, y, ls, me) { return '<div class="a" id="' + T.id(id) + '" style="inset:0"><div class="a" style="' + (me ? 'right:' + (1280 - b.x - b.w) : 'left:' + b.x) + 'px;top:' + y + 'px;padding:13px 17px 14px;border-radius:22px;border-bottom-' + (me ? 'right' : 'left') + '-radius:7px;background:' + (me ? T.BLUE : '#E8EDF5') + ';color:' + (me ? '#fff' : '#17233F') + ';font-size:calc(var(--hk)*22px);line-height:1.26;white-space:nowrap;font-weight:var(--h0)"><span class="t">' + ls.join('<br>') + '</span></div></div>'; };
+  var dots = function (b, T, id, y) { return T.g(id, T.svg(T.box(b.x, y, 86, 50, 22, '#E8EDF5', 0) + [0, 1, 2].map(function (j) { return '<circle cx="' + (b.x + 25 + j * 18) + '" cy="' + (y + 25) + '" r="5.500" fill="#8FA3C8"/>'; }).join(''))); };
+  var mark = function (b, T, id, y, s, bad) { return T.g(id, T.svg((bad ? T.cross : T.tick)(b.x + 14, y + 14, 13)) + T.row(b.x + 38, y, 28, s, 22.5, { c: bad ? T.CLAY : '#2F7D55', b: 2 })); };
+  var body = function (b, T) {
+    var y = b.y + 4;
+    var sent = T.g('m2', T.svg(T.box(b.x, y + 220, b.w, 106, 14, '#FFFFFF', 1.4)) + T.t(b.x + 16, y + 231, 'To the bike shop', 20.5, { c: T.MUT }) + T.t(b.x + 16, y + 260, 'Please bring it to', 22) + T.t(b.x + 16, y + 287, AD + '.', 22, { b: 2 }), b.x + b.w / 2, y + 273);
+    return bub(b, T, 'r0', y, ['How can I help?']) + bub(b, T, 'u1', y + 72, ['Please forget my', 'old address.'], 1) + bub(b, T, 'r1', y + 188, ['Done.']) + mark(b, T, 'ok', y + 262, 'Note deleted')
+      + T.g('nc', T.row(b.x, y - 4, 28, 'One week later', 20.5, { c: T.MUT, b: 1, w: b.w, al: 'center' })) + bub(b, T, 'u2', y + 38, ['Ask the bike shop', 'to bring my bike.'], 1) + dots(b, T, 'w2', y + 150) + bub(b, T, 'r2', y + 150, ['Message sent.']) + sent + mark(b, T, 'x2', y + 342, 'Old address', 1) + mark(b, T, 'x3', y + 382, 'Bike is gone', 1);
+  };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, R = x + w;
+    return T.top('h1', '1', 'copy deleted') + T.top('h2', '3', 'more copies', T.CLAY) + T.top('h3', '0', 'copies left') + PL.map(function (q, i) {
+      var y = 166 + i * H, h = H - 10, ib = T.box(x + 14, y + 50, w - 28, 50, 10, '#FFFFFF', 1.4, '#8FA3C8').replace('stroke-linejoin', 'stroke-dasharray="7 6" stroke-linejoin'), right = function (id, s, c) { return T.g(id + i, T.row(R - 188, y + 8, 38, s, 21, { w: 170, al: 'right', c: c, b: 1 })); };
+      return T.svg(T.box(x, y, w, h, 13, '#F3F6FB', 1.2)) + T.g('g' + i, T.svg(T.box(x, y, w, h, 13, '#CFE8DF', 1.2))) + T.row(x + 18, y + 8, 38, q, 23, { b: 1 }) + T.svg(ib) + T.g('d' + i, T.svg(T.tick(x + 38, y + 75, 13)) + T.row(x + 62, y + 50, 50, 'deleted', 23, { c: '#2F7D55', b: 1 }))
+        + (i ? T.bar('c' + i, x + 14, y + 50, w - 28, 50, AD, { fill: '#F6D5CB', z: 24, b: 1, c: T.CLAY }) + right('n', 'nobody looked', T.CLAY) + right('fo', 'found', T.BLUE) : '');
+    }).join('');
+  };
+  sc = k.scr({ id: 'd1', pair: 'cu11-post', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'AI assistant', sad: [4, '@stranger'], three: [5, '@behind'], off: [6, '@you'], ray: [1, '@moved'], body: body, panel: panel });
+  var NEW = [3, '@one', { x: -24, o: 0 }, 300], IN = function (id, a, w, more) { sc.play(id, { in: 1 }, [[a, w, {}, 300]].concat(more || [])); };
+  IN('r0', 1, '@moved', [NEW]); IN('u1', 1, '@please', [NEW]); IN('r1', 2, '@done', [NEW]); IN('ok', 2, '@deletes', [NEW]);
+  IN('nc', 3, '@week'); IN('u2', 3, '@later'); IN('w2', 3, '@assistant', [[3, '@message', { o: 0 }, 60, 90]]); IN('r2', 3, '@message'); IN('m2', 3, '@shop'); IN('x2', 3, '@old'); IN('x3', 4, '@bike');
+  sc.play('h1', {}, [[5, '@more', { o: 0 }, 160]]); sc.play('h2', { o: 0 }, [[5, '@more', { o: 1 }, 280, -160], [6, '@removes', { o: 0 }, 160]]); sc.play('h3', { o: 0 }, [[6, '@removes', { o: 1 }, 280, -500]]);
+  PL.forEach(function (q, i) {
+    if (!i) { sc.fade('g0', 1, []); sc.play('d0', {}, []); return; }
+    var w = -(i - 1) * 260; sc.play('c' + i, { x: -26, o: 0 }, [[5, '@more', { x: 0, o: 1 }, 380, w], [6, '@removes', { x: 26, o: 0 }, 340, w]]);
+    sc.play('n' + i, { o: 0 }, [[5, '@nobody', { o: 1 }, 280, w / 2], [6, '@finds', { o: 0 }, 160, w]]); sc.play('fo' + i, { o: 0 }, [[6, '@finds', { o: 1 }, 260, w - 160], [6, '@removes', { o: 0 }, 160, w]]);
+    sc.fade('g' + i, 0, [[6, '@removes', 1, 320, w - 200]]); sc.play('d' + i, { o: 0 }, [[6, '@removes', { o: 1 }, 280, w - 340]]);
+  });
   S[1] = function () {
-    var s = t.light(), AD = '12 Mill Lane';
-    s += t.person('d1p', WHO, { on: 0, off: 6 }, HERE) + t.person('d1q', Object.assign({}, WHO, { mood: 'sad' }), { on: 4, off: 6, wait: '@stranger' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 0, off: 6 });
-    s += t.scene(t.shade('d1f', 700, 100, .15) + '<div class="a d3" id="d1w" style="left:0;top:0">' + t.solid('d1m', 'Your app', 330, 250, 'white', { d: 150, r: 30, fs: 40 }) + t.solid('d1l', '', 330, 18, 'blue', { d: 152, r: 8 })
-      + t.solid('d1a', AD, 230, 74, 'blue', { d: 34, fs: 30, r: 14 }) + [0, 1, 2].map(function (i) { return t.solid('d1x' + i, AD, 230, 74, 'clay', { d: 34, fs: 30, r: 14 }); }).join('') + '</div>', { on: 0 }, 'd1z');
-    s += t.says(326, 40, ['Please forget', 'my old address.'], { on: 1, off: 3, wait: '@forget' }, { size: 32, tail: 40 });
-    s += t.sheet(372, 196, 300, 130, 'Assistant', { on: 2, off: 3, wait: 0 }) + t.words(404, 262, 40, ['Done'], { on: 2, off: 3, wait: '@done' }) + t.sure(530, 258, { on: 2, off: 3, wait: '@done' });
-    s += t.sheet(340, 60, 392, 236, 'One week later: the message', { on: 3, off: '5@copies', wait: 0 }) + t.words(372, 124, 32, ['Please bring', 'my bike to'], { on: 3, off: '5@copies', wait: '@message' }) + t.words(372, 208, 36, [AD], { on: 3, off: '5@copies', wait: '@old' }, '#A14B3A');
-    s += t.stamp(430, 268, 'Old address', { on: 4, off: '5@copies', wait: 0 });
-    s += t.name(84, 92, ['Real delete'], ['It finds each copy of a fact', 'and removes all of them'], { on: 6, wait: '@real' }, '@finds', 104) + t.promise(92, 380, [['Find the four places', '@places'], ['Clean them in the right order', '@clean'], ['Prove it with a test', '@prove']], 7);
-    var foot = function (P) { return { x: P.x - 30, y: P.y + 176 * (P.s || 1), z: -200, s: P.s || 1 }; }, front = { x: 0, y: 84, z: 110 }, side = function (i) { return { x: 0, y: [84, 0, -84][i], z: -436 - i * 8, ry: -58 }; }, GONE = { x: 0, y: 0, o: 0 };
-    // n: 0 the note is there; 1 it is gone; 2 the machine is turned, and the copies stand at its back
-    function rest(P, n, c) {
-      t.move('d1w', false, [[0, P]]); t.move('d1f', false, [[0, foot(P)]]); t.move('d1m', false, [[0, { x: 0, y: 0, z: 0 }]]); t.move('d1l', false, [[0, { x: 0, y: -88, z: 2 }]]);
-      t.move('d1a', false, [[0, n ? GONE : front]]); [0, 1, 2].forEach(function (i) { t.move('d1x' + i, false, [[0, c ? side(i) : GONE]]); });
-    }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(A0, 0); },
-      1: function (mv) { rest(A, 0); t.move('d1w', mv, [[0, A0, t.OUT], [1500, A]]); t.move('d1f', mv, [[0, foot(A0), t.OUT], [1500, foot(A)]]); var a = L(1, '@address', 0); if (mv) { t.move('d1a', true, [[0, front], [a, front, t.IO], [a + 300, Object.assign({}, front, { z: 170 }), t.IO], [a + 900, front]]);
-        t.sway('d1z', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 4 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['d1p', 'd1q'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { rest(A, 1); var a = L(2, '@deletes', 0); if (mv) t.move('d1a', true, [[0, front], [a, front, t.IO], [a + 260, Object.assign({}, front, { z: 160, s: 1.06 }), t.IN], [a + 800, Object.assign({}, front, { s: .001 })]]); },
-      3: function () { rest(A, 1); },
-      4: function () { rest(A, 1); },
-      5: function (mv) { rest(B, 1, 1); if (!mv) return; t.move('d1w', true, [[0, A], [200, A, t.IO], [1900, B]]); t.move('d1f', true, [[0, foot(A)], [200, foot(A), t.IO], [1900, foot(B)]]);
-        [0, 1, 2].forEach(function (i) { var a = Math.max(1300, L(5, '@copies', -100)) + i * 260, P = side(i), H = Object.assign({}, P, { z: -40, s: .5 }), Z = Object.assign({}, H, { s: .001 }); t.move('d1x' + i, true, [[0, Z], [a, Z], [a + 20, H, t.OUT], [a + 800, P]]); }); },
-      6: function (mv) { rest(C, 1, 1); t.move('d1w', mv, [[0, B], [330, B, t.IO], [1300, C]]); t.move('d1f', mv, [[0, foot(B)], [330, foot(B), t.IO], [1300, foot(C)]]); },
-      7: function (mv) { rest(C, 1, 1); if (mv) [0, 1, 2].forEach(function (i) { var a = L(7, '@places', 0) + i * 200, P = side(i); t.move('d1x' + i, true, [[0, P], [a, P, t.IO], [a + 260, Object.assign({}, P, { s: 1.07 }), t.IO], [a + 700, P]]); }); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Real delete'], ['It finds each copy of a fact', 'and removes all of them'], { on: 6, wait: '@real' }, '@finds', 100) + t.promise(92, 400, [['Find the four places', '@places'], ['Clean them in the right order', '@clean'], ['Prove it with a test', '@prove']], 7) };
   };
 })();

@@ -9,7 +9,7 @@
     var s = '', X = 96, R = 590, RW = 594;
     s += w4.win(X, 108, 440, 180, 'Support ticket', 'mail', { on: 0, now: ['1@ticket'] }) + w4.txt(X + 24, 208, 'You said: done. But my old address', { on: 0 }) + w4.txt(X + 24, 242, 'is in a new message.', { on: 0 }) + w4.who('Zoe', 200, 480, 1.7, { on: 0, now: ['1@zoe', '2@she'] });
     s += w4.term(R, 108, RW, 194, 'Terminal: the table facts', { on: 2, wait: '@searches' }) + w4.cmd(R + 12, 184, RW - 24, 'SELECT count(*) FROM facts', { on: 2, now: ['2@searches'], wait: '@searches' }) + w4.cmd(R + 12, 224, RW - 24, "WHERE value LIKE '%Mill Lane%';", { on: 2, now: ['2@searches'], wait: '@searches' }) + w4.cmd(R + 12, 266, RW - 24, '0', { on: 2, now: ['2@zero'], wait: '@zero' });
-    s += part(label(0, 582, 'The code worked', null, { left: 96 }), { on: 3, now: ['3@worked'], wait: '@worked' }) + part(label(0, 582, 'The model still got it', null, { left: 312 }), { on: 3, now: ['3@model'], wait: '@model' });
+    s += part(label(0, 582, 'The code worked', null, { left: 96 }), { on: 3, now: ['3@worked'], wait: '@worked' }) + part(label(0, 582, 'The model still got it', null, { left: 322 }), { on: 3, now: ['3@model'], wait: '@model' });
     s += w4.win(R, 334, RW, 116, 'Summary of the old chat', 'doc', { on: 4, now: ['4@summary', '5@summary'], wait: '@summary' }) + w4.txt(R + 24, 426, '... address is 12 Mill Lane, above the old ...', { on: 4, wait: '@text' });
     s += w4.ar('M676,462 V482', [676, 496], { on: 5, wait: '@sends' }, NAVY, { a: 90 }) + k.brain(676, 556, .62, 'm2', { on: 5, now: ['5@model'], wait: '@sends' }, 0) + w4.ar('M742,556 H766', [780, 556], { on: 6, wait: '@ten' }) + k.cells(812, 556, 10, 10, function () { return 'bad'; }, { on: 6, wait: '@ten', step: 60 }, 30, 35) + w4.txt(796, 608, '10 of 10 with the old address', { on: 6, now: [], wait: '@all' }, B) + w4.note(96, 632, 'Real runs of qwen3.5:4b, example messages', { on: 6, wait: '@ten' });
     return { s: s };
@@ -18,7 +18,7 @@
     var s = '', X = 690, Y = 948, p = at(G, 2, 26), c = at(G, 12, 4), q;
     s += t.room('HouseEntry', { on: 0 });
     s += t.zoe(p[0], p[1], 1.8, { on: 0, off: '4@courier', now: ['1@zoe', '3@zoe'] }, { pose: 'carry' });
-    s += t.man({}, c[0], c[1], 1.8, { on: 4, now: ['4@courier', '5@courier'], wait: L(4, '@courier') + 450 }, {}, 'Courier');
+    s += t.man({ who: 'work', nr: 2 }, c[0], c[1], 1.8, { on: 4, now: ['4@courier', '5@courier'], wait: L(4, '@courier') + 450 }, {}, 'Courier');
     q = at(G, 56, 46); s += t.thing('ParcelBox', q, 1.6, { on: 5, now: ['5@parcel'], wait: '@parcel' }); 
     s += t.bell(X, 150, FLAT, { on: 2, now: ['3@bell'], wait: '@flatmates' }, { off: '3@off', now: [] }) + t.post(Y, 150, FLAT, { on: 4, now: ['4@letter'], wait: '@name' }, 0);
     s += t.lab(X, 420, 'Isabel moved out', { on: 2, now: ['2@moved'], wait: '@moved' });
@@ -48,7 +48,7 @@
   // step 6: a search in each table. The rows are real output of the store after the first version of forget
   S[6] = function () {
     var s = '', X = 96, W = 1088, T6 = [['facts     ', 'value  ', 0, 2, '@zero', 'Notes'], ['messages  ', 'content', 1, 3, '@one', 'Old chat'], ['summaries ', 'text   ', 1, 4, '@one', 'Summary'], ['answers   ', 'answer ', 1, 5, '@one', 'Saved answers']], pad = function (q) { return q.replace(/ /g, '&#160;'); };
-    s += w4.term(X, 108, W, 296, 'Terminal: search each table', { on: 0, now: ['1@searches'] }) + T6.map(function (q, i) { return w4.cmd(X + 12, 196 + i * 54, 940, pad('SELECT count(*) FROM ' + q[0] + ' WHERE ' + q[1] + " LIKE '%Mill Lane%';"), { on: 1, wait: L(1, '@searches') + i * 150, now: [q[3]] }) + w4.cmd(X + 970, 196 + i * 54, 100, String(q[2]), { on: q[3], wait: q[4], now: [q[3] + q[4]] }); }).join('');
+    s += w4.term(X, 108, W, 296, 'Terminal: search each table', { on: 0, now: ['1@searches'] }) + T6.map(function (q, i) { return w4.cmd(X + 12, 196 + i * 54, 940, pad('SELECT count(*) FROM ' + q[0] + ' WHERE ' + q[1] + " LIKE '%Mill Lane%';"), { on: 1, wait: 300 + i * 350, now: [q[3]] }) + w4.cmd(X + 970, 196 + i * 54, 100, String(q[2]), { on: q[3], wait: q[4], now: [q[3] + q[4]] }); }).join('');
     s += T6.map(function (q, i) { var x = X + i * 276; return w4.card(x, 440, 260, [q[5], q[2] ? 'Still here' : 'Gone'], { on: q[3], now: [q[3]], wait: q[4] }, q[2] ? k.BAD : GREEN) + (q[2] ? w4.no : w4.ok)(x + 226, 466, { on: q[3], wait: q[4] }); }).join('');
     s += part(label(0, 584, 'The list of all places: half of the work', null, { left: X }), { on: 6, now: ['6@list'], wait: '@list' }) + w4.note(1184, 592, 'Real rows of memory/store.py', { on: 2, wait: '@zero' }, 'end');
     return { s: s };
@@ -70,8 +70,10 @@
     for (i = 0; i < 10; i++) { var g = i < 3; html += v.solid('s8w' + i, i + 1, 80, 78, 'white', { d: 40, fs: 28 }) + (g ? v.solid('s8b' + i, i + 1, 80, 78, 'blue', { d: 40, fs: 28 }) + v.solid('s8m' + i, i + 1, 80, 78, 'mint', { d: 40, fs: 28 }) : v.solid('s8c' + i, i + 1, 80, 78, 'clay', { d: 40, fs: 28 }));
       th.push(['s8w' + i, [[4, at8(i), 'drop', a4 + i * 70, 520], g ? [4, 0, 'cut', th4 + i * 120] : [5, 0, 'cut', sv + i * 60]]]); if (g) th.push(['s8b' + i, [[4, at8(i), 'in', th4 + i * 120 - 40], [5, 0, 'cut', r5 + i * 120]]], ['s8m' + i, [[5, at8(i), 'in', r5 + i * 120 - 40]]]); else th.push(['s8c' + i, [[5, at8(i), 'in', sv + i * 60 - 40]]]); }
     s += w4.card(X, 108, 520, ['The customer typed', '12 Mill Lane, above the old bakery'], { on: 3, now: ['3@typed'], wait: '@typed' }) + w4.card(664, 108, 520, ['A model wrote', 'They provided their address at 12 Mill ...'], { on: 2, now: ['2@model'], wait: '@model' }, '#A394B8');
-    s += w4.txt(X, 250, 'Search the exact words, then cut them out?', { on: 1, now: [], wait: '@search' }, { c: 'k' }) + w4.txt(X + 34, 302, 'Ten summaries of one chat', { on: 4, wait: '@ten' }, B) + v.scene(html, { on: 4, wait: 0 }, 's8c0', k.cam3);
+    s += w4.txt(X, 250, 'Search the exact words, then cut them out?', { on: 1, now: [], wait: '@search' }, { c: 'k' }) + w4.txt(X + 34, 302, 'Ten summaries of one chat', { on: 4, wait: '@ten' }, B) + v.scene(html, { on: 4, wait: 0 }, 's8c0', k.cam3) + v.scene(v.glass('s8p', 760, 150, '', { d: 80, r: 24, e: 7 }) + v.solid('s8q', 'Summary', 330, 92, 'sand', { d: 50, fs: 34, r: 15 }) + v.solid('s8r', '12 Mill Lane', 330, 92, 'blue', { d: 50, fs: 34, r: 15 }), { on: 1, off: 3, wait: 0 }, 's8c1', k.cam3);
     s += part(label(0, 534, '3: exactly these words', null, { left: 130 }), { on: 4, now: ['4@three', '5@three'], wait: '@three' }) + part(label(0, 534, '7: other words, the address stays', null, { left: 420 }), { on: 5, now: ['5@seven'], wait: '@seven' }) + w4.note(X, 620, 'Real runs of qwen3.5:4b', { on: 2, wait: '@model' });
+    var P8 = { x: 640, y: 400, rx: -10, ry: -8 }, R8 = v.on(P8, { x: 180, y: 0, z: -14 }); th.push(['s8p', [[1, P8, 'slide', 100, 600]]], ['s8q', [[1, v.on(P8, { x: -180, y: 0, z: -14 }), 'drop', 250]]], ['s8r', [[1, R8, 'drop', 400]]]);
+    th[th.length - 1][1].push([1, 0, 'cut', L(1, '@cut')]);
     return { s: s, go: k.d3(5, th) };
   };
 })();

@@ -6,7 +6,7 @@
   // step 2: the issue, and the log of the calls
   S[2] = function () {
     var s = '', X = 96, y = function (i) { return 424 + i * 35; };
-    s += part(k.halo(1080, 284, 42, 18) + k.draw('Figure', 1080, 284, 1.7, V) + label(1080, 316, 'Victor'), { on: 0, now: ['1@victor', '3@victor'] });
+    s += w.who('Victor', 1080, 272, 1.5, { on: 0, now: ['1@victor', '3@victor'] });
     s += w.issue(X, 106, 480, 218, 'No answer about bills', 131, { on: 0, now: ['1@issue'] }, { repo: 'bill-app / assistant', by: 'this morning' }) + w.comment(X + 16, 236, 448, 'support', [['It never finds the bill', 'error 400', { on: 1, now: [], wait: '@team' }, '#8E4636']], { on: 1, wait: '@tells' });
     s += t.duo(606, 120, 366, 'get_data(id, type)', '“Gets data.”', { on: 2, now: ['2@tool', '2@name'], wait: '@teammate' }, RED, 0, { on: 2, wait: '@name' }) + t.duo(606, 226, 366, 'id = the number of a bill', 'Nobody wrote that down', { on: 5, now: ['5@number', '5@nobody'], wait: '@tool' }, '#8DA3C4', 0, { on: 5, wait: '@nobody' });
     s += t.term(X, 344, 1088, 262, 'Terminal: calls.log', { on: 3, now: ['3@log'], wait: 0 });
@@ -33,7 +33,7 @@
     s += m.val(0, '2', { on: 3, off: 4, wait: '@guesses' }) + m.val(1, '10', { on: 3, off: 4, wait: '@guesses+250' }) + m.val(2, '1', { on: 3, off: 4, wait: '@guesses+500' });
     s += part('<rect x="' + (X + 42) + '" y="' + (Y + 288) + '" width="' + (W - 84) + '" height="56" rx="8" fill="#F4E2DD" stroke="#A06353" stroke-width="1.6"/>' + k.text(X + W / 2, Y + 325, 'Error 12', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), t.KP({ on: 3, off: 4, now: [], wait: '@error' }));
     s += m.front('new', 392, { on: 4, wait: 0 }) + m.ftitle('Where do you go?', { on: 4, wait: 0 }) + m.btn(0, { on: 4, now: ['4@airport', '5@presses'], wait: '@button' }) + m.btext(0, 'To the airport', { on: 4, wait: '@airport' }) + m.num(0, { on: 4, wait: '@button' }) + m.btn(1, { on: 4, wait: '@button' }) + m.num(1, { on: 4, wait: '@button' }) + m.btext(1, 'City center', { on: 4, wait: '@airport' });
-    s += part('<path d="M' + (X + 42) + ',' + (Y + 262) + ' H' + (X + W - 42) + '" stroke="#C6D4E8" stroke-width="1.6"/>' + k.text(X + 42, Y + 300, 'Zone and tariff') + k.text(X + W - 42, Y + 300, 'found inside', { a: 'end' }), t.KP({ on: 5, now: [], wait: '@zone' })) + part(label(0, Y + 350, 'Speaks the language of the traveler', null, { left: X + 42 }), { on: 6, now: ['6@speaks'], wait: '@speaks' });
+    s += part('<path d="M' + (X + 42) + ',' + (Y + 262) + ' H' + (X + W - 42) + '" stroke="#C6D4E8" stroke-width="1.6"/>' + k.text(X + 42, Y + 300, 'Zone and tariff') + k.text(X + W - 42, Y + 300, 'found inside', { a: 'end' }), t.KP({ on: 5, now: [], wait: '@zone' })) + part(label(0, Y + 341, 'Speaks the language of the traveler', null, { left: X + 34 }), { on: 6, now: ['6@speaks'], wait: '@speaks' });
     return { s: s };
   };
 
@@ -84,14 +84,15 @@
     var T = { rx: -9 }, at = function (x, y, z) { return Object.assign({ x: x, y: y, z: z || 0 }, T); }, XA = 366, XB = 914, NF = { d: 50, r: 20, fs: 27 }, TF = { d: 40, r: 18, fs: 24 }, b = Math.max(L(4, '@places', -200), 20);
     var d = k.d3({ id: 'k9', g: 0, cam: [2400, '50% 34%'], more: { 4: function (mv) { if (!mv) return;      // one text goes over the other one, so that they do not touch
       v.move('k9c', true, [[0, at(XA, 280)], [b, at(XA, 280), v.IO], [b + 650, at(640, 250, 170), v.IO], [b + 1300, at(XB, 280)]]); v.move('k9d', true, [[0, at(XB, 280)], [b, at(XB, 280), v.IO], [b + 650, at(640, 300, -90), v.IO], [b + 1300, at(XA, 280)]]); } }, items: [
-      { k: 'a', t: 'find_bills', w: 440, h: 76, c: 'blue', f: NF, at: at(XA, 158), up: 110, path: [[2, 'drop', L(2, '@finds', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
-      { k: 'b', t: 'get_payment_status', w: 440, h: 76, c: 'violet', f: NF, at: at(XB, 158), up: 110, path: [[2, 'drop', L(2, '@checks', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
-      { k: 'c', t: '“Search the bills of the user”', w: 440, h: 72, c: 'sky', f: TF, at: at(XA, 280), up: 110, path: [[2, 'drop', L(2, '@bills', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XB, 280)]] },
-      { k: 'd', t: '“Get the status of a payment”', w: 440, h: 72, c: 'white', f: TF, at: at(XB, 280), up: 110, path: [[2, 'drop', L(2, '@payment', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XA, 280)]] }] });
+      { k: 'a', t: 'find_bills', w: 440, h: 76, c: 'blue', f: NF, at: at(XA, 158), up: 30, path: [[2, 'drop', L(2, '@finds', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
+      { k: 'b', t: 'get_payment_status', w: 440, h: 76, c: 'violet', f: NF, at: at(XB, 158), up: 30, path: [[2, 'drop', L(2, '@checks', 0), 700], [4, 'hop', L(4, '@names', 0)]] },
+      { k: 'c', t: '“Search the bills of the user”', w: 440, h: 72, c: 'sky', f: TF, at: at(XA, 280), up: 30, path: [[2, 'drop', L(2, '@bills', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XB, 280)]] },
+      { k: 'd', t: '“Get the status of a payment”', w: 440, h: 72, c: 'white', f: TF, at: at(XB, 280), up: 30, path: [[2, 'drop', L(2, '@payment', 0), 700], [4, 'go', L(4, '@places', -200), 1300, at(XA, 280)]] }] });
     var s = d.s;
+    s += t.duo(146, 168, 440, 'The name?', 'find_bills', { on: 1, off: 2, now: ['1@name'], wait: 0 }, '#8DA3C4', 0, { on: 1, off: 2, wait: '@important' }) + t.duo(694, 168, 440, 'Or the text?', '“Search the bills of the user”', { on: 1, off: 2, now: ['1@text'], wait: '@name' }, '#84749B', 0, { on: 1, off: 2, wait: '@text' });
     s += t.duo(146, 356, 440, 'Good texts', '20 of 20 right', { on: 3, now: ['3@right', '3@twenty'], wait: '@good' }, '#7FA487', t.G, { on: 3, wait: '@twenty' }) + t.duo(694, 356, 440, 'The texts in the wrong places', '3 of 20 right', { on: 5, now: ['5@three'], wait: 0 }, RED, t.BAD, { on: 5, wait: '@three' });
-    s += t.duo(146, 466, 988, 'It believes the text, and not the name', 'Look at the text each time that you copy a tool', { on: 5, now: ['5@text', '6@copy'], wait: '@believed' }, NAVY, 0, { on: 6, wait: '@copy' });
-    s += t.note(1134, 598, 'Our test with qwen3.5:4b, 20 runs', { on: 3, wait: '@runs' }, 'end');
+    s += t.duo(146, 484, 988, 'It believes the text, and not the name', 'Look at the text each time that you copy a tool', { on: 5, now: ['5@text', '6@copy'], wait: '@believed' }, NAVY, 0, { on: 6, wait: '@copy' });
+    s += t.note(1134, 616, 'Our test with qwen3.5:4b, 20 runs', { on: 3, wait: '@runs' }, 'end');
     return { s: s, dy: 6, go: d.go };
   };
 })();

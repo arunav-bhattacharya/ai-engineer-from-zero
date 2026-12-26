@@ -19,32 +19,32 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The address comes back |  | 40 s |
-| 2 | The note is gone |  | 30 s |
-| 3 | The name on the door |  | 23 s |
-| 4 | First the list, then the plan |  | 29 s |
-| 5 | One sentence, four places |  | 29 s |
-| 6 | Search each table |  | 25 s |
-| 7 | Two kinds of copies |  | 27 s |
-| 8 | Why a search is not enough |  | 23 s |
-| 9 | The function forget |  | 27 s |
-| 10 | Three ways, ten tries each |  | 27 s |
-| 11 | A mark stops the return |  | 37 s |
-| 12 | The test looks into each place |  | 29 s |
-| 13 | Rules for what stays |  | 26 s |
-| 14 | When you need a real delete |  | 36 s |
-| 15 | Dos and don'ts |  | 33 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The address comes back |  | 43 s |
+| 2 | The note is gone |  | 33 s |
+| 3 | The name on the door |  | 25 s |
+| 4 | First the list, then the plan |  | 32 s |
+| 5 | One sentence, four places |  | 31 s |
+| 6 | Search each table |  | 27 s |
+| 7 | Two kinds of copies |  | 29 s |
+| 8 | Why a search is not enough |  | 25 s |
+| 9 | The function forget |  | 29 s |
+| 10 | Three ways, ten tries each |  | 29 s |
+| 11 | A mark stops the return |  | 40 s |
+| 12 | The test looks into each place |  | 31 s |
+| 13 | Rules for what stays |  | 28 s |
+| 14 | When you need a real delete |  | 39 s |
+| 15 | Dos and don'ts |  | 35 s |
+| 16 | The whole picture, and your turn |  | 36 s |
 
-Total: about 7:52.
+Total: about 8:32.
 
 ### 1. The address comes back
 
-**Picture:** A machine, the app. In front of it lies one card with the old address, and it shrinks away with a tick. Later the message to the bike shop has the address again. The machine turns, and three more copies stand behind it. Then the name, Real delete, and the promise.
+**Picture:** A customer in a post office. On her phone, the assistant deletes the old address, and one week later it sends a message to the bike shop with this address in it. Behind the scene, only the saved note is gone, and three more copies are there. At the title, the real delete finds each copy and removes all of them.
 
 1. A customer moved, so she asks the chat assistant in your app: please forget my old address.
 2. The assistant answers: done, and your code really deletes the saved note.
-3. One week later, she needs a message to a bike shop, and the AI model puts in the old address.
+3. One week later, the assistant sends a message to a bike shop for her, with the old address in it.
 4. Now a stranger gets her bike, and she does not trust your app any more.
 5. Behind the scenes, your app had made more copies of the address, and nobody looked there.
 6. You need a real delete: it finds each copy of a fact, and removes all of them.

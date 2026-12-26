@@ -52,7 +52,7 @@
   var N = { route: [196, 254, 'violet'], agent: [520, 254, 'blue'], check: [1064, 254, 'mint'], approve: [520, 484, 'clay'], tools: [880, 484, 'sand'] };
   S[6] = function () {
     var s = '', I = [], b = { route: [2, '@route'], agent: [3, '@agent'], tools: [4, '@tools'], approve: [5, '@approve'], check: [6, '@check'] };
-    Object.keys(N).forEach(function (n, i) { var c = N[n][2] === 'clay' ? 'slate' : N[n][2]; I.push({ k: n, t: n, w: 200, h: 88, c: c, fs: 32, d: 56, p: { x: N[n][0], y: N[n][1] }, b: 1, at: L(1, '@five', -300) + i * 170, hop: [[b[n][0], L(b[n][0], b[n][1])]] }); });
+    Object.keys(N).forEach(function (n, i) { var c = N[n][2] === 'clay' ? 'slate' : N[n][2]; I.push({ k: n, t: n, w: 200, h: 88, c: c, fs: 32, d: 56, p: { x: N[n][0], y: N[n][1] }, b: 1, at: L(1, '@follow') + i * 420, hop: [[b[n][0], L(b[n][0], b[n][1])]] }); });
     I.push({ k: 'q', t: 'Rosa’s request', w: 190, h: 50, c: 'white', fs: 23, d: 22, r: 14, p: { x: 0, y: 0 }, b: 99 });
     s += w.ar('M308,254 H390', [402, 254], { on: 3, wait: 0 }) + w.ar('M632,240 H934', [946, 240], { on: 6, wait: '@last' }, GREEN) + w.ar('M520,306 V418', [520, 430], { on: 5, wait: '@edge' }, NAVY, { a: 90 }) + w.ar('M632,484 H750', [762, 484], { on: 6, wait: '@yes' }) + w.ar('M632,268 H906 V416', [906, 428], { on: 4, wait: '@search' }, NAVY, { a: 90 }) + w.ar('M846,430 V292 H646', [634, 292], { on: 4, wait: '@result' }, GREEN, { a: 180 });
     s += w.txt(196, 332, 'label: account', { on: 2, wait: '@account' }, { a: 'middle', c: 'k' }) + w.txt(1006, 494, 'the bill: $84.20', { on: 4, off: '6@pays', wait: '@search' }, { c: 'k' }) + w.txt(1006, 494, '$84.20 is paid', { on: 6, wait: '@pays' }, { s: w.bold }) + w.txt(400, 492, 'needs a yes', { on: 5, wait: '@person' }, { a: 'end', c: 'k' }) + w.txt(1064, 332, 'tests the reply', { on: 6, wait: '@tests' }, { a: 'middle', c: 'k' });
@@ -72,7 +72,7 @@
     s += w.no(X + 14, 500, { on: 4, off: '5@loads', wait: '@stops' }) + w.txt(X + 40, 508, 'Restart: empty', { on: 4, off: '5@loads', wait: '@empty' }, { s: w.bold + ';fill:' + BAD }) + w.ok(X + 14, 500, { on: 5, wait: '@loads' }) + w.txt(X + 40, 508, 'The last copy is back', { on: 5, wait: '@loads' }, { s: w.bold });
     s += w.ar('M512,366 H424', [412, 366], { on: 5, wait: '@loads' }, GREEN, { a: 180 }) + w.ltag('Next node: approve', X, 580, { on: 6, now: ['6@next'], wait: '@knows' });
     var I = [{ k: 'a', glass: 1, w: 296, h: 176, d: 70, p: A, b: 0 }, { k: 'g', glass: 1, w: 640, h: 176, d: 70, p: G, b: 2, at: L(2, '@checkpointer'), way: 'side' }, { k: 's', t: 'The state', w: 196, h: 104, c: 'blue', fs: 32, d: 40, p: inA, b: 0, off: [4, L(4, '@stops'), A.x, A.y], hop: [[1, L(1, '@request')]] }];
-    ['route', 'agent', 'tools', 'agent'].forEach(function (n, i) { I.push({ k: 'c' + i + 'x', t: n, w: 132, h: 104, c: i === 3 ? 'mint' : 'sand', fs: 28, d: 40, p: on(-225 + i * 150), b: 3, at: L(3, ['@route', '@agent', '@tools', '@agent#2'][i], -300), way: [A.x, A.y], hop: i === 3 ? [[5, L(5, '@last')]] : [] }); });
+    ['route', 'agent', 'tools', 'agent'].forEach(function (n, i) { I.push({ k: 'c' + i + 'x', t: n, w: 132, h: 104, c: i === 3 ? 'mint' : 'sand', fs: 28, d: 40, p: on(-225 + i * 150), b: i ? 3 : 2, at: i ? L(3, ['@route', '@agent', '@tools', '@agent#2'][i], -300) : L(2, '@copy', 300), way: [A.x, A.y], hop: i === 3 ? [[5, L(5, '@last')]] : [] }); });
     I.push({ k: 'z', t: 'The state', w: 196, h: 104, c: 'blue', fs: 32, d: 40, p: inA, b: 5, at: L(5, '@loads'), way: [on(225).x, G.y], hop: [[6, L(6, '@chat')]] });
     var D = k.blocks('c7', I, { on: 0 }, [2600, '45% 45%']); return { s: s + D.s, go: D.all(6) };
   };
@@ -81,8 +81,8 @@
   S[8] = function () {
     var s = '', W = 532, R = 652, U = W - 24;
     s += w.term(X, 110, W, 254, 'Copies in memory', { on: 0, now: ['3@memory'] }) + w.term(R, 110, W, 254, 'Copies in a file', { on: 0, now: ['4@file'] });
-    s += w.cmd(X + 12, 190, U, '$ python -m lg.run', { on: 2, wait: '@starts' }) + w.cmd(X + 12, 232, U, 'Thread 4f2a: 0 saved messages.', { on: 3, now: ['3@zero'], wait: '@finds' }, 1);
-    s += w.cmd(R + 12, 190, U, '$ python -m lg.run --sqlite', { on: 2, wait: L(2, '@starts') + 250 }) + w.cmd(R + 12, 232, U, 'Thread t7: 4 saved messages.', { on: 4, now: ['4@four'], wait: '@finds' }) + w.cmd(R + 12, 274, U, 'APPROVAL NEEDED: $84.20', { on: 4, now: ['4@yes'], wait: '@asks' }) + w.cmd(R + 12, 316, U, 'approve? [y/N]', { on: 4, wait: '@yes' });
+    s += w.cmd(X + 12, 190, U, '$ python -m lg.run', { on: 1, now: ['2@starts'], wait: '@copies' }) + w.cmd(X + 12, 232, U, 'Thread 4f2a: 0 saved messages.', { on: 3, now: ['3@zero'], wait: '@finds' }, 1);
+    s += w.cmd(R + 12, 190, U, '$ python -m lg.run --sqlite', { on: 1, now: ['2@starts'], wait: L(1, '@copies') + 500 }) + w.cmd(R + 12, 232, U, 'Thread t7: 4 saved messages.', { on: 4, now: ['4@four'], wait: '@finds' }) + w.cmd(R + 12, 274, U, 'APPROVAL NEEDED: $84.20', { on: 4, now: ['4@yes'], wait: '@asks' }) + w.cmd(R + 12, 316, U, 'approve? [y/N]', { on: 4, wait: '@yes' });
     s += w.note(X, 398, 'Short form of two runs. The name of the first thread is an example.', { on: 3, wait: 0 });
     s += w.txt(X, 452, 'Where do you keep the copies?', { on: 5, wait: 0 }, B);
     [['Memory', 'Lost at a restart', 5, 0, '#8793AC'], ['A file', 'Your own computer', 5, '@file', C.blue], ['A database', 'Real customers', 6, '@database', C.teal]].forEach(function (r, i) { s += h.duo(X + i * 370, 478, 348, r[0], r[1], { on: r[2], now: r[3] ? [r[2] + r[3]] : [], wait: r[3] }, r[4]); });
@@ -97,7 +97,7 @@
     [K('def') + ' ' + f('approve') + '(state):', '    answer = ' + f('interrupt') + '(' + q('"Pay $84.20?"') + ')', '    ' + K('return') + ' {' + q('"approved"') + ': answer == ' + q('"yes"') + '}'].forEach(function (c, i) { s += w.src(X + 12, 196 + i * 46, U, i + 1, c, { on: 0, now: [['2@node'], ['2@interrupt', '3@stops', '6@interrupt'], []][i] }); });
     s += w.ltag('The graph stops here', X, 386, { on: 3, now: ['3@stops'], wait: '@stops' }) + w.ltag('The state is saved', X + 330, 386, { on: 3, now: ['3@saved'], wait: '@saved' });
     s += w.ide(X, 430, W, 148, 'app.py', { on: 5, now: ['5@sends'], wait: '@taps' }, 'Python') + w.src(X + 12, 518, U, 1, 'graph.' + f('stream') + '(' + f('Command') + '(resume=' + q('"yes"') + '), thread)', { on: 5, now: ['5@thread'], wait: '@sends' });
-    s += w.phone(PX, 106, PW, { on: 0 }, { name: 'Bill agent' }) + w.chat(PX, 106, PW, [{ t: 'City Power: $84.20. Pay it today?', o: { on: 3, now: ['4@bill', '4@amount'], wait: '@question' } }, { me: 1, t: 'Yes', o: { on: 5, now: ['5@yes'], wait: '@yes' } }]);
+    s += w.phone(PX, 106, PW, { on: 3, wait: '@stops' }, { name: 'Bill agent' }) + w.chat(PX, 106, PW, [{ t: 'City Power: $84.20. Pay it today?', o: { on: 3, now: ['4@bill', '4@amount'], wait: '@question' } }, { me: 1, t: 'Yes', o: { on: 5, now: ['5@yes'], wait: '@yes' } }]);
     s += w.ltag('Now, or in two days', X + 400, 618, { on: 4, now: ['4@days'], wait: '@now' }) + w.ltag('interrupt returns: yes', X, 618, { on: 6, now: ['6@yes'], wait: '@gives' });
     return { s: s };
   };

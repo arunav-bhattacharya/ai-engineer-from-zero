@@ -1,304 +1,304 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.816
+00:00:00.800 --> 00:00:05.227
 A customer asks your app one small question: when is my water bill due?
 
-00:00:05.516 --> 00:00:10.757
+00:00:05.927 --> 00:00:11.723
 An AI model takes the question, and it starts a helper. Then one more, and one more.
 
-00:00:11.457 --> 00:00:16.825
+00:00:12.423 --> 00:00:18.349
 Soon, fifty AI helpers look for one date. The customer waits, and you pay for all of them.
 
-00:00:17.525 --> 00:00:21.079
+00:00:19.049 --> 00:00:22.975
 This really happened, in an early research system of the company Anthropic.
 
-00:00:21.779 --> 00:00:26.779
+00:00:23.675 --> 00:00:29.207
 For this question, one call was enough. The way you connect such calls is an agent pattern.
 
-00:00:27.479 --> 00:00:31.451
+00:00:29.907 --> 00:00:34.329
 In this video, you see five patterns, their price, and how to pick the smallest one that works.
 
-00:00:33.651 --> 00:00:39.094
+00:00:36.529 --> 00:00:42.546
 Nina, a developer, has the opposite problem. Her support bot does all its work in one call.
 
-00:00:39.794 --> 00:00:45.123
+00:00:43.246 --> 00:00:49.134
 In the morning, she reads an issue. A customer paid the water bill two times, and asked for help.
 
-00:00:45.823 --> 00:00:50.447
+00:00:49.834 --> 00:00:54.965
 The bot wrote to him: a refund is your choice. A refund is money that goes back.
 
-00:00:51.147 --> 00:00:55.079
+00:00:55.665 --> 00:00:59.999
 That is wrong. In this company, a person of the team decides about each refund.
 
-00:00:55.779 --> 00:00:58.791
+00:01:00.699 --> 00:01:04.037
 The reply was friendly and short, so no program stopped it.
 
-00:01:00.991 --> 00:01:05.806
+00:01:06.237 --> 00:01:11.564
 Nina opens the prompt, the text that tells the model what to do. It has four jobs.
 
-00:01:06.506 --> 00:01:10.207
+00:01:12.264 --> 00:01:16.369
 Sort the message, find the payment, write the reply, and check the reply.
 
-00:01:10.907 --> 00:01:15.768
+00:01:17.069 --> 00:01:22.457
 She sends messages about a refund again, twenty times. Eight replies break the rule.
 
-00:01:16.468 --> 00:01:20.641
+00:01:23.157 --> 00:01:27.775
 But which job went wrong? Only the last text comes out, so she cannot see it.
 
-00:01:21.341 --> 00:01:24.666
+00:01:28.475 --> 00:01:32.160
 And a new line for one job can change the other three jobs too.
 
-00:01:26.866 --> 00:01:33.072
+00:01:34.360 --> 00:01:41.209
 A bank had the same problem with its letters. One clerk did all: open, look up, write and check.
 
-00:01:33.772 --> 00:01:38.711
+00:01:41.909 --> 00:01:47.362
 One day, a wrong letter went out. Where did the mistake start? The clerk did not know.
 
-00:01:39.411 --> 00:01:43.537
+00:01:48.062 --> 00:01:52.608
 So the bank gave the work to four desks. The first one sorts the letters.
 
-00:01:44.237 --> 00:01:48.450
+00:01:53.308 --> 00:01:57.950
 The second desk looks at the account, the third one writes, and the last one checks.
 
-00:01:49.150 --> 00:01:53.581
+00:01:58.650 --> 00:02:03.535
 Each desk writes its result on the paper, and gives the paper to the next desk.
 
-00:01:54.281 --> 00:01:56.746
+00:02:04.235 --> 00:02:06.974
 Now the bank sees at which desk a mistake starts.
 
-00:01:58.946 --> 00:02:03.004
+00:02:09.174 --> 00:02:13.640
 Nina does the same in her app. The large prompt becomes four small steps.
 
-00:02:03.704 --> 00:02:07.603
+00:02:14.340 --> 00:02:18.635
 The first step sorts the message. It returns one word, the label.
 
-00:02:08.303 --> 00:02:13.058
+00:02:19.335 --> 00:02:24.590
 The second step finds the payment, the third one writes the reply, and the last one checks it.
 
-00:02:13.758 --> 00:02:18.306
+00:02:25.290 --> 00:02:30.316
 Each step works on the result of the step before. This is the first pattern: a chain.
 
-00:02:19.006 --> 00:02:22.453
+00:02:31.016 --> 00:02:34.812
 And between two steps, her code can read the result, and stop.
 
-00:02:24.653 --> 00:02:30.338
+00:02:37.012 --> 00:02:43.315
 Each step now writes its result into the log, a file with one line for each call.
 
-00:02:31.038 --> 00:02:33.595
+00:02:44.015 --> 00:02:46.848
 Nina runs twelve messages, and she counts.
 
-00:02:34.295 --> 00:02:38.306
+00:02:47.548 --> 00:02:51.996
 The label is right only five times. The right payment comes ten times.
 
-00:02:39.006 --> 00:02:42.890
+00:02:52.696 --> 00:02:56.999
 So now she knows where to work: at the first step, and at the second one.
 
-00:02:43.590 --> 00:02:46.895
+00:02:57.699 --> 00:03:01.365
 The other two steps stay as they are, and this is the gain of a chain.
 
-00:02:49.095 --> 00:02:54.284
+00:03:03.565 --> 00:03:09.298
 For the label, she adds one example for each word. Then she asks ten new questions.
 
-00:02:54.984 --> 00:02:58.952
+00:03:09.998 --> 00:03:14.368
 The old prompt had six or seven right. The new one has all ten.
 
-00:02:59.652 --> 00:03:04.299
+00:03:15.068 --> 00:03:20.192
 For the payment, she tries two other prompts. The score falls to seven, and then to four.
 
-00:03:04.999 --> 00:03:09.585
+00:03:20.892 --> 00:03:25.947
 So she keeps the old step. Without a score, nobody can see that the new ones are worse.
 
-00:03:10.285 --> 00:03:14.597
+00:03:26.647 --> 00:03:31.404
 One more thing: when step two found nothing, the writer invented an amount.
 
-00:03:15.297 --> 00:03:18.677
+00:03:32.104 --> 00:03:35.837
 So her code stops at an empty result, and a person gets the message.
 
-00:03:20.877 --> 00:03:25.834
+00:03:38.037 --> 00:03:43.514
 The label can do more. Other messages come in, for example a question about a late fee.
 
-00:03:26.534 --> 00:03:30.085
+00:03:44.214 --> 00:03:48.132
 Nina writes one prompt for bills, and she keeps the chain for payments.
 
-00:03:30.785 --> 00:03:35.452
+00:03:48.832 --> 00:03:53.992
 Her code reads the label, and it picks the way. This is the second pattern: routing.
 
-00:03:36.152 --> 00:03:40.808
+00:03:54.692 --> 00:03:59.831
 A wrong label is dangerous: the wrong prompt still writes a reply that sounds sure.
 
-00:03:41.508 --> 00:03:45.776
+00:04:00.531 --> 00:04:05.253
 So she tests this step alone, and a label that nobody knows goes to a safe reply.
 
-00:03:47.976 --> 00:03:51.872
+00:04:07.453 --> 00:04:11.749
 Now look at the last step. It asks three questions about each reply.
 
-00:03:52.572 --> 00:03:55.565
+00:04:12.449 --> 00:04:15.756
 Is it polite? Is it clear? Does it promise money?
 
-00:03:56.265 --> 00:04:02.453
+00:04:16.456 --> 00:04:23.303
 No check needs another one, so all three run at the same time. The third pattern: parallel calls.
 
-00:04:03.153 --> 00:04:07.023
+00:04:24.003 --> 00:04:28.291
 Pause, and make a guess. What does Nina save, time or money?
 
-00:04:10.023 --> 00:04:12.900
+00:04:31.291 --> 00:04:34.467
 She saves time. The wait is about as long as the slowest check.
 
-00:04:13.600 --> 00:04:15.354
+00:04:35.167 --> 00:04:37.093
 But she still pays for three calls.
 
-00:04:17.554 --> 00:04:21.839
+00:04:39.293 --> 00:04:44.028
 One message fits no way of the router: is a bank payment better, or a card?
 
-00:04:22.539 --> 00:04:25.375
+00:04:44.728 --> 00:04:47.856
 Nina has no list of steps for this question.
 
-00:04:26.075 --> 00:04:31.160
+00:04:48.556 --> 00:04:54.181
 So a lead model reads it, and it writes the list: the cost, the speed and the risk.
 
-00:04:31.860 --> 00:04:35.928
+00:04:54.881 --> 00:04:59.378
 Three workers get one part each. A worker is one more call to a model.
 
-00:04:36.628 --> 00:04:41.826
+00:05:00.078 --> 00:05:05.822
 At the end, the lead makes one reply from the answers. The fourth pattern: a lead with workers.
 
-00:04:44.026 --> 00:04:49.716
+00:05:08.022 --> 00:05:14.312
 Count the calls for this one reply: one for the list, three for the workers, and one at the end.
 
-00:04:50.416 --> 00:04:54.564
+00:05:15.012 --> 00:05:19.606
 The lead picks the number of workers, and this is how fifty helpers can start.
 
-00:04:55.264 --> 00:05:00.414
+00:05:20.306 --> 00:05:26.007
 Anthropic measured such systems: they used about fifteen times the tokens of a chat.
 
-00:05:01.114 --> 00:05:04.111
+00:05:26.707 --> 00:05:30.023
 Tokens are small pieces of text, and you pay for each one.
 
-00:05:04.811 --> 00:05:09.695
+00:05:30.723 --> 00:05:36.131
 So let your code set a limit, for example four workers. The lead cannot go over it.
 
-00:05:10.395 --> 00:05:14.341
+00:05:36.831 --> 00:05:41.201
 You know this pattern from coding assistants that start other agents for a part of the work.
 
-00:05:16.541 --> 00:05:21.597
+00:05:43.401 --> 00:05:48.975
 One of the three checks is hard: does the reply promise money? Many words can say this.
 
-00:05:22.297 --> 00:05:26.833
+00:05:49.675 --> 00:05:54.678
 So a second call to a model reads the reply, with the rule next to it. This is the judge.
 
-00:05:27.533 --> 00:05:30.521
+00:05:55.378 --> 00:05:58.671
 The judge says pass or fail, with one short reason.
 
-00:05:31.221 --> 00:05:34.240
+00:05:59.371 --> 00:06:02.694
 After a fail, the writer gets the reason, and it writes again.
 
-00:05:34.940 --> 00:05:40.313
+00:06:03.494 --> 00:06:09.433
 The fifth pattern: a writer with a judge. After three rounds with no pass, a person takes over.
 
-00:05:41.013 --> 00:05:46.689
+00:06:10.133 --> 00:06:16.416
 But test the judge too. Nina graded twenty-four replies, six of them bad. The judge found two.
 
-00:05:48.889 --> 00:05:54.265
+00:06:18.616 --> 00:06:24.566
 Now the bot gets tools: small functions that the model can ask for. One of them pays a bill.
 
-00:05:54.965 --> 00:05:59.678
+00:06:25.266 --> 00:06:30.483
 A customer writes: pay nine hundred dollars for me. Here, a mistake costs money.
 
-00:06:00.378 --> 00:06:04.973
+00:06:31.183 --> 00:06:36.278
 So the model first writes the full plan, a list of tool calls, and nothing runs.
 
-00:06:05.673 --> 00:06:10.919
+00:06:36.978 --> 00:06:42.778
 Then plain code reads the plan. Does each tool exist? Does each step have the right values?
 
-00:06:11.619 --> 00:06:15.986
+00:06:43.478 --> 00:06:48.308
 And is the amount allowed? The limit is five hundred dollars, so the answer is no.
 
-00:06:16.686 --> 00:06:19.227
+00:06:49.008 --> 00:06:51.817
 The error goes back to the model, and it writes a new plan.
 
-00:06:21.427 --> 00:06:26.658
+00:06:54.017 --> 00:06:59.793
 Nina runs this five times. In three runs, no plan passes, so a person takes over.
 
-00:06:27.358 --> 00:06:31.629
+00:07:00.493 --> 00:07:05.200
 But one time, the new plan has two payments: five hundred, and then four hundred.
 
-00:06:32.329 --> 00:06:35.145
+00:07:05.900 --> 00:07:08.994
 Each one is under the limit, so the code says yes.
 
-00:06:35.845 --> 00:06:39.976
+00:07:09.694 --> 00:07:14.262
 And one time, the plan pays only five hundred, and it does not tell the customer.
 
-00:06:42.176 --> 00:06:47.524
+00:07:16.462 --> 00:07:22.376
 The code did its job. It checks each rule that Nina wrote, and it knows no other rule.
 
-00:06:48.224 --> 00:06:52.862
+00:07:23.076 --> 00:07:28.214
 So she writes two more. All payments of a plan together must stay under the limit.
 
-00:06:53.562 --> 00:06:56.604
+00:07:28.914 --> 00:07:32.272
 And the sum must be the amount that the customer asked for.
 
-00:06:57.304 --> 00:07:01.667
+00:07:32.972 --> 00:07:37.800
 Now both bad plans stop before a tool runs, and the terminal shows the reason.
 
-00:07:02.367 --> 00:07:06.449
+00:07:38.500 --> 00:07:43.034
 Do not ask the model if its own plan is good. Let code check it.
 
-00:07:08.649 --> 00:07:14.811
+00:07:45.234 --> 00:07:52.055
 Start small. Nina wrote the rule in clear words: our team decides, and the customer does not.
 
-00:07:15.511 --> 00:07:19.902
+00:07:52.755 --> 00:07:57.617
 Then even the large prompt kept this rule, in twelve of twelve replies.
 
-00:07:20.602 --> 00:07:23.689
+00:07:58.317 --> 00:08:01.725
 So does one call pass your tests? Then stop there.
 
-00:07:24.389 --> 00:07:29.800
+00:08:02.425 --> 00:08:08.421
 Can you write the list of steps? Then use a chain, in a support bot or in a nightly report.
 
-00:07:30.500 --> 00:07:33.393
+00:08:09.121 --> 00:08:12.318
 Do you get different kinds of messages? Put a router in front of it.
 
-00:07:34.093 --> 00:07:37.252
+00:08:13.018 --> 00:08:16.510
 Do some steps not need each other? Then run them at the same time.
 
-00:07:37.952 --> 00:07:42.788
+00:08:17.210 --> 00:08:22.569
 Does nobody know the steps before the start? Only then use a lead with workers, and a limit.
 
-00:07:44.988 --> 00:07:48.986
+00:08:24.769 --> 00:08:29.214
 Do give each step one job, and write its result into the log.
 
-00:07:49.686 --> 00:07:53.254
+00:08:29.914 --> 00:08:33.861
 Do test each step alone, with cases whose answer you know.
 
-00:07:53.954 --> 00:07:57.001
+00:08:34.561 --> 00:08:37.940
 Do put a limit on workers, rounds and plans.
 
-00:07:57.701 --> 00:08:02.525
+00:08:38.640 --> 00:08:43.985
 Do let code check all that code can check. It is free, and it does not guess.
 
-00:08:03.225 --> 00:08:07.476
+00:08:44.685 --> 00:08:49.407
 Do not start with the largest pattern. Each new call costs time and money.
 
-00:08:08.176 --> 00:08:11.179
+00:08:50.107 --> 00:08:53.437
 Do not trust a judge or a router that you did not test.
 
-00:08:11.879 --> 00:08:14.272
+00:08:54.137 --> 00:08:56.791
 Do not let a plan move money before code has read it.
 
-00:08:16.472 --> 00:08:21.403
+00:08:58.991 --> 00:09:04.455
 One call is enough at the start. With more kinds of messages, the app of Nina grows.
 
-00:08:22.103 --> 00:08:25.739
+00:09:05.155 --> 00:09:09.175
 A router picks the way, and a payment goes through the chain of small steps.
 
-00:08:26.439 --> 00:08:29.499
+00:09:09.875 --> 00:09:13.261
 An open question goes to a lead with four workers at most.
 
-00:08:30.199 --> 00:08:34.823
+00:09:13.961 --> 00:09:19.095
 A judge reads the replies, and code reads each plan before money moves.
 
-00:08:35.523 --> 00:08:39.988
+00:09:19.795 --> 00:09:24.742
 Now it is your turn. Take one prompt of your own app that does more than one job.
 
-00:08:40.688 --> 00:08:45.636
+00:09:25.442 --> 00:09:30.939
 Split it into two steps, write both results into the log, and count which step fails.

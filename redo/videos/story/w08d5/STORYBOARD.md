@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Fifty helpers for one date |  | 33 s |
-| 2 | A friendly reply, a wrong rule |  | 28 s |
-| 3 | Four jobs in one prompt |  | 26 s |
-| 4 | One clerk, then four desks |  | 33 s |
-| 5 | The same four desks in code |  | 26 s |
-| 6 | Each step gets a score |  | 25 s |
-| 7 | Repair one step alone |  | 32 s |
-| 8 | The label picks the way |  | 27 s |
-| 9 | Three checks at the same time |  | 27 s |
-| 10 | When nobody knows the steps |  | 27 s |
-| 11 | What a lead costs |  | 33 s |
-| 12 | One writes, one judges |  | 33 s |
-| 13 | Read the plan before it runs |  | 33 s |
-| 14 | The plan goes around the limit |  | 21 s |
-| 15 | Code knows only your rules |  | 27 s |
-| 16 | Which pattern do you need? |  | 37 s |
-| 17 | Dos and don'ts |  | 32 s |
-| 18 | The whole picture, and your turn |  | 32 s |
+| 1 | Fifty helpers for one date |  | 36 s |
+| 2 | A friendly reply, a wrong rule |  | 30 s |
+| 3 | Four jobs in one prompt |  | 29 s |
+| 4 | One clerk, then four desks |  | 35 s |
+| 5 | The same four desks in code |  | 28 s |
+| 6 | Each step gets a score |  | 27 s |
+| 7 | Repair one step alone |  | 35 s |
+| 8 | The label picks the way |  | 30 s |
+| 9 | Three checks at the same time |  | 29 s |
+| 10 | When nobody knows the steps |  | 29 s |
+| 11 | What a lead costs |  | 36 s |
+| 12 | One writes, one judges |  | 36 s |
+| 13 | Read the plan before it runs |  | 36 s |
+| 14 | The plan goes around the limit |  | 23 s |
+| 15 | Code knows only your rules |  | 29 s |
+| 16 | Which pattern do you need? |  | 40 s |
+| 17 | Dos and don'ts |  | 35 s |
+| 18 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:52.
+Total: about 9:38.
 
 ### 1. Fifty helpers for one date
 

@@ -1,48 +1,32 @@
-/* Step 1, the opening, in the studio look: one small question goes into the AI model, and helper after helper comes out of it, until fifty blocks fill the floor. The number turns to clay when it costs money. Then all helpers but one go away: one call was enough. */
+/* Step 1, the opening in three parts: a customer at her kitchen table, the phone with one small question that waits, and behind the scene the AI model. Helper after helper comes out of it, until fifty blocks fill the panel, and all of them cost money.
+   Then all helpers go away: one call was enough. At the title the five patterns stand below this one call, each with its calls. k.help3 is for step 12. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, N = 50, NONE = { x: 0, y: 0, o: 0 };
-  var CUS = { pose: 'phone', top: '#7C6FA8', topD: '#64588C', hair: '#6B4A32', cut: 'bob', skin: '#E3B794', skinD: '#CF9F7B', pants: '#39405A', pantsD: '#2C3247' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var M = { x: 866, y: 176, ry: -26, rx: -6 }, M0 = { x: 866, y: 196, z: -160, ry: -58, rx: -6 }, CNT = [1, 2, 3, 10, 20, 30, 40, 50];
-  // ten blocks in a row, five rows, the first row stands in front. The first helper is in the middle of the front row, the others come around it
-  var ORDER = [], at = function (i) { var q = ORDER[i]; return { x: 604 + q[0] * 62 + q[1] * 5, y: 580 - q[1] * 45, z: -q[1] * 40, rx: -20, ry: -12 }; }, i;
-  for (i = 0; i < N; i++) ORDER.push([i % 10, Math.floor(i / 10)]); ORDER.sort(function (a, b) { var f = function (q) { return Math.abs(q[0] - 4.2) + q[1] * 1.9; }; return f(a) - f(b); });
-  // one helper = one call to a model. Also for step 12
+  var k = KIT, S = k.S, t = k.studio, sc, N = 50, i, CNT = [1, 2, 3, 10, 20, 30, 40, 50], PAT = [['Chain', 4], ['Routing', 2], ['Parallel calls', 3], ['Lead with workers', 5], ['Writer and judge', 2]];
   k.help3 = function (id, kind) { return t.solid(id, '', 46, 38, kind || 'sky', { d: 30, r: 10 }); };
-  var num = function (id, n, c) { return '<div class="a" id="' + id + '" style="left:0;top:0;width:0;height:0"><span class="a t" style="right:0;top:-58px;font-size:104px;font-weight:800;letter-spacing:-.05em;color:' + c + ';white-space:nowrap">' + n + '</span></div>'; };
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, R = x + w, cw = (w - 32) / 5, s = T.top('h0', '', 'One question');
+    s += CNT.map(function (n, j) { return T.top('k' + j, n, j ? 'AI helpers' : 'AI helper'); }).join('') + T.top('kx', '50', 'AI helpers to pay', T.CLAY) + T.top('k1c', '1', 'call was enough') + T.top('h5', '5', 'patterns and their calls');
+    // fifty empty places, so the panel is never half empty
+    var pl = ''; for (i = 0; i < N; i++) pl += T.box(x + i % 5 * (cw + 8), 240 + Math.floor(i / 5) * 42.4, cw, 35, 8, '#FAFBFE', 1.2, '#D3DDEE'); s += T.g('pl', T.svg(pl));
+    // a helper: a block with a lens, because it looks for the date
+    for (i = 0; i < N; i++) { var cx = x + i % 5 * (cw + 8), cy = 240 + Math.floor(i / 5) * 42.4, lens = '<circle cx="' + (cx + cw / 2 - 2) + '" cy="' + (cy + 15.5) + '" r="6.5" fill="#fff" stroke="' + T.INK + '" stroke-width="1.8"/><path d="m' + (cx + cw / 2 + 3) + ' ' + (cy + 20.5) + ' 6 6" stroke="' + T.INK + '" stroke-width="2.4" stroke-linecap="round"/>';
+      s += T.g('a' + i, T.svg(T.box(cx, cy, cw, 35, 8, '#DCE7F8', 1.2)) + T.g('b' + i, T.svg(T.box(cx, cy, cw, 35, 8, '#F6D5CB', 1.2))) + T.svg(lens), cx + cw / 2, cy + 17); }
+    s += T.bar('m', x, 164, w, 62, '', { fill: T.BLUE }) + T.g('mt', T.row(x + 18, 164, 62, 'AI model', 25, { c: '#fff', b: 1 })) + T.g('mr', T.row(R - 178, 164, 62, 'a real case', 21, { c: '#fff', w: 160, al: 'right' }));
+    s += T.bar('one', x, 164, w, 62, '', { fill: '#CFE8DF' }) + T.g('ot', T.row(x + 18, 164, 62, 'One call: due on May 15', 24, { b: 1 })) + T.g('ok', T.svg(T.tick(R - 32, 195, 14)));
+    return s + PAT.map(function (q, j) { var y = 240 + j * 85, c = ''; for (i = 0; i < q[1]; i++) c += T.g('c' + j + i, T.svg(T.box(R - 176 + i * 33, y + 24, 25, 28, 6, T.BLUE, 1))); return T.g('p' + j, T.svg(T.box(x, y, w, 76, 11, '#DCE7F8', 1.2)) + T.row(x + 18, y, 76, q[0], 23) + c); }).join('');
+  };
+  sc = k.scr({ id: 'o1', pair: 'cu7-kitchen', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Bill app', sad: [3, '@waits'], three: [2, '@takes'], off: [5, '@calls'], panel: panel,
+    chat: [{ me: ['When is my', 'water bill due?'], on: [1, '@when'] }, { from: 'Bill app', it: ['...'], think: [1, '@due'], on: [99, 0] }] });
+  // the helpers: three at their words, the others in one flow until the word "date"; when each one comes: [sentence, word, ms after it]
+  var IN = function (n) { return n === 0 ? [2, '@helper', 0] : n === 1 ? [2, '@more', 0] : n === 2 ? [2, '@more#2', 0] : [3, '@soon', (n - 3) * 52]; };
+  sc.play('h0', {}, [[2, '@helper', { o: 0 }, 10]]);
+  CNT.forEach(function (n, j) { var a = IN(n - 1), z = j < 7 ? IN(CNT[j + 1] - 1) : [3, '@pay', 0]; sc.play('k' + j, { o: 0 }, [[a[0], a[1], { o: 1 }, 10, -a[2]], [z[0], z[1], { o: 0 }, 10, -z[2]]]); });
+  sc.play('kx', { o: 0 }, [[3, '@pay', { o: 1 }, 10], [5, '@one', { o: 0 }, 160]]); sc.play('k1c', { o: 0 }, [[5, '@one', { o: 1 }, 260, -180], [6, '@five', { o: 0 }, 160]]); sc.play('h5', { o: 0 }, [[6, '@five', { o: 1 }, 260, -180]]);
+  for (i = 0; i < N; i++) { var q = IN(i); sc.play('a' + i, { y: -26, o: 0 }, [[q[0], q[1], { y: 0, o: 1 }, 260, -q[2]], [5, '@one', { y: -26, o: 0 }, 220, -(N - 1 - i) * 13]]); sc.fade('b' + i, 0, [[3, '@pay', 1, 260, -i * 8]]); }
+  sc.play('pl', {}, [[5, '@connect', { o: 0 }, 300, 100]]);
+  sc.play('mr', { o: 0 }, [[4, '@really', { o: 1 }], [5, '@one', { o: 0 }, 160]]); sc.play('mt', {}, [[5, '@call', { o: 0 }, 160, -500]]); sc.fade('one', 0, [[5, '@call', 1, 320, -500]]); sc.play('ot', { o: 0 }, [[5, '@call', { o: 1 }, 260, -700]]); sc.play('ok', { o: 0 }, [[5, '@enough', { o: 1 }, 260, -300]]);
+  PAT.forEach(function (q, j) { sc.play('p' + j, { in: 1 }, [[5, '@connect', {}, 300, 100 - j * 260]]); for (i = 0; i < q[1]; i++) sc.play('c' + j + i, { o: 0 }, [[6, '@price', { o: 1 }, 200, 200 - j * 90 - i * 60]]); });
   S[1] = function () {
-    var s = t.light();
-    s += t.person('o1p', CUS, { on: 0, off: 6 }, HERE) + t.person('o1q', Object.assign({}, CUS, { mood: 'sad' }), { on: 3, off: 5, wait: '@waits' }, HERE) + t.tag(96, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.says(332, 96, ['When is my water', 'bill due?'], { on: 1, off: 6, wait: '@when' }) + t.sheet(332, 252, 232, 106, 'Your app', { on: 5, off: 6, wait: '@enough' }) + t.words(364, 306, 32, ['On May 15.'], { on: 5, off: 6, wait: '@enough' });
-    var b = t.shade('o1g', 720, 210, .13) + ORDER.map(function (q, i) { return i; }).sort(function (a, b) { return ORDER[b][1] - ORDER[a][1]; }).map(function (i) { return k.help3('o1h' + i); }).join('') + t.shade('o1u', 300, 40, .12) + t.solid('o1m', 'AI model', 250, 118, 'blue', { d: 92, r: 26, fs: 34 });
-    CNT.forEach(function (n, j) { b += num('o1n' + j, n, '#1F3F7A'); }); b += num('o1x', 50, '#C15E4A');
-    s += t.scene(b, { on: 0 }, 'o1c');
-    s += t.words(1108, 232, 27, ['helper'], { on: 2, off: '2@more', wait: '@helper' }, '#4A5876') + t.words(1096, 232, 27, ['helpers'], { on: 2, off: '5@one', wait: '@more' }, '#4A5876') + t.words(1108, 232, 27, ['helper'], { on: 5, wait: L(5, '@one', 0) + 1100 }, '#4A5876');
-    s += t.name(84, 92, ['Agent', 'patterns'], ['The way you connect', 'calls to a model'], { on: 6, wait: 0 }, '@five', 112) + t.promise(92, 470, [['Five patterns', '@five'], ['What each one costs', '@price'], ['The smallest that works', '@smallest']], 6);
-    var NP = { x: 1196, y: 176, z: 0 };
-    // n helpers stand on the floor; j: the number that shows, -1 = none, 'x' = 50 in clay
-    function rest(n, j) {
-      for (var i = 0; i < N; i++) t.move('o1h' + i, false, [[0, i < n ? at(i) : NONE]]); t.move('o1m', false, [[0, M]]); t.move('o1g', false, [[0, n > 3 ? { x: 890, y: 540, z: -260 } : NONE]]); t.move('o1u', false, [[0, { x: 876, y: 290, z: -90 }]]);
-      CNT.forEach(function (q, m) { t.move('o1n' + m, false, [[0, m === j ? NP : NONE]]); }); t.move('o1x', false, [[0, j === 'x' ? NP : NONE]]);
-    }
-    // a helper comes out of the model and lands on the floor
-    function out(i, a) { var e = at(i), f = { x: M.x, y: M.y + 40, z: -30, s: .3, rx: -20, ry: -12, o: 0 }; t.move('o1h' + i, true, [[0, f], [a, f, t.OUT], [a + 260, { x: M.x + (e.x - M.x) * .4, y: M.y + 96, z: 90, s: .9, rx: -20, ry: -12 }, t.IN], [a + 620, e]]); }
-    function show(j, a, b) { var h = Object.assign({}, NP, { o: 0 }), q = [[0, h], [a, h, 'linear'], [a + 1, NP, 'linear']]; if (b) q.push([b, NP, 'linear'], [b + 1, h], [b + 2, h]); else q.push([a + 2, NP]); t.move('o1n' + j, true, q); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0, -1); t.move('o1m', false, [[0, M0]]); },
-      1: function (mv) {
-        rest(0, -1); t.move('o1m', mv, [[0, M0, t.OUT], [1500, M]]); if (!mv) return;
-        t.sway('o1c', 42000, [[0, {}, 'ease-in-out'], [.5, { ry: -2, x: 4 }, 'ease-in-out'], [1, { ry: 1 }]]); ['o1p', 'o1q'].forEach(function (id) { t.sway(id, 42000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); });
-      },
-      2: function (mv) { rest(3, 2); if (!mv) return; var a = [L(2, '@helper', 100), L(2, '@more', 100), L(2, '@more#2', 100)]; a.forEach(function (w, i) { out(i, w); show(i, w + 500, i < 2 ? a[i + 1] + 500 : 0); }); },
-      3: function (mv) {
-        rest(N, 'x'); if (!mv) return; var a = 60, w = Math.max(a + 2600, L(3, '@date', 0)), g = (w - a - 620) / (N - 4), n; for (n = 3; n < N; n++) out(n, a + (n - 3) * g);
-        var T = [60, 0, 0, 7, 17, 27, 37, 46].map(function (m, j) { return j < 3 ? 0 : a + m * g + 560; }), p = Math.max(T[7] + 300, L(3, '@pay', 0)); show(2, 0, T[3]); for (n = 3; n < 8; n++) show(n, T[n], n < 7 ? T[n + 1] : p); t.move('o1n7', true, [[0, Object.assign({}, NP, { o: 0 })], [T[7], Object.assign({}, NP, { o: 0 }), 'linear'], [T[7] + 1, NP, 'linear'], [p, NP, 'linear'], [p + 200, Object.assign({}, NP, { o: 0 })]]);
-        t.move('o1x', true, [[0, Object.assign({}, NP, { o: 0 })], [p, Object.assign({}, NP, { o: 0 }), t.OUT], [p + 220, Object.assign({}, NP, { y: NP.y - 10, s: 1.12 }), t.IO], [p + 620, NP]]); t.move('o1g', true, [[0, { x: 890, y: 540, z: -260, o: 0 }], [900, { x: 890, y: 540, z: -260 }]]);
-      },
-      4: function () { rest(N, 'x'); },
-      // all helpers but one go back into the model
-      5: function (mv) { rest(1, 0); if (!mv) return; var a = Math.max(20, L(5, '@one', 200)), n; for (n = 1; n < N; n++) { var e = at(n), d = a + (N - n) * 16; t.move('o1h' + n, true, [[0, e], [d, e, t.IN], [d + 420, { x: M.x, y: M.y + 60, z: -30, s: .001, rx: -20, ry: -12 }], [d + 430, { x: M.x, y: M.y + 60, z: -30, s: .001 }]]); } show(0, a + 1100); t.move('o1x', true, [[0, NP], [a + 900, NP, 'linear'], [a + 1080, Object.assign({}, NP, { o: 0 })]]); t.move('o1g', true, [[0, { x: 890, y: 540, z: -260 }], [a + 900, { x: 890, y: 540, z: -260, o: 0 }]]); },
-      6: function () { rest(1, 0); }
-    } };
+    return { bare: 1, go: sc.all(6), s: t.light() + sc.html + t.name(84, 86, ['Agent', 'patterns'], ['The way you connect', 'calls to a model'], { on: 5, wait: '@is' }, '@pattern', 104) + t.promise(92, 474, [['Five patterns', '@five'], ['What each one costs', '@price'], ['The smallest that works', '@smallest']], 6) };
   };
 })();

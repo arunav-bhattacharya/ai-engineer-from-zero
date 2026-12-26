@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A yes that comes too late |  | 35 s |
-| 2 | The chat is a list |  | 30 s |
-| 3 | A file in the city office |  | 25 s |
-| 4 | The office in your code |  | 29 s |
-| 5 | One node, one change |  | 27 s |
-| 6 | The request goes through the graph |  | 36 s |
-| 7 | A copy after each step |  | 28 s |
-| 8 | Memory or a file |  | 25 s |
-| 9 | Stop for a person |  | 28 s |
-| 10 | The trap: two payments |  | 33 s |
-| 11 | Ask in one node, pay in the next |  | 33 s |
-| 12 | Test the restart |  | 34 s |
-| 13 | Do not show a draft |  | 31 s |
-| 14 | A limit and a trace |  | 39 s |
-| 15 | Do you need a graph? |  | 33 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | A yes that comes too late |  | 38 s |
+| 2 | The chat is a list |  | 32 s |
+| 3 | A file in the city office |  | 28 s |
+| 4 | The office in your code |  | 32 s |
+| 5 | One node, one change |  | 29 s |
+| 6 | The request goes through the graph |  | 40 s |
+| 7 | A copy after each step |  | 30 s |
+| 8 | Memory or a file |  | 28 s |
+| 9 | Stop for a person |  | 30 s |
+| 10 | The trap: two payments |  | 36 s |
+| 11 | Ask in one node, pay in the next |  | 36 s |
+| 12 | Test the restart |  | 36 s |
+| 13 | Do not show a draft |  | 33 s |
+| 14 | A limit and a trace |  | 42 s |
+| 15 | Do you need a graph? |  | 36 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:53.
+Total: about 9:38.
 
 ### 1. A yes that comes too late
 
