@@ -5,7 +5,7 @@
   var A = [['good', 25, 'M', 0], ['soft', 25, 'J', 0], ['good', 19, 'J', 5], ['hole', 25, 'J', 1], ['good', 19, 'J', 7], ['good', 25, 'M', 1], ['under', 25, 'M', 5], ['good', 19, 'J', 2], ['soft', 25, 'J', 4], ['hole', 25, 'J', 3], ['good', 25, 'M', 4], ['soft', 25, 'J', 6]];
   var t = {
     B: B, badf: 'font-weight:650;fill:#8E4636', A: A, SMALL: [2, 4, 7],
-    HELPER: { top: '#8DA3C4', topD: '#6E86AB', hair: '#3A2A24', cut: 'bun', skin: '#C08A64', skinD: '#A3714E', wears: 'tee', apron: '#B0675B', pants: '#5A5048', pantsD: '#483F38' },
+    HELPER: { who: 'work2', nr: 1, top: '#8DA3C4', topD: '#6E86AB', hair: '#3A2A24', cut: 'bun', skin: '#C08A64', skinD: '#A3714E', wears: 'tee', apron: '#B0675B', pants: '#5A5048', pantsD: '#483F38' },
     GUEST: { top: '#6C7F8F', topD: '#556776', hair: '#231F20', cut: 'curly', skin: '#7E5238', skinD: '#68422C', wears: 'hoodie', pants: '#8A7A66', pantsD: '#6F6252' },
     hl: function (x, y, w, h, r) { return '<rect class="hl" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 14) + '"/>'; },
     red: function (cx, y, s) { var w = k.tw(s) + 40; return '<rect class="bad" x="' + (cx - w / 2) + '" y="' + (y - 21) + '" width="' + w + '" height="42" rx="8"/>' + text(cx, y + 8.2, s, { a: 'middle', s: t.badf }); },

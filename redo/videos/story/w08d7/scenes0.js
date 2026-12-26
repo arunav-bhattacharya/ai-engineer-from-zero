@@ -13,7 +13,7 @@
       + two(TOP + 1, 'l', 'The assistant', [['Guesses: pay', T.CLAY], ['Asks to pay', T.BLUE], ['Asks again', T.BLUE]]) + two(GATE - 5, 'm', 'Your code', [['No stop here', T.CLAY], ['Waits for a yes', T.BLUE], ['Paid already', T.BLUE]]) + two(END + 1, 'n', 'The account', [['$84.20 is gone', T.CLAY], ['Paid one time', '#2F7D55']]);
   };
   sc = k.scr({ id: 'd1', pair: 'cu8-campus', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Bill app', sad: [3, 0], three: [3, '@leave'], off: [5, '@write'], panel: panel,
-    chat: [{ me: ['What do I owe?', 'Please take', 'care of it.'], on: [1, '@what'] }, { from: 'Assistant', it: ['I paid it:', '$84.20.'], think: [2, '@assistant'], on: [2, '@pays'] }, { bad: 'I did not say yes', on: [3, 0] }] });
+    chat: [{ me: ['What do I owe?', 'Please take', 'care of it.'], on: [1, '@asks'] }, { from: 'Assistant', it: ['I paid it:', '$84.20.'], think: [1, '@care'], on: [2, '@pays'] }, { bad: 'I did not say yes', on: [3, 0] }] });
   // the first payment falls through, the second one waits for the yes, the third one stays above the stop
   sc.play('h1', {}, [[5, '@write', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[5, '@write', { o: 1 }, 300, -200], [6, '@stop', { o: 0 }, 160, 200]]); sc.play('h2', { o: 0 }, [[6, '@stop', { o: 1 }, 300]]);
   sc.play('a', { y: TOP }, [[3, '@nobody', { y: END }, 800, 250], [5, '@write', { o: 0 }, 300]]);

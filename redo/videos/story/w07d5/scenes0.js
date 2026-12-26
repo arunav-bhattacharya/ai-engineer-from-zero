@@ -1,37 +1,24 @@
-/* Step 1, the opening, in the studio look: the answer of the bot is a stack of two blocks. It slides through a machine that looks only for the amount, and the machine says pass. Behind it, the invented block turns to clay. At the name of the topic, a second machine comes, the judge, and the clay block falls out of the stack. */
+/* Step 1, the opening in three parts: a customer on the stairs of a house, the phone with the help bot, and behind the scene the two sentences of the answer. The test is a cover with one window: it sees only the $30, and it says pass.
+   The cover goes away, and the second sentence is red: no help page says it. At the title, the judge compares each sentence with the help page, and it says fail. */
 (function () {
-  var k = KIT, S = k.S, t = k.so, v = k.studio, L = k.when, mix = t.mix;
-  var CUSTOMER = { pose: 'phone', top: '#A8687A', topD: '#8B5363', hair: '#5A3626', cut: 'bob', skin: '#D9AE8C', pants: '#3F4B66', pantsD: '#323D56' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 876, y: 440, z: -140, rx: -8, ry: -42, s: .86 }, A = { x: 846, y: 440, rx: -14, ry: -10, s: .88 }, Z = { x: 916, y: 330, rx: -14, ry: -12, s: .72 };
+  var k = KIT, S = k.S, t = k.studio, sc, A = 172, B2 = 326, H = 140, R = 492, RH = 164;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, sent = function (y, f) { return T.svg(T.box(x, y, w, H, 14, f, 1.4)); }, hole = function (a, b, c, d) { return 'M' + a + ' ' + b + 'H' + c + 'V' + d + 'H' + a + 'Z'; };
+    var res = function (id, f, a, s, m) { return T.g(id, T.svg(T.box(x, R, w, RH, 14, f, 1.4) + m(x + w - 48, R + RH / 2, 25)) + T.t(x + 22, R + 34, a, 23, { c: T.MUT }) + T.t(x + 22, R + 68, s, 36, { b: 2 })); };
+    return T.top('h1', '', 'The answer of the bot') + T.top('h2', '', 'What your test sees') + T.top('h3', '', 'What the judge sees')
+      + sent(A, '#C6D9F6') + T.g('ag', sent(A, '#CFE8DF')) + T.t(x + 22, A + 30, 'The late fee is $30.', 28, { b: 1 }) + T.g('a1', T.t(x + 22, A + 80, 'On the help page', 23, { c: '#2F7D55', b: 1 }) + T.svg(T.tick(x + w - 40, A + H / 2, 18)))
+      + sent(B2, '#C6D9F6') + T.g('br', sent(B2, '#F6D5CB')) + T.g('bt', T.t(x + 22, B2 + 30, 'It doubles after 60 days.', 28, { b: 1 })) + T.g('b1', T.t(x + 22, B2 + 80, 'On no help page: invented', 23, { c: T.CLAY, b: 1 }))
+      + T.g('c', T.svg('<path d="' + hole(B.x + 10, A - 10, B.x + B.w - 10, B2 + H + 10) + hole(x + 12, A + 18, x + 300, A + 74) + '" fill="' + T.BLUE + '" fill-rule="evenodd" stroke="' + T.INK + '" stroke-width="1.6"/>') + T.t(x + 22, B2 + 28, 'Your test looks for $30.', 27, { c: '#fff', b: 1 }) + T.t(x + 22, B2 + 72, 'It sees nothing else.', 23, { c: '#fff' }))
+      + res('p', '#CFE8DF', 'Your test', 'Pass', T.tick) + res('j', '#F6D5CB', 'LLM judge', 'Fail', T.cross);
+  };
+  sc = k.scr({ id: 'j1', pair: 'cu4-stairs', clean: 1, tag: 'Customer', app: 'Help bot', sad: [5, '@afraid'], three: [3, '@test'], off: [6, '@llm'], panel: panel,
+    chat: [{ me: ['How much is', 'the late fee?'], on: [1, '@asks'] }, { from: 'Help bot', it: ['It is $30. It', 'doubles after', '60 days.'], think: [2, '@bot'], on: [2, '@thirty'] }] });
+  sc.play('h1', {}, [[3, '@looks', { o: 0 }, 200, -1200]]); sc.play('h2', { o: 0 }, [[3, '@looks', { o: 1 }, 300, -1400], [6, '@llm', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[6, '@llm', { o: 1 }, 300, -200]]);
+  sc.play('c', { y: -26, o: 0 }, [[3, '@looks', { y: 0, o: 1 }, 420, -1200], [4, '@page', { y: -26, o: 0 }, 420, 500]]); sc.fade('bt', 1, [[3, '@looks', 0, 160, -1200], [4, '@page', 1, 260, 200]]);
+  sc.play('p', { in: 1 }, [[3, '@pass', {}, 320, 100], [5, '@test', { y: -8 }, 200], [5, '@test', { y: 0 }, 260, -200], [6, '@second', { o: 0 }, 200]]);
+  sc.fade('br', 0, [[4, '@invented', 1]]); sc.fade('b1', 0, [[4, '@invented', 1, 320, -150]]);
+  sc.fade('ag', 0, [[6, '@compares', 1]]); sc.fade('a1', 0, [[6, '@compares', 1, 320, -100]]); sc.play('j', { in: 1 }, [[6, '@source', {}, 320, 0]]);
   S[1] = function () {
-    var s = v.light(), up = function (id) { return v.solid(id, 'The late fee<br>is $30', 206, 76, 'blue', { d: 60, fs: 26, r: 15 }); }, dn = function (id, kind) { return v.solid(id, 'It doubles<br>after 60 days', 206, 76, kind, { d: 60, fs: 26, r: 15 }); };
-    s += v.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 5, off: 6, wait: '@afraid' }, HERE);
-    s += v.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += v.scene(v.shade('c1g', 960, 90, .13) + v.solid('c1f', '', 900, 22, 'slate', { d: 120, r: 10 }) + dn('c1b', 'blue') + dn('c1x', 'clay') + up('c1a') + v.solid('c1m', 'Code<br>check', 196, 222, t.ICE, { d: 150, fs: 34, r: 24 }) + v.solid('c1j', 'LLM<br>judge', 196, 222, 'violet', { d: 150, fs: 36, r: 24 }), { on: 0 }, 'c1c');
-    s += v.says(326, 44, ['I paid too late.', 'What is the fee?'], { on: 1, off: 6, wait: '@asks' }, { size: 30, tail: 40 });
-    s += v.note(722, 190, 'Is $30 in the answer?', { on: 3, off: 4, wait: '@looks' }) + v.sure(830, 246, { on: 3, off: 6, wait: '@pass' });
-    s += v.stamp(990, 560, 'Invented', { on: 4, off: 6, wait: '@invented' }) + v.note(722, 190, 'Your test is green', { on: 5, off: 6, wait: '@green' });
-    s += v.name(84, 78, ['LLM', 'as judge'], ['A second model compares', 'each answer with its source'], { on: 6, wait: 150 }, '@reads', 108) + v.promise(92, 474, [['Write one clear rule', '@rule'], ['Test the judge itself', '@test'], ['Compare two answers', '@compare']], 7);
-    var at = function (C, x, y, z) { return v.on(C, { x: x, y: y, z: z === undefined ? -20 : z }); }, FL = function (C) { return at(C, 0, 118, -20); }, UP = function (C, x) { return at(C, x, -16, -20); }, DN = function (C, x) { return at(C, x, 62, -20); }, M = function (C) { return at(C, 0, -8, 20); }, SH = function (C) { return { x: C.x, y: C.y + 180 * C.s, z: -280, s: C.s }; }, HID = { x: 0, y: 0, o: 0 }, X = 298;
-    var FELL = { x: 1088, y: 548, z: 50, rx: 24, rz: 9, s: .74 };
-    function put(id, P) { v.move(id, false, [[0, P || HID]]); }
-    function base(C) { put('c1g', SH(C)); put('c1f', FL(C)); put('c1m', M(C)); put('c1j'); }
-    function pass(id, F, a, ms) { v.move(id, true, [[0, F(-X)], [a, F(-X), v.IO], [a + ms, F(X)]]); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(A0); put('c1a'); put('c1b'); put('c1x'); },
-      1: function (mv) { base(A); put('c1a'); put('c1b'); put('c1x'); if (mv) { [['c1g', SH], ['c1f', FL], ['c1m', M]].forEach(function (q) { v.move(q[0], true, [[0, q[1](A0), v.IO], [1500, q[1](A)]]); }); v.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { v.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); } },
-      2: function (mv) { base(A); put('c1x'); put('c1a', UP(A, -X)); put('c1b', DN(A, -X)); if (mv) { v.move('c1b', true, v.drop(DN(A, -X), L(2, '@doubles', -200), 700, 210)); var d = L(2, '@doubles', -200), f = L(2, '@late', 0), low = DN(A, -X), top = UP(A, -X); v.move('c1a', true, v.drop(low, f, 650, 170).concat([[d - 60, low, v.IO], [d + 260, mix(top, { y: top.y - 26 }), v.IO], [d + 900, top]])); v.move('c1b', true, [[0, mix(low, { x: low.x - 240, o: 0 })], [d + 120, mix(low, { x: low.x - 240, o: 0 })], [d + 220, mix(low, { x: low.x - 240 }), v.OUT], [d + 860, low]]); } },
-      3: function (mv) { base(A); put('c1x'); put('c1a', UP(A, X)); put('c1b', DN(A, X)); if (mv) { var a = L(3, '@test', 200), ms = L(3, '@pass', 300) - a; pass('c1a', function (x) { return UP(A, x); }, a, Math.max(1500, ms)); pass('c1b', function (x) { return DN(A, x); }, a, Math.max(1500, ms)); } },
-      4: function (mv) { base(A); put('c1a', UP(A, X)); put('c1b'); put('c1x', DN(A, X)); if (mv) { var a = L(4, '@doubles', 0), P = DN(A, X); v.move('c1b', true, t.goes(P, a)); v.move('c1x', true, t.comes(P, a, [[a + 420, mix(P, { x: P.x + 12, z: P.z + 40 }), v.IO], [a + 900, P]])); } },
-      5: function () { base(A); put('c1a', UP(A, X)); put('c1b'); put('c1x', DN(A, X)); },
-      6: function (mv) {
-        base(Z); put('c1m'); put('c1j', M(Z)); put('c1b'); put('c1a', DN(Z, X)); put('c1x', FELL); if (!mv) return;
-        var g = Math.max(2300, L(6, '@reads', 0)), r = g + 1500, i = 0, U0 = UP(A, X), D0 = DN(A, X);
-        [['c1g', SH], ['c1f', FL]].forEach(function (q) { v.move(q[0], true, [[0, q[1](A)], [300, q[1](A), v.IO], [1300, q[1](Z)]]); });
-        v.move('c1m', true, [[0, M(A)], [300, M(A), v.IO], [1100, mix(M(Z), { y: M(Z).y - 60 })], [1300, mix(M(Z), { y: M(Z).y - 120, o: 0 })]]); v.move('c1j', true, v.drop(M(Z), 1250, 700, 220));
-        [['c1a', U0, UP], ['c1x', D0, DN]].forEach(function (q) { var P = q[2](Z, -X), O = q[2](Z, X); v.move(q[0], true, [[0, q[1]], [300, q[1], v.IO], [1000, mix(O, { o: 1 })], [1200, mix(O, { o: 0 })], [1400, mix(P, { o: 0 })], [1700, P], [g, P, v.IO], [r, O]].concat(q[0] === 'c1x' ? [[r + 260, O, 'ease-in'], [r + 420, mix(O, { x: O.x + 14, z: 60, rz: 5 }), 'ease-in'], [r + 900, mix(FELL, { y: FELL.y + 4 }), v.OUT], [r + 1020, mix(FELL, { y: FELL.y - 12 }), v.IN], [r + 1150, FELL]] : [[r + 620, O, v.IN], [r + 980, DN(Z, X)]])); });
-      },
-      7: function () { base(Z); put('c1m'); put('c1j', M(Z)); put('c1b'); put('c1a', DN(Z, X)); put('c1x', FELL); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['LLM', 'as judge'], ['A second model compares', 'the answer with the source'], { on: 6, wait: '@llm+650' }, '@second+400', 104) + t.promise(92, 462, [['Write one clear rule', '@rule'], ['Test the judge itself', '@judge'], ['Compare two answers', '@compare']], 7) };
   };
 })();

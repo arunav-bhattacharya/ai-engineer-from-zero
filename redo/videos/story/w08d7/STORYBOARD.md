@@ -38,14 +38,14 @@
 | 15 | Dos and don’ts |  | 47 s |
 | 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:09.
+Total: about 8:10.
 
 ### 1. The payment that nobody approved
 
-**Picture:** A closed safe. The customer asks what is due, the door opens by itself, and a payment of $84.20 flies out and turns to clay. Then the name of the topic.
+**Picture:** A customer on the steps of a university asks what is due, and the assistant pays at once. Behind the scene, the payment falls through one pipe from the assistant to the account, because the place for a stop is open. At the title, the stop closes: the payment waits for a yes, and it goes through one time.
 
 1. A customer asks the assistant of your bill app: what do I owe? Please take care of it.
-2. The customer wanted a list and a reminder. But the assistant understands something else: it pays.
+2. The customer wants to see the amount first, and then say yes. But the assistant pays at once.
 3. Eighty-four dollars and twenty cents leave the account. Nobody said yes.
 4. The assistant guessed what the words mean, and no line of your code stopped it.
 5. It has a write tool: a function that changes something, and here it moves money.

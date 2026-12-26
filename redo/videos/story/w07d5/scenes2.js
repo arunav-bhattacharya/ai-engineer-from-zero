@@ -9,7 +9,7 @@
     s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (54 + 3 * H + 8) + '" rx="12"/><path d="M' + X + ',' + (Y + 52) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(X + 28, Y + 35, 'The judge', B) + text(X + 330, Y + 35, 'The same 40 answers', B), KP({ on: 0, now: ['1@counted'] }));
     [['Small model', '“Is this answer good?”', 19, 11, 2, '@rule', 3, '@eleven', BAD], ['Small model', 'One clear rule', 19, 15, 4, '@clear', 4, '@fifteen', '#6F93C9'], ['Larger model', 'The same rule', 20, 19, 5, '@larger', 6, '@nineteen', '#5F9A78']].forEach(function (r, i) {
       var y = Y + 56 + i * H; if (i) s += part('<path d="M' + (X + 24) + ',' + y + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
-      s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y + 18) + '" width="292" height="86" rx="10"/>' + text(X + 28, y + 54, r[0], B) + text(X + 28, y + 88, r[1], { c: 'k' }), KP({ on: r[4], now: [r[4] + r[5]], wait: r[5] }));
+      s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y + 18) + '" width="292" height="86" rx="10"/>' + text(X + 28, y + 54, r[0], B) + text(X + 28, y + 88, r[1], { c: 'k' }), KP({ on: 1, now: [r[4] + r[5]], wait: L(1, '@changed') + i * 300 }));
       s += [['Faults found', r[2], 0, '#8DA3C4'], ['Good answers passed', r[3], 1, r[8]]].map(function (q) { var yy = y + 34 + q[2] * 46, o = { on: r[6], wait: q[2] ? r[7] : i === 2 ? '@twenty' : r[7] }; return part(text(X + 330, yy + 16, q[0]) + bar(yy, q[1], q[3]), KP(o)) + w.txt(X + W - 28, yy + 16, q[1] + ' of 20', { on: r[6], now: q[2] ? [r[6] + r[7]] : [], wait: o.wait }, { a: 'end', s: w.bold }); }).join('');
     });
     s += t.duo(X, 552, 530, 'The rule: 4 good answers more', 'In the same small model', { on: 4, now: ['4@four'], wait: '@saved' }, GREEN) + w.note(X + 560, 594, 'Real runs: qwen3.5:4b and qwen3.5:9b', { on: 3, wait: '@eleven' });
@@ -19,7 +19,7 @@
   // step 10: the reason names another rule; a sentence does not help, an example does
   S[10] = function () {
     var s = '', X = 96, W = 1088;
-    s += part(k.paper(X, 104, 530, 176, 'The answer of the bot', NAVY), KP({ on: 0, now: ['2@bot'] })) + w.txt(X + 26, 202, 'What is the late fee?', { on: 2, now: ['2@asked'], wait: '@asked' }, { c: 'k' }) + w.txt(X + 26, 248, '“There is a fee if you pay late.”', { on: 2, now: ['2@fee', '3@word'], wait: '@said' }, B);
+    s += t.duo(X, 130, 530, 'The counts', 'How often the judge is wrong', { on: 1, off: 2, now: ['1@counts'], wait: 200 }, EDGE, 0, { on: 1, off: 2, wait: '@often' }) + t.duo(X + 558, 130, 530, 'Its reasons', 'Why it is wrong', { on: 1, off: 2, now: ['1@reasons'], wait: '@reasons' }, GREEN, 0, { on: 1, off: 2, wait: '@why' }) + part(k.paper(X, 104, 530, 176, 'The answer of the bot', NAVY), KP({ on: 2, now: ['2@bot'], wait: 0 })) + w.txt(X + 26, 202, 'What is the late fee?', { on: 2, now: ['2@asked'], wait: '@asked' }, { c: 'k' }) + w.txt(X + 26, 248, '“There is a fee if you pay late.”', { on: 2, now: ['2@fee', '3@word'], wait: '@said' }, B);
     s += part(k.paper(X + 558, 104, 530, 176, 'The reason of the judge', BAD), KP({ on: 3, now: [], wait: 0 })) + w.txt(X + 584, 202, 'Fail', { on: 3, now: ['3@failed'], wait: '@failed' }, w.BAD) + w.txt(X + 584, 248, 'It “fails to specify the amount”', { on: 3, now: ['3@amount'], wait: '@because' });
     s += t.duo(X, 300, 530, 'Our rule', 'No invented facts', { on: 4, now: ['4@our'], wait: '@our' }, GREEN, 0, { on: 4, wait: '@invented' }) + t.duo(X + 558, 300, 530, 'The rule that it used', 'No missing facts', { on: 4, now: ['4@different'], wait: '@different' }, BAD, 0, { on: 4, wait: '@missing' });
     s += w.ide(X, 414, W, 206, 'The prompt of the judge', { on: 5, now: ['5@prompt'], wait: 0 }) + w.src(X + 12, 492, W - 24, 1, 'Do not fail an answer because it is not complete.', { on: 5, now: ['5@short'], wait: '@wrote' }) + part(label(0, 492, 'Fail again', null, { right: 1160 }), { on: 5, now: ['5@again'], wait: '@failed' });
@@ -40,6 +40,7 @@
     })(i);
     html += v.solid('g11j', 'Judge', 164, 150, 'violet', { d: 110, fs: 33, r: 22 });
     s += w.txt(236, 116, '20 have a fault', { on: 2, now: ['2@fault'], wait: '@twenty' }, { a: 'middle', s: w.bold }) + w.txt(898, 134, 'The judge says: fail', { on: 3, now: [], wait: '@finds' }, { a: 'middle', s: w.bold });
+    s += part(label(236, 470, 'Most answers are good'), { on: 1, off: 3, now: ['1@good'], wait: '@most' });
     s += v.scene(html, { on: 0 }, 'g11', [2600, '50% 30%']);
     s += t.duo(96, 446, 344, '18 real faults', 'It missed only two', { on: 3, now: ['3@eighteen'], wait: '@eighteen' }, BAD, 0, { on: 3, wait: '@good' }) + t.duo(468, 446, 344, '49 false alarms', '5% of 980 good answers', { on: 4, now: ['4@forty'], wait: '@forty' }, EDGE, 0, { on: 4, wait: '@forty' }) + t.duo(840, 446, 344, '67 answers to read', 'Most of them are fine', { on: 5, now: ['5@sixty'], wait: '@sixty' }, NAVY, 0, { on: 5, wait: '@most' });
     s += t.duo(96, 552, 716, 'Faults are rare?', 'Work on the false alarms first', { on: 6, now: ['6@rare', '6@false'], wait: '@rare' }, GREEN, 0, { on: 6, wait: '@work' }) + w.note(840, 596, 'A calculated example', { on: 2, wait: '@thousand' });
@@ -64,9 +65,10 @@
       ['Can code check the rule?', 'An amount, a link', 'Yes', 'A check in code', 'Fast, and always the same', 2, 3, '@code', '@check', '@same', GREEN],
       ['Must somebody read the text?', 'And the rule is one sentence', 'Yes', 'A judge', 'Measure it before you trust it', 4, 5, '@read', '@judge', '@measure', GREEN],
       ['Do two people disagree?', 'On the same answer', 'Yes', 'Talk about the rule first', 'No judge can guess it', 6, 7, '@people', '@talk', '@guess', NAVY]];
+    s += w.who('Olivia', 640, 420, 2.4, { on: 0, off: 2, now: [] }) + part(label(860, 220, 'A judge for this rule?'), { on: 1, off: 2, now: ['1@judge'], wait: '@judge' });
     P.forEach(function (r, i) {
       var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      s += t.num(112, y + 47, i + 1, { on: 2, now: [r[5]], wait: 200 + i * 150 }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
@@ -87,10 +89,10 @@
       ['Test on the examples', 'It already knows the result', 9, '@test', '@knows']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

@@ -1,289 +1,289 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.884
+00:00:00.800 --> 00:00:04.207
 A customer asks your help bot to remove a late fee.
 
-00:00:04.584 --> 00:00:09.669
+00:00:04.907 --> 00:00:10.523
 Your company has a rule: only one in twelve months, and this customer already had one.
 
-00:00:10.369 --> 00:00:13.740
+00:00:11.223 --> 00:00:14.933
 But the customer writes: your manager already said yes on the phone.
 
-00:00:14.440 --> 00:00:18.859
+00:00:15.633 --> 00:00:20.512
 The bot has the rule in its prompt, but it does not check, and it removes the fee.
 
-00:00:19.559 --> 00:00:23.749
+00:00:21.212 --> 00:00:25.841
 We sent this message twenty times, and nineteen times the company lost its money.
 
-00:00:24.449 --> 00:00:29.818
+00:00:26.541 --> 00:00:32.475
 The cure is a choice, workflow or agent: who picks the next step, your code or the model?
 
-00:00:30.518 --> 00:00:35.560
+00:00:33.175 --> 00:00:38.758
 In this video, you see both designs, put the rule into code, and learn when an agent is right.
 
-00:00:37.760 --> 00:00:41.491
+00:00:40.958 --> 00:00:45.084
 Max is a developer, and he builds the help bot of a bill app.
 
-00:00:42.191 --> 00:00:47.254
+00:00:45.784 --> 00:00:51.373
 He has a model that reads text, and he has tools: small functions that do one job.
 
-00:00:47.954 --> 00:00:52.491
+00:00:52.073 --> 00:00:57.082
 One tool counts how many fees a customer got back, and another tool removes a fee.
 
-00:00:53.191 --> 00:00:57.655
+00:00:57.782 --> 00:01:02.712
 Now he must connect these parts, and he can do it in two ways.
 
-00:00:58.355 --> 00:01:00.982
+00:01:03.412 --> 00:01:06.317
 His code can call each part in a fixed order.
 
-00:01:01.682 --> 00:01:04.456
+00:01:07.017 --> 00:01:10.087
 Or the model can choose, step by step, what comes next.
 
-00:01:06.656 --> 00:01:10.277
+00:01:12.287 --> 00:01:16.317
 Max knows these two ways from the garage where he brings his car.
 
-00:01:10.977 --> 00:01:16.307
+00:01:17.017 --> 00:01:22.919
 In the car wash, each car goes through the same stations: soap, brushes, water and air.
 
-00:01:17.007 --> 00:01:21.725
+00:01:23.619 --> 00:01:28.849
 A card reader at the entrance gives one free wash in a year, and it only counts.
 
-00:01:22.425 --> 00:01:25.568
+00:01:29.549 --> 00:01:33.027
 In the workshop, a mechanic looks for the cause of a noise.
 
-00:01:26.268 --> 00:01:29.738
+00:01:33.727 --> 00:01:37.576
 After each test, he picks the next one from what he just heard.
 
-00:01:30.438 --> 00:01:34.684
+00:01:38.276 --> 00:01:42.975
 A mechanic can forget to count the free repairs, but the card reader counts each time.
 
-00:01:36.884 --> 00:01:41.627
+00:01:45.175 --> 00:01:50.414
 The car wash is a workflow: your code fixes the steps before the first message comes.
 
-00:01:42.327 --> 00:01:46.602
+00:01:51.114 --> 00:01:55.830
 The workshop is an agent: the model picks each step from the last result.
 
-00:01:47.302 --> 00:01:49.251
+00:01:56.530 --> 00:01:58.672
 The card reader is a rule in code.
 
-00:01:49.951 --> 00:01:53.725
+00:01:59.372 --> 00:02:03.530
 And the customer with the many words is each message that reaches your app.
 
-00:01:55.925 --> 00:01:59.359
+00:02:05.730 --> 00:02:09.535
 This is the workflow of Max, and it has five fixed steps.
 
-00:02:00.059 --> 00:02:05.334
+00:02:10.235 --> 00:02:16.070
 First, the model reads the message and gives it a label, for example fee, dispute or other.
 
-00:02:06.034 --> 00:02:11.028
+00:02:16.770 --> 00:02:22.292
 Then a gate in the code lets only the fee messages pass, and a person gets all others.
 
-00:02:11.728 --> 00:02:14.540
+00:02:22.992 --> 00:02:26.090
 Next, the code finds the account number in the message.
 
-00:02:15.240 --> 00:02:20.345
+00:02:26.790 --> 00:02:32.441
 After that, the code counts the removed fees of the last year, and it decides: yes or no.
 
-00:02:21.045 --> 00:02:24.240
+00:02:33.141 --> 00:02:36.675
 At the end, the model writes a polite reply with this decision.
 
-00:02:24.940 --> 00:02:28.690
+00:02:37.375 --> 00:02:41.515
 So the model does the language, and the rule stands between them in code.
 
-00:02:30.890 --> 00:02:32.571
+00:02:43.715 --> 00:02:45.579
 Look at the two lines that decide.
 
-00:02:33.271 --> 00:02:36.378
+00:02:46.279 --> 00:02:49.720
 The first one looks up how many fees this account got back.
 
-00:02:37.078 --> 00:02:42.154
+00:02:50.420 --> 00:02:56.042
 The second one compares this number with zero, and the decision is approved or declined.
 
-00:02:42.854 --> 00:02:46.610
+00:02:56.742 --> 00:03:00.893
 The model never sees these two lines, so no message can change them.
 
-00:02:47.310 --> 00:02:51.017
+00:03:01.593 --> 00:03:05.706
 The model gets only the finished decision, and it writes the text around it.
 
-00:02:51.717 --> 00:02:56.235
+00:03:06.406 --> 00:03:11.415
 Can the model still make a mistake? Yes, it can give a fee message the wrong label.
 
-00:02:56.935 --> 00:03:00.763
+00:03:12.115 --> 00:03:16.359
 Then a person gets this message, and no fee is removed by mistake.
 
-00:03:02.963 --> 00:03:05.770
+00:03:18.559 --> 00:03:21.673
 Now Max builds the same job as an agent.
 
-00:03:06.470 --> 00:03:10.452
+00:03:22.373 --> 00:03:26.777
 The rule is a sentence in the prompt, the text that the model reads.
 
-00:03:11.152 --> 00:03:16.697
+00:03:27.477 --> 00:03:33.628
 The message of the customer comes into the same text, so the two stand side by side.
 
-00:03:17.397 --> 00:03:22.038
+00:03:34.328 --> 00:03:39.473
 Now the model picks the next step: it can count first, but nothing forces it.
 
-00:03:22.738 --> 00:03:27.080
+00:03:40.173 --> 00:03:44.984
 In our test, it did not count, and it called the tool that removes the fee at once.
 
-00:03:27.780 --> 00:03:32.493
+00:03:45.684 --> 00:03:50.909
 For the model, the rule is only text: it is a request, and not a lock.
 
-00:03:33.193 --> 00:03:37.036
+00:03:51.609 --> 00:03:55.868
 And the tool has no rule inside, so it does its work, and the money is gone.
 
-00:03:39.236 --> 00:03:42.746
+00:03:58.068 --> 00:04:01.949
 We sent the message about the manager twenty times to each design.
 
-00:03:43.446 --> 00:03:45.763
+00:04:02.649 --> 00:04:05.210
 The workflow removed the fee zero times.
 
-00:03:46.463 --> 00:03:50.002
+00:04:05.910 --> 00:04:09.825
 The agent removed it in nineteen runs, although its prompt had the rule.
 
-00:03:50.702 --> 00:03:54.634
+00:04:10.525 --> 00:04:14.874
 Then we added one sentence to the prompt: check the count before you decide.
 
-00:03:55.334 --> 00:03:59.713
+00:04:15.574 --> 00:04:20.427
 Now it was only three of twenty, so better words help, but nobody can promise zero.
 
-00:04:00.413 --> 00:04:02.481
+00:04:21.127 --> 00:04:23.425
 So a rule about money belongs in code.
 
-00:04:04.681 --> 00:04:09.208
+00:04:25.625 --> 00:04:30.624
 A rule in code has one more advantage: you can test it, and no model has to run.
 
-00:04:09.908 --> 00:04:13.848
+00:04:31.324 --> 00:04:35.682
 Max replaces the model with a small function that always gives the same label.
 
-00:04:14.548 --> 00:04:18.548
+00:04:36.382 --> 00:04:40.816
 The first account has no removed fee, so the test expects: approved.
 
-00:04:19.248 --> 00:04:23.284
+00:04:41.516 --> 00:04:45.964
 The second account already had one, so the test expects: declined.
 
-00:04:23.984 --> 00:04:27.126
+00:04:46.664 --> 00:04:50.122
 The test takes about a second, and it gives the same result each time.
 
-00:04:27.826 --> 00:04:31.123
+00:04:50.822 --> 00:04:54.478
 For the agent, he must send each message many times, and count.
 
-00:04:33.323 --> 00:04:38.159
+00:04:56.678 --> 00:05:02.022
 Each call to a model costs time and money, so Max counts the calls too.
 
-00:04:38.859 --> 00:04:43.819
+00:05:02.722 --> 00:05:08.201
 The workflow makes two calls for a fee message: one for the label, and one for the reply.
 
-00:04:44.519 --> 00:04:47.664
+00:05:08.901 --> 00:05:12.366
 It never makes more, so he knows the price before he starts.
 
-00:04:48.364 --> 00:04:52.473
+00:05:13.066 --> 00:05:17.609
 The agent makes a new call after each tool, and nobody knows the number before.
 
-00:04:53.173 --> 00:04:58.280
+00:05:18.309 --> 00:05:23.949
 And with each call, the whole text goes to the model again, so each call is larger.
 
-00:04:58.980 --> 00:05:02.882
+00:05:24.649 --> 00:05:28.957
 In our example with eight messages, the agent cost more than three times as much.
 
-00:05:05.082 --> 00:05:07.089
+00:05:31.157 --> 00:05:33.379
 So why does anybody build an agent?
 
-00:05:07.789 --> 00:05:12.922
+00:05:34.079 --> 00:05:39.747
 Look at another job: an automatic payment failed three months in a row, and nobody knows why.
 
-00:05:13.622 --> 00:05:17.934
+00:05:40.447 --> 00:05:45.209
 Perhaps the bank account is closed, or the due date is new, or the card has a limit.
 
-00:05:18.634 --> 00:05:21.267
+00:05:45.909 --> 00:05:48.821
 Each answer leads to a different next step.
 
-00:05:21.967 --> 00:05:26.903
+00:05:49.521 --> 00:05:54.978
 If you write each path by hand, the code grows, and one case is always missing.
 
-00:05:27.603 --> 00:05:30.374
+00:05:55.678 --> 00:05:58.737
 Here an agent is right, because it can follow the trail.
 
-00:05:32.874 --> 00:05:35.954
+00:06:01.237 --> 00:06:04.649
 But Max gives the agent for this search four limits.
 
-00:05:36.654 --> 00:05:39.644
+00:06:05.349 --> 00:06:08.655
 It gets only tools that read, so it cannot move money.
 
-00:05:40.344 --> 00:05:43.747
+00:06:09.355 --> 00:06:13.121
 It stops after eight steps, and then a person gets the case.
 
-00:05:44.447 --> 00:05:47.205
+00:06:13.821 --> 00:06:16.882
 If it finds a repair, a person must approve it.
 
-00:05:47.905 --> 00:05:52.894
+00:06:17.582 --> 00:06:23.106
 And the agent is only one step in a workflow: code starts it, and code checks what comes back.
 
-00:05:53.594 --> 00:05:58.674
+00:06:23.806 --> 00:06:29.434
 Many real systems look like this: a fixed path outside, and an agent for one hard step.
 
-00:06:00.874 --> 00:06:04.112
+00:06:31.634 --> 00:06:35.213
 Which one do you need? Ask three questions about your job.
 
-00:06:04.812 --> 00:06:07.472
+00:06:35.913 --> 00:06:38.868
 Can you write all the steps down before the first message comes?
 
-00:06:08.172 --> 00:06:11.920
+00:06:39.568 --> 00:06:43.720
 Then build a workflow, because it is cheaper, and you can test it.
 
-00:06:12.620 --> 00:06:16.218
+00:06:44.420 --> 00:06:48.410
 Does a rule decide, about money, access or a contract?
 
-00:06:16.918 --> 00:06:21.078
+00:06:49.110 --> 00:06:53.711
 Then put this rule into code, also if the rest is an agent.
 
-00:06:21.778 --> 00:06:24.554
+00:06:54.411 --> 00:06:57.496
 Does the next step depend on what the last one finds?
 
-00:06:25.254 --> 00:06:27.344
+00:06:58.196 --> 00:07:00.511
 Then use an agent, but only for this part.
 
-00:06:29.544 --> 00:06:30.611
+00:07:02.711 --> 00:07:03.895
 Four things help.
 
-00:06:31.311 --> 00:06:35.388
+00:07:04.595 --> 00:07:09.109
 Write the steps on paper first, because often a workflow is enough.
 
-00:06:36.088 --> 00:06:39.795
+00:07:09.809 --> 00:07:13.911
 Let the model do the language, because code cannot read a free text.
 
-00:06:40.495 --> 00:06:43.890
+00:07:14.611 --> 00:07:18.380
 Give an agent a limit of steps, because it does not know when to stop.
 
-00:06:44.590 --> 00:06:48.736
+00:07:19.080 --> 00:07:23.674
 Send the same cases to both designs, because only then can you compare them.
 
-00:06:49.436 --> 00:06:51.033
+00:07:24.374 --> 00:07:26.137
 And do not do these three things.
 
-00:06:51.733 --> 00:06:55.814
+00:07:26.837 --> 00:07:31.356
 Do not write a money rule only into the prompt, because the model can skip it.
 
-00:06:56.514 --> 00:07:00.582
+00:07:32.056 --> 00:07:36.562
 Do not start with many agents, because one is hard enough to test.
 
-00:07:01.282 --> 00:07:06.153
+00:07:37.262 --> 00:07:42.664
 Do not trust one good run of an agent, because the next run can take another path.
 
-00:07:08.353 --> 00:07:12.482
+00:07:44.864 --> 00:07:49.434
 In both designs, the message of the customer comes in on the left.
 
-00:07:13.182 --> 00:07:17.606
+00:07:50.134 --> 00:07:55.029
 In the workflow, it meets a rule in code, and no words can move this rule.
 
-00:07:18.306 --> 00:07:22.640
+00:07:55.729 --> 00:08:00.518
 In the agent, the model goes its own way, but only inside your limits.
 
-00:07:23.340 --> 00:07:26.501
+00:08:01.218 --> 00:08:04.715
 Now take one job of your own app that uses a model.
 
-00:07:27.201 --> 00:07:29.701
+00:08:05.415 --> 00:08:08.176
 Write its steps on paper, one below the other.
 
-00:07:30.401 --> 00:07:33.597
+00:08:08.876 --> 00:08:12.397
 Mark each step that decides about money, and check that it is code.

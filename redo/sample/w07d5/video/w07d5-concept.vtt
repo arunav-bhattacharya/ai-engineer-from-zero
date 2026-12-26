@@ -1,286 +1,286 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.834
+00:00:00.800 --> 00:00:05.241
 A customer pays a bill too late, and asks your help bot about the fee.
 
-00:00:05.534 --> 00:00:10.480
+00:00:05.941 --> 00:00:11.397
 The bot says: the late fee is thirty dollars, and it doubles after sixty days.
 
-00:00:11.180 --> 00:00:15.302
+00:00:12.097 --> 00:00:16.649
 Your test looks for the thirty dollars, finds them, and lets the answer pass.
 
-00:00:16.002 --> 00:00:19.706
+00:00:17.349 --> 00:00:21.423
 But no help page says that the fee doubles: the bot invented it.
 
-00:00:20.406 --> 00:00:24.534
+00:00:22.123 --> 00:00:26.680
 Now the customer is afraid of a fee that does not exist, and your test is green.
 
-00:00:25.234 --> 00:00:30.593
+00:00:27.380 --> 00:00:33.302
 The cure is an LLM judge: a second model that reads each answer and compares it with the source.
 
-00:00:31.293 --> 00:00:36.472
+00:00:34.002 --> 00:00:39.724
 In this video, you write one clear rule, you test the judge itself, and you compare two answers.
 
-00:00:38.672 --> 00:00:42.778
+00:00:41.924 --> 00:00:46.466
 Olivia is a developer, and she wrote this test for the help bot of a bill app.
 
-00:00:43.478 --> 00:00:48.201
+00:00:47.166 --> 00:00:52.412
 It is one line of code: is the text with the thirty dollars in the answer?
 
-00:00:48.901 --> 00:00:53.437
+00:00:53.112 --> 00:00:58.136
 Such a check is fast, it costs nothing, and it gives the same result each time.
 
-00:00:54.137 --> 00:00:59.220
+00:00:58.836 --> 00:01:04.482
 So use code for all that has a fixed form: an amount, a date, a link, a length.
 
-00:00:59.920 --> 00:01:03.099
+00:01:05.182 --> 00:01:08.703
 But is each fact in the answer also on the help page?
 
-00:01:03.799 --> 00:01:07.167
+00:01:09.403 --> 00:01:13.137
 For this question, somebody must read and understand the two texts.
 
-00:01:07.867 --> 00:01:11.648
+00:01:13.837 --> 00:01:18.029
 Olivia can do it for ten answers, but the bot writes thousands.
 
-00:01:13.848 --> 00:01:18.939
+00:01:20.229 --> 00:01:25.880
 Peter has the same problem on his farm, because he cannot look at each apple himself.
 
-00:01:19.639 --> 00:01:24.326
+00:01:26.580 --> 00:01:31.779
 He has a new helper, and she puts the good apples and the bad ones into two crates.
 
-00:01:25.026 --> 00:01:28.951
+00:01:32.479 --> 00:01:36.823
 Before he trusts her, he gives her twelve apples that he already checked.
 
-00:01:29.651 --> 00:01:33.507
+00:01:37.523 --> 00:01:41.798
 Six are good, and six are bad, and his notebook says which.
 
-00:01:34.207 --> 00:01:38.744
+00:01:42.498 --> 00:01:47.532
 She finds five of the six bad ones, but one bad apple goes to the market.
 
-00:01:39.444 --> 00:01:43.576
+00:01:48.232 --> 00:01:52.817
 And she put three good apples to the bad ones, because she thought that they were too small.
 
-00:01:45.776 --> 00:01:50.077
+00:01:55.017 --> 00:01:59.783
 The apples are the answers of your bot, and the helper is the judge.
 
-00:01:50.777 --> 00:01:56.059
+00:02:00.483 --> 00:02:06.317
 The notebook of Peter is a set of answers that you graded yourself, and each grade is a label.
 
-00:01:56.859 --> 00:02:00.717
+00:02:07.117 --> 00:02:11.392
 A bad apple at the market is a fault that the judge does not see.
 
-00:02:01.417 --> 00:02:04.926
+00:02:12.092 --> 00:02:15.977
 And a good apple in the wrong crate is a false alarm.
 
-00:02:07.126 --> 00:02:12.814
+00:02:18.177 --> 00:02:24.470
 A judge is one more call to a model, and its prompt, the text that you send, has four parts.
 
-00:02:13.514 --> 00:02:17.744
+00:02:25.170 --> 00:02:29.854
 First comes the rule: each fact in the answer must be in the source.
 
-00:02:18.444 --> 00:02:22.568
+00:02:30.554 --> 00:02:35.128
 Then come the source, the question of the customer, and the answer of the bot.
 
-00:02:23.268 --> 00:02:26.879
+00:02:35.828 --> 00:02:39.823
 Write only one rule, because then you know what a fail means.
 
-00:02:27.579 --> 00:02:31.218
+00:02:40.523 --> 00:02:44.559
 The judge sends back a short reason, and then pass or fail.
 
-00:02:31.918 --> 00:02:36.009
+00:02:45.259 --> 00:02:49.796
 Do not ask for a grade from one to five, because nobody knows what a three means.
 
-00:02:38.209 --> 00:02:41.244
+00:02:51.996 --> 00:02:55.359
 Olivia gives the judge two answers to the same question.
 
-00:02:41.944 --> 00:02:46.429
+00:02:56.059 --> 00:03:01.035
 The first one says only that the late fee is thirty dollars, and it passes.
 
-00:02:47.129 --> 00:02:50.792
+00:03:01.735 --> 00:03:05.799
 The second one is the answer from the start, with the sixty days.
 
-00:02:51.492 --> 00:02:55.652
+00:03:06.499 --> 00:03:11.101
 This time, the result is a fail, and the reason names the invented part.
 
-00:02:56.352 --> 00:02:59.040
+00:03:11.801 --> 00:03:14.769
 So the judge sees what the check in code cannot see.
 
-00:02:59.740 --> 00:03:03.141
+00:03:15.469 --> 00:03:19.236
 But the judge is a model too, so how often is it wrong?
 
-00:03:05.341 --> 00:03:08.280
+00:03:21.436 --> 00:03:24.672
 To find out, you test the judge as Peter tested his helper.
 
-00:03:08.980 --> 00:03:14.476
+00:03:25.372 --> 00:03:31.436
 We took forty answers and graded each one by hand: twenty good, twenty with a fault.
 
-00:03:15.176 --> 00:03:17.973
+00:03:32.136 --> 00:03:35.217
 Then a small model on our computer graded the same forty.
 
-00:03:18.673 --> 00:03:22.689
+00:03:35.917 --> 00:03:40.356
 It found nineteen of the twenty faults, so only one bad answer went through.
 
-00:03:23.389 --> 00:03:28.231
+00:03:41.056 --> 00:03:46.412
 But it let only fifteen of the twenty good answers pass, and five were false alarms.
 
-00:03:28.931 --> 00:03:32.312
+00:03:47.112 --> 00:03:50.880
 Count these two numbers apart, because each one tells you about a different mistake.
 
-00:03:34.512 --> 00:03:39.182
+00:03:53.080 --> 00:03:58.254
 Why not one number, such as the share of answers where you and the judge agree?
 
-00:03:39.882 --> 00:03:42.778
+00:03:58.954 --> 00:04:02.172
 Take a hundred answers, and only five of them have a fault.
 
-00:03:43.478 --> 00:03:48.061
+00:04:02.872 --> 00:04:07.963
 Now take a lazy judge that lets each answer pass, and does not read one.
 
-00:03:48.761 --> 00:03:53.237
+00:04:08.663 --> 00:04:13.616
 It agrees with you ninety-five times out of a hundred, and this looks very good.
 
-00:03:53.937 --> 00:03:57.516
+00:04:14.316 --> 00:04:18.274
 But it found none of the five faults, so it is worth nothing.
 
-00:03:58.216 --> 00:04:02.290
+00:04:18.974 --> 00:04:23.491
 The two numbers show this at once: all good answers passed, and no fault found.
 
-00:04:04.490 --> 00:04:08.612
+00:04:25.691 --> 00:04:30.261
 How do you make a judge better? We changed two things, and we counted again.
 
-00:04:09.312 --> 00:04:12.143
+00:04:30.961 --> 00:04:34.092
 First, we asked with no rule: is this answer good?
 
-00:04:12.843 --> 00:04:16.441
+00:04:34.792 --> 00:04:38.770
 Then the small model let only eleven of the twenty good answers pass.
 
-00:04:17.141 --> 00:04:22.255
+00:04:39.470 --> 00:04:45.133
 You saw the result with the clear rule: fifteen. So the rule saved four good answers.
 
-00:04:22.955 --> 00:04:25.573
+00:04:45.833 --> 00:04:48.733
 After that, we gave the same rule to a larger model.
 
-00:04:26.273 --> 00:04:29.162
+00:04:49.433 --> 00:04:52.633
 It found all twenty faults, and nineteen good answers passed.
 
-00:04:31.362 --> 00:04:35.709
+00:04:54.833 --> 00:04:59.631
 The counts show how often the judge is wrong, and its reasons show why.
 
-00:04:36.409 --> 00:04:42.021
+00:05:00.331 --> 00:05:06.555
 A customer asked for the late fee, and the bot said only: you pay a fee if you are late.
 
-00:04:42.721 --> 00:04:47.452
+00:05:07.255 --> 00:05:12.495
 Each word of it is on the help page, but the judge failed it, because the amount was missing.
 
-00:04:48.152 --> 00:04:53.280
+00:05:13.195 --> 00:05:18.874
 That is a different rule: our rule looks for invented facts, and not for missing ones.
 
-00:04:53.980 --> 00:04:58.526
+00:05:19.574 --> 00:05:24.608
 So we wrote into the prompt that a short answer is fine, but the judge failed it again.
 
-00:04:59.226 --> 00:05:03.248
+00:05:25.308 --> 00:05:29.761
 Then we added an example: a short answer, with the result pass.
 
-00:05:03.948 --> 00:05:06.342
+00:05:30.461 --> 00:05:33.106
 Now it passed, so show the judge what you mean.
 
-00:05:08.542 --> 00:05:12.402
+00:05:35.306 --> 00:05:39.571
 In real use, most answers are good, and this brings a surprise.
 
-00:05:13.102 --> 00:05:16.237
+00:05:40.271 --> 00:05:43.743
 Take a thousand answers, and twenty of them have a fault.
 
-00:05:16.937 --> 00:05:20.328
+00:05:44.443 --> 00:05:48.189
 Say that your judge finds eighteen of the twenty, which is good.
 
-00:05:21.028 --> 00:05:25.970
+00:05:48.889 --> 00:05:54.365
 It is wrong for only five percent of the good answers, but that is forty-nine false alarms.
 
-00:05:26.870 --> 00:05:30.775
+00:05:55.265 --> 00:05:59.589
 So a person gets sixty-seven answers to read, and most of them are fine.
 
-00:05:31.475 --> 00:05:33.699
+00:06:00.289 --> 00:06:02.744
 If faults are rare, work on the false alarms first.
 
-00:05:35.899 --> 00:05:39.639
+00:06:04.944 --> 00:06:09.079
 Sometimes you cannot write a rule: which of two answers is more friendly?
 
-00:05:40.339 --> 00:05:43.414
+00:06:09.779 --> 00:06:13.169
 Then show the judge both answers, and ask which one is better.
 
-00:05:44.114 --> 00:05:47.901
+00:06:13.869 --> 00:06:18.053
 But a judge can prefer the first place, only because it reads it first.
 
-00:05:48.601 --> 00:05:52.988
+00:06:18.753 --> 00:06:23.591
 This is called position bias, so ask two times, and change the order.
 
-00:05:53.688 --> 00:05:56.471
+00:06:24.291 --> 00:06:27.351
 If the same answer wins both times, it is really better.
 
-00:05:57.171 --> 00:06:00.056
+00:06:28.051 --> 00:06:31.240
 If each place wins one time, call it a tie.
 
-00:06:02.256 --> 00:06:06.351
+00:06:33.440 --> 00:06:37.974
 When do you use a judge? Ask three questions about your rule.
 
-00:06:07.051 --> 00:06:10.276
+00:06:38.674 --> 00:06:42.246
 Can code check this rule, such as an amount or a link?
 
-00:06:10.976 --> 00:06:15.432
+00:06:42.946 --> 00:06:47.888
 Then write a check in code, because it is fast, and it is always the same.
 
-00:06:16.132 --> 00:06:20.627
+00:06:48.588 --> 00:06:53.564
 Does somebody have to read the text, but you can write the rule in one sentence?
 
-00:06:21.327 --> 00:06:24.152
+00:06:54.264 --> 00:06:57.407
 Then use a judge, and measure it before you trust it.
 
-00:06:24.852 --> 00:06:28.614
+00:06:58.107 --> 00:07:02.269
 Do two people in your team grade the same answer in different ways?
 
-00:06:29.314 --> 00:06:32.384
+00:07:02.969 --> 00:07:06.369
 Then talk about the rule first, because no judge can guess it.
 
-00:06:34.584 --> 00:06:35.756
+00:07:08.569 --> 00:07:09.862
 Four things help.
 
-00:06:36.456 --> 00:06:39.969
+00:07:10.562 --> 00:07:14.432
 Grade some answers yourself first, because you need them to test the judge.
 
-00:06:40.669 --> 00:06:45.267
+00:07:15.132 --> 00:07:20.219
 Give each rule its own judge, because then a fail has one meaning.
 
-00:06:45.967 --> 00:06:50.124
+00:07:20.919 --> 00:07:25.507
 Read the reason of each wrong grade, because it shows which rule the judge used.
 
-00:06:50.824 --> 00:06:54.656
+00:07:26.207 --> 00:07:30.437
 Measure again after each new model or prompt, because the numbers change.
 
-00:06:55.356 --> 00:06:57.290
+00:07:31.137 --> 00:07:33.253
 And do not do these three things.
 
-00:06:57.990 --> 00:07:01.722
+00:07:33.953 --> 00:07:38.067
 Do not report one number for the judge, because it can hide a blind one.
 
-00:07:02.422 --> 00:07:06.847
+00:07:38.767 --> 00:07:43.657
 Do not let a new judge stop a release, because you do not know its mistakes yet.
 
-00:07:07.547 --> 00:07:11.640
+00:07:44.357 --> 00:07:48.877
 Do not test on the examples from the prompt, because the judge already knows the result.
 
-00:07:13.840 --> 00:07:18.235
+00:07:51.077 --> 00:07:55.959
 So each answer passes two gates, first the code and then the judge.
 
-00:07:18.935 --> 00:07:21.922
+00:07:56.659 --> 00:07:59.963
 The code looks at the form, and the judge looks at the meaning.
 
-00:07:22.622 --> 00:07:25.578
+00:08:00.663 --> 00:08:03.938
 And your own labels tell you how much you can trust the judge.
 
-00:07:26.278 --> 00:07:29.914
+00:08:04.638 --> 00:08:08.665
 Now take one rule from your own project that code cannot check.
 
-00:07:30.614 --> 00:07:34.750
+00:08:09.365 --> 00:08:13.946
 Grade ten real answers by hand, and write down why each one fails.
 
-00:07:35.450 --> 00:07:37.924
+00:08:14.646 --> 00:08:17.385
 This list is the first test for your judge.

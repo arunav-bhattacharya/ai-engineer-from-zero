@@ -23,28 +23,28 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two opinions, and no proof |  | 40 s |
-| 2 | Four texts, and one is missing |  | 35 s |
-| 3 | The tent falls down |  | 16 s |
-| 4 | The bag and the list |  | 17 s |
-| 5 | The bot has the same two jobs |  | 18 s |
-| 6 | A score for the search |  | 31 s |
-| 7 | The full job: eighteen questions |  | 29 s |
-| 8 | A score for the answer |  | 22 s |
-| 9 | Faithful, but wrong |  | 25 s |
-| 10 | Four cases |  | 31 s |
-| 11 | The full job: repair the search |  | 31 s |
-| 12 | The full job: show both numbers |  | 26 s |
-| 13 | When no text fits |  | 33 s |
-| 14 | When do you need which score? |  | 27 s |
-| 15 | Dos and don’ts |  | 29 s |
-| 16 | The whole picture, and your turn |  | 25 s |
+| 1 | Two opinions, and no proof |  | 44 s |
+| 2 | Four texts, and one is missing |  | 38 s |
+| 3 | The tent falls down |  | 17 s |
+| 4 | The bag and the list |  | 19 s |
+| 5 | The bot has the same two jobs |  | 20 s |
+| 6 | A score for the search |  | 34 s |
+| 7 | The full job: eighteen questions |  | 31 s |
+| 8 | A score for the answer |  | 24 s |
+| 9 | Faithful, but wrong |  | 28 s |
+| 10 | Four cases |  | 34 s |
+| 11 | The full job: repair the search |  | 33 s |
+| 12 | The full job: show both numbers |  | 28 s |
+| 13 | When no text fits |  | 36 s |
+| 14 | When do you need which score? |  | 30 s |
+| 15 | Dos and don’ts |  | 32 s |
+| 16 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:16.
+Total: about 7:53.
 
 ### 1. Two opinions, and no proof
 
-**Picture:** A customer, and the bot as one closed machine with one lamp. The answer is wrong, and the lamp turns to clay. Two developers blame two different halves. Then the machine opens, and each half gets its own score: the search has one of two, the model two of two. Then the name of the topic.
+**Picture:** A customer in a hotel room, the phone with the support bot, and behind the scene its two halves: the search and the AI model. Two developers blame two halves. A door closes over both, and there is only one score. At the title the door opens, each half has its own score, and the search is the half to repair.
 
 1. A customer asks your support bot: how much can I pay at once?
 2. The bot says five thousand dollars, but the help page says ten thousand.

@@ -22,33 +22,33 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The old price comes back |  | 39 s |
-| 2 | The page is right, the answer is wrong |  | 27 s |
-| 3 | The answer comes from a store |  | 32 s |
-| 4 | What the store knows |  | 24 s |
-| 5 | The notes at the hotel desk |  | 27 s |
-| 6 | A date on each note |  | 25 s |
-| 7 | The same parts in the bot |  | 28 s |
-| 8 | A version for each text |  | 30 s |
-| 9 | The source goes with the answer |  | 28 s |
-| 10 | Three checks |  | 26 s |
-| 11 | Why the reader counts |  | 32 s |
-| 12 | Is it the same question? |  | 36 s |
-| 13 | The test: change the page |  | 29 s |
-| 14 | The full job: from issue to release |  | 30 s |
-| 15 | When to store an answer |  | 27 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 27 s |
+| 1 | The old price comes back |  | 44 s |
+| 2 | The page is right, the answer is wrong |  | 30 s |
+| 3 | The answer comes from a store |  | 35 s |
+| 4 | What the store knows |  | 26 s |
+| 5 | The notes at the hotel desk |  | 30 s |
+| 6 | A date on each note |  | 27 s |
+| 7 | The same parts in the bot |  | 31 s |
+| 8 | A version for each text |  | 33 s |
+| 9 | The source goes with the answer |  | 30 s |
+| 10 | Three checks |  | 28 s |
+| 11 | Why the reader counts |  | 35 s |
+| 12 | Is it the same question? |  | 39 s |
+| 13 | The test: change the page |  | 31 s |
+| 14 | The full job: from issue to release |  | 32 s |
+| 15 | When to store an answer |  | 30 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:23.
+Total: about 9:08.
 
 ### 1. The old price comes back
 
-**Picture:** A glass box with stored answers stands in front of the help page. The page turns from 25 to 30 dollars. The question of a customer flies to the box, the old answer comes out, and the question never reaches the page. The name of the topic.
+**Picture:** A customer in the supermarket asks for the late fee, and the phone gives the old one, $25. Then the app takes $30. Behind the scene, the help page has the new price, $30, but the bot takes the stored answer, and each customer gets the old one. Then the bot looks at the page first, and the store gets the new answer.
 
 1. At noon, a company changes its help page: the late fee goes from twenty-five to thirty dollars.
 2. In the evening, a customer asks the support bot for the fee, and it says: twenty-five dollars.
-3. So the customer pays five dollars too little, and the bill stays open.
+3. So the customer expects this fee, but the app takes thirty dollars, and a complaint comes in.
 4. The page is right, but the bot did not look at it: it took a stored answer.
 5. No error comes, and each customer with this question gets the old number.
 6. This lesson is about fresh answers: a stored answer goes out only if its page did not change.

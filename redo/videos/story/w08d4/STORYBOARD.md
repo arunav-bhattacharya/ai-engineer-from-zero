@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The rule that fell over |  | 38 s |
-| 2 | The same parts, two designs |  | 29 s |
-| 3 | A car wash and a workshop |  | 31 s |
-| 4 | What each part means |  | 19 s |
-| 5 | The workflow of Max |  | 36 s |
-| 6 | Two lines decide |  | 33 s |
-| 7 | The same job as an agent |  | 37 s |
-| 8 | Twenty times the same message |  | 26 s |
-| 9 | Test the rule without a model |  | 29 s |
-| 10 | Count the calls |  | 32 s |
-| 11 | When nobody knows the path |  | 28 s |
-| 12 | Limits around the agent |  | 29 s |
-| 13 | Which one do you need? |  | 29 s |
-| 14 | Dos and don’ts |  | 40 s |
-| 15 | The whole picture, and your turn |  | 28 s |
+| 1 | The rule that fell over |  | 41 s |
+| 2 | The same parts, two designs |  | 32 s |
+| 3 | A car wash and a workshop |  | 33 s |
+| 4 | What each part means |  | 21 s |
+| 5 | The workflow of Max |  | 39 s |
+| 6 | Two lines decide |  | 36 s |
+| 7 | The same job as an agent |  | 40 s |
+| 8 | Twenty times the same message |  | 28 s |
+| 9 | Test the rule without a model |  | 32 s |
+| 10 | Count the calls |  | 35 s |
+| 11 | When nobody knows the path |  | 30 s |
+| 12 | Limits around the agent |  | 31 s |
+| 13 | Which one do you need? |  | 32 s |
+| 14 | Dos and don’ts |  | 43 s |
+| 15 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:43.
+Total: about 8:23.
 
 ### 1. The rule that fell over
 

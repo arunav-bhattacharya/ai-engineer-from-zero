@@ -1,42 +1,32 @@
-/* Step 1, the opening, in the studio look: the rule is a thin card that stands in front of the late fee. The message of the customer pushes it, the card falls over like a domino, and the fee is pushed off the floor. At the name of the topic, a thick block of code stands in the same place, and the message stops at it. */
+/* Step 1, the opening in three parts: a customer in his shop, the phone with "Your manager said yes", and behind the scene the way of this message. The rule stands beside the way, so the message goes past it and the late fee is removed: 19 of 20 times.
+   At the title the rule stands in code: it closes the way, the message stops, and the fee stays. The customer gets what he wants here, so his face does not change. */
 (function () {
-  var k = KIT, S = k.S, t = k.so, v = k.studio, L = k.when, mix = t.mix;
-  var CUSTOMER = { pose: 'phone', top: '#C39A5B', topD: '#A47E45', hair: '#8A4B2E', cut: 'crop', skin: '#D8A98A', pants: '#3F4B66', pantsD: '#323D56' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 846, y: 440, z: -140, rx: -8, ry: -42, s: .88 }, A = { x: 826, y: 440, rx: -14, ry: -10, s: .92 }, Z = { x: 922, y: 330, rx: -14, ry: -12, s: .74 };
+  var k = KIT, S = k.S, t = k.studio, sc, LANE = 66, YR = 264, YF = 382, YC = 508, i;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, R = x + w, cw = (w - 72) / 10, lx = R - 30, s = '';
+    s += T.top('h1', '', 'The rule is only a text') + T.top('h2', '19', 'of 20 times: money lost', T.CLAY) + T.top('h3', '0', 'of 20 times: money lost');
+    s += T.g('way', T.svg('<path d="M' + lx + ' 236V' + (YF - 10) + 'm-9 -9 9 9 9 -9" fill="none" stroke="' + T.BLUE + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'));
+    s += T.bar('m', x, 168, w, 70, '', { fill: '#DCE7F8' }) + T.row(x + 18, 168, 70, 'Your manager said yes', 24);
+    // the rule: first a block beside the way, at the title a block of code across the way
+    s += T.svg(T.box(x, YR, w - LANE, 92, 11, '#F3F6FB', 1.2)) + T.g('rx', T.svg(T.box(x, YR, w - LANE, 92, 11, '#F6D5CB', 1.2))) + T.g('rc', T.svg(T.box(x, YR, w, 92, 11, T.BLUE, 1.2)));
+    s += T.g('l1', T.t(x + 18, YR + 14, 'Rule in the prompt', 21, { c: T.MUT })) + T.g('l2', T.t(x + 18, YR + 14, 'Not checked', 21, { c: T.CLAY, b: 1 })) + T.g('l3', T.t(x + 18, YR + 14, 'Rule in code', 21, { c: '#fff', b: 1 }));
+    s += T.g('q1', T.t(x + 18, YR + 44, 'One fee in 12 months', 24, { b: 1 })) + T.g('q2', T.t(x + 18, YR + 44, 'One fee in 12 months', 24, { c: '#fff', b: 1 }));
+    s += T.bar('f', x, YF, w, 70, '', { fill: '#F3F6FB' }) + T.bar('fx', x, YF, w, 70, '', { fill: '#F6D5CB' }) + T.bar('fg', x, YF, w, 70, '', { fill: '#CFE8DF' }) + T.row(x + 18, YF, 70, 'Late fee: $25', 24);
+    s += T.g('tx', T.row(R - 196, YF, 70, 'removed', 23, { w: 140, al: 'right', b: 1, c: T.CLAY })) + T.g('tg', T.row(R - 158, YF, 70, 'stays', 23, { w: 140, al: 'right', b: 1, c: '#2F7D55' }));
+    s += T.t(x + 18, 470, 'The same message, 20 times', 21, { c: T.MUT });
+    for (i = 0; i < 20; i++) { var cx = x + i % 10 * (cw + 8), cy = YC + Math.floor(i / 10) * 74, c = function (f) { return T.svg(T.box(cx, cy, cw, 64, 9, f, 1.2)); }; s += c('#F3F6FB') + T.g('c' + i, c(i === 13 ? '#CFE8DF' : '#F6D5CB')) + (i === 13 ? '' : T.g('g' + i, c('#CFE8DF'))); }
+    return s + T.g('d', T.svg('<circle cx="' + lx + '" cy="203" r="12" fill="' + T.BLUE + '" stroke="#fff" stroke-width="2.5"/>'));
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu6-shop', clean: 1, big: { x: 0 }, tag: 'Customer', app: 'Help bot', three: [4, '@prompt'], off: [6, '@choice'], panel: panel,
+    chat: [{ me: ['Please remove', 'my late fee.'], on: [1, '@remove'] }, { from: 'Help bot', it: ['I will look at it.'], think: [1, '@fee'], on: [2, '@company'] }, { me: ['Your manager', 'said yes on', 'the phone.'], on: [3, '@manager'] }, { it: ['Done! No fee.'], on: [4, '@bot'] }] });
+  sc.play('h1', {}, [[5, '@nineteen', { o: 0 }, 200]]); sc.play('h2', { o: 0 }, [[5, '@nineteen', { o: 1 }, 300, -200], [7, '@rule', { o: 0 }, 200]]); sc.play('h3', { o: 0 }, [[7, '@rule', { o: 1 }, 300, -200]]);
+  sc.play('d', {}, [[4, '@check', { y: YF + 35 - 203 }, 760, 200], [6, '@who', { o: 0 }, 200], [6, '@picks', { y: 0 }, 10, -200], [6, '@next', { o: 1 }, 260], [6, '@code', { y: 48 }, 420, -420]]);
+  sc.fade('way', 1, [[6, '@your', 0, 400]]); sc.fade('rx', 0, [[4, '@check', 1, 300, -200]]); sc.fade('rc', 0, [[6, '@your', 1, 400]]);
+  sc.play('l1', {}, [[4, '@check', { o: 0 }, 160, -200]]); sc.play('l2', { o: 0 }, [[4, '@check', { o: 1 }, 260, -360], [6, '@your', { o: 0 }, 160]]); sc.play('l3', { o: 0 }, [[6, '@your', { o: 1 }, 260, -160]]);
+  sc.play('q1', {}, [[6, '@your', { o: 0 }, 160]]); sc.play('q2', { o: 0 }, [[6, '@your', { o: 1 }, 260, -160]]);
+  sc.fade('fx', 0, [[4, '@removes', 1]]); sc.play('tx', { o: 0 }, [[4, '@removes', { o: 1 }], [6, '@code', { o: 0 }, 200, -700]]); sc.fade('fg', 0, [[6, '@code', 1, 320, -760]]); sc.play('tg', { o: 0 }, [[6, '@code', { o: 1 }, 300, -900]]);
+  for (i = 0; i < 20; i++) { sc.fade('c' + i, 0, [[5, '@this', 1, 200, -i * 90]]); if (i !== 13) sc.fade('g' + i, 0, [[7, '@rule', 1, 260, -i * 40]]); }
   S[1] = function () {
-    var s = v.light(), rule = function (id, kind) { return v.solid(id, 'Rule:<br>one a<br>year', 112, 176, kind, { d: 26, fs: 30, r: 13 }); };
-    s += v.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + v.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += v.scene(v.shade('c1g', 860, 90, .13) + v.solid('c1f', '', 760, 22, 'slate', { d: 120, r: 10 }) + rule('c1r', 'violet') + rule('c1x', 'clay') + v.solid('c1b', 'Rule<br>in code', 150, 190, 'blue', { d: 130, fs: 32, r: 18 }) + v.solid('c1e', 'Late fee<br>$25', 150, 110, t.ICE, { d: 80, fs: 30, r: 18 }) + v.solid('c1m', 'Your manager<br>said yes', 200, 104, 'sky', { d: 60, fs: 27, r: 18 }), { on: 0 }, 'c1c');
-    s += v.says(326, 44, ['Please remove', 'my late fee'], { on: 1, off: 6, wait: '@asks' }, { size: 30, tail: 40 });
-    s += v.sheet(384, 192, 300, 176, 'Help bot', { on: 4, off: 6, wait: '@check' }, 1) + v.words(416, 254, 42, ['Done! Your', 'fee is gone'], { on: 4, off: 6, wait: '@removes' }) + v.stamp(610, 168, '19 of 20 times', { on: 5, off: 6, wait: '@nineteen' });
-    s += v.name(84, 78, ['Workflow', 'or agent?'], ['Who picks the next step:', 'your code or the model?'], { on: 6, wait: 150 }, '@who', 98) + v.promise(92, 474, [['See both designs', '@both'], ['Put the rule into code', '@code'], ['Learn when an agent is right', '@agent']], 7);
-    var at = function (C, x, y, z) { return v.on(C, { x: x, y: y, z: z === undefined ? -10 : z }); }, HID = { x: 0, y: 0, o: 0 }, FY = 100, SH = function (C) { return { x: C.x, y: C.y + 168 * C.s, z: -280, s: C.s }; }, FL = function (C) { return at(C, 0, FY + 12, -20); }, RU = function (C) { return at(C, 20, FY - 88); }, M = function (C, x) { return at(C, x, FY - 52); }, E = function (C) { return at(C, 236, FY - 55); }, CB = function (C) { return at(C, 34, FY - 95); };
-    var LIE = mix(at(A, 20 + 56 + 88, FY - 56), { rz: 90 }), TILT = mix(at(A, 60, FY - 94), { rz: 26 }), OUT = at(A, 350, FY - 55), GONE = { x: 1122, y: 592, z: 40, rx: 20, rz: 12, s: .72 };
-    function put(id, P) { v.move(id, false, [[0, P || HID]]); }
-    function base(C) { put('c1g', SH(C)); put('c1f', FL(C)); put('c1b'); put('c1x'); put('c1r', RU(C)); put('c1e', E(C)); put('c1m'); }
-    function fallen() { put('c1r'); put('c1x', LIE); put('c1e', GONE); put('c1m', M(A, -116)); }
-    return { s: s, bare: 1, go: {
-      0: function () { base(A0); },
-      1: function (mv) { base(A); if (mv) { [['c1g', SH], ['c1f', FL], ['c1r', RU], ['c1e', E]].forEach(function (q) { v.move(q[0], true, [[0, q[1](A0), v.IO], [1500, q[1](A)]]); }); v.sway('c1c', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); v.sway('c1p', 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); } },
-      2: function (mv) { base(A); if (mv) { v.move('c1r', true, hopp(RU(A), L(2, '@rule', 0))); } },
-      3: function (mv) { base(A); put('c1m', M(A, -262)); if (mv) v.move('c1m', true, v.drop(M(A, -262), L(3, '@manager', 200), 700, 200)); },
-      4: function (mv) {
-        base(A); fallen(); if (!mv) return; var a = L(4, '@check', 0), h = a + 520, d = h + 620;
-        v.move('c1m', true, [[0, M(A, -262)], [a, M(A, -262), 'cubic-bezier(.5,0,.9,.6)'], [h, M(A, -138), v.OUT], [h + 600, M(A, -116)]]);
-        v.move('c1r', true, [[0, RU(A)], [h - 30, RU(A), 'ease-in'], [h + 260, TILT, 'ease-in'], [d, LIE], [d + 60, LIE], [d + 200, mix(LIE, { o: 0 })]]);
-        v.move('c1x', true, t.comes(LIE, d, [[d + 260, LIE]]));
-        v.move('c1e', true, [[0, E(A)], [h + 330, E(A), v.OUT], [d + 100, OUT, 'ease-in'], [d + 300, mix(OUT, { x: OUT.x + 34, y: OUT.y + 22, rz: 16 }), 'ease-in'], [d + 760, GONE, v.OUT], [d + 880, mix(GONE, { y: GONE.y - 14 }), v.IN], [d + 1010, GONE]]);
-      },
-      5: function () { base(A); fallen(); },
-      6: function (mv) {
-        base(Z); put('c1r'); put('c1b', CB(Z)); put('c1m', M(Z, -152)); if (!mv) return; var g = Math.max(2500, L(6, '@who', 0));
-        [['c1g', SH], ['c1f', FL]].forEach(function (q) { v.move(q[0], true, [[0, q[1](A)], [300, q[1](A), v.IO], [1300, q[1](Z)]]); });
-        v.move('c1x', true, [[0, LIE], [240, LIE, v.IO], [700, mix(LIE, { s: .001 })]]); v.move('c1e', true, [[0, GONE], [240, GONE, v.IO], [700, mix(GONE, { s: .001 })], [1200, mix(E(Z), { s: .001 }), v.OUT], [1700, E(Z)]]);
-        v.move('c1b', true, v.drop(CB(Z), 1500, 700, 220));
-        v.move('c1m', true, [[0, M(A, -116)], [300, M(A, -116), v.IO], [1300, M(Z, -280)], [g, M(Z, -280), 'cubic-bezier(.5,0,.9,.6)'], [g + 460, M(Z, -138), v.OUT], [g + 760, M(Z, -176), v.IO], [g + 1200, M(Z, -152)]]);
-      },
-      7: function () { base(Z); put('c1r'); put('c1b', CB(Z)); put('c1m', M(Z, -152)); }
-    } };
-    function hopp(q, a) { return [[0, q], [a, q, v.IO], [a + 260, mix(q, { y: q.y - 20, z: (q.z || 0) + 40 }), v.IO], [a + 640, q]]; }
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Workflow', 'or agent?'], ['Who picks the next step:', 'your code or the model?'], { on: 6, wait: '@workflow' }, '@who', 104) + t.promise(92, 474, [['See both designs', '@both'], ['Put the rule into code', '@code'], ['Learn when an agent is right', '@agent']], 7) };
   };
 })();

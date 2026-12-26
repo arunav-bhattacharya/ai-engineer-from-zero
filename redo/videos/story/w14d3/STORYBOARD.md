@@ -41,7 +41,7 @@ Total: about 8:21.
 
 ### 1. One box goes out
 
-**Picture:** Zoe at her desk, and her design on a white board: AI agent, Machine, Customer. The machine falls off the board after the payment, and only its dashed place stays. A new machine comes and pays again, and the second payment lies in clay at the customer. At the end a history lies below the machine, and one payment stays.
+**Picture:** Zoe at her desk, and beside her the full window of the video call with the interviewer and a shared whiteboard: AI agent, Machine, Customer. The pointer of the interviewer takes the machine away after the payment, and only its dashed place stays. A new machine comes and pays again, and the second payment lies in clay at the customer. At the title a history stands below the machine, and one payment stays.
 
 1. You are in a job interview, and you draw a platform for AI agents that can pay bills.
 2. Your design looks good, and you wait for the next question.

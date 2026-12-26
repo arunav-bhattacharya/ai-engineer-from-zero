@@ -23,7 +23,7 @@
   var at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
   // W: the wash alone at the left, S: the workshop alone at the left; WL and SR: both places, side by side
   var W = { x: 396, y: 410, f: 1.2 }, S = { x: 346, y: 420, f: 1.3 }, WL = { x: 326, y: 362, f: .94 }, SR = { x: 946, y: 354, f: 1.12 };
-  var MECH = { top: '#5A6884', topD: '#46536E', pants: '#5A6884', pantsD: '#46536E', hair: '#8A6A4A' }, HOST = { top: '#5E9698', topD: '#47787B', hair: '#2F2A2A', long: 1 }, WASHER = { top: '#93AB90', topD: '#748D72', hair: '#5A4030', skin: '#8A5F47', skinD: '#744D38' }, GUEST = { top: '#B79A72', topD: '#977C58', hair: '#7A4A2E', pants: '#4A4F5E', pantsD: '#3C4150' }, RED = '#C07F6E';
+  var MECH = { who: 'work2', nr: 2, top: '#5A6884', topD: '#46536E', pants: '#5A6884', pantsD: '#46536E', hair: '#8A6A4A' }, HOST = { top: '#5E9698', topD: '#47787B', hair: '#2F2A2A', long: 1 }, WASHER = { top: '#93AB90', topD: '#748D72', hair: '#5A4030', skin: '#8A5F47', skinD: '#744D38' }, GUEST = { top: '#B79A72', topD: '#977C58', hair: '#7A4A2E', pants: '#4A4F5E', pantsD: '#3C4150' }, RED = '#C07F6E';
   var KIND = ['soap', 'brush', 'water', 'air'], CARU = -122, CARV = 26, HOSTP = [-146, -30], MAXP = [-98, -30], RD = [-62, -14], GT = [-52, 3], SIDE = [36, -48], WP = [104, -46], BK = [88, -54];
   var CAR = [-62, 28], MP = [-6, 30], DP = [70, -40], CP = [10, -66];
   var t = {

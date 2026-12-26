@@ -22,27 +22,27 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The sentence that nobody wrote |  | 38 s |
-| 2 | What code can check |  | 36 s |
-| 3 | A new helper on the farm |  | 33 s |
-| 4 | What each part means |  | 22 s |
-| 5 | One call with one rule |  | 32 s |
-| 6 | The judge reads the answer |  | 28 s |
-| 7 | Forty answers with a known grade |  | 30 s |
-| 8 | One number hides the problem |  | 31 s |
-| 9 | A clear rule helps |  | 27 s |
-| 10 | Read the reason |  | 38 s |
-| 11 | When faults are rare |  | 28 s |
-| 12 | Two answers and no rule |  | 27 s |
-| 13 | When to use a judge |  | 33 s |
-| 14 | Dos and don’ts |  | 40 s |
-| 15 | The whole picture, and your turn |  | 27 s |
+| 1 | The sentence that nobody wrote |  | 42 s |
+| 2 | What code can check |  | 39 s |
+| 3 | A new helper on the farm |  | 35 s |
+| 4 | What each part means |  | 23 s |
+| 5 | One call with one rule |  | 34 s |
+| 6 | The judge reads the answer |  | 30 s |
+| 7 | Forty answers with a known grade |  | 32 s |
+| 8 | One number hides the problem |  | 33 s |
+| 9 | A clear rule helps |  | 30 s |
+| 10 | Read the reason |  | 41 s |
+| 11 | When faults are rare |  | 30 s |
+| 12 | Two answers and no rule |  | 29 s |
+| 13 | When to use a judge |  | 36 s |
+| 14 | Dos and don’ts |  | 43 s |
+| 15 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:47.
+Total: about 8:27.
 
 ### 1. The sentence that nobody wrote
 
-**Picture:** A customer with a phone. At the right, an answer of two solid blocks: the late fee is $30, and it doubles after 60 days. The answer slides through a gate that looks only for $30, and the gate says pass. Behind the gate, the second block turns to clay. Then the name of the topic: a second gate comes, and the clay block falls out of it.
+**Picture:** A customer on the stairs of a house, the phone with the help bot, and behind the scene the two sentences of the answer. The test is a cover with one window: it sees only the 30 dollars and says pass. Without the cover, the second sentence is red: invented. At the title, the judge compares both sentences with the help page and says fail.
 
 1. A customer pays a bill too late, and asks your help bot about the fee.
 2. The bot says: the late fee is thirty dollars, and it doubles after sixty days.
