@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two bots, two half answers |  | 43 s |
-| 2 | The pull request |  | 36 s |
-| 3 | The clerk with the slips |  | 22 s |
-| 4 | The librarian looks first |  | 22 s |
-| 5 | Search becomes a tool |  | 32 s |
-| 6 | A router reads it first |  | 33 s |
-| 7 | The model writes the search |  | 33 s |
-| 8 | One run, step by step |  | 29 s |
-| 9 | Why did no check stop it? |  | 37 s |
-| 10 | The full job: one more check |  | 27 s |
-| 11 | The no that meant something else |  | 33 s |
-| 12 | The same test for both bots |  | 34 s |
-| 13 | Which bot for which question? |  | 35 s |
-| 14 | Dos and don’ts |  | 38 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | Two bots, two half answers |  | 47 s |
+| 2 | The pull request |  | 39 s |
+| 3 | The clerk with the slips |  | 24 s |
+| 4 | The librarian looks first |  | 24 s |
+| 5 | Search becomes a tool |  | 34 s |
+| 6 | A router reads it first |  | 36 s |
+| 7 | The model writes the search |  | 36 s |
+| 8 | One run, step by step |  | 31 s |
+| 9 | Why did no check stop it? |  | 40 s |
+| 10 | The full job: one more check |  | 29 s |
+| 11 | The no that meant something else |  | 36 s |
+| 12 | The same test for both bots |  | 37 s |
+| 13 | Which bot for which question? |  | 38 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 34 s |
 
-Total: about 8:05.
+Total: about 8:48.
 
 ### 1. Two bots, two half answers
 

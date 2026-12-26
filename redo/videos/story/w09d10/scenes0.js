@@ -1,34 +1,33 @@
-/* Step 1, the opening, in the studio look: two agents and a ticket between them. The label with the number of the payment tears off, turns to clay and falls. So the coin lands in the box of the power bill, and the box of the water bill stays empty. */
+/* Step 1, the opening in three parts: a customer in her kitchen at night, the phone with her question, and behind the scene the way of the work: agent 1, the ticket, agent 2, and two bills. The number falls out of the ticket. Agent 2 asks only for a yes and names no bill, so the power bill gets the money.
+   Beside the title the test finds the place, the number comes back, and the water bill is paid. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when;
-  var CUSTOMER = { pose: 'phone', top: '#5B7B9A', topD: '#48637E', hair: '#2F2624', cut: 'bob', glasses: 1, skin: '#E3BC9F', skinD: '#C99E80', wears: 'cardigan', pants: '#3A4560', pantsD: '#2F3850' }, HERE = { x: 184, y: 1000, z: 9.4 };
-  var A = { x: 816, y: 176, rx: -8, ry: -20 }, B = { x: 1096, y: 176, rx: -8, ry: -20 }, WB = { x: 846, y: 444, rx: -10, ry: -20 }, PB = { x: 1086, y: 444, rx: -10, ry: -20 };
+  var k = KIT, S = k.S, t = k.studio, sc, A = 54, TY = 66, TH = 168, BY = 246, IY = 312, IH = 108, OY = 432;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 122, hw = (w - 12) / 2, NX = x + 172, NW = w - 186, NY = y + TY + 110;
+    var ag = function (id, v, a, c) { return T.g(id, T.bar(id + 'b', x, y + v, w, A, a, { fill: '#C6D9F6', b: 2, z: 24, right: c, rw: 220, rz: 22 })); }, num = function (id, s, f, c) { return T.g(id, T.bar(id + 'b', NX, NY, NW, 46, s, { fill: f, c: c, b: 2, z: 24, mid: 1 }), NX + NW / 2, NY + 23); };
+    var bill = function (n, i, name, sum) { var X = x + i * (hw + 12), v = y + IY, say = function (id, s, c, f, ic) { return T.g(n + id, (f ? T.svg(T.box(X, v, hw, IH, 13, f, 1.3)) : '') + (ic ? T.svg(ic(X + hw - 26, v + 28, 13)) : '') + T.row(X + 18, v + 66, 32, s, 22, { c: c, b: 1 })); };
+      return T.svg(T.box(X, v, hw, IH, 13, '#F3F6FB', 1.3)) + say('0', 'Not paid', T.MUT) + say('1', 'Failed before', T.BLUE, '#DCE5F2') + say('2', 'Paid', T.CLAY, '#F6D5CB', T.cross) + say('3', 'Paid', '#22684A', '#CFE8DF', T.tick) + T.row(X + 18, v + 10, 34, name, 24, { b: 2 }) + T.row(X + 18, v + 40, 30, sum, 21.5); };
+    var ans = function (id, s, f, c, ic) { return T.g(id, T.bar(id + 'b', x, y + OY, w, 60, s, { fill: f, c: c, b: 1, z: 23.5 }) + (ic ? T.svg(ic(x + w - 30, y + OY + 30, 14)) : '')); };
+    return T.top('h1', '', 'Two agents, one ticket') + T.top('h2', '', 'The number is lost') + T.top('h3', '', 'The wrong bill is paid') + T.top('h4', '', 'Here is the fault') + T.top('h5', '', 'The right bill is paid')
+      + ag('a', 0, 'Agent 1', 'writes the ticket') + ag('b', BY, 'Agent 2') + ['pays', 'asks: pay now?'].map(function (q, i) { return T.g('bt' + i, T.row(x + w - 238, y + BY, A, q, 22, { c: T.BLUE, b: 1, w: 220, al: 'right' })); }).join('')
+      + T.svg('<rect x="' + x + '" y="' + (y + TY) + '" width="' + w + '" height="' + TH + '" rx="13" fill="none" stroke="#AEBBD2" stroke-width="1.5" stroke-dasharray="7 7"/>')
+      + T.g('t', T.svg(T.box(x, y + TY, w, TH, 13, '#fff', 1.4) + '<path d="M' + x + ' ' + (y + TY + 48) + 'H' + (x + w) + '" stroke="#AEBBD2" stroke-width="1.2"/>') + T.row(x + 18, y + TY + 2, 46, 'Ticket', 24, { b: 2 }) + T.row(x + 18, y + TY + 54, 50, 'Job', 23, { c: T.MUT }) + T.row(NX + 2, y + TY + 54, 50, 'Pay it again', 23.5, { b: 1 }) + T.row(x + 18, y + TY + 108, 50, 'Payment', 23, { c: T.MUT })
+        + T.svg('<rect x="' + NX + '" y="' + NY + '" width="' + NW + '" height="46" rx="11" fill="#F8E4DC" stroke="' + T.CLAY + '" stroke-width="1.6" stroke-dasharray="7 6"/>') + T.g('q', T.row(NX, NY, 46, 'no number', 22, { w: NW, al: 'center', c: T.CLAY, b: 1 })))
+      + bill('w', 0, 'Water bill', '$41.75') + bill('p', 1, 'Power bill', '$84.20')
+      + T.svg(T.box(x, y + OY, w, 60, 11, '#F3F6FB', 1.2)) + T.g('o0', T.row(x + 18, y + OY, 60, 'No answer yet', 23, { c: T.MUT })) + ans('oy', 'Yes. But for which bill?', '#F6D5CB', T.CLAY) + ans('o1', '“Done. It is scheduled.”', '#DCE5F2') + T.g('oe', T.row(x + w - 118, y + OY, 60, '0 errors', 22, { w: 100, al: 'right', c: T.MUT, b: 1 })) + ans('o2', 'A test finds this each time', '#CFE8DF', '#22684A', T.tick)
+      + num('n', '43', T.BLUE, '#fff') + num('g', '43', '#CFE8DF', '#22684A') + T.g('fr', T.svg(T.box(x - 6, y + TY - 6, w + 12, TH + 12, 17, 'none', 4, '#B24A31')));
+  };
+  sc = k.scr({ id: 'd1', pair: 'cu12-night', clean: 1, big: { x: 0 }, small: .8, tag: 'Customer', app: 'Bill app', sad: [5, '@power'], three: [2, '@agents'], off: [7, '@this'], panel: panel,
+    chat: [{ me: ['My payment 43', 'failed. Please pay', 'that bill again.'], on: [1, '@my'] }, { from: 'Bill app', it: ['Shall I pay now?'], think: [1, '@again'], on: [4, '@shall'] }, { me: ['Yes.'], on: [4, '@yes'] }, { it: ['Done. Your payment', 'is scheduled.'], think: [5, '@agent'], on: [6, '@done'] }] });
+  [['h1', null, [3, '@loses']], ['h2', [3, '@loses'], [5, '@pays']], ['h3', [5, '@pays'], [7, '@find']], ['h4', [7, '@find'], [7, '@keep']], ['h5', [7, '@keep']]].forEach(function (q) { var K = []; if (q[1]) K.push(q[1].concat([{ o: 1 }])); if (q[2]) K.push(q[2].concat([{ o: 0 }, 180, 180])); sc.play(q[0], q[1] ? { o: 0 } : {}, K); });
+  sc.play('t', { y: -40, o: 0 }, [[2, '@ticket', { y: 0, o: 1 }, 380]]); sc.play('q', { o: 0 }, [[3, '@number', { o: 1 }], [7, '@keep', { o: 0 }, 160]]);
+  // the number: comes from agent 1 onto the ticket, then it falls out of it and out of the panel
+  sc.play('n', { y: -40, o: 0 }, [[2, '@ticket', { y: 0, o: 1 }, 380], [3, '@loses', { y: 26, r: 7 }, 240, 100], [3, '@loses', { x: 4, y: 250, r: 26 }, 560, -140], [3, '@number', { o: 0 }, 200, -60]]);
+  sc.play('w1', { o: 0 }, [[5, '@water', { o: 1 }], [7, '@keep', { o: 0 }, 200]]); sc.play('w0', {}, [[5, '@water', { o: 0 }, 160]]); sc.play('w3', { o: 0 }, [[7, '@fault', { o: 1 }]]); sc.play('w2', { o: 0 }, []); sc.play('p1', { o: 0 }, []); sc.play('p3', { o: 0 }, []);
+  sc.play('p2', { o: 0 }, [[5, '@pays', { o: 1 }], [7, '@keep', { o: 0 }, 200]]); sc.play('p0', {}, [[5, '@pays', { o: 0 }, 160], [7, '@keep', { o: 1 }]]);
+  sc.play('o0', {}, [[4, '@yes', { o: 0 }, 160, 160]]); sc.play('oy', { o: 0 }, [[4, '@yes', { o: 1 }, 260], [6, '@done', { o: 0 }, 160, 160]]); sc.play('bt0', {}, [[4, '@asks', { o: 0 }, 160, 160], [5, '@pays', { o: 1 }, 240]]); sc.play('bt1', { o: 0 }, [[4, '@asks', { o: 1 }, 240], [5, '@pays', { o: 0 }, 160, 160]]); sc.play('oe', { o: 0 }, [[6, '@error', { o: 1 }], [7, '@away', { o: 0 }, 160, 160]]); sc.play('o1', { in: 1 }, [[6, '@done', {}], [7, '@away', { o: 0 }, 160, 160]]); sc.play('o2', { o: 0 }, [[7, '@away', { o: 1 }]]);
+  sc.play('fr', { o: 0 }, [[7, '@find', { o: 1 }], [7, '@keep', { o: 0 }, 200]]); sc.play('g', { y: -40, o: 0 }, [[7, '@keep', { y: 0, o: 1 }, 380]]);
   S[1] = function () {
-    var s = t.light(), TK = { kind: 'you', fs: 26, h: 70, w: 150, r: 16, d: 10, pad: 20 }, TG = { fs: 24, h: 54, w: 150, r: 14, d: 9, pad: 16 };
-    s += t.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 5, off: 6, wait: '@right' }, HERE) + t.tag(96, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });
-    s += t.says(296, 34, ['PAY-0043 failed.', 'Please pay that bill again.'], { on: 1, off: 6, wait: '@payment' }, { size: 27, tail: 34 });
-    s += t.scene(t.caustic('c1f', 700, 100) + t.solid('c1a', 'Agent 1', 176, 116, 'violet', { d: 84, r: 24, fs: 27, sub: 'plans' }) + t.solid('c1b', 'Agent 2', 176, 116, 'violet', { d: 84, r: 24, fs: 27, sub: 'pays' }) + t.glass('c1w', 216, 164, '', { d: 90, r: 28, e: 8 }) + t.glass('c1v', 216, 164, '', { d: 90, r: 28, e: 8 }) + t.shade('c1u', 170, 34, .16) + t.card('c1t', 'Ticket', TK) + t.card('c1g', 'PAY-0043', Object.assign({ kind: 'me' }, TG)) + t.card('c1h', 'PAY-0043', Object.assign({ kind: 'hot' }, TG)) + t.solid('c1c', '$84.20', 160, 92, 'blue', { d: 44, r: 20, fs: 29 }), { on: 0 }, 'c1z');
-    s += t.note(846, 556, 'Water bill', { on: 4, off: 6, wait: '@water' }) + t.note(1086, 556, 'Power bill', { on: 4, off: 6, wait: '@power' });
-    s += t.sheet(362, 184, 330, 176, 'Answer', { on: 5, off: 6, wait: '@answer' }) + t.words(394, 248, 36, ['Done, it is', 'scheduled.'], { on: 5, off: 6, wait: '@done' }) + t.sure(616, 204, { on: 5, off: 6, wait: '@right' }) + t.stamp(500, 356, 'Wrong bill', { on: 5, off: 6, wait: '@error' }, -4) + t.log(392, 448, 'app.log: 0 errors', { on: 5, off: 6, wait: '@error+400' });
-    s += t.name(84, 84, ['Test the', 'team'], ['Look at the result first,', 'then at the way to it'], { on: 6, wait: 0 }, '@team', 100);
-    s += t.promise(92, 464, [['Test a team of agents', '@test'], ['Find the one that failed', '@failed'], ['Keep the fault away', '@keep']], 6);
-    var hide = [0, { x: 0, y: 0, o: 0 }], tiny = function (P) { return Object.assign({}, P, { s: .001 }); }, T0 = { x: 850, y: 290, z: 130, rz: -2 }, TM = { x: 952, y: 276, z: 170, rz: 2 }, T1 = { x: 1090, y: 290, z: 130, rz: -1 }, tag = function (P) { return Object.assign({}, P, { y: P.y + 58, z: P.z + 14, rz: 4 }); };
-    var F = { x: 660, y: 592, z: 80, rx: 40, rz: -9 }, UF = { x: 663, y: 616, z: 40 }, IN = t.on(PB, { x: 0, y: 14, z: -20 }), COIN = { x: 1096, y: 280, z: 60, ry: -20, rx: -8 };
-    // n: 0 nothing, 1 the ticket at agent 1, 2 the ticket at agent 2 with no label, 3 also the coin in the box
-    function rest(n) { [['c1a', A], ['c1b', B], ['c1w', WB], ['c1v', PB]].forEach(function (q) { t.move(q[0], false, [[0, q[1]]]); }); t.move('c1f', false, [[0, { x: 966, y: 560, z: -300, s: 1.2 }]]); t.move('c1t', false, [n === 1 ? [0, T0] : n === 2 ? [0, T1] : hide]); t.move('c1g', false, [n === 1 ? [0, tag(T0)] : hide]); t.move('c1h', false, [n > 1 ? [0, F] : hide]); t.move('c1u', false, [n > 1 ? [0, UF] : hide]); t.move('c1c', false, [n > 2 ? [0, IN] : hide]); }
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(0); if (!mv) return; [['c1a', A], ['c1b', B], ['c1w', WB], ['c1v', PB]].forEach(function (q, i) { t.move(q[0], true, [[0, Object.assign({}, q[1], { ry: -58, z: -160 })], [i * 90 + 1, Object.assign({}, q[1], { ry: -58, z: -160 }), t.OUT], [1300 + i * 90, q[1]]]); });
-        t.sway('c1z', 38000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -2.4, x: 3 }, 'ease-in-out'], [1, { ry: 1 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 38000, [[0, {}, 'ease-in-out'], [.4, { s: 1.025, x: -4 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(1); if (!mv) return; var a = L(2, '@ticket', 200), u = tiny({ x: 820, y: 190, z: 110 }); t.move('c1t', true, [[0, u], [a, u, t.OUT], [a + 620, T0]]); t.move('c1g', true, [[0, tiny(tag(T0))], [a + 420, tiny(tag(T0)), t.OUT], [a + 800, tag(T0)]]); },
-      3: function (mv) {
-        rest(2); if (!mv) return; var a = 200, d = Math.max(L(3, '@loses', 0), a + 700), g = tag(TM);
-        t.move('c1t', true, [[0, T0], [a, T0, t.IO], [d, TM, t.IO], [d + 900, T1]]); t.move('c1g', true, [[0, tag(T0)], [a, tag(T0), t.IO], [d, g], [d + 1, tiny(g)]]);
-        t.move('c1h', true, [[0, tiny(g)], [d - 1, tiny(g)], [d, g, t.IO], [d + 200, Object.assign({}, g, { y: g.y + 10, rz: -14 }), t.IN], [d + 900, F, t.OUT], [d + 1030, Object.assign({}, F, { y: F.y - 16, rx: 32, rz: -12 }), t.IN], [d + 1160, F]]); t.move('c1u', true, [[0, tiny(UF)], [d + 560, tiny(UF)], [d + 900, UF]]);
-      },
-      4: function (mv) { rest(3); if (!mv) return; var a = L(4, '@pays', 100), U = Object.assign({}, COIN, { s: .001 }); t.move('c1t', true, [[0, T1, t.IN], [500, tiny({ x: 1096, y: 196, z: 110 })]]); t.move('c1c', true, [[0, U], [a, U, t.OUT], [a + 300, COIN, t.IN], [a + 820, IN, t.OUT], [a + 920, Object.assign({}, IN, { y: IN.y - 8 }), t.IN], [a + 1020, IN]]); },
-      5: function (mv) { rest(3); t.glow('c1wr', mv, L(5, '@error', 0), 1600); },
-      6: function (mv) { rest(3); var a = L(6, '@find', 0); t.move('c1h', mv, [[0, F], [a, F, t.IO], [a + 320, Object.assign({}, F, { y: F.y - 26, z: 140, rx: 22, rz: 3 }), t.IO], [a + 900, F]]); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Test the', 'team'], ['Look at the result first,', 'then at the way to it'], { on: 7, wait: '@this+500' }, '@team', 104) + t.promise(92, 474, [['Test a team of agents', '@agents'], ['Find the one that failed', '@failed'], ['Keep the fault away', '@away']], 7) };
   };
 })();

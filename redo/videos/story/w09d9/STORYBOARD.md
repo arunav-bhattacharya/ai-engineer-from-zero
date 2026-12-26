@@ -22,23 +22,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that never happened |  | 38 s |
-| 2 | Why more than one agent? |  | 31 s |
-| 3 | A call to a repair company |  | 30 s |
-| 4 | What each part means |  | 21 s |
-| 5 | One run of the team |  | 34 s |
-| 6 | Each value has one owner |  | 31 s |
-| 7 | The ticket that asked for too much |  | 31 s |
-| 8 | One line helps, but it is no proof |  | 31 s |
-| 9 | A bill that does not exist |  | 32 s |
-| 10 | What the limits cannot do |  | 30 s |
-| 11 | The app restarts |  | 33 s |
-| 12 | What the team costs |  | 24 s |
-| 13 | When do you need a team? |  | 30 s |
-| 14 | Dos and don’ts |  | 42 s |
-| 15 | The whole picture, and your turn |  | 32 s |
+| 1 | The payment that never happened |  | 42 s |
+| 2 | Why more than one agent? |  | 34 s |
+| 3 | A call to a repair company |  | 33 s |
+| 4 | What each part means |  | 23 s |
+| 5 | One run of the team |  | 37 s |
+| 6 | Each value has one owner |  | 33 s |
+| 7 | The ticket that asked for too much |  | 34 s |
+| 8 | One line helps, but it is no proof |  | 34 s |
+| 9 | A bill that does not exist |  | 35 s |
+| 10 | What the limits cannot do |  | 32 s |
+| 11 | The app restarts |  | 36 s |
+| 12 | What the team costs |  | 26 s |
+| 13 | When do you need a team? |  | 33 s |
+| 14 | Dos and don’ts |  | 45 s |
+| 15 | The whole picture, and your turn |  | 35 s |
 
-Total: about 7:51.
+Total: about 8:32.
 
 ### 1. The payment that never happened
 

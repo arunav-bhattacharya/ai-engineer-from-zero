@@ -21,35 +21,36 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong bill got the money |  | 31 s |
-| 2 | One question, four events |  | 27 s |
-| 3 | The posters with the old date |  | 24 s |
-| 4 | The ticket decides |  | 22 s |
-| 5 | Look at the result first |  | 28 s |
-| 6 | Five places on the way |  | 25 s |
-| 7 | One question becomes a test case |  | 27 s |
-| 8 | Seven small checks in code |  | 27 s |
-| 9 | Three failures, one cause |  | 25 s |
-| 10 | Do not repair the wrong agent |  | 28 s |
-| 11 | The repair in two layers |  | 27 s |
-| 12 | A gate on each change |  | 33 s |
-| 13 | Other faults of a team |  | 28 s |
-| 14 | How much testing do you need? |  | 26 s |
-| 15 | Dos and don’ts |  | 47 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | The wrong bill got the money |  | 39 s |
+| 2 | One question, four events |  | 30 s |
+| 3 | The posters with the old date |  | 26 s |
+| 4 | The ticket decides |  | 24 s |
+| 5 | Look at the result first |  | 30 s |
+| 6 | Five places on the way |  | 27 s |
+| 7 | One question becomes a test case |  | 29 s |
+| 8 | Seven small checks in code |  | 29 s |
+| 9 | Three failures, one cause |  | 28 s |
+| 10 | Do not repair the wrong agent |  | 30 s |
+| 11 | The repair in two layers |  | 30 s |
+| 12 | A gate on each change |  | 36 s |
+| 13 | Other faults of a team |  | 31 s |
+| 14 | How much testing do you need? |  | 28 s |
+| 15 | Dos and don’ts |  | 51 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:33.
+Total: about 8:18.
 
 ### 1. The wrong bill got the money
 
-**Picture:** A ticket goes from one agent to the next. Its label with the payment number tears off on the way and turns to clay. So the coin lands in the box of the power bill, and the water bill stays empty.
+**Picture:** A customer in her kitchen at night, the chat of her bill app, and behind the scene the way of the work: agent 1, the ticket, agent 2, and two bills. The number falls out of the ticket. Agent 2 asks only for a yes and does not name the bill, so the power bill gets the money. At the end, a test finds the ticket, and the water bill is paid.
 
 1. A customer writes to your app: my payment forty-three failed. Please pay that bill again.
 2. Two AI agents share the work. One writes a ticket, and the other one pays.
 3. On the way, the ticket loses the number of the payment.
-4. The failed one was for water. But the second agent pays the power bill.
-5. The answer says: done, your payment is scheduled. It sounds right, and no error comes.
-6. In this video, you test a team of agents, find the one that failed, and keep the fault away.
+4. The second agent only asks: shall I pay now? And the customer says yes.
+5. The failed one was for water. But the second agent pays the power bill.
+6. The answer says: done, your payment is scheduled. It sounds right, and no error comes.
+7. In this video, you test a team of agents, find the one that failed, and keep the fault away.
 
 ### 2. One question, four events
 

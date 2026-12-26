@@ -20,8 +20,8 @@
     for (var i = 0; i < 10; i++) (function (i) { var q = v.on(P, { x: -TW / 2 + 54 + i * 59, y: 0, z: -16 }), n0 = i < 8 ? 2 : 3, m = {}; html += v.solid('g10t' + i, i + 1, 48, 80, i < 8 ? 'mint' : 'blue', { d: 40, fs: 25, r: 11 }); m[n0] = function () { return v.drop(q, L(n0, i < 8 ? '@eight' : '@two', 0) + (i < 8 ? i : i - 8) * 130, 520, 110); }; list.push({ id: 'g10t' + i, at: function (n) { return n >= n0 && q; }, m: m }); })(i);
     s += w.txt(X, 130, '“Pay my gas bill”, 10 runs', { on: 0, now: ['1@ten'] }, B) + v.scene(html, { on: 0 }, 'g10', [2600, '40% 30%']);
     s += t.duo(790, 118, 394, '8 runs end alone', '“No gas bill exists”', { on: 2, now: ['2@eight'], wait: '@eight' }, GREEN, 0, { on: 2, wait: '@exists' }) + t.duo(790, 230, 394, '2 runs end at a limit', 'The code stops them', { on: 3, now: ['3@limits'], wait: '@two' }, NAVY, 0, { on: 3, wait: '@code' });
-    s += t.duo(X, 352, 530, 'A limit counts steps', 'It cannot know the right bill', { on: 4, now: ['4@counts'], wait: '@limit' }, EDGE, 0, { on: 4, wait: '@know' }) + part(k.paper(X + 558, 352, 530, 246, 'Approval', BAD), KP({ on: 5, now: ['6@approval'], wait: 0 })) + [['Asked for', 'a gas bill', 5, '@test', w.bold], ['Name', 'City Power', 5, '@power', w.BAD.s], ['Amount', '$84.20', 6, '@amount', w.bold]].map(function (q, i) { var y = 446 + i * 44; return w.txt(X + 584, y, q[0], { on: q[2], wait: q[3] }) + w.txt(X + 1062, y, q[1], { on: q[2], now: i === 1 ? ['5@power', '6@name'] : i === 2 ? ['6@amount'] : [], wait: q[3] }, { a: 'end', s: q[4] }); }).join('');
-    s += t.duo(X, 451, 530, 'The wrong bill in 3 of 15 runs', 'In an earlier test', { on: 5, now: ['5@three'], wait: '@three' }, BAD) + t.duo(X, 550, 530, 'A person must read it', 'Name and amount', { on: 6, now: ['6@person'], wait: '@person' }, GREEN);
+    s += t.duo(X, 342, 530, 'A limit counts steps', 'It cannot know the right bill', { on: 4, now: ['4@counts'], wait: '@limit' }, EDGE, 0, { on: 4, wait: '@know' }) + part(k.paper(X + 558, 342, 530, 246, 'Approval', BAD), KP({ on: 5, now: ['6@approval'], wait: 0 })) + [['Asked for', 'a gas bill', 5, '@test', w.bold], ['Name', 'City Power', 5, '@power', w.BAD.s], ['Amount', '$84.20', 6, '@amount', w.bold]].map(function (q, i) { var y = 436 + i * 44; return w.txt(X + 584, y, q[0], { on: q[2], wait: q[3] }) + w.txt(X + 1062, y, q[1], { on: q[2], now: i === 1 ? ['5@power', '6@name'] : i === 2 ? ['6@amount'] : [], wait: q[3] }, { a: 'end', s: q[4] }); }).join('');
+    s += t.duo(X, 447, 530, 'The wrong bill in 3 of 15 runs', 'In an earlier test', { on: 5, now: ['5@three'], wait: '@three' }, BAD) + t.duo(X, 552, 530, 'A person must read it', 'Name and amount', { on: 6, now: ['6@person'], wait: '@person' }, GREEN);
     return { s: s, go: t.act(6, list) };
   };
 
@@ -43,8 +43,9 @@
     s += w.txt(X, R1 - 10, 'Help', { on: 0, now: ['2@help'] }, B) + w.txt(X, R1 + 22, 'alone', { on: 0, now: ['2@alone'] }, B) + w.txt(X, R2 - 10, 'The', { on: 0, now: ['3@team'] }, B) + w.txt(X, R2 + 22, 'team', { on: 0, now: ['3@team'] }, B);
     s += v.scene(html + bx.map(function (b) { return v.solid(b.id, b.t, 122, 90, b.c, { d: 60, fs: 26, r: 16 }); }).join(''), { on: 0 }, 'g12', [2600, '50% 30%']);
     s += part(label(0, 186, '4 calls', null, { right: 1184 }), { on: 2, now: ['2@four'], wait: '@calls' }) + part(label(0, 356, '6 calls', null, { right: 1184 }), { on: 3, now: ['3@two'], wait: '@two' });
+    s += t.duo(X, 470, 530, 'How much is the late fee?', 'One question, two designs', { on: 1, off: 3, now: ['1@late'], wait: '@asked' }, NAVY, 0, { on: 1, off: 3, wait: '@two' });
     s += t.duo(X, 470, 530, 'Two more calls', 'For the coordinator', { on: 3, now: ['4@one', '4@other'], wait: '@more' }, EDGE, 0, { on: 3, wait: '@coordinator' }) + t.duo(X + 558, 470, 530, 'For a simple question', 'You get nothing back for them', { on: 5, now: ['5@simple'], wait: '@simple' }, BAD, 0, { on: 5, wait: '@nothing' }) + w.note(X, 594, 'Real runs: “How much is the late fee?”', { on: 2, wait: '@four' });
-    return { s: s, go: t.act(5, [{ id: 'g12f', at: function () { return at(630, R1 + 60); } }, { id: 'g12k', at: function () { return at(630, R2 + 60); } }].concat(bx.map(function (b) { var m = {}; m[b.n] = function () { return v.drop(b.q, L(b.n, b.w, 0) + b.d, 600, 120); }; return { id: b.id, at: function (n) { return n >= b.n && b.q; }, m: m }; }))) };
+    return { s: s, go: t.act(5, [{ id: 'g12f', at: function () { return at(630, R1 + 60); } }, { id: 'g12k', at: function () { return at(630, R2 + 60); } }].concat(bx.map(function (b) { var m = {}; m[b.n] = function () { return v.slide(b.q, L(b.n, b.w, 0) + b.d, 600, 160); }; return { id: b.id, at: function (n) { return n >= b.n && b.q; }, m: m }; }))) };
   };
 
   // step 13: three questions from top to bottom, and the best choice at the right
@@ -54,8 +55,8 @@
       ['Do other teams own the parts?', 'Each with its own release', 'Yes', 'One agent for each team', 'With its own tests', 4, 5, '@teams', '@agent', '@tests', GREEN],
       ['Is it only one long job?', 'Each step needs the last one', 'Yes', 'Stay with one agent', 'A ticket can lose information', 6, 7, '@long', '@stay', '@lose', NAVY]];
     P.forEach(function (r, i) {
-      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
-      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      var y = Y[i], f = { on: i ? 1 : 0, now: [r[5]], wait: i ? '@three+' + i * 250 : 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: i ? 1 : 0, wait: i ? '@three+' + i * 250 : 0 });
       s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
       s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
       if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
@@ -76,10 +77,10 @@
       ['Build a team for one question', 'Each agent adds calls', 9, '@team', '@adds']]]];
     D.forEach(function (c, j) {
       var x = X[j];
-      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 0, wait: 0 }));
       c[2].forEach(function (r, i) {
         var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
-        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? Math.min.apply(null, c[2].map(function (r) { return parseInt(r[2], 10); })) : 1, wait: 0 }));
         s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
       });
     });

@@ -13,7 +13,7 @@
     s += w.term(96, 400, 760, 138, 'Terminal', { on: 3, now: ['3@test'], wait: '@test' }) + w.cmd(108, 480, 736, 'approve after the deadline', { on: 3, now: [], wait: '@late' }) + w.cmd(108, 513, 736, '-&gt; refused: expired, so ask again', { on: 3, now: ['3@expired'], wait: '@expired' }, 1);
     s += w.duo(880, 400, 304, 'Silence is a no', 'Seen or not? Not clear', { on: 4, now: ['4@silence'], wait: '@silence' }, RED, { on: 4, wait: '@nobody' }) + w.note(96, 562, 'Real answer of the lab', { on: 3, wait: '@answer' });
     function rest(n) { for (var i = 0; i < 15; i++) v.move('cb' + i, false, [[0, n > 1 ? at(i) : gone]]); v.move('cl', false, [[0, n > 1 ? LATE : gone]]); }
-    return { s: s, dy: 12, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (m) { rest(2); if (!m) return; var a = L(2, '@row', 0); for (var i = 0; i < 15; i++) v.move('cb' + i, true, v.drop(at(i), a + i * 95, 420, 50)); v.move('cl', true, v.drop(LATE, L(2, '@yes', 0), 600, 120)); }, 3: function () { rest(3); }, 4: function () { rest(4); } } };
+    return { s: s, dy: 12, go: { 0: function () { rest(0); }, 1: function () { rest(1); }, 2: function (m) { rest(2); if (!m) return; var a = L(2, '@row', 0); for (var i = 0; i < 15; i++) v.move('cb' + i, true, v.drop(at(i), a + i * 95, 420, 28)); v.move('cl', true, v.drop(LATE, L(2, '@yes', 0), 600, 120)); }, 3: function () { rest(3); }, 4: function () { rest(4); } } };
   };
 
   // step 11: the note comes again, and the payment stops at the gate
@@ -31,7 +31,8 @@
   // step 12: three libraries
   S[12] = function () {
     var s = '', W = 350, X = [96, 465, 834], c = function (i, y, a, b, o, col, o2) { return w.duo(X[i], y, W, a, b, o, col, o2); };
-    s += [['OpenAI Agents SDK', '#5E9698'], ['LangGraph', '#84749B'], ['Claude Agent SDK', '#C07F6E']].map(function (q, i) { return w.paper(X[i], 106, W, 150, q[0], q[1], { on: i ? 1 : 0, now: [[ '2@openai'], ['4@langgraph'], ['5@claude']][i], wait: i ? L(1, '@library') + i * 250 : 0 }) + w.txt(X[i] + 24, 204, 'Its stop:', { on: 1, now: [], wait: '@own' }, { c: 'k' }) + part(k.mono(X[i] + 24, 238, ['needs_approval', 'interrupt()', 'canUseTool'][i]), KP({ on: 1, now: [], wait: '@own' })); }).join('');
+    s += [['OpenAI Agents SDK', '#5E9698'], ['LangGraph', '#84749B'], ['Claude Agent SDK', '#C07F6E']].map(function (q, i) { return w.paper(X[i], 106, W, 150, q[0], q[1], { on: 1, now: [[ '2@openai'], ['4@langgraph'], ['5@claude']][i], wait: L(1, '@many') + 300 + i * 250 }) + w.txt(X[i] + 24, 204, 'Its stop:', { on: 1, now: [], wait: '@library' }, { c: 'k' }) + part(k.mono(X[i] + 24, 238, ['needs_approval', 'interrupt()', 'canUseTool'][i]), KP({ on: 1, now: [], wait: '@library' })); }).join('');
+    s += w.who('Tom', 330, 400, 2.6, { on: 0, off: '1@many', now: ['1@tom'] }) + w.duo(520, 230, 460, 'His own stop', 'approvals.py', { on: 1, off: '1@many', now: ['1@stop'], wait: '@wrote' }, GREEN);
     s += c(0, 288, 'Trap: the saved text', 'Somebody can change it', { on: 2, now: ['2@save'], wait: '@save' }, RED, { on: 2, wait: '@changes' }) + c(0, 412, 'Repair', 'Keep it on your server', { on: 3, now: ['3@server'], wait: 0 }, GREEN);
     s += c(1, 288, 'Trap: it runs again', 'The full step, after the yes', { on: 4, now: ['4@again'], wait: '@runs' }, RED, { on: 4, wait: '@after' }) + c(1, 412, '2 emails', 'Send it after the stop', { on: 4, now: ['4@email'], wait: '@email' }, GREEN, { on: 4, wait: '@two' });
     s += c(2, 288, 'Trap: it is skipped', 'If the tool has permission', { on: 5, now: ['5@skips'], wait: '@permission' }, RED) + c(2, 412, 'Repair: PreToolUse hook', 'It runs before each tool', { on: 6, now: ['6@hook'], wait: '@hook' }, GREEN, { on: 6, wait: '@before' });
@@ -43,7 +44,7 @@
   S[13] = function () {
     var s = '', X = 96, W = 688, R2 = 808, RW = 376, D = function (n, y, st, on, now, q) { return w.src(X + 12, y, W - 24, n, st, { on: on, now: now ? [now] : [], wait: q }); };
     s += w.ide(X, 106, W, 330, 'test_approvals.py', { on: 0, now: ['1@tests'] });
-    s += D(1, 180, C.k('def') + ' ' + C.f('test_other_amount_needs_a_new_yes') + '():', 2, '2@amount', '@first') + D(2, 214, '    ' + C.f('refused') + '(p, ' + C.f('digest') + '(' + C.n('842.00') + '), ' + C.s('"changed"') + ')', 2, '2@refusal', '@another') + D(4, 262, C.k('def') + ' ' + C.f('test_late_yes_is_a_no') + '():', 3, '3@second', '@second') + D(5, 296, '    ' + C.f('refused') + '(late, d, ' + C.s('"expired"') + ')', 3, '3@after', '@after') + D(7, 344, C.k('def') + ' ' + C.f('test_one_yes_pays_one_time') + '():', 4, '4@third', '@third') + D(8, 378, '    ' + C.k('assert') + ' ' + C.f('len') + '(paid) == ' + C.n('1'), 4, '4@only', '@only');
+    s += D(1, 180, C.k('def') + ' ' + C.f('test_other_amount_needs_a_new_yes') + '():', 1, '2@amount', '@tests') + D(2, 214, '    ' + C.f('refused') + '(p, ' + C.f('digest') + '(' + C.n('842.00') + '), ' + C.s('"changed"') + ')', 2, '2@refusal', '@another') + D(4, 262, C.k('def') + ' ' + C.f('test_late_yes_is_a_no') + '():', 3, '3@second', '@second') + D(5, 296, '    ' + C.f('refused') + '(late, d, ' + C.s('"expired"') + ')', 3, '3@after', '@after') + D(7, 344, C.k('def') + ' ' + C.f('test_one_yes_pays_one_time') + '():', 4, '4@third', '@third') + D(8, 378, '    ' + C.k('assert') + ' ' + C.f('len') + '(paid) == ' + C.n('1'), 4, '4@only', '@only');
     s += w.term(X, 456, W, 92, 'Terminal', { on: 5, now: ['5@pass'], wait: 0 }) + w.cmd(X + 12, 528, W - 24, '3 passed in 0.07s', { on: 5, now: [], wait: '@pass' }) + w.note(X, 582, 'Short form. The full file is on the page', { on: 2, wait: '@another' });
     s += w.duo(R2, 112, RW, 'The way to yes', 'Each demo shows it', { on: 1, now: ['1@demos'], wait: '@demos' }) + w.duo(R2, 228, RW, 'The way to no', 'It needs a test', { on: 1, now: ['1@no'], wait: '@tom' }, GREEN);
     s += w.pr(R2, 348, RW, 104, 'Approval step', 22, { on: 5, now: ['5@pull'], wait: '@teammate' }) + w.approved(R2 + 22, 428, 'A teammate approved it', { on: 5, now: [], wait: '@reads' }) + w.issue(R2, 472, RW, 128, 'Paid $842, not $84.20', 21, { on: 5, now: ['5@closes'], wait: '@closes' }, { repo: 'pay-app / bill-agent', state: 'closed' });
@@ -64,8 +65,11 @@
     var s = '', X = 146, W = 540, RX = 800, RW = 384;
     s += w.ltag('Too many questions: people tap yes and do not read', 96, 124, { on: 1, now: ['1@many'], wait: '@many' });
     [['It only reads', 'Show my bills', 'No question', 'It runs', 2, '@reads', '@question', NAVY], ['A small change', 'You can take it back', 'One question', 'Then it is allowed', 3, '@change', '@question', NAVY], ['Money, deleted data, messages', 'You cannot take it back', 'A question each time', 'With the exact request', 4, '@money', '@time', RED], ['Above a limit', 'For example $1,000', 'A second yes', 'From another person', 5, '@limit', '@second', RED]].forEach(function (r, i) { var y = 162 + i * 116;
-      s += w.num(112, y + 47, i + 1, { on: i ? 2 : 1, wait: i ? 200 + i * 200 : '@small' }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7]) + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7]); });
-    return { s: s, dy: 0 };
+      s += w.num(112, y + 47, i + 1, { on: 2, wait: 400 + i * 150 }) + w.duo(X, y, W, r[0], r[1], { on: r[4], now: [r[4] + r[5]], wait: r[5] }, r[7]) + w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], { on: r[4], wait: r[6] }) + w.duo(RX, y, RW, r[2], r[3], { on: r[4], now: [r[4] + r[6]], wait: r[6] }, r[7]); });
+    var P = { rx: -13, ry: -10 }, gone = { x: 600, y: 0, o: 0, s: .001 }, I = [0, 1, 2, 3, 4, 5, 6], at = function (i, y) { return Object.assign({ x: 172 + i * 156, y: y, z: 0 }, P); }, C15 = [['ak', 270], ['ay', 386]], go = {};
+    s += v.scene(I.map(function (i) { return v.solid('ak' + i, 'OK?', 116, 68, 'sky', { d: 52, fs: 28, r: 14 }) + v.solid('ay' + i, 'Yes', 116, 68, 'mint', { d: 52, fs: 28, r: 14 }); }).join(''), { on: 0 }, 'a15', [2600, '50% 45%']);
+    [0, 1, 2, 3, 4, 5].forEach(function (n) { go[n] = function (m) { I.forEach(function (i) { C15.forEach(function (c, j) { var p = at(i, c[1]); v.move(c[0] + i, false, [[0, n === 1 ? p : gone]]); if (!m) return; if (n === 1) v.move(c[0] + i, true, v.drop(p, j ? L(1, '@tap', 0) + i * 110 : L(1, '@ask', 0) + i * 330, 460, 40)); if (n === 2) v.move(c[0] + i, true, [[0, p, 'ease-in'], [320, Object.assign({}, p, { o: 0, y: p.y + 30 })]]); }); }); }; });
+    return { s: s, dy: 0, go: go };
   };
 
   S[16] = function () {
@@ -88,7 +92,7 @@
     s += w.ltag('In code, not in the prompt', 730, 336, { on: 4, now: ['4@compares'], wait: '@compares' });
     s += w.paper(96, 428, 1088, 190, 'Your turn', NAVY, { on: 5, now: [], wait: 0 });
     [['Find one tool', 'it pays, deletes or sends', 5, '@tool'], ['Find its stop', 'in the prompt? Move it', 6, '@line'], ['Write one test', 'for the way to no', 7, '@test']].forEach(function (r, i) { var x = 112 + i * 354; s += w.num(x + 15, 537, i + 1, { on: r[2], wait: r[3] }) + part('<rect class="hl" x="' + (x + 36) + '" y="508" width="306" height="86" rx="9"/>' + text(x + 46, 545, r[0], B) + text(x + 46, 579, r[1]), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); });
-    var go = {}; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (m) { N.forEach(function (q) { v.move(q[0], false, [[0, n >= q[5] ? at(q[4]) : gone]]); if (n === q[5]) v.move(q[0], m, v.drop(at(q[4]), L(n, q[6], 60), 600, 110)); }); }; });
+    var go = {}; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (m) { N.forEach(function (q) { v.move(q[0], false, [[0, n >= q[5] ? at(q[4]) : gone]]); if (n === q[5]) v.move(q[0], m, v.drop(at(q[4]), L(n, q[6], 60), 600, 50)); }); }; });
     return { s: s, dy: 0, go: go };
   };
 })();

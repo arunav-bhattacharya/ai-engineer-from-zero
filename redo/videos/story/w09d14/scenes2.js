@@ -50,8 +50,8 @@
   S[14] = function () {
     var s = list([DONE, DONE, DONE, { now: ['1@how'], q: [1, '@how'], a: [2, '@test'] }]), l = function (y, a, o) { return w.cmd(PX + 12, y, PW - 24, a, o); }, R = ['PASS  unbound input', 'PASS  unknown step', 'PASS  cycle', 'PASS  excess cost'];
     s += w.term(PX, 106, PW, 268, 'Terminal', { on: 2, now: ['2@writes'], wait: '@writes' }) + l(180, '$ python -m flow.selfcheck flow.check', { on: 2, wait: '@writes' }) + R.map(function (q, i) { return l(216 + i * 34, q, { on: 2, now: ['2@problem'], wait: L(2, '@problem', 0) + i * 160 }); }).join('') + l(354, 'flow.check: 7 of 7 cases pass', { on: 3, now: ['3@stop'], wait: '@stop' });
-    s += w.pr(PX, 392, PW, 168, 'Check the full plan first', 415, { on: 4, now: ['4@pull'], wait: '@pull' }) + w.row(PX, 482, PW, 'Time of the check', 'under 1 ms', { on: 5, now: ['5@millisecond'], wait: '@no' }, w.G) + w.approved(PX + 20, 530, 'Nina approved these changes', { on: 6, wait: '@live' });
-    s += part(label(0, 590, 'Which account? Then: paid', null, { left: LX }), { on: 6, now: ['6@question', '6@payment'], wait: '@question' }) + part(label(0, 590, 'No tool gets a call', null, { left: PX }), { on: 3, now: ['3@call'], wait: '@before' });
+    s += w.pr(PX, 388, PW, 184, 'Check the full plan first', 415, { on: 4, now: ['4@pull'], wait: '@pull' }) + w.row(PX, 474, PW, 'Tests', '7 of 7', { on: 4, now: ['4@shows'], wait: '@shows' }, w.G) + w.row(PX, 512, PW, 'Time of the check', 'under 1 ms', { on: 5, now: ['5@millisecond'], wait: '@no' }, w.G) + w.approved(PX + 20, 549, 'Nina approved these changes', { on: 6, wait: '@live' });
+    s += part(label(0, 602, 'Which account? Then: paid', null, { left: LX }), { on: 6, now: ['6@question', '6@payment'], wait: '@question' }) + part(label(0, 602, 'No tool gets a call', null, { left: PX }), { on: 3, now: ['3@call'], wait: '@before' });
     return { s: s, dy: 0 };
   };
 
@@ -85,7 +85,7 @@
     s += w.card(85, 130, 236, ['The model', 'writes a plan'], { on: 2, now: ['2@model', '2@plan'], wait: '@model' }, VIO) + part(label(0, 256, 'The check reads it', null, { left: 85 }), { on: 2, now: ['2@check'], wait: '@check' });
     s += w.card(850, 130, 334, ['Gap, circle or price?', 'Back to model or customer'], { on: 3, now: ['3@gap', '3@back'], wait: '@gap' }, BAD) + w.card(850, 246, 334, ['A good plan starts', 'Steps that read go first'], { on: 4, now: ['4@good', '4@read'], wait: '@good' }, GREEN);
     s += w.who('Victor', 150, 590, 1.35, { on: 0, now: [] }, {}, 0) + w.paper(246, 432, 938, 200, 'Your turn', NAVY, { on: 5, wait: '@now' });
-    [['1', 'Take a plan', 'for example a deploy', 5, '@take'], ['2', 'Mark one step', 'the first with no way back', 6, '@mark'], ['3', 'Ask at later steps', 'where is it from?', 7, '@ask']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="272" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
+    [['1', 'Take a plan', 'for example a deploy', 5, '@take'], ['2', 'Mark one step', 'with no way back', 6, '@mark'], ['3', 'Ask at later steps', 'where is it from?', 7, '@ask']].forEach(function (q, i) { var x = 284 + i * 302; s += num(x, 536, q[0], { on: q[3], wait: q[4] }) + part('<rect class="hl" x="' + (x + 18) + '" y="508" width="260" height="90" rx="9"/>' + text(x + 28, 544, q[1], B) + text(x + 28, 580, q[2], { c: 'k' }), KP({ on: q[3], now: [q[3] + q[4]], wait: q[4] })); });
     s += v.scene(F.html(), { on: 0 }, 'q17c', d.CAM);
     return { s: s, dy: 2, go: d.go(7, function (n) { F.floor(); T.forEach(function (q, i) { F.set(q[0], F.tile(i, n >= 4 ? (i === 5 ? 62 : LN) : 0)); }); }, {
       1: function () { v.move('r17', true, [[0, Object.assign({}, P, { ry: -84, z: -200 }), v.OUT], [1200, P]]); },

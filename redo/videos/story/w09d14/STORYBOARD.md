@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The payment that is gone |  | 40 s |
-| 2 | Seventeen of twenty |  | 28 s |
-| 3 | A recipe with a gap |  | 25 s |
-| 4 | Each part gets its place |  | 28 s |
-| 5 | A plan is only text |  | 33 s |
-| 6 | Where does each value come from? |  | 25 s |
-| 7 | The arrows give the order |  | 28 s |
-| 8 | Four problems |  | 31 s |
-| 9 | Steps in a circle |  | 27 s |
-| 10 | All problems in one message |  | 27 s |
-| 11 | What the check cannot see |  | 36 s |
-| 12 | The full job: the check in the code |  | 31 s |
-| 13 | The full job: read first, change later |  | 38 s |
-| 14 | The full job: the pull request |  | 28 s |
-| 15 | When do you check the full plan? |  | 28 s |
-| 16 | Dos and don’ts |  | 35 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | The payment that is gone |  | 43 s |
+| 2 | Seventeen of twenty |  | 30 s |
+| 3 | A recipe with a gap |  | 27 s |
+| 4 | Each part gets its place |  | 31 s |
+| 5 | A plan is only text |  | 36 s |
+| 6 | Where does each value come from? |  | 27 s |
+| 7 | The arrows give the order |  | 30 s |
+| 8 | Four problems |  | 33 s |
+| 9 | Steps in a circle |  | 29 s |
+| 10 | All problems in one message |  | 29 s |
+| 11 | What the check cannot see |  | 39 s |
+| 12 | The full job: the check in the code |  | 34 s |
+| 13 | The full job: read first, change later |  | 41 s |
+| 14 | The full job: the pull request |  | 30 s |
+| 15 | When do you check the full plan? |  | 30 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 8:37.
+Total: about 9:22.
 
 ### 1. The payment that is gone
 

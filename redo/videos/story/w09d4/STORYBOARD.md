@@ -22,25 +22,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The yes that paid too much |  | 34 s |
-| 2 | The rule in the prompt |  | 36 s |
-| 3 | A slip from school |  | 22 s |
-| 4 | At the bus door |  | 26 s |
-| 5 | Your coding assistant asks too |  | 27 s |
-| 6 | Stop and save |  | 27 s |
-| 7 | One cent more |  | 21 s |
-| 8 | Four questions |  | 23 s |
-| 9 | A real run |  | 23 s |
-| 10 | No answer means no |  | 18 s |
-| 11 | The strange note again |  | 20 s |
-| 12 | Three libraries, three traps |  | 32 s |
-| 13 | Test the way to no |  | 24 s |
-| 14 | Who said yes? |  | 21 s |
-| 15 | When to ask a person |  | 24 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole path, and your turn |  | 29 s |
+| 1 | The yes that paid too much |  | 37 s |
+| 2 | The rule in the prompt |  | 39 s |
+| 3 | A slip from school |  | 23 s |
+| 4 | At the bus door |  | 28 s |
+| 5 | Your coding assistant asks too |  | 30 s |
+| 6 | Stop and save |  | 29 s |
+| 7 | One cent more |  | 22 s |
+| 8 | Four questions |  | 25 s |
+| 9 | A real run |  | 25 s |
+| 10 | No answer means no |  | 20 s |
+| 11 | The strange note again |  | 22 s |
+| 12 | Three libraries, three traps |  | 35 s |
+| 13 | Test the way to no |  | 26 s |
+| 14 | Who said yes? |  | 23 s |
+| 15 | When to ask a person |  | 25 s |
+| 16 | Dos and don’ts |  | 33 s |
+| 17 | The whole path, and your turn |  | 31 s |
 
-Total: about 7:16.
+Total: about 7:53.
 
 ### 1. The yes that paid too much
 

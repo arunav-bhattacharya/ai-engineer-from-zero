@@ -43,7 +43,7 @@
   // step 5: the plan as text, two references, and the input of the app
   S[5] = function () {
     var s = '', X = 85, W = 680, R = 790, V = 394, l = function (i, n, a, o) { return w.src(X + 12, 184 + i * 40, W - 24, n, a, o); };
-    s += w.ide(X, 106, W, 330, 'plan.json', { on: 0, now: ['1@text'] }, 'from the model') + l(0, 2, C.p('"s2"') + ': find_payment(payee = ' + C.s('"City Power"') + ')', { on: 2, now: ['2@name', '2@values', '3@known'], wait: '@step' }) + l(1, 3, C.p('"s3"') + ': cancel_payment(', { on: 2, now: ['4@three'], wait: '@step+300' }) + l(2, '', '\u00a0\u00a0\u00a0\u00a0payment_id = ' + C.f('$s2.payment_id') + ')', { on: 3, now: ['3@earlier', '4@take', '4@reference'], wait: '@earlier' }) + l(3, 4, C.p('"s4"') + ': get_balance(', { on: 2, now: ['5@four'], wait: '@step+600' }) + l(4, '', '\u00a0\u00a0\u00a0\u00a0account_id = ' + C.f('$input.NEW_ACCOUNT_ID') + ')', { on: 5, now: ['5@take', '6@reference'], wait: '@take' });
+    s += w.ide(X, 106, W, 330, 'plan.json', { on: 0, now: ['1@text'] }, 'from the model') + l(0, 2, C.p('"s2"') + ': find_payment(payee = ' + C.s('"City Power"') + ')', { on: 1, now: ['1@text', '2@name', '2@values', '3@known'], wait: '@text' }) + l(1, 3, C.p('"s3"') + ': cancel_payment(', { on: 1, now: ['1@text', '4@three'], wait: '@text+300' }) + l(2, '', '\u00a0\u00a0\u00a0\u00a0payment_id = ' + C.f('$s2.payment_id') + ')', { on: 3, now: ['3@earlier', '4@take', '4@reference'], wait: '@earlier' }) + l(3, 4, C.p('"s4"') + ': get_balance(', { on: 1, now: ['1@text', '5@four'], wait: '@text+600' }) + l(4, '', '\u00a0\u00a0\u00a0\u00a0account_id = ' + C.f('$input.NEW_ACCOUNT_ID') + ')', { on: 5, now: ['5@take', '6@reference'], wait: '@take' });
     s += w.card(X, 460, W, ['Reference', 'A pointer to the place where the value comes from'], { on: 4, now: ['4@pointer', '4@reference'], wait: '@pointer' }, NAVY);
     s += w.paper(R, 106, V, 216, 'Input: the app has', NAVY, { on: 5, now: ['5@input'], wait: '@input' }) + w.row(R, 204, V, 'USER_ID', 'u-100', { on: 5, now: [], wait: '@already' }) + w.row(R, 246, V, 'PAYEE', 'City Power', { on: 5, now: [], wait: '@already' }) + w.row(R, 288, V, 'NEW_ACCOUNT_ID', 'empty', { on: 6, now: ['6@empty'], wait: '@no' }, w.BAD);
     s += w.card(R, 346, V, ['The value is not there', 'Code sees it in the text'], { on: 6, now: ['6@see'], wait: '@see' }, GREEN) + part(label(0, 486, 'No step ran yet', null, { left: R }), { on: 6, now: ['6@code'], wait: '@code' });
@@ -69,7 +69,7 @@
   // step 7: two rows. The order in the text, and the order that the references give
   S[7] = function () {
     var s = '', O = [[6, 'Receipt'], [1, 'Find bill'], [2, 'Find old'], [3, 'Cancel'], [4, 'Balance'], [5, 'Pay']], NEW = [5, 0, 1, 2, 3, 4], x = function (i) { return 172 + i * 188; }, Y1 = 210, Y2 = 410, P = function (i, r, m) { return Object.assign({ x: x(i), y: r ? Y2 : Y1, rx: -10, ry: -10 }, m); };
-    s += w.txt(97, 134, 'In the text', { on: 1, now: [], wait: 0 }, B) + w.txt(97, 334, 'The order from the arrows', { on: 4, now: ['4@row'], wait: '@takes' }, B);
+    s += w.txt(97, 134, 'In the text', { on: 1, off: '5@last', now: [], wait: 0 }, B) + w.txt(97, 334, 'The order from the arrows', { on: 4, now: ['4@row'], wait: '@takes' }, B);
     s += part(label(x(0) + 230, 134, 'The receipt is first'), { on: 2, off: 4, now: ['2@receipt', '3@receipt'], wait: '@receipt' }) + part(label(0, 134, 'It needs the payment', null, { right: 1184 }), { on: 3, off: 4, now: ['3@payment'], wait: '@payment' });
     s += w.card(97, 510, 520, ['Take the first step that has all its values', 'Put it into the new row, and look again'], { on: 4, now: ['4@first', '4@puts', '5@again'], wait: '@first' }, NAVY) + part(label(0, 542, 'Topological sort', null, { left: 660 }), { on: 6, now: ['6@topological'], wait: '@topological' });
     s += v.scene(O.map(function (q, i) { return blk('f7' + i, q[0], q[1], i ? 'sky' : 'violet'); }).join(''), { on: 0 }, 'q7c', d.CAM);
@@ -117,7 +117,13 @@
     s += w.paper(X, 266, W, 228, 'Message with all 3 mistakes', GREEN, { on: 4, now: ['4@first'], wait: '@first' }) + w.txt(X + 24, 362, 'New plans in 10 runs', { on: 4, wait: '@first' }, { c: 'k' }) + dots(X + 24, 384, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 4, '@one') + w.txt(X + 24, 468, 'One new plan each time', { on: 4, wait: '@enough' }, { s: w.bold, c: 'good' });
     s += w.paper(R, 266, W, 228, 'Message with only the first mistake', BAD, { on: 5, now: ['5@second'], wait: '@second' }) + w.txt(R + 24, 362, 'New plans in 10 runs', { on: 5, wait: '@second' }, { c: 'k' }) + dots(R + 24, 384, [1, 1, 1, 1, 1, 1, 1, 1, 3, 4], 5, '@two') + w.txt(R + 24, 468, 'Two runs needed 3 or 4', { on: 5, wait: '@needed' }, { s: w.bold, c: 'badt' });
     s += w.note(X, 536, 'Real runs: qwen3.5:4b, 10 runs for each message', { on: 3, wait: '@tested' });
-    return { s: s, dy: 6 };
+    // the three mistakes stand apart, and then they come together in one message
+    var M10 = [0, 1, 2], A10 = function (i) { return { x: 270 + i * 360, y: 312, rx: -14 }; }, G10 = { x: 630, y: 432, rx: -14 }, Z10 = function (i) { return v.on(G10, { x: -196 + i * 196, y: 0, z: -26 }); };
+    s += v.scene(v.glass('g10', 640, 132, '', { d: 84, r: 24, e: 7 }) + M10.map(function (i) { return v.solid('m10' + i, 'Mistake ' + (i + 1), 178, 78, 'clay', { d: 40, fs: 26, r: 15 }); }).join(''), { on: 0, off: '4@first' }, 'q10c', d.CAM);
+    return { s: s, dy: 6, go: d.go(5, function (n) { put('g10', n >= 2, G10); M10.forEach(function (i) { put('m10' + i, n >= 1, n >= 2 ? Z10(i) : A10(i)); }); }, {
+      1: function () { M10.forEach(function (i) { v.move('m10' + i, true, v.drop(A10(i), L(1, '@bad', 0) + i * 220, 560, 130)); }); },
+      2: function () { var a = L(2, '@collect', 0), g = Object.assign({}, G10, { z: -160 }); v.move('g10', true, [[0, none(g)], [100, none(g), v.OUT], [900, G10]]); M10.forEach(function (i) { var b = a + i * 160; v.move('m10' + i, true, [[0, A10(i)], [b, A10(i), v.IO], [b + 300, Object.assign({}, A10(i), { y: 292, z: 60 }), v.IO], [b + 900, Z10(i)]]); }); }
+    }) };
   };
 
   // step 11: an invented name, a rule, and a wrong number that looks right
