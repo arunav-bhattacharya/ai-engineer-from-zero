@@ -24,7 +24,7 @@
   S[3] = function () {
     var s = '', X = 790, W = 394;
     s += t.cine(CINE, { on: 0 }, { now: ['1@cinema'] }, ['1@zoe']);
-    s += w.card(X, 126, W, ['The full story', 'Two hours'], { on: 2, now: ['2@story', '2@hours'], wait: '@story' }, NAVY) + w.card(X, 246, W, ['The trailer', 'A few strong scenes, then it stops'], { on: 3, now: ['3@few', '3@stops'], wait: '@few' }, GREEN) + w.card(X, 366, W, ['The people', 'They want to see the rest'], { on: 4, now: ['4@people', '4@rest'], wait: '@people' }, GREEN);
+    s += w.card(X, 126, W, ['The full story', 'Two hours'], { on: 2, now: ['2@story', '2@hours'], wait: '@story' }, NAVY) + w.card(X, 246, W, ['The trailer', 'A few strong scenes, then a stop'], { on: 3, now: ['3@few', '3@stops'], wait: '@few' }, GREEN) + w.card(X, 366, W, ['The people', 'They want to see the rest'], { on: 4, now: ['4@people', '4@rest'], wait: '@people' }, GREEN);
     return { s: s, dy: 6 };
   };
 
@@ -105,7 +105,7 @@
   S[10] = function () {
     var s = '', G = at(640, 256), N = ['Secret key', 'Real name', 'Work tab'], I = function (i, m) { return at(462 + i * 178, 304, Object.assign({ z: -14 }, m)); }, APP = at(638, 208, { z: -30 }), OUT = [at(190, 250, { rz: -8 }), at(1090, 190, { rz: 7 }), at(1090, 320, { rz: -6 })];
     s += part(label(640, 398, 'The recording'), { on: 1, now: ['1@recording', '4@video'], wait: '@recording' });
-    s += w.card(85, 446, 352, ['Not back', 'Others can have a copy'], { on: 4, now: ['4@back', '4@copy'], wait: '@back' }, BAD) + w.card(459, 446, 352, ['Invented data', 'Other apps and messages: off'], { on: 5, now: ['5@invented', '5@apps', '5@messages'], wait: '@invented' }, GREEN) + w.card(832, 446, 352, ['No key in the tape', 'It comes from the settings'], { on: 6, now: ['6@keys', '6@settings'], wait: '@keys' }, GREEN);
+    s += w.card(85, 446, 352, ['Not back', 'Others can have a copy'], { on: 4, now: ['4@back', '4@copy'], wait: '@back' }, BAD) + w.card(459, 446, 352, ['Invented data', 'Other apps, messages: off'], { on: 5, now: ['5@invented', '5@apps', '5@messages'], wait: '@invented' }, GREEN) + w.card(832, 446, 352, ['No key in the tape', 'It comes from the settings'], { on: 6, now: ['6@keys', '6@settings'], wait: '@keys' }, GREEN);
     s += v.scene(v.glass('g10', 600, 226, '', { d: 120, r: 30, e: 8, step: 5 }) + v.solid('a10', 'Your app', 220, 78, 'mint', { d: 44, fs: 32 }) + N.map(function (q, i) { return v.solid('n10' + i, q, 164, 70, 'clay', { d: 40, fs: 27 }); }).join(''), { on: 0 }, 'q10c', d.CAM);
     var way = function (i, a) { return [[0, I(i)], [a, I(i), v.IO], [a + 260, I(i, { z: 90 }), v.IO], [a + 1000, OUT[i]]]; };
     return { s: s, dy: 6, go: d.go(6, function (n) { put('g10', 1, G); put('a10', 1, APP); put('n100', n >= 2, n >= 6 ? OUT[0] : I(0)); put('n101', n >= 2, n >= 5 ? OUT[1] : I(1)); put('n102', n >= 3, n >= 5 ? OUT[2] : I(2)); }, {

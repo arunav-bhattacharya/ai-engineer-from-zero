@@ -20,32 +20,32 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The third customer |  | 39 s |
-| 2 | Read before you write |  | 24 s |
-| 3 | From failures to tests |  | 30 s |
-| 4 | The parking test |  | 25 s |
-| 5 | The same for the helper |  | 28 s |
-| 6 | One task is one line |  | 27 s |
-| 7 | When the helper must not act |  | 29 s |
-| 8 | Code looks at what happened |  | 29 s |
-| 9 | Each trial starts clean |  | 26 s |
-| 10 | Two times right, one time wrong |  | 26 s |
-| 11 | One run, two scores |  | 26 s |
-| 12 | How sure is this number? |  | 28 s |
-| 13 | Read the result, then repair one thing |  | 31 s |
-| 14 | When to run it |  | 29 s |
-| 15 | Dos and don’ts |  | 28 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | The third customer |  | 41 s |
+| 2 | Read before you write |  | 25 s |
+| 3 | From failures to tests |  | 31 s |
+| 4 | The parking test |  | 26 s |
+| 5 | The same for the helper |  | 29 s |
+| 6 | One task is one line |  | 28 s |
+| 7 | When the helper must not act |  | 30 s |
+| 8 | Code looks at what happened |  | 30 s |
+| 9 | Each trial starts clean |  | 27 s |
+| 10 | Two times right, one time wrong |  | 27 s |
+| 11 | One run, two scores |  | 27 s |
+| 12 | How sure is this number? |  | 29 s |
+| 13 | Read the result, then repair one thing |  | 32 s |
+| 14 | When to run it |  | 30 s |
+| 15 | Dos and don’ts |  | 29 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:32.
+Total: about 7:51.
 
 ### 1. The third customer
 
-**Picture:** The same message goes three times as a solid block into the helper, a glass box. Two replies come out and stay green. The third one shows a long number, and it turns to clay. The third customer. The name of the topic.
+**Picture:** Three customers with three phones, side by side. All of them send the same message with an order number. Two replies are right. The third one shows the long number, and that must never happen. At the end, the message goes in twelve times, and somebody counts: ten of twelve are right.
 
 1. An AI agent, a helper for bills, works in the demo. So the team gives it to customers.
-2. Two customers send the same message, and both get a right reply.
-3. A third customer sends it too. But now the reply shows a long number that it must never show.
+2. Two customers ask the same question, and both get a right reply.
+3. A third customer asks it too. But now the reply shows a long number that it must never show.
 4. No code changed. A model does not always write the same answer.
 5. So one good demo does not tell you how often the helper fails.
 6. For this, you need evals: tests of an AI system that you can repeat and count.

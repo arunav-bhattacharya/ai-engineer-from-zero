@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One bill, paid two times |  | 36 s |
-| 2 | Tools that read, and tools that change |  | 29 s |
-| 3 | A paper cheque |  | 24 s |
-| 4 | What each part means |  | 20 s |
-| 5 | The model can only ask |  | 29 s |
-| 6 | The wrong amount is a number |  | 29 s |
-| 7 | Three checks in your code |  | 29 s |
-| 8 | Who can say yes |  | 29 s |
-| 9 | Do not ask me |  | 29 s |
-| 10 | The answer gets lost |  | 26 s |
-| 11 | One key, one payment |  | 36 s |
-| 12 | The full job |  | 27 s |
-| 13 | What can one wrong call do? |  | 33 s |
-| 14 | Dos and don’ts |  | 42 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | One bill, paid two times |  | 37 s |
+| 2 | Tools that read, and tools that change |  | 31 s |
+| 3 | A paper cheque |  | 25 s |
+| 4 | What each part means |  | 21 s |
+| 5 | The model can only ask |  | 31 s |
+| 6 | The wrong amount is a number |  | 30 s |
+| 7 | Three checks in your code |  | 30 s |
+| 8 | Who can say yes |  | 30 s |
+| 9 | Do not ask me |  | 30 s |
+| 10 | The answer gets lost |  | 27 s |
+| 11 | One key, one payment |  | 37 s |
+| 12 | The full job |  | 28 s |
+| 13 | What can one wrong call do? |  | 34 s |
+| 14 | Dos and don’ts |  | 44 s |
+| 15 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:28.
+Total: about 7:46.
 
 ### 1. One bill, paid two times
 

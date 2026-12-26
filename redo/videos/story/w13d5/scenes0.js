@@ -1,34 +1,39 @@
-/* Step 1, the opening, in the studio look: a thick screen on a foot. Three solid scenes wait in front of it. The ring on the screen turns and does not stop, the screen turns to clay, and the scenes never come in. */
+/* Step 1, the opening in three parts: a manager in a hotel room, the video call on the phone with the shared app of the developer, and behind the scene the plan of the demo. The first scene does not start, the two minutes go, and all three scenes stay unseen.
+   At the title each scene gets its moment, and a second plan lies below them. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, d = k.d3;
-  var N = { x: 932, y: 246, rx: -8, ry: -20, s: 1 }, A0 = { x: 980, y: 260, z: -300, rx: -8, ry: -56, s: 1 }, C = { x: 940, y: 246, rx: -8, ry: -20, s: .94 }, NT = { x: 938, y: 252, rx: -8, ry: -20, rz: 6, s: 1 };
-  var BOSS = { pose: 'phone', top: '#5B6B8C', topD: '#4A5874', hair: '#8D8A86', cut: 'short', skin: '#E3BC9C', skinD: '#C99D7D', pants: '#3A3F4F', pantsD: '#2D313F' }, HERE = { x: 186, y: 1000, z: 9.4 };
+  var k = KIT, S = k.S, t = k.studio, SC = [['One good run', 'At 10 seconds'], ['A safe no', 'At 1 minute'], ['The numbers', 'The last 20 seconds']], H = 114, STEP = 126, sc;
+  var panel = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 126, py = y + 3 * STEP + 4;
+    var row = function (id, i, c, s, col, sign) { var v = y + i * STEP; return T.g(id, T.svg(T.box(x, v, w, H, 14, c, 1.3) + '<circle cx="' + (x + 42) + '" cy="' + (v + H / 2) + '" r="23" fill="#FFFFFF" stroke="#24345A" stroke-width="1.2"/>' + (sign ? T[sign](x + w - 38, v + H / 2, 17) : '')) + T.row(x + 19, v + H / 2 - 23, 46, i + 1, 24, { w: 46, al: 'center', b: 2 }) + T.t(x + 84, v + 24, SC[i][0], 27, { b: 2 }) + T.t(x + 84, v + 65, s, 22, { c: col || T.MUT }), x + w / 2, v + H / 2); };
+    return T.top('h0', '', 'Three scenes to show') + ['1', '2'].map(function (n) { return T.top('n' + n, n, n === '1' ? 'minute is gone' : 'minutes are gone', T.CLAY); }).join('') + T.top('h1', '0', 'scenes seen', T.CLAY) + T.top('h2', '', 'A plan for the demo')
+      + SC.map(function (q, i) { return row('a' + i, i, i ? '#F3F6FB' : '#DCE5F2', i ? 'Not shown yet' : 'Waits for the answer') + row('b' + i, i, '#F6D5CB', 'Not seen', T.CLAY, 'cross') + row('g' + i, i, '#CFE8DF', q[1], '#23614A', 'tick'); }).join('')
+      + T.svg(T.dash(x, py, w, 96, 14)) + T.g('p0', T.row(x + 14, py, 96, 'No second plan', 24, { w: w - 28, al: 'center', c: T.MUT }))
+      + T.g('p1', T.svg(T.box(x, py, w, 96, 14, '#C6D9F6', 1.5) + '<circle cx="' + (x + 42) + '" cy="' + (py + 48) + '" r="23" fill="' + T.BLUE + '"/><path d="M' + (x + 35) + ' ' + (py + 36) + 'l18 12l-18 12z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>') + T.t(x + 84, py + 16, 'If it breaks', 25, { b: 2 }) + T.t(x + 84, py + 54, 'Play the recording', 22, { c: '#33445F' }), x + w / 2, py + 48);
+  };
+  // the call: the two people, and the shared window of the app. The ring turns and turns, and no answer comes
+  var body = function (b, T) {
+    var x = b.x - 4, w = b.w + 8, y = b.y + 122, h = b.y + b.h - y, cx = x + w / 2, ry = y + 176, st = function (id, s, c) { return T.g(id, T.t(x, y + 230, s, 23, { b: 1, c: c, w: w, al: 'center' })); };
+    return T.call(b, 'Live demo', '00:10', { at: ['00:10', '01:00', '02:00'] }) + T.video({ x: x, y: b.y + 6, w: w }, ['Zoe', 'cu23'], ['Developer', 'Manager'], { talk: 1 })
+      + T.win('sh', x, y, w, h, 'Bill helper', {}, T.g('hi', T.t(x + 16, y + 60, 'Hello.', 26, { b: 2 }) + T.t(x + 16, y + 98, 'Ask me about', 23) + T.t(x + 16, y + 128, 'your bill.', 23)) + T.g('qu', T.svg(T.box(x + 12, y + 50, w - 24, 78, 12, '#C6D9F6', 1.2)) + T.t(x + 28, y + 59, 'How much is', 23, { b: 1 }) + T.t(x + 28, y + 89, 'the late fee?', 23, { b: 1 }))
+        + T.g('ri', T.svg('<circle cx="' + cx + '" cy="' + ry + '" r="28" fill="none" stroke="#DCE5F2" stroke-width="8"/>') + T.g('ra', T.svg('<path d="M' + cx + ' ' + (ry - 28) + 'a28 28 0 0 1 28 28" fill="none" stroke="' + T.BLUE + '" stroke-width="8" stroke-linecap="round"/>'), cx, ry)) + st('s0', 'It thinks ...', T.MUT) + st('s1', 'No answer yet', T.CLAY) + st('s2', 'It starts again', T.MUT) + st('s3', 'Still no answer', T.CLAY))
+      + T.g('en', T.svg(T.box(x, y, w, h, 13, '#DCE5F2', 1.4) + T.cross(cx, y + 110, 28)) + T.t(x, y + 158, 'The call is over', 25, { b: 1, w: w, al: 'center' }) + T.t(x, y + 196, 'You saw nothing', 22, { c: T.CLAY, b: 1, w: w, al: 'center' }), cx, y + h / 2);
+  };
+  sc = k.scr({ id: 'd1', pair: 'cu10-hotel', clean: 1, tag: 'Manager', field: false, sad: [2, '@no'], three: [3, '@start'], off: [6, '@demo'], ray: [1, '@manager'], body: body, panel: panel });
+  [['ct0', null, [3, '@search']], ['ct1', [3, '@search'], [3, '@minutes']], ['ct2', [3, '@minutes'], [4, '@next']], ['ckx', [4, '@next'], null]].forEach(function (q) { sc.play(q[0], q[1] ? { o: 0 } : {}, (q[1] ? [[q[1][0], q[1][1], { o: 1 }, 10]] : []).concat(q[2] ? [[q[2][0], q[2][1], { o: 0 }, 10]] : [])); });
+  sc.play('talk1', { o: 0 }, [[1, '@manager', { o: 1 }, 200], [2, '@laptop', { o: 0 }, 200]]); sc.play('talk0', { o: 0 }, [[2, '@laptop', { o: 1 }, 200], [4, '@manager', { o: 0 }, 200]]);
+  sc.play('hi', {}, [[2, '@ask', { o: 0 }, 160]]); sc.play('qu', { in: 1 }, [[2, '@ask', {}, 300, -140]]); sc.play('ri', { o: 0 }, [[2, '@question', { o: 1 }, 220]]);
+  // the ring: x: 0 keeps it at its place and gives the turn a soft start and a soft end
+  sc.play('ra', { x: 0, rz: 0 }, [[2, '@question', { x: 0, rz: 720 }, 2100], [3, '@you', { x: 0, rz: 2160 }, 4200], [4, '@then', { x: 0, rz: 2880 }, 1700]]);
+  [['s0', [2, '@question'], [2, '@no']], ['s1', [2, '@no'], [3, '@start']], ['s2', [3, '@start'], [3, '@minutes']], ['s3', [3, '@minutes'], [4, '@next']]].forEach(function (q) { sc.play(q[0], { o: 0 }, [[q[1][0], q[1][1], { o: 1 }, 200, -120], [q[2][0], q[2][1], { o: 0 }, 120]]); });
+  sc.play('sh', {}, [[4, '@next', { o: 0 }, 160]]); sc.play('en', { s: .94, o: 0 }, [[4, '@next', { s: 1, o: 1 }, 300, -100]]);
+  sc.play('h0', {}, [[3, '@search', { o: 0 }, 10]]); sc.play('n1', { o: 0 }, [[3, '@search', { o: 1 }, 10], [3, '@minutes', { o: 0 }, 10]]); sc.play('n2', { o: 0 }, [[3, '@minutes', { o: 1 }, 10], [4, '@nothing', { o: 0 }, 180, 180]]);
+  sc.play('h1', { o: 0 }, [[4, '@nothing', { o: 1 }, 260], [6, '@demo', { o: 0 }, 180, 180]]); sc.play('h2', { o: 0 }, [[6, '@demo', { o: 1 }, 260]]);
+  SC.forEach(function (q, i) {
+    var bad = i ? [4, '@next', 160, i * 420] : [3, '@fault', 160, 0], ok = [6, ['@show', '@say', '@do'][i]];
+    sc.play('a' + i, {}, [[bad[0], bad[1], { o: 0 }, 160, -bad[3]]]); sc.play('b' + i, { o: 0 }, [[bad[0], bad[1], { o: 1 }, 260, 120 - bad[3]], [ok[0], ok[1], { o: 0 }, 160]]); sc.play('g' + i, { o: 0 }, [[ok[0], ok[1], { o: 1 }, 260, -120]]);
+  });
+  sc.play('p0', { o: 0 }, [[5, '@live', { o: 1 }, 300], [6, '@when', { o: 0 }, 160]]); sc.play('p1', { y: 14, o: 0 }, [[6, '@when', { y: 0, o: 1 }, 320, -160], [7, '@second', { s: 1.04 }, 240], [7, '@plan', { s: 1 }, 260]]);
   S[1] = function () {
-    var F = d.screen('c1s', N, '', '<div class="a" style="inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:750;color:#fff"><span class="t">No answer</span></div>'), s = t.light(), Q = ['Answer', 'Payment', 'Tests'], X = [770, 930, 1090];
-    var W = function (i, m) { return Object.assign({ x: X[i], y: 548, rx: -8, ry: -20, z: 0 }, m); }, W2 = function (i) { return W(i, { x: X[i] + 8 }); };
-    s += t.person('c1p', BOSS, { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, BOSS, { mood: 'sad' }), { on: 3, off: 6, wait: '@two' }, HERE);
-    s += t.tag(100, 604, 'Manager', '', { on: 1, off: 6, wait: '@manager' });
-    s += t.says(306, 44, ['Show me', 'your app!'], { on: 1, off: 6, wait: '@wants' }, { size: 30, tail: 34 });
-    s += t.sheet(372, 214, 268, 150, 'You', { on: 2, off: 6, wait: '@question' }, 1) + t.words(402, 280, 39, ['One second'], { on: 2, off: 6, wait: '@question' }) + t.stamp(352, 392, 'Two minutes', { on: 3, off: 6, wait: '@two' });
-    s += t.note(930, 618, 'Three good scenes wait', { on: 2, off: 4, wait: '@answer' }) + t.note(930, 618, 'Nobody saw them', { on: 4, off: '5@good', wait: '@saw' }) + t.note(930, 618, 'Good, but not seen', { on: 5, off: 6, wait: '@good' });
-    s += t.name(84, 86, ['Demo notes'], ['What you show, what you say,', 'and what you do when it breaks'], { on: 6, wait: '@demo' }, '@show', 88);
-    s += t.promise(92, 460, [['Choose the scenes', '@scenes'], ['Record them with a script', '@record'], ['Prepare a second plan', '@prepare']], 7);
-    s += t.scene(F.wrap() + Q.map(function (q, i) { return t.solid('c1a' + i, q, 138, 74, i === 2 ? 'violet' : i ? 'mint' : 'blue', { d: 44, fs: 26 }); }).join(''), { on: 0 }, 'c1c');
-    // the ring turns to the end of sentence 2 and goes on in sentence 3 from the same angle
-    var END2 = 5700, turned = function () { return Math.max(200, (END2 - L(2, '@question', 0)) * .32); };
-    var set = function (n, P) { F.rest({ P: P, bad: n >= 3, ring: 0 }); Q.forEach(function (q, i) { t.move('c1a' + i, false, [[0, n >= 6 ? W2(i) : n >= 1 ? W(i) : Object.assign(W(i), { o: 0 })]]); }); };
-    return { s: s, bare: 1, go: {
-      0: function () { set(0, A0); },
-      1: function (mv) { set(1, N); if (!mv) return; t.move('c1s', true, [[0, A0, t.OUT], [1700, N]]); Q.forEach(function (q, i) { t.move('c1a' + i, true, t.drop(W(i), Math.max(1100, L(1, '@app', 0)) + i * 260, 480, 170)); });
-        t.sway('c1c', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 5 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { set(2, N); if (!mv) { t.move('c1sr', false, [[0, F.ring({ rz: turned() })]]); return; } var a = L(2, '@question', 0), A = W(0); F.turn(a, END2, turned() / 360); var h = L(2, '@laptop', 0), up = function (i) { var q = W(i), e = h + i * 200; return [[0, q], [e, q, t.IO], [e + 260, W(i, { y: 518, z: 60 }), t.IO], [e + 620, q]]; }; [1, 2].forEach(function (i) { t.move('c1a' + i, true, up(i)); }); t.move('c1a0', true, up(0).concat([[Math.max(a, h + 640), A, t.IO]]).concat([[a + 420, W(0, { x: 800, y: 470, z: 90 }), t.IO], [a + 700, W(0, { x: 806, y: 462, z: 90 }), t.IO], [a + 1500, A]])); },
-      3: function (mv) { set(3, N); if (!mv) return; var b = L(3, '@two', 0); d.swap('c1ss', 'c1sx', [[0, F.pic()], [b, F.pic(), t.IO], [b + 240, F.pic({ z: 26 }), t.IO], [b + 560, F.pic()]], b + 240); t.move('c1sr', true, [[0, F.ring({ rz: turned() }), 'linear'], [b + 200, F.ring({ rz: turned() + b * .32 })], [b + 201, F.ring({ rz: turned() + b * .32, s: .001 })]]); },
-      4: function (mv) { set(4, N); if (!mv) return; var a = L(4, '@saw', 0); Q.forEach(function (q, i) { var A = W(i); t.move('c1a' + i, true, [[0, A], [a + i * 160, A, t.IO], [a + i * 160 + 230, W(i, { y: 522 }), 'ease-in'], [a + i * 160 + 480, A]]); }); },
-      5: function (mv) {      // the scenes are good and go up, but nobody opens the way: they come down again. Then the screen tips
-        set(5, NT); if (!mv) return; var a = L(5, '@good', 0), b = Math.max(a + 1500, L(5, '@itself', -300)), c = Math.max(b + 1300, L(5, '@break', -200)); Q.forEach(function (q, i) { var A = W(i), U = W(i, { y: 514, z: 70 }), e = a + i * 130, f = b + i * 170; t.move('c1a' + i, true, [[0, A], [e, A, t.OUT], [e + 420, U], [f, U, 'ease-in'], [f + 420, A]]); });
-        t.move('c1s', true, [[0, N], [c, N, t.IO], [c + 180, Object.assign({}, N, { rz: -3 }), t.IN], [c + 480, Object.assign({}, NT, { rz: 8 }), t.OUT], [c + 760, NT]]); },
-      6: function (mv) { set(6, C); if (!mv) return; t.move('c1s', true, [[0, NT], [330, NT, t.IO], [1380, C]]); Q.forEach(function (q, i) { t.move('c1a' + i, true, [[0, W(i)], [330, W(i), t.IO], [1380, W2(i)]]); }); },
-      7: function () { set(7, C); }
-    } };
+    return { bare: 1, go: sc.all(7), s: t.light() + sc.html + t.name(84, 86, ['Demo', 'notes'], ['What you show, what you say,', 'and what you do when it breaks'], { on: 6, wait: '@demo+800' }, '@show', 104) + t.promise(92, 474, [['Choose the scenes', '@choose'], ['Record them with a script', '@record'], ['Prepare a second plan', '@prepare']], 7) };
   };
 })();

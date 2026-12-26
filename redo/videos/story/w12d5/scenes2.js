@@ -43,8 +43,8 @@
   // step 12: the full job, with the real output
   S[12] = function () {
     var s = '', X = 96, W = 1088, T = track('g12', [['Request', 'sky', 1, '@request'], ['Checks', 'sand', 2, '@checks'], ['Yes', 'mint', 3, '@yes'], ['Pay', 'blue', 4, '@pays'], ['Repeat', t.ICE, 5, '@last']], 182, 92, 166);
-    s += T.s + w.term(X, 284, W, 238, 'uv run python w12/pay_twice.py', { on: 1, now: [], wait: '@runs' }) + [['proposed: Pay $235.07 to City Power on 2027-01-08 from the card ending 4242', 2, '@stores', ['2@stores', '3@line']], ['decided:  APPROVED', 3, '@yes', ['3@yes']], ["execute:  'PAY-FC4D26', 'SCHEDULED', 'repeat': False", 4, '@gives', ['4@number']], ["again:    'PAY-FC4D26', 'SCHEDULED', 'repeat': True", 6, '@same', ['6@same', '6@repeat']]].map(function (q, i) { return w.cmd(X + 12, 360 + i * 42, W - 24, nb(q[0]), { on: q[1], now: q[3], wait: q[2] }); }).join('');
-    s += t.duo(X, 542, 1088, 'payments for BILL-1001: 1', 'Two runs of the last step, one payment', { on: 6, now: ['6@one'], wait: '@table' }, GREEN, 0, { on: 6, wait: '@one' }) + w.note(X, 656, 'Real output, shorter', { on: 2, wait: '@stores' });
+    s += T.s + w.term(X, 270, W, 238, 'uv run python w12/pay_twice.py', { on: 1, now: [], wait: '@runs' }) + [['proposed: Pay $235.07 to City Power on 2027-01-08 from the card ending 4242', 2, '@stores', ['2@stores', '3@line']], ['decided:  APPROVED', 3, '@yes', ['3@yes']], ["execute:  'PAY-FC4D26', 'SCHEDULED', 'repeat': False", 4, '@gives', ['4@number']], ["again:    'PAY-FC4D26', 'SCHEDULED', 'repeat': True", 6, '@same', ['6@same', '6@repeat']]].map(function (q, i) { return w.cmd(X + 12, 346 + i * 42, W - 24, nb(q[0]), { on: q[1], now: q[3], wait: q[2] }); }).join('');
+    s += t.duo(X, 526, 1088, 'payments for BILL-1001: 1', 'Two runs of the last step, one payment', { on: 6, now: ['6@one'], wait: '@table' }, GREEN, 0, { on: 6, wait: '@one' }) + w.note(X, 646, 'Real output, shorter', { on: 2, wait: '@stores' });
     return { s: s, dy: -14, go: t.act(6, T.go) };
   };
 

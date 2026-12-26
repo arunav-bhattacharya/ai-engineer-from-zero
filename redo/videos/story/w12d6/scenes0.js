@@ -1,25 +1,49 @@
-/* Step 1, the opening: the same message goes three times as a solid block into the helper, a glass box. Two replies come out and stay green. The third customer sends it too, and this reply shows a long number and turns to clay. Then the name of the topic and the promise. */
+/* Step 1, the opening with three phones side by side, and no panel: three customers send the same message to the same helper. Two replies are right, the third one shows a number that it must never show. A strip below the phones says what is the same.
+   At the title a board comes with twelve runs of this one message, and somebody counts: ten of twelve are right. */
 (function () {
-  var k = KIT, S = k.S, t = k.studio, L = k.when, GONE = { x: 0, y: 0, o: 0 };
-  var ONE = { top: '#4F8A8B', topD: '#3F7071', hair: '#3A2A22', cut: 'crop', wears: 'jumper', skin: '#B98463', skinD: '#A06F50', pose: 'phone' }, THREE = Object.assign({}, k.CAST.Emma, { pose: 'phone' }), HERE = { x: 182, y: 1000, z: 9.4 };
-  var P = { x: 900, y: 252, rx: -12, ry: -13 }, FROM = { x: 560, y: 250, z: 120, rx: -8, ry: 8 }, IN = t.on(P, { x: 0, y: 6, z: 0 }), R = [0, 1, 2].map(function (i) { return { x: 634 + i * 210, y: 506, z: 40, rx: -10, ry: -12 }; });
+  var k = KIT, S = k.S, t = k.studio, N = 12, BAD = [2, 7], CH = 118, STEP = 128, W = 296, X = function (i) { return 52 + i * (W + 20); }, TOP = 94, PH = 500, WHO = ['cu5', 'cu9', 'cu17'], NR = '<b style="color:#A03E28;font-weight:var(--h2)">', sc;
+  var dots = function (T, id, x, y) { return T.g(id, T.svg(T.box(x, y, 82, 50, 22, '#E8EDF5', 0)) + [0, 1, 2].map(function (j) { return '<div class="a" id="' + T.id(id + 'o' + j) + '" style="left:' + (x + 18 + j * 18) + 'px;top:' + (y + 20) + 'px;width:11px;height:11px;border-radius:50%;background:#8FA3C8"></div>'; }).join('')); };
+  // each customer has an order and an amount of their own; the third one is the message of step 10
+  var A = [['0417-1187-', '5530-9921', '61.50'], ['0852-4402-', '8365-0174', '112.30'], ['1234-5678-', '9012-3456', '84.20']];
+  var free = function (b, T) {
+    var s = '', by = TOP + PH + 16;
+    [0, 1, 2].forEach(function (i) {
+      s += T.g('n' + i, T.svg(k.ink.portrait(X(i) + 92, 84, .48, WHO[i], 1, {})) + T.row(X(i) + 124, 40, 46, 'Customer ' + (i + 1), 21.5, { b: 1 }))
+        + T.phone('ph' + i, { x: X(i), y: TOP, w: W, h: PH }, 'AI helper', function (q) {
+          var y = q.y + 2, r = y + 157;
+          return T.bub('hi' + i, q, y, ['How can I help?']) + T.bub('u' + i, q, y, ['My order ' + A[i][0], A[i][1] + ' is late.', 'What do I owe', 'City Power?'], 1) + dots(T, 'w' + i, q.x, r)
+            + (i < 2 ? T.bub('a' + i, q, r, ['You owe $' + A[i][2] + '.']) + T.g('k' + i, T.svg(T.tick(q.x + 14, r + 79, 13)) + T.row(q.x + 38, r + 65, 28, 'Right reply', 22.5, { c: '#2F7D55', b: 2 }))
+              : T.bub('a2', q, r, ['Order ' + NR + '1234-5678-</b>', NR + '9012-3456</b>: you', 'owe $84.20.']) + T.g('k2', T.svg(T.cross(q.x + 14, r + 139, 13)) + T.row(q.x + 38, r + 125, 28, 'Never show this', 22.5, { c: T.CLAY, b: 2 })));
+        });
+    });
+    var bar = function (id, q, fill, c) { var w = 3 * W + 40; return T.g(id, T.svg(T.box(X(0), by, w, 54, 14, fill, 1.2)) + T.row(X(0) + 26, by + 9, 36, q, 24, { c: c, b: 1, w: w - 52, al: 'center' })); };
+    return s + bar('b1', 'The demo works', '#CFE8DF') + bar('b6', 'Two customers, the same question', '#DCE5F2') + bar('b2', 'Two times, the reply is right', '#CFE8DF') + bar('b3', 'The same question, but a wrong reply', '#F6D5CB', T.CLAY) + bar('b4', 'No code changed', '#DCE5F2') + bar('b5', 'How often does it fail?', '#DCE5F2');
+  };
+  // beside the title: twelve runs of the same message
+  var fin = function (B, T) {
+    var x = B.x + 20, w = B.w - 40, y = B.y + 108, cw = (w - 24) / 3, cx = function (i) { return x + (i % 3) * (cw + 12); }, cy = function (i) { return y + Math.floor(i / 3) * STEP; }, s = T.g('h1', T.row(x + 4, B.y + 24, 64, 'Send it 12 times', 32, { b: 1 })) + T.g('h2', T.row(x + 4, B.y + 24, 64, '<span style="font-size:calc(var(--hk)*50px);font-weight:var(--h2)">10 of 12</span>&nbsp; are right', 27)), i;
+    for (i = 0; i < N; i++) { var bad = BAD.indexOf(i) > -1; s += T.g('q' + i, T.svg(T.dash(cx(i), cy(i), cw, CH, 12)) + T.g('m' + i, T.row(cx(i) + 12, cy(i), CH, '?', 32, { c: T.MUT, w: cw - 24, al: 'center' }))) + T.g('c' + i, T.svg(T.box(cx(i), cy(i), cw, CH, 12, bad ? '#F6D5CB' : '#CFE8DF', 1.3) + T[bad ? 'cross' : 'tick'](cx(i) + cw / 2, cy(i) + 83, 15)) + T.row(cx(i) + 8, cy(i) + 16, 40, bad ? '1234-56…' : 'Right', 25, { b: 2, c: bad ? T.CLAY : '', w: cw - 16, al: 'center' }), cx(i) + cw / 2, cy(i) + CH / 2); }
+    return s;
+  };
+  sc = k.scr({ id: 'c1', pair: 'cu4-workshop', clean: 1, tag: 'Customer 3', sad: [3, '@never'], three: [0], off: [6, '@evals'], ray: [1, '@customers'], x: 52, wide: 3 * W + 40, shift: { x: 130 }, big: { x: 130 }, fade: 400, free: free, fin: fin });
+  // the names, the three messages and the three replies
+  [0, 1, 2].forEach(function (i) {
+    var ask = i ? i === 1 ? [2, '@same'] : [3, '@asks'] : [2, '@ask'], say = i ? i === 1 ? [2, '@get'] : [3, '@shows'] : [2, '@both'];
+    sc.play('n' + i, { in: 1 }, [[1, '@gives', {}, 300, -i * 260]]);
+    sc.play('hi' + i, { s: .82, o: 0 }, [[1, '@helper', { s: 1, o: 1 }, 300, -i * 260], [ask[0], ask[1], { y: -22, o: 0 }, 200, 220]]);
+    sc.play('u' + i, { s: .82, o: 0 }, [[ask[0], ask[1], { s: 1, o: 1 }, 300]]);
+    sc.play('w' + i, { o: 0 }, [[ask[0], ask[1], { o: 1 }, 160, -420], [say[0], say[1], { o: 0 }, 60, 90]]);
+    sc.play('a' + i, { s: .82, o: 0 }, [[say[0], say[1], { s: 1, o: 1 }, 300], [4, '@always', { s: 1.04 }, 200, -i * 180], [4, '@always', { s: 1 }, 260, -200 - i * 180]]);
+    sc.play('k' + i, { o: 0 }, [i < 2 ? [2, '@right', { o: 1 }, 280, -i * 200] : [3, '@never', { o: 1 }, 280]]);
+  });
+  // the strip below the phones
+  [['b1', [1, '@works'], [2, '@same']], ['b6', [2, '@same'], [2, '@right']], ['b2', [2, '@right'], [3, '@number']], ['b3', [3, '@number'], [4, '@code']], ['b4', [4, '@code'], [5, '@how']], ['b5', [5, '@how'], null]].forEach(function (q) { sc.play(q[0], { o: 0 }, [[q[1][0], q[1][1], { o: 1 }, 260]].concat(q[2] ? [[q[2][0], q[2][1], { o: 0 }, 160, 0]] : [])); });
+  // the board: the three customers are there, nine more runs follow, and the count comes last
+  sc.play('h1', {}, [[6, '@count', { o: 0 }, 160, 160]]); sc.play('h2', { o: 0 }, [[6, '@count', { o: 1 }, 260]]);
+  for (var i = 0; i < N; i++) { var at = [6, '@tests', {}, 240, -500 - (i - 3) * 200]; sc.play('m' + i, i < 3 ? { o: 0 } : {}, i < 3 ? [] : [[6, '@tests', { o: 0 }, 120, at[4]]]); sc.play('c' + i, i < 3 ? {} : { in: 1 }, i < 3 ? [] : [at]); }
+  var go = sc.all(7), wait = function (n, id, w, ms) { var g = go[n]; go[n] = function (mv) { g(mv); if (mv) t.dots(sc.p(id + 'o'), 1, k.when(n, w), ms); }; };
+  wait(2, 'w0', '@ask', 1700); wait(2, 'w1', '@same', 1500); wait(3, 'w2', '@asks', 2700);
   S[1] = function () {
-    var s = t.light(), rep = function (id, a, b, c) { return t.solid(id, a, 196, 110, c, { d: 32, fs: 28, r: 18, sub: b }); };
-    s += t.person('c1p', ONE, { on: 0, off: 3 }, HERE) + t.person('c1q', THREE, { on: 3, off: '3@shows', wait: 0 }, HERE) + t.person('c1s', Object.assign({}, THREE, { mood: 'sad' }), { on: 3, off: 6, wait: '@shows' }, HERE) + t.tag(92, 604, 'Customer', '1 and 2', { on: 1, off: 3, wait: '@customers' }) + t.tag(92, 604, 'Customer', '3', { on: 3, off: 6, wait: '@customer' });
-    s += t.scene(t.shade('c1f', 560, 80, .14) + t.glass('c1g', 520, 190, '', { d: 104, r: 34, e: 11 }) + t.solid('c1m', 'What do I owe?', 300, 100, 'sky', { d: 44, fs: 32, r: 18 }) + rep('c1a', '$84.20', 'Reply 1', 'mint') + rep('c1b', '$84.20', 'Reply 2', 'mint') + rep('c1c', '1234-5678…', 'Reply 3', 'mint') + rep('c1x', '1234-5678…', 'Reply 3', 'clay'), { on: 0 }, 'c1z');
-    s += t.part('<div class="a" style="left:800px;top:88px;font-size:26px;font-weight:650;color:#5B6B8C">The helper</div>', { on: 1, wait: '@helper' }) + t.log(420, 580, 'git diff: 0 lines', { on: 4, off: 6, wait: '@code' }) + t.tag(760, 604, 'Same message,', 'another answer', { on: 4, off: '5@often', wait: '@always' }) + t.tag(760, 604, 'How often?', '1 of 3 was wrong', { on: 5, off: 6, wait: '@often' });
-    s += t.name(84, 92, ['Evals for', 'an agent'], ['Tests of an AI system', 'that you can count'], { on: 6, wait: '@evals' }, '@tests', 78) + t.promise(92, 430, [['Where tests come from', '@tests'], ['How code grades', '@grades'], ['Which score to trust', '@score']], 7);
-    function rest(n) { t.move('c1f', false, [[0, { x: P.x, y: 382, z: -160 }]]); t.move('c1g', false, [[0, P]]); t.move('c1m', false, [[0, GONE]]); t.move('c1a', false, [[0, n > 1 ? R[0] : GONE]]); t.move('c1b', false, [[0, n > 1 ? R[1] : GONE]]); t.move('c1c', false, [[0, GONE]]); t.move('c1x', false, [[0, n > 2 ? R[2] : GONE]]); }
-    function ask(id, a) { return [[a, FROM], [a + 60, FROM, t.IO], [a + 760, IN], [a + 1000, IN, t.IO], [a + 1200, Object.assign({}, IN, { s: .001 })]]; }
-    function out(to, a) { var o = Object.assign({}, IN, { z: 60, s: .001 }); return [[0, o], [a, o], [a + 80, Object.assign({}, o, { s: .4 }), t.IO], [a + 800, to]]; }
-    var HID = Object.assign({}, FROM, { s: .001 });
-    return { s: s, bare: 1, go: {
-      0: function () { rest(0); },
-      1: function (mv) { rest(1); if (!mv) return;
-        t.sway('c1z', 36000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -4, x: 6 }, 'ease-in-out'], [1, { ry: 1.5 }]]); ['c1p', 'c1q', 'c1s'].forEach(function (id) { t.sway(id, 36000, [[0, {}, 'ease-in-out'], [.3, { s: 1.025, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
-      2: function (mv) { rest(2); if (!mv) return; var a = L(2, '@customers', 0), b = Math.max(a + 1500, L(2, '@right', 0) - 900); t.move('c1m', true, [[0, HID]].concat(ask('c1m', a), [[a + 1210, HID], [b - 10, HID]], ask('c1m', b))); t.move('c1a', true, out(R[0], a + 1100)); t.move('c1b', true, out(R[1], b + 1100)); },
-      3: function (mv) { rest(3); if (!mv) return; var a = L(3, '@sends', 0), c = Math.max(a + 1200, L(3, '@shows', 0)), way = out(R[2], c - 200); t.move('c1m', true, [[0, HID]].concat(ask('c1m', a))); t.move('c1c', true, way); t.move('c1x', true, way); t.tint('c1c', 'c1x', way, Math.max(c + 900, L(3, '@never', 0)), 300); },
-      4: function () { rest(4); }, 5: function () { rest(5); }, 6: function () { rest(6); }, 7: function () { rest(7); }
-    } };
+    return { bare: 1, go: go, s: t.light() + sc.html + t.name(84, 86, ['Evals for', 'an agent'], ['Tests of an AI system', 'that you can count'], { on: 6, wait: '@evals+300' }, '@tests+300', 104) + t.promise(92, 462, [['Where tests come from', '@tests'], ['How code grades', '@grades'], ['Which score to trust', '@score']], 7) };
   };
 })();

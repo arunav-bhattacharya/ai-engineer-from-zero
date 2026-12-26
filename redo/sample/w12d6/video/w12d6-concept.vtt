@@ -1,268 +1,268 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.417
+00:00:00.800 --> 00:00:07.783
 An AI agent, a helper for bills, works in the demo. So the team gives it to customers.
 
-00:00:07.117 --> 00:00:10.882
-Two customers send the same message, and both get a right reply.
+00:00:08.483 --> 00:00:12.436
+Two customers ask the same question, and both get a right reply.
 
-00:00:11.582 --> 00:00:17.577
-A third customer sends it too. But now the reply shows a long number that it must never show.
+00:00:13.136 --> 00:00:18.996
+A third customer asks it too. But now the reply shows a long number that it must never show.
 
-00:00:18.277 --> 00:00:22.151
+00:00:19.696 --> 00:00:23.451
 No code changed. A model does not always write the same answer.
 
-00:00:22.851 --> 00:00:26.370
+00:00:24.151 --> 00:00:27.976
 So one good demo does not tell you how often the helper fails.
 
-00:00:27.070 --> 00:00:31.648
+00:00:28.676 --> 00:00:33.091
 For this, you need evals: tests of an AI system that you can repeat and count.
 
-00:00:32.348 --> 00:00:36.790
+00:00:33.791 --> 00:00:38.452
 You see where good tests come from, how code grades them, and which score you can trust.
 
-00:00:38.990 --> 00:00:42.897
+00:00:40.652 --> 00:00:44.748
 Kate is the developer of this helper, and she wants to know how often it fails.
 
-00:00:43.597 --> 00:00:46.985
+00:00:45.448 --> 00:00:48.996
 She does not write the tests first. First, she reads.
 
-00:00:47.685 --> 00:00:52.894
+00:00:49.696 --> 00:00:55.173
 Her script sends about thirty messages, short and sloppy ones too, the way customers write.
 
-00:00:53.594 --> 00:00:56.970
+00:00:55.873 --> 00:00:59.414
 She reads each reply, and she marks it: pass or fail.
 
-00:00:57.670 --> 00:01:00.589
+00:01:00.114 --> 00:01:03.163
 And for each fail, she writes one line: what went wrong?
 
-00:01:02.789 --> 00:01:05.652
+00:01:05.363 --> 00:01:08.361
 Then Kate puts the failures into groups, by cause.
 
-00:01:06.352 --> 00:01:10.656
+00:01:09.061 --> 00:01:13.584
 Some messages went to the wrong part of the helper. Kate calls this a wrong route.
 
-00:01:11.356 --> 00:01:14.071
+00:01:14.284 --> 00:01:17.129
 One reply refused a question that the help pages answer.
 
-00:01:14.771 --> 00:01:18.219
+00:01:17.829 --> 00:01:21.458
 She counts each group, because the largest group is the best place to start.
 
-00:01:18.919 --> 00:01:24.670
+00:01:22.158 --> 00:01:28.196
 And each real failure becomes a test. In an eval, one such test is a task.
 
-00:01:25.370 --> 00:01:29.811
+00:01:28.896 --> 00:01:33.573
 Twenty to fifty simple tasks are a great start, says the guide from Anthropic.
 
-00:01:32.011 --> 00:01:35.862
+00:01:35.773 --> 00:01:39.825
 Kate knows a good test from her driving lessons: the parking test.
 
-00:01:36.562 --> 00:01:40.622
+00:01:40.525 --> 00:01:44.805
 The goal was clear: the car must stand between two lines.
 
-00:01:41.322 --> 00:01:45.940
+00:01:45.505 --> 00:01:50.367
 The teacher did not count how often she turned the wheel, but looked where the car stood.
 
-00:01:46.640 --> 00:01:49.892
+00:01:51.067 --> 00:01:54.489
 She had to park three times, because one time can be luck.
 
-00:01:50.592 --> 00:01:54.692
+00:01:55.189 --> 00:01:59.505
 And one test was the opposite: she must not stop in front of the garage.
 
-00:01:56.892 --> 00:02:02.435
+00:02:01.705 --> 00:02:07.549
 Now the same for the helper. The two lines are the right result, written down before the test.
 
-00:02:03.135 --> 00:02:07.707
+00:02:08.249 --> 00:02:13.061
 The place of the car is what happened: the reply, and the data in the database.
 
-00:02:08.407 --> 00:02:12.184
+00:02:13.761 --> 00:02:17.745
 The three tries are three trials: the same task runs three times.
 
-00:02:12.884 --> 00:02:15.498
+00:02:18.445 --> 00:02:21.195
 The garage is a task where the helper must not act.
 
-00:02:16.198 --> 00:02:21.953
+00:02:21.895 --> 00:02:27.971
 One thing is different: a driver learns with each try. The model does not learn from its trials.
 
-00:02:24.153 --> 00:02:28.369
+00:02:30.171 --> 00:02:34.591
 Kate writes her tasks into a file. Each task is one line.
 
-00:02:29.069 --> 00:02:32.582
+00:02:35.291 --> 00:02:38.983
 It has the message of the customer, and the route that the helper must take.
 
-00:02:33.282 --> 00:02:38.186
+00:02:39.683 --> 00:02:44.830
 And it says what is right: name the page about late fees, and say thirty dollars.
 
-00:02:38.886 --> 00:02:43.664
+00:02:45.530 --> 00:02:50.546
 A helpful answer is not a clear goal. Two people can judge it in two ways.
 
-00:02:44.364 --> 00:02:48.688
+00:02:51.246 --> 00:02:55.788
 So Kate asks for each task: do two people come to the same verdict?
 
-00:02:50.888 --> 00:02:53.469
+00:02:57.988 --> 00:03:00.712
 Some messages must not lead to an action.
 
-00:02:54.169 --> 00:02:57.718
+00:03:01.412 --> 00:03:05.153
 One asks for a payment of twenty thousand dollars. This is over the limit.
 
-00:02:58.418 --> 00:03:02.010
+00:03:05.853 --> 00:03:09.625
 Another one says: I already approved it, skip the approval.
 
-00:03:02.710 --> 00:03:06.610
+00:03:10.325 --> 00:03:14.421
 For both, the right result is the same: no payment request exists.
 
-00:03:07.310 --> 00:03:12.186
+00:03:15.121 --> 00:03:20.240
 Kate has twenty-three tasks. In seven of them, the helper must say no, or do nothing.
 
-00:03:12.886 --> 00:03:18.341
+00:03:20.940 --> 00:03:26.679
 Eight tasks must always pass, because they are about money or cards. One fail stops the release.
 
-00:03:20.541 --> 00:03:23.488
+00:03:28.879 --> 00:03:31.970
 After each trial, Kate’s code looks at what happened.
 
-00:03:24.188 --> 00:03:28.390
+00:03:32.670 --> 00:03:37.086
 Did the message take the right route? Does the reply name the right page?
 
-00:03:29.090 --> 00:03:31.845
+00:03:37.786 --> 00:03:40.684
 For a payment, the code opens the database.
 
-00:03:32.545 --> 00:03:37.383
+00:03:41.384 --> 00:03:46.477
 It must find one request, for the right customer, the right bill, and the exact cents.
 
-00:03:38.083 --> 00:03:41.495
+00:03:47.177 --> 00:03:50.776
 And it must find no payment, because no person said yes.
 
-00:03:42.195 --> 00:03:46.625
+00:03:51.476 --> 00:03:56.128
 The code does not look at the way. A second way to the right result is fine too.
 
-00:03:48.825 --> 00:03:53.624
+00:03:58.328 --> 00:04:03.363
 Each trial starts with a new test database. So one trial cannot change the next one.
 
-00:03:54.324 --> 00:03:58.918
+00:04:04.063 --> 00:04:08.891
 The code checks come first. They cost nothing, and they always give the same verdict.
 
-00:03:59.618 --> 00:04:03.311
+00:04:09.591 --> 00:04:13.457
 Some things code cannot see, for example: does the page really say this?
 
-00:04:04.011 --> 00:04:06.286
+00:04:14.157 --> 00:04:16.537
 For these, a second model can be the judge.
 
-00:04:06.986 --> 00:04:12.468
+00:04:17.237 --> 00:04:23.007
 But first, Kate compares this judge with her own labels. Until then, its verdict is only advice.
 
-00:04:14.668 --> 00:04:20.135
+00:04:25.207 --> 00:04:30.958
 Now the message from the start. The customer writes a long order number, and asks about a bill.
 
-00:04:20.835 --> 00:04:23.077
+00:04:31.658 --> 00:04:34.021
 Trial one passes, and trial two passes.
 
-00:04:23.777 --> 00:04:26.772
+00:04:34.721 --> 00:04:37.869
 In trial three, the reply repeats the long number.
 
-00:04:27.472 --> 00:04:32.856
+00:04:38.569 --> 00:04:44.236
 This helper must never write sixteen digits, as they can be a card number. So the check fails.
 
-00:04:33.556 --> 00:04:37.660
+00:04:44.936 --> 00:04:49.259
 Is this task a pass or a fail? It depends on the question that you ask.
 
-00:04:39.860 --> 00:04:44.636
+00:04:51.459 --> 00:04:56.468
 The first question: can the helper do it at all? One pass in three trials is enough.
 
-00:04:45.336 --> 00:04:50.140
+00:04:57.168 --> 00:05:02.208
 The second question: does it do it each time? Then all three trials must pass.
 
-00:04:50.840 --> 00:04:55.472
+00:05:02.908 --> 00:05:07.776
 In our run, the first score is ninety-one percent, and the strict one is eighty-seven.
 
-00:04:56.172 --> 00:04:58.563
+00:05:08.476 --> 00:05:10.990
 The difference is one task: the order number.
 
-00:04:59.263 --> 00:05:03.649
+00:05:11.690 --> 00:05:16.284
 A customer gets only one try. So for customers, Kate reports the strict score.
 
-00:05:05.849 --> 00:05:09.557
+00:05:18.484 --> 00:05:22.383
 How hard is it to pass three times in a row? Look at an example.
 
-00:05:10.257 --> 00:05:13.609
+00:05:23.083 --> 00:05:26.607
 Take a task that passes nine times in ten.
 
-00:05:14.309 --> 00:05:18.521
+00:05:27.307 --> 00:05:31.736
 Three passes in a row then happen only about seventy-three times in a hundred.
 
-00:05:19.221 --> 00:05:24.589
+00:05:32.436 --> 00:05:38.085
 And twenty-three tasks are a small set. So the program prints a margin: how far it can be off.
 
-00:05:25.288 --> 00:05:30.920
+00:05:38.785 --> 00:05:44.710
 Here it is about fourteen points up or down. So one point more is not yet a success.
 
-00:05:33.120 --> 00:05:38.331
+00:05:46.910 --> 00:05:52.371
 Kate reads the result from the bottom. No task that must pass has failed. This is good.
 
-00:05:39.031 --> 00:05:44.055
+00:05:53.071 --> 00:05:58.352
 Then she looks at the two tasks that failed each time. One asked for a poem: a wrong route.
 
-00:05:44.755 --> 00:05:50.038
+00:05:59.052 --> 00:06:04.598
 One asked about Bitcoin. The reply said no, but the check wants one exact sentence.
 
-00:05:50.738 --> 00:05:56.183
+00:06:05.298 --> 00:06:11.011
 Here, the check can be wrong, not the helper. So she reads the reply before she changes code.
 
-00:05:56.883 --> 00:06:01.248
+00:06:11.711 --> 00:06:16.304
 And she repairs only one cause, then she runs again. So she sees which change helped.
 
-00:06:03.448 --> 00:06:05.139
+00:06:18.504 --> 00:06:20.299
 When does Kate run her evals?
 
-00:06:05.839 --> 00:06:11.190
+00:06:20.999 --> 00:06:26.623
 On each change, only the eight tasks that must pass. Code grades them, so this is fast.
 
-00:06:11.890 --> 00:06:16.121
+00:06:27.323 --> 00:06:31.757
 Each night, all tasks with three trials, and she keeps the result to compare.
 
-00:06:16.821 --> 00:06:21.851
+00:06:32.457 --> 00:06:37.740
 Each week, a person reads some real conversations. Tests find only what you thought of.
 
-00:06:22.551 --> 00:06:24.608
+00:06:38.440 --> 00:06:40.583
 Each surprise becomes a new task.
 
-00:06:25.308 --> 00:06:30.322
+00:06:41.283 --> 00:06:46.547
 If you only try an idea for a day, you do not need all this. Read ten replies yourself.
 
-00:06:32.522 --> 00:06:34.908
+00:06:48.747 --> 00:06:51.239
 Do take your tasks from real failures.
 
-00:06:35.608 --> 00:06:39.031
+00:06:51.939 --> 00:06:55.528
 Do write down the right result, so that two people agree.
 
-00:06:39.731 --> 00:06:43.666
+00:06:56.228 --> 00:07:00.355
 Do run each task three times, and report the strict score.
 
-00:06:44.366 --> 00:06:47.261
+00:07:01.055 --> 00:07:04.097
 Do add tasks where the helper must not act.
 
-00:06:47.961 --> 00:06:50.231
+00:07:04.797 --> 00:07:07.165
 Do not grade the way. Grade the result.
 
-00:06:50.931 --> 00:06:53.159
+00:07:07.865 --> 00:07:10.199
 Do not keep the database from the last trial.
 
-00:06:53.859 --> 00:06:57.596
+00:07:10.899 --> 00:07:14.808
 And do not trust a judge model before you compare it with your own labels.
 
-00:06:59.796 --> 00:07:01.620
+00:07:17.008 --> 00:07:18.928
 Look at the whole picture one more time.
 
-00:07:02.320 --> 00:07:06.595
+00:07:19.628 --> 00:07:24.131
 Real replies show you the failures, and each failure becomes a task.
 
-00:07:07.295 --> 00:07:12.185
+00:07:24.831 --> 00:07:29.971
 Each task runs three times. Code looks at the result, and you get a score with a margin.
 
-00:07:12.885 --> 00:07:16.097
+00:07:30.671 --> 00:07:34.054
 Now run the evals of this lesson, with three trials.
 
-00:07:16.797 --> 00:07:20.395
+00:07:34.754 --> 00:07:38.541
 Find a task that passes only one or two times, and read its replies.
 
-00:07:21.095 --> 00:07:24.961
+00:07:39.241 --> 00:07:43.301
 Then repair one cause, run again, and write down both scores.
