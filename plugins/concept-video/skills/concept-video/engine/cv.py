@@ -20,6 +20,7 @@ parts*.js (drawings and layouts that only this video uses).
   review [N,N]   the same, with the captions in the picture, to send to a person
   frames     a sheet of frames of the finished video, one for each 4 seconds
   listen     the finished sound against the words: missing words, pauses, levels
+  mix        a new score or a new balance under the ready pictures and the ready voice, no new pictures: one minute
   publish    MP4 under the size limit, .vtt, poster and .json into the folder "publish" of cv.json
   poster     only the thumbnail: the end of the opening, with the name of the topic
   objects    a sheet of all 3D objects with their names -> objects.png
@@ -408,10 +409,16 @@ def render(only=None, captions=False):
         sh("ffmpeg", "-v", "error", "-y", "-i", X / f"p{i}.mp4", "-vn", "-af", f"apad,atrim=0:{v:.4f}", "-ar", "48000", "-ac", "1", X / f"a{i}.wav"); sh("ffmpeg", "-v", "error", "-y", "-i", X / f"p{i}.mp4", "-an", "-c", "copy", X / f"v{i}.mp4")
         print(f"  step {i + 1}: {v:.1f} s in {time.time() - t:.0f} s", flush=True)
     with lock("render"):
-        t0 = time.time(); score = subprocess.Popen([C["python"]["score"], str(E / "audio/score.py"), str(W / "clip/timeline.json"), str(X / "score.wav"), "cinema", "7"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        t0 = time.time()
         with ThreadPoolExecutor(int(os.environ.get("CV_JOBS", C["jobs"]))) as ex: list(ex.map(part, sorted(todo, key=lambda i: T["scenes"][i]["start"] - T["scenes"][i]["end"])))
-        log = score.communicate()[0]
-        if score.returncode: raise SystemExit("score: " + log[-800:])
+    print(f"{len(todo)} steps drawn in {time.time() - t0:.0f} s"); mix(captions)
+
+
+def mix(captions=False):
+    """The parts, the voice and the score become one file. Alone it takes a minute: for a new score, with no new pictures (cv.py DIR mix publish)."""
+    T = json.loads((W / "clip/timeline.json").read_text()); X = W / ("part-review" if captions else "part"); N = len(STEPS); out = W / f"{SLUG}{'-review' if captions else ''}.mp4"; t0 = time.time()
+    log = subprocess.run([C["python"]["score"], str(E / "audio/score.py"), str(W / "clip/timeline.json"), str(X / "score.wav"), "cinema", "7"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if log.returncode: raise SystemExit("score: " + log.stdout[-800:])
     for x in "va": (X / f"{x}.txt").write_text("".join(f"file '{x}{i}.{'mp4' if x == 'v' else 'wav'}'\n" for i in range(N)))
     sh("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", X / "v.txt", "-c", "copy", X / "v.mp4"); sh("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", X / "a.txt", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", X / "voice.wav")
     def lufs(p, af=""): return float(re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-af", af + "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr, re.M)[-1])
@@ -461,6 +468,8 @@ def publish():
         if tmp.stat().st_size < big: break
     if tmp.stat().st_size >= big: sys.exit("still over the size limit at crf 27")
     shutil.move(tmp, dst / f"{SLUG}.mp4"); shutil.copy(W / f"{SLUG}.vtt", dst / f"{SLUG}.vtt")
+    voice = W / "part/voice.wav"      # the same film without the score, for the score button of the player: only the bytes that are different (quiet.py)
+    if voice.exists(): print(sh(C["python"]["score"], E / "audio/quiet.py", "make", dst / f"{SLUG}.mp4", voice).strip())
     poster(dst)
     secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE}, indent=1, ensure_ascii=False))
     print(f"{dst / SLUG}.mp4: {clock(secs)}, {(dst / f'{SLUG}.mp4').stat().st_size / 2 ** 20:.1f} MiB ({how}), with .vtt, .jpg and .json")
@@ -503,7 +512,7 @@ if __name__ == "__main__":
         for k, v in {"pace": 191.3, "slowest": .758, "fastest": 1.011}.items(): C[k] = v if C[k] == BASE[k] else C[k]
     STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
-    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
+    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "mix": lambda: mix(), "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects, "people": nodraw}; fail = 0
     while A:
         st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review") and A and re.match(r"^(all|[\d.,]+)$", A[0]) else []
         if st not in ALL: sys.exit(f"no stage {st}\n{__doc__}")

@@ -4,7 +4,10 @@ STYLE: cinema (the one music.py uses), marimba, piano, ambient, lofi, strings.
 Every style uses the same harmony per beat (open for a question, minor for pain, warm for an analogy,
 bright when the idea gets its name, home at the moral), a low chime at each new scene, and a small
 rising answer in each "make a guess" pause. cinema adds a slow cello-like bass line and a soft flute-like melody
-over the string pad; its bass carries its 2nd and 3rd harmonics, so a laptop or phone speaker still gives it. Everything is synthesized here, so there is no licence to track."""
+over the string pad; its bass carries its 2nd and 3rd harmonics, so a laptop or phone speaker still gives it. Everything is synthesized here, so there is no licence to track.
+cinema, since 26 December 2026 (owner: "The background score sounds weird"): the chord changes each 6 to 8 seconds, also in a step of 45 seconds; a step
+without a beat gets its music from its place in the film, so a film never stays on two chords; the cello plays only the root and the fifth; and the
+melody is a short phrase that comes back a little different and then rests, with notes that fit the chord."""
 import json, sys, numpy as np
 from scipy.io import wavfile
 from scipy.signal import fftconvolve, butter, sosfilt
@@ -29,6 +32,8 @@ CH = {
     "G6/D":  (38, [59, 62, 64, 67], [74, 79, 76]),
     "D":     (38, [54, 57, 62], [78, 81, 86]),
     "Asus2": (45, [57, 59, 64], [76, 71, 81]),
+    # cinema: the same chords with no two notes a half tone apart, so nothing rubs under a quiet voice
+    "Dadd9": (38, [57, 62, 64, 66], [76, 78, 81]), "Bm7": (35, [59, 62, 66, 69], [73, 74, 78]), "Em7": (40, [59, 62, 64, 67], [71, 74, 78]),
 }
 MOOD = {
     "QUESTION":  (["Dsus2", "Gadd9"], 0.8, 0.30, False),
@@ -46,6 +51,12 @@ MOOD = {
     "MORAL":     (["Gmaj7", "Dmaj9"], 1.0, 0.35, False),
     "RECAP":     (["G6/D", "D"], 1.0, 0.30, False),
 }
+# cinema: the chords of each mood, one after the other. The steps without a beat take one of WAYS, never the same two times in a row
+CHAIN = {
+    "QUESTION": ["Dsus2", "Gadd9", "Bm7", "A7sus"], "FAMILIAR": ["Dadd9", "Gadd9", "Bm7", "Asus2"], "PAIN": ["Bm7", "Gadd9", "Em7", "F#m7"], "OBVIOUS FIX": ["Gadd9", "Asus2", "Bm7", "D"],
+    "BREAK": ["Bm7", "F#m7", "Gadd9", "Em7"], "ANALOGY": ["Dadd9", "G6/D", "Bm7", "Gadd9"], "MAP": ["Gadd9", "Dadd9", "Em7", "A7sus"], "SHRINK": ["Em7", "Asus2", "Dadd9", "Gadd9"],
+    "PREDICT": ["Em7", "Gadd9", "Bm7", "A7sus"], "NAME": ["D", "Gadd9", "Dadd9", "Asus2"], "GUARDRAIL": ["Em7", "Gadd9", "Bm7", "F#m7"], "MORAL": ["Gadd9", "A7sus", "Bm7", "Dadd9"], "RECAP": ["G6/D", "Asus2", "Gadd9", "D"]}
+WAYS = [["Dadd9", "Bm7", "Gadd9", "A7sus"], ["Gadd9", "Dadd9", "Em7", "Asus2"], ["Bm7", "Gadd9", "D", "Asus2"], ["Dadd9", "F#m7", "Gadd9", "A7sus"], ["Em7", "Gadd9", "Dadd9", "Bm7"]]
 CALM = {"PAIN", "BREAK", "GUARDRAIL"}        # beats where the lo-fi drums rest
 
 def env(n, a, r):
@@ -84,7 +95,7 @@ def strings(notes, t0, t1, lvl):
                 if k * f > 6000: break
                 s += np.sin(k * ph) / k
     s = sosfilt(butter(2, 2200, fs=SR, output="sos"), s)
-    s *= env(n, 1.8, 2.6) * lvl * 0.028 / len(notes)
+    s *= env(n, 1.8, 2.6) * lvl * 0.028 / len(notes) if STYLE != "cinema" else env(n, 1.5, 3.4) * lvl * 0.028 / len(notes)
     add(s, t0 - 0.8, rng.uniform(-0.35, 0.35))
 
 def bass(m, t0, t1, lvl):
@@ -140,21 +151,23 @@ def lead(m, t0, dur, vel, pan=0.0):
     s += 0.02 * sosfilt(butter(2, [f * 0.8, f * 3], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
     add(s * env(n, 0.09, 0.4) * vel * 0.045, t0, pan)
 
-SCALE = [62, 64, 66, 67, 69, 71, 73]                     # D major; the melody moves by step inside 62..81
-DEG = sorted({m + 12 * o for m in SCALE for o in (0, 1)} | {81})
+DEG = [62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79]          # D major; the melody stays inside these notes
+# (first beat, length) in a chord of 8 beats: a phrase that opens, and one that closes on a long note
+OPEN = [((0, 3), (3, 1), (4, 3)), ((0, 2), (2, 2), (4, 3)), ((1, 1), (2, 2), (4, 4)), ((0, 3), (3, 1), (4, 2), (6, 1.5))]
+CLOSE = [((0, 2), (2, 1), (3, 1), (4, 3.5)), ((0, 1), (1, 1), (2, 2), (4, 3.5)), ((0, 4), (4, 3.5))]
 CUR = [69]
-def melody(notes, pool, c0, c1, q, vel):
-    """One phrase over a chord: start near the last note, move by step, land on a chord tone, rest before the next."""
-    tones = sorted({(m - 62) % 12 + 62 + 12 * o for m in list(notes) + list(pool) for o in (0, 1)} & set(DEG))
-    cur = min(tones, key=lambda x: abs(x - CUR[0])); t = c0 + q * rng.choice([0.5, 1.0])
-    while t < c1 - 1.5 * q:
-        d = q * rng.choice([1, 2, 2, 3], p=[0.25, 0.4, 0.2, 0.15])
-        if not in_gap(t): lead(cur, t, min(d, c1 - t) * 0.95, vel * rng.uniform(0.85, 1.05))
-        t += d
-        i = int(np.clip(DEG.index(cur) + rng.choice([-2, -1, -1, 1, 1, 2]), 0, len(DEG) - 1))
-        if DEG[i] > 79: i -= 2
-        cur = DEG[i]
-        if t >= c1 - 2.5 * q: cur = min(tones, key=lambda x: abs(x - cur))
+def good(notes, long):
+    """The notes that sound well over a chord. A long note is a note of the chord with no other note of it a half tone away."""
+    pc = {m % 12 for m in notes}; ok = [m for m in DEG if m % 12 in pc]
+    return [m for m in ok if not any((m % 12 - q) % 12 in (1, 11) for q in pc)] or ok if long else ok
+def phrase(notes, c0, q, shape, vel):
+    """One phrase over a chord: the notes on beat 0 and 4 belong to the chord, the short ones between them go by step."""
+    aim = {b: min(good(notes, d >= 2), key=lambda m: (abs(m - CUR[0]) + 0.4 * abs(m - 70), rng.random())) for b, d in shape if b in (0, 1)}; cur = CUR[0]
+    for k, (b, d) in enumerate(shape):
+        if b in aim: cur = aim[b]
+        elif d >= 2 or b == 4: cur = min((m for m in good(notes, True) if m != cur), key=lambda m: abs(m - cur) + 0.25 * abs(m - 70), default=cur)
+        else: i = DEG.index(cur); cur = DEG[max(0, min(len(DEG) - 1, i + (1 if cur < 70 else -1)))]      # a step, back to the middle
+        if not in_gap(c0 + b * q): lead(cur, c0 + b * q, d * q * 0.96, vel * (1.0 if b in (0, 4) else 0.82))
     CUR[0] = cur
 
 # ---- the score ---------------------------------------------------------------------------------
@@ -173,17 +186,34 @@ for sc in T["scenes"]:
             GAPS.append((ln["end"], sc["lines"][i + 1]["start"] if i + 1 < len(sc["lines"]) else sc["end"]))
 in_gap = lambda t: any(a - 0.1 <= t <= b + 0.2 for a, b in GAPS)
 
+def cinema():
+    n = len(T["scenes"]); w = -1
+    for k, sc in enumerate(T["scenes"]):
+        a, b = sc["start"], sc["end"]; m = max(2, round((b - a) / 7.3)); q = (b - a) / m / 8; parts = [p.strip() for p in sc["beat"].split("+")]; parts = [p for p in parts if p in CHAIN]
+        # a story without beats: the opening asks and gets its name at the end, the last step comes home, the others take turns
+        if parts: chords = [CHAIN[parts[i * len(parts) // m]][i % 4] for i in range(m)]
+        elif k == 0: chords = (["Dsus2", "Gadd9", "Bm7", "Em7"] * m)[:m - 2] + ["A7sus", "D"]
+        elif k == n - 1: chords = (["Gadd9", "Bm7", "Em7", "A7sus"] * m)[:m - 2] + ["Asus2", "D"]
+        else: w = (w + 1 + int(rng.integers(0, 2))) % len(WAYS); chords = [WAYS[w][i % 4] for i in range(m)]
+        calm = 0.8 if any(p in CALM for p in parts) else 0.92; tune = (OPEN[int(rng.integers(len(OPEN)))], CLOSE[int(rng.integers(len(CLOSE)))])
+        for i, name in enumerate(chords):
+            bn, notes, _ = CH[name]; c0 = a + i * 8 * q; strings(notes, c0, c0 + 8 * q, calm * 1.05)
+            richbass(bn, c0, 4 * q, 0.62); richbass(bn, c0 + 4 * q, 2 * q, 0.52); richbass(bn + 7, c0 + 6 * q, 2 * q, 0.48)
+            if i % 4 in (0, 1): phrase(notes, c0, q, tune[i % 4], 0.56)      # two chords with a phrase and its answer, then two chords of rest
+            elif i % 4 == 3 and i < m - 1: phrase(notes, c0, q, ((4, 3.5),), 0.42)      # one quiet note leads back
+
+
 BEAT = 60 / 76                                    # lo-fi tempo
-for sc, beat, a, b in segments():
+if STYLE == "cinema": cinema()
+for sc, beat, a, b in segments() if STYLE != "cinema" else ():
     prog, lvl, rate, pulse = MOOD[beat]
     cut = np.linspace(a, b, len(prog) + 1)
     for name, c0, c1 in zip(prog, cut[:-1], cut[1:]):
         bn, notes, pool = CH[name]
         if STYLE == "strings": strings(notes, c0, c1, lvl)
-        elif STYLE == "cinema": strings(notes, c0, c1, lvl * 0.8)
         elif STYLE == "ambient": pad(notes, c0, c1, lvl * 1.25)
         else: pad(notes, c0, c1, lvl * (0.55 if STYLE in ("marimba", "lofi") else 1.0))
-        if STYLE != "cinema": bass(bn, c0, c1, lvl)
+        bass(bn, c0, c1, lvl)
         if STYLE == "piano":
             t = c0 + rng.uniform(0.4, 1.2)
             while t < c1 - 0.8:
@@ -206,13 +236,6 @@ for sc, beat, a, b in segments():
                 if not in_gap(t):
                     marimba(arp[k % len(arp)] + 12, t, (0.55 if k % 4 == 0 else 0.38) * rng.uniform(0.9, 1.1), (-0.4, 0.4)[k % 2])
                 t += step; k += 1
-        elif STYLE == "cinema":
-            Q = 60 / 66; tb = c0                                      # the cello: the root, then a step toward the next chord
-            while tb < c1 - 0.5:
-                d = min(4 * Q, c1 - tb); richbass(bn, tb, d, 0.85)
-                if d > 3 * Q: richbass(bn + (7 if rng.random() < 0.5 else 5), tb + 2.5 * Q, 1.4 * Q, 0.5)
-                tb += 4 * Q
-            melody(notes, pool, c0, c1, Q, 0.75)
         elif STYLE == "lofi":
             t = c0; bar = 0
             while t < c1 - 0.5:
@@ -241,6 +264,8 @@ wl = fftconvolve(L, irL)[:N]; wr = fftconvolve(R, irR)[:N]
 out = np.stack([0.72 * L + wet * wl, 0.72 * R + wet * wr], 1)
 out = sosfilt(butter(2, [38 if STYLE == "cinema" else 55, 7000], btype="band", fs=SR, output="sos"), out, axis=0)
 fade = int(3.0 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+if STYLE == "cinema":      # an even loudness: the level over 3 s stays near its middle value, so no note jumps out under the voice
+    p = np.sqrt(fftconvolve((out ** 2).mean(1), np.hanning(3 * SR) / np.hanning(3 * SR).sum(), "same").clip(1e-12)); mid = np.median(p); out *= ((mid / np.maximum(p, mid * 0.35)) ** 0.6)[:, None]
 out /= np.abs(out).max() * 1.12
 wavfile.write(OUT, SR, out.astype(np.float32))
 print(OUT, STYLE, round(DUR, 1), "s")
