@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The page that does not exist |  | 42 s |
-| 2 | An issue for Victor |  | 28 s |
+| 1 | The page that does not exist |  | 41 s |
+| 2 | An issue for Victor |  | 27 s |
 | 3 | A list of travel costs |  | 26 s |
 | 4 | A real number, a wrong line |  | 21 s |
-| 5 | Each part has its place |  | 27 s |
-| 6 | A name for each chunk |  | 29 s |
-| 7 | One example in the rules |  | 31 s |
-| 8 | Refuse before the model |  | 36 s |
-| 9 | The full job: check each id |  | 33 s |
-| 10 | The full job: read the log |  | 26 s |
-| 11 | A sentence with no id |  | 30 s |
-| 12 | Ask for the exact words |  | 31 s |
-| 13 | Real words, wrong sentence |  | 27 s |
-| 14 | The customer opens the source |  | 32 s |
-| 15 | When you need it |  | 25 s |
-| 16 | Dos and don'ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 30 s |
+| 5 | Each part has its place |  | 26 s |
+| 6 | A name for each chunk |  | 28 s |
+| 7 | One example in the rules |  | 30 s |
+| 8 | Refuse before the model |  | 35 s |
+| 9 | The full job: check each id |  | 32 s |
+| 10 | The full job: read the log |  | 25 s |
+| 11 | A sentence with no id |  | 29 s |
+| 12 | Ask for the exact words |  | 30 s |
+| 13 | Real words, wrong sentence |  | 26 s |
+| 14 | The customer opens the source |  | 31 s |
+| 15 | When you need it |  | 24 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 8:28.
+Total: about 8:11.
 
 ### 1. The page that does not exist
 

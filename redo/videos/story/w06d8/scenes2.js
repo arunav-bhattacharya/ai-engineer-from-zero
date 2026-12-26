@@ -27,6 +27,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 1088;
     s += k.duo(X, 112, 340, 'langchain-anthropic', 'It needs a version below 2', { on: 2, now: ['2@langchain'], wait: 0 }, CLAY, 0, { on: 2, wait: '@below' }) + k.duo(844, 112, 340, 'Her code: llm.py', 'It needs 2.3 or newer', { on: 3, now: ['3@code'], wait: 0 }, '#8DA3C4', 0, { on: 3, wait: '@newer' }) + w.block(470, 112, 340, 94, 'The Claude library', SAND[0], SAND[1], { on: 1, now: ['1@libraries', '2@library'], wait: '@libraries' });
+    s += w.txt(640, 258, 'The framework and your code: two versions?', { on: 1, off: 2, wait: '@they' }, { a: 'middle' });
     s += w.term(X, 230, W, 132, 'Terminal', { on: 2, now: ['3@install'], wait: '@needs' }) + w.cmd(X + 14, 303, W - 28, '$ uv add langchain-anthropic==1.7.6', { on: 2, wait: '@needs' }) + w.cmd(X + 14, 341, W - 28, no('your project\'s requirements are unsatisfiable'), { on: 3, now: ['3@stops'], wait: '@fits' }, 1);
     s += k.duo(X, 386, 532, 'One project for each framework', 'envs/langchain and envs/llamaindex', { on: 4, now: ['4@project'], wait: '@gives' }, '#7FA487', 0, { on: 4, wait: '@own' }) + k.duo(652, 386, 532, 'Exact versions', 'They are in the file uv.lock', { on: 4, now: ['4@exact'], wait: '@exact' }, '#7FA487');
     s += part('<rect class="sheet" x="' + X + '" y="504" width="' + W + '" height="128" rx="12"/>', KP({ on: 5, wait: 0 }));

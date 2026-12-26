@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Better pieces, worse bot |  | 39 s |
-| 2 | A pull request with six pieces |  | 32 s |
-| 3 | Three changes in one cake |  | 19 s |
-| 4 | One change for each cake |  | 21 s |
-| 5 | The bot is the cake |  | 25 s |
-| 6 | One question goes in |  | 35 s |
-| 7 | One gate before, one gate after |  | 33 s |
-| 8 | Two numbers for a search |  | 36 s |
-| 9 | The full job: both bots, ten questions |  | 33 s |
-| 10 | The full job: one piece at a time |  | 35 s |
-| 11 | Is the new search bad? |  | 34 s |
-| 12 | The full job: numbers in the pull request |  | 27 s |
-| 13 | A wrong answer: read the log |  | 33 s |
-| 14 | How much do you test? |  | 29 s |
-| 15 | Dos and don’ts |  | 30 s |
-| 16 | The whole picture, and your turn |  | 32 s |
+| 1 | Better pieces, worse bot |  | 38 s |
+| 2 | A pull request with six pieces |  | 31 s |
+| 3 | Three changes in one cake |  | 18 s |
+| 4 | One change for each cake |  | 20 s |
+| 5 | The bot is the cake |  | 24 s |
+| 6 | One question goes in |  | 34 s |
+| 7 | One gate before, one gate after |  | 32 s |
+| 8 | Two numbers for a search |  | 35 s |
+| 9 | The full job: both bots, ten questions |  | 32 s |
+| 10 | The full job: one piece at a time |  | 34 s |
+| 11 | Is the new search bad? |  | 33 s |
+| 12 | The full job: numbers in the pull request |  | 26 s |
+| 13 | A wrong answer: read the log |  | 32 s |
+| 14 | How much do you test? |  | 28 s |
+| 15 | Dos and don’ts |  | 29 s |
+| 16 | The whole picture, and your turn |  | 31 s |
 
-Total: about 8:12.
+Total: about 7:56.
 
 ### 1. Better pieces, worse bot
 

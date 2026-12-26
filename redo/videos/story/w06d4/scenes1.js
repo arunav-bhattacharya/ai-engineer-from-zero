@@ -8,8 +8,8 @@
   // step 2: the issue, and the call with no help page
   S[2] = function () {
     var s = '', X = 96, W = 640;
-    s += w.issue(X, 106, W, 216, 'The bot names a page that we do not have', 61, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'bill-app / help-bot', by: 'support' }) + w.comment(X + 16, 232, W - 32, 'support', [['Source: “Refunds & Credits”', 'not found', { on: 2, now: ['2@page'], wait: '@page' }, '#8E4636']], { on: 2, wait: '@issue' });
-    s += w.phone(X, 106, 300, { on: 1, off: 2, wait: 0, now: ['1@bot'] }, { h: 330, name: 'Help bot' }) + w.chat(X, 106, 300, [{ me: 1, t: 'Can I get my late fee back?', o: { on: 1, off: 2, wait: 500 } }, { t: 'Yes. Source: “Refunds & Credits”', o: { on: 1, off: 2, wait: '@help' } }]);
+    s += w.issue(X, 106, W, 216, 'The bot names a page that we do not have', 61, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'bill-app / help-bot', by: 'support' }) + w.comment(X + 16, 232, W - 32, 'support', [['Source: “Refunds and Credits”', 'not found', { on: 2, now: ['2@page'], wait: '@page' }, '#8E4636']], { on: 2, wait: '@issue' });
+    s += w.phone(X, 106, 300, { on: 1, off: 2, wait: 0, now: ['1@bot'] }, { h: 330, name: 'Help bot' }) + w.chat(X, 106, 300, [{ me: 1, t: 'Can I get my late fee back?', o: { on: 1, off: 2, wait: 500 } }, { t: 'No. Source: “Refunds and Credits”', o: { on: 1, off: 2, wait: '@help' } }]);
     s += w.win(X, 346, W, 250, 'The call to the model', 'code', { on: 3, now: ['3@call'], wait: '@opens' }) + [['Question', '“Can I get my late fee back?”', 3, '@question', B], ['Help pages', 'none', 4, '@no', BD]].map(function (q, i) { return part('<rect class="hl" x="' + (X + 12) + '" y="' + (424 + i * 72) + '" width="' + (W - 24) + '" height="56" rx="10"/>' + text(X + 32, 460 + i * 72, q[0], { c: 'k' }) + text(X + 200, 460 + i * 72, q[1], q[4]), KP({ on: q[2], now: [q[2] + q[3]], wait: i ? '@call' : q[3] })); }).join('');
     s += w.who('Victor', 976, 330, 2.2, { on: 0, now: [1, '3@victor', '5@he'] }) + w.card(780, 420, 404, ['He needs two things', '1. Real text in the call', '2. A check for a false source'], { on: 5, now: ['5@real', '5@check'], wait: '@needs' });
     s += part(label(976, 580, 'It wrote from its memory'), { on: 4, now: ['4@memory'], wait: '@memory' });
@@ -26,7 +26,7 @@
     var s = LIST({ row: 1, num: 3, list: ['1@list'], now: { 2: ['2@hotel'] }, nnow: { 3: ['5@seven'] } }), y = 300;
     s += t.envB(700, y + 60, 484, 200, { on: 3, wait: '@receipt' }) + SL.map(function (q, i) { return t.slip(q[0], y - 24, q[1], q[2], q[3], { on: 3, now: [], wait: L(3, '@number', 0) + i * 200 }); }).join('') + t.envF(700, y + 60, 484, 200, { on: 3, wait: '@receipt' }, 'Your envelope');
     s += t.man(640, 566, 1.5, { on: 4, now: ['4@colleague'], wait: '@colleague' }, {}, 'Finance team');
-    s += [0, 1, 2].map(function (i) { return w.ok(516, cost(i) - 8, { on: 4, wait: L(4, '@each', 0) + i * 260 }); }).join('') + w.no(516, cost(3) - 8, { on: 5, wait: '@not' }) + tagL(96, 486, 'Number 7: no receipt, no money', { on: 5, now: ['5@money'], wait: '@money' }) + w.note(96, 620, 'Example list', { on: 1, wait: '@line' });
+    s += [0, 1, 2].map(function (i) { return w.ok(516, cost(i) - 8, { on: 4, wait: L(4, '@each', 0) + i * 260 }); }).join('') + w.no(516, cost(3) - 8, { on: 5, wait: '@not' }) + tagL(96, 486, 'Number 7: no receipt, no money', { on: 5, now: ['5@money'], wait: '@money' }) + w.txt(392, cost(2), 'No receipt', { on: 2, off: 3, wait: '@nothing' }, BD) + w.note(96, 620, 'Example list', { on: 1, wait: '@line' });
     return { s: s };
   };
 
@@ -73,7 +73,7 @@
 
   // step 8: four weak chunks stand before the first gate, and the model does not run
   S[8] = function () {
-    var s = '', tr = {}, at = function (i) { return { x: 470 + i * 118, y: 236, z: 0, rx: -10, ry: -10 }; }, W1 = { x: 972, y: 220, z: 20, rx: -10, ry: -22 }, BACK = function (i) { return A(at(i), { x: 440 + i * 112, y: 244, rz: [-3, 2, -2, 4][i] }); };
+    var s = '', tr = {}, at = function (i) { return { x: 470 + i * 118, y: 236, z: 0, rx: -10, ry: -10 }; }, W1 = { x: 972, y: 220, z: 20, rx: -10, ry: -22 }, BACK = function (i) { return A(at(i), { x: 440 + i * 112, y: 244 }); };
     s += w.phone(96, 106, 250, { on: 0, now: ['2@customer'] }, { name: 'Help bot' }) + w.chat(96, 106, 250, [{ me: 1, t: ['Which train goes to', 'the concert hall?'], o: { on: 2, now: ['2@train'], wait: '@which' } }, { t: 'I do not know.', o: { on: 5, now: ['5@know'], wait: '@know' } }]);
     s += v.scene(v.shade('g8s', 520, 44, .14) + [0, 1, 2, 3].map(function (i) { return v.solid('g8c' + i, 'Bills', 104, 118, 'sand', { d: 44, fs: 24, r: 15, sub: i ? '' : '0.45' }) + v.solid('g8x' + i, 'Bills', 104, 118, 'slate', { d: 44, fs: 24, r: 15, sub: i ? '' : '0.45' }); }).join('') + D.blk('g8w', 20, 216, 110, v.BLOCK.blue, '', 10), { on: 0 }, 'g8', [2600, '52% 36%']);
     s += w.net(1096, 220, .9, 'm8', { on: 0, now: ['1@model'] }, 'AI model') + part(label(646, 136, '4 chunks about bills'), { on: 3, now: ['3@four'], wait: '@four' }) + part(label(930, 392, 'Limit: 0.5'), { on: 5, now: ['5@limit'], wait: '@limit' }) + w.txt(470, 344, 'Best score: 0.45', { on: 4, wait: '@best' }, { a: 'middle', s: w.bold });

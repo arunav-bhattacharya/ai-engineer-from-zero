@@ -22,6 +22,7 @@
       [['Wooden ladder', { on: 0, now: ['1@offers', '4@ladder'] }, B, 360], ['[0.9, 0.1, 0.0]', { on: 3, now: ['4@numbers'], wait: '@three+250' }, {}, 220], ['0.031', { on: 4, now: ['4@small'], wait: '@small' }, t.G, 90]],
       [['Apple press', { on: 0, now: ['1@offers', '5@press'] }, B, 360], ['[0.1, 0.9, 0.1]', { on: 3, now: ['5@numbers'], wait: '@three+500' }, {}, 220], ['0.550', { on: 5, now: ['5@large'], wait: '@large' }, t.BAD, 90]]], { on: 0 });
     s += part('<rect class="bar" x="' + (X + 912) + '" y="247" width="8" height="24" rx="4"/>', KP({ on: 4, wait: '@small' })) + part('<rect class="bar" x="' + (X + 912) + '" y="313" width="138" height="24" rx="4"/>', KP({ on: 5, wait: '@large' }));
+    s += [193, 259, 325].map(function (y, i) { return part(text(CC[1], y + 8, '[ …, …, … ]'), KP({ on: 2, off: '3@three', wait: L(2, '@list', 0) + i * 200 })); }).join('') + t.duo(X, 384, 470, 'A model', 'Text in, a list of numbers out', { on: 2, off: 6, now: ['2@model'], wait: '@model' }, NAVY, 0, { on: 2, off: 6, wait: '@list' });
     s += t.ide(X, 384, 640, 224, 'search.sql', { on: 6, now: ['6@query'], wait: 0 });
     [[C.k('SELECT') + ' id ' + C.k('FROM') + ' offers', '@query', []], [C.k('ORDER BY') + ' embedding &lt;=&gt; question', '@sorts', ['6@sorts', '7@sort']], [C.k('LIMIT') + ' ' + C.n('10'), '@ten', ['6@ten']]].forEach(function (l, i) { s += t.src(X + 12, 468 + i * 44, 616, i + 1, l[0], { on: 6, now: l[2], wait: l[1] }); });
     s += t.duo(760, 384, 424, 'To sort all rows', 'It must read all rows', { on: 7, now: ['7@read'], wait: 0 }, NAVY, 0, { on: 7, wait: '@read' }) + t.duo(760, 502, 424, 'Exact search', 'Slow, and it never misses', { on: 8, now: ['8@exact'], wait: '@exact' }, '#7FA487', 0, { on: 8, wait: '@slow' });
@@ -31,25 +32,33 @@
 
   // step 4: four calls from person to person, each one closer to the press
   S[4] = function () {
-    var s = h.press({ on: 0, now: ['2@press', '6@closer'] }) + h.yard({ on: 4, wait: 0 }) + h.tractor({ on: 4, wait: '@woman' }) + h.winep({ on: 5, wait: '@wine' }), WHO = { peter: PETER, dealer: h.DEALER, woman: h.WOMAN, wine: h.WINE, apple: h.APPLE };
-    [['peter', 0, 0, ['1@peter', '3@he']], ['dealer', 4, 0, ['4@dealer']], ['woman', 4, '@woman', ['4@woman']], ['wine', 5, '@man', ['5@man']], ['apple', 5, '@man#2', ['5@apple']]].forEach(function (q) { var o = { on: q[1], now: q[3], wait: q[2] }; s += h.who(q[0], WHO[q[0]], o) + h.name(q[0], o); });
+    var s = h.barn({ on: 0, off: 4 }) + h.bpress({ on: 0, off: 4, now: ['2@press'] }) + h.bpeter(PETER, { on: 0, off: '3@phone', now: ['1@peter'] }) + h.bpeter(PETER, { on: 3, off: 4, now: ['3@he'], wait: '@phone' }, 'phone') + part(label(716, 616, 'Peter'), { on: 0, off: 4, now: ['1@peter', '3@he'] }) + part(label(0, 150, 'It does not turn', [h.bat(60, 8, 84)[0], h.bat(60, 8, 84)[1]], { right: 1184, from: [1100, 170] }), { on: 2, off: 4, now: ['2@turn'], wait: '@turn' });
+    s += h.press({ on: 4, now: ['6@closer'] }) + h.yard({ on: 4, wait: 0 }) + h.tractor({ on: 4, wait: '@woman' }) + h.winep({ on: 5, wait: '@wine' }), WHO = { peter: PETER, dealer: h.DEALER, woman: h.WOMAN, wine: h.WINE, apple: h.APPLE };
+    [['peter', 4, 0, ['4@he']], ['dealer', 4, 0, ['4@dealer']], ['woman', 4, '@woman', ['4@woman']], ['wine', 5, '@man', ['5@man']], ['apple', 5, '@man#2', ['5@apple']]].forEach(function (q) { var o = { on: q[1], now: q[3], wait: q[2] }; s += h.who(q[0], WHO[q[0]], o) + h.name(q[0], o); });
     s += t.duo(96, 108, 470, 'Phone every workshop', 'The best person, but it takes months', { on: 3, off: '4@dealer', now: ['3@every'], wait: '@phone' }, RED, 0, { on: 3, off: '4@dealer', wait: '@best' }) + t.duo(96, 108, 470, 'Ask somebody who knows people', 'Each call brings him closer', { on: 4, now: ['4@asks', '6@call'], wait: '@dealer' }, '#7FA487', 0, { on: 4, wait: '@names' });
     s += h.call('peter', 'dealer', 1, { on: 4, wait: '@asks' }) + h.call('dealer', 'woman', 2, { on: 4, wait: '@names' }) + h.call('woman', 'wine', 3, { on: 5, wait: '@names' }) + h.call('wine', 'apple', 4, { on: 5, wait: '@names#2' });
-    s += part(label(0, 150, 'It does not turn', null, { right: 1184 }), { on: 2, now: ['2@turn'], wait: '@turn' });
+    s += part(label(0, 150, 'It does not turn', null, { right: 1184 }), { on: 4 });
     return { s: s };
   };
 
   // step 5: the parts of the story get their place in the database
   S[5] = function () {
-    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 84, CC = [X + 110, X + 430, X + 700], y = function (i) { return Y + HD + 2 + i * H + H / 2; }, fig = function (i, look, o) { return part(k.ink.portrait(X + 60, y(i) + 32, .74, look.who, 1, {}), KP(o)); };
-    s += t.grid(X, Y, W, HD, H, CC, [['In his story', { on: 0 }], ['In the database', { on: 4, wait: '@database' }], ['What it does', { on: 4, wait: '@database+200' }]], [
-      [['A person', { on: 1, wait: 0, now: ['4@person'] }], ['One offer', { on: 4, now: ['4@offer'], wait: '@offer' }, B, 230], ['Knows only a few others', { on: 5, wait: '@few' }]],
-      [['A call', { on: 1, wait: '@calls', now: ['1@calls'] }], ['One step of the search', { on: 4, now: ['4@search'], wait: '@search' }, B, 262], ['Goes to a closer offer', { on: 4, wait: '@question' }]],
+    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 68, CC = [X + 110, X + 430, X + 700], y = function (i) { return Y + HD + 2 + i * H + H / 2; }, fig = function (i, look, o) { return part(k.ink.portrait(X + 60, y(i) + 26, .6, look.who, 1, {}), KP(o)); };
+    s += t.grid(X, Y, W, HD, H, CC, [['In his story', { on: 4 }], ['In the database', { on: 4, wait: '@database' }], ['What it does', { on: 4, wait: '@database+200' }]], [
+      [['A person', { on: 4, wait: 0, now: ['4@person'] }], ['One offer', { on: 4, now: ['4@offer'], wait: '@offer' }, B, 230], ['Knows only a few others', { on: 5, wait: '@few' }]],
+      [['A call', { on: 4, wait: 0 }], ['One step of the search', { on: 4, now: ['4@search'], wait: '@search' }, B, 262], ['Goes to a closer offer', { on: 4, wait: '@search+500' }]],
+      [['The press', { on: 4, now: ['4@press'], wait: '@press' }], ['The question', { on: 4, now: ['4@question'], wait: '@question' }, B, 230], ['What the search must reach', { on: 4, wait: '@press' }]],
       [['The address book', { on: 5, wait: '@address' }], ['The index', { on: 5, now: ['5@index'], wait: '@index' }, B, 230], ['Stores who is close to whom', { on: 5, wait: '@stores' }]],
-      [['The old man', { on: 2, now: ['2@old', '3@nobody'], wait: '@old' }], ['The row that is missed', { on: 6, now: ['6@risk'], wait: '@risk' }, B, 262], ['Nobody names it, no error', { on: 6, wait: '@best' }, t.BAD]]], { on: 0 });
-    s += fig(0, h.WINE, { on: 1, wait: 0 }) + part(k.draw('DeskPhone', X + 60, y(1) + 18, .4), KP({ on: 1, wait: '@calls' })) + part(k.draw('PhoneBook', X + 60, y(2) + 22, .62), KP({ on: 5, wait: '@address' })) + fig(3, h.OLD, { on: 2, wait: '@old' });
+      [['The old man', { on: 4, wait: 0 }], ['The row that is missed', { on: 6, now: ['6@risk'], wait: '@risk' }, B, 262], ['Nobody names it, no error', { on: 6, wait: '@best' }, t.BAD]]], { on: 4 });
+    s += fig(0, h.WINE, { on: 4, wait: 0 }) + part(k.draw('DeskPhone', X + 60, y(1) + 16, .34), KP({ on: 4, wait: 0 })) + part(k.draw('ApplePress', X + 58, y(2) + 20, .52), KP({ on: 4, wait: '@press' })) + part(k.draw('PhoneBook', X + 60, y(3) + 18, .56), KP({ on: 5, wait: '@address' })) + fig(4, h.OLD, { on: 4, wait: 0 });
+    // sentences 2 and 3: he meets the old man; the four of the chain stand apart, and none of them knew him
+    var man = function (look, x, z, o, f) { return k.solid(k.draw('Figure', x, 436, z, Object.assign({}, look, f)), o, k.halo(x, 436, 30 * z, 14 * z)); };
+    s += man(PETER, 800, 2.1, { on: 2, off: 4, now: ['2@he'], wait: 0 }) + part(label(800, 482, 'Peter'), { on: 2, off: 4, now: ['2@he'], wait: 0 }) + man(h.OLD, 1000, 2.1, { on: 2, off: 4, now: ['2@old', '3@man'], wait: '@meets' }, { flip: 1 }) + part(label(1000, 482, 'The old man'), { on: 2, off: 4, now: ['2@old', '3@man'], wait: '@old' });
+    s += [h.DEALER, h.WOMAN, h.WINE, h.APPLE].map(function (q, i) { return man(q, 150 + i * 116, 1.5, { on: 3, off: 4, now: ['3@others', '3@chain'], wait: L(3, '@all', 0) + i * 90 }); }).join('') + part(label(324, 482, 'The chain of calls'), { on: 3, off: 4, now: ['3@chain'], wait: '@others' });
     s += t.duo(X, 522, 532, 'The old man', 'He built such presses for 30 years', { on: 2, now: ['2@thirty'], wait: '@old' }, '#8DA3C4', 0, { on: 2, wait: '@thirty' }) + t.duo(652, 522, 532, 'Nobody in the chain knew him', 'So Peter did not find him', { on: 3, now: ['3@nobody'], wait: '@nobody' }, RED, 0, { on: 3, wait: '@knew' });
-    return { s: s, dy: 2 };
+    // sentence 1: the end of the story, the press turns again and gives juice
+    s = h.barn({ on: 0, off: 2 }) + h.bpress({ on: 0, off: '1@turns' }) + h.bpress({ on: 1, off: 2, now: ['1@turns'], wait: '@turns' }, { wheel: 'wheel5', juice: .8 }) + h.bpeter(PETER, { on: 0, off: 2 }) + part(label(716, 616, 'Peter'), { on: 0, off: 2 }) + part(label(0, 150, 'It turns again', [h.bat(60, 8, 84)[0], h.bat(60, 8, 84)[1]], { right: 1184, from: [1100, 170] }), { on: 1, off: 2, now: ['1@turns'], wait: '@turns' }) + s;
+    return { s: s, dy: 2, go: { 1: function (mv) { if (mv) k.el('wheel5').animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 3000, fill: 'forwards' }); } } };
   };
 
   // the board of the index: offers as blocks, and links between offers that are close. The question is the violet block. Nodes: [x, y, name, width]
@@ -98,6 +107,7 @@
     }; })(n);
     s += t.duo(R, 108, W, 'Top layer: a few offers', 'Long links: from chairs to tools', { on: 2, now: ['2@top', '3@step'], wait: '@top' }, '#8DA3C4', 0, { on: 3, wait: '@chairs' }) + t.duo(R, 262, W, 'Middle layer: more offers', 'Shorter: from tools to ladders', { on: 4, now: ['4@down'], wait: '@down' }, '#8DA3C4', 0, { on: 4, wait: '@tools' });
     s += t.duo(R, 416, W, 'Bottom layer: all offers', 'Short links: the closest ladder', { on: 5, now: ['5@bottom'], wait: '@bottom' }, '#8DA3C4', 0, { on: 5, wait: '@finds' }) + t.duo(R, 526, W, 'HNSW', 'hierarchical navigable small world', { on: 6, now: ['6@name'], wait: '@name' }, '#7FA487', 0, { on: 7, wait: '@full' });
+    s += t.duo(R, 416, W, 'Only small steps', 'Too slow with many offers', { on: 1, off: 2, now: ['1@small'], wait: '@small' }, RED, 0, { on: 1, off: 2, wait: '@take' });
     return { s: s, go: go, dy: 2 };
   };
 

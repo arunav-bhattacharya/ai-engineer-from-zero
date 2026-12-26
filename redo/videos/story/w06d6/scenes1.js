@@ -24,6 +24,7 @@
     var s = '', R = { x: 350, y: 378, f: 1.42 }, X = 740, W = 444, a = z.at(R, -72, 10), h = z.at(R, -18, 4), t = z.at(R, 44, -26), c = [t[0], t[1] - 28 * R.f];
     s += part(k.under(R.x, R.y, 104, 66, R.f) + draw('HomeKitchen', R.x, R.y, R.f), KP({ on: 0 })) + part(k.halo(a[0], a[1], 46, 24) + draw('CakeOven', a[0], a[1], R.f), KP({ on: 0, now: ['2@heat'] })) + z.person('Olivia', h[0], h[1], R.f, { on: 0, now: ['1@olivia', '2@she', '4@she'] }, {}, 0) + part(draw('ShopTable', t[0], t[1], R.f), KP({ on: 0 }));
     s += part(draw('HomeCake', c[0], c[1], R.f), KP({ on: 0, off: '3@flat' })) + part(k.halo(c[0], c[1], 40, 18) + draw('HomeCake', c[0], c[1], R.f, { flat: 1 }), KP({ on: 3, now: ['3@flat'], wait: '@flat' })) + z.tag('Flat and dry', c[0] + 30, 590, { on: 3, now: ['3@flat'], wait: '@flat' });
+    s += part(label(236, 590, 'Olivia', [h[0], h[1] + 6], { from: [250, 572] }), { on: 0, now: ['1@olivia', '2@she', '4@she'] }) + part(k.halo(c[0] + 66, c[1] + 34, 24, 12) + draw('FlourBag', c[0] + 66, c[1] + 38, 1.7), KP({ on: 2, now: ['2@flour'], wait: '@flour' }));
     s += z.paper(X, 116, W, 254, 'New recipe', RED, { on: 1, wait: '@kitchen', now: ['2@better'] }) + [['Flour', 'new', '@flour'], ['Sugar', 'less', '@sugar'], ['Heat', 'more', '@heat']].map(function (q, i) { return z.row(X, 218 + i * 52, W, q[0], q[1], { on: 2, now: ['2' + q[2]], wait: q[2] }) + part(text(X + W / 2 + 10, 218 + i * 52, '?', B), KP({ on: 4, wait: L(4, '@which') + i * 180 })); }).join('');
     s += z.ltag('Three changes on one day', X, 414, { on: 4, now: ['4@three'], wait: '@three' }) + w.card(X, 470, W, ['Flat and dry', 'Which change was it?'], { on: 4, now: ['4@change'], wait: '@which' }, RED);
     return { s: s };
@@ -31,12 +32,13 @@
 
   S[4] = function () {
     var s = '', X = 640, W = 544, cx = 330, cy = 470, q = [[-170, -40], [-66, -86], [70, -86], [172, -40]], t = [cx, cy - 30 * 2.1];
-    s += [0, 1, 2, 3].map(function (i) { return part(k.halo(cx + q[i][0], cy + q[i][1], 44, 21) + draw('Figure', cx + q[i][0], cy + q[i][1], 1.55, Object.assign({ flip: i > 1 ? 1 : 0 }, FR[i])), KP({ on: 2, now: ['2@friends'], wait: L(2, '@same') + i * 160 })); }).join('');
-    s += k.solid(draw('KitchenTable', cx, cy, 2.1), { on: 0 }) + part(k.halo(t[0], t[1], 56, 24) + draw('HomeCake', t[0], t[1], 2), KP({ on: 0, now: ['1@cake'] })) + z.tag('The same four friends', cx, 612, { on: 2, now: ['2@friends'], wait: '@friends' });
+    s += [0, 1, 2, 3].map(function (i) { var x = cx + q[i][0], y = cy + q[i][1], side = i > 1 ? -1 : 1, fig = function (o) { return k.halo(x, y, 44, 21) + draw('Figure', x, y, 1.55, Object.assign({ flip: i > 1 ? 1 : 0 }, o, FR[i])); };
+      return part(fig({}), KP({ on: 2, off: '2@ate', now: ['2@friends'], wait: L(2, '@same') + i * 160 })) + part(fig({ pose: 'type' }) + draw('CakePiece', x + side * 17 * 1.55, y - 56 * 1.55, 1.75), KP({ on: 2, now: ['2@each'], wait: '@ate' })); }).join('');
+    s += k.solid(draw('KitchenTable', cx, cy, 2.1), { on: 0 }) + part(k.halo(t[0], t[1], 56, 24) + draw('HomeCake', t[0], t[1], 2), KP({ on: 0, off: '2@ate', now: ['1@cake'] })) + part(draw('CutCake', t[0], t[1], 2), KP({ on: 2, off: '4@came', wait: '@ate' })) + part(draw('HomeCake', t[0], t[1], 2), KP({ on: 4, off: '4@points', wait: '@came' })) + part(draw('CutCake', t[0], t[1], 2), KP({ on: 4, wait: '@points' })) + z.tag('The same four friends', cx, 612, { on: 2, now: ['2@friends'], wait: '@friends' });
     s += z.sheet(X, 130, W, 326, { on: 0 }) + z.txt(X + 24, 172, 'One change', { on: 0 }, B) + z.txt(X + 270, 172, 'Points', { on: 0 }, B) + part('<path class="rule" d="M' + X + ',194 H' + (X + W) + '"/>', KP({ on: 0 }));
     var row = function (i, a, p, c, o, op, tag, ot, f) { var y = 244 + i * 84; return part('<rect class="hl" x="' + (X + 10) + '" y="' + (y - 38) + '" width="' + (W - 20) + '" height="60" rx="8"/>' + text(X + 24, y, a), KP(o)) + z.bar(X + 270, y - 24, p * 13, 34, c, String(p), op) + (tag ? z.txt(X + 424, y, tag, ot, { s: f }) : ''); };
-    s += row(0, 'none: old recipe', 6, '#A9B5CD', { on: 0 }, { on: 2, wait: '@points' }) + row(1, 'new flour', 8, '#93AB90', { on: 1, now: ['1@flour', '3@points'], wait: '@new' }, { on: 3, wait: '@points' }, 'stays', { on: 3, wait: '@stayed' }, OK) + row(2, 'less sugar', 5, RED, { on: 4, now: ['4@sugar'], wait: '@sugar' }, { on: 4, wait: '@points' }, 'goes out', { on: 4, wait: '@dropped' }, NO);
-    s += z.note(X, 490, 'Example points, 10 is the best', { on: 2, wait: '@points' }) + z.ltag('One change, one effect', X, 540, { on: 4, now: ['4@dropped'], wait: '@dropped' });
+    s += row(0, 'none: old recipe', 6, '#A9B5CD', { on: 0, now: ['1@old'] }, { on: 1, wait: '@old' }) + row(1, 'new flour', 8, '#93AB90', { on: 1, now: ['1@flour', '2@points', '3@points'], wait: '@new' }, { on: 2, wait: '@points' }, 'stays', { on: 3, wait: '@stayed' }, OK) + row(2, 'less sugar', 5, RED, { on: 4, now: ['4@sugar'], wait: '@sugar' }, { on: 4, wait: '@points' }, 'goes out', { on: 4, wait: '@dropped' }, NO);
+    s += z.note(X, 490, 'Example points, 10 is the best', { on: 1, wait: '@old' }) + z.ltag('One change, one effect', X, 540, { on: 4, now: ['4@dropped'], wait: '@dropped' });
     return { s: s };
   };
 
@@ -60,9 +62,9 @@
     h += v.card('q6', '?', { kind: 'me', fs: 34, h: 58, w: 58, pad: 19, d: 10 });
     s += v.scene(h, { on: 0 }, 'c6', CAM) + w.ar('M592,206 H622', [636, 206], { on: 4, wait: '@filter' }) + w.ar('M854,206 H884', [898, 206], { on: 5, wait: '@search' });
     s += part('<rect class="hl" x="363" y="331" width="246" height="184" rx="18"/><rect class="sheet" x="370" y="338" width="232" height="170" rx="14"/>' + ['What about', 'payment deadlines', 'on weekends?'].map(function (q, i) { return text(486, 392 + i * 38, q, { a: 'middle', s: 'font-weight:650;font-size:22px' }); }).join(''), KP({ on: 3, now: ['3@full'], wait: '@full' }));
-    s += part(label(748, 612, 'Not for customers'), { on: 4, now: ['4@customer'], wait: '@customer' }) + part(label(1010, 582, 'Four chunks'), { on: 5, off: '6@pieces', now: ['5@four'], wait: '@four' }) + part(label(1010, 582, 'Chunk: a piece of a page'), { on: 6, now: ['6@chunk'], wait: '@pieces' });
+    s += part(label(748, 612, 'Not for customers'), { on: 4, now: ['4@customer'], wait: '@customer' }) + part(label(1010, 582, 'Four chunks'), { on: 5, off: '6@pieces', now: ['5@four'], wait: '@four' }) + part(label(1040, 582, 'Chunk: a piece of a page'), { on: 6, now: ['6@chunk'], wait: '@pieces' });
     var go = {}; [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { go[n] = function (mv) {
-      BP.forEach(function (p, i) { put('s6' + i, p); }); [0, 1, 2, 3].forEach(function (i) { put('g6' + i, n >= 4 ? pg(i) : off(pg(i))); put('h6' + i, n >= 5 ? ch(i) : off(ch(i))); }); var X0 = pg(4), F = P(748, 560, { rz: -6 }); put('g6x', n >= 4 ? F : off(F)); put('g6y', off(X0)); put('q6', off(Q0));
+      BP.forEach(function (p, i) { put('s6' + i, p); }); [0, 1, 2, 3].forEach(function (i) { put('g6' + i, n >= 4 ? pg(i) : off(pg(i))); put('h6' + i, n >= 5 ? ch(i) : off(ch(i))); }); var X0 = pg(4), F = P(748, 560); put('g6x', n >= 4 ? F : off(F)); put('g6y', off(X0)); put('q6', off(Q0));
       if (n === 1) BP.forEach(function (p, i) { v.move('s6' + i, mv, v.drop(p, 200 + i * 260, 620, 120)); });
       if (n === 3 && mv) { var a = L(3, '@rewriter', 200); v.move('q6', true, [[0, off(Q0)], [a, off(Q0)], [a + 100, Q0, v.IO], [a + 700, { x: 486, y: 130, z: 90, s: .9 }, v.IN], [a + 1050, { x: 486, y: 206, z: -30, s: .7 }], [a + 1100, { x: 486, y: 206, z: -30, s: .7, o: 0 }]]); t.up(mv, 's60', BP[0], a + 950); }
       if (n === 4) { [0, 1, 2, 3].forEach(function (i) { v.move('g6' + i, mv, v.drop(pg(i), 200 + i * 130, 480, 80)); }); t.up(mv, 's61', BP[1], L(4, '@filter')); if (mv) { var b = L(4, '@takes', 100), way = v.fall(X0, F, b, 900); way = [[0, Object.assign({}, X0, { s: .001 })], [700, Object.assign({}, X0, { s: .001 })], [760, X0]].concat(way.slice(1).map(function (q) { return [Math.max(q[0], 800), q[1], q[2]]; })); v.move('g6y', true, way); v.tint('g6y', 'g6x', way, Math.max(b, 900), 300); v.move('g6x', true, way); } }
@@ -74,7 +76,7 @@
 
   // step 7: the two gates
   S[7] = function () {
-    var s = '', h = '', Y = 262, g1 = P(392, Y), so = P(590, Y), g2 = P(1000, Y), ch = function (i) { return P(178, 196 + i * 44); }, K0 = P(178, 262, { z: 60 }), KF = P(392, 422, { rz: -6 });
+    var s = '', h = '', Y = 262, g1 = P(392, Y), so = P(590, Y), g2 = P(1000, Y), ch = function (i) { return P(178, 196 + i * 44); }, K0 = P(178, 262, { z: 60 }), KF = P(392, 422);
     [0, 1, 2, 3].forEach(function (i) { h += v.solid('c7' + i, 'Chunk ' + (i + 1), 150, 36, i ? 'sky' : 'blue', { d: 36, fs: 21, r: 10 }); });
     h += v.solid('a7', 'Gate 1', 128, 150, 'mint', { d: 80, fs: 26, r: 22 }) + v.solid('b7', 'Sorter', 126, 84, 'sky', { d: 66, fs: 24, r: 18 }) + v.solid('e7', 'Gate 2', 128, 150, 'mint', { d: 80, fs: 26, r: 22 }) + v.card('k7', 'Who won the World Cup?', { kind: 'hot', fs: 22, h: 54, r: 16, pad: 18 });
     s += v.scene(h, { on: 0 }, 'c7', CAM) + w.net(792, 256, .84, 'n7', { on: 4, now: ['4@model'], wait: 0 }, 'Model');

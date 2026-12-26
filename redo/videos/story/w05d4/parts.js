@@ -45,6 +45,12 @@
     tractor: function (o) { return part(k.draw('FarmTractor', 694, 424, .92, { c: 'brick' }), KP(o)); },
     winep: function (o) { return part(k.draw('ApplePress', 884, 432, .84, { kind: 'wine' }), KP(o)); },
     press: function (o) { return part(k.halo(t.X.press + 4, 434, 66, 32) + k.draw('ApplePress', t.X.press, 432, .98), o); },
+    // the barn of his family from inside: the large press, and Peter beside it. b.press: the options of the press; b.pose: Peter
+    BARN: { x: 822, y: 428, f: 1.5 },
+    bat: function (u, v, z) { var q = PRO.Q(0, 0, u, v, z || 0), g = t.BARN; return [g.x + g.f * q[0], g.y + g.f * q[1]]; },
+    barn: function (o) { var g = t.BARN; return part(k.draw('BarnRoom', g.x, g.y, g.f), KP(o)); },
+    bpress: function (o, f) { var p = t.bat(26, 8); return part(k.halo(p[0] + 4, p[1] + 2, 104, 50) + k.draw('ApplePress', p[0], p[1], 1.6, f || {}), o); },
+    bpeter: function (look, o, pose) { var p = t.bat(-26, -44); return k.solid(k.draw('Figure', p[0], p[1], 1.6, Object.assign({}, look, { pose: pose || 'stand' })), o, k.halo(p[0], p[1], 48, 22)); },
     names: { peter: 'Peter', dealer: 'Dealer', woman: 'Old tractors', wine: 'Wine presses', apple: 'Apple presses' }, lx: { peter: 128, dealer: 372, woman: 622, wine: 812, apple: 1012 },
     name: function (n, o) { return part(label(t.lx[n], 540, t.names[n]), o); },
     // a call: a curve below the names from one person to the next one, with its number

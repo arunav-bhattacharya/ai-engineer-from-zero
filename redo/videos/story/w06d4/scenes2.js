@@ -12,9 +12,10 @@
     s += w.txt(X, 382, 'The pattern for an id in brackets', { on: 2, now: [], wait: '@expression' }) + w.chip(X, 414, W, 'r"\\[([^\\[\\]]+)\\]"', { on: 2, wait: '@expression' });
     s += w.txt(X, 472, 'Reply A', { on: 1, wait: '@reply' }, B) + w.txt(X, 502, 'You can ask us to waive one late fee', { on: 1, wait: '@reply' }) + w.txt(X, 542, 'every 12 months', { on: 1, wait: '@reply' }) + t.id(X + 200, 537, 'late-fees.md#2', { on: 1, now: ['1@ids'], wait: '@ids' });
     s += w.txt(X, 594, 'Reply B', { on: 4, wait: '@reply' }, B) + t.id(X + 200, 588, 'late-fees.md#9', { on: 4, now: ['4@id'], wait: '@id' }, 1);
+    s += w.txt(572, 596, 'Reply C', { on: 5, wait: '@reply' }, B) + w.txt(670, 596, 'no id', { on: 5, wait: '@no' }, BD);
     s += v.scene(v.shade('q9s', 420, 44, .14) + SENT.map(function (q, i) { return v.solid('q9i' + i, mono(q), 300, 46, 'sand', { d: 44, fs: 24 }); }).join('') + v.solid('q9m', mono('late-fees.md#2'), 300, 46, 'mint', { d: 44, fs: 24 }) + v.glass('q9g', 368, 296, D.txt(0, -112, 24, 'The ids that we sent'), { d: 82, r: 28, e: 8 }) + v.solid('q9a', mono('late-fees.md#2'), 252, 46, 'blue', { d: 22, fs: 23 }) + v.solid('q9b', mono('late-fees.md#9'), 252, 46, 'blue', { d: 22, fs: 23 }) + v.solid('q9x', mono('late-fees.md#9'), 252, 46, 'clay', { d: 22, fs: 23 }), { on: 0 }, 'q9', [2600, '74% 34%']);
     s += tagR(1184, 470, 'Reply A: found, it goes out', { on: 3, now: ['3@both'], wait: '@both' }) + tagR(1184, 622, 'Gate 2: no second model', { on: 6, now: ['6@gate', '6@second'], wait: '@gate' }) + w.txt(706, 546, 'Refusal', { on: 4, now: [], wait: '@customer' }, BD);
-    var S0 = { x: 420, y: 534, z: 40, s: .8 }, S1 = { x: 420, y: 588, z: 40, s: .8 }, OUT = { x: 966, y: 546, z: 60, rx: -6, rz: -6 }, SEE = slot(3, { x: -222, y: 176, z: 60 });
+    var S0 = { x: 420, y: 534, z: 40, s: .8 }, S1 = { x: 420, y: 588, z: 40, s: .8 }, OUT = { x: 966, y: 546, z: 60, rx: -6, rz: 0 }, SEE = slot(3, { x: -222, y: 176, z: 60 });
     tr.q9g = { 0: function () { return [[0, G]]; } }; tr.q9s = { 0: function () { return [[0, { x: 980, y: 420, z: -90 }]]; } }; SENT.forEach(function (q, i) { tr['q9i' + i] = { 0: function () { return [[0, slot(i)]]; }, 3: function () { return HOP(slot(i), L(3, '@sent', 0) + i * 140); } }; });
     tr.q9m = { 0: H0, 3: function () { var a = L(3, '@compares', 0) + 900, p = slot(2, { z: -8 }); return [[0, A(p, { o: 0 })], [a, A(p, { o: 0 })], [a + 260, p]]; } };
     tr.q9i2[3] = function () { var a = L(3, '@compares', 0) + 1160, p = slot(2); return [[0, p], [a, p], [a + 1, A(p, { s: .001 })], [a + 20, A(p, { s: .001, o: 0 })]]; };
@@ -53,7 +54,7 @@
     s += w.txt(196, 114, 'The sentence', { on: 0 }, { c: 'k' }) + w.txt(180, 372, 'The id', { on: 1, wait: '@id' }, { c: 'k' }) + w.txt(496, 372, 'The quote: the exact words of the source', { on: 2, wait: '@exact' }, { c: 'k' });
     s += w.card(96, 404, 384, ['Did we send this id?', 'Yes'], { on: 4, now: ['4@send'], wait: '@send' }, GREEN) + w.ok(446, 424, { on: 4, wait: '@send+500' }) + w.card(504, 404, 680, ['Are these words in that chunk?', 'Yes, word for word'], { on: 4, now: ['4@words'], wait: '@words' }, GREEN) + w.ok(1150, 424, { on: 4, wait: '@words+500' });
     s += w.txt(96, 552, '50 replies: 46 with only right lines', { on: 5, wait: '@fifty' }, B) + t.grid(96, 572, 50, 25, function (i) { return [9, 21, 33, 44].indexOf(i) >= 0; }, { on: 5, wait: '@fifty' }, 19) + tagR(1184, 560, 'A wrong line: drop it', { on: 6, now: ['6@drop'], wait: '@drop' }) + tagR(1184, 612, 'Or ask the model again', { on: 6, now: ['6@again'], wait: '@ask' });
-    s += part(label(1040, 306, 'Real, and still wrong?'), { on: 1, off: 2, now: ['1@wrong'], wait: '@wrong' });
+    s += part(label(1016, 306, 'The sentence can be wrong'), { on: 1, off: 2, now: ['1@wrong'], wait: '@wrong' });
     tr.l12s = { 0: H0, 2: function () { var p = { x: 650, y: 366, z: -90 }; return [[0, A(p, { o: 0 })], [1800, A(p, { o: 0 })], [2300, p]]; } };
     tr.l12a = { 0: function () { return [[0, P1]]; } }; tr.l12b = { 0: H0, 1: function () { return v.slide(P2, L(1, '@id', 0), 700, -260); }, 4: function () { return HOP(P2, L(4, '@send', 0)); } }; tr.l12c = { 0: H0, 2: function () { return v.slide(P3, L(2, '@exact', 0), 760, 300); }, 4: function () { return HOP(P3, L(4, '@words', 0)); } };
     return { s: s, go: D.play(tr, 6) };
@@ -92,7 +93,7 @@
     R.forEach(function (q, i) { var Y = y(i), n = i + 2;
       if (i) s += part('<path d="M' + (X + 24) + ',' + (Y - 40) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: n, wait: q[5] }));
       s += part('<rect class="hl" x="' + (X + 10) + '" y="' + (Y - 32) + '" width="500" height="96" rx="12"/>' + text(X + 28, Y + 8, q[0], B) + text(X + 28, Y + 42, q[1], { c: 'k' }), KP({ on: n, now: [n + q[5]], wait: q[5] }));
-      s += part('<rect class="hl" x="' + (X2 - 10) + '" y="' + (Y - 32) + '" width="534" height="96" rx="12"/>' + (q[4] ? k.tick(X2 + 18, Y) : k.icon(i === 2 ? 'data' : 'chat', X2 + 18, Y)) + text(X2 + 50, Y + 8, q[2], B) + text(X2 + 50, Y + 42, q[3], { c: 'k' }), KP({ on: n, now: [n + q[6]], wait: q[6] })); });
+      s += part('<rect class="hl" x="' + (X2 - 10) + '" y="' + (Y - 32) + '" width="534" height="96" rx="12"/>' + k.tick(X2 + 18, Y) + text(X2 + 50, Y + 8, q[2], B) + text(X2 + 50, Y + 42, q[3], { c: 'k' }), KP({ on: n, now: [n + q[6]], wait: q[6] })); });
     return { s: s };
   };
 

@@ -49,6 +49,14 @@
     p = Q(x, y, 50, 47, 32.8); s += '<ellipse cx="' + n(p[0]) + '" cy="' + n(p[1]) + '" rx="15" ry="7" fill="#46536E"/>'; return s + K.Pan(p[0], p[1] - 1);
   };
   K.Greens = function (x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')"><ellipse cx="0" cy="2" rx="24" ry="6.6" fill="#1B2B4D" fill-opacity=".12"/>' + '<path d="M-20,-2 C-24,-11 -14,-15 -9,-12 C-4,-16 3,-9 -1,-2 C-6,3 -16,3 -20,-2 Z" fill="#93AB90" stroke="#5E7A5C" stroke-width=".9"/>' + ln('M-10,-1 v-8 M-15,-3 q1,-5 4,-7', '#5E7A5C', .9) + '<circle cx="6" cy="-4" r="6.4" fill="#C07F6E" stroke="#8E4F41" stroke-width=".9"/>' + ln('M6,-10 q1,-3 3,-3', '#5E7A5C', 1.4) + '</g>' + K.Veg(x + 14, y + 3); };
+  // a cutting board with the pieces of a tomato, a carrot and a pepper. The knife is alone, so that it can move. Its tip is at (x, y)
+  K.CutBoard = function (x, y, o) {
+    var s = (o && o.flat ? '' : P.shadow(x, y, -26, 26, -16, 16)) + box(x, y, -26, 26, -16, 16, 0, 2.6, OAK, { R: 3 }), at = function (u, v) { return Q(x, y, u, v, 2.8); };
+    [[-19, 5], [-14, 9], [-19, -4], [-13, 1], [-8, 6]].forEach(function (q) { var p = at(q[0], q[1]); s += '<path d="M' + n(p[0] - 3) + ',' + n(p[1]) + ' v-2.4 h6 v2.4 a3,1.6 0 0 1 -6,0 Z" fill="#6F8C6C"/><ellipse cx="' + n(p[0]) + '" cy="' + n(p[1] - 2.4) + '" rx="3" ry="1.6" fill="#A9C2A5" stroke="#5E7A5C" stroke-width=".5"/>'; });
+    [[-3, -9], [-1, -2], [2, 5], [5, 11]].forEach(function (q) { var p = at(q[0], q[1]); s += '<ellipse cx="' + n(p[0]) + '" cy="' + n(p[1] - .4) + '" rx="3.9" ry="2.2" fill="#A86A42"/><ellipse cx="' + n(p[0]) + '" cy="' + n(p[1] - 1.6) + '" rx="3.9" ry="2.2" fill="#DDA070" stroke="#A86A42" stroke-width=".6"/><ellipse cx="' + n(p[0]) + '" cy="' + n(p[1] - 1.6) + '" rx="1.4" ry=".8" fill="#C98A5E"/>'; });
+    var c = at(18, 1); s += '<g transform="translate(' + n(c[0]) + ' ' + n(c[1]) + ')"><path d="M-7,-2 a7,6.4 0 0 0 14,0 Z" fill="#C07F6E" stroke="#8E4F41" stroke-width=".8"/><ellipse cx="0" cy="-2" rx="7" ry="3.4" fill="#E3AEA0" stroke="#8E4F41" stroke-width=".8"/><path d="M-3.600,-2 h7.200 M0,-4 v4" stroke="#C07F6E" stroke-width="1" stroke-linecap="round"/></g>'; return s;
+  };
+  K.CookKnife = function (x, y) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ') rotate(-24)"><path d="M0,0 Q5,-7 13,-7.400 H29 V0 Z" fill="#E6EAF1" stroke="#5F7396" stroke-width=".9" stroke-linejoin="round"/><path d="M1.500,-1.200 H28" stroke="#fff" stroke-width="1.2"/><rect x="29" y="-7.600" width="17" height="5.200" rx="2.200" fill="#46536E" stroke="#33405C" stroke-width=".7"/></g>'; };
   // the box of the kit, 40 wide, 24 high. o.open: the lid is up; o.no: the number of persons on its front
   K.MealBox = function (x, y, o) {
     o = o || {}; var a = 22, b = 15, z = 24, s = P.shadow(x, y, -a, a, -b, b), F = function (l, c) { return P.face(l.map(function (q) { return Q(x, y, q[0], q[1], q[2]); }), c); };

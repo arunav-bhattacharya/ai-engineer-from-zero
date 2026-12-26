@@ -32,9 +32,11 @@
   S[4] = function () {
     var s = '', G = h.C;
     s += h.lib({ on: 0 }, { now: ['1@somebody', '4@librarian', '5@she'] }, { now: ['1@helen', '2@she', '3@she'] }) + h.hname({ on: 0, now: ['1@helen', '2@she', '3@she'] }) + h.lname({ on: 1, now: ['1@somebody', '4@librarian', '5@she'], wait: '@somebody' });
-    s += h.hsay('A book about tomatoes?', { on: 2, off: '3@and#2', wait: '@tomatoes' }) + h.hsay('And for a balcony?', { on: 3, now: ['3@balcony'], wait: '@and#2' }) + h.cat({ on: 4, now: ['6@computer'], wait: 0 });
+    s += part(k.halo(940, 410, 136, 64) + k.draw('PotBalcony', 940, 410, 1.9) + label(940, 540, 'Tomatoes on her balcony'), { on: 2, off: 4, now: ['2@tomatoes'], wait: '@balcony' });
+    s += h.hsay('A book about tomatoes?', { on: 3, off: '3@and#2', wait: '@asks' }) + h.hsay('And for a balcony?', { on: 3, off: 7, now: ['3@balcony'], wait: '@and#2' }) + h.cat({ on: 4, now: ['6@computer'], wait: 0 });
     s += h.typed('and for a balcony', { on: 4, off: 5, wait: '@words' }) + part(k.cross(G.x + 408, G.y + 97), KP({ on: 4, off: 5, wait: '@words+300' })) + h.book('floor', 820, 396, 1.9, 'Balcony floors', { on: 4, off: 5, now: ['4@floors'], wait: '@floors' }) + h.book('chair', 1060, 396, 1.9, 'Garden chairs', { on: 4, off: 5, now: ['4@chairs'], wait: '@chairs' });
     s += h.typed('tomatoes in pots', { on: 5, wait: '@pots' }) + h.book('pot', 940, 396, 1.9, 'Tomatoes in pots', { on: 5, now: ['7@shelf'], wait: '@pots+300' }) + h.ring(G.x + 20, G.y + 70, G.w - 40, 54, { on: 6, now: ['6@line'], wait: '@line' });
+    s += part('<path d="M322,163 L551,275 V310 L322,198 Z" fill="' + k.GREEN + '" fill-opacity=".14" stroke="' + k.GREEN + '" stroke-width="3.5" stroke-linejoin="round"/>' + label(560, 150, 'The right shelf', [500, 248]), { on: 7, now: [], wait: '@shelf' });
     return { s: s };
   };
 
@@ -72,6 +74,7 @@
     s += t.ide(X, 104, W, 348, 'rag/rewrite.py', { on: 0, now: ['1@code'] });
     [[C.k('def') + ' ' + C.f('standalone') + '(history, question):', 1, '@function', ['1@function']], ['    ' + C.k('if not') + ' history:', 2, '@checks', ['2@checks']], ['        ' + C.k('return') + ' question', 2, '@calls', ['2@calls']], ['    chat = history[' + C.n('-6') + ':]', 3, '@takes', ['3@six']], ['    ' + C.k('return') + ' ask_model(', 4, 0, []], ['        ' + C.s('"Rewrite the last question so it makes sense on its own. "'), 4, '@task', []], ['        ' + C.s('"Keep its meaning. Reply with the question only."') + ',  chat, question,', 4, '@keep', ['4@meaning', '4@only']], ['        temperature=' + C.n('0') + ')', 5, '@temperature', ['5@temperature']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
     s += t.term(X, 470, W, 146, 'Terminal: bot.log', { on: 6, now: ['6@log'], wait: 0 }) + t.cmd(X + 12, 546, W - 24, 'typed   how much is it?', { on: 6, now: ['6@typed'], wait: '@typed' }) + t.cmd(X + 12, 584, W - 24, 'full    How much does it cost to use a debit card?', { on: 6, now: ['6@full'], wait: '@full' });
+    s += t.duo(X, 480, 532, 'More than six messages', 'An old subject can come back', { on: 3, off: 4, wait: '@more' }, '#C07F6E');
     s += t.note(1184, 638, 'Shortened. The full file is on the page', { on: 1, wait: '@code' }, 'end');
     return { s: s, dy: 0 };
   };

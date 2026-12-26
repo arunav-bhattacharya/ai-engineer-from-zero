@@ -18,25 +18,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The search that reads everything |  | 39 s |
-| 2 | Slow, and nobody made a mistake |  | 30 s |
-| 3 | Close in meaning, close in numbers |  | 42 s |
-| 4 | Somebody who knows the press |  | 34 s |
-| 5 | The man that nobody named |  | 35 s |
+| 1 | The search that reads everything |  | 38 s |
+| 2 | Slow, and nobody made a mistake |  | 29 s |
+| 3 | Close in meaning, close in numbers |  | 40 s |
+| 4 | Somebody who knows the press |  | 33 s |
+| 5 | The man that nobody named |  | 34 s |
 | 6 | From neighbor to neighbor |  | 28 s |
-| 7 | Large steps first, then small ones |  | 35 s |
-| 8 | Why it can miss the best one |  | 28 s |
-| 9 | Look at more candidates |  | 29 s |
-| 10 | The index in the terminal |  | 29 s |
-| 11 | Count what it misses |  | 41 s |
-| 12 | The index that nobody uses |  | 35 s |
-| 13 | The filter that eats results |  | 33 s |
-| 14 | Where you meet this |  | 34 s |
-| 15 | Do you need an index? |  | 24 s |
-| 16 | Dos and don'ts |  | 36 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 7 | Large steps first, then small ones |  | 34 s |
+| 8 | Why it can miss the best one |  | 27 s |
+| 9 | Look at more candidates |  | 28 s |
+| 10 | The index in the terminal |  | 28 s |
+| 11 | Count what it misses |  | 39 s |
+| 12 | The index that nobody uses |  | 34 s |
+| 13 | The filter that eats results |  | 32 s |
+| 14 | Where you meet this |  | 33 s |
+| 15 | Do you need an index? |  | 23 s |
+| 16 | Dos and don'ts |  | 35 s |
+| 17 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:24.
+Total: about 9:06.
 
 ### 1. The search that reads everything
 

@@ -18,24 +18,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The question lost its subject |  | 37 s |
-| 2 | Four words in the log |  | 32 s |
-| 3 | Two searches, and no subject |  | 30 s |
-| 4 | At the desk of the library |  | 38 s |
-| 5 | A librarian for the bot |  | 29 s |
-| 6 | The full question |  | 32 s |
-| 7 | Ten lines of code |  | 32 s |
-| 8 | Two subjects in one chat |  | 39 s |
-| 9 | The same ten questions again |  | 32 s |
-| 10 | Other words for the same thing |  | 35 s |
-| 11 | Search with a made-up answer |  | 35 s |
-| 12 | A filter in the question |  | 33 s |
-| 13 | Do the other tricks help? |  | 34 s |
-| 14 | Which step for which question? |  | 30 s |
-| 15 | Dos and don'ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | The question lost its subject |  | 36 s |
+| 2 | Four words in the log |  | 31 s |
+| 3 | Two searches, and no subject |  | 29 s |
+| 4 | At the desk of the library |  | 37 s |
+| 5 | A librarian for the bot |  | 28 s |
+| 6 | The full question |  | 31 s |
+| 7 | Ten lines of code |  | 31 s |
+| 8 | Two subjects in one chat |  | 37 s |
+| 9 | The same ten questions again |  | 31 s |
+| 10 | Other words for the same thing |  | 34 s |
+| 11 | Search with a made-up answer |  | 34 s |
+| 12 | A filter in the question |  | 32 s |
+| 13 | Do the other tricks help? |  | 33 s |
+| 14 | Which step for which question? |  | 29 s |
+| 15 | Dos and don'ts |  | 33 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:55.
+Total: about 8:37.
 
 ### 1. The question lost its subject
 
